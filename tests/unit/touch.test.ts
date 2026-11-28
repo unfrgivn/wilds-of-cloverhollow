@@ -52,6 +52,8 @@ describe("touch tool SVG icons", () => {
     const touchCss = readFileSync("src/ui/touch-controls.css", "utf8");
     const cardTs = readFileSync("src/ui/discovery-card.ts", "utf8");
     const battleTs = readFileSync("src/ui/battle.ts", "utf8");
+    const battleMetersTs = readFileSync("src/ui/battle-meters.ts", "utf8");
+    const battleIconSource = `${battleTs}\n${battleMetersTs}`;
 
     expect(touchTs).toContain("element.append(lassoIcon());");
     expect(touchTs).toContain("lasso-icon-loop");
@@ -71,10 +73,11 @@ describe("touch tool SVG icons", () => {
     expect(cardTs).toContain("#b48be8");
     expect(cardTs).toContain("#f5cb5c");
 
-    expect(battleTs).not.toContain("<text");
-    expect(battleTs).toContain("battle-lasso-loop");
-    expect(battleTs).toContain("battle-lasso-tail");
-    expect(battleTs).toContain("battle-lasso-knot");
-    expect(battleTs).toContain("battle-lasso-star");
+    expect(battleIconSource).not.toContain("<text");
+    expect(battleTs).toContain("battleLassoIcon()");
+    expect(battleIconSource).toContain("battle-lasso-loop");
+    expect(battleIconSource).toContain("battle-lasso-tail");
+    expect(battleIconSource).toContain("battle-lasso-knot");
+    expect(battleIconSource).toContain("battle-lasso-star");
   });
 });

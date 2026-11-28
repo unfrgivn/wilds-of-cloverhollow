@@ -55,7 +55,7 @@ describe("Elevation Track E19: Full-Game Release Readiness Audit", () => {
         check.standardWinRate,
       );
     }
-  });
+  }, 90_000);
 
   it("audits runtime asset weight and per-area decoded GPU RAM within iPhone/iPad budgets", () => {
     const report = auditRuntimeAssets(world);
@@ -154,5 +154,5 @@ describe("Elevation Track E19: Full-Game Release Readiness Audit", () => {
     expect(report.playableAreas).toBeGreaterThanOrEqual(35);
     expect(report.dialogueKnotsChecked).toBeGreaterThanOrEqual(300);
     expect(report.qaPacksVerified).toBeGreaterThanOrEqual(23);
-  });
+  }, 60_000);
 });

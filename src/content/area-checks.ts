@@ -108,12 +108,29 @@ function boxOf(polygon: Polygon): Box {
   return box;
 }
 
-function clearOf(polygon: Polygon, radius: number, point: Point): boolean {
-  const box = boxOf(polygon);
+type BoundedPolygon = { polygon: Polygon; box: Box };
+
+function clearOfBounded(item: BoundedPolygon, radius: number, point: Point): boolean {
+  const { box } = item;
   if (point.x < box.minX - radius || point.x > box.maxX + radius ||
       point.y < box.minY - radius || point.y > box.maxY + radius)
     return true;
-  return !pointInPolygon(point, polygon) && distanceToPolygon(point, polygon) >= radius;
+  return !pointInPolygon(point, item.polygon) && distanceToPolygon(point, item.polygon) >= radius;
+}
+
+function walkableBounded(
+  walkArea: BoundedPolygon,
+  solid: readonly BoundedPolygon[],
+  radius: number,
+  point: Point,
+): boolean {
+  const { box } = walkArea;
+  if (point.x < box.minX + radius || point.x > box.maxX - radius ||
+      point.y < box.minY + radius || point.y > box.maxY - radius ||
+      !pointInPolygon(point, walkArea.polygon) ||
+      distanceToPolygon(point, walkArea.polygon) < radius)
+    return false;
+  return solid.every((item) => clearOfBounded(item, radius, point));
 }
 
 export function walkable(
@@ -122,10 +139,11 @@ export function walkable(
   radius: number,
   point: Point,
 ): boolean {
-  return (
-    pointInPolygon(point, area.walkable) &&
-    distanceToPolygon(point, area.walkable) >= radius &&
-    solid.every((blocker) => clearOf(blocker, radius, point))
+  return walkableBounded(
+    { polygon: area.walkable, box: boxOf(area.walkable) },
+    solid.map((polygon) => ({ polygon, box: boxOf(polygon) })),
+    radius,
+    point,
   );
 }
 
@@ -169,6 +187,14 @@ function near(hiders: Hiders, feet: Point, x0: number, x1: number, y0: number): 
   };
 }
 
+const KEY_OFFSET = 32768;
+const KEY_STRIDE = 65536;
+const partsCache = new WeakMap<Area, Map<string, { spawns: string[]; points: Point[] }[]>>();
+
+function gridKey(x: number, y: number): number {
+  return (x + KEY_OFFSET) * KEY_STRIDE + (y + KEY_OFFSET);
+}
+
 /*
  * Every grid point Fae's feet can reach from a spawn, flooded on the 5-unit
  * grid, grouped into the floor's connected parts: each part lists the spawns
@@ -180,21 +206,32 @@ export function reachableParts(
   radius: number,
   scenario: Scenario,
 ): { spawns: string[]; points: Point[] }[] {
-  const solid = solidOf(area, scenario);
-  const seen = new Map<string, number>();
+  const openKey = `${radius}|${[...scenario.open].sort().join(",")}`;
+  let byScenario = partsCache.get(area);
+  const cached = byScenario?.get(openKey);
+  if (cached !== undefined) return cached;
+  const walkArea: BoundedPolygon = { polygon: area.walkable, box: boxOf(area.walkable) };
+  const solid: BoundedPolygon[] = solidOf(area, scenario).map((polygon) => ({
+    polygon,
+    box: boxOf(polygon),
+  }));
+  const seen = new Map<number, number>();
   const parts: { spawns: string[]; points: Point[] }[] = [];
   for (const [name, spawn] of Object.entries(area.spawns)) {
     const start = {
       x: Math.round(spawn.x / GRID) * GRID,
       y: Math.round(spawn.y / GRID) * GRID,
     };
-    const key = `${start.x},${start.y}`;
+    const key = gridKey(start.x, start.y);
     const known = seen.get(key);
     if (known !== undefined) {
-      parts[known]?.spawns.push(name);
+      if (known >= 0) parts[known]?.spawns.push(name);
       continue;
     }
-    if (!walkable(area, solid, radius, start)) continue;
+    if (!walkableBounded(walkArea, solid, radius, start)) {
+      seen.set(key, -1);
+      continue;
+    }
     const points: Point[] = [];
     const part = { spawns: [name], points };
     const index = parts.push(part) - 1;
@@ -206,24 +243,36 @@ export function reachableParts(
       part.points.push(point);
       for (const dx of [-GRID, 0, GRID]) {
         for (const dy of [-GRID, 0, GRID]) {
-          const next = { x: point.x + dx, y: point.y + dy };
-          const nextKey = `${next.x},${next.y}`;
-          if (seen.has(nextKey) || !walkable(area, solid, radius, next)) continue;
+          if (dx === 0 && dy === 0) continue;
+          const nx = point.x + dx;
+          const ny = point.y + dy;
+          const nextKey = gridKey(nx, ny);
+          if (seen.has(nextKey)) continue;
+          const next = { x: nx, y: ny };
+          if (!walkableBounded(walkArea, solid, radius, next)) {
+            seen.set(nextKey, -1);
+            continue;
+          }
           seen.set(nextKey, index);
           queue.push(next);
         }
       }
     }
   }
+  if (byScenario === undefined) {
+    byScenario = new Map();
+    partsCache.set(area, byScenario);
+  }
+  byScenario.set(openKey, parts);
   return parts;
 }
 
 // Every spot Fae's feet can reach in some scenario.
 export function reachablePositions(area: Area, radius: number): Point[] {
-  const seen = new Set<string>();
+  const seen = new Set<number>();
   return scenarios(area).flatMap((scenario) => reachableParts(area, radius, scenario))
     .flatMap((part) => part.points).filter((point) => {
-      const key = `${point.x},${point.y}`;
+      const key = gridKey(point.x, point.y);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -236,6 +285,7 @@ export function bodyCoverage(
   box: { half: number; height: number },
 ): { coverage: number; by: string[] } {
   const hiders = near(all, feet, feet.x - box.half, feet.x + box.half, feet.y - box.height);
+  if (hiders.props.length === 0) return { coverage: 0, by: [] };
   const ids = new Set<string>();
   let covered = 0;
   let samples = 0;
@@ -261,11 +311,12 @@ export function hiddenPositions(
   maxCoverage = 0.75,
 ): HiddenPosition[] {
   const box = { half: BODY_HALF_WIDTH, height: BODY_HEIGHT };
-  const found = new Map<string, HiddenPosition>();
+  const found = new Map<number, HiddenPosition>();
   for (const scenario of scenarios(area)) {
     const hiders = hidersOf(area, scenario);
+    if (hiders.props.length === 0) continue;
     for (const point of reachableParts(area, radius, scenario).flatMap((part) => part.points)) {
-      const key = `${point.x},${point.y}`;
+      const key = gridKey(point.x, point.y);
       if (found.has(key)) continue;
       const { coverage, by } = bodyCoverage(hiders, point, box);
       if (coverage >= maxCoverage) found.set(key, { ...point, coverage, by });

@@ -1,10 +1,9 @@
 import "./battle.css";
 import { applyAtlasCrop } from "./atlas";
 import { element, setAttribute, setText, svgElement } from "./dom";
-import { battleLassoIcon } from "./icons";
 import type { BattleTalk, FirstStrikeTool, FluteAssistKind } from "../core";
 import type { DialogueView } from "./sticker";
-import { createBattleEnergyMeter } from "./battle-meters";
+import { battleLassoIcon, createBattleEnergyMeter } from "./battle-meters";
 import type { BattlePortraitItem } from "./battle-portraits";
 import {
   classifyBattlePopup, type BattlePopupKind, type BattlePopupSide, type BattlePopupSnapshot,

@@ -1,7 +1,6 @@
 import { STINGER_CUES, type StingerCue } from "../core";
-import { createReverbImpulse } from "./audio-playback";
 import type { AudioRecipe } from "./audio-recipes";
-import { scheduleInstrumentNote } from "./music-synth";
+import { createReverbImpulse, scheduleInstrumentNote } from "./music-synth";
 import type { InstrumentVoice } from "./scores-helpers";
 
 export type StingerId = StingerCue;

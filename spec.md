@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 285)
+Last updated: 2026-11-28 (Milestone 286)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -96,12 +96,20 @@ reference material only.
   circular chunk dependencies, Milestone 254), and `index`/`game` app chunks,
   keeping every non-vendor production JS chunk under 400 kB and enforced under
   500 kB by `tools/check-dist.ts` via `just build` and audited alongside total
-  `public/assets/` weight, per-area decoded RGBA GPU texture footprints, zero
-  dev-hook leaks, 29-critter + 8-formation + Levels 1–10 Standard/Gentle battle
-  envelopes (`tools/sim/balance.ts`), Reduced Motion / `TextSpeed` / Gentle
-  Timing contracts, Ink knot resolution, QA saves, and section 1.2 Milo secrecy
-  by `tools/audit-elevation.ts` and `tests/unit/release-readiness.test.ts`
-  (Milestones 154, 177, 197, 229, 230, 253 & 254), Bun (package
+  `public/assets/` weight, per-area decoded RGBA GPU texture footprints (every
+  spritesheet atlas strictly `<= 2048x2048` and `index-*.js` strictly `< 360 kB`),
+  zero dev-hook leaks, 29-critter + 25-formation + Levels 1–10 Standard/Gentle
+  battle envelopes (`tools/sim/balance.ts`), Reduced Motion / `TextSpeed` / Gentle
+  Timing contracts, Ink knot resolution, QA saves, section 1.2 Milo secrecy, and
+  full Wave 3 & Phase 8 cross-track cohesion (40 OST tracks, 5 cutscene stingers
+  with cycle-free `createReverbImpulse` in `src/platform/music-synth.ts`, 7
+  organic surface footsteps, 10 mini-boss Phase-2 signature checks, 110
+  5-expression cast portraits, 6 Milo action poses, Meadow Park playground +
+  East Road puzzles, 8 Discovery Cards, 4-stage Ask Maddie Wayfinder, 23
+  cutscenes, and Weather synergies across Fishing/Garden/Battle) by
+  `tools/audit-elevation.ts`, `tests/unit/release-readiness.test.ts`,
+  `tests/unit/ship-signoff.test.ts`, and `tests/e2e/ship-signoff.spec.ts`
+  (Milestones 154, 177, 197, 229, 230, 253, 254 & 286), Bun (package
   manager and script runner), Node 24 LTS for Node-based tools (`.nvmrc`),
   `just` for tasks. Compiled Ink story JSON lives out of the static JS bundle as
   a runtime-fetched asset at `public/assets/story/main.ink.json` (fetched via

@@ -12032,6 +12032,38 @@ every remaining dimension to ship-ready storybook craft:
   - **Portrait Display & Clean Narrator VoiceOver (`src/ui/sticker.ts`):** Allows `.sticker-portrait` whenever `portraitImage !== null` (preserving portrait-free narration/prompts since `speakerPortrait(null)` returns `null`) and updates `.sticker-live` announcements to emit `cachedParsed.plain` directly when `view.speaker === null`.
 - Evidence: `tests/unit/milestone-293.test.ts`, `tests/e2e/milestone-293.spec.ts` (`@smoke`, Chromium + WebKit), and desktop+phone capture `art/review/m293-levelup-portraits.jpg` independently verified via `tools.vision`.
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-293`, `292`, `291`, `290`, `285`, `269`, `250`, `140`, `198`, `e3-dialogue`, `skills`, `levels`, `battle-view`, `ship-signoff`), `bun run sim` (all 77 recorded + 10 headless sims with zero hash shifts), `qa:check`, `purity`, `lint`, `just build` (every non-vendor chunk `< 370 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), and Chromium & WebKit e2e (`milestone-293`, `milestone-292`, `levels`, `skills`, `0` snapshot diffs).
+
+## Milestone 294: Soundtrack Album Favorite Playlist (`♥ Favorites`, `F` Shortcut & Favorite-Aware Shuffle) + Live Storybook Equalizer Bars **Status:** ✅ Completed (2026-11-28)
+- Upgrades Fae's 40-Track Interactive Soundtrack Album with a persisted
+  `localStorage` Favorites playlist, `F`-key favorite toggle, favorite-aware
+  `↻ Shuffle`, and delicate warm-gold 3-bar animated equalizer indicators —
+  zero `src/core`, `src/render`, `src/main.ts`, `src/shell`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 77 sims,
+  and zero visual baseline diffs across all 99 `ui-gallery` baselines.
+- Resilient Favorites preference store (`src/platform/jukebox-favorites.ts`,
+  128 lines; routed into `audio-scores` in `vite.config.ts`):
+  - Storage key `JUKEBOX_FAVORITES_KEY = "cloverhollow-favorite-tracks"`
+    (default `[]`), pure type-guarded `parseFavoriteTracks`,
+    `toggleFavoriteTrackEntry`, `isTrackFavorited`, and quota/error-resilient
+    `createJukeboxFavoritesController`.
+- Soundtrack Album Favorites UI & Live Equalizer (`src/ui/journal-jukebox.ts`,
+  `src/ui/journal-jukebox-card.ts`, `src/ui/journal-jukebox.css`):
+  - Extracted static SVG/card builders into `src/ui/journal-jukebox-card.ts`
+    (keeping `src/ui/journal-jukebox.ts` lean at `338` lines `< 360`).
+  - Added 3-bar warm-gold dancing equalizer bars (`.journal-jukebox-eq`,
+    static under `prefers-reduced-motion` and `data-reduced-motion="on"`),
+    `♥ Favorites · N` filter pill + dashed empty state, `.journal-jukebox-fav-btn`
+    (`♡ Favorite` / `♥ Favorited`, `F`/`f` shortcut, `>= 44 px` touch parity,
+    enabled-only toolbar focus cycle), rose `♥` card badges, and favorite-aware
+    `↻ Shuffle` (`S`).
+- Evidence: `tests/unit/milestone-294.test.ts`,
+  `tests/e2e/milestone-294.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m293-jukebox-favorites-1280.jpg` and
+  `m293-jukebox-favorites-874.jpg` independently verified via `vision`.
+- Gates: `just check` (361/361 unit files / 2,531 tests, all 77 sims + 9
+  harnesses, 23 QA packs, purity, lint), `just build` (`index` `< 150 kB`, max
+  non-vendor `< 370 kB`, zero circular chunk warnings), 16/16 Chromium & WebKit
+  album/stinger e2e, and 100/100 Chromium `e25` + `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

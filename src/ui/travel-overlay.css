@@ -359,7 +359,14 @@
   pointer-events: auto;
 }
 
-.travel-skip-btn:hover,
+@media (hover: hover) and (pointer: fine) {
+  .travel-skip-btn:hover {
+    background: var(--travel-accent, #e8c468);
+    outline: 2px solid var(--sticker-ink);
+    outline-offset: 1px;
+  }
+}
+
 .travel-skip-btn:focus-visible {
   background: var(--travel-accent, #e8c468);
   outline: 2px solid var(--sticker-ink);

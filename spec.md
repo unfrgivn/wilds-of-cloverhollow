@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 248)
+Last updated: 2026-11-28 (Milestone 249)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -167,9 +167,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   view projection, command lists, treat tray items, assist views, and battle
   scoring helpers, `src/core/battle.ts` for the turn-based calm-down battle
   state machine and treat inventory mutations, re-exporting all public battle
-  views, and `src/core/cutscene.ts` for the pure 60 Hz deterministic cutscene
-  and stage choreography runner), all re-exported through `src/core/sim.ts` and
-  `src/core/index.ts` (Milestones 91, 96, 125 & 186).
+  views, `src/core/cutscene.ts` for the pure 60 Hz deterministic cutscene and
+  stage choreography runner, and `src/core/sim-state.ts` for pure initial state
+  creation, interaction targeting, solid-area assembly, NPC facing, level-up
+  events, and `stableHash`, extracted in Milestone 249 / Track E19AA to keep
+  `src/core/sim.ts` `< 800` lines), all re-exported through `src/core/sim.ts`
+  and `src/core/index.ts` (Milestones 91, 96, 125, 186 & 247).
 - **Deterministic Cutscene & Stage Choreography Engine** (`src/core/cutscene.ts`,
   `src/content/cutscene-parsers.ts`, `content/cutscenes/*.json`,
   `src/render/cutscene-render.ts` with Pixi-free pure cutscene geometry/burst/emote
@@ -236,7 +239,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/main.ts` alongside `createWorkbench`) across `src/ui/qa.css`
   (`.qa-touch-trigger:not([hidden])`), `src/ui/npc-chatter.css` (`.npc-chatter`),
   `src/ui/ribbon-toast.css` (`.ribbon-toast`), `src/ui/save-toast.css`
-  (`.save-toast`), and `src/ui/hud-hints.css` (`.hud-hints`).
+  (`.save-toast`), and `src/ui/hud-hints.css` (`.hud-hints`). Milestone 249
+  (Track E19AA) closes the same defensive suppression contract for
+  `html[data-defeat="open"]` across `src/ui/npc-chatter.css` (`.npc-chatter`),
+  `src/ui/ribbon-toast.css` (`.ribbon-toast`), `src/ui/save-toast.css`
+  (`.save-toast`), `src/ui/hud-hints.css` (`.hud-hints` and
+  `.hud-battle-hint`), and `src/ui/sticker.css` (`.sticker-prompt`,
+  `.notice-marks`, `.save-toast`, `.hud-hints`) so zero overworld chrome can
+  ever leak onto the fade-to-black Battle Defeat Cutscene.
 - Battle stage mood washes, Flute Friend on-stage cameo poses, and battle VFX
   anchor resolution live in `src/render/battle-stage.ts` (Milestone 91), while
   pure battle VFX particle/theater builders (`applyTogetherReady`,
@@ -443,7 +453,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   `ActionFrame`, Milestones 115 & 117)
   toggles the Battle Field Guide Peek card during battle `command` phase or
   Photo Mode in the free overworld; while Photo Mode is active, gamepad A
-  (button 0) snaps a framed Postcard (swallowing overworld confirm), `LB`/`RB`
+  (button 0) snaps a framed Postcard (swallowing overworld confirm), `X`
+  (button 2, via `gamepadPhotoButtons().grid` and
+  `consumePhotoAction() === "grid"`, clearing taps, Milestone 249 / Track
+  E19AA) toggles the Rule-of-Thirds framing grid, `LB`/`RB`
   (buttons 4/5) step outdoor Cozy Weather skies backward/forward via
   `stepPhotoWeatherMode` without stepping Journal tabs (Milestone 220), and B
   (button 1) exits Photo Mode; while Battle Peek is open, gamepad B dismisses
@@ -1177,8 +1190,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`src/ui/postcard.ts`, styled in `src/ui/sticker.css` and
   `src/ui/touch-controls.css`) displays `.photo-touch-bar`
   (`role="group"`, `aria-label="Photo mode controls"`) in the bottom-right safe
-  area with up to three 44×44 px warm cream (`#fbf6e8`) circular `#47321f`-inked
-  buttons: `.photo-touch-weather` (`aria-label="Cycle Cozy Weather"`,
+  area with up to four 44×44 px warm cream (`#fbf6e8`) circular `#47321f`-inked
+  buttons: `.photo-touch-grid` (`aria-label="Toggle framing grid"`,
+  `aria-pressed`, `.is-on` warm-gold active highlight, shared exported
+  `gridIcon()` 3×3 viewfinder inline SVG with zero `<text>` nodes, wired via
+  `onGrid` and synced via `setGridActive` on toggle and Photo Mode exit,
+  Milestone 249 / Track E19AA), `.photo-touch-weather` (`aria-label="Cycle Cozy Weather"`,
   `title="Cycle sky"`, shared exported `weatherSkyIcon()` inline SVG with zero
   `<text>` nodes, placed neatly left of `.photo-touch-snap` and hidden cleanly
   via `setCanWeather(false)` in sheltered indoor rooms, Milestone 218 / Track
@@ -1201,15 +1218,17 @@ ios/            Capacitor iOS project (from Milestone 4).
   `"Indoors · Sheltered & Cozy"` in sheltered indoor rooms), and immediately
   updates the live canvas, soundscape, and next snapped postcard (Milestones
   218 & 220 / Track E17). While Photo Mode is active, pressing `G` (`KeyG`,
-  mapped to `"grid"` by pure `photoKeyAction` in `src/shell/overlay-gates.ts`
-  and dispatched via `createPhotoGridToggler` in `src/shell/shell-bindings.ts`)
+  mapped to `"grid"` by pure `photoKeyAction` in `src/shell/overlay-gates.ts`),
+  pressing gamepad `X` (standard button 2 via `gamepadPhotoButtons().grid` and
+  `GamepadInput.consumePhotoAction() === "grid"`), or tapping `.photo-touch-grid`
+  (dispatched via `createPhotoGridToggler` in `src/shell/shell-bindings.ts`)
   toggles an opt-in non-interactive photographer's **Rule-of-Thirds Viewfinder
   Grid & Corner Brackets** (`.photo-grid-overlay`, `src/ui/photo-grid.{ts,css}`,
   strictly hidden by default and hidden automatically when
   `:root[data-photo="off"]` or exiting Photo Mode, excluded from Pixi WebGL
   postcard captures), playing `"toggle-on"` / `"toggle-off"` foley + light
   haptic and displaying `"Framing grid · On"` / `"Framing grid · Off"` in
-  `.photo-toast` (Milestone 243). While Photo Mode
+  `.photo-toast` (Milestones 243 & 249 / Track E19AA). While Photo Mode
   is active, pressing `Enter`, `Space`, gamepad A (button 0), or left-clicking
   the canvas on desktop (via pure `photoModePointerAction` in
   `src/shell/overworld-pointer.ts`, requiring `<= 12 px` drag from `pointerdown`
@@ -3643,30 +3662,31 @@ trunks keep its two exits.
   rects, CSS px) when the mode changes; `just ios-smoke` taps New game from
   them on a fresh install and Continue after the relaunch.
 - Dynamic browser tab title (`src/shell/document-title.ts`, Milestones 138,
-  202, 241, 246 & 248): `formatDocumentTitle(world, state, { titleOpen,
+  202, 241, 246, 248 & 249): `formatDocumentTitle(world, state, { titleOpen,
   creditsOpen, defeatOpen?, photoMode?, encoreShrineOpen?, decorOpen?,
   workbenchTab?, workbenchOpen? })` keeps `document.title` in sync on change
   only (zero per-frame DOM churn): `"Wilds of Cloverhollow"` on the title
   screen or `harness`, `"Thank You for Playing · Wilds of Cloverhollow"` during
   credits, `"Catching a Breath · Wilds of Cloverhollow"` during the battle
-  defeat cutscene (`defeatOpen`), `"Starlight Encore: <Boss> · Wilds of
-  Cloverhollow"` during Boss Encore rematches (`battle.encore`), `"Calming
-  <Critter> +<N> · Wilds of Cloverhollow"` during multi-critter formations while
-  more than one active foe remains (collapsing to `"Calming <Critter> · Wilds of
-  Cloverhollow"` once one remains or in single-foe calm-downs), `"<Minigame> ·
-  Wilds of Cloverhollow"` across all seven minigames (`Claw Machine`,
-  `Skee-Ball`, `Boop-a-Mole`, `Comet Cruise`, `Clubhouse Microwave`, `Bubblegum
-  Bay Fishing`, `Chef Mateo's Taco Truck`), `"Story Scene · <Area Name> · Wilds
-  of Cloverhollow"` (or `"Story Scene · Wilds of Cloverhollow"`) during active
-  choreographed cutscenes (`state.cutscene !== undefined`, spoiler-free),
-  `"Dream Memory Shrine · Wilds of Cloverhollow"` while the Encore Shrine is
-  open, `"Magical Garden · Wilds of Cloverhollow"` while Fae's Inventor
-  Workbench is on the `"garden"` tab, `"Inventor Workbench · Wilds of
-  Cloverhollow"` while on the `"snacks"`/`"upgrades"` tab (or `workbenchOpen`),
-  `"Decorating <Area Name> · Wilds of Cloverhollow"` (or `"Decorating · Wilds of
-  Cloverhollow"`) while the Room Decor Picker is open, `"Photo Mode · <Area
-  Name> · Wilds of Cloverhollow"` (or `"Photo Mode · Wilds of Cloverhollow"`) in
-  Photo Mode, and `"<Area Name> · Wilds of Cloverhollow"` in overworld areas.
+  defeat cutscene (`defeatOpen` or `state.battle?.phase === "rest"`), `"Starlight
+  Encore: <Boss> · Wilds of Cloverhollow"` during Boss Encore rematches
+  (`battle.encore`), `"Calming <Critter> +<N> · Wilds of Cloverhollow"` during
+  multi-critter formations while more than one active foe remains (collapsing to
+  `"Calming <Critter> · Wilds of Cloverhollow"` once one remains or in single-foe
+  calm-downs), `"<Minigame> · Wilds of Cloverhollow"` across all seven minigames
+  (`Claw Machine`, `Skee-Ball`, `Boop-a-Mole`, `Comet Cruise`, `Clubhouse
+  Microwave`, `Bubblegum Bay Fishing`, `Chef Mateo's Taco Truck`), `"Story Scene
+  · <Area Name> · Wilds of Cloverhollow"` (or `"Story Scene · Wilds of
+  Cloverhollow"`) during active choreographed cutscenes (`state.cutscene !==
+  undefined`, spoiler-free), `"Dream Memory Shrine · Wilds of Cloverhollow"`
+  while the Encore Shrine is open, `"Magical Garden · Wilds of Cloverhollow"`
+  while Fae's Inventor Workbench is on the `"garden"` tab, `"Inventor Workbench ·
+  Wilds of Cloverhollow"` while on the `"snacks"`/`"upgrades"` tab (or
+  `workbenchOpen`), `"Decorating <Area Name> · Wilds of Cloverhollow"` (or
+  `"Decorating · Wilds of Cloverhollow"`) while the Room Decor Picker is open,
+  `"Photo Mode · <Area Name> · Wilds of Cloverhollow"` (or `"Photo Mode · Wilds
+  of Cloverhollow"`) in Photo Mode, and `"<Area Name> · Wilds of Cloverhollow"`
+  in overworld areas.
 
 ### 7.4 The wake-up and the credits (Milestones 56 & 192, Elevation Track E12)
 - `state.finale` is `null` in the dream, `morning` once the ending wakes Fae,
@@ -3939,7 +3959,10 @@ trunks keep its two exits.
   `defeatOptionsReady` fires (tick `112`, or `18` under reduced motion),
   `createDefeatController` (`src/shell/defeat-flow.ts`) shows the die-cut
   post-defeat options overlay (`src/ui/battle-defeat.{ts,css}`, `role="dialog"`,
-  `aria-modal="true"`, polite live status message, `>= 48 px` touch-safe
+  `aria-modal="true"`, `.battle-defeat-panel` `tabIndex = -1` receiving focus
+  with `preventScroll: true` on hidden -> visible transition with `:focus` /
+  `:focus-visible` outline suppressed cleanly, Milestone 249 / Track E19AA,
+  polite live status message, `>= 48 px` touch-safe
   options) with `Resume from last save` (restoring `saveSession.lastSaved()`
   via synchronous `SaveStore.latestRaw()`, or `respawnAtSafeSpot(world, state)`
   in `src/core/sim.ts` when no save exists or in QA-restricted mode, followed
@@ -6098,8 +6121,12 @@ trunks keep its two exits.
   Town Quest cards with live step checklist badges, a detective corkboard for
   the 5 Mystery Clues (celebrating `"★ Mystery Solved: Milo!"` only once
   `milo_revealed === true`), a 3-column (2-column on phone) scrollable Story
-  Scenes grid, full keyboard/gamepad navigation (`Arrow`/`Home`/`End`/`PageUp`/
-  `PageDown`), M133 paper foley, Reduced Motion & Safari/iOS tap hygiene, and
+  Scenes grid (`role="list"` on `.journal-chronicle-grid` with `role="listitem"`
+  on every quest, clue, and scene card, Milestone 249 / Track E19AA), full
+  keyboard/gamepad navigation (`[`/`]` quick tab flipping across
+  `Town Quests` / `Mystery Clues` / `Story Scenes` moving focus to the active
+  `.journal-chronicle-tab`, plus `Arrow`/`Home`/`End`/`PageUp`/`PageDown`),
+  M133 paper foley, Reduced Motion & Safari/iOS tap hygiene, and
   `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures and focus
   directly to `.journal-chronicle-btn`.
 - A chunky four-step sound volume slider sits beside the `♪ on/off` pill and

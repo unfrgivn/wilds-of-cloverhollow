@@ -332,6 +332,8 @@ export function createInputShortcuts(
     } else if (photoAction === "snap" && ctx.photoMode && canPhotoMode(ctx)) {
       swallowPad("confirm");
       deps.snapPostcard();
+    } else if (photoAction === "grid" && ctx.photoMode && canPhotoMode(ctx)) {
+      deps.gamepad.clearTaps(); deps.onTogglePhotoGrid?.();
     } else if (photoAction === "exit") {
       if (ctx.photoMode) {
         deps.setPhotoMode(false);

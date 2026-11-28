@@ -105,13 +105,8 @@ async function boot(): Promise<void> {
         }))
       : Promise.resolve(null),
     app.init({
-      resizeTo: window,
-      backgroundColor: 0xf8edcf,
-      antialias: true,
-      resolution: Math.min(window.devicePixelRatio, 2),
-      // Keep the canvas at viewport size in CSS pixels; only the backing store is 2x.
-      autoDensity: true,
-      preference: "webgl",
+      resizeTo: window, backgroundColor: 0xf8edcf, antialias: true, autoDensity: true,
+      resolution: Math.min(window.devicePixelRatio, 2), preference: "webgl",
     }),
   ]);
   const qaModule = qaLoaded?.qaModule ?? null;
@@ -360,21 +355,27 @@ async function boot(): Promise<void> {
     qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false,
     loading: areaLoader.isLoading(),
   });
+  const hidePhotoUi = (): void => {
+    shutterFlash.hide(); photoToast.hide();
+    photoGrid.setVisible(false); photoBar.setGridActive(false);
+  };
   const setPhotoMode = (on: boolean, silent = false): void => {
     const next = on && canPhotoMode(overlayContext());
     const changed = next !== photoMode;
     photoMode = next; document.documentElement.dataset.photo = next ? "on" : "off";
     view.setPhotoMode(next);
-    if (next) { releasePointer(); saveToast.hide(); }
-    else { shutterFlash.hide(); photoToast.hide(); photoGrid.setVisible(false); }
+    if (next) { releasePointer(); saveToast.hide(); } else hidePhotoUi();
     if (changed && !silent && titleMode === null && state.battle === null) {
-      sound.playEffect(next ? "toggle-on" : "toggle-off");
-      if (next) lightHaptic();
+      sound.playEffect(next ? "toggle-on" : "toggle-off"); if (next) lightHaptic();
     }
     invalidate();
   };
   const cyclePhotoWeather = createPhotoWeatherCycler({
     getArea: () => state.area, sound, lightHaptic, photoToast, invalidate,
+  });
+  const togglePhotoGrid = createPhotoGridToggler({
+    photoGrid, playToggleFeedback, photoToast,
+    setGridActive: () => photoBar.setGridActive(photoGrid.isVisible()),
   });
   journal.onEnterPhotoMode(() => {
     if (!state.journalOpen || !canPhotoFromJournal(overlayContext())) return;
@@ -386,8 +387,7 @@ async function boot(): Promise<void> {
     if (next === battlePeekOpen) return;
     battlePeekOpen = next;
     if (state.battle !== null) {
-      sound.playEffect(next ? "card-open" : "card-close");
-      if (next) lightHaptic();
+      sound.playEffect(next ? "card-open" : "card-close"); if (next) lightHaptic();
     }
     invalidate();
   };
@@ -447,7 +447,7 @@ async function boot(): Promise<void> {
   const inputShortcuts = createInputShortcuts({
     getContext: overlayContext, getBattlePeekOpen: () => battlePeekOpen,
     setBattlePeek, stepBattleTarget, setPhotoMode, onCyclePhotoWeather: cyclePhotoWeather,
-    onTogglePhotoGrid: createPhotoGridToggler({ photoGrid, playToggleFeedback, photoToast }),
+    onTogglePhotoGrid: togglePhotoGrid,
     snapPostcard: () => { void snapPostcard({ download: true }); },
     journal, encoreShrine: encoreShrine.shortcuts(), decorPicker: clubhouseHub.shortcuts, gamepad,
     clearKeyboardTaps: () => keyboard.clearTaps(), swallow: (button) => swallowed.add(button),
@@ -487,9 +487,10 @@ async function boot(): Promise<void> {
     if (!canOverworldSteer(gate)) releasePointer();
     if (photoMode && !canPhotoMode(gate)) {
       photoMode = false; document.documentElement.dataset.photo = "off";
-      view.setPhotoMode(false); shutterFlash.hide(); photoToast.hide(); photoGrid.setVisible(false);
+      view.setPhotoMode(false); hidePhotoUi();
     }
     photoBar.setCanWeather(canCyclePhotoWeather(state.area));
+    photoBar.setGridActive(photoGrid.isVisible());
     if (battlePeekOpen && !canBattlePeek(gate)) battlePeekOpen = false;
     if (!state.journalOpen || titleMode !== null || qaMenuOpen) jukeboxTrack = null;
     const titleOrQaOpen = titleMode !== null || qaMenuOpen;
@@ -529,8 +530,7 @@ async function boot(): Promise<void> {
     const hasFlute = content.world.storyVariable(state.ink, "has_flute") === true;
     const hasLasso = content.world.storyVariable(state.ink, "has_lasso") === true;
     if (lanternButton !== null) {
-      lanternButton.hidden = !hasLantern;
-      lanternButton.classList.toggle("is-on", state.lantern);
+      lanternButton.hidden = !hasLantern; lanternButton.classList.toggle("is-on", state.lantern);
     }
     if (fluteButton !== null) fluteButton.hidden = !hasFlute;
     if (lassoButton !== null) lassoButton.hidden = !hasLasso;
@@ -773,6 +773,7 @@ async function boot(): Promise<void> {
     onSnap: () => { void snapPostcard({ download: true }); },
     onClose: () => setPhotoMode(false), onCycleWeather: cyclePhotoWeather,
   });
+  photoBar.onGrid(togglePhotoGrid);
   let last = performance.now(); let accumulator = 0; let contextLost = false;
   app.ticker.add(() => {
     inputShortcuts.pollGamepad();
@@ -789,9 +790,7 @@ async function boot(): Promise<void> {
       for (let index = 0; index < drained.ticks; index += 1) {
         tick(input.next());
         if (view.loadedAreaId() !== state.area) {
-          accumulator = 0;
-          void areaLoader.ensureArea();
-          break;
+          accumulator = 0; void areaLoader.ensureArea(); break;
         }
       }
     }
@@ -801,8 +800,7 @@ async function boot(): Promise<void> {
       const alpha = paused || stillLoading
         ? 1
         : Math.min(1, Math.max(0, accumulator / (1000 / 60)));
-      render(alpha);
-      app.render();
+      render(alpha); app.render();
     }
   });
   const suspendLiveInput = (): void => {
@@ -810,8 +808,7 @@ async function boot(): Promise<void> {
     touch.releaseArrows(); accumulator = 0; saveSession.flushOnHide();
   };
   bindShellLifecycle({
-    canvas: app.canvas, invalidate,
-    onSuspend: suspendLiveInput,
+    canvas: app.canvas, invalidate, onSuspend: suspendLiveInput,
     onResume: () => { last = performance.now(); accumulator = 0; invalidate(); },
     onContextLost: () => { contextLost = true; suspendLiveInput(); },
     onContextRestored: () => {
@@ -820,8 +817,7 @@ async function boot(): Promise<void> {
     },
     onPageHide: saveSession.flushOnHide,
   });
-  render();
-  inputShortcuts.bind();
+  render(); inputShortcuts.bind();
   if (qaEnabled) {
     const resetTransientUi = (): void => {
       titleMode = null; jukeboxTrack = null; battlePeekOpen = false; activeArcadeRecord = null;

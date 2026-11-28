@@ -33,6 +33,7 @@ export function formatDocumentTitle(
   if (flags.creditsOpen) return `Thank You for Playing · ${BASE_TITLE}`;
   if (flags.defeatOpen === true) return `Catching a Breath · ${BASE_TITLE}`;
   if (state.battle !== null) {
+    if (state.battle.phase === "rest") return `Catching a Breath · ${BASE_TITLE}`;
     const name = world.critters[state.battle.critterId]?.name;
     if (name === undefined || name === "") return BASE_TITLE;
     if (state.battle.encore !== undefined) return `Starlight Encore: ${name} · ${BASE_TITLE}`;

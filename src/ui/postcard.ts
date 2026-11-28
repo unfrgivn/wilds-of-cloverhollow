@@ -335,51 +335,75 @@ export function weatherSkyIcon(): SVGSVGElement {
   return icon;
 }
 
+/** Hand-inked inline SVG 3x3 viewfinder framing grid icon for Photo Mode touch controls. */
+export function gridIcon(): SVGSVGElement {
+  const icon = svgElement("svg", "photo-touch-grid-icon");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  const frame = svgElement("rect", "photo-grid-icon-frame", icon);
+  frame.setAttribute("x", "3.2"); frame.setAttribute("y", "3.2");
+  frame.setAttribute("width", "17.6"); frame.setAttribute("height", "17.6");
+  frame.setAttribute("rx", "2.8");
+  const lines = svgElement("path", "photo-grid-icon-lines", icon);
+  lines.setAttribute("d", "M9.1 3.5 V20.5 M14.9 3.5 V20.5 M3.5 9.1 H20.5 M3.5 14.9 H20.5");
+  return icon;
+}
+
 /**
- * Touch-only Photo Mode camera bar (Milestones 118 & 218): warm cream die-cut
- * circular Cycle Sky + Snap Postcard + Exit buttons shown strictly when both
- * data-touch="on" and data-photo="on" are set on :root, completely excluded
- * from Pixi WebGL capture.
+ * Touch-only Photo Mode camera bar (Milestones 118, 218 & 247): warm cream die-cut
+ * circular Framing Grid + Cycle Sky + Snap Postcard + Exit buttons shown strictly when
+ * data-touch="on" and data-photo="on" are set on :root, excluded from WebGL capture.
  */
 export function createPhotoTouchBar(
   root: HTMLElement,
-  handlers: { onSnap: () => void; onClose: () => void; onCycleWeather?: () => void },
+  handlers: {
+    onSnap: () => void; onClose: () => void;
+    onCycleWeather?: () => void; onGrid?: () => void;
+  },
 ): {
   element: HTMLDivElement;
   onCycleWeather: (handler: () => void) => void;
   setCanWeather: (can: boolean) => void;
+  onGrid: (handler: () => void) => void;
+  setGridActive: (active: boolean) => void;
 } {
   const bar = element("div", "photo-touch-bar", root);
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", "Photo mode controls");
 
+  let gridHandler: () => void = handlers.onGrid ?? (() => undefined);
+  const grid = element("button", "photo-touch-btn photo-touch-grid", bar);
+  grid.type = "button"; grid.title = "Framing grid";
+  grid.setAttribute("aria-label", "Toggle framing grid");
+  grid.setAttribute("aria-pressed", "false");
+  grid.append(gridIcon());
+  grid.addEventListener("click", () => gridHandler());
+
   let cycleWeatherHandler: () => void = handlers.onCycleWeather ?? (() => undefined);
   const weather = element("button", "photo-touch-btn photo-touch-weather", bar);
-  weather.type = "button";
+  weather.type = "button"; weather.title = "Cycle sky";
   weather.setAttribute("aria-label", "Cycle Cozy Weather");
-  weather.title = "Cycle sky";
   weather.append(weatherSkyIcon());
   weather.addEventListener("click", () => cycleWeatherHandler());
 
   const snap = element("button", "photo-touch-btn photo-touch-snap", bar);
-  snap.type = "button";
-  snap.setAttribute("aria-label", "Snap postcard");
+  snap.type = "button"; snap.setAttribute("aria-label", "Snap postcard");
   snap.append(cameraIcon());
   snap.addEventListener("click", () => handlers.onSnap());
 
   const close = element("button", "photo-touch-btn photo-touch-close", bar);
-  close.type = "button";
-  close.setAttribute("aria-label", "Exit photo mode");
+  close.type = "button"; close.setAttribute("aria-label", "Exit photo mode");
   close.textContent = "×";
   close.addEventListener("click", () => handlers.onClose());
 
   return {
     element: bar,
-    onCycleWeather: (handler) => {
-      cycleWeatherHandler = handler;
-    },
-    setCanWeather: (can) => {
-      weather.hidden = !can;
+    onCycleWeather: (handler) => { cycleWeatherHandler = handler; },
+    setCanWeather: (can) => { weather.hidden = !can; },
+    onGrid: (handler) => { gridHandler = handler; },
+    setGridActive: (active) => {
+      grid.setAttribute("aria-pressed", String(active));
+      grid.classList.toggle("is-on", active);
     },
   };
 }

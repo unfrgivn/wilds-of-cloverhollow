@@ -5,6 +5,8 @@
 
 :root[data-touch="on"] .hud-hints,
 :root[data-touch="on"] .hud-battle-hint,
+:root[data-defeat="open"] .hud-hints,
+:root[data-defeat="open"] .hud-battle-hint,
 :root[data-cutscene="open"] .hud-hints,
 :root[data-shrine="open"] .hud-hints,
 :root[data-decor="open"] .hud-hints,

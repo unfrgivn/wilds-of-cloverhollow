@@ -259,7 +259,8 @@
   stroke-width: 1.6;
   stroke-linejoin: round;
 }
-.photo-touch-weather {
+.photo-touch-weather,
+.photo-touch-grid {
   min-width: 44px;
   min-height: 44px;
   user-select: none;
@@ -269,10 +270,23 @@
 .photo-touch-weather[hidden] {
   display: none;
 }
-.photo-touch-weather svg {
+.photo-touch-weather svg,
+.photo-touch-grid svg {
   display: block;
   width: 24px;
   height: 24px;
+}
+.photo-grid-icon-frame {
+  fill: #fffdf7;
+  stroke: #47321f;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.photo-grid-icon-lines {
+  fill: none;
+  stroke: #47321f;
+  stroke-width: 1.55;
+  stroke-linecap: round;
 }
 .photo-sky-sun {
   fill: #ffe175;
@@ -297,6 +311,7 @@
   stroke-width: 1.1;
   stroke-linejoin: round;
 }
+.photo-touch-grid.is-on,
 :root[data-active-weather]:not([data-active-weather="clear"]) .photo-touch-weather {
   background: #fff3c4;
   box-shadow:
@@ -306,19 +321,23 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .touch-button,
-  .photo-touch-weather {
+  .photo-touch-weather,
+  .photo-touch-grid {
     transition: none;
   }
   .touch-button:active,
-  .photo-touch-weather:active {
+  .photo-touch-weather:active,
+  .photo-touch-grid:active {
     transform: none;
   }
 }
 :root[data-reduced-motion="on"] .touch-button,
-:root[data-reduced-motion="on"] .photo-touch-weather {
+:root[data-reduced-motion="on"] .photo-touch-weather,
+:root[data-reduced-motion="on"] .photo-touch-grid {
   transition: none;
 }
 :root[data-reduced-motion="on"] .touch-button:active,
-:root[data-reduced-motion="on"] .photo-touch-weather:active {
+:root[data-reduced-motion="on"] .photo-touch-weather:active,
+:root[data-reduced-motion="on"] .photo-touch-grid:active {
   transform: none;
 }

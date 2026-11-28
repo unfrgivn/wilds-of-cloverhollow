@@ -10487,6 +10487,52 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   `bun run sim` (77/77 + 7 scripts), `just build` (`index` `< 500 kB`),
   6/6 Chromium & WebKit workbench/chronicle e2e, and 121/121 Chromium
   `battle`/`qa`/`ui-gallery` tests.
+
+## Milestone 249: Universal Photo Mode Rule-of-Thirds Framing Grid Parity (iOS Touch Pill + Steam Deck `X`), Complete Battle Defeat Overlay Hygiene, Focus & Title (`data-defeat="open"`), Valley Chronicle `[`/`]` Tab Flipping & List ARIA, & `src/core/sim-state.ts` Modular Split (Elevation Track E19AA) **Status:** ✅ Completed (2026-11-28)
+- Universal Photo Mode Rule-of-Thirds Framing Grid Parity
+  (`src/platform/gamepad.ts`, `src/shell/input-shortcuts.ts`, `src/ui/postcard.ts`,
+  `src/ui/touch-controls.css`, `src/shell/shell-bindings.ts`, `src/main.ts`):
+  - Extends `gamepadPhotoButtons` with `grid` (standard button `2`, Steam Deck
+    `X`) and `GamepadInput.consumePhotoAction()` with `"grid"`, dispatching
+    `onTogglePhotoGrid` in `pollGamepad()` strictly while Photo Mode is active.
+  - Exports hand-inked zero-`<text>` `gridIcon()` and adds the `44×44 px`
+    `.photo-touch-grid` pill (`aria-label="Toggle framing grid"`,
+    `aria-pressed`, `.is-on` warm-gold highlight, Reduced Motion &
+    `-webkit-touch-callout: none` parity) onto `.photo-touch-bar` beside
+    `.photo-touch-weather`, wired via `photoBar.onGrid(togglePhotoGrid)` and
+    synced via `photoBar.setGridActive(photoGrid.isVisible())`.
+- Complete Battle Defeat Overlay Hygiene, Focus Handoff & Document Title
+  (`src/ui/{npc-chatter,ribbon-toast,save-toast,hud-hints,sticker}.css`,
+  `src/ui/battle-defeat.{ts,css}`, `src/shell/document-title.ts`):
+  - Adds `:root[data-defeat="open"]` `display: none;` guards across
+    `npc-chatter.css`, `ribbon-toast.css`, `save-toast.css`, `hud-hints.css`,
+    and `sticker.css`.
+  - Adds WCAG focus handoff (`panel.tabIndex = -1`, `panel.focus({ preventScroll: true })`
+    on hidden -> visible transition, outline-free focus rule) on
+    `.battle-defeat-panel`, and guards `state.battle?.phase === "rest"` directly
+    in `formatDocumentTitle`.
+- Valley Chronicle `[`/`]` Quick Tab Flipping & List ARIA
+  (`src/ui/journal-chronicle.ts`):
+  - Adds `role="list"` on `.journal-chronicle-grid` and `role="listitem"` on
+    every quest/clue/scene card, plus `[`/`]` (`BracketLeft`/`BracketRight`)
+    tab cycling moving focus cleanly onto the active `.journal-chronicle-tab`.
+- Modular `src/core/sim-state.ts` Extraction (`src/core/sim.ts` `< 800` lines,
+  `src/core/sim-state.ts` `< 240` lines):
+  - Extracts pure initial state creation (`blankInput`, `createState`),
+    `moveDirection`, `targetInteractable`, `solidArea`, `npcFacing`,
+    `levelUpEvents`, and `stableHash` cleanly into pure `src/core/sim-state.ts`
+    and re-exports every public symbol identically from `src/core/sim.ts`,
+    keeping every non-`types.ts` file in `src/` strictly `< 960` lines
+    (`milestone-174.test.ts`) with bit-identical hashes across all 77 recorded +
+    8+ headless sims.
+- Evidence: `tests/unit/milestone-249.test.ts` and
+  `tests/e2e/milestone-249.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: `just check` (all unit files, all recorded & headless sims with zero
+  hash shifts, 23 QA packs, purity, lint), `just build` (largest non-vendor
+  production chunk `index` `< 500 kB`, hook leak + runtime story + harness
+  checks green), Chromium & WebKit (`milestone-249`, `milestone-248`,
+  `milestone-245`, `milestone-219`, `milestone-221`, `milestone-115`), and 4/4
+  Chromium `battle.spec` (`0` snapshot diffs).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

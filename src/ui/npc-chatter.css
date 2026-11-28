@@ -1,6 +1,7 @@
 .npc-chatter[hidden],
 :root[data-photo="on"] .npc-chatter,
 :root[data-battle="open"] .npc-chatter,
+:root[data-defeat="open"] .npc-chatter,
 :root[data-journal="open"] .npc-chatter,
 :root[data-title="open"] .npc-chatter,
 :root[data-credits="open"] .npc-chatter,

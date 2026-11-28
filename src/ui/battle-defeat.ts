@@ -45,6 +45,7 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
   section.setAttribute("aria-label", "Battle ended");
 
   const panel = element("div", "battle-defeat-panel");
+  panel.tabIndex = -1;
   const message = element("p", "battle-defeat-message");
   message.setAttribute("role", "status");
   message.setAttribute("aria-live", "polite");
@@ -66,11 +67,13 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
       choose = callback;
     },
     render: (view) => {
+      const wasVisible = !section.hidden;
       section.hidden = !view.visible;
       setText(message, view.message);
       setText(resume.detail, view.resumeDetail);
       setAttribute(resume.button, "aria-selected", String(view.selected === "resume"));
       setAttribute(title.button, "aria-selected", String(view.selected === "title"));
+      if (!wasVisible && view.visible) panel.focus({ preventScroll: true });
     },
   };
 }

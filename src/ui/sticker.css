@@ -113,6 +113,10 @@
 
 /* Choreographed cutscenes (Milestone 189) and modal overlays (Milestone 196):
    keep overworld prompts, hints, save toasts, and notice marks cinema-clean. */
+:root[data-defeat="open"] .save-toast,
+:root[data-defeat="open"] .sticker-prompt,
+:root[data-defeat="open"] .hud-hints,
+:root[data-defeat="open"] .notice-marks,
 :root[data-cutscene="open"] .save-toast,
 :root[data-cutscene="open"] .sticker-prompt,
 :root[data-cutscene="open"] .hud-hints,

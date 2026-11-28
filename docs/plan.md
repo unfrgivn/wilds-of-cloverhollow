@@ -11723,6 +11723,19 @@ every remaining dimension to ship-ready storybook craft:
   Chromium & WebKit e2e tests (`milestone-274`, `milestone-270`,
   `e26-playground-puzzles`, `milestone-213`, `milestone-127`).
 
+## Milestone 275: "New Discovery!" Card Document Title, Tactile Dismiss Foley & ARIA Polish + `src/render/entity-npcs.ts` Modular Split (Elevation Track E19AL) **Status:** ✅ Completed (2026-11-28)
+- Polishes celebratory `"New Discovery!"` card shell/ARIA/audio-haptic feedback and extracts the NPC sprite pool out of `src/render/entity-layer.ts` with zero `src/core` edits, zero save-format or replay-hash shifts, and zero resting visual baseline diffs:
+  - **Discovery Card Dynamic Document Title (`src/shell/document-title.ts`, `src/shell/discoveries.ts`, `src/main.ts`):** Adds optional `discoveryTitle?: string | null` to `DocumentTitleFlags` formatting `"New Discovery: <Title> · Wilds of Cloverhollow"` (after `bookmarksOpen`/`titleOpen`/`creditsOpen`/`defeatOpen` and before battle/arcade/area titles), exposes `activeTitle()` on `DiscoveryController`, and wires `discoveryTitle: discoveries.activeTitle()` in `src/main.ts` (`src/main.ts < 880` lines).
+  - **Tactile Dismiss Foley & ARIA (`src/shell/discoveries.ts`, `src/ui/discovery-card.ts`):** Makes `playEffect?` optional on `DiscoveryControllerDeps`, fires both `playEffect?.("card-close")` and `lightHaptic()` on `dismiss()`, and enforces `aria-describedby="discovery-card-desc"` + `aria-labelledby="discovery-card-title"` on `.discovery-card`.
+  - **Modular `src/render/entity-npcs.ts` Split (`src/render/entity-layer.ts`):** Extracts `NpcFrameInfo`, character pose-atlas texture helpers (`hasCharacterPoseAnimation`, `resolveCharacterTexture`), and `EntityNpcLayer` (`mountNpcs`, `renderNpcs`, `clear`, `figures`, `frameInfo`) into `src/render/entity-npcs.ts` (`< 240` lines), composed inside `OverworldEntityLayer` with `NpcFrameInfo` re-exported identically so `src/render/entity-layer.ts` drops from `594` to `< 420` lines and every `.ts` file in `src/render/` stays strictly `< 585` lines.
+- Evidence: `tests/unit/milestone-275.test.ts` and `tests/e2e/milestone-275.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`12` files / `51` tests),
+  `bun run sim` (all 77 recorded + 9 headless sims with zero hash shifts),
+  `qa:check` (23 packs), `purity`, `lint`, `just build` (every non-vendor chunk
+  `< 360 kB`, largest `render-engine` `350.52 kB`), 11/11 Chromium & WebKit
+  (`milestone-275`, `e27-living-title-discoveries`, `milestone-203`), and 4/4
+  Chromium (`plaza`, `milo-rosie`, `0` snapshot diffs).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

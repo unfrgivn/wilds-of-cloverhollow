@@ -12,6 +12,7 @@ import type { CompanionAudioEffect } from "../platform/audio";
 import { createPreferenceStore, type PreferenceAdapter } from "../platform/preference-store";
 import {
   createDiscoveryCard,
+  type DiscoveryCardOverlay,
   type DiscoveryCardView,
   type DiscoveryIconKind,
 } from "../ui/discovery-card";
@@ -343,12 +344,14 @@ export function diffNewDiscoveries(
   return added;
 }
 
-export type DiscoveryControllerDeps = {
+export type DiscoveryControllerDeps = (
+  | { uiRoot: HTMLElement; card?: undefined }
+  | { uiRoot?: HTMLElement; card: DiscoveryCardOverlay }
+) & {
   world: DiscoveryWorld;
-  uiRoot: HTMLElement;
   initialState: State;
   playCue: (cue: SoundCue, tick: number) => void;
-  playEffect: (effect: CompanionAudioEffect) => void;
+  playEffect?: (effect: CompanionAudioEffect) => void;
   lightHaptic: () => void;
   swallow: (button: "confirm" | "cancel" | "menu") => void;
   clearTaps: () => void;
@@ -366,6 +369,7 @@ export type DiscoveryShortcutsAdapter = {
 export type DiscoveryController = {
   isOpen: () => boolean;
   activeId: () => DiscoveryId | null;
+  activeTitle: () => string | null;
   observe: (state: State, live: boolean) => void;
   syncBaseline: (state: State) => void;
   syncPresentation: (params: {
@@ -426,7 +430,7 @@ function captureSnapshot(state: State): ObserveSnapshot {
  * `data-discovery="open"`, and bypasses paused harness stepping cleanly.
  */
 export function createDiscoveryController(deps: DiscoveryControllerDeps): DiscoveryController {
-  const card = createDiscoveryCard(deps.uiRoot);
+  const card = deps.card !== undefined ? deps.card : createDiscoveryCard(deps.uiRoot);
   const store = createPreferenceStore(DISCOVERY_PREFS_KEY, deps.preferenceAdapter);
   const seenIds = new Set<DiscoveryId>();
   let lastUnlocked = new Set<DiscoveryId>(
@@ -459,7 +463,8 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     prevPadFrame = blankInput();
     card.close({ restoreFocus: true });
     setDomFlag(false);
-    deps.playEffect("card-close");
+    deps.playEffect?.("card-close");
+    deps.lightHaptic();
     deps.swallow("confirm");
     deps.swallow("cancel");
     deps.clearTaps();
@@ -599,6 +604,7 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
   return {
     isOpen: () => activeId !== null,
     activeId: () => activeId,
+    activeTitle: () => (activeId === null ? null : DISCOVERY_CATALOG[activeId].title),
     observe,
     syncBaseline,
     syncPresentation,

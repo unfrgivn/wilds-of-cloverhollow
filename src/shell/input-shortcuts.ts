@@ -130,7 +130,7 @@ export function createInputShortcuts(
 
   const canAskMaddie = (ctx: OverlayGateContext): boolean =>
     deps.onAskMaddie !== undefined && isOverworldFree(ctx, false) &&
-    !ctx.photoMode && ctx.state.transition === null;
+    !ctx.photoMode && ctx.state.transition === null && ctx.state.playground?.active === undefined;
 
   const handleKeydown = (event: ShortcutKeyEvent): void => {
     if (matchesClosest(event.target, "input, textarea")) return;

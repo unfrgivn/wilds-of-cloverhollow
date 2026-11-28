@@ -256,7 +256,7 @@ export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMad
   const summon = (options?: { fromPet?: boolean }): boolean => {
     if (!enabledCheck() || !deps.canSummon()) return false;
     const state = deps.getState();
-    if (state.area === "harness") return false;
+    if (state.area === "harness" || state.playground?.active !== undefined) return false;
 
     const result = resolveWayfinder(deps.world, state);
     const maddie = state.party.find((member) => member.id === "maddie");
@@ -287,7 +287,15 @@ export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMad
 
   const sync = (overworldFree: boolean, photoMode: boolean, area: string): void => {
     const areaChanged = summonedArea !== null && summonedArea !== area;
-    if (!overworldFree || photoMode || area === "harness" || !enabledCheck() || areaChanged) {
+    const inPlayground = deps.getState().playground?.active !== undefined;
+    if (
+      !overworldFree ||
+      photoMode ||
+      area === "harness" ||
+      inPlayground ||
+      !enabledCheck() ||
+      areaChanged
+    ) {
       if (isActive() || summonedArea !== null) clear();
     }
   };

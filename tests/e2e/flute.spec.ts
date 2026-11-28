@@ -100,6 +100,8 @@ test("the touch flute button plays the flute, and steps aside while she talks", 
   const lantern = page.locator(".touch-lantern");
   await expect(flute).toBeVisible();
   await expect(lantern).toBeVisible();
+  await expect(flute).toHaveText("");
+  await expect(flute.locator("svg.flute-icon")).toBeVisible();
   await expect(page).toHaveScreenshot("touch-flute-button-874.png");
   await flute.click();
   await step(page, 1);

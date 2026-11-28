@@ -151,25 +151,50 @@ function softenSparkleIcon(): SVGSVGElement {
   return svg;
 }
 
+const BATTLE_LASSO_LOOP =
+  "M8.7 10.72 C7.63 9.42 8.32 7.42 10.4 5.75 C12.49 4.09 15.49 3.14 17.84 3.41 " +
+  "C20.19 3.68 21.36 5.1 20.73 6.93 C20.1 8.76 17.82 10.58 15.08 11.44 " +
+  "C12.34 12.3 9.76 12.01 8.7 10.72 Z";
+const BATTLE_LASSO_TAIL =
+  "M8.7 10.72 C6.6 12.3 6.9 14.7 10.35 15.6 C13.95 16.5 13.65 20.1 7.8 19.35";
+const BATTLE_LASSO_ARCS: readonly [string, string][] = [
+  ["coral", "M8.7 10.72 C7.63 9.42 8.32 7.42 10.4 5.75"],
+  ["gold", "M10.4 5.75 C12.49 4.09 15.49 3.14 17.84 3.41"],
+  ["mint", "M17.84 3.41 C20.19 3.68 21.36 5.1 20.73 6.93"],
+  ["sky", "M20.73 6.93 C20.1 8.76 17.82 10.58 15.08 11.44"],
+  ["lavender", "M15.08 11.44 C12.34 12.3 9.76 12.01 8.7 10.72"],
+  ["coral", "M8.7 10.72 C7.65 11.51 7.2 12.51 7.44 13.42"],
+  ["gold", "M7.44 13.42 C7.69 14.33 8.63 15.15 10.35 15.6"],
+  ["mint", "M10.35 15.6 C12.15 16.05 12.98 17.18 12.62 18.09"],
+  ["sky", "M12.62 18.09 C12.26 19.01 10.73 19.73 7.8 19.35"],
+];
+const BATTLE_LASSO_STAR =
+  "M6.45 16.42 L7.18 18.05 L8.95 18.24 L7.63 19.43 L7.99 21.17 " +
+  "L6.45 20.29 L4.91 21.17 L5.27 19.43 L3.95 18.24 L5.72 18.05 Z";
+
 function lassoIcon(): SVGSVGElement {
   const svg = svgElement("svg", "battle-lasso-icon");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
-  const loop = svgElement("ellipse", "battle-lasso-loop");
-  loop.setAttribute("cx", "12.5");
-  loop.setAttribute("cy", "8.5");
-  loop.setAttribute("rx", "7.5");
-  loop.setAttribute("ry", "4.5");
-  loop.setAttribute("transform", "rotate(-16 12.5 8.5)");
+  const loop = svgElement("path", "battle-lasso-loop");
+  loop.setAttribute("d", BATTLE_LASSO_LOOP);
   const tail = svgElement("path", "battle-lasso-tail");
-  tail.setAttribute("d", "M8 12.5 C7 16 10 18.5 14 19.5 C16.5 20 19 19 20 17");
+  tail.setAttribute("d", BATTLE_LASSO_TAIL);
+  svg.append(loop, tail);
+  for (const [band, d] of BATTLE_LASSO_ARCS) {
+    const arc = svgElement("path", `battle-lasso-rope battle-lasso-band-${band}`);
+    arc.setAttribute("d", d);
+    svg.append(arc);
+  }
+  const knot = svgElement("ellipse", "battle-lasso-knot");
+  knot.setAttribute("cx", "8.7");
+  knot.setAttribute("cy", "10.72");
+  knot.setAttribute("rx", "2.15");
+  knot.setAttribute("ry", "1.45");
+  knot.setAttribute("transform", "rotate(-22 8.7 10.72)");
   const star = svgElement("path", "battle-lasso-star");
-  star.setAttribute(
-    "d",
-    "M8.2 10.6 L9.3 12.6 L11.5 13 L9.9 14.5 L10.3 16.7 L8.2 15.6 " +
-      "L6.1 16.7 L6.5 14.5 L4.9 13 L7.1 12.6 Z",
-  );
-  svg.append(loop, tail, star);
+  star.setAttribute("d", BATTLE_LASSO_STAR);
+  svg.append(knot, star);
   return svg;
 }
 

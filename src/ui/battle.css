@@ -449,14 +449,30 @@
 .battle-lasso-tail {
   fill: none;
   stroke: var(--sticker-ink);
-  stroke-width: 2.2;
+  stroke-width: 3.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.battle-lasso-star {
-  fill: #f4cb48;
+.battle-lasso-rope {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.battle-lasso-band-coral { stroke: #ef7e9d; }
+.battle-lasso-band-gold { stroke: #f7c948; }
+.battle-lasso-band-mint { stroke: #6cc98a; }
+.battle-lasso-band-sky { stroke: #5fc0e3; }
+.battle-lasso-band-lavender { stroke: #b48be8; }
+.battle-lasso-knot {
+  fill: #f3ce95;
   stroke: var(--sticker-ink);
-  stroke-width: 1.4;
+  stroke-width: 1.1;
+}
+.battle-lasso-star {
+  fill: #f5cb5c;
+  stroke: var(--sticker-ink);
+  stroke-width: 1.1;
   stroke-linejoin: round;
 }
 .battle-calm {

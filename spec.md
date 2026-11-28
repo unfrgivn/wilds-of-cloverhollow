@@ -507,7 +507,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   dust puffs) binds to `ShiftLeft`/`ShiftRight` on keyboard, B (button 1) or
   R2 (button 7) on standard gamepads, and a subtle `.touch-dash` toggle pill
   (`46×46 px`, `aria-pressed`) above the resting virtual stick on touch
-  devices; `.touch-lasso` appears beside `.touch-flute` once `has_lasso` is
+  devices; `.touch-lasso` (rendering a hand-inked rainbow rope lasso SVG with
+  tilted open loop, cinched slip-knot, flowing S-curved tail, and golden star
+  handle) appears beside `.touch-flute` once `has_lasso` is
   true (both hidden during dialogue, battle, arcade, cutscene, flute-wheel,
   journal, title, credits, and photo overlays). A trace check may additionally carry
   `pointer: { x, y }`, integer coordinates from 0 through 1000 in the trace
@@ -526,7 +528,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   keyboard then (section 11), so typing a command never moves Fae or submits
   the dialogue. On touch, a
   lantern button beside the journal button appears once Fae has the lantern
-  and glows lavender while it's on, and a ♪ flute button beside it once she
+  and glows lavender while it's on, and a painted wooden flute button
+  (`.touch-flute`, inline SVG rather than a `♪` glyph) beside it once she
   has the flute. The tool buttons step aside while a conversation or a battle
   is open: the tools do nothing then, and the dialogue reserves room for
   confirm and cancel only.
@@ -2356,7 +2359,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   Willow's very first flute, the painted wooden one (`has_flute`), which Fae
   plays once (`sound: flute`); a wrong song ends with a hint. After that the
   xylophone is free play. From Milestone 47, once Fae has the flute, F, RB/R1,
-  or the touch `♪` button plays it.
+  or the touch flute button (`.touch-flute`, painted wooden flute SVG) plays it.
 - The clubhouse kitchen (Milestone 52): once the club is claimed, Mom gives it
   her old microwave and her old toy chest, first thing when Fae talks to her
   (`mom.kitchen`: `has_microwave`, `has_chest`). Both are added props in the

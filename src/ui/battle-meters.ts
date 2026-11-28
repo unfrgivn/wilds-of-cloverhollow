@@ -51,6 +51,13 @@ function syncScaledIcons(
   return { current, max };
 }
 
+/** Returns true when Fae has 1 remaining leaf on a live battle energy meter. */
+export function isLowBattleLife(energy: number, energyMax: number): boolean {
+  const max = Math.max(0, Math.floor(energyMax));
+  const current = Math.max(0, Math.min(max, Math.floor(energy)));
+  return max > 0 && current > 0 && current <= 1;
+}
+
 export type BattleEnergyMeter = {
   root: HTMLElement;
   render: (params: {
@@ -92,10 +99,13 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
     root: energy,
     render: (params) => {
       const life = syncScaledIcons(leaves, count, params.energy, params.energyMax, leafIcon);
+      const low = isLowBattleLife(life.current, life.max);
+      setAttribute(energy, "data-low-life", low ? "on" : "off");
       setAttribute(energy, "aria-label", `Energy ${params.energy} of ${life.max}`);
       setAttribute(energyRow, "aria-valuemax", String(life.max));
       setAttribute(energyRow, "aria-valuenow", String(life.current));
-      setAttribute(energyRow, "aria-label", `Life ${life.current} of ${life.max}`);
+      const lowSuffix = low ? ", low life — use Recover or Snack" : "";
+      setAttribute(energyRow, "aria-label", `Life ${life.current} of ${life.max}${lowSuffix}`);
       setText(energyLabel, `ENERGY  Lv ${params.level}`);
 
       const magicMax = params.magicMax === undefined ? 0 : Math.max(0, Math.floor(params.magicMax));

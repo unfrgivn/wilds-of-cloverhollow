@@ -299,6 +299,11 @@
 .journal-camp-life {
   background: #e6f4dc;
 }
+.journal-camp-life[data-low-life="on"] {
+  border-color: #b84a4a;
+  background: #fde6e2;
+  box-shadow: 0 0 0 2px rgba(232, 125, 125, 0.32);
+}
 .journal-camp-magic {
   background: #e3ecff;
 }

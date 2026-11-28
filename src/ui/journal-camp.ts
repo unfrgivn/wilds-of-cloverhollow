@@ -1,5 +1,6 @@
 import { element, setAttribute, setText } from "./dom";
 import { heartMarkup, icon } from "./icons";
+import { isLowOverworldLife } from "./overworld-vitals";
 import type { CarriedTreat } from "../core/journal";
 
 export type JournalVitalsView = {
@@ -121,6 +122,11 @@ export function createJournalCampSection(): JournalCampSection {
       if (vitals !== undefined) {
         setText(campLifeText, `Life ${vitals.life}/${vitals.lifeMax}`);
         setAttribute(campLife, "data-life", `${vitals.life}/${vitals.lifeMax}`);
+        setAttribute(
+          campLife,
+          "data-low-life",
+          isLowOverworldLife(vitals.life, vitals.lifeMax) ? "on" : "off",
+        );
         setText(campMagicText, `Magic ${vitals.magic}/${vitals.magicMax}`);
         setAttribute(campMagic, "data-magic", `${vitals.magic}/${vitals.magicMax}`);
         const lifeFull = vitals.life >= vitals.lifeMax;

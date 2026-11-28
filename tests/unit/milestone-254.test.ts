@@ -99,7 +99,7 @@ describe(
       expect(metersSrc).toContain('setAttribute(energyRow, "aria-valuemax", String(life.max))');
       expect(metersSrc).toContain('setAttribute(energyRow, "aria-valuenow", String(life.current))');
       expect(metersSrc).toContain(
-        'setAttribute(energyRow, "aria-label", `Life ${life.current} of ${life.max}`)',
+        'setAttribute(energyRow, "aria-label", `Life ${life.current} of ${life.max}${lowSuffix}`)',
       );
       expect(metersSrc).toContain(
         'setAttribute(energy, "aria-label", `Energy ${params.energy} of ${life.max}`)',
@@ -112,10 +112,10 @@ describe(
         'setAttribute(magicRow, "aria-label", `Magic ${magic.current} of ${magic.max}`)',
       );
 
-      const overlaysSrc = readFileSync("src/ui/battle-overlays.ts", "utf8");
-      expect(overlaysSrc).toContain('setAttribute(pill, "title", item.description)');
-      expect(overlaysSrc).toContain('setAttribute(pill, "aria-label", aria)');
-      expect(overlaysSrc).toContain('item.turns === 1 ? "turn" : "turns"');
+      const statusRewardSrc = readFileSync("src/ui/battle-status-reward.ts", "utf8");
+      expect(statusRewardSrc).toContain('setAttribute(pill, "title", item.description)');
+      expect(statusRewardSrc).toContain('setAttribute(pill, "aria-label", aria)');
+      expect(statusRewardSrc).toContain('item.turns === 1 ? "turn" : "turns"');
 
       const foesSrc = readFileSync("src/ui/battle-foes.ts", "utf8");
       expect(foesSrc).toContain("battle-peek-row battle-peek-status");

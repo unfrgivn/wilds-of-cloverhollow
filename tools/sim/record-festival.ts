@@ -83,7 +83,7 @@ play.talk("npc:dad");
 must("festival_dad_talked", "festival_dad_talked not set");
 
 // 2. Talk to Milo side-by-side from his west so both sprites & his sketchbook stay crystal clear.
-play.navigate({ x: 785, y: 760 }, 2);
+play.navigate({ x: 855, y: 745 }, 2);
 play.tick({ ...blankInput(), move: { x: 1, y: 0 } });
 play.talk("npc:milo");
 must("festival_milo_talked", "festival_milo_talked not set");
@@ -98,7 +98,7 @@ if (play.state().snacks !== snacksBeforeRosie + 1) {
 }
 
 // 4. Talk to Chef Bea side-by-side from her west and sample a warm honey-clover festival tart!
-play.navigate({ x: 985, y: 744 }, 2);
+play.navigate({ x: 1123, y: 975 }, 2);
 play.tick({ ...blankInput(), move: { x: 1, y: 0 } });
 play.talk("npc:chef", [0]);
 must("festival_chef_talked", "festival_chef_talked not set");

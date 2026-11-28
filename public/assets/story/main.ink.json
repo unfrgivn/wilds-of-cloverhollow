@@ -34905,7 +34905,7 @@
         null
       ],
       "toby": [
-        "^Whoa, hey Fae! Are you getting a cinnamon bun too? The icing swirls are HUGE today! ",
+        "^Whoa, hey Fae! Just grabbed a cinnamon bun from the bakery, and the icing swirls are HUGE today! ",
         "#",
         "^speaker: Toby",
         "/#",
@@ -55349,7 +55349,7 @@
                 },
                 {
                   "b": [
-                    "^ That's all three valley lullaby notes! Let's bring the tune back to Toby at Bon Appetit Cafe! ",
+                    "^ That's all three valley lullaby notes! Let's bring the tune back to Toby in Meadow Park! ",
                     "#",
                     "^speaker: Fae ",
                     "/#",
@@ -55546,7 +55546,7 @@
                 },
                 {
                   "b": [
-                    "^ All three lullaby echoes captured! Time to share the finished song with Toby at Bon Appetit Cafe! ",
+                    "^ All three lullaby echoes captured! Time to share the finished song with Toby in Meadow Park! ",
                     "#",
                     "^speaker: Fae ",
                     "/#",
@@ -55743,7 +55743,7 @@
                 },
                 {
                   "b": [
-                    "^ That's all three valley echoes! Let's take our Sleepy Lullaby straight back to Toby at Bon Appetit Cafe! ",
+                    "^ That's all three valley echoes! Let's take our Sleepy Lullaby straight back to Toby in Meadow Park! ",
                     "#",
                     "^speaker: Fae ",
                     "/#",

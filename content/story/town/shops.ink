@@ -228,7 +228,7 @@ My Cloverhollow Star Bus loops right from the plaza's star sign out to Bubblegum
 -> DONE
 
 === toby ===
-Whoa, hey Fae! Are you getting a cinnamon bun too? The icing swirls are HUGE today! # speaker: Toby
+Whoa, hey Fae! Just grabbed a cinnamon bun from the bakery, and the icing swirls are HUGE today! # speaker: Toby
 I was just at the arcade trying to beat my record on Boop-a-Mole, Skee-Ball, and Comet Cruise! # speaker: Toby
 {milo_revealed:
     Whoa, turns out those scribbled Star Racer initials belonged to Milo! Good thing you helped him out! # speaker: Toby

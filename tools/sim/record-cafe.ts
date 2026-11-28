@@ -46,22 +46,16 @@ play.navigate({ x: 1068, y: 428 }, 8);
 play.leave({ x: 0, y: -1 }, "cafe");
 if (play.state().area !== "cafe") throw new Error("didn't enter Bon Appetit Cafe");
 
-// Chat with Dad, Toby, Chef Bea (start Star Cinnamon errand), Bree, and Grandpa Barnaby.
+// Chat with Dad, Chef Bea (start Star Cinnamon errand), and Grandpa Barnaby in cafe.
 play.approach("npc:dad", "left");
 play.talk("npc:dad");
 must("met_dad", "didn't meet Dad");
-
-play.approach("npc:toby");
-play.talk("npc:toby");
 
 play.approach("npc:chef");
 play.talk("npc:chef", [1]);
 must("spice_quest", "Chef Bea didn't start the Star Cinnamon errand");
 
-play.approach("npc:bree");
-play.talk("npc:bree");
-
-play.approach("npc:barnaby", "up");
+play.approach("npc:barnaby", "left");
 play.talk("npc:barnaby");
 must("barnaby_gift", "Grandpa Barnaby didn't give his peaceful-valley gift");
 
@@ -70,7 +64,7 @@ play.navigate({ x: 315, y: 500 }, 8);
 play.leave({ x: -1, y: -1 }, "plaza");
 if (play.state().area !== "plaza") throw new Error("didn't exit cafe to plaza");
 
-// Walk to Meadow Park and pick up Chef Bea's Star Cinnamon tin by the picnic blanket.
+// Walk to Meadow Park, chat with Toby, and pick up Chef Bea's Star Cinnamon tin.
 play.navigate(spawnOf("plaza", "park-path"), 8);
 play.leave({ x: 0, y: 1 }, "park");
 if (play.state().area !== "park") throw new Error("didn't enter Meadow Park");
@@ -78,6 +72,9 @@ if (play.state().area !== "park") throw new Error("didn't enter Meadow Park");
 play.approach("spice-tin");
 play.talk("spice-tin");
 must("spice_found", "didn't pick up the Star Cinnamon tin in Meadow Park");
+
+play.approach("npc:toby");
+play.talk("npc:toby");
 
 // Return to Cloverhollow Plaza and back inside Bon Appetit Cafe.
 play.navigate(spawnOf("park", "plaza-path"), 8);

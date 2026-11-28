@@ -125,9 +125,9 @@ test.describe("Milestone 107: Living Valley Townspeople & Story-Reactive Atmosph
       const activeInfo = await renderInfo(page);
       expect(activeInfo.atmosphereParticles).toBe(baseParticles + 6);
 
-      // Walk with real keys from the Café door spawn (360, 538) to Dad (462, 624).
-      await walk(page, "x", 462);
-      await walk(page, "y", 580);
+      // Walk with real keys from the Café door spawn (360, 538) to Dad (455, 628).
+      await walk(page, "x", 455);
+      await walk(page, "y", 584);
       await press(page, "ArrowDown");
       await expect(page.locator(".sticker-prompt")).toContainText("TALK");
 
@@ -223,6 +223,7 @@ test.describe("Milestone 107: Living Valley Townspeople & Story-Reactive Atmosph
       const baseState = await readState(page);
       const enriched = serializeSave({
         ...baseState,
+        cutscenesSeen: [...(baseState.cutscenesSeen ?? []), "jordan-pass-intro"],
         ink: setInkVariables(baseState.ink, {
           sanctuary_gift: true,
           lodge_open: true,

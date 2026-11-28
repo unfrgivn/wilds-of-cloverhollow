@@ -3543,27 +3543,27 @@
       }
     },
     {
-      "id": "cafe-chef-toby",
-      "area": "cafe",
+      "id": "park-pippa-toby",
+      "area": "park",
       "speakers": [
-        "chef",
+        "pippa",
         "toby"
       ],
       "lines": [
-        "Fresh cinnamon bun before the arcade, Toby?",
-        "Yes please! Gotta fuel my Skee-Ball arm!"
+        "Bet I spot more park critters than you!",
+        "Deal! Winner gets next turn on Skee-Ball!"
       ]
     },
     {
-      "id": "cafe-bree-barnaby",
+      "id": "cafe-chef-barnaby",
       "area": "cafe",
       "speakers": [
-        "bree",
+        "chef",
         "barnaby"
       ],
       "lines": [
-        "Star Bus climbs Pinecone Pass like a dream!",
-        "Watch for glowing crystal arches up north!"
+        "Fresh chamomile tea and Star Cinnamon buns!",
+        "Nothing warms an old explorer's soul faster!"
       ]
     },
     {

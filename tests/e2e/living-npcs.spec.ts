@@ -139,6 +139,27 @@ async function finishDialogue(page: Page, choiceText?: string): Promise<void> {
   throw new Error("Dialogue did not finish");
 }
 
+async function walkSafe(page: Page, axis: "x" | "y", target: number): Promise<void> {
+  for (let tries = 0; tries < 5; tries += 1) {
+    await walk(page, axis, target);
+    if ((await readBattle(page)) === null) return;
+    for (let stepIdx = 0; stepIdx < 40; stepIdx += 1) {
+      const battle = await readBattle(page);
+      if (battle === null) break;
+      if (battle.phase === "check" && battle.check !== null) await playBattleCheck(page);
+      else if (battle.phase === "command" && battle.revealed >= battle.message.length) {
+        await page.keyboard.press("ArrowUp");
+        await step(page, 2);
+        await page.keyboard.press("z");
+        await step(page, 2);
+      } else {
+        await page.keyboard.press("z");
+        await step(page, 2);
+      }
+    }
+  }
+}
+
 function assertNpcsRendered(
   npcs: { id: string; frame: string }[],
   expectedIds: readonly string[],
@@ -210,7 +231,7 @@ test(
         }
 
         if (!parkNpcsChecked && state.area === "park" && state.transition === null) {
-          assertNpcsRendered(info.npcs, ["hazel", "pippa"]);
+          assertNpcsRendered(info.npcs, ["hazel", "pippa", "toby"]);
           parkNpcsChecked = true;
         }
       },
@@ -356,29 +377,9 @@ test(
     expect(plazaAfterIds).not.toContain("sammy");
     expect(plazaAfterIds).toEqual(expect.arrayContaining(["flora", "gus"]));
 
-    const walkSafe = async (axis: "x" | "y", target: number): Promise<void> => {
-      for (let tries = 0; tries < 5; tries += 1) {
-        await walk(page, axis, target);
-        if ((await readBattle(page)) === null) return;
-        for (let stepIdx = 0; stepIdx < 40; stepIdx += 1) {
-          const battle = await readBattle(page);
-          if (battle === null) break;
-          if (battle.phase === "check" && battle.check !== null) await playBattleCheck(page);
-          else if (battle.phase === "command" && battle.revealed >= battle.message.length) {
-            await page.keyboard.press("ArrowUp");
-            await step(page, 2);
-            await page.keyboard.press("z");
-            await step(page, 2);
-          } else {
-            await page.keyboard.press("z");
-            await step(page, 2);
-          }
-        }
-      }
-    };
-    await walkSafe("x", 1300);
-    await walkSafe("y", 560);
-    await walkSafe("x", 1412);
+    await walkSafe(page, "x", 1300);
+    await walkSafe(page, "y", 560);
+    await walkSafe(page, "x", 1412);
     await holdThroughDoor(page, "ArrowUp", "arcade");
     expect((await readState(page)).area).toBe("arcade");
     assertNpcsRendered((await renderInfo(page)).npcs, ["sammy", "poppy"]);
@@ -592,11 +593,11 @@ test(
     await assertChatterInViewport(page, 1280, 720);
 
     const coinsBeforeDanny = (await readState(page)).coins;
-    await walk(page, "x", 360);
-    await walk(page, "y", 492);
-    await page.keyboard.down("ArrowUp");
+    await walk(page, "x", 535);
+    await walk(page, "y", 685);
+    await page.keyboard.down("ArrowDown");
     await step(page, 2);
-    await page.keyboard.up("ArrowUp");
+    await page.keyboard.up("ArrowDown");
     await step(page, 2);
     await page.keyboard.press("z");
     await step(page, 4);
@@ -610,7 +611,7 @@ test(
     expect(afterDanny.treats?.["berry-cone"]).toBe(1);
 
     // 4. Post-finale celebration pass (forest_calm): festive banter, warm chatter & emotes.
-    await walk(page, "y", 600);
+    await walk(page, "y", 560);
     await walk(page, "x", 440);
     const finaleBackup = await page.evaluate(() => {
       const raw = window.__cloverhollow?.save.exportBackup?.();
@@ -649,9 +650,9 @@ test(
     );
     expect(["Danny", "Scooper Penny"]).toContain(finaleBanter.speakerName);
 
-    // Walk within Danny's greet/celebration range & verify warm finale chatter + sparkle emote.
-    await walk(page, "y", 505);
-    await walk(page, "x", 320);
+    // Walk within Danny's greet range (clear of Penny's 210u party range) for warm finale chatter.
+    await walk(page, "y", 735);
+    await walk(page, "x", 605);
     const finaleWarm = await stepUntilChatter(
       page,
       (bubble) => bubble.tone === "warm" && bubble.npcId === "danny",

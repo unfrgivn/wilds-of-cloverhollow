@@ -22,10 +22,11 @@ import { evaluateAtmosphere } from "../../src/render/atmosphere";
 
 const { world, fixtures } = loadContent();
 const cafe = world.areas.cafe;
+const lane = world.areas.lane;
 const plaza = world.areas.plaza;
 const park = world.areas.park;
-if (cafe === undefined || plaza === undefined || park === undefined)
-  throw new Error("cafe, plaza, or park missing");
+if (cafe === undefined || lane === undefined || plaza === undefined || park === undefined)
+  throw new Error("cafe, lane, plaza, or park missing");
 
 const none: ActionFrame = blankInput();
 
@@ -88,8 +89,10 @@ describe("Bon Appetit Café and Cloverhollow Town Life", () => {
     expect(cafe.width).toBe(1200);
     expect(cafe.height).toBe(800);
     expect(cafe.npcs.map((npc) => npc.id)).toEqual([
-      "chef", "dad", "barnaby", "bree", "toby",
+      "chef", "dad", "barnaby",
     ]);
+    expect(lane.npcs.map((npc) => npc.id)).toContain("bree");
+    expect(park.npcs.map((npc) => npc.id)).toContain("toby");
     expect(cafe.interactables.map((item) => item.id)).toEqual([
       "cafe-pastries", "cafe-menu", "cafe-window",
     ]);
@@ -111,9 +114,12 @@ describe("Bon Appetit Café and Cloverhollow Town Life", () => {
 
     expect(areaConnectionErrors(world.areas, world.tunables, world.critters, world.party))
       .toEqual([]);
-    expect(propDrawingErrors(cafe)).toEqual([]);
-    expect(propBlockerErrors(cafe)).toEqual([]);
-    expect(hiddenPositions(cafe, world.tunables.playerRadius)).toEqual([]);
+    for (const checked of [cafe, lane, park]) {
+      expect(propDrawingErrors(checked), `${checked.id} propDrawing`).toEqual([]);
+      expect(propBlockerErrors(checked), `${checked.id} propBlocker`).toEqual([]);
+      expect(hiddenPositions(checked, world.tunables.playerRadius), `${checked.id} hidden`)
+        .toEqual([]);
+    }
   });
 
   it("steps cleanly between plaza's cafe-door and Bon Appetit Café", () => {

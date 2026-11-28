@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 288)
+Last updated: 2026-11-28 (Milestone 289)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2651,18 +2651,35 @@ ios/            Capacitor iOS project (from Milestone 4).
   five-prop kit lifts `table-west`, `table-east`, `counter`, `plant-east`, and
   `stand-south`; floor surface is wood with a carpet doormat; three Look spots
   cover `cafe-pastries` (`cafe_pastries`), `cafe-menu` (`cafe_menu`), and
-  `cafe-window` (`cafe_window`). Five blinking Cloverhollow townspeople
-  (`content/characters.json`: `dad`, `chef`, `barnaby`, `bree`, and `toby` at
-  kid scale `0.44`) inhabit the café: Dad (`dad`, first-visit journal pep talk
-  and `gift: snack 1` + `gift: coins 10`, dynamic progress revisits), Chef Bea
-  (`chef_bea`, Lost Star Cinnamon errand to Meadow Park's `spice-tin` /
-  `park_spice_tin` for `gift: snack 2`, `gift: coins 15`, and the Bon Appetit
-  Star Pin keepsake in `club_chest`, plus sticky 5-coin cinnamon bun sales),
-  Grandpa Barnaby (`barnaby`, Cloverhollow lore, calmed-critter milestones, and
-  one-time `gift: coins 15` after calming an out-of-town critter), Bree
-  (`bree`, Star Bus info and Crystal Cavern hint after `rode_bus` or
-  `has_lantern`), and Toby (`toby`, arcade hype and Favourite Treats battle
-  tip). Its fixture `cafe` starts at `door` with Maddie, Sue, and Jordan; its
+  `cafe-window` (`cafe_window`). Three blinking Cloverhollow townspeople
+  (`content/characters.json`: `chef` at (652, 476), `dad` at (455, 628), and
+  `barnaby` at (835, 618)) inhabit the café (Milestone 289 World-Wide NPC
+  Density & Spatial Dispersion Cleanup Pass relocated `bree` to Sunberry Lane
+  `(1685, 420)` and `toby` at kid scale `0.44` to Meadow Park `(145, 645)` to
+  keep every small/medium interior `<= 3` static actors): Dad (`dad`,
+  first-visit journal pep talk and `gift: snack 1` + `gift: coins 10`, dynamic
+  progress revisits), Chef Bea (`chef_bea`, Lost Star Cinnamon errand to Meadow
+  Park's `spice-tin` / `park_spice_tin` for `gift: snack 2`, `gift: coins 15`,
+  and the Bon Appetit Star Pin keepsake in `club_chest`, plus sticky 5-coin
+  cinnamon bun sales), Grandpa Barnaby (`barnaby`, Cloverhollow lore,
+  calmed-critter milestones, and one-time `gift: coins 15` after calming an
+  out-of-town critter), Bree (`bree` in `lane`, Star Bus info and Crystal Cavern
+  hint after `rode_bus` or `has_lantern`), and Toby (`toby` in `park`, arcade
+  hype, Favourite Treats battle tip, and Three-Note Valley Lullaby quest).
+  Milestone 289 also dispersed `kitchen` (`milo-hoodie@(980,468)`), `parlor`
+  (`danny@(535,735)`), `pass` (`tuck@(1445,780)` clear of the SE lookout), `bay`
+  (`bay-keeper@(760,275)`, `sal@(385,185)` clear of the umbrella,
+  `nora@(1115,985)` clear of `bay-sandbox` and `bay-south-cove`), and
+  `sanctuary` (4 festival guests `dad@(555,355)`, `milo@(910,745)`,
+  `rosie@(1375,605)`, `chef@(1178,975)` plus 16 spread critters while keeping
+  `fern@(675,765)` and `sanctuary-frog@(365,448)` anchored; `plaza.buster`
+  stays at `(515, 780)` to preserve `chapter-one.json` / `follower-ends.json`
+  zero-drift), guarded permanently across all 35 playable areas in
+  `tests/unit/living-npcs.test.ts` (`<= 3` small/medium interiors, `<= 4` large
+  interiors, `>= 190u` indoors, `>= 200u` non-sanctuary outdoors for permanent
+  actors, and `>= 200u` human-human / `>= 150u` human-critter / `>= 135u`
+  critter-critter in `sanctuary`). Its fixture `cafe` starts at `door` with
+  Maddie, Sue, and Jordan; its
   atmosphere (`src/render/atmosphere.ts`) adds warm counter glows, two NW
   window sunbeams, and ten rising cocoa-steam motes; its soundtrack plays
   `"cafe"` ("Cinnamon Waltz") with `"cafe-murmur"` ambience (`src/core/music.ts`).

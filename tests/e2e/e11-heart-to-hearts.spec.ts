@@ -180,10 +180,10 @@ test.describe("Elevation Track E11: Party Heart-to-Hearts & Living NPC Quests", 
       await resetPaused(page, "cafe");
       await setInkFlags(page, { has_lantern: true });
 
-      // Walk to Grandpa Barnaby (604, 700) inside Bon Appetit Cafe.
-      await walk(page, "x", 604);
-      await walk(page, "y", 650);
-      await tapKey(page, "ArrowDown");
+      // Walk to Grandpa Barnaby (835, 618) inside Bon Appetit Cafe.
+      await walk(page, "y", 618);
+      await walk(page, "x", 780);
+      await tapKey(page, "ArrowRight");
 
       const talkPrompt = page.locator(".sticker-prompt");
       await expect(talkPrompt).toBeVisible();

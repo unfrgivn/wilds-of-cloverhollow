@@ -44,9 +44,199 @@
       canvas {
         display: block;
       }
+
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8edcf;
+        color: #47321f;
+        font-family: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+      }
+
+      .boot-loader-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .boot-loader-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .boot-loader-fae {
+        width: 96px;
+        height: 96px;
+        background-image: url("./assets/characters/fae/fae.webp");
+        background-repeat: no-repeat;
+        background-size: 500% 500%;
+        background-position: 75% 25%;
+        transform: scaleX(-1);
+        animation: boot-fae-walk 0.72s steps(1) infinite;
+      }
+
+      .boot-loader-shadow {
+        width: 58px;
+        height: 14px;
+        margin-top: -7px;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(71, 50, 31, 0.22) 0%,
+          rgba(71, 50, 31, 0.1) 52%,
+          rgba(71, 50, 31, 0) 76%
+        );
+        animation: boot-fae-shadow 0.36s ease-in-out infinite alternate;
+      }
+
+      .boot-loader-trail {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 2px;
+      }
+
+      .boot-loader-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #a2ce8f;
+        border: 1.5px solid #47321f;
+        animation: boot-dot-hop 0.9s ease-in-out infinite;
+      }
+
+      .boot-loader-dot:nth-child(2) {
+        animation-delay: 0.18s;
+      }
+
+      .boot-loader-dot:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+
+      .boot-loader-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: #47321f;
+      }
+
+      .boot-loader-clover {
+        width: 15px;
+        height: 17px;
+        flex: none;
+      }
+
+      @keyframes boot-fae-walk {
+        0%,
+        100% {
+          background-position: 75% 25%;
+        }
+        16.667% {
+          background-position: 100% 25%;
+        }
+        33.333% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 25% 50%;
+        }
+        66.667% {
+          background-position: 50% 50%;
+        }
+        83.333% {
+          background-position: 75% 50%;
+        }
+      }
+
+      @keyframes boot-fae-shadow {
+        from {
+          transform: scaleX(0.92);
+          opacity: 0.72;
+        }
+        to {
+          transform: scaleX(1.06);
+          opacity: 1;
+        }
+      }
+
+      @keyframes boot-dot-hop {
+        0%,
+        80%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.45;
+        }
+        40% {
+          transform: translateY(-4px);
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot-loader-fae {
+          animation: none;
+          background-position: 0% 0%;
+          transform: none;
+        }
+
+        .boot-loader-shadow,
+        .boot-loader-dot {
+          animation: none;
+          transform: none;
+          opacity: 0.85;
+        }
+      }
     </style>
   </head>
   <body>
+    <div
+      id="boot-loader"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading Wilds of Cloverhollow"
+    >
+      <div class="boot-loader-inner">
+        <div class="boot-loader-stage" aria-hidden="true">
+          <div class="boot-loader-fae"></div>
+          <div class="boot-loader-shadow"></div>
+        </div>
+        <div class="boot-loader-trail" aria-hidden="true">
+          <span class="boot-loader-dot"></span>
+          <span class="boot-loader-dot"></span>
+          <span class="boot-loader-dot"></span>
+        </div>
+        <div class="boot-loader-label">
+          <svg
+            class="boot-loader-clover"
+            viewBox="0 0 40 44"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="20" cy="11" r="8" fill="#a2ce8f" stroke="#47321f" stroke-width="2.4" />
+            <circle cx="29" cy="20" r="8" fill="#a2ce8f" stroke="#47321f" stroke-width="2.4" />
+            <circle cx="20" cy="29" r="8" fill="#a2ce8f" stroke="#47321f" stroke-width="2.4" />
+            <circle cx="11" cy="20" r="8" fill="#a2ce8f" stroke="#47321f" stroke-width="2.4" />
+            <path
+              d="M20 21 C21 30 25 37 31 42"
+              fill="none"
+              stroke="#47321f"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span>Loading...</span>
+        </div>
+      </div>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

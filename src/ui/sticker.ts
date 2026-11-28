@@ -76,6 +76,7 @@ export function createDialogueBox(root: HTMLElement): {
   const box = document.createElement("section");
   box.className = "sticker-ui sticker-dialogue";
   box.setAttribute("aria-label", "Dialogue");
+  box.hidden = true;
   const tail = createSpeechTail();
   tail.style.display = "none";
   const portrait = document.createElement("span");
@@ -290,6 +291,7 @@ export function createPrompt(root: HTMLElement): {
   const prompt = document.createElement("div");
   prompt.className = "sticker-ui sticker-prompt";
   prompt.setAttribute("role", "button");
+  prompt.hidden = true;
   prompt.addEventListener("click", () => {
     if (!prompt.hidden) activateHandler();
   });

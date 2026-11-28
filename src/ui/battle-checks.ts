@@ -162,6 +162,22 @@ export function createBattleCheck(root: HTMLElement): {
   grade.setAttribute("aria-live", "polite");
   grade.setAttribute("aria-atomic", "true");
   grade.hidden = true;
+  const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void => {
+    node.style.display = hidden ? "none" : "";
+  };
+  for (const node of [
+    ring,
+    meter,
+    chain,
+    catchLayer,
+    leanLayer,
+    traceLayer,
+    peekabooLayer,
+    echoLayer,
+    hint,
+  ]) {
+    hide(node, true);
+  }
   root.append(
     ring,
     meter,
@@ -181,9 +197,6 @@ export function createBattleCheck(root: HTMLElement): {
   const peekDotNodes: HTMLElement[] = [];
   const echoDotNodes: HTMLElement[] = [];
   let iconLook: ChainLook | null = null;
-  const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void => {
-    node.style.display = hidden ? "none" : "";
-  };
   return {
     onEchoNote: (callback) => {
       echoNoteHandler = callback;

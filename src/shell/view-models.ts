@@ -462,7 +462,7 @@ export type BattleHudViewParams = {
   paused: boolean;
   canPeek: boolean;
   peekOpen: boolean;
-  speakerPortrait: (speaker: string | null) => AtlasImage | null;
+  speakerPortrait: (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
   checkV2Art?: (frameName: string) => AtlasImage | null;
   inputMode?: HudInputMode;
 };

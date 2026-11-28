@@ -1,5 +1,6 @@
 import type { Battle, BattleView } from "../core";
 import type { AtlasImage } from "./atlas";
+import type { PortraitExpression } from "./portraits";
 
 export type BattlePortraitMood =
   | "cozy"
@@ -7,6 +8,24 @@ export type BattlePortraitMood =
   | "cheering"
   | "flustered"
   | "radiant";
+
+/**
+ * Maps a live battle party mood onto its canonical 5-expression watercolor
+ * bust expression (`portraits.json`).
+ */
+export function battleMoodToExpression(mood: BattlePortraitMood): PortraitExpression {
+  switch (mood) {
+    case "cozy":
+      return "neutral";
+    case "eager":
+      return "determined";
+    case "cheering":
+    case "radiant":
+      return "happy";
+    case "flustered":
+      return "worried";
+  }
+}
 
 export type BattlePortraitItem = {
   id: string;
@@ -47,7 +66,7 @@ export function evaluateBattlePortraits(input: {
   partyIds: readonly string[];
   partyCommands: Readonly<Record<string, string | null>>;
   energy: number;
-  resolveImage: (id: string) => AtlasImage | null;
+  resolveImage: (id: string, expression?: PortraitExpression) => AtlasImage | null;
 }): BattlePortraitItem[] {
   const { battle, view, partyIds, partyCommands, energy, resolveImage } = input;
   const fighters: string[] = [];
@@ -110,7 +129,7 @@ export function evaluateBattlePortraits(input: {
       name: memberName(id),
       mood,
       active,
-      image: resolveImage(id),
+      image: resolveImage(id, battleMoodToExpression(mood)),
     };
   });
 }

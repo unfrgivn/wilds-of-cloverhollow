@@ -1,10 +1,23 @@
 import "./save-bookmarks.css";
 import type { ActionFrame } from "../core";
+import type { CompanionAudioEffect } from "../platform/audio";
 import type { SlotIndex, SlotSummary } from "../shell/save-slots";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setStyle, setText, svgElement } from "./dom";
 
 const BOOKMARK_SLOTS: readonly SlotIndex[] = [1, 2, 3];
+
+export type SaveBookmarkFeedbackCue =
+  | "open" | "close" | "prompt-open" | "prompt-close" | "select" | "copy" | "erase";
+
+/** Maps Save Bookmarks dialog interactions to warm storybook UI foley effects. */
+export function saveBookmarkFeedbackEffect(cue: SaveBookmarkFeedbackCue): CompanionAudioEffect {
+  if (cue === "open" || cue === "prompt-open") return "card-open";
+  if (cue === "close" || cue === "prompt-close") return "card-close";
+  if (cue === "select") return "paper-flip";
+  if (cue === "copy") return "toggle-on";
+  return "sticker-peel";
+}
 
 export type SaveBookmarkPortrait = { id: string; name: string; image: AtlasImage | null };
 export type SaveBookmarkCardView = {
@@ -19,6 +32,7 @@ export type SaveBookmarksCallbacks = {
   onPlay: (slot: SlotIndex) => void; onStartFresh: (slot: SlotIndex) => void;
   onCopy: (from: SlotIndex, to: SlotIndex) => void; onErase: (slot: SlotIndex) => void;
   onClose: () => void; onNavigate?: () => void;
+  onFeedback?: (cue: SaveBookmarkFeedbackCue) => void;
 };
 export type SaveBookmarksOverlay = {
   render: (view: SaveBookmarksView) => void; isOpen: () => boolean;
@@ -371,11 +385,13 @@ export function createSaveBookmarks(
     prompt = next; promptTriggerEl = btn; lastSignature = null;
     renderPrompt();
     focusNode(next.kind === "erase" ? keepBtn : copyTargetBtns[0]);
+    callbacks.onFeedback?.("prompt-open");
   };
   const dismissPrompt = (restore = true): void => {
     const restoreTarget = promptTriggerEl;
     prompt = null; promptTriggerEl = null; promptOverlay.hidden = true; lastSignature = null;
     if (!restore) return;
+    callbacks.onFeedback?.("prompt-close");
     if (restoreTarget !== null && !restoreTarget.hidden && restoreTarget.isConnected) {
       focusNode(restoreTarget);
     } else focusNode(cardPrimaryButton(selectedSlot));
@@ -388,7 +404,11 @@ export function createSaveBookmarks(
     else if (action === "copy") openPrompt({ kind: "copy", from: slot }, btn);
     else openPrompt({ kind: "erase", slot }, btn);
   };
-  const onCardSelect = (slot: SlotIndex): void => { selectedSlot = slot; syncSelected(); };
+  const onCardSelect = (slot: SlotIndex): void => {
+    const changed = openFlag && !needsInitialFocus && prompt === null && slot !== selectedSlot;
+    selectedSlot = slot; syncSelected();
+    if (changed) callbacks.onFeedback?.("select");
+  };
   const cards: readonly [CardNodes, CardNodes, CardNodes] = [
     buildCardNodes(1, list, onCardSelect, onCardAction),
     buildCardNodes(2, list, onCardSelect, onCardAction),
@@ -424,11 +444,12 @@ export function createSaveBookmarks(
     if (btns.length === 0) return;
     const idx = btns.findIndex((b) => b === document.activeElement);
     focusNode(btns[idx < 0 ? 0 : (idx + delta + btns.length) % btns.length] ?? btns[0] ?? null);
-    callbacks.onNavigate?.();
+    callbacks.onFeedback?.("select"); callbacks.onNavigate?.();
   };
   const moveSlot = (delta: -1 | 1): void => {
     selectedSlot = stepSlot(selectedSlot, delta); syncSelected();
-    focusNode(cardPrimaryButton(selectedSlot)); callbacks.onNavigate?.();
+    focusNode(cardPrimaryButton(selectedSlot));
+    callbacks.onFeedback?.("select"); callbacks.onNavigate?.();
   };
   const openCopyForSelected = (): boolean => {
     if (lastView === null || !cardForSlot(lastView, selectedSlot).summary.occupied) return false;
@@ -537,8 +558,11 @@ export function createSaveBookmarks(
       const nav = navMap[event.code];
       if (nav !== undefined) { performNav(nav); return stop(); }
       if (prompt === null && (event.code === "Home" || event.code === "End")) {
-        selectedSlot = event.code === "Home" ? 1 : 3; syncSelected();
-        focusNode(cardPrimaryButton(selectedSlot)); callbacks.onNavigate?.(); return stop();
+        const nextSlot: SlotIndex = event.code === "Home" ? 1 : 3;
+        const changed = nextSlot !== selectedSlot;
+        selectedSlot = nextSlot; syncSelected(); focusNode(cardPrimaryButton(selectedSlot));
+        if (changed) { callbacks.onFeedback?.("select"); callbacks.onNavigate?.(); }
+        return stop();
       }
       if (prompt === null && event.code === "KeyC") return openCopyForSelected() ? stop() : false;
       return false;

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 271)
+Last updated: 2026-11-28 (Milestone 272)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -455,7 +455,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   `fish-catch`, `level-up`, `sticker`, `skee-hundred`, `taco-order`, and
   choreographed cutscene SFX steps emitting `chime-blue`, `sticker`, or
   `prize-won` (`cutscene.tickSfx` on advancing `cutscene.tick`);
-  `"medium"` on `GREAT!` `battle-hit`, `comet-bump`, `lasso-twirl`, `cook-ding`,
+  `"medium"` on `GREAT!` `battle-hit`, Coral Slide landing
+  (`playground.active.kind === "slide"` crossing `Math.floor(duration * 0.84)`),
+  `comet-bump`, `lasso-twirl`, `cook-ding`,
   `taco-oops`, and `battle-faint`; and `"light"` on newly applied Cozy Battle
   Statuses (`countBattleStatuses(next.battle) > countBattleStatuses(previous.battle)`),
   `whack` ticket hits,
@@ -468,7 +470,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   `mole-boop`, `taco-top`, `fish-bite`,
   `skee-score`, `comet-star`, `flute`, `lantern-on`, `coin`, `item`,
   companion pet, and all other choreographed cutscene `tickSfx` steps
-  (Milestones 122, 142, 165, 195, 198, 241 & 249).
+  (Milestones 122, 142, 165, 195, 198, 241, 249 & 269).
 
 ### 3.2 Input
 - Devices produce one `ActionFrame` per tick: a `move` vector (x and y in
@@ -718,8 +720,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   16-bar 5-voice hushed chamber mystery across `celesta`, `harp`, `flute`, `pad`,
   and `bass`, Milestone 241), `morning` ("Waking Up", during the morning and
   credits finale and `dawn-wakeup`), and `silent` ("Quiet", for `harness`).
-  `cutsceneSoundtrackTrack(cutsceneId)` (`src/core/music.ts`, Milestones 241 &
-  265) scores all 23 choreographed story cutscenes while preserving each area's
+  `cutsceneSoundtrackTrack(cutsceneId)` (`src/core/music.ts`, Milestones 241,
+  265 & 269) scores all 23 choreographed story cutscenes while preserving each area's
   natural ambience bed and ducking softly under spoken dialogue: all 6
   Purple-Hood foreshadowing cutscenes (`plaza-hood-sighting`,
   `milo-school-sketch`, `milo-plaza-raccoon`, `milo-bay-wrapper`,
@@ -729,8 +731,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   `miniboss-chef-mateo`) plus `milo-hood-drop` play `"talk"`, all 6 Party
   Heart-to-Heart cutscenes (`hth-maddie`, `hth-sue`, `hth-jordan`,
   `hth-sue-jordan`, `hth-trio`, `hth-sanctuary`) play `"hearts"`,
-  `dawn-wakeup` plays `"morning"`, and arrival/ritual scenes (`sue-bay-intro`,
-  `jordan-pass-intro`, `forest-seal-ritual`) return `null` so area themes
+  `dawn-wakeup` plays `"morning"`, `forest-seal-ritual` rises into `"enchanted"`
+  ("Misty Dream", Enchanted Forest theme) over Misty Path's shimmer ambience as
+  the 3-tool seal opens, and arrival intros (`sue-bay-intro`,
+  `jordan-pass-intro`) return `null` so area themes
   continue naturally. `jukeboxTracks` exports all 40
   non-silent themes in story/album order (`title`, `home`, `cafe`, `market`,
   `parlor`, `loft`, `bloom`, `morning-home`, `meadow-park`, `school`, `melody`,
@@ -3886,7 +3890,11 @@ trunks keep its two exits.
   `Home`/`End`/`C`/`Enter`/`Space`/`Z`/`X`/`Escape`), edge-triggered Gamepad
   (`D-Pad`/`A`/`B`/`Y`), polite live status announcements, `-webkit-touch-callout:
   none` + `-webkit-tap-highlight-color: transparent`, Reduced Motion parity,
-  and WCAG focus restoration back to `.title-bookmarks-btn` on close.
+  and WCAG focus restoration back to `.title-bookmarks-btn` on close. Tactile
+  dialog foley is projected via `saveBookmarkFeedbackEffect` (`card-open` on
+  dialog or Copy/Erase prompt open, `card-close` on dialog or prompt cancel,
+  `paper-flip` on slot focus/navigation, `toggle-on` on Copy confirm, and
+  `sticker-peel` on Erase confirm; Milestone 269).
 
 ### 7.3 Boot and the title flow
 - A real boot builds the game state (the restored save, or a new game) and
@@ -3933,7 +3941,7 @@ trunks keep its two exits.
   rects, CSS px) when the mode changes; `just ios-smoke` taps New game from
   them on a fresh install and Continue after the relaunch.
 - Dynamic browser tab title (`src/shell/document-title.ts`, Milestones 138,
-  202, 241, 246, 248, 249 & 270 / Track E19AJ): `formatDocumentTitle(world, state, { titleOpen,
+  202, 241, 246, 248, 249, 270 & 271): `formatDocumentTitle(world, state, { titleOpen,
   creditsOpen, bookmarksOpen?, defeatOpen?, photoMode?, encoreShrineOpen?, decorOpen?,
   workbenchTab?, workbenchOpen? })` keeps `document.title` in sync on change
   only (zero per-frame DOM churn): `"Storybook Saves · Wilds of Cloverhollow"`
@@ -3958,7 +3966,10 @@ trunks keep its two exits.
   `workbenchOpen`), `"Decorating <Area Name> · Wilds of Cloverhollow"` (or
   `"Decorating · Wilds of Cloverhollow"`) while the Room Decor Picker is open,
   `"Photo Mode · <Area Name> · Wilds of Cloverhollow"` (or `"Photo Mode · Wilds
-  of Cloverhollow"`) in Photo Mode, and `"<Area Name> · Wilds of Cloverhollow"`
+  of Cloverhollow"`) in Photo Mode, `"<Activity> · <Area Name> · Wilds of
+  Cloverhollow"` (or `"<Activity> · Wilds of Cloverhollow"`) during active
+  Living Playground activities (`Swinging`, `Sliding`, `Seesaw`, `Sandbox Dig`,
+  and `Scenic Vista`), and `"<Area Name> · Wilds of Cloverhollow"`
   in overworld areas.
 
 ### 7.4 The wake-up and the credits (Milestones 56 & 192, Elevation Track E12)

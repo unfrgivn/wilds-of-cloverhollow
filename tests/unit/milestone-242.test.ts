@@ -160,10 +160,17 @@ describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Scoring"
       "hth-trio",
       "hth-sanctuary",
     ];
-    const arrivalIds = ["sue-bay-intro", "jordan-pass-intro", "forest-seal-ritual"];
+    const arrivalIds = ["sue-bay-intro", "jordan-pass-intro"];
 
     expect(
-      [...mysteryIds, ...talkIds, ...heartIds, ...arrivalIds, "dawn-wakeup"].sort(),
+      [
+        ...mysteryIds,
+        ...talkIds,
+        ...heartIds,
+        ...arrivalIds,
+        "dawn-wakeup",
+        "forest-seal-ritual",
+      ].sort(),
     ).toEqual(cutsceneDefs.map((def) => def.id).sort());
 
     for (const id of mysteryIds) {
@@ -240,10 +247,23 @@ describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Scoring"
     // Home Record yields cleanly during scored story cutscenes in Bedroom.
     expect(applyHomeRecord(dawnState, dawnProjected, "festival")).toEqual(dawnProjected);
 
-    // Arrival intros, seal ritual, and unknown IDs preserve each area's natural theme.
+    // Climactic 3-tool seal ritual rises into "enchanted" ("Misty Dream") over mist's shimmer.
+    expect(cutsceneSoundtrackTrack("forest-seal-ritual")).toBe("enchanted");
+    const sealState: State = {
+      ...baseState,
+      area: "mist",
+      cutscene: makeCutscene("forest-seal-ritual"),
+    };
+    expect(soundtrackFor(content.world, sealState, { titleOpen: false })).toEqual({
+      track: "enchanted",
+      ambience: "enchanted-shimmer",
+      duck: false,
+      title: "Misty Dream",
+    });
+
+    // Arrival intros and unknown IDs preserve each area's natural theme.
     expect(cutsceneSoundtrackTrack("sue-bay-intro")).toBeNull();
     expect(cutsceneSoundtrackTrack("jordan-pass-intro")).toBeNull();
-    expect(cutsceneSoundtrackTrack("forest-seal-ritual")).toBeNull();
     expect(cutsceneSoundtrackTrack("unknown-cutscene")).toBeNull();
 
     const sueState: State = {

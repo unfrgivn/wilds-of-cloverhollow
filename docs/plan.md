@@ -7689,14 +7689,19 @@ every remaining dimension to ship-ready storybook craft:
   with a cozy 1-line Maddie thought-bubble hint (`role="status"`,
   `aria-live="polite"`), degrading to a stationary golden beacon under Reduced
   Motion. Zero GPS clutter, zero `stableHash` drift, zero save-version bump.
-- **Track E29 (Post-Wave-3 Final Integration, Memory/Chunk Audit & Ship Sign-Off):**
-  Final end-to-end integration sweep once `E20` through `E28` merge: verify live
-  `cutscenes: true` + 3-Slot Save Bookmarks + Living Title -> Dawn Wakeup ->
-  Full Campaign -> Morning Epilogue -> Encore Shrine, audit `< 500 kB` chunks
-  (`index < 360 kB`) and Art Wave D iOS GPU texture memory, run full `just
-  check`, `just build`, `just e2e` (Chromium + WebKit), and live `just
-  ios-smoke`, and reconcile `spec.md`, `docs/plan.md`, and
-  `docs/review-queue.md`.
+- **Track E29 (Post-Wave-3 Final Integration, Memory/Chunk Audit & Ship Sign-Off) — ✅ Completed (Milestone 286, 2026-11-28):**
+  Final end-to-end integration sweep across all converged Wave 3 & Phase 8 tracks
+  (`E20` through `E28`): verified live `cutscenes: true` + Living Title -> 3-Slot
+  Save Bookmarks -> Dawn Wakeup -> Bedroom -> Kitchen -> Plaza -> Cozy Dash
+  Discovery -> Ask Maddie Guiding Butterfly -> Slot isolation, audited `< 500 kB`
+  chunks (`index` `142.5 kB < 360 kB`, largest app chunk `349.6 kB`) and all 148
+  atlases (`<= 2048x2048`, `161.2 MB` peak resident iOS GPU RGBA), resolved
+  cross-track integration seams (stinger/audio-playback circular ESM import,
+  `area-checks.ts` flood-fill caching & empty-hider short-circuit, `e27`
+  walkthrough animation/walk timing, `soundtrack` post-scale-calibration
+  `journal-options` baselines, and `tools/ios/smoke.ts` Discovery Card tap),
+  captured a 7-shot `vision`-verified Release Showcase JPEG pack in `art/review/`,
+  and reconciled `spec.md`, `docs/plan.md`, and `docs/review-queue.md`.
 
 ## Milestone 175: Tick-Resilient `battle-depth` & `lasso-jukebox` Repair (`kid-lasso-windup`) & Post-PR `#14` Baseline Sync **Status:** ✅ Completed (2026-11-27)
 - Completes tick-resilient replay discovery across the remaining hardcoded
@@ -11924,6 +11929,21 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-285.test.ts` and `tests/e2e/milestone-285.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`13` files / `65` tests), `bun run sim` (all 77 recorded + 9 headless sims with zero hash shifts), `qa:check` (23 packs), `purity`, `lint`, `just build` (every non-vendor chunk `< 365 kB`, largest `render-engine` `360.08 kB`), 10/10 Chromium & WebKit (`milestone-285`, `e8-garden-workbench`, `e9b-decor-economy`, `milestone-246`), and 5/5 Chromium (`battle.spec`, `0` snapshot diffs).
 
+## Milestone 286: Post-Wave-3 Final Integration, Memory/Chunk Audit & Ship Sign-Off (Elevation Track E29) **Status:** ✅ Completed (2026-11-28)
+- Serves as the final release-quality certification across all converged Wave 3 & Phase 8 tracks (`E20` through `E28`, plus Milestones 267–285) with zero save-version changes and zero replay hash drift across all 77 recorded sims:
+  - **Upgraded Release & Memory Audit (`tools/audit-elevation.ts`, `tests/unit/ship-signoff.test.ts`):**
+    - Enforces `MAX_INDEX_CHUNK_BYTES = 360 kB` (`index` `142.5 kB`), `MAX_APP_CHUNK_BYTES = 500 kB` (`maxApp` `< 365 kB` across 11 app chunks, zero `__cloverhollow` dev-hook leaks), and `MAX_ATLAS_DIMENSION = 2048 px` across all `148` runtime spritesheet atlases (including Art Wave D `portraits-cast.webp`, `milo-poses.webp`, and `playground.webp`; `449` files, `47.84 MB` total, `1578.2 MB` total decoded RGBA, `68.3 MB` shared WebGL baseline, `161.2 MB` peak resident RGBA in `woods` `< 180 MB` iOS ceiling, accounting for external `area.atlases` and `milo-poses.webp`).
+    - Adds `auditCrossTrackCohesion(world)` certifying 40 OST tracks, 5 dramatic cutscene stingers, 7 organic surface footsteps (procedural + CC0 MP3 clips), 10 mini-boss Phase-2 signature checks + portrait atlas frames, 110 5-expression watercolor bust portraits, 6 Milo action poses, 3 playground/world-life areas (`park`, `bay`, `pass`), 3 East Road spatial puzzles (`lane`, `crossing`, `boardwalk`), all Discovery Cards across Keyboard/Gamepad/Touch, 4-stage Ask Maddie Wayfinder BFS (zero §1.2 Milo leaks), 25 multi-foe formations, 23 authored cutscenes, Cozy Weather synergies across Fishing/Garden/Battle, and `src/` modular line caps.
+  - **End-to-End Live Onboarding & Cohesion Verification (`tests/e2e/ship-signoff.spec.ts`):**
+    - Drives the full real-key onboarding chain on Chromium + WebKit: Living Title (ambient clock active, frozen `stableHash`) -> 3-Slot Save Bookmarks -> Bookmark 1 New Game -> live `dawn-wakeup` auto-trigger & clean completion -> Bedroom -> Kitchen -> Cloverhollow Plaza -> `KeyH` Ask Maddie Guiding Golden Butterfly -> Bookmark 2 isolation -> Bookmark 1 exact `stableHash` restoration; plus Playground, Dialogue, Multi-Foe Battle (desktop + `874×402` phone), Blooming Clubhouse Garden, Journal Atlas, and Illustrated Ending Postcard.
+  - **Cross-Track Integration Fixes Surfaced by Ship Gates:**
+    - Broke the 4-file ESM circular import cycle (`stingers.ts -> audio-playback.ts -> audio-recipes.ts -> audio-cue-recipes.ts -> stingers.ts`) by moving `createReverbImpulse` to `src/platform/music-synth.ts` (re-exported identically from `src/platform/audio-playback.ts`), and relocated `battleLassoIcon` from `src/ui/icons.ts` (`419 -> 370` lines `< 400`) to `src/ui/battle-meters.ts` (`176` lines) to restore `milestone-164.test.ts` and `touch.test.ts` parity after `56ae6fc8` + Milestone 283.
+    - Eliminated redundant `reachableParts` flood-fills and empty-hider `bodyCoverage` scans in `src/content/area-checks.ts` (`417` lines `< 420`, cutting `areaConnectionErrors` ~7× faster and keeping `core.test.ts` + `release-audit.test.ts` + `release-readiness.test.ts` green under full-suite parallel CPU load), plus `90_000`/`60_000` timeouts on whole-game battle/world/QA unit audits after E23 expanded formations 8 -> 25.
+    - Stabilized `tests/e2e/e27-living-title-discoveries.spec.ts` (`walkToLive`/`interactWithLive` adaptive step timing + awaiting finite CSS card-pop animations in `checkPhoneFit` to avoid `43.994 px` subpixel flakes), refreshed 4 `vision`-verified post-scale-calibration `soundtrack.spec.ts` `journal-options-{1280,874}` baselines on Chromium + WebKit, and updated `tools/ios/smoke.ts` to cleanly dismiss any outdoor Discovery Card on fresh iOS installs before Plaza touch drags.
+  - **Release Showcase JPEG Pack (`art/review/e29-showcase-*-1280.jpg`, 7 shots `vision`-verified):**
+    - `e29-showcase-title-bookmarks-1280.jpg`, `e29-showcase-overworld-playground-1280.jpg`, `e29-showcase-dialogue-1280.jpg`, `e29-showcase-battle-phase2-1280.jpg`, `e29-showcase-clubhouse-garden-1280.jpg`, `e29-showcase-journal-bestiary-1280.jpg`, and `e29-showcase-ending-postcard-1280.jpg`.
+- Evidence: `tests/unit/ship-signoff.test.ts`, `tests/e2e/ship-signoff.spec.ts` (`@smoke`, Chromium + WebKit), `bun tools/audit-elevation.ts --dist`, 7 `vision`-verified Release Showcase JPEGs in `art/review/`, and live iPhone 17 Simulator verification.
+- Gates: `just check`, `just build`, `bun tools/audit-elevation.ts --dist`, and Chromium + WebKit Playwright e2e across all Wave 3 & Phase 8 tracks (`e20`–`e29`, `save-bookmarks`, `release-showcase`, `release-playtest`, `title`, `title-gallery`, `journal-save`, `ending`, `accessibility`, `soundtrack`).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

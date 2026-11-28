@@ -679,6 +679,23 @@ async function main(): Promise<void> {
       "screenshot",
       plazaScreenshot,
     ]);
+    // Track E27 opens the "Cozy Dash" New Discovery card on first outdoor arrival;
+    // tap the outer backdrop margin cleanly so touch movement resumes on a fresh install.
+    await Bun.sleep(400);
+    runAxe(axe, [
+      "touch",
+      "-x",
+      String(Math.round(frame.width * 0.08)),
+      "-y",
+      String(Math.round(frame.height * 0.5)),
+      "--down",
+      "--up",
+      "--delay",
+      "0.1",
+      "--udid",
+      udid,
+    ]);
+    await Bun.sleep(300);
     await drag(80, 0, 2.0);
     await waitFor(states, (items) =>
       items.some(

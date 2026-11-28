@@ -140,6 +140,10 @@ export function mountTouchControls(): TouchInput {
   root.className = "touch-controls";
   root.style.setProperty("--stick-radius", `${STICK_RADIUS}px`);
   root.setAttribute("aria-label", "Touch controls");
+  const surface = document.createElement("div");
+  surface.className = "touch-stick-surface";
+  surface.setAttribute("aria-hidden", "true");
+  root.append(surface);
   const stick = document.createElement("div");
   stick.className = "touch-stick";
   const knob = document.createElement("div");
@@ -239,22 +243,48 @@ export function mountTouchControls(): TouchInput {
     if (move.x === 0 && move.y === 0) knob.style.removeProperty("transform");
     else knob.style.transform = `translate(${move.x * KNOB_TRAVEL}px, ${move.y * KNOB_TRAVEL}px)`;
   };
+  input.onStickChange = syncKnob;
   const releaseStick = (event: PointerEvent): void => {
-    syncKnob(input.endStick(event));
+    input.endStick(event);
   };
+  surface.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    try { surface.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+    const origin: Point = { x: event.clientX, y: event.clientY };
+    input.beginStick(event, origin);
+  });
+  surface.addEventListener("pointermove", (event) => {
+    input.moveStick(event);
+  });
+  surface.addEventListener("pointerup", releaseStick);
+  surface.addEventListener("pointercancel", releaseStick);
+  surface.addEventListener("lostpointercapture", releaseStick);
   stick.addEventListener("pointerdown", (event) => {
     event.preventDefault();
-    stick.setPointerCapture(event.pointerId);
+    try { stick.setPointerCapture(event.pointerId); } catch { /* ignore */ }
     const rect = stick.getBoundingClientRect();
     const origin: Point = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-    syncKnob(input.beginStick(event, origin));
+    input.beginStick(event, origin);
   });
   stick.addEventListener("pointermove", (event) => {
-    syncKnob(input.moveStick(event));
+    input.moveStick(event);
   });
   stick.addEventListener("pointerup", releaseStick);
   stick.addEventListener("pointercancel", releaseStick);
   stick.addEventListener("lostpointercapture", releaseStick);
+  window.addEventListener("pointerup", releaseStick);
+  window.addEventListener("pointercancel", releaseStick);
+  window.addEventListener("touchend", (event) => {
+    if (event.touches.length === 0) input.resetStick();
+  }, { passive: true });
+  window.addEventListener("touchcancel", (event) => {
+    if (event.touches.length === 0) input.resetStick();
+  }, { passive: true });
+  window.addEventListener("blur", () => { input.resetStick(); });
+  window.addEventListener("pagehide", () => { input.resetStick(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) input.resetStick();
+  });
   trace.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     trace.setPointerCapture(event.pointerId);

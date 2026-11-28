@@ -251,7 +251,7 @@ test.describe("frog battle", () => {
     const introDialogueBox = await page.locator(".sticker-dialogue").boundingBox();
     if (introDialogueBox === null) throw new Error("intro dialogue missing");
     expect(introDialogueBox.width).toBeGreaterThan(750);
-    await expect(page.locator(".battle-advance-tap")).toBeVisible();
+    await expect(page.locator(".dialogue-advance-tap")).toBeVisible();
     for (let taps = 0; taps < 8; taps += 1) {
       const battle = (await readBattle(page));
       if (battle?.phase === "command" && await shown(page)) break;

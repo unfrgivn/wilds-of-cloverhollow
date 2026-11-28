@@ -196,6 +196,129 @@ test("touch stick moves and confirm taps for one tick", async ({
   expect((await readState(page)).previousInput.confirm).toBe(false);
 });
 
+test("touch anywhere-drag moves Fae and animates the anchored lower-left knob", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "CDP touch dispatch is Chromium-only");
+  await page.goto("./?touch=1");
+  await page.waitForFunction(() => Boolean(window.__cloverhollow));
+  await resetPaused(page);
+  const stick = page.locator(".touch-stick");
+  const knob = page.locator(".touch-stick-knob");
+  const stickBefore = await stick.boundingBox();
+  const knobBefore = await knob.boundingBox();
+  if (stickBefore === null || knobBefore === null) throw new Error("touch stick missing");
+  const startX = 760;
+  const startY = 320;
+  expect(startX).toBeGreaterThan(stickBefore.x + stickBefore.width + 200);
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: startX, y: startY, id: 11 }],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: startX + 70, y: startY, id: 11 }],
+  });
+  await step(page, 30);
+  const moved = await readState(page);
+  expect(moved.player.x).toBeGreaterThan(300);
+  const stickDuring = await stick.boundingBox();
+  const knobDuring = await knob.boundingBox();
+  expect(stickDuring).toEqual(stickBefore);
+  expect(knobDuring?.x).toBeGreaterThan(knobBefore.x + 10);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  expect(await knob.boundingBox()).toEqual(knobBefore);
+});
+
+test("holding the touch stick while opening an overlay resets stick and re-centers knob", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "CDP touch dispatch is Chromium-only");
+  await page.goto("./?touch=1");
+  await page.waitForFunction(() => Boolean(window.__cloverhollow));
+  await resetPaused(page);
+  const stick = page.locator(".touch-stick");
+  const knob = page.locator(".touch-stick-knob");
+  const menu = page.locator(".touch-menu");
+  const stickBefore = await stick.boundingBox();
+  const knobBefore = await knob.boundingBox();
+  const menuBox = await menu.boundingBox();
+  if (stickBefore === null || knobBefore === null || menuBox === null) {
+    throw new Error("touch controls missing");
+  }
+  const startX = Math.round(stickBefore.x + stickBefore.width / 2);
+  const startY = Math.round(stickBefore.y + stickBefore.height / 2);
+  const menuX = Math.round(menuBox.x + menuBox.width / 2);
+  const menuY = Math.round(menuBox.y + menuBox.height / 2);
+  const client = await page.context().newCDPSession(page);
+
+  // Hold the stick right without releasing it.
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: startX, y: startY, id: 21 }],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: startX + 60, y: startY, id: 21 }],
+  });
+  await step(page, 15);
+  const afterWalk = await readState(page);
+  expect(afterWalk.player.x).toBeGreaterThan(300);
+  const knobDuring = await knob.boundingBox();
+  expect(knobDuring?.x).toBeGreaterThan(knobBefore.x + 10);
+
+  // While the stick finger (id 21) is still held down, tap .touch-menu to open the journal.
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [
+      { x: startX + 60, y: startY, id: 21 },
+      { x: menuX, y: menuY, id: 22 },
+    ],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [{ x: startX + 60, y: startY, id: 21 }],
+  });
+  await step(page, 2);
+  expect((await readState(page)).journalOpen).toBe(true);
+
+  // Even before any touchEnd for pointer 21, the knob inline transform is cleared.
+  const knobTransform = await knob.evaluate((el) =>
+    el instanceof HTMLElement ? el.style.transform : "not-html",
+  );
+  expect(knobTransform).toBe("");
+
+  // Close the journal and verify Fae is not stuck walking and the knob is centered.
+  await page.locator(".journal-close").click();
+  await step(page, 2);
+  expect((await readState(page)).journalOpen).toBe(false);
+  const xAfterClose = (await readState(page)).player.x;
+  await step(page, 15);
+  expect((await readState(page)).player.x).toBe(xAfterClose);
+  expect(await knob.boundingBox()).toEqual(knobBefore);
+
+  // Lift any lingering touch and confirm a fresh drag moves Fae cleanly again.
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: startX, y: startY, id: 23 }],
+  });
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: startX - 60, y: startY, id: 23 }],
+  });
+  await step(page, 20);
+  expect((await readState(page)).player.x).toBeLessThan(xAfterClose - 20);
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  expect(await knob.boundingBox()).toEqual(knobBefore);
+});
+
 test.describe("touchscreen taps", () => {
   test.use({ hasTouch: true });
 

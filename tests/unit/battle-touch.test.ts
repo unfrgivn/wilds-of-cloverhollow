@@ -99,26 +99,85 @@ describe("Direct-touch mobile/iOS battle controls polish", () => {
     );
   });
 
-  it("wires .battle-advance-tap backdrop and instant touch-action across battle controls", () => {
+  it(
+    "wires .dialogue-advance-tap backdrop, touch .sticker-prompt, and .touch-stick-surface",
+    () => {
     const stickerTs = readFileSync("src/ui/sticker.ts", "utf8");
     const stickerCss = readFileSync("src/ui/sticker.css", "utf8");
     const battleCss = readFileSync("src/ui/battle.css", "utf8");
+    const touchTs = readFileSync("src/ui/touch-controls.ts", "utf8");
+    const touchCss = readFileSync("src/ui/touch-controls.css", "utf8");
 
-    expect(stickerTs).toContain('advanceTap.className = "battle-advance-tap"');
+    expect(stickerTs).toContain('advanceTap.className = "dialogue-advance-tap"');
+    expect(stickerTs).not.toContain("battle-advance-tap");
     expect(stickerTs).toContain('advanceTap.setAttribute("aria-label", "Continue")');
     expect(stickerTs).toContain("advanceTap.hidden = true");
     expect(stickerTs).toContain("advanceTap.hidden = !canClickAdvance");
 
-    const tapRule = stickerCss.match(/\.battle-advance-tap\s*\{[^}]*\}/)?.[0] ?? "";
+    const tapRule = stickerCss.match(/\.dialogue-advance-tap\s*\{[^}]*\}/)?.[0] ?? "";
     expect(tapRule).toContain("position: fixed;");
     expect(tapRule).toContain("inset: 0;");
-    expect(tapRule).toContain("z-index: 20;");
+    expect(tapRule).toContain("z-index: 8;");
     expect(tapRule).toContain("touch-action: manipulation;");
-    expect(stickerCss).toContain(':root:not([data-battle="open"]) .battle-advance-tap');
-    expect(stickerCss).toContain(':root[data-journal="open"] .battle-advance-tap');
-    expect(stickerCss).toContain(':root[data-defeat="open"] .battle-advance-tap');
-    expect(stickerCss).toContain(':root[data-qa-console="open"] .battle-advance-tap');
-    expect(stickerCss).toContain(':root[data-photo="on"] .battle-advance-tap');
+    expect(stickerCss).not.toContain("battle-advance-tap");
+    expect(stickerCss).not.toContain(':root:not([data-battle="open"]) .dialogue-advance-tap');
+    expect(stickerCss).not.toContain(':root[data-cutscene="open"] .dialogue-advance-tap');
+    for (const flag of [
+      'data-journal="open"',
+      'data-defeat="open"',
+      'data-qa-console="open"',
+      'data-title="open"',
+      'data-credits="open"',
+      'data-shrine="open"',
+      'data-decor="open"',
+      'data-workbench="open"',
+      'data-flute-wheel="open"',
+      'data-photo="on"',
+    ]) {
+      expect(stickerCss).toContain(`:root[${flag}] .dialogue-advance-tap`);
+    }
+
+    const promptRule = stickerCss.match(/^\.sticker-prompt\s*\{[^}]*\}/m)?.[0] ?? "";
+    expect(promptRule).toContain("pointer-events: auto;");
+    expect(promptRule).toContain("touch-action: manipulation;");
+    expect(promptRule).toContain("-webkit-tap-highlight-color: transparent;");
+    expect(stickerCss).not.toContain(':root[data-touch="on"] .sticker-prompt');
+
+    const surfaceAppendIdx = touchTs.indexOf("root.append(surface)");
+    const stickAppendIdx = touchTs.indexOf("root.append(stick)");
+    expect(surfaceAppendIdx).toBeGreaterThan(-1);
+    expect(stickAppendIdx).toBeGreaterThan(surfaceAppendIdx);
+    expect(touchTs).toContain('surface.className = "touch-stick-surface"');
+    expect(touchTs).toContain("surface.setPointerCapture(event.pointerId)");
+    expect(touchTs).toContain("const origin: Point = { x: event.clientX, y: event.clientY }");
+
+    const surfaceRule = touchCss.match(/\.touch-stick-surface\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(surfaceRule).toContain("position: fixed;");
+    expect(surfaceRule).toContain("inset: 0;");
+    expect(surfaceRule).toContain("pointer-events: auto;");
+    expect(surfaceRule).toContain("touch-action: none;");
+    for (const flag of [
+      'data-dialogue="open"',
+      'data-battle="open"',
+      'data-cutscene="open"',
+      'data-playground="open"',
+      'data-flute-wheel="open"',
+      'data-arcade="open"',
+      'data-arcade-game="comet"',
+      'data-journal="open"',
+      'data-title="open"',
+      'data-defeat="open"',
+      'data-shrine="open"',
+      'data-decor="open"',
+      'data-workbench="open"',
+      'data-qa-console="open"',
+      'data-credits="open"',
+      'data-photo="on"',
+      'data-vista="open"',
+      'data-discovery="open"',
+    ]) {
+      expect(touchCss).toContain(`:root[${flag}] .touch-stick-surface`);
+    }
 
     const dialogueRule = stickerCss.match(/\.sticker-dialogue\s*\{[^}]*\}/)?.[0] ?? "";
     expect(dialogueRule).toContain("touch-action: manipulation;");

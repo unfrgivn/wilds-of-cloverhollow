@@ -30,7 +30,6 @@ const ALL_DISCOVERY_KINDS: readonly DiscoveryIconKind[] = [
   "lantern",
   "lasso",
   "flute",
-  "dash",
   "charm-pins",
   "dual-combos",
   "clubhouse-garden",
@@ -51,7 +50,7 @@ function assertPortraitFrame(castId: ExpressionCastId, expression: PortraitExpre
 }
 
 describe("Milestone 280: Portrait Medallions on Ask Maddie & New Discovery Cards", () => {
-  it("maps all 8 DiscoveryIconKinds exhaustively to valid canonical portrait frames", () => {
+  it("maps all 7 DiscoveryIconKinds exhaustively to valid canonical portrait frames", () => {
     const expected: Record<
       DiscoveryIconKind,
       { castIds: readonly ExpressionCastId[]; expression: PortraitExpression }
@@ -59,14 +58,13 @@ describe("Milestone 280: Portrait Medallions on Ask Maddie & New Discovery Cards
       lantern: { castIds: ["jordan"], expression: "happy" },
       lasso: { castIds: ["coach"], expression: "happy" },
       flute: { castIds: ["fae"], expression: "happy" },
-      dash: { castIds: ["fae"], expression: "determined" },
       "charm-pins": { castIds: ["fae", "maddie"], expression: "happy" },
       "dual-combos": { castIds: ["sue", "jordan"], expression: "happy" },
       "clubhouse-garden": { castIds: ["fae"], expression: "happy" },
       "encore-shrine": { castIds: ["fern"], expression: "happy" },
     };
 
-    expect(ALL_DISCOVERY_KINDS).toHaveLength(8);
+    expect(ALL_DISCOVERY_KINDS).toHaveLength(7);
     for (const kind of ALL_DISCOVERY_KINDS) {
       const cast = discoveryPortraitCast(kind);
       expect(cast, `discoveryPortraitCast(${kind})`).toEqual(expected[kind]);

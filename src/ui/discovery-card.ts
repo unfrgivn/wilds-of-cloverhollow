@@ -11,7 +11,6 @@ export type DiscoveryIconKind =
   | "lantern"
   | "lasso"
   | "flute"
-  | "dash"
   | "charm-pins"
   | "dual-combos"
   | "clubhouse-garden"
@@ -132,22 +131,6 @@ const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> = {
     '<path d="M46 42 V32 L53 30.5 V39.5" fill="none" stroke="#47321f" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<circle cx="43.8" cy="42.5" r="2.9" fill="#ffe27a" stroke="#47321f" stroke-width="1.7"/>',
-
-  dash:
-    '<path d="M10 25 H24 M7 34 H20 M12 43 H23" fill="none" stroke="#7ecce6" ' +
-    'stroke-width="3.2" stroke-linecap="round"/>' +
-    '<path d="M24 44 C24 34 30 27 36 22 L42 29 C46 31 54 32 55 38 ' +
-    'C56 44 52 47 45 47 H27 C24.8 47 24 45.8 24 44 Z" ' +
-    'fill="#a2ce8f" stroke="#47321f" stroke-width="2.4" stroke-linejoin="round"/>' +
-    '<path d="M24 44 H54 C54 47.5 51 49 46 49 H27 C24.5 49 24 47 24 44 Z" ' +
-    'fill="#fffdf7" stroke="#47321f" stroke-width="2.1"/>' +
-    '<path d="M25 32 C18 25 19 16 29 15 C26 20 29 22 33 21 C30 25 30 29 25 32 Z" ' +
-    'fill="#fff6cf" stroke="#47321f" stroke-width="2.1" stroke-linejoin="round"/>' +
-    '<path d="M36 29 L40 31 M38 33 L42 35" stroke="#fffdf7" ' +
-    'stroke-width="2" stroke-linecap="round"/>' +
-    '<path d="M49 15 L50.8 18.6 L54.4 20.4 L50.8 22.2 L49 25.8 ' +
-    'L47.2 22.2 L43.6 20.4 L47.2 18.6 Z" ' +
-    'fill="#ffe27a" stroke="#47321f" stroke-width="1.3" stroke-linejoin="round"/>',
 
   "charm-pins":
     '<polygon points="24,38 18,55 26,50.5 31.5,55 31.5,40" fill="#ef8fa6" ' +

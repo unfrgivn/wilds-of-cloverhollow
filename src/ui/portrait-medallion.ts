@@ -83,7 +83,6 @@ export function discoveryPortraitCast(
     case "lantern": return { castIds: ["jordan"], expression: "happy" };
     case "lasso": return { castIds: ["coach"], expression: "happy" };
     case "flute": return { castIds: ["fae"], expression: "happy" };
-    case "dash": return { castIds: ["fae"], expression: "determined" };
     case "charm-pins": return { castIds: ["fae", "maddie"], expression: "happy" };
     case "dual-combos": return { castIds: ["sue", "jordan"], expression: "happy" };
     case "clubhouse-garden": return { castIds: ["fae"], expression: "happy" };

@@ -7,7 +7,6 @@ import {
   type State,
   type World,
 } from "../core";
-import { weatherBiomeForArea } from "../core/weather";
 import type { CompanionAudioEffect } from "../platform/audio";
 import { createPreferenceStore, type PreferenceAdapter } from "../platform/preference-store";
 import { createDiscoveryCard, type DiscoveryCardOverlay } from "../ui/discovery-card";
@@ -62,17 +61,6 @@ export function detectUnlockedDiscoveries(
   const sueJoined = flag("sue_joined");
   const jordanJoined = flag("jordan_joined");
 
-  const outdoorValley =
-    state.area !== "harness" && weatherBiomeForArea(state.area) !== "indoor";
-  const pastOpening =
-    state.stickers.length > 0 ||
-    flag("club_open") ||
-    hasLantern ||
-    hasLasso ||
-    hasFlute ||
-    clubhouseClaimed;
-  const hasDash = outdoorValley || pastOpening;
-
   const hasCharmPins = ownedBadgeIds(world, state).length >= 2;
   const hasDualCombos =
     sueJoined ||
@@ -86,7 +74,6 @@ export function detectUnlockedDiscoveries(
   if (hasLantern) unlocked.push("lantern");
   if (hasLasso) unlocked.push("lasso");
   if (hasFlute) unlocked.push("flute");
-  if (hasDash) unlocked.push("dash");
   if (hasCharmPins) unlocked.push("charm-pins");
   if (hasDualCombos) unlocked.push("dual-combos");
   if (hasGarden) unlocked.push("clubhouse-garden");

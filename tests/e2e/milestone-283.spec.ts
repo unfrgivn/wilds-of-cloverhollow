@@ -176,7 +176,7 @@ test.describe("Milestone 283: Touch Wayfinder Specificity & Discovery Walkthroug
         await page.goto("./?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
         await page.evaluate((key) => {
-          localStorage.setItem(key, JSON.stringify(["dash", "charm-pins", "dual-combos"]));
+          localStorage.setItem(key, JSON.stringify(["charm-pins", "dual-combos"]));
         }, DISCOVERY_STORAGE_KEY);
         await page.reload();
         await page.waitForFunction(() => Boolean(window.__cloverhollow));

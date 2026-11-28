@@ -235,12 +235,9 @@ test.describe("Elevation Track E29: Final Ship Sign-Off & Onboarding Verificatio
         expect((await readState(page)).area).toBe("plaza");
         await waitForAutosaveAfter(page, kitchenSave.tick);
 
-        // Confirm E27 "New Discovery!" Cozy Dash card triggers cleanly on first outdoor arrival
-        // and dismisses smoothly with Enter without blocking gameplay or colliding with HUD.
+        // Confirm no stale "Cozy Dash" Discovery card pops up on first outdoor arrival
+        // after Cozy Dash was removed (Milestone 290 / Track E19AR).
         const discoveryCard = page.locator(".discovery-card");
-        await expect(discoveryCard).toBeVisible({ timeout: 10_000 });
-        await expect(discoveryCard).toContainText("Cozy Dash");
-        await page.keyboard.press("Enter");
         await expect(discoveryCard).toBeHidden();
 
         // Confirm E28 "Ask Maddie" Guiding Golden Butterfly summons cleanly via KeyH in Plaza

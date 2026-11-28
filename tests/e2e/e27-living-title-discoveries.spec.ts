@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { serializeSave } from "../../src/core";
-import { readHash, readState, step } from "./helpers";
+import { readHash, readState, resetPaused, step, walk } from "./helpers";
 
 const DISCOVERY_STORAGE_KEY = "CapacitorStorage.cloverhollow-discoveries";
 const SLOT1_KEY = "CapacitorStorage.cloverhollow-save-slot-1";
@@ -134,6 +134,23 @@ async function interactWithLive(
   await advanceDialogueLive(page);
 }
 
+async function unlockDualCombosInBayLive(page: Page): Promise<void> {
+  await resetPaused(page, "bay");
+  await walk(page, "x", 900);
+  await walk(page, "y", 300);
+  await walk(page, "x", 1400);
+  await walk(page, "y", 280);
+  await page.evaluate(() => {
+    window.__cloverhollow?.settings.setTextSpeed("instant");
+    window.__cloverhollow?.resume();
+  });
+  await page.keyboard.down("ArrowUp");
+  await page.waitForTimeout(60);
+  await page.keyboard.up("ArrowUp");
+  await page.keyboard.press("KeyZ");
+  await advanceDialogueLive(page);
+}
+
 async function unlockLassoInGymLive(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await window.__cloverhollow?.reset({ fixture: "gym" });
@@ -263,7 +280,7 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
   );
 
   test(
-    "desktop 1280x720: live unlock shows Discovery Card, suppresses chrome, dismisses cleanly",
+    "desktop 1280x720: Plaza omits stale Cozy Dash; live unlock shows & dismisses Discovery Card",
     { tag: "@smoke" },
     async ({ page }, testInfo) => {
       const errors = collectErrors(page);
@@ -276,22 +293,29 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
       await page.reload();
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
 
-      // Walk out the front door LIVE from Mom's Kitchen into sunlit Cloverhollow Plaza.
+      // Walk out the front door LIVE from Mom's Kitchen into sunlit Cloverhollow Plaza:
+      // Cozy Dash was removed, so NO stale Discovery Card opens outdoors!
       await walkOutKitchenFrontDoorLive(page);
+      await page.waitForTimeout(350);
+      await expect(page.locator(".discovery-backdrop")).toBeHidden();
+      await expect(page.locator('.discovery-card[data-discovery-id="dash"]')).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.dataset.discovery)).toBeUndefined();
 
-      // Celebratory "New Discovery!" card opens once Fae arrives cleanly in Plaza.
-      const card = page.locator('.discovery-card[data-discovery-id="dash"]');
+      // Trigger a real active discovery live (Sue joins in Bubblegum Bay -> Dual-Friend Combos).
+      await unlockDualCombosInBayLive(page);
+
+      const card = page.locator('.discovery-card[data-discovery-id="dual-combos"]');
       await expect(card).toBeVisible({ timeout: 6000 });
       await expect(page.locator("html")).toHaveAttribute("data-discovery", "open");
       await expect(card).toHaveAttribute("role", "dialog");
       await expect(card).toHaveAttribute("aria-modal", "true");
       await expect(card.locator(".discovery-ribbon")).toContainText("NEW DISCOVERY!");
-      await expect(card.locator(".discovery-title")).toHaveText("Cozy Dash");
+      await expect(card.locator(".discovery-title")).toHaveText("Dual-Friend Combos");
       await expect(card.locator(".discovery-control")).toHaveAttribute(
         "data-input-mode",
         "keyboard",
       );
-      await expect(card.locator(".discovery-control-badge")).toHaveText("Shift");
+      await expect(card.locator(".discovery-control-badge")).toHaveText("Z");
 
       // Competing overworld chrome stays cleanly hidden while card is open.
       await expect(page.locator(".hud-hints")).toBeHidden();
@@ -332,12 +356,13 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
       await expect(card).toBeHidden({ timeout: 3000 });
       expect(await page.evaluate(() => document.documentElement.dataset.discovery)).toBeUndefined();
 
-      // Seen discovery ID persisted to local preference storage.
+      // Seen discovery ID persisted to local preference storage (and never stale "dash").
       const persisted = await page.evaluate(
         (key) => localStorage.getItem(key),
         DISCOVERY_STORAGE_KEY,
       );
-      expect(persisted).toContain("dash");
+      expect(persisted).toContain("dual-combos");
+      expect(persisted).not.toContain("dash");
 
       // Normal walking works immediately after dismissal.
       const afterDismiss = await readState(page);
@@ -360,7 +385,7 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
       const page = await context.newPage();
       const errors = collectErrors(page);
 
-      await page.goto("./?qa=breakfast&touch=1");
+      await page.goto("./?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate((key) => {
         localStorage.removeItem(key);
@@ -368,13 +393,13 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
       await page.reload();
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
 
-      await walkOutKitchenFrontDoorLive(page);
+      await unlockDualCombosInBayLive(page);
 
-      const card = page.locator('.discovery-card[data-discovery-id="dash"]');
+      const card = page.locator('.discovery-card[data-discovery-id="dual-combos"]');
       await expect(card).toBeVisible({ timeout: 6000 });
       await expect(page.locator("html")).toHaveAttribute("data-discovery", "open");
       await expect(card.locator(".discovery-control")).toHaveAttribute("data-input-mode", "touch");
-      await expect(card.locator(".discovery-control-badge")).toContainText("Dash");
+      await expect(card.locator(".discovery-control-badge")).toContainText("Team Combo");
       await expect(page.locator(".touch-controls")).toBeHidden();
 
       const phoneMetrics = await page.evaluate(() => {
@@ -411,29 +436,38 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
   test("paused harness stepping bypasses Discovery auto-popup cleanly", async ({ page }) => {
     const errors = collectErrors(page);
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("./?qa=breakfast");
+    await page.goto("./");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate((key) => {
       localStorage.removeItem(key);
-      window.__cloverhollow?.pause();
     }, DISCOVERY_STORAGE_KEY);
     await page.reload();
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
-    await page.evaluate(() => window.__cloverhollow?.pause());
-    await step(page, 1);
 
-    // Step across Kitchen -> Plaza strictly via paused harness stepping.
+    // Unlock Dual-Friend Combos (Sue joining) strictly via paused harness stepping.
+    await resetPaused(page, "bay");
+    await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+    await walk(page, "x", 900);
+    await walk(page, "y", 300);
+    await walk(page, "x", 1400);
+    await walk(page, "y", 280);
     await page.keyboard.down("ArrowUp");
-    await step(page, 6);
+    await step(page, 2);
     await page.keyboard.up("ArrowUp");
-    await page.keyboard.down("ArrowRight");
-    for (let i = 0; i < 12 && (await readState(page)).area !== "plaza"; i += 1) {
-      await step(page, 25);
+    await page.keyboard.down("KeyZ");
+    await step(page, 1);
+    await page.keyboard.up("KeyZ");
+    await step(page, 2);
+    for (let guard = 0; guard < 40; guard += 1) {
+      if ((await readState(page)).dialogue === null) break;
+      await page.keyboard.down("KeyZ");
+      await step(page, 1);
+      await page.keyboard.up("KeyZ");
+      await step(page, 4);
     }
-    await page.keyboard.up("ArrowRight");
-    await step(page, 40);
+    await step(page, 20);
 
-    expect((await readState(page)).area).toBe("plaza");
+    expect((await readState(page)).party.some((m) => m.id === "sue")).toBe(true);
     await expect(page.locator(".discovery-backdrop")).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.dataset.discovery)).toBeUndefined();
     expect(errors).toEqual([]);
@@ -448,7 +482,7 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
       await page.goto("./?qa=breakfast");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate((key) => {
-        localStorage.setItem(key, JSON.stringify(["dash", "charm-pins"]));
+        localStorage.setItem(key, JSON.stringify(["charm-pins"]));
       }, DISCOVERY_STORAGE_KEY);
       await page.reload();
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
@@ -559,7 +593,7 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
       await page.goto("./?qa=breakfast&touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate((key) => {
-        localStorage.setItem(key, JSON.stringify(["dash", "charm-pins"]));
+        localStorage.setItem(key, JSON.stringify(["charm-pins"]));
       }, DISCOVERY_STORAGE_KEY);
       await page.reload();
       await page.waitForFunction(() => Boolean(window.__cloverhollow));

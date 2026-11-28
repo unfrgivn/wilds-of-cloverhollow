@@ -1807,7 +1807,7 @@ function printReport(report: ElevationAuditSummary): void {
       `${cohesion.miloPosesVerified}/6 Milo poses, ` +
       `${cohesion.playgroundAreasVerified}/3 playground areas, ` +
       `${cohesion.eastRoadPuzzlesVerified}/3 East Road puzzles, ` +
-      `${cohesion.discoveriesVerified}/8 discoveries, ` +
+      `${cohesion.discoveriesVerified}/${DISCOVERY_IDS.length} discoveries, ` +
       `${cohesion.wayfinderStagesVerified}/4 wayfinder stages, ` +
       `${cohesion.formationsVerified} formations, ${cohesion.cutscenesVerified} cutscenes, ` +
       `weather=${cohesion.weatherSynergiesVerified.join("/")}`,

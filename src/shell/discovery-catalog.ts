@@ -11,7 +11,6 @@ export const DISCOVERY_IDS = [
   "lantern",
   "lasso",
   "flute",
-  "dash",
   "charm-pins",
   "dual-combos",
   "clubhouse-garden",
@@ -88,17 +87,6 @@ export const DISCOVERY_CATALOG: Readonly<Record<DiscoveryId, DiscoveryEntry>> = 
     tint: "#eaf8fc",
     cue: "item",
   },
-  dash: {
-    id: "dash",
-    icon: "dash",
-    title: "Cozy Dash",
-    subtitle: "Movement Ability",
-    description:
-      "Breeze across Cloverhollow Valley at a happy sprint with Maddie bounding right beside you!",
-    accent: "#619c54",
-    tint: "#edf8e8",
-    cue: "sticker",
-  },
   "charm-pins": {
     id: "charm-pins",
     icon: "charm-pins",
@@ -164,11 +152,6 @@ const CONTROL_COPY: Readonly<
     keyboard: { badge: "F", instruction: "Press F to open your Harmony Flute Wheel!" },
     gamepad: { badge: "RB", instruction: "Press RB to open your Harmony Flute Wheel!" },
     touch: { badge: "Flute", instruction: "Tap the Flute button to play cozy animal songs!" },
-  },
-  dash: {
-    keyboard: { badge: "Shift", instruction: "Hold Shift to dash breezily across the valley!" },
-    gamepad: { badge: "B / RT", instruction: "Hold B or RT to dash breezily across the valley!" },
-    touch: { badge: "» Dash", instruction: "Tap the » Dash button to toggle breezy running!" },
   },
   "charm-pins": {
     keyboard: { badge: "J", instruction: "Press J to open your Journal and pin your charms!" },

@@ -88,8 +88,14 @@ reference material only.
   `index`/`game` entry chunk, priority 16),
   `world-content` (`includeDependenciesRecursively: false`, priority 15), and
   `index`/`game` app chunks, keeping every non-vendor production JS chunk under
-  360 kB and enforced under 500 kB by `tools/check-dist.ts` via `just build`,
-  Milestones 154, 177, 197, 229 & 230 / Track E19R), Bun (package
+  500 kB as enforced by `tools/check-dist.ts` via `just build` and audited
+  alongside total `public/assets/` weight, per-area decoded RGBA GPU texture
+  footprints, zero dev-hook leaks, 29-critter + 8-formation + Levels 1–10
+  Standard/Gentle battle envelopes (`tools/sim/balance.ts`), Reduced Motion /
+  `TextSpeed` / Gentle Timing contracts, Ink knot resolution, QA saves, and
+  section 1.2 Milo secrecy by `tools/audit-elevation.ts` and
+  `tests/unit/release-readiness.test.ts` (Milestones 154, 177, 197, 229, 230 &
+  253 / Track E19), Bun (package
   manager and script runner), Node 24 LTS for Node-based tools (`.nvmrc`),
   `just` for tasks. Compiled Ink story JSON lives out of the static JS bundle as
   a runtime-fetched asset at `public/assets/story/main.ink.json` (fetched via
@@ -6245,8 +6251,10 @@ trunks keep its two exits.
   on-foot status, Clubhouse garden progress, and sticker/100% completion), and
   live die-cut zero-`<text>` SVG pin trays (`.journal-atlas-pin-tray`) directly
   below each revealed land inside a rounded ink-framed map canvas while keeping
-  `.journal-map-land` exact label text intact and zero truncation or overlap at
-  `1280x720` and `874x402` (including iPhone safe-area insets).
+  `.journal-map-land` exact label text intact (with an invisible `>= 44x44 CSS px`
+  `::after` touch hit-pad on `.journal-map-land.is-revealed` and
+  `.journal-treasures-btn`, Milestone 253 / Track E19) and zero truncation or
+  overlap at `1280x720` and `874x402` (including iPhone safe-area insets).
 - The OPTIONS spread (extracted into `src/ui/journal-options.ts` via
   `createJournalOptionsPage`, with `journalControlsLines`, `formatJukeboxLabel`,
   `JournalControlsTools`, `JournalControlsLines`, `JournalInputMode`, and
@@ -6254,8 +6262,9 @@ trunks keep its two exits.
   two-page open-book layout matching NOTES/STICKERS:
   the left page (`SOUND & MUSIC`) shows the interactive Music Box pill
   (`.journal-jukebox`: `role="group"`, 44 px `‹` `.journal-jukebox-prev` and `›`
-  `.journal-jukebox-next` buttons flanking the interactive `.journal-now-playing`
-  button, `♫ <title>`, cycling all 24 `jukeboxTracks` unducked while the journal
+  `.journal-jukebox-next` buttons flanking the interactive `>= 44 px` tall
+  `.journal-now-playing` button, `♫ <title>`, cycling all 36 `jukeboxTracks`
+  unducked while the journal
   is open; focusing `.journal-jukebox` or any button inside it scrubs tracks with
   `ArrowLeft` / `ArrowRight` without flipping journal pages, exposes the active
   track index in `aria-label` / `title` via `formatJukeboxLabel`, and clicking or

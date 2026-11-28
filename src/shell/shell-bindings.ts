@@ -81,6 +81,8 @@ export type ShellUiBindingDeps = {
   bindToggle: ShellToggleFactory;
   invalidate: () => void;
   onConfirmHold: (held: boolean) => void;
+  onAskMaddie?: () => void;
+  onToggleWayfinder?: () => void;
 };
 
 const ECHO_ARROWS: readonly Point[] = [
@@ -195,6 +197,7 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
     bindToggle(gameSettings.toggleGentleTiming, gameSettings.gentleTiming),
   );
   ui.journal.onToggleKeyHints(bindToggle(gameSettings.toggleKeyHints, gameSettings.keyHints));
+  if (deps.onToggleWayfinder !== undefined) ui.journal.onToggleWayfinder(deps.onToggleWayfinder);
   ui.journal.onCycleTextSpeed(
     bindToggle(gameSettings.cycleTextSpeed, () => gameSettings.textSpeed() !== "cozy"),
   );
@@ -249,6 +252,7 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
     else if (action === "lantern") ui.touch.tapButton("lantern");
     else if (action === "flute") ui.touch.tapButton("flute");
     else if (action === "lasso") ui.touch.tapButton("lasso");
+    else if (action === "ask-maddie") deps.onAskMaddie?.();
     else if (action === "photo" && deps.canPhotoMode()) deps.setPhotoMode(true);
     else if (action === "mute") {
       sound.toggle();

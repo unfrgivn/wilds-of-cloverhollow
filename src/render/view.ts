@@ -27,6 +27,9 @@ import {
   scenicBenchChatterBubble, scenicBenchZoom, type PebbleSkipSpot,
 } from "./micro-delights";
 import { MicroDelightsRenderer } from "./micro-delights-render";
+import {
+  GuidingButterflyRenderer, type GuidingButterflySummonMeta,
+} from "./guiding-butterfly";
 import { NpcLifeController, type NpcLifeRenderInfo } from "./npc-life";
 import { NavOverlayController } from "./nav-overlay";
 import { OverworldEffectsController } from "./overworld-effects";
@@ -64,6 +67,7 @@ export class GameView {
   private readonly entities: OverworldEntityLayer;
   private readonly cutsceneRender: CutsceneRenderController;
   private readonly microDelights: MicroDelightsRenderer;
+  private readonly guidingButterfly: GuidingButterflyRenderer;
   private readonly npcLife: NpcLifeController;
   private readonly navOverlay = new NavOverlayController();
   private navField: NavField | null = null;
@@ -126,6 +130,7 @@ export class GameView {
       ...depthLayers, emissiveLayer: this.emissiveLayer,
     });
     this.microDelights = new MicroDelightsRenderer(this.vfx, this.depth, this.shadowLayer);
+    this.guidingButterfly = new GuidingButterflyRenderer(this.vfx);
     this.npcLife = new NpcLifeController(this.world, this.vfx);
     this.lantern = new LanternGlowLayer(this.world, this.vfx, this.effects.lanternMoteLayer);
     this.titleLife = new TitleLifeRenderer(this.vfx);
@@ -148,7 +153,7 @@ export class GameView {
       this.atmosphere.over, this.restoration.fxLayer, this.puzzles.fxLayer,
       this.playground.fxLayer, this.npcLife.reactionLayer, this.effects.emoteLayer,
       this.cutsceneRender.emoteLayer, this.microDelights.hopSparkleLayer,
-      this.paperGrain.sceneSprite, this.navOverlay.debugLayer,
+      this.guidingButterfly.layer, this.paperGrain.sceneSprite, this.navOverlay.debugLayer,
     );
     if (options.debugLabel) {
       this.label = new Text({ text: "", style: { fill: 0x513b32, fontSize: 18 } });
@@ -161,25 +166,17 @@ export class GameView {
   async setArea(area: Area): Promise<void> {
     const previous = this.areaView;
     previous?.destroy();
-    this.entities.clearArea();
-    this.cutsceneRender.clearArea();
-    this.puzzles.clear();
-    this.playground.clear();
+    this.entities.clearArea(); this.cutsceneRender.clearArea();
+    this.puzzles.clear(); this.playground.clear();
     const next = await this.assets.loadArea(area, this.depth, previous);
     this.areaView = next;
-    this.lantern.mountArea(area);
-    this.entities.mountAmbient(area);
+    this.lantern.mountArea(area); this.entities.mountAmbient(area);
     this.scene.addChildAt(next.ground, 0);
-    this.paperGrain.mountArea(area);
-    this.entities.mountNpcs(area);
-    this.puzzles.mountArea(area);
-    this.playground.mountArea(area);
-    this.staticWidth = 0;
-    this.resetCamera();
-    this.effects.clearStarGemGlints();
-    this.navOverlay.clearArea();
-    this.navField = null;
-    this.navSnapshot = null;
+    this.paperGrain.mountArea(area); this.entities.mountNpcs(area);
+    this.puzzles.mountArea(area); this.playground.mountArea(area);
+    this.staticWidth = 0; this.resetCamera();
+    this.effects.clearStarGemGlints(); this.guidingButterfly.clear();
+    this.navOverlay.clearArea(); this.navField = null; this.navSnapshot = null;
     this.effects.hideClubhouseDisplay();
   }
 
@@ -226,7 +223,7 @@ export class GameView {
     this.entities.clearPaperFlips(); this.effects.clearFootsteps();
     this.effects.clearGrassTufts(); this.effects.clearEmotes();
     this.restoration.clear(); this.microDelights.reset();
-    this.npcLife.clear(); this.clearCompanionActions();
+    this.npcLife.clear(); this.clearCompanionActions(); this.guidingButterfly.clear();
   }
 
   setPreviewDialogueTags(tags: readonly string[] | null): void {
@@ -243,6 +240,11 @@ export class GameView {
   isPhotoMode(): boolean { return this.photoMode; }
   triggerDarkReveal(): void { this.darkRevealStart = performance.now(); }
   clearDarkReveal(): void { this.darkRevealStart = null; }
+  summonGuidingButterfly(origin: Point, target: Point, meta: GuidingButterflySummonMeta): void {
+    this.guidingButterfly.summon(origin, target, meta);
+  }
+  clearGuidingButterfly(): void { this.guidingButterfly.clear(); }
+  isGuidingButterflyActive(): boolean { return this.guidingButterfly.isActive(); }
 
   private fillFade(width: number, height: number, color: number, dark: boolean): void {
     if (dark) this.fade.clear().rect(0, 0, width, height).fill(color);
@@ -410,6 +412,12 @@ export class GameView {
     );
     this.battleView.root.position.set(frame.battleShake.x, frame.battleShake.y);
     this.viewport.visible = overworldVisible; this.scene.visible = overworldVisible;
+    this.guidingButterfly.update(
+      performance.now(),
+      overworldVisible && !this.photoMode && state.dialogue === null &&
+        state.cutscene === undefined && state.transition === null,
+      reducedMotion,
+    );
     this.depth.sortChildren();
     this.paperGrain.update({
       areaId: area.id, paused, overworldVisible, viewportRect: this.viewportRect, width, height,
@@ -462,14 +470,9 @@ export class GameView {
   setNavHeatmap(visible?: boolean): boolean {
     return this.navOverlay.setHeatmapVisible(visible ?? !this.navOverlay.isHeatmapVisible());
   }
-
-  isNavHeatmapVisible(): boolean {
-    return this.navOverlay.isHeatmapVisible();
-  }
-
+  isNavHeatmapVisible(): boolean { return this.navOverlay.isHeatmapVisible(); }
   setNavOverlayData(field: NavField | null, snapshot: NavPathSnapshot | null): void {
-    this.navField = field;
-    this.navSnapshot = snapshot;
+    this.navField = field; this.navSnapshot = snapshot;
   }
 
   /** The interaction prompt for this frame, anchored at the target in CSS px. */
@@ -567,6 +570,7 @@ export class GameView {
         this.viewWidth, this.viewHeight, this.scene.visible,
       ),
       cutscene: this.cutsceneRender.renderInfo(state),
+      wayfinder: this.guidingButterfly.info(),
     };
   }
 }

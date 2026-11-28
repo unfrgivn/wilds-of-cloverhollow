@@ -1,5 +1,6 @@
 import "./hud-hints.css";
 import type { Direction, Point } from "../core";
+import { pawCompassIcon } from "./maddie-hint";
 
 export type HudInputMode = "keyboard" | "gamepad";
 
@@ -9,6 +10,7 @@ export type HudHintAction =
   | "lantern"
   | "flute"
   | "lasso"
+  | "ask-maddie"
   | "photo"
   | "mute"
   | "battle-guide";
@@ -19,6 +21,7 @@ export type HudHintKeys = {
   lantern: string;
   flute: string;
   lasso: string;
+  askMaddie: string;
   mute: string;
   photo: string;
   guide: string;
@@ -32,6 +35,7 @@ export function hudHintKeys(mode: HudInputMode): HudHintKeys {
       lantern: "X",
       flute: "RB",
       lasso: "LB",
+      askMaddie: "R3",
       mute: "M",
       photo: "View",
       guide: "View",
@@ -43,6 +47,7 @@ export function hudHintKeys(mode: HudInputMode): HudHintKeys {
     lantern: "L",
     flute: "F",
     lasso: "R",
+    askMaddie: "H",
     mute: "M",
     photo: "P",
     guide: "I",
@@ -57,6 +62,9 @@ export type HudHintsView = {
   lanternOn: boolean;
   hasFlute: boolean;
   hasLasso?: boolean;
+  wayfinderEnabled?: boolean;
+  wayfinderActive?: boolean;
+  touchWayfinderVisible?: boolean;
   muted: boolean;
   canPhoto?: boolean;
   battlePeekHint?: boolean;
@@ -215,6 +223,9 @@ export function createHudHints(root: HTMLElement): {
   const lassoPill = makeHintPill("lasso", "R", "Lasso", fire);
   lassoPill.root.hidden = true;
   lassoPill.root.setAttribute("aria-label", "Throw Rainbow Lasso");
+  const askMaddiePill = makeHintPill("ask-maddie", "H", "Ask Maddie", fire);
+  askMaddiePill.root.classList.add("hud-hint-wayfinder");
+  askMaddiePill.root.prepend(pawCompassIcon());
   const mutePill = makeHintPill("mute", "M", "Mute", fire);
   mutePill.root.setAttribute("aria-pressed", "false");
   const photoPill = makeHintPill("photo", "P", "Photo", fire);
@@ -226,6 +237,7 @@ export function createHudHints(root: HTMLElement): {
     lanternPill.root,
     flutePill.root,
     lassoPill.root,
+    askMaddiePill.root,
     mutePill.root,
     photoPill.root,
   );
@@ -241,7 +253,19 @@ export function createHudHints(root: HTMLElement): {
   const battleGuidePill = makeHintPill("battle-guide", "I", "Field Guide", fire);
   battleHint.append(battleGuidePill.root);
 
-  root.append(ribbon, battleHint);
+  const touchWayfinderBtn = document.createElement("button");
+  touchWayfinderBtn.type = "button";
+  touchWayfinderBtn.className = "hud-wayfinder-touch";
+  touchWayfinderBtn.setAttribute("data-hint", "ask-maddie-touch");
+  touchWayfinderBtn.setAttribute("aria-label", "Ask Maddie");
+  touchWayfinderBtn.hidden = true;
+  touchWayfinderBtn.append(pawCompassIcon());
+  touchWayfinderBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!touchWayfinderBtn.hidden) fire("ask-maddie");
+  });
+
+  root.append(ribbon, battleHint, touchWayfinderBtn);
 
   let lastSignature = "";
 
@@ -253,16 +277,22 @@ export function createHudHints(root: HTMLElement): {
       const mode: HudInputMode = view.inputMode ?? "keyboard";
       const resolved = resolveHudHintVisibility(view);
       const showLasso = shouldShowLassoHint(view);
+      const showAskMaddie = view.wayfinderEnabled !== false;
+      const wayfinderActive = view.wayfinderActive === true;
+      const showTouchWayfinder = view.touchWayfinderVisible === true;
       const signature =
         `${resolved.showRibbon}|${resolved.showPhoto}|${resolved.showBattleGuide}|` +
-        `${view.canInteract}|${view.interactLabel}|` +
-        `${view.hasLantern}|${view.lanternOn}|${view.hasFlute}|${showLasso}|${view.muted}|${mode}`;
+        `${view.canInteract}|${view.interactLabel}|${showAskMaddie}|${wayfinderActive}|` +
+        `${showTouchWayfinder}|${view.hasLantern}|${view.lanternOn}|${view.hasFlute}|` +
+        `${showLasso}|${view.muted}|${mode}`;
       if (signature === lastSignature) return;
       lastSignature = signature;
 
       const keys = hudHintKeys(mode);
       ribbon.hidden = !resolved.showRibbon;
       battleHint.hidden = !resolved.showBattleGuide;
+      touchWayfinderBtn.hidden = !showTouchWayfinder;
+      touchWayfinderBtn.classList.toggle("is-active", wayfinderActive);
       if (resolved.showBattleGuide) {
         setText(battleGuidePill.key, keys.guide);
       }
@@ -273,6 +303,7 @@ export function createHudHints(root: HTMLElement): {
       setText(lanternPill.key, keys.lantern);
       setText(flutePill.key, keys.flute);
       setText(lassoPill.key, keys.lasso);
+      setText(askMaddiePill.key, keys.askMaddie);
       setText(mutePill.key, keys.mute);
       setText(photoPill.key, keys.photo);
 
@@ -289,6 +320,8 @@ export function createHudHints(root: HTMLElement): {
 
       flutePill.root.hidden = !view.hasFlute;
       lassoPill.root.hidden = !showLasso;
+      askMaddiePill.root.hidden = !showAskMaddie;
+      askMaddiePill.root.classList.toggle("is-wayfinder-active", wayfinderActive);
 
       const muteText = view.muted ? "Muted" : "Mute";
       mutePill.root.classList.toggle("is-muted", view.muted);

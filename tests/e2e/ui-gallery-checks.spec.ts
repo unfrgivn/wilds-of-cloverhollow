@@ -1213,7 +1213,7 @@ test.describe("sticker gallery", () => {
               headingControlsInside:
                 soundItems.every((item) => within(item, soundRect)) &&
                 playItems.every((item) => within(item, playRect)) &&
-                controls.length === 11 &&
+                controls.length === 12 &&
                 controls.every((item) => item.width >= 44 && item.height >= 44) &&
                 allItems.every((item) => !intersects(item, close) &&
                   tabs.every((tab) => !intersects(item, tab))) &&

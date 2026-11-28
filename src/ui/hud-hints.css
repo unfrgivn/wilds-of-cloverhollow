@@ -1,5 +1,6 @@
 .hud-hints[hidden],
-.hud-battle-hint[hidden] {
+.hud-battle-hint[hidden],
+.hud-wayfinder-touch[hidden] {
   display: none;
 }
 
@@ -12,6 +13,26 @@
 :root[data-decor="open"] .hud-hints,
 :root[data-workbench="open"] .hud-hints,
 :root[data-flute-wheel="open"] .hud-hints {
+  display: none;
+}
+
+:root[data-photo="on"] .hud-wayfinder-touch,
+:root[data-title="open"] .hud-wayfinder-touch,
+:root[data-credits="open"] .hud-wayfinder-touch,
+:root[data-battle="open"] .hud-wayfinder-touch,
+:root[data-defeat="open"] .hud-wayfinder-touch,
+:root[data-dialogue="open"] .hud-wayfinder-touch,
+:root[data-cutscene="open"] .hud-wayfinder-touch,
+:root[data-journal="open"] .hud-wayfinder-touch,
+:root[data-arcade="open"] .hud-wayfinder-touch,
+:root[data-shrine="open"] .hud-wayfinder-touch,
+:root[data-decor="open"] .hud-wayfinder-touch,
+:root[data-workbench="open"] .hud-wayfinder-touch,
+:root[data-flute-wheel="open"] .hud-wayfinder-touch,
+:root[data-qa-console="open"] .hud-wayfinder-touch,
+:root[data-vista="open"] .hud-wayfinder-touch,
+:root[data-discovery="open"] .hud-wayfinder-touch,
+:root[data-travel-vignette="open"] .hud-wayfinder-touch {
   display: none;
 }
 
@@ -116,4 +137,97 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+.hud-hint-wayfinder .hud-wayfinder-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.hud-hint.is-wayfinder-active {
+  border-color: var(--sticker-ink);
+  background: #fff1b8;
+  box-shadow: 0 0 10px #f6cf4f88;
+}
+
+.hud-wayfinder-touch {
+  position: fixed;
+  right: calc(80px + var(--safe-right));
+  top: calc(20px + var(--safe-top));
+  z-index: var(--z-hud);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 4px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fbf6e9;
+  box-shadow: var(--sticker-shadow);
+  color: var(--sticker-ink);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.hud-wayfinder-touch .hud-wayfinder-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.hud-wayfinder-touch.is-active {
+  background: #fff1b8;
+  box-shadow: 0 0 12px #f6cf4f88, var(--sticker-shadow);
+}
+
+.hud-wayfinder-touch:active {
+  transform: scale(0.95);
+}
+
+:root[data-touch="on"] .hud-wayfinder-touch:not([hidden]) {
+  display: inline-flex;
+}
+
+:root[data-touch="on"][data-photo="on"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-title="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-credits="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-battle="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-defeat="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-dialogue="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-cutscene="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-journal="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-arcade="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-shrine="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-decor="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-workbench="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-flute-wheel="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-qa-console="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-travel-vignette="open"] .hud-wayfinder-touch {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-wayfinder-touch {
+    transition: none;
+  }
+
+  .hud-wayfinder-touch:active {
+    transform: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .hud-wayfinder-touch {
+  transition: none;
+}
+
+:root[data-reduced-motion="on"] .hud-wayfinder-touch:active {
+  transform: none;
 }

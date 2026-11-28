@@ -18,6 +18,7 @@ import type { BattleCheckInfo } from "../render/view";
 import type { BattleDefeatRenderInfo } from "../render/battle-defeat-render";
 import type { PinnedPostcardRenderInfo } from "../render/clubhouse-display";
 import type { CutsceneRenderInfo } from "../render/cutscene-render";
+import type { GuidingButterflyRenderInfo } from "../render/guiding-butterfly";
 import type { MicroDelightsRenderInfo } from "../render/micro-delights-render";
 import type { NpcLifeRenderInfo } from "../render/npc-life";
 import type { PlaygroundRenderInfo } from "../render/playground-render";
@@ -118,6 +119,7 @@ export type CloverhollowHook = {
       defeat?: BattleDefeatRenderInfo | null;
     };
     cutscene: CutsceneRenderInfo | null;
+    wayfinder?: GuidingButterflyRenderInfo | null;
     arcade: ArcadeInfo | null;
   };
   save: {

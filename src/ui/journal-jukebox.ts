@@ -5,6 +5,7 @@ import type { JukeboxMeta } from "./journal-options";
 import {
   buildTrackCard, HEADER_MUSIC_BOX_MARKUP, makeButton, makeEqualizer, makeSvg, MUSIC_NOTE_MARKUP,
 } from "./journal-jukebox-card";
+import { createStingerDeck, STINGER_FILTER_LABEL } from "./journal-jukebox-stingers";
 import {
   JUKEBOX_ALBUM, jukeboxTracks, pickShuffleTrack, trackAlbumEntry,
   type JukeboxTrack, type TrackCategory,
@@ -18,7 +19,7 @@ import {
 
 export { HEADER_MUSIC_BOX_MARKUP, MUSIC_NOTE_MARKUP };
 
-export type AlbumFilter = "all" | "favorites" | TrackCategory;
+export type AlbumFilter = "all" | "favorites" | "stingers" | TrackCategory;
 export type JournalJukeboxSnapshot = { nowPlaying?: string; jukebox?: JukeboxMeta };
 export type JournalJukeboxOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void; onClose?: () => void;
@@ -33,13 +34,10 @@ export type JournalJukeboxAlbum = {
 };
 
 const FILTER_DEFS: readonly { id: AlbumFilter; label: string }[] = [
-  { id: "all", label: `All · ${JUKEBOX_ALBUM.length}` },
-  { id: "favorites", label: "♥ Favorites" },
-  { id: "town", label: "Town" },
-  { id: "interiors", label: "Homes & Shops" },
-  { id: "wilds", label: "Wilds" },
-  { id: "festive", label: "Festive" },
-  { id: "story", label: "Story & Battle" },
+  { id: "all", label: `All · ${JUKEBOX_ALBUM.length}` }, { id: "favorites", label: "♥ Favorites" },
+  { id: "town", label: "Town" }, { id: "interiors", label: "Homes & Shops" },
+  { id: "wilds", label: "Wilds" }, { id: "festive", label: "Festive" },
+  { id: "story", label: "Story & Battle" }, { id: "stingers", label: STINGER_FILTER_LABEL },
 ];
 
 const EMPTY_FAVORITES_COPY =
@@ -128,6 +126,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     buildTrackCard(meta, (track) => { options?.onSelectTrack?.(track); }),
   );
   grid.append(...trackRefs.map((ref) => ref.btn));
+  const stingerDeck = createStingerDeck(grid, card);
   const treasuresBtn = makeButton(
     "journal-album-btn",
     `Open Soundtrack Album, ${JUKEBOX_ALBUM.length} original themes`,
@@ -143,11 +142,14 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   let returnFocusEl: HTMLElement | null = null;
 
   const syncTrackVisibility = (favSet: ReadonlySet<JukeboxTrack>): void => {
+    const isStingers = activeFilter === "stingers";
+    grid.dataset.view = isStingers ? "stingers" : "tracks";
+    stingerDeck.setVisible(isStingers);
     let visibleCount = 0;
     for (const ref of trackRefs) {
-      const hidden = activeFilter === "favorites"
+      const hidden = isStingers || (activeFilter === "favorites"
         ? !favSet.has(ref.meta.track)
-        : activeFilter !== "all" && ref.meta.category !== activeFilter;
+        : activeFilter !== "all" && ref.meta.category !== activeFilter);
       ref.btn.hidden = hidden;
       if (!hidden) visibleCount += 1;
     }
@@ -157,6 +159,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   const applyFilter = (next: AlbumFilter, notify = true): void => {
     const changed = next !== activeFilter;
     activeFilter = next;
+    if (changed) stingerDeck.stop();
     setAttribute(card, "data-album-filter", next);
     for (const item of filterBtns) setAttribute(item.btn, "aria-pressed", String(item.id === next));
     syncTrackVisibility(new Set(getFavoriteTracks()));
@@ -176,7 +179,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const pool: readonly JukeboxTrack[] =
       activeFilter === "favorites" && favorites.length > 0
         ? favorites
-        : activeFilter === "all" || activeFilter === "favorites"
+        : activeFilter === "all" || activeFilter === "favorites" || activeFilter === "stingers"
           ? jukeboxTracks
           : trackRefs.filter((ref) => !ref.btn.hidden).map((ref) => ref.meta.track);
     const picked = pickShuffleTrack(pool, activeTrack, shuffleStep);
@@ -196,6 +199,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   });
 
   const clear = (): void => {
+    stingerDeck.stop();
     returnFocusEl = null;
     if (!openState && overlay.hidden) return;
     openState = false; overlay.hidden = true;
@@ -327,10 +331,12 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
       barBtns[targetIdx]?.focus({ preventScroll: true });
       return true;
     }
-    const visible = trackRefs.filter((ref) => !ref.btn.hidden);
+    const visible = activeFilter === "stingers"
+      ? stingerDeck.buttons
+      : trackRefs.filter((ref) => !ref.btn.hidden).map((ref) => ref.btn);
     const len = visible.length;
     if (len === 0) return true;
-    const idx = visible.findIndex((ref) => ref.btn === document.activeElement);
+    const idx = visible.findIndex((btn) => btn === document.activeElement);
     const next =
       key === "Home" ? 0 : key === "End" ? len - 1
       : key === "ArrowRight" ? (idx === -1 ? 0 : (idx + 1) % len)
@@ -339,7 +345,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
       : key === "ArrowUp" ? (idx === -1 ? len - 1 : (idx - 2 + len) % len) : null;
     if (next !== null) {
       stop();
-      const target = visible[next]?.btn;
+      const target = visible[next];
       target?.focus({ preventScroll: true });
       target?.scrollIntoView?.({ block: "nearest" });
       if (key === "Home" || key === "End") applyModalScrollKey([grid, card], key);

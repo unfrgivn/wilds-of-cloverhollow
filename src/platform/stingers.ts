@@ -315,6 +315,83 @@ export function stingerDuration(id: StingerId): number {
   return STINGER_ARRANGEMENTS[id].durationSec;
 }
 
+export type StingerAlbumMeta = {
+  id: StingerId;
+  number: number;
+  title: string;
+  scene: string;
+  mood: string;
+  instruments: string;
+  durationSec: number;
+  accent: string;
+};
+
+const VOICE_ORDER: readonly InstrumentVoice[] = [
+  "harp", "celesta", "flute", "piano", "marimba", "woodblock", "bass", "pad", "chip", "shaker",
+];
+
+const VOICE_LABELS: Readonly<Record<InstrumentVoice, string>> = {
+  piano: "Piano", celesta: "Celesta", marimba: "Marimba", harp: "Harp", flute: "Flute",
+  bass: "Bass", pad: "Pad", chip: "Chime", shaker: "Shaker", woodblock: "Woodblock",
+};
+
+/** Returns a concise human-readable list of chamber voices featured in a cutscene stinger. */
+export function stingerInstrumentLabel(id: StingerId): string {
+  const used = new Set<InstrumentVoice>();
+  for (const note of STINGER_ARRANGEMENTS[id].notes) used.add(note.voice);
+  return VOICE_ORDER.filter((voice) => used.has(voice))
+    .map((voice) => VOICE_LABELS[voice])
+    .join(" · ");
+}
+
+function makeAlbumMeta(
+  id: StingerId, number: number, title: string, scene: string, mood: string, accent: string,
+): StingerAlbumMeta {
+  return {
+    id, number, title, scene, mood, accent,
+    instruments: stingerInstrumentLabel(id),
+    durationSec: stingerDuration(id),
+  };
+}
+
+/** Exhaustive, §1.2 spoiler-free liner notes for all 5 dramatic cutscene musical stingers. */
+export const STINGER_ALBUM: readonly StingerAlbumMeta[] = [
+  makeAlbumMeta(
+    "stinger-dawn", 1, "Morning Bell Chime", "Dawn Wakeup",
+    "Sunlit F-major sunrise harp & music-box arpeggio", "#f4c96b",
+  ),
+  makeAlbumMeta(
+    "stinger-hood", 2, "Purple Shadow Sting", "Purple Hood",
+    "Hushed D-minor celesta & flute mystery motif", "#9f84d6",
+  ),
+  makeAlbumMeta(
+    "stinger-party-join", 3, "Friends Together!", "Party Reunion",
+    "Joyful G-major harp & flute companionship fanfare", "#72c49b",
+  ),
+  makeAlbumMeta(
+    "stinger-seal-open", 4, "Forest Seal Awakens", "Enchanted Forest",
+    "Shimmering three-tool harmonic triad bloom", "#7ecce6",
+  ),
+  makeAlbumMeta(
+    "stinger-milo-reveal", 5, "Behind the Hood", "Story Finale",
+    "Bittersweet-to-warm climax chamber flourish", "#f29ab8",
+  ),
+];
+
+export type StingerAuditionHandler = (id: StingerId) => boolean;
+
+let stingerAuditionHandler: StingerAuditionHandler | null = null;
+
+/** Registers (or clears with `null`) the live Web Audio audition bridge for cutscene stingers. */
+export function registerStingerAudition(handler: StingerAuditionHandler | null): void {
+  stingerAuditionHandler = handler;
+}
+
+/** Plays a cutscene stinger live through the registered Web Audio handler, or returns `false`. */
+export function auditionStinger(id: StingerId): boolean {
+  return stingerAuditionHandler !== null ? stingerAuditionHandler(id) : false;
+}
+
 export const stingerCueRecipes: Readonly<Record<StingerId, AudioRecipe>> = {
   "stinger-dawn": [
     { wave: "triangle", frequency: 349.23, offset: 0, duration: 0.65, gain: 0.068, attack: 0.012 },

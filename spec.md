@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 296)
+Last updated: 2026-11-28 (Milestone 297)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6906,14 +6906,17 @@ trunks keep its two exits.
   locked cards keep only the muted dashed heart SVG (returning `[]` for locked
   `sanctuary-encore` with zero Milo portrait or text pre-reveal per §1.2).
 - **Interactive 40-Track Soundtrack Album & Direct Music Box Player**
-  (Milestones 213, 225, 228, 230, 242, 258 & 293 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
-  (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox-card.ts` + `src/ui/journal-jukebox.css`, composed into
+  (Milestones 213, 225, 228, 230, 242, 258, 293 & 295 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
+  (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox-card.ts` + `src/ui/journal-jukebox-stingers.{ts,css}` + `src/ui/journal-jukebox.css`, composed into
   `createJournalFieldOverlays` in `src/ui/journal-field-note.ts` and wired to
   `onSelectJukeboxTrack` / `onResetJukebox` through `src/ui/journal-options.ts`,
   `src/ui/journal.ts`, and `src/shell/shell-bindings.ts`, backed by pure
-  `JUKEBOX_ALBUM` & `trackAlbumEntry` in `src/core/music.ts` and the resilient
+  `JUKEBOX_ALBUM` & `trackAlbumEntry` in `src/core/music.ts`, the resilient
   `localStorage` Favorites controller in `src/platform/jukebox-favorites.ts`
-  under `cloverhollow-favorite-tracks`, routed to `audio-scores`) launched from the
+  under `cloverhollow-favorite-tracks`, and the §1.2 spoiler-free `STINGER_ALBUM`
+  liner notes & live `registerStingerAudition` / `auditionStinger` Web Audio
+  bridge in `src/platform/stingers.ts` + `src/platform/audio.ts`, routed to
+  `audio-scores`) launched from the
   lilac-cream `.journal-album-btn` (`"♫ OST · 40"`) pill in the `FIELD TREASURES`
   modal header (leaving all 99 `ui-gallery` and 12 `soundtrack.spec` baselines
   pixel-identical). Renders a hand-inked `#47321f` inline SVG music-box emblem
@@ -6924,11 +6927,11 @@ trunks keep its two exits.
   cleanly to static staggered warm-gold bars under both
   `@media (prefers-reduced-motion: reduce)` and `:root[data-reduced-motion="on"]`),
   conditional `"Area Theme"` reset button (`.journal-album-reset`, shown while
-  Jukebox override is active), circular 44×44 `×` close button, 7 category
+  Jukebox override is active), circular 44×44 `×` close button, 8 category
   filter pills (`All · 40`, dynamic `♥ Favorites` / `♥ Favorites · N` showing a
   cozy dashed parchment empty-state card `.journal-jukebox-empty` when empty,
-  `Town`, `Homes & Shops`, `Wilds`, `Festive`, `Story & Battle` with
-  `aria-pressed`) paired with three tactile `>= 44 px`-on-touch action pills —
+  `Town`, `Homes & Shops`, `Wilds`, `Festive`, `Story & Battle`, and
+  `✦ Stingers · 5` with `aria-pressed`) paired with three tactile `>= 44 px`-on-touch action pills —
   **`.journal-jukebox-fav-btn`** (`"♡ Favorite"` / rose-blush `aria-pressed="true"`
   `"♥ Favorited"`, toggling the active track in `cloverhollow-favorite-tracks`
   via click or unmodified `F` shortcut with cozy toggle foley and showing a warm-rose
@@ -6973,6 +6976,18 @@ trunks keep its two exits.
   Tracks E19R & E19AV), Reduced Motion
   and Safari/iOS tap-selection parity, and backdrop/`×`/`Escape`/`X`/`B` dismiss
   restoring Field Treasures and focus directly to `.journal-album-btn`.
+  Switching to the **`✦ Stingers · 5`** filter pill opens the **Dramatic
+  Cutscene Stingers Audition Deck** (`grid.dataset.view = "stingers"`,
+  `src/ui/journal-jukebox-stingers.{ts,css}`, Milestone 295), displaying all 5
+  die-cut `>= 44 px` stinger cards (`Morning Bell Chime`, `Purple Shadow Sting`,
+  `Friends Together!`, `Forest Seal Awakens`, and §1.2 spoiler-free `Behind the
+  Hood` with zero `"Milo"` copy anywhere) with sparkle badge `✦ 01`–`✦ 05`,
+  scene pill, duration pill (`1.6s`–`2.7s`), italic mood note, chamber voice tag
+  from `stingerInstrumentLabel`, polite `.journal-stinger-live` announcements,
+  and a pulsing golden `.is-auditioning` playback ring + `♪ Playing` equalizer
+  chip across the stinger's exact duration while replaying live via
+  `auditionStinger` (logged through `sound.log()` and keeping `↻ Shuffle`,
+  `♡ Favorite`, and `☆ Home Record` seamlessly controlling the background OST).
 - **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues &
   Story Scenes)** (Milestone 243): pure zero-DOM/Pixi/I/O
   `evaluateStoryChronicle` (`src/core/story-chronicle.ts`) evaluates all 4

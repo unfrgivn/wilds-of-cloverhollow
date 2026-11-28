@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 280)
+Last updated: 2026-11-28 (Milestone 281)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4956,7 +4956,9 @@ trunks keep its two exits.
     (Milestone 225 / Track E19O) so toggling Star Challenges announces updated
     coin and star payouts live to screen readers,
     on-demand boss atlas loading (`GameView.ensureCritterAtlas`), and a floating
-    `.encore-battle-banner` during active Encore rematches. **Watercolor Boss
+    `.encore-battle-banner` during active Encore rematches (suppressed cleanly
+    via `:root:has(.battle-peek-card:not([hidden]))` whenever Battle Field Guide
+    Peek is open, Milestone 281 / Track E19AN). **Watercolor Boss
     Medallions (Milestone 277):** `createEncoreShrine` preloads both watercolor
     portrait atlases (`preloadPortraitMedallions()`) on open and renders each of
     the 9 roster cards with a balanced left-hand `40 px` (`30 px` on phone)
@@ -5253,7 +5255,15 @@ trunks keep its two exits.
   such as launching `Together!` or backing out of the treat tray, Milestone
   125), and leaving `command` phase or closing battle auto-hides it. Responsive
   layout keeps it clear of HUD meters, party medallions, commands, dialogue,
-  sprites, and touch buttons at `1280x720`, `874x402`, and `667x375`.
+  sprites, and touch buttons at `1280x720`, `874x402`, and `667x375`. **Boss
+  Portrait Medallion Header (Milestone 281 / Track E19AN):** `.battle-peek-head`
+  prepends a `.battle-peek-avatar` slot (`hidden` by default) resolved via
+  `encoreBossPortraitCast(peek.critterId, peek.critterId !== "hooded-kid" ||
+  peek.calmedCount > 0)` so Wave-D mini-bosses and post-reveal Encore `milo`
+  display a `38 px` (`32 px` compact) `"determined"` watercolor bust medallion
+  (`.battle-peek-portrait`) while the first hooded finale encounter stays
+  strictly §1.2-hidden and all non-human critters leave `.battle-peek-avatar`
+  `hidden` and empty with zero layout shift.
 - Battle staging, facing & proportions: Fae (`scale: 0.72`) and all fighting
   party members (`((content.scale ?? 0.5) / 0.5) * 0.72`; flute cameos match
   this `0.72` base scale) face right toward the critter using horizontally
@@ -7035,6 +7045,15 @@ trunks keep its two exits.
     across all 11 check kinds), **Battle Tell** (wind-up bubble cadence &
     Rainbow Lasso tip or Old Friend habit), **Phase-2 Signature Tell** card for
     mini-bosses (`BOSS_PHASE2_TIPS`), and wild **Formations** chips.
+    **Boss Watercolor Portrait Medallions (Milestone 281 / Track E19AN):**
+    opening the Bestiary calls `preloadPortraitMedallions()` and replaces the
+    cropped walking sprite inside `.journal-bestiary-medallion.is-portrait` with
+    a `60 px` (`44 px` compact) `"happy"` circular watercolor bust medallion
+    (`.journal-bestiary-bust`, `role="img"`, `aria-label={entry.displayName}`)
+    resolved via `encoreBossPortraitCast(entry.critterId, entry.calmed)` for
+    calmed Wave-D mini-bosses and post-reveal `hooded-kid` -> `milo` (strict
+    §1.2 Milo secrecy), while non-human critters keep their die-cut `entry.image`
+    sprites.
   - Supports 4 filter pills (`All`, `Calmed`, `Mystery`, `Mini-Bosses`), full
     keyboard (`Escape`, unmodified `X`/`B`, `ArrowLeft`/`ArrowRight`, `[`/`]`,
     scroll keys, Milestone 267 / Track E19AH) and gamepad navigation,

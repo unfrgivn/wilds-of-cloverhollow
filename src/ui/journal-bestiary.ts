@@ -3,6 +3,9 @@ import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import { feelingMarkup, heartMarkup, icon } from "./icons";
 import { applyModalScrollKey, cycleIndex } from "./journal-nav";
+import {
+  createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
+} from "./portrait-medallion";
 import type { BestiaryCategory, BestiaryEntry, BestiaryFilter, BestiarySummary } from "../core";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -137,14 +140,22 @@ function buildSilhouetteDetail(entry: JournalBestiaryEntry): DocumentFragment {
 function buildTacticalDetail(entry: JournalBestiaryEntry): DocumentFragment {
   const frag = document.createDocumentFragment();
   const head = element("div", "journal-bestiary-detail-head");
-  const medallion = element("div", "journal-bestiary-medallion", head);
-  if (entry.image !== null) {
+  const castId = entry.calmed ? encoreBossPortraitCast(entry.critterId, entry.calmed) : null;
+  const medCls = castId !== null
+    ? "journal-bestiary-medallion is-portrait" : "journal-bestiary-medallion";
+  const medallion = element("div", medCls, head);
+  if (castId !== null) {
+    const bust = createPortraitMedallion(castId, "happy", {
+      size: 60, className: "journal-bestiary-bust",
+    });
+    bust.removeAttribute("aria-hidden");
+    setAttrs(bust, { role: "img", "aria-label": entry.displayName });
+    medallion.append(bust);
+  } else if (entry.image !== null) {
     const portrait = element("div", "journal-bestiary-portrait die-cut", medallion);
     setAttrs(portrait, { role: "img", "aria-label": entry.displayName });
     applyAtlasCrop(portrait, entry.image);
-  } else {
-    medallion.append(createSilhouetteSvg(entry.category));
-  }
+  } else medallion.append(createSilhouetteSvg(entry.category));
   const copy = element("div", "journal-bestiary-detail-copy", head);
   const titleRow = element("div", "journal-bestiary-title-row", copy);
   textEl("h4", "journal-bestiary-name", entry.displayName, titleRow);
@@ -153,15 +164,12 @@ function buildTacticalDetail(entry: JournalBestiaryEntry): DocumentFragment {
   if (entry.oldFriend) {
     textEl("span", "journal-bestiary-pill is-old-friend", "★ Old Friend", titleRow);
   }
-  textEl(
-    "div", "journal-bestiary-sub",
-    `Lv ${entry.level ?? 1} · ${entry.chaosName ?? entry.displayName}`, copy,
-  );
+  const sub = `Lv ${entry.level ?? 1} · ${entry.chaosName ?? entry.displayName}`;
+  textEl("div", "journal-bestiary-sub", sub, copy);
   const knownLands = entry.lands.filter((land) => land !== "???");
   const foundText = knownLands.length > 0 ? ` · ${knownLands.join(", ")}` : "";
   const calmCount = entry.calms > 0
-    ? `Calmed ${entry.calms} ${entry.calms === 1 ? "time" : "times"}`
-    : "Sticker collected";
+    ? `Calmed ${entry.calms} ${entry.calms === 1 ? "time" : "times"}` : "Sticker collected";
   textEl("div", "journal-bestiary-meta", `${calmCount}${foundText}`, copy);
   frag.append(head);
 
@@ -296,15 +304,12 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   const close = (): void => {
     if (!openState && overlay.hidden) return;
     const closingId = activeId; const fromSlot = openedFromSlot; const target = returnFocusEl;
-    clear();
-    options?.onVisibilityChange?.(false);
+    clear(); options?.onVisibilityChange?.(false);
     if (fromSlot && closingId !== null) {
       const slot = overlay.parentElement?.querySelector<HTMLElement>(
         `.journal-stickers .journal-slot[data-sticker="${closingId}"]`,
       );
-      if (slot !== undefined && slot !== null && isFocusable(slot)) {
-        slot.focus({ preventScroll: true }); return;
-      }
+      if (slot !== undefined && isFocusable(slot)) { slot.focus({ preventScroll: true }); return; }
     }
     if (isFocusable(target)) target.focus({ preventScroll: true });
   };
@@ -365,10 +370,9 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       setText(counter, "0 / 0"); prevBtn.disabled = true; nextBtn.disabled = true;
     } else {
       setAttribute(detail, "data-bestiary-mode", current.calmed ? "tactical" : "silhouette");
-      const bodyFrag = current.calmed
-        ? buildTacticalDetail(current)
-        : buildSilhouetteDetail(current);
-      detail.replaceChildren(bodyFrag);
+      detail.replaceChildren(
+        current.calmed ? buildTacticalDetail(current) : buildSilhouetteDetail(current),
+      );
       setText(counter, `${filtered.indexOf(current) + 1} / ${filtered.length}`);
       prevBtn.disabled = filtered.length < 2; nextBtn.disabled = filtered.length < 2;
     }
@@ -416,7 +420,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       const first = view.entries.find((e) => e.calmed) ?? view.entries[0];
       activeId = first?.stickerId ?? null;
     }
-    openState = true; signature = ""; detail.scrollTop = 0; renderModal(view, true);
+    openState = true; signature = ""; detail.scrollTop = 0;
+    void preloadPortraitMedallions(); renderModal(view, true);
     const activeItem = activeId === null
       ? null : roster.querySelector<HTMLButtonElement>(`[data-bestiary-id="${activeId}"]`);
     if (activeItem !== null) {
@@ -439,9 +444,10 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     renderModal(view);
   };
 
+  const prevNav = (): void => { stepEntry(-1); };
+  const nextNav = (): void => { stepEntry(1); };
   for (const [id, btn] of filterButtons) btn.addEventListener("click", () => setFilter(id));
-  prevBtn.addEventListener("click", () => { stepEntry(-1); });
-  nextBtn.addEventListener("click", () => { stepEntry(1); });
+  prevBtn.addEventListener("click", prevNav); nextBtn.addEventListener("click", nextNav);
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
   banner.addEventListener("click", () => {

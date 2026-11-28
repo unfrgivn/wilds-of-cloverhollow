@@ -505,24 +505,19 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
   ): BattleIntentItem | null =>
     intent === null || intent === undefined
       ? null
-      : {
-          kind: intent.kind, label: intent.label, detail: intent.detail,
-          art: checkV2Art?.(intent.frame) ?? null,
-        };
+      : { kind: intent.kind, label: intent.label, detail: intent.detail,
+          art: checkV2Art?.(intent.frame) ?? null };
   const multiFoes: BattleFoePlateItem[] | undefined =
     battle?.foes !== undefined && battle.foes.length > 1
       ? battle.foes.map(({ index, critterId, name, calm, calmMax, soothed, targeted, intent }) => ({
-          index, critterId, name, calm, calmMax, soothed, targeted,
-          intent: resolveIntent(intent),
+          index, critterId, name, calm, calmMax, soothed, targeted, intent: resolveIntent(intent),
         }))
       : undefined;
   const bossIntent = bossPhase2 === null ? null : resolveIntent(battle?.intent);
-  const targetedFoe =
-    multiFoes === undefined
-      ? undefined
-      : (multiFoes.find((foe) => foe.targeted && !foe.soothed) ??
-        multiFoes.find((foe) => !foe.soothed) ??
-        multiFoes[0]);
+  const targetedFoe = multiFoes === undefined
+    ? undefined
+    : (multiFoes.find((foe) => foe.targeted && !foe.soothed) ??
+      multiFoes.find((foe) => !foe.soothed) ?? multiFoes[0]);
   const peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent;
   const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
   return {
@@ -541,23 +536,19 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     portraits, popupSnapshot, canPeek, peekOpen,
     peek: peekOpen
       ? battlePeekData(world, state, {
-          inputMode: params.inputMode,
-          intentLabel: peekIntent?.label ?? null,
+          inputMode: params.inputMode, intentLabel: peekIntent?.label ?? null,
           intentDetail: peekIntent?.detail ?? null,
           phase2Title: bossPhase2?.phaseTitle ?? null,
-          phase2Rhythm: bossPhase2?.rhythmLabel ?? null,
-          critterStatuses,
+          phase2Rhythm: bossPhase2?.rhythmLabel ?? null, critterStatuses,
         })
       : null,
     inputMode: params.inputMode,
     ...(multiFoes === undefined ? {} : { foes: multiFoes }),
-    bossPhase2: bossPhase2 === null
-      ? null
-      : {
-          bossId: bossPhase2.bossId, bossName: bossPhase2.bossName,
-          phaseTitle: bossPhase2.phaseTitle, signatureLine: bossPhase2.signatureLine,
-          accentHex: bossPhase2.accentHex, rhythmLabel: bossPhase2.rhythmLabel,
-        },
+    bossPhase2: bossPhase2 === null ? null : {
+      bossId: bossPhase2.bossId, bossName: bossPhase2.bossName,
+      phaseTitle: bossPhase2.phaseTitle, signatureLine: bossPhase2.signatureLine,
+      accentHex: bossPhase2.accentHex, rhythmLabel: bossPhase2.rhythmLabel,
+    },
     bossIntent,
   };
 }

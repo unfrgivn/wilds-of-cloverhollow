@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 273)
+Last updated: 2026-11-28 (Milestone 274)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -289,12 +289,25 @@ ios/            Capacitor iOS project (from Milestone 4).
   ever leak onto the fade-to-black Battle Defeat Cutscene. Milestone 250
   (Track E19AB) completes the same defensive CSS suppression contract in
   `src/ui/overworld-vitals.css`, hiding both `.overworld-vitals` and
-  `.overworld-heal-toast` across all 14 overlay states (`data-photo="on"`,
+  `.overworld-heal-toast` across all 15 overlay states (`data-photo="on"`,
   `data-title="open"`, `data-credits="open"`, `data-battle="open"`,
   `data-defeat="open"`, `data-cutscene="open"`, `data-journal="open"`,
   `data-arcade="open"`, `data-shrine="open"`, `data-decor="open"`,
   `data-workbench="open"`, `data-flute-wheel="open"`, `data-qa-console="open"`
-  added in Milestone 256 / Track E19AE, and `data-travel-vignette="open"`).
+  added in Milestone 256 / Track E19AE, `data-travel-vignette="open"`, and
+  `data-vista="open"` added in Milestone 274 / Track E19AK). Milestone 274
+  (Track E19AK) extends `OpenFlagName` in `src/shell/shell-bindings.ts` with
+  `"playground"` and `"vista"`, synced every render in `src/main.ts`
+  (`state.playground?.active !== undefined` and
+  `state.playground?.active?.kind === "binoculars"`): on phones
+  (`?touch=1`), `:root[data-playground="open"]` in `src/ui/touch-controls.css`
+  hides `.touch-lantern`, `.touch-flute`, `.touch-lasso`, `.touch-dash`,
+  `.touch-stick`, and `.touch-menu` while keeping `.touch-confirm` (Pump /
+  Hop Off) and `.touch-cancel` (Hop Off / Back) visible, and
+  `:root[data-vista="open"]` hides `.overworld-vitals` / `.overworld-heal-toast`
+  (`src/ui/overworld-vitals.css`), `.qa-touch-trigger:not([hidden])`
+  (`src/ui/qa.css`), and `.npc-chatter` (`src/ui/npc-chatter.css`) for an
+  unobstructed panoramic horizon.
 - Battle stage mood washes, Flute Friend on-stage cameo poses, and battle VFX
   anchor resolution live in `src/render/battle-stage.ts` (Milestone 91), while
   pure battle VFX particle/theater builders (`applyTogetherReady`,
@@ -387,11 +400,20 @@ ios/            Capacitor iOS project (from Milestone 4).
   auto-retarging when the previous foe just became soothed), while overworld visual/audio feedback, postcard,
   arrival banner, chatter, tool-chime, overworld confirm, and ribbon toast
   helpers (`petEffectForCompanion`, `isOverworldConfirm`,
-  `performOverworldConfirm`, `createAreaBannerTracker`, `captureAreaPostcard`,
-  `deliverAreaPostcard`, `shouldPlayToolEventChime`, `createToolEventChimeSync`,
-  `createNpcChatterSync`, `createRibbonCelebrationSync`) live in
-  `src/shell/overworld-feedback.ts` and are re-exported identically through
-  `src/shell/feedback.ts` (Milestone 215 / Track E19I); desktop mouse/pen
+  `hasOverworldTapAction`, `performOverworldConfirm`, `createAreaBannerTracker`,
+  `captureAreaPostcard`, `deliverAreaPostcard`, `shouldPlayToolEventChime`,
+  `createToolEventChimeSync`, `createNpcChatterSync`,
+  `createRibbonCelebrationSync`) live in `src/shell/overworld-feedback.ts` and
+  are re-exported identically through `src/shell/feedback.ts` (Milestone 215 /
+  Track E19I; Milestone 274 / Track E19AK hardens `isOverworldConfirm` against
+  accidental double-actions during cutscenes, playground rides, Harmony Flute
+  Wheel sessions, and spatial-puzzle confirmations by guarding `cutscene`,
+  `playground?.active`, `puzzleArea?.fluteWheel`, `previous.puzzles ===
+  next.puzzles`, and `previous.puzzleArea === next.puzzleArea`, and exports
+  `hasOverworldTapAction` so near-player mouse clicks in `src/main.ts` gain
+  1-to-1 tap parity for interactables, spatial puzzles, playground props, and
+  active playground rides alongside resting, petting, pebble skipping, and
+  sanctuary critter hops); desktop mouse/pen
   overworld press-and-hold steering and tap classification
   (`computeOverworldSteer`, `isOverworldTap`, `isOverworldGroundTap`,
   `bindOverworldPointerSteer`) live in `src/shell/overworld-pointer.ts`; and

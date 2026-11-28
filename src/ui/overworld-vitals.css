@@ -31,7 +31,9 @@
 :root[data-qa-console="open"] .overworld-vitals,
 :root[data-qa-console="open"] .overworld-heal-toast,
 :root[data-travel-vignette="open"] .overworld-vitals,
-:root[data-travel-vignette="open"] .overworld-heal-toast {
+:root[data-travel-vignette="open"] .overworld-heal-toast,
+:root[data-vista="open"] .overworld-vitals,
+:root[data-vista="open"] .overworld-heal-toast {
   display: none;
 }
 

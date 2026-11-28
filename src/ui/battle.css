@@ -21,6 +21,7 @@
 .battle-check-tap[hidden],
 .battle-reward[hidden],
 .battle-peek-card[hidden],
+.battle-peek-avatar[hidden],
 .battle-peek-pager[hidden],
 .battle-peek-intent[hidden],
 .battle-peek-status[hidden],
@@ -2015,7 +2016,13 @@
   justify-content: space-between;
   gap: 8px;
 }
+.battle-peek-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
 .battle-peek-title-row {
+  flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2241,6 +2248,10 @@
   }
   .battle-peek-name {
     font-size: 14px;
+  }
+  .portrait-medallion.battle-peek-portrait {
+    width: 32px;
+    height: 32px;
   }
   .battle-peek-level,
   .battle-peek-fam,

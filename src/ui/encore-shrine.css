@@ -1,5 +1,6 @@
 .sticker-ui.encore-shrine[hidden],
-.sticker-ui.encore-battle-banner[hidden] {
+.sticker-ui.encore-battle-banner[hidden],
+:root:has(.battle-peek-card:not([hidden])) .encore-battle-banner {
   display: none;
 }
 

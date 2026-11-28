@@ -370,6 +370,16 @@
   background: radial-gradient(circle at 35% 30%, #f8f1e0 0%, #e7d9bc 100%);
 }
 
+.journal-bestiary-medallion.is-portrait {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
 .journal-bestiary-silhouette-svg {
   width: 44px;
   height: 44px;
@@ -790,6 +800,15 @@
     flex-basis: 46px;
     width: 46px;
     height: 46px;
+  }
+  .journal-bestiary-medallion.is-portrait {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .portrait-medallion.journal-bestiary-bust {
+    width: 44px;
+    height: 44px;
   }
   .journal-bestiary-silhouette-svg,
   .journal-bestiary-portrait {

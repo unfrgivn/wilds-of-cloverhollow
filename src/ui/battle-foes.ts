@@ -1,6 +1,11 @@
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import type { BattlePeekData } from "./battle-peek";
 import { element, setAttribute, setText } from "./dom";
+import {
+  createPortraitMedallion,
+  encoreBossPortraitCast,
+  preloadPortraitMedallions,
+} from "./portrait-medallion";
 import type { EnemyIntentKind } from "../core";
 
 export type BattleIntentItem = {
@@ -227,6 +232,8 @@ export function createBattlePeekCard(root: HTMLElement): {
   peekCard.hidden = true;
 
   const peekHead = element("div", "battle-peek-head");
+  const peekAvatar = element("div", "battle-peek-avatar");
+  peekAvatar.hidden = true;
   const peekTitleRow = element("div", "battle-peek-title-row");
   const peekName = element("span", "battle-peek-name");
   const peekLevel = element("span", "battle-peek-level");
@@ -253,7 +260,7 @@ export function createBattlePeekCard(root: HTMLElement): {
   peekClose.textContent = "×";
   peekClose.setAttribute("aria-label", "Close critter field guide");
   peekClose.addEventListener("click", () => closeHandler());
-  peekHead.append(peekTitleRow, peekPager, peekClose);
+  peekHead.append(peekAvatar, peekTitleRow, peekPager, peekClose);
 
   const peekMeta = element("div", "battle-peek-meta");
   const peekLand = element("span", "battle-peek-badge is-land");
@@ -336,12 +343,15 @@ export function createBattlePeekCard(root: HTMLElement): {
       }
       prevPeekOpen = nextPeekOpen;
       if (peek === null) return;
+      const revealed = peek.critterId !== "hooded-kid" || peek.calmedCount > 0;
+      const castId = encoreBossPortraitCast(peek.critterId, revealed);
       const intentNote = peek.intentNote ?? null;
       const statusNote = peek.statusNote ?? null;
       const phase2Note = peek.phase2Note ?? null;
       const pager = peek.formationPager ?? null;
       const sig = [
         peek.critterId,
+        castId ?? "",
         peek.name,
         peek.level,
         peek.landName,
@@ -359,6 +369,19 @@ export function createBattlePeekCard(root: HTMLElement): {
       if (sig === lastPeekSig) return;
       lastPeekSig = sig;
       setAttribute(peekCard, "data-critter", peek.critterId);
+      if (castId !== null) {
+        void preloadPortraitMedallions();
+        peekAvatar.hidden = false;
+        peekAvatar.replaceChildren(
+          createPortraitMedallion(castId, "determined", {
+            size: 38,
+            className: "battle-peek-portrait",
+          }),
+        );
+      } else {
+        peekAvatar.hidden = true;
+        peekAvatar.replaceChildren();
+      }
       setText(peekName, peek.name);
       setText(peekLevel, `Lv ${peek.level}`);
       setText(peekFam, peek.familiarityLabel);

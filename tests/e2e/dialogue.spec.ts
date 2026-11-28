@@ -141,3 +141,63 @@ test("touch: confirm taps open the window and a choice sticker picks its branch"
   await expect(text).toHaveText(laterLine);
   await context.close();
 });
+
+test("touch: tapping LOOK prompt opens dialogue and open-screen tap advances/closes it", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 874, height: 402 },
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  const { box, text, choices, prompt } = parts(page);
+  await page.goto("./?touch=1");
+  await page.waitForFunction(() => Boolean(window.__cloverhollow));
+  await resetPaused(page, "new-game");
+  await walkToWindow(page);
+  await expect(prompt).toBeVisible();
+  await expect(prompt.locator("span")).toHaveText("LOOK");
+
+  const tapLocator = async (target: Locator): Promise<void> => {
+    const bounds = await target.boundingBox();
+    if (bounds === null) throw new Error("tap target is not visible");
+    await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await step(page, 2);
+  };
+  const tapOpenSpace = async (): Promise<void> => {
+    const boxBounds = await box.boundingBox();
+    if (boxBounds === null) throw new Error("dialogue box is not visible");
+    const openY = Math.max(80, Math.round(boxBounds.y / 2));
+    expect(openY).toBeLessThan(boxBounds.y);
+    await page.touchscreen.tap(240, openY);
+    await step(page, 2);
+  };
+
+  // Tapping the floating LOOK prompt directly activates the interaction on touch.
+  await tapLocator(prompt);
+  await expect(box).toBeVisible();
+  await expect(page.locator(".dialogue-advance-tap")).toBeVisible();
+  await expect(page.locator(".touch-stick-surface")).toBeHidden();
+
+  // Tapping open screen space reveals the typing line, then advances to the choice line.
+  await step(page, 10);
+  await expect(text).not.toHaveText(firstLine);
+  await tapOpenSpace();
+  await expect(text).toHaveText(firstLine);
+  await tapOpenSpace();
+  await step(page, 100);
+  await expect(text).toHaveText(secondLine);
+  await expect(choices).toHaveCount(2);
+  await expect(page.locator(".dialogue-advance-tap")).toBeHidden();
+
+  // Pick a choice, then tap open screen space to close overworld dialogue.
+  await tapLocator(choices.nth(1));
+  await step(page, 100);
+  await expect(text).toHaveText(laterLine);
+  await expect(page.locator(".dialogue-advance-tap")).toBeVisible();
+  await tapOpenSpace();
+  await expect(box).toBeHidden();
+  await expect(page.locator(".dialogue-advance-tap")).toBeHidden();
+  await expect(page.locator(".touch-stick-surface")).toBeVisible();
+  await context.close();
+});

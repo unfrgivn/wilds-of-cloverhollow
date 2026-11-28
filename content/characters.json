@@ -4,7 +4,8 @@
     "idleTicks": [
       180,
       8
-    ]
+    ],
+    "scale": 0.41
   },
   "oliver": {
     "atlas": "assets/characters/oliver/oliver.json",
@@ -18,21 +19,24 @@
     "idleTicks": [
       200,
       8
-    ]
+    ],
+    "scale": 0.42
   },
   "nurse": {
     "atlas": "assets/characters/nurse/nurse.json",
     "idleTicks": [
       170,
       8
-    ]
+    ],
+    "scale": 0.42
   },
   "coach": {
     "atlas": "assets/characters/coach/coach.json",
     "idleTicks": [
       180,
       8
-    ]
+    ],
+    "scale": 0.42
   },
   "sue": {
     "atlas": "assets/characters/sue/sue.json",
@@ -59,14 +63,16 @@
     "idleTicks": [
       150,
       8
-    ]
+    ],
+    "scale": 0.46
   },
   "milo-hoodie": {
     "atlas": "assets/characters/milo-hoodie/milo-hoodie.json",
     "idleTicks": [
       150,
       8
-    ]
+    ],
+    "scale": 0.46
   },
   "rosie": {
     "atlas": "assets/characters/rosie/rosie.json",
@@ -80,7 +86,8 @@
     "atlas": "assets/characters/hooded-kid/hooded-kid.json",
     "idleTicks": [
       32
-    ]
+    ],
+    "scale": 0.46
   },
   "fairy-lavender": {
     "atlas": "assets/characters/fairy-lavender/fairy-lavender.json",
@@ -111,35 +118,40 @@
     "idleTicks": [
       180,
       8
-    ]
+    ],
+    "scale": 0.41
   },
   "dad": {
     "atlas": "assets/characters/dad/dad.json",
     "idleTicks": [
       175,
       8
-    ]
+    ],
+    "scale": 0.41
   },
   "chef": {
     "atlas": "assets/characters/chef/chef.json",
     "idleTicks": [
       185,
       8
-    ]
+    ],
+    "scale": 0.43
   },
   "barnaby": {
     "atlas": "assets/characters/barnaby/barnaby.json",
     "idleTicks": [
       200,
       8
-    ]
+    ],
+    "scale": 0.41
   },
   "bree": {
     "atlas": "assets/characters/bree/bree.json",
     "idleTicks": [
       165,
       8
-    ]
+    ],
+    "scale": 0.42
   },
   "toby": {
     "atlas": "assets/characters/toby/toby.json",
@@ -147,14 +159,15 @@
       155,
       8
     ],
-    "scale": 0.47
+    "scale": 0.44
   },
   "fern": {
     "atlas": "assets/characters/fern/fern.json",
     "idleTicks": [
       175,
       8
-    ]
+    ],
+    "scale": 0.43
   },
   "buster": {
     "atlas": "assets/characters/buster/buster.json",
@@ -162,7 +175,7 @@
       180,
       10
     ],
-    "scale": 0.48
+    "scale": 0.41
   },
   "bay-keeper": {
     "atlas": "assets/characters/bay-keeper/bay-keeper.json",
@@ -170,7 +183,7 @@
       175,
       10
     ],
-    "scale": 0.48
+    "scale": 0.43
   },
   "pass-keeper": {
     "atlas": "assets/characters/pass-keeper/pass-keeper.json",
@@ -178,21 +191,23 @@
       195,
       10
     ],
-    "scale": 0.48
+    "scale": 0.43
   },
   "pippin": {
     "atlas": "assets/characters/pippin/pippin.json",
     "idleTicks": [
       175,
       8
-    ]
+    ],
+    "scale": 0.41
   },
   "penny": {
     "atlas": "assets/characters/penny/penny.json",
     "idleTicks": [
       165,
       8
-    ]
+    ],
+    "scale": 0.42
   },
   "flora": {
     "atlas": "assets/characters/flora/flora.json",
@@ -200,7 +215,7 @@
       172,
       8
     ],
-    "scale": 0.47
+    "scale": 0.43
   },
   "sal": {
     "atlas": "assets/characters/sal/sal.json",
@@ -208,7 +223,7 @@
       195,
       8
     ],
-    "scale": 0.46
+    "scale": 0.41
   },
   "lark": {
     "atlas": "assets/characters/lark/lark.json",
@@ -216,14 +231,15 @@
       164,
       8
     ],
-    "scale": 0.47
+    "scale": 0.41
   },
   "mina": {
     "atlas": "assets/characters/mina/mina.json",
     "idleTicks": [
       182,
       8
-    ]
+    ],
+    "scale": 0.43
   },
   "otis": {
     "atlas": "assets/characters/otis/otis.json",
@@ -231,7 +247,7 @@
       204,
       8
     ],
-    "scale": 0.48
+    "scale": 0.41
   },
   "pebble": {
     "atlas": "assets/characters/pebble/pebble.json",
@@ -239,7 +255,7 @@
       158,
       8
     ],
-    "scale": 0.49
+    "scale": 0.41
   },
   "moss": {
     "atlas": "assets/characters/moss/moss.json",
@@ -247,7 +263,7 @@
       188,
       8
     ],
-    "scale": 0.47
+    "scale": 0.41
   },
   "sammy": {
     "atlas": "assets/characters/sammy/sammy.json",
@@ -255,7 +271,7 @@
       148,
       8
     ],
-    "scale": 0.45
+    "scale": 0.46
   },
   "pippa": {
     "atlas": "assets/characters/pippa/pippa.json",
@@ -263,7 +279,7 @@
       156,
       8
     ],
-    "scale": 0.43
+    "scale": 0.45
   },
   "leo": {
     "atlas": "assets/characters/leo/leo.json",
@@ -271,7 +287,7 @@
       168,
       8
     ],
-    "scale": 0.46
+    "scale": 0.44
   },
   "maya": {
     "atlas": "assets/characters/maya/maya.json",
@@ -287,7 +303,7 @@
       152,
       8
     ],
-    "scale": 0.42
+    "scale": 0.45
   },
   "sunny": {
     "atlas": "assets/characters/sunny/sunny.json",
@@ -295,7 +311,7 @@
       176,
       8
     ],
-    "scale": 0.43
+    "scale": 0.45
   },
   "gus": {
     "atlas": "assets/characters/gus/gus.json",
@@ -303,14 +319,15 @@
       184,
       8
     ],
-    "scale": 0.48
+    "scale": 0.41
   },
   "hazel": {
     "atlas": "assets/characters/hazel/hazel.json",
     "idleTicks": [
       208,
       8
-    ]
+    ],
+    "scale": 0.41
   },
   "bram": {
     "atlas": "assets/characters/bram/bram.json",
@@ -318,7 +335,7 @@
       174,
       8
     ],
-    "scale": 0.48
+    "scale": 0.41
   },
   "wren": {
     "atlas": "assets/characters/wren/wren.json",
@@ -326,7 +343,7 @@
       162,
       8
     ],
-    "scale": 0.44
+    "scale": 0.45
   },
   "tuck": {
     "atlas": "assets/characters/tuck/tuck.json",
@@ -342,7 +359,7 @@
       154,
       8
     ],
-    "scale": 0.46
+    "scale": 0.45
   },
   "sage": {
     "atlas": "assets/characters/sage/sage.json",
@@ -350,7 +367,7 @@
       198,
       8
     ],
-    "scale": 0.44
+    "scale": 0.41
   },
   "clara": {
     "atlas": "assets/characters/clara/clara.json",
@@ -358,7 +375,7 @@
       178,
       8
     ],
-    "scale": 0.46
+    "scale": 0.42
   },
   "bramble": {
     "atlas": "assets/characters/bramble/bramble.json",
@@ -366,7 +383,7 @@
       166,
       8
     ],
-    "scale": 0.48
+    "scale": 0.41
   },
   "bert": {
     "atlas": "assets/characters/bert/bert.json",
@@ -374,7 +391,7 @@
       192,
       8
     ],
-    "scale": 0.48
+    "scale": 0.41
   },
   "poppy": {
     "atlas": "assets/characters/poppy/poppy.json",
@@ -390,7 +407,7 @@
       150,
       8
     ],
-    "scale": 0.45
+    "scale": 0.46
   },
   "theo": {
     "atlas": "assets/characters/theo/theo.json",
@@ -398,7 +415,7 @@
       164,
       8
     ],
-    "scale": 0.47
+    "scale": 0.44
   },
   "marigold": {
     "atlas": "assets/characters/marigold/marigold.json",
@@ -406,7 +423,7 @@
       176,
       8
     ],
-    "scale": 0.46
+    "scale": 0.41
   },
   "danny": {
     "atlas": "assets/characters/danny/danny.json",
@@ -414,6 +431,6 @@
       152,
       8
     ],
-    "scale": 0.47
+    "scale": 0.44
   }
 }

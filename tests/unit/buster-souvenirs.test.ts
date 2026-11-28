@@ -103,7 +103,7 @@ describe("Buster character atlas, portrait, voice, and world placement", () => {
     expect(buster).toEqual({
       atlas: "assets/characters/buster/buster.json",
       idleTicks: [180, 10],
-      scale: 0.48,
+      scale: 0.41,
     });
     expect(existsSync("public/assets/characters/buster/buster.webp")).toBe(true);
     expect(existsSync("public/assets/characters/buster/buster.json")).toBe(true);

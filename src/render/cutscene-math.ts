@@ -316,8 +316,8 @@ export function resolveCutsceneEmoteAnchor(
         : id === "oliver" || id.startsWith("fairy-")
           ? 102
           : isAdultNpc(world, id)
-            ? 192
-            : 164;
+            ? 168
+            : 154;
     return { x: pos.x, y: pos.y - headOffset };
   }
   const tempId = actorKey.startsWith("temp:") ? actorKey.slice("temp:".length) : actorKey;
@@ -328,8 +328,8 @@ export function resolveCutsceneEmoteAnchor(
     partyContent !== undefined
       ? partyContent.box.height
       : isAdultNpc(world, temp.sprite)
-        ? 174
-        : 146;
+        ? 148
+        : 138;
   const headOffset = Math.round(baseHeight * (temp.scale / 0.5)) + 18;
   return { x: temp.x, y: temp.y - headOffset };
 }

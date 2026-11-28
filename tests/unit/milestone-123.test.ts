@@ -121,10 +121,10 @@ describe("Milestone 123: Adult NPC & indoor shadow calibration + journal-map ext
     expect(computeNpcOverworldHeight(makeNpc("oliver"), undefined)).toBe(72);
     expect(computeNpcShadow("oliver", { x: 100, y: 200 }, NEUTRAL_POSE, 0.24).width).toBe(34);
 
-    // Explicit character scales on Buster, Bay Keeper, and Pass Keeper remain intact.
-    expect(world.characters.buster?.scale).toBe(0.48);
-    expect(world.characters["bay-keeper"]?.scale).toBe(0.48);
-    expect(world.characters["pass-keeper"]?.scale).toBe(0.48);
+    // Explicit character scales on Buster, Bay Keeper, and Pass Keeper match the adult scale band.
+    expect(world.characters.buster?.scale).toBe(0.41);
+    expect(world.characters["bay-keeper"]?.scale).toBe(0.43);
+    expect(world.characters["pass-keeper"]?.scale).toBe(0.43);
   });
 
   it("exports pure journal-map helpers and trims src/ui/journal.ts below 1,000 lines", () => {

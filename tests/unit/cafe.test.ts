@@ -93,7 +93,7 @@ describe("Bon Appetit Café and Cloverhollow Town Life", () => {
     expect(cafe.interactables.map((item) => item.id)).toEqual([
       "cafe-pastries", "cafe-menu", "cafe-window",
     ]);
-    expect(world.characters.toby?.scale).toBe(0.47);
+    expect(world.characters.toby?.scale).toBe(0.44);
     for (const id of ["dad", "chef", "barnaby", "bree", "toby"])
       expect(world.characters[id], id).toBeDefined();
 

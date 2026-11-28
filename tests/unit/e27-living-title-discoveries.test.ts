@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createState, stableHash, startBattle } from "../../src/core";
+import {
+  blankInput,
+  createState,
+  stableHash,
+  startBattle,
+  type SoundCue,
+} from "../../src/core";
 import { loadContent } from "../../src/content/load";
+import type { CompanionAudioEffect } from "../../src/platform/audio";
 import {
   computeTitleCameraDrift,
   computeTitleEntityPose,
@@ -17,12 +24,14 @@ import {
 } from "../../src/render/title-life";
 import {
   buildDiscoveryCardView,
+  createDiscoveryController,
   detectUnlockedDiscoveries,
   diffNewDiscoveries,
   DISCOVERY_CATALOG,
   DISCOVERY_IDS,
   parseSeenDiscoveries,
   resolveDiscoveryControl,
+  resolveDiscoverySteps,
   serializeSeenDiscoveries,
   type DiscoveryId,
 } from "../../src/shell/discoveries";
@@ -35,7 +44,9 @@ import {
   isJournalShortcutActive,
   isOverworldFree,
   type OverlayGateContext,
+  type ShortcutKeyEvent,
 } from "../../src/shell/overlay-gates";
+import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../src/ui/discovery-card";
 
 function lineCount(path: string): number {
   return readFileSync(path, "utf8").trimEnd().split("\n").length;
@@ -346,6 +357,310 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
       .toBe("RB");
   });
 
+  it("provides 3-step input-adapted walkthroughs for lantern, lasso, and flute only", () => {
+    const kb = { inputMode: "keyboard" as const, touchActive: false };
+    const pad = { inputMode: "gamepad" as const, touchActive: false };
+    const touch = { inputMode: "keyboard" as const, touchActive: true };
+
+    // The 5 non-tool discoveries stay single-step cards.
+    for (const id of [
+      "dash",
+      "charm-pins",
+      "dual-combos",
+      "clubhouse-garden",
+      "encore-shrine",
+    ] as const) {
+      expect(resolveDiscoverySteps(id, kb)).toEqual([]);
+      const view = buildDiscoveryCardView(id, kb, 1);
+      expect(view.step).toBeNull();
+      expect(view.showBack).toBe(false);
+      expect(view.dismissLabel).toBe("Got it!");
+    }
+
+    // Blacklight Lantern 3 steps + Keyboard/Gamepad/Touch adaptation.
+    const lanternKb = resolveDiscoverySteps("lantern", kb);
+    const lanternPad = resolveDiscoverySteps("lantern", pad);
+    const lanternTouch = resolveDiscoverySteps("lantern", touch);
+    expect(lanternKb).toHaveLength(3);
+    expect(lanternKb.map((step) => step.heading)).toEqual([
+      "UV Light & Hidden Clues",
+      "Puzzles & Crystal Beams",
+      "Battle & First-Strikes",
+    ]);
+    expect(lanternKb[0]?.badge).toBe("L");
+    expect(lanternKb[0]?.body).toContain("Press L");
+    expect(lanternKb[0]?.body).toContain("Star Gems");
+    expect(lanternKb[0]?.body).toContain("Crystal Cavern");
+    expect(lanternKb[1]?.body).toContain("stepping stones");
+    expect(lanternKb[1]?.body).toContain("prism beams");
+    expect(lanternKb[2]?.body).toContain("Field Guide (I)");
+    expect(lanternKb[2]?.body).toContain("Lantern First-Strike");
+    expect(lanternPad[0]?.badge).toBe("X");
+    expect(lanternPad[0]?.body).toContain("Press X");
+    expect(lanternPad[0]?.body).toContain("with A");
+    expect(lanternPad[2]?.body).toContain("Field Guide (View)");
+    expect(lanternTouch[0]?.badge).toContain("Lantern");
+    expect(lanternTouch[0]?.body).toContain("Tap the Lantern button");
+    expect(lanternTouch[2]?.body).toContain("Field Guide (Guide)");
+
+    // Rainbow Lasso 3 steps + adaptation.
+    const lassoKb = resolveDiscoverySteps("lasso", kb);
+    const lassoPad = resolveDiscoverySteps("lasso", pad);
+    const lassoTouch = resolveDiscoverySteps("lasso", touch);
+    expect(lassoKb).toHaveLength(3);
+    expect(lassoKb.map((step) => step.heading)).toEqual([
+      "Swing & Grab",
+      "Puzzles & Switches",
+      "Battle & First-Strikes",
+    ]);
+    expect(lassoKb[0]?.body).toContain("press R");
+    expect(lassoKb[0]?.body).toContain("grapple posts");
+    expect(lassoKb[1]?.body).toContain("90° clockwise");
+    expect(lassoKb[2]?.body).toContain("Steady Snag");
+    expect(lassoKb[2]?.body).toContain("Lasso First-Strike");
+    expect(lassoPad[0]?.badge).toBe("LB");
+    expect(lassoPad[0]?.body).toContain("press LB");
+    expect(lassoTouch[0]?.badge).toContain("Lasso");
+    expect(lassoTouch[0]?.body).toContain("tap the Lasso button");
+
+    // Harmony Flute 3 steps + adaptation.
+    const fluteKb = resolveDiscoverySteps("flute", kb);
+    const flutePad = resolveDiscoverySteps("flute", pad);
+    const fluteTouch = resolveDiscoverySteps("flute", touch);
+    expect(fluteKb).toHaveLength(3);
+    expect(fluteKb.map((step) => step.heading)).toEqual([
+      "Call Flute Friends",
+      "Harmony Flute Wheel",
+      "Battle & First-Strikes",
+    ]);
+    expect(fluteKb[0]?.body).toContain("Pond Pup");
+    expect(fluteKb[0]?.body).toContain("Press F");
+    expect(fluteKb[1]?.body).toContain("Up (Red), Right (Yellow), Down (Green), and Left (Blue)");
+    expect(fluteKb[2]?.body).toContain("Flute First-Strike");
+    expect(flutePad[0]?.badge).toBe("RB");
+    expect(flutePad[0]?.body).toContain("Press RB");
+    expect(fluteTouch[0]?.badge).toContain("Flute");
+    expect(fluteTouch[0]?.body).toContain("Tap the ♪ Flute button");
+
+    // Step view-model clamping, counter, Back visibility, and primary button copy.
+    const step0 = buildDiscoveryCardView("lantern", kb, -5);
+    expect(step0.step?.index).toBe(0);
+    expect(step0.step?.counter).toBe("1 / 3");
+    expect(step0.showBack).toBe(false);
+    expect(step0.dismissLabel).toBe("Next →");
+
+    const step1 = buildDiscoveryCardView("lantern", kb, 1);
+    expect(step1.step?.index).toBe(1);
+    expect(step1.step?.counter).toBe("2 / 3");
+    expect(step1.showBack).toBe(true);
+    expect(step1.dismissLabel).toBe("Next →");
+
+    const step2 = buildDiscoveryCardView("lantern", kb, 99);
+    expect(step2.step?.index).toBe(2);
+    expect(step2.step?.counter).toBe("3 / 3");
+    expect(step2.showBack).toBe(true);
+    expect(step2.dismissLabel).toBe("Got it!");
+  });
+
+  it("steps through multi-step tool cards via keyboard, gamepad, and dot selection cleanly", () => {
+    const createHarness = (initial = createState(world, newGameFixture)) => {
+      let open = false;
+      let latestView: DiscoveryCardView | null = null;
+      let onDismissCb: () => void = () => undefined;
+      let onPrimaryCb: () => void = () => undefined;
+      let onBackCb: () => void = () => undefined;
+      let onSelectCb: (index: number) => void = () => undefined;
+      const cues: SoundCue[] = [];
+      const effects: CompanionAudioEffect[] = [];
+      let haptics = 0;
+      const store = new Map<string, string>();
+      const card: DiscoveryCardOverlay = {
+        isOpen: () => open,
+        open: (view) => {
+          open = true;
+          latestView = view;
+        },
+        render: (view) => {
+          if (view === null || !view.open) open = false;
+          else latestView = view;
+        },
+        close: () => {
+          open = false;
+        },
+        onDismiss: (cb) => { onDismissCb = cb; },
+        onPrimary: (cb) => { onPrimaryCb = cb; },
+        onBack: (cb) => { onBackCb = cb; },
+        onSelectStep: (cb) => { onSelectCb = cb; },
+      };
+      const controller = createDiscoveryController({
+        world,
+        card,
+        initialState: initial,
+        playCue: (cue) => cues.push(cue),
+        playEffect: (effect) => effects.push(effect),
+        lightHaptic: () => { haptics += 1; },
+        swallow: () => undefined,
+        clearTaps: () => undefined,
+        invalidate: () => undefined,
+        preferenceAdapter: {
+          get: async (key) => store.get(key) ?? null,
+          set: async (key, value) => { store.set(key, value); },
+        },
+        autoBindKeyboard: false,
+      });
+      return {
+        controller,
+        cues,
+        effects,
+        haptics: () => haptics,
+        latestView: () => latestView,
+        clickPrimary: () => onPrimaryCb(),
+        clickBack: () => onBackCb(),
+        clickDot: (index: number) => onSelectCb(index),
+        clickBackdrop: () => onDismissCb(),
+      };
+    };
+
+    const key = (code: string, repeat = false): ShortcutKeyEvent => ({
+      code,
+      repeat,
+      target: null,
+      preventDefault: () => undefined,
+      stopPropagation: () => undefined,
+    });
+
+    // 1. Multi-step keyboard navigation & direct dot selection on Rainbow Lasso.
+    const h = createHarness();
+    const withLasso = createState(world, {
+      ...newGameFixture,
+      variables: { has_lasso: true },
+    });
+    h.controller.observe(withLasso, true);
+    h.controller.syncPresentation({
+      canShow: true,
+      inputMode: "keyboard",
+      touchActive: false,
+      tick: 100,
+    });
+
+    expect(h.controller.activeId()).toBe("lasso");
+    expect(h.controller.activeStepCount()).toBe(3);
+    expect(h.controller.activeStepIndex()).toBe(0);
+    expect(h.latestView()?.step?.counter).toBe("1 / 3");
+    expect(h.latestView()?.dismissLabel).toBe("Next →");
+    expect(h.cues).toEqual(["item"]);
+
+    // Left on step 1 is a no-op (no sound/haptic).
+    h.controller.shortcuts().handleKeydown(key("ArrowLeft"));
+    expect(h.controller.activeStepIndex()).toBe(0);
+    expect(h.cues).toEqual(["item"]);
+
+    // Enter advances step 1 -> 2 with choice-move + light haptic (does NOT dismiss!).
+    h.controller.shortcuts().handleKeydown(key("Enter"));
+    expect(h.controller.isOpen()).toBe(true);
+    expect(h.controller.activeStepIndex()).toBe(1);
+    expect(h.latestView()?.step?.counter).toBe("2 / 3");
+    expect(h.latestView()?.showBack).toBe(true);
+    expect(h.cues).toEqual(["item", "choice-move"]);
+    expect(h.effects).toEqual([]);
+
+    // ArrowRight / KeyD advances step 2 -> 3; extra ArrowRight on step 3 stays on step 3.
+    h.controller.shortcuts().handleKeydown(key("KeyD"));
+    expect(h.controller.activeStepIndex()).toBe(2);
+    expect(h.latestView()?.dismissLabel).toBe("Got it!");
+    h.controller.shortcuts().handleKeydown(key("ArrowRight"));
+    expect(h.controller.isOpen()).toBe(true);
+    expect(h.controller.activeStepIndex()).toBe(2);
+
+    // KeyA / Back returns 3 -> 2; dot selection jumps directly to step 0 then step 2.
+    h.controller.shortcuts().handleKeydown(key("KeyA"));
+    expect(h.controller.activeStepIndex()).toBe(1);
+    h.clickDot(0);
+    expect(h.controller.activeStepIndex()).toBe(0);
+    h.clickDot(0); // same step no-op
+    expect(h.controller.activeStepIndex()).toBe(0);
+    h.clickDot(2);
+    expect(h.controller.activeStepIndex()).toBe(2);
+
+    // Space / Enter / Z on final step dismisses with card-close foley!
+    h.controller.shortcuts().handleKeydown(key("Space"));
+    expect(h.controller.isOpen()).toBe(false);
+    expect(h.effects).toEqual(["card-close"]);
+
+    // 2. Escape / KeyX dismisses immediately from step 1 of Blacklight Lantern.
+    const hEsc = createHarness();
+    const withLantern = createState(world, {
+      ...newGameFixture,
+      variables: { has_lantern: true },
+    });
+    hEsc.controller.observe(withLantern, true);
+    hEsc.controller.syncPresentation({
+      canShow: true,
+      inputMode: "keyboard",
+      touchActive: false,
+      tick: 120,
+    });
+    expect(hEsc.controller.activeStepIndex()).toBe(0);
+    hEsc.controller.shortcuts().handleKeydown(key("Escape"));
+    expect(hEsc.controller.isOpen()).toBe(false);
+    expect(hEsc.effects).toEqual(["card-close"]);
+
+    // 3. Gamepad navigation + no double-advance between pollGamepad and stepTick.
+    const hPad = createHarness();
+    const withFlute = createState(world, {
+      ...newGameFixture,
+      variables: { has_flute: true },
+    });
+    hPad.controller.observe(withFlute, true);
+    hPad.controller.syncPresentation({
+      canShow: true,
+      inputMode: "gamepad",
+      touchActive: false,
+      tick: 150,
+    });
+    // Seed initial neutral frame.
+    hPad.controller.pollGamepad(blankInput());
+    hPad.controller.stepTick(blankInput());
+    // Press Gamepad A: advances step 0 -> 1, and same frame's stepTick must NOT double-advance!
+    const confirmFrame = { ...blankInput(), confirm: true };
+    hPad.controller.pollGamepad(confirmFrame);
+    hPad.controller.stepTick(confirmFrame);
+    expect(hPad.controller.activeStepIndex()).toBe(1);
+    // Release A, push stick right -> step 2, push stick left -> step 1.
+    hPad.controller.pollGamepad(blankInput());
+    hPad.controller.pollGamepad({ ...blankInput(), move: { x: 0.9, y: 0 } });
+    expect(hPad.controller.activeStepIndex()).toBe(2);
+    hPad.controller.pollGamepad(blankInput());
+    hPad.controller.pollGamepad({ ...blankInput(), move: { x: -0.9, y: 0 } });
+    expect(hPad.controller.activeStepIndex()).toBe(1);
+    // Gamepad B dismisses immediately from step 2.
+    hPad.controller.pollGamepad(blankInput());
+    hPad.controller.pollGamepad({ ...blankInput(), cancel: true });
+    expect(hPad.controller.isOpen()).toBe(false);
+    expect(hPad.effects).toEqual(["card-close"]);
+
+    // 4. Single-step card (dash) dismisses immediately on Enter/Z/clickPrimary.
+    const hDash = createHarness(createState(world, { area: "kitchen", spawn: "stairs", seed: 1 }));
+    hDash.controller.observe(
+      createState(world, { area: "plaza", spawn: "front-door", seed: 1 }),
+      true,
+    );
+    hDash.controller.syncPresentation({
+      canShow: true,
+      inputMode: "keyboard",
+      touchActive: false,
+      tick: 200,
+    });
+    expect(hDash.controller.activeId()).toBe("dash");
+    expect(hDash.controller.activeStepCount()).toBe(1);
+    hDash.controller.shortcuts().handleKeydown(key("ArrowRight"));
+    expect(hDash.controller.isOpen()).toBe(true);
+    expect(hDash.cues).toEqual(["sticker"]);
+    hDash.clickPrimary();
+    expect(hDash.controller.isOpen()).toBe(false);
+    expect(hDash.effects).toEqual(["card-close"]);
+  });
+
   it("suppresses competing overworld gates when discoveryOpen is true", () => {
     const fresh = createState(world, newGameFixture);
     const openCtx: OverlayGateContext = {
@@ -379,6 +694,8 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     expect(lineCount("src/render/entity-layer.ts")).toBeLessThan(600);
     expect(lineCount("src/ui/discovery-card.ts")).toBeLessThan(600);
     expect(lineCount("src/ui/discovery-card.css")).toBeLessThan(600);
+    expect(lineCount("src/shell/discoveries.ts")).toBeLessThan(600);
+    expect(lineCount("src/shell/discovery-catalog.ts")).toBeLessThan(600);
     expect(lineCount("src/main.ts")).toBeLessThan(880);
 
     const cardSource = readFileSync("src/ui/discovery-card.ts", "utf8");

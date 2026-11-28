@@ -1,9 +1,12 @@
 import "./journal-badges.css";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
+import { applyModalScrollKey, cycleIndex } from "./journal-nav";
+import { focusableOverlayButtons } from "./journal-overlay-nav";
 import type { JournalBadgeEntry, JournalBadgesView } from "../core/badges";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
+const FILTER_ORDER: readonly JournalBadgesFilter[] = ["all", "owned", "shop"];
 
 export type JournalBadgeRenderEntry = JournalBadgeEntry & {
   image: AtlasImage | null;
@@ -254,12 +257,14 @@ export function createJournalBadgesShowcase(options?: {
   title.textContent = "BACKPACK CHARM PINS";
   const metaWrap = element("div", "journal-pins-meta");
   const ppPill = element("div", "journal-pins-pp");
+  ppPill.setAttribute("aria-live", "polite");
   const ppText = element("span", "journal-pins-pp-text");
   const ppDots = element("span", "journal-pins-pp-dots");
   ppDots.setAttribute("aria-hidden", "true");
   ppPill.append(ppText, ppDots);
   const coinsPill = element("span", "journal-pins-coins");
   const countPill = element("span", "journal-pins-count");
+  countPill.setAttribute("aria-live", "polite");
   metaWrap.append(ppPill, coinsPill, countPill);
   titleWrap.append(createPinEmblem("journal-pins-emblem"), title, metaWrap);
   const closeBtn = makeButton("journal-pins-close", "Close Backpack Charm Pins", "×");
@@ -456,6 +461,15 @@ export function createJournalBadgesShowcase(options?: {
     if (latestView !== undefined) sync(latestView);
   };
 
+  const stepFilter = (delta: -1 | 1): void => {
+    const idx = cycleIndex(FILTER_ORDER.indexOf(activeFilter), FILTER_ORDER.length, delta);
+    const next = FILTER_ORDER[idx];
+    if (next === undefined) return;
+    setFilter(next);
+    const target = next === "all" ? filterAll : next === "owned" ? filterOwned : filterShop;
+    target.focus({ preventScroll: true });
+  };
+
   const syncTriggers = (
     view: JournalBadgesRenderView | undefined,
     anchor?: Element,
@@ -509,10 +523,51 @@ export function createJournalBadgesShowcase(options?: {
     isOpen: () => openState,
     handleKeydown: (event) => {
       if (!openState) return false;
-      if (event.key === "Escape") {
+      const stop = (): void => {
         event.preventDefault();
         event.stopPropagation();
+      };
+      const key = event.key;
+      const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+      if (key === "Escape" || (noMod && ["x", "X", "b", "B"].includes(key))) {
+        stop();
         close();
+        return true;
+      }
+      if (event.code === "BracketLeft" || key === "[") {
+        stop();
+        stepFilter(-1);
+        return true;
+      }
+      if (event.code === "BracketRight" || key === "]") {
+        stop();
+        stepFilter(1);
+        return true;
+      }
+      if (key === "PageDown" || key === "PageUp") {
+        stop();
+        applyModalScrollKey([albumList, equippedCol, card], key);
+        return true;
+      }
+      if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(key)) {
+        const buttons = focusableOverlayButtons(overlay);
+        if (buttons.length > 0) {
+          const active =
+            document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
+          const idx = active === null ? -1 : buttons.indexOf(active);
+          const delta: -1 | 1 = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
+          const nextIdx =
+            key === "Home" ? 0
+            : key === "End" ? buttons.length - 1
+            : cycleIndex(idx, buttons.length, delta);
+          const target = buttons[nextIdx];
+          if (target !== undefined) {
+            stop();
+            target.focus({ preventScroll: true });
+            target.scrollIntoView?.({ block: "nearest" });
+            return true;
+          }
+        }
       }
       return true;
     },

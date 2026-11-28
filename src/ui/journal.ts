@@ -29,6 +29,8 @@ import type {
 } from "../core/journal";
 import type { CozyWeatherMode } from "../core/weather";
 import type { LevelStats } from "../core/levels";
+import type { MemberSkillsInfo } from "../core/skills";
+import { renderJournalMemberSkills } from "./journal-skills";
 
 export {
   bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
@@ -69,6 +71,7 @@ export type JournalView = JournalOptionsView & JournalMapView & {
     nextXp: number;
     stats: LevelStats;
     friend: boolean;
+    skills?: MemberSkillsInfo;
   }[];
 };
 
@@ -393,11 +396,14 @@ export function createJournal(root: HTMLElement): JournalControl {
       empty.hidden = view.notes.length > 0;
       while (members.children.length < view.members.length) {
         const card = element("article", "journal-member");
+        const skillsRow = element("div", "journal-member-skills");
+        skillsRow.hidden = true;
         card.append(
           element("h3", "journal-member-name"),
           element("div", "journal-member-level"),
           element("div", "journal-xp"),
           element("div", "journal-member-stats"),
+          skillsRow,
         );
         members.append(card);
       }
@@ -405,9 +411,11 @@ export function createJournal(root: HTMLElement): JournalControl {
       view.members.forEach((member, index) => {
         const card = members.children.item(index);
         if (!(card instanceof HTMLElement)) return;
-        const [name, level, xp, stats] = [0, 1, 2, 3].map((i) => card.children.item(i));
+        const [name, level, xp, stats, skillsNode] =
+          [0, 1, 2, 3, 4].map((i) => card.children.item(i));
         if (!(name instanceof HTMLElement) || !(level instanceof HTMLElement) ||
-            !(xp instanceof HTMLElement) || !(stats instanceof HTMLElement)) return;
+            !(xp instanceof HTMLElement) || !(stats instanceof HTMLElement) ||
+            !(skillsNode instanceof HTMLElement)) return;
         setText(name, member.name);
         setText(level, `Lv ${member.level}`);
         const span = Math.max(1, member.nextXp - member.startXp);
@@ -424,6 +432,7 @@ export function createJournal(root: HTMLElement): JournalControl {
             : `Power ${member.stats.power} · Magic ${member.stats.magic} · ` +
                 `Life ${member.stats.life} · Guard ${member.stats.guard}`,
         );
+        renderJournalMemberSkills(skillsNode, member.skills);
       });
 
       const shelvesResult = shelves.render(view);

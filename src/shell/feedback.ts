@@ -7,6 +7,7 @@ import {
   journalNotes,
   jukeboxTracks,
   levelUpLine,
+  newlyLearnedSkills,
   soundtrackFor,
   trackTitles,
   type ActionFrame,
@@ -408,7 +409,7 @@ export function resolveArcadeOutcome(
 
 /** Formats all level-up events emitted by a simulation tick into dialogue notice lines. */
 export function collectLevelUpNotices(
-  world: Pick<World, "party">,
+  world: Pick<World, "party"> & Partial<Pick<World, "skills">>,
   events: readonly Event[],
 ): string[] {
   const notices: string[] = [];
@@ -416,7 +417,9 @@ export function collectLevelUpNotices(
     if (event.type !== "level-up") continue;
     const friend = event.member !== "fae";
     const name = friend ? (world.party[event.member]?.name ?? event.member) : "Fae";
-    notices.push(levelUpLine(name, event.from, event.to, event.deltas, friend));
+    const learned = newlyLearnedSkills(world, event.member, event.from, event.to)
+      .map((skill) => skill.label);
+    notices.push(levelUpLine(name, event.from, event.to, event.deltas, friend, learned));
   }
   return notices;
 }

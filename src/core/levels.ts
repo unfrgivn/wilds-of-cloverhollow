@@ -88,8 +88,14 @@ export function levelUpDelta(table: LevelContent, previousXp: number, nextXp: nu
     beforeStats: statsForLevel(table, before), afterStats: statsForLevel(table, after) };
 }
 
-export function levelUpLine(name: string, _from: number, to: number,
-  deltas: LevelStats, friend = false): string {
+export function levelUpLine(
+  name: string,
+  _from: number,
+  to: number,
+  deltas: LevelStats,
+  friend = false,
+  learnedSkills?: readonly string[],
+): string {
   const changes: string[] = [];
   if (deltas.power > 0) changes.push(`Power +${deltas.power}`);
   if (deltas.magic > 0) changes.push(`Magic +${deltas.magic}`);
@@ -97,7 +103,11 @@ export function levelUpLine(name: string, _from: number, to: number,
     if (deltas.life > 0) changes.push(`Life +${deltas.life}`);
     if (deltas.guard > 0) changes.push(`Guard +${deltas.guard}`);
   }
-  return changes.length === 0
+  const base = changes.length === 0
     ? `${name} reached level ${to}!`
     : `${name} reached level ${to}! ${changes.join(", ")}.`;
+  if (learnedSkills !== undefined && learnedSkills.length > 0) {
+    return `${base} Learned ${learnedSkills.join(", ")}!`;
+  }
+  return base;
 }

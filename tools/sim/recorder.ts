@@ -7,6 +7,7 @@ import {
   battleCommands,
   blankInput,
   distanceToPolygon,
+  isSkillCommand,
   npcLiveFootprint,
   npcLivePoint,
   pointInPolygon,
@@ -416,16 +417,17 @@ export function createRecorder(world: World, initial: State): {
       } else if (current.phase === "command" && current.revealed >= current.message.length) {
         const available = battleCommands(world, state);
         const popper = current.windUp === null ? undefined : available
-          .find((item) => item.feeling !== null && !item.disabled)?.id;
+          .find((item) => item.id !== "skills" && item.feeling !== null && !item.disabled)?.id;
         const ownedByParty = (id: string): boolean =>
           id === "soothe" || id === "recover" || id === "snack" || id === "run" || id === "talk" ||
+          isSkillCommand(id) ||
           state.party.some((member) => world.party[member.id]?.command?.id === id);
         while (commands.length > 0 && !ownedByParty(commands[0] ?? "")) commands.shift();
         const planned = commands[0];
         const plannedHere = planned !== undefined &&
           available.some((item) => item.id === planned && !item.disabled);
         const defaultCmd = available.find((item) =>
-          item.id !== "run" && item.id !== "snack" && !item.disabled)?.id ??
+          item.id !== "run" && item.id !== "snack" && item.id !== "skills" && !item.disabled)?.id ??
           available.find((item) => !item.disabled)?.id;
         const wanted = plannedHere
           ? planned

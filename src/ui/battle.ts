@@ -27,6 +27,7 @@ export {
   type CheckKind,
 };
 export { createBattleCheck, type BattleCheckView, type TimingGrade } from "./battle-checks";
+export { skillTrayPreview, type BattleSkillItem, type SkillTrayRenderView } from "./battle-skills";
 export {
   battleCommandPreview, createBattlePeekCard, createBossIntentSticker, createCommandMenu,
   createFeelingBubble, createFoeFormationHud, createPhase2Banner, createRewardSticker,
@@ -36,12 +37,7 @@ export {
   type RewardStickerView, type WindUpView,
 } from "./battle-overlays";
 
-export type BattleActionKeys = {
-  together: string;
-  lasso: string;
-  flute: string;
-  peek: string;
-};
+export type BattleActionKeys = { together: string; lasso: string; flute: string; peek: string };
 
 export function battleActionKeys(mode: "keyboard" | "gamepad"): BattleActionKeys {
   if (mode === "gamepad") {
@@ -489,11 +485,7 @@ export function createBattleHud(root: HTMLElement): {
       const remainingFraction = battleMeterRemaining(view.calm);
       setAttribute(track, "aria-label", `${view.critterName} fizz`);
       calmHeart.classList.toggle("is-warm", calmFraction >= 0.75);
-      setAttribute(
-        track,
-        "aria-valuenow",
-        String(Math.round(remainingFraction * 100)),
-      );
+      setAttribute(track, "aria-valuenow", String(Math.round(remainingFraction * 100)));
       fill.style.width = `${remainingFraction * 100}%`;
       peekable = view.visible && view.canPeek === true;
       calm.classList.toggle("is-peekable", peekable);
@@ -504,11 +496,9 @@ export function createBattleHud(root: HTMLElement): {
         setAttribute(calm, "aria-label", `${view.critterName}. Inspect critter field guide`);
         setAttribute(calm, "title", `Inspect critter field guide (${keys.peek})`);
       } else {
-        if (calm.hasAttribute("role")) calm.removeAttribute("role");
-        if (calm.hasAttribute("tabindex")) calm.removeAttribute("tabindex");
-        if (calm.hasAttribute("aria-expanded")) calm.removeAttribute("aria-expanded");
-        if (calm.hasAttribute("aria-label")) calm.removeAttribute("aria-label");
-        if (calm.hasAttribute("title")) calm.removeAttribute("title");
+        for (const attr of ["role", "tabindex", "aria-expanded", "aria-label", "title"]) {
+          if (calm.hasAttribute(attr)) calm.removeAttribute(attr);
+        }
       }
       const peek = view.visible && view.peekOpen === true ? (view.peek ?? null) : null;
       peekCard.render(peek, view.visible);
@@ -534,9 +524,7 @@ export function createBattleHud(root: HTMLElement): {
         }
       }
       const spawned = classifyBattlePopup(prevPopupSnapshot, nextPopup);
-      spawned.forEach((spec, index) => {
-        spawnPopup(spec, index, nextPopup?.tick ?? null);
-      });
+      spawned.forEach((spec, index) => spawnPopup(spec, index, nextPopup?.tick ?? null));
       prevPopupSnapshot = nextPopup;
     },
   };

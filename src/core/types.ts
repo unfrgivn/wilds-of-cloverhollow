@@ -13,6 +13,7 @@ import type { BattleStatusEntry, BattleStatuses } from "./statuses";
 import type { MoleHole } from "./mole";
 import type { AreaPuzzles, AreaPuzzleState } from "./puzzles";
 import type { PlaygroundPropDef, PlaygroundState } from "./playground";
+import type { ActiveSkillView, SkillsCatalogue, SkillTrayView } from "./skills";
 import type { TacoTopping } from "./taco";
 
 export type Point = { x: number; y: number };
@@ -550,6 +551,7 @@ export type World = {
   encore?: EncoreContent;
   garden: GardenContent;
   badges: BadgeCatalogue;
+  skills?: SkillsCatalogue;
 };
 export type TreatBasket = {
   id: string;
@@ -1364,6 +1366,8 @@ export type Battle = {
   lassoSteady?: boolean;
   treatMenu?: boolean;
   treatSelected?: number;
+  skillMenu?: boolean;
+  skillSelected?: number;
   encore?: BattleEncore;
   // Multi-critter formation fields (Track E7): omitted in single-foe battles.
   foes?: BattleFoe[];
@@ -1541,6 +1545,8 @@ export type BattleView = {
   lassoAssist: { available: boolean; windUp: boolean } | null;
   lassoSteady: boolean;
   treatTray: TreatTrayView | null;
+  skillTray?: SkillTrayView | null;
+  activeSkill?: ActiveSkillView | null;
   encore?: { bossId: string; modifiers: EncoreModifierId[] };
   foes?: BattleFoeView[];
   targetIndex?: number;

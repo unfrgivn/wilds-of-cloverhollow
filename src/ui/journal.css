@@ -20,7 +20,8 @@
 .journal-treasures-stamps[hidden],
 .journal-gems-overlay[hidden],
 .journal-atlas-story[hidden],
-.journal-atlas-inspector-stat[hidden] {
+.journal-atlas-inspector-stat[hidden],
+.journal-member-skills[hidden] {
   display: none;
 }
 .journal-members { display: grid; gap: 8px; margin-top: 16px; }
@@ -31,11 +32,44 @@
 .journal-xp-fill { position: absolute; inset: 0 auto 0 0; background: var(--sticker-green); }
 .journal-xp span { position: relative; }
 .journal-member-stats { font-size: 12px; line-height: 1.3; }
+.journal-member-skills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+}
+.journal-skill-chip,
+.journal-skill-next {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--sticker-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.journal-skill-chip {
+  border: 1.5px solid var(--sticker-ink);
+  background: #fde4b8;
+}
+.journal-skill-chip[data-skill-kind="spell"] {
+  background: #dce8ff;
+}
+.journal-skill-next {
+  border: 1.5px dashed #47321f88;
+  background: #f5efe0;
+  font-weight: 700;
+}
 @media (max-height: 500px) {
   .journal-page { padding: 10px 12px 8px; }
   .journal-members { gap: 4px; margin-top: 8px; }
   .journal-member { padding: 5px 8px; }
   .journal-xp { height: 15px; margin: 3px 0; line-height: 11px; }
+  .journal-member-skills { gap: 3px; margin-top: 3px; }
+  .journal-skill-chip, .journal-skill-next { padding: 1px 5px; font-size: 9.5px; }
   .journal-notes-head { margin-bottom: 4px; }
   .journal-audio, .journal-volume, .journal-volume-slider { min-height: 36px; }
 }

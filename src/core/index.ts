@@ -49,3 +49,4 @@ export * from "./workbench";
 export * from "./badges";
 export * from "./statuses";
 export * from "./weather-effects";
+export * from "./skills";

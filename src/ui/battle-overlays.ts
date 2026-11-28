@@ -1,6 +1,7 @@
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
+import { commandIcon, createSkillTray, type SkillTrayRenderView } from "./battle-skills";
 import { element, setAttribute, setText } from "./dom";
-import { battleCommandIcon, feelingMarkup, heartMarkup, icon } from "./icons";
+import { feelingMarkup, heartMarkup, icon } from "./icons";
 import type { FeelingId } from "../core";
 
 export {
@@ -51,6 +52,7 @@ export type CommandMenuView = {
     items: BattleTreatItem[];
     selected: number;
   } | null;
+  skillTray?: SkillTrayRenderView;
 };
 
 // What the critter feels (spec 8.1): this turn's, with its label; the next
@@ -122,6 +124,8 @@ export function battleCommandPreview(
     }
   } else if (command.id === "snack") {
     base = "Share a snack or favourite treat.";
+  } else if (command.id === "skills") {
+    base = "Choose a learned attack or spell.";
   } else if (command.id === "talk") {
     base = "Listen closely and speak from the heart.";
   } else if (command.id === "run") {
@@ -188,6 +192,7 @@ export function createCommandMenu(root: HTMLElement): {
   tray.append(trayTitle, trayList);
   root.append(menu, tray);
   let choose: (index: number) => void = () => undefined;
+  const skillTray = createSkillTray(root, (index) => choose(index));
   const buttons: CommandButton[] = [];
   const treatButtons: TreatButton[] = [];
   const addButton = (index: number): CommandButton => {
@@ -238,10 +243,22 @@ export function createCommandMenu(root: HTMLElement): {
       choose = callback;
     },
     render: (view) => {
-      const trayView = view.visible ? (view.treatTray ?? null) : null;
+      const skillTrayView = view.visible ? (view.skillTray ?? null) : null;
+      const showSkillTray = skillTrayView !== null;
+      const trayView = view.visible && !showSkillTray ? (view.treatTray ?? null) : null;
       const showTray = trayView !== null;
-      menu.hidden = !view.visible || showTray;
+      menu.hidden = !view.visible || showTray || showSkillTray;
       tray.hidden = !showTray;
+      skillTray.render(
+        showSkillTray
+          ? {
+              items: skillTrayView.items,
+              selected: skillTrayView.selected,
+              actorName: skillTrayView.actorName ?? view.activeActor?.name,
+            }
+          : null,
+      );
+      if (showSkillTray) return;
       const actor = view.activeActor;
       if (actor !== undefined) {
         setText(turnHeader, `${actor.name.toUpperCase()}'S TURN`);
@@ -289,7 +306,7 @@ export function createCommandMenu(root: HTMLElement): {
             applyAtlasCrop(artNode, comboArt);
             item.icon.node.replaceChildren(artNode);
           } else {
-            item.icon.node.replaceChildren(battleCommandIcon(command.id));
+            item.icon.node.replaceChildren(commandIcon(command.id));
           }
           item.icon.id = iconKey;
         }

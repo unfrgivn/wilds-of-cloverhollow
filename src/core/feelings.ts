@@ -1,5 +1,6 @@
 import { hasEncoreModifier } from "./encore";
 import { battleParty } from "./party";
+import { isSkillCommand, skillById } from "./skills";
 import type { Critter, FeelingId, State, WindUp, World } from "./types";
 
 // Feelings (spec 8, Milestone 42). Once a second friend fights beside Fae, a
@@ -64,8 +65,14 @@ export function answers(
   feeling: FeelingId | null | undefined,
   command: string,
 ): boolean {
-  return feeling !== null && feeling !== undefined &&
-    world.battle.feelings[feeling].answer === command;
+  if (feeling === null || feeling === undefined) return false;
+  const expected = world.battle.feelings[feeling].answer;
+  if (expected === command) return true;
+  if (isSkillCommand(command)) {
+    const skill = skillById(world, command);
+    return skill !== null && skill.role === "offense" && skill.answersCommand === expected;
+  }
+  return false;
 }
 
 /**

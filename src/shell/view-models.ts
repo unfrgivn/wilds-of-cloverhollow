@@ -7,7 +7,7 @@ import { findNearbySanctuaryCritter, findPebbleSkipSpot } from "../render/micro-
 import type { BattleCheckGeometry } from "../render/view";
 import type { AtlasImage } from "../ui/atlas";
 import {
-  battleCommandPreview, battlePeekData, battleTalkDialogueView, talkChoicesShown,
+  battleCommandPreview, battlePeekData, battleTalkDialogueView, skillTrayPreview, talkChoicesShown,
   type BattleCheckView as BattleCheckOverlayView, type BattleFoePlateItem, type BattleHudView,
   type BattleIntentItem, type CommandMenuView,
 } from "../ui/battle";
@@ -47,6 +47,7 @@ export function buildCommandMenuView(
     selected: battle?.selected ?? 0,
     activeActor: battle?.activeActor,
     treatTray: battle?.treatTray ?? null,
+    skillTray: battle?.skillTray ?? null,
   };
 }
 
@@ -328,21 +329,22 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
   }
   if (activeBattle && battle.message !== "") {
     const raw = state.battle;
+    const skillTray =
+      raw?.phase === "command" && battle.talk === null ? (battle.skillTray ?? null) : null;
     const activeCmd =
-      raw?.phase === "command" &&
-      battle.talk === null &&
-      !raw.treatMenu &&
-      battle.treatTray === null
+      raw?.phase === "command" && battle.talk === null && !raw.treatMenu &&
+      battle.treatTray === null && !raw.skillMenu && skillTray === null
         ? (battle.commands[battle.selected] ?? null)
         : null;
+    const selectedSkill = skillTray === null ? null : (skillTray.items[skillTray.selected] ?? null);
+    const feelingId = selectedSkill?.feeling ?? activeCmd?.feeling ?? null;
     const feelingLabel =
-      activeCmd?.feeling !== null && activeCmd?.feeling !== undefined
-        ? (world.battle.feelings[activeCmd.feeling]?.label ?? null)
-        : null;
-    const commandSubtitle =
-      activeCmd !== null &&
-      !battle.message.startsWith("Fae plays her flute!") &&
-      !battle.message.startsWith("Fae twirls her rainbow lasso")
+      feelingId !== null ? (world.battle.feelings[feelingId]?.label ?? null) : null;
+    const commandSubtitle = selectedSkill !== null
+      ? skillTrayPreview(selectedSkill, feelingLabel)
+      : activeCmd !== null &&
+          !battle.message.startsWith("Fae plays her flute!") &&
+          !battle.message.startsWith("Fae twirls her rainbow lasso")
         ? battleCommandPreview(
             activeCmd, battle.critterName, feelingLabel, (battle.foes?.length ?? 1) > 1,
           )
@@ -447,7 +449,8 @@ export function buildHudHintsView(params: HudHintsViewParams): HudHintsView {
     touchWayfinderVisible,
     muted: params.muted, canPhoto: params.canPhoto, inputMode: params.inputMode,
     battlePeekHint:
-      keyHints && !touchActive && canBattlePeek && !(state.battle?.treatMenu ?? false),
+      keyHints && !touchActive && canBattlePeek &&
+      !(state.battle?.treatMenu ?? false) && !(state.battle?.skillMenu ?? false),
   };
 }
 
@@ -501,6 +504,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
           togetherActive: raw.command === "together" && checkCritter,
           comboActive: raw.command !== null && raw.command.startsWith("combo:") && checkCritter,
           recovered: raw.phase === "result" && raw.command === "recover",
+          burstSoften: battle.burstSoften, sparkle: battle.sparkle?.count ?? 0,
           bossPhase2: bossPhase2 !== null, firstStrike: raw.firstStrike ?? null,
           statusIds: (battle.statuses ?? []).map((status) => status.id),
         }

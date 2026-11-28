@@ -489,6 +489,7 @@ export function waterBed(
   garden: GardenContent,
   state: State,
   bedIndex: number,
+  dewBonus = 0,
 ): State {
   if (bedIndex < 0 || bedIndex >= GARDEN_BED_COUNT) return state;
   if (state.garden === undefined) return state;
@@ -498,11 +499,12 @@ export function waterBed(
   const spec = seedSpecFor(garden, bed.seedId);
   if (spec === undefined || bed.growth >= spec.calmsToBloom) return state;
 
+  const gain = 1 + Math.max(0, Math.floor(dewBonus));
   const nextBeds = beds.map((item, idx) =>
     idx === bedIndex
       ? {
           ...item,
-          growth: Math.min(spec.calmsToBloom, item.growth + 1),
+          growth: Math.min(spec.calmsToBloom, item.growth + gain),
           watered: true,
         }
       : item,

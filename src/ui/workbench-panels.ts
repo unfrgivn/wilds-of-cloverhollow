@@ -173,7 +173,8 @@ export function buildGardenPanel(
 ): HTMLElement {
   const wrap = el("div", "workbench-body");
   const weatherInfo = weatherForArea("woods", state.tick, getCozyWeatherMode());
-  if (weatherInfo.effects.gardenDewBonus > 0) {
+  const dewBonus = weatherInfo.effects.gardenDewBonus;
+  if (dewBonus > 0) {
     const dewPill = el("div", "workbench-dew-pill");
     dewPill.dataset.weather = weatherInfo.kind;
     dewPill.setAttribute("role", "status");
@@ -181,7 +182,7 @@ export function buildGardenPanel(
       el(
         "span",
         "workbench-dew-text",
-        `☀ ${weatherInfo.label} · +${weatherInfo.effects.gardenDewBonus} Garden Dew`,
+        `☀ ${weatherInfo.label} · +${dewBonus} Garden Dew`,
       ),
       dewDropIcon(),
     );
@@ -283,14 +284,18 @@ export function buildGardenPanel(
       btn.dataset.wbHarvest = String(i);
       actions.append(btn);
     } else {
+      const waterLabel = bed.watered
+        ? "Watered This Cycle ✓"
+        : dewBonus > 0
+          ? `Water Bed (+${1 + dewBonus} Dew)`
+          : "Water Bed (+1 Growth)";
+      const waterToast = dewBonus > 0
+        ? `Watered Bed ${i + 1} with Sunshower Dew!`
+        : `Watered Bed ${i + 1}! Sprouts perk right up!`;
       const btn = mkBtn(
         "workbench-btn workbench-btn--water",
-        bed.watered ? "Watered This Cycle ✓" : "Water Bed (+1 Growth)",
-        () => commit(
-          waterBed(garden, getState(), i),
-          "water",
-          `Watered Bed ${i + 1}! Sprouts perk right up!`,
-        ),
+        waterLabel,
+        () => commit(waterBed(garden, getState(), i, dewBonus), "water", waterToast),
         bed.watered,
       );
       btn.dataset.wbWater = String(i);

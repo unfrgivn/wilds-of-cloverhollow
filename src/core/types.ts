@@ -1249,6 +1249,7 @@ export type BattleFoe = {
   soothed: boolean;
   feelings: (FeelingId | null)[];
   windUp: { feelings: FeelingId[]; popped: boolean[]; left: number } | null;
+  statuses?: BattleStatuses;
 };
 export type CommandTargetScope = "single" | "splash" | "ricochet" | "all";
 export type EnemyIntentKind =

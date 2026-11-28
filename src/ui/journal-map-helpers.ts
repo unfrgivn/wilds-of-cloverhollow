@@ -105,9 +105,14 @@ export function atlasFilterIcon(filter: AtlasFilter): SVGSVGElement {
   return createSvgIcon("0 0 18 18", markup, "journal-atlas-filter-icon");
 }
 
-export function atlasBadgeIcon(
-  kind: "gem" | "boss" | "complete-full" | "complete-stickers",
-): SVGSVGElement {
+export type AtlasBadgeKind = "gem" | "boss" | "garden" | "complete-full" | "complete-stickers";
+
+export function atlasBadgeIcon(kind: AtlasBadgeKind): SVGSVGElement {
+  const petals = [[8, 3.8], [11.6, 6.4], [10.2, 10.6], [5.8, 10.6], [4.4, 6.4]]
+    .map(([cx, cy]) =>
+      `<circle cx="${cx}" cy="${cy}" r="2.35" fill="#fff5b8" stroke="#47321f" stroke-width="1"/>`,
+    )
+    .join("");
   const markup = kind === "gem"
     ? '<path d="M8 1.8l4.8 3.8L8 14.2 3.2 5.6z" fill="#b580e8" stroke="#47321f" ' +
       'stroke-width="1.2" stroke-linejoin="round"/>' +
@@ -117,11 +122,17 @@ export function atlasBadgeIcon(
         '2.5-1.9-.9-3 3.1.7z" fill="#eb7fa8" stroke="#47321f" stroke-width="1.15" ' +
         'stroke-linejoin="round"/>' +
         '<circle cx="8" cy="8.2" r="1.9" fill="#fff5d8" stroke="#47321f" stroke-width="0.9"/>'
-      : kind === "complete-full"
-        ? '<path d="M8 1.7l1.9 3.9 4.3.6-3.1 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3.1-3 4.3-.6z" ' +
-          'fill="#f2c94c" stroke="#47321f" stroke-width="1.2" stroke-linejoin="round"/>'
-        : '<path d="M3.2 8.4l3.1 3.1 6.5-6.6" fill="none" stroke="#47321f" stroke-width="2.1" ' +
-          'stroke-linecap="round" stroke-linejoin="round"/>';
+      : kind === "garden"
+        ? '<path d="M5.4 14.3c-2-.3-3.1-1.6-2.7-3 1.4-.2 2.7.8 3.1 2.4z' +
+          'M10.6 14.3c2-.3 3.1-1.6 2.7-3-1.4-.2-2.7.8-3.1 2.4z" ' +
+          'fill="#4fa85b" stroke="#47321f" stroke-width="1" stroke-linejoin="round"/>' +
+          petals +
+          '<circle cx="8" cy="7.5" r="2.2" fill="#f3a642" stroke="#47321f" stroke-width="1"/>'
+        : kind === "complete-full"
+          ? '<path d="M8 1.7l1.9 3.9 4.3.6-3.1 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3.1-3 4.3-.6z" ' +
+            'fill="#f2c94c" stroke="#47321f" stroke-width="1.2" stroke-linejoin="round"/>'
+          : '<path d="M3.2 8.4l3.1 3.1 6.5-6.6" fill="none" stroke="#47321f" stroke-width="2.1" ' +
+            'stroke-linecap="round" stroke-linejoin="round"/>';
   return createSvgIcon("0 0 16 16", markup);
 }
 
@@ -155,11 +166,7 @@ export function resolveAtlasPins(view: JournalMapView): Map<string, AtlasPinSumm
   for (const land of view.lands) {
     const revealed = land.name !== "???";
     const stickers = view.landProgress[land.id] ?? { owned: 0, total: 0 };
-    const busStop = !land.busStop
-      ? "none"
-      : openBusLands.has(land.id)
-        ? "unlocked"
-        : "on-foot";
+    const busStop = !land.busStop ? "none" : openBusLands.has(land.id) ? "unlocked" : "on-foot";
     const stickersComplete = revealed && stickers.total > 0 && stickers.owned >= stickers.total;
     const objectives: string[] = [];
     if (revealed) {
@@ -172,21 +179,10 @@ export function resolveAtlasPins(view: JournalMapView): Map<string, AtlasPinSumm
       }
     }
     pins.set(land.id, {
-      landId: land.id,
-      name: land.name,
-      revealed,
-      isCurrent: view.currentLand === land.id,
-      stickers,
-      gemsFound: 0,
-      gemsTotal: 0,
-      gemsRemaining: 0,
-      activeBosses: [],
-      hasUncalmedBoss: false,
-      busStop,
-      gardenNote: null,
-      stickersComplete,
-      landComplete: false,
-      objectives,
+      landId: land.id, name: land.name, revealed, isCurrent: view.currentLand === land.id,
+      stickers, gemsFound: 0, gemsTotal: 0, gemsRemaining: 0, activeBosses: [],
+      hasUncalmedBoss: false, busStop, gardenNote: null, gardenReady: false,
+      stickersComplete, landComplete: false, objectives,
     });
   }
   return pins;
@@ -206,26 +202,18 @@ export function buildFilterObjectives(
   matching: readonly AtlasPinSummary[],
 ): InspectorObjective[] {
   if (matching.length === 0) {
-    if (filter === "gems") {
-      return [{ kind: "complete", text: "All revealed Star Gems found ✓" }];
-    }
-    if (filter === "bosses") {
-      return [{ kind: "complete", text: "All revealed lands calm ✓" }];
-    }
+    if (filter === "gems") return [{ kind: "complete", text: "All revealed Star Gems found ✓" }];
+    if (filter === "bosses") return [{ kind: "complete", text: "All revealed lands calm ✓" }];
     return [{ kind: "bus", text: "No bus stops revealed yet" }];
   }
   return matching.map((pin): InspectorObjective => {
     if (filter === "gems") {
-      return {
-        kind: "gem",
-        text: `${pin.name} · ${pin.gemsRemaining} ${pin.gemsRemaining === 1 ? "gem" : "gems"}`,
-      };
+      const noun = pin.gemsRemaining === 1 ? "gem" : "gems";
+      return { kind: "gem", text: `${pin.name} · ${pin.gemsRemaining} ${noun}` };
     }
     if (filter === "bosses") {
-      return {
-        kind: "boss",
-        text: `${pin.name} · ${pin.activeBosses.map((boss) => boss.name).join(", ")}`,
-      };
+      const names = pin.activeBosses.map((b) => b.name).join(", ");
+      return { kind: "boss", text: `${pin.name} · ${names}` };
     }
     return {
       kind: "bus",
@@ -237,17 +225,14 @@ export function buildFilterObjectives(
 export function createAtlasPinTray(
   land: JournalMapLand,
   pin: AtlasPinSummary,
-  flags: { hasGem: boolean; hasBoss: boolean; hasComplete: boolean },
+  flags: { hasGem: boolean; hasBoss: boolean; hasGarden?: boolean; hasComplete: boolean },
 ): HTMLSpanElement {
   const tray = element("span", "journal-atlas-pin-tray");
   setAttribute(tray, "data-land", land.id);
   tray.style.left = `${(land.x / 2400) * 100}%`;
   tray.style.top = `${(land.y / 1610) * 100}%`;
   const appendBadge = (
-    cls: string,
-    kind: string,
-    label: string,
-    icon: "gem" | "boss" | "complete-full" | "complete-stickers",
+    cls: string, kind: string, label: string, icon: AtlasBadgeKind,
   ): HTMLSpanElement => {
     const badge = element("span", cls);
     setAttribute(badge, "data-badge", kind);
@@ -260,25 +245,25 @@ export function createAtlasPinTray(
   if (flags.hasGem) {
     const gemNoun = pin.gemsRemaining === 1 ? "Gem" : "Gems";
     appendBadge(
-      "journal-atlas-badge is-gem",
-      "gem",
-      `${land.name}: ${pin.gemsRemaining} Star ${gemNoun} hidden`,
-      "gem",
+      "journal-atlas-badge is-gem", "gem",
+      `${land.name}: ${pin.gemsRemaining} Star ${gemNoun} hidden`, "gem",
     );
   }
   if (flags.hasBoss) {
     const bosses = pin.activeBosses.map((boss) => boss.name).join(", ");
     appendBadge("journal-atlas-badge is-boss", "boss", `${land.name}: ${bosses} waiting`, "boss");
   }
+  if (flags.hasGarden === true) {
+    const gardenLabel = `${land.name}: ${pin.gardenNote ?? "Garden ready to harvest"}`;
+    appendBadge("journal-atlas-badge is-garden", "garden", gardenLabel, "garden");
+  }
   if (flags.hasComplete) {
     const label = pin.landComplete
       ? `${land.name} calm and 100% complete`
       : `${land.name} stickers complete`;
     const badge = appendBadge(
-      "journal-atlas-badge is-complete journal-map-complete",
-      "complete",
-      label,
-      pin.landComplete ? "complete-full" : "complete-stickers",
+      "journal-atlas-badge is-complete journal-map-complete", "complete",
+      label, pin.landComplete ? "complete-full" : "complete-stickers",
     );
     setAttribute(badge, "data-complete-kind", pin.landComplete ? "full" : "stickers");
   }

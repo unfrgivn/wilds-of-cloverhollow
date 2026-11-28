@@ -1181,6 +1181,9 @@
 .journal-atlas-badge.is-boss {
   background: #fde2d8;
 }
+.journal-atlas-badge.is-garden {
+  background: #cbeec2;
+}
 .journal-map-complete {
   position: static;
   display: inline-flex;

@@ -7629,7 +7629,7 @@ every remaining dimension to ship-ready storybook craft:
   Ash, Buster, Ranger Fern, Rosie, Grocer Pippin, Scooper Penny); generate
   Milo's expressive action pose sheet (`sit`, `cheer`, `shock`, `sketch`,
   `shy_wave` / `hood_drop`).
-- **Track E22 (Cross-Track Gameplay Synergy Wiring):** Wire Dynamic Cozy Weather
+- **Track E22 (Cross-Track Gameplay Synergy Wiring):** ✅ Completed (Milestone 260). Wire Dynamic Cozy Weather
   mechanically into `src/core/fish.ts` (bite bonuses & weather-rare fish),
   `src/core/garden.ts` (Sunshower `+1 Dew` bonus advertised by the Sky Almanac),
   and `src/core/battle.ts` (subtle mood resonance); wire E8 Tier 2/3 Tool
@@ -10989,6 +10989,93 @@ every remaining dimension to ship-ready storybook craft:
   `< 400 kB`, zero circular chunk warnings), Chromium & WebKit (`milestone-259`,
   `milestone-255`, `milestone-254`, `e6-badges-statuses`), and 28/28 Chromium
   `ui-gallery` `battle|journal` (`0` snapshot diffs).
+
+## Milestone 260: Cross-Track Gameplay Synergy Wiring (Weather, Fishing, Garden, Battle, Tier 2/3 Overworld Tools, Garden-Ready Valley Atlas Pin, & E6 × E7 × E18A Verification, Elevation Track E22) **Status:** ✅ Completed (2026-11-28)
+- Connects Waves 1 & 2 (`E5`, `E6`, `E7`, `E8`, `E15`, `E17`, `E18A`) into one
+  reactive, 100% deterministic RPG ecosystem with zero hash drift across all 77
+  existing recorded sims + 8 prior headless sims, zero save-version bumps, zero
+  visual baseline diffs, and all file/chunk budgets intact:
+  - **Pure Weather Gameplay Bridge (`src/core/weather-effects.ts`, 215 lines;
+    re-exported from `src/core/index.ts`) + `StepOptions.weatherMode`
+    (`src/core/sim.ts`, `src/main.ts`):**
+    - **Fishing (`src/core/fish.ts`, `src/core/arcade.ts`):** Active outdoor
+      weather adds bite grace ticks (`fishBiteTicksWithWeather`: `+7` Sunshower,
+      `+6` Twilight Fireflies, `+4` Blossom Breeze, `+2` Snow Flurry), wider
+      reeling `zoneHalf` (`+0.03` / `+0.024` / `+0.016` / `+0.01`), and elevated
+      rare & signature fish pull weights (`effectiveFishCatchWeight`: Rainbow
+      Koi & Golden Starfish Crown in Sunshower, Moonlight Jelly & Starfish in
+      Twilight Fireflies, Koi & Shell in Blossom Breeze, Shell & Jelly in Snow
+      Flurry), reducing to exact identity on `"clear"` and indoors.
+    - **Clubhouse Garden Sunshower Dew (`src/core/garden.ts`, `src/core/sim.ts`,
+      `src/core/battle.ts`, `src/ui/workbench-panels.ts`):** Wires real `+1
+      Garden Dew` (`gardenDewBonusForWeather`) into `advanceGardenOnCalm`,
+      `waterBed(..., dewBonus)` (`+2 Dew` button/toast in Magical Garden), and
+      Ink `on_calm` strawberries so 2-calm beds bloom in 1 calm or 1 watering
+      under Rainbow Sunshower (zero effect on `"clear"`).
+    - **Battle Mood Resonance & Field Guide (`src/core/battle.ts`,
+      `src/core/battle-view.ts`, `src/core/battle-assists.ts`,
+      `src/core/journal.ts`, `src/shell/journal-view-model.ts`,
+      `src/ui/journal-field-note-data.ts`):** Adds `+2` Calm on matching feeling
+      / resonant outdoor biome answers (`battleWeatherResonance`) across Soothe,
+      friend skills, and snacks/treats, and appends a concise `weatherHint` to
+      owned Sticker Field Notes only under matching non-clear outdoor weather.
+  - **E8 Tier 2 / Tier 3 Tool Upgrades Wired into E5 Physical Overworld Tools
+    (`src/core/workbench.ts`, `src/core/puzzles.ts`,
+    `src/core/puzzles-queries.ts`, `src/core/encounter.ts`,
+    `src/core/battle-view.ts`, `src/render/puzzles-render-fx.ts`):**
+    - *Prism Lantern T2/T3:* `+4`/`+8 px` prism mirror & receiver alignment
+      forgiveness (`beamHitBonus`), `1.25x`/`1.5x` brighter prism beams
+      (`beamWidthScale`), and scaled overworld First-Strike range (`175 -> 236
+      -> 306`).
+    - *Star-Weave Lasso T2/T3:* faster snap recovery (`swingTicks 16->13->11`,
+      `actionTicks`/`missTicks 12->9->7`), scaled miss whip reach (`110 -> 149
+      -> 182`), and scaled overworld First-Strike range (`190 -> 257 -> 314`).
+    - *Harmony Flute T2/T3:* scaled Confirm-prompt resonance-bell radius
+      (`targetPuzzleAction`), scaled overworld critter-soothe First-Strike range
+      (`230 -> 311 -> 368`), faster Flute Wheel wrong-note recovery (`24 -> 14
+      -> 10` ticks), sliding-window grace-note forgiveness (`1`/`2` slips), and
+      gentler battle `echo` check timing bonus (`+0.08`/`+0.15`).
+  - **Live "Garden Ready" Pin on Smart Valley Atlas (`src/core/journal.ts`,
+    `src/ui/journal-map-helpers.ts`, `src/ui/journal-map.ts`,
+    `src/ui/journal.css`):**
+    - Adds `AtlasPinSummary.gardenReady`, live `state.garden` bloom status on
+      `forest` (`"Garden ready · 1 bloom!"` / `"Garden ready · N blooms!"`,
+      preserving Ink garden notes when untouched), and a green-backed
+      sunny-petal blooming-flower SVG pin
+      (`.journal-atlas-badge.is-garden[data-badge="garden"]`, zero `<text>`
+      nodes).
+  - **Cross-System E6 × E7 × E18A Fixes (`src/core/types.ts`,
+    `src/core/statuses.ts`, `src/core/battle-formations.ts`,
+    `src/core/battle-assists.ts`, `src/core/battle-view.ts`,
+    `src/core/battle.ts`, `src/core/encore.ts`):**
+    - Adds per-foe critter statuses (`BattleFoe.statuses`) with
+      `filterStatusesByTarget`, `mergeBattleStatuses`, and
+      `applyMultiFoeStatuses` so `sleepy`, `tangled`, and `distracted` stay
+      scoped per foe (never leaking across target switches or soothed foes,
+      while `Buddy Beat` GREAT `Juggle` spreads `distracted` to every hit foe)
+      and party statuses (`bubbled`, `giddy`) stay shared across all foes.
+    - Applies `applyFormationStartBadges` across both `startFormationBattle` and
+      `startBattle`; wires `Bubble Charm`, `Feelings Glasses`, and `Sparkle
+      Magnet` into `startEncoreBattle`; and enforces `pure-heart` guards in
+      `applyPlainSnack` and `stepTreatMenu` so `Cozy Apron` and `Treat Saver`
+      never bypass Pure Heart.
+- Evidence: `tests/unit/e22-synergy-wiring.test.ts` (20 zero-mock tests),
+  `tools/sim/e22-weather-synergy.ts` (deterministic 60 Hz clear `4bdfea8f` vs
+  sunshower `56a8c484` garden bloom & Atlas pin proof, wired into `bun run
+  sim`), `tests/e2e/e22-synergy-wiring.spec.ts` (`@smoke`, Chromium + WebKit),
+  and `vision`-verified review captures
+  `art/review/e22-atlas-garden-ready-1280.jpg` and
+  `art/review/e22-sunshower-fishing-1280.jpg`.
+- Gates: `ink:check`, `typecheck`, 327/327 unit files (2,311 tests), `bun run
+  sim` (77 recorded + 9 headless sims with zero hash drift), `qa:check` (23
+  packs), `purity`, `lint`, `just build` (`index` `115.01 kB`, `core-engine`
+  `304.78 kB`, `render-engine` `331.10 kB`, `ui-overlays` `388.54 kB`, all
+  `< 500 kB`, hook leak & runtime story checks green), 35/35 Chromium & WebKit
+  cross-track gameplay e2e (`e22-synergy-wiring`, `e5-puzzles-tools-dash`,
+  `e6-badges-statuses`, `e7-multifoe-combos`, `e8-garden-workbench`,
+  `e15-audio-atlas`, `encore-shrine`, `fish`, `map`, `milestone-248`), and
+  208/208 Chromium & WebKit `ui-gallery`/`battle`/`milestone-254`/`255` tests
+  (`0` snapshot diffs).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

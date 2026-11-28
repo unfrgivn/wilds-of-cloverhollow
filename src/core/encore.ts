@@ -1,5 +1,7 @@
+import { badgeModifiers, battleRewardCoins } from "./badges";
 import { gentleCheckSpec } from "./checks";
 import { createInkState } from "./ink";
+import { applyBattleStatus, type BattleStatuses } from "./statuses";
 import { maxLife } from "./vitals";
 import type {
   Battle,
@@ -657,11 +659,19 @@ export function startEncoreBattle(
   const critter = world.critters[boss.critterId];
   if (critter === undefined) return state;
   const normalized = normalizeEncoreModifiers(modifiers);
-  const bonusCoins = computeEncoreCoins(encoreContent, normalized);
+  const mods = badgeModifiers(world, state);
+  const bonusCoins = battleRewardCoins(
+    world,
+    state,
+    computeEncoreCoins(encoreContent, normalized),
+  );
   const message = boss.encoreIntro;
   const talkInk = critter.talk !== null
     ? createInkState(world.story, state.rng === 0 ? 1 : state.rng)
     : undefined;
+  let statuses: BattleStatuses | undefined;
+  if (mods.startBubbled) statuses = applyBattleStatus(statuses, "bubbled", 2);
+  if (mods.startDistracted) statuses = applyBattleStatus(statuses, "distracted", 1);
   const encore: BattleEncore = {
     bossId: boss.critterId,
     modifiers: normalized,
@@ -686,7 +696,7 @@ export function startEncoreBattle(
     lastGrade: null,
     feelings: [],
     answered: false,
-    lanternPeek: false,
+    lanternPeek: mods.autoPeekTurn1,
     turn: 1,
     actorIndex: 0,
     windUp: null,
@@ -696,6 +706,7 @@ export function startEncoreBattle(
     rewardSticker: null,
     phaseTicks: 0,
     encore,
+    ...(statuses === undefined ? {} : { statuses }),
   };
   return {
     ...state,

@@ -1,8 +1,8 @@
 import { Sprite, type Graphics, type Texture } from "pixi.js";
 import {
-  isPuzzleSolved, mirrorOrientation, type Area, type Direction, type Point, type Polygon,
-  type PrismEmitterDef, type PrismMirrorDef, type PrismOrientation, type PrismReceiverDef,
-  type PushableDef, type ResonanceBellDef, type State, type World,
+  isPuzzleSolved, lanternTierBonuses, mirrorOrientation, type Area, type Direction, type Point,
+  type Polygon, type PrismEmitterDef, type PrismMirrorDef, type PrismOrientation,
+  type PrismReceiverDef, type PushableDef, type ResonanceBellDef, type State, type World,
 } from "../core";
 
 export const BEAM_GLOW_POOL_SIZE = 20;
@@ -110,6 +110,12 @@ export function drawPrismBeams(
     sprite.alpha = alphaVal;
   };
 
+  const lanternBonus = lanternTierBonuses(state);
+  const beamWidth = Math.round(12 * lanternBonus.beamWidthScale);
+  const beamColor = lanternBonus.spotlightTint;
+  const beamAlpha = 0.55 + lanternBonus.shimmerPulse * 0.12;
+  const glowScaleBase = 0.56 + lanternBonus.shimmerPulse * 0.16;
+
   for (const seg of beams.segments) {
     const x1 = seg.from.x;
     const y1 = seg.from.y - 24;
@@ -117,10 +123,10 @@ export function drawPrismBeams(
     const y2 = seg.to.y - 24;
     beamGraphics
       .moveTo(x1, y1).lineTo(x2, y2)
-      .stroke({ width: 12, color: 0xb98eff, alpha: 0.55, cap: "round" })
+      .stroke({ width: beamWidth, color: beamColor, alpha: beamAlpha, cap: "round" })
       .moveTo(x1, y1).lineTo(x2, y2)
       .stroke({ width: 4, color: 0xeefcff, alpha: 0.92, cap: "round" });
-    placeGlow(x2, y2, 0.56 + 0.1 * pulse, 0xd4b6ff, 0.55 + 0.15 * pulse);
+    placeGlow(x2, y2, glowScaleBase + 0.1 * pulse, 0xd4b6ff, 0.55 + 0.15 * pulse);
   }
 
   for (const { kind, def } of crystals) {

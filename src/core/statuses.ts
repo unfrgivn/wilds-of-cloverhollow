@@ -172,6 +172,44 @@ export function activeBattleStatuses(
   return entries;
 }
 
+/** Keeps only statuses targeting `target` (`"party"` or `"critter"`), or `undefined` if empty. */
+export function filterStatusesByTarget(
+  statuses: BattleStatuses | undefined,
+  target: BattleStatusTarget,
+): BattleStatuses | undefined {
+  if (statuses === undefined) return undefined;
+  const next: BattleStatuses = {};
+  let count = 0;
+  for (const id of BATTLE_STATUS_ORDER) {
+    if (BATTLE_STATUS_SPECS[id].target !== target) continue;
+    const turns = statusTurns(statuses, id);
+    if (turns > 0) {
+      next[id] = turns;
+      count += 1;
+    }
+  }
+  return count > 0 ? next : undefined;
+}
+
+/** Merges party-targeted and critter-targeted status maps into one canonical status map. */
+export function mergeBattleStatuses(
+  party: BattleStatuses | undefined,
+  critter: BattleStatuses | undefined,
+): BattleStatuses | undefined {
+  if (party === undefined && critter === undefined) return undefined;
+  const next: BattleStatuses = {};
+  let count = 0;
+  for (const id of BATTLE_STATUS_ORDER) {
+    const source = BATTLE_STATUS_SPECS[id].target === "party" ? party : critter;
+    const turns = statusTurns(source, id);
+    if (turns > 0) {
+      next[id] = turns;
+      count += 1;
+    }
+  }
+  return count > 0 ? next : undefined;
+}
+
 /**
  * Widens any battle check spec by fractional great/good bonuses while keeping
  * every timing invariant valid. Returns `spec` unchanged when both bonuses are

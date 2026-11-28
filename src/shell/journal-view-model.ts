@@ -36,6 +36,7 @@ import {
 import { evaluateStoryChronicle, type StoryChronicleSummary } from "../core/story-chronicle";
 import type { AudioLevel } from "../platform/audio-settings";
 import type { MinigameRecords } from "../platform/minigame-records";
+import { getCozyWeatherMode } from "../platform/weather-prefs";
 import type { AtlasFrame, AtlasImage } from "../ui/atlas";
 import { DEFAULT_ENDING_POSTCARD, type CreditsView } from "../ui/credits";
 import type { JournalInputMode, JournalView, JukeboxMeta } from "../ui/journal";
@@ -174,7 +175,9 @@ export function buildJournalView(
             name: sticker.name,
             owned,
             image: owned ? art.stickerArt(sticker.critter, sticker.frame) : null,
-            fieldNote: owned ? critterFieldNote(world, state, sticker.id) : null,
+            fieldNote: owned
+              ? critterFieldNote(world, state, sticker.id, getCozyWeatherMode())
+              : null,
           };
         })
       : [],

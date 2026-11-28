@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 259)
+Last updated: 2026-11-28 (Milestone 260)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1144,7 +1144,26 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`"cloverhollow-weather"`, default `"clear"`, reflecting `data-weather` on
   `<html>` while `GameView` merges outdoor weather into `BiomeAtmosphere` and
   reflects `data-active-weather`, keeping interiors sheltered and `"clear"` with
-  zero baseline drift), and an `emissive`
+  zero baseline drift). In Milestone 260 (Elevation Track E22), the pure core
+  bridge `src/core/weather-effects.ts` (`fishWeatherBonus`,
+  `fishBiteTicksWithWeather`, `effectiveFishCatchWeight`,
+  `gardenDewBonusForWeather`, `battleWeatherResonance`, `critterWeatherHint`),
+  threaded through `StepOptions.weatherMode` (`src/core/sim.ts`, defaulting to
+  `"clear"` for bit-identical replays) and `getCozyWeatherMode()` in
+  `src/main.ts`, makes every advertised weather effect mechanically real:
+  outdoor fishing (`src/core/fish.ts`, `src/core/arcade.ts`) gains extra bite
+  grace ticks (`+2..+7`), wider reeling `zoneHalf` (`+0.01..+0.03`), and
+  elevated rare/weather-signature fish pull weights (Rainbow Koi & Golden
+  Starfish Crown in Sunshower, Moonlight Jelly & Starfish in Twilight
+  Fireflies, Koi & Shell in Blossom Breeze, Shell & Jelly in Snow Flurry);
+  Clubhouse Garden (`src/core/garden.ts`, `src/core/sim.ts`, `src/core/battle.ts`,
+  `src/ui/workbench-panels.ts`) applies real `+1 Garden Dew` on calm ticks,
+  `waterBed` watering (`+2 Dew`), and Ink `on_calm` strawberries during
+  Sunshowers; and calm-down battles (`src/core/battle-view.ts`,
+  `src/core/battle-assists.ts`, `src/core/journal.ts`,
+  `src/ui/journal-field-note-data.ts`) add `+2` Calm on matching feeling /
+  biome weather resonance plus a concise Field Guide `weatherHint` (zero effect
+  on `"clear"` or indoors). Alongside this, an `emissive`
   `emissiveLayer` (boosted smoothly
   during lantern dusk for cavern crystals/lanterns, enchanted fairies, plaza lamp
   arches, lodge hearth, and café counter glows, plus cool subterranean edge
@@ -5951,16 +5970,28 @@ trunks keep its two exits.
     - Tier 2 & Tier 3 Tool Upgrades stored in optional `state.toolTiers` (exact
       baseline at Tier 1 for zero drift):
       - **Prism Lantern** (`lantern` T2: wider `700x610` golden-lavender beam `0xd9b8ff`,
-        `+35%` reveal range; T3: `860x740` shimmer pulse `0xf0ccff`, `+75%` reveal range
-        & `+260` glow visibility in `src/render/lantern-layer.ts`, `view-projections.ts`,
-        and `puzzles-queries.ts`).
-      - **Star-Weave Lasso** (`lasso` T2: `+35%` overworld reach & `+8` battle calm;
-        T3: `+65%` reach, `+15` battle calm, `+1` battle Sparkle, and `+2` overworld
-        snag coins in `puzzles.ts` and `battle-assists.ts`).
+        `+35%` reveal range, `+4 px` prism mirror/receiver hit forgiveness, `1.25x` beam
+        width, and `236 px` overworld First-Strike range; T3: `860x740` shimmer pulse
+        `0xf0ccff`, `+75%` reveal range, `+260` glow visibility, `+8 px` prism alignment
+        forgiveness, `1.5x` beam width, and `306 px` overworld First-Strike range in
+        `src/render/lantern-layer.ts`, `view-projections.ts`, `puzzles-render-fx.ts`,
+        `puzzles-queries.ts`, and `encounter.ts`, Milestone 260 / Track E22).
+      - **Star-Weave Lasso** (`lasso` T2: `+35%` overworld grapple/miss reach, faster
+        snap recovery (`swingTicks 13`, `actionTicks`/`missTicks 9`), `257 px` overworld
+        First-Strike range, and `+8` battle calm; T3: `+65%` grapple/miss reach,
+        `swingTicks 11`, `actionTicks`/`missTicks 7`, `314 px` overworld First-Strike
+        range, `+15` battle calm, `+1` battle Sparkle, and `+2` overworld snag coins in
+        `puzzles.ts`, `encounter.ts`, and `battle-assists.ts`, Milestone 260 / Track E22).
       - **Harmony Flute** (`flute` T2: `+12` battle calm, `+1` leaf, `+1` Sparkle,
-        `+35%` bell radius; T3: double flute-friend assist charm allowing 2 flute
-        assists per battle via `battle.fluteUses`, `+20` calm, `+2` leaves, `+60%`
-        bell radius in `battle-assists.ts` and `puzzles-queries.ts`).
+        `+35%` bell radius on both Flute key and Confirm prompt, `311 px` overworld
+        First-Strike soothe range, faster `14`-tick Flute Wheel wrong recovery, `1`
+        sliding-window grace note, and `+8%` battle `echo` timing forgiveness; T3: double
+        flute-friend assist charm allowing 2 flute assists per battle via
+        `battle.fluteUses`, `+20` calm, `+2` leaves, `+60%` bell radius on Flute key &
+        Confirm prompt, `368 px` overworld First-Strike soothe range, `10`-tick wrong
+        recovery, `2` grace notes, and `+15%` battle `echo` timing forgiveness in
+        `battle-assists.ts`, `battle-view.ts`, `puzzles.ts`, `puzzles-queries.ts`, and
+        `encounter.ts`, Milestone 260 / Track E22).
   - Save safety (`src/core/save.ts`): `garden?: GardenState`, `toolTiers?: ToolTiers`,
     and `seedPouch?: Record<string, number>` are optional on `State`, normalized to
     `undefined` when untouched, and strictly validated at `SaveData.version = 10`,
@@ -6336,7 +6367,12 @@ trunks keep its two exits.
   above a live Quick Pin Inspection Card (`.journal-atlas-inspector`) listing
   exact remaining land objectives (waiting Chaos Bosses respecting door and
   `visibleWhile` gates, hidden Star Gems, Star-Line Bus Stop unlocked vs
-  on-foot status, Clubhouse garden progress, and sticker/100% completion), and
+  on-foot status, Clubhouse garden progress, including live `state.garden`
+  bloom detection (`AtlasPinSummary.gardenReady`, `"Garden ready · N bloom(s)!"`
+  objective note, and green-backed blooming-flower `.journal-atlas-badge.is-garden`
+  `[data-badge="garden"]` pin on `forest` via `atlasBadgeIcon("garden")` in
+  `src/ui/journal-map-helpers.ts` / `src/ui/journal-map.ts`, Milestone 260 / Track
+  E22, leaving non-blooming / untouched saves unchanged), and sticker/100% completion), and
   live die-cut zero-`<text>` SVG pin trays (`.journal-atlas-pin-tray`) directly
   below each revealed land inside a rounded ink-framed map canvas while keeping
   `.journal-map-land` exact label text intact (with an invisible `>= 44x44 CSS px`
@@ -6714,6 +6750,19 @@ trunks keep its two exits.
       across visible overlay buttons via `focusableOverlayButtons`, Milestone
       250 / Track E19AB), `>= 44 px` touch targets, Reduced Motion parity, and
       Safari tap hygiene.
+    - Cross-system E6 × E7 × E18A combat wiring (Milestone 260 / Track E22):
+      `BattleFoe.statuses` tracks critter-targeted Cozy Statuses (`sleepy`,
+      `tangled`, `distracted`) per foe in multi-critter formations while party
+      statuses (`bubbled`, `giddy`) stay shared on `battle.statuses` via
+      `filterStatusesByTarget`, `mergeBattleStatuses`, `applyMultiFoeStatuses`,
+      `syncBattleTarget`, `updateTargetFoe`, and `advanceMultiFoeTurn` (soothed
+      foes drop critter statuses cleanly without leaking onto the next target,
+      and `Buddy Beat` GREAT `Juggle` spreads `distracted` to every hit foe);
+      `applyFormationStartBadges` applies `Bubble Charm` and `Feelings Glasses`
+      across both `startFormationBattle` and `startBattle`; `startEncoreBattle`
+      honors `Bubble Charm`, `Feelings Glasses`, and `Sparkle Magnet`; and
+      `applyPlainSnack` / `stepTreatMenu` enforce `pure-heart` guards so
+      `Cozy Apron` and `Treat Saver` never bypass the Pure Heart challenge.
   - **Completion Ribbons & MAP Footer Pills**: `STICKERS` and `PRIZES` headings
     also show the golden `★ Complete!` ribbon once every entry in their shelf is
     owned. The MAP footer dynamically attaches `Fish N/6` and `Keepsakes N/13`

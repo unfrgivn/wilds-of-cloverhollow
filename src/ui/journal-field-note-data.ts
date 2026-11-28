@@ -228,16 +228,17 @@ export function prizeFieldNote(prizeId: string): PrizeFieldNoteMeta {
 
 /** Formats Fae's warm 1-line critter field note blurb from its encounter history. */
 export function fieldNoteBlurb(note: CritterFieldNote): string {
-  if (note.oldFriend) return "An old friend! Waves happily whenever Fae walks by.";
-  if (note.calms >= 2) return "Brightens up fast for a gentle song and a favorite snack.";
-  if (note.lands.length > 1) return "Loves wandering between sunny spots across the valley.";
-  const firstFeeling = note.feelings[0]?.id;
-  if (firstFeeling === "bored") return "A curious soul who just needed a playful friend.";
-  if (firstFeeling === "hungry") return "Follows its nose straight to warm snacks and treats.";
-  if (firstFeeling === "grumpy") return "A little prickly at first, then soft as moss once calm.";
-  if (firstFeeling === "zoomy") return "Full of bouncy energy until a gentle rhythm settles it.";
-  if (firstFeeling === "curious") return "Watches every sparkle and sound with bright, eager eyes.";
-  return "A cozy valley friend sketched right into Fae's notebook.";
+  const f = note.feelings[0]?.id;
+  let base = "A cozy valley friend sketched right into Fae's notebook.";
+  if (note.oldFriend) base = "An old friend! Waves happily whenever Fae walks by.";
+  else if (note.calms >= 2) base = "Brightens up fast for a gentle song and a favorite snack.";
+  else if (note.lands.length > 1) base = "Loves wandering between sunny spots across the valley.";
+  else if (f === "bored") base = "A curious soul who just needed a playful friend.";
+  else if (f === "hungry") base = "Follows its nose straight to warm snacks and treats.";
+  else if (f === "grumpy") base = "A little prickly at first, then soft as moss once calm.";
+  else if (f === "zoomy") base = "Full of bouncy energy until a gentle rhythm settles it.";
+  else if (f === "curious") base = "Watches every sparkle and sound with bright, eager eyes.";
+  return note.weatherHint !== undefined ? `${base} ${note.weatherHint}` : base;
 }
 
 /** Projects an owned critter sticker into its pure Field Note card data. */
@@ -247,14 +248,11 @@ export function stickerFieldNote(sticker: JournalFieldNoteSticker): FieldNoteDat
   return {
     kind: "sticker",
     signature: [
-      "sticker",
-      sticker.id,
-      note.level,
-      note.calms,
-      note.oldFriend,
+      "sticker", sticker.id, note.level, note.calms, note.oldFriend,
       note.lands.join(","),
       note.feelings.map((item) => item.id).join(","),
       note.favouriteTreats.join(","),
+      ...(note.weatherHint === undefined ? [] : [note.weatherHint]),
     ].join("|"),
     ariaLabel: "Critter field note",
     rare: false,

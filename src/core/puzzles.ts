@@ -31,11 +31,7 @@ import {
 export * from "./puzzles-queries";
 
 const DEFAULT_GRAPPLE_RANGE = 260;
-const LASSO_SWING_TICKS = 16;
-const LASSO_ACTION_TICKS = 12;
-const LASSO_MISS_TICKS = 12;
 const LASSO_CORRIDOR_HALF = 56;
-const LASSO_YANK_DISTANCE = 52;
 const LASSO_MISS_REACH = 110;
 const FLUTE_WHEEL_STATUS_TICKS = 24;
 const PUSH_WALK_SPEED = 2.4;
@@ -179,10 +175,11 @@ export function stepFluteWheel(
           puzzleArea: { ...(base.puzzleArea ?? {}), fluteWheel: { ...wheel, statusTicks: ticks } },
         };
   }
+  const fluteBonus = fluteTierBonuses(state);
   if (wheel.status === "wrong") {
     const ticks = wheel.statusTicks + 1;
     const nextWheel: FluteWheelState =
-      ticks >= FLUTE_WHEEL_STATUS_TICKS
+      ticks >= fluteBonus.wheelWrongTicks
         ? { ...wheel, entered: [], status: "listening", statusTicks: 0 }
         : { ...wheel, statusTicks: ticks };
     return { ...base, puzzleArea: { ...(base.puzzleArea ?? {}), fluteWheel: nextWheel } };
@@ -211,13 +208,15 @@ export function stepFluteWheel(
   let solvedBells = base.puzzleArea?.solvedBells;
 
   if (bell !== undefined && entered.length >= bell.sequence.length) {
-    const matched =
-      entered.length === bell.sequence.length &&
-      entered.every((item, index) => item === bell.sequence[index]);
+    const seqLen = bell.sequence.length;
+    const tailStart = entered.length - seqLen;
+    const matched = bell.sequence.every(
+      (expected, index) => entered[tailStart + index] === expected,
+    );
     if (matched) {
       nextWheel = { ...nextWheel, status: "matched", statusTicks: 0 };
       if (!(solvedBells ?? []).includes(bell.id)) solvedBells = [...(solvedBells ?? []), bell.id];
-    } else {
+    } else if (entered.length >= seqLen + fluteBonus.wheelForgiveness) {
       nextWheel = { ...nextWheel, status: "wrong", statusTicks: 0 };
     }
   }
@@ -379,7 +378,7 @@ export function triggerLasso(
       ? { ...swing.item.landB }
       : { ...swing.item.landA };
     const lasso: LassoArcState = {
-      ...makeLassoArc(landFrom, swing.item, LASSO_SWING_TICKS, "swing", swing.item.id),
+      ...makeLassoArc(landFrom, swing.item, lassoBonus.swingTicks, "swing", swing.item.id),
       landFrom,
       landTo,
     };
@@ -401,7 +400,9 @@ export function triggerLasso(
   if (post !== undefined) {
     const existing = base.puzzleArea?.pulledLevers ?? [];
     const pulledLevers = existing.includes(post.item.id) ? existing : [...existing, post.item.id];
-    const lasso = makeLassoArc(state.player, post.item, LASSO_ACTION_TICKS, "pull", post.item.id);
+    const lasso = makeLassoArc(
+      state.player, post.item, lassoBonus.actionTicks, "pull", post.item.id,
+    );
     return evaluatePuzzleGoals(world, area, {
       ...base,
       coins: base.coins + snagCoins,
@@ -422,7 +423,7 @@ export function triggerLasso(
     const lasso = makeLassoArc(
       state.player,
       mirror.item,
-      LASSO_ACTION_TICKS,
+      lassoBonus.actionTicks,
       "rotate",
       mirror.item.id,
     );
@@ -476,7 +477,7 @@ export function triggerLasso(
       }
       live = { x: current.x, y: current.y };
     }
-    const lasso = makeLassoArc(state.player, live, LASSO_ACTION_TICKS, "yank", def.id);
+    const lasso = makeLassoArc(state.player, live, lassoBonus.actionTicks, "yank", def.id);
     return evaluatePuzzleGoals(world, area, {
       ...base,
       coins: base.coins + snagCoins,
@@ -488,11 +489,12 @@ export function triggerLasso(
     });
   }
 
+  const missReach = Math.round(LASSO_MISS_REACH * lassoBonus.reachScale);
   const missTo = {
-    x: state.player.x + facing.x * LASSO_MISS_REACH,
-    y: state.player.y + facing.y * LASSO_MISS_REACH,
+    x: state.player.x + facing.x * missReach,
+    y: state.player.y + facing.y * missReach,
   };
-  const lasso = makeLassoArc(state.player, missTo, LASSO_MISS_TICKS, "miss");
+  const lasso = makeLassoArc(state.player, missTo, lassoBonus.missTicks, "miss");
   return { ...base, puzzleArea: { ...(base.puzzleArea ?? {}), lasso } };
 }
 

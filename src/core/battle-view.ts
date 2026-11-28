@@ -4,6 +4,7 @@ import type {
   BattleView,
   CheckSpec,
   Critter,
+  FeelingId,
   Grade,
   State,
   World,
@@ -19,6 +20,7 @@ import {
 } from "./battle-commands";
 import {
   activeTargetIndex,
+  applyMultiFoeStatuses,
   applySkillToFoes,
   battleFoes,
   resolveDualComboCheck,
@@ -52,6 +54,9 @@ import {
   maxLife,
   maxMagic,
 } from "./vitals";
+import type { CozyWeatherMode } from "./weather";
+import { battleWeatherResonance } from "./weather-effects";
+import { fluteTierBonuses } from "./workbench";
 
 export {
   activeBattleActor, addTreat, battleCommands, battleMessage, battleTurnRoster, breatheMessage,
@@ -69,6 +74,7 @@ export function resolveCritterCheck(
   ended: Battle,
   critter: Critter,
   result: Grade,
+  weatherMode: CozyWeatherMode = "clear",
 ): State {
   const mods = badgeModifiers(world, state);
   const sparkleBonus = activeBlessingEffects(world, state).calmSparkleBonus;
@@ -136,13 +142,14 @@ export function resolveCritterCheck(
       ? command.numbers.good
       : 0;
   const resolved = result === "miss"
-    ? { answered: false, windUp: next.windUp }
+    ? { answered: false, windUp: next.windUp, feelingId: null }
     : answerFeeling(world, next, next.command ?? "soothe");
   const baseFeeling = encoreFeelingBonus(world, next);
+  const weatherBonus = resolved.answered
+    ? battleWeatherResonance(state.area, state.tick, weatherMode, resolved.feelingId).feelingBonus
+    : 0;
   const feelingGain = resolved.answered
-    ? hasBattleStatus(next.statuses, "giddy")
-      ? baseFeeling * 2
-      : baseFeeling
+    ? (hasBattleStatus(next.statuses, "giddy") ? baseFeeling * 2 : baseFeeling) + weatherBonus
     : 0;
   const isFriend = next.command !== null && next.command !== "soothe";
   const buddyBonus = isFriend && result !== "miss" ? mods.buddyExtraCalm : 0;
@@ -154,7 +161,12 @@ export function resolveCritterCheck(
     ? 0
     : applyCalmSparkleBonus(rawCalmGain, sparkleBonus);
   const { statuses, state: afterStatus } = applyCritterCommandStatuses(
-    next.command, result, resolved.answered, mods, next.statuses, nextBase,
+    next.command,
+    result,
+    resolved.answered,
+    mods,
+    ended.foes === undefined ? next.statuses : undefined,
+    nextBase,
   );
   const { sparkle, greatStreak } = resolveEncoreSparkle(
     world, state, next, result, mods.encoreRibbon,
@@ -162,9 +174,8 @@ export function resolveCritterCheck(
   const {
     sparkle: _oldSparkle, statuses: _oldStatuses, greatStreak: _oldStreak, ...cleanEnded
   } = ended;
-  const extras = {
+  const baseExtras = {
     ...(sparkle === undefined ? {} : { sparkle }),
-    ...(statuses === undefined ? {} : { statuses }),
     ...(greatStreak === undefined ? {} : { greatStreak }),
   };
   if (cleanEnded.foes !== undefined) {
@@ -179,9 +190,16 @@ export function resolveCritterCheck(
       primaryGain,
       result,
     );
+    const routed = applyMultiFoeStatuses(
+      applied.foes, targetIdx, applied.deltas, next.statuses, statuses,
+    );
     const synced = syncBattleTarget(
-      { ...cleanEnded, ...extras },
-      applied.foes,
+      {
+        ...cleanEnded,
+        ...baseExtras,
+        ...(routed.partyStatuses === undefined ? {} : { statuses: routed.partyStatuses }),
+      },
+      routed.foes,
       targetIdx,
       false,
     );
@@ -202,7 +220,8 @@ export function resolveCritterCheck(
     battle: battleMessage(
       {
         ...cleanEnded,
-        ...extras,
+        ...baseExtras,
+        ...(statuses === undefined ? {} : { statuses }),
         answered: resolved.answered,
         windUp: resolved.windUp,
         calm,
@@ -254,8 +273,9 @@ export function widenBattleCheck(
   const tangled = onDefense && hasBattleStatus(battle.statuses, "tangled")
     ? TANGLED_DEFENSE_WINDOW_BONUS
     : 0;
-  const greatBonus = mods.greatWindowBonus + distracted + tangled;
-  const goodBonus = mods.goodWindowBonus + distracted + tangled;
+  const echoBonus = baseSpec.kind === "echo" ? fluteTierBonuses(state).echoTimingBonus : 0;
+  const greatBonus = mods.greatWindowBonus + distracted + tangled + echoBonus;
+  const goodBonus = mods.goodWindowBonus + distracted + tangled + echoBonus;
   return greatBonus > 0 || goodBonus > 0
     ? widenCheckSpec(blessed, greatBonus, goodBonus)
     : blessed;
@@ -384,14 +404,19 @@ export function answerFeeling(
   world: World,
   battle: Battle,
   commandId: string,
-): { answered: boolean; windUp: Battle["windUp"] } {
+): { answered: boolean; windUp: Battle["windUp"]; feelingId: FeelingId | null } {
   const going = battle.windUp;
   const pop = going === null ? -1 : bubbleAnswered(world, going, commandId);
   const answered = going === null ? answers(world, battle.feelings[0], commandId) : pop >= 0;
+  const feelingId: FeelingId | null = !answered
+    ? null
+    : going === null
+      ? (battle.feelings[0] ?? null)
+      : (going.feelings[pop] ?? null);
   const windUp = going === null || pop < 0
     ? going
     : { ...going, popped: going.popped.map((popped, index) => popped || index === pop) };
-  return { answered, windUp };
+  return { answered, windUp, feelingId };
 }
 
 export function battleView(world: World, state: State): BattleView | null {

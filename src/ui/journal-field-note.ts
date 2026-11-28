@@ -83,7 +83,8 @@ export function createJournalFieldOverlays(options?: {
   focusRoot?: HTMLElement; onVisibilityChange?: (open: boolean) => void; onStep?: () => void;
   onWeatherSelect?: (mode: CozyWeatherMode) => void;
   onSelectTrack?: (track: JukeboxTrack) => void; onResetTrack?: () => void;
-  onJukeboxFilter?: () => void; onPostcardPinChange?: (pinned: boolean) => void;
+  onJukeboxFilter?: () => void; onBadgesFilter?: () => void;
+  onPostcardPinChange?: (pinned: boolean) => void;
   onToggleBadge?: (id: string) => void; onBuyBadge?: (id: string) => void;
 }): JournalFieldOverlays {
   const fieldBackdrop = element("div", "journal-field-backdrop"); fieldBackdrop.hidden = true;
@@ -200,7 +201,7 @@ export function createJournalFieldOverlays(options?: {
   });
   const badgesShowcase = createJournalBadgesShowcase({
     ...peerHooks("pins"), onToggleBadge: (id) => options?.onToggleBadge?.(id),
-    onBuyBadge: (id) => options?.onBuyBadge?.(id),
+    onBuyBadge: (id) => options?.onBuyBadge?.(id), onFilterChange: options?.onBadgesFilter,
   });
   const chronicle = createJournalChronicle({
     ...peerHooks("chronicle"), onTabChange: options?.onJukeboxFilter,

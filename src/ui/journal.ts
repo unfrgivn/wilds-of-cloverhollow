@@ -124,6 +124,7 @@ export type JournalControl = JournalOptionsHandlers &
   onOverlayStep: (callback: () => void) => void;
   onWeatherSelect: (callback: (mode: CozyWeatherMode) => void) => void;
   onJukeboxFilter: (callback: () => void) => void;
+  onBadgesFilter: (callback: () => void) => void;
   onToggleBadge: (callback: (id: string) => void) => void;
   onBuyBadge: (callback: (id: string) => void) => void;
   onClose: (callback: () => void) => void;
@@ -168,6 +169,7 @@ export function createJournal(root: HTMLElement): JournalControl {
   let onOverlayStep: () => void = () => undefined;
   let onWeatherSelect: (mode: CozyWeatherMode) => void = () => undefined;
   let onJukeboxFilter: () => void = () => undefined;
+  let onBadgesFilter: () => void = () => undefined;
   let onToggleBadge: (id: string) => void = () => undefined;
   let onBuyBadge: (id: string) => void = () => undefined;
   let onClose: () => void = () => undefined;
@@ -184,6 +186,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     onWeatherSelect: (mode) => onWeatherSelect(mode),
     onSelectTrack: optionsPage.selectTrack, onResetTrack: optionsPage.resetJukebox,
     onJukeboxFilter: () => onJukeboxFilter(),
+    onBadgesFilter: () => onBadgesFilter(),
     onToggleBadge: (id) => onToggleBadge(id),
     onBuyBadge: (id) => onBuyBadge(id),
   });
@@ -288,6 +291,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     onOverlayStep: (cb) => { onOverlayStep = cb; },
     onWeatherSelect: (cb) => { onWeatherSelect = cb; },
     onJukeboxFilter: (cb) => { onJukeboxFilter = cb; },
+    onBadgesFilter: (cb) => { onBadgesFilter = cb; },
     onToggleBadge: (cb) => { onToggleBadge = cb; },
     onBuyBadge: (cb) => { onBuyBadge = cb; },
     onClose: (cb) => { onClose = cb; },

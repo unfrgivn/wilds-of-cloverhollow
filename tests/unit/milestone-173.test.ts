@@ -96,6 +96,8 @@ function makeView(activeId: string, activeName: string): BattleView {
     lassoAssist: null,
     lassoSteady: false,
     treatTray: null,
+    partyVitals: [],
+    allyTargetTray: null,
     firstStrike: null,
     statuses: [],
     activeBadges: [],

@@ -240,7 +240,14 @@ function isState(value: unknown, template: State): value is State {
   return sameShape(template, value) && record(value) && Array.isArray(value.wild) &&
     value.wild.every((item) =>
       sameShape(wildShape, item) && record(item) && validOptionalPoint(item.home)) &&
+    Array.isArray(value.party) &&
+    value.party.every((member) =>
+      record(member) &&
+      validOptionalInt(member.life, 0, 99) &&
+      validOptionalInt(member.energy, 0, 99) &&
+      validOptionalInt(member.magic, 0, 99)) &&
     validOptionalInt(value.life, 0, 99) &&
+    validOptionalInt(value.energy, 0, 99) &&
     validOptionalInt(value.magic, 0, 99) &&
     validCounts(value.treats, 99) &&
     validCounts(value.caughtFish, 9999) &&

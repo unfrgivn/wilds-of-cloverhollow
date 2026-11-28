@@ -144,7 +144,7 @@
     }
   },
   "plaza/frog-rest.json": {
-    "tick": 865,
+    "tick": 1775,
     "area": "plaza",
     "player": {
       "x": 1200,

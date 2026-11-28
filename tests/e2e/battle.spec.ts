@@ -16,19 +16,41 @@ async function pressKey(page: Page, key: string): Promise<void> {
   await step(page, 1);
 }
 
+async function missActiveCheck(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const hook = window.__cloverhollow;
+    if (hook === undefined) return;
+    for (let tick = 0; tick < 200; tick += 1) {
+      if (hook.getState().battle?.phase !== "check") return;
+      await hook.step(1);
+    }
+  });
+}
+
 async function loseFrogBattle(page: Page): Promise<void> {
-  for (let action = 0; action < 120; action += 1) {
+  for (let action = 0; action < 180; action += 1) {
     const battle = await readBattle(page);
     if (battle === null || battle.phase === "rest") break;
     if (battle.phase === "check") {
-      for (let tick = 0; tick < 200; tick += 1) {
-        if ((await readBattle(page))?.phase !== "check") break;
-        await step(page, 1);
-      }
+      await missActiveCheck(page);
       continue;
     }
     await press(page);
   }
+}
+
+async function selectAllyTarget(page: Page, targetId: string): Promise<void> {
+  const tray = page.locator('[data-ally-target-tray="open"]');
+  await expect(tray).toBeVisible();
+  const target = tray.locator(`[data-ally-target="${targetId}"]`);
+  await expect(target).toBeVisible();
+  for (let tries = 0; tries < 8; tries += 1) {
+    if ((await target.getAttribute("aria-selected")) === "true") break;
+    await hold(page, "ArrowDown", 1);
+    await step(page, 1);
+  }
+  await expect(target).toHaveAttribute("aria-selected", "true");
+  await press(page);
 }
 
 // One press of Enter, then a released tick so the next press is a new edge.
@@ -366,11 +388,13 @@ test.describe("frog battle", () => {
       expect(await fill.evaluate((node) => node.getAttribute("style"))).toContain("width: 100%");
       await expect(page.locator(".battle-popup")).toHaveCount(0);
 
-      // Keep missing until energy hits 0 -> phase === "rest".
+      // Keep missing until every party member reaches 0 HP -> phase === "rest".
       await loseFrogBattle(page);
       const resting = await readBattle(page);
       expect(resting?.phase).toBe("rest");
       expect(resting?.energy).toBeLessThanOrEqual(0);
+      expect(resting?.partyVitals?.fae?.life).toBe(0);
+      expect(resting?.partyVitals?.maddie?.life).toBe(0);
       await expect(page.locator("html")).toHaveAttribute("data-defeat", "open");
       await expect(page.locator(".battle-hud")).toBeHidden();
       await expect(page.locator(".sticker-dialogue")).toBeHidden();
@@ -466,16 +490,20 @@ test.describe("frog battle", () => {
       await hold(page, "ArrowLeft", 35);
       await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
 
-      // Miss checks and frog bursts until energy drops to 2 or 1 leaves on a command menu.
-      for (let action = 0; action < 120; action += 1) {
+      // Miss checks and frog bursts until Fae's turn arrives with energy <= 2 leaves.
+      for (let action = 0; action < 140; action += 1) {
         const battle = await readBattle(page);
         if (battle === null) throw new Error("battle ended unexpectedly");
-        if (battle.phase === "command" && await shown(page) && battle.energy <= 2) break;
+        if (
+          battle.phase === "command" &&
+          (await shown(page)) &&
+          (battle.actorIndex ?? 0) === 0 &&
+          battle.energy <= 2
+        ) {
+          break;
+        }
         if (battle.phase === "check") {
-          for (let tick = 0; tick < 200; tick += 1) {
-            if ((await readBattle(page))?.phase !== "check") break;
-            await step(page, 1);
-          }
+          await missActiveCheck(page);
           continue;
         }
         await press(page);
@@ -483,6 +511,7 @@ test.describe("frog battle", () => {
 
       const lowEnergy = await readBattle(page);
       expect(lowEnergy?.phase).toBe("command");
+      expect(lowEnergy?.actorIndex ?? 0).toBe(0);
       const beforeEnergy = lowEnergy?.energy ?? 0;
       expect(beforeEnergy).toBeGreaterThanOrEqual(1);
       expect(beforeEnergy).toBeLessThanOrEqual(2);
@@ -503,8 +532,9 @@ test.describe("frog battle", () => {
       await expect(magicRow).toHaveAttribute("data-magic", "4/4");
       await expect(page.locator(".battle-magic-star.is-full")).toHaveCount(4);
 
-      // Confirm Recover and verify +3 leaves restored and 2 MP spent in both state and HUD.
+      // Confirm Recover -> pick Fae in Ally Target Tray -> verify +3 leaves and 2 MP spent.
       await press(page);
+      await selectAllyTarget(page, "fae");
       const afterRecover = await readBattle(page);
       expect(afterRecover?.phase).toBe("result");
       expect(afterRecover?.command).toBe("recover");

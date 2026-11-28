@@ -19,14 +19,13 @@ import {
   touchingCritter,
 } from "./roam";
 import { findRestSpot } from "./rest";
-import { currentLife, currentMagic, maxLife, maxMagic, restoreFullVitals } from "./vitals";
+import { partyRestHealTotals, restoreFullVitals, restoreMemberFullVitals } from "./vitals";
 import {
   CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
   consumeTreat, purchaseTreat, revealCharacters, startBattle, startFormationBattle, stepBattle,
   tryToolFirstStrike, totalTreatCount, type TextSpeed,
 } from "./battle";
 import { npcLivePoint } from "./npc-stroll";
-import { levelUpDelta } from "./levels";
 import { openArcade, stepArcade, isArcadeGameId, type ArcadeGameId } from "./arcade";
 import {
   findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene, stepCutscene,
@@ -561,6 +560,7 @@ function stepTick(
           targetArea,
           spawn,
           state.party.map((member) => member.id),
+          state.party,
         ),
         safeSpot: { area: targetArea.id, spawn: transition.target.spawn },
         backLink: held === undefined ? undefined : { area: state.area, direction: held },
@@ -598,16 +598,13 @@ function stepTick(
     if (target === undefined) {
       const restSpot = findRestSpot(world, state);
       if (restSpot !== null) {
-        const lifeBefore = currentLife(world, state);
-        const magicBefore = currentMagic(world, state);
-        const lifeMax = maxLife(world, state);
-        const magicMax = maxMagic(world, state);
-        if (lifeBefore < lifeMax || magicBefore < magicMax) {
+        const totals = partyRestHealTotals(world, state);
+        if (totals.needsHeal) {
           restHealEvent = {
             type: "rest-heal",
             spotId: restSpot.id,
-            restoredLife: lifeMax - lifeBefore,
-            restoredMagic: magicMax - magicBefore,
+            restoredLife: totals.restoredLife,
+            restoredMagic: totals.restoredMagic,
           };
         }
       }
@@ -780,9 +777,12 @@ export function step(
       )
     : staged;
   const afterGarden = afterCalmGarden.garden !== undefined
-    ? advanceGardenOnChapter(world, afterCalmGarden)
-    : afterCalmGarden;
-  const events = [...result.events, ...levelUpEvents(world, state, afterGarden)];
-  const faeLeveled = levelUpDelta(world.levels, state.xp, afterGarden.xp).levels > 0;
-  return { state: faeLeveled ? restoreFullVitals(afterGarden) : afterGarden, events };
+    ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden;
+  const levelUps = levelUpEvents(world, state, afterGarden);
+  let postLevelState = afterGarden;
+  for (const event of levelUps) {
+    if (event.type === "level-up")
+      postLevelState = restoreMemberFullVitals(postLevelState, event.member);
+  }
+  return { state: postLevelState, events: [...result.events, ...levelUps] };
 }

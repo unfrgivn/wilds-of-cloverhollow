@@ -247,7 +247,7 @@ describe("Track E8: Fae's Clubhouse Magical Garden & Inventor Workbench", () => 
     expect(nugIndex).toBeGreaterThanOrEqual(0);
     expect(tray[nugIndex]?.favourite).toBe(true);
 
-    const used = stepTreatMenu(
+    const targeting = stepTreatMenu(
       world,
       inBattle,
       inBattle,
@@ -256,6 +256,7 @@ describe("Track E8: Fae's Clubhouse Magical Garden & Inventor Workbench", () => 
       { ...blank, choose: nugIndex },
       false,
     );
+    const used = step(world, targeting, { ...blank, choose: 0 }).state;
     expect(used.battle?.energy).toBe(world.critters["fountain-frog"]!.energyMax);
     expect(used.battle?.calm).toBeGreaterThanOrEqual(95);
     expect(used.battle?.sparkle).toBe(3);

@@ -265,21 +265,24 @@ describe("Track E9B (Step 1): All 13 Active Keepsake Dream Blessings", () => {
     expect(applyCalmSparkleBonus(10, 0.05)).toBe(11);
 
     // 1. Clover Wreath (+1 energy on plain snack, specialty treat, and recover).
-    const plainNormal = press(makeBattleState("fountain-frog", { snacks: 2 }, {
+    const plainNormal = press(press(makeBattleState("fountain-frog", { snacks: 2 }, {
       selected: 2,
       energy: 1,
-    }));
-    const plainWreath = press(withVars(
+    })));
+    const plainWreath = press(press(withVars(
       makeBattleState("fountain-frog", { snacks: 2 }, { selected: 2, energy: 1 }),
       { sanctuary_reward_14: true },
-    ));
+    )));
     expect(plainWreath.battle?.energy).toBe((plainNormal.battle?.energy ?? 0) + 1);
 
-    const recoverNormal = press(makeBattleState("fountain-frog", {}, { selected: 1, energy: 1 }));
-    const recoverWreath = press(withVars(
+    const recoverNormal = press(press(makeBattleState("fountain-frog", {}, {
+      selected: 1,
+      energy: 1,
+    })));
+    const recoverWreath = press(press(withVars(
       makeBattleState("fountain-frog", {}, { selected: 1, energy: 1 }),
       { sanctuary_reward_14: true },
-    ));
+    )));
     expect(recoverNormal.battle?.energy).toBe(4);
     expect(recoverWreath.battle?.energy).toBe(5);
 
@@ -291,7 +294,8 @@ describe("Track E9B (Step 1): All 13 Active Keepsake Dream Blessings", () => {
       ),
       { sanctuary_reward_14: true },
     ));
-    const treatUsed = step(world, treatOpen, { ...none, choose: 0 }).state;
+    const treatTargeting = step(world, treatOpen, { ...none, choose: 0 }).state;
+    const treatUsed = press(treatTargeting);
     expect(treatUsed.battle?.energy).toBe(4);
 
     // 2. Shell Shard (+4 calm on Flute Friends battle assist).

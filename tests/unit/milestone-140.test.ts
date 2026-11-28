@@ -66,6 +66,8 @@ function makeBattleView(battle: Battle, overrides: Partial<BattleView> = {}): Ba
     lassoAssist: null,
     lassoSteady: false,
     treatTray: null,
+    partyVitals: [],
+    allyTargetTray: null,
     firstStrike: null,
     statuses: [],
     activeBadges: [],

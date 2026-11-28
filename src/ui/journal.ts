@@ -8,6 +8,7 @@ import { createJournalBestiary, type JournalBestiaryRenderView } from "./journal
 import {
   createJournalCampSection,
   type JournalCampHandlers,
+  type JournalMemberVitalsView,
   type JournalVitalsView,
 } from "./journal-camp";
 import {
@@ -30,7 +31,9 @@ import type {
 import type { CozyWeatherMode } from "../core/weather";
 import type { LevelStats } from "../core/levels";
 import type { MemberSkillsInfo } from "../core/skills";
-import { renderJournalMemberSkills } from "./journal-skills";
+import {
+  renderJournalMemberSkills, renderJournalMemberVitals, type JournalMemberVitalsInline,
+} from "./journal-skills";
 
 export {
   bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,
@@ -42,7 +45,7 @@ export type JournalPage = "notes" | "map" | "options";
 export type JournalSticker = JournalShelfSticker;
 export type JournalPrize = JournalSticker;
 export type JournalFishEntry = JournalFieldNoteFish;
-export type { JournalVitalsView };
+export type { JournalMemberVitalsView, JournalVitalsView };
 
 export type JournalView = JournalOptionsView & JournalMapView & {
   visible: boolean;
@@ -70,6 +73,7 @@ export type JournalView = JournalOptionsView & JournalMapView & {
     startXp: number;
     nextXp: number;
     stats: LevelStats;
+    vitals?: JournalMemberVitalsInline;
     friend: boolean;
     skills?: MemberSkillsInfo;
   }[];
@@ -402,6 +406,7 @@ export function createJournal(root: HTMLElement): JournalControl {
           element("h3", "journal-member-name"),
           element("div", "journal-member-level"),
           element("div", "journal-xp"),
+          element("div", "journal-member-vitals"),
           element("div", "journal-member-stats"),
           skillsRow,
         );
@@ -411,11 +416,11 @@ export function createJournal(root: HTMLElement): JournalControl {
       view.members.forEach((member, index) => {
         const card = members.children.item(index);
         if (!(card instanceof HTMLElement)) return;
-        const [name, level, xp, stats, skillsNode] =
-          [0, 1, 2, 3, 4].map((i) => card.children.item(i));
+        const [name, level, xp, vitals, stats, skillsNode] =
+          [0, 1, 2, 3, 4, 5].map((i) => card.children.item(i));
         if (!(name instanceof HTMLElement) || !(level instanceof HTMLElement) ||
-            !(xp instanceof HTMLElement) || !(stats instanceof HTMLElement) ||
-            !(skillsNode instanceof HTMLElement)) return;
+            !(xp instanceof HTMLElement) || !(vitals instanceof HTMLElement) ||
+            !(stats instanceof HTMLElement) || !(skillsNode instanceof HTMLElement)) return;
         setText(name, member.name);
         setText(level, `Lv ${member.level}`);
         const span = Math.max(1, member.nextXp - member.startXp);
@@ -425,6 +430,7 @@ export function createJournal(root: HTMLElement): JournalControl {
           `<div class="journal-xp-fill" style="width:${progress * 100}%"></div>` +
           `<span>${member.xp} XP</span>`;
         if (xp.innerHTML !== xpMarkup) xp.innerHTML = xpMarkup;
+        renderJournalMemberVitals(vitals, member.vitals);
         setText(
           stats,
           member.friend

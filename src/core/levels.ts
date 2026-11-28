@@ -1,6 +1,19 @@
 import type { Grade } from "./types";
 
 export type LevelStats = { power: number; magic: number; life: number; guard: number };
+export type MemberVitalCurve = {
+  lifeBase: number;
+  lifeEvery: number;
+  energyBase: number;
+  energyEvery: number;
+  mpBase: number;
+  mpEvery: number;
+};
+export type VitalCaps = {
+  lifeMax: number;
+  energyMax: number;
+  magicMax: number;
+};
 export type CritterLevel = {
   level: number;
   calmMax: number;
@@ -13,9 +26,12 @@ export type LevelContent = {
   stats: {
     lifeBase: number;
     lifeEvery: number;
+    energyBase?: number;
+    energyEvery?: number;
     mpBase?: number;
     mpEvery?: number;
     guardEvery: number;
+    members?: Record<string, MemberVitalCurve>;
     commands: Record<string, { powerBase: number; powerPerLevel: number;
       magicBase: number; magicPerLevel: number }>;
   };
@@ -54,6 +70,26 @@ export function magicPoolForLevel(table: LevelContent, level: number): number {
   const mpBase = table.stats.mpBase ?? 4;
   const mpEvery = Math.max(1, table.stats.mpEvery ?? 2);
   return mpBase + Math.floor((clamped - 1) / mpEvery);
+}
+
+export function vitalCapsForMember(
+  table: LevelContent,
+  memberId: string,
+  level: number,
+): VitalCaps {
+  const clamped = Math.max(1, Math.min(99, Math.floor(level)));
+  const curve = table.stats.members?.[memberId];
+  const lifeBase = curve?.lifeBase ?? table.stats.lifeBase;
+  const lifeEvery = Math.max(1, curve?.lifeEvery ?? table.stats.lifeEvery);
+  const energyBase = curve?.energyBase ?? table.stats.energyBase ?? 5;
+  const energyEvery = Math.max(1, curve?.energyEvery ?? table.stats.energyEvery ?? 3);
+  const mpBase = curve?.mpBase ?? table.stats.mpBase ?? 4;
+  const mpEvery = Math.max(1, curve?.mpEvery ?? table.stats.mpEvery ?? 2);
+  return {
+    lifeMax: lifeBase + Math.floor((clamped - 1) / lifeEvery),
+    energyMax: energyBase + Math.floor((clamped - 1) / energyEvery),
+    magicMax: mpBase + Math.floor((clamped - 1) / mpEvery),
+  };
 }
 
 export function calmRecipients(faeXp: number, friendXp: Record<string, number>,

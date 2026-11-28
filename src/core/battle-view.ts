@@ -14,6 +14,10 @@ import {
   activeSkillViewForBattle, resolveSkillCheck, skillCheckHint, skillTrayViewForBattle,
 } from "./battle-skills";
 import {
+  allyTargetItems, applyBattleVitals, battleMemberVitals, battlePartyVitalsView,
+  defaultAllyTargetIndex,
+} from "./battle-vitals";
+import {
   activeBlessingEffects, applyBlessingCheckSpec, applyCalmSparkleBonus,
 } from "./blessings";
 import { bossPhase2View, resolveEnemyIntent } from "./boss-ai";
@@ -41,6 +45,7 @@ export {
   restTurn, revealCharacters, taggedGrade, talkContent, talkLine, totalTreatCount, treatTrayItems,
   type FluteAssistFriends, type TextSpeed,
 } from "./battle-commands";
+export { allyTargetItems, defaultAllyTargetIndex };
 
 export function resolveCritterCheck(
   world: World,
@@ -115,6 +120,9 @@ export function resolveCritterCheck(
   const command = critterSideCommand(critter, next.command);
   const owner = next.command === null ? undefined : state.party.find((member) =>
     world.party[member.id]?.command?.id === next.command);
+  const actorId = owner?.id ?? "fae";
+  const actorVitals = battleMemberVitals(world, state, next, actorId);
+  const exhausted = actorVitals.energy <= 0;
   const actorStats = statsForCommand(
     world.levels,
     next.command ?? "soothe",
@@ -141,9 +149,11 @@ export function resolveCritterCheck(
     ? actorStats.power : command.numbers.calm) +
     (bonus > 0 ? actorStats.magic : 0) +
     feelingGain + buddyBonus;
-  const primaryGain = result === "miss"
+  const fullGain = result === "miss"
     ? 0
     : applyCalmSparkleBonus(rawCalmGain, sparkleBonus);
+  const primaryGain = exhausted ? Math.round(fullGain * 0.75) : fullGain;
+  const energyCost = result === "great" ? 0 : 1;
   const { statuses, state: afterStatus } = applyCritterCommandStatuses(
     next.command,
     result,
@@ -156,8 +166,15 @@ export function resolveCritterCheck(
     world, state, next, result, mods.encoreRibbon,
   );
   const {
-    sparkle: _oldSparkle, statuses: _oldStatuses, greatStreak: _oldStreak, ...cleanEnded
+    sparkle: _oldSparkle, statuses: _oldStatuses, greatStreak: _oldStreak, ...cleanEndedBase
   } = ended;
+  const energyApplied = energyCost > 0
+    ? applyBattleVitals(world, afterStatus, cleanEndedBase, {
+        [actorId]: { energy: Math.max(0, actorVitals.energy - energyCost) },
+      })
+    : { state: afterStatus, battle: cleanEndedBase };
+  const cleanEnded = energyApplied.battle;
+  const finalState = energyApplied.state;
   const baseExtras = {
     ...(sparkle === undefined ? {} : { sparkle }),
     ...(greatStreak === undefined ? {} : { greatStreak }),
@@ -188,7 +205,7 @@ export function resolveCritterCheck(
       false,
     );
     return {
-      ...afterStatus,
+      ...finalState,
       battle: battleMessage(
         { ...synced, answered: resolved.answered, lastGrade: result },
         command.lines[result],
@@ -200,7 +217,7 @@ export function resolveCritterCheck(
     ? next.calm
     : Math.min(calmLimit(critter), next.calm + primaryGain);
   return {
-    ...afterStatus,
+    ...finalState,
     battle: battleMessage(
       {
         ...cleanEnded,
@@ -466,9 +483,10 @@ export function battleView(world: World, state: State): BattleView | null {
         max: sparkleMax,
         ready: sparkleCount >= sparkleMax && battle.phase === "command",
       };
-  const trayItems = battle.phase === "command" && battle.treatMenu === true
-    ? treatTrayItems(world, state, critter)
-    : null;
+  const trayItems =
+    battle.phase === "command" && battle.treatMenu === true && battle.allyTarget === undefined
+      ? treatTrayItems(world, state, critter)
+      : null;
   const treatTray = trayItems === null
     ? null
     : {
@@ -477,93 +495,60 @@ export function battleView(world: World, state: State): BattleView | null {
       };
   const skillTray = skillTrayViewForBattle(world, state, battle, critter);
   const activeSkill = activeSkillViewForBattle(skillSpec);
+  const allyTargetTray = battle.phase === "command" && battle.allyTarget !== undefined
+    ? allyTargetItems(world, state, battle, critter) : null;
   const turnActor = activeBattleActor(world, state);
+  const partyVitals = battlePartyVitalsView(world, state, battle, turnActor.id);
+  const activeVitals = partyVitals.find((entry) => entry.id === turnActor.id) ?? partyVitals[0];
   const foes = battleFoes(world, battle);
   const targetIndex = activeTargetIndex(battle, foes);
   const foeViews: BattleFoeView[] = foes.map((foe, index) => {
     const entry = world.critters[foe.critterId] ?? critter;
     const foeNow = foe.feelings[0] ?? null;
     const foeFeeling = foe.windUp === null && foeNow !== null && shown
-      ? { id: foeNow, label: world.battle.feelings[foeNow].label }
-      : null;
+      ? { id: foeNow, label: world.battle.feelings[foeNow].label } : null;
     const foeWindUp = foe.windUp !== null && shown
       ? {
           bubbles: foe.windUp.feelings.map((id, bubbleIndex) => ({
-            id,
-            label: world.battle.feelings[id].label,
+            id, label: world.battle.feelings[id].label,
             popped: foe.windUp?.popped[bubbleIndex] === true,
           })),
         }
       : null;
     return {
-      index,
-      critterId: entry.id,
-      name: entry.name,
-      calm: foe.calm,
-      calmMax: foe.calmMax,
-      soothed: foe.soothed,
-      targeted: index === targetIndex,
-      battleHeight: entry.battleHeight,
-      auraCentre: entry.auraCentre,
-      bodyCentre: entry.bodyCentre,
-      feeling: foeFeeling,
-      windUp: foeWindUp,
-      intent: resolveEnemyIntent(world, battle, entry, foe, index, foes.length),
+      index, critterId: entry.id, name: entry.name, calm: foe.calm, calmMax: foe.calmMax,
+      soothed: foe.soothed, targeted: index === targetIndex, battleHeight: entry.battleHeight,
+      auraCentre: entry.auraCentre, bodyCentre: entry.bodyCentre, feeling: foeFeeling,
+      windUp: foeWindUp, intent: resolveEnemyIntent(world, battle, entry, foe, index, foes.length),
     };
   });
   const intent = foeViews[targetIndex]?.intent ?? null;
-  const phase2TalkActive =
-    battle.talkMode === true ||
+  const phase2TalkActive = battle.talkMode === true ||
     (battle.talk !== undefined && battle.talk !== null) ||
-    (talkActive &&
-      battle.phase !== "burst" &&
-      battle.phase !== "check" &&
+    (talkActive && battle.phase !== "burst" && battle.phase !== "check" &&
       battle.phase !== "burstResult");
   const bossPhase2 = bossPhase2View(battle, critter, phase2TalkActive);
   return {
-    critterId: critter.id,
-    critterName: critter.name,
-    battleHeight: critter.battleHeight,
-    auraCentre: critter.auraCentre,
-    bodyCentre: critter.bodyCentre,
-    phase: battle.phase,
-    activeActor: { id: turnActor.id, name: turnActor.name },
-    message: battle.message,
-    revealed: battle.revealed,
-    commands: battleCommands(world, state),
-    selected: battle.selected,
-    energy: battle.energy,
-    energyMax: maxLife(world, state),
-    magic: currentMagic(world, state),
-    magicMax: maxMagic(world, state),
-    calm: battle.calm,
-    calmMax: critter.calmMax,
-    check: checkView,
-    hint,
-    feelings,
-    windUp,
+    critterId: critter.id, critterName: critter.name, battleHeight: critter.battleHeight,
+    auraCentre: critter.auraCentre, bodyCentre: critter.bodyCentre, phase: battle.phase,
+    activeActor: { id: turnActor.id, name: turnActor.name }, message: battle.message,
+    revealed: battle.revealed, commands: battleCommands(world, state), selected: battle.selected,
+    energy: activeVitals?.life ?? battle.energy,
+    energyMax: activeVitals?.lifeMax ?? maxLife(world, state),
+    magic: activeVitals?.magic ?? currentMagic(world, state),
+    magicMax: activeVitals?.magicMax ?? maxMagic(world, state),
+    calm: battle.calm, calmMax: critter.calmMax, check: checkView, hint, feelings, windUp,
     puff: going === null ? 0 : going.feelings.length - going.left + 1,
-    lastGrade: battle.lastGrade,
-    rewardSticker: battle.rewardSticker,
-    talk: battle.talk ?? null,
-    sparkle,
-    fluteAssist: fluteAssistView(world, state, battle, critter),
+    lastGrade: battle.lastGrade, rewardSticker: battle.rewardSticker, talk: battle.talk ?? null,
+    sparkle, fluteAssist: fluteAssistView(world, state, battle, critter),
     burstSoften: battle.burstSoften ?? 0,
     lassoAssist: lassoAssistView(world, state, battle, critter),
-    lassoSteady: battle.lassoSteady === true,
-    treatTray,
-    skillTray,
-    activeSkill,
+    lassoSteady: battle.lassoSteady === true, treatTray, skillTray, activeSkill, partyVitals,
+    allyTargetTray,
     ...(battle.encore === undefined
-      ? {}
-      : { encore: { bossId: battle.encore.bossId, modifiers: battle.encore.modifiers } }),
-    foes: foeViews,
-    targetIndex,
-    formationId: battle.formationId ?? null,
-    intent,
-    bossPhase2,
-    firstStrike: battle.firstStrike ?? null,
-    statuses: activeBattleStatuses(battle.statuses),
+      ? {} : { encore: { bossId: battle.encore.bossId, modifiers: battle.encore.modifiers } }),
+    foes: foeViews, targetIndex, formationId: battle.formationId ?? null, intent, bossPhase2,
+    firstStrike: battle.firstStrike ?? null, statuses: activeBattleStatuses(battle.statuses),
     activeBadges: equippedBadgeIds(world, state),
   };
 }

@@ -1556,10 +1556,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   `--z-hud`, `max-width: 158px` on phone `< 1000px`, `width: 188px` on desktop
   `>= 1000px`, and `min-height: 44px; justify-content: center` under
   `:root[data-touch="on"]`, Milestone 251 / Track E19AC) shows Fae's persistent
-  Life leaves + `Lv N` pill and Magic (`MP`)
-  stars (`data-life`, `data-magic`, `data-low-life="on"|"off"`; clicking/tapping
-  opens the Journal). When `isLowOverworldLife(life, lifeMax)` is true
-  (`lifeMax > 1 && life <= 1`, Milestone 253), `.overworld-vitals` sets
+  Life leaves + `Lv N` pill, Energy (`EN`) amber bolts, and Magic (`MP`)
+  stars (`data-life`, `data-energy`, `data-magic`, `data-low-life="on"|"off"`;
+  clicking/tapping opens the Journal). When `isLowOverworldLife(life, lifeMax)`
+  is true (`lifeMax > 1 && life <= 1`, Milestone 253), `.overworld-vitals` sets
   `data-low-life="on"` for a warm coral-rose (`#e87d7d`) outline glow and slow
   remaining-leaf pulse (`@keyframes overworld-low-life-pulse`, collapsing to a
   static coral-rose outline under `@media (prefers-reduced-motion: reduce)` and
@@ -1568,17 +1568,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   non-harness areas (and during battles), `GameView`'s dev tick readout
   (`this.label`) centers along the top edge (`y = 4`) so it stays clear of
   `.overworld-vitals`. Resting at any pure `REST_SPOTS` bench, chair, or rug
-  (`src/core/rest.ts`) with depleted vitals restores full Life & Magic, emits a
-  `rest-heal` event, plays the bespoke `"rest-heal"` foley with a `"celebrate"`
-  haptic (Milestone 253), and shows a transient 2200 ms
+  (`src/core/rest.ts`) with depleted vitals restores full party Health, Energy,
+  and Magic, emits a `rest-heal` event, plays the bespoke `"rest-heal"` foley
+  with a `"celebrate"` haptic (Milestone 253), and shows a transient 2200 ms
   `.overworld-heal-toast` (`role="status"`, `aria-live="polite"`,
   `aria-atomic="true"`, Milestone 251 / Track E19AC) directly below
-  `.overworld-vitals` (defensively
-  suppressed in `src/ui/overworld-vitals.css` alongside `.overworld-vitals`
-  under `photo="on"` and all 12 `data-*="open"` modal/overlay flags: `title`,
-  `credits`, `battle`, `defeat`, `cutscene`, `journal`, `arcade`, `shrine`,
-  `decor`, `workbench`, `flute-wheel`, and `travel-vignette`, Milestone 250 /
-  Track E19AB, as well as on harness reset).
+  `.overworld-vitals` (defensively suppressed in `src/ui/overworld-vitals.css`
+  alongside `.overworld-vitals` under `photo="on"` and all 12 `data-*="open"`
+  modal/overlay flags: `title`, `credits`, `battle`, `defeat`, `cutscene`,
+  `journal`, `arcade`, `shrine`, `decor`, `workbench`, `flute-wheel`, and
+  `travel-vignette`, Milestone 250 / Track E19AB, as well as on harness reset).
 - Texture budget: at most 96 MB of decoded textures per loaded area (UI
   excluded) and no single texture over 2048x2048. Every Pixi spritesheet and
   ground tile loads with `autoGenerateMipmaps: true`. One `AreaView`
@@ -4381,13 +4380,20 @@ trunks keep its two exits.
   Juggle (pinecones; calm 30, great 15, good 5, rest 2 on every critter). Each
   plays its own check (Milestone 40): Play the ring (Maddie's pounce), Cast a
   charge (Sue winds up and throws her bobber), Juggle a beat chain. Battle
-  turns rotate through `battleTurnRoster(world, state)` (`Fae`, then fighting
-  party members in canonical order via `battle.actorIndex`, resetting to `0` on
-  `intro -> command`, after a turn-0 caught burst, and during Talk mode). Each
-  turn's menu shows only the active member's signature move (`Soothe` for Fae,
-  or `Cast`/`Juggle`/`Play` for a party member), `Recover` (`+N · 2 MP`, switching
-  to zero-MP `Breathe` `+1 MP` when MP `< 2`), `Snack`,
-  and `Run` (when `critter.canRun`).
+  turns rotate through standing members of `battleTurnRoster(world, state)`
+  (`Fae`, then fighting party members in canonical order via `battle.actorIndex`,
+  skipping any member at `0` HP who is Resting, and resetting to the first
+  standing actor on `intro -> command`, after a turn-0 caught burst, and during
+  Talk mode). Each turn's menu shows only the active member's signature move
+  (`Soothe` for Fae, or `Cast`/`Juggle`/`Play` for a party member), `Recover`
+  (`+N · 2 MP`, switching to zero-MP `Breathe` `+1 MP · +2 EN` when the active
+  actor's MP `< 2`), `Snack`, and `Run` (when `critter.canRun`). The top-left
+  battle meter (`.battle-energy`, `src/ui/battle-meters.ts`) displays the active
+  actor's name and level (`FAE Lv N`, `SUE Lv N`, etc.) over Health leaves,
+  Energy (`EN`) bolts (`data-energy`), and Magic (`MP`) stars (`data-magic`),
+  while each desktop `.battle-portrait` medallion shows ultra-compact per-member
+  `HP`/`EN`/`MP` badges (`data-life`, `data-energy`, `data-magic`,
+  `data-resting`) and gently dims with a `Resting` badge at `0` HP.
 - Content: `content/critters/*.json` (validated by the loader) supplies every
   battle number and line: the touch radius, calm and energy maxima, the
   `coins` it pays when calmed (8 for ordinary critters, 25 for the gull and
@@ -4487,60 +4493,91 @@ trunks keep its two exits.
   builds the active actor's menu (`activeBattleActor(world, state)`): their
   signature command (`soothe` for Fae; `cast`, `juggle`, or `play` for a party
   member), `recover` (`commands.recover.label`, `"+N · 2 MP"` where `N` scales as
-  `recover.energy + max(0, stats.magic - 1)` from `recoverHealAmount`, switching
-  to zero-MP `Breathe` `"+1 MP"` whenever `currentMagic < recoverMagicCost`),
-  `snack`, and `run` (when `critter.canRun`). On
+  `recover.energy + max(0, stats.magic - 1)` from `recoverHealAmountForMember`,
+  switching to zero-MP `Breathe` `"+1 MP · +2 EN"` whenever the active actor's
+  Magic `< recoverMagicCost`), `snack`, and `run` (when `critter.canRun`). On
   entering a command menu, `selected` defaults to the first enabled command
   (`firstEnabledCommand`) so the cursor never starts on a resting move. Up/down
   edges skip disabled commands; confirm or a touch `choose` picks. Choosing
-  `recover` with enough MP spends `recover.magicCost` (`2`) MP and restores
-  `recoverHealAmount(world, state)` leaves (plus any active `snackHealBonus`,
-  clamped to level-scaled `maxLife`), or when MP `< 2` runs `Breathe` (`+1 MP`,
-  clamped to `maxMagic`), ticks `battle.rest`, clears any rest cooldown on the
-  active member's own command, sets `battle.command = "recover"`, and enters
-  `"result"` with a character-specific breath/stretch line. The chosen command
-  id (`soothe`, `recover`, or a friend's id) is stored in `battle.command`.
-  `battle.rest` maps each friend's command id to the turns it still rests
-  (missing means ready): choosing a friend's command sets its rest to the
-  critter's content `rest` for it, and every command choice (Soothe, Recover,
-  Snack, or a friend's) takes one turn off every other resting friend. A
-  resting command is disabled with its member's `resting` detail. Snack spends
-  one of Fae's `snacks` (gone for good, whatever happens next), restores both
-  Life (`critter.commands.snack.energy`, `2`) and Magic (`commands.snack.magic`,
-  `1`) while adding calm, shows her
-  combined snack and specialty treat count (`×N`), and is disabled at zero.
-  Specialty treats (`content/treats.json`) likewise restore both Life (`energy`)
-  and Magic (`magic`, defaulting to `1` via `treatMagicValue`: `1` for orchard
-  apple/fish cracker/sea-salt taffy, `2` for berry cone/cocoa sundae/maple
-  brittle, `4` for Golden Sunberry).
-- Persistent RPG Life & Magic (`src/core/vitals.ts`, `src/core/rest.ts`):
-  `maxLife(world, state)` uses Fae's level-scaled `stats.life` (5 at level 1, +1
-  every 3 levels) as runtime `battleView.energyMax` (superseding per-critter
-  `critter.energyMax`), and `maxMagic(world, state)` uses `magicPoolForLevel`
-  (`mpBase: 4`, `+1` every `mpEvery: 2` levels). `startBattle` (and multi-foe
-  `buildFormationBattle`) initializes `battle.energy` from persistent
-  `currentLife(world, state)`, and winning or running from battle persists
-  remaining Life (`energy`) and Magic into `state.life?` / `state.magic?`
-  (omitted when full). Fae leveling up, fainting (`rest` confirm or
-  `respawnAtSafeSpot`), resting at any overworld `REST_SPOTS` spot (`rest-heal`
-  event), or hitting `# heal: full` in Ink restores full Life and Magic via
-  `restoreFullVitals`.
-- Specialty Treats & Battle Treat Tray (`content/treats.json`): when Fae carries
-  zero specialty treats, choosing `Snack` spends a plain snack immediately as
-  before. When Fae carries one or more specialty treats (`totalTreatCount > 0`),
-  choosing `Snack` opens the die-cut Battle Treat Tray (`battle.treatMenu`,
-  `battleView.treatTray`, `.battle-treat-tray`) inside the command menu slot,
-  listing Plain Snack (if `snacks > 0`), each carried specialty treat in
-  catalogue order, and `Back`. Up/down wraps the tray selection; Cancel (`X` /
-  Escape, without firing Together!) or `Back` closes the tray without spending
-  a turn; confirm or click/tap picks. Once Fae owns a critter's sticker in her
+  `recover` with enough MP opens the Ally Target Picker when `roster.length > 1`
+  (or targets Fae directly when solo): targeting one ally spends `recoverMagicCost`
+  (`2`) MP and restores `recoverHealAmountForMember` leaves (plus `snackHealBonus`,
+  reviving a `0`-HP Resting ally); targeting `All Party` spends
+  `recoverAllMagicCost` (`3`) MP (disabled when actor MP `< 3`) and restores
+  `recoverAllHealAmount` (`max(1, ceil(singleHeal * 0.65))`) leaves to every
+  roster member (also reviving `0`-HP allies). When MP `< 2`, `Breathe` runs
+  immediately without targeting, restoring `+1 MP` and `+2 EN` to the active
+  actor. Both `Recover` and `Breathe` tick `battle.rest`, clear any rest cooldown
+  on the active member's own command, set `battle.command = "recover"`, and enter
+  `"result"`. The chosen command id (`soothe`, `recover`, or a friend's id) is
+  stored in `battle.command`. `battle.rest` maps each friend's command id to the
+  turns it still rests (missing means ready): choosing a friend's command sets
+  its rest to the critter's content `rest` for it, and every command choice
+  takes one turn off every other resting friend. A resting command is disabled
+  with its member's `resting` detail. Battle Energy (`energy`): landing a `good`
+  or `miss` on a critter-side signature move spends `1` EN (`great` spends `0`
+  EN); acting at `0` EN still executes at `75%` calm (`Math.round(gain * 0.75)`)
+  so the party never soft-locks. Bursts target the active actor's Health; when a
+  member hits `0` HP they become Resting (skipped in turn rotation, Dual Combos
+  requiring them are hidden, and they can be revived by `Recover`, `Snack`, or a
+  specialty treat), and defeat (`phase: "rest"`) triggers only when all battle
+  roster members reach `0` HP. Snack spends one of Fae's `snacks` (gone for good,
+  whatever happens next), restores Health (`critter.commands.snack.energy`, `2`),
+  Energy (`PLAIN_SNACK_STAMINA`, `2`), and Magic (`commands.snack.magic`, `1`)
+  on a single ally (or `shareAllAmount = max(1, ceil(amount * 0.5))` of each
+  vital to every roster member when targeting `All Party`) while always applying
+  full critter calm, shows her combined snack and specialty treat count (`×N`),
+  and is disabled at zero. Specialty treats (`content/treats.json`) likewise
+  restore Health (`energy`), Energy (`stamina`, defaulting to `max(2, energy)`
+  via `treatStaminaValue`), and Magic (`magic`, defaulting to `1` via
+  `treatMagicValue`: `1` for orchard apple/fish cracker/sea-salt taffy, `2` for
+  berry cone/cocoa sundae/maple brittle, `4` for Golden Sunberry) to either one
+  ally or `All Party` (`shareAllAmount` each + full critter calm).
+- Per-Character Persistent Health, Energy & Magic (`src/core/vitals.ts`,
+  `src/core/battle-vitals.ts`, `src/core/levels.ts`, `src/core/rest.ts`):
+  `content/levels.json` defines per-character `stats.members` vital curves
+  (`vitalCapsForMember`): `fae` (`life 5/+3`, `energy 5/+3`, `mp 4/+2`),
+  `maddie` (`life 4/+3`, `energy 6/+2`, `mp 2/+4`), `sue` (`life 5/+3`,
+  `energy 4/+3`, `mp 5/+2`), and `jordan` (`life 6/+2`, `energy 6/+3`,
+  `mp 3/+3`). Flute-only companions never store vitals. Depleted vitals persist
+  omit-when-full on `State.{life?, energy?, magic?}` for Fae and
+  `PartyMember.{life?, energy?, magic?}` for fighting friends (preserved across
+  door transitions by `spawnParty`, validated in Save v11 as integers `0..99`).
+  `startBattle` and `buildFormationBattle` initialize `battle.partyVitals` from
+  persistent vitals (clamping Fae to `1` HP if all were somehow `0`; Encore
+  battles start full and leave overworld vitals untouched on exit). Winning or
+  running persists every battle member's remaining Health (clamping `0`-HP
+  members to `1`), Energy, and Magic back to state; leveling up restores only
+  the leveled member's full vitals (`restoreMemberFullVitals`); fainting (`rest`
+  confirm or `respawnAtSafeSpot`), resting at any overworld `REST_SPOTS` spot
+  (`rest-heal` event), or hitting `# heal: full` in Ink restores full vitals for
+  the whole party via `restoreFullVitals`.
+- Specialty Treats, Battle Treat Tray & Ally Target Picker (`content/treats.json`,
+  `src/ui/battle-command-menu.ts`): when Fae carries zero specialty treats,
+  choosing `Snack` opens the Ally Target Picker if `roster.length > 1` (or uses
+  a plain snack immediately when solo). When Fae carries one or more specialty
+  treats (`totalTreatCount > 0`), choosing `Snack` opens the die-cut Battle
+  Treat Tray (`battle.treatMenu`, `battleView.treatTray`, `.battle-treat-tray`)
+  inside the command menu slot, listing Plain Snack (if `snacks > 0`), each
+  carried specialty treat in catalogue order, and `Back`. Picking a snack or
+  treat with `roster.length > 1` (or picking `Recover` with MP `>= 2` and
+  `roster.length > 1`) opens the Ally Target Picker (`battle.allyTarget`,
+  `battleView.allyTargetTray`, `.battle-ally-target-tray` with
+  `data-ally-target-tray="open"` and `data-ally-target="<id>"` options,
+  defaulting cursor to the member with the lowest HP ratio and `>= 44 px` touch
+  targets under `data-touch="on"`), listing each battle member (with `HP X/Y` or
+  `Resting`), `All Party` (disabled when Recover MP `< 3`), and `Back`. Up/down
+  skips disabled targets; Cancel (`X`/Escape) or `Back` returns to the Treat Tray
+  (when opened from a treat/snack with treats) or command menu without spending a
+  turn; confirm or click/tap picks. Once Fae owns a critter's sticker in her
   album, any carried treat listing that critter's species displays a coral-cream
   heart `Fav!` badge (inline SVG). Using a specialty treat decrements its count
   (dropping the key at zero and omitting `state.treats` when empty), restores
-  `treat.energy` leaves, adds `treat.favouriteCalm` (if the critter's species is
-  a favourite) or `treat.calm` calm, answers a `hungry` feeling or pops a
-  `hungry` wind-up bubble for the feeling bonus, ticks resting friends, and
-  shows `treat.favouriteLine` or `treat.useLine`.
+  Health/Energy/Magic to the chosen target (`individual` or `all`), adds
+  `treat.favouriteCalm` (if the critter's species is a favourite) or `treat.calm`
+  calm, answers a `hungry` feeling or pops a `hungry` wind-up bubble for the
+  feeling bonus, ticks resting friends, and shows `treat.favouriteLine` or
+  `treat.useLine`.
 - Checks (Milestone 40): every Fae-side command (side `critter`) and every
   burst (side `fae`) plays a check, `battle.check` (the phase is `check`): a
   copy of its spec plus its own progress. It stays as it ended, with its
@@ -4705,8 +4742,9 @@ trunks keep its two exits.
  except a miss always costs at least one leaf. Great timing costs zero.
   `levels.json` stores cumulative XP thresholds through level 99 (level 2 is
   20 XP, level 5 is 339 XP, level 10 is 2,200 XP), command Power and Magic,
-  Life (5 at level 1, +1 every 3 levels), Magic pool (`mpBase: 4`, `+1` every
-  `mpEvery: 2` levels), and Guard (1 every 5 levels).
+  default and per-character `stats.members` Health (`lifeBase`/`lifeEvery`),
+  Energy (`energyBase`/`energyEvery`), and Magic (`mpBase`/`mpEvery`) curves
+  for `fae`, `maddie`, `sue`, and `jordan`, plus Guard (1 every 5 levels).
 - Check numbers (Milestone 40): Soothe and Maddie's Play are rings of 60
   ticks, target 39, windows 5 and 11. Soothe stays the ring (owner,
   2026-10-17), not the no-timing Pet the battle ideas proposed. Sue's Cast is a charge: wait 180, max
@@ -6986,28 +7024,35 @@ trunks keep its two exits.
   narrow widths, the supplies wrap beneath NOTES so every control remains
   inside the page without overlapping its neighbors.
 - Directly below `.journal-notes-head` sits the interactive Vitals & Camp bar
-  (`.journal-camp`, hidden when `view.vitals` is absent): compact `Life X/Y`
+  (`.journal-camp`, hidden when `view.vitals` is absent): when more than one
+  battle party member is present, a touch-safe target selector strip
+  (`.journal-camp-targets`, `data-camp-target="<id>"` per member plus
+  `data-camp-target="all"`, `>= 44 px` height under `data-touch="on"`) lets the
+  player inspect and target any individual ally or `All`; compact `Life X/Y`
   (`.journal-camp-life`, `data-life`, and `data-low-life="on"|"off"` via
   `isLowOverworldLife` for a static coral-rose `#b84a4a` border / `#fde6e2`
-  tint caution cue, Milestone 259 / Track E19AF) and `Magic A/B` (`.journal-camp-magic`,
-  `data-magic`) pills beside `Recover` (`data-camp="recover"`,
-  `castOverworldRecover`) and `Snack` (`data-camp="snack"`, `useOverworldSnack`)
-  sticker buttons plus an inline `.journal-camp-status` live region (cleared on
-  Journal close). Each carried specialty treat pill in `.journal-treats-strip`
-  is also an interactive `<button class="journal-treat-pill">`
-  (`useOverworldTreat`, disabled when both Life and Magic are full), with
-  `:root[data-touch="on"]` enforcing `min-height: 44px; padding: 6px 12px` on
-  both `.journal-camp-btn` and `.journal-treat-pill` after `@media (max-height:
+  tint caution cue, Milestone 259 / Track E19AF), `Energy A/B`
+  (`.journal-camp-energy`, `data-energy`), and `Magic C/D` (`.journal-camp-magic`,
+  `data-magic`) pills sit beside `Recover`/`Recover All` (`data-camp="recover"`,
+  `castOverworldRecover`) and `Snack`/`Share Snack` (`data-camp="snack"`,
+  `useOverworldSnack`) sticker buttons plus an inline `.journal-camp-status`
+  live region (cleared on Journal close). Each carried specialty treat pill in
+  `.journal-treats-strip` is also an interactive `<button class="journal-treat-pill">`
+  (`useOverworldTreat`, disabled when the selected target has full Health,
+  Energy, and Magic), with `:root[data-touch="on"]` enforcing
+  `min-height: 44px; padding: 6px 12px` on `.journal-camp-target`,
+  `.journal-camp-btn`, and `.journal-treat-pill` after `@media (max-height:
   500px)` for iOS touch parity while leaving desktop layouts unchanged
-  (Milestone 251 / Track E19AC); visible
-  enabled camp/treat buttons, inspectable sticker/prize/fish/keepsake slots,
-  `button.journal-gems`, `button.journal-bestiary-banner`,
-  `button.journal-ribbons-banner`, and `button.journal-pins-banner` share
-  `JOURNAL_NOTES_HORIZONTAL_SELECTOR` for horizontal arrow-key
-  (`ArrowLeft`/`ArrowRight`) and gamepad focus cycling on the Notes spread
-  (`src/ui/journal-nav.ts`, `src/shell/input-shortcuts.ts`, Milestones 262–263 /
-  Tracks E19AG–E19AH) without flipping to `MAP` or disturbing Notes vertical
-  scrolling.
+  (Milestone 251 / Track E19AC); visible enabled target/camp/treat buttons,
+  inspectable sticker/prize/fish/keepsake slots, `button.journal-gems`,
+  `button.journal-bestiary-banner`, `button.journal-ribbons-banner`, and
+  `button.journal-pins-banner` share `JOURNAL_NOTES_HORIZONTAL_SELECTOR` for
+  horizontal arrow-key (`ArrowLeft`/`ArrowRight`) and gamepad focus cycling on
+  the Notes spread (`src/ui/journal-nav.ts`, `src/shell/input-shortcuts.ts`,
+  Milestones 262–263 / Tracks E19AG–E19AH) without flipping to `MAP` or
+  disturbing Notes vertical scrolling. In `.journal-members`, each battle party
+  card shows its live `HP X/Y · EN A/B · MP C/D` line (`.journal-member-vitals`)
+  alongside level, XP, Power/Magic stats, and learned skill chips.
 - A cream JOURNAL label sits on the top edge and a close sticker (at least
   44 px) in the top-right corner; the close button is how touch players leave.
 - Bookmark tabs (at least 44 px, stacked in a non-overlapping flex column clear
@@ -7592,8 +7637,9 @@ trunks keep its two exits.
   choices), the party, stickers, the set pieces' moods, this visit's recurring
   critters, the calm counts, the lantern, coins and snacks, optional specialty
   `treats` (omitted when empty; validated when present as a record of valid
-  treat ids with integer counts `1..99`), optional persistent `life` and `magic`
-  (omitted when at full level-scaled max so full-vital saves remain
+  treat ids with integer counts `1..99`), optional persistent `life`, `energy`,
+  and `magic` on `State` plus per-member `life`, `energy`, and `magic` on
+  `PartyMember` (omitted when at full level-scaled max so full-vital saves remain
   bit-identical; validated when present as integers `0..99`), optional `badges`
   and `equippedBadges` (omitted when empty so unequipped saves & replays stay
   bit-identical; validated as unique kebab-case IDs with `equippedBadges` a

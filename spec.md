@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 287)
+Last updated: 2026-11-28 (Milestone 288)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3988,7 +3988,10 @@ trunks keep its two exits.
   and Slot 3 (**Starlight Butter** `#f5dc82`). Each occupied card shows an
   area watercolor swatch tinted by land accent, current location name,
   deduplicated land/timestamp subtitle, up to 4 circular die-cut mini party
-  portraits (`Fae` + `Maddie`/`Sue`/`Jordan` from `PORTRAITS_ATLAS`),
+  portraits (`Fae` + `Maddie`/`Sue`/`Jordan` from `PORTRAITS_ATLAS`, calling
+  `speakerPortrait(id, summary.crown !== "none" ? "happy" : "neutral")` in
+  `src/shell/title-flow.ts` so crowned Valley Explorer / Valley Legend
+  bookmarks beam `"happy"` while standard saves stay `"neutral"`, Milestone 283),
   Stickers/Gems/Ribbons counter pills, a golden crowned `100% Valley Explorer`
   or `16/16 Valley Legend` banner when complete, and `>= 44x44 px` `Play`,
   `Copy`, and `Erase` buttons (`Start Fresh Here` on empty cards). `Copy` and
@@ -5232,12 +5235,20 @@ trunks keep its two exits.
   baselines stay unchanged). Beside ENERGY on desktop viewports (`>= 960 px`,
   hidden on compact phone screens `< 960 px`) sits `.battle-portraits`, a row
   of 42 px circular die-cut party medallions (`src/ui/battle-portraits.ts`,
-  Milestone 90) for Fae and each active fighting party member (excluding flute
-  friends), reusing cached bust crops (`speakerPortraitSource` +
-  `cropPortraitFrame`) with mood rings and zero-text inline SVG corner badges
-  for `cozy`, `eager`, `cheering`, `flustered`, and `radiant` (with
-  reduced-motion guards). Like the feelings cloud, `.battle-actions-left`
-  steps aside
+  Milestone 90; upgraded to live 5-expression watercolor bust reactivity in
+  Milestone 283) for Fae and each active fighting party member (excluding flute
+  friends). `evaluateBattlePortraits` maps all 5 live party moods through pure
+  `battleMoodToExpression(mood)` (`cozy -> neutral`, `eager -> determined`,
+  `cheering -> happy`, `radiant -> happy`, `flustered -> worried`) into
+  `speakerPortrait(id, expression)` (`BattleHudViewParams.speakerPortrait` in
+  `src/shell/view-models.ts`, resolving `PORTRAITS_ATLAS` bust crops via
+  `speakerPortraitSource` + `cropPortraitFrame`) so Fae, Maddie, Sue, and
+  Jordan's medallions express focused `determined` faces on their active
+  turn/timing check, joyful `happy` faces on `"great"` hits / `Together!` /
+  victory, and `worried` faces on burst damage or low life, paired with mood
+  rings and zero-text inline SVG corner badges for `cozy`, `eager`, `cheering`,
+  `flustered`, and `radiant` (with reduced-motion guards). Like the feelings
+  cloud, `.battle-actions-left` steps aside
   during active checks and burst results (`phase === "check"` or
   `"burstResult"`) so check overlays such as Lean's balance track stay
   completely clear on notched phones. The HUD hides during the reward.

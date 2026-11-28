@@ -11944,6 +11944,34 @@ every remaining dimension to ship-ready storybook craft:
     - `e29-showcase-title-bookmarks-1280.jpg`, `e29-showcase-overworld-playground-1280.jpg`, `e29-showcase-dialogue-1280.jpg`, `e29-showcase-battle-phase2-1280.jpg`, `e29-showcase-clubhouse-garden-1280.jpg`, `e29-showcase-journal-bestiary-1280.jpg`, and `e29-showcase-ending-postcard-1280.jpg`.
 - Evidence: `tests/unit/ship-signoff.test.ts`, `tests/e2e/ship-signoff.spec.ts` (`@smoke`, Chromium + WebKit), `bun tools/audit-elevation.ts --dist`, 7 `vision`-verified Release Showcase JPEGs in `art/review/`, and live iPhone 17 Simulator verification.
 - Gates: `just check`, `just build`, `bun tools/audit-elevation.ts --dist`, and Chromium + WebKit Playwright e2e across all Wave 3 & Phase 8 tracks (`e20`–`e29`, `save-bookmarks`, `release-showcase`, `release-playtest`, `title`, `title-gallery`, `journal-save`, `ending`, `accessibility`, `soundtrack`).
+
+## Milestone 288: Live 5-Expression Battle Party Portrait Reactivity (`battleMoodToExpression`) & Joyful Crowned Save-Bookmark Portraits **Status:** ✅ Completed (2026-11-28)
+- Wires `evaluateBattlePortraits`'s 5 live battle moods (`cozy`, `eager`,
+  `cheering`, `radiant`, `flustered`) directly into `speakerPortrait(id,
+  expression)` so Fae, Maddie, Sue, and Jordan's Battle HUD medallions express
+  real-time painted watercolor bust emotions (`determined` on active turn/check,
+  `neutral` on bench, `happy` on great/`Together!`/victory, `worried` on burst
+  or low life) and makes crowned Valley Explorer / Valley Legend 3-Slot Save
+  Bookmarks beam `"happy"` — zero `src/core`, `src/render`, `src/main.ts`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 77 sims.
+- Live Battle Party & Save Bookmark expressions (`src/ui/battle-portraits.ts`,
+  `src/shell/view-models.ts`, `src/shell/title-flow.ts`):
+  - Exported pure `battleMoodToExpression(mood)` and passed live expressions to
+    `resolveImage(id, expression)` (`src/shell/view-models.ts < 560` lines).
+  - Updated `toCard` in `src/shell/title-flow.ts` so `summary.crown !== "none"`
+    displays `"happy"` bust portraits on crowned Save Bookmarks.
+- Vision-audited baseline sync (Chromium + WebKit):
+  - Audited pre-update vs new battle portrait medallions and synced all verified
+    battle baselines cleanly on top of `7e518dff` & `1ec3ab7c`.
+- Evidence: `tests/unit/milestone-288.test.ts`,
+  `tests/e2e/milestone-288.spec.ts` (`@smoke` Chromium + WebKit), and review
+  capture `art/review/m283-battle-expressions-1280.jpg` independently verified
+  via `vision`.
+- Gates: `ink:check`, `typecheck`, `purity`, `lint`, `qa:check` (23 packs),
+  `bun run sim` (77/77 + 8 harnesses), `just build` (`< 365 kB` max non-vendor
+  chunk), all affected battle specs + `milestone-288` (Chromium + WebKit), `5/5`
+  `save-bookmarks`, and `99/99` Chromium `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

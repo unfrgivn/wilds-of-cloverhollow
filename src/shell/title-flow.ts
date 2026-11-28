@@ -208,15 +208,18 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
   const buildBookmarksView = (open: boolean): SaveBookmarksView => {
     const activeSlot = deps.slotManager.activeSlot();
     const summaries = deps.slotManager.summaries(deps.world, deps.minigameRecords());
-    const toCard = (summary: (typeof summaries)[number]): SaveBookmarkCardView => ({
-      summary,
-      active: summary.slot === activeSlot,
-      portraits: summary.partyMemberIds.slice(0, 4).map((id) => ({
-        id,
-        name: partyMemberName(deps.world, id),
-        image: deps.speakerPortrait(id),
-      })),
-    });
+    const toCard = (summary: (typeof summaries)[number]): SaveBookmarkCardView => {
+      const expression: PortraitExpression = summary.crown !== "none" ? "happy" : "neutral";
+      return {
+        summary,
+        active: summary.slot === activeSlot,
+        portraits: summary.partyMemberIds.slice(0, 4).map((id) => ({
+          id,
+          name: partyMemberName(deps.world, id),
+          image: deps.speakerPortrait(id, expression),
+        })),
+      };
+    };
     return {
       open,
       activeSlot,

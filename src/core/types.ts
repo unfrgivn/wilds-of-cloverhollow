@@ -407,6 +407,30 @@ export type CutsceneTrigger =
       forbidsVariable?: string;
       once?: boolean;
     }
+  | {
+      kind: "after-calm";
+      area: string;
+      critter: string;
+      requiresVariable?: string;
+      forbidsVariable?: string;
+      once?: boolean;
+    }
+  | {
+      kind: "on-variable";
+      area: string;
+      variable: string;
+      requiresVariable?: string;
+      forbidsVariable?: string;
+      once?: boolean;
+    }
+  | {
+      kind: "before-knot";
+      area: string;
+      knot: string;
+      requiresVariable?: string;
+      forbidsVariable?: string;
+      once?: boolean;
+    }
   | { kind: "manual" };
 export type CutsceneScript = {
   id: string;

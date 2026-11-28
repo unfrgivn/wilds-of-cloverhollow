@@ -209,8 +209,8 @@ export function createJournalChronicle(
     tiles = activeTab === "quests" ? summary.quests.map(buildQuestCard)
       : activeTab === "clues" ? summary.clues.map(buildClueCard)
       : summary.scenes.map(buildSceneCard);
-    grid.replaceChildren(...tiles);
-    footer.classList.toggle("is-complete", headerComplete);
+    grid.replaceChildren(...tiles); footer.classList.toggle("is-complete", headerComplete);
+    const n = summary.scenesTotal;
     setText(footer, activeTab === "quests"
       ? (headerComplete ? "★ All 4 Valley Town Quests Completed!"
         : "Chat with neighbors at Bon Appetit Cafe & Rosie's Flower Cottage for Town Quests!")
@@ -220,8 +220,8 @@ export function createJournalChronicle(
           : summary.cluesFound >= summary.cluesTotal
             ? "✦ All 5 Quiet Clues gathered. Follow the trail to the Enchanted Forest!"
             : "Keep an eye out for quiet clues and sketches across Cloverhollow!")
-        : (headerComplete ? "★ All 15 Story Scenes Witnessed across Cloverhollow!"
-          : "Explore every corner of the valley to witness all 15 storybook scenes!"));
+        : (headerComplete ? `★ All ${n} Story Scenes Witnessed across Cloverhollow!`
+          : `Explore every corner of the valley to witness all ${n} storybook scenes!`));
   };
 
   const sync = (summary: StoryChronicleSummary | undefined): void => {

@@ -73,7 +73,8 @@ const MINIBOSS_CUTSCENES: ReadonlySet<string> = new Set([
 /** Maps a choreographed cutscene ID to its bespoke soundtrack theme, or null for area music. */
 export function cutsceneSoundtrackTrack(cutsceneId: string): JukeboxTrack | null {
   if (MYSTERY_CUTSCENES.has(cutsceneId)) return "mystery";
-  if (MINIBOSS_CUTSCENES.has(cutsceneId)) return "talk";
+  if (MINIBOSS_CUTSCENES.has(cutsceneId) || cutsceneId === "milo-hood-drop") return "talk";
+  if (cutsceneId.startsWith("hth-")) return "hearts";
   if (cutsceneId === "dawn-wakeup") return "morning";
   return null;
 }

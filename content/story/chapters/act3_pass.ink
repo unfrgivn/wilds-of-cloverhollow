@@ -1,5 +1,5 @@
 === jordan ===
-Whoa, watch out! That hamster's gone totally fizzy! # speaker: Jordan # expr: surprised
+Whoa, watch out! That hamster's gone totally fizzy! # speaker: Jordan # expr: surprised # cam: 1100, 700 # zoom: 1.06 # pose: shock
 It keeps pelting snowballs at hikers, mailboxes, and even our innocent, very polite snowman! # speaker: Jordan # expr: worried
 I'm Jordan, by the way. I know every switchback, shortcut, and pine tree on this mountain! # speaker: Jordan # expr: happy
 * [Let's calm it down together!]
@@ -61,8 +61,8 @@ The squiggles look like secret writing. Was the hooded kid leaving a message for
 
 === old_trail_marker ===
 {found_old_trail: -> again}
-A glowing arrow, painted on a tree! It points west, deep into the pines. # speaker: Fae
-{jordan_joined: That's the old pine trail! It goes all the way down to the Whispering Woods. # speaker: Jordan}
+A glowing arrow, painted on a tree! It points west, deep into the pines. # speaker: Fae # cam: 460, 800 # zoom: 1.08 # pose: cheer
+{jordan_joined: That's the old pine trail! It goes all the way down to the Whispering Woods. # speaker: Jordan # pose: jordan talk}
 An old trail, hidden in the snow. You can only see it with the lantern! # speaker: Fae
 ~ found_old_trail = true
 -> DONE
@@ -71,7 +71,7 @@ The glowing arrow still points west, toward the Whispering Woods. # speaker: Fae
 -> DONE
 
 === snowman ===
-A dignified snowman sporting a crisp carrot nose and a profoundly serious pebble grin. Maddie inspects the carrot suspiciously, then decides snow is beneath her paws. # speaker: Fae # expr: happy
+A dignified snowman sporting a crisp carrot nose and a profoundly serious pebble grin. Maddie inspects the carrot suspiciously, then decides snow is beneath her paws. # speaker: Fae # expr: happy # cam: 1150, 690 # zoom: 1.06
 -> DONE
 
 === cocoa_stand ===
@@ -103,12 +103,12 @@ The lodge is locked. A note says: "Back soon, gone looking for a runaway hamster
 // Once a hamster's been calmed (the one who warns of snowballs), the keeper's
 // home, and under the spell (Milestone 57).
 = back
-The lodge is locked. A note says: "Back soon, gone looking for a runaway hamster." # speaker: Fae
+The lodge is locked. A note says: "Back soon, gone looking for a runaway hamster." # speaker: Fae # cam: 1205, 535 # zoom: 1.06
 A runaway hamster? We calmed a hamster up here! # speaker: Fae
-WHOOSH! A snowball whizzes right past Fae's ear. # speaker: Fae
+WHOOSH! A snowball whizzes right past Fae's ear. # speaker: Fae # pose: shock # shake: 0.25
 ~ keeper_back = true
 Hee hee hee! NOBODY gets in MY lodge! # speaker: Lodge keeper
-It's the lodge keeper, and she's all fizzy! # speaker: Fae
+It's the lodge keeper, and she's all fizzy! # speaker: Fae # pose: shock
 -> DONE
 = fizzy
 The lodge is locked tight. The lodge keeper is out on her porch, flinging snowballs! # speaker: Fae
@@ -139,8 +139,8 @@ A dizzy penguin keeps belly-sliding loops on the north slope, past the ski lift.
 -> DONE
 
 === lodge_fire ===
-The fire crackles and pops. Fae holds her hands out to it. Toasty! # speaker: Fae
-Now THIS is peak mountain-trail hospitality. Even Maddie's whiskers are defrosting! # speaker: Jordan # expr: happy
+The fire crackles and pops. Fae holds her hands out to it. Toasty! # speaker: Fae # cam: 880, 470 # zoom: 1.06 # pose: sit
+Now THIS is peak mountain-trail hospitality. Even Maddie's whiskers are defrosting! # speaker: Jordan # expr: happy # pose: jordan sit
 -> DONE
 
 === lodge_cocoa ===
@@ -155,10 +155,10 @@ The cocoa pot is still warm. Mmm, marshmallows. # speaker: Fae
 -> DONE
 
 === lodge_guestbook ===
-The lodge's guestbook, full of happy skiers' names. # speaker: Fae
-On today's page, somebody signed in purple marker, then scribbled their name out. # speaker: Fae
+The lodge's guestbook, full of happy skiers' names. # speaker: Fae # cam: 620, 385 # zoom: 1.07
+On today's page, somebody signed in purple marker, then scribbled their name out. # speaker: Fae # expr: surprised
 There's a little paper plane doodled in the corner. # speaker: Fae
-{saw_hood: The same purple as the marker the hooded kid dropped at school... # speaker: Fae}
+{saw_hood: The same purple as the marker the hooded kid dropped at school... # speaker: Fae # expr: determined}
 -> DONE
 
 === lodge_hamster ===
@@ -245,8 +245,8 @@ The sunny red ski-lift chair sways gently beside the snowy unloading deck, ready
 ~ summit_visited = true
 {not summit_telescope_used:
     ~ summit_telescope_used = true
-    Fae wipes a dusting of snow off the gleaming brass panoramic telescope! Ten lucky lookout coins glint right in the coin tray! # speaker: Fae # gift: coins 10 # sound: chime-yellow
-    {jordan_joined: On a clear day like this, you can see the whole Cloverhollow valley from up here! # speaker: Jordan}
+    Fae wipes a dusting of snow off the gleaming brass panoramic telescope! Ten lucky lookout coins glint right in the coin tray! # speaker: Fae # gift: coins 10 # sound: chime-yellow # cam: 1015, 365 # zoom: 1.07 # pose: cheer
+    {jordan_joined: On a clear day like this, you can see the whole Cloverhollow valley from up here! # speaker: Jordan # pose: jordan cheer}
 - else:
     The gleaming brass panoramic telescope swivels smoothly along the north railing. # speaker: Fae
 }
@@ -293,9 +293,9 @@ Warm golden light glows through the frosted panes of the ski-patrol warming hut,
 === summit_cairn_glow ===
 {summit_aurora_read: -> again}
 ~ summit_aurora_read = true
-Under Jordan's blacklight lantern, shimmering lavender-and-gold runes wake across the ancient stacked summit stones! # speaker: Fae
-"ALPINE AURORA LEGEND: When the valley below is calm and kind, the mountaintop snow dances with lavender and gold light!" # speaker: Glow Note
-Whoa... and fifteen gleaming mountaintop coins sparkle inside a tiny hollow beneath the cairn! # speaker: Fae # sound: chime-red # gift: coins 15
+Under Jordan's blacklight lantern, shimmering lavender-and-gold runes wake across the ancient stacked summit stones! # speaker: Fae # cam: 530, 560 # zoom: 1.08 # pose: cheer
+"\{color:lavender\}\{wave\}ALPINE AURORA LEGEND\{/wave\}\{/color\}: When the valley below is calm and kind, the mountaintop snow dances with lavender and gold light!" # speaker: Glow Note
+Whoa... and fifteen gleaming mountaintop coins sparkle inside a tiny hollow beneath the cairn! # speaker: Fae # sound: chime-red # gift: coins 15 # pose: cheer
 -> DONE
 = again
 The glowing Alpine Aurora Legend shimmers softly across the stone cairn: "When the valley below is calm and kind, the mountaintop snow dances with lavender and gold light!" # speaker: Fae
@@ -319,11 +319,11 @@ The carved fairy swirls still shimmer softly across the stone tablet. # speaker:
 === cavern_mural ===
 ~ cavern_visited = true
 {cavern_bridge_lit: -> after}
-Whoa! In the blacklight glow, old fairy swirls light up across the stone tablet! # speaker: Fae
+Whoa! In the blacklight glow, old fairy swirls light up across the stone tablet! # speaker: Fae # cam: 420, 385 # zoom: 1.08 # pose: shock
 "Where crystal water meets the mountain stone, step in light toward the song of the Mystic Pond." # speaker: Fae
 ~ cavern_bridge_lit = true
-Three crystal stepping stones rise with a bright hum right across the turquoise stream! # speaker: Fae # sound: chime-blue
-Now we can cross to the far side of the cavern! # speaker: Fae
+Three crystal stepping stones rise with a bright hum right across the turquoise stream! # speaker: Fae # sound: chime-blue # pose: cheer
+Now we can cross to the far side of the cavern! # speaker: Fae # pose: cheer
 -> DONE
 = after
 The glowing fairy swirls hum softly along the mural, keeping the crystal stepping stones bright. # speaker: Fae
@@ -353,10 +353,10 @@ A sparkling golden star chime hangs high up in the crystal arch! # speaker: Fae
 {not has_lasso: It's way too high to reach without a rope. # speaker: Fae}
 {not has_lasso: -> DONE}
 + [Loop the lasso around the chime]
-    Fae twirls Coach Ash's lasso and loops it neatly around the star chime! # speaker: Fae
+    Fae twirls Coach Ash's lasso and loops it neatly around the star chime! # speaker: Fae # cam: 1285, 425 # zoom: 1.08 # pose: cheer
     ~ cavern_chime_rung = true
-    One gentle tug sends a clear, shimmering chime echoing all around the cavern! # speaker: Fae # sound: chime-blue
-    A shimmering star crystal and a shower of sparkling coins tumble gently onto the sand! # speaker: Fae # gift: coins 15
+    One gentle tug sends a clear, shimmering chime echoing all around the cavern! # speaker: Fae # sound: chime-blue # pose: cheer
+    A shimmering star crystal and a shower of sparkling coins tumble gently onto the sand! # speaker: Fae # gift: coins 15 # pose: party cheer
     I'll keep this star crystal safe in our clubhouse chest! # speaker: Fae
     -> DONE
 + [Leave it]
@@ -407,7 +407,7 @@ Sniffle! Every crystal cluster in this grotto is twinkling like lantern light to
 // Strict §1.2 secrecy: ZERO Milo name! Echoes the four-note countdown hum from Beat 1.
 === milo_foreshadow_pass ===
 ~ milo_beat_pass = true
-The snowy ridge falls quiet for three soft heartbeats. From behind the frosted pines drifts a shy, familiar melody... # speaker: Fae # expr: surprised # zoom: 1.08
+The snowy ridge falls quiet for three soft heartbeats. From behind the frosted pines drifts a shy, familiar melody... # speaker: Fae # expr: surprised # cam: 1150, 690 # zoom: 1.08
 A soft, shy hum drifts right through the frosted pine needles: "\{wave\}Da-da-da-DUM... da-da-da-DUM...\{/wave\}" # speaker: Fae # expr: surprised # sound: flute-blue
 Wait... freeze! That soft four-note hum! I've heard somebody hum that exact rocket-countdown tune back at school! # speaker: Fae # expr: surprised # pose: shock
 {jordan_joined: Look right there by the pine trunks! Small sneaker tracks paused beside the lodge window, like they wanted to warm up, then bolted! # speaker: Jordan # expr: worried}

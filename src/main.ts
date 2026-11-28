@@ -697,7 +697,8 @@ async function boot(): Promise<void> {
     const previous = state;
     const stepped = step(content.world, state, input, {
       gentleTiming: gameSettings.gentleTiming(), textSpeed: gameSettings.textSpeed(),
-      weatherMode: getCozyWeatherMode(), bossSignatureChecks: !paused && !harnessStepping,
+      weatherMode: getCozyWeatherMode(),
+      bossSignatureChecks: !paused && !harnessStepping, cutscenes: !paused && !harnessStepping,
     });
     state = stepped.state;
     view.observeNpcTick(state);

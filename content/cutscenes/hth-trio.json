@@ -1,0 +1,165 @@
+{
+  "id": "hth-trio",
+  "area": "clubhouse",
+  "trigger": {
+    "kind": "before-knot",
+    "area": "clubhouse",
+    "knot": "h2h_clubhouse_trio",
+    "requiresVariable": "clubhouse_claimed",
+    "forbidsVariable": "h2h_clubhouse_trio_done",
+    "once": true
+  },
+  "steps": [
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "cameraPan",
+          "to": {
+            "x": 410,
+            "y": 515
+          },
+          "ticks": 26,
+          "zoom": 1.09
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-yellow"
+        },
+        {
+          "type": "moveActor",
+          "actor": "fae",
+          "to": {
+            "x": 355,
+            "y": 520
+          },
+          "speed": 4.2,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:sue",
+          "to": {
+            "x": 415,
+            "y": 495
+          },
+          "speed": 4.2,
+          "facing": "down"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:jordan",
+          "to": {
+            "x": 455,
+            "y": 530
+          },
+          "speed": 4.2,
+          "facing": "left"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:maddie",
+          "to": {
+            "x": 400,
+            "y": 535
+          },
+          "speed": 4.2,
+          "facing": "up"
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:sue",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:jordan",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "sit"
+        },
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "heart",
+          "ticks": 24
+        },
+        {
+          "type": "emote",
+          "actor": "party:sue",
+          "kind": "note",
+          "ticks": 24
+        },
+        {
+          "type": "emote",
+          "actor": "party:jordan",
+          "kind": "sparkle",
+          "ticks": 24
+        }
+      ]
+    },
+    {
+      "type": "sayKnot",
+      "knot": "h2h_clubhouse_trio"
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "cheer",
+          "ticks": 26,
+          "effect": "sparkle-burst"
+        },
+        {
+          "type": "pose",
+          "actor": "party:sue",
+          "pose": "cheer",
+          "ticks": 26
+        },
+        {
+          "type": "pose",
+          "actor": "party:jordan",
+          "pose": "cheer",
+          "ticks": 26
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "cheer",
+          "ticks": 26
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-red"
+        }
+      ]
+    },
+    {
+      "type": "setFlag",
+      "flag": "hth_trio_seen",
+      "value": true,
+      "scope": "cutscene"
+    },
+    {
+      "type": "cameraPan",
+      "to": "fae",
+      "ticks": 22,
+      "zoom": 1
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "id": "milo-hood-drop",
+  "area": "enchanted",
+  "trigger": {
+    "kind": "after-calm",
+    "area": "enchanted",
+    "critter": "hooded-kid",
+    "forbidsVariable": "milo_revealed",
+    "once": true
+  },
+  "steps": [
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "cameraPan",
+          "to": {
+            "x": 1085,
+            "y": 725
+          },
+          "ticks": 34,
+          "zoom": 1.1
+        },
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "idle",
+          "ticks": 20,
+          "effect": "purple-puff"
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-blue"
+        },
+        {
+          "type": "moveActor",
+          "actor": "npc:fairy-lavender",
+          "to": {
+            "x": 870,
+            "y": 665
+          },
+          "speed": 4.2,
+          "facing": "right"
+        },
+        {
+          "type": "emote",
+          "actor": "npc:fairy-lavender",
+          "kind": "sparkle",
+          "ticks": 36
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "moveActor",
+          "actor": "fae",
+          "to": {
+            "x": 1020,
+            "y": 742
+          },
+          "speed": 4.5,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:maddie",
+          "to": {
+            "x": 1082,
+            "y": 762
+          },
+          "speed": 4.5,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:sue",
+          "to": {
+            "x": 965,
+            "y": 818
+          },
+          "speed": 4.5,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:jordan",
+          "to": {
+            "x": 925,
+            "y": 725
+          },
+          "speed": 4.5,
+          "facing": "right"
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "heart",
+          "ticks": 28
+        },
+        {
+          "type": "emote",
+          "actor": "party:maddie",
+          "kind": "sparkle",
+          "ticks": 28
+        },
+        {
+          "type": "wait",
+          "ticks": 18
+        }
+      ]
+    },
+    {
+      "type": "sayKnot",
+      "knot": "milo_calm"
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "propState",
+          "propId": "tree-scribbles",
+          "state": "calm"
+        },
+        {
+          "type": "propState",
+          "propId": "pond-fizz",
+          "state": "calm"
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-yellow"
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-green"
+        },
+        {
+          "type": "cameraPan",
+          "to": {
+            "x": 1060,
+            "y": 700
+          },
+          "ticks": 30,
+          "zoom": 1.04
+        },
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "cheer",
+          "ticks": 30,
+          "effect": "sparkle-burst"
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "hop",
+          "ticks": 28
+        },
+        {
+          "type": "emote",
+          "actor": "party:maddie",
+          "kind": "heart",
+          "ticks": 30
+        },
+        {
+          "type": "pose",
+          "actor": "party:sue",
+          "pose": "cheer",
+          "ticks": 30
+        },
+        {
+          "type": "emote",
+          "actor": "party:sue",
+          "kind": "heart",
+          "ticks": 30
+        },
+        {
+          "type": "pose",
+          "actor": "party:jordan",
+          "pose": "cheer",
+          "ticks": 30
+        },
+        {
+          "type": "emote",
+          "actor": "party:jordan",
+          "kind": "sparkle",
+          "ticks": 30
+        },
+        {
+          "type": "emote",
+          "actor": "npc:fairy-lavender",
+          "kind": "sparkle",
+          "ticks": 30
+        }
+      ]
+    },
+    {
+      "type": "setFlag",
+      "flag": "milo_hood_drop_seen",
+      "value": true,
+      "scope": "cutscene"
+    },
+    {
+      "type": "cameraPan",
+      "to": "fae",
+      "ticks": 26,
+      "zoom": 1
+    }
+  ]
+}

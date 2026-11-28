@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 264)
+Last updated: 2026-11-28 (Milestone 265)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -201,17 +201,26 @@ ios/            Capacitor iOS project (from Milestone 4).
   scope), `spawnTempActor`, `despawnTempActor`, and `propState`. Holding Cancel
   for `CUTSCENE_SKIP_HOLD_TICKS = 30` ticks deterministically fast-forwards
   remaining choreography (pausing cleanly at any unplayed `sayKnot` recruitment
-  beat). Automatic triggers (`area-enter` and `after-knot`) are opt-in via
-  `StepOptions.cutscenes = true` (default `false`), preserving bit-identical
-  replays across all 74 existing sims and 23 QA packs. Ships 15 validated
-  story cutscenes: 4 core chapter beats (`dawn-wakeup`, `plaza-hood-sighting`,
-  `sue-bay-intro`, `jordan-pass-intro`, Milestone 186), 5 Milo foreshadowing
-  beats (`milo-school-sketch`, `milo-plaza-raccoon`, `milo-bay-wrapper`,
-  `milo-pass-melody`, `milo-loft-sketch`, Milestone 239 / Track E10), and 6
-  empathetic mini-boss pre-battle stress vignettes (`miniboss-mrs-flurry`,
-  `miniboss-ms-rowan`, `miniboss-mr-bell`, `miniboss-ms-coral`,
-  `miniboss-mr-pip`, `miniboss-chef-mateo`, Milestone 239 / Track E10),
-  rendered with y-sorted temporary actors, animated NPC
+  beat). Automatic triggers (`area-enter`, `after-knot`, `after-calm`,
+  `on-variable`, and `before-knot`) are opt-in via `StepOptions.cutscenes = true`
+  (default `false`); `src/main.ts` passes `cutscenes: !paused && !harnessStepping`
+  during live gameplay (Milestone 265 / Track E20), preserving bit-identical
+  replays across all 77 recorded sims, 23 QA packs, and paused harness steps.
+  Ships 23 validated story cutscenes: 4 core chapter beats (`dawn-wakeup`,
+  `plaza-hood-sighting`, `sue-bay-intro`, `jordan-pass-intro`, Milestone 186),
+  5 Milo foreshadowing beats (`milo-school-sketch`, `milo-plaza-raccoon`,
+  `milo-bay-wrapper`, `milo-pass-melody`, `milo-loft-sketch`, Milestone 239 /
+  Track E10), 6 empathetic mini-boss pre-battle stress vignettes
+  (`miniboss-mrs-flurry`, `miniboss-ms-rowan`, `miniboss-mr-bell`,
+  `miniboss-ms-coral`, `miniboss-mr-pip`, `miniboss-chef-mateo`, Milestone 239 /
+  Track E10), the Milo Hood-Drop Climax (`milo-hood-drop`, `after-calm` on
+  `hooded-kid` in `enchanted`), the 3-Tool Enchanted Forest Seal Ritual
+  (`forest-seal-ritual`, `on-variable` `seal_open` in `mist` reconciling
+  `mist_seal` and `mist.json`'s spatial `mist-forest-seal` puzzle via
+  `forest_seal_ritual_beat`), and all 6 Party Heart-to-Hearts (`hth-maddie`,
+  `hth-sue`, `hth-jordan`, `hth-sue-jordan`, `hth-trio`, `hth-sanctuary`,
+  `before-knot` triggers rewinding pre-dialogue Ink cleanly, Milestone 265 /
+  Track E20), rendered with y-sorted temporary actors, animated NPC
   walk overrides, watercolor burst particles, emote bubbles, and opaque 24 px
   warm paper-edged cinema letterbox bars (snapping cleanly under Reduced Motion
   with zoom locked to `1`). While `html[data-cutscene="open"]` is active,
@@ -682,17 +691,20 @@ ios/            Capacitor iOS project (from Milestone 4).
   16-bar 5-voice hushed chamber mystery across `celesta`, `harp`, `flute`, `pad`,
   and `bass`, Milestone 241), `morning` ("Waking Up", during the morning and
   credits finale and `dawn-wakeup`), and `silent` ("Quiet", for `harness`).
-  `cutsceneSoundtrackTrack(cutsceneId)` (`src/core/music.ts`, Milestone 241)
-  scores all 15 choreographed story cutscenes while preserving each area's
+  `cutsceneSoundtrackTrack(cutsceneId)` (`src/core/music.ts`, Milestones 241 &
+  265) scores all 23 choreographed story cutscenes while preserving each area's
   natural ambience bed and ducking softly under spoken dialogue: all 6
   Purple-Hood foreshadowing cutscenes (`plaza-hood-sighting`,
   `milo-school-sketch`, `milo-plaza-raccoon`, `milo-bay-wrapper`,
   `milo-pass-melody`, `milo-loft-sketch`) play `"mystery"`, all 6 empathetic
   mini-boss stress vignettes (`miniboss-ms-coral`, `miniboss-mr-bell`,
   `miniboss-mrs-flurry`, `miniboss-ms-rowan`, `miniboss-mr-pip`,
-  `miniboss-chef-mateo`) play `"talk"`, `dawn-wakeup` plays `"morning"`, and
-  arrival intros (`sue-bay-intro`, `jordan-pass-intro`) return `null` so area
-  themes continue naturally. `jukeboxTracks` exports all 40
+  `miniboss-chef-mateo`) plus `milo-hood-drop` play `"talk"`, all 6 Party
+  Heart-to-Heart cutscenes (`hth-maddie`, `hth-sue`, `hth-jordan`,
+  `hth-sue-jordan`, `hth-trio`, `hth-sanctuary`) play `"hearts"`,
+  `dawn-wakeup` plays `"morning"`, and arrival/ritual scenes (`sue-bay-intro`,
+  `jordan-pass-intro`, `forest-seal-ritual`) return `null` so area themes
+  continue naturally. `jukeboxTracks` exports all 40
   non-silent themes in story/album order (`title`, `home`, `cafe`, `market`,
   `parlor`, `loft`, `bloom`, `morning-home`, `meadow-park`, `school`, `melody`,
   `canvas`, `bay`, `fishing`, `cottage`, `island`, `coastal-trail`,
@@ -6363,12 +6375,14 @@ trunks keep its two exits.
   `kite-chain` Rosie's Four-Tail Kite Chain, `lullaby` Toby's Three-Note Valley
   Lullaby, `valley-spice` Chef Bea's Valley Spice Trio with live step
   checklists), all 5 Purple-Hood Mystery Clues (`school-sketch`, `plaza-note`,
-  `bay-wrapper`, `pass-melody`, `loft-sketch`), and all 15 choreographed story
+  `bay-wrapper`, `pass-melody`, `loft-sketch`), and all 23 choreographed story
   scenes (`STORY_SCENE_CUTSCENE_IDS`, tracked via `state.cutscenesSeen` or
-  corresponding `milo_beat_*` / `vignette_*` Ink flags) with strict §1.2
+  corresponding `milo_beat_*` / `vignette_*` / `seal_open` / `milo_revealed` /
+  `h2h_*_done` Ink flags, Milestone 265 / Track E20) with strict §1.2
   pre-reveal secrecy (zero `"Milo"` strings anywhere in the serialized summary
-  or DOM while `milo_revealed === false`, masking the loft clue as
-  `"Neighborhood Sketch Loft"` / `"A Rocket Sketch Margin"` until revealed).
+  or DOM while `milo_revealed === false`, masking `milo-hood-drop` as
+  `"finale-hood-drop"` and the loft clue as `"Neighborhood Sketch Loft"` /
+  `"A Rocket Sketch Margin"` until revealed).
   Rendered by the hand-inked storybook **Valley Chronicle** modal
   (`src/ui/journal-chronicle.{ts,css}`, composed into `src/ui/journal-field-note.ts`
   and `src/shell/view-models.ts`), launched from `.journal-chronicle-btn`

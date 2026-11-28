@@ -35,6 +35,7 @@ export type JournalOptionsView = {
   jukebox?: JukeboxMeta;
   gentleTiming: boolean;
   keyHints: boolean;
+  wayfinderEnabled?: boolean;
   textSpeed: TextSpeed;
   reducedMotion: boolean;
   hasLantern: boolean;
@@ -55,6 +56,7 @@ export type JournalOptionsCallbacks = {
   onResetJukebox: () => void;
   onToggleGentleTiming: () => void;
   onToggleKeyHints: () => void;
+  onToggleWayfinder: () => void;
   onCycleTextSpeed: () => void;
   onToggleReducedMotion: () => void;
   onEnterPhotoMode: () => void;
@@ -71,6 +73,7 @@ export type JournalOptionsHandlers = {
   onResetJukebox: (callback: () => void) => void;
   onToggleGentleTiming: (callback: () => void) => void;
   onToggleKeyHints: (callback: () => void) => void;
+  onToggleWayfinder: (callback: () => void) => void;
   onCycleTextSpeed: (callback: () => void) => void;
   onToggleReducedMotion: (callback: () => void) => void;
   onEnterPhotoMode: (callback: () => void) => void;
@@ -90,6 +93,7 @@ export function defaultOptionsCallbacks(): JournalOptionsCallbacks {
     onResetJukebox: noop,
     onToggleGentleTiming: noop,
     onToggleKeyHints: noop,
+    onToggleWayfinder: noop,
     onCycleTextSpeed: noop,
     onToggleReducedMotion: noop,
     onEnterPhotoMode: noop,
@@ -111,6 +115,7 @@ export function bindOptionsCallbacks(
     onResetJukebox: (cb) => { callbacks.onResetJukebox = cb; },
     onToggleGentleTiming: (cb) => { callbacks.onToggleGentleTiming = cb; },
     onToggleKeyHints: (cb) => { callbacks.onToggleKeyHints = cb; },
+    onToggleWayfinder: (cb) => { callbacks.onToggleWayfinder = cb; },
     onCycleTextSpeed: (cb) => { callbacks.onCycleTextSpeed = cb; },
     onToggleReducedMotion: (cb) => { callbacks.onToggleReducedMotion = cb; },
     onEnterPhotoMode: (cb) => { callbacks.onEnterPhotoMode = cb; },
@@ -334,6 +339,10 @@ export function createJournalOptionsPage(options: {
     "Toggle gentle timing",
   );
   const optHints = makeJournalButton("journal-opt-toggle journal-opt-hints", "Toggle key hints");
+  const optWayfinder = makeJournalButton(
+    "journal-opt-toggle journal-option-wayfinder",
+    "Toggle guiding butterfly",
+  );
   const optTextSpeed = makeJournalButton(
     "journal-opt-toggle journal-option-text-speed",
     "Cycle text speed",
@@ -342,9 +351,16 @@ export function createJournalOptionsPage(options: {
     "journal-opt-toggle journal-option-reduced-motion",
     "Toggle reduced motion",
   );
+  const wayfinderRow = makeOptionRow(
+    "Guiding Butterfly",
+    "Golden butterfly & Maddie hints",
+    [optWayfinder],
+  );
+  wayfinderRow.classList.add("journal-opt-row-wide");
   playList.append(
     makeOptionRow("Gentle Timing", "Wider windows in calm-downs", [optGentle]),
     makeOptionRow("Key Hints", "Show keys while exploring", [optHints]),
+    wayfinderRow,
     makeOptionRow("Text Speed", "How fast story and battle lines appear", [optTextSpeed]),
     makeOptionRow(
       "Reduced Motion",
@@ -401,6 +417,7 @@ export function createJournalOptionsPage(options: {
   });
   optGentle.addEventListener("click", () => callbacks.onToggleGentleTiming());
   optHints.addEventListener("click", () => callbacks.onToggleKeyHints());
+  optWayfinder.addEventListener("click", () => callbacks.onToggleWayfinder());
   optTextSpeed.addEventListener("click", () => callbacks.onCycleTextSpeed());
   optReducedMotion.addEventListener("click", () => callbacks.onToggleReducedMotion());
   photoBtn.addEventListener("click", () => callbacks.onEnterPhotoMode());
@@ -447,6 +464,7 @@ export function createJournalOptionsPage(options: {
 
       syncOptionToggle(optGentle, view.gentleTiming);
       syncOptionToggle(optHints, view.keyHints);
+      syncOptionToggle(optWayfinder, view.wayfinderEnabled !== false);
       setText(optTextSpeed, textSpeedLabel(view.textSpeed));
       setAttribute(optTextSpeed, "data-speed", view.textSpeed);
       syncOptionToggle(optReducedMotion, view.reducedMotion);

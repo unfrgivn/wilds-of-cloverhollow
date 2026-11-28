@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 277)
+Last updated: 2026-11-28 (Milestone 278)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6722,7 +6722,9 @@ trunks keep its two exits.
   journal) and touch-sized (>= 44 px)
   controls for Sound Effects (on/off + volume slider), Music (on/off + volume
   slider), and Ambience (on/off); the right page (`GAMEPLAY`) shows touch-sized
-  controls for Gentle Timing, Key Hints, Text Speed (`Cozy` / `Brisk` /
+  controls for Gentle Timing, Key Hints, Guiding Butterfly (`On` / `Off`,
+  stored under `cloverhollow-wayfinder` via `src/platform/wayfinder-pref.ts`,
+  default `"on"`, Milestone 278 / Track E28), Text Speed (`Cozy` / `Brisk` /
   `Instant`), and Reduced Motion (`Off` / `On`, stored under
   `cloverhollow-settings`, upgrading legacy preferences cleanly) above a compact
   adaptive Controls reference card (`journalControlsLines` in
@@ -6744,7 +6746,9 @@ trunks keep its two exits.
   `display: none` and skipped by `isElementVisible` during keyboard/gamepad
   focus cycling. Both pages
   fit without scrolling or overlap at 667x375, 874x402, 1180x820, and 1280x720
-  (switching Gameplay into a 2x2 touch tile grid at `max-height: 500px`).
+  (arranging Gameplay into a 2-column grid with a full-width Guiding Butterfly
+  row so every toggle remains `>= 44 px` tall with zero scroll across desktop
+  and phone viewports, Milestone 278 / Track E28).
   While the Journal is open (outside Title / QA overlays), pressing `[` /
   `PageUp` or `]` / `PageDown`, or Gamepad `LB` (button 4) / `RB` (button 5),
   cycles tabs with wrap-around via `stepJournalPage` / `journal.stepPage`
@@ -6859,7 +6863,10 @@ trunks keep its two exits.
   `aria-pressed`), Flute (`F` / `RB`, shown
   once unlocked), Rainbow Lasso (`R` / `LB`, `[data-hint="lasso"]`,
   `aria-label="Throw Rainbow Lasso"`, shown beside Flute once `has_lasso` is
-  unlocked and clicking pulses the overworld lasso input, Milestone 202), Mute
+  unlocked and clicking pulses the overworld lasso input, Milestone 202), Ask
+  Maddie (`H` / `R3`, `[data-hint="ask-maddie"]`, with a hand-inked zero-`<text>`
+  golden paw-compass SVG icon, shown when Guiding Butterfly is enabled,
+  Milestone 278 / Track E28), Mute
   (`M`, syncing WCAG 4.1.2 `aria-pressed`), and Photo (`P` / `View`, `[data-hint="photo"]`,
   shown beside Mute whenever `canPhoto` is true in the free overworld outside
   Photo Mode). During battle `command` phase (outside the treat tray and touch
@@ -6882,6 +6889,43 @@ trunks keep its two exits.
   geometry.
   Both hide automatically when Key Hints is off or during touch mode,
   title, dialogue, arcade, journal, credits, or QA overlays.
+- **"Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder** (`src/core/wayfinder.ts`,
+  `src/render/guiding-butterfly.ts`, `src/platform/wayfinder-pref.ts`,
+  `src/ui/maddie-hint.ts`, `src/ui/maddie-hint.css`, Milestone 278 / Track E28):
+  a pure, hash-safe, save-safe, toggleable wayfinder (default `"on"`, persisted
+  in `cloverhollow-wayfinder`, synced to `data-wayfinder="on"|"off"`).
+  - Pure Objective Resolver & BFS Pathfinder (`src/core/wayfinder.ts`):
+    `resolveWayfinderObjective` maps live story progress across every main
+    chapter (Morning Bedroom -> Kitchen -> Plaza -> School -> Hall Pass ->
+    Meadow Park -> East Road -> Bubblegum Bay -> Pinecone Pass -> Whispering
+    Woods -> Clubhouse -> Arcade -> Classroom -> Gym -> Music Room -> Playing
+    Field -> Misty Path -> Enchanted Forest -> Sanctuary Jubilee -> remaining
+    Star Gems -> Grandpa Barnaby -> 100% Complete, plus Morning Epilogue) with
+    strict §1.2 pre-reveal Milo secrecy. `findAreaRoute` runs deterministic
+    FIFO BFS across all 35 playable areas' unlocked door triggers (`polygonCentroid`)
+    and unlocked transit links (Star-Line Bus, Ski Lift, Rowboat) while strictly
+    respecting locked triggers and degrading gracefully when unreachable or 100%
+    complete (`"Maddie purrs happily — we explored all of Cloverhollow together!"`).
+  - Guiding Golden Butterfly (`src/render/guiding-butterfly.ts`): pure
+    presentation flight layer (`layer.visible = false` when inactive so existing
+    overworld baselines stay pixel-identical). Launches from Maddie (or Fae) along
+    a lifted quadratic Bézier arc toward the active exit centroid or landmark
+    (clamped to `420` world units so long outdoor vectors remain in view),
+    leaving a deterministic curved trail of golden star sparkles, pausing with a
+    welcoming twinkle, and fading gently after `4000 ms`. Under Reduced Motion,
+    renders a calm stationary golden sparkle beacon (`240` unit reach, zero
+    flapping or rapid motion). Surfaced on `renderInfo().wayfinder`.
+  - Triggers, Thought Bubble & Touch Pill: summoned in the free overworld via
+    Keyboard `H`, Gamepad `R3` (button 11) or `LB+Y` chord (buttons 4+3 without
+    opening Journal or throwing Lasso), clicking `[H] Ask Maddie` in `.hud-hints`,
+    tapping the `46×46 CSS px` (`>= 44 px`) touch paw-compass pill
+    (`.hud-wayfinder-touch`, `[data-hint="ask-maddie-touch"]`, visible on touch
+    when Key Hints is on or while the butterfly is active), or automatically
+    when petting Maddie while enabled. Displays a non-blocking cream storybook
+    bubble (`.maddie-hint`, `role="status"`, `aria-live="polite"`, auto-fading
+    after `3500 ms`, suppressed across all modal/dialogue/battle/cutscene/photo/
+    vista/discovery overlays) and plays cheerful `"pet-cat"` + `"tool-sparkle"`
+    foley with `"light"` haptic.
 - `data-journal="open"` hides all touch controls while the book is open.
 - The touch menu button is the JOURNAL sticker from the concept sheet: an open
   book with a teal quill (inline SVG, aria-label "journal").

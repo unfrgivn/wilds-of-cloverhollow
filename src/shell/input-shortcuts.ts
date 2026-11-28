@@ -34,7 +34,9 @@ export type ShortcutGamepadSource = Pick<
   GamepadInput,
   | "poll" | "consumeActivity" | "consumePhotoAction" | "consumeBumperStep"
   | "consumeNavStep" | "consumeConfirmEdge" | "rightStickY" | "clearTaps"
->;
+> & {
+  consumeWayfinderEdge?: () => boolean;
+};
 
 export type ShortcutQaControl = {
   openMenu: () => void;
@@ -81,6 +83,7 @@ export type InputShortcutsDeps = {
   invalidate: () => void;
   decorPicker?: ShortcutDecorControl;
   onToggleMute?: () => void;
+  onAskMaddie?: () => void;
   qa?: ShortcutQaControl;
   qaTimer?: ShortcutTimer;
 };
@@ -124,6 +127,10 @@ export function createInputShortcuts(
       qHold = null;
     }
   };
+
+  const canAskMaddie = (ctx: OverlayGateContext): boolean =>
+    deps.onAskMaddie !== undefined && isOverworldFree(ctx, false) &&
+    !ctx.photoMode && ctx.state.transition === null;
 
   const handleKeydown = (event: ShortcutKeyEvent): void => {
     if (matchesClosest(event.target, "input, textarea")) return;
@@ -185,37 +192,25 @@ export function createInputShortcuts(
       }
     }
     if (event.code === "KeyM" && deps.onToggleMute !== undefined) {
-      event.preventDefault();
-      deps.onToggleMute();
-      deps.invalidate();
+      event.preventDefault(); deps.onToggleMute(); deps.invalidate(); return;
+    }
+    if (event.code === "KeyH" && canAskMaddie(ctx)) {
+      event.preventDefault(); deps.clearKeyboardTaps(); deps.onAskMaddie?.(); deps.invalidate();
       return;
     }
     if (
-      event.code === "KeyB" &&
-      deps.decorPicker !== undefined &&
-      isOverworldFree(ctx, false) &&
-      !ctx.photoMode &&
-      ctx.state.transition === null &&
-      ctx.state.area !== undefined &&
+      event.code === "KeyB" && deps.decorPicker !== undefined && isOverworldFree(ctx, false) &&
+      !ctx.photoMode && ctx.state.transition === null && ctx.state.area !== undefined &&
       deps.decorPicker.openForArea(ctx.state.area)
     ) {
-      event.preventDefault();
-      deps.clearKeyboardTaps();
-      deps.invalidate();
-      return;
+      event.preventDefault(); deps.clearKeyboardTaps(); deps.invalidate(); return;
     }
     if (event.code === "KeyI" && canBattlePeek(ctx)) {
-      event.preventDefault();
-      deps.setBattlePeek(!deps.getBattlePeekOpen());
-      return;
+      event.preventDefault(); deps.setBattlePeek(!deps.getBattlePeekOpen()); return;
     }
     if (event.code === "Escape" && deps.getBattlePeekOpen()) {
-      event.preventDefault();
-      event.stopPropagation();
-      deps.setBattlePeek(false);
-      deps.swallow("cancel");
-      deps.clearKeyboardTaps();
-      return;
+      event.preventDefault(); event.stopPropagation();
+      deps.setBattlePeek(false); deps.swallow("cancel"); deps.clearKeyboardTaps(); return;
     }
     if (
       deps.getBattlePeekOpen() && canBattlePeek(ctx) &&
@@ -341,6 +336,9 @@ export function createInputShortcuts(
     const bumperStep = deps.gamepad.consumeBumperStep();
     const navStep = deps.gamepad.consumeNavStep();
     const journalConfirmEdge = deps.gamepad.consumeConfirmEdge();
+    if (deps.gamepad.consumeWayfinderEdge?.() === true && canAskMaddie(ctx)) {
+      deps.gamepad.clearTaps(); deps.onAskMaddie?.(); deps.invalidate(); return;
+    }
     if (ctx.photoMode && canPhotoMode(ctx) && bumperStep !== 0) {
       deps.gamepad.clearTaps();
       deps.onCyclePhotoWeather?.(bumperStep);

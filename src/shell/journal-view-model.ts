@@ -95,6 +95,7 @@ export type JournalViewParams = {
   arcadeRecords?: MinigameRecords;
   gentleTiming: boolean;
   keyHints: boolean;
+  wayfinderEnabled?: boolean;
   textSpeed: TextSpeed;
   reducedMotion: boolean;
   hasLantern: boolean;
@@ -264,6 +265,7 @@ export function buildJournalView(
     jukebox: params.jukebox,
     gentleTiming: params.gentleTiming,
     keyHints: params.keyHints,
+    ...(params.wayfinderEnabled === undefined ? {} : { wayfinderEnabled: params.wayfinderEnabled }),
     textSpeed: params.textSpeed,
     reducedMotion: params.reducedMotion,
     treasures: open ? treasuresSummary(world, state) : undefined,

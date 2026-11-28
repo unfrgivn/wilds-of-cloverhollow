@@ -103,8 +103,8 @@ test(
         };
       });
       expect(geom, `${vp.width}x${vp.height} OPTIONS play page geometry`).toEqual({
-        rowCount: 5,
-        buttonCount: 4,
+        rowCount: 6,
+        buttonCount: 5,
         touchSized: true,
         noScroll: true,
         inside: true,

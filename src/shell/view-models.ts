@@ -387,6 +387,8 @@ export type HudHintsViewParams = {
   canPhoto: boolean;
   canBattlePeek: boolean;
   inputMode: HudInputMode;
+  wayfinderEnabled?: boolean;
+  wayfinderActive?: boolean;
 };
 
 /** Context-aware Key Hints confirm label while riding or looking through a playground prop. */
@@ -427,21 +429,17 @@ export function buildHudHintsView(params: HudHintsViewParams): HudHintsView {
         hasSanctuaryPet: freeAction && findNearbySanctuaryCritter(world, state) !== null,
       })
     : { canInteract: false, interactLabel: "Talk" };
+  const { touchActive, keyHints, wayfinderEnabled, wayfinderActive, canBattlePeek } = params;
+  const touchWayfinderVisible = touchActive && overworldFree && state.area !== "harness" &&
+    wayfinderEnabled !== false && (keyHints || wayfinderActive === true);
   return {
-    visible: params.keyHints && !params.touchActive && overworldFree,
-    canInteract: interactHint.canInteract,
-    interactLabel: interactHint.interactLabel,
-    hasLantern: params.hasLantern,
-    lanternOn: state.lantern,
-    hasFlute: params.hasFlute,
-    muted: params.muted,
-    canPhoto: params.canPhoto,
+    visible: keyHints && !touchActive && overworldFree,
+    canInteract: interactHint.canInteract, interactLabel: interactHint.interactLabel,
+    hasLantern: params.hasLantern, lanternOn: state.lantern, hasFlute: params.hasFlute,
+    wayfinderEnabled, wayfinderActive, touchWayfinderVisible,
+    muted: params.muted, canPhoto: params.canPhoto, inputMode: params.inputMode,
     battlePeekHint:
-      params.keyHints &&
-      !params.touchActive &&
-      params.canBattlePeek &&
-      !(state.battle?.treatMenu ?? false),
-    inputMode: params.inputMode,
+      keyHints && !touchActive && canBattlePeek && !(state.battle?.treatMenu ?? false),
   };
 }
 

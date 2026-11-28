@@ -59,6 +59,7 @@ import { createDiscoveryController } from "./shell/discoveries";
 import { createTravelOverlay } from "./ui/travel-overlay";
 import { mountEncoreShrineSession, type EncoreShrineSession } from "./ui/encore-shrine";
 import { createHudHints } from "./ui/hud-hints";
+import { createAskMaddieController } from "./ui/maddie-hint";
 import { createSaveToast } from "./ui/save-toast";
 import { buildFluteWheelView, createFluteWheel } from "./ui/flute-wheel";
 import { createPhotoToast, createPhotoTouchBar, createShutterFlash } from "./ui/postcard";
@@ -119,20 +120,16 @@ async function boot(): Promise<void> {
   const uiRoot = document.createElement("div"); document.body.append(uiRoot);
   const dialogueBox = createDialogueBox(uiRoot); const prompt = createPrompt(uiRoot);
   const noticeMarks = createNoticeMarks(uiRoot); const fluteWheel = createFluteWheel(uiRoot);
-  fluteWheel.onNote((index) => touch.tapChoice(index));
-  fluteWheel.onClose(() => touch.tapButton("cancel"));
+  fluteWheel.onNote((i) => touch.tapChoice(i)); fluteWheel.onClose(() => touch.tapButton("cancel"));
   const battleHud = createBattleHud(uiRoot); const commandMenu = createCommandMenu(uiRoot);
-  const battleCheck = createBattleCheck(uiRoot);
+  const battleCheck = createBattleCheck(uiRoot); const rewardSticker = createRewardSticker(uiRoot);
   const handleConfirmHold = bindBattleCheckTouch(battleCheck, touch);
   const feelingBubble = createFeelingBubble(uiRoot);
   const windUpBubbles = createWindUpBubbles(uiRoot);
-  const rewardSticker = createRewardSticker(uiRoot);
-  // While the harness has the game paused, redraw only after something changes;
-  // while running, draw every frame as before.
+  // While paused by the harness, redraw only after something changes; live draws every frame.
   let drawPending = true; const invalidate = (): void => { drawPending = true; };
-  const withInvalidate = <Args extends unknown[]>(
-    fn: (...args: Args) => void,
-  ): ((...args: Args) => void) => (...args: Args): void => { fn(...args); invalidate(); };
+  const withInvalidate = <Args extends unknown[]>(fn: (...args: Args) => void) =>
+    (...args: Args): void => { fn(...args); invalidate(); };
   const syncReducedMotion = (): void => {
     document.documentElement.dataset.reducedMotion = gameSettings.reducedMotion() ? "on" : "off";
   };
@@ -181,6 +178,12 @@ async function boot(): Promise<void> {
   });
   const ribbonSync = createRibbonCelebrationSync(content.world, uiRoot, () => {
     sound.playEffect("ribbon-earned"); haptics.trigger("celebrate");
+  });
+  const maddieWayfinder = createAskMaddieController({
+    world: content.world, uiRoot, getState: () => state, view, lightHaptic, invalidate,
+    playEffect: sound.playEffect,
+    canSummon: () => isOverworldFree(overlayContext(), levelUpNotices.length > 0) &&
+      !photoMode && state.transition === null && !areaLoader.isTravelVignetteActive(),
   });
   const initialFixture = content.fixtures["new-game"];
   if (initialFixture === undefined) throw new Error("Missing new-game fixture");
@@ -256,7 +259,7 @@ async function boot(): Promise<void> {
     if (!keepDarkReveal) view.clearDarkReveal();
     encoreShrine?.closeSilent(); setPhotoMode(false, true); releasePointer();
     areaLoader.reset(); view.resetCamera(); void areaLoader.ensureArea(reloadArea);
-    void assets.warmJournalAssets(state); invalidate();
+    void assets.warmJournalAssets(state); maddieWayfinder.clear(); invalidate();
   };
   const defeat = createDefeatController({
     world: content.world, uiRoot, getState: () => state, applyState,
@@ -393,8 +396,9 @@ async function boot(): Promise<void> {
     getJukeboxTrack: () => jukeboxTrack, setJukeboxTrack: (track) => { jukeboxTrack = track; },
     isTitleOrQaOpen: () => titleCtrl.mode() !== null || (qa?.isMenuOpen() ?? false),
     canPhotoMode: () => canPhotoMode(overlayContext()), setPhotoMode: (on) => setPhotoMode(on),
-    canBattlePeek: () => canBattlePeek(overlayContext()),
+    canBattlePeek: () => canBattlePeek(overlayContext()), onAskMaddie: maddieWayfinder.summon,
     getBattlePeekOpen: () => battlePeekOpen, setBattlePeek,
+    onToggleWayfinder: bindToggle(maddieWayfinder.togglePref, maddieWayfinder.isEnabled),
     lightHaptic, playToggleFeedback, bindToggle, invalidate, onConfirmHold: handleConfirmHold,
   });
   const overworldPointer = bindOverworldPointerSteer({
@@ -432,7 +436,7 @@ async function boot(): Promise<void> {
   const inputShortcuts = createInputShortcuts({
     getContext: overlayContext, getBattlePeekOpen: () => battlePeekOpen,
     setBattlePeek, stepBattleTarget, setPhotoMode, onCyclePhotoWeather: cyclePhotoWeather,
-    onTogglePhotoGrid: togglePhotoGrid,
+    onTogglePhotoGrid: togglePhotoGrid, onAskMaddie: maddieWayfinder.summon,
     snapPostcard: () => { void snapPostcard({ download: true }); },
     journal, encoreShrine: encoreShrine.shortcuts(), decorPicker: clubhouseHub.shortcuts, gamepad,
     clearKeyboardTaps: () => keyboard.clearTaps(), swallow: (button) => swallowed.add(button),
@@ -445,9 +449,7 @@ async function boot(): Promise<void> {
     prefetchArea: (area) => view.prefetch(area), warmAreaOverlays: assets.warmAreaOverlays,
     cacheAreaNpcPortraits: assets.cacheAreaNpcPortraits, warmAreaMedia: assets.warmAreaMedia,
     warmBattlePortraits: assets.warmBattlePortraits,
-    onLoaded: (loadedState) => {
-      view.resetCamera(); navFollower.clear(); previousState = loadedState;
-    },
+    onLoaded: (s) => { view.resetCamera(); navFollower.clear(); previousState = s; },
     invalidate,
     travelVignette: {
       isPaused: () => paused, isReducedMotion: () => isReducedMotionActive(),
@@ -499,10 +501,8 @@ async function boot(): Promise<void> {
     syncOpenFlag("arcade", arcadeState !== null);
     if (state.arcade !== null) document.documentElement.dataset.arcadeGame = state.arcade.game;
     else delete document.documentElement.dataset.arcadeGame;
-    view.setNavOverlayData(
-      view.isNavHeatmapVisible() ? navFollower.getField(state) : null,
-      navFollower.snapshot(),
-    );
+    const navField = view.isNavHeatmapVisible() ? navFollower.getField(state) : null;
+    view.setNavOverlayData(navField, navFollower.snapshot());
     view.render(state, window.innerWidth, window.innerHeight, app.renderer.resolution, {
       paused, alpha: paused ? 1 : alpha, previousState,
       titleClock: titleClock.effective(titleMode !== null, paused, isReducedMotionActive()),
@@ -539,12 +539,14 @@ async function boot(): Promise<void> {
       state.area, overworldFree && state.area !== "harness" && state.transition === null,
       !paused && !harnessStepping, view.npcLifeInfo()?.activeToolEventId ?? null,
     );
+    const freeHud = overworldFree && !areaLoader.isTravelVignetteActive();
+    maddieWayfinder.sync(freeHud, photoMode, state.area); vitals.render(freeHud, photoMode);
     hudHints.render({ ...buildHudHintsView({
       world: content.world, state, keyHints: gameSettings.keyHints(), touchActive, overworldFree,
       isResting: view.isResting(), hasLantern, hasFlute, muted: sound.muted(),
       canPhoto: canPhotoMode(gate) && !photoMode, canBattlePeek: canBattlePeek(gate), inputMode,
+      wayfinderEnabled: maddieWayfinder.isEnabled(), wayfinderActive: maddieWayfinder.isActive(),
     }), hasLasso });
-    vitals.render(overworldFree && !areaLoader.isTravelVignetteActive(), photoMode);
     areaBanner.render(bannerTracker.view(content.world, state,
       isBannerEligible(gate, hasLevelUpNotice), qa?.isActive() ?? false,
       resolveAreaBannerContext(state, getCozyWeatherMode(), getHomeRecordTrack())));
@@ -616,7 +618,7 @@ async function boot(): Promise<void> {
       arcadeRecords: minigameRecords.records(), gentleTiming: gameSettings.gentleTiming(),
       keyHints: gameSettings.keyHints(), textSpeed: gameSettings.textSpeed(),
       reducedMotion: gameSettings.reducedMotion(), hasLantern, hasFlute, hasLasso,
-      inputMode, canPhoto: canPhotoFromJournal(gate),
+      inputMode, canPhoto: canPhotoFromJournal(gate), wayfinderEnabled: maddieWayfinder.isEnabled(),
     }));
     syncOpenFlag("journal", state.journalOpen);
     const dialogueView = buildDialogueView({
@@ -726,9 +728,10 @@ async function boot(): Promise<void> {
       view.setResting(null, state.tick);
     if (isOverworldConfirm(confirmEdge, dismissedLevelUp, previous, state)) {
       performOverworldConfirm(content.world, state, {
-        isResting: () => view.isResting(),
-        setResting: (spot, t) => view.setResting(spot, t),
-        triggerPet: (id, t) => view.triggerPet(id, t),
+        isResting: () => view.isResting(), setResting: (spot, t) => view.setResting(spot, t),
+        triggerPet: (id, t) => {
+          view.triggerPet(id, t); if (id === "maddie") maddieWayfinder.summon({ fromPet: true });
+        },
         triggerPebbleSkip: (spot, t) => view.triggerPebbleSkip(spot, t),
         triggerSanctuaryHop: (id, t) => view.triggerSanctuaryHop(id, t),
         playEffect, lightHaptic,
@@ -829,7 +832,7 @@ async function boot(): Promise<void> {
       activeArcadeRecord = null; fishStreak = 0; toolEventChime.reset(); ribbonSync.reset();
       discoveries.syncBaseline(state); defeat.reset(); vitals.hideToast(); view.clearDarkReveal();
       setPhotoMode(false, true); clubhouseHub.closeAll(true); encoreShrine?.closeSilent();
-      levelUpNotices.length = 0; swallowed.clear();
+      maddieWayfinder.clear(); levelUpNotices.length = 0; swallowed.clear();
     };
     const { installShellHook } = await import("./dev/hook");
     installShellHook({

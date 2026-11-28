@@ -7679,13 +7679,16 @@ every remaining dimension to ship-ready storybook craft:
   adaptive Keyboard / Gamepad / iOS Touch controls on first tool/system unlock
   (Lantern, Lasso, Flute, Cozy Dash, Charm Pins, Dual Combos, Clubhouse Garden,
   Encore Shrine) persisted via `cloverhollow-discoveries`. Hash-safe, save-safe.
-- **Track E28 ("Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder):**
+- **Track E28 ("Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder) — ✅ Completed (Milestone 278, 2026-11-28):**
   Pure world area-graph BFS (`src/core/wayfinder.ts`) + pure presentation
   Golden Guiding Butterfly (`src/render/guiding-butterfly.ts`), toggleable in
-  Journal Options (default on): press `H` / `R3` / tap the paw-compass (or pet
-  Maddie) to release a shimmering butterfly fluttering gently toward the active
-  main-story exit or landmark with a cozy 1-line Maddie thought-bubble hint.
-  Zero GPS clutter, hash-safe.
+  Journal Options (`cloverhollow-wayfinder`, default `"on"`): press `H` / `R3`
+  / `LB+Y` / click or tap the paw-compass pill (`>= 44 CSS px` on touch) or pet
+  Maddie to release a luminous hand-painted pastel-gold butterfly with golden
+  star sparkle trail fluttering toward the active main-story exit or landmark
+  with a cozy 1-line Maddie thought-bubble hint (`role="status"`,
+  `aria-live="polite"`), degrading to a stationary golden beacon under Reduced
+  Motion. Zero GPS clutter, zero `stableHash` drift, zero save-version bump.
 - **Track E29 (Post-Wave-3 Final Integration, Memory/Chunk Audit & Ship Sign-Off):**
   Final end-to-end integration sweep once `E20` through `E28` merge: verify live
   `cutscenes: true` + 3-Slot Save Bookmarks + Living Title -> Dawn Wakeup ->
@@ -11779,6 +11782,18 @@ every remaining dimension to ship-ready storybook craft:
   - **Modular Splits (`src/ui/save-bookmarks-card.ts`, `src/ui/fish-art.ts`):** Extracts card DOM/SVG icon/signature/helper code from `src/ui/save-bookmarks.ts` (`585 -> 363` lines) into `src/ui/save-bookmarks-card.ts` (`257` lines) with reference-identical (`===`) re-exports, and extracts the live SVG fishing rig & reel fish icon builders from `src/ui/fish.ts` (`583 -> 376` lines) into `src/ui/fish-art.ts` (`218` lines) so every `.ts` file in both `src/ui/` and `src/render/` stays strictly `< 580` lines (largest: `journal-badges.ts` & `animation.ts` at `577` lines).
 - Evidence: `tests/unit/milestone-277.test.ts` and `tests/e2e/milestone-277.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-277`, `276`, `275`, `269`, `259`, `244`, `140`, `198`, `save-slots`), `bun run sim` (all 77 recorded + 9 headless sims with zero hash shifts), `qa:check` (23 packs), `purity`, `lint`, `just build` (every non-vendor chunk `< 360 kB`), Chromium & WebKit (`milestone-277`, `milestone-276`, `save-bookmarks`), and 22/22 Chromium (`fish`, `ui-gallery` `fish|journal`, `ui-gallery-checks` `arcade-fish`, `0` snapshot diffs).
+
+## Milestone 278: "Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder (Elevation Track E28) **Status:** ✅ Completed (2026-11-28)
+- Delivers a cozy, toggleable, zero-clutter wayfinder across all 35 painted areas with 100% pure pathfinding and presentation-only butterfly flight (zero `src/core/sim.ts` edits, zero `stableHash` drift, zero save-version bump, and zero changes to existing overworld visual baselines when inactive):
+  - **Pure World Area-Graph BFS & Story Objective Resolver (`src/core/wayfinder.ts`):** Pure `polygonCentroid`, `areaWayfinderEdges`, deterministic FIFO BFS `findAreaRoute`, `resolveWayfinderObjective` (covering all 22 progression stages from bedroom breakfast through Sanctuary Jubilee, nearest-reachable remaining Star Gems, Grandpa Barnaby geode hand-in, 100% completion, and Morning Epilogue with strict §1.2 pre-reveal Milo secrecy), and `resolveWayfinder`. Respects all locked door triggers and includes unlocked Star-Line Bus, Ski Lift (`pass` <-> `summit`), and Rowboat (`bay` <-> `island`) links across all 35 playable areas. Passes `bun run purity` with zero DOM/Pixi/Math.random/trig usage.
+  - **Guiding Golden Butterfly Renderer (`src/render/guiding-butterfly.ts`, `src/render/view.ts`, `src/render/view-projections.ts`, `src/dev/hook.ts`):** Pure presentation 64×64 hand-painted pastel-gold butterfly with lifted quadratic Bézier arc flight (`4000 ms`, `420` unit reach clamp), deterministic curved golden star sparkle trail, welcoming hover twinkle, gentle fade-out, and stationary golden sparkle beacon under Reduced Motion (`240` unit reach, zero flapping). Keeps `layer.visible = false` at rest (`0` pixels rendered when inactive) and surfaces telemetry on `renderInfo().wayfinder`.
+  - **Triggers, Cozy Thought Bubble, Paw-Compass Pill & Journal `OPTIONS` Toggle (`src/platform/wayfinder-pref.ts`, `src/ui/maddie-hint.ts`, `src/ui/maddie-hint.css`, `src/ui/hud-hints.ts`, `src/ui/hud-hints.css`, `src/ui/journal-options.ts`, `src/ui/journal.css`, `src/platform/gamepad.ts`, `src/shell/input-shortcuts.ts`, `src/shell/shell-bindings.ts`, `src/shell/view-models.ts`, `src/shell/journal-view-model.ts`, `src/main.ts`):**
+    - Summon via Keyboard `H`, Gamepad `R3` (button 11) or `LB+Y` (buttons 4+3 without opening Journal or throwing Lasso), clicking `[H] Ask Maddie` in `.hud-hints`, tapping the `46×46 CSS px` (`>= 44 px`) touch paw-compass pill (`.hud-wayfinder-touch`), or automatically when petting Maddie while enabled.
+    - Displays a non-blocking cream storybook bubble (`.maddie-hint`, `role="status"`, `aria-live="polite"`, auto-fading after `3500 ms`, suppressed across all modal/dialogue/battle/cutscene/photo/vista/discovery overlays) with `"pet-cat"` + `"tool-sparkle"` foley and `"light"` haptic.
+    - Adds persisted `"Guiding Butterfly"` (`on` / `off`, default `"on"`, `cloverhollow-wayfinder`) inside Journal `OPTIONS` with a zero-scroll responsive 2-column + full-width layout fitting `667×375`, `874×402`, `1180×820`, and `1280×720` with `>= 44 px` touch targets and zero `<text>` SVGs.
+  - **Budgets & Visual Verification:** `src/main.ts < 880` lines, `src/render/view.ts < 580` lines, every `src/render/*.ts` & `src/ui/*.ts` `< 580` lines, `src/shell/view-models.ts < 560` lines, production `index` `141.04 kB` (`< 360 kB`), largest non-vendor chunk `render-engine` `358.04 kB` (`< 500 kB`). Vision-verified 4 new review JPEGs (`art/review/e28-wayfinder-desktop-1280.jpg`, `art/review/e28-wayfinder-phone-874.jpg`, `art/review/e28-journal-options-1280.jpg`, `art/review/e28-journal-options-874.jpg`) and synced 5 vision-audited UI baselines (`desktop-key-hints-1280`, `desktop-key-hints-ribbon`, `journal-options-1280`, `journal-options-874`, `ui-gallery/journal-options`) on Chromium + WebKit with zero overworld visual baseline diffs.
+- Evidence: `tests/unit/e28-wayfinder.test.ts` (22 unit tests across all 22 story stages, §1.2 secrecy, all 35 areas, locked triggers/transit, preference persistence, butterfly flight/reduced-motion math, gamepad `R3`/`LB+Y`, shortcuts, CSS guards, and line budgets) and `tests/e2e/e28-wayfinder.spec.ts` (`@smoke`, Chromium + WebKit across `1280×720` desktop & `874×402` phone touch).
+- Gates: `just check`, `just build`, and Chromium + WebKit Playwright verification across `e28-wayfinder`, `accessibility`, `soundtrack`, `ui-gallery`, `ui-gallery-checks`, `milestone-100`, `milestone-154`, `milestone-203`, `clubhouse-petting`, `flute`, `lantern`, `plaza`, `e27-living-title-discoveries`, `milestone-274`, `milestone-275`, and `milestone-277`.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

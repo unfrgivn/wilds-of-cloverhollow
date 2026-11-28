@@ -29,14 +29,15 @@ function padFrame(pad: StandardGamepad): ActionFrame {
   };
   const stickMove = stick(pad.axes);
   const move = dpad.x !== 0 || dpad.y !== 0 ? dpad : stickMove;
+  const lbYChord = pressed(pad, 4) && pressed(pad, 3);
   return {
     ...blankInput(),
     move,
     confirm: pressed(pad, 0),
     cancel: pressed(pad, 1),
-    menu: pressed(pad, 3) || pressed(pad, 9),
+    menu: (!lbYChord && pressed(pad, 3)) || pressed(pad, 9),
     ...(pressed(pad, 2) ? { lantern: true } : {}),
-    ...(pressed(pad, 4) ? { lasso: true } : {}),
+    ...(!lbYChord && pressed(pad, 4) ? { lasso: true } : {}),
     ...(pressed(pad, 5) ? { flute: true } : {}),
     ...(pressed(pad, 1) || pressed(pad, 7) ? { dash: true } : {}),
   };
@@ -144,6 +145,15 @@ export function gamepadSelectPressed(pads: readonly StandardGamepad[]): boolean 
 
 export type GamepadPhotoAction = "toggle" | "snap" | "grid" | "frame" | "exit";
 
+/** True on any standard pad pressing R3 (button 11) or the LB+Y chord (buttons 4+3). */
+export function gamepadWayfinderPressed(pads: readonly StandardGamepad[]): boolean {
+  for (const pad of pads) {
+    if (pad.mapping !== "standard") continue;
+    if (pressed(pad, 11) || (pressed(pad, 4) && pressed(pad, 3))) return true;
+  }
+  return false;
+}
+
 export function gamepadPhotoButtons(
   pads: readonly StandardGamepad[],
 ): { toggle: boolean; snap: boolean; grid: boolean; exit: boolean } {
@@ -230,6 +240,8 @@ export class GamepadInput {
   private pendingNavStep: JournalNavDirection | null = null;
   private prevConfirm = false;
   private pendingConfirmEdge = false;
+  private prevWayfinder = false;
+  private pendingWayfinderEdge = false;
   private latestRightStickY = 0;
   private pendingActivity = false;
 
@@ -275,6 +287,11 @@ export class GamepadInput {
       this.pendingConfirmEdge = true;
     }
     this.prevConfirm = confirmDown;
+    const wayfinderDown = gamepadWayfinderPressed(pads);
+    if (wayfinderDown && !this.prevWayfinder) {
+      this.pendingWayfinderEdge = true;
+    }
+    this.prevWayfinder = wayfinderDown;
     this.latestRightStickY = gamepadRightStickY(pads);
     if (gamepadHasActivity(pads)) this.pendingActivity = true;
     return pads;
@@ -304,6 +321,12 @@ export class GamepadInput {
     return edge;
   }
 
+  consumeWayfinderEdge(): boolean {
+    const edge = this.pendingWayfinderEdge;
+    this.pendingWayfinderEdge = false;
+    return edge;
+  }
+
   rightStickY(): number {
     return this.latestRightStickY;
   }
@@ -324,6 +347,7 @@ export class GamepadInput {
     this.pendingPhotoAction = null;
     this.pendingNavStep = null;
     this.pendingConfirmEdge = false;
+    this.pendingWayfinderEdge = false;
     this.latestRightStickY = 0;
     this.pendingActivity = false;
   }

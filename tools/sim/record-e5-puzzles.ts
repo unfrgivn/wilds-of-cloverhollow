@@ -45,7 +45,7 @@ class Recorder {
     if (settle > 0) this.idle(settle);
   }
 
-  walkAxis(axis: "x" | "y", target: number, dash = false): void {
+  walkAxis(axis: "x" | "y", target: number): void {
     for (let guard = 0; guard < 400; guard += 1) {
       const error = target - this.state.player[axis];
       if (Math.abs(error) <= 3.5) break;
@@ -54,7 +54,7 @@ class Recorder {
           ? { x: error > 0 ? 1 : -1, y: 0 }
           : { x: 0, y: error > 0 ? 1 : -1 };
       const before = this.state.player[axis];
-      this.push({ ...blankInput(), move, ...(dash ? { dash: true } : {}) }, 1);
+      this.push({ ...blankInput(), move }, 1);
       if (Math.abs(this.state.player[axis] - before) < 0.05) break;
     }
   }
@@ -80,26 +80,26 @@ class Recorder {
 
 const { world, fixtures } = loadContent();
 
-// 1. Crystal Cavern: Cozy Dash + Prism Mirrors + Blacklight Lantern Beam -> cavern_bridge_lit!
+// 1. Crystal Cavern: Prism Mirrors + Blacklight Lantern Beam -> cavern_bridge_lit!
 {
   const fixture = fixtures.cavern;
   if (fixture === undefined) throw new Error("cavern fixture missing");
   const rec = new Recorder(world, createState(world, fixture));
-  // Dash south-east toward Mirror 1 at (720, 875), stop cleanly beside it at (685, 875).
-  rec.walkAxis("y", 875, true);
-  rec.walkAxis("x", 685, true);
+  // Walk south-east toward Mirror 1 at (720, 875), stop cleanly beside it at (685, 875).
+  rec.walkAxis("y", 875);
+  rec.walkAxis("x", 685);
   rec.face("right");
   // Rotate Mirror 1 twice: se -> sw -> nw (bounces rightward beam UP!)
   rec.tap({ confirm: true }, 2);
   rec.tap({ confirm: true }, 2);
-  // Dash north-west around to Mirror 2 at (720, 750), stop beside it at (685, 750).
-  rec.walkAxis("y", 750, true);
+  // Walk north-west around to Mirror 2 at (720, 750), stop beside it at (685, 750).
+  rec.walkAxis("y", 750);
   rec.face("right");
   // Rotate Mirror 2 once: ne -> se (bounces upward beam RIGHT into receiver at (865, 750)!)
   rec.tap({ confirm: true }, 2);
   // Walk south-west toward Emitter at (580, 875) and turn on Blacklight Lantern!
-  rec.walkAxis("x", 615, true);
-  rec.walkAxis("y", 855, true);
+  rec.walkAxis("x", 615);
+  rec.walkAxis("y", 855);
   rec.tap({ lantern: true }, 6);
   if (!isPuzzleSolved(world, rec.state, "cavern-prism")) {
     throw new Error(`cavern-prism failed to solve! pos=${JSON.stringify(rec.state.player)}`);
@@ -119,26 +119,26 @@ const { world, fixtures } = loadContent();
   if (fixture === undefined) throw new Error("mist fixture missing");
   const rec = new Recorder(world, createState(world, fixture));
   // Beat 1: Walk to mist bank, shine Blacklight Lantern to reveal & walk across stepping stones!
-  rec.walkAxis("x", 320, true);
-  rec.walkAxis("y", 575, true);
+  rec.walkAxis("x", 320);
+  rec.walkAxis("y", 575);
   rec.tap({ lantern: true }, 2);
-  rec.walkAxis("x", 600, true);
+  rec.walkAxis("x", 600);
   if (world.storyVariable(rec.state.ink, "found_mist_way") !== true) {
     throw new Error("mist Beat 1 (found_mist_way) did not solve!");
   }
   // Turn lantern back off cleanly.
   rec.tap({ lantern: true }, 2);
   // Beat 2: Walk to west rim of gully, face right, and fire Rainbow Lasso at mist-gully-post!
-  rec.walkAxis("x", 765, true);
-  rec.walkAxis("y", 580, true);
+  rec.walkAxis("x", 765);
+  rec.walkAxis("y", 580);
   rec.face("right");
   rec.tap({ lasso: true }, 14);
   if (world.storyVariable(rec.state.ink, "rope_bridge") !== true) {
     throw new Error("mist Beat 2 (rope_bridge) did not solve!");
   }
-  // Beat 3: Dash across the rope bridge to the Enchanted Seal Shrine and chime Up-Right-Left!
-  rec.walkAxis("x", 1235, true);
-  rec.walkAxis("y", 535, true);
+  // Beat 3: Walk across the rope bridge to the Enchanted Seal Shrine and chime Up-Right-Left!
+  rec.walkAxis("x", 1235);
+  rec.walkAxis("y", 535);
   rec.tap({ flute: true }, 2);
   // Chime Red (Up), Yellow (Right), Blue (Left)
   rec.tap({ move: { x: 0, y: -1 } }, 2);
@@ -156,13 +156,13 @@ const { world, fixtures } = loadContent();
   );
 }
 
-// 3. Starlight Island: Cozy Dash + Real 3-Note Seashell Flute Harmony!
+// 3. Starlight Island: Real 3-Note Seashell Flute Harmony!
 {
   const fixture = fixtures.island;
   if (fixture === undefined) throw new Error("island fixture missing");
   const rec = new Recorder(world, createState(world, fixture));
-  rec.walkAxis("x", 480, true);
-  rec.walkAxis("y", 540, true);
+  rec.walkAxis("x", 480);
+  rec.walkAxis("y", 540);
   rec.tap({ flute: true }, 2);
   rec.tap({ move: { x: 0, y: -1 } }, 2);
   rec.tap({ move: { x: 1, y: 0 } }, 2);

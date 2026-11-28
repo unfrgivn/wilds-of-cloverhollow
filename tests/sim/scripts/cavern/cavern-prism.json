@@ -7,23 +7,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 20
-  },
-  {
-    "frame": {
-      "move": {
-        "x": 1,
-        "y": 0
-      },
-      "confirm": false,
-      "cancel": false,
-      "menu": false,
-      "dash": true
-    },
-    "ticks": 10
+    "ticks": 28
   },
   {
     "frame": {
@@ -35,7 +21,7 @@
       "cancel": false,
       "menu": false
     },
-    "ticks": 1
+    "ticks": 16
   },
   {
     "frame": {
@@ -105,10 +91,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 22
+    "ticks": 30
   },
   {
     "frame": {
@@ -166,10 +151,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 13
+    "ticks": 19
   },
   {
     "frame": {
@@ -179,10 +163,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 18
+    "ticks": 25
   },
   {
     "frame": {

@@ -424,7 +424,6 @@ function updateFollower(
   leaderBox: Box,
   leaderMoved: boolean,
   ahead: { point: Point; box: Box }[],
-  dashing = false,
 ): PartyMember {
   const tune = world.tunables.follow;
   const trail = member.trail.slice();
@@ -514,10 +513,9 @@ function updateFollower(
     };
   }
   let position = { x: member.x, y: member.y };
-  const baseMultiplier = routeLength > tune.distance + 40 ? tune.catchUp : 1;
   let remaining =
     (world.tunables.walkSpeed / 60) *
-    (dashing ? Math.max(baseMultiplier, 1.45) : baseMultiplier);
+    (routeLength > tune.distance + 40 ? tune.catchUp : 1);
   const targets = route.slice();
   while (remaining > 0 && targets.length > 0) {
     const target = targets[0];
@@ -588,7 +586,6 @@ export function stepParty(
   state: State,
   player: Point,
   playerMoved: boolean,
-  dashing = false,
 ): PartyMember[] {
   const party: PartyMember[] = [];
   let leader = player;
@@ -631,7 +628,6 @@ export function stepParty(
       leaderBox,
       leaderMoved,
       [...ahead],
-      dashing,
     );
     party.push(next);
     leader = { x: next.x, y: next.y };

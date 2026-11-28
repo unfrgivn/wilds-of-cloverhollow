@@ -154,22 +154,34 @@ test("touch stick moves and confirm taps for one tick", async ({
   await page.goto("./?touch=1");
   await page.waitForFunction(() => Boolean(window.__cloverhollow));
   await resetPaused(page);
+  const stick = page.locator(".touch-stick");
+  const knob = page.locator(".touch-stick-knob");
+  const stickBefore = await stick.boundingBox();
+  const knobBefore = await knob.boundingBox();
+  if (stickBefore === null || knobBefore === null) throw new Error("touch stick missing");
+  const startX = Math.round(stickBefore.x + stickBefore.width / 2);
+  const startY = Math.round(stickBefore.y + stickBefore.height / 2);
   const client = await page.context().newCDPSession(page);
   await client.send("Input.dispatchTouchEvent", {
     type: "touchStart",
-    touchPoints: [{ x: 120, y: 360, id: 7 }],
+    touchPoints: [{ x: startX, y: startY, id: 7 }],
   });
   await client.send("Input.dispatchTouchEvent", {
     type: "touchMove",
-    touchPoints: [{ x: 180, y: 360, id: 7 }],
+    touchPoints: [{ x: startX + 60, y: startY, id: 7 }],
   });
   await step(page, 30);
   const moved = await readState(page);
   expect(moved.player.x).toBeGreaterThan(300);
+  const stickDuring = await stick.boundingBox();
+  const knobDuring = await knob.boundingBox();
+  expect(stickDuring).toEqual(stickBefore);
+  expect(knobDuring?.x).toBeGreaterThan(knobBefore.x + 10);
   await client.send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],
   });
+  expect(await knob.boundingBox()).toEqual(knobBefore);
   await client.send("Input.dispatchTouchEvent", {
     type: "touchStart",
     touchPoints: [{ x: 1160, y: 650, id: 8 }],

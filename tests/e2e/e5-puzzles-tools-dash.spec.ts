@@ -18,62 +18,21 @@ test.describe.configure({ timeout: longFlowTimeout });
 
 const captureReview = process.env.CAPTURE_E5_REVIEW === "1";
 
-test.describe("Elevation Track E5: Cozy Dash, Overworld Tools & Spatial Puzzles", () => {
-  test("real Shift key dashes at ~1.45x speed with dust puffs and touch dash toggles", {
+test.describe("Elevation Track E5: Overworld Tools & Spatial Puzzles", () => {
+  test("phone touch overlay renders rainbow lasso SVG without dash toggle", {
     tag: "@smoke",
   }, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await openHarness(page);
-    await resetPaused(page, "plaza");
-
-    const startWalk = await readState(page);
-    await page.keyboard.down("ArrowRight");
-    await step(page, 20);
-    await page.keyboard.up("ArrowRight");
-    const afterWalk = await readState(page);
-    const walkDelta = afterWalk.player.x - startWalk.player.x;
-
-    await resetPaused(page, "plaza");
-    const startDash = await readState(page);
-    await page.keyboard.down("ShiftLeft");
-    await page.keyboard.down("ArrowRight");
-    for (let i = 0; i < 4; i += 1) {
-      await step(page, 5);
-    }
-    const midDashInfo = await renderInfo(page);
-    await page.keyboard.up("ArrowRight");
-    await page.keyboard.up("ShiftLeft");
-    const afterDash = await readState(page);
-    const dashDelta = afterDash.player.x - startDash.player.x;
-
-    expect(walkDelta).toBeGreaterThan(60);
-    expect(dashDelta / walkDelta).toBeCloseTo(1.45, 1);
-    expect(midDashInfo.puzzles.dashing).toBe(true);
-    expect(midDashInfo.footstepPuffs).toBeGreaterThan(0);
-
-    // Subtle touch dash toggle works cleanly on phone layout.
     await page.setViewportSize({ width: 874, height: 402 });
     await page.goto("./?touch=1");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await resetPaused(page, "cavern");
-    const dashBtn = page.locator(".touch-dash");
+    await expect(page.locator(".touch-dash")).toHaveCount(0);
     const lassoBtn = page.locator(".touch-lasso");
-    await expect(dashBtn).toBeVisible();
     await expect(lassoBtn).toBeVisible();
     await expect(lassoBtn.locator("svg.lasso-icon .lasso-icon-loop")).toHaveCount(1);
     await expect(lassoBtn.locator("svg.lasso-icon .lasso-icon-knot")).toHaveCount(1);
     await expect(lassoBtn.locator("svg.lasso-icon .lasso-icon-tail")).toHaveCount(1);
     await expect(lassoBtn.locator("svg.lasso-icon .lasso-icon-star")).toHaveCount(1);
-    await expect(dashBtn).toHaveAttribute("aria-pressed", "false");
-    await dashBtn.click();
-    await expect(dashBtn).toHaveAttribute("aria-pressed", "true");
-    await page.keyboard.down("ArrowRight");
-    await step(page, 10);
-    await page.keyboard.up("ArrowRight");
-    const touchDashInfo = await renderInfo(page);
-    expect(touchDashInfo.puzzles.dashing).toBe(true);
-    await dashBtn.click();
-    await expect(dashBtn).toHaveAttribute("aria-pressed", "false");
   });
 
   test("real keys solve Crystal Cavern blacklight prism beam puzzle matching Bun hash", {

@@ -29,7 +29,6 @@ export const STORY_POSES = [
   "tool_lasso",
   "tool_flute",
   "talk",
-  "dash_lean",
 ] as const;
 
 const EXPRESSION_SET: ReadonlySet<string> = new Set<string>(STORY_EXPRESSIONS);

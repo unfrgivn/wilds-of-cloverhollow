@@ -18,7 +18,7 @@ export const PUZZLE_ATLAS_URL = "assets/puzzles/puzzles.json";
 
 export type PuzzleRenderInfo = {
   solved: string[]; activeBeams: number; fluteWheelOpen: boolean;
-  lassoActive: boolean; dashing: boolean;
+  lassoActive: boolean;
 };
 
 export type PuzzleUpdateOptions = {
@@ -444,7 +444,6 @@ export class PuzzleRenderer {
       activeBeams,
       fluteWheelOpen: state.puzzleArea?.fluteWheel !== undefined,
       lassoActive: state.puzzleArea?.lasso !== undefined,
-      dashing: state.previousInput.dash === true && state.motion.moving,
     };
   }
 

@@ -150,14 +150,12 @@ test.describe("Milestone 206: Hearts Album Scroll & Harmony Flute Wheel Focus", 
       await resetPaused(page, "island");
 
       // Walk north-west into the Starlight Island seashell bell radius (matching island-flute sim).
-      await page.keyboard.down("Shift");
       await page.keyboard.down("ArrowLeft");
-      await step(page, 14);
+      await step(page, 20);
       await page.keyboard.up("ArrowLeft");
       await page.keyboard.down("ArrowUp");
-      await step(page, 27);
+      await step(page, 40);
       await page.keyboard.up("ArrowUp");
-      await page.keyboard.up("Shift");
 
       // Focus a connected sentinel button to verify deterministic focus restoration on close.
       await page.evaluate(() => {

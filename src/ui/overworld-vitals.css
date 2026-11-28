@@ -5,7 +5,31 @@
 }
 
 :root[data-photo="on"] .overworld-vitals,
-:root[data-photo="on"] .overworld-heal-toast {
+:root[data-photo="on"] .overworld-heal-toast,
+:root[data-title="open"] .overworld-vitals,
+:root[data-title="open"] .overworld-heal-toast,
+:root[data-credits="open"] .overworld-vitals,
+:root[data-credits="open"] .overworld-heal-toast,
+:root[data-battle="open"] .overworld-vitals,
+:root[data-battle="open"] .overworld-heal-toast,
+:root[data-defeat="open"] .overworld-vitals,
+:root[data-defeat="open"] .overworld-heal-toast,
+:root[data-cutscene="open"] .overworld-vitals,
+:root[data-cutscene="open"] .overworld-heal-toast,
+:root[data-journal="open"] .overworld-vitals,
+:root[data-journal="open"] .overworld-heal-toast,
+:root[data-arcade="open"] .overworld-vitals,
+:root[data-arcade="open"] .overworld-heal-toast,
+:root[data-shrine="open"] .overworld-vitals,
+:root[data-shrine="open"] .overworld-heal-toast,
+:root[data-decor="open"] .overworld-vitals,
+:root[data-decor="open"] .overworld-heal-toast,
+:root[data-workbench="open"] .overworld-vitals,
+:root[data-workbench="open"] .overworld-heal-toast,
+:root[data-flute-wheel="open"] .overworld-vitals,
+:root[data-flute-wheel="open"] .overworld-heal-toast,
+:root[data-travel-vignette="open"] .overworld-vitals,
+:root[data-travel-vignette="open"] .overworld-heal-toast {
   display: none;
 }
 

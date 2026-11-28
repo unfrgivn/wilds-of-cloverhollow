@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 249)
+Last updated: 2026-11-28 (Milestone 250)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -246,7 +246,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`.save-toast`), `src/ui/hud-hints.css` (`.hud-hints` and
   `.hud-battle-hint`), and `src/ui/sticker.css` (`.sticker-prompt`,
   `.notice-marks`, `.save-toast`, `.hud-hints`) so zero overworld chrome can
-  ever leak onto the fade-to-black Battle Defeat Cutscene.
+  ever leak onto the fade-to-black Battle Defeat Cutscene. Milestone 250
+  (Track E19AB) completes the same defensive CSS suppression contract in
+  `src/ui/overworld-vitals.css`, hiding both `.overworld-vitals` and
+  `.overworld-heal-toast` across all 13 overlay states (`data-photo="on"`,
+  `data-title="open"`, `data-credits="open"`, `data-battle="open"`,
+  `data-defeat="open"`, `data-cutscene="open"`, `data-journal="open"`,
+  `data-arcade="open"`, `data-shrine="open"`, `data-decor="open"`,
+  `data-workbench="open"`, `data-flute-wheel="open"`, and
+  `data-travel-vignette="open"`).
 - Battle stage mood washes, Flute Friend on-stage cameo poses, and battle VFX
   anchor resolution live in `src/render/battle-stage.ts` (Milestone 91), while
   pure battle VFX particle/theater builders (`applyTogetherReady`,
@@ -314,11 +322,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   `ownedJournalAtlases`, `battlePortraitAtlases`) extracted into Pixi-free
   `src/shell/asset-touch.ts` and re-exported identically through
   `src/shell/assets.ts` (Milestone 222 / Track E19M), while the pure shell UI view-model projectors
-  (`cropCreditFrame`, `battleCheckOverlay`, `buildBattleHudView`,
-  `buildCreditsView`, `buildDialogueView`, `buildHudHintsView`,
-  `buildJournalView`, `buildRewardStickerView`) live in Pixi-free
-  `src/shell/view-models.ts` (re-exported identically through
-  `src/shell/assets.ts`, Milestone 137); pure gameplay
+  (`battleCheckOverlay`, `buildBattleHudView`, `buildCommandMenuView`, `buildDialogueView`,
+  `buildHudHintsView`, `buildRewardStickerView`) live in Pixi-free `src/shell/view-models.ts` and
+  the self-contained Journal & Credits view-model builders (`StickerPrizeArt`, `JournalArt`,
+  `AtlasFrameResolver`, `cropCreditFrame`, `JournalViewParams`, `buildJournalView`,
+  `buildCreditsView`) live in Pixi-free `src/shell/journal-view-model.ts` (Milestone 250 / Track
+  E19AB, re-exported identically through `src/shell/view-models.ts` and `src/shell/assets.ts`,
+  Milestone 137); pure gameplay
   feedback and outcome helpers (`didSwitchBattleTarget`, `hapticForTick`,
   `buildSoundContext`, `resolveArcadeOutcome`, `collectLevelUpNotices`,
   `shouldClearRest`, `stepJukeboxTrack`, `resolveSoundtrack`,
@@ -1316,8 +1326,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `.overworld-vitals`. Resting at any pure `REST_SPOTS` bench, chair, or rug
   (`src/core/rest.ts`) with depleted vitals restores full Life & Magic, emits a
   `rest-heal` event, triggers a light haptic, and shows a transient 2200 ms
-  `.overworld-heal-toast` directly below `.overworld-vitals` (hidden on overlay
-  open, Photo Mode, title, or harness reset).
+  `.overworld-heal-toast` directly below `.overworld-vitals` (defensively
+  suppressed in `src/ui/overworld-vitals.css` alongside `.overworld-vitals`
+  under `photo="on"` and all 12 `data-*="open"` modal/overlay flags: `title`,
+  `credits`, `battle`, `defeat`, `cutscene`, `journal`, `arcade`, `shrine`,
+  `decor`, `workbench`, `flute-wheel`, and `travel-vignette`, Milestone 250 /
+  Track E19AB, as well as on harness reset).
 - Texture budget: at most 96 MB of decoded textures per loaded area (UI
   excluded) and no single texture over 2048x2048. Every Pixi spritesheet and
   ground tile loads with `autoGenerateMipmaps: true`. One `AreaView`
@@ -6549,7 +6563,14 @@ trunks keep its two exits.
       baselines untouched) showing PP pips, equipped pin chips, active bonuses,
       `All`/`Owned`/`Shop` filters, die-cut WebP icons, `Equip`/`Equipped ✓`
       toggles, and `Buy · Nc` shop purchases with full WCAG focus management,
-      `>= 44 px` touch targets, Reduced Motion parity, and Safari tap hygiene.
+      `aria-live="polite"` on `.journal-pins-pp` (`ppPill`) and
+      `.journal-pins-count` (`countPill`), full keyboard parity (`Escape`/`X`/`B`
+      dismissal without `Ctrl`/`Meta`/`Alt`, `[`/`]` filter cycling moving focus
+      to the active filter button, `PageUp`/`PageDown` scrolling across
+      `[albumList, equippedCol, card]`, and `Arrow`/`Home`/`End` focus stepping
+      across visible overlay buttons via `focusableOverlayButtons`, Milestone
+      250 / Track E19AB), `>= 44 px` touch targets, Reduced Motion parity, and
+      Safari tap hygiene.
   - **Completion Ribbons & MAP Footer Pills**: `STICKERS` and `PRIZES` headings
     also show the golden `★ Complete!` ribbon once every entry in their shelf is
     owned. The MAP footer dynamically attaches `Fish N/6` and `Keepsakes N/13`

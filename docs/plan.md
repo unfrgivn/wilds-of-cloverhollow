@@ -10533,6 +10533,45 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   checks green), Chromium & WebKit (`milestone-249`, `milestone-248`,
   `milestone-245`, `milestone-219`, `milestone-221`, `milestone-115`), and 4/4
   Chromium `battle.spec` (`0` snapshot diffs).
+
+## Milestone 250: Complete Backpack Charm Pins Keyboard/`[`/`]`/ARIA Parity, Overworld Vitals & Heal-Toast Overlay Hygiene (`overworld-vitals.css`), & `src/shell/journal-view-model.ts` Modular Split (Elevation Track E19AB) **Status:** ✅ Completed (2026-11-28)
+- Complete Backpack Charm Pins Keyboard, `[`/`]` Filter, `PageUp`/`PageDown` &
+  `aria-live` Parity (`src/ui/journal-badges.ts`):
+  - Adds `aria-live="polite"` to `.journal-pins-pp` (`ppPill`) and
+    `.journal-pins-count` (`countPill`) so VoiceOver/screen readers announce
+    live Pin Point and owned pin count updates on equip/unequip/purchase.
+  - Upgrades `handleKeydown` with `Escape`/`X`/`B` dismissal (ignoring
+    `Ctrl`/`Meta`/`Alt` combos), `[`/`]` (`BracketLeft`/`BracketRight`)
+    wrapped filter cycling (`all` -> `owned` -> `shop` -> `all`) focusing the
+    active filter button, `PageDown`/`PageUp` scrolling via
+    `applyModalScrollKey([albumList, equippedCol, card], key)`, and
+    `Arrow`/`Home`/`End` focus stepping across visible buttons via
+    `focusableOverlayButtons(overlay)`.
+- Complete Overworld Vitals & Heal-Toast Defensive Overlay Suppression
+  (`src/ui/overworld-vitals.css`):
+  - Expands the `display: none;` suppression block to cover both
+    `.overworld-vitals` and `.overworld-heal-toast` across all 13 overlay
+    states (`data-photo="on"`, `data-title="open"`, `data-credits="open"`,
+    `data-battle="open"`, `data-defeat="open"`, `data-cutscene="open"`,
+    `data-journal="open"`, `data-arcade="open"`, `data-shrine="open"`,
+    `data-decor="open"`, `data-workbench="open"`, `data-flute-wheel="open"`,
+    and `data-travel-vignette="open"`).
+- Modular `src/shell/journal-view-model.ts` Extraction
+  (`src/shell/view-models.ts` `949 -> < 560` lines,
+  `src/shell/journal-view-model.ts` `< 480` lines):
+  - Extracts `StickerPrizeArt`, `JournalArt`, `AtlasFrameResolver`,
+    `cropCreditFrame`, `JournalViewParams`, `buildJournalView`, and
+    `buildCreditsView` into Pixi-free `src/shell/journal-view-model.ts` and
+    re-exports every symbol identically from `src/shell/view-models.ts`.
+- Evidence: `tests/unit/milestone-250.test.ts` and
+  `tests/e2e/milestone-250.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: `just check` (320 unit files / 2,265 tests, all 77 recorded + 8
+  headless sims with zero hash shifts, 23 QA packs, purity, lint), `just build`
+  (largest non-vendor production chunk `index` `411.76 kB < 500 kB`, hook leak
+  + runtime story + harness checks green), 13/13 Chromium & WebKit
+  (`milestone-250`, `e6-badges-statuses`, `milestone-248`, `milestone-249`),
+  and 12/12 Chromium & WebKit `ui-gallery` `journal` (`0` snapshot diffs).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

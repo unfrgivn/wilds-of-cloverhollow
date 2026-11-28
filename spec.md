@@ -487,7 +487,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   `areaLoader.ensureArea(true)`, and redrawing). If `boot()` ever rejects,
   `renderBootError` mounts a self-contained inline-styled `#f8edcf` / `#47321f`
   storybook recovery card (`"Cloverhollow hit a bump!"`, safe error summary,
-  and `"Reload"` button) inside `#app` with zero cost on normal boot.
+  and `"Reload"` button) inside `#app` with zero cost on normal boot. During
+  startup, `index.html` renders a static `#boot-loader` splash (`#f8edcf`
+  backdrop, Fae's `./assets/characters/fae/fae.webp` `500% 500%` walk loop with
+  ground shadow, clover/dot trail, `"Loading..."` label, and a calm
+  `down_idle_01` fallback under `prefers-reduced-motion: reduce`), while
+  `uiRoot` starts `hidden = true` (and dialogue, prompt, and battle-check UI
+  factories start hidden) until the first `render(); app.render();` pass
+  reveals `uiRoot` and calls `dismissBootLoader(document)` (which
+  `renderBootError` also invokes so boot error cards are never obscured).
 - Tactile haptics (`src/platform/haptics.ts`, Milestones 91, 121, 122, 142 &
   165):
   progressive enhancement with zero new npm dependencies. `createHaptics()`

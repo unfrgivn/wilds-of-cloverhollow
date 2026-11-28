@@ -3315,7 +3315,8 @@
   }
   .battle-foe-plate:not(:disabled):not(.is-targeted):hover,
   :root[data-touch="on"] .battle-command:active:not(:disabled):not([aria-disabled="true"]),
-  :root[data-touch="on"] .battle-treat-item:active {
+  :root[data-touch="on"] .battle-treat-item:active,
+  :root[data-touch="on"] .battle-skill-item:active:not([aria-disabled="true"]) {
     transform: none;
   }
 }
@@ -3334,6 +3335,7 @@
 }
 :root[data-reduced-motion="on"] .battle-foe-plate:not(:disabled):not(.is-targeted):hover,
 :root[data-reduced-motion="on"][data-touch="on"] .battle-command:active:not(:disabled):not([aria-disabled="true"]),
-:root[data-reduced-motion="on"][data-touch="on"] .battle-treat-item:active {
+:root[data-reduced-motion="on"][data-touch="on"] .battle-treat-item:active,
+:root[data-reduced-motion="on"][data-touch="on"] .battle-skill-item:active:not([aria-disabled="true"]) {
   transform: none;
 }

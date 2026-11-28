@@ -8,6 +8,12 @@ import type {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ACTOR_ORDER: readonly SkillBookActorId[] = ["fae", "maddie", "sue", "jordan"];
+const ACTOR_LABELS: Readonly<Record<SkillBookActorId, string>> = {
+  fae: "Fae",
+  maddie: "Maddie",
+  sue: "Sue",
+  jordan: "Jordan",
+};
 
 export type JournalSkillBookOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
@@ -129,6 +135,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
   const title = element("h3", "journal-skill-book-title"); title.textContent = "PARTY SKILL BOOK";
   const countPill = element("span", "journal-skill-book-count");
   countPill.setAttribute("aria-live", "polite");
+  countPill.setAttribute("aria-atomic", "true");
   titleWrap.append(
     makeSvg("journal-skill-book-emblem", HEADER_SKILL_BOOK_MARKUP), title, countPill,
   );
@@ -142,7 +149,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     nameNode: HTMLSpanElement; metaNode: HTMLSpanElement; joinedExpr: boolean | null;
   };
   const tabs: ActorTab[] = ACTOR_ORDER.map((id) => {
-    const btn = makeButton("journal-skill-book-tab", `Show ${id} skills`);
+    const btn = makeButton("journal-skill-book-tab", `Show ${ACTOR_LABELS[id]}'s skills`);
     setAttribute(btn, "data-actor", id); setAttribute(btn, "aria-pressed", String(id === "fae"));
     const portraitSlot = element("span", "journal-skill-tab-portrait", btn);
     const copy = element("span", "journal-skill-tab-copy", btn);
@@ -156,6 +163,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
   setAttribute(grid, "role", "list");
   const footer = element("p", "journal-skill-book-footer", card);
   footer.setAttribute("aria-live", "polite");
+  footer.setAttribute("aria-atomic", "true");
   const treasuresBtn = makeButton("journal-skill-book-btn", "Open Party Skill Book", "✨ Skills");
   treasuresBtn.hidden = true;
 

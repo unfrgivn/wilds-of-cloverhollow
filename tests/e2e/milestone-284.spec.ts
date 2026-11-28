@@ -58,7 +58,7 @@ test.describe("Milestone 284: Ask Maddie & Guiding Butterfly Playground Isolatio
         .poll(() => page.evaluate(() => window.__cloverhollow?.sound.state()))
         .toBe("running");
 
-      await resetPaused(page, "park");
+      await resetPaused(page, "playground");
       await page.evaluate(() => window.__cloverhollow?.settings.setKeyHints(true));
       await step(page, 1);
 
@@ -66,9 +66,9 @@ test.describe("Milestone 284: Ask Maddie & Guiding Butterfly Playground Isolatio
       const askPill = page.locator('.hud-hints [data-hint="ask-maddie"]');
       const interactPill = page.locator('.hud-hints [data-hint="interact"]');
 
-      // Walk with real arrow keys beside Meadow Park's Swing at (675, 608).
-      await walkTo(page, 560, 760);
-      await walkTo(page, 675, 632);
+      // Walk with real arrow keys beside Cloverhollow Playground's Swing at (535, 445).
+      await walkTo(page, 620, 620);
+      await walkTo(page, 535, 472);
 
       await expect(askPill).toBeVisible();
       await expect(interactPill.locator(".hud-hint-label")).toHaveText("Swing");

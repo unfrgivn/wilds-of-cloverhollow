@@ -123,6 +123,13 @@ export const SANDBOX_DIG_DURATION = 36;
 export const SANDBOX_REWARD_TICK = 16;
 export const SANDBOX_MAX_PAID_DIGS = 6;
 export const BINOCULARS_SWEEP_TICKS = 180;
+export const PLAYGROUND_SANDBOX_LOCKET_KNOT = "playground_sandbox_locket";
+export const PLAYGROUND_SWING_MEMORY_KNOT = "playground_swing_memory";
+export const PLAYGROUND_SWING_MEMORY_VAR = "playground_swing_memory_seen";
+export const SWING_MEMORY_MIN_PUMPS = 3;
+export const SWING_MEMORY_MIN_AMPLITUDE = 0.85;
+
+export type PlaygroundStoryTrigger = { state: State; knot: string };
 
 export const SANDBOX_TREASURES: readonly SandboxFindSpec[] = [
   { kind: "scallop-shell", label: "Shiny Scallop Shell", coins: 3 },
@@ -667,6 +674,52 @@ export function stepPlaygroundActivity(
     ...base,
     playground: { ...(state.playground ?? {}), active: { ...active, tick: nextTick } },
   };
+}
+
+/**
+ * Checks whether a completed sandbox dig or high swing peak in Cloverhollow Playground
+ * should trigger a one-shot story beat. Returns the post-dismount state (with `tick`
+ * aligned to `prev.tick` so `openTalk` lands on `prev.tick + 1`) and the Ink knot name.
+ */
+export function resolvePlaygroundStoryTrigger(
+  world: World,
+  solid: Area,
+  prev: State,
+  stepped: State,
+  input: ActionFrame,
+  hasKnot: (knot: string) => boolean,
+): PlaygroundStoryTrigger | undefined {
+  if (stepped.area !== "playground") return undefined;
+  const prevAct = prev.playground?.active;
+  const nextAct = stepped.playground?.active;
+
+  if (
+    prevAct?.kind === "sandbox" &&
+    prevAct.propId === "park-sandbox" &&
+    nextAct === undefined &&
+    world.storyVariable(stepped.ink, "playground_locket_found") !== true &&
+    ((stepped.playground?.sandboxDigs?.["park-sandbox"] ?? 0) >= 2 ||
+      world.storyVariable(stepped.ink, "playground_locket_quest") === true) &&
+    hasKnot(PLAYGROUND_SANDBOX_LOCKET_KNOT)
+  ) {
+    return { state: { ...stepped, tick: prev.tick }, knot: PLAYGROUND_SANDBOX_LOCKET_KNOT };
+  }
+
+  if (
+    nextAct?.kind === "swing" &&
+    nextAct.propId === "park-swing" &&
+    nextAct.pumps >= SWING_MEMORY_MIN_PUMPS &&
+    nextAct.amplitude >= SWING_MEMORY_MIN_AMPLITUDE &&
+    world.storyVariable(stepped.ink, PLAYGROUND_SWING_MEMORY_VAR) !== true &&
+    hasKnot(PLAYGROUND_SWING_MEMORY_KNOT)
+  ) {
+    const dismounted = finishPlaygroundActivity(
+      world, solid, stepped, input, nextAct.returnPoint, "down", true,
+    );
+    return { state: { ...dismounted, tick: prev.tick }, knot: PLAYGROUND_SWING_MEMORY_KNOT };
+  }
+
+  return undefined;
 }
 
 /** Projects pure playground state transitions into existing cozy acoustic SoundCues. */

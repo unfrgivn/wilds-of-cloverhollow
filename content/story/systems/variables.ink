@@ -274,3 +274,9 @@ VAR vignette_bell_seen = false
 VAR vignette_coral_seen = false
 VAR vignette_pip_seen = false
 VAR vignette_mateo_seen = false
+
+// Cloverhollow Playground story moments: Flora's Brass Seed Locket & Swing Childhood Memory.
+VAR playground_locket_quest = false
+VAR playground_locket_found = false
+VAR playground_locket_returned = false
+VAR playground_swing_memory_seen = false

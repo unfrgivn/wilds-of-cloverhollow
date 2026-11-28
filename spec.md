@@ -2170,6 +2170,30 @@ ios/            Capacitor iOS project (from Milestone 4).
     sunny coral `park-slide` at `(470, 635)` (`SLIDE`, 60-tick climb -> crest ->
     swoosh -> landing dust-puff & sparkle burst), and cozy `park-sandbox` at
     `(1015, 635)` (`DIG`, seeded deterministic shell & coin finds).
+  - **Cloverhollow Playground Story Moments (`resolvePlaygroundStoryTrigger` in
+    `src/core/playground.ts`, wired after `stepPlaygroundActivity` in
+    `src/core/sim.ts`, Ink knots in `content/story/town/living_npcs_valley.ink`
+    and journal entries in `content/story/systems/journal.ink`):**
+    - *Sandbox Keepsake Errand (Flora's Lost Brass Seed Locket):* Ink variables
+      `playground_locket_quest`, `playground_locket_found`, and
+      `playground_locket_returned` (all default `false`). Talking to Flora
+      (`npc_flora`) in Town Square offers `[Ask about the playground behind our
+      house]` (`playground_locket_quest = true`). Completing a `park-sandbox`
+      dig in `playground` opens `playground_sandbox_locket`
+      (`playground_locket_found = true`) on dig `#2` (or dig `#1` when
+      `playground_locket_quest` is already `true`), leaving existing single-dig
+      runs unaffected. Returning to `npc_flora` unlocks `[Return her Brass Seed
+      Locket]` (`playground_locket_returned = true`, `# gift: coins 12`,
+      `# gift: snack 1`, `# sound: chime-yellow`).
+    - *Swing Childhood Memory (`playground_swing_memory`):* Ink variable
+      `playground_swing_memory_seen` (default `false`; distinct from the knot
+      name per Ink rules). While swinging on
+      `park-swing` in `playground`, reaching `pumps >= 3` and
+      `amplitude >= 0.85` cleanly dismounts Fae onto `active.returnPoint` and
+      opens `playground_swing_memory` once (`playground_swing_memory_seen = true`),
+      recalling a sunset swing-set race and four-note countdown with a quiet
+      classmate in a purple hoodie while strictly honoring §1.2 Milo secrecy
+      (naming Milo only when `milo_revealed` is `true`).
   - **Bubblegum Bay & Pinecone Pass World Life (`content/areas/bay.json`,
     `pass.json`):** fluttering pastel pennant banners (`bay-pennant-gift`,
     `bay-pennant-boats`), sunlit beach `bay-sandbox`, cozy pine-wreath

@@ -77,6 +77,22 @@ async function tapKey(page: Page, key: string, waitAfter = 2): Promise<void> {
   if (waitAfter > 0) await step(page, waitAfter);
 }
 
+function readInkFlag(inkJson: string, name: string): boolean {
+  const parsed: unknown = JSON.parse(inkJson);
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return false;
+  const vars = Object.entries(parsed).find(([key]) => key === "variablesState")?.[1];
+  if (typeof vars !== "object" || vars === null || Array.isArray(vars)) return false;
+  return Object.entries(vars).find(([key]) => key === name)?.[1] === true;
+}
+
+async function advanceDialogue(page: Page, key = "z"): Promise<void> {
+  for (let i = 0; i < 60; i += 1) {
+    const cur = await readState(page);
+    if (cur.dialogue === null) return;
+    await tapKey(page, key, 6);
+  }
+}
+
 test("@smoke Cloverhollow Playground: swing, companion seesaw, slide & sandbox", async ({
   page,
 }, testInfo) => {
@@ -143,6 +159,50 @@ test("@smoke Cloverhollow Playground: swing, companion seesaw, slide & sandbox",
   expect((await renderInfo(page)).prompt.label).toBe("DIG");
   await tapKey(page, "z", 40);
   expect((await readState(page)).coins).toBeGreaterThan(coinsBefore);
+});
+
+test(
+  "Cloverhollow Playground story beats: swing childhood memory & sandbox Brass Seed Locket",
+  async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openHarness(page);
+  await resetPaused(page, "playground");
+
+  // 1. Walk to park-swing, mount with Z, and pump 3 times (Z / ArrowUp / Z) -> childhood memory!
+  await walkTo(page, 620, 620);
+  await walkTo(page, 535, 472);
+  expect((await renderInfo(page)).prompt.label).toBe("SWING");
+  await tapKey(page, "z", 6);
+  expect((await renderInfo(page)).playground.activeKind).toBe("swing");
+  await tapKey(page, "z", 6);
+  await tapKey(page, "ArrowUp", 6);
+  await tapKey(page, "z", 4);
+
+  const swingMem = await readState(page);
+  expect(swingMem.playground?.active).toBeUndefined();
+  expect(swingMem.dialogue?.knot).toBe("playground_swing_memory");
+  await expect(page.locator(".sticker-dialogue")).toBeVisible();
+  await advanceDialogue(page, "Enter");
+  const afterSwing = await readState(page);
+  expect(afterSwing.dialogue).toBeNull();
+  expect(readInkFlag(afterSwing.ink, "playground_swing_memory_seen")).toBe(true);
+
+  // 2. Walk to park-sandbox: dig #1 stays quiet; dig #2 finds Flora's Brass Seed Locket!
+  await walkTo(page, 1015, 662);
+  expect((await renderInfo(page)).prompt.label).toBe("DIG");
+  await tapKey(page, "z", 40);
+  const afterDig1 = await readState(page);
+  expect(afterDig1.dialogue).toBeNull();
+  expect(readInkFlag(afterDig1.ink, "playground_locket_found")).toBe(false);
+
+  await tapKey(page, "z", 40);
+  const afterDig2 = await readState(page);
+  expect(afterDig2.dialogue?.knot).toBe("playground_sandbox_locket");
+  await expect(page.locator(".sticker-dialogue")).toBeVisible();
+  await advanceDialogue(page, "z");
+  const afterLocket = await readState(page);
+  expect(afterLocket.dialogue).toBeNull();
+  expect(readInkFlag(afterLocket.ink, "playground_locket_found")).toBe(true);
 });
 
 test("@smoke Town Square NW path behind Fae's house walks into Playground and back", async ({

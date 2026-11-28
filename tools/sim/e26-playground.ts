@@ -38,14 +38,23 @@ function runPlaygroundJourney(): State {
     player: { x: swing.x, y: swing.y + 30 },
     facing: "up",
   };
-  // 1. Mount & pump swing set 3 times, then dismount.
+  // 1. Mount & pump swing set 3 times (unlocks childhood memory), then finish dialogue / dismount.
   state = step(world, state, press({ confirm: true })).state;
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 3 && state.playground?.active?.kind === "swing"; i += 1) {
     for (let t = 0; t < 10; t += 1) state = step(world, state, none).state;
     state = step(world, state, press({ confirm: true })).state;
   }
+  if (state.dialogue?.knot !== "playground_swing_memory") {
+    throw new Error("swing peak did not open playground_swing_memory");
+  }
+  for (let t = 0; t < 260 && state.dialogue !== null; t += 1) {
+    state = step(world, state, press({ confirm: t % 2 === 0 })).state;
+  }
+  if (state.dialogue !== null) throw new Error("playground_swing_memory dialogue did not close");
+  if (world.storyVariable(state.ink, "playground_swing_memory_seen") !== true) {
+    throw new Error("playground_swing_memory_seen variable did not flip true");
+  }
   state = step(world, state, none).state;
-  state = step(world, state, press({ cancel: true })).state;
   assertInside(state, "after-swing");
 
   // 2. Step onto seesaw left seat -> auto-board with companion, bounce twice, dismount.

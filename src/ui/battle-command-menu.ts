@@ -1,8 +1,21 @@
+import "./battle-ally-polish.css";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { commandIcon, createSkillTray, type SkillTrayRenderView } from "./battle-skills";
 import { element, setAttribute, setText } from "./dom";
 import { feelingMarkup, heartMarkup, icon } from "./icons";
+import {
+  createPortraitMedallion,
+  createPortraitMedallionStack,
+  preloadPortraitMedallions,
+} from "./portrait-medallion";
+import type { ExpressionCastId, PortraitExpression } from "./portraits";
 import type { AllyTargetItem, FeelingId } from "../core";
+
+type PartyCastId = "fae" | "maddie" | "sue" | "jordan";
+
+function isPartyCastId(id: string): id is PartyCastId {
+  return id === "fae" || id === "maddie" || id === "sue" || id === "jordan";
+}
 
 export type BattleCommand = {
   id: string;
@@ -115,6 +128,39 @@ export function battleCommandPreview(
   return base;
 }
 
+/** Maps an Ally Target Tray row to its health-reactive watercolor portrait expression. */
+export function allyTargetPortraitExpression(
+  item: Pick<BattleAllyTargetItem, "resting" | "disabled">,
+): PortraitExpression {
+  if (item.resting === true) return "worried";
+  if (item.disabled === true) return "happy";
+  return "neutral";
+}
+
+/** Accessible VoiceOver label for a Battle Ally Target Tray row without redundant status words. */
+export function formatAllyTargetLabel(
+  item: Pick<BattleAllyTargetItem, "id" | "label" | "detail" | "resting" | "disabled">,
+): string {
+  if (item.id === "back") return "Back to battle commands";
+  const detail = item.detail.trim();
+  const detailLower = detail.toLowerCase();
+  const parts: string[] = [item.label.trim()];
+  if (item.resting === true && !detailLower.includes("resting")) {
+    parts.push("Resting");
+  }
+  if (detail.length > 0) {
+    parts.push(detail);
+  }
+  if (
+    item.disabled === true &&
+    !detailLower.includes("full") &&
+    !detailLower.includes("unavailable")
+  ) {
+    parts.push("unavailable");
+  }
+  return parts.filter((part) => part.length > 0).join(", ");
+}
+
 type CommandButton = {
   button: HTMLButtonElement;
   icon: { node: HTMLSpanElement; id: string | null };
@@ -132,6 +178,8 @@ type TreatButton = {
 
 type AllyTargetButton = {
   button: HTMLButtonElement;
+  avatar: HTMLSpanElement;
+  avatarKey: string;
   name: HTMLSpanElement;
   detail: HTMLElement;
 };
@@ -175,6 +223,7 @@ export function createCommandMenu(root: HTMLElement): {
   root.append(menu, tray, allyTray);
 
   let choose: (index: number) => void = () => undefined;
+  let wasAllyOpen = false;
   const skillTray = createSkillTray(root, (index) => choose(index));
   const buttons: CommandButton[] = [];
   const treatButtons: TreatButton[] = [];
@@ -228,16 +277,19 @@ export function createCommandMenu(root: HTMLElement): {
     const button = element("button", "battle-treat-item battle-ally-target-item");
     button.type = "button";
     button.setAttribute("role", "option");
+    const avatar = element("span", "battle-ally-avatar");
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.hidden = true;
     const copy = element("span", "battle-ally-target-copy");
     const name = element("span", "battle-treat-name");
     const detail = element("small", "battle-ally-target-detail");
     copy.append(name, detail);
-    button.append(copy);
+    button.append(avatar, copy);
     button.addEventListener("click", () => {
       if (!button.disabled) choose(index);
     });
     allyList.append(button);
-    return { button, name, detail };
+    return { button, avatar, avatarKey: "", name, detail };
   };
 
   return {
@@ -256,9 +308,14 @@ export function createCommandMenu(root: HTMLElement): {
       tray.hidden = !showTray;
       allyTray.hidden = !showAlly;
       if (showAlly) {
+        if (!wasAllyOpen) void preloadPortraitMedallions();
+        wasAllyOpen = true;
         setAttribute(allyTray, "data-ally-target-tray", "open");
-      } else if (allyTray.hasAttribute("data-ally-target-tray")) {
-        allyTray.removeAttribute("data-ally-target-tray");
+      } else {
+        wasAllyOpen = false;
+        if (allyTray.hasAttribute("data-ally-target-tray")) {
+          allyTray.removeAttribute("data-ally-target-tray");
+        }
       }
       skillTray.render(
         showSkillTray
@@ -290,10 +347,48 @@ export function createCommandMenu(root: HTMLElement): {
         while (allyButtons.length > allyView.length) {
           allyButtons.pop()?.button.remove();
         }
+        const stackIds: ExpressionCastId[] = [];
+        for (const candidate of allyView) {
+          if (isPartyCastId(candidate.id) && stackIds.length < 2) {
+            stackIds.push(candidate.id);
+          }
+        }
         allyView.forEach((item, index) => {
           const entry = allyButtons[index];
           if (entry === undefined) return;
           const isBack = item.id === "back";
+          if (isPartyCastId(item.id)) {
+            const expr = allyTargetPortraitExpression(item);
+            const nextKey = `single:${item.id}:${expr}`;
+            if (entry.avatarKey !== nextKey) {
+              entry.avatar.replaceChildren(
+                createPortraitMedallion(item.id, expr, {
+                  size: 26,
+                  className: "battle-ally-portrait",
+                }),
+              );
+              entry.avatarKey = nextKey;
+            }
+            entry.avatar.hidden = false;
+          } else if (item.id === "all" && stackIds.length > 0) {
+            const nextKey = `stack:${stackIds.join(",")}`;
+            if (entry.avatarKey !== nextKey) {
+              entry.avatar.replaceChildren(
+                createPortraitMedallionStack(stackIds, "happy", {
+                  size: 20,
+                  className: "battle-ally-portrait-stack",
+                }),
+              );
+              entry.avatarKey = nextKey;
+            }
+            entry.avatar.hidden = false;
+          } else {
+            if (entry.avatarKey !== "") {
+              entry.avatar.replaceChildren();
+              entry.avatarKey = "";
+            }
+            entry.avatar.hidden = true;
+          }
           setText(entry.name, item.label);
           setText(entry.detail, item.detail);
           entry.detail.hidden = item.detail === "";
@@ -305,6 +400,7 @@ export function createCommandMenu(root: HTMLElement): {
           setAttribute(entry.button, "data-ally-target", item.id);
           setAttribute(entry.button, "aria-selected", String(item.selected));
           setAttribute(entry.button, "aria-disabled", String(item.disabled));
+          setAttribute(entry.button, "aria-label", formatAllyTargetLabel(item));
         });
         return;
       }

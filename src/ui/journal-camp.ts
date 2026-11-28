@@ -1,8 +1,40 @@
+import "./journal-camp-polish.css";
 import { element, setAttribute, setText } from "./dom";
 import { heartMarkup, icon } from "./icons";
 import { isLowOverworldLife } from "./overworld-vitals";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
+import type { PortraitExpression } from "./portraits";
 import type { CarriedTreat } from "../core/journal";
 import type { VitalTarget } from "../core/types";
+
+type PartyCastId = "fae" | "maddie" | "sue" | "jordan";
+
+function isPartyCastId(id: string): id is PartyCastId {
+  return id === "fae" || id === "maddie" || id === "sue" || id === "jordan";
+}
+
+/** Maps a party member's live HP to a gentle health-reactive watercolor portrait expression. */
+export function campTargetPortraitExpression(life: number, lifeMax: number): PortraitExpression {
+  return life < lifeMax ? "worried" : "happy";
+}
+
+/** Accessible VoiceOver label for a Journal Camp party target radio pill. */
+export function formatCampTargetLabel(member: {
+  name: string;
+  life: number;
+  lifeMax: number;
+  energy: number;
+  energyMax: number;
+  magic: number;
+  magicMax: number;
+}): string {
+  const safeLife = Math.max(0, member.life);
+  const safeMax = Math.max(1, member.lifeMax);
+  if (safeLife < safeMax) {
+    return `${member.name}, ${safeLife} of ${safeMax} HP, needs healing`;
+  }
+  return `${member.name}, full health, ${safeLife} of ${safeMax} HP`;
+}
 
 export type JournalMemberVitalsView = {
   id: string;
@@ -68,14 +100,12 @@ function shareHalf(amount: number): number {
   return amount <= 0 ? 0 : Math.max(1, Math.ceil(amount * 0.5));
 }
 
-function memberNeedsVital(member: {
-  life: number;
-  lifeMax: number;
-  energy: number;
-  energyMax: number;
-  magic: number;
-  magicMax: number;
-}): boolean {
+type VitalsTriplet = Pick<
+  JournalMemberVitalsView,
+  "life" | "lifeMax" | "energy" | "energyMax" | "magic" | "magicMax"
+>;
+
+function memberNeedsVital(member: VitalsTriplet): boolean {
   return (
     member.life < member.lifeMax ||
     member.energy < member.energyMax ||
@@ -147,6 +177,7 @@ export function createJournalCampSection(): JournalCampSection {
   let onUseSnack: (target: VitalTarget) => string | null = () => null;
   let onUseTreat: (treatId: string, target: VitalTarget) => string | null = () => null;
   let selectedTarget: VitalTarget = "fae";
+  let wasShowingTargets = false;
   let targetsSignature = "";
   let treatsSignature = "";
   let lastVitals: JournalVitalsView | undefined;
@@ -183,153 +214,171 @@ export function createJournalCampSection(): JournalCampSection {
         selectedTarget = "fae";
       }
 
-      const nextTargetsSig = showTargets
-        ? `${selectedTarget}|${members.map((m) => `${m.id}:${m.name}`).join("|")}`
-        : "";
+      if (showTargets && !wasShowingTargets) void preloadPortraitMedallions();
+      wasShowingTargets = showTargets;
+      const memberKeys = members.map((m) => `${m.id}:${m.name}:${m.life}/${m.lifeMax}`).join("|");
+      const nextTargetsSig = showTargets ? `${selectedTarget}|${memberKeys}` : "";
       if (nextTargetsSig !== targetsSignature) {
         targetsSignature = nextTargetsSig;
+        const hadFocusInTargets =
+          typeof document !== "undefined" &&
+          document.activeElement instanceof Node &&
+          targetRow.contains(document.activeElement);
         targetRow.hidden = !showTargets;
         if (!showTargets) {
           targetRow.replaceChildren();
         } else {
+          const makeTargetPill = (opts: {
+            id: VitalTarget;
+            label: string;
+            ariaLabel: string;
+            hurt: boolean;
+            portrait?: { castId: PartyCastId; expr: PortraitExpression };
+          }): HTMLButtonElement => {
+            const cls = opts.id === "all" ? "journal-camp-target is-all" : "journal-camp-target";
+            const btn = element("button", cls);
+            btn.type = "button";
+            btn.setAttribute("role", "radio");
+            setAttribute(btn, "data-camp-target", opts.id);
+            const selected = selectedTarget === opts.id;
+            btn.tabIndex = selected ? 0 : -1;
+            setAttribute(btn, "aria-checked", String(selected));
+            setAttribute(btn, "aria-label", opts.ariaLabel);
+            setAttribute(btn, "data-hurt", opts.hurt ? "on" : "off");
+            btn.classList.toggle("is-selected", selected);
+            if (opts.portrait !== undefined) {
+              btn.append(
+                createPortraitMedallion(opts.portrait.castId, opts.portrait.expr, {
+                  size: 18,
+                  className: "journal-camp-target-portrait",
+                }),
+              );
+            }
+            const nameNode = element("span", "journal-camp-target-name");
+            nameNode.textContent = opts.label;
+            btn.append(nameNode);
+            if (opts.hurt) {
+              const hurtDot = element("span", "journal-camp-target-hurt");
+              hurtDot.setAttribute("aria-hidden", "true");
+              btn.append(hurtDot);
+            }
+            btn.addEventListener("click", () => {
+              if (selectedTarget === opts.id) return;
+              selectedTarget = opts.id;
+              renderSection(lastVitals, lastSnacks, lastTreats);
+            });
+            return btn;
+          };
+          const anyPartyHurt = members.some((member) => member.life < member.lifeMax);
           const targetButtons: HTMLButtonElement[] = [
-            ...members.map((member) => {
-              const btn = element("button", "journal-camp-target");
-              btn.type = "button";
-              btn.setAttribute("role", "radio");
-              setAttribute(btn, "data-camp-target", member.id);
-              const selected = selectedTarget === member.id;
-              setAttribute(btn, "aria-checked", String(selected));
-              btn.classList.toggle("is-selected", selected);
-              setText(btn, member.name);
-              btn.addEventListener("click", () => {
-                if (selectedTarget === member.id) return;
-                selectedTarget = member.id;
-                renderSection(lastVitals, lastSnacks, lastTreats);
-              });
-              return btn;
+            ...members.map((member) =>
+              makeTargetPill({
+                id: member.id,
+                label: member.name,
+                ariaLabel: formatCampTargetLabel(member),
+                hurt: member.life < member.lifeMax,
+                ...(isPartyCastId(member.id)
+                  ? {
+                      portrait: {
+                        castId: member.id,
+                        expr: campTargetPortraitExpression(member.life, member.lifeMax),
+                      },
+                    }
+                  : {}),
+              }),
+            ),
+            makeTargetPill({
+              id: "all",
+              label: "All",
+              ariaLabel: "All party members",
+              hurt: anyPartyHurt,
             }),
-            (() => {
-              const btn = element("button", "journal-camp-target is-all");
-              btn.type = "button";
-              btn.setAttribute("role", "radio");
-              setAttribute(btn, "data-camp-target", "all");
-              const selected = selectedTarget === "all";
-              setAttribute(btn, "aria-checked", String(selected));
-              btn.classList.toggle("is-selected", selected);
-              setText(btn, "All");
-              btn.addEventListener("click", () => {
-                if (selectedTarget === "all") return;
-                selectedTarget = "all";
-                renderSection(lastVitals, lastSnacks, lastTreats);
-              });
-              return btn;
-            })(),
           ];
           targetRow.replaceChildren(...targetButtons);
+          if (hadFocusInTargets) {
+            targetButtons
+              .find((button) => button.getAttribute("data-camp-target") === selectedTarget)
+              ?.focus();
+          }
         }
       }
 
       const isAll = selectedTarget === "all" && showTargets;
       campScope.hidden = !isAll;
+      const setVitalsPills = (v: VitalsTriplet, lowLife: boolean): void => {
+        setText(campLifeText, `Life ${v.life}/${v.lifeMax}`);
+        setAttribute(campLife, "data-life", `${v.life}/${v.lifeMax}`);
+        setAttribute(campLife, "data-low-life", lowLife ? "on" : "off");
+        setText(campEnergyText, `Energy ${v.energy}/${v.energyMax}`);
+        setAttribute(campEnergy, "data-energy", `${v.energy}/${v.energyMax}`);
+        setText(campMagicText, `Magic ${v.magic}/${v.magicMax}`);
+        setAttribute(campMagic, "data-magic", `${v.magic}/${v.magicMax}`);
+      };
       if (isAll) {
         targetLabel = "everyone";
-        const life = members.reduce((sum, m) => sum + m.life, 0);
-        const lifeMax = members.reduce((sum, m) => sum + m.lifeMax, 0);
-        const energy = members.reduce((sum, m) => sum + m.energy, 0);
-        const energyMax = members.reduce((sum, m) => sum + m.energyMax, 0);
-        const magic = members.reduce((sum, m) => sum + m.magic, 0);
-        const magicMax = members.reduce((sum, m) => sum + m.magicMax, 0);
-        setText(campLifeText, `Life ${life}/${lifeMax}`);
-        setAttribute(campLife, "data-life", `${life}/${lifeMax}`);
-        setAttribute(
-          campLife,
-          "data-low-life",
-          members.some((m) => isLowOverworldLife(m.life, m.lifeMax)) ? "on" : "off",
+        setVitalsPills(
+          {
+            life: members.reduce((sum, m) => sum + m.life, 0),
+            lifeMax: members.reduce((sum, m) => sum + m.lifeMax, 0),
+            energy: members.reduce((sum, m) => sum + m.energy, 0),
+            energyMax: members.reduce((sum, m) => sum + m.energyMax, 0),
+            magic: members.reduce((sum, m) => sum + m.magic, 0),
+            magicMax: members.reduce((sum, m) => sum + m.magicMax, 0),
+          },
+          members.some((m) => isLowOverworldLife(m.life, m.lifeMax)),
         );
-        setText(campEnergyText, `Energy ${energy}/${energyMax}`);
-        setAttribute(campEnergy, "data-energy", `${energy}/${energyMax}`);
-        setText(campMagicText, `Magic ${magic}/${magicMax}`);
-        setAttribute(campMagic, "data-magic", `${magic}/${magicMax}`);
-
         const anyHurt = members.some((m) => m.life < m.lifeMax);
         const lowMp = vitals.magic < vitals.recoverAllCost;
         recoverBtn.disabled = !anyHurt || lowMp;
         setText(recoverLabel, "Recover All");
-        setText(
-          recoverDetail,
-          !anyHurt
-            ? "Full"
-            : lowMp
-              ? "Low MP"
-              : `+${vitals.recoverAllHeal} each · ${vitals.recoverAllCost} MP`,
-        );
-
+        const allRecText = !anyHurt
+          ? "Full"
+          : lowMp
+            ? "Low MP"
+            : `+${vitals.recoverAllHeal} each · ${vitals.recoverAllCost} MP`;
+        setText(recoverDetail, allRecText);
         targetNeedsVital = members.some(memberNeedsVital);
         const noSnacks = snacks <= 0;
         snackBtn.disabled = noSnacks || !targetNeedsVital;
         setText(snackLabel, "Share Snack");
-        setText(
-          snackDetail,
-          noSnacks
-            ? "None"
-            : !targetNeedsVital
-              ? "Full"
-              : `Shared · +${shareHalf(vitals.snackLife)}/` +
-                `+${shareHalf(vitals.snackEnergy)}/+${shareHalf(vitals.snackMagic)}`,
-        );
+        const allSnackText = noSnacks
+          ? "None"
+          : !targetNeedsVital
+            ? "Full"
+            : `Shared · +${shareHalf(vitals.snackLife)}/` +
+              `+${shareHalf(vitals.snackEnergy)}/+${shareHalf(vitals.snackMagic)}`;
+        setText(snackDetail, allSnackText);
       } else {
         const picked =
           members.find((member) => member.id === selectedTarget) ??
           members[0] ?? {
-            id: "fae",
-            name: "Fae",
-            level: 1,
-            life: vitals.life,
-            lifeMax: vitals.lifeMax,
-            energy: vitals.energy,
-            energyMax: vitals.energyMax,
-            magic: vitals.magic,
-            magicMax: vitals.magicMax,
+            id: "fae", name: "Fae", level: 1,
+            life: vitals.life, lifeMax: vitals.lifeMax,
+            energy: vitals.energy, energyMax: vitals.energyMax,
+            magic: vitals.magic, magicMax: vitals.magicMax,
           };
         targetLabel = picked.name;
-        setText(campLifeText, `Life ${picked.life}/${picked.lifeMax}`);
-        setAttribute(campLife, "data-life", `${picked.life}/${picked.lifeMax}`);
-        setAttribute(
-          campLife,
-          "data-low-life",
-          isLowOverworldLife(picked.life, picked.lifeMax) ? "on" : "off",
-        );
-        setText(campEnergyText, `Energy ${picked.energy}/${picked.energyMax}`);
-        setAttribute(campEnergy, "data-energy", `${picked.energy}/${picked.energyMax}`);
-        setText(campMagicText, `Magic ${picked.magic}/${picked.magicMax}`);
-        setAttribute(campMagic, "data-magic", `${picked.magic}/${picked.magicMax}`);
-
+        setVitalsPills(picked, isLowOverworldLife(picked.life, picked.lifeMax));
         const lifeFull = picked.life >= picked.lifeMax;
         const lowMp = vitals.magic < vitals.recoverCost;
         recoverBtn.disabled = lifeFull || lowMp;
         setText(recoverLabel, "Recover");
-        setText(
-          recoverDetail,
-          lifeFull
-            ? "Full"
-            : lowMp
-              ? "Low MP"
-              : `+${vitals.recoverHeal} · ${vitals.recoverCost} MP`,
-        );
-
+        const singleRec = lifeFull
+          ? "Full"
+          : lowMp
+            ? "Low MP"
+            : `+${vitals.recoverHeal} · ${vitals.recoverCost} MP`;
+        setText(recoverDetail, singleRec);
         targetNeedsVital = memberNeedsVital(picked);
         const noSnacks = snacks <= 0;
         snackBtn.disabled = noSnacks || !targetNeedsVital;
         setText(snackLabel, "Snack");
-        setText(
-          snackDetail,
-          noSnacks
-            ? "None"
-            : !targetNeedsVital
-              ? "Full"
-              : `+${vitals.snackLife} HP · +${vitals.snackEnergy} EN · +${vitals.snackMagic} MP`,
-        );
+        const snackText = noSnacks
+          ? "None"
+          : !targetNeedsVital
+            ? "Full"
+            : `+${vitals.snackLife} HP · +${vitals.snackEnergy} EN · +${vitals.snackMagic} MP`;
+        setText(snackDetail, snackText);
       }
     }
 
@@ -390,6 +439,39 @@ export function createJournalCampSection(): JournalCampSection {
     }
   };
 
+  targetRow.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const pills = [...targetRow.querySelectorAll<HTMLButtonElement>(".journal-camp-target")];
+    if (pills.length === 0) return;
+    const active =
+      event.target instanceof HTMLElement
+        ? event.target.closest<HTMLButtonElement>(".journal-camp-target")
+        : null;
+    const currentIdx =
+      active === null
+        ? pills.findIndex((pill) => pill.getAttribute("aria-checked") === "true")
+        : pills.indexOf(active);
+    const baseIdx = currentIdx >= 0 ? currentIdx : 0;
+    let nextIdx = -1;
+    if (event.key === "ArrowRight") nextIdx = (baseIdx + 1) % pills.length;
+    else if (event.key === "ArrowLeft") nextIdx = (baseIdx - 1 + pills.length) % pills.length;
+    else if (event.key === "Home") nextIdx = 0;
+    else if (event.key === "End") nextIdx = pills.length - 1;
+    if (nextIdx < 0) return;
+    const nextTarget = pills[nextIdx]?.getAttribute("data-camp-target");
+    if (nextTarget === null || nextTarget === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (selectedTarget !== nextTarget) {
+      selectedTarget = nextTarget;
+      renderSection(lastVitals, lastSnacks, lastTreats);
+    }
+    const nextBtn = targetRow.querySelector<HTMLButtonElement>(
+      `.journal-camp-target[data-camp-target="${nextTarget}"]`,
+    );
+    nextBtn?.focus();
+  });
+
   recoverBtn.addEventListener("click", () => {
     if (recoverBtn.disabled) return;
     const message = onCastRecover(selectedTarget);
@@ -408,15 +490,9 @@ export function createJournalCampSection(): JournalCampSection {
       selectedTarget = "fae";
       setCampStatus("");
     },
-    onCastRecover: (cb) => {
-      onCastRecover = cb;
-    },
-    onUseSnack: (cb) => {
-      onUseSnack = cb;
-    },
-    onUseTreat: (cb) => {
-      onUseTreat = cb;
-    },
+    onCastRecover: (cb) => { onCastRecover = cb; },
+    onUseSnack: (cb) => { onUseSnack = cb; },
+    onUseTreat: (cb) => { onUseTreat = cb; },
     render: renderSection,
   };
 }

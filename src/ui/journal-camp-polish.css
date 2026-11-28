@@ -1,0 +1,83 @@
+.journal-camp-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  -webkit-touch-callout: none;
+}
+
+.journal-camp-target:not(.is-all) {
+  padding-left: 4px;
+}
+
+.journal-camp-target-portrait {
+  flex: 0 0 auto;
+  border-width: 1.5px;
+}
+
+.journal-camp-target-portrait[data-expression="worried"] {
+  background-color: #fde8e4;
+}
+
+.journal-camp-target-name {
+  display: inline-block;
+  line-height: 1.15;
+}
+
+.journal-camp-target-hurt {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d95a5a;
+  box-shadow:
+    0 0 0 1.5px #fffaf0,
+    0 0 0 2.5px #47321f33;
+  pointer-events: none;
+}
+
+.journal-camp-target:focus-visible {
+  outline: 2.5px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-camp-target:not(:disabled):hover {
+    filter: brightness(1.03);
+    transform: translateY(-1.5px);
+  }
+}
+
+@media (max-height: 500px) {
+  .journal-camp-target {
+    gap: 4px;
+  }
+  .journal-camp-target:not(.is-all) {
+    padding-left: 3px;
+  }
+  .journal-camp-target-portrait {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+:root[data-touch="on"] .journal-camp-target {
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-camp-target {
+    transition: none;
+  }
+  .journal-camp-target:not(:disabled):hover {
+    transform: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .journal-camp-target {
+  transition: none;
+}
+
+:root[data-reduced-motion="on"] .journal-camp-target:not(:disabled):hover {
+  transform: none;
+}

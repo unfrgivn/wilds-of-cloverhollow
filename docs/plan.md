@@ -12125,6 +12125,44 @@ every remaining dimension to ship-ready storybook craft:
   - **Dream Memory Shrine `KeyB` / `[`/`]` / `aria-atomic` Parity (`src/ui/encore-shrine.ts`):** Adds `aria-atomic="true"` alongside `aria-live="polite"` on `.encore-battle-banner` (matching `.encore-reward-preview`), extends `handleKeydown` dismissal to `Escape` / `KeyX` / `KeyB`, and binds `BracketLeft` / `BracketRight` to `cycleModifier(-1)` / `cycleModifier(1)` mirroring Gamepad `LB`/`RB`.
 - Evidence: `tests/unit/milestone-298.test.ts` (automated 100% `src/ui/*.css` zero-sticky-hover parser gate + Dream Memory Shrine ARIA/keyboard parity checks) and `tests/e2e/milestone-298.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-298`, `297`, `296`, `285`, `269`, `140`, `198`, `encore`, `ship-signoff`), `bun run sim` (all 77 recorded + 10 headless sims with zero hash shifts), `qa:check` (23 packs), `purity`, `lint`, `just build` (max app chunk `< 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), 2/2 Chromium & WebKit (`milestone-298`), and 14/14 Chromium (`encore-shrine`, `taco`, `ui-gallery` `journal|taco|battle-command`, `0` snapshot diffs).
+
+## Milestone 299: Health-Reactive Painted Watercolor Portraits, WCAG/VoiceOver Parity & Hurt Indicators Across Battle Ally Target Tray & Journal Camp Target Selector **Status:** ✅ Completed (2026-11-28)
+- Brings hand-painted 5-expression watercolor bust medallions
+  (`src/ui/portrait-medallion.ts`) into PR `#52`'s individual/party healing UI
+  in BOTH Battle and Journal Camp, pairing health-reactive expressions with
+  coral-rose hurt pips, WAI-ARIA roving keyboard navigation, VoiceOver
+  `aria-label` / `aria-live="polite"` parity, desktop hover lift, and full
+  Reduced Motion parity — zero `src/core`, `src/render`, `src/main.ts`,
+  `src/shell`, `src/ui/battle.css`, `src/ui/journal.css`, or `content/` edits,
+  zero save-version bumps, and zero replay hash drift across all 77 sims.
+- Battle Ally Target Tray (`src/ui/battle-command-menu.ts`,
+  `src/ui/battle-ally-polish.css`):
+  - Exported pure `allyTargetPortraitExpression` (`resting -> "worried"`,
+    `disabled -> "happy"`, otherwise `"neutral"`) and `formatAllyTargetLabel`.
+  - Mounted cached `26 px` (`22 px` phone) circular watercolor medallions for
+    `fae`/`maddie`/`sue`/`jordan`, a `20 px` (`18 px` phone) overlapping twin
+    stack on `All Party`, polite `aria-live="polite"` + `aria-atomic="true"` on
+    `.battle-ally-target-title`, `aria-label` on every option, desktop hover
+    lift, `:focus-visible`, and Reduced Motion flattening (`467 < 560` lines).
+- Journal Camp Target Selector (`src/ui/journal-camp.ts`,
+  `src/ui/journal-camp-polish.css`):
+  - Exported pure `campTargetPortraitExpression` (`life < lifeMax -> "worried"`,
+    else `"happy"`) and `formatCampTargetLabel`.
+  - Mounted `18 px` (`16 px` phone) circular bust medallions on character radio
+    pills, `6 px` coral-rose `.journal-camp-target-hurt` dot (`data-hurt="on"`)
+    strictly on hurt members and on `All` when anyone is hurt, WAI-ARIA roving
+    `tabindex` + `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation on `targetRow`
+    (`role="radiogroup"`), and focus preservation across live heals (`498 < 560`
+    lines).
+- Evidence: `tests/unit/milestone-299.test.ts`,
+  `tests/e2e/milestone-299.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m298-battle-ally-portraits-1280.jpg` and
+  `m298-journal-camp-portraits-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (368/368 unit files / 2,565 tests, all 77 sims + 9
+  harnesses, 23 QA packs, purity, lint), `just build` (`index` `147.65 kB`, max
+  non-vendor `365.80 kB < 500 kB`, zero circular chunk warnings), and 22/22
+  Chromium & WebKit `milestone-299`/`party`/`vitals`/`skills`/`292`/`291`/`251`/`255`
+  e2e tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

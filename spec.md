@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 298)
+Last updated: 2026-11-28 (Milestone 299)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4591,7 +4591,18 @@ trunks keep its two exits.
   `data-ally-target-tray="open"` and `data-ally-target="<id>"` options,
   defaulting cursor to the member with the lowest HP ratio and `>= 44 px` touch
   targets under `data-touch="on"`), listing each battle member (with `HP X/Y` or
-  `Resting`), `All Party` (disabled when Recover MP `< 3`), and `Back`. Up/down
+  `Resting`), `All Party` (disabled when Recover MP `< 3`), and `Back`. Each
+  individual ally row mounts a cached health-reactive `26 px` (`22 px` on compact
+  phone `max-height: 500px`) hand-painted watercolor bust medallion
+  (`.battle-ally-avatar` / `.battle-ally-portrait` via `createPortraitMedallion`
+  and `allyTargetPortraitExpression`: `"worried"` when resting, `"happy"` when
+  disabled/full, `"neutral"` when healable), `All Party` mounts an overlapping
+  2-friend `20 px` medallion stack (`.battle-ally-portrait-stack`), `Back` keeps
+  its avatar slot hidden, `.battle-ally-target-title` announces changes politely
+  (`aria-live="polite"`, `aria-atomic="true"`), every row carries a non-redundant
+  VoiceOver `aria-label` (`formatAllyTargetLabel`), and `src/ui/battle-ally-polish.css`
+  adds desktop hover lift, `:focus-visible` ring, Safari touch-callout hygiene,
+  and full Reduced Motion parity (Milestone 298). Up/down
   skips disabled targets; Cancel (`X`/Escape) or `Back` returns to the Treat Tray
   (when opened from a treat/snack with treats) or command menu without spending a
   turn; confirm or click/tap picks. Once Fae owns a critter's sticker in her
@@ -7073,9 +7084,19 @@ trunks keep its two exits.
 - Directly below `.journal-notes-head` sits the interactive Vitals & Camp bar
   (`.journal-camp`, hidden when `view.vitals` is absent): when more than one
   battle party member is present, a touch-safe target selector strip
-  (`.journal-camp-targets`, `data-camp-target="<id>"` per member plus
-  `data-camp-target="all"`, `>= 44 px` height under `data-touch="on"`) lets the
-  player inspect and target any individual ally or `All`; compact `Life X/Y`
+  (`.journal-camp-targets`, `role="radiogroup"`, `data-camp-target="<id>"` per
+  member plus `data-camp-target="all"`, `>= 44 px` height under `data-touch="on"`)
+  lets the player inspect and target any individual ally or `All`, with each
+  member pill mounting a health-reactive `18 px` (`16 px` on compact phone)
+  painted watercolor bust medallion (`.journal-camp-target-portrait` via
+  `campTargetPortraitExpression`: `"worried"` when `life < lifeMax`, `"happy"`
+  at full health), a warm coral-rose `6 px` hurt pip (`.journal-camp-target-hurt`,
+  `data-hurt="on"|"off"`) on hurt members and on `All` whenever any member is
+  hurt, VoiceOver `aria-label` (`formatCampTargetLabel` / `"All party members"`),
+  roving `ArrowLeft`/`ArrowRight`/`Home`/`End` radio-group focus & selection
+  with `tabindex` management, desktop hover lift, `:focus-visible` ring, and
+  Reduced Motion parity (`src/ui/journal-camp-polish.css`, Milestone 298);
+  compact `Life X/Y`
   (`.journal-camp-life`, `data-life`, and `data-low-life="on"|"off"` via
   `isLowOverworldLife` for a static coral-rose `#b84a4a` border / `#fde6e2`
   tint caution cue, Milestone 259 / Track E19AF), `Energy A/B`

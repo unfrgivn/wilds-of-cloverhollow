@@ -521,7 +521,14 @@ export function battleView(world: World, state: State): BattleView | null {
     };
   });
   const intent = foeViews[targetIndex]?.intent ?? null;
-  const bossPhase2 = bossPhase2View(battle, critter, talkActive);
+  const phase2TalkActive =
+    battle.talkMode === true ||
+    (battle.talk !== undefined && battle.talk !== null) ||
+    (talkActive &&
+      battle.phase !== "burst" &&
+      battle.phase !== "check" &&
+      battle.phase !== "burstResult");
+  const bossPhase2 = bossPhase2View(battle, critter, phase2TalkActive);
   return {
     critterId: critter.id,
     critterName: critter.name,

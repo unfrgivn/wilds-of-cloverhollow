@@ -2464,6 +2464,10 @@
   pointer-events: none;
   animation: battle-phase2-in 240ms ease-out;
 }
+:root:has(.encore-battle-banner:not([hidden])) .battle-phase2-banner {
+  top: calc(68px + var(--safe-top));
+  left: 50%;
+}
 @keyframes battle-phase2-in {
   from { opacity: 0; transform: translate(-50%, -8px) scale(0.95); }
 }
@@ -2505,6 +2509,10 @@
     max-width: min(320px, calc(100vw - 200px));
     padding: 4px 10px;
     border-width: 3px;
+  }
+  :root:has(.encore-battle-banner:not([hidden])) .battle-phase2-banner {
+    top: calc(96px + var(--safe-top));
+    left: 50%;
   }
   .battle-phase2-crest { font-size: 10px; }
   .battle-phase2-line { font-size: 10.5px; }

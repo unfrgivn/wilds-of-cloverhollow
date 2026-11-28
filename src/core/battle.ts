@@ -14,7 +14,7 @@ import {
   syncBattleTarget, updateTargetFoe,
 } from "./battle-formations";
 import { activeBlessingEffects, effectiveRoamTunables } from "./blessings";
-import { isBossPhase2, upgradeBossPhase2Check } from "./boss-ai";
+import { isBossPhase2, resolveBossPhase2Check } from "./boss-ai";
 import { dualComboById, isDualComboCommand } from "./combos";
 import {
   checkDraws, createCheck, echoNoteFromEdge, laneFromStick, leanFromStick, pickFromDraw, stepCheck,
@@ -378,24 +378,18 @@ export function startBattle(
 }
 
 export function stepBattle(
-  world: World,
-  state: State,
-  input: ActionFrame,
-  gentleTiming = false,
-  textSpeed?: TextSpeed,
-  weatherMode: CozyWeatherMode = "clear",
+  world: World, state: State, input: ActionFrame, gentleTiming = false,
+  textSpeed?: TextSpeed, weatherMode: CozyWeatherMode = "clear", bossSignatureChecks = false,
 ): State {
-  const next = stepBattleInner(world, state, input, gentleTiming, textSpeed, weatherMode);
+  const next = stepBattleInner(
+    world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
+  );
   return revealBattleInstant(next, textSpeed === "instant");
 }
 
 function stepBattleInner(
-  world: World,
-  state: State,
-  input: ActionFrame,
-  gentleTiming: boolean,
-  textSpeed: TextSpeed | undefined,
-  weatherMode: CozyWeatherMode,
+  world: World, state: State, input: ActionFrame, gentleTiming: boolean,
+  textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
 ): State {
   const battle = state.battle;
   if (battle === null) return state;
@@ -533,8 +527,13 @@ function stepBattleInner(
       const bigBurst = next.bigSignatureBurst ?? next.signatureBurst ??
         critter.burst.big ?? critter.burst.check;
       const rawSpec = big ? bigBurst : regularBurst;
-      const phasedSpec = isBossPhase2(critter, next.calm, next.phase, inTalkMode(next, critter))
-        ? upgradeBossPhase2Check(rawSpec, critter.id)
+      const useSignature =
+        bossSignatureChecks ||
+        next.encore !== undefined ||
+        (next.foes !== undefined && next.signatureBurst === undefined);
+      const talkActive = useSignature ? next.talkMode === true : inTalkMode(next, critter);
+      const phasedSpec = isBossPhase2(critter, next.calm, next.phase, talkActive)
+        ? resolveBossPhase2Check(rawSpec, critter.id, useSignature, big)
         : rawSpec;
       const spec = widenBattleCheck(world, state, next, phasedSpec, gentleTiming, true);
       let rolled = afterRoll;

@@ -1,42 +1,34 @@
-import { Assets, Sprite, Spritesheet, Texture } from "pixi.js";
+import { Assets, Sprite, Spritesheet } from "pixi.js";
 import {
-  cutsceneView, CLUBHOUSE_VISITOR_FOOTPRINT, CLUBHOUSE_VISITOR_POINT, CLUBHOUSE_VISITORS,
-  clubhouseVisitorNpc, hiddenFraction, npcLivePoint, npcVisible, partyLeader,
+  cutsceneView, hiddenFraction, partyLeader,
   type Area, type Direction, type NpcLifeSnapshot, type PartyLifeEntry, type Point,
   type presentCritters, type State, type World,
 } from "../core";
-import {
-  dialogueFacing,
-  dialoguePartner,
-  poseAtlasIdForCharacter,
-  selectFaeOverworldPose,
-  selectNpcOverworldPose,
-} from "./animation";
+import { dialogueFacing, dialoguePartner, selectFaeOverworldPose } from "./animation";
 import type { Rect } from "./area-view";
 import { makeShadowSprite } from "./battle-view";
 import { interpolatePoint } from "./camera";
 import type { RestSpot } from "./companions";
 import { computeCutscenePoseTransform } from "./cutscene-render";
 import {
-  applyShadow, OverworldCritterAmbientLayer, renderCalmedCritterNpc, spriteFigures,
+  applyShadow, OverworldCritterAmbientLayer, spriteFigures,
   type AmbientFrameInfo, type CritterFrameInfo, type EntityLayerContainers,
 } from "./entity-critters";
 import {
-  composePose, NEUTRAL_POSE, npcLivingPose, paperFlipPose, stepPaperFlip, walkPose,
-  type PaperFlipState,
-} from "./motion";
-import { isAdultNpc, type NpcLifeController } from "./npc-life";
+  EntityNpcLayer, hasCharacterPoseAnimation, resolveCharacterTexture,
+  type NpcFrameInfo,
+} from "./entity-npcs";
+import { composePose, paperFlipPose, stepPaperFlip, type PaperFlipState } from "./motion";
+import type { NpcLifeController } from "./npc-life";
 import {
-  computeFaePose, computeNpcPose, computeNpcShadow, computePartyFollowerFacing,
-  computePartyFollowerTransform, liftShadowScale, resolveNpcWalkOrIdleFrame,
+  computeFaePose, computePartyFollowerFacing, computePartyFollowerTransform, liftShadowScale,
 } from "./overworld-render";
 import type { PlaygroundActorOverride, PlaygroundEntityOverrides } from "./playground-render";
 import { computeTitleEntityPose } from "./title-life";
 import type { VfxTextures } from "./vfx-textures";
 
-export type { AmbientFrameInfo, CritterFrameInfo, EntityLayerContainers };
+export type { AmbientFrameInfo, CritterFrameInfo, EntityLayerContainers, NpcFrameInfo };
 
-export type NpcFrameInfo = { id: string; frame: string; facing: string };
 export type PartyFrameInfo = { id: string; hidden: number; animation: string; frame: number };
 
 /**
@@ -55,13 +47,7 @@ export class OverworldEntityLayer {
   private currentAnimation = "idle_down";
   private currentFrame = 0;
   private partyFrames: { id: string; animation: string; frame: number }[] = [];
-  private npcSprites: {
-    npc: Area["npcs"][number];
-    sprite: Sprite;
-    shadow: Sprite | null;
-    clubhouseVisitor?: boolean;
-  }[] = [];
-  private npcFrames: NpcFrameInfo[] = [];
+  private readonly npcsLayer: EntityNpcLayer;
   private readonly crittersLayer: OverworldCritterAmbientLayer;
 
   constructor(
@@ -69,6 +55,7 @@ export class OverworldEntityLayer {
     private readonly vfx: VfxTextures,
     private readonly layers: EntityLayerContainers,
   ) {
+    this.npcsLayer = new EntityNpcLayer(world, vfx, layers);
     this.crittersLayer = new OverworldCritterAmbientLayer(world, vfx, layers);
     this.playerShadow = makeShadowSprite(this.vfx.contactShadow, "shadow:fae");
     this.layers.shadowLayer.addChild(this.playerShadow);
@@ -98,11 +85,7 @@ export class OverworldEntityLayer {
   clearArea(): void {
     this.clearPaperFlips();
     this.crittersLayer.clearArea();
-    for (const { sprite, shadow } of this.npcSprites) {
-      sprite.destroy();
-      shadow?.destroy();
-    }
-    this.npcSprites = [];
+    this.npcsLayer.clear();
   }
 
   mountAmbient(area: Area): void {
@@ -110,84 +93,16 @@ export class OverworldEntityLayer {
   }
 
   mountNpcs(area: Area): void {
-    for (const { sprite, shadow } of this.npcSprites) {
-      sprite.destroy();
-      shadow?.destroy();
-    }
-    this.npcSprites = area.npcs.map((npc) => {
-      const sprite = new Sprite();
-      sprite.label = `npc:${npc.id}`;
-      sprite.scale.set(0.5);
-      this.layers.depth.addChild(sprite);
-      let shadow: Sprite | null = null;
-      if (npc.id !== "bus-stop") {
-        shadow = makeShadowSprite(this.vfx.contactShadow, `shadow:npc:${npc.id}`);
-        shadow.visible = false;
-        this.layers.shadowLayer.addChild(shadow);
-      }
-      return { npc, sprite, shadow };
-    });
-    if (area.id === "clubhouse") {
-      const footprint = CLUBHOUSE_VISITOR_FOOTPRINT.map(([x, y]): [number, number] => [x, y]);
-      for (const visitor of CLUBHOUSE_VISITORS) {
-        const sprite = new Sprite();
-        sprite.label = `npc:${visitor.id}`;
-        sprite.scale.set(0.5);
-        sprite.visible = false;
-        this.layers.depth.addChild(sprite);
-        const shadow = makeShadowSprite(this.vfx.contactShadow, `shadow:npc:${visitor.id}`);
-        shadow.visible = false;
-        this.layers.shadowLayer.addChild(shadow);
-        this.npcSprites.push({
-          npc: {
-            id: visitor.id,
-            point: { x: CLUBHOUSE_VISITOR_POINT.x, y: CLUBHOUSE_VISITOR_POINT.y },
-            facing: "right",
-            footprint,
-            knot: visitor.knot,
-            prompt: "Talk",
-          },
-          sprite, shadow, clubhouseVisitor: true,
-        });
-      }
-    }
+    this.npcsLayer.mountNpcs(area);
   }
 
   /** Bounding boxes for every visible figure in the depth layer, in world units. */
   figures(): Rect[] {
     return [
-      ...spriteFigures([
-        this.player,
-        ...this.partySprites.values(),
-        ...this.npcSprites.map(({ sprite }) => sprite),
-      ]),
+      ...spriteFigures([this.player, ...this.partySprites.values()]),
+      ...this.npcsLayer.figures(),
       ...this.crittersLayer.figures(),
     ];
-  }
-
-  private hasCharacterPoseAnimation(characterId: string, animation: string): boolean {
-    if (!animation.startsWith("pose_")) return true;
-    const atlasId = poseAtlasIdForCharacter(characterId);
-    const frames = atlasId === null
-      ? undefined
-      : Assets.get<Spritesheet | undefined>(`${atlasId}-poses`)?.animations[animation];
-    return frames !== undefined && frames.length > 0;
-  }
-
-  private resolveCharacterTexture(
-    characterId: string, animation: string, frame: number,
-  ): Texture | undefined {
-    if (animation.startsWith("pose_")) {
-      const atlasId = poseAtlasIdForCharacter(characterId);
-      const poseTexture = atlasId === null
-        ? undefined
-        : Assets.get<Spritesheet | undefined>(`${atlasId}-poses`)?.animations[animation]?.[frame];
-      if (poseTexture !== undefined) return poseTexture;
-      const base = Assets.get<Spritesheet | undefined>(`${characterId}-sheet`);
-      return base?.animations.idle_down?.[0];
-    }
-    const sheet = Assets.get<Spritesheet | undefined>(`${characterId}-sheet`);
-    return sheet?.animations[animation]?.[frame];
   }
 
   private setFaeTexture(
@@ -215,7 +130,7 @@ export class OverworldEntityLayer {
       activeToolEventId,
       ...(dialogueTags !== undefined ? { dialogueTags } : {}),
     });
-    const texture = this.resolveCharacterTexture("fae", selection.animation, selection.frame);
+    const texture = resolveCharacterTexture("fae", selection.animation, selection.frame);
     if (texture === undefined) {
       throw new Error(`Missing Fae frame ${selection.animation}:${selection.frame}`);
     }
@@ -241,7 +156,7 @@ export class OverworldEntityLayer {
     );
     if (playgroundFae !== undefined && playgroundFae !== null) {
       const pgAnim = playgroundFae.pose === "walk" ? "walk_left" : `pose_${playgroundFae.pose}`;
-      const pgTex = this.resolveCharacterTexture("fae", pgAnim, 0);
+      const pgTex = resolveCharacterTexture("fae", pgAnim, 0);
       if (pgTex !== undefined) {
         this.player.texture = pgTex;
         if (pgTex.defaultAnchor !== undefined) this.player.anchor.copyFrom(pgTex.defaultAnchor);
@@ -346,10 +261,10 @@ export class OverworldEntityLayer {
           ...(dialogueTags !== undefined ? { dialogueTags } : {}),
           paperFlipPose: memberFlipPose,
           worldStory: this.world.story,
-          hasAnimation: (animation) => this.hasCharacterPoseAnimation(member.id, animation),
+          hasAnimation: (animation) => hasCharacterPoseAnimation(member.id, animation),
         },
       );
-      const texture = this.resolveCharacterTexture(member.id, transform.animation, transform.frame);
+      const texture = resolveCharacterTexture(member.id, transform.animation, transform.frame);
       if (texture === undefined)
         throw new Error(`Missing ${member.id} frame ${transform.animation}:${transform.frame}`);
       const csMember = csOverrides?.[`party:${member.id}`];
@@ -359,8 +274,8 @@ export class OverworldEntityLayer {
       const pgMember = playgroundParty?.get(member.id);
       if (pgMember !== undefined) {
         const pgAnim = `pose_${pgMember.pose}`;
-        const pgTex = this.hasCharacterPoseAnimation(member.id, pgAnim)
-          ? this.resolveCharacterTexture(member.id, pgAnim, 0) : texture;
+        const pgTex = hasCharacterPoseAnimation(member.id, pgAnim)
+          ? resolveCharacterTexture(member.id, pgAnim, 0) : texture;
         const chosen = pgTex ?? texture;
         sprite.texture = chosen;
         if (chosen.defaultAnchor !== undefined) sprite.anchor.copyFrom(chosen.defaultAnchor);
@@ -444,126 +359,10 @@ export class OverworldEntityLayer {
     sanctuaryHop: { npcId: string; elapsed: number } | null = null,
     dialogueTags?: readonly string[],
   ): void {
-    const lifeById = new Map(npcLife.npcs.map((entry) => [entry.id, entry]));
-    const csOverrides = cutsceneView(state)?.actorOverrides;
-    const prevCsOverrides =
-      previousState === undefined ? undefined : cutsceneView(previousState)?.actorOverrides;
-    const activeVisitor =
-      state.area === "clubhouse" ? clubhouseVisitorNpc(this.world, state) : null;
-    const frames: NpcFrameInfo[] = [];
-    for (const [npcIndex, npcEntry] of this.npcSprites.entries()) {
-      const { npc, sprite, shadow, clubhouseVisitor } = npcEntry;
-      sprite.visible = clubhouseVisitor === true
-        ? activeVisitor !== null && activeVisitor.id === npc.id
-        : npcVisible(this.world, state, npc);
-      if (shadow !== null) shadow.visible = sprite.visible;
-      if (!sprite.visible) continue;
-      const csOverride = csOverrides?.[`npc:${npc.id}`];
-      const prevCsOverride = prevCsOverrides?.[`npc:${npc.id}`];
-      const currLive = npcLivePoint(state, npc);
-      const holdHome = reducedMotion && npc.stroll !== undefined;
-      let livePos: Point;
-      if (csOverride?.x !== undefined && csOverride.y !== undefined) {
-        livePos = alpha < 1 && prevCsOverride?.x !== undefined && prevCsOverride.y !== undefined
-          ? interpolatePoint(
-              { x: prevCsOverride.x, y: prevCsOverride.y },
-              { x: csOverride.x, y: csOverride.y },
-              alpha,
-            )
-          : { x: csOverride.x, y: csOverride.y };
-      } else {
-        livePos = holdHome
-          ? npc.point
-          : npc.stroll !== undefined && previousState !== undefined && alpha < 1
-            ? interpolatePoint(npcLivePoint(previousState, npc), currLive, alpha)
-            : { x: currLive.x, y: currLive.y };
-      }
-      const isMoving =
-        csOverride !== undefined ? csOverride.moving === true : !holdHome && currLive.moving;
-      const liveDistance =
-        csOverride !== undefined ? (csOverride.distance ?? 0) : holdHome ? 0 : currLive.distance;
-      if (npc.visibleWhenCalmed !== undefined) {
-        const calmedFrame = renderCalmedCritterNpc({
-          world: this.world, state, npc, npcIndex, sprite, shadow, livePos,
-          shadowAlpha, livingMotion, reducedMotion, sanctuaryHop,
-          ...(csOverride?.facing !== undefined ? { overrideFacing: csOverride.facing } : {}),
-        });
-        if (calmedFrame !== null) frames.push(calmedFrame);
-        continue;
-      }
-      const sheet = Assets.get<Spritesheet>(`${npc.id}-sheet`);
-      const character = this.world.characters[npc.id];
-      if (sheet === undefined || character === undefined) continue;
-      const entry = lifeById.get(npc.id);
-      const lifePresentation = lifeController.stepPresentation(npc, entry, state, livingMotion);
-      const facing = csOverride?.facing ?? lifePresentation.facing;
-      const { attentionAge, turnAge, areaTicks } = lifePresentation;
-      const npcPose = isMoving ? null : selectNpcOverworldPose({
-        world: this.world, state, npcId: npc.id, facing,
-        ...(csOverride?.pose !== undefined ? { cutscenePose: csOverride.pose } : {}),
-        ...(dialogueTags !== undefined ? { dialogueTags } : {}),
-      });
-      const hasPose = npcPose !== null && this.hasCharacterPoseAnimation(npc.id, npcPose.animation);
-      const poseTexture = hasPose
-        ? this.resolveCharacterTexture(npc.id, npcPose.animation, npcPose.frame)
-        : undefined;
-      const fallback = poseTexture !== undefined
-        ? null
-        : resolveNpcWalkOrIdleFrame(
-            sheet.data.animations, facing, character.idleTicks, state.tick,
-            csOverride !== undefined && isMoving, liveDistance,
-          );
-      const mirror = poseTexture !== undefined && npcPose !== null
-        ? npcPose.mirror
-        : (fallback?.mirror ?? false);
-      const name = poseTexture !== undefined && npcPose !== null
-        ? npcPose.animation
-        : fallback?.frameName;
-      const texture = poseTexture ?? (name === undefined ? undefined : sheet.textures[name]);
-      if (name === undefined || texture === undefined) continue;
-      sprite.texture = texture;
-      if (texture.defaultAnchor !== undefined) sprite.anchor.copyFrom(texture.defaultAnchor);
-      const s = character.scale ?? 0.5;
-      const basePose = !livingMotion || npc.id === "bus-stop"
-        ? NEUTRAL_POSE
-        : npc.id.startsWith("fairy-")
-          ? computeNpcPose(npc.id, npcIndex, state.tick, livingMotion)
-          : isMoving
-            ? walkPose(liveDistance, 72, true)
-            : entry !== undefined && (entry.attention !== "idle" || areaTicks >= 48)
-              ? npcLivingPose(
-                  entry.personality, entry.attention, state.tick, npcIndex, attentionAge, turnAge,
-                )
-              : computeNpcPose(npc.id, npcIndex, state.tick, livingMotion);
-      const livingPose =
-        isMoving && livingMotion && !reducedMotion &&
-        entry !== undefined && entry.attention !== "idle"
-          ? composePose(
-              basePose,
-              npcLivingPose(
-                entry.personality, entry.attention, state.tick, npcIndex, attentionAge, turnAge,
-              ),
-            )
-          : basePose;
-      const pose = csOverride?.pose !== undefined
-        ? composePose(
-            livingPose,
-            computeCutscenePoseTransform(csOverride.pose, csOverride.poseTicks ?? 0, reducedMotion),
-          )
-        : livingPose;
-      sprite.scale.set((mirror ? -s : s) * pose.scaleX, s * pose.scaleY);
-      sprite.position.set(livePos.x + pose.offsetX, livePos.y + pose.offsetY);
-      sprite.rotation = pose.rotation;
-      sprite.zIndex = livePos.y;
-      if (shadow !== null) {
-        applyShadow(
-          shadow,
-          computeNpcShadow(npc.id, livePos, pose, shadowAlpha, isAdultNpc(this.world, npc.id)),
-        );
-      }
-      frames.push({ id: npc.id, frame: name, facing });
-    }
-    this.npcFrames = frames;
+    this.npcsLayer.renderNpcs(
+      state, shadowAlpha, livingMotion, npcLife, lifeController,
+      previousState, alpha, reducedMotion, sanctuaryHop, dialogueTags,
+    );
   }
 
   renderAmbient(state: State, area: Area, reducedMotion: boolean, tickOverride?: number): void {
@@ -589,6 +388,6 @@ export class OverworldEntityLayer {
   }
 
   get critters(): CritterFrameInfo[] { return this.crittersLayer.critters; }
-  get npcs(): NpcFrameInfo[] { return this.npcFrames; }
+  get npcs(): NpcFrameInfo[] { return this.npcsLayer.frameInfo; }
   get ambient(): AmbientFrameInfo[] { return this.crittersLayer.ambient; }
 }

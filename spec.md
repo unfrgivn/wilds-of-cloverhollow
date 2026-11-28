@@ -1546,7 +1546,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   critters, and ambient flyers) in `OverworldEntityLayer` inside
   `src/render/entity-layer.ts` (Milestone 130, composing the pooled critter &
   ambient flyer controller `OverworldCritterAmbientLayer` extracted into
-  `src/render/entity-critters.ts`, Milestone 206 / Track E19E), Pixi-free
+  `src/render/entity-critters.ts`, Milestone 206 / Track E19E, and the pooled
+  NPC sprite/shadow/stroll/pose controller `EntityNpcLayer` extracted into
+  `src/render/entity-npcs.ts` with `NpcFrameInfo` re-exported identically from
+  `src/render/entity-layer.ts`, Milestone 275 / Track E19AL, keeping
+  `src/render/entity-layer.ts` `< 420` lines, `src/render/entity-npcs.ts`
+  `< 240` lines, and every `.ts` file in `src/render/` strictly `< 585` lines), Pixi-free
   camera/viewport,
   eviction, story-atmosphere, prompt, chatter-anchor, notice-mark, and render-info
   projections in `src/render/view-projections.ts` (Milestone 167), Pixi
@@ -4000,15 +4005,17 @@ trunks keep its two exits.
   rects, CSS px) when the mode changes; `just ios-smoke` taps New game from
   them on a fresh install and Continue after the relaunch.
 - Dynamic browser tab title (`src/shell/document-title.ts`, Milestones 138,
-  202, 241, 246, 248, 249, 270 & 271): `formatDocumentTitle(world, state, { titleOpen,
-  creditsOpen, bookmarksOpen?, defeatOpen?, photoMode?, encoreShrineOpen?, decorOpen?,
+  202, 241, 246, 248, 249, 270, 271 & 275 / Track E19AL): `formatDocumentTitle(world, state, { titleOpen,
+  creditsOpen, bookmarksOpen?, defeatOpen?, discoveryTitle?, photoMode?, encoreShrineOpen?, decorOpen?,
   workbenchTab?, workbenchOpen? })` keeps `document.title` in sync on change
   only (zero per-frame DOM churn): `"Storybook Saves · Wilds of Cloverhollow"`
   while the 3-Slot Storybook Save Bookmarks drawer is open (`bookmarksOpen`),
   `"Wilds of Cloverhollow"` on the title
   screen or `harness`, `"Thank You for Playing · Wilds of Cloverhollow"` during
   credits, `"Catching a Breath · Wilds of Cloverhollow"` during the battle
-  defeat cutscene (`defeatOpen` or `state.battle?.phase === "rest"`), `"Starlight
+  defeat cutscene (`defeatOpen` or `state.battle?.phase === "rest"`),
+  `"New Discovery: <Title> · Wilds of Cloverhollow"` while a celebratory
+  `"New Discovery!"` card is open (`discoveryTitle`), `"Starlight
   Encore: <Boss> · Wilds of Cloverhollow"` during Boss Encore rematches
   (`battle.encore`), `"Calming <Critter> +<N> · Wilds of Cloverhollow"` during
   multi-critter formations while more than one active foe remains (collapsing to

@@ -28,6 +28,7 @@ export type DocumentTitleFlags = {
   creditsOpen: boolean;
   bookmarksOpen?: boolean;
   defeatOpen?: boolean;
+  discoveryTitle?: string | null;
   photoMode?: boolean;
   encoreShrineOpen?: boolean;
   decorOpen?: boolean;
@@ -46,6 +47,13 @@ export function formatDocumentTitle(
   if (flags.titleOpen || state.area === "harness") return BASE_TITLE;
   if (flags.creditsOpen) return `Thank You for Playing · ${BASE_TITLE}`;
   if (flags.defeatOpen === true) return `Catching a Breath · ${BASE_TITLE}`;
+  if (
+    flags.discoveryTitle !== undefined &&
+    flags.discoveryTitle !== null &&
+    flags.discoveryTitle !== ""
+  ) {
+    return `New Discovery: ${flags.discoveryTitle} · ${BASE_TITLE}`;
+  }
   if (state.battle !== null) {
     if (state.battle.phase === "rest") return `Catching a Breath · ${BASE_TITLE}`;
     const name = world.critters[state.battle.critterId]?.name;

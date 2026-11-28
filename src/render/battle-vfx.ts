@@ -54,6 +54,12 @@ export {
   type WhichOneMotion,
   type WhichOneVfxColors,
 } from "./battle-vfx-stage";
+export {
+  emitBattleStatusVfx,
+  emitFirstStrikeVfx,
+  FIRST_STRIKE_VFX_TINTS,
+  STATUS_VFX_TINTS,
+} from "./battle-vfx-statuses";
 
 export type BattleVfxTexture =
   | "sparkle"

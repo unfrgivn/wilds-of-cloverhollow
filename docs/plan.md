@@ -10606,6 +10606,38 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   (`milestone-251`, `milestone-250`, `e6-badges-statuses`), and 12/12 Chromium
   & WebKit `ui-gallery` `journal` (`0` snapshot diffs).
 
+## Milestone 252: Live Stage VFX Choreography for All 5 Cozy Battle Statuses & Overworld First-Strike Entrance (`src/render/battle-vfx-statuses.ts`) + Tactile Status & First-Strike Haptics **Status:** ✅ Completed (2026-11-28)
+- Completes live battle-stage watercolor VFX choreography for all 5 Track E6
+  Cozy Battle Statuses (`sleepy`, `tangled`, `bubbled`, `giddy`, `distracted`)
+  and Overworld Tool First-Strike battle entrances (`lantern`, `lasso`, `flute`),
+  paired with tactile First-Strike & status-application haptics — zero
+  `src/core` changes, zero save-version bumps, zero replay hash drift across all
+  77 sims + 7 scripts, zero visual baseline diffs, and every `src/render/*.ts`
+  strictly `< 600` lines.
+- Pure zero-Pixi Cozy Status & First-Strike Stage VFX engine
+  (`src/render/battle-vfx-statuses.ts`, 269 lines; re-exported via
+  `src/render/battle-vfx.ts` & `src/render/battle-choreography.ts`):
+  - Exported exhaustive `STATUS_VFX_TINTS`, `FIRST_STRIKE_VFX_TINTS`,
+    `emitBattleStatusVfx`, and `emitFirstStrikeVfx`:
+    - `sleepy` (critter lavender halo + 3 dreamy rising sparkles), `tangled`
+      (critter pastel ribbon loops + knot sparkles), `bubbled` (party aqua
+      soap-bubble rings + soft sheen), `giddy` (party gold/rose hearts &
+      sparkles), `distracted` (critter amber halo + golden fireflies), and
+      tool-tinted intro First-Strike starburst rings + 6 perimeter sparkles.
+    - Emits `0` particles when no statuses/firstStrike are active or during
+      end-of-battle phases, and enforces `rotation: 0` & tick-invariant
+      placement under `reducedMotion === true`.
+- Tactile First-Strike & Status Haptics (`src/shell/feedback.ts`, 507 lines):
+  - Exported pure `countBattleStatuses(battle)` and extended `hapticForTick`
+    with `"celebrate"` on First-Strike battle entry and `"light"` whenever a
+    new Cozy Battle Status is applied.
+- Evidence: `tests/unit/milestone-252.test.ts` (6 tests),
+  `tests/e2e/milestone-252.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m249-battle-statuses-vfx-1280.jpg` and
+  `m249-first-strike-vfx-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (318/318 unit files / 2,249 tests, all 77 sims + 7
+  scripts, 23 QA packs, purity, lint), `just build` (`index` `< 500 kB`),
+  27/27 Chromium & WebKit battle e2e, and 2/2 Chromium `e6-badges-statuses` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

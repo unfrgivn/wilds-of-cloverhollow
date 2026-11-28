@@ -234,7 +234,7 @@ test.describe("Milestone 249: Photo Grid Touch/Gamepad Parity & Chronicle Tab Ke
       await page.keyboard.press("]");
       await step(page, 1);
       await expect(card).toHaveAttribute("data-chronicle-tab", "scenes");
-      await expect(grid.locator('[role="listitem"]')).toHaveCount(15);
+      await expect(grid.locator('[role="listitem"]')).toHaveCount(23);
       expect(
         await page.evaluate(() =>
           document.activeElement?.getAttribute("data-chronicle-tab") ?? "",

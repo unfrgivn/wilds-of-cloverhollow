@@ -75,7 +75,7 @@ describe("Milestone 243: Valley Chronicle & Photo Mode Rule-of-Thirds Grid", () 
     expect(empty.cluesTotal).toBe(5);
     expect(empty.mysterySolved).toBe(false);
     expect(empty.scenesSeen).toBe(0);
-    expect(empty.scenesTotal).toBe(15);
+    expect(empty.scenesTotal).toBe(23);
     expect(empty.quests.every((quest) => quest.status === "unstarted")).toBe(true);
     expect(empty.clues.every((clue) => !clue.found)).toBe(true);
     expect(empty.scenes.every((scene) => !scene.seen)).toBe(true);
@@ -132,6 +132,13 @@ describe("Milestone 243: Valley Chronicle & Photo Mode Rule-of-Thirds Grid", () 
         vignette_coral_seen: true,
         vignette_pip_seen: true,
         vignette_mateo_seen: true,
+        seal_open: true,
+        h2h_fae_maddie_done: true,
+        h2h_fae_sue_done: true,
+        h2h_fae_jordan_done: true,
+        h2h_sue_jordan_done: true,
+        h2h_clubhouse_trio_done: true,
+        h2h_sanctuary_encore_done: true,
       }),
       {
         ink: "",
@@ -146,7 +153,7 @@ describe("Milestone 243: Valley Chronicle & Photo Mode Rule-of-Thirds Grid", () 
     expect(complete.questsDone).toBe(4);
     expect(complete.cluesFound).toBe(5);
     expect(complete.mysterySolved).toBe(true);
-    expect(complete.scenesSeen).toBe(15);
+    expect(complete.scenesSeen).toBe(23);
 
     const diskCutscenes = readdirSync("content/cutscenes")
       .filter((name) => name.endsWith(".json"))

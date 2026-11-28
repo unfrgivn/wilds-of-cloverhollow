@@ -7616,12 +7616,15 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
 Closes the cross-track seams discovered after E0 through E19 landed and elevates
 every remaining dimension to ship-ready storybook craft:
 - **Track E20 (Live Cutscene Activation, Climax Choreography & Rich Ink Direction):**
-  Pass `cutscenes: true` in `src/main.ts` for live gameplay (preserving paused
-  harness determinism); author choreographed JSON cutscenes for the Milo
-  Hood-Drop Climax, 3-Tool Enchanted Forest Seal Ritual (reconciling `mist.json`
-  vs `act4_forest.ink`), and all 6 Party Heart-to-Hearts; direct Acts 1 to 4
-  with `# cam:`, `# zoom:`, `# pose:`, and kinetic rich text (`{shake}`,
-  `{wave}`, `{pop}`, `{whisper}`, `{color}`, `{pause}`).
+  ✅ Completed (Milestone 265, 2026-11-28) — Enabled live cutscenes in
+  `src/main.ts` (`cutscenes: !paused && !harnessStepping`, preserving paused
+  harness determinism); added pure `after-calm`, `on-variable`, and `before-knot`
+  triggers; authored 8 new choreographed JSON cutscenes (`milo-hood-drop`,
+  `forest-seal-ritual`, and all 6 Party Heart-to-Hearts `hth-*`, 23 total)
+  reconciling `mist.json`'s spatial `mist-forest-seal` puzzle with `mist_seal`
+  via `forest_seal_ritual_beat`; directed Acts 1 to 4 and Heart-to-Hearts with
+  `# cam:`, `# zoom:`, `# shake:`, `# pose:`, and kinetic rich text while
+  maintaining strict §1.2 Milo secrecy and 100% sim parity.
 - **Track E21 (Full Cast Expression Portraits & Milo Pose Sheet, Art Wave D):**
   Generate 5-expression watercolor bust portraits (`neutral`, `happy`,
   `worried`, `determined`, `surprised`) for all 6 mini-bosses (Chef Mateo, Mr.
@@ -11209,6 +11212,7 @@ every remaining dimension to ship-ready storybook craft:
   scripts, 23 QA packs, purity, lint), `just build` (`index` `116.91 kB`, every
   non-vendor chunk `< 410 kB`), 16/16 Chromium & WebKit postcard/photo e2e, and
   99/99 Chromium `ui-gallery` tests.
+
 ## Milestone 264: 3-Slot Storybook Save Bookmarks & Family-Friendly Title Experience (Elevation Track E24) **Status:** ✅ Completed (2026-11-28)
 - Upgrades *Wilds of Cloverhollow* from a single destructive save slot to **3
   Illustrated Storybook Save Bookmarks** with automatic zero-loss legacy
@@ -11260,6 +11264,70 @@ every remaining dimension to ship-ready storybook craft:
   (`save-bookmarks`, `title`, `title-gallery`, `journal-save`, `ending`, `qa`,
   `release-showcase`, `milestone-159`, `milestone-168`, `milestone-227`,
   `milestone-229`, `milestone-233`, `e6-badges-statuses`, `gamepad` — green).
+
+## Milestone 265: Live Cutscene Activation, Climax & Heart-to-Heart Choreography (23 Story Scenes) & Rich Ink Direction Across Acts 1–4 (Elevation Track E20) **Status:** ✅ Completed (2026-11-28)
+- Closes the live cutscene seam on `main` and upgrades Cloverhollow's story
+  presentation across all 4 acts and all 6 Party Heart-to-Hearts while
+  preserving 100% paused-harness determinism, zero replay drift across all 77
+  recorded sims, strict `spec.md` §1.2 Milo secrecy, and every file/chunk budget:
+  - **Live Cutscene Activation & Pure Trigger Extensions (`src/main.ts`,
+    `src/core/types.ts`, `src/core/cutscene.ts`, `src/core/sim.ts`,
+    `src/content/cutscene-parsers.ts`):**
+    - Wired `cutscenes: !paused && !harnessStepping` in `src/main.ts` (877 lines,
+      `< 880`) so all authored cutscenes auto-trigger naturally during live play
+      while paused harness steps, recorded sims, and fixtures stay deterministic.
+    - Added 3 pure, validated trigger kinds to `CutsceneTrigger` and
+      `findTriggeredCutscene` (keeping `src/core/sim.ts` at 794 lines `< 800`):
+      `after-calm` (non-encore boss calm reward exit), `on-variable` (variable
+      flip or closing Flute Wheel / dialogue, guarded against active
+      `fluteWheel`), and `before-knot` (rewinding pre-dialogue Ink cleanly so
+      `sayKnot` plays from line 1 inside scenic framing).
+  - **8 New Choreographed Cutscenes (`content/cutscenes/*.json`, 23 total) +
+    Manifest, Chronicle & Soundtrack Routing (`src/content/cutscene-manifest.ts`,
+    `src/core/story-chronicle.ts`, `src/ui/journal-chronicle.ts`,
+    `src/core/music.ts`):**
+    - `milo-hood-drop.json` (`after-calm` `hooded-kid` in `enchanted`): camera
+      glides onto the Ancient Tree clearing, wind swirls, Fae, Maddie, Sue,
+      Jordan, and Lavender Fairy stage cleanly in an open semicircle facing
+      unhooded Milo (zero sprite overlap, single Milo sprite), `milo_calm`
+      plays with real stage choreography, and the Ancient Tree bursts into
+      golden-pastel watercolor light.
+    - `forest-seal-ritual.json` (`on-variable` `seal_open` in `mist`):
+      choreographed 3-tool camera sweep across Lantern stepping stones, Rainbow
+      Lasso bridge, and Harmony Flute triad + emerging Lavender & Mint fairies
+      and `forest_seal_ritual_beat`, cleanly uniting `mist.json`'s spatial
+      `mist-forest-seal` puzzle and `mist_seal`.
+    - All 6 Party Heart-to-Hearts (`hth-maddie.json`, `hth-sue.json`,
+      `hth-jordan.json`, `hth-sue-jordan.json`, `hth-trio.json`,
+      `hth-sanctuary.json`): `before-knot` triggers with gentle scenic camera
+      pans, companion `sit`/`cheer`/`hop` staging, and warm heart/note emotes.
+    - Registered all 23 scenes in `STORY_SCENE_CUTSCENE_IDS` with strict §1.2
+      masking (`milo-hood-drop` masked as `finale-hood-drop`, dynamic
+      `${summary.scenesTotal}` footer in `journal-chronicle.ts`), and routed
+      `hth-*` -> `"hearts"` and `milo-hood-drop` -> `"talk"` in `src/core/music.ts`
+      (492 lines, `< 520`).
+  - **Rich Ink Direction (`content/story/chapters/act1_morning.ink`,
+    `act1_school.ink`, `act2_bay.ink`, `act3_pass.ink`, `act4_forest.ink`,
+    `content/story/party/heart_to_hearts.ink`, `public/assets/story/main.ink.json`):**
+    - Directed key beats across all 6 files with `86` verified `# cam:` framing
+      pans, `94` `# zoom:` cues, `246` `# pose:` reactions (`56` in
+      `act4_forest.ink`, up from `0`), `3` `# shake:` beats, and `101` tasteful
+      kinetic rich-text beats (`{whisper}`, `{wave}`, `{pop}`, `{shake}`,
+      `{color:...}`, `{pause:N}`), preserving all sim choice indices, mobile
+      line limits, and zero pre-reveal Milo leaks.
+- **Evidence:** `tests/unit/e20-cutscene-direction.test.ts` (23 real tests),
+  updated `tests/unit/milestone-242.test.ts`, `tests/unit/milestone-245.test.ts`,
+  and `tests/e2e/milestone-249.spec.ts`, headless sim
+  `tools/sim/e20-cutscenes.ts`, Playwright e2e
+  `tests/e2e/e20-cutscene-direction.spec.ts` (`@smoke` Chromium + WebKit proving
+  live New Game `dawn-wakeup` auto-trigger, `milo-hood-drop` climax,
+  `forest-seal-ritual`, and live `hth-maddie` `before-knot`), plus 4
+  `vision`-verified review captures (`art/review/e20-dawn-wakeup-live.jpg`,
+  `art/review/e20-milo-hood-drop.jpg`, `art/review/e20-forest-seal-ritual.jpg`,
+  `art/review/e20-hth-maddie.jpg`).
+- **Gates:** `just check`, `just build` (every non-vendor chunk `< 500 kB`, zero
+  dev hook leak), `bun tools/sim/e20-cutscenes.ts`, and Chromium & WebKit e2e
+  verification.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

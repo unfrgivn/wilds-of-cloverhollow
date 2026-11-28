@@ -1,0 +1,146 @@
+{
+  "id": "hth-sue",
+  "area": "bay",
+  "trigger": {
+    "kind": "before-knot",
+    "area": "bay",
+    "knot": "h2h_fae_sue",
+    "requiresVariable": "sue_joined",
+    "forbidsVariable": "h2h_fae_sue_done",
+    "once": true
+  },
+  "steps": [
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "cameraPan",
+          "to": {
+            "x": 1245,
+            "y": 365
+          },
+          "ticks": 26,
+          "zoom": 1.08
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-blue"
+        },
+        {
+          "type": "moveActor",
+          "actor": "fae",
+          "to": {
+            "x": 1210,
+            "y": 385
+          },
+          "speed": 4.8,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:sue",
+          "to": {
+            "x": 1265,
+            "y": 365
+          },
+          "speed": 4.8,
+          "facing": "left"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:maddie",
+          "to": {
+            "x": 1170,
+            "y": 405
+          },
+          "speed": 4.8,
+          "facing": "right"
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:sue",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "sit"
+        },
+        {
+          "type": "emote",
+          "actor": "party:sue",
+          "kind": "wave",
+          "ticks": 24
+        },
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "sparkle",
+          "ticks": 24
+        }
+      ]
+    },
+    {
+      "type": "sayKnot",
+      "knot": "h2h_fae_sue"
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "cheer",
+          "ticks": 24,
+          "effect": "sparkle-burst"
+        },
+        {
+          "type": "pose",
+          "actor": "party:sue",
+          "pose": "cheer",
+          "ticks": 24
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "hop",
+          "ticks": 24
+        },
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "heart",
+          "ticks": 26
+        },
+        {
+          "type": "emote",
+          "actor": "party:sue",
+          "kind": "heart",
+          "ticks": 26
+        }
+      ]
+    },
+    {
+      "type": "setFlag",
+      "flag": "hth_sue_seen",
+      "value": true,
+      "scope": "cutscene"
+    },
+    {
+      "type": "cameraPan",
+      "to": "fae",
+      "ticks": 22,
+      "zoom": 1
+    }
+  ]
+}

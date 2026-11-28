@@ -1,6 +1,14 @@
 import dawnWakeupCutsceneData from "../../content/cutscenes/dawn-wakeup.json";
+import forestSealRitualData from "../../content/cutscenes/forest-seal-ritual.json";
+import hthJordanData from "../../content/cutscenes/hth-jordan.json";
+import hthMaddieData from "../../content/cutscenes/hth-maddie.json";
+import hthSanctuaryData from "../../content/cutscenes/hth-sanctuary.json";
+import hthSueJordanData from "../../content/cutscenes/hth-sue-jordan.json";
+import hthSueData from "../../content/cutscenes/hth-sue.json";
+import hthTrioData from "../../content/cutscenes/hth-trio.json";
 import jordanPassCutsceneData from "../../content/cutscenes/jordan-pass-intro.json";
 import miloBayWrapperData from "../../content/cutscenes/milo-bay-wrapper.json";
+import miloHoodDropData from "../../content/cutscenes/milo-hood-drop.json";
 import miloLoftSketchData from "../../content/cutscenes/milo-loft-sketch.json";
 import miloPassMelodyData from "../../content/cutscenes/milo-pass-melody.json";
 import miloPlazaRaccoonData from "../../content/cutscenes/milo-plaza-raccoon.json";
@@ -30,4 +38,12 @@ export const CUTSCENE_FILES: readonly [unknown, string][] = [
   [minibossMsCoralData, "miniboss-ms-coral"],
   [minibossMrPipData, "miniboss-mr-pip"],
   [minibossChefMateoData, "miniboss-chef-mateo"],
+  [forestSealRitualData, "forest-seal-ritual"],
+  [miloHoodDropData, "milo-hood-drop"],
+  [hthMaddieData, "hth-maddie"],
+  [hthSueData, "hth-sue"],
+  [hthJordanData, "hth-jordan"],
+  [hthSueJordanData, "hth-sue-jordan"],
+  [hthTrioData, "hth-trio"],
+  [hthSanctuaryData, "hth-sanctuary"],
 ];

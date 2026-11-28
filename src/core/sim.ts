@@ -1,16 +1,11 @@
 import type {
   ActionFrame, Area, Direction, Event, Fixture, Mood, Npc, Point, State, World,
 } from "./types";
+import { badgeModifiers, hasEquippedBadge } from "./badges";
+import { applyItemTags, purchaseSnack } from "./battle-assists";
 import { activeBlessingEffects, effectiveWalkSpeed } from "./blessings";
-import { applyEconomyItemTag, effectiveAreaNpcs } from "./decor";
-import {
-  addSeed,
-  advanceGardenOnCalm,
-  advanceGardenOnChapter,
-  isSeedId,
-  purchaseSeed,
-  totalCalmsCount,
-} from "./garden";
+import { effectiveAreaNpcs } from "./decor";
+import { advanceGardenOnCalm, advanceGardenOnChapter, totalCalmsCount } from "./garden";
 import { createInkState, runInk, setInkVariables, storyHasKnot } from "./ink";
 import {
   findLullabyFluteSpot, heartToHeartSpotsInArea, type ActiveHeartSpot,
@@ -30,7 +25,7 @@ import {
 import {
   CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
   consumeTreat, purchaseTreat, revealCharacters, startBattle, startFormationBattle, stepBattle,
-  totalTreatCount, type TextSpeed,
+  tryToolFirstStrike, totalTreatCount, type TextSpeed,
 } from "./battle";
 import { levelUpDelta } from "./levels";
 import { npcLiveFootprint, npcLivePoint } from "./npc-stroll";
@@ -44,7 +39,7 @@ export {
 } from "./cutscene";
 import {
   areaWithoutOverriddenCrossings, clearPuzzleArea, puzzleSolidPolygons, resolveOverworldMove,
-  stepPuzzleIntercept, stepPuzzles, tryPuzzleConfirm,
+  stepPuzzleIntercept, stepPuzzles, triggerLasso, tryPuzzleConfirm,
 } from "./puzzles";
 
 export {
@@ -52,9 +47,9 @@ export {
   battleTurnRoster, battleView, bossesCalmedCount, calmedFact, closestPointOnPolygon, consumeTreat,
   distanceToPolygon, faeBox, hiddenFraction, inkFacts, npcVisible, orderPartyContent,
   orderPartyIds, orderPartyMembers, partyCommand, partyLeader, partySlots, pointInPolygon,
-  presentCritters, purchaseTreat, resolveCollision, resolveMove, revealCharacters, rollWild,
-  startBattle, startFormationBattle, stepBattle, stepParty, stepWild, syncParty, totalTreatCount,
-  touchingCritter, visibleFollowerSlot, type TextSpeed,
+  presentCritters, purchaseSnack, purchaseTreat, resolveCollision, resolveMove, revealCharacters,
+  rollWild, startBattle, startFormationBattle, stepBattle, stepParty, stepWild, syncParty,
+  totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed,
 };
 
 // No `lantern`: it's optional, present only while pressed, so a blank frame,
@@ -116,13 +111,6 @@ export function createState(
   return fixture.battleFormation === undefined
     ? initial
     : { ...initial, battle: startFormationBattle(world, initial, fixture.battleFormation) };
-}
-
-// One snack for `price` coins, if Fae can pay (spec 7, a `buy:` line).
-export function purchaseSnack(state: State, price: number): State {
-  return price < 0 || state.coins < price
-    ? state
-    : { ...state, coins: state.coins - price, snacks: state.snacks + 1 };
 }
 
 function moveDirection(move: Point): Direction | undefined {
@@ -298,46 +286,6 @@ function dialogueState(
     ...(openWorkbench === undefined ? {} : { openWorkbench }),
     ...(carriedPartnerPoint === undefined ? {} : { partnerPoint: carriedPartnerPoint }),
   };
-}
-
-// A line's item tags act as it's shown (spec 7): `buy: snack <price>` sells
-// Fae a snack; `gift: snack <count>`, `gift: coins <count>`, and
-// `gift: treat <id> <count>` give her snacks, coins, or specialty treats;
-// `feed: snack <count>` gives snacks away (a treat for a friend), never below
-// none; `trade: <prize> <price>` buys a prize at the ticket counter;
-// `buy-basket:`, `trade-fish:`, and `buy-tickets:` run economy trades.
-function applyItemTags(world: World, state: State, tags: string[]): State {
-  let next = state;
-  for (const raw of tags) {
-    const tag = raw.trim();
-    const price = /^buy:\s*snack\s+(\d+)$/.exec(tag)?.[1];
-    if (price !== undefined) next = purchaseSnack(next, Number(price));
-    const treat = /^buy-treat:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
-    if (treat?.[1] !== undefined && treat[2] !== undefined)
-      next = purchaseTreat(next, treat[1], Number(treat[2]));
-    const seedBuy = /^buy-seed:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
-    if (seedBuy?.[1] !== undefined && seedBuy[2] !== undefined && isSeedId(seedBuy[1]))
-      next = purchaseSeed(world.garden, next, seedBuy[1], Number(seedBuy[2]));
-    next = applyEconomyItemTag(world, next, tag);
-    const gift = /^gift:\s*(snack|coins)\s+(\d+)$/.exec(tag);
-    if (gift?.[1] === "snack") next = { ...next, snacks: next.snacks + Number(gift[2]) };
-    if (gift?.[1] === "coins") next = { ...next, coins: next.coins + Number(gift[2]) };
-    const giftTreat = /^gift:\s*treat\s+([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
-    if (giftTreat?.[1] !== undefined && giftTreat[2] !== undefined)
-      next = addTreat(next, giftTreat[1], Number(giftTreat[2]));
-    const giftSeed = /^gift:\s*seed\s+([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
-    if (giftSeed?.[1] !== undefined && giftSeed[2] !== undefined && isSeedId(giftSeed[1]))
-      next = addSeed(next, giftSeed[1], Number(giftSeed[2]));
-    const fed = /^feed:\s*snack\s+(\d+)$/.exec(tag)?.[1];
-    if (fed !== undefined) next = { ...next, snacks: Math.max(0, next.snacks - Number(fed)) };
-    // A prize from the ticket counter, if Fae has the tickets and not the prize.
-    const trade = /^trade:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
-    const prize = trade?.[1];
-    const tickets = Number(trade?.[2]);
-    if (prize !== undefined && next.tickets >= tickets && !next.prizes.includes(prize))
-      next = { ...next, tickets: next.tickets - tickets, prizes: [...next.prizes, prize] };
-  }
-  return next;
 }
 
 function runSilentKnot(world: World, state: State, knot: string): State {
@@ -670,7 +618,9 @@ function stepTick(
   }
   const menuEdge = input.menu && !state.previousInput.menu;
   const cancelEdge = input.cancel && !state.previousInput.cancel;
+  const lanternEdge = input.lantern === true && state.previousInput.lantern !== true;
   const fluteEdge = input.flute === true && state.previousInput.flute !== true;
+  const lassoEdge = input.lasso === true && state.previousInput.lasso !== true;
   if (state.journalOpen) {
     return {
       state: {
@@ -684,21 +634,36 @@ function stepTick(
       events: [],
     };
   }
+  const activePuzzleLock =
+    state.puzzleArea?.fluteWheel !== undefined || state.puzzleArea?.lasso?.kind === "swing";
+  if (!activePuzzleLock && state.finale === null && state.transition === null) {
+    if (lanternEdge && !state.lantern && world.storyVariable(state.ink, "has_lantern") === true) {
+      const strike = tryToolFirstStrike(world, state, area, input, "lantern", textSpeed);
+      if (strike !== undefined) return strike;
+    }
+    if (lassoEdge && state.puzzleArea?.lasso === undefined &&
+        world.storyVariable(state.ink, "has_lasso") === true) {
+      const puzzleResult = area.puzzles === undefined
+        ? undefined
+        : triggerLasso(world, area, (id) => solidArea(world, state, area, id), state, input);
+      if (puzzleResult !== undefined && puzzleResult.puzzleArea?.lasso?.kind !== "miss") {
+        return { state: puzzleResult, events: [] };
+      }
+      const strike = tryToolFirstStrike(world, state, area, input, "lasso", textSpeed);
+      if (strike !== undefined) return strike;
+    }
+  }
   const intercepted = stepPuzzleIntercept(
-    world,
-    area,
-    (targetState, excludeId) => solidArea(world, targetState, area, excludeId),
-    state,
-    input,
+    world, area, (s, id) => solidArea(world, s, area, id), state, input,
   );
   if (intercepted !== undefined) return { state: intercepted, events: [] };
-  // The flute plays a lullaby landmark or calls/sends home a friend when away
-  // from a resonance bell (spec 5).
   if (fluteEdge && state.finale === null && state.transition === null &&
       world.storyVariable(state.ink, "has_flute") === true) {
     const lullaby = findLullabyFluteSpot(world, state);
     if (lullaby !== undefined && storyHasKnot(world.story, lullaby.knot))
       return { state: openTalk(world, state, input, lullaby.knot), events: [] };
+    const strike = tryToolFirstStrike(world, state, area, input, "flute", textSpeed);
+    if (strike !== undefined) return strike;
     if (storyHasKnot(world.story, FLUTE_KNOT))
       return { state: openTalk(world, state, input, FLUTE_KNOT), events: [] };
   }
@@ -778,7 +743,11 @@ function stepTick(
   // People who are there are solid, for Fae and for her party alike.
   const solid = solidArea(world, state, area);
   const speedBonus = activeBlessingEffects(world, state).overworldSpeedBonus;
-  const walkPerTick = effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) / 60;
+  const badgeSpeed = hasEquippedBadge(state, "swift-sneakers")
+    ? badgeModifiers(world, state).walkSpeedMultiplier
+    : 1;
+  const walkPerTick =
+    (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60;
   const dashing = input.dash === true;
   const player = resolveOverworldMove(
     state.player,

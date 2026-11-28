@@ -5,7 +5,7 @@ import { validGardenState, validSeedPouch } from "./garden";
 import { levelForXp } from "./levels";
 import { validToolTiers } from "./workbench";
 
-export type SaveData = { version: 10; state: State };
+export type SaveData = { version: 11; state: State };
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -50,6 +50,7 @@ export function parseSave(json: string, template: State,
       8: { finale: null },
       9: { xp: 0 },
       10: {},
+      11: {},
     };
     const added = upgrades[value.version];
     if (added === undefined) return null;
@@ -202,6 +203,27 @@ function validDecor(value: unknown): boolean {
   return true;
 }
 
+function validOptionalBadgeIds(value: unknown): value is string[] | undefined {
+  if (value === undefined) return true;
+  if (!Array.isArray(value) || value.length > 64) return false;
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (typeof item !== "string" || !/^[a-z][a-z0-9-]*$/.test(item) || seen.has(item)) {
+      return false;
+    }
+    seen.add(item);
+  }
+  return true;
+}
+
+function validBadges(badges: unknown, equippedBadges: unknown): boolean {
+  if (!validOptionalBadgeIds(badges) || !validOptionalBadgeIds(equippedBadges)) return false;
+  if (equippedBadges === undefined || equippedBadges.length === 0) return true;
+  if (badges === undefined) return false;
+  const owned = new Set(badges);
+  return equippedBadges.every((id) => owned.has(id));
+}
+
 function isState(value: unknown, template: State): value is State {
   return sameShape(template, value) && record(value) && Array.isArray(value.wild) &&
     value.wild.every((item) =>
@@ -214,13 +236,14 @@ function isState(value: unknown, template: State): value is State {
     validDecor(value.decor) &&
     validGardenState(value.garden) &&
     validToolTiers(value.toolTiers) &&
-    validSeedPouch(value.seedPouch);
+    validSeedPouch(value.seedPouch) &&
+    validBadges(value.badges, value.equippedBadges);
 }
 
 export function serializeSave(state: State): string {
   if (state.puzzleArea === undefined) {
-    return JSON.stringify({ version: 10, state } satisfies SaveData);
+    return JSON.stringify({ version: 11, state } satisfies SaveData);
   }
   const { puzzleArea: _puzzleArea, ...persisted } = state;
-  return JSON.stringify({ version: 10, state: persisted } satisfies SaveData);
+  return JSON.stringify({ version: 11, state: persisted } satisfies SaveData);
 }

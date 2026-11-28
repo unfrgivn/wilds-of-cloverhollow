@@ -1,0 +1,208 @@
+{
+  "atlas": "assets/badges/badges.json",
+  "badges": [
+    {
+      "id": "steady-star",
+      "name": "Steady Star",
+      "frame": "steady-star",
+      "pp": 1,
+      "category": "timing",
+      "accent": "#f4cd56",
+      "summary": "+15% GREAT & +20% GOOD timing windows",
+      "source": "Fae's Journal Starter Pin",
+      "unlock": {
+        "kind": "starter"
+      }
+    },
+    {
+      "id": "lucky-clover",
+      "name": "Lucky Clover",
+      "frame": "lucky-clover",
+      "pp": 2,
+      "category": "timing",
+      "accent": "#7ac47e",
+      "summary": "+25% wider GREAT timing windows",
+      "source": "Calm the Fountain Frog in Cloverhollow Plaza",
+      "unlock": {
+        "kind": "sticker",
+        "id": "fountain-frog"
+      }
+    },
+    {
+      "id": "swift-sneakers",
+      "name": "Swift Sneakers",
+      "frame": "swift-sneakers",
+      "pp": 1,
+      "category": "explore",
+      "accent": "#80c9b0",
+      "summary": "+18% breezier overworld walking pace",
+      "source": "Cloverhollow Grocery Market (14 coins)",
+      "unlock": {
+        "kind": "shop",
+        "price": 14,
+        "shop": "Cloverhollow Grocery Market",
+        "freeVariable": "market_note_read"
+      }
+    },
+    {
+      "id": "cozy-apron",
+      "name": "Cozy Apron",
+      "frame": "cozy-apron",
+      "pp": 2,
+      "category": "snack",
+      "accent": "#f2a885",
+      "summary": "Snacks & treats heal +1 extra leaf and +8 Calm",
+      "source": "Bon Appetit Cafe (16 coins) or Star Cinnamon errand",
+      "unlock": {
+        "kind": "shop",
+        "price": 16,
+        "shop": "Bon Appetit Cafe",
+        "freeVariable": "spice_returned"
+      }
+    },
+    {
+      "id": "bubble-charm",
+      "name": "Bubble Charm",
+      "frame": "bubble-charm",
+      "pp": 2,
+      "category": "defense",
+      "accent": "#7ecce6",
+      "summary": "Start battle Bubbled (blocks 1 leaf); Sue's Cast refreshes it",
+      "source": "Bubblegum Bay Stand (18 coins) or calm Ms. Coral",
+      "unlock": {
+        "kind": "shop",
+        "price": 18,
+        "shop": "Bubblegum Bay Souvenir Stand",
+        "freeSticker": "lifeguard"
+      }
+    },
+    {
+      "id": "feelings-glasses",
+      "name": "Feelings Glasses",
+      "frame": "feelings-glasses",
+      "pp": 1,
+      "category": "status",
+      "accent": "#b69cf0",
+      "summary": "Auto-peek feelings on turn 1 & open critter Distracted",
+      "source": "Jordan's Blacklight Lantern kit at Pinecone Pass",
+      "unlock": {
+        "kind": "variable",
+        "name": "has_lantern"
+      }
+    },
+    {
+      "id": "counter-bell",
+      "name": "Counter Bell",
+      "frame": "counter-bell",
+      "pp": 2,
+      "category": "defense",
+      "accent": "#e9b44c",
+      "summary": "GREAT burst defense counters back with +10 Calm",
+      "source": "Calm the Grumpy Gull on Cliffside Trail",
+      "unlock": {
+        "kind": "sticker",
+        "id": "lookout-gull"
+      }
+    },
+    {
+      "id": "sparkle-magnet",
+      "name": "Sparkle Magnet",
+      "frame": "sparkle-magnet",
+      "pp": 1,
+      "category": "explore",
+      "accent": "#f6cf4f",
+      "summary": "+25% bonus coins (min +1) from every calmed critter",
+      "source": "Calm Mr. Pip at Cloverhollow Arcade",
+      "unlock": {
+        "kind": "sticker",
+        "id": "arcade-keeper"
+      }
+    },
+    {
+      "id": "buddy-beat",
+      "name": "Buddy Beat",
+      "frame": "buddy-beat",
+      "pp": 2,
+      "category": "party",
+      "accent": "#f4b170",
+      "summary": "Friends add +6 Calm; GREAT Cast/Play/Juggle apply statuses",
+      "source": "Calm Mrs. Flurry at Mountain Lodge",
+      "unlock": {
+        "kind": "sticker",
+        "id": "lodge-keeper"
+      }
+    },
+    {
+      "id": "treat-saver",
+      "name": "Treat Saver",
+      "frame": "treat-saver",
+      "pp": 2,
+      "category": "snack",
+      "accent": "#9ed68c",
+      "summary": "30% lucky chance snacks & treats aren't used up",
+      "source": "Sweet Scoop Parlor (18 coins) or Sundae Club secret",
+      "unlock": {
+        "kind": "shop",
+        "price": 18,
+        "shop": "Sweet Scoop Ice Cream Parlor",
+        "freeVariable": "parlor_note_read"
+      }
+    },
+    {
+      "id": "lasso-loop",
+      "name": "Lasso Loop",
+      "frame": "lasso-loop",
+      "pp": 2,
+      "category": "tool",
+      "accent": "#f08c7a",
+      "summary": "Lasso adds +10 Calm, applies Tangled, & extends Lasso First-Strike",
+      "source": "Coach Ash's Rainbow Lasso at School Gym",
+      "unlock": {
+        "kind": "variable",
+        "name": "has_lasso"
+      }
+    },
+    {
+      "id": "lullaby-bell",
+      "name": "Lullaby Bell",
+      "frame": "lullaby-bell",
+      "pp": 2,
+      "category": "status",
+      "accent": "#b89ce8",
+      "summary": "Soothe makes critters Sleepy (100% GREAT, 50% GOOD)",
+      "source": "Ms. Willow's Harmony Flute at Music Room",
+      "unlock": {
+        "kind": "variable",
+        "name": "has_flute"
+      }
+    },
+    {
+      "id": "encore-ribbon",
+      "name": "Encore Ribbon",
+      "frame": "encore-ribbon",
+      "pp": 2,
+      "category": "sparkle",
+      "accent": "#f195b2",
+      "summary": "2 GREAT checks in a row grant +1 Together! sparkle star",
+      "source": "Calm Ms. Rowan outside the Art Room",
+      "unlock": {
+        "kind": "sticker",
+        "id": "art-teacher"
+      }
+    },
+    {
+      "id": "friendship-ribbon",
+      "name": "Friendship Ribbon",
+      "frame": "friendship-ribbon",
+      "pp": 3,
+      "category": "sparkle",
+      "accent": "#ec84a8",
+      "summary": "+25% Together! Calm; Together! & GREAT matches grant Giddy",
+      "source": "Mom's Toy Chest inside the Clubhouse",
+      "unlock": {
+        "kind": "variable",
+        "name": "has_chest"
+      }
+    }
+  ]
+}

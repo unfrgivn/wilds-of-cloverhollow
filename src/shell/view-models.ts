@@ -5,6 +5,7 @@ import {
   creditsSummary,
   critterFieldNote,
   heartToHeartSummary,
+  journalBadges,
   journalFish,
   journalKeepsakes,
   journalProgress,
@@ -76,6 +77,7 @@ export type StickerPrizeArt = {
 
 export type JournalArt = StickerPrizeArt & {
   fishArt: (frameName: string) => AtlasImage | null;
+  badgeArt?: (frameName: string) => AtlasImage | null;
 };
 
 export type AtlasFrameResolver = {
@@ -337,6 +339,19 @@ export function buildJournalView(
     world.storyVariable(state.ink, variable) === true;
   const currentLand = world.areas[state.area]?.land ?? null;
   const faeLevel = levelForXp(world.levels, state.xp);
+  const badges = open
+    ? (() => {
+        const view = journalBadges(world, state);
+        return {
+          ...view,
+          coins: state.coins,
+          entries: view.entries.map((entry) => ({
+            ...entry,
+            image: art.badgeArt?.(entry.frame) ?? null,
+          })),
+        };
+      })()
+    : undefined;
   return {
     visible: open,
     notes: open ? params.notes : [],
@@ -410,6 +425,7 @@ export function buildJournalView(
     tickets: state.tickets,
     gems: open ? starGemsFound(world, state) : undefined,
     starGems: open ? journalStarGems(world, state) : undefined,
+    badges,
     valleyComplete: open ? valleyCompletion(journalProgress(world, state)).complete : false,
     muted: params.muted,
     level: params.level,
@@ -816,6 +832,8 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
             state.battle.check?.side === "critter",
           recovered: state.battle.phase === "result" && state.battle.command === "recover",
           bossPhase2: bossPhase2 !== null,
+          firstStrike: state.battle.firstStrike ?? null,
+          statusIds: (battle.statuses ?? []).map((status) => status.id),
         }
       : null;
   const critter = world.critters[state.battle?.critterId ?? ""];
@@ -863,6 +881,8 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     burstSoften: hideActions ? 0 : (battle?.burstSoften ?? 0),
     lassoAssist: hideActions ? null : (battle?.lassoAssist ?? null),
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
+    statuses: battle?.statuses ?? [],
+    firstStrike: battle?.firstStrike ?? null,
     portraits,
     popupSnapshot,
     canPeek,

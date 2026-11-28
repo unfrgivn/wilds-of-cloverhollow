@@ -17,6 +17,7 @@ export const TACO_ATLAS = "assets/arcade/taco-ingredients.json";
 export const COMET_ATLAS = "assets/arcade/comet.json";
 export const FAE_ATLAS = "assets/characters/fae/fae.json";
 export const BATTLE_CHECKS_V2_ATLAS = "assets/battle/battle-checks-v2.json";
+export const BADGES_ATLAS = "assets/badges/badges.json";
 
 export type MoleHoleTouch = {
   setButton: (button: "confirm", down: boolean) => void;

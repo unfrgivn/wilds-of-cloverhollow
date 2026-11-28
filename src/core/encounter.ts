@@ -1,5 +1,31 @@
 import { effectiveRoamTunables } from "./blessings";
-import type { Critter, FirstTouch, Point, State, Wild, WildMark, World } from "./types";
+import type {
+  Critter,
+  FirstStrikeTool,
+  FirstTouch,
+  Point,
+  State,
+  Wild,
+  WildMark,
+  World,
+} from "./types";
+import type { BattleStatuses } from "./statuses";
+
+export type { FirstStrikeTool };
+
+export const FIRST_STRIKE_RANGE: Record<FirstStrikeTool, number> = {
+  lasso: 190,
+  lantern: 175,
+  flute: 230,
+};
+
+export type FirstStrikeOpening = {
+  message: string;
+  calm: number;
+  statuses?: BattleStatuses;
+  lanternPeek: boolean;
+  soothed: boolean;
+};
 
 // Meeting a recurring critter (spec 8, Milestone 51). A critter takes a moment
 // to notice Fae in its sight before it gives chase, so she can get to it
@@ -62,4 +88,86 @@ export function wildMarks(world: World, state: State): WildMark[] {
       mark: critter.notice < noticeTicks ? "?" : "!",
     }];
   });
+}
+
+/**
+ * Finds the nearest roaming chaos critter within the overworld first-strike
+ * range of `tool`, skipping calm critters and ones cooling down.
+ */
+export function findFirstStrikeTarget(
+  world: World,
+  state: State,
+  tool: FirstStrikeTool,
+): { critter: Critter; wildTouch: Wild } | undefined {
+  const range = FIRST_STRIKE_RANGE[tool];
+  let bestDist = Infinity;
+  let best: { critter: Critter; wildTouch: Wild } | undefined;
+  for (const wild of state.wild) {
+    if (wild.mood !== "chaos" || wild.cooldownTicks !== 0) continue;
+    const critter = world.critters[wild.kind];
+    if (critter === undefined) continue;
+    const dx = wild.x - state.player.x;
+    const dy = wild.y - state.player.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist <= range && dist < bestDist) {
+      bestDist = dist;
+      best = { critter, wildTouch: wild };
+    }
+  }
+  return best;
+}
+
+/**
+ * Computes the battle opening for an overworld tool first-strike: message,
+ * starting calm, opening status effects, lantern peek, and whether an old
+ * friend calms playfully from afar.
+ */
+export function firstStrikeOpening(
+  tool: FirstStrikeTool,
+  critter: Critter,
+  oldFriendHit: boolean,
+  lassoFirstStrikeTurns: number,
+): FirstStrikeOpening {
+  if (tool === "lasso") {
+    const turns = Math.max(2, Math.floor(lassoFirstStrikeTurns));
+    return {
+      message:
+        `Fae's rainbow lasso loops around the ${critter.name}! ` +
+        "It's Tangled and steadier already.",
+      calm: Math.min(critter.calmMax - 1, oldFriendHit ? 25 : 15),
+      statuses: { tangled: turns },
+      lanternPeek: false,
+      soothed: false,
+    };
+  }
+  if (tool === "lantern") {
+    return {
+      message:
+        `Fae's blacklight lantern dazzles the ${critter.name}! ` +
+        "Its feelings glow bright and it's Distracted.",
+      calm: Math.min(critter.calmMax - 1, 10),
+      statuses: { distracted: 2 },
+      lanternPeek: true,
+      soothed: false,
+    };
+  }
+  if (oldFriendHit) {
+    return {
+      message:
+        `Fae plays a sweet flute melody from afar, and the ${critter.name} ` +
+        "remembers her and calms right down!",
+      calm: critter.calmMax,
+      lanternPeek: false,
+      soothed: true,
+    };
+  }
+  return {
+    message:
+      `Fae's harmony flute lulls the ${critter.name} from afar! ` +
+      "It's feeling Sleepy already.",
+    calm: Math.min(critter.calmMax - 1, 25),
+    statuses: { sleepy: 2 },
+    lanternPeek: false,
+    soothed: false,
+  };
 }

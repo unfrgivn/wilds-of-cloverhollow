@@ -1,28 +1,21 @@
 import "./battle.css";
 import { applyAtlasCrop } from "./atlas";
 import { element, setAttribute, setText, svgElement } from "./dom";
-import type { BattleTalk, FluteAssistKind } from "../core";
+import type { BattleTalk, FirstStrikeTool, FluteAssistKind } from "../core";
 import type { DialogueView } from "./sticker";
 import type { BattlePortraitItem } from "./battle-portraits";
 import {
-  classifyBattlePopup,
-  type BattlePopupKind,
-  type BattlePopupSide,
-  type BattlePopupSnapshot,
+  classifyBattlePopup, type BattlePopupKind, type BattlePopupSide, type BattlePopupSnapshot,
   type BattlePopupSpec,
 } from "./battle-popups";
 import {
-  battlePeekData,
-  checkMechanicLabel,
-  stepMultiFoeTargetIndex,
-  type BattlePeekData,
-  type BattlePeekOptions,
-  type CheckKind,
+  battlePeekData, checkMechanicLabel, stepMultiFoeTargetIndex,
+  type BattlePeekData, type BattlePeekOptions, type CheckKind,
 } from "./battle-peek";
-
 import {
   createBattlePeekCard, createBossIntentSticker, createFoeFormationHud, createPhase2Banner,
-  type BattleFoePlateItem, type BattleIntentItem, type BossPhase2BannerView,
+  createStatusPills, type BattleFoePlateItem, type BattleIntentItem, type BattleStatusPillView,
+  type BossPhase2BannerView,
 } from "./battle-overlays";
 
 export {
@@ -30,14 +23,13 @@ export {
   type BattlePeekData, type BattlePeekOptions, type BattlePopupKind, type BattlePopupSide,
   type BattlePopupSnapshot, type BattlePopupSpec, type CheckKind,
 };
-
 export { createBattleCheck, type BattleCheckView, type TimingGrade } from "./battle-checks";
-
 export {
   battleCommandPreview, createBattlePeekCard, createBossIntentSticker, createCommandMenu,
   createFeelingBubble, createFoeFormationHud, createPhase2Banner, createRewardSticker,
-  createWindUpBubbles, type BattleCommand, type BattleFoePlateItem, type BattleIntentItem,
-  type BattleTreatItem, type BossPhase2BannerView, type CommandMenuView, type FeelingBubbleView,
+  createStatusPills, createWindUpBubbles, statusIconMarkup, type BattleCommand,
+  type BattleFoePlateItem, type BattleIntentItem, type BattleStatusPillView, type BattleTreatItem,
+  type BossPhase2BannerView, type CommandMenuView, type FeelingBubbleView,
   type RewardStickerView, type WindUpView,
 } from "./battle-overlays";
 
@@ -90,6 +82,8 @@ export type BattleHudView = {
   burstSoften: number;
   lassoAssist: { available: boolean; windUp: boolean } | null;
   lassoSteady: boolean;
+  statuses?: readonly BattleStatusPillView[];
+  firstStrike?: FirstStrikeTool | null;
   portraits?: readonly BattlePortraitItem[];
   popupSnapshot?: BattlePopupSnapshot | null;
   canPeek?: boolean;
@@ -331,6 +325,7 @@ export function createBattleHud(root: HTMLElement): {
   steadyLabel.textContent = "✦ Steady";
   steadyPill.append(steadyLabel);
   actionsLeft.append(sparklePill, togetherBtn, lassoBtn, fluteBtn, softenPill, steadyPill);
+  const partyStatuses = createStatusPills(actionsLeft, "party");
   const calm = element("section", "battle-meter battle-calm");
   const calmLabel = element("span", "battle-meter-label");
   const calmRow = element("div", "battle-calm-row");
@@ -357,6 +352,7 @@ export function createBattleHud(root: HTMLElement): {
   const foeHud = createFoeFormationHud(hud);
   const phase2Banner = createPhase2Banner(hud);
   const bossIntentBadge = createBossIntentSticker(calm);
+  const critterStatuses = createStatusPills(hud, "critter");
   hud.hidden = true;
   root.append(hud);
   const peekCard = createBattlePeekCard(root);
@@ -522,8 +518,14 @@ export function createBattleHud(root: HTMLElement): {
       }
       const showSteady = view.visible && view.lassoSteady;
       steadyPill.hidden = !showSteady;
+      const allStatuses = view.visible ? (view.statuses ?? []) : [];
+      const partyList = allStatuses.filter((status) => status.target === "party");
+      const critterList = allStatuses.filter((status) => status.target === "critter");
+      partyStatuses.render(partyList);
+      critterStatuses.render(critterList);
       actionsLeft.hidden =
-        !showSparkle && !showTogether && !showFlute && !showSoften && !showLasso && !showSteady;
+        !showSparkle && !showTogether && !showFlute && !showSoften &&
+        !showLasso && !showSteady && partyList.length === 0;
       const multiFoe = view.visible && (view.foes?.length ?? 0) > 1;
       calm.hidden = multiFoe;
       foeHud.render(multiFoe ? (view.foes ?? []) : []);

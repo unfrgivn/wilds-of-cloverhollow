@@ -1,43 +1,43 @@
 import type {
-  ActionFrame, Battle, CheckSide, CheckSpec, Critter, Direction, FeelingId, Point, State, Wild,
-  World,
+  ActionFrame, Area, Battle, CheckSide, CheckSpec, Critter, Direction, Event, FeelingId,
+  FirstStrikeTool, Point, State, Wild, World,
 } from "./types";
+import { badgeModifiers, battleRewardCoins } from "./badges";
 import {
   addTreat, applyPlainSnack, battleMessage, consumeTreat, moveOn, purchaseTreat, restTurn,
   stepFluteAssist, stepLassoAssist, stepTalkPhase, stepTreatMenu,
 } from "./battle-assists";
 import {
   activeFoeIndices, activeTargetIndex, advanceMultiFoeTurn, allFoesSoothed, applyMultiFoeReward,
-  applySkillToFoes, battleEnergyMax, buildFormationBattle, creditBattlePartyXp, cycleTargetIndex,
-  formationById, formationRewards, initMultiFoeFeelings, resolveBiomeFormation,
-  resolveDualComboCheck, syncBattleTarget, updateTargetFoe,
+  battleEnergyMax, buildFormationBattle, creditBattlePartyXp, cycleTargetIndex, formationById,
+  formationRewards, initMultiFoeFeelings, resolveBiomeFormation, syncBattleTarget, updateTargetFoe,
 } from "./battle-formations";
-import {
-  activeBlessingEffects, applyBlessingCheckSpec, applyCalmSparkleBonus, effectiveRoamTunables,
-} from "./blessings";
+import { activeBlessingEffects, effectiveRoamTunables } from "./blessings";
 import { isBossPhase2, upgradeBossPhase2Check } from "./boss-ai";
 import { dualComboById, isDualComboCommand } from "./combos";
 import {
-  checkDraws, createCheck, echoNoteFromEdge, gentleCheckSpec, laneFromStick, leanFromStick,
-  pickFromDraw, stepCheck,
+  checkDraws, createCheck, echoNoteFromEdge, laneFromStick, leanFromStick, pickFromDraw, stepCheck,
 } from "./checks";
-import { firstTouch, oldFriend } from "./encounter";
+import { findFirstStrikeTarget, firstStrikeOpening, firstTouch, oldFriend } from "./encounter";
 import {
-  applyEncoreCheckSpec, encoreExitState, encoreFeelingBonus, encoreSoothedBattle,
-  encoreVictoryState, encoreWindUpSpec, hasEncoreModifier, withEncoreTalkInk,
+  encoreExitState, encoreSoothedBattle, encoreVictoryState, encoreWindUpSpec, hasEncoreModifier,
+  withEncoreTalkInk,
 } from "./encore";
 import {
   feelingFromDraw, feelingsOn, openFeelings, pickFeeling, windUpStarts,
 } from "./feelings";
 import { runInk, storyHasKnot } from "./ink";
 import { burstDamage, levelForXp, statsForCommand } from "./levels";
-import { battleParty, restingParty } from "./party";
+import { battleParty, haltedParty, restingParty } from "./party";
 import { nextRandom } from "./random";
 import { inkFacts, sendHome } from "./roam";
 import {
+  applyBattleStatus, decayBattleStatuses, hasBattleStatus, statusTurns,
+} from "./statuses";
+import {
   activeBattleActor, answerFeeling, battleCalmXp, battleCommands, battleTurnRoster, battleView,
-  calmLimit, critterSideCommand, inTalkMode, nextCommand, nextSparkle, recoverMessage,
-  revealCharacters, talkContent, talkLine, togetherCalm, totalTreatCount, type TextSpeed,
+  inTalkMode, nextCommand, recoverMessage, resolveBurstDefense, resolveCritterCheck,
+  revealCharacters, talkContent, talkLine, totalTreatCount, widenBattleCheck, type TextSpeed,
 } from "./battle-view";
 
 export {
@@ -116,8 +116,11 @@ function nextTurn(world: World, state: State, battle: Battle, critter: Critter):
     ? 0
     : ((battle.actorIndex ?? 0) + 1) % roster.length;
   const label = talkMode ? talk.prompt : critter.lines.command;
+  const decayed = decayBattleStatuses(battle.statuses);
+  const { statuses: _oldStatuses, ...withoutStatuses } = moveOn(battle, label, "command");
   const fresh: Battle = {
-    ...moveOn(battle, label, "command"),
+    ...withoutStatuses,
+    ...(decayed === undefined ? {} : { statuses: decayed }),
     turn,
     actorIndex,
     answered: false,
@@ -265,18 +268,23 @@ export function startBattle(
   wildTouch?: Wild,
   player: Point = state.player,
   textSpeed?: TextSpeed,
+  firstStrike?: FirstStrikeTool,
 ): Battle {
   // Meeting a recurring critter (Milestone 51): one of a species Fae knows
   // well calms at once, soothed and paid; else whoever got the jump shows
-  // in the opening. A set piece always opens plainly.
+  // in the opening. Overworld first-strikes (E6) apply opening tool effects.
+  const mods = badgeModifiers(world, state);
   const friend = wildTouch !== undefined && oldFriend(world, state, critter);
   const jump = wildTouch === undefined
     ? "even"
     : firstTouch(wildTouch, effectiveRoamTunables(world, state), state.player, player);
-  const formation = friend ? null : resolveBiomeFormation(world, state, critter, wildTouch);
+  const formation =
+    friend || firstStrike !== undefined
+      ? null
+      : resolveBiomeFormation(world, state, critter, wildTouch);
   if (formation !== null) {
     const ordered = [critter.id, ...formation.critterIds.filter((id) => id !== critter.id)];
-    return buildFormationBattle(world, state, ordered, {
+    const built = buildFormationBattle(world, state, ordered, {
       den: wildTouch?.den ?? null,
       entry: state.player,
       formationId: formation.id,
@@ -287,36 +295,60 @@ export function startBattle(
       turn: jump === "caught" ? 0 : 1,
       instantText: textSpeed === "instant",
     });
+    let formStatuses = built.statuses;
+    if (mods.startBubbled) formStatuses = applyBattleStatus(formStatuses, "bubbled", 2);
+    if (mods.startDistracted) formStatuses = applyBattleStatus(formStatuses, "distracted", 1);
+    return {
+      ...built,
+      lanternPeek: built.lanternPeek || mods.autoPeekTurn1,
+      ...(formStatuses === undefined ? {} : { statuses: formStatuses }),
+    };
   }
   const named = (line: string): string => line.replace("{name}", critter.name);
   const { firstTouch: touchContent, oldFriends } = world.battle;
-  const message = friend
-    ? named(oldFriends.line)
-    : jump === "even"
-      ? critter.lines.intro
-      : named(touchContent.lines[jump]);
+  const strike = firstStrike === undefined
+    ? undefined
+    : firstStrikeOpening(firstStrike, critter, friend, mods.lassoFirstStrikeTurns);
+  const soothed = strike !== undefined ? strike.soothed : friend;
+  const message = strike !== undefined
+    ? strike.message
+    : friend
+      ? named(oldFriends.line)
+      : jump === "even"
+        ? critter.lines.intro
+        : named(touchContent.lines[jump]);
+  const calm = strike !== undefined
+    ? strike.calm
+    : friend
+      ? critter.calmMax
+      : jump === "surprised"
+        ? Math.min(critter.calmMax - 1, touchContent.surprise)
+        : 0;
+  let statuses = strike?.statuses;
+  let lanternPeek = strike?.lanternPeek ?? false;
+  if (!soothed) {
+    if (mods.startBubbled) statuses = applyBattleStatus(statuses, "bubbled", 2);
+    if (mods.autoPeekTurn1) lanternPeek = true;
+    if (mods.startDistracted) statuses = applyBattleStatus(statuses, "distracted", 1);
+  }
   return {
     critterId: critter.id,
     den: wildTouch?.den ?? null,
     entry: { ...state.player },
-    phase: friend ? "soothed" : "intro",
+    phase: soothed ? "soothed" : "intro",
     message,
     revealed: textSpeed === "instant" ? message.length : 0,
     selected: 0,
     command: null,
     energy: critter.energyMax,
-    calm: friend
-      ? critter.calmMax
-      : jump === "surprised"
-        ? Math.min(critter.calmMax - 1, touchContent.surprise)
-        : 0,
+    calm,
     rest: {},
     check: null,
     lastGrade: null,
     feelings: [],
     answered: false,
-    lanternPeek: false,
-    turn: !friend && jump === "caught" ? 0 : 1,
+    lanternPeek,
+    turn: strike === undefined && !friend && jump === "caught" ? 0 : 1,
     actorIndex: 0,
     windUp: null,
     talkMode: false,
@@ -324,6 +356,8 @@ export function startBattle(
     talkTurns: 0,
     rewardSticker: null,
     phaseTicks: 0,
+    ...(firstStrike === undefined ? {} : { firstStrike }),
+    ...(statuses === undefined ? {} : { statuses }),
   };
 }
 
@@ -418,6 +452,9 @@ function stepBattleInner(
         ? firstEnabledCommand(battleCommands(world, { ...rolled, battle: entered })) : 0;
       return { ...rolled, battle: { ...entered, selected } };
     } else if (next.phase === "result") {
+      // Calm enough, it's soothed, any wind-up over with it. In a wind-up it
+      // puffs on with no burst until its last turn; then, every bubble
+      // popped, it fizzles, else it lets go (spec 8).
       if (next.foes !== undefined) {
         if (allFoesSoothed(next.foes)) {
           next = { ...moveOn(next, critter.lines.soothed, "soothed"), windUp: null };
@@ -438,6 +475,13 @@ function stepBattleInner(
               ),
               windUp: null,
             };
+          } else if (going === null && statusTurns(active.statuses, "tangled") >= 2) {
+            next = moveOn(
+              active,
+              `The ${activeCritter.name} is tangled in rainbow loops and giggles instead of ` +
+                "bursting!",
+              "fizzle",
+            );
           } else next = moveOn(active, activeCritter.lines.burst, "burst");
         }
       } else {
@@ -450,6 +494,12 @@ function stepBattleInner(
             ...moveOn(next, critter.windUp?.lines.fizzle ?? critter.lines.burst, "fizzle"),
             windUp: null,
           };
+        else if (going === null && statusTurns(next.statuses, "tangled") >= 2)
+          next = moveOn(
+            next,
+            `The ${critter.name} is tangled in rainbow loops and giggles instead of bursting!`,
+            "fizzle",
+          );
         else next = moveOn(next, critter.lines.burst, "burst");
       }
     } else if (next.phase === "burst") {
@@ -460,7 +510,7 @@ function stepBattleInner(
         ? roll < critter.burst.bigChance
         : letGo.popped.every((popped) => !popped);
       const steady = next.lassoSteady === true;
-      const big = steady ? false : rolledBig;
+      const big = steady || hasBattleStatus(next.statuses, "tangled") ? false : rolledBig;
       const regularBurst = next.signatureBurst ?? critter.burst.check;
       const bigBurst = next.bigSignatureBurst ?? next.signatureBurst ??
         critter.burst.big ?? critter.burst.check;
@@ -468,10 +518,7 @@ function stepBattleInner(
       const phasedSpec = isBossPhase2(critter, next.calm, next.phase, inTalkMode(next, critter))
         ? upgradeBossPhase2Check(rawSpec, critter.id)
         : rawSpec;
-      const encoreSpec = applyEncoreCheckSpec(
-        phasedSpec, next.encore?.modifiers ?? [], gentleTiming,
-      );
-      const spec = applyBlessingCheckSpec(encoreSpec, activeBlessingEffects(world, state));
+      const spec = widenBattleCheck(world, state, next, phasedSpec, gentleTiming, true);
       let rolled = afterRoll;
       const picks: number[] = [];
       for (let item = 0; item < checkDraws(spec); item += 1) {
@@ -493,6 +540,11 @@ function stepBattleInner(
       };
     } else if (next.phase === "burstResult" && next.energy <= 0)
       next = moveOn(next, critter.lines.rest, "rest");
+    else if (
+      next.phase === "burstResult" &&
+      (next.foes !== undefined ? allFoesSoothed(next.foes) : next.calm >= critter.calmMax)
+    )
+      next = { ...moveOn(next, critter.lines.soothed, "soothed"), windUp: null };
     else if (next.phase === "burstResult" || next.phase === "fizzle")
       return nextTurn(world, nextBase, next, critter);
     else if (next.phase === "soothed") {
@@ -500,10 +552,12 @@ function stepBattleInner(
       if (encoreNext !== null) next = encoreNext;
       else if (next.foes !== undefined) {
         const rewards = formationRewards(world, state, next.foes);
+        const coinsReward = battleRewardCoins(world, state, rewards.coins) +
+          activeBlessingEffects(world, state).jubileeCoinBonus;
         const fresh = rewards.primaryStickerName !== null;
         const rawLine = (fresh ? world.battle.rewards.sticker : world.battle.rewards.coins)
           .replace("{sticker}", rewards.primaryStickerName ?? critter.sticker.name)
-          .replace("{coins}", String(rewards.coins));
+          .replace("{coins}", String(coinsReward));
         const line = `${rawLine.replace(/[.!]$/, "")}, +${rewards.xp} XP!`;
         next = {
           ...battleMessage(next, line, "reward"),
@@ -513,7 +567,8 @@ function stepBattleInner(
         // Every calm pays; the sticker comes once per species (spec 8).
         const fresh = !state.stickers.includes(critter.sticker.id);
         const xp = battleCalmXp(world, critter);
-        const coinsReward = critter.coins + activeBlessingEffects(world, state).jubileeCoinBonus;
+        const coinsReward = battleRewardCoins(world, state, critter.coins) +
+          activeBlessingEffects(world, state).jubileeCoinBonus;
         const rawLine = (fresh ? world.battle.rewards.sticker : world.battle.rewards.coins)
           .replace("{sticker}", critter.sticker.name)
           .replace("{coins}", String(coinsReward));
@@ -531,7 +586,8 @@ function stepBattleInner(
       }
       const den = next.den;
       const xp = battleCalmXp(world, critter);
-      const coinsReward = critter.coins + activeBlessingEffects(world, state).jubileeCoinBonus;
+      const coinsReward = battleRewardCoins(world, state, critter.coins) +
+        activeBlessingEffects(world, state).jubileeCoinBonus;
       return afterCalm(world, {
         ...nextBase,
         ...(den === null
@@ -622,8 +678,7 @@ function stepBattleInner(
           : { ...foe, windUp: { ...foe.windUp, popped: foe.windUp.popped.map(() => true) } },
       );
       const baseSpec = world.battle.together.check;
-      const encoreSpec = applyEncoreCheckSpec(baseSpec, next.encore?.modifiers ?? [], gentleTiming);
-      const spec = applyBlessingCheckSpec(encoreSpec, activeBlessingEffects(world, state));
+      const spec = widenBattleCheck(world, state, next, baseSpec, gentleTiming, false);
       const { sparkle: _sparkle, ...withoutSparkle } = next;
       return {
         ...nextBase,
@@ -717,7 +772,7 @@ function stepBattleInner(
       if (combo !== null) {
         const remainingSparkle = Math.max(0, (next.sparkle ?? 0) - combo.cost);
         const { sparkle: _sparkle, ...withoutSparkle } = next;
-        const spec = gentleTiming ? gentleCheckSpec(combo.check) : combo.check;
+        const spec = widenBattleCheck(world, state, next, combo.check, gentleTiming, false);
         return {
           ...nextBase,
           battle: startCheck(
@@ -740,8 +795,7 @@ function stepBattleInner(
     );
     const friendContent = partyOwner === undefined ? undefined : world.party[partyOwner.id];
     const baseSpec = friendContent?.command?.check ?? world.battle.commands.soothe.check;
-    const encoreSpec = applyEncoreCheckSpec(baseSpec, next.encore?.modifiers ?? [], gentleTiming);
-    const spec = applyBlessingCheckSpec(encoreSpec, activeBlessingEffects(world, state));
+    const spec = widenBattleCheck(world, state, next, baseSpec, gentleTiming, false);
     const rest = friend === undefined
       ? restTurn(next.rest)
       : { ...restTurn(next.rest), [chosen.id]: friend.rest };
@@ -771,108 +825,7 @@ function stepBattleInner(
     const ended = { ...next, check: stepped.check };
     if (result === null) return { ...nextBase, battle: ended };
     if (check.side === "critter") {
-      const sparkleBonus = activeBlessingEffects(world, state).calmSparkleBonus;
-      if (isDualComboCommand(next.command)) {
-        const combo = dualComboById(next.command);
-        if (combo !== null) {
-          return resolveDualComboCheck(world, state, nextBase, ended, critter, combo, result);
-        }
-      }
-      if (next.command === "together") {
-        const gain = applyCalmSparkleBonus(togetherCalm(world, state, result), sparkleBonus);
-        if (ended.foes !== undefined) {
-          const targetIdx = activeTargetIndex(ended, ended.foes);
-          const applied = applySkillToFoes(world, ended.foes, targetIdx, "together", gain, result);
-          const synced = syncBattleTarget(ended, applied.foes, targetIdx, false);
-          return {
-            ...nextBase,
-            battle: battleMessage(
-              { ...synced, lastGrade: result },
-              world.battle.together.lines[result],
-              "result",
-            ),
-          };
-        }
-        const calm = Math.min(calmLimit(critter), next.calm + gain);
-        return {
-          ...nextBase,
-          battle: battleMessage(
-            { ...ended, calm, lastGrade: result },
-            world.battle.together.lines[result],
-            "result",
-          ),
-        };
-      }
-      const command = critterSideCommand(critter, next.command);
-      const owner = next.command === null ? undefined : state.party.find((member) =>
-        world.party[member.id]?.command?.id === next.command);
-      const actorStats = statsForCommand(
-        world.levels,
-        next.command ?? "soothe",
-        levelForXp(world.levels, owner?.xp ?? state.xp),
-      );
-      const bonus = result === "great"
-        ? command.numbers.great
-        : result === "good"
-          ? command.numbers.good
-          : 0;
-      const resolved = result === "miss"
-        ? { answered: false, windUp: next.windUp }
-        : answerFeeling(world, next, next.command ?? "soothe");
-      const rawCalmGain = (next.command === "soothe" || next.command === null
-        ? actorStats.power : command.numbers.calm) +
-        (bonus > 0 ? actorStats.magic : 0) +
-        (resolved.answered ? encoreFeelingBonus(world, next) : 0);
-      const primaryGain = result === "miss"
-        ? 0
-        : applyCalmSparkleBonus(rawCalmGain, sparkleBonus);
-      const sparkle = nextSparkle(world, state, next, result, false);
-      const { sparkle: _oldSparkle, ...withoutSparkle } = ended;
-      if (ended.foes !== undefined) {
-        const targetIdx = activeTargetIndex(ended, ended.foes);
-        const withWindUp = ended.foes.map((foe, idx) =>
-          idx === targetIdx ? { ...foe, windUp: resolved.windUp } : foe);
-        const applied = applySkillToFoes(
-          world,
-          withWindUp,
-          targetIdx,
-          next.command ?? "soothe",
-          primaryGain,
-          result,
-        );
-        const synced = syncBattleTarget(
-          { ...withoutSparkle, ...(sparkle === undefined ? {} : { sparkle }) },
-          applied.foes,
-          targetIdx,
-          false,
-        );
-        return {
-          ...nextBase,
-          battle: battleMessage(
-            { ...synced, answered: resolved.answered, lastGrade: result },
-            command.lines[result],
-            "result",
-          ),
-        };
-      }
-      const calm = result === "miss"
-        ? next.calm
-        : Math.min(calmLimit(critter), next.calm + primaryGain);
-      return {
-        ...nextBase,
-        battle: battleMessage(
-          {
-            ...withoutSparkle,
-            ...(sparkle === undefined ? {} : { sparkle }),
-            answered: resolved.answered,
-            windUp: resolved.windUp,
-            calm,
-            lastGrade: result,
-          },
-          command.lines[result],
-          "result",
-        ),
-      };
+      return resolveCritterCheck(world, state, nextBase, next, ended, critter, result);
     }
     const baseDamage = burstDamage(
       world.levels,
@@ -881,27 +834,71 @@ function stepBattleInner(
       check.big,
       statsForCommand(world.levels, "soothe", levelForXp(world.levels, state.xp)).guard,
     );
-    const soften = next.burstSoften ?? 0;
-    const softened = baseDamage > 0 && soften > 0;
-    const damage = softened ? Math.max(0, baseDamage - soften) : baseDamage;
-    const sparkle = nextSparkle(world, state, next, result, false);
-    const { sparkle: _oldSparkle, burstSoften: _oldSoften, ...withoutExtras } = ended;
+    const def = resolveBurstDefense(world, state, next, critter, baseDamage, result);
+    const {
+      sparkle: _oldSparkle, burstSoften: _oldSoften,
+      statuses: _oldStatuses, greatStreak: _oldStreak, ...withoutExtras
+    } = ended;
+    const defendedBase: Battle = {
+      ...withoutExtras,
+      ...(def.sparkle === undefined ? {} : { sparkle: def.sparkle }),
+      ...(def.statuses === undefined ? {} : { statuses: def.statuses }),
+      ...(def.greatStreak === undefined ? {} : { greatStreak: def.greatStreak }),
+      ...(!def.softened && next.burstSoften !== undefined
+        ? { burstSoften: next.burstSoften }
+        : {}),
+      calm: def.calm,
+      energy: next.energy - def.damage,
+      lastGrade: result,
+    };
+    const defended = defendedBase.foes !== undefined && def.calm !== next.calm
+      ? updateTargetFoe(defendedBase, { calm: def.calm })
+      : defendedBase;
     return {
       ...nextBase,
-      battle: battleMessage(
-        {
-          ...withoutExtras,
-          ...(sparkle === undefined ? {} : { sparkle }),
-          ...(!softened && next.burstSoften !== undefined
-            ? { burstSoften: next.burstSoften }
-            : {}),
-          energy: next.energy - damage,
-          lastGrade: result,
-        },
-        critter.lines.burstResult[result],
-        "burstResult",
-      ),
+      battle: battleMessage(defended, def.message, "burstResult"),
     };
   }
   return { ...nextBase, battle: next };
+}
+
+export function tryToolFirstStrike(
+  world: World,
+  state: State,
+  area: Area,
+  input: ActionFrame,
+  tool: FirstStrikeTool,
+  textSpeed: TextSpeed | undefined,
+): { state: State; events: Event[] } | undefined {
+  const hit = findFirstStrikeTarget(world, state, tool);
+  return hit === undefined
+    ? undefined
+    : startFirstStrike(world, state, area, input, hit, tool, textSpeed);
+}
+
+export function startFirstStrike(
+  world: World,
+  state: State,
+  area: Area,
+  input: ActionFrame,
+  hit: { critter: Critter; wildTouch: Wild },
+  tool: FirstStrikeTool,
+  textSpeed: TextSpeed | undefined,
+): { state: State; events: Event[] } {
+  const battle = startBattle(
+    world, state, hit.critter, hit.wildTouch, state.player, textSpeed, tool,
+  );
+  return {
+    state: {
+      ...state,
+      tick: state.tick + 1,
+      previousInput: { ...input },
+      wild: state.wild.map((item) =>
+        item === hit.wildTouch ? sendHome(world, area, item, false) : item),
+      battle,
+      motion: { ...state.motion, moving: false },
+      party: haltedParty(state.party),
+    },
+    events: [],
+  };
 }

@@ -252,8 +252,10 @@ describe("a flute friend", () => {
     expect(friend === undefined ? undefined : { x: friend.x, y: friend.y }).toEqual(at);
     expect(called.wild).toEqual([]);
     expect(presentCritters(world, called)).toEqual([]);
-    // A chaos pup isn't him: he comes running from elsewhere, and it stays.
-    const chaos: State = { ...start, wild: [{ ...pup, mood: "chaos" }] };
+    // A chaos pup isn't him: he comes running from elsewhere, and it stays
+    // (placed beyond Flute First-Strike range so the flute opens its call menu).
+    const far = { x: spawn.x + 280, y: spawn.y - 60 };
+    const chaos: State = { ...start, wild: [{ ...pup, mood: "chaos", ...far, target: far }] };
     const along = fluted(chaos, 0);
     expect(along.party.map((member) => member.id)).toContain("pond-pup");
     expect(along.wild.map((item) => item.mood)).toEqual(["chaos"]);

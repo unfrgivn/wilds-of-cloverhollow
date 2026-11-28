@@ -139,6 +139,7 @@ export type JournalNavHost = {
   handleOverlayKeydown: (event: KeyboardEvent) => boolean;
   stepMapLandFocus: (delta: -1 | 1) => boolean;
   stepTrack: (delta: -1 | 1) => void;
+  togglePins?: () => boolean;
 };
 
 const navPages: readonly JournalNavPage[] = ["notes", "map", "options"];
@@ -174,7 +175,9 @@ export function createJournalNavController(host: JournalNavHost): {
     [
       ...host.notesPage.querySelectorAll<HTMLElement>("button.journal-gems:not([hidden])"),
       ...host.stickersPage.querySelectorAll<HTMLElement>(
-        ".journal-slot.is-inspectable, button.journal-ribbons-banner:not([hidden])",
+        ".journal-slot.is-inspectable, " +
+          "button.journal-ribbons-banner:not([hidden]), " +
+          "button.journal-pins-banner:not([hidden])",
       ),
     ].filter(isElementVisible);
 
@@ -284,6 +287,15 @@ export function createJournalNavController(host: JournalNavHost): {
       event.target instanceof HTMLElement &&
       event.target.closest("input, textarea") !== null
     ) {
+      return;
+    }
+    if (
+      !event.repeat &&
+      event.code === "KeyB" &&
+      host.togglePins?.() === true
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
       return;
     }
     if (host.handleOverlayKeydown(event)) return;

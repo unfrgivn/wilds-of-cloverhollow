@@ -1,0 +1,29 @@
+{
+  "asset": "fae-faint",
+  "status": "generated-selected-owner-review",
+  "model": "gemini-3-pro-image-preview",
+  "generationCalls": 1,
+  "generationCallsNote": "One two-pose horizontal strip call (1795835674596) referencing the shipped v2 Fae down/left/up idle frames. Produces faint_kneel_01 (mid-collapse dizzy kneel) and faint_down_01 (cozy fallen-asleep floor pose) without touching the approved fae.webp atlas.",
+  "date": "2026-11-27",
+  "referenceImages": [
+    "public/assets/characters/fae/fae.webp"
+  ],
+  "prompts": {
+    "faintStrip": "Two-frame horizontal 2D game sprite animation strip of the exact same chibi RPG character sprite shown in the reference strip, placed side-by-side with a very wide empty gutter on pure #00FF00 green. Left pose: dropping dizzily onto both knees with squeezed-shut >_< eyes and drooping sleeves. Right pose: flopped flat/curled cozily asleep on the floor with head nestled on folded sleeves, peaceful closed eyes, backpack and brown journal resting on the back, rainbow socks and white-orange sneakers relaxed behind. No ground shadow, no floating stars/Zzz, no text."
+  },
+  "selectedRawSources": [
+    "art/source/fae/fae-faint-raw.png"
+  ],
+  "postProcessing": {
+    "build": "bun tools/art/build-fae-faint.ts",
+    "extract": "extract-strip.ts connected-component extraction, expected 2, key #00FF00, fuzz 18%, despill none",
+    "scale": "Uniform 20% scale applied identically to both poses to preserve standing-head parity on 384x384 canvases with feet/ground baseline at row 375 (8px bottom margin)",
+    "key": "#00FF00 border flood plus enclosed holes (--holes), 18% fuzz, 1px alpha erosion",
+    "despill": "despill-edge.ts --key green --band 10 (edge-only despill protecting interior backpack/sock colors), followed by clean-alpha.ts",
+    "atlas": "768x384 2x1 WebP atlas (cwebp -q 92 -alpha_q 100 -m 6), PixiJS v8 JSON anchor {x: 0.5, y: 0.9765625}, baseline 375"
+  },
+  "reviewImages": [
+    "art/review/fae-faint-review.jpg"
+  ],
+  "selectionReason": "Single generation matched Fae v2 palette (within 1-4 RGB on hoodie, hair, shorts, skin), warm-brown ink contours, star hairclip, rainbow socks, white-orange sneakers, holographic backpack, and brown journal across both poses. Clean dark-background alpha edge with zero green fringe and exact row-375 ground alignment."
+}

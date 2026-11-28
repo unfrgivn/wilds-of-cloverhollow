@@ -21,6 +21,7 @@ import { getCozyWeatherMode } from "../platform/weather-prefs";
 import type { AreaView } from "./area-view";
 import { selectBattleActorPose } from "./animation";
 import { computeBattleChoreography } from "./battle-choreography";
+import { BattleDefeatRenderer, type BattleDefeatRenderInfo } from "./battle-defeat-render";
 import {
   renderMultiFoeFormation,
   type FoeSpritePair,
@@ -41,7 +42,7 @@ import { NEUTRAL_POSE } from "./motion";
 import { liftShadowScale, warmFlashTint } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
 
-export { makeShadowSprite, type BattleCheckGeometry };
+export { makeShadowSprite, type BattleCheckGeometry, type BattleDefeatRenderInfo };
 
 // Battle sprite scale for Fae (overworld is 0.5); fighting friends scale proportionally.
 const FAE_BATTLE_SCALE = 0.72;
@@ -75,6 +76,7 @@ export type BattleRenderInfo = {
   overworldVisible: boolean;
   auraAlpha: number;
   weather: { kind: CozyWeatherKind; count: number };
+  defeat?: BattleDefeatRenderInfo | null;
 };
 
 export type BattleRenderContext = {
@@ -142,6 +144,7 @@ export class BattleViewController {
   readonly root = new Container();
   private readonly battleLayer = new Container();
   private readonly stage: BattleStageRenderer;
+  private readonly defeat: BattleDefeatRenderer;
   private readonly battleCritter = new Sprite();
   private readonly battleCritterAura = new Sprite();
   private readonly extraFoes: readonly [FoeSpritePair, FoeSpritePair];
@@ -158,6 +161,7 @@ export class BattleViewController {
     renderer: Renderer,
   ) {
     this.stage = new BattleStageRenderer(world, vfx, renderer);
+    this.defeat = new BattleDefeatRenderer(vfx);
 
     for (const id of Object.keys(world.party)) {
       const battleSprite = new Sprite();
@@ -189,6 +193,7 @@ export class BattleViewController {
       this.extraFoes[1].aura,
       this.extraFoes[1].body,
       ...this.battlePartySprites.values(),
+      this.defeat.curtain, this.defeat.spotlight, this.defeat.shadow,
       this.battleFae,
       this.stage.turnIndicator,
       this.stage.targetIndicator,
@@ -220,6 +225,7 @@ export class BattleViewController {
       this.lastPartyPoses = {};
       this.lastWeather = { kind: "clear", count: 0 };
       this.battleLayer.visible = false;
+      this.defeat.hide();
       this.stage.hide();
       return true;
     }
@@ -241,6 +247,7 @@ export class BattleViewController {
       this.lastFaePose = null;
       this.lastPartyPoses = {};
       this.lastWeather = { kind: "clear", count: 0 };
+      this.defeat.hide();
       this.stage.renderWeather([]);
       this.stage.drawWash(width, height, 0.28);
       return false;
@@ -264,20 +271,23 @@ export class BattleViewController {
     );
     if (choreo.stageMood === "together-active") {
       this.stage.drawWash(width, height, 0.54, 0x201042);
-    } else if (choreo.stageMood === "rest") {
-      const washAlpha = reducedMotion
-        ? 0.55
-        : 0.25 + 0.37 * Math.min(1, Math.max(0, battle.phaseTicks / 36));
-      this.stage.drawWash(width, height, washAlpha, 0x120d1f);
+    } else if (battle.phase === "rest") {
+      const washAlpha = reducedMotion ? 0 : 0.2 * Math.max(0, 1 - battle.phaseTicks / 16);
+      this.stage.drawWash(width, height, washAlpha);
     } else {
       this.stage.drawWash(width, height, 0.2);
     }
 
-    const weatherFrame = evaluateBattleWeather(
-      state.area, viewWidth, viewHeight, state.tick, getCozyWeatherMode(), reducedMotion,
-    );
-    this.stage.renderWeather(weatherFrame.particles);
-    this.lastWeather = { kind: weatherFrame.kind, count: weatherFrame.particles.length };
+    if (battle.phase === "rest") {
+      this.stage.renderWeather([]);
+      this.lastWeather = { kind: "clear", count: 0 };
+    } else {
+      const weatherFrame = evaluateBattleWeather(
+        state.area, viewWidth, viewHeight, state.tick, getCozyWeatherMode(), reducedMotion,
+      );
+      this.stage.renderWeather(weatherFrame.particles);
+      this.lastWeather = { kind: weatherFrame.kind, count: weatherFrame.particles.length };
+    }
 
     const slideOffset = 14 * (1 - introEase);
     const critter = this.world.critters[battle.critterId];
@@ -433,18 +443,28 @@ export class BattleViewController {
       : undefined;
     this.stage.updateTurnIndicator(activeHead, state.tick, reducedMotion);
 
-    const cameoSparkles = this.stage.renderFluteCameo(
-      state,
-      battle,
-      faeX,
-      faeY,
-      this.battlePartySprites,
-    );
-    this.stage.renderVfx(choreo.vfx, cameoSparkles, {
-      fae: { x: faeX, y: faeY - 72 },
-      critter: { x: critterX, y: critterY - critterFocusHeight * 0.5 },
-      party: partyAnchors,
-    });
+    const critterAnchor = { x: critterX, y: critterY - critterFocusHeight * 0.5 };
+    if (battle.phase === "rest") {
+      this.stage.hideFaeShadow();
+      const rendered = this.defeat.render({
+        phaseTicks: battle.phaseTicks, tick: state.tick, faeX, faeY,
+        x, y, scale, width, height, viewWidth, viewHeight, reducedMotion,
+        faeScale: FAE_BATTLE_SCALE, battleFae: this.battleFae,
+        faeSheet, fallbackTexture: faeFallback,
+      });
+      this.lastFaePose = this.defeat.info()?.frame ?? "faint_down";
+      this.stage.renderVfx(rendered.vfx, [], {
+        fae: rendered.faeAnchor, critter: critterAnchor, party: partyAnchors,
+      });
+    } else {
+      this.defeat.hide();
+      const cameoSparkles = this.stage.renderFluteCameo(
+        state, battle, faeX, faeY, this.battlePartySprites,
+      );
+      this.stage.renderVfx(choreo.vfx, cameoSparkles, {
+        fae: { x: faeX, y: faeY - 72 }, critter: critterAnchor, party: partyAnchors,
+      });
+    }
     this.battleLayer.alpha = introEase;
     this.hasRenderedBattle = true;
     return false;
@@ -452,55 +472,28 @@ export class BattleViewController {
 
   // The one battle layout (spec 8), for the scene, the ring, and renderInfo.
   layoutFor(
-    state: State,
-    width: number,
-    height: number,
-    viewWidth: number,
-    viewHeight: number,
+    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
   ): BattleLayout {
     return battleLayout(
-      width,
-      height,
-      viewWidth,
-      viewHeight,
+      width, height, viewWidth, viewHeight,
       this.world.critters[state.battle?.critterId ?? ""]?.battleHeight ?? 145,
-      FAE_BATTLE_LAYOUT_HEIGHT,
-      battleParty(this.world, state.party).length,
+      FAE_BATTLE_LAYOUT_HEIGHT, battleParty(this.world, state.party).length,
     );
   }
 
-  // Where the battle's check is drawn, in CSS px (spec 8.1); null outside a
-  // check and at the reward (the card covers it). A ring sits on the critter,
-  // or on Fae in a burst. A friend's charge meter stands on the side away from
-  // the critter and their chain drops into their hands (Fae's own, for
-  // Soothe). A burst's chain flies from the critter to a target on Fae.
+  // Where the battle's check is drawn, in CSS px (spec 8.1).
   battleCheckGeometry(
-    state: State,
-    width: number,
-    height: number,
-    viewWidth: number,
-    viewHeight: number,
+    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
   ): BattleCheckGeometry | null {
     return computeBattleCheckGeometry(
-      this.world,
-      state,
-      battleView(this.world, state),
-      this.layoutFor(state, width, height, viewWidth, viewHeight),
-      width,
-      height,
+      this.world, state, battleView(this.world, state),
+      this.layoutFor(state, width, height, viewWidth, viewHeight), width, height,
     );
   }
 
-  // Where the critter's thought cloud floats (spec 8.1), in CSS px: centred
-  // in the open ground between Fae (at the front of her party) and the
-  // critter's aura, its top just above the critter's head. The shell keeps it
-  // below the HUD.
+  // Where the critter's thought cloud floats (spec 8.1), in CSS px.
   battleFeelingAnchor(
-    state: State,
-    width: number,
-    height: number,
-    viewWidth: number,
-    viewHeight: number,
+    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
   ): Point | null {
     if (state.battle === null) return null;
     const layout = this.layoutFor(state, width, height, viewWidth, viewHeight);
@@ -511,11 +504,7 @@ export class BattleViewController {
   }
 
   private battleCheckInfo(
-    state: State,
-    width: number,
-    height: number,
-    viewWidth: number,
-    viewHeight: number,
+    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
   ): BattleCheckInfo | null {
     const check = state.battle?.check ?? null;
     const geometry = this.battleCheckGeometry(state, width, height, viewWidth, viewHeight);
@@ -533,53 +522,41 @@ export class BattleViewController {
       const { track } = geometry;
       return { ...geometry, side, x: track.x + balance * track.width / 2, y: track.y };
     }
-    if (geometry.kind === "trace")
+    if (geometry.kind === "trace") {
       return {
         ...geometry, side,
         x: geometry.rect.x + geometry.rect.width * geometry.brush.x / 1000,
         y: geometry.rect.y + geometry.rect.height * geometry.brush.y / 1000,
       };
-    if (geometry.kind === "spin-snag")
+    }
+    if (geometry.kind === "spin-snag") {
       return {
         ...geometry, side,
         x: geometry.rect.x + geometry.rect.width / 2,
         y: geometry.rect.y + geometry.rect.height / 2,
       };
+    }
     return { ...geometry, side };
   }
 
   renderInfo(
-    state: State,
-    width: number,
-    height: number,
-    viewWidth: number,
-    viewHeight: number,
+    state: State, width: number, height: number, viewWidth: number, viewHeight: number,
     overworldVisible: boolean,
   ): BattleRenderInfo {
     const layout = state.battle === null
-      ? null
-      : this.layoutFor(state, width, height, viewWidth, viewHeight);
+      ? null : this.layoutFor(state, width, height, viewWidth, viewHeight);
     return {
       phase: state.battle?.phase ?? null,
-      talk: state.battle?.talk === null || state.battle?.talk === undefined
-        ? null
-        : {
-            speaker: state.battle.talk.speaker,
-            text: state.battle.talk.text,
-            revealed: state.battle.talk.revealed,
-            choices: state.battle.talk.choices.slice(),
-            selected: state.battle.talk.selected,
-          },
+      talk: state.battle?.talk === null || state.battle?.talk === undefined ? null : {
+        speaker: state.battle.talk.speaker, text: state.battle.talk.text,
+        revealed: state.battle.talk.revealed, choices: state.battle.talk.choices.slice(),
+        selected: state.battle.talk.selected,
+      },
       check: this.battleCheckInfo(state, width, height, viewWidth, viewHeight),
       layout,
       backdrop: this.stage.bounds(),
-      critter:
-        state.battle === null
-          ? null
-          : {
-              id: state.battle.critterId,
-              frame: critterFrameForBattle(state.battle),
-            },
+      critter: state.battle === null
+        ? null : { id: state.battle.critterId, frame: critterFrameForBattle(state.battle) },
       faePose: state.battle === null ? null : this.lastFaePose,
       partyPoses: state.battle === null ? {} : { ...this.lastPartyPoses },
       overworldVisible,
@@ -587,6 +564,7 @@ export class BattleViewController {
       weather: state.battle === null
         ? { kind: "clear", count: 0 }
         : { kind: this.lastWeather.kind, count: this.lastWeather.count },
+      defeat: state.battle?.phase === "rest" ? this.defeat.info() : null,
     };
   }
 }

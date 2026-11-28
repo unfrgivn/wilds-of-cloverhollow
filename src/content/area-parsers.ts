@@ -5,6 +5,8 @@ import type {
   EconomyTunables,
   Fixture,
   GroundManifest,
+  PlaygroundPropDef,
+  PlaygroundPropKind,
   Spawn,
   SurfaceMap,
   SwatchPrice,
@@ -131,6 +133,53 @@ export function parseTunables(value: unknown, file: string): Tunables {
     },
     ...(economy === undefined ? {} : { economy }),
   };
+}
+
+function isPlaygroundKind(value: unknown): value is PlaygroundPropKind {
+  return (
+    value === "swing" ||
+    value === "slide" ||
+    value === "seesaw" ||
+    value === "sandbox" ||
+    value === "binoculars" ||
+    value === "pennant" ||
+    value === "signpost"
+  );
+}
+
+function parseAreaPlayground(value: unknown, file: string): PlaygroundPropDef[] | undefined {
+  if (value === undefined) return undefined;
+  field(array(value), file, "playground");
+  const seen = new Set<string>();
+  return value.map((item, index): PlaygroundPropDef => {
+    const label = `playground[${index}]`;
+    field(record(item), file, label);
+    const id = string(item, "id", file, `${label}.id`);
+    field(id.trim().length > 0 && !seen.has(id), file, `${label}.id`);
+    seen.add(id);
+    field(isPlaygroundKind(item.kind), file, `${label}.kind`);
+    const x = number(item, "x", file, `${label}.x`);
+    const y = number(item, "y", file, `${label}.y`);
+    const rawTarget = item.vistaTarget;
+    field(rawTarget === undefined || point(rawTarget), file, `${label}.vistaTarget`);
+    const rawLabel = item.vistaLabel;
+    field(
+      rawLabel === undefined || (typeof rawLabel === "string" && rawLabel.trim().length > 0),
+      file,
+      `${label}.vistaLabel`,
+    );
+    const rawRadius = item.radius;
+    field(rawRadius === undefined || isPositive(rawRadius), file, `${label}.radius`);
+    return {
+      id,
+      kind: item.kind,
+      x,
+      y,
+      ...(rawTarget === undefined ? {} : { vistaTarget: { x: rawTarget.x, y: rawTarget.y } }),
+      ...(rawLabel === undefined ? {} : { vistaLabel: rawLabel }),
+      ...(rawRadius === undefined ? {} : { radius: rawRadius }),
+    };
+  });
 }
 
 export function parseArea(value: unknown, file: string, catalogue?: PropCatalogue): Area {
@@ -275,6 +324,7 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
     spawns[name] = { x: raw.x, y: raw.y, facing: raw.facing };
   }
   const puzzles = parseAreaPuzzles(value.puzzles, file, crossingIds);
+  const playground = parseAreaPlayground(value.playground, file);
   const area: Area = {
     id: value.id,
     name: value.name,
@@ -356,6 +406,7 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
     ...(shelfAnchors === undefined ? {} : { shelfAnchors }),
     spawns,
     ...(puzzles === undefined ? {} : { puzzles }),
+    ...(playground === undefined ? {} : { playground }),
   };
   setAreaAmbient(area, parseAmbient(value.ambient, file, value.width, value.height));
   return area;

@@ -24,6 +24,7 @@ import {
   computeFaePose, computeNpcPose, computeNpcShadow, computePartyFollowerFacing,
   computePartyFollowerTransform, liftShadowScale, resolveNpcTextureFrame,
 } from "./overworld-render";
+import type { PlaygroundActorOverride, PlaygroundEntityOverrides } from "./playground-render";
 import type { VfxTextures } from "./vfx-textures";
 
 export type { AmbientFrameInfo, CritterFrameInfo, EntityLayerContainers };
@@ -229,10 +230,31 @@ export class OverworldEntityLayer {
     interpAlpha = 1,
     activeToolEventId: string | null = null,
     dialogueTags?: readonly string[],
+    playgroundFae?: PlaygroundActorOverride | null,
   ): void {
     const facing = this.setFaeTexture(
       state, activeRest, activePet, activeToolEventId, dialogueTags,
     );
+    if (playgroundFae !== undefined && playgroundFae !== null) {
+      const pgAnim = playgroundFae.pose === "walk" ? "walk_left" : `pose_${playgroundFae.pose}`;
+      const pgTex = this.resolveCharacterTexture("fae", pgAnim, 0);
+      if (pgTex !== undefined) {
+        this.player.texture = pgTex;
+        if (pgTex.defaultAnchor !== undefined) this.player.anchor.copyFrom(pgTex.defaultAnchor);
+        this.player.scale.set(playgroundFae.facing === "right" ? -0.5 : 0.5, 0.5);
+        this.currentAnimation = pgAnim;
+        this.currentFrame = 0;
+      }
+      this.player.position.set(playgroundFae.x, playgroundFae.y - playgroundFae.lift);
+      this.player.rotation = playgroundFae.rotation;
+      this.player.zIndex = playgroundFae.zIndex;
+      const lift = liftShadowScale(-playgroundFae.lift);
+      this.playerShadow.position.set(playgroundFae.x, playgroundFae.y);
+      this.playerShadow.width = 46 * lift;
+      this.playerShadow.height = 18 * lift;
+      this.playerShadow.alpha = shadowAlpha * lift;
+      return;
+    }
     const baseFaePose = computeFaePose(
       state, livingMotion, this.world.tunables.walkCycleUnits, playerPos, activeRest, activePet,
     );
@@ -276,6 +298,7 @@ export class OverworldEntityLayer {
     paperFlipEnabled = false,
     interpAlpha = 1,
     dialogueTags?: readonly string[],
+    playgroundParty?: PlaygroundEntityOverrides["party"] | null,
   ): void {
     const inParty = new Set(state.party.map((member) => member.id));
     for (const [id, sprite] of this.partySprites) {
@@ -333,6 +356,29 @@ export class OverworldEntityLayer {
       const csPose = csMember?.pose !== undefined
         ? computeCutscenePoseTransform(csMember.pose, csMember.poseTicks ?? 0, !livingMotion)
         : null;
+      const pgMember = playgroundParty?.get(member.id);
+      if (pgMember !== undefined) {
+        const pgAnim = `pose_${pgMember.pose}`;
+        const pgTex = this.hasCharacterPoseAnimation(member.id, pgAnim)
+          ? this.resolveCharacterTexture(member.id, pgAnim, 0) : texture;
+        const chosen = pgTex ?? texture;
+        sprite.texture = chosen;
+        if (chosen.defaultAnchor !== undefined) sprite.anchor.copyFrom(chosen.defaultAnchor);
+        const s = content.scale ?? 0.5;
+        sprite.position.set(pgMember.x, pgMember.y - pgMember.lift);
+        sprite.scale.set(pgMember.facing === "right" ? -s : s, s);
+        sprite.rotation = pgMember.rotation;
+        sprite.zIndex = pgMember.zIndex;
+        const sh = this.partyShadows.get(member.id);
+        if (sh !== undefined) {
+          const lift = liftShadowScale(-pgMember.lift);
+          applyShadow(sh, {
+            x: pgMember.x, y: pgMember.y, width: transform.shadow.width * lift,
+            height: transform.shadow.height * lift, alpha: transform.shadow.alpha * lift,
+          });
+        }
+        return [{ id: member.id, animation: pgAnim, frame: 0 }];
+      }
       sprite.texture = texture;
       if (texture.defaultAnchor === undefined) throw new Error(`${member.id} anchor missing`);
       sprite.anchor.copyFrom(texture.defaultAnchor);

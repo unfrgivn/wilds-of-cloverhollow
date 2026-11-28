@@ -12,6 +12,9 @@ import { PaperGrainOverlay, syncPresentationTelemetry } from "./paper-grain";
 import { createVfxTextures, type VfxTextures } from "./vfx-textures";
 import { BiomeAtmosphere } from "./atmosphere";
 import { AreaRestorationRenderer } from "./restoration";
+import {
+  computePlaygroundEntityOverrides, PlaygroundRenderer, resolvePlaygroundVista,
+} from "./playground-render";
 import { PuzzleRenderer } from "./puzzles-render";
 import type { RestSpot } from "./companions";
 import { storyTimeOfDay } from "./time-of-day";
@@ -53,6 +56,7 @@ export class GameView {
   private readonly atmosphere: BiomeAtmosphere;
   private readonly restoration: AreaRestorationRenderer;
   private readonly puzzles: PuzzleRenderer;
+  private readonly playground: PlaygroundRenderer;
   private readonly effects: OverworldEffectsController;
   private readonly entities: OverworldEntityLayer;
   private readonly cutsceneRender: CutsceneRenderController;
@@ -114,8 +118,10 @@ export class GameView {
     this.shadowLayer.label = "shadows";
     this.depth.sortableChildren = true;
     this.puzzles = new PuzzleRenderer(this.vfx, {
-      depth: this.depth,
-      shadowLayer: this.shadowLayer,
+      depth: this.depth, shadowLayer: this.shadowLayer,
+    });
+    this.playground = new PlaygroundRenderer(this.vfx, {
+      depth: this.depth, shadowLayer: this.shadowLayer,
     });
     this.entities = new OverworldEntityLayer(this.world, this.vfx, {
       depth: this.depth,
@@ -145,19 +151,17 @@ export class GameView {
       this.paperGrain.stageSprite, this.fade,
     );
     this.scene.addChild(
-      this.restoration.groundLayer, this.puzzles.groundLayer, this.effects.clubhouseRugLayer,
-      this.shadowLayer, this.effects.grassLayer, this.effects.footstepLayer,
-      this.microDelights.pebbleLayer, this.navOverlay.groundLayer, this.atmosphere.under,
-      this.effects.clubhouseBannerLayer, this.depth, this.ambientLayer, this.atmosphere.over,
-      this.restoration.fxLayer, this.puzzles.fxLayer, this.npcLife.reactionLayer,
-      this.effects.emoteLayer, this.cutsceneRender.emoteLayer, this.microDelights.hopSparkleLayer,
+      this.restoration.groundLayer, this.puzzles.groundLayer, this.playground.groundLayer,
+      this.effects.clubhouseRugLayer, this.shadowLayer, this.effects.grassLayer,
+      this.effects.footstepLayer, this.microDelights.pebbleLayer, this.navOverlay.groundLayer,
+      this.atmosphere.under, this.effects.clubhouseBannerLayer, this.depth, this.ambientLayer,
+      this.atmosphere.over, this.restoration.fxLayer, this.puzzles.fxLayer,
+      this.playground.fxLayer, this.npcLife.reactionLayer, this.effects.emoteLayer,
+      this.cutsceneRender.emoteLayer, this.microDelights.hopSparkleLayer,
       this.paperGrain.sceneSprite, this.navOverlay.debugLayer,
     );
     if (options.debugLabel) {
-      this.label = new Text({
-        text: "",
-        style: { fill: 0x513b32, fontSize: 18 },
-      });
+      this.label = new Text({ text: "", style: { fill: 0x513b32, fontSize: 18 } });
       this.label.position.set(20, 20);
       this.root.addChild(this.label);
     }
@@ -166,12 +170,11 @@ export class GameView {
 
   async setArea(area: Area): Promise<void> {
     const previous = this.areaView;
-    // The old sprites go; the old textures stay cached, so the door back is
-    // a reload from memory, not a white wait on the network.
     previous?.destroy();
     this.entities.clearArea();
     this.cutsceneRender.clearArea();
     this.puzzles.clear();
+    this.playground.clear();
     const next = await this.assets.loadArea(area, this.depth, previous);
     this.areaView = next;
     this.lantern.mountArea(area);
@@ -180,6 +183,7 @@ export class GameView {
     this.paperGrain.mountArea(area);
     this.entities.mountNpcs(area);
     this.puzzles.mountArea(area);
+    this.playground.mountArea(area);
     this.staticWidth = 0;
     this.resetCamera();
     this.effects.clearStarGemGlints();
@@ -189,19 +193,14 @@ export class GameView {
     this.effects.hideClubhouseDisplay();
   }
 
-  prefetch(area: Area): void {
-    this.assets.prefetch(area);
-  }
+  prefetch(area: Area): void { this.assets.prefetch(area); }
 
   resize(width: number, height: number): void {
     this.viewWidth = Math.max(960, Math.min(1600, (720 * width) / height));
     this.viewHeight = 720;
   }
 
-  private clearCompanionActions(): void {
-    this.petReaction = null;
-    this.restingSpot = null;
-  }
+  private clearCompanionActions(): void { this.petReaction = null; this.restingSpot = null; }
 
   triggerPet(id: string, tick: number): void { this.petReaction = { id, startTick: tick }; }
   setResting(spot: RestSpot | null, tick: number): void {
@@ -329,11 +328,12 @@ export class GameView {
     const requestedScenicZoom = scenicBenchZoom(
       activeRest?.spot.id ?? null, activeRest?.elapsed ?? 0, reducedMotion,
     );
+    const vistaFocus = resolvePlaygroundVista(state, state.player, reducedMotion);
     const frame = this.cameraDirector.step({
       world: this.world, area, state, previousState, width, height,
       viewWidth: this.viewWidth, viewHeight: this.viewHeight, resolution,
       doorFadeTicks: this.world.tunables.doorFadeTicks, paused, reducedMotion,
-      alpha: options?.alpha ?? 1, indoor, scenicZoom: requestedScenicZoom,
+      alpha: options?.alpha ?? 1, indoor, scenicZoom: requestedScenicZoom, vistaFocus,
     });
     this.microDelights.setScenicZoom(requestedScenicZoom < 1 ? frame.zoom : 1);
     const { canInterpolate, alpha, playerPos, zoomScale, zoomOffsetX, zoomOffsetY } = frame;
@@ -352,15 +352,16 @@ export class GameView {
     const flipOn = livingMotion && !paused;
     const tags = state.dialogue === null ? undefined : (this.previewDialogueTags ?? undefined);
     this.shadowLayer.visible = area.id !== "harness";
+    const pgOverrides = computePlaygroundEntityOverrides(area, state, reducedMotion);
     this.entities.renderPlayer(
       state, playerPos, shadowAlpha, livingMotion, activeRest, activePet,
-      flipOn, alpha, npcLife.activeToolEventId, tags,
+      flipOn, alpha, npcLife.activeToolEventId, tags, pgOverrides?.fae,
     );
     this.effects.updateGrassTufts(state, area, playerPos, reducedMotion, paused);
     this.effects.updateFootsteps(state, area.id, playerPos, reducedMotion);
     this.entities.renderParty(
       state, shadowAlpha, prev, alpha, livingMotion,
-      activePet, activeRest !== null, npcLife.party, flipOn, alpha, tags,
+      activePet, activeRest !== null, npcLife.party, flipOn, alpha, tags, pgOverrides?.party,
     );
     this.entities.renderCritters(
       state, this.areaView !== undefined, shadowAlpha, prev, alpha, livingMotion, reducedMotion,
@@ -384,6 +385,7 @@ export class GameView {
     this.puzzles.update(this.world, area, state, {
       prev, alpha, paused, reducedMotion, shadowAlpha,
     });
+    this.playground.update(area, state, reducedMotion, shadowAlpha);
     const baseAtmos = computeStoryAtmosphereOptions(this.world, state, area.id, reducedMotion);
     const weatherInfo = weatherForArea(area.id, state.tick, getCozyWeatherMode());
     if (
@@ -489,10 +491,7 @@ export class GameView {
 
   /** The active ambient NPC chatter bubble projected into CSS px, or null when hidden. */
   npcChatterScreen(
-    state: State,
-    viewportWidth: number,
-    viewportHeight: number,
-    suppressNpcId: string | null,
+    state: State, viewportWidth: number, viewportHeight: number, suppressNpcId: string | null,
   ): NpcChatterView | null {
     const zoom = this.cameraDirector.zoom;
     const base = computeNpcChatterScreenAnchor(
@@ -503,8 +502,7 @@ export class GameView {
     if (base !== null) return base;
     const rest = this.activeRestSpot(state);
     const bubble = rest === null
-      ? null
-      : scenicBenchChatterBubble(rest.spot.id, rest.elapsed, state);
+      ? null : scenicBenchChatterBubble(rest.spot.id, rest.elapsed, state);
     if (bubble === null) return null;
     return computeNpcChatterScreenAnchor(
       this.world, state, bubble, suppressNpcId, this.cameraDirector.camera,
@@ -512,7 +510,6 @@ export class GameView {
     );
   }
 
-  /** The recurring critters' "?" and "!" marks over their heads in CSS px. */
   noticeMarks(state: State): NoticeMarkView[] {
     return computeNoticeMarkViews(
       this.world, state, this.cameraDirector.camera, this.viewWidth, this.viewHeight,
@@ -521,13 +518,15 @@ export class GameView {
   }
 
   battleCheckGeometry(state: State, width: number, height: number): BattleCheckGeometry | null {
-    return this.battleView.battleCheckGeometry(state, width, height, this.viewWidth,
-      this.viewHeight);
+    return this.battleView.battleCheckGeometry(
+      state, width, height, this.viewWidth, this.viewHeight,
+    );
   }
 
   battleFeelingAnchor(state: State, width: number, height: number): Point | null {
-    return this.battleView.battleFeelingAnchor(state, width, height, this.viewWidth,
-      this.viewHeight);
+    return this.battleView.battleFeelingAnchor(
+      state, width, height, this.viewWidth, this.viewHeight,
+    );
   }
 
   renderInfo(state: State): GameViewRenderInfo {
@@ -566,6 +565,7 @@ export class GameView {
       photoMode: this.photoMode,
       microDelights: this.microDelights.info(state),
       puzzles: this.puzzles.renderInfo(this.world, state),
+      playground: this.playground.renderInfo(this.areaView?.area, state),
       battle: this.battleView.renderInfo(
         state, window.innerWidth, window.innerHeight,
         this.viewWidth, this.viewHeight, this.scene.visible,

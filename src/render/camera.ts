@@ -65,6 +65,7 @@ export type CameraDirectorStepParams = {
   alpha: number;
   indoor?: boolean;
   scenicZoom?: number;
+  vistaFocus?: { point: Point; zoom: number } | null;
 };
 
 export type CameraDirectorFrame = {
@@ -288,6 +289,7 @@ export class CameraDirector {
       : null;
 
     const csCam = overworldClear ? (state.cutscene?.camera ?? null) : null;
+    const vista = overworldClear && area.id !== "harness" ? (params.vistaFocus ?? null) : null;
     if (csCam !== null) {
       const prevCam = previousState?.cutscene?.camera;
       const canInterpCam = canInterpolate && prevCam !== null && prevCam !== undefined;
@@ -302,6 +304,11 @@ export class CameraDirector {
       this._zoom = targetZoom;
       this._framing = "directive";
       this._camera = centerCameraOn(camFocus, view, area, targetZoom);
+    } else if (vista !== null) {
+      const targetZoom = reducedMotion ? 1 : clampZoomToArea(vista.zoom, view, area);
+      this._zoom = targetZoom;
+      this._framing = "directive";
+      this._camera = centerCameraOn(vista.point, view, area, targetZoom);
     } else if (paused && !hasDirective && !hasScenicZoom) {
       this._zoom = 1;
       this._framing = "follow";

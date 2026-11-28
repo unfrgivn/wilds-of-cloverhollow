@@ -1,6 +1,11 @@
 import type { State, World } from "./types";
 
-export type TownQuestId = "star-chart" | "kite-chain" | "lullaby" | "valley-spice";
+export type TownQuestId =
+  | "star-chart"
+  | "kite-chain"
+  | "lullaby"
+  | "valley-spice"
+  | "brass-locket";
 export type TownQuestStatus = "unstarted" | "active" | "done";
 
 export type TownQuestStep = {
@@ -81,6 +86,8 @@ type SceneSpec = {
   cutsceneId: string;
   maskedId?: string;
   flag?: string;
+  /** True for non-cutscene Ink story moments not backed by a `content/cutscenes/*.json` file. */
+  flagOnly?: true;
   title: string;
   areaLabel: string;
   revealedAreaLabel?: string;
@@ -144,6 +151,19 @@ const QUEST_SPECS: readonly QuestSpec[] = [
       { flag: "valley_spice_mint", label: "Meadow Mint" },
     ],
     rewardNote: "30 coins, 2 tart snacks & Sunberry Nectar",
+  },
+  {
+    id: "brass-locket",
+    title: "Flora's Brass Seed Locket",
+    giver: "Flora",
+    startArea: "Town Plaza",
+    startFlag: "playground_locket_quest",
+    doneFlag: "playground_locket_returned",
+    steps: [
+      { flag: "playground_locket_found", label: "Playground Sandbox" },
+      { flag: "playground_locket_returned", label: "Return to Flora" },
+    ],
+    rewardNote: "12 coins & 1 warm snack",
   },
 ];
 
@@ -369,16 +389,25 @@ const SCENE_SPECS: readonly SceneSpec[] = [
     areaLabel: "Wildlife Sanctuary",
     hint: "Gather your friends in the sunny Wildlife Sanctuary after restoring the forest.",
   },
+  {
+    cutsceneId: "playground-swing-memory",
+    flag: "playground_swing_memory_seen",
+    flagOnly: true,
+    title: "High on the Playground Swings",
+    areaLabel: "Cloverhollow Playground",
+    hint: "Pump high on the Cloverhollow Playground swings to remember a warm afternoon.",
+  },
 ];
 
 /** Canonical list of all 23 choreographed cutscene IDs tracked by the Chronicle. */
-export const STORY_SCENE_CUTSCENE_IDS: readonly string[] = SCENE_SPECS.map(
-  (spec) => spec.cutsceneId,
-);
+export const STORY_SCENE_CUTSCENE_IDS: readonly string[] = SCENE_SPECS
+  .filter((spec) => spec.flagOnly !== true)
+  .map((spec) => spec.cutsceneId);
 
 /**
- * Evaluates Fae's Town Quests (4), Purple-Hood Mystery Clues (5), and
- * Choreographed Story Scenes (23) with strict §1.2 spoiler masking pre-reveal.
+ * Evaluates Fae's Town Quests (5), Purple-Hood Mystery Clues (5), and
+ * Story Scenes (24: 23 choreographed cutscenes + High on the Playground Swings)
+ * with strict §1.2 spoiler masking pre-reveal.
  */
 export function evaluateStoryChronicle(
   world: Pick<World, "storyVariable">,

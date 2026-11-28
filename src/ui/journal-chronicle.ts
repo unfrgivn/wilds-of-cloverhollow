@@ -222,8 +222,8 @@ export function createJournalChronicle(
     grid.replaceChildren(...tiles); footer.classList.toggle("is-complete", headerComplete);
     const n = summary.scenesTotal;
     setText(footer, activeTab === "quests"
-      ? (headerComplete ? "★ All 4 Valley Town Quests Completed!"
-        : "Chat with neighbors at Bon Appetit Cafe & Rosie's Flower Cottage for Town Quests!")
+      ? (headerComplete ? `★ All ${summary.questsTotal} Valley Town Quests Completed!`
+        : "Chat with neighbors in Town Plaza, the Cafe & Cottage for Town Quests!")
       : activeTab === "clues"
         ? (summary.mysterySolved
           ? "★ Mystery Solved: Milo! Every quiet clue led right to a friend who needed kindness."

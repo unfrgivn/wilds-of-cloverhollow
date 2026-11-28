@@ -367,6 +367,7 @@
   gap: 8px;
 }
 
+.journal-quest-card:last-child:nth-child(odd),
 .journal-clue-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }

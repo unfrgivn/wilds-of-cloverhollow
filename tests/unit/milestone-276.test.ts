@@ -113,7 +113,7 @@ describe("Milestone 273: Watercolor Portrait Medallions Across Journal Albums", 
       { storyVariable: () => false },
       { ink: "", cutscenesSeen: [] },
     );
-    expect(chronicle.quests).toHaveLength(4);
+    expect(chronicle.quests).toHaveLength(5);
 
     const mapped = Object.fromEntries(
       chronicle.quests.map((quest) => [quest.id, chronicleQuestPortraitCast(quest.id)]),
@@ -123,6 +123,7 @@ describe("Milestone 273: Watercolor Portrait Medallions Across Journal Albums", 
       "kite-chain": "rosie",
       lullaby: null,
       "valley-spice": null,
+      "brass-locket": null,
     });
 
     assertValidPortraitCast("barnaby");

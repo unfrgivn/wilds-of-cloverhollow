@@ -195,7 +195,29 @@
           opacity: 0.85;
         }
       }
+
+      :root[data-reduced-motion="on"] .boot-loader-fae {
+        animation: none;
+        background-position: 0% 0%;
+        transform: none;
+      }
+
+      :root[data-reduced-motion="on"] .boot-loader-shadow,
+      :root[data-reduced-motion="on"] .boot-loader-dot {
+        animation: none;
+        transform: none;
+        opacity: 0.85;
+      }
     </style>
+    <script>
+      try {
+        const raw = localStorage.getItem("CapacitorStorage.cloverhollow-settings");
+        const prefs = raw ? JSON.parse(raw) : null;
+        if (prefs && prefs.reducedMotion === true) {
+          document.documentElement.dataset.reducedMotion = "on";
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div

@@ -148,7 +148,8 @@ const navPages: readonly JournalNavPage[] = ["notes", "map", "options"];
 /** Interactive controls on the Journal NOTES spread owning horizontal Arrow focus stepping. */
 export const JOURNAL_NOTES_HORIZONTAL_SELECTOR =
   ".journal-slot.is-inspectable, .journal-camp-btn, .journal-treat-pill, " +
-  "button.journal-gems, button.journal-ribbons-banner, button.journal-pins-banner";
+  "button.journal-gems, button.journal-bestiary-banner, " +
+  "button.journal-ribbons-banner, button.journal-pins-banner";
 
 function scrollPane(pane: HTMLElement, dy: number): boolean {
   if (pane.scrollHeight <= pane.clientHeight + 1) return false;

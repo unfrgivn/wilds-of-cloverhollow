@@ -11413,6 +11413,47 @@ every remaining dimension to ship-ready storybook craft:
   `106bfe1e`), real-key Chromium + WebKit `tests/e2e/e26-playground-puzzles.spec.ts`,
   `vision`-audited updated `park`/`bay`/`pass` visual baselines, full
   `just check`, `just build`, and affected + `@smoke` e2e verification.
+
+## Milestone 267: Strategy Bestiary `B`-Close, `NOTES` Arrow & Live-Region ARIA Parity + Pure `src/core/battle-formations-data.ts` & `src/core/battle-resolve.ts` Modular Splits (Elevation Track E19AH) **Status:** ✅ Completed (2026-11-28)
+- Completes Strategy Bestiary modal keyboard/ARIA parity and extracts the two
+  largest non-`types.ts` core battle modules cleanly with zero behavioral
+  changes, zero replay hash shifts across all 77 recorded + 9 headless sims,
+  and zero resting visual baseline pixel diffs:
+  - **Strategy Bestiary Modal Parity (`src/ui/journal-bestiary.ts`,
+    `src/ui/journal-nav.ts`):** Adds unmodified `b`/`B` dismissal alongside
+    `Escape` / `x` / `X` in `handleKeydown` (matching all 7 sibling Journal
+    modals so pressing `B` closes Strategy Bestiary instead of opening Charm
+    Pins), ensures `.journal-bestiary-counter` carries both `aria-live="polite"`
+    and `aria-atomic="true"` for VoiceOver/screen-reader count announcements,
+    and includes `button.journal-bestiary-banner` in
+    `JOURNAL_NOTES_HORIZONTAL_SELECTOR` (1-to-1 with `inspectableSlots()`) so
+    `ArrowRight`/`ArrowLeft` on the banner steps `NOTES` focus cleanly instead
+    of flipping to `MAP`.
+  - **Pure `src/core/battle-formations-data.ts` Extraction
+    (`src/core/battle-formations.ts` `928 -> 443` lines):** Extracts the pure
+    25-entry `BIOME_FORMATIONS` catalog, formation lookup/selection helpers,
+    multi-foe target/scope/calm math, reward summaries, and
+    `buildFormationBattle` into zero-cycle 100% pure
+    `src/core/battle-formations-data.ts` (`498` lines) and re-exports every
+    public symbol identically (`===`) from `src/core/battle-formations.ts`.
+  - **Pure `src/core/battle-resolve.ts` Extraction (`src/core/battle.ts`
+    `946 -> 629` lines):** Extracts `CALM_HOOK`, `afterCalm`,
+    `startFormationBattle`, `startBattle`, phase resolution helpers
+    (`resolveSoothedPhase`, `resolveRewardPhase`, `resolveRunPhase`,
+    `resolveRestPhase`, `resolveBurstCheckDefense`), and first-strike openers
+    (`tryToolFirstStrike`, `startFirstStrike`) into zero-cycle 100% pure
+    `src/core/battle-resolve.ts` (`352` lines) and re-exports every public
+    symbol identically (`===`) from `src/core/battle.ts`, keeping every
+    non-`types.ts` file across `src/` cleanly `< 960` lines.
+- Evidence: `tests/unit/milestone-267.test.ts` and
+  `tests/e2e/milestone-267.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-267`,
+  `milestone-263`, `milestone-262`, `milestone-174`, `milestone-140`,
+  `milestone-198`, `milestone-244`, `milestone-259`), `bun run sim` (all 77
+  recorded + 9 headless sims with zero hash shifts), `qa:check`, `purity`,
+  `lint`, `just build` (all non-vendor chunks `< 500 kB`), and Chromium & WebKit
+  e2e tests (`milestone-267`, `milestone-262`, `e23-battle-mastery-bestiary`,
+  `e22-synergy-wiring`).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

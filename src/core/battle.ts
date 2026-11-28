@@ -1,64 +1,52 @@
 import type {
-  ActionFrame, Area, Battle, CheckSide, CheckSpec, Critter, Direction, Event, FeelingId,
-  FirstStrikeTool, Point, State, Wild, World,
+  ActionFrame, Battle, CheckSide, CheckSpec, Critter, FeelingId, State, World,
 } from "./types";
-import { badgeModifiers, battleRewardCoins } from "./badges";
 import {
   addTreat, applyPlainSnack, battleMessage, consumeTreat, moveOn, purchaseTreat, restTurn,
   stepFluteAssist, stepLassoAssist, stepTalkPhase, stepTreatMenu,
 } from "./battle-assists";
 import {
-  activeFoeIndices, activeTargetIndex, advanceMultiFoeTurn, allFoesSoothed,
-  applyFormationStartBadges, applyMultiFoeReward, buildFormationBattle, creditBattlePartyXp,
-  cycleTargetIndex, formationById, formationRewards, initMultiFoeFeelings, resolveBiomeFormation,
-  syncBattleTarget, updateTargetFoe,
+  activeFoeIndices, activeTargetIndex, advanceMultiFoeTurn, allFoesSoothed, cycleTargetIndex,
+  initMultiFoeFeelings, syncBattleTarget, updateTargetFoe,
 } from "./battle-formations";
-import { activeBlessingEffects, effectiveRoamTunables } from "./blessings";
+import {
+  afterCalm, CALM_HOOK, resolveBurstCheckDefense, resolveRestPhase, resolveRewardPhase,
+  resolveRunPhase, resolveSoothedPhase, startBattle, startFirstStrike, startFormationBattle,
+  tryToolFirstStrike,
+} from "./battle-resolve";
+import {
+  activeBattleActor, answerFeeling, battleCommands, battleTurnRoster, battleView,
+  breatheMessage, inTalkMode, nextCommand, recoverMessage, resolveCritterCheck,
+  revealCharacters, talkContent, talkLine, totalTreatCount, widenBattleCheck, type TextSpeed,
+} from "./battle-view";
+import { activeBlessingEffects } from "./blessings";
 import { isBossPhase2, resolveBossPhase2Check } from "./boss-ai";
-import { dualComboById, isDualComboCommand } from "./combos";
 import {
   checkDraws, createCheck, echoNoteFromEdge, laneFromStick, leanFromStick, pickFromDraw, stepCheck,
 } from "./checks";
-import { findFirstStrikeTarget, firstStrikeOpening, firstTouch, oldFriend } from "./encounter";
-import {
-  encoreExitState, encoreSoothedBattle, encoreVictoryState, encoreWindUpSpec, hasEncoreModifier,
-  withEncoreTalkInk,
-} from "./encore";
+import { dualComboById, isDualComboCommand } from "./combos";
+import { encoreWindUpSpec, hasEncoreModifier, withEncoreTalkInk } from "./encore";
 import {
   feelingFromDraw, feelingsOn, openFeelings, pickFeeling, windUpStarts,
 } from "./feelings";
-import { runInk, storyHasKnot } from "./ink";
-import { burstDamage, levelForXp, statsForCommand } from "./levels";
-import { battleParty, haltedParty, restingParty } from "./party";
+import { runInk } from "./ink";
+import { battleParty, restingParty } from "./party";
 import { nextRandom } from "./random";
-import { inkFacts, sendHome } from "./roam";
+import { inkFacts } from "./roam";
 import {
-  applyBattleStatus, decayBattleStatuses, filterStatusesByTarget, hasBattleStatus, statusTurns,
+  decayBattleStatuses, filterStatusesByTarget, hasBattleStatus, statusTurns,
 } from "./statuses";
 import {
-  currentLife, currentMagic, maxLife, recoverHealAmount, recoverMagicCost, restoreFullVitals,
-  withVitals,
+  currentMagic, maxLife, recoverHealAmount, recoverMagicCost, withVitals,
 } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
-import { gardenDewBonusForWeather } from "./weather-effects";
-import {
-  activeBattleActor, answerFeeling, battleCalmXp, battleCommands, battleTurnRoster, battleView,
-  breatheMessage, inTalkMode, nextCommand, recoverMessage, resolveBurstDefense, resolveCritterCheck,
-  revealCharacters, talkContent, talkLine, totalTreatCount, widenBattleCheck, type TextSpeed,
-} from "./battle-view";
 
 export {
-  activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView, consumeTreat,
-  purchaseTreat, revealCharacters, totalTreatCount, type TextSpeed,
+  activeBattleActor, addTreat, afterCalm, battleCommands, battleTurnRoster, battleView, CALM_HOOK,
+  consumeTreat, purchaseTreat, resolveBurstCheckDefense, resolveRestPhase, resolveRewardPhase,
+  resolveRunPhase, resolveSoothedPhase, revealCharacters, startBattle, startFirstStrike,
+  startFormationBattle, totalTreatCount, tryToolFirstStrike, type TextSpeed,
 };
-
-/*
- * The story hears about every calm (spec 7): after a battle ends in a calm,
- * the core runs the story's `on_calm` knot, if it has one, with the facts as
- * they are now. The knot only updates variables (the clubhouse garden counts
- * calms); one that prints a line or offers a choice changes nothing.
- */
-export const CALM_HOOK = "on_calm";
 
 const ADVANCE_PHASES = new Set<Battle["phase"]>([
   "intro", "result", "burst", "burstResult", "fizzle", "run", "soothed", "reward", "rest",
@@ -204,38 +192,6 @@ function startCheck(
   };
 }
 
-function afterCalm(
-  world: World,
-  state: State,
-  weatherMode: CozyWeatherMode = "clear",
-): State {
-  if (!storyHasKnot(world.story, CALM_HOOK)) return state;
-  const runOnce = (current: State): State => {
-    const result = runInk(
-      world.story,
-      current.ink,
-      { type: "start", knot: CALM_HOOK },
-      inkFacts(world, current),
-    );
-    return result.line === null && result.choices.length === 0 && result.ended
-      ? { ...current, ink: result.ink }
-      : current;
-  };
-  let next = runOnce(state);
-  const boost =
-    activeBlessingEffects(world, next).gardenGrowthBoost +
-    gardenDewBonusForWeather(next.tick, weatherMode);
-  for (let extra = 0; extra < boost; extra += 1) {
-    if (
-      world.storyVariable(next.ink, "garden_planted") === true &&
-      world.storyVariable(next.ink, "garden_ripe") !== true
-    ) {
-      next = runOnce(next);
-    }
-  }
-  return next;
-}
-
 function revealBattleInstant(state: State, instant: boolean): State {
   if (!instant || state.battle === null) return state;
   const battle = state.battle;
@@ -249,131 +205,6 @@ function revealBattleInstant(state: State, instant: boolean): State {
         ? { talk: { ...talk, revealed: talk.text.length } }
         : {}),
     },
-  };
-}
-
-export function startFormationBattle(
-  world: World,
-  state: State,
-  formationIdOrCritterIds: string | readonly string[],
-  textSpeed?: TextSpeed,
-): Battle {
-  if (typeof formationIdOrCritterIds === "string") {
-    const formation = formationById(formationIdOrCritterIds);
-    if (formation === null) {
-      throw new Error(`Unknown battle formation: ${formationIdOrCritterIds}`);
-    }
-    return applyFormationStartBadges(
-      world,
-      state,
-      buildFormationBattle(world, state, formation.critterIds, {
-        formationId: formation.id,
-        title: formation.title,
-        signatureBurst: formation.signatureBurst,
-        bigSignatureBurst: formation.bigSignatureBurst,
-        instantText: textSpeed === "instant",
-      }),
-    );
-  }
-  return applyFormationStartBadges(
-    world,
-    state,
-    buildFormationBattle(world, state, formationIdOrCritterIds, {
-      instantText: textSpeed === "instant",
-    }),
-  );
-}
-
-export function startBattle(
-  world: World,
-  state: State,
-  critter: Critter,
-  wildTouch?: Wild,
-  player: Point = state.player,
-  textSpeed?: TextSpeed,
-  firstStrike?: FirstStrikeTool,
-): Battle {
-  // Meeting a recurring critter (Milestone 51): one of a species Fae knows
-  // well calms at once, soothed and paid; else whoever got the jump shows
-  // in the opening. Overworld first-strikes (E6) apply opening tool effects.
-  const mods = badgeModifiers(world, state);
-  const friend = wildTouch !== undefined && oldFriend(world, state, critter);
-  const jump = wildTouch === undefined
-    ? "even"
-    : firstTouch(wildTouch, effectiveRoamTunables(world, state), state.player, player);
-  const formation =
-    friend || firstStrike !== undefined
-      ? null
-      : resolveBiomeFormation(world, state, critter, wildTouch);
-  if (formation !== null) {
-    const ordered = [critter.id, ...formation.critterIds.filter((id) => id !== critter.id)];
-    const built = buildFormationBattle(world, state, ordered, {
-      den: wildTouch?.den ?? null,
-      entry: state.player,
-      formationId: formation.id,
-      title: formation.title,
-      signatureBurst: formation.signatureBurst,
-      bigSignatureBurst: formation.bigSignatureBurst,
-      surpriseCalm: jump === "surprised" ? world.battle.firstTouch.surprise : undefined,
-      turn: jump === "caught" ? 0 : 1,
-      instantText: textSpeed === "instant",
-    });
-    return applyFormationStartBadges(world, state, built);
-  }
-  const named = (line: string): string => line.replace("{name}", critter.name);
-  const { firstTouch: touchContent, oldFriends } = world.battle;
-  const strike = firstStrike === undefined
-    ? undefined
-    : firstStrikeOpening(firstStrike, critter, friend, mods.lassoFirstStrikeTurns);
-  const soothed = strike !== undefined ? strike.soothed : friend;
-  const message = strike !== undefined
-    ? strike.message
-    : friend
-      ? named(oldFriends.line)
-      : jump === "even"
-        ? critter.lines.intro
-        : named(touchContent.lines[jump]);
-  const calm = strike !== undefined
-    ? strike.calm
-    : friend
-      ? critter.calmMax
-      : jump === "surprised"
-        ? Math.min(critter.calmMax - 1, touchContent.surprise)
-        : 0;
-  let statuses = strike?.statuses;
-  let lanternPeek = strike?.lanternPeek ?? false;
-  if (!soothed) {
-    if (mods.startBubbled) statuses = applyBattleStatus(statuses, "bubbled", 2);
-    if (mods.autoPeekTurn1) lanternPeek = true;
-    if (mods.startDistracted) statuses = applyBattleStatus(statuses, "distracted", 1);
-  }
-  return {
-    critterId: critter.id,
-    den: wildTouch?.den ?? null,
-    entry: { ...state.player },
-    phase: soothed ? "soothed" : "intro",
-    message,
-    revealed: textSpeed === "instant" ? message.length : 0,
-    selected: 0,
-    command: null,
-    energy: Math.max(1, currentLife(world, state)),
-    calm,
-    rest: {},
-    check: null,
-    lastGrade: null,
-    feelings: [],
-    answered: false,
-    lanternPeek,
-    turn: strike === undefined && !friend && jump === "caught" ? 0 : 1,
-    actorIndex: 0,
-    windUp: null,
-    talkMode: false,
-    talk: null,
-    talkTurns: 0,
-    rewardSticker: null,
-    phaseTicks: 0,
-    ...(firstStrike === undefined ? {} : { firstStrike }),
-    ...(statuses === undefined ? {} : { statuses }),
   };
 }
 
@@ -564,93 +395,14 @@ function stepBattleInner(
       next = { ...moveOn(next, critter.lines.soothed, "soothed"), windUp: null };
     else if (next.phase === "burstResult" || next.phase === "fizzle")
       return nextTurn(world, nextBase, next, critter);
-    else if (next.phase === "soothed") {
-      const encoreNext = encoreSoothedBattle(state, next);
-      if (encoreNext !== null) next = encoreNext;
-      else if (next.foes !== undefined) {
-        const rewards = formationRewards(world, state, next.foes);
-        const coinsReward = battleRewardCoins(world, state, rewards.coins) +
-          activeBlessingEffects(world, state).jubileeCoinBonus;
-        const fresh = rewards.primaryStickerName !== null;
-        const rawLine = (fresh ? world.battle.rewards.sticker : world.battle.rewards.coins)
-          .replace("{sticker}", rewards.primaryStickerName ?? critter.sticker.name)
-          .replace("{coins}", String(coinsReward));
-        const line = `${rawLine.replace(/[.!]$/, "")}, +${rewards.xp} XP!`;
-        next = {
-          ...battleMessage(next, line, "reward"),
-          rewardSticker: rewards.newStickers[0] ?? null,
-        };
-      } else {
-        // Every calm pays; the sticker comes once per species (spec 8).
-        const fresh = !state.stickers.includes(critter.sticker.id);
-        const xp = battleCalmXp(world, critter);
-        const coinsReward = battleRewardCoins(world, state, critter.coins) +
-          activeBlessingEffects(world, state).jubileeCoinBonus;
-        const rawLine = (fresh ? world.battle.rewards.sticker : world.battle.rewards.coins)
-          .replace("{sticker}", critter.sticker.name)
-          .replace("{coins}", String(coinsReward));
-        const line = `${rawLine.replace(/[.!]$/, "")}, +${xp} XP!`;
-        next = {
-          ...battleMessage(next, line, "reward"),
-          rewardSticker: fresh ? critter.sticker.id : null,
-        };
-      }
-    } else if (next.phase === "reward") {
-      const encoreWon = encoreVictoryState(nextBase, state, next);
-      if (encoreWon !== null) return encoreWon;
-      if (next.foes !== undefined) {
-        return withVitals(
-          world,
-          afterCalm(world, applyMultiFoeReward(world, state, nextBase, next), weatherMode),
-          { life: next.energy },
-        );
-      }
-      const den = next.den;
-      const xp = battleCalmXp(world, critter);
-      const coinsReward = battleRewardCoins(world, state, critter.coins) +
-        activeBlessingEffects(world, state).jubileeCoinBonus;
-      const rewarded = afterCalm(world, {
-        ...nextBase,
-        ...(den === null
-          ? { critters: { ...state.critters, [next.critterId]: "calm" } }
-          : { wild: state.wild.map((item) =>
-              item.den === den ? { ...item, mood: "calm" } : item) }),
-        coins: state.coins + coinsReward,
-        xp: state.xp + xp,
-        party: creditBattlePartyXp(world, state, next.command, xp),
-        calms: { ...state.calms, [critter.species]: (state.calms[critter.species] ?? 0) + 1 },
-        stickers: next.rewardSticker === null
-          ? state.stickers
-          : [...state.stickers, next.rewardSticker],
-        battle: null,
-      }, weatherMode);
-      return withVitals(world, rewarded, { life: next.energy });
-    } else if (next.phase === "run") {
-      const encoreExit = encoreExitState(nextBase, next);
-      if (encoreExit !== null) return encoreExit;
-      const den = next.den;
-      const area = world.areas[state.area];
-      const away: Record<Direction, Direction> =
-        { up: "down", down: "up", left: "right", right: "left" };
-      return withVitals(world, {
-        ...nextBase,
-        player: { ...next.entry },
-        facing: away[state.facing],
-        battle: null,
-        ...(den === null || area === undefined
-          ? {}
-          : { wild: state.wild.map((item) =>
-              item.den === den ? sendHome(world, area, item, true) : item) }),
-      }, { life: next.energy });
-    } else if (next.phase === "rest" && state.transition === null) {
-      const encoreExit = encoreExitState(nextBase, next);
-      if (encoreExit !== null) return encoreExit;
-      return {
-        ...restoreFullVitals(nextBase),
-        battle: null,
-        transition: { target: state.safeSpot, phase: "out", elapsed: 0, tone: "dark" },
-      };
-    }
+    else if (next.phase === "soothed")
+      next = resolveSoothedPhase(world, state, next, critter);
+    else if (next.phase === "reward")
+      return resolveRewardPhase(world, state, nextBase, next, critter, weatherMode);
+    else if (next.phase === "run")
+      return resolveRunPhase(world, state, nextBase, next);
+    else if (next.phase === "rest" && state.transition === null)
+      return resolveRestPhase(state, nextBase, next);
     return { ...nextBase, battle: next };
   }
   if (next.phase === "command") {
@@ -869,78 +621,9 @@ function stepBattleInner(
     if (check.side === "critter") {
       return resolveCritterCheck(world, state, nextBase, next, ended, critter, result, weatherMode);
     }
-    const baseDamage = burstDamage(
-      world.levels,
-      critter.id,
-      result,
-      check.big,
-      statsForCommand(world.levels, "soothe", levelForXp(world.levels, state.xp)).guard,
+    return resolveBurstCheckDefense(
+      world, state, nextBase, next, ended, critter, check.big, result,
     );
-    const def = resolveBurstDefense(world, state, next, critter, baseDamage, result);
-    const {
-      sparkle: _oldSparkle, burstSoften: _oldSoften,
-      statuses: _oldStatuses, greatStreak: _oldStreak, ...withoutExtras
-    } = ended;
-    const defendedBase: Battle = {
-      ...withoutExtras,
-      ...(def.sparkle === undefined ? {} : { sparkle: def.sparkle }),
-      ...(def.statuses === undefined ? {} : { statuses: def.statuses }),
-      ...(def.greatStreak === undefined ? {} : { greatStreak: def.greatStreak }),
-      ...(!def.softened && next.burstSoften !== undefined
-        ? { burstSoften: next.burstSoften }
-        : {}),
-      calm: def.calm,
-      energy: Math.max(0, next.energy - def.damage),
-      lastGrade: result,
-    };
-    const defended = defendedBase.foes !== undefined && def.calm !== next.calm
-      ? updateTargetFoe(defendedBase, { calm: def.calm })
-      : defendedBase;
-    return {
-      ...nextBase,
-      battle: battleMessage(defended, def.message, "burstResult"),
-    };
   }
   return { ...nextBase, battle: next };
-}
-
-export function tryToolFirstStrike(
-  world: World,
-  state: State,
-  area: Area,
-  input: ActionFrame,
-  tool: FirstStrikeTool,
-  textSpeed: TextSpeed | undefined,
-): { state: State; events: Event[] } | undefined {
-  const hit = findFirstStrikeTarget(world, state, tool);
-  return hit === undefined
-    ? undefined
-    : startFirstStrike(world, state, area, input, hit, tool, textSpeed);
-}
-
-export function startFirstStrike(
-  world: World,
-  state: State,
-  area: Area,
-  input: ActionFrame,
-  hit: { critter: Critter; wildTouch: Wild },
-  tool: FirstStrikeTool,
-  textSpeed: TextSpeed | undefined,
-): { state: State; events: Event[] } {
-  const battle = startBattle(
-    world, state, hit.critter, hit.wildTouch, state.player, textSpeed, tool,
-  );
-  return {
-    state: {
-      ...state,
-      tick: state.tick + 1,
-      previousInput: { ...input },
-      wild: state.wild.map((item) =>
-        item === hit.wildTouch ? sendHome(world, area, item, false) : item),
-      battle,
-      motion: { ...state.motion, moving: false },
-      party: haltedParty(state.party),
-    },
-    events: [],
-  };
 }

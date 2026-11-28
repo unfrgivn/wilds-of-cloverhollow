@@ -131,6 +131,9 @@ test.describe("Sue party member", () => {
       await tap(".sticker-dialogue");
     }
     await tap(".battle-command:has-text('Recover')");
+    if ((await readBattle(page))?.allyTarget !== undefined) {
+      await tap('.battle-ally-target-item[data-ally-target="fae"]');
+    }
     for (let count = 0; count < 80; count += 1) {
       const battle = await readBattle(page);
       if (battle?.phase === "command" && battle.actorIndex === 1 &&

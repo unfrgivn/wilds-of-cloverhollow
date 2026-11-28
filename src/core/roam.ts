@@ -306,8 +306,9 @@ function sceneryHidden(point: Point, occluding: readonly OccludingProp[]): boole
  * The recurring critters out in an area this visit (spec 6), rolled on every
  * arrival. Each den, in order, draws twice from the state's PRNG (is one out,
  * and which kind), so how many draws an arrival takes depends only on the
- * content, never on how the rolls came out. Until `after` is calm the area is
- * quiet and draws nothing; a den's own `after` keeps that den quiet alone.
+ * content, never on how the rolls came out. Until `after` is calm, or once
+ * `until` is calm, the area is quiet and draws nothing; a den's own `after`
+ * keeps that den quiet alone.
  * Each spawning critter then rolls a walkable visit location, initial facing,
  * and initial pause from a deterministic local PRNG sub-stream derived from
  * the post-pick RNG state and den index, falling back to `den.point`.
@@ -317,6 +318,8 @@ export function rollWild(world: World, state: State, area: Area): Pick<State, "w
   if (recurring === undefined) return { wild: [], rng: state.rng };
   const calmed = calmedCritters(world, state);
   if (recurring.after !== undefined && calmed[recurring.after] !== true)
+    return { wild: [], rng: state.rng };
+  if (recurring.until !== undefined && calmed[recurring.until] === true)
     return { wild: [], rng: state.rng };
   const playerRadius = world.tunables.playerRadius;
   let minX = Infinity;

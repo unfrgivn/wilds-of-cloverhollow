@@ -86,20 +86,24 @@ if (starGemsFound(world, play.state()).found !== 1) throw new Error("expected 1 
 
 // Step into a second trail battle and call Flute Assist (all 3 flute friends)
 // for +40 calm and +1 Together! sparkle star.
-let foe = presentCritters(world, play.state())
-  .find((critter) => critter.wild !== null && critter.mood === "chaos");
+const notOldFriend = (critter: ReturnType<typeof presentCritters>[number]): boolean =>
+  critter.wild !== null &&
+  critter.mood === "chaos" &&
+  (play.state().calms[critter.kind.species] ?? 0) < world.battle.oldFriends.calms;
+let foe = presentCritters(world, play.state()).find(notOldFriend);
 for (let tries = 0; tries < 6 && foe === undefined; tries += 1) {
   door("trail", "pass", "pass");
   door("pass", "trail", "trail");
-  foe = presentCritters(world, play.state())
-    .find((critter) => critter.wild !== null && critter.mood === "chaos");
+  foe = presentCritters(world, play.state()).find(notOldFriend);
 }
 if (foe === undefined) throw new Error("no second fizzy critter on the trail");
 play.meet(foe.kind.id);
 
-// Advance past intro to command phase and let the command prompt finish revealing.
-for (let count = 0; count < 200 && play.state().battle?.phase !== "command"; count += 1) {
-  play.press();
+// Advance past intro (and any first-touch burst) to command phase.
+for (let count = 0; count < 400 && play.state().battle?.phase !== "command"; count += 1) {
+  const phase = play.state().battle?.phase;
+  if (phase === "check") play.idle(1);
+  else play.press();
 }
 if (play.state().battle?.phase !== "command") throw new Error("battle didn't reach command phase");
 for (

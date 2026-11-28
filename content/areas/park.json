@@ -562,6 +562,7 @@
   },
   "critters": [],
   "recurring": {
+    "until": "pup",
     "dens": [
       {
         "point": {

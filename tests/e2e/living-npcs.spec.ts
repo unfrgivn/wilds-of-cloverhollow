@@ -232,7 +232,7 @@ test(
 
     const end = await readState(page);
     expect(end.area).toBe("park");
-    expect(end.coins).toBe(61);
+    expect(end.coins).toBe(45);
     expect(end.snacks).toBe(7);
     expect(await readHash(page)).toBe(await expectedHash);
     expect(errors).toEqual([]);
@@ -267,6 +267,7 @@ test(
     const banter = await stepUntilChatter(
       page,
       (bubble) => bubble.tone === "banter" && bubble.npcId === "pippa",
+      720,
     );
     expect(banter.speakerName).toBe("Pippa");
     await expect(page.locator(".npc-chatter")).toHaveAttribute("data-tone", "banter");
@@ -321,11 +322,9 @@ test(
     await expect(page.locator(".sticker-portrait")).toBeVisible();
     await finishDialogue(page, "Ask what she spotted in the park");
 
-    // Step between Pippa & Hazel (within both flute ranges) and switch lantern OFF.
-    await walk(page, "x", 1270);
-    await walk(page, "y", 700);
-    await walk(page, "x", 820);
-    await walk(page, "y", 460);
+    // Stand in range of both Pippa & Hazel (clear of the seesaw) and switch lantern OFF.
+    await walk(page, "x", 1220);
+    await walk(page, "y", 445);
     await page.keyboard.press("l");
     await step(page, 4);
     expect((await readState(page)).lantern).toBe(false);
@@ -701,9 +700,9 @@ test(
     // 2. Meadow Park Flute Concert micro-event (?qa=flute -> F -> "Just play").
     await openQaPaused(page, "flute");
     expect((await readState(page)).area).toBe("park");
-    await walk(page, "y", 560);
-    await walk(page, "x", 820);
-    await walk(page, "y", 420);
+    await walk(page, "x", 1270);
+    await walk(page, "y", 445);
+    await walk(page, "x", 1220);
 
     await page.keyboard.press("f");
     await step(page, 4);

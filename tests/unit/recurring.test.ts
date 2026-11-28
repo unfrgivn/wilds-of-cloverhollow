@@ -20,6 +20,7 @@ import {
   type World,
 } from "../../src/core";
 import { critterErrors, loadContent } from "../../src/content/load";
+import { parseRecurring } from "../../src/content/battle-parsers";
 import { areaConnectionErrors } from "../../src/content/area-checks";
 
 // Contract for recurring critters (Milestone 28), EarthBound style. Critters
@@ -186,7 +187,7 @@ describe("the arrival roll", () => {
     expect(moleCrossedWest).toBe(true);
   });
 
-  it("never spawns critters in unreachable pockets across all 11 recurring areas", () => {
+  it("never spawns critters in unreachable pockets across all 10 recurring areas", () => {
     const recurringIds = Object.values(world.areas)
       .filter((area) => area.recurring !== undefined)
       .map((area) => area.id)
@@ -200,7 +201,6 @@ describe("the arrival roll", () => {
       "lane",
       "park",
       "pass",
-      "plaza",
       "trail",
       "woods",
     ]);
@@ -331,21 +331,150 @@ describe("the arrival roll", () => {
     expect(totalFallbacks / totalSpawns).toBeLessThan(0.05);
   });
 
-  it("keeps the plaza quiet, drawing nothing, until the fountain frog is calm", () => {
+  it("keeps Town Plaza quiet (no recurring dens) before and after the fountain frog is calm",
+    () => {
     const plaza = areaFor("plaza");
+    expect(plaza.recurring).toBeUndefined();
     const quiet = createState(world, { area: "plaza", spawn: "fountain", seed: 3 });
     expect(rollWild(world, quiet, plaza)).toEqual({ wild: [], rng: quiet.rng });
     const calm: State = { ...quiet, critters: { ...quiet.critters, "fountain-frog": "calm" } };
-    const rolled = rollWild(world, calm, plaza);
-    expect(rolled.rng).not.toBe(quiet.rng);
-    for (const critter of rolled.wild) expect(["raccoon", "pup", "cat"]).toContain(critter.kind);
+    expect(rollWild(world, calm, plaza)).toEqual({ wild: [], rng: calm.rng });
+  });
+
+  it("stops recurring spawns and does not advance rng once recurring.until is calmed", () => {
+    const park = areaFor("park");
+    const early = createState(world, { area: "park", spawn: "plaza-path", seed: 7 });
+    const before = rollWild(world, early, park);
+    expect(before.wild.some((c) => c.kind === "pup")).toBe(true);
+    expect(before.rng).not.toBe(early.rng);
+
+    const bySticker: State = { ...early, stickers: ["pond-pup"] };
+    expect(rollWild(world, bySticker, park)).toEqual({ wild: [], rng: bySticker.rng });
+
+    const byCalms: State = { ...early, calms: { pup: 1 } };
+    expect(rollWild(world, byCalms, park)).toEqual({ wild: [], rng: byCalms.rng });
+
+    // Also works when `until` names a story set piece.
+    const gatedOnPiece: Area = {
+      ...park,
+      recurring: { until: "fountain-frog", dens: park.recurring?.dens ?? [] },
+    };
+    expect(rollWild(world, early, gatedOnPiece).wild.length).toBeGreaterThan(0);
+    const frogCalmed: State = {
+      ...early,
+      critters: { ...early.critters, "fountain-frog": "calm" },
+    };
+    expect(rollWild(world, frogCalmed, gatedOnPiece)).toEqual({ wild: [], rng: frogCalmed.rng });
+  });
+
+  it("keeps all four town areas safe once their chaos is cleared while early chaos still spawns",
+    () => {
+    const townChecks: readonly { areaId: string; spawn: string; clearWith: Partial<State> }[] = [
+      {
+        areaId: "plaza",
+        spawn: "fountain",
+        clearWith: { critters: { "fountain-frog": "calm" } },
+      },
+      {
+        areaId: "park",
+        spawn: "plaza-path",
+        clearWith: { stickers: ["pond-pup"], calms: { pup: 1 } },
+      },
+      {
+        areaId: "bay",
+        spawn: "plaza-road",
+        clearWith: { stickers: ["bay-bluebird"], calms: { bluebird: 1 } },
+      },
+      {
+        areaId: "pass",
+        spawn: "bus",
+        clearWith: { stickers: ["hiker-hamster"], calms: { hamster: 1 } },
+      },
+    ];
+    for (const { areaId, spawn, clearWith } of townChecks) {
+      const area = areaFor(areaId);
+      const early = createState(world, { area: areaId, spawn, seed: 11 });
+      if (areaId !== "plaza") {
+        const earlyWild = rollWild(world, early, area).wild;
+        expect(earlyWild.length, `${areaId} early chaos`).toBeGreaterThan(0);
+      } else {
+        expect(area.critters.map((c) => c.id)).toContain("fountain-frog");
+        expect(rollWild(world, early, area)).toEqual({ wild: [], rng: early.rng });
+      }
+      const cleared: State = {
+        ...early,
+        ...clearWith,
+        critters: { ...early.critters, ...(clearWith.critters ?? {}) },
+      };
+      expect(rollWild(world, cleared, area), `${areaId} cleared`).toEqual({
+        wild: [],
+        rng: cleared.rng,
+      });
+    }
+  });
+
+  it("keeps all open-world areas respawning after all town chaos and hooded-kid are cleared",
+    () => {
+    const openWorldAreas = [
+      "lane",
+      "crossing",
+      "boardwalk",
+      "trail",
+      "hills",
+      "woods",
+      "cavern",
+    ] as const;
+    const allStickers = world.stickers.catalogue.map((entry) => entry.id);
+    const allCrittersCalm = Object.fromEntries(
+      Object.keys(world.critters).map((id) => [id, "calm" as const]),
+    );
+    for (const areaId of openWorldAreas) {
+      const area = areaFor(areaId);
+      expect(area.recurring?.until, `${areaId} should have no until`).toBeUndefined();
+      const spawn = Object.keys(area.spawns)[0];
+      if (spawn === undefined) throw new Error(`${areaId} has no spawns`);
+      const raw = createState(world, { area: areaId, spawn, seed: 13 });
+      const postGame: State = {
+        ...raw,
+        stickers: allStickers,
+        critters: { ...raw.critters, ...allCrittersCalm },
+        calms: { pup: 3, bluebird: 3, hamster: 3, frog: 3, raccoon: 3, cat: 3 },
+      };
+      const rolled = rollWild(world, postGame, area);
+      expect(rolled.wild.length, `${areaId} should still spawn post-game`).toBeGreaterThan(0);
+      expect(rolled.rng).not.toBe(postGame.rng);
+    }
+  });
+
+  it("makes every recurring species obtainable in at least one open-world area outside of towns",
+    () => {
+    const openWorldIds = new Set([
+      "lane",
+      "crossing",
+      "boardwalk",
+      "trail",
+      "hills",
+      "woods",
+      "cavern",
+    ]);
+    const allRecurringKinds = new Set<string>();
+    const openWorldKinds = new Set<string>();
+    for (const area of Object.values(world.areas)) {
+      for (const den of area.recurring?.dens ?? []) {
+        for (const kind of den.kinds) {
+          allRecurringKinds.add(kind);
+          if (openWorldIds.has(area.id)) openWorldKinds.add(kind);
+        }
+      }
+    }
+    expect([...allRecurringKinds].sort()).toEqual([...openWorldKinds].sort());
   });
 
   it("happens on every arrival: through a door, and back again", () => {
     let state = createState(world, { area: "park", spawn: "plaza-path", seed: 9 });
     const before = state.rng;
     state = arrive(state, "plaza", "park-path");
-    expect(state.wild, "the plaza is quiet until its frog is calm").toEqual([]);
+    expect(state.wild, "the plaza is safe and has no recurring critters").toEqual([]);
     expect(state.rng, "and draws nothing").toBe(before);
     state = arrive(state, "park", "plaza-path");
     expect(state.rng).not.toBe(before);
@@ -410,17 +539,34 @@ describe("content checks", () => {
     expect(critterErrors(areas, critters, stickers)).toEqual([]);
   });
 
-  it("refuse a den of story set pieces, a set piece placed twice, and an unknown `after`", () => {
+  it("parses optional recurring.until and rejects invalid values", () => {
+    const den = { point: { x: 100, y: 100 }, radius: 60, kinds: ["pup"] };
+    expect(parseRecurring({ dens: [den] }, "test.json")).toEqual({
+      dens: [{ point: { x: 100, y: 100 }, radius: 60, kinds: ["pup"], chance: 1 }],
+    });
+    expect(parseRecurring({ after: "fountain-frog", until: "pup", dens: [den] }, "test.json"))
+      .toEqual({
+        after: "fountain-frog",
+        until: "pup",
+        dens: [{ point: { x: 100, y: 100 }, radius: 60, kinds: ["pup"], chance: 1 }],
+      });
+    expect(() => parseRecurring({ until: 42, dens: [den] }, "test.json")).toThrow();
+    expect(() => parseRecurring({ until: null, dens: [den] }, "test.json")).toThrow();
+  });
+
+  it("refuse a den of story set pieces, a set piece placed twice, and unknown `after`/`until`",
+    () => {
     const plaza = areaFor("plaza");
     const broken: World["areas"] = {
       ...areas,
-      plaza: { ...plaza, recurring: { after: "dragon", dens: [{ point: { x: 800, y: 395 },
-        radius: 90, kinds: ["fountain-frog"], chance: 1 }] } },
+      plaza: { ...plaza, recurring: { after: "dragon", until: "griffin", dens: [{
+        point: { x: 800, y: 395 }, radius: 90, kinds: ["fountain-frog"], chance: 1 }] } },
       park: { ...areaFor("park"), critters: [{ id: "gull", point: { x: 880, y: 600 } }] },
     };
     expect(critterErrors(broken, critters, stickers)).toEqual([
       "trail: set piece gull is in park too",
       "plaza: recurring.after dragon is neither a set piece nor a species",
+      "plaza: recurring.until griffin is neither a set piece nor a species",
       "plaza: den 0 lists fountain-frog, which isn't a recurring kind",
     ]);
   });

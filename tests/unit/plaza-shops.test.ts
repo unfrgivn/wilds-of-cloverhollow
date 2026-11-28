@@ -205,14 +205,14 @@ describe("Cloverhollow's Final Two Plaza Shops: Market & Ice Cream Parlor", () =
     expect(leavingParlor.player).toEqual({ x: 948, y: 410 });
     expect(leavingParlor.wild.some((critter) => critter.den === 0)).toBe(false);
 
-    // Direct rollWild check: arriving at market-door suppresses den 0 while still advancing rng.
+    // Direct rollWild check: Town Plaza stays safe (no recurring dens) and does not advance rng.
     const quietStart: State = {
       ...createState(world, { area: "plaza", spawn: "market-door", seed: 7 }),
       critters: { "fountain-frog": "calm" },
     };
     const rolled = rollWild(world, quietStart, plaza);
-    expect(rolled.wild.some((critter) => critter.den === 0)).toBe(false);
-    expect(rolled.rng).not.toBe(quietStart.rng);
+    expect(rolled.wild).toEqual([]);
+    expect(rolled.rng).toBe(quietStart.rng);
   });
 
   it("delivers Grocer Pippin's sample, sticky treat shop, looks, and blacklight note", () => {

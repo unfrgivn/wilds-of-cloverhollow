@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 // Records the penguin run (Milestone 69): the golden lodge link (Mrs. Flurry
-// calms and her lodge opens, which opens the pass's penguin den), then back
-// out to the pass, where a Slippy Penguin has rolled on the snow by the ski
-// lift; Fae calms it and talks to it.
+// calms and her lodge opens, which opens Cliffside Trail's penguin den), then
+// back out to the safe pass and east onto Cliffside Trail (open world), where
+// a Slippy Penguin has rolled; Fae calms it and talks to it.
 //
 //   bun tools/sim/record-penguin.ts > tests/sim/scripts/new-game/penguin.json
 import { readFileSync } from "node:fs";
@@ -22,12 +22,16 @@ if (play.state().area !== "lodge" || play.state().critters["lodge-keeper"] !== "
   throw new Error("the golden lodge run didn't end calm inside the lodge");
 play.navigate({ x: 270, y: 540 });
 play.leave({ x: -1, y: 0 }, "pass");
+if (play.state().wild.length !== 0)
+  throw new Error("Pinecone Pass should stay safe once its chaos is cleared");
+play.navigate({ x: 1450, y: 840 });
+play.leave({ x: 1, y: 0 }, "trail");
 const penguin = play.state().wild.find((critter) => critter.kind === "penguin");
-if (penguin === undefined) throw new Error("no penguin rolled at the pass");
+if (penguin === undefined) throw new Error("no penguin rolled on Cliffside Trail");
 play.meet("penguin");
 play.battle(["juggle"]);
-play.approach("critter:wild:2");
-play.talk("critter:wild:2");
+play.approach(`critter:wild:${penguin.den}`);
+play.talk(`critter:wild:${penguin.den}`);
 const end = play.state();
 if (!end.stickers.includes("waddle-penguin"))
   throw new Error("the penguin run did not finish");

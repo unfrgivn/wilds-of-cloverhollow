@@ -602,37 +602,6 @@
       "visibleWhile": "raccoon_waiting"
     }
   ],
-  "recurring": {
-    "after": "fountain-frog",
-    "dens": [
-      {
-        "point": {
-          "x": 800,
-          "y": 395
-        },
-        "radius": 90,
-        "kinds": [
-          "raccoon",
-          "pup",
-          "cat"
-        ],
-        "chance": 0.6
-      },
-      {
-        "point": {
-          "x": 620,
-          "y": 810
-        },
-        "radius": 90,
-        "kinds": [
-          "raccoon",
-          "pup",
-          "cat"
-        ],
-        "chance": 0.6
-      }
-    ]
-  },
   "name": "Town plaza",
   "npcs": [
     {

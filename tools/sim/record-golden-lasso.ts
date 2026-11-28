@@ -89,6 +89,7 @@ play.talk("palms", [0]);
 must("treasure_found", "no treasure dug up");
 
 // Home by the east road (boardwalk -> crossing -> lane -> plaza), and the kite back to Rosie.
+play.navigate({ x: 850, y: 800 });
 door("bay", "plaza-road", "boardwalk");
 shooAll();
 play.navigate({ x: 1240, y: 615 });

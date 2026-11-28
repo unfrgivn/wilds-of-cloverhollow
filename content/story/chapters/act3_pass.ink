@@ -129,7 +129,7 @@ Then come in, come in, all of you! Warm up by the fire. # speaker: Mrs. Flurry
 -> DONE
 = again
 Mrs. Flurry sweeps the snow off her porch. "The fire's lit, dears. Come in and warm up!" # speaker: Mrs. Flurry
-A dizzy penguin keeps belly-sliding loops on the north slope, past the ski lift. Mind your toes out there! # speaker: Mrs. Flurry
+A dizzy penguin keeps belly-sliding loops out on Cliffside Trail, just past the pass. Mind your toes out there! # speaker: Mrs. Flurry
 {
 - sanctuary_gift:
     Ranger Fern dropped by with warm alpine trail news! She said you earned a Sanctuary Ranger Basket! # speaker: Mrs. Flurry

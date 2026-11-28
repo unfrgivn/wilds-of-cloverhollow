@@ -54,7 +54,7 @@
     }
   },
   "new-game/chapter-one.json": {
-    "tick": 4601,
+    "tick": 4111,
     "area": "park",
     "player": {
       "x": 733.7544007200531,

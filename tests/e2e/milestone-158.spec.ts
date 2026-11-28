@@ -325,13 +325,18 @@ test(
         }
       }
     };
-    await walk(page, "y", 930);
-    await runAwayIfIntercepted();
-    await walk(page, "x", 1400);
-    await runAwayIfIntercepted();
-    await walk(page, "y", 820);
-    await runAwayIfIntercepted();
-    await walk(page, "x", 1400);
+    for (let leg = 0; leg < 4; leg += 1) {
+      await walk(page, "y", 930);
+      await runAwayIfIntercepted();
+      await walk(page, "x", 1400);
+      await runAwayIfIntercepted();
+      await walk(page, "y", 855);
+      await runAwayIfIntercepted();
+      await walk(page, "x", 1400);
+      await runAwayIfIntercepted();
+      await tapKey(page, "ArrowUp");
+      if (await page.locator(".sticker-prompt").isVisible()) break;
+    }
     await expect(page.locator(".sticker-prompt")).toBeVisible();
     await tapKey(page, "Enter");
     await finishDialogue(page);

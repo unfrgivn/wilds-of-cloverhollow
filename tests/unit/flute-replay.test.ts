@@ -64,7 +64,7 @@ describe("flute friends replay", () => {
           shared = { before: before.snacks, after: state.snacks };
       }
     const story = (name: string): unknown => world.storyVariable(state.ink, name);
-    expect(areas.slice(0, 6)).toEqual(["field", "gym", "east-hall", "school", "plaza", "park"]);
+    expect(areas.slice(0, 6)).toEqual(["field", "gym", "east-hall", "school", "plaza", "lane"]);
     expect(areas.at(-1)).toBe("park");
     expect(knots).toEqual(["pup_calm", "pup_calm", "flute", "pond", "flute"]);
     expect(parties).toEqual(["sue,jordan,maddie", "sue,jordan,maddie,pond-pup",

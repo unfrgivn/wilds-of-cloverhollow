@@ -10,8 +10,8 @@ import {
   type BattlePopupSpec,
 } from "./battle-popups";
 import {
-  battlePeekData, checkMechanicLabel, stepMultiFoeTargetIndex,
-  type BattlePeekData, type BattlePeekOptions, type CheckKind,
+  battlePeekData, checkMechanicLabel, formatPeekStatusNote, stepMultiFoeTargetIndex,
+  type BattlePeekData, type BattlePeekOptions, type BattlePeekStatus, type CheckKind,
 } from "./battle-peek";
 import {
   createBattlePeekCard, createBossIntentSticker, createFoeFormationHud, createPhase2Banner,
@@ -20,9 +20,10 @@ import {
 } from "./battle-overlays";
 
 export {
-  battlePeekData, checkMechanicLabel, classifyBattlePopup, stepMultiFoeTargetIndex,
-  type BattlePeekData, type BattlePeekOptions, type BattlePopupKind, type BattlePopupSide,
-  type BattlePopupSnapshot, type BattlePopupSpec, type CheckKind,
+  battlePeekData, checkMechanicLabel, classifyBattlePopup, formatPeekStatusNote,
+  stepMultiFoeTargetIndex, type BattlePeekData, type BattlePeekOptions, type BattlePeekStatus,
+  type BattlePopupKind, type BattlePopupSide, type BattlePopupSnapshot, type BattlePopupSpec,
+  type CheckKind,
 };
 export { createBattleCheck, type BattleCheckView, type TimingGrade } from "./battle-checks";
 export {

@@ -504,6 +504,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
         multiFoes.find((foe) => !foe.soothed) ??
         multiFoes[0]);
   const peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent;
+  const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
   return {
     visible: showBattleHud,
     energy: battle?.energy ?? 0, energyMax: battle?.energyMax ?? 0,
@@ -525,6 +526,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
           intentDetail: peekIntent?.detail ?? null,
           phase2Title: bossPhase2?.phaseTitle ?? null,
           phase2Rhythm: bossPhase2?.rhythmLabel ?? null,
+          critterStatuses,
         })
       : null,
     inputMode: params.inputMode,

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 252)
+Last updated: 2026-11-28 (Milestone 254)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -169,11 +169,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`src/core/geometry.ts` for polygon/collision math, `src/core/party.ts` for
   party formation, follower slots, trail following, and battle party helpers,
   `src/core/roam.ts` for recurring critter rolling, wandering, sight, touch
-  checks, and `inkFacts`, `src/core/battle-view.ts` for pure read-only battle
-  view projection, command lists, treat tray items, assist views, and battle
-  scoring helpers, `src/core/battle.ts` for the turn-based calm-down battle
-  state machine and treat inventory mutations, re-exporting all public battle
-  views, `src/core/cutscene.ts` for the pure 60 Hz deterministic cutscene and
+  checks, and `inkFacts`, `src/core/battle-commands.ts` (Milestone 254 / Track
+  E19AD, pure zero-cycle extraction of battle command lists, active turn roster,
+  treat inventory/tray helpers, flute/lasso assist views, talk helpers, and
+  text-reveal utilities, re-exported identically through `src/core/battle-view.ts`
+  to keep `src/core/battle-view.ts` `< 580` lines), `src/core/battle-view.ts`
+  for pure read-only battle view projection and battle scoring/resolution
+  helpers, `src/core/battle.ts` for the turn-based calm-down battle state
+  machine and treat inventory mutations, re-exporting all public battle views, `src/core/cutscene.ts` for the pure 60 Hz deterministic cutscene and
   stage choreography runner, and `src/core/sim-state.ts` for pure initial state
   creation, interaction targeting, solid-area assembly, NPC facing, level-up
   events, and `stableHash`, extracted in Milestone 249 / Track E19AA to keep
@@ -4626,12 +4629,18 @@ trunks keep its two exits.
   messages use the dialogue box with no speaker.
 - One stacking scale (`--z-*` in sticker.css), bottom to top: HUD, dialogue,
   commands, choices, prompt, check and grade, reward.
-- HUD: ENERGY (showing Fae's own level from `levelForXp`; one leaf per point up
-  to 10, compact for 6..10, and capped at 10 proportionally filled leaves plus
-  a `current/max` count above 10; spent leaves outlined; directly below the leaf
-  row sits a slim `.battle-magic-row` showing `MP` and 4-point pastel sky-lavender
-  stars `#7fa4f5` / empty `#e6dcc6` with `data-magic="current/max"`, `aria-label`,
-  and the same `<= 10` / compact / capped count scaling) at the top left and
+- HUD: ENERGY (showing Fae's own level from `levelForXp`; `.battle-energy-row`
+  exposes `role="meter"`, `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`,
+  and `aria-label="Life <current> of <max>"` while `.battle-energy` preserves
+  `aria-label="Energy <current> of <max>"`, Milestone 254 / Track E19AD; one
+  leaf per point up to 10, compact for 6..10, and capped at 10 proportionally
+  filled leaves plus a `current/max` count above 10; spent leaves outlined;
+  directly below the leaf row sits a slim `.battle-magic-row` with
+  `role="meter"`, `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`,
+  `data-magic="current/max"`, and `aria-label="Magic <current> of <max>"`
+  showing `MP` and 4-point pastel sky-lavender stars `#7fa4f5` / empty
+  `#e6dcc6` with the same `<= 10` / compact / capped count scaling) at the top
+  left and
   the critter's fizz/calm countdown meter (its level and name in capitals,
   a track starting full at `100%` and counting down to `0%` via
   `battleMeterRemaining(calm) = 1 - clamp01(calm)` as Fae calms the critter,
@@ -4660,8 +4669,9 @@ trunks keep its two exits.
   `Tangled`, and `Distracted`, right-aligned and hidden when empty, each a
   pastel die-cut `.battle-status-pill` with a zero-`<text>` inline SVG emblem
   from `statusIconMarkup` in `src/ui/battle-overlays.ts`, `>= 7:1` dark-ink
-  contrast, and remaining turn count `<n>t`, Milestone 247 / Elevation Track
-  E6).
+  contrast, remaining turn count `<n>t`, tooltip `title`, and descriptive
+  `aria-label="<Label>, <n> turn(s): <description>"` for VoiceOver/screen-reader
+  parity, Milestones 247 / E6 & 254 / E19AD).
 - **Overworld Tool First-Strikes & Cozy Battle Statuses** (`src/core/encounter.ts`,
   `src/core/statuses.ts`, `src/core/sim.ts`, `src/core/battle.ts`,
   `src/ui/battle-overlays.ts`, `src/ui/battle-popups.ts`, Milestone 247 / Track
@@ -4748,6 +4758,7 @@ trunks keep its two exits.
 - **Battle Field Guide Peek** (Milestone 110, gamepad parity Milestone 114,
   multi-foe target/intent/Phase-2 & gamepad tip adaptation Milestone 232 /
   Track E19S, in-peek multi-foe flipper Milestone 234 / Track E19T,
+  status-aware critter status summary Milestone 254 / Track E19AD,
   `src/ui/battle-peek.ts`, `src/ui/battle-foes.ts`,
   `src/ui/battle.ts`, `src/shell/view-models.ts`, `src/shell/input-shortcuts.ts`,
   `src/main.ts`): during live
@@ -4780,7 +4791,13 @@ trunks keep its two exits.
   `Phase 2 · <title> (<rhythm>)`), optional live `NEXT MOVE` telegraphed intent
   row (`.battle-peek-intent`, fed from the active targeted multi-foe intent or
   `bossIntent` during Boss Phase 2 and strictly `hidden` when absent so
-  single-foe Turn 1 Peek cards stay visually identical), known feelings
+  single-foe Turn 1 Peek cards stay visually identical), optional live `STATUS`
+  row (`.battle-peek-status` / `.battle-peek-status-text`, formatted by pure
+  DOM-free `formatPeekStatusNote(critterStatuses)` as
+  `<Label> (<turns>t): <description>` joined with ` · ` from active
+  critter-targeted Track E6 statuses in `buildBattleHudView`, and strictly
+  `hidden` whenever `statusNote == null` so battles with no active critter
+  statuses stay 100% visually unchanged), known feelings
   (revealed after calming once or carrying the lantern, else a gentle hint),
   discovered favourite treats (revealed only after calming once so undiscovered
   favourites are never spoiled), and a concise `<= 72`-char tactical tip

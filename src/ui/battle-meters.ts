@@ -68,12 +68,16 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
   const energyLabel = element("span", "battle-meter-label");
   energyLabel.textContent = "ENERGY";
   const energyRow = element("div", "battle-energy-row");
+  energyRow.setAttribute("role", "meter");
+  energyRow.setAttribute("aria-valuemin", "0");
   const leaves = element("div", "battle-leaves");
   const count = element("span", "battle-leaf-count");
   count.hidden = true;
   energyRow.append(leaves, count);
 
   const magicRow = element("div", "battle-magic-row");
+  magicRow.setAttribute("role", "meter");
+  magicRow.setAttribute("aria-valuemin", "0");
   magicRow.hidden = true;
   const magicLabel = element("span", "battle-magic-label");
   magicLabel.textContent = "MP";
@@ -89,6 +93,9 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
     render: (params) => {
       const life = syncScaledIcons(leaves, count, params.energy, params.energyMax, leafIcon);
       setAttribute(energy, "aria-label", `Energy ${params.energy} of ${life.max}`);
+      setAttribute(energyRow, "aria-valuemax", String(life.max));
+      setAttribute(energyRow, "aria-valuenow", String(life.current));
+      setAttribute(energyRow, "aria-label", `Life ${life.current} of ${life.max}`);
       setText(energyLabel, `ENERGY  Lv ${params.level}`);
 
       const magicMax = params.magicMax === undefined ? 0 : Math.max(0, Math.floor(params.magicMax));
@@ -102,6 +109,8 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
           magicMax,
           magicStarIcon,
         );
+        setAttribute(magicRow, "aria-valuemax", String(magic.max));
+        setAttribute(magicRow, "aria-valuenow", String(magic.current));
         setAttribute(magicRow, "aria-label", `Magic ${magic.current} of ${magic.max}`);
         setAttribute(magicRow, "data-magic", `${magic.current}/${magic.max}`);
       }

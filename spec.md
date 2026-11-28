@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 243)
+Last updated: 2026-11-28 (Milestone 244)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -223,7 +223,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `:root[data-shrine="open"]`; meanwhile `:root[data-travel-vignette="open"]`
   defensively hides `.qa-touch-trigger:not([hidden])` (`src/ui/qa.css`),
   `.npc-chatter` (`src/ui/npc-chatter.css`), and `.ribbon-toast`
-  (`src/ui/ribbon-toast.css`).
+  (`src/ui/ribbon-toast.css`). Milestone 244 (Track E19Y) closes the remaining
+  top-center phone overlap between `.area-banner` and `.qa-touch-trigger`:
+  `createAreaBanner` (`src/ui/area-banner.ts`) sets
+  `document.documentElement.dataset.banner = "open"` while an Area Arrival
+  Banner is shown and deletes it immediately when hidden, and `src/ui/qa.css`
+  hides `.qa-touch-trigger:not([hidden])` under `:root[data-banner="open"]`
+  (leaving `.qa-badge` untouched since `.area-banner.has-qa-offset` shifts below
+  it when a QA pack or Sandbox is active).
 - Battle stage mood washes, Flute Friend on-stage cameo poses, and battle VFX
   anchor resolution live in `src/render/battle-stage.ts` (Milestone 91), while
   pure battle VFX particle/theater builders (`applyTogetherReady`,
@@ -1264,7 +1271,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   identically through `src/render/overworld-render.ts`, Milestone 160, and
   re-exported from `src/render/view.ts`, alongside pooled overworld visual
   effects in `OverworldEffectsController` inside `src/render/overworld-effects.ts`
-  (Milestone 120), overworld entity sprite pools (player, party followers, NPCs,
+  (Milestone 120, composing the pooled floating emote renderer
+  `OverworldEmotesRenderer` extracted into `src/render/overworld-emotes.ts` with
+  Pixi-free dialogue-partner and NPC/party emote input helpers in
+  `src/render/emotes.ts`, Milestone 244 / Track E19Y), overworld entity sprite pools (player, party followers, NPCs,
   critters, and ambient flyers) in `OverworldEntityLayer` inside
   `src/render/entity-layer.ts` (Milestone 130, composing the pooled critter &
   ambient flyer controller `OverworldCritterAmbientLayer` extracted into
@@ -1277,8 +1287,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   Milestone 190), and the self-contained blacklight lantern dusk tint, additive
   spotlight, and area glow sprite pool in `LanternGlowLayer`
   (`src/render/lantern-layer.ts`, composed into `GameView` in Milestone 241 /
-  Track E19X so every `.ts` file in `src/ui/` stays `< 600` lines and every
-  `.ts` file in `src/render/` stays `< 620` lines), reusable
+  Track E19X, followed by `OverworldEmotesRenderer` in Milestone 244 / Track
+  E19Y so every `.ts` file across both `src/ui/` and `src/render/` stays
+  strictly `< 600` lines), reusable
   primitive/geometry JSON validators in
   `src/content/parsers.ts`, Milestone 97, arcade content & calibration parsers
   in `src/content/arcade-parsers.ts` (Milestone 110) and standalone world
@@ -1762,7 +1773,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   botanical leaf/star sprigs, `max-width: min(460px, calc(100vw - 220px))` to
   clear touch buttons on 874x402 phones while keeping enriched weather and Home
   Record eyebrows unclipped, shifting down cleanly below `.qa-badge` when a QA
-  pack is active, reduced-motion guarded) glides in over 150 ticks (~2.5 s)
+  pack is active, setting `html[data-banner="open"]` while visible so
+  `src/ui/qa.css` hides `.qa-touch-trigger:not([hidden])` on touch phones and
+  deleting the flag immediately on hide (Milestone 244 / Track E19Y),
+  reduced-motion guarded) glides in over 150 ticks (~2.5 s)
   showing the area's display title (`areaBannerInfo`) and its land region
   eyebrow (omitted when the land name matches the area name). When an optional
   `AreaBannerContext` (`{ weather?, homeRecord? }`) is supplied by the shell

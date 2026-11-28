@@ -10271,6 +10271,40 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   `art/review/e8-clubhouse-blooming-1280.jpg`, `art/review/e8-workbench-garden-1280.jpg`,
   `art/review/e8-workbench-upgrades-1280.jpg`, `art/review/e8-workbench-phone-874.jpg`)
   plus `vision`-audited Clubhouse & Kitchen visual baselines.
+
+## Milestone 244: Live iPhone 17 Area-Banner / Touch-QA Collision Fix (`data-banner="open"`) + Complete `< 600`-Line `src/render/` & `src/ui/` Restoration (`src/render/overworld-emotes.ts`) (Elevation Track E19Y) **Status:** ✅ Completed (2026-11-28)
+- Live iPhone 17 Area-Banner / `.qa-touch-trigger` Collision Fix
+  (`src/ui/area-banner.ts`, `src/ui/qa.css`):
+  - Syncs `document.documentElement.dataset.banner = "open"` inside
+    `createAreaBanner` whenever the Area Arrival Banner is shown and deletes the
+    attribute cleanly whenever hidden so it never leaks.
+  - Adds `:root[data-banner="open"] .qa-touch-trigger:not([hidden])` to the
+    defensive `display: none;` rule in `src/ui/qa.css`, eliminating top-center
+    touch-phone overlap behind `.area-banner` while leaving `.qa-badge`
+    completely untouched for active QA packs and Sandbox runs.
+- Complete `< 600`-Line `src/render/` & `src/ui/` Restoration
+  (`src/render/overworld-emotes.ts`, `src/render/emotes.ts`,
+  `src/render/overworld-effects.ts`, `src/ui/journal-postcards.ts`):
+  - Extracts the self-contained pooled floating emotes renderer
+    (`OverworldEmotesRenderer`) into `src/render/overworld-emotes.ts` (`157`
+    lines, paired with Pixi-free dialogue-partner and NPC/party emote input
+    helpers in `src/render/emotes.ts`) and composes it inside
+    `OverworldEffectsController`, dropping `src/render/overworld-effects.ts`
+    from `602 -> 303` lines and restoring strict `< 600`-line compliance across
+    every single `.ts` file in both `src/render/` and `src/ui/` (including
+    post-Track E8 files).
+- Evidence: `tests/unit/milestone-244.test.ts`,
+  `tests/e2e/milestone-244.spec.ts` (`@smoke`, Chromium & WebKit), and live
+  iPhone 17 / iOS 27.0 Simulator review capture
+  `art/review/m244-ios-plaza-banner.jpg` verified via `vision` (0 overlapping QA
+  pill artifacts behind `CLOVERHOLLOW / Town plaza`).
+- Gates: `just check` (all unit files + 77 recorded & 8 headless sims with zero
+  hash shifts, 23 QA packs, purity, lint), `just build` (largest non-vendor
+  production chunk `index` `< 370 kB`, hook leak + runtime story + harness
+  checks green), Chromium & WebKit (`milestone-244`, `milestone-242`,
+  `e8-garden-workbench`, `immersion`, `milestone-231`, `qa` phone touch),
+  `just ios-device-build` (unsigned arm64 `Release-iphoneos/App.app`), and
+  `just ios-smoke` (passed end-to-end on iPhone 17 / iOS 27.0 Simulator).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

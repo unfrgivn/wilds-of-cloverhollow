@@ -1,24 +1,11 @@
-import { Container, Graphics, Sprite, type Texture } from "pixi.js";
-import {
-  effectiveAreaNpcs,
-  npcLivePoint,
-  npcVisible,
-  presentCritters,
-  type Area,
-  type NpcEmoteKind,
-  type NpcLifeSnapshot,
-  type Point,
-  type State,
-  type World,
-} from "../core";
-import { interpolatePoint } from "./camera";
+import { Container, Graphics, Sprite } from "pixi.js";
+import type { Area, NpcLifeSnapshot, Point, State, World } from "../core";
 import {
   CLUBHOUSE_PRIZES_ALIAS,
   ClubhouseDisplayRenderer,
 } from "./clubhouse-display-render";
 import type { PinnedPostcardRenderInfo } from "./clubhouse-display";
 import type { RestSpot } from "./companions";
-import { evaluateOverworldEmotes } from "./emotes";
 import {
   classifyFootstepEffect,
   computeGrassTuftSway,
@@ -34,11 +21,9 @@ import {
   type GrassSwayResult,
   type GrassTuftPlacement,
 } from "./ground-reactivity";
+import { OverworldEmotesRenderer } from "./overworld-emotes";
 import {
-  computeCompanionEmoteSpecs,
   computeLanternMote,
-  computeNpcOverworldHeight,
-  computeOverworldEmoteInputs,
   evaluateStarGemGlints,
   LANTERN_MOTE_COUNT,
   LANTERN_MOTE_TINTS,
@@ -63,19 +48,6 @@ export {
   type GrassTuftPlacement,
 };
 
-const EMOTE_POOL_SIZE = 24;
-
-type EmoteSpriteItem = {
-  texture: Texture;
-  x: number;
-  y: number;
-  scale: number;
-  alpha: number;
-  rotation: number;
-  tint: number;
-  blend: "normal" | "add";
-};
-
 export type ViewportRect = {
   x: number;
   y: number;
@@ -86,8 +58,9 @@ export type ViewportRect = {
 /**
  * Owns pooled overworld visual effects: living ground reactivity (delegated to
  * `GroundReactivityController`), Clubhouse & Bedroom displays (delegated to
- * `ClubhouseDisplayRenderer`), blacklight lantern motes, prismatic Star Gem
- * glints, overworld emotes, and time-of-day grading.
+ * `ClubhouseDisplayRenderer`), floating overworld emotes (delegated to
+ * `OverworldEmotesRenderer`), blacklight lantern motes, prismatic Star Gem
+ * glints, and time-of-day grading.
  */
 export class OverworldEffectsController {
   readonly grassLayer: Container;
@@ -95,33 +68,17 @@ export class OverworldEffectsController {
   readonly clubhouseRugLayer: Container;
   readonly clubhouseBannerLayer: Container;
   readonly lanternMoteLayer = new Container();
-  readonly emoteLayer = new Container();
+  readonly emoteLayer: Container;
   readonly timeOfDayLayer = new Container();
 
   private readonly ground: GroundReactivityController;
   private readonly clubhouseDisplay: ClubhouseDisplayRenderer;
+  private readonly emotes: OverworldEmotesRenderer;
   private readonly lanternMotes: Sprite[] = [];
 
   private readonly starGemLayer = new Container();
   private readonly starGemPool: { halo: Sprite; star: Sprite }[] = [];
   private activeStarGemGlints = 0;
-
-  private readonly emoteSprites: Sprite[] = [];
-  private activeDialoguePartner: {
-    npcId: string | null;
-    x: number;
-    y: number;
-    height: number;
-  } | null = null;
-  private recentTalk: {
-    npcId: string | null;
-    x: number;
-    y: number;
-    height: number;
-    startTick: number;
-  } | null = null;
-  private lastEmoteArea = "";
-  private lastEmoteTick: number | undefined;
 
   private readonly timeOfDayTint = new Graphics();
   private readonly timeOfDaySun: Sprite;
@@ -144,6 +101,9 @@ export class OverworldEffectsController {
     this.clubhouseRugLayer = this.clubhouseDisplay.rugLayer;
     this.clubhouseBannerLayer = this.clubhouseDisplay.bannerLayer;
 
+    this.emotes = new OverworldEmotesRenderer(this.world, this.vfx);
+    this.emoteLayer = this.emotes.layer;
+
     this.lanternMoteLayer.label = "lantern:motes";
     for (let i = 0; i < LANTERN_MOTE_COUNT; i += 1) {
       const mote = new Sprite(this.vfx.sparkle);
@@ -157,16 +117,6 @@ export class OverworldEffectsController {
 
     this.starGemLayer.label = "star-gems";
     emissiveLayer.addChild(this.starGemLayer);
-
-    this.emoteLayer.label = "emotes";
-    for (let i = 0; i < EMOTE_POOL_SIZE; i += 1) {
-      const bubble = new Sprite(this.vfx.emoteQuestion);
-      bubble.label = `emote:${i}`;
-      bubble.anchor.set(0.5);
-      bubble.visible = false;
-      this.emoteSprites.push(bubble);
-      this.emoteLayer.addChild(bubble);
-    }
 
     this.timeOfDaySun = new Sprite(this.vfx.softGlow);
     this.timeOfDaySun.label = "time-of-day:sun";
@@ -218,10 +168,7 @@ export class OverworldEffectsController {
   }
 
   clearEmotes(): void {
-    this.activeDialoguePartner = null;
-    this.recentTalk = null;
-    this.lastEmoteTick = undefined;
-    for (const sprite of this.emoteSprites) sprite.visible = false;
+    this.emotes.clear();
   }
 
   hideClubhouseDisplay(): void {
@@ -329,255 +276,9 @@ export class OverworldEffectsController {
     npcLife: NpcLifeSnapshot,
     reducedMotion = false,
   ): void {
-    const active =
-      area.id !== "harness" &&
-      state.battle === null &&
-      state.arcade === null;
-    if (!active) {
-      this.emoteLayer.visible = false;
-      for (const sprite of this.emoteSprites) sprite.visible = false;
-      if (
-        area.id !== this.lastEmoteArea ||
-        (this.lastEmoteTick !== undefined && state.tick < this.lastEmoteTick) ||
-        state.battle !== null ||
-        state.arcade !== null
-      ) {
-        this.activeDialoguePartner = null;
-        this.recentTalk = null;
-      }
-      this.lastEmoteArea = area.id;
-      this.lastEmoteTick = state.tick;
-      return;
-    }
-
-    if (
-      area.id !== this.lastEmoteArea ||
-      (this.lastEmoteTick !== undefined && state.tick < this.lastEmoteTick)
-    ) {
-      this.activeDialoguePartner = null;
-      this.recentTalk = null;
-    }
-
-    const present = presentCritters(this.world, state);
-    if (state.dialogue !== null) {
-      const knot = state.dialogue.knot;
-      const npc = effectiveAreaNpcs(this.world, state, area).find(
-        (item) =>
-          item.id !== "bus-stop" &&
-          npcVisible(this.world, state, item) &&
-          item.knot === knot,
-      );
-      if (npc !== undefined) {
-        const critter =
-          npc.visibleWhenCalmed === undefined
-            ? undefined
-            : this.world.critters[npc.visibleWhenCalmed];
-        const profile = this.world.npcProfiles[npc.id];
-        const height =
-          critter !== undefined
-            ? critter.overworldHeight
-            : npc.id === "oliver" || npc.id.startsWith("fairy-")
-              ? 84
-              : profile !== undefined
-                ? profile.adult
-                  ? 174
-                  : 146
-                : computeNpcOverworldHeight(npc, critter);
-        const live =
-          reducedMotion && npc.stroll !== undefined
-            ? npc.point
-            : npcLivePoint(state, npc);
-        this.activeDialoguePartner = { npcId: npc.id, x: live.x, y: live.y, height };
-      } else {
-        const calm = present
-          .filter((item) => item.mood === "calm" && item.kind.calmKnot === knot)
-          .sort(
-            (a, b) =>
-              (a.point.x - state.player.x) ** 2 +
-              (a.point.y - state.player.y) ** 2 -
-              ((b.point.x - state.player.x) ** 2 + (b.point.y - state.player.y) ** 2),
-          )[0];
-        if (calm !== undefined) {
-          this.activeDialoguePartner = {
-            npcId: null,
-            x: calm.point.x,
-            y: calm.point.y,
-            height: calm.kind.overworldHeight,
-          };
-        }
-      }
-    } else if (this.activeDialoguePartner !== null) {
-      this.recentTalk = { ...this.activeDialoguePartner, startTick: state.tick };
-      this.activeDialoguePartner = null;
-    }
-
-    let recentTalk: { x: number; y: number; height: number; elapsed: number } | null = null;
-    let recentTalkNpcId: string | null = null;
-    if (this.recentTalk !== null) {
-      const elapsed = state.tick - this.recentTalk.startTick;
-      if (elapsed >= 0 && elapsed < 38) {
-        recentTalk = {
-          x: this.recentTalk.x,
-          y: this.recentTalk.y,
-          height: this.recentTalk.height,
-          elapsed,
-        };
-        recentTalkNpcId = this.recentTalk.npcId;
-      } else {
-        this.recentTalk = null;
-      }
-    }
-
-    const { roamers, calmedCritters, nappingMembers } = computeOverworldEmoteInputs(
-      this.world,
-      state,
-      present,
-      previousState,
-      alpha,
+    this.emotes.render(
+      state, area, playerPos, previousState, alpha, activePet, activeRest, npcLife, reducedMotion,
     );
-
-    const activeChatterNpcId =
-      npcLife.chatter !== null && npcLife.chatter.alpha > 0.01
-        ? npcLife.chatter.npcId
-        : null;
-    const npcEmotes: {
-      id: string;
-      x: number;
-      y: number;
-      height: number;
-      kind: NpcEmoteKind;
-      index: number;
-    }[] = [];
-    npcLife.npcs.forEach((entry, index) => {
-      if (entry.emote === null) return;
-      if (entry.id === activeChatterNpcId || entry.id === recentTalkNpcId) return;
-      const height =
-        entry.id === "oliver" || entry.id.startsWith("fairy-")
-          ? 84
-          : entry.adult
-            ? 174
-            : 146;
-      const npcObj =
-        !reducedMotion && previousState !== undefined && alpha < 1
-          ? area.npcs.find((item) => item.id === entry.id && item.stroll !== undefined)
-          : undefined;
-      const pos =
-        npcObj !== undefined && previousState !== undefined
-          ? interpolatePoint(npcLivePoint(previousState, npcObj), entry, alpha)
-          : { x: entry.x, y: entry.y };
-      npcEmotes.push({
-        id: entry.id,
-        x: pos.x,
-        y: pos.y,
-        height,
-        kind: entry.emote,
-        index,
-      });
-    });
-    const maddieNapping = nappingMembers.some((member) => member.stillTicks >= 240);
-    npcLife.party.forEach((entry, index) => {
-      if (entry.emote === null || entry.id === activeChatterNpcId) return;
-      if (entry.id === "maddie" && maddieNapping) return;
-      const showPartyEmote =
-        entry.attention === "party-chat" ||
-        npcLife.activeToolEventId !== null;
-      if (!showPartyEmote) return;
-      const content = this.world.party[entry.id];
-      if (content === undefined) return;
-      const member = state.party.find((item) => item.id === entry.id);
-      const prevMember = previousState?.party.find((item) => item.id === entry.id);
-      const pos =
-        member !== undefined && prevMember !== undefined && alpha < 1
-          ? interpolatePoint(prevMember, member, alpha)
-          : member ?? { x: entry.x, y: entry.y };
-      npcEmotes.push({
-        id: entry.id,
-        x: pos.x,
-        y: pos.y,
-        height: content.box.height,
-        kind: entry.emote,
-        index: npcLife.npcs.length + index,
-      });
-    });
-
-    const emotes = evaluateOverworldEmotes({
-      areaId: area.id,
-      tick: state.tick,
-      player: playerPos,
-      dialogueOpen: state.dialogue !== null || state.transition !== null || state.journalOpen,
-      roamers,
-      calmedCritters,
-      nappingMembers,
-      recentTalk,
-      npcEmotes,
-      reducedMotion,
-    });
-
-    const items: EmoteSpriteItem[] = emotes.map((emote) => ({
-      texture: this.vfx[emote.texture],
-      x: emote.x,
-      y: emote.y,
-      scale: emote.scale,
-      alpha: emote.alpha,
-      rotation: emote.rotation,
-      tint: 0xffffff,
-      blend: "normal",
-    }));
-
-    let petPos: Point | null = null;
-    let petHeight = 0;
-    if (activePet !== null) {
-      const member = state.party.find((entry) => entry.id === activePet.id);
-      const content = this.world.party[activePet.id];
-      if (member !== undefined && content !== undefined) {
-        const prevMember = previousState?.party.find((entry) => entry.id === activePet.id);
-        petPos =
-          prevMember !== undefined && alpha < 1
-            ? interpolatePoint(prevMember, member, alpha)
-            : member;
-        petHeight = content.box.height;
-      }
-    }
-    for (const spec of computeCompanionEmoteSpecs(
-      petPos,
-      petHeight,
-      activePet?.elapsed ?? null,
-      playerPos,
-      activeRest?.elapsed ?? null,
-      reducedMotion,
-    )) {
-      items.push({
-        texture: this.vfx[spec.textureKey],
-        x: spec.x,
-        y: spec.y,
-        scale: spec.scale,
-        alpha: spec.alpha,
-        rotation: spec.rotation,
-        tint: spec.tint,
-        blend: spec.blend,
-      });
-    }
-
-    this.emoteLayer.visible = items.length > 0;
-    for (let i = 0; i < this.emoteSprites.length; i += 1) {
-      const sprite = this.emoteSprites[i];
-      if (sprite === undefined) continue;
-      const item = items[i];
-      if (item === undefined || item.alpha <= 0.01) {
-        sprite.visible = false;
-        continue;
-      }
-      sprite.visible = true;
-      sprite.texture = item.texture;
-      sprite.position.set(item.x, item.y);
-      sprite.scale.set(item.scale);
-      sprite.alpha = item.alpha;
-      sprite.rotation = item.rotation;
-      sprite.tint = item.tint;
-      sprite.blendMode = item.blend;
-    }
-    this.lastEmoteArea = area.id;
-    this.lastEmoteTick = state.tick;
   }
 
   renderTimeOfDay(state: State, viewportRect: ViewportRect): void {

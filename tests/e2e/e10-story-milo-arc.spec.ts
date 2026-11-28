@@ -108,9 +108,9 @@ async function captureReviewShot(
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
     });
   });
-  mkdirSync("art/review", { recursive: true });
+  mkdirSync("captures/e2e-review", { recursive: true });
   await page.screenshot({
-    path: `art/review/${filename}`,
+    path: `captures/e2e-review/${filename}`,
     type: "jpeg",
     quality: 90,
   });

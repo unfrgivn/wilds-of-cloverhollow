@@ -91,7 +91,7 @@ test(
 
         if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
           await page.screenshot({
-            path: "art/review/m112-mole-popup-1280.jpg",
+            path: "captures/e2e-review/m112-mole-popup-1280.jpg",
             type: "jpeg",
             quality: 90,
           });
@@ -198,7 +198,7 @@ test(
 
         if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
           await page.screenshot({
-            path: "art/review/m112-skee-best-1280.jpg",
+            path: "captures/e2e-review/m112-skee-best-1280.jpg",
             type: "jpeg",
             quality: 90,
             animations: "disabled",

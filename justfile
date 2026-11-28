@@ -49,11 +49,19 @@ ios-smoke:
   just ios-sim
   bun tools/ios/smoke.ts
 
-# Compile the production game for a real iPhone (unsigned; proves the arm64 build).
+# Compile the production game for a real iOS device (unsigned; proves the arm64 build).
 ios-device-build:
   bun tools/ios/device.ts
 
 # Build the production game with free personal-team signing and install it on
-# the connected iPhone. Needs CLOVERHOLLOW_TEAM_ID (see .env.ios.example).
+# the connected iOS device. Needs CLOVERHOLLOW_TEAM_ID (see .env.ios.example).
 ios-device:
   bun tools/ios/device.ts --install
+
+# Compile the harness (QA) game for a real iOS device (unsigned; includes QA tools).
+ios-device-harness-build:
+  bun tools/ios/device.ts --harness
+
+# Sign and install the harness (QA) on the connected iOS device; needs CLOVERHOLLOW_TEAM_ID.
+ios-device-harness:
+  bun tools/ios/device.ts --install --harness

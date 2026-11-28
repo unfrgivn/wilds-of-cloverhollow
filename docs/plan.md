@@ -11823,6 +11823,47 @@ every remaining dimension to ship-ready storybook craft:
   `bun run sim` (77/77 + scripts), `qa:check` (23 packs), `purity`, `lint`,
   `just build` (`<= 360 kB` max non-vendor chunk), 10/10 Chromium & WebKit
   shrine/workbench e2e, and 102/102 Chromium `e9b` + `ui-gallery` tests.
+
+## Milestone 280: Signed Harness (QA) Device Build & Install Target for Physical iPhone/iPad (`just ios-device-harness`) **Status:** ⚠️ Implemented; full E2E gate incomplete (2026-11-28)
+- Adds a distinct QA path to `tools/ios/device.ts` without changing the
+  production tasks, so the dev hook, UI gallery, QA save library, and QA
+  console can run on a physical device:
+  - **`DevicePlan` mode selection (`tools/ios/device.ts`):** Extracts pure
+    `devicePlan(argv)` from the CLI shell. Production keeps `dist`, `vite
+    build`, `tools/check-dist.ts`, and `CLOVERHOLLOW_WEB_DIR=dist`; `--harness`
+    uses `dist-harness`, `vite build --mode harness`, `tools/check-dist.ts
+    --harness`, and `CLOVERHOLLOW_WEB_DIR=dist-harness`. `--install` keeps the
+    existing `CLOVERHOLLOW_TEAM_ID` requirement, personal-team signing,
+    `xcrun devicectl` install, and launch. The xcodebuild invocation is shared:
+    both modes compile the same Release app, so the harness can replace a
+    production install (documented; rerun `just ios-device` to restore).
+  - **Device-neutral discovery (`tools/ios/device.ts`):** Renames the internal
+    phone helper to a device helper and reads/writes "iOS device" in the
+    no-device error, so a connected iPad is picked exactly like an iPhone
+    (`CLOVERHOLLOW_DEVICE` still matches name or UDID).
+  - **Build-only stays unsigned (`tools/ios/device.ts`):** `just` exports
+    `.env.ios` to every recipe, so `signingTeamId(plan, teamId)` drops the team
+    for build-only tasks; only `--install` reaches `buildApp` with
+    `CLOVERHOLLOW_TEAM_ID`. Both `*-build` logs now report `unsigned` even
+    when the owner's `.env.ios` has a team, matching spec 3.2.1.
+  - **Task wiring (`justfile`, `README.md`, `.env.ios.example`):** Adds
+    `just ios-device-harness-build` (unsigned) and `just ios-device-harness`
+    (sign + install + launch), and documents that the harness is reached by
+    the title-logo long press or the live touch QA pill.
+- Evidence: `tests/unit/ios-device.test.ts` pins production vs harness plan
+  values (out dir, Vite mode, `check-dist` flag, install flag) and the signing
+  decision (build-only undefined, installs use the team, missing team stays
+  unsigned).
+- Verification: `typecheck`, `lint`, `tests/unit/ios-device.test.ts` (7/7),
+  `just build`, `just ios-sim`, the harness build/check, `just --dry-run`,
+  and the missing-team error path passed. `just check` passed before the
+  final signing-helper refinement; its affected typecheck/lint/unit checks
+  passed afterward. `bunx playwright test --list` parsed all 1,613 tests.
+  `just ios-device-harness` installed and launched on Family iPad 9th Gen.
+  Full `just e2e` remains incomplete: after installing the missing browsers,
+  the run reached 162/1,613 tests before the five-minute stop limit; captured
+  failures included 1-pixel screenshot differences. E2E review captures now
+  go to ignored `captures/e2e-review/`, never tracked `art/review/`.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

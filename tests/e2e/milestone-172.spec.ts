@@ -81,7 +81,7 @@ test(
 
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/m172-recover-theater.jpg",
+        path: "captures/e2e-review/m172-recover-theater.jpg",
         type: "jpeg",
         quality: 90,
       });

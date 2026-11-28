@@ -4,7 +4,9 @@ dist/
 dist-harness/
 coverage/
 
-# Test output and generated captures
+# Test output and generated captures. E2E review screenshots land in
+# captures/e2e-review/ so a run never rewrites the curated, tracked
+# art/review/ images.
 test-results/
 playwright-report/
 blob-report/

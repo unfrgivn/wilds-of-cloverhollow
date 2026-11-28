@@ -100,7 +100,7 @@ test("@smoke Meadow Park playground: swing, companion seesaw, slide & sandbox", 
   expect(midSwing.playground.pumps).toBeGreaterThanOrEqual(2);
   if (captureReview && testInfo.project.name === "chromium") {
     await page.screenshot({
-      path: "art/review/e26-park-swing-1280.jpg",
+      path: "captures/e2e-review/e26-park-swing-1280.jpg",
       type: "jpeg",
       quality: 90,
     });
@@ -123,7 +123,7 @@ test("@smoke Meadow Park playground: swing, companion seesaw, slide & sandbox", 
   expect((await renderInfo(page)).playground.bounces).toBeGreaterThanOrEqual(1);
   if (captureReview && testInfo.project.name === "chromium") {
     await page.screenshot({
-      path: "art/review/e26-park-seesaw-1280.jpg",
+      path: "captures/e2e-review/e26-park-seesaw-1280.jpg",
       type: "jpeg",
       quality: 90,
     });
@@ -164,7 +164,7 @@ test("Bubblegum Bay & Pinecone Pass diegetic stands, beach sandbox & vista binoc
   await walkTo(page, 955, 565);
   if (captureReview && testInfo.project.name === "chromium") {
     await page.screenshot({
-      path: "art/review/e26-bay-world-life-1280.jpg",
+      path: "captures/e2e-review/e26-bay-world-life-1280.jpg",
       type: "jpeg",
       quality: 90,
     });
@@ -176,7 +176,7 @@ test("Bubblegum Bay & Pinecone Pass diegetic stands, beach sandbox & vista binoc
   expect((await renderInfo(page)).prompt.label).toBe("PEEK");
   if (captureReview && testInfo.project.name === "chromium") {
     await page.screenshot({
-      path: "art/review/e26-pass-souvenir-stand-1280.jpg",
+      path: "captures/e2e-review/e26-pass-souvenir-stand-1280.jpg",
       type: "jpeg",
       quality: 90,
     });
@@ -232,7 +232,7 @@ test("@smoke East Road spatial micro-puzzles: Lane crate + plate with real arrow
   expect((await renderInfo(page)).puzzles.solved).toContain("lane-sunberry-cache");
   if (captureReview && testInfo.project.name === "chromium") {
     await page.screenshot({
-      path: "art/review/e26-lane-crate-puzzle-1280.jpg",
+      path: "captures/e2e-review/e26-lane-crate-puzzle-1280.jpg",
       type: "jpeg",
       quality: 90,
     });

@@ -100,7 +100,7 @@ async function captureShowcaseShot(
   await page.setViewportSize({ width: 1280, height: 720 });
   await step(page, 2);
   await page.screenshot({
-    path: `art/review/${name}.jpg`,
+    path: `captures/e2e-review/${name}.jpg`,
     type: "jpeg",
     quality: 90,
     animations: "disabled",

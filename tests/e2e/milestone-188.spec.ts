@@ -96,7 +96,7 @@ test.describe("Milestone 188: Track E16 Overworld Micro-Delights", () => {
 
       if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
         await page.screenshot({
-          path: "art/review/m188-beach-ball-bay.jpg",
+          path: "captures/e2e-review/m188-beach-ball-bay.jpg",
           type: "jpeg",
           quality: 90,
         });

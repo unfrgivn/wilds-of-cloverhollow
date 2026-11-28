@@ -35,7 +35,7 @@ async function captureReviewJpeg(page: Page, info: TestInfo, filename: string): 
   await page.screenshot({
     type: "jpeg",
     quality: 90,
-    path: `art/review/${filename}`,
+    path: `captures/e2e-review/${filename}`,
   });
 }
 

@@ -47,7 +47,7 @@ test(
     await expect.poll(async () => (await canvas.boundingBox())?.height).toBe(720);
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/m92-clubhouse-whistle-1280.jpg",
+        path: "captures/e2e-review/m92-clubhouse-whistle-1280.jpg",
         type: "jpeg",
         quality: 90,
       });

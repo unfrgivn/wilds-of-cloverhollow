@@ -81,7 +81,7 @@ test("real keys walk from Bay across Boardwalk, Crossing, and Lane to Plaza", as
   await walkWaypoints(page, [[2050, 515], [1880, 440], [1560, 480]]);
   expect((await readState(page)).area).toBe("boardwalk");
   await page.screenshot({
-    path: "art/review/east-road-ingame-boardwalk.jpg",
+    path: "captures/e2e-review/east-road-ingame-boardwalk.jpg",
     type: "jpeg",
     quality: 90,
   });
@@ -108,7 +108,7 @@ test("real keys walk from Bay across Boardwalk, Crossing, and Lane to Plaza", as
   await walkWaypoints(page, [[1900, 580], [1580, 580], [1360, 520]]);
   expect((await readState(page)).area).toBe("crossing");
   await page.screenshot({
-    path: "art/review/east-road-ingame-crossing.jpg",
+    path: "captures/e2e-review/east-road-ingame-crossing.jpg",
     type: "jpeg",
     quality: 90,
   });
@@ -121,7 +121,7 @@ test("real keys walk from Bay across Boardwalk, Crossing, and Lane to Plaza", as
   await walkWaypoints(page, [[1900, 600], [1400, 560]]);
   expect((await readState(page)).area).toBe("lane");
   await page.screenshot({
-    path: "art/review/east-road-ingame-lane.jpg",
+    path: "captures/e2e-review/east-road-ingame-lane.jpg",
     type: "jpeg",
     quality: 90,
   });

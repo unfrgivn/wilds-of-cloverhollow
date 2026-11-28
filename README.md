@@ -31,10 +31,17 @@ The previous Godot pixel-art build is archived at tag `archive/godot-pixel`.
 - `just ios-smoke`: drag the touch stick in the simulator and verify that the
   player moved, using the app's live console output
 - `just ios-open`: open the iOS project in Xcode
-- `just ios-device-build`: compile the production game for a real iPhone
-  (unsigned, no phone needed)
+- `just ios-device-build`: compile the production game for a real iOS device
+  (unsigned, no device needed)
 - `just ios-device`: sign it with your personal team and install it on the
-  iPhone plugged in over USB (copy `.env.ios.example` to `.env.ios` first)
+  iPhone or iPad plugged in over USB (copy `.env.ios.example` to `.env.ios`
+  first)
+- `just ios-device-harness-build`: compile the harness (QA) game for a real
+  iOS device, unsigned
+- `just ios-device-harness`: sign and install the harness with the QA save
+  library and console (long-press the title logo, or tap the QA pill). It keeps
+  the production bundle id, so it replaces a production install; rerun
+  `just ios-device` to restore it
 
 Screenshot baselines are macOS-only for now: Chromium's are drawn on the Mac's
 GPU, and CI compares them on macOS runners. The harness build is used by the

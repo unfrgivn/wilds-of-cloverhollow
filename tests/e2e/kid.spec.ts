@@ -103,7 +103,7 @@ test("real keys play the kid's Trace and Talk reveal", { tag: "@smoke" },
       await expect(page.locator(".battle-hud")).toBeHidden();
       if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
         await page.screenshot({
-          path: "art/review/m136-milo-heart-to-heart.jpg",
+          path: "captures/e2e-review/m136-milo-heart-to-heart.jpg",
           type: "jpeg",
           quality: 90,
         });

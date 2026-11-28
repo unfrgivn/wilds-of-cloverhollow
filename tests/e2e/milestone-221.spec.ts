@@ -176,7 +176,7 @@ test.describe(
           decoded.jpegBase64.length > 0
         ) {
           writeFileSync(
-            "art/review/m220-postcard-sunshower-stamp.jpg",
+            "captures/e2e-review/m220-postcard-sunshower-stamp.jpg",
             Buffer.from(decoded.jpegBase64, "base64"),
           );
         }

@@ -76,9 +76,9 @@ async function captureReview(page: Page, testInfo: TestInfo, name: string): Prom
   if (process.env.CLOVERHOLLOW_REVIEW_SHOTS !== "1" || testInfo.project.name !== "chromium") {
     return;
   }
-  mkdirSync("art/review", { recursive: true });
+  mkdirSync("captures/e2e-review", { recursive: true });
   await page.screenshot({
-    path: `art/review/${name}.jpg`,
+    path: `captures/e2e-review/${name}.jpg`,
     type: "jpeg",
     quality: 90,
   });

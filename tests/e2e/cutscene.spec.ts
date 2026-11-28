@@ -119,7 +119,7 @@ async function captureReviewShot(
 ): Promise<void> {
   if (testInfo.project.name !== "chromium") return;
   await page.screenshot({
-    path: `art/review/${filename}`,
+    path: `captures/e2e-review/${filename}`,
     type: "jpeg",
     quality: 90,
   });

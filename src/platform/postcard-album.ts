@@ -47,7 +47,6 @@ function sanitizeEntry(value: unknown): SavedPostcard | null {
     ...(value.weather !== undefined ? { weather: value.weather } : {}), dataUrl: value.dataUrl,
   };
 }
-
 /** Generates a unique monotonic postcard album entry id for a snapped area or keepsake. */
 export function createPostcardId(tag: string): string {
   postcardSequence += 1;
@@ -164,9 +163,9 @@ export function createPostcardAlbumController(
     subscribe: (fn) => { listeners.add(fn); return () => { listeners.delete(fn); }; },
   };
 }
-
 let shared: PostcardAlbumController | null = null;
 const ctrl = (): PostcardAlbumController => (shared ??= createPostcardAlbumController());
+export * from "./postcard-frames";
 export const getPostcardAlbum = (): SavedPostcard[] => ctrl().list();
 export const savePostcardToAlbum = (entry: SavedPostcard): SavedPostcard[] => ctrl().save(entry);
 export const removePostcardFromAlbum = (id: string): SavedPostcard[] => ctrl().remove(id);

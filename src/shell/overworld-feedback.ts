@@ -2,7 +2,9 @@ import { targetInteractable, type JukeboxTrack, type State, type World } from ".
 import { evaluateMeritRibbons, newlyEarnedRibbons, type MeritRibbonSummary } from "../core/ribbons";
 import { weatherForArea, type CozyWeatherKind, type CozyWeatherMode } from "../core/weather";
 import type { CompanionAudioEffect } from "../platform/audio";
-import { createPostcardId, savePostcardToAlbum } from "../platform/postcard-album";
+import {
+  createPostcardId, getPostcardFrame, savePostcardToAlbum, type PostcardFrameId,
+} from "../platform/postcard-album";
 import { findPettableCompanion, findRestSpot, type RestSpot } from "../render/companions";
 import {
   findNearbySanctuaryCritter, findPebbleSkipSpot, type PebbleSkipSpot,
@@ -139,28 +141,21 @@ export function createAreaBannerTracker(duration = 150): AreaBannerTracker {
 
 /** Composes a framed Postcard PNG from a rendered canvas. */
 export function captureAreaPostcard(
-  world: Pick<World, "areas" | "lands">,
-  areaId: string,
-  sourceCanvas: HTMLCanvasElement,
-  partyNames?: readonly string[],
-  weather?: CozyWeatherKind,
+  world: Pick<World, "areas" | "lands">, areaId: string, sourceCanvas: HTMLCanvasElement,
+  partyNames?: readonly string[], weather?: CozyWeatherKind, frame?: PostcardFrameId,
 ): PostcardCapture | null {
   const area = world.areas[areaId];
   const areaName = area?.name ?? areaId;
   const land =
-    area?.land === undefined
-      ? undefined
-      : world.lands.find((entry) => entry.id === area.land);
+    area?.land === undefined ? undefined : world.lands.find((entry) => entry.id === area.land);
   const meta = postcardMetadata(areaId, areaName, land?.name ?? "", partyNames, weather);
-  const composed = composePostcardFrame(sourceCanvas, meta.caption, meta.subcaption, weather);
+  const composed = composePostcardFrame(
+    sourceCanvas, meta.caption, meta.subcaption, weather, frame,
+  );
   if (composed === null) return null;
   return {
-    filename: meta.filename,
-    caption: meta.caption,
-    subcaption: meta.subcaption,
-    width: composed.width,
-    height: composed.height,
-    dataUrl: composed.dataUrl,
+    filename: meta.filename, caption: meta.caption, subcaption: meta.subcaption,
+    width: composed.width, height: composed.height, dataUrl: composed.dataUrl,
   };
 }
 
@@ -174,6 +169,7 @@ export async function deliverAreaPostcard(
     preferShare?: boolean;
     partyNames?: readonly string[];
     weather?: CozyWeatherKind;
+    frame?: PostcardFrameId;
     onDelivered?: (
       capture: PostcardCapture,
       delivery: Exclude<PostcardDeliveryResult, "cancelled">,
@@ -186,12 +182,13 @@ export async function deliverAreaPostcard(
     state.party
       .map((member) => world.party[member.id]?.name ?? "")
       .filter((name) => name.length > 0);
+  const frame = options?.frame ?? getPostcardFrame();
   const capture = captureAreaPostcard(
-    world, state.area, sourceCanvas, partyNames, options?.weather,
+    world, state.area, sourceCanvas, partyNames, options?.weather, frame,
   );
   if (capture === null) return null;
   const copy = createPostcardAlbumCopy(
-    sourceCanvas, capture.caption, capture.subcaption, options?.weather,
+    sourceCanvas, capture.caption, capture.subcaption, options?.weather, 640, frame,
   );
   if (copy !== null) {
     savePostcardToAlbum({

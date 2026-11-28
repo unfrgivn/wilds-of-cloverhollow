@@ -1,4 +1,14 @@
 import type { CozyWeatherKind } from "../core/weather";
+import { getPostcardFrame, type PostcardFrameId } from "../platform/postcard-album";
+import {
+  drawFourPointStar,
+  paintStationeryBackground,
+  paintStationeryPhotoAccent,
+  stationeryPalette,
+  type StationeryPalette,
+} from "./postcard-frame-paint";
+
+export type { PostcardFrameId } from "../platform/postcard-album";
 
 export type ComposedPostcard = {
   dataUrl: string;
@@ -19,38 +29,26 @@ function sourceDimensions(source: PostcardImageSource): { width: number; height:
   return { width: source.width, height: source.height };
 }
 
-function drawRoundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-): void {
-  const r = Math.min(radius, width / 2, height / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + width - r, y);
-  ctx.quadraticCurveTo(x + width, y, x + width, y + r);
-  ctx.lineTo(x + width, y + height - r);
-  ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-  ctx.lineTo(x + r, y + height);
-  ctx.quadraticCurveTo(x, y + height, x, y + height - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
 function drawCloverStamp(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
   size: number,
+  palette: StationeryPalette,
 ): void {
   ctx.save();
   ctx.translate(cx, cy);
+  if (palette.cloverHalo !== null) {
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 1.02, 0, Math.PI * 2);
+    ctx.fillStyle = palette.cloverHalo;
+    ctx.fill();
+    ctx.strokeStyle = palette.stampRing;
+    ctx.lineWidth = Math.max(1.3, size * 0.12);
+    ctx.stroke();
+  }
   ctx.fillStyle = "#97c982";
-  ctx.strokeStyle = "#47321f";
+  ctx.strokeStyle = palette.cloverHalo !== null ? "#242648" : palette.stampRing;
   ctx.lineWidth = Math.max(1.5, size * 0.14);
   const offsets: readonly [number, number][] = [
     [0, -size * 0.44],
@@ -72,25 +70,6 @@ function drawCloverStamp(
   ctx.restore();
 }
 
-function drawFourPointStar(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  outer: number,
-  inner: number,
-): void {
-  ctx.beginPath();
-  for (let index = 0; index < 8; index += 1) {
-    const angle = (index * Math.PI) / 4 - Math.PI / 2;
-    const radius = index % 2 === 0 ? outer : inner;
-    const px = cx + Math.cos(angle) * radius;
-    const py = cy + Math.sin(angle) * radius;
-    if (index === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-}
-
 const WEATHER_STAMP_FILLS: Readonly<Record<Exclude<CozyWeatherKind, "clear">, string>> = {
   sunshower: "#f3faff",
   "snow-flurry": "#eff8ff",
@@ -104,6 +83,7 @@ function drawWeatherStamp(
   cy: number,
   size: number,
   weather: Exclude<CozyWeatherKind, "clear">,
+  ringColor: string,
 ): void {
   ctx.save();
   ctx.translate(cx, cy);
@@ -115,7 +95,7 @@ function drawWeatherStamp(
   ctx.arc(0, 0, size * 0.96, 0, Math.PI * 2);
   ctx.fillStyle = WEATHER_STAMP_FILLS[weather];
   ctx.fill();
-  ctx.strokeStyle = ink;
+  ctx.strokeStyle = ringColor;
   ctx.lineWidth = ringWidth;
   ctx.stroke();
 
@@ -271,7 +251,11 @@ function formatStampText(caption: string): string {
 }
 
 function renderPostcardCanvas(
-  source: PostcardImageSource, caption: string, subcaption = "", weather?: CozyWeatherKind,
+  source: PostcardImageSource,
+  caption: string,
+  subcaption = "",
+  weather?: CozyWeatherKind,
+  frame?: PostcardFrameId,
 ): HTMLCanvasElement | null {
   const { width: srcWidth, height: srcHeight } = sourceDimensions(source);
   if (srcWidth <= 0 || srcHeight <= 0) return null;
@@ -285,47 +269,29 @@ function renderPostcardCanvas(
   const ctx = canvas.getContext("2d");
   if (ctx === null) return null;
 
-  ctx.fillStyle = "#fbf6e8";
-  ctx.fillRect(0, 0, width, height);
-  const outerInset = Math.max(8, Math.round(padX * 0.26));
-  const outerRadius = Math.max(10, Math.round(padX * 0.34));
-  ctx.strokeStyle = "#e6dac0";
-  ctx.lineWidth = Math.max(2, Math.round(padX * 0.08));
-  drawRoundedRect(
-    ctx, outerInset, outerInset, width - outerInset * 2, height - outerInset * 2, outerRadius,
-  );
-  ctx.stroke();
-
-  ctx.strokeStyle = "#47321f";
-  ctx.lineWidth = Math.max(2, Math.round(srcWidth * 0.002));
-  drawRoundedRect(
-    ctx, outerInset + 4, outerInset + 4, width - (outerInset + 4) * 2,
-    height - (outerInset + 4) * 2, Math.max(8, outerRadius - 3),
-  );
-  ctx.stroke();
-
+  const activeFrame = frame ?? getPostcardFrame();
+  const palette = stationeryPalette(activeFrame);
+  paintStationeryBackground(ctx, width, height, padX, srcWidth, activeFrame);
   ctx.drawImage(source, padX, padTop, srcWidth, srcHeight);
-  ctx.strokeStyle = "#47321f";
-  ctx.lineWidth = Math.max(2, Math.round(srcWidth * 0.0022));
-  ctx.strokeRect(padX, padTop, srcWidth, srcHeight);
+  paintStationeryPhotoAccent(ctx, padX, padTop, srcWidth, srcHeight, width, height, activeFrame);
 
   const stripMidY = padTop + srcHeight + padBottom * 0.52;
   const fontSize = Math.max(16, Math.round(padBottom * 0.34));
   const subFontSize = Math.max(13, Math.round(padBottom * 0.25));
   const cloverSize = Math.max(10, Math.round(padBottom * 0.19));
-  drawCloverStamp(ctx, padX + cloverSize + 4, stripMidY, cloverSize);
+  drawCloverStamp(ctx, padX + cloverSize + 4, stripMidY, cloverSize, palette);
 
   let subX = padX + cloverSize * 2 + 16;
   if (weather !== undefined && weather !== "clear") {
     const gap = Math.max(10, Math.round(cloverSize * 0.85));
     const stampSize = Math.round(cloverSize * 1.05);
     const stampX = padX + cloverSize * 2 + 4 + gap + stampSize;
-    drawWeatherStamp(ctx, stampX, stripMidY, stampSize, weather);
+    drawWeatherStamp(ctx, stampX, stripMidY, stampSize, weather, palette.stampRing);
     subX = stampX + stampSize + Math.max(12, Math.round(cloverSize * 0.95));
   }
 
   const stampText = formatStampText(caption);
-  ctx.fillStyle = "#47321f";
+  ctx.fillStyle = palette.ink;
   ctx.font = `800 ${fontSize}px Nunito, "Trebuchet MS", sans-serif`;
   ctx.textAlign = "right"; ctx.textBaseline = "middle";
   const stampWidth = ctx.measureText(stampText).width;
@@ -334,7 +300,7 @@ function renderPostcardCanvas(
   const cleanSub = subcaption.trim();
   if (cleanSub.length > 0) {
     const maxSubWidth = Math.max(120, width - padX - 20 - stampWidth - subX);
-    ctx.fillStyle = "#6f5947";
+    ctx.fillStyle = palette.subInk;
     ctx.font = `700 ${subFontSize}px Nunito, "Trebuchet MS", sans-serif`;
     ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ctx.fillText(cleanSub.toUpperCase(), subX, stripMidY, maxSubWidth);
@@ -342,11 +308,15 @@ function renderPostcardCanvas(
   return canvas;
 }
 
-/** Composes a live canvas or painted image inside a warm cream watercolor postcard border. */
+/** Composes a live canvas or painted image inside the active storybook postcard stationery. */
 export function composePostcardFrame(
-  source: PostcardImageSource, caption: string, subcaption = "", weather?: CozyWeatherKind,
+  source: PostcardImageSource,
+  caption: string,
+  subcaption = "",
+  weather?: CozyWeatherKind,
+  frame?: PostcardFrameId,
 ): ComposedPostcard | null {
-  const canvas = renderPostcardCanvas(source, caption, subcaption, weather);
+  const canvas = renderPostcardCanvas(source, caption, subcaption, weather, frame);
   if (canvas === null) return null;
   const dataUrl = canvas.toDataURL("image/png");
   if (!dataUrl.startsWith("data:image/png;base64,")) return null;
@@ -355,10 +325,14 @@ export function composePostcardFrame(
 
 /** Composes a compact JPEG scrapbook copy (`maxWidth = 640`, quality `0.85`) for localStorage. */
 export function createPostcardAlbumCopy(
-  source: PostcardImageSource, caption: string, subcaption = "",
-  weather?: CozyWeatherKind, maxWidth = 640,
+  source: PostcardImageSource,
+  caption: string,
+  subcaption = "",
+  weather?: CozyWeatherKind,
+  maxWidth = 640,
+  frame?: PostcardFrameId,
 ): ComposedPostcard | null {
-  const full = renderPostcardCanvas(source, caption, subcaption, weather);
+  const full = renderPostcardCanvas(source, caption, subcaption, weather, frame);
   if (full === null) return null;
   let target = full;
   if (maxWidth > 0 && full.width > maxWidth) {
@@ -378,6 +352,10 @@ export function createPostcardAlbumCopy(
 }
 
 /** Composes a framed Cloverhollow Postcard PNG and returns its data URL. */
-export function composePostcard(source: PostcardImageSource, caption: string): string | null {
-  return composePostcardFrame(source, caption)?.dataUrl ?? null;
+export function composePostcard(
+  source: PostcardImageSource,
+  caption: string,
+  frame?: PostcardFrameId,
+): string | null {
+  return composePostcardFrame(source, caption, "", undefined, frame)?.dataUrl ?? null;
 }

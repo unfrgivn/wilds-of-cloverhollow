@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 262)
+Last updated: 2026-11-28 (Milestone 263)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1317,8 +1317,31 @@ ios/            Capacitor iOS project (from Milestone 4).
   `:root[data-photo="off"]` or exiting Photo Mode, excluded from Pixi WebGL
   postcard captures), playing `"toggle-on"` / `"toggle-off"` foley + light
   haptic and displaying `"Framing grid · On"` / `"Framing grid · Off"` in
-  `.photo-toast` (Milestones 243 & 249 / Track E19AA). While Photo Mode
-  is active, pressing `Enter`, `Space`, gamepad A (button 0), or left-clicking
+  `.photo-toast` (Milestones 243 & 249 / Track E19AA). While Photo Mode is
+  active, pressing `F` / `Shift+F` (`KeyF`, mapped to `"frame"` by pure
+  `photoKeyAction` in `src/shell/overlay-gates.ts` strictly inside Photo Mode)
+  steps forward (`+1`) or backward (`-1`) through 4 hand-inked **Storybook
+  Postcard Stationery Frames** persisted in
+  `localStorage["cloverhollow-postcard-frame"]` (`POSTCARD_FRAME_KEY`, default
+  `"classic"`, `src/platform/postcard-frames.ts` re-exported via
+  `src/platform/postcard-album.ts`): `"classic"` (**Classic Cream**, `#fbf6e8`
+  paper / `#d6c3a1` accent / `#47321f` ink, byte-identical to existing
+  baselines), `"meadow"` (**Clover Meadow**, `#edf6e3` sage paper, dashed
+  stitched `#7cb87a` inner border, upper-corner 3-leaf clover sprigs, `#354a34`
+  ink), `"starlight"` (**Starlight Night**, `#2c2e54` midnight indigo, double
+  `#f5d87e` gold border, 4-corner twinkling golden stars, `#fff8e4` warm-cream
+  caption & gilded clover/weather medallions), and `"seaside"` (**Seaside
+  Shell**, `#e6f5fa` coastal aqua paper, `#e89886` coral inner rule & corner
+  scallop shells, `#324c5c` ink), playing choice-move foley and announcing
+  `"Frame · <Label>"` in `.photo-toast` (never firing over the Journal); both
+  Photo Mode snaps and Commemorative Ending Credits keepsake postcards compose
+  with the active frame via `composePostcardFrame` / `createPostcardAlbumCopy`
+  (`src/ui/postcard-canvas.ts` & `src/ui/postcard-frame-paint.ts`), and the
+  Postcard Album grid mounts a 4-swatch `.journal-frame-bar` Stationery Picker
+  (`src/ui/postcard-frame-bar.{ts,css}`, hidden in Lightbox mode, `>= 44 px`
+  touch parity, Reduced Motion & iOS tap hygiene, Milestone 258). While Photo
+  Mode is active, pressing `Enter`, `Space`, gamepad A (button 0), or
+  left-clicking
   the canvas on desktop (via pure `photoModePointerAction` in
   `src/shell/overworld-pointer.ts`, requiring `<= 12 px` drag from `pointerdown`
   and ignoring touch UI or `pointerType === "touch"`) (swallowing

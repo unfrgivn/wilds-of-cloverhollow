@@ -115,9 +115,9 @@ describe("Milestone 291: Battle Skills & Treat Tray WCAG/VoiceOver Parity (E19AS
       'setAttribute(entry.button, "aria-label", formatSkillOptionLabel(item))',
     );
 
-    const battleOverlaysSrc = readFileSync("src/ui/battle-overlays.ts", "utf8");
-    expect(battleOverlaysSrc).toContain('trayTitle.setAttribute("aria-live", "polite")');
-    expect(battleOverlaysSrc).toContain('trayTitle.setAttribute("aria-atomic", "true")');
+    const battleCommandMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
+    expect(battleCommandMenuSrc).toContain('trayTitle.setAttribute("aria-live", "polite")');
+    expect(battleCommandMenuSrc).toContain('trayTitle.setAttribute("aria-atomic", "true")');
 
     const battleCss = readFileSync("src/ui/battle.css", "utf8");
     const treatFocusMatch = /\.battle-treat-item:focus-visible\s*\{([^}]*)\}/.exec(battleCss);

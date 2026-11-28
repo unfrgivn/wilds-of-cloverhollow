@@ -1,6 +1,6 @@
 import { heartToHeartSummary } from "./heart-to-hearts";
 import type { State, World } from "./types";
-import { treatMagicValue } from "./vitals";
+import { treatMagicValue, treatStaminaValue } from "./vitals";
 
 export type LandProgress = { owned: number; total: number };
 export type CarriedTreat = {
@@ -8,6 +8,7 @@ export type CarriedTreat = {
   name: string;
   count: number;
   energy: number;
+  stamina: number;
   magic: number;
 };
 export type KeepsakeId =
@@ -167,6 +168,7 @@ export function carriedTreats(
           name: treat.name,
           count,
           energy: treat.energy,
+          stamina: treatStaminaValue(treat),
           magic: treatMagicValue(treat),
         }]
       : [];

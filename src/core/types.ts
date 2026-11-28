@@ -567,6 +567,7 @@ export type TreatItem = {
   name: string;
   price: number;
   energy: number;
+  stamina?: number;
   magic?: number;
   calm: number;
   favouriteCalm: number;
@@ -1319,6 +1320,38 @@ export type BattleFoeView = {
   windUp: { bubbles: { id: FeelingId; label: string; popped: boolean }[] } | null;
   intent: EnemyIntentView | null;
 };
+export type MemberVitals = {
+  life: number;
+  energy: number;
+  magic: number;
+};
+export type VitalTarget = string | "all";
+export type AllyTargetAction = "recover" | "snack" | { treatId: string };
+export type AllyTargetState = {
+  action: AllyTargetAction;
+  selected: number;
+};
+export type BattleMemberVitalsView = {
+  id: string;
+  name: string;
+  level: number;
+  life: number;
+  lifeMax: number;
+  energy: number;
+  energyMax: number;
+  magic: number;
+  magicMax: number;
+  active: boolean;
+  resting: boolean;
+};
+export type AllyTargetItem = {
+  id: string;
+  label: string;
+  detail: string;
+  disabled: boolean;
+  selected: boolean;
+  resting?: boolean;
+};
 export type Battle = {
   // The critter kind; `den` is the recurring critter's den, or null for a set
   // piece (whose id is the kind's).
@@ -1370,6 +1403,8 @@ export type Battle = {
   treatSelected?: number;
   skillMenu?: boolean;
   skillSelected?: number;
+  partyVitals?: Record<string, MemberVitals>;
+  allyTarget?: AllyTargetState;
   encore?: BattleEncore;
   // Multi-critter formation fields (Track E7): omitted in single-foe battles.
   foes?: BattleFoe[];
@@ -1549,6 +1584,8 @@ export type BattleView = {
   treatTray: TreatTrayView | null;
   skillTray?: SkillTrayView | null;
   activeSkill?: ActiveSkillView | null;
+  partyVitals: BattleMemberVitalsView[];
+  allyTargetTray: AllyTargetItem[] | null;
   encore?: { bossId: string; modifiers: EncoreModifierId[] };
   foes?: BattleFoeView[];
   targetIndex?: number;
@@ -1578,6 +1615,9 @@ export type PartyMember = {
   motion: { distance: number; moving: boolean };
   stillTicks: number;
   trail: Point[];
+  life?: number;
+  energy?: number;
+  magic?: number;
 };
 export type State = {
   tick: number;
@@ -1631,6 +1671,7 @@ export type State = {
   coins: number;
   snacks: number;
   life?: number;
+  energy?: number;
   magic?: number;
   treats?: Record<string, number>;
   caughtFish?: Record<string, number>;

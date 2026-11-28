@@ -97,6 +97,8 @@ function makeBattleView(battle: Battle, check: BattleCheckView | null = null): B
     lassoAssist: null,
     lassoSteady: false,
     treatTray: null,
+    partyVitals: [],
+    allyTargetTray: null,
     firstStrike: null,
     statuses: [],
     activeBadges: [],

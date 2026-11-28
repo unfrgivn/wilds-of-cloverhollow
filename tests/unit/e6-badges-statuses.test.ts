@@ -214,9 +214,21 @@ function battleState(
   const battle = startBattle(world, state, critter, undefined, state.player, "instant");
   const entered = confirmBattle({ ...state, battle });
   if (entered.battle === null) throw new Error("battle closed unexpectedly");
+  const patchedEnergy = options.battlePatch?.energy;
+  const baseVitals = entered.battle.partyVitals;
+  const syncedVitals =
+    patchedEnergy !== undefined &&
+    options.battlePatch?.partyVitals === undefined &&
+    baseVitals?.fae !== undefined
+      ? { ...baseVitals, fae: { ...baseVitals.fae, life: patchedEnergy } }
+      : baseVitals;
   return {
     ...entered,
-    battle: { ...entered.battle, ...options.battlePatch },
+    battle: {
+      ...entered.battle,
+      ...options.battlePatch,
+      ...(syncedVitals === undefined ? {} : { partyVitals: syncedVitals }),
+    },
   };
 }
 
@@ -584,8 +596,12 @@ describe("E6 all 14 Charm Pins verified individually", () => {
       equippedBadges: ["cozy-apron"],
       battlePatch: { energy: 2, calm: 10, feelings: ["zoomy", "curious", "bored"] },
     });
-    const afterPlain = chooseCommand(plain, "snack");
-    const afterApron = chooseCommand(apron, "snack");
+    const pickFaeTarget = (s: State): State =>
+      s.battle?.allyTarget === undefined
+        ? s
+        : stepBattle(world, s, { ...blankInput(), choose: 0 }, false, "instant");
+    const afterPlain = pickFaeTarget(chooseCommand(plain, "snack"));
+    const afterApron = pickFaeTarget(chooseCommand(apron, "snack"));
     expect(afterApron.battle!.energy - afterPlain.battle!.energy).toBe(1);
     expect(afterApron.battle!.calm - afterPlain.battle!.calm).toBe(8);
 
@@ -596,7 +612,8 @@ describe("E6 all 14 Charm Pins verified individually", () => {
     const pickTreat = (s: State): State => {
       const opened = chooseCommand(s, "snack");
       // Index 0 is Plain Snack, index 1 is our specialty treat.
-      return stepBattle(world, opened, { ...blankInput(), choose: 1 }, false, "instant");
+      const picked = stepBattle(world, opened, { ...blankInput(), choose: 1 }, false, "instant");
+      return pickFaeTarget(picked);
     };
     const rPlain = pickTreat(treatPlain);
     const rApron = pickTreat(treatApron);

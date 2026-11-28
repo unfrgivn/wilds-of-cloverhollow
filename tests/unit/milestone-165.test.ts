@@ -88,11 +88,15 @@ describe("Milestone 165: Bespoke Taco Truck Audio, Battle-Faint Lullaby & Land G
     if (critter === undefined) throw new Error("missing fountain-frog critter");
     const started = startBattle(world, base, critter);
 
-    // Drive a real battle burstResult with 0 energy -> confirms into phase === "rest".
+    // Drive a real battle burstResult with all party resting -> confirms into phase === "rest".
     const lowEnergy: Battle = {
       ...started,
       phase: "burstResult",
       energy: 0,
+      partyVitals: {
+        fae: { life: 0, energy: 5, magic: 4 },
+        maddie: { life: 0, energy: 6, magic: 2 },
+      },
       message: "Fae feels dizzy!",
       revealed: 16,
     };

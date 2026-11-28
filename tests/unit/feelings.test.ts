@@ -123,8 +123,11 @@ describe("battle feelings", () => {
 
   it("adds the bonus immediately for an answered Snack and clamps calm", () => {
     const state = commandState("plaza-party", ["hungry", "grumpy", null], 95);
-    const after = step(
+    const targeting = step(
       content.world, { ...state, snacks: 1 }, { ...blankInput(), choose: 2 },
+    ).state;
+    const after = step(
+      content.world, targeting, { ...blankInput(), choose: 0 },
     ).state;
 
     expect(after.battle?.answered).toBe(true);

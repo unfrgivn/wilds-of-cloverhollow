@@ -132,7 +132,7 @@ describe("coins and shops", () => {
       turn: 1, windUp: null,
       rewardSticker: null, phaseTicks: 0,
     };
-    const used = press({ ...state, battle });
+    const used = press(press({ ...state, battle }));
     expect(used.snacks).toBe(0);
     const snack = battleCommands(content.world, used).find((item) => item.id === "snack");
     expect(snack).toMatchObject({ disabled: true, detail: "×0" });

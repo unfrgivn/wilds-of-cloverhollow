@@ -9,15 +9,19 @@ import {
   formationById, formationRewards, resolveBiomeFormation, updateTargetFoe,
 } from "./battle-formations";
 import { battleCalmXp, resolveBurstDefense, type TextSpeed } from "./battle-view";
+import {
+  applyBattleVitals, battleMemberVitals, burstTargetInfo, initBattlePartyVitals,
+  nextStandingActorIndex, persistBattleVitalsToState,
+} from "./battle-vitals";
 import { activeBlessingEffects, effectiveRoamTunables } from "./blessings";
 import { findFirstStrikeTarget, firstStrikeOpening, firstTouch, oldFriend } from "./encounter";
 import { encoreExitState, encoreSoothedBattle, encoreVictoryState } from "./encore";
 import { runInk, storyHasKnot } from "./ink";
-import { burstDamage, levelForXp, statsForCommand } from "./levels";
+import { burstDamage } from "./levels";
 import { haltedParty } from "./party";
 import { inkFacts, sendHome } from "./roam";
 import { applyBattleStatus } from "./statuses";
-import { currentLife, restoreFullVitals, withVitals } from "./vitals";
+import { currentLife, restoreFullVitals } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
 import { gardenDewBonusForWeather } from "./weather-effects";
 
@@ -153,6 +157,9 @@ export function startBattle(
     if (mods.autoPeekTurn1) lanternPeek = true;
     if (mods.startDistracted) statuses = applyBattleStatus(statuses, "distracted", 1);
   }
+  const partyVitals = initBattlePartyVitals(world, state);
+  const energy = partyVitals.fae?.life ?? Math.max(1, currentLife(world, state));
+  const actorIndex = nextStandingActorIndex(world, state, { energy, partyVitals }, 0);
   return {
     critterId: critter.id,
     den: wildTouch?.den ?? null,
@@ -162,7 +169,8 @@ export function startBattle(
     revealed: textSpeed === "instant" ? message.length : 0,
     selected: 0,
     command: null,
-    energy: Math.max(1, currentLife(world, state)),
+    energy,
+    partyVitals,
     calm,
     rest: {},
     check: null,
@@ -171,7 +179,7 @@ export function startBattle(
     answered: false,
     lanternPeek,
     turn: strike === undefined && !friend && jump === "caught" ? 0 : 1,
-    actorIndex: 0,
+    actorIndex,
     windUp: null,
     talkMode: false,
     talk: null,
@@ -232,10 +240,10 @@ export function resolveRewardPhase(
   const encoreWon = encoreVictoryState(nextBase, state, next);
   if (encoreWon !== null) return encoreWon;
   if (next.foes !== undefined) {
-    return withVitals(
+    return persistBattleVitalsToState(
       world,
       afterCalm(world, applyMultiFoeReward(world, state, nextBase, next), weatherMode),
-      { life: next.energy },
+      next,
     );
   }
   const den = next.den;
@@ -257,7 +265,7 @@ export function resolveRewardPhase(
       : [...state.stickers, next.rewardSticker],
     battle: null,
   }, weatherMode);
-  return withVitals(world, rewarded, { life: next.energy });
+  return persistBattleVitalsToState(world, rewarded, next);
 }
 
 export function resolveRunPhase(world: World, state: State, nextBase: State, next: Battle): State {
@@ -267,7 +275,7 @@ export function resolveRunPhase(world: World, state: State, nextBase: State, nex
   const area = world.areas[state.area];
   const away: Record<Direction, Direction> =
     { up: "down", down: "up", left: "right", right: "left" };
-  return withVitals(world, {
+  return persistBattleVitalsToState(world, {
     ...nextBase,
     player: { ...next.entry },
     facing: away[state.facing],
@@ -276,7 +284,7 @@ export function resolveRunPhase(world: World, state: State, nextBase: State, nex
       ? {}
       : { wild: state.wild.map((item) =>
           item.den === den ? sendHome(world, area, item, true) : item) }),
-  }, { life: next.energy });
+  }, next);
 }
 
 export function resolveRestPhase(state: State, nextBase: State, next: Battle): State {
@@ -293,29 +301,26 @@ export function resolveBurstCheckDefense(
   world: World, state: State, nextBase: State, next: Battle, ended: Battle,
   critter: Critter, checkBig: boolean, result: Grade,
 ): State {
-  const baseDamage = burstDamage(
-    world.levels, critter.id, result, checkBig,
-    statsForCommand(world.levels, "soothe", levelForXp(world.levels, state.xp)).guard,
-  );
+  const { targetId, guard } = burstTargetInfo(world, state, next);
+  const baseDamage = burstDamage(world.levels, critter.id, result, checkBig, guard);
   const def = resolveBurstDefense(world, state, next, critter, baseDamage, result);
   const {
     sparkle: _oldSparkle, burstSoften: _oldSoften,
     statuses: _oldStatuses, greatStreak: _oldStreak, ...withoutExtras
   } = ended;
-  const defendedBase: Battle = {
+  const targetVitals = battleMemberVitals(world, state, next, targetId);
+  const damaged = applyBattleVitals(world, nextBase, {
     ...withoutExtras,
     ...(def.sparkle === undefined ? {} : { sparkle: def.sparkle }),
     ...(def.statuses === undefined ? {} : { statuses: def.statuses }),
     ...(def.greatStreak === undefined ? {} : { greatStreak: def.greatStreak }),
     ...(!def.softened && next.burstSoften !== undefined ? { burstSoften: next.burstSoften } : {}),
     calm: def.calm,
-    energy: Math.max(0, next.energy - def.damage),
     lastGrade: result,
-  };
-  const defended = defendedBase.foes !== undefined && def.calm !== next.calm
-    ? updateTargetFoe(defendedBase, { calm: def.calm })
-    : defendedBase;
-  return { ...nextBase, battle: battleMessage(defended, def.message, "burstResult") };
+  }, { [targetId]: { life: Math.max(0, targetVitals.life - def.damage) } });
+  const defended = damaged.battle.foes !== undefined && def.calm !== next.calm
+    ? updateTargetFoe(damaged.battle, { calm: def.calm }) : damaged.battle;
+  return { ...damaged.state, battle: battleMessage(defended, def.message, "burstResult") };
 }
 
 export function tryToolFirstStrike(

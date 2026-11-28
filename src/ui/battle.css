@@ -1,8 +1,12 @@
 /* Battle stickers. Layering comes from the --z-* scale in sticker.css. */
 .battle-hud[hidden],
+.battle-stamina-row[hidden],
+.battle-stamina-count[hidden],
 .battle-magic-row[hidden],
 .battle-magic-count[hidden],
 .battle-portraits[hidden],
+.battle-portrait-resting[hidden],
+.battle-portrait-vitals[hidden],
 .battle-actions-left[hidden],
 .battle-sparkle-pill[hidden],
 .battle-together-btn[hidden],
@@ -15,12 +19,14 @@
 .battle-turn-header[hidden],
 .battle-command-detail[hidden],
 .battle-treat-tray[hidden],
+.battle-ally-target-tray[hidden],
 .battle-treat-count[hidden],
 .battle-treat-fav[hidden],
 .battle-skill-tray[hidden],
 .battle-skill-badge[hidden],
 .battle-skill-kind[hidden],
 .battle-skill-cost[hidden],
+.battle-ally-target-detail[hidden],
 .battle-grade[hidden],
 .battle-check-tap[hidden],
 .battle-reward[hidden],
@@ -65,7 +71,8 @@
 .battle-energy {
   left: calc(20px + var(--safe-left));
   width: 210px;
-  padding: 6px 11px;
+  min-height: 54px;
+  padding: 5px 10px;
 }
 .battle-energy[data-low-life="on"] {
   outline: 2.5px solid #e87d7d;
@@ -95,11 +102,11 @@
    and step aside below 960 px so phone battle viewports stay unobstructed. */
 .battle-portraits {
   position: absolute;
-  top: calc(20px + var(--safe-top));
+  top: calc(18px + var(--safe-top));
   left: calc(242px + var(--safe-left));
   display: flex;
-  gap: 9px;
-  align-items: center;
+  gap: 7px;
+  align-items: flex-start;
   pointer-events: none;
 }
 @media (max-width: 959px) {
@@ -109,58 +116,119 @@
 }
 .battle-portrait {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.battle-portrait-ring {
+  position: relative;
   box-sizing: border-box;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border: 4px solid var(--sticker-rim);
   border-radius: 50%;
   outline: 2px solid var(--sticker-ink);
   background-color: #f7f2e3;
   box-shadow: var(--sticker-shadow);
   transition: transform 140ms ease-out, border-color 140ms ease-out,
-    background-color 140ms ease-out, box-shadow 140ms ease-out;
+    background-color 140ms ease-out, box-shadow 140ms ease-out, opacity 140ms ease-out;
 }
-.battle-portrait[data-mood="cozy"] {
+.battle-portrait[data-mood="cozy"] .battle-portrait-ring {
   border-color: #f7f2e3;
   background-color: #f7f2e3;
 }
-.battle-portrait[data-mood="eager"] {
+.battle-portrait[data-mood="eager"] .battle-portrait-ring {
   border-color: #c5e8b7;
   background-color: #eaf7e4;
   transform: translateY(-2px);
 }
-.battle-portrait[data-mood="cheering"] {
+.battle-portrait[data-mood="cheering"] .battle-portrait-ring {
   border-color: #e8f5b8;
   background-color: #f4fae0;
   animation: battle-portrait-cheer 720ms ease-in-out infinite;
 }
-.battle-portrait[data-mood="flustered"] {
+.battle-portrait[data-mood="flustered"] .battle-portrait-ring {
   border-color: #f9d0d6;
   background-color: #fdecef;
   animation: battle-portrait-fluster 560ms ease-in-out infinite;
 }
-.battle-portrait[data-mood="radiant"] {
+.battle-portrait[data-mood="radiant"] .battle-portrait-ring {
   border-color: #ffe27a;
   background-color: #fff6cf;
   box-shadow: 0 0 0 3px #f5b82e, 0 5px 12px #e5a01a55, var(--sticker-shadow);
   animation: battle-portrait-radiant 1200ms ease-in-out infinite;
 }
-.battle-portrait.is-active,
-.battle-portrait[data-active="true"] {
-  transform: translateY(-3px);
+.battle-portrait.is-active .battle-portrait-ring,
+.battle-portrait[data-active="true"] .battle-portrait-ring {
+  transform: translateY(-2px);
   box-shadow: 0 0 0 2.5px #fffdf7, 0 0 0 4.5px var(--sticker-ink), var(--sticker-shadow);
 }
-.battle-portrait[data-mood="radiant"].is-active,
-.battle-portrait[data-mood="radiant"][data-active="true"] {
+.battle-portrait[data-mood="radiant"].is-active .battle-portrait-ring,
+.battle-portrait[data-mood="radiant"][data-active="true"] .battle-portrait-ring {
   border-color: #fff8cf;
   background-color: #fffbe0;
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow:
     0 0 0 2.5px #fffdf7,
     0 0 0 5px #f5b82e,
     0 6px 14px #e5a01a66,
     var(--sticker-shadow);
   animation: battle-portrait-radiant-active 1200ms ease-in-out infinite;
+}
+.battle-portrait.is-resting .battle-portrait-ring,
+.battle-portrait[data-resting="true"] .battle-portrait-ring {
+  opacity: 0.62;
+  filter: saturate(0.45);
+  animation: none;
+}
+.battle-portrait-resting {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  padding: 0 5px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #f5e2e6;
+  color: var(--sticker-ink);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  white-space: nowrap;
+  z-index: 2;
+}
+.battle-portrait-vitals {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1.5px 3px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: var(--sticker-paper);
+  box-shadow: 0 2px 4px #47321f26;
+}
+.battle-portrait-stat {
+  display: inline-block;
+  padding: 0.5px 3px;
+  border-radius: 999px;
+  color: var(--sticker-ink);
+  font-size: 8.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.battle-portrait-stat.is-hp {
+  background: #dff2cf;
+}
+.battle-portrait-stat.is-en {
+  background: #fce9a6;
+}
+.battle-portrait-stat.is-mp {
+  background: #dde8ff;
 }
 .battle-portrait-clip {
   display: block;
@@ -177,8 +245,8 @@
 }
 .battle-portrait-badge {
   position: absolute;
-  right: -5px;
-  bottom: -5px;
+  top: -4px;
+  right: -4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -251,7 +319,7 @@
 .battle-actions-left {
   position: absolute;
   left: calc(20px + var(--safe-left));
-  top: calc(104px + var(--safe-top));
+  top: calc(106px + var(--safe-top));
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -262,7 +330,7 @@
 }
 @media (min-width: 1000px) {
   .battle-actions-left {
-    top: calc(108px + var(--safe-top));
+    top: calc(110px + var(--safe-top));
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
@@ -592,9 +660,9 @@
 .battle-meter-label {
   display: block;
   color: var(--sticker-ink);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: .09em;
+  letter-spacing: .08em;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -602,18 +670,75 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: 4px;
+  margin-top: 3px;
+}
+.battle-stamina-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+.battle-stamina-label {
+  flex: 0 0 auto;
+  color: var(--sticker-ink);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.battle-stamina-bolts {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+}
+.battle-stamina-bolts.is-compact {
+  gap: 1.5px;
+}
+.battle-stamina-bolts.is-compact .battle-stamina-bolt {
+  width: 11px;
+  height: 11px;
+}
+.battle-stamina-bolts.is-capped {
+  gap: 1px;
+}
+.battle-stamina-bolts.is-capped .battle-stamina-bolt {
+  width: 9.5px;
+  height: 9.5px;
+}
+.battle-stamina-bolt {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.battle-stamina-bolt-path {
+  fill: #e6dcc6;
+  stroke: var(--sticker-ink);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.battle-stamina-bolt.is-full .battle-stamina-bolt-path {
+  fill: #f4b942;
+}
+.battle-stamina-count {
+  margin-left: auto;
+  color: var(--sticker-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
 }
 .battle-magic-row {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 .battle-magic-label {
   flex: 0 0 auto;
   color: var(--sticker-ink);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -622,25 +747,25 @@
 .battle-magic-stars {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2.5px;
 }
 .battle-magic-stars.is-compact {
-  gap: 2px;
+  gap: 1.5px;
 }
 .battle-magic-stars.is-compact .battle-magic-star {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
 .battle-magic-stars.is-capped {
   gap: 1px;
 }
 .battle-magic-stars.is-capped .battle-magic-star {
-  width: 10px;
-  height: 10px;
+  width: 9.5px;
+  height: 9.5px;
 }
 .battle-magic-star {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   flex: 0 0 auto;
   overflow: visible;
 }
@@ -656,7 +781,7 @@
 .battle-magic-count {
   margin-left: auto;
   color: var(--sticker-ink);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -664,26 +789,26 @@
 .battle-leaves {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 .battle-leaves.is-compact {
   gap: 2px;
 }
 .battle-leaves.is-compact .battle-leaf {
-  width: 15px;
-  height: 12px;
+  width: 14px;
+  height: 11px;
 }
 .battle-leaves.is-capped {
   gap: 1px;
 }
 .battle-leaves.is-capped .battle-leaf {
-  width: 12px;
-  height: 10px;
+  width: 11.5px;
+  height: 9.5px;
 }
 .battle-leaf-count {
   margin-left: auto;
   color: var(--sticker-ink);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -692,8 +817,8 @@
   display: none;
 }
 .battle-leaf {
-  width: 22px;
-  height: 17px;
+  width: 19px;
+  height: 14.5px;
 }
 .battle-leaf path {
   fill: none;
@@ -975,8 +1100,9 @@
   }
 }
 
-/* Specialty Treat Tray: replaces the command menu slot when Fae carries treats. */
-.battle-treat-tray {
+/* Specialty Treat Tray & Ally Target Tray: replace the command menu slot. */
+.battle-treat-tray,
+.battle-ally-target-tray {
   position: fixed;
   right: calc(24px + var(--safe-right));
   bottom: calc(114px + var(--safe-bottom));
@@ -992,7 +1118,8 @@
   pointer-events: auto;
   font-family: var(--sticker-font);
 }
-.battle-treat-title {
+.battle-treat-title,
+.battle-ally-target-title {
   position: absolute;
   top: -17px;
   left: 14px;
@@ -1016,10 +1143,12 @@
   padding: 2px;
 }
 @media (max-height: 500px) {
-  .battle-treat-title {
+  .battle-treat-title,
+  .battle-ally-target-title {
     display: none;
   }
-  .battle-treat-tray {
+  .battle-treat-tray,
+  .battle-ally-target-tray {
     bottom: calc(20px + var(--safe-bottom));
   }
   .battle-treat-list {
@@ -1027,7 +1156,8 @@
   }
 }
 @media (min-width: 1000px) {
-  .battle-treat-tray {
+  .battle-treat-tray,
+  .battle-ally-target-tray {
     bottom: calc(128px + var(--safe-bottom));
     width: 266px;
     padding: 12px 8px 8px;
@@ -1108,6 +1238,41 @@
   width: 11px;
   height: 11px;
   flex: 0 0 auto;
+}
+.battle-ally-target-item {
+  padding: 5px 10px;
+}
+.battle-ally-target-item.is-all:not([aria-selected="true"]):not(:disabled) {
+  background: #fff3c4;
+}
+.battle-ally-target-item.is-resting:not([aria-selected="true"]):not(:disabled) {
+  background: #f9e6ea;
+}
+.battle-ally-target-item:disabled,
+.battle-ally-target-item[aria-disabled="true"] {
+  border-style: dashed;
+  border-color: var(--sticker-rim);
+  background: #ddd6ca;
+  box-shadow: none;
+  color: var(--sticker-ink);
+  cursor: not-allowed;
+}
+:root[data-touch="on"] .battle-ally-target-item {
+  min-height: 44px;
+}
+.battle-ally-target-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.battle-ally-target-detail {
+  display: block;
+  color: #5a4028;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 /* Character Skill Tray: replaces the command menu slot when opening Skills. */
@@ -1626,7 +1791,7 @@
   .battle-catch-ring,
   .battle-catch-toy,
   .battle-lean-puff,
-  .battle-portrait,
+  .battle-portrait-ring,
   .battle-echo-chime {
     transition: none;
   }
@@ -1637,11 +1802,11 @@
   .battle-feeling-heart,
   .battle-windup-bubble.is-popped,
   .battle-command.is-match,
-  .battle-portrait[data-mood="cheering"],
-  .battle-portrait[data-mood="flustered"],
-  .battle-portrait[data-mood="radiant"],
-  .battle-portrait[data-mood="radiant"].is-active,
-  .battle-portrait[data-mood="radiant"][data-active="true"],
+  .battle-portrait[data-mood="cheering"] .battle-portrait-ring,
+  .battle-portrait[data-mood="flustered"] .battle-portrait-ring,
+  .battle-portrait[data-mood="radiant"] .battle-portrait-ring,
+  .battle-portrait[data-mood="radiant"].is-active .battle-portrait-ring,
+  .battle-portrait[data-mood="radiant"][data-active="true"] .battle-portrait-ring,
   .battle-status-pill,
   .battle-together-btn::after {
     animation: none;
@@ -1671,7 +1836,7 @@
 :root[data-reduced-motion="on"] .battle-catch-ring,
 :root[data-reduced-motion="on"] .battle-catch-toy,
 :root[data-reduced-motion="on"] .battle-lean-puff,
-:root[data-reduced-motion="on"] .battle-portrait,
+:root[data-reduced-motion="on"] .battle-portrait-ring,
 :root[data-reduced-motion="on"] .battle-echo-chime {
   transition: none;
 }
@@ -1682,11 +1847,11 @@
 :root[data-reduced-motion="on"] .battle-feeling-heart,
 :root[data-reduced-motion="on"] .battle-windup-bubble.is-popped,
 :root[data-reduced-motion="on"] .battle-command.is-match,
-:root[data-reduced-motion="on"] .battle-portrait[data-mood="cheering"],
-:root[data-reduced-motion="on"] .battle-portrait[data-mood="flustered"],
-:root[data-reduced-motion="on"] .battle-portrait[data-mood="radiant"],
-:root[data-reduced-motion="on"] .battle-portrait[data-mood="radiant"].is-active,
-:root[data-reduced-motion="on"] .battle-portrait[data-mood="radiant"][data-active="true"],
+:root[data-reduced-motion="on"] .battle-portrait[data-mood="cheering"] .battle-portrait-ring,
+:root[data-reduced-motion="on"] .battle-portrait[data-mood="flustered"] .battle-portrait-ring,
+:root[data-reduced-motion="on"] .battle-portrait[data-mood="radiant"] .battle-portrait-ring,
+:root[data-reduced-motion="on"] .battle-portrait[data-mood="radiant"].is-active .battle-portrait-ring,
+:root[data-reduced-motion="on"] .battle-portrait[data-mood="radiant"][data-active="true"] .battle-portrait-ring,
 :root[data-reduced-motion="on"] .battle-status-pill,
 :root[data-reduced-motion="on"] .battle-together-btn::after {
   animation: none;

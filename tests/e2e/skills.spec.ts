@@ -287,23 +287,22 @@ test.describe("Character skill progression", () => {
         "Back",
       ]);
 
-      // Click Bubble Dome directly -> instant result, Bubbled pill, -2 MP (7 -> 5), calm rises.
+      // Click Bubble Dome -> instant result, Bubbled pill, Sue -2 MP (10 -> 8), calm rises.
       await tray.locator('.battle-skill-item[data-skill="skill:bubble-dome"]').click();
       await step(page, 2);
       const afterBubble = await readBattle(page);
       expect(afterBubble?.phase).toBe("result");
       expect(afterBubble?.foes?.[0]?.calm ?? 0).toBeGreaterThan(pupAfterLullaby);
-      await expect(magicRow).toHaveAttribute("data-magic", "5/9");
+      await expect(magicRow).toHaveAttribute("data-magic", "8/10");
       await expect(page.locator('.battle-status-pill[data-status="bubbled"]')).toBeVisible();
 
-      // Advance through Turn 3 (Jordan: Campfire Glow, 3 MP -> 2/9) & Turn 4 (Maddie: Double
-      // Pounce, 0 MP) so Turn 5 (Fae) arrives with 2/9 MP and Starlight Chorus (4 MP) is disabled!
+      // Turn 3 (Jordan: Campfire Glow, 3 MP -> 3/6) & Turn 4 (Maddie: Double Pounce, 0 MP).
       await advanceToCommand(page);
       await selectCommandSlot(page, 4);
       await press(page, "Enter");
       await tray.locator('.battle-skill-item[data-skill="skill:campfire-glow"]').click();
       await step(page, 2);
-      await expect(magicRow).toHaveAttribute("data-magic", "2/9");
+      await expect(magicRow).toHaveAttribute("data-magic", "3/6");
 
       await advanceToCommand(page);
       await selectCommandSlot(page, 4);
@@ -313,7 +312,50 @@ test.describe("Character skill progression", () => {
       await playBattleCheck(page);
       await step(page, 1);
 
-      // Turn 5 (Fae) with 2/9 MP: Starlight Chorus (4 MP) is disabled and un-launchable.
+      // Turn 5 (Fae: 7/9 MP): cast Clover Shield (3 MP -> 4/9), then Turn 9 Recover (2 MP -> 2/9)
+      // so Fae arrives with 2/9 MP and Starlight Chorus (4 MP) is disabled!
+      await advanceToCommand(page);
+      await expect(magicRow).toHaveAttribute("data-magic", "7/9");
+      await selectCommandSlot(page, 4);
+      await press(page, "Enter");
+      await tray.locator('.battle-skill-item[data-skill="skill:clover-shield"]').click();
+      await step(page, 2);
+      await expect(magicRow).toHaveAttribute("data-magic", "4/9");
+
+      // Turns 6..8 (Sue, Jordan, Maddie): Recover (0 calm) to cycle cleanly back to Fae.
+      for (let skipTurn = 0; skipTurn < 3; skipTurn += 1) {
+        await advanceToCommand(page);
+        await selectCommandSlot(page, 1);
+        await press(page, "Enter");
+        const allyBtn = page.locator('[data-ally-target-tray="open"] [data-ally-target="fae"]');
+        if (await allyBtn.isVisible()) {
+          await allyBtn.click();
+          await step(page, 2);
+        }
+      }
+
+      // Turn 9 (Fae: 4/9 MP): Recover Fae (2 MP -> 2/9), then cycle back to Fae at 2/9 MP.
+      await advanceToCommand(page);
+      await selectCommandSlot(page, 1);
+      await press(page, "Enter");
+      const faeRecoverBtn = page.locator('[data-ally-target-tray="open"] [data-ally-target="fae"]');
+      if (await faeRecoverBtn.isVisible()) {
+        await faeRecoverBtn.click();
+        await step(page, 2);
+      }
+      await expect(magicRow).toHaveAttribute("data-magic", "2/9");
+      for (let skipTurn = 0; skipTurn < 3; skipTurn += 1) {
+        await advanceToCommand(page);
+        await selectCommandSlot(page, 1);
+        await press(page, "Enter");
+        const allyBtn = page.locator('[data-ally-target-tray="open"] [data-ally-target="fae"]');
+        if (await allyBtn.isVisible()) {
+          await allyBtn.click();
+          await step(page, 2);
+        }
+      }
+
+      // Fae's turn with 2/9 MP: Starlight Chorus (4 MP) is disabled and un-launchable.
       await advanceToCommand(page);
       await expect(magicRow).toHaveAttribute("data-magic", "2/9");
       await selectCommandSlot(page, 4);

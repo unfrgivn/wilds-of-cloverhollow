@@ -6,6 +6,7 @@ import {
   actorRestKeys,
   answers,
   battleCommands,
+  battleMemberVitals,
   battleView,
   blankInput,
   commandTargetScope,
@@ -81,6 +82,7 @@ function makeBattleState(options?: {
   const party = base.party.map((member) => ({
     ...member,
     xp: xpForLevel(options?.memberLevels?.[member.id] ?? 11),
+    ...(options?.magic === undefined ? {} : { magic: options.magic }),
   }));
   const leveled: State = {
     ...base,
@@ -559,7 +561,11 @@ describe("Character progression skills (Milestone 1)", () => {
     expect(mState.battle?.phase).toBe("result");
     expect(mState.battle?.statuses?.giddy).toBe(2);
     expect(mState.battle?.rest).toEqual({ cast: 1 });
-    expect(currentMagic(world, mState)).toBe(2);
+    expect(
+      mState.battle === null
+        ? -1
+        : battleMemberVitals(world, mState, mState.battle, "maddie").magic,
+    ).toBe(2);
 
     // Bubble Dome (Sue Lv 4): bubbled (3t) + gentle calm on targeted foe
     const sueStart = makeBattleState({
@@ -646,7 +652,10 @@ describe("Character progression skills (Milestone 1)", () => {
       rest: { play: 1, "skill:yarn-whirl": 2, "skill:double-pounce": 1, cast: 2 },
       energy: 2,
     });
-    const afterRecover = tick(recoverState, { choose: 1 }); // index 1 is Recover
+    let afterRecover = tick(recoverState, { choose: 1 }); // index 1 is Recover
+    if (afterRecover.battle?.allyTarget !== undefined) {
+      afterRecover = tick(afterRecover, { confirm: true });
+    }
     expect(afterRecover.battle?.rest).toEqual({ cast: 1 });
 
     // Comet Toss: popBubblesOnGreatOnly = true
@@ -699,9 +708,16 @@ describe("Character progression skills (Milestone 1)", () => {
     });
     let pb = openSkillsTray(jordanSingle);
     pb = pickSkillInTray(pb, "skill:pine-breeze");
-    expect(currentMagic(world, pb)).toBe(2);
+    expect(
+      pb.battle !== null ? battleMemberVitals(world, pb, pb.battle, "jordan").magic : -1,
+    ).toBe(2);
     expect(finishCheck(pb, "good").battle?.burstSoften).toBe(1);
-    expect(currentMagic(world, finishCheck(pb, "miss"))).toBe(3);
+    const pbMiss = finishCheck(pb, "miss");
+    expect(
+      pbMiss.battle === null
+        ? -1
+        : battleMemberVitals(world, pbMiss, pbMiss.battle, "jordan").magic,
+    ).toBe(3);
 
     // Brush Flurry: splash hits target + adjacent foe (index 0 & 1), not index 2
     const faeTrio = makeBattleState({ faeLevel: 5, foes: ["pup", "crab", "bluebird"] });

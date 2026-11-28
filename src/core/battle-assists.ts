@@ -1,4 +1,6 @@
-import type { ActionFrame, Battle, Critter, FeelingId, State, World } from "./types";
+import type {
+  ActionFrame, Battle, Critter, FeelingId, MemberVitals, State, VitalTarget, World,
+} from "./types";
 import { badgeModifiers, grantBadge, purchaseBadge } from "./badges";
 import {
   activeTargetIndex,
@@ -8,13 +10,27 @@ import {
   updateTargetFoe,
 } from "./battle-formations";
 import {
+  applyBattleVitals,
+  battleMemberVitals,
+  breatheMessage,
+  recoverAllMessage,
+  recoverAllyMessage,
+  recoverMessage,
+  resolveBattlePartyVitals,
+} from "./battle-vitals";
+import {
+  activeBattleActor,
+  allyTargetItems,
   answerFeeling,
+  battleTurnRoster,
   calmLimit,
+  defaultAllyTargetIndex,
   fluteAssistFriends,
   revealCharacters,
   taggedGrade,
   talkContent,
   talkLine,
+  totalTreatCount,
   treatTrayItems,
   type TextSpeed,
 } from "./battle-view";
@@ -26,8 +42,20 @@ import { battleParty } from "./party";
 import { nextRandom } from "./random";
 import { inkFacts } from "./roam";
 import { addSeed, isSeedId, purchaseSeed } from "./garden";
+import { actorRestKeys } from "./skills";
 import { applyBattleStatus, hasBattleStatus } from "./statuses";
-import { currentMagic, maxLife, restoreFullVitals, treatMagicValue, withVitals } from "./vitals";
+import {
+  PLAIN_SNACK_STAMINA,
+  battleRosterIds,
+  recoverAllHealAmount,
+  recoverAllMagicCost,
+  recoverHealAmountForMember,
+  recoverMagicCost,
+  restoreFullVitals,
+  shareAllAmount,
+  treatMagicValue,
+  treatStaminaValue,
+} from "./vitals";
 import type { CozyWeatherMode } from "./weather";
 import { battleWeatherResonance } from "./weather-effects";
 import { findSpecialtyTreat, fluteTierBonuses, lassoTierBonuses } from "./workbench";
@@ -137,6 +165,142 @@ function closeTreatMenu(battle: Battle): Battle {
   return rest;
 }
 
+function closeAllyTarget(battle: Battle, reopenTreatMenu: boolean): Battle {
+  const { allyTarget: _target, treatMenu: _menu, treatSelected, ...rest } = battle;
+  if (reopenTreatMenu) {
+    return {
+      ...rest,
+      treatMenu: true,
+      ...(treatSelected === undefined ? {} : { treatSelected }),
+    };
+  }
+  return rest;
+}
+
+function buildVitalRestorePatches(
+  world: World,
+  state: State,
+  battle: Battle,
+  target: VitalTarget,
+  lifeGain: number,
+  energyGain: number,
+  magicGain: number,
+): Record<string, Partial<MemberVitals>> {
+  const vitals = resolveBattlePartyVitals(world, state, battle);
+  const targets = target === "all" ? battleRosterIds(world, state) : [target];
+  const dLife = target === "all" ? shareAllAmount(lifeGain) : lifeGain;
+  const dEnergy = target === "all" ? shareAllAmount(energyGain) : energyGain;
+  const dMagic = target === "all" ? shareAllAmount(magicGain) : magicGain;
+  const patches: Record<string, Partial<MemberVitals>> = {};
+  for (const id of targets) {
+    const cur = vitals[id];
+    if (cur === undefined) continue;
+    patches[id] = {
+      life: cur.life + dLife,
+      energy: cur.energy + dEnergy,
+      magic: cur.magic + dMagic,
+    };
+  }
+  return patches;
+}
+
+export function stepRecoverCommand(
+  world: World,
+  state: State,
+  nextBase: State,
+  next: Battle,
+): State {
+  const actor = activeBattleActor(world, { ...state, battle: next });
+  const actorVitals = battleMemberVitals(world, state, next, actor.id);
+  const cost = recoverMagicCost(world);
+  if (actorVitals.magic >= cost) {
+    if (battleRosterIds(world, state).length >= 2) {
+      return {
+        ...nextBase,
+        battle: {
+          ...next,
+          allyTarget: {
+            action: "recover",
+            selected: defaultAllyTargetIndex(world, state, next),
+          },
+        },
+      };
+    }
+    return applyRecoverAction(world, state, nextBase, next, "fae");
+  }
+  const nextRest = restTurn(next.rest);
+  for (const key of actorRestKeys(world, actor.id)) delete nextRest[key];
+  const applied = applyBattleVitals(world, nextBase, next, {
+    [actor.id]: {
+      energy: actorVitals.energy + 2,
+      magic: actorVitals.magic + 1,
+    },
+  });
+  return {
+    ...applied.state,
+    battle: {
+      ...moveOn(applied.battle, breatheMessage(actor), "result"),
+      command: "recover",
+      answered: false,
+      rest: nextRest,
+    },
+  };
+}
+
+export function applyRecoverAction(
+  world: World,
+  state: State,
+  nextBase: State,
+  battle: Battle,
+  target: VitalTarget,
+): State {
+  const actor = activeBattleActor(world, { ...state, battle });
+  const nextRest = restTurn(battle.rest);
+  for (const key of actorRestKeys(world, actor.id)) delete nextRest[key];
+  const vitals = resolveBattlePartyVitals(world, state, battle);
+  const actorMp = vitals[actor.id]?.magic ?? 0;
+  const healBonus = activeBlessingEffects(world, state).snackHealBonus;
+  const singleHeal = recoverHealAmountForMember(world, state, actor.id) + healBonus;
+  const patches: Record<string, Partial<MemberVitals>> = {};
+  let line: string;
+  if (target === "all") {
+    const cost = recoverAllMagicCost(world);
+    const healEach = recoverAllHealAmount(singleHeal);
+    for (const id of battleRosterIds(world, state)) {
+      const cur = vitals[id];
+      if (cur !== undefined) patches[id] = { life: cur.life + healEach };
+    }
+    patches[actor.id] = {
+      ...(patches[actor.id] ?? {}),
+      magic: Math.max(0, actorMp - cost),
+    };
+    line = recoverAllMessage(actor);
+  } else {
+    const cost = recoverMagicCost(world);
+    const targetVitals = vitals[target];
+    if (targetVitals !== undefined) {
+      patches[target] = { life: targetVitals.life + singleHeal };
+    }
+    patches[actor.id] = {
+      ...(patches[actor.id] ?? {}),
+      magic: Math.max(0, actorMp - cost),
+    };
+    const targetName =
+      battleTurnRoster(world, state).find((member) => member.id === target)?.name ?? target;
+    line = target === actor.id ? recoverMessage(actor) : recoverAllyMessage(actor, targetName);
+  }
+  const applied = applyBattleVitals(world, nextBase, battle, patches);
+  return {
+    ...applied.state,
+    battle: {
+      ...moveOn(applied.battle, line, "result"),
+      command: "recover",
+      answered: false,
+      rest: nextRest,
+    },
+  };
+}
+
 export function applyPlainSnack(
   world: World,
   state: State,
@@ -147,6 +311,7 @@ export function applyPlainSnack(
   windUp: Battle["windUp"],
   feelingId: FeelingId | null = null,
   weatherMode: CozyWeatherMode = "clear",
+  target: VitalTarget = "fae",
 ): State {
   if (hasEncoreModifier(battle, "pure-heart")) return { ...nextBase, battle };
   const mods = badgeModifiers(world, state);
@@ -173,26 +338,155 @@ export function applyPlainSnack(
     battle.calm + critter.commands.snack.calm + mods.snackExtraCalm + feelingGain,
   );
   const healBonus = activeBlessingEffects(world, state).snackHealBonus;
-  const restored = withVitals(
+  const lifeGain = critter.commands.snack.energy + healBonus + mods.snackExtraEnergy;
+  const patches = buildVitalRestorePatches(
     world,
-    { ...afterState, snacks: savedSnack ? state.snacks : state.snacks - 1 },
-    { magic: currentMagic(world, state) + world.battle.commands.snack.magic },
+    state,
+    battle,
+    target,
+    lifeGain,
+    PLAIN_SNACK_STAMINA,
+    world.battle.commands.snack.magic,
   );
+  const spent = { ...afterState, snacks: savedSnack ? state.snacks : state.snacks - 1 };
+  const applied = applyBattleVitals(world, spent, message, patches);
   const updated: Battle = {
-    ...message,
+    ...applied.battle,
     answered,
     windUp,
     rest: restTurn(battle.rest),
-    energy: Math.min(
-      maxLife(world, state),
-      battle.energy + critter.commands.snack.energy + healBonus + mods.snackExtraEnergy,
-    ),
     calm,
   };
   return {
-    ...restored,
+    ...applied.state,
     battle: battle.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }),
   };
+}
+
+export function applySpecialtyTreat(
+  world: World,
+  state: State,
+  nextBase: State,
+  battle: Battle,
+  critter: Critter,
+  treatId: string,
+  answered: boolean,
+  windUp: Battle["windUp"],
+  target: VitalTarget = "fae",
+  feelingId: FeelingId | null = null,
+  weatherMode: CozyWeatherMode = "clear",
+): State {
+  const treat = findSpecialtyTreat(world, treatId);
+  if (treat === undefined) return { ...nextBase, battle };
+  const mods = badgeModifiers(world, state);
+  let afterState = nextBase;
+  let savedTreat = false;
+  if (mods.treatSaverChance > 0) {
+    const [roll, rolled] = nextRandom(afterState);
+    afterState = rolled;
+    if (roll < mods.treatSaverChance) savedTreat = true;
+  }
+  const isFav = treat.favourites.includes(critter.species);
+  const baseFeeling = encoreFeelingBonus(world, battle);
+  const weatherBonus = answered
+    ? battleWeatherResonance(state.area, state.tick, weatherMode, feelingId).feelingBonus
+    : 0;
+  const feelingGain = answered
+    ? (hasBattleStatus(battle.statuses, "giddy") ? baseFeeling * 2 : baseFeeling) + weatherBonus
+    : 0;
+  const calmGain = (isFav ? treat.favouriteCalm : treat.calm) + mods.snackExtraCalm + feelingGain;
+  const calm = Math.min(calmLimit(critter), battle.calm + calmGain);
+  const baseLine = isFav ? treat.favouriteLine : treat.useLine;
+  const line = savedTreat ? `${baseLine} (Treat Saver kept it!)` : baseLine;
+  const message = battleMessage(battle, line, "result");
+  const healBonus = activeBlessingEffects(world, state).snackHealBonus;
+  const sparkleGain = treat.sparkleBonus ?? 0;
+  const nextSparkle = sparkleGain > 0
+    ? Math.min(world.battle.together.chargeMax, (battle.sparkle ?? 0) + sparkleGain)
+    : battle.sparkle;
+  const afterConsume = savedTreat ? afterState : consumeTreat(afterState, treat.id);
+  const patches = buildVitalRestorePatches(
+    world,
+    state,
+    battle,
+    target,
+    treat.energy + healBonus + mods.snackExtraEnergy,
+    treatStaminaValue(treat),
+    treatMagicValue(treat),
+  );
+  const applied = applyBattleVitals(world, afterConsume, message, patches);
+  const updated: Battle = {
+    ...applied.battle,
+    answered,
+    windUp,
+    rest: restTurn(battle.rest),
+    calm,
+    ...(nextSparkle !== undefined ? { sparkle: nextSparkle } : {}),
+  };
+  return {
+    ...applied.state,
+    battle: battle.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }),
+  };
+}
+
+export function stepAllyTarget(
+  world: World,
+  state: State,
+  nextBase: State,
+  next: Battle,
+  critter: Critter,
+  input: ActionFrame,
+  confirm: boolean,
+  weatherMode: CozyWeatherMode = "clear",
+): State {
+  const allyTarget = next.allyTarget;
+  if (allyTarget === undefined) return { ...nextBase, battle: next };
+  const items = allyTargetItems(world, state, next, critter);
+  const selectedIdx = Math.max(0, items.findIndex((item) => item.selected));
+  const action = allyTarget.action;
+  const reopenTreatMenu =
+    typeof action !== "string" || (action === "snack" && totalTreatCount(state.treats) > 0);
+  const cancelEdge = input.cancel && !state.previousInput.cancel;
+  if (cancelEdge) return { ...nextBase, battle: closeAllyTarget(next, reopenTreatMenu) };
+  const up = input.move.y < -0.5 && state.previousInput.move.y >= -0.5;
+  const down = input.move.y > 0.5 && state.previousInput.move.y <= 0.5;
+  if (up || down) {
+    const delta = down ? 1 : -1;
+    let cursor = selectedIdx;
+    for (let stepIdx = 0; stepIdx < items.length; stepIdx += 1) {
+      cursor = (cursor + delta + items.length) % items.length;
+      if (items[cursor]?.disabled !== true) break;
+    }
+    return {
+      ...nextBase,
+      battle: { ...next, allyTarget: { ...allyTarget, selected: cursor } },
+    };
+  }
+  const tapped = input.choose !== undefined && input.choose >= 0 && input.choose < items.length
+    ? input.choose
+    : undefined;
+  if (input.choose !== undefined && tapped === undefined) return { ...nextBase, battle: next };
+  if (tapped === undefined && !confirm) return { ...nextBase, battle: next };
+  const picked = items[tapped ?? selectedIdx];
+  if (picked === undefined || picked.disabled) return { ...nextBase, battle: next };
+  if (picked.id === "back") {
+    return { ...nextBase, battle: closeAllyTarget(next, reopenTreatMenu) };
+  }
+  const clean = closeAllyTarget(next, false);
+  const target: VitalTarget = picked.id === "all" ? "all" : picked.id;
+  if (action === "recover") {
+    return applyRecoverAction(world, state, nextBase, clean, target);
+  }
+  const { answered, windUp, feelingId } = answerFeeling(world, clean, "snack");
+  if (action === "snack") {
+    return applyPlainSnack(
+      world, state, nextBase, clean, critter, answered, windUp, feelingId, weatherMode, target,
+    );
+  }
+  return applySpecialtyTreat(
+    world, state, nextBase, clean, critter, action.treatId, answered, windUp, target,
+    feelingId, weatherMode,
+  );
 }
 
 export function stepTreatMenu(
@@ -224,61 +518,31 @@ export function stepTreatMenu(
   const picked = items[tapped ?? currentSelected];
   if (picked === undefined || picked.id === "back")
     return { ...nextBase, battle: closeTreatMenu(next) };
+  if (battleRosterIds(world, state).length >= 2) {
+    const { treatMenu: _menu, ...withoutMenu } = next;
+    return {
+      ...nextBase,
+      battle: {
+        ...withoutMenu,
+        treatSelected: tapped ?? currentSelected,
+        allyTarget: {
+          action: picked.id === "snack" ? "snack" : { treatId: picked.id },
+          selected: defaultAllyTargetIndex(world, state, next),
+        },
+      },
+    };
+  }
   const { answered, windUp, feelingId } = answerFeeling(world, next, "snack");
   const closed = closeTreatMenu(next);
   if (picked.id === "snack") {
     return applyPlainSnack(
-      world, state, nextBase, closed, critter, answered, windUp, feelingId, weatherMode,
+      world, state, nextBase, closed, critter, answered, windUp, feelingId, weatherMode, "fae",
     );
   }
-  const treat = findSpecialtyTreat(world, picked.id);
-  if (treat === undefined) return { ...nextBase, battle: closed };
-  const mods = badgeModifiers(world, state);
-  let afterState = nextBase;
-  let savedTreat = false;
-  if (mods.treatSaverChance > 0) {
-    const [roll, rolled] = nextRandom(afterState);
-    afterState = rolled;
-    if (roll < mods.treatSaverChance) savedTreat = true;
-  }
-  const isFav = treat.favourites.includes(critter.species);
-  const baseFeeling = encoreFeelingBonus(world, closed);
-  const weatherBonus = answered
-    ? battleWeatherResonance(state.area, state.tick, weatherMode, feelingId).feelingBonus
-    : 0;
-  const feelingGain = answered
-    ? (hasBattleStatus(closed.statuses, "giddy") ? baseFeeling * 2 : baseFeeling) + weatherBonus
-    : 0;
-  const calmGain = (isFav ? treat.favouriteCalm : treat.calm) + mods.snackExtraCalm + feelingGain;
-  const calm = Math.min(calmLimit(critter), closed.calm + calmGain);
-  const baseLine = isFav ? treat.favouriteLine : treat.useLine;
-  const line = savedTreat ? `${baseLine} (Treat Saver kept it!)` : baseLine;
-  const message = battleMessage(closed, line, "result");
-  const healBonus = activeBlessingEffects(world, state).snackHealBonus;
-  const sparkleGain = treat.sparkleBonus ?? 0;
-  const nextSparkle = sparkleGain > 0
-    ? Math.min(world.battle.together.chargeMax, (closed.sparkle ?? 0) + sparkleGain)
-    : closed.sparkle;
-  const afterConsume = savedTreat ? afterState : consumeTreat(afterState, treat.id);
-  const restored = withVitals(world, afterConsume, {
-    magic: currentMagic(world, state) + treatMagicValue(treat),
-  });
-  const updated: Battle = {
-    ...message,
-    answered,
-    windUp,
-    rest: restTurn(closed.rest),
-    energy: Math.min(
-      maxLife(world, state),
-      closed.energy + treat.energy + healBonus + mods.snackExtraEnergy,
-    ),
-    calm,
-    ...(nextSparkle !== undefined ? { sparkle: nextSparkle } : {}),
-  };
-  return {
-    ...restored,
-    battle: closed.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }),
-  };
+  return applySpecialtyTreat(
+    world, state, nextBase, closed, critter, picked.id, answered, windUp, "fae",
+    feelingId, weatherMode,
+  );
 }
 
 export function stepFluteAssist(
@@ -306,7 +570,17 @@ export function stepFluteAssist(
   const togetherGain = hasPartyTogether
     ? (hasBunny ? assist.bunnyTogether : 0) + fluteBonus.battleSparkleBonus
     : 0;
-  const nextEnergy = Math.min(maxLife(world, state), next.energy + energyGain);
+  const healed = energyGain > 0
+    ? (() => {
+        const vitals = resolveBattlePartyVitals(world, state, next);
+        const patches: Record<string, Partial<MemberVitals>> = {};
+        for (const id of battleRosterIds(world, state)) {
+          const cur = vitals[id];
+          if (cur !== undefined) patches[id] = { life: cur.life + energyGain };
+        }
+        return applyBattleVitals(world, nextBase, next, patches);
+      })()
+    : { state: nextBase, battle: next };
   const nextSparkleCount = togetherGain > 0
     ? Math.min(world.battle.together.chargeMax, (next.sparkle ?? 0) + togetherGain)
     : next.sparkle;
@@ -315,40 +589,42 @@ export function stepFluteAssist(
   const fluteFlags = exhausted
     ? { fluteUsed: true, ...(fluteBonus.maxBattleUses > 1 ? { fluteUses: nextUses } : {}) }
     : { fluteUses: nextUses };
-  if (next.foes !== undefined) {
-    const chorusFoes = applyFluteChorusToFoes(world, next.foes, calmGain);
-    const synced = syncBattleTarget(next, chorusFoes, activeTargetIndex(next, chorusFoes));
+  if (healed.battle.foes !== undefined) {
+    const chorusFoes = applyFluteChorusToFoes(world, healed.battle.foes, calmGain);
+    const synced = syncBattleTarget(
+      healed.battle,
+      chorusFoes,
+      activeTargetIndex(healed.battle, chorusFoes),
+    );
     const updated: Battle = {
       ...synced,
-      energy: nextEnergy,
       ...fluteFlags,
       ...(softenGain > 0 ? { burstSoften: (next.burstSoften ?? 0) + softenGain } : {}),
       ...(nextSparkleCount !== undefined ? { sparkle: nextSparkleCount } : {}),
     };
     if (allFoesSoothed(chorusFoes)) {
       return {
-        ...nextBase,
+        ...healed.state,
         battle: { ...moveOn(updated, critter.lines.soothed, "soothed"), windUp: null },
       };
     }
-    return { ...nextBase, battle: battleMessage(updated, assist.lines[kind], "command") };
+    return { ...healed.state, battle: battleMessage(updated, assist.lines[kind], "command") };
   }
   const nextCalm = Math.min(calmLimit(critter), next.calm + calmGain);
   const updated: Battle = {
-    ...next,
+    ...healed.battle,
     calm: nextCalm,
-    energy: nextEnergy,
     ...fluteFlags,
     ...(softenGain > 0 ? { burstSoften: (next.burstSoften ?? 0) + softenGain } : {}),
     ...(nextSparkleCount !== undefined ? { sparkle: nextSparkleCount } : {}),
   };
   if (nextCalm >= critter.calmMax) {
     return {
-      ...nextBase,
+      ...healed.state,
       battle: { ...moveOn(updated, critter.lines.soothed, "soothed"), windUp: null },
     };
   }
-  return { ...nextBase, battle: battleMessage(updated, assist.lines[kind], "command") };
+  return { ...healed.state, battle: battleMessage(updated, assist.lines[kind], "command") };
 }
 
 export function stepLassoAssist(

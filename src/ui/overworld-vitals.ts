@@ -15,6 +15,8 @@ export type OverworldVitalsView = {
   level: number;
   life: number;
   lifeMax: number;
+  energy: number;
+  energyMax: number;
   magic: number;
   magicMax: number;
 };
@@ -27,6 +29,7 @@ export type OverworldVitalsControl = {
 };
 
 const leafPath = "M 2 15 C 5 2, 15 1, 22 3 C 20 12, 12 18, 2 15 M 3 14 L 19 4";
+const energyBoltPath = "M11.8 1.6 L4.2 11.2 H9.6 L8.2 18.4 L15.8 8.8 H10.4 Z";
 const magicStarPath = "M10 1.8 L12.4 7.6 L18.2 10 L12.4 12.4 L10 18.2 L7.6 12.4 L1.8 10 L7.6 7.6 Z";
 
 function overworldLeafIcon(): SVGSVGElement {
@@ -35,6 +38,16 @@ function overworldLeafIcon(): SVGSVGElement {
   icon.setAttribute("aria-hidden", "true");
   const path = svgElement("path", "overworld-leaf-path");
   path.setAttribute("d", leafPath);
+  icon.append(path);
+  return icon;
+}
+
+function overworldEnergyBoltIcon(): SVGSVGElement {
+  const icon = svgElement("svg", "overworld-energy-bolt");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  const path = svgElement("path", "overworld-energy-bolt-path");
+  path.setAttribute("d", energyBoltPath);
   icon.append(path);
   return icon;
 }
@@ -91,6 +104,14 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
   const levelPill = element("span", "overworld-vitals-lv");
   lifeRow.append(leaves, leafCount, levelPill);
 
+  const energyRow = element("div", "overworld-vitals-row");
+  const energyBolts = element("div", "overworld-energy-bolts");
+  const energyCount = element("span", "overworld-vitals-count");
+  energyCount.hidden = true;
+  const enLabel = element("span", "overworld-vitals-en");
+  enLabel.textContent = "EN";
+  energyRow.append(energyBolts, energyCount, enLabel);
+
   const magicRow = element("div", "overworld-vitals-row");
   const magicStars = element("div", "overworld-magic-stars");
   const magicCount = element("span", "overworld-vitals-count");
@@ -99,7 +120,7 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
   mpLabel.textContent = "MP";
   magicRow.append(magicStars, magicCount, mpLabel);
 
-  button.append(lifeRow, magicRow);
+  button.append(lifeRow, energyRow, magicRow);
   button.addEventListener("click", () => {
     if (!button.hidden) clickHandler();
   });
@@ -143,6 +164,13 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
       button.hidden = !view.visible;
       if (!view.visible) return;
       const life = syncIconBar(leaves, leafCount, view.life, view.lifeMax, overworldLeafIcon);
+      const energy = syncIconBar(
+        energyBolts,
+        energyCount,
+        view.energy,
+        view.energyMax,
+        overworldEnergyBoltIcon,
+      );
       const magic = syncIconBar(
         magicStars,
         magicCount,
@@ -153,10 +181,12 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
       const low = isLowOverworldLife(life.current, life.max);
       setText(levelPill, `Lv ${view.level}`);
       setAttribute(button, "data-life", `${life.current}/${life.max}`);
+      setAttribute(button, "data-energy", `${energy.current}/${energy.max}`);
       setAttribute(button, "data-magic", `${magic.current}/${magic.max}`);
       setAttribute(button, "data-low-life", low ? "on" : "off");
       const vitalsLabel =
-        `Life ${life.current} of ${life.max}, Magic ${magic.current} of ${magic.max}`;
+        `Life ${life.current} of ${life.max}, Energy ${energy.current} of ${energy.max}, ` +
+        `Magic ${magic.current} of ${magic.max}`;
       const lowSuffix = low ? ", low life — rest or open Camp to heal" : "";
       setAttribute(button, "aria-label", `${vitalsLabel}${lowSuffix}. Open Journal`);
     },

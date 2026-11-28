@@ -241,10 +241,19 @@ test.describe("plaza specialty shops, Treat Tray, and Journal Compendium", () =>
       await press(page, "j");
       await expect(page.locator(".journal-book")).toBeHidden();
 
-      // Back out west along the shopfront into a Fish Cracker favourite critter!
-      await walkSafe(page, "y", 400);
-      await walkSafe(page, "x", 560);
-      await walkSafe(page, "y", 860);
+      // Cleared Plaza is safe; walk east onto East Road (`lane`) into a Fish Cracker favourite!
+      await walkSafe(page, "x", 920);
+      await walkSafe(page, "y", 435);
+      await walkSafe(page, "x", 1180);
+      await walkSafe(page, "y", 555);
+      await page.keyboard.down("ArrowRight");
+      for (let tries = 0; tries < 80; tries += 1) {
+        await step(page, 4);
+        const cur = await readState(page);
+        if (cur.area === "lane" && cur.transition === null) break;
+      }
+      await page.keyboard.up("ArrowRight");
+      expect((await readState(page)).area).toBe("lane");
       await meetWildKind(page, FISH_CRACKER_FAVOURITES);
       await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
       const critterId = (await readBattle(page))?.critterId ?? "";
@@ -309,6 +318,11 @@ test.describe("plaza specialty shops, Treat Tray, and Journal Compendium", () =>
       const calmBefore = (await readBattle(page))?.calm ?? 0;
       await fishItem.click();
       await step(page, 2);
+      const allyTargetFae = page.locator('[data-ally-target-tray="open"] [data-ally-target="fae"]');
+      if (await allyTargetFae.isVisible()) {
+        await allyTargetFae.click();
+        await step(page, 2);
+      }
       const afterTreat = await readBattle(page);
       expect(afterTreat?.phase).toBe("result");
       expect((afterTreat?.calm ?? 0) - calmBefore).toBeGreaterThanOrEqual(45);

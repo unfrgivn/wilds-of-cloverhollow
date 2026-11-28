@@ -282,7 +282,11 @@ describe("save compatibility for optional state.treats", () => {
 describe("battle Treat Tray and favourite treats", () => {
   it("uses plain snack directly when no specialty treats are carried", () => {
     const start = battleState("fountain-frog", { snacks: 2 }, { selected: 2 });
-    const after = press(start);
+    const targeting = press(start);
+    expect(targeting.battle?.treatMenu).toBeUndefined();
+    expect(battleView(world, targeting)?.treatTray).toBeNull();
+    expect(targeting.battle?.allyTarget?.action).toBe("snack");
+    const after = press(targeting);
     expect(after.snacks).toBe(1);
     expect(after.battle?.phase).toBe("result");
     expect(after.battle?.treatMenu).toBeUndefined();
@@ -359,7 +363,8 @@ describe("battle Treat Tray and favourite treats", () => {
       id: "fish-cracker",
       favourite: true,
     });
-    const used = step(world, opened, { ...blank, choose: 0 }).state;
+    const targeting = step(world, opened, { ...blank, choose: 0 }).state;
+    const used = press(targeting);
     expect(used.treats).toBeUndefined();
     expect("treats" in used).toBe(false);
     expect(used.battle?.phase).toBe("result");
@@ -380,7 +385,8 @@ describe("battle Treat Tray and favourite treats", () => {
       { selected: 2, energy: 1, calm: 0 },
     );
     const opened = press(start);
-    const used = step(world, opened, { ...blank, choose: 0 }).state;
+    const targeting = step(world, opened, { ...blank, choose: 0 }).state;
+    const used = press(targeting);
     expect(used.treats).toEqual({ "orchard-apple": 1 });
     expect(used.battle?.phase).toBe("result");
     expect(used.battle?.calm).toBe(15);
@@ -431,8 +437,8 @@ describe("journal Critter Compendium & carried treats", () => {
     });
 
     expect(carriedTreats(world, ownedFrog)).toEqual([
-      { id: "orchard-apple", name: "Orchard Apple", count: 2, energy: 2, magic: 1 },
-      { id: "berry-cone", name: "Berry Swirl Cone", count: 1, energy: 3, magic: 2 },
+      { id: "orchard-apple", name: "Orchard Apple", count: 2, energy: 2, stamina: 2, magic: 1 },
+      { id: "berry-cone", name: "Berry Swirl Cone", count: 1, energy: 3, stamina: 3, magic: 2 },
     ]);
   });
 });

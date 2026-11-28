@@ -1,6 +1,6 @@
 import type { Battle, CheckSpec, CommandTargetScope, Grade, State, World } from "./types";
+import { resolveBattlePartyVitals } from "./battle-vitals";
 import { levelForXp, statsForCommand } from "./levels";
-import { battleParty } from "./party";
 
 export type DualComboId =
   | "combo:yarn-ball-lullaby"
@@ -156,15 +156,17 @@ export function availableDualCombos(
 ): DualComboSpec[] {
   const sparkle = battle.sparkle ?? 0;
   if (sparkle < 2) return [];
-  const fighting = new Set<string>([
-    "fae",
-    ...battleParty(world, state.party).map((member) => member.id),
-  ]);
+  const vitals = resolveBattlePartyVitals(world, state, battle);
+  const standing = new Set<string>(
+    Object.entries(vitals)
+      .filter(([, entry]) => entry.life > 0)
+      .map(([id]) => id),
+  );
   return DUAL_COMBOS.filter(
     (combo) =>
       sparkle >= combo.cost &&
       combo.partners.includes(activeActorId) &&
-      combo.partners.every((partner) => fighting.has(partner)),
+      combo.partners.every((partner) => standing.has(partner)),
   );
 }
 

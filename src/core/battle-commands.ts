@@ -11,17 +11,25 @@ import type {
 } from "./types";
 import { commandTargetScope } from "./battle-formations";
 import { skillsCommandSlot } from "./battle-skills";
+import {
+  activeBattleActor,
+  battleMemberVitals,
+  battleTurnRoster,
+  breatheMessage,
+  inTalkMode,
+  recoverMessage,
+} from "./battle-vitals";
 import { availableDualCombos } from "./combos";
 import { hasEncoreModifier } from "./encore";
 import { answers } from "./feelings";
 import type { runInk } from "./ink";
-import { battleParty } from "./party";
 import {
-  currentMagic,
-  recoverHealAmount,
+  recoverHealAmountForMember,
   recoverMagicCost,
   treatMagicValue,
 } from "./vitals";
+
+export { activeBattleActor, battleTurnRoster, breatheMessage, inTalkMode, recoverMessage };
 
 export type TextSpeed = "cozy" | "brisk" | "instant";
 
@@ -66,18 +74,6 @@ export function purchaseTreat(state: State, id: string, price: number): State {
   return addTreat({ ...state, coins: state.coins - price }, id, 1);
 }
 
-export function recoverMessage(actor: { id: string; name: string }): string {
-  if (actor.id === "fae") return "Fae takes a slow, steady breath and catches her energy.";
-  if (actor.id === "maddie") return "Maddie curls up for a quick stretch, tail wagging again!";
-  if (actor.id === "sue") return "Sue reels in her line and takes a calm breath.";
-  if (actor.id === "jordan") return "Jordan gathers his pinecones and shakes out his hands.";
-  return `${actor.name} takes a calm breath and regains energy.`;
-}
-
-export function breatheMessage(actor: { id: string; name: string }): string {
-  return `${actor.name} takes a deep breath and gathers +1 MP.`;
-}
-
 export function restTurn(rest: Battle["rest"]): Battle["rest"] {
   return Object.fromEntries(
     Object.entries(rest).flatMap(([id, turns]) => (turns > 1 ? [[id, turns - 1]] : [])),
@@ -90,12 +86,6 @@ export function battleMessage(
   phase: Battle["phase"],
 ): Battle {
   return { ...battle, phase, message: text, revealed: 0, phaseTicks: 0 };
-}
-
-export function inTalkMode(battle: Battle, critter: Critter): boolean {
-  return battle.talkMode === true ||
-    (battle.talk !== undefined && battle.talk !== null) ||
-    (critter.talk !== null && battle.calm >= critter.talk.talkAt);
 }
 
 export function talkContent(critter: Critter): NonNullable<Critter["talk"]> {
@@ -218,37 +208,6 @@ export function treatTrayItems(world: World, state: State, critter: Critter): Tr
   return items;
 }
 
-export function battleTurnRoster(
-  world: World,
-  state: State,
-): { id: string; name: string }[] {
-  return [
-    { id: "fae", name: "Fae" },
-    ...battleParty(world, state.party).map((member) => ({
-      id: member.id,
-      name: world.party[member.id]?.name ?? member.id,
-    })),
-  ];
-}
-
-export function activeBattleActor(
-  world: World,
-  state: State,
-): { id: string; name: string; index: number } {
-  const roster = battleTurnRoster(world, state);
-  const fae = roster[0] ?? { id: "fae", name: "Fae" };
-  const battle = state.battle;
-  if (battle === null) return { ...fae, index: 0 };
-  const critter = world.critters[battle.critterId];
-  if (critter !== undefined && inTalkMode(battle, critter)) {
-    return { ...fae, index: 0 };
-  }
-  const raw = battle.actorIndex ?? 0;
-  const index = ((raw % roster.length) + roster.length) % roster.length;
-  const actor = roster[index] ?? fae;
-  return { ...actor, index };
-}
-
 // Per-member battle commands (spec 8): outside Talk mode, only the active
 // actor's signature action (Soothe for Fae; Cast, Juggle, or Play for a party
 // member) plus Recover, Snack, and Run (when `critter.canRun`).
@@ -322,13 +281,15 @@ export function battleCommands(
     : [];
   const skillCommands = skillsCommandSlot(world, state, battle, critter, actor.id);
   const recover = world.battle.commands.recover;
-  const mp = currentMagic(world, state);
+  const actorVitals = battleMemberVitals(world, state, battle, actor.id);
+  const mp = actorVitals.magic;
   const mpCost = recoverMagicCost(world);
+  const healAmount = recoverHealAmountForMember(world, state, actor.id);
   const recoverSlot: BattleView["commands"][number] = mp >= mpCost
     ? {
         id: "recover",
         label: recover.label,
-        detail: `+${recoverHealAmount(world, state)} · ${mpCost} MP`,
+        detail: `+${healAmount} · ${mpCost} MP`,
         disabled: false,
         feeling: null,
         targetScope: "single",
@@ -336,7 +297,7 @@ export function battleCommands(
     : {
         id: "recover",
         label: "Breathe",
-        detail: "+1 MP",
+        detail: "+1 MP · +2 EN",
         disabled: false,
         feeling: null,
         targetScope: "single",

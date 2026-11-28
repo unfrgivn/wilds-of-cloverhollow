@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 247)
+Last updated: 2026-11-28 (Milestone 248)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -829,10 +829,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   import of `AudioRecipe` from `./audio-recipes`, zero circular runtime
   dependency), while `AudioSegment`, `AudioRecipe`, and `soundCueRecipe` live in
   `src/platform/audio-recipes.ts` (Milestone 114, re-exporting `soundCueRecipes`
-  identically), and the 26 shell companion, UI, travel & overworld micro-delight foley
-  recipes (`CompanionAudioEffect`, `effectRecipes`, `effectRecipe`) live in
-  modular `src/platform/audio-effects.ts` (Milestones 172, 180, 184, 200 & 232, type-only
-  import of `AudioRecipe` from `./audio-recipes`, zero circular runtime
+  identically), and the 29 shell companion, UI, travel, garden/workbench & overworld
+  micro-delight foley recipes (`CompanionAudioEffect`, `effectRecipes`, `effectRecipe`)
+  live in modular `src/platform/audio-effects.ts` (Milestones 172, 180, 184, 200, 232 &
+  246, type-only import of `AudioRecipe` from `./audio-recipes`, zero circular runtime
   dependency) and are re-exported identically from
   `src/platform/audio-recipes.ts` and `src/platform/audio.ts` for
   backwards-compatible unit verification.
@@ -847,6 +847,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   wooden-oar water lap + `659.25 -> 880 Hz` aqua droplet chime, `0.34 s`), and
   `"travel-lift"` (`392 Hz` cable chord + `1318.5 -> 1975.5 Hz` alpine brass bell
   shimmer, `0.34 s`).
+  Milestone 246 adds three bespoke Magical Garden & Inventor Workbench foley recipes
+  (`<= 0.075` gain, `<= 0.36 s`, zero square waves): `"garden-water"` (`1400 Hz`
+  lowpass watering-can sprinkle + `783.99 -> 987.77 -> 1174.66 Hz` rising dew chimes,
+  `0.30 s`), `"garden-plant"` (earthy seed pat + `260 -> 392 Hz` triangle sprout pop +
+  `659.25 Hz` sine bloom ping, `0.22 s`), and `"workbench-craft"` (`523.25 -> 659.25 ->
+  783.99 -> 1046.5 Hz` brass chime-arpeggio + triangle sparkle, `0.36 s`), mapped by
+  `workbenchFeedbackEffect` alongside `workbenchHapticKind` (`"celebrate"` on `"craft"`
+  / `"upgrade"`, `"light"` on other actions via `RoomOverlaysDeps.celebrateHaptic`).
 - Tactile storybook UI foley & haptic micro-feedback (Milestones 133 & 180,
   `src/platform/audio-recipes.ts`, `src/platform/audio-effects.ts`,
   `src/platform/audio.ts`, `src/shell/title-flow.ts`,
@@ -3618,28 +3626,30 @@ trunks keep its two exits.
   rects, CSS px) when the mode changes; `just ios-smoke` taps New game from
   them on a fresh install and Continue after the relaunch.
 - Dynamic browser tab title (`src/shell/document-title.ts`, Milestones 138,
-  202, 241 & 245): `formatDocumentTitle(world, state, { titleOpen, creditsOpen,
-  photoMode?, encoreShrineOpen?, decorOpen?, workbenchTab? })` keeps `document.title` in sync
-  on change only (zero per-frame DOM churn): `"Wilds of Cloverhollow"` on the
-  title screen or `harness`, `"Thank You for Playing · Wilds of Cloverhollow"`
-  during credits, `"Starlight Encore: <Boss> · Wilds of Cloverhollow"` during
-  Boss Encore rematches (`battle.encore`), `"Calming <Critter> +<N> · Wilds of
-  Cloverhollow"` during multi-critter formations while more than one active foe
-  remains (collapsing to `"Calming <Critter> · Wilds of Cloverhollow"` once one
-  remains or in single-foe calm-downs), `"<Minigame> · Wilds of Cloverhollow"`
-  across all seven minigames (`Claw Machine`, `Skee-Ball`, `Boop-a-Mole`,
-  `Comet Cruise`, `Clubhouse Microwave`, `Bubblegum Bay Fishing`, `Chef Mateo's
-  Taco Truck`), `"Story Scene · <Area Name> · Wilds of Cloverhollow"` (or
-  `"Story Scene · Wilds of Cloverhollow"`) during active choreographed
-  cutscenes (`state.cutscene !== undefined`, spoiler-free), `"Dream Memory
-  Shrine · Wilds of Cloverhollow"` while the Encore Shrine is open, `"Magical
-  Garden · Wilds of Cloverhollow"` while Fae's Inventor Workbench is on the
-  `"garden"` tab, `"Inventor Workbench · Wilds of Cloverhollow"` while on the
-  `"snacks"` or `"upgrades"` tab, `"Decorating <Area Name> · Wilds of
-  Cloverhollow"` (or `"Decorating · Wilds of Cloverhollow"`) while the Room
-  Decor Picker is open, `"Photo Mode · <Area Name> · Wilds of Cloverhollow"`
-  (or `"Photo Mode · Wilds of Cloverhollow"`) in Photo Mode, and `"<Area Name> ·
-  Wilds of Cloverhollow"` in overworld areas.
+  202, 241, 246 & 248): `formatDocumentTitle(world, state, { titleOpen,
+  creditsOpen, defeatOpen?, photoMode?, encoreShrineOpen?, decorOpen?,
+  workbenchTab?, workbenchOpen? })` keeps `document.title` in sync on change
+  only (zero per-frame DOM churn): `"Wilds of Cloverhollow"` on the title
+  screen or `harness`, `"Thank You for Playing · Wilds of Cloverhollow"` during
+  credits, `"Catching a Breath · Wilds of Cloverhollow"` during the battle
+  defeat cutscene (`defeatOpen`), `"Starlight Encore: <Boss> · Wilds of
+  Cloverhollow"` during Boss Encore rematches (`battle.encore`), `"Calming
+  <Critter> +<N> · Wilds of Cloverhollow"` during multi-critter formations while
+  more than one active foe remains (collapsing to `"Calming <Critter> · Wilds of
+  Cloverhollow"` once one remains or in single-foe calm-downs), `"<Minigame> ·
+  Wilds of Cloverhollow"` across all seven minigames (`Claw Machine`,
+  `Skee-Ball`, `Boop-a-Mole`, `Comet Cruise`, `Clubhouse Microwave`, `Bubblegum
+  Bay Fishing`, `Chef Mateo's Taco Truck`), `"Story Scene · <Area Name> · Wilds
+  of Cloverhollow"` (or `"Story Scene · Wilds of Cloverhollow"`) during active
+  choreographed cutscenes (`state.cutscene !== undefined`, spoiler-free),
+  `"Dream Memory Shrine · Wilds of Cloverhollow"` while the Encore Shrine is
+  open, `"Magical Garden · Wilds of Cloverhollow"` while Fae's Inventor
+  Workbench is on the `"garden"` tab, `"Inventor Workbench · Wilds of
+  Cloverhollow"` while on the `"snacks"`/`"upgrades"` tab (or `workbenchOpen`),
+  `"Decorating <Area Name> · Wilds of Cloverhollow"` (or `"Decorating · Wilds of
+  Cloverhollow"`) while the Room Decor Picker is open, `"Photo Mode · <Area
+  Name> · Wilds of Cloverhollow"` (or `"Photo Mode · Wilds of Cloverhollow"`) in
+  Photo Mode, and `"<Area Name> · Wilds of Cloverhollow"` in overworld areas.
 
 ### 7.4 The wake-up and the credits (Milestones 56 & 192, Elevation Track E12)
 - `state.finale` is `null` in the dream, `morning` once the ending wakes Fae,
@@ -5743,6 +5753,17 @@ trunks keep its two exits.
     and `seedPouch?: Record<string, number>` are optional on `State`, normalized to
     `undefined` when untouched, and strictly validated at `SaveData.version = 10`,
     keeping all legacy `v10` saves and all 77 recorded sim scripts bit-identical.
+  - Workbench craft polish, overlay hygiene & Sunshower Garden Dew synergy (Milestone 246):
+    `src/ui/qa.css` hides `.qa-touch-trigger` under `:root[data-workbench="open"]`;
+    `src/ui/ribbon-toast.css` hides `.ribbon-toast` under `:root[data-workbench="open"]`
+    and `:root[data-defeat="open"]`; `src/ui/workbench.css` scopes button `:hover`
+    states to `@media (hover: hover) and (pointer: fine)` while keeping `:focus-visible`
+    and `-webkit-touch-callout: none` across interactive buttons/tabs; and inside the
+    Magical Garden tab (`src/ui/workbench-panels.ts`), when live Whispering Woods weather
+    (`weatherForArea("woods", state.tick, getCozyWeatherMode())`) grants
+    `gardenDewBonus > 0` (`sunshower`), a pastel sky-blue die-cut `.workbench-dew-pill`
+    (`data-weather="sunshower"`, zero `<text>` SVG droplet+sparkle) displays
+    `"☀ Rainbow Sunshower · +1 Garden Dew"` (omitted cleanly when `gardenDewBonus === 0`).
 
 ## 9. Journal and stickers
 - Experience is saved as XP for Fae and each party member. A member's level is

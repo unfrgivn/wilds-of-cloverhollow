@@ -335,8 +335,7 @@ async function boot(): Promise<void> {
     ? (await import("./dev/state-log")).createDevLoggers(content.world, uiRoot, state)
     : null;
   const notesNow = createJournalNotesCache(content.world);
-  let wasJournalOpen = false;
-  let wasBattleOpen = false;
+  let wasJournalOpen = false; let wasBattleOpen = false;
   const clubhouseHub = mountClubhouseHub(uiRoot, {
     world: content.world, getState: () => state,
     applyState: (next) => {
@@ -344,6 +343,7 @@ async function boot(): Promise<void> {
       if (!(qa?.isRestricted() ?? false)) void saveSession.save(); invalidate();
     },
     playEffect: (effect) => sound.playEffect(effect), lightHaptic,
+    celebrateHaptic: () => { if (!harnessStepping) haptics.trigger("celebrate"); },
     onClose: () => { swallowed.add("cancel"); invalidate(); },
   });
   document.documentElement.dataset.photo = "off";
@@ -488,8 +488,7 @@ async function boot(): Promise<void> {
   travelOverlay.onSkip(skipTravel);
   const syncDocumentTitle = createDocumentTitleSync(document.title);
   const render = (alpha = 1): void => {
-    const gate = overlayContext();
-    const qaMenuOpen = gate.qaMenuOpen;
+    const gate = overlayContext(); const qaMenuOpen = gate.qaMenuOpen;
     if (!canOverworldSteer(gate)) releasePointer();
     if (photoMode && !canPhotoMode(gate)) {
       photoMode = false; document.documentElement.dataset.photo = "off";
@@ -530,8 +529,7 @@ async function boot(): Promise<void> {
         : { visible: false, label: "", x: 0, y: 0 },
     );
     noticeMarks.render(view.noticeMarks(state));
-    const battle = battleView(content.world, state);
-    const activeBattle = battle !== null;
+    const battle = battleView(content.world, state); const activeBattle = battle !== null;
     const hasLantern = content.world.storyVariable(state.ink, "has_lantern") === true;
     const hasFlute = content.world.storyVariable(state.ink, "has_flute") === true;
     const hasLasso = content.world.storyVariable(state.ink, "has_lasso") === true;
@@ -568,9 +566,10 @@ async function boot(): Promise<void> {
     qa?.render(); syncOpenFlag("qaConsole", gate.qaConsoleOpen);
     const creditsOpen = state.finale === "credits";
     const shrineOpen = encoreShrine?.isOpen() ?? false;
+    const defeatOpen = state.battle?.phase === "rest";
     syncDocumentTitle(formatDocumentTitle(content.world, state, {
-      titleOpen: titleMode !== null, creditsOpen, photoMode, encoreShrineOpen: shrineOpen,
-      decorOpen: clubhouseHub.decorPicker.isOpen(),
+      titleOpen: titleMode !== null, creditsOpen, defeatOpen, photoMode,
+      encoreShrineOpen: shrineOpen, decorOpen: clubhouseHub.decorPicker.isOpen(),
       workbenchTab: clubhouseHub.workbench.isOpen() ? clubhouseHub.workbench.activeTab() : null,
     }));
     if (photoMode || titleMode !== null || activeBattle || state.journalOpen || creditsOpen ||
@@ -581,7 +580,7 @@ async function boot(): Promise<void> {
     credits.render(buildCreditsView(content.world, state, assets, minigameRecords.records()));
     devLog?.logTitle(titleMode);
     syncOpenFlag("title", titleMode !== null); syncOpenFlag("credits", creditsOpen);
-    syncOpenFlag("battle", activeBattle); syncOpenFlag("defeat", state.battle?.phase === "rest");
+    syncOpenFlag("battle", activeBattle); syncOpenFlag("defeat", defeatOpen);
     syncOpenFlag("cutscene", state.cutscene !== undefined); syncOpenFlag("shrine", shrineOpen);
     syncOpenFlag("talk", battle?.talk !== null && battle?.talk !== undefined);
     syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen());

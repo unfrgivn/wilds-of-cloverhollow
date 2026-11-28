@@ -3,6 +3,7 @@
 :root[data-title="open"] .ribbon-toast,
 :root[data-cutscene="open"] .ribbon-toast,
 :root[data-credits="open"] .ribbon-toast,
+:root[data-defeat="open"] .ribbon-toast,
 :root[data-shrine="open"] .ribbon-toast,
 :root[data-decor="open"] .ribbon-toast,
 :root[data-workbench="open"] .ribbon-toast,

@@ -6,7 +6,9 @@ import {
   type State,
   type World,
 } from "../core";
+import { weatherForArea } from "../core/weather";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
+import { getCozyWeatherMode } from "../platform/weather-prefs";
 import type { ShortcutDecorControl, ShortcutKeyEvent } from "../shell/input-shortcuts";
 import {
   createDecorPicker,
@@ -57,13 +59,20 @@ export function stepWorkbenchTab(current: WorkbenchTab, delta: -1 | 1): Workbenc
   return WORKBENCH_TABS[(base + delta + WORKBENCH_TABS.length) % WORKBENCH_TABS.length] ?? "garden";
 }
 
-/** Maps Inventor Workbench actions to warm storybook UI foley effects. */
+/** Maps Inventor Workbench actions to warm bespoke storybook UI foley effects. */
 export function workbenchFeedbackEffect(cue: WorkbenchFeedback): CompanionAudioEffect {
   if (cue === "open") return "card-open";
   if (cue === "close") return "card-close";
-  if (cue === "harvest" || cue === "craft" || cue === "upgrade") return "tool-sparkle";
-  if (cue === "water" || cue === "plant") return "sticker-peel";
+  if (cue === "water") return "garden-water";
+  if (cue === "plant") return "garden-plant";
+  if (cue === "craft" || cue === "upgrade") return "workbench-craft";
+  if (cue === "harvest") return "tool-sparkle";
   return "atlas-pin";
+}
+
+/** Selects tactile haptic intensity for Inventor Workbench & Magical Garden actions. */
+export function workbenchHapticKind(cue: WorkbenchFeedback): "light" | "celebrate" {
+  return cue === "craft" || cue === "upgrade" ? "celebrate" : "light";
 }
 
 function renderSignature(state: State, tab: WorkbenchTab, toast: string): string {
@@ -77,10 +86,11 @@ function renderSignature(state: State, tab: WorkbenchTab, toast: string): string
     toolTierOf(state, "lasso"),
     toolTierOf(state, "flute"),
   ].join("/");
+  const dew = weatherForArea("woods", state.tick, getCozyWeatherMode()).effects.gardenDewBonus;
   return [
     tab, state.coins, availableStarScraps(state), beds,
     kv(state.seedPouch), kv(state.garden?.blooms), kv(state.treats),
-    tiers, state.garden?.starterClaimed === true ? "1" : "0", toast,
+    tiers, state.garden?.starterClaimed === true ? "1" : "0", String(dew), toast,
   ].join("|");
 }
 
@@ -374,6 +384,16 @@ export type ClubhouseHubController = {
   renderAll: (canStayOpen: boolean) => void;
 };
 
+export type RoomOverlaysDeps = {
+  world: World;
+  getState: () => State;
+  applyState: (next: State) => void;
+  playEffect: (effect: CompanionAudioEffect) => void;
+  lightHaptic: () => void;
+  celebrateHaptic?: () => void;
+  onClose: () => void;
+};
+
 /**
  * Mounts both Clubhouse modals (Decor Picker + Fae's Inventor Workbench/Garden)
  * behind one shared shortcut/gate facade so `src/main.ts` and `input-shortcuts.ts`
@@ -381,14 +401,7 @@ export type ClubhouseHubController = {
  */
 export function mountClubhouseHub(
   root: HTMLElement,
-  deps: {
-    world: World;
-    getState: () => State;
-    applyState: (next: State) => void;
-    playEffect: (effect: CompanionAudioEffect) => void;
-    lightHaptic: () => void;
-    onClose: () => void;
-  },
+  deps: RoomOverlaysDeps,
 ): ClubhouseHubController {
   const decorPicker = createDecorPicker(root, {
     world: deps.world,
@@ -406,7 +419,8 @@ export function mountClubhouseHub(
     applyState: deps.applyState,
     onFeedback: (cue) => {
       deps.playEffect(workbenchFeedbackEffect(cue));
-      deps.lightHaptic();
+      if (workbenchHapticKind(cue) === "celebrate") (deps.celebrateHaptic ?? deps.lightHaptic)();
+      else deps.lightHaptic();
     },
     onClose: deps.onClose,
   });

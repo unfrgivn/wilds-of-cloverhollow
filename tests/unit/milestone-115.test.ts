@@ -220,6 +220,9 @@ describe("Milestone 114: modular audio-recipes.ts extraction & audio.ts re-expor
     "travel-bus",
     "travel-boat",
     "travel-lift",
+    "garden-water",
+    "garden-plant",
+    "workbench-craft",
   ];
 
   it("defines valid non-empty recipes for every SoundCue and matches audio.ts re-exports", () => {

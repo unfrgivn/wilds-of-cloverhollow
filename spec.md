@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 267)
+Last updated: 2026-11-28 (Milestone 268)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -81,9 +81,12 @@ reference material only.
   `audio-playback.ts`, `audio-settings.ts`, `voices.ts`, `voice-catalog.ts`,
   `music-synth.ts`, `music-mix.ts`, `ambience.ts`, `weather-ambience.ts`,
   `home-record-prefs.ts`, `postcard-album.ts`, `includeDependenciesRecursively: false`,
-  priority 18),
+  priority 18), `ui-minigames` (`src/ui/{claw,skee,mole,comet,cook,fish,taco,arcade,minigame-weather}*`,
+  `includeDependenciesRecursively: false`, priority 18), `ui-journal-modals`
+  (`src/ui/journal-*.ts`, `includeDependenciesRecursively: false`, priority 18),
   `ui-overlays` (`src/ui/*`, `includeDependenciesRecursively: false`, priority
-  17), `render-engine` (`includeDependenciesRecursively: false`, including
+  17, dropping below 300 kB so every non-vendor production JS chunk stays under
+  340 kB with zero circular chunk warnings, Milestone 264), `render-engine` (`includeDependenciesRecursively: false`, including
   `src/platform/reduced-motion.ts` and `src/platform/weather-prefs.ts` so
   `render-engine` never forms a circular chunk dependency with the
   `index`/`game` entry chunk, priority 16),
@@ -1303,8 +1306,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`src/ui/postcard.ts`, styled in `src/ui/sticker.css` and
   `src/ui/touch-controls.css`) displays `.photo-touch-bar`
   (`role="group"`, `aria-label="Photo mode controls"`) in the bottom-right safe
-  area with up to four 44×44 px warm cream (`#fbf6e8`) circular `#47321f`-inked
-  buttons: `.photo-touch-grid` (`aria-label="Toggle framing grid"`,
+  area with up to five 44×44 px warm cream (`#fbf6e8`) circular `#47321f`-inked
+  buttons: `.photo-touch-frame` (`title="Cycle Postcard Stationery Frame"`,
+  `data-frame="classic"|"meadow"|"starlight"|"seaside"`, live-synced
+  `aria-label="Postcard frame: <Label> — tap to switch"` via
+  `subscribePostcardFrame`, shared exported `photoFrameIcon()` framed-postcard
+  + corner-star inline SVG with zero `<text>` nodes in `src/ui/photo-icons.ts`
+  re-exported via `src/ui/postcard.ts`, active swatch tinting for `meadow`,
+  `starlight` midnight-indigo/gold, and `seaside`, calling `onCycleFrame` or
+  `stepPostcardFrame(1)`, Milestone 264), `.photo-touch-grid` (`aria-label="Toggle framing grid"`,
   `aria-pressed`, `.is-on` warm-gold active highlight, shared exported
   `gridIcon()` 3×3 viewfinder inline SVG with zero `<text>` nodes, wired via
   `onGrid` and synced via `setGridActive` on toggle and Photo Mode exit,
@@ -1343,7 +1353,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   haptic and displaying `"Framing grid · On"` / `"Framing grid · Off"` in
   `.photo-toast` (Milestones 243 & 249 / Track E19AA). While Photo Mode is
   active, pressing `F` / `Shift+F` (`KeyF`, mapped to `"frame"` by pure
-  `photoKeyAction` in `src/shell/overlay-gates.ts` strictly inside Photo Mode)
+  `photoKeyAction` in `src/shell/overlay-gates.ts` strictly inside Photo Mode),
+  pressing gamepad `Y` (standard button 3 via `gamepadPhotoFramePressed` and
+  `GamepadInput.consumePhotoAction() === "frame"` in `src/platform/gamepad.ts`
+  and `src/shell/input-shortcuts.ts`, swallowing `"menu"` and clearing taps so
+  Journal never opens while keeping `Y` intact for Journal outside Photo Mode),
+  or tapping `.photo-touch-frame`
   steps forward (`+1`) or backward (`-1`) through 4 hand-inked **Storybook
   Postcard Stationery Frames** persisted in
   `localStorage["cloverhollow-postcard-frame"]` (`POSTCARD_FRAME_KEY`, default

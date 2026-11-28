@@ -315,30 +315,27 @@ export function createInputShortcuts(
       deps.invalidate();
     }
     const ctx = deps.getContext();
-    const swallowPad = (button: "confirm" | "cancel"): void => {
-      deps.swallow(button);
-      deps.gamepad.clearTaps();
+    const swallowPad = (button: "confirm" | "cancel" | "menu"): void => {
+      deps.swallow(button); deps.gamepad.clearTaps();
     };
     const photoAction = deps.gamepad.consumePhotoAction();
     if (photoAction === "toggle") {
-      if (canBattlePeek(ctx)) {
-        deps.setBattlePeek(!deps.getBattlePeekOpen());
-      } else if (canPhotoMode(ctx) && ctx.state.transition === null) {
+      if (canBattlePeek(ctx)) deps.setBattlePeek(!deps.getBattlePeekOpen());
+      else if (canPhotoMode(ctx) && ctx.state.transition === null) {
         deps.setPhotoMode(!ctx.photoMode);
       }
     } else if (photoAction === "snap" && ctx.photoMode && canPhotoMode(ctx)) {
-      swallowPad("confirm");
-      deps.snapPostcard();
+      swallowPad("confirm"); deps.snapPostcard();
     } else if (photoAction === "grid" && ctx.photoMode && canPhotoMode(ctx)) {
       deps.gamepad.clearTaps(); deps.onTogglePhotoGrid?.();
+    } else if (photoAction === "frame" && ctx.photoMode && canPhotoMode(ctx)) {
+      swallowPad("menu");
+      if (deps.onCyclePhotoFrame !== undefined) deps.onCyclePhotoFrame(1);
+      else stepPostcardFrame(1);
+      deps.playChoiceMove(); deps.invalidate();
     } else if (photoAction === "exit") {
-      if (ctx.photoMode) {
-        deps.setPhotoMode(false);
-        swallowPad("cancel");
-      } else if (deps.getBattlePeekOpen()) {
-        deps.setBattlePeek(false);
-        swallowPad("cancel");
-      }
+      if (ctx.photoMode) { deps.setPhotoMode(false); swallowPad("cancel"); }
+      else if (deps.getBattlePeekOpen()) { deps.setBattlePeek(false); swallowPad("cancel"); }
     }
 
     const bumperStep = deps.gamepad.consumeBumperStep();

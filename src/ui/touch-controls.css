@@ -259,6 +259,7 @@
   stroke-width: 1.6;
   stroke-linejoin: round;
 }
+.photo-touch-frame,
 .photo-touch-weather,
 .photo-touch-grid {
   min-width: 44px;
@@ -266,15 +267,89 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .photo-touch-weather[hidden] {
   display: none;
 }
+.photo-touch-frame svg,
 .photo-touch-weather svg,
 .photo-touch-grid svg {
   display: block;
   width: 24px;
   height: 24px;
+}
+.photo-frame-icon-mat {
+  fill: #fffdf7;
+  stroke: #47321f;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+.photo-frame-icon-window {
+  fill: #addbd8;
+  stroke: #47321f;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.photo-frame-icon-line {
+  fill: none;
+  stroke: #47321f;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.photo-frame-icon-star {
+  fill: #ffe175;
+  stroke: #47321f;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.photo-touch-frame[data-frame="meadow"] {
+  background: #e1f2d5;
+  box-shadow:
+    inset 0 0 0 2px #7cb87a,
+    0 4px 0 #47321f28,
+    0 6px 12px #47321f24;
+}
+.photo-touch-frame[data-frame="meadow"] .photo-frame-icon-mat {
+  fill: #edf6e3;
+}
+.photo-touch-frame[data-frame="meadow"] .photo-frame-icon-star {
+  fill: #7cb87a;
+}
+.photo-touch-frame[data-frame="starlight"] {
+  background: #2c2e54;
+  box-shadow:
+    inset 0 0 0 2px #f5d87e,
+    0 4px 0 #47321f28,
+    0 6px 12px #47321f24;
+}
+.photo-touch-frame[data-frame="starlight"] .photo-frame-icon-mat {
+  fill: #3b3e70;
+  stroke: #f5d87e;
+}
+.photo-touch-frame[data-frame="starlight"] .photo-frame-icon-window {
+  fill: #5e66a8;
+  stroke: #f5d87e;
+}
+.photo-touch-frame[data-frame="starlight"] .photo-frame-icon-line {
+  stroke: #f5d87e;
+}
+.photo-touch-frame[data-frame="starlight"] .photo-frame-icon-star {
+  fill: #f5d87e;
+  stroke: #fff8e4;
+}
+.photo-touch-frame[data-frame="seaside"] {
+  background: #d8f1fa;
+  box-shadow:
+    inset 0 0 0 2px #e89886,
+    0 4px 0 #47321f28,
+    0 6px 12px #47321f24;
+}
+.photo-touch-frame[data-frame="seaside"] .photo-frame-icon-mat {
+  fill: #e6f5fa;
+}
+.photo-touch-frame[data-frame="seaside"] .photo-frame-icon-star {
+  fill: #e89886;
 }
 .photo-grid-icon-frame {
   fill: #fffdf7;
@@ -321,22 +396,26 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .touch-button,
+  .photo-touch-frame,
   .photo-touch-weather,
   .photo-touch-grid {
     transition: none;
   }
   .touch-button:active,
+  .photo-touch-frame:active,
   .photo-touch-weather:active,
   .photo-touch-grid:active {
     transform: none;
   }
 }
 :root[data-reduced-motion="on"] .touch-button,
+:root[data-reduced-motion="on"] .photo-touch-frame,
 :root[data-reduced-motion="on"] .photo-touch-weather,
 :root[data-reduced-motion="on"] .photo-touch-grid {
   transition: none;
 }
 :root[data-reduced-motion="on"] .touch-button:active,
+:root[data-reduced-motion="on"] .photo-touch-frame:active,
 :root[data-reduced-motion="on"] .photo-touch-weather:active,
 :root[data-reduced-motion="on"] .photo-touch-grid:active {
   transform: none;

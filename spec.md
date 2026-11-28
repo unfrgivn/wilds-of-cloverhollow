@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 291)
+Last updated: 2026-11-28 (Milestone 292)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5851,28 +5851,39 @@ trunks keep its two exits.
       `src/ui/battle-checks.ts`, Milestone 218 / Track E19K), keeping keyboard
       and touch copy byte-identical while replacing `"Confirm"` / `"confirm"`
       with `"A"` on gamepad.
-  - **Die-cut Battle Skill Tray (`src/ui/battle-skills.ts`, `src/ui/battle.css`):**
-    replaces `.battle-commands` when `battle.skillMenu` is active, showing a
-    `<ACTOR>'S SKILLS` header tab (`role="listbox"`, `.battle-skill-title` with
-    `aria-live="polite"` and `aria-atomic="true"` matching `.battle-turn-header`
-    and `.battle-treat-title`, Milestone 291 / Track E19AS), one `>= 44 px`
-    option row per learned skill plus `Back` (each carrying a descriptive
-    `aria-label` built by pure `formatSkillOptionLabel(item)` announcing kind,
-    non-redundant cost/detail, feeling match or unavailable reason, and
-    description, or `"Back to battle commands"` on `Back`), warm-amber `Attack`
-    / periwinkle `Spell` kind pills (`data-kind`), matching critter feeling icon
-    badges, MP cost or `Free` / `Resting Nt` chips, dashed disabled styling when
-    MP is insufficient or resting, `:focus-visible` keyboard focus rings on both
+  - **Die-cut Battle Skill Tray (`src/ui/battle-skills.ts`, `src/ui/battle.css`,
+    `src/ui/battle-skill-polish.css`):** replaces `.battle-commands` when
+    `battle.skillMenu` is active, showing a `<ACTOR>'S SKILLS` header tab
+    (`role="listbox"`, `.battle-skill-title` with `aria-live="polite"` and
+    `aria-atomic="true"`, Milestone 291 / Track E19AS) paired with a crisp
+    `22 px` circular painted actor portrait medallion
+    (`.battle-skill-actor-medallion`, `"determined"` expression via
+    `createPortraitMedallion` / `preloadPortraitMedallions` for
+    `fae`/`maddie`/`sue`/`jordan`, Milestone 292), one `>= 44 px` option row
+    per learned skill plus `Back` (each carrying a descriptive `aria-label`
+    built by pure `formatSkillOptionLabel(item)` announcing kind, non-redundant
+    cost/detail, feeling match or unavailable reason, and description, or
+    `"Back to battle commands"` on `Back`), warm-amber `Attack` / periwinkle
+    `Spell` kind pills (`data-kind`), matching critter feeling icon badges, MP
+    cost or `Free` / `Resting Nt` chips, dashed disabled styling when MP is
+    insufficient or resting, `:focus-visible` keyboard focus rings on both
     `.battle-skill-item` and `.battle-treat-item` (`3px solid #6b9e56`,
-    `outline-offset: 2px`), and live `.sticker-subtitle` preview text
-    (`skillTrayPreview`, appending `Needs N MP` or `Resting (Nt)` when disabled,
-    or `Matches <Feeling>!` when answering an active feeling). Command button
-    icons (`commandIcon`) live solely in `src/ui/battle-skills.ts` (dead
-    duplicate `battleCommandIcon` removed from `src/ui/icons.ts` in Milestone
-    291 / Track E19AS). Width (`266 px` on `< 1000 px` phone viewports,
-    `268 px` on desktop) stays clear of `.sticker-dialogue` (`right: 300 px`),
-    `.battle-energy`, `.battle-calm`, and `.battle-foes` across both `1280×720`
-    and `874×402`.
+    `outline-offset: 2px`), desktop `@media (hover: hover) and (pointer: fine)`
+    hover lift on unselected enabled items, a polite VoiceOver live-region
+    detail strip (`.battle-skill-detail`, `role="status"`, `aria-live="polite"`,
+    `aria-atomic="true"`, compact visible footer on desktop and sr-only under
+    `max-height: 500px` for zero phone height inflation, Milestone 292), full
+    Reduced-Motion parity (`prefers-reduced-motion: reduce` and
+    `:root[data-reduced-motion="on"]` disabling transitions and flattening
+    `[aria-selected="true"]` transform to `none`, Milestone 292), and live
+    `.sticker-subtitle` preview text (`skillTrayPreview`, appending
+    `Needs N MP` or `Resting (Nt)` when disabled, or `Matches <Feeling>!` when
+    answering an active feeling). Command button icons (`commandIcon`) live
+    solely in `src/ui/battle-skills.ts` (dead duplicate `battleCommandIcon`
+    removed from `src/ui/icons.ts` in Milestone 291 / Track E19AS). Width
+    (`266 px` on `< 1000 px` phone viewports, `268 px` on desktop) stays clear
+    of `.sticker-dialogue` (`right: 300 px`), `.battle-energy`, `.battle-calm`,
+    and `.battle-foes` across both `1280×720` and `874×402`.
 
 ### 8.2 Arcade games (Milestones 44 to 46, and 59) and the clubhouse microwave (52)
 - The claw machine, skee-ball, Boop-a-Mole, and Comet Cruise, once Mr. Pip
@@ -6869,6 +6880,31 @@ trunks keep its two exits.
   M133 paper foley, Reduced Motion & Safari/iOS tap hygiene, and
   `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures and focus
   directly to `.journal-chronicle-btn`.
+- **Interactive Party Skill Book Modal** (Milestone 289): pure zero-DOM/Pixi/I/O
+  `evaluatePartySkillBook(world, state)` (`src/core/skills.ts`) projects all 16
+  staggered learnable Attacks & Spells across the 4 canonical fighters (`fae`,
+  `maddie`, `sue`, `jordan`, levels 3–11, `SkillBookEntry`, `SkillBookActor`,
+  `PartySkillBookSummary`), tracking `joined`, current `level`, `learnedCount`,
+  `totalCount`, per-skill `learned` (`joined && level >= unlockLevel`), `mpCost`,
+  `scope`, `checkKind`, and `summary`, wired lazily inside `buildJournalView`
+  (`src/shell/journal-view-model.ts`) onto `JournalFieldNoteSource.skillBook`
+  (`src/ui/journal-field-note-data.ts`). Rendered by the hand-inked storybook
+  **Party Skill Book** modal (`src/ui/journal-skill-book.{ts,css}`, composed into
+  `src/ui/journal-field-note.ts`), launched from `.journal-skill-book-btn`
+  (`"✨ Skills"` / `"✨ Skills · N/16"`, `:root[data-touch="on"] min-height: 44px`)
+  in the Field Treasures header; features a hand-inked `#47321f` star-spellbook
+  SVG header emblem (zero `<text>` nodes), `N/16 Learned` / golden
+  `★ 16/16 MASTERED!` count pill (`aria-live="polite"`), 4 character tabs with
+  `26 px` (`22 px` phone) circular painted watercolor portrait medallions
+  (`createPortraitMedallion`, `happy` when joined / `neutral` when unjoined,
+  `Lv N · K/4` or `"Not joined"`, `aria-pressed`, `>= 44 px` touch parity), a
+  2×2 skill cards grid (`role="list"`/`role="listitem"`) separating learned moves
+  (warm cream/sky felt with `#f2b35e` Attack / `#8cb8f5` Spell left stripe, `★`,
+  `Lv N`, kind/MP/scope/check pills) from upcoming locks (dashed parchment with
+  `Unlocks at Lv N` or `Join party to unlock`), full keyboard/gamepad nav
+  (`[`, `]`, `Arrow`, `Home`/`End`, `PageUp`/`PageDown`, `Escape`/`X`/`B`/backdrop/`×`
+  restoring Field Treasures & focus directly to `.journal-skill-book-btn`), M133
+  paper foley, Reduced Motion & Safari/iOS `-webkit-touch-callout: none` parity.
 - A chunky four-step sound volume slider sits beside the `♪ on/off` pill and
   fits the heading row at 874x402, including with `♪ off` and 999 coins. At
   narrow widths, the supplies wrap beneath NOTES so every control remains

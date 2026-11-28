@@ -7,6 +7,7 @@ import type {
   CritterFieldNote, JournalKeepsake, KeepsakeId, StarGemEntry,
 } from "../core/journal";
 import type { StoryChronicleSummary } from "../core/story-chronicle";
+import type { PartySkillBookSummary } from "../core/skills";
 import type { TreasuresSummary } from "../core/treasures";
 
 export type InspectedJournalItem = {
@@ -54,6 +55,7 @@ export type JournalFieldNoteSource = {
   starGems?: readonly StarGemEntry[];
   treasures?: TreasuresSummary;
   chronicle?: StoryChronicleSummary;
+  skillBook?: PartySkillBookSummary;
   heartToHearts?: HeartToHeartSummary;
   heartToHeartsCompleted?: number;
   encoreSummary?: JournalEncoreSummary;

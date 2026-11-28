@@ -36,6 +36,7 @@ import {
   evaluateMeritRibbons,
 } from "../core/ribbons";
 import { evaluateStoryChronicle, type StoryChronicleSummary } from "../core/story-chronicle";
+import { evaluatePartySkillBook, type PartySkillBookSummary } from "../core/skills";
 import type { AudioLevel } from "../platform/audio-settings";
 import type { MinigameRecords } from "../platform/minigame-records";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
@@ -171,6 +172,7 @@ export function buildJournalView(
   params: JournalViewParams,
 ): JournalView & {
   chronicle?: StoryChronicleSummary;
+  skillBook?: PartySkillBookSummary;
   heartToHearts?: HeartToHeartSummary;
   encoreSummary?: JournalEncoreSummary;
   encoreTrophies?: number;
@@ -274,6 +276,7 @@ export function buildJournalView(
     reducedMotion: params.reducedMotion,
     treasures: open ? treasuresSummary(world, state) : undefined,
     chronicle: open ? evaluateStoryChronicle(world, state) : undefined,
+    skillBook: open ? evaluatePartySkillBook(world, state) : undefined,
     heartToHearts: open ? heartToHeartSummary(world, state) : undefined,
     encoreSummary: open ? encoreJournalSummary(world, state) : undefined,
     encoreTrophies: open ? countEncoreTrophies(state.encore) : 0,

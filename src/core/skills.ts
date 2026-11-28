@@ -266,3 +266,74 @@ export function memberSkillsInfo(
     : { label: upcoming.label, kind: upcoming.kind, unlockLevel: upcoming.unlockLevel };
   return { learned, next };
 }
+
+export type SkillBookActorId = "fae" | "maddie" | "sue" | "jordan";
+
+export type SkillBookEntry = {
+  id: SkillId;
+  label: string;
+  kind: SkillKind;
+  role: SkillRole;
+  unlockLevel: number;
+  mpCost: number;
+  scope: SkillScope;
+  summary: string;
+  learned: boolean;
+  checkKind?: SkillCheckSpec["kind"] | null;
+  rest?: number;
+};
+
+export type SkillBookActor = {
+  id: SkillBookActorId;
+  name: string;
+  joined: boolean;
+  level: number;
+  learnedCount: number;
+  totalCount: number;
+  skills: readonly SkillBookEntry[];
+};
+
+export type PartySkillBookSummary = {
+  learnedTotal: number;
+  totalSkills: number;
+  actors: readonly SkillBookActor[];
+};
+
+const SKILL_BOOK_ACTORS: readonly { id: SkillBookActorId; fallbackName: string }[] = [
+  { id: "fae", fallbackName: "Fae" },
+  { id: "maddie", fallbackName: "Maddie" },
+  { id: "sue", fallbackName: "Sue" },
+  { id: "jordan", fallbackName: "Jordan" },
+];
+
+/** Evaluates all 16 staggered learnable party skills across Fae, Maddie, Sue, and Jordan. */
+export function evaluatePartySkillBook(
+  world: Pick<World, "skills" | "levels" | "party">,
+  state: Pick<State, "xp" | "party">,
+): PartySkillBookSummary {
+  let learnedTotal = 0;
+  let totalSkills = 0;
+  const actors: SkillBookActor[] = SKILL_BOOK_ACTORS.map(({ id, fallbackName }) => {
+    const joined = id === "fae" || state.party.some((member) => member.id === id);
+    const level = actorLevelInState(world, state, id);
+    const name = id === "fae" ? fallbackName : (world.party[id]?.name ?? fallbackName);
+    const skills: SkillBookEntry[] = skillsForActor(world, id).map((skill) => ({
+      id: skill.id,
+      label: skill.label,
+      kind: skill.kind,
+      role: skill.role,
+      unlockLevel: skill.unlockLevel,
+      mpCost: skill.mpCost,
+      scope: skill.targetScope,
+      summary: skill.summary,
+      learned: joined && level >= skill.unlockLevel,
+      checkKind: skill.check?.kind ?? null,
+      rest: skill.rest,
+    }));
+    const learnedCount = skills.filter((entry) => entry.learned).length;
+    learnedTotal += learnedCount;
+    totalSkills += skills.length;
+    return { id, name, joined, level, learnedCount, totalCount: skills.length, skills };
+  });
+  return { learnedTotal, totalSkills, actors };
+}

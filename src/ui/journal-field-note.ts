@@ -19,6 +19,7 @@ import {
   activateOverlayButton, scrollOverlayContainer, stepOverlayFocus,
 } from "./journal-overlay-nav";
 import { createJournalRibbonsShowcase } from "./journal-ribbons";
+import { createJournalSkillBook } from "./journal-skill-book";
 import { createJournalTreasuresCard } from "./journal-treasures-card";
 import { createJournalWeatherAlmanac } from "./journal-weather";
 import type { JukeboxTrack } from "../core/music";
@@ -156,11 +157,11 @@ export function createJournalFieldOverlays(options?: {
   };
 
   const PEER_KEYS = [
-    "chronicle", "jukebox", "encore", "hearts", "weather", "ribbons", "postcards", "pins",
+    "chronicle", "skills", "jukebox", "encore", "hearts", "weather", "ribbons", "postcards", "pins",
   ] as const;
   type TreasuresPeer = (typeof PEER_KEYS)[number];
   const returnToTreasures: Record<TreasuresPeer, boolean> = {
-    chronicle: false, weather: false, ribbons: false, hearts: false,
+    chronicle: false, skills: false, weather: false, ribbons: false, hearts: false,
     encore: false, jukebox: false, postcards: false, pins: false,
   };
   const treasures = createJournalTreasuresCard({ onVisibilityChange: () => syncVisibility() });
@@ -173,8 +174,7 @@ export function createJournalFieldOverlays(options?: {
     if (keep === "gems" || keep === undefined) treasures.clear();
     if (keep !== "gems") gemsLedger.clear();
     for (const key of PEER_KEYS) {
-      if (keep === key) continue;
-      returnToTreasures[key] = false; peerModals[key].clear();
+      if (keep !== key) { returnToTreasures[key] = false; peerModals[key].clear(); }
     }
   };
   const peerHooks = (key: TreasuresPeer) => ({
@@ -206,20 +206,22 @@ export function createJournalFieldOverlays(options?: {
   const chronicle = createJournalChronicle({
     ...peerHooks("chronicle"), onTabChange: options?.onJukeboxFilter,
   });
+  const skillBook = createJournalSkillBook({ ...peerHooks("skills"), onStep: options?.onStep });
   const peerModals = {
-    chronicle, weather: weatherAlmanac, ribbons: ribbonsShowcase, hearts: heartsAlbum,
-    encore: encoreCase, jukebox: jukeboxAlbum, postcards: postcardsAlbum, pins: badgesShowcase,
+    chronicle, skills: skillBook, weather: weatherAlmanac, ribbons: ribbonsShowcase,
+    hearts: heartsAlbum, encore: encoreCase, jukebox: jukeboxAlbum, postcards: postcardsAlbum,
+    pins: badgesShowcase,
   };
   treasures.titleWrap.append(
     ribbonsShowcase.treasuresBtn, weatherAlmanac.treasuresBtn, heartsAlbum.treasuresBtn,
     encoreCase.treasuresBtn, jukeboxAlbum.treasuresBtn, postcardsAlbum.treasuresBtn,
-    chronicle.treasuresBtn, badgesShowcase.treasuresBtn,
+    chronicle.treasuresBtn, skillBook.treasuresBtn, badgesShowcase.treasuresBtn,
   );
   const gemsLedger = createJournalGemsLedger({
     onBeforeOpen: () => clearPeers("gems"), onVisibilityChange: () => syncVisibility(),
   });
   const childModals = [
-    chronicle, badgesShowcase, postcardsAlbum, jukeboxAlbum, encoreCase, heartsAlbum,
+    chronicle, skillBook, badgesShowcase, postcardsAlbum, jukeboxAlbum, encoreCase, heartsAlbum,
     weatherAlmanac, ribbonsShowcase, gemsLedger,
   ] as const;
   const hasOpen = (): boolean =>
@@ -347,34 +349,26 @@ export function createJournalFieldOverlays(options?: {
   fieldBackdrop.addEventListener("click", (e) => {
     if (e.target === fieldBackdrop) closeFieldNote();
   });
-  for (const [pair, open] of [
-    [ribbonsShowcase, openRibbons], [badgesShowcase, openPins],
-  ] as const) {
-    pair.treasuresBtn.addEventListener("click", () => open(latestView, pair.treasuresBtn));
-    pair.banner.addEventListener("click", () => open(latestView, pair.banner));
+  for (const [p, open] of [[ribbonsShowcase, openRibbons], [badgesShowcase, openPins]] as const) {
+    p.treasuresBtn.addEventListener("click", () => open(latestView, p.treasuresBtn));
+    p.banner.addEventListener("click", () => open(latestView, p.banner));
   }
-  const openPeer = (key: TreasuresPeer, overlay: HTMLElement, launch: () => void): void => {
-    attachOverlay(overlay); returnToTreasures[key] = treasures.isOpen();
-    if (treasures.isOpen()) treasures.setCovered(true);
-    launch();
-  };
-  weatherAlmanac.treasuresBtn.addEventListener("click", () => openPeer(
-    "weather", weatherAlmanac.overlay, () => weatherAlmanac.open(weatherAlmanac.treasuresBtn)));
-  heartsAlbum.treasuresBtn.addEventListener("click", () => openPeer(
-    "hearts", heartsAlbum.overlay,
-    () => heartsAlbum.open(latestView?.heartToHearts, heartsAlbum.treasuresBtn)));
-  encoreCase.treasuresBtn.addEventListener("click", () => openPeer(
-    "encore", encoreCase.overlay,
-    () => encoreCase.open(latestView?.encoreSummary, encoreCase.treasuresBtn)));
-  jukeboxAlbum.treasuresBtn.addEventListener("click", () => openPeer(
-    "jukebox", jukeboxAlbum.overlay,
-    () => jukeboxAlbum.open(latestView, jukeboxAlbum.treasuresBtn)));
-  postcardsAlbum.treasuresBtn.addEventListener("click", () => openPeer(
-    "postcards", postcardsAlbum.overlay,
-    () => postcardsAlbum.open(postcardsAlbum.treasuresBtn)));
-  chronicle.treasuresBtn.addEventListener("click", () => openPeer(
-    "chronicle", chronicle.overlay,
-    () => chronicle.open(latestView?.chronicle, chronicle.treasuresBtn)));
+  for (const [key, launch] of [
+    ["weather", (b: HTMLButtonElement) => weatherAlmanac.open(b)],
+    ["hearts", (b: HTMLButtonElement) => heartsAlbum.open(latestView?.heartToHearts, b)],
+    ["encore", (b: HTMLButtonElement) => encoreCase.open(latestView?.encoreSummary, b)],
+    ["jukebox", (b: HTMLButtonElement) => jukeboxAlbum.open(latestView, b)],
+    ["postcards", (b: HTMLButtonElement) => postcardsAlbum.open(b)],
+    ["chronicle", (b: HTMLButtonElement) => chronicle.open(latestView?.chronicle, b)],
+    ["skills", (b: HTMLButtonElement) => skillBook.open(latestView?.skillBook, b)],
+  ] as const) {
+    const peer = peerModals[key];
+    peer.treasuresBtn.addEventListener("click", () => {
+      attachOverlay(peer.overlay); returnToTreasures[key] = treasures.isOpen();
+      if (treasures.isOpen()) treasures.setCovered(true);
+      launch(peer.treasuresBtn);
+    });
+  }
 
   const closeAll = (): void => { clearPeers(); lastNotifiedOpen = false; };
   const topOverlay = (): HTMLElement | null =>
@@ -415,10 +409,10 @@ export function createJournalFieldOverlays(options?: {
     openRibbons, openPins, syncFieldNote, syncTreasures,
     syncGems: (view) => gemsLedger.sync(view.starGems), syncRibbons, syncPins,
     syncAll: (view, ribbonsAnchor) => {
-      syncFieldNote(view); syncTreasures(view);
-      gemsLedger.sync(view.starGems); syncRibbons(view, ribbonsAnchor);
-      heartsAlbum.sync(view.heartToHearts); encoreCase.sync(view.encoreSummary);
-      jukeboxAlbum.sync(view); postcardsAlbum.sync(); chronicle.sync(view.chronicle);
+      syncFieldNote(view); syncTreasures(view); gemsLedger.sync(view.starGems);
+      syncRibbons(view, ribbonsAnchor); heartsAlbum.sync(view.heartToHearts);
+      encoreCase.sync(view.encoreSummary); jukeboxAlbum.sync(view); postcardsAlbum.sync();
+      chronicle.sync(view.chronicle); skillBook.sync(view.skillBook);
       syncPins(view, ribbonsShowcase.banner.isConnected ? ribbonsShowcase.banner : ribbonsAnchor);
     },
     stepFieldNote,

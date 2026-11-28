@@ -11684,6 +11684,45 @@ every remaining dimension to ship-ready storybook craft:
 - **Gates:** Full `just check` (ink, typecheck, unit, all 77 recorded + 9
   headless sims, qa:check, purity, lint), `just build`, and Chromium/WebKit e2e.
 
+## Milestone 274: Playground & Spatial-Puzzle Confirm-Isolation Fix (`isOverworldConfirm`), Mouse Tap-to-Ride/Puzzle Parity (`hasOverworldTapAction`), & Phone Playground / Vista Binoculars Chrome Hygiene (`data-playground` / `data-vista`) (Elevation Track E19AK) **Status:** ✅ Completed (2026-11-28)
+- Closes three shell/UI integration gaps around Track E5/E26 playground rides,
+  spatial puzzles, and panoramic vistas with zero `src/core` edits, zero
+  save-format or replay-hash shifts, and zero resting visual baseline diffs:
+  - **Confirm-Isolation Fix (`src/shell/overworld-feedback.ts`):** Guards
+    `isOverworldConfirm` with `cutscene === undefined`,
+    `playground?.active === undefined`, `puzzleArea?.fluteWheel === undefined`,
+    `previous.puzzles === next.puzzles`, and
+    `previous.puzzleArea === next.puzzleArea` so hopping onto a Swing/Slide/
+    Seesaw, pumping a Swing, digging in a Sandbox, peering into Vista
+    Binoculars, or rotating/holding/playing a Spatial Puzzle never triggers an
+    accidental companion pet, bench sit, or pebble skip on the same tick.
+  - **Mouse Tap-to-Ride/Puzzle Parity (`src/shell/overworld-feedback.ts`,
+    `src/shell/feedback.ts`, `src/main.ts`):** Exports pure
+    `hasOverworldTapAction(world, state, isResting)` (re-exported identically
+    from `src/shell/feedback.ts`) covering resting, active playground rides,
+    interactables, spatial puzzles, playground props, rest spots, pettable
+    companions, pebble-skip spots, and sanctuary critters, simplifying
+    `onTapNearPlayer` in `src/main.ts` and removing unused render helper
+    imports (`src/main.ts < 880` lines).
+  - **Phone Playground & Panoramic Vista Chrome Hygiene
+    (`src/shell/shell-bindings.ts`, `src/main.ts`,
+    `src/ui/{touch-controls,overworld-vitals,qa,npc-chatter}.css`):** Extends
+    `OpenFlagName` with `"playground"` and `"vista"`, synced every render in
+    `src/main.ts`; hides `.touch-lantern`, `.touch-flute`, `.touch-lasso`,
+    `.touch-dash`, `.touch-stick`, and `.touch-menu` under
+    `:root[data-playground="open"]` (keeping `.touch-confirm` & `.touch-cancel`
+    active) and hides `.overworld-vitals` / `.overworld-heal-toast` (15-of-15
+    overlay suppression), `.qa-touch-trigger:not([hidden])`, and `.npc-chatter`
+    under `:root[data-vista="open"]`.
+- Evidence: `tests/unit/milestone-274.test.ts` and
+  `tests/e2e/milestone-274.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-274`, `270`,
+  `269`, `250`, `244`, `188`, `174`, `140`, `198`, `259`), `bun run sim` (all
+  77 recorded + 9 headless sims with zero hash shifts), `qa:check` (23 packs),
+  `purity`, `lint`, `just build` (every non-vendor chunk `< 360 kB`), and
+  Chromium & WebKit e2e tests (`milestone-274`, `milestone-270`,
+  `e26-playground-puzzles`, `milestone-213`, `milestone-127`).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

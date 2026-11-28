@@ -1,4 +1,7 @@
-import { targetInteractable, type JukeboxTrack, type State, type World } from "../core";
+import {
+  targetInteractable, targetPlaygroundProp, targetPuzzleAction,
+  type JukeboxTrack, type State, type World,
+} from "../core";
 import { evaluateMeritRibbons, newlyEarnedRibbons, type MeritRibbonSummary } from "../core/ribbons";
 import { weatherForArea, type CozyWeatherKind, type CozyWeatherMode } from "../core/weather";
 import type { CompanionAudioEffect } from "../platform/audio";
@@ -33,21 +36,35 @@ export function isOverworldConfirm(
   next: State,
 ): boolean {
   return (
-    confirmEdge &&
-    !dismissedLevelUp &&
-    previous.dialogue === null &&
-    previous.battle === null &&
-    previous.arcade === null &&
-    !previous.journalOpen &&
-    previous.transition === null &&
-    previous.finale === null &&
-    next.dialogue === null &&
-    next.battle === null &&
-    next.arcade === null &&
-    !next.journalOpen &&
-    next.transition === null &&
-    next.finale === null &&
-    previous.area === next.area
+    confirmEdge && !dismissedLevelUp && previous.area === next.area &&
+    previous.dialogue === null && previous.battle === null && previous.arcade === null &&
+    !previous.journalOpen && previous.transition === null && previous.finale === null &&
+    previous.cutscene === undefined && previous.playground?.active === undefined &&
+    previous.puzzleArea?.fluteWheel === undefined &&
+    next.dialogue === null && next.battle === null && next.arcade === null &&
+    !next.journalOpen && next.transition === null && next.finale === null &&
+    next.cutscene === undefined && next.playground?.active === undefined &&
+    next.puzzleArea?.fluteWheel === undefined &&
+    previous.puzzles === next.puzzles && previous.puzzleArea === next.puzzleArea
+  );
+}
+
+/** True when tapping near Fae in the overworld has a live confirm action. */
+export function hasOverworldTapAction(
+  world: World,
+  state: State,
+  isResting: boolean,
+): boolean {
+  return (
+    isResting ||
+    state.playground?.active !== undefined ||
+    targetInteractable(world, state) !== undefined ||
+    targetPuzzleAction(world, state) !== undefined ||
+    targetPlaygroundProp(world, state) !== undefined ||
+    findRestSpot(world, state) !== null ||
+    findPettableCompanion(world, state) !== null ||
+    findPebbleSkipSpot(world, state) !== null ||
+    findNearbySanctuaryCritter(world, state) !== null
   );
 }
 
@@ -81,11 +98,7 @@ export function createAreaBannerTracker(duration = 150): AreaBannerTracker {
   let startTick = -1;
   let pendingFade = false;
 
-  const clear = (): void => {
-    area = null;
-    startTick = -1;
-    pendingFade = false;
-  };
+  const clear = (): void => { area = null; startTick = -1; pendingFade = false; };
 
   return {
     clear,
@@ -99,10 +112,8 @@ export function createAreaBannerTracker(duration = 150): AreaBannerTracker {
           clear();
         }
       } else if (
-        previous.transition !== null &&
-        next.transition === null &&
-        pendingFade &&
-        area === next.area
+        previous.transition !== null && next.transition === null &&
+        pendingFade && area === next.area
       ) {
         startTick = next.tick;
         pendingFade = false;
@@ -110,24 +121,16 @@ export function createAreaBannerTracker(duration = 150): AreaBannerTracker {
     },
     view: (world, state, eligible, qaOffset, context) => {
       if (startTick >= 0 && state.tick < startTick) clear();
-      const info =
-        area !== null && area === state.area && !pendingFade
-          ? areaBannerInfo(world, state.area, context)
-          : null;
+      const info = area !== null && area === state.area && !pendingFade
+        ? areaBannerInfo(world, state.area, context)
+        : null;
       const elapsed = startTick >= 0 ? state.tick - startTick : -1;
       if (elapsed >= duration) clear();
       const visible =
-        eligible &&
-        info !== null &&
-        elapsed >= 0 &&
-        elapsed < duration &&
-        state.area !== "harness" &&
-        state.dialogue === null &&
-        state.battle === null &&
-        state.arcade === null &&
-        !state.journalOpen &&
-        state.finale === null &&
-        state.transition === null;
+        eligible && info !== null && elapsed >= 0 && elapsed < duration &&
+        state.area !== "harness" && state.dialogue === null && state.battle === null &&
+        state.arcade === null && !state.journalOpen &&
+        state.finale === null && state.transition === null;
       return {
         visible,
         title: info?.title ?? "",
@@ -380,35 +383,20 @@ export function createRibbonCelebrationSync(
       const taco = records.taco ?? 0;
       if (
         lastSnapshot !== null &&
-        lastSnapshot.stickers === state.stickers &&
-        lastSnapshot.prizes === state.prizes &&
-        lastSnapshot.caughtFish === state.caughtFish &&
-        lastSnapshot.ink === state.ink &&
-        lastSnapshot.party === state.party &&
-        lastSnapshot.encore === state.encore &&
-        lastSnapshot.decor === state.decor &&
-        lastSnapshot.puzzles === state.puzzles &&
+        lastSnapshot.stickers === state.stickers && lastSnapshot.prizes === state.prizes &&
+        lastSnapshot.caughtFish === state.caughtFish && lastSnapshot.ink === state.ink &&
+        lastSnapshot.party === state.party && lastSnapshot.encore === state.encore &&
+        lastSnapshot.decor === state.decor && lastSnapshot.puzzles === state.puzzles &&
         lastSnapshot.taco === taco
-      ) {
-        return;
-      }
+      ) return;
       const nextSummary = evaluateMeritRibbons(world, state, records);
       const earned = newlyEarnedRibbons(lastSummary, nextSummary);
-      if (earned.length > 0) {
-        toast.enqueue(earned);
-        onEarned();
-      }
+      if (earned.length > 0) { toast.enqueue(earned); onEarned(); }
       lastSummary = nextSummary;
       lastSnapshot = {
-        stickers: state.stickers,
-        prizes: state.prizes,
-        caughtFish: state.caughtFish,
-        ink: state.ink,
-        party: state.party,
-        encore: state.encore,
-        decor: state.decor,
-        puzzles: state.puzzles,
-        taco,
+        stickers: state.stickers, prizes: state.prizes, caughtFish: state.caughtFish,
+        ink: state.ink, party: state.party, encore: state.encore,
+        decor: state.decor, puzzles: state.puzzles, taco,
       };
     },
   };

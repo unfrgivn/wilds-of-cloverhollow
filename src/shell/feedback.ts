@@ -35,6 +35,7 @@ export {
   createRibbonCelebrationSync,
   createToolEventChimeSync,
   deliverAreaPostcard,
+  hasOverworldTapAction,
   isOverworldConfirm,
   performOverworldConfirm,
   petEffectForCompanion,

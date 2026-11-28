@@ -35,8 +35,9 @@ import {
 import {
   buildSoundContext, collectLevelUpNotices, createAreaBannerTracker, createJournalNotesCache,
   createNpcChatterSync, createRibbonCelebrationSync, createToolEventChimeSync,
-  didSwitchBattleTarget, hapticForTick, isOverworldConfirm, performOverworldConfirm,
-  resolveArcadeOutcome, resolveAreaBannerContext, resolveSoundtrack, shouldClearRest,
+  didSwitchBattleTarget, hapticForTick, hasOverworldTapAction, isOverworldConfirm,
+  performOverworldConfirm, resolveArcadeOutcome, resolveAreaBannerContext, resolveSoundtrack,
+  shouldClearRest,
 } from "./shell/feedback";
 import { buildSpeciesXp, createSaveSession } from "./shell/save-storage";
 import { createSaveSlotManager } from "./shell/save-slots";
@@ -45,11 +46,7 @@ import { getHomeRecordTrack, subscribeHomeRecord } from "./platform/home-record-
 import { getPinnedPostcardId, subscribePostcardAlbum } from "./platform/postcard-album";
 import { getCozyWeatherMode, subscribeCozyWeather } from "./platform/weather-prefs";
 import { createHaptics } from "./platform/haptics";
-import { findPettableCompanion, findRestSpot } from "./render/companions";
-import {
-  findNearbySanctuaryCritter, findPebbleSkipSpot, findSanctuaryCritterByKnot,
-  shopBellForAreaEntry,
-} from "./render/micro-delights";
+import { findSanctuaryCritterByKnot, shopBellForAreaEntry } from "./render/micro-delights";
 import { createGameSettings } from "./platform/game-settings";
 import { isReducedMotionActive } from "./platform/reduced-motion";
 import { createMinigameRecords } from "./platform/minigame-records";
@@ -404,10 +401,7 @@ async function boot(): Promise<void> {
     playerScreen: () => view.playerScreenPoint(state), playerWorld: () => state.player,
     onMove: (dir) => touch.setPointerArrow(dir.x === 0 && dir.y === 0 ? null : dir),
     onTapNearPlayer: () => {
-      if (view.isResting() || findRestSpot(content.world, state) !== null ||
-          findPettableCompanion(content.world, state) !== null ||
-          findPebbleSkipSpot(content.world, state) !== null ||
-          findNearbySanctuaryCritter(content.world, state) !== null) touch.tapButton("confirm");
+      if (hasOverworldTapAction(content.world, state, view.isResting())) touch.tapButton("confirm");
     },
     onTapGround: (screenPoint) => {
       const worldPoint = view.screenToWorldPoint(screenPoint);
@@ -579,7 +573,10 @@ async function boot(): Promise<void> {
     syncOpenFlag("talk", battle?.talk !== null && battle?.talk !== undefined);
     syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen());
     syncOpenFlag("workbench", clubhouseHub.workbench.isOpen());
-    syncOpenFlag("fluteWheel", fluteWheelView.visible); defeat.render();
+    syncOpenFlag("fluteWheel", fluteWheelView.visible);
+    syncOpenFlag("playground", state.playground?.active !== undefined);
+    syncOpenFlag("vista", state.playground?.active?.kind === "binoculars");
+    defeat.render();
     const checkKind = state.battle?.phase === "check" ? state.battle.check?.kind : undefined;
     if (checkKind !== undefined) document.documentElement.dataset.check = checkKind;
     else delete document.documentElement.dataset.check;

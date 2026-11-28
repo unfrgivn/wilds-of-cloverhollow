@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 266)
+Last updated: 2026-11-28 (Milestone 267)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -178,8 +178,20 @@ ios/            Capacitor iOS project (from Milestone 4).
   text-reveal utilities, re-exported identically through `src/core/battle-view.ts`
   to keep `src/core/battle-view.ts` `< 580` lines), `src/core/battle-view.ts`
   for pure read-only battle view projection and battle scoring/resolution
-  helpers, `src/core/battle.ts` for the turn-based calm-down battle state
-  machine and treat inventory mutations, re-exporting all public battle views, `src/core/cutscene.ts` for the pure 60 Hz deterministic cutscene and
+  helpers, `src/core/battle-formations-data.ts` (Milestone 267 / Track E19AH,
+  pure zero-cycle extraction of the 25-entry `BIOME_FORMATIONS` catalog,
+  formation lookups, foe targeting, skill/flute foe calm math, reward summaries,
+  and `buildFormationBattle`, re-exported identically through
+  `src/core/battle-formations.ts` so `src/core/battle-formations.ts` stays
+  `< 500` lines), `src/core/battle-resolve.ts` (Milestone 267 / Track E19AH,
+  pure zero-cycle extraction of `CALM_HOOK`, `afterCalm`, `startFormationBattle`,
+  `startBattle`, `resolveSoothedPhase`, `resolveRewardPhase`, `resolveRunPhase`,
+  `resolveRestPhase`, `resolveBurstCheckDefense`, `tryToolFirstStrike`, and
+  `startFirstStrike`, re-exported identically through `src/core/battle.ts` so
+  `src/core/battle.ts` stays `< 680` lines and every non-`types.ts` file across
+  `src/` stays `< 910` lines), `src/core/battle.ts` for the turn-based calm-down
+  battle state machine and treat inventory mutations, re-exporting all public
+  battle views, `src/core/cutscene.ts` for the pure 60 Hz deterministic cutscene and
   stage choreography runner, and `src/core/sim-state.ts` for pure initial state
   creation, interaction targeting, solid-area assembly, NPC facing, level-up
   events, and `stableHash`, extracted in Milestone 249 / Track E19AA to keep
@@ -6456,12 +6468,13 @@ trunks keep its two exits.
   500px)` for iOS touch parity while leaving desktop layouts unchanged
   (Milestone 251 / Track E19AC); visible
   enabled camp/treat buttons, inspectable sticker/prize/fish/keepsake slots,
-  `button.journal-gems`, `button.journal-ribbons-banner`, and
-  `button.journal-pins-banner` share `JOURNAL_NOTES_HORIZONTAL_SELECTOR` for
-  horizontal arrow-key (`ArrowLeft`/`ArrowRight`) and gamepad focus cycling on
-  the Notes spread (`src/ui/journal-nav.ts`, `src/shell/input-shortcuts.ts`,
-  Milestone 262 / Track E19AG) without flipping to `MAP` or disturbing Notes
-  vertical scrolling.
+  `button.journal-gems`, `button.journal-bestiary-banner`,
+  `button.journal-ribbons-banner`, and `button.journal-pins-banner` share
+  `JOURNAL_NOTES_HORIZONTAL_SELECTOR` for horizontal arrow-key
+  (`ArrowLeft`/`ArrowRight`) and gamepad focus cycling on the Notes spread
+  (`src/ui/journal-nav.ts`, `src/shell/input-shortcuts.ts`, Milestones 262–263 /
+  Tracks E19AG–E19AH) without flipping to `MAP` or disturbing Notes vertical
+  scrolling.
 - A cream JOURNAL label sits on the top edge and a close sticker (at least
   44 px) in the top-right corner; the close button is how touch players leave.
 - Bookmark tabs (at least 44 px, stacked in a non-overlapping flex column clear
@@ -6741,11 +6754,13 @@ trunks keep its two exits.
     Rainbow Lasso tip or Old Friend habit), **Phase-2 Signature Tell** card for
     mini-bosses (`BOSS_PHASE2_TIPS`), and wild **Formations** chips.
   - Supports 4 filter pills (`All`, `Calmed`, `Mystery`, `Mini-Bosses`), full
-    keyboard (`Escape`, `ArrowLeft`/`ArrowRight`, `[`/`]`, scroll keys) and
-    gamepad navigation, focus restoration to the triggering sticker slot,
-    reduced-motion parity, `-webkit-touch-callout: none`, and `>= 44 CSS px`
-    touch targets under `:root[data-touch="on"]` (with keyboard legend hidden in
-    touch mode).
+    keyboard (`Escape`, unmodified `X`/`B`, `ArrowLeft`/`ArrowRight`, `[`/`]`,
+    scroll keys, Milestone 267 / Track E19AH) and gamepad navigation,
+    `aria-live="polite"` + `aria-atomic="true"` on `.journal-bestiary-counter`
+    so entry stepping and filter switching announce live counts cleanly, focus
+    restoration to the triggering sticker slot, reduced-motion parity,
+    `-webkit-touch-callout: none`, and `>= 44 CSS px` touch targets under
+    `:root[data-touch="on"]` (with keyboard legend hidden in touch mode).
 - The STICKERS page continues below the album with a PRIZES shelf from
   `world.arcade.prizes`. Owned prizes use the prize atlas frame, die-cut rim,
   and name; unowned prizes are dashed `?` slots without names. The shelf is

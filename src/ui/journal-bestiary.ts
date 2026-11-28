@@ -267,7 +267,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   const prevBtn = makeButton("journal-bestiary-nav journal-bestiary-prev",
     "Previous bestiary entry", "‹");
   const counter = element("span", "journal-bestiary-counter");
-  setAttribute(counter, "aria-live", "polite");
+  setAttrs(counter, { "aria-live": "polite", "aria-atomic": "true" });
   const nextBtn = makeButton("journal-bestiary-nav journal-bestiary-next",
     "Next bestiary entry", "›");
   pager.append(prevBtn, counter, nextBtn);
@@ -455,7 +455,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const key = event.key;
       const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-      if (key === "Escape" || (noMod && (key === "x" || key === "X"))) { stop(); close(); }
+      const closeKey = key === "x" || key === "X" || key === "b" || key === "B";
+      if (key === "Escape" || (noMod && closeKey)) { stop(); close(); }
       else if (key === "ArrowLeft" || key === "ArrowRight") {
         stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
       } else if (event.code === "BracketLeft" || key === "[") {

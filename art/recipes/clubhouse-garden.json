@@ -1,0 +1,55 @@
+{
+  "asset": "clubhouse-garden",
+  "date": "2026-11-28",
+  "summary": "Elevation Track E8 (Art Wave B4) — Fae's cluttered cedar Inventor Workbench (200x200 @ 2px/unit) plus 13 uniform square isometric wooden planter beds (empty + 4 cozy biome crops x seedling/sprout/blooming at 160x160 @ 2px/unit), packed into public/assets/props/clubhouse-garden/clubhouse-garden.webp (lossless WebP, PSNR 120 dB).",
+  "model": "gemini-3-pro-image-preview",
+  "calls": 7,
+  "rejectedCalls": 3,
+  "references": [
+    "art/source/areas/clubhouse/clubhouse-ripe.png",
+    "art/source/areas/clubhouse/kit/crate/iso-1.jpg",
+    "art/source/props/clubhouse-garden/starlight-berry-blooming-raw.png"
+  ],
+  "selectedRawSources": [
+    "art/source/props/clubhouse-garden/workbench-raw.png (call 5, 1795876040707; call 1 rejected for jar glow halo)",
+    "art/source/props/clubhouse-garden/beds-row1-raw.png (call 6, 1795876063467; call 2 rejected for room bg bleed)",
+    "art/source/props/clubhouse-garden/beds-row2-raw.png (call 7, 1795876087994; call 3 rejected for room bg bleed)",
+    "art/source/props/clubhouse-garden/starlight-berry-blooming-raw.png (call 4, 1795875954057)"
+  ],
+  "prompts": {
+    "workbench": "Single centered 2D hand-painted watercolor-and-ink cozy RPG furniture prop on a 100% FLAT SOLID pure magenta (#FF00FF) background corner to corner: a charming kid's cluttered Inventor Workbench matching the warm cedar wood planks, thin sepia-brown (#5B3530) ink outlines, and soft storybook watercolor style of the reference crate and planter. Sturdy timber table with lower wooden shelf holding a toolbox and clay jars; tabletop holds sky-blue blueprint scroll, brass magnifying lens, wooden mallet, teal and honey-gold twine spools, corked glass star crystal jar (solid ink outline, zero outer glow halo), and terracotta clover pot. Zero cast shadow, zero text.",
+    "bedsRow1": "Clean isolated 3x2 sprite sheet on 100% flat solid #FF00FF magenta with wide empty gutters matching the reference square isometric 4-plank wooden planter box: bed-empty, sunberry-seedling, sunberry-sprout, sunberry-blooming, snowdrop-clover-seedling, snowdrop-clover-sprout. Zero shadows, zero labels.",
+    "bedsRow2": "Clean isolated 3x2 sprite sheet on 100% flat solid #FF00FF magenta with wide empty gutters matching the reference square isometric 4-plank wooden planter box: snowdrop-clover-blooming, bubblegum-mint-seedling, bubblegum-mint-sprout, bubblegum-mint-blooming, starlight-berry-seedling, starlight-berry-sprout. Zero neon magenta on blossoms, zero shadows, zero labels.",
+    "starlightBlooming": "Single centered 2D watercolor-and-ink wooden planter box matching the reference boxes: Starlight Berry Blooming overflowing with midnight-sage leaves, indigo-violet starlight berries, and golden five-point star petals on flat solid #FF00FF magenta. Zero cast shadow, zero text."
+  },
+  "processing": [
+    "Deterministic builder: bun tools/art/build-clubhouse-garden.ts",
+    "Grid gutter splits verified at 0 foreground pixels (row1 x=857,1688 y=818; row2 x=882,1659 y=848).",
+    "tools/art/key-alpha.ts --key #FF00FF --fuzz 20% --holes --despill none -> tools/art/despill-edge.ts --key magenta --band 4 -> tools/art/drop-islands.ts --min 40.",
+    "Uniform per-sheet Lanczos scaling (workbench 8.80% on 200x200, row1 15.68% on 160x160, row2 16.57% on 160x160, starlight-blooming 8.47% on 160x160) bottom-aligned for zero jitter across growth stages.",
+    "Pack 864x528 RGBA spritesheet and optimize via bun tools/art/optimize-atlases.ts -> lossless WebP."
+  ],
+  "outputs": [
+    "public/assets/props/clubhouse-garden/clubhouse-garden.webp",
+    "public/assets/props/clubhouse-garden/clubhouse-garden.json"
+  ],
+  "placement": {
+    "area": "clubhouse",
+    "workbench": {
+      "propId": "inventor-workbench",
+      "home": [228, 486],
+      "flip": true,
+      "interactablePoint": [248, 502]
+    },
+    "planterBeds": [
+      [412, 650],
+      [456, 675],
+      [500, 700],
+      [544, 725]
+    ],
+    "gardenInteractablePoint": [415, 578]
+  },
+  "review": [
+    "art/review/e8-clubhouse-garden-props.jpg"
+  ]
+}

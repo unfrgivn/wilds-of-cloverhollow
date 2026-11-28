@@ -3,6 +3,14 @@ import type {
 } from "./types";
 import { activeBlessingEffects, effectiveWalkSpeed } from "./blessings";
 import { applyEconomyItemTag, effectiveAreaNpcs } from "./decor";
+import {
+  addSeed,
+  advanceGardenOnCalm,
+  advanceGardenOnChapter,
+  isSeedId,
+  purchaseSeed,
+  totalCalmsCount,
+} from "./garden";
 import { createInkState, runInk, setInkVariables, storyHasKnot } from "./ink";
 import {
   findLullabyFluteSpot, heartToHeartSpotsInArea, type ActiveHeartSpot,
@@ -239,6 +247,7 @@ function dialogueState(
   carriedPartnerPoint?: Point,
   carriedShrine?: "encore",
   carriedOpenDecor?: "clubhouse" | "bedroom",
+  carriedOpenWorkbench?: "garden" | "workbench",
 ): State["dialogue"] {
   const tag = result.line?.tags.find((item) => item.startsWith("travel:"));
   const play = result.line?.tags.map((item) =>
@@ -258,6 +267,12 @@ function dialogueState(
     decorRoom === "clubhouse" || decorRoom === "bedroom"
       ? decorRoom
       : carriedOpenDecor;
+  const wbMatch = result.line?.tags
+    .map((item) => /^open-workbench(?::\s*(garden|workbench))?$/.exec(item.trim()))
+    .find((item) => item !== null);
+  const wbTab = wbMatch === undefined ? undefined : (wbMatch[1] ?? "workbench");
+  const openWorkbench: "garden" | "workbench" | undefined =
+    wbTab === "garden" || wbTab === "workbench" ? wbTab : carriedOpenWorkbench;
   const game = play?.[1];
   if (game !== undefined && isArcadeGameId(game))
     playValue = { game, price: Number(play?.[2]) };
@@ -280,6 +295,7 @@ function dialogueState(
     ...(ending ? { ending: true } : {}),
     ...(credits ? { credits: true } : {}),
     ...(openDecor === undefined ? {} : { openDecor }),
+    ...(openWorkbench === undefined ? {} : { openWorkbench }),
     ...(carriedPartnerPoint === undefined ? {} : { partnerPoint: carriedPartnerPoint }),
   };
 }
@@ -299,6 +315,9 @@ function applyItemTags(world: World, state: State, tags: string[]): State {
     const treat = /^buy-treat:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
     if (treat?.[1] !== undefined && treat[2] !== undefined)
       next = purchaseTreat(next, treat[1], Number(treat[2]));
+    const seedBuy = /^buy-seed:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+    if (seedBuy?.[1] !== undefined && seedBuy[2] !== undefined && isSeedId(seedBuy[1]))
+      next = purchaseSeed(world.garden, next, seedBuy[1], Number(seedBuy[2]));
     next = applyEconomyItemTag(world, next, tag);
     const gift = /^gift:\s*(snack|coins)\s+(\d+)$/.exec(tag);
     if (gift?.[1] === "snack") next = { ...next, snacks: next.snacks + Number(gift[2]) };
@@ -306,6 +325,9 @@ function applyItemTags(world: World, state: State, tags: string[]): State {
     const giftTreat = /^gift:\s*treat\s+([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
     if (giftTreat?.[1] !== undefined && giftTreat[2] !== undefined)
       next = addTreat(next, giftTreat[1], Number(giftTreat[2]));
+    const giftSeed = /^gift:\s*seed\s+([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+    if (giftSeed?.[1] !== undefined && giftSeed[2] !== undefined && isSeedId(giftSeed[1]))
+      next = addSeed(next, giftSeed[1], Number(giftSeed[2]));
     const fed = /^feed:\s*snack\s+(\d+)$/.exec(tag)?.[1];
     if (fed !== undefined) next = { ...next, snacks: Math.max(0, next.snacks - Number(fed)) };
     // A prize from the ticket counter, if Fae has the tickets and not the prize.
@@ -443,9 +465,13 @@ function closeDialogue(
       events: [{ type: "open-encore-shrine" }],
     };
   }
-  const events: Event[] = dialogue.openDecor === undefined
-    ? []
-    : [{ type: "open-decor", room: dialogue.openDecor }];
+  const events: Event[] = [];
+  if (dialogue.openDecor !== undefined) {
+    events.push({ type: "open-decor", room: dialogue.openDecor });
+  }
+  if (dialogue.openWorkbench !== undefined) {
+    events.push({ type: "open-workbench", tab: dialogue.openWorkbench });
+  }
   return { state: {
     ...opened,
     dialogue: null,
@@ -509,6 +535,7 @@ function dialogueStep(
           dialogue.partnerPoint,
           dialogue.shrine,
           dialogue.openDecor,
+          dialogue.openWorkbench,
         );
     const advanced = applyItemTags(world, { ...next, ink: result.ink }, result.line?.tags ?? []);
     return following === null
@@ -540,6 +567,7 @@ function dialogueStep(
           dialogue.partnerPoint,
           dialogue.shrine,
           dialogue.openDecor,
+          dialogue.openWorkbench,
         );
     const advanced = applyItemTags(world, { ...next, ink: result.ink }, result.line?.tags ?? []);
     return following === null
@@ -867,8 +895,17 @@ export function step(
           return triggered === undefined ? joined : startCutscene(world, joined, triggered.id);
         })()
       : joined;
-  const events = [...result.events, ...levelUpEvents(world, state, staged)];
-  return { state: staged, events };
+  const calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state);
+  const afterCalmGarden =
+    calmsDelta > 0 && staged.garden !== undefined
+      ? advanceGardenOnCalm(world.garden, staged, calmsDelta)
+      : staged;
+  const afterGarden =
+    afterCalmGarden.garden !== undefined
+      ? advanceGardenOnChapter(world, afterCalmGarden)
+      : afterCalmGarden;
+  const events = [...result.events, ...levelUpEvents(world, state, afterGarden)];
+  return { state: afterGarden, events };
 }
 
 export function levelUpEvents(world: World, before: State, after: State): Event[] {

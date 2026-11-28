@@ -2,6 +2,7 @@ import type { Area, Direction, Point, State, World } from "./types";
 import { distance, pointInPolygon, resolveCollision, validResolved } from "./geometry";
 import { setInkVariables } from "./ink";
 import { faeBox, partyContent, restingParty, visibleFollowerSlot } from "./party";
+import { fluteTierBonuses, lassoTierBonuses } from "./workbench";
 import {
   DEFAULT_PLATE_RADIUS,
   DEFAULT_PUSHABLE_RADIUS,
@@ -314,6 +315,7 @@ function pickNearestLassoTarget<T>(
   items: readonly T[],
   pointOf: (item: T) => Point,
   rangeOf: (item: T) => number,
+  corridorHalf = LASSO_CORRIDOR_HALF,
 ): { item: T; pos: Point; dist: number } | undefined {
   let best: { item: T; pos: Point; dist: number } | undefined;
   for (const item of items) {
@@ -324,7 +326,7 @@ function pickNearestLassoTarget<T>(
     const along = dx * facing.x + dy * facing.y;
     const perp = Math.abs(dx * -facing.y + dy * facing.x);
     const dist = Math.sqrt(dx * dx + dy * dy);
-    if (along > 0 && along <= maxRange && dist <= maxRange && perp <= LASSO_CORRIDOR_HALF) {
+    if (along > 0 && along <= maxRange && dist <= maxRange && perp <= corridorHalf) {
       if (best === undefined || dist < best.dist) best = { item, pos, dist };
     }
   }
@@ -359,13 +361,16 @@ export function triggerLasso(
   const facing = directionVector(state.facing);
   const puzzles = area.puzzles;
   const grapples = puzzles?.grapples ?? [];
+  const lassoBonus = lassoTierBonuses(state);
+  const snagCoins = lassoBonus.overworldSnagCoins;
 
   const swing = pickNearestLassoTarget(
     state.player,
     facing,
     grapples.filter((p) => p.kind === "swing" && p.landA !== undefined && p.landB !== undefined),
     (p) => p,
-    (p) => p.range ?? DEFAULT_GRAPPLE_RANGE,
+    (p) => (p.range ?? DEFAULT_GRAPPLE_RANGE) * lassoBonus.reachScale,
+    lassoBonus.corridorHalf,
   );
   if (swing?.item.landA !== undefined && swing.item.landB !== undefined) {
     const landFrom = { x: state.player.x, y: state.player.y };
@@ -378,7 +383,11 @@ export function triggerLasso(
       landFrom,
       landTo,
     };
-    return { ...base, puzzleArea: { ...(base.puzzleArea ?? {}), lasso } };
+    return {
+      ...base,
+      coins: base.coins + snagCoins,
+      puzzleArea: { ...(base.puzzleArea ?? {}), lasso },
+    };
   }
 
   const post = pickNearestLassoTarget(
@@ -386,7 +395,8 @@ export function triggerLasso(
     facing,
     grapples.filter((p) => p.kind !== "swing"),
     (p) => p,
-    (p) => p.range ?? DEFAULT_GRAPPLE_RANGE,
+    (p) => (p.range ?? DEFAULT_GRAPPLE_RANGE) * lassoBonus.reachScale,
+    lassoBonus.corridorHalf,
   );
   if (post !== undefined) {
     const existing = base.puzzleArea?.pulledLevers ?? [];
@@ -394,6 +404,7 @@ export function triggerLasso(
     const lasso = makeLassoArc(state.player, post.item, LASSO_ACTION_TICKS, "pull", post.item.id);
     return evaluatePuzzleGoals(world, area, {
       ...base,
+      coins: base.coins + snagCoins,
       puzzleArea: { ...(base.puzzleArea ?? {}), pulledLevers, lasso },
     });
   }
@@ -403,7 +414,8 @@ export function triggerLasso(
     facing,
     puzzles?.mirrors ?? [],
     (m) => m,
-    () => DEFAULT_GRAPPLE_RANGE,
+    () => DEFAULT_GRAPPLE_RANGE * lassoBonus.reachScale,
+    lassoBonus.corridorHalf,
   );
   if (mirror !== undefined) {
     const rotated = rotateOrientation(mirrorOrientation(area, state, mirror.item));
@@ -416,6 +428,7 @@ export function triggerLasso(
     );
     return evaluatePuzzleGoals(world, area, {
       ...base,
+      coins: base.coins + snagCoins,
       puzzleArea: {
         ...(base.puzzleArea ?? {}),
         mirrors: { ...(base.puzzleArea?.mirrors ?? {}), [mirror.item.id]: rotated },
@@ -429,7 +442,8 @@ export function triggerLasso(
     facing,
     (puzzles?.pushables ?? []).filter((d) => d.lassoable !== false),
     (d) => pushablePosition(area, state, d),
-    () => DEFAULT_GRAPPLE_RANGE,
+    () => DEFAULT_GRAPPLE_RANGE * lassoBonus.reachScale,
+    lassoBonus.corridorHalf,
   );
   if (push !== undefined) {
     const { item: def, pos } = push;
@@ -445,7 +459,7 @@ export function triggerLasso(
     } else {
       const pullDist = Math.max(
         0,
-        Math.min(LASSO_YANK_DISTANCE, len - (world.tunables.playerRadius + radius + 6)),
+        Math.min(lassoBonus.yankDistance, len - (world.tunables.playerRadius + radius + 6)),
       );
       const ux = len > 0.001 ? vx / len : 0;
       const uy = len > 0.001 ? vy / len : 0;
@@ -465,6 +479,7 @@ export function triggerLasso(
     const lasso = makeLassoArc(state.player, live, LASSO_ACTION_TICKS, "yank", def.id);
     return evaluatePuzzleGoals(world, area, {
       ...base,
+      coins: base.coins + snagCoins,
       puzzleArea: {
         ...(base.puzzleArea ?? {}),
         pushables: { ...(base.puzzleArea?.pushables ?? {}), [def.id]: live },
@@ -600,7 +615,11 @@ export function stepPuzzleIntercept(
 
   const fluteEdge = input.flute === true && state.previousInput.flute !== true;
   if (fluteEdge && world.storyVariable(state.ink, "has_flute") === true) {
-    const bell = nearbyResonanceBell(area, state.player);
+    const bell = nearbyResonanceBell(
+      area,
+      state.player,
+      fluteTierBonuses(state).bellRadiusScale,
+    );
     return bell === undefined ? undefined : openFluteWheel(state, input, bell);
   }
 

@@ -20,6 +20,8 @@ Fresh orchard apples and crunchy fish crackers! Every critter has a favourite. #
     Crisp orchard slices, packed in paper! Meadow and forest critters love these. # speaker: Grocer # buy-treat: orchard-apple 8
 + {coins() >= 8} [Fish Cracker (8 coins)]
     Crunchy fish crackers, fresh from the jar! Pups, cats, and beach critters adore them. # speaker: Grocer # buy-treat: fish-cracker 8
++ {clubhouse_claimed} [Clubhouse Garden Seeds!]
+    -> garden_seed_stall
 + [Not now]
     Stop by whenever your backpack needs a treat! # speaker: Grocer
 - -> DONE
@@ -367,8 +369,52 @@ Need any critter treats or trail snacks for your backpack today? # speaker: Groc
 + {coins() >= 45} [Cloverhollow Market Basket — 45 coins (2 Apples, 2 Crackers, 2 Snacks)]
     One woven Cloverhollow Market Basket packed with crisp apples, crunchy crackers, and two trail snacks! # speaker: Grocer Pippin # buy-basket: market-basket 45 # sound: chime-green
     -> DONE
++ {clubhouse_claimed} [Clubhouse Garden Seeds!]
+    -> garden_seed_stall
 + [Just browsing!]
     Take your time! The jam shelves smell especially cozy today. # speaker: Grocer Pippin
+    -> DONE
+
+=== garden_seed_stall ===
+Fresh biome seed packets for your Clubhouse planter beds! Every critter you calm helps them bloom. # speaker: Grocer Pippin
++ {coins() >= 6} [Sunberry Seed — 6 coins (blooms in 2 calms)]
+    A sunny meadow Sunberry Seed packet! Plant it in your Clubhouse garden! # speaker: Grocer Pippin # buy-seed: sunberry 6 # sound: chime-green
+    -> DONE
++ {coins() >= 7} [Bubblegum Mint Seed — 7 coins (blooms in 2 calms)]
+    Crisp Bubblegum Mint seeds straight from the bay breeze! # speaker: Grocer Pippin # buy-seed: bubblegum-mint 7 # sound: chime-green
+    -> DONE
++ {coins() >= 9} [Snowdrop Clover Seed — 9 coins (blooms in 3 calms)]
+    Frost-kissed Snowdrop Clover seeds from Pinecone Pass! # speaker: Grocer Pippin # buy-seed: snowdrop-clover 9 # sound: chime-green
+    -> DONE
++ {coins() >= 10} [Starlight Berry Seed — 10 coins (blooms in 3 calms)]
+    Rare shimmering Starlight Berry seeds from the Whispering Woods! # speaker: Grocer Pippin # buy-seed: starlight-berry 10 # sound: chime-green
+    -> DONE
++ [Maybe later]
+    Happy gardening, Fae! # speaker: Grocer Pippin
+    -> DONE
+
+=== club_workbench ===
+Fae's cluttered Inventor Workbench! Blueprints, brass lenses, rainbow twine, and empty snack jars are ready for inventing. # speaker: Fae
++ [Open Inventor Workbench]
+    Time to invent cozy magical snacks and tool upgrades! # speaker: Fae # open-workbench: workbench
+    -> DONE
++ [Tend Magical Garden Beds]
+    Let's check on our four magical planter beds on the deck! # speaker: Fae # open-workbench: garden
+    -> DONE
++ [Step back]
+    My tools are all neatly lined up and waiting. # speaker: Fae
+    -> DONE
+
+=== club_magical_garden ===
+Four cozy wooden planter beds lined up along our Clubhouse deck terrace! # speaker: Fae
++ [Tend the Magical Garden]
+    Let's plant seeds, water sprouts, and harvest glowing blooms! # speaker: Fae # open-workbench: garden
+    -> DONE
++ [Open Inventor Workbench]
+    Let's head to the workbench to craft snacks or upgrade tools! # speaker: Fae # open-workbench: workbench
+    -> DONE
++ [Not now]
+    Every critter we calm helps the garden bloom a little more! # speaker: Fae
     -> DONE
 
 === market_produce ===

@@ -1,5 +1,5 @@
 import {
-  targetInteractable, targetPuzzleAction, wildMarks,
+  lanternTierBonuses, targetInteractable, targetPuzzleAction, wildMarks,
   type Area, type CreditEntry, type NpcLifeSnapshot, type Point, type State, type World,
 } from "../core";
 import type { NpcChatterView } from "../ui/npc-chatter";
@@ -457,18 +457,15 @@ export function computeNoticeMarkViews(
 }
 
 export type LanternVisualFrame = {
-  on: boolean;
-  blend: number;
-  showDusk: boolean;
-  tintAlpha: number;
-  centerX: number;
-  centerY: number;
-  spotlightAlpha: number;
+  on: boolean; blend: number; showDusk: boolean; tintAlpha: number;
+  centerX: number; centerY: number; spotlightAlpha: number;
+  spotlightWidth: number; spotlightHeight: number; spotlightTint: number;
+  glowRevealBonus: number;
 };
 
 /** Evaluates blacklight lantern dusk blend, spotlight center, and alpha for the current frame. */
 export function computeLanternVisuals(
-  state: Pick<State, "lantern" | "battle" | "arcade" | "tick">,
+  state: Pick<State, "lantern" | "battle" | "arcade" | "tick" | "toolTiers">,
   playerPos: Point,
   previousBlend: number,
   previousTick: number | undefined,
@@ -478,15 +475,16 @@ export function computeLanternVisuals(
   const on = state.lantern && state.battle === null && state.arcade === null;
   const blend = computeLanternBlend(previousBlend, previousTick, state.tick, on, snapLantern);
   const showDusk = blend > 0.001 && state.battle === null && state.arcade === null;
-  const pulse = reducedMotion ? 0.36 : 0.36 + 0.04 * Math.sin(state.tick / 16);
+  const b = lanternTierBonuses(state);
+  const wave = reducedMotion ? 0 : (0.04 + 0.03 * b.shimmerPulse) * Math.sin(state.tick / 16);
+  const scale = !reducedMotion && b.shimmerPulse > 0
+    ? 1 + 0.045 * b.shimmerPulse * Math.sin(state.tick / 22) : 1;
   return {
-    on,
-    blend,
-    showDusk,
-    tintAlpha: 0.63 * blend,
-    centerX: playerPos.x,
-    centerY: playerPos.y - 46,
-    spotlightAlpha: pulse * blend,
+    on, blend, showDusk, tintAlpha: 0.63 * blend, centerX: playerPos.x, centerY: playerPos.y - 46,
+    spotlightAlpha: (0.36 + b.spotlightAlphaBoost + wave) * blend,
+    spotlightWidth: Math.round(b.spotlightWidth * scale),
+    spotlightHeight: Math.round(b.spotlightHeight * scale),
+    spotlightTint: b.spotlightTint, glowRevealBonus: b.glowRevealBonus,
   };
 }
 

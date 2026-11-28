@@ -5,6 +5,7 @@
       "name": "Orchard Apple",
       "price": 8,
       "energy": 2,
+      "magic": 1,
       "calm": 15,
       "favouriteCalm": 45,
       "favourites": [
@@ -27,6 +28,7 @@
       "name": "Fish Cracker",
       "price": 8,
       "energy": 2,
+      "magic": 1,
       "calm": 15,
       "favouriteCalm": 45,
       "favourites": [
@@ -49,6 +51,7 @@
       "name": "Berry Swirl Cone",
       "price": 10,
       "energy": 3,
+      "magic": 2,
       "calm": 20,
       "favouriteCalm": 50,
       "favourites": [
@@ -72,6 +75,7 @@
       "name": "Cozy Cocoa Sundae",
       "price": 12,
       "energy": 3,
+      "magic": 2,
       "calm": 20,
       "favouriteCalm": 55,
       "favourites": [
@@ -94,6 +98,7 @@
       "name": "Sea-Salt Taffy",
       "price": 9,
       "energy": 2,
+      "magic": 1,
       "calm": 18,
       "favouriteCalm": 50,
       "favourites": [
@@ -114,6 +119,7 @@
       "name": "Maple Pine Brittle",
       "price": 11,
       "energy": 3,
+      "magic": 2,
       "calm": 20,
       "favouriteCalm": 55,
       "favourites": [
@@ -136,6 +142,7 @@
       "name": "Golden Sunberry",
       "price": 15,
       "energy": 4,
+      "magic": 4,
       "calm": 45,
       "favouriteCalm": 60,
       "favourites": [

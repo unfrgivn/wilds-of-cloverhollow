@@ -6,6 +6,7 @@ export type BattlePopupKind =
   | "fav"
   | "pop"
   | "energy"
+  | "magic"
   | "assist"
   | "steady"
   | "peek";
@@ -22,6 +23,7 @@ export type BattlePopupSnapshot = {
   battleKey: string;
   calm: number;
   energy: number;
+  magic?: number;
   poppedCount: number;
   message: string;
   tick?: number;
@@ -92,7 +94,14 @@ export function classifyBattlePopup(
     popups.push({ kind: "energy", text: `+${deltaEnergy} ⚡`, side: "fae" });
   }
 
-  if (!prev.recovered && next.recovered === true && next.energy <= prev.energy) {
+  const deltaMagic = prev.magic !== undefined && next.magic !== undefined
+    ? Math.round(next.magic - prev.magic)
+    : 0;
+  if (deltaMagic > 0) {
+    popups.push({ kind: "magic", text: `+${deltaMagic} MP ★`, side: "fae" });
+  }
+
+  if (!prev.recovered && next.recovered === true && deltaEnergy <= 0 && deltaMagic <= 0) {
     popups.push({ kind: "energy", text: "READY! ✦", side: "fae" });
   }
 

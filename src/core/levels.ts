@@ -10,9 +10,15 @@ export type CritterLevel = {
 };
 export type LevelContent = {
   thresholds: number[];
-  stats: { lifeBase: number; lifeEvery: number; guardEvery: number;
+  stats: {
+    lifeBase: number;
+    lifeEvery: number;
+    mpBase?: number;
+    mpEvery?: number;
+    guardEvery: number;
     commands: Record<string, { powerBase: number; powerPerLevel: number;
-      magicBase: number; magicPerLevel: number }> };
+      magicBase: number; magicPerLevel: number }>;
+  };
   critters: Record<string, CritterLevel>;
 };
 
@@ -41,6 +47,13 @@ export function statsForCommand(table: LevelContent, command: string, level: num
     life: rules.lifeBase + Math.floor((clamped - 1) / rules.lifeEvery),
     guard: Math.floor((clamped - 1) / rules.guardEvery),
   };
+}
+
+export function magicPoolForLevel(table: LevelContent, level: number): number {
+  const clamped = Math.max(1, Math.min(99, Math.floor(level)));
+  const mpBase = table.stats.mpBase ?? 4;
+  const mpEvery = Math.max(1, table.stats.mpEvery ?? 2);
+  return mpBase + Math.floor((clamped - 1) / mpEvery);
 }
 
 export function calmRecipients(faeXp: number, friendXp: Record<string, number>,

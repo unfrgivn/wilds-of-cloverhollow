@@ -97,7 +97,7 @@ export function partyErrors(
   party: Record<string, PartyContent>,
   critters: Record<string, Critter>,
 ): string[] {
-  const shared: SharedCommandId[] = ["soothe", "snack", "run"];
+  const shared: SharedCommandId[] = ["soothe", "recover", "snack", "run"];
   const errors: string[] = [];
   const seen = new Map<string, string>();
   for (const member of Object.values(party)) {
@@ -192,7 +192,11 @@ export function parseLevels(value: unknown, file: string): LevelContent {
   return {
     thresholds: [...rawThresholds],
     stats: {
-      lifeBase: stat("lifeBase"), lifeEvery: stat("lifeEvery"), guardEvery: stat("guardEvery"),
+      lifeBase: stat("lifeBase"),
+      lifeEvery: stat("lifeEvery"),
+      mpBase: integerIn(rawStats, "mpBase", 1, file, "stats.mpBase"),
+      mpEvery: integerIn(rawStats, "mpEvery", 1, file, "stats.mpEvery"),
+      guardEvery: stat("guardEvery"),
       commands,
     },
     critters,
@@ -216,6 +220,9 @@ export function parseTreats(
     seen.add(id);
     const price = integerIn(item, "price", 1, file, `${label}.price`);
     const energy = integerIn(item, "energy", 1, file, `${label}.energy`);
+    const magic = item.magic === undefined
+      ? undefined
+      : integerIn(item, "magic", 0, file, `${label}.magic`);
     const calm = integerIn(item, "calm", 1, file, `${label}.calm`);
     const favouriteCalm = integerIn(item, "favouriteCalm", calm, file, `${label}.favouriteCalm`);
     const rawFavourites = item.favourites;
@@ -231,6 +238,7 @@ export function parseTreats(
       name: nonEmptyString(item, "name", file, `${label}.name`),
       price,
       energy,
+      ...(magic === undefined ? {} : { magic }),
       calm,
       favouriteCalm,
       favourites: [...rawFavourites],

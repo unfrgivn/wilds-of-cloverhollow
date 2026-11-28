@@ -2,6 +2,7 @@ import type {
   Area,
   Critter,
   Direction,
+  Npc,
   Point,
   Polygon,
   PresentCritter,
@@ -22,8 +23,10 @@ import {
   resolveCollision,
   resolveMove,
 } from "./geometry";
+import { heartToHeartSpotsInArea, type ActiveHeartSpot } from "./heart-to-hearts";
 import type { InkFacts } from "./ink";
 import { levelForXp } from "./levels";
+import { npcLivePoint } from "./npc-stroll";
 import { bossesCalmedCount, npcVisible } from "./party";
 import { propCovers, propState, sceneryArea } from "./props";
 import { nextRandom } from "./random";
@@ -623,4 +626,66 @@ export function touchingCritter(
     distance(state.player, item.point) > item.kind.touchRadius &&
     distance(player, item.point) <= item.kind.touchRadius);
   return pieceTouch === undefined ? undefined : { critter: pieceTouch.kind, wildTouch: undefined };
+}
+
+export function targetInteractable(
+  world: World,
+  state: State,
+):
+  | Area["interactables"][number]
+  | Area["glows"][number]
+  | ActiveHeartSpot
+  | { id: string; knot: string; point: Point; prompt: Npc["prompt"] }
+  | undefined {
+  if (
+    state.transition !== null ||
+    state.dialogue !== null ||
+    state.cutscene !== undefined
+  )
+    return undefined;
+  const area = world.areas[state.area];
+  if (area === undefined) return undefined;
+  const facing = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  }[state.facing];
+  const calmCritters = presentCritters(world, state)
+    .filter((critter) => critter.mood === "calm")
+    .map((critter) => ({
+      id: `critter:${critter.key}`,
+      knot: critter.kind.calmKnot,
+      point: critter.point,
+      prompt: critter.kind.calmPrompt,
+    }));
+  const people = effectiveAreaNpcs(world, state, area)
+    .filter((npc) => npcVisible(world, state, npc))
+    .map((npc) => {
+      const live = npcLivePoint(state, npc);
+      return {
+        id: `npc:${npc.id}`,
+        knot: npc.knot,
+        point: { x: live.x, y: live.y },
+        prompt: npc.prompt,
+      };
+    });
+  const glows = state.lantern
+    ? area.glows.filter((glow): glow is Area["glows"][number] & { knot: string } =>
+      glow.knot !== undefined).map((glow) => ({ ...glow, id: `glow:${glow.id}` }))
+    : [];
+  const hearts = heartToHeartSpotsInArea(world, state, area.id);
+  return [...area.interactables, ...glows, ...hearts, ...calmCritters, ...people]
+    .map((item) => {
+      const dx = item.point.x - state.player.x;
+      const dy = item.point.y - state.player.y;
+      const length = Math.sqrt(dx * dx + dy * dy);
+      const dot = length === 0 ? 1 : (dx * facing.x + dy * facing.y) / length;
+      return { item, length, dot };
+    })
+    .filter(
+      (item) =>
+        item.length <= world.tunables.interact.range && item.dot >= 0.34,
+    )
+    .sort((a, b) => a.length - b.length)[0]?.item;
 }

@@ -25,6 +25,7 @@ import { feelingFromDraw, feelingsOn, openFeelings, pickFeeling, windUpStarts } 
 import { calmExperience } from "./levels";
 import { battleParty } from "./party";
 import { nextRandom } from "./random";
+import { currentLife, maxLife } from "./vitals";
 
 export type BiomeFormation = {
   id: string;
@@ -348,14 +349,11 @@ export function formationRewards(
   return { coins, xp, newStickers, primaryStickerName, calmIncrements };
 }
 
-export function battleEnergyMax(world: World, battle: Battle, critter: Critter): number {
-  if (battle.foes === undefined || battle.foes.length === 0) return critter.energyMax;
-  let maxEnergy = critter.energyMax;
-  for (const foe of battle.foes) {
-    const entry = world.critters[foe.critterId];
-    if (entry !== undefined && entry.energyMax > maxEnergy) maxEnergy = entry.energyMax;
-  }
-  return maxEnergy;
+export function battleEnergyMax(
+  world: Pick<World, "levels">,
+  state: Pick<State, "xp">,
+): number {
+  return maxLife(world, state);
 }
 
 export function syncBattleTarget(
@@ -445,7 +443,7 @@ export function buildFormationBattle(
     : critters.length === 1
       ? lead.lines.intro
       : `${names} bounce into view together!`;
-  const maxEnergy = critters.reduce((best, item) => Math.max(best, item.energyMax), lead.energyMax);
+  const energy = Math.max(1, currentLife(world, state));
   return {
     critterId: lead.id,
     den: options.den ?? null,
@@ -455,7 +453,7 @@ export function buildFormationBattle(
     revealed: options.instantText === true ? message.length : 0,
     selected: 0,
     command: null,
-    energy: maxEnergy,
+    energy,
     calm: foes[0]?.calm ?? 0,
     rest: {},
     check: null,
@@ -591,7 +589,7 @@ export function resolveDualComboCheck(
 ): State {
   const calmGain = dualComboCalm(world, state, combo, result);
   const popCount = result === "miss" ? 0 : combo.popBubbles;
-  const maxEnergy = battleEnergyMax(world, ended, critter);
+  const maxEnergy = maxLife(world, state);
   const nextEnergy = Math.min(maxEnergy, ended.energy + combo.energyGain);
   const nextSoften = (ended.burstSoften ?? 0) + combo.burstSoften;
   const bonusCoins = result === "great" ? combo.bonusCoinsOnGreat : 0;

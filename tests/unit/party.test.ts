@@ -128,7 +128,9 @@ describe("party content", () => {
     });
     expect(maddie?.start).toBe(true);
     expect(maddie?.sits).toBe(true);
-    expect(Object.keys(world.battle.commands).sort()).toEqual(["run", "snack", "soothe"]);
+    expect(Object.keys(world.battle.commands).sort()).toEqual([
+      "recover", "run", "snack", "soothe",
+    ]);
     // Flute friends have no battle command (spec 5).
     const rosterCommands = Object.values(world.party)
       .flatMap((member) => member.command === null ? [] : [member.command.id]);

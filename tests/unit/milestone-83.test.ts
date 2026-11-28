@@ -54,6 +54,8 @@ function baseBattleView(battle: Battle, overrides: Partial<BattleView> = {}): Ba
     selected: battle.selected,
     energy: battle.energy,
     energyMax: 5,
+    magic: 4,
+    magicMax: 4,
     calm: battle.calm,
     calmMax: 100,
     check: null,
@@ -309,6 +311,34 @@ describe("Milestone 83: battleCommandPreview", () => {
     expect(
       battleCommandPreview(cmd({ id: "juggle", label: "Juggle" }), "Fizzy Frog", null),
     ).toContain("Jordan");
+    expect(
+      battleCommandPreview(
+        cmd({ id: "recover", label: "Recover", detail: "+3 · 2 MP" }),
+        "Fizzy Frog",
+        null,
+      ),
+    ).toBe("Cast Recover (2 MP) to restore 3 leaves and ready your move.");
+    expect(
+      battleCommandPreview(
+        cmd({ id: "recover", label: "Breathe", detail: "+1 MP" }),
+        "Fizzy Frog",
+        null,
+      ),
+    ).toBe("Take a slow breath to restore 1 MP and ready your move.");
+    expect(
+      battleCommandPreview(
+        cmd({ id: "recover", label: "Recover", detail: "+3 leaves" }),
+        "Fizzy Frog",
+        null,
+      ),
+    ).toBe("Take a calm breath to restore 3 leaves and ready your move.");
+    expect(
+      battleCommandPreview(
+        cmd({ id: "recover", label: "Recover", detail: null }),
+        "Fizzy Frog",
+        null,
+      ),
+    ).toBe("Take a calm breath to restore energy and ready your move.");
     expect(
       battleCommandPreview(cmd({ id: "snack", label: "Snack" }), "Fizzy Frog", null),
     ).toContain("snack");

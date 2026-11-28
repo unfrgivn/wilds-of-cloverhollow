@@ -224,10 +224,17 @@ function validBadges(badges: unknown, equippedBadges: unknown): boolean {
   return equippedBadges.every((id) => owned.has(id));
 }
 
+function validOptionalInt(value: unknown, min: number, max: number): boolean {
+  return value === undefined ||
+    (typeof value === "number" && Number.isInteger(value) && value >= min && value <= max);
+}
+
 function isState(value: unknown, template: State): value is State {
   return sameShape(template, value) && record(value) && Array.isArray(value.wild) &&
     value.wild.every((item) =>
       sameShape(wildShape, item) && record(item) && validOptionalPoint(item.home)) &&
+    validOptionalInt(value.life, 0, 99) &&
+    validOptionalInt(value.magic, 0, 99) &&
     validCounts(value.treats, 99) &&
     validCounts(value.caughtFish, 9999) &&
     validCutscenesSeen(value.cutscenesSeen) &&

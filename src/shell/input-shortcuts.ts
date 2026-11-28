@@ -177,11 +177,11 @@ export function createInputShortcuts(
         (event.code === "ArrowLeft" || event.code === "ArrowRight") &&
         !inSlider &&
         !matchesClosest(event.target, ".journal-jukebox") &&
-        matchesClosest(event.target, ".journal-map-page, .journal-slot.is-inspectable")
+        matchesClosest(event.target, ".journal-map-page, .journal-slot.is-inspectable, " +
+          ".journal-camp-btn, .journal-treat-pill")
       ) {
         if (deps.journal.navigateFocus(event.code === "ArrowLeft" ? "left" : "right")) {
-          event.preventDefault();
-          deps.invalidate();
+          event.preventDefault(); deps.invalidate();
         }
         return;
       }

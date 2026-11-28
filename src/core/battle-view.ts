@@ -19,7 +19,6 @@ import {
 import {
   activeTargetIndex,
   applySkillToFoes,
-  battleEnergyMax,
   battleFoes,
   commandTargetScope,
   resolveDualComboCheck,
@@ -49,6 +48,14 @@ import {
   widenCheckSpec,
   type BattleStatuses,
 } from "./statuses";
+import {
+  currentMagic,
+  maxLife,
+  maxMagic,
+  recoverHealAmount,
+  recoverMagicCost,
+  treatMagicValue,
+} from "./vitals";
 
 export type TextSpeed = "cozy" | "brisk" | "instant";
 
@@ -99,6 +106,10 @@ export function recoverMessage(actor: { id: string; name: string }): string {
   if (actor.id === "sue") return "Sue reels in her line and takes a calm breath.";
   if (actor.id === "jordan") return "Jordan gathers his pinecones and shakes out his hands.";
   return `${actor.name} takes a calm breath and regains energy.`;
+}
+
+export function breatheMessage(actor: { id: string; name: string }): string {
+  return `${actor.name} takes a deep breath and gathers +1 MP.`;
 }
 
 export function restTurn(rest: Battle["rest"]): Battle["rest"] {
@@ -541,12 +552,15 @@ export function lassoAssistView(
 export function treatTrayItems(world: World, state: State, critter: Critter): TreatTrayItem[] {
   const items: TreatTrayItem[] = [];
   if (state.snacks > 0) {
+    const snackEnergy = critter.commands.snack.energy;
+    const snackLeaf = snackEnergy === 1 ? "leaf" : "leaves";
     items.push({
       id: "snack",
       label: "Plain Snack",
       count: state.snacks,
       favourite: false,
-      description: `+${critter.commands.snack.energy} leaves, +${critter.commands.snack.calm} calm`,
+      description: `+${snackEnergy} ${snackLeaf}, ` +
+        `+${world.battle.commands.snack.magic} MP, +${critter.commands.snack.calm} calm`,
     });
   }
   const knownSpecies = state.stickers.includes(critter.sticker.id);
@@ -554,12 +568,16 @@ export function treatTrayItems(world: World, state: State, critter: Critter): Tr
   for (const treat of allTreats) {
     const count = state.treats?.[treat.id] ?? 0;
     if (count <= 0) continue;
+    const favourite = knownSpecies && treat.favourites.includes(critter.species);
+    const calm = favourite ? treat.favouriteCalm : treat.calm;
+    const treatLeaf = treat.energy === 1 ? "leaf" : "leaves";
     items.push({
       id: treat.id,
       label: treat.name,
       count,
-      favourite: knownSpecies && treat.favourites.includes(critter.species),
-      description: treat.description,
+      favourite,
+      description: `+${treat.energy} ${treatLeaf}, ` +
+        `+${treatMagicValue(treat)} MP, +${calm} calm`,
     });
   }
   items.push({ id: "back", label: "Back", count: 0, favourite: false, description: "" });
@@ -668,16 +686,29 @@ export function battleCommands(
         targetScope: "single",
       }]
     : [];
+  const recover = world.battle.commands.recover;
+  const mp = currentMagic(world, state);
+  const mpCost = recoverMagicCost(world);
+  const recoverSlot: BattleView["commands"][number] = mp >= mpCost
+    ? {
+        id: "recover",
+        label: recover.label,
+        detail: `+${recoverHealAmount(world, state)} · ${mpCost} MP`,
+        disabled: false,
+        feeling: null,
+        targetScope: "single",
+      }
+    : {
+        id: "recover",
+        label: "Breathe",
+        detail: "+1 MP",
+        disabled: false,
+        feeling: null,
+        targetScope: "single",
+      };
   return [
     primary,
-    {
-      id: "recover",
-      label: "Recover",
-      detail: "+1 leaf",
-      disabled: false,
-      feeling: null,
-      targetScope: "single",
-    },
+    recoverSlot,
     {
       id: "snack",
       label: world.battle.commands.snack.label,
@@ -859,7 +890,9 @@ export function battleView(world: World, state: State): BattleView | null {
     commands: battleCommands(world, state),
     selected: battle.selected,
     energy: battle.energy,
-    energyMax: battleEnergyMax(world, battle, critter),
+    energyMax: maxLife(world, state),
+    magic: currentMagic(world, state),
+    magicMax: maxMagic(world, state),
     calm: battle.calm,
     calmMax: critter.calmMax,
     check: checkView,

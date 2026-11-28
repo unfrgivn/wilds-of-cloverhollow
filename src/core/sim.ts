@@ -7,9 +7,7 @@ import { activeBlessingEffects, effectiveWalkSpeed } from "./blessings";
 import { effectiveAreaNpcs } from "./decor";
 import { advanceGardenOnCalm, advanceGardenOnChapter, totalCalmsCount } from "./garden";
 import { createInkState, runInk, setInkVariables, storyHasKnot } from "./ink";
-import {
-  findLullabyFluteSpot, heartToHeartSpotsInArea, type ActiveHeartSpot,
-} from "./heart-to-hearts";
+import { findLullabyFluteSpot } from "./heart-to-hearts";
 import { sceneryArea } from "./props";
 import {
   closestPointOnPolygon, distanceToPolygon, pointInPolygon, resolveCollision, resolveMove,
@@ -20,8 +18,11 @@ import {
   partyLeader, partySlots, restingParty, spawnParty, stepParty, syncParty, visibleFollowerSlot,
 } from "./party";
 import {
-  battleFoe, inkFacts, presentCritters, rollWild, sendHome, stepWild, touchingCritter,
+  battleFoe, inkFacts, presentCritters, rollWild, sendHome, stepWild, targetInteractable,
+  touchingCritter,
 } from "./roam";
+import { findRestSpot } from "./rest";
+import { currentLife, currentMagic, maxLife, maxMagic, restoreFullVitals } from "./vitals";
 import {
   CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
   consumeTreat, purchaseTreat, revealCharacters, startBattle, startFormationBattle, stepBattle,
@@ -49,6 +50,7 @@ export {
   orderPartyIds, orderPartyMembers, partyCommand, partyLeader, partySlots, pointInPolygon,
   presentCritters, purchaseSnack, purchaseTreat, resolveCollision, resolveMove, revealCharacters,
   rollWild, startBattle, startFormationBattle, stepBattle, stepParty, stepWild, syncParty,
+  targetInteractable,
   totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed,
 };
 
@@ -117,68 +119,6 @@ function moveDirection(move: Point): Direction | undefined {
   if (move.x === 0 && move.y === 0) return undefined;
   if (Math.abs(move.x) >= Math.abs(move.y)) return move.x < 0 ? "left" : "right";
   return move.y < 0 ? "up" : "down";
-}
-
-export function targetInteractable(
-  world: World,
-  state: State,
-):
-  | Area["interactables"][number]
-  | Area["glows"][number]
-  | ActiveHeartSpot
-  | { id: string; knot: string; point: Point; prompt: Npc["prompt"] }
-  | undefined {
-  if (
-    state.transition !== null ||
-    state.dialogue !== null ||
-    state.cutscene !== undefined
-  )
-    return undefined;
-  const area = world.areas[state.area];
-  if (area === undefined) return undefined;
-  const facing = {
-    up: { x: 0, y: -1 },
-    down: { x: 0, y: 1 },
-    left: { x: -1, y: 0 },
-    right: { x: 1, y: 0 },
-  }[state.facing];
-  const calmCritters = presentCritters(world, state)
-    .filter((critter) => critter.mood === "calm")
-    .map((critter) => ({
-      id: `critter:${critter.key}`,
-      knot: critter.kind.calmKnot,
-      point: critter.point,
-      prompt: critter.kind.calmPrompt,
-    }));
-  const people = effectiveAreaNpcs(world, state, area)
-    .filter((npc) => npcVisible(world, state, npc))
-    .map((npc) => {
-      const live = npcLivePoint(state, npc);
-      return {
-        id: `npc:${npc.id}`,
-        knot: npc.knot,
-        point: { x: live.x, y: live.y },
-        prompt: npc.prompt,
-      };
-    });
-  const glows = state.lantern
-    ? area.glows.filter((glow): glow is Area["glows"][number] & { knot: string } =>
-      glow.knot !== undefined).map((glow) => ({ ...glow, id: `glow:${glow.id}` }))
-    : [];
-  const hearts = heartToHeartSpotsInArea(world, state, area.id);
-  return [...area.interactables, ...glows, ...hearts, ...calmCritters, ...people]
-    .map((item) => {
-      const dx = item.point.x - state.player.x;
-      const dy = item.point.y - state.player.y;
-      const length = Math.sqrt(dx * dx + dy * dy);
-      const dot = length === 0 ? 1 : (dx * facing.x + dy * facing.y) / length;
-      return { item, length, dot };
-    })
-    .filter(
-      (item) =>
-        item.length <= world.tunables.interact.range && item.dot >= 0.34,
-    )
-    .sort((a, b) => a.length - b.length)[0]?.item;
 }
 
 function solidArea(
@@ -324,7 +264,7 @@ export function respawnAtSafeSpot(world: World, state: State): State {
     state.party.map((member) => member.id),
   ).map((member) => ({ ...member, xp: xpById.get(member.id) ?? 0 }));
   const { cutscene: _cutscene, backLink: _backLink, ...rest } = state;
-  const arrived: State = clearPuzzleArea({
+  const arrived: State = restoreFullVitals(clearPuzzleArea({
     ...rest,
     area: targetArea.id,
     player: { x: spawn.x, y: spawn.y },
@@ -337,7 +277,7 @@ export function respawnAtSafeSpot(world: World, state: State): State {
     battle: null,
     arcade: null,
     journalOpen: false,
-  });
+  }));
   const revealed = afterArrival(world, arrived);
   return { ...revealed, ...rollWild(world, revealed, targetArea) };
 }
@@ -733,12 +673,30 @@ function stepTick(
       events: [],
     };
   }
+  let restHealEvent: Extract<Event, { type: "rest-heal" }> | null = null;
   if (input.confirm && !state.previousInput.confirm) {
     const target = targetInteractable(world, state);
     if (target !== undefined && target.knot !== undefined)
       return { state: openTalk(world, state, input, target.knot), events: [] };
     const puzzleConfirm = tryPuzzleConfirm(world, area, state, input);
     if (puzzleConfirm !== undefined) return { state: puzzleConfirm, events: [] };
+    if (target === undefined) {
+      const restSpot = findRestSpot(world, state);
+      if (restSpot !== null) {
+        const lifeBefore = currentLife(world, state);
+        const magicBefore = currentMagic(world, state);
+        const lifeMax = maxLife(world, state);
+        const magicMax = maxMagic(world, state);
+        if (lifeBefore < lifeMax || magicBefore < magicMax) {
+          restHealEvent = {
+            type: "rest-heal",
+            spotId: restSpot.id,
+            restoredLife: lifeMax - lifeBefore,
+            restoredMagic: magicMax - magicBefore,
+          };
+        }
+      }
+    }
   }
   // People who are there are solid, for Fae and for her party alike.
   const solid = solidArea(world, state, area);
@@ -772,6 +730,7 @@ function stepTick(
     if (input[button] && !state.previousInput[button])
       events.push({ type: "button", button });
   }
+  if (restHealEvent !== null) events.push(restHealEvent);
   // The back-link rule (spec 6): after Fae arrives through a door, the way
   // straight back to where she came from stays shut while she keeps holding
   // the direction she arrived holding; letting go or turning opens it again.
@@ -806,50 +765,51 @@ function stepTick(
             inkFacts(world, state),
           ),
         };
-  const touched = touchingCritter(world, state, moved.wild, player);
+  const baseState = restHealEvent !== null ? restoreFullVitals(state) : state;
+  const touched = touchingCritter(world, baseState, moved.wild, player);
   const wildTouch = touched?.wildTouch;
   const critter = touched?.critter;
   if (critter !== undefined) {
-    const battle = startBattle(world, state, critter, wildTouch, player, textSpeed);
+    const battle = startBattle(world, baseState, critter, wildTouch, player, textSpeed);
     // A recurring critter met Fae where it stood; a set piece keeps her
     // on the tick before she reached it.
     return {
       state: {
-        ...state,
-        tick: state.tick + 1,
+        ...baseState,
+        tick: baseState.tick + 1,
         previousInput: { ...input },
         ...(wildTouch === undefined ? {} : { player }),
         wild: moved.wild.map((item) =>
           item === wildTouch ? sendHome(world, area, item, false) : item),
         rng: moved.rng,
         battle,
-        motion: { ...state.motion, moving: false },
+        motion: { ...baseState.motion, moving: false },
       },
       events,
     };
   }
   const party =
     trigger === undefined
-      ? stepParty(world, solid, state, player, displacement > 0.0001, dashing)
-      : haltedParty(state.party);
+      ? stepParty(world, solid, baseState, player, displacement > 0.0001, dashing)
+      : haltedParty(baseState.party);
   const nextState: State = {
-      ...state,
-      tick: state.tick + 1,
+      ...baseState,
+      tick: baseState.tick + 1,
       player,
       facing,
       previousInput: { ...input },
       motion: {
-        distance: state.motion.distance + displacement,
+        distance: baseState.motion.distance + displacement,
         moving: trigger === undefined && displacement > 0.0001,
       },
       transition:
         door === undefined
           ? null
           : { target: door.target, phase: "out", elapsed: 0 },
-      ink: knock === undefined ? state.ink : knock.result.ink,
+      ink: knock === undefined ? baseState.ink : knock.result.ink,
       dialogue:
         knock === undefined
-          ? state.dialogue
+          ? baseState.dialogue
           : dialogueState(knock.knot, knock.result),
       party,
       wild: moved.wild,
@@ -911,7 +871,8 @@ export function step(
       ? advanceGardenOnChapter(world, afterCalmGarden)
       : afterCalmGarden;
   const events = [...result.events, ...levelUpEvents(world, state, afterGarden)];
-  return { state: afterGarden, events };
+  const faeLeveled = levelUpDelta(world.levels, state.xp, afterGarden.xp).levels > 0;
+  return { state: faeLeveled ? restoreFullVitals(afterGarden) : afterGarden, events };
 }
 
 export function levelUpEvents(world: World, before: State, after: State): Event[] {

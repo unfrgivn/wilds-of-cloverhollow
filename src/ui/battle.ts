@@ -3,6 +3,7 @@ import { applyAtlasCrop } from "./atlas";
 import { element, setAttribute, setText, svgElement } from "./dom";
 import type { BattleTalk, FirstStrikeTool, FluteAssistKind } from "../core";
 import type { DialogueView } from "./sticker";
+import { createBattleEnergyMeter } from "./battle-meters";
 import type { BattlePortraitItem } from "./battle-portraits";
 import {
   classifyBattlePopup, type BattlePopupKind, type BattlePopupSide, type BattlePopupSnapshot,
@@ -73,6 +74,8 @@ export type BattleHudView = {
   visible: boolean;
   energy: number;
   energyMax: number;
+  magic?: number;
+  magicMax?: number;
   level: number;
   /** 0..1 */
   calm: number;
@@ -95,8 +98,6 @@ export type BattleHudView = {
   bossIntent?: BattleIntentItem | null;
 };
 
-const leafPath = "M 2 15 C 5 2, 15 1, 22 3 C 20 12, 12 18, 2 15 M 3 14 L 19 4";
-
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
@@ -104,16 +105,6 @@ function clamp01(value: number): number {
 /** Remaining fizz fraction (1..0) shown by the countdown battle meter. */
 export function battleMeterRemaining(calm: number): number {
   return 1 - clamp01(calm);
-}
-
-function leafIcon(): SVGSVGElement {
-  const icon = svgElement("svg", "battle-leaf");
-  icon.setAttribute("viewBox", "0 0 24 18");
-  icon.setAttribute("aria-hidden", "true");
-  const path = svgElement("path", "battle-leaf-path");
-  path.setAttribute("d", leafPath);
-  icon.append(path);
-  return icon;
 }
 
 function sparkleStarIcon(filled = false): SVGSVGElement {
@@ -255,15 +246,8 @@ export function createBattleHud(root: HTMLElement): {
   let peekToggleHandler: () => void = () => undefined;
   let peekable = false;
   const hud = element("div", "battle-hud");
-  const energy = element("section", "battle-meter battle-energy");
-  const energyLabel = element("span", "battle-meter-label");
-  energyLabel.textContent = "ENERGY";
-  const energyRow = element("div", "battle-energy-row");
-  const leaves = element("div", "battle-leaves");
-  const count = element("span", "battle-leaf-count");
-  count.hidden = true;
-  energyRow.append(leaves, count);
-  energy.append(energyLabel, energyRow);
+  const energyMeter = createBattleEnergyMeter();
+  const energy = energyMeter.root;
   const portraits = element("div", "battle-portraits");
   portraits.setAttribute("aria-label", "Party mood");
   portraits.hidden = true;
@@ -436,27 +420,13 @@ export function createBattleHud(root: HTMLElement): {
       setText(togetherKey, keys.together);
       setText(lassoKey, keys.lasso);
       setText(fluteKey, keys.flute);
-      const max = Math.max(0, Math.floor(view.energyMax));
-      const shownLeaves = Math.min(10, max);
-      const current = Math.max(0, Math.min(max, Math.floor(view.energy)));
-      const filled = max <= 10
-        ? current
-        : current === 0
-          ? 0
-          : Math.min(10, Math.max(1, Math.round((current / max) * 10)));
-      while (leaves.children.length < shownLeaves) leaves.append(leafIcon());
-      while (leaves.children.length > shownLeaves) leaves.lastElementChild?.remove();
-      leaves.classList.toggle("is-compact", max > 5 && max <= 10);
-      leaves.classList.toggle("is-capped", max > 10);
-      for (let index = 0; index < leaves.children.length; index += 1) {
-        leaves.children
-          .item(index)
-          ?.classList.toggle("is-full", index < filled);
-      }
-      setAttribute(energy, "aria-label", `Energy ${view.energy} of ${max}`);
-      setText(energyLabel, `ENERGY  Lv ${view.level}`);
-      count.hidden = max <= 10;
-      setText(count, `${current}/${max}`);
+      energyMeter.render({
+        energy: view.energy,
+        energyMax: view.energyMax,
+        level: view.level,
+        magic: view.magic,
+        magicMax: view.magicMax,
+      });
       const portraitItems = view.visible ? (view.portraits ?? []) : [];
       portraits.hidden = portraitItems.length === 0;
       while (portraitSlots.length < portraitItems.length) {

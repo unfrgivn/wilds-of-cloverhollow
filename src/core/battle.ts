@@ -9,7 +9,7 @@ import {
 } from "./battle-assists";
 import {
   activeFoeIndices, activeTargetIndex, advanceMultiFoeTurn, allFoesSoothed, applyMultiFoeReward,
-  battleEnergyMax, buildFormationBattle, creditBattlePartyXp, cycleTargetIndex, formationById,
+  buildFormationBattle, creditBattlePartyXp, cycleTargetIndex, formationById,
   formationRewards, initMultiFoeFeelings, resolveBiomeFormation, syncBattleTarget, updateTargetFoe,
 } from "./battle-formations";
 import { activeBlessingEffects, effectiveRoamTunables } from "./blessings";
@@ -35,8 +35,12 @@ import {
   applyBattleStatus, decayBattleStatuses, hasBattleStatus, statusTurns,
 } from "./statuses";
 import {
+  currentLife, currentMagic, maxLife, recoverHealAmount, recoverMagicCost, restoreFullVitals,
+  withVitals,
+} from "./vitals";
+import {
   activeBattleActor, answerFeeling, battleCalmXp, battleCommands, battleTurnRoster, battleView,
-  inTalkMode, nextCommand, recoverMessage, resolveBurstDefense, resolveCritterCheck,
+  breatheMessage, inTalkMode, nextCommand, recoverMessage, resolveBurstDefense, resolveCritterCheck,
   revealCharacters, talkContent, talkLine, totalTreatCount, widenBattleCheck, type TextSpeed,
 } from "./battle-view";
 
@@ -340,7 +344,7 @@ export function startBattle(
     revealed: textSpeed === "instant" ? message.length : 0,
     selected: 0,
     command: null,
-    energy: critter.energyMax,
+    energy: Math.max(1, currentLife(world, state)),
     calm,
     rest: {},
     check: null,
@@ -582,13 +586,17 @@ function stepBattleInner(
       const encoreWon = encoreVictoryState(nextBase, state, next);
       if (encoreWon !== null) return encoreWon;
       if (next.foes !== undefined) {
-        return afterCalm(world, applyMultiFoeReward(world, state, nextBase, next));
+        return withVitals(
+          world,
+          afterCalm(world, applyMultiFoeReward(world, state, nextBase, next)),
+          { life: next.energy },
+        );
       }
       const den = next.den;
       const xp = battleCalmXp(world, critter);
       const coinsReward = battleRewardCoins(world, state, critter.coins) +
         activeBlessingEffects(world, state).jubileeCoinBonus;
-      return afterCalm(world, {
+      const rewarded = afterCalm(world, {
         ...nextBase,
         ...(den === null
           ? { critters: { ...state.critters, [next.critterId]: "calm" } }
@@ -603,6 +611,7 @@ function stepBattleInner(
           : [...state.stickers, next.rewardSticker],
         battle: null,
       });
+      return withVitals(world, rewarded, { life: next.energy });
     } else if (next.phase === "run") {
       const encoreExit = encoreExitState(nextBase, next);
       if (encoreExit !== null) return encoreExit;
@@ -610,7 +619,7 @@ function stepBattleInner(
       const area = world.areas[state.area];
       const away: Record<Direction, Direction> =
         { up: "down", down: "up", left: "right", right: "left" };
-      return {
+      return withVitals(world, {
         ...nextBase,
         player: { ...next.entry },
         facing: away[state.facing],
@@ -619,12 +628,12 @@ function stepBattleInner(
           ? {}
           : { wild: state.wild.map((item) =>
               item.den === den ? sendHome(world, area, item, true) : item) }),
-      };
+      }, { life: next.energy });
     } else if (next.phase === "rest" && state.transition === null) {
       const encoreExit = encoreExitState(nextBase, next);
       if (encoreExit !== null) return encoreExit;
       return {
-        ...nextBase,
+        ...restoreFullVitals(nextBase),
         battle: null,
         transition: { target: state.safeSpot, phase: "out", elapsed: 0, tone: "dark" },
       };
@@ -719,15 +728,33 @@ function stepBattleInner(
       const nextRest = restTurn(next.rest);
       const ownCmdId = actor.id === "fae" ? undefined : world.party[actor.id]?.command?.id;
       if (ownCmdId !== undefined) delete nextRest[ownCmdId];
-      const healBonus = activeBlessingEffects(world, state).snackHealBonus;
+      const mp = currentMagic(world, state);
+      const cost = recoverMagicCost(world);
+      if (mp >= cost) {
+        const healBonus = activeBlessingEffects(world, state).snackHealBonus;
+        const healed = Math.min(
+          maxLife(world, state),
+          next.energy + recoverHealAmount(world, state) + healBonus,
+        );
+        return {
+          ...withVitals(world, nextBase, { magic: mp - cost }),
+          battle: {
+            ...moveOn(next, recoverMessage(actor), "result"),
+            command: "recover",
+            answered: false,
+            rest: nextRest,
+            energy: healed,
+          },
+        };
+      }
       return {
-        ...nextBase,
+        ...withVitals(world, nextBase, { magic: mp + 1 }),
         battle: {
-          ...moveOn(next, recoverMessage(actor), "result"),
+          ...moveOn(next, breatheMessage(actor), "result"),
           command: "recover",
           answered: false,
           rest: nextRest,
-          energy: Math.min(battleEnergyMax(world, next, critter), next.energy + 1 + healBonus),
+          energy: next.energy,
         },
       };
     }
@@ -848,7 +875,7 @@ function stepBattleInner(
         ? { burstSoften: next.burstSoften }
         : {}),
       calm: def.calm,
-      energy: next.energy - def.damage,
+      energy: Math.max(0, next.energy - def.damage),
       lastGrade: result,
     };
     const defended = defendedBase.foes !== undefined && def.calm !== next.calm

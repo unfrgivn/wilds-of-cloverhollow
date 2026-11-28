@@ -63,6 +63,8 @@ import {
   type HudInputMode,
 } from "../ui/hud-hints";
 import type { JournalInputMode, JournalView, JukeboxMeta } from "../ui/journal";
+import { buildJournalVitalsView } from "./vitals-flow";
+export { buildOverworldVitalsView } from "./vitals-flow";
 import {
   resolveExpressionTag,
   speakerAccent,
@@ -355,6 +357,7 @@ export function buildJournalView(
   return {
     visible: open,
     notes: open ? params.notes : [],
+    vitals: open ? buildJournalVitalsView(world, state) : undefined,
     treats: open ? carriedTreats(world, state) : [],
     stickers: open
       ? Array.from({ length: world.stickers.slots }, (_, index) => {
@@ -814,6 +817,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
           battleKey: state.battle.critterId,
           calm: battle.calm,
           energy: battle.energy,
+          magic: battle.magic,
           poppedCount,
           message: battle.message,
           tick: state.tick,
@@ -873,6 +877,8 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     visible: showBattleHud,
     energy: battle?.energy ?? 0,
     energyMax: battle?.energyMax ?? 0,
+    magic: battle?.magic,
+    magicMax: battle?.magicMax,
     level: levelForXp(world.levels, state.xp),
     calm: battle === null ? 0 : battle.calm / Math.max(1, battle.calmMax),
     critterName: activeBattle ? `Lv ${critter?.level ?? 1} · ${critter?.name ?? ""}` : "",

@@ -2,6 +2,7 @@ import { heartToHeartSummary } from "./heart-to-hearts";
 import { runInk } from "./ink";
 import { inkFacts } from "./sim";
 import type { FeelingId, State, World } from "./types";
+import { treatMagicValue } from "./vitals";
 
 export type LandProgress = { owned: number; total: number };
 export type BusRoute = { from: string; to: string; open: boolean };
@@ -37,7 +38,13 @@ export type CritterFieldNote = {
   feelings: { id: FeelingId; label: string }[];
   favouriteTreats: string[];
 };
-export type CarriedTreat = { id: string; name: string; count: number };
+export type CarriedTreat = {
+  id: string;
+  name: string;
+  count: number;
+  energy: number;
+  magic: number;
+};
 export type KeepsakeId =
   | "star-crystal"
   | "star-pin"
@@ -641,7 +648,15 @@ export function carriedTreats(
   const all = [...world.treats, ...(world.garden?.snacks ?? [])];
   return all.flatMap((treat) => {
     const count = state.treats?.[treat.id] ?? 0;
-    return count > 0 ? [{ id: treat.id, name: treat.name, count }] : [];
+    return count > 0
+      ? [{
+          id: treat.id,
+          name: treat.name,
+          count,
+          energy: treat.energy,
+          magic: treatMagicValue(treat),
+        }]
+      : [];
   });
 }
 

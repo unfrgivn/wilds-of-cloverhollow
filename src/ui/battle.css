@@ -1,5 +1,7 @@
 /* Battle stickers. Layering comes from the --z-* scale in sticker.css. */
 .battle-hud[hidden],
+.battle-magic-row[hidden],
+.battle-magic-count[hidden],
 .battle-portraits[hidden],
 .battle-actions-left[hidden],
 .battle-sparkle-pill[hidden],
@@ -57,6 +59,7 @@
 .battle-energy {
   left: calc(20px + var(--safe-left));
   width: 210px;
+  padding: 6px 11px;
 }
 /* Expressive party medallions (spec 8.1): sit cleanly beside ENERGY on desktop
    and step aside below 960 px so phone battle viewports stay unobstructed. */
@@ -218,7 +221,7 @@
 .battle-actions-left {
   position: absolute;
   left: calc(20px + var(--safe-left));
-  top: calc(86px + var(--safe-top));
+  top: calc(104px + var(--safe-top));
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -229,7 +232,7 @@
 }
 @media (min-width: 1000px) {
   .battle-actions-left {
-    top: calc(90px + var(--safe-top));
+    top: calc(108px + var(--safe-top));
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
@@ -550,7 +553,64 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: 7px;
+  margin-top: 4px;
+}
+.battle-magic-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+}
+.battle-magic-label {
+  flex: 0 0 auto;
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.battle-magic-stars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.battle-magic-stars.is-compact {
+  gap: 2px;
+}
+.battle-magic-stars.is-compact .battle-magic-star {
+  width: 12px;
+  height: 12px;
+}
+.battle-magic-stars.is-capped {
+  gap: 1px;
+}
+.battle-magic-stars.is-capped .battle-magic-star {
+  width: 10px;
+  height: 10px;
+}
+.battle-magic-star {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.battle-magic-star-path {
+  fill: #e6dcc6;
+  stroke: var(--sticker-ink);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.battle-magic-star.is-full .battle-magic-star-path {
+  fill: #7fa4f5;
+}
+.battle-magic-count {
+  margin-left: auto;
+  color: var(--sticker-ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
 }
 .battle-leaves {
   display: flex;
@@ -1462,6 +1522,14 @@
   background: #e6f5d5;
   font-size: 19px;
 }
+.battle-popup.is-magic,
+.battle-popup-magic {
+  background: #e3ecff;
+  box-shadow: inset 0 0 0 2px #5a7be0, 0 5px 0 #47321f2e, 0 9px 16px #47321f26;
+  color: var(--sticker-ink);
+  font-size: 19px;
+  letter-spacing: 0.04em;
+}
 .battle-popup.is-assist,
 .battle-popup-assist {
   background: #c7f0e8;
@@ -1759,7 +1827,7 @@
    thought dots leads down and right, to the critter. */
 .battle-feeling {
   position: fixed;
-  top: max(calc(96px + var(--safe-top)), var(--feeling-y, 0px));
+  top: max(calc(102px + var(--safe-top)), var(--feeling-y, 0px));
   z-index: var(--z-hud);
   transform: translateX(-50%);
   pointer-events: none;
@@ -1823,7 +1891,7 @@
    little lower; a popped one bursts and leaves a faint dashed ring. */
 .battle-windup {
   position: fixed;
-  top: max(calc(96px + var(--safe-top)), var(--feeling-y, 0px));
+  top: max(calc(102px + var(--safe-top)), var(--feeling-y, 0px));
   z-index: var(--z-hud);
   display: flex;
   align-items: flex-start;

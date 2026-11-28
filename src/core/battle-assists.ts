@@ -4,7 +4,6 @@ import {
   activeTargetIndex,
   allFoesSoothed,
   applyFluteChorusToFoes,
-  battleEnergyMax,
   syncBattleTarget,
   updateTargetFoe,
 } from "./battle-formations";
@@ -28,6 +27,7 @@ import { nextRandom } from "./random";
 import { inkFacts } from "./roam";
 import { addSeed, isSeedId, purchaseSeed } from "./garden";
 import { applyBattleStatus, hasBattleStatus } from "./statuses";
+import { currentMagic, maxLife, restoreFullVitals, treatMagicValue, withVitals } from "./vitals";
 import { findSpecialtyTreat, fluteTierBonuses, lassoTierBonuses } from "./workbench";
 
 export function addTreat(state: State, id: string, delta = 1): State {
@@ -102,6 +102,7 @@ export function applyItemTags(world: World, state: State, tags: string[]): State
     if (giftBadge?.[1] !== undefined) next = grantBadge(world, next, giftBadge[1]);
     const fed = /^feed:\s*snack\s+(\d+)$/.exec(tag)?.[1];
     if (fed !== undefined) next = { ...next, snacks: Math.max(0, next.snacks - Number(fed)) };
+    if (/^heal:\s*full$/.test(tag)) next = restoreFullVitals(next);
     const trade = /^trade:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
     const prize = trade?.[1];
     const tickets = Number(trade?.[2]);
@@ -166,20 +167,24 @@ export function applyPlainSnack(
     battle.calm + critter.commands.snack.calm + mods.snackExtraCalm + feelingGain,
   );
   const healBonus = activeBlessingEffects(world, state).snackHealBonus;
+  const restored = withVitals(
+    world,
+    { ...afterState, snacks: savedSnack ? state.snacks : state.snacks - 1 },
+    { magic: currentMagic(world, state) + world.battle.commands.snack.magic },
+  );
   const updated: Battle = {
     ...message,
     answered,
     windUp,
     rest: restTurn(battle.rest),
     energy: Math.min(
-      battleEnergyMax(world, battle, critter),
+      maxLife(world, state),
       battle.energy + critter.commands.snack.energy + healBonus + mods.snackExtraEnergy,
     ),
     calm,
   };
   return {
-    ...afterState,
-    snacks: savedSnack ? state.snacks : state.snacks - 1,
+    ...restored,
     battle: battle.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }),
   };
 }
@@ -240,20 +245,24 @@ export function stepTreatMenu(
   const nextSparkle = sparkleGain > 0
     ? Math.min(world.battle.together.chargeMax, (closed.sparkle ?? 0) + sparkleGain)
     : closed.sparkle;
+  const afterConsume = savedTreat ? afterState : consumeTreat(afterState, treat.id);
+  const restored = withVitals(world, afterConsume, {
+    magic: currentMagic(world, state) + treatMagicValue(treat),
+  });
   const updated: Battle = {
     ...message,
     answered,
     windUp,
     rest: restTurn(closed.rest),
     energy: Math.min(
-      battleEnergyMax(world, closed, critter),
+      maxLife(world, state),
       closed.energy + treat.energy + healBonus + mods.snackExtraEnergy,
     ),
     calm,
     ...(nextSparkle !== undefined ? { sparkle: nextSparkle } : {}),
   };
   return {
-    ...(savedTreat ? afterState : consumeTreat(afterState, treat.id)),
+    ...restored,
     battle: closed.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }),
   };
 }
@@ -283,7 +292,7 @@ export function stepFluteAssist(
   const togetherGain = hasPartyTogether
     ? (hasBunny ? assist.bunnyTogether : 0) + fluteBonus.battleSparkleBonus
     : 0;
-  const nextEnergy = Math.min(battleEnergyMax(world, next, critter), next.energy + energyGain);
+  const nextEnergy = Math.min(maxLife(world, state), next.energy + energyGain);
   const nextSparkleCount = togetherGain > 0
     ? Math.min(world.battle.together.chargeMax, (next.sparkle ?? 0) + togetherGain)
     : next.sparkle;

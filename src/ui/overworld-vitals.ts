@@ -1,0 +1,155 @@
+import "./overworld-vitals.css";
+import { element, setAttribute, setText, svgElement } from "./dom";
+
+export const OVERWORLD_HEAL_TOAST_DURATION_MS = 2200;
+
+export type OverworldVitalsView = {
+  visible: boolean;
+  level: number;
+  life: number;
+  lifeMax: number;
+  magic: number;
+  magicMax: number;
+};
+
+export type OverworldVitalsControl = {
+  render: (view: OverworldVitalsView) => void;
+  showHealToast: (message: string) => void;
+  hideHealToast: () => void;
+  onClick: (callback: () => void) => void;
+};
+
+const leafPath = "M 2 15 C 5 2, 15 1, 22 3 C 20 12, 12 18, 2 15 M 3 14 L 19 4";
+const magicStarPath = "M10 1.8 L12.4 7.6 L18.2 10 L12.4 12.4 L10 18.2 L7.6 12.4 L1.8 10 L7.6 7.6 Z";
+
+function overworldLeafIcon(): SVGSVGElement {
+  const icon = svgElement("svg", "overworld-leaf");
+  icon.setAttribute("viewBox", "0 0 24 18");
+  icon.setAttribute("aria-hidden", "true");
+  const path = svgElement("path", "overworld-leaf-path");
+  path.setAttribute("d", leafPath);
+  icon.append(path);
+  return icon;
+}
+
+function overworldMagicStarIcon(): SVGSVGElement {
+  const icon = svgElement("svg", "overworld-magic-star");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  const path = svgElement("path", "overworld-magic-star-path");
+  path.setAttribute("d", magicStarPath);
+  icon.append(path);
+  return icon;
+}
+
+function syncIconBar(
+  container: HTMLElement,
+  countNode: HTMLElement,
+  currentRaw: number,
+  maxRaw: number,
+  makeIcon: () => SVGSVGElement,
+): { current: number; max: number } {
+  const max = Math.max(0, Math.floor(maxRaw));
+  const current = Math.max(0, Math.min(max, Math.floor(currentRaw)));
+  const shown = Math.min(10, max);
+  const filled =
+    max <= 10
+      ? current
+      : current === 0
+        ? 0
+        : Math.min(10, Math.max(1, Math.round((current / max) * 10)));
+  while (container.children.length < shown) container.append(makeIcon());
+  while (container.children.length > shown) container.lastElementChild?.remove();
+  container.classList.toggle("is-compact", max > 5 && max <= 10);
+  container.classList.toggle("is-capped", max > 10);
+  for (let index = 0; index < container.children.length; index += 1) {
+    container.children.item(index)?.classList.toggle("is-full", index < filled);
+  }
+  countNode.hidden = max <= 10;
+  setText(countNode, `${current}/${max}`);
+  return { current, max };
+}
+
+export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl {
+  let clickHandler: () => void = () => undefined;
+
+  const button = element("button", "sticker-ui overworld-vitals", root);
+  button.type = "button";
+  button.hidden = true;
+
+  const lifeRow = element("div", "overworld-vitals-row");
+  const leaves = element("div", "overworld-leaves");
+  const leafCount = element("span", "overworld-vitals-count");
+  leafCount.hidden = true;
+  const levelPill = element("span", "overworld-vitals-lv");
+  lifeRow.append(leaves, leafCount, levelPill);
+
+  const magicRow = element("div", "overworld-vitals-row");
+  const magicStars = element("div", "overworld-magic-stars");
+  const magicCount = element("span", "overworld-vitals-count");
+  magicCount.hidden = true;
+  const mpLabel = element("span", "overworld-vitals-mp");
+  mpLabel.textContent = "MP";
+  magicRow.append(magicStars, magicCount, mpLabel);
+
+  button.append(lifeRow, magicRow);
+  button.addEventListener("click", () => {
+    if (!button.hidden) clickHandler();
+  });
+
+  const toast = element("div", "sticker-ui overworld-heal-toast", root);
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  toast.hidden = true;
+
+  let toastTimer: number | null = null;
+  const clearToastTimer = (): void => {
+    if (toastTimer !== null) {
+      window.clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+  };
+
+  const hideHealToast = (): void => {
+    clearToastTimer();
+    toast.hidden = true;
+  };
+
+  const showHealToast = (message: string): void => {
+    clearToastTimer();
+    setText(toast, message);
+    toast.hidden = false;
+    toastTimer = window.setTimeout(() => {
+      toastTimer = null;
+      toast.hidden = true;
+    }, OVERWORLD_HEAL_TOAST_DURATION_MS);
+  };
+
+  return {
+    onClick: (callback) => {
+      clickHandler = callback;
+    },
+    showHealToast,
+    hideHealToast,
+    render: (view) => {
+      button.hidden = !view.visible;
+      if (!view.visible) return;
+      const life = syncIconBar(leaves, leafCount, view.life, view.lifeMax, overworldLeafIcon);
+      const magic = syncIconBar(
+        magicStars,
+        magicCount,
+        view.magic,
+        view.magicMax,
+        overworldMagicStarIcon,
+      );
+      setText(levelPill, `Lv ${view.level}`);
+      setAttribute(button, "data-life", `${life.current}/${life.max}`);
+      setAttribute(button, "data-magic", `${magic.current}/${magic.max}`);
+      setAttribute(
+        button,
+        "aria-label",
+        `Life ${life.current} of ${life.max}, Magic ${magic.current} of ${magic.max}. Open Journal`,
+      );
+    },
+  };
+}

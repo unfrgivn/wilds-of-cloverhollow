@@ -1,5 +1,6 @@
 import { gentleCheckSpec } from "./checks";
 import { createInkState } from "./ink";
+import { maxLife } from "./vitals";
 import type {
   Battle,
   CheckSpec,
@@ -678,7 +679,7 @@ export function startEncoreBattle(
     revealed: textSpeed === "instant" ? message.length : 0,
     selected: 0,
     command: null,
-    energy: critter.energyMax,
+    energy: maxLife(world, state),
     calm: 0,
     rest: {},
     check: null,

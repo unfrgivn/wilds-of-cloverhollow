@@ -112,7 +112,8 @@ export function isElementVisible(node: HTMLElement): boolean {
   if (
     node.hidden ||
     node.closest("[hidden]") !== null ||
-    node.getAttribute("aria-disabled") === "true"
+    node.getAttribute("aria-disabled") === "true" ||
+    (node instanceof HTMLButtonElement && node.disabled)
   ) {
     return false;
   }
@@ -173,7 +174,11 @@ export function createJournalNavController(host: JournalNavHost): {
 
   const inspectableSlots = (): HTMLElement[] =>
     [
-      ...host.notesPage.querySelectorAll<HTMLElement>("button.journal-gems:not([hidden])"),
+      ...host.notesPage.querySelectorAll<HTMLElement>(
+        "button.journal-gems:not([hidden]), " +
+          ".journal-camp-btn:not([hidden]):not(:disabled), " +
+          ".journal-treat-pill:not([hidden]):not(:disabled)",
+      ),
       ...host.stickersPage.querySelectorAll<HTMLElement>(
         ".journal-slot.is-inspectable, " +
           "button.journal-ribbons-banner:not([hidden]), " +
@@ -277,7 +282,7 @@ export function createJournalNavController(host: JournalNavHost): {
     return (
       page === "notes" &&
       target instanceof HTMLElement &&
-      target.matches(".journal-slot.is-inspectable")
+      target.matches(".journal-slot.is-inspectable, .journal-camp-btn, .journal-treat-pill")
     );
   };
 

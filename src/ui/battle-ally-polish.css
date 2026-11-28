@@ -1,0 +1,94 @@
+.battle-ally-target-item {
+  align-items: center;
+  gap: 8px;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+  -webkit-touch-callout: none;
+}
+
+.battle-ally-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 28px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.battle-ally-avatar[hidden] {
+  display: none;
+}
+
+.battle-ally-portrait,
+.battle-ally-portrait-stack {
+  flex: 0 0 auto;
+}
+
+.battle-ally-portrait[data-expression="worried"] {
+  background-color: #fde8e4;
+}
+
+.battle-ally-portrait-stack .portrait-medallion + .portrait-medallion {
+  margin-left: -8px;
+}
+
+.battle-ally-target-item:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .battle-ally-target-item:not(:disabled):not([aria-selected="true"]):hover {
+    background: #fff9e6;
+    transform: translateY(-2px);
+  }
+  .battle-ally-target-item.is-all:not(:disabled):not([aria-selected="true"]):hover {
+    background: #fffae0;
+  }
+  .battle-ally-target-item.is-resting:not(:disabled):not([aria-selected="true"]):hover {
+    background: #fdf0f3;
+  }
+}
+
+@media (max-height: 500px) {
+  .battle-ally-target-item {
+    gap: 6px;
+    padding: 4px 8px;
+  }
+  .battle-ally-avatar {
+    min-width: 24px;
+  }
+  .battle-ally-portrait {
+    width: 22px;
+    height: 22px;
+  }
+  .battle-ally-portrait-stack .portrait-medallion {
+    width: 18px;
+    height: 18px;
+  }
+  .battle-ally-portrait-stack .portrait-medallion + .portrait-medallion {
+    margin-left: -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-ally-target-item {
+    transition: none;
+  }
+  .battle-ally-target-item[aria-selected="true"],
+  .battle-ally-target-item:not(:disabled):not([aria-selected="true"]):hover {
+    transform: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .battle-ally-target-item {
+  transition: none;
+}
+
+:root[data-reduced-motion="on"] .battle-ally-target-item[aria-selected="true"],
+:root[data-reduced-motion="on"]
+  .battle-ally-target-item:not(:disabled):not([aria-selected="true"]):hover {
+  transform: none;
+}

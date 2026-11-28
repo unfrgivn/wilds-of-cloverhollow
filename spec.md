@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 250)
+Last updated: 2026-11-28 (Milestone 251)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1319,14 +1319,18 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`buildOverworldVitalsView`), a compact top-left die-cut sticker button
   (`.overworld-vitals`, `top: 14px + safe-top`, `left: 16px + safe-left`,
   `--z-hud`, `max-width: 158px` on phone `< 1000px`, `width: 188px` on desktop
-  `>= 1000px`) shows Fae's persistent Life leaves + `Lv N` pill and Magic (`MP`)
+  `>= 1000px`, and `min-height: 44px; justify-content: center` under
+  `:root[data-touch="on"]`, Milestone 251 / Track E19AC) shows Fae's persistent
+  Life leaves + `Lv N` pill and Magic (`MP`)
   stars (`data-life`, `data-magic`; clicking/tapping opens the Journal). In
   non-harness areas (and during battles), `GameView`'s dev tick readout
   (`this.label`) centers along the top edge (`y = 4`) so it stays clear of
   `.overworld-vitals`. Resting at any pure `REST_SPOTS` bench, chair, or rug
   (`src/core/rest.ts`) with depleted vitals restores full Life & Magic, emits a
   `rest-heal` event, triggers a light haptic, and shows a transient 2200 ms
-  `.overworld-heal-toast` directly below `.overworld-vitals` (defensively
+  `.overworld-heal-toast` (`role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`, Milestone 251 / Track E19AC) directly below
+  `.overworld-vitals` (defensively
   suppressed in `src/ui/overworld-vitals.css` alongside `.overworld-vitals`
   under `photo="on"` and all 12 `data-*="open"` modal/overlay flags: `title`,
   `credits`, `battle`, `defeat`, `cutscene`, `journal`, `arcade`, `shrine`,
@@ -6155,7 +6159,11 @@ trunks keep its two exits.
   sticker buttons plus an inline `.journal-camp-status` live region (cleared on
   Journal close). Each carried specialty treat pill in `.journal-treats-strip`
   is also an interactive `<button class="journal-treat-pill">`
-  (`useOverworldTreat`, disabled when both Life and Magic are full), and visible
+  (`useOverworldTreat`, disabled when both Life and Magic are full), with
+  `:root[data-touch="on"]` enforcing `min-height: 44px; padding: 6px 12px` on
+  both `.journal-camp-btn` and `.journal-treat-pill` after `@media (max-height:
+  500px)` for iOS touch parity while leaving desktop layouts unchanged
+  (Milestone 251 / Track E19AC); visible
   enabled camp/treat buttons join horizontal and gamepad focus cycling on the
   Notes page (`src/ui/journal-nav.ts`, `src/shell/input-shortcuts.ts`) without
   disturbing Notes vertical scrolling.
@@ -6426,9 +6434,13 @@ trunks keep its two exits.
   `★ Taco Truck · N pts`) with
   `>= 8.5:1` `#47321f` ink
   contrast and zero horizontal overflow across desktop and phone viewports.
-- Complete Journal Collection Showcase (Milestone 94, pure helpers
-  `journalKeepsakes`, `journalFish`, `journalProgress` in `src/core/journal.ts`
-  with zero save-format or replay-hash shifts):
+- Complete Journal Collection Showcase (Milestone 94; pure read-only collection,
+  progress, completion, Star Gem, carried-treat, and credits-summary helpers
+  `STAR_GEM_VARIABLES`, `starGemsFound`, `journalStarGems`, `carriedTreats`,
+  `journalKeepsakes`, `journalFish`, `journalProgress`, `valleyCompletion`, and
+  `creditsSummary` extracted cleanly into zero-cycle `src/core/journal-progress.ts`
+  and re-exported identically through `src/core/journal.ts` in Milestone 251 /
+  Track E19AC with zero save-format or replay-hash shifts):
   - **Fish Catch Book shelf**: attached below `PRIZES` only once Fae has caught
     at least one Bubblegum Bay species (`journalFish(world, state)`). Displays
     `.journal-fish-heading` (`FISH`, `N/6` count badge, and golden
@@ -6561,7 +6573,10 @@ trunks keep its two exits.
       `FIELD TREASURES`, or `KeyB` while the Journal is open, keeping the 3
       right-edge bookmark tabs `NOTES`/`MAP`/`OPTIONS` and existing Journal
       baselines untouched) showing PP pips, equipped pin chips, active bonuses,
-      `All`/`Owned`/`Shop` filters, die-cut WebP icons, `Equip`/`Equipped ✓`
+      `All`/`Owned`/`Shop` filters (emitting `"paper-flip"` foley + light haptic
+      via `onFilterChange` / `onBadgesFilter` strictly when the active filter
+      changes via click or `[`/`]`, Milestone 251 / Track E19AC), die-cut WebP
+      icons, `Equip`/`Equipped ✓`
       toggles, and `Buy · Nc` shop purchases with full WCAG focus management,
       `aria-live="polite"` on `.journal-pins-pp` (`ppPill`) and
       `.journal-pins-count` (`countPill`), full keyboard parity (`Escape`/`X`/`B`

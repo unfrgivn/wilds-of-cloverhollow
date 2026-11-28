@@ -300,3 +300,8 @@
 :root[data-reduced-motion="on"] .overworld-heal-toast {
   animation: none;
 }
+
+:root[data-touch="on"] .overworld-vitals {
+  min-height: 44px;
+  justify-content: center;
+}

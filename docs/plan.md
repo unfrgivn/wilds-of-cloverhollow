@@ -10572,6 +10572,40 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   (`milestone-250`, `e6-badges-statuses`, `milestone-248`, `milestone-249`),
   and 12/12 Chromium & WebKit `ui-gallery` `journal` (`0` snapshot diffs).
 
+## Milestone 251: Journal Camp & Overworld Vitals `>= 44 px` iOS Touch Parity, Backpack Charm Pins Filter Foley (`paper-flip` + Haptic), & Pure `src/core/journal-progress.ts` Modular Split (Elevation Track E19AC) **Status:** ✅ Completed (2026-11-28)
+- Journal Camp & Overworld Vitals `>= 44 px` iOS Touch Parity & Live-Region ARIA
+  (`src/ui/journal.css`, `src/ui/overworld-vitals.css`, `src/ui/overworld-vitals.ts`):
+  - Enforces `:root[data-touch="on"] .journal-camp-btn, :root[data-touch="on"] .journal-treat-pill`
+    `min-height: 44px; padding: 6px 12px` after `@media (max-height: 500px)` in
+    `src/ui/journal.css` so Recover, Snack, and Specialty Treat pills meet Apple
+    HIG / WCAG 2.5.5 `>= 44 px` touch targets in `874×402` phone landscape while
+    leaving desktop and `ui-gallery` baselines untouched.
+  - Enforces `:root[data-touch="on"] .overworld-vitals { min-height: 44px; justify-content: center; }`
+    in `src/ui/overworld-vitals.css` and adds `aria-atomic="true"` alongside
+    `aria-live="polite"` on `.overworld-heal-toast` in `src/ui/overworld-vitals.ts`.
+- Backpack Charm Pins Filter Tactile Foley & Haptics
+  (`src/ui/journal-badges.ts`, `src/ui/journal-field-note.ts`, `src/ui/journal.ts`,
+  `src/shell/shell-bindings.ts`):
+  - Adds optional `onFilterChange?: () => void` to `createJournalBadgesShowcase`,
+    invoked inside `setFilter(next)` strictly when `activeFilter !== next`, threaded
+    through `onBadgesFilter` on `createJournalFieldOverlays` and `JournalControl`,
+    and wired in `bindShellUiControls` to play `"paper-flip"` + `lightHaptic()`.
+- Pure Modular `src/core/journal-progress.ts` Extraction
+  (`src/core/journal.ts` `921 -> 529` lines, `src/core/journal-progress.ts` `405` lines):
+  - Extracts `STAR_GEM_VARIABLES`, `starGemsFound`, `journalStarGems`,
+    `carriedTreats`, `journalKeepsakes`, `journalFish`, `journalProgress`,
+    `valleyCompletion`, `creditsSummary`, and their types into 100% pure,
+    zero-cycle `src/core/journal-progress.ts`, re-exporting every symbol identically
+    through `src/core/journal.ts` with zero replay hash shifts.
+- Evidence: `tests/unit/milestone-251.test.ts` and `tests/e2e/milestone-251.spec.ts`
+  (`@smoke`, Chromium & WebKit).
+- Gates: `just check` (321 unit files / 2,268 tests, all 77 recorded + 8
+  headless sims with zero hash shifts, 23 QA packs, purity, lint), `just build`
+  (largest non-vendor production chunk `index` `411.83 kB < 500 kB`, hook leak
+  + runtime story + harness checks green), 11/11 Chromium & WebKit
+  (`milestone-251`, `milestone-250`, `e6-badges-statuses`), and 12/12 Chromium
+  & WebKit `ui-gallery` `journal` (`0` snapshot diffs).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

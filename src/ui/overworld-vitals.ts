@@ -100,6 +100,7 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
   const toast = element("div", "sticker-ui overworld-heal-toast", root);
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
+  toast.setAttribute("aria-atomic", "true");
   toast.hidden = true;
 
   let toastTimer: number | null = null;

@@ -239,6 +239,7 @@ export function createJournalBadgesShowcase(options?: {
   onClose?: () => void;
   onToggleBadge?: (id: string) => void;
   onBuyBadge?: (id: string) => void;
+  onFilterChange?: () => void;
 }): JournalBadgesShowcase {
   const onToggle = (id: string): void => options?.onToggleBadge?.(id);
   const onBuy = (id: string): void => options?.onBuyBadge?.(id);
@@ -458,6 +459,7 @@ export function createJournalBadgesShowcase(options?: {
     if (activeFilter === next) return;
     activeFilter = next;
     albumList.scrollTop = 0;
+    options?.onFilterChange?.();
     if (latestView !== undefined) sync(latestView);
   };
 

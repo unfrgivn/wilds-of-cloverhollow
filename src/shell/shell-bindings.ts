@@ -126,6 +126,10 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
     sound.playEffect("paper-flip");
     lightHaptic();
   });
+  ui.journal.onBadgesFilter(() => {
+    sound.playEffect("paper-flip");
+    lightHaptic();
+  });
   ui.journal.onOverlayStep(playPageTurn);
   ui.journal.onOverlayChange((open) => {
     sound.playEffect(open ? "card-open" : "card-close");

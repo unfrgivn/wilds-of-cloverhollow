@@ -7,6 +7,7 @@ import { cutsceneAreaAtlases } from "./cutscene-render";
 import { CLUBHOUSE_PRIZES_ALIAS } from "./overworld-effects";
 import { areaEntityAtlases, type EntityAtlas } from "./overworld-render";
 import { RESTORATION_ATLAS_ALIAS, RESTORATION_ATLAS_URL } from "./restoration";
+import { PLAYGROUND_ATLAS_ALIAS, PLAYGROUND_ATLAS_URL } from "./playground-render";
 import { PUZZLE_ATLAS_ALIAS, PUZZLE_ATLAS_URL } from "./puzzles-render";
 import { computeAreaEvictions } from "./view-projections";
 
@@ -72,9 +73,12 @@ export class AreaAssetManager {
 
   private areaAtlasesFor(area: Area): EntityAtlas[] {
     const entities = areaEntityAtlases(this.world, area);
-    const base = area.id === "clubhouse" || area.id === "bedroom"
+    const withClubhouse = area.id === "clubhouse" || area.id === "bedroom"
       ? [...entities, { alias: CLUBHOUSE_PRIZES_ALIAS, src: assetUrl(this.world.arcade.atlas) }]
       : entities;
+    const base = (area.playground?.length ?? 0) > 0
+      ? [...withClubhouse, { alias: PLAYGROUND_ATLAS_ALIAS, src: assetUrl(PLAYGROUND_ATLAS_URL) }]
+      : withClubhouse;
     return [...base, ...cutsceneAreaAtlases(this.world, area, base)];
   }
 

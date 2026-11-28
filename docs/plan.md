@@ -7661,7 +7661,7 @@ every remaining dimension to ship-ready storybook craft:
   Wakeup, Purple Hood Mischief, Party Joined, Forest Seal, Milo Hood-Drop), and
   upgrade surface footsteps with rich organic / CC0 foley samples from
   `docs/review-queue.md`.
-- **Track E26 (Meadow Park Playground, East Road Puzzles & `NOTES.md` World Life, Art Wave D):**
+- **Track E26 (Meadow Park Playground, East Road Puzzles & `NOTES.md` World Life, Art Wave D3) — ✅ Completed (Milestone 266, 2026-11-28):**
   Fulfill `NOTES.md`'s Meadow Park playground with interactive watercolor props
   (rideable swing, slide, seesaw with companions); enrich Bubblegum Bay Boat
   Rental/Gift Stand and Pinecone Pass Souvenir Stand with diegetic props,
@@ -11352,6 +11352,67 @@ every remaining dimension to ship-ready storybook craft:
 - **Gates:** `just check`, `just build` (every non-vendor chunk `< 500 kB`, zero
   dev hook leak), `bun tools/sim/e20-cutscenes.ts`, and Chromium & WebKit e2e
   verification.
+
+## Milestone 266: Living Meadow Park Playground, East Road Spatial Puzzles & `NOTES.md` World Life (Elevation Track E26, Art Wave D3) **Status:** ✅ Completed (2026-11-28)
+- Fulfills `NOTES.md`'s Meadow Park playground, Bubblegum Bay coastal stand
+  accents, and Pinecone Pass souvenir overlook life with Art Wave D3 hand-inked
+  watercolor props, while extending Track E5's spatial puzzle primitives cleanly
+  onto all three East Road coastal wilds areas (`lane`, `crossing`, `boardwalk`)
+  with zero sim replay hash drift across all 77 recorded sims + 23 QA packs,
+  zero `propBlockerErrors` / `areaConnectionErrors`, every render file strictly
+  `< 600` lines, and every non-vendor production chunk `< 500 kB`.
+- **Art Wave D3 (`art/recipes/playground-props.json`,
+  `public/assets/props/playground/playground.{webp,json}`):**
+  - Generated 9 hand-inked 256×256 watercolor props via Gemini (`5` calls, `1`
+    rejected): `swing-frame`, `swing-seat`, `park-slide`, `sandbox`,
+    `seesaw-base`, `seesaw-plank`, `vista-binoculars`, `bay-pennant`, and
+    `pass-signpost`, keyed cleanly with zero border-alpha leaks and optimized to
+    a `90 KB` (`91,694 B`, `q92`, PSNR `43.73 dB`) `768×768` alpha-WebP atlas
+    loaded lazily per area by `AreaAssetManager` (`src/render/view-loader.ts`).
+  - Audited all 9 props on cream & dark contact sheets
+    (`art/review/e26-playground-props-{cream,dark}.jpg`) and 5 live gameplay
+    captures (`art/review/e26-{park-swing,park-seesaw,bay-world-life,pass-souvenir-stand,lane-crate-puzzle}-1280.jpg`)
+    via `vision`.
+- **Pure Deterministic Playground Engine & Renderer (`src/core/playground.ts`,
+  `src/render/playground-render.ts`, `src/core/sim.ts`, `src/core/save.ts`,
+  `src/core/sound.ts`, `src/content/area-parsers.ts`, `src/render/camera.ts`,
+  `src/render/entity-layer.ts`, `src/render/view.ts`):**
+  - Zero-DOM/zero-trig pure simulation (`smoothWave`, `swingSeatPose`,
+    `swingCheerSlots`, `slideRiderPose`, `pickSeesawPartner`, `seesawPose`,
+    `sandboxTreasureRoll`, `binocularsVistaCamera`, `targetPlaygroundProp`,
+    `tryPlaygroundConfirm`, `trySeesawAutoBoard`, `stepPlaygroundActivity`,
+    `playgroundSoundCues`):
+    - **Rideable Swing Set (`park-swing`):** Confirm mounts Fae onto the
+      pendulum seat; rhythmic Confirm/Up/Down pumping boosts height with
+      ascending chimes, leaf-breeze & heart/sparkle particles, and cheering
+      Maddie/party beside the frame.
+    - **Coral Park Slide (`park-slide`):** 60-tick climb -> crest -> swoosh ->
+      landing dust puff & sparkle burst.
+    - **Companion Seesaw (`park-seesaw`):** step directly onto either seat end
+      (auto-board) or press Confirm to watch Maddie, Sue, or Jordan hop onto the
+      opposite end and teeter-totter together.
+    - **Cozy Sandbox Dig (`park-sandbox`, `bay-sandbox`):** seeded deterministic
+      shiny shell & bonus coin finds (`scallop-shell`, `sea-glass-star`,
+      `sand-dollar`, `clover-pebble`).
+    - **Brass Vista Binoculars (`bay-binoculars`, `pass-binoculars`) & Stand
+      Accents (`bay-pennant-gift`, `bay-pennant-boats`, `pass-signpost`):**
+      smooth `0.92x` panoramic `vistaFocus` camera sweep (snapping cleanly at
+      `zoom = 1` under Reduced Motion) and gently fluttering coastal pennants.
+- **Three East Road Spatial Micro-Puzzles (`content/areas/lane.json`,
+  `crossing.json`, `boardwalk.json`):**
+  - `lane`: pushable weathered garden crate (`lane-crate`) onto roadside
+    pressure plate (`lane-plate`) solving `lane-sunberry-cache` (`+12` coins).
+  - `crossing`: Rainbow Lasso grapple pull (`crossing-brook-post`) + brook swing
+    (`crossing-brook-swing`) lowering the stepping-log shortcut
+    (`crossing-log-bridge`) solving `crossing-brook-shortcut` (`+14` coins).
+  - `boardwalk`: Blacklight Lantern hidden boardwalk lantern-stones
+    (`boardwalk-lantern-stones`) revealing the secret sea-glass treasure nook
+    (`boardwalk-seaglass-nook`, `+15` coins).
+- **Evidence & Gates:** `tests/unit/e26-playground-east-puzzles.test.ts` (9
+  tests), deterministic headless sim `tools/sim/e26-playground.ts` (hash
+  `106bfe1e`), real-key Chromium + WebKit `tests/e2e/e26-playground-puzzles.spec.ts`,
+  `vision`-audited updated `park`/`bay`/`pass` visual baselines, full
+  `just check`, `just build`, and affected + `@smoke` e2e verification.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

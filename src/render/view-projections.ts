@@ -1,5 +1,5 @@
 import {
-  lanternTierBonuses, targetInteractable, targetPuzzleAction, wildMarks,
+  lanternTierBonuses, targetInteractable, targetPlaygroundProp, targetPuzzleAction, wildMarks,
   type Area, type CreditEntry, type NpcLifeSnapshot, type Point, type State, type World,
 } from "../core";
 import type { NpcChatterView } from "../ui/npc-chatter";
@@ -19,6 +19,7 @@ import { findPebbleSkipSpot } from "./micro-delights";
 import type { NpcLifeRenderInfo } from "./npc-life";
 import type { MicroDelightsRenderInfo } from "./micro-delights-render";
 import { computeLanternBlend, PET_REACTION_DURATION } from "./overworld-render";
+import type { PlaygroundRenderInfo } from "./playground-render";
 import type { PuzzleRenderInfo } from "./puzzles-render";
 import type { TimeOfDayPhase } from "./time-of-day";
 
@@ -99,6 +100,7 @@ export type GameViewRenderInfo = {
   photoMode: boolean;
   microDelights: MicroDelightsRenderInfo;
   puzzles: PuzzleRenderInfo;
+  playground: PlaygroundRenderInfo;
   battle: BattleRenderInfo;
   cutscene: CutsceneRenderInfo | null;
 };
@@ -343,7 +345,8 @@ export function computePromptScreenView(
   const project = (worldPoint: Point): Point =>
     worldToScreen(worldPoint, camera, viewWidth, viewHeight, canvasWidth, canvasHeight);
   const interactable = targetInteractable(world, state);
-  const target = interactable ?? targetPuzzleAction(world, state);
+  const target =
+    interactable ?? targetPuzzleAction(world, state) ?? targetPlaygroundProp(world, state);
   if (target !== undefined) {
     const point = project(target.point);
     const isHeart = target.prompt === "Heart";

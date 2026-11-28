@@ -310,5 +310,70 @@
       "facing": "left"
     }
   },
-  "props": []
+  "props": [],
+  "puzzles": {
+    "grapples": [
+      {
+        "id": "crossing-brook-post",
+        "kind": "post",
+        "x": 1595,
+        "y": 850,
+        "range": 280,
+        "requiresLasso": true
+      },
+      {
+        "id": "crossing-brook-swing",
+        "kind": "swing",
+        "x": 1730,
+        "y": 792,
+        "range": 260,
+        "landA": {
+          "x": 1730,
+          "y": 710
+        },
+        "landB": {
+          "x": 1730,
+          "y": 875
+        }
+      }
+    ],
+    "bridges": [
+      {
+        "id": "crossing-log-bridge",
+        "style": "vine",
+        "opensOn": "crossing-brook-shortcut",
+        "polygon": [
+          [
+            1480,
+            760
+          ],
+          [
+            1710,
+            760
+          ],
+          [
+            1710,
+            824
+          ],
+          [
+            1480,
+            824
+          ]
+        ],
+        "visualPoint": {
+          "x": 1595,
+          "y": 792
+        }
+      }
+    ],
+    "goals": [
+      {
+        "id": "crossing-brook-shortcut",
+        "requireLevers": [
+          "crossing-brook-post"
+        ],
+        "rewardCoins": 14
+      }
+    ]
+  }
 }

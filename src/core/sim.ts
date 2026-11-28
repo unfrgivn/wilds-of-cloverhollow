@@ -36,6 +36,9 @@ export {
   isCutsceneSeen, startCutscene, stepCutscene,
 } from "./cutscene";
 import {
+  clearPlaygroundState, stepPlaygroundActivity, tryPlaygroundConfirm, trySeesawAutoBoard,
+} from "./playground";
+import {
   clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles, triggerLasso,
   tryPuzzleConfirm,
 } from "./puzzles";
@@ -162,7 +165,7 @@ export function respawnAtSafeSpot(world: World, state: State): State {
     state.party.map((member) => member.id),
   ).map((member) => ({ ...member, xp: xpById.get(member.id) ?? 0 }));
   const { cutscene: _cutscene, backLink: _backLink, ...rest } = state;
-  const arrived: State = restoreFullVitals(clearPuzzleArea({
+  const arrived: State = restoreFullVitals(clearPlaygroundState(clearPuzzleArea({
     ...rest,
     area: targetArea.id,
     player: { x: spawn.x, y: spawn.y },
@@ -175,7 +178,7 @@ export function respawnAtSafeSpot(world: World, state: State): State {
     battle: null,
     arcade: null,
     journalOpen: false,
-  }));
+  })));
   const revealed = afterArrival(world, arrived);
   return { ...revealed, ...rollWild(world, revealed, targetArea) };
 }
@@ -479,6 +482,12 @@ function stepTick(
       events: [],
     };
   }
+  if (state.playground?.active !== undefined && state.transition === null) {
+    const stepped = stepPlaygroundActivity(
+      world, area, solidArea(world, state, area), state, input,
+    );
+    if (stepped !== undefined) return { state: stepped, events: [] };
+  }
   const activePuzzleLock =
     state.puzzleArea?.fluteWheel !== undefined || state.puzzleArea?.lasso?.kind === "swing";
   if (!activePuzzleLock && state.finale === null && state.transition === null) {
@@ -535,7 +544,7 @@ function stepTick(
       if (targetArea === undefined) throw new Error("Unknown transition area");
       const spawn = targetArea.spawns[transition.target.spawn];
       if (spawn === undefined) throw new Error("Unknown transition spawn");
-      const arrived: State = clearPuzzleArea({
+      const arrived: State = clearPlaygroundState(clearPuzzleArea({
         ...state,
         tick: state.tick + 1,
         area: targetArea.id,
@@ -558,7 +567,7 @@ function stepTick(
         ),
         safeSpot: { area: targetArea.id, spawn: transition.target.spawn },
         backLink: held === undefined ? undefined : { area: state.area, direction: held },
-      });
+      }));
       // Every arrival rolls the area's critters fresh (a rest arrives too).
       const revealed = afterArrival(world, arrived);
       return { state: { ...revealed, ...rollWild(world, revealed, targetArea) }, events: [] };
@@ -585,6 +594,10 @@ function stepTick(
       return { state: openTalk(world, state, input, target.knot), events: [] };
     const puzzleConfirm = tryPuzzleConfirm(world, area, state, input);
     if (puzzleConfirm !== undefined) return { state: puzzleConfirm, events: [] };
+    const pgConfirm = tryPlaygroundConfirm(
+      world, area, solidArea(world, state, area), state, input,
+    );
+    if (pgConfirm !== undefined) return { state: pgConfirm, events: [] };
     if (target === undefined) {
       const restSpot = findRestSpot(world, state);
       if (restSpot !== null) {
@@ -721,7 +734,7 @@ function stepTick(
       rng: moved.rng,
       backLink,
     };
-  const resolvedState =
+  const afterPuzzles =
     trigger === undefined && (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
       ? stepPuzzles(
           world,
@@ -731,6 +744,10 @@ function stepTick(
           input,
         )
       : nextState;
+  const resolvedState =
+    trigger === undefined && knock === undefined && area.playground !== undefined
+      ? (trySeesawAutoBoard(world, area, solid, afterPuzzles, input) ?? afterPuzzles)
+      : afterPuzzles;
   return {
     state: knock === undefined
       ? resolvedState

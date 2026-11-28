@@ -1,6 +1,7 @@
 import type { CheckState, Direction, State, World } from "./types";
 import { levelForXp } from "./levels";
 import { isMysteryCutscene } from "./music";
+import { playgroundSoundCues } from "./playground";
 import { surfaceAt } from "./surfaces";
 
 export type StingerCue =
@@ -331,6 +332,7 @@ export function soundCues(
     ) {
       cues.push(cues.includes("sticker") ? "chime-yellow" : "sticker");
     }
+    cues.push(...playgroundSoundCues(previous, next));
   }
   return cues;
 }

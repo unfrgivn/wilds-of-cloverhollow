@@ -265,5 +265,55 @@
       "facing": "left"
     }
   },
-  "props": []
+  "props": [],
+  "puzzles": {
+    "steppingStones": [
+      {
+        "id": "boardwalk-lantern-stones",
+        "gapPolygon": [
+          [
+            2310,
+            155
+          ],
+          [
+            2435,
+            155
+          ],
+          [
+            2435,
+            235
+          ],
+          [
+            2310,
+            235
+          ]
+        ],
+        "stones": [
+          {
+            "x": 2340,
+            "y": 195
+          },
+          {
+            "x": 2375,
+            "y": 195
+          },
+          {
+            "x": 2410,
+            "y": 195
+          }
+        ],
+        "lanternRange": 250,
+        "permanentOnPuzzle": "boardwalk-seaglass-nook"
+      }
+    ],
+    "goals": [
+      {
+        "id": "boardwalk-seaglass-nook",
+        "requireSteppingStones": [
+          "boardwalk-lantern-stones"
+        ],
+        "rewardCoins": 15
+      }
+    ]
+  }
 }

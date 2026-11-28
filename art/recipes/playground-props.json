@@ -1,0 +1,52 @@
+{
+  "asset": "playground-props",
+  "date": "2026-11-28",
+  "summary": "Art Wave D3 — 9 hand-inked 256x256 watercolor playground & world-life props (swing-frame, swing-seat, park-slide, sandbox, seesaw-base, seesaw-plank, vista-binoculars, bay-pennant, pass-signpost) packed into a 768x768 alpha-WebP atlas (`public/assets/props/playground/playground.webp`, 90 KB / 91,694 B, q92, alpha_q 100, PSNR 43.73 dB).",
+  "model": "gemini-3-pro-image-preview",
+  "calls": 5,
+  "rejectedCalls": 1,
+  "references": [
+    "docs/art/concepts/props/park_props.png",
+    "docs/art/concepts/environments/meadow_park_environment.png",
+    "docs/art/concepts/environments/beach_cove_environment.png",
+    "docs/art/concepts/environments/pinecone_pass_environment.png"
+  ],
+  "selectedRawSources": [
+    "art/source/playground/sheet-a-raw.png",
+    "art/source/playground/sheet-b-raw.png",
+    "art/source/playground/sheet-c-raw.png",
+    "art/source/playground/plank-raw.png"
+  ],
+  "prompts": {
+    "sheetA": "2x2 grid of four isolated 3/4 overhead watercolor-and-ink game props on flat solid pure chroma green #00FF00 matching Cloverhollow warm-brown ink (#5B3530) and pastel gouache wood style (zero green inside props): empty honey-oak A-frame swing set frame (open center, coral/blue end caps, star finials), hanging powder-blue swing seat on twin braided ropes, sunny coral playground slide with honey-oak ladder and rails, and cozy rounded-timber wooden sandbox with golden sand, yellow pail, and pink seashell.",
+    "sheetB": "Four isolated watercolor-and-ink game props arranged 2x2 on one continuous flat pure chroma green #00FF00 background (zero dividing lines, zero green inside props): wooden seesaw triangular fulcrum stand with brass pivot bolt (no plank), seesaw plank (replaced by straight horizontal plankRaw), vintage brass coin-operated vista binoculars on wooden pedestal, and coastal twin driftwood poles with 5 pastel triangular pennant flags (coral, powder blue, butter yellow, cream, coral).",
+    "plankRaw": "Single isolated strictly level 0-degree horizontal front-facing honey-caramel wooden seesaw plank on flat pure chroma green #00FF00 with coral left handle, powder-blue right handle, and centered brass pivot bracket underneath.",
+    "sheetC": "Single isolated 3/4 overhead watercolor-and-ink cozy Pinecone Pass cedar souvenir signpost on flat pure magenta #FF00FF with snow-dusted peaked cap, lush evergreen pine-needle wreath, terracotta-red winter berries, pinecones, butter-yellow bow, and blank cream hanging wooden plaque with golden star (zero text, zero magenta inside)."
+  },
+  "processing": [
+    "Crop sheet-a-raw.png quadrants inset 8..12 px from the center divider (1004x1004 each) for swing-frame, swing-seat, park-slide, and sandbox; key #00FF00 with tools/art/key-alpha.ts (--fuzz 22%, --holes on frame/seat/slide, --despill none), tools/art/despill-edge.ts --key green --band 3, and tools/art/drop-islands.ts --min 400.",
+    "Downscale sheet-b-raw.png to 1024x1024, key #00FF00 (--fuzz 22%, --holes, --despill none) + despill-edge --key green --band 3, and extract seesaw-base (x=57..398, y=83..407), vista-binoculars (x=88..342, y=477..949), and bay-pennant (x=454..951, y=528..953) by exact connected components.",
+    "Crop plank-raw.png (2752x1040+0+120), resize <= 1024 px, key #00FF00 (--fuzz 22%, --holes, --despill none), despill-edge --key green --band 3, and drop-islands --min 1200 to remove lower background blotch cleanly.",
+    "Resize sheet-c-raw.png to 1024x1024, key #FF00FF (--fuzz 23%, --holes, --despill none), despill-edge --key magenta --band 3, and drop-islands --min 400.",
+    "Trim each frame, fit preserving aspect ratio inside 204..236 px, composite with >= 12 px transparent padding onto 256x256 PNG32 canvases (verified 0 non-zero alpha pixels on the 4 px outer border of all 9 frames), montage 3x3 (768x768), and optimize via tools/art/optimize-atlases.ts (cwebp -q 92 -alpha_q 100 -m 6; verified 91,694 B, PSNR 43.73 dB >= 42 dB)."
+  ],
+  "outputs": [
+    "public/assets/props/playground/playground.webp",
+    "public/assets/props/playground/playground.json"
+  ],
+  "frames": [
+    "swing-frame",
+    "swing-seat",
+    "park-slide",
+    "sandbox",
+    "seesaw-base",
+    "seesaw-plank",
+    "vista-binoculars",
+    "bay-pennant",
+    "pass-signpost"
+  ],
+  "review": [
+    "art/review/e26-playground-props-cream.jpg",
+    "art/review/e26-playground-props-dark.jpg"
+  ]
+}

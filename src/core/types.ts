@@ -12,6 +12,7 @@ import type { BadgeCatalogue } from "./badges";
 import type { BattleStatusEntry, BattleStatuses } from "./statuses";
 import type { MoleHole } from "./mole";
 import type { AreaPuzzles, AreaPuzzleState } from "./puzzles";
+import type { PlaygroundPropDef, PlaygroundState } from "./playground";
 import type { TacoTopping } from "./taco";
 
 export type Point = { x: number; y: number };
@@ -144,6 +145,7 @@ export type Area = {
   shelfAnchors?: DisplayAnchor[];
   spawns: Record<string, Spawn>;
   puzzles?: AreaPuzzles;
+  playground?: PlaygroundPropDef[];
 };
 // One prop placed in an area (spec 6). Its state is `state` unless one of
 // `rules` applies: the first whose Ink variable is true wins. A painted prop is
@@ -1628,6 +1630,7 @@ export type State = {
   encore?: EncoreRecord;
   puzzles?: Record<string, boolean>;
   puzzleArea?: AreaPuzzleState;
+  playground?: PlaygroundState;
   decor?: DecorState;
   garden?: GardenState;
   toolTiers?: ToolTiers;

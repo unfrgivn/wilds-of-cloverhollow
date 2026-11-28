@@ -84,6 +84,13 @@ export function parseSave(json: string, template: State,
       return null;
     }
     if ("puzzleArea" in saved) delete saved.puzzleArea;
+    if (
+      saved.playground !== undefined &&
+      (!record(saved.playground) || Array.isArray(saved.playground))
+    ) {
+      return null;
+    }
+    if ("playground" in saved) delete saved.playground;
     // Set pieces added by later content start as they would in a new game, so
     // new content never throws a save away.
     const state = record(saved.critters)
@@ -248,9 +255,9 @@ function isState(value: unknown, template: State): value is State {
 }
 
 export function serializeSave(state: State): string {
-  if (state.puzzleArea === undefined) {
+  if (state.puzzleArea === undefined && state.playground === undefined) {
     return JSON.stringify({ version: 11, state } satisfies SaveData);
   }
-  const { puzzleArea: _puzzleArea, ...persisted } = state;
+  const { puzzleArea: _puzzleArea, playground: _playground, ...persisted } = state;
   return JSON.stringify({ version: 11, state: persisted } satisfies SaveData);
 }

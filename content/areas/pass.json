@@ -980,5 +980,24 @@
         "rewardCoins": 15
       }
     ]
-  }
+  },
+  "playground": [
+    {
+      "id": "pass-signpost",
+      "kind": "signpost",
+      "x": 1108,
+      "y": 885
+    },
+    {
+      "id": "pass-binoculars",
+      "kind": "binoculars",
+      "x": 1392,
+      "y": 892,
+      "vistaTarget": {
+        "x": 1120,
+        "y": 360
+      },
+      "vistaLabel": "Pinecone Lodge & Snowy Alpine Peaks"
+    }
+  ]
 }

@@ -656,5 +656,36 @@
       "knot": "star_chart_bay_glow",
       "prompt": "Look"
     }
+  ],
+  "playground": [
+    {
+      "id": "bay-pennant-gift",
+      "kind": "pennant",
+      "x": 330,
+      "y": 340
+    },
+    {
+      "id": "bay-pennant-boats",
+      "kind": "pennant",
+      "x": 1418,
+      "y": 668
+    },
+    {
+      "id": "bay-sandbox",
+      "kind": "sandbox",
+      "x": 930,
+      "y": 780
+    },
+    {
+      "id": "bay-binoculars",
+      "kind": "binoculars",
+      "x": 870,
+      "y": 350,
+      "vistaTarget": {
+        "x": 1450,
+        "y": 260
+      },
+      "vistaLabel": "Bubblegum Bay Pier & Sparkling Cove"
+    }
   ]
 }

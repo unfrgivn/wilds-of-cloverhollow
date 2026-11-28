@@ -20,6 +20,7 @@ import type { PinnedPostcardRenderInfo } from "../render/clubhouse-display";
 import type { CutsceneRenderInfo } from "../render/cutscene-render";
 import type { MicroDelightsRenderInfo } from "../render/micro-delights-render";
 import type { NpcLifeRenderInfo } from "../render/npc-life";
+import type { PlaygroundRenderInfo } from "../render/playground-render";
 import type { PuzzleRenderInfo } from "../render/puzzles-render";
 import type { TimeOfDayPhase } from "../render/time-of-day";
 import { formatSaveBackup, parseSaveBackup } from "../shell/save-backup";
@@ -98,6 +99,7 @@ export type CloverhollowHook = {
     photoMode: boolean;
     microDelights: MicroDelightsRenderInfo;
     puzzles: PuzzleRenderInfo;
+    playground: PlaygroundRenderInfo;
     battle: {
       phase: string | null;
       check: BattleCheckInfo | null;

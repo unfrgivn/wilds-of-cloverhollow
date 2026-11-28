@@ -1,0 +1,517 @@
+{
+  "skills": [
+    {
+      "id": "skill:lullaby-glow",
+      "actorId": "fae",
+      "label": "Lullaby Glow",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 3,
+      "mpCost": 2,
+      "rest": 0,
+      "targetScope": "single",
+      "answersCommand": "soothe",
+      "vfxStyle": "lullaby",
+      "summary": "Warm lantern hum calms one critter and makes it Sleepy (2t).",
+      "check": {
+        "kind": "ring",
+        "ticks": 54,
+        "targetTick": 35,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Press confirm as the lullaby glow meets the ring!",
+      "powerScale": 1.25,
+      "magicScale": 6,
+      "status": {
+        "id": "sleepy",
+        "turns": 2,
+        "on": "hit"
+      },
+      "lines": {
+        "great": "Fae hums a golden lullaby! Warm lantern light drifts over the critter, making it Sleepy!",
+        "good": "Fae weaves a gentle lantern melody, tucking a Sleepy hush over the critter.",
+        "miss": "Fae's lantern hum fizzles in a cozy puff of fireflies, recovering 1 MP."
+      }
+    },
+    {
+      "id": "skill:brush-flurry",
+      "actorId": "fae",
+      "label": "Brush Flurry",
+      "kind": "attack",
+      "role": "offense",
+      "unlockLevel": 5,
+      "mpCost": 0,
+      "rest": 1,
+      "targetScope": "splash",
+      "answersCommand": "soothe",
+      "vfxStyle": "brush",
+      "summary": "Triple watercolor flick splashes calm to neighboring critters.",
+      "check": {
+        "kind": "chain",
+        "travelTicks": 34,
+        "hitWindow": 9,
+        "arrivals": [
+          36,
+          58,
+          80
+        ],
+        "look": "star"
+      },
+      "hint": "Tap confirm on each watercolor star stroke!",
+      "powerScale": 1.3,
+      "magicScale": 2,
+      "lines": {
+        "great": "Fae flicks three radiant watercolor ribbons that splash calm across nearby critters!",
+        "good": "Fae sweeps a bright brush flurry, painting cozy calm onto the clearing.",
+        "miss": "Fae's brush flicks a silly speckle of paint into the breeze!"
+      }
+    },
+    {
+      "id": "skill:clover-shield",
+      "actorId": "fae",
+      "label": "Clover Shield",
+      "kind": "spell",
+      "role": "support",
+      "unlockLevel": 7,
+      "mpCost": 3,
+      "rest": 0,
+      "targetScope": "party",
+      "vfxStyle": "shield",
+      "summary": "Restores energy, Bubbles party (2t), and softens next burst.",
+      "check": null,
+      "healEnergy": 1,
+      "partyStatus": {
+        "id": "bubbled",
+        "turns": 2
+      },
+      "burstSoften": 1,
+      "lines": {
+        "cast": "Fae rings the party in clover petals! Everyone heals up, gains a Bubble, and softens the next burst!"
+      }
+    },
+    {
+      "id": "skill:starlight-chorus",
+      "actorId": "fae",
+      "label": "Starlight Chorus",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 9,
+      "mpCost": 4,
+      "rest": 0,
+      "targetScope": "all",
+      "answersCommand": "soothe",
+      "vfxStyle": "starlight",
+      "summary": "Four-beat starlight song calms all critters and pops a bubble.",
+      "check": {
+        "kind": "chain",
+        "travelTicks": 32,
+        "hitWindow": 9,
+        "arrivals": [
+          34,
+          54,
+          74,
+          94
+        ],
+        "look": "star"
+      },
+      "hint": "Tap confirm on every shimmering starlight beat!",
+      "powerScale": 1.45,
+      "magicScale": 7,
+      "popBubbles": 1,
+      "sparkleOnGreat": 1,
+      "lines": {
+        "great": "Fae conducts a dazzling starlight chorus! Every critter melts into calm and Sparkle surges!",
+        "good": "Fae's starlight melody washes gently over every critter in the clearing.",
+        "miss": "The starlight notes fizzle into a cozy sparkle mist, recovering 2 MP."
+      }
+    },
+    {
+      "id": "skill:double-pounce",
+      "actorId": "maddie",
+      "label": "Double Pounce",
+      "kind": "attack",
+      "role": "offense",
+      "unlockLevel": 4,
+      "mpCost": 0,
+      "rest": 1,
+      "targetScope": "single",
+      "answersCommand": "play",
+      "vfxStyle": "pounce",
+      "summary": "Playful two-beat pounce; Great Distracts the critter (2t).",
+      "check": {
+        "kind": "chain",
+        "travelTicks": 34,
+        "hitWindow": 9,
+        "arrivals": [
+          36,
+          62
+        ],
+        "look": "star"
+      },
+      "hint": "Tap confirm on both of Maddie's playful hops!",
+      "powerScale": 1.3,
+      "magicScale": 2,
+      "status": {
+        "id": "distracted",
+        "turns": 2,
+        "on": "great"
+      },
+      "lines": {
+        "great": "Maddie springs in a goofy double pounce! The critter giggles and gets Distracted!",
+        "good": "Maddie bounces twice with floppy ears, winning a playful grin.",
+        "miss": "Maddie pounces right past a dandelion and tumbles into a happy roll!"
+      }
+    },
+    {
+      "id": "skill:cozy-purr",
+      "actorId": "maddie",
+      "label": "Cozy Purr",
+      "kind": "spell",
+      "role": "support",
+      "unlockLevel": 6,
+      "mpCost": 2,
+      "rest": 0,
+      "targetScope": "party",
+      "vfxStyle": "purr",
+      "summary": "Restores energy, makes party Giddy (2t), and clears Maddie's rest.",
+      "check": null,
+      "healEnergy": 1,
+      "partyStatus": {
+        "id": "giddy",
+        "turns": 2
+      },
+      "clearOwnRest": true,
+      "lines": {
+        "cast": "Maddie lets out a warm rumbling purr! The party feels healed, Giddy, and Maddie is fresh again!"
+      }
+    },
+    {
+      "id": "skill:yarn-whirl",
+      "actorId": "maddie",
+      "label": "Yarn Whirl",
+      "kind": "attack",
+      "role": "offense",
+      "unlockLevel": 8,
+      "mpCost": 0,
+      "rest": 2,
+      "targetScope": "ricochet",
+      "answersCommand": "play",
+      "vfxStyle": "yarn",
+      "summary": "Ricochets across critters; Great Tangles (2t), Good Tangles (1t).",
+      "check": {
+        "kind": "spin-snag",
+        "spinsNeeded": 4,
+        "spinTicks": 100,
+        "snagTicks": 52,
+        "targetTick": 26,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Spin directions to wind the yarn, then press confirm to toss!",
+      "powerScale": 1.25,
+      "magicScale": 2,
+      "status": {
+        "id": "tangled",
+        "turns": 2,
+        "on": "great"
+      },
+      "goodStatus": {
+        "id": "tangled",
+        "turns": 1
+      },
+      "lines": {
+        "great": "Maddie sends a rainbow yarn ball ricocheting everywhere, Tangling the critters in cozy loops!",
+        "good": "Maddie bats a bouncy ball of yarn that wraps a soft loop around the critters.",
+        "miss": "Maddie catches her own tail in the yarn ball with a silly squeak!"
+      }
+    },
+    {
+      "id": "skill:moonbeam-nap",
+      "actorId": "maddie",
+      "label": "Moonbeam Nap",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 10,
+      "mpCost": 3,
+      "rest": 0,
+      "targetScope": "all",
+      "answersCommand": "play",
+      "vfxStyle": "moonbeam",
+      "summary": "Dreamy moonlit stretch calms all critters and makes them Sleepy.",
+      "check": {
+        "kind": "charge",
+        "waitTicks": 180,
+        "maxTicks": 56,
+        "targetTick": 40,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Hold confirm to gather moonbeams, then release in the glow!",
+      "powerScale": 1.3,
+      "magicScale": 7,
+      "status": {
+        "id": "sleepy",
+        "turns": 2,
+        "on": "hit"
+      },
+      "lines": {
+        "great": "Maddie curls beneath a silver moonbeam! Every critter yawns wide and turns Sleepy!",
+        "good": "Maddie shares a drowsy moonbeam stretch, drifting Sleepy warmth across the field.",
+        "miss": "Maddie's moonbeam shimmer fizzles into a cozy yawn, recovering 1 MP."
+      }
+    },
+    {
+      "id": "skill:bubble-dome",
+      "actorId": "sue",
+      "label": "Bubble Dome",
+      "kind": "spell",
+      "role": "support",
+      "unlockLevel": 4,
+      "mpCost": 2,
+      "rest": 0,
+      "targetScope": "party",
+      "vfxStyle": "bubble",
+      "summary": "Wraps party in cozy Bubbles (3t) and gently calms one critter.",
+      "check": null,
+      "partyStatus": {
+        "id": "bubbled",
+        "turns": 3
+      },
+      "calmBase": 14,
+      "calmMagicScale": 4,
+      "lines": {
+        "cast": "Sue blows a shimmering Bubble Dome around everyone while iridescent suds soothe the critter!"
+      }
+    },
+    {
+      "id": "skill:skip-stone",
+      "actorId": "sue",
+      "label": "Skip Stone",
+      "kind": "attack",
+      "role": "offense",
+      "unlockLevel": 6,
+      "mpCost": 0,
+      "rest": 1,
+      "targetScope": "ricochet",
+      "answersCommand": "cast",
+      "vfxStyle": "skip",
+      "summary": "Three rippling water skips ricochet calm across critters.",
+      "check": {
+        "kind": "chain",
+        "travelTicks": 34,
+        "hitWindow": 9,
+        "arrivals": [
+          36,
+          58,
+          80
+        ],
+        "look": "bubble"
+      },
+      "hint": "Tap confirm on every bubbling skip across the water!",
+      "powerScale": 1.25,
+      "magicScale": 2,
+      "lines": {
+        "great": "Sue skims a bright pebble three times, bouncing bubbly ripples across every critter!",
+        "good": "Sue skips a smooth stone with cheerful splashes that soothe the critters.",
+        "miss": "Sue's pebble plops straight down with a funny bloop!"
+      }
+    },
+    {
+      "id": "skill:tide-wave",
+      "actorId": "sue",
+      "label": "Tide Wave",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 8,
+      "mpCost": 3,
+      "rest": 0,
+      "targetScope": "all",
+      "answersCommand": "cast",
+      "vfxStyle": "wave",
+      "summary": "Cool bubblegum tide calms all critters and pops a bubble.",
+      "check": {
+        "kind": "charge",
+        "waitTicks": 180,
+        "maxTicks": 60,
+        "targetTick": 44,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Hold confirm to swell the tide, then release at the crest!",
+      "powerScale": 1.35,
+      "magicScale": 7,
+      "popBubbles": 1,
+      "lines": {
+        "great": "Sue rolls out a sparkling bubblegum tide! Every critter cools down and bubbles pop!",
+        "good": "Sue sends a gentle bubbly wave rolling past every critter.",
+        "miss": "Sue's bubblegum wave fizzles into cozy sea foam, recovering 1 MP."
+      }
+    },
+    {
+      "id": "skill:rainbow-net",
+      "actorId": "sue",
+      "label": "Rainbow Net",
+      "kind": "attack",
+      "role": "offense",
+      "unlockLevel": 10,
+      "mpCost": 0,
+      "rest": 2,
+      "targetScope": "all",
+      "answersCommand": "cast",
+      "vfxStyle": "net",
+      "summary": "Wide ribbon-net spin calms all; Great Tangles, Good Distracts.",
+      "check": {
+        "kind": "spin-snag",
+        "spinsNeeded": 5,
+        "spinTicks": 110,
+        "snagTicks": 54,
+        "targetTick": 27,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Spin directions to cast the rainbow net, then confirm to cinch!",
+      "powerScale": 1.4,
+      "magicScale": 2,
+      "status": {
+        "id": "tangled",
+        "turns": 2,
+        "on": "great"
+      },
+      "goodStatus": {
+        "id": "distracted",
+        "turns": 2
+      },
+      "lines": {
+        "great": "Sue swings a shimmering rainbow net over everyone, Tangling the critters in soft ribbons!",
+        "good": "Sue flutters her rainbow net overhead, leaving the critters brightly Distracted.",
+        "miss": "Sue's rainbow net billows like a kite and drifts harmlessly into the breeze!"
+      }
+    },
+    {
+      "id": "skill:acorn-lob",
+      "actorId": "jordan",
+      "label": "Acorn Lob",
+      "kind": "attack",
+      "role": "offense",
+      "unlockLevel": 5,
+      "mpCost": 0,
+      "rest": 1,
+      "targetScope": "single",
+      "answersCommand": "juggle",
+      "vfxStyle": "lob",
+      "summary": "Charged acorn toss delivers big calm and Distracts (2t).",
+      "check": {
+        "kind": "charge",
+        "waitTicks": 180,
+        "maxTicks": 56,
+        "targetTick": 40,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Hold confirm to wind up the acorn lob, then release!",
+      "powerScale": 1.4,
+      "magicScale": 2,
+      "status": {
+        "id": "distracted",
+        "turns": 2,
+        "on": "hit"
+      },
+      "lines": {
+        "great": "Jordan arcs a whistling golden acorn! The critter watches in awe and gets Distracted!",
+        "good": "Jordan lobs a spinning acorn that bounces playfully and Distracts the critter.",
+        "miss": "Jordan's acorn arcs way over into a bush with a comical rustle!"
+      }
+    },
+    {
+      "id": "skill:pine-breeze",
+      "actorId": "jordan",
+      "label": "Pine Breeze",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 7,
+      "mpCost": 2,
+      "rest": 0,
+      "targetScope": "all",
+      "answersCommand": "juggle",
+      "vfxStyle": "breeze",
+      "summary": "Fresh pine gust calms all critters and softens the next burst.",
+      "check": {
+        "kind": "ring",
+        "ticks": 54,
+        "targetTick": 35,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Press confirm as the pine breeze swirls through the ring!",
+      "powerScale": 1.15,
+      "magicScale": 6,
+      "burstSoften": 1,
+      "lines": {
+        "great": "Jordan conjures a crisp woodland pine breeze! Every critter relaxes and the next burst softens!",
+        "good": "Jordan sends sweet pine-scented air across the clearing, softening the next burst.",
+        "miss": "Jordan's pine gust fizzles into a cozy swirl of needles, recovering 1 MP."
+      }
+    },
+    {
+      "id": "skill:campfire-glow",
+      "actorId": "jordan",
+      "label": "Campfire Glow",
+      "kind": "spell",
+      "role": "support",
+      "unlockLevel": 9,
+      "mpCost": 3,
+      "rest": 0,
+      "targetScope": "party",
+      "vfxStyle": "campfire",
+      "summary": "Restores +2 base energy, grants Giddy (2t), and +1 Sparkle.",
+      "check": null,
+      "healEnergy": 2,
+      "partyStatus": {
+        "id": "giddy",
+        "turns": 2
+      },
+      "sparkleGain": 1,
+      "lines": {
+        "cast": "Jordan sparks a cozy marshmallow campfire! Warmth heals the party, spreads Giddy cheer, and lifts Sparkle!"
+      }
+    },
+    {
+      "id": "skill:comet-toss",
+      "actorId": "jordan",
+      "label": "Comet Toss",
+      "kind": "attack",
+      "role": "offense",
+      "unlockLevel": 11,
+      "mpCost": 0,
+      "rest": 2,
+      "targetScope": "all",
+      "answersCommand": "juggle",
+      "vfxStyle": "comet",
+      "summary": "Five-beat pinecone cascade calms all; Great pops a bubble.",
+      "check": {
+        "kind": "chain",
+        "travelTicks": 32,
+        "hitWindow": 8,
+        "arrivals": [
+          34,
+          52,
+          70,
+          88,
+          106
+        ],
+        "look": "pinecone"
+      },
+      "hint": "Tap confirm on all five glowing pinecone comets!",
+      "powerScale": 1.55,
+      "magicScale": 3,
+      "popBubbles": 1,
+      "popBubblesOnGreatOnly": true,
+      "lines": {
+        "great": "Jordan juggles a blazing five-comet pinecone show! Every critter cheers and a bubble pops!",
+        "good": "Jordan launches a bright trail of pinecones that showers every critter in calm.",
+        "miss": "Jordan's pinecones clack together midair and rain down like confetti!"
+      }
+    }
+  ]
+}

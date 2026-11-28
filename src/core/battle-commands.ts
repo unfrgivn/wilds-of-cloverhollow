@@ -10,6 +10,7 @@ import type {
   World,
 } from "./types";
 import { commandTargetScope } from "./battle-formations";
+import { skillsCommandSlot } from "./battle-skills";
 import { availableDualCombos } from "./combos";
 import { hasEncoreModifier } from "./encore";
 import { answers } from "./feelings";
@@ -319,6 +320,7 @@ export function battleCommands(
         targetScope: "single",
       }]
     : [];
+  const skillCommands = skillsCommandSlot(world, state, battle, critter, actor.id);
   const recover = world.battle.commands.recover;
   const mp = currentMagic(world, state);
   const mpCost = recoverMagicCost(world);
@@ -353,6 +355,7 @@ export function battleCommands(
       targetScope: "single",
     },
     ...runCommands,
+    ...skillCommands,
     ...dualCombos,
   ];
 }

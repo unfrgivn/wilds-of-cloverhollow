@@ -5041,6 +5041,56 @@ trunks keep its two exits.
     `taco-chef`) plus post-reveal `hooded-kid` -> `milo` (`encoreBossPortraitCast`
     returns `null` pre-reveal per §1.2), while `gull` and `moon-owl` keep the
     hand-inked golden trophy SVG.
+- **Character Skill Progression** (`content/skills.json`,
+  `src/content/skill-parsers.ts`, `src/core/skills.ts`,
+  `src/core/battle-skills.ts`, `src/render/battle-skill-vfx.ts`):
+  - Sixteen learnable character Attacks and Spells across the four fighting
+    party members (`fae`, `maddie`, `sue`, `jordan`), four each on a staggered
+    join-point unlock curve across Levels 3 to 11 (7 free rest-cooldown Attacks
+    + 9 MP Spells total: Fae, starting at Lv 1, learns `Lullaby Glow` Lv 3,
+    `Brush Flurry` Lv 5, `Clover Shield` Lv 7, `Starlight Chorus` Lv 9; Maddie,
+    starting at Lv 1 and offset from Fae so they never unlock on the same
+    battle, learns `Double Pounce` Lv 4, `Cozy Purr` Lv 6, `Yarn Whirl` Lv 8,
+    `Moonbeam Nap` Lv 10; Sue, joining around Lv 3, learns `Bubble Dome` Lv 4,
+    `Skip Stone` Lv 6, `Tide Wave` Lv 8, `Rainbow Net` Lv 10; Jordan, joining
+    around Lv 4, learns `Acorn Lob` Lv 5, `Pine Breeze` Lv 7, `Campfire Glow`
+    Lv 9, `Comet Toss` Lv 11).
+  - Learned skills are derived purely from each member's saved XP and level
+    (`learnedSkillsForActor`, `nextSkillForActor`, `newlyLearnedSkills`,
+    `memberSkillsInfo` in `src/core/skills.ts`), requiring zero save-schema or
+    save-version changes.
+  - Once the active turn actor has learned at least one skill (outside Talk
+    mode), a top-level `Skills` command (`id: "skills"`) is appended after `Run`
+    in `battleCommands` (before any unlocked Dual-Friend Synergy Combos).
+    `Skills` is omitted at Levels 1–2 and on freshly joined Sue (Lv 3) and
+    Jordan (Lv 4) until they level up and unlock their first move, so early and
+    onboarding battles stay focused on basics.
+  - Choosing `Skills` opens `battle.skillMenu` (storing `skillSelected`, cleared
+    on cancel, Back, or cast; Escape/cancel closes the tray cleanly without
+    firing `Together!` or spending the turn). Launching an MP skill deducts
+    `mpCost` immediately via `withVitals`; missing an offensive spell deals `0`
+    calm and refunds `Math.floor(mpCost / 2)` MP as a cozy fizzle refund.
+    Free Attacks apply their `rest` cooldown (`battle.rest[skill.id]`), which
+    ticks down by 1 each subsequent turn and clears immediately alongside the
+    actor's signature move whenever that actor uses `Recover` / `Breathe` (or
+    Maddie's `Cozy Purr` with `clearOwnRest: true`).
+  - Support spells (`check: null`, `targetScope: "party"`) resolve immediately
+    into `phase: "result"`, applying party healing (`healEnergy`, scaling with
+    caster Magic and blessings), party statuses (`bubbled` / `giddy`),
+    `burstSoften`, `sparkleGain`, `clearOwnRest`, and/or gentle critter calm
+    (`calmBase + magic * calmMagicScale`), triggering die-cut status/heal/calm
+    battle popups (`classifyBattlePopup`).
+  - Offensive skills run standard action checks (`ring`, `charge`, `chain`, or
+    `spin-snag`), scale calm by `round(power * powerScale) + magic * magicScale`
+    (`0.78x` on `good`), answer matching critter feelings via `answersCommand`,
+    spread across formations via `targetScope` (`single`, `splash`, `ricochet`,
+    `all`), apply optional status riders (`sleepy`, `distracted`, `tangled`),
+    bubble pops, `burstSoften`, or `sparkleOnGreat`, and play per-style
+    Pixi-free choreography & VFX palettes (`SKILL_VFX_PALETTES` in
+    `src/render/battle-skill-vfx.ts`).
+  - Crossing a skill unlock threshold appends `Learned <Skill>!` to the
+    level-up dialogue line (`levelUpLine` in `src/core/levels.ts`,
+    `collectLevelUpNotices` in `src/shell/feedback.ts`).
 
 ### 8.1 Battle UI layout
 - Battle UI is the sticker DOM layer (`src/ui/battle.ts`): a HUD, a command
@@ -5751,6 +5801,18 @@ trunks keep its two exits.
       `src/ui/battle-checks.ts`, Milestone 218 / Track E19K), keeping keyboard
       and touch copy byte-identical while replacing `"Confirm"` / `"confirm"`
       with `"A"` on gamepad.
+  - **Die-cut Battle Skill Tray (`src/ui/battle-skills.ts`, `src/ui/battle.css`):**
+    replaces `.battle-commands` when `battle.skillMenu` is active, showing a
+    `<ACTOR>'S SKILLS` header tab (`role="listbox"`), one `>= 44 px` option row
+    per learned skill plus `Back`, warm-amber `Attack` / periwinkle `Spell` kind
+    pills (`data-kind`), matching critter feeling icon badges, MP cost or `Free`
+    / `Resting Nt` chips, dashed disabled styling when MP is insufficient or
+    resting, and live `.sticker-subtitle` preview text (`skillTrayPreview`,
+    appending `Needs N MP` or `Resting (Nt)` when disabled, or
+    `Matches <Feeling>!` when answering an active feeling). Width (`266 px` on
+    `< 1000 px` phone viewports, `268 px` on desktop) stays clear of
+    `.sticker-dialogue` (`right: 300 px`), `.battle-energy`, `.battle-calm`, and
+    `.battle-foes` across both `1280×720` and `874×402`.
 
 ### 8.2 Arcade games (Milestones 44 to 46, and 59) and the clubhouse microwave (52)
 - The claw machine, skee-ball, Boop-a-Mole, and Comet Cruise, once Mr. Pip
@@ -6435,7 +6497,12 @@ trunks keep its two exits.
 - Experience is saved as XP for Fae and each party member. A member's level is
   read from `content/levels.json` (cap 99), and the journal presents level, XP
  progress, Power, Magic, Life (5 at level 1, +1 every 3 levels), and Guard;
- friends show their Power and Magic command stats.
+ friends show their Power and Magic command stats. Each `.journal-member` card
+ also displays `.journal-member-skills` chips (`src/ui/journal.ts`,
+ `src/ui/journal.css`) listing every learned Attack and Spell
+ (`.journal-skill-chip`, tinted by `data-skill-kind` with `· N MP` on spells)
+ plus a dashed `.journal-skill-next` teaser (`Next Lv N: <Skill>`) whenever a
+ higher-level skill remains locked.
 - The Milestone 66 balance route is deliberately careful rather than a grind:
   Fae calms each recurring critter that chases her once per visit on the story
   route. The headless balance check requires ordinary area critters to be within

@@ -64,7 +64,9 @@ export function evaluateBattlePortraits(input: {
   if (battle.phase === "command") {
     selectedActorId = view?.activeActor?.id ?? fallbackActorId;
   } else if (battle.phase === "check" || battle.phase === "result") {
-    if (battle.command === "recover" || battle.command === "snack") {
+    if (view?.activeSkill !== null && view?.activeSkill !== undefined) {
+      selectedActorId = view.activeSkill.actorId;
+    } else if (battle.command === "recover" || battle.command === "snack") {
       selectedActorId = view?.activeActor?.id ?? fallbackActorId;
     } else {
       selectedActorId =

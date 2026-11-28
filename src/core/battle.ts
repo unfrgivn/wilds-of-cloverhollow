@@ -40,6 +40,8 @@ import {
   currentMagic, maxLife, recoverHealAmount, recoverMagicCost, withVitals,
 } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
+import { firstEnabledSkillIndex, skillTrayItems, stepSkillMenu } from "./battle-skills";
+import { actorRestKeys } from "./skills";
 
 export {
   activeBattleActor, addTreat, afterCalm, battleCommands, battleTurnRoster, battleView, CALM_HOOK,
@@ -409,6 +411,9 @@ function stepBattleInner(
     if (next.treatMenu === true) {
       return stepTreatMenu(world, state, nextBase, next, critter, input, confirm, weatherMode);
     }
+    if (next.skillMenu === true) {
+      return stepSkillMenu(world, state, nextBase, next, critter, input, confirm, gentleTiming);
+    }
     const lanternEdge = input.lantern === true && state.previousInput.lantern !== true;
     if (lanternEdge && !next.lanternPeek && next.feelings.length > 0 && next.windUp === null &&
         world.storyVariable(state.ink, "has_lantern") === true)
@@ -491,8 +496,7 @@ function stepBattleInner(
     if (chosen.id === "recover") {
       const actor = activeBattleActor(world, { ...state, battle: next });
       const nextRest = restTurn(next.rest);
-      const ownCmdId = actor.id === "fae" ? undefined : world.party[actor.id]?.command?.id;
-      if (ownCmdId !== undefined) delete nextRest[ownCmdId];
+      for (const key of actorRestKeys(world, actor.id)) delete nextRest[key];
       const mp = currentMagic(world, state);
       const cost = recoverMagicCost(world);
       if (mp >= cost) {
@@ -560,6 +564,13 @@ function stepBattleInner(
       return applyPlainSnack(
         world, state, nextBase, next, critter, answered, windUp, feelingId, weatherMode,
       );
+    }
+    if (chosen.id === "skills") {
+      const items = skillTrayItems(world, state, next, critter);
+      return {
+        ...nextBase,
+        battle: { ...next, skillMenu: true, skillSelected: firstEnabledSkillIndex(items) },
+      };
     }
     if (isDualComboCommand(chosen.id)) {
       const combo = dualComboById(chosen.id);

@@ -17,6 +17,10 @@
 .battle-treat-tray[hidden],
 .battle-treat-count[hidden],
 .battle-treat-fav[hidden],
+.battle-skill-tray[hidden],
+.battle-skill-badge[hidden],
+.battle-skill-kind[hidden],
+.battle-skill-cost[hidden],
 .battle-grade[hidden],
 .battle-check-tap[hidden],
 .battle-reward[hidden],
@@ -914,6 +918,10 @@
     background: #fff9e6;
     transform: translateY(-2px);
   }
+  .battle-skill-item:not([aria-disabled="true"]):not([aria-selected="true"]):hover {
+    background: #fff9e6;
+    transform: translateY(-2px);
+  }
   .battle-calm.is-peekable:hover {
     filter: brightness(1.03);
   }
@@ -1090,6 +1098,181 @@
   width: 11px;
   height: 11px;
   flex: 0 0 auto;
+}
+
+/* Character Skill Tray: replaces the command menu slot when opening Skills. */
+.battle-skill-tray {
+  position: fixed;
+  right: calc(24px + var(--safe-right));
+  bottom: calc(114px + var(--safe-bottom));
+  z-index: var(--z-commands);
+  box-sizing: border-box;
+  width: 266px;
+  padding: 6px;
+  border: 5px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 18px;
+  background: var(--sticker-paper);
+  box-shadow: var(--sticker-shadow);
+  pointer-events: auto;
+  font-family: var(--sticker-font);
+}
+.battle-skill-title {
+  position: absolute;
+  top: -17px;
+  left: 14px;
+  padding: 2px 10px;
+  border: 4px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 10px;
+  background: #fff3c4;
+  color: var(--sticker-ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.battle-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: min(148px, calc(100vh - 248px - var(--safe-top) - var(--safe-bottom)));
+  overflow-y: auto;
+  padding: 2px;
+}
+@media (max-height: 500px) {
+  .battle-skill-title {
+    display: none;
+  }
+  :root:not([data-touch="on"]) .battle-skill-tray {
+    bottom: calc(20px + var(--safe-bottom));
+  }
+  :root:not([data-touch="on"]) .battle-skill-list {
+    max-height: calc(100vh - 140px - var(--safe-top) - var(--safe-bottom));
+  }
+}
+@media (min-width: 1000px) {
+  .battle-skill-tray {
+    bottom: calc(128px + var(--safe-bottom));
+    width: 268px;
+    padding: 12px 8px 8px;
+  }
+  .battle-skill-list {
+    gap: 7px;
+    max-height: none;
+    overflow: visible;
+  }
+}
+.battle-skill-item {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 4px 9px;
+  border: 4px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 13px 15px 12px 14px;
+  background: var(--sticker-rim);
+  box-shadow: 0 3px 0 var(--sticker-border);
+  color: var(--sticker-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+.battle-skill-item.is-back {
+  background: var(--sticker-border);
+}
+.battle-skill-item.is-match {
+  border-color: #f6d573;
+  background: #fff6d6;
+  box-shadow: 0 3px 0 #d9b65c;
+}
+.battle-skill-item[aria-disabled="true"] {
+  border-style: dashed;
+  border-color: var(--sticker-rim);
+  background: #ddd6ca;
+  box-shadow: none;
+  color: var(--sticker-ink);
+  cursor: not-allowed;
+}
+.battle-skill-item[aria-selected="true"] {
+  background: var(--sticker-green);
+  box-shadow: 0 4px 0 var(--sticker-ink);
+  transform: translateY(-2px) rotate(-0.8deg);
+}
+.battle-skill-item[aria-disabled="true"][aria-selected="true"] {
+  background: #cfc6b6;
+  box-shadow: 0 3px 0 var(--sticker-ink);
+  transform: translateY(-1px);
+}
+.battle-skill-item:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+.battle-skill-kind {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fde4b8;
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.battle-skill-kind[data-kind="spell"] {
+  background: #dce8ff;
+}
+.battle-skill-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.15;
+}
+.battle-skill-badge {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--sticker-rim);
+  box-shadow: 0 0 0 1.5px var(--sticker-ink);
+}
+.battle-skill-cost {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--sticker-ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.battle-skill-cost.is-mp {
+  background: #dce8ff;
+}
+.battle-skill-cost.is-disabled {
+  border-style: dashed;
+  background: #e8e1d5;
 }
 
 .battle-ring {
@@ -1424,6 +1607,7 @@
   .battle-calm-fill,
   .battle-calm-heart-path,
   .battle-command,
+  .battle-skill-item,
   .battle-together-btn,
   .battle-flute-btn,
   .battle-lasso-btn,
@@ -1455,6 +1639,7 @@
     display: none;
   }
   .battle-command:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):hover,
+  .battle-skill-item:not([aria-disabled="true"]):not([aria-selected="true"]):hover,
   .battle-together-btn:hover,
   .battle-flute-btn:hover,
   .battle-lasso-btn:hover {
@@ -1467,6 +1652,7 @@
 :root[data-reduced-motion="on"] .battle-calm-fill,
 :root[data-reduced-motion="on"] .battle-calm-heart-path,
 :root[data-reduced-motion="on"] .battle-command,
+:root[data-reduced-motion="on"] .battle-skill-item,
 :root[data-reduced-motion="on"] .battle-together-btn,
 :root[data-reduced-motion="on"] .battle-flute-btn,
 :root[data-reduced-motion="on"] .battle-lasso-btn,
@@ -1499,6 +1685,8 @@
 }
 :root[data-reduced-motion="on"]
   .battle-command:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):hover,
+:root[data-reduced-motion="on"]
+  .battle-skill-item:not([aria-disabled="true"]):not([aria-selected="true"]):hover,
 :root[data-reduced-motion="on"] .battle-together-btn:hover,
 :root[data-reduced-motion="on"] .battle-flute-btn:hover,
 :root[data-reduced-motion="on"] .battle-lasso-btn:hover {

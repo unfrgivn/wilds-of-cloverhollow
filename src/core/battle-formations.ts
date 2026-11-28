@@ -22,6 +22,7 @@ import {
   buildFormationBattle,
   commandTargetScope,
   cycleTargetIndex,
+  foeCalmLimit,
   formationById,
   formationPartnersForArea,
   formationRewards,
@@ -40,6 +41,7 @@ import {
 import { feelingFromDraw, feelingsOn, openFeelings, pickFeeling, windUpStarts } from "./feelings";
 import { battleParty } from "./party";
 import { nextRandom } from "./random";
+import { isSkillCommand, skillById } from "./skills";
 import {
   BATTLE_STATUS_ORDER,
   BATTLE_STATUS_SPECS,
@@ -65,6 +67,7 @@ export {
   buildFormationBattle,
   commandTargetScope,
   cycleTargetIndex,
+  foeCalmLimit,
   formationById,
   formationPartnersForArea,
   formationRewards,
@@ -391,6 +394,9 @@ export function creditBattlePartyXp(
   } else if (isDualComboCommand(command)) {
     const combo = dualComboById(command);
     if (combo !== null) recipients = new Set(combo.partners);
+  } else if (isSkillCommand(command)) {
+    const actorId = skillById(world, command)?.actorId;
+    if (actorId !== undefined && actorId !== "fae") recipients = new Set([actorId]);
   }
   const ownerId = recipients !== null
     ? undefined

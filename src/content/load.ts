@@ -182,6 +182,7 @@ import battleData from "../../content/battle.json";
 import encoreData from "../../content/encore.json";
 import gardenData from "../../content/garden.json";
 import badgesData from "../../content/badges.json";
+import skillsData from "../../content/skills.json";
 import levelsData from "../../content/levels.json";
 import treatsData from "../../content/treats.json";
 import npcProfilesData from "../../content/npc-profiles.json";
@@ -209,6 +210,7 @@ import {
 import { npcScheduleErrors, parseNpcProfiles } from "./npc-parsers";
 import { parseCutscene } from "./cutscene-parsers";
 import { parseGardenContent } from "./garden-parsers";
+import { parseSkills } from "./skill-parsers";
 import { endingContentErrors, parseStoryJson, storyTagErrors, storyTags } from "./story-checks";
 import type {
   Area, Critter, CutsceneScript, Fixture, NpcProfile, PartyContent, World,
@@ -231,6 +233,7 @@ export { npcScheduleErrors, parseNpcProfiles, parseNpcStroll } from "./npc-parse
 export { parseCutscene, type CutsceneValidationContext } from "./cutscene-parsers";
 export { parseGardenContent } from "./garden-parsers";
 export { parseAreaPuzzles } from "./puzzle-parsers";
+export { parseSkills } from "./skill-parsers";
 export * from "./story-checks";
 
 export const STORY_ASSET_PATH = "assets/story/main.ink.json";
@@ -400,6 +403,7 @@ export function loadContent(options?: {
   const badges = parseBadges(
     badgesData, "content/badges.json", stickers, (name) => storyVariable(initialInk, name),
   );
+  const skills = parseSkills(skillsData, "content/skills.json", party);
   const joinProblems = partyJoinErrors(party, (name) => storyVariable(initialInk, name));
   if (joinProblems.length > 0) throw new Error(`content/party: ${joinProblems.join("; ")}`);
   const partyProblems = [...partyErrors(party, critters), ...feelingErrors(battle, party)];
@@ -576,6 +580,7 @@ export function loadContent(options?: {
       encore: parseEncoreContent(encoreData, "content/encore.json", critters),
       garden,
       badges,
+      skills,
     },
     fixtures,
   };

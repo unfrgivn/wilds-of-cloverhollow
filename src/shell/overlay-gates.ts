@@ -99,6 +99,7 @@ export function canBattlePeek(ctx: Omit<OverlayGateContext, "photoMode">): boole
     !ctx.state.journalOpen &&
     ctx.state.battle !== null &&
     ctx.state.battle.phase === "command" &&
+    ctx.state.battle.skillMenu !== true &&
     (ctx.state.battle.talk === undefined || ctx.state.battle.talk === null)
   );
 }

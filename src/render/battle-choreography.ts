@@ -197,9 +197,9 @@ export function computeBattleChoreography(
     emitRainbowLassoVfx(vfx, battle, reducedMotion);
   }
 
-  // 2–5. Soothe, Maddie Play, Sue Cast, and Jordan Juggle check/result choreography.
+  // 2–5. Soothe, Maddie Play, Sue Cast, Jordan Juggle, and learned skill choreography.
   fae = applyPartySkillChoreography({
-    battle, view, partyIds, partyCommands, snackKind, fae, applyParty, vfx,
+    battle, view, partyIds, partyCommands, snackKind, tick, reducedMotion, fae, applyParty, vfx,
   });
 
   // 6. Fae snack & specialty treat sharing theater.
@@ -267,8 +267,12 @@ export function computeBattleChoreography(
   }
 
   // 10. Critter result reaction, 3-tick impact hit-stop, & rainbow bursts
-  // (skipped for Recover so stale prior-turn grades never shake or recoil the critter).
-  if (battle.phase === "result" && !isRecoverTheater(battle)) {
+  // (skipped for Recover and support spells so stale grades never shake/recoil the critter).
+  if (
+    battle.phase === "result" &&
+    !isRecoverTheater(battle) &&
+    view?.activeSkill?.role !== "support"
+  ) {
     const impactful =
       battle.lastGrade !== "miss" &&
       (battle.lastGrade === "great" ||

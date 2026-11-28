@@ -34,6 +34,8 @@ export type BattlePopupSnapshot = {
   togetherActive?: boolean;
   comboActive?: boolean;
   recovered?: boolean;
+  burstSoften?: number;
+  sparkle?: number;
   bossPhase2?: boolean;
   firstStrike?: FirstStrikeTool | null;
   statusIds?: readonly BattleStatusId[];
@@ -105,7 +107,8 @@ export function classifyBattlePopup(
     popups.push({ kind: "energy", text: "READY! ✦", side: "fae" });
   }
 
-  if (!prev.fluteUsed && next.fluteUsed === true) {
+  const fluteTriggered = !prev.fluteUsed && next.fluteUsed === true;
+  if (fluteTriggered) {
     popups.push({ kind: "assist", text: "FLUTE! ♪", side: "fae" });
   }
 
@@ -121,8 +124,25 @@ export function classifyBattlePopup(
     popups.push({ kind: "big", text: "TOGETHER! ★", side: "fae" });
   }
 
-  if (!prev.comboActive && next.comboActive === true) {
+  const comboTriggered = !prev.comboActive && next.comboActive === true;
+  if (comboTriggered) {
     popups.push({ kind: "assist", text: "SYNERGY! ★", side: "fae" });
+  }
+
+  const deltaSoften = (next.burstSoften ?? 0) - (prev.burstSoften ?? 0);
+  if (deltaSoften > 0 && !fluteTriggered && !comboTriggered) {
+    popups.push({ kind: "assist", text: "SHIELD! ✦", side: "fae" });
+  }
+
+  const deltaSparkle = (next.sparkle ?? 0) - (prev.sparkle ?? 0);
+  if (
+    deltaSparkle > 0 &&
+    next.recovered !== true &&
+    deltaCalm <= 0 &&
+    !fluteTriggered &&
+    !comboTriggered
+  ) {
+    popups.push({ kind: "big", text: `+${deltaSparkle} ★`, side: "fae" });
   }
 
   if (!prev.bossPhase2 && next.bossPhase2 === true) {

@@ -1,5 +1,6 @@
 import { peekabooStatus, type Battle, type BattleView } from "../core";
 import { composePose, NEUTRAL_POSE, type MotionPose } from "./motion";
+import { applyLearnedSkillChoreography } from "./battle-skill-vfx";
 import {
   clamp01,
   emitEchoChimeVfx,
@@ -21,6 +22,8 @@ export type PartySkillChoreographyInput = {
   partyIds: readonly string[];
   partyCommands: Readonly<Record<string, string | null>>;
   snackKind: SnackTheaterKind;
+  tick?: number;
+  reducedMotion?: boolean;
   fae: MotionPose;
   applyParty: (actorId: string | null, delta: MotionPose) => void;
   vfx: BattleVfxParticle[];
@@ -137,8 +140,12 @@ export function applyPartySkillChoreography(input: PartySkillChoreographyInput):
 
   // Sue cast (charge lean-back -> snappy forward cast + pastel sparkle arc).
   const castActor = actorForCommand(partyIds, partyCommands, "cast");
-  if (battle.phase === "check" && battle.check?.kind === "charge" &&
-      battle.check.side === "critter") {
+  if (
+    battle.command === "cast" &&
+    battle.phase === "check" &&
+    battle.check?.kind === "charge" &&
+    battle.check.side === "critter"
+  ) {
     const fill = view?.check?.kind === "charge"
       ? view.check.fill
       : clamp01(battle.check.held / Math.max(1, battle.check.spec.maxTicks));
@@ -207,6 +214,19 @@ export function applyPartySkillChoreography(input: PartySkillChoreographyInput):
       scaleX: 1 - 0.03 * arc,
       scaleY: 1 + 0.05 * arc,
       rotation: 0,
+    });
+  }
+
+  if (view?.activeSkill !== null && view?.activeSkill !== undefined) {
+    fae = applyLearnedSkillChoreography({
+      battle,
+      view,
+      skill: view.activeSkill,
+      tick: input.tick ?? 0,
+      reducedMotion: input.reducedMotion ?? false,
+      fae,
+      applyParty,
+      vfx,
     });
   }
 
@@ -350,7 +370,11 @@ export function applyInteractiveCheckChoreography(
   } else if (check.kind === "spin-snag") {
     const spinView = view?.check?.kind === "spin-snag" ? view.check : null;
     const motion = emitSpinSnagVfx(vfx, check, spinView, tick, reducedMotion);
-    if (motion.faeOffsetX !== 0 || motion.faeOffsetY !== 0 || motion.faeRotation !== 0) {
+    const faeSpinning = view?.activeSkill == null || view.activeSkill.actorId === "fae";
+    if (
+      faeSpinning &&
+      (motion.faeOffsetX !== 0 || motion.faeOffsetY !== 0 || motion.faeRotation !== 0)
+    ) {
       fae = shiftPose(fae, motion.faeOffsetX, motion.faeOffsetY, motion.faeRotation);
     }
   }

@@ -1,35 +1,20 @@
 import type {
-  Battle,
-  BattleFoeView,
-  BattleView,
-  CheckSpec,
-  Critter,
-  FeelingId,
-  Grade,
-  State,
-  World,
+  Battle, BattleFoeView, BattleView, CheckSpec, Critter, FeelingId, Grade, State, World,
 } from "./types";
-import {
-  badgeModifiers,
-  equippedBadgeIds,
-  type BadgeModifiers,
-} from "./badges";
+import { badgeModifiers, equippedBadgeIds, type BadgeModifiers } from "./badges";
 import {
   activeBattleActor, battleCommands, battleMessage, calmLimit, critterSideCommand,
   fluteAssistView, inTalkMode, lassoAssistView, treatTrayItems,
 } from "./battle-commands";
 import {
-  activeTargetIndex,
-  applyMultiFoeStatuses,
-  applySkillToFoes,
-  battleFoes,
-  resolveDualComboCheck,
-  syncBattleTarget,
+  activeTargetIndex, applyMultiFoeStatuses, applySkillToFoes, battleFoes,
+  resolveDualComboCheck, syncBattleTarget,
 } from "./battle-formations";
 import {
-  activeBlessingEffects,
-  applyBlessingCheckSpec,
-  applyCalmSparkleBonus,
+  activeSkillViewForBattle, resolveSkillCheck, skillCheckHint, skillTrayViewForBattle,
+} from "./battle-skills";
+import {
+  activeBlessingEffects, applyBlessingCheckSpec, applyCalmSparkleBonus,
 } from "./blessings";
 import { bossPhase2View, resolveEnemyIntent } from "./boss-ai";
 import { checkHint, viewCheck } from "./checks";
@@ -39,21 +24,12 @@ import { answers, bubbleAnswered } from "./feelings";
 import { calmExperience, levelForXp, statsForCommand } from "./levels";
 import { battleParty } from "./party";
 import { nextRandom } from "./random";
+import { isSkillCommand, skillById } from "./skills";
 import {
-  DISTRACTED_WINDOW_BONUS,
-  TANGLED_DEFENSE_WINDOW_BONUS,
-  activeBattleStatuses,
-  applyBattleStatus,
-  hasBattleStatus,
-  removeBattleStatus,
-  widenCheckSpec,
-  type BattleStatuses,
+  DISTRACTED_WINDOW_BONUS, TANGLED_DEFENSE_WINDOW_BONUS, activeBattleStatuses,
+  applyBattleStatus, hasBattleStatus, removeBattleStatus, widenCheckSpec, type BattleStatuses,
 } from "./statuses";
-import {
-  currentMagic,
-  maxLife,
-  maxMagic,
-} from "./vitals";
+import { currentMagic, maxLife, maxMagic } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
 import { battleWeatherResonance } from "./weather-effects";
 import { fluteTierBonuses } from "./workbench";
@@ -82,6 +58,14 @@ export function resolveCritterCheck(
     const combo = dualComboById(next.command);
     if (combo !== null) {
       return resolveDualComboCheck(world, state, nextBase, ended, critter, combo, result);
+    }
+  }
+  if (isSkillCommand(next.command)) {
+    const skill = skillById(world, next.command);
+    if (skill !== null && skill.role === "offense") {
+      return resolveSkillCheck(
+        world, state, nextBase, next, ended, critter, skill, result, weatherMode,
+      );
     }
   }
   if (next.command === "together") {
@@ -425,12 +409,15 @@ export function battleView(world: World, state: State): BattleView | null {
   const critter = world.critters[battle.critterId];
   if (critter === undefined) return null;
   const check = battle.check;
+  const skillSpec = isSkillCommand(battle.command) ? skillById(world, battle.command) : null;
   // The friend acting in a Fae-side check (null for Soothe, Together!, and bursts).
   const acting =
     check?.side === "critter"
-      ? battleParty(world, state.party).findIndex(
-          (member) => world.party[member.id]?.command?.id === battle.command,
-        )
+      ? skillSpec !== null
+        ? battleParty(world, state.party).findIndex((member) => member.id === skillSpec.actorId)
+        : battleParty(world, state.party).findIndex(
+            (member) => world.party[member.id]?.command?.id === battle.command,
+          )
       : -1;
   const actor = acting >= 0 ? acting : null;
   const checkView = check === null ? null : viewCheck(check, actor);
@@ -443,7 +430,9 @@ export function battleView(world: World, state: State): BattleView | null {
         ? (check.tick < (check.spec.arrivals[0] ?? 0) ? comboSpec.hint : null)
         : comboSpec !== null && check.kind === "ring"
           ? (check.tick < 18 ? comboSpec.hint : null)
-          : checkHint(check, world.battle.hints);
+          : skillSpec !== null && skillSpec.role === "offense"
+            ? skillCheckHint(check, skillSpec, world.battle.hints)
+            : checkHint(check, world.battle.hints);
   // The bubble shows in the menu, and over the result (with its heart, if
   // the choice answered it); never over a check, which needs the room. A
   // wind-up's bubbles take its place.
@@ -486,6 +475,8 @@ export function battleView(world: World, state: State): BattleView | null {
         items: trayItems,
         selected: Math.max(0, Math.min(trayItems.length - 1, battle.treatSelected ?? 0)),
       };
+  const skillTray = skillTrayViewForBattle(world, state, battle, critter);
+  const activeSkill = activeSkillViewForBattle(skillSpec);
   const turnActor = activeBattleActor(world, state);
   const foes = battleFoes(world, battle);
   const targetIndex = activeTargetIndex(battle, foes);
@@ -561,6 +552,8 @@ export function battleView(world: World, state: State): BattleView | null {
     lassoAssist: lassoAssistView(world, state, battle, critter),
     lassoSteady: battle.lassoSteady === true,
     treatTray,
+    skillTray,
+    activeSkill,
     ...(battle.encore === undefined
       ? {}
       : { encore: { bossId: battle.encore.bossId, modifiers: battle.encore.modifiers } }),

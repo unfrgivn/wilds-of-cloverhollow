@@ -16,6 +16,7 @@ import {
   levelForXp,
   mapBusRoutes,
   mapLandName,
+  memberSkillsInfo,
   starGemsFound,
   statsForCommand,
   storySoFar,
@@ -144,10 +145,12 @@ function buildJournalMembers(world: World, state: State): NonNullable<JournalVie
       nextXp: world.levels.thresholds[faeLevel] ?? state.xp,
       stats: statsForCommand(world.levels, "soothe", faeLevel),
       friend: false,
+      skills: memberSkillsInfo(world, "fae", faeLevel),
     },
     ...state.party.map((member) => {
       const party = world.party[member.id];
       const level = levelForXp(world.levels, member.xp);
+      const hasSkills = party?.command !== undefined && party.command !== null;
       return {
         id: member.id,
         name: party?.name ?? member.id,
@@ -157,6 +160,7 @@ function buildJournalMembers(world: World, state: State): NonNullable<JournalVie
         nextXp: world.levels.thresholds[level] ?? member.xp,
         stats: statsForCommand(world.levels, party?.command?.id ?? "soothe", level),
         friend: true,
+        ...(hasSkills ? { skills: memberSkillsInfo(world, member.id, level) } : {}),
       };
     }),
   ];

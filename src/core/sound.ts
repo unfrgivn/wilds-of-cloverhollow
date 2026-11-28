@@ -187,8 +187,11 @@ export function soundCues(
       cues.push("lasso-twirl");
     if (previous.battle.phase !== next.battle.phase &&
         (next.battle.phase === "result" || next.battle.phase === "burstResult")) {
+      const cmd = next.battle.command;
+      const isSupportCast = cmd !== null && cmd.startsWith("skill:") &&
+        next.battle.lastGrade === null;
       cues.push(
-        next.battle.phase === "result" && next.battle.command === "recover"
+        next.battle.phase === "result" && (cmd === "recover" || isSupportCast)
           ? "battle-recover"
           : "battle-hit",
       );

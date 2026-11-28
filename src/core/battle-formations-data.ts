@@ -13,6 +13,7 @@ import type {
 import { oldFriend } from "./encounter";
 import { calmExperience } from "./levels";
 import { battleParty } from "./party";
+import { isSkillCommand, skillById } from "./skills";
 import { currentLife, maxLife } from "./vitals";
 
 export type BiomeFormation = {
@@ -277,7 +278,15 @@ export function allFoesSoothed(foes: readonly BattleFoe[]): boolean {
   return foes.length > 0 && foes.every((foe) => foe.soothed);
 }
 
-export function commandTargetScope(commandId: string): CommandTargetScope {
+export function commandTargetScope(
+  commandId: string,
+  world?: Partial<Pick<World, "skills">>,
+): CommandTargetScope {
+  if (isSkillCommand(commandId)) {
+    const skill = skillById(world ?? {}, commandId);
+    if (skill !== null && skill.role === "offense") return skill.targetScope;
+    return "single";
+  }
   if (commandId === "cast") return "splash";
   if (commandId === "juggle") return "ricochet";
   if (
@@ -291,7 +300,7 @@ export function commandTargetScope(commandId: string): CommandTargetScope {
   return "single";
 }
 
-function foeCalmLimit(world: World, foe: BattleFoe): number {
+export function foeCalmLimit(world: World, foe: BattleFoe): number {
   const critter = world.critters[foe.critterId];
   return critter !== undefined && critter.talk !== null ? critter.calmMax - 1 : foe.calmMax;
 }
@@ -308,7 +317,7 @@ export function applySkillToFoes(
   if (primaryCalm <= 0 || foes.length === 0) {
     return { foes: foes.map((foe) => ({ ...foe })), deltas };
   }
-  const scope = commandTargetScope(commandId);
+  const scope = commandTargetScope(commandId, world);
   const safeTarget =
     targetIndex >= 0 && targetIndex < foes.length && foes[targetIndex]?.soothed === false
       ? targetIndex

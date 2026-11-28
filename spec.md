@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 289)
+Last updated: 2026-11-28 (Milestone 290)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -312,9 +312,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`state.playground?.active !== undefined` and
   `state.playground?.active?.kind === "binoculars"`): on phones
   (`?touch=1`), `:root[data-playground="open"]` in `src/ui/touch-controls.css`
-  hides `.touch-lantern`, `.touch-flute`, `.touch-lasso`, `.touch-dash`,
-  `.touch-stick`, and `.touch-menu` while keeping `.touch-confirm` (Pump /
-  Hop Off) and `.touch-cancel` (Hop Off / Back) visible, and
+  hides `.touch-lantern`, `.touch-flute`, `.touch-lasso`, `.touch-stick`, and
+  `.touch-menu` while keeping `.touch-confirm` (Pump / Hop Off) and
+  `.touch-cancel` (Hop Off / Back) visible (Cozy Dash and `.touch-dash` were
+  removed in `53f4ffd4` and aligned in Milestone 290 / Track E19AR), and
   `:root[data-vista="open"]` hides `.overworld-vitals` / `.overworld-heal-toast`
   (`src/ui/overworld-vitals.css`), `.qa-touch-trigger:not([hidden])`
   (`src/ui/qa.css`), and `.npc-chatter` (`src/ui/npc-chatter.css`) for an
@@ -4046,12 +4047,14 @@ trunks keep its two exits.
   `src/ui/discovery-card.ts`, `src/ui/discovery-card.css`,
   `src/shell/overlay-gates.ts`, `src/main.ts`, Milestone 273 / Track E27):**
   Pure unlock-diff detector (`detectUnlockedDiscoveries`, `diffNewDiscoveries`)
-  watches live overworld state transitions across all 8 major unlocks (`lantern`
-  Blacklight Lantern, `lasso` Rainbow Lasso, `flute` Harmony Flute, `dash` Cozy
-  Dash on first outdoor step, `charm-pins` Backpack Charm Pins, `dual-combos`
-  Dual-Friend Combos, `clubhouse-garden` Clubhouse Magical Garden, and
-  `encore-shrine` Dream Encore Shrine) without mutating `src/core` state or
-  bumping save versions. Persists seen IDs via
+  watches live overworld state transitions across all 7 active major unlocks
+  (`lantern` Blacklight Lantern, `lasso` Rainbow Lasso, `flute` Harmony Flute,
+  `charm-pins` Backpack Charm Pins, `dual-combos` Dual-Friend Combos,
+  `clubhouse-garden` Clubhouse Magical Garden, and `encore-shrine` Dream Encore
+  Shrine; Milestone 290 / Track E19AR removed the stale `dash` Cozy Dash card
+  after Cozy Dash removal in `53f4ffd4`, while `parseSeenDiscoveries` cleanly
+  drops any legacy `"dash"` entry in saved preferences) without mutating
+  `src/core` state or bumping save versions. Persists seen IDs via
   `createPreferenceStore("cloverhollow-discoveries")`, syncs baseline on
   boot/reset/save load, and strictly bypasses auto-popup during paused harness
   stepping (`live: false`). Displays a die-cut watercolor `role="dialog"`
@@ -4060,12 +4063,12 @@ trunks keep its two exits.
   medallion paired with a bottom-right circular watercolor mentor/companion
   portrait medallion badge (`.discovery-portrait-badge`, `28 px` single /
   `24 px` twin stack on desktop; `24 px` / `20 px` on phone `<= 480 px` height,
-  mapped exhaustively across all 8 `DiscoveryIconKind`s by `discoveryPortraitCast`
+  mapped exhaustively across all 7 `DiscoveryIconKind`s by `discoveryPortraitCast`
   in `src/ui/portrait-medallion.ts` — Jordan for `lantern`, Coach Ash `"coach"`
-  for `lasso`, Fae for `flute`/`dash`/`clubhouse-garden`, Fae + Maddie for
+  for `lasso`, Fae for `flute`/`clubhouse-garden`, Fae + Maddie for
   `charm-pins`, Sue + Jordan for `dual-combos`, and Ranger Fern `"fern"` for
-  `encore-shrine`, Milestone 280), adaptive Keyboard / Gamepad / iOS Touch
-  control badges (`resolveDiscoveryControl`), `item` / `sticker` chime +
+  `encore-shrine`, Milestone 280 / Milestone 290), adaptive Keyboard / Gamepad /
+  iOS Touch control badges (`resolveDiscoveryControl`), `item` / `sticker` chime +
   `"light"` haptic, `>= 44 CSS px` interactive targets, WCAG focus restoration,
   `:root[data-discovery="open"]` defensive suppression of competing HUD/chrome/
   touch controls, and `discoveryOpen` gating across
@@ -4073,7 +4076,7 @@ trunks keep its two exits.
   - **3-Step Explorer-Tool Walkthrough (`lantern`, `lasso`, `flute`):**
     Acquiring any of the 3 major explorer tools opens a 3-step interactive
     walkthrough (`resolveDiscoverySteps`) inside the Discovery Card while the
-    other 5 discoveries remain single-step cards. Each tool walks through its
+    other 4 discoveries remain single-step cards. Each tool walks through its
     overworld, puzzle/melody, and battle/first-strike mechanics adapted to
     Keyboard, Gamepad, and iOS Touch (`lantern`: UV Light & Hidden Clues,
     Puzzles & Crystal Beams, Battle & First-Strikes; `lasso`: Swing & Grab,

@@ -216,7 +216,7 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
   const newGameFixture = fixtures["new-game"];
   if (newGameFixture === undefined) throw new Error("Missing new-game fixture");
 
-  it("detects all 8 major discoveries accurately without mutating core state or hash", () => {
+  it("detects all 7 major discoveries accurately without mutating core state or hash", () => {
     const fresh = createState(world, newGameFixture);
     const freshHash = stableHash(fresh);
     expect(detectUnlockedDiscoveries(world, fresh)).toEqual([]);
@@ -243,25 +243,17 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     });
     expect(detectUnlockedDiscoveries(world, withFlute)).toContain("flute");
 
-    // 4. Cozy Dash: false indoors on new game, true on first outdoor step in Plaza.
+    // Stepping outdoors into Cloverhollow Plaza never unlocks a stale Cozy Dash discovery.
     const inKitchen = createState(world, { area: "kitchen", spawn: "stairs", seed: 1 });
-    expect(detectUnlockedDiscoveries(world, inKitchen)).not.toContain("dash");
+    expect(detectUnlockedDiscoveries(world, inKitchen)).toEqual([]);
     const inPlaza = createState(world, { area: "plaza", spawn: "front-door", seed: 1 });
-    expect(detectUnlockedDiscoveries(world, inPlaza)).toContain("dash");
-    // Late-game indoor saves already count dash as unlocked so stepping outdoors doesn't nag.
-    const lateClubhouse = createState(world, {
-      area: "clubhouse",
-      spawn: "ladder",
-      seed: 1,
-      variables: { clubhouse_claimed: true },
-    });
-    expect(detectUnlockedDiscoveries(world, lateClubhouse)).toContain("dash");
+    expect(detectUnlockedDiscoveries(world, inPlaza)).toEqual([]);
 
-    // 5. Backpack Charm Pins: unlocked when owning any pin beyond starter (2+ owned).
+    // 4. Backpack Charm Pins: unlocked when owning any pin beyond starter (2+ owned).
     const withPin = { ...fresh, stickers: ["fountain-frog"] };
     expect(detectUnlockedDiscoveries(world, withPin)).toContain("charm-pins");
 
-    // 6. Dual-Friend Combos: Sue or Jordan joins, or 2+ Sparkle in battle.
+    // 5. Dual-Friend Combos: Sue or Jordan joins, or 2+ Sparkle in battle.
     const withSue = createState(world, {
       ...newGameFixture,
       variables: { sue_joined: true },
@@ -273,14 +265,14 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     });
     expect(detectUnlockedDiscoveries(world, withJordan)).toContain("dual-combos");
 
-    // 7. Clubhouse Magical Garden
+    // 6. Clubhouse Magical Garden
     const withGarden = createState(world, {
       ...newGameFixture,
       variables: { clubhouse_claimed: true },
     });
     expect(detectUnlockedDiscoveries(world, withGarden)).toContain("clubhouse-garden");
 
-    // 8. Dream Encore Shrine
+    // 7. Dream Encore Shrine
     const withEncore = {
       ...fresh,
       critters: { ...fresh.critters, "art-teacher": "calm" as const },
@@ -290,7 +282,7 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
 
   it("bypasses auto-popup during paused harness stepping and deduplicates seen discoveries", () => {
     const empty = new Set<DiscoveryId>();
-    const seen = new Set<DiscoveryId>(["dash"]);
+    const seen = new Set<DiscoveryId>(["charm-pins"]);
 
     // Harness-step / paused bypass: NEVER queues discoveries when live === false!
     expect(diffNewDiscoveries(empty, ["lantern", "lasso"], empty, { live: false })).toEqual([]);
@@ -299,25 +291,24 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     // Live unlock diff returns only unseen newly unlocked IDs in canonical order.
     const diff = diffNewDiscoveries(
       new Set<DiscoveryId>(["flute"]),
-      ["lantern", "flute", "dash", "encore-shrine"],
+      ["lantern", "flute", "charm-pins", "encore-shrine"],
       seen,
       { live: true },
     );
     expect(diff).toEqual(["lantern", "encore-shrine"]);
 
-    // Seen persistence round-trips cleanly and strips unknown/malformed entries.
+    // Seen persistence round-trips cleanly and drops legacy/unknown entries (including old dash).
     const serialized = serializeSeenDiscoveries(new Set<DiscoveryId>(["flute", "lantern"]));
     expect(parseSeenDiscoveries(serialized)).toEqual(["lantern", "flute"]);
-    expect(parseSeenDiscoveries('["lantern","not-real",42,"lantern","dash"]')).toEqual([
-      "lantern",
-      "dash",
-    ]);
+    expect(
+      parseSeenDiscoveries('["lantern","not-real",42,"lantern","dash","charm-pins"]'),
+    ).toEqual(["lantern", "charm-pins"]);
     expect(parseSeenDiscoveries(null)).toEqual([]);
     expect(parseSeenDiscoveries("{bad json")).toEqual([]);
   });
 
-  it("adapts Keyboard, Gamepad, and iOS Touch control copy across all 8 discoveries", () => {
-    expect(DISCOVERY_IDS).toHaveLength(8);
+  it("adapts Keyboard, Gamepad, and iOS Touch control copy across all 7 discoveries", () => {
+    expect(DISCOVERY_IDS).toHaveLength(7);
     for (const id of DISCOVERY_IDS) {
       const entry = DISCOVERY_CATALOG[id];
       expect(entry.title.length).toBeGreaterThan(3);
@@ -362,9 +353,8 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     const pad = { inputMode: "gamepad" as const, touchActive: false };
     const touch = { inputMode: "keyboard" as const, touchActive: true };
 
-    // The 5 non-tool discoveries stay single-step cards.
+    // The 4 non-tool discoveries stay single-step cards.
     for (const id of [
-      "dash",
       "charm-pins",
       "dual-combos",
       "clubhouse-garden",
@@ -646,26 +636,24 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     expect(hPad.controller.isOpen()).toBe(false);
     expect(hPad.effects).toEqual(["page-turn", "page-turn", "page-turn", "card-close"]);
 
-    // 4. Single-step card (dash) dismisses immediately on Enter/Z/clickPrimary.
-    const hDash = createHarness(createState(world, { area: "kitchen", spawn: "stairs", seed: 1 }));
-    hDash.controller.observe(
-      createState(world, { area: "plaza", spawn: "front-door", seed: 1 }),
-      true,
-    );
-    hDash.controller.syncPresentation({
+    // 4. Single-step card (charm-pins) dismisses immediately on Enter/Z/clickPrimary.
+    const startSingle = createState(world, newGameFixture);
+    const hSingle = createHarness(startSingle);
+    hSingle.controller.observe({ ...startSingle, stickers: ["fountain-frog"] }, true);
+    hSingle.controller.syncPresentation({
       canShow: true,
       inputMode: "keyboard",
       touchActive: false,
       tick: 200,
     });
-    expect(hDash.controller.activeId()).toBe("dash");
-    expect(hDash.controller.activeStepCount()).toBe(1);
-    hDash.controller.shortcuts().handleKeydown(key("ArrowRight"));
-    expect(hDash.controller.isOpen()).toBe(true);
-    expect(hDash.cues).toEqual(["sticker"]);
-    hDash.clickPrimary();
-    expect(hDash.controller.isOpen()).toBe(false);
-    expect(hDash.effects).toEqual(["card-close"]);
+    expect(hSingle.controller.activeId()).toBe("charm-pins");
+    expect(hSingle.controller.activeStepCount()).toBe(1);
+    hSingle.controller.shortcuts().handleKeydown(key("ArrowRight"));
+    expect(hSingle.controller.isOpen()).toBe(true);
+    expect(hSingle.cues).toEqual(["sticker"]);
+    hSingle.clickPrimary();
+    expect(hSingle.controller.isOpen()).toBe(false);
+    expect(hSingle.effects).toEqual(["card-close"]);
   });
 
   it("suppresses competing overworld gates when discoveryOpen is true", () => {

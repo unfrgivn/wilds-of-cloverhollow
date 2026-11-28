@@ -201,7 +201,6 @@ describe("Milestone 274: Confirm Isolation, Tap-to-Ride/Puzzle Parity & Vista Hy
       ".touch-lantern",
       ".touch-flute",
       ".touch-lasso",
-      ".touch-dash",
       ".touch-stick",
       ".touch-menu",
     ]) {

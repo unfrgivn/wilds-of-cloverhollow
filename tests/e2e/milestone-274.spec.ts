@@ -1,6 +1,33 @@
 import { expect, test, type Page } from "@playwright/test";
 import { longFlowTimeout, readState, renderInfo, resetPaused, step } from "./helpers";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+async function grantLanternPaused(page: Page): Promise<void> {
+  const current = await readState(page);
+  const inkObj: unknown = JSON.parse(current.ink);
+  if (!isRecord(inkObj) || !isRecord(inkObj.variablesState)) {
+    throw new Error("Expected ink variablesState in current state");
+  }
+  const nextState = {
+    ...current,
+    ink: JSON.stringify({
+      ...inkObj,
+      variablesState: { ...inkObj.variablesState, has_lantern: true },
+    }),
+  };
+  const payload = JSON.stringify({ version: 11, state: nextState });
+  const ok = await page.evaluate(async (raw) => {
+    const hook = window.__cloverhollow;
+    if (hook?.save.importBackup === undefined) return false;
+    return hook.save.importBackup(raw);
+  }, payload);
+  expect(ok, "v11 importBackup should accept lantern patch").toBe(true);
+  await step(page, 2);
+}
+
 test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolation", () => {
   test.setTimeout(longFlowTimeout);
 
@@ -52,7 +79,7 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
   }
 
   test(
-    "phone Meadow Park Swing hides stick/menu/dash, keeps confirm/cancel, and never pets Maddie",
+    "phone Meadow Park Swing hides stick/menu/lantern, keeps confirm/cancel, and never pets Maddie",
     { tag: "@smoke" },
     async ({ browser }) => {
       const context = await browser.newContext({
@@ -70,18 +97,20 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
       await page.goto("./?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await resetPaused(page, "park");
+      await grantLanternPaused(page);
 
       const html = page.locator("html");
       const stick = page.locator(".touch-stick");
       const menu = page.locator(".touch-menu");
-      const dash = page.locator(".touch-dash");
+      const lantern = page.locator(".touch-lantern");
       const confirm = page.locator(".touch-confirm");
       const cancel = page.locator(".touch-cancel");
 
       await expect(html).toHaveAttribute("data-touch", "on");
+      await expect(page.locator(".touch-dash")).toHaveCount(0);
       await expect(stick).toBeVisible();
       await expect(menu).toBeVisible();
-      await expect(dash).toBeVisible();
+      await expect(lantern).toBeVisible();
 
       // Walk with real arrow keys to the Meadow Park swing set at (675, 608) with Maddie trailing.
       await walkTo(page, 560, 760);
@@ -96,7 +125,7 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
       await expect(html).not.toHaveAttribute("data-vista", "open");
       await expect(stick).toBeHidden();
       await expect(menu).toBeHidden();
-      await expect(dash).toBeHidden();
+      await expect(lantern).toBeHidden();
       await expect(confirm).toBeVisible();
       await expect(cancel).toBeVisible();
 
@@ -113,7 +142,7 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
       await expect(html).not.toHaveAttribute("data-playground", "open");
       await expect(stick).toBeVisible();
       await expect(menu).toBeVisible();
-      await expect(dash).toBeVisible();
+      await expect(lantern).toBeVisible();
 
       expect(pageErrors).toEqual([]);
       expect(consoleErrors).toEqual([]);

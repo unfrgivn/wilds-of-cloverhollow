@@ -160,7 +160,7 @@ describe("Elevation Track E29: Final Ship Sign-Off & Cross-Track Audit", () => {
     expect(report.miloPosesVerified).toBe(6);
     expect(report.playgroundAreasVerified).toBe(3);
     expect(report.eastRoadPuzzlesVerified).toBe(3);
-    expect(report.discoveriesVerified).toBe(8);
+    expect(report.discoveriesVerified).toBe(7);
     expect(report.wayfinderStagesVerified).toBe(4);
     expect(report.formationsVerified).toBeGreaterThanOrEqual(25);
     expect(report.cutscenesVerified).toBeGreaterThanOrEqual(23);

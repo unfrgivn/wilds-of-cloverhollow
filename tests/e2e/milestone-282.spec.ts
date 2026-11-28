@@ -306,7 +306,7 @@ test.describe("Milestone 280: Portrait Medallions on Ask Maddie & New Discovery 
       await page.goto("./?qa=breakfast");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate((key) => {
-        localStorage.setItem(key, JSON.stringify(["dash", "charm-pins"]));
+        localStorage.setItem(key, JSON.stringify(["charm-pins"]));
       }, DISCOVERY_STORAGE_KEY);
       await page.reload();
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
@@ -388,7 +388,7 @@ test.describe("Milestone 280: Portrait Medallions on Ask Maddie & New Discovery 
       // 2. Dual Combos single-step Discovery Card -> Sue + Jordan twin medallion stack.
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.evaluate((key) => {
-        localStorage.setItem(key, JSON.stringify(["dash", "charm-pins", "lasso"]));
+        localStorage.setItem(key, JSON.stringify(["charm-pins", "lasso"]));
       }, DISCOVERY_STORAGE_KEY);
       await resetPaused(page, "bay");
       await walk(page, "x", 900);

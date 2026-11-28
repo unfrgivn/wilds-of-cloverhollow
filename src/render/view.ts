@@ -1,14 +1,12 @@
 import { Container, Graphics, Text, type Renderer } from "pixi.js";
-import {
-  creditEntries, type Area, type NavField, type Point, type State, type World,
-} from "../core";
+import type { Area, NavField, Point, State, World } from "../core";
 import { weatherForArea } from "../core/weather";
 import type { AreaView } from "./area-view";
 import { CameraDirector, screenToWorld, worldToScreen } from "./camera";
 import { isReducedMotionActive } from "../platform/reduced-motion";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
 import { fadeAlpha } from "./fade";
-import { PaperGrainOverlay, syncPresentationTelemetry } from "./paper-grain";
+import { PaperGrainOverlay } from "./paper-grain";
 import { createVfxTextures, type VfxTextures } from "./vfx-textures";
 import { BiomeAtmosphere } from "./atmosphere";
 import { AreaRestorationRenderer } from "./restoration";
@@ -17,15 +15,12 @@ import {
 } from "./playground-render";
 import { PuzzleRenderer } from "./puzzles-render";
 import type { RestSpot } from "./companions";
-import { storyTimeOfDay } from "./time-of-day";
 import {
   BattleViewController, type BattleCheckGeometry, type BattleCheckInfo,
 } from "./battle-view";
 import { OverworldEntityLayer } from "./entity-layer";
 import { CutsceneRenderController } from "./cutscene-render";
-import {
-  scenicBenchChatterBubble, scenicBenchZoom, type PebbleSkipSpot,
-} from "./micro-delights";
+import { scenicBenchZoom, type PebbleSkipSpot } from "./micro-delights";
 import { MicroDelightsRenderer } from "./micro-delights-render";
 import {
   GuidingButterflyRenderer, type GuidingButterflySummonMeta,
@@ -37,13 +32,16 @@ import type { NavPathSnapshot } from "../shell/nav-steer";
 import type { NpcChatterView } from "../ui/npc-chatter";
 import { LanternGlowLayer } from "./lantern-layer";
 import { areaEntityAtlases, INDOOR_AREAS, type EntityAtlas } from "./overworld-render";
-import { syncTitleLifeTelemetry, TitleLifeRenderer } from "./title-life";
+import { TitleLifeRenderer } from "./title-life";
 import { AreaAssetManager } from "./view-loader";
 import {
-  computeDarkReveal, computeDialogueRenderInfo, computeNoticeMarkViews,
-  computeNpcChatterScreenAnchor, computePromptScreenView, computeStoryAtmosphereOptions,
-  computeViewportRect, resolveActivePetReaction, resolveActiveRestSpot,
-  type GameViewRenderInfo, type NoticeMarkView, type PromptScreenView, type ViewportRect,
+  buildGameViewRenderInfo, resolveNpcChatterScreen, syncDevRenderDiagnostics,
+} from "./view-diagnostics";
+import {
+  computeDarkReveal, computeNoticeMarkViews, computePromptScreenView,
+  computeStoryAtmosphereOptions, computeViewportRect, resolveActivePetReaction,
+  resolveActiveRestSpot, type GameViewRenderInfo, type NoticeMarkView,
+  type PromptScreenView, type ViewportRect,
 } from "./view-projections";
 
 export {
@@ -181,14 +179,11 @@ export class GameView {
   }
 
   prefetch(area: Area): void { this.assets.prefetch(area); }
-
   resize(width: number, height: number): void {
     this.viewWidth = Math.max(960, Math.min(1600, (720 * width) / height));
     this.viewHeight = 720;
   }
-
   private clearCompanionActions(): void { this.petReaction = null; this.restingSpot = null; }
-
   triggerPet(id: string, tick: number): void { this.petReaction = { id, startTick: tick }; }
   setResting(spot: RestSpot | null, tick: number): void {
     this.restingSpot = spot === null ? null : { spot, startTick: tick };
@@ -200,7 +195,6 @@ export class GameView {
     if (active === null) this.petReaction = null;
     return active;
   }
-
   private activeRestSpot(state: State): { spot: RestSpot; elapsed: number } | null {
     const active = resolveActiveRestSpot(this.restingSpot, state);
     if (active === null) this.restingSpot = null;
@@ -217,7 +211,6 @@ export class GameView {
   triggerSanctuaryHop(npcId: string, tick: number): void {
     this.microDelights.triggerSanctuaryHop(npcId, tick);
   }
-
   resetCamera(): void {
     this.cameraDirector.reset(); this.previewDialogueTags = null;
     this.entities.clearPaperFlips(); this.effects.clearFootsteps();
@@ -225,15 +218,12 @@ export class GameView {
     this.restoration.clear(); this.microDelights.reset();
     this.npcLife.clear(); this.clearCompanionActions(); this.guidingButterfly.clear();
   }
-
   setPreviewDialogueTags(tags: readonly string[] | null): void {
     this.previewDialogueTags = tags === null ? null : [...tags];
   }
   invalidateBackdrop(): void { this.battleView.invalidateBackdrop(); }
   loadedAreaId(): string { return this.areaView?.area.id ?? ""; }
-  async ensureCritterAtlas(critterId: string): Promise<void> {
-    await this.assets.ensureCritterAtlas(critterId);
-  }
+  async ensureCritterAtlas(id: string): Promise<void> { await this.assets.ensureCritterAtlas(id); }
   setPhotoMode(on: boolean): void {
     this.photoMode = on; if (this.label !== undefined) this.label.visible = !on;
   }
@@ -424,25 +414,15 @@ export class GameView {
       camera: { x: frame.camera.x + tl.drift.x, y: frame.camera.y + tl.drift.y },
       baseScale: frame.baseScale,
     });
-    if (import.meta.env.DEV || import.meta.env.MODE === "harness") {
-      syncPresentationTelemetry({
-        zoom: frame.zoom, framing: frame.framing,
-        shake: Math.hypot(frame.shakeOffset.x, frame.shakeOffset.y),
-        grassTufts: this.effects.grassTuftCount,
-        footstepKind: this.effects.lastFootstepKind ?? "none",
-      });
-      syncTitleLifeTelemetry(this.titleLife.info());
-    }
-    if (this.label !== undefined) {
-      this.label.visible = !this.photoMode && state.cutscene === undefined;
-      this.label.text =
-        `Cloverhollow • tick ${state.tick} · ` +
-        `${Math.round(state.player.x)},${Math.round(state.player.y)}`;
-      if (state.battle !== null || state.area !== "harness")
-        this.label.position.set(Math.round((width - this.label.width) / 2), 4);
-      else
-        this.label.position.set(20, 20);
-    }
+    syncDevRenderDiagnostics(
+      this.label, state, width, this.photoMode,
+      import.meta.env.DEV || import.meta.env.MODE === "harness"
+        ? {
+            zoom: frame.zoom, framing: frame.framing, shakeOffset: frame.shakeOffset,
+            effects: this.effects, titleInfo: this.titleLife.info(),
+          }
+        : undefined,
+    );
     const fade = fadeAlpha(state.transition, this.world.tunables.doorFadeTicks);
     this.fade.alpha = Math.max(fade, reveal.alpha);
   }
@@ -450,8 +430,7 @@ export class GameView {
   /** Fae's current feet anchor in CSS pixels, or null before the first render. */
   playerScreenPoint(state: State): Point | null {
     const cam = this.cameraDirector.camera;
-    if (cam === undefined) return null;
-    return worldToScreen(
+    return cam === undefined ? null : worldToScreen(
       state.player, cam, this.viewWidth, this.viewHeight,
       window.innerWidth, window.innerHeight, this.cameraDirector.zoom,
     );
@@ -460,8 +439,7 @@ export class GameView {
   /** Converts a CSS-pixel viewport point to world coordinates, or null before first render. */
   screenToWorldPoint(client: Point): Point | null {
     const cam = this.cameraDirector.camera;
-    if (cam === undefined) return null;
-    return screenToWorld(
+    return cam === undefined ? null : screenToWorld(
       client, cam, this.viewWidth, this.viewHeight,
       window.innerWidth, window.innerHeight, this.cameraDirector.zoom,
     );
@@ -475,7 +453,6 @@ export class GameView {
     this.navField = field; this.navSnapshot = snapshot;
   }
 
-  /** The interaction prompt for this frame, anchored at the target in CSS px. */
   promptView(state: State): PromptScreenView {
     return computePromptScreenView(
       this.world, state, this.cameraDirector.camera, this.viewWidth, this.viewHeight,
@@ -483,30 +460,19 @@ export class GameView {
     );
   }
 
-  /** Latest living-NPC snapshot summary for overworld tool-event feedback. */
   npcLifeInfo(): NpcLifeRenderInfo | null {
     return this.npcLife.latest === null ? null : this.npcLife.renderInfo();
   }
 
-  /** The active ambient NPC chatter bubble projected into CSS px, or null when hidden. */
   npcChatterScreen(
     state: State, viewportWidth: number, viewportHeight: number, suppressNpcId: string | null,
   ): NpcChatterView | null {
-    const zoom = this.cameraDirector.zoom;
-    const base = computeNpcChatterScreenAnchor(
-      this.world, state, this.npcLife.latest?.chatter ?? null, suppressNpcId,
-      this.cameraDirector.camera, this.viewWidth, this.viewHeight,
-      viewportWidth, viewportHeight, zoom,
-    );
-    if (base !== null) return base;
-    const rest = this.activeRestSpot(state);
-    const bubble = rest === null
-      ? null : scenicBenchChatterBubble(rest.spot.id, rest.elapsed, state);
-    if (bubble === null) return null;
-    return computeNpcChatterScreenAnchor(
-      this.world, state, bubble, suppressNpcId, this.cameraDirector.camera,
-      this.viewWidth, this.viewHeight, viewportWidth, viewportHeight, zoom,
-    );
+    return resolveNpcChatterScreen({
+      world: this.world, state, chatter: this.npcLife.latest?.chatter ?? null,
+      activeRest: this.activeRestSpot(state), suppressNpcId, camera: this.cameraDirector.camera,
+      viewWidth: this.viewWidth, viewHeight: this.viewHeight,
+      viewportWidth, viewportHeight, zoom: this.cameraDirector.zoom,
+    });
   }
 
   noticeMarks(state: State): NoticeMarkView[] {
@@ -516,61 +482,27 @@ export class GameView {
     );
   }
 
-  battleCheckGeometry(state: State, width: number, height: number): BattleCheckGeometry | null {
-    return this.battleView.battleCheckGeometry(
-      state, width, height, this.viewWidth, this.viewHeight,
-    );
+  battleCheckGeometry(state: State, w: number, h: number): BattleCheckGeometry | null {
+    return this.battleView.battleCheckGeometry(state, w, h, this.viewWidth, this.viewHeight);
   }
 
-  battleFeelingAnchor(state: State, width: number, height: number): Point | null {
-    return this.battleView.battleFeelingAnchor(
-      state, width, height, this.viewWidth, this.viewHeight,
-    );
+  battleFeelingAnchor(state: State, w: number, h: number): Point | null {
+    return this.battleView.battleFeelingAnchor(state, w, h, this.viewWidth, this.viewHeight);
   }
 
   renderInfo(state: State): GameViewRenderInfo {
-    const fade = fadeAlpha(state.transition, this.world.tunables.doorFadeTicks);
-    return {
-      area: this.areaView?.area.id ?? "",
-      finale: state.finale,
-      credits: state.finale === "credits" ? { entries: creditEntries(this.world, state) } : null,
-      drawOrder: this.depth.children
-        .filter((child) => child.visible)
-        .map((child) => ({ label: child.label, zIndex: child.zIndex })),
-      animation: this.entities.animation,
-      frame: this.entities.frame,
-      paperFlipScaleX: this.entities.paperFlipScaleX,
-      party: this.entities.partyInfo(state),
-      fade,
-      cachedAreaTextures: this.assets.cachedAreaTextures(),
-      prompt: this.promptView(state),
-      dialogue: computeDialogueRenderInfo(state),
-      critters: this.entities.critters,
-      npcs: this.entities.npcs,
-      npcLife: this.npcLife.renderInfo(),
-      ambient: this.entities.ambient,
-      canopies: this.areaView?.canopyAlphas ?? [],
-      props: this.areaView?.propInfo ?? [],
-      lantern: this.lantern.info(state),
-      marks: this.noticeMarks(state),
-      clubhouseDisplay: this.effects.clubhouseDisplayCount,
-      pinnedPostcard: this.effects.pinnedPostcard,
-      atmosphereParticles: this.atmosphere.activeCount,
-      footstepPuffs: this.effects.footstepPuffCount,
-      starGemGlints: this.effects.starGemGlintCount,
+    return buildGameViewRenderInfo({
+      world: this.world, state, areaView: this.areaView, depth: this.depth,
+      entities: this.entities, assets: this.assets, lantern: this.lantern,
+      effects: this.effects, atmosphere: this.atmosphere, microDelights: this.microDelights,
+      puzzles: this.puzzles, playground: this.playground, battleView: this.battleView,
+      cutsceneRender: this.cutsceneRender, guidingButterfly: this.guidingButterfly,
+      npcLife: this.npcLife, prompt: this.promptView(state), marks: this.noticeMarks(state),
       petting: this.activePetReaction(state)?.id ?? null,
       resting: this.activeRestSpot(state)?.spot.id ?? null,
-      timeOfDay: storyTimeOfDay(this.world, state).phase,
-      photoMode: this.photoMode,
-      microDelights: this.microDelights.info(state),
-      puzzles: this.puzzles.renderInfo(this.world, state),
-      playground: this.playground.renderInfo(this.areaView?.area, state),
-      battle: this.battleView.renderInfo(
-        state, window.innerWidth, window.innerHeight,
-        this.viewWidth, this.viewHeight, this.scene.visible,
-      ),
-      cutscene: this.cutsceneRender.renderInfo(state),
-      wayfinder: this.guidingButterfly.info(),
-    };
+      photoMode: this.photoMode, sceneVisible: this.scene.visible,
+      viewWidth: this.viewWidth, viewHeight: this.viewHeight,
+      viewportWidth: window.innerWidth, viewportHeight: window.innerHeight,
+    });
   }
 }

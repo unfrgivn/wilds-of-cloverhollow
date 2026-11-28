@@ -4,22 +4,27 @@ import {
   Sprite,
   Spritesheet,
   type Renderer,
-  type Texture,
 } from "pixi.js";
 import {
   battleParty,
   battleView,
   faeBox,
-  peekabooStatus,
-  type CheckSide,
   type Point,
   type State,
   type World,
 } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
-import type { AreaView } from "./area-view";
-import { selectBattleActorPose } from "./animation";
+import {
+  buildBattleCheckInfo,
+  computeBattleFeelingAnchor,
+  critterFrameForBattle,
+  placeAura,
+  resolveBattleActorFrame,
+  type BattleCheckInfo,
+  type BattleRenderContext,
+  type BattleRenderInfo,
+} from "./battle-aura";
 import { computeBattleChoreography } from "./battle-choreography";
 import { BattleDefeatRenderer, type BattleDefeatRenderInfo } from "./battle-defeat-render";
 import {
@@ -35,110 +40,26 @@ import {
 import {
   BattleStageRenderer,
   makeShadowSprite,
-  type BattleBackdropBounds,
 } from "./battle-stage-render";
 import { evaluateBattleWeather } from "./battle-weather";
 import { NEUTRAL_POSE } from "./motion";
 import { liftShadowScale, warmFlashTint } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
 
-export { makeShadowSprite, type BattleCheckGeometry, type BattleDefeatRenderInfo };
+export {
+  makeShadowSprite,
+  placeAura,
+  type BattleCheckGeometry,
+  type BattleCheckInfo,
+  type BattleDefeatRenderInfo,
+  type BattleRenderContext,
+  type BattleRenderInfo,
+};
 
 // Battle sprite scale for Fae (overworld is 0.5); fighting friends scale proportionally.
 const FAE_BATTLE_SCALE = 0.72;
 // Logical Fae height used for battle layout & check anchors (clears HUD on 874x402).
 const FAE_BATTLE_LAYOUT_HEIGHT = 156;
-
-// The check for tests (spec 11): its side and geometry, plus an anchor
-// (`x`, `y`: a ring's centre, a meter's top-left, a chain's target, the
-// catch where it is, a lean's star where it is).
-export type BattleCheckInfo = BattleCheckGeometry & { side: CheckSide; x: number; y: number };
-
-export type BattleRenderInfo = {
-  phase: string | null;
-  talk: {
-    speaker: string | null;
-    text: string;
-    revealed: number;
-    choices: string[];
-    selected: number;
-  } | null;
-  check: BattleCheckInfo | null;
-  critter: { id: string; frame: string } | null;
-  faePose: string | null;
-  partyPoses: Record<string, string>;
-  layout: {
-    critter: { x: number; baseline: number; height: number };
-    fae: { x: number; baseline: number; height: number };
-    party: { x: number; y: number }[];
-  } | null;
-  backdrop: BattleBackdropBounds | null;
-  overworldVisible: boolean;
-  auraAlpha: number;
-  weather: { kind: CozyWeatherKind; count: number };
-  defeat?: BattleDefeatRenderInfo | null;
-};
-
-export type BattleRenderContext = {
-  state: State;
-  areaView: AreaView | undefined;
-  width: number;
-  height: number;
-  viewWidth: number;
-  viewHeight: number;
-  reducedMotion: boolean;
-};
-
-// Critter frames are 512 px with the feet at y 504 (docs/art/critters.md).
-// Aura and body centroids are measured in each critter's content atlas.
-export function placeAura(
-  aura: Sprite,
-  feet: { x: number; y: number },
-  scale: number,
-  auraCentre: Point,
-  bodyCentre: Point,
-  flipX = false,
-): void {
-  aura.anchor.set(auraCentre.x / 512, auraCentre.y / 512);
-  aura.scale.set(scale * 1.15);
-  const dx = (bodyCentre.x - 256) * (flipX ? -1 : 1);
-  aura.position.set(
-    feet.x + dx * scale,
-    feet.y + (bodyCentre.y - 504) * scale,
-  );
-}
-
-function resolveBattleActorFrame(
-  actorId: string,
-  battle: NonNullable<State["battle"]>,
-  fallback: Texture | undefined,
-): { texture: Texture | undefined; mirror: boolean; poseName: string } {
-  const pose = selectBattleActorPose(actorId, battle);
-  const poseTex = pose === null
-    ? undefined
-    : Assets.get<Spritesheet | undefined>(`${actorId}-poses`)?.animations[pose.animation]?.[0];
-  return poseTex !== undefined && pose !== null
-    ? { texture: poseTex, mirror: pose.mirror, poseName: pose.animation }
-    : { texture: fallback, mirror: true, poseName: "idle_left" };
-}
-
-function critterFrameForBattle(battle: NonNullable<State["battle"]>): string {
-  const peekabooWatching =
-    battle.phase === "check" &&
-    battle.check?.kind === "peekaboo" &&
-    peekabooStatus(battle.check) === "watching";
-  if (battle.phase === "soothed") return "soothed_01";
-  if (battle.phase === "reward") return "calm_idle_01";
-  if (
-    battle.phase === "burst" ||
-    (battle.phase === "check" &&
-      battle.check?.side === "fae" &&
-      (battle.check.kind !== "peekaboo" || peekabooWatching))
-  ) {
-    return "chaos_burst_01";
-  }
-  return "chaos_idle_01";
-}
 
 export class BattleViewController {
   readonly root = new Container();
@@ -496,47 +417,19 @@ export class BattleViewController {
     state: State, width: number, height: number, viewWidth: number, viewHeight: number,
   ): Point | null {
     if (state.battle === null) return null;
-    const layout = this.layoutFor(state, width, height, viewWidth, viewHeight);
-    const nearSide = layout.fae.x + 0.45 * layout.fae.height;
-    const auraEdge = layout.critter.x - 0.62 * layout.critter.height;
-    const critterTop = layout.critter.baseline - layout.critter.height;
-    return { x: (nearSide + auraEdge) / 2, y: critterTop - 0.4 * layout.fae.height };
+    return computeBattleFeelingAnchor(
+      this.layoutFor(state, width, height, viewWidth, viewHeight),
+    );
   }
 
   private battleCheckInfo(
     state: State, width: number, height: number, viewWidth: number, viewHeight: number,
   ): BattleCheckInfo | null {
-    const check = state.battle?.check ?? null;
-    const geometry = this.battleCheckGeometry(state, width, height, viewWidth, viewHeight);
-    if (check === null || geometry === null) return null;
-    const side = check.side;
-    if (geometry.kind === "chain") return { ...geometry, side, x: geometry.to.x, y: geometry.to.y };
-    if (geometry.kind === "catch") {
-      const lane = check.kind === "catch" ? check.catcher : 1;
-      const y = geometry.lanes[lane] ?? geometry.lanes[1];
-      return { ...geometry, side, x: geometry.catcherX, y };
-    }
-    if (geometry.kind === "lean") {
-      const view = battleView(this.world, state)?.check;
-      const balance = view?.kind === "lean" ? view.balance : 0;
-      const { track } = geometry;
-      return { ...geometry, side, x: track.x + balance * track.width / 2, y: track.y };
-    }
-    if (geometry.kind === "trace") {
-      return {
-        ...geometry, side,
-        x: geometry.rect.x + geometry.rect.width * geometry.brush.x / 1000,
-        y: geometry.rect.y + geometry.rect.height * geometry.brush.y / 1000,
-      };
-    }
-    if (geometry.kind === "spin-snag") {
-      return {
-        ...geometry, side,
-        x: geometry.rect.x + geometry.rect.width / 2,
-        y: geometry.rect.y + geometry.rect.height / 2,
-      };
-    }
-    return { ...geometry, side };
+    return buildBattleCheckInfo(
+      this.world,
+      state,
+      this.battleCheckGeometry(state, width, height, viewWidth, viewHeight),
+    );
   }
 
   renderInfo(

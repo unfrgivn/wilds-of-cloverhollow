@@ -326,6 +326,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 100ms ease-out;
 }
 @media (min-width: 1000px) {
@@ -489,6 +490,8 @@
 .battle-calm.is-peekable {
   pointer-events: auto;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .battle-calm.is-peekable:focus-visible {
   outline: 3px solid var(--sticker-ink);
@@ -837,9 +840,11 @@
   font-size: 14px;
   font-weight: 700;
   text-align: left;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 110ms ease-out, background-color 110ms ease-out;
 }
 @media (min-width: 1000px) {
@@ -1014,10 +1019,10 @@
   .battle-treat-title {
     display: none;
   }
-  :root:not([data-touch="on"]) .battle-treat-tray {
+  .battle-treat-tray {
     bottom: calc(20px + var(--safe-bottom));
   }
-  :root:not([data-touch="on"]) .battle-treat-list {
+  .battle-treat-list {
     max-height: calc(100vh - 140px - var(--safe-top) - var(--safe-bottom));
   }
 }
@@ -1058,6 +1063,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .battle-treat-item.is-back {
   background: var(--sticker-border);
@@ -1152,10 +1158,10 @@
   .battle-skill-title {
     display: none;
   }
-  :root:not([data-touch="on"]) .battle-skill-tray {
+  .battle-skill-tray {
     bottom: calc(20px + var(--safe-bottom));
   }
-  :root:not([data-touch="on"]) .battle-skill-list {
+  .battle-skill-list {
     max-height: calc(100vh - 140px - var(--safe-top) - var(--safe-bottom));
   }
 }
@@ -1370,6 +1376,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   transform: translate(-50%, -50%);
 }
 .battle-reward-title {
@@ -2307,6 +2314,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 90ms ease-out, background-color 90ms ease-out;
 }
 .battle-peek-step:first-child {
@@ -2361,6 +2369,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .battle-peek-close:hover {
   background: #fff3c4;
@@ -2565,6 +2574,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 110ms ease-out, box-shadow 110ms ease-out, background-color 110ms ease-out;
 }
 .battle-foe-plate.is-targeted {
@@ -2789,6 +2799,90 @@
   font-size: 10.5px;
   font-weight: 900;
   line-height: 1.15;
+}
+
+/* Direct-touch battle controls: drop menus cleanly to the bottom-right now that
+   .touch-buttons are hidden in battle, and remove keyboard-cursor green
+   pre-selection so every command and treat reads as an equal tappable sticker. */
+:root[data-touch="on"] .battle-commands,
+:root[data-touch="on"] .battle-treat-tray,
+:root[data-touch="on"] .battle-skill-tray {
+  bottom: calc(20px + var(--safe-bottom));
+}
+:root[data-touch="on"] .battle-command[aria-selected="true"] {
+  background: var(--sticker-rim);
+  box-shadow: 0 4px 0 var(--sticker-border);
+  transform: none;
+}
+:root[data-touch="on"] .battle-command[aria-selected="true"]::before {
+  display: none;
+}
+:root[data-touch="on"] .battle-command.is-match[aria-selected="true"]:not([aria-disabled="true"]) {
+  border-color: #f6d573;
+  background: #fff6d6;
+  box-shadow: 0 4px 0 #d9b65c;
+  animation: battle-match-pulse 1.9s ease-in-out infinite;
+}
+:root[data-touch="on"] .battle-command.is-combo[aria-selected="true"]:not([aria-disabled="true"]) {
+  border-color: #ffe27a;
+  background: linear-gradient(135deg, #fff5d2 0%, #fde6f2 100%);
+  box-shadow: 0 4px 0 #c99238;
+  transform: none;
+}
+:root[data-touch="on"] .battle-command[aria-disabled="true"] {
+  border-style: dashed;
+  border-color: var(--sticker-rim);
+  background: #ddd6ca;
+  box-shadow: none;
+  transform: none;
+  animation: none;
+}
+:root[data-touch="on"] .battle-command:active:not(:disabled):not([aria-disabled="true"]) {
+  background: #eef6e4;
+  box-shadow: 0 2px 0 var(--sticker-ink);
+  transform: translateY(2px);
+}
+:root[data-touch="on"] .battle-treat-item[aria-selected="true"] {
+  background: var(--sticker-rim);
+  box-shadow: 0 3px 0 var(--sticker-border);
+  transform: none;
+}
+:root[data-touch="on"] .battle-treat-item.is-back[aria-selected="true"] {
+  background: var(--sticker-border);
+}
+:root[data-touch="on"] .battle-treat-item:active {
+  background: #eef6e4;
+  box-shadow: 0 1px 0 var(--sticker-ink);
+  transform: translateY(2px);
+}
+:root[data-touch="on"] .battle-treat-item.is-back:active {
+  background: #e8dec8;
+}
+:root[data-touch="on"] .battle-skill-item[aria-selected="true"] {
+  background: var(--sticker-rim);
+  box-shadow: 0 3px 0 var(--sticker-border);
+  transform: none;
+}
+:root[data-touch="on"] .battle-skill-item.is-match[aria-selected="true"]:not([aria-disabled="true"]) {
+  border-color: #f6d573;
+  background: #fff6d6;
+  box-shadow: 0 3px 0 #d9b65c;
+}
+:root[data-touch="on"] .battle-skill-item.is-back[aria-selected="true"] {
+  background: var(--sticker-border);
+}
+:root[data-touch="on"] .battle-skill-item[aria-disabled="true"][aria-selected="true"] {
+  background: #ddd6ca;
+  box-shadow: none;
+  transform: none;
+}
+:root[data-touch="on"] .battle-skill-item:active:not([aria-disabled="true"]) {
+  background: #eef6e4;
+  box-shadow: 0 1px 0 var(--sticker-ink);
+  transform: translateY(2px);
+}
+:root[data-touch="on"] .battle-skill-item.is-back:active {
+  background: #e8dec8;
 }
 
 /* Check v2 #1: Which-One cup-shuffle board. */
@@ -3215,10 +3309,13 @@
     transition: none;
   }
   .battle-phase2-banner,
-  .battle-spin-snag-btn {
+  .battle-spin-snag-btn,
+  :root[data-touch="on"] .battle-command.is-match[aria-selected="true"]:not([aria-disabled="true"]) {
     animation: none;
   }
-  .battle-foe-plate:not(:disabled):not(.is-targeted):hover {
+  .battle-foe-plate:not(:disabled):not(.is-targeted):hover,
+  :root[data-touch="on"] .battle-command:active:not(:disabled):not([aria-disabled="true"]),
+  :root[data-touch="on"] .battle-treat-item:active {
     transform: none;
   }
 }
@@ -3231,9 +3328,12 @@
   transition: none;
 }
 :root[data-reduced-motion="on"] .battle-phase2-banner,
-:root[data-reduced-motion="on"] .battle-spin-snag-btn {
+:root[data-reduced-motion="on"] .battle-spin-snag-btn,
+:root[data-reduced-motion="on"][data-touch="on"] .battle-command.is-match[aria-selected="true"]:not([aria-disabled="true"]) {
   animation: none;
 }
-:root[data-reduced-motion="on"] .battle-foe-plate:not(:disabled):not(.is-targeted):hover {
+:root[data-reduced-motion="on"] .battle-foe-plate:not(:disabled):not(.is-targeted):hover,
+:root[data-reduced-motion="on"][data-touch="on"] .battle-command:active:not(:disabled):not([aria-disabled="true"]),
+:root[data-reduced-motion="on"][data-touch="on"] .battle-treat-item:active {
   transform: none;
 }

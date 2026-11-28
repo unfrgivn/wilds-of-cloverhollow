@@ -67,6 +67,12 @@ export function createDialogueBox(root: HTMLElement): {
   onAdvance: (callback: () => void) => void;
   hide: () => void;
 } {
+  const advanceTap = document.createElement("button");
+  advanceTap.type = "button";
+  advanceTap.className = "battle-advance-tap";
+  advanceTap.setAttribute("aria-label", "Continue");
+  advanceTap.tabIndex = -1;
+  advanceTap.hidden = true;
   const box = document.createElement("section");
   box.className = "sticker-ui sticker-dialogue";
   box.setAttribute("aria-label", "Dialogue");
@@ -108,7 +114,7 @@ export function createDialogueBox(root: HTMLElement): {
   choices.setAttribute("role", "listbox");
   choices.setAttribute("aria-label", "Choices");
   box.append(tail, portrait, speaker, text, subtitle, live, choiceLive, advance, choices);
-  root.append(box);
+  root.append(advanceTap, box);
   let choose: ChoiceCallback = () => undefined;
   let advanceHandler: () => void = () => undefined;
   let canClickAdvance = false;
@@ -120,6 +126,11 @@ export function createDialogueBox(root: HTMLElement): {
   let lastTailSide: SpeakerSide | null = null;
   let lastRawText = "";
   let cachedParsed: ParsedRichText = parseRichText("");
+
+  advanceTap.addEventListener("click", () => {
+    if (box.hidden || !canClickAdvance) return;
+    advanceHandler();
+  });
 
   box.addEventListener("click", (event) => {
     if (box.hidden || !canClickAdvance) return;
@@ -145,6 +156,7 @@ export function createDialogueBox(root: HTMLElement): {
     if (nextClickable !== canClickAdvance) {
       canClickAdvance = nextClickable;
       box.classList.toggle("is-clickable", canClickAdvance);
+      advanceTap.hidden = !canClickAdvance;
     }
     const accent = view.accent ?? "default";
     if (accent !== lastAccent) {
@@ -244,6 +256,7 @@ export function createDialogueBox(root: HTMLElement): {
     onAdvance,
     hide: () => {
       box.hidden = true;
+      advanceTap.hidden = true;
       if (canClickAdvance) {
         canClickAdvance = false;
         box.classList.remove("is-clickable");

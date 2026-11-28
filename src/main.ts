@@ -593,7 +593,8 @@ async function boot(): Promise<void> {
       canPeek: canBattlePeek(gate), peekOpen: battlePeekOpen,
       speakerPortrait: assets.speakerPortrait, checkV2Art: assets.checkV2Art, inputMode,
     }));
-    commandMenu.render(buildCommandMenuView(state, battle, assets.checkV2Art));
+    const commandMenuView = buildCommandMenuView(state, battle, assets.checkV2Art);
+    commandMenu.render(commandMenuView); syncOpenFlag("battleCommands", commandMenuView.visible);
     const feelingAt = view.battleFeelingAnchor(state, window.innerWidth, window.innerHeight);
     feelingBubble.render(battlePeekOpen || battle === null || battle.feelings === null ||
       feelingAt === null ? null : { ...battle.feelings, ...feelingAt });
@@ -604,9 +605,8 @@ async function boot(): Promise<void> {
     const traceRect = geometry?.kind === "trace" || geometry?.kind === "spin-snag"
       ? geometry.rect : undefined;
     touch.setTraceRect(traceRect); touch.setTraceElement(traceRect);
-    battleCheck.render(
-      battleCheckOverlay(battle, geometry, assets.toyArt, assets.checkV2Art), inputMode,
-    );
+    const checkOverlay = battleCheckOverlay(battle, geometry, assets.toyArt, assets.checkV2Art);
+    battleCheck.render(checkOverlay, inputMode);
     rewardSticker.render(
       buildRewardStickerView(content.world, state, activeBattle, arcadeState, assets),
     );

@@ -7,7 +7,7 @@ import {
   resolveMove,
   validResolved,
 } from "./geometry";
-import { lanternTierBonuses } from "./workbench";
+import { fluteTierBonuses, lanternTierBonuses } from "./workbench";
 
 export const DASH_SPEED_MULTIPLIER = 1.45;
 
@@ -430,11 +430,12 @@ export function tracePrismBeams(
   const segments: PrismBeamSegment[] = [];
   const energizedSet = new Set<string>();
   const activeEmitters: string[] = [];
+  const lanternBonus = lanternTierBonuses(state);
+  const mirrorHitRadius = PRISM_MIRROR_HIT_RADIUS + lanternBonus.beamHitBonus;
 
   for (const emitter of emitters) {
     const lanternNeeded = emitter.requiresLantern === true;
-    const range =
-      (emitter.lanternRange ?? DEFAULT_LANTERN_RANGE) * lanternTierBonuses(state).rangeScale;
+    const range = (emitter.lanternRange ?? DEFAULT_LANTERN_RANGE) * lanternBonus.rangeScale;
     const active =
       !lanternNeeded ||
       (state.lantern && state.area === area.id && distance(state.player, emitter) <= range);
@@ -456,7 +457,7 @@ export function tracePrismBeams(
         const dy = mirror.y - origin.y;
         const along = dx * vec.x + dy * vec.y;
         const perp = Math.abs(dx * -vec.y + dy * vec.x);
-        if (along > 4 && along <= wallT && perp <= PRISM_MIRROR_HIT_RADIUS) {
+        if (along > 4 && along <= wallT && perp <= mirrorHitRadius) {
           if (nearestMirror === undefined || along < nearestMirror.along) {
             nearestMirror = { def: mirror, along };
           }
@@ -465,7 +466,7 @@ export function tracePrismBeams(
 
       let nearestReceiver: { def: PrismReceiverDef; along: number } | undefined;
       for (const receiver of receivers) {
-        const radius = receiver.radius ?? DEFAULT_RECEIVER_RADIUS;
+        const radius = (receiver.radius ?? DEFAULT_RECEIVER_RADIUS) + lanternBonus.beamHitBonus;
         const dx = receiver.x - origin.x;
         const dy = receiver.y - origin.y;
         const along = dx * vec.x + dy * vec.y;
@@ -601,9 +602,10 @@ export function targetPuzzleAction(
   }
 
   if (world.storyVariable(state.ink, "has_flute") === true) {
+    const bellConfirmRange = BELL_CONFIRM_RANGE * fluteTierBonuses(state).bellRadiusScale;
     for (const bell of puzzles.bells ?? []) {
       const dist = distance(state.player, bell);
-      if (dist > BELL_CONFIRM_RANGE) continue;
+      if (dist > bellConfirmRange) continue;
       candidates.push({
         dist,
         target: {

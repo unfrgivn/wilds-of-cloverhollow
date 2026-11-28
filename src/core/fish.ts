@@ -3,6 +3,13 @@ import { nextRandom } from "./random";
 import type {
   ActionFrame, ArcadeStep, FishCatchSpec, FishContent, FishRarity, State, World,
 } from "./types";
+import type { CozyWeatherMode } from "./weather";
+import {
+  effectiveFishCatchWeight,
+  fishBiteTicksWithWeather,
+  fishWeatherBonus,
+  type FishWeatherBonus,
+} from "./weather-effects";
 
 // Bubblegum Bay fishing (spec 8.2): cast out from Sue's dock, watch the bobber
 // ripple through one or two nibbles until the big splash, then keep the bobber
@@ -110,15 +117,18 @@ export function pickFishCatch(
   catches: FishCatchSpec[],
   power: number,
   roll: number,
+  weatherBonus?: FishWeatherBonus,
 ): FishCatchSpec {
   const pool = catches.filter((item) => item.minPower <= power);
   const eligible = pool.length > 0 ? pool : catches;
   const first = eligible[0];
   if (first === undefined) throw new Error("Fishing catch table is empty");
-  const totalWeight = eligible.reduce((sum, item) => sum + item.weight, 0);
+  const weightOf = (item: FishCatchSpec): number =>
+    weatherBonus === undefined ? item.weight : effectiveFishCatchWeight(item, weatherBonus);
+  const totalWeight = eligible.reduce((sum, item) => sum + weightOf(item), 0);
   let target = Math.max(0, Math.min(0.999999999, roll)) * totalWeight;
   for (const item of eligible) {
-    target -= item.weight;
+    target -= weightOf(item);
     if (target < 0) return item;
   }
   return eligible[eligible.length - 1] ?? first;
@@ -181,8 +191,10 @@ export function stepFish(
   game: FishGame,
   input: ActionFrame,
   gentleTiming = false,
+  weatherMode: CozyWeatherMode = "clear",
 ): ArcadeStep {
   const fish = world.arcade.fish;
+  const weatherBonus = fishWeatherBonus(state.area, state.tick, weatherMode);
   const press = input.confirm && !state.previousInput.confirm;
   const pressCancel = input.cancel && !state.previousInput.cancel;
   const kept = { prizes: state.prizes, tickets: state.tickets, snacks: state.snacks };
@@ -196,7 +208,7 @@ export function stepFish(
         const [rGap, s3] = nextRandom(s2);
         const [rFish, s4] = nextRandom(s3);
         const [rSeed, s5] = nextRandom(s4);
-        const picked = pickFishCatch(fish.catches, game.power, rFish);
+        const picked = pickFishCatch(fish.catches, game.power, rFish, weatherBonus);
         return {
           arcade: {
             ...game,
@@ -275,12 +287,13 @@ export function stepFish(
       return { arcade: { ...game, phaseTicks, nibblePulse }, ...kept };
     }
     case "bite": {
-      const biteWindow = fishBiteTicksWithBlessing(
-        fish.biteTicks,
-        GENTLE_BITE_BONUS,
-        gentleTiming,
-        activeBlessingEffects(world, state).fishBiteGrace,
-      );
+      const biteWindow =
+        fishBiteTicksWithBlessing(
+          fish.biteTicks,
+          GENTLE_BITE_BONUS,
+          gentleTiming,
+          activeBlessingEffects(world, state).fishBiteGrace,
+        ) + fishBiteTicksWithWeather(fish.biteTicks, weatherBonus.fishBiteBonus);
       if (press) {
         const spec = catchById(fish, game.fishId);
         return {
@@ -328,7 +341,8 @@ export function stepFish(
         hookVel = hookVel > 0.004 ? -hookVel * 0.35 : 0;
       }
       const fishPos = fishWavePosition(spec.fightSpeed, game.fishSeed, nextTicks);
-      const zoneHalf = gentleTiming ? fish.zoneHalf + GENTLE_ZONE_BONUS : fish.zoneHalf;
+      const zoneHalf =
+        fish.zoneHalf + (gentleTiming ? GENTLE_ZONE_BONUS : 0) + weatherBonus.zoneHalfBonus;
       const drain = gentleTiming ? fish.reelDrain * 0.5 : fish.reelDrain;
       const inside = Math.abs(hookPos - fishPos) <= zoneHalf;
       const reelProgress = inside
@@ -405,9 +419,12 @@ export function fishView(
   state: State,
   game: FishGame,
   gentleTiming = false,
+  weatherMode: CozyWeatherMode = "clear",
 ): FishView {
   const fish = world.arcade.fish;
-  const zoneHalf = gentleTiming ? fish.zoneHalf + GENTLE_ZONE_BONUS : fish.zoneHalf;
+  const weatherBonus = fishWeatherBonus(state.area, state.tick, weatherMode);
+  const zoneHalf =
+    fish.zoneHalf + (gentleTiming ? GENTLE_ZONE_BONUS : 0) + weatherBonus.zoneHalfBonus;
   const catalog: FishCatalogSlot[] = fish.catches.map((item) => {
     const count = state.caughtFish?.[item.id] ?? 0;
     return {

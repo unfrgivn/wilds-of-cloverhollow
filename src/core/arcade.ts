@@ -6,6 +6,7 @@ import { cometView, newComet, stepComet, type CometGame, type CometView } from "
 import { newSkee, skeeView, stepSkee, type SkeeGame, type SkeeView } from "./skee";
 import { newTaco, stepTaco, tacoView, type TacoGame, type TacoView } from "./taco";
 import type { ActionFrame, ArcadeStep, State, World } from "./types";
+import type { CozyWeatherMode } from "./weather";
 
 // The arcade's games (spec 8.2): a line tagged `play: <game> <price>` opens one.
 // The clubhouse microwave's cooking game, Bubblegum Bay's fishing spot, and
@@ -64,6 +65,7 @@ export function stepArcade(
   state: State,
   input: ActionFrame,
   gentleTiming = false,
+  weatherMode: CozyWeatherMode = "clear",
 ): ArcadeStep {
   const game = state.arcade;
   const snacks = state.snacks;
@@ -81,7 +83,7 @@ export function stepArcade(
     case "cook":
       return stepCook(world, state, game, input, gentleTiming);
     case "fish":
-      return stepFish(world, state, game, input, gentleTiming);
+      return stepFish(world, state, game, input, gentleTiming, weatherMode);
     case "taco":
       return stepTaco(world, state, game, input, gentleTiming);
   }
@@ -91,6 +93,7 @@ export function arcadeView(
   world: World,
   state: State,
   gentleTiming = false,
+  weatherMode: CozyWeatherMode = "clear",
 ): ArcadeView | null {
   const game = state.arcade;
   if (game === null) return null;
@@ -106,7 +109,7 @@ export function arcadeView(
     case "cook":
       return cookView(world, game, gentleTiming);
     case "fish":
-      return fishView(world, state, game, gentleTiming);
+      return fishView(world, state, game, gentleTiming, weatherMode);
     case "taco":
       return tacoView(world, game, gentleTiming);
   }

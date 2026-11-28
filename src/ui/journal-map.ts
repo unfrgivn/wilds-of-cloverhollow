@@ -496,33 +496,31 @@ export function createJournalMapPage(
         if (pin === undefined || !pin.revealed) return [];
         const hasGem = pin.gemsRemaining > 0;
         const hasBoss = pin.hasUncalmedBoss;
+        const hasGarden = pin.gardenReady === true;
         const hasComplete = pin.stickersComplete || pin.landComplete;
-        if (!hasGem && !hasBoss && !hasComplete) return [];
-        return [{ land, pin, hasGem, hasBoss, hasComplete }];
+        if (!hasGem && !hasBoss && !hasGarden && !hasComplete) return [];
+        return [{ land, pin, hasGem, hasBoss, hasGarden, hasComplete }];
       });
       const nextBadgeSignature = badgedLands
-        .map(
-          ({ land, pin, hasGem, hasBoss, hasComplete }) =>
-            `${land.id}:${land.x}:${land.y}:${hasGem ? pin.gemsRemaining : 0}:` +
-            `${hasBoss ? pin.activeBosses.map((boss) => boss.id).join(",") : ""}:` +
-            `${hasComplete ? (pin.landComplete ? "full" : "stickers") : "none"}`,
+        .map(({ land, pin, hasGem, hasBoss, hasGarden, hasComplete }) =>
+          `${land.id}:${land.x}:${land.y}:${hasGem ? pin.gemsRemaining : 0}:` +
+          `${hasBoss ? pin.activeBosses.map((boss) => boss.id).join(",") : ""}:` +
+          `${hasGarden ? "garden" : ""}:` +
+          `${hasComplete ? (pin.landComplete ? "full" : "stickers") : "none"}`,
         )
         .join("|");
       if (nextBadgeSignature !== badgeSignature) {
         badgeSignature = nextBadgeSignature;
         mapBadges.replaceChildren(
-          ...badgedLands.map(({ land, pin, hasGem, hasBoss, hasComplete }) =>
-            createAtlasPinTray(land, pin, { hasGem, hasBoss, hasComplete }),
+          ...badgedLands.map(({ land, pin, hasGem, hasBoss, hasGarden, hasComplete }) =>
+            createAtlasPinTray(land, pin, { hasGem, hasBoss, hasGarden, hasComplete }),
           ),
         );
       }
 
       const showMasterCrest = view.valleyComplete === true;
-      if (showMasterCrest) {
-        if (!mapMasterCrest.isConnected) mapSummary.prepend(mapMasterCrest);
-      } else if (mapMasterCrest.isConnected) {
-        mapMasterCrest.remove();
-      }
+      if (showMasterCrest && !mapMasterCrest.isConnected) mapSummary.prepend(mapMasterCrest);
+      else if (!showMasterCrest && mapMasterCrest.isConnected) mapMasterCrest.remove();
       mapFooter.classList.toggle("has-master-crest", showMasterCrest);
       setText(mapStickersPill, `Stickers ${view.stickersOwned}/${view.stickersTotal}`);
       setText(mapPrizesPill, `Prizes ${view.prizesOwned}/${view.prizesTotal}`);

@@ -10,6 +10,7 @@ import type {
   World,
 } from "./types";
 import type { BattleStatuses } from "./statuses";
+import { fluteTierBonuses, lanternTierBonuses, lassoTierBonuses } from "./workbench";
 
 export type { FirstStrikeTool };
 
@@ -90,6 +91,19 @@ export function wildMarks(world: World, state: State): WildMark[] {
   });
 }
 
+/** Effective overworld first-strike range scaled by the tool's Workbench tier. */
+export function firstStrikeRange(
+  state: Pick<State, "toolTiers">,
+  tool: FirstStrikeTool,
+): number {
+  const scale = tool === "lantern"
+    ? lanternTierBonuses(state).rangeScale
+    : tool === "lasso"
+      ? lassoTierBonuses(state).reachScale
+      : fluteTierBonuses(state).bellRadiusScale;
+  return Math.round(FIRST_STRIKE_RANGE[tool] * scale);
+}
+
 /**
  * Finds the nearest roaming chaos critter within the overworld first-strike
  * range of `tool`, skipping calm critters and ones cooling down.
@@ -99,7 +113,7 @@ export function findFirstStrikeTarget(
   state: State,
   tool: FirstStrikeTool,
 ): { critter: Critter; wildTouch: Wild } | undefined {
-  const range = FIRST_STRIKE_RANGE[tool];
+  const range = firstStrikeRange(state, tool);
   let bestDist = Infinity;
   let best: { critter: Critter; wildTouch: Wild } | undefined;
   for (const wild of state.wild) {

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 269)
+Last updated: 2026-11-28 (Milestone 270)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -368,13 +368,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/shell/asset-touch.ts` and re-exported identically through
   `src/shell/assets.ts` (Milestone 222 / Track E19M), while the pure shell UI view-model projectors
   (`battleCheckOverlay`, `buildBattleHudView`, `buildCommandMenuView`, `buildDialogueView`,
-  `buildHudHintsView`, `buildRewardStickerView`) live in Pixi-free `src/shell/view-models.ts` and
+  `buildHudHintsView`, `playgroundActivePrompt`, `buildRewardStickerView`) live in Pixi-free
+  `src/shell/view-models.ts` and
   the self-contained Journal & Credits view-model builders (`StickerPrizeArt`, `JournalArt`,
   `AtlasFrameResolver`, `cropCreditFrame`, `JournalViewParams`, `buildJournalView`,
   `buildCreditsView`) live in Pixi-free `src/shell/journal-view-model.ts` (Milestone 250 / Track
   E19AB, re-exported identically through `src/shell/view-models.ts` and `src/shell/assets.ts`,
   Milestone 137); pure gameplay
-  feedback and outcome helpers (`didSwitchBattleTarget`, `hapticForTick`,
+  feedback and outcome helpers (`didSwitchBattleTarget`, `playgroundHaptic`, `hapticForTick`,
   `buildSoundContext`, `resolveArcadeOutcome`, `collectLevelUpNotices`,
   `shouldClearRest`, `stepJukeboxTrack`, `resolveSoundtrack`,
   `createJournalNotesCache`) live in `src/shell/feedback.ts` — including
@@ -440,7 +441,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   `isReducedMotionActive()` (`src/platform/reduced-motion.ts`) and no-oping
   safely on unsupported browsers or during synthetic harness steps.
   Projected via `hapticForTick` (`src/shell/feedback.ts`, with pure
-  `countBattleStatuses`) with strict priority
+  `countBattleStatuses` and `playgroundHaptic`, Milestone 270 / Track E19AJ) with strict priority
   `"celebrate"` > `"medium"` > `"light"`:
   `"celebrate"` on Golden Chef (`goldenCooked`), `soothed` transition,
   Overworld Tool First-Strike battle entry (`previous.battle === null` into
@@ -448,7 +449,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   Dual-Friend Synergy Combo start (`isDualComboCommand`), Boss Phase-2 shift
   (crossing 50% calm on single-foe or multi-foe mini-bosses), Spatial
   Puzzle solve (`puzzleArea.lastSolved` transition), new Boss Encore Star Trophy
-  (`encore.trophies.length` increase), `battle-together`, `prize-won`,
+  (`encore.trophies.length` increase), Sandbox treasure unearth
+  (`playground.active.kind === "sandbox"` `awarded` transition `false -> true`),
+  `battle-together`, `prize-won`,
   `fish-catch`, `level-up`, `sticker`, `skee-hundred`, `taco-order`, and
   choreographed cutscene SFX steps emitting `chime-blue`, `sticker`, or
   `prize-won` (`cutscene.tickSfx` on advancing `cutscene.tick`);
@@ -460,7 +463,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`puzzleArea.mirrors` change), Pressure Plate hold/release
   (`puzzleArea.heldPlates` change), Overworld Rainbow Lasso grapple launch
   (`puzzleArea.lasso.tick === 0`), Harmony Flute chime (`puzzleArea.recentChime`
-  change), `battle-recover`, `claw-grab`, `mole-boop`, `taco-top`, `fish-bite`,
+  change), Playground ride/dig/binoculars start (`playground.active` appearing)
+  and Swing pump (`playground.active.pumps` increase), `battle-recover`, `claw-grab`,
+  `mole-boop`, `taco-top`, `fish-bite`,
   `skee-score`, `comet-star`, `flute`, `lantern-on`, `coin`, `item`,
   companion pet, and all other choreographed cutscene `tickSfx` steps
   (Milestones 122, 142, 165, 195, 198, 241 & 249).
@@ -3901,10 +3906,12 @@ trunks keep its two exits.
   rects, CSS px) when the mode changes; `just ios-smoke` taps New game from
   them on a fresh install and Continue after the relaunch.
 - Dynamic browser tab title (`src/shell/document-title.ts`, Milestones 138,
-  202, 241, 246, 248 & 249): `formatDocumentTitle(world, state, { titleOpen,
-  creditsOpen, defeatOpen?, photoMode?, encoreShrineOpen?, decorOpen?,
+  202, 241, 246, 248, 249 & 270 / Track E19AJ): `formatDocumentTitle(world, state, { titleOpen,
+  creditsOpen, bookmarksOpen?, defeatOpen?, photoMode?, encoreShrineOpen?, decorOpen?,
   workbenchTab?, workbenchOpen? })` keeps `document.title` in sync on change
-  only (zero per-frame DOM churn): `"Wilds of Cloverhollow"` on the title
+  only (zero per-frame DOM churn): `"Storybook Saves · Wilds of Cloverhollow"`
+  while the 3-Slot Storybook Save Bookmarks drawer is open (`bookmarksOpen`),
+  `"Wilds of Cloverhollow"` on the title
   screen or `harness`, `"Thank You for Playing · Wilds of Cloverhollow"` during
   credits, `"Catching a Breath · Wilds of Cloverhollow"` during the battle
   defeat cutscene (`defeatOpen` or `state.battle?.phase === "rest"`), `"Starlight
@@ -6694,7 +6701,12 @@ trunks keep its two exits.
   enabled on non-touch desktop/gamepad setups, a cream die-cut ribbon anchored
   in the bottom-left safe area (`--z-hud`) shows keycap pills for Journal
   (`J` / `Y`), context-aware Confirm (`Z` / `A`, resolved via
-  `resolveHudInteractHint`: active interactable prompt or `Talk`, `Stand` while
+  `buildHudHintsView` + `playgroundActivePrompt` + `resolveHudInteractHint`:
+  active playground ride prompt (`Pump` on swing, `Hop Off` on seesaw, `Back`
+  in vista binoculars), active interactable / spatial puzzle (`targetPuzzleAction`:
+  `Rotate`, `Hold`, `Call Back`, `Play`) / playground prop (`targetPlaygroundProp`:
+  `Swing`, `Slide`, `Seesaw`, `Dig`, `Peek`) prompt or `Talk` (Milestone 270 /
+  Track E19AJ, matching `computePromptScreenView` 1-to-1), `Stand` while
   resting, `Pet` when actively facing a pettable companion with forward dot
   `>= 0.15`, `Rest` at a rest spot, `Skip` at a shoreline pebble-skipping spot,
   `Pet` beside a calm Sanctuary critter, or inactive `Talk`, Milestone 237 /

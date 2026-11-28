@@ -178,12 +178,33 @@ export function didSwitchBattleTarget(
   return prevBattle.foes?.[prevIndex]?.soothed === nextBattle.foes?.[prevIndex]?.soothed;
 }
 
+/** Projects Meadow Park, Bay, and Pass playground activity transitions to a tactile haptic. */
+export function playgroundHaptic(
+  previous: Pick<State, "playground">,
+  next: Pick<State, "playground">,
+): HapticKind | null {
+  const prevAct = previous.playground?.active;
+  const nextAct = next.playground?.active;
+  if (
+    nextAct?.kind === "sandbox" &&
+    nextAct.awarded &&
+    !(prevAct?.kind === "sandbox" && prevAct.awarded)
+  ) {
+    return "celebrate";
+  }
+  if (nextAct !== undefined && prevAct === undefined) return "light";
+  if (nextAct?.kind === "swing" && prevAct?.kind === "swing" && nextAct.pumps > prevAct.pumps) {
+    return "light";
+  }
+  return null;
+}
+
 /** Projects a simulation tick's transitions and sound cues to a tactile haptic kind. */
 export function hapticForTick(
   previous: Pick<State, "battle"> &
-    Partial<Pick<State, "area" | "puzzleArea" | "encore" | "cutscene">>,
+    Partial<Pick<State, "area" | "puzzleArea" | "encore" | "cutscene" | "playground">>,
   next: Pick<State, "battle"> &
-    Partial<Pick<State, "area" | "puzzleArea" | "encore" | "cutscene">>,
+    Partial<Pick<State, "area" | "puzzleArea" | "encore" | "cutscene" | "playground">>,
   cues: readonly SoundCue[],
   options?: { goldenCooked?: boolean; world?: Pick<World, "critters"> },
 ): HapticKind | null {
@@ -217,18 +238,12 @@ export function hapticForTick(
     nextCutscene.tick > prevCutsceneTick &&
     nextCutscene.tickSfx.length > 0;
   const cutsceneCelebrate =
-    cutsceneSfxStep &&
-    nextCutscene.tickSfx.some((cue) => CUTSCENE_CELEBRATE_CUES.has(cue));
+    cutsceneSfxStep && nextCutscene.tickSfx.some((cue) => CUTSCENE_CELEBRATE_CUES.has(cue));
+  const pgHaptic = sameArea ? playgroundHaptic(previous, next) : null;
   if (
-    options?.goldenCooked === true ||
-    soothedNow ||
-    firstStrikeStarted ||
-    dualComboStarted ||
-    bossPhase2Started ||
-    puzzleSolvedNow ||
-    encoreTrophyEarned ||
-    cues.some((cue) => CELEBRATE_HAPTIC_CUES.has(cue)) ||
-    cutsceneCelebrate
+    options?.goldenCooked === true || soothedNow || firstStrikeStarted || dualComboStarted ||
+    bossPhase2Started || puzzleSolvedNow || encoreTrophyEarned || pgHaptic === "celebrate" ||
+    cues.some((cue) => CELEBRATE_HAPTIC_CUES.has(cue)) || cutsceneCelebrate
   ) {
     return "celebrate";
   }
@@ -268,16 +283,9 @@ export function hapticForTick(
     next.battle !== null &&
     countBattleStatuses(next.battle) > countBattleStatuses(previous.battle);
   if (
-    mirrorRotated ||
-    plateChanged ||
-    lassoFired ||
-    fluteChimed ||
-    whackHit ||
-    spinSnagTurn ||
-    targetSwitched ||
-    statusApplied ||
-    cues.some((cue) => LIGHT_HAPTIC_CUES.has(cue)) ||
-    cutsceneSfxStep
+    mirrorRotated || plateChanged || lassoFired || fluteChimed || whackHit || spinSnagTurn ||
+    targetSwitched || statusApplied || pgHaptic === "light" ||
+    cues.some((cue) => LIGHT_HAPTIC_CUES.has(cue)) || cutsceneSfxStep
   ) {
     return "light";
   }

@@ -565,8 +565,9 @@ async function boot(): Promise<void> {
     const shrineOpen = encoreShrine?.isOpen() ?? false;
     const defeatOpen = state.battle?.phase === "rest";
     syncDocumentTitle(formatDocumentTitle(content.world, state, {
-      titleOpen: titleMode !== null, creditsOpen, defeatOpen, photoMode,
-      encoreShrineOpen: shrineOpen, decorOpen: clubhouseHub.decorPicker.isOpen(),
+      titleOpen: titleMode !== null, bookmarksOpen: titleCtrl.isBookmarksOpen(),
+      creditsOpen, defeatOpen, photoMode, encoreShrineOpen: shrineOpen,
+      decorOpen: clubhouseHub.decorPicker.isOpen(),
       workbenchTab: clubhouseHub.workbench.isOpen() ? clubhouseHub.workbench.activeTab() : null,
     }));
     if (photoMode || titleMode !== null || activeBattle || state.journalOpen || creditsOpen ||

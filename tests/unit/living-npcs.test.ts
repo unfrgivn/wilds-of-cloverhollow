@@ -36,7 +36,12 @@ import {
   parseNpcProfiles,
   parseNpcStroll,
 } from "../../src/content/load";
-import { areaConnectionErrors } from "../../src/content/area-checks";
+import {
+  areaConnectionErrors,
+  hiddenPositions,
+  propBlockerErrors,
+  propDrawingErrors,
+} from "../../src/content/area-checks";
 import { voiceForSpeaker } from "../../src/platform/voices";
 import { speakerAccent, speakerPortraitSource } from "../../src/ui/portraits";
 import { npcLivingPose } from "../../src/render/motion";
@@ -2360,5 +2365,96 @@ describe("Unified Adult/Kid World Scale & Head-Height Calibration", () => {
     expect(sammyAnchor).toEqual({ x: 600, y: 500 - 154 });
     expect(tempAdultAnchor).toEqual({ x: 300, y: 500 - (148 + 18) });
     expect(tempKidAnchor).toEqual({ x: 400, y: 500 - (138 + 18) });
+  });
+});
+
+describe("World-Wide NPC Density & Spatial Dispersion Guard (Milestone 289)", () => {
+  const smallMediumIndoors = new Set<string>([
+    "bedroom", "kitchen", "classroom", "arcade", "cafe", "market", "parlor",
+    "lodge", "art-room", "music", "clubhouse", "sue-cottage", "jordan-cabin",
+    "milo-house", "rosie-cottage",
+  ]);
+  const largeIndoors = new Set<string>(["school", "east-hall", "gym", "cavern"]);
+  const allIndoors = new Set<string>([...smallMediumIndoors, ...largeIndoors]);
+  const sanctuaryHumans = new Set<string>(["fern", "dad", "milo", "rosie", "chef"]);
+  const cleanedAreas = [
+    "cafe", "lane", "park", "kitchen", "parlor", "pass", "bay", "plaza", "sanctuary",
+  ] as const;
+
+  it("enforces density caps and pairwise dispersion across all 35 playable areas", () => {
+    const playable = Object.entries(world.areas).filter(([id]) => id !== "harness");
+    expect(playable.length).toBe(35);
+
+    for (const [areaId, area] of playable) {
+      const totalActors = area.npcs.length + area.critters.length;
+      if (smallMediumIndoors.has(areaId)) {
+        expect(area.width, `${areaId} width`).toBeLessThanOrEqual(1200);
+        expect(totalActors, `${areaId} small/medium interior cap <= 3`).toBeLessThanOrEqual(3);
+      } else if (largeIndoors.has(areaId)) {
+        expect(totalActors, `${areaId} large interior cap <= 4`).toBeLessThanOrEqual(4);
+      }
+
+      const actors = [
+        ...area.npcs
+          .filter((npc) => npc.id !== "bus-stop")
+          .map((npc) => ({
+            id: npc.id,
+            transient: false,
+            points: npc.stroll?.waypoints ?? [npc.point],
+          })),
+        ...area.critters.map((critter) => ({
+          id: critter.id,
+          transient: critter.visibleWhile !== undefined,
+          points: [critter.point],
+        })),
+      ];
+
+      for (let i = 0; i < actors.length; i += 1) {
+        const first = actors[i];
+        if (first === undefined) continue;
+        for (let j = i + 1; j < actors.length; j += 1) {
+          const second = actors[j];
+          if (second === undefined) continue;
+
+          let closest = Infinity;
+          for (const pA of first.points) {
+            for (const pB of second.points) {
+              const gap = Math.hypot(pA.x - pB.x, pA.y - pB.y);
+              if (gap < closest) closest = gap;
+            }
+          }
+
+          let requiredGap = allIndoors.has(areaId) ? 190 : 200;
+          if (areaId === "sanctuary") {
+            const firstHuman = sanctuaryHumans.has(first.id);
+            const secondHuman = sanctuaryHumans.has(second.id);
+            requiredGap = firstHuman && secondHuman ? 200 : firstHuman || secondHuman ? 150 : 135;
+          } else if (
+            areaId === "plaza" &&
+            (first.transient || second.transient)
+          ) {
+            // Buster (515,780) is anchored to chapter-one.json's immutable corner slide;
+            // school-raccoon (400,860) is a transient Ch.1 encounter (140.1u).
+            requiredGap = 140;
+          }
+
+          expect(
+            closest,
+            `${areaId}: ${first.id} <-> ${second.id} gap ${closest.toFixed(1)} < ${requiredGap}`,
+          ).toBeGreaterThanOrEqual(requiredGap);
+        }
+      }
+    }
+  });
+
+  it("keeps all 9 cleaned areas free of hidden positions and prop/blocker errors", () => {
+    for (const areaId of cleanedAreas) {
+      const area = world.areas[areaId];
+      expect(area, `missing area ${areaId}`).toBeDefined();
+      if (area === undefined) continue;
+      expect(hiddenPositions(area, world.tunables.playerRadius), `${areaId} hidden`).toEqual([]);
+      expect(propBlockerErrors(area), `${areaId} propBlocker`).toEqual([]);
+      expect(propDrawingErrors(area), `${areaId} propDrawing`).toEqual([]);
+    }
   });
 });

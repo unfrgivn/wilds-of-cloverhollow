@@ -26,7 +26,7 @@ function replay(path: string): State {
 describe("the Wildlife Sanctuary recording", () => {
   it("visits Ranger Fern, pets calmed visitors, shares a picnic, and returns to hills", () => {
     const state = replay("tests/sim/scripts/new-game/sanctuary.json");
-    expect(state.tick).toBe(17216);
+    expect(state.tick).toBe(17224);
     expect(state.area).toBe("hills");
     expect(state.coins).toBe(183);
     expect(state.snacks).toBe(10);

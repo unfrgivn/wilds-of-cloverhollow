@@ -168,7 +168,7 @@ describe("Buster character atlas, portrait, voice, and world placement", () => {
       knot: "bay_souvenirs",
       prompt: "Talk",
       facing: "down",
-      point: { x: 785, y: 455 },
+      point: { x: 760, y: 275 },
     });
     expect(pass.interactables.find((item) => item.id === "pass-souvenirs")).toBeUndefined();
     expect(pass.npcs.find((npc) => npc.id === "pass-keeper")).toMatchObject({
@@ -187,7 +187,7 @@ describe("Buster character atlas, portrait, voice, and world placement", () => {
 
     const atBayKeeper: State = {
       ...createState(world, fixtureOf("bay")),
-      player: { x: 785, y: 505 },
+      player: { x: 760, y: 325 },
       facing: "up",
     };
     expect(targetInteractable(world, atBayKeeper)?.id).toBe("npc:bay-keeper");
@@ -227,7 +227,7 @@ describe("Buster's Star-Line Stamp Card errand and regional souvenir stands", ()
     const atBayShort: State = {
       ...beforeStamps.state,
       area: "bay",
-      player: { x: 785, y: 505 },
+      player: { x: 760, y: 325 },
       facing: "up",
       coins: 5,
     };

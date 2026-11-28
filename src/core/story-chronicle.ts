@@ -121,7 +121,7 @@ const QUEST_SPECS: readonly QuestSpec[] = [
     id: "lullaby",
     title: "Three-Note Valley Lullaby",
     giver: "Toby",
-    startArea: "Bon Appetit Cafe",
+    startArea: "Meadow Park",
     startFlag: "lullaby_quest",
     doneFlag: "lullaby_done",
     steps: [

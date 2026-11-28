@@ -53,15 +53,14 @@ shooNear("nora");
 play.approach("npc:nora");
 play.talk("npc:nora", [0]);
 
-play.hold({ x: 0, y: -1 }, 170);
-play.hold({ x: -1, y: 0 }, 110);
+play.hold({ x: 0, y: -1 }, 185);
+play.hold({ x: -1, y: 0 }, 165);
 play.hold({ x: 0, y: -1 }, 35);
 shooNear("sal");
 play.approach("npc:sal");
 play.talk("npc:sal");
 
-play.hold({ x: -1, y: 1 }, 30);
-play.hold({ x: 0, y: 1 }, 130);
+play.hold({ x: 0, y: 1 }, 165);
 shooNear("kai");
 play.approach("npc:kai");
 play.talk("npc:kai", [0]);

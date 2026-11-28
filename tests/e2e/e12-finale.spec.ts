@@ -148,9 +148,13 @@ test(
     expect(inKitchen.finale).toBe("morning");
     expect((await renderInfo(page)).npcs.map((npc) => npc.id)).toContain("milo-hoodie");
 
-    await walk(page, "x", 890);
-    await walk(page, "y", 500);
-    await walk(page, "x", 896);
+    await walk(page, "y", 530);
+    await walk(page, "x", 925);
+    await walk(page, "y", 468);
+    await page.keyboard.down("ArrowRight");
+    await step(page, 2);
+    await page.keyboard.up("ArrowRight");
+    await step(page, 1);
     await tapConfirm(page);
 
     // Reveal the full opening doorway line before asserting and capturing the review shot.

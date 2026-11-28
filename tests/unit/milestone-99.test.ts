@@ -109,7 +109,7 @@ describe("Milestone 95: Living Biome Shopkeepers (Bay Keeper & Pass Keeper)", ()
 
     expect(bay.interactables.find((item) => item.id === "bay-souvenirs")).toBeUndefined();
     expect(bay.npcs.find((npc) => npc.id === "bay-keeper")).toMatchObject({
-      point: { x: 785, y: 455 },
+      point: { x: 760, y: 275 },
       facing: "down",
       knot: "bay_souvenirs",
       prompt: "Talk",
@@ -123,7 +123,7 @@ describe("Milestone 95: Living Biome Shopkeepers (Bay Keeper & Pass Keeper)", ()
       prompt: "Talk",
     });
 
-    const atBay = stateIn("bay", { player: { x: 785, y: 505 }, facing: "up" });
+    const atBay = stateIn("bay", { player: { x: 760, y: 325 }, facing: "up" });
     expect(targetInteractable(world, atBay)?.id).toBe("npc:bay-keeper");
 
     const atPass = stateIn("pass", { player: { x: 1190, y: 955 }, facing: "up" });

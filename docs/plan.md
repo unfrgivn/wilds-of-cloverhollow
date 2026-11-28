@@ -12524,3 +12524,31 @@ Sound follow-ups from Milestone 37:
   restore the chosen level.
 - iOS on a real device: the simulator check below should hold, but a phone
   with a pad and the silent switch hasn't been tried.
+
+## Milestone 289: World-Wide NPC Density & Spatial Dispersion Cleanup Pass (2026-11-28)
+- Decluttered Bon Appetit Café from 5 NPCs to 3 spacious residents (`chef@(652,476)`,
+  `dad@(455,628)`, `barnaby@(835,618)`), relocating Bree to Sunberry Lane
+  (`lane@(1685,420)` on open wildflower grass east of the signpost) and Toby to
+  Meadow Park (`park@(145,645)` on the sunlit west walking path clear of the
+  treehouse canopy, playground, and wild dens).
+- Dispersed tight NPC/prop clusters across `kitchen` (`milo-hoodie@(980,468)`),
+  `parlor` (`danny@(535,735)`), `pass` (`tuck@(1445,780)` strolling cleanly
+  north of the SE lookout binoculars), `bay` (`bay-keeper@(760,275)`, `sal@(385,185)` clear
+  of the beach umbrella, `nora@(1115,985)` clear of `bay-sandbox` and the
+  `bay-south-cove` restoration decal), and `sanctuary` (all 4 post-finale
+  festival guests including `chef@(1178,975)` clear of `picnic-basket` and 16 critters spread cleanly across the meadow while keeping
+  `fern@(675,765)` and `sanctuary-frog@(365,448)` anchored).
+- Kept `plaza.buster` anchored at `(515, 780)` because `new-game/chapter-one.json`
+  (immutable root of 35+ golden sim scripts and `tests/unit/follower-ends.json`)
+  grazes Buster's SE footprint corner `(530, 790)` by 1.9 px at tick 3654; all
+  permanent Plaza NPCs remain `>= 372u` apart (`school-raccoon` at `140.1u` is a
+  transient Chapter 1 `visibleWhile: "raccoon_waiting"` encounter).
+- Aligned Ink dialogue (`shops.ink`, `living_npcs_wilds.ink`, compiled
+  `public/assets/story/main.ink.json`), Valley Chronicle (`story-chronicle.ts`),
+  and banter pairs (`cafe-chef-barnaby`, `park-pippa-toby` in `npc-profiles.json`),
+  added permanent 35-area density & spatial dispersion guards in
+  `tests/unit/living-npcs.test.ts`, re-recorded only the 5 affected sim scripts
+  (`cafe`, `living-npcs`, `golden-ending`, `sanctuary`, `festival`) with zero
+  drift on all other 72+ sims, and verified all 4 review captures
+  (`art/review/m289-*.jpg`) and affected visual baselines via `vision`.
+

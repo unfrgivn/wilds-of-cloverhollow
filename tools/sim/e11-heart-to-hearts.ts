@@ -302,7 +302,7 @@ function runScenario(): { tick: number; hash: string } {
     throw new Error("cocoa-sundae reward missing after Sue & Jordan Heart-to-Heart");
   }
 
-  // 4. Start Grandpa Barnaby's Star Chart and Toby's Sleepy Lullaby in cafe.
+  // 4. Start Grandpa Barnaby's Star Chart in cafe.
   state = interactAndFinish(
     state,
     mustFindPoint("cafe", "npc", "barnaby"),
@@ -314,9 +314,12 @@ function runScenario(): { tick: number; hash: string } {
     throw new Error("star_chart_quest did not start");
   }
 
+  // 5. Exit cafe -> plaza -> park, start Toby's Sleepy Lullaby in Meadow Park, return to plaza.
+  state = walkThroughTrigger(state, "door", "plaza");
+  state = walkThroughTrigger(state, "park-path", "park");
   state = interactAndFinish(
     state,
-    mustFindPoint("cafe", "npc", "toby"),
+    mustFindPoint("park", "npc", "toby"),
     "npc:toby",
     "toby",
     pick(/sleepy town-square lullaby/i),
@@ -324,9 +327,30 @@ function runScenario(): { tick: number; hash: string } {
   if (world.storyVariable(state.ink, "lullaby_quest") !== true) {
     throw new Error("lullaby_quest did not start");
   }
-
-  // 5. Exit cafe -> plaza and trigger Toby's Sleepy Lullaby via real flute: true tick.
-  state = walkThroughTrigger(state, "door", "plaza");
+  const parkExit = world.areas.park?.spawns["plaza-path"];
+  if (parkExit === undefined) throw new Error("missing park.spawns.plaza-path");
+  state = walkToPoint(state, { x: 1120, y: 800 }, 24);
+  state = walkToPoint(state, { x: 680, y: 900 }, 24);
+  state = walkToPoint(state, parkExit, 18);
+  state = walkToPoint(state, { x: 300, y: 900 }, 18);
+  for (let tick = 0; tick < 120 && state.transition === null && state.area === "park"; tick += 1) {
+    if (state.battle !== null) {
+      state = fleeBattleIfAny(state);
+      continue;
+    }
+    state = advance(state, press({ move: { x: 0, y: 1 } }));
+  }
+  for (
+    let tick = 0;
+    tick < 240 && (state.transition !== null || state.area !== "plaza");
+    tick += 1
+  ) {
+    state = advance(state, blankInput());
+  }
+  if (state.area !== "plaza" || state.transition !== null) {
+    const pos = `${state.player.x.toFixed(1)},${state.player.y.toFixed(1)}`;
+    throw new Error(`failed to exit park to plaza (at ${state.area} ${pos})`);
+  }
   state = walkToPoint(state, lullabyPlaza.point, 45);
   state = advance(state, blankInput());
   state = advance(state, press({ flute: true }));

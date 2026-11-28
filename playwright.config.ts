@@ -4,6 +4,7 @@ const webkitSpecs = [
   "title", "title-gallery", "ui-gallery", "ui-gallery-checks", "journal-save", "dialogue",
   "battle-scene", "sound", "harness", "gamepad", "qa",
 ];
+const e2ePort = process.env.CLOVERHOLLOW_E2E_PORT ?? "4173";
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: ["**/*.spec.ts"],
@@ -17,12 +18,12 @@ export default defineConfig({
   webServer: {
     command:
       "bun run build:harness && bunx vite preview --outDir dist-harness " +
-        "--host 127.0.0.1 --base /cloverhollow/",
-    url: `http://127.0.0.1:${process.env.CLOVERHOLLOW_E2E_PORT ?? "4173"}/cloverhollow/`,
+        `--host 127.0.0.1 --port ${e2ePort} --strictPort --base /cloverhollow/`,
+    url: `http://127.0.0.1:${e2ePort}/cloverhollow/`,
     reuseExistingServer: false,
   },
   use: {
-    baseURL: `http://127.0.0.1:${process.env.CLOVERHOLLOW_E2E_PORT ?? "4173"}/cloverhollow/`,
+    baseURL: `http://127.0.0.1:${e2ePort}/cloverhollow/`,
     viewport: { width: 1280, height: 720 },
     deviceScaleFactor: 1,
   },

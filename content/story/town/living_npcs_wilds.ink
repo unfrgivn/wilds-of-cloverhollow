@@ -711,7 +711,7 @@ A smooth carved garden stone near the plaza fountain hums faintly with the sound
     Fae plays a gentle bluebell melody on her Harmony Flute beside the fountain garden! # speaker: Fae # expr: happy # pose: tool_flute # sound: flute-blue
     ~ lullaby_note_plaza = true
     Ping-loo-laa! The water drops echo back a sleepy, sparkling lullaby chord! ({lullaby_count()}/3 notes captured!) # speaker: Fae # expr: surprised # pose: cheer # sound: chime-blue
-    {lullaby_count() >= 3: That's all three valley lullaby notes! Let's bring the tune back to Toby at Bon Appetit Cafe! # speaker: Fae # expr: happy # pose: cheer}
+    {lullaby_count() >= 3: That's all three valley lullaby notes! Let's bring the tune back to Toby in Meadow Park! # speaker: Fae # expr: happy # pose: cheer}
     -> DONE
 + [Listen quietly for now]
     -> DONE
@@ -730,7 +730,7 @@ Soft cattail reeds along the Meadow Park pond sway like tiny wind chimes in the 
     Fae plays a warm meadow note on her Harmony Flute by the quiet pond bank! # speaker: Fae # expr: happy # pose: tool_flute # sound: flute-green
     ~ lullaby_note_park = true
     Hummm-shhh-laa! The pond reeds whisper back a sleepy emerald harmony! ({lullaby_count()}/3 notes captured!) # speaker: Fae # expr: surprised # pose: cheer # sound: chime-green
-    {lullaby_count() >= 3: All three lullaby echoes captured! Time to share the finished song with Toby at Bon Appetit Cafe! # speaker: Fae # expr: happy # pose: cheer}
+    {lullaby_count() >= 3: All three lullaby echoes captured! Time to share the finished song with Toby in Meadow Park! # speaker: Fae # expr: happy # pose: cheer}
     -> DONE
 + [Listen quietly for now]
     -> DONE
@@ -749,7 +749,7 @@ A mossy hollow Echo Stone sits beneath the tall pines of Whispering Woods, catch
     Fae plays a soft, dreamy lullaby note on her Harmony Flute under the whispering pines! # speaker: Fae # expr: happy # pose: tool_flute # sound: flute-yellow
     ~ lullaby_note_woods = true
     Wooo-laaa-hmm! Golden pine needles shimmer as the woods echo a warm bedtime chord! ({lullaby_count()}/3 notes captured!) # speaker: Fae # expr: surprised # pose: cheer # sound: chime-yellow
-    {lullaby_count() >= 3: That's all three valley echoes! Let's take our Sleepy Lullaby straight back to Toby at Bon Appetit Cafe! # speaker: Fae # expr: happy # pose: cheer}
+    {lullaby_count() >= 3: That's all three valley echoes! Let's take our Sleepy Lullaby straight back to Toby in Meadow Park! # speaker: Fae # expr: happy # pose: cheer}
     -> DONE
 + [Listen quietly for now]
     -> DONE

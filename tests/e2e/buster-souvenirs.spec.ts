@@ -153,9 +153,9 @@ test.describe("Buster the Bus Driver, Star-Line Stamp Card & regional souvenir s
       await finishDialogue(page, 1);
       await waitTransition(page, "bay");
 
-      // Talk to Bay Keeper (785, 455) -> wave stamp + Sea-Salt Taffy (9 coins).
-      await walkSafe(page, "x", 785);
-      await walkSafe(page, "y", 505);
+      // Talk to Bay Keeper (760, 275) -> wave stamp + Sea-Salt Taffy (9 coins).
+      await walkSafe(page, "x", 760);
+      await walkSafe(page, "y", 325);
       await press(page, "ArrowUp");
       await expect(page.locator(".sticker-prompt")).toContainText("TALK");
       await press(page, "z");

@@ -82,12 +82,22 @@
   {
     "id": "arcade",
     "label": "Mr. Pip's arcade",
-    "note": "In the arcade with Mr. Pip calmed and his sticker won; school is next.",
+    "note": "Inside the arcade, ready to calm Mr. Pip and unlock the machines.",
     "fixture": "new-game",
     "run": "new-game/golden-arcade.json",
     "tick": 10875,
     "interim": false,
     "hash": "be819879"
+  },
+  {
+    "id": "arcade-open",
+    "label": "Arcade unlocked",
+    "note": "In the arcade with Mr. Pip calmed, his sticker won, 81 coins, and all machines ready to play.",
+    "fixture": "new-game",
+    "run": "new-game/golden-arcade.json",
+    "tick": 11580,
+    "interim": false,
+    "hash": "b1225607"
   },
   {
     "id": "lodge",

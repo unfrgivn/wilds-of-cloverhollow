@@ -272,7 +272,7 @@ export function computeBattleCheckGeometry(
       kind: "lean",
       track: {
         x: fae.x,
-        y: fae.baseline - 1.45 * fae.height,
+        y: Math.max(130, fae.baseline - 1.45 * fae.height),
         width: 1.6 * fae.height,
         height: Math.max(12, 0.12 * fae.height),
       },

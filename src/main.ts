@@ -567,26 +567,26 @@ async function boot(): Promise<void> {
     });
     qa?.render(); syncOpenFlag("qaConsole", gate.qaConsoleOpen);
     const creditsOpen = state.finale === "credits";
+    const shrineOpen = encoreShrine?.isOpen() ?? false;
     syncDocumentTitle(formatDocumentTitle(content.world, state, {
-      titleOpen: titleMode !== null, creditsOpen, photoMode,
-      encoreShrineOpen: encoreShrine?.isOpen() ?? false, decorOpen: clubhouseHub.isAnyOpen(),
+      titleOpen: titleMode !== null, creditsOpen, photoMode, encoreShrineOpen: shrineOpen,
+      decorOpen: clubhouseHub.decorPicker.isOpen(),
+      workbenchTab: clubhouseHub.workbench.isOpen() ? clubhouseHub.workbench.activeTab() : null,
     }));
     if (photoMode || titleMode !== null || activeBattle || state.journalOpen || creditsOpen ||
-      state.cutscene !== undefined || (encoreShrine?.isOpen() ?? false) || clubhouseHub.isAnyOpen()
-    ) saveToast.hide();
+      state.cutscene !== undefined || shrineOpen || clubhouseHub.isAnyOpen()) saveToast.hide();
     encoreShrine?.render(state, inputMode, touchActive);
     clubhouseHub.renderAll(!titleOrQaOpen && !gate.qaConsoleOpen && !gate.qaBlocked &&
-      state.cutscene === undefined && !(encoreShrine?.isOpen() ?? false));
+      state.cutscene === undefined && !shrineOpen);
     credits.render(buildCreditsView(content.world, state, assets, minigameRecords.records()));
     devLog?.logTitle(titleMode);
     syncOpenFlag("title", titleMode !== null); syncOpenFlag("credits", creditsOpen);
     syncOpenFlag("battle", activeBattle); syncOpenFlag("defeat", state.battle?.phase === "rest");
-    syncOpenFlag("cutscene", state.cutscene !== undefined);
+    syncOpenFlag("cutscene", state.cutscene !== undefined); syncOpenFlag("shrine", shrineOpen);
     syncOpenFlag("talk", battle?.talk !== null && battle?.talk !== undefined);
-    syncOpenFlag("shrine", encoreShrine?.isOpen() ?? false);
     syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen());
-    syncOpenFlag("fluteWheel", fluteWheelView.visible);
-    defeat.render();
+    syncOpenFlag("workbench", clubhouseHub.workbench.isOpen());
+    syncOpenFlag("fluteWheel", fluteWheelView.visible); defeat.render();
     const checkKind = state.battle?.phase === "check" ? state.battle.check?.kind : undefined;
     if (checkKind !== undefined) document.documentElement.dataset.check = checkKind;
     else delete document.documentElement.dataset.check;

@@ -8,6 +8,7 @@
 :root[data-cutscene="open"] .hud-hints,
 :root[data-shrine="open"] .hud-hints,
 :root[data-decor="open"] .hud-hints,
+:root[data-workbench="open"] .hud-hints,
 :root[data-flute-wheel="open"] .hud-hints {
   display: none;
 }

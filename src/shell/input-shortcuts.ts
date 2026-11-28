@@ -66,6 +66,7 @@ export type ShortcutDecorControl = {
   isOpen: () => boolean;
   openForArea: (area: string) => boolean;
   close: () => void;
+  stepTab?: (delta: -1 | 1) => void;
   stepFocus?: (delta: -1 | 1) => void;
   activateFocused?: () => void;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
@@ -382,21 +383,18 @@ export function createInputShortcuts(
     }
     if (ctx.decorPickerOpen === true || deps.decorPicker?.isOpen() === true) {
       if (photoAction === "exit") {
-        deps.decorPicker?.close();
-        swallowPad("cancel");
-        deps.invalidate();
-        return;
+        deps.decorPicker?.close(); swallowPad("cancel"); deps.invalidate(); return;
+      }
+      if (bumperStep !== 0 && deps.decorPicker?.stepTab !== undefined) {
+        deps.decorPicker.stepTab(bumperStep);
+        deps.gamepad.clearTaps(); deps.invalidate(); return;
       }
       if (navStep !== null) {
         const delta: -1 | 1 = navStep === "left" || navStep === "up" ? -1 : 1;
-        deps.decorPicker?.stepFocus?.(delta);
-        deps.playChoiceMove();
-        deps.invalidate();
+        deps.decorPicker?.stepFocus?.(delta); deps.playChoiceMove(); deps.invalidate();
       }
       if (journalConfirmEdge) {
-        swallowPad("confirm");
-        deps.decorPicker?.activateFocused?.();
-        deps.invalidate();
+        swallowPad("confirm"); deps.decorPicker?.activateFocused?.(); deps.invalidate();
       }
       return;
     }

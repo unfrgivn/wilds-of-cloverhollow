@@ -23,6 +23,7 @@
 :root[data-cutscene="open"] .qa-touch-trigger:not([hidden]),
 :root[data-shrine="open"] .qa-touch-trigger:not([hidden]),
 :root[data-decor="open"] .qa-touch-trigger:not([hidden]),
+:root[data-workbench="open"] .qa-touch-trigger:not([hidden]),
 :root[data-flute-wheel="open"] .qa-touch-trigger:not([hidden]),
 :root[data-travel-vignette="open"] .qa-touch-trigger:not([hidden]),
 :root[data-banner="open"] .qa-touch-trigger:not([hidden]) { display: none; }

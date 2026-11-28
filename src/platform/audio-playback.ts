@@ -5,34 +5,20 @@ import {
   type AudioSegment,
 } from "./audio-recipes";
 import { footstepSurfaceOf, isFootstepCue, varyFootstepRecipe } from "./footstep-foley";
+import { createReverbImpulse } from "./music-synth";
 import {
   blipFrequency,
   trackScaleNotes,
   type BlipSynth,
 } from "./voices";
 
+export { createReverbImpulse };
+
 export type AudioOutputGraph = {
   master: GainNode;
   musicOutput: GainNode;
   ambienceOutput: GainNode;
 };
-
-/** Generates a 1-second warm stereo impulse response for the music reverb bus. */
-export function createReverbImpulse(audio: AudioContext): AudioBuffer {
-  const length = Math.max(1, Math.floor(audio.sampleRate * 1.0));
-  const buffer = audio.createBuffer(2, length, audio.sampleRate);
-  for (let ch = 0; ch < 2; ch += 1) {
-    const data = buffer.getChannelData(ch);
-    let lp = 0;
-    for (let i = 0; i < length; i += 1) {
-      const decay = Math.pow(1 - i / length, 2.6);
-      const white = (Math.random() * 2 - 1) * decay;
-      lp = lp * 0.72 + white * 0.28;
-      data[i] = lp;
-    }
-  }
-  return buffer;
-}
 
 /** Generates a shared quarter-second mono white-noise buffer for filtered noise cues. */
 export function createNoiseBuffer(audio: AudioContext): AudioBuffer {

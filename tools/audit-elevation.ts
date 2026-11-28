@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   hiddenPositions,
   propBlockerErrors,
@@ -18,14 +18,21 @@ import {
 } from "../src/content/story-checks";
 import {
   BIOME_FORMATIONS,
+  BOSS_PHASE2_PROFILES,
   HEART_TO_HEARTS,
+  JUKEBOX_ALBUM,
+  STINGER_CUES,
   battleCommands,
+  battleWeatherResonance,
   blankInput,
   clawReach,
   cookGoldenHalf,
   createInkState,
   createState,
+  fishWeatherBonus,
+  gardenDewBonusForWeather,
   gentleCheckSpec,
+  jukeboxTracks,
   openArcade,
   parseSave,
   peekabooStatus,
@@ -39,6 +46,7 @@ import {
   storyHasKnot,
   tacoShiftTicks,
   tacoView,
+  trackTitles,
   whichOneTargetSlot,
   type ActionFrame,
   type CheckSpec,
@@ -47,6 +55,24 @@ import {
   type State,
   type World,
 } from "../src/core";
+import { STORY_SCENE_CUTSCENE_IDS } from "../src/core/story-chronicle";
+import { resolveWayfinder } from "../src/core/wayfinder";
+import {
+  FOOTSTEP_CLIP_PATHS,
+  FOOTSTEP_SURFACES,
+  footstepCueRecipes,
+  type FootstepCue,
+} from "../src/platform/footstep-foley";
+import { scores } from "../src/platform/scores";
+import { STINGER_ARRANGEMENTS, stingerCueRecipes } from "../src/platform/stingers";
+import { TRACK_SCALES } from "../src/platform/voices";
+import { DISCOVERY_IDS, resolveDiscoveryControl } from "../src/shell/discoveries";
+import {
+  EXPRESSION_CAST_IDS,
+  PORTRAIT_EXPRESSIONS,
+  expressionAtlasForCast,
+  speakerPortraitSource,
+} from "../src/ui/portraits";
 import {
   MAX_APP_CHUNK_BYTES,
   bundledStoryChunks,
@@ -60,8 +86,19 @@ export const MAX_TOTAL_ASSETS_BYTES = 75 * 1024 * 1024;
 export const MAX_SINGLE_ASSET_BYTES = 1024 * 1024;
 export const MAX_AREA_OWN_RGBA_MB = 100;
 export const MAX_PEAK_RESIDENT_RGBA_MB = 180;
+export const MAX_INDEX_CHUNK_BYTES = 360 * 1024;
+export const MAX_ATLAS_DIMENSION = 2048;
 
 export type ImageDimensions = { width: number; height: number };
+
+export type AtlasAuditEntry = {
+  jsonPath: string;
+  imagePath: string;
+  width: number;
+  height: number;
+  rgbaMb: number;
+  bytes: number;
+};
 
 export type AreaFootprint = {
   areaId: string;
@@ -78,6 +115,11 @@ export type AssetFootprintReport = {
   webpCount: number;
   pngCount: number;
   largestAsset: { path: string; bytes: number };
+  atlasCount: number;
+  maxAtlasDimension: number;
+  largestAtlas: AtlasAuditEntry;
+  totalDecodedRgbaMb: number;
+  oversizedAtlases: string[];
   sharedBaselineMb: number;
   peakArea: AreaFootprint;
   topAreas: AreaFootprint[];
@@ -90,6 +132,7 @@ export type DistAuditReport = {
   checked: boolean;
   chunks: DistChunkInfo[];
   maxAppChunkBytes: number;
+  indexChunkBytes: number;
   errors: string[];
 };
 
@@ -143,12 +186,31 @@ export type StoryWorldAuditReport = {
   errors: string[];
 };
 
+export type CrossTrackCohesionReport = {
+  ostTracksVerified: number;
+  stingersVerified: number;
+  footstepSurfacesVerified: number;
+  bossPhase2Verified: number;
+  expressionPortraitsVerified: number;
+  miloPosesVerified: number;
+  playgroundAreasVerified: number;
+  eastRoadPuzzlesVerified: number;
+  discoveriesVerified: number;
+  wayfinderStagesVerified: number;
+  formationsVerified: number;
+  cutscenesVerified: number;
+  weatherSynergiesVerified: string[];
+  srcFilesChecked: number;
+  errors: string[];
+};
+
 export type ElevationAuditSummary = {
   assets: AssetFootprintReport;
   dist: DistAuditReport;
   balance: BattleBalanceReport;
   accessibility: AccessibilityAuditReport;
   storyWorld: StoryWorldAuditReport;
+  cohesion: CrossTrackCohesionReport;
   errors: string[];
 };
 
@@ -230,7 +292,7 @@ function atlasImagePath(atlasRef: string): string | null {
   return join(dir, parsed.meta.image);
 }
 
-/** Audits total runtime asset weight & per-area decoded GPU RAM budgets for iPhone/iPad. */
+/** Audits total runtime asset weight, <=2048px atlases, and per-area GPU RAM for iOS. */
 export function auditRuntimeAssets(
   world: World,
   assetsRoot = "public/assets",
@@ -238,7 +300,9 @@ export function auditRuntimeAssets(
   const errors: string[] = [];
   const files = walkFiles(assetsRoot);
   const rgbaCache = new Map<string, number>();
+  const dimCache = new Map<string, ImageDimensions>();
   let totalBytes = 0;
+  let totalDecodedRgbaMb = 0;
   let webpCount = 0;
   let pngCount = 0;
   let largestAsset = { path: "", bytes: 0 };
@@ -257,13 +321,75 @@ export function auditRuntimeAssets(
       if (dim === null) {
         errors.push(`unreadable image dimensions: ${file}`);
       } else {
-        rgbaCache.set(file, (dim.width * dim.height * 4) / (1024 * 1024));
+        const mb = (dim.width * dim.height * 4) / (1024 * 1024);
+        rgbaCache.set(file, mb);
+        dimCache.set(file, dim);
+        totalDecodedRgbaMb += mb;
       }
     }
   }
   if (totalBytes > MAX_TOTAL_ASSETS_BYTES) {
     const mb = (totalBytes / (1024 * 1024)).toFixed(1);
     errors.push(`total public/assets weight ${mb} MB exceeds 75 MB iOS budget`);
+  }
+
+  // Audit every spritesheet atlas JSON + image pair to confirm <= 2048x2048 on iOS Metal/WebGL.
+  let atlasCount = 0;
+  let maxAtlasDimension = 0;
+  let largestAtlas: AtlasAuditEntry = {
+    jsonPath: "",
+    imagePath: "",
+    width: 0,
+    height: 0,
+    rgbaMb: 0,
+    bytes: 0,
+  };
+  const oversizedAtlases: string[] = [];
+  for (const file of files) {
+    if (!file.endsWith(".json") || file.endsWith("main.ink.json")) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(readFileSync(file, "utf8"));
+    } catch {
+      errors.push(`invalid JSON atlas descriptor: ${file}`);
+      continue;
+    }
+    if (!isRecord(parsed) || !isRecord(parsed.meta) || typeof parsed.meta.image !== "string") {
+      continue;
+    }
+    atlasCount += 1;
+    const imagePath = join(dirname(file), parsed.meta.image);
+    if (!existsSync(imagePath)) {
+      errors.push(`atlas ${file} references missing image: ${imagePath}`);
+      continue;
+    }
+    const dim = dimCache.get(imagePath) ?? readImageDimensions(readFileSync(imagePath), imagePath);
+    if (dim === null) {
+      errors.push(`atlas ${file} image dimensions unreadable: ${imagePath}`);
+      continue;
+    }
+    const maxDim = Math.max(dim.width, dim.height);
+    const rgbaMb = Math.round(((dim.width * dim.height * 4) / (1024 * 1024)) * 10) / 10;
+    const bytes = statSync(imagePath).size;
+    if (maxDim > maxAtlasDimension) maxAtlasDimension = maxDim;
+    if (
+      dim.width * dim.height > largestAtlas.width * largestAtlas.height ||
+      largestAtlas.jsonPath === ""
+    ) {
+      largestAtlas = {
+        jsonPath: file,
+        imagePath,
+        width: dim.width,
+        height: dim.height,
+        rgbaMb,
+        bytes,
+      };
+    }
+    if (dim.width > MAX_ATLAS_DIMENSION || dim.height > MAX_ATLAS_DIMENSION) {
+      const label = `${imagePath} (${dim.width}x${dim.height})`;
+      oversizedAtlases.push(label);
+      errors.push(`atlas exceeds ${MAX_ATLAS_DIMENSION}px iOS ceiling: ${label}`);
+    }
   }
 
   // Shared WebGL baseline textures resident alongside any area: core party + poses + at most one
@@ -291,26 +417,41 @@ export function auditRuntimeAssets(
   let sharedBaselineMb = fluteFriendMb.length > 0 ? Math.max(...fluteFriendMb) : 0;
   for (const file of sharedFiles) sharedBaselineMb += rgbaMbFromFile(file, rgbaCache);
 
+  const miloPosesImg = join(assetsRoot, "characters/milo/milo-poses.webp");
   const areaFootprints: AreaFootprint[] = [];
   for (const area of Object.values(world.areas)) {
     if (area.id === "harness") continue;
     const areaDir = join(assetsRoot, "areas", area.id);
     let groundMb = 0;
-    let propsMb = 0;
+    const propImages = new Set<string>();
     if (existsSync(areaDir)) {
       for (const name of readdirSync(areaDir)) {
         if (!name.endsWith(".webp") && !name.endsWith(".png")) continue;
-        const mb = rgbaMbFromFile(join(areaDir, name), rgbaCache);
-        if (name.startsWith("ground")) groundMb += mb;
-        else propsMb += mb;
+        const full = join(areaDir, name);
+        if (name.startsWith("ground")) groundMb += rgbaMbFromFile(full, rgbaCache);
+        else propImages.add(full);
       }
     }
+    for (const atlasRef of area.atlases) {
+      const img = atlasImagePath(atlasRef);
+      if (img !== null && !sharedFiles.has(img)) propImages.add(img);
+    }
+    let propsMb = 0;
+    for (const img of propImages) propsMb += rgbaMbFromFile(img, rgbaCache);
+
     const entityImages = new Set<string>();
     for (const npc of area.npcs) {
       const charAtlas = world.characters[npc.id]?.atlas;
       if (charAtlas !== undefined) {
         const img = atlasImagePath(charAtlas);
         if (img !== null && !sharedFiles.has(img)) entityImages.add(img);
+      }
+      if (
+        (npc.id === "milo" || npc.id === "hooded-kid") &&
+        existsSync(miloPosesImg) &&
+        !sharedFiles.has(miloPosesImg)
+      ) {
+        entityImages.add(miloPosesImg);
       }
     }
     const critterIds = new Set<string>(area.critters.map((c) => c.id));
@@ -322,6 +463,9 @@ export function auditRuntimeAssets(
       if (atlas !== undefined) {
         const img = atlasImagePath(atlas);
         if (img !== null && !sharedFiles.has(img)) entityImages.add(img);
+      }
+      if (cid === "hooded-kid" && existsSync(miloPosesImg) && !sharedFiles.has(miloPosesImg)) {
+        entityImages.add(miloPosesImg);
       }
     }
     let entitiesMb = 0;
@@ -365,6 +509,11 @@ export function auditRuntimeAssets(
     webpCount,
     pngCount,
     largestAsset,
+    atlasCount,
+    maxAtlasDimension,
+    largestAtlas,
+    totalDecodedRgbaMb: Math.round(totalDecodedRgbaMb * 10) / 10,
+    oversizedAtlases,
     sharedBaselineMb: Math.round(sharedBaselineMb * 10) / 10,
     peakArea,
     topAreas: areaFootprints.slice(0, 5),
@@ -372,11 +521,11 @@ export function auditRuntimeAssets(
   };
 }
 
-/** Audits production dist/ chunks (<500 kB non-vendor), story asset, and zero dev-hook leaks. */
+/** Audits production dist/ chunks (<500 kB app, <360 kB index), story asset, and zero leaks. */
 export function auditProductionDist(directory = "dist"): DistAuditReport {
   const assetsDir = join(directory, "assets");
   if (!existsSync(assetsDir)) {
-    return { checked: false, chunks: [], maxAppChunkBytes: 0, errors: [] };
+    return { checked: false, chunks: [], maxAppChunkBytes: 0, indexChunkBytes: 0, errors: [] };
   }
   const errors: string[] = [];
   const entries: AssetEntry[] = readdirSync(assetsDir, { withFileTypes: true })
@@ -397,6 +546,15 @@ export function auditProductionDist(directory = "dist"): DistAuditReport {
   const oversized = oversizedAppChunks(entries, MAX_APP_CHUNK_BYTES);
   if (oversized.length > 0) {
     errors.push(`non-vendor chunk(s) exceed 500 kB: ${oversized.join(", ")}`);
+  }
+  const indexChunk = chunks.find(
+    (chunk) => chunk.name.startsWith("index-") && chunk.name.endsWith(".js"),
+  );
+  const indexChunkBytes = indexChunk?.bytes ?? 0;
+  if (indexChunk !== undefined && indexChunk.bytes > MAX_INDEX_CHUNK_BYTES) {
+    errors.push(
+      `index chunk exceeds 360 kB: ${indexChunk.name} (${(indexChunk.bytes / 1024).toFixed(1)} kB)`,
+    );
   }
   const storyChunks = bundledStoryChunks(entries);
   if (storyChunks.length > 0) {
@@ -433,7 +591,7 @@ export function auditProductionDist(directory = "dist"): DistAuditReport {
   const maxAppChunkBytes = chunks
     .filter((chunk) => !chunk.vendor)
     .reduce((max, chunk) => Math.max(max, chunk.bytes), 0);
-  return { checked: true, chunks, maxAppChunkBytes, errors };
+  return { checked: true, chunks, maxAppChunkBytes, indexChunkBytes, errors };
 }
 
 function detInt(seed: number, salt: number, bound: number): number {
@@ -1257,7 +1415,328 @@ export function auditStoryAndWorld(world: World): StoryWorldAuditReport {
   };
 }
 
-/** Runs the complete Elevation Track E19 ship-readiness audit. */
+function atlasHasFrame(atlasRef: string, frame: string): boolean {
+  const jsonPath = join("public", atlasRef);
+  if (!existsSync(jsonPath)) return false;
+  const parsed: unknown = JSON.parse(readFileSync(jsonPath, "utf8"));
+  if (!isRecord(parsed) || !isRecord(parsed.frames)) return false;
+  return Object.hasOwn(parsed.frames, frame);
+}
+
+/** Audits Wave 3 & Phase 8 cross-track cohesion: 40 OST, stingers, footsteps, bosses, weather. */
+export function auditCrossTrackCohesion(world: World): CrossTrackCohesionReport {
+  const errors: string[] = [];
+
+  // 1. Complete 40-track OST + 5 dramatic cutscene stingers + 7 organic surface footsteps (E25).
+  if (jukeboxTracks.length < 40) {
+    errors.push(`expected >= 40 jukeboxTracks, found ${jukeboxTracks.length}`);
+  }
+  if (JUKEBOX_ALBUM.length !== jukeboxTracks.length) {
+    errors.push(
+      `JUKEBOX_ALBUM (${JUKEBOX_ALBUM.length}) != jukeboxTracks (${jukeboxTracks.length})`,
+    );
+  }
+  for (const track of jukeboxTracks) {
+    if (scores[track] === undefined) errors.push(`missing score for OST track "${track}"`);
+    if (TRACK_SCALES[track] === undefined) errors.push(`missing scale for OST track "${track}"`);
+    const title = trackTitles[track];
+    if (title === undefined || title.trim().length === 0) {
+      errors.push(`missing title for OST track "${track}"`);
+    } else if (MILO_NAME_RE.test(title)) {
+      errors.push(`§1.2 Milo secrecy violation in OST track title "${title}"`);
+    }
+  }
+  for (const entry of JUKEBOX_ALBUM) {
+    const regionViolates = entry.track !== "loft" && MILO_NAME_RE.test(entry.region);
+    if (MILO_NAME_RE.test(entry.title) || regionViolates || MILO_NAME_RE.test(entry.mood)) {
+      errors.push(`§1.2 Milo secrecy violation in JUKEBOX_ALBUM entry "${entry.track}"`);
+    }
+  }
+
+  let stingersVerified = 0;
+  for (const id of STINGER_CUES) {
+    const arrangement = STINGER_ARRANGEMENTS[id];
+    const recipe = stingerCueRecipes[id];
+    if (arrangement === undefined || arrangement.notes.length === 0) {
+      errors.push(`missing or empty stinger arrangement for "${id}"`);
+    } else if (recipe === undefined || recipe.length === 0) {
+      errors.push(`missing or empty stinger fallback recipe for "${id}"`);
+    } else {
+      stingersVerified += 1;
+    }
+  }
+  if (stingersVerified < 5) {
+    errors.push(`expected >= 5 cutscene stingers, verified ${stingersVerified}`);
+  }
+
+  let footstepSurfacesVerified = 0;
+  for (const surface of FOOTSTEP_SURFACES) {
+    const cue: FootstepCue = `footstep-${surface}`;
+    const recipe = footstepCueRecipes[cue];
+    const clipPath = join("public", FOOTSTEP_CLIP_PATHS[surface]);
+    if (recipe.length === 0) {
+      errors.push(`empty procedural footstep recipe for "${surface}"`);
+    } else if (!existsSync(clipPath) || statSync(clipPath).size <= 0) {
+      errors.push(`missing or empty organic footstep clip: ${clipPath}`);
+    } else {
+      footstepSurfacesVerified += 1;
+    }
+  }
+
+  // 2. Mini-boss Phase-2 signature checks, boss portraits, and multi-foe formations (E23/E21).
+  const seenBossProfiles = new Set<string>();
+  let bossPhase2Verified = 0;
+  const bossSpeakers: Readonly<Record<string, string>> = {
+    gull: "Grumpy Gull",
+    "arcade-keeper": "Mr. Pip",
+    "gym-pup": "Coach Ash",
+    "art-teacher": "Ms. Rowan",
+    "lodge-keeper": "Mrs. Flurry",
+    lifeguard: "Ms. Coral",
+    principal: "Mr. Bell",
+    "taco-chef": "Chef Mateo",
+    "hooded-kid": "Hooded Kid",
+    "moon-owl": "Starey Owl",
+  };
+  for (const profile of Object.values(BOSS_PHASE2_PROFILES)) {
+    if (seenBossProfiles.has(profile.id)) continue;
+    seenBossProfiles.add(profile.id);
+    if (world.critters[profile.id] === undefined) {
+      errors.push(`BOSS_PHASE2_PROFILES references unknown critter "${profile.id}"`);
+      continue;
+    }
+    if (profile.signatureCheck === undefined) {
+      errors.push(`boss "${profile.id}" missing Phase-2 signatureCheck`);
+      continue;
+    }
+    const gentle = gentleCheckSpec(profile.signatureCheck);
+    if (gentle.kind !== profile.signatureCheck.kind) {
+      errors.push(`boss "${profile.id}" Phase-2 gentleCheckSpec mutated kind`);
+      continue;
+    }
+    const speaker = bossSpeakers[profile.id] ?? profile.bossName;
+    const portrait = speakerPortraitSource(world, speaker, "neutral");
+    if (portrait === null) {
+      errors.push(`boss "${profile.id}" (${speaker}) failed portrait resolution`);
+      continue;
+    }
+    if (!atlasHasFrame(portrait.atlas, portrait.frame)) {
+      errors.push(
+        `boss "${profile.id}" portrait frame "${portrait.frame}" missing in ${portrait.atlas}`,
+      );
+      continue;
+    }
+    bossPhase2Verified += 1;
+  }
+
+  // 2b. Full-cast 5-expression bust portraits & Milo 6-pose sheet (E21 Art Wave D).
+  let expressionPortraitsVerified = 0;
+  for (const castId of EXPRESSION_CAST_IDS) {
+    const atlas = expressionAtlasForCast(castId);
+    for (const expr of PORTRAIT_EXPRESSIONS) {
+      const frame = `${castId}_${expr}`;
+      if (!atlasHasFrame(atlas, frame)) {
+        errors.push(`expression portrait frame "${frame}" missing in ${atlas}`);
+      } else {
+        expressionPortraitsVerified += 1;
+      }
+    }
+  }
+  const miloPoseAtlas = "assets/characters/milo/milo-poses.json";
+  const expectedMiloPoses = [
+    "pose_sit_01",
+    "pose_cheer_01",
+    "pose_shock_01",
+    "pose_sketch_01",
+    "pose_shy_wave_01",
+    "pose_hood_down_01",
+  ] as const;
+  let miloPosesVerified = 0;
+  for (const frame of expectedMiloPoses) {
+    if (!atlasHasFrame(miloPoseAtlas, frame)) {
+      errors.push(`Milo pose frame "${frame}" missing in ${miloPoseAtlas}`);
+    } else {
+      miloPosesVerified += 1;
+    }
+  }
+
+  // 2c. Meadow Park playground, Bay/Pass world life, and 3 East Road spatial puzzles (E26).
+  let playgroundAreasVerified = 0;
+  for (const areaId of ["park", "bay", "pass"] as const) {
+    const spots = world.areas[areaId]?.playground;
+    if (spots === undefined || spots.length === 0) {
+      errors.push(`area "${areaId}" missing playground/world-life spots`);
+    } else {
+      playgroundAreasVerified += 1;
+    }
+  }
+  let eastRoadPuzzlesVerified = 0;
+  for (const areaId of ["lane", "crossing", "boardwalk"] as const) {
+    const puzzle = world.areas[areaId]?.puzzles;
+    if (puzzle === undefined) {
+      errors.push(`East Road area "${areaId}" missing spatial puzzle config`);
+    } else {
+      eastRoadPuzzlesVerified += 1;
+    }
+  }
+
+  // 2d. Celebratory "New Discovery!" tool & feature cards across all 3 input modes (E27).
+  let discoveriesVerified = 0;
+  for (const id of DISCOVERY_IDS) {
+    const kb = resolveDiscoveryControl(id, { inputMode: "keyboard", touchActive: false });
+    const pad = resolveDiscoveryControl(id, { inputMode: "gamepad", touchActive: false });
+    const touch = resolveDiscoveryControl(id, { inputMode: "keyboard", touchActive: true });
+    if (
+      kb.instruction.length === 0 ||
+      pad.instruction.length === 0 ||
+      touch.instruction.length === 0
+    ) {
+      errors.push(`discovery card "${id}" missing adaptive control copy`);
+    } else {
+      discoveriesVerified += 1;
+    }
+  }
+
+  // 2e. "Ask Maddie" & Guiding Golden Butterfly pure BFS wayfinder across story chapters (E28).
+  type WayfinderProbe = readonly [
+    string,
+    { area: string; spawn: string; variables?: Record<string, boolean> },
+  ];
+  const wayfinderFixtures: readonly WayfinderProbe[] = [
+    ["bedroom-start", { area: "bedroom", spawn: "bed" }],
+    ["plaza-chapter1", { area: "plaza", spawn: "front-door" }],
+    ["park-post-pass", { area: "park", spawn: "plaza-path", variables: { hall_pass: true } }],
+    [
+      "sanctuary-post-finale",
+      {
+        area: "sanctuary",
+        spawn: "entrance",
+        variables: { milo_revealed: true, seal_open: true },
+      },
+    ],
+  ];
+  let wayfinderStagesVerified = 0;
+  for (const [label, spec] of wayfinderFixtures) {
+    const st = createState(world, { ...spec, seed: 1 }, 1);
+    const guide = resolveWayfinder(world, st);
+    if (!guide.reachable || guide.maddieHint.trim().length === 0) {
+      errors.push(`wayfinder stage "${label}" failed to resolve a reachable hint`);
+    } else if (spec.variables?.milo_revealed !== true && MILO_NAME_RE.test(guide.maddieHint)) {
+      errors.push(
+        `§1.2 Milo secrecy violation in wayfinder hint (${label}): "${guide.maddieHint}"`,
+      );
+    } else {
+      wayfinderStagesVerified += 1;
+    }
+  }
+
+  let formationsVerified = 0;
+  for (const form of BIOME_FORMATIONS) {
+    if (world.areas[form.area] === undefined) {
+      errors.push(`formation "${form.id}" references unknown area "${form.area}"`);
+      continue;
+    }
+    const missingCritter = form.critterIds.find((cid) => world.critters[cid] === undefined);
+    if (missingCritter !== undefined) {
+      errors.push(`formation "${form.id}" references unknown critter "${missingCritter}"`);
+      continue;
+    }
+    formationsVerified += 1;
+  }
+  if (formationsVerified < 25) {
+    errors.push(`expected >= 25 biome formations, verified ${formationsVerified}`);
+  }
+
+  // 3. Dynamic Cozy Weather mechanical synergies (E22: Fishing, Garden, Battle).
+  const weatherSynergiesVerified: string[] = [];
+  const fishSun = fishWeatherBonus("bay", 0, "sunshower");
+  const fishClear = fishWeatherBonus("bay", 0, "clear");
+  const fishIndoor = fishWeatherBonus("bedroom", 0, "sunshower");
+  if (
+    fishSun.fishBiteBonus > 0 &&
+    fishSun.rareWeightMultiplier > 1 &&
+    fishClear.fishBiteBonus === 0 &&
+    fishIndoor.kind === "clear"
+  ) {
+    weatherSynergiesVerified.push("fishing");
+  } else {
+    errors.push("weather synergy regression in fishing (fishWeatherBonus)");
+  }
+
+  const dewSun = gardenDewBonusForWeather(0, "sunshower");
+  const dewClear = gardenDewBonusForWeather(0, "clear");
+  if (dewSun > 0 && dewClear === 0) {
+    weatherSynergiesVerified.push("garden");
+  } else {
+    errors.push(`weather synergy regression in garden dew (sun=${dewSun}, clear=${dewClear})`);
+  }
+
+  const battleSun = battleWeatherResonance("plaza", 0, "sunshower");
+  const battleClear = battleWeatherResonance("plaza", 0, "clear");
+  const battleIndoor = battleWeatherResonance("bedroom", 0, "sunshower");
+  if (
+    battleSun.active &&
+    battleSun.feelingBonus > 0 &&
+    !battleClear.active &&
+    !battleIndoor.active
+  ) {
+    weatherSynergiesVerified.push("battle");
+  } else {
+    errors.push("weather synergy regression in battle resonance");
+  }
+
+  // 4. Authored Cutscene Manifest & Chronicle Parity (E20).
+  const cutsceneEntries = Object.values(world.cutscenes);
+  let cutscenesVerified = 0;
+  for (const scene of cutsceneEntries) {
+    if (world.areas[scene.area] === undefined) {
+      errors.push(`cutscene "${scene.id}" targets unknown area "${scene.area}"`);
+    } else {
+      cutscenesVerified += 1;
+    }
+  }
+  for (const id of STORY_SCENE_CUTSCENE_IDS) {
+    if (world.cutscenes[id] === undefined) {
+      errors.push(`STORY_SCENE_CUTSCENE_IDS references unloaded cutscene "${id}"`);
+    }
+  }
+
+  // 5. Source-tree modular line-count hygiene across src/.
+  const srcFiles = walkFiles("src").filter((file) => file.endsWith(".ts"));
+  for (const file of srcFiles) {
+    if (file === "src/core/types.ts") continue;
+    const lines = readFileSync(file, "utf8").trimEnd().split("\n").length;
+    if ((file.startsWith("src/ui/") || file.startsWith("src/render/")) && lines >= 600) {
+      errors.push(`${file} has ${lines} lines (must stay < 600)`);
+    } else if (file === "src/main.ts" && lines >= 880) {
+      errors.push(`src/main.ts has ${lines} lines (must stay < 880)`);
+    } else if (file === "src/core/sim.ts" && lines >= 800) {
+      errors.push(`src/core/sim.ts has ${lines} lines (must stay < 800)`);
+    } else if (lines >= 1000) {
+      errors.push(`${file} has ${lines} lines (must stay < 1000)`);
+    }
+  }
+
+  return {
+    ostTracksVerified: jukeboxTracks.length,
+    stingersVerified,
+    footstepSurfacesVerified,
+    bossPhase2Verified,
+    expressionPortraitsVerified,
+    miloPosesVerified,
+    playgroundAreasVerified,
+    eastRoadPuzzlesVerified,
+    discoveriesVerified,
+    wayfinderStagesVerified,
+    formationsVerified,
+    cutscenesVerified,
+    weatherSynergiesVerified,
+    srcFilesChecked: srcFiles.length,
+    errors,
+  };
+}
+
+/** Runs the complete Elevation Track E29 final ship-readiness audit. */
 export function runElevationAudit(options?: {
   requireDist?: boolean;
 }): ElevationAuditSummary {
@@ -1270,23 +1749,27 @@ export function runElevationAudit(options?: {
   const balance = auditBattleEnvelopes(world);
   const accessibility = auditAccessibilityContracts(world);
   const storyWorld = auditStoryAndWorld(world);
+  const cohesion = auditCrossTrackCohesion(world);
   const errors = [
     ...assets.errors,
     ...dist.errors,
     ...balance.errors,
     ...accessibility.errors,
     ...storyWorld.errors,
+    ...cohesion.errors,
   ];
-  return { assets, dist, balance, accessibility, storyWorld, errors };
+  return { assets, dist, balance, accessibility, storyWorld, cohesion, errors };
 }
 
 function printReport(report: ElevationAuditSummary): void {
-  const { assets, dist, balance, accessibility, storyWorld } = report;
-  console.log("=== Elevation Track E19 Release-Readiness Audit ===");
+  const { assets, dist, balance, accessibility, storyWorld, cohesion } = report;
+  console.log("=== Elevation Track E29 Final Ship-Readiness Audit ===");
   console.log(
     `Assets: ${assets.totalFiles} files, ${(assets.totalBytes / (1024 * 1024)).toFixed(2)} MB ` +
-      `(${assets.webpCount} WebP, ${assets.pngCount} PNG), largest=${assets.largestAsset.path} ` +
-      `(${(assets.largestAsset.bytes / 1024).toFixed(1)} kB)`,
+      `(${assets.webpCount} WebP, ${assets.pngCount} PNG), ` +
+      `totalDecoded=${assets.totalDecodedRgbaMb} MB RGBA, ` +
+      `atlases=${assets.atlasCount} (maxDim=${assets.maxAtlasDimension}px <= 2048px), ` +
+      `largest=${assets.largestAsset.path} (${(assets.largestAsset.bytes / 1024).toFixed(1)} kB)`,
   );
   console.log(
     `GPU RAM: shared=${assets.sharedBaselineMb} MB, peak=${assets.peakArea.areaId} ` +
@@ -1295,8 +1778,9 @@ function printReport(report: ElevationAuditSummary): void {
   if (dist.checked) {
     const appChunks = dist.chunks.filter((c) => !c.vendor);
     console.log(
-      `Dist: ${appChunks.length} app chunks, max=${(dist.maxAppChunkBytes / 1024).toFixed(1)} kB ` +
-        `(< 500 kB), zero dev-hook leaks`,
+      `Dist: ${appChunks.length} app chunks, index=${(dist.indexChunkBytes / 1024).toFixed(1)} ` +
+        `kB (< 360 kB), maxApp=${(dist.maxAppChunkBytes / 1024).toFixed(1)} kB (< 500 kB), ` +
+        `zero dev-hook leaks`,
     );
   } else {
     console.log("Dist: skipped (dist/ not present; pass --dist after `just build`)");
@@ -1316,12 +1800,24 @@ function printReport(report: ElevationAuditSummary): void {
       `${storyWorld.dialogueKnotsChecked} pre-reveal knots §1.2 secrecy clean, ` +
       `${storyWorld.qaPacksVerified} QA saves valid`,
   );
+  console.log(
+    `Cohesion: ${cohesion.ostTracksVerified} OST tracks, ${cohesion.stingersVerified} stingers, ` +
+      `${cohesion.footstepSurfacesVerified}/7 footsteps, ${cohesion.bossPhase2Verified} boss ` +
+      `Phase-2 profiles, ${cohesion.expressionPortraitsVerified} expression portraits, ` +
+      `${cohesion.miloPosesVerified}/6 Milo poses, ` +
+      `${cohesion.playgroundAreasVerified}/3 playground areas, ` +
+      `${cohesion.eastRoadPuzzlesVerified}/3 East Road puzzles, ` +
+      `${cohesion.discoveriesVerified}/8 discoveries, ` +
+      `${cohesion.wayfinderStagesVerified}/4 wayfinder stages, ` +
+      `${cohesion.formationsVerified} formations, ${cohesion.cutscenesVerified} cutscenes, ` +
+      `weather=${cohesion.weatherSynergiesVerified.join("/")}`,
+  );
   if (report.errors.length > 0) {
     console.error(`\nFAILED with ${report.errors.length} issue(s):`);
     for (const err of report.errors) console.error(`  - ${err}`);
     process.exit(1);
   }
-  console.log("\nALL E19 RELEASE-READINESS GATES PASSED.");
+  console.log("\nALL E29 FINAL SHIP-READINESS GATES PASSED.");
 }
 
 if (import.meta.main) {

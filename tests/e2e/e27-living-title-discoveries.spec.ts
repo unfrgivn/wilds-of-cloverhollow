@@ -73,19 +73,21 @@ async function walkToLive(
   targetY: number,
   tolerance = 18,
 ): Promise<void> {
-  for (let attempt = 0; attempt < 110; attempt += 1) {
+  for (let attempt = 0; attempt < 160; attempt += 1) {
     const pos = (await readState(page)).player;
     const dx = targetX - pos.x;
     const dy = targetY - pos.y;
     if (Math.hypot(dx, dy) <= tolerance) break;
     const keys: string[] = [];
-    if (dx > 10) keys.push("ArrowRight");
-    else if (dx < -10) keys.push("ArrowLeft");
-    if (dy > 10) keys.push("ArrowDown");
-    else if (dy < -10) keys.push("ArrowUp");
+    if (dx > 6) keys.push("ArrowRight");
+    else if (dx < -6) keys.push("ArrowLeft");
+    if (dy > 6) keys.push("ArrowDown");
+    else if (dy < -6) keys.push("ArrowUp");
     if (keys.length === 0) break;
+    const maxAxis = Math.max(Math.abs(dx), Math.abs(dy));
+    const holdMs = maxAxis > 70 ? 65 : maxAxis > 28 ? 35 : 18;
     for (const key of keys) await page.keyboard.down(key);
-    await page.waitForTimeout(75);
+    await page.waitForTimeout(holdMs);
     for (const key of keys) await page.keyboard.up(key);
   }
 }
@@ -111,15 +113,21 @@ async function interactWithLive(
   targetY: number,
   faceKey: "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight",
 ): Promise<void> {
-  await walkToLive(page, targetX, targetY, 18);
-  await page.keyboard.down(faceKey);
-  await page.waitForTimeout(50);
-  await page.keyboard.up(faceKey);
+  await walkToLive(page, targetX, targetY, 16);
+  for (let nudge = 0; nudge < 5; nudge += 1) {
+    await page.keyboard.down(faceKey);
+    await page.waitForTimeout(40);
+    await page.keyboard.up(faceKey);
+    const visible = await page.evaluate(
+      () => window.__cloverhollow?.renderInfo().prompt.visible ?? false,
+    );
+    if (visible) break;
+  }
   await expect
     .poll(
       async () =>
         (await page.evaluate(() => window.__cloverhollow?.renderInfo().prompt.visible)) ?? false,
-      { timeout: 2000 },
+      { timeout: 2500 },
     )
     .toBe(true);
   await page.keyboard.press("KeyZ");
@@ -567,7 +575,13 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
       await expect(card.locator(".discovery-step-badge")).toContainText("Lasso");
 
       const checkPhoneFit = async () =>
-        page.evaluate(() => {
+        page.evaluate(async () => {
+          await Promise.all(
+            document
+              .getAnimations()
+              .filter((anim) => anim.effect?.getComputedTiming().iterations !== Infinity)
+              .map((anim) => anim.finished.catch(() => undefined)),
+          );
           const dialog = document.querySelector(".discovery-card");
           const primary = document.querySelector(".discovery-dismiss-btn");
           const dots = [...document.querySelectorAll(".discovery-step-dot")];

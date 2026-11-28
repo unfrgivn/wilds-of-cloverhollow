@@ -5,7 +5,13 @@ import {
   type Area, type Direction, type NpcLifeSnapshot, type PartyLifeEntry, type Point,
   type presentCritters, type State, type World,
 } from "../core";
-import { dialogueFacing, dialoguePartner, selectFaeOverworldPose } from "./animation";
+import {
+  dialogueFacing,
+  dialoguePartner,
+  poseAtlasIdForCharacter,
+  selectFaeOverworldPose,
+  selectNpcOverworldPose,
+} from "./animation";
 import type { Rect } from "./area-view";
 import { makeShadowSprite } from "./battle-view";
 import { interpolatePoint } from "./camera";
@@ -22,7 +28,7 @@ import {
 import { isAdultNpc, type NpcLifeController } from "./npc-life";
 import {
   computeFaePose, computeNpcPose, computeNpcShadow, computePartyFollowerFacing,
-  computePartyFollowerTransform, liftShadowScale, resolveNpcTextureFrame,
+  computePartyFollowerTransform, liftShadowScale, resolveNpcWalkOrIdleFrame,
 } from "./overworld-render";
 import type { PlaygroundActorOverride, PlaygroundEntityOverrides } from "./playground-render";
 import type { VfxTextures } from "./vfx-textures";
@@ -160,22 +166,24 @@ export class OverworldEntityLayer {
 
   private hasCharacterPoseAnimation(characterId: string, animation: string): boolean {
     if (!animation.startsWith("pose_")) return true;
-    const poseSheet = Assets.get<Spritesheet | undefined>(`${characterId}-poses`);
-    const frames = poseSheet?.animations[animation];
+    const atlasId = poseAtlasIdForCharacter(characterId);
+    const frames = atlasId === null
+      ? undefined
+      : Assets.get<Spritesheet | undefined>(`${atlasId}-poses`)?.animations[animation];
     return frames !== undefined && frames.length > 0;
   }
 
   private resolveCharacterTexture(
-    characterId: string,
-    animation: string,
-    frame: number,
+    characterId: string, animation: string, frame: number,
   ): Texture | undefined {
     if (animation.startsWith("pose_")) {
-      const poseSheet = Assets.get<Spritesheet | undefined>(`${characterId}-poses`);
-      const poseTexture = poseSheet?.animations[animation]?.[frame];
+      const atlasId = poseAtlasIdForCharacter(characterId);
+      const poseTexture = atlasId === null
+        ? undefined
+        : Assets.get<Spritesheet | undefined>(`${atlasId}-poses`)?.animations[animation]?.[frame];
       if (poseTexture !== undefined) return poseTexture;
-      const fallbackSheet = Assets.get<Spritesheet | undefined>(`${characterId}-sheet`);
-      return fallbackSheet?.animations.idle_down?.[0];
+      const base = Assets.get<Spritesheet | undefined>(`${characterId}-sheet`);
+      return base?.animations.idle_down?.[0];
     }
     const sheet = Assets.get<Spritesheet | undefined>(`${characterId}-sheet`);
     return sheet?.animations[animation]?.[frame];
@@ -437,6 +445,7 @@ export class OverworldEntityLayer {
     alpha = 1,
     reducedMotion = false,
     sanctuaryHop: { npcId: string; elapsed: number } | null = null,
+    dialogueTags?: readonly string[],
   ): void {
     const lifeById = new Map(npcLife.npcs.map((entry) => [entry.id, entry]));
     const csOverrides = cutsceneView(state)?.actorOverrides;
@@ -492,31 +501,28 @@ export class OverworldEntityLayer {
       const lifePresentation = lifeController.stepPresentation(npc, entry, state, livingMotion);
       const facing = csOverride?.facing ?? lifePresentation.facing;
       const { attentionAge, turnAge, areaTicks } = lifePresentation;
-      let mirror = false;
-      let name: string | undefined;
-      if (csOverride !== undefined && isMoving) {
-        const animations = sheet.data.animations;
-        const wantedWalk = `walk_${facing}`;
-        const walkMirror = facing === "right" &&
-          animations?.[wantedWalk] === undefined && animations?.walk_left !== undefined;
-        const walkAnim = walkMirror ? "walk_left"
-          : animations?.[wantedWalk] !== undefined ? wantedWalk : undefined;
-        const walkFrames = walkAnim === undefined ? undefined : animations?.[walkAnim];
-        if (walkFrames !== undefined && walkFrames.length > 0) {
-          const frameIndex =
-            Math.floor(liveDistance / (72 / walkFrames.length)) % walkFrames.length;
-          mirror = walkMirror;
-          name = walkFrames[frameIndex] ?? walkFrames[0];
-        }
-      }
-      if (name === undefined) {
-        const resolved = resolveNpcTextureFrame(
-          sheet.data.animations, facing, character.idleTicks, state.tick,
-        );
-        mirror = resolved.mirror;
-        name = resolved.frameName;
-      }
-      const texture = name === undefined ? undefined : sheet.textures[name];
+      const npcPose = isMoving ? null : selectNpcOverworldPose({
+        world: this.world, state, npcId: npc.id, facing,
+        ...(csOverride?.pose !== undefined ? { cutscenePose: csOverride.pose } : {}),
+        ...(dialogueTags !== undefined ? { dialogueTags } : {}),
+      });
+      const hasPose = npcPose !== null && this.hasCharacterPoseAnimation(npc.id, npcPose.animation);
+      const poseTexture = hasPose
+        ? this.resolveCharacterTexture(npc.id, npcPose.animation, npcPose.frame)
+        : undefined;
+      const fallback = poseTexture !== undefined
+        ? null
+        : resolveNpcWalkOrIdleFrame(
+            sheet.data.animations, facing, character.idleTicks, state.tick,
+            csOverride !== undefined && isMoving, liveDistance,
+          );
+      const mirror = poseTexture !== undefined && npcPose !== null
+        ? npcPose.mirror
+        : (fallback?.mirror ?? false);
+      const name = poseTexture !== undefined && npcPose !== null
+        ? npcPose.animation
+        : fallback?.frameName;
+      const texture = poseTexture ?? (name === undefined ? undefined : sheet.textures[name]);
       if (name === undefined || texture === undefined) continue;
       sprite.texture = texture;
       if (texture.defaultAnchor !== undefined) sprite.anchor.copyFrom(texture.defaultAnchor);

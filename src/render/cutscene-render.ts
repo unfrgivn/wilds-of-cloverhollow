@@ -8,6 +8,7 @@ import {
   type State,
   type World,
 } from "../core";
+import { poseAtlasIdForCharacter, selectCutsceneSpritePose } from "./animation";
 import { makeShadowSprite } from "./battle-view";
 import { interpolatePoint } from "./camera";
 import {
@@ -193,22 +194,31 @@ export class CutsceneRenderController {
       }
       const sheet = Assets.get<Spritesheet | undefined>(`${actor.sprite}-sheet`);
       if (sheet === undefined) {
-        entry.sprite.visible = false;
-        entry.shadow.visible = false;
-        continue;
+        entry.sprite.visible = false; entry.shadow.visible = false; continue;
       }
-      const { frameName, mirror } = resolveTempActorFrame(sheet.data.animations, actor);
-      const texture = frameName === undefined ? undefined : sheet.textures[frameName];
+      const baseFrame = resolveTempActorFrame(sheet.data.animations, actor);
+      let mirror = baseFrame.mirror;
+      let texture =
+        baseFrame.frameName === undefined ? undefined : sheet.textures[baseFrame.frameName];
+      if (!actor.moving && actor.pose !== undefined) {
+        const sel = selectCutsceneSpritePose(actor.sprite, actor.pose, actor.facing);
+        const poseId = sel === null ? null : poseAtlasIdForCharacter(actor.sprite);
+        if (sel !== null && poseId !== null) {
+          const poseSheet = Assets.get<Spritesheet | undefined>(`${poseId}-poses`);
+          const poseTex = poseSheet?.animations[sel.animation]?.[0];
+          if (poseTex !== undefined) {
+            texture = poseTex;
+            mirror = sel.mirror;
+          }
+        }
+      }
       if (texture === undefined) {
-        entry.sprite.visible = false;
-        entry.shadow.visible = false;
-        continue;
+        entry.sprite.visible = false; entry.shadow.visible = false; continue;
       }
       const prev = prevActors?.find((item) => item.id === actor.id);
-      const pos: Point =
-        prev !== undefined && alpha < 1
-          ? interpolatePoint(prev, actor, alpha)
-          : { x: actor.x, y: actor.y };
+      const pos: Point = prev !== undefined && alpha < 1
+        ? interpolatePoint(prev, actor, alpha)
+        : { x: actor.x, y: actor.y };
       let pose: MotionPose =
         actor.moving && livingMotion ? walkPose(actor.distance, 72, true) : NEUTRAL_POSE;
       if (actor.pose !== undefined) {
@@ -219,23 +229,15 @@ export class CutsceneRenderController {
       }
       entry.sprite.visible = true;
       entry.sprite.texture = texture;
-      if (texture.defaultAnchor !== undefined) {
-        entry.sprite.anchor.copyFrom(texture.defaultAnchor);
-      } else {
-        entry.sprite.anchor.set(0.5, 0.94);
-      }
+      if (texture.defaultAnchor !== undefined) entry.sprite.anchor.copyFrom(texture.defaultAnchor);
+      else entry.sprite.anchor.set(0.5, 0.94);
       const scale = actor.scale;
       entry.sprite.scale.set((mirror ? -scale : scale) * pose.scaleX, scale * pose.scaleY);
       entry.sprite.position.set(pos.x + pose.offsetX, pos.y + pose.offsetY);
       entry.sprite.rotation = pose.rotation;
       entry.sprite.zIndex = pos.y;
-
       const shadow = computeNpcShadow(
-        actor.sprite,
-        pos,
-        pose,
-        shadowAlpha,
-        isAdultNpc(this.world, actor.sprite),
+        actor.sprite, pos, pose, shadowAlpha, isAdultNpc(this.world, actor.sprite),
       );
       entry.shadow.visible = true;
       entry.shadow.position.set(shadow.x, shadow.y);

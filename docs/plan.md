@@ -7625,13 +7625,13 @@ every remaining dimension to ship-ready storybook craft:
   via `forest_seal_ritual_beat`; directed Acts 1 to 4 and Heart-to-Hearts with
   `# cam:`, `# zoom:`, `# shake:`, `# pose:`, and kinetic rich text while
   maintaining strict §1.2 Milo secrecy and 100% sim parity.
-- **Track E21 (Full Cast Expression Portraits & Milo Pose Sheet, Art Wave D):**
+- **Track E21 (Full Cast Expression Portraits & Milo Pose Sheet, Art Wave D):** ✅ Completed (Milestone 271, 2026-11-28).
   Generate 5-expression watercolor bust portraits (`neutral`, `happy`,
   `worried`, `determined`, `surprised`) for all 6 mini-bosses (Chef Mateo, Mr.
   Bell, Mr. Pip, Mrs. Flurry, Ms. Coral, Ms. Rowan) and 6 key townsfolk (Coach
   Ash, Buster, Ranger Fern, Rosie, Grocer Pippin, Scooper Penny); generate
   Milo's expressive action pose sheet (`sit`, `cheer`, `shock`, `sketch`,
-  `shy_wave` / `hood_drop`).
+  `shy_wave`, `hood_down`).
 - **Track E22 (Cross-Track Gameplay Synergy Wiring):** ✅ Completed (Milestone 260). Wire Dynamic Cozy Weather
   mechanically into `src/core/fish.ts` (bite bonuses & weather-rare fish),
   `src/core/garden.ts` (Sunshower `+1 Dew` bonus advertised by the Sky Almanac),
@@ -11546,6 +11546,61 @@ every remaining dimension to ship-ready storybook craft:
   e2e tests (`milestone-270`, `e26-playground-puzzles`, `save-bookmarks`,
   `accessibility`, `milestone-203`).
 
+## Milestone 271: Full Cast 5-Expression Watercolor Portraits & Milo Expressive Pose Sheet (Elevation Track E21, Art Wave D) **Status:** ✅ Completed (2026-11-28)
+- Eliminates tiny cropped walking-sprite dialogue fallbacks for all 6 mini-bosses
+  and 6 key townsfolk/friends and gives Milo full 6-pose expressive animation
+  parity — 100% presentation-only, zero `src/core/`, `content/story/`, or save
+  changes, zero replay hash drift across all 77 sims, and every modified source
+  file kept strictly `< 600` lines.
+- Art Wave D1 — Full Cast 5-Expression Watercolor Bust Portraits
+  (`art/recipes/portraits-wave-d.json`, `tools/art/build-portraits-wave-d.ts`,
+  `public/assets/portraits/portraits-cast.{webp,json}`):
+  - Generated 60 hand-painted watercolor bust portraits (12 characters × 5
+    expressions: `neutral`, `happy`, `worried`, `determined`, `surprised`; 19
+    Gemini calls) covering all 6 mini-bosses (`taco-chef`, `principal`,
+    `arcade-keeper`, `lodge-keeper`, `lifeguard`, `art-teacher`) and 6 key
+    townsfolk/friends (`coach`, `buster`, `fern`, `rosie`, `pippin`, `penny`),
+    packed into an iOS-safe `2000×1200` (`<= 2048 px`, `< 1024 kB`) alpha-WebP
+    companion atlas (`763 KB`, `q96 -alpha_q 100 -sharp_yuv`, PSNR `42.39 dB`)
+    with 3 `vision`-verified review sheets
+    (`art/review/e21-portraits-{bosses,townsfolk,medallions}.jpg`).
+- Art Wave D2 — Milo's 6-Pose Expressive Action Sheet
+  (`art/recipes/milo-poses.json`, `tools/art/build-poses.ts --only milo`,
+  `public/assets/characters/milo/milo-poses.{webp,json}`):
+  - Generated 6 full-body watercolor chibi poses matching Milo's `448×448`
+    canvas and `439` feet baseline (`pose_sit`, `pose_cheer`, `pose_shock`,
+    `pose_sketch`, `pose_shy_wave`, `pose_hood_down`; 5 Gemini calls), packed
+    to a `1344×896` lossless alpha-WebP atlas (`245 KB`) passing
+    `tools/art/validate-sprite.ts` with zero errors and `vision`-verified on
+    cream & dark backgrounds (`art/review/e21-milo-poses-{cream,dark}.jpg`).
+- Runtime wiring (`src/ui/portraits.ts` 570 lines, `src/shell/assets.ts` 587
+  lines, `src/render/animation.ts` 577 lines, `src/render/entity-layer.ts` 597
+  lines, `src/render/overworld-render.ts` 534 lines, `src/render/cutscene-render.ts`
+  414 lines, `src/render/view.ts` 576 lines):
+  - Expanded `EXPRESSION_CAST_IDS` to all 22 characters (`CORE_EXPRESSION_CAST_IDS`
+    + `WAVE_D_EXPRESSION_CAST_IDS`), exported `PORTRAITS_CAST_ATLAS`,
+    `PORTRAIT_ATLASES`, `expressionAtlasForCast`, and `isExpressionPortraitAtlas`,
+    wired all 12 new speakers & calm/`"Fizzy ..."` aliases (strictly preserving
+    §1.2 `"Hooded kid"`/`"Fizzy Kid"` spoiler protection), and preloaded/decoded
+    both portrait atlases in `src/shell/assets.ts`.
+  - Added `milo` to `CHARACTER_POSE_ATLASES`, exported `MiloPoseName`,
+    `poseAtlasIdForCharacter`, `selectNpcOverworldPose`, and
+    `selectCutsceneSpritePose`, normalized `# pose:` aliases (`wave`/`shy-wave`,
+    `hood-down`/`hood_drop`), and wired `OverworldEntityLayer.renderNpcs` and
+    `CutsceneRenderController.updateTempActors` so Milo renders expressive poses
+    seamlessly during dialogue tags and cutscenes.
+- Evidence: `tests/unit/e21-portraits-milo.test.ts`, updated
+  `tests/unit/e3-dialogue.test.ts` & `tests/unit/e2-sprite-poses.test.ts`,
+  `tests/e2e/e21-portraits-milo.spec.ts` (`@smoke` Chromium + WebKit), live
+  `vision`-verified captures `art/review/e21-live-boss-portrait.jpg` &
+  `art/review/e21-live-milo-poses.jpg`, and 15 `vision`-audited portrait
+  medallion baseline refreshes (`lasso`, `lifeguard`, `lodge`, `m81-festival`,
+  `more-bad-guys`, `sanctuary`).
+- Gates: `just check`, `just build` (every non-vendor chunk `< 360 kB`), and
+  Chromium + WebKit Playwright e2e across `e21-portraits-milo`, `e3-dialogue`,
+  `e2-sprite-poses`, `lasso`, `lifeguard`, `lodge`, `m81-festival`,
+  `more-bad-guys`, `sanctuary`, `ui-gallery` (99/99), and affected portrait
+  specs.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

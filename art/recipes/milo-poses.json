@@ -1,0 +1,49 @@
+{
+  "asset": "milo-poses",
+  "track": "E21",
+  "artWave": "D2",
+  "status": "generated-validator-passing",
+  "model": "gemini-3-pro-image-preview",
+  "date": "2026-11-28",
+  "generationCalls": 5,
+  "generationCallsNote": "1 regen of the core 3-pose strip (sit/cheer/shock) to eliminate a pastel floor band, 1st-try keeper for story (sketch/shy_wave), and 1 regen of hood_down pairing milo-hoodie + milo refs to match head/hair scale parity.",
+  "referenceImages": [
+    "public/assets/characters/milo/milo.webp",
+    "public/assets/characters/milo-hoodie/milo-hoodie.webp"
+  ],
+  "prompts": {
+    "core": "Three isolated full-body watercolor chibi classroom Milo poses floating over uniform pure magenta #FF00FF (zero floor band or shadow): sit (cross-legged, gentle smile), cheer (both arms raised in a V, happy crescent eyes), shock (startled hands clear of glasses/hair, wide eyes, small O mouth).",
+    "story": "Two isolated full-body watercolor chibi classroom Milo poses on pure magenta #FF00FF: sketch (holding open spiral sketchbook and pencil in one connected silhouette), shy_wave (gentle shoulder-height open-palm wave, rosy cheeks).",
+    "hood": "One isolated full-body watercolor chibi hoodie Milo pose on pure magenta #FF00FF matching milo-hoodie: hood_down (patched dusty-purple/charcoal hoodie with hood resting loosely behind shoulders, curly hair and round glasses fully visible, warm relieved smile)."
+  },
+  "selectedRawSources": [
+    "art/source/classmates/milo/milo-poses-core-v1.png",
+    "art/source/classmates/milo/milo-poses-story-v1.png",
+    "art/source/classmates/milo/milo-poses-hood-v1.png"
+  ],
+  "postProcessing": {
+    "build": "bun tools/art/build-poses.ts --only milo && cwebp -quiet -lossless -z 9 public/assets/characters/milo/milo-poses.png -o public/assets/characters/milo/milo-poses.webp",
+    "extract": "extract-figures.ts connected-component extraction (3 core poses, 2 story poses, 1 hood_down pose)",
+    "key": "#FF00FF border flood plus enclosed holes (--holes, 18% fuzz, edge despill only)",
+    "despill": "despill-edge.ts magenta edge-only despill (band 12 pre-resize and post-resize)",
+    "scalePercent": {
+      "core": 22.7,
+      "story": 20.5,
+      "hood": 15.5
+    },
+    "canvas": "448x448 source px, baseline 439, anchor {x: 0.5, y: 0.9799107142857143}",
+    "atlas": "3 columns x 2 rows (1344x896) lossless alpha-WebP companion atlas (public/assets/characters/milo/milo-poses.webp + .json, 245 KB, passing validate-sprite.ts with zero errors)",
+    "review": "art/review/e21-milo-poses-cream.jpg and art/review/e21-milo-poses-dark.jpg (with base down_idle_01 in slot 0)"
+  },
+  "validator": {
+    "key": "magenta",
+    "poses": [
+      "sit",
+      "cheer",
+      "shock",
+      "sketch",
+      "shy_wave",
+      "hood_down"
+    ]
+  }
+}

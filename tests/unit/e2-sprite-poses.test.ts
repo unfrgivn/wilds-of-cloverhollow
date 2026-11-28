@@ -827,7 +827,7 @@ describe("E2: Paper-Flip turn motion (stepPaperFlip & paperFlipPose)", () => {
 });
 
 describe("E2: on-disk companion pose atlases", () => {
-  it("loads all 4 pose JSON sheets with every expected animation and frame", () => {
+  it("loads all 5 pose JSON sheets with every expected animation and frame", () => {
     const expectedAnimations: Readonly<Record<string, readonly string[]>> = {
       fae: [
         "pose_cheer",
@@ -841,6 +841,14 @@ describe("E2: on-disk companion pose atlases", () => {
       maddie: ["pose_groom", "pose_stretch", "pose_nap", "pose_cheer"],
       sue: ["pose_cheer", "pose_shock", "pose_sit"],
       jordan: ["pose_cheer", "pose_shock", "pose_sit"],
+      milo: [
+        "pose_sit",
+        "pose_cheer",
+        "pose_shock",
+        "pose_sketch",
+        "pose_shy_wave",
+        "pose_hood_down",
+      ],
     };
 
     expect(Object.keys(CHARACTER_POSE_ATLASES).sort()).toEqual(

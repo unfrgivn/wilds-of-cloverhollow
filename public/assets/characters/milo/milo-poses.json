@@ -1,0 +1,177 @@
+{
+  "frames": {
+    "pose_sit_01": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "sourceSize": {
+        "w": 448,
+        "h": 448
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9799107142857143
+      }
+    },
+    "pose_cheer_01": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "sourceSize": {
+        "w": 448,
+        "h": 448
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9799107142857143
+      }
+    },
+    "pose_shock_01": {
+      "frame": {
+        "x": 896,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "sourceSize": {
+        "w": 448,
+        "h": 448
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9799107142857143
+      }
+    },
+    "pose_sketch_01": {
+      "frame": {
+        "x": 0,
+        "y": 448,
+        "w": 448,
+        "h": 448
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "sourceSize": {
+        "w": 448,
+        "h": 448
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9799107142857143
+      }
+    },
+    "pose_shy_wave_01": {
+      "frame": {
+        "x": 448,
+        "y": 448,
+        "w": 448,
+        "h": 448
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "sourceSize": {
+        "w": 448,
+        "h": 448
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9799107142857143
+      }
+    },
+    "pose_hood_down_01": {
+      "frame": {
+        "x": 896,
+        "y": 448,
+        "w": 448,
+        "h": 448
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 448,
+        "h": 448
+      },
+      "sourceSize": {
+        "w": 448,
+        "h": 448
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9799107142857143
+      }
+    }
+  },
+  "animations": {
+    "pose_sit": [
+      "pose_sit_01"
+    ],
+    "pose_cheer": [
+      "pose_cheer_01"
+    ],
+    "pose_shock": [
+      "pose_shock_01"
+    ],
+    "pose_sketch": [
+      "pose_sketch_01"
+    ],
+    "pose_shy_wave": [
+      "pose_shy_wave_01"
+    ],
+    "pose_hood_down": [
+      "pose_hood_down_01"
+    ]
+  },
+  "meta": {
+    "image": "milo-poses.webp",
+    "size": {
+      "w": 1344,
+      "h": 896
+    },
+    "scale": "1",
+    "baseline": 439
+  }
+}

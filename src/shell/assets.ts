@@ -44,7 +44,8 @@ import type { HudInputMode } from "../ui/hud-hints";
 import { createMole, type MoleInfo } from "../ui/mole";
 import {
   cropPortraitFrame,
-  PORTRAITS_ATLAS,
+  isExpressionPortraitAtlas,
+  PORTRAIT_ATLASES,
   speakerPortraitSource,
   type PortraitExpression,
 } from "../ui/portraits";
@@ -282,7 +283,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     const primary = speakerPortraitSource(world, speaker, expression);
     const resolved = resolvePortraitFromSource(primary);
     if (resolved !== null) return resolved;
-    if (expression !== undefined && primary?.atlas === PORTRAITS_ATLAS) {
+    if (expression !== undefined && primary !== null && isExpressionPortraitAtlas(primary.atlas)) {
       return resolvePortraitFromSource(speakerPortraitSource(world, speaker));
     }
     return null;
@@ -337,7 +338,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       ...new Set(Object.values(world.critters).map((critter) => critter.atlas)),
     ];
     await Promise.all([
-      ensureAtlasMeta(PORTRAITS_ATLAS),
+      ...PORTRAIT_ATLASES.map((atlas) => ensureAtlasMeta(atlas)),
       ensureAtlasMeta(world.arcade.atlas),
       ensureAtlasMeta(BATTLE_CHECKS_V2_ATLAS),
       ensureAtlasMeta(BADGES_ATLAS),
@@ -455,7 +456,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   const warmAreaMedia = async (area: Area): Promise<void> => {
     const loads: Promise<unknown>[] = [
       warmAreaOverlays(area.id),
-      decodeAtlasImage(PORTRAITS_ATLAS),
+      ...PORTRAIT_ATLASES.map((atlas) => decodeAtlasImage(atlas)),
     ];
     for (const atlas of areaMediaAtlases(world, area)) {
       loads.push(decodeAtlasImage(atlas));

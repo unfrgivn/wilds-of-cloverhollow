@@ -30,6 +30,7 @@ type CharacterPoseSpec = {
   columns: number;
   baseAtlas: string;
   baseJson: string;
+  reviewPrefix?: string;
   strips: readonly StripSpec[];
 };
 
@@ -134,6 +135,47 @@ const SPECS: readonly CharacterPoseSpec[] = [
           { name: "cheer", index: 1 },
           { name: "shock", index: 2 },
           { name: "sit", index: 3 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "milo",
+    keyHex: "#FF00FF",
+    keyName: "magenta",
+    fuzz: "18%",
+    canvas: 448,
+    baseline: 439,
+    columns: 3,
+    baseAtlas: "public/assets/characters/milo/milo.webp",
+    baseJson: "public/assets/characters/milo/milo.json",
+    reviewPrefix: "e21",
+    strips: [
+      {
+        id: "core",
+        source: "art/source/classmates/milo/milo-poses-core-v1.png",
+        scalePercent: 22.7,
+        poses: [
+          { name: "sit", index: 1 },
+          { name: "cheer", index: 2 },
+          { name: "shock", index: 3 },
+        ],
+      },
+      {
+        id: "story",
+        source: "art/source/classmates/milo/milo-poses-story-v1.png",
+        scalePercent: 20.5,
+        poses: [
+          { name: "sketch", index: 1 },
+          { name: "shy_wave", index: 2 },
+        ],
+      },
+      {
+        id: "hood",
+        source: "art/source/classmates/milo/milo-poses-hood-v1.png",
+        scalePercent: 15.5,
+        poses: [
+          { name: "hood_down", index: 1 },
         ],
       },
     ],
@@ -387,8 +429,9 @@ async function buildCharacterPoses(spec: CharacterPoseSpec): Promise<void> {
   const reviewCols = Math.min(4, reviewTiles.length);
   const tileSize = spec.canvas;
 
-  const creamOut = `art/review/e2-${spec.id}-poses-cream.jpg`;
-  const darkOut = `art/review/e2-${spec.id}-poses-dark.jpg`;
+  const prefix = spec.reviewPrefix ?? "e2";
+  const creamOut = `art/review/${prefix}-${spec.id}-poses-cream.jpg`;
+  const darkOut = `art/review/${prefix}-${spec.id}-poses-dark.jpg`;
   await runChecked([
     "magick",
     "montage",
@@ -407,10 +450,9 @@ async function buildCharacterPoses(spec: CharacterPoseSpec): Promise<void> {
     "18",
     "-gravity",
     "south",
-    "-quality",
-    "90",
     creamOut,
   ]);
+  await runChecked(["magick", creamOut, "-resize", "1400x1400>", "-quality", "90", creamOut]);
   await runChecked([
     "magick",
     "montage",
@@ -429,10 +471,9 @@ async function buildCharacterPoses(spec: CharacterPoseSpec): Promise<void> {
     "18",
     "-gravity",
     "south",
-    "-quality",
-    "90",
     darkOut,
   ]);
+  await runChecked(["magick", darkOut, "-resize", "1400x1400>", "-quality", "90", darkOut]);
   console.log(`Built ${spec.id}-poses -> ${pngOut}, ${creamOut}, ${darkOut}`);
 }
 

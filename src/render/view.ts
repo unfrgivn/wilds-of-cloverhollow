@@ -369,7 +369,7 @@ export class GameView {
     const sanctuaryHop = this.microDelights.activeHopInfo(state);
     this.entities.renderNpcs(
       state, shadowAlpha, livingMotion, npcLife, this.npcLife, prev, alpha, reducedMotion,
-      sanctuaryHop,
+      sanctuaryHop, tags,
     );
     this.microDelights.render(this.world, state, area.id, shadowAlpha, reducedMotion);
     this.npcLife.renderReactions(state, livingMotion);

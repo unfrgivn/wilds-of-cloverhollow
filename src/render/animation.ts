@@ -4,6 +4,7 @@ import {
   npcVisible,
   presentCritters,
   type Battle,
+  type CutscenePose,
   type Direction,
   type PartyAttention,
   type PartyMember,
@@ -24,44 +25,40 @@ export const CHARACTER_POSE_ATLASES: Readonly<Record<string, string>> = {
   maddie: "assets/characters/maddie/maddie-poses.json",
   sue: "assets/characters/sue/sue-poses.json",
   jordan: "assets/characters/jordan/jordan-poses.json",
+  milo: "assets/characters/milo/milo-poses.json",
 };
 
-export type DialoguePoseKind = "cheer" | "shock" | "sit" | "talk";
+export type DialoguePoseKind =
+  | "cheer" | "shock" | "sit" | "talk" | "sketch" | "shy_wave" | "hood_down";
 
 export type FaePoseName =
-  | "pose_cheer"
-  | "pose_shock"
-  | "pose_sit"
-  | "pose_talk"
-  | "pose_tool_lantern"
-  | "pose_tool_lasso"
-  | "pose_tool_flute";
+  | "pose_cheer" | "pose_shock" | "pose_sit" | "pose_talk"
+  | "pose_tool_lantern" | "pose_tool_lasso" | "pose_tool_flute";
 
 export type MaddiePoseName = "pose_groom" | "pose_stretch" | "pose_nap" | "pose_cheer";
-
 export type FriendPoseName = "pose_cheer" | "pose_shock" | "pose_sit";
-
-export type CharacterPoseName = FaePoseName | MaddiePoseName | FriendPoseName;
-
-export type DialoguePoseDirective = {
-  target: string | null;
-  pose: DialoguePoseKind;
-};
+export type MiloPoseName =
+  | "pose_sit" | "pose_cheer" | "pose_shock" | "pose_sketch" | "pose_shy_wave" | "pose_hood_down";
+export type CharacterPoseName = FaePoseName | MaddiePoseName | FriendPoseName | MiloPoseName;
+export type DialoguePoseDirective = { target: string | null; pose: DialoguePoseKind };
 
 const VALID_POSE_TARGETS: ReadonlySet<string> = new Set([
-  "fae",
-  "maddie",
-  "sue",
-  "jordan",
-  "party",
+  "fae", "maddie", "sue", "jordan", "milo", "milo-hoodie", "party",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function normalizeDialoguePoseToken(token: string): string {
+  if (token === "shy-wave" || token === "wave") return "shy_wave";
+  if (token === "hood-down" || token === "hood_drop" || token === "hood-drop") return "hood_down";
+  return token;
+}
+
 function isDialoguePoseKind(value: string): value is DialoguePoseKind {
-  return value === "cheer" || value === "shock" || value === "sit" || value === "talk";
+  return value === "cheer" || value === "shock" || value === "sit" || value === "talk" ||
+    value === "sketch" || value === "shy_wave" || value === "hood_down";
 }
 
 export function facingToward(from: Point, to: Point): Direction {
@@ -121,20 +118,17 @@ export function parsePoseTags(tags: readonly string[]): DialoguePoseDirective[] 
     if (body === undefined || body.length === 0) continue;
     const tokens = body.split(/\s+/);
     if (tokens.length === 1) {
-      const pose = tokens[0];
-      if (pose !== undefined && isDialoguePoseKind(pose)) {
-        directives.push({ target: null, pose });
+      const rawPose = tokens[0];
+      if (rawPose !== undefined) {
+        const pose = normalizeDialoguePoseToken(rawPose);
+        if (isDialoguePoseKind(pose)) directives.push({ target: null, pose });
       }
     } else if (tokens.length === 2) {
       const target = tokens[0];
-      const pose = tokens[1];
-      if (
-        target !== undefined &&
-        pose !== undefined &&
-        VALID_POSE_TARGETS.has(target) &&
-        isDialoguePoseKind(pose)
-      ) {
-        directives.push({ target, pose });
+      const rawPose = tokens[1];
+      if (target !== undefined && rawPose !== undefined && VALID_POSE_TARGETS.has(target)) {
+        const pose = normalizeDialoguePoseToken(rawPose);
+        if (isDialoguePoseKind(pose)) directives.push({ target, pose });
       }
     }
   }
@@ -346,11 +340,12 @@ export function extractDialogueTags(
 function faePoseFromDialogueKind(
   pose: DialoguePoseKind,
   facing: Direction,
-): AnimationSelection {
+): AnimationSelection | null {
   if (pose === "cheer") return { animation: "pose_cheer", frame: 0, mirror: false };
   if (pose === "shock") return { animation: "pose_shock", frame: 0, mirror: false };
   if (pose === "sit") return { animation: "pose_sit", frame: 0, mirror: facing === "right" };
-  return { animation: "pose_talk", frame: 0, mirror: facing === "right" };
+  if (pose === "talk") return { animation: "pose_talk", frame: 0, mirror: facing === "right" };
+  return null;
 }
 
 export function selectFaeOverworldPose(params: {
@@ -365,15 +360,8 @@ export function selectFaeOverworldPose(params: {
   dialogueTags?: readonly string[];
 }): AnimationSelection {
   const {
-    world,
-    state,
-    facing,
-    walkFrameCount,
-    walkCycleUnits,
-    activeRest,
-    activePet,
-    activeToolEventId,
-    dialogueTags,
+    world, state, facing, walkFrameCount, walkCycleUnits,
+    activeRest, activePet, activeToolEventId, dialogueTags,
   } = params;
   if (state.area === "harness" || state.motion.moving) {
     return selectFaeAnimation(facing, state.motion, walkFrameCount, walkCycleUnits);
@@ -390,7 +378,8 @@ export function selectFaeOverworldPose(params: {
         ? directives.find((directive) => directive.target === null)
         : undefined);
     if (match !== undefined) {
-      return faePoseFromDialogueKind(match.pose, facing);
+      const selected = faePoseFromDialogueKind(match.pose, facing);
+      if (selected !== null) return selected;
     }
   }
 
@@ -456,14 +445,7 @@ export function selectPartyOverworldPose(params: {
   dialogueTags?: readonly string[];
 }): { animation: CharacterPoseName; frame: 0; mirror: boolean } | null {
   const {
-    world,
-    state,
-    member,
-    facing,
-    activeRest,
-    beingPetted,
-    partyAttention,
-    dialogueTags,
+    world, state, member, facing, activeRest, beingPetted, partyAttention, dialogueTags,
   } = params;
   if (
     state.area === "harness" ||
@@ -491,12 +473,8 @@ export function selectPartyOverworldPose(params: {
         return { animation: "pose_cheer", frame: 0, mirror: facing === "right" };
       }
       if (isFriend) {
-        if (match.pose === "cheer") {
-          return { animation: "pose_cheer", frame: 0, mirror: false };
-        }
-        if (match.pose === "shock") {
-          return { animation: "pose_shock", frame: 0, mirror: false };
-        }
+        if (match.pose === "cheer") return { animation: "pose_cheer", frame: 0, mirror: false };
+        if (match.pose === "shock") return { animation: "pose_shock", frame: 0, mirror: false };
         if (match.pose === "sit") {
           return { animation: "pose_sit", frame: 0, mirror: facing === "right" };
         }
@@ -507,31 +485,19 @@ export function selectPartyOverworldPose(params: {
   if (beingPetted && isMaddie) {
     return { animation: "pose_cheer", frame: 0, mirror: facing === "right" };
   }
-
   if (partyAttention === "celebrate") {
-    if (isMaddie) {
-      return { animation: "pose_cheer", frame: 0, mirror: facing === "right" };
-    }
-    if (isFriend) {
-      return { animation: "pose_cheer", frame: 0, mirror: false };
-    }
+    if (isMaddie) return { animation: "pose_cheer", frame: 0, mirror: facing === "right" };
+    if (isFriend) return { animation: "pose_cheer", frame: 0, mirror: false };
   }
-
   if (activeRest && isFriend) {
     return { animation: "pose_sit", frame: 0, mirror: facing === "right" };
   }
-
   if (isMaddie && state.dialogue === null && state.battle === null) {
     const phase = maddieIdlePhase(member.stillTicks);
-    if (phase === "stretch") {
-      return { animation: "pose_stretch", frame: 0, mirror: facing === "right" };
-    }
-    if (phase === "groom") {
-      return { animation: "pose_groom", frame: 0, mirror: facing === "right" };
-    }
-    if (phase === "nap") {
-      return { animation: "pose_nap", frame: 0, mirror: facing === "right" };
-    }
+    const mirror = facing === "right";
+    if (phase === "stretch") return { animation: "pose_stretch", frame: 0, mirror };
+    if (phase === "groom") return { animation: "pose_groom", frame: 0, mirror };
+    if (phase === "nap") return { animation: "pose_nap", frame: 0, mirror };
   }
 
   return null;
@@ -549,4 +515,63 @@ export function selectBattleActorPose(
     return { animation: "pose_cheer", mirror: true };
   }
   return null;
+}
+
+export function poseAtlasIdForCharacter(characterId: string): string | null {
+  if (characterId === "milo" || characterId === "milo-hoodie") return "milo";
+  return characterId in CHARACTER_POSE_ATLASES ? characterId : null;
+}
+
+export function selectCutsceneSpritePose(
+  characterId: string,
+  pose: CutscenePose,
+  facing: Direction,
+): { animation: CharacterPoseName; frame: 0; mirror: boolean } | null {
+  if (characterId !== "milo" && characterId !== "milo-hoodie") return null;
+  if (pose === "cheer" || pose === "hop") {
+    return { animation: "pose_cheer", frame: 0, mirror: false };
+  }
+  if (pose === "shock") return { animation: "pose_shock", frame: 0, mirror: false };
+  if (pose === "sit") return { animation: "pose_sit", frame: 0, mirror: facing === "right" };
+  if (pose === "wave") return { animation: "pose_shy_wave", frame: 0, mirror: facing === "right" };
+  return null;
+}
+
+function miloPoseFromDialogueKind(
+  pose: DialoguePoseKind,
+  facing: Direction,
+): { animation: MiloPoseName; frame: 0; mirror: boolean } | null {
+  const mirror = facing === "right";
+  if (pose === "sit") return { animation: "pose_sit", frame: 0, mirror };
+  if (pose === "sketch") return { animation: "pose_sketch", frame: 0, mirror };
+  if (pose === "shy_wave") return { animation: "pose_shy_wave", frame: 0, mirror };
+  if (pose === "cheer") return { animation: "pose_cheer", frame: 0, mirror: false };
+  if (pose === "shock") return { animation: "pose_shock", frame: 0, mirror: false };
+  if (pose === "hood_down") return { animation: "pose_hood_down", frame: 0, mirror: false };
+  return null;
+}
+
+export function selectNpcOverworldPose(params: {
+  world: Pick<World, "story">;
+  state: State;
+  npcId: string;
+  facing: Direction;
+  cutscenePose?: CutscenePose;
+  dialogueTags?: readonly string[];
+}): { animation: CharacterPoseName; frame: 0; mirror: boolean } | null {
+  const { world, state, npcId, facing, cutscenePose, dialogueTags } = params;
+  if (state.area === "harness" || (npcId !== "milo" && npcId !== "milo-hoodie")) return null;
+  if (state.dialogue !== null) {
+    const directives = parsePoseTags(dialogueTags ?? extractDialogueTags(world, state));
+    const speakerLower = (state.dialogue.speaker ?? "").trim().toLowerCase();
+    const match =
+      directives.find((d) => d.target === npcId) ??
+      directives.find((d) => d.target === "milo") ??
+      (speakerLower === "milo" ? directives.find((d) => d.target === null) : undefined);
+    if (match !== undefined) {
+      const selected = miloPoseFromDialogueKind(match.pose, facing);
+      if (selected !== null) return selected;
+    }
+  }
+  return cutscenePose !== undefined ? selectCutsceneSpritePose(npcId, cutscenePose, facing) : null;
 }

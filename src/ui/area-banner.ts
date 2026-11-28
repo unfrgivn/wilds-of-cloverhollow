@@ -124,6 +124,7 @@ export function createAreaBanner(root: HTMLElement): {
   titleRow.append(leftTitleSprig, titleNode, rightTitleSprig);
 
   let lastKey = "";
+  let bannerFlagOpen = false;
 
   return {
     render: (view) => {
@@ -137,7 +138,15 @@ export function createAreaBanner(root: HTMLElement): {
       lastKey = key;
 
       banner.hidden = !shown;
-      if (!shown) return;
+      if (shown !== bannerFlagOpen) {
+        bannerFlagOpen = shown;
+        if (shown) document.documentElement.dataset.banner = "open";
+        else delete document.documentElement.dataset.banner;
+      }
+      if (!shown) {
+        delete document.documentElement.dataset.banner;
+        return;
+      }
 
       const hasRegion = view.region !== null && view.region !== "";
       eyebrow.hidden = !hasRegion;

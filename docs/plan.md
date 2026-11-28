@@ -7604,6 +7604,59 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   Motion / 44 px touch audit, `< 500 kB` chunk audit, full Chromium/WebKit e2e,
   and `just ios-smoke` release pass.
 
+### Phase 7: Wave 3 — Grand Unification & Award-Winner Finish (Owner-approved 2026-11-28)
+Closes the cross-track seams discovered after E0 through E19 landed and elevates
+every remaining dimension to ship-ready storybook craft:
+- **Track E20 (Live Cutscene Activation, Climax Choreography & Rich Ink Direction):**
+  Pass `cutscenes: true` in `src/main.ts` for live gameplay (preserving paused
+  harness determinism); author choreographed JSON cutscenes for the Milo
+  Hood-Drop Climax, 3-Tool Enchanted Forest Seal Ritual (reconciling `mist.json`
+  vs `act4_forest.ink`), and all 6 Party Heart-to-Hearts; direct Acts 1 to 4
+  with `# cam:`, `# zoom:`, `# pose:`, and kinetic rich text (`{shake}`,
+  `{wave}`, `{pop}`, `{whisper}`, `{color}`, `{pause}`).
+- **Track E21 (Full Cast Expression Portraits & Milo Pose Sheet, Art Wave D):**
+  Generate 5-expression watercolor bust portraits (`neutral`, `happy`,
+  `worried`, `determined`, `surprised`) for all 6 mini-bosses (Chef Mateo, Mr.
+  Bell, Mr. Pip, Mrs. Flurry, Ms. Coral, Ms. Rowan) and 6 key townsfolk (Coach
+  Ash, Buster, Ranger Fern, Rosie, Grocer Pippin, Scooper Penny); generate
+  Milo's expressive action pose sheet (`sit`, `cheer`, `shock`, `sketch`,
+  `shy_wave` / `hood_drop`).
+- **Track E22 (Cross-Track Gameplay Synergy Wiring):** Wire Dynamic Cozy Weather
+  mechanically into `src/core/fish.ts` (bite bonuses & weather-rare fish),
+  `src/core/garden.ts` (Sunshower `+1 Dew` bonus advertised by the Sky Almanac),
+  and `src/core/battle.ts` (subtle mood resonance); wire E8 Tier 2/3 Tool
+  Upgrades into E5 physical overworld tools (longer lasso reach, wider lantern
+  beam, richer flute wheel); add a live "Garden Ready" pin to the Valley Atlas;
+  verify E6 Charm Pins and Cozy Statuses across E7 multi-foe battles and E18A
+  Boss Encore.
+- **Track E23 (Full-World Multi-Foe Formations, Unique Mini-Boss Phase-2 Checks & Strategy Bestiary):**
+  Expand multi-critter formations across all remaining wild areas (`park`,
+  `hills`, `field`, `island`, `summit`, `mist`, `enchanted`, East Road `lane`,
+  `crossing`, `boardwalk`); give all 5 remaining mini-bosses bespoke Phase-2
+  `signatureCheck` mechanics in `src/core/boss-ai.ts` (`which-one`, `whack`,
+  `spin-snag`, `echo`, `trace`, `peekaboo`); upgrade the Journal Sticker
+  Bestiary with uncalmed silhouettes/region hints and calmed battle tactics and
+  wind-up tells.
+- **Track E24 (3-Slot Storybook Save Bookmarks & Family-Friendly Title Experience):**
+  Upgrade `src/shell/save-storage.ts` and Title Screen from a single destructive
+  slot to 3 Illustrated Storybook Save Bookmarks (auto-migrating legacy
+  `cloverhollow-save` into Slot 1) with area emblem, party mini-portraits,
+  progress crown, and safe copy/delete confirmation across keyboard, gamepad,
+  and `>= 44 px` iOS touch.
+- **Track E25 (Complete 40-Track OST, Dramatic Cutscene Stingers & Organic Footsteps):**
+  Compose bespoke original themes for distinct areas still reusing generic
+  tracks (`bedroom`/`kitchen`, `park`, `field`, `boardwalk`/`trail`, `mist`),
+  add 5 bespoke dramatic cutscene stingers building on Milestone 242 (Dawn
+  Wakeup, Purple Hood Mischief, Party Joined, Forest Seal, Milo Hood-Drop), and
+  upgrade surface footsteps with rich organic / CC0 foley samples from
+  `docs/review-queue.md`.
+- **Track E26 (Meadow Park Playground, East Road Puzzles & `NOTES.md` World Life, Art Wave D):**
+  Fulfill `NOTES.md`'s Meadow Park playground with interactive watercolor props
+  (rideable swing, slide, seesaw with companions); enrich Bubblegum Bay Boat
+  Rental/Gift Stand and Pinecone Pass Souvenir Stand with diegetic props,
+  sandbox digging, and telescope vistas; add 3 spatial micro-puzzles along East
+  Road (`lane`, `crossing`, `boardwalk`).
+
 ## Milestone 175: Tick-Resilient `battle-depth` & `lasso-jukebox` Repair (`kid-lasso-windup`) & Post-PR `#14` Baseline Sync **Status:** ✅ Completed (2026-11-27)
 - Completes tick-resilient replay discovery across the remaining hardcoded
   battle-replay specs (`battle-depth.spec.ts` & `lasso-jukebox.spec.ts`) via

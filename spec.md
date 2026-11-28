@@ -7108,6 +7108,12 @@ trunks keep its two exits.
   emblems (`combo-lullaby`, `combo-lasso`, `combo-juggle`, `combo-harmony`),
   keyed with `tools/art/key-alpha.ts --despill edge --holes` and verified via
   `vision` in `art/review/battle-checks-v2-sheet.jpg`.
+- Approved 2026-11-28 (Wave 3 Grand Unification, Tracks E20 through E26): owner
+  authorized Art Wave D (5-expression watercolor bust portraits for all 6
+  mini-bosses and 6 key townsfolk, Milo's expressive pose sheet, and interactive
+  Meadow Park playground / coastal stand props) plus upgrading single-slot save
+  storage to 3 Illustrated Storybook Save Bookmarks with automatic legacy Slot 1
+  migration.
 - Style bible: `docs/art/style-bible.md`.
 
 ## 13. Out of scope until the owner adds it

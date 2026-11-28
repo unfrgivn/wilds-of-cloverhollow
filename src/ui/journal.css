@@ -1589,20 +1589,29 @@
   background: #f6cf4f;
 }
 .journal-options-play-page .journal-options-list {
-  gap: 4px;
-}
-.journal-options-play-page .journal-opt-row {
-  padding: 3px 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
+.journal-options-play-page .journal-opt-row {
+  padding: 4px 8px;
+  gap: 6px;
+}
+.journal-options-play-page .journal-opt-row-wide {
+  grid-column: 1 / -1;
+}
 .journal-options-play-page .journal-opt-label {
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.15;
 }
 .journal-options-play-page .journal-opt-sub {
   margin-top: 1px;
-  font-size: 10.5px;
-  line-height: 1.15;
+  font-size: 10px;
+  line-height: 1.12;
+}
+.journal-options-play-page .journal-opt-row:not(.journal-opt-row-wide) .journal-opt-toggle {
+  min-width: 48px;
+  padding: 0 8px;
+  font-size: 12px;
 }
 .journal-opt-slider .journal-volume-value {
   min-width: 34px;
@@ -2202,34 +2211,51 @@
   .journal-opt-toggle, .journal-opt-slider { min-width: 54px; padding: 0 9px; font-size: 12px; }
   .journal-options-play-page .journal-options-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
+    gap: 4px;
   }
   .journal-options-play-page .journal-opt-row {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     justify-content: space-between;
-    gap: 3px;
-    padding: 4px 6px;
+    gap: 4px;
+    padding: 2px 5px;
   }
   .journal-options-play-page .journal-opt-label {
-    font-size: 11.5px;
-    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.12;
+    text-align: left;
   }
   .journal-options-play-page .journal-opt-sub {
     display: none;
   }
   .journal-options-play-page .journal-opt-controls {
-    width: 100%;
+    width: auto;
   }
   .journal-options-play-page .journal-opt-toggle {
-    width: 100%;
+    width: auto;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 6px;
-    font-size: 12px;
+    padding: 0 7px;
+    font-size: 11.5px;
   }
-  .journal-controls-card { margin-top: 6px; padding: 4px 7px; }
-  .journal-controls-line { font-size: 10.5px; line-height: 1.25; }
+  .journal-options-play-page .journal-option-text-speed {
+    min-width: 50px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .journal-options-play-page .journal-opt-row-wide {
+    grid-column: 1 / -1;
+    padding: 2px 8px;
+  }
+  .journal-options-play-page .journal-opt-row-wide .journal-opt-label {
+    font-size: 11.5px;
+  }
+  .journal-options-play-page .journal-opt-row-wide .journal-opt-toggle {
+    min-width: 54px;
+    padding: 0 10px;
+  }
+  .journal-controls-card { margin-top: 5px; padding: 3px 7px; }
+  .journal-controls-line { font-size: 10px; line-height: 1.22; }
 }
 
 .journal-treasures-backdrop {

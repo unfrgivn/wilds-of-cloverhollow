@@ -5,6 +5,7 @@ import {
 import type { NpcChatterView } from "../ui/npc-chatter";
 import type { AtmosphereOptions } from "./atmosphere-recipes";
 import type { BattleRenderInfo } from "./battle-view";
+import type { GuidingButterflyRenderInfo } from "./guiding-butterfly";
 import {
   cutsceneCameraPoint, interpolatePoint, smoothFollowCamera, worldToScreen,
 } from "./camera";
@@ -103,6 +104,7 @@ export type GameViewRenderInfo = {
   playground: PlaygroundRenderInfo;
   battle: BattleRenderInfo;
   cutscene: CutsceneRenderInfo | null;
+  wayfinder?: GuidingButterflyRenderInfo | null;
 };
 
 /** Computes the letterboxed viewport rectangle inside the canvas. */

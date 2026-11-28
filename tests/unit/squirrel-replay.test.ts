@@ -38,7 +38,16 @@ describe("squirrel replay", () => {
         if (state.snacks !== before.snacks)
           paid.push({ knot, snacks: state.snacks - before.snacks });
       }
-    expect(areas).toEqual(["clubhouse", "woods", "pass", "trail", "pass", "woods"]);
+    expect(areas).toEqual([
+      "clubhouse",
+      "woods",
+      "pass",
+      "trail",
+      "pass",
+      "trail",
+      "pass",
+      "woods",
+    ]);
     expect(battles).toEqual(["squirrel"]);
     // His tale and his bond (two talks), the flute, and the knothole.
     expect(knots).toEqual(["squirrel_calm", "squirrel_calm", "flute", "oak_knothole"]);

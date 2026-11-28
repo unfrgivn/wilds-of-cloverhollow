@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 286)
+Last updated: 2026-11-28 (Milestone 287)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3404,16 +3404,23 @@ trunks keep its two exits.
   principal (the school hall, by the south lockers, while `principal_out`,
   Milestone 69).
 - Recurring critters, EarthBound style, are an area's `recurring`:
-  `{ after?, dens: { point, radius, kinds, chance?, after? }[] }`. On every
-  arrival (a door, a bus ride, a rest's fade, and the start of a game or
+  `{ after?, until?, dens: { point, radius, kinds, chance?, after? }[] }`. On
+  every arrival (a door, a bus ride, a rest's fade, and the start of a game or
   fixture) each den, in order, draws twice from the state's PRNG: is one out
   (`chance`, default 1), and which of its `kinds`. Every den draws whatever
-  comes out, so an arrival's draws depend only on the content. Until
-  `after` (a `calmed()` fact) is true the area draws nothing and is quiet:
-  the plaza waits for the fountain frog. A den's own `after` keeps that one
-  den quiet alone (Milestone 69), so a new kind can join an area's dens
-  without disturbing what the dens before it roll: the bay's crabs wait for
-  the lifeguard and the pass's penguins for the lodge keeper. The ones out
+  comes out, so an arrival's draws depend only on the content. Until `after` (a
+  `calmed()` fact) is true, or once `until` (a `calmed()` fact) is true, the
+  area draws nothing and stays quiet. A den's own `after` keeps that one den
+  quiet alone (Milestone 69), so a new kind can join an area's dens without
+  disturbing what the dens before it roll. Towns only have early chaos critters
+  before their chaos is cleared and stay safe afterward (`plaza` has no
+  recurring dens and stays safe once `fountain-frog` is calmed; `park` stops at
+  `until: "pup"`; `bay` stops at `until: "bluebird"`; `pass` stops at
+  `until: "hamster"`), while open-world areas outside of towns (`lane`,
+  `crossing`, `boardwalk`, `trail`, `hills`, `woods`, `cavern`) keep respawning
+  recurring critters unconditionally (`cat` also roams `lane`, `crab` roams
+  `boardwalk`, and `hamster` / `penguin` roam `trail` after `hamster` /
+  `lodge-keeper`). The ones out
   this visit are `state.wild`: `{ kind, den, mood, x, y, home?, target,
   pauseTicks, cooldownTicks, facing, moving, notice }`, starting in chaos
   with `notice` 0. Each spawning critter derives a deterministic 32-bit
@@ -3435,13 +3442,17 @@ trunks keep its two exits.
   visit `home` (older saves without `home` fall back to `den.point`),
   returns there on cooldown, and comes after a Fae it has noticed in its
   sight (section 8).
-- The starting roster (owner, 2026-10-07): Cloverhollow's plaza (after the
-  fountain frog) and the park, raccoons, pups, and cats; Bubblegum Bay,
-  frogs and bluebirds, and after its lifeguard, crabs; the Cliffside Trail,
-  bunnies and squirrels; Pinecone Pass, hamsters, and after its lodge keeper,
-  penguins; the Whispering Woods, owls and raccoons. A species the
-  story needs has a den of its own with `chance` 1: the park's pond (pups),
-  the bay's sand (bluebirds), and the pass's clearing (hamsters).
+- The roster across towns (early chaos only) and open-world areas (always
+  respawning): Meadow Park (`until: "pup"`), pups, cats, and raccoons;
+  Bubblegum Bay (`until: "bluebird"`), bluebirds and frogs; Pinecone Pass
+  (`until: "hamster"`), hamsters; Sunberry Lane, bunnies, frogs, pups, and
+  cats; Willowbrook Crossing, frogs, squirrels, and bunnies; Salt-Marsh
+  Boardwalk, bluebirds, crabs, and bunnies; Cliffside Trail, bunnies and
+  squirrels (plus hamsters after `hamster` and penguins after `lodge-keeper`);
+  Clover Hills, lambs, hedgehogs, bunnies, squirrels, and raccoons; Whispering
+  Woods, owls and raccoons; Crystal Cavern, bats and crystal moles. A species
+  the story needs early has a den of its own with `chance` 1: the park's pond
+  (pups), the bay's sand (bluebirds), and the pass's clearing (hamsters).
 - `presentCritters(world, state)` lists every critter out in Fae's area, set
   pieces first, each with a `key` (a set piece's id, or `wild:<den>`) used
   for its Talk target (`critter:<key>`) and its render labels and info.
@@ -3455,7 +3466,7 @@ trunks keep its two exits.
   70 units, drawn behind scenery). The loader
   (`critterErrors`) checks that set pieces are kinds placed once, dens list
   only the other kinds, a species has one sticker and it's in the album,
-  and `after` names a set piece or a species.
+  and `after` / `until` name a set piece or a species.
 
 ### 6.2 Props and area kits (Milestone 32)
 - An area's scenery (everything Fae can walk behind or bump into) is props:

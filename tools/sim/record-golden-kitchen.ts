@@ -61,6 +61,12 @@ play.talk("npc:bus-stop", [0]);
 play.idle(60);
 if (play.state().area !== "pass") throw new Error("the bus didn't go to the pass");
 door("pass", "woods", "woods");
+for (const foe of [...play.state().wild]) {
+  if (foe.mood === "chaos" && Math.hypot(foe.x - 735, foe.y - 548) < 420) {
+    play.meet(foe.kind);
+    play.battle(["run"]);
+  }
+}
 door("woods", "clubhouse", "clubhouse");
 
 // The nuggets in the microwave: a press, held to the box's minute, and let go.

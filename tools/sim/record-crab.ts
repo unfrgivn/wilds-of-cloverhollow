@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 // Records the crab run (Milestone 69): the golden bay link (Sue joins, the
-// bluebird calms), then the picnic calls Ms. Coral out and Fae calms her
-// (which opens the bay's crab den), and re-entering the bay by the plaza
-// road rolls a Snappy Crab on the south beach, which Fae calms and talks to.
+// bluebird calms), then the picnic calls Ms. Coral out and Fae calms her. With
+// Bubblegum Bay safe once its chaos is cleared, Fae steps out onto Salt-Marsh
+// Boardwalk (open world) where Snappy Crabs roam, calms one, and talks to it.
 //
 //   bun tools/sim/record-crab.ts > tests/sim/scripts/new-game/crab.json
 import { readFileSync } from "node:fs";
@@ -30,14 +30,18 @@ if (play.state().critters.lifeguard !== "calm")
   throw new Error("Ms. Coral didn't calm down");
 play.navigate({ x: 120, y: 550 });
 play.leave({ x: -1, y: 0 }, "boardwalk");
-play.navigate({ x: 2430, y: 480 });
-play.leave({ x: 1, y: 0 }, "bay");
+for (let tries = 0; tries < 8 && !play.state().wild.some((c) => c.kind === "crab"); tries += 1) {
+  play.navigate({ x: 2430, y: 480 });
+  play.leave({ x: 1, y: 0 }, "bay");
+  play.navigate({ x: 120, y: 550 });
+  play.leave({ x: -1, y: 0 }, "boardwalk");
+}
 const crab = play.state().wild.find((critter) => critter.kind === "crab");
-if (crab === undefined) throw new Error("no crab rolled at the bay");
+if (crab === undefined) throw new Error("no crab rolled on Salt-Marsh Boardwalk");
 play.meet("crab");
 play.battle(["cast"]);
-play.approach("critter:wild:2");
-play.talk("critter:wild:2");
+play.approach(`critter:wild:${crab.den}`);
+play.talk(`critter:wild:${crab.den}`);
 const end = play.state();
 if (end.critters.lifeguard !== "calm" || !end.stickers.includes("sandy-crab"))
   throw new Error("the crab run did not finish");

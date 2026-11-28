@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { longFlowTimeout, openHarness, readBattle, readState, resetPaused, step } from "./helpers";
+import {
+  longFlowTimeout, openHarness, readBattle, readState, resetPaused, step, walk,
+} from "./helpers";
 
 test.describe.configure({ timeout: longFlowTimeout });
 
@@ -17,12 +19,25 @@ async function openQaFlutePaused(page: Page): Promise<void> {
   await step(page, 2);
 }
 
+async function walkParkToHills(page: Page): Promise<void> {
+  await walk(page, "x", 1300);
+  await walk(page, "y", 390);
+  await page.keyboard.down("ArrowUp");
+  for (let i = 0; i < 40; i += 1) {
+    const state = await readState(page);
+    if (state.area === "hills" && state.transition === null) break;
+    await step(page, 2);
+  }
+  await page.keyboard.up("ArrowUp");
+  expect((await readState(page)).area).toBe("hills");
+}
+
 async function walkNearWildCritter(page: Page, maxDist = 165, minDist = 85): Promise<void> {
   for (let attempt = 0; attempt < 90; attempt += 1) {
     const state = await readState(page);
     if (state.battle !== null) return;
     const target = state.wild.find((w) => w.mood === "chaos" && w.cooldownTicks <= 0);
-    if (target === undefined) throw new Error("no active roaming chaos critter in park");
+    if (target === undefined) throw new Error("no active roaming chaos critter in area");
     const dx = target.x - state.player.x;
     const dy = target.y - state.player.y;
     const dist = Math.hypot(dx, dy);
@@ -58,7 +73,8 @@ test.describe("Milestone 254: Status-Aware Battle Peek & Meter/Status WCAG Parit
       await page.setViewportSize({ width: 1280, height: 720 });
       await openQaFlutePaused(page);
 
-      // Walk into First-Strike range of a roaming chaos critter and press R for Lasso First-Strike.
+      // Cleared Meadow Park is safe; step north into open-world Clover Hills for Lasso.
+      await walkParkToHills(page);
       await walkNearWildCritter(page);
       await tapKey(page, "r");
       await advanceUntilCommand(page);

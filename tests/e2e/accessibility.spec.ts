@@ -231,13 +231,13 @@ test(
     // Click Bubblegum Bay to inspect its sticker progress in the footer.
     await page.locator('.journal-map-land[data-land="bay"]').click();
     await expect(page.locator(".journal-map-detail")).toContainText("Bubblegum Bay");
-    await expect(page.locator(".journal-map-detail")).toContainText("/4 stickers");
+    await expect(page.locator(".journal-map-detail")).toContainText("/3 stickers");
     await expect(page.locator(".journal-book")).toHaveScreenshot("journal-map-routes-1280.png");
 
     // Click Pinecone Pass to inspect its progress.
     await page.locator('.journal-map-land[data-land="pass"]').click();
     await expect(page.locator(".journal-map-detail")).toContainText("Pinecone Pass");
-    await expect(page.locator(".journal-map-detail")).toContainText("/5 stickers");
+    await expect(page.locator(".journal-map-detail")).toContainText("/4 stickers");
   },
 );
 

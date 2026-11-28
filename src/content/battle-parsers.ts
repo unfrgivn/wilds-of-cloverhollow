@@ -13,17 +13,19 @@ export {
   parseTreatBaskets, parseTreats, partyErrors, partyJoinErrors,
 } from "./progression-parsers";
 
-// An area's recurring critters (spec 6): `after` (a calmed() fact) and the
-// dens, each `{ point, radius, kinds, chance?, after? }` with `chance` in
-// (0, 1] and `after` a calmed() fact that keeps that one den quiet.
+// An area's recurring critters (spec 6): `after` / `until` (calmed() facts)
+// and the dens, each `{ point, radius, kinds, chance?, after? }` with `chance`
+// in (0, 1] and `after` a calmed() fact that keeps that one den quiet.
 export function parseRecurring(value: unknown, file: string): Recurring | undefined {
   if (value === undefined) return undefined;
   field(record(value), file, "recurring");
   const after = optionalString(value, "after", file, "recurring.after");
+  const until = optionalString(value, "until", file, "recurring.until");
   const dens = value.dens;
   field(array(dens) && dens.length > 0, file, "recurring.dens");
   return {
     ...(after === undefined ? {} : { after }),
+    ...(until === undefined ? {} : { until }),
     dens: dens.map((den: unknown, index): Den => {
       const name = `recurring.dens.${index}`;
       field(record(den), file, name);
@@ -457,8 +459,8 @@ export function feelingErrors(
 
 // Critter kinds and where they're out (spec 8): every set piece is a kind
 // placed once, dens list only the other kinds, a species has one sticker and
-// it's in the album, and `after` names a calmed() fact (a set piece or a
-// species).
+// it's in the album, and `after` / `until` name a calmed() fact (a set piece
+// or a species).
 export function critterErrors(
   areas: Record<string, Area>,
   critters: Record<string, Critter>,
@@ -493,6 +495,9 @@ export function critterErrors(
     const after = area.recurring?.after;
     if (after !== undefined && !placed.has(after) && !species.has(after))
       errors.push(`${area.id}: recurring.after ${after} is neither a set piece nor a species`);
+    const until = area.recurring?.until;
+    if (until !== undefined && !placed.has(until) && !species.has(until))
+      errors.push(`${area.id}: recurring.until ${until} is neither a set piece nor a species`);
     area.recurring?.dens.forEach((den, index) => {
       for (const kind of den.kinds)
         if (critters[kind] === undefined || placed.has(kind))

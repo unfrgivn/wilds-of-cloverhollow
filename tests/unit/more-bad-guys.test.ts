@@ -39,65 +39,85 @@ const variable = (ink: string, name: string): unknown => inkVariable(story, ink,
 const fresh = createInkState(story, 1);
 
 const bay = world.areas.bay;
+const boardwalk = world.areas.boardwalk;
 const pass = world.areas.pass;
+const trail = world.areas.trail;
 const school = world.areas.school;
-if (bay === undefined || pass === undefined || school === undefined)
-  throw new Error("bay, pass, or school area missing");
+if (
+  bay === undefined ||
+  boardwalk === undefined ||
+  pass === undefined ||
+  trail === undefined ||
+  school === undefined
+)
+  throw new Error("bay, boardwalk, pass, trail, or school area missing");
 
-const bayBase = createState(world, { area: "bay", spawn: "trail", seed: 5 });
-const passBase = createState(world, { area: "pass", spawn: "trail", seed: 5 });
+const trailBase = createState(world, { area: "trail", spawn: "pass", seed: 5 });
 
 describe("a den gated on its own calm fact", () => {
-  it("the bay's crab den draws nothing until the lifeguard is calm", () => {
-    if (bay.recurring === undefined) throw new Error("bay has no dens");
-    expect(bay.recurring.dens.length).toBe(3);
-    expect(bay.recurring.dens[2]?.kinds).toEqual(["crab"]);
-    expect(bay.recurring.dens[2]?.after).toBe("lifeguard");
+  it("keeps crabs in open-world Salt-Marsh Boardwalk while Bubblegum Bay stays safe after bluebird",
+    () => {
+      if (bay.recurring === undefined) throw new Error("bay has no dens");
+      expect(bay.recurring.until).toBe("bluebird");
+      expect(bay.recurring.dens.length).toBe(2);
+      expect(boardwalk.recurring?.until).toBeUndefined();
+      expect(boardwalk.recurring?.dens.some((den) => den.kinds.includes("crab"))).toBe(true);
+    });
 
-    // Gated shut: only the bluebird and frog dens draw, four draws in all,
-    // and no crab is out.
-    const shut = rollWild(world, bayBase, bay);
-    let expected = bayBase;
+  it("the trail's hamster and penguin dens draw nothing until their gates are calm", () => {
+    if (pass.recurring === undefined) throw new Error("pass has no dens");
+    expect(pass.recurring.until).toBe("hamster");
+    expect(pass.recurring.dens.length).toBe(2);
+
+    if (trail.recurring === undefined) throw new Error("trail has no dens");
+    expect(trail.recurring.dens.length).toBe(4);
+    expect(trail.recurring.dens[2]?.kinds).toEqual(["hamster"]);
+    expect(trail.recurring.dens[2]?.after).toBe("hamster");
+    expect(trail.recurring.dens[3]?.kinds).toEqual(["penguin"]);
+    expect(trail.recurring.dens[3]?.after).toBe("lodge-keeper");
+
+    // Gated shut: only the first two bunny/squirrel dens draw (four draws),
+    // and neither hamster nor penguin is out.
+    const shut = rollWild(world, trailBase, trail);
+    let expected = trailBase;
     for (let draw = 0; draw < 4; draw += 1) expected = nextRandom(expected)[1];
     expect(shut.rng).toBe(expected.rng);
-    expect(shut.wild.every((critter) => critter.kind !== "crab")).toBe(true);
+    expect(shut.wild.every((c) => c.kind !== "hamster" && c.kind !== "penguin")).toBe(true);
 
-    // The two dens before it roll exactly what they rolled before the crab
-    // den existed, whatever the gate.
-    const open = rollWild(world,
-      { ...bayBase, critters: { ...bayBase.critters, lifeguard: "calm" } }, bay);
+    // Opening lodge-keeper unlocks the penguin den while preserving the first two dens' rolls.
+    const open = rollWild(
+      world,
+      { ...trailBase, critters: { ...trailBase.critters, "lodge-keeper": "calm" } },
+      trail,
+    );
     const firstTwo = (rolled: ReturnType<typeof rollWild>): string[] =>
       rolled.wild.filter((critter) => critter.den < 2).map((critter) => critter.kind);
     expect(firstTwo(open)).toEqual(firstTwo(shut));
-    // Open: six draws now (a gated den skips none of its own once it's due).
-    let spent = bayBase;
-    for (let draw = 0; draw < 6; draw += 1) spent = nextRandom(spent)[1];
-    // Open: the crab den draws too, six draws in all, and it draws the same
-    // six whatever the rolls before it came out as.
-    expect(open.rng).toBe(spent.rng);
-  });
-
-  it("the pass's penguin den draws nothing until the lodge keeper is calm", () => {
-    if (pass.recurring === undefined) throw new Error("pass has no dens");
-    expect(pass.recurring.dens.length).toBe(3);
-    expect(pass.recurring.dens[2]?.kinds).toEqual(["penguin"]);
-    expect(pass.recurring.dens[2]?.after).toBe("lodge-keeper");
-
-    const shut = rollWild(world, passBase, pass);
-    let expected = passBase;
-    for (let draw = 0; draw < 4; draw += 1) expected = nextRandom(expected)[1];
-    expect(shut.rng).toBe(expected.rng);
-    expect(shut.wild.every((critter) => critter.kind !== "penguin")).toBe(true);
-    const open = rollWild(world,
-      { ...passBase, critters: { ...passBase.critters, "lodge-keeper": "calm" } }, pass);
     expect(open.wild.some((critter) => critter.kind === "penguin")).toBe(true);
+    let spent = trailBase;
+    for (let draw = 0; draw < 6; draw += 1) spent = nextRandom(spent)[1];
+    expect(open.rng).toBe(spent.rng);
+
+    // Opening hamster as well unlocks all four dens (eight draws).
+    const bothOpen = rollWild(
+      world,
+      {
+        ...trailBase,
+        stickers: ["hiker-hamster"],
+        critters: { ...trailBase.critters, "lodge-keeper": "calm" },
+      },
+      trail,
+    );
+    expect(bothOpen.wild.some((critter) => critter.kind === "hamster")).toBe(true);
+    expect(bothOpen.wild.some((critter) => critter.kind === "penguin")).toBe(true);
+    let allSpent = trailBase;
+    for (let draw = 0; draw < 8; draw += 1) allSpent = nextRandom(allSpent)[1];
+    expect(bothOpen.rng).toBe(allSpent.rng);
   });
 
-  it("the dens stay appended last, so the golden replays' draws are a prefix", () => {
-    // The recorded runs' PRNG streams only stay exact if the new dens are the
-    // last in their areas and gated shut for them.
-    expect(bay.recurring?.dens[2]?.after).toBeDefined();
-    expect(pass.recurring?.dens[2]?.after).toBeDefined();
+  it("the gated open-world trail dens stay appended last, so early draws are a prefix", () => {
+    expect(trail.recurring?.dens[2]?.after).toBeDefined();
+    expect(trail.recurring?.dens[3]?.after).toBeDefined();
   });
 });
 

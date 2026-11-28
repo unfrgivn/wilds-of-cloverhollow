@@ -25,9 +25,9 @@
     "note": "At the tree house, with chapter one complete; Bubblegum Bay is next.",
     "fixture": "new-game",
     "run": "new-game/chapter-one.json",
-    "tick": 4600,
+    "tick": 4110,
     "interim": false,
-    "hash": "c796bcd3"
+    "hash": "13dd6b4e"
   },
   {
     "id": "bubblegum-bay",
@@ -35,9 +35,9 @@
     "note": "On the road into Bubblegum Bay, ready to explore the new lands.",
     "fixture": "new-game",
     "run": "new-game/east-road.json",
-    "tick": 8313,
+    "tick": 6859,
     "interim": false,
-    "hash": "855d1fc8"
+    "hash": "a91dd11f"
   },
   {
     "id": "bay-bluebird",
@@ -45,9 +45,9 @@
     "note": "On the bay's sand with Sue in the party and the bluebird calm; the bus up the mountain is next.",
     "fixture": "new-game",
     "run": "new-game/golden-bay.json",
-    "tick": 9413,
+    "tick": 7718,
     "interim": false,
-    "hash": "08667095"
+    "hash": "a49f0f1a"
   },
   {
     "id": "jordan",
@@ -55,9 +55,9 @@
     "note": "At the pass with the whole party: Jordan joined and the hamster handed Fae the blacklight lantern.",
     "fixture": "new-game",
     "run": "new-game/golden-jordan.json",
-    "tick": 10306,
+    "tick": 8408,
     "interim": false,
-    "hash": "4f8cdca0"
+    "hash": "a55d93d5"
   },
   {
     "id": "lantern",
@@ -65,9 +65,9 @@
     "note": "At the pass with the lantern found: its arrow points west, into the pines.",
     "fixture": "new-game",
     "run": "new-game/golden-lantern.json",
-    "tick": 10929,
+    "tick": 9003,
     "interim": false,
-    "hash": "c23d6fab"
+    "hash": "33bcf8a9"
   },
   {
     "id": "woods",
@@ -75,9 +75,9 @@
     "note": "In the woods' clearing with the owl calm and the clubhouse claimed; the arcade is next.",
     "fixture": "new-game",
     "run": "new-game/golden-woods.json",
-    "tick": 11107,
+    "tick": 9286,
     "interim": false,
-    "hash": "5a069502"
+    "hash": "cf03022e"
   },
   {
     "id": "arcade",
@@ -85,9 +85,9 @@
     "note": "In the arcade with Mr. Pip calmed and his sticker won; school is next.",
     "fixture": "new-game",
     "run": "new-game/golden-arcade.json",
-    "tick": 12913,
+    "tick": 10875,
     "interim": false,
-    "hash": "776a865a"
+    "hash": "be819879"
   },
   {
     "id": "lodge",
@@ -95,9 +95,9 @@
     "note": "Inside the pass's lodge with the keeper calmed, the fire lit, and Biscuit home.",
     "fixture": "new-game",
     "run": "new-game/golden-lodge.json",
-    "tick": 11958,
+    "tick": 10037,
     "interim": false,
-    "hash": "38064d6e"
+    "hash": "938fb12e"
   },
   {
     "id": "school",
@@ -105,9 +105,9 @@
     "note": "In the school's east hall after the kid in the purple hood was glimpsed; the gym doors are locked until PE.",
     "fixture": "new-game",
     "run": "new-game/golden-school.json",
-    "tick": 15285,
+    "tick": 13246,
     "interim": false,
-    "hash": "a5d5fe84"
+    "hash": "3f52f51e"
   },
   {
     "id": "clubhouse",
@@ -115,9 +115,9 @@
     "note": "In the clubhouse with the fridge humming and the garden planted, ready to ripen.",
     "fixture": "new-game",
     "run": "new-game/golden-clubhouse.json",
-    "tick": 11705,
+    "tick": 10201,
     "interim": false,
-    "hash": "71209b53"
+    "hash": "01b42e64"
   },
   {
     "id": "gym",
@@ -125,9 +125,9 @@
     "note": "In the gym with Coach Ash's things back and his lasso lent; music class is next.",
     "fixture": "new-game",
     "run": "new-game/golden-gym.json",
-    "tick": 17495,
+    "tick": 15428,
     "interim": false,
-    "hash": "8b3d4b07"
+    "hash": "88a15b1a"
   },
   {
     "id": "music",
@@ -135,9 +135,9 @@
     "note": "In the music room with the class song played and Fae's first flute earned; recess is next.",
     "fixture": "new-game",
     "run": "new-game/golden-music.json",
-    "tick": 19296,
+    "tick": 17221,
     "interim": false,
-    "hash": "32e66164"
+    "hash": "af8da0d6"
   },
   {
     "id": "field",
@@ -145,9 +145,9 @@
     "note": "On the playing field with the squirrel calmed, the stash found, and the footbridge down.",
     "fixture": "new-game",
     "run": "new-game/golden-field.json",
-    "tick": 19877,
+    "tick": 17802,
     "interim": false,
-    "hash": "fff0ad9c"
+    "hash": "bdd07789"
   },
   {
     "id": "squirrel",
@@ -155,9 +155,9 @@
     "note": "In the woods with the Acorn Squirrel a friend, his golden acorn in the chest.",
     "fixture": "new-game",
     "run": "new-game/golden-squirrel.json",
-    "tick": 20606,
+    "tick": 18351,
     "interim": false,
-    "hash": "d84f8db5"
+    "hash": "8fe309f3"
   },
   {
     "id": "flute",
@@ -165,9 +165,9 @@
     "note": "In Meadow Park with the Pond Pup a friend and the old tin fished from the pond.",
     "fixture": "new-game",
     "run": "new-game/golden-flute.json",
-    "tick": 22307,
+    "tick": 21547,
     "interim": false,
-    "hash": "81c7a751"
+    "hash": "fe14523d"
   },
   {
     "id": "lasso",
@@ -175,9 +175,9 @@
     "note": "In the classroom with the kite back to Rosie, the scarf returned, and the treasure dug up.",
     "fixture": "new-game",
     "run": "new-game/golden-lasso.json",
-    "tick": 29708,
+    "tick": 27485,
     "interim": false,
-    "hash": "a3b0e6c0"
+    "hash": "6c25aa31"
   },
   {
     "id": "mist",
@@ -185,9 +185,9 @@
     "note": "At the parted seal with the mist's three stretches open; the Enchanted Forest is next.",
     "fixture": "new-game",
     "run": "new-game/golden-mist.json",
-    "tick": 31047,
+    "tick": 28824,
     "interim": false,
-    "hash": "cbca1a67"
+    "hash": "6ce64e79"
   },
   {
     "id": "kitchen",
@@ -195,9 +195,9 @@
     "note": "In the clubhouse with the nuggets cooked golden and the keepsake chest full.",
     "fixture": "new-game",
     "run": "new-game/golden-kitchen.json",
-    "tick": 31302,
+    "tick": 29098,
     "interim": false,
-    "hash": "e65e1b14"
+    "hash": "ec8b6c2f"
   },
   {
     "id": "forest",
@@ -205,9 +205,9 @@
     "note": "In the forest with the fairies' story told and the hooded kid waiting under the Ancient Tree.",
     "fixture": "new-game",
     "run": "new-game/golden-forest.json",
-    "tick": 31764,
+    "tick": 29541,
     "interim": false,
-    "hash": "a02776fe"
+    "hash": "c6175259"
   },
   {
     "id": "kid",
@@ -215,9 +215,9 @@
     "note": "Under the restored Ancient Tree with the kid revealed as Milo and his story told; the ending is next.",
     "fixture": "new-game",
     "run": "new-game/golden-kid.json",
-    "tick": 32650,
+    "tick": 30377,
     "interim": false,
-    "hash": "fe631096"
+    "hash": "b1005ef3"
   },
   {
     "id": "hills-lookout",

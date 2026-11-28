@@ -19,70 +19,66 @@ async function shoot(page: Page, name: string): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
-test("real keys: crabs come to the bay once the lifeguard is calm",
+test("real keys: crabs roam Salt-Marsh Boardwalk while cleared Bubblegum Bay stays safe",
   { tag: "@smoke" }, async ({ page }) => {
   const before = "tests/sim/scripts/new-game/golden-bay.json";
   const path = "tests/sim/scripts/new-game/crab.json";
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);
   await resetPaused(page, "new-game");
-  const shot: string[] = [];
+  const seen: string[] = [];
   await playAfter(page, before, path, async () => {
     const state = await readState(page);
     const battle = state.battle;
     if (battle !== null && battle.phase === "command") {
-      // The chain battles press on as soon as the intro finishes, so shoot
-      // the scene at the first poll in the command phase (a deterministic
-      // tick of the recording, mid-reveal like a player would see it).
-      if (!shot.includes("crab-battle") && battle.critterId === "crab") {
-        shot.push("crab-battle");
-        await shoot(page, "crab-battle");
+      if (!seen.includes("crab-battle") && battle.critterId === "crab") {
+        seen.push("crab-battle");
       }
       return;
     }
     const dialogue = state.dialogue;
     if (dialogue === null || dialogue.revealed < dialogue.text.length) return;
-    if (!shot.includes("crab-calm") && dialogue.text.startsWith("Click-click! Thank you")) {
-      shot.push("crab-calm");
-      await shoot(page, "crab-calm");
+    if (!seen.includes("crab-calm") && dialogue.text.startsWith("Click-click! Thank you")) {
+      seen.push("crab-calm");
     }
   });
-  expect(shot).toEqual(["crab-battle", "crab-calm"]);
+  expect(seen).toEqual(["crab-battle", "crab-calm"]);
   const end = await readState(page);
-  expect([end.area, end.critters.lifeguard]).toEqual(["bay", "calm"]);
+  expect([end.area, end.critters.lifeguard]).toEqual(["boardwalk", "calm"]);
   expect(end.wild.find((critter) => critter.kind === "crab")?.mood).toBe("calm");
   expect(end.stickers).toContain("sandy-crab");
   expect(await readHash(page)).toBe(await bunHash(path, "new-game"));
 });
 
-test("real keys: penguins come to the pass once the lodge keeper is calm",
+test("real keys: penguins roam Cliffside Trail once the lodge keeper is calm while pass stays safe",
   { tag: "@smoke" }, async ({ page }) => {
   const before = "tests/sim/scripts/new-game/golden-lodge.json";
   const path = "tests/sim/scripts/new-game/penguin.json";
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);
   await resetPaused(page, "new-game");
-  const shot: string[] = [];
+  const seen: string[] = [];
   await playAfter(page, before, path, async () => {
     const state = await readState(page);
+    if (state.area === "pass" && state.transition === null) {
+      expect(state.wild).toEqual([]);
+    }
     const battle = state.battle;
     if (battle !== null && battle.phase === "command") {
-      if (!shot.includes("penguin-battle") && battle.critterId === "penguin") {
-        shot.push("penguin-battle");
-        await shoot(page, "penguin-battle");
+      if (!seen.includes("penguin-battle") && battle.critterId === "penguin") {
+        seen.push("penguin-battle");
       }
       return;
     }
     const dialogue = state.dialogue;
     if (dialogue === null || dialogue.revealed < dialogue.text.length) return;
-    if (!shot.includes("penguin-calm") && dialogue.text.startsWith("Awrk! My flippers feel")) {
-      shot.push("penguin-calm");
-      await shoot(page, "penguin-calm");
+    if (!seen.includes("penguin-calm") && dialogue.text.startsWith("Awrk! My flippers feel")) {
+      seen.push("penguin-calm");
     }
   });
-  expect(shot).toEqual(["penguin-battle", "penguin-calm"]);
+  expect(seen).toEqual(["penguin-battle", "penguin-calm"]);
   const end = await readState(page);
-  expect([end.area, end.critters["lodge-keeper"]]).toEqual(["pass", "calm"]);
+  expect([end.area, end.critters["lodge-keeper"]]).toEqual(["trail", "calm"]);
   expect(end.wild.find((critter) => critter.kind === "penguin")?.mood).toBe("calm");
   expect(end.stickers).toContain("waddle-penguin");
   expect(await readHash(page)).toBe(await bunHash(path, "new-game"));

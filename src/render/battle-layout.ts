@@ -288,7 +288,7 @@ export function computeBattleCheckGeometry(
     const trackWidth = Math.max(128, Math.min(200, 1.65 * fae.height));
     const trackHeight = Math.max(14, Math.min(20, 0.13 * fae.height));
     const x = Math.max(trackWidth / 2 + 24, fae.x);
-    const y = Math.max(131, fae.baseline - 1.52 * fae.height);
+    const y = Math.max(158, fae.baseline - 1.52 * fae.height);
     return {
       kind: "peekaboo",
       x,

@@ -170,14 +170,20 @@ test("real keys: down the dock to Sue, she joins, and casts at the bluebird", as
     .toHaveText(["Soothe", "Recover", "Snack", "Run"]);
   await expect(page).toHaveScreenshot("bay-bluebird-battle.png");
 
-  // Turn 1 is Fae's turn; choose Recover to hand the turn cleanly to Sue.
+  // Turn 1 is Fae's turn; choose Recover (and confirm target in the Ally Target Tray)
+  // to hand the turn cleanly to Sue.
   await hold(page, "ArrowDown", 1);
   await step(page, 1);
   expect((await readBattle(page))?.selected).toBe(1);
   await press(page);
+  if ((await readBattle(page))?.allyTarget !== undefined) await press(page);
   for (let count = 0; count < 40; count += 1) {
     const battle = await readBattle(page);
-    if (battle?.phase === "command" && battle.revealed >= battle.message.length) break;
+    if (
+      battle?.phase === "command" &&
+      battle.allyTarget === undefined &&
+      battle.revealed >= battle.message.length
+    ) break;
     if (battle?.phase === "check" && battle.check !== null) await playBattleCheck(page);
     else await press(page);
   }

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 299)
+Last updated: 2026-11-28 (Milestone 300)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -468,7 +468,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   pure zero-DOM overlay-gate types and classifiers (`QA_HOLD_MS`,
   `OverlayGateState`, `OverlayGateContext`, `ShortcutKeyTarget`,
   `ShortcutKeyEvent`, `PhotoKeyAction`, `photoKeyAction`, `canPhotoMode`,
-  `canPhotoFromJournal`, `canBattlePeek`, `canOverworldSteer`,
+  `canPhotoFromJournal`, `canBattlePeek` (which also guards
+  `state.battle.allyTarget === undefined` so Battle Field Guide Peek closes and
+  cannot toggle over the Ally Target Tray, Milestone 300 / Track E19AX),
+  `canOverworldSteer`,
   `isJournalShortcutActive`, `isOverworldFree`, `isBannerEligible`,
   `matchesClosest`) live in modular `src/shell/overlay-gates.ts` and are
   re-exported identically from `src/shell/input-shortcuts.ts` (Milestone 229 /
@@ -4626,7 +4629,12 @@ trunks keep its two exits.
   (`aria-live="polite"`, `aria-atomic="true"`), every row carries a non-redundant
   VoiceOver `aria-label` (`formatAllyTargetLabel`), and `src/ui/battle-ally-polish.css`
   adds desktop hover lift, `:focus-visible` ring, Safari touch-callout hygiene,
-  and full Reduced Motion parity (Milestone 298). Up/down
+  and full Reduced Motion parity (Milestone 299). `canBattlePeek`
+  (`src/shell/overlay-gates.ts`, Milestone 300 / Track E19AX) guards
+  `state.battle.allyTarget === undefined` so Battle Field Guide Peek closes and
+  cannot overlap the Ally Target Tray, while Milestone 300 also raises Peekaboo's
+  phone clearance floor (`track.y >= 158`) and syncs all post-PR `#52`
+  per-character HP/EN/MP Chromium and WebKit visual baselines. Up/down
   skips disabled targets; Cancel (`X`/Escape) or `Back` returns to the Treat Tray
   (when opened from a treat/snack with treats) or command menu without spending a
   turn; confirm or click/tap picks. Once Fae owns a critter's sticker in her
@@ -5052,8 +5060,11 @@ trunks keep its two exits.
   frog's body. Checks are drawn from the same layout (`battleCheckGeometry`,
   with Wind-Gust Lean clamping `track.y = Math.max(130, fae.baseline - 1.45 *
   fae.height)` in Milestone 256 / Track E19AE so `.battle-lean-puff` dots clear
-  the expanded `ENERGY + MP` meter cleanly on `874×402` phones while leaving
-  desktop unchanged):
+  the expanded `ENERGY + MP` meter cleanly on `874×402` phones and Peekaboo
+  clamping `track.y = Math.max(158, fae.baseline - 1.52 * fae.height)` in
+  Milestone 300 / Track E19AX so `.battle-peekaboo-badge` clears the 3-row
+  `HP + EN + MP` meter cleanly on `874×402` phones while leaving desktop
+  unchanged):
   a ring is centred on the critter's (in a burst, Fae's) body centre with a
   radius of 0.55 times the figure height. A charge meter (1.1 x Fae's height
   tall, max(22 px, 0.18 x her height) wide) stands on the acting friend's

@@ -20,15 +20,21 @@ import {
 } from "../../src/shell/view-models";
 import { parseAtlasJson } from "../../src/ui/atlas";
 import {
+  CORE_EXPRESSION_CAST_IDS,
   cropPortraitFrame,
   EXPRESSION_CAST_IDS,
+  expressionAtlasForCast,
   expressionPortraitSource,
+  isExpressionPortraitAtlas,
   isPortraitExpression,
   parseExpressionTag,
+  PORTRAIT_ATLASES,
   PORTRAIT_EXPRESSIONS,
   PORTRAITS_ATLAS,
+  PORTRAITS_CAST_ATLAS,
   resolveExpressionTag,
   speakerPortraitSource,
+  WAVE_D_EXPRESSION_CAST_IDS,
   type PortraitExpression,
 } from "../../src/ui/portraits";
 import {
@@ -44,20 +50,37 @@ const newGameFixture = content.fixtures["new-game"];
 if (newGameFixture === undefined) throw new Error("Missing new-game fixture");
 
 describe("E3: Art Wave A2 Multi-Expression Portrait Atlas & Fallback", () => {
-  it("ships all 10 core cast x 5 expressions in an optimized <=2048px WebP atlas", () => {
-    const jsonDisk = join(process.cwd(), "public", PORTRAITS_ATLAS);
-    expect(existsSync(jsonDisk)).toBe(true);
-    const atlas = parseAtlasJson(JSON.parse(readFileSync(jsonDisk, "utf8")), PORTRAITS_ATLAS);
-    expect(atlas.meta.image).toBe("portraits.webp");
-    expect(existsSync(join(process.cwd(), "public/assets/portraits/portraits.webp"))).toBe(true);
-    expect(atlas.meta.size?.w).toBeLessThanOrEqual(2048);
-    expect(atlas.meta.size?.h).toBeLessThanOrEqual(2048);
+  it("ships all 22 cast (10 core + 12 Wave D1) x 5 expressions in <=2048px WebP atlases", () => {
+    expect(PORTRAIT_ATLASES).toEqual([PORTRAITS_ATLAS, PORTRAITS_CAST_ATLAS]);
+    expect(CORE_EXPRESSION_CAST_IDS).toHaveLength(10);
+    expect(WAVE_D_EXPRESSION_CAST_IDS).toHaveLength(12);
+    expect(EXPRESSION_CAST_IDS).toHaveLength(22);
+
+    const atlasCache = new Map<string, ReturnType<typeof parseAtlasJson>>();
+    for (const [atlasPath, expectedImage] of [
+      [PORTRAITS_ATLAS, "portraits.webp"],
+      [PORTRAITS_CAST_ATLAS, "portraits-cast.webp"],
+    ] as const) {
+      expect(isExpressionPortraitAtlas(atlasPath)).toBe(true);
+      const jsonDisk = join(process.cwd(), "public", atlasPath);
+      expect(existsSync(jsonDisk)).toBe(true);
+      const atlas = parseAtlasJson(JSON.parse(readFileSync(jsonDisk, "utf8")), atlasPath);
+      expect(atlas.meta.image).toBe(expectedImage);
+      expect(existsSync(join(process.cwd(), "public/assets/portraits", expectedImage))).toBe(true);
+      expect(atlas.meta.size?.w).toBeLessThanOrEqual(2048);
+      expect(atlas.meta.size?.h).toBeLessThanOrEqual(2048);
+      atlasCache.set(atlasPath, atlas);
+    }
 
     for (const castId of EXPRESSION_CAST_IDS) {
+      const atlasPath = expressionAtlasForCast(castId);
+      const atlas = atlasCache.get(atlasPath);
+      expect(atlas, `missing atlas ${atlasPath}`).toBeDefined();
+      if (atlas === undefined) continue;
       for (const expr of PORTRAIT_EXPRESSIONS) {
         const key = `${castId}_${expr}`;
         const frame = atlas.frames[key]?.frame;
-        expect(frame, `missing frame ${key}`).toBeDefined();
+        expect(frame, `missing frame ${key} in ${atlasPath}`).toBeDefined();
         if (frame === undefined) continue;
         expect(frame.w).toBe(200);
         expect(frame.h).toBe(200);
@@ -159,9 +182,9 @@ describe("E3: Art Wave A2 Multi-Expression Portrait Atlas & Fallback", () => {
 
     // NPCs and critters without an expression sheet gracefully fall back to existing sprite crops.
     const fallbackSpeakers = [
-      "Rosie",
+      "Bree",
+      "Toby",
       "Chef Bea",
-      "Ranger Fern",
       "Fountain Frog",
       "Lavender Fairy",
     ];

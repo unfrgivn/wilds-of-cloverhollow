@@ -416,6 +416,30 @@ export function resolveNpcTextureFrame(
   return { animation, mirror, frameName: names[index] ?? names[0] };
 }
 
+export function resolveNpcWalkOrIdleFrame(
+  animations: Record<string, string[]> | undefined,
+  facing: Direction,
+  idleTicks: readonly number[],
+  tick: number,
+  cutsceneMoving: boolean,
+  liveDistance: number,
+): { mirror: boolean; frameName: string | undefined } {
+  if (cutsceneMoving) {
+    const wantedWalk = `walk_${facing}`;
+    const walkMirror = facing === "right" &&
+      animations?.[wantedWalk] === undefined && animations?.walk_left !== undefined;
+    const walkAnim = walkMirror ? "walk_left"
+      : animations?.[wantedWalk] !== undefined ? wantedWalk : undefined;
+    const walkFrames = walkAnim === undefined ? undefined : animations?.[walkAnim];
+    if (walkFrames !== undefined && walkFrames.length > 0) {
+      const idx = Math.floor(liveDistance / (72 / walkFrames.length)) % walkFrames.length;
+      return { mirror: walkMirror, frameName: walkFrames[idx] ?? walkFrames[0] };
+    }
+  }
+  const resolved = resolveNpcTextureFrame(animations, facing, idleTicks, tick);
+  return { mirror: resolved.mirror, frameName: resolved.frameName };
+}
+
 export function computeNpcOverworldHeight(npc: Npc, critter: Critter | undefined): number {
   if (critter !== undefined) return critter.overworldHeight;
   if (npc.id === "oliver" || npc.id.startsWith("fairy-")) return 72;

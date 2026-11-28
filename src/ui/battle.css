@@ -1067,6 +1067,10 @@
   box-shadow: 0 4px 0 var(--sticker-ink);
   transform: translateY(-2px) rotate(-0.8deg);
 }
+.battle-treat-item:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
 .battle-treat-name {
   flex: 1 1 auto;
   min-width: 0;

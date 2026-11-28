@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 290)
+Last updated: 2026-11-28 (Milestone 291)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5853,16 +5853,26 @@ trunks keep its two exits.
       with `"A"` on gamepad.
   - **Die-cut Battle Skill Tray (`src/ui/battle-skills.ts`, `src/ui/battle.css`):**
     replaces `.battle-commands` when `battle.skillMenu` is active, showing a
-    `<ACTOR>'S SKILLS` header tab (`role="listbox"`), one `>= 44 px` option row
-    per learned skill plus `Back`, warm-amber `Attack` / periwinkle `Spell` kind
-    pills (`data-kind`), matching critter feeling icon badges, MP cost or `Free`
-    / `Resting Nt` chips, dashed disabled styling when MP is insufficient or
-    resting, and live `.sticker-subtitle` preview text (`skillTrayPreview`,
-    appending `Needs N MP` or `Resting (Nt)` when disabled, or
-    `Matches <Feeling>!` when answering an active feeling). Width (`266 px` on
-    `< 1000 px` phone viewports, `268 px` on desktop) stays clear of
-    `.sticker-dialogue` (`right: 300 px`), `.battle-energy`, `.battle-calm`, and
-    `.battle-foes` across both `1280×720` and `874×402`.
+    `<ACTOR>'S SKILLS` header tab (`role="listbox"`, `.battle-skill-title` with
+    `aria-live="polite"` and `aria-atomic="true"` matching `.battle-turn-header`
+    and `.battle-treat-title`, Milestone 291 / Track E19AS), one `>= 44 px`
+    option row per learned skill plus `Back` (each carrying a descriptive
+    `aria-label` built by pure `formatSkillOptionLabel(item)` announcing kind,
+    non-redundant cost/detail, feeling match or unavailable reason, and
+    description, or `"Back to battle commands"` on `Back`), warm-amber `Attack`
+    / periwinkle `Spell` kind pills (`data-kind`), matching critter feeling icon
+    badges, MP cost or `Free` / `Resting Nt` chips, dashed disabled styling when
+    MP is insufficient or resting, `:focus-visible` keyboard focus rings on both
+    `.battle-skill-item` and `.battle-treat-item` (`3px solid #6b9e56`,
+    `outline-offset: 2px`), and live `.sticker-subtitle` preview text
+    (`skillTrayPreview`, appending `Needs N MP` or `Resting (Nt)` when disabled,
+    or `Matches <Feeling>!` when answering an active feeling). Command button
+    icons (`commandIcon`) live solely in `src/ui/battle-skills.ts` (dead
+    duplicate `battleCommandIcon` removed from `src/ui/icons.ts` in Milestone
+    291 / Track E19AS). Width (`266 px` on `< 1000 px` phone viewports,
+    `268 px` on desktop) stays clear of `.sticker-dialogue` (`right: 300 px`),
+    `.battle-energy`, `.battle-calm`, and `.battle-foes` across both `1280×720`
+    and `874×402`.
 
 ### 8.2 Arcade games (Milestones 44 to 46, and 59) and the clubhouse microwave (52)
 - The claw machine, skee-ball, Boop-a-Mole, and Comet Cruise, once Mr. Pip
@@ -6547,12 +6557,15 @@ trunks keep its two exits.
 - Experience is saved as XP for Fae and each party member. A member's level is
   read from `content/levels.json` (cap 99), and the journal presents level, XP
  progress, Power, Magic, Life (5 at level 1, +1 every 3 levels), and Guard;
- friends show their Power and Magic command stats. Each `.journal-member` card
- also displays `.journal-member-skills` chips (`src/ui/journal.ts`,
- `src/ui/journal.css`) listing every learned Attack and Spell
- (`.journal-skill-chip`, tinted by `data-skill-kind` with `· N MP` on spells)
- plus a dashed `.journal-skill-next` teaser (`Next Lv N: <Skill>`) whenever a
- higher-level skill remains locked.
+  friends show their Power and Magic command stats. Each `.journal-member` card
+  also displays `.journal-member-skills` chips (`src/ui/journal.ts`,
+  `src/ui/journal-skills.ts`, `src/ui/journal.css`, exposed as `role="list"`
+  with `aria-label="Learned skills"` and `role="listitem"` chips, Milestone 291
+  / Track E19AS) listing every learned Attack and Spell (`.journal-skill-chip`,
+  tinted by `data-skill-kind` with `· N MP` on spells) plus a dashed
+  `.journal-skill-next` teaser (`Next Lv N: <Skill>`, with `aria-label`
+  `"Next <kind> unlocks at Level N: <Skill>"`) whenever a higher-level skill
+  remains locked.
 - The Milestone 66 balance route is deliberately careful rather than a grind:
   Fae calms each recurring critter that chases her once per visit on the story
   route. The headless balance check requires ordinary area critters to be within

@@ -98,6 +98,33 @@ export function commandIcon(commandId: string): SVGSVGElement {
   return icon(commandIconMarkup[commandId] ?? fallbackCommandMarkup, "battle-command-icon");
 }
 
+/** Screen-reader label for a Battle Skill Tray option button (`Attack` / `Spell` / `Back`). */
+export function formatSkillOptionLabel(item: BattleSkillItem): string {
+  if (item.id === "back") return "Back to battle commands";
+  const kindLabel = item.kind === "spell" ? "Spell" : "Attack";
+  const detail = item.detail.trim();
+  const reason = item.disabled ? (item.disabledReason ?? "Not ready") : null;
+  const normalizedReason = reason?.toLowerCase().replace(/[()]/g, "") ?? "";
+  const normalizedDetail = detail.toLowerCase().replace(/[()]/g, "");
+  const showDetail = detail.length > 0 &&
+    (reason === null || !normalizedReason.includes(normalizedDetail));
+  const head = showDetail
+    ? `${item.label}, ${kindLabel}, ${detail}`
+    : `${item.label}, ${kindLabel}`;
+  const description = item.description.trim();
+  let status: string;
+  if (reason !== null) {
+    status = description.length > 0
+      ? `Unavailable: ${reason}. ${description}`
+      : `Unavailable: ${reason}.`;
+  } else if (item.feeling !== null) {
+    status = description.length > 0 ? `Matches feeling! ${description}` : "Matches feeling!";
+  } else {
+    status = description;
+  }
+  return status.length > 0 ? `${head} — ${status}` : head;
+}
+
 /** Concise preview line shown under the battle prompt for the highlighted skill tray row. */
 export function skillTrayPreview(item: BattleSkillItem, feelingLabel: string | null): string {
   if (item.id === "back") return "Return to the main battle menu.";
@@ -130,6 +157,8 @@ export function createSkillTray(
   tray.setAttribute("aria-label", "Character skills");
   tray.hidden = true;
   const title = element("div", "battle-skill-title");
+  title.setAttribute("aria-live", "polite");
+  title.setAttribute("aria-atomic", "true");
   title.textContent = "SKILLS & SPELLS";
   const list = element("div", "battle-skill-list");
   tray.append(title, list);
@@ -183,6 +212,7 @@ export function createSkillTray(
         setAttribute(entry.button, "data-skill-kind", kindKey);
         setAttribute(entry.button, "aria-selected", String(index === view.selected));
         setAttribute(entry.button, "aria-disabled", String(item.disabled));
+        setAttribute(entry.button, "aria-label", formatSkillOptionLabel(item));
         entry.button.classList.toggle("is-back", isBack);
         entry.button.classList.toggle("is-disabled", item.disabled);
         entry.button.classList.toggle(

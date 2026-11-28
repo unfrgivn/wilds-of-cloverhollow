@@ -99,7 +99,9 @@ describe("e28 wayfinder — geometry, area graph, and BFS routing", () => {
     const freshEdges = areaWayfinderEdges(world, freshPlaza, "plaza");
     const freshTargets = freshEdges.map((edge) => edge.to);
 
-    expect(freshTargets).toEqual(["kitchen", "park", "school", "cafe", "market", "parlor"]);
+    expect(freshTargets).toEqual([
+      "kitchen", "park", "school", "cafe", "market", "parlor", "playground",
+    ]);
     expect(freshTargets).not.toContain("lane");
     expect(freshTargets).not.toContain("arcade");
     expect(freshTargets).not.toContain("bay");
@@ -120,6 +122,7 @@ describe("e28 wayfinder — geometry, area graph, and BFS routing", () => {
       "cafe",
       "market",
       "parlor",
+      "playground",
     ]);
   });
 
@@ -744,9 +747,9 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
     expect(unreachableRes.maddieHint.toLowerCase()).not.toContain("milo");
   });
 
-  it("connects all 35 playable areas to and from plaza when story flags and transit unlock", () => {
+  it("connects all 36 playable areas to and from plaza when story flags and transit unlock", () => {
     const playableAreas = Object.keys(world.areas).filter((id) => id !== "harness");
-    expect(playableAreas).toHaveLength(35);
+    expect(playableAreas).toHaveLength(36);
 
     const fullyUnlocked = makeState({
       area: "plaza",

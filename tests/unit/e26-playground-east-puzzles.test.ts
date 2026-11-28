@@ -90,14 +90,14 @@ function walkTicks(state: State, move: Point, ticks: number): State {
   return current;
 }
 
-describe("Track E26 — Meadow Park Playground & World-Life Mechanics", () => {
+describe("Track E26 — Cloverhollow Playground & World-Life Mechanics", () => {
   it("mounts the rideable swing set, pumps higher with chimes, cheers party, and dismounts", () => {
-    const park = areaFor("park");
-    const swing = park.playground?.find((item) => item.id === "park-swing");
+    const playground = areaFor("playground");
+    const swing = playground.playground?.find((item) => item.id === "park-swing");
     expect(swing?.kind).toBe("swing");
     if (swing === undefined) return;
 
-    const start = makeState("park", "plaza-path", {
+    const start = makeState("playground", "plaza-path", {
       player: { x: swing.x, y: swing.y + 34 },
       facing: "up",
       party: ["maddie", "sue"],
@@ -130,7 +130,7 @@ describe("Track E26 — Meadow Park Playground & World-Life Mechanics", () => {
     }
 
     // Verify Fae & cheering party render overrides.
-    const overrides = computePlaygroundEntityOverrides(park, s, false);
+    const overrides = computePlaygroundEntityOverrides(playground, s, false);
     expect(overrides?.fae?.pose).toBe("sit");
     expect(overrides?.party.get("maddie")?.pose).toBe("cheer");
     expect(overrides?.party.get("sue")?.pose).toBe("cheer");
@@ -142,16 +142,16 @@ describe("Track E26 — Meadow Park Playground & World-Life Mechanics", () => {
     }
     const dismounted = step(world, coasted, press({ cancel: true })).state;
     expect(dismounted.playground).toBeUndefined();
-    expect(pointInPolygon(dismounted.player, park.walkable)).toBe(true);
+    expect(pointInPolygon(dismounted.player, playground.walkable)).toBe(true);
   });
 
   it("rides the coral park slide through climb, crest, swoosh, and landing burst", () => {
-    const park = areaFor("park");
-    const slide = park.playground?.find((item) => item.id === "park-slide");
+    const playground = areaFor("playground");
+    const slide = playground.playground?.find((item) => item.id === "park-slide");
     expect(slide?.kind).toBe("slide");
     if (slide === undefined) return;
 
-    let state = makeState("park", "plaza-path", {
+    let state = makeState("playground", "plaza-path", {
       player: { x: slide.x - 24, y: slide.y + 12 },
       facing: "right",
     });
@@ -174,17 +174,17 @@ describe("Track E26 — Meadow Park Playground & World-Life Mechanics", () => {
     expect([...phases]).toEqual(expect.arrayContaining(["climb", "crest", "swoosh", "land"]));
     expect(allCues).toContain("lasso-twirl");
     expect(allCues).toContain("chime-yellow");
-    expect(pointInPolygon(state.player, park.walkable)).toBe(true);
+    expect(pointInPolygon(state.player, playground.walkable)).toBe(true);
   });
 
   it("auto-boards companion seesaw on step-on with Maddie/Sue/Jordan and teeter-totters", () => {
-    const park = areaFor("park");
-    const seesaw = park.playground?.find((item) => item.id === "park-seesaw");
+    const playground = areaFor("playground");
+    const seesaw = playground.playground?.find((item) => item.id === "park-seesaw");
     expect(seesaw?.kind).toBe("seesaw");
     if (seesaw === undefined) return;
 
     // Step right onto the left seat end -> auto-boards with Maddie!
-    let state = makeState("park", "plaza-path", {
+    let state = makeState("playground", "plaza-path", {
       player: { x: seesaw.x - SEESAW_SEAT_OFFSET_X - 24, y: seesaw.y },
       facing: "right",
       party: ["maddie", "sue", "jordan"],
@@ -221,6 +221,29 @@ describe("Track E26 — Meadow Park Playground & World-Life Mechanics", () => {
     const after = step(world, state, press({ cancel: true })).state;
     expect(after.playground?.active).toBeUndefined();
     expect(after.player.y).toBeGreaterThan(seesaw.y + 24);
+  });
+
+  it("keeps Meadow Park uncluttered and connects Town Square bidirectionally to Playground", () => {
+    const park = areaFor("park");
+    const plaza = areaFor("plaza");
+    const playground = areaFor("playground");
+
+    expect(park.playground ?? []).toEqual([]);
+    expect((playground.playground ?? []).map((item) => item.id).sort()).toEqual([
+      "park-sandbox",
+      "park-seesaw",
+      "park-slide",
+      "park-swing",
+    ]);
+    expect(playground.critters).toEqual([]);
+    expect(playground.recurring).toBeUndefined();
+
+    const toPlayground = plaza.triggers.find((trigger) => trigger.id === "playground-path");
+    const toPlaza = playground.triggers.find((trigger) => trigger.id === "plaza-path");
+    expect(toPlayground?.target).toEqual({ area: "playground", spawn: "plaza-path" });
+    expect(toPlaza?.target).toEqual({ area: "plaza", spawn: "playground-path" });
+    expect(plaza.spawns["playground-path"]).toBeDefined();
+    expect(playground.spawns["plaza-path"]).toBeDefined();
   });
 
   it("digs deterministic seeded sandbox treasures and peeks through Bay & Pass binoculars", () => {
@@ -376,7 +399,9 @@ describe("Track E26 — World Integrity & Art Wave D3 Artifacts", () => {
     expect(
       areaConnectionErrors(world.areas, world.tunables, world.critters, world.party),
     ).toEqual([]);
-    const touched = ["park", "bay", "pass", "lane", "crossing", "boardwalk"] as const;
+    const touched = [
+      "plaza", "park", "playground", "bay", "pass", "lane", "crossing", "boardwalk",
+    ] as const;
     for (const id of touched) {
       const area = areaFor(id);
       expect(propBlockerErrors(area), `${id} propBlockerErrors`).toEqual([]);

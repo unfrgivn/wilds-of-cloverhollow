@@ -31,10 +31,11 @@ import { importErrors, stripComments, stripStringLiterals } from "../../tools/pu
 describe("Milestone 183: Dynamic Cozy Weather Engine & Valley Sky Almanac (Track E17)", () => {
   const { world } = loadContent();
 
-  it("maps all 35 playable areas plus harness accurately and keeps interiors sheltered", () => {
+  it("maps all 36 playable areas plus harness accurately and keeps interiors sheltered", () => {
     const expectedBiomes: Record<string, WeatherBiome> = {
       plaza: "town",
       park: "town",
+      playground: "town",
       field: "town",
       lane: "town",
       crossing: "town",
@@ -72,7 +73,7 @@ describe("Milestone 183: Dynamic Cozy Weather Engine & Valley Sky Almanac (Track
 
     const playableIds = Object.keys(world.areas).filter((id) => id !== "harness").sort();
     expect(playableIds).toEqual(Object.keys(expectedBiomes).sort());
-    expect(playableIds).toHaveLength(35);
+    expect(playableIds).toHaveLength(36);
 
     for (const [areaId, biome] of Object.entries(expectedBiomes)) {
       expect(weatherBiomeForArea(areaId), areaId).toBe(biome);

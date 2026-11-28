@@ -77,16 +77,16 @@ async function tapKey(page: Page, key: string, waitAfter = 2): Promise<void> {
   if (waitAfter > 0) await step(page, waitAfter);
 }
 
-test("@smoke Meadow Park playground: swing, companion seesaw, slide & sandbox", async ({
+test("@smoke Cloverhollow Playground: swing, companion seesaw, slide & sandbox", async ({
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);
-  await resetPaused(page, "park");
+  await resetPaused(page, "playground");
 
-  // 1. Walk with real arrow keys to the Meadow Park swing set at (675, 608).
-  await walkTo(page, 560, 760);
-  await walkTo(page, 675, 632);
+  // 1. Walk with real arrow keys to the Cloverhollow Playground swing set at (535, 445).
+  await walkTo(page, 620, 620);
+  await walkTo(page, 535, 472);
   const swingPrompt = (await renderInfo(page)).prompt;
   expect(swingPrompt.visible).toBe(true);
   expect(swingPrompt.label).toBe("SWING");
@@ -110,8 +110,8 @@ test("@smoke Meadow Park playground: swing, companion seesaw, slide & sandbox", 
   await tapKey(page, "x", 4);
   expect((await renderInfo(page)).playground.activeKind).toBeNull();
 
-  // 2. Step directly onto the left end of the Meadow Park seesaw at (811, 558) to auto-board!
-  await walkTo(page, 774, 558);
+  // 2. Step directly onto the left end of the Cloverhollow Playground seesaw at (936, 440)!
+  await walkTo(page, 898, 440);
   await page.keyboard.down("ArrowRight");
   await step(page, 18);
   await page.keyboard.up("ArrowRight");
@@ -131,18 +131,52 @@ test("@smoke Meadow Park playground: swing, companion seesaw, slide & sandbox", 
   await tapKey(page, "x", 4);
   expect((await renderInfo(page)).playground.activeKind).toBeNull();
 
-  // 3. Walk to the sunny coral park slide at (525, 738) and swoosh down!
-  await walkTo(page, 525, 762);
+  // 3. Walk to the sunny coral slide at (470, 635) and swoosh down!
+  await walkTo(page, 470, 660);
   expect((await renderInfo(page)).prompt.label).toBe("SLIDE");
   await tapKey(page, "z", 64);
   expect((await renderInfo(page)).playground.activeKind).toBeNull();
 
-  // 4. Walk to the cozy Meadow Park sandbox at (664, 686) and dig for a shiny shell!
-  await walkTo(page, 664, 712);
+  // 4. Walk to the cozy sandbox at (1015, 635) and dig for a shiny shell!
+  await walkTo(page, 1015, 662);
   const coinsBefore = (await readState(page)).coins;
   expect((await renderInfo(page)).prompt.label).toBe("DIG");
   await tapKey(page, "z", 40);
   expect((await readState(page)).coins).toBeGreaterThan(coinsBefore);
+});
+
+test("@smoke Town Square NW path behind Fae's house walks into Playground and back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openHarness(page);
+  await resetPaused(page, "plaza");
+
+  // Walk with real arrow keys across the plaza to the cobblestone gap behind Fae's house.
+  await walkWaypoints(page, [
+    [1160, 445],
+    [975, 445],
+    [965, 400],
+    [535, 400],
+    [478, 335],
+    [478, 255],
+  ]);
+  await crossDoor(page);
+
+  const arrived = await readState(page);
+  expect(arrived.area).toBe("playground");
+  expect(arrived.player.x).toBeCloseTo(750, 0);
+  expect(arrived.player.y).toBeCloseTo(880, 0);
+  expect((await renderInfo(page)).playground.propCount).toBe(4);
+
+  // Walk south down the cobblestone path back into Town Square.
+  await walkWaypoints(page, [[750, 975]]);
+  await crossDoor(page);
+
+  const returned = await readState(page);
+  expect(returned.area).toBe("plaza");
+  expect(returned.player.x).toBeCloseTo(545, 0);
+  expect(returned.player.y).toBeCloseTo(425, 0);
 });
 
 test("Bubblegum Bay & Pinecone Pass diegetic stands, beach sandbox & vista binoculars", async ({

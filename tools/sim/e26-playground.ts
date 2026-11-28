@@ -25,15 +25,15 @@ function assertInside(state: State, label: string): void {
 }
 
 function runPlaygroundJourney(): State {
-  const park = world.areas.park!;
-  const swing = park.playground!.find((p) => p.id === "park-swing")!;
-  const seesaw = park.playground!.find((p) => p.id === "park-seesaw")!;
-  const slide = park.playground!.find((p) => p.id === "park-slide")!;
-  const sandbox = park.playground!.find((p) => p.id === "park-sandbox")!;
+  const playground = world.areas.playground!;
+  const swing = playground.playground!.find((p) => p.id === "park-swing")!;
+  const seesaw = playground.playground!.find((p) => p.id === "park-seesaw")!;
+  const slide = playground.playground!.find((p) => p.id === "park-slide")!;
+  const sandbox = playground.playground!.find((p) => p.id === "park-sandbox")!;
 
   let state: State = {
     ...createState(world, {
-      area: "park", spawn: "plaza-path", seed: 26, party: ["maddie", "sue"],
+      area: "playground", spawn: "plaza-path", seed: 26, party: ["maddie", "sue"],
     }),
     player: { x: swing.x, y: swing.y + 30 },
     facing: "up",

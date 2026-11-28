@@ -150,16 +150,16 @@ describe("Milestone 269: Playground Haptics, Tab Titles, Seal Scoring & Bookmark
 
   it("formats dynamic browser tab titles for all 5 Living Playground activities", () => {
     const flags = { titleOpen: false, creditsOpen: false };
-    const parkBase: State = { ...baseState, area: "park" };
-    expect(formatDocumentTitle(content.world, parkBase, flags)).toBe(
-      "Meadow Park · Wilds of Cloverhollow",
+    const playgroundBase: State = { ...baseState, area: "playground" };
+    expect(formatDocumentTitle(content.world, playgroundBase, flags)).toBe(
+      "Cloverhollow Playground · Wilds of Cloverhollow",
     );
 
     const expected: readonly [PlaygroundActivity["kind"], string, string][] = [
-      ["swing", "park", "Swinging · Meadow Park · Wilds of Cloverhollow"],
-      ["slide", "park", "Sliding · Meadow Park · Wilds of Cloverhollow"],
-      ["seesaw", "park", "Seesaw · Meadow Park · Wilds of Cloverhollow"],
-      ["sandbox", "park", "Sandbox Dig · Meadow Park · Wilds of Cloverhollow"],
+      ["swing", "playground", "Swinging · Cloverhollow Playground · Wilds of Cloverhollow"],
+      ["slide", "playground", "Sliding · Cloverhollow Playground · Wilds of Cloverhollow"],
+      ["seesaw", "playground", "Seesaw · Cloverhollow Playground · Wilds of Cloverhollow"],
+      ["sandbox", "playground", "Sandbox Dig · Cloverhollow Playground · Wilds of Cloverhollow"],
       ["binoculars", "bay", "Scenic Vista · Bubblegum Bay · Wilds of Cloverhollow"],
     ];
     for (const [kind, area, title] of expected) {
@@ -183,14 +183,14 @@ describe("Milestone 269: Playground Haptics, Tab Titles, Seal Scoring & Bookmark
 
     // Higher-priority modes (title, photo mode, cutscene) still take precedence over playground.
     const swingState: State = {
-      ...parkBase,
+      ...playgroundBase,
       playground: { active: makeActivity("swing") },
     };
     expect(formatDocumentTitle(content.world, swingState, { ...flags, titleOpen: true })).toBe(
       "Wilds of Cloverhollow",
     );
     expect(formatDocumentTitle(content.world, swingState, { ...flags, photoMode: true })).toBe(
-      "Photo Mode · Meadow Park · Wilds of Cloverhollow",
+      "Photo Mode · Cloverhollow Playground · Wilds of Cloverhollow",
     );
     expect(
       formatDocumentTitle(
@@ -198,7 +198,7 @@ describe("Milestone 269: Playground Haptics, Tab Titles, Seal Scoring & Bookmark
         { ...swingState, cutscene: makeCutscene("plaza-hood-sighting") },
         flags,
       ),
-    ).toBe("Story Scene · Meadow Park · Wilds of Cloverhollow");
+    ).toBe("Story Scene · Cloverhollow Playground · Wilds of Cloverhollow");
   });
 
   it("maps all Save Bookmarks dialog interactions via saveBookmarkFeedbackEffect", () => {

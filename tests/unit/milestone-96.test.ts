@@ -152,6 +152,7 @@ describe("Milestone 96: 8-Keepsake Showcase, 9 Resting Areas & core/battle Extra
       "park",
       "parlor",
       "pass",
+      "playground",
       "plaza",
       "rosie-cottage",
       "sanctuary",

@@ -3,6 +3,7 @@ import bedroomData from "../../content/areas/bedroom.json";
 import plazaData from "../../content/areas/plaza.json";
 import kitchenData from "../../content/areas/kitchen.json";
 import parkData from "../../content/areas/park.json";
+import playgroundData from "../../content/areas/playground.json";
 import schoolData from "../../content/areas/school.json";
 import classroomData from "../../content/areas/classroom.json";
 import gymData from "../../content/areas/gym.json";
@@ -57,6 +58,7 @@ import bedroomSurfaceData from "../../content/surfaces/bedroom.json";
 import plazaSurfaceData from "../../content/surfaces/plaza.json";
 import kitchenSurfaceData from "../../content/surfaces/kitchen.json";
 import parkSurfaceData from "../../content/surfaces/park.json";
+import playgroundSurfaceData from "../../content/surfaces/playground.json";
 import schoolSurfaceData from "../../content/surfaces/school.json";
 import classroomSurfaceData from "../../content/surfaces/classroom.json";
 import gymSurfaceData from "../../content/surfaces/gym.json";
@@ -96,6 +98,7 @@ import classroomPropsData from "../../content/props/classroom.json";
 import gymPropsData from "../../content/props/gym.json";
 import arcadePropsData from "../../content/props/arcade.json";
 import parkPropsData from "../../content/props/park.json";
+import playgroundPropsData from "../../content/props/playground.json";
 import bayPropsData from "../../content/props/bay.json";
 import passPropsData from "../../content/props/pass.json";
 import trailPropsData from "../../content/props/trail.json";
@@ -112,6 +115,7 @@ import harnessFixtureData from "../../content/fixtures/harness.json";
 import plazaFixtureData from "../../content/fixtures/plaza.json";
 import plazaPartyFixtureData from "../../content/fixtures/plaza-party.json";
 import parkFixtureData from "../../content/fixtures/park.json";
+import playgroundFixtureData from "../../content/fixtures/playground.json";
 import schoolFixtureData from "../../content/fixtures/school.json";
 import bayFixtureData from "../../content/fixtures/bay.json";
 import passFixtureData from "../../content/fixtures/pass.json";
@@ -320,6 +324,7 @@ export function loadContent(options?: {
   const plaza = loadArea(plazaData, plazaPropsData, "plaza");
   const kitchen = loadArea(kitchenData, kitchenPropsData, "kitchen");
   const park = loadArea(parkData, parkPropsData, "park");
+  const playground = loadArea(playgroundData, playgroundPropsData, "playground");
   const school = loadArea(schoolData, schoolPropsData, "school");
   const classroom = loadArea(classroomData, classroomPropsData, "classroom");
   const gym = loadArea(gymData, gymPropsData, "gym");
@@ -416,6 +421,7 @@ export function loadContent(options?: {
     plaza: loadFixture(plazaFixtureData, "plaza"),
     "plaza-party": loadFixture(plazaPartyFixtureData, "plaza-party"),
     park: loadFixture(parkFixtureData, "park"),
+    playground: loadFixture(playgroundFixtureData, "playground"),
     school: loadFixture(schoolFixtureData, "school"),
     bay: loadFixture(bayFixtureData, "bay"),
     pass: loadFixture(passFixtureData, "pass"),
@@ -457,67 +463,30 @@ export function loadContent(options?: {
       if (party[id] === undefined)
         throw new Error(`content/fixtures/${name}.json: unknown party member ${id}`);
   const areas = {
-    [harness.id]: harness,
-    [bedroom.id]: bedroom,
-    [plaza.id]: plaza,
-    [kitchen.id]: kitchen,
-    [park.id]: park,
-    [school.id]: school,
-    [classroom.id]: classroom,
-    [gym.id]: gym,
-    [bay.id]: bay,
-    [pass.id]: pass,
-    [trail.id]: trail,
-    [woods.id]: woods,
-    [arcade.id]: arcade,
-    [eastHall.id]: eastHall,
-    [music.id]: music,
-    [playingField.id]: playingField,
-    [clubhouse.id]: clubhouse,
-    [lodge.id]: lodge,
-    [artRoom.id]: artRoom,
-    [mist.id]: mist,
-    [enchanted.id]: enchanted,
-    [hills.id]: hills,
-    [sanctuary.id]: sanctuary,
-    [cavern.id]: cavern,
-    [cafe.id]: cafe,
-    [market.id]: market,
-    [parlor.id]: parlor,
-    [sueCottage.id]: sueCottage,
-    [jordanCabin.id]: jordanCabin,
-    [miloHouse.id]: miloHouse,
-    [rosieCottage.id]: rosieCottage,
-    [summit.id]: summit,
-    [island.id]: island,
-    [lane.id]: lane,
-    [crossing.id]: crossing,
-    [boardwalk.id]: boardwalk,
+    [harness.id]: harness, [bedroom.id]: bedroom, [plaza.id]: plaza, [kitchen.id]: kitchen,
+    [park.id]: park, [playground.id]: playground, [school.id]: school, [classroom.id]: classroom,
+    [gym.id]: gym, [bay.id]: bay, [pass.id]: pass, [trail.id]: trail, [woods.id]: woods,
+    [arcade.id]: arcade, [eastHall.id]: eastHall, [music.id]: music,
+    [playingField.id]: playingField, [clubhouse.id]: clubhouse, [lodge.id]: lodge,
+    [artRoom.id]: artRoom, [mist.id]: mist, [enchanted.id]: enchanted, [hills.id]: hills,
+    [sanctuary.id]: sanctuary, [cavern.id]: cavern, [cafe.id]: cafe, [market.id]: market,
+    [parlor.id]: parlor, [sueCottage.id]: sueCottage, [jordanCabin.id]: jordanCabin,
+    [miloHouse.id]: miloHouse, [rosieCottage.id]: rosieCottage, [summit.id]: summit,
+    [island.id]: island, [lane.id]: lane, [crossing.id]: crossing, [boardwalk.id]: boardwalk,
   };
   const surfaceData: Record<string, unknown> = {
     harness: harnessSurfaceData, bedroom: bedroomSurfaceData, plaza: plazaSurfaceData,
-    kitchen: kitchenSurfaceData, park: parkSurfaceData, school: schoolSurfaceData,
-    classroom: classroomSurfaceData, gym: gymSurfaceData, bay: baySurfaceData,
-    pass: passSurfaceData, trail: trailSurfaceData, woods: woodsSurfaceData,
+    kitchen: kitchenSurfaceData, park: parkSurfaceData, playground: playgroundSurfaceData,
+    school: schoolSurfaceData, classroom: classroomSurfaceData, gym: gymSurfaceData,
+    bay: baySurfaceData, pass: passSurfaceData, trail: trailSurfaceData, woods: woodsSurfaceData,
     arcade: arcadeSurfaceData, "east-hall": eastHallSurfaceData, music: musicSurfaceData,
     field: fieldSurfaceData, clubhouse: clubhouseSurfaceData, lodge: lodgeSurfaceData,
-    mist: mistSurfaceData,
-    enchanted: enchantedSurfaceData,
-    hills: hillsSurfaceData,
-    sanctuary: sanctuarySurfaceData,
-    cavern: cavernSurfaceData,
-    cafe: cafeSurfaceData,
-    market: marketSurfaceData,
-    parlor: parlorSurfaceData,
-    "sue-cottage": sueCottageSurfaceData,
-    "jordan-cabin": jordanCabinSurfaceData,
-    "milo-house": miloHouseSurfaceData,
-    "rosie-cottage": rosieCottageSurfaceData,
-    summit: summitSurfaceData,
-    island: islandSurfaceData,
-    lane: laneSurfaceData,
-    crossing: crossingSurfaceData,
-    boardwalk: boardwalkSurfaceData,
+    mist: mistSurfaceData, enchanted: enchantedSurfaceData, hills: hillsSurfaceData,
+    sanctuary: sanctuarySurfaceData, cavern: cavernSurfaceData, cafe: cafeSurfaceData,
+    market: marketSurfaceData, parlor: parlorSurfaceData, "sue-cottage": sueCottageSurfaceData,
+    "jordan-cabin": jordanCabinSurfaceData, "milo-house": miloHouseSurfaceData,
+    "rosie-cottage": rosieCottageSurfaceData, summit: summitSurfaceData, island: islandSurfaceData,
+    lane: laneSurfaceData, crossing: crossingSurfaceData, boardwalk: boardwalkSurfaceData,
     "art-room": artRoomSurfaceData,
   };
   const surfaces = completeSurfaceMaps(areas, surfaceData);

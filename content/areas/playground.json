@@ -1,0 +1,203 @@
+{
+  "id": "playground",
+  "name": "Cloverhollow Playground",
+  "land": "cloverhollow",
+  "width": 1500,
+  "height": 1000,
+  "ground": "playground",
+  "ambient": [
+    {
+      "id": "playground-pink-west",
+      "animation": "butterfly_pink",
+      "path": [
+        [
+          340,
+          340
+        ],
+        [
+          560,
+          300
+        ],
+        [
+          610,
+          460
+        ],
+        [
+          380,
+          490
+        ]
+      ],
+      "loopTicks": 460,
+      "phase": 20,
+      "frameTicks": 9,
+      "size": 19
+    },
+    {
+      "id": "playground-blue-east",
+      "animation": "butterfly_blue",
+      "path": [
+        [
+          860,
+          360
+        ],
+        [
+          1110,
+          320
+        ],
+        [
+          1160,
+          500
+        ],
+        [
+          910,
+          530
+        ]
+      ],
+      "loopTicks": 510,
+      "phase": 165,
+      "frameTicks": 10,
+      "size": 20
+    },
+    {
+      "id": "playground-pink-south",
+      "animation": "butterfly_pink",
+      "path": [
+        [
+          620,
+          560
+        ],
+        [
+          840,
+          540
+        ],
+        [
+          880,
+          680
+        ],
+        [
+          650,
+          700
+        ]
+      ],
+      "loopTicks": 490,
+      "phase": 300,
+      "frameTicks": 11,
+      "size": 18
+    }
+  ],
+  "walkable": [
+    [
+      250,
+      215
+    ],
+    [
+      1250,
+      215
+    ],
+    [
+      1340,
+      420
+    ],
+    [
+      1310,
+      680
+    ],
+    [
+      1180,
+      765
+    ],
+    [
+      865,
+      765
+    ],
+    [
+      895,
+      1000
+    ],
+    [
+      605,
+      1000
+    ],
+    [
+      635,
+      765
+    ],
+    [
+      320,
+      765
+    ],
+    [
+      190,
+      680
+    ],
+    [
+      160,
+      420
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "plaza-path",
+      "polygon": [
+        [
+          605,
+          945
+        ],
+        [
+          895,
+          945
+        ],
+        [
+          895,
+          1000
+        ],
+        [
+          605,
+          1000
+        ]
+      ],
+      "target": {
+        "area": "plaza",
+        "spawn": "playground-path"
+      }
+    }
+  ],
+  "interactables": [],
+  "spawns": {
+    "plaza-path": {
+      "x": 750,
+      "y": 880,
+      "facing": "up"
+    }
+  },
+  "critters": [],
+  "npcs": [],
+  "props": [],
+  "playground": [
+    {
+      "id": "park-swing",
+      "kind": "swing",
+      "x": 535,
+      "y": 445
+    },
+    {
+      "id": "park-seesaw",
+      "kind": "seesaw",
+      "x": 990,
+      "y": 440
+    },
+    {
+      "id": "park-slide",
+      "kind": "slide",
+      "x": 470,
+      "y": 635
+    },
+    {
+      "id": "park-sandbox",
+      "kind": "sandbox",
+      "x": 1015,
+      "y": 635
+    }
+  ]
+}

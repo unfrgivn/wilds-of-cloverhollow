@@ -70,8 +70,8 @@ function hintsFor(state: State, overworldFree = true) {
 }
 
 describe("Milestone 270: Puzzle/Playground Key Hints, Playground Haptics & Bookmarks Title", () => {
-  it("lights up Key Hints [Z] for Meadow Park, Bay, and Pass playground props", () => {
-    const parkProps = world.areas.park?.playground ?? [];
+  it("lights up Key Hints [Z] for Cloverhollow Playground, Bay, and Pass props", () => {
+    const playgroundProps = world.areas.playground?.playground ?? [];
     const expectPropLabel = (areaId: string, propId: string, label: string) => {
       const prop = (world.areas[areaId]?.playground ?? []).find((entry) => entry.id === propId);
       if (prop === undefined) throw new Error(`Missing playground prop ${propId}`);
@@ -85,11 +85,11 @@ describe("Milestone 270: Puzzle/Playground Key Hints, Playground Haptics & Bookm
       expect(view.interactLabel).toBe(label);
     };
 
-    expect(parkProps.length).toBeGreaterThanOrEqual(4);
-    expectPropLabel("park", "park-swing", "Swing");
-    expectPropLabel("park", "park-slide", "Slide");
-    expectPropLabel("park", "park-seesaw", "Seesaw");
-    expectPropLabel("park", "park-sandbox", "Dig");
+    expect(playgroundProps.length).toBeGreaterThanOrEqual(4);
+    expectPropLabel("playground", "park-swing", "Swing");
+    expectPropLabel("playground", "park-slide", "Slide");
+    expectPropLabel("playground", "park-seesaw", "Seesaw");
+    expectPropLabel("playground", "park-sandbox", "Dig");
     expectPropLabel("bay", "bay-binoculars", "Peek");
     expectPropLabel("pass", "pass-binoculars", "Peek");
   });
@@ -139,7 +139,7 @@ describe("Milestone 270: Puzzle/Playground Key Hints, Playground Haptics & Bookm
   });
 
   it("projects active playground rides via playgroundActivePrompt and live step()", () => {
-    const swing = (world.areas.park?.playground ?? []).find((p) => p.id === "park-swing");
+    const swing = (world.areas.playground?.playground ?? []).find((p) => p.id === "park-swing");
     if (swing === undefined) throw new Error("Missing park-swing");
 
     expect(playgroundActivePrompt({ playground: undefined })).toBeNull();
@@ -221,8 +221,8 @@ describe("Milestone 270: Puzzle/Playground Key Hints, Playground Haptics & Bookm
       }),
     ).toBeNull();
 
-    // Stepping onto the real park swing transitions Key Hints from "Swing" -> "Pump" -> "Swing".
-    const atSwing = makeState("park", {
+    // Stepping onto the playground swing transitions Key Hints from "Swing" -> "Pump" -> "Swing".
+    const atSwing = makeState("playground", {
       player: { x: swing.x, y: swing.y + 20 },
       facing: "up",
     });
@@ -236,12 +236,12 @@ describe("Milestone 270: Puzzle/Playground Key Hints, Playground Haptics & Bookm
   });
 
   it("emits light/celebrate tactile haptics from playgroundHaptic and hapticForTick", () => {
-    const swing = (world.areas.park?.playground ?? []).find((p) => p.id === "park-swing");
-    const sandbox = (world.areas.park?.playground ?? []).find((p) => p.id === "park-sandbox");
-    if (swing === undefined || sandbox === undefined) throw new Error("Missing park props");
+    const swing = (world.areas.playground?.playground ?? []).find((p) => p.id === "park-swing");
+    const sandbox = (world.areas.playground?.playground ?? []).find((p) => p.id === "park-sandbox");
+    if (swing === undefined || sandbox === undefined) throw new Error("Missing playground props");
 
     // Swing start -> "light", steady tick -> null, pump -> "light", dismount -> null.
-    const beforeSwing = makeState("park", { player: { x: swing.x, y: swing.y + 20 } });
+    const beforeSwing = makeState("playground", { player: { x: swing.x, y: swing.y + 20 } });
     const startedSwing = step(world, beforeSwing, press({ confirm: true })).state;
     expect(playgroundHaptic(beforeSwing, startedSwing)).toBe("light");
     expect(hapticForTick(beforeSwing, startedSwing, [])).toBe("light");
@@ -259,7 +259,7 @@ describe("Milestone 270: Puzzle/Playground Key Hints, Playground Haptics & Bookm
     expect(hapticForTick(pumpedSwing, exitedSwing, [])).toBeNull();
 
     // Sandbox dig: start -> "light", steady ticks -> null, awarded flip -> "celebrate".
-    let prev = makeState("park", { player: { x: sandbox.x, y: sandbox.y + 18 } });
+    let prev = makeState("playground", { player: { x: sandbox.x, y: sandbox.y + 18 } });
     let cur = step(world, prev, press({ confirm: true })).state;
     expect(playgroundHaptic(prev, cur)).toBe("light");
     expect(hapticForTick(prev, cur, [])).toBe("light");

@@ -79,7 +79,7 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
   }
 
   test(
-    "phone Meadow Park Swing hides stick/menu/lantern, keeps confirm/cancel, and never pets Maddie",
+    "phone Playground Swing hides stick/menu/lantern, keeps confirm/cancel, and never pets Maddie",
     { tag: "@smoke" },
     async ({ browser }) => {
       const context = await browser.newContext({
@@ -96,7 +96,7 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
 
       await page.goto("./?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
-      await resetPaused(page, "park");
+      await resetPaused(page, "playground");
       await grantLanternPaused(page);
 
       const html = page.locator("html");
@@ -112,9 +112,9 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
       await expect(menu).toBeVisible();
       await expect(lantern).toBeVisible();
 
-      // Walk with real arrow keys to the Meadow Park swing set at (675, 608) with Maddie trailing.
-      await walkTo(page, 560, 760);
-      await walkTo(page, 675, 632);
+      // Walk with real arrow keys to the Playground swing set at (535, 445) with Maddie trailing.
+      await walkTo(page, 620, 620);
+      await walkTo(page, 535, 472);
       expect((await renderInfo(page)).prompt.label).toBe("SWING");
 
       // Hop onto the Swing with Z -> data-playground="open", no accidental pet reaction.

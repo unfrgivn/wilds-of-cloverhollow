@@ -57,7 +57,7 @@ function makeState(
 
 describe("Milestone 274: Confirm Isolation, Tap-to-Ride/Puzzle Parity & Vista Hygiene", () => {
   it("guards isOverworldConfirm across playground rides, spatial puzzles, and cutscenes", () => {
-    const swing = (world.areas.park?.playground ?? []).find((p) => p.id === "park-swing");
+    const swing = (world.areas.playground?.playground ?? []).find((p) => p.id === "park-swing");
     if (swing === undefined) throw new Error("Missing park-swing");
 
     // Genuine free-overworld confirm edge returns true.
@@ -73,8 +73,8 @@ describe("Milestone 274: Confirm Isolation, Tap-to-Ride/Puzzle Parity & Vista Hy
       false,
     );
 
-    // Entering, pumping inside, and exiting a Meadow Park Swing all return false.
-    const atSwing = makeState("park", {
+    // Entering, pumping inside, and exiting a Cloverhollow Playground Swing all return false.
+    const atSwing = makeState("playground", {
       player: { x: swing.x, y: swing.y + 20 },
       facing: "up",
     });
@@ -133,8 +133,8 @@ describe("Milestone 274: Confirm Isolation, Tap-to-Ride/Puzzle Parity & Vista Hy
   it("matches near-player tap targets via hasOverworldTapAction and re-exports identically", () => {
     expect(feedback.hasOverworldTapAction).toBe(overworldFeedback.hasOverworldTapAction);
 
-    const swing = (world.areas.park?.playground ?? []).find((p) => p.id === "park-swing");
-    const sandbox = (world.areas.park?.playground ?? []).find((p) => p.id === "park-sandbox");
+    const swing = (world.areas.playground?.playground ?? []).find((p) => p.id === "park-swing");
+    const sandbox = (world.areas.playground?.playground ?? []).find((p) => p.id === "park-sandbox");
     const binoculars = (world.areas.bay?.playground ?? []).find((p) => p.id === "bay-binoculars");
     const cavernMirror = world.areas.cavern?.puzzles?.mirrors?.[0];
     if (
@@ -155,8 +155,8 @@ describe("Milestone 274: Confirm Isolation, Tap-to-Ride/Puzzle Parity & Vista Hy
     expect(overworldFeedback.hasOverworldTapAction(world, openGround, false)).toBe(false);
     expect(overworldFeedback.hasOverworldTapAction(world, openGround, true)).toBe(true);
 
-    // Beside Meadow Park Swing, Sandbox, and Bubblegum Bay Binoculars -> true.
-    const atSwing = makeState("park", {
+    // Beside Cloverhollow Playground Swing, Sandbox, and Bubblegum Bay Binoculars -> true.
+    const atSwing = makeState("playground", {
       player: { x: swing.x, y: swing.y + 20 },
       facing: "up",
       party: [],
@@ -168,7 +168,7 @@ describe("Milestone 274: Confirm Isolation, Tap-to-Ride/Puzzle Parity & Vista Hy
     expect(onSwing.playground?.active?.kind).toBe("swing");
     expect(overworldFeedback.hasOverworldTapAction(world, onSwing, false)).toBe(true);
 
-    const atSandbox = makeState("park", {
+    const atSandbox = makeState("playground", {
       player: { x: sandbox.x, y: sandbox.y + 18 },
       facing: "up",
       party: [],

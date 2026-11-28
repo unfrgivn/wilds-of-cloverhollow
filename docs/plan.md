@@ -11512,6 +11512,40 @@ every remaining dimension to ship-ready storybook craft:
   sims with zero hash shifts), `qa:check`, `purity`, `lint`, `just build`
   (every non-vendor chunk `< 360 kB`), and Chromium e2e (`cutscene`,
   `e26-playground-puzzles`).
+
+## Milestone 270: Track E5/E26 Spatial-Puzzle & Meadow Park Playground Key Hints Ribbon Parity, Playground Tactile Haptics (`playgroundHaptic`), & Storybook Save Bookmarks Document Title (Elevation Track E19AJ) **Status:** ✅ Completed (2026-11-28)
+- Closes three shell/UI integration gaps across Track E5/E26 puzzles &
+  playground props and Track E24 Save Bookmarks with zero `src/core` edits,
+  zero save-format or replay-hash shifts, and zero resting visual baseline
+  diffs:
+  - **Spatial-Puzzle & Playground Key Hints Ribbon Parity
+    (`src/shell/view-models.ts`):** Exports pure `playgroundActivePrompt(state)`
+    (`"Pump"` on swing, `"Hop Off"` on seesaw, `"Back"` in vista binoculars) and
+    extends `buildHudHintsView` to resolve
+    `targetInteractable ?? targetPuzzleAction ?? targetPlaygroundProp` (matching
+    `computePromptScreenView` 1-to-1) so `[Z]`/`[A]` lights up live beside
+    every spatial puzzle prop, Meadow Park/Bay/Pass playground prop, and active
+    playground ride.
+  - **Playground Tactile Haptics (`src/shell/feedback.ts`):** Exports pure
+    `playgroundHaptic(previous, next)` (`"celebrate"` when a Sandbox dig
+    unearths its find and flips `awarded` `false -> true`, `"light"` on starting
+    any playground activity or pumping the swing) and wires it cleanly into
+    `hapticForTick` under strict `"celebrate" > "medium" > "light"` priority.
+  - **Storybook Save Bookmarks Document Title (`src/shell/document-title.ts`,
+    `src/main.ts`):** Adds optional `bookmarksOpen?: boolean` to
+    `DocumentTitleFlags` returning `"Storybook Saves · Wilds of Cloverhollow"`
+    while the 3-slot Save Bookmarks drawer is open and wires
+    `bookmarksOpen: titleCtrl.isBookmarksOpen()` in `src/main.ts` (`< 880`
+    lines).
+- Evidence: `tests/unit/milestone-270.test.ts` and
+  `tests/e2e/milestone-270.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`13` files / `69` tests),
+  `bun run sim` (all 77 recorded + 9 headless sims with zero hash shifts),
+  `qa:check` (23 packs), `purity`, `lint`, `just build` (every non-vendor chunk
+  `< 350 kB`, largest `render-engine` `341.87 kB`), and 36/36 Chromium & WebKit
+  e2e tests (`milestone-270`, `e26-playground-puzzles`, `save-bookmarks`,
+  `accessibility`, `milestone-203`).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -15,6 +15,7 @@ const ARCADE_TITLES: Record<NonNullable<State["arcade"]>["game"], string> = {
 export type DocumentTitleFlags = {
   titleOpen: boolean;
   creditsOpen: boolean;
+  bookmarksOpen?: boolean;
   defeatOpen?: boolean;
   photoMode?: boolean;
   encoreShrineOpen?: boolean;
@@ -29,6 +30,7 @@ export function formatDocumentTitle(
   state: Pick<State, "area" | "battle" | "arcade"> & Partial<Pick<State, "cutscene">>,
   flags: DocumentTitleFlags,
 ): string {
+  if (flags.bookmarksOpen === true) return `Storybook Saves · ${BASE_TITLE}`;
   if (flags.titleOpen || state.area === "harness") return BASE_TITLE;
   if (flags.creditsOpen) return `Thank You for Playing · ${BASE_TITLE}`;
   if (flags.defeatOpen === true) return `Catching a Breath · ${BASE_TITLE}`;

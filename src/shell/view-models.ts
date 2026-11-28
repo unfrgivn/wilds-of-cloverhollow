@@ -1,5 +1,5 @@
 import {
-  battleParty, levelForXp, targetInteractable,
+  battleParty, levelForXp, targetInteractable, targetPlaygroundProp, targetPuzzleAction,
   type ArcadeView, type BattleView, type State, type World,
 } from "../core";
 import { findPettableCompanion, findRestSpot } from "../render/companions";
@@ -389,15 +389,35 @@ export type HudHintsViewParams = {
   inputMode: HudInputMode;
 };
 
+/** Context-aware Key Hints confirm label while riding or looking through a playground prop. */
+export function playgroundActivePrompt(state: Pick<State, "playground">): string | null {
+  const kind = state.playground?.active?.kind;
+  if (kind === "swing") return "Pump";
+  if (kind === "seesaw") return "Hop Off";
+  if (kind === "binoculars") return "Back";
+  return null;
+}
+
 /** Projects overworld context and battle Field Guide state onto HudHintsView. */
 export function buildHudHintsView(params: HudHintsViewParams): HudHintsView {
   const { world, state, overworldFree, isResting } = params;
-  const interactTarget = overworldFree ? targetInteractable(world, state) : undefined;
-  const freeAction = overworldFree && interactTarget === undefined && !isResting;
+  const activePlayground = overworldFree ? playgroundActivePrompt(state) : null;
+  const interactTarget =
+    overworldFree && activePlayground === null
+      ? (targetInteractable(world, state) ??
+        targetPuzzleAction(world, state) ??
+        targetPlaygroundProp(world, state))
+      : undefined;
+  const freeAction =
+    overworldFree &&
+    activePlayground === null &&
+    state.playground?.active === undefined &&
+    interactTarget === undefined &&
+    !isResting;
   const interactHint = overworldFree
     ? resolveHudInteractHint({
-        hasInteractable: interactTarget !== undefined,
-        interactPrompt: interactTarget?.prompt,
+        hasInteractable: activePlayground !== null || interactTarget !== undefined,
+        interactPrompt: activePlayground ?? interactTarget?.prompt,
         isResting,
         player: state.player,
         facing: state.facing,

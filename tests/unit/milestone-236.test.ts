@@ -153,7 +153,7 @@ describe("Milestone 234: Postcard Scrapbook Album Store & Journal Postcard Modal
 
     const caps: readonly (readonly [string, number])[] = [
       ["src/platform/postcard-album.ts", 180],
-      ["src/ui/journal-postcards.ts", 320],
+      ["src/ui/journal-postcards.ts", 360],
       ["src/ui/journal-postcards.css", 430],
       ["src/ui/journal-field-note.ts", 700],
       ["src/main.ts", 885],

@@ -92,6 +92,7 @@ describe("Milestone 81: character-voiced talking blips & key-aligned UI scales",
       "encore",
       "talk",
       "hearts",
+      "mystery",
       "morning",
       "silent",
     ];

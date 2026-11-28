@@ -20,10 +20,10 @@ export type DocumentTitleFlags = {
   decorOpen?: boolean;
 };
 
-/** Formats the browser tab title for the active screen, battle, minigame, or area. */
+/** Formats the browser tab title for the active screen, battle, minigame, cutscene, or area. */
 export function formatDocumentTitle(
   world: Pick<World, "areas" | "critters">,
-  state: Pick<State, "area" | "battle" | "arcade">,
+  state: Pick<State, "area" | "battle" | "arcade"> & Partial<Pick<State, "cutscene">>,
   flags: DocumentTitleFlags,
 ): string {
   if (flags.titleOpen || state.area === "harness") return BASE_TITLE;
@@ -41,9 +41,12 @@ export function formatDocumentTitle(
   if (state.arcade !== null) {
     return `${ARCADE_TITLES[state.arcade.game]} · ${BASE_TITLE}`;
   }
-  if (flags.encoreShrineOpen === true) return `Dream Memory Shrine · ${BASE_TITLE}`;
   const areaName = world.areas[state.area]?.name;
   const hasArea = areaName !== undefined && areaName !== "";
+  if (state.cutscene !== undefined) {
+    return hasArea ? `Story Scene · ${areaName} · ${BASE_TITLE}` : `Story Scene · ${BASE_TITLE}`;
+  }
+  if (flags.encoreShrineOpen === true) return `Dream Memory Shrine · ${BASE_TITLE}`;
   if (flags.decorOpen === true) {
     return hasArea ? `Decorating ${areaName} · ${BASE_TITLE}` : `Decorating · ${BASE_TITLE}`;
   }

@@ -299,7 +299,7 @@ describe("Milestone 111: Enriched Title Continue summary", () => {
 });
 
 describe("Milestone 111: Modular scores.ts split", () => {
-  it("exposes all 35 tracks across town, wilds, interior, expansion, and school scores", () => {
+  it("exposes all 36 tracks across town, wilds, interior, expansion, and school scores", () => {
     const expectedTracks: readonly PlayableTrack[] = [
       "title",
       "home",
@@ -335,6 +335,7 @@ describe("Milestone 111: Modular scores.ts split", () => {
       "encore",
       "talk",
       "hearts",
+      "mystery",
       "morning",
     ];
     expect(Object.keys(scores)).toEqual(expectedTracks);
@@ -342,7 +343,7 @@ describe("Milestone 111: Modular scores.ts split", () => {
     expect(Object.keys(wildsScores)).toHaveLength(10);
     expect(Object.keys(interiorScores)).toHaveLength(6);
     expect(Object.keys(expansionScores)).toHaveLength(7);
-    expect(Object.keys(schoolScores)).toHaveLength(2);
+    expect(Object.keys(schoolScores)).toHaveLength(3);
     for (const trackId of expectedTracks) {
       const score = scores[trackId];
       expect(score.bpm, `${trackId} bpm`).toBeGreaterThan(0);

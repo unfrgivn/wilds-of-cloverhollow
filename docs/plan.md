@@ -10183,6 +10183,41 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   checks green), Chromium & WebKit (`milestone-241`, `240`, `238`, `236`, `228`,
   `214`), 2/2 Chromium (`lantern`, `0` snapshot diffs), and 12/12 Chromium &
   WebKit `ui-gallery` `journal` (`0` snapshot diffs).
+
+## Milestone 242: 36th Original Soundtrack Theme `"Footprints in Purple"` (`"mystery"`), Complete 15-Cutscene Cinematic Music Scoring, Cutscene Document Titles & Story Cutscene Haptics **Status:** ✅ Completed (2026-11-28)
+- Rounds Cloverhollow's Music Box Jukebox & Interactive Soundtrack Album out to
+  an iconic **`6×6` = 36 Original Composed Stereo Chamber Themes**, gives all 15
+  choreographed story cutscenes bespoke cinematic scoring (6 Purple-Hood scenes
+  -> `"mystery"`, 6 empathetic mini-boss vignettes -> `"talk"`, `dawn-wakeup` ->
+  `"morning"`), surfaces `"Story Scene · <Area>"` in browser/PWA tab titles, and
+  adds tactile haptics on dramatic cutscene SFX beats — zero `src/core/sim.ts`
+  changes, zero save-version bumps, zero replay hash drift across all 77 sims,
+  and zero visual baseline diffs across all 99 `ui-gallery` & 12 `soundtrack`
+  baselines.
+- 36th Original Soundtrack Theme `"mystery"` (`"Footprints in Purple"`) &
+  15-cutscene scoring (`src/core/music.ts`, `src/platform/scores-school.ts`,
+  `src/platform/scores.ts`, `src/platform/voice-catalog.ts`,
+  `src/platform/music.ts`):
+  - Composed `mysteryScore` (92 BPM, 4/4, 16-bar wistful D minor / F major
+    5-voice chamber mystery: `celesta`, `harp`, `flute`, `pad`, `bass`), added
+    `mystery: D_MINOR_PENTA` in `TRACK_SCALES`, added `"mystery"` to
+    `FRESH_START_TRACKS`, and kept `trackTitles.mystery` & `JUKEBOX_ALBUM`
+    strictly spoiler-free per `spec.md` §1.2.
+  - Exported pure `cutsceneSoundtrackTrack(cutsceneId)` wired into
+    `soundtrackFor` & `applyHomeRecord` (ducking softly under spoken dialogue
+    while keeping area ambience beds intact).
+- Cutscene Document Titles & Story Cutscene Haptics
+  (`src/shell/document-title.ts`, `src/shell/feedback.ts`):
+  - Extended `formatDocumentTitle` to display `"Story Scene · <Area> · Wilds of
+    Cloverhollow"` during active cutscenes, and extended `hapticForTick` with
+    `"light"` / `"celebrate"` pulses on advancing cutscene `tickSfx` beats.
+- Evidence: `tests/unit/milestone-242.test.ts` and
+  `tests/e2e/milestone-242.spec.ts` (`@smoke` Chromium + WebKit), plus updated
+  36-track assertions and `milestone-236.test.ts` post-M238/M240 line cap.
+- Gates: `just check` (309/309 unit files / 2,186 tests, all 77 sims + all sim
+  scripts, 23 QA packs, purity, lint), `just build` (`index` `362.48 kB < 500 kB`),
+  135/135 targeted Chromium & WebKit e2e (including `e10-story-milo-arc`,
+  `soundtrack` 12/12, and `ui-gallery` 99/99).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

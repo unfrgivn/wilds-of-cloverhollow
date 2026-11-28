@@ -277,7 +277,7 @@ test(
 
 test(
   "lodge, clubhouse, sanctuary, interiors, and expansion areas play bespoke themes; " +
-    "Jukebox cycles all 35 tracks",
+    "Jukebox cycles all 36 tracks",
   { tag: "@smoke" },
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -419,7 +419,7 @@ test(
       playing: true,
     });
 
-    // Open journal OPTIONS and cycle cleanly through all 35 jukebox tracks back to sanctuary.
+    // Open journal OPTIONS and cycle cleanly through all 36 jukebox tracks back to sanctuary.
     await page.keyboard.press("j");
     await step(page, 2);
     await page.keyboard.press("ArrowRight");
@@ -430,7 +430,7 @@ test(
     const nextBtn = page.locator(".journal-jukebox-next");
     const visited: string[] = [];
     let prevTrack = "sanctuary";
-    for (let i = 0; i < 35; i += 1) {
+    for (let i = 0; i < 36; i += 1) {
       await nextBtn.click();
       await expect.poll(async () => (await readMusic(page)).track).not.toBe(prevTrack);
       const info = await readMusic(page);
@@ -439,11 +439,12 @@ test(
       expect(info.duck).toBe(false);
       await expect(nowPlaying).toHaveText(`♫ ${info.title}`);
     }
-    expect(new Set(visited).size).toBe(35);
+    expect(new Set(visited).size).toBe(36);
     expect(visited).toContain("melody");
     expect(visited).toContain("canvas");
     expect(visited).toContain("encore");
     expect(visited).toContain("hearts");
+    expect(visited).toContain("mystery");
     expect(visited).toContain("road");
     expect(visited).toContain("market");
     expect(visited).toContain("parlor");

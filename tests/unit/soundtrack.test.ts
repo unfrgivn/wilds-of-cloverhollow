@@ -417,9 +417,9 @@ describe("complete 20-track world audio identity", () => {
     ).toBe(true);
   });
 
-  test("covers all 35 jukebox tracks with titles, multi-voice scores, and harmonic scales", () => {
-    expect(jukeboxTracks).toHaveLength(35);
-    expect(new Set(jukeboxTracks).size).toBe(35);
+  test("covers all 36 jukebox tracks with titles, multi-voice scores, and harmonic scales", () => {
+    expect(jukeboxTracks).toHaveLength(36);
+    expect(new Set(jukeboxTracks).size).toBe(36);
     for (const id of jukeboxTracks) {
       expect(trackTitles[id].trim().length, `${id} title`).toBeGreaterThan(0);
       const score = scores[id];
@@ -449,6 +449,7 @@ describe("complete 20-track world audio identity", () => {
       "taco",
       "encore",
       "hearts",
+      "mystery",
       "melody",
       "canvas",
     ] as const) {
@@ -494,6 +495,7 @@ describe("composed scores integrity", () => {
     "encore",
     "talk",
     "hearts",
+    "mystery",
     "morning",
   ];
 

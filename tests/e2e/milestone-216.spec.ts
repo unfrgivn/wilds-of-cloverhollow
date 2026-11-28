@@ -50,7 +50,7 @@ test.describe("Milestone 216: Soundtrack Album Foley, Auto-Scroll & Weather Phot
       await unlockAudio(page);
       await runQaCommands(page, ["keepsakes on"]);
 
-      // Open Journal -> MAP -> Field Treasures -> ♫ OST · 36.
+      // Open Journal -> MAP -> Field Treasures -> ♫ OST · 40.
       await tapKey(page, "j");
       await expect(page.locator(".journal-book")).toBeVisible();
       await page.locator(".journal-map-tab").click();

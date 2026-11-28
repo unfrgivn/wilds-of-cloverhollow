@@ -1,42 +1,15 @@
 import type { State, World } from "./types";
 
 export type MusicTrack =
-  | "title"
-  | "home"
-  | "cafe"
-  | "market"
-  | "parlor"
-  | "loft"
-  | "bloom"
-  | "hills"
-  | "road"
-  | "sanctuary"
-  | "festival"
-  | "school"
-  | "melody"
-  | "canvas"
-  | "bay"
-  | "fishing"
-  | "cottage"
-  | "island"
-  | "pass"
-  | "lodge"
-  | "cabin"
-  | "summit"
-  | "cavern"
-  | "woods"
-  | "clubhouse"
-  | "arcade"
-  | "taco"
-  | "enchanted"
-  | "enchanted-calm"
-  | "battle"
-  | "boss"
-  | "encore"
-  | "talk"
-  | "hearts"
-  | "mystery"
-  | "morning"
+  | "title" | "home" | "cafe" | "market" | "parlor" | "loft" | "bloom"
+  | "morning-home" | "meadow-park"
+  | "hills" | "road" | "sanctuary" | "festival"
+  | "school" | "melody" | "canvas"
+  | "bay" | "fishing" | "cottage" | "island" | "coastal-trail"
+  | "pass" | "lodge" | "cabin" | "summit" | "cavern"
+  | "woods" | "clubhouse" | "arcade" | "taco"
+  | "misty-path" | "enchanted" | "enchanted-calm"
+  | "battle" | "boss" | "encore" | "talk" | "hearts" | "mystery" | "morning"
   | "silent";
 
 export type JukeboxTrack = Exclude<MusicTrack, "silent">;
@@ -54,42 +27,14 @@ export type TrackAlbumMeta = {
 };
 
 export const jukeboxTracks: readonly JukeboxTrack[] = [
-  "title",
-  "home",
-  "cafe",
-  "market",
-  "parlor",
-  "loft",
-  "bloom",
-  "school",
-  "melody",
-  "canvas",
-  "bay",
-  "fishing",
-  "cottage",
-  "island",
-  "pass",
-  "lodge",
-  "cabin",
-  "summit",
-  "cavern",
-  "woods",
-  "clubhouse",
-  "hills",
-  "road",
-  "sanctuary",
-  "festival",
-  "arcade",
-  "taco",
-  "enchanted",
-  "enchanted-calm",
-  "battle",
-  "boss",
-  "encore",
-  "talk",
-  "hearts",
-  "mystery",
-  "morning",
+  "title", "home", "cafe", "market", "parlor", "loft", "bloom",
+  "morning-home", "meadow-park",
+  "school", "melody", "canvas",
+  "bay", "fishing", "cottage", "island", "coastal-trail",
+  "pass", "lodge", "cabin", "summit", "cavern",
+  "woods", "clubhouse", "hills", "road", "sanctuary", "festival",
+  "arcade", "taco", "misty-path", "enchanted", "enchanted-calm",
+  "battle", "boss", "encore", "talk", "hearts", "mystery", "morning",
 ];
 
 const JUKEBOX_TRACK_SET: ReadonlySet<string> = new Set<string>(jukeboxTracks);
@@ -97,7 +42,7 @@ const JUKEBOX_TRACK_SET: ReadonlySet<string> = new Set<string>(jukeboxTracks);
 /** Areas where the player's pinned Home Record plays in place of the default room theme. */
 export const HOME_RECORD_AREAS: ReadonlySet<string> = new Set(["bedroom", "clubhouse"]);
 
-/** Type guard verifying an arbitrary runtime value is one of the 36 playable Jukebox tracks. */
+/** Type guard verifying an arbitrary runtime value is one of the 40 playable Jukebox tracks. */
 export function isJukeboxTrack(value: unknown): value is JukeboxTrack {
   return typeof value === "string" && JUKEBOX_TRACK_SET.has(value);
 }
@@ -110,6 +55,11 @@ const MYSTERY_CUTSCENES: ReadonlySet<string> = new Set([
   "milo-pass-melody",
   "milo-loft-sketch",
 ]);
+
+/** Returns true when `cutsceneId` is one of the Purple-Hood mystery sightings. */
+export function isMysteryCutscene(cutsceneId: string): boolean {
+  return MYSTERY_CUTSCENES.has(cutsceneId);
+}
 
 const MINIBOSS_CUTSCENES: ReadonlySet<string> = new Set([
   "miniboss-ms-coral",
@@ -202,6 +152,8 @@ export const trackTitles: Record<MusicTrack, string> = {
   parlor: "Sweet Scoop Rag",
   loft: "Paper Plane Sketchbook",
   bloom: "Rosie's Flower Window",
+  "morning-home": "Pancake Sunbeams",
+  "meadow-park": "Clover & Swings",
   hills: "Clover Meadow",
   road: "Sunberry Road",
   sanctuary: "Meadow of Friends",
@@ -213,6 +165,7 @@ export const trackTitles: Record<MusicTrack, string> = {
   fishing: "Docked by the Tide",
   cottage: "Sea-Glass Sunroom",
   island: "Starlight Beacon",
+  "coastal-trail": "Sea-Glass Breeze",
   pass: "Pinecone Snowfall",
   lodge: "Hearth & Cocoa",
   cabin: "Timber & Tea",
@@ -222,6 +175,7 @@ export const trackTitles: Record<MusicTrack, string> = {
   clubhouse: "Our Secret Treehouse",
   arcade: "Star Racer Tokens",
   taco: "Mateo's Fiesta Truck",
+  "misty-path": "Lantern in the Mist",
   enchanted: "Misty Dream",
   "enchanted-calm": "Ancient Tree's Song",
   battle: "Fizzy Calm-Down!",
@@ -255,6 +209,12 @@ const TRACK_ALBUM_NOTES: Readonly<Record<JukeboxTrack, TrackLinerNote>> = {
   bloom: note(
     "Rosie's Cottage", "interiors", "Sunlit flowerbeds & sweet pastoral bloom", "#e592b0",
   ),
+  "morning-home": note(
+    "Fae's Home", "interiors", "Warm acoustic strings, celesta & sunlit pancakes", "#eab56b",
+  ),
+  "meadow-park": note(
+    "Meadow Park & Field", "town", "Breezy pizzicato, marimba & playground swings", "#79c47f",
+  ),
   school: note("Cloverhollow School", "town", "Crisp morning bells, chalk & recess joy", "#d99a52"),
   melody: note(
     "Music Room", "interiors", "Sparkling 3/4 piano, flute & celesta recital", "#b596e8",
@@ -268,6 +228,9 @@ const TRACK_ALBUM_NOTES: Readonly<Record<JukeboxTrack, TrackLinerNote>> = {
     "Sue's Cottage", "interiors", "Lulling sea-glass chime by the sunroom", "#64b5c9",
   ),
   island: note("Starlight Island", "wilds", "Dreamy lighthouse nocturne across water", "#6a88cf"),
+  "coastal-trail": note(
+    "Boardwalk & Trail", "wilds", "Sparkling sea-glass kalimba & coastal stroll", "#58bfd1",
+  ),
   pass: note("Pinecone Pass", "wilds", "Crisp alpine air & fluttering snowflakes", "#7bb3de"),
   lodge: note(
     "Alpine Lodge", "interiors", "Crackling hearth warmth after snowy trails", "#cf7c52",
@@ -293,6 +256,9 @@ const TRACK_ALBUM_NOTES: Readonly<Record<JukeboxTrack, TrackLinerNote>> = {
   taco: note(
     "Clover Hills Truck", "festive", "Zesty kitchen groove & lunch-rush cheer", "#e38f3d",
   ),
+  "misty-path": note(
+    "Misty Path", "wilds", "Hushed lantern harp, celesta & woodland mist", "#9289cf",
+  ),
   enchanted: note(
     "Enchanted Forest", "wilds", "Swirling silver mist & deep-woods mystery", "#8c7cc9",
   ),
@@ -310,7 +276,7 @@ const TRACK_ALBUM_NOTES: Readonly<Record<JukeboxTrack, TrackLinerNote>> = {
   morning: note("Finale & Credits", "story", "Golden sunrise glow after a cozy dream", "#e6b34e"),
 };
 
-/** Exhaustive 36-track soundtrack album catalog ordered identically to `jukeboxTracks`. */
+/** Exhaustive 40-track soundtrack album catalog ordered identically to `jukeboxTracks`. */
 export const JUKEBOX_ALBUM: readonly TrackAlbumMeta[] = jukeboxTracks.map((track, index) => ({
   track,
   number: index + 1,
@@ -335,13 +301,13 @@ export function trackAlbumEntry(track: JukeboxTrack): TrackAlbumMeta {
 }
 
 const areaTracks: Record<string, MusicTrack> = {
-  bedroom: "home",
-  kitchen: "home",
+  bedroom: "morning-home",
+  kitchen: "morning-home",
   plaza: "home",
   cafe: "cafe",
   market: "market",
   parlor: "parlor",
-  park: "home",
+  park: "meadow-park",
   "milo-house": "loft",
   "rosie-cottage": "bloom",
   hills: "hills",
@@ -354,12 +320,12 @@ const areaTracks: Record<string, MusicTrack> = {
   gym: "school",
   music: "melody",
   "art-room": "canvas",
-  field: "school",
+  field: "meadow-park",
   bay: "bay",
-  boardwalk: "bay",
+  boardwalk: "coastal-trail",
   island: "island",
   "sue-cottage": "cottage",
-  trail: "bay",
+  trail: "coastal-trail",
   pass: "pass",
   summit: "summit",
   lodge: "lodge",
@@ -368,7 +334,7 @@ const areaTracks: Record<string, MusicTrack> = {
   woods: "woods",
   clubhouse: "clubhouse",
   arcade: "arcade",
-  mist: "enchanted",
+  mist: "misty-path",
 };
 
 const landTracks: Record<string, MusicTrack> = {

@@ -18,6 +18,7 @@ import { expansionScores } from "../../src/platform/scores-expansion";
 import { interiorScores } from "../../src/platform/scores-interiors";
 import { schoolScores } from "../../src/platform/scores-school";
 import { townScores } from "../../src/platform/scores-town";
+import { wave3Scores } from "../../src/platform/scores-wave3";
 import { wildsScores } from "../../src/platform/scores-wilds";
 import { evaluateSunberryMotes, hasSunberryBloom } from "../../src/render/clubhouse-display";
 import { continueDetail } from "../../src/shell/title-flow";
@@ -299,7 +300,7 @@ describe("Milestone 111: Enriched Title Continue summary", () => {
 });
 
 describe("Milestone 111: Modular scores.ts split", () => {
-  it("exposes all 36 tracks across town, wilds, interior, expansion, and school scores", () => {
+  it("exposes all 40 tracks across town, wilds, interior, expansion, school, and wave3", () => {
     const expectedTracks: readonly PlayableTrack[] = [
       "title",
       "home",
@@ -308,6 +309,8 @@ describe("Milestone 111: Modular scores.ts split", () => {
       "parlor",
       "loft",
       "bloom",
+      "morning-home",
+      "meadow-park",
       "hills",
       "road",
       "sanctuary",
@@ -319,6 +322,7 @@ describe("Milestone 111: Modular scores.ts split", () => {
       "fishing",
       "cottage",
       "island",
+      "coastal-trail",
       "pass",
       "lodge",
       "cabin",
@@ -328,6 +332,7 @@ describe("Milestone 111: Modular scores.ts split", () => {
       "clubhouse",
       "arcade",
       "taco",
+      "misty-path",
       "enchanted",
       "enchanted-calm",
       "battle",
@@ -344,6 +349,7 @@ describe("Milestone 111: Modular scores.ts split", () => {
     expect(Object.keys(interiorScores)).toHaveLength(6);
     expect(Object.keys(expansionScores)).toHaveLength(7);
     expect(Object.keys(schoolScores)).toHaveLength(3);
+    expect(Object.keys(wave3Scores)).toHaveLength(4);
     for (const trackId of expectedTracks) {
       const score = scores[trackId];
       expect(score.bpm, `${trackId} bpm`).toBeGreaterThan(0);

@@ -40,9 +40,9 @@ function lineCount(filePath: string): number {
 }
 
 describe("Milestone 195: 33rd OST Theme Starlight Encore! (encore)", () => {
-  it("lists 36 unique jukebox tracks with encore right after boss", () => {
-    expect(jukeboxTracks).toHaveLength(36);
-    expect(new Set(jukeboxTracks).size).toBe(36);
+  it("lists 40 unique jukebox tracks with encore right after boss", () => {
+    expect(jukeboxTracks).toHaveLength(40);
+    expect(new Set(jukeboxTracks).size).toBe(40);
     expect(jukeboxTracks.indexOf("encore")).toBe(jukeboxTracks.indexOf("boss") + 1);
     expect(trackTitles.encore).toBe("Starlight Encore!");
     expect(scores.encore).toBe(interiorScores.encore);

@@ -1,6 +1,26 @@
 import type { CheckState, Direction, State, World } from "./types";
 import { levelForXp } from "./levels";
+import { isMysteryCutscene } from "./music";
 import { surfaceAt } from "./surfaces";
+
+export type StingerCue =
+  | "stinger-dawn"
+  | "stinger-hood"
+  | "stinger-party-join"
+  | "stinger-seal-open"
+  | "stinger-milo-reveal";
+
+export const STINGER_CUES: readonly StingerCue[] = [
+  "stinger-dawn",
+  "stinger-hood",
+  "stinger-party-join",
+  "stinger-seal-open",
+  "stinger-milo-reveal",
+];
+
+export function isStingerCue(value: string): value is StingerCue {
+  return STINGER_CUES.some((cue) => cue === value);
+}
 
 export type SoundCue =
   | "dialogue-open" | "dialogue-advance" | "dialogue-blip" | "dialogue-close"
@@ -20,7 +40,8 @@ export type SoundCue =
   | "taco-top" | "taco-oops" | "taco-order"
   | "chime-red" | "chime-yellow" | "chime-green" | "chime-blue" | "flute"
   | "flute-red" | "flute-yellow" | "flute-green" | "flute-blue"
-  | "lasso-twirl";
+  | "lasso-twirl"
+  | StingerCue;
 
 export type StorySound = "chime-red" | "chime-yellow" | "chime-green" | "chime-blue" | "flute"
   | "flute-red" | "flute-yellow" | "flute-green" | "flute-blue";
@@ -55,6 +76,8 @@ const allSoundCues: Readonly<Record<SoundCue, true>> = {
   "chime-red": true, "chime-yellow": true, "chime-green": true, "chime-blue": true, flute: true,
   "flute-red": true, "flute-yellow": true, "flute-green": true, "flute-blue": true,
   "lasso-twirl": true,
+  "stinger-dawn": true, "stinger-hood": true, "stinger-party-join": true,
+  "stinger-seal-open": true, "stinger-milo-reveal": true,
 };
 
 export function isSoundCue(value: string): value is SoundCue {
@@ -65,7 +88,8 @@ export function isSoundCue(value: string): value is SoundCue {
 export function soundCues(
   previous: State,
   next: State,
-  world: Pick<World, "surfaces" | "arcade" | "levels" | "tunables">,
+  world: Pick<World, "surfaces" | "arcade" | "levels" | "tunables"> &
+    Partial<Pick<World, "storyVariable">>,
 ): SoundCue[] {
   const cues: SoundCue[] = [];
   const oldDialogue = previous.dialogue;
@@ -239,6 +263,43 @@ export function soundCues(
   ) {
     cues.push(...next.cutscene.tickSfx);
   }
+  const cutsceneOpened =
+    next.tick > previous.tick &&
+    next.cutscene !== undefined &&
+    next.cutscene.tick === 1 &&
+    (previous.cutscene?.id !== next.cutscene.id || previous.cutscene.tick === 0);
+  if (
+    (cutsceneOpened && next.cutscene?.id === "dawn-wakeup") ||
+    (previous.finale !== "morning" && next.finale === "morning")
+  ) {
+    pushUnique(cues, "stinger-dawn");
+  }
+  if (cutsceneOpened && next.cutscene !== undefined && isMysteryCutscene(next.cutscene.id)) {
+    pushUnique(cues, "stinger-hood");
+  }
+  if (
+    next.finale === null &&
+    next.party.some(
+      (member) =>
+        (member.id === "sue" || member.id === "jordan") &&
+        !previous.party.some((prev) => prev.id === member.id),
+    )
+  ) {
+    pushUnique(cues, "stinger-party-join");
+  }
+  if (inkFlagOpened(world, previous.ink, next.ink, "seal_open")) {
+    pushUnique(cues, "stinger-seal-open");
+  }
+  if (
+    (previous.battle?.phase !== "soothed" &&
+      next.battle?.critterId === "hooded-kid" &&
+      next.battle.phase === "soothed" &&
+      next.battle.encore === undefined &&
+      readStoryFlag(world, previous.ink, "milo_revealed") !== true) ||
+    inkFlagOpened(world, previous.ink, next.ink, "milo_revealed")
+  ) {
+    pushUnique(cues, "stinger-milo-reveal");
+  }
   if (previous.area === next.area) {
     const prevPuzzle = previous.puzzleArea;
     const nextPuzzle = next.puzzleArea;
@@ -272,6 +333,36 @@ export function soundCues(
     }
   }
   return cues;
+}
+
+function pushUnique(cues: SoundCue[], cue: SoundCue): void {
+  if (!cues.includes(cue)) cues.push(cue);
+}
+
+function readStoryFlag(
+  world: Partial<Pick<World, "storyVariable">>,
+  ink: string,
+  name: string,
+): unknown {
+  if (world.storyVariable === undefined || ink.length === 0) return undefined;
+  try {
+    return world.storyVariable(ink, name);
+  } catch {
+    return undefined;
+  }
+}
+
+function inkFlagOpened(
+  world: Partial<Pick<World, "storyVariable">>,
+  previousInk: string,
+  nextInk: string,
+  name: string,
+): boolean {
+  return (
+    previousInk !== nextInk &&
+    readStoryFlag(world, previousInk, name) === false &&
+    readStoryFlag(world, nextInk, name) === true
+  );
 }
 
 function fluteChimeCue(note: Direction): SoundCue {

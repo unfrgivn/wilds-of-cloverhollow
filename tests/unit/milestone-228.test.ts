@@ -205,7 +205,8 @@ describe("Milestone 227: Clubhouse & Bedroom Home Record Player + Soundtrack Alb
     expect(nextFromFestival).toBe(jukeboxTracks[(festIdx + 1) % jukeboxTracks.length]);
 
     // Pure soundtrackFor remains unchanged when homeRecord is not applied.
-    expect(soundtrackFor(content.world, bedroomState, { titleOpen: false }).track).toBe("home");
+    expect(soundtrackFor(content.world, bedroomState, { titleOpen: false }).track)
+      .toBe("morning-home");
   });
 
   it("picks shuffle tracks deterministically without repeating current and handles edge cases",

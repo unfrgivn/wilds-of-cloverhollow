@@ -65,19 +65,19 @@ describe("soundtrackFor", () => {
 
   test("maps every area to its cozy theme and ambience bed", () => {
     const expected: Record<string, readonly [MusicTrack, AmbienceBed]> = {
-      bedroom: ["home", "none"],
-      kitchen: ["home", "none"],
+      bedroom: ["morning-home", "none"],
+      kitchen: ["morning-home", "none"],
       plaza: ["home", "town-breeze"],
       cafe: ["cafe", "cafe-murmur"],
       market: ["market", "cafe-murmur"],
       parlor: ["parlor", "cafe-murmur"],
-      park: ["home", "town-breeze"],
+      park: ["meadow-park", "town-breeze"],
       "milo-house": ["loft", "none"],
       "rosie-cottage": ["bloom", "none"],
       hills: ["hills", "town-breeze"],
       lane: ["road", "town-breeze"],
       crossing: ["road", "forest"],
-      boardwalk: ["bay", "ocean"],
+      boardwalk: ["coastal-trail", "ocean"],
       sanctuary: ["sanctuary", "forest"],
       school: ["school", "none"],
       "east-hall": ["school", "none"],
@@ -85,11 +85,11 @@ describe("soundtrackFor", () => {
       gym: ["school", "none"],
       music: ["melody", "none"],
       "art-room": ["canvas", "none"],
-      field: ["school", "town-breeze"],
+      field: ["meadow-park", "town-breeze"],
       bay: ["bay", "ocean"],
       island: ["island", "ocean"],
       "sue-cottage": ["cottage", "ocean"],
-      trail: ["bay", "ocean"],
+      trail: ["coastal-trail", "ocean"],
       pass: ["pass", "mountain-wind"],
       summit: ["summit", "mountain-wind"],
       lodge: ["lodge", "hearth"],
@@ -98,7 +98,7 @@ describe("soundtrackFor", () => {
       woods: ["woods", "forest"],
       clubhouse: ["clubhouse", "none"],
       arcade: ["arcade", "arcade-hum"],
-      mist: ["enchanted", "enchanted-shimmer"],
+      mist: ["misty-path", "enchanted-shimmer"],
       harness: ["silent", "none"],
     };
     for (const [area, [track, ambience]] of Object.entries(expected)) {
@@ -417,9 +417,9 @@ describe("complete 20-track world audio identity", () => {
     ).toBe(true);
   });
 
-  test("covers all 36 jukebox tracks with titles, multi-voice scores, and harmonic scales", () => {
-    expect(jukeboxTracks).toHaveLength(36);
-    expect(new Set(jukeboxTracks).size).toBe(36);
+  test("covers all 40 jukebox tracks with titles, multi-voice scores, and harmonic scales", () => {
+    expect(jukeboxTracks).toHaveLength(40);
+    expect(new Set(jukeboxTracks).size).toBe(40);
     for (const id of jukeboxTracks) {
       expect(trackTitles[id].trim().length, `${id} title`).toBeGreaterThan(0);
       const score = scores[id];
@@ -452,6 +452,10 @@ describe("complete 20-track world audio identity", () => {
       "mystery",
       "melody",
       "canvas",
+      "morning-home",
+      "meadow-park",
+      "coastal-trail",
+      "misty-path",
     ] as const) {
       expect(scores[id].bars, `${id} bars`).toBeGreaterThanOrEqual(16);
       expect(scores[id].tracks.length, `${id} voices`).toBeGreaterThanOrEqual(4);
@@ -468,6 +472,8 @@ describe("composed scores integrity", () => {
     "parlor",
     "loft",
     "bloom",
+    "morning-home",
+    "meadow-park",
     "hills",
     "road",
     "sanctuary",
@@ -479,6 +485,7 @@ describe("composed scores integrity", () => {
     "fishing",
     "cottage",
     "island",
+    "coastal-trail",
     "pass",
     "lodge",
     "cabin",
@@ -488,6 +495,7 @@ describe("composed scores integrity", () => {
     "clubhouse",
     "arcade",
     "taco",
+    "misty-path",
     "enchanted",
     "enchanted-calm",
     "battle",

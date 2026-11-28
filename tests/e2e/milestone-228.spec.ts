@@ -145,7 +145,7 @@ test.describe("Milestone 227: Clubhouse & Bedroom Home Record Player + Album Shu
         await expect(festivalTrack.locator(".journal-album-home-tag")).toHaveText("★ Home");
         await expect(card.locator(".journal-album-home-tag:visible")).toHaveCount(1);
 
-        // Return to All · 36 and scroll festival into view for a clean 1280x720 review shot.
+        // Return to All · 40 and scroll festival into view for a clean 1280x720 review shot.
         await card.locator('.journal-album-filter[data-album-category="all"]').click();
         await festivalTrack.scrollIntoViewIfNeeded();
         await step(page, 1);
@@ -236,7 +236,7 @@ test.describe("Milestone 227: Clubhouse & Bedroom Home Record Player + Album Shu
           duck: false,
         });
 
-        // Unpin Home Record via UI click -> bedroom returns immediately to Cloverhollow Town!
+        // Unpin Home Record via UI click -> bedroom returns immediately to Pancake Sunbeams!
         await runQaCommands(page, ["keepsakes on"]);
         await openAlbumFromJournal(page);
         await expect(homeBtn).toHaveAttribute("aria-pressed", "true");
@@ -248,8 +248,8 @@ test.describe("Milestone 227: Clubhouse & Bedroom Home Record Player + Album Shu
 
         await closeAlbumAndJournal(page);
         await expect.poll(async () => await readMusic(page)).toMatchObject({
-          track: "home",
-          title: "Cloverhollow Town",
+          track: "morning-home",
+          title: "Pancake Sunbeams",
           ambience: "none",
           duck: false,
         });

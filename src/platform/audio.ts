@@ -1,65 +1,38 @@
 import {
-  trackTitles,
-  type AmbienceBed,
-  type MusicTrack,
-  type SoundCue,
-  type SoundtrackState,
+  isStingerCue, trackTitles, type AmbienceBed, type MusicTrack,
+  type SoundCue, type SoundtrackState,
 } from "../core";
 import {
-  DEFAULT_AUDIO_LEVEL,
-  DEFAULT_MUSIC_LEVEL,
-  gainForAmbienceLevel,
-  gainForAudioLevel,
-  gainForMusicLevel,
-  readAudioPreferences,
-  writeAudioPreferences,
-  type AudioLevel,
+  DEFAULT_AUDIO_LEVEL, DEFAULT_MUSIC_LEVEL, gainForAmbienceLevel, gainForAudioLevel,
+  gainForMusicLevel, readAudioPreferences, writeAudioPreferences, type AudioLevel,
 } from "./audio-settings";
 import { createAmbiencePlayer, type AmbiencePlayer } from "./ambience";
 import {
-  ambientChatterSegments,
-  createAudioOutputGraph,
-  createNoiseBuffer,
-  extractBlipChar,
-  resolveCueRecipe,
-  scheduleRecipe,
-  voiceBlipSegments,
+  ambientChatterSegments, createAudioOutputGraph, createNoiseBuffer, extractBlipChar,
+  resolveCueRecipe, scheduleRecipe, voiceBlipSegments,
 } from "./audio-playback";
 import {
-  effectRecipe,
-  effectRecipes,
-  soundCueRecipe,
-  type AudioRecipe,
-  type AudioSegment,
+  effectRecipe, effectRecipes, soundCueRecipe, type AudioRecipe, type AudioSegment,
   type CompanionAudioEffect,
 } from "./audio-recipes";
+import {
+  createFootstepClipBank, footstepSurfaceOf, isFootstepCue, type FootstepClipBank,
+} from "./footstep-foley";
 import { createMusicPlayer, type MusicPlayer } from "./music";
 import {
-  AMBIENCE_OPEN_FILTER_HZ,
-  DUCK_FILTER_HZ,
-  NORMAL_DUCK_GAIN,
-  OPEN_FILTER_HZ,
-  projectMusicMix,
-  type MusicAdaptiveState,
+  AMBIENCE_OPEN_FILTER_HZ, DUCK_FILTER_HZ, NORMAL_DUCK_GAIN, OPEN_FILTER_HZ,
+  projectMusicMix, type MusicAdaptiveState,
 } from "./music-mix";
 import { createPreferenceStore } from "./preference-store";
+import { playStinger } from "./stingers";
 import {
-  applyExpressionProsody,
-  blipFrequency,
-  dialogueProsody,
-  type VoiceExpression,
+  applyExpressionProsody, blipFrequency, dialogueProsody, type VoiceExpression,
 } from "./voices";
 import { resolveSoundtrackWeather, type ActiveWeatherKind } from "./weather-ambience";
 
 export {
-  effectRecipe,
-  projectMusicMix,
-  resolveSoundtrackWeather,
-  soundCueRecipe,
-  type AudioRecipe,
-  type AudioSegment,
-  type CompanionAudioEffect,
-  type MusicAdaptiveState,
+  effectRecipe, projectMusicMix, resolveSoundtrackWeather, soundCueRecipe,
+  type AudioRecipe, type AudioSegment, type CompanionAudioEffect, type MusicAdaptiveState,
 };
 
 export type SoundLogEntry = { tick: number; cue: SoundCue; played: boolean };
@@ -165,6 +138,7 @@ export function createAudio(
   let master: GainNode | null = null;
   let musicPlayer: MusicPlayer | null = null;
   let ambiencePlayer: AmbiencePlayer | null = null;
+  let footstepBank: FootstepClipBank | null = null;
   let noise: AudioBuffer | null = null;
 
   // One shared quarter second of white noise; segments are shorter and just play its head.
@@ -262,6 +236,7 @@ export function createAudio(
 
     musicPlayer = createMusicPlayer(context, graph.musicOutput);
     ambiencePlayer = createAmbiencePlayer(context, graph.ambienceOutput);
+    footstepBank = createFootstepClipBank(context);
     syncSoundtrackPlayers();
     ambiencePlayer.setWeather(currentWeather);
     syncPlayers();
@@ -293,6 +268,13 @@ export function createAudio(
     unlock();
     const audio = context;
     if (audio === null || master === null || stateOf(audio) !== "running") return false;
+    if (isStingerCue(cue)) {
+      playStinger(audio, master, noiseBuffer, cue);
+      return true;
+    }
+    if (isFootstepCue(cue) && footstepBank?.play(footstepSurfaceOf(cue), master, tick) === true) {
+      return true;
+    }
     const recipe: AudioRecipe | null = cue === "dialogue-blip"
       ? dialogueBlipRecipe(tick, info)
       : resolveCueRecipe(cue, soundtrack.track, tick, info?.choiceIndex);

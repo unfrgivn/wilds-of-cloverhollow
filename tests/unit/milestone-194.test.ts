@@ -45,9 +45,9 @@ function withDialogue(area: string, knot: string, vars?: Record<string, boolean>
 }
 
 describe("Milestone 191: 32nd OST Theme Warm Hearth Hearts (hearts)", () => {
-  it("lists 36 unique jukebox tracks with hearts right after talk", () => {
-    expect(jukeboxTracks).toHaveLength(36);
-    expect(new Set(jukeboxTracks).size).toBe(36);
+  it("lists 40 unique jukebox tracks with hearts right after talk", () => {
+    expect(jukeboxTracks).toHaveLength(40);
+    expect(new Set(jukeboxTracks).size).toBe(40);
     expect(jukeboxTracks.indexOf("hearts")).toBe(jukeboxTracks.indexOf("talk") + 1);
     expect(trackTitles.hearts).toBe("Warm Hearth Hearts");
     expect(scores.hearts).toBe(interiorScores.hearts);

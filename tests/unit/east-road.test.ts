@@ -143,7 +143,7 @@ describe("east road coastal route (lane, crossing, boardwalk)", () => {
     const cases: [string, string, string][] = [
       ["lane", "road", "town-breeze"],
       ["crossing", "road", "forest"],
-      ["boardwalk", "bay", "ocean"],
+      ["boardwalk", "coastal-trail", "ocean"],
     ];
     for (const [id, track, ambience] of cases) {
       const state = createState(world, {

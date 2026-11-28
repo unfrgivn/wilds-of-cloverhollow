@@ -56,10 +56,10 @@ function lineCount(filePath: string): number {
 }
 
 describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Scoring", () => {
-  it("rounds jukeboxTracks & JUKEBOX_ALBUM to 36 spoiler-free themes with mystery score", () => {
-    expect(jukeboxTracks).toHaveLength(36);
-    expect(new Set(jukeboxTracks).size).toBe(36);
-    expect(JUKEBOX_ALBUM).toHaveLength(36);
+  it("rounds jukeboxTracks & JUKEBOX_ALBUM to 40 spoiler-free themes with mystery score", () => {
+    expect(jukeboxTracks).toHaveLength(40);
+    expect(new Set(jukeboxTracks).size).toBe(40);
+    expect(JUKEBOX_ALBUM).toHaveLength(40);
     expect(JUKEBOX_ALBUM.map((entry) => entry.track)).toEqual([...jukeboxTracks]);
 
     const heartsIdx = jukeboxTracks.indexOf("hearts");

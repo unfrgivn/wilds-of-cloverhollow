@@ -265,9 +265,9 @@ describe("Milestone 172: Bespoke battle-recover Sound Cue, Recipe & Haptic", () 
 });
 
 describe("Milestone 172: 31st OST Theme — Sunberry Road (road)", () => {
-  it("lists 36 unique jukebox tracks with road right after hills", () => {
-    expect(jukeboxTracks).toHaveLength(36);
-    expect(new Set(jukeboxTracks).size).toBe(36);
+  it("lists 40 unique jukebox tracks with road right after hills", () => {
+    expect(jukeboxTracks).toHaveLength(40);
+    expect(new Set(jukeboxTracks).size).toBe(40);
     expect(jukeboxTracks.indexOf("road")).toBe(jukeboxTracks.indexOf("hills") + 1);
     expect(trackTitles.road).toBe("Sunberry Road");
     expect(scores.road).toBe(expansionScores.road);
@@ -330,10 +330,10 @@ describe("Milestone 172: 31st OST Theme — Sunberry Road (road)", () => {
 
     const boardwalkState = makeState("boardwalk");
     expect(soundtrackFor(world, boardwalkState, { titleOpen: false })).toEqual({
-      track: "bay",
+      track: "coastal-trail",
       ambience: "ocean",
       duck: false,
-      title: "Bubblegum Breeze",
+      title: "Sea-Glass Breeze",
     });
   });
 

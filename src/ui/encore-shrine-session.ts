@@ -204,7 +204,7 @@ export function mountEncoreShrineSession(deps: {
     }
     const encore = state.battle?.encore;
     shrine.renderBattleBanner({
-      visible: encore !== undefined,
+      visible: encore !== undefined && state.battle?.phase !== "rest",
       modifiers: encore?.modifiers ?? [],
     });
   };

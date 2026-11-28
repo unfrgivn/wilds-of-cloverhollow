@@ -38,6 +38,7 @@ export class AreaAssetManager {
   constructor(private readonly world: World) {
     this.permanentAliases = new Set([
       "fae-sheet",
+      "fae-faint-sheet",
       "glow-sheet",
       "ambient-sheet",
       RESTORATION_ATLAS_ALIAS,
@@ -52,6 +53,7 @@ export class AreaAssetManager {
   async loadPermanentSheets(): Promise<void> {
     await Promise.all([
       mipmapSheet("fae-sheet", assetUrl("assets/characters/fae/fae.json")),
+      mipmapSheet("fae-faint-sheet", assetUrl("assets/characters/fae/fae-faint.json")),
       ...Object.entries(this.world.party).map(([id, member]) =>
         mipmapSheet(`${id}-sheet`, assetUrl(member.atlas)),
       ),

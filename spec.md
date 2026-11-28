@@ -246,9 +246,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `PEEKABOO_WARNING_TINT`, `PEEKABOO_WATCH_TINTS`, `PEEKABOO_DUST_TINT`,
   `emitPeekabooVfx`, `TRACE_BRUSH_COLORS`, `emitTraceBrushVfx`) live in
   Pixi-free `src/render/battle-vfx-checks.ts` (Milestone 216 / Track E19J), the
-  Lasso / Soothed Confetti / Rest Faint emitters (`isLassoActionActive`,
-  `emitRainbowLassoVfx`, `emitSoothedConfettiVfx`, `applyRestFaint`) live in
-  Pixi-free `src/render/battle-vfx-stage.ts`, and the three Track E7 v2 battle
+  Lasso / Soothed Confetti emitters (`isLassoActionActive`,
+  `emitRainbowLassoVfx`, `emitSoothedConfettiVfx`) live in Pixi-free
+  `src/render/battle-vfx-stage.ts`, the dedicated battle defeat cutscene
+  evaluator (`evaluateDefeatCutscene`, `defeatOptionsReady`) and Pixi renderer
+  (`BattleDefeatRenderer`) live in `src/render/battle-defeat.ts` and
+  `src/render/battle-defeat-render.ts` alongside the shell defeat flow
+  (`src/shell/defeat-flow.ts`) and post-defeat options overlay
+  (`src/ui/battle-defeat.{ts,css}`), and the three Track E7 v2 battle
   check stage VFX emitters (`WHICH_ONE_VFX_COLORS`, `emitWhichOneVfx`,
   `WHACK_VFX_COLORS`, `emitWhackVfx`, `SPIN_SNAG_COLORS`, `emitSpinSnagVfx`,
   sharing `RAINBOW_LASSO_COLORS`) live in Pixi-free
@@ -3850,9 +3855,10 @@ trunks keep its two exits.
             (or rest when energy reaches 0)
          -> command (a wind-up puffing on: no burst)
          -> fizzle -> command (a wind-up's last turn, every bubble popped)
-  rest -> cozy fainting animation + twilight dim, then dark blackout fade
-          (`transition.tone = "dark"`) to `safeSpot` (autosave deferred until
-          respawn finishes); the critter stays chaos; nothing lost
+  rest -> pitch-black battle defeat cutscene (fade -> dizzy spin -> kneel -> fall ->
+          settled Zzz) + post-defeat options (`Resume from last save` / `Main menu`);
+          no-save fallback respawns at `safeSpot` via `respawnAtSafeSpot`; core
+          `stepBattle` keeps deterministic dark blackout transition for headless sims
   ```
 
 - Reward (Milestone 28): every calm pays the kind's `coins`; the species'
@@ -3862,22 +3868,39 @@ trunks keep its two exits.
   reward ends the battle with the set piece's or the recurring critter's
   mood calm. The aura and the check are gone at the reward.
 
-- Rest (losing a battle when `energy <= 0`): enters `phase: "rest"`, dims the
-  battle stage with `stageMood: "rest"` and a twilight wash (`0x120d1f`,
-  ramping `0.25 -> 0.62` over 36 ticks; steady `0.55` under reduced motion),
-  and plays Fae's cozy fainting animation (ticks `0..14` dizzy sway, `14..32`
-  smoothstep sideways slump with settle squash, `32+` slow resting breath, 3
-  orbiting pastel-gold/lavender overhead sparkle stars, and sympathetic party
-  droop; reduced motion holds a static slump and 2 overhead stars). Confirming
-  out of `rest` clears `battle` and starts a dark blackout transition
-  (`transition: { target: state.safeSpot, phase: "out", elapsed: 0, tone: "dark" }`,
-  preserving `tone: "dark"` across `"out" -> "in"`): the full-viewport
-  `0x0f0b18` fade sits above the battle stage, holds the fainted stage through
-  `"out"` (zero overworld flash), reaches `1.0` blackout by `65%` of `"out"`,
-  holds `1.0` through the first `35%` of `"in"` with `transitionZoom = 1`, and
-  fades cleanly up on Fae respawned at `state.safeSpot` with the critter still
-  in chaos. `autosaveNeeded` returns `false` whenever `next.transition !== null`,
-  deferring the post-rest autosave until the respawn transition finishes.
+- Rest / Battle Defeat Cutscene (losing a battle when `energy <= 0`): enters
+  `phase: "rest"` with `stageMood: "rest"` while keeping battle choreography
+  upright (`NEUTRAL_POSE`, zero VFX/shake), hiding the battle HUD, popups,
+  dialogue box, Encore banner, touch controls (`data-defeat="open"`), and
+  outdoor battle weather overlay, and fading the warm stage wash down to `0`
+  over 16 ticks (immediately under reduced motion). `BattleDefeatRenderer`
+  (`src/render/battle-defeat-render.ts`, driven by pure
+  `evaluateDefeatCutscene` in `src/render/battle-defeat.ts`) mounts its
+  `0x05040a` blackout curtain, soft lavender spotlight, and contact shadow
+  directly behind `battleFae` and plays a 5-stage Zelda-inspired defeat
+  cutscene using Fae's permanent `fae-faint-sheet`
+  (`public/assets/characters/fae/fae-faint.{webp,json}`, `faint_kneel` and
+  `faint_down`): `fade` (ticks `0..23`: curtain ramps `0 -> 1` while Fae glides
+  to stage center `(0.5, 0.53)` with overhead orbiting sparkles at `-134`),
+  `spin` (ticks `24..79`: decelerating 4-way dizzy spin across `idle_down`,
+  `idle_left`, `idle_up`, `idle_left:flip`), `kneel` (ticks `80..91`:
+  `faint_kneel` with flanking gouache dust puffs), `fall` (ticks `92..103`:
+  `faint_down` drop + bounce + 4-puff dust burst), and `settled` (ticks `104+`:
+  gentle resting breath, twinkling pastel sparkles, and rising `emoteZzz`
+  particles). Under reduced motion, the cutscene starts immediately in
+  `settled` (`faint_down`, static sparkles, zero rotation). Once
+  `defeatOptionsReady` fires (tick `112`, or `18` under reduced motion),
+  `createDefeatController` (`src/shell/defeat-flow.ts`) shows the die-cut
+  post-defeat options overlay (`src/ui/battle-defeat.{ts,css}`, `role="dialog"`,
+  `aria-modal="true"`, polite live status message, `>= 48 px` touch-safe
+  options) with `Resume from last save` (restoring `saveSession.lastSaved()`
+  via synchronous `SaveStore.latestRaw()`, or `respawnAtSafeSpot(world, state)`
+  in `src/core/sim.ts` when no save exists or in QA-restricted mode, followed
+  by a live-only 320 ms `0x05040a` `computeDarkReveal` fade-in skipped when
+  paused or under reduced motion) and `Main menu` (returning cleanly to the
+  title screen). In `src/core/battle.ts`, `stepBattle` remains untouched so
+  recorded headless simulations (`frog-rest.json`) stay 100% deterministic
+  with `transition.tone = "dark"` and deferred post-rest autosave.
 
 - Commands & per-member turn rotation: outside Talk mode, `battleCommands`
   builds the active actor's menu (`activeBattleActor(world, state)`): their

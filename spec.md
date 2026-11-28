@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 263)
+Last updated: 2026-11-28 (Milestone 264)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3744,6 +3744,33 @@ trunks keep its two exits.
   `confirm-no` without wiping the save (Milestone 227 / Track E19P).
 - `data-title="open"` on the root hides the touch controls; the option and
   confirm stickers take taps directly, and keys move the selection.
+- **3-Slot Storybook Save Bookmarks UI (`src/ui/save-bookmarks.{ts,css}`,
+  `src/ui/title.{ts,css}`, `src/shell/title-flow.ts`, Milestone 264 / Track
+  E24):** Below `.title-options` on the live Title Screen sits a tactile
+  hand-inked ribbon trigger pill (`.title-bookmarks-btn`, `>= 44 px` tall,
+  color-coded to the active bookmark slot with 3 slot status dots and adaptive
+  `B` / `Y` keycap hidden on touch; omitted and hidden when `TitleView.bookmarks`
+  is `undefined` so `ui-gallery` baselines stay pixel-identical with zero DOM
+  churn). Clicking/tapping `.title-bookmarks-btn`, pressing `B` (or `J`), or
+  pressing Gamepad `Y` on the Title opens the `.save-bookmarks-overlay` modal
+  (`role="dialog"`, `aria-modal="true"`, `aria-labelledby="save-bookmarks-title"`,
+  `z-index: calc(var(--z-title) + 2)`), displaying 3 pastel ribbon Bookmark
+  cards side-by-side across desktop (`1280x720`) and phone landscape (`874x402`):
+  Slot 1 (**Clover Mint** `#a2ce8f`), Slot 2 (**Bubblegum Rose** `#f2b2c6`),
+  and Slot 3 (**Starlight Butter** `#f5dc82`). Each occupied card shows an
+  area watercolor swatch tinted by land accent, current location name,
+  deduplicated land/timestamp subtitle, up to 4 circular die-cut mini party
+  portraits (`Fae` + `Maddie`/`Sue`/`Jordan` from `PORTRAITS_ATLAS`),
+  Stickers/Gems/Ribbons counter pills, a golden crowned `100% Valley Explorer`
+  or `16/16 Valley Legend` banner when complete, and `>= 44x44 px` `Play`,
+  `Copy`, and `Erase` buttons (`Start Fresh Here` on empty cards). `Copy` and
+  `Erase` open cozy inline two-step `alertdialog` sub-prompts (`"Copy Bookmark
+  N"` target picker; `"Clear Bookmark N?"` with `"Keep bookmark"` focused by
+  default). Supports full keyboard (`ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight`/
+  `Home`/`End`/`C`/`Enter`/`Space`/`Z`/`X`/`Escape`), edge-triggered Gamepad
+  (`D-Pad`/`A`/`B`/`Y`), polite live status announcements, `-webkit-touch-callout:
+  none` + `-webkit-tap-highlight-color: transparent`, Reduced Motion parity,
+  and WCAG focus restoration back to `.title-bookmarks-btn` on close.
 
 ### 7.3 Boot and the title flow
 - A real boot builds the game state (the restored save, or a new game) and
@@ -6865,9 +6892,31 @@ trunks keep its two exits.
     pills whenever their owned count is greater than 0 (detached at 0).
 
 ## 10. Save and load
-- One slot, key `cloverhollow-save`, stored with `@capacitor/preferences`:
-  UserDefaults on iOS (which iOS doesn't clear the way it can clear web
-  storage) and localStorage in the browser.
+- **3 Illustrated Storybook Save Bookmarks (`src/shell/save-slots.ts`,
+  `src/shell/save-storage.ts`, Milestone 264 / Track E24):** Three isolated
+  save slots (`SlotIndex = 1 | 2 | 3`, keys `cloverhollow-save-slot-1`,
+  `cloverhollow-save-slot-2`, `cloverhollow-save-slot-3`) plus active bookmark
+  pointer (`cloverhollow-active-slot`) and slot timestamp/mirror metadata
+  (`cloverhollow-save-meta`), stored via `@capacitor/preferences`
+  (`defaultSaveStorageAdapter`: UserDefaults on iOS and `localStorage` in the
+  browser) behind a single self-recovering FIFO write queue
+  (`createSaveSlotManager`).
+  - **Automatic Legacy Migration & Compatibility:** On boot (outside `?qa=`
+    URL packs and blocked QA boots), if Slot 1 is empty and legacy key
+    `cloverhollow-save` contains a valid parseable save, `bootLoad()` migrates
+    it automatically into `cloverhollow-save-slot-1` with zero data loss
+    (leaving unparseable QA sentinels untouched). Writes and erasures on Slot 1
+    mirror cleanly to `cloverhollow-save` so portable save backup export/import
+    (`src/shell/save-backup.ts`) and legacy tooling stay compatible, while
+    writes and erasures on Slots 2 and 3 remain strictly isolated and never
+    touch Slot 1 or `cloverhollow-save`.
+  - **Active-Slot Isolation & Operations:** `asSaveStore()` exposes a
+    `SaveStore` dynamically bound to `activeSlot`, routing live autosaves,
+    `pagehide` flushes, Battle Defeat resume, and backup imports strictly to
+    the active bookmark slot. Supports pure `summarizeSlot` metadata projection
+    (area/land accent, party member IDs, sticker/gem/ribbon counts, Explorer/
+    Legend crown, deterministic `formatSavedTimestamp`), safe `copySlot(from,
+    to)`, and `eraseSlot(slot)`.
 - Format: `{ version: 11, state }` (Milestone 247 / Track E6 Save v11 lock),
   the whole core state, including the serialized Ink state (story variables and
   choices), the party, stickers, the set pieces' moods, this visit's recurring

@@ -1,7 +1,7 @@
 import { Application } from "pixi.js";
 import {
-  arcadeView, autosaveNeeded, battleView, blankInput, createState, drainTicks, soundCues,
-  stableHash, step, type ActionFrame, type JukeboxTrack, type State,
+  arcadeView, autosaveNeeded, battleView, blankInput, createState, drainTicks, parseSave,
+  soundCues, stableHash, step, type ActionFrame, type JukeboxTrack, type State,
 } from "./core";
 import { weatherForArea } from "./core/weather";
 import { loadBrowserContent } from "./content/load";
@@ -17,13 +17,11 @@ import {
   createRewardSticker, createWindUpBubbles, stepMultiFoeTargetIndex,
 } from "./ui/battle";
 import { createJournal } from "./ui/journal";
-import { createTitleScreen, type TitleChoiceId } from "./ui/title";
+import { createTitleScreen } from "./ui/title";
+import { PORTRAITS_ATLAS } from "./ui/portraits";
 import { createCredits } from "./ui/credits";
 import { createVitalsController } from "./shell/vitals-flow";
-import {
-  continueDetail, titleEffectForTransition, titleFlow, titleInputFromFrames,
-  type TitleInput, type TitleMode,
-} from "./shell/title-flow";
+import { createTitleSlotController, type TitleMode } from "./shell/title-flow";
 import { createDefeatController } from "./shell/defeat-flow";
 import { creditsConfirmAllowed } from "./shell/credits-flow";
 import { createAreaLoader } from "./shell/area-loader";
@@ -40,7 +38,8 @@ import {
   didSwitchBattleTarget, hapticForTick, isOverworldConfirm, performOverworldConfirm,
   resolveArcadeOutcome, resolveAreaBannerContext, resolveSoundtrack, shouldClearRest,
 } from "./shell/feedback";
-import { createSaveSession, createSaveStore } from "./shell/save-storage";
+import { buildSpeciesXp, createSaveSession } from "./shell/save-storage";
+import { createSaveSlotManager } from "./shell/save-slots";
 import { createAudio, projectMusicMix, resolveSoundtrackWeather } from "./platform/audio";
 import { getHomeRecordTrack, subscribeHomeRecord } from "./platform/home-record-prefs";
 import { getPinnedPostcardId, subscribePostcardAlbum } from "./platform/postcard-album";
@@ -81,9 +80,6 @@ import type { QaSession } from "./shell/qa-session";
 
 const app = new Application(); let state: State; let paused = false;
 const levelUpNotices: string[] = [];
-
-// One save slot (spec 10).
-const saveKey = "cloverhollow-save";
 
 async function boot(): Promise<void> {
   preventPinchZoom();
@@ -191,53 +187,58 @@ async function boot(): Promise<void> {
   const initialFixture = content.fixtures["new-game"];
   if (initialFixture === undefined) throw new Error("Missing new-game fixture");
   const fresh = createState(content.world, initialFixture);
-  const saveStore = createSaveStore(saveKey);
-  let photoMode = false; let qa: QaSession | null = null; let titleMode: TitleMode | null = null;
+  const speciesXp = buildSpeciesXp(content.world);
+  const parseSlotSave = (raw: string): State | null =>
+    parseSave(raw, fresh, speciesXp, content.world.levels.thresholds);
+  const slotManager = createSaveSlotManager({ parse: parseSlotSave });
+  const saveStore = slotManager.asSaveStore();
+  let photoMode = false; let qa: QaSession | null = null;
   let encoreShrine: EncoreShrineSession | null = null;
+  const qaUrlPack = qaBoot?.urlPack ?? null;
+  const qaBlocked = qaBoot !== null && qaBoot.error !== null;
+  let restored: State | null = null;
+  if (qaUrlPack === null && !qaBlocked) {
+    const bootSlots = await slotManager.bootLoad();
+    restored = bootSlots.slots[bootSlots.activeSlot];
+  } else if (qaUrlPack !== null) {
+    restored = parseSlotSave(qaUrlPack.save);
+    if (restored !== null) {
+      saveStore.setLoaded({ tick: restored.tick, hash: stableHash(restored) }, null);
+    }
+  }
+  state = restored ?? fresh;
+  let previousState: State = state;
+  // A real boot opens on the title (spec 7.3), with the game frozen behind it.
+  const initialTitleMode: TitleMode | null = qaBlocked ? null : qaUrlPack === null
+    ? restored === null ? "fresh" : "continue"
+    : null;
+  const titleCtrl = createTitleSlotController({
+    world: content.world, uiRoot, title, slotManager, initialMode: initialTitleMode,
+    getState: () => state, createFreshState: () => createState(content.world, initialFixture),
+    applyState: (next) => { state = next; previousState = next; },
+    onStartNewGame: (clearActive = true) => {
+      if (clearActive) saveSession.clear();
+      resetTransient(view.loadedAreaId() !== state.area);
+    },
+    onPlaySlot: () => { resetTransient(true); },
+    onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); },
+    minigameRecords: () => minigameRecords.records(),
+    speakerPortrait: (speaker, expr) => assets.speakerPortrait(speaker, expr),
+    warmPortraits: () => { void assets.decodeAtlasImage(PORTRAITS_ATLAS).then(invalidate); },
+    isQaOpen: () => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen()),
+    isQaRestricted: () => qa?.isRestricted() ?? false,
+    playEffect: (effect) => sound.playEffect(effect), lightHaptic,
+    clearKeyboardTaps: () => keyboard.clearTaps(), swallow: (b) => swallowed.add(b), invalidate,
+  });
+  titleCtrl.bindKeyboard();
   const saveSession = createSaveSession({
     store: saveStore, world: content.world, fresh, getState: () => state,
     isDocumentHidden: () => document.hidden, isPaused: () => paused,
-    isHarnessStepping: () => harnessStepping, isTitleOpen: () => titleMode !== null,
+    isHarnessStepping: () => harnessStepping, isTitleOpen: () => titleCtrl.mode() !== null,
     isPhotoMode: () => photoMode, isQaRestricted: () => qa?.isRestricted() ?? false,
     isQaOverlayOpen: () => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen()),
     showSaveToast: () => saveToast.show(),
   });
-  const qaUrlPack = qaBoot?.urlPack ?? null;
-  const qaBlocked = qaBoot !== null && qaBoot.error !== null;
-  const savedRaw = qaUrlPack === null && !qaBlocked ? await saveStore.load() : null;
-  const restored = qaUrlPack === null
-    ? savedRaw === null ? null : saveSession.parse(savedRaw)
-    : saveSession.parse(qaUrlPack.save);
-  state = restored ?? fresh;
-  let previousState: State = state;
-  // A real boot opens on the title (spec 7.3), with the game frozen behind it.
-  titleMode = qaBlocked ? null : qaUrlPack === null
-    ? restored === null ? "fresh" : "continue"
-    : null;
-  let titleSelected: TitleChoiceId = restored === null ? "new-game" : "continue";
-  const applyTitle = (input: TitleInput): void => {
-    if (titleMode === null || (qa?.isRestricted() ?? false)) return;
-    const before = { mode: titleMode, selected: titleSelected };
-    const result = titleFlow(titleMode, titleSelected, input);
-    titleMode = result.mode; titleSelected = result.selected;
-    const effect = titleEffectForTransition(before, result);
-    if (effect !== null) {
-      sound.playEffect(effect);
-      if (effect === "title-start") lightHaptic();
-    }
-    if (result.action === "new-game") {
-      state = createState(content.world, initialFixture); previousState = state;
-      navFollower.clear(); bannerTracker.clear(); toolEventChime.reset(); ribbonSync.reset();
-      saveToast.hide(); vitals.hideToast(); jukeboxTrack = null; saveSession.clear();
-    }
-  };
-  title.onChoose((choose) => applyTitle({
-    up: false, down: false, left: false, right: false, confirm: false, cancel: false, choose,
-  }));
-  saveStore.setLoaded(
-    restored === null ? null : { tick: restored.tick, hash: stableHash(restored) },
-    qaUrlPack === null ? savedRaw : null,
-  );
   // Buttons held when the title or defeat closes stay hidden until released.
   const swallowed = new Set<"confirm" | "cancel" | "menu">();
   const swallowFromFrame = (frame: ActionFrame): void => {
@@ -258,12 +259,12 @@ async function boot(): Promise<void> {
     applyState: (next) => { state = next; previousState = next; },
     createFreshState: () => createState(content.world, initialFixture),
     lastSaved: saveSession.lastSaved, minigameRecords: () => minigameRecords.records(),
-    isQaRestricted: () => qa?.isRestricted() ?? false, isTitleOpen: () => titleMode !== null,
+    isQaRestricted: () => qa?.isRestricted() ?? false, isTitleOpen: () => titleCtrl.mode() !== null,
     isQaOverlayOpen: () => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen()),
     resetQa: () => qa?.reset(),
     onResume: (areaChanged) => { view.triggerDarkReveal(); resetTransient(areaChanged, true); },
     openTitle: (mode, frame) => {
-      titleMode = mode; titleSelected = mode === "continue" ? "continue" : "new-game";
+      titleCtrl.openFromOverlay(mode, frame);
       titlePrevious = frame; cancelDown = frame.cancel; resetTransient(true);
     },
     playEffect: (effect) => sound.playEffect(effect), lightHaptic, swallowFromFrame, invalidate,
@@ -284,13 +285,13 @@ async function boot(): Promise<void> {
       getState: () => state,
       setState: (next) => { state = next; previousState = next; },
       parseSave: saveSession.parse,
-      getTitleMode: () => titleMode,
-      setTitleMode: (mode) => { titleMode = mode; },
+      getTitleMode: () => titleCtrl.mode(),
+      setTitleMode: (mode) => { titleCtrl.setMode(mode); },
       onPickPack: () => { swallowed.add("confirm"); resetTransient(); },
       onEnterSandbox: () => { saveSession.clearDirty(); },
       onResetGame: () => {
         state = createState(content.world, initialFixture);
-        previousState = state; titleMode = null; endingSnapshot = null;
+        previousState = state; titleCtrl.setMode(null); endingSnapshot = null;
         creditsTicks = 0; lastFinale = null; cancelDown = false;
         keyboard.clearTaps(); gamepad.clearTaps(); touch.releaseArrows();
         swallowed.clear(); saveSession.clear(); view.invalidateBackdrop();
@@ -351,7 +352,7 @@ async function boot(): Promise<void> {
   });
   document.documentElement.dataset.photo = "off";
   const overlayContext = (): OverlayGateContext => ({
-    state, titleMode, photoMode, shrineOpen: encoreShrine?.isOpen() ?? false,
+    state, titleMode: titleCtrl.mode(), photoMode, shrineOpen: encoreShrine?.isOpen() ?? false,
     decorPickerOpen: clubhouseHub.isAnyOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false,
     qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false,
     loading: areaLoader.isLoading(),
@@ -366,7 +367,7 @@ async function boot(): Promise<void> {
     photoMode = next; document.documentElement.dataset.photo = next ? "on" : "off";
     view.setPhotoMode(next);
     if (next) { releasePointer(); saveToast.hide(); } else hidePhotoUi();
-    if (changed && !silent && titleMode === null && state.battle === null) {
+    if (changed && !silent && titleCtrl.mode() === null && state.battle === null) {
       sound.playEffect(next ? "toggle-on" : "toggle-off"); if (next) lightHaptic();
     }
     invalidate();
@@ -401,7 +402,7 @@ async function boot(): Promise<void> {
     sound, gameSettings, getState: () => state,
     applyBadgeState: (next) => { state = next; previousState = next; saveSession.markDirty(); },
     getJukeboxTrack: () => jukeboxTrack, setJukeboxTrack: (track) => { jukeboxTrack = track; },
-    isTitleOrQaOpen: () => titleMode !== null || (qa?.isMenuOpen() ?? false),
+    isTitleOrQaOpen: () => titleCtrl.mode() !== null || (qa?.isMenuOpen() ?? false),
     canPhotoMode: () => canPhotoMode(overlayContext()), setPhotoMode: (on) => setPhotoMode(on),
     canBattlePeek: () => canBattlePeek(overlayContext()),
     getBattlePeekOpen: () => battlePeekOpen, setBattlePeek,
@@ -485,6 +486,7 @@ async function boot(): Promise<void> {
   const syncDocumentTitle = createDocumentTitleSync(document.title);
   const render = (alpha = 1): void => {
     const gate = overlayContext(); const qaMenuOpen = gate.qaMenuOpen;
+    const titleMode = gate.titleMode;
     if (!canOverworldSteer(gate)) releasePointer();
     if (photoMode && !canPhotoMode(gate)) {
       photoMode = false; document.documentElement.dataset.photo = "off";
@@ -557,11 +559,7 @@ async function boot(): Promise<void> {
       isBannerEligible(gate, hasLevelUpNotice), qa?.isActive() ?? false,
       resolveAreaBannerContext(state, getCozyWeatherMode(), getHomeRecordTrack())));
     areaLoader.renderTravelVignette(performance.now());
-    title.render({
-      visible: titleMode !== null && !qaMenuOpen, mode: titleMode ?? "fresh",
-      selected: titleSelected,
-      continueDetail: continueDetail(content.world, state, minigameRecords.records()),
-    });
+    titleCtrl.render({ qaMenuOpen, inputMode, touchActive });
     qa?.render(); syncOpenFlag("qaConsole", gate.qaConsoleOpen);
     const creditsOpen = state.finale === "credits";
     const shrineOpen = encoreShrine?.isOpen() ?? false;
@@ -651,10 +649,10 @@ async function boot(): Promise<void> {
     if (qa?.stepQaMenu(frame, titlePrevious) === true) {
       titlePrevious = frame; cancelDown = frame.cancel; return;
     }
-    if (titleMode !== null) {
-      applyTitle(titleInputFromFrames(frame, titlePrevious));
+    if (titleCtrl.mode() !== null) {
+      titleCtrl.stepTick(frame, titlePrevious);
       titlePrevious = frame; cancelDown = frame.cancel;
-      if (titleMode === null) swallowFromFrame(frame);
+      if (titleCtrl.mode() === null) swallowFromFrame(frame);
       return;
     }
     for (const button of swallowed) if (!frame[button]) swallowed.delete(button);
@@ -692,7 +690,7 @@ async function boot(): Promise<void> {
         if (endingSnapshot === null)
           throw new Error("the credits closed with no dream to go back to");
         state = endingSnapshot; previousState = state; bannerTracker.clear();
-        titleMode = "continue"; titleSelected = "continue";
+        titleCtrl.openFromOverlay("continue", frame);
         return;
       }
     }
@@ -764,7 +762,7 @@ async function boot(): Promise<void> {
       });
       if (haptic !== null) haptics.trigger(haptic);
     }
-    const liveTick = !paused && !harnessStepping && titleMode === null;
+    const liveTick = !paused && !harnessStepping && titleCtrl.mode() === null;
     ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
     if (!(qa?.isRestricted() ?? false) && autosaveNeeded(previous, state)) void saveSession.save();
     devLog?.logBattle(state); devLog?.afterTick(state);
@@ -782,6 +780,7 @@ async function boot(): Promise<void> {
   let last = performance.now(); let accumulator = 0; let contextLost = false;
   app.ticker.add(() => {
     inputShortcuts.pollGamepad();
+    if (titleCtrl.isBookmarksOpen()) titleCtrl.pollGamepad(gamepad.frame());
     const pad = areaLoader.isTravelVignetteActive() ? gamepad.frame() : null;
     areaLoader.pollTravelGamepadSkip(pad !== null && (pad.confirm || pad.cancel), skipTravel);
     const now = performance.now(); accumulator += Math.min(now - last, 250); last = now;
@@ -825,9 +824,9 @@ async function boot(): Promise<void> {
   render(); inputShortcuts.bind();
   if (qaEnabled) {
     const resetTransientUi = (): void => {
-      titleMode = null; jukeboxTrack = null; battlePeekOpen = false; activeArcadeRecord = null;
-      fishStreak = 0; toolEventChime.reset(); ribbonSync.reset(); defeat.reset();
-      vitals.hideToast(); view.clearDarkReveal(); setPhotoMode(false, true);
+      titleCtrl.setMode(null); jukeboxTrack = null; battlePeekOpen = false;
+      activeArcadeRecord = null; fishStreak = 0; toolEventChime.reset(); ribbonSync.reset();
+      defeat.reset(); vitals.hideToast(); view.clearDarkReveal(); setPhotoMode(false, true);
       clubhouseHub.closeAll(true); encoreShrine?.closeSilent(); levelUpNotices.length = 0;
       swallowed.clear();
     };
@@ -864,7 +863,7 @@ async function boot(): Promise<void> {
       navOverlay: (visible) => { const on = view.setNavHeatmap(visible); invalidate(); return on; },
       previewDialogueTags: (tags) => { view.setPreviewDialogueTags(tags); render(); invalidate(); },
       setCutsceneState: (next) => { state = next; previousState = next; },
-      boot: { title: () => titleMode },
+      boot: { title: () => titleCtrl.mode() },
     });
   }
 }

@@ -1,4 +1,5 @@
 import {
+  blankInput,
   journalProgress,
   valleyCompletion,
   type ActionFrame,
@@ -8,7 +9,15 @@ import {
 import { evaluateMeritRibbons } from "../core/ribbons";
 import type { CompanionAudioEffect } from "../platform/audio";
 import type { MinigameRecords } from "../platform/minigame-records";
-import type { TitleChoiceId } from "../ui/title";
+import type { AtlasImage } from "../ui/atlas";
+import type { PortraitExpression } from "../ui/portraits";
+import {
+  createSaveBookmarks,
+  type SaveBookmarkCardView,
+  type SaveBookmarksView,
+} from "../ui/save-bookmarks";
+import type { createTitleScreen, TitleChoiceId } from "../ui/title";
+import type { SaveSlotManager, SlotIndex } from "./save-slots";
 
 export type TitleMode = "fresh" | "continue" | "confirm";
 export type TitleAction = "continue" | "new-game" | null;
@@ -134,5 +143,346 @@ export function titleInputFromFrames(frame: ActionFrame, previous: ActionFrame):
     right: frame.move.x > 0.5 && previous.move.x <= 0.5,
     confirm: frame.confirm && !previous.confirm,
     cancel: frame.cancel && !previous.cancel,
+  };
+}
+
+export type TitleSlotControllerDeps = {
+  world: World;
+  uiRoot: HTMLElement;
+  title: ReturnType<typeof createTitleScreen>;
+  slotManager: SaveSlotManager;
+  initialMode: TitleMode | null;
+  getState: () => State;
+  createFreshState: () => State;
+  applyState: (next: State) => void;
+  onStartNewGame: (clearActiveSlot?: boolean) => void;
+  onPlaySlot: (loaded: State) => void;
+  onPreviewAreaChanged: () => void;
+  minigameRecords: () => MinigameRecords;
+  speakerPortrait: (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
+  warmPortraits: () => void;
+  isQaOpen: () => boolean;
+  isQaRestricted: () => boolean;
+  playEffect: (effect: CompanionAudioEffect) => void;
+  lightHaptic: () => void;
+  clearKeyboardTaps: () => void;
+  swallow: (button: "confirm" | "cancel" | "menu") => void;
+  invalidate: () => void;
+};
+
+export type TitleSlotController = {
+  mode: () => TitleMode | null;
+  setMode: (mode: TitleMode | null) => void;
+  isBookmarksOpen: () => boolean;
+  closeBookmarksSilent: () => void;
+  openFromOverlay: (mode: Exclude<TitleMode, "confirm">, frame: ActionFrame) => void;
+  stepTick: (frame: ActionFrame, previousFrame: ActionFrame) => void;
+  pollGamepad: (padFrame: ActionFrame) => void;
+  render: (options: {
+    qaMenuOpen: boolean;
+    inputMode: "keyboard" | "gamepad";
+    touchActive: boolean;
+  }) => void;
+  bindKeyboard: () => void;
+};
+
+function partyMemberName(world: World, memberId: string): string {
+  if (memberId === "fae") return "Fae";
+  return world.party[memberId]?.name ?? memberId;
+}
+
+/**
+ * Coordinates Title Screen mode/selection with the 3-slot Save Bookmarks modal,
+ * keyboard/gamepad shortcuts, and Play / Start Fresh / Copy / Erase workflows.
+ */
+export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleSlotController {
+  let mode: TitleMode | null = deps.initialMode;
+  let selected: TitleChoiceId = deps.initialMode === "continue" ? "continue" : "new-game";
+  let lastInputMode: "keyboard" | "gamepad" = "keyboard";
+  let lastTouchActive = false;
+  let prevPadFrame: ActionFrame = blankInput();
+  let padSeeded = false;
+  let busy = false;
+
+  const buildBookmarksView = (open: boolean): SaveBookmarksView => {
+    const activeSlot = deps.slotManager.activeSlot();
+    const summaries = deps.slotManager.summaries(deps.world, deps.minigameRecords());
+    const toCard = (summary: (typeof summaries)[number]): SaveBookmarkCardView => ({
+      summary,
+      active: summary.slot === activeSlot,
+      portraits: summary.partyMemberIds.slice(0, 4).map((id) => ({
+        id,
+        name: partyMemberName(deps.world, id),
+        image: deps.speakerPortrait(id),
+      })),
+    });
+    return {
+      open,
+      activeSlot,
+      slots: [toCard(summaries[0]), toCard(summaries[1]), toCard(summaries[2])],
+      inputMode: lastInputMode,
+      touchActive: lastTouchActive,
+    };
+  };
+
+  const closeBookmarksSilent = (): void => {
+    if (bookmarks.isOpen()) bookmarks.close({ restoreFocus: false });
+    padSeeded = false;
+    prevPadFrame = blankInput();
+  };
+
+  const closeBookmarksInteractive = (): void => {
+    if (!bookmarks.isOpen()) return;
+    bookmarks.close({ restoreFocus: true });
+    const active = document.activeElement;
+    if (
+      active === null ||
+      active === document.body ||
+      (active instanceof HTMLElement && active.offsetParent === null)
+    ) {
+      deps.title.focusBookmarksTrigger();
+    }
+    padSeeded = false;
+    prevPadFrame = blankInput();
+    deps.playEffect("card-close");
+    deps.swallow("cancel");
+    deps.clearKeyboardTaps();
+    deps.invalidate();
+  };
+
+  const startFreshSlot = async (slot: SlotIndex): Promise<void> => {
+    await deps.slotManager.setActiveSlot(slot);
+    await deps.slotManager.eraseSlot(slot);
+    closeBookmarksSilent();
+    mode = null;
+    deps.swallow("confirm");
+    deps.clearKeyboardTaps();
+    deps.playEffect("title-start");
+    deps.lightHaptic();
+    deps.applyState(deps.createFreshState());
+    deps.onStartNewGame(false);
+    deps.invalidate();
+  };
+
+  const handlePlaySlot = async (slot: SlotIndex): Promise<void> => {
+    if (busy) return;
+    busy = true;
+    try {
+      await deps.slotManager.setActiveSlot(slot);
+      const loaded = deps.slotManager.getState(slot);
+      if (loaded === null) {
+        await startFreshSlot(slot);
+        return;
+      }
+      closeBookmarksSilent();
+      mode = null;
+      deps.swallow("confirm");
+      deps.clearKeyboardTaps();
+      deps.playEffect("title-start");
+      deps.lightHaptic();
+      deps.applyState(loaded);
+      deps.onPlaySlot(loaded);
+      deps.invalidate();
+    } finally {
+      busy = false;
+    }
+  };
+
+  const handleStartFresh = async (slot: SlotIndex): Promise<void> => {
+    if (busy) return;
+    busy = true;
+    try {
+      await startFreshSlot(slot);
+    } finally {
+      busy = false;
+    }
+  };
+
+  const handleCopySlot = async (from: SlotIndex, to: SlotIndex): Promise<void> => {
+    if (busy) return;
+    busy = true;
+    try {
+      const ok = await deps.slotManager.copySlot(from, to);
+      if (!ok) return;
+      deps.playEffect("page-turn");
+      deps.lightHaptic();
+      bookmarks.announce(`Copied Bookmark ${from} to Bookmark ${to}!`);
+      if (to === deps.slotManager.activeSlot()) {
+        const copied = deps.slotManager.getState(to);
+        if (copied !== null) {
+          deps.applyState(copied);
+          mode = "continue";
+          selected = "continue";
+          deps.onPreviewAreaChanged();
+        }
+      }
+      deps.invalidate();
+    } finally {
+      busy = false;
+    }
+  };
+
+  const handleEraseSlot = async (slot: SlotIndex): Promise<void> => {
+    if (busy) return;
+    busy = true;
+    try {
+      await deps.slotManager.eraseSlot(slot);
+      deps.playEffect("sticker-peel");
+      deps.lightHaptic();
+      bookmarks.announce(`Cleared Bookmark ${slot}.`);
+      if (slot === deps.slotManager.activeSlot()) {
+        deps.applyState(deps.createFreshState());
+        mode = "fresh";
+        selected = "new-game";
+        deps.onPreviewAreaChanged();
+      }
+      deps.invalidate();
+    } finally {
+      busy = false;
+    }
+  };
+
+  const bookmarks = createSaveBookmarks(deps.uiRoot, {
+    onPlay: (slot) => { void handlePlaySlot(slot); },
+    onStartFresh: (slot) => { void handleStartFresh(slot); },
+    onCopy: (from, to) => { void handleCopySlot(from, to); },
+    onErase: (slot) => { void handleEraseSlot(slot); },
+    onClose: closeBookmarksInteractive,
+    onNavigate: () => { deps.playEffect("title-move"); },
+  });
+
+  const openBookmarks = (): void => {
+    if (mode === null || mode === "confirm" || deps.isQaRestricted() || deps.isQaOpen()) return;
+    if (bookmarks.isOpen()) return;
+    const trigger = document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+      ? document.activeElement
+      : null;
+    deps.warmPortraits();
+    deps.playEffect("card-open");
+    deps.lightHaptic();
+    padSeeded = false;
+    bookmarks.open(trigger);
+    bookmarks.render(buildBookmarksView(true));
+    deps.clearKeyboardTaps();
+    deps.invalidate();
+  };
+
+  const applyTitle = (input: TitleInput): void => {
+    if (mode === null || deps.isQaRestricted() || bookmarks.isOpen()) return;
+    const before = { mode, selected };
+    const result = titleFlow(mode, selected, input);
+    mode = result.mode;
+    selected = result.selected;
+    const effect = titleEffectForTransition(before, result);
+    if (effect !== null) {
+      deps.playEffect(effect);
+      if (effect === "title-start") deps.lightHaptic();
+    }
+    if (result.action === "new-game") {
+      deps.applyState(deps.createFreshState());
+      deps.onStartNewGame(true);
+    }
+    if (effect !== null || result.action !== null) deps.invalidate();
+  };
+
+  deps.title.onChoose((choose) => applyTitle({
+    up: false, down: false, left: false, right: false, confirm: false, cancel: false, choose,
+  }));
+  deps.title.onOpenBookmarks(openBookmarks);
+
+  return {
+    mode: () => mode,
+    setMode: (nextMode) => {
+      mode = nextMode;
+      if (nextMode === null) {
+        closeBookmarksSilent();
+      } else if (nextMode === "continue") {
+        selected = "continue";
+      } else if (nextMode === "fresh") {
+        selected = "new-game";
+      } else {
+        selected = "confirm-no";
+        closeBookmarksSilent();
+      }
+    },
+    isBookmarksOpen: () => bookmarks.isOpen(),
+    closeBookmarksSilent,
+    openFromOverlay: (nextMode, _frame) => {
+      mode = nextMode;
+      selected = nextMode === "continue" ? "continue" : "new-game";
+      closeBookmarksSilent();
+    },
+    stepTick: (frame, previousFrame) => {
+      if (mode === null) return;
+      if (bookmarks.isOpen()) return;
+      if (frame.menu && !previousFrame.menu && mode !== "confirm") {
+        openBookmarks();
+        return;
+      }
+      applyTitle(titleInputFromFrames(frame, previousFrame));
+    },
+    pollGamepad: (padFrame) => {
+      if (!bookmarks.isOpen()) {
+        padSeeded = false;
+        return;
+      }
+      if (!padSeeded) {
+        prevPadFrame = padFrame;
+        padSeeded = true;
+        return;
+      }
+      const handled = bookmarks.stepGamepad(padFrame, prevPadFrame);
+      prevPadFrame = padFrame;
+      if (handled) deps.invalidate();
+    },
+    render: ({ qaMenuOpen, inputMode, touchActive }) => {
+      lastInputMode = inputMode;
+      lastTouchActive = touchActive;
+      if (qaMenuOpen && bookmarks.isOpen()) closeBookmarksSilent();
+      const activeSlot = deps.slotManager.activeSlot();
+      deps.title.render({
+        visible: mode !== null && !qaMenuOpen,
+        mode: mode ?? "fresh",
+        selected,
+        continueDetail: continueDetail(deps.world, deps.getState(), deps.minigameRecords()),
+        bookmarks: {
+          activeSlot,
+          occupiedSlots: deps.slotManager.occupiedFlags(),
+          inputMode,
+          touchActive,
+        },
+      });
+      if (bookmarks.isOpen()) {
+        bookmarks.render(buildBookmarksView(true));
+      }
+    },
+    bindKeyboard: () => {
+      window.addEventListener("keydown", (event) => {
+        if (deps.isQaOpen()) return;
+        if (bookmarks.isOpen()) {
+          if (bookmarks.handleKeydown(event)) {
+            deps.clearKeyboardTaps();
+            deps.invalidate();
+          }
+          return;
+        }
+        if (
+          mode !== null &&
+          mode !== "confirm" &&
+          event.code === "KeyB" &&
+          !event.repeat &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey &&
+          !(event.target instanceof HTMLInputElement) &&
+          !(event.target instanceof HTMLTextAreaElement)
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          openBookmarks();
+        }
+      });
+    },
   };
 }

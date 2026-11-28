@@ -189,25 +189,49 @@
 .journal-encore-emblem-wrap {
   display: grid;
   place-items: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
   box-sizing: border-box;
-  border-radius: 10px;
+  border-radius: 50%;
   background: #fffaf0;
-  border: 1.5px solid #47321f30;
+  border: 2px solid #47321f40;
 }
 
 .journal-encore-tile.is-open .journal-encore-emblem-wrap {
   border-style: dashed;
-  border-color: #47321f4d;
+  border-color: #47321f55;
   background: #efe5cf;
 }
 
 .journal-encore-svg {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+}
+
+.journal-encore-portrait-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.journal-encore-tile.is-open .journal-encore-medallion {
+  border-style: dashed;
+  border-color: #47321f99;
+}
+
+.journal-encore-corner-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 17px;
+  height: 17px;
+  display: block;
+  filter: drop-shadow(0 1px 0 #47321f44);
+  pointer-events: none;
 }
 
 .journal-encore-copy {
@@ -356,8 +380,10 @@
   .journal-encore-count { padding: 1px 8px; font-size: 9.8px; }
   .journal-encore-grid { gap: 4px; }
   .journal-encore-tile { gap: 5px; padding: 4px 6px; }
-  .journal-encore-emblem-wrap { flex-basis: 26px; width: 26px; height: 26px; }
-  .journal-encore-svg { width: 20px; height: 20px; }
+  .journal-encore-emblem-wrap { flex-basis: 30px; width: 30px; height: 30px; }
+  .journal-encore-svg { width: 21px; height: 21px; }
+  .journal-encore-medallion { width: 30px; height: 30px; }
+  .journal-encore-corner-badge { width: 14px; height: 14px; right: -2px; bottom: -2px; }
   .journal-encore-copy { gap: 1.5px; }
   .journal-encore-name { font-size: 9.8px; }
   .journal-encore-pips { font-size: 9.2px; }

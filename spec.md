@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 274)
+Last updated: 2026-11-28 (Milestone 276)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4920,7 +4920,16 @@ trunks keep its two exits.
     celebration, 2D keyboard navigation (`Arrow`/`PageUp`/`PageDown`/`Home`/
     `End`), `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures &
     focus to `.journal-encore-btn`, Reduced Motion parity, and iOS tap hygiene
-    fitting cleanly on both `1280×720` and `874×402`.
+    fitting cleanly on both `1280×720` and `874×402`. **Watercolor Portrait
+    Medallions (Milestone 273):** reusable `src/ui/portrait-medallion.{ts,css}`
+    lazily caches both watercolor portrait atlases (`portraits.json` &
+    `portraits-cast.json`) and renders `42 px` (`30 px` on phone) circular bust
+    medallions (`happy` + golden star corner SVG badge on won cards,
+    `determined` on unchallenged cards) for all 6 Wave-D mini-bosses
+    (`arcade-keeper`, `lifeguard`, `lodge-keeper`, `art-teacher`, `principal`,
+    `taco-chef`) plus post-reveal `hooded-kid` -> `milo` (`encoreBossPortraitCast`
+    returns `null` pre-reveal per §1.2), while `gull` and `moon-owl` keep the
+    hand-inked golden trophy SVG.
 
 ### 8.1 Battle UI layout
 - Battle UI is the sticker DOM layer (`src/ui/battle.ts`): a HUD, a command
@@ -6501,7 +6510,13 @@ trunks keep its two exits.
   scrolling via `applyModalScrollKey` (Milestone 206 / Track E19E), M133 paper
   foley, Reduced Motion and iOS tap-selection parity, and
   backdrop/`×`/`Escape`/`X`/`B` dismiss restoring Field Treasures and focus
-  directly to `.journal-hearts-btn`.
+  directly to `.journal-hearts-btn`. **Watercolor Portrait Medallions
+  (Milestone 273):** unlocked (`done` -> `happy`, `ready` -> `neutral`) cards
+  pair the heart badge with overlapping `34 px` (`26 px` on phone) circular
+  watercolor portrait stacks (`createPortraitMedallionStack` +
+  `heartToHeartPortraitCast` in `src/ui/portrait-medallion.{ts,css}`), while
+  locked cards keep only the muted dashed heart SVG (returning `[]` for locked
+  `sanctuary-encore` with zero Milo portrait or text pre-reveal per §1.2).
 - **Interactive 40-Track Soundtrack Album & Direct Music Box Player**
   (Milestones 213, 225, 228, 230, 242 & 258 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
   (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox.css`, composed into
@@ -6573,7 +6588,11 @@ trunks keep its two exits.
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
   SVG header emblem (zero `<text>` nodes), 3 `aria-pressed` category tabs
   (`Town Quests`, `Mystery Clues`, `Story Scenes`, `>= 44 px` on touch), 2×2
-  Town Quest cards with live step checklist badges, a detective corkboard for
+  Town Quest cards with live step checklist badges (paired with `34 px` /
+  `28 px`-phone watercolor quest-giver medallions via
+  `chronicleQuestPortraitCast` in `src/ui/portrait-medallion.{ts,css}`: Grandpa
+  Barnaby on `star-chart` and Rosie on `kite-chain`, `happy` when completed and
+  `neutral` otherwise; Milestone 273), a detective corkboard for
   the 5 Mystery Clues (celebrating `"★ Mystery Solved: Milo!"` only once
   `milo_revealed === true`), a 3-column (2-column on phone) scrollable Story
   Scenes grid (`role="list"` on `.journal-chronicle-grid` with `role="listitem"`

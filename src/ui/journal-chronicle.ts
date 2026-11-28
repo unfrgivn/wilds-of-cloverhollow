@@ -1,6 +1,9 @@
 import "./journal-chronicle.css";
 import { element, setAttribute, setText } from "./dom";
 import { applyModalScrollKey } from "./journal-nav";
+import {
+  chronicleQuestPortraitCast, createPortraitMedallion, preloadPortraitMedallions,
+} from "./portrait-medallion";
 import type {
   MysteryClueEntry, StoryChronicleSummary, StorySceneEntry, TownQuestEntry,
 } from "../core/story-chronicle";
@@ -72,17 +75,24 @@ const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
 function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   const card = element("article", `journal-quest-card is-${quest.status}`);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
-  setAttribute(card, "data-quest", quest.id);
-  setAttribute(card, "data-quest-status", quest.status);
-  const row = element("div", "journal-chronicle-row", card);
+  setAttribute(card, "data-quest", quest.id); setAttribute(card, "data-quest-status", quest.status);
+  const head = element("div", "journal-quest-head", card);
+  const castId = chronicleQuestPortraitCast(quest.id);
+  if (castId !== null) {
+    head.append(createPortraitMedallion(
+      castId, quest.status === "done" ? "happy" : "neutral",
+      { size: 34, className: "journal-quest-medallion" },
+    ));
+  }
+  const heading = element("div", "journal-quest-heading", head);
+  const row = element("div", "journal-chronicle-row", heading);
   element("span", "journal-quest-title", row).textContent = quest.title;
-  const pillCls = quest.status === "done"
-    ? "journal-chronicle-pill is-done"
+  const pillCls = quest.status === "done" ? "journal-chronicle-pill is-done"
     : quest.status === "active" ? "journal-chronicle-pill is-active"
     : "journal-chronicle-pill is-muted";
-  element("span", pillCls, row).textContent = quest.status === "done"
-    ? "✓ Completed" : quest.status === "active" ? "In Progress" : "Ready to Start";
-  element("div", "journal-quest-sub", card).textContent = `${quest.giver} · ${quest.startArea}`;
+  element("span", pillCls, row).textContent = quest.status === "done" ? "✓ Completed"
+    : quest.status === "active" ? "In Progress" : "Ready to Start";
+  element("div", "journal-quest-sub", heading).textContent = `${quest.giver} · ${quest.startArea}`;
   const stepsRow = element("div", "journal-quest-steps", card);
   for (const step of quest.steps) {
     const cls = step.done ? "journal-step-badge is-done" : "journal-step-badge is-todo";
@@ -226,11 +236,7 @@ export function createJournalChronicle(
 
   const sync = (summary: StoryChronicleSummary | undefined): void => {
     latestSummary = summary;
-    if (summary === undefined) {
-      treasuresBtn.hidden = true;
-      if (openState) clear();
-      return;
-    }
+    if (summary === undefined) { treasuresBtn.hidden = true; if (openState) clear(); return; }
     const questsComplete = summary.questsDone >= summary.questsTotal;
     treasuresBtn.hidden = false;
     treasuresBtn.classList.toggle("is-complete", questsComplete);
@@ -244,37 +250,27 @@ export function createJournalChronicle(
     overlay.hidden = false;
     const nextSig = chronicleSignature(activeTab, summary);
     if (nextSig === lastSig) return;
-    lastSig = nextSig;
-    renderContent(summary);
+    lastSig = nextSig; renderContent(summary);
   };
-
   const selectTab = (next: ChronicleTabId, notify = true): void => {
-    const changed = next !== activeTab;
-    activeTab = next;
-    lastSig = "";
+    const changed = next !== activeTab; activeTab = next; lastSig = "";
     if (openState && latestSummary !== undefined) sync(latestSummary);
-    grid.scrollTop = 0;
-    if (notify && changed) options?.onTabChange?.();
+    grid.scrollTop = 0; if (notify && changed) options?.onTabChange?.();
   };
   for (const item of tabBtns) item.btn.addEventListener("click", () => selectTab(item.id));
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
-
   const open = (
-    summary: StoryChronicleSummary | undefined,
-    returnTarget?: HTMLElement | null,
+    summary: StoryChronicleSummary | undefined, returnTarget?: HTMLElement | null,
   ): void => {
     if (summary === undefined) return;
-    const wasOpen = openState;
-    options?.onBeforeOpen?.();
+    const wasOpen = openState; options?.onBeforeOpen?.();
     if (!openState) {
       returnFocusEl = returnTarget ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     }
-    openState = true;
-    activeTab = "quests";
-    lastSig = "";
-    sync(summary);
+    openState = true; activeTab = "quests"; lastSig = "";
+    void preloadPortraitMedallions(); sync(summary);
     if (!overlay.hidden) card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };

@@ -11736,6 +11736,41 @@ every remaining dimension to ship-ready storybook craft:
   (`milestone-275`, `e27-living-title-discoveries`, `milestone-203`), and 4/4
   Chromium (`plaza`, `milo-rosie`, `0` snapshot diffs).
 
+## Milestone 276: Hand-Painted 5-Expression Watercolor Portrait Medallions Across Fae's Journal Albums (Dream Encore Case, Party Heart-to-Hearts & Valley Chronicle) **Status:** ✅ Completed (2026-11-28)
+- Unifies PR `#23` & PR `#44`'s 110 hand-painted watercolor bust portraits across
+  three signature Journal showcase modals using expression-reactive circular
+  portrait medallions (`happy` when won/completed, `determined`/`neutral` when
+  unchallenged/ready) — zero `src/core`, `src/render`, `src/main.ts`,
+  `src/shell`, or `content/` edits, zero save-version bumps, zero replay hash
+  drift across all 77 sims, 100% `spec.md` §1.2 Milo secrecy, and zero visual
+  baseline diffs across all 99 `ui-gallery` baselines.
+- Reusable portrait medallion helper (`src/ui/portrait-medallion.{ts,css}`, 137
+  lines):
+  - Lazily fetches & caches both `portraits.json` & `portraits-cast.json` via
+    `cropPortraitFrame(..., "bust")` + `applyAtlasCrop(...)`.
+  - Exported pure §1.2-safe mappings `encoreBossPortraitCast` (6 Wave-D
+    mini-bosses + revealed `milo`, trophy SVG fallback for `gull`/`moon-owl`),
+    `heartToHeartPortraitCast` (overlapping twin/trio stacks; `[]` when locked),
+    and `chronicleQuestPortraitCast` (`barnaby`, `rosie`), plus
+    `createPortraitMedallion` & `createPortraitMedallionStack`.
+- Journal album upgrades (`src/ui/journal-encore.{ts,css}`,
+  `src/ui/journal-hearts.{ts,css}`, `src/ui/journal-chronicle.{ts,css}`):
+  - Mounted `42 px` (`30 px` phone) boss medallions + golden corner star badges
+    in Dream Encore Trophy Case, `34 px` (`24 px` phone) overlapping twin/trio
+    stacks in Party Heart-to-Hearts, and `34 px` (`28 px` phone) giver
+    medallions in Valley Chronicle Town Quests, keeping every `src/ui/*.ts`
+    strictly `< 600` lines.
+  - Updated `tests/e2e/milestone-194.spec.ts:120` (`"home"` -> `"morning-home"`
+    post-M258).
+- Evidence: `tests/unit/milestone-276.test.ts`,
+  `tests/e2e/milestone-276.spec.ts` (`@smoke` Chromium + WebKit), and all 3
+  review captures (`art/review/m273-encore-portraits-1280.jpg`,
+  `m273-hearts-portraits-1280.jpg`, `m273-chronicle-portraits-1280.jpg`)
+  independently verified via `vision`.
+- Gates: `ink:check`, `typecheck`, `purity`, `lint`, `qa:check` (23 packs),
+  `bun run sim` (77/77 + 8 scripts), `just build` (`<= 350 kB` max non-vendor
+  chunk), 8/8 Chromium & WebKit album/encore/chronicle e2e, and 99/99 Chromium
+  `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

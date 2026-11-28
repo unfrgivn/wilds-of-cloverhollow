@@ -1,0 +1,65 @@
+.portrait-medallion {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--medallion-size, 36px);
+  height: var(--medallion-size, 36px);
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink, #47321f);
+  border-radius: 50%;
+  background-color: #fbf3df;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 1.5px 0 #47321f2e;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.portrait-medallion[data-expression="happy"] {
+  background-color: #fff6d9;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 0 0 1px var(--medallion-accent, #e5b74a88),
+    0 1.5px 0 #47321f33;
+}
+
+.portrait-medallion[data-expression="determined"] {
+  background-color: #f4e7d4;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 1.5px 0 #47321f26;
+}
+
+.portrait-medallion[data-expression="neutral"] {
+  background-color: #fbf3df;
+}
+
+.portrait-medallion-stack {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.portrait-medallion-stack .portrait-medallion {
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 0 0 1.5px #fbf6e9,
+    0 1.5px 0 #47321f2e;
+}
+
+.portrait-medallion-stack .portrait-medallion + .portrait-medallion {
+  margin-left: -9px;
+}
+
+@media (max-height: 500px) {
+  .portrait-medallion-stack .portrait-medallion + .portrait-medallion {
+    margin-left: -7px;
+  }
+}

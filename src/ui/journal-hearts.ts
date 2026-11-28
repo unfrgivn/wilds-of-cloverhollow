@@ -2,6 +2,9 @@ import "./journal-hearts.css";
 import { element, setAttribute, setText } from "./dom";
 import { applyModalScrollKey } from "./journal-nav";
 import {
+  createPortraitMedallionStack, heartToHeartPortraitCast, preloadPortraitMedallions,
+} from "./portrait-medallion";
+import {
   heartToHeartMeta, type HeartToHeartEntry, type HeartToHeartSummary,
 } from "../core/heart-to-hearts";
 
@@ -72,10 +75,8 @@ export function heartEmblemMarkup(state: HeartEmblemState, accent: string): stri
 
 function makeSvg(className: string, markup: string): SVGSVGElement {
   const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("class", className);
-  svg.setAttribute("viewBox", "0 0 32 32");
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = markup;
+  svg.setAttribute("class", className); svg.setAttribute("viewBox", "0 0 32 32");
+  svg.setAttribute("aria-hidden", "true"); svg.innerHTML = markup;
   return svg;
 }
 
@@ -85,33 +86,38 @@ export function createHeartEmblem(
 ): SVGSVGElement {
   return makeSvg(className, heartEmblemMarkup(state, accent));
 }
-function isFocusable(node: HTMLElement | null): node is HTMLElement {
-  return node !== null && node.isConnected && node.closest("[hidden]") === null;
-}
+const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
+  node !== null && node.isConnected && node.closest("[hidden]") === null;
 function buildHeartTile(entry: HeartToHeartEntry): HTMLElement {
   const state: HeartEmblemState = entry.completed ? "done" : entry.unlocked ? "ready" : "locked";
   const meta = heartToHeartMeta(entry.id, entry.unlocked || entry.completed);
   const tile = element("article", `journal-heart-tile is-${state}`);
   tile.tabIndex = 0;
-  setAttribute(tile, "data-heart", entry.id);
-  setAttribute(tile, "data-heart-state", state);
+  setAttribute(tile, "data-heart", entry.id); setAttribute(tile, "data-heart-state", state);
   if (state !== "locked") tile.style.borderLeftColor = meta.accent;
-  const emblemWrap = element("div", "journal-heart-emblem-wrap", tile);
+  const header = element("div", "journal-heart-header", tile);
+  const emblemWrap = element("div", "journal-heart-emblem-wrap", header);
   if (state !== "locked") emblemWrap.style.borderColor = meta.accent;
   emblemWrap.append(createHeartEmblem(state, meta.accent));
-  const copy = element("div", "journal-heart-copy", tile);
-  const top = element("div", "journal-heart-top", copy);
+  const castIds = state === "locked" ? [] : heartToHeartPortraitCast(entry.id, true);
+  if (castIds.length > 0) {
+    header.append(createPortraitMedallionStack(
+      castIds, state === "done" ? "happy" : "neutral",
+      { size: 34, className: "journal-heart-portraits" },
+    ));
+  }
+  const top = element("div", "journal-heart-top", header);
   const titleText =
     state === "locked" && entry.id === "sanctuary-encore" ? "Secret Meadow Gathering" : entry.title;
   element("span", "journal-heart-name", top).textContent =
     state === "done" ? `${titleText} ♥` : titleText;
   element("span", `journal-heart-pill is-${state}`, top).textContent =
     state === "done" ? meta.locationLabel : state === "ready" ? "Ready to Visit!" : "Locked";
-  element("p", "journal-heart-note", copy).textContent =
+  element("p", "journal-heart-note", tile).textContent =
     state === "done" ? meta.memoryNote
     : state === "ready" ? `Share a quiet moment with ${meta.participantsLabel}.`
     : meta.unlockHint;
-  const metaRow = element("div", "journal-heart-meta", copy);
+  const metaRow = element("div", "journal-heart-meta", tile);
   if (state === "done") {
     element("span", "journal-heart-pin", metaRow).textContent = `✦ ${meta.pinLabel}`;
     element("span", "journal-heart-who", metaRow).textContent = meta.participantsLabel;
@@ -125,9 +131,7 @@ function buildHeartTile(entry: HeartToHeartEntry): HTMLElement {
 
 function makeButton(className: string, ariaLabel: string, text: string): HTMLButtonElement {
   const btn = element("button", className);
-  btn.type = "button";
-  btn.setAttribute("aria-label", ariaLabel);
-  btn.textContent = text;
+  btn.type = "button"; btn.setAttribute("aria-label", ariaLabel); btn.textContent = text;
   return btn;
 }
 
@@ -157,22 +161,17 @@ export function createJournalHeartsAlbum(options?: {
   const footer = element("p", "journal-hearts-footer", card);
   const treasuresBtn = makeButton("journal-hearts-btn", "Open Heart-to-Hearts", "♥ Hearts · 0/6");
   treasuresBtn.hidden = true;
-  let openState = false;
-  let lastSig = "";
-  let tiles: HTMLElement[] = [];
+  let openState = false; let lastSig = ""; let tiles: HTMLElement[] = [];
   let returnFocusEl: HTMLElement | null = null;
   const clear = (): void => {
     returnFocusEl = null;
     if (!openState && overlay.hidden) return;
-    openState = false;
-    overlay.hidden = true;
+    openState = false; overlay.hidden = true;
   };
   const close = (): void => {
     if (!openState && overlay.hidden) return;
-    const target = returnFocusEl;
-    clear();
-    options?.onClose?.();
-    options?.onVisibilityChange?.(false);
+    const target = returnFocusEl; clear();
+    options?.onClose?.(); options?.onVisibilityChange?.(false);
     if (isFocusable(target)) target.focus({ preventScroll: true });
   };
   const sync = (summary: HeartToHeartSummary | undefined): void => {
@@ -215,7 +214,7 @@ export function createJournalHeartsAlbum(options?: {
       returnFocusEl = returnTarget ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     }
-    openState = true;
+    openState = true; void preloadPortraitMedallions();
     sync(summary);
     if (!overlay.hidden) card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);

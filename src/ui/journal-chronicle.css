@@ -242,6 +242,21 @@
   color: #5a4028;
 }
 
+.journal-quest-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.journal-quest-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .journal-chronicle-row {
   display: flex;
   align-items: center;
@@ -513,6 +528,8 @@
   .journal-quest-card,
   .journal-clue-card,
   .journal-scene-card { gap: 3px; padding: 5px 8px; }
+  .journal-quest-head { gap: 6px; }
+  .journal-quest-medallion { width: 28px; height: 28px; }
   .journal-quest-title,
   .journal-clue-title,
   .journal-scene-title { font-size: 10.4px; }

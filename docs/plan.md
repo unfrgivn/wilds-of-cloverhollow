@@ -11990,6 +11990,41 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-291.test.ts` and `tests/e2e/milestone-291.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`9` files / `49` tests), `bun run sim` (all 77 recorded + 10 headless sims with zero hash shifts), `qa:check` (23 packs), `purity`, `lint`, `just build` (every non-vendor chunk `< 370 kB`, largest `render-engine` `365.76 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), 5/5 Chromium & WebKit (`milestone-291`, `skills`), and 28/28 Chromium `ui-gallery` `battle|journal` (`0` snapshot diffs).
 
+## Milestone 292: Interactive Party Skill Book Modal (`src/ui/journal-skill-book.ts`) & Battle Skill Tray Portrait, Hover, ARIA & Reduced-Motion Polish **Status:** ✅ Completed (2026-11-28)
+- Gives players a dedicated storybook **Party Skill Book** inside Fae's Journal
+  showcasing all 16 staggered learnable Attacks & Spells across Fae, Maddie,
+  Sue, and Jordan (`Lv 3..11`), and upgrades the live Battle Skill Tray with a
+  painted actor bust medallion, desktop hover lift, polite live-region detail
+  footer, and full Reduced-Motion parity — zero `src/core/sim.ts`, `src/main.ts`,
+  `src/ui/battle.css`, `src/ui/journal.css`, or `content/` edits, zero
+  save-version bumps, zero replay hash drift across all 77 sims + 9 scripts, and
+  every `src/ui/*.ts` strictly `< 560` lines.
+- Pure core Party Skill Book projection (`src/core/skills.ts`,
+  `src/shell/journal-view-model.ts`, `src/ui/journal-field-note-data.ts`):
+  - Exported `evaluatePartySkillBook(world, state)` across all 4 fighters with
+    `joined`, `level`, `learnedCount`, `mpCost`, `scope`, `checkKind`, and
+    `summary`.
+- Storybook Party Skill Book modal (`src/ui/journal-skill-book.{ts,css}`,
+  `src/ui/journal-field-note.ts`):
+  - Hand-inked star-spellbook header SVG (zero `<text>` nodes), 4 watercolor
+    portrait character tabs (`[`/`]` + 2D keyboard/gamepad nav, `>= 44 px` touch
+    parity), 2×2 learned vs upcoming cards (`★ 16/16 MASTERED!`), focus
+    restoration to `.journal-skill-book-btn`, and refactored `journal-field-note.ts`
+    down to `442` lines (`< 450`).
+- Battle Skill Tray polish (`src/ui/battle-skills.ts`,
+  `src/ui/battle-skill-polish.css`):
+  - Mounted `22 px` `"determined"` circular actor medallion inside
+    `.battle-skill-title`, added `.battle-skill-detail` (`role="status"`,
+    `aria-live="polite"`, `aria-atomic="true"`), desktop `@media (hover: hover)`
+    lift, and full Reduced-Motion transition/tilt flattening.
+- Evidence: `tests/unit/milestone-292.test.ts`,
+  `tests/e2e/milestone-292.spec.ts` (`@smoke` Chromium + WebKit), and all 3
+  review captures (`art/review/m289-skill-book-1280.jpg`,
+  `m289-skill-book-874.jpg`, `m289-battle-skill-tray-1280.jpg`) independently
+  verified via `vision`.
+- Gates: `ink:check`, `typecheck`, `purity`, `lint`, `qa:check` (23 packs),
+  `bun run sim` (77/77 + 10 harnesses), `just build` (`<= 366 kB` max
+  non-vendor chunk), and 19/19 Chromium & WebKit skill-book/skills/treasures e2e.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

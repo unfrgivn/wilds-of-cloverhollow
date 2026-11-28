@@ -1,6 +1,8 @@
+import "./battle-skill-polish.css";
 import type { FeelingId, SkillKind, SkillRole, SkillScope } from "../core";
 import { element, setAttribute, setText } from "./dom";
 import { feelingMarkup, icon } from "./icons";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
 export type BattleSkillItem = {
   id: string;
@@ -20,8 +22,19 @@ export type BattleSkillItem = {
 export type SkillTrayRenderView = {
   items: readonly BattleSkillItem[];
   selected: number;
+  actorId?: string;
   actorName?: string;
 } | null;
+
+type SkillActorCast = "fae" | "maddie" | "sue" | "jordan";
+
+function resolveSkillActorCast(actorId?: string, actorName?: string): SkillActorCast | null {
+  for (const raw of [actorId, actorName]) {
+    const key = raw?.trim().toLowerCase();
+    if (key === "fae" || key === "maddie" || key === "sue" || key === "jordan") return key;
+  }
+  return null;
+}
 
 /** Crisp zero-`<text>` 20x20 inline SVG spellbook + starburst icon for the `Skills` command. */
 export const skillsCommandIconMarkup =
@@ -159,14 +172,24 @@ export function createSkillTray(
   const title = element("div", "battle-skill-title");
   title.setAttribute("aria-live", "polite");
   title.setAttribute("aria-atomic", "true");
-  title.textContent = "SKILLS & SPELLS";
+  const medallionSlot = element("span", "battle-skill-medallion-slot");
+  medallionSlot.hidden = true;
+  const titleText = element("span", "battle-skill-title-text");
+  titleText.textContent = "SKILLS & SPELLS";
+  title.append(medallionSlot, titleText);
   const list = element("div", "battle-skill-list");
-  tray.append(title, list);
+  const detail = element("div", "battle-skill-detail");
+  setAttribute(detail, "role", "status");
+  setAttribute(detail, "aria-live", "polite");
+  setAttribute(detail, "aria-atomic", "true");
+  detail.hidden = true;
+  tray.append(title, list, detail);
   root.append(tray);
 
   const buttons: SkillButton[] = [];
   let wasOpen = false;
   let lastSelected = -1;
+  let lastActorCast: SkillActorCast | null = null;
   const addButton = (index: number): SkillButton => {
     const button = element("button", "battle-skill-item");
     button.type = "button";
@@ -188,17 +211,36 @@ export function createSkillTray(
     render: (view) => {
       if (view === null) {
         tray.hidden = true;
+        detail.hidden = true;
+        setText(detail, "");
         wasOpen = false;
         lastSelected = -1;
         return;
       }
+      if (!wasOpen) void preloadPortraitMedallions();
       tray.hidden = false;
+      const actorCast = resolveSkillActorCast(view.actorId, view.actorName);
+      if (actorCast !== lastActorCast) {
+        lastActorCast = actorCast;
+        if (actorCast !== null) {
+          medallionSlot.replaceChildren(
+            createPortraitMedallion(actorCast, "determined", {
+              size: 22,
+              className: "battle-skill-actor-medallion",
+            }),
+          );
+          medallionSlot.hidden = false;
+        } else {
+          medallionSlot.replaceChildren();
+          medallionSlot.hidden = true;
+        }
+      }
       const actorName = view.actorName?.trim();
       if (actorName !== undefined && actorName.length > 0) {
-        setText(title, `${actorName.toUpperCase()}'S SKILLS`);
+        setText(titleText, `${actorName.toUpperCase()}'S SKILLS`);
         setAttribute(tray, "aria-label", `${actorName}'s skills`);
       } else {
-        setText(title, "SKILLS & SPELLS");
+        setText(titleText, "SKILLS & SPELLS");
         setAttribute(tray, "aria-label", "Character skills");
       }
       while (buttons.length < view.items.length) buttons.push(addButton(buttons.length));
@@ -246,6 +288,10 @@ export function createSkillTray(
           entry.badge.feeling = item.feeling;
         }
       });
+      const selectedItem = view.items[view.selected];
+      const detailText = selectedItem === undefined ? "" : skillTrayPreview(selectedItem, null);
+      detail.hidden = detailText.length === 0;
+      setText(detail, detailText);
       if (!wasOpen || view.selected !== lastSelected) {
         buttons[view.selected]?.button.scrollIntoView({ block: "nearest" });
       }

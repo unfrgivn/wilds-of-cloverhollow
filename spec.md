@@ -622,11 +622,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   status bar, disables WebView scrolling and zoom, and uses `#f8edcf` as its
   background.
 - Harness device builds (`tools/ios/device.ts --harness`, Milestone 280):
-  `just ios-device-harness-build` builds the harness web bundle into
+  `just ios-device-dev-build` builds the harness web bundle into
   `dist-harness`, runs `tools/check-dist.ts --harness` (hook, gallery, QA save
   library, and QA console present), syncs it with
   `CLOVERHOLLOW_WEB_DIR=dist-harness`, and compiles the same Release app
-  unsigned. `just ios-device-harness` adds the personal-team signing, install,
+  unsigned. `just ios-device-dev` adds the personal-team signing, install,
   and launch of `just ios-device`, so the QA save library (long-press the
   title logo) and the live touch QA pill work on a physical iPhone or iPad.
   Both modes share the production bundle id, so installing the harness
@@ -7568,7 +7568,7 @@ trunks keep its two exits.
     clears stale transient runtime state, resets `cloverhollow-save`, reloads
     the fresh starting area, and closes the console. Nothing else the console
     does autosaves or touches the player's slot. On a physical iPhone or iPad,
-    `just ios-device-harness` installs the harness with this console and the
+    `just ios-device-dev` installs the harness with this console and the
     title long press (section 3.2.1).
 - Deliberately absent: arbitrary flag setting, teleporting, and eval. Fixtures
   and QA save packs are the labeled test-only shortcuts; teleporting, eval, and

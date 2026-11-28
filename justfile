@@ -59,9 +59,9 @@ ios-device:
   bun tools/ios/device.ts --install
 
 # Compile the harness (QA) game for a real iOS device (unsigned; includes QA tools).
-ios-device-harness-build:
+ios-device-dev-build:
   bun tools/ios/device.ts --harness
 
 # Sign and install the harness (QA) on the connected iOS device; needs CLOVERHOLLOW_TEAM_ID.
-ios-device-harness:
+ios-device-dev:
   bun tools/ios/device.ts --install --harness

@@ -11824,7 +11824,7 @@ every remaining dimension to ship-ready storybook craft:
   `just build` (`<= 360 kB` max non-vendor chunk), 10/10 Chromium & WebKit
   shrine/workbench e2e, and 102/102 Chromium `e9b` + `ui-gallery` tests.
 
-## Milestone 280: Signed Harness (QA) Device Build & Install Target for Physical iPhone/iPad (`just ios-device-harness`) **Status:** ⚠️ Implemented; full E2E gate incomplete (2026-11-28)
+## Milestone 280: Signed Harness (QA) Device Build & Install Target for Physical iPhone/iPad (`just ios-device-dev`) **Status:** ⚠️ Implemented; full E2E gate incomplete (2026-11-28)
 - Adds a distinct QA path to `tools/ios/device.ts` without changing the
   production tasks, so the dev hook, UI gallery, QA save library, and QA
   console can run on a physical device:
@@ -11847,7 +11847,7 @@ every remaining dimension to ship-ready storybook craft:
     `CLOVERHOLLOW_TEAM_ID`. Both `*-build` logs now report `unsigned` even
     when the owner's `.env.ios` has a team, matching spec 3.2.1.
   - **Task wiring (`justfile`, `README.md`, `.env.ios.example`):** Adds
-    `just ios-device-harness-build` (unsigned) and `just ios-device-harness`
+    `just ios-device-dev-build` (unsigned) and `just ios-device-dev`
     (sign + install + launch), and documents that the harness is reached by
     the title-logo long press or the live touch QA pill.
 - Evidence: `tests/unit/ios-device.test.ts` pins production vs harness plan
@@ -11859,7 +11859,7 @@ every remaining dimension to ship-ready storybook craft:
   and the missing-team error path passed. `just check` passed before the
   final signing-helper refinement; its affected typecheck/lint/unit checks
   passed afterward. `bunx playwright test --list` parsed all 1,613 tests.
-  `just ios-device-harness` installed and launched on Family iPad 9th Gen.
+  `just ios-device-dev` installed and launched on Family iPad 9th Gen.
   Full `just e2e` remains incomplete: after installing the missing browsers,
   the run reached 162/1,613 tests before the five-minute stop limit; captured
   failures included 1-pixel screenshot differences. E2E review captures now

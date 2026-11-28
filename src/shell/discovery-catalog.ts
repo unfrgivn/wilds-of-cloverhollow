@@ -163,7 +163,7 @@ const CONTROL_COPY: Readonly<
   flute: {
     keyboard: { badge: "F", instruction: "Press F to open your Harmony Flute Wheel!" },
     gamepad: { badge: "RB", instruction: "Press RB to open your Harmony Flute Wheel!" },
-    touch: { badge: "♪ Flute", instruction: "Tap the Flute button to play cozy animal songs!" },
+    touch: { badge: "Flute", instruction: "Tap the Flute button to play cozy animal songs!" },
   },
   dash: {
     keyboard: { badge: "Shift", instruction: "Hold Shift to dash breezily across the valley!" },
@@ -323,7 +323,7 @@ export function resolveDiscoverySteps(
     const badge = CONTROL_COPY.flute[mode].badge;
     const play =
       mode === "touch"
-        ? "Tap the ♪ Flute button"
+        ? "Tap the Flute button"
         : mode === "gamepad"
           ? "Press RB"
           : "Press F";

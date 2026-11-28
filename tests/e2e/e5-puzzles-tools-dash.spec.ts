@@ -60,6 +60,10 @@ test.describe("Elevation Track E5: Cozy Dash, Overworld Tools & Spatial Puzzles"
     const lassoBtn = page.locator(".touch-lasso");
     await expect(dashBtn).toBeVisible();
     await expect(lassoBtn).toBeVisible();
+    await expect(lassoBtn.locator("svg.lasso-icon .lasso-icon-loop")).toHaveCount(1);
+    await expect(lassoBtn.locator("svg.lasso-icon .lasso-icon-knot")).toHaveCount(1);
+    await expect(lassoBtn.locator("svg.lasso-icon .lasso-icon-tail")).toHaveCount(1);
+    await expect(lassoBtn.locator("svg.lasso-icon .lasso-icon-star")).toHaveCount(1);
     await expect(dashBtn).toHaveAttribute("aria-pressed", "false");
     await dashBtn.click();
     await expect(dashBtn).toHaveAttribute("aria-pressed", "true");

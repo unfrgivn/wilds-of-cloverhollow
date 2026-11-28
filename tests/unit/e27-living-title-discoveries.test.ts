@@ -439,8 +439,8 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     expect(fluteKb[2]?.body).toContain("Flute First-Strike");
     expect(flutePad[0]?.badge).toBe("RB");
     expect(flutePad[0]?.body).toContain("Press RB");
-    expect(fluteTouch[0]?.badge).toContain("Flute");
-    expect(fluteTouch[0]?.body).toContain("Tap the ♪ Flute button");
+    expect(fluteTouch[0]?.badge).toBe("Flute");
+    expect(fluteTouch[0]?.body).toContain("Tap the Flute button");
 
     // Step view-model clamping, counter, Back visibility, and primary button copy.
     const step0 = buildDiscoveryCardView("lantern", kb, -5);

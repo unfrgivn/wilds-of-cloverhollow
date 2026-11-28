@@ -73,18 +73,39 @@ const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> = {
     'fill="#fff2b2" stroke="#47321f" stroke-width="1.1"/>',
 
   lasso:
-    '<ellipse cx="32" cy="24" rx="19" ry="11" fill="none" stroke="#47321f" stroke-width="7.4"/>' +
-    '<ellipse cx="32" cy="24" rx="19" ry="11" fill="none" stroke="#f28db0" stroke-width="3.8"/>' +
-    '<path d="M16 20 C22 13 42 13 48 20" fill="none" stroke="#ffd86b" ' +
-    'stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path d="M18 29 C25 34 39 34 46 29" fill="none" stroke="#7fd4d4" ' +
-    'stroke-width="3.2" stroke-linecap="round"/>' +
-    '<path d="M32 35 C32 45 24 49 16 53" fill="none" stroke="#47321f" ' +
-    'stroke-width="6.4" stroke-linecap="round"/>' +
-    '<path d="M32 35 C32 45 24 49 16 53" fill="none" stroke="#f6c762" ' +
-    'stroke-width="3" stroke-linecap="round"/>' +
-    '<circle cx="32" cy="35" r="4.6" fill="#ffe68a" stroke="#47321f" stroke-width="2.2"/>' +
-    '<path d="M50 40 L51.8 43.4 L55.2 45.2 L51.8 47 L50 50.4 L48.2 47 L44.8 45.2 L48.2 43.4 Z" ' +
+    '<path d="M23.2 28.58 C20.36 25.12 22.19 19.78 27.74 15.34 ' +
+    'C33.3 10.91 41.3 8.39 47.57 9.1 C53.84 9.81 56.95 13.59 55.28 18.47 ' +
+    'C53.6 23.35 47.52 28.21 40.21 30.51 C32.91 32.81 26.04 32.03 23.2 28.58 Z" ' +
+    'fill="none" stroke="#47321f" stroke-width="8.4" stroke-linejoin="round"/>' +
+    '<path d="M23.2 28.58 C17.6 32.8 18.4 39.2 27.6 41.6 C37.2 44 36.4 53.6 20.8 51.6" ' +
+    'fill="none" stroke="#47321f" stroke-width="8.4" stroke-linecap="round"/>' +
+    '<path d="M23.2 28.58 C20.36 25.12 22.19 19.78 27.74 15.34" ' +
+    'fill="none" stroke="#ef7e9d" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M27.74 15.34 C33.3 10.91 41.3 8.39 47.57 9.1" ' +
+    'fill="none" stroke="#f7c948" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M47.57 9.1 C53.84 9.81 56.95 13.59 55.28 18.47" ' +
+    'fill="none" stroke="#6cc98a" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M55.28 18.47 C53.6 23.35 47.52 28.21 40.21 30.51" ' +
+    'fill="none" stroke="#5fc0e3" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M40.21 30.51 C32.91 32.81 26.04 32.03 23.2 28.58" ' +
+    'fill="none" stroke="#b48be8" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M23.2 28.58 C20.4 30.69 19.2 33.35 19.85 35.77" ' +
+    'fill="none" stroke="#ef7e9d" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M19.85 35.77 C20.5 38.2 23 40.4 27.6 41.6" ' +
+    'fill="none" stroke="#f7c948" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M27.6 41.6 C32.4 42.8 34.6 45.8 33.65 48.25" ' +
+    'fill="none" stroke="#6cc98a" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M33.65 48.25 C32.7 50.7 28.6 52.6 20.8 51.6" ' +
+    'fill="none" stroke="#5fc0e3" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<ellipse cx="23.2" cy="28.58" rx="5.8" ry="4" transform="rotate(-22 23.2 28.58)" ' +
+    'fill="#f3ce95" stroke="#47321f" stroke-width="2.6"/>' +
+    '<path d="M21.8 25.2 L24.6 32" fill="none" stroke="#47321f" ' +
+    'stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M17.2 43.8 L19.14 48.13 L23.86 48.64 L20.34 51.82 L21.31 56.46 ' +
+    'L17.2 54.1 L13.09 56.46 L14.06 51.82 L10.54 48.64 L15.26 48.13 Z" ' +
+    'fill="#f5cb5c" stroke="#47321f" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M51 40 L52.6 43.2 L55.8 44.8 L52.6 46.4 L51 49.6 L49.4 46.4 ' +
+    'L46.2 44.8 L49.4 43.2 Z" ' +
     'fill="#ffe68a" stroke="#47321f" stroke-width="1.3" stroke-linejoin="round"/>',
 
   flute:

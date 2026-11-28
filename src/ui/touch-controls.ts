@@ -8,41 +8,113 @@ const BUTTONS = [
   ["cancel", "×"],
   ["menu", "☰"],
   ["lantern", "✦"],
-  ["flute", "♪"],
-  ["lasso", "◎"],
+  ["flute", ""],
+  ["lasso", ""],
 ] as const;
 type Button = (typeof BUTTONS)[number][0];
 // One of a check's arrow stickers: its class suffix, glyph, name, and the
 // stick direction it holds.
 type Arrow = { side: string; label: string; name: string; direction: Point };
 
-function lassoIcon(): SVGSVGElement {
-  const namespace = "http://www.w3.org/2000/svg";
-  const icon = document.createElementNS(namespace, "svg");
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgNode<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  className: string,
+  attrs: Readonly<Record<string, string>>,
+): SVGElementTagNameMap[K] {
+  const node = document.createElementNS(SVG_NS, tag);
+  node.setAttribute("class", className);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  return node;
+}
+
+// Ms. Willow's painted wooden flute: slender diagonal honey-wood barrel with
+// mouthpiece & flared bell, pastel painted bands (coral-pink & sky-teal), and
+// four crisp finger holes.
+export function fluteIcon(): SVGSVGElement {
+  const icon = document.createElementNS(SVG_NS, "svg");
+  icon.setAttribute("class", "flute-icon");
   icon.setAttribute("viewBox", "0 0 32 32");
   icon.setAttribute("aria-hidden", "true");
-  const loop = document.createElementNS(namespace, "ellipse");
-  loop.setAttribute("class", "lasso-icon-loop");
-  loop.setAttribute("cx", "16");
-  loop.setAttribute("cy", "12.5");
-  loop.setAttribute("rx", "9.5");
-  loop.setAttribute("ry", "6.2");
-  const tail = document.createElementNS(namespace, "path");
-  tail.setAttribute("class", "lasso-icon-tail");
-  tail.setAttribute("d", "M16 18.7 C16 23 12 24.5 9.5 27");
-  const knot = document.createElementNS(namespace, "circle");
-  knot.setAttribute("class", "lasso-icon-knot");
-  knot.setAttribute("cx", "16");
-  knot.setAttribute("cy", "18.7");
-  knot.setAttribute("r", "2.1");
-  icon.append(loop, tail, knot);
+  const group = document.createElementNS(SVG_NS, "g");
+  group.setAttribute("transform", "rotate(-42 16 16)");
+  const barrel = "M2.8 13.3 H28.2 L30.8 12.1 V19.9 L28.2 18.7 H2.8 Z";
+  group.append(
+    svgNode("path", "flute-icon-body", { d: barrel }),
+    svgNode("rect", "flute-icon-highlight", {
+      x: "3.4", y: "13.9", width: "24.6", height: "1.6", rx: "0.8",
+    }),
+    svgNode("rect", "flute-icon-band-coral", {
+      x: "9.2", y: "13.3", width: "3", height: "5.4",
+    }),
+    svgNode("rect", "flute-icon-band-teal", {
+      x: "25.4", y: "13.3", width: "2.8", height: "5.4",
+    }),
+    svgNode("path", "flute-icon-divider", {
+      d: "M9.2 13.3 V18.7 M12.2 13.3 V18.7 M25.4 13.3 V18.7 M28.2 13.3 V18.7",
+    }),
+    svgNode("path", "flute-icon-outline", { d: barrel }),
+    svgNode("rect", "flute-icon-cap", {
+      x: "0.8", y: "13.5", width: "2.4", height: "5", rx: "1.2",
+    }),
+    svgNode("ellipse", "flute-icon-lip", { cx: "6.2", cy: "16", rx: "1.75", ry: "1.05" }),
+  );
+  for (const cx of ["14.3", "17.4", "20.5", "23.6"]) {
+    group.append(svgNode("circle", "flute-icon-hole", { cx, cy: "16", r: "1.18" }));
+  }
+  icon.append(group);
+  return icon;
+}
+
+const LASSO_LOOP_PATH =
+  "M11.6 14.29 C10.18 12.56 11.1 9.89 13.87 7.67 " +
+  "C16.65 5.45 20.65 4.19 23.78 4.55 C26.92 4.91 28.48 6.8 27.64 9.24 " +
+  "C26.8 11.67 23.76 14.1 20.11 15.25 C16.45 16.41 13.02 16.02 11.6 14.29 Z";
+const LASSO_TAIL_PATH =
+  "M11.6 14.29 C8.8 16.4 9.2 19.6 13.8 20.8 C18.6 22 18.2 26.8 10.4 25.8";
+const LASSO_RAINBOW_ARCS: readonly [string, string][] = [
+  ["coral", "M11.6 14.29 C10.18 12.56 11.1 9.89 13.87 7.67"],
+  ["gold", "M13.87 7.67 C16.65 5.45 20.65 4.19 23.78 4.55"],
+  ["mint", "M23.78 4.55 C26.92 4.91 28.48 6.8 27.64 9.24"],
+  ["sky", "M27.64 9.24 C26.8 11.67 23.76 14.1 20.11 15.25"],
+  ["lavender", "M20.11 15.25 C16.45 16.41 13.02 16.02 11.6 14.29"],
+  ["coral", "M11.6 14.29 C10.2 15.35 9.6 16.67 9.93 17.89"],
+  ["gold", "M9.93 17.89 C10.25 19.1 11.5 20.2 13.8 20.8"],
+  ["mint", "M13.8 20.8 C16.2 21.4 17.3 22.9 16.83 24.13"],
+  ["sky", "M16.83 24.13 C16.35 25.35 14.3 26.3 10.4 25.8"],
+];
+const LASSO_STAR_PATH =
+  "M8.6 21.9 L9.57 24.07 L11.93 24.32 L10.17 25.91 L10.66 28.23 " +
+  "L8.6 27.05 L6.54 28.23 L7.03 25.91 L5.27 24.32 L7.63 24.07 Z";
+
+// Coach Ash's Rainbow Lasso: tilted open rainbow rope loop, cinched honda
+// slip-knot, flowing S-curved tail, and golden wooden star handle.
+export function lassoIcon(): SVGSVGElement {
+  const icon = document.createElementNS(SVG_NS, "svg");
+  icon.setAttribute("class", "lasso-icon");
+  icon.setAttribute("viewBox", "0 0 32 32");
+  icon.setAttribute("aria-hidden", "true");
+  icon.append(
+    svgNode("path", "lasso-icon-loop", { d: LASSO_LOOP_PATH }),
+    svgNode("path", "lasso-icon-tail", { d: LASSO_TAIL_PATH }),
+  );
+  for (const [band, shape] of LASSO_RAINBOW_ARCS) {
+    icon.append(svgNode("path", `lasso-icon-rope lasso-icon-band-${band}`, { d: shape }));
+  }
+  icon.append(
+    svgNode("ellipse", "lasso-icon-knot", {
+      cx: "11.6", cy: "14.29", rx: "2.9", ry: "2", transform: "rotate(-22 11.6 14.29)",
+    }),
+    svgNode("path", "lasso-icon-cinch", { d: "M10.9 12.6 L12.3 16" }),
+    svgNode("path", "lasso-icon-star", { d: LASSO_STAR_PATH }),
+  );
   return icon;
 }
 
 // The concept's JOURNAL sticker: an open book with a quill.
 function journalIcon(): SVGSVGElement {
-  const namespace = "http://www.w3.org/2000/svg";
-  const icon = document.createElementNS(namespace, "svg");
+  const icon = document.createElementNS(SVG_NS, "svg");
   icon.setAttribute("viewBox", "0 0 32 32");
   icon.setAttribute("aria-hidden", "true");
   const parts: [string, string][] = [
@@ -53,10 +125,7 @@ function journalIcon(): SVGSVGElement {
     ["journal-icon-line", "M19.5 22 L26 11"],
   ];
   for (const [className, shape] of parts) {
-    const path = document.createElementNS(namespace, "path");
-    path.setAttribute("class", className);
-    path.setAttribute("d", shape);
-    icon.append(path);
+    icon.append(svgNode("path", className, { d: shape }));
   }
   return icon;
 }
@@ -110,9 +179,9 @@ export function mountTouchControls(): TouchInput {
       element.setAttribute("aria-label", "lantern");
       element.classList.add("touch-lantern");
     } else if (button === "flute") {
-      element.textContent = label;
       element.hidden = true;
       element.setAttribute("aria-label", "flute");
+      element.append(fluteIcon());
     } else if (button === "lasso") {
       element.hidden = true;
       element.setAttribute("aria-label", "lasso");

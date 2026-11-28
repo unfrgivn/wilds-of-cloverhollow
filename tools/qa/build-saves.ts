@@ -53,7 +53,10 @@ const specs: PackSpec[] = [
     note: "In the woods' clearing with the owl calm and the clubhouse claimed; the arcade is next.",
     fixture: "new-game", run: "new-game/golden-woods.json", kind: "story" },
   { id: "arcade", label: "Mr. Pip's arcade",
-    note: "In the arcade with Mr. Pip calmed and his sticker won; school is next.",
+    note: "Inside the arcade, ready to calm Mr. Pip and unlock the machines.",
+    fixture: "new-game", run: "new-game/golden-arcade.json", kind: "story" },
+  { id: "arcade-open", label: "Arcade unlocked",
+    note: "In the arcade with Mr. Pip calmed, his sticker won, 81 coins, and all machines ready to play.",
     fixture: "new-game", run: "new-game/golden-arcade.json", kind: "story" },
   { id: "lodge", label: "Mrs. Flurry's lodge",
     note: "Inside the pass's lodge with the keeper calmed, the fire lit, and Biscuit home.",
@@ -121,6 +124,7 @@ function beat(id: string, state: State): boolean {
   if (id === "lantern") return variable("has_lantern");
   if (id === "woods") return state.area === "woods" && state.stickers.length >= 2;
   if (id === "arcade") return state.area === "arcade";
+  if (id === "arcade-open") return state.area === "arcade" && state.stickers.includes("arcade-keeper");
   if (id === "lodge") return state.area === "lodge";
   if (id === "school") return state.area === "east-hall";
   if (id === "clubhouse") return state.area === "clubhouse" && state.stickers.length >= 3;

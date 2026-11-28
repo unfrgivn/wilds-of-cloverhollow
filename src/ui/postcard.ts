@@ -1,6 +1,15 @@
 import type { CozyWeatherKind } from "../core/weather";
-import { postcardFrameSpec, subscribePostcardFrame } from "../platform/postcard-album";
+import {
+  getPostcardFrame,
+  postcardFrameSpec,
+  stepPostcardFrame,
+  subscribePostcardFrame,
+  type PostcardFrameId,
+} from "../platform/postcard-album";
 import { element, svgElement } from "./dom";
+import { photoFrameIcon } from "./photo-icons";
+import type { PostcardDeliveryResult } from "./postcard-delivery";
+export { photoFrameIcon } from "./photo-icons";
 export {
   composePostcard,
   composePostcardFrame,
@@ -9,6 +18,13 @@ export {
   type PostcardFrameId,
   type PostcardImageSource,
 } from "./postcard-canvas";
+export {
+  dataUrlToPngFile,
+  deliverPostcard,
+  triggerPostcardDownload,
+  type PostcardDeliveryResult,
+  type PostcardShareApi,
+} from "./postcard-delivery";
 
 export type PostcardMetadata = {
   filename: string;
@@ -25,14 +41,6 @@ export type PostcardCapture = {
   dataUrl: string;
 };
 
-export type PostcardShareApi = {
-  canShare?: (data: { files: File[] }) => boolean;
-  share?: (data: { files: File[]; title?: string; text?: string }) => Promise<void>;
-};
-
-export type PostcardDeliveryResult = "shared" | "cancelled" | "downloaded";
-
-const PNG_DATA_URL_PREFIX = "data:image/png;base64,";
 export const PHOTO_TOAST_DURATION_MS = 1800;
 
 function slugAreaId(areaId: string): string {
@@ -110,92 +118,6 @@ export function postcardMetadata(
     caption: `${cleanArea} · Wilds of Cloverhollow`,
     subcaption,
   };
-}
-
-/** Triggers a browser file download for a composed postcard data URL. */
-export function triggerPostcardDownload(dataUrl: string, filename: string): void {
-  const link = document.createElement("a");
-  link.href = dataUrl;
-  link.download = filename;
-  link.style.display = "none";
-  document.body.append(link);
-  link.click();
-  link.remove();
-}
-
-/** Decodes a PNG base64 data URL into a File for Web Share API delivery, or null if invalid. */
-export function dataUrlToPngFile(dataUrl: string, filename: string): File | null {
-  if (!dataUrl.startsWith(PNG_DATA_URL_PREFIX)) return null;
-  const encoded = dataUrl.slice(PNG_DATA_URL_PREFIX.length).trim();
-  if (encoded.length === 0) return null;
-  let binary: string;
-  try {
-    binary = atob(encoded);
-  } catch {
-    return null;
-  }
-  if (binary.length === 0) return null;
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-  return new File([bytes], filename, { type: "image/png" });
-}
-
-function defaultShareApi(): PostcardShareApi | undefined {
-  if (typeof navigator === "undefined") return undefined;
-  const api: PostcardShareApi = {};
-  if (typeof navigator.canShare === "function") {
-    api.canShare = (data) => navigator.canShare(data);
-  }
-  if (typeof navigator.share === "function") {
-    api.share = (data) => navigator.share(data);
-  }
-  return api;
-}
-
-function isAbortError(error: unknown): boolean {
-  if (error instanceof Error) return error.name === "AbortError";
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "name" in error &&
-    error.name === "AbortError"
-  );
-}
-
-/** Delivers a postcard PNG via Web Share API on touch/iOS, falling back to browser download. */
-export async function deliverPostcard(
-  capture: Pick<PostcardCapture, "dataUrl" | "filename" | "caption">,
-  options?: {
-    preferShare?: boolean;
-    shareApi?: PostcardShareApi;
-    downloadFallback?: (dataUrl: string, filename: string) => void;
-  },
-): Promise<PostcardDeliveryResult> {
-  const downloadFallback = options?.downloadFallback ?? triggerPostcardDownload;
-  if (options?.preferShare === true) {
-    const shareApi = options.shareApi ?? defaultShareApi();
-    const file = dataUrlToPngFile(capture.dataUrl, capture.filename);
-    if (file !== null && typeof shareApi?.share === "function") {
-      try {
-        const canShare =
-          shareApi.canShare === undefined || shareApi.canShare({ files: [file] });
-        if (canShare) {
-          await shareApi.share({
-            files: [file],
-            title: capture.caption,
-            text: "Postcard from Wilds of Cloverhollow",
-          });
-          return "shared";
-        }
-      } catch (error: unknown) {
-        if (isAbortError(error)) return "cancelled";
-      }
-    }
-  }
-  downloadFallback(capture.dataUrl, capture.filename);
-  return "downloaded";
 }
 
 /** Formats the short Photo Mode confirmation pill label after saving or sharing a postcard. */
@@ -293,8 +215,7 @@ export function createShutterFlash(root: HTMLElement): {
 /** Hand-inked inline SVG camera icon shared by touch Photo Mode controls (zero `<text>` nodes). */
 export function cameraIcon(): SVGSVGElement {
   const icon = svgElement("svg", "photo-touch-camera-icon");
-  icon.setAttribute("viewBox", "0 0 28 28");
-  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("viewBox", "0 0 28 28"); icon.setAttribute("aria-hidden", "true");
   const body = svgElement("path", "photo-camera-body", icon);
   body.setAttribute(
     "d",
@@ -303,16 +224,12 @@ export function cameraIcon(): SVGSVGElement {
       "C23.5 20.9 22.4 22 21.1 22 H6.9 C5.6 22 4.5 20.9 4.5 19.6 Z",
   );
   const lens = svgElement("circle", "photo-camera-lens", icon);
-  lens.setAttribute("cx", "14");
-  lens.setAttribute("cy", "15");
-  lens.setAttribute("r", "4.1");
+  lens.setAttribute("cx", "14"); lens.setAttribute("cy", "15"); lens.setAttribute("r", "4.1");
   const glint = svgElement("circle", "photo-camera-glint", icon);
-  glint.setAttribute("cx", "12.5");
-  glint.setAttribute("cy", "13.5");
+  glint.setAttribute("cx", "12.5"); glint.setAttribute("cy", "13.5");
   glint.setAttribute("r", "1.1");
   const flash = svgElement("circle", "photo-camera-flash", icon);
-  flash.setAttribute("cx", "19.8");
-  flash.setAttribute("cy", "11.2");
+  flash.setAttribute("cx", "19.8"); flash.setAttribute("cy", "11.2");
   flash.setAttribute("r", "1.15");
   return icon;
 }
@@ -320,12 +237,9 @@ export function cameraIcon(): SVGSVGElement {
 /** Hand-inked inline SVG sky cycler icon shared by Photo Mode touch controls (zero `<text>`). */
 export function weatherSkyIcon(): SVGSVGElement {
   const icon = svgElement("svg", "photo-touch-sky-icon");
-  icon.setAttribute("viewBox", "0 0 28 28");
-  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("viewBox", "0 0 28 28"); icon.setAttribute("aria-hidden", "true");
   const sun = svgElement("circle", "photo-sky-sun", icon);
-  sun.setAttribute("cx", "18.2");
-  sun.setAttribute("cy", "10.2");
-  sun.setAttribute("r", "4.4");
+  sun.setAttribute("cx", "18.2"); sun.setAttribute("cy", "10.2"); sun.setAttribute("r", "4.4");
   const rays = svgElement("path", "photo-sky-rays", icon);
   rays.setAttribute("d", "M18.2 3.4 V4.9 M23.4 5.4 L22.3 6.5 M24.8 10.2 H23.3");
   const cloud = svgElement("path", "photo-sky-cloud", icon);
@@ -346,8 +260,7 @@ export function weatherSkyIcon(): SVGSVGElement {
 /** Hand-inked inline SVG 3x3 viewfinder framing grid icon for Photo Mode touch controls. */
 export function gridIcon(): SVGSVGElement {
   const icon = svgElement("svg", "photo-touch-grid-icon");
-  icon.setAttribute("viewBox", "0 0 24 24");
-  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("viewBox", "0 0 24 24"); icon.setAttribute("aria-hidden", "true");
   const frame = svgElement("rect", "photo-grid-icon-frame", icon);
   frame.setAttribute("x", "3.2"); frame.setAttribute("y", "3.2");
   frame.setAttribute("width", "17.6"); frame.setAttribute("height", "17.6");
@@ -358,15 +271,15 @@ export function gridIcon(): SVGSVGElement {
 }
 
 /**
- * Touch-only Photo Mode camera bar (Milestones 118, 218 & 247): warm cream die-cut
- * circular Framing Grid + Cycle Sky + Snap Postcard + Exit buttons shown strictly when
- * data-touch="on" and data-photo="on" are set on :root, excluded from WebGL capture.
+ * Touch-only Photo Mode camera bar (Milestones 118, 218, 249 & 264): warm cream die-cut
+ * circular Stationery Frame + Framing Grid + Cycle Sky + Snap Postcard + Exit buttons shown
+ * strictly when data-touch="on" and data-photo="on" on :root, excluded from WebGL capture.
  */
 export function createPhotoTouchBar(
   root: HTMLElement,
   handlers: {
     onSnap: () => void; onClose: () => void;
-    onCycleWeather?: () => void; onGrid?: () => void;
+    onCycleWeather?: () => void; onGrid?: () => void; onCycleFrame?: () => void;
   },
 ): {
   element: HTMLDivElement;
@@ -374,10 +287,27 @@ export function createPhotoTouchBar(
   setCanWeather: (can: boolean) => void;
   onGrid: (handler: () => void) => void;
   setGridActive: (active: boolean) => void;
+  onCycleFrame: (handler: () => void) => void;
 } {
   const bar = element("div", "photo-touch-bar", root);
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", "Photo mode controls");
+
+  let cycleFrameHandler: (() => void) | undefined = handlers.onCycleFrame;
+  const frame = element("button", "photo-touch-btn photo-touch-frame", bar);
+  frame.type = "button"; frame.title = "Cycle Postcard Stationery Frame";
+  const syncFrame = (id: PostcardFrameId): void => {
+    frame.dataset.frame = id;
+    const label = postcardFrameSpec(id).label;
+    frame.setAttribute("aria-label", `Postcard frame: ${label} — tap to switch`);
+  };
+  syncFrame(getPostcardFrame());
+  subscribePostcardFrame(syncFrame);
+  frame.append(photoFrameIcon());
+  frame.addEventListener("click", () => {
+    if (cycleFrameHandler !== undefined) cycleFrameHandler();
+    else stepPostcardFrame(1);
+  });
 
   let gridHandler: () => void = handlers.onGrid ?? (() => undefined);
   const grid = element("button", "photo-touch-btn photo-touch-grid", bar);
@@ -413,5 +343,6 @@ export function createPhotoTouchBar(
       grid.setAttribute("aria-pressed", String(active));
       grid.classList.toggle("is-on", active);
     },
+    onCycleFrame: (handler) => { cycleFrameHandler = handler; },
   };
 }

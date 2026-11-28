@@ -26,6 +26,18 @@ export const chunkGroups: ChunkGroup[] = [
     includeDependenciesRecursively: false,
   },
   {
+    name: "ui-minigames",
+    test: /\/src\/ui\/(claw|skee|mole|comet|cook|fish|taco|arcade|minigame-weather)(-[a-z]+)?\.ts/,
+    priority: 18,
+    includeDependenciesRecursively: false,
+  },
+  {
+    name: "ui-journal-modals",
+    test: /\/src\/ui\/journal-[a-z-]+\.ts/,
+    priority: 18,
+    includeDependenciesRecursively: false,
+  },
+  {
     name: "ui-overlays",
     test: /\/src\/ui\//,
     priority: 17,

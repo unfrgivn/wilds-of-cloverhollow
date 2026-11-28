@@ -11454,6 +11454,35 @@ every remaining dimension to ship-ready storybook craft:
   `lint`, `just build` (all non-vendor chunks `< 500 kB`), and Chromium & WebKit
   e2e tests (`milestone-267`, `milestone-262`, `e23-battle-mastery-bestiary`,
   `e22-synergy-wiring`).
+
+## Milestone 268: Universal Photo Mode Stationery Parity (iOS Touch `.photo-touch-frame` + Steam Deck `Y`) & `ui-minigames` / `ui-journal-modals` Production Chunk Diet **Status:** ✅ Completed (2026-11-28)
+- Completes 100% Desktop (`F`/`Shift+F`) + iOS Touch (`.photo-touch-frame`) +
+  Steam Deck/Gamepad (`Y`) parity across all 5 Photo Mode actions and splits
+  `ui-minigames` (`62.67 kB`) + `ui-journal-modals` (`142.57 kB`) cleanly out
+  of `ui-overlays` (`406 -> ~220 kB`) — zero `src/core`, `src/render`,
+  `src/main.ts`, or `content/` edits, zero save-version bumps, zero replay hash
+  drift across all 77 sims, and zero visual baseline diffs.
+- iOS Touch `.photo-touch-frame` & Steam Deck `Y` Photo Mode frame cycler
+  (`src/ui/photo-icons.ts`, `src/ui/postcard-delivery.ts`, `src/ui/postcard.ts`,
+  `src/ui/touch-controls.css`, `src/platform/gamepad.ts`,
+  `src/shell/input-shortcuts.ts`):
+  - Added zero-`<text>` `photoFrameIcon()` + `44×44 px` circular
+    `.photo-touch-frame` pill (`data-frame` swatch tinting for `meadow`,
+    `starlight` midnight-indigo/gold, and `seaside`, `-webkit-touch-callout:
+    none`, `-webkit-tap-highlight-color: transparent`, Reduced Motion parity).
+  - Extended `GamepadPhotoAction` with `"frame"` on button `3` (`Y`) strictly
+    while in Photo Mode (swallowing `"menu"` so Journal never opens).
+- Production chunk diet (`vite.config.ts`):
+  - Extracted `ui-minigames` & `ui-journal-modals` (priority `18`,
+    `includeDependenciesRecursively: false`), dropping `ui-overlays` by ~200 kB
+    with zero circular chunk warnings.
+- Evidence: `tests/unit/milestone-268.test.ts`,
+  `tests/e2e/milestone-268.spec.ts` (`@smoke` Chromium + WebKit), and review
+  capture `art/review/m264-photo-touch-frame-874.jpg` independently verified
+  via `vision`.
+- Gates: `just check`, `just build` (every non-vendor chunk `< 360 kB`), 22/22
+  Chromium & WebKit photo/touch/gamepad e2e, and 99/99 Chromium `ui-gallery`
+  tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -187,6 +187,8 @@ export function createCommandMenu(root: HTMLElement): {
   tray.setAttribute("aria-label", "Treat tray");
   tray.hidden = true;
   const trayTitle = element("div", "battle-treat-title");
+  trayTitle.setAttribute("aria-live", "polite");
+  trayTitle.setAttribute("aria-atomic", "true");
   trayTitle.textContent = "TREATS";
   const trayList = element("div", "battle-treat-list");
   tray.append(trayTitle, trayList);

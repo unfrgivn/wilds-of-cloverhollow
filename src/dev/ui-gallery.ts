@@ -282,7 +282,10 @@ function renderGalleryState(): void {
   if (state === "journal-options") journal.setPage("options");
   battleHud.render(buildGalleryBattleHudView(state, battleState, galleryTalk));
   const friends = Math.max(1, Number(params.get("party") ?? "1"));
-  commands.render(buildGalleryCommandMenuView(state, friends));
+  const commandMenuView = buildGalleryCommandMenuView(state, friends);
+  commands.render(commandMenuView);
+  if (commandMenuView.visible) document.documentElement.dataset.battleCommands = "open";
+  else delete document.documentElement.dataset.battleCommands;
   const cloudAt = { x: Math.round(innerWidth * 0.36), y: 96 };
   feelingBubble.render(buildGalleryFeelingBubble(state, cloudAt));
   windUpBubbles.render(buildGalleryWindUpBubbles(state, cloudAt));

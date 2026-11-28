@@ -425,8 +425,9 @@ export function bindShellLifecycle(deps: {
 }
 
 export type OpenFlagName =
-  | "arcade" | "qaConsole" | "title" | "credits" | "battle" | "defeat" | "talk" | "journal"
-  | "cutscene" | "shrine" | "decor" | "workbench" | "fluteWheel" | "playground" | "vista";
+  | "arcade" | "qaConsole" | "title" | "credits" | "battle" | "battleCommands" | "defeat"
+  | "talk" | "journal" | "cutscene" | "shrine" | "decor" | "workbench" | "fluteWheel"
+  | "playground" | "vista";
 
 /** Sets or clears a `data-<name>="open"` flag on `document.documentElement`. */
 export function syncOpenFlag(name: OpenFlagName, open: boolean): void {

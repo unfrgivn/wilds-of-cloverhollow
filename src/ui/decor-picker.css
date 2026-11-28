@@ -96,6 +96,13 @@
   background: linear-gradient(180deg, #fffdf4 0%, #f9eec9 100%);
 }
 
+.decor-picker-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .decor-picker-title-wrap {
   display: flex;
   flex-direction: column;
@@ -454,6 +461,15 @@
   .decor-picker-header {
     padding: 7px 12px;
     gap: 6px;
+  }
+
+  .decor-picker-brand {
+    gap: 7px;
+  }
+
+  .decor-header-medallions .portrait-medallion {
+    width: 26px;
+    height: 26px;
   }
 
   .decor-picker-title {

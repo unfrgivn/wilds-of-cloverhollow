@@ -34,7 +34,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: min(920px, 100%);
+  width: min(960px, 100%);
   max-height: 100%;
   box-sizing: border-box;
   padding: 14px 16px 14px;
@@ -157,7 +157,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(270px, 0.92fr);
+  grid-template-columns: minmax(0, 1.32fr) minmax(276px, 0.88fr);
   gap: 12px;
   min-height: 0;
   flex: 1 1 auto;
@@ -226,13 +226,13 @@
 .encore-boss-card {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+  justify-content: flex-start;
+  gap: 8px;
   min-width: 44px;
-  min-height: 112px;
-  padding: 8px 6px 7px;
+  min-height: 82px;
+  padding: 8px 8px;
   box-sizing: border-box;
   border: 2.5px solid var(--sticker-ink);
   border-radius: 16px;
@@ -242,7 +242,7 @@
     0 3px 0 #47321f24;
   color: var(--sticker-ink);
   font-family: var(--sticker-font);
-  text-align: center;
+  text-align: left;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -253,6 +253,10 @@
 
 .encore-boss-card:hover {
   transform: translateY(-1px);
+}
+
+.encore-boss-card.is-won:not(.is-selected) {
+  background: linear-gradient(180deg, #fffdf3 0%, #f9eac0 100%);
 }
 
 .encore-boss-card.is-selected {
@@ -278,22 +282,67 @@
   background: linear-gradient(180deg, #fff9df 0%, #eed9fb 100%);
 }
 
-.encore-boss-art {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 auto;
-  display: flex;
+.encore-boss-medallion-wrap {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
 }
 
-.encore-boss-sprite {
-  max-width: 100%;
-  max-height: 100%;
-  width: 54px;
-  height: 54px;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 2px 0 #47321f22);
+.encore-boss-card.is-open .encore-boss-medallion {
+  border-style: dashed;
+  border-color: #47321f99;
+}
+
+.encore-boss-card.is-locked .encore-boss-medallion,
+.encore-boss-card.is-locked .encore-boss-crest {
+  opacity: 0.72;
+}
+
+.encore-boss-crest {
+  display: block;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink, #47321f);
+  border-radius: 50%;
+  background-color: #fff6d9;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 0 0 1px #e5b74a88,
+    0 1.5px 0 #47321f33;
+  pointer-events: none;
+}
+
+.encore-boss-crest[data-won="false"] {
+  border-style: dashed;
+  border-color: #47321f99;
+  background-color: #f4e7d4;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 1.5px 0 #47321f26;
+}
+
+.encore-boss-corner-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 16px;
+  height: 16px;
+  display: block;
+  filter: drop-shadow(0 1px 0 #47321f44);
+  pointer-events: none;
+}
+
+.encore-boss-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .encore-boss-lock {
@@ -311,32 +360,35 @@
 }
 
 .encore-boss-name {
-  font-size: 12px;
+  font-size: 11.8px;
   font-weight: 900;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.encore-boss-region {
+  font-size: 9.8px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #7c5e42;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .encore-boss-stars {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  margin-top: 1px;
 }
 
 .encore-star-svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   display: block;
-}
-
-.encore-boss-trophy-dot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  filter: drop-shadow(0 1px 0 #47321f38);
 }
 
 .encore-detail-pane {
@@ -668,7 +720,7 @@
   }
 
   .encore-body {
-    grid-template-columns: minmax(0, 1.04fr) minmax(290px, 0.96fr);
+    grid-template-columns: minmax(0, 1.16fr) minmax(276px, 0.88fr);
     gap: 8px;
   }
 
@@ -693,20 +745,23 @@
   }
 
   .encore-boss-card {
-    min-height: 70px;
-    padding: 4px 4px;
+    min-height: 62px;
+    padding: 5px 6px;
     border-radius: 11px;
-    gap: 2px;
+    gap: 6px;
   }
 
-  .encore-boss-art {
-    width: 34px;
-    height: 34px;
+  .encore-boss-medallion,
+  .encore-boss-crest {
+    width: 30px;
+    height: 30px;
   }
 
-  .encore-boss-sprite {
-    width: 32px;
-    height: 32px;
+  .encore-boss-corner-badge {
+    width: 13px;
+    height: 13px;
+    right: -2px;
+    bottom: -2px;
   }
 
   .encore-boss-lock {
@@ -717,6 +772,12 @@
 
   .encore-boss-name {
     font-size: 10px;
+    line-height: 1.12;
+  }
+
+  .encore-boss-region {
+    font-size: 8.5px;
+    line-height: 1.1;
   }
 
   .encore-star-svg {

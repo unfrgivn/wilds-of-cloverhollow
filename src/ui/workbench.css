@@ -97,10 +97,18 @@
   background: linear-gradient(180deg, #fffdf8 0%, #f8eed7 100%);
 }
 
+.workbench-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .workbench-title-wrap {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .workbench-title {
@@ -581,6 +589,15 @@
   .workbench-header {
     padding: 5px 10px;
     gap: 5px;
+  }
+
+  .workbench-header-brand {
+    gap: 7px;
+  }
+
+  .workbench-header-medallion {
+    width: 30px;
+    height: 30px;
   }
 
   .workbench-title {

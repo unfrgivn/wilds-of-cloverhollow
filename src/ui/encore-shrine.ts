@@ -11,13 +11,26 @@ import {
 } from "../core";
 import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
 import {
+  createPortraitMedallion,
+  encoreBossPortraitCast,
+  preloadPortraitMedallions,
+} from "./portrait-medallion";
+import {
+  bossCrestSvg,
   encoreFooterHint,
+  makeEncoreSvg,
   makeTrophyImg,
   MODIFIER_SHORT_NAMES,
   mountEncoreShrineSession,
   starSvg,
   type EncoreShrineSession,
 } from "./encore-shrine-session";
+
+const WON_CORNER_STAR_MARKUP =
+  '<circle cx="16" cy="16" r="13.2" fill="#ffd966" stroke="#47321f" stroke-width="2.2"/>' +
+  '<path d="M 16 7.4 L 18.4 13.1 L 24.4 13.8 L 19.8 17.8 L 21.2 23.8 L 16 20.6 ' +
+  'L 10.8 23.8 L 12.2 17.8 L 7.6 13.8 L 13.6 13.1 Z" fill="#fff8d6" stroke="#47321f" ' +
+  'stroke-width="1.5" stroke-linejoin="round"/>';
 
 export { encoreFooterHint, mountEncoreShrineSession, type EncoreShrineSession };
 
@@ -174,10 +187,12 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     rosterGrid.innerHTML = "";
     for (const boss of view.bosses) {
       const selected = boss.critterId === selectedId;
+      const won = boss.trophyEarned;
       const classes = [
         "encore-boss-card",
         selected ? "is-selected" : "",
         boss.unlocked ? "is-unlocked" : "is-locked",
+        won ? "is-won" : "is-open",
         boss.isFinale ? "is-finale" : "",
       ].filter(Boolean).join(" ");
       const btn = element("button", classes, rosterGrid);
@@ -188,21 +203,30 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       btn.setAttribute("data-unlocked", String(boss.unlocked));
       btn.setAttribute("data-stars", String(boss.stars));
 
-      if (boss.trophyEarned) {
-        btn.append(makeTrophyImg("encore-boss-trophy-dot"));
-      }
-      const artWrap = element("div", "encore-boss-art", btn);
-      const art = boss.unlocked ? stickerArt(boss.critterId, boss.stickerFrame) : null;
-      if (boss.unlocked && art !== null) {
-        const sprite = element("div", "encore-boss-sprite", artWrap);
-        applyAtlasCrop(sprite, art);
+      const medallionWrap = element("div", "encore-boss-medallion-wrap", btn);
+      const castId = encoreBossPortraitCast(boss.critterId, true);
+      if (castId !== null) {
+        medallionWrap.append(
+          createPortraitMedallion(castId, won ? "happy" : "determined", {
+            size: 40,
+            className: "encore-boss-medallion",
+          }),
+        );
+        if (won) {
+          medallionWrap.append(
+            makeEncoreSvg("encore-boss-corner-badge", "0 0 32 32", WON_CORNER_STAR_MARKUP),
+          );
+        }
       } else {
-        const mark = element("span", "encore-boss-lock", artWrap);
-        mark.textContent = boss.unlocked ? "★" : "?";
+        medallionWrap.append(bossCrestSvg(won));
       }
-      const name = element("span", "encore-boss-name", btn);
+
+      const copy = element("div", "encore-boss-copy", btn);
+      const name = element("span", "encore-boss-name", copy);
       name.textContent = boss.title;
-      const starsRow = element("span", "encore-boss-stars", btn);
+      const region = element("span", "encore-boss-region", copy);
+      region.textContent = boss.region;
+      const starsRow = element("span", "encore-boss-stars", copy);
       starsRow.setAttribute("aria-label", `${boss.stars} of 3 stars`);
       for (let index = 0; index < ENCORE_MODIFIER_IDS.length; index += 1) {
         starsRow.append(starSvg(index < boss.stars));
@@ -356,6 +380,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     lastRenderKey = "";
     root.hidden = false;
     document.documentElement.dataset.encoreShrine = "open";
+    void preloadPortraitMedallions();
     syncFooterHint(params);
     renderAll();
     card.focus({ preventScroll: true });

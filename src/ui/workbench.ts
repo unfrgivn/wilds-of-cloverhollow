@@ -1,30 +1,18 @@
 import "./workbench.css";
 import {
-  availableStarScraps,
-  gardenBeds,
-  toolTierOf,
-  type State,
-  type World,
+  availableStarScraps, gardenBeds, toolTierOf, type State, type World,
 } from "../core";
 import { weatherForArea } from "../core/weather";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
 import type { ShortcutDecorControl, ShortcutKeyEvent } from "../shell/input-shortcuts";
 import {
-  createDecorPicker,
-  decorFeedbackEffect,
-  type DecorPickerController,
-  type DecorPickerFeedback,
+  createDecorPicker, decorFeedbackEffect, type DecorPickerController, type DecorPickerFeedback,
 } from "./decor-picker";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
-  buildBloomBar,
-  buildGardenPanel,
-  buildSnacksPanel,
-  buildUpgradesPanel,
-  el,
-  mkBtn,
-  type WorkbenchFeedback,
-  type WorkbenchTab,
+  buildBloomBar, buildGardenPanel, buildSnacksPanel, buildUpgradesPanel,
+  el, mkBtn, type WorkbenchFeedback, type WorkbenchTab,
 } from "./workbench-panels";
 
 export type { WorkbenchFeedback, WorkbenchTab };
@@ -201,6 +189,7 @@ export function createWorkbench(
 
   const buildHeader = (state: State): HTMLElement => {
     const header = el("div", "workbench-header");
+    const brand = el("div", "workbench-header-brand");
     const titleWrap = el("div", "workbench-title-wrap");
     const title = el("h2", "workbench-title", "Fae's Inventor Workbench & Garden");
     title.id = "workbench-title";
@@ -212,6 +201,11 @@ export function createWorkbench(
         "Grow biome blooms through calm adventures, whip up magical snacks, and upgrade tools!",
       ),
     );
+    const faeBadge = createPortraitMedallion("fae", "happy", {
+      size: 38,
+      className: "workbench-header-medallion",
+    });
+    brand.append(faeBadge, titleWrap);
     const right = el("div", "workbench-header-right");
     right.append(
       el("span", "workbench-pill workbench-pill--gold", `${state.coins} Coins`),
@@ -225,7 +219,7 @@ export function createWorkbench(
     closeBtn.dataset.wbAction = "close";
     closeBtn.setAttribute("aria-label", "Close Inventor Workbench");
     right.append(closeBtn);
-    header.append(titleWrap, right);
+    header.append(brand, right);
     return header;
   };
 
@@ -298,6 +292,7 @@ export function createWorkbench(
     toastMessage = "";
     lastKey = "";
     restoreFocus = true;
+    void preloadPortraitMedallions();
     draw();
   };
 

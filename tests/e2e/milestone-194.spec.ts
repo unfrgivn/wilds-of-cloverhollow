@@ -117,7 +117,7 @@ test.describe("Milestone 191: Party Heart-to-Heart Scrapbook Album & Warm Hearth
       await setInkFlags(page, { ate_breakfast: true });
 
       const beforeMusic = await page.evaluate(() => window.__cloverhollow?.sound.music());
-      expect(beforeMusic?.track).toBe("home");
+      expect(beforeMusic?.track).toBe("morning-home");
 
       await walk(page, "y", 485);
       await walk(page, "x", 700);

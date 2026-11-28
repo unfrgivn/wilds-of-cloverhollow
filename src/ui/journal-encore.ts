@@ -1,6 +1,9 @@
 import "./journal-encore.css";
 import { element, setAttribute, setText } from "./dom";
 import { applyModalScrollKey } from "./journal-nav";
+import {
+  createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
+} from "./portrait-medallion";
 import type { JournalEncoreEntry, JournalEncoreSummary } from "../core/encore";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -71,35 +74,44 @@ export function trophyEmblemMarkup(won: boolean, accent: string): string {
 
 function makeSvg(className: string, markup: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", className);
-  svg.setAttribute("viewBox", "0 0 32 32");
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = markup;
+  svg.setAttribute("class", className); svg.setAttribute("viewBox", "0 0 32 32");
+  svg.setAttribute("aria-hidden", "true"); svg.innerHTML = markup;
   return svg;
 }
-
-function isFocusable(node: HTMLElement | null): node is HTMLElement {
-  return node !== null && node.isConnected && node.closest("[hidden]") === null;
-}
-
+const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
+  node !== null && node.isConnected && node.closest("[hidden]") === null;
 function makeButton(className: string, ariaLabel: string, text: string): HTMLButtonElement {
   const btn = element("button", className);
-  btn.type = "button";
-  btn.setAttribute("aria-label", ariaLabel);
-  btn.textContent = text;
+  btn.type = "button"; btn.setAttribute("aria-label", ariaLabel); btn.textContent = text;
   return btn;
 }
 
-function buildEncoreTile(entry: JournalEncoreEntry): HTMLElement {
+const WON_CORNER_BADGE_MARKUP =
+  '<circle cx="16" cy="16" r="13.2" fill="#ffd966" stroke="#47321f" stroke-width="2.2"/>' +
+  '<path d="M 16 7.4 L 18.4 13.1 L 24.4 13.8 L 19.8 17.8 L 21.2 23.8 L 16 20.6 ' +
+  'L 10.8 23.8 L 12.2 17.8 L 7.6 13.8 L 13.6 13.1 Z" fill="#fff8d6" stroke="#47321f" ' +
+  'stroke-width="1.5" stroke-linejoin="round"/>';
+
+function buildEncoreTile(entry: JournalEncoreEntry, revealed: boolean): HTMLElement {
   const accent = BOSS_ACCENTS[entry.id] ?? "#d9a441";
   const tile = element("article", `journal-encore-tile ${entry.won ? "is-won" : "is-open"}`);
   tile.tabIndex = 0;
   setAttribute(tile, "data-encore-boss", entry.id);
   setAttribute(tile, "data-encore-state", entry.won ? "won" : "open");
   if (entry.won) tile.style.borderLeftColor = accent;
-  const emblemWrap = element("div", "journal-encore-emblem-wrap", tile);
-  if (entry.won) emblemWrap.style.borderColor = accent;
-  emblemWrap.append(makeSvg("journal-encore-svg", trophyEmblemMarkup(entry.won, accent)));
+  const castId = encoreBossPortraitCast(entry.id, revealed);
+  if (castId !== null) {
+    const wrap = element("div", "journal-encore-portrait-wrap", tile);
+    wrap.append(createPortraitMedallion(
+      castId, entry.won ? "happy" : "determined",
+      { size: 42, className: "journal-encore-medallion", accent },
+    ));
+    if (entry.won) wrap.append(makeSvg("journal-encore-corner-badge", WON_CORNER_BADGE_MARKUP));
+  } else {
+    const emblemWrap = element("div", "journal-encore-emblem-wrap", tile);
+    if (entry.won) emblemWrap.style.borderColor = accent;
+    emblemWrap.append(makeSvg("journal-encore-svg", trophyEmblemMarkup(entry.won, accent)));
+  }
   const copy = element("div", "journal-encore-copy", tile);
   element("span", "journal-encore-name", copy).textContent =
     entry.won ? `${entry.title} ★` : entry.title;
@@ -123,22 +135,15 @@ function buildEncoreTile(entry: JournalEncoreEntry): HTMLElement {
 
 /** Creates the hand-inked Dream Encore Trophy Case modal for Fae's Journal. */
 export function createJournalEncoreCase(options?: {
-  onBeforeOpen?: () => void;
-  onVisibilityChange?: (open: boolean) => void;
-  onClose?: () => void;
+  onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void; onClose?: () => void;
 }): JournalEncoreCase {
-  const overlay = element("div", "journal-encore-overlay");
-  overlay.hidden = true;
-  const card = element("article", "journal-encore-card", overlay);
-  card.tabIndex = -1;
-  setAttribute(card, "role", "dialog");
-  setAttribute(card, "aria-modal", "true");
+  const overlay = element("div", "journal-encore-overlay"); overlay.hidden = true;
+  const card = element("article", "journal-encore-card", overlay); card.tabIndex = -1;
+  setAttribute(card, "role", "dialog"); setAttribute(card, "aria-modal", "true");
   setAttribute(card, "aria-label", "Dream Encore Trophies");
-
   const head = element("div", "journal-encore-head", card);
   const titleWrap = element("div", "journal-encore-title-wrap", head);
-  const title = element("h3", "journal-encore-title");
-  title.textContent = "DREAM ENCORE TROPHIES";
+  const title = element("h3", "journal-encore-title"); title.textContent = "DREAM ENCORE TROPHIES";
   const count = element("span", "journal-encore-count");
   titleWrap.append(makeSvg("journal-encore-emblem", HEADER_TROPHY_MARKUP), title, count);
   const closeBtn = makeButton("journal-encore-close", "Close Dream Encore Trophies", "×");
@@ -149,24 +154,17 @@ export function createJournalEncoreCase(options?: {
     "journal-encore-btn", "Open Dream Encore Trophies", "★ Encore · 0/9",
   );
   treasuresBtn.hidden = true;
-
-  let openState = false;
-  let lastSig = "";
-  let tiles: HTMLElement[] = [];
+  let openState = false; let lastSig = ""; let tiles: HTMLElement[] = [];
   let returnFocusEl: HTMLElement | null = null;
-
   const clear = (): void => {
     returnFocusEl = null;
     if (!openState && overlay.hidden) return;
-    openState = false;
-    overlay.hidden = true;
+    openState = false; overlay.hidden = true;
   };
   const close = (): void => {
     if (!openState && overlay.hidden) return;
-    const target = returnFocusEl;
-    clear();
-    options?.onClose?.();
-    options?.onVisibilityChange?.(false);
+    const target = returnFocusEl; clear();
+    options?.onClose?.(); options?.onVisibilityChange?.(false);
     if (isFocusable(target)) target.focus({ preventScroll: true });
   };
   const sync = (summary: JournalEncoreSummary | undefined): void => {
@@ -194,7 +192,7 @@ export function createJournalEncoreCase(options?: {
       complete ? `★ ${summary.earned}/${summary.total} ENCORE MASTER!`
         : `${summary.earned}/${summary.total}`,
     );
-    tiles = summary.entries.map(buildEncoreTile);
+    tiles = summary.entries.map((entry) => buildEncoreTile(entry, summary.unlocked));
     grid.replaceChildren(...tiles);
     footer.classList.toggle("is-complete", complete);
     setText(
@@ -219,6 +217,7 @@ export function createJournalEncoreCase(options?: {
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     }
     openState = true;
+    void preloadPortraitMedallions();
     sync(summary);
     if (!overlay.hidden) card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);

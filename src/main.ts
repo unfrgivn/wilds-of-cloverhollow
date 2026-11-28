@@ -63,6 +63,7 @@ import { createHudHints } from "./ui/hud-hints";
 import { createSaveToast } from "./ui/save-toast";
 import { buildFluteWheelView, createFluteWheel } from "./ui/flute-wheel";
 import { createPhotoToast, createPhotoTouchBar, createShutterFlash } from "./ui/postcard";
+import { createPhotoGrid } from "./ui/photo-grid";
 import {
   canBattlePeek, canOverworldSteer, canPhotoFromJournal, canPhotoMode, createInputShortcuts,
   isBannerEligible, isOverworldFree, type OverlayGateContext,
@@ -72,14 +73,13 @@ import { createNavPathFollower, mergeNavSteerInput } from "./shell/nav-steer";
 import { renderBootError, shouldFreezeLiveLoop } from "./shell/lifecycle";
 import {
   bindShellLifecycle, bindShellUiControls, canCyclePhotoWeather, createDocumentTitleSync,
-  createPhotoWeatherCycler, createPostcardSnapper, createQaSettingsBindings, syncOpenFlag,
+  createPhotoGridToggler, createPhotoWeatherCycler, createPostcardSnapper,
+  createQaSettingsBindings, syncOpenFlag,
 } from "./shell/shell-bindings";
 import type { QaSession } from "./shell/qa-session";
 
-const app = new Application();
-let state: State;
+const app = new Application(); let state: State; let paused = false;
 const levelUpNotices: string[] = [];
-let paused = false;
 
 // One save slot (spec 10).
 const saveKey = "cloverhollow-save";
@@ -156,7 +156,7 @@ async function boot(): Promise<void> {
   const hudHints = createHudHints(uiRoot); const saveToast = createSaveToast(uiRoot);
   const areaBanner = createAreaBanner(uiRoot); const travelOverlay = createTravelOverlay(uiRoot);
   const shutterFlash = createShutterFlash(uiRoot); const photoToast = createPhotoToast(uiRoot);
-  const bannerTracker = createAreaBannerTracker();
+  const photoGrid = createPhotoGrid(uiRoot); const bannerTracker = createAreaBannerTracker();
   let harnessStepping = false;
   const lightHaptic = (): void => { if (!harnessStepping) haptics.trigger("light"); };
   const playToggleFeedback = (on: boolean): void => {
@@ -360,7 +360,7 @@ async function boot(): Promise<void> {
     photoMode = next; document.documentElement.dataset.photo = next ? "on" : "off";
     view.setPhotoMode(next);
     if (next) { releasePointer(); saveToast.hide(); }
-    else { shutterFlash.hide(); photoToast.hide(); }
+    else { shutterFlash.hide(); photoToast.hide(); photoGrid.setVisible(false); }
     if (changed && !silent && titleMode === null && state.battle === null) {
       sound.playEffect(next ? "toggle-on" : "toggle-off");
       if (next) lightHaptic();
@@ -448,6 +448,7 @@ async function boot(): Promise<void> {
   const inputShortcuts = createInputShortcuts({
     getContext: overlayContext, getBattlePeekOpen: () => battlePeekOpen,
     setBattlePeek, stepBattleTarget, setPhotoMode, onCyclePhotoWeather: cyclePhotoWeather,
+    onTogglePhotoGrid: createPhotoGridToggler({ photoGrid, playToggleFeedback, photoToast }),
     snapPostcard: () => { void snapPostcard({ download: true }); },
     journal, encoreShrine: encoreShrine.shortcuts(), decorPicker: clubhouseHub.shortcuts, gamepad,
     clearKeyboardTaps: () => keyboard.clearTaps(), swallow: (button) => swallowed.add(button),
@@ -492,7 +493,7 @@ async function boot(): Promise<void> {
     if (!canOverworldSteer(gate)) releasePointer();
     if (photoMode && !canPhotoMode(gate)) {
       photoMode = false; document.documentElement.dataset.photo = "off";
-      view.setPhotoMode(false); shutterFlash.hide(); photoToast.hide();
+      view.setPhotoMode(false); shutterFlash.hide(); photoToast.hide(); photoGrid.setVisible(false);
     }
     photoBar.setCanWeather(canCyclePhotoWeather(state.area));
     if (battlePeekOpen && !canBattlePeek(gate)) battlePeekOpen = false;

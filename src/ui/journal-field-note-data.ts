@@ -8,6 +8,7 @@ import type {
   KeepsakeId,
   StarGemEntry,
 } from "../core/journal";
+import type { StoryChronicleSummary } from "../core/story-chronicle";
 import type { TreasuresSummary } from "../core/treasures";
 
 export type InspectedJournalItem = {
@@ -54,6 +55,7 @@ export type JournalFieldNoteSource = {
   keepsakes?: readonly JournalKeepsake[];
   starGems?: readonly StarGemEntry[];
   treasures?: TreasuresSummary;
+  chronicle?: StoryChronicleSummary;
   heartToHearts?: HeartToHeartSummary;
   heartToHeartsCompleted?: number;
   encoreSummary?: JournalEncoreSummary;

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 244)
+Last updated: 2026-11-28 (Milestone 245)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1185,7 +1185,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   `"toggle-off"` foley, announces `"Sky · <Label>"` in `.photo-toast` (or
   `"Indoors · Sheltered & Cozy"` in sheltered indoor rooms), and immediately
   updates the live canvas, soundscape, and next snapped postcard (Milestones
-  218 & 220 / Track E17). While Photo Mode
+  218 & 220 / Track E17). While Photo Mode is active, pressing `G` (`KeyG`,
+  mapped to `"grid"` by pure `photoKeyAction` in `src/shell/overlay-gates.ts`
+  and dispatched via `createPhotoGridToggler` in `src/shell/shell-bindings.ts`)
+  toggles an opt-in non-interactive photographer's **Rule-of-Thirds Viewfinder
+  Grid & Corner Brackets** (`.photo-grid-overlay`, `src/ui/photo-grid.{ts,css}`,
+  strictly hidden by default and hidden automatically when
+  `:root[data-photo="off"]` or exiting Photo Mode, excluded from Pixi WebGL
+  postcard captures), playing `"toggle-on"` / `"toggle-off"` foley + light
+  haptic and displaying `"Framing grid · On"` / `"Framing grid · Off"` in
+  `.photo-toast` (Milestone 243). While Photo Mode
   is active, pressing `Enter`, `Space`, gamepad A (button 0), or left-clicking
   the canvas on desktop (via pure `photoModePointerAction` in
   `src/shell/overworld-pointer.ts`, requiring `<= 12 px` drag from `pointerdown`
@@ -5941,6 +5950,33 @@ trunks keep its two exits.
   Track E19R), Reduced Motion
   and Safari/iOS tap-selection parity, and backdrop/`×`/`Escape`/`X`/`B` dismiss
   restoring Field Treasures and focus directly to `.journal-album-btn`.
+- **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues &
+  Story Scenes)** (Milestone 243): pure zero-DOM/Pixi/I/O
+  `evaluateStoryChronicle` (`src/core/story-chronicle.ts`) evaluates all 4
+  multi-step Town Quests (`star-chart` Grandpa Barnaby's Star Chart Expedition,
+  `kite-chain` Rosie's Four-Tail Kite Chain, `lullaby` Toby's Three-Note Valley
+  Lullaby, `valley-spice` Chef Bea's Valley Spice Trio with live step
+  checklists), all 5 Purple-Hood Mystery Clues (`school-sketch`, `plaza-note`,
+  `bay-wrapper`, `pass-melody`, `loft-sketch`), and all 15 choreographed story
+  scenes (`STORY_SCENE_CUTSCENE_IDS`, tracked via `state.cutscenesSeen` or
+  corresponding `milo_beat_*` / `vignette_*` Ink flags) with strict §1.2
+  pre-reveal secrecy (zero `"Milo"` strings anywhere in the serialized summary
+  or DOM while `milo_revealed === false`, masking the loft clue as
+  `"Neighborhood Sketch Loft"` / `"A Rocket Sketch Margin"` until revealed).
+  Rendered by the hand-inked storybook **Valley Chronicle** modal
+  (`src/ui/journal-chronicle.{ts,css}`, composed into `src/ui/journal-field-note.ts`
+  and `src/shell/view-models.ts`), launched from `.journal-chronicle-btn`
+  (`"📖 Quests"` / `"📖 Quests · N/4"`, `:root[data-touch="on"] min-height: 44px`)
+  in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
+  SVG header emblem (zero `<text>` nodes), 3 `aria-pressed` category tabs
+  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `>= 44 px` on touch), 2×2
+  Town Quest cards with live step checklist badges, a detective corkboard for
+  the 5 Mystery Clues (celebrating `"★ Mystery Solved: Milo!"` only once
+  `milo_revealed === true`), a 3-column (2-column on phone) scrollable Story
+  Scenes grid, full keyboard/gamepad navigation (`Arrow`/`Home`/`End`/`PageUp`/
+  `PageDown`), M133 paper foley, Reduced Motion & Safari/iOS tap hygiene, and
+  `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures and focus
+  directly to `.journal-chronicle-btn`.
 - A chunky four-step sound volume slider sits beside the `♪ on/off` pill and
   fits the heading row at 874x402, including with `♪ off` and 999 coins. At
   narrow widths, the supplies wrap beneath NOTES so every control remains

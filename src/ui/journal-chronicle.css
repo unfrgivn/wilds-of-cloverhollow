@@ -1,0 +1,534 @@
+.journal-chronicle-overlay[hidden],
+.journal-chronicle-btn[hidden] {
+  display: none;
+}
+
+.journal-chronicle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 11px;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf8 0%, #dcefd6 100%);
+  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 2px 0 #47321f33;
+  color: var(--sticker-ink);
+  font: 900 11.5px/1.2 var(--sticker-font);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.journal-chronicle-btn.is-complete {
+  background: linear-gradient(180deg, #fff3b5 0%, #f6cf4f 100%);
+  box-shadow: inset 0 0 0 1.5px #c98f22, 0 2px 0 #47321f33;
+}
+
+.journal-chronicle-btn:focus-visible,
+.journal-chronicle-tab:focus-visible,
+.journal-chronicle-close:focus-visible,
+.journal-quest-card:focus-visible,
+.journal-clue-card:focus-visible,
+.journal-scene-card:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+.journal-chronicle-overlay {
+  position: absolute;
+  inset: 12px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgb(71 50 31 / 0.36);
+}
+
+.journal-chronicle-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(768px, calc(100% - 14px));
+  max-height: calc(100% - 10px);
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 5px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fbf6e9 0%, #f5ebd7 100%);
+  box-shadow: var(--sticker-shadow);
+  color: var(--sticker-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.journal-chronicle-card:focus,
+.journal-chronicle-card:focus-visible {
+  outline: 2px solid var(--sticker-ink);
+}
+
+.journal-chronicle-head,
+.journal-chronicle-tabs,
+.journal-chronicle-grid,
+.journal-chronicle-footer {
+  animation: chronicle-pop 170ms cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+@keyframes chronicle-pop {
+  from { transform: translateY(5px) scale(0.97); }
+  to { transform: translateY(0) scale(1); }
+}
+
+.journal-chronicle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.journal-chronicle-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.journal-chronicle-emblem {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.journal-chronicle-title {
+  margin: 0;
+  color: var(--sticker-ink);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.journal-chronicle-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #e2f1d8;
+  box-shadow: 0 1px 0 #47321f22;
+  color: var(--sticker-ink);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.journal-chronicle-count.is-complete {
+  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
+  box-shadow: inset 0 0 0 1.5px #c98f22, 0 1px 0 #47321f33;
+}
+
+.journal-chronicle-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 50%;
+  background: var(--sticker-paper);
+  color: var(--sticker-ink);
+  cursor: pointer;
+  font: 700 22px var(--sticker-font);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.journal-chronicle-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.journal-chronicle-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 3px 12px;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: 0 1.5px 0 #47321f22;
+  color: var(--sticker-ink);
+  font: 900 11px/1.2 var(--sticker-font);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.journal-chronicle-tab[aria-pressed="true"] {
+  background: linear-gradient(180deg, #fff5be 0%, #f7d96c 100%);
+  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 1.5px 0 #47321f33;
+}
+
+.journal-chronicle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 6px 5px 4px 2px;
+  border-top: 1.5px dashed #47321f30;
+  scrollbar-width: thin;
+  scrollbar-color: #b89a70 #f2e5cb;
+}
+
+.journal-chronicle-grid[data-view="scenes"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.journal-quest-card,
+.journal-clue-card,
+.journal-scene-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 14px;
+  touch-action: manipulation;
+}
+
+.journal-quest-card.is-done {
+  border: 1.5px solid var(--sticker-ink);
+  border-left: 5px solid #d49b27;
+  background: linear-gradient(180deg, #fffdf6 0%, #faebc0 100%);
+  box-shadow: inset 0 0 0 1px #fffaf0, 0 2px 0 #47321f24;
+}
+
+.journal-quest-card.is-active {
+  border: 1.5px solid var(--sticker-ink);
+  border-left: 5px solid #6b9e56;
+  background: linear-gradient(180deg, #fffef8 0%, #e7f3dc 100%);
+  box-shadow: inset 0 0 0 1px #fffaf2, 0 2px 0 #47321f24;
+}
+
+.journal-quest-card.is-unstarted {
+  border: 1.5px dashed #47321f77;
+  background: #f4ecda;
+  color: #5a4028;
+}
+
+.journal-chronicle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.journal-quest-title,
+.journal-clue-title,
+.journal-scene-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sticker-ink);
+  font-size: 11.8px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.journal-quest-card.is-unstarted .journal-quest-title,
+.journal-clue-card.is-unfound .journal-clue-title,
+.journal-scene-card.is-unseen .journal-scene-title {
+  color: #5a4028;
+}
+
+.journal-chronicle-pill {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border: 1.2px solid #47321f58;
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--sticker-ink);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.journal-chronicle-pill.is-done {
+  border-color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fff4b8 0%, #f6d156 100%);
+}
+
+.journal-chronicle-pill.is-active {
+  border-color: #4f7d3d;
+  background: #dff0d1;
+}
+
+.journal-chronicle-pill.is-muted {
+  background: #efe5cf;
+  color: #5a4028;
+}
+
+.journal-quest-sub,
+.journal-scene-area {
+  color: #6b4e33;
+  font-size: 9.6px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journal-quest-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 1px;
+}
+
+.journal-step-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 9.4px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.journal-step-badge.is-done {
+  border: 1.2px solid #4f7d3d;
+  background: #e4f4d7;
+  color: var(--sticker-ink);
+}
+
+.journal-step-badge.is-todo {
+  border: 1.2px dashed #47321f66;
+  background: #fbf4e3;
+  color: #6b4e33;
+}
+
+.journal-quest-reward {
+  margin: 1px 0 0;
+  color: #5b4027;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.22;
+}
+
+.journal-clue-card {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.journal-clue-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.journal-clue-card.is-found {
+  border: 1.5px solid var(--sticker-ink);
+  border-left: 5px solid #9672c4;
+  background: linear-gradient(180deg, #fffdf9 0%, #f1e8fa 100%);
+  box-shadow: inset 0 0 0 1px #fffaf5, 0 2px 0 #47321f24;
+}
+
+.journal-clue-card.is-unfound {
+  border: 1.5px dashed #47321f77;
+  background: #f4ecda;
+  color: #5a4028;
+}
+
+.journal-clue-badge {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1.5px solid #9672c4;
+  background: #fffaf5;
+}
+
+.journal-clue-card.is-unfound .journal-clue-badge {
+  border-style: dashed;
+  border-color: #47321f55;
+  background: #efe5cf;
+}
+
+.journal-clue-svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.journal-clue-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.journal-clue-note,
+.journal-scene-hint {
+  margin: 0;
+  color: #553b24;
+  font-size: 9.8px;
+  font-weight: 700;
+  line-height: 1.24;
+}
+
+.journal-clue-card.is-unfound .journal-clue-note,
+.journal-scene-card.is-unseen .journal-scene-hint {
+  font-style: italic;
+}
+
+.journal-scene-card.is-seen {
+  border: 1.5px solid var(--sticker-ink);
+  border-left: 4px solid #e0a635;
+  background: linear-gradient(180deg, #fffdf7 0%, #f9f0d8 100%);
+  box-shadow: inset 0 0 0 1px #fffaf0, 0 1.5px 0 #47321f22;
+}
+
+.journal-scene-card.is-unseen {
+  border: 1.5px dashed #47321f70;
+  background: #f4ecda;
+  color: #5a4028;
+}
+
+.journal-chronicle-footer {
+  margin: 0;
+  padding: 4px 10px;
+  flex: 0 0 auto;
+  border: 1.5px dashed #47321f55;
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--sticker-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.journal-chronicle-footer.is-complete {
+  border-style: solid;
+  border-color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fff4b8 0%, #f6d156 100%);
+  box-shadow: inset 0 0 0 1.5px #c98f22;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-chronicle-btn:hover {
+    background: linear-gradient(180deg, #fffdf9 0%, #cbe6c3 100%);
+    transform: translateY(-1px);
+  }
+  .journal-chronicle-btn.is-complete:hover {
+    background: linear-gradient(180deg, #fff6c6 0%, #f8d45c 100%);
+  }
+  .journal-chronicle-tab:hover {
+    background: #fff3d2;
+    transform: translateY(-1px);
+  }
+  .journal-chronicle-close:hover {
+    background: #fff9e6;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-chronicle-btn,
+  .journal-chronicle-tab,
+  .journal-chronicle-close { transition: none; }
+  .journal-chronicle-btn:hover,
+  .journal-chronicle-tab:hover,
+  .journal-chronicle-close:hover { transform: none; }
+  .journal-chronicle-head,
+  .journal-chronicle-tabs,
+  .journal-chronicle-grid,
+  .journal-chronicle-footer { animation: none; }
+}
+
+:root[data-reduced-motion="on"] .journal-chronicle-btn,
+:root[data-reduced-motion="on"] .journal-chronicle-tab,
+:root[data-reduced-motion="on"] .journal-chronicle-close { transition: none; }
+
+:root[data-reduced-motion="on"] .journal-chronicle-btn:hover,
+:root[data-reduced-motion="on"] .journal-chronicle-tab:hover,
+:root[data-reduced-motion="on"] .journal-chronicle-close:hover { transform: none; }
+
+:root[data-reduced-motion="on"] .journal-chronicle-head,
+:root[data-reduced-motion="on"] .journal-chronicle-tabs,
+:root[data-reduced-motion="on"] .journal-chronicle-grid,
+:root[data-reduced-motion="on"] .journal-chronicle-footer { animation: none; }
+
+@media (max-width: 960px), (max-height: 500px) {
+  .journal-chronicle-grid[data-view="scenes"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 500px) {
+  .journal-chronicle-overlay { inset: 8px; }
+  .journal-chronicle-btn { min-height: 26px; padding: 2px 8px; font-size: 10.5px; }
+  .journal-chronicle-card { gap: 5px; padding: 6px 10px; }
+  .journal-chronicle-emblem { width: 21px; height: 21px; }
+  .journal-chronicle-title { font-size: 13px; }
+  .journal-chronicle-count { padding: 1px 8px; font-size: 9.8px; }
+  .journal-chronicle-tabs { gap: 4px; }
+  .journal-chronicle-tab { min-height: 26px; padding: 2px 9px; font-size: 9.8px; }
+  .journal-chronicle-grid { gap: 5px; }
+  .journal-quest-card,
+  .journal-clue-card,
+  .journal-scene-card { gap: 3px; padding: 5px 8px; }
+  .journal-quest-title,
+  .journal-clue-title,
+  .journal-scene-title { font-size: 10.4px; }
+  .journal-chronicle-pill { padding: 0 5px; font-size: 8.2px; }
+  .journal-quest-sub,
+  .journal-scene-area,
+  .journal-quest-reward { font-size: 8.6px; }
+  .journal-step-badge { padding: 1px 6px; font-size: 8.4px; }
+  .journal-clue-badge { flex-basis: 26px; width: 26px; height: 26px; }
+  .journal-clue-svg { width: 20px; height: 20px; }
+  .journal-clue-note,
+  .journal-scene-hint { font-size: 8.8px; line-height: 1.18; }
+  .journal-chronicle-footer { padding: 3px 8px; font-size: 9.5px; }
+}
+
+:root[data-touch="on"] .journal-chronicle-btn,
+:root[data-touch="on"] .journal-chronicle-tab {
+  min-height: 44px;
+}

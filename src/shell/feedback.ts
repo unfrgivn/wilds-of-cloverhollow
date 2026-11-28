@@ -1,4 +1,5 @@
 import {
+  BATTLE_STATUS_ORDER,
   cookZone,
   isBossPhase2,
   isDualComboCommand,
@@ -52,41 +53,20 @@ export type ArcadeOutcome = {
 };
 
 const CELEBRATE_HAPTIC_CUES: ReadonlySet<SoundCue> = new Set<SoundCue>([
-  "battle-together",
-  "prize-won",
-  "fish-catch",
-  "level-up",
-  "sticker",
-  "skee-hundred",
-  "taco-order",
+  "battle-together", "prize-won", "fish-catch", "level-up", "sticker", "skee-hundred", "taco-order",
 ]);
 
 const MEDIUM_HAPTIC_CUES: ReadonlySet<SoundCue> = new Set<SoundCue>([
-  "comet-bump",
-  "lasso-twirl",
-  "cook-ding",
-  "taco-oops",
-  "battle-faint",
+  "comet-bump", "lasso-twirl", "cook-ding", "taco-oops", "battle-faint",
 ]);
 
 const LIGHT_HAPTIC_CUES: ReadonlySet<SoundCue> = new Set<SoundCue>([
-  "battle-recover",
-  "claw-grab",
-  "mole-boop",
-  "taco-top",
-  "fish-bite",
-  "skee-score",
-  "comet-star",
-  "flute",
-  "lantern-on",
-  "coin",
-  "item",
+  "battle-recover", "claw-grab", "mole-boop", "taco-top", "fish-bite", "skee-score",
+  "comet-star", "flute", "lantern-on", "coin", "item",
 ]);
 
 const CUTSCENE_CELEBRATE_CUES: ReadonlySet<SoundCue> = new Set<SoundCue>([
-  "chime-blue",
-  "sticker",
-  "prize-won",
+  "chime-blue", "sticker", "prize-won",
 ]);
 
 function recordChanged(
@@ -168,6 +148,20 @@ function enteredBossPhase2(
   );
 }
 
+/** Counts active Cozy Battle Status kinds on a battle (0 outside battle or when empty). */
+export function countBattleStatuses(battle: State["battle"]): number {
+  const statuses = battle?.statuses;
+  if (statuses === undefined) return 0;
+  let count = 0;
+  for (const id of BATTLE_STATUS_ORDER) {
+    const turns = statuses[id];
+    if (turns !== undefined && Number.isFinite(turns) && Math.floor(turns) > 0) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
 /** True when the player switched the active target foe in a multi-foe battle command phase. */
 export function didSwitchBattleTarget(
   previous: Pick<State, "battle">,
@@ -206,6 +200,8 @@ export function hapticForTick(
   const encoreTrophyEarned =
     (next.encore?.trophies.length ?? 0) > (previous.encore?.trophies.length ?? 0);
   const soothedNow = previous.battle?.phase !== "soothed" && next.battle?.phase === "soothed";
+  const firstStrikeStarted =
+    previous.battle === null && next.battle !== null && next.battle.firstStrike !== undefined;
   const dualComboStarted =
     isDualComboCommand(next.battle?.command) &&
     (previous.battle?.command !== next.battle?.command ||
@@ -226,6 +222,7 @@ export function hapticForTick(
   if (
     options?.goldenCooked === true ||
     soothedNow ||
+    firstStrikeStarted ||
     dualComboStarted ||
     bossPhase2Started ||
     puzzleSolvedNow ||
@@ -266,6 +263,10 @@ export function hapticForTick(
     previous.battle?.check?.kind === "spin-snag" &&
     next.battle.check.turns > previous.battle.check.turns;
   const targetSwitched = didSwitchBattleTarget(previous, next);
+  const statusApplied =
+    previous.battle !== null &&
+    next.battle !== null &&
+    countBattleStatuses(next.battle) > countBattleStatuses(previous.battle);
   if (
     mirrorRotated ||
     plateChanged ||
@@ -274,6 +275,7 @@ export function hapticForTick(
     whackHit ||
     spinSnagTurn ||
     targetSwitched ||
+    statusApplied ||
     cues.some((cue) => LIGHT_HAPTIC_CUES.has(cue)) ||
     cutsceneSfxStep
   ) {
@@ -332,11 +334,7 @@ export function resolveArcadeOutcome(
   }
   if (nextArcade.game === "skee") {
     const total = nextArcade.throws.reduce((sum, item) => sum + item.points, 0);
-    return {
-      record: records.submit("skee", total),
-      fishStreak: nextStreak,
-      goldenCooked: false,
-    };
+    return { record: records.submit("skee", total), fishStreak: nextStreak, goldenCooked: false };
   }
   if (nextArcade.game === "mole") {
     return {
@@ -362,11 +360,8 @@ export function resolveArcadeOutcome(
       };
     }
     const best = records.bestOf("fish");
-    return {
-      record: best > 0 ? { best, isNewBest: false } : null,
-      fishStreak: 0,
-      goldenCooked: false,
-    };
+    const record = best > 0 ? { best, isNewBest: false } : null;
+    return { record, fishStreak: 0, goldenCooked: false };
   }
   if (nextArcade.game === "cook") {
     const zone = cookZone(world.arcade.cook, nextArcade.dish, nextArcade.cooked, gentleTiming);

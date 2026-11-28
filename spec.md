@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 251)
+Last updated: 2026-11-28 (Milestone 252)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -394,9 +394,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `prefers-reduced-motion: reduce` and the in-game Reduced Motion toggle via
   `isReducedMotionActive()` (`src/platform/reduced-motion.ts`) and no-oping
   safely on unsupported browsers or during synthetic harness steps.
-  Projected via `hapticForTick` (`src/shell/feedback.ts`) with strict priority
+  Projected via `hapticForTick` (`src/shell/feedback.ts`, with pure
+  `countBattleStatuses`) with strict priority
   `"celebrate"` > `"medium"` > `"light"`:
   `"celebrate"` on Golden Chef (`goldenCooked`), `soothed` transition,
+  Overworld Tool First-Strike battle entry (`previous.battle === null` into
+  `next.battle.firstStrike !== undefined`),
   Dual-Friend Synergy Combo start (`isDualComboCommand`), Boss Phase-2 shift
   (crossing 50% calm on single-foe or multi-foe mini-bosses), Spatial
   Puzzle solve (`puzzleArea.lastSolved` transition), new Boss Encore Star Trophy
@@ -405,7 +408,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   choreographed cutscene SFX steps emitting `chime-blue`, `sticker`, or
   `prize-won` (`cutscene.tickSfx` on advancing `cutscene.tick`);
   `"medium"` on `GREAT!` `battle-hit`, `comet-bump`, `lasso-twirl`, `cook-ding`,
-  `taco-oops`, and `battle-faint`; and `"light"` on `whack` ticket hits,
+  `taco-oops`, and `battle-faint`; and `"light"` on newly applied Cozy Battle
+  Statuses (`countBattleStatuses(next.battle) > countBattleStatuses(previous.battle)`),
+  `whack` ticket hits,
   `spin-snag` lasso quarter-turns, Prism Mirror rotation
   (`puzzleArea.mirrors` change), Pressure Plate hold/release
   (`puzzleArea.heldPlates` change), Overworld Rainbow Lasso grapple launch
@@ -413,7 +418,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   change), `battle-recover`, `claw-grab`, `mole-boop`, `taco-top`, `fish-bite`,
   `skee-score`, `comet-star`, `flute`, `lantern-on`, `coin`, `item`,
   companion pet, and all other choreographed cutscene `tickSfx` steps
-  (Milestones 122, 142, 165, 195, 198 & 241).
+  (Milestones 122, 142, 165, 195, 198, 241 & 249).
 
 ### 3.2 Input
 - Devices produce one `ActionFrame` per tick: a `move` vector (x and y in
@@ -4977,6 +4982,32 @@ trunks keep its two exits.
     the snag dial + crisp golden snag `energyRing` and warm `softGlow` framing
     the target critter during `"snag"` (strict `rotation: 0`, zero sway, and
     calm steady lasso halo/arc under `reducedMotion`).
+  - Cozy Battle Statuses & First-Strike Entrance Stage VFX
+    (`src/render/battle-vfx-statuses.ts`, re-exported through
+    `src/render/battle-vfx.ts` and `src/render/battle-choreography.ts`,
+    Milestone 249): pure zero-Pixi/zero-DOM palettes (`STATUS_VFX_TINTS`,
+    `FIRST_STRIKE_VFX_TINTS`) and emitters called in
+    `computeBattleChoreography`:
+    - `emitBattleStatusVfx` skips `"soothed"`, `"reward"`, `"rest"`, and `"run"`
+      (and emits 0 particles when `battle.statuses` is empty) while rendering
+      all 5 active statuses on their exact combatant anchor without obstructing
+      faces: `sleepy` (`critter`: periwinkle-lavender `softGlow` + 3 rising
+      dreamy `sparkle`s at `offsetY` `-58..-108`), `tangled` (`critter`: 2
+      criss-crossing coral-peach & mint `mistWisp` ribbons + 2 knot `sparkle`s
+      at `offsetY` `4..22`), `bubbled` (`fae`: soft aqua `softGlow` + 3
+      iridescent soap-bubble `energyRing`s flanking `|offsetX| 26..46`,
+      `offsetY -68..-16`), `giddy` (`fae`: 3 sunlit-gold & rose-pink orbiting
+      `heart`/`sparkle` celebration motes flanking `|offsetX| 32..52`,
+      `offsetY -88..-28`), and `distracted` (`critter`: warm-amber `softGlow` +
+      3 orbiting golden firefly `sparkle`s at `offsetY -72..-96`), all enforcing
+      `rotation: 0` and tick-invariant placement/alphas under `reducedMotion`.
+    - `emitFirstStrikeVfx` fires strictly during `phase === "intro"` when
+      `battle.firstStrike` is set and `phaseTicks < 36`, emitting an expanding
+      tool-tinted (`lantern` amber-gold, `lasso` pastel rainbow, `flute`
+      lavender-mint) starburst `energyRing` + 6 radiating `sparkle`s on
+      `anchor: "critter"` fading smoothly over ticks `26..35` (or a calm static
+      zero-rotation halo + 4 sparkles for `phaseTicks < 28` under
+      `reducedMotion`).
 - The kid's reveal plays `milo_calm`, clears `forest_fizzy` through `on_calm`,
   and leaves Milo calm under the tree. The sticker catalogue has 24 slots,
   including Milo, Cozy Bat, Gem Mole, Starry Owl, and Chef Mateo. The front-view NPC art is no longer

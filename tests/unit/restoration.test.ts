@@ -334,6 +334,41 @@ describe("Live Watercolor Chaos-to-Paint Area Restoration (E13)", () => {
     }
   });
 
+  it("tones down decal scale and chaos opacity across all 9 zones", () => {
+    for (const zoneId of RESTORATION_ZONE_IDS) {
+      const spec = RESTORATION_ZONES[zoneId];
+      for (const decal of spec.decals) {
+        expect(decal.scale, `${decal.id} scale lower bound`).toBeGreaterThanOrEqual(0.28);
+        expect(decal.scale, `${decal.id} scale upper bound`).toBeLessThanOrEqual(0.36);
+        expect(decal.chaosAlpha, `${decal.id} chaosAlpha lower bound`).toBeGreaterThanOrEqual(0.45);
+        expect(decal.chaosAlpha, `${decal.id} chaosAlpha upper bound`).toBeLessThanOrEqual(0.6);
+      }
+    }
+
+    const plazaChaotic = evaluateAreaRestoration(world, stateWith("plaza"))!;
+    const chaoticFrame = evaluateRestorationFrame(plazaChaotic, 0, false, 0, true);
+    for (let i = 0; i < plazaChaotic.decals.length; i += 1) {
+      const spec = plazaChaotic.decals[i]!;
+      const visual = chaoticFrame.decals[i]!;
+      expect(visual.chaosScale).toBeCloseTo(spec.scale, 6);
+      expect(visual.chaosAlpha).toBeCloseTo(spec.chaosAlpha, 6);
+      expect(visual.bloomScale).toBe(0);
+    }
+
+    const plazaRestored = evaluateAreaRestoration(
+      world,
+      stateWith("plaza", { critters: { "fountain-frog": "calm" } }),
+    )!;
+    const restoredFrame = evaluateRestorationFrame(plazaRestored, 1, false, 0, true);
+    for (let i = 0; i < plazaRestored.decals.length; i += 1) {
+      const spec = plazaRestored.decals[i]!;
+      const visual = restoredFrame.decals[i]!;
+      expect(visual.chaosScale).toBe(0);
+      expect(visual.bloomScale).toBeCloseTo(spec.scale, 6);
+      expect(visual.bloomAlpha).toBeCloseTo(spec.bloomAlpha, 6);
+    }
+  });
+
   it("animates calmPulse 0 -> 1 over 90 frames with radial peel, ring, and petals", () => {
     const plazaStatus = evaluateAreaRestoration(
       world,

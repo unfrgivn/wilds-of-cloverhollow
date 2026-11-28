@@ -1244,8 +1244,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   changes, Save `v10`, bit-identical sim hashes). Uses a single lean `1024x512`
   alpha-WebP decal atlas (`public/assets/restoration/restoration.{webp,json}`,
   `205.2 KB`, 4 chaos patches `chaos_{scribble_loop,scribble_zigzag,crumple_patch,fizzy_doodle}`
-  drawn with `"multiply"` blend and 4 bloom accents `bloom_{wildflowers,clover_tuft,meadow_sprig,sunbeam_dew}`
-  with additive sunbeam dew; `art/recipes/restoration-decals.json`) mounted on
+  drawn with `"multiply"` blend at toned-down `0.48..0.58` alpha and 4 bloom accents
+  `bloom_{wildflowers,clover_tuft,meadow_sprig,sunbeam_dew}` with additive sunbeam
+  dew at `0.52..0.64` alpha, sized at `0.29..0.34` ground scale across all 9 zones;
+  `art/recipes/restoration-decals.json`) mounted on
   `restoration.groundLayer` directly above `next.ground` and below `shadowLayer`
   (leaving `AreaView.ground` and blurred battle backdrops untouched) at
   walkable, prop-silhouette-clear coordinates (`school` uses sunlit dew flourishes

@@ -28,18 +28,25 @@ function makePad(options: {
 
 describe("Milestone 117: Gamepad photo buttons & activity detection", () => {
   it("reads toggle (8), snap (0), and exit (1) across standard pads only", () => {
-    expect(gamepadPhotoButtons([])).toEqual({ toggle: false, snap: false, exit: false });
+    expect(gamepadPhotoButtons([])).toEqual({
+      toggle: false,
+      snap: false,
+      grid: false,
+      exit: false,
+    });
     expect(gamepadPhotoButtons([makePad()])).toEqual({
       toggle: false,
       snap: false,
+      grid: false,
       exit: false,
     });
     expect(
-      gamepadPhotoButtons([makePad({ mapping: "xinput", pressedIndices: [0, 1, 8] })]),
-    ).toEqual({ toggle: false, snap: false, exit: false });
+      gamepadPhotoButtons([makePad({ mapping: "xinput", pressedIndices: [0, 1, 2, 8] })]),
+    ).toEqual({ toggle: false, snap: false, grid: false, exit: false });
     expect(gamepadPhotoButtons([makePad({ pressedIndices: [8] })])).toEqual({
       toggle: true,
       snap: false,
+      grid: false,
       exit: false,
     });
     expect(
@@ -47,7 +54,7 @@ describe("Milestone 117: Gamepad photo buttons & activity detection", () => {
         makePad({ pressedIndices: [0] }),
         makePad({ pressedIndices: [1] }),
       ]),
-    ).toEqual({ toggle: false, snap: true, exit: true });
+    ).toEqual({ toggle: false, snap: true, grid: false, exit: true });
   });
 
   it("detects standard pad activity from stick, d-pad, or buttons 0..15", () => {

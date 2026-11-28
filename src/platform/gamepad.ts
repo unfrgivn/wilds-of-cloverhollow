@@ -144,17 +144,19 @@ export function gamepadSelectPressed(pads: readonly StandardGamepad[]): boolean 
 
 export function gamepadPhotoButtons(
   pads: readonly StandardGamepad[],
-): { toggle: boolean; snap: boolean; exit: boolean } {
+): { toggle: boolean; snap: boolean; grid: boolean; exit: boolean } {
   let toggle = false;
   let snap = false;
+  let grid = false;
   let exit = false;
   for (const pad of pads) {
     if (pad.mapping !== "standard") continue;
     if (pressed(pad, 8)) toggle = true;
     if (pressed(pad, 0)) snap = true;
+    if (pressed(pad, 2)) grid = true;
     if (pressed(pad, 1)) exit = true;
   }
-  return { toggle, snap, exit };
+  return { toggle, snap, grid, exit };
 }
 
 export function gamepadRightStickY(pads: readonly StandardGamepad[]): number {
@@ -210,8 +212,9 @@ export class GamepadInput {
   private pendingBumperStep: -1 | 0 | 1 = 0;
   private prevPhotoToggle = false;
   private prevPhotoSnap = false;
+  private prevPhotoGrid = false;
   private prevPhotoExit = false;
-  private pendingPhotoAction: "toggle" | "snap" | "exit" | null = null;
+  private pendingPhotoAction: "toggle" | "snap" | "grid" | "exit" | null = null;
   private prevNavDirection: JournalNavDirection | null = null;
   private pendingNavStep: JournalNavDirection | null = null;
   private prevConfirm = false;
@@ -242,9 +245,11 @@ export class GamepadInput {
     const photo = gamepadPhotoButtons(pads);
     if (photo.toggle && !this.prevPhotoToggle) this.pendingPhotoAction = "toggle";
     else if (photo.snap && !this.prevPhotoSnap) this.pendingPhotoAction = "snap";
+    else if (photo.grid && !this.prevPhotoGrid) this.pendingPhotoAction = "grid";
     else if (photo.exit && !this.prevPhotoExit) this.pendingPhotoAction = "exit";
     this.prevPhotoToggle = photo.toggle;
     this.prevPhotoSnap = photo.snap;
+    this.prevPhotoGrid = photo.grid;
     this.prevPhotoExit = photo.exit;
     const navDir = gamepadNavDirection(pads);
     if (navDir !== null && navDir !== this.prevNavDirection) {
@@ -267,7 +272,7 @@ export class GamepadInput {
     return step;
   }
 
-  consumePhotoAction(): "toggle" | "snap" | "exit" | null {
+  consumePhotoAction(): "toggle" | "snap" | "grid" | "exit" | null {
     const action = this.pendingPhotoAction;
     this.pendingPhotoAction = null;
     return action;

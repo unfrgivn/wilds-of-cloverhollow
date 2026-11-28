@@ -331,14 +331,16 @@ export function createPhotoWeatherCycler(deps: {
   };
 }
 
-/** Builds the Photo Mode Rule-of-Thirds viewfinder grid toggler (`G` key). */
+/** Builds the Photo Mode Rule-of-Thirds viewfinder grid toggler (`G`, gamepad `X`, touch). */
 export function createPhotoGridToggler(deps: {
   photoGrid: { toggle: () => boolean };
   playToggleFeedback: (on: boolean) => void;
   photoToast: { show: (message: string) => void };
+  setGridActive?: (active: boolean) => void;
 }): () => void {
   return () => {
     const on = deps.photoGrid.toggle();
+    deps.setGridActive?.(on);
     deps.playToggleFeedback(on);
     deps.photoToast.show(on ? "Framing grid · On" : "Framing grid · Off");
   };

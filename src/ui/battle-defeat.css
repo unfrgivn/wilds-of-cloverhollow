@@ -31,6 +31,11 @@
   animation: battle-defeat-in 220ms ease-out;
 }
 
+.battle-defeat-panel:focus,
+.battle-defeat-panel:focus-visible {
+  outline: none;
+}
+
 .battle-defeat-message {
   margin: 0;
   color: #fff8e8;

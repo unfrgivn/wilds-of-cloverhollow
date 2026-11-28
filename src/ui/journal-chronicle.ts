@@ -71,7 +71,8 @@ const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
 
 function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   const card = element("article", `journal-quest-card is-${quest.status}`);
-  card.tabIndex = 0; setAttribute(card, "data-quest", quest.id);
+  card.tabIndex = 0; setAttribute(card, "role", "listitem");
+  setAttribute(card, "data-quest", quest.id);
   setAttribute(card, "data-quest-status", quest.status);
   const row = element("div", "journal-chronicle-row", card);
   element("span", "journal-quest-title", row).textContent = quest.title;
@@ -93,7 +94,8 @@ function buildQuestCard(quest: TownQuestEntry): HTMLElement {
 
 function buildClueCard(clue: MysteryClueEntry): HTMLElement {
   const card = element("article", `journal-clue-card ${clue.found ? "is-found" : "is-unfound"}`);
-  card.tabIndex = 0; setAttribute(card, "data-clue", clue.id);
+  card.tabIndex = 0; setAttribute(card, "role", "listitem");
+  setAttribute(card, "data-clue", clue.id);
   setAttribute(card, "data-clue-found", String(clue.found));
   const badge = element("div", "journal-clue-badge", card);
   badge.append(makeSvg("journal-clue-svg", clue.found ? CLUE_FOUND_MARKUP : CLUE_HIDDEN_MARKUP));
@@ -109,7 +111,8 @@ function buildClueCard(clue: MysteryClueEntry): HTMLElement {
 
 function buildSceneCard(scene: StorySceneEntry): HTMLElement {
   const card = element("article", `journal-scene-card ${scene.seen ? "is-seen" : "is-unseen"}`);
-  card.tabIndex = 0; setAttribute(card, "data-scene", scene.id);
+  card.tabIndex = 0; setAttribute(card, "role", "listitem");
+  setAttribute(card, "data-scene", scene.id);
   setAttribute(card, "data-scene-seen", String(scene.seen));
   const row = element("div", "journal-chronicle-row", card);
   element("span", "journal-scene-title", row).textContent = scene.seen ? scene.title : "???";
@@ -159,7 +162,7 @@ export function createJournalChronicle(
     return { id: def.id, btn };
   });
   const grid = element("div", "journal-chronicle-grid", card);
-  setAttribute(grid, "data-view", "quests");
+  setAttribute(grid, "role", "list"); setAttribute(grid, "data-view", "quests");
   const footer = element("p", "journal-chronicle-footer", card);
   const treasuresBtn = makeButton("journal-chronicle-btn", "Open Valley Chronicle", "📖 Quests");
   treasuresBtn.hidden = true;
@@ -284,6 +287,17 @@ export function createJournalChronicle(
     if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }
+    const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
+      : key === "]" || event.code === "BracketRight" ? 1 : 0;
+    if (tabDelta !== 0) {
+      stop();
+      const cur = tabBtns.findIndex((item) => item.id === activeTab);
+      const target = tabBtns[(cur + tabDelta + tabBtns.length) % tabBtns.length];
+      if (target !== undefined) {
+        selectTab(target.id); target.btn.focus({ preventScroll: true });
+      }
+      return true;
+    }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }

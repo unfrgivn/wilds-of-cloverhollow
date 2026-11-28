@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 254)
+Last updated: 2026-11-28 (Milestone 255)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -86,16 +86,18 @@ reference material only.
   `src/platform/reduced-motion.ts` and `src/platform/weather-prefs.ts` so
   `render-engine` never forms a circular chunk dependency with the
   `index`/`game` entry chunk, priority 16),
-  `world-content` (`includeDependenciesRecursively: false`, priority 15), and
-  `index`/`game` app chunks, keeping every non-vendor production JS chunk under
-  500 kB as enforced by `tools/check-dist.ts` via `just build` and audited
-  alongside total `public/assets/` weight, per-area decoded RGBA GPU texture
-  footprints, zero dev-hook leaks, 29-critter + 8-formation + Levels 1–10
-  Standard/Gentle battle envelopes (`tools/sim/balance.ts`), Reduced Motion /
-  `TextSpeed` / Gentle Timing contracts, Ink knot resolution, QA saves, and
-  section 1.2 Milo secrecy by `tools/audit-elevation.ts` and
-  `tests/unit/release-readiness.test.ts` (Milestones 154, 177, 197, 229, 230 &
-  253 / Track E19), Bun (package
+  `world-content` (`includeDependenciesRecursively: false`, priority 15),
+  `core-engine` (`src/core/*`, `includeDependenciesRecursively: false`, priority
+  14, keeping `index` under 200 kB and `core-engine` under 300 kB with zero
+  circular chunk dependencies, Milestone 254), and `index`/`game` app chunks,
+  keeping every non-vendor production JS chunk under 400 kB and enforced under
+  500 kB by `tools/check-dist.ts` via `just build` and audited alongside total
+  `public/assets/` weight, per-area decoded RGBA GPU texture footprints, zero
+  dev-hook leaks, 29-critter + 8-formation + Levels 1–10 Standard/Gentle battle
+  envelopes (`tools/sim/balance.ts`), Reduced Motion / `TextSpeed` / Gentle
+  Timing contracts, Ink knot resolution, QA saves, and section 1.2 Milo secrecy
+  by `tools/audit-elevation.ts` and `tests/unit/release-readiness.test.ts`
+  (Milestones 154, 177, 197, 229, 230, 253 & 254), Bun (package
   manager and script runner), Node 24 LTS for Node-based tools (`.nvmrc`),
   `just` for tasks. Compiled Ink story JSON lives out of the static JS bundle as
   a runtime-fetched asset at `public/assets/story/main.ink.json` (fetched via
@@ -892,6 +894,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   783.99 -> 1046.5 Hz` brass chime-arpeggio + triangle sparkle, `0.36 s`), mapped by
   `workbenchFeedbackEffect` alongside `workbenchHapticKind` (`"celebrate"` on `"craft"`
   / `"upgrade"`, `"light"` on other actions via `RoomOverlaysDeps.celebrateHaptic`).
+  Milestone 253 adds three bespoke RPG Camp & Cozy Rest-Heal foley recipes
+  (`<= 0.075` gain, `<= 0.44 s`, zero square waves): `"camp-recover"` (warm
+  emerald-gold ascending `523.25 -> 659.25 -> 783.99 -> 1046.5 Hz` sine triad +
+  `2093 Hz` triangle shimmer, `0.36 s`), `"camp-snack"` (cozy `1800 Hz` lowpass
+  cookie nibble crunch + `659.25 -> 880 Hz` restorative chime, `0.26 s`), and
+  `"rest-heal"` (sunlit harp-and-celesta `523.25 -> 659.25 -> 783.99 -> 987.77 ->
+  1046.5 Hz` sine restoration chord + `261.63 Hz` warm octave triangle bloom,
+  `0.42 s`), mapped by pure `campEffectForAction` (`src/shell/vitals-flow.ts`)
+  with a `"celebrate"` haptic on `"rest-heal"` and `"light"` haptic on camp actions.
 - Tactile storybook UI foley & haptic micro-feedback (Milestones 133 & 180,
   `src/platform/audio-recipes.ts`, `src/platform/audio-effects.ts`,
   `src/platform/audio.ts`, `src/shell/title-flow.ts`,
@@ -1336,12 +1347,20 @@ ios/            Capacitor iOS project (from Milestone 4).
   `>= 1000px`, and `min-height: 44px; justify-content: center` under
   `:root[data-touch="on"]`, Milestone 251 / Track E19AC) shows Fae's persistent
   Life leaves + `Lv N` pill and Magic (`MP`)
-  stars (`data-life`, `data-magic`; clicking/tapping opens the Journal). In
+  stars (`data-life`, `data-magic`, `data-low-life="on"|"off"`; clicking/tapping
+  opens the Journal). When `isLowOverworldLife(life, lifeMax)` is true
+  (`lifeMax > 1 && life <= 1`, Milestone 253), `.overworld-vitals` sets
+  `data-low-life="on"` for a warm coral-rose (`#e87d7d`) outline glow and slow
+  remaining-leaf pulse (`@keyframes overworld-low-life-pulse`, collapsing to a
+  static coral-rose outline under `@media (prefers-reduced-motion: reduce)` and
+  `:root[data-reduced-motion="on"]`) and appends
+  `", low life — rest or open Camp to heal"` to its `aria-label` for VoiceOver. In
   non-harness areas (and during battles), `GameView`'s dev tick readout
   (`this.label`) centers along the top edge (`y = 4`) so it stays clear of
   `.overworld-vitals`. Resting at any pure `REST_SPOTS` bench, chair, or rug
   (`src/core/rest.ts`) with depleted vitals restores full Life & Magic, emits a
-  `rest-heal` event, triggers a light haptic, and shows a transient 2200 ms
+  `rest-heal` event, plays the bespoke `"rest-heal"` foley with a `"celebrate"`
+  haptic (Milestone 253), and shows a transient 2200 ms
   `.overworld-heal-toast` (`role="status"`, `aria-live="polite"`,
   `aria-atomic="true"`, Milestone 251 / Track E19AC) directly below
   `.overworld-vitals` (defensively

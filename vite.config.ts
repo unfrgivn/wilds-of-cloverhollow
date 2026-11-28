@@ -42,6 +42,12 @@ export const chunkGroups: ChunkGroup[] = [
     priority: 15,
     includeDependenciesRecursively: false,
   },
+  {
+    name: "core-engine",
+    test: /\/src\/core\//,
+    priority: 14,
+    includeDependenciesRecursively: false,
+  },
 ];
 
 export default defineConfig(({ mode }) => ({

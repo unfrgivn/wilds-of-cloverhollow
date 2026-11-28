@@ -48,7 +48,7 @@ describe("Milestone 229: Chunk Diet, Credits Dialog & Modular Splits (Track E19Q
       expect(routeModule(modulePath), modulePath).toBe("audio-scores");
     }
 
-    expect(routeModule("/repo/src/core/music.ts")).toBeNull();
+    expect(routeModule("/repo/src/core/music.ts")).toBe("core-engine");
     expect(routeModule("/repo/src/main.ts")).toBeNull();
     expect(routeModule("/repo/src/platform/audio.ts")).toBeNull();
     expect(routeModule("/repo/src/platform/music.ts")).toBeNull();

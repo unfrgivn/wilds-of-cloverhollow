@@ -319,6 +319,9 @@ describe("Milestone 172: Modular src/platform/audio-effects.ts Extraction", () =
     "garden-water",
     "garden-plant",
     "workbench-craft",
+    "camp-recover",
+    "camp-snack",
+    "rest-heal",
   ];
 
   it("re-exports effectRecipes and effectRecipe identically with gentle gains and lean modules",

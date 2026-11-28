@@ -36,6 +36,9 @@ const ALL_EFFECTS: readonly CompanionAudioEffect[] = [
   "garden-water",
   "garden-plant",
   "workbench-craft",
+  "camp-recover",
+  "camp-snack",
+  "rest-heal",
 ];
 
 const UI_FOLEY_EFFECTS: readonly CompanionAudioEffect[] = [
@@ -57,6 +60,9 @@ const UI_FOLEY_EFFECTS: readonly CompanionAudioEffect[] = [
   "garden-water",
   "garden-plant",
   "workbench-craft",
+  "camp-recover",
+  "camp-snack",
+  "rest-heal",
 ];
 
 describe("Milestone 133: Tactile Storybook UI Foley & Title Transition Helpers", () => {

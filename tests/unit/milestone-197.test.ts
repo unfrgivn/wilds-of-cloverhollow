@@ -306,7 +306,7 @@ describe("Milestone 195: Safari/iOS Tap Hygiene, Chunk Relief & File Budgets", (
     expect(routeModule("/repo/content/fixtures/new-game.json")).toBe("critter-content");
     expect(routeModule("/repo/src/ui/encore-shrine.ts")).toBe("ui-overlays");
     expect(routeModule("/repo/src/ui/flute-wheel.ts")).toBe("ui-overlays");
-    expect(routeModule("/repo/src/core/music.ts")).toBeNull();
+    expect(routeModule("/repo/src/core/music.ts")).toBe("core-engine");
     expect(routeModule("/repo/src/main.ts")).toBeNull();
   });
 

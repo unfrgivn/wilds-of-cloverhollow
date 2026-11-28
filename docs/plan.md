@@ -10800,6 +10800,39 @@ every remaining dimension to ship-ready storybook craft:
   production chunk `index` `< 500 kB`, hook leak + runtime story + harness
   checks green), and Chromium & WebKit e2e tests (`milestone-254`,
   `e6-badges-statuses`, `milestone-234`, `milestone-232`, `milestone-113`).
+
+## Milestone 255: Bespoke RPG Camp & Cozy Rest-Heal Foley (`camp-recover`, `camp-snack`, `rest-heal`), Low-Life Overworld Vitals Caution Cue (`data-low-life="on"`) & Pure `core-engine` Production Chunk Split (`index` `114.90 kB`) **Status:** ✅ Completed (2026-11-28)
+- Gives `eb363cc2`'s RPG Vitals, Journal Camp, and Cozy Rest-Heal system
+  authentic JRPG acoustic feedback & celebrate haptics, adds a gentle warm
+  coral-rose low-life caution cue (`life <= 1`) on the Overworld Vitals pill,
+  and extracts pure `src/core/` into its own `core-engine` Vite chunk — cutting
+  `dist/assets/index-*.js` from `412.12 kB` down to `114.90 kB` (`39.52 kB`
+  gzip) with zero circular chunk warnings, zero `src/core` changes, zero
+  save-version bumps, and zero replay hash drift across all 77 sims.
+- Bespoke RPG Camp & Cozy Rest-Heal foley (`src/platform/audio-effects.ts`,
+  `src/shell/vitals-flow.ts`, `src/main.ts`):
+  - Added 3 warm zero-square-wave recipes (`"camp-recover"`, `"camp-snack"`,
+    `"rest-heal"`), exported pure `campEffectForAction(action)`, and wired
+    `"rest-heal"` + `"celebrate"` haptic on Cozy Rest Spot full restorations
+    while keeping `src/main.ts` at 873 lines (`< 880`).
+- Low-Life Overworld Vitals caution cue (`src/ui/overworld-vitals.{ts,css}`):
+  - Exported pure `isLowOverworldLife(life, lifeMax)` setting
+    `data-low-life="on"` (warm coral-rose `#e87d7d` halo + slow pulse on the
+    remaining leaf, collapsing to static outline under Reduced Motion) and
+    appending `", low life — rest or open Camp to heal"` to `aria-label` (`0` px
+    diff when `data-low-life="off"`).
+- Pure `core-engine` production chunk split (`vite.config.ts`):
+  - Added `{ name: "core-engine", test: /\/src\/core\//, priority: 14,
+    includeDependenciesRecursively: false }` (`298.22 kB` / `96.54 kB` gzip;
+    `index` drops `-297.22 kB` to `114.90 kB`).
+- Evidence: `tests/unit/milestone-255.test.ts`,
+  `tests/e2e/milestone-255.spec.ts` (`@smoke` Chromium + WebKit), and review
+  capture `art/review/m253-overworld-low-life-1280.jpg` independently verified
+  via `vision`.
+- Gates: `just check` (323/323 unit files / 2,280 tests, all 77 sims + 7
+  scripts, 23 QA packs, purity, lint), `just build` (`index` `114.90 kB`,
+  `core-engine` `298.22 kB`, zero circular chunk warnings), and Chromium &
+  WebKit `milestone-255`/`250`/`251` e2e tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

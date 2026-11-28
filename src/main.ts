@@ -273,7 +273,8 @@ async function boot(): Promise<void> {
     applyState: (next) => { state = next; previousState = next; },
     isOverworldFree: () => isOverworldFree(overlayContext(), levelUpNotices.length > 0),
     openJournal: () => touch.tapButton("menu"), markDirty: saveSession.markDirty,
-    playCampEffect: () => sound.playEffect("toggle-on"), lightHaptic, invalidate,
+    playEffect: (effect) => sound.playEffect(effect), lightHaptic,
+    celebrateHaptic: () => { if (!harnessStepping) haptics.trigger("celebrate"); }, invalidate,
   });
   qa = qaModule === null || qaBoot === null
     ? null

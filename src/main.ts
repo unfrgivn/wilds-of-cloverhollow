@@ -18,7 +18,7 @@ import {
 } from "./ui/battle";
 import { createJournal } from "./ui/journal";
 import { createTitleScreen } from "./ui/title";
-import { PORTRAITS_ATLAS } from "./ui/portraits";
+import { PORTRAIT_ATLASES } from "./ui/portraits";
 import { createCredits } from "./ui/credits";
 import { createVitalsController } from "./shell/vitals-flow";
 import { createTitleSlotController, type TitleMode } from "./shell/title-flow";
@@ -229,7 +229,8 @@ async function boot(): Promise<void> {
     onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); },
     minigameRecords: () => minigameRecords.records(),
     speakerPortrait: (speaker, expr) => assets.speakerPortrait(speaker, expr),
-    warmPortraits: () => { void assets.decodeAtlasImage(PORTRAITS_ATLAS).then(invalidate); },
+    warmPortraits: () =>
+      void Promise.all(PORTRAIT_ATLASES.map((a) => assets.decodeAtlasImage(a))).then(invalidate),
     isQaOpen, isQaRestricted, playEffect, lightHaptic,
     clearKeyboardTaps: () => keyboard.clearTaps(), swallow: swallowButton, invalidate,
   });

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 276)
+Last updated: 2026-11-28 (Milestone 277)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3836,7 +3836,11 @@ trunks keep its two exits.
   via `tools/art/build-portraits-wave-d.ts` & `art/recipes/portraits-wave-d.json`,
   200×200 cells, `cropMode: "bust"` zoomed cleanly to 88% inside the 68 px
   desktop / 58 px phone medallion with subtle expression ring tints, preloaded
-  and decoded in `src/shell/assets.ts` and routed by `expressionAtlasForCast` /
+  and decoded in `src/shell/assets.ts`, warmed across all `PORTRAIT_ATLASES`
+  (both `portraits.json` and Wave-D `portraits-cast.json`) in `src/main.ts`
+  `warmPortraits` (`Promise.all(PORTRAIT_ATLASES.map((a) =>
+  assets.decodeAtlasImage(a))).then(invalidate)`, Milestone 277 / Track E19AM),
+  and routed by `expressionAtlasForCast` /
   `isExpressionPortraitAtlas`), while all other NPCs and critters
   gracefully fall back to `cropPortraitFrame` over their existing character or
   critter sprite atlas. Ink `# expr: neutral|happy|worried|determined|surprised`
@@ -3894,6 +3898,9 @@ trunks keep its two exits.
 - `data-title="open"` on the root hides the touch controls; the option and
   confirm stickers take taps directly, and keys move the selection.
 - **3-Slot Storybook Save Bookmarks UI (`src/ui/save-bookmarks.{ts,css}`,
+  `src/ui/save-bookmarks-card.ts` extracted in Milestone 277 / Track E19AM with
+  all public types and helpers re-exported identically from
+  `src/ui/save-bookmarks.ts`,
   `src/ui/title.{ts,css}`, `src/shell/title-flow.ts`, Milestone 264 / Track
   E24):** Below `.title-options` on the live Title Screen sits a tactile
   hand-inked ribbon trigger pill (`.title-bookmarks-btn`, `>= 44 px` tall,
@@ -4919,7 +4926,10 @@ trunks keep its two exits.
     hand-inked golden trophy SVG medallions (zero `<text>` nodes), all 9
     canonical Encore bosses with Star Challenge star pips (`bestStars/3 Stars`)
     or `"Unchallenged"` pills, golden `★ 9/9 ENCORE MASTER!` header & footer
-    celebration, 2D keyboard navigation (`Arrow`/`PageUp`/`PageDown`/`Home`/
+    celebration (`aria-live="polite"` + `aria-atomic="true"` on
+    `.journal-encore-count` plus `role="list"` on `.journal-encore-grid` and
+    `role="listitem"` on `.journal-encore-tile`, Milestone 277 / Track E19AM),
+    2D keyboard navigation (`Arrow`/`PageUp`/`PageDown`/`Home`/
     `End`), `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures &
     focus to `.journal-encore-btn`, Reduced Motion parity, and iOS tap hygiene
     fitting cleanly on both `1280×720` and `874×402`. **Watercolor Portrait
@@ -6046,7 +6056,10 @@ trunks keep its two exits.
   the species' `coins` and `snacks`, records species counts in optional
   `state.caughtFish` (omitted when empty, validated alongside `treats` in save
   version 10), and shows the Catch Reveal card alongside the dialogue line.
-- The fishing close-up (`src/ui/fish.ts`, laid out by `layoutFish` in
+- The fishing close-up (`src/ui/fish.ts`, with live SVG fishing rig & reel fish
+  icon builders extracted into `src/ui/fish-art.ts` in Milestone 277 / Track
+  E19AM so every `.ts` file across both `src/ui/` and `src/render/` stays
+  strictly `< 580` lines, laid out by `layoutFish` in
   `src/ui/fish-layout.ts`, loaded on demand in `bay`) renders the painted dock
   vista (`public/assets/arcade/fishing-dock.{webp,json}`, parsed by
   `parseFishCalibration`), the 6-item catch atlas (`public/assets/arcade/
@@ -6437,7 +6450,8 @@ trunks keep its two exits.
   `874×402` phone (2-column scrollable on narrow `< 680 px` viewports) with
   progress pills on locked ribbons and golden `★ 16/16 VALLEY LEGEND!`
   celebration (`"★ All 16 Valley Merit Ribbons Stitched — True Cloverhollow
-  Legend!"`) at `16/16`, full keyboard 2D tile focus & scrolling parity
+  Legend!"`) at `16/16` (`aria-live="polite"` + `aria-atomic="true"` on
+  `.journal-ribbons-count`, Milestone 277 / Track E19AM), full keyboard 2D tile focus & scrolling parity
   (`role="list"` on `.journal-ribbons-grid`, `tabIndex = 0` + `role="listitem"`
   + descriptive `aria-label` + WCAG `:focus-visible` outline ring on every
   `.journal-ribbon-tile`, responsive 4-col / 2-col 2D
@@ -6507,7 +6521,9 @@ trunks keep its two exits.
   with spoiler-free hints, strictly masking `sanctuary-encore` as `"Secret
   Meadow Gathering"` / `"Whole Crew"` without naming Milo until unlocked or
   completed per §1.2), a golden `"♥ 6/6 ALL HEARTS SHARED!"` header & footer
-  celebration at `6/6`, full 2D arrow/Home/End keyboard navigation with
+  celebration at `6/6` (`aria-live="polite"` + `aria-atomic="true"` on
+  `.journal-hearts-count` plus `role="list"` on `.journal-hearts-grid` and
+  `role="listitem"` on `.journal-heart-tile`, Milestone 277 / Track E19AM), full 2D arrow/Home/End keyboard navigation with
   `scrollIntoView({ block: "nearest" })` plus `PageDown`/`PageUp` vertical
   scrolling via `applyModalScrollKey` (Milestone 206 / Track E19E), M133 paper
   foley, Reduced Motion and iOS tap-selection parity, and

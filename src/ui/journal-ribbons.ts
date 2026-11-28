@@ -187,6 +187,8 @@ export function createJournalRibbonsShowcase(options?: {
   const title = element("h3", "journal-ribbons-title");
   title.textContent = "VALLEY MERIT RIBBONS";
   const count = element("span", "journal-ribbons-count");
+  setAttribute(count, "aria-live", "polite");
+  setAttribute(count, "aria-atomic", "true");
   titleWrap.append(createHeaderRibbonEmblem("journal-ribbons-emblem"), title, count);
   const closeBtn = makeRibbonButton("journal-ribbons-close", "Close Valley Merit Ribbons", "×");
   head.append(closeBtn);

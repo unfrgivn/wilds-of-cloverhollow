@@ -93,6 +93,7 @@ function buildHeartTile(entry: HeartToHeartEntry): HTMLElement {
   const meta = heartToHeartMeta(entry.id, entry.unlocked || entry.completed);
   const tile = element("article", `journal-heart-tile is-${state}`);
   tile.tabIndex = 0;
+  setAttribute(tile, "role", "listitem");
   setAttribute(tile, "data-heart", entry.id); setAttribute(tile, "data-heart-state", state);
   if (state !== "locked") tile.style.borderLeftColor = meta.accent;
   const header = element("div", "journal-heart-header", tile);
@@ -154,10 +155,12 @@ export function createJournalHeartsAlbum(options?: {
   const title = element("h3", "journal-hearts-title");
   title.textContent = "HEART-TO-HEARTS";
   const count = element("span", "journal-hearts-count");
+  setAttribute(count, "aria-live", "polite"); setAttribute(count, "aria-atomic", "true");
   titleWrap.append(makeSvg("journal-hearts-emblem", HEADER_HEART_MARKUP), title, count);
   const closeBtn = makeButton("journal-hearts-close", "Close Heart-to-Hearts", "×");
   head.append(closeBtn);
   const grid = element("div", "journal-hearts-grid", card);
+  setAttribute(grid, "role", "list");
   const footer = element("p", "journal-hearts-footer", card);
   const treasuresBtn = makeButton("journal-hearts-btn", "Open Heart-to-Hearts", "♥ Hearts · 0/6");
   treasuresBtn.hidden = true;

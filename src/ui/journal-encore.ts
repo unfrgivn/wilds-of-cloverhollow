@@ -96,6 +96,7 @@ function buildEncoreTile(entry: JournalEncoreEntry, revealed: boolean): HTMLElem
   const accent = BOSS_ACCENTS[entry.id] ?? "#d9a441";
   const tile = element("article", `journal-encore-tile ${entry.won ? "is-won" : "is-open"}`);
   tile.tabIndex = 0;
+  setAttribute(tile, "role", "listitem");
   setAttribute(tile, "data-encore-boss", entry.id);
   setAttribute(tile, "data-encore-state", entry.won ? "won" : "open");
   if (entry.won) tile.style.borderLeftColor = accent;
@@ -145,10 +146,12 @@ export function createJournalEncoreCase(options?: {
   const titleWrap = element("div", "journal-encore-title-wrap", head);
   const title = element("h3", "journal-encore-title"); title.textContent = "DREAM ENCORE TROPHIES";
   const count = element("span", "journal-encore-count");
+  setAttribute(count, "aria-live", "polite"); setAttribute(count, "aria-atomic", "true");
   titleWrap.append(makeSvg("journal-encore-emblem", HEADER_TROPHY_MARKUP), title, count);
   const closeBtn = makeButton("journal-encore-close", "Close Dream Encore Trophies", "×");
   head.append(closeBtn);
   const grid = element("div", "journal-encore-grid", card);
+  setAttribute(grid, "role", "list");
   const footer = element("p", "journal-encore-footer", card);
   const treasuresBtn = makeButton(
     "journal-encore-btn", "Open Dream Encore Trophies", "★ Encore · 0/9",

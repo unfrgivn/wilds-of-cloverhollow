@@ -74,6 +74,24 @@
   }
 }
 
+.overworld-vitals[data-low-life="on"] {
+  outline: 2.5px solid #e87d7d;
+  background: #fdf0ea;
+  box-shadow:
+    0 0 0 4px rgba(232, 125, 125, 0.34),
+    0 4px 12px rgba(232, 125, 125, 0.24),
+    var(--sticker-shadow);
+}
+
+.overworld-vitals[data-low-life="on"] .overworld-leaf.is-full {
+  transform-origin: center;
+  animation: overworld-low-life-pulse 2.2s ease-in-out infinite;
+}
+
+.overworld-vitals[data-low-life="on"] .overworld-leaf.is-full .overworld-leaf-path {
+  fill: #e87d7d;
+}
+
 .overworld-vitals:focus-visible {
   outline: 3px solid #6b9e56;
   outline-offset: 2px;
@@ -277,6 +295,18 @@
   }
 }
 
+@keyframes overworld-low-life-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.72;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .overworld-vitals {
     transition: none;
@@ -284,6 +314,9 @@
   .overworld-vitals:hover,
   .overworld-vitals:active {
     transform: none;
+  }
+  .overworld-vitals[data-low-life="on"] .overworld-leaf.is-full {
+    animation: none;
   }
   .overworld-heal-toast {
     animation: none;
@@ -296,6 +329,9 @@
 :root[data-reduced-motion="on"] .overworld-vitals:hover,
 :root[data-reduced-motion="on"] .overworld-vitals:active {
   transform: none;
+}
+:root[data-reduced-motion="on"] .overworld-vitals[data-low-life="on"] .overworld-leaf.is-full {
+  animation: none;
 }
 :root[data-reduced-motion="on"] .overworld-heal-toast {
   animation: none;

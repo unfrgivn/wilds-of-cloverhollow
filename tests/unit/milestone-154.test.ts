@@ -81,7 +81,7 @@ describe("Milestone 154: Vite Chunk-Budget Future-Proofing & Check-Dist Gate", (
     expect(routeModule("/repo/content/qa/saves/golden-jordan.json")).toBeNull();
     expect(routeModule("/repo/src/platform/audio.ts")).toBeNull();
     expect(routeModule("/repo/src/platform/music.ts")).toBeNull();
-    expect(routeModule("/repo/src/core/sim.ts")).toBeNull();
+    expect(routeModule("/repo/src/core/sim.ts")).toBe("core-engine");
     expect(routeModule("/repo/src/main.ts")).toBeNull();
   });
 

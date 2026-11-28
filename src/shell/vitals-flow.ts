@@ -14,9 +14,25 @@ import {
   type State,
   type World,
 } from "../core";
+import type { CompanionAudioEffect } from "../platform/audio-effects";
 import type { JournalControl } from "../ui/journal";
 import type { JournalVitalsView } from "../ui/journal-camp";
 import { createOverworldVitals, type OverworldVitalsView } from "../ui/overworld-vitals";
+
+export type CampActionKind = "recover" | "snack" | "treat" | "rest-heal";
+
+/** Maps overworld camp and cozy rest-heal actions to bespoke warm acoustic foley. */
+export function campEffectForAction(action: CampActionKind): CompanionAudioEffect {
+  switch (action) {
+    case "recover":
+      return "camp-recover";
+    case "snack":
+    case "treat":
+      return "camp-snack";
+    case "rest-heal":
+      return "rest-heal";
+  }
+}
 
 /** Projects Fae's persistent overworld Life, Magic, and level onto the top-left HUD pill. */
 export function buildOverworldVitalsView(params: {
@@ -85,8 +101,10 @@ export type VitalsControllerDeps = {
   isOverworldFree: () => boolean;
   openJournal: () => void;
   markDirty: () => void;
-  playCampEffect: () => void;
+  playEffect?: (effect: CompanionAudioEffect) => void;
+  playCampEffect?: () => void;
   lightHaptic: () => void;
+  celebrateHaptic?: () => void;
   invalidate: () => void;
 };
 
@@ -107,8 +125,10 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
     isOverworldFree,
     openJournal,
     markDirty,
+    playEffect,
     playCampEffect,
     lightHaptic,
+    celebrateHaptic,
     invalidate,
   } = deps;
   const overworldVitals = createOverworldVitals(uiRoot);
@@ -116,10 +136,15 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
     if (isOverworldFree()) openJournal();
   });
 
-  const commitCampAction = (next: State): void => {
+  const playActionEffect = (action: CampActionKind): void => {
+    if (playEffect !== undefined) playEffect(campEffectForAction(action));
+    else playCampEffect?.();
+  };
+
+  const commitCampAction = (next: State, action: Exclude<CampActionKind, "rest-heal">): void => {
     applyState(next);
     markDirty();
-    playCampEffect();
+    playActionEffect(action);
     lightHaptic();
     invalidate();
   };
@@ -127,21 +152,21 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
   journal.onCastRecover(() => {
     const result = castOverworldRecover(world, getState());
     if (result === null) return null;
-    commitCampAction(result.state);
+    commitCampAction(result.state, "recover");
     return formatRecoverStatus(result.healedLife);
   });
 
   journal.onUseSnack(() => {
     const result = useOverworldSnack(world, getState());
     if (result === null) return null;
-    commitCampAction(result.state);
+    commitCampAction(result.state, "snack");
     return formatSnackStatus(result.healedLife, result.restoredMagic);
   });
 
   journal.onUseTreat((treatId) => {
     const result = useOverworldTreat(world, getState(), treatId);
     if (result === null) return null;
-    commitCampAction(result.state);
+    commitCampAction(result.state, "treat");
     return formatTreatStatus(result.treatName, result.healedLife, result.restoredMagic);
   });
 
@@ -156,7 +181,8 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
     handleEvents: (events) => {
       for (const event of events) {
         if (event.type === "rest-heal") {
-          lightHaptic();
+          playActionEffect("rest-heal");
+          (celebrateHaptic ?? lightHaptic)();
           overworldVitals.showHealToast("Rested! Life & Magic full");
         }
       }

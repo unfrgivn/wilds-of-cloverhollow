@@ -3,6 +3,13 @@ import { element, setAttribute, setText, svgElement } from "./dom";
 
 export const OVERWORLD_HEAL_TOAST_DURATION_MS = 2200;
 
+/** Returns true when Fae is at 1 (or 0) leaf on a multi-leaf overworld meter. */
+export function isLowOverworldLife(life: number, lifeMax: number): boolean {
+  const max = Math.max(0, Math.floor(lifeMax));
+  const current = Math.max(0, Math.min(max, Math.floor(life)));
+  return max > 1 && current <= 1;
+}
+
 export type OverworldVitalsView = {
   visible: boolean;
   level: number;
@@ -143,14 +150,15 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
         view.magicMax,
         overworldMagicStarIcon,
       );
+      const low = isLowOverworldLife(life.current, life.max);
       setText(levelPill, `Lv ${view.level}`);
       setAttribute(button, "data-life", `${life.current}/${life.max}`);
       setAttribute(button, "data-magic", `${magic.current}/${magic.max}`);
-      setAttribute(
-        button,
-        "aria-label",
-        `Life ${life.current} of ${life.max}, Magic ${magic.current} of ${magic.max}. Open Journal`,
-      );
+      setAttribute(button, "data-low-life", low ? "on" : "off");
+      const vitalsLabel =
+        `Life ${life.current} of ${life.max}, Magic ${magic.current} of ${magic.max}`;
+      const lowSuffix = low ? ", low life — rest or open Camp to heal" : "";
+      setAttribute(button, "aria-label", `${vitalsLabel}${lowSuffix}. Open Journal`);
     },
   };
 }

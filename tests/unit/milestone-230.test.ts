@@ -34,7 +34,7 @@ describe("Milestone 230: Album Toolbar Focus, S Shuffle & Modular Splits (Track 
     expect(routeModule("/repo/src/platform/weather-ambience.ts")).toBe("audio-scores");
     expect(routeModule("/repo/src/platform/weather-prefs.ts")).toBe("render-engine");
     expect(routeModule("/repo/src/platform/reduced-motion.ts")).toBe("render-engine");
-    expect(routeModule("/repo/src/core/music.ts")).toBeNull();
+    expect(routeModule("/repo/src/core/music.ts")).toBe("core-engine");
     expect(routeModule("/repo/src/main.ts")).toBeNull();
   });
 

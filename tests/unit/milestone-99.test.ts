@@ -63,7 +63,7 @@ describe("Milestone 95: Living Biome Shopkeepers (Bay Keeper & Pass Keeper)", ()
       expect(world.characters[spec.id]).toEqual({
         atlas: `assets/characters/${spec.id}/${spec.id}.json`,
         idleTicks: [...spec.idleTicks],
-        scale: 0.48,
+        scale: 0.43,
       });
 
       const pngPath = `public/assets/characters/${spec.id}/${spec.id}.webp`;

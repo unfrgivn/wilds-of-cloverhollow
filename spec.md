@@ -1661,8 +1661,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/render/npc-life.ts`, `src/ui/npc-chatter.ts`, `src/render/motion.ts`):
   - Twenty-eight additional blinking 4-direction hand-painted watercolor NPCs
     (`tools/art/build-living-npcs.ts`, `art/recipes/living-npcs.json`; lossless
-    WebP atlases, 15 adults mass-calibrated in `[0.44, 0.50]` and 13 kids
-    mass-calibrated in `[0.42, 0.47]`, Milestone 159)
+    WebP atlases; unified world-scale calibration places all 30 adult NPCs in
+    `[0.41, 0.43]` (subtly taller than kids without inflated chibi head scale)
+    and all kid NPCs in `[0.44, 0.47]`)
     populate Cloverhollow's plaza, grocery market, ice cream parlor, park,
     arcade, school east hall, playing field, art room, Bubblegum Bay, Cliffside
     Trail, Pinecone Pass, Mountain Lodge, Crystal Cavern, Whispering Woods,
@@ -2191,13 +2192,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   `ice_cream`, selling `Berry Swirl Cone` for 10 coins and `Cozy Cocoa Sundae`
   for 12 coins). Regional souvenir stands extend specialty treats across the
   bus line (Milestones 91–92): Bubblegum Bay's coastal shopkeeper NPC (`bay-keeper`
-  in `content/characters.json`, scale `0.48`, adult portrait in `src/ui/portraits.ts`,
+  in `content/characters.json`, scale `0.43`, adult portrait in `src/ui/portraits.ts`,
   at (785, 455), knot `bay_souvenirs`, `Bay keeper`) sells `Sea-Salt Taffy` for 9
   coins, and Pinecone Pass's mountain shopkeeper NPC (`pass-keeper` in
-  `content/characters.json`, scale `0.48`, adult portrait in `src/ui/portraits.ts`,
+  `content/characters.json`, scale `0.43`, adult portrait in `src/ui/portraits.ts`,
   at (1190, 910), knot `pass_souvenirs`, `Pass keeper`) sells `Maple Pine Brittle`
   for 11 coins.
-  Buster the Bus Driver (`buster` in `content/characters.json`, scale `0.48`,
+  Buster the Bus Driver (`buster` in `content/characters.json`, scale `0.41`,
   adult portrait in `src/ui/portraits.ts`, warm baritone triangle voice in
   `src/platform/voices.ts`) stands beside the plaza's Star-Line bus stop at
   (515, 780) (knot `buster`, `Talk`) and hands Fae his Star-Line Stamp Card
@@ -2604,7 +2605,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   cover `cafe-pastries` (`cafe_pastries`), `cafe-menu` (`cafe_menu`), and
   `cafe-window` (`cafe_window`). Five blinking Cloverhollow townspeople
   (`content/characters.json`: `dad`, `chef`, `barnaby`, `bree`, and `toby` at
-  kid scale `0.47`) inhabit the café: Dad (`dad`, first-visit journal pep talk
+  kid scale `0.44`) inhabit the café: Dad (`dad`, first-visit journal pep talk
   and `gift: snack 1` + `gift: coins 10`, dynamic progress revisits), Chef Bea
   (`chef_bea`, Lost Star Cinnamon errand to Meadow Park's `spice-tin` /
   `park_spice_tin` for `gift: snack 2`, `gift: coins 15`, and the Bon Appetit
@@ -3219,8 +3220,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   drawn from the atlas named for their id in `content/characters.json` (`{ atlas,
   idleTicks, scale? }`, where `idleTicks` are the ticks per `idle_down` frame:
   Mom holds her smile 180 ticks, then blinks for 8, and optional positive finite
-  `scale` defaults to `0.5`, with `0.46` for Sue and Jordan and `0.47` for
-  kid NPCs); an NPC with `visibleWhenCalmed` names a critter kind in
+  `scale` defaults to `0.5` for Fae, pets, Oliver, fairies, and standing props,
+  with kid NPCs calibrated in `[0.44, 0.47]` (`0.46` for Sue, Jordan, Milo, and
+  the hooded kid) and all 30 adult NPCs calibrated in `[0.41, 0.43]` so adults
+  stand subtly taller than kids without inflated chibi head scale); an NPC with
+  `visibleWhenCalmed` names a critter kind in
   `world.critters`, renders its `calm_idle_01` frame scaled to
   `overworldHeight / figureHeight` with gentle calm breathing and a contact
   shadow, and appears only once `isSpeciesCalmed(world, state, species)` is
@@ -4191,8 +4195,12 @@ trunks keep its two exits.
   route to the bench until calmed. Mr. Pip, the arcade keeper
   (`arcade-keeper`, his own species; calm, Mr. Pip), is the second, and the
   first person under the chaos spell: a person is a kind like any critter,
-  with the gull's mini-boss numbers, `overworldHeight` 160 (about 1.15x Fae)
-  and `battleHeight` 280. The others share the battle numbers for now; each
+  with the gull's mini-boss numbers, `battleHeight` 280, and cohesive
+  `overworldHeight` calibrated in `[132, 140]` across the six adult human
+  mini-bosses (`lifeguard` 132, `arcade-keeper` 134, `principal` and
+  `lodge-keeper` 136, `taco-chef` 138, `art-teacher` 140) so they stand subtly
+  taller than kids while sharing the same world scale. The others share the
+  battle numbers for now; each
   has its own lines, atlas, sticker, and calm knot. Mrs. Flurry, the lodge
   keeper (`lodge-keeper`, Milestone 57; feelings zoomy, grumpy, hungry; 25
   coins), is the second person, with Mr. Pip's numbers, friend commands, and
@@ -4219,7 +4227,8 @@ trunks keep its two exits.
   larger meter, extra energy, larger reach, and stronger burst, and from its
   wind-ups (Milestone 50, below), which Mr. Pip shares.
 - The hooded kid (`hooded-kid`) is the finale set piece under the Ancient Tree.
-  It has `calmMax` 200, `energyMax` 6, `touchRadius` 95, and pays 40 coins.
+  It has `overworldHeight` 130 (matching kid world scale), `battleHeight` 280,
+  `calmMax` 200, `energyMax` 6, `touchRadius` 95, and pays 40 coins.
   It cannot run. Its Trace tuning is `reachRadius` 105, `brushSpeed` 20, and
   `dryTicks` 180. Its Talk starts at `talkAt` 100, always plays all three
   knots, and the final knot fills the meter. The three Talk grades add 35, 25,

@@ -102,7 +102,7 @@ describe("Milestone 167: Pixi-free view-projections extraction & line budget", (
       text: "Morning, Fae!",
       tone: "warm",
       x: 475,
-      y: 220,
+      y: 244,
       alpha: 1,
     });
 

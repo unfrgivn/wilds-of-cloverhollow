@@ -21,7 +21,7 @@
             "y": 455
           },
           "facing": "left",
-          "scale": 0.5
+          "scale": 0.46
         },
         {
           "type": "cameraPan",

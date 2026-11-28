@@ -118,7 +118,7 @@ describe("Mr. Pip, the arcade keeper", () => {
     expect(keeper).toMatchObject({
       species: "arcade-keeper", name: "Fizzy Mr. Pip", calmName: "Mr. Pip",
       touchRadius: 85, calmMax: 160, energyMax: 6, coins: 25, battleHeight: 280,
-      overworldHeight: 160, calmKnot: "arcade_keeper",
+      overworldHeight: 134, calmKnot: "arcade_keeper",
       sticker: { id: "arcade-keeper", name: "Mr. Pip", frame: "calm_idle_01" },
     });
     expect(keeper?.burst.bigChance).toBe(0.5);

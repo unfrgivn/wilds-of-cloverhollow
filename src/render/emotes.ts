@@ -313,7 +313,7 @@ export function resolveDialoguePartner(
       : npc.id === "oliver" || npc.id.startsWith("fairy-")
         ? 84
         : profile !== undefined
-          ? (profile.adult ? 174 : 146)
+          ? (profile.adult ? 148 : 138)
           : computeNpcOverworldHeight(npc, critter);
     const live = reducedMotion && npc.stroll !== undefined ? npc.point : npcLivePoint(state, npc);
     return { npcId: npc.id, x: live.x, y: live.y, height };
@@ -351,8 +351,8 @@ export function collectNpcEmoteEntries(
     const height = entry.id === "oliver" || entry.id.startsWith("fairy-")
       ? 84
       : entry.adult
-        ? 174
-        : 146;
+        ? 148
+        : 138;
     const npcObj = !reducedMotion && previousState !== undefined && alpha < 1
       ? area.npcs.find((item) => item.id === entry.id && item.stroll !== undefined)
       : undefined;

@@ -119,6 +119,7 @@ describe("The Wildlife Sanctuary", () => {
     expect(world.characters.fern).toEqual({
       atlas: "assets/characters/fern/fern.json",
       idleTicks: [175, 8],
+      scale: 0.43,
     });
     expect(hills.triggers.find((trigger) => trigger.id === "sanctuary")?.target).toEqual({
       area: "sanctuary",

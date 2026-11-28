@@ -409,8 +409,8 @@ export function computeNpcChatterScreenAnchor(
     partyMember !== undefined
       ? partyMember.box.height + 18
       : chatter.adult
-        ? 190
-        : 158;
+        ? 166
+        : 154;
   const point = worldToScreen(
     { x: chatter.x, y: chatter.y - headOffset },
     camera,

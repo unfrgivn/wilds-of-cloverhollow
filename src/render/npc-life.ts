@@ -15,6 +15,7 @@ import {
   type State,
   type World,
 } from "../core";
+import { ADULT_NPCS } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
 
 type NpcReactionPuff = {
@@ -59,8 +60,7 @@ export function isAdultNpc(world: World, npcId: string): boolean {
   if (npcId === "oliver" || npcId === "bus-stop" || npcId.startsWith("fairy-")) return false;
   const profile = world.npcProfiles[npcId];
   if (profile !== undefined) return profile.adult;
-  const character = world.characters[npcId];
-  return character !== undefined && (character.scale === undefined || character.scale >= 0.49);
+  return ADULT_NPCS.has(npcId);
 }
 
 /**
@@ -271,7 +271,7 @@ export class NpcLifeController {
               : "celebrate";
         this.spawnReactionBurst(
           life.chatter.x,
-          life.chatter.y - (life.chatter.adult ? 116 : 96),
+          life.chatter.y - (life.chatter.adult ? 104 : 96),
           burstAttention,
           state.tick,
         );
@@ -309,7 +309,7 @@ export class NpcLifeController {
       ) {
         this.spawnReactionBurst(
           entry?.x ?? npc.point.x,
-          (entry?.y ?? npc.point.y) - (entry?.adult ? 116 : 96),
+          (entry?.y ?? npc.point.y) - (entry?.adult ? 104 : 96),
           attention,
           state.tick,
         );

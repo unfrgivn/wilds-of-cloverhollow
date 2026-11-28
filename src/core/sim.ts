@@ -357,6 +357,43 @@ function afterArrival(world: World, state: State): State {
   return next;
 }
 
+/** Places Fae and her party back at `state.safeSpot`, preserving progress and party XP. */
+export function respawnAtSafeSpot(world: World, state: State): State {
+  const targetArea = world.areas[state.safeSpot.area];
+  if (targetArea === undefined) {
+    throw new Error(`Unknown safeSpot area: ${state.safeSpot.area}`);
+  }
+  const spawn = targetArea.spawns[state.safeSpot.spawn];
+  if (spawn === undefined) {
+    throw new Error(`Unknown safeSpot spawn: ${state.safeSpot.spawn}`);
+  }
+  const xpById = new Map(state.party.map((member) => [member.id, member.xp]));
+  const party = spawnParty(
+    world,
+    state.ink,
+    targetArea,
+    spawn,
+    state.party.map((member) => member.id),
+  ).map((member) => ({ ...member, xp: xpById.get(member.id) ?? 0 }));
+  const { cutscene: _cutscene, backLink: _backLink, ...rest } = state;
+  const arrived: State = clearPuzzleArea({
+    ...rest,
+    area: targetArea.id,
+    player: { x: spawn.x, y: spawn.y },
+    facing: spawn.facing,
+    previousInput: blankInput(),
+    motion: { distance: 0, moving: false },
+    transition: null,
+    party,
+    dialogue: null,
+    battle: null,
+    arcade: null,
+    journalOpen: false,
+  });
+  const revealed = afterArrival(world, arrived);
+  return { ...revealed, ...rollWild(world, revealed, targetArea) };
+}
+
 // Opens a conversation at `knot`: a look point's, a person's, or the flute's.
 // Its opening line's item tags act at once (spec 7).
 function openTalk(world: World, state: State, input: ActionFrame, knot: string): State {

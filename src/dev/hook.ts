@@ -15,6 +15,7 @@ import type { AudioController } from "../platform/audio";
 import type { GameSettingsController } from "../platform/game-settings";
 import type { MinigameRecords } from "../platform/minigame-records";
 import type { BattleCheckInfo } from "../render/view";
+import type { BattleDefeatRenderInfo } from "../render/battle-defeat-render";
 import type { PinnedPostcardRenderInfo } from "../render/clubhouse-display";
 import type { CutsceneRenderInfo } from "../render/cutscene-render";
 import type { MicroDelightsRenderInfo } from "../render/micro-delights-render";
@@ -112,6 +113,7 @@ export type CloverhollowHook = {
       overworldVisible: boolean;
       auraAlpha: number;
       weather: { kind: CozyWeatherKind; count: number };
+      defeat?: BattleDefeatRenderInfo | null;
     };
     cutscene: CutsceneRenderInfo | null;
     arcade: ArcadeInfo | null;

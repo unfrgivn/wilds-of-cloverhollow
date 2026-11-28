@@ -16,6 +16,7 @@
 :root[data-credits="open"] .qa-touch-trigger:not([hidden]),
 :root[data-title="open"] .qa-touch-trigger:not([hidden]),
 :root[data-battle="open"] .qa-touch-trigger:not([hidden]),
+:root[data-defeat="open"] .qa-touch-trigger:not([hidden]),
 :root[data-journal="open"] .qa-touch-trigger:not([hidden]),
 :root[data-arcade="open"] .qa-touch-trigger:not([hidden]),
 :root[data-qa-console="open"] .qa-touch-trigger:not([hidden]),

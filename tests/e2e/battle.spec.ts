@@ -9,6 +9,28 @@ import {
   step,
 } from "./helpers";
 
+async function pressKey(page: Page, key: string): Promise<void> {
+  await page.keyboard.down(key);
+  await step(page, 1);
+  await page.keyboard.up(key);
+  await step(page, 1);
+}
+
+async function loseFrogBattle(page: Page): Promise<void> {
+  for (let action = 0; action < 120; action += 1) {
+    const battle = await readBattle(page);
+    if (battle === null || battle.phase === "rest") break;
+    if (battle.phase === "check") {
+      for (let tick = 0; tick < 200; tick += 1) {
+        if ((await readBattle(page))?.phase !== "check") break;
+        await step(page, 1);
+      }
+      continue;
+    }
+    await press(page);
+  }
+}
+
 // One press of Enter, then a released tick so the next press is a new edge.
 async function press(page: Page): Promise<void> {
   await page.keyboard.down("Enter");
@@ -158,17 +180,18 @@ test.describe("frog battle", () => {
     await expect(page.locator(".sticker-speaker")).toHaveText("FOUNTAIN FROG", {
       useInnerText: true });
     await expect(page.locator(".sticker-text-revealed")).toHaveText(
-      "Ribbit! Thank you for the song, Fae. My head feels all clear now.");
+      "Ribbit! Thank you for the gentle rhythm, Fae. My brain finally stopped doing backflips!");
     await press(page);
-    await step(page, 120);
+    await step(page, 220);
     await expect(page.locator(".sticker-text-revealed")).toHaveText(
-      "Something purple fizzed into my fountain last night. It tasted like trouble!");
+      "Something fizzy and purple splashed into my fountain last night." +
+        " Tasted like trouble, smelled like grape thunder!");
     await press(page);
     await expect(page.locator(".sticker-dialogue")).toBeHidden();
     await press(page);
-    await step(page, 120);
+    await step(page, 220);
     await expect(page.locator(".sticker-text-revealed")).toHaveText(
-      "Ribbit! The fountain is singing again.");
+      "Ribbit! The fountain is humming in tune again, and not a single bubble smells like candy.");
   });
 
   test("touch: run away by tapping the Run sticker", async ({ browser }) => {
@@ -254,7 +277,7 @@ test.describe("frog battle", () => {
     expect(meterValues.length).toBeGreaterThanOrEqual(4);
   });
 
-  test("real keys: missing Soothe deals 0 calm and losing plays rest faint + dark blackout respawn",
+  test("real keys: missing Soothe deals 0 calm and losing plays defeat cutscene + options",
     { tag: "@smoke" }, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto("./");
@@ -262,6 +285,15 @@ test.describe("frog battle", () => {
       await resetPaused(page, "plaza");
       const fountainSpawn = (await readState(page)).player;
       for (const [key, ticks] of approach) await hold(page, key, ticks);
+      // Persist an explicit save right before entering the frog battle.
+      const savedHash = await page.evaluate(async () => {
+        const hook = window.__cloverhollow!;
+        const backup = hook.save.exportBackup?.();
+        if (!backup) throw new Error("missing exportBackup");
+        const ok = await hook.save.importBackup?.(backup);
+        if (!ok) throw new Error("importBackup failed");
+        return hook.hash();
+      });
       await hold(page, "ArrowLeft", 35);
       await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
 
@@ -289,63 +321,93 @@ test.describe("frog battle", () => {
       expect(await fill.evaluate((node) => node.getAttribute("style"))).toContain("width: 100%");
       await expect(page.locator(".battle-popup")).toHaveCount(0);
 
-      // Keep missing Soothe checks and frog bursts until energy hits 0 -> phase === "rest".
-      for (let action = 0; action < 120; action += 1) {
-        const battle = await readBattle(page);
-        if (battle === null || battle.phase === "rest") break;
-        if (battle.phase === "check") {
-          for (let tick = 0; tick < 200; tick += 1) {
-            if ((await readBattle(page))?.phase !== "check") break;
-            await step(page, 1);
-          }
-          continue;
-        }
-        await press(page);
-      }
-      // Let Fae finish the dizzy sway + sideways slump and let the rest line type out.
-      await step(page, 120);
+      // Keep missing until energy hits 0 -> phase === "rest".
+      await loseFrogBattle(page);
       const resting = await readBattle(page);
       expect(resting?.phase).toBe("rest");
       expect(resting?.energy).toBeLessThanOrEqual(0);
-      expect(await shown(page)).toBe(true);
+      await expect(page.locator("html")).toHaveAttribute("data-defeat", "open");
+      await expect(page.locator(".battle-hud")).toBeHidden();
+      await expect(page.locator(".sticker-dialogue")).toBeHidden();
+      await expect(page.locator(".battle-defeat")).toBeHidden();
 
-      // Confirm out of rest: dark blackout fade covers the fainted battle stage with zero flash.
-      await press(page);
-      const fadeOutStart = await readState(page);
-      expect(fadeOutStart.battle).toBeNull();
-      expect(fadeOutStart.transition).toMatchObject({
-        target: { area: "plaza", spawn: "fountain" },
-        phase: "out",
-        tone: "dark",
-      });
-      expect((await renderInfo(page)).battle.overworldVisible).toBe(false);
+      // Verify all 5 defeat cutscene stages: fade -> spin -> kneel -> fall -> settled.
+      await step(page, 10);
+      const fadeInfo = (await renderInfo(page)).battle.defeat;
+      expect(fadeInfo?.stage).toBe("fade");
+      expect(fadeInfo?.blackout).toBeGreaterThan(0);
+      expect(fadeInfo?.blackout).toBeLessThan(1);
+      expect(fadeInfo?.optionsReady).toBe(false);
 
-      // By tick 12 of "out", blackout reaches 1.0 while the fainted stage still stays up.
-      await step(page, 11);
-      const blackoutOut = await renderInfo(page);
-      expect(blackoutOut.fade).toBe(1);
-      expect(blackoutOut.battle.overworldVisible).toBe(false);
-
-      // Cross into "in": blackout holds at 1.0 as the respawned safe spot swaps in behind it.
-      await step(page, 8);
-      const fadingInState = await readState(page);
-      expect(fadingInState.transition).toMatchObject({
-        target: { area: "plaza", spawn: "fountain" },
-        phase: "in",
-        tone: "dark",
-      });
-      const blackoutIn = await renderInfo(page);
-      expect(blackoutIn.fade).toBe(1);
-      expect(blackoutIn.battle.overworldVisible).toBe(true);
-
-      // Finish fading in: cleanly respawned at plaza.fountain with the frog still in chaos.
       await step(page, 20);
-      const after = await readState(page);
-      expect(after.transition).toBeNull();
-      expect(after.area).toBe("plaza");
-      expect(after.player).toEqual(fountainSpawn);
-      expect(after.critters["fountain-frog"]).toBe("chaos");
-      expect((await renderInfo(page)).fade).toBe(0);
+      const spinInfo = (await renderInfo(page)).battle.defeat;
+      expect(spinInfo?.stage).toBe("spin");
+      expect(spinInfo?.blackout).toBe(1);
+      expect(spinInfo?.optionsReady).toBe(false);
+
+      await step(page, 54);
+      const kneelInfo = (await renderInfo(page)).battle.defeat;
+      expect(kneelInfo?.stage).toBe("kneel");
+      expect(kneelInfo?.frame).toBe("faint_kneel");
+      expect(kneelInfo?.optionsReady).toBe(false);
+
+      await step(page, 12);
+      const fallInfo = (await renderInfo(page)).battle.defeat;
+      expect(fallInfo?.stage).toBe("fall");
+      expect(fallInfo?.frame).toBe("faint_down");
+      expect(fallInfo?.optionsReady).toBe(false);
+
+      await step(page, 20);
+      const settledInfo = (await renderInfo(page)).battle.defeat;
+      expect(settledInfo?.stage).toBe("settled");
+      expect(settledInfo?.frame).toBe("faint_down");
+      expect(settledInfo?.optionsReady).toBe(true);
+      await expect(page.locator(".battle-defeat")).toBeVisible();
+      await expect(page.locator('.battle-defeat-option[data-id="resume"]'))
+        .toHaveAttribute("aria-selected", "true");
+
+      // Real "z" key resumes exact saved state hash on the confirm tick.
+      await page.keyboard.down("z");
+      await step(page, 1);
+      await page.keyboard.up("z");
+      const resumed = await readState(page);
+      expect(resumed.battle).toBeNull();
+      expect(await page.evaluate(() => window.__cloverhollow!.hash())).toBe(savedHash);
+      await expect(page.locator(".battle-defeat")).toBeHidden();
+      await expect(page.locator("html")).not.toHaveAttribute("data-defeat", "open");
+      await step(page, 1);
+
+      // Re-enter frog battle, lose again, and choose "Main menu" via ArrowRight + z.
+      await hold(page, "ArrowLeft", 35);
+      await loseFrogBattle(page);
+      await step(page, 114);
+      await expect(page.locator(".battle-defeat")).toBeVisible();
+      await pressKey(page, "ArrowRight");
+      await expect(page.locator('.battle-defeat-option[data-id="title"]'))
+        .toHaveAttribute("aria-selected", "true");
+      await pressKey(page, "z");
+      expect(await page.evaluate(() => window.__cloverhollow!.boot.title())).toBe("continue");
+      await expect(page.locator("html")).toHaveAttribute("data-title", "open");
+      await expect(page.locator(".battle-defeat")).toBeHidden();
+
+      // Clear save and verify no-save fallback respawns cleanly at safeSpot (plaza.fountain).
+      await page.evaluate(() => window.__cloverhollow!.save.clear());
+      await resetPaused(page, "plaza");
+      for (const [key, ticks] of approach) await hold(page, key, ticks);
+      await hold(page, "ArrowLeft", 35);
+      await loseFrogBattle(page);
+      await step(page, 114);
+      await expect(page.locator('.battle-defeat-option[data-id="resume"]'))
+        .toContainText("safe spot");
+      await page.keyboard.down("z");
+      await step(page, 1);
+      await page.keyboard.up("z");
+      const fallback = await readState(page);
+      expect(fallback.battle).toBeNull();
+      expect(fallback.area).toBe("plaza");
+      expect(fallback.player).toEqual(fountainSpawn);
+      expect(fallback.critters["fountain-frog"]).toBe("chaos");
       await expect(page.locator("html")).not.toHaveAttribute("data-battle", "open");
+      await expect(page.locator("html")).not.toHaveAttribute("data-defeat", "open");
     });
 });

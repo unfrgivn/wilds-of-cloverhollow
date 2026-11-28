@@ -334,10 +334,15 @@ export class BattleStageRenderer {
   }
 
   updateFaeShadow(x: number, y: number, lift: number): void {
+    this.faeShadow.visible = true;
     this.faeShadow.position.set(x, y);
     this.faeShadow.width = 68 * lift;
     this.faeShadow.height = 22 * lift;
     this.faeShadow.alpha = 0.34 * lift;
+  }
+
+  hideFaeShadow(): void {
+    this.faeShadow.visible = false;
   }
 
   setPartyShadowsVisible(inParty: ReadonlySet<string>): void {

@@ -19,7 +19,8 @@ export type SaveStore = {
   clear: () => Promise<void>;
   last: () => SaveMeta | null;
   loaded: () => SaveMeta | null;
-  setLoaded: (meta: SaveMeta | null) => void;
+  latestRaw: () => string | null;
+  setLoaded: (meta: SaveMeta | null, raw?: string | null) => void;
 };
 
 const defaultAdapter: SaveStorageAdapter = {
@@ -40,6 +41,7 @@ export function createSaveStore(
   let queue: Promise<void> = Promise.resolve();
   let loadedMeta: SaveMeta | null = null;
   let lastMeta: SaveMeta | null = null;
+  let latestRawValue: string | null = null;
 
   const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
     const next = queue.then(work, work);
@@ -63,6 +65,7 @@ export function createSaveStore(
       try {
         await adapter.set(key, serialized);
         lastMeta = meta;
+        latestRawValue = serialized;
         return true;
       } catch {
         return false;
@@ -71,6 +74,7 @@ export function createSaveStore(
 
   const clear = (): Promise<void> => {
     lastMeta = null;
+    latestRawValue = null;
     return enqueue(async () => {
       try {
         await adapter.remove(key);
@@ -78,6 +82,7 @@ export function createSaveStore(
         // Storage unavailable; keep in-memory state cleared cleanly.
       }
       lastMeta = null;
+      latestRawValue = null;
     });
   };
 
@@ -87,9 +92,11 @@ export function createSaveStore(
     clear,
     last: () => lastMeta,
     loaded: () => loadedMeta,
-    setLoaded: (meta) => {
+    latestRaw: () => latestRawValue,
+    setLoaded: (meta, raw = null) => {
       loadedMeta = meta;
       lastMeta = meta;
+      latestRawValue = meta === null ? null : raw;
     },
   };
 }
@@ -155,6 +162,7 @@ export type SaveSessionDeps = {
 export type SaveSession = {
   speciesXp: Record<string, number>;
   parse: (raw: string) => State | null;
+  lastSaved: () => State | null;
   saveState: (snapshot: State, options?: { silent?: boolean }) => Promise<void>;
   save: () => Promise<void>;
   flushOnHide: () => void;
@@ -172,6 +180,11 @@ export function createSaveSession(deps: SaveSessionDeps): SaveSession {
 
   const parse = (raw: string): State | null =>
     parseSave(raw, deps.fresh, speciesXp, deps.world.levels.thresholds);
+
+  const lastSaved = (): State | null => {
+    const raw = deps.store.latestRaw();
+    return raw === null ? null : parse(raw);
+  };
 
   const saveState = async (
     snapshot: State,
@@ -236,6 +249,7 @@ export function createSaveSession(deps: SaveSessionDeps): SaveSession {
   return {
     speciesXp,
     parse,
+    lastSaved,
     saveState,
     save: () => saveState(deps.getState()),
     flushOnHide,

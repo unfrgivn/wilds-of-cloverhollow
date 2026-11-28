@@ -33,9 +33,9 @@ import { LanternGlowLayer } from "./lantern-layer";
 import { areaEntityAtlases, INDOOR_AREAS, type EntityAtlas } from "./overworld-render";
 import { AreaAssetManager } from "./view-loader";
 import {
-  computeDialogueRenderInfo, computeNoticeMarkViews, computeNpcChatterScreenAnchor,
-  computePromptScreenView, computeStoryAtmosphereOptions, computeViewportRect,
-  resolveActivePetReaction, resolveActiveRestSpot,
+  computeDarkReveal, computeDialogueRenderInfo, computeNoticeMarkViews,
+  computeNpcChatterScreenAnchor, computePromptScreenView, computeStoryAtmosphereOptions,
+  computeViewportRect, resolveActivePetReaction, resolveActiveRestSpot,
   type GameViewRenderInfo, type NoticeMarkView, type PromptScreenView, type ViewportRect,
 } from "./view-projections";
 
@@ -90,6 +90,7 @@ export class GameView {
   private petReaction: { id: string; startTick: number } | null = null;
   private restingSpot: { spot: RestSpot; startTick: number } | null = null;
   private previewDialogueTags: string[] | null = null;
+  private darkRevealStart: number | null = null;
 
   constructor(
     private readonly world: World,
@@ -251,6 +252,8 @@ export class GameView {
     this.photoMode = on; if (this.label !== undefined) this.label.visible = !on;
   }
   isPhotoMode(): boolean { return this.photoMode; }
+  triggerDarkReveal(): void { this.darkRevealStart = performance.now(); }
+  clearDarkReveal(): void { this.darkRevealStart = null; }
 
   private fillFade(width: number, height: number, color: number, dark: boolean): void {
     if (dark) this.fade.clear().rect(0, 0, width, height).fill(color);
@@ -262,14 +265,18 @@ export class GameView {
     this.staticFadeFull = dark;
   }
 
-  private syncFadeGraphics(width: number, height: number, paper: number, dark: boolean): void {
-    const color = dark ? 0x0f0b18 : paper;
+  private syncFadeGraphics(
+    width: number, height: number, paper: number, dark: boolean, darkColor = 0x0f0b18,
+  ): void {
+    const color = dark ? darkColor : paper;
     if (width === this.staticWidth && height === this.staticHeight &&
         color === this.staticFadeColor && dark === this.staticFadeFull) return;
     this.fillFade(width, height, color, dark);
   }
 
-  private drawStatic(width: number, height: number, paper: number, dark: boolean): void {
+  private drawStatic(
+    width: number, height: number, paper: number, dark: boolean, darkColor = 0x0f0b18,
+  ): void {
     const rect = computeViewportRect(width, height, this.viewWidth, this.viewHeight);
     this.viewportRect = rect;
     this.effects.invalidateTimeOfDay();
@@ -277,7 +284,7 @@ export class GameView {
     this.paper.clear().rect(rect.x, rect.y, rect.width, rect.height).fill(paper);
     this.viewportMask.clear().rect(rect.x, rect.y, rect.width, rect.height).fill(0xffffff);
     this.lantern.drawBackdrop(rect);
-    this.fillFade(width, height, dark ? 0x0f0b18 : paper, dark);
+    this.fillFade(width, height, dark ? darkColor : paper, dark);
     this.fade.alpha = 0;
     this.staticWidth = width;
     this.staticHeight = height;
@@ -285,33 +292,36 @@ export class GameView {
   }
 
   render(
-    state: State,
-    width: number,
-    height: number,
-    resolution: number,
-    options?: RenderOptions,
+    state: State, width: number, height: number, resolution: number, options?: RenderOptions,
   ): void {
     const area = this.world.areas[state.area];
     if (area === undefined) return;
     this.resize(width, height);
-    const darkFade = state.transition?.tone === "dark";
+    const paused = options?.paused ?? false;
+    const reducedMotion = isReducedMotionActive();
+    const darkRevealActive = this.darkRevealStart !== null && !paused && !reducedMotion;
     const loaded = this.areaView;
     if (loaded === undefined || loaded.area.id !== area.id) {
-      this.drawStatic(width, height, loaded?.paper ?? 0xf8edcf, darkFade);
+      this.drawStatic(
+        width, height, loaded?.paper ?? 0xf8edcf,
+        state.transition?.tone === "dark" || darkRevealActive,
+        darkRevealActive ? 0x05040a : 0x0f0b18,
+      );
       this.fade.alpha = 1;
       return;
     }
-    if (
-      width !== this.staticWidth ||
-      height !== this.staticHeight ||
-      this.staticPaper !== loaded.paper
-    ) {
-      this.drawStatic(width, height, loaded.paper, darkFade);
+    const reveal = computeDarkReveal(
+      this.darkRevealStart, performance.now(), paused, reducedMotion,
+    );
+    if (reveal.done) this.darkRevealStart = null;
+    const darkFade = state.transition?.tone === "dark" || reveal.alpha > 0.001;
+    const darkColor = reveal.alpha > 0.001 ? 0x05040a : 0x0f0b18;
+    if (width !== this.staticWidth || height !== this.staticHeight ||
+        this.staticPaper !== loaded.paper) {
+      this.drawStatic(width, height, loaded.paper, darkFade, darkColor);
     } else {
-      this.syncFadeGraphics(width, height, loaded.paper, darkFade);
+      this.syncFadeGraphics(width, height, loaded.paper, darkFade, darkColor);
     }
-    const paused = options?.paused ?? false;
-    const reducedMotion = isReducedMotionActive();
     const previousState = options?.previousState;
     const indoor = INDOOR_AREAS.has(area.id);
     const activePet = this.activePetReaction(state);
@@ -428,7 +438,7 @@ export class GameView {
         this.label.position.set(20, 20);
     }
     const fade = fadeAlpha(state.transition, this.world.tunables.doorFadeTicks);
-    this.fade.alpha = fade;
+    this.fade.alpha = Math.max(fade, reveal.alpha);
   }
 
   /** Fae's current feet anchor in CSS pixels, or null before the first render. */

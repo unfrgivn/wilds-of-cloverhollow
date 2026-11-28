@@ -1,0 +1,168 @@
+.battle-defeat[hidden] {
+  display: none;
+}
+
+.battle-defeat {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-reward);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding: calc(16px + var(--safe-top)) calc(20px + var(--safe-right))
+    calc(clamp(20px, 14vh, 118px) + var(--safe-bottom)) calc(20px + var(--safe-left));
+  color: var(--sticker-ink);
+  font-family: var(--sticker-font);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.battle-defeat-panel {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2.2vh, 18px);
+  width: min(560px, 100%);
+  animation: battle-defeat-in 220ms ease-out;
+}
+
+.battle-defeat-message {
+  margin: 0;
+  color: #fff8e8;
+  font-size: clamp(16px, min(2.4vw, 4.2vh), 22px);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 2px 10px #05040acc;
+  text-wrap: balance;
+}
+
+.battle-defeat-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.battle-defeat-option {
+  position: relative;
+  flex: 1 1 210px;
+  max-width: 268px;
+  min-height: 48px;
+  padding: 9px 22px 9px 34px;
+  border: 5px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 14px;
+  background-color: var(--sticker-paper);
+  box-shadow: 0 4px 0 #05040a66, inset 0 0 0 1.5px var(--sticker-border);
+  color: var(--sticker-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(15px, min(2vw, 3.8vh), 18px);
+  font-weight: 800;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 110ms ease-out, background-color 110ms ease-out,
+    box-shadow 110ms ease-out;
+}
+
+.battle-defeat-option[aria-selected="true"] {
+  background-color: var(--sticker-green);
+  box-shadow: 0 5px 0 #05040a99;
+  transform: translateY(-2px);
+}
+
+.battle-defeat-option[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 2px 8px 2px 8px;
+  background: #ffe27a;
+  box-shadow: 0 0 0 2px var(--sticker-rim);
+  transform: translateY(-50%) rotate(-12deg);
+  pointer-events: none;
+}
+
+.battle-defeat-option:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .battle-defeat-option:not([aria-selected="true"]):hover {
+    background-color: #fff9e6;
+    transform: translateY(-2px);
+  }
+}
+
+.battle-defeat-option-label {
+  display: block;
+}
+
+.battle-defeat-option-detail {
+  display: block;
+  color: #362313;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+@media (max-height: 460px) {
+  .battle-defeat {
+    padding-bottom: calc(20px + var(--safe-bottom));
+  }
+  .battle-defeat-panel {
+    gap: 8px;
+  }
+  .battle-defeat-option {
+    min-height: 44px;
+    padding: 7px 18px 7px 30px;
+  }
+}
+
+@keyframes battle-defeat-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-defeat-panel {
+    animation: none;
+  }
+  .battle-defeat-option {
+    transition: none;
+  }
+  .battle-defeat-option[aria-selected="true"],
+  .battle-defeat-option:not([aria-selected="true"]):hover {
+    transform: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .battle-defeat-panel {
+  animation: none;
+}
+:root[data-reduced-motion="on"] .battle-defeat-option {
+  transition: none;
+}
+:root[data-reduced-motion="on"] .battle-defeat-option[aria-selected="true"],
+:root[data-reduced-motion="on"] .battle-defeat-option:not([aria-selected="true"]):hover {
+  transform: none;
+}

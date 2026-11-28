@@ -1,11 +1,11 @@
 import { isDualComboCommand, type Battle, type BattleView } from "../core";
-import { composePose, idleBreathing, type MotionPose } from "./motion";
+import { composePose, idleBreathing, NEUTRAL_POSE, type MotionPose } from "./motion";
 import {
   applyInteractiveCheckChoreography,
   applyPartySkillChoreography,
 } from "./battle-check-choreography";
 import {
-  applyDualComboTheater, applyRecoverTheater, applyRestFaint, applySnackTheater,
+  applyDualComboTheater, applyRecoverTheater, applySnackTheater,
   applySoothedAndReward, applyTalkTheater, applyTogetherActive, applyTogetherReady,
   applyWindUpAndFizzle, clamp01, classifySnackTheater, emitRainbowLassoVfx,
   emitSoothedConfettiVfx, isDualComboActive, isLassoActionActive, isRecoverTheater,
@@ -81,6 +81,18 @@ export function computeBattleChoreography(
   reducedMotion = false,
 ): BattleChoreography {
   const stageMood = battleStageMood(battle, view);
+  if (battle.phase === "rest") {
+    return {
+      fae: { ...NEUTRAL_POSE, tintFlash: 0 },
+      party: Object.fromEntries(partyIds.map((id) => [id, NEUTRAL_POSE])),
+      critter: NEUTRAL_POSE,
+      stageShake: { x: 0, y: 0 },
+      auraScaleBoost: 1,
+      hitStop: false,
+      stageMood,
+      vfx: [],
+    };
+  }
   let fae: MotionPose = idleBreathing(tick, 0, 0.014);
   let tintFlash = 0;
   const party: Record<string, MotionPose> = {};
@@ -411,12 +423,6 @@ export function computeBattleChoreography(
   auraScaleBoost = settled.auraScaleBoost;
   if (battle.phase === "soothed") {
     emitSoothedConfettiVfx(vfx, battle.phaseTicks, reducedMotion);
-  }
-
-  // 14. Rest (cozy faint): gentle dizzy sway -> sideways slump -> slow resting breath,
-  // sleepy pastel stars overhead, and sympathetic companion droop.
-  if (battle.phase === "rest") {
-    fae = applyRestFaint(battle.phaseTicks, tick, partyIds, party, vfx, reducedMotion);
   }
 
   return {

@@ -492,12 +492,22 @@ export function computeLanternVisuals(
 export function computeDialogueRenderInfo(
   state: Pick<State, "dialogue">,
 ): GameViewRenderInfo["dialogue"] {
+  const d = state.dialogue;
   return {
-    open: state.dialogue !== null,
-    speaker: state.dialogue?.speaker ?? null,
-    revealed: state.dialogue?.revealed ?? 0,
-    length: state.dialogue?.text.length ?? 0,
-    choices: state.dialogue?.choices ?? [],
-    selected: state.dialogue?.selected ?? 0,
+    open: d !== null, speaker: d?.speaker ?? null, revealed: d?.revealed ?? 0,
+    length: d?.text.length ?? 0, choices: d?.choices ?? [], selected: d?.selected ?? 0,
   };
+}
+
+export const DARK_REVEAL_MS = 320;
+
+/** Computes the live-only 320 ms dark reveal fade-out alpha after resuming from defeat. */
+export function computeDarkReveal(
+  startedAt: number | null, nowMs: number, paused: boolean, reducedMotion: boolean,
+): { alpha: number; done: boolean } {
+  if (startedAt === null || paused || reducedMotion) return { alpha: 0, done: true };
+  const elapsed = Math.max(0, nowMs - startedAt);
+  if (elapsed >= DARK_REVEAL_MS) return { alpha: 0, done: true };
+  const t = elapsed / DARK_REVEAL_MS;
+  return { alpha: 1 - t * t * (3 - 2 * t), done: false };
 }

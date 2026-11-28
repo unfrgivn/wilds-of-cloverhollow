@@ -607,6 +607,7 @@ export type DialogueViewParams = {
 export function buildDialogueView(params: DialogueViewParams): DialogueView | null {
   const { world, state, battle, arcadeState, levelUpNotice, speakerPortrait } = params;
   const activeBattle = battle !== null;
+  if (state.battle?.phase === "rest") return null;
   if (levelUpNotice !== null) {
     return {
       speaker: null,
@@ -767,7 +768,10 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
   const hideActions =
     state.battle?.phase === "check" || state.battle?.phase === "burstResult";
   const showBattleHud =
-    activeBattle && state.battle?.phase !== "reward" && !talkChoicesShown(battle?.talk ?? null);
+    activeBattle &&
+    state.battle?.phase !== "reward" &&
+    state.battle?.phase !== "rest" &&
+    !talkChoicesShown(battle?.talk ?? null);
   const portraits =
     showBattleHud && state.battle !== null
       ? evaluateBattlePortraits({
@@ -782,7 +786,11 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
   const poppedCount = battle?.windUp?.bubbles.filter((item) => item.popped).length ?? 0;
   const bossPhase2 = battle?.bossPhase2 ?? null;
   const popupSnapshot =
-    activeBattle && state.battle !== null && state.battle.phase !== "reward" && battle !== null
+    activeBattle &&
+    state.battle !== null &&
+    state.battle.phase !== "reward" &&
+    state.battle.phase !== "rest" &&
+    battle !== null
       ? {
           battleKey: state.battle.critterId,
           calm: battle.calm,

@@ -19,7 +19,6 @@ export {
 } from "./battle-theater";
 export {
   applyDualComboTheater,
-  applyRestFaint,
   DUAL_COMBO_PALETTES,
   ECHO_CHIME_COLORS,
   echoNoteColor,
@@ -63,7 +62,8 @@ export type BattleVfxTexture =
   | "puff"
   | "petal"
   | "softGlow"
-  | "mistWisp";
+  | "mistWisp"
+  | "emoteZzz";
 export type BattleVfxTextureKey = BattleVfxTexture;
 export type BattleVfxBlend = "normal" | "add";
 export type BattleVfxAnchor = "fae" | "critter" | "between" | "party";

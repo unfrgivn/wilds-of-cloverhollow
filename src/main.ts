@@ -577,15 +577,15 @@ async function boot(): Promise<void> {
     syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen());
     syncOpenFlag("workbench", clubhouseHub.workbench.isOpen());
     syncOpenFlag("fluteWheel", fluteWheelView.visible);
-    syncOpenFlag("playground", state.playground?.active !== undefined);
-    syncOpenFlag("vista", state.playground?.active?.kind === "binoculars");
-    defeat.render();
+    const pg = state.playground?.active !== undefined; syncOpenFlag("playground", pg);
+    syncOpenFlag("vista", state.playground?.active?.kind === "binoculars"); defeat.render();
     const checkKind = state.battle?.phase === "check" ? state.battle.check?.kind : undefined;
     if (checkKind !== undefined) document.documentElement.dataset.check = checkKind;
     else delete document.documentElement.dataset.check;
     if (!keepsBattleArrows(checkKind) && state.arcade?.game !== "mole" &&
         state.arcade?.game !== "comet" && state.arcade?.game !== "taco" &&
         !overworldPointer.isActive()) touch.releaseArrows();
+    if (!canOverworldSteer(overlayContext()) || fluteWheelView.visible || pg) touch.resetStick();
     if (activeBattle && !wasBattleOpen) void assets.warmBattlePortraits(state).then(invalidate);
     wasBattleOpen = activeBattle;
     battleHud.render(buildBattleHudView({
@@ -813,7 +813,7 @@ async function boot(): Promise<void> {
   });
   const suspendLiveInput = (): void => {
     keyboard.clearAll(); gamepad.clearTaps(); releasePointer();
-    touch.releaseArrows(); accumulator = 0; saveSession.flushOnHide();
+    touch.releaseArrows(); touch.resetStick(); accumulator = 0; saveSession.flushOnHide();
   };
   bindShellLifecycle({
     canvas: app.canvas, invalidate, onSuspend: suspendLiveInput,
@@ -843,7 +843,7 @@ async function boot(): Promise<void> {
       setPaused: (v) => { paused = v; if (v) areaLoader.cancelTravelVignette(); },
       setStepping: (value) => { harnessStepping = value; },
       applyResetState: async (next) => {
-        keyboard.clearTaps(); gamepad.clearTaps(); releasePointer();
+        keyboard.clearTaps(); gamepad.clearTaps(); releasePointer(); touch.resetStick();
         saveSession.setSuppressed(true); saveSession.clearDirty();
         state = next; previousState = state;
         bannerTracker.clear(); saveToast.hide(); saveSession.setSuppressed(false);

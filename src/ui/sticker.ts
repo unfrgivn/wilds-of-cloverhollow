@@ -69,7 +69,7 @@ export function createDialogueBox(root: HTMLElement): {
 } {
   const advanceTap = document.createElement("button");
   advanceTap.type = "button";
-  advanceTap.className = "battle-advance-tap";
+  advanceTap.className = "dialogue-advance-tap";
   advanceTap.setAttribute("aria-label", "Continue");
   advanceTap.tabIndex = -1;
   advanceTap.hidden = true;

@@ -689,9 +689,19 @@ ios/            Capacitor iOS project (from Milestone 4).
 - Touch controls are a temporary DOM sticker-style overlay. An anchored stick
   fixed in the bottom-left safe area uses a 56 CSS-pixel radius, 12% dead zone,
   and an inner thumb knob (`.touch-stick-knob`) that deflects within the ring;
-  confirm, cancel, and menu are cream outlined buttons with 20-pixel safe-area
-  margins. Controls are shown natively or for coarse pointers, with `?touch=1`
-  and `?touch=0` overrides.
+  a full-screen transparent `.touch-stick-surface` (first child of
+  `.touch-controls`, beneath every touch button and every `z-index >= 25` UI
+  element, and hidden whenever overworld movement is inactive) also lets players
+  drag anywhere on the open overworld screen relative to the touch-down point
+  while `.touch-stick` remains anchored in the lower-left and `.touch-stick-knob`
+  animates to reflect movement. Active stick input resets automatically (clearing
+  the tracked pointer, zeroing movement, and re-centering `.touch-stick-knob`)
+  whenever overworld steering becomes inactive (overlays, dialogue, battles, door
+  transitions, cutscenes, arcade, journal, flute wheel, playground, or modals),
+  on window pointer/touch release or cancellation, or on app blur, pagehide, or
+  visibility hide. Confirm, cancel, and menu are cream outlined
+  buttons with 20-pixel safe-area margins. Controls are shown natively or for
+  coarse pointers, with `?touch=1` and `?touch=0` overrides.
 - `just ios-sync` syncs the harness build, while `just ios-sim` resolves the
   simulator by name (default `iPhone 17`) and uses a gitignored
   `.derived-data` directory. Release web syncing is deferred until the
@@ -3908,22 +3918,26 @@ trunks keep its two exits.
     dialogue card is visible and either still revealing characters
     (`revealed < text.length`) or advanceable without choices
     (`canAdvance && choices.length === 0`). `createDialogueBox` exposes
-    `onAdvance` and toggles `.is-clickable` (`cursor: pointer; pointer-events: auto`)
-    on `.sticker-dialogue`; clicking or tapping `.sticker-dialogue` (ignoring
-    clicks inside `.sticker-choice` / `.sticker-choices`) emits a `confirm` tap
-    via `touch.tapButton("confirm")` in `src/main.ts`, so players can reveal and
-    advance overworld, battle, arcade, and level-up dialogue directly without
-    accidentally picking an open choice or confirming a battle command prompt.
+    `onAdvance`, toggles `.is-clickable` (`cursor: pointer; pointer-events: auto`)
+    on `.sticker-dialogue`, and shows a full-screen transparent
+    `.dialogue-advance-tap` (`z-index: 8`, above the canvas and below
+    `.battle-check-tap`, `.touch-controls`, HUD, dialogue, choices, prompts,
+    and modals, hidden under modal overlays and `[hidden]`); clicking or tapping
+    `.sticker-dialogue` (ignoring clicks inside `.sticker-choice` /
+    `.sticker-choices`) or any open non-action-target area on screen emits a
+    `confirm` tap via `touch.tapButton("confirm")` in `src/main.ts`, so players
+    can reveal and advance overworld, cutscene, battle, arcade, and level-up
+    dialogue from anywhere without accidentally picking an open choice or
+    confirming a battle command prompt.
   - `createPrompt` (`src/ui/sticker.ts`) marks `.sticker-prompt` as an
     interactive button (`role="button"`, `aria-label` synced to `view.label`
-    while visible, `cursor: pointer; pointer-events: auto; touch-action: manipulation`
-    with `.sticker-prompt-arrow` kept at `pointer-events: none`) and exposes
-    `onActivate`, wired to `touch.tapButton("confirm")` so clicking the
-    floating `TALK`/`LOOK`/`PLAY`/`PET` pill on desktop opens the interaction
-    directly. Under `:root[data-touch="on"]`, `.sticker-prompt` stays
-    pass-through (`pointer-events: none`) so world prompts near the lower-left
-    touch stick never intercept movement drags (touch players use the dedicated
-    confirm thumb sticker).
+    while visible, `cursor: pointer; pointer-events: auto; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent` with `.sticker-prompt-arrow` kept
+    at `pointer-events: none`) and exposes `onActivate`, wired to
+    `touch.tapButton("confirm")` so clicking or tapping the floating
+    `TALK`/`LOOK`/`OPEN`/`PLAY`/`PET`/`SIT` pill activates the interaction
+    directly on both desktop and touch devices (at `--z-prompt: 45`, above
+    `.touch-stick-surface`).
 - Ink choices are once-only by default, so every knot must still say
   something sensible on a revisit (the window's `again` stitch remembers the
   plan). A choice offered on every visit (the shops, the bus stops, the
@@ -5835,11 +5849,13 @@ trunks keep its two exits.
   dialogue width (`300px`) is reserved only while commands or treats are shown;
   during `intro`, `result`, `burst`, `soothed`, `reward`, `run`, and `talk`,
   `--touch-reserve-right` drops to `0px` on touch and `.sticker-dialogue` uses
-  the full width. A full-screen transparent `.battle-advance-tap` (`z-index: 20`,
-  beneath battle HUD, stickers, commands, peek cards, rewards, and modals)
-  allows tapping anywhere on screen to reveal or advance battle text when
-  advanceable, and interactive battle surfaces use `touch-action: manipulation`
-  for instant iOS WKWebView taps.
+  the full width. The shared full-screen transparent `.dialogue-advance-tap`
+  (`z-index: 8`, beneath `.battle-check-tap`, touch controls, battle HUD,
+  stickers, commands, peek cards, rewards, and modals) allows tapping any
+  non-action-target area on screen to reveal or advance text whenever dialogue
+  is advanceable (in battle as well as overworld, cutscenes, arcade results, and
+  level-up notices), and interactive battle surfaces use
+  `touch-action: manipulation` for instant iOS WKWebView taps.
   While a catch or a lean is in play the shell sets `data-check` to its
   kind, and two arrow stickers (the cancel button's size) stand where the
   stick would: a catch's up above down, held, point the catch high or low;

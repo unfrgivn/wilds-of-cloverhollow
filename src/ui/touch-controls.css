@@ -36,6 +36,16 @@
   -webkit-touch-callout: none;
 }
 
+.touch-stick-surface {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .touch-stick {
   position: absolute;
   display: flex;
@@ -287,6 +297,26 @@
 :root[data-title="open"] .touch-controls { display: none; }
 :root[data-defeat="open"] .touch-controls { display: none; }
 :root[data-shrine="open"] .touch-controls { display: none; }
+:root[data-dialogue="open"] .touch-stick-surface,
+:root[data-battle="open"] .touch-stick-surface,
+:root[data-cutscene="open"] .touch-stick-surface,
+:root[data-playground="open"] .touch-stick-surface,
+:root[data-flute-wheel="open"] .touch-stick-surface,
+:root[data-arcade="open"] .touch-stick-surface,
+:root[data-arcade-game="comet"] .touch-stick-surface,
+:root[data-journal="open"] .touch-stick-surface,
+:root[data-title="open"] .touch-stick-surface,
+:root[data-defeat="open"] .touch-stick-surface,
+:root[data-shrine="open"] .touch-stick-surface,
+:root[data-decor="open"] .touch-stick-surface,
+:root[data-workbench="open"] .touch-stick-surface,
+:root[data-qa-console="open"] .touch-stick-surface,
+:root[data-credits="open"] .touch-stick-surface,
+:root[data-photo="on"] .touch-stick-surface,
+:root[data-vista="open"] .touch-stick-surface,
+:root[data-discovery="open"] .touch-stick-surface {
+  display: none;
+}
 .touch-menu svg {
   width: 32px;
   height: 32px;

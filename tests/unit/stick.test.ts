@@ -48,4 +48,63 @@ describe("TouchInput anchored stick", () => {
     expect(input.stickMove()).toEqual({ x: 0, y: 0 });
     expect(input.frame().move).toEqual({ x: 0, y: 0 });
   });
+
+  it("supports anywhere-drag from a right-side touch-down point as origin", () => {
+    const input = new TouchInput();
+    const touchDown = { x: 920, y: 310 };
+
+    const start = input.beginStick(
+      { pointerId: 12, clientX: touchDown.x, clientY: touchDown.y },
+      touchDown,
+    );
+    expect(start).toEqual({ x: 0, y: 0 });
+
+    const dragged = input.moveStick({
+      pointerId: 12,
+      clientX: touchDown.x + 56,
+      clientY: touchDown.y,
+    });
+    expect(dragged.x).toBeCloseTo(1);
+    expect(dragged.y).toBeCloseTo(0);
+    expect(input.frame().move).toEqual(dragged);
+
+    const released = input.endStick({
+      pointerId: 12,
+      clientX: touchDown.x + 56,
+      clientY: touchDown.y,
+    });
+    expect(released).toEqual({ x: 0, y: 0 });
+    expect(input.frame().move).toEqual({ x: 0, y: 0 });
+  });
+
+  it("resetStick clears active stick, notifies onStickChange, and allows fresh pointer", () => {
+    const input = new TouchInput();
+    const seen: { x: number; y: number }[] = [];
+    input.onStickChange = (move) => { seen.push({ ...move }); };
+    const origin = { x: 200, y: 200 };
+
+    input.beginStick({ pointerId: 21, clientX: origin.x + 56, clientY: origin.y }, origin);
+    expect(input.stickMove()).toEqual({ x: 1, y: 0 });
+    expect(input.frame().move).toEqual({ x: 1, y: 0 });
+    expect(seen).toEqual([{ x: 1, y: 0 }]);
+
+    const cleared = input.resetStick();
+    expect(cleared).toEqual({ x: 0, y: 0 });
+    expect(input.stickMove()).toEqual({ x: 0, y: 0 });
+    expect(input.frame().move).toEqual({ x: 0, y: 0 });
+    expect(seen).toEqual([{ x: 1, y: 0 }, { x: 0, y: 0 }]);
+
+    // Redundant reset when already idle does not re-notify onStickChange.
+    expect(input.resetStick()).toEqual({ x: 0, y: 0 });
+    expect(seen).toHaveLength(2);
+
+    // A fresh pointer can immediately take control without a prior endStick(21).
+    const next = input.beginStick(
+      { pointerId: 22, clientX: origin.x, clientY: origin.y + 56 },
+      origin,
+    );
+    expect(next).toEqual({ x: 0, y: 1 });
+    expect(input.frame().move).toEqual({ x: 0, y: 1 });
+    expect(seen).toHaveLength(3);
+  });
 });

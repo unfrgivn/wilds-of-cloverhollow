@@ -104,10 +104,10 @@
   pointer-events: auto;
 }
 
-.battle-advance-tap {
+.dialogue-advance-tap {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 8;
   border: 0;
   padding: 0;
   margin: 0;
@@ -120,19 +120,20 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-.battle-advance-tap:focus {
+.dialogue-advance-tap:focus {
   outline: none;
 }
-.battle-advance-tap[hidden],
-:root:not([data-battle="open"]) .battle-advance-tap,
-:root[data-journal="open"] .battle-advance-tap,
-:root[data-defeat="open"] .battle-advance-tap,
-:root[data-qa-console="open"] .battle-advance-tap,
-:root[data-title="open"] .battle-advance-tap,
-:root[data-credits="open"] .battle-advance-tap,
-:root[data-shrine="open"] .battle-advance-tap,
-:root[data-cutscene="open"] .battle-advance-tap,
-:root[data-photo="on"] .battle-advance-tap {
+.dialogue-advance-tap[hidden],
+:root[data-journal="open"] .dialogue-advance-tap,
+:root[data-defeat="open"] .dialogue-advance-tap,
+:root[data-qa-console="open"] .dialogue-advance-tap,
+:root[data-title="open"] .dialogue-advance-tap,
+:root[data-credits="open"] .dialogue-advance-tap,
+:root[data-shrine="open"] .dialogue-advance-tap,
+:root[data-decor="open"] .dialogue-advance-tap,
+:root[data-workbench="open"] .dialogue-advance-tap,
+:root[data-flute-wheel="open"] .dialogue-advance-tap,
+:root[data-photo="on"] .dialogue-advance-tap {
   display: none;
 }
 
@@ -943,6 +944,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   transform: translate(-50%, calc(-100% - 45px));
 }
 .sticker-prompt.is-heart {
@@ -954,13 +956,6 @@
 .sticker-prompt.is-heart::before {
   border-color: #8a3a50;
   opacity: .48;
-}
-/* On touch screens the left-hand stick spans the lower-left zone; keep the
-   floating world prompt pass-through so a sign near the stick never steals a
-   movement drag (players use the dedicated confirm thumb sticker). */
-:root[data-touch="on"] .sticker-prompt {
-  cursor: default;
-  pointer-events: none;
 }
 .sticker-prompt > span {
   display: inline-block;

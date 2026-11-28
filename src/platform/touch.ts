@@ -19,6 +19,7 @@ export function tracePointer(point: Point, rect: TraceRect): Point {
 
 export class TouchInput {
   setTraceElement: (rect: TraceRect | undefined) => void = () => undefined;
+  onStickChange: (move: Point) => void = () => undefined;
   private readonly buttons = new Set<Button>();
   private readonly tapped = new Set<Button>();
   private choice: number | undefined;
@@ -72,20 +73,28 @@ export class TouchInput {
     this.move = origin === undefined
       ? { x: 0, y: 0 }
       : stickVector(this.origin, { x: event.clientX, y: event.clientY }, RADIUS);
+    this.onStickChange(this.move);
     return this.move;
   }
 
   moveStick(event: StickPointer): Point {
     if (event.pointerId !== this.stickId || this.origin === undefined) return this.move;
     this.move = stickVector(this.origin, { x: event.clientX, y: event.clientY }, RADIUS);
+    this.onStickChange(this.move);
     return this.move;
   }
 
   endStick(event: StickPointer): Point {
     if (event.pointerId !== this.stickId) return this.move;
+    return this.resetStick();
+  }
+
+  resetStick(): Point {
+    if (this.stickId === undefined && this.move.x === 0 && this.move.y === 0) return this.move;
     this.stickId = undefined;
     this.origin = undefined;
     this.move = { x: 0, y: 0 };
+    this.onStickChange(this.move);
     return this.move;
   }
 

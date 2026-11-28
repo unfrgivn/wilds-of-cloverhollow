@@ -555,14 +555,14 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     expect(h.controller.activeStepIndex()).toBe(0);
     expect(h.cues).toEqual(["item"]);
 
-    // Enter advances step 1 -> 2 with choice-move + light haptic (does NOT dismiss!).
+    // Enter advances step 1 -> 2 with choice-move + page-turn foley + light haptic.
     h.controller.shortcuts().handleKeydown(key("Enter"));
     expect(h.controller.isOpen()).toBe(true);
     expect(h.controller.activeStepIndex()).toBe(1);
     expect(h.latestView()?.step?.counter).toBe("2 / 3");
     expect(h.latestView()?.showBack).toBe(true);
     expect(h.cues).toEqual(["item", "choice-move"]);
-    expect(h.effects).toEqual([]);
+    expect(h.effects).toEqual(["page-turn"]);
 
     // ArrowRight / KeyD advances step 2 -> 3; extra ArrowRight on step 3 stays on step 3.
     h.controller.shortcuts().handleKeydown(key("KeyD"));
@@ -585,7 +585,14 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     // Space / Enter / Z on final step dismisses with card-close foley!
     h.controller.shortcuts().handleKeydown(key("Space"));
     expect(h.controller.isOpen()).toBe(false);
-    expect(h.effects).toEqual(["card-close"]);
+    expect(h.effects).toEqual([
+      "page-turn",
+      "page-turn",
+      "page-turn",
+      "page-turn",
+      "page-turn",
+      "card-close",
+    ]);
 
     // 2. Escape / KeyX dismisses immediately from step 1 of Blacklight Lantern.
     const hEsc = createHarness();
@@ -637,7 +644,7 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     hPad.controller.pollGamepad(blankInput());
     hPad.controller.pollGamepad({ ...blankInput(), cancel: true });
     expect(hPad.controller.isOpen()).toBe(false);
-    expect(hPad.effects).toEqual(["card-close"]);
+    expect(hPad.effects).toEqual(["page-turn", "page-turn", "page-turn", "card-close"]);
 
     // 4. Single-step card (dash) dismisses immediately on Enter/Z/clickPrimary.
     const hDash = createHarness(createState(world, { area: "kitchen", spawn: "stairs", seed: 1 }));

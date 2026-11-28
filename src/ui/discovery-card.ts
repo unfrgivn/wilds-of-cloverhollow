@@ -259,6 +259,7 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   const subtitle = element("span", "discovery-subtitle", meta);
   const stepCounter = element("span", "discovery-step-counter", meta);
   stepCounter.setAttribute("aria-live", "polite");
+  stepCounter.setAttribute("aria-atomic", "true");
   stepCounter.hidden = true;
   const title = element("h2", "discovery-title", copy);
   title.id = "discovery-card-title";

@@ -32,10 +32,10 @@ function routeModule(modulePath: string): string | null {
 }
 
 describe("Milestone 225: Complete 35-Track OST — Music Room (melody) & Art Room (canvas)", () => {
-  it("expands jukeboxTracks & JUKEBOX_ALBUM to 36 unique themes with scores & scales", () => {
-    expect(jukeboxTracks).toHaveLength(36);
-    expect(new Set(jukeboxTracks).size).toBe(36);
-    expect(JUKEBOX_ALBUM).toHaveLength(36);
+  it("expands jukeboxTracks & JUKEBOX_ALBUM to 40 unique themes with scores & scales", () => {
+    expect(jukeboxTracks).toHaveLength(40);
+    expect(new Set(jukeboxTracks).size).toBe(40);
+    expect(JUKEBOX_ALBUM).toHaveLength(40);
     expect(JUKEBOX_ALBUM.map((entry) => entry.track)).toEqual([...jukeboxTracks]);
 
     const schoolIdx = jukeboxTracks.indexOf("school");
@@ -81,9 +81,9 @@ describe("Milestone 225: Complete 35-Track OST — Music Room (melody) & Art Roo
       expect(scale.length, `${id} scale length`).toBe(6);
       expect(trackScaleNotes(id)).toBe(scale);
     }
-    expect(seenTitles.size).toBe(36);
+    expect(seenTitles.size).toBe(40);
 
-    // Exhaustive harmonic scale coverage across all 37 MusicTrack values (36 playable + silent).
+    // Exhaustive harmonic scale coverage across all 41 MusicTrack values (40 playable + silent).
     const allTracks: readonly MusicTrack[] = [...jukeboxTracks, "silent"];
     expect(Object.keys(TRACK_SCALES).sort()).toEqual([...allTracks].sort());
     expect(trackScaleNotes("melody")).toEqual([523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]);
@@ -151,7 +151,7 @@ describe("Milestone 225: Complete 35-Track OST — Music Room (melody) & Art Roo
       classroom: ["school", "Bell & Chalk", "none"],
       gym: ["school", "Bell & Chalk", "none"],
       "east-hall": ["school", "Bell & Chalk", "none"],
-      field: ["school", "Bell & Chalk", "town-breeze"],
+      field: ["meadow-park", "Clover & Swings", "town-breeze"],
     };
 
     for (const [area, [track, title, ambience]] of Object.entries(expected)) {

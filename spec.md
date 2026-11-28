@@ -76,11 +76,12 @@ reference material only.
 - Tooling: Vite 8 / Rolldown (dev server and production/harness builds with
   `build.rolldownOptions.output.codeSplitting` into `vendor-pixi`, `vendor-ink`,
   `area-content`, `critter-content` (`content/critters/*` & `content/fixtures/*`,
-  priority 19), `audio-scores` (`scores*.ts`, `audio-recipes.ts`,
-  `audio-cue-recipes.ts`, `audio-effects.ts`, `audio-playback.ts`,
-  `audio-settings.ts`, `voices.ts`, `voice-catalog.ts`, `music-synth.ts`,
-  `music-mix.ts`, `ambience.ts`, `weather-ambience.ts`, `home-record-prefs.ts`,
-  `postcard-album.ts`, `includeDependenciesRecursively: false`, priority 18),
+  priority 19), `audio-scores` (`scores*.ts`, `stingers.ts`, `footstep-foley.ts`,
+  `audio-recipes.ts`, `audio-cue-recipes.ts`, `audio-effects.ts`,
+  `audio-playback.ts`, `audio-settings.ts`, `voices.ts`, `voice-catalog.ts`,
+  `music-synth.ts`, `music-mix.ts`, `ambience.ts`, `weather-ambience.ts`,
+  `home-record-prefs.ts`, `postcard-album.ts`, `includeDependenciesRecursively: false`,
+  priority 18),
   `ui-overlays` (`src/ui/*`, `includeDependenciesRecursively: false`, priority
   17), `render-engine` (`includeDependenciesRecursively: false`, including
   `src/platform/reduced-motion.ts` and `src/platform/weather-prefs.ts` so
@@ -622,11 +623,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   waltz for `market`), `parlor` ("Sweet Scoop Rag", 112 BPM 4/4 Bb major parlor
   ragtime for `parlor`), `loft` ("Paper Plane Sketchbook", 96 BPM 4/4 C major /
   A minor daydream for `milo-house`), `bloom` ("Rosie's Flower Window", 94 BPM
-  3/4 F major pastoral waltz for `rosie-cottage`), `hills` ("Clover Meadow"),
+  3/4 F major pastoral waltz for `rosie-cottage`), `morning-home` ("Pancake
+  Sunbeams", 92 BPM 4/4 G major 16-bar 5-voice sunlit acoustic-harp, celesta,
+  flute, piano & bass home theme for `bedroom` and `kitchen` over `"none"`
+  ambience, Track E25 / Milestone 258), `meadow-park` ("Clover & Swings", 112
+  BPM 4/4 C major 16-bar 6-voice breezy pizzicato-harp, marimba, flute,
+  woodblock, shaker & bass recess theme for `park` and `field` over
+  `"town-breeze"` ambience, Track E25 / Milestone 258), `hills` ("Clover Meadow"),
   `road` ("Sunberry Road", 104 BPM 4/4 sunny F major 5-voice country road
   stroll for connected East Road areas `lane` over `"town-breeze"` and
-  `crossing` over `"forest"`, keeping `boardwalk` on `bay` over `"ocean"`,
-  Milestone 172),
+  `crossing` over `"forest"`, Milestone 172),
   `sanctuary` ("Meadow of Friends", pre-reveal Wildlife Sanctuary), `festival`
   ("Cloverhollow Jubilee", 108 BPM 4/4 D major / G major celebration jubilee for
   post-finale `sanctuary` once `milo_revealed === true`, over `"forest"`
@@ -640,7 +646,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   `"ocean"` ambience while `state.arcade.game === "fish"` at Bubblegum Bay's
   dock, ducking only when dialogue opens), `cottage` ("Sea-Glass Sunroom", 88
   BPM 4/4 Eb major coastal lullaby for `sue-cottage`), `island` ("Starlight
-  Beacon", 86 BPM 4/4 D major / Lydian coastal nocturne for `island`), `pass`
+  Beacon", 86 BPM 4/4 D major / Lydian coastal nocturne for `island`),
+  `coastal-trail` ("Sea-Glass Breeze", 102 BPM 4/4 D major 16-bar 6-voice
+  sparkling acoustic-harp, kalimba-marimba, celesta, flute, shaker & bass stroll
+  for `boardwalk` and `trail` over `"ocean"` ambience, Track E25 / Milestone
+  256), `pass`
   ("Pinecone Snowfall"), `lodge` ("Hearth & Cocoa"), `cabin` ("Timber & Tea",
   92 BPM 3/4 A major alpine folk air for `jordan-cabin`), `summit` ("Above the
   Pines", 90 BPM 3/4 G major soaring alpine vista waltz for `summit`), `cavern`
@@ -648,7 +658,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   Treehouse"), `arcade` ("Star Racer Tokens"), `taco` ("Mateo's Fiesta Truck",
   120 BPM 4/4 A major festive kitchen groove, unducked over `"town-breeze"`
   ambience while `state.arcade.game === "taco"`, ducking only when dialogue
-  opens), `enchanted` ("Misty Dream"), `enchanted-calm` ("Ancient Tree's Song",
+  opens), `misty-path` ("Lantern in the Mist", 82 BPM 3/4 A Dorian 16-bar
+  5-voice hushed harp, celesta, flute, pad & bass waltz for `mist` over
+  `"enchanted-shimmer"` ambience, Track E25 / Milestone 258), `enchanted`
+  ("Misty Dream"), `enchanted-calm` ("Ancient Tree's Song",
   once `forest_fizzy` is false), `battle` ("Fizzy Calm-Down!"), `boss` ("The
   Purple Hood", for wind-up mini-bosses, Talk battles, or non-runnable
   battles), `encore` ("Starlight Encore!", 132 BPM 4/4 E minor / G major 16-bar
@@ -674,23 +687,23 @@ ios/            Capacitor iOS project (from Milestone 4).
   `miniboss-mrs-flurry`, `miniboss-ms-rowan`, `miniboss-mr-pip`,
   `miniboss-chef-mateo`) play `"talk"`, `dawn-wakeup` plays `"morning"`, and
   arrival intros (`sue-bay-intro`, `jordan-pass-intro`) return `null` so area
-  themes continue naturally. `jukeboxTracks` exports all 36
+  themes continue naturally. `jukeboxTracks` exports all 40
   non-silent themes in story/album order (`title`, `home`, `cafe`, `market`,
-  `parlor`, `loft`, `bloom`, `school`, `melody`, `canvas`, `bay`, `fishing`,
-  `cottage`, `island`,
+  `parlor`, `loft`, `bloom`, `morning-home`, `meadow-park`, `school`, `melody`,
+  `canvas`, `bay`, `fishing`, `cottage`, `island`, `coastal-trail`,
   `pass`, `lodge`, `cabin`, `summit`, `cavern`, `woods`, `clubhouse`, `hills`,
-  `road`, `sanctuary`, `festival`, `arcade`, `taco`, `enchanted`,
+  `road`, `sanctuary`, `festival`, `arcade`, `taco`, `misty-path`, `enchanted`,
   `enchanted-calm`, `battle`, `boss`, `encore`, `talk`, `hearts`, `mystery`,
   `morning`) for the
   Journal OPTIONS Music Box and the interactive **Soundtrack Album** modal
   (`JUKEBOX_ALBUM` / `trackAlbumEntry` / `TrackCategory` / `TrackAlbumMeta` in
-  `src/core/music.ts`, Milestones 213, 225 & 241 — exhaustive 36-track
+  `src/core/music.ts`, Milestones 213, 225, 241 & 258 — exhaustive 40-track
   liner-notes registry
-  with track numbers `1..36`, region tags, 5 categories `town` / `interiors` /
+  with track numbers `1..40`, region tags, 5 categories `town` / `interiors` /
   `wilds` / `festive` / `story`, warm 1-line mood notes, and accent hues; shell-only
   override, never saved, plays unducked while the journal is open and returns
   smoothly to the live area theme on close, title, or reset). In addition,
-  players can pin any of the 36 themes as their custom **Bedroom & Clubhouse Home
+  players can pin any of the 40 themes as their custom **Bedroom & Clubhouse Home
   Record** (`HOME_RECORD_AREAS`, `isJukeboxTrack`, `applyHomeRecord`, and
   deterministic zero-`Math.random()` `pickShuffleTrack` in `src/core/music.ts`,
   persisted cleanly via `src/platform/home-record-prefs.ts` under
@@ -712,13 +725,21 @@ ios/            Capacitor iOS project (from Milestone 4).
   segment/recipe schedulers, voice blip and ambient chatter synthesis helpers,
   and scale/footstep pitch helpers live in modular
   `src/platform/audio-playback.ts` (Milestone 229 / Track E19Q).
-  Its master chain routes SFX, music (`src/platform/music.ts` over the 36
+  Its master chain routes SFX, music (`src/platform/music.ts` over the 40
   multi-voice scores split across `src/platform/scores-helpers.ts`,
   `src/platform/scores-town.ts`, `src/platform/scores-wilds.ts`,
-  `src/platform/scores-interiors.ts`, `src/platform/scores-expansion.ts`, and
-  `src/platform/scores-school.ts`,
+  `src/platform/scores-interiors.ts`, `src/platform/scores-expansion.ts`,
+  `src/platform/scores-school.ts`, and `src/platform/scores-wave3.ts`,
   re-exported by `src/platform/scores.ts`, dry plus warm stereo ConvolverNode
-  reverb), and procedural ambience (`src/platform/ambience.ts`) through a
+  reverb), dramatic cutscene stingers (`src/platform/stingers.ts`: 5 bespoke
+  1.55–2.65 s multi-voice Web Audio arrangements `stinger-dawn`, `stinger-hood`,
+  `stinger-party-join`, `stinger-seal-open`, `stinger-milo-reveal` played via
+  `playStinger` through a warm lowpass filter envelope, stereo panning, and
+  cached `WeakMap<AudioContext, AudioBuffer>` ConvolverNode reverb, projected
+  purely in `src/core/sound.ts` on Dawn Wakeup / morning finale, Purple-Hood
+  mystery cutscenes, Sue/Jordan party joins, Forest Seal unlock, and Milo's
+  hood-drop reconciliation with zero double-fire, Track E25 / Milestone 258),
+  and procedural ambience (`src/platform/ambience.ts`) through a
   shared `DynamicsCompressorNode`. Music arranges its 10 instrument voices
   across a balanced stereo chamber soundstage (`VOICE_PAN`, `phraseDynamics`,
   `hasMicroTiming`, `midiToHz`, `rampParam`, and `scheduleInstrumentNote`
@@ -804,9 +825,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   bit-identical on `neutral`/omitted, pausing blips cleanly during `{pause:N}`
   dramatic beats via `buildSoundContext`), and pitch `choice-move`,
   `battle-command`, and `choice-select` clicks to the active soundtrack's
-  pentatonic scale (across all 36 tracks + `silent`, with `hearts` tuned to
-  `EB_MAJOR_WARM`, `encore` tuned to `G_MAJOR`, `melody` tuned to `C_MAJOR`,
-  `canvas` tuned to `F_MAJOR`, and `mystery` tuned to `D_MINOR_PENTA`).
+  pentatonic scale (across all 40 tracks + `silent`, with `hearts` tuned to
+  `EB_MAJOR_WARM`, `encore` & `morning-home` tuned to `G_MAJOR`, `melody` &
+  `meadow-park` tuned to `C_MAJOR`, `canvas` tuned to `F_MAJOR`,
+  `coastal-trail` tuned to `D_MAJOR`, `misty-path` tuned to `A_DORIAN`, and
+  `mystery` tuned to `D_MINOR_PENTA`).
   Browsers hold the context (`suspended`, or WebKit's `interrupted`) until a
   key, click, or tap; a gamepad press is not a user activation in any browser,
   so a pad-only player on the web hears nothing until one. The iOS app's web
@@ -851,12 +874,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   file throws an error naming `content/surfaces/<id>.json` and directing registration
   in `src/content/load.ts`. Surface lookup is pure and footstep cues are
   `footstep-<surface>`, emitted on walk half-cycles (`walkCycleUnits / 2`) while
-  moving. The platform shell (`src/platform/audio.ts`) synthesizes multi-layer
-  acoustic Web Audio foley for all seven surfaces (`grass`, `sand`, `wood`,
-  `snow`, `stone`, `tile`, `carpet`) with deterministic per-stride organic pitch
-  variation (`footstepPitchFactor(tick)` in `src/platform/voices.ts`,
-  `0.94..1.06`, zero `Math.random()`), remaining replaceable by clips pending
-  the owner's pick. The plaza's default is stone, because it is a paved square.
+  moving. The platform shell (`src/platform/audio.ts`,
+  `src/platform/footstep-foley.ts`, Track E25 / Milestone 258) pairs 7
+  level-matched (`-6 dBFS`), trimmed (`0.18–0.26 s`, `23.6 KB` total) CC0
+  Freesound surface clips (`public/assets/audio/footsteps/<surface>.mp3`,
+  provenance & ffmpeg commands recorded in `art/recipes/footsteps.json`, lazily
+  decoded by `createFootstepClipBank`) with deeply organic 4–5 layer procedural
+  acoustic foley recipes (`footstepCueRecipes`, `varyFootstepRecipe`, zero
+  square waves, gentle gains `<= 0.036`) as an instant zero-latency / offline
+  fallback, modulating both clips and procedural layers with deterministic
+  zero-`Math.random()` per-stride variation (`footstepStepVariation(tick)`:
+  pitch `0.94..1.06` via `footstepPitchFactor(tick)`, timbre `0.88..1.12`, gain
+  `0.90..1.08`, and heel-toe spread `0.92..1.08`). The plaza's default is stone,
+  because it is a paved square.
 - Celebration fanfares & camera shutter audio (Milestone 107, `src/platform/audio.ts`):
   `sticker` plays a warm 6-note storybook harp/celesta sparkle flourish
   (C5→E5→G5→B5→C6 + C7 sparkle overtone, ~0.48 s); `level-up` plays an uplifting
@@ -6147,21 +6177,21 @@ trunks keep its two exits.
   foley, Reduced Motion and iOS tap-selection parity, and
   backdrop/`×`/`Escape`/`X`/`B` dismiss restoring Field Treasures and focus
   directly to `.journal-hearts-btn`.
-- **Interactive 35-Track Soundtrack Album & Direct Music Box Player**
-  (Milestones 213, 225, 228 & 230 / Track E19R): hand-inked storybook Soundtrack Album modal
+- **Interactive 40-Track Soundtrack Album & Direct Music Box Player**
+  (Milestones 213, 225, 228, 230, 242 & 258 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
   (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox.css`, composed into
   `createJournalFieldOverlays` in `src/ui/journal-field-note.ts` and wired to
   `onSelectJukeboxTrack` / `onResetJukebox` through `src/ui/journal-options.ts`,
   `src/ui/journal.ts`, and `src/shell/shell-bindings.ts`, backed by pure
   `JUKEBOX_ALBUM` & `trackAlbumEntry` in `src/core/music.ts`) launched from the
-  lilac-cream `.journal-album-btn` (`"♫ OST · 35"`) pill in the `FIELD TREASURES`
+  lilac-cream `.journal-album-btn` (`"♫ OST · 40"`) pill in the `FIELD TREASURES`
   modal header (leaving all 99 `ui-gallery` and 12 `soundtrack.spec` baselines
   pixel-identical). Renders a hand-inked `#47321f` inline SVG music-box emblem
   (zero `<text>` nodes), `"SOUNDTRACK ALBUM"` heading, live `aria-live="polite"`
-  count/now-playing pill (`"35 Themes"` / golden `"♪ Playing: <Title>"`),
+  count/now-playing pill (`"40 Themes"` / golden `"♪ Playing: <Title>"`),
   conditional `"Area Theme"` reset button (`.journal-album-reset`, shown while
   Jukebox override is active), circular 44×44 `×` close button, 6 category
-  filter pills (`All · 35`, `Town`, `Homes & Shops`, `Wilds`, `Festive`,
+  filter pills (`All · 40`, `Town`, `Homes & Shops`, `Wilds`, `Festive`,
   `Story & Battle` with `aria-pressed`) paired with two tactile `>= 44 px`-on-touch
   action pills — **`.journal-album-shuffle`** (`"↻ Shuffle"`, deterministically
   picking a non-repeating surprise track from the active category filter via
@@ -6178,7 +6208,7 @@ trunks keep its two exits.
   (`874×402`) while leaving non-touch desktop layouts unchanged (Milestone 241 /
   Track E19X), and a scrollable 2-column grid of
   `>= 44 px` die-cut track cards across both `1280x720` and `874x402` viewports
-  showing track number `01`–`35`, colored accent border, bold title, region tag,
+  showing track number `01`–`40`, colored accent border, bold title, region tag,
   1-line mood note, and golden `"♪ Playing"` badge on the active track. Clicking
   any track plays it live unducked through the real Web Audio Music Box
   synthesizer with subtle toggle foley, switching category filters plays

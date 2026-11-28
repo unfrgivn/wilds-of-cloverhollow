@@ -191,6 +191,11 @@ describe("Milestone 114: modular audio-recipes.ts extraction & audio.ts re-expor
     "flute-green": true,
     "flute-blue": true,
     "lasso-twirl": true,
+    "stinger-dawn": true,
+    "stinger-hood": true,
+    "stinger-party-join": true,
+    "stinger-seal-open": true,
+    "stinger-milo-reveal": true,
   };
 
   const allEffects: readonly CompanionAudioEffect[] = [

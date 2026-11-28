@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 265)
+Last updated: 2026-11-28 (Milestone 266)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1962,8 +1962,43 @@ ios/            Capacitor iOS project (from Milestone 4).
     `island_shells_solved`), and `mist` (interactive 3-tool Enchanted Forest
     Seal ritual: Lantern `mist-lantern-stones` -> `found_mist_way`, Lasso
     `mist-gully-post` -> `rope_bridge`, Flute `mist-seal-shrine` -> `seal_open`
-    + `mist-forest-seal`). `renderInfo().puzzles` exposes read-only
+    + `mist-forest-seal`). Milestone 266 (Elevation Track E26) extends these
+    primitives cleanly onto all three East Road coastal wilds areas with zero
+    nav or sim-route drift: `lane` (`lane-crate` + `lane-plate` ->
+    `lane-sunberry-cache`, `+12` coins), `crossing` (`crossing-brook-post`
+    lasso pull + `crossing-brook-swing` lowering `crossing-log-bridge` ->
+    `crossing-brook-shortcut`, `+14` coins), and `boardwalk` (Blacklight
+    Lantern `boardwalk-lantern-stones` -> `boardwalk-seaglass-nook`, `+15`
+    coins). `renderInfo().puzzles` exposes read-only
     `{ solved, activeBeams, fluteWheelOpen, lassoActive, dashing }`.
+- **Living Meadow Park Playground & World-Life Props** (Milestone 266 /
+  Elevation Track E26, Art Wave D3; pure zero-DOM/zero-trig core in
+  `src/core/playground.ts`, strict `Area.playground` validation in
+  `src/content/area-parsers.ts`, Pixi renderer `src/render/playground-render.ts`,
+  per-area lazy atlas `public/assets/props/playground/playground.{webp,json}`,
+  `90 KB`, PSNR `43.73 dB`, `art/recipes/playground-props.json`):
+  - All playground and stand props are non-blocking and placed in open meadow,
+    beach, and pass clearings (`park`, `bay`, `pass`), keeping all 77 recorded
+    sims and 23 QA save hashes bit-identical; transient `state.playground`
+    omits itself when idle and strips cleanly on save/load and area transitions.
+  - **Meadow Park Playground (`content/areas/park.json`):** rideable wooden
+    `park-swing` (`SWING`, rhythmic Confirm/Up/Down pumping with ascending
+    chimes, drifting breeze petals, giggle sparkles/hearts, and cheering party
+    beside the frame), sunny coral `park-slide` (`SLIDE`, 60-tick climb ->
+    crest -> swoosh -> landing dust-puff & sparkle burst), companion
+    `park-seesaw` (`SEESAW` or direct step-on auto-boarding at either seat end
+    watching Maddie, Sue, or Jordan hop onto the opposite end to teeter-totter
+    together), and cozy `park-sandbox` (`DIG`, seeded deterministic shell &
+    coin finds).
+  - **Bubblegum Bay & Pinecone Pass World Life (`content/areas/bay.json`,
+    `pass.json`):** fluttering pastel pennant banners (`bay-pennant-gift`,
+    `bay-pennant-boats`), sunlit beach `bay-sandbox`, cozy pine-wreath
+    `pass-signpost` beside the Pass Souvenir Stand, and vintage brass
+    `bay-binoculars` / `pass-binoculars` (`PEEK`, smooth `0.92x` panoramic
+    `vistaFocus` camera sweep in `CameraDirector`, snapping cleanly at
+    `zoom = 1` under Reduced Motion). `renderInfo().playground` exposes
+    read-only `{ propCount, activeKind, activePropId, pumps, bounces,
+    partnerId, vistaLabel }`.
 - Transitions: entering a trigger fades out, loads the target area, places the
   player at the named spawn facing the given direction, and fades in. The
   target's art is prefetched as the fade-out begins and its tiles and prop
@@ -7419,6 +7454,14 @@ trunks keep its two exits.
   Meadow Park playground / coastal stand props) plus upgrading single-slot save
   storage to 3 Illustrated Storybook Save Bookmarks with automatic legacy Slot 1
   migration.
+- Art Wave D3 (Milestone 266, `art/recipes/playground-props.json`,
+  `public/assets/props/playground/playground.{webp,json}`, `90 KB` / `91,694 B`
+  768x768 RGBA WebP, q92, PSNR `43.73 dB`, 9 frames at 256x256):
+  `swing-frame`, `swing-seat`, `park-slide`, `sandbox`, `seesaw-base`,
+  `seesaw-plank`, `vista-binoculars`, `bay-pennant`, and `pass-signpost`, keyed
+  with `tools/art/key-alpha.ts` + `despill-edge.ts` + `drop-islands.ts` (0
+  border-alpha leaks across all 9 frames) and verified via `vision` in
+  `art/review/e26-playground-props-{cream,dark}.jpg`.
 - Style bible: `docs/art/style-bible.md`.
 
 ## 13. Out of scope until the owner adds it

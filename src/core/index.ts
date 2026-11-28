@@ -41,6 +41,7 @@ export * from "./cutscene";
 export * from "./heart-to-hearts";
 export * from "./encore";
 export * from "./puzzles";
+export * from "./playground";
 export * from "./blessings";
 export * from "./decor";
 export * from "./garden";

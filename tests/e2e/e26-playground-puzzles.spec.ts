@@ -1,0 +1,240 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  longFlowTimeout, openHarness, readState, renderInfo, resetPaused, step,
+} from "./helpers";
+
+test.describe.configure({ timeout: longFlowTimeout });
+
+async function dismissBattleIfAny(page: Page): Promise<void> {
+  for (let i = 0; i < 60; i += 1) {
+    const cur = await readState(page);
+    if (cur.battle === null) return;
+    if (cur.battle.phase === "command") {
+      await page.keyboard.press("ArrowUp");
+      await step(page, 2);
+      await page.keyboard.press("z");
+      await step(page, 8);
+    } else {
+      await page.keyboard.press("z");
+      await step(page, 10);
+    }
+  }
+}
+
+async function crossDoor(page: Page): Promise<void> {
+  for (let count = 0; count < 60; count += 1) {
+    const state = await readState(page);
+    if (state.transition === null) return;
+    await step(page, 2);
+  }
+}
+
+async function walkTo(page: Page, tx: number, ty: number): Promise<void> {
+  for (let iter = 0; iter < 120; iter += 1) {
+    const state = await readState(page);
+    if (state.transition !== null) {
+      await crossDoor(page);
+      return;
+    }
+    if (state.battle !== null) {
+      await dismissBattleIfAny(page);
+      continue;
+    }
+    if (state.playground?.active !== undefined) return;
+    const dx = tx - state.player.x;
+    const dy = ty - state.player.y;
+    if (Math.abs(dx) <= 10 && Math.abs(dy) <= 10) return;
+
+    const keys: string[] = [];
+    if (Math.abs(dx) > 8) keys.push(dx > 0 ? "ArrowRight" : "ArrowLeft");
+    if (Math.abs(dy) > 8) keys.push(dy > 0 ? "ArrowDown" : "ArrowUp");
+    const dist = Math.max(Math.abs(dx), Math.abs(dy));
+    const ticks = Math.max(1, Math.min(18, Math.floor(dist / 4)));
+
+    for (const key of keys) await page.keyboard.down(key);
+    await step(page, ticks);
+    for (const key of keys) await page.keyboard.up(key);
+  }
+}
+
+async function walkWaypoints(
+  page: Page,
+  points: readonly [number, number][],
+): Promise<void> {
+  const startArea = (await readState(page)).area;
+  for (const [tx, ty] of points) {
+    await walkTo(page, tx, ty);
+    if ((await readState(page)).area !== startArea) return;
+  }
+}
+
+const captureReview = process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1";
+
+async function tapKey(page: Page, key: string, waitAfter = 2): Promise<void> {
+  await page.keyboard.down(key);
+  await step(page, 1);
+  await page.keyboard.up(key);
+  if (waitAfter > 0) await step(page, waitAfter);
+}
+
+test("@smoke Meadow Park playground: swing, companion seesaw, slide & sandbox", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openHarness(page);
+  await resetPaused(page, "park");
+
+  // 1. Walk with real arrow keys to the Meadow Park swing set at (675, 608).
+  await walkTo(page, 560, 760);
+  await walkTo(page, 675, 632);
+  const swingPrompt = (await renderInfo(page)).prompt;
+  expect(swingPrompt.visible).toBe(true);
+  expect(swingPrompt.label).toBe("SWING");
+
+  // Hop on with Z and pump higher rhythmically with Z and ArrowUp!
+  await tapKey(page, "z", 12);
+  expect((await renderInfo(page)).playground.activeKind).toBe("swing");
+  await tapKey(page, "z", 8);
+  await tapKey(page, "ArrowUp", 6);
+  const midSwing = await renderInfo(page);
+  expect(midSwing.playground.pumps).toBeGreaterThanOrEqual(2);
+  if (captureReview && testInfo.project.name === "chromium") {
+    await page.screenshot({
+      path: "art/review/e26-park-swing-1280.jpg",
+      type: "jpeg",
+      quality: 90,
+    });
+  }
+
+  // Dismount with X!
+  await tapKey(page, "x", 4);
+  expect((await renderInfo(page)).playground.activeKind).toBeNull();
+
+  // 2. Step directly onto the left end of the Meadow Park seesaw at (811, 558) to auto-board!
+  await walkTo(page, 774, 558);
+  await page.keyboard.down("ArrowRight");
+  await step(page, 18);
+  await page.keyboard.up("ArrowRight");
+  await step(page, 18);
+  const onSeesaw = await renderInfo(page);
+  expect(onSeesaw.playground.activeKind).toBe("seesaw");
+  expect(onSeesaw.playground.partnerId).toBeTruthy();
+  await tapKey(page, "z", 10);
+  expect((await renderInfo(page)).playground.bounces).toBeGreaterThanOrEqual(1);
+  if (captureReview && testInfo.project.name === "chromium") {
+    await page.screenshot({
+      path: "art/review/e26-park-seesaw-1280.jpg",
+      type: "jpeg",
+      quality: 90,
+    });
+  }
+  await tapKey(page, "x", 4);
+  expect((await renderInfo(page)).playground.activeKind).toBeNull();
+
+  // 3. Walk to the sunny coral park slide at (525, 738) and swoosh down!
+  await walkTo(page, 525, 762);
+  expect((await renderInfo(page)).prompt.label).toBe("SLIDE");
+  await tapKey(page, "z", 64);
+  expect((await renderInfo(page)).playground.activeKind).toBeNull();
+
+  // 4. Walk to the cozy Meadow Park sandbox at (664, 686) and dig for a shiny shell!
+  await walkTo(page, 664, 712);
+  const coinsBefore = (await readState(page)).coins;
+  expect((await renderInfo(page)).prompt.label).toBe("DIG");
+  await tapKey(page, "z", 40);
+  expect((await readState(page)).coins).toBeGreaterThan(coinsBefore);
+});
+
+test("Bubblegum Bay & Pinecone Pass diegetic stands, beach sandbox & vista binoculars", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openHarness(page);
+
+  // Bubblegum Bay: coastal pennant banners, beach sandbox dig & bay vista binoculars!
+  await resetPaused(page, "bay");
+  await walkTo(page, 822, 355);
+  expect((await renderInfo(page)).prompt.label).toBe("PEEK");
+  await tapKey(page, "z", 52);
+  const bayVista = await renderInfo(page);
+  expect(bayVista.playground.activeKind).toBe("binoculars");
+  expect(bayVista.playground.vistaLabel).toContain("Bubblegum Bay");
+  await tapKey(page, "x", 4);
+  expect((await renderInfo(page)).playground.activeKind).toBeNull();
+  await walkTo(page, 955, 565);
+  if (captureReview && testInfo.project.name === "chromium") {
+    await page.screenshot({
+      path: "art/review/e26-bay-world-life-1280.jpg",
+      type: "jpeg",
+      quality: 90,
+    });
+  }
+
+  // Pinecone Pass: pine-wreath souvenir signpost & brass vista binoculars!
+  await resetPaused(page, "pass");
+  await walkTo(page, 1344, 892);
+  expect((await renderInfo(page)).prompt.label).toBe("PEEK");
+  if (captureReview && testInfo.project.name === "chromium") {
+    await page.screenshot({
+      path: "art/review/e26-pass-souvenir-stand-1280.jpg",
+      type: "jpeg",
+      quality: 90,
+    });
+  }
+  await tapKey(page, "z", 52);
+  const passVista = await renderInfo(page);
+  expect(passVista.playground.activeKind).toBe("binoculars");
+  expect(passVista.playground.vistaLabel).toContain("Pinecone Lodge");
+  await tapKey(page, "x", 4);
+  expect((await renderInfo(page)).playground.activeKind).toBeNull();
+});
+
+test("@smoke East Road spatial micro-puzzles: Lane crate + plate with real arrow keys", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openHarness(page);
+  await resetPaused(page, "bay");
+
+  // Walk west from Bubblegum Bay across Boardwalk & Crossing into Sunberry Lane!
+  await walkWaypoints(page, [[20, 545]]);
+  expect((await readState(page)).area).toBe("boardwalk");
+  await walkWaypoints(page, [
+    [2050, 515], [1880, 440], [1560, 480], [1340, 610], [1100, 650],
+    [820, 530], [620, 460], [400, 260], [20, 210],
+  ]);
+  expect((await readState(page)).area).toBe("crossing");
+  await walkWaypoints(page, [
+    [1900, 580], [1580, 580], [1360, 520], [1050, 500], [600, 440], [20, 415],
+  ]);
+  expect((await readState(page)).area).toBe("lane");
+
+  // Walk to the west side of the weathered garden crate (1120, 840) and push onto (1240, 840)!
+  await walkTo(page, 1800, 600);
+  await walkTo(page, 1060, 600);
+  await walkTo(page, 1060, 840);
+  await walkTo(page, 1085, 840);
+  const coinsBefore = (await readState(page)).coins;
+
+  await page.keyboard.down("ArrowRight");
+  for (let i = 0; i < 65; i += 1) {
+    await step(page, 1);
+    const cur = await readState(page);
+    if (cur.puzzles?.["lane-sunberry-cache"] === true) break;
+  }
+  await step(page, 14);
+  await page.keyboard.up("ArrowRight");
+  await step(page, 4);
+
+  const afterLane = await readState(page);
+  expect(afterLane.puzzles?.["lane-sunberry-cache"]).toBe(true);
+  expect(afterLane.coins).toBe(coinsBefore + 12);
+  expect((await renderInfo(page)).puzzles.solved).toContain("lane-sunberry-cache");
+  if (captureReview && testInfo.project.name === "chromium") {
+    await page.screenshot({
+      path: "art/review/e26-lane-crate-puzzle-1280.jpg",
+      type: "jpeg",
+      quality: 90,
+    });
+  }
+});

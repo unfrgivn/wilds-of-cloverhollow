@@ -301,5 +301,34 @@
       "facing": "left"
     }
   },
-  "props": []
+  "props": [],
+  "puzzles": {
+    "pushables": [
+      {
+        "id": "lane-crate",
+        "kind": "crate",
+        "x": 1120,
+        "y": 840,
+        "radius": 20,
+        "lassoable": true
+      }
+    ],
+    "plates": [
+      {
+        "id": "lane-plate",
+        "x": 1240,
+        "y": 840,
+        "radius": 28
+      }
+    ],
+    "goals": [
+      {
+        "id": "lane-sunberry-cache",
+        "requirePlates": [
+          "lane-plate"
+        ],
+        "rewardCoins": 12
+      }
+    ]
+  }
 }

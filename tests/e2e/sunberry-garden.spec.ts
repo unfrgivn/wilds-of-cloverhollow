@@ -76,7 +76,7 @@ test(
         ),
       );
       await page.screenshot({
-        path: "art/review/m111-sunberry-garden.jpg",
+        path: "captures/e2e-review/m111-sunberry-garden.jpg",
         type: "jpeg",
         quality: 90,
       });

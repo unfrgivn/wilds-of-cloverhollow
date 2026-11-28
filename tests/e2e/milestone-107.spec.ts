@@ -103,7 +103,7 @@ test(
 
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/m106-battle-popup-1280.jpg",
+        path: "captures/e2e-review/m106-battle-popup-1280.jpg",
         type: "jpeg",
         quality: 90,
       });
@@ -204,7 +204,7 @@ test(
 
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       writeFileSync(
-        "art/review/m106-postcard-sample.jpg",
+        "captures/e2e-review/m106-postcard-sample.jpg",
         Buffer.from(pixelStats.jpegBase64, "base64"),
       );
     }
@@ -248,7 +248,7 @@ test(
 
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/m106-clubhouse-diorama-1280.jpg",
+        path: "captures/e2e-review/m106-clubhouse-diorama-1280.jpg",
         type: "jpeg",
         quality: 90,
       });

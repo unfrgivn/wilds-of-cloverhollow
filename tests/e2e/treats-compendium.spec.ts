@@ -34,7 +34,7 @@ async function captureReview(
   if (process.env.CLOVERHOLLOW_REVIEW_SHOTS !== "1" || testInfo.project.name !== "chromium")
     return;
   await page.screenshot({
-    path: `art/review/${name}.jpg`,
+    path: `captures/e2e-review/${name}.jpg`,
     type: "jpeg",
     quality: 90,
   });

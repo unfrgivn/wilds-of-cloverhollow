@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 279)
+Last updated: 2026-11-28 (Milestone 280)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -611,13 +611,26 @@ ios/            Capacitor iOS project (from Milestone 4).
   `generic/platform=iOS` unsigned. `just ios-device` signs it automatically
   with `DEVELOPMENT_TEAM=$CLOVERHOLLOW_TEAM_ID` (`-allowProvisioningUpdates`,
   device registration allowed), then installs and launches it with `xcrun
-  devicectl` on the first connected physical iPhone, or the one named by
+  devicectl` on the first connected physical iOS device, or the one named by
   `CLOVERHOLLOW_DEVICE`. The team id lives only in the gitignored `.env.ios`,
-  which `just` loads; `.env.ios.example` documents it. Missing team or phone
+  which `just` loads; `.env.ios.example` documents it. Missing team or device
   fails with a one-paragraph message.
   The shell is landscape-only on iPhone and iPad, uses full screen, hides the
   status bar, disables WebView scrolling and zoom, and uses `#f8edcf` as its
   background.
+- Harness device builds (`tools/ios/device.ts --harness`, Milestone 280):
+  `just ios-device-harness-build` builds the harness web bundle into
+  `dist-harness`, runs `tools/check-dist.ts --harness` (hook, gallery, QA save
+  library, and QA console present), syncs it with
+  `CLOVERHOLLOW_WEB_DIR=dist-harness`, and compiles the same Release app
+  unsigned. `just ios-device-harness` adds the personal-team signing, install,
+  and launch of `just ios-device`, so the QA save library (long-press the
+  title logo) and the live touch QA pill work on a physical iPhone or iPad.
+  Both modes share the production bundle id, so installing the harness
+  replaces a production install; rerun `just ios-device` to restore it. The
+  production tasks are unchanged. Because `just` exports `.env.ios` to every
+  recipe, both `*-build` tasks deliberately drop the team id and stay unsigned;
+  only the install tasks sign.
 - Touch controls are a temporary DOM sticker-style overlay. A floating stick
   uses a 56 CSS-pixel radius and 12% dead zone; confirm, cancel, and menu are
   cream outlined buttons with 20-pixel safe-area margins. Controls are shown
@@ -7520,7 +7533,9 @@ trunks keep its two exits.
     `reset` (and the `New Game (Clean Reset)` button in `Saves`) exits QA mode,
     clears stale transient runtime state, resets `cloverhollow-save`, reloads
     the fresh starting area, and closes the console. Nothing else the console
-    does autosaves or touches the player's slot.
+    does autosaves or touches the player's slot. On a physical iPhone or iPad,
+    `just ios-device-harness` installs the harness with this console and the
+    title long press (section 3.2.1).
 - Deliberately absent: arbitrary flag setting, teleporting, and eval. Fixtures
   and QA save packs are the labeled test-only shortcuts; teleporting, eval, and
   arbitrary flag setting remain absent, and the console's settable story
@@ -7591,6 +7606,11 @@ trunks keep its two exits.
   the new image. Chromium's are drawn on a Mac's GPU through Metal; one drawn
   by the software renderer differs at a few edge pixels and is redrawn (and
   viewed) like any other change.
+- Review screenshots (`CLOVERHOLLOW_REVIEW_SHOTS=1`, or a spec's own capture
+  switch) are written to `captures/e2e-review/`, which the `captures/` rule in
+  `.gitignore` covers; a run never writes into the curated, tracked
+  `art/review/`. Copy a capture into `art/review/` only when it is kept as
+  review evidence, after viewing it (section 12).
 - Fixtures (`content/fixtures/<name>.json`) contain `area`, `spawn`, an
   optional `seed`, an optional `party` (member ids, overriding the
   roster's `start` members; test-only), and optional declared boolean
@@ -7651,7 +7671,10 @@ trunks keep its two exits.
   images (`art/review/`) are committed with the work they review, as JPEG
   of a few MB at most: many are one-off composites, and an uncommitted
   folder of them was lost once (2026-10-18). Only the kit tool's mask dumps
-  (`art/review/kit/`) stay out.
+  (`art/review/kit/`) stay out. E2E review screenshots are generated into
+  `captures/e2e-review/` (ignored), and a kept one is copied into
+  `art/review/` and committed with its work; a test run never overwrites a
+  tracked review image.
 - Post-processing (ImageMagick): background key-out and despill, strip
   segmentation by connected components, trimming, one uniform scale per strip
   (never stretched), feet-baseline alignment, and atlas packing. Commands are

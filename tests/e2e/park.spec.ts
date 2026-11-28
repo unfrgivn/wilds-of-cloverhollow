@@ -78,7 +78,7 @@ test("the plaza's lower path leads to Meadow Park, and its exit path leads back"
   expect(info.cachedAreaTextures.some((url) => url.includes("park"))).toBe(true);
   if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
     await page.screenshot({
-      path: "art/review/m117-park-butterfly-shadows.jpg",
+      path: "captures/e2e-review/m117-park-butterfly-shadows.jpg",
       type: "jpeg",
       quality: 90,
     });

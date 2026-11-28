@@ -126,7 +126,7 @@ test(
 
   if (REVIEW_SHOTS) {
     await page.screenshot({
-      path: "art/review/e14-travel-bus-1280.jpg",
+      path: "captures/e2e-review/e14-travel-bus-1280.jpg",
       type: "jpeg",
       quality: 90,
     });
@@ -200,7 +200,7 @@ test(
 
   if (REVIEW_SHOTS) {
     await page.screenshot({
-      path: "art/review/e14-travel-boat-874.jpg",
+      path: "captures/e2e-review/e14-travel-boat-874.jpg",
       type: "jpeg",
       quality: 90,
     });
@@ -377,7 +377,7 @@ test(
 
     if (REVIEW_SHOTS) {
       await page.screenshot({
-        path: "art/review/e14-travel-summit-se-667.jpg",
+        path: "captures/e2e-review/e14-travel-summit-se-667.jpg",
         type: "jpeg",
         quality: 90,
       });

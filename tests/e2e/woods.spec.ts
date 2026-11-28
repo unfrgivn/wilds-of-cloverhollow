@@ -62,7 +62,7 @@ test('the recorded lantern replay reaches the clubhouse', async ({ page }, testI
   expect(state?.lantern).toBe(true);
   if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === '1' && testInfo.project.name === 'chromium') {
     await page.screenshot({
-      path: 'art/review/m117-woods-fireflies.jpg',
+      path: 'captures/e2e-review/m117-woods-fireflies.jpg',
       type: 'jpeg',
       quality: 90,
     });

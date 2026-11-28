@@ -128,7 +128,7 @@ async function captureReview(page: Page, testInfo: TestInfo, name: string): Prom
       ),
   );
   await page.screenshot({
-    path: `art/review/${name}.jpg`,
+    path: `captures/e2e-review/${name}.jpg`,
     type: "jpeg",
     quality: 90,
   });

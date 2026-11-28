@@ -74,7 +74,7 @@ test(
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.waitForTimeout(260);
       await page.screenshot({
-        path: "art/review/e1-dialogue-camera.jpg",
+        path: "captures/e2e-review/e1-dialogue-camera.jpg",
         type: "jpeg",
         quality: 90,
       });
@@ -141,7 +141,7 @@ test(
     expect((await renderInfo(page)).footstepPuffs).toBeGreaterThan(0);
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/e1-park-grass-footsteps.jpg",
+        path: "captures/e2e-review/e1-park-grass-footsteps.jpg",
         type: "jpeg",
         quality: 90,
       });
@@ -171,7 +171,7 @@ test(
     expect((await renderInfo(page)).footstepPuffs).toBeGreaterThan(0);
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/e1-pass-snow-sparkles.jpg",
+        path: "captures/e2e-review/e1-pass-snow-sparkles.jpg",
         type: "jpeg",
         quality: 90,
       });
@@ -201,7 +201,7 @@ test(
     expect((await renderInfo(page)).footstepPuffs).toBeGreaterThan(0);
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/e1-bay-ripples-sand.jpg",
+        path: "captures/e2e-review/e1-bay-ripples-sand.jpg",
         type: "jpeg",
         quality: 90,
       });

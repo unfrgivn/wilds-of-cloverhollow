@@ -191,7 +191,7 @@ test(
 
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/m90-battle-portraits.jpg",
+        path: "captures/e2e-review/m90-battle-portraits.jpg",
         type: "jpeg",
         quality: 90,
       });
@@ -273,7 +273,7 @@ test(
 
     if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" && testInfo.project.name === "chromium") {
       await page.screenshot({
-        path: "art/review/m90-golden-hour.jpg",
+        path: "captures/e2e-review/m90-golden-hour.jpg",
         type: "jpeg",
         quality: 90,
       });

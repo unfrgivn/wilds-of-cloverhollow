@@ -52,9 +52,9 @@ async function tapKey(page: Page, key: string): Promise<void> {
 
 async function captureReviewJpeg(page: Page, filename: string): Promise<void> {
   if (process.env.E11_CAPTURE_REVIEW !== "1") return;
-  mkdirSync("art/review", { recursive: true });
+  mkdirSync("captures/e2e-review", { recursive: true });
   await page.screenshot({
-    path: `art/review/${filename}`,
+    path: `captures/e2e-review/${filename}`,
     type: "jpeg",
     quality: 90,
   });

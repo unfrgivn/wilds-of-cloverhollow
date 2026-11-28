@@ -17,7 +17,7 @@ async function captureReview(
     return;
   }
   await page.screenshot({
-    path: `art/review/${name}.jpg`,
+    path: `captures/e2e-review/${name}.jpg`,
     type: "jpeg",
     quality: 90,
     animations: "disabled",

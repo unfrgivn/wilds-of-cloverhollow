@@ -33,7 +33,7 @@ async function captureReview(
 ): Promise<void> {
   if (process.env.CLOVERHOLLOW_REVIEW_SHOTS !== "1" || projectName !== "chromium") return;
   await page.screenshot({
-    path: `art/review/${filename}`,
+    path: `captures/e2e-review/${filename}`,
     type: "jpeg",
     quality: 90,
   });

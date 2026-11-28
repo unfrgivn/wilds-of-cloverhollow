@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 268)
+Last updated: 2026-11-28 (Milestone 269)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -195,7 +195,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/` stays `< 910` lines), `src/core/battle.ts` for the turn-based calm-down
   battle state machine and treat inventory mutations, re-exporting all public
   battle views, `src/core/cutscene.ts` for the pure 60 Hz deterministic cutscene and
-  stage choreography runner, and `src/core/sim-state.ts` for pure initial state
+  stage choreography runner (with pure actor, facing, movement, camera-target, effect,
+  temp-actor, tick-prep, and sprite-id helpers extracted into zero-cycle
+  `src/core/cutscene-actors.ts` in Milestone 269 / Track E19AI, re-exported identically
+  through `src/core/cutscene.ts` so `src/core/cutscene.ts` stays `< 600` lines and
+  every non-`types.ts` `.ts` file across `src/` stays `<= 900` lines), and `src/core/sim-state.ts` for pure initial state
   creation, interaction targeting, solid-area assembly, NPC facing, level-up
   events, and `stableHash`, extracted in Milestone 249 / Track E19AA to keep
   `src/core/sim.ts` `< 800` lines), all re-exported through `src/core/sim.ts`
@@ -512,7 +516,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   (button 0) snaps a framed Postcard (swallowing overworld confirm), `X`
   (button 2, via `gamepadPhotoButtons().grid` and
   `consumePhotoAction() === "grid"`, clearing taps, Milestone 249 / Track
-  E19AA) toggles the Rule-of-Thirds framing grid, `LB`/`RB`
+  E19AA) toggles the Rule-of-Thirds framing grid, `Y` (button 3, via
+  `gamepadPhotoButtons().frame` and `consumePhotoAction() === "frame"`,
+  swallowing `"menu"` and clearing taps so Journal never opens, Milestone 268 /
+  Track E19AI) cycles the 4 Storybook Postcard Stationery Frames forward (`+1`), `LB`/`RB`
   (buttons 4/5) step outdoor Cozy Weather skies backward/forward via
   `stepPhotoWeatherMode` without stepping Journal tabs (Milestone 220), and B
   (button 1) exits Photo Mode; while Battle Peek is open, gamepad B dismisses
@@ -2001,7 +2008,10 @@ ios/            Capacitor iOS project (from Milestone 4).
 - **Living Meadow Park Playground & World-Life Props** (Milestone 266 /
   Elevation Track E26, Art Wave D3; pure zero-DOM/zero-trig core in
   `src/core/playground.ts`, strict `Area.playground` validation in
-  `src/content/area-parsers.ts`, Pixi renderer `src/render/playground-render.ts`,
+  `src/content/area-parsers.ts`, Pixi renderer `src/render/playground-render.ts`
+  with Pixi-free/DOM-free actor-override, vista, and lookup math extracted into
+  `src/render/playground-math.ts` and re-exported identically in Milestone 268 /
+  Track E19AI so `src/render/playground-render.ts` stays `< 430` lines,
   per-area lazy atlas `public/assets/props/playground/playground.{webp,json}`,
   `90 KB`, PSNR `43.73 dB`, `art/recipes/playground-props.json`):
   - All playground and stand props are non-blocking and placed in open meadow,

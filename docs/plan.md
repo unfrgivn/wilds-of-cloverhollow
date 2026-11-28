@@ -11483,6 +11483,35 @@ every remaining dimension to ship-ready storybook craft:
 - Gates: `just check`, `just build` (every non-vendor chunk `< 360 kB`), 22/22
   Chromium & WebKit photo/touch/gamepad e2e, and 99/99 Chromium `ui-gallery`
   tests.
+
+## Milestone 269: Pure `src/core/cutscene-actors.ts` & Pixi-Free `src/render/playground-math.ts` Modular Splits + Global `<= 900`-Line `src/` Architecture Gate (Elevation Track E19AI) **Status:** ✅ Completed (2026-11-28)
+- Splits the last `> 900`-line non-`types.ts` source module and the tightest
+  `< 600`-line render module and restores `src/core/sim.ts` `< 800` lines with
+  zero behavioral changes, zero replay hash shifts across all 77 recorded + 9
+  headless sims, and zero resting visual baseline diffs:
+  - **Pure `src/core/cutscene-actors.ts` Extraction (`src/core/cutscene.ts`
+    `941 -> 573` lines):** Extracts pure cutscene actor, facing, movement,
+    camera-target, effect, temp-actor, tick-prep, and sprite-id helpers into
+    zero-cycle 100% pure `src/core/cutscene-actors.ts` (`378` lines) with
+    reference-identical (`===`) re-exports from `src/core/cutscene.ts`, bringing
+    every non-`types.ts` `.ts` file across all of `src/` strictly `<= 900`
+    lines.
+  - **Pixi-Free `src/render/playground-math.ts` Extraction
+    (`src/render/playground-render.ts` `589 -> 414` lines):** Extracts pure
+    Pixi-free/DOM-free playground actor-override, vista, diagnostic info, and
+    prop lookup helpers into `src/render/playground-math.ts` (`196` lines) with
+    reference-identical (`===`) re-exports from `src/render/playground-render.ts`.
+  - **Restored `src/core/sim.ts` `< 800`-Line Formatting (`811 -> 790` lines):**
+    Zero behavioral change, restoring green status for `milestone-249.test.ts`
+    and `e20-cutscene-direction.test.ts`.
+- Evidence: `tests/unit/milestone-269.test.ts` (reference-identical re-exports,
+  Pixi/DOM purity, and global `<= 900`-line `src/` gate).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-269`, `268`,
+  `249`, `174`, `140`, `198`, `244`, `259`, `e20-cutscene-direction`,
+  `e26-playground-east-puzzles`), `bun run sim` (all 77 recorded + 9 headless
+  sims with zero hash shifts), `qa:check`, `purity`, `lint`, `just build`
+  (every non-vendor chunk `< 360 kB`), and Chromium e2e (`cutscene`,
+  `e26-playground-puzzles`).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

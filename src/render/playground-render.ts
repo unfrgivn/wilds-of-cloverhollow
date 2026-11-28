@@ -1,60 +1,24 @@
 import { Assets, Container, Sprite, type Spritesheet } from "pixi.js";
 import {
-  binocularsVistaCamera,
-  seesawPose,
-  slideRiderPose,
-  smoothWave,
-  swingCheerSlots,
-  swingSeatPose,
-  type Area,
-  type Direction,
-  type PlaygroundPropDef,
-  type Point,
-  type SandboxFindKind,
-  type State,
-  type VistaCameraState,
+  slideRiderPose, smoothWave, swingSeatPose,
+  type Area, type PlaygroundPropDef, type State,
 } from "../core";
 import { makeShadowSprite } from "./battle-view";
+import {
+  PLAYGROUND_FIND_TINTS, PLAYGROUND_LEAF_TINTS, playgroundFrameName, playgroundPropScale,
+  playgroundRenderInfo, type PlaygroundRenderInfo,
+} from "./playground-math";
 import type { VfxTextures } from "./vfx-textures";
+
+export {
+  computePlaygroundEntityOverrides, playgroundRenderInfo, resolvePlaygroundVista,
+  type PlaygroundActorOverride, type PlaygroundEntityOverrides, type PlaygroundRenderInfo,
+} from "./playground-math";
 
 export const PLAYGROUND_ATLAS_ALIAS = "playground-props-sheet";
 export const PLAYGROUND_ATLAS_URL = "assets/props/playground/playground.json";
 
-export type PlaygroundRenderInfo = {
-  propCount: number;
-  activeKind: NonNullable<State["playground"]>["active"] extends infer A
-    ? A extends { kind: infer K } ? K | null : null
-    : null;
-  activePropId: string | null;
-  pumps: number;
-  bounces: number;
-  partnerId: string | null;
-  vistaLabel: string | null;
-};
-
-export type PlaygroundActorOverride = {
-  x: number;
-  y: number;
-  lift: number;
-  facing: Direction;
-  pose: "sit" | "cheer" | "walk";
-  rotation: number;
-  zIndex: number;
-};
-
-export type PlaygroundEntityOverrides = {
-  fae: PlaygroundActorOverride | null;
-  party: ReadonlyMap<string, PlaygroundActorOverride>;
-};
-
 const FX_POOL_SIZE = 24;
-const LEAF_TINTS: readonly number[] = [0x9fd98a, 0xffe484, 0xffb3a7, 0x9ad4e8];
-const FIND_TINTS: Readonly<Record<SandboxFindKind, number>> = {
-  "scallop-shell": 0xffb5c8,
-  "sea-glass-star": 0x8be2d8,
-  "sand-dollar": 0xffe07d,
-  "clover-pebble": 0xa6de94,
-};
 
 type MountedProp = {
   def: PlaygroundPropDef;
@@ -63,123 +27,6 @@ type MountedProp = {
   shadow: Sprite;
   glint: Sprite | null;
 };
-
-/** Computes pure Pixi-free actor render overrides for Fae & party during playground rides. */
-export function computePlaygroundEntityOverrides(
-  area: Area,
-  state: State,
-  reducedMotion: boolean,
-): PlaygroundEntityOverrides | null {
-  const active = state.playground?.active;
-  if (active === undefined || area.playground === undefined) return null;
-  const prop = area.playground.find((item) => item.id === active.propId);
-  if (prop === undefined) return null;
-
-  const party = new Map<string, PlaygroundActorOverride>();
-
-  if (active.kind === "swing") {
-    const pose = swingSeatPose(prop, reducedMotion ? 0 : active.tick, active.amplitude);
-    const fae: PlaygroundActorOverride = {
-      x: pose.seatX,
-      y: prop.y + 4,
-      lift: pose.lift + 14,
-      facing: "down",
-      pose: "sit",
-      rotation: reducedMotion ? 0 : pose.tiltNorm * 0.12,
-      zIndex: prop.y + 12,
-    };
-    const pumpAge = active.lastPumpTick >= 0 ? state.tick - active.lastPumpTick : 999;
-    const cheerHop = !reducedMotion && pumpAge >= 0 && pumpAge < 16
-      ? 4 * (pumpAge / 16) * (1 - pumpAge / 16) * 14
-      : 0;
-    for (const slot of swingCheerSlots(prop, state.party)) {
-      const member = state.party.find((item) => item.id === slot.id);
-      if (member === undefined) continue;
-      party.set(member.id, {
-        x: member.x,
-        y: member.y,
-        lift: cheerHop,
-        facing: slot.facing,
-        pose: "cheer",
-        rotation: 0,
-        zIndex: member.y,
-      });
-    }
-    return { fae, party };
-  }
-
-  if (active.kind === "slide") {
-    const pose = slideRiderPose(prop, active.tick, active.duration);
-    const fae: PlaygroundActorOverride = {
-      x: pose.x,
-      y: prop.y + 12,
-      lift: pose.lift,
-      facing: pose.phase === "land" ? "down" : "right",
-      pose: pose.pose,
-      rotation: !reducedMotion && pose.phase === "swoosh" ? 0.14 : 0,
-      zIndex: prop.y + 16,
-    };
-    return { fae, party };
-  }
-
-  if (active.kind === "seesaw") {
-    const pose = seesawPose(prop, active);
-    const faeFacing: Direction = active.faeSide === "left" ? "right" : "left";
-    const partnerFacing: Direction = active.faeSide === "left" ? "left" : "right";
-    const fae: PlaygroundActorOverride = {
-      x: pose.faeX,
-      y: pose.faeY,
-      lift: pose.faeLift,
-      facing: faeFacing,
-      pose: "sit",
-      rotation: reducedMotion ? 0 : pose.tilt * 0.08,
-      zIndex: prop.y + 14,
-    };
-    const partnerPresent = state.party.some((member) => member.id === active.partnerId);
-    if (partnerPresent) {
-      party.set(active.partnerId, {
-        x: pose.partnerX,
-        y: pose.partnerY,
-        lift: pose.partnerLift,
-        facing: partnerFacing,
-        pose: active.partnerId === "maddie" ? "cheer" : "sit",
-        rotation: reducedMotion ? 0 : pose.tilt * 0.08,
-        zIndex: prop.y + 14,
-      });
-    }
-    return { fae, party };
-  }
-
-  if (active.kind === "sandbox") {
-    const celebrating = active.tick >= 16;
-    const bounce = !reducedMotion && celebrating
-      ? Math.max(0, 4 * ((active.tick - 16) / 20) * (1 - (active.tick - 16) / 20) * 10)
-      : 0;
-    const fae: PlaygroundActorOverride = {
-      x: state.player.x,
-      y: state.player.y,
-      lift: bounce,
-      facing: state.facing,
-      pose: celebrating ? "cheer" : "sit",
-      rotation: 0,
-      zIndex: state.player.y,
-    };
-    return { fae, party };
-  }
-
-  return null;
-}
-
-/** Evaluates active binocular vista camera focus & zoom, or null when not peeking. */
-export function resolvePlaygroundVista(
-  state: State,
-  playerPos: Point,
-  reducedMotion: boolean,
-): VistaCameraState | null {
-  const active = state.playground?.active;
-  if (active === undefined || active.kind !== "binoculars") return null;
-  return binocularsVistaCamera(active, playerPos, reducedMotion);
-}
 
 /**
  * PixiJS 8 renderer for Art Wave D3 Meadow Park Playground & Coastal/Pass World Props:
@@ -287,12 +134,7 @@ export class PlaygroundRenderer {
         this.layers.depth.addChild(secondary);
       } else {
         primary.anchor.set(0.5, 0.94);
-        const scale =
-          def.kind === "slide" ? 0.72
-            : def.kind === "binoculars" ? 0.56
-              : def.kind === "pennant" ? 0.64
-                : 0.56;
-        primary.scale.set(scale);
+        primary.scale.set(playgroundPropScale(def.kind));
         primary.position.set(def.x, def.y);
         primary.zIndex = def.y;
         this.layers.depth.addChild(primary);
@@ -332,15 +174,7 @@ export class PlaygroundRenderer {
 
     for (const item of this.mounted) {
       const { def, primary, secondary, shadow, glint } = item;
-      const frameName =
-        def.kind === "swing" ? "swing-frame"
-          : def.kind === "slide" ? "park-slide"
-            : def.kind === "seesaw" ? "seesaw-base"
-              : def.kind === "sandbox" ? "sandbox"
-                : def.kind === "binoculars" ? "vista-binoculars"
-                  : def.kind === "pennant" ? "bay-pennant"
-                    : "pass-signpost";
-      const texture = sheet?.textures[frameName];
+      const texture = sheet?.textures[playgroundFrameName(def.kind)];
       const ok = texture !== undefined;
       primary.visible = ok;
       shadow.visible = ok && def.kind !== "sandbox";
@@ -479,7 +313,7 @@ export class PlaygroundRenderer {
             Math.max(0.45, Math.sin(cycle * Math.PI)) * (0.75 + 0.25 * active.amplitude);
           emit(
             this.vfx.petal, lx, ly, 1.0 + 0.25 * active.amplitude,
-            alpha, LEAF_TINTS[i % LEAF_TINTS.length] ?? 0x9fd98a, cycle * 3.6,
+            alpha, PLAYGROUND_LEAF_TINTS[i % PLAYGROUND_LEAF_TINTS.length] ?? 0x9fd98a, cycle * 3.6,
           );
         }
         // Pump giggle sparkles & cheering hearts flanking the swing!
@@ -532,7 +366,7 @@ export class PlaygroundRenderer {
           emit(this.vfx.sparkle, prop.x + 38, prop.y - 68 - u * 24, 0.38, (1 - u) * 0.88, 0xffe884);
         }
       } else if (active.kind === "sandbox") {
-        const tint = FIND_TINTS[active.find];
+        const tint = PLAYGROUND_FIND_TINTS[active.find];
         if (active.tick < 20) {
           const du = active.tick / 20;
           for (let i = 0; i < 4; i += 1) {
@@ -569,16 +403,7 @@ export class PlaygroundRenderer {
   }
 
   renderInfo(area: Area | undefined, state: State): PlaygroundRenderInfo {
-    const active = state.playground?.active;
-    return {
-      propCount: area?.playground?.length ?? 0,
-      activeKind: active?.kind ?? null,
-      activePropId: active?.propId ?? null,
-      pumps: active?.kind === "swing" ? active.pumps : 0,
-      bounces: active?.kind === "seesaw" ? active.bounces : 0,
-      partnerId: active?.kind === "seesaw" ? active.partnerId : null,
-      vistaLabel: active?.kind === "binoculars" ? active.vistaLabel : null,
-    };
+    return playgroundRenderInfo(area, state);
   }
 
   destroy(): void {

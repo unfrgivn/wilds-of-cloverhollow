@@ -11,6 +11,8 @@ import type {
   Wild,
   World,
 } from "./types";
+import { battleRewardCoins } from "./badges";
+import { activeBlessingEffects } from "./blessings";
 import {
   dualComboById,
   dualComboCalm,
@@ -685,6 +687,8 @@ export function applyMultiFoeReward(
   const stickers = rewards.newStickers.length === 0
     ? state.stickers
     : [...state.stickers, ...rewards.newStickers];
+  const coinsReward = battleRewardCoins(world, state, rewards.coins) +
+    activeBlessingEffects(world, state).jubileeCoinBonus;
   return {
     ...nextBase,
     ...(den === null
@@ -693,7 +697,7 @@ export function applyMultiFoeReward(
           wild: state.wild.map((item) =>
             item.den === den ? { ...item, mood: "calm" } : item),
         }),
-    coins: state.coins + rewards.coins,
+    coins: state.coins + coinsReward,
     xp: state.xp + rewards.xp,
     party: creditBattlePartyXp(world, state, battle.command, rewards.xp),
     calms: nextCalms,

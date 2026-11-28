@@ -1,3 +1,5 @@
+import type { BattleStatusId, FirstStrikeTool } from "../core";
+
 export type BattlePopupKind =
   | "normal"
   | "big"
@@ -31,19 +33,38 @@ export type BattlePopupSnapshot = {
   comboActive?: boolean;
   recovered?: boolean;
   bossPhase2?: boolean;
+  firstStrike?: FirstStrikeTool | null;
+  statusIds?: readonly BattleStatusId[];
+};
+
+const FIRST_STRIKE_POPUPS: Readonly<Record<FirstStrikeTool, BattlePopupSpec>> = {
+  lasso: { kind: "steady", text: "LASSO FIRST-STRIKE! ✦", side: "critter" },
+  lantern: { kind: "peek", text: "LANTERN FIRST-STRIKE! ✦", side: "critter" },
+  flute: { kind: "assist", text: "FLUTE FIRST-STRIKE! ♪", side: "fae" },
+};
+
+const STATUS_POPUPS: Readonly<Record<BattleStatusId, BattlePopupSpec>> = {
+  sleepy: { kind: "peek", text: "SLEEPY! ☾", side: "critter" },
+  tangled: { kind: "steady", text: "TANGLED! ✦", side: "critter" },
+  bubbled: { kind: "assist", text: "BUBBLED! ○", side: "fae" },
+  giddy: { kind: "fav", text: "GIDDY! ★", side: "fae" },
+  distracted: { kind: "steady", text: "DISTRACTED! ✦", side: "critter" },
 };
 
 /**
  * Pure diff helper comparing the previous and current live battle snapshots to
- * classify Paper-Mario die-cut popups. Returns an empty list on battle open,
- * close, critter switch, or tick rewind so static renders never spawn popups.
+ * classify Paper-Mario die-cut popups. Returns an empty list on normal battle
+ * open, close, critter switch, or tick rewind (except an overworld First-Strike
+ * banner on open) so static renders never spawn spurious popups.
  */
 export function classifyBattlePopup(
   prev: BattlePopupSnapshot | null,
   next: BattlePopupSnapshot | null,
 ): BattlePopupSpec[] {
-  if (prev === null || next === null) return [];
-  if (prev.battleKey !== next.battleKey) return [];
+  if (next === null) return [];
+  if (prev === null || prev.battleKey !== next.battleKey) {
+    return next.firstStrike != null ? [FIRST_STRIKE_POPUPS[next.firstStrike]] : [];
+  }
   if (prev.tick !== undefined && next.tick !== undefined && next.tick < prev.tick) {
     return [];
   }
@@ -97,6 +118,13 @@ export function classifyBattlePopup(
 
   if (!prev.bossPhase2 && next.bossPhase2 === true) {
     popups.push({ kind: "peek", text: "PHASE 2! ⚡", side: "critter" });
+  }
+
+  const prevStatuses = new Set(prev.statusIds ?? []);
+  for (const id of next.statusIds ?? []) {
+    if (!prevStatuses.has(id)) {
+      popups.push(STATUS_POPUPS[id]);
+    }
   }
 
   return popups;

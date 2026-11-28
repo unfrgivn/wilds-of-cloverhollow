@@ -1,4 +1,5 @@
 import type { ActionFrame, Battle, Critter, State, World } from "./types";
+import { badgeModifiers, grantBadge, purchaseBadge } from "./badges";
 import {
   activeTargetIndex,
   allFoesSoothed,
@@ -19,10 +20,14 @@ import {
   type TextSpeed,
 } from "./battle-view";
 import { activeBlessingEffects } from "./blessings";
+import { applyEconomyItemTag } from "./decor";
 import { encoreFeelingBonus, withEncoreTalkInk } from "./encore";
 import { runInk } from "./ink";
 import { battleParty } from "./party";
+import { nextRandom } from "./random";
 import { inkFacts } from "./roam";
+import { addSeed, isSeedId, purchaseSeed } from "./garden";
+import { applyBattleStatus, hasBattleStatus } from "./statuses";
 import { findSpecialtyTreat, fluteTierBonuses, lassoTierBonuses } from "./workbench";
 
 export function addTreat(state: State, id: string, delta = 1): State {
@@ -50,6 +55,60 @@ export function consumeTreat(state: State, id: string): State {
 export function purchaseTreat(state: State, id: string, price: number): State {
   if (price < 0 || state.coins < price) return state;
   return addTreat({ ...state, coins: state.coins - price }, id, 1);
+}
+
+// One snack for `price` coins, if Fae can pay (spec 7, a `buy:` line).
+export function purchaseSnack(state: State, price: number): State {
+  return price < 0 || state.coins < price
+    ? state
+    : { ...state, coins: state.coins - price, snacks: state.snacks + 1 };
+}
+
+// A line's item tags act as it's shown (spec 7): `buy: snack <price>`,
+// `buy-treat:`, `buy-badge:`, `buy-basket:`, `trade-fish:`, `buy-tickets:`,
+// `gift:` (snack, coins, treat, badge), `feed: snack`, and `trade: <prize>`.
+export function applyItemTags(world: World, state: State, tags: string[]): State {
+  let next = state;
+  for (const raw of tags) {
+    const tag = raw.trim();
+    const price = /^buy:\s*snack\s+(\d+)$/.exec(tag)?.[1];
+    if (price !== undefined) next = purchaseSnack(next, Number(price));
+    const treat = /^buy-treat:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+    if (treat?.[1] !== undefined && treat[2] !== undefined)
+      next = purchaseTreat(next, treat[1], Number(treat[2]));
+    const seedBuy = /^buy-seed:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+    if (seedBuy?.[1] !== undefined && seedBuy[2] !== undefined && isSeedId(seedBuy[1]))
+      next = purchaseSeed(world.garden, next, seedBuy[1], Number(seedBuy[2]));
+    const buyBadge = /^buy-badge:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+    if (buyBadge?.[1] !== undefined && buyBadge[2] !== undefined) {
+      const id = buyBadge[1];
+      const cost = Number(buyBadge[2]);
+      const spec = world.badges.badges.find((item) => item.id === id);
+      if (spec?.unlock.kind === "shop" && spec.unlock.price === cost) {
+        next = purchaseBadge(world, next, id);
+      }
+    }
+    next = applyEconomyItemTag(world, next, tag);
+    const gift = /^gift:\s*(snack|coins)\s+(\d+)$/.exec(tag);
+    if (gift?.[1] === "snack") next = { ...next, snacks: next.snacks + Number(gift[2]) };
+    if (gift?.[1] === "coins") next = { ...next, coins: next.coins + Number(gift[2]) };
+    const giftTreat = /^gift:\s*treat\s+([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+    if (giftTreat?.[1] !== undefined && giftTreat[2] !== undefined)
+      next = addTreat(next, giftTreat[1], Number(giftTreat[2]));
+    const giftSeed = /^gift:\s*seed\s+([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+    if (giftSeed?.[1] !== undefined && giftSeed[2] !== undefined && isSeedId(giftSeed[1]))
+      next = addSeed(next, giftSeed[1], Number(giftSeed[2]));
+    const giftBadge = /^gift:\s*badge\s+([a-z][a-z0-9-]*)$/.exec(tag);
+    if (giftBadge?.[1] !== undefined) next = grantBadge(world, next, giftBadge[1]);
+    const fed = /^feed:\s*snack\s+(\d+)$/.exec(tag)?.[1];
+    if (fed !== undefined) next = { ...next, snacks: Math.max(0, next.snacks - Number(fed)) };
+    const trade = /^trade:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+    const prize = trade?.[1];
+    const tickets = Number(trade?.[2]);
+    if (prize !== undefined && next.tickets >= tickets && !next.prizes.includes(prize))
+      next = { ...next, tickets: next.tickets - tickets, prizes: [...next.prizes, prize] };
+  }
+  return next;
 }
 
 export function battleMessage(
@@ -84,10 +143,27 @@ export function applyPlainSnack(
   answered: boolean,
   windUp: Battle["windUp"],
 ): State {
-  const message = battleMessage(battle, critter.lines.snack, "result");
+  const mods = badgeModifiers(world, state);
+  let afterState = nextBase;
+  let savedSnack = false;
+  if (mods.treatSaverChance > 0) {
+    const [roll, rolled] = nextRandom(afterState);
+    afterState = rolled;
+    if (roll < mods.treatSaverChance) savedSnack = true;
+  }
+  const baseFeeling = encoreFeelingBonus(world, battle);
+  const feelingGain = answered
+    ? hasBattleStatus(battle.statuses, "giddy")
+      ? baseFeeling * 2
+      : baseFeeling
+    : 0;
+  const line = savedSnack
+    ? `${critter.lines.snack} (Treat Saver kept it!)`
+    : critter.lines.snack;
+  const message = battleMessage(battle, line, "result");
   const calm = Math.min(
     calmLimit(critter),
-    battle.calm + critter.commands.snack.calm + (answered ? encoreFeelingBonus(world, battle) : 0),
+    battle.calm + critter.commands.snack.calm + mods.snackExtraCalm + feelingGain,
   );
   const healBonus = activeBlessingEffects(world, state).snackHealBonus;
   const updated: Battle = {
@@ -97,13 +173,13 @@ export function applyPlainSnack(
     rest: restTurn(battle.rest),
     energy: Math.min(
       battleEnergyMax(world, battle, critter),
-      battle.energy + critter.commands.snack.energy + healBonus,
+      battle.energy + critter.commands.snack.energy + healBonus + mods.snackExtraEnergy,
     ),
     calm,
   };
   return {
-    ...nextBase,
-    snacks: state.snacks - 1,
+    ...afterState,
+    snacks: savedSnack ? state.snacks : state.snacks - 1,
     battle: battle.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }),
   };
 }
@@ -139,11 +215,26 @@ export function stepTreatMenu(
     return applyPlainSnack(world, state, nextBase, closed, critter, answered, windUp);
   const treat = findSpecialtyTreat(world, picked.id);
   if (treat === undefined) return { ...nextBase, battle: closed };
+  const mods = badgeModifiers(world, state);
+  let afterState = nextBase;
+  let savedTreat = false;
+  if (mods.treatSaverChance > 0) {
+    const [roll, rolled] = nextRandom(afterState);
+    afterState = rolled;
+    if (roll < mods.treatSaverChance) savedTreat = true;
+  }
   const isFav = treat.favourites.includes(critter.species);
-  const calmGain = (isFav ? treat.favouriteCalm : treat.calm) +
-    (answered ? encoreFeelingBonus(world, closed) : 0);
+  const baseFeeling = encoreFeelingBonus(world, closed);
+  const feelingGain = answered
+    ? hasBattleStatus(closed.statuses, "giddy")
+      ? baseFeeling * 2
+      : baseFeeling
+    : 0;
+  const calmGain = (isFav ? treat.favouriteCalm : treat.calm) + mods.snackExtraCalm + feelingGain;
   const calm = Math.min(calmLimit(critter), closed.calm + calmGain);
-  const message = battleMessage(closed, isFav ? treat.favouriteLine : treat.useLine, "result");
+  const baseLine = isFav ? treat.favouriteLine : treat.useLine;
+  const line = savedTreat ? `${baseLine} (Treat Saver kept it!)` : baseLine;
+  const message = battleMessage(closed, line, "result");
   const healBonus = activeBlessingEffects(world, state).snackHealBonus;
   const sparkleGain = treat.sparkleBonus ?? 0;
   const nextSparkle = sparkleGain > 0
@@ -155,13 +246,14 @@ export function stepTreatMenu(
     windUp,
     rest: restTurn(closed.rest),
     energy: Math.min(
-      battleEnergyMax(world, closed, critter), closed.energy + treat.energy + healBonus,
+      battleEnergyMax(world, closed, critter),
+      closed.energy + treat.energy + healBonus + mods.snackExtraEnergy,
     ),
     calm,
     ...(nextSparkle !== undefined ? { sparkle: nextSparkle } : {}),
   };
   return {
-    ...consumeTreat(nextBase, treat.id),
+    ...(savedTreat ? afterState : consumeTreat(afterState, treat.id)),
     battle: closed.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }),
   };
 }
@@ -245,9 +337,10 @@ export function stepLassoAssist(
 ): State {
   const assist = world.battle.lassoAssist;
   const lassoBonus = lassoTierBonuses(state);
+  const mods = badgeModifiers(world, state);
   const nextCalm = Math.min(
     calmLimit(critter),
-    next.calm + assist.calm + lassoBonus.battleCalmBonus,
+    next.calm + assist.calm + lassoBonus.battleCalmBonus + mods.lassoExtraCalm,
   );
   const nextSparkle = lassoBonus.battleSparkleBonus > 0
     ? Math.min(
@@ -256,6 +349,10 @@ export function stepLassoAssist(
       )
     : next.sparkle;
   const sparklePatch = nextSparkle === undefined ? {} : { sparkle: nextSparkle };
+  const lassoStatuses = mods.lassoAppliesTangled
+    ? applyBattleStatus(next.statuses, "tangled", 2)
+    : next.statuses;
+  const statusPatch = lassoStatuses === undefined ? {} : { statuses: lassoStatuses };
   const going = next.windUp;
   const popIndex = going?.popped.findIndex((popped) => !popped) ?? -1;
   const finishLasso = (base: State, raw: Battle, line: string): State => {
@@ -283,13 +380,15 @@ export function stepLassoAssist(
     };
     return finishLasso(
       nextBase,
-      { ...next, calm: nextCalm, windUp, lassoUsed: true, ...sparklePatch },
+      { ...next, ...statusPatch, calm: nextCalm, windUp, lassoUsed: true, ...sparklePatch },
       assist.lines.windUp,
     );
   }
   return finishLasso(
     { ...nextBase, coins: state.coins + assist.coins },
-    { ...next, calm: nextCalm, lassoUsed: true, lassoSteady: true, ...sparklePatch },
+    {
+      ...next, ...statusPatch, calm: nextCalm, lassoUsed: true, lassoSteady: true, ...sparklePatch,
+    },
     assist.lines.snag,
   );
 }

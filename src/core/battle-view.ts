@@ -2,6 +2,7 @@ import type {
   Battle,
   BattleFoeView,
   BattleView,
+  CheckSpec,
   Critter,
   FeelingId,
   FluteAssistKind,
@@ -11,19 +12,43 @@ import type {
   World,
 } from "./types";
 import {
+  badgeModifiers,
+  equippedBadgeIds,
+  type BadgeModifiers,
+} from "./badges";
+import {
   activeTargetIndex,
+  applySkillToFoes,
   battleEnergyMax,
   battleFoes,
   commandTargetScope,
+  resolveDualComboCheck,
+  syncBattleTarget,
 } from "./battle-formations";
+import {
+  activeBlessingEffects,
+  applyBlessingCheckSpec,
+  applyCalmSparkleBonus,
+} from "./blessings";
 import { bossPhase2View, resolveEnemyIntent } from "./boss-ai";
 import { checkHint, viewCheck } from "./checks";
 import { availableDualCombos, dualComboById, isDualComboCommand } from "./combos";
-import { encoreFeelingBonus, hasEncoreModifier } from "./encore";
+import { applyEncoreCheckSpec, encoreFeelingBonus, hasEncoreModifier } from "./encore";
 import { answers, bubbleAnswered } from "./feelings";
 import type { runInk } from "./ink";
 import { calmExperience, levelForXp, statsForCommand } from "./levels";
 import { battleParty } from "./party";
+import { nextRandom } from "./random";
+import {
+  DISTRACTED_WINDOW_BONUS,
+  TANGLED_DEFENSE_WINDOW_BONUS,
+  activeBattleStatuses,
+  applyBattleStatus,
+  hasBattleStatus,
+  removeBattleStatus,
+  widenCheckSpec,
+  type BattleStatuses,
+} from "./statuses";
 
 export type TextSpeed = "cozy" | "brisk" | "instant";
 
@@ -82,6 +107,166 @@ export function restTurn(rest: Battle["rest"]): Battle["rest"] {
   );
 }
 
+export function battleMessage(
+  battle: Battle,
+  text: string,
+  phase: Battle["phase"],
+): Battle {
+  return { ...battle, phase, message: text, revealed: 0, phaseTicks: 0 };
+}
+
+export function resolveCritterCheck(
+  world: World,
+  state: State,
+  nextBase: State,
+  next: Battle,
+  ended: Battle,
+  critter: Critter,
+  result: Grade,
+): State {
+  const mods = badgeModifiers(world, state);
+  const sparkleBonus = activeBlessingEffects(world, state).calmSparkleBonus;
+  if (isDualComboCommand(next.command)) {
+    const combo = dualComboById(next.command);
+    if (combo !== null) {
+      return resolveDualComboCheck(world, state, nextBase, ended, critter, combo, result);
+    }
+  }
+  if (next.command === "together") {
+    const rawCalm = applyCalmSparkleBonus(togetherCalm(world, state, result), sparkleBonus);
+    const boosted = mods.togetherCalmMultiplier !== 1
+      ? Math.round(rawCalm * mods.togetherCalmMultiplier)
+      : rawCalm;
+    const statuses = mods.friendshipGiddy
+      ? applyBattleStatus(next.statuses, "giddy", 2)
+      : next.statuses;
+    const { statuses: _oldStatuses, ...cleanEnded } = ended;
+    if (cleanEnded.foes !== undefined) {
+      const targetIdx = activeTargetIndex(cleanEnded, cleanEnded.foes);
+      const applied = applySkillToFoes(
+        world, cleanEnded.foes, targetIdx, "together", boosted, result,
+      );
+      const synced = syncBattleTarget(
+        { ...cleanEnded, ...(statuses === undefined ? {} : { statuses }) },
+        applied.foes,
+        targetIdx,
+        false,
+      );
+      return {
+        ...nextBase,
+        battle: battleMessage(
+          { ...synced, lastGrade: result },
+          world.battle.together.lines[result],
+          "result",
+        ),
+      };
+    }
+    const calm = Math.min(calmLimit(critter), next.calm + boosted);
+    return {
+      ...nextBase,
+      battle: battleMessage(
+        {
+          ...cleanEnded,
+          ...(statuses === undefined ? {} : { statuses }),
+          calm,
+          lastGrade: result,
+        },
+        world.battle.together.lines[result],
+        "result",
+      ),
+    };
+  }
+  const command = critterSideCommand(critter, next.command);
+  const owner = next.command === null ? undefined : state.party.find((member) =>
+    world.party[member.id]?.command?.id === next.command);
+  const actorStats = statsForCommand(
+    world.levels,
+    next.command ?? "soothe",
+    levelForXp(world.levels, owner?.xp ?? state.xp),
+  );
+  const bonus = result === "great"
+    ? command.numbers.great
+    : result === "good"
+      ? command.numbers.good
+      : 0;
+  const resolved = result === "miss"
+    ? { answered: false, windUp: next.windUp }
+    : answerFeeling(world, next, next.command ?? "soothe");
+  const baseFeeling = encoreFeelingBonus(world, next);
+  const feelingGain = resolved.answered
+    ? hasBattleStatus(next.statuses, "giddy")
+      ? baseFeeling * 2
+      : baseFeeling
+    : 0;
+  const isFriend = next.command !== null && next.command !== "soothe";
+  const buddyBonus = isFriend && result !== "miss" ? mods.buddyExtraCalm : 0;
+  const rawCalmGain = (next.command === "soothe" || next.command === null
+    ? actorStats.power : command.numbers.calm) +
+    (bonus > 0 ? actorStats.magic : 0) +
+    feelingGain + buddyBonus;
+  const primaryGain = result === "miss"
+    ? 0
+    : applyCalmSparkleBonus(rawCalmGain, sparkleBonus);
+  const { statuses, state: afterStatus } = applyCritterCommandStatuses(
+    next.command, result, resolved.answered, mods, next.statuses, nextBase,
+  );
+  const { sparkle, greatStreak } = resolveEncoreSparkle(
+    world, state, next, result, mods.encoreRibbon,
+  );
+  const {
+    sparkle: _oldSparkle, statuses: _oldStatuses, greatStreak: _oldStreak, ...cleanEnded
+  } = ended;
+  const extras = {
+    ...(sparkle === undefined ? {} : { sparkle }),
+    ...(statuses === undefined ? {} : { statuses }),
+    ...(greatStreak === undefined ? {} : { greatStreak }),
+  };
+  if (cleanEnded.foes !== undefined) {
+    const targetIdx = activeTargetIndex(cleanEnded, cleanEnded.foes);
+    const withWindUp = cleanEnded.foes.map((foe, idx) =>
+      idx === targetIdx ? { ...foe, windUp: resolved.windUp } : foe);
+    const applied = applySkillToFoes(
+      world,
+      withWindUp,
+      targetIdx,
+      next.command ?? "soothe",
+      primaryGain,
+      result,
+    );
+    const synced = syncBattleTarget(
+      { ...cleanEnded, ...extras },
+      applied.foes,
+      targetIdx,
+      false,
+    );
+    return {
+      ...afterStatus,
+      battle: battleMessage(
+        { ...synced, answered: resolved.answered, lastGrade: result },
+        command.lines[result],
+        "result",
+      ),
+    };
+  }
+  const calm = result === "miss"
+    ? next.calm
+    : Math.min(calmLimit(critter), next.calm + primaryGain);
+  return {
+    ...afterStatus,
+    battle: battleMessage(
+      {
+        ...cleanEnded,
+        ...extras,
+        answered: resolved.answered,
+        windUp: resolved.windUp,
+        calm,
+        lastGrade: result,
+      },
+      command.lines[result],
+      "result",
+    ),
+  };
+}
 export function inTalkMode(battle: Battle, critter: Critter): boolean {
   return battle.talkMode === true ||
     (battle.talk !== undefined && battle.talk !== null) ||
@@ -135,6 +320,129 @@ export function nextSparkle(
     return current > 0 ? current : undefined;
   const charged = Math.min(world.battle.together.chargeMax, current + 1);
   return charged > 0 ? charged : undefined;
+}
+
+export function widenBattleCheck(
+  world: World,
+  state: State,
+  battle: Battle,
+  baseSpec: CheckSpec,
+  gentleTiming: boolean,
+  onDefense: boolean,
+): CheckSpec {
+  const encoreSpec = applyEncoreCheckSpec(baseSpec, battle.encore?.modifiers ?? [], gentleTiming);
+  const blessed = applyBlessingCheckSpec(encoreSpec, activeBlessingEffects(world, state));
+  const mods = badgeModifiers(world, state);
+  const distracted = hasBattleStatus(battle.statuses, "distracted")
+    ? DISTRACTED_WINDOW_BONUS
+    : 0;
+  const tangled = onDefense && hasBattleStatus(battle.statuses, "tangled")
+    ? TANGLED_DEFENSE_WINDOW_BONUS
+    : 0;
+  const greatBonus = mods.greatWindowBonus + distracted + tangled;
+  const goodBonus = mods.goodWindowBonus + distracted + tangled;
+  return greatBonus > 0 || goodBonus > 0
+    ? widenCheckSpec(blessed, greatBonus, goodBonus)
+    : blessed;
+}
+
+export function resolveEncoreSparkle(
+  world: World,
+  state: State,
+  battle: Battle,
+  result: Grade,
+  encoreRibbon: boolean,
+): { sparkle: number | undefined; greatStreak: number | undefined } {
+  let sparkle = nextSparkle(world, state, battle, result, false);
+  if (!encoreRibbon) return { sparkle, greatStreak: undefined };
+  if (result !== "great") return { sparkle, greatStreak: undefined };
+  const streak = (battle.greatStreak ?? 0) + 1;
+  if (streak >= 2) {
+    if (battleParty(world, state.party).length >= 2) {
+      const boosted = Math.min(world.battle.together.chargeMax, (sparkle ?? 0) + 1);
+      sparkle = boosted > 0 ? boosted : undefined;
+    }
+    return { sparkle, greatStreak: undefined };
+  }
+  return { sparkle, greatStreak: streak };
+}
+
+export function applyCritterCommandStatuses(
+  commandId: string | null,
+  result: Grade,
+  answered: boolean,
+  mods: BadgeModifiers,
+  initial: BattleStatuses | undefined,
+  state: State,
+): { statuses: BattleStatuses | undefined; state: State } {
+  let statuses = initial;
+  let nextState = state;
+  if (mods.buddyGreatStatuses && result === "great") {
+    if (commandId === "cast") statuses = applyBattleStatus(statuses, "bubbled", 2);
+    else if (commandId === "play") statuses = applyBattleStatus(statuses, "giddy", 2);
+    else if (commandId === "juggle") statuses = applyBattleStatus(statuses, "distracted", 2);
+  }
+  if (mods.sueCastBubbles && commandId === "cast" && (result === "great" || result === "good")) {
+    statuses = applyBattleStatus(statuses, "bubbled", 2);
+  }
+  if (mods.friendshipGiddy && answered && result === "great") {
+    statuses = applyBattleStatus(statuses, "giddy", 2);
+  }
+  if (mods.lullabyBell && (commandId === "soothe" || commandId === null)) {
+    if (result === "great") {
+      statuses = applyBattleStatus(statuses, "sleepy", 2);
+    } else if (result === "good") {
+      const [roll, rolled] = nextRandom(nextState);
+      nextState = rolled;
+      if (roll < 0.5) statuses = applyBattleStatus(statuses, "sleepy", 2);
+    }
+  }
+  return { statuses, state: nextState };
+}
+
+export function resolveBurstDefense(
+  world: World,
+  state: State,
+  battle: Battle,
+  critter: Critter,
+  baseDamage: number,
+  result: Grade,
+): {
+  damage: number;
+  calm: number;
+  statuses: BattleStatuses | undefined;
+  sparkle: number | undefined;
+  greatStreak: number | undefined;
+  softened: boolean;
+  message: string;
+} {
+  const soften = battle.burstSoften ?? 0;
+  const softened = baseDamage > 0 && soften > 0;
+  let damage = softened ? Math.max(0, baseDamage - soften) : baseDamage;
+  let statuses = battle.statuses;
+  if (damage > 0 && hasBattleStatus(statuses, "sleepy")) {
+    damage = Math.max(0, damage - 1);
+  }
+  if (damage > 0 && hasBattleStatus(statuses, "bubbled")) {
+    damage = Math.max(0, damage - 1);
+    statuses = removeBattleStatus(statuses, "bubbled");
+  }
+  const mods = badgeModifiers(world, state);
+  const counterCalm = result === "great" && mods.counterBellCalm > 0 ? mods.counterBellCalm : 0;
+  const calm = counterCalm > 0
+    ? Math.min(calmLimit(critter), battle.calm + counterCalm)
+    : battle.calm;
+  const message = counterCalm > 0
+    ? `${critter.lines.burstResult[result]} Counter Bell chimes for +${counterCalm} Calm!`
+    : critter.lines.burstResult[result];
+  const { sparkle, greatStreak } = resolveEncoreSparkle(
+    world,
+    state,
+    battle,
+    result,
+    mods.encoreRibbon,
+  );
+  return { damage, calm, statuses, sparkle, greatStreak, softened, message };
 }
 
 export function togetherCalm(world: World, state: State, result: Grade): number {
@@ -576,5 +884,8 @@ export function battleView(world: World, state: State): BattleView | null {
     formationId: battle.formationId ?? null,
     intent,
     bossPhase2,
+    firstStrike: battle.firstStrike ?? null,
+    statuses: activeBattleStatuses(battle.statuses),
+    activeBadges: equippedBadgeIds(world, state),
   };
 }

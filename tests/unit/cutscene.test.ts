@@ -927,7 +927,7 @@ describe("cutscene save-safety and autosaveNeeded", () => {
       typeof parsedJson === "object" &&
         parsedJson !== null &&
         "version" in parsedJson &&
-        parsedJson.version === 10,
+        parsedJson.version === 11,
     ).toBe(true);
 
     const restored = parseSave(serialized, fresh);

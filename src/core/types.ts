@@ -8,6 +8,8 @@ import type {
   EncoreRecord,
 } from "./encore";
 import type { GardenContent, GardenState, ToolTiers } from "./garden";
+import type { BadgeCatalogue } from "./badges";
+import type { BattleStatusEntry, BattleStatuses } from "./statuses";
 import type { MoleHole } from "./mole";
 import type { AreaPuzzles, AreaPuzzleState } from "./puzzles";
 import type { TacoTopping } from "./taco";
@@ -522,6 +524,7 @@ export type World = {
   cutscenes: Record<string, CutsceneScript>;
   encore?: EncoreContent;
   garden: GardenContent;
+  badges: BadgeCatalogue;
 };
 export type TreatBasket = {
   id: string;
@@ -1340,6 +1343,9 @@ export type Battle = {
   formationId?: string;
   signatureBurst?: CheckSpec;
   bigSignatureBurst?: CheckSpec;
+  firstStrike?: FirstStrikeTool;
+  statuses?: BattleStatuses;
+  greatStreak?: number;
 };
 export type BattleCheckView =
   | { kind: "ring"; side: CheckSide; progress: number; target: number }
@@ -1511,6 +1517,9 @@ export type BattleView = {
   formationId?: string | null;
   intent?: EnemyIntentView | null;
   bossPhase2?: BossPhase2View | null;
+  firstStrike: FirstStrikeTool | null;
+  statuses: BattleStatusEntry[];
+  activeBadges: string[];
 };
 // `party` overrides who starts in the party (test fixtures); the default is
 // every roster member with `start: true`, in roster order.
@@ -1592,6 +1601,8 @@ export type State = {
   garden?: GardenState;
   toolTiers?: ToolTiers;
   seedPouch?: Record<string, number>;
+  badges?: string[];
+  equippedBadges?: string[];
   finale: "morning" | "credits" | null;
   backLink?: { area: string; direction: Direction };
   cutscene?: CutsceneState;
@@ -1637,6 +1648,8 @@ export type Wild = {
 };
 // Who got the jump on a recurring critter as it met Fae (Milestone 51).
 export type FirstTouch = "surprised" | "caught" | "even";
+// Overworld tool used to open a battle before contact (E6).
+export type FirstStrikeTool = "lasso" | "lantern" | "flute";
 // A recurring critter's mark over its head (Milestone 51): "?" while it
 // hasn't noticed Fae in its sight, "!" just after it has.
 export type WildMark = { key: string; kind: string; point: Point; mark: "?" | "!" };

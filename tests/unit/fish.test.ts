@@ -237,12 +237,12 @@ describe("Bubblegum Bay fishing core", () => {
     expect(wait.arcade).toBeNull();
   });
 
-  it("preserves caughtFish across save round-trip (version 10) and loads old saves", () => {
+  it("preserves caughtFish across save round-trip (version 11) and loads old saves", () => {
     const template = createState(world, fixture);
     const saved: State = { ...template, caughtFish: { minnow: 2, starfish: 1 } };
     const encoded = serializeSave(saved);
     const parsedJson: unknown = JSON.parse(encoded);
-    expect(parsedJson).toMatchObject({ version: 10 });
+    expect(parsedJson).toMatchObject({ version: 11 });
     const loaded = parseSave(encoded, template);
     expect(loaded?.caughtFish).toEqual({ minnow: 2, starfish: 1 });
     expect(fishCatalogSummary(world, saved)).toEqual({ caught: 2, total: 6, trophy: true });

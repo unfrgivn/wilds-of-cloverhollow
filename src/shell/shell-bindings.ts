@@ -1,5 +1,7 @@
 import { Rectangle, type Application } from "pixi.js";
-import type { JukeboxTrack, Point, State, TextSpeed, World } from "../core";
+import {
+  purchaseBadge, toggleBadge, type JukeboxTrack, type Point, type State, type TextSpeed, type World,
+} from "../core";
 import {
   stepPhotoWeatherMode,
   weatherBiomeForArea,
@@ -65,6 +67,7 @@ export type ShellUiBindingDeps = {
   sound: AudioController;
   gameSettings: GameSettingsController;
   getState: () => State;
+  applyBadgeState?: (next: State) => void;
   getJukeboxTrack: () => JukeboxTrack | null;
   setJukeboxTrack: (track: JukeboxTrack | null) => void;
   isTitleOrQaOpen: () => boolean;
@@ -130,6 +133,25 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
   });
   ui.journal.onWeatherSelect((mode) => {
     sound.playEffect(mode === "clear" ? "toggle-off" : "tool-sparkle");
+    lightHaptic();
+    invalidate();
+  });
+  ui.journal.onToggleBadge((id) => {
+    const current = deps.getState();
+    if (!current.journalOpen || deps.applyBadgeState === undefined) return;
+    const next = toggleBadge(deps.world, current, id);
+    if (next === current) return;
+    deps.applyBadgeState(next);
+    playToggleFeedback(next.equippedBadges?.includes(id) === true);
+    invalidate();
+  });
+  ui.journal.onBuyBadge((id) => {
+    const current = deps.getState();
+    if (!current.journalOpen || deps.applyBadgeState === undefined) return;
+    const next = purchaseBadge(deps.world, current, id);
+    if (next === current) return;
+    deps.applyBadgeState(next);
+    sound.play("item", next.tick);
     lightHaptic();
     invalidate();
   });

@@ -7,6 +7,7 @@ import type {
   Area, BattleContent, Critter, Den, FeelingId, FriendCommand, Grade, PartyContent,
   Recurring, SharedCommandId, StickerCatalogue, WindUp,
 } from "../core";
+export { parseBadges } from "./badge-parsers";
 export {
   parseEncoreContent, parseLevels, parsePartyMember, parseStickers,
   parseTreatBaskets, parseTreats, partyErrors, partyJoinErrors,

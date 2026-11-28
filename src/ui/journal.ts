@@ -3,6 +3,7 @@ import { element, setAttribute, setText } from "./dom";
 import {
   coinMarkup, cookieMarkup, gemMarkup, heartMarkup, icon, ticketMarkup,
 } from "./icons";
+import { type JournalBadgesRenderView } from "./journal-badges";
 import {
   createJournalFieldOverlays, type JournalFieldNoteFish, type JournalFieldNoteSticker,
 } from "./journal-field-note";
@@ -46,6 +47,7 @@ export type JournalView = JournalOptionsView & JournalMapView & {
   snacks: number;
   gems?: { found: number; total: number };
   starGems?: StarGemEntry[];
+  badges?: JournalBadgesRenderView;
   members: {
     id: string;
     name: string;
@@ -106,6 +108,7 @@ export type JournalControl = JournalOptionsHandlers & {
   navigateOverlay: (direction: JournalNavDirection) => boolean;
   activateOverlay: () => boolean;
   scrollOverlay: (deltaY: number) => boolean;
+  openPins: () => void;
   onPageChange: (callback: (page: JournalPage) => void) => void;
   onMapSelect: (callback: (selected: boolean) => void) => void;
   onMapFilter: (callback: (filter: AtlasFilter) => void) => void;
@@ -113,6 +116,8 @@ export type JournalControl = JournalOptionsHandlers & {
   onOverlayStep: (callback: () => void) => void;
   onWeatherSelect: (callback: (mode: CozyWeatherMode) => void) => void;
   onJukeboxFilter: (callback: () => void) => void;
+  onToggleBadge: (callback: (id: string) => void) => void;
+  onBuyBadge: (callback: (id: string) => void) => void;
   onClose: (callback: () => void) => void;
 };
 
@@ -123,7 +128,6 @@ export function createJournal(root: HTMLElement): JournalControl {
   const label = element("div", "journal-label");
   label.textContent = "JOURNAL";
   const close = makeJournalButton("journal-close", "Close journal", "×");
-
   const notesPage = element("section", "journal-page journal-notes-page");
   notesPage.setAttribute("tabindex", "0");
   notesPage.setAttribute("aria-label", "Journal notes");
@@ -134,14 +138,12 @@ export function createJournal(root: HTMLElement): JournalControl {
   const coins = supply("coins", "Coins");
   const snacks = supply("snacks", "Snacks");
   const gems = supply("gems", "Gems");
-  supplies.append(coins.root, snacks.root);
   const audio = makeJournalButton("journal-audio", "Toggle sound");
-  supplies.append(audio);
   const volumeLabel = element("label", "journal-volume");
   volumeLabel.setAttribute("aria-label", "Sound volume");
   const volume = makeSliderButton("journal-volume-slider", "Sound volume");
   volumeLabel.append(volume.button);
-  supplies.append(volumeLabel);
+  supplies.append(coins.root, snacks.root, audio, volumeLabel);
   notesHead.append(notesHeading, supplies);
   const treatsStrip = element("div", "journal-treats-strip");
   treatsStrip.setAttribute("aria-label", "Specialty treats");
@@ -160,6 +162,8 @@ export function createJournal(root: HTMLElement): JournalControl {
   let onOverlayStep: () => void = () => undefined;
   let onWeatherSelect: (mode: CozyWeatherMode) => void = () => undefined;
   let onJukeboxFilter: () => void = () => undefined;
+  let onToggleBadge: (id: string) => void = () => undefined;
+  let onBuyBadge: (id: string) => void = () => undefined;
   let onClose: () => void = () => undefined;
 
   const sliderSteppers = new Map<EventTarget, (direction: -1 | 1) => void>();
@@ -174,6 +178,8 @@ export function createJournal(root: HTMLElement): JournalControl {
     onWeatherSelect: (mode) => onWeatherSelect(mode),
     onSelectTrack: optionsPage.selectTrack, onResetTrack: optionsPage.resetJukebox,
     onJukeboxFilter: () => onJukeboxFilter(),
+    onToggleBadge: (id) => onToggleBadge(id),
+    onBuyBadge: (id) => onBuyBadge(id),
   });
   const shelves = createJournalShelves({
     ticketsPill: supply("tickets", "Tickets"),
@@ -198,7 +204,7 @@ export function createJournal(root: HTMLElement): JournalControl {
   book.append(
     label, close, notesPage, shelves.root, mapPage.root, optionsPage.root, tabs,
     fieldOverlays.fieldBackdrop, fieldOverlays.treasuresBackdrop,
-    fieldOverlays.gemsOverlay, fieldOverlays.ribbonsOverlay,
+    fieldOverlays.gemsOverlay, fieldOverlays.ribbonsOverlay, fieldOverlays.pinsOverlay,
   );
   root.append(book);
 
@@ -240,6 +246,12 @@ export function createJournal(root: HTMLElement): JournalControl {
     handleOverlayKeydown: (event) => fieldOverlays.handleKeydown(event),
     stepMapLandFocus: (delta) => mapPage.stepLandFocus(delta),
     stepTrack: (delta) => optionsPage.stepTrack(delta),
+    togglePins: () => {
+      if (fieldOverlays.isPinsOpen()) { fieldOverlays.closePins(); return true; }
+      if (fieldOverlays.hasOpen() || latestView?.badges === undefined) return false;
+      fieldOverlays.openPins(latestView);
+      return true;
+    },
   });
   document.addEventListener("keydown", nav.handleKeydown);
   applyPage("notes", false);
@@ -263,6 +275,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     navigateOverlay: fieldOverlays.navigateOverlay,
     activateOverlay: fieldOverlays.activateOverlay,
     scrollOverlay: fieldOverlays.scrollOverlay,
+    openPins: () => fieldOverlays.openPins(latestView),
     onPageChange: (cb) => { onPageChange = cb; },
     onMapSelect: (cb) => { onMapSelect = cb; },
     onMapFilter: (cb) => { onMapFilter = cb; },
@@ -270,6 +283,8 @@ export function createJournal(root: HTMLElement): JournalControl {
     onOverlayStep: (cb) => { onOverlayStep = cb; },
     onWeatherSelect: (cb) => { onWeatherSelect = cb; },
     onJukeboxFilter: (cb) => { onJukeboxFilter = cb; },
+    onToggleBadge: (cb) => { onToggleBadge = cb; },
+    onBuyBadge: (cb) => { onBuyBadge = cb; },
     onClose: (cb) => { onClose = cb; },
     ...optionsPage.handlers,
     render: (view) => {
@@ -344,22 +359,14 @@ export function createJournal(root: HTMLElement): JournalControl {
       view.members.forEach((member, index) => {
         const card = members.children.item(index);
         if (!(card instanceof HTMLElement)) return;
-        const name = card.children.item(0);
-        const level = card.children.item(1);
-        const xp = card.children.item(2);
-        const stats = card.children.item(3);
-        if (
-          !(name instanceof HTMLElement) ||
-          !(level instanceof HTMLElement) ||
-          !(xp instanceof HTMLElement) ||
-          !(stats instanceof HTMLElement)
-        )
-          return;
+        const [name, level, xp, stats] = [0, 1, 2, 3].map((i) => card.children.item(i));
+        if (!(name instanceof HTMLElement) || !(level instanceof HTMLElement) ||
+            !(xp instanceof HTMLElement) || !(stats instanceof HTMLElement)) return;
         setText(name, member.name);
         setText(level, `Lv ${member.level}`);
         const span = Math.max(1, member.nextXp - member.startXp);
-        const ratio = (member.xp - member.startXp) / span;
-        const progress = member.nextXp <= member.xp ? 1 : Math.max(0, Math.min(1, ratio));
+        const progress = member.nextXp <= member.xp
+          ? 1 : Math.max(0, Math.min(1, (member.xp - member.startXp) / span));
         const xpMarkup =
           `<div class="journal-xp-fill" style="width:${progress * 100}%"></div>` +
           `<span>${member.xp} XP</span>`;

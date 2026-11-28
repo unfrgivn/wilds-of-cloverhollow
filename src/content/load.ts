@@ -181,6 +181,7 @@ import charactersData from "../../content/characters.json";
 import battleData from "../../content/battle.json";
 import encoreData from "../../content/encore.json";
 import gardenData from "../../content/garden.json";
+import badgesData from "../../content/badges.json";
 import levelsData from "../../content/levels.json";
 import treatsData from "../../content/treats.json";
 import npcProfilesData from "../../content/npc-profiles.json";
@@ -201,9 +202,9 @@ import {
 } from "./area-parsers";
 import { parseArcade } from "./arcade-parsers";
 import {
-  critterErrors, feelingErrors, parseBattleContent, parseCritter, parseEncoreContent, parseLevels,
-  parsePartyMember, parseStickers, parseTreatBaskets, parseTreats, partyErrors, partyJoinErrors,
-  talkErrors,
+  critterErrors, feelingErrors, parseBadges, parseBattleContent, parseCritter, parseEncoreContent,
+  parseLevels, parsePartyMember, parseStickers, parseTreatBaskets, parseTreats, partyErrors,
+  partyJoinErrors, talkErrors,
 } from "./battle-parsers";
 import { npcScheduleErrors, parseNpcProfiles } from "./npc-parsers";
 import { parseCutscene } from "./cutscene-parsers";
@@ -222,9 +223,9 @@ export {
   parseLands, parseMapCentres, parseTunables,
 } from "./area-parsers";
 export {
-  critterErrors, feelingErrors, parseBattleContent, parseCritter, parseEncoreContent, parseLevels,
-  parsePartyMember, parseStickers, parseTreatBaskets, parseTreats, partyErrors, partyJoinErrors,
-  talkErrors,
+  critterErrors, feelingErrors, parseBadges, parseBattleContent, parseCritter, parseEncoreContent,
+  parseLevels, parsePartyMember, parseStickers, parseTreatBaskets, parseTreats, partyErrors,
+  partyJoinErrors, talkErrors,
 } from "./battle-parsers";
 export { npcScheduleErrors, parseNpcProfiles, parseNpcStroll } from "./npc-parsers";
 export { parseCutscene, type CutsceneValidationContext } from "./cutscene-parsers";
@@ -356,35 +357,16 @@ export function loadContent(options?: {
     ? parseStoryJson(options.story, options.storyFile ?? STORY_ASSET_PATH)
     : loadStoryFromDisk();
   const critterFiles: [unknown, string][] = [
-    [fountainFrogData, "fountain-frog"],
-    [frogData, "frog"],
-    [pupData, "pup"],
-    [catData, "cat"],
-    [raccoonData, "raccoon"],
-    [schoolRaccoonData, "school-raccoon"],
-    [bluebirdData, "bluebird"],
-    [hamsterData, "hamster"],
-    [bunnyData, "bunny"],
-    [lambData, "lamb"],
-    [hedgehogData, "hedgehog"],
-    [squirrelData, "squirrel"],
-    [gullData, "gull"],
-    [owlData, "owl"],
-    [arcadeKeeperData, "arcade-keeper"],
-    [lodgeKeeperData, "lodge-keeper"],
-    [lifeguardData, "lifeguard"],
-    [gymPupData, "gym-pup"],
-    [musicBirdData, "music-bird"],
-    [oakSquirrelData, "oak-squirrel"],
-    [hoodedKidData, "hooded-kid"],
-    [artTeacherData, "art-teacher"],
-    [crabData, "crab"],
-    [penguinData, "penguin"],
-    [principalData, "principal"],
-    [batData, "bat"],
-    [crystalMoleData, "crystal-mole"],
-    [moonOwlData, "moon-owl"],
-    [tacoChefData, "taco-chef"],
+    [fountainFrogData, "fountain-frog"], [frogData, "frog"], [pupData, "pup"], [catData, "cat"],
+    [raccoonData, "raccoon"], [schoolRaccoonData, "school-raccoon"], [bluebirdData, "bluebird"],
+    [hamsterData, "hamster"], [bunnyData, "bunny"], [lambData, "lamb"], [hedgehogData, "hedgehog"],
+    [squirrelData, "squirrel"], [gullData, "gull"], [owlData, "owl"],
+    [arcadeKeeperData, "arcade-keeper"], [lodgeKeeperData, "lodge-keeper"],
+    [lifeguardData, "lifeguard"], [gymPupData, "gym-pup"], [musicBirdData, "music-bird"],
+    [oakSquirrelData, "oak-squirrel"], [hoodedKidData, "hooded-kid"],
+    [artTeacherData, "art-teacher"], [crabData, "crab"], [penguinData, "penguin"],
+    [principalData, "principal"], [batData, "bat"], [crystalMoleData, "crystal-mole"],
+    [moonOwlData, "moon-owl"], [tacoChefData, "taco-chef"],
   ];
   const critters: Record<string, Critter> = {};
   for (const [data, name] of critterFiles) {
@@ -415,6 +397,9 @@ export function loadContent(options?: {
   }
   const storyVariable = createStoryReader(story);
   const initialInk = createInkState(story, 1);
+  const badges = parseBadges(
+    badgesData, "content/badges.json", stickers, (name) => storyVariable(initialInk, name),
+  );
   const joinProblems = partyJoinErrors(party, (name) => storyVariable(initialInk, name));
   if (joinProblems.length > 0) throw new Error(`content/party: ${joinProblems.join("; ")}`);
   const partyProblems = [...partyErrors(party, critters), ...feelingErrors(battle, party)];
@@ -538,6 +523,10 @@ export function loadContent(options?: {
   if (critterProblems.length > 0)
     throw new Error(`content/critters: ${critterProblems.join("; ")}`);
   const garden = parseGardenContent(gardenData, "content/garden.json", critters, treats);
+  const shopBadgePrices = Object.fromEntries(
+    badges.badges.flatMap((item) =>
+      item.unlock.kind === "shop" ? [[item.id, item.unlock.price]] : []),
+  );
   const tagProblems = storyTagErrors(
     storyTags(story),
     areas,
@@ -545,6 +534,8 @@ export function loadContent(options?: {
     Object.fromEntries(treats.map((item) => [item.id, item.price])),
     Object.fromEntries(treatBaskets.map((item) => [item.id, item.price])),
     Object.fromEntries(garden.seeds.map((item) => [item.id, item.price])),
+    shopBadgePrices,
+    new Set(badges.badges.map((item) => item.id)),
   );
   if (tagProblems.length > 0)
     throw new Error(`content/story/main.ink: ${tagProblems.join("; ")}`);
@@ -584,6 +575,7 @@ export function loadContent(options?: {
       toolEvents: parsedProfiles.toolEvents ?? [], cutscenes,
       encore: parseEncoreContent(encoreData, "content/encore.json", critters),
       garden,
+      badges,
     },
     fixtures,
   };

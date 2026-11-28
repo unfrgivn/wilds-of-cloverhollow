@@ -32,6 +32,7 @@
 :root[data-qa-console="open"] .hud-wayfinder-touch,
 :root[data-vista="open"] .hud-wayfinder-touch,
 :root[data-discovery="open"] .hud-wayfinder-touch,
+:root[data-playground="open"] .hud-wayfinder-touch,
 :root[data-travel-vignette="open"] .hud-wayfinder-touch {
   display: none;
 }
@@ -210,6 +211,9 @@
 :root[data-touch="on"][data-workbench="open"] .hud-wayfinder-touch,
 :root[data-touch="on"][data-flute-wheel="open"] .hud-wayfinder-touch,
 :root[data-touch="on"][data-qa-console="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-vista="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-discovery="open"] .hud-wayfinder-touch,
+:root[data-touch="on"][data-playground="open"] .hud-wayfinder-touch,
 :root[data-touch="on"][data-travel-vignette="open"] .hud-wayfinder-touch {
   display: none;
 }

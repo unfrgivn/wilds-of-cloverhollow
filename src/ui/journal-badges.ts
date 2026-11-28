@@ -1,23 +1,29 @@
 import "./journal-badges.css";
-import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
+import {
+  buildEquippedChip,
+  buildPinCard,
+  buildPinTriggers,
+  createPinEmblem,
+  isFocusableTarget,
+  makeButton,
+  pinEmblemMarkup,
+  viewSignature,
+  type JournalBadgeRenderEntry,
+  type JournalBadgesFilter,
+  type JournalBadgesRenderView,
+} from "./journal-badges-card";
 import { applyModalScrollKey, cycleIndex } from "./journal-nav";
 import { focusableOverlayButtons } from "./journal-overlay-nav";
-import type { JournalBadgeEntry, JournalBadgesView } from "../core/badges";
 
-const svgNamespace = "http://www.w3.org/2000/svg";
+export {
+  pinEmblemMarkup,
+  type JournalBadgeRenderEntry,
+  type JournalBadgesFilter,
+  type JournalBadgesRenderView,
+};
+
 const FILTER_ORDER: readonly JournalBadgesFilter[] = ["all", "owned", "shop"];
-
-export type JournalBadgeRenderEntry = JournalBadgeEntry & {
-  image: AtlasImage | null;
-};
-
-export type JournalBadgesRenderView = Omit<JournalBadgesView, "entries"> & {
-  coins: number;
-  entries: JournalBadgeRenderEntry[];
-};
-
-export type JournalBadgesFilter = "all" | "owned" | "shop";
 
 export type JournalBadgesShowcase = {
   overlay: HTMLDivElement;
@@ -31,206 +37,6 @@ export type JournalBadgesShowcase = {
   isOpen: () => boolean;
   handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
-/** Pure inner SVG markup for Fae's 4-leaf clover backpack charm pin (zero `<text>` nodes). */
-export function pinEmblemMarkup(): string {
-  return (
-    '<circle cx="14" cy="14" r="12.2" fill="#fffaf0" stroke="#47321f" stroke-width="1.6"/>' +
-    '<circle cx="14" cy="14" r="10" fill="none" stroke="#c98f22" stroke-width="1.1" ' +
-    'stroke-dasharray="2 1.8"/>' +
-    '<path d="M14 13.6 C10.4 10.6 9.8 6.4 14 6.4 C18.2 6.4 17.6 10.6 14 13.6 Z" ' +
-    'fill="#7ec47f" stroke="#47321f" stroke-width="1.35" stroke-linejoin="round"/>' +
-    '<path d="M14.4 14 C17.4 10.4 21.6 9.8 21.6 14 C21.6 18.2 17.4 17.6 14.4 14 Z" ' +
-    'fill="#8ed08e" stroke="#47321f" stroke-width="1.35" stroke-linejoin="round"/>' +
-    '<path d="M14 14.4 C17.6 17.4 18.2 21.6 14 21.6 C9.8 21.6 10.4 17.4 14 14.4 Z" ' +
-    'fill="#7ec47f" stroke="#47321f" stroke-width="1.35" stroke-linejoin="round"/>' +
-    '<path d="M13.6 14 C10.6 17.6 6.4 18.2 6.4 14 C6.4 9.8 10.6 10.4 13.6 14 Z" ' +
-    'fill="#8ed08e" stroke="#47321f" stroke-width="1.35" stroke-linejoin="round"/>' +
-    '<circle cx="14" cy="14" r="2.3" fill="#f6cf4f" stroke="#47321f" stroke-width="1.2"/>' +
-    '<circle cx="13.2" cy="13.1" r="0.7" fill="#fffdf7"/>'
-  );
-}
-
-function createPinEmblem(className: string): SVGSVGElement {
-  const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("class", className);
-  svg.setAttribute("viewBox", "0 0 28 28");
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = pinEmblemMarkup();
-  return svg;
-}
-
-function isFocusableTarget(node: HTMLElement | null): node is HTMLElement {
-  return node !== null && node.isConnected && node.closest("[hidden]") === null;
-}
-
-function makeButton(className: string, ariaLabel: string, text = ""): HTMLButtonElement {
-  const button = element("button", className);
-  button.type = "button";
-  button.setAttribute("aria-label", ariaLabel);
-  if (text !== "") button.textContent = text;
-  return button;
-}
-
-function buildEquippedChip(
-  entry: JournalBadgeRenderEntry,
-  onToggle: (id: string) => void,
-): HTMLButtonElement {
-  const chip = makeButton(
-    "journal-pin-chip",
-    `Unequip ${entry.name} (${entry.pp} PP)`,
-  );
-  setAttribute(chip, "data-equipped-badge", entry.id);
-  chip.style.borderLeftColor = entry.accent;
-  const iconWrap = element("span", "journal-pin-chip-icon-wrap");
-  if (entry.image !== null) {
-    const art = element("span", "journal-pin-chip-icon die-cut");
-    art.setAttribute("aria-hidden", "true");
-    applyAtlasCrop(art, entry.image);
-    iconWrap.append(art);
-  } else {
-    iconWrap.append(createPinEmblem("journal-pin-chip-fallback"));
-  }
-  const name = element("span", "journal-pin-chip-name");
-  name.textContent = entry.name;
-  const pp = element("span", "journal-pin-chip-pp");
-  pp.textContent = `${entry.pp} PP`;
-  const remove = element("span", "journal-pin-chip-remove");
-  remove.setAttribute("aria-hidden", "true");
-  remove.textContent = "×";
-  chip.append(iconWrap, name, pp, remove);
-  chip.addEventListener("click", () => onToggle(entry.id));
-  return chip;
-}
-
-function buildPinAction(
-  entry: JournalBadgeRenderEntry,
-  coins: number,
-  onToggle: (id: string) => void,
-  onBuy: (id: string) => void,
-): HTMLElement {
-  if (entry.equipped) {
-    const btn = makeButton(
-      "journal-pin-action is-equipped",
-      `Unequip ${entry.name}`,
-      "Equipped ✓",
-    );
-    setAttribute(btn, "data-pin-action", "unequip");
-    btn.addEventListener("click", () => onToggle(entry.id));
-    return btn;
-  }
-  if (entry.owned && entry.canEquip) {
-    const btn = makeButton("journal-pin-action is-equip", `Equip ${entry.name}`, "Equip");
-    setAttribute(btn, "data-pin-action", "equip");
-    btn.addEventListener("click", () => onToggle(entry.id));
-    return btn;
-  }
-  if (entry.owned) {
-    const btn = makeButton(
-      "journal-pin-action is-over-pp",
-      `${entry.name} needs ${entry.pp} Pin Points`,
-      `Need ${entry.pp} PP`,
-    );
-    setAttribute(btn, "data-pin-action", "over-pp");
-    btn.disabled = true;
-    return btn;
-  }
-  if (entry.unlock.kind === "shop") {
-    const price = entry.unlock.price;
-    if (coins >= price) {
-      const btn = makeButton(
-        "journal-pin-action is-buy",
-        `Buy ${entry.name} for ${price} coins`,
-        `Buy · ${price}c`,
-      );
-      setAttribute(btn, "data-pin-action", "buy");
-      btn.addEventListener("click", () => onBuy(entry.id));
-      return btn;
-    }
-    const btn = makeButton(
-      "journal-pin-action is-shop-locked",
-      `${entry.name} costs ${price} coins`,
-      `${price}c`,
-    );
-    setAttribute(btn, "data-pin-action", "shop-locked");
-    btn.disabled = true;
-    return btn;
-  }
-  const tag = element("span", "journal-pin-action is-locked");
-  setAttribute(tag, "data-pin-action", "locked");
-  tag.textContent = "Find";
-  return tag;
-}
-
-function buildPinCard(
-  entry: JournalBadgeRenderEntry,
-  coins: number,
-  onToggle: (id: string) => void,
-  onBuy: (id: string) => void,
-): HTMLDivElement {
-  const isShop = !entry.owned && entry.unlock.kind === "shop";
-  const classes = [
-    "journal-pin-card",
-    entry.owned ? "is-owned" : isShop ? "is-shop" : "is-locked",
-    ...(entry.equipped ? ["is-equipped"] : []),
-  ].join(" ");
-  const card = element("div", classes);
-  setAttribute(card, "data-badge", entry.id);
-  setAttribute(card, "data-owned", String(entry.owned));
-  setAttribute(card, "data-equipped", String(entry.equipped));
-  card.style.borderLeftColor = entry.accent;
-
-  const iconSlot = element("div", "journal-pin-icon");
-  if (entry.image !== null && (entry.owned || isShop)) {
-    const art = element(
-      "div",
-      isShop ? "journal-pin-art die-cut is-shop-preview" : "journal-pin-art die-cut",
-    );
-    art.setAttribute("role", "img");
-    art.setAttribute("aria-label", entry.name);
-    applyAtlasCrop(art, entry.image);
-    iconSlot.append(art);
-  } else {
-    const unknown = element("span", "journal-pin-unknown");
-    unknown.setAttribute("aria-hidden", "true");
-    unknown.textContent = "?";
-    iconSlot.append(unknown);
-  }
-
-  const copy = element("div", "journal-pin-copy");
-  const top = element("div", "journal-pin-top");
-  const name = element("span", "journal-pin-name");
-  name.textContent = entry.name;
-  const pp = element("span", "journal-pin-pp");
-  setAttribute(pp, "data-pp", String(entry.pp));
-  pp.textContent = `${entry.pp} PP`;
-  top.append(name, pp);
-
-  const descClass = entry.owned || isShop ? "journal-pin-desc" : "journal-pin-desc is-hint";
-  const desc = element("p", descClass);
-  desc.textContent = entry.owned || isShop ? entry.summary : entry.source;
-  copy.append(top, desc);
-
-  const actionWrap = element("div", "journal-pin-action-wrap");
-  actionWrap.append(buildPinAction(entry, coins, onToggle, onBuy));
-
-  card.append(iconSlot, copy, actionWrap);
-  return card;
-}
-
-function viewSignature(
-  view: JournalBadgesRenderView,
-  filter: JournalBadgesFilter,
-): string {
-  const rows = view.entries.map((item) => [
-    item.id,
-    item.owned ? 1 : 0,
-    item.equipped ? 1 : 0,
-    item.canEquip ? 1 : 0,
-    item.image === null ? 0 : 1,
-  ].join(":")).join(",");
-  return `${filter}|${view.level}|${view.usedPp}/${view.maxPp}|${view.coins}|${rows}`;
-}
 
 /** Creates the Backpack Charm Pins showcase modal and entry triggers for Fae's Journal. */
 export function createJournalBadgesShowcase(options?: {
@@ -313,24 +119,7 @@ export function createJournalBadgesShowcase(options?: {
   card.append(head, body);
   overlay.append(card);
 
-  const treasuresBtn = makeButton(
-    "journal-pins-treasures-btn",
-    "Open Backpack Charm Pins",
-    "✦ Pins · 0/14",
-  );
-  treasuresBtn.hidden = true;
-
-  const banner = makeButton("journal-pins-banner", "Open Backpack Charm Pins");
-  banner.hidden = true;
-  const bannerMain = element("span", "journal-pins-banner-main");
-  const bannerLabel = element("span", "journal-pins-banner-label");
-  bannerMain.append(createPinEmblem("journal-pins-banner-emblem"), bannerLabel);
-  const bannerRight = element("span", "journal-pins-banner-right");
-  const bannerPp = element("span", "journal-pins-banner-pp");
-  const bannerCta = element("span", "journal-pins-banner-cta");
-  bannerCta.textContent = "Equip ›";
-  bannerRight.append(bannerPp, bannerCta);
-  banner.append(bannerMain, bannerRight);
+  const { treasuresBtn, banner, bannerLabel, bannerPp } = buildPinTriggers();
 
   let openState = false;
   let activeFilter: JournalBadgesFilter = "all";

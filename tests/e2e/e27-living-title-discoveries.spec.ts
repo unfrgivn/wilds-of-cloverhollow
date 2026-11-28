@@ -591,7 +591,10 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
           };
         });
 
-      // Step 1 fit check
+      // Step 1 fit check (wait for card pop-in scale animation to settle first).
+      await card.evaluate((el) =>
+        Promise.all(el.getAnimations().map((anim) => anim.finished.catch(() => undefined))),
+      );
       const step1Metrics = await checkPhoneFit();
       expect(step1Metrics?.inViewport).toBe(true);
       expect(step1Metrics?.noOverflow).toBe(true);

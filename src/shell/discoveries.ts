@@ -282,6 +282,7 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     resetFrameSeeds(source);
     card.render(buildDiscoveryCardView(activeId, lastPresentation, stepIndex));
     deps.playCue("choice-move", lastPresentation.tick);
+    deps.playEffect?.("page-turn");
     deps.lightHaptic();
     deps.clearTaps();
     deps.invalidate();

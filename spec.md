@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 282)
+Last updated: 2026-11-28 (Milestone 283)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -307,7 +307,18 @@ ios/            Capacitor iOS project (from Milestone 4).
   `:root[data-vista="open"]` hides `.overworld-vitals` / `.overworld-heal-toast`
   (`src/ui/overworld-vitals.css`), `.qa-touch-trigger:not([hidden])`
   (`src/ui/qa.css`), and `.npc-chatter` (`src/ui/npc-chatter.css`) for an
-  unobstructed panoramic horizon.
+  unobstructed panoramic horizon. Milestone 283 (Track E19AO) closes the
+  remaining touch-mode CSS specificity gap in `src/ui/hud-hints.css` (adding
+  `:root[data-playground="open"] .hud-wayfinder-touch` to the base rule and
+  matching `:root[data-touch="on"][data-vista="open"]`,
+  `:root[data-touch="on"][data-discovery="open"]`, and
+  `:root[data-touch="on"][data-playground="open"]` `.hud-wayfinder-touch` rules
+  after `:root[data-touch="on"] .hud-wayfinder-touch:not([hidden])`) so the
+  phone paw-compass pill never floats over Vista Binoculars, Discovery Cards, or
+  playground rides, and extends `src/ui/maddie-hint.css` with
+  `:root[data-playground="open"] .maddie-hint` and
+  `:root[data-banner="open"] .maddie-hint` so Maddie's thought bubble never
+  collides with Area Arrival Banners or playground rides.
 - Battle stage mood washes, Flute Friend on-stage cameo poses, and battle VFX
   anchor resolution live in `src/render/battle-stage.ts` (Milestone 91), while
   pure battle VFX particle/theater builders (`applyTogetherReady`,
@@ -4013,11 +4024,13 @@ trunks keep its two exits.
     Puzzles & Crystal Beams, Battle & First-Strikes; `lasso`: Swing & Grab,
     Puzzles & Switches, Battle & First-Strikes; `flute`: Call Flute Friends,
     Harmony Flute Wheel, Battle & First-Strikes). Renders a step badge, step
-    heading, step body, `1 / 3` step counter, 3 clickable `>= 44 CSS px`
-    progress dots, a `← Back` button (hidden on step 1), and a primary button
-    (`Next →` on steps 1–2, `Got it!` on step 3). `Enter` / `Space` / `KeyZ` or
-    gamepad `A` advances steps 1–2 (playing `choice-move` + `"light"` haptic)
-    and dismisses on step 3 (`card-close` + `"light"` haptic); `ArrowRight` /
+    heading, step body, `1 / 3` step counter (`aria-live="polite"`,
+    `aria-atomic="true"`, Milestone 283 / Track E19AO), 3 clickable
+    `>= 44 CSS px` progress dots, a `← Back` button (hidden on step 1), and a
+    primary button (`Next →` on steps 1–2, `Got it!` on step 3). `Enter` /
+    `Space` / `KeyZ` or gamepad `A` advances steps 1–2 (playing `choice-move` +
+    `"page-turn"` foley + `"light"` haptic, Milestone 283 / Track E19AO) and
+    dismisses on step 3 (`card-close` + `"light"` haptic); `ArrowRight` /
     `KeyD` or gamepad right advances; `ArrowLeft` / `KeyA` or gamepad left steps
     back; `Escape` / `KeyX` or gamepad `B` dismisses immediately from any step.
 - A real boot builds the game state (the restored save, or a new game) and
@@ -7000,16 +7013,20 @@ trunks keep its two exits.
     opening Journal or throwing Lasso), clicking `[H] Ask Maddie` in `.hud-hints`,
     tapping the `46×46 CSS px` (`>= 44 px`) touch paw-compass pill
     (`.hud-wayfinder-touch`, `[data-hint="ask-maddie-touch"]`, visible on touch
-    when Key Hints is on or while the butterfly is active), or automatically
-    when petting Maddie while enabled. Displays a non-blocking cream storybook
-    bubble (`.maddie-hint`, `role="status"`, `aria-live="polite"`, auto-fading
-    after `3500 ms`, suppressed across all modal/dialogue/battle/cutscene/photo/
-    vista/discovery overlays) structured as a cozy horizontal row pairing a
-    left-hand circular smiling **Maddie** painted watercolor portrait medallion
-    (`.maddie-hint-portrait`, `38 px` desktop / `30 px` phone `<= 500 px` height,
-    `createPortraitMedallion("maddie", "happy")` with `preloadPortraitMedallions()`
-    on summon, Milestone 280) beside `.maddie-hint-body` (golden butterfly badge,
-    `MADDIE` speaker label, and hint text), and plays cheerful `"pet-cat"` +
+    when Key Hints is on or while the butterfly is active, suppressed under
+    `:root[data-touch="on"]` during `vista`, `discovery`, and `playground` in
+    addition to modal/battle/dialogue/photo/travel states, Milestone 283 / Track
+    E19AO), or automatically when petting Maddie while enabled. Displays a
+    non-blocking cream storybook bubble (`.maddie-hint`, `role="status"`,
+    `aria-live="polite"`, auto-fading after `3500 ms`, suppressed across all
+    modal/dialogue/battle/cutscene/photo/vista/discovery/playground/banner
+    overlays, Milestone 283 / Track E19AO) structured as a cozy horizontal row
+    pairing a left-hand circular smiling **Maddie** painted watercolor portrait
+    medallion (`.maddie-hint-portrait`, `38 px` desktop / `30 px` phone
+    `<= 500 px` height, `createPortraitMedallion("maddie", "happy")` with
+    `preloadPortraitMedallions()` on summon, Milestone 282) beside
+    `.maddie-hint-body` (golden butterfly badge, `MADDIE` speaker label, and
+    hint text), and plays cheerful `"pet-cat"` +
     `"tool-sparkle"` foley with `"light"` haptic.
 - `data-journal="open"` hides all touch controls while the book is open.
 - The touch menu button is the JOURNAL sticker from the concept sheet: an open
@@ -7213,7 +7230,10 @@ trunks keep its two exits.
       similarly saves and restores focus to its trigger button on dismissal.
   - **Backpack Charm Pins & Pin Point (PP) Budget** (`content/badges.json`,
     `src/core/badges.ts`, `src/content/badge-parsers.ts`,
-    `src/ui/journal-badges.{ts,css}`, `public/assets/badges/badges.{webp,json}`,
+    `src/ui/journal-badges.{ts,css}`, `src/ui/journal-badges-card.ts` (modular
+    emblem/card/trigger DOM builders & types re-exported identically from
+    `src/ui/journal-badges.ts`, Milestone 283 / Track E19AO),
+    `public/assets/badges/badges.{webp,json}`,
     `art/recipes/charm-pins.json`, Milestone 247 / Elevation Track E6, Art Wave
     B2):
     - Fourteen unique hand-inked watercolor die-cut Charm Pins (`steady-star`,

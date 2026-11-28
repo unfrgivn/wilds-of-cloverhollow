@@ -31,6 +31,7 @@ import {
   computePartyFollowerTransform, liftShadowScale, resolveNpcWalkOrIdleFrame,
 } from "./overworld-render";
 import type { PlaygroundActorOverride, PlaygroundEntityOverrides } from "./playground-render";
+import { computeTitleEntityPose } from "./title-life";
 import type { VfxTextures } from "./vfx-textures";
 
 export type { AmbientFrameInfo, CritterFrameInfo, EntityLayerContainers };
@@ -228,17 +229,12 @@ export class OverworldEntityLayer {
   }
 
   renderPlayer(
-    state: State,
-    playerPos: Point,
-    shadowAlpha: number,
-    livingMotion: boolean,
+    state: State, playerPos: Point, shadowAlpha: number, livingMotion: boolean,
     activeRest: { spot: RestSpot; elapsed: number } | null,
     activePet: { id: string; elapsed: number } | null,
-    paperFlipEnabled = false,
-    interpAlpha = 1,
-    activeToolEventId: string | null = null,
-    dialogueTags?: readonly string[],
-    playgroundFae?: PlaygroundActorOverride | null,
+    paperFlipEnabled = false, interpAlpha = 1, activeToolEventId: string | null = null,
+    dialogueTags?: readonly string[], playgroundFae?: PlaygroundActorOverride | null,
+    titleClock = 0,
   ): void {
     const facing = this.setFaeTexture(
       state, activeRest, activePet, activeToolEventId, dialogueTags,
@@ -279,7 +275,10 @@ export class OverworldEntityLayer {
       : state.tick - this.playerFlip.startTick + (paperFlipEnabled ? interpAlpha : 0);
     const flipPose = paperFlipPose(flipElapsed, paperFlipEnabled);
     this.currentPaperFlipScaleX = flipPose.scaleX;
-    const totalPose = composePose(faePose, flipPose);
+    const composed = composePose(faePose, flipPose);
+    const totalPose = titleClock > 0 && livingMotion
+      ? composePose(composed, computeTitleEntityPose("fae", titleClock))
+      : composed;
     this.player.position.set(playerPos.x + totalPose.offsetX, playerPos.y + totalPose.offsetY);
     this.player.scale.set(
       this.player.scale.x * totalPose.scaleX,
@@ -295,18 +294,11 @@ export class OverworldEntityLayer {
   }
 
   renderParty(
-    state: State,
-    shadowAlpha: number,
-    previousState: State | undefined,
-    alpha: number,
-    livingMotion: boolean,
-    activePet: { id: string; elapsed: number } | null,
-    activeRest = false,
-    partyLife: readonly PartyLifeEntry[] = [],
-    paperFlipEnabled = false,
-    interpAlpha = 1,
-    dialogueTags?: readonly string[],
-    playgroundParty?: PlaygroundEntityOverrides["party"] | null,
+    state: State, shadowAlpha: number, previousState: State | undefined, alpha: number,
+    livingMotion: boolean, activePet: { id: string; elapsed: number } | null, activeRest = false,
+    partyLife: readonly PartyLifeEntry[] = [], paperFlipEnabled = false, interpAlpha = 1,
+    dialogueTags?: readonly string[], playgroundParty?: PlaygroundEntityOverrides["party"] | null,
+    titleClock = 0,
   ): void {
     const inParty = new Set(state.party.map((member) => member.id));
     for (const [id, sprite] of this.partySprites) {
@@ -387,13 +379,18 @@ export class OverworldEntityLayer {
         }
         return [{ id: member.id, animation: pgAnim, frame: 0 }];
       }
+      const extra = titleClock > 0 && livingMotion
+        ? computeTitleEntityPose(member.id === "maddie" ? "maddie" : "party", titleClock, index)
+        : null;
+      const extraPose = csPose !== null && extra !== null
+        ? composePose(csPose, extra) : (csPose ?? extra);
       sprite.texture = texture;
       if (texture.defaultAnchor === undefined) throw new Error(`${member.id} anchor missing`);
       sprite.anchor.copyFrom(texture.defaultAnchor);
-      if (csPose !== null) {
-        sprite.position.set(transform.x + csPose.offsetX, transform.y + csPose.offsetY);
-        sprite.scale.set(transform.scaleX * csPose.scaleX, transform.scaleY * csPose.scaleY);
-        sprite.rotation = transform.rotation + csPose.rotation;
+      if (extraPose !== null) {
+        sprite.position.set(transform.x + extraPose.offsetX, transform.y + extraPose.offsetY);
+        sprite.scale.set(transform.scaleX * extraPose.scaleX, transform.scaleY * extraPose.scaleY);
+        sprite.rotation = transform.rotation + extraPose.rotation;
       } else {
         sprite.position.set(transform.x, transform.y);
         sprite.scale.set(transform.scaleX, transform.scaleY);
@@ -402,8 +399,8 @@ export class OverworldEntityLayer {
       sprite.zIndex = transform.zIndex;
       const shadow = this.partyShadows.get(member.id);
       if (shadow !== undefined) {
-        if (csPose !== null) {
-          const lift = liftShadowScale(csPose.offsetY);
+        if (extraPose !== null) {
+          const lift = liftShadowScale(extraPose.offsetY);
           applyShadow(shadow, {
             x: transform.shadow.x, y: transform.shadow.y,
             width: transform.shadow.width * lift, height: transform.shadow.height * lift,
@@ -569,8 +566,8 @@ export class OverworldEntityLayer {
     this.npcFrames = frames;
   }
 
-  renderAmbient(state: State, area: Area, reducedMotion: boolean): void {
-    this.crittersLayer.renderAmbient(state, area, reducedMotion);
+  renderAmbient(state: State, area: Area, reducedMotion: boolean, tickOverride?: number): void {
+    this.crittersLayer.renderAmbient(state, area, reducedMotion, tickOverride);
   }
 
   get animation(): string { return this.currentAnimation; }

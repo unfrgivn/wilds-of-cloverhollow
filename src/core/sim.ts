@@ -59,11 +59,8 @@ export {
   totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed,
 };
 export type StepOptions = {
-  gentleTiming?: boolean;
-  textSpeed?: TextSpeed;
-  cutscenes?: boolean;
-  weatherMode?: CozyWeatherMode;
-  bossSignatureChecks?: boolean;
+  gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
+  weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean;
 };
 
 // A line tagged `travel: <area>.<spawn>` sends Fae there when the
@@ -757,54 +754,36 @@ function stepTick(
 }
 
 export function step(
-  world: World,
-  state: State,
-  input: ActionFrame,
-  options?: StepOptions,
+  world: World, state: State, input: ActionFrame, options?: StepOptions,
 ): { state: State; events: Event[] } {
   const weatherMode = options?.weatherMode ?? "clear";
   const result = stepTick(
-    world,
-    state,
-    input,
-    options?.gentleTiming === true,
-    options?.textSpeed,
-    weatherMode,
-    options?.bossSignatureChecks === true,
+    world, state, input, options?.gentleTiming === true, options?.textSpeed,
+    weatherMode, options?.bossSignatureChecks === true,
   );
   const synced = syncParty(world, result.state);
   const joined = options?.textSpeed === "instant" && synced.dialogue !== null
-    ? {
-        ...synced,
-        dialogue: { ...synced.dialogue, revealed: synced.dialogue.text.length },
-      }
+    ? { ...synced, dialogue: { ...synced.dialogue, revealed: synced.dialogue.text.length } }
     : synced;
-  const staged =
-    options?.cutscenes === true && joined.cutscene === undefined
-      ? (() => {
-          const triggered = findTriggeredCutscene(world, state, joined);
-          if (triggered === undefined) return joined;
-          const base =
-            triggered.trigger?.kind === "before-knot"
-              ? { ...joined, dialogue: null, ink: state.ink }
-              : joined;
-          return startCutscene(world, base, triggered.id);
-        })()
-      : joined;
+  const staged = options?.cutscenes === true && joined.cutscene === undefined
+    ? (() => {
+        const triggered = findTriggeredCutscene(world, state, joined);
+        if (triggered === undefined) return joined;
+        const base = triggered.trigger?.kind === "before-knot"
+          ? { ...joined, dialogue: null, ink: state.ink }
+          : joined;
+        return startCutscene(world, base, triggered.id);
+      })()
+    : joined;
   const calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state);
-  const afterCalmGarden =
-    calmsDelta > 0 && staged.garden !== undefined
-      ? advanceGardenOnCalm(
-          world.garden,
-          staged,
-          calmsDelta,
-          gardenDewBonusForWeather(staged.tick, weatherMode),
-        )
-      : staged;
-  const afterGarden =
-    afterCalmGarden.garden !== undefined
-      ? advanceGardenOnChapter(world, afterCalmGarden)
-      : afterCalmGarden;
+  const afterCalmGarden = calmsDelta > 0 && staged.garden !== undefined
+    ? advanceGardenOnCalm(
+        world.garden, staged, calmsDelta, gardenDewBonusForWeather(staged.tick, weatherMode),
+      )
+    : staged;
+  const afterGarden = afterCalmGarden.garden !== undefined
+    ? advanceGardenOnChapter(world, afterCalmGarden)
+    : afterCalmGarden;
   const events = [...result.events, ...levelUpEvents(world, state, afterGarden)];
   const faeLeveled = levelUpDelta(world.levels, state.xp, afterGarden.xp).levels > 0;
   return { state: faeLeveled ? restoreFullVitals(afterGarden) : afterGarden, events };

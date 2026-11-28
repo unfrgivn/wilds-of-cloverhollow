@@ -86,6 +86,7 @@ export function storyTagErrors(
   prices: Record<string, number> = {},
   treatPrices: Record<string, number> = {},
   basketPrices?: Record<string, number>,
+  seedPrices?: Record<string, number>,
 ): string[] {
   return tags.flatMap((tag) => {
     if (tag.startsWith("grade:"))
@@ -123,11 +124,27 @@ export function storyTagErrors(
     if (tag.startsWith("open-decor:"))
       return /^open-decor:\s*(clubhouse|bedroom)$/.test(tag)
         ? [] : [`invalid open-decor tag "${tag}"`];
+    if (tag === "open-workbench" || tag.startsWith("open-workbench:"))
+      return /^open-workbench(?::\s*(garden|workbench))?$/.test(tag)
+        ? [] : [`invalid open-workbench tag "${tag}"`];
+    if (tag.startsWith("buy-seed:")) {
+      const match = /^buy-seed:\s*([a-z][a-z0-9-]*)\s+([1-9]\d*)$/.exec(tag);
+      if (match === null) return [`invalid buy-seed tag "${tag}"`];
+      if (seedPrices === undefined) return [];
+      const price = seedPrices[match[1] ?? ""];
+      return price !== undefined && price === Number(match[2])
+        ? [] : [`invalid buy-seed tag "${tag}" (not a seed at its price)`];
+    }
     if (tag.startsWith("gift:")) {
       if (/^gift:\s*(snack|coins)\s+[1-9]\d*$/.test(tag)) return [];
-      const match = /^gift:\s*treat\s+([a-z][a-z0-9-]*)\s+([1-9]\d*)$/.exec(tag);
-      const known = match !== null && treatPrices[match[1] ?? ""] !== undefined;
-      return known ? [] : [`invalid gift tag "${tag}"`];
+      const treatMatch = /^gift:\s*treat\s+([a-z][a-z0-9-]*)\s+([1-9]\d*)$/.exec(tag);
+      if (treatMatch !== null && treatPrices[treatMatch[1] ?? ""] !== undefined) return [];
+      const seedMatch = /^gift:\s*seed\s+([a-z][a-z0-9-]*)\s+([1-9]\d*)$/.exec(tag);
+      const validSeed =
+        seedMatch !== null &&
+        (seedPrices === undefined || seedPrices[seedMatch[1] ?? ""] !== undefined);
+      if (validSeed) return [];
+      return [`invalid gift tag "${tag}"`];
     }
     if (tag.startsWith("feed:"))
       return /^feed:\s*snack\s+[1-9]\d*$/.test(tag) ? [] : [`invalid feed tag "${tag}"`];

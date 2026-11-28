@@ -7,6 +7,7 @@ import type {
   EncoreModifierId,
   EncoreRecord,
 } from "./encore";
+import type { GardenContent, GardenState, ToolTiers } from "./garden";
 import type { MoleHole } from "./mole";
 import type { AreaPuzzles, AreaPuzzleState } from "./puzzles";
 import type { TacoTopping } from "./taco";
@@ -520,6 +521,7 @@ export type World = {
   toolEvents: NpcToolEvent[];
   cutscenes: Record<string, CutsceneScript>;
   encore?: EncoreContent;
+  garden: GardenContent;
 };
 export type TreatBasket = {
   id: string;
@@ -535,6 +537,7 @@ export type TreatItem = {
   energy: number;
   calm: number;
   favouriteCalm: number;
+  sparkleBonus?: number;
   favourites: string[];
   description: string;
   useLine: string;
@@ -1324,6 +1327,7 @@ export type Battle = {
   phaseTicks: number;
   sparkle?: number;
   fluteUsed?: boolean;
+  fluteUses?: number;
   burstSoften?: number;
   lassoUsed?: boolean;
   lassoSteady?: boolean;
@@ -1560,6 +1564,7 @@ export type State = {
     ending?: true;
     credits?: true;
     openDecor?: "clubhouse" | "bedroom";
+    openWorkbench?: "garden" | "workbench";
     partnerPoint?: Point;
   } | null;
   // The set pieces' moods, for the whole game.
@@ -1584,6 +1589,9 @@ export type State = {
   puzzles?: Record<string, boolean>;
   puzzleArea?: AreaPuzzleState;
   decor?: DecorState;
+  garden?: GardenState;
+  toolTiers?: ToolTiers;
+  seedPouch?: Record<string, number>;
   finale: "morning" | "credits" | null;
   backLink?: { area: string; direction: Direction };
   cutscene?: CutsceneState;
@@ -1638,4 +1646,5 @@ export type Event =
       deltas: { power: number; magic: number; life: number; guard: number } }
   | { type: "ending-save"; state: State }
   | { type: "open-encore-shrine" }
-  | { type: "open-decor"; room: "clubhouse" | "bedroom" };
+  | { type: "open-decor"; room: "clubhouse" | "bedroom" }
+  | { type: "open-workbench"; tab: "garden" | "workbench" };

@@ -634,11 +634,12 @@ export function critterFieldNote(
 
 /** Specialty treats currently in Fae's backpack, in catalogue order. */
 export function carriedTreats(
-  world: Pick<World, "treats">,
+  world: Pick<World, "treats"> & { garden?: World["garden"] },
   state: Pick<State, "treats">,
 ): CarriedTreat[] {
   if (state.treats === undefined) return [];
-  return world.treats.flatMap((treat) => {
+  const all = [...world.treats, ...(world.garden?.snacks ?? [])];
+  return all.flatMap((treat) => {
     const count = state.treats?.[treat.id] ?? 0;
     return count > 0 ? [{ id: treat.id, name: treat.name, count }] : [];
   });

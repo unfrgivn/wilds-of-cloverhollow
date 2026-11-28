@@ -1,0 +1,256 @@
+{
+  "bedCount": 4,
+  "seeds": [
+    {
+      "id": "sunberry",
+      "name": "Sunberry Seed",
+      "biome": "Cloverhollow Meadow",
+      "price": 6,
+      "calmsToBloom": 2,
+      "bloomId": "sunberry",
+      "bloomName": "Sunberry",
+      "harvestYield": 2,
+      "bonusTreatId": "sunberry-nectar",
+      "bonusSnacks": 0,
+      "accent": "#f4b942",
+      "description": "Sunny golden meadow seeds. Blooms in 2 calms into sweet Sunberries for Starberry Mac & Cheese and Prism Lantern upgrades."
+    },
+    {
+      "id": "bubblegum-mint",
+      "name": "Bubblegum Mint Seed",
+      "biome": "Bubblegum Bay",
+      "price": 7,
+      "calmsToBloom": 2,
+      "bloomId": "mint-leaf",
+      "bloomName": "Mint Leaf",
+      "harvestYield": 2,
+      "bonusTreatId": null,
+      "bonusSnacks": 1,
+      "accent": "#56c9b8",
+      "description": "Breezy coastal mint seeds. Blooms in 2 calms into crisp Mint Leaves for Fizzy Mint Cocoa and Star-Weave Lasso upgrades."
+    },
+    {
+      "id": "snowdrop-clover",
+      "name": "Snowdrop Clover Seed",
+      "biome": "Pinecone Pass",
+      "price": 9,
+      "calmsToBloom": 3,
+      "bloomId": "frost-clover",
+      "bloomName": "Frost Clover",
+      "harvestYield": 2,
+      "bonusTreatId": "maple-brittle",
+      "bonusSnacks": 0,
+      "accent": "#8cc5f2",
+      "description": "Alpine frost-kissed clover seeds. Blooms in 3 calms into Frost Clover for Snowdrop Shortbread and Harmony Flute upgrades."
+    },
+    {
+      "id": "starlight-berry",
+      "name": "Starlight Berry Seed",
+      "biome": "Whispering Woods",
+      "price": 10,
+      "calmsToBloom": 3,
+      "bloomId": "starlight-petal",
+      "bloomName": "Starlight Petal",
+      "harvestYield": 2,
+      "bonusTreatId": "sunberry-nectar",
+      "bonusSnacks": 0,
+      "accent": "#9f87e8",
+      "description": "Luminous woodland berry seeds. Blooms in 3 calms into Starlight Petals for Golden Dino Nuggets and Tier 3 Tool Upgrades."
+    }
+  ],
+  "snacks": [
+    {
+      "id": "starberry-mac",
+      "name": "Starberry Mac & Cheese",
+      "price": 18,
+      "coins": 6,
+      "scraps": 0,
+      "blooms": {
+        "sunberry": 1
+      },
+      "energy": 99,
+      "calm": 50,
+      "favouriteCalm": 75,
+      "sparkleBonus": 1,
+      "favourites": [
+        "frog",
+        "pup",
+        "cat",
+        "raccoon",
+        "bunny",
+        "squirrel",
+        "hooded-kid"
+      ],
+      "description": "Creamy clubhouse mac swirled with warm Sunberry drizzle. Restores full leaves and sparks +1 battle Sparkle!",
+      "useLine": "Fae shares warm Starberry Mac & Cheese! Cozy golden steam refills every leaf!",
+      "favouriteLine": "Starberry Mac & Cheese! Their absolute dream dish! Every bit of fizz melts away!"
+    },
+    {
+      "id": "fizzy-mint-cocoa",
+      "name": "Fizzy Mint Cocoa",
+      "price": 20,
+      "coins": 8,
+      "scraps": 0,
+      "blooms": {
+        "mint-leaf": 1
+      },
+      "energy": 99,
+      "calm": 55,
+      "favouriteCalm": 80,
+      "sparkleBonus": 1,
+      "favourites": [
+        "crab",
+        "bluebird",
+        "gull",
+        "lifeguard",
+        "penguin",
+        "bat",
+        "taco-chef"
+      ],
+      "description": "Steaming cocoa topped with sparkling Bubblegum Mint whip. Restores full leaves and sparks +1 battle Sparkle!",
+      "useLine": "Fae shares Fizzy Mint Cocoa! Cool minty sparkles refill every leaf!",
+      "favouriteLine": "Fizzy Mint Cocoa! Their breezy favourite! Happy bubbles float all around!"
+    },
+    {
+      "id": "snowdrop-shortbread",
+      "name": "Snowdrop Shortbread",
+      "price": 24,
+      "coins": 10,
+      "scraps": 1,
+      "blooms": {
+        "frost-clover": 1
+      },
+      "energy": 99,
+      "calm": 60,
+      "favouriteCalm": 85,
+      "sparkleBonus": 2,
+      "favourites": [
+        "hamster",
+        "lodge-keeper",
+        "penguin",
+        "owl",
+        "crystal-mole",
+        "lamb",
+        "hedgehog"
+      ],
+      "description": "Buttery alpine cookies glazed with Frost Clover sugar. Restores full leaves and charges +2 battle Sparkle!",
+      "useLine": "Fae shares crisp Snowdrop Shortbread! Snowflake shimmer refills every leaf!",
+      "favouriteLine": "Snowdrop Shortbread! Their snowy favourite! Gentle winter calm fills the air!"
+    },
+    {
+      "id": "golden-dino-nuggets",
+      "name": "Golden Dino Nuggets",
+      "price": 28,
+      "coins": 12,
+      "scraps": 1,
+      "blooms": {
+        "starlight-petal": 1,
+        "sunberry": 1
+      },
+      "energy": 99,
+      "calm": 70,
+      "favouriteCalm": 95,
+      "sparkleBonus": 2,
+      "favourites": [
+        "frog",
+        "pup",
+        "cat",
+        "raccoon",
+        "bunny",
+        "squirrel",
+        "owl",
+        "moon-owl",
+        "hooded-kid",
+        "arcade-keeper",
+        "art-teacher",
+        "principal"
+      ],
+      "description": "Fae's legendary starlight-dusted clubhouse dino nuggets. Restores full leaves, huge Calm, and +2 battle Sparkle!",
+      "useLine": "Fae shares Golden Dino Nuggets dusted with Starlight Petals! Every leaf shines full!",
+      "favouriteLine": "Golden Dino Nuggets! A legendary clubhouse feast! Pure joyful sparkle washes all chaos away!"
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "lantern-2",
+      "tool": "lantern",
+      "tier": 2,
+      "name": "Prism Lantern",
+      "coins": 20,
+      "scraps": 2,
+      "blooms": {
+        "sunberry": 2
+      },
+      "summary": "Wider golden-lavender beam (+35% secret & stepping-stone reveal range).",
+      "flavor": "Fae polishes a Sunberry amber prism lens right onto Jordan's blacklight lantern!"
+    },
+    {
+      "id": "lantern-3",
+      "tool": "lantern",
+      "tier": 3,
+      "name": "Starlight Prism Lantern",
+      "coins": 45,
+      "scraps": 5,
+      "blooms": {
+        "starlight-petal": 2,
+        "frost-clover": 2
+      },
+      "summary": "Long-range secret shimmer pulse (+75% reveal range & bright hidden-clue resonance).",
+      "flavor": "Starlight petals and frost crystals turn the lantern into a sweeping dreamlight beacon!"
+    },
+    {
+      "id": "lasso-2",
+      "tool": "lasso",
+      "tier": 2,
+      "name": "Star-Weave Lasso",
+      "coins": 25,
+      "scraps": 2,
+      "blooms": {
+        "mint-leaf": 2
+      },
+      "summary": "Extended reach (+35% overworld grapple/yank reach & +8 battle lasso calm).",
+      "flavor": "Braided Mint Leaf fibers make Coach Ash's rainbow lasso extra springy and long!"
+    },
+    {
+      "id": "lasso-3",
+      "tool": "lasso",
+      "tier": 3,
+      "name": "Celestial Star-Weave Lasso",
+      "coins": 50,
+      "scraps": 5,
+      "blooms": {
+        "starlight-petal": 2,
+        "mint-leaf": 2
+      },
+      "summary": "Bonus sparkle on battle & overworld snags (+1 Sparkle, +15 calm, +65% reach, +2 snag coins).",
+      "flavor": "Woven with gleaming Starlight Petals so every lasso twirl bursts with starry sparkles!"
+    },
+    {
+      "id": "flute-2",
+      "tool": "flute",
+      "tier": 2,
+      "name": "Harmony Flute",
+      "coins": 30,
+      "scraps": 2,
+      "blooms": {
+        "frost-clover": 2
+      },
+      "summary": "Dual-note harmony bonus (+12 flute-friend calm, +1 Leaf, +1 Sparkle & +35% bell range).",
+      "flavor": "A Frost Clover crystal reed lets Fae's flute sing two cozy harmonizing notes at once!"
+    },
+    {
+      "id": "flute-3",
+      "tool": "flute",
+      "tier": 3,
+      "name": "Chorus Harmony Flute",
+      "coins": 55,
+      "scraps": 6,
+      "blooms": {
+        "starlight-petal": 2,
+        "sunberry": 2
+      },
+      "summary": "Double flute-friend assist charm (2 assists per battle, +20 calm, +2 leaves & +60% bell range).",
+      "flavor": "Crowned with Sunberry gold and Starlight Petals so flute friends can encore twice in battle!"
+    }
+  ]
+}

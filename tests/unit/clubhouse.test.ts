@@ -360,6 +360,7 @@ describe("the clubhouse room", () => {
     expect(club.interactables.map((item) => [item.id, item.knot])).toEqual([
       ["club-fridge", "club_fridge"], ["club-garden", "club_garden"], ["comics", "club_comics"],
       ["bottles", "club_bottles"], ["chest", "club_chest"], ["club-decor", "club_decor"],
+      ["club-workbench", "club_workbench"], ["club-magical-garden", "club_magical_garden"],
     ]);
     expect(areaConnectionErrors(world.areas, world.tunables, world.critters, world.party)
       .filter((error) => /^(clubhouse|woods):/.test(error))).toEqual([]);

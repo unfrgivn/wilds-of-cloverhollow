@@ -7,10 +7,8 @@ import {
   evaluateRoomPostcardPerch, evaluateSunberryMotes, type ClubhouseDecorVisuals,
   type PinnedPostcardRenderInfo, type RoomDisplayPlacement,
 } from "./clubhouse-display";
-import {
-  ClubhouseEncoreTrophyRenderer,
-  ENCORE_TROPHY_ASSET_PATH,
-} from "./clubhouse-encore-render";
+import { ClubhouseEncoreTrophyRenderer, ENCORE_TROPHY_ASSET_PATH } from "./clubhouse-encore-render";
+import { ClubhouseGardenRenderer } from "./clubhouse-garden-render";
 import { ClubhousePostcardRenderer } from "./clubhouse-postcard-render";
 import type { VfxTextures } from "./vfx-textures";
 
@@ -22,11 +20,7 @@ type KeepsakeEntry = {
   container: Container; shadow: Sprite; glow: Sprite; item: Sprite; sparkle: Sprite;
 };
 
-/**
- * Renders Living Clubhouse & Bedroom display items: prize plushes, velvet
- * pedestals, quest keepsakes, Golden Sunberry shimmer motes, watercolor rugs,
- * roofline pennant banners, and pulsing fairy-light bulbs.
- */
+/** Living Clubhouse & Bedroom display items, keepsakes, decor, trophies, postcards & garden. */
 export class ClubhouseDisplayRenderer {
   readonly rugLayer = new Container();
   readonly bannerLayer = new Container();
@@ -40,6 +34,7 @@ export class ClubhouseDisplayRenderer {
   private readonly sunberryPool: Sprite[] = [];
   private readonly encoreTrophy: ClubhouseEncoreTrophyRenderer;
   private readonly postcard: ClubhousePostcardRenderer;
+  private readonly magicalGarden: ClubhouseGardenRenderer;
   private activeDisplayCount = 0;
 
   constructor(
@@ -50,6 +45,7 @@ export class ClubhouseDisplayRenderer {
   ) {
     this.encoreTrophy = new ClubhouseEncoreTrophyRenderer(vfx, depthLayer);
     this.postcard = new ClubhousePostcardRenderer(depthLayer, onAssetReady);
+    this.magicalGarden = new ClubhouseGardenRenderer(world, vfx, depthLayer);
     this.rugLayer.label = "clubhouse:rug";
     this.rugLayer.visible = false;
     this.rugLayer.addChild(this.rugGraphics);
@@ -83,6 +79,7 @@ export class ClubhouseDisplayRenderer {
     for (const mote of this.sunberryPool) mote.visible = false;
     this.encoreTrophy.hide();
     this.postcard.hide();
+    this.magicalGarden.hide();
     this.hideDecorLayers();
     this.activeDisplayCount = 0;
   }
@@ -242,6 +239,7 @@ export class ClubhouseDisplayRenderer {
       for (const entry of this.keepsakePool) entry.container.visible = false;
       for (const mote of this.sunberryPool) mote.visible = false;
       this.encoreTrophy.hide();
+      this.magicalGarden.hide();
       this.activeDisplayCount = this.renderPrizePlacements(
         evaluateBedroomDisplay(this.world, state),
         "bedroom",
@@ -331,6 +329,7 @@ export class ClubhouseDisplayRenderer {
       if (sprite !== undefined) sprite.visible = false;
     }
     const encoreShown = this.encoreTrophy.render(display.encoreTrophy, state.tick, reducedMotion);
+    this.magicalGarden.render(state, reducedMotion);
     this.activeDisplayCount = prizeShown + keepsakeShown + encoreShown;
   }
 }

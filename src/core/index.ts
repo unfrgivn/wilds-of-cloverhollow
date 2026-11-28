@@ -40,3 +40,5 @@ export * from "./encore";
 export * from "./puzzles";
 export * from "./blessings";
 export * from "./decor";
+export * from "./garden";
+export * from "./workbench";

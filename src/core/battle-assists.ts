@@ -23,6 +23,7 @@ import { encoreFeelingBonus, withEncoreTalkInk } from "./encore";
 import { runInk } from "./ink";
 import { battleParty } from "./party";
 import { inkFacts } from "./roam";
+import { findSpecialtyTreat, fluteTierBonuses, lassoTierBonuses } from "./workbench";
 
 export function addTreat(state: State, id: string, delta = 1): State {
   if (delta <= 0) return state;
@@ -136,7 +137,7 @@ export function stepTreatMenu(
   const closed = closeTreatMenu(next);
   if (picked.id === "snack")
     return applyPlainSnack(world, state, nextBase, closed, critter, answered, windUp);
-  const treat = world.treats.find((item) => item.id === picked.id);
+  const treat = findSpecialtyTreat(world, picked.id);
   if (treat === undefined) return { ...nextBase, battle: closed };
   const isFav = treat.favourites.includes(critter.species);
   const calmGain = (isFav ? treat.favouriteCalm : treat.calm) +
@@ -144,6 +145,10 @@ export function stepTreatMenu(
   const calm = Math.min(calmLimit(critter), closed.calm + calmGain);
   const message = battleMessage(closed, isFav ? treat.favouriteLine : treat.useLine, "result");
   const healBonus = activeBlessingEffects(world, state).snackHealBonus;
+  const sparkleGain = treat.sparkleBonus ?? 0;
+  const nextSparkle = sparkleGain > 0
+    ? Math.min(world.battle.together.chargeMax, (closed.sparkle ?? 0) + sparkleGain)
+    : closed.sparkle;
   const updated: Battle = {
     ...message,
     answered,
@@ -153,6 +158,7 @@ export function stepTreatMenu(
       battleEnergyMax(world, closed, critter), closed.energy + treat.energy + healBonus,
     ),
     calm,
+    ...(nextSparkle !== undefined ? { sparkle: nextSparkle } : {}),
   };
   return {
     ...consumeTreat(nextBase, treat.id),
@@ -171,24 +177,36 @@ export function stepFluteAssist(
   if (friends === null) return null;
   const { kind, hasPup, hasSquirrel, hasBunny } = friends;
   const assist = world.battle.fluteAssist;
+  const fluteBonus = fluteTierBonuses(state);
   const harmonyCalm = activeBlessingEffects(world, state).fluteAssistCalmBonus;
-  const calmGain = (hasPup ? assist.pupCalm : 0) + (hasBunny ? assist.bunnyCalm : 0) + harmonyCalm;
-  const energyGain = hasSquirrel ? assist.squirrelEnergy : 0;
+  const calmGain =
+    (hasPup ? assist.pupCalm : 0) +
+    (hasBunny ? assist.bunnyCalm : 0) +
+    harmonyCalm +
+    fluteBonus.battleCalmBonus;
+  const energyGain =
+    (hasSquirrel ? assist.squirrelEnergy : 0) + fluteBonus.battleEnergyBonus;
   const softenGain = hasSquirrel ? assist.squirrelSoften : 0;
-  const togetherGain = hasBunny && battleParty(world, state.party).length >= 2
-    ? assist.bunnyTogether
+  const hasPartyTogether = battleParty(world, state.party).length >= 2;
+  const togetherGain = hasPartyTogether
+    ? (hasBunny ? assist.bunnyTogether : 0) + fluteBonus.battleSparkleBonus
     : 0;
   const nextEnergy = Math.min(battleEnergyMax(world, next, critter), next.energy + energyGain);
   const nextSparkleCount = togetherGain > 0
     ? Math.min(world.battle.together.chargeMax, (next.sparkle ?? 0) + togetherGain)
     : next.sparkle;
+  const nextUses = (next.fluteUses ?? 0) + 1;
+  const exhausted = nextUses >= fluteBonus.maxBattleUses;
+  const fluteFlags = exhausted
+    ? { fluteUsed: true, ...(fluteBonus.maxBattleUses > 1 ? { fluteUses: nextUses } : {}) }
+    : { fluteUses: nextUses };
   if (next.foes !== undefined) {
     const chorusFoes = applyFluteChorusToFoes(world, next.foes, calmGain);
     const synced = syncBattleTarget(next, chorusFoes, activeTargetIndex(next, chorusFoes));
     const updated: Battle = {
       ...synced,
       energy: nextEnergy,
-      fluteUsed: true,
+      ...fluteFlags,
       ...(softenGain > 0 ? { burstSoften: (next.burstSoften ?? 0) + softenGain } : {}),
       ...(nextSparkleCount !== undefined ? { sparkle: nextSparkleCount } : {}),
     };
@@ -205,7 +223,7 @@ export function stepFluteAssist(
     ...next,
     calm: nextCalm,
     energy: nextEnergy,
-    fluteUsed: true,
+    ...fluteFlags,
     ...(softenGain > 0 ? { burstSoften: (next.burstSoften ?? 0) + softenGain } : {}),
     ...(nextSparkleCount !== undefined ? { sparkle: nextSparkleCount } : {}),
   };
@@ -226,7 +244,18 @@ export function stepLassoAssist(
   critter: Critter,
 ): State {
   const assist = world.battle.lassoAssist;
-  const nextCalm = Math.min(calmLimit(critter), next.calm + assist.calm);
+  const lassoBonus = lassoTierBonuses(state);
+  const nextCalm = Math.min(
+    calmLimit(critter),
+    next.calm + assist.calm + lassoBonus.battleCalmBonus,
+  );
+  const nextSparkle = lassoBonus.battleSparkleBonus > 0
+    ? Math.min(
+        world.battle.together.chargeMax,
+        (next.sparkle ?? 0) + lassoBonus.battleSparkleBonus,
+      )
+    : next.sparkle;
+  const sparklePatch = nextSparkle === undefined ? {} : { sparkle: nextSparkle };
   const going = next.windUp;
   const popIndex = going?.popped.findIndex((popped) => !popped) ?? -1;
   const finishLasso = (base: State, raw: Battle, line: string): State => {
@@ -254,13 +283,13 @@ export function stepLassoAssist(
     };
     return finishLasso(
       nextBase,
-      { ...next, calm: nextCalm, windUp, lassoUsed: true },
+      { ...next, calm: nextCalm, windUp, lassoUsed: true, ...sparklePatch },
       assist.lines.windUp,
     );
   }
   return finishLasso(
     { ...nextBase, coins: state.coins + assist.coins },
-    { ...next, calm: nextCalm, lassoUsed: true, lassoSteady: true },
+    { ...next, calm: nextCalm, lassoUsed: true, lassoSteady: true, ...sparklePatch },
     assist.lines.snag,
   );
 }

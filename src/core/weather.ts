@@ -57,6 +57,7 @@ export const PHOTO_WEATHER_CYCLE: readonly CozyWeatherKind[] = [
 const TOWN_AREAS: ReadonlySet<string> = new Set([
   "plaza",
   "park",
+  "playground",
   "field",
   "lane",
   "crossing",

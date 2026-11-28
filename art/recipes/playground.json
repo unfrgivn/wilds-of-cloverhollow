@@ -1,0 +1,25 @@
+{
+  "asset": "playground ground",
+  "date": "2026-11-28",
+  "summary": "Cloverhollow Playground, a dedicated 1500x1000 (3:2, 3000x2000 at pxPerUnit 2) sunlit neighborhood playground clearing tucked behind Fae's house off Town Square's northwest cobblestone path, with an open central clover lawn for the interactive swing, slide, seesaw, and sandbox props, a cozy top-center wooden bench, picket fence perimeter, corner trees, bushes, wildflowers, and a wide south cobblestone exit path. Tiled into three 1000x2000 WebP tiles (paper #fcf7f3).",
+  "model": "gemini-3-pro-image-preview",
+  "calls": 1,
+  "references": [
+    "art/source/areas/park/park-final.png"
+  ],
+  "source": "art/source/areas/playground/playground-final.png",
+  "post_processing": [
+    "Uniformly resized to 3000x2000^ and center-cropped to 3000x2000 source pixels (pxPerUnit: 2, logical 1500x1000).",
+    "Split into three opaque 1000x2000 WebP tiles at quality 88.",
+    "Paper margin colour #fcf7f3 sampled from corners and recorded in ground.json."
+  ],
+  "outputs": {
+    "tiles": [
+      "public/assets/areas/playground/ground_0_0.webp",
+      "public/assets/areas/playground/ground_1_0.webp",
+      "public/assets/areas/playground/ground_2_0.webp"
+    ],
+    "manifest": "public/assets/areas/playground/ground.json"
+  },
+  "review": "art/review/playground-ground.jpg"
+}

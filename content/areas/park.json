@@ -764,31 +764,5 @@
         ]
       ]
     }
-  ],
-  "playground": [
-    {
-      "id": "park-swing",
-      "kind": "swing",
-      "x": 675,
-      "y": 608
-    },
-    {
-      "id": "park-slide",
-      "kind": "slide",
-      "x": 525,
-      "y": 738
-    },
-    {
-      "id": "park-seesaw",
-      "kind": "seesaw",
-      "x": 865,
-      "y": 558
-    },
-    {
-      "id": "park-sandbox",
-      "kind": "sandbox",
-      "x": 664,
-      "y": 686
-    }
   ]
 }

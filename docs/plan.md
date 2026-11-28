@@ -7589,20 +7589,28 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   Quick Pin Inspector.
 
 ### Phase 6: Mastery, Balance, §13 Unlocks & Ship-Quality Release Pass
-- **Track E16 (Overworld Micro-Delights & Tactile World Props):** Kickable Bay
-  beach balls, pond pebble skipping, shop bells, scenic camera-pullback benches
-  with party chatter, unique Sanctuary critter pet hops.
-- **Track E17 (Dynamic Cozy Weather, §13 Unlock):** Gentle biome weather cycles
-  (sunshowers + rainbows, soft snow flurries, twilight fireflies) with subtle
-  critter/fish/garden interactions.
+- **Track E16 (Overworld Micro-Delights & Tactile World Props):** ✅ Completed
+  (Milestone 188, 2026-11-27) — Kickable Bay beach balls, pond pebble skipping,
+  shop bells, scenic camera-pullback benches with party chatter, unique
+  Sanctuary critter pet hops.
+- **Track E17 (Dynamic Cozy Weather, §13 Unlock):** ✅ Completed
+  (Milestone 187, 2026-11-27; extended Milestones 211, 217, 219, 221, 231, 233)
+  — Gentle biome weather cycles (sunshowers + rainbows, soft snow flurries,
+  twilight fireflies) with subtle critter/fish/garden/battle/travel
+  interactions.
 - **Track E18 (Cozy Replay Shrine / Boss Encore & Valley Merit Ribbons, §13 Unlocks):**
   ✅ Completed (Track E18B Milestone 178, 2026-11-27; Track E18A Milestone 191,
   2026-11-28) — Post-finale Sanctuary Dream Memory Shrine with remixed Star
   Challenges and Clubhouse trophies + hand-stitched Journal Merit Ribbons page.
 - **Track E19 (Full-Game Balance, Accessibility, Memory Diet & iOS Device Sign-Off):**
-  End-to-end balance tuning (`tools/sim/balance.ts`), Gentle Timing / Reduced
-  Motion / 44 px touch audit, `< 500 kB` chunk audit, full Chromium/WebKit e2e,
-  and `just ios-smoke` release pass.
+  ✅ Completed (Tracks E19A–E19AC Milestones 198–251; Capstone Release Audit
+  Milestone 253, 2026-11-28) — Full-game real-engine battle-envelope audit
+  (`tools/audit-elevation.ts`, `tools/sim/balance.ts`,
+  `tests/unit/release-readiness.test.ts`), `>= 44 px` touch / Gentle Timing /
+  Reduced Motion / TextSpeed audit (`tests/e2e/release-showcase.spec.ts`),
+  `< 500 kB` chunk & iOS GPU RAM footprint verification, Chromium/WebKit e2e,
+  iPhone 17 Simulator & arm64 iOS build sign-off, and 7-screen release showcase
+  pack in `art/review/`.
 
 ### Phase 7: Wave 3 — Grand Unification & Award-Winner Finish (Owner-approved 2026-11-28)
 Closes the cross-track seams discovered after E0 through E19 landed and elevates
@@ -10691,6 +10699,70 @@ every remaining dimension to ship-ready storybook craft:
 - Gates: `just check` (318/318 unit files / 2,249 tests, all 77 sims + 7
   scripts, 23 QA packs, purity, lint), `just build` (`index` `< 500 kB`),
   27/27 Chromium & WebKit battle e2e, and 2/2 Chromium `e6-badges-statuses` tests.
+
+## Milestone 253: Elevation Track E19 Capstone — Full-Game Balance, Accessibility, Memory/Chunk Audit & iOS Release Readiness Pass **Status:** ✅ Completed (2026-11-28)
+- Completes the final ship-quality guardian milestone across the full Elevation
+  Master Roadmap (all tracks E0 through E19 now complete on `main`), adding
+  durable automated release-readiness audits, closing remaining Journal
+  `>= 44 CSS px` touch-target gaps with zero visual baseline drift, and signing
+  off on Chromium, WebKit, Capacitor iPhone 17 Simulator, and unsigned arm64
+  iOS device builds.
+- **Automated Full-Game Release-Readiness & Balance Audit Harness
+  (`tools/audit-elevation.ts`, `tools/sim/balance.ts`,
+  `tests/unit/release-readiness.test.ts`):**
+  - Real `step()` kid-player (ages 8–12) battle-envelope simulator covering all
+    29 critters, mini-bosses, and finale (`hooded-kid`), all 8 multi-critter
+    `BIOME_FORMATIONS`, Levels 1–10 smooth progression scaling, and novice
+    zero-snack relief probes in both Standard and Gentle Timing modes (all 11
+    battle check kinds driven through the real simulation, zero mocks; wired
+    directly into `tools/sim/balance.ts` so `just check` runs it permanently).
+  - Pure header-based WebP (`VP8X`/`VP8L`/`VP8 `) and PNG (`IHDR`) dimension
+    auditor measuring total runtime `public/assets/` weight (`46.70 MB` across
+    436 files, `246` WebP + `1` PNG, max single asset `world-map.webp`
+    `711.6 kB`) and per-area decoded RGBA GPU texture RAM across all 35
+    playable areas (`68.3 MB` shared baseline, peak `woods` `92.9 MB` area-own /
+    `161.2 MB` resident < `180 MB` iOS WebGL budget).
+  - Production `dist/` chunk budget (`< 500 kB` non-vendor, max `index`
+    `402.11 KiB` / `411.76 kB`) and zero dev-hook / QA / gallery leak audit.
+  - Accessibility & comfort contract audit across all `38` `src/ui/*.css` files
+    (100% reduced-motion guarded), `isReducedMotionActive()` wiring, `TextSpeed`
+    strict ordering (`cozy < brisk < instant`), and Gentle Timing parity across
+    all `11/11` battle check kinds and all `7/7` minigames.
+  - World-graph & narrative audit across all `35` playable areas, all Ink knot
+    references (interactables, NPCs, glows, doors, critters, cutscenes,
+    Heart-to-Hearts, core hooks), `areaConnectionErrors`,
+    `navigationQualityErrors`, `miloArcIntegrityErrors`, bounded pre-reveal
+    §1.2 Milo secrecy scan across `328` non-function dialogue knots in both
+    fresh and late pre-reveal states, and `parseSave()` validation of all `23`
+    QA save packs.
+- **Zero-Baseline-Drift `>= 44 CSS px` Touch-Target Fixes
+  (`src/ui/journal.css`):**
+  - Expanded `.journal-map-land.is-revealed` and `.journal-treasures-btn` with
+    invisible `::after` `>= 44×44 CSS px` hit-pads and sized
+    `.journal-now-playing` to `44 px` height (`box-sizing: border-box`,
+    `line-height: 44px`, compact phone `padding: 0 10px`), verified with `0`
+    snapshot diffs across all `742` `ui-gallery` / `ui-gallery-checks` and
+    `106` Journal/Soundtrack/Atlas/Title/Postcard Chromium & WebKit tests.
+- **Live Release Showcase & Cross-Platform Verification
+  (`tests/e2e/release-showcase.spec.ts`, `art/review/e19-showcase-*-1280.jpg`,
+  `docs/review-queue.md`, `spec.md`):**
+  - `@smoke` Chromium + WebKit e2e test auditing `>= 44 CSS px` touch targets
+    across Title, Overworld, Dialogue, Battle, Journal MAP/OPTIONS, Field
+    Treasures, Postcard Album, and Arcade minigames plus live `Reduced Motion`,
+    `TextSpeed`, and `Gentle Timing` toggles and zero console/page/HTTP errors.
+  - Committed and `vision`-reviewed 7-screen 1280×720 Release Showcase JPEG
+    pack (`title`, `overworld`, `dialogue`, `battle`, `journal`, `clubhouse`,
+    `finale`) in `art/review/`.
+  - Verified live Capacitor iOS 27 iPhone 17 Simulator renders (`ios-title`,
+    `ios-dialogue`, `ios-plaza` inspected via `vision`) and clean unsigned
+    real-iPhone `arm64` production build via `just ios-device-build`.
+- **Gates:** `just check` (323 unit files, all 77 recorded + 8 headless sims
+  including upgraded `balance.ts`, 23 QA packs, purity, lint), `just build` +
+  `bun tools/audit-elevation.ts --dist` (max non-vendor chunk `< 500 kB`, zero
+  dev-hook leaks), Chromium & WebKit e2e (`release-showcase`, `ui-gallery`,
+  `ui-gallery-checks`, `e15-audio-atlas`, `release-playtest`, `milestone-250`,
+  `milestone-251`, `milestone-252`, `e6-badges-statuses`, `e8-garden-workbench`,
+  and E0–E18 Elevation specs), and `just ios-device-build`.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -9,6 +9,7 @@ import {
 import { levelForXp, statsForCommand } from "../../src/core/levels";
 import { loadContent } from "../../src/content/load";
 import { parseScript } from "../../src/content/script";
+import { auditBattleEnvelopes } from "../audit-elevation";
 import { runE7FormationSim } from "./e7-formations";
 
 // Replay the careful-player routes used by the story, then compare the Fae
@@ -202,3 +203,19 @@ console.log(
     `${content.world.treatBaskets.length} gift baskets balanced`,
 );
 runE7FormationSim();
+
+// Full-game kid-friendly battle envelope audit across all 29 encounters,
+// all 8 biome formations, and Levels 1-10 in Standard & Gentle Timing modes.
+const envelopeReport = auditBattleEnvelopes(content.world);
+if (envelopeReport.errors.length > 0) {
+  throw new Error(`battle envelope audit failed: ${envelopeReport.errors.join("; ")}`);
+}
+const minStdWin = Math.min(...envelopeReport.encounters.map((e) => e.standardWinRate));
+const minGenWin = Math.min(...envelopeReport.encounters.map((e) => e.gentleWinRate));
+const maxAvgTurns = Math.max(...envelopeReport.encounters.map((e) => e.standardAvgTurns));
+console.log(
+  `battle envelopes: ${envelopeReport.encounters.length} encounters + ` +
+    `${envelopeReport.formations.length} formations + Levels 1..10 passed ` +
+    `(min win std=${Math.round(minStdWin * 100)}% / gentle=${Math.round(minGenWin * 100)}%, ` +
+    `max avg turns=${maxAvgTurns})`,
+);

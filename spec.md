@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 255)
+Last updated: 2026-11-28 (Milestone 256)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -260,12 +260,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   ever leak onto the fade-to-black Battle Defeat Cutscene. Milestone 250
   (Track E19AB) completes the same defensive CSS suppression contract in
   `src/ui/overworld-vitals.css`, hiding both `.overworld-vitals` and
-  `.overworld-heal-toast` across all 13 overlay states (`data-photo="on"`,
+  `.overworld-heal-toast` across all 14 overlay states (`data-photo="on"`,
   `data-title="open"`, `data-credits="open"`, `data-battle="open"`,
   `data-defeat="open"`, `data-cutscene="open"`, `data-journal="open"`,
   `data-arcade="open"`, `data-shrine="open"`, `data-decor="open"`,
-  `data-workbench="open"`, `data-flute-wheel="open"`, and
-  `data-travel-vignette="open"`).
+  `data-workbench="open"`, `data-flute-wheel="open"`, `data-qa-console="open"`
+  added in Milestone 256 / Track E19AE, and `data-travel-vignette="open"`).
 - Battle stage mood washes, Flute Friend on-stage cameo poses, and battle VFX
   anchor resolution live in `src/render/battle-stage.ts` (Milestone 91), while
   pure battle VFX particle/theater builders (`applyTogetherReady`,
@@ -4491,7 +4491,11 @@ trunks keep its two exits.
   `idle_down` frame; anyone else is seen from behind (`idle_up`). Members are
   drawn from their own atlas at the overworld scale. This clears the HUD,
   command menu, message box, and touch buttons on phones and desktops. The aura turns about its own centroid on the
-  frog's body. Checks are drawn from the same layout (`battleCheckGeometry`):
+  frog's body. Checks are drawn from the same layout (`battleCheckGeometry`,
+  with Wind-Gust Lean clamping `track.y = Math.max(130, fae.baseline - 1.45 *
+  fae.height)` in Milestone 256 / Track E19AE so `.battle-lean-puff` dots clear
+  the expanded `ENERGY + MP` meter cleanly on `874×402` phones while leaving
+  desktop unchanged):
   a ring is centred on the critter's (in a burst, Fae's) body centre with a
   radius of 0.55 times the figure height. A charge meter (1.1 x Fae's height
   tall, max(22 px, 0.18 x her height) wide) stands on the acting friend's

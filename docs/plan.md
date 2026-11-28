@@ -10833,6 +10833,39 @@ every remaining dimension to ship-ready storybook craft:
   scripts, 23 QA packs, purity, lint), `just build` (`index` `114.90 kB`,
   `core-engine` `298.22 kB`, zero circular chunk warnings), and Chromium &
   WebKit `milestone-255`/`250`/`251` e2e tests.
+
+## Milestone 256: Wind-Gust Lean Phone `ENERGY + MP` HUD-Clearance Fix (`battle-layout.ts`), 14-State Vitals Suppression, & `vision`-Audited Post-Vitals Full Chromium + WebKit Visual Baseline Sync (Elevation Track E19AE) **Status:** ✅ Completed (2026-11-28)
+- Fixes a genuine live phone battle-HUD collision introduced when the RPG MP
+  star bar expanded `.battle-energy` downward, and brings **all 72 Chromium &
+  WebKit visual baseline suites** cleanly back to 100% green after Track E6,
+  Track E8, and RPG Vitals (`eb363cc2`) — zero `src/core/` changes, zero
+  save-version bumps, and zero replay hash shifts across all 77 recorded + 8
+  headless sims:
+  - **First-Principles Wind-Gust Lean HUD-Clearance Fix
+    (`src/render/battle-layout.ts`):** Clamped Wind-Gust Lean's balance track
+    vertical anchor to `Math.max(130, fae.baseline - 1.45 * fae.height)`
+    (matching Peekaboo's existing `Math.max(131, ...)` HUD clearance floor),
+    eliminating the live `874×402` notched-phone overlap between
+    `.battle-lean-puff` and the expanded `.battle-energy` + MP card while
+    leaving `1280×720` desktop geometry untouched.
+  - **14-of-14 Overworld Vitals Overlay Suppression (`src/ui/overworld-vitals.css`):**
+    Added `:root[data-qa-console="open"]` suppression for both
+    `.overworld-vitals` and `.overworld-heal-toast`.
+  - **`vision`-Audited Post-Vitals Full Visual Baseline Sync (72 specs across
+    Chromium + WebKit):** Verified representative synced captures across
+    overworld, battle, QA, Clubhouse Garden, and `874×402` Wind-Gust Lean via
+    `tools.vision` (`art/review/m256-post-vitals-lean-audit.jpg`, all PASS with
+    zero UI overlaps).
+- Evidence: `tests/unit/milestone-256.test.ts`,
+  `art/review/m256-post-vitals-lean-audit.jpg`, and unflagged Chromium + WebKit
+  verification across `lean.spec`, `ui-gallery.spec`, `battle.spec`,
+  `battle-depth.spec`, `woods.spec`, `clubhouse.spec`, and `qa.spec` (`255/255`
+  passed with `0` snapshot diffs).
+- Gates: `bun run typecheck`, targeted units (`milestone-256`, `milestone-255`,
+  `milestone-250`, `milestone-174`, `milestone-140`, `milestone-198`,
+  `milestone-244`), `purity`, `lint`, `just build` (`index` `114.90 kB`,
+  `core-engine` `298.22 kB`, every non-vendor chunk `< 390 kB`), and unflagged
+  Chromium & WebKit e2e (`255/255` passed, `0` snapshot diffs).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

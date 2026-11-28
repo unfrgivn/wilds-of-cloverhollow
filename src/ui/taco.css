@@ -308,8 +308,10 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 90ms ease-out, box-shadow 90ms ease-out;
 }
-.taco-bowl:hover {
-  box-shadow: 0 8px 16px rgb(62 38 22 / 30%), 0 0 0 3px rgb(247 201 92 / 75%);
+@media (hover: hover) and (pointer: fine) {
+  .taco-bowl:hover {
+    box-shadow: 0 8px 16px rgb(62 38 22 / 30%), 0 0 0 3px rgb(247 201 92 / 75%);
+  }
 }
 .taco-bowl:active {
   transform: scale(0.95);

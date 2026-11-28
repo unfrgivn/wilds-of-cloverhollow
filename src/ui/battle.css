@@ -2536,8 +2536,10 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-.battle-peek-close:hover {
-  background: #fff3c4;
+@media (hover: hover) and (pointer: fine) {
+  .battle-peek-close:hover {
+    background: #fff3c4;
+  }
 }
 .battle-peek-close:focus-visible {
   outline: 3px solid var(--sticker-ink);

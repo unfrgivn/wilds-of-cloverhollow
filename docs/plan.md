@@ -12118,6 +12118,13 @@ every remaining dimension to ship-ready storybook craft:
   harnesses, 23 QA packs, purity, lint), `just build` (`index` `< 155 kB`, max
   non-vendor `< 370 kB`, zero circular chunk warnings), 14/14 Chromium & WebKit
   album/stinger e2e, and 100/100 Chromium `e25` + `ui-gallery` tests.
+
+## Milestone 298: 100% iOS Zero-Sticky-Hover CSS Parity (`@media (hover: hover) and (pointer: fine)`) & Complete Dream Memory Shrine `KeyB` / `[`/`]` Modifier / `aria-atomic` Parity (Elevation Track E19AW) **Status:** ✅ Completed (2026-11-28)
+- Closes 100% iOS Safari zero-sticky-hover CSS parity across every stylesheet in `src/ui/*.css` and completes universal `KeyB` dismissal, `[`/`]` Challenge Modifier cycling, and `aria-atomic="true"` live-region parity in Dream Memory Shrine — zero `src/core` changes, zero save-version bumps, zero replay-hash shifts, and zero resting visual pixel changes:
+  - **100% `src/ui/*.css` Zero-Sticky-Hover Parity (`encore-shrine.css`, `journal.css`, `battle.css`, `qa.css`, `taco.css`, `travel-overlay.css`):** Scopes every remaining unguarded `:hover` selector inside `@media (hover: hover) and (pointer: fine)` while splitting out `:focus-visible`, `:active`, and `.is-selected` selectors so keyboard focus rings, tap active states, and map selection stay universal across all devices, keeping Reduced Motion `:hover` flattening intact.
+  - **Dream Memory Shrine `KeyB` / `[`/`]` / `aria-atomic` Parity (`src/ui/encore-shrine.ts`):** Adds `aria-atomic="true"` alongside `aria-live="polite"` on `.encore-battle-banner` (matching `.encore-reward-preview`), extends `handleKeydown` dismissal to `Escape` / `KeyX` / `KeyB`, and binds `BracketLeft` / `BracketRight` to `cycleModifier(-1)` / `cycleModifier(1)` mirroring Gamepad `LB`/`RB`.
+- Evidence: `tests/unit/milestone-298.test.ts` (automated 100% `src/ui/*.css` zero-sticky-hover parser gate + Dream Memory Shrine ARIA/keyboard parity checks) and `tests/e2e/milestone-298.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-298`, `297`, `296`, `285`, `269`, `140`, `198`, `encore`, `ship-signoff`), `bun run sim` (all 77 recorded + 10 headless sims with zero hash shifts), `qa:check` (23 packs), `purity`, `lint`, `just build` (max app chunk `< 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), 2/2 Chromium & WebKit (`milestone-298`), and 14/14 Chromium (`encore-shrine`, `taco`, `ui-gallery` `journal|taco|battle-command`, `0` snapshot diffs).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

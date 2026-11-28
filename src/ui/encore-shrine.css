@@ -146,8 +146,10 @@
   transition: transform 110ms ease-out;
 }
 
-.encore-close:hover {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .encore-close:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .encore-close:active {
@@ -252,8 +254,10 @@
   transition: transform 110ms ease-out, border-color 110ms ease-out, background 110ms ease-out;
 }
 
-.encore-boss-card:hover {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .encore-boss-card:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .encore-boss-card.is-won:not(.is-selected) {
@@ -636,8 +640,10 @@
   transition: transform 110ms ease-out;
 }
 
-.encore-launch:hover:not(:disabled) {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .encore-launch:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
 }
 
 .encore-launch:active:not(:disabled) {

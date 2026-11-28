@@ -136,6 +136,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const battleBanner = element("div", "sticker-ui encore-battle-banner", parent);
   battleBanner.hidden = true;
   battleBanner.setAttribute("aria-live", "polite");
+  battleBanner.setAttribute("aria-atomic", "true");
 
   let openState = false;
   let currentParams: EncoreShrineRenderParams | null = null;
@@ -413,7 +414,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (!openState) return false;
     const { code } = event;
-    if (code === "Escape" || code === "KeyX") {
+    if (code === "Escape" || code === "KeyX" || code === "KeyB") {
       event.preventDefault();
       event.stopPropagation();
       close();
@@ -425,6 +426,12 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       const idx = code === "Digit1" ? 0 : code === "Digit2" ? 1 : 2;
       const modId = ENCORE_MODIFIER_IDS[idx];
       if (modId !== undefined) toggleModifier(modId);
+      return true;
+    }
+    if (code === "BracketLeft" || code === "BracketRight") {
+      event.preventDefault();
+      event.stopPropagation();
+      cycleModifier(code === "BracketLeft" ? -1 : 1);
       return true;
     }
     if (code === "ArrowRight" || code === "KeyD") {

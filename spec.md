@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 297)
+Last updated: 2026-11-28 (Milestone 298)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -267,7 +267,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `:root[data-touch="on"]` in `src/ui/decor-picker.css` (placed after
   `@media (max-height: 500px)` so `874×402` iPhone touch landscape preserves
   `>= 44 px` touch targets while non-touch layouts stay pixel-identical,
-  verified across Chromium & WebKit in Milestone 285 / Track E19AQ). Milestone 213 (Track
+  verified across Chromium & WebKit in Milestone 285 / Track E19AQ). Milestone
+  298 (Track E19AW) closes 100% iOS Safari zero-sticky-hover parity
+  across every stylesheet in `src/ui/*.css` by scoping every remaining non-Reduced-Motion
+  `:hover` rule in `encore-shrine.css`, `journal.css`, `battle.css`, `qa.css`,
+  `taco.css`, and `travel-overlay.css` inside
+  `@media (hover: hover) and (pointer: fine)` while keeping `:focus-visible`,
+  `:active`, and `.is-selected` rules unguarded so keyboard focus and touch
+  press feedback remain universal. Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
   `:root[data-cutscene="open"]` (retaining `.touch-confirm` and `.touch-cancel`
@@ -5116,8 +5123,12 @@ trunks keep its two exits.
     `src/ui/encore-shrine.ts`, Milestone 202 / Track E19C: touch tap copy,
     gamepad `D-Pad`/`L/R`/`A`/`B` copy, and keyboard `Arrows/WASD` copy),
     `aria-live="polite"` / `aria-atomic="true"` on `.encore-reward-preview`
-    (Milestone 225 / Track E19O) so toggling Star Challenges announces updated
-    coin and star payouts live to screen readers,
+    (Milestone 225 / Track E19O) and `.encore-battle-banner` (Milestone 298 /
+    Track E19AW) so toggling Star Challenges and entering Encore rematches
+    announce updated payouts and banners cleanly to screen readers, universal
+    `Escape`/`KeyX`/`KeyB` dismissal plus `[`/`]` (`BracketLeft`/`BracketRight`)
+    Challenge Modifier cycling via `cycleModifier(-1 | 1)` mirroring Gamepad
+    `LB`/`RB` (Milestone 298 / Track E19AW),
     on-demand boss atlas loading (`GameView.ensureCritterAtlas`), and a floating
     `.encore-battle-banner` during active Encore rematches (suppressed cleanly
     via `:root:has(.battle-peek-card:not([hidden]))` whenever Battle Field Guide

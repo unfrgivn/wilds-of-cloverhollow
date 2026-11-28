@@ -101,7 +101,7 @@ test.describe("Milestone 283: Touch Wayfinder Specificity & Discovery Walkthroug
       try {
         await page.goto("./?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
-        await resetPaused(page, "park");
+        await resetPaused(page, "playground");
         await page.evaluate(() => window.__cloverhollow?.settings.setKeyHints(true));
         await step(page, 1);
 
@@ -112,9 +112,9 @@ test.describe("Milestone 283: Touch Wayfinder Specificity & Discovery Walkthroug
         await expect(html).toHaveAttribute("data-touch", "on");
         await expect(touchPill).toBeVisible();
 
-        // Walk to Meadow Park Swing at (675, 608).
-        await walkTo(page, 560, 760);
-        await walkTo(page, 675, 632);
+        // Walk to Cloverhollow Playground Swing at (535, 445).
+        await walkTo(page, 620, 620);
+        await walkTo(page, 535, 472);
         expect((await renderInfo(page)).prompt.label).toBe("SWING");
 
         // Summon Maddie hint right before hopping onto Swing to verify playground hides both!

@@ -97,3 +97,7 @@
     white-space: nowrap;
   }
 }
+
+:root[data-touch="on"] .battle-skill-detail {
+  display: none;
+}

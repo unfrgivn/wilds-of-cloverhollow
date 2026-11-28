@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 294)
+Last updated: 2026-11-28 (Milestone 295)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -849,7 +849,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/platform/audio-playback.ts` (Milestone 229 / Track E19Q).
   Its master chain routes SFX, music (`src/platform/music.ts` over the 40
   multi-voice scores split across `src/platform/scores-helpers.ts`,
-  `src/platform/scores-town.ts`, `src/platform/scores-wilds.ts`,
+  `src/platform/scores-town.ts`, `src/platform/scores-village.ts` (Milestone 295
+  / Track E19AU headroom split re-exported identically from `scores-town.ts`),
+  `src/platform/scores-wilds.ts`,
   `src/platform/scores-interiors.ts`, `src/platform/scores-expansion.ts`,
   `src/platform/scores-school.ts`, and `src/platform/scores-wave3.ts`,
   re-exported by `src/platform/scores.ts`, dry plus warm stereo ConvolverNode
@@ -5920,11 +5922,15 @@ trunks keep its two exits.
     `outline-offset: 2px`), desktop `@media (hover: hover) and (pointer: fine)`
     hover lift on unselected enabled items, a polite VoiceOver live-region
     detail strip (`.battle-skill-detail`, `role="status"`, `aria-live="polite"`,
-    `aria-atomic="true"`, compact visible footer on desktop and sr-only under
-    `max-height: 500px` for zero phone height inflation, Milestone 292), full
-    Reduced-Motion parity (`prefers-reduced-motion: reduce` and
-    `:root[data-reduced-motion="on"]` disabling transitions and flattening
-    `[aria-selected="true"]` transform to `none`, Milestone 292), and live
+    `aria-atomic="true"`, compact visible footer on desktop, sr-only under
+    `max-height: 500px` for zero phone height inflation, Milestone 292, and
+    `display: none` under `:root[data-touch="on"]` so direct-touch battles never
+    render a phantom keyboard-cursor preview of row 0, Milestone 295 / Track
+    E19AU), full Reduced-Motion parity (`prefers-reduced-motion: reduce` and
+    `:root[data-reduced-motion="on"]` disabling transitions and flattening both
+    `[aria-selected="true"]` and direct-touch
+    `:root[data-touch="on"] .battle-skill-item:active:not([aria-disabled="true"])`
+    transforms to `none`, Milestones 292 & 294), and live
     `.sticker-subtitle` preview text (`skillTrayPreview`, appending
     `Needs N MP` or `Resting (Nt)` when disabled, or `Matches <Feeling>!` when
     answering an active feeling). Command button icons (`commandIcon`) live
@@ -6959,14 +6965,19 @@ trunks keep its two exits.
   (`"✨ Skills"` / `"✨ Skills · N/16"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header; features a hand-inked `#47321f` star-spellbook
   SVG header emblem (zero `<text>` nodes), `N/16 Learned` / golden
-  `★ 16/16 MASTERED!` count pill (`aria-live="polite"`), 4 character tabs with
+  `★ 16/16 MASTERED!` count pill (`aria-live="polite"`, `aria-atomic="true"`),
+  4 character tabs with capitalized initial `aria-label`s (`Show Fae's skills`,
+  `Show Maddie's skills`, `Show Sue's skills`, `Show Jordan's skills`,
+  Milestone 295 / Track E19AU) and
   `26 px` (`22 px` phone) circular painted watercolor portrait medallions
   (`createPortraitMedallion`, `happy` when joined / `neutral` when unjoined,
   `Lv N · K/4` or `"Not joined"`, `aria-pressed`, `>= 44 px` touch parity), a
   2×2 skill cards grid (`role="list"`/`role="listitem"`) separating learned moves
   (warm cream/sky felt with `#f2b35e` Attack / `#8cb8f5` Spell left stripe, `★`,
   `Lv N`, kind/MP/scope/check pills) from upcoming locks (dashed parchment with
-  `Unlocks at Lv N` or `Join party to unlock`), full keyboard/gamepad nav
+  `Unlocks at Lv N` or `Join party to unlock`), polite atomic footer
+  (`.journal-skill-book-footer`, `aria-live="polite"`, `aria-atomic="true"`,
+  Milestone 294), full keyboard/gamepad nav
   (`[`, `]`, `Arrow`, `Home`/`End`, `PageUp`/`PageDown`, `Escape`/`X`/`B`/backdrop/`×`
   restoring Field Treasures & focus directly to `.journal-skill-book-btn`), M133
   paper foley, Reduced Motion & Safari/iOS `-webkit-touch-callout: none` parity.

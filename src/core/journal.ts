@@ -1,3 +1,4 @@
+import { bloomingBedCount, gardenBeds } from "./garden";
 import { runInk } from "./ink";
 import {
   starGemsFound,
@@ -6,6 +7,8 @@ import {
 } from "./journal-progress";
 import { inkFacts } from "./sim";
 import type { FeelingId, State, World } from "./types";
+import type { CozyWeatherMode } from "./weather";
+import { critterWeatherHint } from "./weather-effects";
 
 export {
   STAR_GEM_VARIABLES,
@@ -47,6 +50,7 @@ export type AtlasPinSummary = {
   hasUncalmedBoss: boolean;
   busStop: AtlasBusStatus;
   gardenNote: string | null;
+  gardenReady: boolean;
   stickersComplete: boolean;
   landComplete: boolean;
   objectives: string[];
@@ -61,6 +65,7 @@ export type CritterFieldNote = {
   oldFriend: boolean;
   feelings: { id: FeelingId; label: string }[];
   favouriteTreats: string[];
+  weatherHint?: string;
 };
 
 const LAND_GEMS: Readonly<Record<string, readonly StarGemId[]>> = {
@@ -276,8 +281,10 @@ export function storySoFar(
  * active uncalmed Chaos Bosses, Star-Line bus stops, clubhouse garden, and objectives.
  */
 export function landAtlasSummaries(
-  world: Pick<World, "areas" | "critters" | "lands" | "stickers" | "storyVariable">,
-  state: Pick<State, "area" | "critters" | "ink" | "stickers">,
+  world: Pick<World, "areas" | "critters" | "lands" | "stickers" | "storyVariable"> &
+    Partial<Pick<World, "garden">>,
+  state: Pick<State, "area" | "critters" | "ink" | "stickers"> &
+    Partial<Pick<State, "garden">>,
 ): AtlasPinSummary[] {
   const currentLand = world.areas[state.area]?.land ?? null;
   const isSet = (variable: string): boolean => world.storyVariable(state.ink, variable) === true;
@@ -352,21 +359,41 @@ export function landAtlasSummaries(
       }
     }
 
+    let gardenReady = false;
     let gardenNote: string | null = null;
     if (revealed && land.id === "forest") {
-      const rawHarvests = world.storyVariable(state.ink, "sunberry_harvests");
-      const sunberryHarvests =
-        typeof rawHarvests === "number"
-          ? rawHarvests
-          : typeof rawHarvests === "string"
-            ? Number(rawHarvests)
-            : 0;
-      if (isSet("garden_ripe")) {
-        gardenNote = "Garden strawberries ripe!";
-      } else if (Number.isFinite(sunberryHarvests) && sunberryHarvests > 0) {
-        gardenNote = "Sunberries blooming";
-      } else if (isSet("garden_planted")) {
-        gardenNote = "Garden growing";
+      const gardenContent = world.garden;
+      const gardenState = state.garden;
+      const blooming = gardenContent !== undefined && gardenState !== undefined
+        ? bloomingBedCount(gardenContent, { garden: gardenState })
+        : 0;
+      const planted = gardenContent !== undefined && gardenState !== undefined
+        ? gardenBeds({ garden: gardenState }).filter((bed) => bed.seedId !== null).length
+        : 0;
+      if (blooming > 0) {
+        gardenReady = true;
+        gardenNote = blooming === 1
+          ? "Garden ready · 1 bloom!"
+          : `Garden ready · ${blooming} blooms!`;
+      } else {
+        const rawHarvests = world.storyVariable(state.ink, "sunberry_harvests");
+        const sunberryHarvests =
+          typeof rawHarvests === "number"
+            ? rawHarvests
+            : typeof rawHarvests === "string"
+              ? Number(rawHarvests)
+              : 0;
+        if (isSet("garden_ripe")) {
+          gardenNote = "Garden strawberries ripe!";
+        } else if (Number.isFinite(sunberryHarvests) && sunberryHarvests > 0) {
+          gardenNote = "Sunberries blooming";
+        } else if (isSet("garden_planted")) {
+          gardenNote = "Garden growing";
+        } else if (planted > 0) {
+          gardenNote = planted === 1
+            ? "Clubhouse garden growing (1 bed)"
+            : `Clubhouse garden growing (${planted} beds)`;
+        }
       }
     }
 
@@ -417,6 +444,7 @@ export function landAtlasSummaries(
       hasUncalmedBoss,
       busStop,
       gardenNote,
+      gardenReady,
       stickersComplete,
       landComplete,
       objectives,
@@ -459,8 +487,9 @@ export function critterFieldNote(
     World,
     "areas" | "battle" | "critters" | "lands" | "stickers" | "storyVariable" | "treats"
   >,
-  state: Pick<State, "area" | "calms" | "ink" | "stickers">,
+  state: Pick<State, "area" | "calms" | "ink" | "stickers"> & Partial<Pick<State, "tick">>,
   stickerId: string,
+  weatherMode: CozyWeatherMode = "clear",
 ): CritterFieldNote | null {
   if (!state.stickers.includes(stickerId)) return null;
   const entry = world.stickers.catalogue.find((item) => item.id === stickerId);
@@ -500,6 +529,12 @@ export function critterFieldNote(
   const favouriteTreats = world.treats
     .filter((treat) => treat.favourites.includes(species))
     .map((treat) => treat.name);
+  const weatherHint = critterWeatherHint(
+    critter.feelings,
+    state.area,
+    state.tick ?? 0,
+    weatherMode,
+  );
   return {
     stickerId: entry.id,
     name: entry.name,
@@ -510,6 +545,7 @@ export function critterFieldNote(
     oldFriend,
     feelings,
     favouriteTreats,
+    ...(weatherHint === null ? {} : { weatherHint }),
   };
 }
 

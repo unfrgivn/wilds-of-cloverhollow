@@ -42,6 +42,8 @@ import {
 import {
   blankInput, createState, levelUpEvents, moveDirection, npcFacing, solidArea, stableHash,
 } from "./sim-state";
+import type { CozyWeatherMode } from "./weather";
+import { gardenDewBonusForWeather } from "./weather-effects";
 
 export {
   BOSS_SET_PIECES, CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleFoe, battleParty,
@@ -57,6 +59,7 @@ export type StepOptions = {
   gentleTiming?: boolean;
   textSpeed?: TextSpeed;
   cutscenes?: boolean;
+  weatherMode?: CozyWeatherMode;
 };
 
 // A line tagged `travel: <area>.<spawn>` sends Fae there when the
@@ -406,6 +409,7 @@ function stepTick(
   input: ActionFrame,
   gentleTiming: boolean,
   textSpeed: TextSpeed | undefined,
+  weatherMode: CozyWeatherMode,
 ): { state: State; events: Event[] } {
   if (state.finale === "credits")
     return {
@@ -421,11 +425,14 @@ function stepTick(
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
   if (state.battle !== null)
-    return { state: stepBattle(world, state, input, gentleTiming, textSpeed), events: [] };
+    return {
+      state: stepBattle(world, state, input, gentleTiming, textSpeed, weatherMode),
+      events: [],
+    };
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
-    const stepped = stepArcade(world, state, input, gentleTiming);
+    const stepped = stepArcade(world, state, input, gentleTiming, weatherMode);
     return {
       state: {
         ...nextBase,
@@ -734,12 +741,14 @@ export function step(
   input: ActionFrame,
   options?: StepOptions,
 ): { state: State; events: Event[] } {
+  const weatherMode = options?.weatherMode ?? "clear";
   const result = stepTick(
     world,
     state,
     input,
     options?.gentleTiming === true,
     options?.textSpeed,
+    weatherMode,
   );
   const synced = syncParty(world, result.state);
   const joined = options?.textSpeed === "instant" && synced.dialogue !== null
@@ -758,7 +767,12 @@ export function step(
   const calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state);
   const afterCalmGarden =
     calmsDelta > 0 && staged.garden !== undefined
-      ? advanceGardenOnCalm(world.garden, staged, calmsDelta)
+      ? advanceGardenOnCalm(
+          world.garden,
+          staged,
+          calmsDelta,
+          gardenDewBonusForWeather(staged.tick, weatherMode),
+        )
       : staged;
   const afterGarden =
     afterCalmGarden.garden !== undefined

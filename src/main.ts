@@ -504,7 +504,9 @@ async function boot(): Promise<void> {
     }));
     sound.setWeather(resolveSoundtrackWeather(state, getCozyWeatherMode(), titleOrQaOpen));
     devLog?.logMusic(soundtrack);
-    const arcadeState = arcadeView(content.world, state, gameSettings.gentleTiming());
+    const arcadeState = arcadeView(
+      content.world, state, gameSettings.gentleTiming(), getCozyWeatherMode(),
+    );
     const inputMode = inputShortcuts.inputMode();
     assets.renderOverlays(arcadeState, activeArcadeRecord, inputMode);
     assets.warmJournalOnRender(state, wasJournalOpen, () => state.journalOpen);
@@ -672,6 +674,7 @@ async function boot(): Promise<void> {
         const previous = state;
         state = step(content.world, state, blankInput(), {
           gentleTiming: gameSettings.gentleTiming(), textSpeed: gameSettings.textSpeed(),
+          weatherMode: getCozyWeatherMode(),
         }).state;
         previousState = state.area === previous.area ? previous : state;
         emitCues(previous, state); devLog?.logBattle(state); devLog?.afterTick(state);
@@ -696,6 +699,7 @@ async function boot(): Promise<void> {
     const previous = state;
     const stepped = step(content.world, state, input, {
       gentleTiming: gameSettings.gentleTiming(), textSpeed: gameSettings.textSpeed(),
+      weatherMode: getCozyWeatherMode(),
     });
     state = stepped.state;
     view.observeNpcTick(state);

@@ -8,9 +8,10 @@ import {
   stepFluteAssist, stepLassoAssist, stepTalkPhase, stepTreatMenu,
 } from "./battle-assists";
 import {
-  activeFoeIndices, activeTargetIndex, advanceMultiFoeTurn, allFoesSoothed, applyMultiFoeReward,
-  buildFormationBattle, creditBattlePartyXp, cycleTargetIndex, formationById,
-  formationRewards, initMultiFoeFeelings, resolveBiomeFormation, syncBattleTarget, updateTargetFoe,
+  activeFoeIndices, activeTargetIndex, advanceMultiFoeTurn, allFoesSoothed,
+  applyFormationStartBadges, applyMultiFoeReward, buildFormationBattle, creditBattlePartyXp,
+  cycleTargetIndex, formationById, formationRewards, initMultiFoeFeelings, resolveBiomeFormation,
+  syncBattleTarget, updateTargetFoe,
 } from "./battle-formations";
 import { activeBlessingEffects, effectiveRoamTunables } from "./blessings";
 import { isBossPhase2, upgradeBossPhase2Check } from "./boss-ai";
@@ -32,12 +33,14 @@ import { battleParty, haltedParty, restingParty } from "./party";
 import { nextRandom } from "./random";
 import { inkFacts, sendHome } from "./roam";
 import {
-  applyBattleStatus, decayBattleStatuses, hasBattleStatus, statusTurns,
+  applyBattleStatus, decayBattleStatuses, filterStatusesByTarget, hasBattleStatus, statusTurns,
 } from "./statuses";
 import {
   currentLife, currentMagic, maxLife, recoverHealAmount, recoverMagicCost, restoreFullVitals,
   withVitals,
 } from "./vitals";
+import type { CozyWeatherMode } from "./weather";
+import { gardenDewBonusForWeather } from "./weather-effects";
 import {
   activeBattleActor, answerFeeling, battleCalmXp, battleCommands, battleTurnRoster, battleView,
   breatheMessage, inTalkMode, nextCommand, recoverMessage, resolveBurstDefense, resolveCritterCheck,
@@ -120,7 +123,9 @@ function nextTurn(world: World, state: State, battle: Battle, critter: Critter):
     ? 0
     : ((battle.actorIndex ?? 0) + 1) % roster.length;
   const label = talkMode ? talk.prompt : critter.lines.command;
-  const decayed = decayBattleStatuses(battle.statuses);
+  const decayed = battle.foes !== undefined
+    ? decayBattleStatuses(filterStatusesByTarget(battle.statuses, "party"))
+    : decayBattleStatuses(battle.statuses);
   const { statuses: _oldStatuses, ...withoutStatuses } = moveOn(battle, label, "command");
   const fresh: Battle = {
     ...withoutStatuses,
@@ -199,7 +204,11 @@ function startCheck(
   };
 }
 
-function afterCalm(world: World, state: State): State {
+function afterCalm(
+  world: World,
+  state: State,
+  weatherMode: CozyWeatherMode = "clear",
+): State {
   if (!storyHasKnot(world.story, CALM_HOOK)) return state;
   const runOnce = (current: State): State => {
     const result = runInk(
@@ -213,7 +222,9 @@ function afterCalm(world: World, state: State): State {
       : current;
   };
   let next = runOnce(state);
-  const boost = activeBlessingEffects(world, next).gardenGrowthBoost;
+  const boost =
+    activeBlessingEffects(world, next).gardenGrowthBoost +
+    gardenDewBonusForWeather(next.tick, weatherMode);
   for (let extra = 0; extra < boost; extra += 1) {
     if (
       world.storyVariable(next.ink, "garden_planted") === true &&
@@ -252,17 +263,25 @@ export function startFormationBattle(
     if (formation === null) {
       throw new Error(`Unknown battle formation: ${formationIdOrCritterIds}`);
     }
-    return buildFormationBattle(world, state, formation.critterIds, {
-      formationId: formation.id,
-      title: formation.title,
-      signatureBurst: formation.signatureBurst,
-      bigSignatureBurst: formation.bigSignatureBurst,
-      instantText: textSpeed === "instant",
-    });
+    return applyFormationStartBadges(
+      world,
+      state,
+      buildFormationBattle(world, state, formation.critterIds, {
+        formationId: formation.id,
+        title: formation.title,
+        signatureBurst: formation.signatureBurst,
+        bigSignatureBurst: formation.bigSignatureBurst,
+        instantText: textSpeed === "instant",
+      }),
+    );
   }
-  return buildFormationBattle(world, state, formationIdOrCritterIds, {
-    instantText: textSpeed === "instant",
-  });
+  return applyFormationStartBadges(
+    world,
+    state,
+    buildFormationBattle(world, state, formationIdOrCritterIds, {
+      instantText: textSpeed === "instant",
+    }),
+  );
 }
 
 export function startBattle(
@@ -299,14 +318,7 @@ export function startBattle(
       turn: jump === "caught" ? 0 : 1,
       instantText: textSpeed === "instant",
     });
-    let formStatuses = built.statuses;
-    if (mods.startBubbled) formStatuses = applyBattleStatus(formStatuses, "bubbled", 2);
-    if (mods.startDistracted) formStatuses = applyBattleStatus(formStatuses, "distracted", 1);
-    return {
-      ...built,
-      lanternPeek: built.lanternPeek || mods.autoPeekTurn1,
-      ...(formStatuses === undefined ? {} : { statuses: formStatuses }),
-    };
+    return applyFormationStartBadges(world, state, built);
   }
   const named = (line: string): string => line.replace("{name}", critter.name);
   const { firstTouch: touchContent, oldFriends } = world.battle;
@@ -371,8 +383,9 @@ export function stepBattle(
   input: ActionFrame,
   gentleTiming = false,
   textSpeed?: TextSpeed,
+  weatherMode: CozyWeatherMode = "clear",
 ): State {
-  const next = stepBattleInner(world, state, input, gentleTiming, textSpeed);
+  const next = stepBattleInner(world, state, input, gentleTiming, textSpeed, weatherMode);
   return revealBattleInstant(next, textSpeed === "instant");
 }
 
@@ -382,6 +395,7 @@ function stepBattleInner(
   input: ActionFrame,
   gentleTiming: boolean,
   textSpeed: TextSpeed | undefined,
+  weatherMode: CozyWeatherMode,
 ): State {
   const battle = state.battle;
   if (battle === null) return state;
@@ -588,7 +602,7 @@ function stepBattleInner(
       if (next.foes !== undefined) {
         return withVitals(
           world,
-          afterCalm(world, applyMultiFoeReward(world, state, nextBase, next)),
+          afterCalm(world, applyMultiFoeReward(world, state, nextBase, next), weatherMode),
           { life: next.energy },
         );
       }
@@ -610,7 +624,7 @@ function stepBattleInner(
           ? state.stickers
           : [...state.stickers, next.rewardSticker],
         battle: null,
-      });
+      }, weatherMode);
       return withVitals(world, rewarded, { life: next.energy });
     } else if (next.phase === "run") {
       const encoreExit = encoreExitState(nextBase, next);
@@ -642,7 +656,7 @@ function stepBattleInner(
   }
   if (next.phase === "command") {
     if (next.treatMenu === true) {
-      return stepTreatMenu(world, state, nextBase, next, critter, input, confirm);
+      return stepTreatMenu(world, state, nextBase, next, critter, input, confirm, weatherMode);
     }
     const lanternEdge = input.lantern === true && state.previousInput.lantern !== true;
     if (lanternEdge && !next.lanternPeek && next.feelings.length > 0 && next.windUp === null &&
@@ -791,8 +805,10 @@ function stepBattleInner(
       if (hasEncoreModifier(next, "pure-heart")) return { ...nextBase, battle: next };
       if (totalTreatCount(state.treats) > 0)
         return { ...nextBase, battle: { ...next, treatMenu: true, treatSelected: 0 } };
-      const { answered, windUp } = answerFeeling(world, next, chosen.id);
-      return applyPlainSnack(world, state, nextBase, next, critter, answered, windUp);
+      const { answered, windUp, feelingId } = answerFeeling(world, next, chosen.id);
+      return applyPlainSnack(
+        world, state, nextBase, next, critter, answered, windUp, feelingId, weatherMode,
+      );
     }
     if (isDualComboCommand(chosen.id)) {
       const combo = dualComboById(chosen.id);
@@ -852,7 +868,7 @@ function stepBattleInner(
     const ended = { ...next, check: stepped.check };
     if (result === null) return { ...nextBase, battle: ended };
     if (check.side === "critter") {
-      return resolveCritterCheck(world, state, nextBase, next, ended, critter, result);
+      return resolveCritterCheck(world, state, nextBase, next, ended, critter, result, weatherMode);
     }
     const baseDamage = burstDamage(
       world.levels,

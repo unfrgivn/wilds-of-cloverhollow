@@ -1,4 +1,4 @@
-import type { ActionFrame, Battle, Critter, State, World } from "./types";
+import type { ActionFrame, Battle, Critter, FeelingId, State, World } from "./types";
 import { badgeModifiers, grantBadge, purchaseBadge } from "./badges";
 import {
   activeTargetIndex,
@@ -20,7 +20,7 @@ import {
 } from "./battle-view";
 import { activeBlessingEffects } from "./blessings";
 import { applyEconomyItemTag } from "./decor";
-import { encoreFeelingBonus, withEncoreTalkInk } from "./encore";
+import { encoreFeelingBonus, hasEncoreModifier, withEncoreTalkInk } from "./encore";
 import { runInk } from "./ink";
 import { battleParty } from "./party";
 import { nextRandom } from "./random";
@@ -28,6 +28,8 @@ import { inkFacts } from "./roam";
 import { addSeed, isSeedId, purchaseSeed } from "./garden";
 import { applyBattleStatus, hasBattleStatus } from "./statuses";
 import { currentMagic, maxLife, restoreFullVitals, treatMagicValue, withVitals } from "./vitals";
+import type { CozyWeatherMode } from "./weather";
+import { battleWeatherResonance } from "./weather-effects";
 import { findSpecialtyTreat, fluteTierBonuses, lassoTierBonuses } from "./workbench";
 
 export function addTreat(state: State, id: string, delta = 1): State {
@@ -143,7 +145,10 @@ export function applyPlainSnack(
   critter: Critter,
   answered: boolean,
   windUp: Battle["windUp"],
+  feelingId: FeelingId | null = null,
+  weatherMode: CozyWeatherMode = "clear",
 ): State {
+  if (hasEncoreModifier(battle, "pure-heart")) return { ...nextBase, battle };
   const mods = badgeModifiers(world, state);
   let afterState = nextBase;
   let savedSnack = false;
@@ -153,10 +158,11 @@ export function applyPlainSnack(
     if (roll < mods.treatSaverChance) savedSnack = true;
   }
   const baseFeeling = encoreFeelingBonus(world, battle);
+  const weatherBonus = answered
+    ? battleWeatherResonance(state.area, state.tick, weatherMode, feelingId).feelingBonus
+    : 0;
   const feelingGain = answered
-    ? hasBattleStatus(battle.statuses, "giddy")
-      ? baseFeeling * 2
-      : baseFeeling
+    ? (hasBattleStatus(battle.statuses, "giddy") ? baseFeeling * 2 : baseFeeling) + weatherBonus
     : 0;
   const line = savedSnack
     ? `${critter.lines.snack} (Treat Saver kept it!)`
@@ -197,7 +203,11 @@ export function stepTreatMenu(
   critter: Critter,
   input: ActionFrame,
   confirm: boolean,
+  weatherMode: CozyWeatherMode = "clear",
 ): State {
+  if (hasEncoreModifier(next, "pure-heart")) {
+    return { ...nextBase, battle: closeTreatMenu(next) };
+  }
   const items = treatTrayItems(world, state, critter);
   const currentSelected = Math.max(0, Math.min(items.length - 1, next.treatSelected ?? 0));
   const cancelEdge = input.cancel && !state.previousInput.cancel;
@@ -214,10 +224,13 @@ export function stepTreatMenu(
   const picked = items[tapped ?? currentSelected];
   if (picked === undefined || picked.id === "back")
     return { ...nextBase, battle: closeTreatMenu(next) };
-  const { answered, windUp } = answerFeeling(world, next, "snack");
+  const { answered, windUp, feelingId } = answerFeeling(world, next, "snack");
   const closed = closeTreatMenu(next);
-  if (picked.id === "snack")
-    return applyPlainSnack(world, state, nextBase, closed, critter, answered, windUp);
+  if (picked.id === "snack") {
+    return applyPlainSnack(
+      world, state, nextBase, closed, critter, answered, windUp, feelingId, weatherMode,
+    );
+  }
   const treat = findSpecialtyTreat(world, picked.id);
   if (treat === undefined) return { ...nextBase, battle: closed };
   const mods = badgeModifiers(world, state);
@@ -230,10 +243,11 @@ export function stepTreatMenu(
   }
   const isFav = treat.favourites.includes(critter.species);
   const baseFeeling = encoreFeelingBonus(world, closed);
+  const weatherBonus = answered
+    ? battleWeatherResonance(state.area, state.tick, weatherMode, feelingId).feelingBonus
+    : 0;
   const feelingGain = answered
-    ? hasBattleStatus(closed.statuses, "giddy")
-      ? baseFeeling * 2
-      : baseFeeling
+    ? (hasBattleStatus(closed.statuses, "giddy") ? baseFeeling * 2 : baseFeeling) + weatherBonus
     : 0;
   const calmGain = (isFav ? treat.favouriteCalm : treat.calm) + mods.snackExtraCalm + feelingGain;
   const calm = Math.min(calmLimit(critter), closed.calm + calmGain);
@@ -358,7 +372,7 @@ export function stepLassoAssist(
       )
     : next.sparkle;
   const sparklePatch = nextSparkle === undefined ? {} : { sparkle: nextSparkle };
-  const lassoStatuses = mods.lassoAppliesTangled
+  const lassoStatuses = next.foes === undefined && mods.lassoAppliesTangled
     ? applyBattleStatus(next.statuses, "tangled", 2)
     : next.statuses;
   const statusPatch = lassoStatuses === undefined ? {} : { statuses: lassoStatuses };
@@ -367,7 +381,16 @@ export function stepLassoAssist(
   const finishLasso = (base: State, raw: Battle, line: string): State => {
     const synced = raw.foes === undefined
       ? raw
-      : updateTargetFoe(raw, { calm: raw.calm, windUp: raw.windUp });
+      : (() => {
+          const target = raw.foes[activeTargetIndex(raw, raw.foes)];
+          return updateTargetFoe(raw, {
+            calm: raw.calm,
+            windUp: raw.windUp,
+            ...(mods.lassoAppliesTangled
+              ? { statuses: applyBattleStatus(target?.statuses, "tangled", 2) }
+              : {}),
+          });
+        })();
     const allCalm = synced.foes === undefined
       ? synced.calm >= critter.calmMax
       : allFoesSoothed(synced.foes);

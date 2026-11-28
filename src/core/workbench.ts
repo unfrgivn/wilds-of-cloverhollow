@@ -26,6 +26,8 @@ export type LanternTierBonuses = {
   spotlightAlphaBoost: number;
   shimmerPulse: number;
   glowRevealBonus: number;
+  beamHitBonus: number;
+  beamWidthScale: number;
 };
 
 export type LassoTierBonuses = {
@@ -36,6 +38,9 @@ export type LassoTierBonuses = {
   battleCalmBonus: number;
   battleSparkleBonus: number;
   overworldSnagCoins: number;
+  swingTicks: number;
+  actionTicks: number;
+  missTicks: number;
 };
 
 export type FluteTierBonuses = {
@@ -45,6 +50,9 @@ export type FluteTierBonuses = {
   battleEnergyBonus: number;
   battleSparkleBonus: number;
   bellRadiusScale: number;
+  wheelWrongTicks: number;
+  wheelForgiveness: number;
+  echoTimingBonus: number;
 };
 
 function isObj(value: unknown): value is Record<string, unknown> {
@@ -242,6 +250,8 @@ export function lanternTierBonuses(
       spotlightAlphaBoost: 0.08,
       shimmerPulse: 0.35,
       glowRevealBonus: 120,
+      beamHitBonus: 4,
+      beamWidthScale: 1.25,
     };
   }
   if (tier === 3) {
@@ -254,6 +264,8 @@ export function lanternTierBonuses(
       spotlightAlphaBoost: 0.14,
       shimmerPulse: 1,
       glowRevealBonus: 260,
+      beamHitBonus: 8,
+      beamWidthScale: 1.5,
     };
   }
   return {
@@ -265,6 +277,8 @@ export function lanternTierBonuses(
     spotlightAlphaBoost: 0,
     shimmerPulse: 0,
     glowRevealBonus: 0,
+    beamHitBonus: 0,
+    beamWidthScale: 1,
   };
 }
 
@@ -282,6 +296,9 @@ export function lassoTierBonuses(
       battleCalmBonus: 8,
       battleSparkleBonus: 0,
       overworldSnagCoins: 0,
+      swingTicks: 13,
+      actionTicks: 9,
+      missTicks: 9,
     };
   }
   if (tier === 3) {
@@ -293,6 +310,9 @@ export function lassoTierBonuses(
       battleCalmBonus: 15,
       battleSparkleBonus: 1,
       overworldSnagCoins: 2,
+      swingTicks: 11,
+      actionTicks: 7,
+      missTicks: 7,
     };
   }
   return {
@@ -303,6 +323,9 @@ export function lassoTierBonuses(
     battleCalmBonus: 0,
     battleSparkleBonus: 0,
     overworldSnagCoins: 0,
+    swingTicks: 16,
+    actionTicks: 12,
+    missTicks: 12,
   };
 }
 
@@ -319,6 +342,9 @@ export function fluteTierBonuses(
       battleEnergyBonus: 1,
       battleSparkleBonus: 1,
       bellRadiusScale: 1.35,
+      wheelWrongTicks: 14,
+      wheelForgiveness: 1,
+      echoTimingBonus: 0.08,
     };
   }
   if (tier === 3) {
@@ -329,6 +355,9 @@ export function fluteTierBonuses(
       battleEnergyBonus: 2,
       battleSparkleBonus: 1,
       bellRadiusScale: 1.6,
+      wheelWrongTicks: 10,
+      wheelForgiveness: 2,
+      echoTimingBonus: 0.15,
     };
   }
   return {
@@ -338,5 +367,8 @@ export function fluteTierBonuses(
     battleEnergyBonus: 0,
     battleSparkleBonus: 0,
     bellRadiusScale: 1,
+    wheelWrongTicks: 24,
+    wheelForgiveness: 0,
+    echoTimingBonus: 0,
   };
 }

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 272)
+Last updated: 2026-11-28 (Milestone 273)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3897,6 +3897,43 @@ trunks keep its two exits.
   `sticker-peel` on Erase confirm; Milestone 269).
 
 ### 7.3 Boot and the title flow
+- **Living Storybook Title Screen (`src/render/title-life.ts`, `src/render/view.ts`,
+  `src/render/entity-layer.ts`, `src/main.ts`, Milestone 273 / Track E27):**
+  While `titleMode !== null`, core `state` stays 100% frozen (never calling
+  `step()` so `Continue` restores the exact save `stableHash` byte-for-byte),
+  while a pure presentation ambient clock (`stepTitleClock` /
+  `createTitleClock`) advances smoothly in `requestAnimationFrame` and resets
+  strictly to `0` whenever paused in harness mode, under `isReducedMotionActive()`,
+  or after the title closes (keeping existing Title Playwright baselines
+  deterministic). While live, `TitleLifeRenderer` and `GameView.render` layer a
+  gentle `±10 px` × `±7.5 px` figure-eight breathing camera drift clamped
+  strictly inside area bounds (`computeTitleCameraDrift`), 16 drifting pastel
+  clover/cherry/peach/buttercup petals, 18 sunlit golden floating dust motes,
+  3 fluttering `ambient-sheet` pink/blue watercolor butterflies framing the
+  wordmark plate (`evaluateTitleAmbientParticles`), live area atmosphere &
+  ambient flyer motion, and subtle cozy idle breathing / tail-sway motion on
+  Fae, Maddie, and accompanying party sprites (`computeTitleEntityPose`).
+- **Celebratory Hand-Inked "New Discovery!" Tool & Feature Cards
+  (`src/shell/discoveries.ts`, `src/ui/discovery-card.ts`,
+  `src/ui/discovery-card.css`, `src/shell/overlay-gates.ts`, `src/main.ts`,
+  Milestone 273 / Track E27):** Pure unlock-diff detector
+  (`detectUnlockedDiscoveries`, `diffNewDiscoveries`) watches live overworld
+  state transitions across all 8 major unlocks (`lantern` Blacklight Lantern,
+  `lasso` Rainbow Lasso, `flute` Harmony Flute, `dash` Cozy Dash on first
+  outdoor step, `charm-pins` Backpack Charm Pins, `dual-combos` Dual-Friend
+  Combos, `clubhouse-garden` Clubhouse Magical Garden, and `encore-shrine`
+  Dream Encore Shrine) without mutating `src/core` state or bumping save
+  versions. Persists seen IDs via `createPreferenceStore("cloverhollow-discoveries")`,
+  syncs baseline on boot/reset/save load, and strictly bypasses auto-popup
+  during paused harness stepping (`live: false`). Displays a die-cut watercolor
+  `role="dialog"` (`aria-modal="true"`) card once the overworld is clear with a
+  `★ NEW DISCOVERY! ★` pastel ribbon, bespoke zero-`<text>` hand-inked SVG
+  medallion, kid-friendly 1-sentence description, adaptive Keyboard / Gamepad /
+  iOS Touch control badge (`resolveDiscoveryControl`), `item` / `sticker`
+  chime + `"light"` haptic, `>= 44 CSS px` dismiss target, WCAG focus
+  restoration, `:root[data-discovery="open"]` defensive suppression of
+  competing HUD/chrome/touch controls, and `discoveryOpen` gating across
+  `src/shell/overlay-gates.ts`.
 - A real boot builds the game state (the restored save, or a new game) and
   opens on the title over that area's painting, with the game frozen: no core
   ticks run while the title is up, so Continue resumes the save exactly (the

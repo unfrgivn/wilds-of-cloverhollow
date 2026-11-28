@@ -15,6 +15,7 @@ export type OverlayGateContext = {
   photoMode: boolean;
   shrineOpen?: boolean;
   decorPickerOpen?: boolean;
+  discoveryOpen?: boolean;
   loading?: boolean;
 };
 
@@ -56,6 +57,7 @@ export function canPhotoMode(ctx: Omit<OverlayGateContext, "photoMode">): boolea
     !ctx.qaBlocked &&
     ctx.shrineOpen !== true &&
     ctx.decorPickerOpen !== true &&
+    ctx.discoveryOpen !== true &&
     ctx.state.dialogue === null &&
     ctx.state.battle === null &&
     ctx.state.arcade === null &&
@@ -74,6 +76,7 @@ export function canPhotoFromJournal(ctx: Omit<OverlayGateContext, "photoMode">):
     !ctx.qaBlocked &&
     ctx.shrineOpen !== true &&
     ctx.decorPickerOpen !== true &&
+    ctx.discoveryOpen !== true &&
     ctx.loading !== true &&
     ctx.state.dialogue === null &&
     ctx.state.battle === null &&
@@ -92,6 +95,7 @@ export function canBattlePeek(ctx: Omit<OverlayGateContext, "photoMode">): boole
     !ctx.qaConsoleOpen &&
     !ctx.qaBlocked &&
     ctx.shrineOpen !== true &&
+    ctx.discoveryOpen !== true &&
     !ctx.state.journalOpen &&
     ctx.state.battle !== null &&
     ctx.state.battle.phase === "command" &&
@@ -109,6 +113,7 @@ export function canOverworldSteer(ctx: OverlayGateContext): boolean {
     !ctx.photoMode &&
     ctx.shrineOpen !== true &&
     ctx.decorPickerOpen !== true &&
+    ctx.discoveryOpen !== true &&
     ctx.state.dialogue === null &&
     ctx.state.battle === null &&
     ctx.state.arcade === null &&
@@ -123,7 +128,13 @@ export function canOverworldSteer(ctx: OverlayGateContext): boolean {
 export function isJournalShortcutActive(
   ctx: Pick<
     OverlayGateContext,
-    "state" | "titleMode" | "qaMenuOpen" | "qaConsoleOpen" | "shrineOpen" | "decorPickerOpen"
+    | "state"
+    | "titleMode"
+    | "qaMenuOpen"
+    | "qaConsoleOpen"
+    | "shrineOpen"
+    | "decorPickerOpen"
+    | "discoveryOpen"
   >,
 ): boolean {
   return (
@@ -132,7 +143,8 @@ export function isJournalShortcutActive(
     !ctx.qaMenuOpen &&
     !ctx.qaConsoleOpen &&
     ctx.shrineOpen !== true &&
-    ctx.decorPickerOpen !== true
+    ctx.decorPickerOpen !== true &&
+    ctx.discoveryOpen !== true
   );
 }
 
@@ -148,6 +160,7 @@ export function isOverworldFree(
     !ctx.qaBlocked &&
     ctx.shrineOpen !== true &&
     ctx.decorPickerOpen !== true &&
+    ctx.discoveryOpen !== true &&
     ctx.state.dialogue === null &&
     ctx.state.battle === null &&
     ctx.state.arcade === null &&
@@ -162,7 +175,7 @@ export function isOverworldFree(
 export function isBannerEligible(
   ctx: Pick<
     OverlayGateContext,
-    "titleMode" | "qaMenuOpen" | "qaConsoleOpen" | "qaBlocked" | "shrineOpen"
+    "titleMode" | "qaMenuOpen" | "qaConsoleOpen" | "qaBlocked" | "shrineOpen" | "discoveryOpen"
   >,
   hasLevelUpNotice: boolean,
 ): boolean {
@@ -172,6 +185,7 @@ export function isBannerEligible(
     !ctx.qaConsoleOpen &&
     !ctx.qaBlocked &&
     ctx.shrineOpen !== true &&
+    ctx.discoveryOpen !== true &&
     !hasLevelUpNotice
   );
 }

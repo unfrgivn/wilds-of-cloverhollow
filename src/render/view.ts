@@ -34,6 +34,7 @@ import type { NavPathSnapshot } from "../shell/nav-steer";
 import type { NpcChatterView } from "../ui/npc-chatter";
 import { LanternGlowLayer } from "./lantern-layer";
 import { areaEntityAtlases, INDOOR_AREAS, type EntityAtlas } from "./overworld-render";
+import { syncTitleLifeTelemetry, TitleLifeRenderer } from "./title-life";
 import { AreaAssetManager } from "./view-loader";
 import {
   computeDarkReveal, computeDialogueRenderInfo, computeNoticeMarkViews,
@@ -47,7 +48,9 @@ export {
   type EntityAtlas, type GameViewRenderInfo,
 };
 
-export type RenderOptions = { paused?: boolean; alpha?: number; previousState?: State };
+export type RenderOptions = {
+  paused?: boolean; alpha?: number; previousState?: State; titleClock?: number;
+};
 
 export class GameView {
   readonly root = new Container();
@@ -75,6 +78,7 @@ export class GameView {
   private viewportRect: ViewportRect = { x: 0, y: 0, width: 0, height: 0 };
   private photoMode = false;
   private readonly lantern: LanternGlowLayer;
+  private readonly titleLife: TitleLifeRenderer;
   private readonly emissiveLayer = new Container();
   private readonly depth = new Container();
   private readonly ambientLayer = new Container();
@@ -106,43 +110,29 @@ export class GameView {
     this.emissiveLayer.label = "emissive";
     this.emissiveLayer.addChild(this.atmosphere.emissive);
     this.effects = new OverworldEffectsController(
-      this.world,
-      this.vfx,
-      this.depth,
-      this.emissiveLayer,
-      options.onAssetReady,
+      this.world, this.vfx, this.depth, this.emissiveLayer, options.onAssetReady,
     );
     this.battleView = new BattleViewController(this.world, this.vfx, options.renderer);
     this.paperGrain = new PaperGrainOverlay(this.vfx.paperGrain);
-
     this.shadowLayer.label = "shadows";
     this.depth.sortableChildren = true;
-    this.puzzles = new PuzzleRenderer(this.vfx, {
-      depth: this.depth, shadowLayer: this.shadowLayer,
-    });
-    this.playground = new PlaygroundRenderer(this.vfx, {
-      depth: this.depth, shadowLayer: this.shadowLayer,
-    });
+    const depthLayers = { depth: this.depth, shadowLayer: this.shadowLayer };
+    this.puzzles = new PuzzleRenderer(this.vfx, depthLayers);
+    this.playground = new PlaygroundRenderer(this.vfx, depthLayers);
     this.entities = new OverworldEntityLayer(this.world, this.vfx, {
-      depth: this.depth,
-      shadowLayer: this.shadowLayer,
-      ambientLayer: this.ambientLayer,
-      emissiveLayer: this.emissiveLayer,
+      ...depthLayers, ambientLayer: this.ambientLayer, emissiveLayer: this.emissiveLayer,
     });
     this.cutsceneRender = new CutsceneRenderController(this.world, this.vfx, {
-      depth: this.depth,
-      shadowLayer: this.shadowLayer,
-      emissiveLayer: this.emissiveLayer,
+      ...depthLayers, emissiveLayer: this.emissiveLayer,
     });
     this.microDelights = new MicroDelightsRenderer(this.vfx, this.depth, this.shadowLayer);
     this.npcLife = new NpcLifeController(this.world, this.vfx);
-
     this.lantern = new LanternGlowLayer(this.world, this.vfx, this.effects.lanternMoteLayer);
-
+    this.titleLife = new TitleLifeRenderer(this.vfx);
     this.assets = new AreaAssetManager(this.world);
     this.viewport.addChild(
       this.scene, this.effects.timeOfDayLayer, this.lantern.lanternLayer,
-      this.emissiveLayer, this.lantern.glowLayer,
+      this.emissiveLayer, this.lantern.glowLayer, this.titleLife.layer,
     );
     this.viewport.mask = this.viewportMask;
     this.root.addChild(
@@ -337,12 +327,16 @@ export class GameView {
     });
     this.microDelights.setScenicZoom(requestedScenicZoom < 1 ? frame.zoom : 1);
     const { canInterpolate, alpha, playerPos, zoomScale, zoomOffsetX, zoomOffsetY } = frame;
+    const tl = this.titleLife.prepareFrame({
+      requestedClock: options?.titleClock, areaId: area.id, area, viewWidth: this.viewWidth,
+      viewHeight: this.viewHeight, camera: frame.camera, zoom: frame.zoom, zoomScale, zoomOffsetX,
+      zoomOffsetY, stateTick: state.tick, paused, reducedMotion,
+    });
     const prev = canInterpolate ? previousState : undefined;
     for (const layer of [this.scene, this.emissiveLayer]) {
-      layer.scale.set(zoomScale);
-      layer.position.set(zoomOffsetX, zoomOffsetY);
+      layer.scale.set(zoomScale); layer.position.set(tl.offsetX, tl.offsetY);
     }
-    this.lantern.syncTransform(zoomOffsetX, zoomOffsetY, zoomScale);
+    this.lantern.syncTransform(tl.offsetX, tl.offsetY, zoomScale);
     this.atmosphere.over.position.set(frame.parallaxOver.x, frame.parallaxOver.y);
     this.ambientLayer.position.set(frame.parallaxAmbient.x, frame.parallaxAmbient.y);
     const shadowAlpha = indoor ? 0.24 : 0.3;
@@ -355,13 +349,14 @@ export class GameView {
     const pgOverrides = computePlaygroundEntityOverrides(area, state, reducedMotion);
     this.entities.renderPlayer(
       state, playerPos, shadowAlpha, livingMotion, activeRest, activePet,
-      flipOn, alpha, npcLife.activeToolEventId, tags, pgOverrides?.fae,
+      flipOn, alpha, npcLife.activeToolEventId, tags, pgOverrides?.fae, tl.clock,
     );
     this.effects.updateGrassTufts(state, area, playerPos, reducedMotion, paused);
     this.effects.updateFootsteps(state, area.id, playerPos, reducedMotion);
     this.entities.renderParty(
       state, shadowAlpha, prev, alpha, livingMotion,
-      activePet, activeRest !== null, npcLife.party, flipOn, alpha, tags, pgOverrides?.party,
+      activePet, activeRest !== null, npcLife.party, flipOn, alpha, tags,
+      pgOverrides?.party, tl.clock,
     );
     this.entities.renderCritters(
       state, this.areaView !== undefined, shadowAlpha, prev, alpha, livingMotion, reducedMotion,
@@ -374,7 +369,7 @@ export class GameView {
     this.microDelights.render(this.world, state, area.id, shadowAlpha, reducedMotion);
     this.npcLife.renderReactions(state, livingMotion);
     this.effects.renderClubhouseDisplay(state, area, reducedMotion);
-    this.entities.renderAmbient(state, area, reducedMotion);
+    this.entities.renderAmbient(state, area, reducedMotion, tl.ambientTick);
     this.effects.renderEmotes(
       state, area, playerPos, prev, alpha, activePet, activeRest, npcLife, reducedMotion,
     );
@@ -388,18 +383,15 @@ export class GameView {
     this.playground.update(area, state, reducedMotion, shadowAlpha);
     const baseAtmos = computeStoryAtmosphereOptions(this.world, state, area.id, reducedMotion);
     const weatherInfo = weatherForArea(area.id, state.tick, getCozyWeatherMode());
-    if (
-      typeof document !== "undefined" &&
-      document.documentElement.dataset.activeWeather !== weatherInfo.kind
-    ) {
+    if (typeof document !== "undefined" &&
+        document.documentElement.dataset.activeWeather !== weatherInfo.kind) {
       document.documentElement.dataset.activeWeather = weatherInfo.kind;
     }
     const atmosOptions =
       weatherInfo.kind === "clear" ? baseAtmos : { ...baseAtmos, weather: weatherInfo.kind };
     this.atmosphere.update(
-      area.id, area.width, area.height, state.tick,
-      state.battle === null && state.arcade === null, this.lantern.blend,
-      atmosOptions,
+      area.id, area.width, area.height, tl.ambientTick,
+      state.battle === null && state.arcade === null, this.lantern.blend, atmosOptions,
     );
     loaded.update(this.world, state.ink, state.player, state.tick, this.entities.figures());
     this.navOverlay.render(
@@ -413,13 +405,16 @@ export class GameView {
       state, previousState: prev, alpha, playerPos, shadowAlpha, livingMotion, reducedMotion,
       viewportRect: this.viewportRect, overworldVisible,
     });
+    this.titleLife.update(
+      overworldVisible ? tl.clock : 0, this.viewportRect, tl.drift, paused, reducedMotion,
+    );
     this.battleView.root.position.set(frame.battleShake.x, frame.battleShake.y);
-    this.viewport.visible = overworldVisible;
-    this.scene.visible = overworldVisible;
+    this.viewport.visible = overworldVisible; this.scene.visible = overworldVisible;
     this.depth.sortChildren();
     this.paperGrain.update({
-      areaId: area.id, paused, overworldVisible, viewportRect: this.viewportRect,
-      width, height, camera: frame.camera, baseScale: frame.baseScale,
+      areaId: area.id, paused, overworldVisible, viewportRect: this.viewportRect, width, height,
+      camera: { x: frame.camera.x + tl.drift.x, y: frame.camera.y + tl.drift.y },
+      baseScale: frame.baseScale,
     });
     if (import.meta.env.DEV || import.meta.env.MODE === "harness") {
       syncPresentationTelemetry({
@@ -428,6 +423,7 @@ export class GameView {
         grassTufts: this.effects.grassTuftCount,
         footstepKind: this.effects.lastFootstepKind ?? "none",
       });
+      syncTitleLifeTelemetry(this.titleLife.info());
     }
     if (this.label !== undefined) {
       this.label.visible = !this.photoMode && state.cutscene === undefined;

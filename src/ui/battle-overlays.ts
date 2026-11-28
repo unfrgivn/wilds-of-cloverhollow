@@ -87,6 +87,9 @@ export function battleCommandPreview(
 ): string {
   if (command.disabled && command.detail !== null) {
     if (command.id === "snack") return "No snacks or treats left right now.";
+    if (/\bMP\b/i.test(command.detail)) {
+      return `Not enough Magic (${command.detail}) — use Breathe or a Snack!`;
+    }
     return `Catching a breath (${command.detail}).`;
   }
   let base: string;

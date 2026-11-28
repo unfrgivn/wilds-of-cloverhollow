@@ -11140,6 +11140,45 @@ every remaining dimension to ship-ready storybook craft:
   70/70 Chromium & WebKit e2e tests across E23, E7, Encore Shrine, Sound,
   Treats Compendium, Journal Collections, Battle Depth, Milestones 124/143/146/155,
   Journal Save, and UI Gallery journal baselines (`0` snapshot diffs).
+
+## Milestone 262: Journal `KeyB` Active-Overlay Precedence Fix, `NOTES` Horizontal Arrow-Key Navigation Parity, & Clear Battle Low-MP Command Preview Copy (Elevation Track E19AG) **Status:** ✅ Completed (2026-11-28)
+- Fixes three high-impact Journal & Battle UX rough edges strictly inside the
+  UI/shell layer with zero `src/core/` edits, zero save-version bumps, zero
+  replay hash shifts, and zero resting visual baseline pixel diffs:
+  - **Journal `KeyB` Active-Overlay Precedence (`src/ui/journal-nav.ts`):**
+    Runs `host.handleOverlayKeydown(event)` strictly before the
+    `KeyB -> host.togglePins?.()` shortcut and guards `KeyB` against
+    `Ctrl`/`Meta`/`Alt` modifiers and key repeat, so pressing `B` while any
+    Journal modal is open (including Backpack Charm Pins, Valley Sky Almanac,
+    Soundtrack Album, Postcard Scrapbook, Valley Chronicle, Heart-to-Hearts,
+    Dream Encore Trophy Case, Merit Ribbons, Star Gem Ledger, Field Treasures,
+    or Field Note) cleanly yields to the active modal instead of hijacking `B`,
+    while pressing unmodified `B` from the base Journal book opens Backpack
+    Charm Pins cleanly.
+  - **Journal `NOTES` Horizontal Arrow-Key Parity (`src/ui/journal-nav.ts`,
+    `src/shell/input-shortcuts.ts`):** Exports
+    `JOURNAL_NOTES_HORIZONTAL_SELECTOR` covering
+    `.journal-slot.is-inspectable`, `.journal-camp-btn`, `.journal-treat-pill`,
+    `button.journal-gems`, `button.journal-ribbons-banner`, and
+    `button.journal-pins-banner` (1-to-1 with `inspectableSlots()`), and wires
+    it into both `ownsArrowHorizontal` and `input-shortcuts.ts` so `ArrowRight`
+    / `ArrowLeft` steps focus cleanly across every interactive `NOTES` control
+    without unexpectedly flipping the book to `MAP`.
+  - **Clear Battle Low-MP Disabled Command Preview Copy
+    (`src/ui/battle-overlays.ts`):** Updates `battleCommandPreview` so disabled
+    MP-gated commands (`Recover` or Dual-Friend Synergy Combos whose `detail`
+    mentions `MP`) show
+    `"Not enough Magic (<detail>) — use Breathe or a Snack!"` instead of
+    `"Catching a breath (<detail>)."` while keeping empty-snack and cooldown
+    messages unchanged.
+- Evidence: `tests/unit/milestone-262.test.ts` and
+  `tests/e2e/milestone-262.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: `just check` (all unit files, all 77 recorded + 9 headless sims with
+  zero hash shifts, 23 QA packs, purity, lint), `just build` (`index`
+  `115.22 kB`, `core-engine` `313 kB`, `ui-overlays` `< 410 kB`, all `< 500 kB`,
+  hook leak + runtime story + harness checks green), and Chromium & WebKit e2e
+  tests (`milestone-262`, `e6-badges-statuses`, `milestone-250`, `milestone-124`,
+  `accessibility`).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

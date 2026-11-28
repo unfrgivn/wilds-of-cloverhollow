@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 261)
+Last updated: 2026-11-28 (Milestone 262)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4810,7 +4810,10 @@ trunks keep its two exits.
   The dialogue box hides its advance triangle (`▼`) during the command phase,
   and during live command selection (outside Talk and the treat tray) displays
   a high-contrast `.sticker-subtitle` preview line (`battleCommandPreview`)
-  describing the highlighted command, any active feeling match, or cooldown.
+  describing the highlighted command, any active feeling match, clear low-MP
+  guidance (`Not enough Magic (<detail>) — use Breathe or a Snack!` whenever a
+  disabled non-snack command's `detail` mentions `MP`, Milestone 262 / Track
+  E19AG), or cooldown (`Catching a breath (<detail>).`).
 - Die-cut Paper-Mario battle popups (Milestone 107, extended Milestone 134,
   `src/ui/battle-popups.ts` & `src/ui/battle.ts`): purely UI-driven by diffing
   consecutive live battle HUD snapshots (zero `src/core` changes, zero popups on
@@ -6353,9 +6356,13 @@ trunks keep its two exits.
   both `.journal-camp-btn` and `.journal-treat-pill` after `@media (max-height:
   500px)` for iOS touch parity while leaving desktop layouts unchanged
   (Milestone 251 / Track E19AC); visible
-  enabled camp/treat buttons join horizontal and gamepad focus cycling on the
-  Notes page (`src/ui/journal-nav.ts`, `src/shell/input-shortcuts.ts`) without
-  disturbing Notes vertical scrolling.
+  enabled camp/treat buttons, inspectable sticker/prize/fish/keepsake slots,
+  `button.journal-gems`, `button.journal-ribbons-banner`, and
+  `button.journal-pins-banner` share `JOURNAL_NOTES_HORIZONTAL_SELECTOR` for
+  horizontal arrow-key (`ArrowLeft`/`ArrowRight`) and gamepad focus cycling on
+  the Notes spread (`src/ui/journal-nav.ts`, `src/shell/input-shortcuts.ts`,
+  Milestone 262 / Track E19AG) without flipping to `MAP` or disturbing Notes
+  vertical scrolling.
 - A cream JOURNAL label sits on the top edge and a close sticker (at least
   44 px) in the top-right corner; the close button is how touch players leave.
 - Bookmark tabs (at least 44 px, stacked in a non-overlapping flex column clear
@@ -6795,7 +6802,12 @@ trunks keep its two exits.
     - Surfaced in the Journal via a two-column **BACKPACK CHARM PINS** dialog
       (`src/ui/journal-badges.{ts,css}`, opened from `.journal-pins-banner`
       below `PRIZES`/`KEEPSAKES` on `NOTES`, `.journal-pins-treasures-btn` in
-      `FIELD TREASURES`, or `KeyB` while the Journal is open, keeping the 3
+      `FIELD TREASURES`, or unmodified non-repeat `KeyB` while the Journal is
+      open with no other Journal overlay active — `handleKeydown` in
+      `src/ui/journal-nav.ts` always runs `handleOverlayKeydown` before
+      `KeyB -> togglePins` so pressing `B` while any modal is open dismisses or
+      stays handled by that active modal instead of hijacking `B` to open Charm
+      Pins, Milestone 262 / Track E19AG, keeping the 3
       right-edge bookmark tabs `NOTES`/`MAP`/`OPTIONS` and existing Journal
       baselines untouched) showing PP pips, equipped pin chips, active bonuses,
       `All`/`Owned`/`Shop` filters (emitting `"paper-flip"` foley + light haptic

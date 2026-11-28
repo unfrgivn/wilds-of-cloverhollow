@@ -250,10 +250,11 @@ export class OverworldCritterAmbientLayer {
     this.critterFrames = frames;
   }
 
-  renderAmbient(state: State, area: Area, reducedMotion: boolean): void {
+  renderAmbient(state: State, area: Area, reducedMotion: boolean, tickOverride?: number): void {
     const sheet = Assets.get<Spritesheet>("ambient-sheet");
     const visible = state.battle === null && state.arcade === null;
     const showEffects = visible && area.id !== "harness";
+    const tick = tickOverride ?? state.tick;
     if (!visible) {
       for (const { sprite, shadow, glow } of this.ambientSprites) {
         sprite.visible = false;
@@ -266,7 +267,7 @@ export class OverworldCritterAmbientLayer {
     const frames: AmbientFrameInfo[] = [];
     for (const { flyer, sprite, shadow, glow } of this.ambientSprites) {
       const names = sheet?.data.animations?.[flyer.animation] ?? [];
-      const rawPosition = flyerAt(flyer, reducedMotion ? 0 : state.tick, Math.max(1, names.length));
+      const rawPosition = flyerAt(flyer, reducedMotion ? 0 : tick, Math.max(1, names.length));
       const position = reducedMotion ? { ...rawPosition, frame: 0 } : rawPosition;
       const frameName = names[position.frame] ?? names[0];
       const texture = frameName === undefined ? undefined : sheet?.textures[frameName];
@@ -281,7 +282,7 @@ export class OverworldCritterAmbientLayer {
       const scale = flyer.size / 96;
       sprite.scale.set(position.flip ? -scale : scale, scale);
       const visual = computeFlyerVisual(
-        flyer, position, reducedMotion ? 0 : state.tick, reducedMotion,
+        flyer, position, reducedMotion ? 0 : tick, reducedMotion,
       );
       if (shadow !== null) {
         shadow.visible = showEffects && visual.shadow !== null;

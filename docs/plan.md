@@ -7669,13 +7669,16 @@ every remaining dimension to ship-ready storybook craft:
   Road (`lane`, `crossing`, `boardwalk`).
 
 ### Phase 8: Final Polish Wave — First-Minutes Magic, Wayfinding & Ship Sign-Off (Owner-approved 2026-11-28)
-- **Track E27 (Living Storybook Title Screen & "New Discovery!" Tool Cards):**
-  Pure presentation ambient loop behind the Title Screen (gentle camera breath,
-  drifting petals, fluttering butterflies, Maddie breathing, keeping underlying
-  save state 100% frozen for exact Continue hashes) plus celebratory hand-inked
-  "New Discovery!" cards with adaptive Keyboard / Gamepad / iOS Touch controls
-  on first tool/system unlock (Lantern, Lasso, Flute, Cozy Dash, Charm Pins,
-  Dual Combos, Clubhouse Garden, Encore Shrine). Hash-safe, save-safe.
+- **Track E27 (Living Storybook Title Screen & "New Discovery!" Tool Cards) — ✅ Completed (Milestone 273, 2026-11-28):**
+  Pure presentation ambient loop behind the Title Screen (gentle `±10 px`
+  figure-eight camera breath clamped inside area bounds, 16 drifting pastel
+  petals, 18 sunlit dust motes, 3 fluttering butterflies, and Fae/Maddie cozy
+  idle breathing & tail sway, keeping underlying save state 100% frozen for
+  exact Continue hashes and freezing cleanly at `0` under Reduced Motion and
+  paused harness mode) plus celebratory hand-inked "New Discovery!" cards with
+  adaptive Keyboard / Gamepad / iOS Touch controls on first tool/system unlock
+  (Lantern, Lasso, Flute, Cozy Dash, Charm Pins, Dual Combos, Clubhouse Garden,
+  Encore Shrine) persisted via `cloverhollow-discoveries`. Hash-safe, save-safe.
 - **Track E28 ("Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder):**
   Pure world area-graph BFS (`src/core/wayfinder.ts`) + pure presentation
   Golden Guiding Butterfly (`src/render/guiding-butterfly.ts`), toggleable in
@@ -11628,6 +11631,59 @@ every remaining dimension to ship-ready storybook craft:
 - Gates: `ink:check`, `typecheck`, `purity`, `lint`, `bun run sim` (77/77 + 9
   scripts), `qa:check` (23 packs), `just build` (`<= 342 kB` max non-vendor
   chunk), 17/17 Chromium & WebKit e2e, and 99/99 Chromium `ui-gallery` tests.
+
+## Milestone 273: Living Storybook Title Screen & Celebratory "New Discovery!" Tool Cards (Elevation Track E27) **Status:** ✅ Completed (2026-11-28)
+- Upgrades the first 5 seconds on the Title Screen and every major ability/system
+  unlock into cozy Nintendo / Studio Ghibli storybook celebration moments —
+  100% presentation/UI/shell with zero `src/core` edits, zero `stableHash` drift,
+  and zero save-version bumps:
+  - **Living Storybook Title Screen (`src/render/title-life.ts`,
+    `src/render/view.ts`, `src/render/entity-layer.ts`,
+    `src/render/entity-critters.ts`, `src/main.ts`):** Pure presentation ambient
+    clock (`stepTitleClock` / `createTitleClock`) advances smoothly in
+    `requestAnimationFrame` while `titleMode !== null` and freezes strictly to
+    `0` when paused in harness mode or when `isReducedMotionActive()` is true,
+    keeping `state` 100% untouched so `Continue` restores the exact save hash
+    byte-for-byte. Drives a bounds-clamped `±10 px` × `±7.5 px` figure-eight
+    breathing camera drift (`computeTitleCameraDrift`), 16 drifting pastel
+    cherry/clover/peach/buttercup petals, 18 sunlit floating dust motes, 3
+    fluttering `ambient-sheet` butterflies (`evaluateTitleAmbientParticles`,
+    `TitleLifeRenderer`), live area atmosphere & ambient flyers, and subtle cozy
+    idle breathing & tail-sway motion on Fae, Maddie, and party companions
+    (`computeTitleEntityPose`).
+  - **Celebratory Hand-Inked "New Discovery!" Tool & Feature Cards
+    (`src/shell/discoveries.ts`, `src/ui/discovery-card.ts`,
+    `src/ui/discovery-card.css`, `src/shell/overlay-gates.ts`, `src/main.ts`):**
+    Pure unlock-diff detector (`detectUnlockedDiscoveries`,
+    `diffNewDiscoveries`) monitors all 8 major discoveries (`lantern`, `lasso`,
+    `flute`, `dash`, `charm-pins`, `dual-combos`, `clubhouse-garden`,
+    `encore-shrine`) during live gameplay, persists seen IDs via
+    `createPreferenceStore("cloverhollow-discoveries")`, syncs baselines on
+    boot/reset/load, and strictly bypasses auto-popup during paused harness
+    stepping (`live: false`). Renders a die-cut watercolor `role="dialog"`
+    (`aria-modal="true"`) card with a `★ NEW DISCOVERY! ★` pastel ribbon,
+    bespoke zero-`<text>` hand-inked SVG medallions, 1-sentence kid-friendly
+    copy, adaptive Keyboard / Gamepad / iOS Touch control badge
+    (`resolveDiscoveryControl`), `item`/`sticker` chime + `"light"` haptic,
+    WCAG focus restoration, `>= 44 CSS px` dismiss target, and
+    `data-discovery="open"` / `discoveryOpen` suppression of competing overlays.
+- **Line & Chunk Budgets:** `src/main.ts` (`877 < 880`), `src/render/view.ts`
+  (`572 < 580`), `src/render/entity-layer.ts` (`588 < 600`),
+  `src/render/title-life.ts` (`561 < 600`), `src/ui/discovery-card.ts`
+  (`309 < 600`), `src/ui/discovery-card.css` (`450 < 600`); every non-vendor
+  production chunk `< 360 kB` (`index < 140 kB`).
+- **Evidence:** `tests/unit/e27-living-title-discoveries.test.ts` (9 real unit
+  tests covering Title clock/bounds/poses/particles, all 8 discovery unlocks,
+  adaptive control copy, harness bypass, overlay gates, and line/CSS budgets),
+  `tests/e2e/e27-living-title-discoveries.spec.ts` (`@smoke`, Chromium + WebKit
+  across desktop `1280x720`, phone `874x402` touch, Continue hash integrity, and
+  paused harness bypass), and `vision`-verified review captures
+  (`art/review/e27-living-title-1280.jpg`,
+  `art/review/e27-discovery-desktop-1280.jpg`,
+  `art/review/e27-discovery-phone-874.jpg`).
+- **Gates:** Full `just check` (ink, typecheck, unit, all 77 recorded + 9
+  headless sims, qa:check, purity, lint), `just build`, and Chromium/WebKit e2e.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

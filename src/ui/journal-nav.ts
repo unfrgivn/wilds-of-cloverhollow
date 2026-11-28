@@ -145,6 +145,11 @@ export type JournalNavHost = {
 
 const navPages: readonly JournalNavPage[] = ["notes", "map", "options"];
 
+/** Interactive controls on the Journal NOTES spread owning horizontal Arrow focus stepping. */
+export const JOURNAL_NOTES_HORIZONTAL_SELECTOR =
+  ".journal-slot.is-inspectable, .journal-camp-btn, .journal-treat-pill, " +
+  "button.journal-gems, button.journal-ribbons-banner, button.journal-pins-banner";
+
 function scrollPane(pane: HTMLElement, dy: number): boolean {
   if (pane.scrollHeight <= pane.clientHeight + 1) return false;
   const before = pane.scrollTop;
@@ -283,7 +288,7 @@ export function createJournalNavController(host: JournalNavHost): {
     return (
       page === "notes" &&
       target instanceof HTMLElement &&
-      target.matches(".journal-slot.is-inspectable, .journal-camp-btn, .journal-treat-pill")
+      target.matches(JOURNAL_NOTES_HORIZONTAL_SELECTOR)
     );
   };
 
@@ -295,8 +300,12 @@ export function createJournalNavController(host: JournalNavHost): {
     ) {
       return;
     }
+    if (host.handleOverlayKeydown(event)) return;
     if (
       !event.repeat &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
       event.code === "KeyB" &&
       host.togglePins?.() === true
     ) {
@@ -304,7 +313,6 @@ export function createJournalNavController(host: JournalNavHost): {
       event.stopPropagation();
       return;
     }
-    if (host.handleOverlayKeydown(event)) return;
     if (event.target !== null && host.sliderSteppers.has(event.target)) return;
     const page = host.getPage();
     if (

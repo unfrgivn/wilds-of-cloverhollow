@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 257)
+Last updated: 2026-11-28 (Milestone 259)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -317,9 +317,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   constants, SVG icon builders, and pointer/trace helpers extracted into
   `src/ui/battle-checks-helpers.ts` and re-exported identically through
   `src/ui/battle-checks.ts`, Milestone 218 / Track E19K), while the secondary battle DOM overlays (`createCommandMenu`,
-  `createFeelingBubble`, `createWindUpBubbles`, `createRewardSticker`, and
+  `createFeelingBubble`, `createWindUpBubbles`, and
   `battleCommandPreview`) live in `src/ui/battle-overlays.ts` (re-exported
-  identically through `src/ui/battle.ts`, Milestone 134).
+  identically through `src/ui/battle.ts`, Milestone 134), with the self-contained
+  Reward Sticker Card & Cozy Battle Status Pills (`RewardStickerView`,
+  `BattleStatusPillView`, `statusIconMarkup`, `createRewardSticker`,
+  `createStatusPills`) extracted into `src/ui/battle-status-reward.ts` and
+  re-exported identically through `src/ui/battle-overlays.ts` (Milestone 259 /
+  Track E19AF).
 - Lazy DOM atlas metadata caching, single-decode image warming, frame crop
   resolvers (`stickerArt`, `prizeArt`, `speakerPortrait`, `fishArt`, `toyArt`),
   and per-area close-up overlays (`ensureClawOverlay`, `ensureSkeeOverlay`,
@@ -4684,8 +4689,15 @@ trunks keep its two exits.
   commands, choices, prompt, check and grade, reward.
 - HUD: ENERGY (showing Fae's own level from `levelForXp`; `.battle-energy-row`
   exposes `role="meter"`, `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`,
-  and `aria-label="Life <current> of <max>"` while `.battle-energy` preserves
-  `aria-label="Energy <current> of <max>"`, Milestone 254 / Track E19AD; one
+  and `aria-label="Life <current> of <max>"` — appending
+  `", low life — use Recover or Snack"` when `isLowBattleLife(life.current, life.max)`
+  is true, `energyMax > 0 && energy > 0 && energy <= 1` — while `.battle-energy`
+  preserves `aria-label="Energy <current> of <max>"` and sets
+  `data-low-life="on"|"off"` for a matching warm coral-rose `#e87d7d` outline
+  glow, `#fdf0ea` card tint, and slow remaining-leaf pulse
+  `@keyframes battle-low-life-pulse` suppressed cleanly under both
+  `@media (prefers-reduced-motion: reduce)` and `:root[data-reduced-motion="on"]`,
+  Milestones 254 / Track E19AD & 259 / Track E19AF; one
   leaf per point up to 10, compact for 6..10, and capped at 10 proportionally
   filled leaves plus a `current/max` count above 10; spent leaves outlined;
   directly below the leaf row sits a slim `.battle-magic-row` with
@@ -4721,7 +4733,8 @@ trunks keep its two exits.
   `.battle-status-row.is-critter` (critter cozy status pills `Sleepy`,
   `Tangled`, and `Distracted`, right-aligned and hidden when empty, each a
   pastel die-cut `.battle-status-pill` with a zero-`<text>` inline SVG emblem
-  from `statusIconMarkup` in `src/ui/battle-overlays.ts`, `>= 7:1` dark-ink
+  from `statusIconMarkup` in `src/ui/battle-status-reward.ts` (re-exported via
+  `src/ui/battle-overlays.ts`), `>= 7:1` dark-ink
   contrast, remaining turn count `<n>t`, tooltip `title`, and descriptive
   `aria-label="<Label>, <n> turn(s): <description>"` for VoiceOver/screen-reader
   parity, Milestones 247 / E6 & 254 / E19AD).
@@ -6263,7 +6276,9 @@ trunks keep its two exits.
   inside the page without overlapping its neighbors.
 - Directly below `.journal-notes-head` sits the interactive Vitals & Camp bar
   (`.journal-camp`, hidden when `view.vitals` is absent): compact `Life X/Y`
-  (`.journal-camp-life`, `data-life`) and `Magic A/B` (`.journal-camp-magic`,
+  (`.journal-camp-life`, `data-life`, and `data-low-life="on"|"off"` via
+  `isLowOverworldLife` for a static coral-rose `#b84a4a` border / `#fde6e2`
+  tint caution cue, Milestone 259 / Track E19AF) and `Magic A/B` (`.journal-camp-magic`,
   `data-magic`) pills beside `Recover` (`data-camp="recover"`,
   `castOverworldRecover`) and `Snack` (`data-camp="snack"`, `useOverworldSnack`)
   sticker buttons plus an inline `.journal-camp-status` live region (cleared on

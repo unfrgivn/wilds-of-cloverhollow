@@ -62,6 +62,30 @@
   width: 210px;
   padding: 6px 11px;
 }
+.battle-energy[data-low-life="on"] {
+  outline: 2.5px solid #e87d7d;
+  background: #fdf0ea;
+  box-shadow:
+    0 0 0 4px rgba(232, 125, 125, 0.34),
+    0 4px 12px rgba(232, 125, 125, 0.24),
+    var(--sticker-shadow);
+}
+.battle-energy[data-low-life="on"] .battle-leaf.is-full {
+  transform-origin: center;
+  animation: battle-low-life-pulse 2.2s ease-in-out infinite;
+}
+.battle-energy[data-low-life="on"] .battle-leaf.is-full .battle-leaf-path {
+  fill: #e87d7d;
+}
+@keyframes battle-low-life-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
 /* Expressive party medallions (spec 8.1): sit cleanly beside ENERGY on desktop
    and step aside below 960 px so phone battle viewports stay unobstructed. */
 .battle-portraits {
@@ -1395,6 +1419,7 @@
     transition: none;
   }
   .battle-reward.is-visible,
+  .battle-energy[data-low-life="on"] .battle-leaf.is-full,
   .battle-trace-dot.is-next,
   .battle-echo-dot.is-current,
   .battle-feeling-heart,
@@ -1437,6 +1462,7 @@
   transition: none;
 }
 :root[data-reduced-motion="on"] .battle-reward.is-visible,
+:root[data-reduced-motion="on"] .battle-energy[data-low-life="on"] .battle-leaf.is-full,
 :root[data-reduced-motion="on"] .battle-trace-dot.is-next,
 :root[data-reduced-motion="on"] .battle-echo-dot.is-current,
 :root[data-reduced-motion="on"] .battle-feeling-heart,

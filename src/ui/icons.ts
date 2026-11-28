@@ -304,3 +304,67 @@ export function keepsakeIcon(id: KeepsakeId): SVGSVGElement {
   svg.innerHTML = keepsakeMarkup[id];
   return svg;
 }
+
+const commandIconMarkup: Readonly<Record<string, string>> = {
+  soothe:
+    '<path d="M8.5 14.2 V5.2 L16.2 3.4 V12.2" fill="none" stroke="#47321f" ' +
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<ellipse cx="6.2" cy="14.4" rx="2.7" ry="2" fill="#8ad8cc" stroke="#47321f" ' +
+    'stroke-width="1.3"/>' +
+    '<ellipse cx="14" cy="12.6" rx="2.7" ry="2" fill="#8ad8cc" stroke="#47321f" ' +
+    'stroke-width="1.3"/>',
+  play:
+    '<ellipse cx="10" cy="13.2" rx="4.4" ry="3.4" fill="#f4b37c" stroke="#47321f" ' +
+    'stroke-width="1.4"/>' +
+    '<circle cx="5.2" cy="8.4" r="1.9" fill="#f4b37c" stroke="#47321f" stroke-width="1.3"/>' +
+    '<circle cx="10" cy="6.2" r="2" fill="#f4b37c" stroke="#47321f" stroke-width="1.3"/>' +
+    '<circle cx="14.8" cy="8.4" r="1.9" fill="#f4b37c" stroke="#47321f" stroke-width="1.3"/>',
+  cast:
+    '<path d="M3.2 16.6 L11.4 8.4" fill="none" stroke="#47321f" stroke-width="1.8" ' +
+    'stroke-linecap="round"/>' +
+    '<path d="M13.6 2.6 L14.9 6 L18.4 7.2 L14.9 8.4 L13.6 11.8 L12.3 8.4 ' +
+    'L8.8 7.2 L12.3 6 Z" fill="#f6cf4f" stroke="#47321f" stroke-width="1.2" ' +
+    'stroke-linejoin="round"/>',
+  juggle:
+    '<path d="M3.6 14.2 C5.2 6.8 14.8 6.8 16.4 14.2" fill="none" stroke="#47321f" ' +
+    'stroke-width="1.3" stroke-dasharray="2 2.2" stroke-linecap="round"/>' +
+    '<circle cx="4.6" cy="14.2" r="2.6" fill="#f3a5be" stroke="#47321f" stroke-width="1.3"/>' +
+    '<circle cx="10" cy="5.6" r="2.6" fill="#f6cf4f" stroke="#47321f" stroke-width="1.3"/>' +
+    '<circle cx="15.4" cy="14.2" r="2.6" fill="#9bd5cb" stroke="#47321f" stroke-width="1.3"/>',
+  recover:
+    '<path d="M4.2 15.2 C4.6 7.8 10.2 3.8 16.4 3.8 C15.8 10.2 11.8 15.4 4.2 15.2 Z" ' +
+    'fill="#9bd58c" stroke="#47321f" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M4.8 14.8 C8 11.8 11.4 8.8 14.4 6.2" fill="none" stroke="#47321f" ' +
+    'stroke-width="1.3" stroke-linecap="round"/>' +
+    '<path d="M14.8 11.2 L15.6 13 L17.4 13.8 L15.6 14.6 L14.8 16.4 L14 14.6 ' +
+    'L12.2 13.8 L14 13 Z" fill="#f6cf4f" stroke="#47321f" stroke-width="1" ' +
+    'stroke-linejoin="round"/>',
+  snack:
+    '<path d="M10 6.2 C6.4 5.4 3.8 8.2 4.4 12.2 C5 15.8 7.8 17.6 10 16.4 ' +
+    'C12.2 17.6 15 15.8 15.6 12.2 C16.2 8.2 13.6 5.4 10 6.2 Z" ' +
+    'fill="#ef8fa6" stroke="#47321f" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M10 6.2 C10.2 4.2 11.4 3 13 2.8" fill="none" stroke="#47321f" ' +
+    'stroke-width="1.5" stroke-linecap="round"/>' +
+    '<path d="M10.4 5.4 C12.2 3.2 14.6 3.4 15.4 5 C13.6 6.2 11.8 6.2 10.4 5.4 Z" ' +
+    'fill="#97c982" stroke="#47321f" stroke-width="1.1" stroke-linejoin="round"/>',
+  talk:
+    '<path d="M3.2 9.4 C3.2 5.8 6.2 3.6 10 3.6 C13.8 3.6 16.8 5.8 16.8 9.4 ' +
+    'C16.8 12.8 13.8 15 10 15 L6.8 17 L7.2 14.4 C4.8 13.6 3.2 11.8 3.2 9.4 Z" ' +
+    'fill="#fff3c4" stroke="#47321f" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M10 12.2 C7.8 10.6 7.2 9.4 7.6 8.3 C8.1 7.2 9.2 7.2 10 8.3 ' +
+    'C10.8 7.2 11.9 7.2 12.4 8.3 C12.8 9.4 12.2 10.6 10 12.2 Z" fill="#ef8fa6"/>',
+  run:
+    '<path d="M3.2 8 H12.4 C15.2 8 16.4 5.4 14.4 4.2 C12.8 3.2 11.4 4.4 11.8 5.8" ' +
+    'fill="none" stroke="#47321f" stroke-width="1.7" stroke-linecap="round"/>' +
+    '<path d="M4.8 12.6 H14.8 C17 12.6 17.6 15.2 15.8 16.2 C14.4 17 13 15.8 13.6 14.6" ' +
+    'fill="none" stroke="#47321f" stroke-width="1.7" stroke-linecap="round"/>',
+};
+
+const fallbackCommandMarkup =
+  '<path d="M10 2.4 L12.2 7.8 L17.6 10 L12.2 12.2 L10 17.6 L7.8 12.2 L2.4 10 L7.8 7.8 Z" ' +
+  'fill="#f6cf4f" stroke="#47321f" stroke-width="1.3" stroke-linejoin="round"/>';
+
+/** Inline SVG icon for a battle command button (`0 0 20 20`). */
+export function battleCommandIcon(commandId: string): SVGSVGElement {
+  return icon(commandIconMarkup[commandId] ?? fallbackCommandMarkup, "battle-command-icon");
+}

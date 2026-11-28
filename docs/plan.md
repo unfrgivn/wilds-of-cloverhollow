@@ -10953,6 +10953,42 @@ every remaining dimension to ship-ready storybook craft:
   `milestone-230`, `milestone-116`, `lasso-jukebox`, `footsteps`,
   `e15-audio-atlas`, `ui-gallery` journal, and `release-showcase`, 100% green
   with 0 snapshot diffs).
+
+## Milestone 259: Unified Low-Life Caution Cues Across Battle HUD & Journal Camp (`data-low-life="on"`) + `src/ui/battle-status-reward.ts` Modular Split (Elevation Track E19AF) **Status:** ✅ Completed (2026-11-28)
+- Unifies the warm coral-rose low-life caution language (`data-low-life="on"`)
+  across all three vitals surfaces (Overworld -> Battle -> Journal Camp) and
+  keeps every `.ts` file in `src/ui/` strictly `< 590` lines with zero
+  `src/core/` changes, zero save-version bumps, zero replay hash shifts, and
+  zero resting visual baseline pixel diffs:
+  - **Battle HUD Low-Life Caution Cue (`src/ui/battle-meters.ts`,
+    `src/ui/battle.css`):** Exports pure `isLowBattleLife(energy, energyMax)`
+    (`energyMax > 0 && energy > 0 && energy <= 1`), sets
+    `.battle-energy[data-low-life="on"|"off"]`, preserves `.battle-energy`'s
+    `aria-label` untouched while appending
+    `", low life — use Recover or Snack"` onto `.battle-energy-row` when low,
+    and styles `.battle-energy[data-low-life="on"]` with the matching cozy
+    coral-rose glow and `@keyframes battle-low-life-pulse` (suppressed cleanly
+    under both `@media (prefers-reduced-motion: reduce)` and
+    `:root[data-reduced-motion="on"]`).
+  - **Journal Camp Low-Life Pill Cue (`src/ui/journal-camp.ts`,
+    `src/ui/journal.css`):** Sets `.journal-camp-life[data-low-life="on"|"off"]`
+    via `isLowOverworldLife(vitals.life, vitals.lifeMax)` with a static
+    high-contrast coral-rose border/tint (`#b84a4a` / `#fde6e2`).
+  - **Modular `src/ui/battle-status-reward.ts` Extraction
+    (`src/ui/battle-overlays.ts` `597 -> 407` lines):** Extracts
+    `RewardStickerView`, `BattleStatusPillView`, `statusIconMarkup`,
+    `createRewardSticker`, and `createStatusPills` into
+    `src/ui/battle-status-reward.ts` (`138` lines), moves `battleCommandIcon`
+    markup into `src/ui/icons.ts` (`370` lines), and re-exports every extracted
+    symbol identically from `src/ui/battle-overlays.ts`.
+- Evidence: `tests/unit/milestone-259.test.ts` and
+  `tests/e2e/milestone-259.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: `just check` (all unit files, all 77 recorded + 8 headless sims with
+  zero hash shifts, 23 QA packs, purity, lint), `just build` (`index`
+  `< 120 kB`, `core-engine` `298.22 kB`, largest non-vendor chunk `ui-overlays`
+  `< 400 kB`, zero circular chunk warnings), Chromium & WebKit (`milestone-259`,
+  `milestone-255`, `milestone-254`, `e6-badges-statuses`), and 28/28 Chromium
+  `ui-gallery` `battle|journal` (`0` snapshot diffs).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

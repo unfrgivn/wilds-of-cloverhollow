@@ -163,6 +163,24 @@
 .discovery-card[data-walkthrough="true"] .discovery-medallion { width: 78px; height: 78px; }
 .discovery-card[data-walkthrough="true"] .discovery-icon { width: 60px; height: 60px; }
 
+.discovery-portrait-badge {
+  position: absolute;
+  right: -8px;
+  bottom: -5px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+}
+.discovery-portrait-badge[data-stack="true"] { right: -12px; }
+.discovery-portrait-badge .portrait-medallion {
+  border: 2px solid var(--sticker-ink);
+  box-shadow: inset 0 0 0 1px #fffdf7, 0 0 0 2.5px var(--sticker-rim), 0 2px 5px rgb(71 50 31 / 0.28);
+}
+.discovery-portrait-badge .portrait-medallion-stack .portrait-medallion + .portrait-medallion {
+  margin-left: -7px;
+}
+
 .discovery-copy {
   display: flex;
   flex-direction: column;
@@ -494,6 +512,13 @@
   .discovery-icon { width: 54px; height: 54px; }
   .discovery-card[data-walkthrough="true"] .discovery-medallion { width: 58px; height: 58px; }
   .discovery-card[data-walkthrough="true"] .discovery-icon { width: 46px; height: 46px; }
+  .discovery-portrait-badge { right: -6px; bottom: -4px; }
+  .discovery-portrait-badge[data-stack="true"] { right: -8px; }
+  .discovery-portrait-badge .portrait-medallion { width: 24px; height: 24px; }
+  .discovery-portrait-badge[data-stack="true"] .portrait-medallion { width: 20px; height: 20px; }
+  .discovery-portrait-badge .portrait-medallion-stack .portrait-medallion + .portrait-medallion {
+    margin-left: -6px;
+  }
   .discovery-copy { align-items: flex-start; gap: 3px; }
   .discovery-meta { justify-content: flex-start; }
   .discovery-title { font-size: 20px; }
@@ -521,40 +546,28 @@
   .discovery-back-btn { min-width: 96px; min-height: 44px; padding: 6px 14px; font-size: 14px; }
   .discovery-dismiss-btn,
   .discovery-card[data-walkthrough="true"] .discovery-dismiss-btn {
-    min-width: 132px;
-    min-height: 44px;
-    padding: 6px 20px;
-    font-size: 15px;
+    min-width: 132px; min-height: 44px; padding: 6px 20px; font-size: 15px;
   }
   .discovery-back-btn:focus-visible,
   .discovery-dismiss-btn:focus-visible { outline-offset: 2px; }
   .discovery-dismiss-hint { font-size: 11.5px; text-align: right; }
-  .discovery-card[data-walkthrough="true"] .discovery-dismiss-hint {
-    font-size: 11px;
-    text-align: center;
-  }
+  .discovery-card[data-walkthrough="true"] .discovery-dismiss-hint { font-size: 11px; text-align: center; }
 }
 
 @media (max-width: 440px) {
   .discovery-card[data-walkthrough="true"] .discovery-nav-row {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 4px;
+    grid-template-columns: 1fr 1fr; row-gap: 4px;
   }
   .discovery-step-dots { grid-column: 1 / -1; grid-row: 1; }
   .discovery-back-btn { grid-column: 1; grid-row: 2; }
   .discovery-card[data-walkthrough="true"] .discovery-dismiss-btn { grid-column: 2; grid-row: 2; }
 }
 
-@keyframes discovery-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
+@keyframes discovery-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes discovery-card-pop {
   from { opacity: 0; transform: translateY(12px) scale(0.94); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
 @keyframes discovery-medallion-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }

@@ -7,6 +7,7 @@ import {
 } from "../platform/wayfinder-pref";
 import type { GuidingButterflySummonMeta } from "../render/guiding-butterfly";
 import { element, setText, svgElement } from "./dom";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
 export const MADDIE_HINT_DURATION_MS = 3500;
 const MADDIE_HINT_FADE_MS = 320;
@@ -142,7 +143,7 @@ export function butterflyBadgeIcon(): SVGSVGElement {
   lowerRight.setAttribute("stroke-width", "1.2");
   lowerRight.setAttribute("stroke-linejoin", "round");
 
-  const body = svgElement("ellipse", "maddie-hint-body", svg);
+  const body = svgElement("ellipse", "maddie-hint-butterfly-body", svg);
   body.setAttribute("cx", "10");
   body.setAttribute("cy", "10.8");
   body.setAttribute("rx", "1.25");
@@ -167,12 +168,19 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
   bubble.setAttribute("aria-atomic", "true");
   bubble.hidden = true;
 
-  const header = element("div", "maddie-hint-header", bubble);
+  const portrait = createPortraitMedallion("maddie", "happy", {
+    size: 38,
+    className: "maddie-hint-portrait",
+  });
+  bubble.append(portrait);
+
+  const body = element("div", "maddie-hint-body", bubble);
+  const header = element("div", "maddie-hint-header", body);
   const speaker = element("span", "maddie-hint-speaker");
   speaker.textContent = "MADDIE";
   header.append(butterflyBadgeIcon(), speaker);
 
-  const textNode = element("p", "maddie-hint-text", bubble);
+  const textNode = element("p", "maddie-hint-text", body);
 
   let currentText = "";
   let fadeTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
@@ -197,6 +205,7 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
 
   const show = (text: string, options?: { durationMs?: number }): void => {
     clearTimers();
+    void preloadPortraitMedallions();
     const duration = Math.max(400, options?.durationMs ?? MADDIE_HINT_DURATION_MS);
     currentText = text;
     setText(textNode, text);

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 281)
+Last updated: 2026-11-28 (Milestone 282)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3991,9 +3991,16 @@ trunks keep its two exits.
   stepping (`live: false`). Displays a die-cut watercolor `role="dialog"`
   (`aria-modal="true"`) card once the overworld is clear with a
   `★ NEW DISCOVERY! ★` pastel ribbon, bespoke zero-`<text>` hand-inked SVG
-  medallion, adaptive Keyboard / Gamepad / iOS Touch control badges
-  (`resolveDiscoveryControl`), `item` / `sticker` chime + `"light"` haptic,
-  `>= 44 CSS px` interactive targets, WCAG focus restoration,
+  medallion paired with a bottom-right circular watercolor mentor/companion
+  portrait medallion badge (`.discovery-portrait-badge`, `28 px` single /
+  `24 px` twin stack on desktop; `24 px` / `20 px` on phone `<= 480 px` height,
+  mapped exhaustively across all 8 `DiscoveryIconKind`s by `discoveryPortraitCast`
+  in `src/ui/portrait-medallion.ts` — Jordan for `lantern`, Coach Ash `"coach"`
+  for `lasso`, Fae for `flute`/`dash`/`clubhouse-garden`, Fae + Maddie for
+  `charm-pins`, Sue + Jordan for `dual-combos`, and Ranger Fern `"fern"` for
+  `encore-shrine`, Milestone 280), adaptive Keyboard / Gamepad / iOS Touch
+  control badges (`resolveDiscoveryControl`), `item` / `sticker` chime +
+  `"light"` haptic, `>= 44 CSS px` interactive targets, WCAG focus restoration,
   `:root[data-discovery="open"]` defensive suppression of competing HUD/chrome/
   touch controls, and `discoveryOpen` gating across
   `src/shell/overlay-gates.ts`.
@@ -6997,8 +7004,13 @@ trunks keep its two exits.
     when petting Maddie while enabled. Displays a non-blocking cream storybook
     bubble (`.maddie-hint`, `role="status"`, `aria-live="polite"`, auto-fading
     after `3500 ms`, suppressed across all modal/dialogue/battle/cutscene/photo/
-    vista/discovery overlays) and plays cheerful `"pet-cat"` + `"tool-sparkle"`
-    foley with `"light"` haptic.
+    vista/discovery overlays) structured as a cozy horizontal row pairing a
+    left-hand circular smiling **Maddie** painted watercolor portrait medallion
+    (`.maddie-hint-portrait`, `38 px` desktop / `30 px` phone `<= 500 px` height,
+    `createPortraitMedallion("maddie", "happy")` with `preloadPortraitMedallions()`
+    on summon, Milestone 280) beside `.maddie-hint-body` (golden butterfly badge,
+    `MADDIE` speaker label, and hint text), and plays cheerful `"pet-cat"` +
+    `"tool-sparkle"` foley with `"light"` haptic.
 - `data-journal="open"` hides all touch controls while the book is open.
 - The touch menu button is the JOURNAL sticker from the concept sheet: an open
   book with a teal quill (inline SVG, aria-label "journal").

@@ -11871,6 +11871,34 @@ every remaining dimension to ship-ready storybook craft:
   - **Battle Field Guide Peek & Encore Banner Overlap Fix (`src/ui/battle-foes.ts`, `src/ui/battle.css`, `src/ui/encore-shrine.css`):** Prepends a hidden-by-default `.battle-peek-avatar` container inside `.battle-peek-head` showing a `38 px` (`32 px` compact) `"determined"` watercolor bust medallion (`.battle-peek-portrait`) for Wave-D mini-bosses and post-reveal Encore `milo` (`revealed = peek.critterId !== "hooded-kid" || peek.calmedCount > 0`), remaining strictly `hidden` and empty during the initial hooded finale encounter (§1.2) and for all non-human critters; hides `.encore-battle-banner` cleanly via `:root:has(.battle-peek-card:not([hidden]))` so `★ DREAM ENCORE` never bleeds through the Peek card header.
 - Evidence: `tests/unit/milestone-281.test.ts`, `tests/e2e/milestone-281.spec.ts` (`@smoke`, Chromium + WebKit), and showcase capture `art/review/m281-boss-portraits-showcase.jpg` independently verified via `tools.vision`.
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-281`, `279`, `277`, `269`, `140`, `198`, `244`), `bun run sim` (all 77 recorded + 9 headless sims with zero hash shifts), `qa:check` (23 packs), `purity`, `lint`, `just build` (every non-vendor chunk `< 365 kB`), and Chromium & WebKit e2e tests (`milestone-281`, `milestone-279`, `e23-battle-mastery-bestiary`, `milestone-113`, `milestone-234`).
+
+## Milestone 282: Painted Watercolor Portrait Medallions on Ask Maddie Wayfinder Bubbles & Celebratory "New Discovery!" Tool/System Unlock Cards **Status:** ✅ Completed (2026-11-28)
+- Completes 100% painted watercolor portrait cohesion across the final two
+  character-driven overworld overlays using `src/ui/portrait-medallion.ts` —
+  zero `src/core`, `src/render`, `src/main.ts`, `src/shell`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 77 sims,
+  every `src/ui/*.ts` strictly `< 580` lines, and zero visual baseline diffs
+  across all 99 `ui-gallery` baselines.
+- Ask Maddie Floating Wayfinder Bubble (`src/ui/maddie-hint.{ts,css}`):
+  - Mounted a `38 px` (`30 px` phone) circular smiling Maddie portrait medallion
+    left of Maddie's golden butterfly badge, `MADDIE` header, and wayfinder hint
+    text (preloading portrait atlases on summon while preserving all 17 overlay
+    suppression selectors, ARIA live-region semantics, and Reduced Motion rules).
+- Celebratory "New Discovery!" Mentor/Companion Badges
+  (`src/ui/portrait-medallion.ts`, `src/ui/discovery-card.{ts,css}`):
+  - Exported exhaustive pure `discoveryPortraitCast(kind)` mapping all 8
+    `DiscoveryIconKind` unlocks (`jordan`, `coach`, `fae`, `fae`+`maddie`,
+    `sue`+`jordan`, `fern`) onto bottom-right circular portrait badges tucked
+    cleanly onto `.discovery-medallion` across both 3-step tool walkthroughs and
+    single-step system cards (`portrait-medallion.ts` 138 lines `< 140`).
+- Evidence: `tests/unit/milestone-282.test.ts`,
+  `tests/e2e/milestone-282.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m280-maddie-hint-portrait-1280.jpg` and
+  `m280-discovery-lasso-portrait-1280.jpg` independently verified via `vision`.
+- Gates: `ink:check`, `typecheck`, `vitest run` (350/350 files / 2,469 tests),
+  `bun run sim` (77/77 + 8 harnesses), `qa:check` (23 packs), `purity`, `lint`,
+  `just build` (`<= 365 kB` max non-vendor chunk), 25/25 Chromium & WebKit
+  wayfinder/discovery e2e, and 99/99 Chromium `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

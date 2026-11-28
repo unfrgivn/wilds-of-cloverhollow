@@ -449,7 +449,9 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
       ["pass-trio", ["penguin", "hamster", "bluebird"]],
       ["arcade-encore", ["arcade-keeper", "pup"]],
     ];
-    expect(allFormations().map((f) => f.id)).toEqual(expectedFormations.map(([id]) => id));
+    expect(allFormations().slice(0, 8).map((f) => f.id)).toEqual(
+      expectedFormations.map(([id]) => id),
+    );
     const base = createState(world, fixtures["bay-duo"]!);
     for (const [id, critterIds] of expectedFormations) {
       const def = formationById(id);

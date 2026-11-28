@@ -135,6 +135,108 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
       gapTicks: 7,
     },
   },
+  {
+    id: "park-pair",
+    area: "park",
+    title: "Meadow Bounce Duo",
+    critterIds: ["pup", "lamb"],
+  },
+  {
+    id: "park-trio",
+    area: "park",
+    title: "Meadow Pond Jamboree",
+    critterIds: ["pup", "lamb", "fountain-frog"],
+  },
+  {
+    id: "hills-pair",
+    area: "hills",
+    title: "Clover Hills Duo",
+    critterIds: ["lamb", "hedgehog"],
+  },
+  {
+    id: "hills-trio",
+    area: "hills",
+    title: "Starlight Hills Trio",
+    critterIds: ["lamb", "hedgehog", "moon-owl"],
+  },
+  {
+    id: "field-pair",
+    area: "field",
+    title: "Recess Rally Duo",
+    critterIds: ["gym-pup", "oak-squirrel"],
+  },
+  {
+    id: "island-pair",
+    area: "island",
+    title: "Starlight Shore Duo",
+    critterIds: ["crab", "bluebird"],
+  },
+  {
+    id: "island-trio",
+    area: "island",
+    title: "Starlight Cove Trio",
+    critterIds: ["crab", "bluebird", "moon-owl"],
+  },
+  {
+    id: "summit-pair",
+    area: "summit",
+    title: "Alpine Summit Duo",
+    critterIds: ["penguin", "hamster"],
+  },
+  {
+    id: "mist-pair",
+    area: "mist",
+    title: "Misty Hollow Duo",
+    critterIds: ["moon-owl", "raccoon"],
+  },
+  {
+    id: "mist-trio",
+    area: "mist",
+    title: "Misty Trail Mischief",
+    critterIds: ["moon-owl", "raccoon", "cat"],
+  },
+  {
+    id: "enchanted-trio",
+    area: "enchanted",
+    title: "Enchanted Canopy Trio",
+    critterIds: ["moon-owl", "raccoon", "cat"],
+  },
+  {
+    id: "lane-pair",
+    area: "lane",
+    title: "Sunberry Hop Duo",
+    critterIds: ["bunny", "frog"],
+  },
+  {
+    id: "lane-trio",
+    area: "lane",
+    title: "Sunberry Lane Parade",
+    critterIds: ["bunny", "frog", "pup"],
+  },
+  {
+    id: "crossing-pair",
+    area: "crossing",
+    title: "Willowbrook Dash Duo",
+    critterIds: ["frog", "squirrel"],
+  },
+  {
+    id: "crossing-trio",
+    area: "crossing",
+    title: "Willowbrook Crossing Crew",
+    critterIds: ["frog", "squirrel", "bunny"],
+  },
+  {
+    id: "boardwalk-pair",
+    area: "boardwalk",
+    title: "Salt-Marsh Breeze Duo",
+    critterIds: ["bluebird", "crab"],
+  },
+  {
+    id: "boardwalk-trio",
+    area: "boardwalk",
+    title: "Salt-Marsh Boardwalk Bash",
+    critterIds: ["bluebird", "crab", "bunny"],
+  },
 ];
 
 export function formationById(id: string): BiomeFormation | null {

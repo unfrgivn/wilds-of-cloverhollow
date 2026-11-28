@@ -5,14 +5,16 @@ import type { JournalFieldNoteFish, JournalFieldNoteSticker } from "./journal-fi
 import { formatArcadeRecordPills, type MinigameRecords } from "../platform/minigame-records";
 import type { JournalKeepsake, KeepsakeId } from "../core/journal";
 
+export type JournalShelfSticker = JournalFieldNoteSticker & { bestiaryClue?: boolean };
 export type JournalShelvesView = {
-  tickets: number; stickers: JournalFieldNoteSticker[]; prizes: JournalFieldNoteSticker[];
+  tickets: number; stickers: JournalShelfSticker[]; prizes: JournalFieldNoteSticker[];
   arcadeRecords?: MinigameRecords; fish?: JournalFieldNoteFish[]; keepsakes?: JournalKeepsake[];
 };
 export type JournalShelvesCallbacks = {
   ticketsPill: { root: HTMLElement; count: HTMLSpanElement };
   onInspectSticker: (id: string) => void; onInspectPrize: (prize: JournalFieldNoteSticker) => void;
   onInspectFish: (id: string) => void; onInspectKeepsake: (id: string) => void;
+  onInspectUnknownSticker?: (id: string) => void;
 };
 export type JournalShelvesResult = {
   lastAnchor: HTMLElement;
@@ -202,10 +204,15 @@ export function createJournalShelves(callbacks: JournalShelvesCallbacks): Journa
         onInspect: (i) => {
           const cur = latestView?.stickers[i];
           if (cur?.owned && cur.fieldNote != null) callbacks.onInspectSticker(cur.id);
+          else if (cur !== undefined && !cur.owned && cur.bestiaryClue === true) {
+            callbacks.onInspectUnknownSticker?.(cur.id);
+          }
         },
         isOwnedVisual: (_item, image) => image !== null,
-        isInspectable: (item, image) => image !== null && item.fieldNote != null,
-        ariaLabel: (item) => `Inspect ${item.name}`,
+        isInspectable: (item, image) =>
+          (image !== null && item.fieldNote != null) || (!item.owned && item.bestiaryClue === true),
+        ariaLabel: (item) =>
+          item.owned ? `Inspect ${item.name}` : "Inspect mystery critter hint",
       });
       const allStickers = view.stickers.length > 0 && view.stickers.every((s) => s.owned);
       stickersHeading.classList.toggle("is-complete", allStickers);

@@ -7637,7 +7637,7 @@ every remaining dimension to ship-ready storybook craft:
   beam, richer flute wheel); add a live "Garden Ready" pin to the Valley Atlas;
   verify E6 Charm Pins and Cozy Statuses across E7 multi-foe battles and E18A
   Boss Encore.
-- **Track E23 (Full-World Multi-Foe Formations, Unique Mini-Boss Phase-2 Checks & Strategy Bestiary):**
+- **Track E23 (Full-World Multi-Foe Formations, Unique Mini-Boss Phase-2 Checks & Strategy Bestiary):** **Status:** ✅ Completed (Milestone 261, 2026-11-28)
   Expand multi-critter formations across all remaining wild areas (`park`,
   `hills`, `field`, `island`, `summit`, `mist`, `enchanted`, East Road `lane`,
   `crossing`, `boardwalk`); give all 5 remaining mini-bosses bespoke Phase-2
@@ -11076,6 +11076,70 @@ every remaining dimension to ship-ready storybook craft:
   `e15-audio-atlas`, `encore-shrine`, `fish`, `map`, `milestone-248`), and
   208/208 Chromium & WebKit `ui-gallery`/`battle`/`milestone-254`/`255` tests
   (`0` snapshot diffs).
+
+## Milestone 261: Full-World Multi-Foe Formations, Unique Mini-Boss Phase-2 Signature Checks & Journal Tactical Strategy Bestiary (Elevation Track E23) **Status:** ✅ Completed (2026-11-28)
+- Completes Elevation Track E23 across every wild biome, every mini-boss
+  Phase-2 encounter, and Fae's Journal Sticker Compendium with zero save-version
+  bumps, zero replay hash drift across all 77 recorded sims & 23 QA save packs,
+  zero visual baseline diffs (`journal-sound`, `ui-gallery`), and every
+  `src/ui/*.ts` strictly `< 600` lines (`journal-shelves.ts` 294 `< 300`,
+  `journal-bestiary.ts` 473 `< 480`, `journal.ts` 443 `< 460`).
+- **Full-World Multi-Critter Formations (`src/core/battle-formations.ts`,
+  `tools/sim/e7-formations.ts`, `tools/audit-elevation.ts`):**
+  - Expanded `BIOME_FORMATIONS` from 8 to 25 thematic 2-to-3 critter formations
+    across every remaining wild biome (`park-pair`/`trio`, `hills-pair`/`trio`,
+    `field-pair`, `island-pair`/`trio`, `summit-pair`, `mist-pair`/`trio`,
+    `enchanted-trio`, `lane-pair`/`trio`, `crossing-pair`/`trio`,
+    `boardwalk-pair`/`trio`) while keeping indices `0..7` and
+    `resolveBiomeFormation` single-foe backward compatibility untouched.
+  - Cached immutable seed base states in `tools/audit-elevation.ts` so full
+    29-critter + 25-formation + Levels 1–10 balance auditing passes cleanly in
+    half the runtime (100% standard & gentle win rates across all 25
+    formations).
+- **Unique Mini-Boss Phase-2 `signatureCheck` Mechanics (`src/core/boss-ai.ts`,
+  `src/core/battle.ts`, `src/core/battle-view.ts`, `src/core/sim.ts`,
+  `src/main.ts`, `src/ui/battle.css`):**
+  - Authored bespoke Phase-2 `signatureCheck` specs for every mini-boss
+    (`gull` & `principal` -> `spin-snag`, `taco-chef` -> `which-one`,
+    `arcade-keeper` -> `whack`, `lodge-keeper` -> `lean`, `lifeguard` &
+    `gym-pup`/`coach` -> 5-ball `catch`, `art-teacher` & `hooded-kid` ->
+    painterly/sketchstorm `trace`, `moon-owl` -> 3-blink `peekaboo`), all
+    honoring Gentle Timing and `widenBattleCheck`, with all 11 battle check
+    kinds represented across the campaign and Dream Memory Shrine Encore.
+  - Exported `resolveBossPhase2Check` (auto-enabled in Encore Shrine rematches,
+    multi-foe boss formations, and live play via
+    `StepOptions.bossSignatureChecks`, while `upgradeBossPhase2Check` preserves
+    legacy replay hashes and now supports `spin-snag`), kept `.battle-phase2-banner`
+    visible during Talk-boss Phase-2 signature bursts, and stacked
+    `.battle-phase2-banner` cleanly beneath `.encore-battle-banner` in
+    `src/ui/battle.css`.
+- **Tactical Strategy Bestiary (`src/core/bestiary.ts`,
+  `src/ui/journal-bestiary.{ts,css}`, `src/shell/journal-view-model.ts`,
+  `src/ui/journal-shelves.ts`, `src/ui/journal.ts`, `src/ui/journal-nav.ts`):**
+  - Pure `src/core/bestiary.ts` projects all 24 catalogue critters into
+    spoiler-safe uncalmed Mystery Silhouette entries (`"???"` + accurate
+    `CRITTER_REGION_HINTS`) and full calmed Tactical Field Cards (Feelings &
+    Counters, Favorite Treats, Battle Check style/tip across all 11 kinds,
+    Wind-Up/Old Friend tells, Boss Phase-2 signature tells, and wild formations).
+  - Uncalmed `?` sticker slots open their Mystery Silhouette Card directly; a
+    Stickers-page `.journal-bestiary-banner` (hidden at 0 calms to preserve
+    `journal-sound.png`) opens the full 4-filter Strategy Bestiary with
+    keyboard (`←`/`→`, `[`/`]`, scroll, `Esc`), gamepad, reduced-motion,
+    `-webkit-touch-callout: none`, and `>= 44 CSS px` iOS touch parity.
+- **Evidence:** `tests/unit/e23-battle-mastery-bestiary.test.ts`,
+  `tests/e2e/e23-battle-mastery-bestiary.spec.ts` (`@smoke` Chromium + WebKit),
+  `tools/sim/balance.ts` + `tools/sim/e7-formations.ts` + `tools/sim/encore.ts`,
+  and `vision`-verified review captures
+  `art/review/e23-bestiary-silhouette-1280.jpg`,
+  `art/review/e23-bestiary-tactical-1280.jpg`,
+  `art/review/e23-bestiary-phone-874.jpg`, and
+  `art/review/e23-boss-phase2-signature-1280.jpg`.
+- **Gates:** `just check` (328/328 unit files / 2,298 tests, all 77 sims + 8
+  scripts, 23 QA packs, purity, lint), `just build` (`index` `115.19 kB`,
+  `core-engine` `309.39 kB`, `ui-overlays` `401.02 kB`, all `< 500 kB`), and
+  70/70 Chromium & WebKit e2e tests across E23, E7, Encore Shrine, Sound,
+  Treats Compendium, Journal Collections, Battle Depth, Milestones 124/143/146/155,
+  Journal Save, and UI Gallery journal baselines (`0` snapshot diffs).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

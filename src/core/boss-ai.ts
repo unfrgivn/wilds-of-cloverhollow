@@ -36,6 +36,12 @@ const GYM_PUP_PROFILE: BossPhase2Profile = {
   spotlightTint: 0xffe49c,
   accentHex: "#3b8a6b",
   rhythmLabel: "Fastball Flurry",
+  signatureCheck: {
+    kind: "catch",
+    travelTicks: 38,
+    arrivals: [44, 66, 88, 110, 132],
+    toys: ["tennis-ball-01", "tennis-ball-02"],
+  },
 };
 
 export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> = {
@@ -43,13 +49,22 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     id: "gull",
     bossName: "Grumpy Gull",
     phaseTitle: "Gale-Force Encore!",
-    signatureLine: "The sea breeze kicks up! Grumpy Gull spreads its wings wide!",
+    signatureLine: "The sea breeze kicks up! Grumpy Gull swoops off with a shiny picnic snack!",
     moodTint: 0x4b749f,
     waveATint: 0x73a3cc,
     waveBTint: 0xf2c864,
     spotlightTint: 0xfff0be,
     accentHex: "#4b749f",
-    rhythmLabel: "Wind-Gust Surge",
+    rhythmLabel: "Picnic Snag Lasso",
+    signatureCheck: {
+      kind: "spin-snag",
+      spinsNeeded: 6,
+      spinTicks: 144,
+      snagTicks: 76,
+      targetTick: 48,
+      greatWindow: 6,
+      goodWindow: 13,
+    },
   },
   "arcade-keeper": {
     id: "arcade-keeper",
@@ -77,6 +92,36 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     spotlightTint: 0xffe5b4,
     accentHex: "#6d4ea3",
     rhythmLabel: "Quick-Dry Brushstroke",
+    signatureCheck: {
+      kind: "trace",
+      dryTicks: 152,
+      brushSpeed: 22,
+      reachRadius: 105,
+      paths: [
+        {
+          id: "marigold-star",
+          points: [
+            { x: 500, y: 260 },
+            { x: 605, y: 600 },
+            { x: 325, y: 395 },
+            { x: 675, y: 395 },
+            { x: 395, y: 600 },
+            { x: 500, y: 260 },
+          ],
+        },
+        {
+          id: "palette-swirl",
+          points: [
+            { x: 500, y: 500 },
+            { x: 500, y: 220 },
+            { x: 780, y: 350 },
+            { x: 710, y: 690 },
+            { x: 330, y: 780 },
+            { x: 200, y: 420 },
+          ],
+        },
+      ],
+    },
   },
   "lodge-keeper": {
     id: "lodge-keeper",
@@ -88,7 +133,15 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     waveBTint: 0xe6a76c,
     spotlightTint: 0xe3f4ff,
     accentHex: "#3b7c99",
-    rhythmLabel: "Snowball Blitz",
+    rhythmLabel: "Blizzard Swirl Flurry",
+    signatureCheck: {
+      kind: "lean",
+      puffTicks: 40,
+      starts: [36, 94, 148],
+      forces: [2, 3],
+      steer: 5,
+      spring: 3,
+    },
   },
   lifeguard: {
     id: "lifeguard",
@@ -100,31 +153,54 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     waveBTint: 0x56b9c2,
     spotlightTint: 0xffd7cf,
     accentHex: "#c95a6d",
-    rhythmLabel: "Surf Volley",
+    rhythmLabel: "High-Tide Surf Volley",
+    signatureCheck: {
+      kind: "catch",
+      travelTicks: 36,
+      arrivals: [42, 64, 86, 108, 130],
+      toys: ["beach-ball-01", "beach-ball-02", "beach-ball-03"],
+    },
   },
   principal: {
     id: "principal",
     bossName: "Mr. Bell",
     phaseTitle: "Pop-Quiz Overtime!",
-    signatureLine: "The hall bell chimes! Mr. Bell grades at double speed!",
+    signatureLine:
+      "The hall bell chimes! Mr. Bell's hall passes whirl skyward, spin and snag them!",
     moodTint: 0x3f5485,
     waveATint: 0x6882b8,
     waveBTint: 0xe8b954,
     spotlightTint: 0xfff1c4,
     accentHex: "#3f5485",
-    rhythmLabel: "Gold-Star Sprint",
+    rhythmLabel: "Hall-Pass Lasso Snag",
+    signatureCheck: {
+      kind: "spin-snag",
+      spinsNeeded: 7,
+      spinTicks: 148,
+      snagTicks: 76,
+      targetTick: 48,
+      greatWindow: 6,
+      goodWindow: 12,
+    },
   },
   "taco-chef": {
     id: "taco-chef",
     bossName: "Chef Mateo",
     phaseTitle: "Sizzling Fiesta!",
-    signatureLine: "Order up! Chef Mateo shakes the spice shakers in double time!",
+    signatureLine: "Order up! Chef Mateo shuffles three sizzling taco cloches in double time!",
     moodTint: 0xc84b3e,
     waveATint: 0xeb785d,
     waveBTint: 0x97c74a,
     spotlightTint: 0xffe0a8,
     accentHex: "#c84b3e",
-    rhythmLabel: "Spice-Beat Tempo",
+    rhythmLabel: "Cloche Shell Shuffle",
+    signatureCheck: {
+      kind: "which-one",
+      showTicks: 30,
+      shuffles: 4,
+      swapTicks: 18,
+      pickTicks: 120,
+    },
   },
   "hooded-kid": {
     id: "hooded-kid",
@@ -137,6 +213,36 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     spotlightTint: 0xe8c7ff,
     accentHex: "#6f44a8",
     rhythmLabel: "Chaos Sketch Rush",
+    signatureCheck: {
+      kind: "trace",
+      dryTicks: 156,
+      brushSpeed: 22,
+      reachRadius: 105,
+      paths: [
+        {
+          id: "sketchstorm-star",
+          points: [
+            { x: 500, y: 240 },
+            { x: 615, y: 610 },
+            { x: 315, y: 385 },
+            { x: 685, y: 385 },
+            { x: 385, y: 610 },
+            { x: 500, y: 240 },
+          ],
+        },
+        {
+          id: "sketchstorm-spiral",
+          points: [
+            { x: 500, y: 180 },
+            { x: 790, y: 480 },
+            { x: 500, y: 780 },
+            { x: 240, y: 500 },
+            { x: 500, y: 310 },
+            { x: 670, y: 490 },
+          ],
+        },
+      ],
+    },
   },
   "moon-owl": {
     id: "moon-owl",
@@ -149,6 +255,18 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     spotlightTint: 0xdce6ff,
     accentHex: "#465896",
     rhythmLabel: "Quick-Blink Gaze",
+    signatureCheck: {
+      kind: "peekaboo",
+      ticks: 152,
+      goal: 64,
+      warningTicks: 13,
+      graceTicks: 3,
+      peeks: [
+        { start: 28, end: 50 },
+        { start: 72, end: 94 },
+        { start: 114, end: 136 },
+      ],
+    },
   },
 };
 
@@ -271,6 +389,14 @@ export function upgradeBossPhase2Check(spec: CheckSpec, _bossId: string): CheckS
       swapTicks: Math.max(12, Math.round(spec.swapTicks * 0.82)),
     };
   }
+  if (spec.kind === "spin-snag") {
+    const greatWindow = Math.max(3, spec.greatWindow - 1);
+    return {
+      ...spec,
+      greatWindow,
+      goodWindow: Math.max(greatWindow, Math.max(6, spec.goodWindow - 2)),
+    };
+  }
   if (spec.kind === "lean") {
     return {
       ...spec,
@@ -279,6 +405,49 @@ export function upgradeBossPhase2Check(spec: CheckSpec, _bossId: string): CheckS
     };
   }
   return { ...spec };
+}
+
+function cloneCheckSpec(spec: CheckSpec): CheckSpec {
+  if (spec.kind === "catch") {
+    return { ...spec, arrivals: [...spec.arrivals], toys: [...spec.toys] };
+  }
+  if (spec.kind === "chain") {
+    return { ...spec, arrivals: [...spec.arrivals] };
+  }
+  if (spec.kind === "trace") {
+    return {
+      ...spec,
+      paths: spec.paths.map((item) => ({
+        ...item,
+        points: item.points.map((point) => ({ ...point })),
+      })),
+    };
+  }
+  if (spec.kind === "peekaboo") {
+    return { ...spec, peeks: spec.peeks.map((peek) => ({ ...peek })) };
+  }
+  if (spec.kind === "lean") {
+    return { ...spec, starts: [...spec.starts], forces: [...spec.forces] };
+  }
+  return { ...spec };
+}
+
+/**
+ * Resolves a Phase-2 mini-boss burst check: uses the boss's bespoke Phase-2
+ * `signatureCheck` when `useSignature` is enabled, or tightens `spec` in place
+ * to preserve legacy single-foe recorded sims.
+ */
+export function resolveBossPhase2Check(
+  spec: CheckSpec,
+  bossId: string,
+  useSignature: boolean,
+  big = false,
+): CheckSpec {
+  const signature = useSignature ? BOSS_PHASE2_PROFILES[bossId]?.signatureCheck : undefined;
+  if (signature !== undefined) {
+    return big ? upgradeBossPhase2Check(signature, bossId) : cloneCheckSpec(signature);
+  }
+  return upgradeBossPhase2Check(spec, bossId);
 }
 
 /** Telegraphed die-cut intent sticker shown over an active foe. */
@@ -317,6 +486,7 @@ export function resolveEnemyIntent(
     burstKind === "trace" ||
     burstKind === "which-one" ||
     burstKind === "whack" ||
+    burstKind === "spin-snag" ||
     isBossPhase2(critter, foe.calm, battle.phase, false)
   ) {
     return {

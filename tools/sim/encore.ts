@@ -46,6 +46,20 @@ function playCheck(worldRef: World, initial: State): State {
       );
       const x = blowing ? 1 : check.balance > 6 ? -1 : 0;
       state = step(worldRef, state, press({ move: { x, y: 0 } })).state;
+    } else if (check.kind === "spin-snag") {
+      if (check.turns < check.spec.spinsNeeded) {
+        const sector = check.lastSector < 0 ? 0 : (check.lastSector + 1) % 4;
+        const dirs = [
+          { x: 0, y: -1 },
+          { x: 1, y: 0 },
+          { x: 0, y: 1 },
+          { x: -1, y: 0 },
+        ];
+        state = step(worldRef, state, press({ move: dirs[sector] ?? { x: 0, y: -1 } })).state;
+      } else {
+        const hit = check.snagTick + 1 === check.spec.targetTick && !state.previousInput.confirm;
+        state = step(worldRef, state, hit ? press({ confirm: true }) : blankInput()).state;
+      }
     } else {
       state = step(worldRef, state, blankInput()).state;
     }

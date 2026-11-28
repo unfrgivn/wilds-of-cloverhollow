@@ -1,4 +1,8 @@
 === journal ===
+{playground_swing_memory_seen: Quiet Memory: Pumping high on the Cloverhollow Playground swings brought back a sunset memory of racing a quiet classmate in a purple hoodie to brush the maple leaves, humming a four-note countdown. # speaker: Fae}
+{playground_locket_returned: I dug up Flora's lost Brass Seed Locket in the Cloverhollow Playground sandbox and returned it to her by the plaza flowerbeds! # speaker: Fae}
+{playground_locket_found and not playground_locket_returned: I dug up a marigold-engraved Brass Seed Locket in the Cloverhollow Playground sandbox! I should bring it to Flora in Town Square. # speaker: Fae}
+{playground_locket_quest and not playground_locket_found: Flora dropped her Brass Seed Locket near the sandbox in Cloverhollow Playground behind our house. # speaker: Fae}
 {milo_beat_loft: Quiet Clue: Under rocket comics by the park, a torn sketch shows a lonely purple-caped hero waving from afar. # speaker: Fae}
 {milo_beat_pass: Quiet Clue: Behind Pinecone Pass's pines, a shy four-note hum drifted past, then tiny tracks vanished. # speaker: Fae}
 {milo_beat_bay: Quiet Clue: Found a crumpled purple-fizz wrapper at Bubblegum Bay with a glowing tiny rocket doodle inside. # speaker: Fae}

@@ -31,6 +31,21 @@
         Early this morning, a kid in a purple hood zoomed past my planters carrying a fizzy soda bottle. Left a trail of pink bubbles! # speaker: Flora
     }
     -> DONE
++ {playground_locket_found and not playground_locket_returned} [Return her Brass Seed Locket]
+    ~ playground_locket_returned = true
+    Oh, my stars! My little Brass Seed Locket! Look, the tiny marigold engraving is still shining! # speaker: Flora # expr: surprised
+    I thought it was buried in the playground sand forever. You have the sharpest eyes and the kindest heart, Fae! # speaker: Flora # expr: happy
+    Please take these shiny coins and a honey-clover biscuit from my garden apron, sweetheart! # speaker: Flora # expr: happy # gift: coins 12 # gift: snack 1 # sound: chime-yellow
+    {withParty("sue"): Now that's what I call buried treasure! # speaker: Sue # expr: happy}
+    {withParty("jordan"): Nothing escapes Fae's trowel! # speaker: Jordan # expr: happy}
+    I'm so glad it's safely back with you, Flora! # speaker: Fae # expr: happy
+    -> DONE
++ {not playground_locket_found} [Ask about the playground behind our house]
+    ~ playground_locket_quest = true
+    Oh, the Cloverhollow Playground behind your house! I was planting fresh marigolds beside the wooden sandbox earlier today... # speaker: Flora # expr: happy
+    And wouldn't you know it, the clasp on my favorite Brass Seed Locket popped right open! It must have slipped straight into the warm sand. # speaker: Flora # expr: worried
+    If you ever go digging in that sandbox, Fae, keep an eye out for a tiny brass locket with a marigold etched on the lid! # speaker: Flora # expr: happy
+    -> DONE
 = garden_gift
 {withParty("ribbon-bunny"):
     Why, look at your darling Ribbon Bunny sniffing my garden basket! She has the softest nose! # speaker: Flora
@@ -797,4 +812,41 @@ A fluttering sky-blue kite ribbon snaps in the salty breeze from a tall marsh po
     -> DONE
 = after
 Sea-marsh reeds rustle gently by the boardwalk post where Rosie's sky-blue ribbon used to fly. # speaker: Fae # expr: happy # pose: idle
+-> DONE
+
+// =========================================================================
+// Cloverhollow Playground Story Moments: Sandbox Keepsake & Swing Memory
+// =========================================================================
+
+=== playground_sandbox_locket ===
+~ playground_locket_found = true
+Clink! Fae's trowel hits something gleaming in the warm playground sand: a tiny tarnished Brass Seed Locket engraved with a marigold and "F."! # speaker: Fae # expr: surprised # sound: chime-yellow
+{playground_locket_quest:
+    It's Flora's lost Brass Seed Locket! Good thing we dug here. Let's bring it right back to her by the plaza flowerbeds! # speaker: Fae # expr: happy # pose: cheer
+- else:
+    A tiny marigold and "F." on the lid... I bet this belongs to Flora out by the Town Square flowerbeds! # speaker: Fae # expr: happy
+}
+{withParty("sue"):
+    Ooh, neat catch, Fae! That little brass clasp sparkles just like sea glass! # speaker: Sue # expr: happy
+}
+{withParty("jordan"):
+    Flora's going to light right up when she sees you found her keepsake! # speaker: Jordan # expr: happy
+}
+-> DONE
+
+=== playground_swing_memory ===
+~ playground_swing_memory_seen = true
+High at the peak of the swing, the warm clover breeze brings back a golden sunset memory... # speaker: Fae # expr: surprised # sound: chime-yellow
+Fae remembers pushing off these wooden swings before dusk with a quiet classmate in a purple hoodie, racing to see whose sneakers could brush the maple leaves first and humming a soft four-note countdown before jumping into the grass. # speaker: Fae # expr: happy
+{milo_revealed:
+    That quiet swing-set partner humming the four-note countdown was Milo all along! Now that Cloverhollow is calm, I'm saving him a turn on the swings. # speaker: Fae # expr: happy # pose: cheer
+- else:
+    Wait... that same gentle four-note hum is just like the kid in the purple hood! Maybe whoever's behind the fizz isn't so scary after all. # speaker: Fae # expr: worried
+}
+{withParty("sue"):
+    Whoa, you soared clear up to the maple leaves, Fae! # speaker: Sue # expr: happy
+}
+{withParty("jordan"):
+    Nothing beats a golden breeze on the Cloverhollow swings! # speaker: Jordan # expr: happy
+}
 -> DONE

@@ -36,7 +36,8 @@ export {
   isCutsceneSeen, startCutscene, stepCutscene,
 } from "./cutscene";
 import {
-  clearPlaygroundState, stepPlaygroundActivity, tryPlaygroundConfirm, trySeesawAutoBoard,
+  clearPlaygroundState, resolvePlaygroundStoryTrigger, stepPlaygroundActivity,
+  tryPlaygroundConfirm, trySeesawAutoBoard,
 } from "./playground";
 import {
   clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles, triggerLasso,
@@ -480,10 +481,15 @@ function stepTick(
     };
   }
   if (state.playground?.active !== undefined && state.transition === null) {
-    const stepped = stepPlaygroundActivity(
-      world, area, solidArea(world, state, area), state, input,
-    );
-    if (stepped !== undefined) return { state: stepped, events: [] };
+    const solid = solidArea(world, state, area);
+    const stepped = stepPlaygroundActivity(world, area, solid, state, input);
+    if (stepped !== undefined) {
+      const hit = resolvePlaygroundStoryTrigger(
+        world, solid, state, stepped, input, (k) => storyHasKnot(world.story, k),
+      );
+      const next = hit === undefined ? stepped : openTalk(world, hit.state, input, hit.knot);
+      return { state: next, events: [] };
+    }
   }
   const activePuzzleLock =
     state.puzzleArea?.fluteWheel !== undefined || state.puzzleArea?.lasso?.kind === "swing";

@@ -7668,6 +7668,30 @@ every remaining dimension to ship-ready storybook craft:
   sandbox digging, and telescope vistas; add 3 spatial micro-puzzles along East
   Road (`lane`, `crossing`, `boardwalk`).
 
+### Phase 8: Final Polish Wave — First-Minutes Magic, Wayfinding & Ship Sign-Off (Owner-approved 2026-11-28)
+- **Track E27 (Living Storybook Title Screen & "New Discovery!" Tool Cards):**
+  Pure presentation ambient loop behind the Title Screen (gentle camera breath,
+  drifting petals, fluttering butterflies, Maddie breathing, keeping underlying
+  save state 100% frozen for exact Continue hashes) plus celebratory hand-inked
+  "New Discovery!" cards with adaptive Keyboard / Gamepad / iOS Touch controls
+  on first tool/system unlock (Lantern, Lasso, Flute, Cozy Dash, Charm Pins,
+  Dual Combos, Clubhouse Garden, Encore Shrine). Hash-safe, save-safe.
+- **Track E28 ("Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder):**
+  Pure world area-graph BFS (`src/core/wayfinder.ts`) + pure presentation
+  Golden Guiding Butterfly (`src/render/guiding-butterfly.ts`), toggleable in
+  Journal Options (default on): press `H` / `R3` / tap the paw-compass (or pet
+  Maddie) to release a shimmering butterfly fluttering gently toward the active
+  main-story exit or landmark with a cozy 1-line Maddie thought-bubble hint.
+  Zero GPS clutter, hash-safe.
+- **Track E29 (Post-Wave-3 Final Integration, Memory/Chunk Audit & Ship Sign-Off):**
+  Final end-to-end integration sweep once `E20` through `E28` merge: verify live
+  `cutscenes: true` + 3-Slot Save Bookmarks + Living Title -> Dawn Wakeup ->
+  Full Campaign -> Morning Epilogue -> Encore Shrine, audit `< 500 kB` chunks
+  (`index < 360 kB`) and Art Wave D iOS GPU texture memory, run full `just
+  check`, `just build`, `just e2e` (Chromium + WebKit), and live `just
+  ios-smoke`, and reconcile `spec.md`, `docs/plan.md`, and
+  `docs/review-queue.md`.
+
 ## Milestone 175: Tick-Resilient `battle-depth` & `lasso-jukebox` Repair (`kid-lasso-windup`) & Post-PR `#14` Baseline Sync **Status:** ✅ Completed (2026-11-27)
 - Completes tick-resilient replay discovery across the remaining hardcoded
   battle-replay specs (`battle-depth.spec.ts` & `lasso-jukebox.spec.ts`) via

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 256)
+Last updated: 2026-11-28 (Milestone 257)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5225,7 +5225,10 @@ trunks keep its two exits.
     `src/ui/battle-overlays.ts`):** when `sparkle >= 2` (or `3` for full party)
     outside Talk mode, matching party combos involving the active turn actor
     unlock inside `.battle-commands` (appended after `run`, spanning full width
-    on `< 1000 px` phone grids, styled with golden ribbon borders, `★2`/`★3`
+    on `< 1000 px` phone grids — which tighten to `gap: 5 px`, `min-height:
+    40 px`, and `bottom: calc(112px + var(--safe-bottom))` at `<= 500 px` height
+    so the 3-row stack + turn header stays clear of the top-right critter meter
+    — styled with golden ribbon borders, `★2`/`★3`
     star cost badges, and Art Wave B3 combo emblems):
     - *Fae + Maddie: Yarn-Ball Lullaby* (`combo:yarn-ball-lullaby`, `2` stars,
       ring check, single-target calm + `+1` leaf + `+1` `burstSoften` + pops 1

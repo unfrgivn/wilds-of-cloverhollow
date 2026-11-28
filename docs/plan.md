@@ -10866,6 +10866,26 @@ every remaining dimension to ship-ready storybook craft:
   `milestone-244`), `purity`, `lint`, `just build` (`index` `114.90 kB`,
   `core-engine` `298.22 kB`, every non-vendor chunk `< 390 kB`), and unflagged
   Chromium & WebKit e2e (`255/255` passed, `0` snapshot diffs).
+
+## Milestone 257: Phone 5-Button Dual-Combo Command Grid HUD-Clearance Fix (`src/ui/battle.css`) **Status:** ✅ Completed (2026-11-28)
+- Fixes a genuine phone (`874×402`) battle HUD overlap caught via `vision` on
+  `battle-together-ready-874` where the 5-button Dual-Combo + `Recover` command
+  stack collided with the top-right `.battle-calm` critter bar — zero
+  `src/core` changes, zero save-version bumps, and zero replay hash drift.
+- Scoped phone Dual-Combo layout fix (`src/ui/battle.css`):
+  - Added `@media (max-width: 999px) and (max-height: 500px)` rules scoped
+    strictly to `.battle-commands:has(.battle-command.is-combo)` (`bottom:
+    calc(112px + var(--safe-bottom))`, `gap: 5px`, `.battle-turn-header`
+    `padding: 2px 10px; font-size: 11px`, `.battle-command` `min-height: 40px`)
+    so the 3-row command stack + turn header sits cleanly clear of top-right
+    `LV N · <Critter>` while leaving desktop and 4-command phone turns pixel-identical.
+- Vision-audited baseline sync:
+  - Refreshed `battle-depth.spec.ts-snapshots/battle-together-ready-874-{chromium,webkit}-darwin.png`
+    verified via `vision`.
+- Evidence: `tests/unit/milestone-257.test.ts` and Chromium + WebKit
+  `battle-depth.spec.ts`.
+- Gates: `bun run typecheck`, `just unit tests/unit/milestone-257.test.ts`,
+  `bun run lint`, `just build`, and Chromium & WebKit `battle-depth.spec.ts`.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

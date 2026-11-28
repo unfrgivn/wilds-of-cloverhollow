@@ -40,7 +40,14 @@ import { areaConnectionErrors } from "../../src/content/area-checks";
 import { voiceForSpeaker } from "../../src/platform/voices";
 import { speakerAccent, speakerPortraitSource } from "../../src/ui/portraits";
 import { npcLivingPose } from "../../src/render/motion";
-import { evaluateOverworldEmotes } from "../../src/render/emotes";
+import {
+  collectNpcEmoteEntries,
+  evaluateOverworldEmotes,
+  resolveDialoguePartner,
+} from "../../src/render/emotes";
+import { isAdultNpc } from "../../src/render/npc-life";
+import { resolveCutsceneEmoteAnchor } from "../../src/render/cutscene-math";
+import { computeNpcChatterScreenAnchor } from "../../src/render/view-projections";
 import { clampChatterPosition } from "../../src/ui/npc-chatter";
 
 const { world } = loadContent();
@@ -2097,15 +2104,261 @@ describe("Living NPC Scale Calibration & Spatial Dispersion Polish (Milestone 15
       const entry = world.characters[id];
       expect(entry, `missing character ${id}`).toBeDefined();
       const scale = entry?.scale ?? 0.5;
-      expect(scale, `kid ${id} scale ${scale}`).toBeGreaterThanOrEqual(0.42);
+      expect(scale, `kid ${id} scale ${scale}`).toBeGreaterThanOrEqual(0.44);
       expect(scale, `kid ${id} scale ${scale}`).toBeLessThanOrEqual(0.47);
     }
     for (const id of livingAdults) {
       const entry = world.characters[id];
       expect(entry, `missing character ${id}`).toBeDefined();
       const scale = entry?.scale ?? 0.5;
-      expect(scale, `adult ${id} scale ${scale}`).toBeGreaterThanOrEqual(0.44);
-      expect(scale, `adult ${id} scale ${scale}`).toBeLessThanOrEqual(0.50);
+      expect(scale, `adult ${id} scale ${scale}`).toBeGreaterThanOrEqual(0.41);
+      expect(scale, `adult ${id} scale ${scale}`).toBeLessThanOrEqual(0.43);
     }
+  });
+});
+
+describe("Unified Adult/Kid World Scale & Head-Height Calibration", () => {
+  it("calibrates all 30 adult NPCs in [0.41, 0.43] and classifies each via isAdultNpc", () => {
+    const adultProfiles = Object.values(world.npcProfiles).filter((profile) => profile.adult);
+    expect(adultProfiles).toHaveLength(30);
+    for (const profile of adultProfiles) {
+      const entry = world.characters[profile.id];
+      expect(entry, `missing adult character ${profile.id}`).toBeDefined();
+      expect(entry?.scale, `adult ${profile.id} must declare explicit scale`).toBeDefined();
+      const scale = entry?.scale ?? 0;
+      expect(scale, `adult ${profile.id} scale ${scale}`).toBeGreaterThanOrEqual(0.41);
+      expect(scale, `adult ${profile.id} scale ${scale}`).toBeLessThanOrEqual(0.43);
+      expect(isAdultNpc(world, profile.id), `isAdultNpc(${profile.id})`).toBe(true);
+    }
+
+    // Fallback without npcProfiles still detects core adult NPCs despite scale < 0.49.
+    const worldWithoutProfiles = { ...world, npcProfiles: {} };
+    expect(isAdultNpc(worldWithoutProfiles, "mom")).toBe(true);
+    expect(isAdultNpc(worldWithoutProfiles, "buster")).toBe(true);
+    expect(isAdultNpc(worldWithoutProfiles, "milo")).toBe(false);
+    expect(isAdultNpc(worldWithoutProfiles, "oliver")).toBe(false);
+    expect(isAdultNpc(worldWithoutProfiles, "bus-stop")).toBe(false);
+    expect(isAdultNpc(worldWithoutProfiles, "fairy-mint")).toBe(false);
+  });
+
+  it("calibrates all 20 kid NPCs in [0.44, 0.47] while preserving canonical scales", () => {
+    const kids = [
+      "sue", "jordan", "milo", "milo-hoodie", "hooded-kid", "rosie", "toby",
+      "nora", "pippa", "sunny", "poppy", "wren", "maya",
+      "sammy", "gemma", "kai", "leo", "danny", "tuck", "theo",
+    ] as const;
+    expect(kids).toHaveLength(20);
+    for (const id of kids) {
+      const entry = world.characters[id];
+      expect(entry, `missing kid character ${id}`).toBeDefined();
+      expect(entry?.scale, `kid ${id} must declare explicit scale`).toBeDefined();
+      const scale = entry?.scale ?? 0;
+      expect(scale, `kid ${id} scale ${scale}`).toBeGreaterThanOrEqual(0.44);
+      expect(scale, `kid ${id} scale ${scale}`).toBeLessThanOrEqual(0.47);
+      expect(isAdultNpc(world, id), `isAdultNpc(${id})`).toBe(false);
+    }
+
+    // Fae/Sue/Jordan/pets/Oliver/fairies/bus-stop keep their canonical scales.
+    expect(world.party.sue?.scale).toBe(0.46);
+    expect(world.party.jordan?.scale).toBe(0.46);
+    expect(world.characters.sue?.scale).toBe(0.46);
+    expect(world.characters.jordan?.scale).toBe(0.46);
+    const defaultScaleIds = [
+      "oliver", "bus-stop", "fairy-lavender", "fairy-mint", "fairy-sky", "fairy-peach",
+    ];
+    for (const id of defaultScaleIds) {
+      expect(world.characters[id]?.scale, `${id} keeps default 0.50 scale`).toBeUndefined();
+    }
+    for (const petId of ["maddie", "pond-pup", "ribbon-bunny", "acorn-squirrel"]) {
+      expect(world.party[petId]?.scale ?? 0.5, `${petId} stays at 0.50`).toBe(0.5);
+    }
+  });
+
+  it("calibrates human overworld mini-boss heights in [132, 140] with battleHeight 280", () => {
+    const adultBosses: readonly [string, number][] = [
+      ["lifeguard", 132],
+      ["arcade-keeper", 134],
+      ["principal", 136],
+      ["lodge-keeper", 136],
+      ["taco-chef", 138],
+      ["art-teacher", 140],
+    ];
+    for (const [id, expectedHeight] of adultBosses) {
+      const critter = world.critters[id];
+      expect(critter, `missing critter ${id}`).toBeDefined();
+      expect(critter?.overworldHeight, `${id} overworldHeight`).toBe(expectedHeight);
+      expect(critter?.overworldHeight).toBeGreaterThanOrEqual(132);
+      expect(critter?.overworldHeight).toBeLessThanOrEqual(140);
+      expect(critter?.battleHeight, `${id} battleHeight`).toBe(280);
+    }
+    expect(world.critters["hooded-kid"]?.overworldHeight).toBe(130);
+    expect(world.critters["hooded-kid"]?.battleHeight).toBe(280);
+
+    // Plaza cutscene temp actors match Milo & hooded-kid's calibrated 0.46 scale.
+    const miloSteps = world.cutscenes["milo-plaza-raccoon"]?.steps ?? [];
+    const miloSpawn = miloSteps
+      .flatMap((entry) => (entry.type === "parallel" ? entry.steps : [entry]))
+      .find((entry) => entry.type === "spawnTempActor" && entry.id === "milo");
+    expect(miloSpawn).toMatchObject({ type: "spawnTempActor", id: "milo", scale: 0.46 });
+
+    const hoodSteps = world.cutscenes["plaza-hood-sighting"]?.steps ?? [];
+    const hoodSpawn = hoodSteps
+      .flatMap((entry) => (entry.type === "parallel" ? entry.steps : [entry]))
+      .find((entry) => entry.type === "spawnTempActor" && entry.id === "hooded-kid");
+    expect(hoodSpawn).toMatchObject({ type: "spawnTempActor", id: "hooded-kid", scale: 0.46 });
+  });
+
+  it("keeps adult and kid head-height anchors snug across chatter, emotes, and cutscenes", () => {
+    const plaza = world.areas.plaza;
+    if (plaza === undefined) throw new Error("plaza missing");
+    const base = makeState("plaza", "front-door");
+
+    // 1. Chatter anchors: adult 166u, kid 154u.
+    const adultChatter = computeNpcChatterScreenAnchor(
+      world,
+      base,
+      {
+        npcId: "flora",
+        speakerName: "Flora",
+        text: "Morning, Fae!",
+        tone: "warm",
+        adult: true,
+        emote: null,
+        progress: 0.5,
+        x: 500,
+        y: 400,
+        alpha: 1,
+      },
+      null,
+      { x: 0, y: 0 },
+      1280,
+      720,
+      1280,
+      720,
+    );
+    const kidChatter = computeNpcChatterScreenAnchor(
+      world,
+      base,
+      {
+        npcId: "sammy",
+        speakerName: "Sammy",
+        text: "Hi Fae!",
+        tone: "warm",
+        adult: false,
+        emote: null,
+        progress: 0.5,
+        x: 500,
+        y: 400,
+        alpha: 1,
+      },
+      null,
+      { x: 0, y: 0 },
+      1280,
+      720,
+      1280,
+      720,
+    );
+    expect(adultChatter?.y).toBe(400 - 166);
+    expect(kidChatter?.y).toBe(400 - 154);
+
+    // 2. Overworld NPC emote entries: adult 148u, kid 138u.
+    const lifeSnap = evaluateNpcLife(world, base, settledMemory);
+    const floraLife = lifeSnap.npcs.find((entry) => entry.id === "flora");
+    const sammyLife = lifeSnap.npcs.find((entry) => entry.id === "sammy");
+    if (floraLife === undefined || sammyLife === undefined) {
+      throw new Error("missing flora or sammy in plaza npc life snapshot");
+    }
+    const emoteEntries = collectNpcEmoteEntries(
+      world,
+      base,
+      plaza,
+      undefined,
+      1,
+      {
+        ...lifeSnap,
+        chatter: null,
+        npcs: [
+          { ...floraLife, emote: "wave" },
+          { ...sammyLife, emote: "sparkle" },
+        ],
+        party: [],
+      },
+      null,
+      false,
+      true,
+    );
+    expect(emoteEntries.find((entry) => entry.id === "flora")?.height).toBe(148);
+    expect(emoteEntries.find((entry) => entry.id === "sammy")?.height).toBe(138);
+
+    // 3. Dialogue partner heights: adult 148u, kid 138u.
+    const floraNpc = findNpc("plaza", "flora");
+    const sammyNpc = findNpc("plaza", "sammy");
+    const adultTalkState = startDialogue(world, base, floraNpc.knot);
+    const kidTalkState = startDialogue(world, base, sammyNpc.knot);
+    expect(resolveDialoguePartner(world, adultTalkState, plaza, [], true)?.height).toBe(148);
+    expect(resolveDialoguePartner(world, kidTalkState, plaza, [], true)?.height).toBe(138);
+
+    // 4. Cutscene emote anchors: adult NPC 168u, kid NPC 154u; temp actors scale 148u / 138u.
+    const cutsceneState: State = {
+      ...base,
+      cutscene: {
+        id: "test-anchors",
+        tick: 1,
+        stepIndex: 0,
+        progress: { kind: "idle" },
+        camera: null,
+        tempActors: [
+          {
+            id: "temp-adult",
+            sprite: "mom",
+            x: 300,
+            y: 500,
+            facing: "down",
+            scale: 0.5,
+            moving: false,
+            distance: 0,
+          },
+          {
+            id: "temp-kid",
+            sprite: "milo",
+            x: 400,
+            y: 500,
+            facing: "down",
+            scale: 0.5,
+            moving: false,
+            distance: 0,
+          },
+        ],
+        actorOverrides: {
+          "npc:flora": { x: 500, y: 500 },
+          "npc:sammy": { x: 600, y: 500 },
+        },
+        emotes: [],
+        effects: [],
+        propOverrides: {},
+        flags: {},
+        tickSfx: [],
+        cancelHoldTicks: 0,
+        dialogueWaiting: false,
+      },
+    };
+    const floraAnchor = resolveCutsceneEmoteAnchor(world, cutsceneState, "npc:flora", base.player);
+    const sammyAnchor = resolveCutsceneEmoteAnchor(world, cutsceneState, "npc:sammy", base.player);
+    const tempAdultAnchor = resolveCutsceneEmoteAnchor(
+      world,
+      cutsceneState,
+      "temp:temp-adult",
+      base.player,
+    );
+    const tempKidAnchor = resolveCutsceneEmoteAnchor(
+      world,
+      cutsceneState,
+      "temp:temp-kid",
+      base.player,
+    );
+    expect(floraAnchor).toEqual({ x: 500, y: 500 - 168 });
+    expect(sammyAnchor).toEqual({ x: 600, y: 500 - 154 });
+    expect(tempAdultAnchor).toEqual({ x: 300, y: 500 - (148 + 18) });
+    expect(tempKidAnchor).toEqual({ x: 400, y: 500 - (138 + 18) });
   });
 });

@@ -87,6 +87,8 @@ export function storyTagErrors(
   treatPrices: Record<string, number> = {},
   basketPrices?: Record<string, number>,
   seedPrices?: Record<string, number>,
+  badgePrices: Record<string, number> = {},
+  badgeIds: ReadonlySet<string> = new Set(),
 ): string[] {
   return tags.flatMap((tag) => {
     if (tag.startsWith("grade:"))
@@ -135,6 +137,12 @@ export function storyTagErrors(
       return price !== undefined && price === Number(match[2])
         ? [] : [`invalid buy-seed tag "${tag}" (not a seed at its price)`];
     }
+    if (tag.startsWith("buy-badge:")) {
+      const match = /^buy-badge:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
+      const price = match === null ? undefined : badgePrices[match[1] ?? ""];
+      return price !== undefined && price === Number(match?.[2])
+        ? [] : [`invalid buy-badge tag "${tag}" (not a shop badge at its price)`];
+    }
     if (tag.startsWith("gift:")) {
       if (/^gift:\s*(snack|coins)\s+[1-9]\d*$/.test(tag)) return [];
       const treatMatch = /^gift:\s*treat\s+([a-z][a-z0-9-]*)\s+([1-9]\d*)$/.exec(tag);
@@ -144,6 +152,8 @@ export function storyTagErrors(
         seedMatch !== null &&
         (seedPrices === undefined || seedPrices[seedMatch[1] ?? ""] !== undefined);
       if (validSeed) return [];
+      const badgeMatch = /^gift:\s*badge\s+([a-z][a-z0-9-]*)$/.exec(tag);
+      if (badgeMatch !== null && badgeIds.has(badgeMatch[1] ?? "")) return [];
       return [`invalid gift tag "${tag}"`];
     }
     if (tag.startsWith("feed:"))

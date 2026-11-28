@@ -40,7 +40,7 @@ describe("save format", () => {
     // no lantern, version 3 no coins, and version 4 a critter of each kind
     // (no recurring critters); all start fresh, as does a version from the
     // future.
-    for (const version of [1, 2, 3, 4, 11])
+    for (const version of [1, 2, 3, 4, 12])
       expect(parseSave(JSON.stringify({ version, state: fresh }), fresh)).toBeNull();
     expect(parseSave("not json", fresh)).toBeNull();
     expect(parseSave(JSON.stringify({ version: 5, state: { tick: 1 } }), fresh)).toBeNull();
@@ -94,10 +94,30 @@ describe("save format", () => {
     expect(restored?.wild).toEqual([{ ...out, notice: 0 }]);
   });
 
-  it("round trips version 10 and refuses an active arcade game", () => {
+  it("round trips version 11, upgrades v10, and refuses an active arcade game", () => {
     expect(parseSave(serializeSave(fresh), fresh)).toEqual(fresh);
-    const rich: State = { ...fresh, tickets: 12, prizes: ["pinwheel"] };
+    const v10 = JSON.stringify({ version: 10, state: fresh });
+    expect(parseSave(v10, fresh)).toEqual(fresh);
+    const rich: State = {
+      ...fresh,
+      tickets: 12,
+      prizes: ["pinwheel"],
+      badges: ["steady-star", "swift-sneakers"],
+      equippedBadges: ["steady-star"],
+    };
     expect(parseSave(serializeSave(rich), fresh)).toEqual(rich);
+    expect(parseSave(JSON.stringify({
+      version: 11,
+      state: { ...fresh, equippedBadges: ["steady-star"] },
+    }), fresh)).toBeNull();
+    expect(parseSave(JSON.stringify({
+      version: 11,
+      state: { ...fresh, badges: ["steady-star", "steady-star"] },
+    }), fresh)).toBeNull();
+    expect(parseSave(JSON.stringify({
+      version: 11,
+      state: { ...fresh, badges: ["BAD_ID!"] },
+    }), fresh)).toBeNull();
     const active: State = { ...fresh, arcade: {
       game: "claw", phase: "sliding", phaseTicks: 1, x: 64, z: 40,
       target: null, outcome: null, message: "", revealed: 0,

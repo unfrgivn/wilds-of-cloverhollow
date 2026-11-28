@@ -486,7 +486,7 @@ describe("Track E18A: Cozy Replay Shrine / Boss Encore", () => {
       ),
     };
     const json = serializeSave(withEncore);
-    expect(JSON.parse(json).version).toBe(10);
+    expect(JSON.parse(json).version).toBe(11);
     const restored = parseSave(json, fresh);
     expect(restored).not.toBeNull();
     expect(stableHash(restored)).toBe(stableHash(withEncore));

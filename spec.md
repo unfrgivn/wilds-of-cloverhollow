@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 246)
+Last updated: 2026-11-28 (Milestone 247)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4544,8 +4544,50 @@ trunks keep its two exits.
   inline SVG coiled-lasso-with-star icon, `"Lasso"` or `"Pop Bubble!"` during
   an unpopped wind-up, and `R` key badge hidden on touch while available),
   `.battle-soften-pill` (`Softened` badge while Acorn Squirrel's burst soften
-  is active), and `.battle-steady-pill` (`✦ Steady` cream badge while
-  `lassoSteady` is active). The action keycap badges on `.battle-together-btn`,
+  is active), `.battle-steady-pill` (`✦ Steady` cream badge while
+  `lassoSteady` is active), and `.battle-status-row.is-party` (party cozy status
+  pills `Bubbled` and `Giddy`, centered cleanly beside the action pills and
+  hidden when empty). Directly beneath the top-right `.battle-calm` meter sits
+  `.battle-status-row.is-critter` (critter cozy status pills `Sleepy`,
+  `Tangled`, and `Distracted`, right-aligned and hidden when empty, each a
+  pastel die-cut `.battle-status-pill` with a zero-`<text>` inline SVG emblem
+  from `statusIconMarkup` in `src/ui/battle-overlays.ts`, `>= 7:1` dark-ink
+  contrast, and remaining turn count `<n>t`, Milestone 247 / Elevation Track
+  E6).
+- **Overworld Tool First-Strikes & Cozy Battle Statuses** (`src/core/encounter.ts`,
+  `src/core/statuses.ts`, `src/core/sim.ts`, `src/core/battle.ts`,
+  `src/ui/battle-overlays.ts`, `src/ui/battle-popups.ts`, Milestone 247 / Track
+  E6):
+  - When free in the overworld and no Track E5 spatial puzzle consumes the tool
+    press, swinging the Rainbow Lasso (`R` / `LB`, `FIRST_STRIKE_RANGE.lasso = 190`),
+    flashing the Blacklight Lantern ON (`L` / `X`, `FIRST_STRIKE_RANGE.lantern = 175`),
+    or playing the Flute (`F` / `RB`, `FIRST_STRIKE_RANGE.flute = 230`) near a
+    roaming chaos critter (`state.wild`, `mood === "chaos"`, `cooldownTicks === 0`)
+    triggers a deterministic **Tool First-Strike** (`battle.firstStrike`),
+    emitting the matching tool cue (`lasso-twirl`, `lantern-on`, `flute`) beside
+    `battle-start` and spawning a warm die-cut First-Strike pop-in callout:
+    - *Lasso First-Strike*: opens with `+15` Calm (`+25` for old friends) and
+      critter **Tangled** (`2` turns, or `3` turns with *Lasso Loop*).
+    - *Lantern First-Strike*: opens with `+10` Calm, feelings immediately
+      peeked (`lanternPeek: true`), and critter **Distracted** (`2` turns).
+    - *Flute First-Strike*: opens with `+25` Calm and critter **Sleepy** (`2`
+      turns), or calms `oldFriend` critters playfully from afar straight into
+      `"soothed"` with full calm and reward payout.
+  - Five cozy non-violent Storybook battle statuses (`BattleStatusId` in
+    `src/core/statuses.ts`, omitted from `battle.statuses` when empty,
+    decaying deterministically by 1 turn in `nextTurn`):
+    - `sleepy` (critter): reduces incoming chaos burst leaf loss by `1` (min `0`).
+    - `tangled` (critter): skips the next non-wind-up burst into a cozy
+      `"fizzle"` while `turns >= 2`; prevents `big` burst upgrades and widens
+      defense check timing windows by `+20%` (`TANGLED_DEFENSE_WINDOW_BONUS`)
+      while active.
+    - `bubbled` (party): cozy bubble shield absorbing `1` leaf of chaos burst
+      damage (popping on absorb; applied by *Bubble Charm* or Sue's `Cast`).
+    - `giddy` (party): doubles `feelingBonus` on feeling matches and popped
+      wind-up bubbles for `2` turns.
+    - `distracted` (critter): widens GREAT/GOOD timing windows by `+20%`
+      (`DISTRACTED_WINDOW_BONUS = 0.2`) across all 11 battle check kinds via
+      pure `widenCheckSpec`. The action keycap badges on `.battle-together-btn`,
   `.battle-lasso-btn`, and `.battle-flute-btn` (plus the `.battle-calm` field
   guide tooltip) adapt dynamically between keyboard (`X`, `R`, `F`, `I`) and
   gamepad (`B`, `LB`, `RB`, `View`) glyphs via `battleActionKeys(mode)` in
@@ -6373,6 +6415,33 @@ trunks keep its two exits.
       onto `[data-prize="pup-plush"]`), falling back to the saved trigger
       element if still connected and visible. `.journal-treasures-card`
       similarly saves and restores focus to its trigger button on dismissal.
+  - **Backpack Charm Pins & Pin Point (PP) Budget** (`content/badges.json`,
+    `src/core/badges.ts`, `src/content/badge-parsers.ts`,
+    `src/ui/journal-badges.{ts,css}`, `public/assets/badges/badges.{webp,json}`,
+    `art/recipes/charm-pins.json`, Milestone 247 / Elevation Track E6, Art Wave
+    B2):
+    - Fourteen unique hand-inked watercolor die-cut Charm Pins (`steady-star`,
+      `lucky-clover`, `swift-sneakers`, `cozy-apron`, `bubble-charm`,
+      `feelings-glasses`, `counter-bell`, `sparkle-magnet`, `buddy-beat`,
+      `treat-saver`, `lasso-loop`, `lullaby-bell`, `encore-ribbon`,
+      `friendship-ribbon`) packed into a `1024x1024` alpha-WebP atlas
+      (`172.5 KB`, `q92`, PSNR `43.31 dB`).
+    - Level-scaled **Pin Point (PP)** budget (`maxPinPoints(level)` = base `4`
+      PP, `+1` PP every `2` levels, capped at `10` PP at Lv `13+`), enforced
+      purely by `canEquipBadge` / `equipBadge` / `unequipBadge` / `toggleBadge`
+      with `ownedBadgeIds` unifying explicit purchases/gifts (`state.badges`)
+      and starter/mini-boss/tool/Clubhouse unlocks without mutating unequipped
+      replays. `# buy-badge: <id> <price>` and `# gift: badge <id>` story tags
+      are supported in `applyItemTags` and validated in `storyTagErrors`.
+    - Surfaced in the Journal via a two-column **BACKPACK CHARM PINS** dialog
+      (`src/ui/journal-badges.{ts,css}`, opened from `.journal-pins-banner`
+      below `PRIZES`/`KEEPSAKES` on `NOTES`, `.journal-pins-treasures-btn` in
+      `FIELD TREASURES`, or `KeyB` while the Journal is open, keeping the 3
+      right-edge bookmark tabs `NOTES`/`MAP`/`OPTIONS` and existing Journal
+      baselines untouched) showing PP pips, equipped pin chips, active bonuses,
+      `All`/`Owned`/`Shop` filters, die-cut WebP icons, `Equip`/`Equipped ✓`
+      toggles, and `Buy · Nc` shop purchases with full WCAG focus management,
+      `>= 44 px` touch targets, Reduced Motion parity, and Safari tap hygiene.
   - **Completion Ribbons & MAP Footer Pills**: `STICKERS` and `PRIZES` headings
     also show the golden `★ Complete!` ribbon once every entry in their shelf is
     owned. The MAP footer dynamically attaches `Fish N/6` and `Keepsakes N/13`
@@ -6382,13 +6451,15 @@ trunks keep its two exits.
 - One slot, key `cloverhollow-save`, stored with `@capacitor/preferences`:
   UserDefaults on iOS (which iOS doesn't clear the way it can clear web
   storage) and localStorage in the browser.
-- Format: `{ version: 10, state }`, the whole core state, including the
-  serialized Ink state (story variables and choices), the party, stickers,
-  the set pieces' moods, this visit's recurring critters, the calm counts,
-  the lantern, coins and snacks, optional specialty `treats` (omitted when
-  empty so saves without treats remain bit-identical at version 10; validated
-  when present as a record of valid treat ids with integer counts `1..99`), the
-  PRNG, the tick, arcade state, prizes,
+- Format: `{ version: 11, state }` (Milestone 247 / Track E6 Save v11 lock),
+  the whole core state, including the serialized Ink state (story variables and
+  choices), the party, stickers, the set pieces' moods, this visit's recurring
+  critters, the calm counts, the lantern, coins and snacks, optional specialty
+  `treats` (omitted when empty; validated when present as a record of valid
+  treat ids with integer counts `1..99`), optional `badges` and
+  `equippedBadges` (omitted when empty so unequipped saves & replays stay
+  bit-identical; validated as unique kebab-case IDs with `equippedBadges` a
+  strict subset of `badges`), the PRNG, the tick, arcade state, prizes,
   XP and the party's XP are included. Version 1 (Maddie in `maddie` and
   `trail`), version 2 (no lantern), version 3 (no coins or snacks), and
   version 4 (one critter of each kind, no recurring critters) are refused and
@@ -6399,10 +6470,14 @@ trunks keep its two exits.
   starts it: version 5 `arcade: null`, `prizes: []`, `tickets: 0`, and
   `calms: {}`; version 6 `tickets: 0` and `calms: {}` (Milestone 45); version
   7 `calms: {}` (counted from then on); version 8 `finale: null` (Milestone
-  56). Version 9 upgrades calm counts to XP using the current critter table and
-  starts friends at Fae's resulting level. Before version 8 every recurring
-  critter gains `notice: 0` (Milestone 51). Version 4 and older, a version
-  from the future, and any mid-game save are refused.
+  56); version 9 upgrades calm counts to XP using the current critter table and
+  starts friends at Fae's resulting level; version 10 upgrades seamlessly to
+  version 11 (`upgrades[10] = {}`, preserving all optional fields including
+  `treats`, `caughtFish`, `cutscenesSeen`, `puzzles`, `encore`, `decor`,
+  `garden`, `toolTiers`, and `seedPouch` with optional `badges`/`equippedBadges`
+  omitted). Before version 8 every recurring critter gains `notice: 0`
+  (Milestone 51). Version 4 and older, a version from the future (`>= 12`), and
+  any mid-game save are refused.
 - `parseSave(json, template)` accepts only a state with the template's exact
   shape (a fresh game state: every key, the same primitive types, all the way
   down; null slots may hold null or an object; every element of an array

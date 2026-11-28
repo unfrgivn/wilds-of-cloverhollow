@@ -1,12 +1,10 @@
 import type { AtlasImage } from "./atlas";
+import type { JournalBadgesRenderView } from "./journal-badges";
 import type { JukeboxMeta } from "./journal-options";
 import type { JournalEncoreSummary } from "../core/encore";
 import type { HeartToHeartSummary } from "../core/heart-to-hearts";
 import type {
-  CritterFieldNote,
-  JournalKeepsake,
-  KeepsakeId,
-  StarGemEntry,
+  CritterFieldNote, JournalKeepsake, KeepsakeId, StarGemEntry,
 } from "../core/journal";
 import type { StoryChronicleSummary } from "../core/story-chronicle";
 import type { TreasuresSummary } from "../core/treasures";
@@ -72,6 +70,7 @@ export type JournalFieldNoteSource = {
   arcadeRecords?: { taco?: number };
   nowPlaying?: string;
   jukebox?: JukeboxMeta;
+  badges?: JournalBadgesRenderView;
 };
 
 export type FieldNoteData = {

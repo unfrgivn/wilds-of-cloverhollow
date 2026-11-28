@@ -121,7 +121,12 @@ export function soundCues(
     cues.push(`footstep-${surfaceAt(map, next.player)}`);
   }
 
-  if (previous.battle === null && next.battle !== null) cues.push("battle-start");
+  if (previous.battle === null && next.battle !== null) {
+    if (next.battle.firstStrike === "lasso") cues.push("lasso-twirl");
+    else if (next.battle.firstStrike === "lantern") cues.push("lantern-on");
+    else if (next.battle.firstStrike === "flute") cues.push("flute");
+    cues.push("battle-start");
+  }
   if (previous.battle !== null && next.battle === null) {
     if (previous.battle.phase === "reward") cues.push("battle-win");
     else if (previous.battle.phase === "run") cues.push("battle-run");

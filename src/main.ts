@@ -181,7 +181,7 @@ async function boot(): Promise<void> {
   };
   battleHud.onPeekStepTarget((delta) => { stepBattleTarget(delta); invalidate(); });
   const viewOpts = { debugLabel: qaEnabled, renderer: app.renderer, onAssetReady: invalidate };
-  const view = new GameView(content.world, viewOpts);
+  const view = new GameView(content.world, viewOpts); app.stage.addChild(view.root);
   const navFollower = createNavPathFollower(content.world);
   const syncNpcChatter = createNpcChatterSync(
     content.world, uiRoot, view.npcChatterScreen.bind(view), sound.playAmbientChatter,
@@ -192,13 +192,12 @@ async function boot(): Promise<void> {
   const ribbonSync = createRibbonCelebrationSync(content.world, uiRoot, () => {
     sound.playEffect("ribbon-earned"); haptics.trigger("celebrate");
   });
-  app.stage.addChild(view.root);
   const initialFixture = content.fixtures["new-game"];
   if (initialFixture === undefined) throw new Error("Missing new-game fixture");
   const fresh = createState(content.world, initialFixture);
   const saveStore = createSaveStore(saveKey);
-  let photoMode = false; let qa: QaSession | null = null;
-  let titleMode: TitleMode | null = null; let encoreShrine: EncoreShrineSession | null = null;
+  let photoMode = false; let qa: QaSession | null = null; let titleMode: TitleMode | null = null;
+  let encoreShrine: EncoreShrineSession | null = null;
   const saveSession = createSaveSession({
     store: saveStore, world: content.world, fresh, getState: () => state,
     isDocumentHidden: () => document.hidden, isPaused: () => paused,
@@ -392,6 +391,7 @@ async function boot(): Promise<void> {
       rewardSticker, battleHud, credits, hudHints, photoToast,
     },
     sound, gameSettings, getState: () => state,
+    applyBadgeState: (next) => { state = next; previousState = next; saveSession.markDirty(); },
     getJukeboxTrack: () => jukeboxTrack, setJukeboxTrack: (track) => { jukeboxTrack = track; },
     isTitleOrQaOpen: () => titleMode !== null || (qa?.isMenuOpen() ?? false),
     canPhotoMode: () => canPhotoMode(overlayContext()), setPhotoMode: (on) => setPhotoMode(on),

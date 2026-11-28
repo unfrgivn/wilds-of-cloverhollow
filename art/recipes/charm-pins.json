@@ -1,0 +1,50 @@
+{
+  "asset": "charm-pins",
+  "date": "2026-11-27",
+  "summary": "Art Wave B2 — 14 hand-inked watercolor die-cut Backpack Charm Pin icons packed into a lean 1024x1024 alpha-WebP atlas (`public/assets/badges/badges.webp`, 172.5 KB, q92, alpha_q 100, PSNR 43.31 dB).",
+  "model": "gemini-3-pro-image-preview",
+  "calls": 2,
+  "rejectedCalls": 0,
+  "references": [
+    "docs/art/concepts/collectibles/sticker_collectibles.png",
+    "docs/art/concepts/collectibles/collectibles_candy_gems.png"
+  ],
+  "selectedRawSources": [
+    "art/source/badges/sheet-a-raw.png",
+    "art/source/badges/sheet-b-raw.png"
+  ],
+  "prompts": {
+    "sheetA": "4x2 grid of 8 isolated hand-painted watercolor-and-ink collectible enamel backpack charm pin icons on pure flat magenta #FF00FF (zero pink/magenta/purple inside pins, thin warm sepia-brown #5B3530 ink contours, white die-cut sticker border, zero text/gridlines/shadows): lucky-clover, steady-star, counter-bell, bubble-charm, sparkle-magnet, swift-sneakers, treat-saver, buddy-beat.",
+    "sheetB": "3x2 grid of 6 isolated hand-painted watercolor-and-ink collectible enamel backpack charm pin icons on pure flat green #00FF00 (zero green/teal inside pins, thin warm sepia-brown #5B3530 ink contours, white die-cut sticker border, zero text/gridlines/shadows): encore-ribbon, cozy-apron, lullaby-bell, lasso-loop, feelings-glasses, friendship-ribbon."
+  },
+  "processing": [
+    "Run `bun tools/art/build-badges.ts` to crop each grid cell from art/source/badges/sheet-{a,b}-raw.png.",
+    "Key Sheet A with tools/art/key-alpha.ts (--key #FF00FF --fuzz 28% --holes --despill none) and Sheet B (--key #00FF00 --fuzz 28% --holes --despill none, clearing narrow anti-aliased bright-green keyhole slivers), followed by edge-band-only tools/art/despill-edge.ts (--band 6).",
+    "Trim, fit uniformly inside 224x224, center on 256x256 transparent canvas; verify 0 non-zero alpha pixels in 4px outer border and 0 leftover chroma-key spill pixels across all 14 icons.",
+    "Pack into 4x4 (1024x1024) atlas, encode with cwebp -q 92 -alpha_q 100 -m 6 (verified PSNR 43.31 dB >= 42 dB), emit Pixi spritesheet JSON public/assets/badges/badges.json, and render 1360px cream/dark JPEG review sheets."
+  ],
+  "outputs": [
+    "public/assets/badges/badges.webp",
+    "public/assets/badges/badges.json"
+  ],
+  "frames": [
+    "lucky-clover",
+    "steady-star",
+    "counter-bell",
+    "bubble-charm",
+    "sparkle-magnet",
+    "swift-sneakers",
+    "treat-saver",
+    "buddy-beat",
+    "encore-ribbon",
+    "cozy-apron",
+    "lullaby-bell",
+    "lasso-loop",
+    "feelings-glasses",
+    "friendship-ribbon"
+  ],
+  "review": [
+    "art/review/charm-pins-cream.jpg",
+    "art/review/charm-pins-dark.jpg"
+  ]
+}

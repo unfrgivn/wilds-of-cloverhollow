@@ -7499,10 +7499,16 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   retrofitted signature areas (`gym`, `trail`, `cavern`, `woods`, `pass`,
   `island`, `mist`), preserving Save `v10` and all 74 existing sim hashes.
 - **Track E6 (Overworld First-Strikes, Cozy Statuses & Backpack Charm Pins, Art Wave B, Save v11 Lock):**
-  Lasso/Lantern/Flute overworld first-strikes; cozy battle statuses (`Sleepy`,
-  `Tangled`, `Bubbled`, `Giddy`, `Distracted`); 14 equippable watercolor Charm
-  Pins (`content/badges.json`) with Pin Point (PP) budget in Journal; single
-  consolidated `SaveData.version = 11` migration with clean `upgrades[10]`.
+  ✅ Completed (Milestone 247, 2026-11-28) — Lasso/Lantern/Flute overworld
+  first-strikes (including calming `oldFriend` critters playfully from afar with
+  the Flute); 5 cozy Storybook battle statuses (`Sleepy`, `Tangled`, `Bubbled`,
+  `Giddy`, `Distracted`) with deterministic turn-decay, all-11-check timing
+  widening, die-cut status pill badges, and pop-in callouts; 14 equippable
+  hand-inked watercolor Charm Pins (`content/badges.json`, Art Wave B2
+  `public/assets/badges/badges.{webp,json}`, `172.5 KB`, PSNR `43.31 dB`) with
+  level-scaled Pin Point (PP) budget (`4..10 PP`) in Fae's Journal
+  (`src/ui/journal-badges.{ts,css}`); and consolidated `SaveData.version = 11`
+  migration (`upgrades[10] = {}`, zero QA save or recorded sim hash drift).
 - **Track E7 (Multi-Critter Formations, Multi-Phase Boss AI, Dual Combos & New Checks, Art Wave B):**
   ✅ Completed (Milestone 196, 2026-11-28) — 1-to-3 critter biome formations
   with targeting, splash/ricochet/Flute Chorus AoE, telegraphed enemy intent
@@ -10272,6 +10278,7 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   `art/review/e8-workbench-upgrades-1280.jpg`, `art/review/e8-workbench-phone-874.jpg`)
   plus `vision`-audited Clubhouse & Kitchen visual baselines.
 
+<<<<<<< HEAD
 ## Milestone 244: Live iPhone 17 Area-Banner / Touch-QA Collision Fix (`data-banner="open"`) + Complete `< 600`-Line `src/render/` & `src/ui/` Restoration (`src/render/overworld-emotes.ts`) (Elevation Track E19Y) **Status:** ✅ Completed (2026-11-28)
 - Live iPhone 17 Area-Banner / `.qa-touch-trigger` Collision Fix
   (`src/ui/area-banner.ts`, `src/ui/qa.css`):
@@ -10379,6 +10386,66 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   checks green), and Chromium & WebKit e2e tests (`milestone-246`,
   `milestone-245`, `e8-garden-workbench`, `milestone-203`, `milestone-198`,
   `milestone-244`).
+
+## Milestone 247: Overworld First-Strikes, Cozy Battle Statuses & Backpack Charm Pins (Elevation Track E6, Art Wave B2, Save v11 Lock) **Status:** ✅ Completed (2026-11-28)
+- Brings *Paper Mario*-inspired buildcrafting, overworld tool initiative, and
+  cozy Storybook battle statuses to Cloverhollow with zero hash drift across all
+  existing recorded sims and all 23 QA save packs:
+  - **Overworld Tool First-Strikes (`src/core/encounter.ts`, `src/core/sim.ts`,
+    `src/core/sound.ts`):** When no Track E5 spatial puzzle consumes the press,
+    using the Rainbow Lasso (`190u`), Blacklight Lantern (`175u`), or Harmony
+    Flute (`230u`) near a roaming chaos critter opens battle with a Tool
+    First-Strike: Lasso opens **Tangled** (`2` turns, `3` with *Lasso Loop*,
+    first burst skipped into cozy fizzle) + `+15` calm; Lantern opens
+    **Distracted** (`2` turns) + immediate feelings peek (`lanternPeek: true`) +
+    `+10` calm; Flute opens **Sleepy** (`2` turns) + `+25` calm, or calms
+    `oldFriend` critters playfully from afar straight into `"soothed"`.
+  - **Cozy Battle Statuses (`src/core/statuses.ts`, `src/core/battle.ts`,
+    `src/core/battle-view.ts`, `src/core/battle-assists.ts`,
+    `src/ui/battle-overlays.ts`, `src/ui/battle.ts`, `src/ui/battle-popups.ts`):**
+    Pure non-violent statuses (`sleepy`, `tangled`, `bubbled`, `giddy`,
+    `distracted`) with deterministic turn-decay in `nextTurn`, safe check-window
+    widening (`widenCheckSpec` across all 11 battle check kinds), die-cut
+    watercolor status pills (`.battle-status-row.is-party` / `.is-critter`,
+    zero-`<text>` inline SVGs, hidden when empty so existing battle baselines
+    stay pixel-identical), and warm First-Strike & status pop-in callouts.
+  - **14 Backpack Charm Pins & PP Budget (`content/badges.json`,
+    `src/core/badges.ts`, `src/content/badge-parsers.ts`,
+    `src/ui/journal-badges.{ts,css}`, `src/ui/journal-field-note.ts`,
+    `src/ui/journal.ts`, `src/ui/journal-nav.ts`,
+    `src/shell/{assets,asset-touch,view-models,shell-bindings}.ts`):**
+    14 equippable pins (*Steady Star*, *Lucky Clover*, *Swift Sneakers*, *Cozy
+    Apron*, *Bubble Charm*, *Feelings Glasses*, *Counter Bell*, *Sparkle
+    Magnet*, *Buddy Beat*, *Treat Saver*, *Lasso Loop*, *Lullaby Bell*, *Encore
+    Ribbon*, *Friendship Ribbon*) wired across starter Journal, mini-boss drops,
+    tool/Clubhouse chests, and coin-purchasable shop pins, governed by a
+    level-scaled Pin Point budget (`maxPinPoints`: base `4 PP`, `+1 PP` every
+    `2` levels, cap `10 PP`), surfaced in a two-column `BACKPACK CHARM PINS`
+    dialog (`.journal-pins-banner`, `.journal-pins-treasures-btn`, and `KeyB`)
+    preserving the 3 right-edge Journal tabs and existing Journal baselines.
+  - **Art Wave B2 (`art/recipes/charm-pins.json`, `tools/art/build-badges.ts`,
+    `public/assets/badges/badges.{webp,json}`):** 14 hand-inked watercolor
+    die-cut pin icons generated in 2 Gemini calls (0 rejected), split across
+    magenta-keyed and green-keyed palette sheets, keyed & edge-band despilled to
+    0 border violations and 0 chroma spill pixels, packed into a `1024×1024`
+    alpha-WebP atlas (`172.5 KB`, `q92`, PSNR `43.31 dB`), verified via `vision`
+    in `art/review/charm-pins-{cream,dark}.jpg`.
+  - **Save v11 Lock (`src/core/save.ts`, `content/qa/saves/*.json`):** Bumped
+    `SaveData.version` to `11` with seamless `upgrades[10] = {}` preserving all
+    existing v5–v10 saves and optional fields (`treats`, `caughtFish`,
+    `cutscenesSeen`, `puzzles`, `encore`, `decor`, `garden`, `toolTiers`,
+    `seedPouch`) alongside validated optional `badges` and `equippedBadges`
+    (`equippedBadges ⊆ badges`, omitted when empty), regenerating all 23 QA
+    saves with zero hash changes.
+- **Evidence:** `tests/unit/e6-badges-statuses.test.ts` (22 core + sim tests),
+  `tests/unit/e6-badges-ui.test.ts` (5 UI projection/popup/SVG tests), updated
+  `tests/unit/save.test.ts`, real-input Playwright e2e
+  `tests/e2e/e6-badges-statuses.spec.ts` (`@smoke` Chromium + WebKit), and
+  `vision`-audited review captures `art/review/charm-pins-{cream,dark}.jpg`,
+  `art/review/e6-journal-pins-{1280,874}.jpg`, and
+  `art/review/e6-battle-statuses-{1280,874}.jpg`.
+- **Gates:** `just check`, `just build` (all non-vendor production chunks
+  `< 500 kB`, zero hook leaks), and Chromium & WebKit Playwright e2e suites.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -52,6 +52,7 @@ import { createSkee, type SkeeInfo } from "../ui/skee";
 import { createTaco, type TacoInfo } from "../ui/taco";
 import {
   areaMediaAtlases,
+  BADGES_ATLAS,
   BATTLE_CHECKS_V2_ATLAS,
   battlePortraitAtlases,
   COMET_ATLAS,
@@ -65,6 +66,7 @@ import {
 
 export {
   areaMediaAtlases,
+  BADGES_ATLAS,
   BATTLE_CHECKS_V2_ATLAS,
   battlePortraitAtlases,
   bindBattleCheckTouch,
@@ -134,6 +136,7 @@ export type ShellAssets = {
   prizeArt: (frameName: string) => AtlasImage | null;
   speakerPortrait: (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
   fishArt: (frameName: string) => AtlasImage | null;
+  badgeArt: (frameName: string) => AtlasImage | null;
   toyArt: (frameName: string) => AtlasImage | null;
   checkV2Art: (frameName: string) => AtlasImage | null;
   seedCoreSheets: () => void;
@@ -289,6 +292,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     atlasFrame(world.arcade.atlas, frameName);
 
   const fishArt = (frameName: string): AtlasImage | null => atlasFrame(FISH_ATLAS, frameName);
+  const badgeArt = (frameName: string): AtlasImage | null => atlasFrame(BADGES_ATLAS, frameName);
 
   const toyArt = (frameName: string): AtlasImage | null => {
     const atlas = world.battle.toyAtlas;
@@ -336,6 +340,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       ensureAtlasMeta(PORTRAITS_ATLAS),
       ensureAtlasMeta(world.arcade.atlas),
       ensureAtlasMeta(BATTLE_CHECKS_V2_ATLAS),
+      ensureAtlasMeta(BADGES_ATLAS),
       ...critterJsonFiles.map((file) => ensureAtlasMeta(file)),
     ]);
   };
@@ -459,7 +464,10 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   };
 
   const warmJournalAssets = async (snapshot: State): Promise<void> => {
-    await Promise.all(ownedJournalAtlases(world, snapshot).map((atlas) => decodeAtlasImage(atlas)));
+    await Promise.all([
+      ...ownedJournalAtlases(world, snapshot).map((atlas) => decodeAtlasImage(atlas)),
+      decodeAtlasImage(BADGES_ATLAS),
+    ]);
   };
 
   const warmJournalOnRender = (
@@ -568,7 +576,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
 
   return {
     loadMapCentres, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
-    stickerArt, prizeArt, speakerPortrait, fishArt, toyArt, checkV2Art, seedCoreSheets,
+    stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art, seedCoreSheets,
     cacheAreaNpcPortraits, preloadCoreAtlasMeta, warmBootBattleAtlases,
     ensureClawOverlay, ensureSkeeOverlay, ensureMoleOverlay, ensureCometOverlay,
     ensureArcadeOverlay, ensureCookOverlay, ensureFishOverlay, ensureTacoOverlay,

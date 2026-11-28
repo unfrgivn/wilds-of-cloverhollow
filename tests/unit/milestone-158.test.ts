@@ -111,6 +111,9 @@ function makeBattleView(battle: Battle, overrides: Partial<BattleView> = {}): Ba
     lassoAssist: null,
     lassoSteady: false,
     treatTray: null,
+    firstStrike: null,
+    statuses: [],
+    activeBadges: [],
     ...overrides,
   };
 }

@@ -7512,10 +7512,15 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
 
 ### Phase 3: Clubhouse Inventor Hub & Meaningful Economy
 - **Track E8 (Clubhouse Magical Garden & Fae's Inventor Workbench, Art Wave B):**
-  Deterministic `src/core/garden.ts` (4 biome seeds growing by battles calmed /
-  chapters progressed, zero `Date` timers) + custom magical snacks; Inventor
-  Workbench crafting Charm Pins and Tier 2/3 upgrades for Lantern, Lasso, and
-  Flute.
+  ✅ Completed (Milestone 243, 2026-11-28) — Pure deterministic `src/core/garden.ts`
+  and `content/garden.json` (4 biome seeds growing strictly by battles calmed,
+  chapters progressed, and one-per-cycle watering with zero `Date` timers), 4
+  Magical Crafted Snacks restoring full leaves + high Calm + battle Sparkle,
+  Fae's Inventor Workbench (`src/core/workbench.ts`, `src/ui/workbench.{ts,css}`,
+  `src/ui/workbench-panels.ts`) upgrading Lantern, Lasso, and Flute through
+  Tiers 1->3 with real overworld & battle perks, Art Wave B4 lossless WebP
+  spritesheet (`public/assets/props/clubhouse-garden/`), and hash-safe optional
+  `v10` save fields (`garden`, `toolTiers`, `seedPouch`).
 - **Track E9 (Keepsake Dream Blessings, Bedroom/Clubhouse Decor & Economy Rebalance):**
   ✅ Completed (Track E9A Milestone 182, 2026-11-27; Track E9B Milestone 195,
   2026-11-28) — All 13 Keepsake Dream Blessings cataloged in Journal & wired
@@ -10218,6 +10223,54 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   scripts, 23 QA packs, purity, lint), `just build` (`index` `362.48 kB < 500 kB`),
   135/135 targeted Chromium & WebKit e2e (including `e10-story-milo-arc`,
   `soundtrack` 12/12, and `ui-gallery` 99/99).
+
+## Milestone 243: Fae's Clubhouse Magical Garden & Inventor Workbench (Elevation Track E8, Art Wave B4) **Status:** ✅ Completed (2026-11-28)
+- Pure Deterministic Magical Garden (`src/core/garden.ts`, `content/garden.json`,
+  `src/content/garden-parsers.ts`, `content/story/town/shops.ink`):
+  - Added 4 Clubhouse planter beds supporting 4 cozy biome seeds (`sunberry`,
+    `bubblegum-mint`, `snowdrop-clover`, `starlight-berry`) purchasable at
+    Grocer Pippin, Plaza Grocery (`garden_seed_stall` once `clubhouse_claimed`),
+    or Fae's Clubhouse Seed Jar (plus Jordan's free starter packet).
+  - Stages (`empty -> seedling -> sprout -> blooming`) advance deterministically
+    with zero `Date` timers on every battle calm (`advanceGardenOnCalm` in
+    `src/core/sim.ts`), story chapter progression (`advanceGardenOnChapter`),
+    and once-per-cycle watering (`waterBed`). Harvesting yields `+2` crafting
+    blooms and direct inventory treats/snacks.
+- Fae's Inventor Workbench & Tier 2/3 Tool Upgrades (`src/core/workbench.ts`,
+  `src/ui/workbench.ts`, `src/ui/workbench-panels.ts`, `src/ui/workbench.css`,
+  `src/core/battle-assists.ts`, `src/core/puzzles.ts`, `src/core/puzzles-queries.ts`,
+  `src/render/lantern-layer.ts`, `src/render/view-projections.ts`):
+  - Tactile die-cut cream sketchbook modal (`role="dialog"`, `aria-modal="true"`,
+    keyboard/gamepad nav, `>= 44 px` touch buttons, responsive desktop `1280x720`
+    and landscape phone `874x402` layouts) mounted with Decor Picker via
+    `mountClubhouseHub` so `src/main.ts` stays `< 880` lines and
+    `src/shell/input-shortcuts.ts` stays `< 510` lines.
+  - Crafts 4 Magical Crafted Snacks (`starberry-mac`, `fizzy-mint-cocoa`,
+    `snowdrop-shortbread`, `golden-dino-nuggets`) restoring full leaves + high
+    Calm + `+1`/`+2` battle Sparkle, and upgrades Prism Lantern (T2 wider
+    golden-lavender beam, T3 long-range secret shimmer pulse), Star-Weave Lasso
+    (T2 extended reach & calm, T3 battle sparkle & snag coins), and Harmony
+    Flute (T2 dual-note harmony bonus, T3 double flute-friend assist charm).
+  - Keeps `garden`, `toolTiers`, and `seedPouch` optional and strictly validated
+    at `SaveData.version = 10` (`src/core/save.ts`), preserving bit-identical
+    hashes across all 77 recorded sim scripts and all 23 QA save packs.
+- Art Wave B4 (`art/recipes/clubhouse-garden.json`, `tools/art/build-clubhouse-garden.ts`,
+  `public/assets/props/clubhouse-garden/clubhouse-garden.{webp,json}`,
+  `src/render/clubhouse-garden-render.ts`, `content/areas/clubhouse.json`,
+  `content/props/clubhouse.json`):
+  - Generated and processed 14 watercolor sprites (Fae's cluttered Inventor
+    Workbench + empty bed + 4 biome crops x 3 stages) packed into lossless WebP
+    (`270 KB`, PSNR `120 dB`), placed cleanly in Clubhouse behind the front-left
+    rope rail (`rail-sw` depth-sorted cleanly in front) and along the outer
+    lower-left terrace (`(412, 650)..(544, 725)`), zero overlap with diorama
+    shelves, visiting friends, or walkable paths.
+- Evidence: `tests/unit/e8-garden-workbench.test.ts`, deterministic headless sim
+  `tools/sim/e8-garden-workbench.ts` (wired into `just sim`), Playwright e2e
+  `tests/e2e/e8-garden-workbench.spec.ts` (`@smoke` Chromium & WebKit), and
+  `vision`-verified review captures (`art/review/e8-clubhouse-garden-props.jpg`,
+  `art/review/e8-clubhouse-blooming-1280.jpg`, `art/review/e8-workbench-garden-1280.jpg`,
+  `art/review/e8-workbench-upgrades-1280.jpg`, `art/review/e8-workbench-phone-874.jpg`)
+  plus `vision`-audited Clubhouse & Kitchen visual baselines.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -148,6 +148,24 @@
         "y": 442
       },
       "prompt": "Look"
+    },
+    {
+      "id": "club-workbench",
+      "knot": "club_workbench",
+      "point": {
+        "x": 248,
+        "y": 502
+      },
+      "prompt": "Look"
+    },
+    {
+      "id": "club-magical-garden",
+      "knot": "club_magical_garden",
+      "point": {
+        "x": 420,
+        "y": 576
+      },
+      "prompt": "Look"
     }
   ],
   "npcs": [],
@@ -232,6 +250,13 @@
           "while": "has_chest"
         }
       ]
+    },
+    {
+      "id": "inventor-workbench",
+      "prop": "inventor-workbench",
+      "x": 228,
+      "y": 486,
+      "flip": true
     }
   ]
 }

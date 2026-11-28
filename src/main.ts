@@ -54,7 +54,7 @@ import { isReducedMotionActive } from "./platform/reduced-motion";
 import { createMinigameRecords } from "./platform/minigame-records";
 import type { ArcadeRecordBadge } from "./ui/arcade-popups";
 import { createAreaBanner } from "./ui/area-banner";
-import { createDecorPicker, decorFeedbackEffect } from "./ui/decor-picker";
+import { mountClubhouseHub } from "./ui/workbench";
 import { travelEffectForMode } from "./render/travel-vignette";
 import { createTravelOverlay } from "./ui/travel-overlay";
 import { mountEncoreShrineSession, type EncoreShrineSession } from "./ui/encore-shrine";
@@ -252,7 +252,7 @@ async function boot(): Promise<void> {
   // released, so the press that starts the game can't also act in it.
   const swallowed = new Set<"confirm" | "cancel" | "menu">();
   const resetTransient = (): void => {
-    saveSession.clearDirty(); bannerTracker.clear(); saveToast.hide(); decorPicker.close(true);
+    saveSession.clearDirty(); bannerTracker.clear(); saveToast.hide(); clubhouseHub.closeAll(true);
     jukeboxTrack = null; battlePeekOpen = false; activeArcadeRecord = null; fishStreak = 0;
     levelUpNotices.length = 0; toolEventChime.reset(); ribbonSync.reset();
     encoreShrine?.closeSilent(); setPhotoMode(false, true); releasePointer();
@@ -323,19 +323,19 @@ async function boot(): Promise<void> {
   const notesNow = createJournalNotesCache(content.world);
   let wasJournalOpen = false;
   let wasBattleOpen = false;
-  const decorPicker = createDecorPicker(uiRoot, {
+  const clubhouseHub = mountClubhouseHub(uiRoot, {
     world: content.world, getState: () => state,
     applyState: (next) => {
       state = next; previousState = next; saveSession.markDirty();
       if (!(qa?.isRestricted() ?? false)) void saveSession.save(); invalidate();
     },
-    onFeedback: (cue) => { sound.playEffect(decorFeedbackEffect(cue)); lightHaptic(); },
+    playEffect: (effect) => sound.playEffect(effect), lightHaptic,
     onClose: () => { swallowed.add("cancel"); invalidate(); },
   });
   document.documentElement.dataset.photo = "off";
   const overlayContext = (): OverlayGateContext => ({
     state, titleMode, photoMode, shrineOpen: encoreShrine?.isOpen() ?? false,
-    decorPickerOpen: decorPicker.isOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false,
+    decorPickerOpen: clubhouseHub.isAnyOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false,
     qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false,
     loading: areaLoader.isLoading(),
   });
@@ -434,7 +434,7 @@ async function boot(): Promise<void> {
     getContext: overlayContext, getBattlePeekOpen: () => battlePeekOpen,
     setBattlePeek, stepBattleTarget, setPhotoMode, onCyclePhotoWeather: cyclePhotoWeather,
     snapPostcard: () => { void snapPostcard({ download: true }); },
-    journal, encoreShrine: encoreShrine.shortcuts(), decorPicker, gamepad,
+    journal, encoreShrine: encoreShrine.shortcuts(), decorPicker: clubhouseHub.shortcuts, gamepad,
     clearKeyboardTaps: () => keyboard.clearTaps(), swallow: (button) => swallowed.add(button),
     playChoiceMove: () => { sound.play("choice-move", state.tick); }, invalidate,
     ...(qa !== null ? { qa: qa.shortcuts() } : {}),
@@ -511,7 +511,7 @@ async function boot(): Promise<void> {
     });
     prompt.render(
       state.battle === null && state.arcade === null && state.finale !== "credits" &&
-        state.cutscene === undefined && titleMode === null && !decorPicker.isOpen()
+        state.cutscene === undefined && titleMode === null && !clubhouseHub.isAnyOpen()
         ? view.promptView(state)
         : { visible: false, label: "", x: 0, y: 0 },
     );
@@ -555,13 +555,13 @@ async function boot(): Promise<void> {
     const creditsOpen = state.finale === "credits";
     syncDocumentTitle(formatDocumentTitle(content.world, state, {
       titleOpen: titleMode !== null, creditsOpen, photoMode,
-      encoreShrineOpen: encoreShrine?.isOpen() ?? false, decorOpen: decorPicker.isOpen(),
+      encoreShrineOpen: encoreShrine?.isOpen() ?? false, decorOpen: clubhouseHub.isAnyOpen(),
     }));
     if (photoMode || titleMode !== null || activeBattle || state.journalOpen || creditsOpen ||
-      state.cutscene !== undefined || (encoreShrine?.isOpen() ?? false) || decorPicker.isOpen()
+      state.cutscene !== undefined || (encoreShrine?.isOpen() ?? false) || clubhouseHub.isAnyOpen()
     ) saveToast.hide();
     encoreShrine?.render(state, inputMode, touchActive);
-    decorPicker.render(!titleOrQaOpen && !gate.qaConsoleOpen && !gate.qaBlocked &&
+    clubhouseHub.renderAll(!titleOrQaOpen && !gate.qaConsoleOpen && !gate.qaBlocked &&
       state.cutscene === undefined && !(encoreShrine?.isOpen() ?? false));
     credits.render(buildCreditsView(content.world, state, assets, minigameRecords.records()));
     devLog?.logTitle(titleMode);
@@ -569,7 +569,8 @@ async function boot(): Promise<void> {
     syncOpenFlag("battle", activeBattle); syncOpenFlag("cutscene", state.cutscene !== undefined);
     syncOpenFlag("talk", battle?.talk !== null && battle?.talk !== undefined);
     syncOpenFlag("shrine", encoreShrine?.isOpen() ?? false);
-    syncOpenFlag("decor", decorPicker.isOpen()); syncOpenFlag("fluteWheel", fluteWheelView.visible);
+    syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen());
+    syncOpenFlag("fluteWheel", fluteWheelView.visible);
     const checkKind = state.battle?.phase === "check" ? state.battle.check?.kind : undefined;
     if (checkKind !== undefined) document.documentElement.dataset.check = checkKind;
     else delete document.documentElement.dataset.check;
@@ -657,7 +658,7 @@ async function boot(): Promise<void> {
     if (cancelEdge && inputShortcuts.handleCancelEdge(swallowed.has("cancel")) === "consume-tick") {
       return;
     }
-    if (encoreShrine?.isOpen() === true || decorPicker.isOpen()) return;
+    if (encoreShrine?.isOpen() === true || clubhouseHub.isAnyOpen()) return;
     const input: ActionFrame = {
       ...frame,
       confirm: frame.confirm && !swallowed.has("confirm"),
@@ -743,11 +744,9 @@ async function boot(): Promise<void> {
       if (event.type === "ending-save") {
         endingSnapshot = event.state;
         if (!(qa?.isRestricted() ?? false)) void saveSession.saveState(event.state);
-      } else if (event.type === "open-encore-shrine") {
-        encoreShrine?.open();
-      } else if (event.type === "open-decor") {
-        decorPicker.open(event.room);
-      }
+      } else if (event.type === "open-encore-shrine") encoreShrine?.open();
+      else if (event.type === "open-decor") clubhouseHub.decorPicker.open(event.room);
+      else if (event.type === "open-workbench") clubhouseHub.workbench.open(event.tab);
     }
     const soundContext = buildSoundContext(state);
     const cues = soundCues(previous, state, content.world);
@@ -829,7 +828,7 @@ async function boot(): Promise<void> {
     const resetTransientUi = (): void => {
       titleMode = null; jukeboxTrack = null; battlePeekOpen = false; activeArcadeRecord = null;
       fishStreak = 0; toolEventChime.reset(); ribbonSync.reset(); setPhotoMode(false, true);
-      decorPicker.close(true); encoreShrine?.closeSilent(); levelUpNotices.length = 0;
+      clubhouseHub.closeAll(true); encoreShrine?.closeSilent(); levelUpNotices.length = 0;
       swallowed.clear();
     };
     const { installShellHook } = await import("./dev/hook");

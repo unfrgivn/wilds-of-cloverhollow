@@ -86,13 +86,17 @@ export class LanternGlowLayer {
     if (lantern.showDusk) {
       this.lanternTint.alpha = lantern.tintAlpha;
       this.lanternSpotlight.position.set(lantern.centerX, lantern.centerY);
+      this.lanternSpotlight.width = lantern.spotlightWidth;
+      this.lanternSpotlight.height = lantern.spotlightHeight;
+      this.lanternSpotlight.tint = lantern.spotlightTint;
       this.lanternSpotlight.alpha = lantern.spotlightAlpha;
       effects.updateLanternMotes(
         lantern.centerX, lantern.centerY, state.tick, lantern.blend, reducedMotion,
       );
     }
 
-    const glowBonus = activeBlessingEffects(this.world, state).glowVisibilityBonus;
+    const glowBonus =
+      activeBlessingEffects(this.world, state).glowVisibilityBonus + lantern.glowRevealBonus;
     const drawn: string[] = [];
     this.glowSprites.forEach(({ id, sprite }, index) => {
       const glow = area?.glows.find((item) => item.id === id);

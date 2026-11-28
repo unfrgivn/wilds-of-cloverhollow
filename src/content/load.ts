@@ -180,6 +180,7 @@ import tacoChefData from "../../content/critters/taco-chef.json";
 import charactersData from "../../content/characters.json";
 import battleData from "../../content/battle.json";
 import encoreData from "../../content/encore.json";
+import gardenData from "../../content/garden.json";
 import levelsData from "../../content/levels.json";
 import treatsData from "../../content/treats.json";
 import npcProfilesData from "../../content/npc-profiles.json";
@@ -206,6 +207,7 @@ import {
 } from "./battle-parsers";
 import { npcScheduleErrors, parseNpcProfiles } from "./npc-parsers";
 import { parseCutscene } from "./cutscene-parsers";
+import { parseGardenContent } from "./garden-parsers";
 import { endingContentErrors, parseStoryJson, storyTagErrors, storyTags } from "./story-checks";
 import type {
   Area, Critter, CutsceneScript, Fixture, NpcProfile, PartyContent, World,
@@ -226,6 +228,7 @@ export {
 } from "./battle-parsers";
 export { npcScheduleErrors, parseNpcProfiles, parseNpcStroll } from "./npc-parsers";
 export { parseCutscene, type CutsceneValidationContext } from "./cutscene-parsers";
+export { parseGardenContent } from "./garden-parsers";
 export { parseAreaPuzzles } from "./puzzle-parsers";
 export * from "./story-checks";
 
@@ -534,12 +537,14 @@ export function loadContent(options?: {
   const critterProblems = critterErrors(areas, critters, stickers);
   if (critterProblems.length > 0)
     throw new Error(`content/critters: ${critterProblems.join("; ")}`);
+  const garden = parseGardenContent(gardenData, "content/garden.json", critters, treats);
   const tagProblems = storyTagErrors(
     storyTags(story),
     areas,
     Object.fromEntries(arcadeGames.counter.prizes.map((item) => [item.prize, item.price])),
     Object.fromEntries(treats.map((item) => [item.id, item.price])),
     Object.fromEntries(treatBaskets.map((item) => [item.id, item.price])),
+    Object.fromEntries(garden.seeds.map((item) => [item.id, item.price])),
   );
   if (tagProblems.length > 0)
     throw new Error(`content/story/main.ink: ${tagProblems.join("; ")}`);
@@ -578,6 +583,7 @@ export function loadContent(options?: {
       npcBanter: parsedProfiles.banter, partyBanter: parsedProfiles.partyBanter ?? [],
       toolEvents: parsedProfiles.toolEvents ?? [], cutscenes,
       encore: parseEncoreContent(encoreData, "content/encore.json", critters),
+      garden,
     },
     fixtures,
   };

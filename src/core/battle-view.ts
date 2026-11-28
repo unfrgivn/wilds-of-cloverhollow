@@ -242,7 +242,8 @@ export function treatTrayItems(world: World, state: State, critter: Critter): Tr
     });
   }
   const knownSpecies = state.stickers.includes(critter.sticker.id);
-  for (const treat of world.treats) {
+  const allTreats = [...world.treats, ...(world.garden?.snacks ?? [])];
+  for (const treat of allTreats) {
     const count = state.treats?.[treat.id] ?? 0;
     if (count <= 0) continue;
     items.push({

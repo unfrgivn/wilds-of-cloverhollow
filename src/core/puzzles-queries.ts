@@ -7,6 +7,7 @@ import {
   resolveMove,
   validResolved,
 } from "./geometry";
+import { lanternTierBonuses } from "./workbench";
 
 export const DASH_SPEED_MULTIPLIER = 1.45;
 
@@ -269,7 +270,8 @@ export function isSteppingStoneGroupLit(
     return true;
   }
   if (!state.lantern) return false;
-  const range = group.lanternRange ?? DEFAULT_LANTERN_RANGE;
+  const range =
+    (group.lanternRange ?? DEFAULT_LANTERN_RANGE) * lanternTierBonuses(state).rangeScale;
   if (group.stones.some((stone) => distance(state.player, stone) <= range)) return true;
   return (
     pointInPolygon(state.player, group.gapPolygon) ||
@@ -431,7 +433,8 @@ export function tracePrismBeams(
 
   for (const emitter of emitters) {
     const lanternNeeded = emitter.requiresLantern === true;
-    const range = emitter.lanternRange ?? DEFAULT_LANTERN_RANGE;
+    const range =
+      (emitter.lanternRange ?? DEFAULT_LANTERN_RANGE) * lanternTierBonuses(state).rangeScale;
     const active =
       !lanternNeeded ||
       (state.lantern && state.area === area.id && distance(state.player, emitter) <= range);
@@ -617,13 +620,17 @@ export function targetPuzzleAction(
   return candidates[0]?.target;
 }
 
-export function nearbyResonanceBell(area: Area, point: Point): ResonanceBellDef | undefined {
+export function nearbyResonanceBell(
+  area: Area,
+  point: Point,
+  radiusScale = 1,
+): ResonanceBellDef | undefined {
   const bells = area.puzzles?.bells;
   if (bells === undefined || bells.length === 0) return undefined;
   let best: { bell: ResonanceBellDef; dist: number } | undefined;
   for (const bell of bells) {
     const dist = distance(point, bell);
-    if (dist <= (bell.radius ?? DEFAULT_BELL_RADIUS)) {
+    if (dist <= (bell.radius ?? DEFAULT_BELL_RADIUS) * radiusScale) {
       if (best === undefined || dist < best.dist) best = { bell, dist };
     }
   }

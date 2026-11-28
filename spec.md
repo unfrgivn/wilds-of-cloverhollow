@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 242)
+Last updated: 2026-11-28 (Milestone 243)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5594,6 +5594,53 @@ trunks keep its two exits.
   `aria-live="polite"` and `aria-atomic="true"` so phase transitions, fishing
   bites, taco orders, and microwave cues announce cleanly to desktop screen
   readers and iOS VoiceOver with zero CSS or layout changes.
+- **Clubhouse Magical Garden & Fae's Inventor Workbench (Milestone 243, Track E8, Art Wave B4):**
+  - Pure deterministic garden engine (`src/core/garden.ts`, `content/garden.json`,
+    parsed strictly by `src/content/garden-parsers.ts`): 4 wooden planter beds
+    along the Clubhouse's outer lower-left deck terrace (`CLUBHOUSE_GARDEN_BED_ANCHORS`
+    at `(412, 650)`, `(456, 675)`, `(500, 700)`, `(544, 725)`, rendered live by
+    `src/render/clubhouse-garden-render.ts` from
+    `public/assets/props/clubhouse-garden/clubhouse-garden.{webp,json}`, recipe
+    `art/recipes/clubhouse-garden.json`, builder `tools/art/build-clubhouse-garden.ts`).
+    Supports 4 biome seeds bought at Grocer Pippin / Plaza Grocery (`garden_seed_stall`
+    in `content/story/town/shops.ink` once `clubhouse_claimed`) or Fae's Clubhouse
+    Seed Jar: `sunberry` (2 calms -> `sunberry` bloom + Golden Sunberry treat),
+    `bubblegum-mint` (2 calms -> `mint-leaf` bloom + trail snack),
+    `snowdrop-clover` (3 calms -> `frost-clover` bloom + Maple Pine Brittle), and
+    `starlight-berry` (3 calms -> `starlight-petal` bloom + Golden Sunberry treat).
+  - Stages progress strictly deterministically (`empty -> seedling -> sprout -> blooming`)
+    with ZERO `Date` or wall-clock timers via `advanceGardenOnCalm` (every battle calm
+    in `src/core/sim.ts`), `advanceGardenOnChapter` (story chapter milestones), and
+    `waterBed` (one `+1` growth boost per calm/chapter cycle). Harvesting yields `+2`
+    bloom ingredients into `state.garden.blooms` plus direct inventory treats/snacks.
+  - Pure Inventor Workbench (`src/core/workbench.ts`, `src/ui/workbench.ts`,
+    `src/ui/workbench-panels.ts`, `src/ui/workbench.css`, composed with Decor Picker
+    via `mountClubhouseHub`): opened from `club-workbench` (`club_workbench`) or
+    `club-magical-garden` (`club_magical_garden`) in `content/areas/clubhouse.json`
+    via `# open-workbench[: garden|workbench]`, letting Fae combine harvested blooms,
+    Fish & Star Scraps (`availableStarScraps`: calmed critters + caught fish + stickers
+    minus spent), and coins into:
+    - 4 Magical Crafted Snacks (`starberry-mac`, `fizzy-mint-cocoa`,
+      `snowdrop-shortbread`, `golden-dino-nuggets`) stored in `state.treats`,
+      surfaced in Journal & Battle Treat Tray, restoring full leaves (`energy: 99`)
+      plus high Calm and `+1`/`+2` bonus battle Sparkle (`src/core/battle-assists.ts`).
+    - Tier 2 & Tier 3 Tool Upgrades stored in optional `state.toolTiers` (exact
+      baseline at Tier 1 for zero drift):
+      - **Prism Lantern** (`lantern` T2: wider `700x610` golden-lavender beam `0xd9b8ff`,
+        `+35%` reveal range; T3: `860x740` shimmer pulse `0xf0ccff`, `+75%` reveal range
+        & `+260` glow visibility in `src/render/lantern-layer.ts`, `view-projections.ts`,
+        and `puzzles-queries.ts`).
+      - **Star-Weave Lasso** (`lasso` T2: `+35%` overworld reach & `+8` battle calm;
+        T3: `+65%` reach, `+15` battle calm, `+1` battle Sparkle, and `+2` overworld
+        snag coins in `puzzles.ts` and `battle-assists.ts`).
+      - **Harmony Flute** (`flute` T2: `+12` battle calm, `+1` leaf, `+1` Sparkle,
+        `+35%` bell radius; T3: double flute-friend assist charm allowing 2 flute
+        assists per battle via `battle.fluteUses`, `+20` calm, `+2` leaves, `+60%`
+        bell radius in `battle-assists.ts` and `puzzles-queries.ts`).
+  - Save safety (`src/core/save.ts`): `garden?: GardenState`, `toolTiers?: ToolTiers`,
+    and `seedPouch?: Record<string, number>` are optional on `State`, normalized to
+    `undefined` when untouched, and strictly validated at `SaveData.version = 10`,
+    keeping all legacy `v10` saves and all 77 recorded sim scripts bit-identical.
 
 ## 9. Journal and stickers
 - Experience is saved as XP for Fae and each party member. A member's level is

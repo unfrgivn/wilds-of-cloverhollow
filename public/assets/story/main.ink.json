@@ -32090,11 +32090,23 @@
           },
           "ev",
           "str",
+          "^Clubhouse Garden Seeds!",
+          "/str",
+          {
+            "VAR?": "clubhouse_claimed"
+          },
+          "/ev",
+          {
+            "*": ".^.c-2",
+            "flg": 5
+          },
+          "ev",
+          "str",
           "^Not now",
           "/str",
           "/ev",
           {
-            "*": ".^.c-2",
+            "*": ".^.c-3",
             "flg": 4
           },
           {
@@ -32129,6 +32141,16 @@
               null
             ],
             "c-2": [
+              "\n",
+              {
+                "->": "garden_seed_stall"
+              },
+              {
+                "->": ".^.^.g-0"
+              },
+              null
+            ],
+            "c-3": [
               "\n",
               "^Stop by whenever your backpack needs a treat! ",
               "#",
@@ -35219,11 +35241,23 @@
               },
               "ev",
               "str",
+              "^Clubhouse Garden Seeds!",
+              "/str",
+              {
+                "VAR?": "clubhouse_claimed"
+              },
+              "/ev",
+              {
+                "*": ".^.c-4",
+                "flg": 5
+              },
+              "ev",
+              "str",
               "^Just browsing!",
               "/str",
               "/ev",
               {
-                "*": ".^.c-4",
+                "*": ".^.c-5",
                 "flg": 4
               },
               {
@@ -35284,6 +35318,13 @@
                 ],
                 "c-4": [
                   "\n",
+                  {
+                    "->": "garden_seed_stall"
+                  },
+                  null
+                ],
+                "c-5": [
+                  "\n",
                   "^Take your time! The jam shelves smell especially cozy today. ",
                   "#",
                   "^speaker: Grocer Pippin",
@@ -35297,6 +35338,307 @@
             null
           ]
         }
+      ],
+      "garden_seed_stall": [
+        [
+          "^Fresh biome seed packets for your Clubhouse planter beds! Every critter you calm helps them bloom. ",
+          "#",
+          "^speaker: Grocer Pippin",
+          "/#",
+          "\n",
+          "ev",
+          "str",
+          "^Sunberry Seed — 6 coins (blooms in 2 calms)",
+          "/str",
+          {
+            "x()": "coins"
+          },
+          6,
+          ">=",
+          "/ev",
+          {
+            "*": ".^.c-0",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Bubblegum Mint Seed — 7 coins (blooms in 2 calms)",
+          "/str",
+          {
+            "x()": "coins"
+          },
+          7,
+          ">=",
+          "/ev",
+          {
+            "*": ".^.c-1",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Snowdrop Clover Seed — 9 coins (blooms in 3 calms)",
+          "/str",
+          {
+            "x()": "coins"
+          },
+          9,
+          ">=",
+          "/ev",
+          {
+            "*": ".^.c-2",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Starlight Berry Seed — 10 coins (blooms in 3 calms)",
+          "/str",
+          {
+            "x()": "coins"
+          },
+          10,
+          ">=",
+          "/ev",
+          {
+            "*": ".^.c-3",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Maybe later",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-4",
+            "flg": 4
+          },
+          {
+            "c-0": [
+              "\n",
+              "^A sunny meadow Sunberry Seed packet! Plant it in your Clubhouse garden! ",
+              "#",
+              "^speaker: Grocer Pippin ",
+              "/#",
+              "#",
+              "^buy-seed: sunberry 6 ",
+              "/#",
+              "#",
+              "^sound: chime-green",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-1": [
+              "\n",
+              "^Crisp Bubblegum Mint seeds straight from the bay breeze! ",
+              "#",
+              "^speaker: Grocer Pippin ",
+              "/#",
+              "#",
+              "^buy-seed: bubblegum-mint 7 ",
+              "/#",
+              "#",
+              "^sound: chime-green",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-2": [
+              "\n",
+              "^Frost-kissed Snowdrop Clover seeds from Pinecone Pass! ",
+              "#",
+              "^speaker: Grocer Pippin ",
+              "/#",
+              "#",
+              "^buy-seed: snowdrop-clover 9 ",
+              "/#",
+              "#",
+              "^sound: chime-green",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-3": [
+              "\n",
+              "^Rare shimmering Starlight Berry seeds from the Whispering Woods! ",
+              "#",
+              "^speaker: Grocer Pippin ",
+              "/#",
+              "#",
+              "^buy-seed: starlight-berry 10 ",
+              "/#",
+              "#",
+              "^sound: chime-green",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-4": [
+              "\n",
+              "^Happy gardening, Fae! ",
+              "#",
+              "^speaker: Grocer Pippin",
+              "/#",
+              "\n",
+              "done",
+              null
+            ]
+          }
+        ],
+        null
+      ],
+      "club_workbench": [
+        [
+          "^Fae's cluttered Inventor Workbench! Blueprints, brass lenses, rainbow twine, and empty snack jars are ready for inventing. ",
+          "#",
+          "^speaker: Fae",
+          "/#",
+          "\n",
+          "ev",
+          "str",
+          "^Open Inventor Workbench",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-0",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Tend Magical Garden Beds",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-1",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Step back",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-2",
+            "flg": 4
+          },
+          {
+            "c-0": [
+              "\n",
+              "^Time to invent cozy magical snacks and tool upgrades! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^open-workbench: workbench",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-1": [
+              "\n",
+              "^Let's check on our four magical planter beds on the deck! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^open-workbench: garden",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-2": [
+              "\n",
+              "^My tools are all neatly lined up and waiting. ",
+              "#",
+              "^speaker: Fae",
+              "/#",
+              "\n",
+              "done",
+              null
+            ]
+          }
+        ],
+        null
+      ],
+      "club_magical_garden": [
+        [
+          "^Four cozy wooden planter beds lined up along our Clubhouse deck terrace! ",
+          "#",
+          "^speaker: Fae",
+          "/#",
+          "\n",
+          "ev",
+          "str",
+          "^Tend the Magical Garden",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-0",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Open Inventor Workbench",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-1",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Not now",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-2",
+            "flg": 4
+          },
+          {
+            "c-0": [
+              "\n",
+              "^Let's plant seeds, water sprouts, and harvest glowing blooms! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^open-workbench: garden",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-1": [
+              "\n",
+              "^Let's head to the workbench to craft snacks or upgrade tools! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^open-workbench: workbench",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-2": [
+              "\n",
+              "^Every critter we calm helps the garden bloom a little more! ",
+              "#",
+              "^speaker: Fae",
+              "/#",
+              "\n",
+              "done",
+              null
+            ]
+          }
+        ],
+        null
       ],
       "market_produce": [
         "^Wooden produce bins brim with glossy red orchard apples, sunny oranges, and honey pears, all stacked into neat pyramids! ",

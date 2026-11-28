@@ -1,7 +1,8 @@
 {
   "atlases": [
     "assets/areas/clubhouse/props-0.json",
-    "assets/areas/clubhouse/props-1.json"
+    "assets/areas/clubhouse/props-1.json",
+    "assets/props/clubhouse-garden/clubhouse-garden.json"
   ],
   "props": {
     "fridge": {
@@ -1066,7 +1067,7 @@
     },
     "rail-sw": {
       "canopy": false,
-      "painted": true,
+      "painted": false,
       "home": [
         376,
         606
@@ -1560,6 +1561,66 @@
               "-116 -33",
               "-111 -35",
               "-101 -37",
+              ""
+            ]
+          }
+        }
+      }
+    },
+    "inventor-workbench": {
+      "canopy": false,
+      "painted": false,
+      "home": [
+        228,
+        486
+      ],
+      "states": {
+        "default": {
+          "frame": "inventor-workbench",
+          "shadow": null,
+          "footprint": [
+            [
+              [
+                -34,
+                -22
+              ],
+              [
+                2,
+                -32
+              ],
+              [
+                36,
+                -14
+              ],
+              [
+                8,
+                0
+              ]
+            ]
+          ],
+          "silhouette": {
+            "left": -50,
+            "step": 5,
+            "columns": [
+              "",
+              "",
+              "-56 -24",
+              "-58 -23",
+              "-61 -24",
+              "-64 -21",
+              "-66 -18",
+              "-76 -16",
+              "-76 -13",
+              "-74 -10",
+              "-71 -7",
+              "-69 0",
+              "-67 0",
+              "-65 -7",
+              "-62 -10",
+              "-60 -28 -26 -13",
+              "-58 -14",
+              "-56 -15",
+              "",
               ""
             ]
           }

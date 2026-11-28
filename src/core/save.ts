@@ -1,7 +1,9 @@
 import type { State, Wild } from "./types";
 import { validEncoreRecord } from "./encore";
 import { isClubhouseSwatchId } from "./decor";
+import { validGardenState, validSeedPouch } from "./garden";
 import { levelForXp } from "./levels";
+import { validToolTiers } from "./workbench";
 
 export type SaveData = { version: 10; state: State };
 
@@ -209,7 +211,10 @@ function isState(value: unknown, template: State): value is State {
     validCutscenesSeen(value.cutscenesSeen) &&
     validEncoreRecord(value.encore) &&
     validFlags(value.puzzles) &&
-    validDecor(value.decor);
+    validDecor(value.decor) &&
+    validGardenState(value.garden) &&
+    validToolTiers(value.toolTiers) &&
+    validSeedPouch(value.seedPouch);
 }
 
 export function serializeSave(state: State): string {

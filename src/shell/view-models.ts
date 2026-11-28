@@ -30,6 +30,7 @@ import {
   type World,
 } from "../core";
 import { encoreJournalSummary, type JournalEncoreSummary } from "../core/encore";
+import { evaluateStoryChronicle, type StoryChronicleSummary } from "../core/story-chronicle";
 import {
   countDecorCustomizations,
   countEncoreTrophies,
@@ -323,6 +324,7 @@ export type JournalViewParams = {
 export function buildJournalView(
   params: JournalViewParams,
 ): JournalView & {
+  chronicle?: StoryChronicleSummary;
   heartToHearts?: HeartToHeartSummary;
   encoreSummary?: JournalEncoreSummary;
   encoreTrophies?: number;
@@ -421,6 +423,7 @@ export function buildJournalView(
     textSpeed: params.textSpeed,
     reducedMotion: params.reducedMotion,
     treasures: open ? treasuresSummary(world, state) : undefined,
+    chronicle: open ? evaluateStoryChronicle(world, state) : undefined,
     heartToHearts: open ? heartToHeartSummary(world, state) : undefined,
     encoreSummary: open ? encoreJournalSummary(world, state) : undefined,
     encoreTrophies: open ? countEncoreTrophies(state.encore) : 0,

@@ -309,6 +309,19 @@ export function createPhotoWeatherCycler(deps: {
   };
 }
 
+/** Builds the Photo Mode Rule-of-Thirds viewfinder grid toggler (`G` key). */
+export function createPhotoGridToggler(deps: {
+  photoGrid: { toggle: () => boolean };
+  playToggleFeedback: (on: boolean) => void;
+  photoToast: { show: (message: string) => void };
+}): () => void {
+  return () => {
+    const on = deps.photoGrid.toggle();
+    deps.playToggleFeedback(on);
+    deps.photoToast.show(on ? "Framing grid · On" : "Framing grid · Off");
+  };
+}
+
 /** Captures a framed watercolor postcard from the Pixi stage and delivers it. */
 export function createPostcardSnapper(deps: {
   app: Application;

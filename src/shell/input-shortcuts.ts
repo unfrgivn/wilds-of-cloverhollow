@@ -79,6 +79,7 @@ export type InputShortcutsDeps = {
   setPhotoMode: (open: boolean) => void;
   snapPostcard: () => void;
   onCyclePhotoWeather?: (delta?: -1 | 1) => void;
+  onTogglePhotoGrid?: () => void;
   journal: ShortcutJournalControl;
   encoreShrine?: ShortcutEncoreControl;
   gamepad: ShortcutGamepadSource;
@@ -238,26 +239,23 @@ export function createInputShortcuts(
     const photoAction = photoKeyAction(event.code);
     if (photoAction === "toggle") {
       if (!canPhotoMode(ctx)) return;
-      event.preventDefault();
-      deps.setPhotoMode(!ctx.photoMode);
-      return;
+      event.preventDefault(); deps.setPhotoMode(!ctx.photoMode); return;
     }
-    if (photoAction === "snap" && ctx.photoMode && canPhotoMode(ctx)) {
-      event.preventDefault();
-      deps.swallow("confirm");
-      deps.clearKeyboardTaps();
-      deps.snapPostcard();
-      return;
-    }
-    if (photoAction === "weather" && ctx.photoMode && canPhotoMode(ctx)) {
-      event.preventDefault();
-      deps.clearKeyboardTaps();
-      deps.onCyclePhotoWeather?.(event.shiftKey === true ? -1 : 1);
-      return;
+    if (ctx.photoMode && canPhotoMode(ctx)) {
+      if (photoAction === "snap") {
+        event.preventDefault(); deps.swallow("confirm");
+        deps.clearKeyboardTaps(); deps.snapPostcard(); return;
+      }
+      if (photoAction === "weather") {
+        event.preventDefault(); deps.clearKeyboardTaps();
+        deps.onCyclePhotoWeather?.(event.shiftKey === true ? -1 : 1); return;
+      }
+      if (photoAction === "grid") {
+        event.preventDefault(); deps.clearKeyboardTaps(); deps.onTogglePhotoGrid?.(); return;
+      }
     }
     if (photoAction === "exit" && ctx.photoMode) {
-      event.preventDefault();
-      deps.setPhotoMode(false);
+      event.preventDefault(); deps.setPhotoMode(false);
     }
   };
 

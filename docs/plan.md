@@ -10305,6 +10305,44 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   `e8-garden-workbench`, `immersion`, `milestone-231`, `qa` phone touch),
   `just ios-device-build` (unsigned arm64 `Release-iphoneos/App.app`), and
   `just ios-smoke` (passed end-to-end on iPhone 17 / iOS 27.0 Simulator).
+
+## Milestone 245: Fae's Town Quests & Purple-Hood Mystery Chronicle (`src/core/story-chronicle.ts`, `src/ui/journal-chronicle.ts`) + Photo Mode Opt-In Rule-of-Thirds Viewfinder (`G`) **Status:** ✅ Completed (2026-11-28)
+- Gives players a dedicated storybook **Valley Chronicle** inside Fae's Journal
+  tracking all 4 multi-step E11 Town Quests (with live step checkmarks), all 5
+  E10 Purple-Hood Mystery Clues (100% `spec.md` §1.2 spoiler-safe pre-reveal),
+  and all 15 Choreographed Story Scenes, PLUS an opt-in photographer's
+  **Rule-of-Thirds Framing Grid** (`G` key in Photo Mode, default off) — zero
+  `src/core/sim.ts` changes, zero save-version bumps, zero replay hash drift
+  across all 77 sims, and zero visual baseline diffs across all 99 `ui-gallery`
+  & `showcase-polish` baselines.
+- Pure core Story & Town Quest Chronicle (`src/core/story-chronicle.ts`, 386
+  lines — zero DOM, Pixi, or I/O):
+  - Exported `evaluateStoryChronicle(world, state)` and `STORY_SCENE_CUTSCENE_IDS`
+    projecting all 4 Town Quests (`star-chart`, `kite-chain`, `lullaby`,
+    `valley-spice`), all 5 Mystery Clues (`school-sketch`, `plaza-note`,
+    `bay-wrapper`, `pass-melody`, `loft-sketch`, zero `/milo/i` strings anywhere
+    when `milo_revealed === false`), and all 15 Story Scenes.
+- Storybook Valley Chronicle modal (`src/ui/journal-chronicle.{ts,css}`,
+  `src/ui/journal-field-note{,-data}.ts`, `src/shell/view-models.ts`):
+  - Hand-inked quill-and-notebook & clue SVGs (zero `<text>` nodes), 3 category
+    tabs (`Town Quests · N/4`, `Mystery Clues · N/5`, `Story Scenes · N/15`),
+    `.journal-chronicle-btn` (`>= 44 px` touch parity) inside Field Treasures
+    header while keeping `src/ui/journal-field-note.ts` at 447 lines (`< 450`)
+    and every `src/ui/*.ts` under `600` lines.
+- Photo Mode Opt-In Rule-of-Thirds Viewfinder (`src/ui/photo-grid.{ts,css}`,
+  `src/shell/{overlay-gates,input-shortcuts,shell-bindings}.ts`, `src/main.ts`):
+  - Non-interactive `.photo-grid-overlay` (2×2 hairlines + 4 corner brackets,
+    hidden by default and excluded from WebGL postcard PNGs), toggled via `KeyG`
+    in Photo Mode with `"Framing grid · On"` / `"Off"` toast, toggle foley, and
+    auto-hide on exit.
+- Evidence: `tests/unit/milestone-245.test.ts`,
+  `tests/e2e/milestone-245.spec.ts` (`@smoke` Chromium + WebKit), and all 3
+  review captures (`art/review/m243-chronicle-quests-1280.jpg`,
+  `m243-chronicle-clues-874.jpg`, `m243-photo-grid-1280.jpg`) independently
+  verified via `vision`.
+- Gates: `just check` (311/311 unit files / 2,192 tests, all 77 sims + all sim
+  scripts, 23 QA packs, purity, lint), `just build` (`index` `< 390 kB`),
+  18/18 Chromium & WebKit e2e, and 99/99 Chromium `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

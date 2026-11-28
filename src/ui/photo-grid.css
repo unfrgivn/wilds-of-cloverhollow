@@ -1,0 +1,98 @@
+.photo-grid-overlay[hidden],
+:root[data-photo="off"] .photo-grid-overlay,
+:root:not([data-photo="on"]) .photo-grid-overlay {
+  display: none;
+}
+
+.photo-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: photo-grid-in 150ms ease-out;
+}
+
+@keyframes photo-grid-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.photo-grid-line {
+  position: absolute;
+  background: rgb(255 250 238 / 0.72);
+  box-shadow: 0 0 2px rgb(71 50 31 / 0.58);
+}
+
+.photo-grid-line.is-v1,
+.photo-grid-line.is-v2 {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.photo-grid-line.is-v1 { left: 33.3333%; }
+.photo-grid-line.is-v2 { left: 66.6667%; }
+
+.photo-grid-line.is-h1,
+.photo-grid-line.is-h2 {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.photo-grid-line.is-h1 { top: 33.3333%; }
+.photo-grid-line.is-h2 { top: 66.6667%; }
+
+.photo-grid-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border-color: rgb(255 250 238 / 0.88);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 1px 2px rgb(71 50 31 / 0.65));
+}
+
+.photo-grid-corner.is-tl {
+  top: max(18px, var(--safe-top, 0px));
+  left: max(18px, var(--safe-left, 0px));
+  border-top-width: 2.5px;
+  border-left-width: 2.5px;
+  border-top-left-radius: 5px;
+}
+
+.photo-grid-corner.is-tr {
+  top: max(18px, var(--safe-top, 0px));
+  right: max(18px, var(--safe-right, 0px));
+  border-top-width: 2.5px;
+  border-right-width: 2.5px;
+  border-top-right-radius: 5px;
+}
+
+.photo-grid-corner.is-bl {
+  bottom: max(18px, var(--safe-bottom, 0px));
+  left: max(18px, var(--safe-left, 0px));
+  border-bottom-width: 2.5px;
+  border-left-width: 2.5px;
+  border-bottom-left-radius: 5px;
+}
+
+.photo-grid-corner.is-br {
+  bottom: max(18px, var(--safe-bottom, 0px));
+  right: max(18px, var(--safe-right, 0px));
+  border-bottom-width: 2.5px;
+  border-right-width: 2.5px;
+  border-bottom-right-radius: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-grid-overlay { animation: none; }
+}
+
+:root[data-reduced-motion="on"] .photo-grid-overlay {
+  animation: none;
+}

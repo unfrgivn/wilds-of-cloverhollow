@@ -158,6 +158,8 @@ export function storyTagErrors(
     }
     if (tag.startsWith("feed:"))
       return /^feed:\s*snack\s+[1-9]\d*$/.test(tag) ? [] : [`invalid feed tag "${tag}"`];
+    if (tag.startsWith("heal:"))
+      return /^heal:\s*full$/.test(tag) ? [] : [`invalid heal tag "${tag}"`];
     if (tag.startsWith("play:")) {
       const match = /^play:\s*([a-z][a-z0-9-]*)\s+\d+$/.exec(tag);
       return match !== null && isArcadeGameId(match[1] ?? "")

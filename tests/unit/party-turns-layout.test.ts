@@ -207,12 +207,18 @@ describe("per-member battle turns and Recover", () => {
     ]);
   });
 
-  it("Recover restores +1 energy (clamped), clears own rest, and ticks others", () => {
+  it("Recover restores +3 energy (clamped), clears own rest, and ticks others", () => {
     const start = commandBattleState(["maddie", "sue"], {
       actorIndex: 1, // Sue
       selected: 1, // Recover
-      energy: 3,
+      energy: 1,
       rest: { cast: 2, play: 2 },
+    });
+    expect(battleCommands(world, start)[1]).toMatchObject({
+      id: "recover",
+      label: "Recover",
+      detail: "+3 · 2 MP",
+      disabled: false,
     });
     const after = pressConfirm(start);
     expect(after.battle?.phase).toBe("result");
@@ -222,7 +228,16 @@ describe("per-member battle turns and Recover", () => {
     expect(after.battle?.message).toContain("Sue");
     expect(classifySnackTheater(after.battle!)).toBe("none");
 
-    // Clamps energy at energyMax.
+    // Clamps energy at energyMax (both near-full and already full).
+    const nearFull = commandBattleState(["maddie"], {
+      actorIndex: 0,
+      selected: 1,
+      energy: 4,
+    });
+    const afterNearFull = pressConfirm(nearFull);
+    expect(afterNearFull.battle?.energy).toBe(5);
+    expect(afterNearFull.battle?.message).toContain("Fae");
+
     const full = commandBattleState(["maddie"], {
       actorIndex: 0,
       selected: 1,

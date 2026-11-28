@@ -1,0 +1,278 @@
+.overworld-vitals[hidden],
+.overworld-vitals-count[hidden],
+.overworld-heal-toast[hidden] {
+  display: none;
+}
+
+:root[data-photo="on"] .overworld-vitals,
+:root[data-photo="on"] .overworld-heal-toast {
+  display: none;
+}
+
+.overworld-vitals {
+  position: fixed;
+  top: calc(14px + var(--safe-top));
+  left: calc(16px + var(--safe-left));
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 158px;
+  padding: 5px 8px;
+  border: 4px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 14px;
+  background: #f8edcf;
+  box-shadow: var(--sticker-shadow);
+  color: var(--sticker-ink);
+  font: inherit;
+  font-family: var(--sticker-font);
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+@media (min-width: 1000px) {
+  .overworld-vitals {
+    width: 188px;
+    max-width: 188px;
+    gap: 5px;
+    padding: 6px 10px;
+    border-width: 5px;
+    border-radius: 15px;
+  }
+}
+
+.overworld-vitals:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+.overworld-vitals:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .overworld-vitals:hover {
+    background: #fbf3dc;
+    transform: translateY(-2px);
+  }
+}
+
+.overworld-vitals-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.overworld-leaves,
+.overworld-magic-stars {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  min-width: 0;
+}
+
+.overworld-leaves.is-compact,
+.overworld-magic-stars.is-compact {
+  gap: 1.5px;
+}
+
+.overworld-leaves.is-capped,
+.overworld-magic-stars.is-capped {
+  gap: 1px;
+}
+
+.overworld-leaf {
+  width: 14px;
+  height: 11px;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.overworld-leaves.is-compact .overworld-leaf {
+  width: 11px;
+  height: 9px;
+}
+
+.overworld-leaves.is-capped .overworld-leaf {
+  width: 9px;
+  height: 7.5px;
+}
+
+.overworld-leaf-path {
+  fill: none;
+  stroke: var(--sticker-ink);
+  stroke-width: 2.1;
+}
+
+.overworld-leaf.is-full .overworld-leaf-path {
+  fill: var(--sticker-green);
+}
+
+.overworld-magic-star {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.overworld-magic-stars.is-compact .overworld-magic-star {
+  width: 10px;
+  height: 10px;
+}
+
+.overworld-magic-stars.is-capped .overworld-magic-star {
+  width: 8.5px;
+  height: 8.5px;
+}
+
+.overworld-magic-star-path {
+  fill: #e6dcc6;
+  stroke: var(--sticker-ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.overworld-magic-star.is-full .overworld-magic-star-path {
+  fill: #7fa4f5;
+}
+
+@media (min-width: 1000px) {
+  .overworld-leaves,
+  .overworld-magic-stars {
+    gap: 3px;
+  }
+
+  .overworld-leaf {
+    width: 17px;
+    height: 13px;
+  }
+
+  .overworld-leaves.is-compact .overworld-leaf {
+    width: 13px;
+    height: 10px;
+  }
+
+  .overworld-leaves.is-capped .overworld-leaf {
+    width: 10px;
+    height: 8px;
+  }
+
+  .overworld-magic-star {
+    width: 13px;
+    height: 13px;
+  }
+
+  .overworld-magic-stars.is-compact .overworld-magic-star {
+    width: 11px;
+    height: 11px;
+  }
+
+  .overworld-magic-stars.is-capped .overworld-magic-star {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+.overworld-vitals-count {
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.overworld-vitals-lv {
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fff3c4;
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.overworld-vitals-mp {
+  margin-left: auto;
+  color: var(--sticker-ink);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.overworld-heal-toast {
+  position: fixed;
+  top: calc(70px + var(--safe-top));
+  left: calc(16px + var(--safe-left));
+  z-index: var(--z-hud);
+  padding: 4px 10px;
+  border: 3px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #e4f4dc;
+  box-shadow: var(--sticker-shadow);
+  color: var(--sticker-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  animation: overworld-heal-pop 160ms ease-out;
+}
+
+@media (min-width: 1000px) {
+  .overworld-heal-toast {
+    top: calc(78px + var(--safe-top));
+    padding: 5px 12px;
+    border-width: 4px;
+    font-size: 12.5px;
+  }
+}
+
+@keyframes overworld-heal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overworld-vitals {
+    transition: none;
+  }
+  .overworld-vitals:hover,
+  .overworld-vitals:active {
+    transform: none;
+  }
+  .overworld-heal-toast {
+    animation: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .overworld-vitals {
+  transition: none;
+}
+:root[data-reduced-motion="on"] .overworld-vitals:hover,
+:root[data-reduced-motion="on"] .overworld-vitals:active {
+  transform: none;
+}
+:root[data-reduced-motion="on"] .overworld-heal-toast {
+  animation: none;
+}

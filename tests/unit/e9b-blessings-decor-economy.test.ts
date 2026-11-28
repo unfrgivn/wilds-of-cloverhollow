@@ -280,8 +280,8 @@ describe("Track E9B (Step 1): All 13 Active Keepsake Dream Blessings", () => {
       makeBattleState("fountain-frog", {}, { selected: 1, energy: 1 }),
       { sanctuary_reward_14: true },
     ));
-    expect(recoverNormal.battle?.energy).toBe(2);
-    expect(recoverWreath.battle?.energy).toBe(3);
+    expect(recoverNormal.battle?.energy).toBe(4);
+    expect(recoverWreath.battle?.energy).toBe(5);
 
     const treatOpen = press(withVars(
       makeBattleState(

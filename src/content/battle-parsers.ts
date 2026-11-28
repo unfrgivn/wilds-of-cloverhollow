@@ -242,6 +242,7 @@ export function parseBattleContent(
   );
   const commands = value.commands;
   function command(id: "soothe"): BattleContent["commands"]["soothe"];
+  function command(id: "recover"): BattleContent["commands"]["recover"];
   function command(id: "snack"): BattleContent["commands"]["snack"];
   function command(id: "run"): BattleContent["commands"]["run"];
   function command(id: SharedCommandId): BattleContent["commands"][SharedCommandId] {
@@ -249,9 +250,21 @@ export function parseBattleContent(
     field(record(raw) && typeof raw.label === "string", file, `commands.${id}`);
     if (id === "soothe")
       return { label: raw.label, check: faeSideCheck(raw.check, file, "commands.soothe.check") };
+    if (id === "recover") {
+      field(raw.label.trim().length > 0, file, "commands.recover.label");
+      return {
+        label: raw.label,
+        energy: integerIn(raw, "energy", 1, file, "commands.recover.energy"),
+        magicCost: integerIn(raw, "magicCost", 0, file, "commands.recover.magicCost"),
+      };
+    }
     if (id === "snack") {
       field(typeof raw.snackDetail === "string", file, "commands.snack.snackDetail");
-      return { label: raw.label, snackDetail: raw.snackDetail };
+      return {
+        label: raw.label,
+        snackDetail: raw.snackDetail,
+        magic: integerIn(raw, "magic", 0, file, "commands.snack.magic"),
+      };
     }
     return { label: raw.label };
   }
@@ -337,6 +350,7 @@ export function parseBattleContent(
     },
     commands: {
       soothe: command("soothe"),
+      recover: command("recover"),
       snack: command("snack"),
       run: command("run"),
     },

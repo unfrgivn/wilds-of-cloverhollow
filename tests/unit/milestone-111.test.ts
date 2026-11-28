@@ -195,7 +195,7 @@ describe("Milestone 111: Clubhouse Magical Sunberry Harvest", () => {
     expect(plucked.cues).toContain("item");
     expect(plucked.cues).toContain("chime-yellow");
     expect(carriedTreats(world, plucked.state)).toEqual([
-      { id: "sunberry-nectar", name: "Golden Sunberry", count: 1 },
+      { id: "sunberry-nectar", name: "Golden Sunberry", count: 1, energy: 4, magic: 4 },
     ]);
     expect(journalNotes(world, plucked.state).some((line) => line.includes("Golden Sunberries")))
       .toBe(true);

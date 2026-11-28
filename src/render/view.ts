@@ -432,7 +432,7 @@ export class GameView {
       this.label.text =
         `Cloverhollow • tick ${state.tick} · ` +
         `${Math.round(state.player.x)},${Math.round(state.player.y)}`;
-      if (state.battle !== null)
+      if (state.battle !== null || state.area !== "harness")
         this.label.position.set(Math.round((width - this.label.width) / 2), 4);
       else
         this.label.position.set(20, 20);

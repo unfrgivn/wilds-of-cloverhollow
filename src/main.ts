@@ -19,6 +19,7 @@ import {
 import { createJournal } from "./ui/journal";
 import { createTitleScreen, type TitleChoiceId } from "./ui/title";
 import { createCredits } from "./ui/credits";
+import { createVitalsController } from "./shell/vitals-flow";
 import {
   continueDetail, titleEffectForTransition, titleFlow, titleInputFromFrames,
   type TitleInput, type TitleMode,
@@ -223,8 +224,7 @@ async function boot(): Promise<void> {
     if (titleMode === null || (qa?.isRestricted() ?? false)) return;
     const before = { mode: titleMode, selected: titleSelected };
     const result = titleFlow(titleMode, titleSelected, input);
-    titleMode = result.mode;
-    titleSelected = result.selected;
+    titleMode = result.mode; titleSelected = result.selected;
     const effect = titleEffectForTransition(before, result);
     if (effect !== null) {
       sound.playEffect(effect);
@@ -233,7 +233,7 @@ async function boot(): Promise<void> {
     if (result.action === "new-game") {
       state = createState(content.world, initialFixture); previousState = state;
       navFollower.clear(); bannerTracker.clear(); toolEventChime.reset(); ribbonSync.reset();
-      saveToast.hide(); jukeboxTrack = null; saveSession.clear();
+      saveToast.hide(); vitals.hideToast(); jukeboxTrack = null; saveSession.clear();
     }
   };
   title.onChoose((choose) => applyTitle({
@@ -250,10 +250,10 @@ async function boot(): Promise<void> {
       if (frame[button]) swallowed.add(button);
   };
   const resetTransient = (reloadArea = true, keepDarkReveal = false): void => {
-    saveSession.clearDirty(); bannerTracker.clear(); saveToast.hide(); clubhouseHub.closeAll(true);
-    jukeboxTrack = null; battlePeekOpen = false; activeArcadeRecord = null; fishStreak = 0;
-    levelUpNotices.length = 0; toolEventChime.reset(); ribbonSync.reset(); defeat.reset();
-    if (!keepDarkReveal) view.clearDarkReveal();
+    saveSession.clearDirty(); bannerTracker.clear(); saveToast.hide(); vitals.hideToast();
+    clubhouseHub.closeAll(true); jukeboxTrack = null; battlePeekOpen = false;
+    activeArcadeRecord = null; fishStreak = 0; levelUpNotices.length = 0; toolEventChime.reset();
+    ribbonSync.reset(); defeat.reset(); if (!keepDarkReveal) view.clearDarkReveal();
     encoreShrine?.closeSilent(); setPhotoMode(false, true); releasePointer();
     areaLoader.reset(); view.resetCamera(); void areaLoader.ensureArea(reloadArea);
     void assets.warmJournalAssets(state); invalidate();
@@ -272,6 +272,13 @@ async function boot(): Promise<void> {
       titlePrevious = frame; cancelDown = frame.cancel; resetTransient(true);
     },
     playEffect: (effect) => sound.playEffect(effect), lightHaptic, swallowFromFrame, invalidate,
+  });
+  const vitals = createVitalsController({
+    world: content.world, uiRoot, journal, getState: () => state,
+    applyState: (next) => { state = next; previousState = next; },
+    isOverworldFree: () => isOverworldFree(overlayContext(), levelUpNotices.length > 0),
+    openJournal: () => touch.tapButton("menu"), markDirty: saveSession.markDirty,
+    playCampEffect: () => sound.playEffect("toggle-on"), lightHaptic, invalidate,
   });
   qa = qaModule === null || qaBoot === null
     ? null
@@ -400,28 +407,20 @@ async function boot(): Promise<void> {
     lightHaptic, playToggleFeedback, bindToggle, invalidate, onConfirmHold: handleConfirmHold,
   });
   const overworldPointer = bindOverworldPointerSteer({
-    canvas: app.canvas,
-    canSteer: () => canOverworldSteer(overlayContext()),
-    playerScreen: () => view.playerScreenPoint(state),
-    playerWorld: () => state.player,
+    canvas: app.canvas, canSteer: () => canOverworldSteer(overlayContext()),
+    playerScreen: () => view.playerScreenPoint(state), playerWorld: () => state.player,
     onMove: (dir) => touch.setPointerArrow(dir.x === 0 && dir.y === 0 ? null : dir),
     onTapNearPlayer: () => {
-      if (
-        view.isResting() ||
-        findRestSpot(content.world, state) !== null ||
-        findPettableCompanion(content.world, state) !== null ||
-        findPebbleSkipSpot(content.world, state) !== null ||
-        findNearbySanctuaryCritter(content.world, state) !== null
-      ) {
-        touch.tapButton("confirm");
-      }
+      if (view.isResting() || findRestSpot(content.world, state) !== null ||
+          findPettableCompanion(content.world, state) !== null ||
+          findPebbleSkipSpot(content.world, state) !== null ||
+          findNearbySanctuaryCritter(content.world, state) !== null) touch.tapButton("confirm");
     },
     onTapGround: (screenPoint) => {
       const worldPoint = view.screenToWorldPoint(screenPoint);
       if (worldPoint !== null && navFollower.setTarget(state, worldPoint)) invalidate();
     },
-    isPhotoMode: () => photoMode,
-    isTouchUi: () => document.documentElement.dataset.touch === "on",
+    isPhotoMode: () => photoMode, isTouchUi: () => document.documentElement.dataset.touch === "on",
     onPhotoSnap: () => { void snapPostcard({ download: true }); },
     onPhotoExit: () => setPhotoMode(false),
   });
@@ -456,14 +455,10 @@ async function boot(): Promise<void> {
     ...(qa !== null ? { qa: qa.shortcuts() } : {}),
   });
   const areaLoader = createAreaLoader({
-    getArea: (areaId) => content.world.areas[areaId],
-    getState: () => state,
-    loadedAreaId: () => view.loadedAreaId(),
-    setArea: (area) => view.setArea(area),
-    prefetchArea: (area) => view.prefetch(area),
-    warmAreaOverlays: assets.warmAreaOverlays,
-    cacheAreaNpcPortraits: assets.cacheAreaNpcPortraits,
-    warmAreaMedia: assets.warmAreaMedia,
+    getArea: (areaId) => content.world.areas[areaId], getState: () => state,
+    loadedAreaId: () => view.loadedAreaId(), setArea: (area) => view.setArea(area),
+    prefetchArea: (area) => view.prefetch(area), warmAreaOverlays: assets.warmAreaOverlays,
+    cacheAreaNpcPortraits: assets.cacheAreaNpcPortraits, warmAreaMedia: assets.warmAreaMedia,
     warmBattlePortraits: assets.warmBattlePortraits,
     onLoaded: (loadedState) => {
       view.resetCamera(); navFollower.clear(); previousState = loadedState;
@@ -554,6 +549,7 @@ async function boot(): Promise<void> {
       isResting: view.isResting(), hasLantern, hasFlute, muted: sound.muted(),
       canPhoto: canPhotoMode(gate) && !photoMode, canBattlePeek: canBattlePeek(gate), inputMode,
     }), hasLasso });
+    vitals.render(overworldFree && !areaLoader.isTravelVignetteActive(), photoMode);
     areaBanner.render(bannerTracker.view(content.world, state,
       isBannerEligible(gate, hasLevelUpNotice), qa?.isActive() ?? false,
       resolveAreaBannerContext(state, getCozyWeatherMode(), getHomeRecordTrack())));
@@ -746,6 +742,7 @@ async function boot(): Promise<void> {
       if (state.finale === "credits") creditsTicks = 0;
     }
     levelUpNotices.push(...collectLevelUpNotices(content.world, stepped.events));
+    vitals.handleEvents(stepped.events);
     for (const event of stepped.events) {
       if (event.type === "ending-save") {
         endingSnapshot = event.state;
@@ -829,8 +826,9 @@ async function boot(): Promise<void> {
     const resetTransientUi = (): void => {
       titleMode = null; jukeboxTrack = null; battlePeekOpen = false; activeArcadeRecord = null;
       fishStreak = 0; toolEventChime.reset(); ribbonSync.reset(); defeat.reset();
-      view.clearDarkReveal(); setPhotoMode(false, true); clubhouseHub.closeAll(true);
-      encoreShrine?.closeSilent(); levelUpNotices.length = 0; swallowed.clear();
+      vitals.hideToast(); view.clearDarkReveal(); setPhotoMode(false, true);
+      clubhouseHub.closeAll(true); encoreShrine?.closeSilent(); levelUpNotices.length = 0;
+      swallowed.clear();
     };
     const { installShellHook } = await import("./dev/hook");
     installShellHook({

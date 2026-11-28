@@ -4,6 +4,7 @@ import {
   parseBattleContent,
   parseCritter,
   parsePartyMember,
+  partyErrors,
   feelingErrors,
 } from "../../src/content/load";
 
@@ -330,6 +331,35 @@ describe("battle check content validation", () => {
     delete nested(noTraceHint, "hints").trace;
     expect(() => parseBattleContent(noTraceHint, "battle.json"))
       .toThrow(/battle\.json.*hints/);
+  });
+
+  it("validates commands.recover in battle content and rejects shadowing it in partyErrors", () => {
+    const raw = content.world.battle;
+    const noRecover = clone(raw);
+    delete nested(noRecover, "commands").recover;
+    expect(() => parseBattleContent(noRecover, "battle.json"))
+      .toThrow(/battle\.json.*commands\.recover/);
+
+    for (const label of ["", "   "]) {
+      const emptyLabel = clone(raw);
+      nested(emptyLabel, "commands", "recover").label = label;
+      expect(() => parseBattleContent(emptyLabel, "battle.json"))
+        .toThrow(/battle\.json.*commands\.recover\.label/);
+    }
+
+    for (const energy of [0, -1, 1.5]) {
+      const badEnergy = clone(raw);
+      nested(badEnergy, "commands", "recover").energy = energy;
+      expect(() => parseBattleContent(badEnergy, "battle.json"))
+        .toThrow(/battle\.json.*commands\.recover\.energy/);
+    }
+
+    const memberRaw = partyMember();
+    nested(memberRaw, "command").id = "recover";
+    const parsedMember = parsePartyMember(memberRaw, "party/maddie.json");
+    expect(partyErrors({ [parsedMember.id]: parsedMember }, content.world.critters)).toContain(
+      `party ${parsedMember.id}: command recover is a shared command`,
+    );
   });
 
   it("rejects missing or unknown feelings and names the field", () => {

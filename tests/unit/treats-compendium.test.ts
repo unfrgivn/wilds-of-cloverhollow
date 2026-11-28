@@ -431,8 +431,8 @@ describe("journal Critter Compendium & carried treats", () => {
     });
 
     expect(carriedTreats(world, ownedFrog)).toEqual([
-      { id: "orchard-apple", name: "Orchard Apple", count: 2 },
-      { id: "berry-cone", name: "Berry Swirl Cone", count: 1 },
+      { id: "orchard-apple", name: "Orchard Apple", count: 2, energy: 2, magic: 1 },
+      { id: "berry-cone", name: "Berry Swirl Cone", count: 1, energy: 3, magic: 2 },
     ]);
   });
 });

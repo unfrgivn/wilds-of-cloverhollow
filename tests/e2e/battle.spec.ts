@@ -410,4 +410,62 @@ test.describe("frog battle", () => {
       await expect(page.locator("html")).not.toHaveAttribute("data-battle", "open");
       await expect(page.locator("html")).not.toHaveAttribute("data-defeat", "open");
     });
+
+  test("real keys: Recover displays +3 leaves and restores 3 energy after burst damage",
+    { tag: "@smoke" }, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto("./");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await resetPaused(page, "plaza");
+      for (const [key, ticks] of approach) await hold(page, key, ticks);
+      await hold(page, "ArrowLeft", 35);
+      await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
+
+      // Miss checks and frog bursts until energy drops to 2 or 1 leaves on a command menu.
+      for (let action = 0; action < 120; action += 1) {
+        const battle = await readBattle(page);
+        if (battle === null) throw new Error("battle ended unexpectedly");
+        if (battle.phase === "command" && await shown(page) && battle.energy <= 2) break;
+        if (battle.phase === "check") {
+          for (let tick = 0; tick < 200; tick += 1) {
+            if ((await readBattle(page))?.phase !== "check") break;
+            await step(page, 1);
+          }
+          continue;
+        }
+        await press(page);
+      }
+
+      const lowEnergy = await readBattle(page);
+      expect(lowEnergy?.phase).toBe("command");
+      const beforeEnergy = lowEnergy?.energy ?? 0;
+      expect(beforeEnergy).toBeGreaterThanOrEqual(1);
+      expect(beforeEnergy).toBeLessThanOrEqual(2);
+
+      // Select Recover with real keys if the cursor is not already on it.
+      if (lowEnergy?.selected !== 1) {
+        await hold(page, "ArrowDown", 1);
+        await step(page, 1);
+      }
+      expect((await readBattle(page))?.selected).toBe(1);
+      const selectedButton = page.locator('.battle-command[aria-selected="true"]');
+      await expect(selectedButton.locator(".battle-command-label")).toHaveText("Recover");
+      await expect(selectedButton.locator(".battle-command-detail")).toHaveText("+3 · 2 MP");
+      await expect(page.locator(".sticker-subtitle")).toHaveText(
+        "Cast Recover (2 MP) to restore 3 leaves and ready your move.",
+      );
+      const magicRow = page.locator(".battle-magic-row");
+      await expect(magicRow).toHaveAttribute("data-magic", "4/4");
+      await expect(page.locator(".battle-magic-star.is-full")).toHaveCount(4);
+
+      // Confirm Recover and verify +3 leaves restored and 2 MP spent in both state and HUD.
+      await press(page);
+      const afterRecover = await readBattle(page);
+      expect(afterRecover?.phase).toBe("result");
+      expect(afterRecover?.command).toBe("recover");
+      expect(afterRecover?.energy).toBe(beforeEnergy + 3);
+      await expect(page.locator(".battle-leaf.is-full")).toHaveCount(beforeEnergy + 3);
+      await expect(magicRow).toHaveAttribute("data-magic", "2/4");
+      await expect(page.locator(".battle-magic-star.is-full")).toHaveCount(2);
+    });
 });

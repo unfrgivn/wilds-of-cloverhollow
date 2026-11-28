@@ -12,9 +12,15 @@
         "goodWindow": 11
       }
     },
+    "recover": {
+      "label": "Recover",
+      "energy": 3,
+      "magicCost": 2
+    },
     "snack": {
       "label": "Snack",
-      "snackDetail": "×N"
+      "snackDetail": "×N",
+      "magic": 1
     },
     "run": {
       "label": "Run"

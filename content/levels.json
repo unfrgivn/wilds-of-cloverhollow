@@ -103,6 +103,8 @@
   "stats": {
     "lifeBase": 5,
     "lifeEvery": 3,
+    "mpBase": 4,
+    "mpEvery": 2,
     "guardEvery": 5,
     "commands": {
       "soothe": {

@@ -210,7 +210,20 @@ export function battleCommandPreview(
       ? "Jordan juggles glowing stars. Ricochets across targets!"
       : "Jordan juggles glowing stars. Tap on the beat!";
   } else if (command.id === "recover") {
-    base = "Take a calm breath to restore 1 leaf and ready your move.";
+    if (command.label === "Breathe") {
+      base = "Take a slow breath to restore 1 MP and ready your move.";
+    } else {
+      const mpMatch = /^\+(\d+)\s*·\s*(\d+)\s*MP$/.exec(command.detail ?? "");
+      if (mpMatch?.[1] !== undefined && mpMatch[2] !== undefined) {
+        const leaves = mpMatch[1];
+        const leafWord = leaves === "1" ? "leaf" : "leaves";
+        base = `Cast Recover (${mpMatch[2]} MP) to restore ${leaves} ${leafWord} ` +
+          "and ready your move.";
+      } else {
+        const amount = command.detail?.replace(/^\+/, "") ?? "energy";
+        base = `Take a calm breath to restore ${amount} and ready your move.`;
+      }
+    }
   } else if (command.id === "snack") {
     base = "Share a snack or favourite treat.";
   } else if (command.id === "talk") {

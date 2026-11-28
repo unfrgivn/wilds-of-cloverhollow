@@ -1,9 +1,14 @@
 import "./journal.css";
 import { element, setAttribute, setText } from "./dom";
 import {
-  coinMarkup, cookieMarkup, gemMarkup, heartMarkup, icon, ticketMarkup,
+  coinMarkup, cookieMarkup, gemMarkup, ticketMarkup,
 } from "./icons";
 import { type JournalBadgesRenderView } from "./journal-badges";
+import {
+  createJournalCampSection,
+  type JournalCampHandlers,
+  type JournalVitalsView,
+} from "./journal-camp";
 import {
   createJournalFieldOverlays, type JournalFieldNoteFish, type JournalFieldNoteSticker,
 } from "./journal-field-note";
@@ -31,11 +36,13 @@ export type JournalPage = "notes" | "map" | "options";
 export type JournalSticker = JournalFieldNoteSticker;
 export type JournalPrize = JournalSticker;
 export type JournalFishEntry = JournalFieldNoteFish;
+export type { JournalVitalsView };
 
 export type JournalView = JournalOptionsView & JournalMapView & {
   visible: boolean;
   /** Newest first; the game decides the order. */
   notes: string[];
+  vitals?: JournalVitalsView;
   treats?: CarriedTreat[];
   stickers: JournalSticker[];
   prizes: JournalPrize[];
@@ -95,8 +102,9 @@ function supply(kind: keyof typeof supplyMarkup, label: string): {
   return { root, count };
 }
 
-export type JournalControl = JournalOptionsHandlers & {
-  render: (view: JournalView) => void;
+export type JournalControl = JournalOptionsHandlers &
+  JournalCampHandlers & {
+    render: (view: JournalView) => void;
   setPage: (page: JournalPage) => void;
   stepPage: (delta: -1 | 1) => void;
   scrollActivePage: (deltaY: number) => boolean;
@@ -145,14 +153,12 @@ export function createJournal(root: HTMLElement): JournalControl {
   volumeLabel.append(volume.button);
   supplies.append(coins.root, snacks.root, audio, volumeLabel);
   notesHead.append(notesHeading, supplies);
-  const treatsStrip = element("div", "journal-treats-strip");
-  treatsStrip.setAttribute("aria-label", "Specialty treats");
-  treatsStrip.hidden = true;
+  const camp = createJournalCampSection();
   const notes = element("ul", "journal-notes");
   const empty = element("p", "journal-empty");
   empty.textContent = "Nothing yet. Look around!";
   const members = element("div", "journal-members");
-  notesPage.append(notesHead, treatsStrip, members, notes, empty);
+  notesPage.append(notesHead, camp.campBar, camp.treatsStrip, members, notes, empty);
 
   let latestView: JournalView | null = null;
   let onPageChange: (page: JournalPage) => void = () => undefined;
@@ -210,7 +216,6 @@ export function createJournal(root: HTMLElement): JournalControl {
 
   let page: JournalPage = "notes";
   let wasVisible = false;
-  let treatsSignature = "";
 
   const applyPage = (next: JournalPage, notify: boolean): void => {
     fieldOverlays.closeAll();
@@ -286,6 +291,9 @@ export function createJournal(root: HTMLElement): JournalControl {
     onToggleBadge: (cb) => { onToggleBadge = cb; },
     onBuyBadge: (cb) => { onBuyBadge = cb; },
     onClose: (cb) => { onClose = cb; },
+    onCastRecover: camp.onCastRecover,
+    onUseSnack: camp.onUseSnack,
+    onUseTreat: camp.onUseTreat,
     ...optionsPage.handlers,
     render: (view) => {
       latestView = view;
@@ -294,6 +302,7 @@ export function createJournal(root: HTMLElement): JournalControl {
         fieldOverlays.closeAll();
         applyPage("notes", false);
         mapPage.resetSelection();
+        camp.clearStatus();
       }
       wasVisible = view.visible;
       if (!view.visible) return;
@@ -315,28 +324,7 @@ export function createJournal(root: HTMLElement): JournalControl {
       audio.classList.toggle("is-muted", view.muted);
       syncSlider(volume.button, volume.value, view.level);
       optionsPage.render(view);
-
-      const treats = view.treats ?? [];
-      const nextTreatsSignature = treats.map((item) => `${item.id}:${item.count}`).join("|");
-      if (nextTreatsSignature !== treatsSignature) {
-        treatsSignature = nextTreatsSignature;
-        treatsStrip.hidden = treats.length === 0;
-        if (treats.length === 0) {
-          treatsStrip.replaceChildren();
-        } else {
-          const stripLabel = element("span", "journal-treats-label");
-          stripLabel.textContent = "TREATS";
-          treatsStrip.replaceChildren(
-            stripLabel,
-            ...treats.map((item) => {
-              const pill = element("span", "journal-treat-pill");
-              setAttribute(pill, "data-treat", item.id);
-              pill.append(icon(heartMarkup, "journal-treat-heart"), `${item.name} ×${item.count}`);
-              return pill;
-            }),
-          );
-        }
-      }
+      camp.render(view.vitals, view.snacks, view.treats ?? []);
 
       while (notes.children.length < view.notes.length) notes.append(element("li", "journal-note"));
       while (notes.children.length > view.notes.length) notes.lastElementChild?.remove();

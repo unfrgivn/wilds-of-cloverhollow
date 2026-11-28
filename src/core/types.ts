@@ -538,6 +538,7 @@ export type TreatItem = {
   name: string;
   price: number;
   energy: number;
+  magic?: number;
   calm: number;
   favouriteCalm: number;
   sparkleBonus?: number;
@@ -857,7 +858,8 @@ export type BattleContent = {
   };
   commands: {
     soothe: { label: string; check: CheckSpec };
-    snack: { label: string; snackDetail: string };
+    recover: { label: string; energy: number; magicCost: number };
+    snack: { label: string; snackDetail: string; magic: number };
     run: { label: string };
   };
   // What a critter can feel (Milestone 42): each feeling's label and the
@@ -1151,7 +1153,7 @@ export type CheckState =
   | WhackState
   | SpinSnagState;
 // The commands every battle has; the party's commands come from its roster.
-export type SharedCommandId = "soothe" | "snack" | "run";
+export type SharedCommandId = "soothe" | "recover" | "snack" | "run";
 export type FriendCommand = {
   calm: number;
   great: number;
@@ -1484,6 +1486,8 @@ export type BattleView = {
   selected: number;
   energy: number;
   energyMax: number;
+  magic: number;
+  magicMax: number;
   calm: number;
   calmMax: number;
   check: BattleCheckView | null;
@@ -1592,6 +1596,8 @@ export type State = {
   lantern: boolean;
   coins: number;
   snacks: number;
+  life?: number;
+  magic?: number;
   treats?: Record<string, number>;
   caughtFish?: Record<string, number>;
   encore?: EncoreRecord;
@@ -1660,4 +1666,5 @@ export type Event =
   | { type: "ending-save"; state: State }
   | { type: "open-encore-shrine" }
   | { type: "open-decor"; room: "clubhouse" | "bedroom" }
-  | { type: "open-workbench"; tab: "garden" | "workbench" };
+  | { type: "open-workbench"; tab: "garden" | "workbench" }
+  | { type: "rest-heal"; spotId: string; restoredLife: number; restoredMagic: number };

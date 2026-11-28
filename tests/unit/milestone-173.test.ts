@@ -78,6 +78,8 @@ function makeView(activeId: string, activeName: string): BattleView {
     selected: 0,
     energy: 5,
     energyMax: 6,
+    magic: 4,
+    magicMax: 4,
     calm: 15,
     calmMax: 50,
     check: null,

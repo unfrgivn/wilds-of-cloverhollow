@@ -1,5 +1,7 @@
 export * from "./types";
 export * from "./levels";
+export * from "./vitals";
+export * from "./rest";
 export * from "./surfaces";
 export * from "./battle";
 export * from "./battle-formations";

@@ -62,6 +62,8 @@ function baseBattleView(battle: Battle, overrides: Partial<BattleView> = {}): Ba
     selected: battle.selected,
     energy: battle.energy,
     energyMax: 5,
+    magic: 4,
+    magicMax: 4,
     calm: battle.calm,
     calmMax: 100,
     check: null,

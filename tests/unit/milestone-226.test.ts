@@ -32,10 +32,10 @@ function routeModule(modulePath: string): string | null {
 }
 
 describe("Milestone 225: Complete 35-Track OST — Music Room (melody) & Art Room (canvas)", () => {
-  it("expands jukeboxTracks & JUKEBOX_ALBUM to 35 unique themes with scores & scales", () => {
-    expect(jukeboxTracks).toHaveLength(35);
-    expect(new Set(jukeboxTracks).size).toBe(35);
-    expect(JUKEBOX_ALBUM).toHaveLength(35);
+  it("expands jukeboxTracks & JUKEBOX_ALBUM to 36 unique themes with scores & scales", () => {
+    expect(jukeboxTracks).toHaveLength(36);
+    expect(new Set(jukeboxTracks).size).toBe(36);
+    expect(JUKEBOX_ALBUM).toHaveLength(36);
     expect(JUKEBOX_ALBUM.map((entry) => entry.track)).toEqual([...jukeboxTracks]);
 
     const schoolIdx = jukeboxTracks.indexOf("school");
@@ -81,9 +81,9 @@ describe("Milestone 225: Complete 35-Track OST — Music Room (melody) & Art Roo
       expect(scale.length, `${id} scale length`).toBe(6);
       expect(trackScaleNotes(id)).toBe(scale);
     }
-    expect(seenTitles.size).toBe(35);
+    expect(seenTitles.size).toBe(36);
 
-    // Exhaustive harmonic scale coverage across all 36 MusicTrack values (35 playable + silent).
+    // Exhaustive harmonic scale coverage across all 37 MusicTrack values (36 playable + silent).
     const allTracks: readonly MusicTrack[] = [...jukeboxTracks, "silent"];
     expect(Object.keys(TRACK_SCALES).sort()).toEqual([...allTracks].sort());
     expect(trackScaleNotes("melody")).toEqual([523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]);
@@ -93,7 +93,7 @@ describe("Milestone 225: Complete 35-Track OST — Music Room (melody) & Art Roo
   it("composes melody (3/4 C major) and canvas (4/4 F major) as 16-bar 5-voice scores", () => {
     expect(scores.melody).toBe(schoolScores.melody);
     expect(scores.canvas).toBe(schoolScores.canvas);
-    expect(Object.keys(schoolScores).sort()).toEqual(["canvas", "melody"]);
+    expect(Object.keys(schoolScores).sort()).toEqual(["canvas", "melody", "mystery"]);
 
     expect(schoolScores.melody.bpm).toBe(96);
     expect(schoolScores.melody.stepsPerBar).toBe(12);

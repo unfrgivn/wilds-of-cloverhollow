@@ -54,10 +54,10 @@ describe("Milestone 116: Journal Arcade Records Strip", () => {
   });
 });
 
-describe("Milestone 116: Keyboard-Accessible 35-Track Music Box Jukebox", () => {
+describe("Milestone 116: Keyboard-Accessible 36-Track Music Box Jukebox", () => {
   it("formats accessible track labels for live area themes and active jukebox browsing", () => {
     const fishingIndex = jukeboxTracks.indexOf("fishing");
-    expect(jukeboxTracks).toHaveLength(35);
+    expect(jukeboxTracks).toHaveLength(36);
     expect(fishingIndex).toBe(11);
     expect(trackTitles.fishing).toBe("Docked by the Tide");
 
@@ -68,7 +68,7 @@ describe("Milestone 116: Keyboard-Accessible 35-Track Music Box Jukebox", () => 
         total: jukeboxTracks.length,
       }),
     ).toBe(
-      "Track 12 of 35: Docked by the Tide — press Left or Right to browse, " +
+      "Track 12 of 36: Docked by the Tide — press Left or Right to browse, " +
         "Enter to return to area theme",
     );
 

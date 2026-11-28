@@ -47,5 +47,6 @@ export const scores: Record<PlayableTrack, Score> = {
   encore: interiorScores.encore,
   talk: townScores.talk,
   hearts: interiorScores.hearts,
+  mystery: schoolScores.mystery,
   morning: townScores.morning,
 };

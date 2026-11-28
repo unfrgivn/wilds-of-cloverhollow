@@ -83,6 +83,12 @@ const LIGHT_HAPTIC_CUES: ReadonlySet<SoundCue> = new Set<SoundCue>([
   "item",
 ]);
 
+const CUTSCENE_CELEBRATE_CUES: ReadonlySet<SoundCue> = new Set<SoundCue>([
+  "chime-blue",
+  "sticker",
+  "prize-won",
+]);
+
 function recordChanged(
   previous: Readonly<Record<string, string>> | undefined,
   next: Readonly<Record<string, string>> | undefined,
@@ -180,8 +186,10 @@ export function didSwitchBattleTarget(
 
 /** Projects a simulation tick's transitions and sound cues to a tactile haptic kind. */
 export function hapticForTick(
-  previous: Pick<State, "battle"> & Partial<Pick<State, "area" | "puzzleArea" | "encore">>,
-  next: Pick<State, "battle"> & Partial<Pick<State, "area" | "puzzleArea" | "encore">>,
+  previous: Pick<State, "battle"> &
+    Partial<Pick<State, "area" | "puzzleArea" | "encore" | "cutscene">>,
+  next: Pick<State, "battle"> &
+    Partial<Pick<State, "area" | "puzzleArea" | "encore" | "cutscene">>,
   cues: readonly SoundCue[],
   options?: { goldenCooked?: boolean; world?: Pick<World, "critters"> },
 ): HapticKind | null {
@@ -205,6 +213,16 @@ export function hapticForTick(
         next.battle?.phase === "check" &&
         next.battle.check?.side === "critter"));
   const bossPhase2Started = enteredBossPhase2(previous.battle, next.battle, options?.world);
+  const nextCutscene = next.cutscene;
+  const prevCutsceneTick =
+    previous.cutscene?.id === nextCutscene?.id ? (previous.cutscene?.tick ?? -1) : -1;
+  const cutsceneSfxStep =
+    nextCutscene !== undefined &&
+    nextCutscene.tick > prevCutsceneTick &&
+    nextCutscene.tickSfx.length > 0;
+  const cutsceneCelebrate =
+    cutsceneSfxStep &&
+    nextCutscene.tickSfx.some((cue) => CUTSCENE_CELEBRATE_CUES.has(cue));
   if (
     options?.goldenCooked === true ||
     soothedNow ||
@@ -212,7 +230,8 @@ export function hapticForTick(
     bossPhase2Started ||
     puzzleSolvedNow ||
     encoreTrophyEarned ||
-    cues.some((cue) => CELEBRATE_HAPTIC_CUES.has(cue))
+    cues.some((cue) => CELEBRATE_HAPTIC_CUES.has(cue)) ||
+    cutsceneCelebrate
   ) {
     return "celebrate";
   }
@@ -255,7 +274,8 @@ export function hapticForTick(
     whackHit ||
     spinSnagTurn ||
     targetSwitched ||
-    cues.some((cue) => LIGHT_HAPTIC_CUES.has(cue))
+    cues.some((cue) => LIGHT_HAPTIC_CUES.has(cue)) ||
+    cutsceneSfxStep
   ) {
     return "light";
   }

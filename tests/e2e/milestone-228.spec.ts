@@ -145,7 +145,7 @@ test.describe("Milestone 227: Clubhouse & Bedroom Home Record Player + Album Shu
         await expect(festivalTrack.locator(".journal-album-home-tag")).toHaveText("★ Home");
         await expect(card.locator(".journal-album-home-tag:visible")).toHaveCount(1);
 
-        // Return to All · 35 and scroll festival into view for a clean 1280x720 review shot.
+        // Return to All · 36 and scroll festival into view for a clean 1280x720 review shot.
         await card.locator('.journal-album-filter[data-album-category="all"]').click();
         await festivalTrack.scrollIntoViewIfNeeded();
         await step(page, 1);

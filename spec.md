@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 241)
+Last updated: 2026-11-28 (Milestone 242)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -363,7 +363,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   (crossing 50% calm on single-foe or multi-foe mini-bosses), Spatial
   Puzzle solve (`puzzleArea.lastSolved` transition), new Boss Encore Star Trophy
   (`encore.trophies.length` increase), `battle-together`, `prize-won`,
-  `fish-catch`, `level-up`, `sticker`, `skee-hundred`, and `taco-order`;
+  `fish-catch`, `level-up`, `sticker`, `skee-hundred`, `taco-order`, and
+  choreographed cutscene SFX steps emitting `chime-blue`, `sticker`, or
+  `prize-won` (`cutscene.tickSfx` on advancing `cutscene.tick`);
   `"medium"` on `GREAT!` `battle-hit`, `comet-bump`, `lasso-twirl`, `cook-ding`,
   `taco-oops`, and `battle-faint`; and `"light"` on `whack` ticket hits,
   `spin-snag` lasso quarter-turns, Prism Mirror rotation
@@ -371,8 +373,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`puzzleArea.heldPlates` change), Overworld Rainbow Lasso grapple launch
   (`puzzleArea.lasso.tick === 0`), Harmony Flute chime (`puzzleArea.recentChime`
   change), `battle-recover`, `claw-grab`, `mole-boop`, `taco-top`, `fish-bite`,
-  `skee-score`, `comet-star`, `flute`, `lantern-on`, `coin`, `item`, and
-  companion pet (Milestones 122, 142, 165, 195 & 198).
+  `skee-score`, `comet-star`, `flute`, `lantern-on`, `coin`, `item`,
+  companion pet, and all other choreographed cutscene `tickSfx` steps
+  (Milestones 122, 142, 165, 195, 198 & 241).
 
 ### 3.2 Input
 - Devices produce one `ActionFrame` per tick: a `move` vector (x and y in
@@ -600,29 +603,45 @@ ios/            Capacitor iOS project (from Milestone 4).
   5-voice chamber waltz across `harp`, `piano`, `flute`, `celesta`, and `pad`,
   softly ducked over the area's active ambience bed whenever a Party
   Heart-to-Heart `h2h_*` dialogue knot is active outside battles/arcade,
-  Milestone 191), `morning` ("Waking Up", during the morning and credits
-  finale), and `silent` ("Quiet", for `harness`). `jukeboxTracks` exports all 35
+  Milestone 191), `mystery` ("Footprints in Purple", 92 BPM 4/4 D minor / F major
+  16-bar 5-voice hushed chamber mystery across `celesta`, `harp`, `flute`, `pad`,
+  and `bass`, Milestone 241), `morning` ("Waking Up", during the morning and
+  credits finale and `dawn-wakeup`), and `silent` ("Quiet", for `harness`).
+  `cutsceneSoundtrackTrack(cutsceneId)` (`src/core/music.ts`, Milestone 241)
+  scores all 15 choreographed story cutscenes while preserving each area's
+  natural ambience bed and ducking softly under spoken dialogue: all 6
+  Purple-Hood foreshadowing cutscenes (`plaza-hood-sighting`,
+  `milo-school-sketch`, `milo-plaza-raccoon`, `milo-bay-wrapper`,
+  `milo-pass-melody`, `milo-loft-sketch`) play `"mystery"`, all 6 empathetic
+  mini-boss stress vignettes (`miniboss-ms-coral`, `miniboss-mr-bell`,
+  `miniboss-mrs-flurry`, `miniboss-ms-rowan`, `miniboss-mr-pip`,
+  `miniboss-chef-mateo`) play `"talk"`, `dawn-wakeup` plays `"morning"`, and
+  arrival intros (`sue-bay-intro`, `jordan-pass-intro`) return `null` so area
+  themes continue naturally. `jukeboxTracks` exports all 36
   non-silent themes in story/album order (`title`, `home`, `cafe`, `market`,
   `parlor`, `loft`, `bloom`, `school`, `melody`, `canvas`, `bay`, `fishing`,
   `cottage`, `island`,
   `pass`, `lodge`, `cabin`, `summit`, `cavern`, `woods`, `clubhouse`, `hills`,
   `road`, `sanctuary`, `festival`, `arcade`, `taco`, `enchanted`,
-  `enchanted-calm`, `battle`, `boss`, `encore`, `talk`, `hearts`, `morning`) for the
+  `enchanted-calm`, `battle`, `boss`, `encore`, `talk`, `hearts`, `mystery`,
+  `morning`) for the
   Journal OPTIONS Music Box and the interactive **Soundtrack Album** modal
   (`JUKEBOX_ALBUM` / `trackAlbumEntry` / `TrackCategory` / `TrackAlbumMeta` in
-  `src/core/music.ts`, Milestones 213 & 225 — exhaustive 35-track liner-notes registry
-  with track numbers `1..35`, region tags, 5 categories `town` / `interiors` /
+  `src/core/music.ts`, Milestones 213, 225 & 241 — exhaustive 36-track
+  liner-notes registry
+  with track numbers `1..36`, region tags, 5 categories `town` / `interiors` /
   `wilds` / `festive` / `story`, warm 1-line mood notes, and accent hues; shell-only
   override, never saved, plays unducked while the journal is open and returns
   smoothly to the live area theme on close, title, or reset). In addition,
-  players can pin any of the 35 themes as their custom **Bedroom & Clubhouse Home
+  players can pin any of the 36 themes as their custom **Bedroom & Clubhouse Home
   Record** (`HOME_RECORD_AREAS`, `isJukeboxTrack`, `applyHomeRecord`, and
   deterministic zero-`Math.random()` `pickShuffleTrack` in `src/core/music.ts`,
   persisted cleanly via `src/platform/home-record-prefs.ts` under
   `"cloverhollow-home-record"`, default `null`, applied in `resolveSoundtrack` /
   `stepJukeboxTrack` outside title/QA/Jukebox overrides while yielding to
-  battles, Clubhouse Microwave/`arcade`, Waking-Up morning/credits `finale`, and
-  `h2h_*` Heart-to-Hearts, Milestone 227). Ambience beds
+  battles, Clubhouse Microwave/`arcade`, scored story cutscenes, Waking-Up
+  morning/credits `finale`, and
+  `h2h_*` Heart-to-Hearts, Milestones 227 & 241). Ambience beds
   (`none`, `town-breeze`, `ocean`, `mountain-wind`, `hearth`, `forest`,
   `enchanted-shimmer`, `arcade-hum`, `cavern-drips`, `cafe-murmur`) match each
   outdoor area, the café, the lodge, the cavern, and the arcade, and pause in
@@ -636,7 +655,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   segment/recipe schedulers, voice blip and ambient chatter synthesis helpers,
   and scale/footstep pitch helpers live in modular
   `src/platform/audio-playback.ts` (Milestone 229 / Track E19Q).
-  Its master chain routes SFX, music (`src/platform/music.ts` over the 35
+  Its master chain routes SFX, music (`src/platform/music.ts` over the 36
   multi-voice scores split across `src/platform/scores-helpers.ts`,
   `src/platform/scores-town.ts`, `src/platform/scores-wilds.ts`,
   `src/platform/scores-interiors.ts`, `src/platform/scores-expansion.ts`, and
@@ -674,8 +693,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   exploration themes on the nearest bar downbeat after battles or shop visits
   via `resumeBarStep` (preserving `stepsPerBar` alignment across 4/4 and 3/4
   waltz scores while `FRESH_START_TRACKS` (`title`, `taco`, `battle`, `boss`,
-  `encore`, `talk`, `hearts`, and `morning`) always start fresh at step 0, Milestones
-  152, 160, 191 & 195),
+  `encore`, `talk`, `hearts`, `mystery`, and `morning`) always start fresh at
+  step 0, Milestones 152, 160, 191, 195 & 241),
   and pauses cleanly on `visibilitychange` when backgrounded; when returning
   visible on `visibilitychange` or `pageshow` (Milestone 132), pure
   `shouldResumeAudioOnVisible(hidden, state)` (`src/platform/audio.ts`)
@@ -728,9 +747,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   bit-identical on `neutral`/omitted, pausing blips cleanly during `{pause:N}`
   dramatic beats via `buildSoundContext`), and pitch `choice-move`,
   `battle-command`, and `choice-select` clicks to the active soundtrack's
-  pentatonic scale (across all 35 tracks + `silent`, with `hearts` tuned to
+  pentatonic scale (across all 36 tracks + `silent`, with `hearts` tuned to
   `EB_MAJOR_WARM`, `encore` tuned to `G_MAJOR`, `melody` tuned to `C_MAJOR`,
-  and `canvas` tuned to `F_MAJOR`).
+  `canvas` tuned to `F_MAJOR`, and `mystery` tuned to `D_MINOR_PENTA`).
   Browsers hold the context (`suspended`, or WebKit's `interrupted`) until a
   key, click, or tap; a gamepad press is not a user activation in any browser,
   so a pad-only player on the web hears nothing until one. The iOS app's web
@@ -3564,24 +3583,26 @@ trunks keep its two exits.
 - Dev builds log `[cloverhollow] title {mode, options}` (the visible buttons'
   rects, CSS px) when the mode changes; `just ios-smoke` taps New game from
   them on a fresh install and Continue after the relaunch.
-- Dynamic browser tab title (`src/shell/document-title.ts`, Milestones 138 &
-  202): `formatDocumentTitle(world, state, { titleOpen, creditsOpen, photoMode?,
-  encoreShrineOpen?, decorOpen? })` keeps `document.title` in sync on change
-  only (zero per-frame DOM churn): `"Wilds of Cloverhollow"` on the title screen
-  or `harness`, `"Thank You for Playing · Wilds of Cloverhollow"` during
-  credits, `"Starlight Encore: <Boss> · Wilds of Cloverhollow"` during Boss
-  Encore rematches (`battle.encore`), `"Calming <Critter> +<N> · Wilds of
+- Dynamic browser tab title (`src/shell/document-title.ts`, Milestones 138,
+  202 & 241): `formatDocumentTitle(world, state, { titleOpen, creditsOpen,
+  photoMode?, encoreShrineOpen?, decorOpen? })` keeps `document.title` in sync
+  on change only (zero per-frame DOM churn): `"Wilds of Cloverhollow"` on the
+  title screen or `harness`, `"Thank You for Playing · Wilds of Cloverhollow"`
+  during credits, `"Starlight Encore: <Boss> · Wilds of Cloverhollow"` during
+  Boss Encore rematches (`battle.encore`), `"Calming <Critter> +<N> · Wilds of
   Cloverhollow"` during multi-critter formations while more than one active foe
   remains (collapsing to `"Calming <Critter> · Wilds of Cloverhollow"` once one
   remains or in single-foe calm-downs), `"<Minigame> · Wilds of Cloverhollow"`
   across all seven minigames (`Claw Machine`, `Skee-Ball`, `Boop-a-Mole`,
   `Comet Cruise`, `Clubhouse Microwave`, `Bubblegum Bay Fishing`, `Chef Mateo's
-  Taco Truck`), `"Dream Memory Shrine · Wilds of Cloverhollow"` while the
-  Encore Shrine is open, `"Decorating <Area Name> · Wilds of Cloverhollow"` (or
-  `"Decorating · Wilds of Cloverhollow"`) while the Room Decor Picker is open,
-  `"Photo Mode · <Area Name> · Wilds of Cloverhollow"` (or `"Photo Mode · Wilds
-  of Cloverhollow"`) in Photo Mode, and `"<Area Name> · Wilds of Cloverhollow"`
-  in overworld areas.
+  Taco Truck`), `"Story Scene · <Area Name> · Wilds of Cloverhollow"` (or
+  `"Story Scene · Wilds of Cloverhollow"`) during active choreographed
+  cutscenes (`state.cutscene !== undefined`, spoiler-free), `"Dream Memory
+  Shrine · Wilds of Cloverhollow"` while the Encore Shrine is open,
+  `"Decorating <Area Name> · Wilds of Cloverhollow"` (or `"Decorating · Wilds
+  of Cloverhollow"`) while the Room Decor Picker is open, `"Photo Mode · <Area
+  Name> · Wilds of Cloverhollow"` (or `"Photo Mode · Wilds of Cloverhollow"`) in
+  Photo Mode, and `"<Area Name> · Wilds of Cloverhollow"` in overworld areas.
 
 ### 7.4 The wake-up and the credits (Milestones 56 & 192, Elevation Track E12)
 - `state.finale` is `null` in the dream, `morning` once the ending wakes Fae,

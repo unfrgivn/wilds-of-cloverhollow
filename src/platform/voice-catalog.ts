@@ -552,4 +552,5 @@ export const TRACK_SCALES: Readonly<Record<MusicTrack, readonly number[]>> = {
   parlor: BB_MAJOR,
   enchanted: F_LYDIAN,
   boss: D_MINOR_PENTA,
+  mystery: D_MINOR_PENTA,
 };

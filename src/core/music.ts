@@ -35,6 +35,7 @@ export type MusicTrack =
   | "encore"
   | "talk"
   | "hearts"
+  | "mystery"
   | "morning"
   | "silent";
 
@@ -87,6 +88,7 @@ export const jukeboxTracks: readonly JukeboxTrack[] = [
   "encore",
   "talk",
   "hearts",
+  "mystery",
   "morning",
 ];
 
@@ -95,17 +97,45 @@ const JUKEBOX_TRACK_SET: ReadonlySet<string> = new Set<string>(jukeboxTracks);
 /** Areas where the player's pinned Home Record plays in place of the default room theme. */
 export const HOME_RECORD_AREAS: ReadonlySet<string> = new Set(["bedroom", "clubhouse"]);
 
-/** Type guard verifying an arbitrary runtime value is one of the 35 playable Jukebox tracks. */
+/** Type guard verifying an arbitrary runtime value is one of the 36 playable Jukebox tracks. */
 export function isJukeboxTrack(value: unknown): value is JukeboxTrack {
   return typeof value === "string" && JUKEBOX_TRACK_SET.has(value);
 }
 
+const MYSTERY_CUTSCENES: ReadonlySet<string> = new Set([
+  "plaza-hood-sighting",
+  "milo-school-sketch",
+  "milo-plaza-raccoon",
+  "milo-bay-wrapper",
+  "milo-pass-melody",
+  "milo-loft-sketch",
+]);
+
+const MINIBOSS_CUTSCENES: ReadonlySet<string> = new Set([
+  "miniboss-ms-coral",
+  "miniboss-mr-bell",
+  "miniboss-mrs-flurry",
+  "miniboss-ms-rowan",
+  "miniboss-mr-pip",
+  "miniboss-chef-mateo",
+]);
+
+/** Maps a choreographed cutscene ID to its bespoke soundtrack theme, or null for area music. */
+export function cutsceneSoundtrackTrack(cutsceneId: string): JukeboxTrack | null {
+  if (MYSTERY_CUTSCENES.has(cutsceneId)) return "mystery";
+  if (MINIBOSS_CUTSCENES.has(cutsceneId)) return "talk";
+  if (cutsceneId === "dawn-wakeup") return "morning";
+  return null;
+}
+
 /**
  * Overrides the active room soundtrack in Bedroom & Clubhouse with the player's pinned
- * Home Record while yielding cleanly to battles, minigames, finale scenes, and Heart-to-Hearts.
+ * Home Record while yielding cleanly to battles, minigames, scored cutscenes, finale scenes,
+ * and Heart-to-Hearts.
  */
 export function applyHomeRecord(
-  state: Pick<State, "area" | "battle" | "arcade" | "finale" | "dialogue">,
+  state: Pick<State, "area" | "battle" | "arcade" | "finale" | "dialogue"> &
+    Partial<Pick<State, "cutscene">>,
   base: SoundtrackState,
   homeRecord: JukeboxTrack | null,
 ): SoundtrackState {
@@ -115,6 +145,7 @@ export function applyHomeRecord(
     state.battle !== null ||
     state.arcade !== null ||
     state.finale !== null ||
+    (state.cutscene !== undefined && cutsceneSoundtrackTrack(state.cutscene.id) !== null) ||
     state.dialogue?.knot.startsWith("h2h_") === true
   ) {
     return base;
@@ -198,6 +229,7 @@ export const trackTitles: Record<MusicTrack, string> = {
   encore: "Starlight Encore!",
   talk: "Listening Heart",
   hearts: "Warm Hearth Hearts",
+  mystery: "Footprints in Purple",
   morning: "Waking Up",
   silent: "Quiet",
 };
@@ -272,10 +304,13 @@ const TRACK_ALBUM_NOTES: Readonly<Record<JukeboxTrack, TrackLinerNote>> = {
   encore: note("Boss Encore", "story", "Heroic sunlit remix at the Dream Shrine", "#d9a032"),
   talk: note("Heartfelt Talk", "story", "Tender pause when a friend opens their heart", "#d984a2"),
   hearts: note("Heart-to-Heart", "story", "Intimate 3/4 waltz shared with friends", "#e07b9b"),
+  mystery: note(
+    "Purple Hood", "story", "Hushed celesta, harp & flute mystery motif", "#9f84d6",
+  ),
   morning: note("Finale & Credits", "story", "Golden sunrise glow after a cozy dream", "#e6b34e"),
 };
 
-/** Exhaustive 35-track soundtrack album catalog ordered identically to `jukeboxTracks`. */
+/** Exhaustive 36-track soundtrack album catalog ordered identically to `jukeboxTracks`. */
 export const JUKEBOX_ALBUM: readonly TrackAlbumMeta[] = jukeboxTracks.map((track, index) => ({
   track,
   number: index + 1,
@@ -424,6 +459,12 @@ export function soundtrackFor(
     return makeSoundtrack("taco", "town-breeze", state.dialogue !== null);
   }
   const ambience: AmbienceBed = areaAmbience[state.area] ?? "none";
+  if (state.arcade === null && state.cutscene !== undefined) {
+    const csTrack = cutsceneSoundtrackTrack(state.cutscene.id);
+    if (csTrack !== null) {
+      return makeSoundtrack(csTrack, ambience, state.dialogue !== null);
+    }
+  }
   if (state.arcade === null && state.dialogue !== null && state.dialogue.knot.startsWith("h2h_")) {
     return makeSoundtrack("hearts", ambience, true);
   }

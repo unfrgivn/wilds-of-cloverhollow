@@ -47,7 +47,7 @@ function makeMemoryAdapter(initial: Record<string, string> = {}): {
 }
 
 describe("Milestone 227: Clubhouse & Bedroom Home Record Player + Soundtrack Album Shuffle", () => {
-  it("validates HOME_RECORD_AREAS and isJukeboxTrack across all 35 tracks", () => {
+  it("validates HOME_RECORD_AREAS and isJukeboxTrack across all 36 tracks", () => {
     expect([...HOME_RECORD_AREAS].sort()).toEqual(["bedroom", "clubhouse"]);
     for (const track of jukeboxTracks) {
       expect(isJukeboxTrack(track), track).toBe(true);
@@ -225,7 +225,7 @@ describe("Milestone 227: Clubhouse & Bedroom Home Record Player + Soundtrack Alb
       expect(pool).toContain(a);
     }
 
-    // Consecutive seeds across all 35 tracks produce varied picks and never repeat current.
+    // Consecutive seeds across all 36 tracks produce varied picks and never repeat current.
     let current: JukeboxTrack | null = "clubhouse";
     const visited = new Set<JukeboxTrack>();
     for (let step = 0; step < 12; step += 1) {

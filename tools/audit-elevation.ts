@@ -1560,9 +1560,9 @@ export function auditCrossTrackCohesion(world: World): CrossTrackCohesionReport 
     }
   }
 
-  // 2c. Meadow Park playground, Bay/Pass world life, and 3 East Road spatial puzzles (E26).
+  // 2c. Cloverhollow Playground, Bay/Pass world life, and 3 East Road spatial puzzles (E26).
   let playgroundAreasVerified = 0;
-  for (const areaId of ["park", "bay", "pass"] as const) {
+  for (const areaId of ["playground", "bay", "pass"] as const) {
     const spots = world.areas[areaId]?.playground;
     if (spots === undefined || spots.length === 0) {
       errors.push(`area "${areaId}" missing playground/world-life spots`);

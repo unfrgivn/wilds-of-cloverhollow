@@ -187,7 +187,7 @@ export function createDialogueBox(root: HTMLElement): {
       }
     }
     const portraitImage = view.portrait ?? null;
-    const showPortrait = portraitImage !== null && view.speaker !== null;
+    const showPortrait = portraitImage !== null;
     portrait.hidden = !showPortrait;
     box.classList.toggle("has-portrait", showPortrait);
     portrait.classList.toggle(
@@ -215,7 +215,8 @@ export function createDialogueBox(root: HTMLElement): {
     box.classList.toggle("has-subtitle", showSubtitle);
     const nextSubtitle = subtitleText ?? "";
     if (subtitle.textContent !== nextSubtitle) subtitle.textContent = nextSubtitle;
-    const line = `${view.speaker ?? ""}: ${cachedParsed.plain}`;
+    const line =
+      view.speaker === null ? cachedParsed.plain : `${view.speaker}: ${cachedParsed.plain}`;
     if (line !== announcedLine) {
       live.textContent = line;
       announcedLine = line;

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 292)
+Last updated: 2026-11-28 (Milestone 293)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -415,9 +415,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   `ownedJournalAtlases`, `battlePortraitAtlases`) extracted into Pixi-free
   `src/shell/asset-touch.ts` and re-exported identically through
   `src/shell/assets.ts` (Milestone 222 / Track E19M), while the pure shell UI view-model projectors
-  (`battleCheckOverlay`, `buildBattleHudView`, `buildCommandMenuView`, `buildDialogueView`,
-  `buildHudHintsView`, `playgroundActivePrompt`, `buildRewardStickerView`) live in Pixi-free
-  `src/shell/view-models.ts` and
+  (`battleCheckOverlay`, `buildCommandMenuView`, `buildHudHintsView`, `playgroundActivePrompt`,
+  `buildRewardStickerView`) live in Pixi-free `src/shell/view-models.ts` (`< 360` lines), the
+  self-contained Dialogue & Battle HUD view-model projectors (`DialogueViewParams`,
+  `buildDialogueView`, `BattleHudViewParams`, `buildBattleHudView`, `resolveDialogueSpeakerSide`,
+  `levelUpNoticeMember`, `extractInkCurrentTags`, `extractInkExpression`) live in Pixi-free
+  `src/shell/battle-view-model.ts` (Milestone 293 / Track E19AT, `< 260` lines, re-exported
+  identically through `src/shell/view-models.ts` and `src/shell/assets.ts`), and
   the self-contained Journal & Credits view-model builders (`StickerPrizeArt`, `JournalArt`,
   `AtlasFrameResolver`, `cropCreditFrame`, `JournalViewParams`, `buildJournalView`,
   `buildCreditsView`) live in Pixi-free `src/shell/journal-view-model.ts` (Milestone 250 / Track
@@ -3949,8 +3953,9 @@ trunks keep its two exits.
   gracefully fall back to `cropPortraitFrame` over their existing character or
   critter sprite atlas. Ink `# expr: neutral|happy|worried|determined|surprised`
   tags are extracted purely from serialized `state.ink` (`extractInkCurrentTags`
-  & `extractInkExpression` in `src/shell/view-models.ts`, `parseExpressionTag`
-  in `src/ui/portraits.ts`, zero `src/core` or save-version changes). The
+  & `extractInkExpression` in `src/shell/battle-view-model.ts`, re-exported from
+  `src/shell/view-models.ts`; `parseExpressionTag` in `src/ui/portraits.ts`,
+  zero `src/core` or save-version changes). The
   `.sticker-dialogue` card renders as tactile hand-inked deckled watercolor
   paper (`#faf3e1` opaque base with cold-press SVG grain sheen, organic deckled
   border radii, inset warm-sepia dashed stitching, tucked diamond-pip nameplate
@@ -3962,7 +3967,10 @@ trunks keep its two exits.
   `{color:berry|teal|gold|lavender}`, and `{pause:N}` dramatic reveal beats
   that pause both reveal cadence and talking bob without altering core dialogue
   state; all four color accents and `{whisper}` exceed 7.5:1 WCAG AAA contrast
-  on `#faf3e1`, `aria-live` announces stripped plain text, and Reduced Motion
+  on `#faf3e1`, `aria-live` announces stripped plain text — emitting plain text
+  without a leading `": "` colon whenever `view.speaker === null` so narrator,
+  battle-prompt, and level-up VoiceOver announcements read cleanly (Milestone
+  293 / Track E19AT) — and Reduced Motion
   disables shake/wave/pop animations while preserving color, bold weight, and
   italic tint). Talking bob motion (`portrait-bob`) stays scoped strictly to
   `.sticker-portrait.is-talking .sticker-portrait-img` in `src/ui/sticker.css`
@@ -5682,7 +5690,15 @@ trunks keep its two exits.
   URLs are document-relative so they work on iOS.
 - Reward messages include the coin and XP payout. Level-up notices queue in
   order (one per confirm), name the member and new level with only positive
-  stat gains (`levelUpLine` omits `+0` deltas), and play the level-up cue. The
+  stat gains (`levelUpLine` omits `+0` deltas), and play the level-up cue.
+  `levelUpNoticeMember` in `src/shell/battle-view-model.ts` (Milestone 293 /
+  Track E19AT) identifies the leveling party member (`Fae`, `Maddie`, `Sue`,
+  `Jordan`, or any named `world.party` companion) from `levelUpLine` notices so
+  `buildDialogueView` attaches their beaming `"happy"` watercolor bust portrait
+  medallion (`speakerPortrait(member, "happy")`) and warm speaker accent while
+  keeping `speaker: null` (with `src/ui/sticker.ts` showing `.sticker-portrait`
+  whenever `view.portrait` is non-null and leaving speakerless narration/prompts
+  portrait-free). The
   critter plate shows `Lv N`, the journal shows each member's XP bar and stats,
   and the battle leaves cap at 10 with a `current/max` count above ten.
 - `data-battle="open"` on the root hides `.touch-stick`, `.touch-buttons`

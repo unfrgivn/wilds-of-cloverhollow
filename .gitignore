@@ -4,10 +4,20 @@ dist/
 dist-harness/
 coverage/
 
-# Test output
+# Test output and generated captures
 test-results/
 playwright-report/
 blob-report/
+captures/
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]
+
+# Archived Godot build's editor state and metadata (spec preamble)
+.godot/
+*.import
+*.uid
 
 # Art scratch space and agent worktrees
 art/scratch/
@@ -22,6 +32,9 @@ art/scratch/
 .DS_Store
 
 .derived-data/
+
+# Local work-in-progress notes
+docs/working-sessions/
 
 # The kit tool's mask dumps (tools/art/kit.ts), rewritten on every run. The
 # rest of art/review/ is committed: review images are often one-offs.

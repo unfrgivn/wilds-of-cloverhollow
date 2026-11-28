@@ -157,9 +157,11 @@
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.workbench-close-btn:hover,
 .workbench-close-btn:focus-visible {
   background: #ffe8b8;
   outline: 2px solid #7d5938;
@@ -194,6 +196,9 @@
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .workbench-tab.is-active {
@@ -252,6 +257,35 @@
   flex-direction: column;
   gap: 12px;
   padding: 12px 16px 18px;
+}
+
+.workbench-dew-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 9px 5px 12px;
+  border-radius: 999px;
+  border: 2px solid #5a9ec4;
+  outline: 1.5px solid var(--sticker-ink);
+  background: linear-gradient(180deg, #eefaff 0%, #d4f0fc 100%);
+  box-shadow: 0 2px 0 rgba(71, 50, 31, 0.14), inset 0 0 0 1.5px #fffdf8;
+  color: #214962;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.workbench-dew-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.workbench-dew-text {
+  min-width: 0;
 }
 
 .workbench-bed-grid {
@@ -392,13 +426,29 @@
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.workbench-btn:hover:not(:disabled),
 .workbench-btn:focus-visible:not(:disabled) {
   background: #ffebb8;
   outline: 2px solid #7d5938;
   outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workbench-close-btn:hover {
+    background: #ffe8b8;
+    outline: 2px solid #7d5938;
+    outline-offset: 2px;
+  }
+
+  .workbench-btn:hover:not(:disabled) {
+    background: #ffebb8;
+    outline: 2px solid #7d5938;
+    outline-offset: 2px;
+  }
 }
 
 .workbench-btn--primary {
@@ -556,6 +606,17 @@
   .workbench-body {
     padding: 7px 10px 10px;
     gap: 7px;
+  }
+
+  .workbench-dew-pill {
+    padding: 3px 7px 3px 10px;
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .workbench-dew-icon {
+    width: 15px;
+    height: 15px;
   }
 
   .workbench-card {

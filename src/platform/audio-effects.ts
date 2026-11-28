@@ -8,53 +8,36 @@ export type CompanionAudioEffect =
   | "toggle-on" | "toggle-off" | "tool-sparkle"
   | "paper-flip" | "sticker-peel" | "atlas-pin"
   | "beach-ball-boop" | "pebble-skip" | "shop-bell" | "arcade-bell" | "sanctuary-hop"
-  | "ribbon-earned" | "travel-bus" | "travel-boat" | "travel-lift";
+  | "ribbon-earned" | "travel-bus" | "travel-boat" | "travel-lift"
+  | "garden-water" | "garden-plant" | "workbench-craft";
 
 // Companion petting, cozy resting, and storybook UI foley kept in the platform shell.
 export const effectRecipes: Record<CompanionAudioEffect, AudioRecipe> = {
   "pet-cat": [
-    {
-      wave: "sine", frequency: 520, endFrequency: 680, offset: 0, duration: 0.22,
-      gain: 0.08, attack: 0.015, vibrato: { rate: 18, depth: 14 },
-    },
-    {
-      wave: "triangle", frequency: 260, endFrequency: 310, offset: 0.02, duration: 0.2,
-      gain: 0.032, attack: 0.02, vibrato: { rate: 22, depth: 8 },
-    },
+    { wave: "sine", frequency: 520, endFrequency: 680, offset: 0, duration: 0.22,
+      gain: 0.08, attack: 0.015, vibrato: { rate: 18, depth: 14 } },
+    { wave: "triangle", frequency: 260, endFrequency: 310, offset: 0.02, duration: 0.2,
+      gain: 0.032, attack: 0.02, vibrato: { rate: 22, depth: 8 } },
   ],
   "pet-pup": [
-    {
-      wave: "triangle", frequency: 360, endFrequency: 490, offset: 0, duration: 0.095,
-      gain: 0.085, attack: 0.004,
-    },
-    {
-      wave: "triangle", frequency: 420, endFrequency: 580, offset: 0.11, duration: 0.115,
-      gain: 0.09, attack: 0.004,
-    },
+    { wave: "triangle", frequency: 360, endFrequency: 490, offset: 0,
+      duration: 0.095, gain: 0.085, attack: 0.004 },
+    { wave: "triangle", frequency: 420, endFrequency: 580, offset: 0.11,
+      duration: 0.115, gain: 0.09, attack: 0.004 },
   ],
   "pet-squirrel": [
-    {
-      wave: "sine", frequency: 780, endFrequency: 960, offset: 0, duration: 0.07,
-      gain: 0.075, attack: 0.003,
-    },
-    {
-      wave: "sine", frequency: 960, endFrequency: 880, offset: 0.07, duration: 0.07,
-      gain: 0.07, attack: 0.003,
-    },
-    {
-      wave: "sine", frequency: 880, endFrequency: 1020, offset: 0.14, duration: 0.08,
-      gain: 0.065, attack: 0.003,
-    },
+    { wave: "sine", frequency: 780, endFrequency: 960, offset: 0,
+      duration: 0.07, gain: 0.075, attack: 0.003 },
+    { wave: "sine", frequency: 960, endFrequency: 880, offset: 0.07,
+      duration: 0.07, gain: 0.07, attack: 0.003 },
+    { wave: "sine", frequency: 880, endFrequency: 1020, offset: 0.14,
+      duration: 0.08, gain: 0.065, attack: 0.003 },
   ],
   "pet-bunny": [
-    {
-      wave: "sine", frequency: 660, endFrequency: 840, offset: 0, duration: 0.11,
-      gain: 0.075, attack: 0.005,
-    },
-    {
-      wave: "sine", frequency: 760, endFrequency: 920, offset: 0.12, duration: 0.09,
-      gain: 0.055, attack: 0.005,
-    },
+    { wave: "sine", frequency: 660, endFrequency: 840, offset: 0,
+      duration: 0.11, gain: 0.075, attack: 0.005 },
+    { wave: "sine", frequency: 760, endFrequency: 920, offset: 0.12,
+      duration: 0.09, gain: 0.055, attack: 0.005 },
   ],
   "rest-sit": [
     { wave: "triangle", frequency: 349.23, offset: 0, duration: 0.34, gain: 0.065, attack: 0.02 },
@@ -63,21 +46,17 @@ export const effectRecipes: Record<CompanionAudioEffect, AudioRecipe> = {
   ],
   "camera-shutter": [
     { wave: "noise", offset: 0, duration: 0.022, gain: 0.055, lowpass: 3400, attack: 0.001 },
-    {
-      wave: "triangle", frequency: 1180, endFrequency: 520, offset: 0, duration: 0.024,
-      gain: 0.045, attack: 0.001,
-    },
+    { wave: "triangle", frequency: 1180, endFrequency: 520, offset: 0,
+      duration: 0.024, gain: 0.045, attack: 0.001 },
     { wave: "noise", offset: 0.042, duration: 0.024, gain: 0.048, lowpass: 2800, attack: 0.001 },
-    {
-      wave: "triangle", frequency: 940, endFrequency: 420, offset: 0.042, duration: 0.026,
-      gain: 0.038, attack: 0.001,
-    },
+    { wave: "triangle", frequency: 940, endFrequency: 420, offset: 0.042,
+      duration: 0.026, gain: 0.038, attack: 0.001 },
     { wave: "noise", offset: 0.055, duration: 0.065, gain: 0.02, lowpass: 1100, attack: 0.006 },
   ],
-  "title-move": [{
-    wave: "triangle", frequency: 494, endFrequency: 523, offset: 0, duration: 0.055,
-    gain: 0.06, attack: 0.003,
-  }],
+  "title-move": [
+    { wave: "triangle", frequency: 494, endFrequency: 523, offset: 0,
+      duration: 0.055, gain: 0.06, attack: 0.003 },
+  ],
   "title-start": [
     { wave: "triangle", frequency: 523, offset: 0, duration: 0.14, gain: 0.068, attack: 0.004 },
     { wave: "triangle", frequency: 659, offset: 0.055, duration: 0.15, gain: 0.07, attack: 0.004 },
@@ -228,6 +207,26 @@ export const effectRecipes: Record<CompanionAudioEffect, AudioRecipe> = {
     { wave: "triangle", frequency: 392, offset: 0, duration: 0.28, gain: 0.048, attack: 0.01 },
     { wave: "sine", frequency: 1318.5, offset: 0.01, duration: 0.22, gain: 0.062, attack: 0.003 },
     { wave: "sine", frequency: 1975.5, offset: 0.1, duration: 0.24, gain: 0.044, attack: 0.004 },
+  ],
+  "garden-water": [
+    { wave: "noise", offset: 0, duration: 0.2, gain: 0.024, lowpass: 1400, attack: 0.012 },
+    { wave: "sine", frequency: 783.99, offset: 0.03, duration: 0.13, gain: 0.056, attack: 0.004 },
+    { wave: "sine", frequency: 987.77, offset: 0.095, duration: 0.135, gain: 0.06, attack: 0.004 },
+    { wave: "sine", frequency: 1174.66, offset: 0.16, duration: 0.14, gain: 0.064, attack: 0.004 },
+  ],
+  "garden-plant": [
+    { wave: "noise", offset: 0, duration: 0.045, gain: 0.022, lowpass: 950, attack: 0.005 },
+    { wave: "triangle", frequency: 260, endFrequency: 392, offset: 0.01,
+      duration: 0.11, gain: 0.068, attack: 0.004 },
+    { wave: "sine", frequency: 659.25, offset: 0.09, duration: 0.13, gain: 0.062, attack: 0.004 },
+  ],
+  "workbench-craft": [
+    { wave: "triangle", frequency: 523.25, offset: 0, duration: 0.13, gain: 0.064, attack: 0.004 },
+    { wave: "triangle", frequency: 659.25, offset: 0.055, duration: 0.14,
+      gain: 0.068, attack: 0.004 },
+    { wave: "sine", frequency: 783.99, offset: 0.11, duration: 0.15, gain: 0.07, attack: 0.004 },
+    { wave: "sine", frequency: 1046.5, offset: 0.17, duration: 0.19, gain: 0.074, attack: 0.005 },
+    { wave: "triangle", frequency: 2093, offset: 0.19, duration: 0.15, gain: 0.024, attack: 0.005 },
   ],
 };
 

@@ -10278,7 +10278,6 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   `art/review/e8-workbench-upgrades-1280.jpg`, `art/review/e8-workbench-phone-874.jpg`)
   plus `vision`-audited Clubhouse & Kitchen visual baselines.
 
-<<<<<<< HEAD
 ## Milestone 244: Live iPhone 17 Area-Banner / Touch-QA Collision Fix (`data-banner="open"`) + Complete `< 600`-Line `src/render/` & `src/ui/` Restoration (`src/render/overworld-emotes.ts`) (Elevation Track E19Y) **Status:** ✅ Completed (2026-11-28)
 - Live iPhone 17 Area-Banner / `.qa-touch-trigger` Collision Fix
   (`src/ui/area-banner.ts`, `src/ui/qa.css`):
@@ -10446,6 +10445,48 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   `art/review/e6-battle-statuses-{1280,874}.jpg`.
 - **Gates:** `just check`, `just build` (all non-vendor production chunks
   `< 500 kB`, zero hook leaks), and Chromium & WebKit Playwright e2e suites.
+
+## Milestone 248: Bespoke Magical Garden & Inventor Workbench Foley, Defeat Tab Title / Toast Hygiene, Touch-Safe Hover & Sunshower Garden Dew Synergy **Status:** ✅ Completed (2026-11-28)
+- Polishes PR `#32` (Clubhouse Magical Garden & Inventor Workbench) and PR `#33`
+  (Battle Defeat Cutscene) with bespoke tactile garden/crafting audio &
+  celebrate haptics, closes touch QA / ribbon-toast / sticky-hover overlay gaps,
+  adds Workbench & Defeat browser tab titles, and visibly connects Track E17's
+  Rainbow Sunshower (`gardenDewBonus`) to the Magical Garden panel — zero
+  `src/core` changes, zero save-version bumps, zero replay hash drift across all
+  77 sims, and zero visual baseline diffs across all 99 `ui-gallery`, `qa`,
+  `battle`, and `e8-garden-workbench` baselines.
+- Bespoke Garden & Workbench foley + celebrate haptics
+  (`src/platform/audio-effects.ts`, `src/ui/workbench.ts`, `src/main.ts`):
+  - Added 3 warm zero-square-wave recipes (`"garden-water"`, `"garden-plant"`,
+    `"workbench-craft"`), updated `workbenchFeedbackEffect` & added
+    `workbenchHapticKind` (`"celebrate"` on `"craft"`/`"upgrade"`, `"light"`
+    otherwise).
+- Complete overlay hygiene & touch-safe hover (`src/ui/qa.css`,
+  `src/ui/ribbon-toast.css`, `src/ui/workbench.css`):
+  - Suppressed `.qa-touch-trigger` under `data-workbench="open"` and
+    `.ribbon-toast` under `data-workbench="open"` & `data-defeat="open"`.
+  - Scoped Workbench `:hover` rules inside `@media (hover: hover) and (pointer:
+    fine)` and added `-webkit-touch-callout: none` across interactive Workbench
+    buttons/tabs.
+- Workbench & Defeat document titles (`src/shell/document-title.ts`,
+  `src/main.ts`):
+  - Added `"Catching a Breath · Wilds of Cloverhollow"` (`defeatOpen`) and
+    `"Inventor Workbench · Wilds of Cloverhollow"` (`workbenchOpen`) while
+    keeping `src/main.ts` at 879 lines (`< 880`).
+- Rainbow Sunshower -> Magical Garden Dew badge
+  (`src/ui/workbench-panels.ts`, `src/ui/workbench.css`, `src/ui/workbench.ts`):
+  - Displays crisp `.workbench-dew-pill[data-weather="sunshower"]` (`☀ Rainbow
+    Sunshower · +1 Garden Dew` with hand-inked watercolor droplet + sparkle SVG,
+    zero `<text>` nodes) strictly when `gardenDewBonus > 0` (`0` px diff on
+    `"clear"`).
+- Evidence: `tests/unit/milestone-248.test.ts`,
+  `tests/e2e/milestone-248.spec.ts` (`@smoke` Chromium + WebKit), and review
+  capture `art/review/m246-workbench-sunshower-dew-1280.jpg` independently
+  verified via `vision`.
+- Gates: `bun run ink:check`, `typecheck`, `qa:check`, `purity`, `lint`,
+  `bun run sim` (77/77 + 7 scripts), `just build` (`index` `< 500 kB`),
+  6/6 Chromium & WebKit workbench/chronicle e2e, and 121/121 Chromium
+  `battle`/`qa`/`ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

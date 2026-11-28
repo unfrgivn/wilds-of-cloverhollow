@@ -316,6 +316,9 @@ describe("Milestone 172: Modular src/platform/audio-effects.ts Extraction", () =
     "travel-bus",
     "travel-boat",
     "travel-lift",
+    "garden-water",
+    "garden-plant",
+    "workbench-craft",
   ];
 
   it("re-exports effectRecipes and effectRecipe identically with gentle gains and lean modules",

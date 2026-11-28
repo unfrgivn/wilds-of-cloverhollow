@@ -15,10 +15,12 @@ const ARCADE_TITLES: Record<NonNullable<State["arcade"]>["game"], string> = {
 export type DocumentTitleFlags = {
   titleOpen: boolean;
   creditsOpen: boolean;
+  defeatOpen?: boolean;
   photoMode?: boolean;
   encoreShrineOpen?: boolean;
   decorOpen?: boolean;
   workbenchTab?: "garden" | "snacks" | "upgrades" | null;
+  workbenchOpen?: boolean;
 };
 
 /** Formats the browser tab title for the active screen, battle, minigame, cutscene, or area. */
@@ -29,6 +31,7 @@ export function formatDocumentTitle(
 ): string {
   if (flags.titleOpen || state.area === "harness") return BASE_TITLE;
   if (flags.creditsOpen) return `Thank You for Playing · ${BASE_TITLE}`;
+  if (flags.defeatOpen === true) return `Catching a Breath · ${BASE_TITLE}`;
   if (state.battle !== null) {
     const name = world.critters[state.battle.critterId]?.name;
     if (name === undefined || name === "") return BASE_TITLE;
@@ -49,7 +52,11 @@ export function formatDocumentTitle(
   }
   if (flags.encoreShrineOpen === true) return `Dream Memory Shrine · ${BASE_TITLE}`;
   if (flags.workbenchTab === "garden") return `Magical Garden · ${BASE_TITLE}`;
-  if (flags.workbenchTab === "snacks" || flags.workbenchTab === "upgrades") {
+  if (
+    flags.workbenchTab === "snacks" ||
+    flags.workbenchTab === "upgrades" ||
+    flags.workbenchOpen === true
+  ) {
     return `Inventor Workbench · ${BASE_TITLE}`;
   }
   if (flags.decorOpen === true) {

@@ -23,7 +23,9 @@ import {
   type ToolId,
   type World,
 } from "../core";
+import { weatherForArea } from "../core/weather";
 import { assetUrl } from "../platform/assets";
+import { getCozyWeatherMode } from "../platform/weather-prefs";
 
 export type WorkbenchTab = "garden" | "snacks" | "upgrades";
 export type WorkbenchFeedback =
@@ -144,6 +146,25 @@ function renderCostChips(
   return row;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function dewDropIcon(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "workbench-dew-icon");
+  svg.setAttribute("viewBox", "0 0 20 20");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML =
+    '<path d="M 9.2 3.2 C 9.2 3.2 4.6 9.1 4.6 12.4 A 4.6 4.6 0 0 0 13.8 12.4 ' +
+    'C 13.8 9.1 9.2 3.2 9.2 3.2 Z" fill="#8cd4f5" stroke="#47321f" stroke-width="1.5" ' +
+    'stroke-linejoin="round"/>' +
+    '<path d="M 7.3 11.8 A 2.1 2.1 0 0 0 8.5 14.3" fill="none" stroke="#fffdf8" ' +
+    'stroke-width="1.35" stroke-linecap="round"/>' +
+    '<path d="M 15.6 3.5 L 16.3 5.3 L 18.1 6 L 16.3 6.7 L 15.6 8.5 L 14.9 6.7 ' +
+    'L 13.1 6 L 14.9 5.3 Z" fill="#ffe175" stroke="#47321f" stroke-width="0.95" ' +
+    'stroke-linejoin="round"/>';
+  return svg;
+}
+
 export function buildGardenPanel(
   world: World,
   state: State,
@@ -151,6 +172,21 @@ export function buildGardenPanel(
   commit: WorkbenchCommit,
 ): HTMLElement {
   const wrap = el("div", "workbench-body");
+  const weatherInfo = weatherForArea("woods", state.tick, getCozyWeatherMode());
+  if (weatherInfo.effects.gardenDewBonus > 0) {
+    const dewPill = el("div", "workbench-dew-pill");
+    dewPill.dataset.weather = weatherInfo.kind;
+    dewPill.setAttribute("role", "status");
+    dewPill.append(
+      el(
+        "span",
+        "workbench-dew-text",
+        `☀ ${weatherInfo.label} · +${weatherInfo.effects.gardenDewBonus} Garden Dew`,
+      ),
+      dewDropIcon(),
+    );
+    wrap.append(dewPill);
+  }
   const grid = el("div", "workbench-bed-grid");
   const beds = gardenBeds(state);
   const garden = world.garden;

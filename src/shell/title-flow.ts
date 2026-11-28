@@ -13,6 +13,7 @@ import type { AtlasImage } from "../ui/atlas";
 import type { PortraitExpression } from "../ui/portraits";
 import {
   createSaveBookmarks,
+  saveBookmarkFeedbackEffect,
   type SaveBookmarkCardView,
   type SaveBookmarksView,
 } from "../ui/save-bookmarks";
@@ -244,7 +245,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     }
     padSeeded = false;
     prevPadFrame = blankInput();
-    deps.playEffect("card-close");
+    deps.playEffect(saveBookmarkFeedbackEffect("close"));
     deps.swallow("cancel");
     deps.clearKeyboardTaps();
     deps.invalidate();
@@ -304,7 +305,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     try {
       const ok = await deps.slotManager.copySlot(from, to);
       if (!ok) return;
-      deps.playEffect("page-turn");
+      deps.playEffect(saveBookmarkFeedbackEffect("copy"));
       deps.lightHaptic();
       bookmarks.announce(`Copied Bookmark ${from} to Bookmark ${to}!`);
       if (to === deps.slotManager.activeSlot()) {
@@ -327,7 +328,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     busy = true;
     try {
       await deps.slotManager.eraseSlot(slot);
-      deps.playEffect("sticker-peel");
+      deps.playEffect(saveBookmarkFeedbackEffect("erase"));
       deps.lightHaptic();
       bookmarks.announce(`Cleared Bookmark ${slot}.`);
       if (slot === deps.slotManager.activeSlot()) {
@@ -348,7 +349,10 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     onCopy: (from, to) => { void handleCopySlot(from, to); },
     onErase: (slot) => { void handleEraseSlot(slot); },
     onClose: closeBookmarksInteractive,
-    onNavigate: () => { deps.playEffect("title-move"); },
+    onFeedback: (cue) => {
+      deps.playEffect(saveBookmarkFeedbackEffect(cue));
+      if (cue === "prompt-open" || cue === "prompt-close") deps.lightHaptic();
+    },
   });
 
   const openBookmarks = (): void => {
@@ -359,7 +363,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       ? document.activeElement
       : null;
     deps.warmPortraits();
-    deps.playEffect("card-open");
+    deps.playEffect(saveBookmarkFeedbackEffect("open"));
     deps.lightHaptic();
     padSeeded = false;
     bookmarks.open(trigger);

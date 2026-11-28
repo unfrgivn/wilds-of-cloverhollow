@@ -11601,6 +11601,33 @@ every remaining dimension to ship-ready storybook craft:
   `e2-sprite-poses`, `lasso`, `lifeguard`, `lodge`, `m81-festival`,
   `more-bad-guys`, `sanctuary`, `ui-gallery` (99/99), and affected portrait
   specs.
+
+## Milestone 272: Living Playground Dynamic Tab Titles, `forest-seal-ritual` Enchanted Forest Cutscene Scoring & Save Bookmarks Dialog Tactile Foley **Status:** ✅ Completed (2026-11-28)
+- Completes dynamic browser-title polish across all 5 PR `#43` Living Meadow
+  Park Playground & World Life activities, scores PR `#41`'s climactic
+  `forest-seal-ritual` cutscene with `"enchanted"`, and adds warm tactile UI
+  foley across PR `#40`'s 3-Slot Save Bookmarks dialog — zero `src/main.ts`,
+  `src/render/`, `src/core/sim*`, or `content/` edits, zero save-version bumps,
+  zero replay hash drift across all 77 sims + 9 scripts, and zero visual
+  baseline diffs across all 99 `ui-gallery` baselines.
+- `forest-seal-ritual` cutscene scoring (`src/core/music.ts`):
+  - Mapped `"forest-seal-ritual"` -> `"enchanted"` in `cutsceneSoundtrackTrack`
+    (preserving `mist` ambience & spoken-dialogue ducking).
+- Living Playground dynamic tab titles (`src/shell/document-title.ts`):
+  - Extended `formatDocumentTitle` cleanly with `Swinging`, `Sliding`, `Seesaw`,
+    `Sandbox Dig`, and `Scenic Vista` titles.
+- 3-Slot Save Bookmarks tactile foley (`src/ui/save-bookmarks.ts`,
+  `src/shell/title-flow.ts`):
+  - Exported pure `saveBookmarkFeedbackEffect(cue)` (`card-open`, `card-close`,
+    `paper-flip`, `toggle-on`, `sticker-peel`) wired cleanly via
+    `createTitleSlotController` while keeping `save-bookmarks.ts` at 585 lines
+    (`< 600`).
+- Evidence: `tests/unit/milestone-272.test.ts`,
+  `tests/e2e/milestone-272.spec.ts` (`@smoke` Chromium + WebKit), and updated
+  `tests/unit/milestone-242.test.ts`.
+- Gates: `ink:check`, `typecheck`, `purity`, `lint`, `bun run sim` (77/77 + 9
+  scripts), `qa:check` (23 packs), `just build` (`<= 342 kB` max non-vendor
+  chunk), 17/17 Chromium & WebKit e2e, and 99/99 Chromium `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

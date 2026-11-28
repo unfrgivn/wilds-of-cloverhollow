@@ -76,6 +76,7 @@ export function cutsceneSoundtrackTrack(cutsceneId: string): JukeboxTrack | null
   if (MINIBOSS_CUTSCENES.has(cutsceneId) || cutsceneId === "milo-hood-drop") return "talk";
   if (cutsceneId.startsWith("hth-")) return "hearts";
   if (cutsceneId === "dawn-wakeup") return "morning";
+  if (cutsceneId === "forest-seal-ritual") return "enchanted";
   return null;
 }
 

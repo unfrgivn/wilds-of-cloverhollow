@@ -12,6 +12,17 @@ const ARCADE_TITLES: Record<NonNullable<State["arcade"]>["game"], string> = {
   taco: "Chef Mateo's Taco Truck",
 };
 
+const PLAYGROUND_TITLES: Record<
+  NonNullable<NonNullable<State["playground"]>["active"]>["kind"],
+  string
+> = {
+  swing: "Swinging",
+  slide: "Sliding",
+  seesaw: "Seesaw",
+  sandbox: "Sandbox Dig",
+  binoculars: "Scenic Vista",
+};
+
 export type DocumentTitleFlags = {
   titleOpen: boolean;
   creditsOpen: boolean;
@@ -27,7 +38,8 @@ export type DocumentTitleFlags = {
 /** Formats the browser tab title for the active screen, battle, minigame, cutscene, or area. */
 export function formatDocumentTitle(
   world: Pick<World, "areas" | "critters">,
-  state: Pick<State, "area" | "battle" | "arcade"> & Partial<Pick<State, "cutscene">>,
+  state: Pick<State, "area" | "battle" | "arcade"> &
+    Partial<Pick<State, "cutscene" | "playground">>,
   flags: DocumentTitleFlags,
 ): string {
   if (flags.bookmarksOpen === true) return `Storybook Saves · ${BASE_TITLE}`;
@@ -67,6 +79,11 @@ export function formatDocumentTitle(
   }
   if (flags.photoMode === true) {
     return hasArea ? `Photo Mode · ${areaName} · ${BASE_TITLE}` : `Photo Mode · ${BASE_TITLE}`;
+  }
+  const playgroundKind = state.playground?.active?.kind;
+  if (playgroundKind !== undefined) {
+    const label = PLAYGROUND_TITLES[playgroundKind];
+    return hasArea ? `${label} · ${areaName} · ${BASE_TITLE}` : `${label} · ${BASE_TITLE}`;
   }
   return hasArea ? `${areaName} · ${BASE_TITLE}` : BASE_TITLE;
 }

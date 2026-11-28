@@ -98,7 +98,15 @@ function parseTrigger(
   field(record(raw), file, "trigger");
   const kind = raw.kind;
   if (kind === "manual") return { kind: "manual" };
-  field(kind === "area-enter" || kind === "after-knot", file, "trigger.kind");
+  field(
+    kind === "area-enter" ||
+      kind === "after-knot" ||
+      kind === "after-calm" ||
+      kind === "on-variable" ||
+      kind === "before-knot",
+    file,
+    "trigger.kind",
+  );
   const area = nonEmptyString(raw, "area", file, "trigger.area");
   field(ctx.areas[area] !== undefined, file, `trigger.area (${area})`);
   const requiresVariable = raw.requiresVariable;
@@ -129,6 +137,21 @@ function parseTrigger(
     const knot = nonEmptyString(raw, "knot", file, "trigger.knot");
     field(storyHasKnot(ctx.story, knot), file, `trigger.knot (${knot})`);
     return { kind: "after-knot", knot, ...common };
+  }
+  if (kind === "before-knot") {
+    const knot = nonEmptyString(raw, "knot", file, "trigger.knot");
+    field(storyHasKnot(ctx.story, knot), file, `trigger.knot (${knot})`);
+    return { kind: "before-knot", knot, ...common };
+  }
+  if (kind === "after-calm") {
+    const critter = nonEmptyString(raw, "critter", file, "trigger.critter");
+    field(/^[a-z][a-z0-9-]*$/.test(critter), file, `trigger.critter (${critter})`);
+    return { kind: "after-calm", critter, ...common };
+  }
+  if (kind === "on-variable") {
+    const variable = nonEmptyString(raw, "variable", file, "trigger.variable");
+    field(ctx.storyVariable(variable) !== undefined, file, `trigger.variable (${variable})`);
+    return { kind: "on-variable", variable, ...common };
   }
   return { kind: "area-enter", ...common };
 }

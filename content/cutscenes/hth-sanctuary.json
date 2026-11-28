@@ -1,0 +1,188 @@
+{
+  "id": "hth-sanctuary",
+  "area": "sanctuary",
+  "trigger": {
+    "kind": "before-knot",
+    "area": "sanctuary",
+    "knot": "h2h_sanctuary_encore",
+    "requiresVariable": "milo_revealed",
+    "forbidsVariable": "h2h_sanctuary_encore_done",
+    "once": true
+  },
+  "steps": [
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "cameraPan",
+          "to": {
+            "x": 1360,
+            "y": 630
+          },
+          "ticks": 28,
+          "zoom": 1.08
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-yellow"
+        },
+        {
+          "type": "moveActor",
+          "actor": "npc:milo",
+          "to": {
+            "x": 1415,
+            "y": 635
+          },
+          "speed": 9,
+          "facing": "left"
+        },
+        {
+          "type": "moveActor",
+          "actor": "fae",
+          "to": {
+            "x": 1345,
+            "y": 645
+          },
+          "speed": 5,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:maddie",
+          "to": {
+            "x": 1375,
+            "y": 665
+          },
+          "speed": 5,
+          "facing": "up"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:sue",
+          "to": {
+            "x": 1305,
+            "y": 625
+          },
+          "speed": 5,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:jordan",
+          "to": {
+            "x": 1365,
+            "y": 605
+          },
+          "speed": 5,
+          "facing": "down"
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:sue",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:jordan",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "npc:milo",
+          "pose": "sit"
+        },
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "heart",
+          "ticks": 24
+        },
+        {
+          "type": "emote",
+          "actor": "npc:milo",
+          "kind": "sparkle",
+          "ticks": 24
+        }
+      ]
+    },
+    {
+      "type": "sayKnot",
+      "knot": "h2h_sanctuary_encore"
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "cheer",
+          "ticks": 26,
+          "effect": "sparkle-burst"
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "hop",
+          "ticks": 26
+        },
+        {
+          "type": "pose",
+          "actor": "party:sue",
+          "pose": "cheer",
+          "ticks": 26
+        },
+        {
+          "type": "pose",
+          "actor": "party:jordan",
+          "pose": "cheer",
+          "ticks": 26
+        },
+        {
+          "type": "pose",
+          "actor": "npc:milo",
+          "pose": "wave",
+          "ticks": 26
+        },
+        {
+          "type": "emote",
+          "actor": "npc:milo",
+          "kind": "heart",
+          "ticks": 26
+        },
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "heart",
+          "ticks": 26
+        }
+      ]
+    },
+    {
+      "type": "setFlag",
+      "flag": "hth_sanctuary_seen",
+      "value": true,
+      "scope": "cutscene"
+    },
+    {
+      "type": "cameraPan",
+      "to": "fae",
+      "ticks": 24,
+      "zoom": 1
+    }
+  ]
+}

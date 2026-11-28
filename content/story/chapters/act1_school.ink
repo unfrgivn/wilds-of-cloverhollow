@@ -29,8 +29,8 @@ The classroom door is shut. Story time hasn't started yet. # speaker: Fae
 {milo_revealed: -> again}
 {classroom_teacher > 1 and saw_hood and not pe_time: -> pe}
 {classroom_teacher > 1: -> again}
-Today's story is about a dragon who sneezes bubbles instead of fire! # speaker: Ms. Maple
-Bubbles... like the fountain this morning. # speaker: Fae
+Today's story is about a dragon who sneezes bubbles instead of fire! # speaker: Ms. Maple # cam: 850, 470 # zoom: 1.05
+Bubbles... like the fountain this morning. # speaker: Fae # expr: surprised
 Everyone in the village got very sticky. Settle in, everyone! # speaker: Ms. Maple
 {saw_hood: -> pe}
 -> DONE
@@ -47,16 +47,16 @@ Everyone in the village got very sticky. Settle in, everyone! # speaker: Ms. Map
 }
 -> DONE
 = pe
-That's the end of our story! Time for PE, everyone. # speaker: Ms. Maple
+That's the end of our story! Time for PE, everyone. # speaker: Ms. Maple # cam: 850, 470 # zoom: 1.05
 Coach Ash is waiting for you in the gym, down the east hall. # speaker: Ms. Maple
 ~ pe_time = true
-The gym! That's where the kid in the purple hood was headed. # speaker: Fae
+The gym! That's where the kid in the purple hood was headed. # speaker: Fae # pose: cheer
 -> DONE
 
 === milo ===
 {milo_revealed: -> epilogue}
 {milo > 1: -> again}
-Fae! Did you hear? Somebody beat the Star Racer high score at the arcade! # speaker: Milo
+Fae! Did you hear? Somebody beat the Star Racer high score at the arcade! # speaker: Milo # cam: 520, 610 # zoom: 1.06
 I've been trying all year. And they scribbled out their initials, so nobody knows who! # speaker: Milo
 Whoever it was must be really, REALLY good at Star Racer. # speaker: Milo
 -> DONE
@@ -64,7 +64,7 @@ Whoever it was must be really, REALLY good at Star Racer. # speaker: Milo
 Milo folds a paper airplane. "This one's a Star Racer!" # speaker: Milo
 -> DONE
 = epilogue
-Hey Fae! No more purple fizz! Want to race paper airplanes at recess? For real this time! # speaker: Milo
+Hey Fae! No more purple fizz! Want to race paper airplanes at recess? For real this time! # speaker: Milo # cam: 520, 610 # zoom: 1.06 # pose: cheer
 {
 - sanctuary_reward_14:
     Whoa, Ranger Fern wove you a Sanctuary Clover Wreath?! You're the real valley legend, Fae! # speaker: Milo
@@ -75,10 +75,10 @@ Hey Fae! No more purple fizz! Want to race paper airplanes at recess? For real t
 
 === rosie ===
 {rosie > 1: -> again}
-Psst, Fae! Somebody in a purple hood just peeked in the door! # speaker: Rosie
+Psst, Fae! Somebody in a purple hood just peeked in the door! # speaker: Rosie # cam: 270, 470 # zoom: 1.06
 Then they ran off down the hall. # speaker: Rosie
 ~ hood_waiting = true
-A purple hood? Here, at school? I have to see! # speaker: Fae
+A purple hood? Here, at school? I have to see! # speaker: Fae # pose: shock
 -> DONE
 = again
 {kite_down and not kite_returned: -> kite}
@@ -102,16 +102,16 @@ You're the best, Fae! Here, take my arcade coins. All six of them! # speaker: Ro
 -> DONE
 
 === hood_glimpse ===
-Hey! You in the purple hood! Wait! # speaker: Fae
+Hey! You in the purple hood! Wait! # speaker: Fae # cam: 1290, 640 # zoom: 1.09 # pose: shock
 ~ hood_waiting = false
 ~ saw_hood = true
 The kid zips around the corner, toward the gym. So fast! # speaker: Fae
-They dropped something... a purple marker. # speaker: Fae
+They dropped something... a purple marker. # speaker: Fae # expr: surprised
 {calmed("arcade-keeper"): The same purple as the scribbled-out Star Racer initials! # speaker: Fae}
 -> DONE
 
 === art_wall ===
-The class art wall: rainbows, rockets, and a very wobbly cat. # speaker: Fae
+The class art wall: rainbows, rockets, and a very wobbly cat. # speaker: Fae # cam: 350, 440 # zoom: 1.07
 And a drawing of a masked face, a swirl, and a star. # speaker: Fae
 {has_lantern: Just like the glowing doodle on the ski lift! # speaker: Fae}
 There's no name on it. # speaker: Fae
@@ -134,7 +134,7 @@ The hall to the gym. The doors are locked during story time. # speaker: Fae
 === coach ===
 {coach_thanked: -> again}
 {gym_quest: -> quest}
-TWEET! Oh, hi, Fae! Whew, what a morning. # speaker: Coach Ash
+TWEET! Oh, hi, Fae! Whew, what a morning. # speaker: Coach Ash # cam: 560, 720 # zoom: 1.05
 A kid in a purple hood dashed through here and knocked over my equipment cart! # speaker: Coach Ash
 Then they ran straight out the back door, to the playing field. Fast kid! # speaker: Coach Ash
 {calmed("gym-pup"): -> watch_back}
@@ -159,10 +159,10 @@ How's the hunt going? # speaker: Coach Ash
 {has_lasso and not found_clipboard: Give that lasso a twirl at the hoop! # speaker: Coach Ash}
 -> DONE
 = lend
-Up on the hoop? I can't reach that either. # speaker: Coach Ash
+Up on the hoop? I can't reach that either. # speaker: Coach Ash # cam: 560, 720 # zoom: 1.06
 Here, take my lasso! I used to rope cones with it at summer camp. # speaker: Coach Ash
 ~ has_lasso = true
-Coach Ash hands Fae a lasso of twisted rainbow rope, with a wooden star on its handle. # speaker: Fae
+Coach Ash hands Fae a lasso of twisted rainbow rope, with a wooden star on its handle. # speaker: Fae # pose: cheer
 -> DONE
 = thanks
 My stopwatch AND my clipboard! You're a star, Fae! # speaker: Coach Ash
@@ -189,14 +189,14 @@ Oh, and music's next! Ms. Willow's room is down the east hall. # speaker: Coach 
 === hoop ===
 {
 - found_clipboard:
-    The basketball hoop. Nothing stuck up there now! # speaker: Fae
+    The basketball hoop. Nothing stuck up there now! # speaker: Fae # cam: 483, 430 # zoom: 1.06
 - has_lasso:
-    Fae twirls the lasso once, twice... and loops it right over the clipboard! # speaker: Fae
+    Fae twirls the lasso once, twice... and loops it right over the clipboard! # speaker: Fae # cam: 483, 430 # zoom: 1.08 # pose: cheer
     ~ found_clipboard = true
-    Got it! Coach Ash's clipboard. # speaker: Fae
+    Got it! Coach Ash's clipboard. # speaker: Fae # pose: cheer
 - else:
     ~ saw_clipboard = true
-    {gym_quest:There's Coach Ash's clipboard, hooked on the rim!|There's a clipboard hooked on the rim!} It's way too high to reach. # speaker: Fae
+    {gym_quest:There's Coach Ash's clipboard, hooked on the rim!|There's a clipboard hooked on the rim!} It's way too high to reach. # speaker: Fae # cam: 483, 430 # zoom: 1.06
 }
 -> DONE
 
@@ -290,7 +290,7 @@ The music room is locked. Music class is after PE. # speaker: Fae
 A paint palette on the door. The art room, maybe? It's locked. # speaker: Fae
 -> DONE
 = paint
-Purple paint seeps under the door. A paintbrush clatters, and a teacher steps into the hall! # speaker: Fae
+Purple paint seeps under the door. A paintbrush clatters, and a teacher steps into the hall! # speaker: Fae # cam: 850, 405 # zoom: 1.07 # pose: shock
 ~ art_teacher_out = true
 -> DONE
 = out
@@ -303,8 +303,8 @@ The art room door stands open. It smells like paint and glue sticks! # speaker: 
 === megaphone ===
 {calmed("principal"): -> calm}
 {principal_out: -> out}
-A silver megaphone leans against the lockers, fizzing tiny purple bubbles. # speaker: Fae
-Somebody shouts "GOOD MORNING, CLOVERHOLLOW!" and the principal marches out! # speaker: Fae
+A silver megaphone leans against the lockers, fizzing tiny purple bubbles. # speaker: Fae # cam: 450, 750 # zoom: 1.07
+Somebody shouts "GOOD MORNING, CLOVERHOLLOW!" and the principal marches out! # speaker: Fae # pose: shock
 ~ principal_out = true
 -> DONE
 = out
@@ -424,11 +424,11 @@ The bluebird hums along to nothing in particular, very softly. # speaker: Music 
 
 // The xylophone: four bars, then the song is judged. After the flute, free play.
 === xylophone ===
-{not calmed("music-bird"): The rainbow xylophone! But there's no mallet to play it with. # speaker: Fae}
+{not calmed("music-bird"): The rainbow xylophone! But there's no mallet to play it with. # speaker: Fae # cam: 790, 595 # zoom: 1.06}
 {not calmed("music-bird"): -> DONE}
 ~ xylophone_notes = 0
 ~ xylophone_right = true
-{has_flute:A little tune of my own!|Which bar first?} # speaker: Fae
+{has_flute:A little tune of my own!|Which bar first?} # speaker: Fae # cam: 790, 595 # zoom: 1.07
 -> bar
 = bar
 + [Red] -> red
@@ -490,10 +490,10 @@ Hmm. That doesn't sound like the class song. # speaker: Fae
 {song_start and not heard_bird: Maybe that bluebird knows the last note. # speaker: Fae}
 -> DONE
 = song
-That's it! That's our class song! Bravo, Fae! # speaker: Ms. Willow
+That's it! That's our class song! Bravo, Fae! # speaker: Ms. Willow # cam: 790, 595 # zoom: 1.08 # pose: cheer
 You found the note the scribbles hid. Now come here, I have something for you. # speaker: Ms. Willow
 This was my very first flute, when I was just about your age. # speaker: Ms. Willow
-Ms. Willow gives Fae a little wooden flute, painted with flowers and pastel bands. # speaker: Fae
+Ms. Willow gives Fae a little wooden flute, painted with flowers and pastel bands. # speaker: Fae # pose: cheer
 ~ has_flute = true
 ~ music_quest = true
 Play it, and animal friends will come running to listen. # speaker: Ms. Willow
@@ -508,13 +508,13 @@ An upright piano, polished till it shines. Ms. Willow plays the class song on it
 -> DONE
 
 === song_poster ===
-Our class song, in big coloured dots... scribbled all over with purple marker! # speaker: Fae
+Our class song, in big coloured dots... scribbled all over with purple marker! # speaker: Fae # cam: 265, 480 # zoom: 1.07
 The same purple as the Star Racer scribbles. # speaker: Fae
 {not has_flute: The last note is completely hidden. # speaker: Fae}
 -> DONE
 
 === music_window ===
-The window's wide open. That's how the kid in the purple hood got in, and out again. # speaker: Fae
+The window's wide open. That's how the kid in the purple hood got in, and out again. # speaker: Fae # cam: 830, 425 # zoom: 1.07
 A few purple fuzzies are caught on the latch. # speaker: Fae
 -> DONE
 
@@ -540,9 +540,9 @@ The squirrel hugs an acorn and keeps very, very still. # speaker: Oak Squirrel
 {not has_lasso: -> DONE}
 {swung: -> again}
 ~ swung = true
-The old oak's branch reaches right across the creek. # speaker: Fae
-Fae twirls Coach Ash's lasso, loops it over the branch, and gives it a good tug. # speaker: Fae
-Hold on tight... WHEEEE! # speaker: Fae # travel: field.east-bank
+The old oak's branch reaches right across the creek. # speaker: Fae # cam: 1010, 405 # zoom: 1.07
+Fae twirls Coach Ash's lasso, loops it over the branch, and gives it a good tug. # speaker: Fae # pose: cheer
+Hold on tight... WHEEEE! # speaker: Fae # travel: field.east-bank # pose: cheer
 -> DONE
 = again
 Wheee! Fae swings across the creek again. # speaker: Fae # travel: field.east-bank
@@ -551,7 +551,7 @@ Wheee! Fae swings across the creek again. # speaker: Fae # travel: field.east-ba
 === hood_stash ===
 {stash_found: -> again}
 ~ stash_found = true
-A purple backpack, tucked behind the old stump! # speaker: Fae
+A purple backpack, tucked behind the old stump! # speaker: Fae # cam: 1455, 475 # zoom: 1.08 # pose: shock
 Purple markers... a bottle of fizzy purple soda... and a Star Racer token. # speaker: Fae
 It's the hooded kid's stash! So this is where they ran at PE. # speaker: Fae
 Was that a purple hood, way down the path? ...Gone again. # speaker: Fae
@@ -563,13 +563,13 @@ The hooded kid's purple backpack. They haven't come back for it... yet. # speake
 === bridge_lever ===
 {bridge_down: The lever's down, and the old footbridge is across the creek. # speaker: Fae}
 {bridge_down: -> DONE}
-A lever, way up on the old footbridge's post. # speaker: Fae
+A lever, way up on the old footbridge's post. # speaker: Fae # cam: 1452, 760 # zoom: 1.07
 {not has_lasso: It's much too high to reach! # speaker: Fae}
 {not has_lasso: -> DONE}
 Too high to reach... but not for a lasso! # speaker: Fae
-Fae loops the lasso over the lever's handle and pulls with all her might. # speaker: Fae
+Fae loops the lasso over the lever's handle and pulls with all her might. # speaker: Fae # pose: cheer
 ~ bridge_down = true
-CLUNK! Creeeak... The old footbridge swings down across the creek! # speaker: Fae
+CLUNK! Creeeak... The old footbridge swings down across the creek! # speaker: Fae # pose: cheer
 Now there's a way back across. Thanks, Coach Ash! # speaker: Fae
 -> DONE
 
@@ -585,7 +585,7 @@ Fae hops the whole chalk hopscotch grid on one sneaker, all the way to 7 and bac
 // Strict §1.2 secrecy: Milo appears purely as a quiet, self-conscious classmate.
 === milo_foreshadow_school ===
 ~ milo_beat_school = true
-Tucked in the quiet corner beside the art wall, Milo hunches over a worn notebook, humming a soft four-note tune: "\{wave\}da-da-da-DUM...\{/wave\}" # speaker: Fae # expr: neutral # zoom: 1.08
+Tucked in the quiet corner beside the art wall, Milo hunches over a worn notebook, humming a soft four-note tune: "\{wave\}da-da-da-DUM...\{/wave\}" # speaker: Fae # expr: neutral # cam: 350, 440 # zoom: 1.08
 Mrrrow? Maddie pads straight over and nudges the margin of his page, showing a tiny crayon rocket blasting into huge blank sky. # speaker: Maddie # expr: happy # pose: maddie sit
 Whoa! Hey, Maddie! Milo snaps the sketchbook shut in a hurry and rubs the back of his neck with a wobbly grin. # speaker: Milo # expr: surprised
 Hey, Milo! Are you okay? Your rocket page looked awesome! # speaker: Fae # expr: worried

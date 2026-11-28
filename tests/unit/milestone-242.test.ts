@@ -131,9 +131,9 @@ describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Scoring"
     expect(uniquePitches.size).toBeGreaterThanOrEqual(18);
   });
 
-  it("scores all 15 content/cutscenes/*.json cutscenes cleanly via cutsceneSoundtrackTrack", () => {
+  it("scores all 23 content/cutscenes/*.json cutscenes cleanly via cutsceneSoundtrackTrack", () => {
     const cutsceneDefs = Object.values(content.world.cutscenes);
-    expect(cutsceneDefs).toHaveLength(15);
+    expect(cutsceneDefs).toHaveLength(23);
 
     const mysteryIds = [
       "plaza-hood-sighting",
@@ -143,18 +143,27 @@ describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Scoring"
       "milo-pass-melody",
       "milo-loft-sketch",
     ];
-    const minibossIds = [
+    const talkIds = [
       "miniboss-ms-coral",
       "miniboss-mr-bell",
       "miniboss-mrs-flurry",
       "miniboss-ms-rowan",
       "miniboss-mr-pip",
       "miniboss-chef-mateo",
+      "milo-hood-drop",
     ];
-    const arrivalIds = ["sue-bay-intro", "jordan-pass-intro"];
+    const heartIds = [
+      "hth-maddie",
+      "hth-sue",
+      "hth-jordan",
+      "hth-sue-jordan",
+      "hth-trio",
+      "hth-sanctuary",
+    ];
+    const arrivalIds = ["sue-bay-intro", "jordan-pass-intro", "forest-seal-ritual"];
 
     expect(
-      [...mysteryIds, ...minibossIds, ...arrivalIds, "dawn-wakeup"].sort(),
+      [...mysteryIds, ...talkIds, ...heartIds, ...arrivalIds, "dawn-wakeup"].sort(),
     ).toEqual(cutsceneDefs.map((def) => def.id).sort());
 
     for (const id of mysteryIds) {
@@ -188,7 +197,7 @@ describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Scoring"
       expect(ducked.duck, `${id} ducks during cutscene dialogue`).toBe(true);
     }
 
-    for (const id of minibossIds) {
+    for (const id of talkIds) {
       expect(cutsceneSoundtrackTrack(id), id).toBe("talk");
       const def = content.world.cutscenes[id];
       if (def === undefined) throw new Error(`Missing cutscene ${id}`);
@@ -200,6 +209,19 @@ describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Scoring"
       const result = soundtrackFor(content.world, state, { titleOpen: false });
       expect(result.track, `${id} track`).toBe("talk");
       expect(result.title, `${id} title`).toBe("Listening Heart");
+    }
+
+    for (const id of heartIds) {
+      expect(cutsceneSoundtrackTrack(id), id).toBe("hearts");
+      const def = content.world.cutscenes[id];
+      if (def === undefined) throw new Error(`Missing cutscene ${id}`);
+      const state: State = {
+        ...baseState,
+        area: def.area,
+        cutscene: makeCutscene(id),
+      };
+      const result = soundtrackFor(content.world, state, { titleOpen: false });
+      expect(result.track, `${id} track`).toBe("hearts");
     }
 
     expect(cutsceneSoundtrackTrack("dawn-wakeup")).toBe("morning");
@@ -218,9 +240,10 @@ describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Scoring"
     // Home Record yields cleanly during scored story cutscenes in Bedroom.
     expect(applyHomeRecord(dawnState, dawnProjected, "festival")).toEqual(dawnProjected);
 
-    // Arrival intros and unknown IDs preserve each area's natural theme.
+    // Arrival intros, seal ritual, and unknown IDs preserve each area's natural theme.
     expect(cutsceneSoundtrackTrack("sue-bay-intro")).toBeNull();
     expect(cutsceneSoundtrackTrack("jordan-pass-intro")).toBeNull();
+    expect(cutsceneSoundtrackTrack("forest-seal-ritual")).toBeNull();
     expect(cutsceneSoundtrackTrack("unknown-cutscene")).toBeNull();
 
     const sueState: State = {

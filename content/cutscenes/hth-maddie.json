@@ -1,0 +1,124 @@
+{
+  "id": "hth-maddie",
+  "area": "bedroom",
+  "trigger": {
+    "kind": "before-knot",
+    "area": "bedroom",
+    "knot": "h2h_fae_maddie",
+    "forbidsVariable": "h2h_fae_maddie_done",
+    "once": true
+  },
+  "steps": [
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "cameraPan",
+          "to": {
+            "x": 640,
+            "y": 480
+          },
+          "ticks": 24,
+          "zoom": 1.09
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-yellow"
+        },
+        {
+          "type": "moveActor",
+          "actor": "fae",
+          "to": {
+            "x": 605,
+            "y": 488
+          },
+          "speed": 4.2,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:maddie",
+          "to": {
+            "x": 698,
+            "y": 492
+          },
+          "speed": 4.2,
+          "facing": "left"
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "sit"
+        },
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "heart",
+          "ticks": 24
+        },
+        {
+          "type": "emote",
+          "actor": "party:maddie",
+          "kind": "note",
+          "ticks": 24
+        }
+      ]
+    },
+    {
+      "type": "sayKnot",
+      "knot": "h2h_fae_maddie"
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "cheer",
+          "ticks": 24,
+          "effect": "sparkle-burst"
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "hop",
+          "ticks": 24
+        },
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "heart",
+          "ticks": 26
+        },
+        {
+          "type": "emote",
+          "actor": "party:maddie",
+          "kind": "heart",
+          "ticks": 26
+        }
+      ]
+    },
+    {
+      "type": "setFlag",
+      "flag": "hth_maddie_seen",
+      "value": true,
+      "scope": "cutscene"
+    },
+    {
+      "type": "cameraPan",
+      "to": "fae",
+      "ticks": 22,
+      "zoom": 1
+    }
+  ]
+}

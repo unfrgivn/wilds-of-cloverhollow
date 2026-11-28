@@ -766,7 +766,12 @@ export function step(
     options?.cutscenes === true && joined.cutscene === undefined
       ? (() => {
           const triggered = findTriggeredCutscene(world, state, joined);
-          return triggered === undefined ? joined : startCutscene(world, joined, triggered.id);
+          if (triggered === undefined) return joined;
+          const base =
+            triggered.trigger?.kind === "before-knot"
+              ? { ...joined, dialogue: null, ink: state.ink }
+              : joined;
+          return startCutscene(world, base, triggered.id);
         })()
       : joined;
   const calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state);

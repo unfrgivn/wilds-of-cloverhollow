@@ -4,17 +4,17 @@ The pines are quiet and snowy. The old trail only appears under the lantern's gl
 
 === clubhouse ===
 {clubhouse_claimed: -> clubhouse_again}
-Somebody's secret clubhouse! It smells like purple fizzy soda. # speaker: Fae
+Somebody's secret clubhouse! It smells like purple fizzy soda. # speaker: Fae # cam: 875, 520 # zoom: 1.07
 Comic books are scattered beside a half-eaten fizzy cracker. # speaker: Fae
-With the lantern on, invisible ink glows across the wall: "Meet the boss at the Ancient Tree in the Enchanted Forest." # speaker: Fae
+With the lantern on, invisible ink glows across the wall: "Meet the boss at the Ancient Tree in the Enchanted Forest." # speaker: Fae # pose: shock
 The Enchanted Forest is sealed. Whoever the boss is, the note does not say. # speaker: Fae
 {calmed("owl"):
     ~ clubhouse_claimed = true
-    Sue will fix up a fridge for the clubhouse. # speaker: Sue
-    Jordan will start a little garden outside. # speaker: Jordan
-    This is our club now! # speaker: Fae
-    Hey, there's a note under the comics: "NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!" # speaker: Jordan
-    The arcade back in Cloverhollow? We'd better hurry! # speaker: Fae
+    Sue will fix up a fridge for the clubhouse. # speaker: Sue # pose: sue cheer
+    Jordan will start a little garden outside. # speaker: Jordan # pose: jordan cheer
+    This is our club now! # speaker: Fae # pose: party cheer
+    Hey, there's a note under the comics: "NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!" # speaker: Jordan # pose: jordan shock
+    The arcade back in Cloverhollow? We'd better hurry! # speaker: Fae # pose: fae talk
 }
 -> DONE
 
@@ -58,12 +58,12 @@ The knothole high up the big oak is empty now. # speaker: Fae
 - (club_door)
 {has_microwave and not (has_nuggets or has_mac) and meals_cooked == 0: Mom's microwave is up on top. With a box from her freezer, I can cook! # speaker: Fae}
 {fridge_fixed: -> stocked}
-An old fridge with its door hanging open. Inside, it's as warm as toast. # speaker: Fae
-Leave it to me! I keep the cooler on my dad's boat running. # speaker: Sue
+An old fridge with its door hanging open. Inside, it's as warm as toast. # speaker: Fae # cam: 585, 390 # zoom: 1.06
+Leave it to me! I keep the cooler on my dad's boat running. # speaker: Sue # pose: sue talk
 Sue wiggles the plug, gives the door a bump with her hip, and... # speaker: Fae
 ~ fridge_fixed = true
-Hummmm! The door clicks shut, the old fridge shivers, and a cool glow comes on. # speaker: Fae
-Ta-da! Cold and humming. Now the club needs something to keep in it. # speaker: Sue
+Hummmm! The door clicks shut, the old fridge shivers, and a cool glow comes on. # speaker: Fae # pose: cheer
+Ta-da! Cold and humming. Now the club needs something to keep in it. # speaker: Sue # pose: sue cheer
 {not garden_planted: Jordan, didn't you bring seeds? # speaker: Sue}
 -> DONE
 = stocked
@@ -115,12 +115,12 @@ Empty bottles of fizzy purple soda, left behind by the kid in the purple hood. #
 {garden_ripe: -> ripe}
 {garden_sprouted: -> growing}
 {garden_planted: -> planted}
-Long wooden planter boxes, full of soil, with nothing growing. # speaker: Fae
-Perfect! I saved strawberry seeds all the way from the pass. # speaker: Jordan
+Long wooden planter boxes, full of soil, with nothing growing. # speaker: Fae # cam: 800, 565 # zoom: 1.06
+Perfect! I saved strawberry seeds all the way from the pass. # speaker: Jordan # pose: jordan talk
 Jordan pokes the seeds into the soil, one by one, and marks each row with a stick. # speaker: Fae
 ~ garden_planted = true
 My grandma says a garden grows best when everything around it is calm. # speaker: Jordan
-Then let's calm some critters! Every one we calm, the garden will grow a little. # speaker: Fae
+Then let's calm some critters! Every one we calm, the garden will grow a little. # speaker: Fae # pose: party cheer
 -> DONE
 = planted
 The seeds are tucked in. Calm a critter, and they'll sprout! # speaker: Jordan
@@ -204,9 +204,9 @@ Our clubhouse decorating sketchbook and paint-swatch board! We can pick rugs, pe
     -> DONE
 }
 {not moon_owl_out:
-    A crescent of mossy bark dusted with silver-blue feathers! A soft starry chime drifts down from the branches above... # speaker: Fae # sound: chime-blue
+    A crescent of mossy bark dusted with silver-blue feathers! A soft starry chime drifts down from the branches above... # speaker: Fae # sound: chime-blue # cam: 1400, 820 # zoom: 1.08
     ~ moon_owl_out = true
-    WHOO-WHOO! A huge owl with shimmering starry eyes glides down into the clearing and stares right over its shoulder! # speaker: Fae
+    \{pop\}WHOO-WHOO!\{/pop\} A huge owl with shimmering starry eyes glides down into the clearing and stares right over its shoulder! # speaker: Fae # pose: shock
     -> DONE
 }
 {calmed("moon-owl"):
@@ -235,12 +235,12 @@ A little dirt path winds off between the misty trees. Something purple is tucked
 
 === mist_flowers ===
 {found_mist_way: -> again}
-Under the lantern's violet beam, tiny silver runes wake up inside the bluebells! # speaker: Fae # expr: surprised # sound: chime-blue # zoom: 1.09
-They are showing hidden stepping stones right through the lavender mist! # speaker: Fae # expr: determined
-{jordan_joined: Jordan grins. "Grandma's lantern found the secret rune path! One stone at a time!" # speaker: Jordan # expr: happy}
-Mrrrow! Maddie's whiskers glow soft lavender as she hops onto the first stone. # speaker: Maddie # expr: happy
+Under the lantern's violet beam, tiny silver runes wake up inside the bluebells! # speaker: Fae # expr: surprised # sound: chime-blue # cam: 365, 570 # zoom: 1.09 # pose: shock
+They are showing hidden stepping stones right through the lavender mist! # speaker: Fae # expr: determined # pose: fae talk
+{jordan_joined: Jordan grins. "Grandma's lantern found the secret rune path! One stone at a time!" # speaker: Jordan # expr: happy # pose: jordan cheer}
+Mrrrow! Maddie's whiskers glow soft lavender as she hops onto the first stone. # speaker: Maddie # expr: happy # pose: maddie cheer
 ~ found_mist_way = true
-Fae follows the glowing bluebell runes across the mist, stone by shimmering stone! # speaker: Fae # expr: happy # travel: mist.stones
+Fae follows the glowing bluebell runes across the mist, stone by shimmering stone! # speaker: Fae # expr: happy # pose: fae cheer # travel: mist.stones
 -> DONE
 = again
 The bluebell runes still shimmer along the safe stepping stones through the mist. # speaker: Fae # expr: happy
@@ -253,25 +253,25 @@ The bluebell runes still shimmer along the safe stepping stones through the mist
 === gully_bridge ===
 {rope_bridge: The old rope bridge stretches safely across the misty gully now. # speaker: Fae # expr: happy}
 {rope_bridge: -> DONE}
-The gully is deep and misty, with two mossy posts on this side. # speaker: Fae # expr: worried
+The gully is deep and misty, with two mossy posts on this side. # speaker: Fae # expr: worried # cam: 790, 580 # zoom: 1.07
 {not has_lasso: A thorny mist-veil coils round a rolled-up bridge on the far posts. If only I had a rope! # speaker: Fae # expr: worried}
 {not has_lasso: -> DONE}
 A thorny mist-veil coils around the far posts, holding the old rope bridge shut! # speaker: Fae # expr: determined
-{sue_joined: Coach Ash's rainbow lasso can reach across! Give it a real smooth twirl, Fae! # speaker: Sue # expr: determined}
-Fae whips her rainbow lasso across the gully, hooks the far post, and pulls! # speaker: Fae # expr: determined # sound: chime-yellow # shake: 0.35
+{sue_joined: Coach Ash's rainbow lasso can reach across! Give it a real smooth twirl, Fae! # speaker: Sue # expr: determined # pose: sue talk}
+Fae whips her rainbow lasso across the gully, hooks the far post, and pulls! # speaker: Fae # expr: determined # sound: chime-yellow # shake: 0.35 # pose: fae talk
 ~ rope_bridge = true
-The thorny veil parts in pastel sparks as the old rope bridge rolls across with a creak! # speaker: Fae # expr: happy # sound: chime-green
+The thorny veil parts in pastel sparks as the old rope bridge rolls across with a creak! # speaker: Fae # expr: happy # sound: chime-green # pose: party cheer
 -> DONE
 
 === mist_seal ===
-{seal_open: The forest glows warmly beyond the bell-flower arch. # speaker: Fae # expr: happy}
+{seal_open: The forest glows warmly beyond the bell-flower arch. # speaker: Fae # expr: happy # cam: 1295, 560 # zoom: 1.06}
 {seal_open: -> DONE}
-{not has_flute: Three bell flowers hum softly beside carved runes: red, yellow-green, and blue. What song are they waiting for? # speaker: Fae # expr: surprised}
+{not has_flute: Three bell flowers hum softly beside carved runes: red, yellow-green, and blue. What song are they waiting for? # speaker: Fae # expr: surprised # cam: 1295, 560 # zoom: 1.07}
 {not has_flute: -> DONE}
 ~ mist_notes = 0
 ~ mist_right = true
 ~ mist_tune = ""
-The bell flowers shimmer with the lantern's runes. The class song colours will wake them! # speaker: Fae # expr: determined # zoom: 1.08
+The bell-flower shrine hums for the Harmony Flute, or a gentle tap on each glowing petal! # speaker: Fae # expr: determined # cam: 1295, 560 # zoom: 1.08 # pose: fae talk
 -> mist_bells
 = mist_bells
 + [Red] -> mist_red
@@ -308,34 +308,41 @@ A blue bell flower rings{mist_notes == 4:!|...} # speaker: Fae # sound: flute-bl
 = mist_next
 {mist_notes < 4: -> mist_bells}
 {mist_right:
-  That's it! \{color:berry\}Red\{/color\}, \{color:gold\}yellow\{/color\}, \{color:teal\}blue\{/color\}, \{color:berry\}red\{/color\}! All three bell flowers sing in harmony! # speaker: Fae # expr: happy # sound: chime-yellow # zoom: 1.12
-  Lantern runes, rainbow lasso sparks, and flute music weave together in the air! # speaker: Fae # expr: surprised # sound: chime-blue # shake: 0.25
-  Glowing fairies swirl awake beyond the arch, lighting an ancient mossy path! # speaker: Fae # expr: happy # sound: chime-green
+  That's it! \{color:berry\}Red\{/color\}, \{color:gold\}yellow\{/color\}, \{color:teal\}blue\{/color\}, \{color:berry\}red\{/color\}! All three bell flowers sing in harmony! # speaker: Fae # expr: happy # sound: chime-yellow # cam: 1295, 560 # zoom: 1.12 # pose: party cheer
+  Lantern runes, rainbow lasso sparks, and flute music weave together in the air! # speaker: Fae # expr: surprised # sound: chime-blue # shake: 0.25 # pose: shock
+  Glowing fairies swirl awake beyond the arch, lighting an ancient mossy path! # speaker: Fae # expr: happy # sound: chime-green # pose: fae cheer
   The mist wall parts, and a warm forest glow shines through the arch. # speaker: Fae # expr: happy
   ~ seal_open = true
-  {sue_joined: Whoa... look at those glowing fairies! Ready whenever you are, Fae! # speaker: Sue # expr: surprised}
-  {jordan_joined: We made it all the way to the Enchanted Forest. Together! # speaker: Jordan # expr: happy}
+  {sue_joined: Whoa... look at those glowing fairies! Ready whenever you are, Fae! # speaker: Sue # expr: surprised # pose: sue cheer}
+  {jordan_joined: We made it all the way to the Enchanted Forest. Together! # speaker: Jordan # expr: happy # pose: jordan cheer}
 - else:
   The bells give a gentle wobble. They only ring for a song I already know... # speaker: Fae # expr: worried
 }
 -> DONE
 
+=== forest_seal_ritual_beat ===
+\{pop\}WHOOSH!\{/pop\} Lantern runes, rainbow lasso sparks, and flute music weave into \{color:gold\}\{wave\}golden light\{/wave\}\{/color\}! # speaker: Fae # expr: surprised # cam: 1295, 560 # zoom: 1.1 # pose: party cheer # sound: chime-yellow
+{sue_joined: Three tools, one shimmering arch! Look at the fairies lighting the way ahead, Fae! # speaker: Sue # expr: happy # pose: sue cheer}
+{jordan_joined: Every clue from town, bay, and pass led us right here. Ready when you are! # speaker: Jordan # expr: determined # pose: jordan cheer}
+Welcome, gentle travelers! The Ancient Tree awaits your kind hearts inside the Enchanted Forest! # speaker: Lavender Fairy # expr: happy # cam: 1295, 560 # zoom: 1.06 # pose: fae cheer # sound: chime-green
+-> DONE
+
 === mystic_pond ===
 {milo_revealed:
-    The Mystic Pond shimmers clear and golden again, reflecting drifting fairy petals. # speaker: Fae # expr: happy
+    The Mystic Pond shimmers clear and golden again, reflecting drifting fairy petals. # speaker: Fae # expr: happy # cam: 620, 680 # zoom: 1.07 # pose: cheer
     -> DONE
 }
-The Mystic Pond is fizzing bright purple, smelling just like the clubhouse soda. # speaker: Fae # expr: worried
+The Mystic Pond is fizzing bright purple, smelling just like the clubhouse soda. # speaker: Fae # expr: worried # cam: 620, 680 # zoom: 1.07 # pose: shock
 {heard_wish: This is where wishes come true. The fairies said someone drank from it after making a wish. # speaker: Fae # expr: worried}
 {heard_wish: Deep beneath the fizz, golden ripples are still trying to shine through. # speaker: Fae # expr: determined}
 -> DONE
 
 === ancient_tree ===
 {milo_revealed:
-    Golden-pastel light pours softly through the Ancient Tree's leaves. The whole forest breathes easy. # speaker: Fae # expr: happy
+    Golden-pastel light pours softly through the Ancient Tree's leaves. The whole forest breathes easy. # speaker: Fae # expr: happy # cam: 960, 650 # zoom: 1.07 # pose: cheer
     -> DONE
 }
-Tangled purple scribbles twist all the way up the Ancient Tree's warm bark. # speaker: Fae # expr: worried
+Tangled purple scribbles twist all the way up the Ancient Tree's warm bark. # speaker: Fae # expr: worried # cam: 960, 650 # zoom: 1.07 # pose: shock
 It looks tired, like a painting someone tried too hard to scribble over. # speaker: Fae # expr: worried
 {heard_wish: If it's dreaming the whole land, it can't dream properly with all this fizz. # speaker: Fae # expr: determined}
 -> DONE
@@ -431,21 +438,21 @@ You don't even know who I am! Just leave the \{color:lavender\}BOSS\{/color\} al
 === milo_calm ===
 { milo_revealed: -> again }
 ~ milo_revealed = true
-Milo slowly pulls back the purple hood and wipes his eyes on his sleeve. # speaker: Milo # expr: worried # zoom: 1.12
+Milo slowly pulls back the purple hood and wipes his eyes on his sleeve. # speaker: Milo # expr: worried # cam: 1085, 725 # zoom: 1.12 # pose: fae talk
 Fae... it's me. I'm really sorry about all the scribbles and all the fizz. # speaker: Milo # expr: worried
 My paper plane drifted into the mist, so I chased it here and found the Mystic Pond. # speaker: Milo # expr: worried
 \{whisper\}Everyone in class always seemed so good at something, and I felt like I was getting left behind.\{/whisper\} # speaker: Milo # expr: worried
 So I wished to be the best at everything, even Star Racer, and drank from the pond. # speaker: Milo # expr: worried
 Fizz-fast, I zipped from class to the hall and back before anyone blinked... but I just made everyone stressed. # speaker: Milo # expr: worried
 \{whisper\}I only wanted someone to notice me.\{/whisper\} # speaker: Milo # expr: worried
-I always notice you, Milo. You're my friend, not because of high scores, just because you're you. # speaker: Fae # expr: happy # sound: chime-yellow
+I always notice you, Milo. You're my friend, not because of high scores, just because you're you. # speaker: Fae # expr: happy # sound: chime-yellow # pose: fae talk
 {milo_loft_glow_read: Your rocket sketches are amazing too. You never have to worry about being left behind. # speaker: Fae # expr: happy}
-Mrrrow-purrrr! Maddie trots right over and rubs her soft cheek against Milo's sneaker! # speaker: Maddie # expr: happy
-{sue_joined: Sue smiles warmly and waves. "We noticed you too, Milo. Come fish at the bay with us sometime!" # speaker: Sue # expr: happy}
-{jordan_joined: Jordan grins. "You don't have to be the best at everything. Our clubhouse always has room for one more." # speaker: Jordan # expr: happy}
+Mrrrow-purrrr! Maddie trots right over and rubs her soft cheek against Milo's sneaker! # speaker: Maddie # expr: happy # pose: maddie cheer
+{sue_joined: Sue smiles warmly and waves. "We noticed you too, Milo. Come fish at the bay with us sometime!" # speaker: Sue # expr: happy # pose: sue cheer}
+{jordan_joined: Jordan grins. "You don't have to be the best at everything. Our clubhouse always has room for one more." # speaker: Jordan # expr: happy # pose: jordan cheer}
 \{pause:8\}Milo blinks through a wobbly smile. "Wait... really? Even after all the purple soda?" # speaker: Milo # expr: surprised
-Really. Look up! # speaker: Fae # expr: happy # sound: chime-green # zoom: 1.04
-High above them, the Ancient Tree bursts into \{color:gold\}\{wave\}golden-pastel watercolor light\{/wave\}\{/color\}! # speaker: Fae # expr: happy # sound: chime-blue
+Really. Look up! # speaker: Fae # expr: happy # sound: chime-green # zoom: 1.04 # pose: party cheer
+High above them, the Ancient Tree bursts into \{color:gold\}\{wave\}golden-pastel watercolor light\{/wave\}\{/color\}! # speaker: Fae # expr: happy # sound: chime-blue # cam: 960, 650 # zoom: 1.06 # pose: party cheer
 -> DONE
 = again
 The Ancient Tree is blooming in warm golden light. The whole forest feels like a gentle hug. # speaker: Fae # expr: happy
@@ -458,26 +465,26 @@ The Ancient Tree is blooming in warm golden light. The whole forest feels like a
     Not yet. We can stay here a little longer. # speaker: Fae # expr: happy
 -> DONE
 = epilogue_tree_ending
-The Ancient Tree glows brighter and warmer, bathing Cloverhollow in \{color:gold\}\{wave\}golden-pastel light\{/wave\}\{/color\}. # speaker: Fae # expr: surprised # sound: chime-yellow # zoom: 1.1
-Milo, Sue, Jordan, and Maddie smile through drifting clover petals... # speaker: Fae # expr: happy
-\{whisper\}...Fae? Sweetie? Time to wake up...\{/whisper\} # speaker: Mom # expr: happy # sound: chime-blue
+The Ancient Tree glows brighter and warmer, bathing Cloverhollow in \{color:gold\}\{wave\}golden-pastel light\{/wave\}\{/color\}. # speaker: Fae # expr: surprised # sound: chime-yellow # cam: 960, 650 # zoom: 1.1 # pose: party cheer
+Milo, Sue, Jordan, and Maddie smile through drifting clover petals... # speaker: Fae # expr: happy # pose: party sit
+\{whisper\}...Fae? Sweetie? Time to wake up...\{/whisper\} # speaker: Mom # expr: happy # sound: chime-blue # pose: fae shock
 The golden light wraps around everything, soft and bright as morning sunshine. # speaker: Fae # expr: happy # ending
 -> DONE
 = morning_mom
 {morning_mom > 1: -> morning_mom_again}
-Fae! Wake up, sleepyhead! Sunlight's all over your quilt, and you'll be late for school! # speaker: Mom # expr: happy
-...Mom? Wait, the Ancient Tree, the lantern, and Milo... it was all a dream? # speaker: Fae # expr: surprised
+Fae! Wake up, sleepyhead! Sunlight's all over your quilt, and you'll be late for school! # speaker: Mom # expr: happy # cam: 615, 535 # zoom: 1.05
+...Mom? Wait, the Ancient Tree, the lantern, and Milo... it was all a dream? # speaker: Fae # expr: surprised # pose: fae shock
 Must've been a big one! You were smiling in your sleep while Maddie purred by your pillow. # speaker: Mom # expr: happy
 Blueberry pancakes are warm downstairs, and Oliver's already clapping at the kitchen drawings! # speaker: Mom # expr: happy
-Oh, and your classmate Milo just stopped by! He's waiting downstairs by the front door! # speaker: Mom # expr: happy
+Oh, and your classmate Milo just stopped by! He's waiting downstairs by the front door! # speaker: Mom # expr: happy # pose: fae cheer
 Grab your backpack whenever you're ready, sweetie. Take a peek around your room if you like! # speaker: Mom # expr: happy
 -> DONE
 = morning_mom_again
 Milo's waiting by the front door, sweetie. Have fun at school! # speaker: Mom # expr: happy
 -> DONE
 = morning_desk
-My sketchbook lies open on the desk, the watercolour paint still softly curled on the page! # speaker: Fae # expr: surprised
-There's a cozy frog by a fountain, a bay dock, snowy pines, and a glowing golden tree with fairies! # speaker: Fae # expr: happy # sound: chime-yellow
+My sketchbook lies open on the desk, the watercolour paint still softly curled on the page! # speaker: Fae # expr: surprised # cam: 330, 500 # zoom: 1.07 # pose: fae shock
+There's a cozy frog by a fountain, a bay dock, snowy pines, and a glowing golden tree with fairies! # speaker: Fae # expr: happy # sound: chime-yellow # pose: fae cheer
 {sue_joined or jordan_joined: Even Sue and Jordan are doodled in the margin, laughing right beside Maddie! # speaker: Fae # expr: happy}
 Maybe the best dreams come straight out of our own sketchbook. # speaker: Fae # expr: happy
 -> DONE
@@ -503,19 +510,19 @@ A glowing golden tree, tiny fairies, and one silly purple scribble... he remembe
 Milo's right here by the front door in his purple hoodie. I should say hi first! # speaker: Fae # expr: happy
 -> DONE
 = epilogue_front_door
-Milo stands in the sunny doorway in his real purple hoodie, hugging a rocket sketchbook to his chest. # speaker: Fae # expr: surprised # zoom: 1.08
+Milo stands in the sunny doorway in his real purple hoodie, hugging a rocket sketchbook to his chest. # speaker: Fae # expr: surprised # cam: 930, 500 # zoom: 1.08 # pose: fae shock
 Morning, Fae! Your mom let me in, and Maddie already gave my shoe a five-star headbutt! # speaker: Milo # expr: happy
 Milo grins shyly and lifts his sketchbook. "Want to walk to school together? I had the \{pop\}WEIRDEST\{/pop\} dream..." # speaker: Milo # expr: happy
-Let me guess: a glowing forest, a rocket doodle, and a purple hood? # speaker: Fae # expr: happy
+Let me guess: a glowing forest, a rocket doodle, and a purple hood? # speaker: Fae # expr: happy # pose: fae talk
 \{pop\}Wait, how did you know?!\{/pop\} I literally just sketched that golden tree before breakfast! # speaker: Milo # expr: surprised # sound: chime-yellow
-Mrrrow! Maddie trots toward the open front door, ready to lead the way down the clover lane! # speaker: Maddie # expr: happy
-Maybe some dreams are even brighter when you share them with friends. Let's go, Milo! # speaker: Fae # expr: happy # sound: chime-green # credits
+Mrrrow! Maddie trots toward the open front door, ready to lead the way down the clover lane! # speaker: Maddie # expr: happy # pose: maddie cheer
+Maybe some dreams are even brighter when you share them with friends. Let's go, Milo! # speaker: Fae # expr: happy # sound: chime-green # pose: fae cheer # credits
 -> DONE
 
 === festival_milo ===
 {festival_milo_talked: -> again}
 ~ festival_milo_talked = true
-Hey Fae! Look—I brought my open watercolor sketchbook right up to the checkered picnic blanket! # speaker: Milo # sound: chime-yellow
+Hey Fae! Look—I brought my open watercolor sketchbook right up to the checkered picnic blanket! # speaker: Milo # sound: chime-yellow # pose: fae cheer
 I'm drawing Pond Pup, Ribbon Bunny, and your whole crew hanging out in the sunny clover! # speaker: Milo
 {milo_loft_visited: Thanks for dropping by my Sketch Loft too! Seeing my rocket comics on the corkboard felt awesome. # speaker: Milo}
 {sue_joined or jordan_joined: Next time we play Star Racer at the arcade, I'm playing fair and square! # speaker: Milo}
@@ -530,7 +537,7 @@ My watercolors look way brighter in alpine sunshine than purple fizz ever did! #
 {festival_rosie_gift: -> again}
 ~ festival_rosie_gift = true
 Hi Fae! I'm weaving sunlit pressed-clover festival garlands for every critter in the meadow! # speaker: Rosie
-Here—take a cold glass of Clover Festival Lemonade I mixed with fresh meadow mint! # speaker: Rosie # gift: snack 1 # sound: chime-green
+Here—take a cold glass of Clover Festival Lemonade I mixed with fresh meadow mint! # speaker: Rosie # gift: snack 1 # sound: chime-green # pose: fae cheer
 {rosie_cottage_visited: I brought extra pressed blooms from my Flower Cottage so every critter gets a sunny crown! # speaker: Rosie}
 -> DONE
 = again
@@ -541,7 +548,7 @@ Look how happy all the critters look wearing tiny clover garlands in the sunshin
 === festival_dad ===
 ~ temp count = sanctuary_count()
 ~ festival_dad_talked = true
-Whoa, look at this sunlit valley view, kiddo! Your courage and kindness brought all of Cloverhollow together! # speaker: Dad
+Whoa, look at this sunlit valley view, kiddo! Your courage and kindness brought all of Cloverhollow together! # speaker: Dad # pose: party cheer
 {count > 0: Look at all {count} calm critters napping in the clover! Not a single fizzy bubble in sight! # speaker: Dad|What a peaceful alpine meadow—not a single fizzy bubble anywhere in sight! # speaker: Dad}
 Chef Mateo even sent up a warm basket of Clover Hills fiesta tacos for the picnic! # speaker: Dad
 -> DONE
@@ -551,7 +558,7 @@ Chef Mateo even sent up a warm basket of Clover Hills fiesta tacos for the picni
 Welcome to the picnic spread, Fae! I baked warm honey-clover tarts fresh beside the basket! # speaker: Chef Bea
 You, Dad, Grandpa Barnaby, and Ranger Fern make the finest valley team I've ever seen! # speaker: Chef Bea
 + [Sample a warm honey-clover festival tart!]
-    Ooh, crisp golden pastry and wildflower honey! Best festival treat in Cloverhollow! # speaker: Fae # sound: chime-yellow
+    Ooh, crisp golden pastry and wildflower honey! Best festival treat in Cloverhollow! # speaker: Fae # sound: chime-yellow # pose: fae cheer
     Mrrrow-purrrr! Maddie nibbles a tiny golden crust crumb and bumps Fae's knee happily! # speaker: Maddie
     Haha, a five-star purr from Maddie! Help yourself to another whenever you like! # speaker: Chef Bea
     -> DONE

@@ -1,8 +1,8 @@
 === sue ===
-Whoa, hi! Careful, these planks are a little wobbly. # speaker: Sue # expr: happy
+Whoa, hi! Careful, these planks are a little wobbly. # speaker: Sue # expr: happy # cam: 1400, 235 # zoom: 1.06
 I'm Sue! I fish this dock rain or shine, only today the bay fish are doing \{wave\}fizzy backflips\{/wave\}! # speaker: Sue # expr: determined
 And that dramatic bluebird keeps kick-flipping sand straight into my favorite bait bucket. # speaker: Sue # expr: worried
-Hold on... \{color:lavender\}purple fizz\{/color\}? Did a kid in a purple hood tear through here too?! # speaker: Sue # expr: surprised
+Hold on... \{color:lavender\}purple fizz\{/color\}? Did a kid in a purple hood tear through here too?! # speaker: Sue # expr: surprised # pose: shock
 * [Yes! I'm following their trail.]
     Hah, I KNEW it! Grab your gear, captain, count me and my lucky rod in! # speaker: Sue # expr: happy # pose: sue cheer
 * [I think so. Want to help me find out?]
@@ -60,20 +60,20 @@ A beach picnic: watermelon slices, a sun hat, and a sandy towel. # speaker: Fae
 {not calmed("bluebird"): Everything's covered in sand. That bluebird again! # speaker: Fae}
 -> DONE
 = back
-A sharp whistle cuts across the bay. "TWEEEET!" # speaker: Fae
+A sharp whistle cuts across the bay. "TWEEEET!" # speaker: Fae # cam: 650, 360 # zoom: 1.07 # pose: shock
 ~ lifeguard_back = true
-"NOBODY splashes on MY beach!" # speaker: Lifeguard
+"NOBODY splashes on MY beach!" # speaker: Lifeguard # pose: shock
 It's the lifeguard, and she's all fizzy! # speaker: Fae
 -> DONE
 = fizzy
 The lifeguard is out by the dock, blowing her whistle at everyone! # speaker: Fae
 -> DONE
 = shared
-The picnic is peaceful now. Ms. Coral shared her watermelon with everyone! # speaker: Fae
+The picnic is peaceful now. Ms. Coral shared her watermelon with everyone! # speaker: Fae # cam: 650, 470 # zoom: 1.05
 -> DONE
 
 === shells ===
-Pastel pink and cream shells! When Fae holds one to Maddie's ear, Maddie blinks solemnly at the tiny ocean roar inside. # speaker: Fae # expr: happy
+Pastel pink and cream shells! When Fae holds one to Maddie's ear, Maddie blinks solemnly at the tiny ocean roar inside. # speaker: Fae # expr: happy # cam: 900, 880 # zoom: 1.06
 -> DONE
 
 === lifeguard ===
@@ -157,19 +157,19 @@ Our pastel wooden rowboat bobs gently beside Starlight Island's sunny landing pi
     -> DONE
 
 === island_shells ===
-Four giant pastel seashells curve around the sparkling tide pool, humming softly in the sea breeze from left to right: Coral-Red, Butter-Yellow, Mint-Green, and Sky-Blue! # speaker: Fae
+Four giant pastel seashells curve around the sparkling tide pool, humming softly in the sea breeze from left to right: Coral-Red, Butter-Yellow, Mint-Green, and Sky-Blue! # speaker: Fae # cam: 545, 472 # zoom: 1.07
 {island_shells_solved: -> replay_menu}
 -> puzzle_menu
 = puzzle_menu
 + [Tap the shells from left to right: Red, Yellow, Green, Blue!]
     ~ island_shells_solved = true
-    Ding! The Coral-Red shell rings out with a warm, rosy chime! # speaker: Fae # sound: chime-red
-    Ting! The Butter-Yellow shell answers with a bright, sunny note! # speaker: Fae # sound: chime-yellow
-    Ring! The Mint-Green shell joins in like sparkling sea foam! # speaker: Fae # sound: chime-green
-    Bong! The Sky-Blue shell crowns the melody in shimmering ocean harmony! # speaker: Fae # sound: chime-blue
-    {has_flute: Fae lifts her silver flute and weaves a shimmering fifth harmony note right over the four shells, making the whole tide pool sparkle! # speaker: Fae}
-    {sue_joined: Whoa, listen to that tide-pool chorus! Every shell on the bay is humming along! # speaker: Sue}
-    Bubbles dance up from the clear water... revealing a sparkling Tide-Pool Pearl Cache tucked with twenty shiny coins! # speaker: Fae # gift: coins 20
+    \{color:berry\}\{pop\}Ding!\{/pop\}\{/color\} The Coral-Red shell rings out with a warm, rosy chime! # speaker: Fae # sound: chime-red
+    \{color:gold\}\{pop\}Ting!\{/pop\}\{/color\} The Butter-Yellow shell answers with a bright, sunny note! # speaker: Fae # sound: chime-yellow
+    \{pop\}Ring!\{/pop\} The Mint-Green shell joins in like sparkling sea foam! # speaker: Fae # sound: chime-green
+    \{color:teal\}\{pop\}Bong!\{/pop\}\{/color\} The Sky-Blue shell crowns the melody in shimmering ocean harmony! # speaker: Fae # sound: chime-blue # pose: cheer
+    {has_flute: Fae lifts her silver flute and weaves a shimmering fifth harmony note right over the four shells, making the whole tide pool sparkle! # speaker: Fae # pose: cheer}
+    {sue_joined: Whoa, listen to that tide-pool chorus! Every shell on the bay is humming along! # speaker: Sue # pose: sue cheer}
+    Bubbles dance up from the clear water... revealing a sparkling Tide-Pool Pearl Cache tucked with twenty shiny coins! # speaker: Fae # gift: coins 20 # pose: party cheer
     -> DONE
 + [Tap a playful random chord]
     Boing-plink-bonk! The giant shells giggle back with a silly jazzy wobble! # speaker: Fae # sound: chime-yellow
@@ -217,9 +217,9 @@ Fae tucked the old Bubblegum Bay explorer's sunlit note safely back inside the s
 === island_beacon_glow ===
 {island_glow_read: -> again}
 ~ island_glow_read = true
-Under Jordan's blacklight lantern, bioluminescent sea-fairy starlight runes blossom across the clover meadow rise! # speaker: Fae
-"STARLIGHT BEACON VERSE: As long as the coral tower shines above the tide pool, every friend on Bubblegum Bay finds a warm harbor!" # speaker: Glow Note
-Ooh! Ten moonlit coins shimmer right beside the glowing bluebell runes! # speaker: Fae # sound: chime-red # gift: coins 10
+Under Jordan's blacklight lantern, bioluminescent sea-fairy starlight runes blossom across the clover meadow rise! # speaker: Fae # cam: 980, 440 # zoom: 1.08 # pose: cheer
+"\{color:gold\}\{wave\}STARLIGHT BEACON VERSE\{/wave\}\{/color\}: As long as the coral tower shines above the tide pool, every friend on Bubblegum Bay finds a warm harbor!" # speaker: Glow Note
+Ooh! Ten moonlit coins shimmer right beside the glowing bluebell runes! # speaker: Fae # sound: chime-red # gift: coins 10 # pose: cheer
 -> DONE
 = again
 The bioluminescent Starlight Beacon Verse shimmers softly across the meadow: "As long as the coral tower shines above the tide pool, every friend on Bubblegum Bay finds a warm harbor!" # speaker: Fae
@@ -229,7 +229,7 @@ The bioluminescent Starlight Beacon Verse shimmers softly across the meadow: "As
 // Strict §1.2 secrecy: ZERO Milo name! Only a glowing rocket doodle inside a crumpled wrapper.
 === milo_foreshadow_bay ===
 ~ milo_beat_bay = true
-Half-buried beside the pastel tide shells glints a bent \{color:lavender\}purple-fizz bottlecap\{/color\} tucked inside a crumpled wrapper. # speaker: Fae # expr: surprised # zoom: 1.09
+Half-buried beside the pastel tide shells glints a bent \{color:lavender\}purple-fizz bottlecap\{/color\} tucked inside a crumpled wrapper. # speaker: Fae # expr: surprised # cam: 900, 880 # zoom: 1.09
 Fae smooths the damp paper open carefully. There's something faint sketched along the inside fold! # speaker: Fae # expr: determined
 {has_lantern: Under the blacklight lantern's soft violet glow, a tiny hand-drawn \{color:gold\}rocket\{/color\} and three crooked stars shimmer to life beside a scratched-out word!|Catching the bright coastal sunlight, faint lilac ink reveals a tiny hand-drawn \{color:gold\}rocket\{/color\} and three stars beside a scratched-out word!} # speaker: Fae # expr: surprised # sound: chime-blue
 {sue_joined: Whoa, let me see! A rocket doodle? Whoever dropped this doesn't draw like a villain, they draw like a kid from school! # speaker: Sue # expr: surprised}

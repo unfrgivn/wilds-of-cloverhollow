@@ -1,13 +1,13 @@
 === window ===
 {plan != "none": -> again}
-Morning sun... and something sparkly over the plaza. # speaker: Fae
-The fountain is fizzing pink bubbles. That's not normal. # speaker: Fae
+Morning sun... and something sparkly over the plaza. # speaker: Fae # cam: 610, 300 # zoom: 1.06
+The fountain is fizzing pink bubbles. That's not normal. # speaker: Fae # pose: shock
 * [Go see right now!]
     ~ plan = "now"
-    Adventure first. School can wait five minutes! # speaker: Fae
+    Adventure first. School can wait five minutes! # speaker: Fae # pose: cheer
 * [School first, then investigate.]
     ~ plan = "later"
-    Backpack, socks, teeth. Then I'll investigate. # speaker: Fae
+    Backpack, socks, teeth. Then I'll investigate. # speaker: Fae # pose: talk
 - -> DONE
 = again
 The fountain is still fizzing. {plan == "now": I'm going to go look!|I'll check it after school.} # speaker: Fae # expr: determined
@@ -44,8 +44,8 @@ My bookshelf! There's a cozy wooden deck right on top for displaying my favorite
 
 === notice_board ===
 ~ read_notice = true
-CLOVERHOLLOW NEWS: The fountain is fizzing! # speaker: Notice board
-Has anyone seen a kid in a purple hood? They ran off from the fountain, giggling. # speaker: Notice board
+CLOVERHOLLOW NEWS: The fountain is fizzing! # speaker: Notice board # cam: 500, 620 # zoom: 1.06
+Has anyone seen a kid in a purple hood? They ran off from the fountain, giggling. # speaker: Notice board # pose: shock
 {
 - plan == "now": A kid in a purple hood? I bet that's who did it. # speaker: Fae # expr: determined
 - else: A kid in a purple hood, fizzing up the fountain? Weird. # speaker: Fae # expr: surprised
@@ -54,9 +54,9 @@ Has anyone seen a kid in a purple hood? They ran off from the fountain, giggling
 
 === fountain ===
 {calmed("fountain-frog"):
-    The bubbles are gone. The fountain sparkles like new! # speaker: Fae
+    The bubbles are gone. The fountain sparkles like new! # speaker: Fae # cam: 740, 560 # zoom: 1.07 # pose: cheer
 - else:
-    \{wave\}Pink bubbles...\{/wave\} and it smells like bubblegum? Maddie sneezes once and gives the stone rim a deeply offended glare. # speaker: Fae # expr: surprised
+    \{wave\}Pink bubbles...\{/wave\} and it smells like bubblegum? Maddie sneezes once and gives the stone rim a deeply offended glare. # speaker: Fae # expr: surprised # cam: 740, 560 # zoom: 1.07 # pose: shock
 }
 -> DONE
 
@@ -115,15 +115,15 @@ A giant mixing bowl of pancake batter and a precarious mountain of blueberries. 
 {awake: -> milo_calm.morning_mom}
 {clubhouse_claimed and not has_microwave: -> kitchen}
 {ate_breakfast: -> again}
-Morning, sleepyhead! Blueberry pancakes are almost ready. # speaker: Mom
+Morning, sleepyhead! Blueberry pancakes are almost ready. # speaker: Mom # cam: 615, 535 # zoom: 1.05
 {plan == "now": Going to look at the fountain? Breakfast first, my little adventurer. # speaker: Mom}
 {plan == "later": School first, then the fountain? Very sensible. # speaker: Mom}
 * [Eat a pancake]
     ~ ate_breakfast = true
-    Mmm. Perfect. Thanks, Mom! # speaker: Fae
+    Mmm. Perfect. Thanks, Mom! # speaker: Fae # pose: cheer
 * [Give Mom a hug]
     ~ ate_breakfast = true
-    Aww. Now eat up, sweetie. # speaker: Mom
+    Aww. Now eat up, sweetie. # speaker: Mom # pose: cheer
 - -> DONE
 = again
 {
@@ -169,16 +169,16 @@ There are dino nuggets and mac n cheese in the freezer. Take a box whenever you 
 === tree_house ===
 {club_open: -> again}
 {knows_password: -> password}
-A tree house with a round door and a little sign: CLUB MEMBERS ONLY. # speaker: Fae
+A tree house with a round door and a little sign: CLUB MEMBERS ONLY. # speaker: Fae # cam: 737, 470 # zoom: 1.07
 I wonder what the password is. # speaker: Fae
 -> DONE
 
 = password
-Fae knocks on the round door and whispers, "Fizzlesticks!" # speaker: Fae
-The round door creaks open! # speaker: Fae
-Inside: comics, a beanbag, a jar of fizzy purple soda... and a purple hood on a hook. # speaker: Fae
+Fae knocks on the round door and whispers, "Fizzlesticks!" # speaker: Fae # cam: 737, 470 # zoom: 1.07
+\{pop\}The round door creaks open!\{/pop\} # speaker: Fae # pose: shock # sound: chime-yellow
+Inside: comics, a beanbag, a jar of fizzy purple soda... and a purple hood on a hook. # speaker: Fae # expr: surprised
 ~ club_open = true
-There's a name tag sewn inside the hood. It's from Cloverhollow School! # speaker: Fae
+There's a name tag sewn inside the hood. It's from Cloverhollow School! # speaker: Fae # expr: determined
 -> DONE
 
 = again
@@ -204,14 +204,14 @@ MEADOW PARK. Please keep your pets on the path! (Cats who pretend they cannot re
 === pond ===
 {pond_tin: -> after}
 ~ pond_seen = true
-The pond is cool and clear. Something glints at the bottom, out past the middle rock. # speaker: Fae
+The pond is cool and clear. Something glints at the bottom, out past the middle rock. # speaker: Fae # cam: 930, 838 # zoom: 1.06
 {not pup_with_me: It's too far to reach, and too cold to wade in. # speaker: Fae}
 {not pup_with_me: -> DONE}
 + [Fetch, boy!]
-    Splash! The Pond Pup paddles out past the rock and dives. # speaker: Fae
+    Splash! The Pond Pup paddles out past the rock and dives. # speaker: Fae # cam: 930, 838 # zoom: 1.07
     ~ pond_tin = true
     He swims back with an old tin in his mouth. Inside: twelve shiny coins, and a note that says "For whoever finds this!" # speaker: Fae # gift: coins 12
-    Good boy! Pond Pups really can swim. # speaker: Fae
+    Good boy! Pond Pups really can swim. # speaker: Fae # pose: cheer
     -> DONE
 + [Not now]
     -> DONE
@@ -223,7 +223,7 @@ The pond is cool and clear. Nothing glints at the bottom now. # speaker: Fae
 // Strict §1.2 secrecy: Milo appears purely as a kind, overwhelmed classmate.
 === milo_foreshadow_plaza ===
 ~ milo_beat_plaza = true
-By the grocery crates, a jumpy stray raccoon backs into an apple basket while noisy shoppers wave their arms! # speaker: Fae # expr: surprised # zoom: 1.07
+By the grocery crates, a jumpy stray raccoon backs into an apple basket while noisy shoppers wave their arms! # speaker: Fae # expr: surprised # cam: 655, 345 # zoom: 1.07
 Hey! Back off a second! It's not trying to steal anything, it's just \{shake\}terrified\{/shake\} of all the yelling! # speaker: Milo # expr: determined
 Milo kneels slowly and rolls a crisp red apple slice under the wooden crate. # speaker: Fae # expr: happy
 \{whisper\}I get it, little guy. Everything in town gets way too loud when nobody stops to listen...\{/whisper\} # speaker: Milo # expr: worried

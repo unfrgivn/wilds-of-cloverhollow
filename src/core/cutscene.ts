@@ -822,9 +822,9 @@ export function findTriggeredCutscene(
     next.cutscene !== undefined ||
     next.battle !== null ||
     next.arcade !== null ||
-    next.dialogue !== null ||
     next.transition !== null ||
-    next.finale !== null
+    next.finale !== null ||
+    next.puzzleArea?.fluteWheel !== undefined
   ) {
     return undefined;
   }
@@ -835,16 +835,30 @@ export function findTriggeredCutscene(
     const trigger = script.trigger;
     if (trigger === undefined || trigger.kind === "manual") continue;
     if (trigger.once !== false && isCutsceneSeen(next, script.id)) continue;
+    const isBeforeKnot = trigger.kind === "before-knot";
+    if (!isBeforeKnot && next.dialogue !== null) continue;
+    const checkInk = isBeforeKnot ? previous.ink : next.ink;
     if (
       trigger.requiresVariable !== undefined &&
-      world.storyVariable(next.ink, trigger.requiresVariable) !== true
+      world.storyVariable(checkInk, trigger.requiresVariable) !== true
     ) {
       continue;
     }
     if (
       trigger.forbidsVariable !== undefined &&
-      world.storyVariable(next.ink, trigger.forbidsVariable) === true
+      world.storyVariable(checkInk, trigger.forbidsVariable) === true
     ) {
+      continue;
+    }
+    if (trigger.kind === "before-knot") {
+      if (
+        next.area === trigger.area &&
+        previous.dialogue === null &&
+        next.dialogue !== null &&
+        next.dialogue.knot === trigger.knot
+      ) {
+        return script;
+      }
       continue;
     }
     if (trigger.kind === "after-knot") {
@@ -853,6 +867,31 @@ export function findTriggeredCutscene(
         previous.dialogue !== null &&
         next.dialogue === null &&
         previous.dialogue.knot === trigger.knot
+      ) {
+        return script;
+      }
+      continue;
+    }
+    if (trigger.kind === "after-calm") {
+      if (
+        next.area === trigger.area &&
+        previous.battle !== null &&
+        previous.battle.phase === "reward" &&
+        previous.battle.encore === undefined &&
+        previous.battle.critterId === trigger.critter &&
+        next.battle === null
+      ) {
+        return script;
+      }
+      continue;
+    }
+    if (trigger.kind === "on-variable") {
+      if (
+        next.area === trigger.area &&
+        world.storyVariable(next.ink, trigger.variable) === true &&
+        (world.storyVariable(previous.ink, trigger.variable) !== true ||
+          previous.puzzleArea?.fluteWheel !== undefined ||
+          previous.dialogue !== null)
       ) {
         return script;
       }

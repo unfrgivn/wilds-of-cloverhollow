@@ -312,16 +312,73 @@ const SCENE_SPECS: readonly SceneSpec[] = [
     areaLabel: "Pinecone Pass",
     hint: "Approach the lodge porch in Pinecone Pass.",
   },
+  {
+    cutsceneId: "forest-seal-ritual",
+    flag: "seal_open",
+    title: "The Three-Tool Forest Seal",
+    areaLabel: "Misty Path",
+    hint: "Unite Lantern, Lasso, and Flute to unseal the Misty Path.",
+  },
+  {
+    cutsceneId: "milo-hood-drop",
+    maskedId: "finale-hood-drop",
+    flag: "milo_revealed",
+    title: "Under the Ancient Tree",
+    areaLabel: "Enchanted Forest",
+    hint: "Reach the Ancient Tree and calm the purple hood's fizz.",
+  },
+  {
+    cutsceneId: "hth-maddie",
+    flag: "h2h_fae_maddie_done",
+    title: "Heart-to-Heart: Journal & Kitten",
+    areaLabel: "Fae's Bedroom",
+    hint: "Sit on Fae's bedroom rug with Maddie for a quiet heart-to-heart.",
+  },
+  {
+    cutsceneId: "hth-sue",
+    flag: "h2h_fae_sue_done",
+    title: "Heart-to-Heart: Sea-Glass Courage",
+    areaLabel: "Bubblegum Bay",
+    hint: "Rest beside Sue on Bubblegum Bay's pier once the tide calms.",
+  },
+  {
+    cutsceneId: "hth-jordan",
+    flag: "h2h_fae_jordan_done",
+    title: "Heart-to-Heart: Mountain Breather",
+    areaLabel: "Pinecone Pass",
+    hint: "Pause at the snowy overlook in Pinecone Pass with Jordan.",
+  },
+  {
+    cutsceneId: "hth-sue-jordan",
+    flag: "h2h_sue_jordan_done",
+    title: "Heart-to-Heart: Cocoa vs. Taffy",
+    areaLabel: "Bon Appetit Cafe",
+    hint: "Gather Sue and Jordan at a sunny table inside Bon Appetit Cafe.",
+  },
+  {
+    cutsceneId: "hth-trio",
+    flag: "h2h_clubhouse_trio_done",
+    title: "Heart-to-Heart: Clubhouse Snack Night",
+    areaLabel: "Whispering Clubhouse",
+    hint: "Share snacks on the rug in your Whispering Woods Clubhouse.",
+  },
+  {
+    cutsceneId: "hth-sanctuary",
+    flag: "h2h_sanctuary_encore_done",
+    title: "Heart-to-Heart: Sanctuary Clover",
+    areaLabel: "Wildlife Sanctuary",
+    hint: "Gather your friends in the sunny Wildlife Sanctuary after restoring the forest.",
+  },
 ];
 
-/** Canonical list of all 15 choreographed cutscene IDs tracked by the Chronicle. */
+/** Canonical list of all 23 choreographed cutscene IDs tracked by the Chronicle. */
 export const STORY_SCENE_CUTSCENE_IDS: readonly string[] = SCENE_SPECS.map(
   (spec) => spec.cutsceneId,
 );
 
 /**
  * Evaluates Fae's Town Quests (4), Purple-Hood Mystery Clues (5), and
- * Choreographed Story Scenes (15) with strict §1.2 spoiler masking pre-reveal.
+ * Choreographed Story Scenes (23) with strict §1.2 spoiler masking pre-reveal.
  */
 export function evaluateStoryChronicle(
   world: Pick<World, "storyVariable">,

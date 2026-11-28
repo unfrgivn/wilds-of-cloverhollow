@@ -1,0 +1,140 @@
+{
+  "id": "hth-jordan",
+  "area": "pass",
+  "trigger": {
+    "kind": "before-knot",
+    "area": "pass",
+    "knot": "h2h_fae_jordan",
+    "requiresVariable": "jordan_joined",
+    "forbidsVariable": "h2h_fae_jordan_done",
+    "once": true
+  },
+  "steps": [
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "cameraPan",
+          "to": {
+            "x": 880,
+            "y": 670
+          },
+          "ticks": 26,
+          "zoom": 1.08
+        },
+        {
+          "type": "sfx",
+          "cue": "chime-green"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:jordan",
+          "to": {
+            "x": 850,
+            "y": 680
+          },
+          "speed": 4.8,
+          "facing": "right"
+        },
+        {
+          "type": "moveActor",
+          "actor": "fae",
+          "to": {
+            "x": 905,
+            "y": 685
+          },
+          "speed": 4.8,
+          "facing": "left"
+        },
+        {
+          "type": "moveActor",
+          "actor": "party:maddie",
+          "to": {
+            "x": 945,
+            "y": 705
+          },
+          "speed": 4.8,
+          "facing": "left"
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "emote",
+          "actor": "party:jordan",
+          "kind": "worry",
+          "ticks": 24
+        },
+        {
+          "type": "pose",
+          "actor": "party:jordan",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "sit"
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "sit"
+        }
+      ]
+    },
+    {
+      "type": "sayKnot",
+      "knot": "h2h_fae_jordan"
+    },
+    {
+      "type": "parallel",
+      "steps": [
+        {
+          "type": "pose",
+          "actor": "fae",
+          "pose": "cheer",
+          "ticks": 24,
+          "effect": "pinecone-burst"
+        },
+        {
+          "type": "pose",
+          "actor": "party:jordan",
+          "pose": "cheer",
+          "ticks": 24
+        },
+        {
+          "type": "pose",
+          "actor": "party:maddie",
+          "pose": "hop",
+          "ticks": 24
+        },
+        {
+          "type": "emote",
+          "actor": "fae",
+          "kind": "heart",
+          "ticks": 26
+        },
+        {
+          "type": "emote",
+          "actor": "party:jordan",
+          "kind": "heart",
+          "ticks": 26
+        }
+      ]
+    },
+    {
+      "type": "setFlag",
+      "flag": "hth_jordan_seen",
+      "value": true,
+      "scope": "cutscene"
+    },
+    {
+      "type": "cameraPan",
+      "to": "fae",
+      "ticks": 22,
+      "zoom": 1
+    }
+  ]
+}

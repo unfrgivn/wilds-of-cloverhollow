@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 245)
+Last updated: 2026-11-28 (Milestone 246)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -230,7 +230,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   Banner is shown and deletes it immediately when hidden, and `src/ui/qa.css`
   hides `.qa-touch-trigger:not([hidden])` under `:root[data-banner="open"]`
   (leaving `.qa-badge` untouched since `.area-banner.has-qa-offset` shifts below
-  it when a QA pack or Sandbox is active).
+  it when a QA pack or Sandbox is active). Milestone 246 (Track E19Z) extends
+  this defensive suppression contract to `html[data-workbench="open"]` (synced
+  via `syncOpenFlag("workbench", ...)` in `src/shell/shell-bindings.ts` and
+  `src/main.ts` alongside `createWorkbench`) across `src/ui/qa.css`
+  (`.qa-touch-trigger:not([hidden])`), `src/ui/npc-chatter.css` (`.npc-chatter`),
+  `src/ui/ribbon-toast.css` (`.ribbon-toast`), `src/ui/save-toast.css`
+  (`.save-toast`), and `src/ui/hud-hints.css` (`.hud-hints`).
 - Battle stage mood washes, Flute Friend on-stage cameo poses, and battle VFX
   anchor resolution live in `src/render/battle-stage.ts` (Milestone 91), while
   pure battle VFX particle/theater builders (`applyTogetherReady`,
@@ -3612,8 +3618,8 @@ trunks keep its two exits.
   rects, CSS px) when the mode changes; `just ios-smoke` taps New game from
   them on a fresh install and Continue after the relaunch.
 - Dynamic browser tab title (`src/shell/document-title.ts`, Milestones 138,
-  202 & 241): `formatDocumentTitle(world, state, { titleOpen, creditsOpen,
-  photoMode?, encoreShrineOpen?, decorOpen? })` keeps `document.title` in sync
+  202, 241 & 245): `formatDocumentTitle(world, state, { titleOpen, creditsOpen,
+  photoMode?, encoreShrineOpen?, decorOpen?, workbenchTab? })` keeps `document.title` in sync
   on change only (zero per-frame DOM churn): `"Wilds of Cloverhollow"` on the
   title screen or `harness`, `"Thank You for Playing · Wilds of Cloverhollow"`
   during credits, `"Starlight Encore: <Boss> · Wilds of Cloverhollow"` during
@@ -3626,11 +3632,14 @@ trunks keep its two exits.
   Taco Truck`), `"Story Scene · <Area Name> · Wilds of Cloverhollow"` (or
   `"Story Scene · Wilds of Cloverhollow"`) during active choreographed
   cutscenes (`state.cutscene !== undefined`, spoiler-free), `"Dream Memory
-  Shrine · Wilds of Cloverhollow"` while the Encore Shrine is open,
-  `"Decorating <Area Name> · Wilds of Cloverhollow"` (or `"Decorating · Wilds
-  of Cloverhollow"`) while the Room Decor Picker is open, `"Photo Mode · <Area
-  Name> · Wilds of Cloverhollow"` (or `"Photo Mode · Wilds of Cloverhollow"`) in
-  Photo Mode, and `"<Area Name> · Wilds of Cloverhollow"` in overworld areas.
+  Shrine · Wilds of Cloverhollow"` while the Encore Shrine is open, `"Magical
+  Garden · Wilds of Cloverhollow"` while Fae's Inventor Workbench is on the
+  `"garden"` tab, `"Inventor Workbench · Wilds of Cloverhollow"` while on the
+  `"snacks"` or `"upgrades"` tab, `"Decorating <Area Name> · Wilds of
+  Cloverhollow"` (or `"Decorating · Wilds of Cloverhollow"`) while the Room
+  Decor Picker is open, `"Photo Mode · <Area Name> · Wilds of Cloverhollow"`
+  (or `"Photo Mode · Wilds of Cloverhollow"`) in Photo Mode, and `"<Area Name> ·
+  Wilds of Cloverhollow"` in overworld areas.
 
 ### 7.4 The wake-up and the credits (Milestones 56 & 192, Elevation Track E12)
 - `state.finale` is `null` in the dream, `morning` once the ending wakes Fae,
@@ -5663,9 +5672,14 @@ trunks keep its two exits.
     `src/ui/workbench-panels.ts`, `src/ui/workbench.css`, composed with Decor Picker
     via `mountClubhouseHub`): opened from `club-workbench` (`club_workbench`) or
     `club-magical-garden` (`club_magical_garden`) in `content/areas/clubhouse.json`
-    via `# open-workbench[: garden|workbench]`, letting Fae combine harvested blooms,
-    Fish & Star Scraps (`availableStarScraps`: calmed critters + caught fish + stickers
-    minus spent), and coins into:
+    via `# open-workbench[: garden|workbench]`, with Milestone 246 (Track E19Z)
+    adding `stepWorkbenchTab` wrapping cleanly across `"garden"`, `"snacks"`, and
+    `"upgrades"` via `[`/`]` or `PageUp`/`PageDown` on keyboard and `LB`/`RB` on
+    Steam Deck / Gamepad (`ShortcutDecorControl.stepTab` in
+    `src/shell/input-shortcuts.ts`, firing `"atlas-pin"` foley + light haptic and
+    focusing `.workbench-tab[aria-selected="true"]`), letting Fae combine harvested
+    blooms, Fish & Star Scraps (`availableStarScraps`: calmed critters + caught fish
+    + stickers minus spent), and coins into:
     - 4 Magical Crafted Snacks (`starberry-mac`, `fizzy-mint-cocoa`,
       `snowdrop-shortbread`, `golden-dino-nuggets`) stored in `state.treats`,
       surfaced in Journal & Battle Treat Tray, restoring full leaves (`energy: 99`)

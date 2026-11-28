@@ -10343,6 +10343,42 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
 - Gates: `just check` (311/311 unit files / 2,192 tests, all 77 sims + all sim
   scripts, 23 QA packs, purity, lint), `just build` (`index` `< 390 kB`),
   18/18 Chromium & WebKit e2e, and 99/99 Chromium `ui-gallery` tests.
+
+## Milestone 246: Track E8 Inventor Workbench Overlay Hygiene (`qa`/`chatter`/`ribbon`), Steam Deck `LB`/`RB` & Keyboard `[`/`]` Tab Flipping, & Accurate Magical Garden / Inventor Workbench Document Titles (Elevation Track E19Z) **Status:** ✅ Completed (2026-11-28)
+- Complete `:root[data-workbench="open"]` Overlay Suppression
+  (`src/ui/{qa,npc-chatter,ribbon-toast,save-toast,hud-hints}.css`,
+  `src/shell/shell-bindings.ts`, `src/main.ts`):
+  - Extends `OpenFlagName` with `"workbench"` and syncs both
+    `syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen())` and
+    `syncOpenFlag("workbench", clubhouseHub.workbench.isOpen())` every render.
+  - Defensively hides `.qa-touch-trigger:not([hidden])`, `.npc-chatter`,
+    `.ribbon-toast`, `.save-toast`, and `.hud-hints` under
+    `:root[data-workbench="open"]` so no phone or desktop overworld chrome floats
+    over Fae's Inventor Workbench.
+- Steam Deck / Gamepad `LB`/`RB` & Keyboard `[`/`]` Tab Flipping
+  (`src/ui/workbench.ts`, `src/shell/input-shortcuts.ts`):
+  - Exports pure `stepWorkbenchTab(current, delta)` wrapping across
+    `["garden", "snacks", "upgrades"]`, adds `WorkbenchController.stepTab`
+    (re-rendering, firing `"atlas-pin"` foley + light haptic, and moving focus onto
+    `.workbench-tab[aria-selected="true"]`), handles `BracketLeft`/`PageUp` (`-1`)
+    and `BracketRight`/`PageDown` (`+1`) in `handleKeydown`, and routes gamepad
+    `LB`/`RB` via `ShortcutDecorControl.stepTab` while Workbench is open.
+- Accurate Magical Garden & Inventor Workbench Document Titles
+  (`src/shell/document-title.ts`, `src/main.ts`):
+  - Adds backwards-compatible `workbenchTab?: "garden" | "snacks" | "upgrades" | null`
+    to `DocumentTitleFlags`, returning `"Magical Garden · Wilds of Cloverhollow"`
+    for `"garden"` and `"Inventor Workbench · Wilds of Cloverhollow"` for
+    `"snacks"` or `"upgrades"` while keeping `"Decorating ..."` strictly for
+    Decor Picker.
+- Evidence: `tests/unit/milestone-246.test.ts` and
+  `tests/e2e/milestone-246.spec.ts` (`@smoke`, Chromium & WebKit on touch phone
+  viewport `874x402` with real keys + synthetic Gamepad).
+- Gates: `just check` (all unit files + 77 recorded & 8 headless sims with zero
+  hash shifts, 23 QA packs, purity, lint), `just build` (largest non-vendor
+  production chunk `index` `< 390 kB`, hook leak + runtime story + harness
+  checks green), and Chromium & WebKit e2e tests (`milestone-246`,
+  `milestone-245`, `e8-garden-workbench`, `milestone-203`, `milestone-198`,
+  `milestone-244`).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

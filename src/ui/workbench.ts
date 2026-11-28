@@ -42,10 +42,20 @@ export type WorkbenchController = {
   isOpen: () => boolean;
   activeTab: () => WorkbenchTab;
   render: (canStayOpen?: boolean) => void;
+  stepTab: (delta: -1 | 1) => void;
   stepFocus: (delta: -1 | 1) => void;
   activateFocused: () => void;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
+
+const WORKBENCH_TABS: readonly WorkbenchTab[] = ["garden", "snacks", "upgrades"];
+
+/** Wraps cleanly across Garden, Craft Snacks, and Tool Upgrades workbench tabs. */
+export function stepWorkbenchTab(current: WorkbenchTab, delta: -1 | 1): WorkbenchTab {
+  const idx = WORKBENCH_TABS.indexOf(current);
+  const base = idx < 0 ? 0 : idx;
+  return WORKBENCH_TABS[(base + delta + WORKBENCH_TABS.length) % WORKBENCH_TABS.length] ?? "garden";
+}
 
 /** Maps Inventor Workbench actions to warm storybook UI foley effects. */
 export function workbenchFeedbackEffect(cue: WorkbenchFeedback): CompanionAudioEffect {
@@ -119,6 +129,18 @@ export function createWorkbench(
 
   const focusables = (): HTMLButtonElement[] =>
     Array.from(modal.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
+
+  const stepTab = (delta: -1 | 1): void => {
+    if (!openFlag) return;
+    const next = stepWorkbenchTab(currentTab, delta);
+    if (next === currentTab) return;
+    currentTab = next;
+    toastMessage = "";
+    restoreFocus = false;
+    deps.onFeedback?.("tab");
+    draw();
+    modal.querySelector<HTMLButtonElement>('.workbench-tab[aria-selected="true"]')?.focus();
+  };
 
   const stepFocus = (delta: -1 | 1): void => {
     if (!openFlag) return;
@@ -287,6 +309,18 @@ export function createWorkbench(
       close(false);
       return true;
     }
+    if (code === "BracketLeft" || code === "PageUp") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.repeat !== true) stepTab(-1);
+      return true;
+    }
+    if (code === "BracketRight" || code === "PageDown") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.repeat !== true) stepTab(1);
+      return true;
+    }
     if (code === "Tab") {
       event.preventDefault();
       event.stopPropagation();
@@ -324,6 +358,7 @@ export function createWorkbench(
     isOpen: () => openFlag,
     activeTab: () => currentTab,
     render,
+    stepTab,
     stepFocus,
     activateFocused,
     handleKeydown,
@@ -380,6 +415,9 @@ export function mountClubhouseHub(
     isOpen: () => workbench.isOpen() || decorPicker.isOpen(),
     openForArea: (area: string) => (workbench.isOpen() ? false : decorPicker.openForArea(area)),
     close: () => (workbench.isOpen() ? workbench.close(false) : decorPicker.close(false)),
+    stepTab: (delta) => {
+      if (workbench.isOpen()) workbench.stepTab(delta);
+    },
     stepFocus: (delta) =>
       workbench.isOpen() ? workbench.stepFocus(delta) : decorPicker.stepFocus(delta),
     activateFocused: () =>

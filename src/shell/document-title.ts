@@ -18,6 +18,7 @@ export type DocumentTitleFlags = {
   photoMode?: boolean;
   encoreShrineOpen?: boolean;
   decorOpen?: boolean;
+  workbenchTab?: "garden" | "snacks" | "upgrades" | null;
 };
 
 /** Formats the browser tab title for the active screen, battle, minigame, cutscene, or area. */
@@ -47,6 +48,10 @@ export function formatDocumentTitle(
     return hasArea ? `Story Scene · ${areaName} · ${BASE_TITLE}` : `Story Scene · ${BASE_TITLE}`;
   }
   if (flags.encoreShrineOpen === true) return `Dream Memory Shrine · ${BASE_TITLE}`;
+  if (flags.workbenchTab === "garden") return `Magical Garden · ${BASE_TITLE}`;
+  if (flags.workbenchTab === "snacks" || flags.workbenchTab === "upgrades") {
+    return `Inventor Workbench · ${BASE_TITLE}`;
+  }
   if (flags.decorOpen === true) {
     return hasArea ? `Decorating ${areaName} · ${BASE_TITLE}` : `Decorating · ${BASE_TITLE}`;
   }

@@ -1004,7 +1004,7 @@ describe("E20 Stage 2: Rich Ink direction, secrecy audit & file line budgets", (
   });
 
   it(
-    "verifies miloArcIntegrityErrors is [] and Chronicle pre-reveal hides Milo across 23 scenes",
+    "verifies miloArcIntegrityErrors is [] and Chronicle pre-reveal hides Milo across 24 scenes",
     () => {
     const fresh = createState(world, requireFixture("new-game"), 1);
     expect(miloArcIntegrityErrors(world.story, fresh.ink, inkFacts(world, fresh))).toEqual([]);
@@ -1015,13 +1015,14 @@ describe("E20 Stage 2: Rich Ink direction, secrecy audit & file line budgets", (
       milo_beat_bay: true,
       milo_beat_pass: true,
       milo_beat_loft: true,
+      playground_swing_memory_seen: true,
       milo_revealed: false,
     });
     const chronicle = evaluateStoryChronicle(world, {
       ink: preRevealInk,
       cutscenesSeen: [...STORY_SCENE_CUTSCENE_IDS],
     });
-    expect(chronicle.scenesTotal).toBe(23);
+    expect(chronicle.scenesTotal).toBe(24);
     expect(chronicle.mysterySolved).toBe(false);
     expect(JSON.stringify(chronicle)).not.toMatch(/milo/i);
   });

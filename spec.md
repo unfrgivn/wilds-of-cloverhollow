@@ -501,7 +501,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   startup, `index.html` renders a static `#boot-loader` splash (`#f8edcf`
   backdrop, Fae's `./assets/characters/fae/fae.webp` `500% 500%` walk loop with
   ground shadow, clover/dot trail, `"Loading..."` label, and a calm
-  `down_idle_01` fallback under `prefers-reduced-motion: reduce`), while
+  `down_idle_01` fallback under both OS `prefers-reduced-motion: reduce` and
+  the saved in-game Reduced Motion preference `:root[data-reduced-motion="on"]`,
+  hydrated synchronously before `#boot-loader` renders via a resilient pre-boot
+  inline `<script>` reading `CapacitorStorage.cloverhollow-settings`, Milestone
+  301 / Track E19AY), while
   `uiRoot` starts `hidden = true` (and dialogue, prompt, and battle-check UI
   factories start hidden) until the first `render(); app.render();` pass
   reveals `uiRoot` and calls `dismissBootLoader(document)` (which
@@ -7062,32 +7066,38 @@ trunks keep its two exits.
   `auditionStinger` (logged through `sound.log()` and keeping `↻ Shuffle`,
   `♡ Favorite`, and `☆ Home Record` seamlessly controlling the background OST).
 - **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues &
-  Story Scenes)** (Milestone 243): pure zero-DOM/Pixi/I/O
-  `evaluateStoryChronicle` (`src/core/story-chronicle.ts`) evaluates all 4
+  Story Scenes)** (Milestones 243 & 301 / Track E19AY): pure zero-DOM/Pixi/I/O
+  `evaluateStoryChronicle` (`src/core/story-chronicle.ts`) evaluates all 5
   multi-step Town Quests (`star-chart` Grandpa Barnaby's Star Chart Expedition,
   `kite-chain` Rosie's Four-Tail Kite Chain, `lullaby` Toby's Three-Note Valley
-  Lullaby, `valley-spice` Chef Bea's Valley Spice Trio with live step
-  checklists), all 5 Purple-Hood Mystery Clues (`school-sketch`, `plaza-note`,
-  `bay-wrapper`, `pass-melody`, `loft-sketch`), and all 23 choreographed story
-  scenes (`STORY_SCENE_CUTSCENE_IDS`, tracked via `state.cutscenesSeen` or
-  corresponding `milo_beat_*` / `vignette_*` / `seal_open` / `milo_revealed` /
-  `h2h_*_done` Ink flags, Milestone 265 / Track E20) with strict §1.2
-  pre-reveal secrecy (zero `"Milo"` strings anywhere in the serialized summary
-  or DOM while `milo_revealed === false`, masking `milo-hood-drop` as
-  `"finale-hood-drop"` and the loft clue as `"Neighborhood Sketch Loft"` /
-  `"A Rocket Sketch Margin"` until revealed).
+  Lullaby, `valley-spice` Chef Bea's Valley Spice Trio, and `brass-locket`
+  Flora's Brass Seed Locket from PR `#51`—transitioning cleanly to `active`
+  whether started via Flora's `playground_locket_quest` or by unearthing
+  `playground_locket_found` in the Playground Sandbox first, and completing on
+  `playground_locket_returned`—with live step checklists), all 5 Purple-Hood
+  Mystery Clues (`school-sketch`, `plaza-note`, `bay-wrapper`, `pass-melody`,
+  `loft-sketch`), and all 24 Story Scenes (the 23 choreographed cutscenes in
+  `STORY_SCENE_CUTSCENE_IDS` plus the PR `#51` interactive playground story
+  moment `playground-swing-memory` `"High on the Playground Swings"` tracked
+  via `playground_swing_memory_seen`, Milestones 265 / Track E20 & 301 / Track
+  E19AY) with strict §1.2 pre-reveal secrecy (zero `"Milo"` strings anywhere
+  in the serialized summary or DOM while `milo_revealed === false`, masking
+  `milo-hood-drop` as `"finale-hood-drop"`, keeping `"High on the Playground
+  Swings"` spoiler-free, and masking the loft clue as `"Neighborhood Sketch
+  Loft"` / `"A Rocket Sketch Margin"` until revealed).
   Rendered by the hand-inked storybook **Valley Chronicle** modal
   (`src/ui/journal-chronicle.{ts,css}`, composed into `src/ui/journal-field-note.ts`
   and `src/shell/view-models.ts`), launched from `.journal-chronicle-btn`
-  (`"📖 Quests"` / `"📖 Quests · N/4"`, `:root[data-touch="on"] min-height: 44px`)
+  (`"📖 Quests"` / `"📖 Quests · N/5"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
   SVG header emblem (zero `<text>` nodes), 3 `aria-pressed` category tabs
-  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `>= 44 px` on touch), 2×2
-  Town Quest cards with live step checklist badges (paired with `34 px` /
+  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `>= 44 px` on touch), 2-column
+  Town Quest cards (5th odd card spanning full width cleanly) with live step checklist badges (paired with `34 px` /
   `28 px`-phone watercolor quest-giver medallions via
   `chronicleQuestPortraitCast` in `src/ui/portrait-medallion.{ts,css}`: Grandpa
   Barnaby on `star-chart` and Rosie on `kite-chain`, `happy` when completed and
-  `neutral` otherwise; Milestone 273), a detective corkboard for
+  `neutral` otherwise, returning `null` cleanly for `lullaby`, `valley-spice`,
+  and `brass-locket`; Milestones 273 & 301), a detective corkboard for
   the 5 Mystery Clues (celebrating `"★ Mystery Solved: Milo!"` only once
   `milo_revealed === true`), a 3-column (2-column on phone) scrollable Story
   Scenes grid (`role="list"` on `.journal-chronicle-grid` with `role="listitem"`

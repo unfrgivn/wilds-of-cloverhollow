@@ -70,12 +70,12 @@ describe("Milestone 243: Valley Chronicle & Photo Mode Rule-of-Thirds Grid", () 
   it("evaluates empty, mid-journey, and complete Town Quests, Clues, and Story Scenes", () => {
     const empty = evaluateStoryChronicle(makeWorld({}), { ink: "", cutscenesSeen: [] });
     expect(empty.questsDone).toBe(0);
-    expect(empty.questsTotal).toBe(4);
+    expect(empty.questsTotal).toBe(5);
     expect(empty.cluesFound).toBe(0);
     expect(empty.cluesTotal).toBe(5);
     expect(empty.mysterySolved).toBe(false);
     expect(empty.scenesSeen).toBe(0);
-    expect(empty.scenesTotal).toBe(23);
+    expect(empty.scenesTotal).toBe(24);
     expect(empty.quests.every((quest) => quest.status === "unstarted")).toBe(true);
     expect(empty.clues.every((clue) => !clue.found)).toBe(true);
     expect(empty.scenes.every((scene) => !scene.seen)).toBe(true);
@@ -120,6 +120,7 @@ describe("Milestone 243: Valley Chronicle & Photo Mode Rule-of-Thirds Grid", () 
         kite_chain_done: true,
         lullaby_done: true,
         valley_spice_done: true,
+        playground_locket_returned: true,
         milo_beat_school: true,
         milo_beat_plaza: true,
         milo_beat_bay: true,
@@ -139,6 +140,7 @@ describe("Milestone 243: Valley Chronicle & Photo Mode Rule-of-Thirds Grid", () 
         h2h_sue_jordan_done: true,
         h2h_clubhouse_trio_done: true,
         h2h_sanctuary_encore_done: true,
+        playground_swing_memory_seen: true,
       }),
       {
         ink: "",
@@ -150,17 +152,19 @@ describe("Milestone 243: Valley Chronicle & Photo Mode Rule-of-Thirds Grid", () 
         ],
       },
     );
-    expect(complete.questsDone).toBe(4);
+    expect(complete.questsDone).toBe(5);
     expect(complete.cluesFound).toBe(5);
     expect(complete.mysterySolved).toBe(true);
-    expect(complete.scenesSeen).toBe(23);
+    expect(complete.scenesSeen).toBe(24);
 
     const diskCutscenes = readdirSync("content/cutscenes")
       .filter((name) => name.endsWith(".json"))
       .map((name) => name.replace(/\.json$/, ""))
       .sort();
     expect([...STORY_SCENE_CUTSCENE_IDS].sort()).toEqual(diskCutscenes);
-    expect(complete.scenes.map((scene) => scene.id).sort()).toEqual(diskCutscenes);
+    expect(complete.scenes.map((scene) => scene.id).sort()).toEqual(
+      [...diskCutscenes, "playground-swing-memory"].sort(),
+    );
   });
 
   it("enforces strict spec §1.2 secrecy with zero /milo/i pre-reveal even at 5/5 clues", () => {
@@ -170,6 +174,8 @@ describe("Milestone 243: Valley Chronicle & Photo Mode Rule-of-Thirds Grid", () 
         kite_chain_done: true,
         lullaby_done: true,
         valley_spice_done: true,
+        playground_locket_returned: true,
+        playground_swing_memory_seen: true,
         milo_beat_school: true,
         milo_beat_plaza: true,
         milo_beat_bay: true,

@@ -218,7 +218,7 @@ test.describe("Milestone 249: Photo Grid Touch/Gamepad Parity & Chronicle Tab Ke
       await expect(card).toBeVisible();
       await expect(card).toHaveAttribute("data-chronicle-tab", "quests");
       await expect(grid).toHaveAttribute("role", "list");
-      await expect(grid.locator('[role="listitem"]')).toHaveCount(4);
+      await expect(grid.locator('[role="listitem"]')).toHaveCount(5);
 
       // Press real ']' -> Town Quests -> Mystery Clues -> Story Scenes, focus on active tab.
       await page.keyboard.press("]");
@@ -234,7 +234,7 @@ test.describe("Milestone 249: Photo Grid Touch/Gamepad Parity & Chronicle Tab Ke
       await page.keyboard.press("]");
       await step(page, 1);
       await expect(card).toHaveAttribute("data-chronicle-tab", "scenes");
-      await expect(grid.locator('[role="listitem"]')).toHaveCount(23);
+      await expect(grid.locator('[role="listitem"]')).toHaveCount(24);
       expect(
         await page.evaluate(() =>
           document.activeElement?.getAttribute("data-chronicle-tab") ?? "",

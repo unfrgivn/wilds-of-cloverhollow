@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 284)
+Last updated: 2026-11-28 (Milestone 285)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -256,7 +256,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   `sticker.css`, enforces 100% `-webkit-touch-callout: none` parity across every
   stylesheet in `src/ui/*.css`, and guarantees `min-height: 44px` on
   `.decor-close-btn`, `.decor-btn`, and `.decor-prize-pill` under
-  `:root[data-touch="on"]` in `src/ui/decor-picker.css`. Milestone 213 (Track
+  `:root[data-touch="on"]` in `src/ui/decor-picker.css` (placed after
+  `@media (max-height: 500px)` so `874×402` iPhone touch landscape preserves
+  `>= 44 px` touch targets while non-touch layouts stay pixel-identical,
+  verified across Chromium & WebKit in Milestone 285 / Track E19AQ). Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
   `:root[data-cutscene="open"]` (retaining `.touch-confirm` and `.touch-cancel`
@@ -1599,8 +1602,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   spotlight, and area glow sprite pool in `LanternGlowLayer`
   (`src/render/lantern-layer.ts`, composed into `GameView` in Milestone 241 /
   Track E19X, followed by `OverworldEmotesRenderer` in Milestone 244 / Track
-  E19Y so every `.ts` file across both `src/ui/` and `src/render/` stays
-  strictly `< 600` lines), reusable
+  E19Y, battle aura placement / battle check-info & feeling-anchor helpers in
+  `src/render/battle-aura.ts` re-exported identically from
+  `src/render/battle-view.ts`, and `GameView` diagnostic snapshot / debug-label /
+  chatter-anchor helpers in `src/render/view-diagnostics.ts` alongside tightened
+  `src/render/title-life.ts` in Milestone 285 / Track E19AQ so EVERY `.ts` file
+  across BOTH `src/ui/` AND `src/render/` stays strictly `< 560` lines), reusable
   primitive/geometry JSON validators in
   `src/content/parsers.ts`, Milestone 97, arcade content & calibration parsers
   in `src/content/arcade-parsers.ts` (Milestone 110) and standalone world
@@ -4035,7 +4042,9 @@ trunks keep its two exits.
     Harmony Flute Wheel, Battle & First-Strikes). Renders a step badge, step
     heading, step body, `1 / 3` step counter (`aria-live="polite"`,
     `aria-atomic="true"`, Milestone 283 / Track E19AO), 3 clickable
-    `>= 44 CSS px` progress dots, a `← Back` button (hidden on step 1), and a
+    `>= 44 CSS px` progress dots (with crisp `#6b9e56` `.discovery-step-dot:focus-visible`
+    keyboard focus ring in `src/ui/discovery-card.css`, Milestone 285 / Track E19AQ),
+    a `← Back` button (hidden on step 1), and a
     primary button (`Next →` on steps 1–2, `Got it!` on step 3). `Enter` /
     `Space` / `KeyZ` or gamepad `A` advances steps 1–2 (playing `choice-move` +
     `"page-turn"` foley + `"light"` haptic, Milestone 283 / Track E19AO) and
@@ -6367,7 +6376,10 @@ trunks keep its two exits.
     `"upgrades"` via `[`/`]` or `PageUp`/`PageDown` on keyboard and `LB`/`RB` on
     Steam Deck / Gamepad (`ShortcutDecorControl.stepTab` in
     `src/shell/input-shortcuts.ts`, firing `"atlas-pin"` foley + light haptic and
-    focusing `.workbench-tab[aria-selected="true"]`), and Milestone 277 mounting
+    focusing `.workbench-tab[aria-selected="true"]`), Milestone 285 (Track E19AQ)
+    extending `handleKeydown` in `src/ui/workbench.ts` with universal `KeyB`
+    dismissal alongside `Escape` / `Backspace` / `KeyX` (matching Room Decor
+    Picker and all 9 Journal modals), and Milestone 277 mounting
     a `38 px` (`30 px` on phone) circular smiling **Fae** watercolor portrait
     medallion (`createPortraitMedallion("fae", "happy", { size: 38, className:
     "workbench-header-medallion" })`, preloaded via `preloadPortraitMedallions()`

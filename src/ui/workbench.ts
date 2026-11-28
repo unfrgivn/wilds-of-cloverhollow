@@ -308,7 +308,7 @@ export function createWorkbench(
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (!openFlag) return false;
     const { code } = event;
-    if (code === "Escape" || code === "Backspace" || code === "KeyX") {
+    if (code === "Escape" || code === "Backspace" || code === "KeyX" || code === "KeyB") {
       event.preventDefault();
       event.stopPropagation();
       close(false);

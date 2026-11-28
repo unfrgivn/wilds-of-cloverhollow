@@ -13,123 +13,58 @@ export const TITLE_MOTE_COUNT = 18;
 export const TITLE_BUTTERFLY_COUNT = 3;
 
 export type TitleClockOptions = {
-  titleOpen: boolean;
-  paused: boolean;
-  reducedMotion: boolean;
-  hidden?: boolean;
+  titleOpen: boolean; paused: boolean; reducedMotion: boolean; hidden?: boolean;
 };
 
-export type TitleMotionGuard = {
-  paused?: boolean;
-  reducedMotion?: boolean;
-};
+export type TitleMotionGuard = { paused?: boolean; reducedMotion?: boolean };
 
 export type TitlePetal = {
-  x: number;
-  y: number;
-  scaleX: number;
-  scaleY: number;
-  rotation: number;
-  alpha: number;
-  tint: number;
+  x: number; y: number; scaleX: number; scaleY: number;
+  rotation: number; alpha: number; tint: number;
 };
 
 export type TitleDustMote = {
-  x: number;
-  y: number;
-  scale: number;
-  alpha: number;
-  tint: number;
-  sparkle: boolean;
+  x: number; y: number; scale: number; alpha: number; tint: number; sparkle: boolean;
 };
 
 export type TitleButterfly = {
-  id: string;
-  animation: "butterfly_pink" | "butterfly_blue";
-  x: number;
-  y: number;
-  scale: number;
-  flip: boolean;
-  frame: 0 | 1;
-  alpha: number;
+  id: string; animation: "butterfly_pink" | "butterfly_blue";
+  x: number; y: number; scale: number; flip: boolean; frame: 0 | 1; alpha: number;
 };
 
 export type TitleAmbientSnapshot = {
-  petals: TitlePetal[];
-  motes: TitleDustMote[];
-  butterflies: TitleButterfly[];
+  petals: TitlePetal[]; motes: TitleDustMote[]; butterflies: TitleButterfly[];
 };
 
 export type TitleLifeRenderInfo = {
-  active: boolean;
-  clockSec: number;
-  driftX: number;
-  driftY: number;
-  petals: number;
-  motes: number;
-  butterflies: number;
+  active: boolean; clockSec: number; driftX: number; driftY: number;
+  petals: number; motes: number; butterflies: number;
 };
 
-const PETAL_TINTS: readonly number[] = [
-  0xf27da8, // sakura cherry blossom pink
-  0x76c26c, // fresh clover leaf green
-  0xf7a46b, // warm blossom peach
-  0xf7cf56, // golden buttercup petal
-];
-
-const MOTE_TINTS: readonly number[] = [
-  0xffe9a3, // sunlit honey gold
-  0xfff7dc, // warm parchment ivory
-  0xffd894, // apricot sunbeam
-];
+// Sakura pink, clover green, warm blossom peach, golden buttercup.
+const PETAL_TINTS: readonly number[] = [0xf27da8, 0x76c26c, 0xf7a46b, 0xf7cf56];
+// Sunlit honey gold, warm parchment ivory, apricot sunbeam.
+const MOTE_TINTS: readonly number[] = [0xffe9a3, 0xfff7dc, 0xffd894];
 
 type ButterflyRoute = {
-  id: string;
-  animation: "butterfly_pink" | "butterfly_blue";
-  cx: number;
-  cy: number;
-  rx: number;
-  ry: number;
-  omega: number;
-  phase: number;
-  size: number;
+  id: string; animation: "butterfly_pink" | "butterfly_blue";
+  cx: number; cy: number; rx: number; ry: number; omega: number; phase: number; size: number;
 };
 
 // Positioned around the left/right/lower storybook margins so hand-painted
 // butterflies clearly frame the Title wordmark plate without crowding its text.
 const BUTTERFLY_ROUTES: readonly ButterflyRoute[] = [
   {
-    id: "title-butterfly-pink-left",
-    animation: "butterfly_pink",
-    cx: 0.17,
-    cy: 0.27,
-    rx: 0.065,
-    ry: 0.085,
-    omega: 0.54,
-    phase: 0.4,
-    size: 60,
+    id: "title-butterfly-pink-left", animation: "butterfly_pink",
+    cx: 0.17, cy: 0.27, rx: 0.065, ry: 0.085, omega: 0.54, phase: 0.4, size: 60,
   },
   {
-    id: "title-butterfly-blue-right",
-    animation: "butterfly_blue",
-    cx: 0.83,
-    cy: 0.29,
-    rx: 0.065,
-    ry: 0.09,
-    omega: 0.48,
-    phase: 2.3,
-    size: 56,
+    id: "title-butterfly-blue-right", animation: "butterfly_blue",
+    cx: 0.83, cy: 0.29, rx: 0.065, ry: 0.09, omega: 0.48, phase: 2.3, size: 56,
   },
   {
-    id: "title-butterfly-pink-lower",
-    animation: "butterfly_pink",
-    cx: 0.20,
-    cy: 0.70,
-    rx: 0.07,
-    ry: 0.06,
-    omega: 0.62,
-    phase: 4.1,
-    size: 52,
+    id: "title-butterfly-pink-lower", animation: "butterfly_pink",
+    cx: 0.20, cy: 0.70, rx: 0.07, ry: 0.06, omega: 0.62, phase: 4.1, size: 52,
   },
 ];
 

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 283)
+Last updated: 2026-11-28 (Milestone 284)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -318,7 +318,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   playground rides, and extends `src/ui/maddie-hint.css` with
   `:root[data-playground="open"] .maddie-hint` and
   `:root[data-banner="open"] .maddie-hint` so Maddie's thought bubble never
-  collides with Area Arrival Banners or playground rides.
+  collides with Area Arrival Banners or playground rides. Milestone 284 (Track
+  E19AP) completes logic-level Ask Maddie & Guiding Golden Butterfly isolation
+  across every active playground ride and panoramic binoculars vista
+  (`state.playground?.active !== undefined`): `OverlayGateState` in
+  `src/shell/overlay-gates.ts` carries optional `playground?: State["playground"]`,
+  `canAskMaddie` in `src/shell/input-shortcuts.ts` gates `KeyH` and Gamepad
+  `L3` / `consumeWayfinderEdge` on `ctx.state.playground?.active === undefined`,
+  `createAskMaddieController` in `src/ui/maddie-hint.ts` blocks `summon()` and
+  auto-clears any active butterfly and Maddie bubble inside `sync()` when
+  `state.playground?.active !== undefined`, and `buildHudHintsView` in
+  `src/shell/view-models.ts` hides `[H] Ask Maddie` (`wayfinderEnabled: false`,
+  `wayfinderActive: false`, `touchWayfinderVisible: false`) during active rides
+  and panoramic vistas while preserving `[Z] Pump` / `[Z] Hop Off` / `[Z] Back`.
 - Battle stage mood washes, Flute Friend on-stage cameo poses, and battle VFX
   anchor resolution live in `src/render/battle-stage.ts` (Milestone 91), while
   pure battle VFX particle/theater builders (`applyTogetherReady`,
@@ -1828,11 +1840,15 @@ ios/            Capacitor iOS project (from Milestone 4).
       hoodie resting on shoulders), shared across `milo` and `milo-hoodie` via
       `poseAtlasIdForCharacter`.
   - Pure deterministic pose selectors (`src/render/animation.ts`:
-    `CHARACTER_POSE_ATLASES`, `poseAtlasIdForCharacter`, `parsePoseTags`,
-    `extractInkOutputTags`, `extractStoryKnotLineTags`, `extractDialogueTags`,
+    `CHARACTER_POSE_ATLASES`, `poseAtlasIdForCharacter`,
     `selectFaeOverworldPose`, `selectPartyOverworldPose`,
     `selectNpcOverworldPose`, `selectCutsceneSpritePose`,
-    `selectBattleActorPose`):
+    `selectBattleActorPose`; pure Pixi-free / DOM-free Ink tag parser & knot
+    line tag extractor `DialoguePoseKind`, `DialoguePoseDirective`,
+    `parsePoseTags`, `extractInkOutputTags`, `extractStoryKnotLineTags`,
+    `extractDialogueTags` extracted into `src/render/animation-tags.ts` and
+    re-exported identically from `src/render/animation.ts`, Milestone 284 /
+    Track E19AP):
     - Active tool use while standing in non-harness areas selects Fae's tool
       poses (`pose_tool_flute` on flute play / flute micro-events,
       `pose_tool_lasso` on lasso micro-events / lasso action lines,
@@ -3841,7 +3857,10 @@ trunks keep its two exits.
   JavaScript), so it follows the insets as iOS applies them; `just ios-smoke`
   asserts it on the simulator.
 - Speaker tags are cream or subtle pastel-tinted stickers (`speakerAccent` in
-  `src/ui/portraits.ts`, Milestones 80 & 142, >= 8:1 dark ink contrast) with
+  `src/ui/portraits.ts`, with pure zero-DOM declarative speaker/expression/cast
+  constants, types, and lookup tables extracted into `src/ui/portraits-data.ts`
+  and re-exported identically from `src/ui/portraits.ts`, Milestones 80, 142 &
+  284 / Track E19AP, >= 8:1 dark ink contrast) with
   dark ink lettering, an ink outline, light die-cut rim, and a soft shadow.
   `speakerAccent` also strips an optional leading `"fizzy "` prefix and maps
   `"Fizzy Kid"` to `"mystery"`, so every non-sign story speaker and all six
@@ -7020,7 +7039,10 @@ trunks keep its two exits.
     non-blocking cream storybook bubble (`.maddie-hint`, `role="status"`,
     `aria-live="polite"`, auto-fading after `3500 ms`, suppressed across all
     modal/dialogue/battle/cutscene/photo/vista/discovery/playground/banner
-    overlays, Milestone 283 / Track E19AO) structured as a cozy horizontal row
+    overlays, Milestone 283 / Track E19AO; logic-blocked in `canAskMaddie` /
+    `summon()` / `sync()` and hidden from desktop/touch Key Hints via
+    `buildHudHintsView` whenever `state.playground?.active !== undefined`,
+    Milestone 284 / Track E19AP) structured as a cozy horizontal row
     pairing a left-hand circular smiling **Maddie** painted watercolor portrait
     medallion (`.maddie-hint-portrait`, `38 px` desktop / `30 px` phone
     `<= 500 px` height, `createPortraitMedallion("maddie", "happy")` with

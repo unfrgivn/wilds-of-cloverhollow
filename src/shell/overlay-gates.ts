@@ -4,7 +4,7 @@ import type { TitleMode } from "./title-flow";
 export type OverlayGateState = Pick<
   State,
   "dialogue" | "battle" | "arcade" | "journalOpen" | "transition" | "finale" | "cutscene"
-> & { area?: string };
+> & { area?: string; playground?: State["playground"] };
 
 export type OverlayGateContext = {
   state: OverlayGateState;

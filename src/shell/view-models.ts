@@ -430,13 +430,21 @@ export function buildHudHintsView(params: HudHintsViewParams): HudHintsView {
       })
     : { canInteract: false, interactLabel: "Talk" };
   const { touchActive, keyHints, wayfinderEnabled, wayfinderActive, canBattlePeek } = params;
-  const touchWayfinderVisible = touchActive && overworldFree && state.area !== "harness" &&
-    wayfinderEnabled !== false && (keyHints || wayfinderActive === true);
+  const playgroundActive = state.playground?.active !== undefined;
+  const touchWayfinderVisible =
+    !playgroundActive &&
+    touchActive &&
+    overworldFree &&
+    state.area !== "harness" &&
+    wayfinderEnabled !== false &&
+    (keyHints || wayfinderActive === true);
   return {
     visible: keyHints && !touchActive && overworldFree,
     canInteract: interactHint.canInteract, interactLabel: interactHint.interactLabel,
     hasLantern: params.hasLantern, lanternOn: state.lantern, hasFlute: params.hasFlute,
-    wayfinderEnabled, wayfinderActive, touchWayfinderVisible,
+    wayfinderEnabled: playgroundActive ? false : wayfinderEnabled,
+    wayfinderActive: playgroundActive ? false : wayfinderActive,
+    touchWayfinderVisible,
     muted: params.muted, canPhoto: params.canPhoto, inputMode: params.inputMode,
     battlePeekHint:
       keyHints && !touchActive && canBattlePeek && !(state.battle?.treatMenu ?? false),

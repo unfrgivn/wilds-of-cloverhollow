@@ -24,7 +24,7 @@ import {
   projectMusicMix, type MusicAdaptiveState,
 } from "./music-mix";
 import { createPreferenceStore } from "./preference-store";
-import { playStinger } from "./stingers";
+import { playStinger, registerStingerAudition, type StingerId } from "./stingers";
 import {
   applyExpressionProsody, blipFrequency, dialogueProsody, type VoiceExpression,
 } from "./voices";
@@ -107,6 +107,7 @@ export type AudioController = {
   music: () => MusicDebugInfo;
   log: () => SoundLogEntry[];
   state: () => AudioState;
+  dispose: () => void;
 };
 
 const preferenceKey = "cloverhollow-audio";
@@ -357,13 +358,21 @@ export function createAudio(
     if (segments !== null) scheduleRecipe(audio, master, noiseBuffer, segments);
   };
 
+  const record = (tick: number, cue: SoundCue, played: boolean): SoundLogEntry => {
+    const entry = { tick, cue, played };
+    entries.push(entry);
+    if (entries.length > 120) entries.shift();
+    return entry;
+  };
+  const auditionHandler = (id: StingerId): boolean => {
+    const played = playRecipe(id, 0);
+    record(0, id, played);
+    return played;
+  };
+  registerStingerAudition(auditionHandler);
+
   return {
-    play: (cue, tick, info) => {
-      const entry = { tick, cue, played: playRecipe(cue, tick, info) };
-      entries.push(entry);
-      if (entries.length > 120) entries.shift();
-      return entry;
-    },
+    play: (cue, tick, info) => record(tick, cue, playRecipe(cue, tick, info)),
     playAmbientChatter,
     playEffect,
     effects: () => playedEffects.slice(),
@@ -406,5 +415,8 @@ export function createAudio(
     }),
     log: () => entries.slice(),
     state: () => stateOf(context),
+    dispose: () => {
+      registerStingerAudition(null);
+    },
   };
 }

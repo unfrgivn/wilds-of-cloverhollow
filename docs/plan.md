@@ -12082,6 +12082,42 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-296.test.ts` and `tests/e2e/milestone-296.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`19` files / `92` tests), `bun run sim` (all 77 recorded + 10 headless sims with zero hash shifts), `qa:check` (23 packs), `purity`, `lint`, `just build` (`index` `145.51 kB`, `audio-scores` `169.74 kB`, max app chunk `365.80 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), and 6/6 Chromium & WebKit (`milestone-296`, `milestone-294`, `milestone-263`).
 
+## Milestone 297: Soundtrack Album Dramatic Cutscene Stingers Audition Deck (`✦ Stingers · 5`) & Live Web Audio Stinger Replay **Status:** ✅ Completed (2026-11-28)
+- Lets players audition and replay all 5 bespoke 1.55–2.65 s multi-voice
+  chamber Cutscene Musical Stingers (`stinger-dawn`, `stinger-hood`,
+  `stinger-party-join`, `stinger-seal-open`, `stinger-milo-reveal`) directly
+  inside Fae's 40-Track Soundtrack Album via the live Web Audio engine, with
+  full `spec.md` §1.2 Milo secrecy — zero `src/core`, `src/render`,
+  `src/main.ts`, `src/shell`, or `content/` edits, zero save-version bumps,
+  zero replay hash drift across all 77 sims, and zero visual baseline diffs
+  across all 99 `ui-gallery` baselines.
+- Stinger liner notes & live Web Audio audition bridge (`src/platform/stingers.ts`,
+  `src/platform/audio.ts`):
+  - Exported exhaustive spoiler-free `STINGER_ALBUM` (5 entries with derived
+    `durationSec` and chamber voice tags `stingerInstrumentLabel`), plus
+    `registerStingerAudition` / `auditionStinger` wired cleanly inside
+    `createAudio` so live stinger auditions log to `sound.log()`.
+- Cutscene Stingers Audition Deck UI (`src/ui/journal-jukebox-stingers.{ts,css}`,
+  `src/ui/journal-jukebox.ts`):
+  - Added `✦ Stingers · 5` filter tab rendering all 5 die-cut stinger audition
+    cards in a no-scroll 2×2 + full-width finale layout across both `1280×720`
+    and `874×402` touch (`>= 44 px` controls, zero horizontal overflow), golden
+    pulsing `.is-auditioning` ring + 3-bar `.journal-jukebox-eq` `♪ Playing`
+    chip, polite `.journal-stinger-live` VoiceOver announcements, and full
+    Reduced Motion & Safari/iOS tap hygiene (`journal-jukebox.ts` `348 < 360`,
+    `journal-jukebox.css` untouched `454 < 480`).
+- Bonus CI green fix (`tests/unit/living-npcs.test.ts:2386`):
+  - Updated playable area count assertion from `35` to `36` after PR `#49`
+    added Cloverhollow Playground (`playground`), restoring **364/364** unit
+    test files green.
+- Evidence: `tests/unit/milestone-297.test.ts`,
+  `tests/e2e/milestone-297.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m295-jukebox-stingers-1280.jpg` and
+  `m295-jukebox-stingers-874.jpg` independently verified via `vision`.
+- Gates: `just check` (364/364 unit files / 2,544 tests, all 77 sims + 10
+  harnesses, 23 QA packs, purity, lint), `just build` (`index` `< 155 kB`, max
+  non-vendor `< 370 kB`, zero circular chunk warnings), 14/14 Chromium & WebKit
+  album/stinger e2e, and 100/100 Chromium `e25` + `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

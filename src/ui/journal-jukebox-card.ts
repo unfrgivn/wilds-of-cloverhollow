@@ -78,6 +78,7 @@ export function buildTrackCard(
     "journal-album-track",
     `Play track ${numLabel}: ${meta.title} (${meta.region})`,
   );
+  setAttribute(btn, "role", "listitem");
   setAttribute(btn, "data-track", meta.track);
   setAttribute(btn, "data-category", meta.category);
   setAttribute(btn, "aria-pressed", "false");

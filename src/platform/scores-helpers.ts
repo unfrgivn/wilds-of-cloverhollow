@@ -104,3 +104,26 @@ export function phrase(
   }
   return out;
 }
+
+export function stepBass(
+  bars: readonly (readonly [first: number, second: number])[],
+  stepsPerBar: number,
+  secondOffset: number,
+  dur1: number,
+  dur2: number,
+  vel1 = 0.62,
+  vel2 = 0.5,
+): NoteEvent[] {
+  const out: NoteEvent[] = [];
+  bars.forEach(([first, second], bar) => {
+    const base = bar * stepsPerBar;
+    const isLast = bar === bars.length - 1;
+    if (isLast && second === first) {
+      out.push([base, first, stepsPerBar - 2, vel1 + 0.02]);
+    } else {
+      out.push([base, first, dur1, vel1]);
+      out.push([base + secondOffset, second, dur2, vel2]);
+    }
+  });
+  return out;
+}

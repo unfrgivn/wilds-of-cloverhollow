@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 295)
+Last updated: 2026-11-28 (Milestone 296)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -853,6 +853,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   / Track E19AU headroom split re-exported identically from `scores-town.ts`),
   `src/platform/scores-wilds.ts`,
   `src/platform/scores-interiors.ts`, `src/platform/scores-expansion.ts`,
+  `src/platform/scores-sanctuary.ts` (Milestone 296 / Track E19AV headroom split
+  extracting `summit`, `taco`, and `festival` and re-exporting them identically
+  from `scores-expansion.ts` so every non-`types.ts` module across `src/` stays
+  strictly `< 880` lines),
   `src/platform/scores-school.ts`, and `src/platform/scores-wave3.ts`,
   re-exported by `src/platform/scores.ts`, dry plus warm stereo ConvolverNode
   reverb), dramatic cutscene stingers (`src/platform/stingers.ts`: 5 bespoke
@@ -1472,7 +1476,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`src/ui/postcard-canvas.ts` & `src/ui/postcard-frame-paint.ts`), and the
   Postcard Album grid mounts a 4-swatch `.journal-frame-bar` Stationery Picker
   (`src/ui/postcard-frame-bar.{ts,css}`, hidden in Lightbox mode, `>= 44 px`
-  touch parity, Reduced Motion & iOS tap hygiene, Milestone 258). While Photo
+  touch parity, Reduced Motion & iOS tap hygiene, Milestone 258; unmodified
+  `[`/`]` / `BracketLeft`/`BracketRight` inside the Postcard Album cycles the
+  active Stationery Frame via `stepPostcardFrame`, fires action foley, and
+  focuses the newly active frame pill in grid mode, paired with
+  `aria-atomic="true"` on the count pill, lightbox counter, and status banner
+  plus `role="list"` / `role="listitem"` on `.journal-postcards-grid` /
+  `.journal-postcard-tile`, Milestone 296 / Track E19AV). While Photo
   Mode is active, pressing `Enter`, `Space`, gamepad A (button 0), or
   left-clicking
   the canvas on desktop (via pure `photoModePointerAction` in
@@ -6862,7 +6872,7 @@ trunks keep its two exits.
   modal header (leaving all 99 `ui-gallery` and 12 `soundtrack.spec` baselines
   pixel-identical). Renders a hand-inked `#47321f` inline SVG music-box emblem
   (zero `<text>` nodes), `"SOUNDTRACK ALBUM"` heading, live `aria-live="polite"`
-  count/now-playing pill (`.journal-jukebox-count.journal-jukebox-now`: `"40 Themes"`
+  `aria-atomic="true"` count/now-playing pill (`.journal-jukebox-count.journal-jukebox-now`: `"40 Themes"`
   / golden `"♪ Playing: <Title>"` paired with 3 warm-gold animated storybook
   equalizer bars `.journal-jukebox-eq` via `@keyframes jukebox-eq-bar`, collapsing
   cleanly to static staggered warm-gold bars under both
@@ -6893,7 +6903,8 @@ trunks keep its two exits.
   `.journal-album-reset` even in `@media (max-height: 500px)` phone landscape
   (`874×402`) while leaving non-touch desktop layouts unchanged (Milestones 241 &
   293 / Track E19X), and a scrollable 2-column grid of
-  `>= 44 px` die-cut track cards across both `1280x720` and `874x402` viewports
+  `>= 44 px` die-cut track cards (`role="list"` on `.journal-album-grid` and
+  `role="listitem"` on `.journal-album-track`) across both `1280x720` and `874x402` viewports
   showing track number `01`–`40`, colored accent border, bold title, region tag,
   1-line mood note, warm-rose `♥` badge on favorited tracks, and golden
   `"♪ Playing"` badge with live 3-bar equalizer `.journal-jukebox-eq` on the active
@@ -6910,8 +6921,10 @@ trunks keep its two exits.
   `ArrowLeft` / `Home` / `End` never drop focus onto a disabled `Favorite` or
   `Home Record` button, pressing `F` toggles Favorite on the active track, and
   pressing `S` while the album is open triggers instant Favorite/category-aware
-  `↻ Shuffle` live without closing the album or moving Fae, Milestones 230 & 293 /
-  Track E19R), Reduced Motion
+  `↻ Shuffle` live without closing the album or moving Fae, and unmodified
+  `[`/`]` (`BracketLeft`/`BracketRight`) wraps through the 7 category filter
+  pills with filter foley and focus sync, Milestones 230, 293 & 296 /
+  Tracks E19R & E19AV), Reduced Motion
   and Safari/iOS tap-selection parity, and backdrop/`×`/`Escape`/`X`/`B` dismiss
   restoring Field Treasures and focus directly to `.journal-album-btn`.
 - **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues &

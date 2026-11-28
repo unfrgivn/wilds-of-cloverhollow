@@ -75,6 +75,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   title.textContent = "SOUNDTRACK ALBUM";
   const countPill = element("span", "journal-jukebox-count journal-jukebox-now");
   countPill.setAttribute("aria-live", "polite");
+  countPill.setAttribute("aria-atomic", "true");
   const nowEq = makeEqualizer();
   nowEq.hidden = true;
   const countText = element("span", "journal-jukebox-count-text");
@@ -119,6 +120,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   toolsWrap.append(favBtn, shuffleBtn, homeRecordBtn);
 
   const grid = element("div", "journal-album-grid", card);
+  grid.setAttribute("role", "list");
   const emptyState = element("div", "journal-jukebox-empty", grid);
   emptyState.textContent = EMPTY_FAVORITES_COPY;
   emptyState.hidden = true;
@@ -288,6 +290,18 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const key = event.key;
     if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const filterDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
+      : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
+    if (filterDelta !== 0) {
+      stop();
+      const cur = Math.max(0, filterBtns.findIndex((item) => item.id === activeFilter));
+      const target = filterBtns[(cur + filterDelta + filterBtns.length) % filterBtns.length];
+      if (target !== undefined) {
+        applyFilter(target.id, true);
+        target.btn.focus({ preventScroll: true });
+      }
+      return true;
+    }
     if ((key === "s" || key === "S") && noMod) { stop(); shuffleBtn.click(); return true; }
     if ((key === "f" || key === "F") && noMod) {
       stop();

@@ -5671,11 +5671,30 @@ trunks keep its two exits.
   stat gains (`levelUpLine` omits `+0` deltas), and play the level-up cue. The
   critter plate shows `Lv N`, the journal shows each member's XP bar and stats,
   and the battle leaves cap at 10 with a `current/max` count above ten.
-- `data-battle="open"` on the root hides the movement stick and `.touch-buttons`
-  (`.touch-confirm`, `.touch-cancel`, and overworld tools): on touch/iPad,
-  battle commands, treat items (with built-in Back), foe targets, dialogue
-  boxes, action checks, and reward cards are all directly tappable, while
-  `.touch-menu` and `.touch-reach`/`.touch-lean` check arrows stay available.
+- `data-battle="open"` on the root hides `.touch-stick`, `.touch-buttons`
+  (`.touch-confirm`, `.touch-cancel`, and overworld tools), and `.touch-menu`
+  (the overworld Journal button), leaving only `.touch-reach`/`.touch-lean`
+  check arrows when a catch or lean check is in play. On touch/iPad
+  (`data-touch="on"`), battle UI is direct-touch: `.battle-command[aria-selected="true"]`,
+  `.battle-treat-item[aria-selected="true"]`, and battle talk
+  `.sticker-choice[aria-selected="true"]` drop the green keyboard-cursor
+  pre-selection highlight (keeping `aria-selected` for accessibility/keyboard
+  parity, preserving `.is-match` golden feeling-match and `.is-combo` highlights,
+  hiding `.sticker-subtitle` while commands are shown, and providing `:active`
+  press feedback); a single tap runs any enabled command immediately.
+  `.battle-commands` and `.battle-treat-tray` anchor at
+  `bottom: calc(20px + var(--safe-bottom))` on touch (reclaiming the space
+  above the hidden touch buttons, and allowing `.battle-treat-list` to use the
+  full compact height on `@media (max-height: 500px)`). The shell syncs
+  `data-battle-commands="open"` from `commandMenuView.visible` so right-side
+  dialogue width (`300px`) is reserved only while commands or treats are shown;
+  during `intro`, `result`, `burst`, `soothed`, `reward`, `run`, and `talk`,
+  `--touch-reserve-right` drops to `0px` on touch and `.sticker-dialogue` uses
+  the full width. A full-screen transparent `.battle-advance-tap` (`z-index: 20`,
+  beneath battle HUD, stickers, commands, peek cards, rewards, and modals)
+  allows tapping anywhere on screen to reveal or advance battle text when
+  advanceable, and interactive battle surfaces use `touch-action: manipulation`
+  for instant iOS WKWebView taps.
   While a catch or a lean is in play the shell sets `data-check` to its
   kind, and two arrow stickers (the cancel button's size) stand where the
   stick would: a catch's up above down, held, point the catch high or low;

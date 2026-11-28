@@ -81,9 +81,11 @@
     inset 0 -4px 10px #d3bc914a,
     inset 0 0 0 2px #e8dbc0;
   pointer-events: auto;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   animation: sticker-fade-in 150ms ease-out;
 }
 
@@ -102,9 +104,53 @@
   pointer-events: auto;
 }
 
-:root[data-battle="open"] .sticker-dialogue {
+.battle-advance-tap {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.battle-advance-tap:focus {
+  outline: none;
+}
+.battle-advance-tap[hidden],
+:root:not([data-battle="open"]) .battle-advance-tap,
+:root[data-journal="open"] .battle-advance-tap,
+:root[data-defeat="open"] .battle-advance-tap,
+:root[data-qa-console="open"] .battle-advance-tap,
+:root[data-title="open"] .battle-advance-tap,
+:root[data-credits="open"] .battle-advance-tap,
+:root[data-shrine="open"] .battle-advance-tap,
+:root[data-cutscene="open"] .battle-advance-tap,
+:root[data-photo="on"] .battle-advance-tap {
+  display: none;
+}
+
+:root[data-battle="open"][data-battle-commands="open"] .sticker-dialogue {
   right: calc(300px + var(--safe-right));
   width: min(620px, calc(100vw - 320px - var(--safe-left) - var(--safe-right)));
+}
+:root[data-touch="on"][data-battle="open"][data-battle-commands="open"] .sticker-subtitle {
+  display: none;
+}
+:root[data-touch="on"][data-battle="open"][data-battle-commands="open"] .sticker-dialogue.has-subtitle {
+  padding: 26px 26px 14px;
+}
+:root[data-touch="on"][data-battle="open"][data-battle-commands="open"] .sticker-dialogue.has-subtitle::after {
+  inset: 9px 10px 8px;
+}
+:root[data-touch="on"][data-battle="open"][data-battle-commands="open"] .sticker-dialogue.has-subtitle .sticker-text {
+  min-height: 3.9em;
 }
 :root[data-arcade="open"] .touch-stick,
 :root[data-arcade="open"] .sticker-prompt {
@@ -825,6 +871,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   pointer-events: auto;
   animation: choice-pop-in 150ms ease-out;
   transition: transform 110ms ease-out, background-color 110ms ease-out;
@@ -834,6 +881,18 @@
   background: var(--sticker-green);
   box-shadow: 0 5px 0 var(--sticker-ink), 0 8px 10px #47321f33;
   transform: translateY(-3px) rotate(-1deg);
+}
+
+:root[data-touch="on"][data-battle="open"] .sticker-choice[aria-selected="true"] {
+  background: #fdf7e8;
+  box-shadow: 0 3px 0 var(--sticker-border), 0 6px 12px #47321f22;
+  transform: none;
+}
+
+:root[data-touch="on"][data-battle="open"] .sticker-choice:active {
+  background: #eef6e4;
+  box-shadow: 0 2px 0 var(--sticker-ink);
+  transform: translateY(2px);
 }
 
 .sticker-choice:focus-visible,
@@ -853,12 +912,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sticker-choice:not([aria-selected="true"]):hover {
+  .sticker-choice:not([aria-selected="true"]):hover,
+  :root[data-touch="on"][data-battle="open"] .sticker-choice:active {
     transform: none;
   }
 }
 
-:root[data-reduced-motion="on"] .sticker-choice:not([aria-selected="true"]):hover {
+:root[data-reduced-motion="on"] .sticker-choice:not([aria-selected="true"]):hover,
+:root[data-reduced-motion="on"][data-touch="on"][data-battle="open"] .sticker-choice:active {
   transform: none;
 }
 

@@ -14,6 +14,9 @@
   --touch-reserve-right: calc(20px + var(--safe-right) + var(--touch-confirm-size) +
     var(--touch-gap) + var(--touch-cancel-size) + 12px);
 }
+:root[data-touch="on"][data-battle="open"] {
+  --touch-reserve-right: 0px;
+}
 
 /* Room Comet Cruise's arrows take at the bottom left while it's open (spec
    8.2), so its close-up keeps clear of them. */
@@ -243,7 +246,8 @@
 }
 
 :root[data-battle="open"] .touch-stick,
-:root[data-battle="open"] .touch-buttons {
+:root[data-battle="open"] .touch-buttons,
+:root[data-battle="open"] .touch-menu {
   display: none;
 }
 

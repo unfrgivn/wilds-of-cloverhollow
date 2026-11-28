@@ -204,8 +204,11 @@ test.describe("frog battle", () => {
     for (const [key, ticks] of approach) await hold(page, key, ticks);
     await hold(page, "ArrowLeft", 35);
     await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
+    await expect(page.locator("html")).not.toHaveAttribute("data-battle-commands", "open");
+    await expect(page.locator(".touch-stick")).toBeHidden();
     await expect(page.locator(".touch-confirm")).toBeHidden();
     await expect(page.locator(".touch-cancel")).toBeHidden();
+    await expect(page.locator(".touch-menu")).toBeHidden();
     const entry = (await readState(page)).player;
     const tap = async (selector: string): Promise<void> => {
       const bounds = await page.locator(selector).boundingBox();
@@ -213,16 +216,56 @@ test.describe("frog battle", () => {
       await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
       await step(page, 2);
     };
+    const tapOpenStage = async (): Promise<void> => {
+      const dialogueBounds = await page.locator(".sticker-dialogue").boundingBox();
+      if (dialogueBounds === null) throw new Error(".sticker-dialogue is not visible");
+      const stageY = Math.max(120, Math.round(dialogueBounds.y / 2));
+      expect(stageY).toBeLessThan(dialogueBounds.y);
+      await page.touchscreen.tap(437, stageY);
+      await step(page, 2);
+    };
+
+    // During intro, dialogue uses full width and tapping open stage advances text.
+    const introDialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+    if (introDialogueBox === null) throw new Error("intro dialogue missing");
+    expect(introDialogueBox.width).toBeGreaterThan(750);
+    await expect(page.locator(".battle-advance-tap")).toBeVisible();
     for (let taps = 0; taps < 8; taps += 1) {
       const battle = (await readBattle(page));
       if (battle?.phase === "command" && await shown(page)) break;
-      await tap(".sticker-dialogue");
+      await tapOpenStage();
     }
+
+    // In command phase, dialogue narrows for bottom-right commands with no green pre-selection.
+    await expect(page.locator("html")).toHaveAttribute("data-battle-commands", "open");
     await expect(page.locator(".battle-command")).toHaveCount(4);
+    await expect(page.locator(".sticker-subtitle")).toBeHidden();
+    const commandDialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+    const commandsBox = await page.locator(".battle-commands").boundingBox();
+    if (commandDialogueBox === null || commandsBox === null)
+      throw new Error("command phase boxes missing");
+    expect(commandDialogueBox.width).toBeLessThan(introDialogueBox.width - 200);
+    expect(Math.abs(commandsBox.y + commandsBox.height - (402 - 20))).toBeLessThanOrEqual(2);
+    const selectedStyle = await page
+      .locator('.battle-command[aria-selected="true"]')
+      .evaluate((node) => ({
+        backgroundColor: getComputedStyle(node).backgroundColor,
+        transform: getComputedStyle(node).transform,
+        beforeDisplay: getComputedStyle(node, "::before").display,
+      }));
+    expect(selectedStyle.backgroundColor).toBe("rgb(255, 253, 247)");
+    expect(selectedStyle.transform).toBe("none");
+    expect(selectedStyle.beforeDisplay).toBe("none");
+
+    // Single tap on Run executes immediately; run text returns to full width & taps anywhere.
     await tap(".battle-command:has-text('Run')");
     expect((await readBattle(page))?.phase).toBe("run");
+    await expect(page.locator("html")).not.toHaveAttribute("data-battle-commands", "open");
+    const runDialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+    if (runDialogueBox === null) throw new Error("run dialogue missing");
+    expect(runDialogueBox.width).toBeGreaterThan(commandDialogueBox.width + 200);
     for (let taps = 0; taps < 4 && (await readBattle(page)) !== null; taps += 1)
-      await tap(".sticker-dialogue");
+      await tapOpenStage();
     const after = await readState(page);
     expect(after.battle).toBeNull();
     expect(after.critters["fountain-frog"]).toBe("chaos");

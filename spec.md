@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 270)
+Last updated: 2026-11-28 (Milestone 271)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1759,19 +1759,32 @@ ios/            Capacitor iOS project (from Milestone 4).
       `public/assets/characters/jordan/jordan-poses.{json,webp}` (384x384,
       baseline 375, `art/recipes/jordan-poses.json`): `pose_cheer`,
       `pose_shock`, `pose_sit`.
+    - `public/assets/characters/milo/milo-poses.{json,webp}` (448x448, baseline
+      439, 1344x896 lossless alpha-WebP, 245 KB, `art/recipes/milo-poses.json`,
+      Milestone 271 / Track E21, Art Wave D2): `pose_sit`, `pose_cheer`,
+      `pose_shock`, `pose_sketch` (holding open sketchbook & pencil),
+      `pose_shy_wave`, and `pose_hood_down` (relieved smile with patched purple
+      hoodie resting on shoulders), shared across `milo` and `milo-hoodie` via
+      `poseAtlasIdForCharacter`.
   - Pure deterministic pose selectors (`src/render/animation.ts`:
-    `CHARACTER_POSE_ATLASES`, `parsePoseTags`, `extractInkOutputTags`,
-    `extractStoryKnotLineTags`, `extractDialogueTags`, `selectFaeOverworldPose`,
-    `selectPartyOverworldPose`, `selectBattleActorPose`):
+    `CHARACTER_POSE_ATLASES`, `poseAtlasIdForCharacter`, `parsePoseTags`,
+    `extractInkOutputTags`, `extractStoryKnotLineTags`, `extractDialogueTags`,
+    `selectFaeOverworldPose`, `selectPartyOverworldPose`,
+    `selectNpcOverworldPose`, `selectCutsceneSpritePose`,
+    `selectBattleActorPose`):
     - Active tool use while standing in non-harness areas selects Fae's tool
       poses (`pose_tool_flute` on flute play / flute micro-events,
       `pose_tool_lasso` on lasso micro-events / lasso action lines,
       `pose_tool_lantern` when the blacklight lantern is active or during
       lantern micro-events); walking always preserves the 6-frame walk cycle.
-    - Ink `# pose: [fae|maddie|sue|jordan|party] cheer|shock|sit|talk` dialogue
-      tags (read from `state.ink`'s `outputStream` with a cached `world.story`
-      knot-line fallback) drive speaker and party pose reactions without
-      mutating `src/core/sim.ts` or saves.
+    - Ink `# pose: [fae|maddie|sue|jordan|milo|milo-hoodie|party] cheer|shock|sit|talk|sketch|shy_wave|hood_down`
+      dialogue tags (with aliases `wave`/`shy-wave` -> `shy_wave` and
+      `hood-down`/`hood_drop`/`hood-drop` -> `hood_down`, read from
+      `state.ink`'s `outputStream` with a cached `world.story` knot-line
+      fallback) drive speaker, party, and Milo NPC pose reactions
+      (`OverworldEntityLayer.renderNpcs` & `CutsceneRenderController.updateTempActors`
+      for `hop`/`cheer`/`shock`/`sit`/`wave`) without mutating `src/core/sim.ts`
+      or saves.
     - Battle `soothed` and `reward` phases display `pose_cheer` for Fae,
       Maddie, Sue, and Jordan (`BattleViewController`); companion petting and
       party `celebrate` attention display `pose_cheer`; Cozy Resting displays
@@ -3769,15 +3782,29 @@ trunks keep its two exits.
   `Grocer` -> `pippin`, `Scoops` -> `penny`, and Pinecone Pass `Cocoa seller`
   -> `pass-keeper`, Milestone 151) also displays a circular die-cut portrait
   medallion (`.sticker-portrait`, Milestone 185 / Elevation Track E3, Art Wave
-  A2): the 10 core cast members (`fae`, `maddie`, `sue`, `jordan`, `milo`,
-  `mom`, `dad`, `barnaby`, `teacher` / Ms. Maple, and `nurse` / Nurse Holly)
-  display bespoke warm-watercolor bust portraits in 5 expressions (`neutral`,
-  `happy`, `worried`, `determined`, `surprised`) packed into a single 2000×1000
-  lossless-alpha WebP atlas (`public/assets/portraits/portraits.{json,webp}`,
-  `PORTRAITS_ATLAS`, 200×200 cells, `cropMode: "bust"` zoomed cleanly to 88%
-  inside the 68 px desktop / 58 px phone medallion with subtle expression ring
-  tints, built deterministically by `tools/art/build-portraits.ts` and logged in
-  `art/recipes/portraits-expressions.json`), while all other NPCs and critters
+  A2, expanded to 22 cast members in Milestone 271 / Elevation Track E21, Art
+  Wave D1): the 10 core cast members (`CORE_EXPRESSION_CAST_IDS`: `fae`,
+  `maddie`, `sue`, `jordan`, `milo`, `mom`, `dad`, `barnaby`, `teacher` / Ms.
+  Maple, and `nurse` / Nurse Holly) and 12 expanded cast members
+  (`WAVE_D_EXPRESSION_CAST_IDS`: all 6 mini-bosses `taco-chef` / Chef Mateo,
+  `principal` / Mr. Bell, `arcade-keeper` / Mr. Pip, `lodge-keeper` / Mrs.
+  Flurry, `lifeguard` / Ms. Coral, `art-teacher` / Ms. Rowan — covering both
+  calm and `"Fizzy ..."` battle Talk speakers while keeping `"Hooded kid"` /
+  `"Fizzy Kid"` strictly unmapped from `"milo"` for §1.2 spoiler safety — plus
+  6 key townsfolk/friends `coach` / Coach Ash, `buster` / Buster, `fern` /
+  Ranger Fern, `rosie` / Rosie, `pippin` / Grocer Pippin, and `penny` /
+  Scooper Penny) display bespoke warm-watercolor bust portraits in 5
+  expressions (`neutral`, `happy`, `worried`, `determined`, `surprised`) packed
+  across two iOS-safe `<= 2048 px` alpha-WebP atlases (`PORTRAIT_ATLASES`:
+  `public/assets/portraits/portraits.{json,webp}` `2000×1000` 50 frames via
+  `tools/art/build-portraits.ts` & `art/recipes/portraits-expressions.json`,
+  and `PORTRAITS_CAST_ATLAS`
+  `public/assets/portraits/portraits-cast.{json,webp}` `2000×1200` 60 frames
+  via `tools/art/build-portraits-wave-d.ts` & `art/recipes/portraits-wave-d.json`,
+  200×200 cells, `cropMode: "bust"` zoomed cleanly to 88% inside the 68 px
+  desktop / 58 px phone medallion with subtle expression ring tints, preloaded
+  and decoded in `src/shell/assets.ts` and routed by `expressionAtlasForCast` /
+  `isExpressionPortraitAtlas`), while all other NPCs and critters
   gracefully fall back to `cropPortraitFrame` over their existing character or
   critter sprite atlas. Ink `# expr: neutral|happy|worried|determined|surprised`
   tags are extracted purely from serialized `state.ink` (`extractInkCurrentTags`
@@ -7514,6 +7541,23 @@ trunks keep its two exits.
   with `tools/art/key-alpha.ts` + `despill-edge.ts` + `drop-islands.ts` (0
   border-alpha leaks across all 9 frames) and verified via `vision` in
   `art/review/e26-playground-props-{cream,dark}.jpg`.
+- Art Wave D1 & D2 (Milestone 271 / Track E21):
+  - Wave D1 (`art/recipes/portraits-wave-d.json`,
+    `tools/art/build-portraits-wave-d.ts`,
+    `public/assets/portraits/portraits-cast.{webp,json}`, `2000x1200`, `763 KB`
+    alpha-WebP `q96 -alpha_q 100 -sharp_yuv`, PSNR `42.39 dB`, 60 frames = 12
+    cast × 5 expressions, 19 Gemini calls): all 6 mini-bosses (`taco-chef`,
+    `principal`, `arcade-keeper`, `lodge-keeper`, `lifeguard`, `art-teacher`)
+    and 6 key townsfolk/friends (`coach`, `buster`, `fern`, `rosie`, `pippin`,
+    `penny`), all 60 frames `vision`-verified in
+    `art/review/e21-portraits-{bosses,townsfolk,medallions}.jpg`.
+  - Wave D2 (`art/recipes/milo-poses.json`, `tools/art/build-poses.ts --only milo`,
+    `public/assets/characters/milo/milo-poses.{webp,json}`, `1344x896`,
+    `448x448` cells, baseline `439`, `245 KB` lossless alpha-WebP, 5 Gemini
+    calls): 6 expressive Milo poses (`pose_sit`, `pose_cheer`, `pose_shock`,
+    `pose_sketch`, `pose_shy_wave`, `pose_hood_down`), passing
+    `tools/art/validate-sprite.ts` with zero errors and `vision`-verified in
+    `art/review/e21-milo-poses-{cream,dark}.jpg`.
 - Style bible: `docs/art/style-bible.md`.
 
 ## 13. Out of scope until the owner adds it

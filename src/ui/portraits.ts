@@ -28,8 +28,10 @@ export const PORTRAIT_EXPRESSIONS: readonly PortraitExpression[] = [
 ];
 
 export const PORTRAITS_ATLAS = "assets/portraits/portraits.json";
+export const PORTRAITS_CAST_ATLAS = "assets/portraits/portraits-cast.json";
+export const PORTRAIT_ATLASES = [PORTRAITS_ATLAS, PORTRAITS_CAST_ATLAS] as const;
 
-export const EXPRESSION_CAST_IDS = [
+export const CORE_EXPRESSION_CAST_IDS = [
   "fae",
   "maddie",
   "sue",
@@ -42,7 +44,37 @@ export const EXPRESSION_CAST_IDS = [
   "nurse",
 ] as const;
 
+export const WAVE_D_EXPRESSION_CAST_IDS = [
+  "taco-chef",
+  "principal",
+  "arcade-keeper",
+  "lodge-keeper",
+  "lifeguard",
+  "art-teacher",
+  "coach",
+  "buster",
+  "fern",
+  "rosie",
+  "pippin",
+  "penny",
+] as const;
+
+export const EXPRESSION_CAST_IDS = [
+  ...CORE_EXPRESSION_CAST_IDS,
+  ...WAVE_D_EXPRESSION_CAST_IDS,
+] as const;
+
 export type ExpressionCastId = (typeof EXPRESSION_CAST_IDS)[number];
+
+const WAVE_D_EXPRESSION_CAST_SET: ReadonlySet<string> = new Set(WAVE_D_EXPRESSION_CAST_IDS);
+
+export function expressionAtlasForCast(castId: ExpressionCastId): string {
+  return WAVE_D_EXPRESSION_CAST_SET.has(castId) ? PORTRAITS_CAST_ATLAS : PORTRAITS_ATLAS;
+}
+
+export function isExpressionPortraitAtlas(atlas: string): boolean {
+  return atlas === PORTRAITS_ATLAS || atlas === PORTRAITS_CAST_ATLAS;
+}
 
 export type PortraitCropMode = "kid" | "adult" | "small" | "critter" | "bust";
 
@@ -101,10 +133,40 @@ const EXPRESSION_CAST_SPEAKERS: Record<string, ExpressionCastId> = {
   "nurse clover": "nurse",
   nurse: "nurse",
   holly: "nurse",
+  "chef mateo": "taco-chef",
+  "fizzy chef mateo": "taco-chef",
+  "taco chef": "taco-chef",
+  "mr. bell": "principal",
+  "fizzy mr. bell": "principal",
+  principal: "principal",
+  "mr. pip": "arcade-keeper",
+  "fizzy mr. pip": "arcade-keeper",
+  "arcade keeper": "arcade-keeper",
+  "mrs. flurry": "lodge-keeper",
+  "fizzy mrs. flurry": "lodge-keeper",
+  "lodge keeper": "lodge-keeper",
+  "ms. coral": "lifeguard",
+  "fizzy ms. coral": "lifeguard",
+  lifeguard: "lifeguard",
+  "ms. rowan": "art-teacher",
+  "fizzy ms. rowan": "art-teacher",
+  "art teacher": "art-teacher",
+  "coach ash": "coach",
+  coach: "coach",
+  buster: "buster",
+  "ranger fern": "fern",
+  fern: "fern",
+  rosie: "rosie",
+  "grocer pippin": "pippin",
+  grocer: "pippin",
+  pippin: "pippin",
+  "scooper penny": "penny",
+  scoops: "penny",
+  penny: "penny",
 };
 
 /**
- * Resolves a speaker to their bespoke Art Wave A2 multi-expression watercolor
+ * Resolves a speaker to their bespoke Art Wave A2 / D1 multi-expression watercolor
  * bust portrait, or returns `null` for cast members without an expression sheet.
  */
 export function expressionPortraitSource(
@@ -116,7 +178,7 @@ export function expressionPortraitSource(
   const castId = EXPRESSION_CAST_SPEAKERS[key];
   if (castId === undefined) return null;
   return {
-    atlas: PORTRAITS_ATLAS,
+    atlas: expressionAtlasForCast(castId),
     frame: `${castId}_${expression}`,
     cropMode: "bust",
   };

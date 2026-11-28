@@ -1,0 +1,103 @@
+{
+  "asset": "portraits-wave-d",
+  "track": "E21",
+  "artWave": "D1",
+  "date": "2026-11-28",
+  "status": "owner-review-ready",
+  "summary": "60 hand-painted watercolor bust portraits (all 6 mini-bosses + 6 key townsfolk/friends x 5 expressions: neutral, happy, worried, determined, surprised) packed into a companion 2000x1200 alpha-WebP atlas (`public/assets/portraits/portraits-cast.{json,webp}`, 763 KB, q96 -alpha_q 100 -sharp_yuv, PSNR 42.39 dB) staying <= 2048px and < 1024 kB for iOS budgets.",
+  "model": "gemini-3-pro-image-preview",
+  "aspectRatio": "21:9 (16:9 3+2 two-row sheet for wide-brimmed Ranger Fern)",
+  "imageSize": "2K",
+  "calls": 19,
+  "callsNote": "12 initial 5-expression strips (8/12 first-try keepers: taco-chef, principal, arcade-keeper, lifeguard, coach, buster, rosie, pippin), 4 targeted regens (lodge-keeper and art-teacher clean on try 2), 2 bust-ref regens (penny clean on try 3), and 1 two-row 3+2 16:9 sheet for wide-brimmed Ranger Fern so all 5 hat brims remain 100% unclipped.",
+  "expressions": ["neutral", "happy", "worried", "determined", "surprised"],
+  "cast": {
+    "taco-chef": {
+      "label": "Chef Mateo",
+      "key": "#FF00FF",
+      "references": ["public/assets/critters/taco-chef/taco-chef.webp"],
+      "raw": "art/source/portraits/taco-chef-sheet-raw.png"
+    },
+    "principal": {
+      "label": "Mr. Bell",
+      "key": "#FF00FF",
+      "references": ["public/assets/critters/principal/principal.webp"],
+      "raw": "art/source/portraits/principal-sheet-raw.png"
+    },
+    "arcade-keeper": {
+      "label": "Mr. Pip",
+      "key": "#FF00FF",
+      "references": ["public/assets/critters/arcade-keeper/arcade-keeper.webp"],
+      "raw": "art/source/portraits/arcade-keeper-sheet-raw.png"
+    },
+    "lodge-keeper": {
+      "label": "Mrs. Flurry",
+      "key": "#FF00FF",
+      "references": ["public/assets/critters/lodge-keeper/lodge-keeper.webp"],
+      "raw": "art/source/portraits/lodge-keeper-sheet-raw.png"
+    },
+    "lifeguard": {
+      "label": "Ms. Coral",
+      "key": "#FF00FF",
+      "references": ["public/assets/critters/lifeguard/lifeguard.webp"],
+      "raw": "art/source/portraits/lifeguard-sheet-raw.png"
+    },
+    "art-teacher": {
+      "label": "Ms. Rowan",
+      "key": "#00FF00",
+      "references": ["public/assets/critters/art-teacher/art-teacher.webp"],
+      "raw": "art/source/portraits/art-teacher-sheet-raw.png"
+    },
+    "coach": {
+      "label": "Coach Ash",
+      "key": "#FF00FF",
+      "references": ["public/assets/characters/coach/coach.webp"],
+      "raw": "art/source/portraits/coach-sheet-raw.png"
+    },
+    "buster": {
+      "label": "Buster",
+      "key": "#FF00FF",
+      "references": ["public/assets/characters/buster/buster.webp"],
+      "raw": "art/source/portraits/buster-sheet-raw.png"
+    },
+    "fern": {
+      "label": "Ranger Fern",
+      "key": "#FF00FF",
+      "layout": "rows3x2",
+      "references": ["public/assets/characters/fern/fern.webp"],
+      "raw": "art/source/portraits/fern-sheet-raw.png"
+    },
+    "rosie": {
+      "label": "Rosie",
+      "key": "#FF00FF",
+      "references": ["public/assets/characters/rosie/rosie.webp"],
+      "raw": "art/source/portraits/rosie-sheet-raw.png"
+    },
+    "pippin": {
+      "label": "Grocer Pippin",
+      "key": "#FF00FF",
+      "references": ["public/assets/characters/pippin/pippin.webp"],
+      "raw": "art/source/portraits/pippin-sheet-raw.png"
+    },
+    "penny": {
+      "label": "Scooper Penny",
+      "key": "#FF00FF",
+      "references": ["public/assets/characters/penny/penny.webp"],
+      "raw": "art/source/portraits/penny-sheet-raw.png"
+    }
+  },
+  "postProcessing": {
+    "key": "Per-character conflict-free chroma key (#00FF00 green for Ms. Rowan; #FF00FF magenta for the other 11 cast members), 26% fuzz with --holes and --despill none followed by 10px alpha-edge-only despill-edge.ts preserving warm-brown ink contours.",
+    "segmentation": "Minimum-opacity vertical valley detection into 5 panels (plus horizontal row split into 3+2 for wide-brimmed Ranger Fern), largest connected component extraction per panel, uniform chest-up bust framing (max aspect 1.48), uniform per-character scale into 200x200 bottom-anchored cells.",
+    "atlas": "10x6 grid (2000x1200) packed into public/assets/portraits/portraits-cast.json + alpha-WebP portraits-cast.webp (cwebp -q 96 -alpha_q 100 -sharp_yuv -m 4, 763 KB, PSNR 42.39 dB)."
+  },
+  "commands": [
+    "bun tools/art/build-portraits-wave-d.ts",
+    "cwebp -quiet -q 96 -alpha_q 100 -sharp_yuv -m 4 public/assets/portraits/portraits-cast.png -o public/assets/portraits/portraits-cast.webp"
+  ],
+  "review": [
+    "art/review/e21-portraits-bosses.jpg",
+    "art/review/e21-portraits-townsfolk.jpg",
+    "art/review/e21-portraits-medallions.jpg"
+  ]
+}

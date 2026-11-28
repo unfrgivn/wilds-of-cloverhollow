@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 260)
+Last updated: 2026-11-28 (Milestone 261)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4840,6 +4840,39 @@ trunks keep its two exits.
   E19B), and Boss Phase-2 shifts (`PHASE 2! ⚡`, `.battle-popup-peek`, pastel
   lavender `#ede0ff`, over the critter on `bossPhase2: false -> true`,
   Milestone 200 / Track E19B).
+- **Full-World Multi-Foe Formations & Bespoke Mini-Boss Phase-2 Signature
+  Checks** (Milestone 261 / Elevation Track E23, `src/core/battle-formations.ts`,
+  `src/core/boss-ai.ts`, `src/core/battle.ts`, `src/core/battle-view.ts`,
+  `src/core/sim.ts`, `src/main.ts`, `src/ui/battle.css`):
+  - `BIOME_FORMATIONS` expands from 8 to 25 thematic 2-to-3 critter formations
+    covering every remaining wild area (`park`, `hills`, `field`, `island`,
+    `summit`, `mist`, `enchanted`, and East Road `lane`, `crossing`,
+    `boardwalk`) while preserving the 8 original formations at indices `0..7`
+    and 100% single-foe backward compatibility (`resolveBiomeFormation` gates on
+    repeat visits, `partyCount >= 2`, and `calms >= 1`).
+  - Every mini-boss in `BOSS_PHASE2_PROFILES` defines a bespoke Phase-2
+    `signatureCheck` honoring `gentleCheckSpec` and `widenBattleCheck`:
+    Mr. Pip (`arcade-keeper` -> `whack`), Chef Mateo (`taco-chef` ->
+    `which-one` 3-cloche shell shuffle), Mr. Bell (`principal` -> `spin-snag`
+    hall-pass lasso snag), Grumpy Gull (`gull` -> `spin-snag` picnic snack
+    snag), Mrs. Flurry (`lodge-keeper` -> `lean` blizzard swirl flurry),
+    Ms. Coral (`lifeguard` -> 5-ball high-tide `catch` surf volley),
+    Ms. Rowan (`art-teacher` -> quick-dry painterly `trace`), Gym Pup
+    (`gym-pup`/`coach` -> 5-ball fastball `catch`), Starey Owl (`moon-owl` ->
+    3-blink `peekaboo`), and the Hooded Kid (`hooded-kid` -> sketchstorm
+    `trace`). `upgradeBossPhase2Check` handles all 11 check kinds (including
+    `spin-snag`) while preserving `kind` and `checkDraws` for legacy recorded
+    replays; `resolveBossPhase2Check(spec, bossId, useSignature, big)` activates
+    the bespoke `signatureCheck` automatically in Dream Memory Shrine Encore
+    rematches (`battle.encore !== undefined`), multi-foe boss formations without
+    a custom `signatureBurst`, and live campaign play (`StepOptions.bossSignatureChecks = true`
+    passed by `src/main.ts` when `!paused && !harnessStepping`), keeping all 77
+    recorded sims and 23 QA save packs bit-identical. All 11 battle check kinds
+    (`ring`, `charge`, `chain`, `catch`, `lean`, `trace`, `peekaboo`, `echo`,
+    `which-one`, `whack`, `spin-snag`) appear across the campaign and Encore
+    Shrine. In `src/ui/battle.css`, `:root:has(.encore-battle-banner:not([hidden]))
+    .battle-phase2-banner` stacks the Phase-2 callout cleanly beneath the
+    `★ DREAM ENCORE` ribbon with zero overlap.
 - **Battle Field Guide Peek** (Milestone 110, gamepad parity Milestone 114,
   multi-foe target/intent/Phase-2 & gamepad tip adaptation Milestone 232 /
   Track E19S, in-peek multi-foe flipper Milestone 234 / Track E19T,
@@ -6579,6 +6612,34 @@ trunks keep its two exits.
   Dismissing via its 44 px `×` button, clicking the backdrop, pressing Escape
   (which stops propagation so the journal stays open), switching tabs, or
   closing the journal closes the card.
+- **Journal Tactical Strategy Bestiary** (Milestone 261 / Elevation Track E23,
+  pure `src/core/bestiary.ts` re-exported from `src/core/index.ts`,
+  `src/ui/journal-bestiary.ts`, `src/ui/journal-bestiary.css`, wired through
+  `src/shell/journal-view-model.ts`, `src/ui/journal-shelves.ts`,
+  `src/ui/journal.ts`, and `src/ui/journal-nav.ts`): upgrades the 24-entry
+  Sticker Compendium into a full RPG field guide with zero visual drift on
+  existing `journal-sound` and `ui-gallery` baselines.
+  - **Uncalmed Mystery Silhouette Cards**: clicking/tapping or pressing
+    Enter/Space on any uncalmed `?` sticker slot (`bestiaryClue: true`) opens
+    `.journal-bestiary-overlay` directly to its spoiler-safe silhouette card
+    (`displayName: "???"`, distinct hand-inked wild/boss silhouette SVG, and
+    accurate `CRITTER_REGION_HINTS` `"WHERE TO LOOK"` clue with zero combat or
+    Milo spoilers).
+  - **Calmed Tactical Field Cards**: clicking the Stickers-page
+    `.journal-bestiary-banner` (shown once `calmedCount > 0`) or stepping to any
+    calmed entry displays its die-cut portrait, `Lv N · <chaosName>`, calm count
+    & revealed lands, primary **Feelings & Counters** pills (`Zoomy → Play`,
+    `Hungry → Snack`, `Grumpy → Soothe`, `Curious → Cast`, `Bored → Juggle`),
+    **Favorite Treats**, **Battle Check** style & tip (`CHECK_STYLE_LABELS`
+    across all 11 check kinds), **Battle Tell** (wind-up bubble cadence &
+    Rainbow Lasso tip or Old Friend habit), **Phase-2 Signature Tell** card for
+    mini-bosses (`BOSS_PHASE2_TIPS`), and wild **Formations** chips.
+  - Supports 4 filter pills (`All`, `Calmed`, `Mystery`, `Mini-Bosses`), full
+    keyboard (`Escape`, `ArrowLeft`/`ArrowRight`, `[`/`]`, scroll keys) and
+    gamepad navigation, focus restoration to the triggering sticker slot,
+    reduced-motion parity, `-webkit-touch-callout: none`, and `>= 44 CSS px`
+    touch targets under `:root[data-touch="on"]` (with keyboard legend hidden in
+    touch mode).
 - The STICKERS page continues below the album with a PRIZES shelf from
   `world.arcade.prizes`. Owned prizes use the prize atlas frame, die-cut rim,
   and name; unowned prizes are dashed `?` slots without names. The shelf is

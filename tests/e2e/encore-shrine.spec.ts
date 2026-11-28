@@ -117,6 +117,24 @@ async function playEncoreToVictory(page: Page): Promise<void> {
             await step(page, 2);
           }
         }
+      } else if (check.kind === "spin-snag") {
+        const spinKeys = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"];
+        for (let t = 0; t < 32; t += 1) {
+          const cur = (await readState(page)).battle?.check;
+          if (cur === null || cur === undefined || cur.kind !== "spin-snag") break;
+          if (cur.turns >= cur.spec.spinsNeeded) break;
+          const sector = cur.lastSector < 0 ? 0 : (cur.lastSector + 1) % 4;
+          const key = spinKeys[sector] ?? "ArrowUp";
+          await page.keyboard.down(key);
+          await step(page, 1);
+          await page.keyboard.up(key);
+        }
+        const snagCur = (await readState(page)).battle?.check;
+        if (snagCur !== null && snagCur !== undefined && snagCur.kind === "spin-snag") {
+          const wait = Math.max(0, snagCur.spec.targetTick - snagCur.snagTick - 1);
+          if (wait > 0) await step(page, wait);
+          await tapKey(page, "KeyZ");
+        }
       } else {
         await step(page, 12);
       }

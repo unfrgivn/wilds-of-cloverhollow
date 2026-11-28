@@ -1,4 +1,5 @@
 import {
+  buildBestiarySummary,
   carriedTreats,
   creditEntries,
   creditsSummary,
@@ -40,7 +41,10 @@ import { getCozyWeatherMode } from "../platform/weather-prefs";
 import type { AtlasFrame, AtlasImage } from "../ui/atlas";
 import { DEFAULT_ENDING_POSTCARD, type CreditsView } from "../ui/credits";
 import type { JournalInputMode, JournalView, JukeboxMeta } from "../ui/journal";
+import type { JournalBestiaryEntry, JournalBestiaryRenderView } from "../ui/journal-bestiary";
 import { buildJournalVitalsView } from "./vitals-flow";
+
+export type { JournalBestiaryEntry, JournalBestiaryRenderView as JournalBestiaryView };
 
 export type StickerPrizeArt = {
   stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
@@ -112,6 +116,21 @@ function buildBadgesView(world: World, state: State, art: JournalArt): JournalVi
   };
 }
 
+function buildBestiaryView(
+  world: World,
+  state: State,
+  art: JournalArt,
+): JournalBestiaryRenderView {
+  const summary = buildBestiarySummary(world, state);
+  return {
+    ...summary,
+    entries: summary.entries.map((entry) => ({
+      ...entry,
+      image: entry.calmed ? art.stickerArt(entry.critterId, entry.frame) : null,
+    })),
+  };
+}
+
 function buildJournalMembers(world: World, state: State): NonNullable<JournalView["members"]> {
   const faeLevel = levelForXp(world.levels, state.xp);
   return [
@@ -178,6 +197,7 @@ export function buildJournalView(
             fieldNote: owned
               ? critterFieldNote(world, state, sticker.id, getCozyWeatherMode())
               : null,
+            bestiaryClue: !owned,
           };
         })
       : [],
@@ -233,6 +253,7 @@ export function buildJournalView(
     gems: open ? starGemsFound(world, state) : undefined,
     starGems: open ? journalStarGems(world, state) : undefined,
     badges: open ? buildBadgesView(world, state, art) : undefined,
+    bestiary: open ? buildBestiaryView(world, state, art) : undefined,
     valleyComplete: open ? valleyCompletion(journalProgress(world, state)).complete : false,
     muted: params.muted,
     level: params.level,

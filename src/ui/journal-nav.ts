@@ -181,6 +181,7 @@ export function createJournalNavController(host: JournalNavHost): {
       ),
       ...host.stickersPage.querySelectorAll<HTMLElement>(
         ".journal-slot.is-inspectable, " +
+          "button.journal-bestiary-banner:not([hidden]), " +
           "button.journal-ribbons-banner:not([hidden]), " +
           "button.journal-pins-banner:not([hidden])",
       ),

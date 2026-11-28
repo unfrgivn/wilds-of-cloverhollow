@@ -4,21 +4,25 @@ import {
   coinMarkup, cookieMarkup, gemMarkup, ticketMarkup,
 } from "./icons";
 import { type JournalBadgesRenderView } from "./journal-badges";
+import { createJournalBestiary, type JournalBestiaryRenderView } from "./journal-bestiary";
 import {
   createJournalCampSection,
   type JournalCampHandlers,
   type JournalVitalsView,
 } from "./journal-camp";
 import {
-  createJournalFieldOverlays, type JournalFieldNoteFish, type JournalFieldNoteSticker,
+  createJournalFieldOverlays, type JournalFieldNoteFish,
 } from "./journal-field-note";
 import { createJournalMapPage, type JournalMapView } from "./journal-map";
 import { createJournalNavController, cycleIndex, type JournalNavDirection } from "./journal-nav";
 import {
+  activateOverlayButton, scrollOverlayContainer, stepOverlayFocus,
+} from "./journal-overlay-nav";
+import {
   createJournalOptionsPage, makeJournalButton, makeSliderButton, syncSlider, wireSlider,
   type JournalOptionsHandlers, type JournalOptionsView,
 } from "./journal-options";
-import { createJournalShelves } from "./journal-shelves";
+import { createJournalShelves, type JournalShelfSticker } from "./journal-shelves";
 import type { MinigameRecords } from "../platform/minigame-records";
 import type {
   AtlasFilter, CarriedTreat, JournalKeepsake, StarGemEntry,
@@ -33,7 +37,7 @@ export {
 } from "./journal-options";
 
 export type JournalPage = "notes" | "map" | "options";
-export type JournalSticker = JournalFieldNoteSticker;
+export type JournalSticker = JournalShelfSticker;
 export type JournalPrize = JournalSticker;
 export type JournalFishEntry = JournalFieldNoteFish;
 export type { JournalVitalsView };
@@ -55,6 +59,7 @@ export type JournalView = JournalOptionsView & JournalMapView & {
   gems?: { found: number; total: number };
   starGems?: StarGemEntry[];
   badges?: JournalBadgesRenderView;
+  bestiary?: JournalBestiaryRenderView;
   members: {
     id: string;
     name: string;
@@ -179,9 +184,18 @@ export function createJournal(root: HTMLElement): JournalControl {
     sliderSteppers,
     onMirrorAudioLevel: (next) => syncSlider(volume.button, volume.value, next),
   });
+  const bestiary = createJournalBestiary({
+    onBeforeOpen: () => fieldOverlays.closeAll(),
+    onVisibilityChange: (open) => onOverlayChange(open || fieldOverlays.hasOpen()),
+    onStep: () => onOverlayStep(),
+    onFilterChange: () => onOverlayStep(),
+  });
   const fieldOverlays = createJournalFieldOverlays({
     focusRoot: book,
-    onVisibilityChange: (open) => onOverlayChange(open),
+    onVisibilityChange: (open) => {
+      if (open) bestiary.clear();
+      onOverlayChange(open || bestiary.isOpen());
+    },
     onStep: () => onOverlayStep(),
     onWeatherSelect: (mode) => onWeatherSelect(mode),
     onSelectTrack: optionsPage.selectTrack, onResetTrack: optionsPage.resetJukebox,
@@ -192,12 +206,28 @@ export function createJournal(root: HTMLElement): JournalControl {
   });
   const shelves = createJournalShelves({
     ticketsPill: supply("tickets", "Tickets"),
-    onInspectSticker: (id) => fieldOverlays.inspect({ kind: "sticker", id }, latestView),
-    onInspectPrize: (prize) => fieldOverlays.openPrize(prize, latestView),
-    onInspectFish: (id) => fieldOverlays.inspect({ kind: "fish", id }, latestView),
-    onInspectKeepsake: (id) => fieldOverlays.inspect({ kind: "keepsake", id }, latestView),
+    onInspectSticker: (id) => {
+      bestiary.clear();
+      fieldOverlays.inspect({ kind: "sticker", id }, latestView);
+    },
+    onInspectUnknownSticker: (id) => {
+      const target = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      bestiary.open(latestView?.bestiary, id, target);
+    },
+    onInspectPrize: (prize) => { bestiary.clear(); fieldOverlays.openPrize(prize, latestView); },
+    onInspectFish: (id) => {
+      bestiary.clear();
+      fieldOverlays.inspect({ kind: "fish", id }, latestView);
+    },
+    onInspectKeepsake: (id) => {
+      bestiary.clear();
+      fieldOverlays.inspect({ kind: "keepsake", id }, latestView);
+    },
   });
-  const mapPage = createJournalMapPage(() => fieldOverlays.openTreasures(latestView), {
+  const mapPage = createJournalMapPage(() => {
+    bestiary.clear();
+    fieldOverlays.openTreasures(latestView);
+  }, {
     onSelectLand: (landId) => onMapSelect(landId !== null),
     onFilterChange: (filter) => onMapFilter(filter),
   });
@@ -214,6 +244,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     label, close, notesPage, shelves.root, mapPage.root, optionsPage.root, tabs,
     fieldOverlays.fieldBackdrop, fieldOverlays.treasuresBackdrop,
     fieldOverlays.gemsOverlay, fieldOverlays.ribbonsOverlay, fieldOverlays.pinsOverlay,
+    bestiary.overlay,
   );
   root.append(book);
 
@@ -221,6 +252,7 @@ export function createJournal(root: HTMLElement): JournalControl {
   let wasVisible = false;
 
   const applyPage = (next: JournalPage, notify: boolean): void => {
+    bestiary.clear();
     fieldOverlays.closeAll();
     const changed = page !== next;
     if (!changed && book.getAttribute("data-journal-page") === next) return;
@@ -243,6 +275,7 @@ export function createJournal(root: HTMLElement): JournalControl {
   mapTab.addEventListener("click", () => setPage("map"));
   optionsTab.addEventListener("click", () => setPage("options"));
 
+  const hasOpenOverlay = (): boolean => bestiary.isOpen() || fieldOverlays.hasOpen();
   const nav = createJournalNavController({
     book, notesPage, stickersPage: shelves.root,
     optionsPage: optionsPage.root,
@@ -250,13 +283,14 @@ export function createJournal(root: HTMLElement): JournalControl {
     playPage: optionsPage.playPage,
     jukebox: optionsPage.jukebox,
     mapRoot: mapPage.root, sliderSteppers, getPage: () => page, setPage,
-    hasOpenOverlay: () => fieldOverlays.hasOpen(),
-    handleOverlayKeydown: (event) => fieldOverlays.handleKeydown(event),
+    hasOpenOverlay,
+    handleOverlayKeydown: (event) =>
+      bestiary.handleKeydown(event) || fieldOverlays.handleKeydown(event),
     stepMapLandFocus: (delta) => mapPage.stepLandFocus(delta),
     stepTrack: (delta) => optionsPage.stepTrack(delta),
     togglePins: () => {
       if (fieldOverlays.isPinsOpen()) { fieldOverlays.closePins(); return true; }
-      if (fieldOverlays.hasOpen() || latestView?.badges === undefined) return false;
+      if (hasOpenOverlay() || latestView?.badges === undefined) return false;
       fieldOverlays.openPins(latestView);
       return true;
     },
@@ -265,7 +299,10 @@ export function createJournal(root: HTMLElement): JournalControl {
   applyPage("notes", false);
 
   close.addEventListener("click", () => onClose());
-  gems.root.addEventListener("click", () => fieldOverlays.openGems(latestView, gems.root));
+  gems.root.addEventListener("click", () => {
+    bestiary.clear();
+    fieldOverlays.openGems(latestView, gems.root);
+  });
   audio.addEventListener("click", () => optionsPage.toggleAudio());
   sliderSteppers.set(
     volume.button,
@@ -277,13 +314,29 @@ export function createJournal(root: HTMLElement): JournalControl {
     scrollActivePage: nav.scrollActivePage,
     navigateFocus: nav.navigateFocus,
     activateFocused: nav.activateFocused,
-    hasOpenOverlay: fieldOverlays.hasOpen,
-    dismissOverlay: fieldOverlays.dismiss,
-    stepOverlay: fieldOverlays.stepFieldNote,
-    navigateOverlay: fieldOverlays.navigateOverlay,
-    activateOverlay: fieldOverlays.activateOverlay,
-    scrollOverlay: fieldOverlays.scrollOverlay,
-    openPins: () => fieldOverlays.openPins(latestView),
+    hasOpenOverlay,
+    dismissOverlay: () => {
+      if (bestiary.isOpen()) { bestiary.close(); return true; }
+      return fieldOverlays.dismiss();
+    },
+    stepOverlay: (delta) =>
+      bestiary.isOpen() ? bestiary.stepEntry(delta) : fieldOverlays.stepFieldNote(delta),
+    navigateOverlay: (dir) => {
+      if (bestiary.isOpen()) {
+        if (dir === "left" || dir === "right") return bestiary.stepEntry(dir === "right" ? 1 : -1);
+        return stepOverlayFocus(bestiary.overlay, dir);
+      }
+      return fieldOverlays.navigateOverlay(dir);
+    },
+    activateOverlay: () =>
+      bestiary.isOpen()
+        ? activateOverlayButton(bestiary.overlay)
+        : fieldOverlays.activateOverlay(),
+    scrollOverlay: (dy) =>
+      bestiary.isOpen()
+        ? scrollOverlayContainer(bestiary.overlay, dy)
+        : fieldOverlays.scrollOverlay(dy),
+    openPins: () => { bestiary.clear(); fieldOverlays.openPins(latestView); },
     onPageChange: (cb) => { onPageChange = cb; },
     onMapSelect: (cb) => { onMapSelect = cb; },
     onMapFilter: (cb) => { onMapFilter = cb; },
@@ -303,6 +356,7 @@ export function createJournal(root: HTMLElement): JournalControl {
       latestView = view;
       book.hidden = !view.visible;
       if (!view.visible && wasVisible) {
+        bestiary.clear();
         fieldOverlays.closeAll();
         applyPage("notes", false);
         mapPage.resetSelection();
@@ -373,7 +427,11 @@ export function createJournal(root: HTMLElement): JournalControl {
       });
 
       const shelvesResult = shelves.render(view);
-      fieldOverlays.syncAll(view, shelvesResult.lastAnchor);
+      bestiary.sync(view.bestiary, shelvesResult.lastAnchor);
+      fieldOverlays.syncAll(
+        view,
+        bestiary.banner.isConnected ? bestiary.banner : shelvesResult.lastAnchor,
+      );
       mapPage.render(view, {
         fishOwned: shelvesResult.fishOwned,
         fishTotal: shelvesResult.fishTotal,

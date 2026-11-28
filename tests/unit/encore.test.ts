@@ -119,6 +119,20 @@ function playCheckToGrade(state: State, gentleTiming = false): State {
         next = advance(next, press({ move }), 1, gentleTiming);
         next = advance(next, none, 1, gentleTiming);
       }
+    } else if (check.kind === "spin-snag") {
+      if (check.turns < check.spec.spinsNeeded) {
+        const sector = check.lastSector < 0 ? 0 : (check.lastSector + 1) % 4;
+        const dirs = [
+          { x: 0, y: -1 },
+          { x: 1, y: 0 },
+          { x: 0, y: 1 },
+          { x: -1, y: 0 },
+        ];
+        next = advance(next, press({ move: dirs[sector] ?? { x: 0, y: -1 } }), 1, gentleTiming);
+      } else {
+        const hit = check.snagTick + 1 === check.spec.targetTick && !next.previousInput.confirm;
+        next = advance(next, hit ? press({ confirm: true }) : none, 1, gentleTiming);
+      }
     } else {
       next = advance(next, none, 1, gentleTiming);
     }

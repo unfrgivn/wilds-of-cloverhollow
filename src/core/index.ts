@@ -5,6 +5,7 @@ export * from "./rest";
 export * from "./surfaces";
 export * from "./battle";
 export * from "./battle-formations";
+export * from "./bestiary";
 export * from "./boss-ai";
 export * from "./combos";
 export * from "./sim";

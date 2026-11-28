@@ -60,6 +60,7 @@ export type StepOptions = {
   textSpeed?: TextSpeed;
   cutscenes?: boolean;
   weatherMode?: CozyWeatherMode;
+  bossSignatureChecks?: boolean;
 };
 
 // A line tagged `travel: <area>.<spawn>` sends Fae there when the
@@ -410,6 +411,7 @@ function stepTick(
   gentleTiming: boolean,
   textSpeed: TextSpeed | undefined,
   weatherMode: CozyWeatherMode,
+  bossSignatureChecks: boolean,
 ): { state: State; events: Event[] } {
   if (state.finale === "credits")
     return {
@@ -426,7 +428,9 @@ function stepTick(
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
   if (state.battle !== null)
     return {
-      state: stepBattle(world, state, input, gentleTiming, textSpeed, weatherMode),
+      state: stepBattle(
+        world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
+      ),
       events: [],
     };
   if (state.arcade !== null) {
@@ -749,6 +753,7 @@ export function step(
     options?.gentleTiming === true,
     options?.textSpeed,
     weatherMode,
+    options?.bossSignatureChecks === true,
   );
   const synced = syncParty(world, result.state);
   const joined = options?.textSpeed === "instant" && synced.dialogue !== null

@@ -1,0 +1,837 @@
+.journal-bestiary-overlay[hidden],
+.journal-bestiary-banner[hidden] {
+  display: none;
+}
+
+.journal-bestiary-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin: 12px 0 4px;
+  padding: 7px 11px;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf4 0%, #e4f2de 100%);
+  box-shadow:
+    inset 0 0 0 2px #fffdf7,
+    0 2px 0 #47321f33;
+  color: var(--sticker-ink);
+  font-family: var(--sticker-font);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.journal-bestiary-banner-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.journal-bestiary-banner-emblem {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.journal-bestiary-banner-label {
+  min-width: 0;
+  color: var(--sticker-ink);
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.journal-bestiary-banner-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.journal-bestiary-banner-count {
+  padding: 2px 8px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #f9ebc0;
+  color: var(--sticker-ink);
+  font-size: 10.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.journal-bestiary-banner-cta {
+  padding: 2px 9px;
+  border: 1.5px dashed var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--sticker-ink);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.journal-bestiary-overlay {
+  position: absolute;
+  inset: 8px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgb(71 50 31 / 0.4);
+}
+
+.journal-bestiary-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: min(796px, calc(100% - 6px));
+  height: calc(100% - 4px);
+  max-height: calc(100% - 4px);
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 6px 10px 6px;
+  border: 5px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fbf6e9 0%, #f5edd6 100%);
+  box-shadow: var(--sticker-shadow);
+  color: var(--sticker-ink);
+  font-family: var(--sticker-font);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: bestiary-pop 160ms cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.journal-bestiary-card:focus,
+.journal-bestiary-card:focus-visible {
+  outline: 2px solid var(--sticker-ink);
+}
+
+@keyframes bestiary-pop {
+  from {
+    transform: translateY(5px) scale(0.97);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.journal-bestiary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.journal-bestiary-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.journal-bestiary-emblem {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.journal-bestiary-title {
+  margin: 0;
+  color: var(--sticker-ink);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.journal-bestiary-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #f9ebc0;
+  color: var(--sticker-ink);
+  font-size: 10.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.journal-bestiary-close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border: 3.5px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 50%;
+  background: var(--sticker-paper);
+  color: var(--sticker-ink);
+  cursor: pointer;
+  font: 700 20px/1 var(--sticker-font);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.journal-bestiary-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.journal-bestiary-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 2px 9px;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--sticker-ink);
+  font: 800 10.5px/1.2 var(--sticker-font);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+
+.journal-bestiary-filter.is-active {
+  background: #f6cf4f;
+  box-shadow: inset 0 0 0 1.5px #fffaf0;
+}
+
+.journal-bestiary-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(170px, 210px) minmax(0, 1fr);
+  gap: 8px;
+  overflow: hidden;
+}
+
+.journal-bestiary-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 4px 4px 6px;
+  box-sizing: border-box;
+  border: 2px dashed #47321f55;
+  border-radius: 14px;
+  background: #f2e8d2;
+  scrollbar-width: thin;
+  scrollbar-color: #8f704e #f2e8d2;
+}
+
+.journal-bestiary-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  border: 1.5px solid #47321f44;
+  border-radius: 10px;
+  background: #fffaf2;
+  color: var(--sticker-ink);
+  font: 800 11.5px/1.2 var(--sticker-font);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+
+.journal-bestiary-item[data-calmed="false"] {
+  border-style: dashed;
+  background: #f6efe0;
+  color: #5b432b;
+}
+
+.journal-bestiary-item.is-active {
+  border-style: solid;
+  border-width: 2px;
+  border-color: var(--sticker-ink);
+  background: #ffe8a3;
+  box-shadow: 0 1.5px 0 #47321f33;
+  color: var(--sticker-ink);
+}
+
+.journal-bestiary-badge {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 50%;
+  background: #e5f4df;
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.journal-bestiary-item[data-category="boss"][data-calmed="true"] .journal-bestiary-badge {
+  background: #ead9fb;
+}
+
+.journal-bestiary-item[data-calmed="false"] .journal-bestiary-badge {
+  border-style: dashed;
+  background: #efe5cf;
+}
+
+.journal-bestiary-item-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journal-bestiary-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 6px 9px;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 14px;
+  background: #fffaf2;
+  box-shadow: inset 0 0 0 2px #fffdf8;
+  scrollbar-width: thin;
+  scrollbar-color: #8f704e #f2e8d2;
+}
+
+.journal-bestiary-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.journal-bestiary-medallion {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffdf8 0%, #f5e9cb 100%);
+  box-shadow: 0 2px 0 #47321f22;
+  overflow: hidden;
+}
+
+.journal-bestiary-medallion.is-silhouette {
+  border-style: dashed;
+  background: radial-gradient(circle at 35% 30%, #f8f1e0 0%, #e7d9bc 100%);
+}
+
+.journal-bestiary-silhouette-svg {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+.journal-bestiary-portrait {
+  --cut: 2px;
+  --cut-ink: 1px;
+  width: 44px;
+  height: 44px;
+  background-repeat: no-repeat;
+}
+
+.journal-bestiary-detail-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+.journal-bestiary-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.journal-bestiary-name {
+  margin: 0;
+  color: var(--sticker-ink);
+  font-size: 14.5px;
+  font-weight: 900;
+  line-height: 1.12;
+}
+
+.journal-bestiary-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.journal-bestiary-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 8px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #e4f2de;
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.journal-bestiary-pill.is-boss {
+  background: #ead9fb;
+}
+
+.journal-bestiary-pill.is-mystery {
+  border-style: dashed;
+  background: #f2e8d2;
+}
+
+.journal-bestiary-pill.is-old-friend {
+  background: #ffe68a;
+}
+
+.journal-bestiary-sub {
+  color: #5b432b;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.journal-bestiary-meta {
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.journal-bestiary-tactics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+}
+
+.journal-bestiary-callouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.journal-bestiary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.journal-bestiary-section-label {
+  color: #5b432b;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  line-height: 1.15;
+}
+
+.journal-bestiary-feelings,
+.journal-bestiary-treats,
+.journal-bestiary-formation-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.journal-bestiary-feeling-pill,
+.journal-bestiary-treat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1.5px 6px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fbf6e9;
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.journal-bestiary-treat-pill {
+  background: #fdecf0;
+}
+
+.journal-bestiary-icon {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.journal-bestiary-hint-box,
+.journal-bestiary-check,
+.journal-bestiary-windup,
+.journal-bestiary-phase2 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 7px;
+  border: 1.5px solid #47321f55;
+  border-radius: 10px;
+  background: #fbf5e4;
+}
+
+.journal-bestiary-hint-box {
+  padding: 7px 10px;
+  border-style: dashed;
+  border-color: var(--sticker-ink);
+  background: #f9efc8;
+}
+
+.journal-bestiary-hint-text {
+  margin: 0;
+  color: var(--sticker-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.journal-bestiary-mystery-note,
+.journal-bestiary-empty {
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #f5eedc;
+  color: #5b432b;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.journal-bestiary-callout-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.journal-bestiary-check-badge {
+  padding: 0.5px 6px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #dceef7;
+  color: var(--sticker-ink);
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.journal-bestiary-callout-text {
+  margin: 0;
+  color: var(--sticker-ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.22;
+}
+
+.journal-bestiary-phase2 {
+  border: 2px solid #532e6e;
+  background: linear-gradient(180deg, #faf3ff 0%, #f1e3fc 100%);
+}
+
+.journal-bestiary-phase2-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #532e6e;
+  color: #fffdf7;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.journal-bestiary-phase2-check {
+  padding: 0.5px 6px;
+  border: 1.5px solid #532e6e;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #3f2157;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.journal-bestiary-formations {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.journal-bestiary-formation-chip {
+  padding: 2px 8px;
+  border: 1.5px dashed var(--sticker-ink);
+  border-radius: 999px;
+  background: #edf5e4;
+  color: var(--sticker-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.journal-bestiary-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.journal-bestiary-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.journal-bestiary-nav {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 30px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--sticker-ink);
+  font: 900 17px/1 var(--sticker-font);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+
+.journal-bestiary-nav:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.journal-bestiary-counter {
+  color: var(--sticker-ink);
+  font-size: 11.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.journal-bestiary-keys {
+  color: #5b432b;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.journal-bestiary-banner:focus-visible,
+.journal-bestiary-close:focus-visible,
+.journal-bestiary-filter:focus-visible,
+.journal-bestiary-item:focus-visible,
+.journal-bestiary-nav:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-bestiary-banner:hover {
+    background: #eef7e8;
+    transform: translateY(-1px);
+  }
+  .journal-bestiary-close:hover {
+    background: #fff9e6;
+    transform: scale(1.05);
+  }
+  .journal-bestiary-filter:hover:not(.is-active),
+  .journal-bestiary-nav:hover:not(:disabled) {
+    background: #fff3cb;
+    transform: translateY(-1px);
+  }
+  .journal-bestiary-item:hover:not(.is-active) {
+    background: #fff5d6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-bestiary-card {
+    animation: none;
+  }
+  .journal-bestiary-banner,
+  .journal-bestiary-close,
+  .journal-bestiary-filter,
+  .journal-bestiary-item,
+  .journal-bestiary-nav {
+    transition: none;
+  }
+  .journal-bestiary-banner:hover,
+  .journal-bestiary-close:hover,
+  .journal-bestiary-filter:hover,
+  .journal-bestiary-nav:hover {
+    transform: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .journal-bestiary-card {
+  animation: none;
+}
+
+:root[data-reduced-motion="on"] .journal-bestiary-banner,
+:root[data-reduced-motion="on"] .journal-bestiary-close,
+:root[data-reduced-motion="on"] .journal-bestiary-filter,
+:root[data-reduced-motion="on"] .journal-bestiary-item,
+:root[data-reduced-motion="on"] .journal-bestiary-nav {
+  transition: none;
+}
+
+:root[data-reduced-motion="on"] .journal-bestiary-banner:hover,
+:root[data-reduced-motion="on"] .journal-bestiary-close:hover,
+:root[data-reduced-motion="on"] .journal-bestiary-filter:hover,
+:root[data-reduced-motion="on"] .journal-bestiary-nav:hover {
+  transform: none;
+}
+
+@media (max-width: 680px) {
+  .journal-bestiary-body {
+    grid-template-columns: minmax(140px, 165px) minmax(0, 1fr);
+  }
+  .journal-bestiary-keys {
+    display: none;
+  }
+}
+
+@media (max-height: 500px) {
+  .journal-bestiary-card {
+    gap: 4px;
+    padding: 5px 8px;
+  }
+  .journal-bestiary-title {
+    font-size: 13.5px;
+  }
+  .journal-bestiary-count {
+    padding: 1px 8px;
+    font-size: 10px;
+  }
+  .journal-bestiary-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .journal-bestiary-filter {
+    min-height: 28px;
+    padding: 2px 9px;
+    font-size: 10.5px;
+  }
+  .journal-bestiary-body {
+    grid-template-columns: minmax(150px, 185px) minmax(0, 1fr);
+    gap: 6px;
+  }
+  .journal-bestiary-detail {
+    gap: 5px;
+    padding: 6px 8px;
+  }
+  .journal-bestiary-medallion {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+  .journal-bestiary-silhouette-svg,
+  .journal-bestiary-portrait {
+    width: 38px;
+    height: 38px;
+  }
+  .journal-bestiary-tactics-grid,
+  .journal-bestiary-callouts {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .journal-bestiary-name {
+    font-size: 13.5px;
+  }
+  .journal-bestiary-keys {
+    font-size: 9.5px;
+  }
+}
+
+:root[data-touch="on"] .journal-bestiary-banner,
+:root[data-touch="on"] .journal-bestiary-close,
+:root[data-touch="on"] .journal-bestiary-filter,
+:root[data-touch="on"] .journal-bestiary-item,
+:root[data-touch="on"] .journal-bestiary-nav {
+  min-height: 44px;
+}
+
+:root[data-touch="on"] .journal-bestiary-close,
+:root[data-touch="on"] .journal-bestiary-nav {
+  min-width: 44px;
+}
+
+:root[data-touch="on"] .journal-bestiary-close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}
+
+:root[data-touch="on"] .journal-bestiary-nav {
+  font-size: 24px;
+}
+
+:root[data-touch="on"] .journal-bestiary-keys {
+  display: none;
+}

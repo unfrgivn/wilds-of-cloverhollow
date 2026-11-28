@@ -1,9 +1,12 @@
 import {
+  BOSS_PHASE2_PROFILES,
+  allFormations,
   battleCommands,
   battleView,
   blankInput,
   createState,
   stableHash,
+  startBattle,
   step,
   whichOneTargetSlot,
   type ActionFrame,
@@ -95,6 +98,28 @@ function solveCheckFrame(check: CheckState, prev: ActionFrame): ActionFrame {
     }
     const onTarget = check.snagTick + 1 === check.spec.targetTick;
     return { ...blankInput(), confirm: onTarget && !prev.confirm };
+  }
+  if (check.kind === "trace") {
+    const target = check.path.points[check.checkpoint] ?? check.brush;
+    return { ...blankInput(), pointer: { x: Math.round(target.x), y: Math.round(target.y) } };
+  }
+  if (check.kind === "peekaboo") {
+    const tick = check.tick + 1;
+    const unsafe = check.spec.peeks.some((peek) => tick >= peek.start - 2 && tick < peek.end);
+    return { ...blankInput(), confirm: !unsafe };
+  }
+  if (check.kind === "echo") {
+    const stride = check.spec.demoTicks + check.spec.gapTicks;
+    const demoEnd = check.spec.notes * stride;
+    if (check.tick < demoEnd || prev.move.x !== 0 || prev.move.y !== 0) return blankInput();
+    const note = check.sequence[check.entered] ?? 0;
+    const dirs = [
+      { x: 0, y: -1 },
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      { x: -1, y: 0 },
+    ];
+    return { ...blankInput(), move: dirs[note] ?? { x: 0, y: -1 } };
   }
   return blankInput();
 }
@@ -199,7 +224,16 @@ function playFormationOnce(world: World, plan: FormationPlan): FormationSimResul
       (sum, [species, count]) => sum + (count - (startCalms[species] ?? 0)),
       0,
     );
-    const expectedFoes = plan.id === "bay-trio" ? 3 : 2;
+    const formationDef =
+      typeof formationIds === "string"
+        ? allFormations().find((item) => item.id === formationIds)
+        : undefined;
+    const expectedFoes =
+      formationDef !== undefined
+        ? formationDef.critterIds.length
+        : Array.isArray(formationIds)
+          ? formationIds.length
+          : 2;
     if (totalCalmDelta < expectedFoes) {
       throw new Error(`${plan.id}: expected ${expectedFoes} foes calmed, got ${totalCalmDelta}`);
     }
@@ -284,7 +318,78 @@ export function runE7FormationSim(): FormationSimResult[] {
         `${res.comboLanded !== null ? ` [${res.comboLanded}]` : ""}`,
     );
   }
+
+  runE23FormationAndBossAudit(world, bayDuo);
   return results;
+}
+
+function runE23FormationAndBossAudit(world: World, baseFixture: Fixture): void {
+  const formations = allFormations();
+  if (formations.length < 25) {
+    throw new Error(`e23-sim: expected >= 25 biome formations, found ${formations.length}`);
+  }
+  const e23SampleIds = ["park-trio", "hills-trio", "mist-pair", "lane-trio"];
+  for (const id of e23SampleIds) {
+    const first = playFormationOnce(world, {
+      id,
+      fixture: { ...baseFixture, battleFormation: id },
+    });
+    const second = playFormationOnce(world, {
+      id,
+      fixture: { ...baseFixture, battleFormation: id },
+    });
+    if (first.hash !== second.hash) {
+      throw new Error(`e23-sim ${id}: non-deterministic hash (${first.hash} !== ${second.hash})`);
+    }
+  }
+  const bossIds = [
+    "gull", "arcade-keeper", "taco-chef", "principal", "lodge-keeper",
+    "lifeguard", "art-teacher", "gym-pup", "moon-owl", "hooded-kid",
+  ];
+  const baseState = createState(world, { ...baseFixture, battleFormation: undefined });
+  for (const bossId of bossIds) {
+    const critter = world.critters[bossId];
+    const expectedKind = BOSS_PHASE2_PROFILES[bossId]?.signatureCheck?.kind;
+    if (critter === undefined || expectedKind === undefined) {
+      throw new Error(`e23-sim: missing boss or Phase-2 signatureCheck for ${bossId}`);
+    }
+    const halfCalm = Math.ceil(critter.calmMax * 0.5);
+    const battle = startBattle(world, baseState, critter, undefined, baseState.player, "instant");
+    const burstState: State = {
+      ...baseState,
+      battle: { ...battle, phase: "burst", calm: halfCalm, revealed: battle.message.length },
+    };
+    const afterBurst = step(
+      world,
+      burstState,
+      { ...blankInput(), confirm: true },
+      { textSpeed: "instant", bossSignatureChecks: true },
+    ).state;
+    const check = afterBurst.battle?.check;
+    if (check === null || check === undefined || check.kind !== expectedKind) {
+      throw new Error(
+        `e23-sim ${bossId}: expected Phase-2 ${expectedKind}, got ${check?.kind ?? "none"}`,
+      );
+    }
+    let cleared = afterBurst;
+    for (let t = 0; t < 400 && cleared.battle?.phase === "check"; t += 1) {
+      const frame = solveCheckFrame(cleared.battle.check!, cleared.previousInput);
+      cleared = step(world, cleared, frame, {
+        textSpeed: "instant",
+        bossSignatureChecks: true,
+      }).state;
+    }
+    if (cleared.battle?.phase !== "burstResult" || cleared.battle.lastGrade !== "great") {
+      throw new Error(
+        `e23-sim ${bossId}: Phase-2 ${expectedKind} did not clear GREAT ` +
+          `(phase=${cleared.battle?.phase}, grade=${cleared.battle?.lastGrade})`,
+      );
+    }
+  }
+  console.log(
+    `e23-sim: ${formations.length} formations verified (${e23SampleIds.join(", ")} cleared), ` +
+      `${bossIds.length} mini-boss Phase-2 signature checks cleared GREAT`,
+  );
 }
 
 if (import.meta.main) {

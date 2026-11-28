@@ -669,25 +669,31 @@ function makeBattleState(
   level: number,
   seed: number,
   snacks: number,
+  baseCache?: Map<string, State>,
 ): { state: State; partyLen: number } {
   const critter = world.critters[critterId];
   if (critter === undefined) throw new Error(`Unknown critter ${critterId}`);
   const xp = world.levels.thresholds[Math.max(0, level - 1)] ?? 0;
   const party = partyForLevel(level);
-  const base = createState(
-    world,
-    {
-      area: "plaza",
-      spawn: "fountain",
-      seed,
-      party,
-      variables: {
-        ...(level >= 3 ? { sue_joined: true } : {}),
-        ...(level >= 5 ? { jordan_joined: true } : {}),
+  const key = `${party.length}:${seed}`;
+  const cached = baseCache?.get(key);
+  const base =
+    cached ??
+    createState(
+      world,
+      {
+        area: "plaza",
+        spawn: "fountain",
+        seed,
+        party,
+        variables: {
+          ...(level >= 3 ? { sue_joined: true } : {}),
+          ...(level >= 5 ? { jordan_joined: true } : {}),
+        },
       },
-    },
-    seed,
-  );
+      seed,
+    );
+  if (cached === undefined) baseCache?.set(key, base);
   const prepared: State = {
     ...base,
     xp,
@@ -722,6 +728,7 @@ function summarizeRuns(runs: { won: boolean; turns: number }[]): {
 export function auditBattleEnvelopes(world: World): BattleBalanceReport {
   const errors: string[] = [];
   const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
+  const baseCache = new Map<string, State>();
   const encounters: EncounterEnvelope[] = [];
 
   for (const [id, critter] of Object.entries(world.critters)) {
@@ -732,11 +739,11 @@ export function auditBattleEnvelopes(world: World): BattleBalanceReport {
           ? "mini-boss"
           : "critter";
     const stdRuns = seeds.map((seed) => {
-      const { state, partyLen } = makeBattleState(world, id, critter.level, seed, 2);
+      const { state, partyLen } = makeBattleState(world, id, critter.level, seed, 2, baseCache);
       return playBattleReal(world, state, partyLen, false, seed, false, true);
     });
     const genRuns = seeds.map((seed) => {
-      const { state, partyLen } = makeBattleState(world, id, critter.level, seed, 2);
+      const { state, partyLen } = makeBattleState(world, id, critter.level, seed, 2, baseCache);
       return playBattleReal(world, state, partyLen, true, seed, false, true);
     });
     const std = summarizeRuns(stdRuns);
@@ -770,26 +777,33 @@ export function auditBattleEnvelopes(world: World): BattleBalanceReport {
   }
 
   const formations: EncounterEnvelope[] = [];
+  const formationParty = ["maddie", "sue", "jordan"];
+  const formationBases = new Map<number, State>(
+    seeds.slice(0, 6).map((seed) => [
+      seed,
+      createState(
+        world,
+        {
+          area: "plaza",
+          spawn: "fountain",
+          seed,
+          party: formationParty,
+          variables: { sue_joined: true, jordan_joined: true },
+        },
+        seed,
+      ),
+    ]),
+  );
   for (const form of BIOME_FORMATIONS) {
     const avgLevel = Math.round(
       form.critterIds.reduce((sum, cid) => sum + (world.critters[cid]?.level ?? 5), 0) /
         form.critterIds.length,
     );
     const xp = world.levels.thresholds[Math.max(0, avgLevel - 1)] ?? 0;
-    const party = ["maddie", "sue", "jordan"];
     const runMode = (gentle: boolean) =>
       seeds.slice(0, 6).map((seed) => {
-        const base = createState(
-          world,
-          {
-            area: "plaza",
-            spawn: "fountain",
-            seed,
-            party,
-            variables: { sue_joined: true, jordan_joined: true },
-          },
-          seed,
-        );
+        const base = formationBases.get(seed);
+        if (base === undefined) throw new Error(`Missing cached formation base for seed ${seed}`);
         const prepared: State = {
           ...base,
           xp,
@@ -800,7 +814,7 @@ export function auditBattleEnvelopes(world: World): BattleBalanceReport {
         return playBattleReal(
           world,
           { ...prepared, battle },
-          party.length,
+          formationParty.length,
           gentle,
           seed,
           false,
@@ -848,11 +862,11 @@ export function auditBattleEnvelopes(world: World): BattleBalanceReport {
               ? "arcade-keeper"
               : "hooded-kid";
     const stdRuns = seeds.slice(0, 6).map((seed) => {
-      const { state, partyLen } = makeBattleState(world, critterId, level, seed, 2);
+      const { state, partyLen } = makeBattleState(world, critterId, level, seed, 2, baseCache);
       return playBattleReal(world, state, partyLen, false, seed, false, true);
     });
     const genRuns = seeds.slice(0, 6).map((seed) => {
-      const { state, partyLen } = makeBattleState(world, critterId, level, seed, 2);
+      const { state, partyLen } = makeBattleState(world, critterId, level, seed, 2, baseCache);
       return playBattleReal(world, state, partyLen, true, seed, false, true);
     });
     const std = summarizeRuns(stdRuns);
@@ -880,13 +894,13 @@ export function auditBattleEnvelopes(world: World): BattleBalanceReport {
     if (critter === undefined) continue;
     const std = summarizeRuns(
       seeds.map((seed) => {
-        const { state, partyLen } = makeBattleState(world, id, critter.level, seed, 0);
+        const { state, partyLen } = makeBattleState(world, id, critter.level, seed, 0, baseCache);
         return playBattleReal(world, state, partyLen, false, seed, true, false);
       }),
     );
     const gen = summarizeRuns(
       seeds.map((seed) => {
-        const { state, partyLen } = makeBattleState(world, id, critter.level, seed, 0);
+        const { state, partyLen } = makeBattleState(world, id, critter.level, seed, 0, baseCache);
         return playBattleReal(world, state, partyLen, true, seed, true, false);
       }),
     );

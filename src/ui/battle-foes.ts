@@ -271,6 +271,15 @@ export function createBattlePeekCard(root: HTMLElement): {
   peekIntentBody.append(peekIntentText);
   peekIntentRow.append(peekIntentLabel, peekIntentBody);
 
+  const peekStatusRow = element("div", "battle-peek-row battle-peek-status");
+  peekStatusRow.hidden = true;
+  const peekStatusLabel = element("span", "battle-peek-label");
+  peekStatusLabel.textContent = "STATUS";
+  const peekStatusBody = element("div", "battle-peek-body");
+  const peekStatusText = element("span", "battle-peek-status-text");
+  peekStatusBody.append(peekStatusText);
+  peekStatusRow.append(peekStatusLabel, peekStatusBody);
+
   const peekFeelingsRow = element("div", "battle-peek-row");
   const peekFeelingsLabel = element("span", "battle-peek-label");
   peekFeelingsLabel.textContent = "Feelings";
@@ -288,6 +297,7 @@ export function createBattlePeekCard(root: HTMLElement): {
     peekHead,
     peekMeta,
     peekIntentRow,
+    peekStatusRow,
     peekFeelingsRow,
     peekTreatsRow,
     peekTip,
@@ -327,6 +337,7 @@ export function createBattlePeekCard(root: HTMLElement): {
       prevPeekOpen = nextPeekOpen;
       if (peek === null) return;
       const intentNote = peek.intentNote ?? null;
+      const statusNote = peek.statusNote ?? null;
       const phase2Note = peek.phase2Note ?? null;
       const pager = peek.formationPager ?? null;
       const sig = [
@@ -341,6 +352,7 @@ export function createBattlePeekCard(root: HTMLElement): {
         peek.knownFeelings === null ? "hidden" : peek.knownFeelings.join(","),
         peek.tip,
         intentNote ?? "",
+        statusNote ?? "",
         phase2Note ?? "",
         pager === null ? "" : `${pager.index}/${pager.total}`,
       ].join("|");
@@ -359,6 +371,8 @@ export function createBattlePeekCard(root: HTMLElement): {
       if (phase2Note !== null) setText(peekPhase2, phase2Note);
       peekIntentRow.hidden = intentNote === null;
       if (intentNote !== null) setText(peekIntentText, intentNote);
+      peekStatusRow.hidden = statusNote === null;
+      if (statusNote !== null) setText(peekStatusText, statusNote);
       if (peek.knownFeelings !== null && peek.knownFeelings.length > 0) {
         const pills = peek.knownFeelings.map((feelingLabel) => {
           const pill = element("span", "battle-peek-feeling");

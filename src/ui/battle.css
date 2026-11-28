@@ -23,6 +23,7 @@
 .battle-peek-card[hidden],
 .battle-peek-pager[hidden],
 .battle-peek-intent[hidden],
+.battle-peek-status[hidden],
 .battle-peek-phase2[hidden],
 .battle-calm[hidden],
 .battle-foes[hidden],
@@ -2155,6 +2156,16 @@
   font-weight: 800;
   line-height: 1.25;
 }
+.battle-peek-status-text {
+  padding: 2px 8px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 10px;
+  background: #fdeee4;
+  color: var(--sticker-ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+}
 .battle-peek-label {
   color: var(--sticker-ink);
   font-size: 11px;
@@ -2235,7 +2246,8 @@
     font-size: 10px;
   }
   .battle-peek-hint,
-  .battle-peek-intent-text {
+  .battle-peek-intent-text,
+  .battle-peek-status-text {
     font-size: 10.5px;
     line-height: 1.2;
   }

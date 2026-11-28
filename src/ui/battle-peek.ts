@@ -17,9 +17,26 @@ export type BattlePeekData = {
   knownFeelings: readonly string[] | null;
   tip: string;
   intentNote?: string | null;
+  statusNote?: string | null;
   phase2Note?: string | null;
   formationPager?: { index: number; total: number } | null;
 };
+
+export type BattlePeekStatus = {
+  label: string;
+  turns: number;
+  description: string;
+};
+
+/** Formats active critter battle statuses into a concise Field Guide summary line. */
+export function formatPeekStatusNote(
+  statuses?: readonly BattlePeekStatus[],
+): string | null {
+  if (statuses === undefined || statuses.length === 0) return null;
+  return statuses
+    .map((item) => `${item.label} (${item.turns}t): ${item.description}`)
+    .join(" · ");
+}
 
 /**
  * Steps the active target index in a multi-foe formation by `delta` (`-1` or `1`),
@@ -54,6 +71,7 @@ export type BattlePeekOptions = {
   intentDetail?: string | null;
   phase2Title?: string | null;
   phase2Rhythm?: string | null;
+  critterStatuses?: readonly BattlePeekStatus[];
 };
 
 /** Exhaustive human-readable mechanic label for every battle check kind. */
@@ -212,6 +230,8 @@ export function battlePeekData(
         : `Phase 2 · ${phase2Title}`
       : null;
 
+  const statusNote = formatPeekStatusNote(options?.critterStatuses);
+
   return {
     critterId: critter.id,
     name: critter.name,
@@ -225,6 +245,7 @@ export function battlePeekData(
     knownFeelings,
     tip: adaptHintForInputMode(peekTip(critter), options?.inputMode ?? "keyboard"),
     intentNote,
+    statusNote,
     phase2Note,
     formationPager,
   };

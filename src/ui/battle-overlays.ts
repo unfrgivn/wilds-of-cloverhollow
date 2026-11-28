@@ -578,9 +578,12 @@ export function createStatusPills(
       row.replaceChildren(
         ...items.map((item) => {
           const pill = element("span", "battle-status-pill");
+          const aria = `${item.label}, ${item.turns} ${item.turns === 1 ? "turn" : "turns"}: ` +
+            item.description;
           setAttribute(pill, "data-status", item.id);
           setAttribute(pill, "data-turns", String(item.turns));
           setAttribute(pill, "title", item.description);
+          setAttribute(pill, "aria-label", aria);
           const label = element("span", "battle-status-label");
           label.textContent = item.label;
           const turns = element("span", "battle-status-turns");

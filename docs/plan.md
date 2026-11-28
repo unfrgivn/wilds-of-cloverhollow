@@ -10763,6 +10763,43 @@ every remaining dimension to ship-ready storybook craft:
   `ui-gallery-checks`, `e15-audio-atlas`, `release-playtest`, `milestone-250`,
   `milestone-251`, `milestone-252`, `e6-badges-statuses`, `e8-garden-workbench`,
   and E0–E18 Elevation specs), and `just ios-device-build`.
+
+## Milestone 254: Status-Aware Battle Field Guide Peek (`statusNote`), Battle Meter & Status-Pill WCAG/VoiceOver Parity, & Pure `src/core/battle-commands.ts` Modular Split (Elevation Track E19AD) **Status:** ✅ Completed (2026-11-28)
+- Status-Aware Battle Field Guide Peek (`src/ui/battle-peek.ts`,
+  `src/ui/battle-foes.ts`, `src/ui/battle.css`, `src/ui/battle.ts`,
+  `src/shell/view-models.ts`):
+  - Adds pure DOM-free `formatPeekStatusNote(statuses?)` and optional
+    `statusNote?: string | null` / `critterStatuses` on `BattlePeekData` /
+    `BattlePeekOptions`, formatting active Track E6 critter statuses as
+    `<Label> (<turns>t): <description>` joined with ` · ` (`null` when empty).
+  - Threads critter-targeted statuses from `battle?.statuses` in
+    `buildBattleHudView` into `battlePeekData`, rendering an optional
+    `.battle-peek-status` row (`STATUS` + `.battle-peek-status-text`) right
+    after `.battle-peek-intent` (strictly `hidden` whenever `statusNote == null`
+    so resting battle & Peek baselines stay unchanged).
+- Battle Energy/Magic Meter & Cozy Status-Pill WCAG / VoiceOver Parity
+  (`src/ui/battle-meters.ts`, `src/ui/battle-overlays.ts`):
+  - Adds `role="meter"`, `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`,
+    and descriptive `aria-label` (`Life <current> of <max>` /
+    `Magic <current> of <max>`) on `.battle-energy-row` and `.battle-magic-row`
+    while preserving `.battle-energy`'s existing `aria-label`.
+  - Adds descriptive `aria-label` (`<Label>, <n> turn(s): <description>`) on
+    every `.battle-status-pill` inside `createStatusPills` while keeping
+    `src/ui/battle-overlays.ts` strictly `< 600` lines.
+- Pure Modular `src/core/battle-commands.ts` Extraction
+  (`src/core/battle-view.ts` `924 -> 544` lines, `src/core/battle-commands.ts`
+  `408` lines):
+  - Extracts pure command-list, active-turn-roster, treat-tray/inventory,
+    flute/lasso-assist, talk, and text-reveal helpers into 100% pure, zero-cycle
+    `src/core/battle-commands.ts`, re-exporting every symbol identically from
+    `src/core/battle-view.ts` with zero behavioral change or replay hash shifts.
+- Evidence: `tests/unit/milestone-254.test.ts` and
+  `tests/e2e/milestone-254.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: `just check` (all unit files + 77 recorded & 8 headless sims with zero
+  hash shifts, 23 QA packs, purity, lint), `just build` (largest non-vendor
+  production chunk `index` `< 500 kB`, hook leak + runtime story + harness
+  checks green), and Chromium & WebKit e2e tests (`milestone-254`,
+  `e6-badges-statuses`, `milestone-234`, `milestone-232`, `milestone-113`).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

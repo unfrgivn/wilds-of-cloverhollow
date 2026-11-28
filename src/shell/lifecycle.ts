@@ -76,6 +76,39 @@ export function bindWebGlRecovery(
   };
 }
 
+export type BootLoaderDocument = {
+  getElementById: (id: string) => { remove: () => void } | null;
+};
+
+/**
+ * Removes the static `#boot-loader` splash element if present in `doc`.
+ * Safe and idempotent when called multiple times or when `#boot-loader` is absent.
+ */
+export function dismissBootLoader(doc: BootLoaderDocument | null | undefined): void {
+  doc?.getElementById("boot-loader")?.remove();
+}
+
+type BootErrorNodeBase = {
+  className: string;
+  textContent: string | null;
+  style: { cssText: string };
+  setAttribute(name: string, value: string): void;
+  addEventListener(type: string, listener: () => void): void;
+};
+
+type BootErrorSurface<N extends BootErrorNodeBase> = {
+  ownerDocument: BootLoaderDocument & {
+    createElement(tag: string): N & { append(...nodes: N[]): void };
+  };
+  replaceChildren(...nodes: N[]): void;
+};
+
+export type BootErrorElement = BootErrorNodeBase & {
+  append(...nodes: BootErrorElement[]): void;
+};
+
+export type BootErrorRoot = BootErrorSurface<BootErrorElement>;
+
 function summarizeBootError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
   const trimmed = raw.replace(/\s+/g, " ").trim();
@@ -83,13 +116,12 @@ function summarizeBootError(error: unknown): string {
   return trimmed.length > 200 ? `${trimmed.slice(0, 197)}...` : trimmed;
 }
 
-/**
- * Renders a self-contained Cloverhollow storybook recovery card inside `root`
- * when `boot()` rejects, with zero runtime cost on normal boot.
- */
-export function renderBootError(root: HTMLElement | null, error: unknown): void {
-  if (root === null) return;
+function mountBootErrorCard<N extends BootErrorNodeBase>(
+  root: BootErrorSurface<N>,
+  error: unknown,
+): void {
   const doc = root.ownerDocument;
+  dismissBootLoader(doc);
   const wrap = doc.createElement("div");
   wrap.className = "boot-error-wrap";
   wrap.setAttribute("role", "alert");
@@ -135,7 +167,7 @@ export function renderBootError(root: HTMLElement | null, error: unknown): void 
   ].join(";");
 
   const button = doc.createElement("button");
-  button.type = "button";
+  button.setAttribute("type", "button");
   button.className = "boot-error-reload";
   button.textContent = "Reload";
   button.style.cssText = [
@@ -157,4 +189,21 @@ export function renderBootError(root: HTMLElement | null, error: unknown): void 
   card.append(heading, summary, button);
   wrap.append(card);
   root.replaceChildren(wrap);
+}
+
+function isDomElement(root: HTMLElement | BootErrorRoot): root is HTMLElement {
+  return typeof HTMLElement !== "undefined" && root instanceof HTMLElement;
+}
+
+/**
+ * Renders a self-contained Cloverhollow storybook recovery card inside `root`
+ * when `boot()` rejects, with zero runtime cost on normal boot.
+ */
+export function renderBootError(root: HTMLElement | BootErrorRoot | null, error: unknown): void {
+  if (root === null) return;
+  if (isDomElement(root)) {
+    mountBootErrorCard<HTMLElement>(root, error);
+    return;
+  }
+  mountBootErrorCard<BootErrorElement>(root, error);
 }

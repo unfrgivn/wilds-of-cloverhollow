@@ -70,7 +70,7 @@ import {
 } from "./shell/input-shortcuts";
 import { bindOverworldPointerSteer } from "./shell/overworld-pointer";
 import { createNavPathFollower, mergeNavSteerInput } from "./shell/nav-steer";
-import { renderBootError, shouldFreezeLiveLoop } from "./shell/lifecycle";
+import { dismissBootLoader, renderBootError, shouldFreezeLiveLoop } from "./shell/lifecycle";
 import {
   bindShellLifecycle, bindShellUiControls, canCyclePhotoWeather, createDocumentTitleSync,
   createPhotoGridToggler, createPhotoWeatherCycler, createPostcardSnapper,
@@ -117,7 +117,7 @@ async function boot(): Promise<void> {
   const lanternButton = document.querySelector<HTMLButtonElement>(".touch-lantern");
   const fluteButton = document.querySelector<HTMLButtonElement>(".touch-flute");
   const lassoButton = document.querySelector<HTMLButtonElement>(".touch-lasso");
-  const uiRoot = document.createElement("div"); document.body.append(uiRoot);
+  const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
   const dialogueBox = createDialogueBox(uiRoot); const prompt = createPrompt(uiRoot);
   const noticeMarks = createNoticeMarks(uiRoot); const fluteWheel = createFluteWheel(uiRoot);
   fluteWheel.onNote((i) => touch.tapChoice(i)); fluteWheel.onClose(() => touch.tapButton("cancel"));
@@ -825,7 +825,7 @@ async function boot(): Promise<void> {
     },
     onPageHide: saveSession.flushOnHide,
   });
-  render(); inputShortcuts.bind();
+  render(); app.render(); uiRoot.hidden = false; dismissBootLoader(document); inputShortcuts.bind();
   if (qaEnabled) {
     const resetTransientUi = (): void => {
       titleCtrl.setMode(null); jukeboxTrack = null; battlePeekOpen = false;

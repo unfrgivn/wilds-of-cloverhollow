@@ -36,9 +36,9 @@ The previous Godot pixel-art build is archived at tag `archive/godot-pixel`.
 - `just ios-device`: sign it with your personal team and install it on the
   iPhone or iPad plugged in over USB (copy `.env.ios.example` to `.env.ios`
   first)
-- `just ios-device-harness-build`: compile the harness (QA) game for a real
+- `just ios-device-dev-build`: compile the harness (QA) game for a real
   iOS device, unsigned
-- `just ios-device-harness`: sign and install the harness with the QA save
+- `just ios-device-dev`: sign and install the harness with the QA save
   library and console (long-press the title logo, or tap the QA pill). It keeps
   the production bundle id, so it replaces a production install; rerun
   `just ios-device` to restore it

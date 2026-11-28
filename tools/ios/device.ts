@@ -15,7 +15,7 @@ import { join } from "node:path";
 // signed in to Xcode, and CLOVERHOLLOW_TEAM_ID names that personal team. The
 // team id never lives in the repo. Without a team id the build is unsigned,
 // which still proves the arm64 app compiles and is the `just ios-device-build`
-// / `just ios-device-harness-build` gate.
+// / `just ios-device-dev-build` gate.
 
 const bundleId = "com.unfrgivn.cloverhollow";
 const app = ".derived-data/Build/Products/Release-iphoneos/App.app";
@@ -164,7 +164,7 @@ function main(): void {
     "devicectl", "device", "process", "launch", "--terminate-existing",
     "--device", device.udid, bundleId,
   ]));
-  const refresh = plan.mode === "harness" ? "just ios-device-harness" : "just ios-device";
+  const refresh = plan.mode === "harness" ? "just ios-device-dev" : "just ios-device";
   const restore = plan.mode === "harness"
     ? " This build shares the production bundle id, so it replaced any production " +
       "install; rerun `just ios-device` to restore it."

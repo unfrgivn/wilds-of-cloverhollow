@@ -7645,7 +7645,7 @@ every remaining dimension to ship-ready storybook craft:
   `spin-snag`, `echo`, `trace`, `peekaboo`); upgrade the Journal Sticker
   Bestiary with uncalmed silhouettes/region hints and calmed battle tactics and
   wind-up tells.
-- **Track E24 (3-Slot Storybook Save Bookmarks & Family-Friendly Title Experience):**
+- **Track E24 (3-Slot Storybook Save Bookmarks & Family-Friendly Title Experience) — ✅ Completed (Milestone 264, 2026-11-28):**
   Upgrade `src/shell/save-storage.ts` and Title Screen from a single destructive
   slot to 3 Illustrated Storybook Save Bookmarks (auto-migrating legacy
   `cloverhollow-save` into Slot 1) with area emblem, party mini-portraits,
@@ -11140,7 +11140,6 @@ every remaining dimension to ship-ready storybook craft:
   70/70 Chromium & WebKit e2e tests across E23, E7, Encore Shrine, Sound,
   Treats Compendium, Journal Collections, Battle Depth, Milestones 124/143/146/155,
   Journal Save, and UI Gallery journal baselines (`0` snapshot diffs).
-
 ## Milestone 262: Journal `KeyB` Active-Overlay Precedence Fix, `NOTES` Horizontal Arrow-Key Navigation Parity, & Clear Battle Low-MP Command Preview Copy (Elevation Track E19AG) **Status:** ✅ Completed (2026-11-28)
 - Fixes three high-impact Journal & Battle UX rough edges strictly inside the
   UI/shell layer with zero `src/core/` edits, zero save-version bumps, zero
@@ -11179,7 +11178,6 @@ every remaining dimension to ship-ready storybook craft:
   hook leak + runtime story + harness checks green), and Chromium & WebKit e2e
   tests (`milestone-262`, `e6-badges-statuses`, `milestone-250`, `milestone-124`,
   `accessibility`).
-
 ## Milestone 263: 4 Hand-Inked Storybook Postcard Stationery Frames (`Classic Cream`, `Clover Meadow`, `Starlight Night`, `Seaside Shell`) & Postcard Lightbox Containment Fix **Status:** ✅ Completed (2026-11-28)
 - Lets players frame every Photo Mode snapshot AND every Commemorative Ending
   Credits postcard in 4 handcrafted watercolor stationery styles persisted in
@@ -11211,6 +11209,57 @@ every remaining dimension to ship-ready storybook craft:
   scripts, 23 QA packs, purity, lint), `just build` (`index` `116.91 kB`, every
   non-vendor chunk `< 410 kB`), 16/16 Chromium & WebKit postcard/photo e2e, and
   99/99 Chromium `ui-gallery` tests.
+## Milestone 264: 3-Slot Storybook Save Bookmarks & Family-Friendly Title Experience (Elevation Track E24) **Status:** ✅ Completed (2026-11-28)
+- Upgrades *Wilds of Cloverhollow* from a single destructive save slot to **3
+  Illustrated Storybook Save Bookmarks** with automatic zero-loss legacy
+  migration, strict active-slot isolation across autosave/`pagehide`/defeat/
+  backup flows, and family-friendly desktop + phone Title UX — zero `src/core/`
+  or save-version changes and zero replay hash drift across all 77 sims.
+- **3-Slot Storage Engine & Pure Metadata (`src/shell/save-slots.ts`,
+  `src/shell/save-storage.ts`):**
+  - Resilient Capacitor Preferences + `localStorage` storage under
+    `cloverhollow-save-slot-1`, `-2`, `-3`, `cloverhollow-active-slot`, and
+    `cloverhollow-save-meta` behind a single self-recovering FIFO write queue
+    (`createSaveSlotManager`, sharing `defaultSaveStorageAdapter`).
+  - Seamless one-time automatic migration of valid legacy `cloverhollow-save`
+    payloads into Slot 1 without touching unparseable QA sentinels or clobbering
+    an independently populated Slot 1, plus Slot 1 mirroring for `save-backup.ts`
+    and legacy tooling compatibility while keeping Slots 2 and 3 strictly isolated.
+  - Pure `summarizeSlot`, `formatSavedTimestamp`, `partyIdsForSlot`,
+    `landAccentColor`, `SLOT_THEMES`, `copySlot`, `eraseSlot`, and active-slot
+    `asSaveStore()` wired cleanly into `createSaveSession` (`autosave` +
+    `pagehide` flush).
+- **Illustrated Storybook Save Bookmarks UI & Title Integration
+  (`src/ui/save-bookmarks.{ts,css}`, `src/ui/title.{ts,css}`,
+  `src/shell/title-flow.ts`, `src/main.ts`):**
+  - Compact pastel ribbon `.title-bookmarks-btn` trigger below `.title-options`
+    preserving `.title-option-label` (`Continue` / `New game`), `title-gallery`
+    visual baselines (0 diff when `bookmarks` is omitted), and `src/main.ts`
+    under `880` lines (`871` lines) + every `src/ui/*.ts` strictly `< 600` lines.
+  - Hand-inked 3-bookmark storybook dialog (Slot 1 Clover Mint, Slot 2 Bubblegum
+    Rose, Slot 3 Starlight Butter) with land-tinted location badges, up to 4
+    die-cut circular party sprite portraits (`Fae` + `Maddie`/`Sue`/`Jordan`),
+    Sticker/Gem/Ribbon counters, golden crowned `100% Valley Explorer` /
+    `16/16 Valley Legend` banner, `>= 44x44 px` `Play` / `Start Fresh Here` /
+    `Copy` / `Erase` controls, two-step cozy `alertdialog` Copy target picker
+    and `"Clear Bookmark N?"` confirmation (`"Keep bookmark"` default-focused),
+    full Keyboard (`B`, Arrows, `Home`/`End`, `C`, `Enter`, `Esc`), Gamepad
+    (`Y`, `D-Pad`, `A`, `B`), polite live announcements, `-webkit-touch-callout:
+    none` + `-webkit-tap-highlight-color: transparent`, Reduced Motion parity,
+    and WCAG focus restoration across Chromium and WebKit.
+- **Evidence:** `tests/unit/save-slots.test.ts` (15 tests),
+  `tests/e2e/save-bookmarks.spec.ts` (5 Chromium + 4 WebKit `@smoke` tests
+  covering Slot 1/2 creation, cross-reload exact `stableHash` restoration,
+  Copy & two-step Erase, Keyboard + Gamepad + WCAG focus restoration, phone
+  `874x402` touch targets & contrast, and legacy migration), 6 `vision`-verified
+  review JPEGs (`art/review/e24-*.jpg`), and 4 `vision`-verified updated
+  post-ending Title baselines (`tests/e2e/ending.spec.ts-snapshots/ending-title-*.png`).
+- **Gates:** `just check` (all unit tests, all 77 recorded + 8 headless sims,
+  23 QA packs, purity, lint), `just build` (every non-vendor chunk `< 500 kB`,
+  hook + runtime story checks green), and Chromium + WebKit Playwright e2e
+  (`save-bookmarks`, `title`, `title-gallery`, `journal-save`, `ending`, `qa`,
+  `release-showcase`, `milestone-159`, `milestone-168`, `milestone-227`,
+  `milestone-229`, `milestone-233`, `e6-badges-statuses`, `gamepad` — green).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

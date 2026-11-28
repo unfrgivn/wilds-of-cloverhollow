@@ -23,7 +23,7 @@ export type SaveStore = {
   setLoaded: (meta: SaveMeta | null, raw?: string | null) => void;
 };
 
-const defaultAdapter: SaveStorageAdapter = {
+export const defaultSaveStorageAdapter: SaveStorageAdapter = {
   get: async (key) => (await Preferences.get({ key })).value,
   set: (key, value) => Preferences.set({ key, value }),
   remove: (key) => Preferences.remove({ key }),
@@ -36,7 +36,7 @@ const defaultAdapter: SaveStorageAdapter = {
  */
 export function createSaveStore(
   key: string,
-  adapter: SaveStorageAdapter = defaultAdapter,
+  adapter: SaveStorageAdapter = defaultSaveStorageAdapter,
 ): SaveStore {
   let queue: Promise<void> = Promise.resolve();
   let loadedMeta: SaveMeta | null = null;

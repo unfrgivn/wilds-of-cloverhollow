@@ -3,6 +3,13 @@ import { element, setAttribute, setText } from "./dom";
 
 export type TitleChoiceId = "continue" | "new-game" | "confirm-yes" | "confirm-no";
 
+export type TitleBookmarksTriggerView = {
+  activeSlot: 1 | 2 | 3;
+  occupiedSlots: readonly [boolean, boolean, boolean];
+  inputMode?: "keyboard" | "gamepad";
+  touchActive?: boolean;
+};
+
 export type TitleView = {
   visible: boolean;
   /** fresh: no save (New game only); continue: a save exists; confirm: asking first. */
@@ -10,6 +17,7 @@ export type TitleView = {
   selected: TitleChoiceId;
   /** Under Continue, e.g. "Town plaza · 1 sticker". */
   continueDetail: string;
+  bookmarks?: TitleBookmarksTriggerView;
 };
 
 type Option = { id: TitleChoiceId; button: HTMLButtonElement };
@@ -82,6 +90,25 @@ function blossomIcon(): SVGSVGElement {
   return icon;
 }
 
+// A mini pastel ribbon bookmark icon for the Save Slots trigger button.
+function bookmarkRibbonIcon(): SVGSVGElement {
+  const icon = document.createElementNS(svgNamespace, "svg");
+  icon.setAttribute("class", "title-bookmarks-icon");
+  icon.setAttribute("viewBox", "0 0 20 24");
+  icon.setAttribute("aria-hidden", "true");
+  const shape = document.createElementNS(svgNamespace, "path");
+  shape.setAttribute("class", "title-bookmarks-icon-fill");
+  shape.setAttribute("d", "M3.5 2.5 H16.5 V21.5 L10 16.8 L3.5 21.5 Z");
+  icon.append(shape);
+  const dot = document.createElementNS(svgNamespace, "circle");
+  dot.setAttribute("class", "title-bookmarks-icon-dot");
+  dot.setAttribute("cx", "10");
+  dot.setAttribute("cy", "8.6");
+  dot.setAttribute("r", "2.1");
+  icon.append(dot);
+  return icon;
+}
+
 function optionButton(className: string, id: TitleChoiceId, label: string,
   detail: HTMLElement | null, choose: (id: TitleChoiceId) => void): Option {
   const button = element("button", className);
@@ -99,9 +126,12 @@ export function createTitleScreen(root: HTMLElement): {
   render: (view: TitleView) => void;
   onChoose: (callback: (id: TitleChoiceId) => void) => void;
   onQa: (callback: () => void) => void;
+  onOpenBookmarks: (callback: () => void) => void;
+  focusBookmarksTrigger: () => void;
 } {
   let choose: (id: TitleChoiceId) => void = () => undefined;
   let qa: () => void = () => undefined;
+  let openBookmarks: () => void = () => undefined;
   const chooseLater = (id: TitleChoiceId): void => choose(id);
   const screen = element("main", "title-screen");
   screen.hidden = true;
@@ -138,7 +168,27 @@ export function createTitleScreen(root: HTMLElement): {
     chooseLater);
   const newGameOption = optionButton("title-option", "new-game", "New game", null, chooseLater);
   options.append(continueOption.button, newGameOption.button);
-  screen.append(plate, options);
+
+  const bookmarksButton = element("button", "title-bookmarks-btn");
+  bookmarksButton.type = "button";
+  bookmarksButton.hidden = true;
+  bookmarksButton.dataset.slot = "1";
+  const bookmarksLabel = element("span", "title-bookmarks-label");
+  bookmarksLabel.textContent = "Bookmark 1 · Save Slots";
+  const bookmarksDots = element("span", "title-bookmarks-dots");
+  bookmarksDots.setAttribute("aria-hidden", "true");
+  const dotSlots: readonly (1 | 2 | 3)[] = [1, 2, 3];
+  const bookmarkDots = dotSlots.map((slot) => {
+    const dot = element("span", "title-bookmarks-dot", bookmarksDots);
+    dot.dataset.slot = String(slot);
+    return dot;
+  });
+  const bookmarksKey = element("span", "title-bookmarks-key");
+  bookmarksKey.setAttribute("aria-hidden", "true");
+  bookmarksKey.textContent = "B";
+  bookmarksButton.append(bookmarkRibbonIcon(), bookmarksLabel, bookmarksDots, bookmarksKey);
+  bookmarksButton.addEventListener("click", () => openBookmarks());
+  screen.append(plate, options, bookmarksButton);
 
   const confirm = element("section", "title-confirm");
   confirm.hidden = true;
@@ -162,11 +212,18 @@ export function createTitleScreen(root: HTMLElement): {
   confirm.append(card);
   root.append(screen, confirm);
   const all = [continueOption, newGameOption, yes, no];
+  let lastBookmarksSig: string | null = null;
   return {
     onChoose: (callback) => {
       choose = callback;
     },
     onQa: (callback) => { qa = callback; },
+    onOpenBookmarks: (callback) => { openBookmarks = callback; },
+    focusBookmarksTrigger: () => {
+      if (!bookmarksButton.hidden && bookmarksButton.isConnected) {
+        bookmarksButton.focus({ preventScroll: true });
+      }
+    },
     render: (view) => {
       screen.hidden = !view.visible;
       confirm.hidden = !view.visible || view.mode !== "confirm";
@@ -181,6 +238,32 @@ export function createTitleScreen(root: HTMLElement): {
       setAttribute(options, "aria-hidden", String(view.mode === "confirm"));
       for (const option of all)
         setAttribute(option.button, "aria-selected", String(option.id === view.selected));
+      const bm = view.bookmarks;
+      if (bm === undefined) {
+        if (!bookmarksButton.hidden) bookmarksButton.hidden = true;
+        lastBookmarksSig = null;
+        return;
+      }
+      const mode = bm.inputMode ?? "keyboard";
+      const touch = bm.touchActive === true;
+      const hiddenByConfirm = view.mode === "confirm";
+      const sig =
+        `${bm.activeSlot}|${bm.occupiedSlots.join(",")}|${mode}|${touch ? 1 : 0}|` +
+        `${hiddenByConfirm ? 1 : 0}`;
+      if (sig === lastBookmarksSig) return;
+      lastBookmarksSig = sig;
+      bookmarksButton.hidden = false;
+      setAttribute(bookmarksButton, "data-slot", String(bm.activeSlot));
+      setAttribute(bookmarksButton, "aria-hidden", String(hiddenByConfirm));
+      bookmarksButton.tabIndex = hiddenByConfirm ? -1 : 0;
+      setText(bookmarksLabel, `Bookmark ${bm.activeSlot} · Save Slots`);
+      bookmarkDots.forEach((dot, idx) => {
+        const slot = dotSlots[idx] ?? 1;
+        dot.classList.toggle("is-filled", bm.occupiedSlots[idx] === true);
+        dot.classList.toggle("is-active", slot === bm.activeSlot);
+      });
+      bookmarksKey.hidden = touch;
+      if (!touch) setText(bookmarksKey, mode === "gamepad" ? "Y" : "B");
     },
   };
 }

@@ -310,10 +310,7 @@ export class GroundReactivityController {
     ) {
       this.clearFootsteps();
     }
-    const dashing = state.previousInput.dash === true && state.motion.moving;
-    const stepUnits = dashing
-      ? this.world.tunables.walkCycleUnits / 3.5
-      : this.world.tunables.walkCycleUnits / 2;
+    const stepUnits = this.world.tunables.walkCycleUnits / 2;
     const map = this.world.surfaces[areaId];
     if (
       this.lastFootstepDistance === undefined ||
@@ -336,7 +333,7 @@ export class GroundReactivityController {
         this._lastFootstepKind = kind;
         this.footstepCursor = emitFootstepParticles(
           this.footstepSlots, this.footstepCursor, playerPos.x, playerPos.y, state.facing,
-          surface, kind, this.playerFootstepCount, state.tick, false, dashing,
+          surface, kind, this.playerFootstepCount, state.tick, false,
         );
       }
     }

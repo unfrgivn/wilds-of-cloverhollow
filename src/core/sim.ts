@@ -621,11 +621,9 @@ function stepTick(
     : 1;
   const walkPerTick =
     (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60;
-  const dashing = input.dash === true;
   const player = resolveOverworldMove(
     state.player,
     input.move,
-    dashing,
     walkPerTick,
     solid,
     world.tunables.playerRadius,
@@ -705,7 +703,7 @@ function stepTick(
   }
   const party =
     trigger === undefined
-      ? stepParty(world, solid, baseState, player, displacement > 0.0001, dashing)
+      ? stepParty(world, solid, baseState, player, displacement > 0.0001)
       : haltedParty(baseState.party);
   const nextState: State = {
       ...baseState,

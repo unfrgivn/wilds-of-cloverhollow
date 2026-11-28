@@ -123,13 +123,13 @@ test("touch: the arrow stickers lean Fae back and forward", async ({ browser }) 
   await expect(page.locator(".touch-lean")).toBeVisible();
   await expect(page.locator(".touch-reach")).toBeHidden();
   await expect(page.locator(".touch-stick")).toBeHidden();
+  await expect(page.locator(".touch-confirm")).toBeHidden();
+  await expect(page.locator(".touch-cancel")).toBeHidden();
   const hint = page.locator(".battle-check-hint");
   await expect(hint).toBeVisible();
   const meters = page.locator(".battle-meter");
   for (const arrow of [".touch-lean-back", ".touch-lean-forward"]) {
     expect(await overlaps(hint, page.locator(arrow)), `the hint clears ${arrow}`).toBe(false);
-    for (const button of [".touch-confirm", ".touch-cancel"])
-      expect(await overlaps(page.locator(arrow), page.locator(button))).toBe(false);
   }
   // The track and its puff dots stay under the HUD.
   for (const part of [".battle-lean-track", ".battle-lean-puff >> nth=0"])

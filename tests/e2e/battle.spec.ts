@@ -204,6 +204,8 @@ test.describe("frog battle", () => {
     for (const [key, ticks] of approach) await hold(page, key, ticks);
     await hold(page, "ArrowLeft", 35);
     await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
+    await expect(page.locator(".touch-confirm")).toBeHidden();
+    await expect(page.locator(".touch-cancel")).toBeHidden();
     const entry = (await readState(page)).player;
     const tap = async (selector: string): Promise<void> => {
       const bounds = await page.locator(selector).boundingBox();
@@ -214,13 +216,13 @@ test.describe("frog battle", () => {
     for (let taps = 0; taps < 8; taps += 1) {
       const battle = (await readBattle(page));
       if (battle?.phase === "command" && await shown(page)) break;
-      await tap(".touch-confirm");
+      await tap(".sticker-dialogue");
     }
     await expect(page.locator(".battle-command")).toHaveCount(4);
     await tap(".battle-command:has-text('Run')");
     expect((await readBattle(page))?.phase).toBe("run");
     for (let taps = 0; taps < 4 && (await readBattle(page)) !== null; taps += 1)
-      await tap(".touch-confirm");
+      await tap(".sticker-dialogue");
     const after = await readState(page);
     expect(after.battle).toBeNull();
     expect(after.critters["fountain-frog"]).toBe("chaos");

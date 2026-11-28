@@ -7,7 +7,6 @@ import {
   propDrawingErrors,
 } from "../../src/content/area-checks";
 import {
-  DASH_SPEED_MULTIPLIER,
   FLUTE_KNOT,
   blankInput,
   createState,
@@ -74,14 +73,10 @@ function makeState(
   };
 }
 
-function walkTicks(state: State, move: Point, ticks: number, dash = false): State {
+function walkTicks(state: State, move: Point, ticks: number): State {
   let current = state;
   for (let i = 0; i < ticks; i += 1) {
-    current = step(
-      world,
-      current,
-      dash ? press({ move, dash: true }) : press({ move }),
-    ).state;
+    current = step(world, current, press({ move })).state;
   }
   return current;
 }
@@ -101,50 +96,8 @@ function tapNote(state: State, note: Direction): { state: State; cues: string[] 
   return { state: released, cues };
 }
 
-describe("Cozy Dash & blankInput determinism", () => {
-  it("moves at 1.45x walkSpeed, slides safely around concave corners, and keeps party close",
-    () => {
-      const start = makeState("harness", "start", { party: ["maddie", "sue"] });
-      const walked = walkTicks(start, { x: 1, y: 0 }, 20, false);
-      const dashed = walkTicks(start, { x: 1, y: 0 }, 20, true);
-      const walkDist = distance(start.player, walked.player);
-      const dashDist = distance(start.player, dashed.player);
-      expect(dashDist / walkDist).toBeCloseTo(DASH_SPEED_MULTIPLIER, 2);
-
-      // Party companions keep up without drifting far behind during a sustained dash.
-      const longDash = walkTicks(start, { x: 1, y: 0 }, 45, true);
-      for (const member of longDash.party) {
-        expect(distance(longDash.player, member)).toBeLessThan(210);
-      }
-
-      // Concave corner dash safety: never leaves walkable or enters blockers on any tick.
-      const harness = areaFor("harness");
-      const radius = world.tunables.playerRadius;
-      let cur = makeState("harness", "start");
-    const dirs: Point[] = [
-      { x: -1, y: -1 },
-      { x: 1, y: -1 },
-      { x: 1, y: 1 },
-      { x: -1, y: 1 },
-    ];
-    for (const move of dirs) {
-      for (let t = 0; t < 40; t += 1) {
-        cur = step(world, cur, press({ move, dash: true })).state;
-        expect(pointInPolygon(cur.player, harness.walkable)).toBe(true);
-        expect(distanceToPolygon(cur.player, harness.walkable)).toBeGreaterThanOrEqual(
-          radius - 0.01,
-        );
-        for (const blocker of harness.blockers) {
-          expect(pointInPolygon(cur.player, blocker)).toBe(false);
-          expect(distanceToPolygon(cur.player, blocker)).toBeGreaterThanOrEqual(radius - 0.01);
-        }
-      }
-    }
-  });
-
-  it("keeps blankInput() free of optional dash and never allocates puzzle state lazily", () => {
-    const frame = blankInput();
-    expect("dash" in frame).toBe(false);
+describe("blankInput determinism", () => {
+  it("never allocates puzzle state lazily and stays deterministic", () => {
     const start = makeState("gym", "door");
     const after = walkTicks(start, { x: 0, y: 0 }, 10);
     expect(after.puzzleArea).toBeUndefined();
@@ -180,7 +133,7 @@ describe("Pushables, snowball sliding, companion hold-switch & multi-plate solvi
       player: { x: 935, y: 640 },
       facing: "right",
     });
-    clamped = walkTicks(clamped, { x: 1, y: 0 }, 40, true);
+    clamped = walkTicks(clamped, { x: 1, y: 0 }, 50);
     const eastPos = pushablePosition(gym, clamped, crate);
     const r = crate.radius ?? 20;
     expect(pointInPolygon(eastPos, gym.walkable)).toBe(true);

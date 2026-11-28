@@ -7,10 +7,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 14
+    "ticks": 20
   },
   {
     "frame": {
@@ -20,10 +19,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 27
+    "ticks": 40
   },
   {
     "frame": {

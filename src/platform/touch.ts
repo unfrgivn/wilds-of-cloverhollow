@@ -6,6 +6,7 @@ const RADIUS = 56;
 const BUTTONS = ["confirm", "cancel", "menu", "lantern", "flute", "lasso"] as const;
 type Button = (typeof BUTTONS)[number];
 export type TraceRect = { x: number; y: number; width: number; height: number };
+export type StickPointer = Pick<PointerEvent, "pointerId" | "clientX" | "clientY">;
 
 /** Maps a CSS pointer position into the check's authored 0..1000 square. */
 export function tracePointer(point: Point, rect: TraceRect): Point {
@@ -39,7 +40,6 @@ export class TouchInput {
   private traceRect: TraceRect | undefined;
   private tracePoint: Point | undefined;
   private traceTap: Point | undefined;
-  private dashOn = false;
 
   frame(): ActionFrame {
     const arrowHeld = this.arrow.x !== 0 || this.arrow.y !== 0;
@@ -55,46 +55,42 @@ export class TouchInput {
       lantern: this.hasButton("lantern"),
       flute: this.hasButton("flute"),
       ...(this.hasButton("lasso") ? { lasso: true } : {}),
-      ...(this.dashOn ? { dash: true } : {}),
       choose: this.choice,
       ...(this.target === undefined ? {} : { target: this.target }),
     };
-  }
-
-  toggleDash(): boolean {
-    this.dashOn = !this.dashOn;
-    return this.dashOn;
-  }
-
-  setDash(on: boolean): void {
-    this.dashOn = on;
-  }
-
-  isDashOn(): boolean {
-    return this.dashOn;
   }
 
   private hasButton(button: Button): boolean {
     return this.buttons.has(button) || this.tapped.has(button);
   }
 
-  beginStick(event: PointerEvent): void {
-    if (this.stickId !== undefined || event.clientX > window.innerWidth * 0.45) return;
+  beginStick(event: StickPointer, origin?: Point): Point {
+    if (this.stickId !== undefined) return this.move;
+    if (origin === undefined && event.clientX > window.innerWidth * 0.45) return this.move;
     this.stickId = event.pointerId;
-    this.origin = { x: event.clientX, y: event.clientY };
-    this.move = { x: 0, y: 0 };
+    this.origin = origin ?? { x: event.clientX, y: event.clientY };
+    this.move = origin === undefined
+      ? { x: 0, y: 0 }
+      : stickVector(this.origin, { x: event.clientX, y: event.clientY }, RADIUS);
+    return this.move;
   }
 
-  moveStick(event: PointerEvent): void {
-    if (event.pointerId !== this.stickId || this.origin === undefined) return;
+  moveStick(event: StickPointer): Point {
+    if (event.pointerId !== this.stickId || this.origin === undefined) return this.move;
     this.move = stickVector(this.origin, { x: event.clientX, y: event.clientY }, RADIUS);
+    return this.move;
   }
 
-  endStick(event: PointerEvent): void {
-    if (event.pointerId !== this.stickId) return;
+  endStick(event: StickPointer): Point {
+    if (event.pointerId !== this.stickId) return this.move;
     this.stickId = undefined;
     this.origin = undefined;
     this.move = { x: 0, y: 0 };
+    return this.move;
+  }
+
+  stickMove(): Point {
+    return this.move;
   }
 
   setTraceRect(rect: TraceRect | undefined): void { this.traceRect = rect; }

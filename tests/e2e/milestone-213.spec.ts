@@ -92,14 +92,12 @@ test.describe("Milestone 213: Phone Touch Cinema Hygiene", () => {
       await resetPaused(page, "island");
 
       // Walk Fae to Starlight Island's seashell resonance bell and play the flute.
-      await page.keyboard.down("ShiftLeft");
       await page.keyboard.down("ArrowLeft");
-      await step(page, 14);
+      await step(page, 20);
       await page.keyboard.up("ArrowLeft");
       await page.keyboard.down("ArrowUp");
-      await step(page, 27);
+      await step(page, 40);
       await page.keyboard.up("ArrowUp");
-      await page.keyboard.up("ShiftLeft");
       await tapKey(page, "KeyF");
 
       const html = page.locator("html");

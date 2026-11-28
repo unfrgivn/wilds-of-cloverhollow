@@ -520,20 +520,15 @@ ios/            Capacitor iOS project (from Milestone 4).
 ### 3.2 Input
 - Devices produce one `ActionFrame` per tick: a `move` vector (x and y in
   -1..1) plus booleans `confirm`, `cancel`, and `menu`, and optional
-  `lantern`, `flute`, `lasso`, and `dash` (Milestone 193 / Track E5), each
+  `lantern`, `flute`, and `lasso` (Milestone 193 / Track E5), each
   present only while pressed/active (like a
   touch `choose`): a blank
   frame, a recorded one, and a real key's frame then have the same shape, so a
   save's last input matches a new game's (section 10), and older recordings
-  and their hashes stand. Cozy Dash (`dash: true`, stamina-free ~1.45x
-  skip-run with two-half-step `resolveMove` corner-sliding and brisk surface
-  dust puffs) binds to `ShiftLeft`/`ShiftRight` on keyboard, B (button 1) or
-  R2 (button 7) on standard gamepads, and a subtle `.touch-dash` toggle pill
-  (`46×46 px`, `aria-pressed`) above the resting virtual stick on touch
-  devices; `.touch-lasso` (rendering a hand-inked rainbow rope lasso SVG with
-  tilted open loop, cinched slip-knot, flowing S-curved tail, and golden star
-  handle) appears beside `.touch-flute` once `has_lasso` is
-  true (both hidden during dialogue, battle, arcade, cutscene, flute-wheel,
+  and their hashes stand. `.touch-lasso` (rendering a hand-inked rainbow rope
+  lasso SVG with tilted open loop, cinched slip-knot, flowing S-curved tail,
+  and golden star handle) appears beside `.touch-flute` once `has_lasso` is
+  true (hidden during dialogue, battle, arcade, cutscene, flute-wheel,
   journal, title, credits, and photo overlays). A trace check may additionally carry
   `pointer: { x, y }`, integer coordinates from 0 through 1000 in the trace
   square, only while a finger is down; `blankInput()` has no pointer. Only
@@ -657,10 +652,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   production tasks are unchanged. Because `just` exports `.env.ios` to every
   recipe, both `*-build` tasks deliberately drop the team id and stay unsigned;
   only the install tasks sign.
-- Touch controls are a temporary DOM sticker-style overlay. A floating stick
-  uses a 56 CSS-pixel radius and 12% dead zone; confirm, cancel, and menu are
-  cream outlined buttons with 20-pixel safe-area margins. Controls are shown
-  natively or for coarse pointers, with `?touch=1` and `?touch=0` overrides.
+- Touch controls are a temporary DOM sticker-style overlay. An anchored stick
+  fixed in the bottom-left safe area uses a 56 CSS-pixel radius, 12% dead zone,
+  and an inner thumb knob (`.touch-stick-knob`) that deflects within the ring;
+  confirm, cancel, and menu are cream outlined buttons with 20-pixel safe-area
+  margins. Controls are shown natively or for coarse pointers, with `?touch=1`
+  and `?touch=0` overrides.
 - `just ios-sync` syncs the harness build, while `just ios-sim` resolves the
   simulator by name (default `iPhone 17`) and uses a gitignored
   `.derived-data` directory. Release web syncing is deferred until the
@@ -2038,13 +2035,6 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/ui/flute-wheel.{ts,css}`, permanent 12-frame `1024×768` alpha-WebP
   prop kit `public/assets/puzzles/puzzles.{webp,json}`, `123 KB`, PSNR
   `43.86 dB`, `art/recipes/puzzle-props.json`):
-  - **Cozy Dash / Skip (`DASH_SPEED_MULTIPLIER = 1.45`):** holding `Shift`,
-    gamepad B/R2, or toggling `.touch-dash` moves Fae at `1.45×` walk speed
-    through two half-step `resolveMove` passes for crisp corner-sliding and
-    zero wall/trigger tunneling, paired with render-only `dashPose` skip-lean
-    (`src/render/motion.ts`) and brisk surface-aware dust/snow/sand/grass/ripple
-    puffs (`src/render/ground-reactivity.ts`, suppressed in Reduced Motion and
-    `harness`).
   - **Physical Overworld Tools:**
     - **Rainbow Lasso (`lasso` / `R` / `LB` / `.touch-lasso`):** fires a visible
       5-band pastel rainbow arc in Fae's facing direction (forgiving corridor,
@@ -2099,7 +2089,7 @@ ios/            Capacitor iOS project (from Milestone 4).
     `crossing-brook-shortcut`, `+14` coins), and `boardwalk` (Blacklight
     Lantern `boardwalk-lantern-stones` -> `boardwalk-seaglass-nook`, `+15`
     coins). `renderInfo().puzzles` exposes read-only
-    `{ solved, activeBeams, fluteWheelOpen, lassoActive, dashing }`.
+    `{ solved, activeBeams, fluteWheelOpen, lassoActive }`.
 - **Living Meadow Park Playground & World-Life Props** (Milestone 266 /
   Elevation Track E26, Art Wave D3; pure zero-DOM/zero-trig core in
   `src/core/playground.ts`, strict `Area.playground` validation in
@@ -3688,7 +3678,7 @@ trunks keep its two exits.
   `cook-mac`, `fish`, `taco`), any `expr:` tag outside `STORY_EXPRESSIONS`
   (`neutral`, `happy`, `worried`, `determined`, `surprised`), and any `pose:`
   tag outside `STORY_POSES` (`idle`, `sit`, `cheer`, `shock`, `tool_lantern`,
-  `tool_lasso`, `tool_flute`, `talk`, `dash_lean`, with optional target prefix
+  `tool_lasso`, `tool_flute`, `talk`, with optional target prefix
   `fae`, `maddie`, `sue`, `jordan`, or `party`). `miloSecrecyErrors` verifies
   zero §1.2 Milo name leaks across all branches of pre-reveal knots, and
   `miloArcIntegrityErrors` verifies reachability, variable flips, and strict
@@ -5572,8 +5562,12 @@ trunks keep its two exits.
   stat gains (`levelUpLine` omits `+0` deltas), and play the level-up cue. The
   critter plate shows `Lv N`, the journal shows each member's XP bar and stats,
   and the battle leaves cap at 10 with a `current/max` count above ten.
-- `data-battle="open"` on the root hides the movement stick; confirm and cancel
-  stay. While a catch or a lean is in play the shell sets `data-check` to its
+- `data-battle="open"` on the root hides the movement stick and `.touch-buttons`
+  (`.touch-confirm`, `.touch-cancel`, and overworld tools): on touch/iPad,
+  battle commands, treat items (with built-in Back), foe targets, dialogue
+  boxes, action checks, and reward cards are all directly tappable, while
+  `.touch-menu` and `.touch-reach`/`.touch-lean` check arrows stay available.
+  While a catch or a lean is in play the shell sets `data-check` to its
   kind, and two arrow stickers (the cancel button's size) stand where the
   stick would: a catch's up above down, held, point the catch high or low;
   a lean's back beside forward (left and right) lean Fae, as the stick or
@@ -6843,10 +6837,10 @@ trunks keep its two exits.
   `src/ui/journal-options.ts`, re-exported from `src/ui/journal.ts`,
   Milestone 122 / Milestone 146 / Milestone 206): in default `"keyboard"` mode
   it displays
-  `Move: Arrows / WASD · Dash: Shift · Talk: Z · Journal: J · Mute: M` plus
+  `Move: Arrows / WASD · Talk: Z · Journal: J · Mute: M` plus
   unlocked tools (`Lantern: L`, `Flute: F`, `Lasso: R`); when a gamepad is
   active (`"gamepad"` mode) it switches cleanly to
-  `Move: Stick / D-Pad · Talk: A · Dash / Back: B · Journal: Y` plus unlocked
+  `Move: Stick / D-Pad · Talk: A · Back: B · Journal: Y` plus unlocked
   tools (`Lantern: X`, `Flute: RB`, `Lasso: LB`) and `Photo / Guide: View`. On
   touch devices (`:root[data-touch="on"]`) when `canPhotoFromJournal` is true
   (Milestone 154), `.journal-controls-card.has-photo` replaces the desktop

@@ -616,7 +616,7 @@ test(
     for (let guard = 0; guard < 16; guard += 1) {
       const battle = await readBattle(page);
       if (battle?.phase === "command" && battle.revealed >= battle.message.length) break;
-      await tap(".touch-confirm");
+      await tap(".sticker-dialogue");
     }
     expect((await readBattle(page))?.phase).toBe("command");
     await expect(trigger).toBeHidden();
@@ -624,7 +624,7 @@ test(
     await tap(".battle-command:has-text('Run')");
     expect((await readBattle(page))?.phase).toBe("run");
     for (let guard = 0; guard < 8 && (await readBattle(page)) !== null; guard += 1) {
-      await tap(".touch-confirm");
+      await tap(".sticker-dialogue");
     }
     expect(await readBattle(page)).toBeNull();
     await expect(html).not.toHaveAttribute("data-battle", "open");

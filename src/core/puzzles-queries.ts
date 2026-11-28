@@ -9,8 +9,6 @@ import {
 } from "./geometry";
 import { fluteTierBonuses, lanternTierBonuses } from "./workbench";
 
-export const DASH_SPEED_MULTIPLIER = 1.45;
-
 export const DEFAULT_PUSHABLE_RADIUS = 20;
 export const DEFAULT_PLATE_RADIUS = 28;
 const DEFAULT_RECEIVER_RADIUS = 28;
@@ -657,20 +655,12 @@ export function areaWithoutOverriddenCrossings(world: World, state: State, area:
 export function resolveOverworldMove(
   previous: Point,
   move: Point,
-  dashing: boolean,
   speed: number,
   solid: Area,
   radius: number,
 ): Point {
   const length = Math.sqrt(move.x * move.x + move.y * move.y);
   const scale = length > 1 ? 1 / length : 1;
-  if (dashing && length > 0) {
-    const halfStep = (speed * DASH_SPEED_MULTIPLIER) / 2;
-    const dx = move.x * scale * halfStep;
-    const dy = move.y * scale * halfStep;
-    const mid = resolveMove(previous, { x: previous.x + dx, y: previous.y + dy }, solid, radius);
-    return resolveMove(mid, { x: mid.x + dx, y: mid.y + dy }, solid, radius);
-  }
   return resolveMove(
     previous,
     { x: previous.x + move.x * scale * speed, y: previous.y + move.y * scale * speed },

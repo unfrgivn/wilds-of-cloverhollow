@@ -107,12 +107,12 @@ test("touch: the arrow stickers hold the catch high and low", async ({ browser }
   await toTheCatch(page);
   await expect(page.locator(".touch-reach")).toBeVisible();
   await expect(page.locator(".touch-stick")).toBeHidden();
+  await expect(page.locator(".touch-confirm")).toBeHidden();
+  await expect(page.locator(".touch-cancel")).toBeHidden();
   const hint = page.locator(".battle-check-hint");
   await expect(hint).toBeVisible();
   for (const arrow of [".touch-reach-up", ".touch-reach-down"]) {
     expect(await overlaps(hint, page.locator(arrow)), `the hint clears ${arrow}`).toBe(false);
-    for (const button of [".touch-confirm", ".touch-cancel"])
-      expect(await overlaps(page.locator(arrow), page.locator(button))).toBe(false);
   }
   await expect(page).toHaveScreenshot("catch-touch-hint-874.png");
   const check = (await readBattle(page))?.check;

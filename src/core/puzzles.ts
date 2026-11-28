@@ -35,7 +35,6 @@ const LASSO_CORRIDOR_HALF = 56;
 const LASSO_MISS_REACH = 110;
 const FLUTE_WHEEL_STATUS_TICKS = 24;
 const PUSH_WALK_SPEED = 2.4;
-const PUSH_DASH_SPEED = 3.2;
 const SNOWBALL_SLIDE_SPEED = 6.0;
 const SNOWBALL_PLATE_SNAP = 14;
 
@@ -698,7 +697,6 @@ export function stepPuzzles(
       const scale = moveLen > 1 ? 1 / moveLen : 1;
       const ux = input.move.x * scale;
       const uy = input.move.y * scale;
-      const pushSpeed = input.dash === true ? PUSH_DASH_SPEED : PUSH_WALK_SPEED;
 
       for (const def of pushables) {
         const currentLive = liveMap?.[def.id];
@@ -726,7 +724,7 @@ export function stepPuzzles(
         } else {
           const pushSolid = solidForPushable(def.id);
           const resolved = resolveCollision(
-            { x: pos.x + ax * pushSpeed, y: pos.y + ay * pushSpeed },
+            { x: pos.x + ax * PUSH_WALK_SPEED, y: pos.y + ay * PUSH_WALK_SPEED },
             pushSolid,
             radius,
           );

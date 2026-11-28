@@ -1578,7 +1578,11 @@ test.describe("sticker gallery", () => {
   for (const [state, shown] of Object.entries(battleParts)) {
     test(`${state} shows exactly its parts`, async ({ page }) => {
       await gallery(page, state);
-      const visible = state.startsWith("journal-") ? shown : [...shown, ...touchButtonsShown];
+      const visible = state.startsWith("journal-")
+        ? shown
+        : state.startsWith("battle-")
+          ? [...shown, ".touch-menu"]
+          : [...shown, ...touchButtonsShown];
       for (const part of allBattleParts) {
         if (visible.includes(part)) await expect(page.locator(part), part).toBeVisible();
         else await expect(page.locator(part), part).toBeHidden();

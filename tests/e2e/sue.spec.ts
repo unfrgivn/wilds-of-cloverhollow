@@ -128,7 +128,7 @@ test.describe("Sue party member", () => {
     for (let count = 0; count < 20; count += 1) {
       const battle = await readBattle(page);
       if (battle?.phase === "command" && battle.revealed >= battle.message.length) break;
-      await tap(".touch-confirm");
+      await tap(".sticker-dialogue");
     }
     await tap(".battle-command:has-text('Recover')");
     for (let count = 0; count < 80; count += 1) {
@@ -136,17 +136,17 @@ test.describe("Sue party member", () => {
       if (battle?.phase === "command" && battle.actorIndex === 1 &&
           battle.revealed >= battle.message.length) break;
       if (battle?.phase === "check") await step(page, 10);
-      else await tap(".touch-confirm");
+      else await tap(".sticker-dialogue");
     }
     await tap(".battle-command:has-text('Cast')");
     const check = await readBattle(page);
     if (check?.check?.kind !== "charge") throw new Error("Cast did not start a charge");
-    const confirm = page.locator(".touch-confirm");
-    await confirm.dispatchEvent("pointerdown", {
+    const tapStage = page.locator(".battle-check-tap");
+    await tapStage.dispatchEvent("pointerdown", {
       pointerId: 1, pointerType: "touch", isPrimary: true,
     });
     await step(page, check.check.spec.targetTick);
-    await confirm.dispatchEvent("pointerup", {
+    await tapStage.dispatchEvent("pointerup", {
       pointerId: 1, pointerType: "touch", isPrimary: true,
     });
     await step(page, 1);

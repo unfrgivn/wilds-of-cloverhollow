@@ -26,7 +26,6 @@ export type ActionFrame = {
   lantern?: boolean;
   flute?: boolean;
   lasso?: boolean;
-  dash?: boolean;
   choose?: number;
   target?: number;
   pointer?: { x: number; y: number };

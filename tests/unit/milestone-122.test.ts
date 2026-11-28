@@ -175,7 +175,7 @@ describe("Milestone 122: Resilient Save Queue & Error Recovery", () => {
 
 describe("Milestone 122: Adaptive Gamepad Controls Reference in Journal OPTIONS", () => {
   it("returns exact default keyboard controls matching existing journal-options baselines", () => {
-    const primary = "Move: Arrows / WASD · Dash: Shift · Talk: Z · Journal: J · Mute: M";
+    const primary = "Move: Arrows / WASD · Talk: Z · Journal: J · Mute: M";
     expect(
       journalControlsLines("keyboard", { hasLantern: false, hasFlute: false, hasLasso: false }),
     ).toEqual({
@@ -203,7 +203,7 @@ describe("Milestone 122: Adaptive Gamepad Controls Reference in Journal OPTIONS"
   });
 
   it("returns exact gamepad controller reference for all tool unlock combinations", () => {
-    const primary = "Move: Stick / D-Pad · Talk: A · Dash / Back: B · Journal: Y";
+    const primary = "Move: Stick / D-Pad · Talk: A · Back: B · Journal: Y";
     expect(
       journalControlsLines("gamepad", { hasLantern: false, hasFlute: false, hasLasso: false }),
     ).toEqual({ primary, tools: "Photo / Guide: View" });

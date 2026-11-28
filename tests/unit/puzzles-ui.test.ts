@@ -9,37 +9,13 @@ import {
   type Point,
   type State,
 } from "../../src/core";
-import {
-  combineInputFrames,
-  gamepadFrame,
-  GamepadLatch,
-  type StandardGamepad,
-} from "../../src/platform/gamepad";
-import { keyboardFrame } from "../../src/platform/keyboard";
 import { TouchInput } from "../../src/platform/touch";
-import { NEUTRAL_POSE } from "../../src/render/motion";
-import { computeFaePose } from "../../src/render/overworld-render";
 import { computePromptScreenView } from "../../src/render/view-projections";
 import { buildFluteWheelView } from "../../src/ui/flute-wheel";
 
 const { world } = loadContent();
 const none = blankInput();
 const press = (partial: Partial<ActionFrame>): ActionFrame => ({ ...none, ...partial });
-
-function pad(
-  buttons: readonly number[] = [],
-  axes: readonly number[] = [0, 0],
-  mapping = "standard",
-): StandardGamepad {
-  return {
-    mapping,
-    axes,
-    buttons: Array.from({ length: 16 }, (_, index) => ({
-      pressed: buttons.includes(index),
-      value: buttons.includes(index) ? 1 : 0,
-    })),
-  };
-}
 
 function makeState(
   area: string,
@@ -65,64 +41,9 @@ function makeState(
   };
 }
 
-describe("Cozy Dash & Tool Input Bindings (Keyboard, Gamepad, Touch)", () => {
-  it("maps ShiftLeft and ShiftRight to dash: true and omits dash when unpressed", () => {
-    const idle = keyboardFrame(new Set());
-    expect("dash" in idle).toBe(false);
-    expect(idle.dash).toBeUndefined();
-
-    const left = keyboardFrame(new Set(["ShiftLeft", "ArrowRight"]));
-    expect(left.dash).toBe(true);
-    expect(left.move).toEqual({ x: 1, y: 0 });
-
-    const right = keyboardFrame(new Set(["ShiftRight"]));
-    expect(right.dash).toBe(true);
-  });
-
-  it("maps gamepad B (1) and R2 (7) to dash, merges via combineInputFrames, and latches", () => {
-    const empty = gamepadFrame([pad()]);
-    expect("dash" in empty).toBe(false);
-
-    const byB = gamepadFrame([pad([1])]);
-    expect(byB.dash).toBe(true);
-    expect(byB.cancel).toBe(true);
-
-    const byR2 = gamepadFrame([pad([7])]);
-    expect(byR2.dash).toBe(true);
-    expect(byR2.cancel).toBe(false);
-
-    const mergedOff = combineInputFrames(blankInput(), blankInput(), blankInput());
-    expect("dash" in mergedOff).toBe(false);
-
-    const mergedFromKb = combineInputFrames({ ...blankInput(), dash: true }, blankInput(), none);
-    expect(mergedFromKb.dash).toBe(true);
-
-    const mergedFromPad = combineInputFrames(none, none, byR2);
-    expect(mergedFromPad.dash).toBe(true);
-
-    const latch = new GamepadLatch();
-    latch.update(byR2);
-    latch.update(blankInput());
-    const latched = latch.frame();
-    expect(latched.dash).toBe(true);
-    const cleared = latch.frame();
-    expect("dash" in cleared).toBe(false);
-  });
-
-  it("toggles TouchInput dash state cleanly and omits dash when off", () => {
+describe("Tool Input Bindings (Touch)", () => {
+  it("emits lasso only for the sampled tap and omits it when idle", () => {
     const touch = new TouchInput();
-    expect(touch.isDashOn()).toBe(false);
-    expect("dash" in touch.frame()).toBe(false);
-
-    expect(touch.toggleDash()).toBe(true);
-    expect(touch.isDashOn()).toBe(true);
-    expect(touch.frame().dash).toBe(true);
-    expect(touch.sample().dash).toBe(true);
-
-    touch.setDash(false);
-    expect(touch.isDashOn()).toBe(false);
-    expect("dash" in touch.frame()).toBe(false);
-
     touch.tapButton("lasso");
     expect(touch.sample().lasso).toBe(true);
     expect("lasso" in touch.frame()).toBe(false);
@@ -180,7 +101,7 @@ describe("Harmony Flute Wheel UI projection", () => {
   });
 });
 
-describe("Puzzle prompt screen projection & Cozy Dash Fae pose", () => {
+describe("Puzzle prompt screen projection", () => {
   it("projects Rotate, Hold, Call Back, and Play prompts when no Ink interactable targets", () => {
     const cam: Point = { x: 0, y: 0 };
 
@@ -218,35 +139,5 @@ describe("Puzzle prompt screen projection & Cozy Dash Fae pose", () => {
     const playPrompt = computePromptScreenView(world, nearBell, cam, 960, 720, 960, 720);
     expect(playPrompt.visible).toBe(true);
     expect(playPrompt.label).toBe("PLAY");
-  });
-
-  it("gives Fae a bouncy forward-leaning skip pose while dashing and obeys Reduced Motion", () => {
-    const base = makeState("plaza", "fountain", { facing: "right" });
-    const walking: State = {
-      ...base,
-      motion: { moving: true, distance: 18 },
-      previousInput: press({ move: { x: 1, y: 0 } }),
-    };
-    const dashingRight: State = {
-      ...base,
-      facing: "right",
-      motion: { moving: true, distance: 18 },
-      previousInput: press({ move: { x: 1, y: 0 }, dash: true }),
-    };
-    const dashingLeft: State = {
-      ...dashingRight,
-      facing: "left",
-    };
-
-    const walk = computeFaePose(walking, true, 72, walking.player, null, null);
-    const dashR = computeFaePose(dashingRight, true, 72, dashingRight.player, null, null);
-    const dashL = computeFaePose(dashingLeft, true, 72, dashingLeft.player, null, null);
-    const reduced = computeFaePose(dashingRight, false, 72, dashingRight.player, null, null);
-
-    expect(dashR.rotation).toBeGreaterThan(0);
-    expect(dashL.rotation).toBeLessThan(0);
-    expect(dashR.rotation).toBeCloseTo(-dashL.rotation, 6);
-    expect(Math.abs(dashR.offsetY)).toBeGreaterThan(Math.abs(walk.offsetY));
-    expect(reduced).toEqual(NEUTRAL_POSE);
   });
 });

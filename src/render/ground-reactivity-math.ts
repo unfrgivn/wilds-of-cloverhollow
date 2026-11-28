@@ -329,7 +329,6 @@ export function emitFootstepParticles(
   stride: number,
   tick: number,
   isNpc: boolean,
-  dashing = false,
 ): number {
   let next = cursor;
   const emit = (
@@ -348,15 +347,6 @@ export function emitFootstepParticles(
   const k = isNpc ? 0.78 : 1;
   const rotA = (stride * 0.7) % (Math.PI * 2);
   const rotB = (stride * 1.3 + 1.1) % (Math.PI * 2);
-
-  if (dashing && !isNpc) {
-    const heelTint =
-      kind === "snow-sparkle" ? 0xdcf4ff : kind === "grass-fleck" ? 0xc8e898 :
-      kind === "water-ripple" ? 0xb8f0f6 : 0xf0dcba;
-    emit(x + backX * 22 + perpX * side * 4, y + backY * 7 + perpY * side * 3,
-      backX * 0.78, backY * 0.34 - 0.36, 0, 18, heelTint, 0.56, 0.24, 0.48, 0.9,
-      rotB, 0.04 * side, "puff");
-  }
 
   if (kind === "water-ripple") {
     const rx = x + backX * 16 + perpX * side * 5;

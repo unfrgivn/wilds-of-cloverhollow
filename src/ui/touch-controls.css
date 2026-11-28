@@ -26,7 +26,7 @@
   position: fixed;
   inset: 0;
   z-index: 10;
-  pointer-events: auto;
+  pointer-events: none;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -35,6 +35,9 @@
 
 .touch-stick {
   position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: calc(var(--stick-radius) * 2);
   height: calc(var(--stick-radius) * 2);
   left: calc(20px + var(--safe-left));
@@ -44,6 +47,19 @@
   background: #fff4d6aa;
   box-shadow: 0 4px 8px #513b3240;
   pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch-stick-knob {
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid #513b32;
+  border-radius: 50%;
+  background: #fff4d6ee;
+  box-shadow: 0 3px 6px #513b3240;
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -197,44 +213,14 @@
   stroke-width: 1.3;
   stroke-linejoin: round;
 }
-.touch-dash {
-  position: absolute;
-  left: calc(20px + var(--safe-left));
-  bottom: calc(144px + var(--safe-bottom));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-width: 2.5px;
-  background: #fff4d6cc;
-  color: #513b32;
-  font-size: 22px;
-  line-height: 1;
-  touch-action: manipulation;
-}
-.touch-dash.is-on {
-  background: #ffe89a;
-  box-shadow: 0 0 14px #ffe89acc, 0 4px 8px #513b3240;
-}
-/* The tools do nothing in a conversation or a battle (spec 3.2), so they step
-   aside: the dialogue reserves room for confirm and cancel only. */
+/* The tools do nothing in a conversation (spec 3.2), so they step aside:
+   dialogue reserves room for confirm and cancel only. */
 :root[data-dialogue="open"] :is(.touch-lantern, .touch-flute, .touch-lasso),
-:root[data-battle="open"] :is(.touch-lantern, .touch-flute, .touch-lasso),
-:root[data-cutscene="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-dash, .touch-stick, .touch-menu),
-:root[data-playground="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-dash, .touch-stick, .touch-menu),
+:root[data-cutscene="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-stick, .touch-menu),
+:root[data-playground="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-stick, .touch-menu),
 :root[data-flute-wheel="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-stick, .touch-menu, .touch-confirm),
 :root[data-photo="on"] :is(.touch-lantern, .touch-flute, .touch-lasso),
-:root[data-credits="open"] :is(.touch-lasso, .touch-dash) {
-  display: none;
-}
-:root[data-dialogue="open"] .touch-dash,
-:root[data-battle="open"] .touch-dash,
-:root[data-arcade="open"] .touch-dash,
-:root[data-flute-wheel="open"] .touch-dash,
-:root[data-photo="on"] .touch-dash,
-:root[data-check="catch"] .touch-dash,
-:root[data-check="lean"] .touch-dash {
+:root[data-credits="open"] .touch-lasso {
   display: none;
 }
 .touch-lantern.is-on {
@@ -256,11 +242,8 @@
   display: none;
 }
 
-:root[data-battle="open"] .touch-controls {
-  pointer-events: none;
-}
-
-:root[data-battle="open"] .touch-stick {
+:root[data-battle="open"] .touch-stick,
+:root[data-battle="open"] .touch-buttons {
   display: none;
 }
 

@@ -3,6 +3,7 @@ import { shouldShowTouchControls, TouchInput } from "../platform/touch";
 import "./touch-controls.css";
 
 const STICK_RADIUS = 56;
+const KNOB_TRAVEL = STICK_RADIUS - 22;
 const BUTTONS = [
   ["confirm", "✓"],
   ["cancel", "×"],
@@ -141,19 +142,11 @@ export function mountTouchControls(): TouchInput {
   root.setAttribute("aria-label", "Touch controls");
   const stick = document.createElement("div");
   stick.className = "touch-stick";
+  const knob = document.createElement("div");
+  knob.className = "touch-stick-knob";
+  knob.setAttribute("aria-hidden", "true");
+  stick.append(knob);
   root.append(stick);
-  const dash = document.createElement("button");
-  dash.className = "touch-button touch-dash";
-  dash.type = "button";
-  dash.textContent = "»";
-  dash.setAttribute("aria-label", "Dash toggle");
-  dash.setAttribute("aria-pressed", "false");
-  dash.addEventListener("click", () => {
-    const on = input.toggleDash();
-    dash.classList.toggle("is-on", on);
-    dash.setAttribute("aria-pressed", on ? "true" : "false");
-  });
-  root.append(dash);
   const trace = document.createElement("div");
   trace.className = "touch-trace";
   trace.hidden = true;
@@ -242,23 +235,26 @@ export function mountTouchControls(): TouchInput {
     { side: "left", label: "◀\uFE0E", name: "move left", direction: { x: -1, y: 0 } },
     { side: "right", label: "▶\uFE0E", name: "move right", direction: { x: 1, y: 0 } },
   ], true);
-  const releaseStick = (event: PointerEvent): void => {
-    input.endStick(event);
-    stick.style.removeProperty("left");
-    stick.style.removeProperty("top");
-    stick.style.removeProperty("bottom");
+  const syncKnob = (move: Point): void => {
+    if (move.x === 0 && move.y === 0) knob.style.removeProperty("transform");
+    else knob.style.transform = `translate(${move.x * KNOB_TRAVEL}px, ${move.y * KNOB_TRAVEL}px)`;
   };
-  root.addEventListener("pointerdown", (event) => {
-    if (event.target === root || event.target === stick) {
-      input.beginStick(event);
-      stick.style.left = `${event.clientX - STICK_RADIUS}px`;
-      stick.style.top = `${event.clientY - STICK_RADIUS}px`;
-      stick.style.bottom = "auto";
-    }
+  const releaseStick = (event: PointerEvent): void => {
+    syncKnob(input.endStick(event));
+  };
+  stick.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    stick.setPointerCapture(event.pointerId);
+    const rect = stick.getBoundingClientRect();
+    const origin: Point = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    syncKnob(input.beginStick(event, origin));
   });
-  root.addEventListener("pointermove", (event) => input.moveStick(event));
-  root.addEventListener("pointerup", releaseStick);
-  root.addEventListener("pointercancel", releaseStick);
+  stick.addEventListener("pointermove", (event) => {
+    syncKnob(input.moveStick(event));
+  });
+  stick.addEventListener("pointerup", releaseStick);
+  stick.addEventListener("pointercancel", releaseStick);
+  stick.addEventListener("lostpointercapture", releaseStick);
   trace.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     trace.setPointerCapture(event.pointerId);

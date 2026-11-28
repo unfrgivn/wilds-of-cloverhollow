@@ -7,10 +7,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 22
+    "ticks": 32
   },
   {
     "frame": {
@@ -20,10 +19,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 16
+    "ticks": 23
   },
   {
     "frame": {
@@ -58,10 +56,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 49
+    "ticks": 70
   },
   {
     "frame": {
@@ -96,10 +93,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 28
+    "ticks": 41
   },
   {
     "frame": {
@@ -109,8 +105,7 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
     "ticks": 1
   },
@@ -171,10 +166,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 80
+    "ticks": 117
   },
   {
     "frame": {
@@ -184,10 +178,9 @@
       },
       "confirm": false,
       "cancel": false,
-      "menu": false,
-      "dash": true
+      "menu": false
     },
-    "ticks": 8
+    "ticks": 10
   },
   {
     "frame": {

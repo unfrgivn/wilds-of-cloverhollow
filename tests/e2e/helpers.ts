@@ -407,7 +407,6 @@ function keysFor(frame: ActionFrame): string[] {
     ...(frame.lantern ? ["l"] : []),
     ...(frame.flute ? ["f"] : []),
     ...(frame.lasso ? ["r"] : []),
-    ...(frame.dash ? ["ShiftLeft"] : []),
   ];
 }
 

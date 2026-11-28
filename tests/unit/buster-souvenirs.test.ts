@@ -328,7 +328,8 @@ describe("Buster's Star-Line Stamp Card errand and regional souvenir stands", ()
       id: "sea-salt-taffy",
       favourite: true,
     });
-    const coastalUsed = step(world, coastalTray, { ...blank, choose: 0 }).state;
+    const coastalTargeting = step(world, coastalTray, { ...blank, choose: 0 }).state;
+    const coastalUsed = press(coastalTargeting);
     expect(coastalUsed.battle?.energy).toBe(3);
     expect(coastalUsed.battle?.calm).toBe(60);
     expect(coastalUsed.battle?.message).toContain("Sea-Salt Taffy! Their seaside favourite!");
@@ -343,7 +344,8 @@ describe("Buster's Star-Line Stamp Card errand and regional souvenir stands", ()
       id: "maple-brittle",
       favourite: true,
     });
-    const mountainUsed = step(world, mountainTray, { ...blank, choose: 0 }).state;
+    const mountainTargeting = step(world, mountainTray, { ...blank, choose: 0 }).state;
+    const mountainUsed = press(mountainTargeting);
     expect(mountainUsed.battle?.energy).toBe(4);
     expect(mountainUsed.battle?.calm).toBe(65);
     expect(mountainUsed.battle?.message).toContain("Maple Pine Brittle! Their mountain favourite!");

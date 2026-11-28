@@ -3,7 +3,8 @@ import type {
 } from "./types";
 import {
   addTreat, applyPlainSnack, battleMessage, consumeTreat, moveOn, purchaseTreat, restTurn,
-  stepFluteAssist, stepLassoAssist, stepTalkPhase, stepTreatMenu,
+  stepAllyTarget, stepFluteAssist, stepLassoAssist, stepRecoverCommand, stepTalkPhase,
+  stepTreatMenu,
 } from "./battle-assists";
 import {
   activeFoeIndices, activeTargetIndex, advanceMultiFoeTurn, allFoesSoothed, cycleTargetIndex,
@@ -14,12 +15,13 @@ import {
   resolveRunPhase, resolveSoothedPhase, startBattle, startFirstStrike, startFormationBattle,
   tryToolFirstStrike,
 } from "./battle-resolve";
+import { firstEnabledSkillIndex, skillTrayItems, stepSkillMenu } from "./battle-skills";
 import {
   activeBattleActor, answerFeeling, battleCommands, battleTurnRoster, battleView,
-  breatheMessage, inTalkMode, nextCommand, recoverMessage, resolveCritterCheck,
+  defaultAllyTargetIndex, inTalkMode, nextCommand, resolveCritterCheck,
   revealCharacters, talkContent, talkLine, totalTreatCount, widenBattleCheck, type TextSpeed,
 } from "./battle-view";
-import { activeBlessingEffects } from "./blessings";
+import { allBattlePartyResting, nextStandingActorIndex } from "./battle-vitals";
 import { isBossPhase2, resolveBossPhase2Check } from "./boss-ai";
 import {
   checkDraws, createCheck, echoNoteFromEdge, laneFromStick, leanFromStick, pickFromDraw, stepCheck,
@@ -36,12 +38,8 @@ import { inkFacts } from "./roam";
 import {
   decayBattleStatuses, filterStatusesByTarget, hasBattleStatus, statusTurns,
 } from "./statuses";
-import {
-  currentMagic, maxLife, recoverHealAmount, recoverMagicCost, withVitals,
-} from "./vitals";
+import { battleRosterIds } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
-import { firstEnabledSkillIndex, skillTrayItems, stepSkillMenu } from "./battle-skills";
-import { actorRestKeys } from "./skills";
 
 export {
   activeBattleActor, addTreat, afterCalm, battleCommands, battleTurnRoster, battleView, CALM_HOOK,
@@ -108,10 +106,11 @@ function nextTurn(world: World, state: State, battle: Battle, critter: Critter):
   const talk = critter.talk;
   const talkMode = talk !== null && battle.calm >= talk.talkAt;
   if (talkMode && talk === null) throw new Error(`Critter ${critter.id} has no Talk content`);
-  const roster = battleTurnRoster(world, state);
-  const actorIndex = talkMode || battle.turn === 0
+  const actorIndex = talkMode
     ? 0
-    : ((battle.actorIndex ?? 0) + 1) % roster.length;
+    : battle.turn === 0
+      ? nextStandingActorIndex(world, state, battle, 0)
+      : nextStandingActorIndex(world, state, battle, (battle.actorIndex ?? 0) + 1);
   const label = talkMode ? talk.prompt : critter.lines.command;
   const decayed = battle.foes !== undefined
     ? decayBattleStatuses(filterStatusesByTarget(battle.statuses, "party"))
@@ -263,7 +262,7 @@ function stepBattleInner(
           : moveOn(next, talkMode ? talkValue.prompt : critter.lines.command, "command");
         const [withFeelings, rolledMulti] = initMultiFoeFeelings(world, nextBase, {
           ...openingMulti,
-          actorIndex: 0,
+          actorIndex: talkMode ? 0 : nextStandingActorIndex(world, state, openingMulti, 0),
           talkMode,
         });
         const selectedMulti = withFeelings.phase === "command"
@@ -287,7 +286,10 @@ function stepBattleInner(
             "command",
           );
       const entered: Battle = {
-        ...opening, actorIndex: 0, feelings: talkMode ? [] : feelings, talkMode,
+        ...opening,
+        actorIndex: talkMode ? 0 : nextStandingActorIndex(world, state, opening, 0),
+        feelings: talkMode ? [] : feelings,
+        talkMode,
         windUp: hasSurge
           ? { feelings: surgeBubbles, popped: surgeBubbles.map(() => false),
               left: surgeBubbles.length }
@@ -388,7 +390,7 @@ function stepBattleInner(
           windUp: null,
         },
       };
-    } else if (next.phase === "burstResult" && next.energy <= 0)
+    } else if (next.phase === "burstResult" && allBattlePartyResting(world, state, next))
       next = moveOn(next, critter.lines.rest, "rest");
     else if (
       next.phase === "burstResult" &&
@@ -408,6 +410,9 @@ function stepBattleInner(
     return { ...nextBase, battle: next };
   }
   if (next.phase === "command") {
+    if (next.allyTarget !== undefined) {
+      return stepAllyTarget(world, state, nextBase, next, critter, input, confirm, weatherMode);
+    }
     if (next.treatMenu === true) {
       return stepTreatMenu(world, state, nextBase, next, critter, input, confirm, weatherMode);
     }
@@ -494,38 +499,7 @@ function stepBattleInner(
     if (chosen.id === "run")
       return { ...nextBase, battle: battleMessage(next, critter.lines.run, "run") };
     if (chosen.id === "recover") {
-      const actor = activeBattleActor(world, { ...state, battle: next });
-      const nextRest = restTurn(next.rest);
-      for (const key of actorRestKeys(world, actor.id)) delete nextRest[key];
-      const mp = currentMagic(world, state);
-      const cost = recoverMagicCost(world);
-      if (mp >= cost) {
-        const healBonus = activeBlessingEffects(world, state).snackHealBonus;
-        const healed = Math.min(
-          maxLife(world, state),
-          next.energy + recoverHealAmount(world, state) + healBonus,
-        );
-        return {
-          ...withVitals(world, nextBase, { magic: mp - cost }),
-          battle: {
-            ...moveOn(next, recoverMessage(actor), "result"),
-            command: "recover",
-            answered: false,
-            rest: nextRest,
-            energy: healed,
-          },
-        };
-      }
-      return {
-        ...withVitals(world, nextBase, { magic: mp + 1 }),
-        battle: {
-          ...moveOn(next, breatheMessage(actor), "result"),
-          command: "recover",
-          answered: false,
-          rest: nextRest,
-          energy: next.energy,
-        },
-      };
+      return stepRecoverCommand(world, state, nextBase, next);
     }
     if (chosen.id === "talk" && critter.talk !== null) {
       const content = talkContent(critter);
@@ -560,9 +534,21 @@ function stepBattleInner(
       if (hasEncoreModifier(next, "pure-heart")) return { ...nextBase, battle: next };
       if (totalTreatCount(state.treats) > 0)
         return { ...nextBase, battle: { ...next, treatMenu: true, treatSelected: 0 } };
+      if (battleRosterIds(world, state).length >= 2) {
+        return {
+          ...nextBase,
+          battle: {
+            ...next,
+            allyTarget: {
+              action: "snack",
+              selected: defaultAllyTargetIndex(world, state, next),
+            },
+          },
+        };
+      }
       const { answered, windUp, feelingId } = answerFeeling(world, next, chosen.id);
       return applyPlainSnack(
-        world, state, nextBase, next, critter, answered, windUp, feelingId, weatherMode,
+        world, state, nextBase, next, critter, answered, windUp, feelingId, weatherMode, "fae",
       );
     }
     if (chosen.id === "skills") {

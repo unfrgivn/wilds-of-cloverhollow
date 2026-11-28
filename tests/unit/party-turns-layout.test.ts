@@ -220,7 +220,10 @@ describe("per-member battle turns and Recover", () => {
       detail: "+3 · 2 MP",
       disabled: false,
     });
-    const after = pressConfirm(start);
+    // Multi-member roster opens allyTarget defaulting to lowest HP ratio (Fae: 1/5).
+    const targeting = pressConfirm(start);
+    expect(targeting.battle?.allyTarget).toEqual({ action: "recover", selected: 0 });
+    const after = pressConfirm(targeting);
     expect(after.battle?.phase).toBe("result");
     expect(after.battle?.command).toBe("recover");
     expect(after.battle?.energy).toBe(4);
@@ -234,7 +237,7 @@ describe("per-member battle turns and Recover", () => {
       selected: 1,
       energy: 4,
     });
-    const afterNearFull = pressConfirm(nearFull);
+    const afterNearFull = pressConfirm(pressConfirm(nearFull));
     expect(afterNearFull.battle?.energy).toBe(5);
     expect(afterNearFull.battle?.message).toContain("Fae");
 
@@ -243,7 +246,7 @@ describe("per-member battle turns and Recover", () => {
       selected: 1,
       energy: 5,
     });
-    const afterFull = pressConfirm(full);
+    const afterFull = pressConfirm(pressConfirm(full));
     expect(afterFull.battle?.energy).toBe(5);
     expect(afterFull.battle?.message).toContain("Fae");
   });

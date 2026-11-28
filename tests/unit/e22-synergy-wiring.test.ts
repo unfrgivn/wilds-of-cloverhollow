@@ -55,6 +55,7 @@ import {
 } from "../../src/core";
 import {
   applyPlainSnack,
+  stepAllyTarget,
   stepLassoAssist,
   stepTreatMenu,
 } from "../../src/core/battle-assists";
@@ -573,7 +574,7 @@ describe("Track E22: 3. Weather -> Battle Mood Resonance & Field Guide", () => {
       treatMenu: true,
       treatSelected: 1,
     };
-    const treatClear = stepTreatMenu(
+    const treatClearMenu = stepTreatMenu(
       world,
       baseState,
       baseState,
@@ -583,7 +584,19 @@ describe("Track E22: 3. Weather -> Battle Mood Resonance & Field Guide", () => {
       true,
       "clear",
     );
-    const treatSun = stepTreatMenu(
+    const treatClear = treatClearMenu.battle?.allyTarget !== undefined
+      ? stepAllyTarget(
+          world,
+          treatClearMenu,
+          treatClearMenu,
+          treatClearMenu.battle,
+          frog,
+          { ...blankInput(), confirm: true },
+          true,
+          "clear",
+        )
+      : treatClearMenu;
+    const treatSunMenu = stepTreatMenu(
       world,
       baseState,
       baseState,
@@ -593,6 +606,18 @@ describe("Track E22: 3. Weather -> Battle Mood Resonance & Field Guide", () => {
       true,
       "sunshower",
     );
+    const treatSun = treatSunMenu.battle?.allyTarget !== undefined
+      ? stepAllyTarget(
+          world,
+          treatSunMenu,
+          treatSunMenu,
+          treatSunMenu.battle,
+          frog,
+          { ...blankInput(), confirm: true },
+          true,
+          "sunshower",
+        )
+      : treatSunMenu;
     expect((treatSun.battle?.calm ?? 0) - (treatClear.battle?.calm ?? 0)).toBe(2);
   });
 

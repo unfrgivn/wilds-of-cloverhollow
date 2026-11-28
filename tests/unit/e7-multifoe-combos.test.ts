@@ -765,12 +765,17 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
     });
 
     // 1. Yarn-Ball Lullaby (Fae + Maddie, cost 2, ring, +1 leaf, +1 burstSoften, pops 1 bubble).
+    const baseVitals = base.battle!.partyVitals!;
     const lullabyReady: State = {
       ...base,
       battle: {
         ...base.battle!,
         sparkle: 2,
         energy: 3,
+        partyVitals: {
+          ...baseVitals,
+          fae: { ...baseVitals.fae!, life: 3 },
+        },
         windUp: makeWindUp(2),
         foes: base.battle!.foes!.map((f, i) => (i === 0 ? { ...f, windUp: makeWindUp(2) } : f)),
       },
@@ -859,6 +864,10 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
         foes: almostCalmFoes,
         sparkle: 3,
         energy: 2,
+        partyVitals: {
+          ...baseVitals,
+          fae: { ...baseVitals.fae!, life: 2 },
+        },
       },
     };
     const harmonyIdx = battleCommands(world, harmony).findIndex(

@@ -1,6 +1,35 @@
 import type { MemberSkillsInfo } from "../core/skills";
 import { element, setAttribute, setText } from "./dom";
 
+export type JournalMemberVitalsInline = {
+  life: number;
+  lifeMax: number;
+  energy: number;
+  energyMax: number;
+  magic: number;
+  magicMax: number;
+};
+
+/** Renders live per-member HP/EN/MP vitals inside a journal member card. */
+export function renderJournalMemberVitals(
+  vitalsNode: HTMLElement,
+  vitals: JournalMemberVitalsInline | undefined,
+): void {
+  if (vitals === undefined) {
+    vitalsNode.hidden = true;
+    return;
+  }
+  vitalsNode.hidden = false;
+  setAttribute(vitalsNode, "data-life", `${vitals.life}/${vitals.lifeMax}`);
+  setAttribute(vitalsNode, "data-energy", `${vitals.energy}/${vitals.energyMax}`);
+  setAttribute(vitalsNode, "data-magic", `${vitals.magic}/${vitals.magicMax}`);
+  setText(
+    vitalsNode,
+    `HP ${vitals.life}/${vitals.lifeMax} · EN ${vitals.energy}/${vitals.energyMax} · ` +
+      `MP ${vitals.magic}/${vitals.magicMax}`,
+  );
+}
+
 /** Renders learned skill chips and next-unlock teaser inside a journal member card. */
 export function renderJournalMemberSkills(
   skillsNode: HTMLElement,

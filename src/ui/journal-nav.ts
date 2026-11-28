@@ -147,7 +147,7 @@ const navPages: readonly JournalNavPage[] = ["notes", "map", "options"];
 
 /** Interactive controls on the Journal NOTES spread owning horizontal Arrow focus stepping. */
 export const JOURNAL_NOTES_HORIZONTAL_SELECTOR =
-  ".journal-slot.is-inspectable, .journal-camp-btn, .journal-treat-pill, " +
+  ".journal-slot.is-inspectable, .journal-camp-target, .journal-camp-btn, .journal-treat-pill, " +
   "button.journal-gems, button.journal-bestiary-banner, " +
   "button.journal-ribbons-banner, button.journal-pins-banner";
 
@@ -182,6 +182,7 @@ export function createJournalNavController(host: JournalNavHost): {
     [
       ...host.notesPage.querySelectorAll<HTMLElement>(
         "button.journal-gems:not([hidden]), " +
+          ".journal-camp-target:not([hidden]):not(:disabled), " +
           ".journal-camp-btn:not([hidden]):not(:disabled), " +
           ".journal-treat-pill:not([hidden]):not(:disabled)",
       ),

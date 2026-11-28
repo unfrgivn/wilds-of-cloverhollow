@@ -1,14 +1,18 @@
 import {
+  applyBattleVitals,
   battleCommands,
+  battleMemberVitals,
   battleView,
   blankInput,
   createState,
   currentMagic,
   hasBattleStatus,
+  initBattlePartyVitals,
   learnedSkillsForActor,
   levelForXp,
   levelUpEvents,
   maxMagic,
+  maxMemberVitals,
   newlyLearnedSkills,
   stableHash,
   step,
@@ -67,11 +71,39 @@ function xpForLevel(worldRef: World, level: number): number {
 
 function setAllLevels(worldRef: World, state: State, level: number): State {
   const xp = xpForLevel(worldRef, level);
-  return {
+  const next: State = {
     ...state,
     xp,
     party: state.party.map((member) => ({ ...member, xp })),
   };
+  if (next.battle === null) return next;
+  const partyVitals = initBattlePartyVitals(worldRef, next);
+  return {
+    ...next,
+    battle: {
+      ...next.battle,
+      energy: partyVitals.fae?.life ?? next.battle.energy,
+      partyVitals,
+    },
+  };
+}
+
+function memberBattleMp(worldRef: World, state: State, actorId: ActorId): number {
+  if (state.battle === null) return currentMagic(worldRef, state);
+  return battleMemberVitals(worldRef, state, state.battle, actorId).magic;
+}
+
+function confirmAllyTarget(worldRef: World, initial: State, targetId: string): State {
+  let state = initial;
+  const items = battleView(worldRef, state)?.allyTargetTray ?? [];
+  const targetIdx = items.findIndex((item) => item.id === targetId);
+  assert(targetIdx >= 0, `ally target "${targetId}" not found in [${items.map((i) => i.id)}]`);
+  for (let guard = 0; guard < items.length + 2; guard += 1) {
+    if (state.battle?.allyTarget?.selected === targetIdx) break;
+    state = stepMoveY(worldRef, state, 1);
+  }
+  assert(state.battle?.allyTarget?.selected === targetIdx, `could not select ally "${targetId}"`);
+  return stepConfirmEdge(worldRef, state);
 }
 
 function solveCheckFrame(check: CheckState, prev: ActionFrame): ActionFrame {
@@ -338,24 +370,30 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
   const pupAfterT1 = state.battle?.foes?.[0]?.calm ?? 0;
   assert(pupAfterT1 > 0 && pupAfterT1 < 100, `unexpected Turn 1 pup calm ${pupAfterT1}`);
 
-  // Turn 2 (Sue): Bubble Dome (2 MP, instant support -> bubbled + gentle calm, 7 -> 5 MP).
+  // Turn 2 (Sue): Bubble Dome (2 MP, instant support -> bubbled + gentle calm, Sue's own MP -2).
+  const sueMaxMp = maxMemberVitals(worldRef, state, "sue").magicMax;
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "sue", "Turn 2 should be Sue");
   state = openSkillTray(worldRef, state);
   state = chooseSkillInTray(worldRef, state, "skill:bubble-dome");
   assert(state.battle?.phase === "result", "Bubble Dome should resolve instantly to result");
-  const mpAfterT2 = currentMagic(worldRef, state);
-  assert(mpAfterT2 === 5, `Turn 2 MP expected 5, got ${mpAfterT2}`);
+  const sueMpAfterT2 = memberBattleMp(worldRef, state, "sue");
+  assert(
+    sueMpAfterT2 === sueMaxMp - 2,
+    `Turn 2 Sue MP expected ${sueMaxMp - 2}, got ${sueMpAfterT2}`,
+  );
+  assert(currentMagic(worldRef, state) === 7, "Sue's spell should not spend Fae's MP");
   assert(hasBattleStatus(state.battle?.statuses, "bubbled"), "Turn 2 expected bubbled status");
   const pupAfterT2 = state.battle?.foes?.[0]?.calm ?? 0;
   assert(pupAfterT2 > pupAfterT1 && pupAfterT2 < 100, `unexpected Turn 2 pup calm ${pupAfterT2}`);
 
   // Turn 3 (Jordan): Acorn Lob (0 MP, charge GREAT -> rest 1, soothes pup & clears statuses).
+  const jordanMaxMp = maxMemberVitals(worldRef, state, "jordan").magicMax;
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "jordan", "Turn 3 should be Jordan");
   state = openSkillTray(worldRef, state);
   state = chooseSkillInTray(worldRef, state, "skill:acorn-lob");
-  assert(currentMagic(worldRef, state) === 5, "Acorn Lob should spend 0 MP");
+  assert(memberBattleMp(worldRef, state, "jordan") === jordanMaxMp, "Acorn Lob should spend 0 MP");
   assert(state.battle?.rest["skill:acorn-lob"] === 1, "Acorn Lob should set rest 1");
   assert(state.battle?.check?.kind === "charge", "Acorn Lob should start charge check");
   state = playCheckToEnd(worldRef, state);
@@ -367,11 +405,15 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
   );
 
   // Turn 4 (Maddie): Double Pounce (0 MP, star chain GREAT -> distracted on crab + rest 1).
+  const maddieMaxMp = maxMemberVitals(worldRef, state, "maddie").magicMax;
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "maddie", "Turn 4 should be Maddie");
   state = openSkillTray(worldRef, state);
   state = chooseSkillInTray(worldRef, state, "skill:double-pounce");
-  assert(currentMagic(worldRef, state) === 5, "Double Pounce should spend 0 MP");
+  assert(
+    memberBattleMp(worldRef, state, "maddie") === maddieMaxMp,
+    "Double Pounce should spend 0 MP",
+  );
   assert(state.battle?.rest["skill:double-pounce"] === 1, "Double Pounce should set rest 1");
   assert(state.battle?.rest["skill:acorn-lob"] === undefined, "Acorn Lob rest should tick off");
   assert(state.battle?.check?.kind === "chain", "Double Pounce should start chain check");
@@ -385,28 +427,37 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
   const crabAfterT4 = state.battle?.foes?.[1]?.calm ?? 0;
   assert(crabAfterT4 > 0 && crabAfterT4 < 100, `unexpected Turn 4 crab calm ${crabAfterT4}`);
 
-  // Turn 5 (Fae): Starlight Chorus (4 MP, 5 -> 1 MP) -> MISS -> 0 calm + half-MP refund (+2 -> 3).
+  // Turn 5 (Fae): Starlight Chorus (4 MP, 7 -> 3 MP) -> MISS -> 0 calm + half-MP refund (+2 -> 5).
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "fae", "Turn 5 should be Fae");
   state = openSkillTray(worldRef, state);
   state = chooseSkillInTray(worldRef, state, "skill:starlight-chorus");
-  assert(currentMagic(worldRef, state) === 1, "Starlight Chorus should deduct 4 MP (5 -> 1)");
+  assert(currentMagic(worldRef, state) === 3, "Starlight Chorus should deduct 4 MP (7 -> 3)");
   assert(state.battle?.rest["skill:double-pounce"] === undefined, "Double Pounce rest ticked off");
   state = playCheckToEnd(worldRef, state, true);
   assert(state.battle?.lastGrade === "miss", "Turn 5 Starlight Chorus expected MISS");
   assert(state.battle?.foes?.[1]?.calm === crabAfterT4, "missed spell should add 0 calm");
-  assert(currentMagic(worldRef, state) === 3, "missed 4-MP spell should refund +2 MP (1 -> 3)");
+  assert(currentMagic(worldRef, state) === 5, "missed 4-MP spell should refund +2 MP (3 -> 5)");
 
-  // Turn 6 (Sue): Recover (2 MP, 3 -> 1 MP) heals without calming Crab so Jordan hits Low-MP.
+  // Turn 6 (Sue): Recover (2 MP, sueMaxMp-2 -> sueMaxMp-4) heals via Ally Target without calming.
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "sue", "Turn 6 should be Sue");
   state = selectTopCommand(worldRef, state, "recover");
-  assert(currentMagic(worldRef, state) === 1, "Turn 6 Recover should spend 2 MP (3 -> 1)");
+  assert(state.battle?.allyTarget !== undefined, "Turn 6 Recover should open ally target tray");
+  state = confirmAllyTarget(worldRef, state, "fae");
+  assert(
+    memberBattleMp(worldRef, state, "sue") === sueMaxMp - 4,
+    `Turn 6 Recover should spend 2 of Sue's MP (${sueMaxMp - 2} -> ${sueMaxMp - 4})`,
+  );
   assert(state.battle?.foes?.[1]?.calm === crabAfterT4, "Recover should add 0 calm");
 
   // Turn 7 (Jordan): Verify Campfire Glow (3 MP) is disabled at 1 MP, cancel tray, eat Snack (+1).
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "jordan", "Turn 7 should be Jordan");
+  if (state.battle !== null) {
+    const lowJordan = applyBattleVitals(worldRef, state, state.battle, { jordan: { magic: 1 } });
+    state = { ...lowJordan.state, battle: lowJordan.battle };
+  }
   state = openSkillTray(worldRef, state);
   const campfireItem = battleView(worldRef, state)?.skillTray?.items.find(
     (item) => item.id === "skill:campfire-glow",
@@ -418,7 +469,12 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
   state = stepCancelEdge(worldRef, state);
   assert(state.battle?.skillMenu !== true, "Cancel should close skill tray");
   state = selectTopCommand(worldRef, state, "snack");
-  assert(currentMagic(worldRef, state) === 2, "Snack should restore +1 MP (1 -> 2)");
+  assert(state.battle?.allyTarget !== undefined, "Turn 7 Snack should open ally target tray");
+  state = confirmAllyTarget(worldRef, state, "jordan");
+  assert(
+    memberBattleMp(worldRef, state, "jordan") === 2,
+    "Snack targeted at Jordan should restore +1 MP (1 -> 2)",
+  );
 
   // Turn 8 (Maddie): Yarn Whirl (0 MP, spin-snag GREAT) finishes crab and wins the battle.
   state = advanceToCommand(worldRef, state);
@@ -453,11 +509,15 @@ function runMultiFoeAoeSweep(worldRef: World, lv11State: State): State {
   const crabAfterBrush = state.battle?.foes?.[1]?.calm ?? 0;
   assert(pupAfterBrush > 0 && crabAfterBrush > 0, "Brush Flurry should splash both foes");
 
+  const sueAoeMaxMp = maxMemberVitals(worldRef, state, "sue").magicMax;
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "sue", "Turn 2 should be Sue");
   state = openSkillTray(worldRef, state);
   state = chooseSkillInTray(worldRef, state, "skill:tide-wave");
-  assert(currentMagic(worldRef, state) === 6, "Tide Wave should spend 3 MP (9 -> 6)");
+  assert(
+    memberBattleMp(worldRef, state, "sue") === sueAoeMaxMp - 3,
+    `Tide Wave should spend 3 of Sue's MP (${sueAoeMaxMp} -> ${sueAoeMaxMp - 3})`,
+  );
   state = playCheckToEnd(worldRef, state);
   assert(state.battle?.lastGrade === "great", "Tide Wave expected GREAT");
   assert(

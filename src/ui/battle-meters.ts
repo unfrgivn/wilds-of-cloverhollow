@@ -1,6 +1,10 @@
+import type { BattleMemberVitalsView } from "../core";
+import { applyAtlasCrop } from "./atlas";
+import type { BattlePortraitItem } from "./battle-portraits";
 import { element, setAttribute, setText, svgElement } from "./dom";
 
 const leafPath = "M 2 15 C 5 2, 15 1, 22 3 C 20 12, 12 18, 2 15 M 3 14 L 19 4";
+const energyBoltPath = "M11.8 1.6 L4.2 11.2 H9.6 L8.2 18.4 L15.8 8.8 H10.4 Z";
 const magicStarPath = "M10 1.8 L12.4 7.6 L18.2 10 L12.4 12.4 L10 18.2 L7.6 12.4 L1.8 10 L7.6 7.6 Z";
 
 function leafIcon(): SVGSVGElement {
@@ -13,6 +17,16 @@ function leafIcon(): SVGSVGElement {
   return icon;
 }
 
+function energyBoltIcon(): SVGSVGElement {
+  const icon = svgElement("svg", "battle-stamina-bolt");
+  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("aria-hidden", "true");
+  const path = svgElement("path", "battle-stamina-bolt-path");
+  path.setAttribute("d", energyBoltPath);
+  icon.append(path);
+  return icon;
+}
+
 function magicStarIcon(): SVGSVGElement {
   const icon = svgElement("svg", "battle-magic-star");
   icon.setAttribute("viewBox", "0 0 20 20");
@@ -21,6 +35,44 @@ function magicStarIcon(): SVGSVGElement {
   path.setAttribute("d", magicStarPath);
   icon.append(path);
   return icon;
+}
+
+function portraitBadgeIcon(): SVGSVGElement {
+  const svg = svgElement("svg", "battle-portrait-badge-svg");
+  svg.setAttribute("viewBox", "0 0 18 18");
+  svg.setAttribute("aria-hidden", "true");
+  const add = <K extends "path" | "circle">(
+    parent: Element,
+    tag: K,
+    className: string,
+    attributes: Record<string, string>,
+  ): void => {
+    const node = svgElement(tag, className);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    parent.append(node);
+  };
+  const eager = svgElement("g", "battle-portrait-icon-eager");
+  add(eager, "path", "battle-portrait-badge-shape", {
+    d: "M9 2 L10.8 7.2 L16 9 L10.8 10.8 L9 16 L7.2 10.8 L2 9 L7.2 7.2 Z",
+  });
+  const cheering = svgElement("g", "battle-portrait-icon-cheering");
+  add(cheering, "path", "battle-portrait-badge-shape", {
+    d: "M9 15 C4.2 11.4 2.8 8.8 3.5 6.4 C4.3 3.9 7.2 3.5 9 6 " +
+      "C10.8 3.5 13.7 3.9 14.5 6.4 C15.2 8.8 13.8 11.4 9 15 Z",
+  });
+  const flustered = svgElement("g", "battle-portrait-icon-flustered");
+  add(flustered, "path", "battle-portrait-badge-shape", {
+    d: "M9 2.4 C11.4 6.2 13.4 8.8 13.4 11.4 C13.4 13.9 11.4 15.6 9 15.6 " +
+      "C6.6 15.6 4.6 13.9 4.6 11.4 C4.6 8.8 6.6 6.2 9 2.4 Z",
+  });
+  add(flustered, "circle", "battle-portrait-badge-shine", { cx: "7.6", cy: "10.6", r: "1.1" });
+  const radiant = svgElement("g", "battle-portrait-icon-radiant");
+  add(radiant, "path", "battle-portrait-badge-shape", {
+    d: "M9 1.8 L11.1 6.7 L16.4 7.2 L12.3 10.6 L13.6 15.8 L9 13 " +
+      "L4.4 15.8 L5.7 10.6 L1.6 7.2 L6.9 6.7 Z",
+  });
+  svg.append(eager, cheering, flustered, radiant);
+  return svg;
 }
 
 function syncScaledIcons(
@@ -61,15 +113,18 @@ export function isLowBattleLife(energy: number, energyMax: number): boolean {
 export type BattleEnergyMeter = {
   root: HTMLElement;
   render: (params: {
+    actorName?: string;
     energy: number;
     energyMax: number;
+    stamina?: number;
+    staminaMax?: number;
     level: number;
     magic?: number;
     magicMax?: number;
   }) => void;
 };
 
-/** Builds the top-left battle ENERGY + MP sticker meter. */
+/** Builds the top-left battle actor Health + Energy (EN) + Magic (MP) sticker meter. */
 export function createBattleEnergyMeter(): BattleEnergyMeter {
   const energy = element("section", "battle-meter battle-energy");
   const energyLabel = element("span", "battle-meter-label");
@@ -82,6 +137,17 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
   count.hidden = true;
   energyRow.append(leaves, count);
 
+  const staminaRow = element("div", "battle-stamina-row");
+  staminaRow.setAttribute("role", "meter");
+  staminaRow.setAttribute("aria-valuemin", "0");
+  staminaRow.hidden = true;
+  const staminaLabel = element("span", "battle-stamina-label");
+  staminaLabel.textContent = "EN";
+  const staminaBolts = element("div", "battle-stamina-bolts");
+  const staminaCount = element("span", "battle-stamina-count");
+  staminaCount.hidden = true;
+  staminaRow.append(staminaLabel, staminaBolts, staminaCount);
+
   const magicRow = element("div", "battle-magic-row");
   magicRow.setAttribute("role", "meter");
   magicRow.setAttribute("aria-valuemin", "0");
@@ -93,7 +159,7 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
   magicCount.hidden = true;
   magicRow.append(magicLabel, magicStars, magicCount);
 
-  energy.append(energyLabel, energyRow, magicRow);
+  energy.append(energyLabel, energyRow, staminaRow, magicRow);
 
   return {
     root: energy,
@@ -101,18 +167,40 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
       const life = syncScaledIcons(leaves, count, params.energy, params.energyMax, leafIcon);
       const low = isLowBattleLife(life.current, life.max);
       setAttribute(energy, "data-low-life", low ? "on" : "off");
-      setAttribute(energy, "aria-label", `Energy ${params.energy} of ${life.max}`);
       setAttribute(energyRow, "aria-valuemax", String(life.max));
       setAttribute(energyRow, "aria-valuenow", String(life.current));
       const lowSuffix = low ? ", low life — use Recover or Snack" : "";
       setAttribute(energyRow, "aria-label", `Life ${life.current} of ${life.max}${lowSuffix}`);
-      setText(energyLabel, `ENERGY  Lv ${params.level}`);
+      const actor = params.actorName?.trim() ?? "";
+      const title = actor !== "" ? actor.toUpperCase() : "ENERGY";
+      setText(energyLabel, `${title}  Lv ${params.level}`);
 
-      const magicMax = params.magicMax === undefined ? 0 : Math.max(0, Math.floor(params.magicMax));
+      const staminaMax =
+        params.staminaMax === undefined ? 0 : Math.max(0, Math.floor(params.staminaMax));
+      const showStamina = params.staminaMax !== undefined && staminaMax > 0;
+      staminaRow.hidden = !showStamina;
+      let stamina: { current: number; max: number } | null = null;
+      if (showStamina) {
+        stamina = syncScaledIcons(
+          staminaBolts,
+          staminaCount,
+          params.stamina ?? staminaMax,
+          staminaMax,
+          energyBoltIcon,
+        );
+        setAttribute(staminaRow, "aria-valuemax", String(stamina.max));
+        setAttribute(staminaRow, "aria-valuenow", String(stamina.current));
+        setAttribute(staminaRow, "aria-label", `Energy ${stamina.current} of ${stamina.max}`);
+        setAttribute(staminaRow, "data-energy", `${stamina.current}/${stamina.max}`);
+      }
+
+      const magicMax =
+        params.magicMax === undefined ? 0 : Math.max(0, Math.floor(params.magicMax));
       const showMagic = params.magicMax !== undefined && magicMax > 0;
       magicRow.hidden = !showMagic;
+      let magic: { current: number; max: number } | null = null;
       if (showMagic) {
-        const magic = syncScaledIcons(
+        magic = syncScaledIcons(
           magicStars,
           magicCount,
           params.magic ?? magicMax,
@@ -124,6 +212,138 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
         setAttribute(magicRow, "aria-label", `Magic ${magic.current} of ${magic.max}`);
         setAttribute(magicRow, "data-magic", `${magic.current}/${magic.max}`);
       }
+
+      if (actor !== "") {
+        const parts = [`Health ${life.current} of ${life.max}`];
+        if (stamina !== null) parts.push(`Energy ${stamina.current} of ${stamina.max}`);
+        if (magic !== null) parts.push(`Magic ${magic.current} of ${magic.max}`);
+        setAttribute(energy, "aria-label", `${actor} Lv ${params.level}: ${parts.join(", ")}`);
+      } else {
+        setAttribute(energy, "aria-label", `Energy ${params.energy} of ${life.max}`);
+      }
+    },
+  };
+}
+
+type PortraitSlot = {
+  card: HTMLDivElement;
+  img: HTMLSpanElement;
+  restingBadge: HTMLSpanElement;
+  vitalsRow: HTMLDivElement;
+  hpBadge: HTMLSpanElement;
+  enBadge: HTMLSpanElement;
+  mpBadge: HTMLSpanElement;
+  imageKey: string;
+};
+
+export type BattlePortraitStrip = {
+  root: HTMLDivElement;
+  render: (
+    items: readonly BattlePortraitItem[],
+    partyVitals?: readonly BattleMemberVitalsView[],
+  ) => void;
+};
+
+/** Builds the expressive party portrait medallions with compact per-member HP/EN/MP badges. */
+export function createBattlePortraitStrip(): BattlePortraitStrip {
+  const portraits = element("div", "battle-portraits");
+  portraits.setAttribute("aria-label", "Party vitals and mood");
+  portraits.hidden = true;
+  const slots: PortraitSlot[] = [];
+
+  const addSlot = (): PortraitSlot => {
+    const card = element("div", "battle-portrait");
+    const ring = element("div", "battle-portrait-ring");
+    const clip = element("span", "battle-portrait-clip");
+    const img = element("span", "battle-portrait-img");
+    clip.append(img);
+    const badge = element("span", "battle-portrait-badge");
+    badge.setAttribute("aria-hidden", "true");
+    badge.append(portraitBadgeIcon());
+    const restingBadge = element("span", "battle-portrait-resting");
+    restingBadge.textContent = "Resting";
+    restingBadge.hidden = true;
+    ring.append(clip, badge, restingBadge);
+
+    const vitalsRow = element("div", "battle-portrait-vitals");
+    vitalsRow.hidden = true;
+    const hpBadge = element("span", "battle-portrait-stat is-hp");
+    const enBadge = element("span", "battle-portrait-stat is-en");
+    const mpBadge = element("span", "battle-portrait-stat is-mp");
+    vitalsRow.append(hpBadge, enBadge, mpBadge);
+
+    card.append(ring, vitalsRow);
+    portraits.append(card);
+    return {
+      card,
+      img,
+      restingBadge,
+      vitalsRow,
+      hpBadge,
+      enBadge,
+      mpBadge,
+      imageKey: "",
+    };
+  };
+
+  return {
+    root: portraits,
+    render: (items, partyVitals) => {
+      portraits.hidden = items.length === 0;
+      while (slots.length < items.length) slots.push(addSlot());
+      while (slots.length > items.length) slots.pop()?.card.remove();
+      items.forEach((item, index) => {
+        const slot = slots[index];
+        if (slot === undefined) return;
+        const member = partyVitals?.find((entry) => entry.id === item.id);
+        const resting = member?.resting === true;
+        setAttribute(slot.card, "data-member", item.id);
+        setAttribute(slot.card, "data-mood", item.mood);
+        setAttribute(slot.card, "data-active", item.active ? "true" : "false");
+        setAttribute(slot.card, "data-resting", resting ? "true" : "false");
+        slot.card.classList.toggle("is-active", item.active);
+        slot.card.classList.toggle("is-resting", resting);
+        slot.restingBadge.hidden = !resting;
+
+        if (member !== undefined) {
+          const lifeAttr = `${member.life}/${member.lifeMax}`;
+          const energyAttr = `${member.energy}/${member.energyMax}`;
+          const magicAttr = `${member.magic}/${member.magicMax}`;
+          setAttribute(slot.card, "data-life", lifeAttr);
+          setAttribute(slot.card, "data-energy", energyAttr);
+          setAttribute(slot.card, "data-magic", magicAttr);
+          setAttribute(slot.hpBadge, "data-life", lifeAttr);
+          setAttribute(slot.enBadge, "data-energy", energyAttr);
+          setAttribute(slot.mpBadge, "data-magic", magicAttr);
+          setText(slot.hpBadge, `HP ${member.life}`);
+          setText(slot.enBadge, `EN ${member.energy}`);
+          setText(slot.mpBadge, `MP ${member.magic}`);
+          slot.vitalsRow.hidden = false;
+          setAttribute(
+            slot.card,
+            "aria-label",
+            `${item.name}: ${resting ? "Resting" : item.mood}, ` +
+              `HP ${lifeAttr}, EN ${energyAttr}, MP ${magicAttr}`,
+          );
+        } else {
+          slot.vitalsRow.hidden = true;
+          if (slot.card.hasAttribute("data-life")) slot.card.removeAttribute("data-life");
+          if (slot.card.hasAttribute("data-energy")) slot.card.removeAttribute("data-energy");
+          if (slot.card.hasAttribute("data-magic")) slot.card.removeAttribute("data-magic");
+          setAttribute(slot.card, "aria-label", `${item.name}: ${item.mood}`);
+        }
+
+        const key =
+          item.image === null
+            ? ""
+            : `${item.image.src}|${item.image.frame.x},${item.image.frame.y},` +
+              `${item.image.frame.w},${item.image.frame.h}`;
+        if (slot.imageKey !== key) {
+          slot.imageKey = key;
+          if (item.image !== null) applyAtlasCrop(slot.img, item.image);
+          else slot.img.style.backgroundImage = "";
+        }
+      });
     },
   };
 }

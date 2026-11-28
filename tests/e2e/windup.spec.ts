@@ -91,11 +91,14 @@ test("real keys: Fae pops the gull's puffs, Soothe then Snack, and its gust fizz
     expect(box.y).toBeGreaterThan(hud.y + hud.height);
     await expect(page).toHaveScreenshot("windup-menu.png");
 
-    // On Maddie's turn, Down twice to Snack: answers hungry and pops the first bubble.
+    // On Maddie's turn, Down twice to Snack: confirm opens the Ally Target Tray,
+    // and a second confirm shares it, answering hungry and popping the first bubble.
     await hold(page, "ArrowDown", 1);
     await step(page, 1);
     await hold(page, "ArrowDown", 1);
     expect((await readBattle(page))?.selected).toBe(2);
+    await press(page);
+    await expect(page.locator("[data-ally-target-tray='open']")).toBeVisible();
     await press(page);
     const afterSnack = await readBattle(page);
     expect(afterSnack?.phase).toBe("result");

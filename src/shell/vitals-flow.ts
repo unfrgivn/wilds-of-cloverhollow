@@ -1,22 +1,35 @@
 import {
   PLAIN_SNACK_ENERGY,
+  PLAIN_SNACK_STAMINA,
+  battleRosterIds,
   castOverworldRecover,
+  currentEnergy,
   currentLife,
   currentMagic,
+  currentMemberVitals,
   levelForXp,
+  maxEnergy,
   maxLife,
   maxMagic,
+  maxMemberVitals,
+  memberLevel,
+  recoverAllHealAmount,
+  recoverAllMagicCost,
   recoverHealAmount,
   recoverMagicCost,
+  shareAllAmount,
+  treatMagicValue,
+  treatStaminaValue,
   useOverworldSnack,
   useOverworldTreat,
   type Event,
   type State,
+  type VitalTarget,
   type World,
 } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import type { JournalControl } from "../ui/journal";
-import type { JournalVitalsView } from "../ui/journal-camp";
+import type { JournalMemberVitalsView, JournalVitalsView } from "../ui/journal-camp";
 import { createOverworldVitals, type OverworldVitalsView } from "../ui/overworld-vitals";
 
 export type CampActionKind = "recover" | "snack" | "treat" | "rest-heal";
@@ -34,7 +47,13 @@ export function campEffectForAction(action: CampActionKind): CompanionAudioEffec
   }
 }
 
-/** Projects Fae's persistent overworld Life, Magic, and level onto the top-left HUD pill. */
+function targetLabelFor(world: World, target: VitalTarget): string {
+  if (target === "all") return "all";
+  if (target === "fae") return "Fae";
+  return world.party[target]?.name ?? target;
+}
+
+/** Projects Fae's persistent overworld Life, Energy, Magic, and level onto the top-left HUD. */
 export function buildOverworldVitalsView(params: {
   world: World;
   state: State;
@@ -46,21 +65,45 @@ export function buildOverworldVitalsView(params: {
     level: levelForXp(world.levels, state.xp),
     life: currentLife(world, state),
     lifeMax: maxLife(world, state),
+    energy: currentEnergy(world, state),
+    energyMax: maxEnergy(world, state),
     magic: currentMagic(world, state),
     magicMax: maxMagic(world, state),
   };
 }
 
-/** Projects Fae's persistent Life, Magic, and camp action numbers onto the Journal Camp bar. */
+/** Projects party persistent Life, Energy, Magic, and camp numbers onto the Journal Camp bar. */
 export function buildJournalVitalsView(world: World, state: State): JournalVitalsView {
+  const members: JournalMemberVitalsView[] = battleRosterIds(world, state).map((id) => {
+    const current = currentMemberVitals(world, state, id);
+    const caps = maxMemberVitals(world, state, id);
+    return {
+      id,
+      name: id === "fae" ? "Fae" : (world.party[id]?.name ?? id),
+      level: memberLevel(world, state, id),
+      life: current.life,
+      lifeMax: caps.lifeMax,
+      energy: current.energy,
+      energyMax: caps.energyMax,
+      magic: current.magic,
+      magicMax: caps.magicMax,
+    };
+  });
+  const singleHeal = recoverHealAmount(world, state);
   return {
     life: currentLife(world, state),
     lifeMax: maxLife(world, state),
+    energy: currentEnergy(world, state),
+    energyMax: maxEnergy(world, state),
     magic: currentMagic(world, state),
     magicMax: maxMagic(world, state),
-    recoverHeal: recoverHealAmount(world, state),
+    members,
+    recoverHeal: singleHeal,
     recoverCost: recoverMagicCost(world),
+    recoverAllHeal: recoverAllHealAmount(singleHeal),
+    recoverAllCost: recoverAllMagicCost(world),
     snackLife: PLAIN_SNACK_ENERGY,
+    snackEnergy: PLAIN_SNACK_STAMINA,
     snackMagic: world.battle.commands.snack.magic,
   };
 }
@@ -69,27 +112,71 @@ function leafPhrase(amount: number): string {
   return `+${amount} ${amount === 1 ? "leaf" : "leaves"}`;
 }
 
-function gainSummary(healedLife: number, restoredMagic: number): string {
+function gainSummary(healedLife: number, restoredEnergy: number, restoredMagic: number): string {
   const parts: string[] = [];
   if (healedLife > 0) parts.push(leafPhrase(healedLife));
+  if (restoredEnergy > 0) parts.push(`+${restoredEnergy} EN`);
   if (restoredMagic > 0) parts.push(`+${restoredMagic} MP`);
   return parts.join(", ");
 }
 
-export function formatRecoverStatus(healedLife: number): string {
+export function formatRecoverStatus(
+  healedLife: number,
+  targetName?: string,
+  eachHeal?: number,
+): string {
+  if (targetName === "all") {
+    return `Recovered everyone: ${leafPhrase(eachHeal ?? healedLife)} each!`;
+  }
+  if (targetName !== undefined && targetName !== "" && targetName !== "Fae") {
+    return `Recovered ${targetName}: ${leafPhrase(healedLife)}!`;
+  }
   return `Recovered ${leafPhrase(healedLife)}!`;
 }
 
-export function formatSnackStatus(healedLife: number, restoredMagic: number): string {
-  return `Ate a snack: ${gainSummary(healedLife, restoredMagic)}!`;
+export function formatSnackStatus(
+  healedLife: number,
+  restoredEnergy: number,
+  restoredMagic: number,
+  targetName?: string,
+  each?: { life: number; energy: number; magic: number },
+): string {
+  if (targetName === "all") {
+    const gains = gainSummary(
+      each?.life ?? healedLife,
+      each?.energy ?? restoredEnergy,
+      each?.magic ?? restoredMagic,
+    );
+    return `Shared a snack with everyone: ${gains} each!`;
+  }
+  const gains = gainSummary(healedLife, restoredEnergy, restoredMagic);
+  if (targetName !== undefined && targetName !== "" && targetName !== "Fae") {
+    return `Gave ${targetName} a snack: ${gains}!`;
+  }
+  return `Ate a snack: ${gains}!`;
 }
 
 export function formatTreatStatus(
   treatName: string,
   healedLife: number,
+  restoredEnergy: number,
   restoredMagic: number,
+  targetName?: string,
+  each?: { life: number; energy: number; magic: number },
 ): string {
-  return `Enjoyed ${treatName}: ${gainSummary(healedLife, restoredMagic)}!`;
+  if (targetName === "all") {
+    const gains = gainSummary(
+      each?.life ?? healedLife,
+      each?.energy ?? restoredEnergy,
+      each?.magic ?? restoredMagic,
+    );
+    return `Shared ${treatName} with everyone: ${gains} each!`;
+  }
+  const gains = gainSummary(healedLife, restoredEnergy, restoredMagic);
+  if (targetName !== undefined && targetName !== "" && targetName !== "Fae") {
+    return `Gave ${targetName} ${treatName}: ${gains}!`;
+  }
+  return `Enjoyed ${treatName}: ${gains}!`;
 }
 
 export type VitalsControllerDeps = {
@@ -149,25 +236,63 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
     invalidate();
   };
 
-  journal.onCastRecover(() => {
-    const result = castOverworldRecover(world, getState());
+  journal.onCastRecover((target) => {
+    const before = getState();
+    const result = castOverworldRecover(world, before, target);
     if (result === null) return null;
     commitCampAction(result.state, "recover");
-    return formatRecoverStatus(result.healedLife);
+    const label = targetLabelFor(world, target);
+    const eachHeal =
+      target === "all" ? recoverAllHealAmount(recoverHealAmount(world, before)) : undefined;
+    return formatRecoverStatus(result.healedLife, label, eachHeal);
   });
 
-  journal.onUseSnack(() => {
-    const result = useOverworldSnack(world, getState());
+  journal.onUseSnack((target) => {
+    const result = useOverworldSnack(world, getState(), target);
     if (result === null) return null;
     commitCampAction(result.state, "snack");
-    return formatSnackStatus(result.healedLife, result.restoredMagic);
+    const label = targetLabelFor(world, target);
+    const each =
+      target === "all"
+        ? {
+            life: result.healedLife > 0 ? shareAllAmount(PLAIN_SNACK_ENERGY) : 0,
+            energy: result.restoredEnergy > 0 ? shareAllAmount(PLAIN_SNACK_STAMINA) : 0,
+            magic: result.restoredMagic > 0 ? shareAllAmount(world.battle.commands.snack.magic) : 0,
+          }
+        : undefined;
+    return formatSnackStatus(
+      result.healedLife,
+      result.restoredEnergy,
+      result.restoredMagic,
+      label,
+      each,
+    );
   });
 
-  journal.onUseTreat((treatId) => {
-    const result = useOverworldTreat(world, getState(), treatId);
+  journal.onUseTreat((treatId, target) => {
+    const result = useOverworldTreat(world, getState(), treatId, target);
     if (result === null) return null;
     commitCampAction(result.state, "treat");
-    return formatTreatStatus(result.treatName, result.healedLife, result.restoredMagic);
+    const label = targetLabelFor(world, target);
+    const treat =
+      world.treats.find((item) => item.id === treatId) ??
+      world.garden?.snacks.find((item) => item.id === treatId);
+    const each =
+      target === "all" && treat !== undefined
+        ? {
+            life: result.healedLife > 0 ? shareAllAmount(treat.energy) : 0,
+            energy: result.restoredEnergy > 0 ? shareAllAmount(treatStaminaValue(treat)) : 0,
+            magic: result.restoredMagic > 0 ? shareAllAmount(treatMagicValue(treat)) : 0,
+          }
+        : undefined;
+    return formatTreatStatus(
+      result.treatName,
+      result.healedLife,
+      result.restoredEnergy,
+      result.restoredMagic,
+      label,
+      each,
+    );
   });
 
   return {

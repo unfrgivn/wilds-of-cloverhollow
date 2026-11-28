@@ -183,9 +183,24 @@ function unknownMember(state: State, who: string): ConsoleOutcome {
 }
 
 function withXp(state: State, target: XpTarget, xp: number): State {
-  if (target.fae) return { ...state, xp };
+  const memberId = target.fae ? "fae" : state.party[target.index]?.id;
+  const battle =
+    state.battle !== null &&
+    state.battle.partyVitals !== undefined &&
+    memberId !== undefined &&
+    memberId in state.battle.partyVitals
+      ? (() => {
+          const { [memberId]: _cleared, ...remaining } = state.battle.partyVitals;
+          const { partyVitals: _old, ...cleanBattle } = state.battle;
+          return Object.keys(remaining).length > 0
+            ? { ...cleanBattle, partyVitals: remaining }
+            : cleanBattle;
+        })()
+      : state.battle;
+  if (target.fae) return { ...state, xp, battle };
   return {
     ...state,
+    battle,
     party: state.party.map((member, index) => index === target.index ? { ...member, xp } : member),
   };
 }

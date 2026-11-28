@@ -4,6 +4,7 @@ import {
   creditEntries,
   creditsSummary,
   critterFieldNote,
+  currentMemberVitals,
   heartToHeartSummary,
   journalBadges,
   journalFish,
@@ -16,6 +17,7 @@ import {
   levelForXp,
   mapBusRoutes,
   mapLandName,
+  maxMemberVitals,
   memberSkillsInfo,
   starGemsFound,
   statsForCommand,
@@ -145,13 +147,17 @@ function buildJournalMembers(world: World, state: State): NonNullable<JournalVie
       startXp: world.levels.thresholds[faeLevel - 1] ?? 0,
       nextXp: world.levels.thresholds[faeLevel] ?? state.xp,
       stats: statsForCommand(world.levels, "soothe", faeLevel),
+      vitals: {
+        ...currentMemberVitals(world, state, "fae"),
+        ...maxMemberVitals(world, state, "fae"),
+      },
       friend: false,
       skills: memberSkillsInfo(world, "fae", faeLevel),
     },
     ...state.party.map((member) => {
       const party = world.party[member.id];
       const level = levelForXp(world.levels, member.xp);
-      const hasSkills = party?.command !== undefined && party.command !== null;
+      const isFighter = party?.command !== undefined && party.command !== null;
       return {
         id: member.id,
         name: party?.name ?? member.id,
@@ -160,8 +166,16 @@ function buildJournalMembers(world: World, state: State): NonNullable<JournalVie
         startXp: world.levels.thresholds[level - 1] ?? 0,
         nextXp: world.levels.thresholds[level] ?? member.xp,
         stats: statsForCommand(world.levels, party?.command?.id ?? "soothe", level),
+        ...(isFighter
+          ? {
+              vitals: {
+                ...currentMemberVitals(world, state, member.id),
+                ...maxMemberVitals(world, state, member.id),
+              },
+              skills: memberSkillsInfo(world, member.id, level),
+            }
+          : {}),
         friend: true,
-        ...(hasSkills ? { skills: memberSkillsInfo(world, member.id, level) } : {}),
       };
     }),
   ];

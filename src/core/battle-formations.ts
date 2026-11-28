@@ -8,6 +8,7 @@ import type {
   World,
 } from "./types";
 import { badgeModifiers, battleRewardCoins } from "./badges";
+import { applyBattleVitals, resolveBattlePartyVitals } from "./battle-vitals";
 import { activeBlessingEffects } from "./blessings";
 import {
   activeFoeIndices,
@@ -52,7 +53,6 @@ import {
   statusTurns,
   type BattleStatuses,
 } from "./statuses";
-import { maxLife } from "./vitals";
 
 export {
   activeFoeIndices,
@@ -330,17 +330,28 @@ export function resolveDualComboCheck(
 ): State {
   const calmGain = dualComboCalm(world, state, combo, result);
   const popCount = result === "miss" ? 0 : combo.popBubbles;
-  const maxEnergy = maxLife(world, state);
-  const nextEnergy = Math.min(maxEnergy, ended.energy + combo.energyGain);
   const nextSoften = (ended.burstSoften ?? 0) + combo.burstSoften;
   const bonusCoins = result === "great" ? combo.bonusCoinsOnGreat : 0;
   const baseWithCoins = bonusCoins > 0
     ? { ...nextBase, coins: state.coins + bonusCoins }
     : nextBase;
+  const healed = combo.energyGain > 0
+    ? (() => {
+        const vitals = resolveBattlePartyVitals(world, state, ended);
+        const patches: Record<string, { life: number }> = {};
+        for (const partnerId of combo.partners) {
+          const entry = vitals[partnerId];
+          if (entry !== undefined) patches[partnerId] = { life: entry.life + combo.energyGain };
+        }
+        return applyBattleVitals(world, baseWithCoins, ended, patches);
+      })()
+    : { state: baseWithCoins, battle: ended };
+  const afterHealState = healed.state;
+  const afterHealBattle = healed.battle;
   const msg = combo.lines[result];
-  if (ended.foes !== undefined) {
-    const targetIdx = activeTargetIndex(ended, ended.foes);
-    const poppedFoes = ended.foes.map((foe, idx): BattleFoe => {
+  if (afterHealBattle.foes !== undefined) {
+    const targetIdx = activeTargetIndex(afterHealBattle, afterHealBattle.foes);
+    const poppedFoes = afterHealBattle.foes.map((foe, idx): BattleFoe => {
       if (popCount <= 0) return foe;
       if (popCount >= 99 || idx === targetIdx) {
         return { ...foe, windUp: popWindUpBubbles(foe.windUp, popCount) };
@@ -348,33 +359,32 @@ export function resolveDualComboCheck(
       return foe;
     });
     const applied = applySkillToFoes(world, poppedFoes, targetIdx, combo.id, calmGain, result);
-    const synced = syncBattleTarget(ended, applied.foes, targetIdx, false);
+    const synced = syncBattleTarget(afterHealBattle, applied.foes, targetIdx, false);
     return {
-      ...baseWithCoins,
+      ...afterHealState,
       battle: {
         ...synced,
         phase: "result",
         message: msg,
         revealed: 0,
         phaseTicks: 0,
-        energy: nextEnergy,
         ...(nextSoften > 0 ? { burstSoften: nextSoften } : {}),
         lastGrade: result,
       },
     };
   }
   const limit = critter.talk === null ? critter.calmMax : critter.calmMax - 1;
-  const windUp = popCount > 0 ? popWindUpBubbles(ended.windUp, popCount) : ended.windUp;
+  const windUp = popCount > 0 ? popWindUpBubbles(afterHealBattle.windUp, popCount)
+    : afterHealBattle.windUp;
   return {
-    ...baseWithCoins,
+    ...afterHealState,
     battle: {
-      ...ended,
+      ...afterHealBattle,
       phase: "result",
       message: msg,
       revealed: 0,
       phaseTicks: 0,
-      calm: Math.min(limit, ended.calm + calmGain),
-      energy: nextEnergy,
+      calm: Math.min(limit, afterHealBattle.calm + calmGain),
       windUp,
       ...(nextSoften > 0 ? { burstSoften: nextSoften } : {}),
       lastGrade: result,

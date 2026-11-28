@@ -44,11 +44,11 @@
   z-index: var(--z-hud);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2.5px;
   box-sizing: border-box;
   width: auto;
   max-width: 158px;
-  padding: 5px 8px;
+  padding: 4px 7px;
   border: 4px solid var(--sticker-rim);
   outline: 2px solid var(--sticker-ink);
   border-radius: 14px;
@@ -71,8 +71,8 @@
   .overworld-vitals {
     width: 188px;
     max-width: 188px;
-    gap: 5px;
-    padding: 6px 10px;
+    gap: 3.5px;
+    padding: 5px 10px;
     border-width: 5px;
     border-radius: 15px;
   }
@@ -121,6 +121,7 @@
 }
 
 .overworld-leaves,
+.overworld-energy-bolts,
 .overworld-magic-stars {
   display: flex;
   align-items: center;
@@ -129,25 +130,27 @@
 }
 
 .overworld-leaves.is-compact,
+.overworld-energy-bolts.is-compact,
 .overworld-magic-stars.is-compact {
   gap: 1.5px;
 }
 
 .overworld-leaves.is-capped,
+.overworld-energy-bolts.is-capped,
 .overworld-magic-stars.is-capped {
   gap: 1px;
 }
 
 .overworld-leaf {
-  width: 14px;
-  height: 11px;
+  width: 13px;
+  height: 10.5px;
   flex: 0 0 auto;
   overflow: visible;
 }
 
 .overworld-leaves.is-compact .overworld-leaf {
-  width: 11px;
-  height: 9px;
+  width: 10.5px;
+  height: 8.5px;
 }
 
 .overworld-leaves.is-capped .overworld-leaf {
@@ -165,28 +168,36 @@
   fill: var(--sticker-green);
 }
 
+.overworld-energy-bolt,
 .overworld-magic-star {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   flex: 0 0 auto;
   overflow: visible;
 }
 
+.overworld-energy-bolts.is-compact .overworld-energy-bolt,
 .overworld-magic-stars.is-compact .overworld-magic-star {
-  width: 10px;
-  height: 10px;
+  width: 9.5px;
+  height: 9.5px;
 }
 
+.overworld-energy-bolts.is-capped .overworld-energy-bolt,
 .overworld-magic-stars.is-capped .overworld-magic-star {
-  width: 8.5px;
-  height: 8.5px;
+  width: 8px;
+  height: 8px;
 }
 
+.overworld-energy-bolt-path,
 .overworld-magic-star-path {
   fill: #e6dcc6;
   stroke: var(--sticker-ink);
   stroke-width: 1.8;
   stroke-linejoin: round;
+}
+
+.overworld-energy-bolt.is-full .overworld-energy-bolt-path {
+  fill: #f4b942;
 }
 
 .overworld-magic-star.is-full .overworld-magic-star-path {
@@ -195,18 +206,19 @@
 
 @media (min-width: 1000px) {
   .overworld-leaves,
+  .overworld-energy-bolts,
   .overworld-magic-stars {
     gap: 3px;
   }
 
   .overworld-leaf {
-    width: 17px;
-    height: 13px;
+    width: 16px;
+    height: 12px;
   }
 
   .overworld-leaves.is-compact .overworld-leaf {
-    width: 13px;
-    height: 10px;
+    width: 12.5px;
+    height: 9.5px;
   }
 
   .overworld-leaves.is-capped .overworld-leaf {
@@ -214,16 +226,19 @@
     height: 8px;
   }
 
+  .overworld-energy-bolt,
   .overworld-magic-star {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
   }
 
+  .overworld-energy-bolts.is-compact .overworld-energy-bolt,
   .overworld-magic-stars.is-compact .overworld-magic-star {
-    width: 11px;
-    height: 11px;
+    width: 10.5px;
+    height: 10.5px;
   }
 
+  .overworld-energy-bolts.is-capped .overworld-energy-bolt,
   .overworld-magic-stars.is-capped .overworld-magic-star {
     width: 9px;
     height: 9px;
@@ -232,7 +247,7 @@
 
 .overworld-vitals-count {
   color: var(--sticker-ink);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -245,16 +260,17 @@
   border-radius: 999px;
   background: #fff3c4;
   color: var(--sticker-ink);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 900;
-  line-height: 1.15;
+  line-height: 1.1;
   white-space: nowrap;
 }
 
+.overworld-vitals-en,
 .overworld-vitals-mp {
   margin-left: auto;
   color: var(--sticker-ink);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -264,7 +280,7 @@
 
 .overworld-heal-toast {
   position: fixed;
-  top: calc(70px + var(--safe-top));
+  top: calc(78px + var(--safe-top));
   left: calc(16px + var(--safe-left));
   z-index: var(--z-hud);
   padding: 4px 10px;
@@ -285,7 +301,7 @@
 
 @media (min-width: 1000px) {
   .overworld-heal-toast {
-    top: calc(78px + var(--safe-top));
+    top: calc(88px + var(--safe-top));
     padding: 5px 12px;
     border-width: 4px;
     font-size: 12.5px;

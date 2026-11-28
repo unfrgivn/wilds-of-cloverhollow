@@ -124,7 +124,8 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
       raw?.phase === "command" && battle.talk === null ? (battle.skillTray ?? null) : null;
     const activeCmd =
       raw?.phase === "command" && battle.talk === null && !raw.treatMenu &&
-      battle.treatTray === null && !raw.skillMenu && skillTray === null
+      battle.treatTray === null && !raw.skillMenu && skillTray === null &&
+      !raw.allyTarget && battle.allyTargetTray === null
         ? (battle.commands[battle.selected] ?? null) : null;
     const selectedSkill = skillTray === null ? null : (skillTray.items[skillTray.selected] ?? null);
     const feelingId = selectedSkill?.feeling ?? activeCmd?.feeling ?? null;
@@ -242,7 +243,9 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     lassoAssist: hideActions ? null : (battle?.lassoAssist ?? null),
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
     statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
-    portraits, popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
+    portraits,
+    ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
+    popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
     peek: peekOpen ? battlePeekData(world, state, {
       inputMode: params.inputMode, intentLabel: peekIntent?.label ?? null,
       intentDetail: peekIntent?.detail ?? null, phase2Title: bossPhase2?.phaseTitle ?? null,

@@ -415,6 +415,10 @@ export function createRecorder(world: World, initial: State): {
           nudge(directions.down);
         press();
       } else if (current.phase === "command" && current.revealed >= current.message.length) {
+        if (current.allyTarget !== undefined) {
+          press();
+          continue;
+        }
         const available = battleCommands(world, state);
         const popper = current.windUp === null ? undefined : available
           .find((item) => item.id !== "skills" && item.feeling !== null && !item.disabled)?.id;

@@ -25,7 +25,7 @@ function replay(path: string): State {
 describe("the crab recording", () => {
   it("calms Ms. Coral, steps onto Salt-Marsh Boardwalk, and calms a Snappy Crab", () => {
     const state = replay("tests/sim/scripts/new-game/crab.json");
-    expect(state.tick).toBe(9307);
+    expect(state.tick).toBe(9309);
     expect(state.area).toBe("boardwalk");
     expect(state.critters.lifeguard).toBe("calm");
     expect(state.wild.find((critter) => critter.kind === "crab")?.mood).toBe("calm");

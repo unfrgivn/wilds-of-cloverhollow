@@ -46,6 +46,7 @@ export function buildCommandMenuView(
     activeActor: battle?.activeActor,
     treatTray: battle?.treatTray ?? null,
     skillTray: battle?.skillTray ?? null,
+    allyTargetTray: battle?.allyTargetTray ?? null,
   };
 }
 
@@ -246,6 +247,7 @@ export function buildHudHintsView(params: HudHintsViewParams): HudHintsView {
     muted: params.muted, canPhoto: params.canPhoto, inputMode: params.inputMode,
     battlePeekHint:
       keyHints && !touchActive && canBattlePeek &&
-      !(state.battle?.treatMenu ?? false) && !(state.battle?.skillMenu ?? false),
+      !(state.battle?.treatMenu ?? false) && !(state.battle?.skillMenu ?? false) &&
+      state.battle?.allyTarget === undefined,
   };
 }

@@ -146,6 +146,7 @@ describe("calm-down battle core", () => {
     let state = battleState();
     state = { ...state, battle: { ...state.battle!, selected: 2, energy: 4 } };
     state = press(state);
+    state = press(state);
     expect(state.battle?.energy).toBe(5);
     expect(state.battle?.calm).toBe(5);
     expect(state.snacks).toBe(1);
@@ -244,6 +245,10 @@ describe("calm-down battle core", () => {
         message: "",
         revealed: 0,
         energy: 0,
+        partyVitals: {
+          fae: { life: 0, energy: 5, magic: 4 },
+          maddie: { life: 0, energy: 6, magic: 2 },
+        },
       },
       stickers: ["other"],
       ink: start.ink,

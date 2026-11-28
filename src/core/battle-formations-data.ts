@@ -10,6 +10,7 @@ import type {
   Wild,
   World,
 } from "./types";
+import { initBattlePartyVitals, nextStandingActorIndex } from "./battle-vitals";
 import { oldFriend } from "./encounter";
 import { calmExperience } from "./levels";
 import { battleParty } from "./party";
@@ -470,7 +471,9 @@ export function buildFormationBattle(
     : critters.length === 1
       ? lead.lines.intro
       : `${names} bounce into view together!`;
-  const energy = Math.max(1, currentLife(world, state));
+  const partyVitals = initBattlePartyVitals(world, state);
+  const energy = partyVitals.fae?.life ?? Math.max(1, currentLife(world, state));
+  const actorIndex = nextStandingActorIndex(world, state, { energy, partyVitals }, 0);
   return {
     critterId: lead.id,
     den: options.den ?? null,
@@ -481,6 +484,7 @@ export function buildFormationBattle(
     selected: 0,
     command: null,
     energy,
+    partyVitals,
     calm: foes[0]?.calm ?? 0,
     rest: {},
     check: null,
@@ -489,7 +493,7 @@ export function buildFormationBattle(
     answered: false,
     lanternPeek: false,
     turn: options.turn ?? 1,
-    actorIndex: 0,
+    actorIndex,
     windUp: null,
     talkMode: false,
     talk: null,

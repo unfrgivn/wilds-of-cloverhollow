@@ -19,6 +19,7 @@ import type {
   EncoreContent,
   EncoreModifierSpec,
   LevelContent,
+  MemberVitalCurve,
   PartyContent,
   SharedCommandId,
   StickerCatalogue,
@@ -189,14 +190,41 @@ export function parseLevels(value: unknown, file: string): LevelContent {
       magicBase: intVal("magicBase"), magicPerLevel: intVal("magicPerLevel"),
     };
   }
+  const energyBase = rawStats.energyBase === undefined
+    ? undefined
+    : integerIn(rawStats, "energyBase", 1, file, "stats.energyBase");
+  const energyEvery = rawStats.energyEvery === undefined
+    ? undefined
+    : integerIn(rawStats, "energyEvery", 1, file, "stats.energyEvery");
+  let members: Record<string, MemberVitalCurve> | undefined;
+  if (rawStats.members !== undefined) {
+    field(record(rawStats.members), file, "stats.members");
+    members = {};
+    for (const [id, raw] of Object.entries(rawStats.members)) {
+      field(record(raw), file, `stats.members.${id}`);
+      const posInt = (name: string): number =>
+        integerIn(raw, name, 1, file, `stats.members.${id}.${name}`);
+      members[id] = {
+        lifeBase: posInt("lifeBase"),
+        lifeEvery: posInt("lifeEvery"),
+        energyBase: posInt("energyBase"),
+        energyEvery: posInt("energyEvery"),
+        mpBase: posInt("mpBase"),
+        mpEvery: posInt("mpEvery"),
+      };
+    }
+  }
   return {
     thresholds: [...rawThresholds],
     stats: {
       lifeBase: stat("lifeBase"),
       lifeEvery: stat("lifeEvery"),
+      ...(energyBase === undefined ? {} : { energyBase }),
+      ...(energyEvery === undefined ? {} : { energyEvery }),
       mpBase: integerIn(rawStats, "mpBase", 1, file, "stats.mpBase"),
       mpEvery: integerIn(rawStats, "mpEvery", 1, file, "stats.mpEvery"),
       guardEvery: stat("guardEvery"),
+      ...(members === undefined ? {} : { members }),
       commands,
     },
     critters,
@@ -220,6 +248,9 @@ export function parseTreats(
     seen.add(id);
     const price = integerIn(item, "price", 1, file, `${label}.price`);
     const energy = integerIn(item, "energy", 1, file, `${label}.energy`);
+    const stamina = item.stamina === undefined
+      ? undefined
+      : integerIn(item, "stamina", 0, file, `${label}.stamina`);
     const magic = item.magic === undefined
       ? undefined
       : integerIn(item, "magic", 0, file, `${label}.magic`);
@@ -238,6 +269,7 @@ export function parseTreats(
       name: nonEmptyString(item, "name", file, `${label}.name`),
       price,
       energy,
+      ...(stamina === undefined ? {} : { stamina }),
       ...(magic === undefined ? {} : { magic }),
       calm,
       favouriteCalm,

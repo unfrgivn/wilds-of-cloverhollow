@@ -1,4 +1,5 @@
 import { badgeModifiers, battleRewardCoins } from "./badges";
+import { initFullBattlePartyVitals } from "./battle-vitals";
 import { gentleCheckSpec } from "./checks";
 import { createInkState } from "./ink";
 import { applyBattleStatus, type BattleStatuses } from "./statuses";
@@ -690,6 +691,7 @@ export function startEncoreBattle(
     selected: 0,
     command: null,
     energy: maxLife(world, state),
+    partyVitals: initFullBattlePartyVitals(world, state),
     calm: 0,
     rest: {},
     check: null,

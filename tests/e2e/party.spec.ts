@@ -66,10 +66,13 @@ test("real keys: Maddie walks the plaza as the party, and brings Play to the fro
   expect(layout?.party[0]?.x).toBeLessThan(layout?.fae.x ?? 0);
   await expect(page).toHaveScreenshot("battle-party-commands.png");
 
-  // Down once selects Recover; confirm recovers and passes through burst to Maddie's turn.
+  // Down once selects Recover; confirm opens the Ally Target Tray, and a second
+  // confirm heals Fae and passes through burst to Maddie's turn.
   await hold(page, "ArrowDown", 1);
   await step(page, 1);
   expect((await readBattle(page))?.selected).toBe(1);
+  await press(page);
+  await expect(page.locator("[data-ally-target-tray='open']")).toBeVisible();
   await press(page);
   expect((await readBattle(page))?.command).toBe("recover");
   for (let steps = 0; steps < 80; steps += 1) {

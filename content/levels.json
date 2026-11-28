@@ -103,9 +103,45 @@
   "stats": {
     "lifeBase": 5,
     "lifeEvery": 3,
+    "energyBase": 5,
+    "energyEvery": 3,
     "mpBase": 4,
     "mpEvery": 2,
     "guardEvery": 5,
+    "members": {
+      "fae": {
+        "lifeBase": 5,
+        "lifeEvery": 3,
+        "energyBase": 5,
+        "energyEvery": 3,
+        "mpBase": 4,
+        "mpEvery": 2
+      },
+      "maddie": {
+        "lifeBase": 4,
+        "lifeEvery": 3,
+        "energyBase": 6,
+        "energyEvery": 2,
+        "mpBase": 2,
+        "mpEvery": 4
+      },
+      "sue": {
+        "lifeBase": 5,
+        "lifeEvery": 3,
+        "energyBase": 4,
+        "energyEvery": 3,
+        "mpBase": 5,
+        "mpEvery": 2
+      },
+      "jordan": {
+        "lifeBase": 6,
+        "lifeEvery": 2,
+        "energyBase": 6,
+        "energyEvery": 3,
+        "mpBase": 3,
+        "mpEvery": 3
+      }
+    },
     "commands": {
       "soothe": {
         "powerBase": 20,

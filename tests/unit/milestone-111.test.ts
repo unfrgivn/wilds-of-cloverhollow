@@ -196,7 +196,7 @@ describe("Milestone 111: Clubhouse Magical Sunberry Harvest", () => {
     expect(plucked.cues).toContain("item");
     expect(plucked.cues).toContain("chime-yellow");
     expect(carriedTreats(world, plucked.state)).toEqual([
-      { id: "sunberry-nectar", name: "Golden Sunberry", count: 1, energy: 4, magic: 4 },
+      { id: "sunberry-nectar", name: "Golden Sunberry", count: 1, energy: 4, stamina: 4, magic: 4 },
     ]);
     expect(journalNotes(world, plucked.state).some((line) => line.includes("Golden Sunberries")))
       .toBe(true);
@@ -217,7 +217,8 @@ describe("Milestone 111: Clubhouse Magical Sunberry Harvest", () => {
       treats: { "sunberry-nectar": 1 },
     });
     const frogOpen = press(frogStart);
-    const frogAfter = step(world, frogOpen, { ...blank, choose: 0 }).state;
+    const frogTargeting = step(world, frogOpen, { ...blank, choose: 0 }).state;
+    const frogAfter = press(frogTargeting);
     expect(frogAfter.battle?.energy).toBe(5);
     expect(frogAfter.battle?.calm).toBe(45);
     expect(frogAfter.battle?.message).toContain("glowing Golden Sunberry");
@@ -229,7 +230,8 @@ describe("Milestone 111: Clubhouse Magical Sunberry Harvest", () => {
       stickers: ["squirrel"],
     });
     const squirrelOpen = press(squirrelStart);
-    const squirrelAfter = step(world, squirrelOpen, { ...blank, choose: 0 }).state;
+    const squirrelTargeting = step(world, squirrelOpen, { ...blank, choose: 0 }).state;
+    const squirrelAfter = press(squirrelTargeting);
     expect(squirrelAfter.battle?.energy).toBe(5);
     expect(squirrelAfter.battle?.calm).toBe(60);
     expect(squirrelAfter.battle?.message).toContain("woodland favourite");

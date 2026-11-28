@@ -44,12 +44,17 @@ import {
   type SupportCharacterSkill,
 } from "./skills";
 import {
+  applyBattleVitals,
+  battleMemberVitals,
+  resolveBattlePartyVitals,
+} from "./battle-vitals";
+import {
   DISTRACTED_WINDOW_BONUS,
   applyBattleStatus,
   hasBattleStatus,
   widenCheckSpec,
 } from "./statuses";
-import { currentMagic, maxLife, withVitals } from "./vitals";
+import { battleRosterIds } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
 import { battleWeatherResonance } from "./weather-effects";
 
@@ -179,7 +184,7 @@ export function skillTrayItems(
 ): SkillTrayItem[] {
   const actorId = activeActorIdForBattle(world, state, battle, critter);
   const level = actorLevelInState(world, state, actorId);
-  const mp = currentMagic(world, state);
+  const mp = battleMemberVitals(world, state, battle, actorId).magic;
   const going = battle.windUp;
   const showing = going === null
     ? [battle.feelings[0] ?? null]
@@ -273,7 +278,9 @@ export function skillTrayViewForBattle(
   battle: Battle,
   critter: Critter,
 ): SkillTrayView | null {
-  if (battle.phase !== "command" || battle.skillMenu !== true) return null;
+  if (battle.phase !== "command" || battle.skillMenu !== true || battle.allyTarget !== undefined) {
+    return null;
+  }
   const items = skillTrayItems(world, state, battle, critter);
   return {
     items,
@@ -330,25 +337,33 @@ function applySupportSkill(
     actorLevel,
   );
   const blessings = activeBlessingEffects(world, state);
-  const energy = (skill.healEnergy ?? 0) > 0
-    ? Math.min(
-        maxLife(world, state),
-        closed.energy +
-          (skill.healEnergy ?? 0) +
-          Math.max(0, actorStats.magic - 1) +
-          blessings.snackHealBonus,
-      )
-    : closed.energy;
+  const healAmount = (skill.healEnergy ?? 0) > 0
+    ? (skill.healEnergy ?? 0) + Math.max(0, actorStats.magic - 1) + blessings.snackHealBonus
+    : 0;
+  const healed = healAmount > 0
+    ? (() => {
+        const vitals = resolveBattlePartyVitals(world, afterMp, closed);
+        const patches: Record<string, { life: number }> = {};
+        for (const id of battleRosterIds(world, afterMp)) {
+          const cur = vitals[id];
+          if (cur !== undefined) patches[id] = { life: cur.life + healAmount };
+        }
+        return applyBattleVitals(world, afterMp, closed, patches);
+      })()
+    : { state: afterMp, battle: closed };
   const statuses = skill.partyStatus !== undefined
-    ? applyBattleStatus(closed.statuses, skill.partyStatus.id, skill.partyStatus.turns)
-    : closed.statuses;
+    ? applyBattleStatus(healed.battle.statuses, skill.partyStatus.id, skill.partyStatus.turns)
+    : healed.battle.statuses;
   const nextSoften = (skill.burstSoften ?? 0) > 0
-    ? (closed.burstSoften ?? 0) + (skill.burstSoften ?? 0)
-    : closed.burstSoften;
+    ? (healed.battle.burstSoften ?? 0) + (skill.burstSoften ?? 0)
+    : healed.battle.burstSoften;
   const nextSparkle =
     (skill.sparkleGain ?? 0) > 0 && battleParty(world, state.party).length >= 2
-      ? Math.min(world.battle.together.chargeMax, (closed.sparkle ?? 0) + (skill.sparkleGain ?? 0))
-      : closed.sparkle;
+      ? Math.min(
+          world.battle.together.chargeMax,
+          (healed.battle.sparkle ?? 0) + (skill.sparkleGain ?? 0),
+        )
+      : healed.battle.sparkle;
   const rawCalm = (skill.calmBase ?? 0) > 0
     ? (skill.calmBase ?? 0) + actorStats.magic * (skill.calmMagicScale ?? 0)
     : 0;
@@ -360,29 +375,28 @@ function applySupportSkill(
     burstSoften: _oldSoften,
     sparkle: _oldSparkle,
     ...cleanClosed
-  } = closed;
+  } = healed.battle;
   const baseBattle: Battle = {
     ...moveOnSkill(cleanClosed, skill.lines.cast, "result"),
     command: skill.id,
     answered: false,
     rest: finalRest,
-    energy,
     ...(statuses === undefined ? {} : { statuses }),
     ...(nextSoften !== undefined && nextSoften > 0 ? { burstSoften: nextSoften } : {}),
     ...(nextSparkle !== undefined && nextSparkle > 0 ? { sparkle: nextSparkle } : {}),
   };
-  if (calmGain <= 0) return { ...afterMp, battle: baseBattle };
+  if (calmGain <= 0) return { ...healed.state, battle: baseBattle };
   if (baseBattle.foes !== undefined) {
     const targetIdx = activeTargetIndex(baseBattle, baseBattle.foes);
     const targetFoe = baseBattle.foes[targetIdx];
     if (targetFoe !== undefined && !targetFoe.soothed) {
       const nextCalm = Math.min(foeCalmLimit(world, targetFoe), targetFoe.calm + calmGain);
-      return { ...afterMp, battle: updateTargetFoe(baseBattle, { calm: nextCalm }) };
+      return { ...healed.state, battle: updateTargetFoe(baseBattle, { calm: nextCalm }) };
     }
-    return { ...afterMp, battle: baseBattle };
+    return { ...healed.state, battle: baseBattle };
   }
   const nextCalm = Math.min(calmLimitFor(critter), baseBattle.calm + calmGain);
-  return { ...afterMp, battle: { ...baseBattle, calm: nextCalm } };
+  return { ...healed.state, battle: { ...baseBattle, calm: nextCalm } };
 }
 
 export function stepSkillMenu(
@@ -417,20 +431,22 @@ export function stepSkillMenu(
   const skill = skillById(world, picked.id);
   if (skill === null) return { ...nextBase, battle: closeSkillMenu(next) };
   const closed = closeSkillMenu(next);
-  const mp = currentMagic(world, state);
-  const afterMp = skill.mpCost > 0
-    ? withVitals(world, nextBase, { magic: mp - skill.mpCost })
-    : nextBase;
-  const nextRest = tickRest(closed.rest);
+  const actorMp = battleMemberVitals(world, state, closed, skill.actorId).magic;
+  const spent = skill.mpCost > 0
+    ? applyBattleVitals(world, nextBase, closed, {
+        [skill.actorId]: { magic: Math.max(0, actorMp - skill.mpCost) },
+      })
+    : { state: nextBase, battle: closed };
+  const nextRest = tickRest(spent.battle.rest);
   if (skill.rest > 0) nextRest[skill.id] = skill.rest;
   if (skill.role === "support") {
-    return applySupportSkill(world, state, afterMp, closed, critter, skill, nextRest);
+    return applySupportSkill(world, state, spent.state, spent.battle, critter, skill, nextRest);
   }
-  const spec = widenSkillCheck(world, state, closed, skill.check, gentleTiming);
+  const spec = widenSkillCheck(world, state, spent.battle, skill.check, gentleTiming);
   return {
-    ...afterMp,
+    ...spent.state,
     battle: startSkillCheck(
-      { ...closed, command: skill.id, answered: false, rest: nextRest },
+      { ...spent.battle, command: skill.id, answered: false, rest: nextRest },
       spec,
     ),
   };
@@ -455,18 +471,22 @@ export function resolveSkillCheck(
   );
   if (result === "miss") {
     const refund = skill.kind === "spell" && skill.mpCost > 0 ? Math.floor(skill.mpCost / 2) : 0;
-    const afterRefund = refund > 0
-      ? withVitals(world, nextBase, { magic: currentMagic(world, state) + refund })
-      : nextBase;
     const { sparkle, greatStreak } = resolveSkillEncoreSparkle(
       world, state, next, result, mods.encoreRibbon,
     );
     const { sparkle: _oldSparkle, greatStreak: _oldStreak, ...cleanEnded } = ended;
+    const refunded = refund > 0
+      ? applyBattleVitals(world, nextBase, cleanEnded, {
+          [skill.actorId]: {
+            magic: battleMemberVitals(world, state, cleanEnded, skill.actorId).magic + refund,
+          },
+        })
+      : { state: nextBase, battle: cleanEnded };
     return {
-      ...afterRefund,
+      ...refunded.state,
       battle: skillBattleMessage(
         {
-          ...cleanEnded,
+          ...refunded.battle,
           ...(sparkle === undefined ? {} : { sparkle }),
           ...(greatStreak === undefined ? {} : { greatStreak }),
           answered: false,

@@ -64,7 +64,10 @@ export function orderPartyMembers(world: World, party: readonly PartyMember[]): 
 // The party in a battle: everyone with a battle command. Flute friends sit
 // battles out (spec 5): they give no command, aren't drawn, and don't count
 // toward feelings.
-export function battleParty(world: World, party: readonly PartyMember[]): PartyMember[] {
+export function battleParty(
+  world: Pick<World, "party">,
+  party: readonly PartyMember[],
+): PartyMember[] {
   return party.filter((member) => (world.party[member.id]?.command ?? null) !== null);
 }
 
@@ -355,17 +358,22 @@ export function spawnParty(
   room: Area,
   spawn: Spawn,
   ids: readonly string[],
+  previous?: readonly PartyMember[],
 ): PartyMember[] {
   const area = sceneryArea(world, ink, room);
   const fae = { x: spawn.x, y: spawn.y };
   const members = orderPartyIds(world, ids).map((id) => partyContent(world, id));
   const slots = partySlots(area, fae, world.tunables.follow, members);
+  const prevById = previous === undefined
+    ? undefined
+    : new Map(previous.map((item) => [item.id, item]));
   let leader = fae;
   return members.map((member, index) => {
     const slot = slots[index]?.slot;
     if (slot === undefined)
       throw new Error(`No ${member.id} slot at ${area.id} (${spawn.x}, ${spawn.y})`);
-    const placed = {
+    const prior = member.command === null ? undefined : prevById?.get(member.id);
+    const placed: PartyMember = {
       id: member.id,
       xp: 0,
       x: slot.x,
@@ -374,6 +382,9 @@ export function spawnParty(
       motion: { distance: 0, moving: false },
       stillTicks: 0,
       trail: [slot, leader],
+      ...(prior?.life === undefined ? {} : { life: prior.life }),
+      ...(prior?.energy === undefined ? {} : { energy: prior.energy }),
+      ...(prior?.magic === undefined ? {} : { magic: prior.magic }),
     };
     leader = slot;
     return placed;

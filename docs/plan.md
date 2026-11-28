@@ -11179,6 +11179,38 @@ every remaining dimension to ship-ready storybook craft:
   hook leak + runtime story + harness checks green), and Chromium & WebKit e2e
   tests (`milestone-262`, `e6-badges-statuses`, `milestone-250`, `milestone-124`,
   `accessibility`).
+
+## Milestone 263: 4 Hand-Inked Storybook Postcard Stationery Frames (`Classic Cream`, `Clover Meadow`, `Starlight Night`, `Seaside Shell`) & Postcard Lightbox Containment Fix **Status:** ✅ Completed (2026-11-28)
+- Lets players frame every Photo Mode snapshot AND every Commemorative Ending
+  Credits postcard in 4 handcrafted watercolor stationery styles persisted in
+  `localStorage["cloverhollow-postcard-frame"]` (default `"classic"` for
+  byte-identical backwards compatibility) — zero `src/core`, `src/render`,
+  `src/main.ts`, or `content/` changes, zero save-version bumps, zero replay
+  hash drift across all 77 sims, and zero visual baseline diffs across all 99
+  `ui-gallery` baselines.
+- Stationery registry & canvas framer (`src/platform/postcard-frames.ts`,
+  `src/platform/postcard-album.ts`, `src/ui/postcard-frame-paint.ts`,
+  `src/ui/postcard-canvas.ts`, `src/shell/overworld-feedback.ts`):
+  - Exported `POSTCARD_FRAMES` (`classic`, `meadow` sage stitched sprigs,
+    `starlight` midnight-indigo & gold 4-corner stars, `seaside` coastal aqua &
+    coral corner shells), resilient `createPostcardFrameController`, and
+    `stepPostcardFrame`.
+- Photo Mode `F`/`Shift+F` cycler & Postcard Album swatch bar
+  (`src/shell/{overlay-gates,input-shortcuts}.ts`, `src/ui/postcard.ts`,
+  `src/ui/postcard-frame-bar.{ts,css}`, `src/ui/journal-postcards.{ts,css}`):
+  - Added `photoKeyAction("KeyF") === "frame"` announcing `"Frame · <Label>"`
+    via `.photo-toast` strictly while in Photo Mode, mounted 4-swatch
+    `.journal-frame-bar` (`>= 44 px` touch parity, Reduced Motion & iOS tap
+    hygiene) inside the Postcard Album grid view, and fixed Lightbox vertical
+    preview containment in `src/ui/journal-postcards.css`.
+- Evidence: `tests/unit/milestone-263.test.ts` (5 tests),
+  `tests/e2e/milestone-263.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m258-stationery-album-1280.jpg` and
+  `m258-starlight-postcard-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (328/328 unit files / 2,297 tests, all 77 sims + 7
+  scripts, 23 QA packs, purity, lint), `just build` (`index` `116.91 kB`, every
+  non-vendor chunk `< 410 kB`), 16/16 Chromium & WebKit postcard/photo e2e, and
+  99/99 Chromium `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

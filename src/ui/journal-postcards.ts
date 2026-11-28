@@ -2,6 +2,7 @@ import "./journal-postcards.css";
 import { element, setAttribute, setText } from "./dom";
 import { applyModalScrollKey } from "./journal-nav";
 import { deliverPostcard } from "./postcard";
+import { createPostcardFrameBar } from "./postcard-frame-bar";
 import {
   getPinnedPostcardId, getPostcardAlbum, POSTCARD_ALBUM_LIMIT, removePostcardFromAlbum,
   setPinnedPostcardId, subscribePostcardAlbum, type SavedPostcard,
@@ -93,6 +94,8 @@ export function createJournalPostcardsAlbum(
   titleWrap.prepend(makeSvg("journal-postcards-emblem", "0 0 32 32", HEADER_POSTCARD_ALBUM_MARKUP));
   const closeBtn = makeButton("journal-postcards-close", "Close Postcard Album", "×");
   head.append(closeBtn);
+  const frameBar = createPostcardFrameBar(() => options?.onAction?.());
+  card.append(frameBar.element);
   const emptyBox = element("div", "journal-postcards-empty", card);
   emptyBox.append(makeSvg("journal-postcards-empty-icon", "0 0 48 48", EMPTY_ALBUM_MARKUP));
   element("p", "journal-postcards-empty-title", emptyBox).textContent =
@@ -181,6 +184,8 @@ export function createJournalPostcardsAlbum(
     if (selectedId !== null && activeIdx === -1) selectedId = null;
     const inLightbox = selectedId !== null && activeIdx !== -1;
     setAttribute(card, "data-album-mode", inLightbox ? "lightbox" : "grid");
+    frameBar.element.hidden = inLightbox;
+    if (!inLightbox) frameBar.sync();
     emptyBox.hidden = inLightbox || count > 0; grid.hidden = inLightbox || count === 0;
     lightbox.hidden = !inLightbox;
     if (inLightbox) {

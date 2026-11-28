@@ -1,18 +1,12 @@
 import type { GamepadInput } from "../platform/gamepad";
+import { stepPostcardFrame } from "../platform/postcard-album";
 import type { HudInputMode } from "../ui/hud-hints";
 import {
   JOURNAL_NOTES_HORIZONTAL_SELECTOR, computeJournalScrollDelta, type JournalNavDirection,
 } from "../ui/journal-nav";
 import {
-  QA_HOLD_MS,
-  canBattlePeek,
-  canPhotoMode,
-  isJournalShortcutActive,
-  isOverworldFree,
-  matchesClosest,
-  photoKeyAction,
-  type OverlayGateContext,
-  type ShortcutKeyEvent,
+  QA_HOLD_MS, canBattlePeek, canPhotoMode, isJournalShortcutActive, isOverworldFree,
+  matchesClosest, photoKeyAction, type OverlayGateContext, type ShortcutKeyEvent,
 } from "./overlay-gates";
 
 export * from "./overlay-gates";
@@ -38,14 +32,8 @@ export type ShortcutJournalControl = {
 
 export type ShortcutGamepadSource = Pick<
   GamepadInput,
-  | "poll"
-  | "consumeActivity"
-  | "consumePhotoAction"
-  | "consumeBumperStep"
-  | "consumeNavStep"
-  | "consumeConfirmEdge"
-  | "rightStickY"
-  | "clearTaps"
+  | "poll" | "consumeActivity" | "consumePhotoAction" | "consumeBumperStep"
+  | "consumeNavStep" | "consumeConfirmEdge" | "rightStickY" | "clearTaps"
 >;
 
 export type ShortcutQaControl = {
@@ -82,6 +70,7 @@ export type InputShortcutsDeps = {
   setPhotoMode: (open: boolean) => void;
   snapPostcard: () => void;
   onCyclePhotoWeather?: (delta?: -1 | 1) => void;
+  onCyclePhotoFrame?: (delta?: -1 | 1) => void;
   onTogglePhotoGrid?: () => void;
   journal: ShortcutJournalControl;
   encoreShrine?: ShortcutEncoreControl;
@@ -254,6 +243,13 @@ export function createInputShortcuts(
       }
       if (photoAction === "grid") {
         event.preventDefault(); deps.clearKeyboardTaps(); deps.onTogglePhotoGrid?.(); return;
+      }
+      if (photoAction === "frame") {
+        event.preventDefault(); deps.clearKeyboardTaps();
+        const delta: -1 | 1 = event.shiftKey === true ? -1 : 1;
+        if (deps.onCyclePhotoFrame !== undefined) deps.onCyclePhotoFrame(delta);
+        else stepPostcardFrame(delta);
+        deps.playChoiceMove(); deps.invalidate(); return;
       }
     }
     if (photoAction === "exit" && ctx.photoMode) {

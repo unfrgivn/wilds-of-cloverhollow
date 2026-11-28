@@ -1,10 +1,12 @@
 import type { CozyWeatherKind } from "../core/weather";
+import { postcardFrameSpec, subscribePostcardFrame } from "../platform/postcard-album";
 import { element, svgElement } from "./dom";
 export {
   composePostcard,
   composePostcardFrame,
   createPostcardAlbumCopy,
   type ComposedPostcard,
+  type PostcardFrameId,
   type PostcardImageSource,
 } from "./postcard-canvas";
 
@@ -238,6 +240,12 @@ export function createPhotoToast(root: HTMLElement): {
     node.classList.add("is-visible");
     timer = window.setTimeout(hide, PHOTO_TOAST_DURATION_MS);
   };
+
+  subscribePostcardFrame((frame) => {
+    if (document.documentElement.dataset.photo === "on") {
+      show(`Frame · ${postcardFrameSpec(frame).label}`);
+    }
+  });
 
   return { show, hide };
 }

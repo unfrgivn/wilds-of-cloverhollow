@@ -217,14 +217,16 @@
   display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0;
 }
 
+.journal-postcards-card[data-album-mode="lightbox"] { height: calc(100% - 10px); }
+
 .journal-lightbox-frame {
-  display: flex; align-items: center; justify-content: center; flex: 1 1 auto; min-height: 0;
-  padding: 8px; border: 2px dashed #cbb58e; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-height: 0;
+  overflow: hidden; padding: 8px; border: 2px dashed #cbb58e; border-radius: 14px;
   background: linear-gradient(180deg, #f3e7ce 0%, #ecdcba 100%);
 }
 
 .journal-lightbox-img {
-  display: block; max-width: 100%; max-height: 315px; width: auto; height: auto;
+  display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
   object-fit: contain; border: 2px solid var(--sticker-ink); border-radius: 10px;
   background: #fbf6e8; box-shadow: 0 5px 0 #47321f22, 0 8px 16px #47321f24;
 }

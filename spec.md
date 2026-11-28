@@ -3954,26 +3954,43 @@ trunks keep its two exits.
   ambient flyer motion, and subtle cozy idle breathing / tail-sway motion on
   Fae, Maddie, and accompanying party sprites (`computeTitleEntityPose`).
 - **Celebratory Hand-Inked "New Discovery!" Tool & Feature Cards
-  (`src/shell/discoveries.ts`, `src/ui/discovery-card.ts`,
-  `src/ui/discovery-card.css`, `src/shell/overlay-gates.ts`, `src/main.ts`,
-  Milestone 273 / Track E27):** Pure unlock-diff detector
-  (`detectUnlockedDiscoveries`, `diffNewDiscoveries`) watches live overworld
-  state transitions across all 8 major unlocks (`lantern` Blacklight Lantern,
-  `lasso` Rainbow Lasso, `flute` Harmony Flute, `dash` Cozy Dash on first
-  outdoor step, `charm-pins` Backpack Charm Pins, `dual-combos` Dual-Friend
-  Combos, `clubhouse-garden` Clubhouse Magical Garden, and `encore-shrine`
-  Dream Encore Shrine) without mutating `src/core` state or bumping save
-  versions. Persists seen IDs via `createPreferenceStore("cloverhollow-discoveries")`,
-  syncs baseline on boot/reset/save load, and strictly bypasses auto-popup
-  during paused harness stepping (`live: false`). Displays a die-cut watercolor
-  `role="dialog"` (`aria-modal="true"`) card once the overworld is clear with a
+  (`src/shell/discoveries.ts`, `src/shell/discovery-catalog.ts`,
+  `src/ui/discovery-card.ts`, `src/ui/discovery-card.css`,
+  `src/shell/overlay-gates.ts`, `src/main.ts`, Milestone 273 / Track E27):**
+  Pure unlock-diff detector (`detectUnlockedDiscoveries`, `diffNewDiscoveries`)
+  watches live overworld state transitions across all 8 major unlocks (`lantern`
+  Blacklight Lantern, `lasso` Rainbow Lasso, `flute` Harmony Flute, `dash` Cozy
+  Dash on first outdoor step, `charm-pins` Backpack Charm Pins, `dual-combos`
+  Dual-Friend Combos, `clubhouse-garden` Clubhouse Magical Garden, and
+  `encore-shrine` Dream Encore Shrine) without mutating `src/core` state or
+  bumping save versions. Persists seen IDs via
+  `createPreferenceStore("cloverhollow-discoveries")`, syncs baseline on
+  boot/reset/save load, and strictly bypasses auto-popup during paused harness
+  stepping (`live: false`). Displays a die-cut watercolor `role="dialog"`
+  (`aria-modal="true"`) card once the overworld is clear with a
   `★ NEW DISCOVERY! ★` pastel ribbon, bespoke zero-`<text>` hand-inked SVG
-  medallion, kid-friendly 1-sentence description, adaptive Keyboard / Gamepad /
-  iOS Touch control badge (`resolveDiscoveryControl`), `item` / `sticker`
-  chime + `"light"` haptic, `>= 44 CSS px` dismiss target, WCAG focus
-  restoration, `:root[data-discovery="open"]` defensive suppression of
-  competing HUD/chrome/touch controls, and `discoveryOpen` gating across
+  medallion, adaptive Keyboard / Gamepad / iOS Touch control badges
+  (`resolveDiscoveryControl`), `item` / `sticker` chime + `"light"` haptic,
+  `>= 44 CSS px` interactive targets, WCAG focus restoration,
+  `:root[data-discovery="open"]` defensive suppression of competing HUD/chrome/
+  touch controls, and `discoveryOpen` gating across
   `src/shell/overlay-gates.ts`.
+  - **3-Step Explorer-Tool Walkthrough (`lantern`, `lasso`, `flute`):**
+    Acquiring any of the 3 major explorer tools opens a 3-step interactive
+    walkthrough (`resolveDiscoverySteps`) inside the Discovery Card while the
+    other 5 discoveries remain single-step cards. Each tool walks through its
+    overworld, puzzle/melody, and battle/first-strike mechanics adapted to
+    Keyboard, Gamepad, and iOS Touch (`lantern`: UV Light & Hidden Clues,
+    Puzzles & Crystal Beams, Battle & First-Strikes; `lasso`: Swing & Grab,
+    Puzzles & Switches, Battle & First-Strikes; `flute`: Call Flute Friends,
+    Harmony Flute Wheel, Battle & First-Strikes). Renders a step badge, step
+    heading, step body, `1 / 3` step counter, 3 clickable `>= 44 CSS px`
+    progress dots, a `← Back` button (hidden on step 1), and a primary button
+    (`Next →` on steps 1–2, `Got it!` on step 3). `Enter` / `Space` / `KeyZ` or
+    gamepad `A` advances steps 1–2 (playing `choice-move` + `"light"` haptic)
+    and dismisses on step 3 (`card-close` + `"light"` haptic); `ArrowRight` /
+    `KeyD` or gamepad right advances; `ArrowLeft` / `KeyA` or gamepad left steps
+    back; `Escape` / `KeyX` or gamepad `B` dismisses immediately from any step.
 - A real boot builds the game state (the restored save, or a new game) and
   opens on the title over that area's painting, with the game frozen: no core
   ticks run while the title is up, so Continue resumes the save exactly (the

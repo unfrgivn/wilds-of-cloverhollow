@@ -67,6 +67,99 @@ async function walkOutKitchenFrontDoorLive(page: Page): Promise<void> {
   await page.keyboard.up("ArrowRight");
 }
 
+async function walkToLive(
+  page: Page,
+  targetX: number,
+  targetY: number,
+  tolerance = 18,
+): Promise<void> {
+  for (let attempt = 0; attempt < 110; attempt += 1) {
+    const pos = (await readState(page)).player;
+    const dx = targetX - pos.x;
+    const dy = targetY - pos.y;
+    if (Math.hypot(dx, dy) <= tolerance) break;
+    const keys: string[] = [];
+    if (dx > 10) keys.push("ArrowRight");
+    else if (dx < -10) keys.push("ArrowLeft");
+    if (dy > 10) keys.push("ArrowDown");
+    else if (dy < -10) keys.push("ArrowUp");
+    if (keys.length === 0) break;
+    for (const key of keys) await page.keyboard.down(key);
+    await page.waitForTimeout(75);
+    for (const key of keys) await page.keyboard.up(key);
+  }
+}
+
+async function advanceDialogueLive(page: Page): Promise<void> {
+  await expect
+    .poll(async () => (await readState(page)).dialogue !== null, { timeout: 3000 })
+    .toBe(true);
+  for (let stepIdx = 0; stepIdx < 40; stepIdx += 1) {
+    const state = await readState(page);
+    if (state.dialogue === null) break;
+    await page.keyboard.press("KeyZ");
+    await page.waitForTimeout(95);
+  }
+  await expect
+    .poll(async () => (await readState(page)).dialogue === null, { timeout: 4000 })
+    .toBe(true);
+}
+
+async function interactWithLive(
+  page: Page,
+  targetX: number,
+  targetY: number,
+  faceKey: "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight",
+): Promise<void> {
+  await walkToLive(page, targetX, targetY, 18);
+  await page.keyboard.down(faceKey);
+  await page.waitForTimeout(50);
+  await page.keyboard.up(faceKey);
+  await expect
+    .poll(
+      async () =>
+        (await page.evaluate(() => window.__cloverhollow?.renderInfo().prompt.visible)) ?? false,
+      { timeout: 2000 },
+    )
+    .toBe(true);
+  await page.keyboard.press("KeyZ");
+  await advanceDialogueLive(page);
+}
+
+async function unlockLassoInGymLive(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await window.__cloverhollow?.reset({ fixture: "gym" });
+    window.__cloverhollow?.resume();
+  });
+  await expect.poll(async () => (await readState(page)).area, { timeout: 4000 }).toBe("gym");
+
+  // 1. Talk to Coach Ash at (560, 720) to start the gym hunt.
+  await interactWithLive(page, 524, 720, "ArrowRight");
+
+  // 2. Inspect the basketball hoop at (483, 430) to spot Coach Ash's clipboard.
+  await interactWithLive(page, 483, 456, "ArrowUp");
+
+  // 3. Return to Coach Ash so she lends Fae the Rainbow Lasso (sets has_lasso = true live).
+  await interactWithLive(page, 524, 720, "ArrowRight");
+}
+
+async function captureWalkthroughShot(page: Page, filename: string): Promise<void> {
+  const dir = process.env.CLOVERHOLLOW_WALKTHROUGH_SHOT_DIR;
+  if (dir === undefined || dir.length === 0) return;
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await page.screenshot({
+    path: `${dir}/${filename}`,
+    type: "jpeg",
+    quality: 90,
+  });
+}
+
 test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards", () => {
   test(
     "Living Title animates live, freezes on Reduced Motion & pause, preserves Continue hash",
@@ -337,4 +430,204 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
     expect(await page.evaluate(() => document.documentElement.dataset.discovery)).toBeUndefined();
     expect(errors).toEqual([]);
   });
+
+  test(
+    "desktop 1280x720: Rainbow Lasso 3-step walkthrough steps via real keys and dismisses cleanly",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const errors = collectErrors(page);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto("./?qa=breakfast");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await page.evaluate((key) => {
+        localStorage.setItem(key, JSON.stringify(["dash", "charm-pins"]));
+      }, DISCOVERY_STORAGE_KEY);
+      await page.reload();
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+
+      await unlockLassoInGymLive(page);
+
+      const card = page.locator('.discovery-card[data-discovery-id="lasso"]');
+      await expect(card).toBeVisible({ timeout: 6000 });
+      await expect(card).toHaveAttribute("data-walkthrough", "true");
+      await expect(card).toHaveAttribute("aria-describedby", "discovery-step-body");
+      await expect(card.locator(".discovery-title")).toHaveText("Rainbow Lasso");
+      await expect(card.locator(".discovery-step-counter")).toHaveText("1 / 3");
+      await expect(card.locator(".discovery-step-badge")).toHaveText("R");
+      await expect(card.locator(".discovery-step-heading")).toHaveText("Swing & Grab");
+      await expect(card.locator(".discovery-back-btn")).toBeHidden();
+      await expect(card.locator(".discovery-dismiss-btn")).toHaveText("Next →");
+      await expect(card.locator(".discovery-step-dot")).toHaveCount(3);
+      await expect(card.locator(".discovery-step-dot").nth(0)).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+
+      await captureWalkthroughShot(page, "discovery-walkthrough-1280.jpg");
+
+      // Step 1 -> Step 2 with ArrowRight, then back to Step 1 with ArrowLeft.
+      await page.keyboard.press("ArrowRight");
+      await expect(card.locator(".discovery-step-counter")).toHaveText("2 / 3");
+      await expect(card.locator(".discovery-step-heading")).toHaveText("Puzzles & Switches");
+      await expect(card.locator(".discovery-back-btn")).toBeVisible();
+      await expect(card.locator(".discovery-dismiss-btn")).toHaveText("Next →");
+
+      await page.keyboard.press("ArrowLeft");
+      await expect(card.locator(".discovery-step-counter")).toHaveText("1 / 3");
+      await expect(card.locator(".discovery-back-btn")).toBeHidden();
+
+      // Enter advances Step 1 -> Step 2, Space advances Step 2 -> Step 3.
+      await page.keyboard.press("Enter");
+      await expect(card.locator(".discovery-step-counter")).toHaveText("2 / 3");
+      await page.keyboard.press("Space");
+      await expect(card.locator(".discovery-step-counter")).toHaveText("3 / 3");
+      await expect(card.locator(".discovery-step-heading")).toHaveText("Battle & First-Strikes");
+      await expect(card.locator(".discovery-step-body")).toContainText("Steady Snag");
+      await expect(card.locator(".discovery-dismiss-btn")).toHaveText("Got it!");
+
+      const metrics = await page.evaluate(() => {
+        const dialog = document.querySelector(".discovery-card");
+        const primary = document.querySelector(".discovery-dismiss-btn");
+        const back = document.querySelector(".discovery-back-btn");
+        const dots = [...document.querySelectorAll(".discovery-step-dot")];
+        if (dialog === null || primary === null || back === null) return null;
+        const dr = dialog.getBoundingClientRect();
+        const pr = primary.getBoundingClientRect();
+        const br = back.getBoundingClientRect();
+        return {
+          inViewport:
+            dr.left >= 0 &&
+            dr.top >= 0 &&
+            dr.right <= window.innerWidth &&
+            dr.bottom <= window.innerHeight,
+          noOverflow: dialog.scrollHeight <= dialog.clientHeight + 1,
+          primaryMin: Math.min(pr.width, pr.height),
+          backMin: Math.min(br.width, br.height),
+          dotsMin: Math.min(
+            ...dots.map((dot) => {
+              const r = dot.getBoundingClientRect();
+              return Math.min(r.width, r.height);
+            }),
+          ),
+        };
+      });
+      expect(metrics).not.toBeNull();
+      expect(metrics?.inViewport).toBe(true);
+      expect(metrics?.noOverflow).toBe(true);
+      expect(metrics?.primaryMin).toBeGreaterThanOrEqual(44);
+      expect(metrics?.backMin).toBeGreaterThanOrEqual(44);
+      expect(metrics?.dotsMin).toBeGreaterThanOrEqual(44);
+
+      const cues = await page.evaluate(
+        () => window.__cloverhollow?.sound.log().map((entry) => entry.cue) ?? [],
+      );
+      expect(cues).toContain("item");
+      expect(cues).toContain("choice-move");
+
+      // Enter on Step 3 dismisses cleanly and persists lasso as seen.
+      await page.keyboard.press("Enter");
+      await expect(card).toBeHidden({ timeout: 3000 });
+      expect(await page.evaluate(() => document.documentElement.dataset.discovery)).toBeUndefined();
+      const persisted = await page.evaluate(
+        (key) => localStorage.getItem(key),
+        DISCOVERY_STORAGE_KEY,
+      );
+      expect(persisted).toContain("lasso");
+      expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "phone 874x402 touch: 3-step tool walkthrough fits viewport with zero clipping on all 3 steps",
+    { tag: "@smoke" },
+    async ({ browser }) => {
+      const context = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      const errors = collectErrors(page);
+
+      await page.goto("./?qa=breakfast&touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await page.evaluate((key) => {
+        localStorage.setItem(key, JSON.stringify(["dash", "charm-pins"]));
+      }, DISCOVERY_STORAGE_KEY);
+      await page.reload();
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+
+      await unlockLassoInGymLive(page);
+
+      const card = page.locator('.discovery-card[data-discovery-id="lasso"]');
+      await expect(card).toBeVisible({ timeout: 6000 });
+      await expect(card.locator(".discovery-step-panel")).toHaveAttribute(
+        "data-input-mode",
+        "touch",
+      );
+      await expect(card.locator(".discovery-step-badge")).toContainText("Lasso");
+
+      const checkPhoneFit = async () =>
+        page.evaluate(() => {
+          const dialog = document.querySelector(".discovery-card");
+          const primary = document.querySelector(".discovery-dismiss-btn");
+          const dots = [...document.querySelectorAll(".discovery-step-dot")];
+          if (dialog === null || primary === null) return null;
+          const dr = dialog.getBoundingClientRect();
+          const pr = primary.getBoundingClientRect();
+          return {
+            inViewport:
+              dr.left >= 0 &&
+              dr.top >= 0 &&
+              dr.right <= window.innerWidth &&
+              dr.bottom <= window.innerHeight,
+            noOverflow: dialog.scrollHeight <= dialog.clientHeight + 1,
+            primaryMin: Math.min(pr.width, pr.height),
+            dotsMin: Math.min(
+              ...dots.map((dot) => {
+                const r = dot.getBoundingClientRect();
+                return Math.min(r.width, r.height);
+              }),
+            ),
+          };
+        });
+
+      // Step 1 fit check
+      const step1Metrics = await checkPhoneFit();
+      expect(step1Metrics?.inViewport).toBe(true);
+      expect(step1Metrics?.noOverflow).toBe(true);
+      expect(step1Metrics?.primaryMin).toBeGreaterThanOrEqual(44);
+      expect(step1Metrics?.dotsMin).toBeGreaterThanOrEqual(44);
+
+      // Tap Next -> Step 2
+      const nextBox = await card.locator(".discovery-dismiss-btn").boundingBox();
+      if (nextBox === null) throw new Error("Next button missing");
+      await page.touchscreen.tap(nextBox.x + nextBox.width / 2, nextBox.y + nextBox.height / 2);
+      await expect(card.locator(".discovery-step-counter")).toHaveText("2 / 3");
+      const step2Metrics = await checkPhoneFit();
+      expect(step2Metrics?.inViewport).toBe(true);
+      expect(step2Metrics?.noOverflow).toBe(true);
+
+      // Tap 3rd progress dot -> Step 3 (longest body copy!)
+      const dot3Box = await card.locator(".discovery-step-dot").nth(2).boundingBox();
+      if (dot3Box === null) throw new Error("Step 3 dot missing");
+      await page.touchscreen.tap(dot3Box.x + dot3Box.width / 2, dot3Box.y + dot3Box.height / 2);
+      await expect(card.locator(".discovery-step-counter")).toHaveText("3 / 3");
+      await expect(card.locator(".discovery-dismiss-btn")).toHaveText("Got it!");
+      const step3Metrics = await checkPhoneFit();
+      expect(step3Metrics?.inViewport).toBe(true);
+      expect(step3Metrics?.noOverflow).toBe(true);
+
+      await captureWalkthroughShot(page, "discovery-walkthrough-874.jpg");
+
+      // Tap Got it! -> dismisses cleanly
+      const doneBox = await card.locator(".discovery-dismiss-btn").boundingBox();
+      if (doneBox === null) throw new Error("Got it button missing");
+      await page.touchscreen.tap(doneBox.x + doneBox.width / 2, doneBox.y + doneBox.height / 2);
+      await expect(card).toBeHidden({ timeout: 3000 });
+      await expect(page.locator(".touch-controls")).toBeVisible();
+      expect(errors).toEqual([]);
+
+      await context.close();
+    },
+  );
 });

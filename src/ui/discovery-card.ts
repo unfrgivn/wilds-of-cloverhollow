@@ -11,6 +11,16 @@ export type DiscoveryIconKind =
   | "clubhouse-garden"
   | "encore-shrine";
 
+export type DiscoveryCardStepView = {
+  index: number;
+  total: number;
+  badge: string;
+  heading: string;
+  body: string;
+  counter: string;
+  headings: readonly string[];
+};
+
 export type DiscoveryCardView = {
   open: boolean;
   id: DiscoveryIconKind;
@@ -24,6 +34,8 @@ export type DiscoveryCardView = {
   controlInstruction: string;
   dismissLabel: string;
   dismissHint: string;
+  step?: DiscoveryCardStepView | null;
+  showBack?: boolean;
 };
 
 export type DiscoveryCardOverlay = {
@@ -32,6 +44,9 @@ export type DiscoveryCardOverlay = {
   render: (view: DiscoveryCardView | null) => void;
   close: (options?: { restoreFocus?: boolean }) => void;
   onDismiss: (callback: () => void) => void;
+  onPrimary?: (callback: () => void) => void;
+  onBack?: (callback: () => void) => void;
+  onSelectStep?: (callback: (index: number) => void) => void;
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -200,7 +215,11 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   const hero = element("div", "discovery-hero", card);
   const medallion = element("div", "discovery-medallion", hero);
   const copy = element("div", "discovery-copy", hero);
-  const subtitle = element("span", "discovery-subtitle", copy);
+  const meta = element("div", "discovery-meta", copy);
+  const subtitle = element("span", "discovery-subtitle", meta);
+  const stepCounter = element("span", "discovery-step-counter", meta);
+  stepCounter.setAttribute("aria-live", "polite");
+  stepCounter.hidden = true;
   const title = element("h2", "discovery-title", copy);
   title.id = "discovery-card-title";
   const desc = element("p", "discovery-desc", copy);
@@ -210,8 +229,25 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   const controlBadge = element("kbd", "discovery-control-badge", control);
   const controlText = element("span", "discovery-control-text", control);
 
+  const stepPanel = element("div", "discovery-step-panel", card);
+  stepPanel.hidden = true;
+  const stepHeader = element("div", "discovery-step-header", stepPanel);
+  const stepBadge = element("kbd", "discovery-step-badge", stepHeader);
+  const stepHeading = element("h3", "discovery-step-heading", stepHeader);
+  const stepBody = element("p", "discovery-step-body", stepPanel);
+  stepBody.id = "discovery-step-body";
+
   const actions = element("div", "discovery-actions", card);
-  const dismissBtn = element("button", "discovery-dismiss-btn", actions);
+  const navRow = element("div", "discovery-nav-row", actions);
+  const backBtn = element("button", "discovery-back-btn", navRow);
+  backBtn.type = "button";
+  backBtn.textContent = "← Back";
+  backBtn.hidden = true;
+  const stepDots = element("div", "discovery-step-dots", navRow);
+  stepDots.setAttribute("role", "tablist");
+  stepDots.setAttribute("aria-label", "Walkthrough steps");
+  stepDots.hidden = true;
+  const dismissBtn = element("button", "discovery-dismiss-btn", navRow);
   dismissBtn.type = "button";
   dismissBtn.textContent = "Got it!";
   const dismissHint = element("span", "discovery-dismiss-hint", actions);
@@ -219,30 +255,78 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   let openState = false;
   let lastIcon: DiscoveryIconKind | null = null;
   let lastSig = "";
+  let dotButtons: HTMLButtonElement[] = [];
   let previousFocus: HTMLElement | null = null;
   let dismissHandler: () => void = () => undefined;
+  let primaryHandler: (() => void) | null = null;
+  let backHandler: () => void = () => undefined;
+  let selectStepHandler: (index: number) => void = () => undefined;
 
   const fireDismiss = (): void => {
     if (!openState) return;
     dismissHandler();
   };
 
+  const firePrimary = (): void => {
+    if (!openState) return;
+    if (primaryHandler !== null) primaryHandler();
+    else dismissHandler();
+  };
+
+  const syncDotCount = (count: number): void => {
+    if (dotButtons.length === count) return;
+    dotButtons = [];
+    stepDots.replaceChildren();
+    for (let index = 0; index < count; index += 1) {
+      const dot = element("button", "discovery-step-dot", stepDots);
+      dot.type = "button";
+      dot.setAttribute("role", "tab");
+      dot.dataset.stepIndex = String(index);
+      const pip = element("span", "discovery-step-dot-pip", dot);
+      pip.setAttribute("aria-hidden", "true");
+      dot.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (!openState) return;
+        selectStepHandler(index);
+      });
+      dotButtons.push(dot);
+    }
+  };
+
+  backBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!openState) return;
+    backHandler();
+  });
   dismissBtn.addEventListener("click", (event) => {
     event.stopPropagation();
-    fireDismiss();
+    firePrimary();
   });
   backdrop.addEventListener("click", (event) => {
     if (event.target === backdrop) fireDismiss();
   });
 
   const applyView = (view: DiscoveryCardView): void => {
+    const step = view.step ?? null;
+    const stepSig =
+      step === null
+        ? "single"
+        : `${step.index}/${step.total}|${step.badge}|${step.heading}|` +
+          `${step.body}|${view.showBack === true}`;
     const sig =
       `${view.id}|${view.title}|${view.subtitle}|${view.description}|` +
       `${view.accent}|${view.tint}|${view.inputMode}|${view.controlBadge}|` +
-      `${view.controlInstruction}|${view.dismissLabel}|${view.dismissHint}`;
+      `${view.controlInstruction}|${view.dismissLabel}|${view.dismissHint}|${stepSig}`;
     if (sig === lastSig) return;
     lastSig = sig;
     setAttribute(card, "data-discovery-id", view.id);
+    setAttribute(card, "data-input-mode", view.inputMode);
+    setAttribute(card, "data-walkthrough", step !== null ? "true" : "false");
+    setAttribute(
+      card,
+      "aria-describedby",
+      step !== null ? "discovery-step-body" : "discovery-card-desc",
+    );
     setStyle(card, "--disc-accent", view.accent);
     setStyle(card, "--disc-tint", view.tint);
     if (lastIcon !== view.id) {
@@ -257,6 +341,40 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
     setText(controlText, view.controlInstruction);
     setText(dismissBtn, view.dismissLabel);
     setText(dismissHint, view.dismissHint);
+
+    if (step !== null) {
+      desc.hidden = true;
+      control.hidden = true;
+      stepCounter.hidden = false;
+      setText(stepCounter, step.counter);
+      stepPanel.hidden = false;
+      setAttribute(stepPanel, "data-input-mode", view.inputMode);
+      setText(stepBadge, step.badge);
+      setText(stepHeading, step.heading);
+      setText(stepBody, step.body);
+      const showBack = view.showBack === true;
+      if (!showBack && document.activeElement === backBtn) {
+        dismissBtn.focus({ preventScroll: true });
+      }
+      backBtn.hidden = !showBack;
+      stepDots.hidden = false;
+      syncDotCount(step.total);
+      for (let index = 0; index < dotButtons.length; index += 1) {
+        const dot = dotButtons[index];
+        if (dot === undefined) continue;
+        const selected = index === step.index;
+        setAttribute(dot, "aria-selected", selected ? "true" : "false");
+        const stepLabel = step.headings[index] ?? `Step ${index + 1}`;
+        setAttribute(dot, "aria-label", `Step ${index + 1} of ${step.total}: ${stepLabel}`);
+      }
+    } else {
+      desc.hidden = false;
+      control.hidden = false;
+      stepCounter.hidden = true;
+      stepPanel.hidden = true;
+      backBtn.hidden = true;
+      stepDots.hidden = true;
+    }
   };
 
   const open = (view: DiscoveryCardView, trigger?: HTMLElement | null): void => {
@@ -304,6 +422,15 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
     close,
     onDismiss: (callback) => {
       dismissHandler = callback;
+    },
+    onPrimary: (callback) => {
+      primaryHandler = callback;
+    },
+    onBack: (callback) => {
+      backHandler = callback;
+    },
+    onSelectStep: (callback) => {
+      selectStepHandler = callback;
     },
   };
 }

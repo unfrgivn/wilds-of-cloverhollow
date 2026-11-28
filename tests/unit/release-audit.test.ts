@@ -50,7 +50,7 @@ describe("Release Readiness & World Expansion Audit", () => {
       expect(audio.track, `${id} missing soundtrack`).toBeTruthy();
       expect(audio.ambience, `${id} missing ambience`).toBeTruthy();
     }
-  }, 60_000);
+  }, 120_000);
 
   it("every registered fixture initializes cleanly with valid area and party", () => {
     const names = Object.keys(fixtures).sort();

@@ -1242,7 +1242,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   `reducedMotion` by holding positions and pulses steady across ticks,
   Milestones 119 and 159), plus **Dynamic Cozy Weather & Watercolor Sky Effects**
   (Elevation Track E17, Milestone 183, Owner-Unlocked §13): pure zero-DOM core
-  engine `src/core/weather.ts` (`weatherBiomeForArea` across all 35 playable
+  engine `src/core/weather.ts` (`weatherBiomeForArea` across all 36 playable
   areas into `town`, `woods`, `coast`, `alpine`, `enchanted`, and sheltered
   `indoor`; `weatherForArea` deterministic `WEATHER_CYCLE_TICKS = 3600` biome
   schedules under `"auto"` plus explicit `COZY_WEATHER_MODES`; `weatherEffects`
@@ -1369,7 +1369,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   `enchanted-twilight` washes `mist` and fizzy `enchanted`; `golden-meadow`
   warms calmed `enchanted` (`forest_fizzy === false`) and post-finale
   `sanctuary` (`milo_revealed === true`); `golden-hour` bathes outdoor
-  adventure areas (`plaza`, `park`, `lane`, `crossing`, `boardwalk`, `bay`,
+  adventure areas (`plaza`, `park`, `playground`, `lane`, `crossing`, `boardwalk`, `bay`,
   `island`, `pass`, `summit`, `trail`, `woods`, `hills`,
   `sanctuary`, `field`) once `has_lantern` is set; and `morning` washes `bedroom` and
   `kitchen` before any sticker is earned and before `has_lantern`.
@@ -2106,7 +2106,7 @@ ios/            Capacitor iOS project (from Milestone 4).
     Lantern `boardwalk-lantern-stones` -> `boardwalk-seaglass-nook`, `+15`
     coins). `renderInfo().puzzles` exposes read-only
     `{ solved, activeBeams, fluteWheelOpen, lassoActive }`.
-- **Living Meadow Park Playground & World-Life Props** (Milestone 266 /
+- **Living Cloverhollow Playground & World-Life Props** (Milestone 266 /
   Elevation Track E26, Art Wave D3; pure zero-DOM/zero-trig core in
   `src/core/playground.ts`, strict `Area.playground` validation in
   `src/content/area-parsers.ts`, Pixi renderer `src/render/playground-render.ts`
@@ -2116,18 +2116,30 @@ ios/            Capacitor iOS project (from Milestone 4).
   per-area lazy atlas `public/assets/props/playground/playground.{webp,json}`,
   `90 KB`, PSNR `43.73 dB`, `art/recipes/playground-props.json`):
   - All playground and stand props are non-blocking and placed in open meadow,
-    beach, and pass clearings (`park`, `bay`, `pass`), keeping all 77 recorded
-    sims and 23 QA save hashes bit-identical; transient `state.playground`
-    omits itself when idle and strips cleanly on save/load and area transitions.
-  - **Meadow Park Playground (`content/areas/park.json`):** rideable wooden
-    `park-swing` (`SWING`, rhythmic Confirm/Up/Down pumping with ascending
-    chimes, drifting breeze petals, giggle sparkles/hearts, and cheering party
-    beside the frame), sunny coral `park-slide` (`SLIDE`, 60-tick climb ->
-    crest -> swoosh -> landing dust-puff & sparkle burst), companion
-    `park-seesaw` (`SEESAW` or direct step-on auto-boarding at either seat end
-    watching Maddie, Sue, or Jordan hop onto the opposite end to teeter-totter
-    together), and cozy `park-sandbox` (`DIG`, seeded deterministic shell &
-    coin finds).
+    beach, and pass clearings (`playground`, `bay`, `pass`), keeping Meadow
+    Park uncluttered and keeping all 77 recorded sims and 23 QA save hashes
+    bit-identical; transient `state.playground` omits itself when idle and
+    strips cleanly on save/load and area transitions.
+  - **Cloverhollow Playground (`content/areas/playground.json`, 1500x1000):**
+    dedicated cozy town playground clearing (`land: "cloverhollow"`, zero wild
+    critters, Cozy Rest Spot `playground-bench` at `(750, 225)` on the north
+    bench, `meadow-park` music over `town-breeze` ambience, `town` weather &
+    `MEADOW_AREAS` atmosphere, painted ground in
+    `public/assets/areas/playground/ground.json`, `art/recipes/playground.json`)
+    reached off Town Square's northwest cobblestone path behind Fae's house
+    (`plaza` trigger `playground-path` at `x=435..525, y=250..290` ->
+    `playground.plaza-path` at `(750, 880)` facing `up`; return trigger
+    `plaza-path` at `x=605..895, y=945..1000` -> `plaza.playground-path` at
+    `(478, 335)` facing `down`). Houses all four interactive playground props
+    with generous non-overlapping spacing on the central lawn: rideable wooden
+    `park-swing` at `(500, 390)` (`SWING`, rhythmic Confirm/Up/Down pumping with
+    ascending chimes, drifting breeze petals, giggle sparkles/hearts, and
+    cheering party beside the frame), companion `park-seesaw` at `(1000, 395)`
+    (`SEESAW` or direct step-on auto-boarding at either seat end watching
+    Maddie, Sue, or Jordan hop onto the opposite end to teeter-totter together),
+    sunny coral `park-slide` at `(470, 635)` (`SLIDE`, 60-tick climb -> crest ->
+    swoosh -> landing dust-puff & sparkle burst), and cozy `park-sandbox` at
+    `(1015, 635)` (`DIG`, seeded deterministic shell & coin finds).
   - **Bubblegum Bay & Pinecone Pass World Life (`content/areas/bay.json`,
     `pass.json`):** fluttering pastel pennant banners (`bay-pennant-gift`,
     `bay-pennant-boats`), sunlit beach `bay-sandbox`, cozy pine-wreath
@@ -2202,7 +2214,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   `beach_cove_environment.png`). The house is wired bedroom door to the
   kitchen's stairs, the kitchen's front door to the plaza, and the plaza's
   house door back to the kitchen; the plaza's lower-right cobbled path leads to
-  the park, the lower-left path to the school's front doors, and the east road
+  the park, the lower-left path to the school's front doors, the northwest
+  cobblestone path behind Fae's house to `playground` ("Cloverhollow
+  Playground"), and the east road
   (its doorway at the plaza's right edge, x 1600-1625, y 500-610) through three
   2520x1080 open-world coastal route areas (`lane` "Sunberry Lane", `crossing`
   "Willowbrook Crossing", and `boardwalk` "Salt-Marsh Boardwalk", totaling 7,560

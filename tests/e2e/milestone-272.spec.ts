@@ -114,23 +114,27 @@ test.describe("Milestone 269: Playground Tab Titles, Seal Scoring & Save Bookmar
       await page.keyboard.press("Enter");
       await expect.poll(() => page.evaluate(() => window.__cloverhollow?.boot.title())).toBeNull();
 
-      // 2. Enter Meadow Park -> walk to Swing -> board -> live document.title updates & restores.
-      await resetPaused(page, "park");
-      await expect.poll(() => page.title()).toBe("Meadow Park · Wilds of Cloverhollow");
+      // 2. Enter Playground -> walk to Swing -> board -> live document.title updates & restores.
+      await resetPaused(page, "playground");
+      await expect.poll(() => page.title()).toBe(
+        "Cloverhollow Playground · Wilds of Cloverhollow",
+      );
 
-      await walkTo(page, 560, 760);
-      await walkTo(page, 675, 632);
+      await walkTo(page, 620, 620);
+      await walkTo(page, 500, 418);
       expect((await renderInfo(page)).prompt.label).toBe("SWING");
 
       await tapKey(page, "z", 6);
       expect((await renderInfo(page)).playground.activeKind).toBe("swing");
       await expect.poll(() => page.title()).toBe(
-        "Swinging · Meadow Park · Wilds of Cloverhollow",
+        "Swinging · Cloverhollow Playground · Wilds of Cloverhollow",
       );
 
       await tapKey(page, "x", 4);
       expect((await renderInfo(page)).playground.activeKind).toBeNull();
-      await expect.poll(() => page.title()).toBe("Meadow Park · Wilds of Cloverhollow");
+      await expect.poll(() => page.title()).toBe(
+        "Cloverhollow Playground · Wilds of Cloverhollow",
+      );
 
       // 3. Trigger forest-seal-ritual in mist -> rises into "enchanted" ("Misty Dream")!
       await resetPaused(page, "mist");

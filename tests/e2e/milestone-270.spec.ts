@@ -34,7 +34,7 @@ test.describe("Milestone 270: Playground Key Hints Ribbon Parity & Save Bookmark
   }
 
   test(
-    "Meadow Park Swing lights up Key Hints [Z] as Swing and updates live to Pump while swinging",
+    "Cloverhollow Playground Swing lights up Key Hints [Z] as Swing and updates live to Pump",
     { tag: "@smoke" },
     async ({ page }) => {
       const pageErrors: string[] = [];
@@ -46,7 +46,7 @@ test.describe("Milestone 270: Playground Key Hints Ribbon Parity & Save Bookmark
 
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
-      await resetPaused(page, "park");
+      await resetPaused(page, "playground");
 
       await page.evaluate(() => window.__cloverhollow?.settings.setKeyHints(true));
       await step(page, 1);
@@ -56,9 +56,9 @@ test.describe("Milestone 270: Playground Key Hints Ribbon Parity & Save Bookmark
       await expect(interactPill).not.toHaveClass(/is-active/);
       await expect(interactPill.locator(".hud-hint-label")).toHaveText("Talk");
 
-      // Walk with real arrow keys to the Meadow Park swing set at (675, 608).
-      await walkTo(page, 560, 760);
-      await walkTo(page, 675, 632);
+      // Walk with real arrow keys to the Cloverhollow Playground swing set at (500, 390).
+      await walkTo(page, 620, 620);
+      await walkTo(page, 500, 418);
 
       await expect(interactPill).toHaveClass(/is-active/);
       await expect(interactPill.locator(".hud-hint-label")).toHaveText("Swing");

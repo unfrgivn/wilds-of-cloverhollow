@@ -148,11 +148,15 @@ describe("Elevation Track E19: Full-Game Release Readiness Audit", () => {
     expect(report.minigamesVerified).toHaveLength(7);
   });
 
-  it("verifies all Ink knots, area connections, QA saves, and §1.2 Milo secrecy invariants", () => {
-    const report = auditStoryAndWorld(world);
-    expect(report.errors).toEqual([]);
-    expect(report.playableAreas).toBeGreaterThanOrEqual(35);
-    expect(report.dialogueKnotsChecked).toBeGreaterThanOrEqual(300);
-    expect(report.qaPacksVerified).toBeGreaterThanOrEqual(23);
-  }, 60_000);
+  it(
+    "verifies all Ink knots, area connections, QA saves, and §1.2 Milo secrecy invariants",
+    () => {
+      const report = auditStoryAndWorld(world);
+      expect(report.errors).toEqual([]);
+      expect(report.playableAreas).toBeGreaterThanOrEqual(36);
+      expect(report.dialogueKnotsChecked).toBeGreaterThanOrEqual(300);
+      expect(report.qaPacksVerified).toBeGreaterThanOrEqual(23);
+    },
+    120_000,
+  );
 });

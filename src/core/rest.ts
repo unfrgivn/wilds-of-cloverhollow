@@ -58,6 +58,16 @@ export const REST_SPOTS: readonly RestSpot[] = [
     facing: "down",
   },
   {
+    id: "playground-bench",
+    area: "playground",
+    x: 750,
+    y: 225,
+    radius: 60,
+    seatX: 750,
+    seatY: 215,
+    facing: "down",
+  },
+  {
     id: "bay-bench",
     area: "bay",
     x: 520,

@@ -63,8 +63,12 @@
       300
     ],
     [
-      500,
+      415,
       300
+    ],
+    [
+      435,
+      250
     ],
     [
       525,
@@ -475,6 +479,31 @@
         "area": "parlor",
         "spawn": "door"
       }
+    },
+    {
+      "id": "playground-path",
+      "polygon": [
+        [
+          435,
+          250
+        ],
+        [
+          525,
+          250
+        ],
+        [
+          525,
+          290
+        ],
+        [
+          435,
+          290
+        ]
+      ],
+      "target": {
+        "area": "playground",
+        "spawn": "plaza-path"
+      }
     }
   ],
   "interactables": [
@@ -582,6 +611,11 @@
     "parlor-door": {
       "x": 948,
       "y": 410,
+      "facing": "down"
+    },
+    "playground-path": {
+      "x": 545,
+      "y": 425,
       "facing": "down"
     }
   },

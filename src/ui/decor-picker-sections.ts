@@ -21,6 +21,7 @@ import {
   type World,
 } from "../core";
 import type { DecorPickerFeedback, DecorPickerRoom } from "./decor-picker";
+import { createPortraitMedallionStack } from "./portrait-medallion";
 
 export type DecorSectionContext = {
   world: World;
@@ -45,6 +46,7 @@ export function buildDecorHeader(
   onClose: () => void,
 ): HTMLElement {
   const header = el("div", "decor-picker-header");
+  const brand = el("div", "decor-picker-brand");
   const titleWrap = el("div", "decor-picker-title-wrap");
   const title = el(
     "h2",
@@ -60,6 +62,13 @@ export function buildDecorHeader(
       : "Arrange Fae's arcade plushes and unlock velvet display pedestals.",
   );
   titleWrap.append(title, subtitle);
+  brand.append(
+    createPortraitMedallionStack(["fae", "maddie"], "happy", {
+      size: 32,
+      className: "decor-header-medallions",
+    }),
+    titleWrap,
+  );
 
   const right = el("div", "decor-picker-header-right");
   const coins = el("span", "decor-currency-pill is-coins", `${state.coins} Coins`);
@@ -72,7 +81,7 @@ export function buildDecorHeader(
   closeBtn.setAttribute("aria-label", "Close decorating menu");
   closeBtn.addEventListener("click", onClose);
   right.append(coins, tickets, closeBtn);
-  header.append(titleWrap, right);
+  header.append(brand, right);
   return header;
 }
 

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 278)
+Last updated: 2026-11-28 (Milestone 279)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3041,7 +3041,13 @@ ios/            Capacitor iOS project (from Milestone 4).
       `src/shell/input-shortcuts.ts`), focusable `.decor-picker-modal`
       (`tabIndex = -1`) with focus restoration on close, and a visually hidden
       `role="status" aria-live="polite"` `.decor-picker-status` live region for
-      swatch/pedestal/shelf/visitor announcements.
+      swatch/pedestal/shelf/visitor announcements. **Watercolor Header Medallion
+      Stack (Milestone 277):** `buildDecorHeader` (`src/ui/decor-picker-sections.ts`,
+      preloaded on open in `src/ui/decor-picker.ts`) mounts an overlapping
+      **Fae + Maddie** twin `happy` watercolor portrait medallion stack
+      (`createPortraitMedallionStack(["fae", "maddie"], "happy", { size: 32,
+      className: "decor-header-medallions" })`, compact `26 px` on `<= 500 px`
+      phone height) cleanly to the left of the Room Decor Picker title.
     - **Coin, Ticket & Fish Economy Rebalance (`content/arcade.json`,
       `content/treats.json`, `content/tunables.json`, `content/story/town/shops.ink`,
       `content/story/chapters/act2_bay.ink`, `content/story/systems/arcade.ink`):**
@@ -4937,7 +4943,18 @@ trunks keep its two exits.
     (Milestone 225 / Track E19O) so toggling Star Challenges announces updated
     coin and star payouts live to screen readers,
     on-demand boss atlas loading (`GameView.ensureCritterAtlas`), and a floating
-    `.encore-battle-banner` during active Encore rematches.
+    `.encore-battle-banner` during active Encore rematches. **Watercolor Boss
+    Medallions (Milestone 277):** `createEncoreShrine` preloads both watercolor
+    portrait atlases (`preloadPortraitMedallions()`) on open and renders each of
+    the 9 roster cards with a balanced left-hand `40 px` (`30 px` on phone)
+    circular medallion beside the boss title, region, and star pips: all 7
+    portrait-backed bosses (including post-finale `hooded-kid` -> `milo` via
+    `encoreBossPortraitCast(boss.critterId, true)`) display a painted bust
+    medallion (`.encore-boss-medallion`, `happy` + golden corner star SVG badge
+    `.encore-boss-corner-badge` when `trophyEarned`, `determined` when
+    unchallenged), while `Grumpy Gull` and `Starey Owl` display a matching
+    hand-inked circular golden trophy-cup SVG crest (`.encore-boss-crest`, zero
+    `<text>` nodes).
   - **Journal Dream Encore Trophy Case (Milestone 211):** Pure
     `encoreJournalSummary` (`src/core/encore.ts`, projected onto
     `JournalView.encoreSummary` in `src/shell/view-models.ts` and
@@ -6291,7 +6308,11 @@ trunks keep its two exits.
     `"upgrades"` via `[`/`]` or `PageUp`/`PageDown` on keyboard and `LB`/`RB` on
     Steam Deck / Gamepad (`ShortcutDecorControl.stepTab` in
     `src/shell/input-shortcuts.ts`, firing `"atlas-pin"` foley + light haptic and
-    focusing `.workbench-tab[aria-selected="true"]`), letting Fae combine harvested
+    focusing `.workbench-tab[aria-selected="true"]`), and Milestone 277 mounting
+    a `38 px` (`30 px` on phone) circular smiling **Fae** watercolor portrait
+    medallion (`createPortraitMedallion("fae", "happy", { size: 38, className:
+    "workbench-header-medallion" })`, preloaded via `preloadPortraitMedallions()`
+    on open) left of the header title, letting Fae combine harvested
     blooms, Fish & Star Scraps (`availableStarScraps`: calmed critters + caught fish
     + stickers minus spent), and coins into:
     - 4 Magical Crafted Snacks (`starberry-mac`, `fizzy-mint-cocoa`,

@@ -7,6 +7,7 @@ import {
 } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
+import { preloadPortraitMedallions } from "./portrait-medallion";
 import {
   buildDecorHeader,
   buildPedestalsSection,
@@ -255,6 +256,7 @@ export function createDecorPicker(
     backdrop.dataset.decorPicker = "open";
     backdrop.dataset.decorRoom = room;
     syncDocumentFlag(true);
+    void preloadPortraitMedallions();
     render(true);
     if (!wasOpen) deps.onFeedback?.("open");
     modal.focus({ preventScroll: true });

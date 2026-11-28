@@ -11794,6 +11794,35 @@ every remaining dimension to ship-ready storybook craft:
   - **Budgets & Visual Verification:** `src/main.ts < 880` lines, `src/render/view.ts < 580` lines, every `src/render/*.ts` & `src/ui/*.ts` `< 580` lines, `src/shell/view-models.ts < 560` lines, production `index` `141.04 kB` (`< 360 kB`), largest non-vendor chunk `render-engine` `358.04 kB` (`< 500 kB`). Vision-verified 4 new review JPEGs (`art/review/e28-wayfinder-desktop-1280.jpg`, `art/review/e28-wayfinder-phone-874.jpg`, `art/review/e28-journal-options-1280.jpg`, `art/review/e28-journal-options-874.jpg`) and synced 5 vision-audited UI baselines (`desktop-key-hints-1280`, `desktop-key-hints-ribbon`, `journal-options-1280`, `journal-options-874`, `ui-gallery/journal-options`) on Chromium + WebKit with zero overworld visual baseline diffs.
 - Evidence: `tests/unit/e28-wayfinder.test.ts` (22 unit tests across all 22 story stages, §1.2 secrecy, all 35 areas, locked triggers/transit, preference persistence, butterfly flight/reduced-motion math, gamepad `R3`/`LB+Y`, shortcuts, CSS guards, and line budgets) and `tests/e2e/e28-wayfinder.spec.ts` (`@smoke`, Chromium + WebKit across `1280×720` desktop & `874×402` phone touch).
 - Gates: `just check`, `just build`, and Chromium + WebKit Playwright verification across `e28-wayfinder`, `accessibility`, `soundtrack`, `ui-gallery`, `ui-gallery-checks`, `milestone-100`, `milestone-154`, `milestone-203`, `clubhouse-petting`, `flute`, `lantern`, `plaza`, `e27-living-title-discoveries`, `milestone-274`, `milestone-275`, and `milestone-277`.
+
+## Milestone 279: Painted 5-Expression Watercolor Portrait Medallions Across Dream Memory Shrine, Inventor Workbench & Room Decor Picker **Status:** ✅ Completed (2026-11-28)
+- Completes visual portrait cohesion across all three remaining overworld
+  interactive modals using `src/ui/portrait-medallion.ts` — zero `src/core`,
+  `src/render`, `src/main.ts`, `src/shell`, or `content/` edits, zero
+  save-version bumps, zero replay hash drift across all 77 sims, and zero visual
+  baseline diffs across all 99 `ui-gallery` baselines.
+- Wildlife Sanctuary Dream Memory Shrine (`src/ui/encore-shrine.{ts,css}`,
+  `src/ui/encore-shrine-session.ts`):
+  - Mounted `40 px` (`30 px` phone) expression-reactive circular boss bust
+    medallions (`happy` + golden corner star SVG on won bosses; `determined` on
+    unchallenged bosses) across all 7 portrait-backed bosses (including Milo in
+    `Ancient Tree Finale`) plus matching circular golden trophy-cup SVG crests
+    for `Grumpy Gull` & `Starey Owl` (`encore-shrine.ts` 501 lines `< 520`).
+- Fae's Inventor Workbench & Room Decor Picker (`src/ui/workbench.{ts,css}`,
+  `src/ui/decor-picker.{ts,css}`, `src/ui/decor-picker-sections.ts`):
+  - Mounted smiling Fae circular medallion (`38 px` / `30 px` phone) in
+    Workbench header and overlapping smiling Fae + Maddie twin medallion stack
+    (`32 px` / `26 px` phone) in Room Decor Picker header, keeping every
+    `src/ui/*.ts` strictly `< 600` lines.
+- Evidence: `tests/unit/milestone-279.test.ts`,
+  `tests/e2e/milestone-279.spec.ts` (`@smoke` Chromium + WebKit), and all 3
+  review captures (`art/review/m277-shrine-portraits-1280.jpg`,
+  `m277-workbench-portrait-1280.jpg`, `m277-decor-portraits-1280.jpg`)
+  independently verified via `vision`.
+- Gates: `ink:check`, `typecheck`, `vitest run` (347/347 files / 2,434 tests),
+  `bun run sim` (77/77 + scripts), `qa:check` (23 packs), `purity`, `lint`,
+  `just build` (`<= 360 kB` max non-vendor chunk), 10/10 Chromium & WebKit
+  shrine/workbench e2e, and 102/102 Chromium `e9b` + `ui-gallery` tests.
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

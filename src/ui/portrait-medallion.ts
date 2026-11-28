@@ -4,6 +4,7 @@ import { assetUrl } from "../platform/assets";
 import {
   applyAtlasCrop, atlasImage, atlasImagePath, parseAtlasJson, type AtlasJson,
 } from "./atlas";
+import type { DiscoveryIconKind } from "./discovery-card";
 import { element, setAttribute } from "./dom";
 import {
   cropPortraitFrame, expressionAtlasForCast, PORTRAIT_ATLASES,
@@ -13,12 +14,8 @@ import {
 export type PortraitMedallionOptions = { size?: number; className?: string; accent?: string };
 
 const ENCORE_BOSS_CAST: Readonly<Record<string, ExpressionCastId>> = {
-  "arcade-keeper": "arcade-keeper",
-  lifeguard: "lifeguard",
-  "lodge-keeper": "lodge-keeper",
-  "art-teacher": "art-teacher",
-  principal: "principal",
-  "taco-chef": "taco-chef",
+  "arcade-keeper": "arcade-keeper", lifeguard: "lifeguard", "lodge-keeper": "lodge-keeper",
+  "art-teacher": "art-teacher", principal: "principal", "taco-chef": "taco-chef",
 };
 
 const atlasCache = new Map<string, AtlasJson>();
@@ -60,8 +57,7 @@ export function encoreBossPortraitCast(bossId: string, revealed: boolean): Expre
 
 /** Maps a Party Heart-to-Heart scene ID to its participant cast IDs (§1.2 spoiler-safe). */
 export function heartToHeartPortraitCast(
-  id: HeartToHeartId,
-  unlocked: boolean,
+  id: HeartToHeartId, unlocked: boolean,
 ): readonly ExpressionCastId[] {
   switch (id) {
     case "fae-maddie": return ["fae", "maddie"];
@@ -76,16 +72,28 @@ export function heartToHeartPortraitCast(
 /** Maps a Valley Chronicle Town Quest ID to its watercolor quest-giver cast ID. */
 export function chronicleQuestPortraitCast(questId: string): ExpressionCastId | null {
   if (questId === "star-chart") return "barnaby";
-  if (questId === "kite-chain") return "rosie";
-  return null;
+  return questId === "kite-chain" ? "rosie" : null;
+}
+
+/** Maps a New Discovery card kind to its mentor/companion portrait cast and expression. */
+export function discoveryPortraitCast(
+  kind: DiscoveryIconKind,
+): { castIds: readonly ExpressionCastId[]; expression: PortraitExpression } {
+  switch (kind) {
+    case "lantern": return { castIds: ["jordan"], expression: "happy" };
+    case "lasso": return { castIds: ["coach"], expression: "happy" };
+    case "flute": return { castIds: ["fae"], expression: "happy" };
+    case "dash": return { castIds: ["fae"], expression: "determined" };
+    case "charm-pins": return { castIds: ["fae", "maddie"], expression: "happy" };
+    case "dual-combos": return { castIds: ["sue", "jordan"], expression: "happy" };
+    case "clubhouse-garden": return { castIds: ["fae"], expression: "happy" };
+    case "encore-shrine": return { castIds: ["fern"], expression: "happy" };
+  }
 }
 
 function applyMedallionCrop(
-  node: HTMLSpanElement,
-  sheet: AtlasJson,
-  file: string,
-  castId: ExpressionCastId,
-  expression: PortraitExpression,
+  node: HTMLSpanElement, sheet: AtlasJson, file: string,
+  castId: ExpressionCastId, expression: PortraitExpression,
 ): void {
   const frameName = `${castId}_${expression}`;
   if (sheet.frames[frameName] === undefined) return;
@@ -96,9 +104,7 @@ function applyMedallionCrop(
 
 /** Creates a circular hand-inked watercolor bust portrait medallion (`aria-hidden`). */
 export function createPortraitMedallion(
-  castId: ExpressionCastId,
-  expression: PortraitExpression,
-  options?: PortraitMedallionOptions,
+  castId: ExpressionCastId, expression: PortraitExpression, options?: PortraitMedallionOptions,
 ): HTMLSpanElement {
   const cls = options?.className ? `portrait-medallion ${options.className}` : "portrait-medallion";
   const node = element("span", cls);
@@ -109,20 +115,16 @@ export function createPortraitMedallion(
   if (options?.accent !== undefined) node.style.setProperty("--medallion-accent", options.accent);
   const atlasFile = expressionAtlasForCast(castId);
   const cached = atlasCache.get(atlasFile);
-  if (cached !== undefined) {
-    applyMedallionCrop(node, cached, atlasFile, castId, expression);
-  } else {
-    void loadPortraitAtlas(atlasFile).then((sheet) => {
-      if (sheet !== null) applyMedallionCrop(node, sheet, atlasFile, castId, expression);
-    });
-  }
+  if (cached !== undefined) applyMedallionCrop(node, cached, atlasFile, castId, expression);
+  else void loadPortraitAtlas(atlasFile).then((sheet) => {
+    if (sheet !== null) applyMedallionCrop(node, sheet, atlasFile, castId, expression);
+  });
   return node;
 }
 
 /** Creates an overlapping stack of circular hand-inked watercolor portrait medallions. */
 export function createPortraitMedallionStack(
-  castIds: readonly ExpressionCastId[],
-  expression: PortraitExpression,
+  castIds: readonly ExpressionCastId[], expression: PortraitExpression,
   options?: { size?: number; className?: string },
 ): HTMLSpanElement {
   const cls = options?.className
@@ -130,8 +132,7 @@ export function createPortraitMedallionStack(
     : "portrait-medallion-stack";
   const stack = element("span", cls);
   setAttribute(stack, "aria-hidden", "true");
-  for (const castId of castIds) {
+  for (const castId of castIds)
     stack.append(createPortraitMedallion(castId, expression, { size: options?.size }));
-  }
   return stack;
 }

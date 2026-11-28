@@ -1,5 +1,11 @@
 import "./discovery-card.css";
 import { element, setAttribute, setStyle, setText } from "./dom";
+import {
+  createPortraitMedallion,
+  createPortraitMedallionStack,
+  discoveryPortraitCast,
+  preloadPortraitMedallions,
+} from "./portrait-medallion";
 
 export type DiscoveryIconKind =
   | "lantern"
@@ -207,6 +213,19 @@ function createIconSvg(kind: DiscoveryIconKind): SVGSVGElement {
   return svg;
 }
 
+function createPortraitBadge(kind: DiscoveryIconKind): HTMLSpanElement {
+  const { castIds, expression } = discoveryPortraitCast(kind);
+  const badge = element("span", "discovery-portrait-badge");
+  setAttribute(badge, "aria-hidden", "true");
+  if (castIds.length > 1) {
+    setAttribute(badge, "data-stack", "true");
+    badge.append(createPortraitMedallionStack(castIds, expression, { size: 24 }));
+  } else if (castIds[0] !== undefined) {
+    badge.append(createPortraitMedallion(castIds[0], expression, { size: 28 }));
+  }
+  return badge;
+}
+
 /**
  * Mounts the celebratory die-cut hand-inked watercolor "New Discovery!" modal
  * card with WCAG dialog semantics, focus restoration, adaptive input badges,
@@ -352,7 +371,7 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
     setStyle(card, "--disc-tint", view.tint);
     if (lastIcon !== view.id) {
       lastIcon = view.id;
-      medallion.replaceChildren(createIconSvg(view.id));
+      medallion.replaceChildren(createIconSvg(view.id), createPortraitBadge(view.id));
     }
     setText(subtitle, view.subtitle);
     setText(title, view.title);
@@ -408,6 +427,7 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
           : null);
     }
     openState = true;
+    void preloadPortraitMedallions();
     applyView(view);
     backdrop.hidden = false;
     dismissBtn.focus({ preventScroll: true });

@@ -4,9 +4,9 @@ import {
   type AudioRecipe,
   type AudioSegment,
 } from "./audio-recipes";
+import { footstepSurfaceOf, isFootstepCue, varyFootstepRecipe } from "./footstep-foley";
 import {
   blipFrequency,
-  footstepPitchFactor,
   trackScaleNotes,
   type BlipSynth,
 } from "./voices";
@@ -265,8 +265,8 @@ export function resolveCueRecipe(
   if (cue === "choice-move" || cue === "battle-command" || cue === "choice-select") {
     return scaleChoiceRecipe(track, cue, tick, choiceIndex);
   }
-  if (cue.startsWith("footstep-")) {
-    return scaleRecipePitch(soundCueRecipes[cue], footstepPitchFactor(tick));
+  if (isFootstepCue(cue)) {
+    return varyFootstepRecipe(footstepSurfaceOf(cue), tick);
   }
   return soundCueRecipes[cue];
 }

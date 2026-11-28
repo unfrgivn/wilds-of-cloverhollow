@@ -99,7 +99,7 @@ test.describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Sco
       await finishCutscene(page);
       await expect.poll(() => page.title()).toBe("East Hall · Wilds of Cloverhollow");
 
-      // 3. Open Journal -> MAP -> Treasures -> Soundtrack Album (♫ OST · 36) -> play "mystery".
+      // 3. Open Journal -> MAP -> Treasures -> Soundtrack Album (♫ OST · 40) -> play "mystery".
       await page.goto("./?qa=clubhouse");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await page.evaluate(() => window.__cloverhollow?.pause());
@@ -123,12 +123,12 @@ test.describe("Milestone 241: 36th OST Theme Footprints in Purple & Cutscene Sco
       await expect(page.locator(".journal-treasures-card")).toBeVisible();
 
       const albumBtn = page.locator(".journal-album-btn");
-      await expect(albumBtn).toHaveText("♫ OST · 36");
+      await expect(albumBtn).toHaveText("♫ OST · 40");
       await albumBtn.click();
 
       const card = page.locator(".journal-jukebox-card");
       await expect(card).toBeVisible();
-      await expect(card.locator(".journal-jukebox-count")).toHaveText("36 Themes");
+      await expect(card.locator(".journal-jukebox-count")).toHaveText("40 Themes");
 
       const mysteryTrack = card.locator('.journal-album-track[data-track="mystery"]');
       await mysteryTrack.scrollIntoViewIfNeeded();

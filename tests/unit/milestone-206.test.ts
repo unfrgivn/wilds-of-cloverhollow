@@ -65,7 +65,7 @@ describe("Milestone 206: Track E19E Hearts Scroll, Flute Modal & Modular Splits"
       expect(blip?.frequency).toBeGreaterThan(100);
     }
 
-    expect(jukeboxTracks.length).toBe(36);
+    expect(jukeboxTracks.length).toBe(40);
     for (const track of jukeboxTracks) {
       const scale = trackScaleNotes(track);
       expect(scale).toBe(TRACK_SCALES[track]);

@@ -23,7 +23,7 @@ async function readMusic(page: Page): Promise<MusicDebugInfo> {
 }
 
 test(
-  "title screen plays Watercolor Morning, gameplay plays Home, and dialogue ducks it",
+  "title screen plays Watercolor Morning, gameplay plays Pancake Sunbeams, and dialogue ducks it",
   { tag: "@smoke" },
   async ({ page }) => {
     await openHarness(page);
@@ -35,9 +35,9 @@ test(
     // Start a fresh game with a real key press (which also unlocks Web Audio).
     await page.keyboard.press("Enter");
     await expect.poll(() => page.evaluate(() => window.__cloverhollow?.boot.title())).toBeNull();
-    await expect.poll(async () => (await readMusic(page)).track).toBe("home");
+    await expect.poll(async () => (await readMusic(page)).track).toBe("morning-home");
     await expect.poll(async () => (await readMusic(page)).playing).toBe(true);
-    expect((await readMusic(page)).title).toBe("Cloverhollow Town");
+    expect((await readMusic(page)).title).toBe("Pancake Sunbeams");
 
     // Reset paused into bedroom so we can walk deterministically to the window.
     await resetPaused(page, "new-game");
@@ -277,7 +277,7 @@ test(
 
 test(
   "lodge, clubhouse, sanctuary, interiors, and expansion areas play bespoke themes; " +
-    "Jukebox cycles all 36 tracks",
+    "Jukebox cycles all 40 tracks",
   { tag: "@smoke" },
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -419,7 +419,7 @@ test(
       playing: true,
     });
 
-    // Open journal OPTIONS and cycle cleanly through all 36 jukebox tracks back to sanctuary.
+    // Open journal OPTIONS and cycle cleanly through all 40 jukebox tracks back to sanctuary.
     await page.keyboard.press("j");
     await step(page, 2);
     await page.keyboard.press("ArrowRight");
@@ -430,7 +430,7 @@ test(
     const nextBtn = page.locator(".journal-jukebox-next");
     const visited: string[] = [];
     let prevTrack = "sanctuary";
-    for (let i = 0; i < 36; i += 1) {
+    for (let i = 0; i < 40; i += 1) {
       await nextBtn.click();
       await expect.poll(async () => (await readMusic(page)).track).not.toBe(prevTrack);
       const info = await readMusic(page);
@@ -439,7 +439,11 @@ test(
       expect(info.duck).toBe(false);
       await expect(nowPlaying).toHaveText(`♫ ${info.title}`);
     }
-    expect(new Set(visited).size).toBe(36);
+    expect(new Set(visited).size).toBe(40);
+    expect(visited).toContain("morning-home");
+    expect(visited).toContain("meadow-park");
+    expect(visited).toContain("coastal-trail");
+    expect(visited).toContain("misty-path");
     expect(visited).toContain("melody");
     expect(visited).toContain("canvas");
     expect(visited).toContain("encore");

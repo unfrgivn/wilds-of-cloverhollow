@@ -22,9 +22,9 @@ const VALID_CATEGORIES: readonly TrackCategory[] = [
   "story",
 ];
 
-describe("Milestone 213: 36-Track Soundtrack Album & Direct Music Box Jukebox Player", () => {
-  it("keeps JUKEBOX_ALBUM in exact 36-track parity with jukeboxTracks and trackTitles", () => {
-    expect(JUKEBOX_ALBUM).toHaveLength(36);
+describe("Milestone 213: 40-Track Soundtrack Album & Direct Music Box Jukebox Player", () => {
+  it("keeps JUKEBOX_ALBUM in exact 40-track parity with jukeboxTracks and trackTitles", () => {
+    expect(JUKEBOX_ALBUM).toHaveLength(40);
     expect(JUKEBOX_ALBUM.map((entry) => entry.track)).toEqual([...jukeboxTracks]);
 
     const seenNumbers = new Set<number>();
@@ -45,7 +45,7 @@ describe("Milestone 213: 36-Track Soundtrack Album & Direct Music Box Jukebox Pl
     }
   });
 
-  it("partitions all 36 tracks across 5 non-empty categories with expected flagship tracks", () => {
+  it("partitions all 40 tracks across 5 non-empty categories with expected flagship tracks", () => {
     const counts: Record<TrackCategory, number> = {
       town: 0,
       interiors: 0,
@@ -61,7 +61,7 @@ describe("Milestone 213: 36-Track Soundtrack Album & Direct Music Box Jukebox Pl
       expect(counts[category], `category ${category} non-empty`).toBeGreaterThan(0);
       total += counts[category];
     }
-    expect(total).toBe(36);
+    expect(total).toBe(40);
 
     expect(trackAlbumEntry("festival")).toMatchObject({
       track: "festival",

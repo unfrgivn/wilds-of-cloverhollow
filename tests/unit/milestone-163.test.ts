@@ -50,9 +50,9 @@ function makeMemoryRecords(
 }
 
 describe("Milestone 163: 30th OST Theme — Cloverhollow Jubilee (festival)", () => {
-  it("lists 36 unique jukebox tracks with festival right after sanctuary", () => {
-    expect(jukeboxTracks).toHaveLength(36);
-    expect(new Set(jukeboxTracks).size).toBe(36);
+  it("lists 40 unique jukebox tracks with festival right after sanctuary", () => {
+    expect(jukeboxTracks).toHaveLength(40);
+    expect(new Set(jukeboxTracks).size).toBe(40);
     expect(jukeboxTracks.indexOf("festival")).toBe(jukeboxTracks.indexOf("sanctuary") + 1);
     expect(trackTitles.festival).toBe("Cloverhollow Jubilee");
     expect(scores.festival).toBe(expansionScores.festival);

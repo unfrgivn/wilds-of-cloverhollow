@@ -10,6 +10,7 @@ import { expansionScores } from "./scores-expansion";
 import { interiorScores } from "./scores-interiors";
 import { schoolScores } from "./scores-school";
 import { townScores } from "./scores-town";
+import { wave3Scores } from "./scores-wave3";
 import { wildsScores } from "./scores-wilds";
 
 export const scores: Record<PlayableTrack, Score> = {
@@ -20,6 +21,8 @@ export const scores: Record<PlayableTrack, Score> = {
   parlor: interiorScores.parlor,
   loft: expansionScores.loft,
   bloom: expansionScores.bloom,
+  "morning-home": wave3Scores["morning-home"],
+  "meadow-park": wave3Scores["meadow-park"],
   hills: wildsScores.hills,
   road: expansionScores.road,
   sanctuary: wildsScores.sanctuary,
@@ -31,6 +34,7 @@ export const scores: Record<PlayableTrack, Score> = {
   fishing: townScores.fishing,
   cottage: interiorScores.cottage,
   island: expansionScores.island,
+  "coastal-trail": wave3Scores["coastal-trail"],
   pass: wildsScores.pass,
   lodge: townScores.lodge,
   cabin: interiorScores.cabin,
@@ -40,6 +44,7 @@ export const scores: Record<PlayableTrack, Score> = {
   clubhouse: townScores.clubhouse,
   arcade: townScores.arcade,
   taco: expansionScores.taco,
+  "misty-path": wave3Scores["misty-path"],
   enchanted: wildsScores.enchanted,
   "enchanted-calm": wildsScores["enchanted-calm"],
   battle: wildsScores.battle,

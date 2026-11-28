@@ -7651,7 +7651,7 @@ every remaining dimension to ship-ready storybook craft:
   `cloverhollow-save` into Slot 1) with area emblem, party mini-portraits,
   progress crown, and safe copy/delete confirmation across keyboard, gamepad,
   and `>= 44 px` iOS touch.
-- **Track E25 (Complete 40-Track OST, Dramatic Cutscene Stingers & Organic Footsteps):**
+- **Track E25 (Complete 40-Track OST, Dramatic Cutscene Stingers & Organic Footsteps) — ✅ Completed (Milestone 258, 2026-11-28):**
   Compose bespoke original themes for distinct areas still reusing generic
   tracks (`bedroom`/`kitchen`, `park`, `field`, `boardwalk`/`trail`, `mist`),
   add 5 bespoke dramatic cutscene stingers building on Milestone 242 (Dawn
@@ -10886,6 +10886,73 @@ every remaining dimension to ship-ready storybook craft:
   `battle-depth.spec.ts`.
 - Gates: `bun run typecheck`, `just unit tests/unit/milestone-257.test.ts`,
   `bun run lint`, `just build`, and Chromium & WebKit `battle-depth.spec.ts`.
+
+## Milestone 258: Complete 40-Track Studio OST, 5 Dramatic Cutscene Stingers & Organic Surface Footstep Foley (Elevation Track E25) **Status:** ✅ Completed (2026-11-28)
+- Finishes *Wilds of Cloverhollow*'s soundtrack and sound design at studio
+  chamber quality: brings the Soundtrack Album / Music Box to a complete **40
+  composed stereo themes**, adds **5 bespoke 1.55–2.65 s dramatic cutscene
+  musical stingers** routed through warm filter envelopes and cached stereo
+  ConvolverNode reverb, and upgrades all **7 surface footsteps** with 4–5 layer
+  organic procedural foley + 23.6 KB of level-matched (`-6 dBFS`) CC0 Freesound
+  MP3 clips with deterministic zero-`Math.random()` per-step pitch/timbre/gain/
+  heel-toe variation — zero `src/core/sim.ts`, `src/main.ts`, `content/story/`,
+  or save-version changes and zero replay hash drift across all 77 sims.
+- **Complete 40-Track Studio OST (`src/platform/scores-wave3.ts`,
+  `src/core/music.ts`, `src/platform/scores.ts`, `src/platform/voice-catalog.ts`,
+  `src/platform/voices.ts`, `vite.config.ts`):**
+  - Composed 4 lush 16-bar multi-voice chamber themes (`>= 20` unique MIDI
+    pitches each, bar-quantized resume, spoiler-free liner notes):
+    - 37. `morning-home` ("Pancake Sunbeams", 92 BPM 4/4 G major 5-voice
+      `harp`/`celesta`/`flute`/`piano`/`bass`) for `bedroom` & `kitchen`.
+    - 38. `meadow-park` ("Clover & Swings", 112 BPM 4/4 C major 6-voice
+      `harp`/`marimba`/`flute`/`woodblock`/`shaker`/`bass`) for `park` & `field`.
+    - 39. `coastal-trail` ("Sea-Glass Breeze", 102 BPM 4/4 D major 6-voice
+      `harp`/`marimba`/`celesta`/`flute`/`shaker`/`bass`) for `boardwalk` & `trail`.
+    - 40. `misty-path` ("Lantern in the Mist", 82 BPM 3/4 A Dorian 5-voice
+      `harp`/`celesta`/`flute`/`pad`/`bass`) for `mist`.
+  - Registered all 4 in `jukeboxTracks` (preserving every prior album adjacency),
+    `JUKEBOX_ALBUM`, `TRACK_SCALES`, and Vite's `audio-scores` chunk group
+    (`dist/assets/index-*.js` `115.11 kB < 360 kB`, `audio-scores-*.js`
+    `168.53 kB < 500 kB`, all non-vendor chunks `< 390 kB`).
+- **5 Bespoke Dramatic Cutscene Musical Stingers (`src/platform/stingers.ts`,
+  `src/core/sound.ts`, `src/platform/audio-cue-recipes.ts`, `src/platform/audio.ts`):**
+  - Composed `stinger-dawn` (1.85 s F major sunlit music-box chime),
+    `stinger-hood` (1.55 s D minor mischievous pizzicato + sparkle),
+    `stinger-party-join` (2.15 s C major RPG marimba/brass-style fanfare),
+    `stinger-seal-open` (2.55 s F Lydian Lantern/Lasso/Flute wonder triad), and
+    `stinger-milo-reveal` (2.65 s C minor -> Eb major warm cello-register &
+    celesta reconciliation motif), with matching `stingerCueRecipes` spread into
+    `soundCueRecipes` and `playStinger` routing multi-voice Web Audio notes
+    through a sweeping lowpass filter envelope and cached stereo reverb.
+  - Projected all 5 cleanly in pure `soundCues` (`src/core/sound.ts`) on Dawn
+    Wakeup / morning finale, Purple-Hood mystery cutscenes, Sue/Jordan party
+    join, Forest Seal unlock, and Milo's hood-drop / reveal with zero double-fire.
+- **Organic Surface Footstep Foley & CC0 Clips (`src/platform/footstep-foley.ts`,
+  `src/platform/audio-cue-recipes.ts`, `src/platform/audio-playback.ts`,
+  `src/platform/audio.ts`, `public/assets/audio/footsteps/*.mp3`,
+  `art/recipes/footsteps.json`):**
+  - Upgraded all 7 surfaces (`grass`, `sand`, `wood`, `snow`, `stone`, `tile`,
+    `carpet`) to 4–5 layer cozy acoustic recipes (`footstepCueRecipes`, zero
+    square waves, gains `<= 0.036`) with deterministic zero-`Math.random()`
+    per-step pitch/timbre/gain/heel-toe modulation (`footstepStepVariation`,
+    `varyFootstepRecipe`).
+  - Trimmed, highpass-cleaned, and peak-normalized (`-6 dBFS`) all 7 confirmed
+    CC0 Freesound MP3 clips (`23.6 KB` total, `0.18–0.26 s` each) lazily decoded
+    by `createFootstepClipBank` with seamless zero-latency / offline procedural
+    fallback.
+- **Evidence:** `tests/unit/e25-ost-stingers-foley.test.ts`,
+  `tests/e2e/e25-ost-stingers-foley.spec.ts` (`@smoke`, Chromium + WebKit), and
+  `vision`-verified `art/review/e25-ost-40-album-1280.jpg`.
+- **Gates:** `bun run ink:check`, `tsc --noEmit`, `vitest run` (all unit test
+  files green), `bun run sim` (all 77 recorded sims + 8 headless scripts, zero
+  hash drift), `qa:check` (23 packs), `purity`, `lint`; `just build` (`index`
+  `115.11 kB < 360 kB`, `audio-scores` `168.53 kB < 500 kB`, max non-vendor
+  chunk `< 390 kB`, hook + runtime story checks green); and Chromium + WebKit
+  Playwright e2e (`e25-ost-stingers-foley`, `soundtrack`, `sound`,
+  `milestone-242`, `milestone-214`, `milestone-216`, `milestone-228`,
+  `milestone-230`, `milestone-116`, `lasso-jukebox`, `footsteps`,
+  `e15-audio-atlas`, `ui-gallery` journal, and `release-showcase`, 100% green
+  with 0 snapshot diffs).
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

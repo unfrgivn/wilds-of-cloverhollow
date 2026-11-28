@@ -14,6 +14,8 @@ import {
   VOICE_ALIASES,
 } from "./voice-catalog";
 
+export { TRACK_SCALES };
+
 export type VoiceProfile = {
   wave: "sine" | "triangle";
   notes: readonly number[];

@@ -1,7 +1,11 @@
 import type { SoundCue } from "../core";
 import type { AudioRecipe } from "./audio-recipes";
+import { footstepCueRecipes } from "./footstep-foley";
+import { stingerCueRecipes } from "./stingers";
 
 export const soundCueRecipes: Record<SoundCue, AudioRecipe> = {
+  ...footstepCueRecipes,
+  ...stingerCueRecipes,
   "dialogue-open": [
     { wave: "triangle", frequency: 392, offset: 0, duration: 0.11, gain: 0.11 },
     { wave: "sine", frequency: 587, offset: 0.04, duration: 0.1, gain: 0.05 },
@@ -29,52 +33,6 @@ export const soundCueRecipes: Record<SoundCue, AudioRecipe> = {
     { wave: "noise", offset: 0, duration: 0.05, gain: 0.014, lowpass: 1400, attack: 0.006 },
     { wave: "triangle", frequency: 523, offset: 0, duration: 0.09, gain: 0.075, attack: 0.004 },
     { wave: "triangle", frequency: 330, offset: 0.075, duration: 0.13, gain: 0.075, attack: 0.004 },
-  ],
-  "footstep-grass": [
-    { wave: "noise", offset: 0, duration: 0.055, gain: 0.02, lowpass: 1350, attack: 0.006 },
-    {
-      wave: "sine", frequency: 135, endFrequency: 95, offset: 0.004, duration: 0.045,
-      gain: 0.015, attack: 0.004,
-    },
-  ],
-  "footstep-sand": [
-    { wave: "noise", offset: 0, duration: 0.07, gain: 0.021, lowpass: 1850, attack: 0.008 },
-    {
-      wave: "sine", frequency: 110, endFrequency: 78, offset: 0.005, duration: 0.05,
-      gain: 0.016, attack: 0.005,
-    },
-  ],
-  "footstep-wood": [
-    {
-      wave: "triangle", frequency: 168, endFrequency: 112, offset: 0, duration: 0.06,
-      gain: 0.028, attack: 0.003,
-    },
-    { wave: "noise", offset: 0, duration: 0.025, gain: 0.016, lowpass: 1900, attack: 0.002 },
-  ],
-  "footstep-snow": [
-    { wave: "noise", offset: 0, duration: 0.055, gain: 0.022, lowpass: 2600, attack: 0.004 },
-    { wave: "noise", offset: 0.02, duration: 0.06, gain: 0.018, lowpass: 1450, attack: 0.006 },
-  ],
-  "footstep-stone": [
-    { wave: "noise", offset: 0, duration: 0.03, gain: 0.018, lowpass: 2400, attack: 0.002 },
-    {
-      wave: "triangle", frequency: 290, endFrequency: 210, offset: 0, duration: 0.035,
-      gain: 0.022, attack: 0.002,
-    },
-  ],
-  "footstep-tile": [
-    { wave: "noise", offset: 0, duration: 0.026, gain: 0.016, lowpass: 2700, attack: 0.002 },
-    {
-      wave: "triangle", frequency: 360, endFrequency: 260, offset: 0, duration: 0.03,
-      gain: 0.02, attack: 0.002,
-    },
-  ],
-  "footstep-carpet": [
-    { wave: "noise", offset: 0, duration: 0.045, gain: 0.018, lowpass: 620, attack: 0.006 },
-    {
-      wave: "sine", frequency: 98, endFrequency: 72, offset: 0.003, duration: 0.045,
-      gain: 0.016, attack: 0.005,
-    },
   ],
   door: [
     { wave: "triangle", frequency: 440, endFrequency: 240, offset: 0, duration: 0.2, gain: 0.095 },

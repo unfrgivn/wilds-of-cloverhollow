@@ -7,6 +7,7 @@ import {
   getPinnedPostcardId, getPostcardAlbum, POSTCARD_ALBUM_LIMIT, removePostcardFromAlbum,
   setPinnedPostcardId, subscribePostcardAlbum, type SavedPostcard,
 } from "../platform/postcard-album";
+import { stepPostcardFrame } from "../platform/postcard-frames";
 const SVG_NS = "http://www.w3.org/2000/svg";
 export type JournalPostcardsOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
@@ -91,6 +92,7 @@ export function createJournalPostcardsAlbum(
   element("h3", "journal-postcards-title", titleWrap).textContent = "POSTCARD ALBUM";
   const countPill = element("span", "journal-postcards-count", titleWrap);
   countPill.setAttribute("aria-live", "polite");
+  countPill.setAttribute("aria-atomic", "true");
   titleWrap.prepend(makeSvg("journal-postcards-emblem", "0 0 32 32", HEADER_POSTCARD_ALBUM_MARKUP));
   const closeBtn = makeButton("journal-postcards-close", "Close Postcard Album", "×");
   head.append(closeBtn);
@@ -103,12 +105,14 @@ export function createJournalPostcardsAlbum(
   element("p", "journal-postcards-empty-note", emptyBox).textContent =
     "Press P (or tap the camera in Options) to frame and snap a Cloverhollow memory.";
   const grid = element("div", "journal-postcards-grid", card);
+  setAttribute(grid, "role", "list");
   const lightbox = element("div", "journal-postcards-lightbox", card); lightbox.hidden = true;
   const lbBar = element("div", "journal-lightbox-bar", lightbox);
   const lbBack = makeButton("journal-lightbox-back", "Back to Postcard Album", "← Back to Album");
   const lbNav = element("div", "journal-lightbox-nav");
   const lbPrev = makeButton("journal-lightbox-prev", "Previous postcard", "‹");
-  const lbPos = element("span", "journal-lightbox-pos"); lbPos.setAttribute("aria-live", "polite");
+  const lbPos = element("span", "journal-lightbox-pos");
+  setAttribute(lbPos, "aria-live", "polite"); setAttribute(lbPos, "aria-atomic", "true");
   const lbNext = makeButton("journal-lightbox-next", "Next postcard", "›");
   lbNav.append(lbPrev, lbPos, lbNext); lbBar.append(lbBack, lbNav);
   const lbContent = element("div", "journal-lightbox-content", lightbox);
@@ -120,7 +124,8 @@ export function createJournalPostcardsAlbum(
   const lbCaption = element("div", "journal-lightbox-caption", lbText);
   const lbSub = element("div", "journal-lightbox-sub", lbText);
   const lbStatus = element("span", "journal-lightbox-status", lbText);
-  setAttribute(lbStatus, "role", "status"); setAttribute(lbStatus, "aria-live", "polite");
+  setAttribute(lbStatus, "role", "status");
+  setAttribute(lbStatus, "aria-live", "polite"); setAttribute(lbStatus, "aria-atomic", "true");
   lbStatus.hidden = true;
   const lbActions = element("div", "journal-lightbox-actions", lbMeta);
   const lbPin = makeButton("journal-postcard-pin-btn", "Pin to room walls", "☆ Pin to Room");
@@ -151,6 +156,7 @@ export function createJournalPostcardsAlbum(
   const thumb = (item: SavedPostcard, idx: number, pinnedId: string | null): HTMLButtonElement => {
     const isPinned = item.id === pinnedId;
     const btn = makeButton("journal-postcard-tile", `View postcard: ${item.caption}`);
+    setAttribute(btn, "role", "listitem");
     setAttribute(btn, "data-postcard-id", item.id);
     setAttribute(btn, "data-postcard-tilt", idx % 2 === 0 ? "left" : "right");
     btn.classList.toggle("is-pinned", isPinned);
@@ -281,6 +287,21 @@ export function createJournalPostcardsAlbum(
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key;
     if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const frameDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
+      : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
+    if (frameDelta !== 0) {
+      stop();
+      const nextFrame = stepPostcardFrame(frameDelta);
+      options?.onAction?.();
+      if (selectedId === null) {
+        const pill = frameBar.element.querySelector<HTMLButtonElement>(
+          `.journal-frame-btn[data-frame-id="${nextFrame}"]`,
+        );
+        pill?.focus({ preventScroll: true });
+      }
+      return true;
+    }
     if ((key === "Enter" || key === " ") && document.activeElement instanceof HTMLButtonElement &&
       card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }

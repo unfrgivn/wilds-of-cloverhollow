@@ -20,10 +20,23 @@ const play = createRecorder(world, createState(world, fixture));
 const path = "tests/sim/scripts/new-game/golden-bay.json";
 for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path))
   for (let count = 0; count < segment.ticks; count += 1) play.tick(segment.frame);
-// Up Cliffside Trail from Bubblegum Bay into Pinecone Pass (bluebird_calmed
-// opens the cliff path and arriving at the pass unlocks the Star Bus).
+// Up Cliffside Trail from Bubblegum Bay (now open on bay_trail_open), calm
+// Lookout Gull on the lookout so gull_calmed opens Pinecone Pass, then climb
+// west into Pinecone Pass (unlocking the pass Star Bus).
 play.navigate({ x: 850, y: 1000 });
 play.leave({ x: 0, y: 1 }, "trail");
+if (play.state().wild.some((critter) => critter.kind === "bunny" && critter.y > 650)) {
+  play.meet("bunny");
+  play.battle(["run"]);
+}
+play.navigate({ x: 1265, y: 560 });
+play.idle(30);
+for (let count = 0; count < 100 && play.state().battle === null; count += 1)
+  play.hold({ x: 1, y: 0 }, 1);
+if (play.state().battle?.critterId !== "gull") throw new Error("the gull didn't meet Fae");
+play.battle(["cast"]);
+if (world.storyVariable(play.state().ink, "gull_calmed") !== true)
+  throw new Error("calming Lookout Gull didn't set gull_calmed");
 play.navigate({ x: 150, y: 200 });
 play.leave({ x: -1, y: 0 }, "pass");
 if (play.state().area !== "pass") throw new Error("didn't reach the pass");

@@ -1,5 +1,6 @@
 === teacher ===
-{calmed("arcade-keeper"): -> story}
+{calmed("arcade-keeper") and calmed("principal"): -> story}
+{calmed("arcade-keeper") and not calmed("principal"): -> megaphone_first}
 {hall_pass: -> pass}
 Good morning, Fae! Class starts when the bell rings. # speaker: Ms. Maple
 + [Can I go outside for a bit?]
@@ -11,6 +12,11 @@ Good morning, Fae! Class starts when the bell rings. # speaker: Ms. Maple
 
 = pass
 A hall pass? All right. Be back in time for story time! # speaker: Ms. Maple
+-> DONE
+
+= megaphone_first
+Oh, Fae, you're back from the arcade! I'd love to start story time, only Principal Mr. Bell's megaphone is fizzing purple bubbles over by the lockers! # speaker: Ms. Maple # expr: worried
+Could you please check on Principal Mr. Bell and help him calm down first? Then we'll gather right on the rug! # speaker: Ms. Maple # expr: determined
 -> DONE
 
 = story
@@ -338,6 +344,14 @@ The kid in the purple hood left me one sip of fizzy purple soda. It made me fizz
 And they borrowed every purple marker in my box. I hope they bring them back. # speaker: Ms. Rowan
 Come in, Fae. The art room is open! # speaker: Ms. Rowan
 ~ art_open = true
+{calmed("taco-chef"):
+    ~ bay_road_open = true
+    Oh, and right before the paint started flying, I saw that kid in the purple hood zip right down the east road past the plaza toward Bubblegum Bay! # speaker: Ms. Rowan # expr: surprised
+    Bubblegum Bay? Come on, Maddie — down the east road! # speaker: Fae # expr: determined # pose: cheer
+- else:
+    Oh, and right before the paint started flying, I saw purple spice fizz drifting over Clover Hills past Meadow Park, right before that kid in the purple hood zipped east toward Bubblegum Bay! # speaker: Ms. Rowan # expr: surprised
+    Purple spice fizz in Clover Hills? Let's check on Chef Mateo over there before heading down the east road, Maddie! # speaker: Fae # expr: determined # pose: cheer
+}
 -> DONE
 = again
 {

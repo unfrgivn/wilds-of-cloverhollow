@@ -28,13 +28,14 @@ test("real keys: Wildlife Sanctuary living meadow matches Bun hash at 1280x720 a
     const expectedVisibleNpcs = [
       "fern",
       "sanctuary-bluebird",
-      "sanctuary-bunny",
       "sanctuary-frog",
+      "sanctuary-gull",
       "sanctuary-hamster",
       "sanctuary-moon-owl",
       "sanctuary-owl",
       "sanctuary-pup",
       "sanctuary-raccoon",
+      "sanctuary-squirrel",
     ];
 
     let arrived = false;
@@ -64,7 +65,7 @@ test("real keys: Wildlife Sanctuary living meadow matches Bun hash at 1280x720 a
         }
 
         if (!fernTalk && state.area === "sanctuary" && state.dialogue?.knot === "ranger_fern" &&
-            state.dialogue.text.includes("8 of 17") &&
+            state.dialogue.text.includes("9 of 17") &&
             state.dialogue.revealed >= state.dialogue.text.length) {
           await expect(page).toHaveScreenshot("sanctuary-fern-1280.png");
           fernTalk = true;
@@ -72,7 +73,7 @@ test("real keys: Wildlife Sanctuary living meadow matches Bun hash at 1280x720 a
 
         if (!boardRead && state.area === "sanctuary" &&
             state.dialogue?.knot === "sanctuary_board" &&
-            state.dialogue.text.includes("8 of 17")) {
+            state.dialogue.text.includes("9 of 17")) {
           boardRead = true;
         }
 
@@ -108,8 +109,8 @@ test("real keys: Wildlife Sanctuary living meadow matches Bun hash at 1280x720 a
 
     const end = await readState(page);
     expect(end.area).toBe("hills");
-    expect(end.coins).toBe(183);
-    expect(end.snacks).toBe(10);
+    expect(end.coins).toBe(404);
+    expect(end.snacks).toBe(11);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

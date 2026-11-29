@@ -45,7 +45,7 @@ test("real keys: Milo's Sketch Loft & Rosie's Flower Cottage match Bun hash at 1
 
     await playAfter(
       page,
-      "tests/sim/scripts/new-game/golden-arcade.json",
+      "tests/sim/scripts/new-game/golden-lantern.json",
       path,
       async () => {
         const state = await readState(page);
@@ -124,8 +124,8 @@ test("real keys: Milo's Sketch Loft & Rosie's Flower Cottage match Bun hash at 1
 
     const end = await readState(page);
     expect(end.area).toBe("park");
-    expect(end.coins).toBe(126);
-    expect(end.snacks).toBe(3);
+    expect(end.coins).toBe(355);
+    expect(end.snacks).toBe(5);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

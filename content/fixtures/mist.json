@@ -11,6 +11,12 @@
     "has_lantern": true,
     "has_lasso": true,
     "has_flute": true,
-    "stash_found": true
+    "stash_found": true,
+    "clubhouse_claimed": true,
+    "fridge_fixed": true,
+    "garden_planted": true
+  },
+  "calms": {
+    "moon-owl": 1
   }
 }

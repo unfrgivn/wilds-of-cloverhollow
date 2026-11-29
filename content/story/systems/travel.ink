@@ -1,7 +1,7 @@
 === bus_stop ===
 {not (visited_bay or sue_joined) and not (visited_pass or rode_bus):
     The Star-Line bus connects Cloverhollow to faraway towns, once I've walked the trail there and found their bus stop! # speaker: Fae
-    {club_open: Maybe I should head down the east road past the plaza to find Bubblegum Bay first. # speaker: Fae}
+    {bay_road_open: Maybe I should head down the east road past the plaza to find Bubblegum Bay first. # speaker: Fae}
     -> DONE
 }
 The bus is here! Where to? # speaker: Fae
@@ -87,7 +87,30 @@ PINECONE PASS. Trails, sledding, and the best cocoa in the mountains! # speaker:
 
 === bay_cliff_path ===
 A sandy path climbs the cliffs, way up toward the mountains. # speaker: Fae
-That's a long walk, and I don't know where it goes yet. # speaker: Fae
+{
+- not sue_joined:
+    Before climbing up there, I should meet Sue out on the fishing dock! # speaker: Fae # expr: determined
+- not calmed("bluebird"):
+    That fizzy bluebird is still kicking sand all over the beach! Let's calm it down first. # speaker: Fae # expr: determined
+- not calmed("lifeguard"):
+    We haven't checked on Ms. Coral by the beach picnic yet! Let's make sure the whole beach is calm first. # speaker: Fae # expr: determined
+- not treasure_found:
+    {has_map: X marks the spot between the two palm trees by the big driftwood log! Let's dig up that beach treasure before climbing the cliffs.|Something shiny is bobbing in a bottle past the end of Sue's dock! Let's lasso it with Coach Ash's lasso and hunt down that beach treasure first.} # speaker: Fae # expr: determined
+- not island_shells_solved:
+    Sue says we can row out to Starlight Island from the south pier! Let's solve the giant seashell chime there before climbing the cliffs. # speaker: Fae # expr: determined
+- else:
+    That's a long walk, and I want to make sure Bubblegum Bay is all calm before heading up! # speaker: Fae
+}
+-> DONE
+
+=== trail_pass_blocked ===
+A grumpy Lookout Gull is swooping right across the mountain ridge ahead, squawking at every hiker! # speaker: Fae # expr: surprised
+We'd better head over to the lookout and calm Lookout Gull down before climbing into Pinecone Pass! # speaker: Fae # expr: determined
+-> DONE
+
+=== hills_woods_closed ===
+Dense, shadowy pines crowd the trail north into the Whispering Woods. # speaker: Fae # expr: worried
+Without a glowing trail marker to follow, it's way too easy to get turned around in there. Maybe there's another way in from the mountains! # speaker: Fae # expr: determined
 -> DONE
 
 === trail_signpost ===

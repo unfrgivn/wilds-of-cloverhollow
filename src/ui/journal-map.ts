@@ -267,16 +267,17 @@ export function createJournalMapPage(
     const current = view.lands.find((land) => land.id === view.currentLand);
     const active = inspected ?? current;
     const prefix = inspected !== undefined && inspected.id !== view.currentLand ? "" : "Here: ";
+    const compact =
+      mapFooter.classList.contains("is-dense") && !mapFooter.classList.contains("has-master-crest");
     if (active === undefined) {
       setText(mapDetail, "Cloverhollow World");
       if (mapDetail.hasAttribute("title")) mapDetail.removeAttribute("title");
     } else if (inspected !== undefined) {
       const guide = view.landGuides?.[inspected.id];
-      const text = guide !== undefined && guide.length > 0
-        ? `${prefix}${guide}`
-        : `${prefix}${inspected.name}${stickerSuffix(view, inspected.id)}`;
-      setText(mapDetail, text);
-      setAttribute(mapDetail, "title", text);
+      const base = `${prefix}${inspected.name}${stickerSuffix(view, inspected.id)}`;
+      const fullText = guide !== undefined && guide.length > 0 ? `${prefix}${guide}` : base;
+      setText(mapDetail, compact ? base : fullText);
+      setAttribute(mapDetail, "title", fullText);
     } else {
       setText(mapDetail, `${prefix}${active.name}${stickerSuffix(view, active.id)}`);
       if (mapDetail.hasAttribute("title")) mapDetail.removeAttribute("title");
@@ -523,17 +524,15 @@ export function createJournalMapPage(
       if (showFish) setText(mapFishPill, `Fish ${counts.fishOwned}/${counts.fishTotal}`);
       const showKeepsakes = counts.keepsakesOwned > 0;
       syncAttachedAfter(showFish ? mapFishPill : mapPrizesPill, mapKeepsakesPill, showKeepsakes);
-      if (showKeepsakes) {
+      if (showKeepsakes)
         setText(mapKeepsakesPill, `Keepsakes ${counts.keepsakesOwned}/${counts.keepsakesTotal}`);
-      }
       const treasures = view.treasures;
       const showTreasures = treasures !== undefined && treasures.hasAny;
+      mapFooter.classList.toggle("is-dense", showTreasures && (showKeepsakes || showFish));
       mapTreasuresBtn.hidden = !showTreasures;
       if (showTreasures) {
-        setText(
-          mapTreasuresBtn,
-          `Treasures · ${treasures.unlockedKeepsakes}/${treasures.totalKeepsakes}`,
-        );
+        const label = `Treasures · ${treasures.unlockedKeepsakes}/${treasures.totalKeepsakes}`;
+        setText(mapTreasuresBtn, label);
       }
       syncMapDetail(view);
 

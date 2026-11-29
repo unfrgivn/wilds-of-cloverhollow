@@ -154,7 +154,7 @@
         "spawn": "bay"
       },
       "requires": {
-        "variable": "bluebird_calmed",
+        "variable": "bay_trail_open",
         "knot": "bay_cliff_path"
       }
     },
@@ -273,7 +273,7 @@
     }
   ],
   "recurring": {
-    "until": "bluebird",
+    "until": "lifeguard",
     "dens": [
       {
         "point": {

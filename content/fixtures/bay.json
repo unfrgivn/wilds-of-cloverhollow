@@ -1,5 +1,8 @@
 {
   "area": "bay",
   "spawn": "plaza-road",
-  "seed": 1
+  "seed": 1,
+  "variables": {
+    "has_lasso": true
+  }
 }

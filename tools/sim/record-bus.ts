@@ -20,8 +20,43 @@ for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path))
   for (let count = 0; count < segment.ticks; count += 1) play.tick(segment.frame);
 // Up Cliffside Trail to Pinecone Pass (unlocks the pass Star Bus), then bus
 // home to Cloverhollow, back up to the pass (rode_bus), and home again.
+// First finish Bubblegum Bay's story beats (Ms. Coral + Starlight Island shells)
+// so bay_trail_open unlocks Cliffside Trail, then calm Lookout Gull on the trail
+// so gull_calmed opens Pinecone Pass.
+const waitFade = (): void => {
+  for (let count = 0; count < 90 && play.state().transition !== null; count += 1) play.idle(1);
+  if (play.state().transition !== null) throw new Error("transition never finished");
+};
+play.approach("picnic");
+play.talk("picnic");
+play.meet("lifeguard");
+play.battle(["cast", "soothe"]);
+play.approach("critter:lifeguard");
+play.talk("critter:lifeguard");
+play.clear();
+play.approach("dock-end");
+play.talk("dock-end", [0]);
+play.approach("palms");
+play.talk("palms", [0]);
+play.navigate({ x: 1350, y: 690 }, 10);
+play.face("up");
+play.talk("bay-boats", [1]);
+waitFade();
+play.navigate({ x: 545, y: 520 }, 8);
+play.face("up");
+play.talk("island-shells", [0]);
+play.navigate({ x: 405, y: 810 }, 8);
+play.face("left");
+play.talk("island-boat", [0]);
+waitFade();
 play.navigate({ x: 850, y: 1000 });
 play.leave({ x: 0, y: 1 }, "trail");
+play.navigate({ x: 1265, y: 560 });
+play.idle(30);
+for (let count = 0; count < 100 && play.state().battle === null; count += 1)
+  play.hold({ x: 1, y: 0 }, 1);
+if (play.state().battle?.critterId !== "gull") throw new Error("the gull didn't meet Fae");
+play.battle(["cast"]);
 play.navigate({ x: 150, y: 200 });
 play.leave({ x: -1, y: 0 }, "pass");
 if (play.state().area !== "pass") throw new Error("didn't reach the pass");

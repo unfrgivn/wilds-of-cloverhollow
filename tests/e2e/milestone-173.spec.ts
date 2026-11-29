@@ -210,7 +210,7 @@ test(
     const baseState = await readState(page);
     const withEastRoadOpen = serializeSave({
       ...baseState,
-      ink: setInkVariables(baseState.ink, { club_open: true }),
+      ink: setInkVariables(baseState.ink, { club_open: true, bay_road_open: true }),
     });
     await continueFromSave(page, withEastRoadOpen);
 

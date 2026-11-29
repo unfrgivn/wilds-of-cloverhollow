@@ -215,8 +215,12 @@ test(
         }
 
         if (!plazaNpcsChecked && state.area === "plaza" && state.transition === null) {
-          assertNpcsRendered(info.npcs, ["flora", "gus", "sammy"]);
+          assertNpcsRendered(info.npcs, ["flora", "gus"]);
           plazaNpcsChecked = true;
+        }
+
+        if (state.area === "arcade" && state.transition === null) {
+          assertNpcsRendered(info.npcs, ["poppy", "sammy"]);
         }
 
         if (
@@ -253,8 +257,8 @@ test(
 
     const end = await readState(page);
     expect(end.area).toBe("park");
-    expect(end.coins).toBe(45);
-    expect(end.snacks).toBe(7);
+    expect(end.coins).toBe(226);
+    expect(end.snacks).toBe(10);
     expect(await readHash(page)).toBe(await expectedHash);
     expect(errors).toEqual([]);
   },

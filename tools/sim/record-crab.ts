@@ -20,12 +20,14 @@ for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path))
   for (let count = 0; count < segment.ticks; count += 1) play.tick(segment.frame);
 if (play.state().area !== "bay" || !play.state().stickers.includes("bay-bluebird"))
   throw new Error("the golden bay run didn't end calm at the bay");
-play.approach("picnic");
-play.talk("picnic");
-play.meet("lifeguard");
-play.battle(["cast", "soothe"]);
-play.approach("critter:lifeguard");
-play.talk("critter:lifeguard");
+if (play.state().critters.lifeguard !== "calm") {
+  play.approach("picnic");
+  play.talk("picnic");
+  play.meet("lifeguard");
+  play.battle(["cast", "soothe"]);
+  play.approach("critter:lifeguard");
+  play.talk("critter:lifeguard");
+}
 if (play.state().critters.lifeguard !== "calm")
   throw new Error("Ms. Coral didn't calm down");
 play.navigate({ x: 120, y: 550 });

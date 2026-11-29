@@ -7,7 +7,7 @@ import {
   blankInput, createState, journalNotes, mapLandName, soundCues, step,
   targetInteractable, type ActionFrame, type Point, type State,
 } from "../../src/core";
-import { createInkState, runInk, type InkFacts } from "../../src/core/ink";
+import { createInkState, runInk, setInkVariables, type InkFacts } from "../../src/core/ink";
 
 const content = loadContent();
 const { world } = content;
@@ -68,15 +68,20 @@ function toggleLantern(state: State): State {
   return step(world, state, press({ lantern: true })).state;
 }
 
-function play(knot: string, choices: number[] = []): { lines: string[]; tags: string[][] } {
-  let ink = createInkState(world.story, 1);
+function play(
+  knot: string,
+  choices: number[] = [],
+  startInk?: string,
+  useFacts: InkFacts = facts,
+): { lines: string[]; tags: string[][] } {
+  let ink = startInk ?? createInkState(world.story, 1);
   const lines: string[] = [];
   const tags: string[][] = [];
   let choice = 0;
   let command: { type: "start"; knot: string } | { type: "next" } |
     { type: "choose"; index: number } = { type: "start", knot };
   for (let count = 0; count < 40; count += 1) {
-    const result = runInk(world.story, ink, command, facts);
+    const result = runInk(world.story, ink, command, useFacts);
     ink = result.ink;
     if (result.line !== null) {
       lines.push(result.line.text);
@@ -108,7 +113,12 @@ describe("Misty Path content", () => {
       "A little dirt path winds off between the misty trees. Something purple is tucked " +
       "beside the old stump.",
     ]);
-    const flowers = play("mist_flowers");
+    const readyInk = setInkVariables(createInkState(world.story, 1), {
+      clubhouse_claimed: true,
+      fridge_fixed: true,
+      garden_planted: true,
+    });
+    const flowers = play("mist_flowers", [], readyInk, { ...facts, calmed: { "moon-owl": true } });
     expect(flowers.lines[1]).toContain("stepping stones");
     expect(play("mist_seal").lines[0]).toContain("bell flowers");
     for (const knot of ["mist_closed", "mist_flowers", "mist_band", "gully_bridge", "mist_seal"])
@@ -152,7 +162,8 @@ describe("Misty Path rules through the core", () => {
   }, 30_000);
 
   it("requires the lantern and stepping stones to cross the mist band", () => {
-    let state = at("mist", "field", replay(lassoRun));
+    const clubDone = replay("tests/sim/scripts/new-game/golden-clubhouse.json");
+    let state = at("mist", "field", clubDone);
     state = walk(state, { x: 1, y: 0 }, 140);
     expect(state.player.x).toBeLessThan(380);
 

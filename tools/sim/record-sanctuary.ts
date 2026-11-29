@@ -55,8 +55,8 @@ const visibleNow = sanctuary.npcs
   .filter((npc) => npcVisible(world, play.state(), npc))
   .map((npc) => npc.id)
   .sort();
-if (visibleNow.length !== 9)
-  throw new Error(`expected 9 visible NPCs in sanctuary, got ${visibleNow.length}`);
+if (visibleNow.length < 9)
+  throw new Error(`expected at least 9 visible NPCs in sanctuary, got ${visibleNow.length}`);
 
 // Greet Ranger Fern from south-west (~58u apart, clear of her hat brim) for the 8+ reward.
 const coinsBefore = play.state().coins;

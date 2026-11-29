@@ -53,12 +53,17 @@ describe("kitchen replay", () => {
       "Fae lifts the lid of the old toy chest. Everything she's found on her adventures is " +
       "in here!",
       "The purple thread from the Pond Pup's tennis ball. It came from a purple hood!",
-      "The note from under the comics: \"NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!\"",
+      "The note from the tree house hood's pocket: \"NEXT STOP: THE ARCADE. " +
+        "FIZZ THE HIGH SCORES!\"",
       "The purple marker the hooded kid dropped at school.",
       "The Star Racer token from the hooded kid's stash. I'll give it back when I find them!",
       "The old tin the Pond Pup fetched out of the park pond.",
       "The treasure map from the bottle by Sue's dock. X marked the spot!",
       "A bow from the tail of Rosie's kite. She gave it to me for getting it down!",
+      "The shimmering star crystal from Crystal Cavern. It still hums when I hold it!",
+      "Starry Owl's iridescent Moon Feather! It shimmers softly even with the lid half closed.",
+      "Chef Mateo's shiny Golden Taco Badge! Best taste-tester in Cloverhollow Hills.",
+      "A shimmering pastel shell shard from Starlight Island's four-note Seashell Chime!",
       "Fae closes the lid gently.",
     ]);
     const story = (name: string): unknown => world.storyVariable(state.ink, name);

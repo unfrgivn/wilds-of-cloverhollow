@@ -158,11 +158,16 @@ describe("story travel", () => {
 });
 
 describe("the journal", () => {
-  it("points to the mountain trails once the bluebird is calm, and to the pass once visited",
+  it("points to the mountain trails once bay_trail_open is set, and to the pass once visited",
     () => {
-      const beforePass = before("plaza", { x: 878, y: 985 }, "up", allCalm);
+      const beforePass = before("plaza", { x: 878, y: 985 }, "up", allCalm, {
+        bay_trail_open: true,
+      });
       expect(journalNotes(world, beforePass)[0]).toMatch(/Cliffside Trail.*Pinecone Pass/);
-      const visited = before("plaza", { x: 878, y: 985 }, "up", allCalm, { visited_pass: true });
+      const visited = before("plaza", { x: 878, y: 985 }, "up", allCalm, {
+        bay_trail_open: true,
+        visited_pass: true,
+      });
       const ridden = settle(talk(visited, 0).state);
       expect(journalNotes(world, ridden)[0]).toMatch(/Pinecone Pass/);
       expect(journalNotes(world, ridden)[0]).not.toMatch(/bus/i);

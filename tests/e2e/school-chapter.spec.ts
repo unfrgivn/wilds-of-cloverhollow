@@ -59,7 +59,7 @@ test("real keys: story time, the classroom, and a glimpse of the purple hood", a
   let hoodShot = false;
   let glimpseShot = false;
   const lines: string[] = [];
-  await playAfter(page, "tests/sim/scripts/new-game/golden-arcade.json", path, async () => {
+  await playAfter(page, "tests/sim/scripts/new-game/principal.json", path, async () => {
     const state = await probe(page);
     if (!inClassroom && state.area === "classroom" && !state.fading) {
       inClassroom = true;

@@ -292,6 +292,10 @@
       "target": {
         "area": "woods",
         "spawn": "hills"
+      },
+      "requires": {
+        "variable": "found_old_trail",
+        "knot": "hills_woods_closed"
       }
     },
     {

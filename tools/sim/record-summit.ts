@@ -43,8 +43,12 @@ if (play.state().area !== "pass") throw new Error("didn't exit lodge to pass");
 // Calm any wild critters in the pass so the walk up to the ski lift is unhurried.
 play.clear();
 
-// Walk up to the Pinecone Pass ski lift and ride up to Alpine Summit Overlook!
+// Walk up to the Pinecone Pass ski lift (lasso the scarf first if it's still up)
+// and ride up to Alpine Summit Overlook!
 play.approach("ski-lift", "down");
+if (story("has_lasso") === true && story("scarf_down") !== true) {
+  play.talk("ski-lift", [0]);
+}
 play.talk("ski-lift", [0]);
 waitFade();
 if (play.state().area !== "summit") throw new Error("ski lift didn't carry Fae to summit");

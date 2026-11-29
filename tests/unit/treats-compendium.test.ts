@@ -429,7 +429,7 @@ describe("journal Critter Compendium & carried treats", () => {
       stickerId: "arcade-keeper",
       name: "Mr. Pip",
       chaosName: "Fizzy Mr. Pip",
-      level: 7,
+      level: 5,
       lands: ["Cloverhollow"],
       calms: 4,
       oldFriend: false,

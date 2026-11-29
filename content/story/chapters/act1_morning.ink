@@ -179,10 +179,12 @@ Fae knocks on the round door and whispers, "Fizzlesticks!" # speaker: Fae # cam:
 Inside: comics, a beanbag, a jar of fizzy purple soda... and a purple hood on a hook. # speaker: Fae # expr: surprised
 ~ club_open = true
 There's a name tag sewn inside the hood. It's from Cloverhollow School! # speaker: Fae # expr: determined
+And tucked inside the hood's pocket is a scribbled note: "NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!" # speaker: Fae # expr: surprised
+The arcade right back in Cloverhollow Plaza? Come on, Maddie, we'd better hurry! # speaker: Fae # pose: fae talk
 -> DONE
 
 = again
-The club is empty. That purple hood belongs to someone at my school... # speaker: Fae
+The club is empty. That purple hood belongs to someone at my school, and their note pointed straight to Cloverhollow Arcade! # speaker: Fae
 -> DONE
 
 === picnic ===
@@ -192,7 +194,22 @@ Somebody inhaled every single berry and left a trail of tiny \{color:lavender\}p
 
 === bay_road_closed ===
 The east road goes to Bubblegum Bay! # speaker: Fae
-First let's untangle the hooded kid's trail right here in town. Maddie agrees, mostly because there might be snacks! # speaker: Fae # expr: determined
+{
+- (art_open or calmed("art-teacher")) and not calmed("taco-chef"):
+    Purple spice fizz is still drifting over Clover Hills past Meadow Park! Let's check on Chef Mateo in Clover Hills before heading down the east road. # speaker: Fae # expr: determined
+- stash_found:
+    Before heading out of town, I should check that locked art room down the school's east hall! # speaker: Fae # expr: determined
+- recess:
+    Before leaving Cloverhollow, I still need to follow the hooded kid's trail onto the school playing field! # speaker: Fae # expr: determined
+- story_time:
+    School's still full of purple clues — gym, music, and recess come first before a beach trip! # speaker: Fae # expr: determined
+- calmed("arcade-keeper"):
+    I still have unfinished business back at Cloverhollow School before heading down the east road! # speaker: Fae # expr: determined
+- club_open:
+    That note from the tree house pointed straight to Cloverhollow Arcade! Let's check the arcade before heading east. # speaker: Fae # expr: determined
+- else:
+    First let's untangle the hooded kid's trail right here in town — the school, the park tree house, and the plaza! Maddie agrees, mostly because there might be snacks! # speaker: Fae # expr: determined
+}
 -> DONE
 
 === park_sign ===

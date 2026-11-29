@@ -63,7 +63,7 @@ play.talk("npc:sal");
 play.hold({ x: 0, y: 1 }, 165);
 shooNear("kai");
 play.approach("npc:kai");
-play.talk("npc:kai", [0]);
+play.talk("npc:kai");
 
 // Star Bus back to Cloverhollow Plaza.
 play.hold({ x: -1, y: 0 }, 30);
@@ -74,29 +74,26 @@ play.talk("npc:bus-stop", [0]);
 play.idle(60);
 if (play.state().area !== "plaza") throw new Error("bus didn't return to plaza");
 
-// Cloverhollow Plaza: Mailman Gus, Sammy, Flora (Sue tulip interjection).
+// Cloverhollow Plaza: Mailman Gus, Sammy (inside the unlocked arcade!), and
+// Flora (Sue tulip interjection).
 play.hold({ x: 1, y: 0 }, 80);
 shooNear("gus");
 play.approach("npc:gus");
-play.talk("npc:gus", [0]);
+play.talk("npc:gus");
 
-play.hold({ x: 1, y: 0 }, 85);
-play.hold({ x: 0, y: -1 }, 20);
-shooNear("sammy");
+play.navigate({ x: 1412, y: 515 });
+play.leave({ x: 0, y: -1 }, "arcade");
 play.approach("npc:sammy");
-play.talk("npc:sammy", [0]);
+play.talk("npc:sammy");
+play.navigate({ x: 230, y: 470 });
+play.through("plaza");
 
-play.hold({ x: -1, y: 0 }, 55);
-play.hold({ x: 0, y: -1 }, 175);
-play.hold({ x: -1, y: 0 }, 240);
+play.navigate({ x: 560, y: 510 }, 12);
 shooNear("flora");
 play.approach("npc:flora");
 play.talk("npc:flora", [0]);
 
 // Walk down park-path into Meadow Park.
-play.hold({ x: 1, y: 0 }, 235);
-play.hold({ x: 0, y: 1 }, 155);
-play.hold({ x: 1, y: 0 }, 40);
 play.navigate(spawnOf("plaza", "park-path"), 8);
 play.leave({ x: 0, y: 1 }, "park");
 if (play.state().area !== "park") throw new Error("didn't enter Meadow Park");

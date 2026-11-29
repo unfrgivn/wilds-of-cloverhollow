@@ -8,6 +8,9 @@ Hold on... \{color:lavender\}purple fizz\{/color\}? Did a kid in a purple hood t
 * [I think so. Want to help me find out?]
     Are you kidding? Of course! Let me grab my rod. # speaker: Sue # expr: happy # pose: sue cheer
  - ~ sue_joined = true
+{calmed("bluebird") and calmed("lifeguard") and treasure_found and island_shells_solved:
+    ~ bay_trail_open = true
+}
 -> DONE
 
 === bluebird_calm ===
@@ -82,6 +85,9 @@ WHOA, kiddos! My head was all fizzy, like a shaken-up soda! # speaker: Ms. Coral
 One sip of a fizzy purple soda from a kid in a purple hood, and I blew my whistle at everybody on my beach. # speaker: Ms. Coral
 Sorry about the whistle blast, kiddos! # speaker: Ms. Coral
 Here, share my watermelon. # speaker: Ms. Coral # gift: snack 3
+{sue_joined and calmed("bluebird") and treasure_found and island_shells_solved:
+    ~ bay_trail_open = true
+}
 -> DONE
 = again
 Ms. Coral smiles and checks the beach. "All clear, kiddos!" # speaker: Ms. Coral
@@ -163,6 +169,9 @@ Four giant pastel seashells curve around the sparkling tide pool, humming softly
 = puzzle_menu
 + [Tap the shells from left to right: Red, Yellow, Green, Blue!]
     ~ island_shells_solved = true
+    {sue_joined and calmed("bluebird") and calmed("lifeguard") and treasure_found:
+        ~ bay_trail_open = true
+    }
     \{color:berry\}\{pop\}Ding!\{/pop\}\{/color\} The Coral-Red shell rings out with a warm, rosy chime! # speaker: Fae # sound: chime-red
     \{color:gold\}\{pop\}Ting!\{/pop\}\{/color\} The Butter-Yellow shell answers with a bright, sunny note! # speaker: Fae # sound: chime-yellow
     \{pop\}Ring!\{/pop\} The Mint-Green shell joins in like sparkling sea foam! # speaker: Fae # sound: chime-green

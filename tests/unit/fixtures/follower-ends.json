@@ -54,7 +54,7 @@
     }
   },
   "new-game/chapter-one.json": {
-    "tick": 2423,
+    "tick": 2431,
     "area": "park",
     "player": {
       "x": 733.7544007200531,
@@ -67,7 +67,7 @@
       "facing": "right",
       "moving": false,
       "distance": 479.70035697721687,
-      "stillTicks": 18,
+      "stillTicks": 26,
       "trail": 9
     }
   },

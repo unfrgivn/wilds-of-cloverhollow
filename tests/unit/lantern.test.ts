@@ -7,6 +7,7 @@ import {
   parseSave,
   pointInPolygon,
   serializeSave,
+  setInkVariables,
   step,
   targetInteractable,
   type ActionFrame,
@@ -165,8 +166,13 @@ describe("the pass's glowing secrets", () => {
     expect(targetInteractable(world, state)?.id).toBe("glow:lift-note");
   });
 
-  it("reveals the old trail when Fae reads the marker", () => {
-    let state = toggle(spotFacing("old-trail-marker"));
+  it("reveals the old trail when Fae reads the marker after lodge & Crystal Cavern", () => {
+    const base = toggle(spotFacing("old-trail-marker"));
+    let state: State = {
+      ...base,
+      ink: setInkVariables(base.ink, { cavern_bridge_lit: true }),
+      critters: { ...base.critters, "lodge-keeper": "calm" },
+    };
     expect(targetInteractable(world, state)?.id).toBe("glow:old-trail-marker");
     expect(world.storyVariable(state.ink, "found_old_trail")).toBe(false);
     state = talkThrough(state);

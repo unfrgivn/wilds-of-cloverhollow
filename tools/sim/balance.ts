@@ -27,18 +27,20 @@ type BalanceRoute = readonly [
 
 const routes: readonly BalanceRoute[] = [
   ["new-game", "new-game/chapter-one.json", "fountain-frog", false],
-  ["new-game", "new-game/east-road.json", "frog", false],
-  ["bay", "bay/lifeguard.json", "lifeguard", false],
-  ["new-game", "new-game/golden-jordan.json", "raccoon", false],
   ["new-game", "new-game/golden-arcade.json", "arcade-keeper", false],
+  ["new-game", "new-game/principal.json", "principal", false],
+  ["new-game", "new-game/golden-gym.json", "gym-pup", false],
   ["new-game", "new-game/golden-music.json", "music-bird", false],
   ["new-game", "new-game/golden-field.json", "oak-squirrel", false],
   ["new-game", "new-game/golden-art.json", "art-teacher", false],
+  ["new-game", "new-game/east-road.json", "frog", false],
+  ["bay", "bay/lifeguard.json", "lifeguard", false],
+  ["new-game", "new-game/golden-bay.json", "bluebird", false],
+  ["new-game", "new-game/golden-jordan.json", "hamster", false],
   ["new-game", "new-game/golden-forest.json", "owl", false],
   ["new-game", "new-game/golden-kid.json", "hooded-kid", false],
   ["new-game", "new-game/crab.json", "crab", true],
   ["new-game", "new-game/penguin.json", "penguin", true],
-  ["new-game", "new-game/principal.json", "principal", true],
   ["new-game", "new-game/cavern.json", "crystal-mole", true],
   ["new-game", "new-game/m81-festival.json", "moon-owl", true],
 ];
@@ -122,16 +124,16 @@ const replayCoins = (path: string): number => {
 
 const actCoins = {
   act1: replayCoins("new-game/chapter-one.json"),
+  act1Arcade: replayCoins("new-game/golden-arcade.json"),
   act2Bay: replayCoins("new-game/golden-bay.json"),
-  act2Arcade: replayCoins("new-game/golden-arcade.json"),
   act4Finale: replayCoins("new-game/golden-kid.json"),
   festival: replayCoins("new-game/festival.json"),
 };
 if (
   !(actCoins.act1 > 0 &&
-    actCoins.act1 < actCoins.act2Bay &&
-    actCoins.act2Bay < actCoins.act2Arcade &&
-    actCoins.act2Arcade < actCoins.act4Finale &&
+    actCoins.act1 < actCoins.act1Arcade &&
+    actCoins.act1Arcade < actCoins.act2Bay &&
+    actCoins.act2Bay < actCoins.act4Finale &&
     actCoins.act4Finale < actCoins.festival)
 ) {
   throw new Error(`economy coin progression broke monotonicity: ${JSON.stringify(actCoins)}`);
@@ -196,8 +198,8 @@ for (const basket of content.world.treatBaskets) {
 }
 
 console.log(
-  `economy audit: Acts 1-4 coins [${actCoins.act1}, ${actCoins.act2Bay}, ` +
-    `${actCoins.act2Arcade}, ${actCoins.act4Finale}, festival ${actCoins.festival}], ` +
+  `economy audit: Acts 1-4 coins [${actCoins.act1}, ${actCoins.act1Arcade}, ` +
+    `${actCoins.act2Bay}, ${actCoins.act4Finale}, festival ${actCoins.festival}], ` +
     `sinks ${totalCoinSinks}c / ${totalTicketSinks}t, ` +
     `fish trade +${fishTrade.ticketsPerCatch}t/+${fishTrade.coinsPerCatch}c, ` +
     `${content.world.treatBaskets.length} gift baskets balanced`,

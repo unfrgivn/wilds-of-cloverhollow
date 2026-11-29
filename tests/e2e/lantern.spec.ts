@@ -12,16 +12,22 @@ test("real keys switch on the blacklight and reveal the pass trail", async ({ pa
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);
   await resetPaused(page, "new-game");
-  const jordanPath = "tests/sim/scripts/new-game/golden-jordan.json";
-  const jordan = recording(jordanPath);
-  await queueScript(page, jordan);
-  await step(page, jordan.reduce((sum, segment) => sum + segment.ticks, 0));
-  const lanternStart = recording(path).findIndex((segment) => segment.frame.lantern === true);
+  const full = recording(path);
+  const lanternIndices = full
+    .map((segment, index) => (segment.frame.lantern === true ? index : -1))
+    .filter((index) => index >= 0);
+  // golden-lantern turns lantern on/off in Crystal Cavern, then on/off in Pinecone Pass.
+  const lanternStart = lanternIndices.length >= 4
+    ? lanternIndices[lanternIndices.length - 2] ?? -1
+    : lanternIndices[0] ?? -1;
   if (lanternStart < 0) throw new Error("lantern press missing");
+  const prefix = full.slice(0, lanternStart);
+  await queueScript(page, prefix);
+  await step(page, prefix.reduce((sum, segment) => sum + segment.ticks, 0));
   let sawOn = false;
   let markerShot = false;
   const lines: string[] = [];
-  await playWithKeys(page, recording(path).slice(lanternStart), 24, async () => {
+  await playWithKeys(page, full.slice(lanternStart), 24, async () => {
     const info = await renderInfo(page);
     const state = await readState(page);
     if (info.lantern.on) {

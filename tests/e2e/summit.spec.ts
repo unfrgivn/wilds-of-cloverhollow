@@ -107,8 +107,8 @@ test("real keys: Alpine Summit Overlook & Ski Lift match Bun hash at 1280 & 874"
     const end = await readState(page);
     expect(end.area).toBe("pass");
     expect(end.player).toEqual({ x: 485, y: 490 });
-    expect(end.coins).toBe(98);
-    expect(end.snacks).toBe(4);
+    expect(end.coins).toBe(320);
+    expect(end.snacks).toBe(6);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

@@ -90,88 +90,188 @@ describe("E15 Slice B: Valley Atlas storySoFar", () => {
         label: "club_open",
         state: withStory(plaza, { club_open: true }),
         chapter: "Act 1",
+        goalIncludes: "Cloverhollow Arcade",
+      },
+      {
+        label: "calmed arcade-keeper before principal",
+        state: withStory(
+          plaza,
+          { club_open: true },
+          { critters: { ...plaza.critters, "arcade-keeper": "calm" } },
+        ),
+        chapter: "Act 1",
+        goalIncludes: "Mr. Bell",
+      },
+      {
+        label: "calmed arcade-keeper and principal",
+        state: withStory(
+          plaza,
+          { club_open: true },
+          { critters: { ...plaza.critters, "arcade-keeper": "calm", principal: "calm" } },
+        ),
+        chapter: "Act 1",
+        goalIncludes: "Cloverhollow School",
+      },
+      {
+        label: "story_time",
+        state: withStory(plaza, { story_time: true }),
+        chapter: "Act 1",
+        goalIncludes: "story time",
+      },
+      {
+        label: "pe_time before coach_thanked",
+        state: withStory(plaza, { story_time: true, pe_time: true }),
+        chapter: "Act 1",
+        goalIncludes: "Coach Ash",
+      },
+      {
+        label: "music_time before has_flute",
+        state: withStory(plaza, { pe_time: true, coach_thanked: true, music_time: true }),
+        chapter: "Act 1",
+        goalIncludes: "Ms. Willow",
+      },
+      {
+        label: "recess before stash_found",
+        state: withStory(plaza, { recess: true }),
+        chapter: "Act 1",
+        goalIncludes: "playing field",
+      },
+      {
+        label: "stash_found -> art room",
+        state: withStory(plaza, { recess: true, stash_found: true }),
+        chapter: "Act 1",
+        goalIncludes: "Ms. Rowan",
+      },
+      {
+        label: "art_open -> Chef Mateo in Clover Hills",
+        state: withStory(plaza, { art_open: true }),
+        chapter: "Act 1",
+        goalIncludes: "Chef Mateo",
+      },
+      {
+        label: "bay_road_open -> Bubblegum Bay",
+        state: withStory(plaza, { bay_road_open: true }),
+        chapter: "Act 2",
         goalIncludes: "Bubblegum Bay",
       },
       {
-        label: "sue_joined",
-        state: withStory(plaza, { club_open: true, sue_joined: true }),
+        label: "sue_joined -> Bay Bluebird",
+        state: withStory(plaza, { bay_road_open: true, sue_joined: true }),
+        chapter: "Act 2",
+        goalIncludes: "Bluebird",
+      },
+      {
+        label: "bluebird_calmed -> Ms. Coral",
+        state: withStory(plaza, { sue_joined: true, bluebird_calmed: true }),
+        chapter: "Act 2",
+        goalIncludes: "Ms. Coral",
+      },
+      {
+        label: "lifeguard calmed -> Bay Pirate Treasure",
+        state: withStory(
+          plaza,
+          { sue_joined: true, bluebird_calmed: true },
+          { critters: { ...plaza.critters, lifeguard: "calm" } },
+        ),
+        chapter: "Act 2",
+        goalIncludes: "treasure",
+      },
+      {
+        label: "treasure_found -> Starlight Island",
+        state: withStory(
+          plaza,
+          { sue_joined: true, bluebird_calmed: true, treasure_found: true },
+          { critters: { ...plaza.critters, lifeguard: "calm" } },
+        ),
+        chapter: "Act 2",
+        goalIncludes: "Starlight Island",
+      },
+      {
+        label: "bay_trail_open -> Lookout Gull",
+        state: withStory(plaza, { bay_trail_open: true }),
+        chapter: "Act 2",
+        goalIncludes: "Lookout Gull",
+      },
+      {
+        label: "gull_calmed -> Pinecone Pass",
+        state: withStory(plaza, { bay_trail_open: true, gull_calmed: true }),
         chapter: "Act 2",
         goalIncludes: "Pinecone Pass",
       },
       {
         label: "visited_pass",
         state: withStory(plaza, { visited_pass: true }),
-        chapter: "Act 2",
+        chapter: "Act 3",
         goalIncludes: "Jordan",
       },
       {
-        label: "rode_bus",
-        state: withStory(plaza, { rode_bus: true }),
-        chapter: "Act 2",
-        goalIncludes: "Jordan",
+        label: "rode_bus with jordan_joined",
+        state: withStory(plaza, { rode_bus: true, jordan_joined: true }),
+        chapter: "Act 3",
+        goalIncludes: "Hiker Hamster",
       },
       {
-        label: "has_lantern",
+        label: "has_lantern -> Mrs. Flurry Lodge",
         state: withStory(plaza, { visited_pass: true, has_lantern: true }),
-        chapter: "Act 2",
+        chapter: "Act 3",
+        goalIncludes: "Mountain Lodge",
+      },
+      {
+        label: "lodge-keeper calmed -> Crystal Cavern",
+        state: withStory(
+          plaza,
+          { visited_pass: true, has_lantern: true },
+          { critters: { ...plaza.critters, "lodge-keeper": "calm" } },
+        ),
+        chapter: "Act 3",
+        goalIncludes: "Crystal Cavern",
+      },
+      {
+        label: "cavern_bridge_lit -> Pinecone Pass Clues",
+        state: withStory(
+          plaza,
+          { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
+          { critters: { ...plaza.critters, "lodge-keeper": "calm" } },
+        ),
+        chapter: "Act 3",
         goalIncludes: "blacklight lantern",
       },
       {
         label: "found_old_trail",
         state: withStory(plaza, { has_lantern: true, found_old_trail: true }),
-        chapter: "Act 2",
+        chapter: "Act 3",
         goalIncludes: "Whispering Woods",
       },
       {
-        label: "clubhouse_claimed",
+        label: "clubhouse_claimed -> Starey Owl",
         state: withStory(plaza, { clubhouse_claimed: true }),
-        chapter: "Act 2",
-        goalIncludes: "plaza arcade",
+        chapter: "Act 3",
+        goalIncludes: "Starey Owl",
       },
       {
-        label: "calmed arcade-keeper",
+        label: "moon-owl calmed -> Clubhouse Fix-Up",
         state: withStory(
           plaza,
           { clubhouse_claimed: true },
-          { critters: { ...plaza.critters, "arcade-keeper": "calm" } },
+          { critters: { ...plaza.critters, "moon-owl": "calm" } },
         ),
-        chapter: "Act 2",
-        goalIncludes: "Cloverhollow School",
-      },
-      {
-        label: "story_time",
-        state: withStory(plaza, { story_time: true }),
-        chapter: "Act 2",
-        goalIncludes: "story time",
-      },
-      {
-        label: "pe_time before coach_thanked",
-        state: withStory(plaza, { story_time: true, pe_time: true }),
-        chapter: "Act 2",
-        goalIncludes: "Coach Ash",
-      },
-      {
-        label: "music_time before has_flute",
-        state: withStory(plaza, { pe_time: true, coach_thanked: true, music_time: true }),
-        chapter: "Act 2",
-        goalIncludes: "Ms. Willow",
-      },
-      {
-        label: "recess before tools complete",
-        state: withStory(plaza, { recess: true }),
         chapter: "Act 3",
-        goalIncludes: "playing field",
+        goalIncludes: "fridge",
       },
       {
-        label: "recess with flute and lasso",
-        state: withStory(plaza, { recess: true, has_flute: true, coach_thanked: true }),
-        chapter: "Act 3",
+        label: "Act 3 complete -> Misty Path",
+        state: withStory(
+          plaza,
+          { clubhouse_claimed: true, fridge_fixed: true, garden_planted: true },
+          { critters: { ...plaza.critters, "moon-owl": "calm" } },
+        ),
+        chapter: "Finale",
         goalIncludes: "Misty Path",
       },
       {
         label: "found_mist_way",
         state: withStory(plaza, { found_mist_way: true }),
-        chapter: "Act 3",
+        chapter: "Finale",
         goalIncludes: "Cross the Misty Path",
       },
       {
@@ -329,7 +429,7 @@ describe("E15 Slice B: Valley Atlas landAtlasSummaries & matchesAtlasFilter", ()
   it("gates all Chaos Bosses accurately and keeps Hooded Kid spoiler-free", () => {
     const base = createState(world, plazaFixture, 1);
 
-    // Before gating flags: only gull on trail is active; arcade-keeper awaits clubhouse_claimed.
+    // Before gating flags: only gull on trail is active; arcade-keeper awaits club_open.
     const initial = landAtlasSummaries(world, base);
     expect(pinById(initial, "cloverhollow").activeBosses).toEqual([]);
     expect(pinById(initial, "bay").activeBosses).toEqual([]);
@@ -345,6 +445,7 @@ describe("E15 Slice B: Valley Atlas landAtlasSummaries & matchesAtlasFilter", ()
 
     // Flip every boss visibility gate and reveal hills + enchanted.
     const allBossesOpen = withStory(base, {
+      club_open: true,
       clubhouse_claimed: true,
       art_teacher_out: true,
       principal_out: true,

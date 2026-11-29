@@ -86,7 +86,7 @@ test("real keys: penguins roam Cliffside Trail once the lodge keeper is calm whi
 
 test("real keys: the megaphone brings out a fizzy principal",
   { tag: "@smoke" }, async ({ page }) => {
-  const before = "tests/sim/scripts/new-game/golden-school.json";
+  const before = "tests/sim/scripts/new-game/golden-arcade.json";
   const path = "tests/sim/scripts/new-game/principal.json";
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);

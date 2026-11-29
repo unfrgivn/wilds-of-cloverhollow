@@ -13,8 +13,8 @@ The Enchanted Forest is sealed. Whoever the boss is, the note does not say. # sp
     Sue will fix up a fridge for the clubhouse. # speaker: Sue # pose: sue cheer
     Jordan will start a little garden outside. # speaker: Jordan # pose: jordan cheer
     This is our club now! # speaker: Fae # pose: party cheer
-    Hey, there's a note under the comics: "NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!" # speaker: Jordan # pose: jordan shock
-    The arcade back in Cloverhollow? We'd better hurry! # speaker: Fae # pose: fae talk
+    Wait — we've got my blacklight lantern, Coach Ash's rainbow lasso, AND Ms. Willow's flute all together now! # speaker: Jordan # pose: jordan shock
+    That means we can finally cross the Misty Path behind the school playing field and reach the Enchanted Forest! # speaker: Fae # pose: fae talk
 }
 -> DONE
 
@@ -163,7 +163,7 @@ Wait, look! A glowing Golden Sunberry bloomed right beside the strawberries! # s
 {not has_chest: -> drawings}
 Fae lifts the lid of the old toy chest. Everything she's found on her adventures is in here! # speaker: Fae
 {pup_calm: The purple thread from the Pond Pup's tennis ball. It came from a purple hood! # speaker: Fae}
-The note from under the comics: "NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!" # speaker: Fae
+The note from the tree house hood's pocket: "NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!" # speaker: Fae
 {saw_hood: The purple marker the hooded kid dropped at school. # speaker: Fae}
 {stash_found: The Star Racer token from the hooded kid's stash. I'll give it back when I find them! # speaker: Fae}
 {pond_tin: The old tin the Pond Pup fetched out of the park pond. # speaker: Fae}
@@ -235,12 +235,24 @@ A little dirt path winds off between the misty trees. Something purple is tucked
 
 === mist_flowers ===
 {found_mist_way: -> again}
+{not (clubhouse_claimed and calmed("moon-owl") and fridge_fixed and garden_planted): -> not_ready}
 Under the lantern's violet beam, tiny silver runes wake up inside the bluebells! # speaker: Fae # expr: surprised # sound: chime-blue # cam: 365, 570 # zoom: 1.09 # pose: shock
 They are showing hidden stepping stones right through the lavender mist! # speaker: Fae # expr: determined # pose: fae talk
 {jordan_joined: Jordan grins. "Grandma's lantern found the secret rune path! One stone at a time!" # speaker: Jordan # expr: happy # pose: jordan cheer}
 Mrrrow! Maddie's whiskers glow soft lavender as she hops onto the first stone. # speaker: Maddie # expr: happy # pose: maddie cheer
 ~ found_mist_way = true
 Fae follows the glowing bluebell runes across the mist, stone by shimmering stone! # speaker: Fae # expr: happy # pose: fae cheer # travel: mist.stones
+-> DONE
+= not_ready
+Under the lantern's violet beam, the bluebell runes shimmer faintly, then fade back into the mist. # speaker: Fae # expr: worried # cam: 365, 570 # zoom: 1.07
+{
+- not clubhouse_claimed:
+    The mist won't part until our whole crew finds and claims the secret clubhouse deep in Whispering Woods! # speaker: Fae # expr: determined
+- not calmed("moon-owl"):
+    A starry hoot echoes from the southeast clearing of Whispering Woods! Let's calm Starey Owl at its mossy perch before crossing the mist. # speaker: Fae # expr: determined
+- not fridge_fixed or not garden_planted:
+    Our Whispering Woods clubhouse still needs Sue's fridge humming and Jordan's garden planted! Let's finish fixing up the clubhouse before crossing the mist. # speaker: Fae # expr: determined
+}
 -> DONE
 = again
 The bluebell runes still shimmer along the safe stepping stones through the mist. # speaker: Fae # expr: happy

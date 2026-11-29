@@ -28,10 +28,10 @@ function replay(path: string): State {
 describe("the Sunny Cloverhollow Sanctuary Festival recording", () => {
   it("walks from the restored forest to Sanctuary, chats with all 4 guests, and toasts", () => {
     const state = replay("tests/sim/scripts/new-game/festival.json");
-    expect(state.tick).toBe(28424);
+    expect(state.tick).toBe(31715);
     expect(state.area).toBe("sanctuary");
-    expect(state.coins).toBe(278);
-    expect(state.snacks).toBe(8);
+    expect(state.coins).toBe(486);
+    expect(state.snacks).toBe(13);
     expect(world.storyVariable(state.ink, "milo_revealed")).toBe(true);
     expect(world.storyVariable(state.ink, "forest_fizzy")).toBe(false);
     expect(world.storyVariable(state.ink, "festival_dad_talked")).toBe(true);

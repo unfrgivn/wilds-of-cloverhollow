@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 383 + Phase D Complete: 12-of-12 Journal Modal Mastery — Star Gem Field Ledger 7-Gem Rainbow Geode Progress Strip & Filter Pills + Valley Games Trophy Ledger 21-Star Progress Bar & Filter Pills, Ending Credits Gamepad D-Pad Corner Stamp Cycling & <=480-Line UI Gate, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps & Album/Credits Stamp Cycling, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 384 + Phase D Complete: Heart Spotlight & Field Note Home/End First/Last Jump, Treasures Dismiss Fix & party-facts/console-commands <=475-Line Core Gate, 12-of-12 Journal Modal Mastery — Star Gem 7-Gem Geode & Valley Games 21-Star Progress Bars + Filter Pills, Ending Credits Gamepad D-Pad Corner Stamp Cycling & <=480-Line UI Gate, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps & Album/Credits Stamp Cycling, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -509,6 +509,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/ui/workbench-garden.ts` (`< 180` lines, re-exported reference-identically `===` from
   `src/ui/workbench-panels.ts` `479 -> < 330` lines, both routed cleanly into `ui-overlays`)
   enforcing a permanent `<= 480`-line `src/ui/` architecture gate across every UI module,
+  and Milestone 384 / Track E19CX extending unmodified `Home`/`End` first/last item jumps to both
+  the Heart-to-Heart Keepsake Memory Spotlight (`jumpSpotlight` in `src/ui/journal-hearts.ts`
+  `< 260` lines) and Journal Field Note Inspection (`jumpInspectedItem` in
+  `src/ui/journal-field-note-data.ts` wired into `src/ui/journal-field-note.ts` `< 450` lines),
+  plus extracting 100% pure zero-cycle party roster, boss set-piece, calmed-species & NPC
+  visibility query helpers (`battleParty`, `partyCommand`, `isSpeciesCalmed`, `BOSS_SET_PIECES`,
+  `calmedFact`, `bossesCalmedCount`, `npcVisible`, `partyLeader`) into `src/core/party-facts.ts`
+  (`< 130` lines, routed into `core-engine`, re-exported reference-identically `===` from
+  `src/core/party.ts` `478 -> < 370` lines) enforcing a permanent `<= 475`-line `src/core/`
+  architecture gate across all non-`types.ts` core modules, and extracting dev-only zero-cycle
+  story/collection/save command helpers into `src/dev/console-commands.ts` (`< 180` lines, strictly
+  inside `src/dev/` with zero production `dist/` leaks, re-exported reference-identically `===`
+  from `src/dev/console.ts` `480 -> < 340` lines),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,

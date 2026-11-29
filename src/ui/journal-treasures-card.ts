@@ -56,7 +56,8 @@ export const formatTreasuresHubCount = (count: number): string =>
 export function isTreasuresDismissKey(
   event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey">,
 ): boolean {
-  return isModalDismissKey({ code: "", ...event });
+  const { key, ctrlKey, metaKey, altKey } = event;
+  return isModalDismissKey({ code: "", key, ctrlKey, metaKey, altKey });
 }
 
 export function stepTreasuresShelfIndex(

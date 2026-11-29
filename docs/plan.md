@@ -14327,5 +14327,18 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `64` CSS files guarded), 16/16
   Chromium & WebKit Ledger e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 384: Heart-to-Heart Keepsake Spotlight & Field Note Inspection `Home`/`End` First/Last Jump Parity + Zero-Cycle `src/core/party-facts.ts` & `src/dev/console-commands.ts` Headroom Splits (Track E19CX) **Status:** ✅ Completed (2026-11-29)
+- **Heart-to-Heart Keepsake Memory Spotlight `Home`/`End` First/Last Jump (`src/ui/journal-hearts.ts` `< 260` lines):**
+  - Adds `jumpSpotlight(edge: "first" | "last")` and unmodified `Home`/`End` handling inside the Spotlight branch of `handleKeydown`, jumping directly to the first or last shared memory when `shared.length >= 2`, resetting `card.scrollTop = 0`, firing `options?.onStep?.()`, and keeping dialog focus cleanly inside the spotlight.
+- **Field Note Inspection `Home`/`End` First/Last Jump (`src/ui/journal-field-note-data.ts`, `src/ui/journal-field-note.ts` `< 450` lines):**
+  - Exports pure `jumpInspectedItem(view, current, edge: "first" | "last")` right beside `stepInspectedItem` (re-exported identically `===` from `src/ui/journal-field-note.ts`) and handles unmodified `Home`/`End` in `handleKeydown` while the Field Note dialog is open.
+  - Fixes `isTreasuresDismissKey` in `src/ui/journal-treasures-card.ts` (`267 < 270` lines) to destructure `key`/`ctrlKey`/`metaKey`/`altKey` instead of spreading `{ code: "", ...event }` (which dropped prototype getters on real browser `KeyboardEvent`s and broke `KeyB`/`KeyX`/`Escape` dismissal in Field Note & Field Treasures).
+- **Pure Zero-Cycle `src/core/party-facts.ts` Split Enforcing Permanent `<= 475`-Line `src/core/` Gate:**
+  - Extracts `battleParty`, `partyCommand`, `isSpeciesCalmed`, `BOSS_SET_PIECES`, `calmedFact`, `bossesCalmedCount`, `npcVisible`, and `partyLeader` into 100% pure zero-cycle `src/core/party-facts.ts` (`112 < 130` lines, routed into `core-engine`, re-exported reference-identically `===` from `src/core/party.ts` `478 -> 357 < 370` lines), bringing 100% of non-`types.ts` files in `src/core/` strictly `<= 475` lines with zero behavioral changes, zero save-version bumps, and zero replay hash shifts.
+- **Zero-Cycle `src/dev/console-commands.ts` Headroom Split:**
+  - Extracts `ConsoleContext`, `ConsoleOutcome`, `ToolName`, `TOOL_VARIABLES`, `KEEPSAKE_VARIABLES`, `toolCommand`, `keepsakesCommand`, `gardenCommand`, `treatCommand`, `fishCommand`, `gemsCommand`, and `saveCommand` into dev-only zero-cycle `src/dev/console-commands.ts` (`170 < 180` lines, strictly inside `src/dev/` with zero production `dist/` leaks, re-exported reference-identically `===` from `src/dev/console.ts` `480 -> 308 < 340` lines).
+- Evidence: `tests/unit/milestone-384.test.ts` and `tests/e2e/milestone-384.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-384`, `383`, `382`, `380`, `379`, `377`, `376`, `363`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `64` CSS files guarded), and Chromium & WebKit e2e (`milestone-384`, `383`, `372`, `367`, `qa.spec.ts`, `0` snapshot diffs).
+
 
 

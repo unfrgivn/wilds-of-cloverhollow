@@ -301,21 +301,14 @@ export function applyFluteChorusToFoes(
 }
 
 export type FormationRewardSummary = {
-  coins: number;
-  xp: number;
-  newStickers: string[];
-  primaryStickerName: string | null;
-  calmIncrements: Record<string, number>;
+  coins: number; xp: number; newStickers: string[];
+  primaryStickerName: string | null; calmIncrements: Record<string, number>;
 };
 
 export function formationRewards(
-  world: World,
-  state: State,
-  foes: readonly BattleFoe[],
+  world: World, state: State, foes: readonly BattleFoe[],
 ): FormationRewardSummary {
-  let coins = 0;
-  let xp = 0;
-  const newStickers: string[] = [];
+  let coins = 0; let xp = 0; const newStickers: string[] = [];
   let primaryStickerName: string | null = null;
   const calmIncrements: Record<string, number> = {};
   for (const foe of foes) {
@@ -323,10 +316,7 @@ export function formationRewards(
     if (critter === undefined) continue;
     coins += critter.coins;
     xp += calmExperience(
-      world.levels,
-      critter.id,
-      critter.windUp !== null,
-      critter.id === "hooded-kid",
+      world.levels, critter.id, critter.windUp !== null, critter.id === "hooded-kid",
     );
     calmIncrements[critter.species] = (calmIncrements[critter.species] ?? 0) + 1;
     if (!state.stickers.includes(critter.sticker.id) && !newStickers.includes(critter.sticker.id)) {
@@ -337,25 +327,14 @@ export function formationRewards(
   return { coins, xp, newStickers, primaryStickerName, calmIncrements };
 }
 
-export function battleEnergyMax(
-  world: Pick<World, "levels">,
-  state: Pick<State, "xp">,
-): number {
+export function battleEnergyMax(world: Pick<World, "levels">, state: Pick<State, "xp">): number {
   return maxLife(world, state);
 }
 
 export type FormationBattleOptions = {
-  den?: number | null;
-  entry?: Point;
-  formationId?: string;
-  title?: string;
-  signatureBurst?: CheckSpec;
-  bigSignatureBurst?: CheckSpec;
-  surpriseCalm?: number;
-  turn?: number;
-  ambush?: BattleAmbush;
-  introMessage?: string;
-  instantText?: boolean;
+  den?: number | null; entry?: Point; formationId?: string; title?: string;
+  signatureBurst?: CheckSpec; bigSignatureBurst?: CheckSpec; surpriseCalm?: number;
+  turn?: number; ambush?: BattleAmbush; introMessage?: string; instantText?: boolean;
 };
 
 export function buildFormationBattle(

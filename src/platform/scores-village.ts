@@ -2,13 +2,10 @@ import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from 
 
 // 18. Lodge: "Hearth & Cocoa" — 100 BPM, 3/4 F major fireside chalet waltz (16 bars)
 const lodgeScore: Score = {
-  bpm: 100,
-  stepsPerBar: 12,
-  bars: 16,
+  bpm: 100, stepsPerBar: 12, bars: 16,
   tracks: [
     {
-      voice: "piano",
-      gain: 0.48,
+      voice: "piano", gain: 0.48,
       notes: waltzAccomp([
         [53, [60, 65, 69]], // Fmaj
         [52, [60, 64, 67]], // C/E
@@ -29,8 +26,7 @@ const lodgeScore: Score = {
       ], 0.5),
     },
     {
-      voice: "celesta",
-      gain: 0.58,
+      voice: "celesta", gain: 0.58,
       notes: [
         // Section A: snow on the chalet windowpane (bars 0-3)
         ...phrase(0, [

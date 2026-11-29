@@ -31,7 +31,7 @@
   position: fixed;
   top: calc(30px + var(--safe-top));
   left: 50%;
-  z-index: calc(var(--z-hud) + 1);
+  z-index: calc(var(--z-prompt) + 1);
   box-sizing: border-box;
   display: inline-flex;
   flex-direction: row;
@@ -40,7 +40,7 @@
   width: fit-content;
   min-width: 240px;
   max-width: min(500px, calc(100vw - 360px));
-  padding: 9px 14px 10px 10px;
+  padding: 9px 14px 11px 10px;
   border: 4px solid #fffdf7;
   border-radius: 16px 18px 15px 17px;
   outline: 2px solid #47321f;
@@ -50,6 +50,7 @@
     0 8px 18px #f6cf4f44;
   color: #47321f;
   font-family: var(--sticker-font);
+  overflow: hidden;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -71,6 +72,7 @@
 
 .maddie-hint > .maddie-hint-body {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
@@ -78,9 +80,10 @@
 
 .maddie-hint-header {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 5px;
+  min-width: 0;
 }
 
 .maddie-hint-butterfly {
@@ -113,6 +116,59 @@
   line-height: 1.25;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.maddie-hint-close {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b4719;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.maddie-hint-close-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #c9a667;
+  border-radius: 999px;
+  background: #fff9e8;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.maddie-hint-close:active .maddie-hint-close-glyph {
+  transform: scale(0.92);
+}
+
+.maddie-hint-close:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .maddie-hint-close:hover .maddie-hint-close-glyph {
+    border-color: #8c5a18;
+    background: #ffe89e;
+    color: #47321f;
+  }
 }
 
 .maddie-hint-text {
@@ -160,6 +216,59 @@
   color: #204c47;
 }
 
+.maddie-hint-route {
+  align-items: center;
+}
+
+.maddie-hint-route .maddie-hint-tag {
+  border-color: #5663a8;
+  background: #e6e9fb;
+  color: #323c73;
+}
+
+.maddie-hint-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 4px;
+  min-width: 0;
+}
+
+.maddie-hint-hop {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1.5px solid #c9bee8;
+  border-radius: 999px;
+  background: #f4f3fd;
+  color: #3f3668;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.maddie-hint-hop.is-ellipsis {
+  padding: 1px 5px;
+  border-style: dashed;
+  background: #fbf8ee;
+  color: #7c6848;
+}
+
+.maddie-hint-hop.is-dest {
+  border-color: #b7851c;
+  background: #fff0b8;
+  color: #5c390c;
+}
+
+.maddie-hint-arrow {
+  flex: 0 0 auto;
+  color: #8c7654;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
+}
+
 .maddie-hint-try .maddie-hint-tag {
   border-color: #8c5a18;
   background: #fde8bc;
@@ -173,6 +282,40 @@
   font-weight: 700;
   line-height: 1.28;
   word-wrap: break-word;
+}
+
+.maddie-hint-timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #efe2be;
+  pointer-events: none;
+}
+
+.maddie-hint-timer-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #f6cf4f, #e8a735);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+.maddie-hint-timer-fill.is-counting {
+  animation: maddie-hint-countdown var(--maddie-hint-duration, 5500ms) linear infinite;
+}
+
+@keyframes maddie-hint-countdown {
+  0% {
+    transform: scaleX(1);
+  }
+  94% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(0);
+  }
 }
 
 @keyframes maddie-hint-pop {
@@ -195,8 +338,8 @@
     top: calc(28px + var(--safe-top));
     gap: 7px;
     min-width: 210px;
-    max-width: min(388px, calc(100vw - 380px));
-    padding: 5px 10px 6px 8px;
+    max-width: min(416px, calc(100vw - 356px));
+    padding: 6px 10px 8px 8px;
   }
 
   :root[data-touch="on"] .maddie-hint {
@@ -230,6 +373,20 @@
     font-size: 8.5px;
   }
 
+  .maddie-hint-trail {
+    gap: 2px 3px;
+  }
+
+  .maddie-hint-hop {
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  .maddie-hint-arrow {
+    font-size: 9px;
+  }
+
   .maddie-hint-detail {
     font-size: 11px;
     line-height: 1.22;
@@ -240,7 +397,7 @@
   .maddie-hint {
     top: calc(74px + var(--safe-top));
     max-width: min(420px, calc(100vw - 32px));
-    padding: 7px 11px 8px 9px;
+    padding: 7px 11px 9px 9px;
   }
 
   :root[data-touch="on"] .maddie-hint {
@@ -256,9 +413,28 @@
     font-size: 12px;
   }
 
+  .maddie-hint-hop {
+    padding: 0 5px;
+    font-size: 9.5px;
+  }
+
   .maddie-hint-detail {
     font-size: 11px;
   }
+}
+
+:root[data-touch="on"] .maddie-hint-close {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  margin: -10px -8px -10px auto;
+  font-size: 16px;
+}
+
+:root[data-touch="on"] .maddie-hint-close-glyph {
+  width: 26px;
+  height: 26px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -270,6 +446,18 @@
   .maddie-hint.is-fading {
     transform: translateX(-50%);
   }
+
+  .maddie-hint-close-glyph {
+    transition: none;
+  }
+
+  .maddie-hint-timer {
+    display: none;
+  }
+
+  .maddie-hint-timer-fill.is-counting {
+    animation: none;
+  }
 }
 
 :root[data-reduced-motion="on"] .maddie-hint {
@@ -279,4 +467,16 @@
 
 :root[data-reduced-motion="on"] .maddie-hint.is-fading {
   transform: translateX(-50%);
+}
+
+:root[data-reduced-motion="on"] .maddie-hint-close-glyph {
+  transition: none;
+}
+
+:root[data-reduced-motion="on"] .maddie-hint-timer {
+  display: none;
+}
+
+:root[data-reduced-motion="on"] .maddie-hint-timer-fill.is-counting {
+  animation: none;
 }

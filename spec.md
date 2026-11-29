@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 397 + Phase D Complete: Inventor Workbench OS-Modifier Safety & Home/End Focus Jump + Journal OPTIONS Music Box OS-Modifier & Repeat Guard + discovery-card-art/atmosphere-coastal <=460-Line UI & Render Gates, World Explorer Atlas KeyH Jump-to-Current-Land & OS-Modifier Scroll Safety, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation & Global <=470-Line src/ Gate, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 100% Shell & Journal OS-Modifier Safety, Field Treasures Digit1-9 Instant Album Launch, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 398 + Phase D Complete: Ask Maddie Interactive Wayfinder Bubble (Multi-Step Route Breadcrumbs, Tap/Escape Instant Dismiss & Golden Auto-Fade Timer Bar), Inventor Workbench OS-Modifier Safety & <=460-Line UI/Render Gates, World Explorer Atlas KeyH Jump-to-Current-Land, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -9112,9 +9112,22 @@ trunks keep its two exits.
     `<= 500 px` height, `createPortraitMedallion("maddie", "happy")` with
     `preloadPortraitMedallions()` on summon, Milestone 282) beside
     `.maddie-hint-body` (golden butterfly badge, `MADDIE` speaker label,
-    warm gold `.maddie-hint-chapter` badge, Maddie's spoken `.maddie-hint-text`,
-    and structured `.maddie-hint-details` rows with a soft teal `WHERE` pill
-    for route directions and a warm amber `TRY` pill for what to do next), and
+    warm gold `.maddie-hint-chapter` badge, interactive circular `×` dismiss
+    button `.maddie-hint-close` with `pointer-events: auto`, `24×24 px` desktop
+    / `>= 44×44 px` touch hit-box under `:root[data-touch="on"]`, `aria-label="Dismiss Maddie hint"`,
+    and unmodified `Escape` instant dismissal via pure `isMaddieHintDismissKey`,
+    Maddie's spoken `.maddie-hint-text`, structured `.maddie-hint-details` rows
+    with a soft teal `WHERE` pill for route directions, a sky-lavender `ROUTE`
+    multi-step breadcrumb row `.maddie-hint-route` powered by pure
+    `formatMaddieRouteBreadcrumbs(storyHint.routeNames)` showing hop pills
+    (`role="list"` / `role="listitem"`, final hop `.is-dest` in warm gold,
+    `aria-hidden="true"` `→` arrows, hidden on `< 2` areas, condensed to
+    `[first, second, "…", last]` on `> 4` areas), a warm amber `TRY` pill for
+    what to do next, and a hairline `3 px` bottom golden auto-fade timer strip
+    `.maddie-hint-timer` / `.maddie-hint-timer-fill` hidden under both
+    `prefers-reduced-motion: reduce` and `:root[data-reduced-motion="on"]`,
+    stacked at `z-index: calc(var(--z-prompt) + 1)` cleanly above floating world
+    prompts, Milestone 396), and
     plays cheerful `"pet-cat"` + `"tool-sparkle"` foley with `"light"` haptic.
 - `data-journal="open"` hides all touch controls while the book is open.
 - The touch menu button is the JOURNAL sticker from the concept sheet: an open

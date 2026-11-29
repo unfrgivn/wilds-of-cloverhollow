@@ -14596,5 +14596,36 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-397.test.ts` and `tests/e2e/milestone-397.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`25` files / `93` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `162.41 kB`, `ui-overlays` `292.74 kB`, max app chunk `render-engine` `395.74 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `68` CSS files guarded), 17/17 Chromium & WebKit (`milestone-397`, `395`, `356`, `e27-living-title-discoveries`), and 7/7 Chromium (`bay`, `plaza`, `0` snapshot diffs).
 
+## Milestone 398: Ask Maddie Interactive Wayfinder Bubble — Multi-Step Route Breadcrumb Trail, Tap/`Escape` Instant Dismiss & Golden Auto-Fade Timer Bar (`src/ui/maddie-hint.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Upgrades Maddie's overworld Wayfinder Bubble with a scannable multi-step
+  `ROUTE` breadcrumb trail (`Town Plaza → Sunberry Lane → … → Bubblegum Bay`
+  ending in a warm-gold destination pill), instant tap/`×` and unmodified
+  `Escape` dismissal, a delicate bottom golden auto-fade timer strip (disabled
+  under Reduced Motion), and `z-index: calc(var(--z-prompt) + 1)` stacking so
+  floating world prompts never occlude Maddie's bubble — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform`, `src/render`, `src/shell`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and 99/99 `ui-gallery` green.
+- Interactive Wayfinder Bubble (`src/ui/maddie-hint.ts` `459 <= 470`,
+  `src/ui/maddie-hint.css` `482`):
+  - Exported pure `formatMaddieRouteBreadcrumbs(routeNames)` (`[]` for `< 2`
+    areas, full list for `2..4`, `[first, second, "…", last]` for `> 4`) and
+    `isMaddieHintDismissKey(event)` (unmodified non-repeating `Escape`).
+  - Mounted `.maddie-hint-close` (`44×44 px` touch hit-box under
+    `:root[data-touch="on"]`, `24×24 px` desktop), `.maddie-hint-route`
+    (`role="list"` / `role="listitem"`), and hairline `3 px` bottom golden
+    `.maddie-hint-timer`, enforcing 100% zero-sticky-hover, `#6b9e56`
+    `:focus-visible`, ARIA 1.2, and dual Reduced Motion parity.
+- Evidence: `tests/unit/milestone-398.test.ts`,
+  `tests/e2e/milestone-398.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m396-maddie-route-1280.jpg` and
+  `m396-maddie-route-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**475/475 unit files / 2,985 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `162.41 kB`, max
+  non-vendor `395.63 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `68` CSS files guarded), 14/14
+  Chromium & WebKit Wayfinder/Story-Hint e2e, and 99/99 Chromium `ui-gallery`
+  tests.
+
 
 

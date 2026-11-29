@@ -1,4 +1,11 @@
 import "./credits.css";
+import {
+  getPostcardFrame,
+  postcardFrameSpec,
+  stepPostcardFrame,
+  subscribePostcardFrame,
+  type PostcardFrameId,
+} from "../platform/postcard-frames";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { svgElement } from "./dom";
 
@@ -84,46 +91,56 @@ export function createCredits(root: HTMLElement): {
     if (screen.hidden || postcardFigure.hidden) return;
     savePostcardHandler({ image: postcardImg, summary: latestSummary });
   };
-  screen.addEventListener("click", () => {
-    if (!screen.hidden) closeHandler();
-  });
-  screen.addEventListener("keydown", (event) => {
-    if (screen.hidden || event.repeat) return;
-    if (
-      (event.key === "p" || event.key === "P") &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey
-    ) {
+  const handleCreditsKey = (event: KeyboardEvent): void => {
+    const unmodified = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if ((event.key === "p" || event.key === "P") && unmodified) {
       event.preventDefault();
       event.stopPropagation();
       triggerSavePostcard();
       return;
     }
-    if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
+    const frameDelta: -1 | 1 | null = !unmodified
+      ? null
+      : event.key === "f" || event.key === "F"
+        ? (event.shiftKey ? -1 : 1)
+        : event.key === "[" || event.code === "BracketLeft"
+          ? -1
+          : event.key === "]" || event.code === "BracketRight"
+            ? 1
+            : null;
+    if (frameDelta !== null) {
+      event.preventDefault();
+      event.stopPropagation();
+      stepPostcardFrame(frameDelta);
+      return;
+    }
+    if (
+      event.key === "Escape" ||
+      event.key === "Enter" ||
+      event.key === " " ||
+      (unmodified &&
+        (event.key === "b" || event.key === "B" || event.key === "x" || event.key === "X"))
+    ) {
       event.preventDefault();
       closeHandler();
     }
+  };
+  screen.addEventListener("click", () => {
+    if (!screen.hidden) closeHandler();
+  });
+  screen.addEventListener("keydown", (event) => {
+    if (screen.hidden || event.repeat) return;
+    handleCreditsKey(event);
   });
   document.addEventListener("keydown", (event) => {
     if (screen.hidden || event.repeat) return;
-    if (
-      (event.key !== "p" && event.key !== "P") ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey
-    ) {
-      return;
-    }
     if (
       event.target instanceof HTMLElement &&
       (screen.contains(event.target) || event.target.closest("input, textarea") !== null)
     ) {
       return;
     }
-    event.preventDefault();
-    event.stopPropagation();
-    triggerSavePostcard();
+    handleCreditsKey(event);
   });
 
   const hero = document.createElement("div");
@@ -152,6 +169,15 @@ export function createCredits(root: HTMLElement): {
   });
   const postcardFrame = document.createElement("div");
   postcardFrame.className = "credits-postcard-frame";
+  const syncPostcardFrame = (frame: PostcardFrameId): void => {
+    postcardFrame.dataset.frame = frame;
+    postcardFigure.setAttribute(
+      "aria-label",
+      `Save commemorative ending postcard (${postcardFrameSpec(frame).label} frame)`,
+    );
+  };
+  syncPostcardFrame(getPostcardFrame());
+  subscribePostcardFrame(syncPostcardFrame);
   const postcardImg = document.createElement("img");
   postcardImg.className = "credits-postcard-img";
   postcardImg.decoding = "sync";
@@ -212,8 +238,9 @@ export function createCredits(root: HTMLElement): {
         atlases = [];
         return;
       }
-      if (wasHidden && document.activeElement !== screen) {
-        screen.focus({ preventScroll: true });
+      if (wasHidden) {
+        syncPostcardFrame(getPostcardFrame());
+        if (document.activeElement !== screen) screen.focus({ preventScroll: true });
       }
       const summary = view.summary ?? [];
       latestSummary = summary;

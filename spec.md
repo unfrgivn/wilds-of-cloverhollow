@@ -895,7 +895,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/platform/scores-town.ts`, `src/platform/scores-village.ts` (Milestone 295
   / Track E19AU headroom split re-exported identically from `scores-town.ts`),
   `src/platform/scores-wilds.ts`,
-  `src/platform/scores-interiors.ts`, `src/platform/scores-expansion.ts`,
+  `src/platform/scores-interiors.ts`, `src/platform/scores-rooms.ts` (Milestone
+  304 / Track E19BB headroom split extracting `cabin`, `hearts`, and `encore`
+  as `roomScores` and re-exporting them identically from `scores-interiors.ts`,
+  routed automatically into `audio-scores`), `src/platform/scores-expansion.ts`,
   `src/platform/scores-sanctuary.ts` (Milestone 296 / Track E19AV headroom split
   extracting `summit`, `taco`, and `festival` and re-exporting them identically
   from `scores-expansion.ts` so every non-`types.ts` module across `src/` stays
@@ -4368,15 +4371,22 @@ trunks keep its two exits.
   on a phone the sheet scrolls. On touch only the confirm button shows, at least
   44 px and clear of the entries. Reduced Motion disables `.credits-postcard`'s
   settle animation and hover transform. Clicking `figure.credits-postcard`
-  (`tabindex="0"`, `role="button"`, `aria-label="Save commemorative ending postcard"`,
-  zero visual change at rest), activating it with `Enter`/`Space` while focused,
-  or pressing `P` while Credits is open invokes `createCredits` `onSavePostcard`
-  without closing Credits (`src/ui/credits.{ts,css}`, `src/shell/shell-bindings.ts`,
-  Milestone 234), composing a personalized commemorative keepsake PNG via
-  `composePostcardFrame(image, "Wilds of Cloverhollow", summary.join(" · "))`,
-  tucking a compact copy into Fae's Postcard Scrapbook Album, playing
-  `"camera-shutter"` + light haptic, delivering via `deliverPostcard`, and
-  announcing `"Keepsake postcard saved!"` in `.photo-toast`.
+  (`tabindex="0"`, `role="button"`, dynamic
+  `aria-label="Save commemorative ending postcard (<Frame Label> frame)"` synced
+  with `getPostcardFrame()` / `subscribePostcardFrame()` alongside
+  `.credits-postcard-frame[data-frame="<id>"]`, zero visual change at rest on
+  default `classic` with subtle non-default border/glow accents for `meadow`,
+  `starlight`, and `seaside`, Milestone 304 / Track E19BB), activating it with
+  `Enter`/`Space` while focused, or pressing `P` while Credits is open invokes
+  `createCredits` `onSavePostcard` without closing Credits (`src/ui/credits.{ts,css}`,
+  `src/shell/shell-bindings.ts`, Milestone 234), composing a personalized
+  commemorative keepsake PNG via `composePostcardFrame(image, "Wilds of Cloverhollow",
+  summary.join(" · "))`, tucking a compact copy into Fae's Postcard Scrapbook Album,
+  playing `"camera-shutter"` + light haptic, delivering via `deliverPostcard`, and
+  announcing `"Keepsake postcard saved!"` in `.photo-toast`. While Credits is open,
+  pressing unmodified `F` (`+1`, or `Shift+F` `-1`), `[` (`-1`), or `]` (`+1`)
+  cycles all 4 Storybook Postcard Stationery Frames live via `stepPostcardFrame`
+  before saving (`src/ui/credits.ts`, Milestone 304 / Track E19BB).
 - The shell steps the core on every credits tick, and the core holds the
   world still (only the tick, the previous input, and the resting pose
   change), so the ticks and their input stay a replay's.
@@ -4387,9 +4397,10 @@ trunks keep its two exits.
   keyboard/VoiceOver focus onto itself on the hidden -> visible transition
   (`focus({ preventScroll: true })`, with `.credits-screen:focus` /
   `:focus-visible { outline: none; }` so the full-viewport spread shows zero
-  focus-ring bleed), and routes `Escape`, `Enter`, or Space (`" "`) keydowns
+  focus-ring bleed), and routes `Escape`, `Enter`, Space (`" "`), or unmodified
+  `B`/`X` keydowns (with a `document` fallback when focus leaves `.credits-screen`)
   through the same `onClose` callback and beat guard (Milestone 229 / Track
-  E19Q). Clicking or tapping `.credits-screen` (`createCredits`
+  E19Q; Milestone 304 / Track E19BB). Clicking or tapping `.credits-screen` (`createCredits`
   `onClose`, Milestone 126; with `:root[data-credits="open"] .touch-controls`
   set to `pointer-events: none` so touch taps reach the sheet while
   `.touch-buttons` keeps `pointer-events: auto`) emits a `confirm` tap through
@@ -4573,8 +4584,14 @@ trunks keep its two exits.
   `aria-modal="true"`, `.battle-defeat-panel` `tabIndex = -1` receiving focus
   with `preventScroll: true` on hidden -> visible transition with `:focus` /
   `:focus-visible` outline suppressed cleanly, Milestone 249 / Track E19AA,
-  polite live status message, `>= 48 px` touch-safe
-  options) with `Resume from last save` (restoring `saveSession.lastSaved()`
+  horizontal `.battle-defeat-header` pairing a circular `42 px` (`34 px` at
+  `max-height: 500px`) `"worried"` Fae watercolor bust medallion
+  `.battle-defeat-portrait` preloaded via `preloadPortraitMedallions()` beside
+  the polite `aria-atomic="true"` live status message, plus descriptive
+  VoiceOver `aria-label`s on both `>= 48 px` touch-safe options —
+  `"Resume from last save: <detail>"` / `"Resume from last save"` and
+  `"Main menu: Return to title screen"`, Milestone 304 / Track E19BB) with
+  `Resume from last save` (restoring `saveSession.lastSaved()`
   via synchronous `SaveStore.latestRaw()`, or `respawnAtSafeSpot(world, state)`
   in `src/core/sim.ts` when no save exists or in QA-restricted mode, followed
   by a live-only 320 ms `0x05040a` `computeDarkReveal` fade-in skipped when

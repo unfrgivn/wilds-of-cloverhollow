@@ -1,7 +1,5 @@
-import {
-  battleParty, levelForXp,
-  type ArcadeView, type BattleView, type State, type World,
-} from "../core";
+import { battleParty, levelForXp } from "../core";
+import type { ArcadeView, BattleView, State, World } from "../core";
 import { getGentleTiming } from "../platform/game-settings";
 import { extractInkCurrentTags as extractRawInkTags } from "../render/camera-directives";
 import type { AtlasImage } from "../ui/atlas";
@@ -13,6 +11,8 @@ import { evaluateBattlePortraits } from "../ui/battle-portraits";
 import type { HudInputMode } from "../ui/hud-hints";
 import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "../ui/portraits";
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
+import { formatPeekPinsSummary, projectBattlePins } from "./battle-loadout";
+export type { BattleLoadoutPin } from "./battle-loadout";
 
 type PortraitFn = (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
 
@@ -133,8 +133,7 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
       ? localizeBattleActorPrompt(battle.message, battle.activeActor?.name)
       : battle.message;
     const displayRevealed = battle.revealed >= battle.message.length
-      ? displayMessage.length
-      : Math.min(battle.revealed, displayMessage.length);
+      ? displayMessage.length : Math.min(battle.revealed, displayMessage.length);
     const skillTray = inCommand ? (battle.skillTray ?? null) : null;
     const activeCmd =
       inCommand && !raw.treatMenu && battle.treatTray === null && !raw.skillMenu &&
@@ -142,15 +141,14 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
         ? (battle.commands[battle.selected] ?? null) : null;
     const selectedSkill = skillTray === null ? null : (skillTray.items[skillTray.selected] ?? null);
     const feelingId = selectedSkill?.feeling ?? activeCmd?.feeling ?? null;
-    const feelingLabel =
-      feelingId !== null ? (world.battle.feelings[feelingId]?.label ?? null) : null;
+    const feelingLabel = feelingId === null
+      ? null : (world.battle.feelings[feelingId]?.label ?? null);
     const commandSubtitle = selectedSkill !== null
       ? skillTrayPreview(selectedSkill, feelingLabel)
       : activeCmd !== null && !battle.message.startsWith("Fae plays her flute!") &&
           !battle.message.startsWith("Fae twirls her rainbow lasso")
         ? battleCommandPreview(
-            activeCmd, battle.critterName, feelingLabel, (battle.foes?.length ?? 1) > 1,
-          )
+            activeCmd, battle.critterName, feelingLabel, (battle.foes?.length ?? 1) > 1)
         : null;
     return {
       speaker: null, text: displayMessage, subtitle: commandSubtitle, revealed: displayRevealed,
@@ -239,6 +237,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     multiFoes?.find((f) => !f.soothed) ?? multiFoes?.[0];
   const peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent;
   const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
+  const equippedPins = projectBattlePins(world, state);
   return {
     visible: showBattleHud, energy: battle?.energy ?? 0, energyMax: battle?.energyMax ?? 0,
     magic: battle?.magic, magicMax: battle?.magicMax, level: levelForXp(world.levels, state.xp),
@@ -250,7 +249,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     lassoAssist: hideActions ? null : (battle?.lassoAssist ?? null),
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
     statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
-    ambush: battle?.ambush ?? null, portraits,
+    ambush: battle?.ambush ?? null, portraits, equippedPins,
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
     popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
     peek: peekOpen ? battlePeekData(world, state, {
@@ -258,11 +257,11 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
       intentDetail: peekIntent?.detail ?? null, phase2Title: bossPhase2?.phaseTitle ?? null,
       phase2Rhythm: bossPhase2?.rhythmLabel ?? null, critterStatuses,
       gentleTiming: params.gentleTiming ?? getGentleTiming(),
+      pinsNote: formatPeekPinsSummary(equippedPins),
     }) : null,
     ...(multiFoes === undefined ? {} : { foes: multiFoes }),
     bossPhase2: bossPhase2 === null ? null : {
       bossId: bossPhase2.bossId, bossName: bossPhase2.bossName, phaseTitle: bossPhase2.phaseTitle,
       signatureLine: bossPhase2.signatureLine, accentHex: bossPhase2.accentHex,
-      rhythmLabel: bossPhase2.rhythmLabel },
-    bossIntent };
+      rhythmLabel: bossPhase2.rhythmLabel }, bossIntent };
 }

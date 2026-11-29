@@ -1,0 +1,61 @@
+import "./battle-loadout-strip.css";
+import type { BattleLoadoutPin } from "../shell/battle-loadout";
+import { element, setAttribute } from "./dom";
+
+export const MAX_BATTLE_HUD_PINS = 4;
+
+/**
+ * Renders Fae's equipped Backpack Charm Pins as compact die-cut pastel badges on the
+ * live Battle HUD. Strictly hidden whenever 0 pins are equipped so empty-build visuals
+ * remain 100% pixel-identical, with signature caching for zero-churn 60fps ticks.
+ */
+export function createBattlePinsStrip(hud: HTMLElement): {
+  root: HTMLDivElement;
+  render: (pins: readonly BattleLoadoutPin[] | undefined) => void;
+} {
+  const root = element("div", "battle-pins-strip");
+  setAttribute(root, "role", "list");
+  setAttribute(root, "aria-label", "Active Charm Pins");
+  root.hidden = true;
+  hud.append(root);
+
+  let lastSig = "";
+
+  return {
+    root,
+    render: (pins) => {
+      if (pins === undefined || pins.length === 0) {
+        root.hidden = true;
+        if (lastSig !== "") {
+          lastSig = "";
+          root.replaceChildren();
+        }
+        return;
+      }
+      const shown = pins.slice(0, MAX_BATTLE_HUD_PINS);
+      const sig = shown
+        .map((pin) => `${pin.id}|${pin.name}|${pin.icon}|${pin.color}|${pin.summary}`)
+        .join(";");
+      root.hidden = false;
+      if (sig === lastSig) return;
+      lastSig = sig;
+      const nodes = shown.map((pin) => {
+        const pill = element("span", "battle-pin-pill");
+        setAttribute(pill, "role", "listitem");
+        setAttribute(pill, "data-pin", pin.id);
+        const detail = `${pin.name}: ${pin.summary}`;
+        setAttribute(pill, "title", detail);
+        setAttribute(pill, "aria-label", detail);
+        pill.style.borderLeftColor = pin.color;
+        const icon = element("span", "battle-pin-icon");
+        setAttribute(icon, "aria-hidden", "true");
+        icon.textContent = pin.icon;
+        const name = element("span", "battle-pin-name");
+        name.textContent = pin.name;
+        pill.append(icon, name);
+        return pill;
+      });
+      root.replaceChildren(...nodes);
+    },
+  };
+}

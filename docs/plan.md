@@ -15130,5 +15130,38 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-424.test.ts` and `tests/e2e/milestone-424.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: full `just check` (`503/503` unit files / `3,079/3,079` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `163.34 kB`, max app chunk `core-engine` `409.81 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `76` CSS files guarded), 12/12 Chromium & WebKit (`milestone-424`, `422`, `391`, `379`), and 3/3 Chromium (`dialogue`, `0` snapshot diffs).
 
+## Milestone 425: Live Active Charm Pins Battle HUD Strip & Battle Field Guide Peek `PINS` Row (`src/shell/battle-loadout.ts`, `src/ui/battle-loadout-strip.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Surfaces Fae's equipped Backpack Charm Pins directly on the live Battle HUD
+  as a crisp 2×2 pastel pill strip tucked cleanly beneath top-left `FAE LV 1`
+  (auto-shifting cleanly beneath `.battle-actions-left` status pills on desktop
+  and tucking beside `FAE LV 1` on `874×402` phone) AND lists all active pins
+  in a warm butter-gold `PINS` row directly beneath `ODDS` inside **Battle Field
+  Guide Peek (`F`)** — strictly hidden (`hidden = true`) when `0` pins are
+  equipped so all 99/99 `ui-gallery` & legacy battle baselines remain 100%
+  pixel-identical — with zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/render/`, `src/ui/battle.css`, `src/ui/journal*`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Pure Loadout Projector & Die-Cut Strip (`src/shell/battle-loadout.ts` `62 <
+  75`, `src/shell/battle-view-model.ts` `267 < 270`,
+  `src/ui/battle-loadout-strip.ts` `61 < 95`, `src/ui/battle-loadout-strip.css`
+  `77 < 85`, `src/ui/battle.ts` `361`, `src/ui/battle-peek.ts` `278`,
+  `src/ui/battle-foes.ts` `432`):
+  - Exported `BATTLE_PIN_ICONS` (all 14 pins), `projectBattlePins`,
+    `formatPeekPinsSummary`, and `createBattlePinsStrip` (routed cleanly into
+    `ui-overlays`, zero cycles, 0-churn signature caching, `role="list"` /
+    `role="listitem"` ARIA 1.2, 100% zero-sticky-hover, `#6b9e56`
+    `:focus-visible`, dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Evidence: `tests/unit/milestone-425.test.ts`,
+  `tests/e2e/milestone-425.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m423-battle-pins-hud-1280.jpg` and
+  `m423-battle-pins-hud-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**502/502 unit files / 3,075 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `163.82 kB`, max
+  non-vendor `409.82 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 15/15 Chromium & WebKit Battle
+  e2e, and 103/103 Chromium `e6-badges-statuses` + `battle-scene` +
+  `ui-gallery` tests.
+
 
 

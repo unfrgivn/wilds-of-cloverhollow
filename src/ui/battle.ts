@@ -1,17 +1,13 @@
 import "./battle.css";
 import { element, setAttribute, setText, svgElement } from "./dom";
 import type {
-  BattleAmbush,
-  BattleMemberVitalsView,
-  BattleTalk,
-  FirstStrikeTool,
-  FluteAssistKind,
+  BattleAmbush, BattleMemberVitalsView, BattleTalk, FirstStrikeTool, FluteAssistKind,
 } from "../core";
+import type { BattleLoadoutPin } from "../shell/battle-loadout";
 import type { DialogueView } from "./sticker";
+import { createBattlePinsStrip } from "./battle-loadout-strip";
 import {
-  battleLassoIcon,
-  createBattleEnergyMeter,
-  createBattlePortraitStrip,
+  battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip,
 } from "./battle-meters";
 import type { BattlePortraitItem } from "./battle-portraits";
 import {
@@ -105,6 +101,7 @@ export type BattleHudView = {
   foes?: readonly BattleFoePlateItem[];
   bossPhase2?: BossPhase2BannerView;
   bossIntent?: BattleIntentItem | null;
+  equippedPins?: readonly BattleLoadoutPin[];
 };
 
 function clamp01(value: number): number {
@@ -252,6 +249,7 @@ export function createBattleHud(root: HTMLElement): {
   });
   hud.append(energy, portraits, actionsLeft, calm);
   const foeHud = createFoeFormationHud(hud);
+  const pinsStrip = createBattlePinsStrip(hud);
   const phase2Banner = createPhase2Banner(hud);
   const bossIntentBadge = createBossIntentSticker(calm);
   const critterStatuses = createStatusPills(hud, "critter");
@@ -355,6 +353,7 @@ export function createBattleHud(root: HTMLElement): {
         }
       }
       const peek = view.visible && view.peekOpen === true ? (view.peek ?? null) : null;
+      pinsStrip.render(view.visible ? view.equippedPins : undefined);
       peekCard.render(peek, view.visible);
       popups.sync(view.popupSnapshot ?? null, view.ambush);
     },

@@ -260,6 +260,15 @@ export function createBattlePeekCard(root: HTMLElement): {
   peekOddsBody.append(peekOddsText);
   peekOddsRow.append(peekOddsLabel, peekOddsBody);
 
+  const peekPinsRow = element("div", "battle-peek-row is-pins");
+  peekPinsRow.hidden = true;
+  const peekPinsLabel = element("span", "battle-peek-label");
+  peekPinsLabel.textContent = "PINS";
+  const peekPinsBody = element("div", "battle-peek-body");
+  const peekPinsText = element("span", "battle-peek-pins-text");
+  peekPinsBody.append(peekPinsText);
+  peekPinsRow.append(peekPinsLabel, peekPinsBody);
+
   const peekFeelingsRow = element("div", "battle-peek-row");
   const peekFeelingsLabel = element("span", "battle-peek-label");
   peekFeelingsLabel.textContent = "Feelings";
@@ -279,6 +288,7 @@ export function createBattlePeekCard(root: HTMLElement): {
     peekIntentRow,
     peekStatusRow,
     peekOddsRow,
+    peekPinsRow,
     peekFeelingsRow,
     peekTreatsRow,
     peekTip,
@@ -322,6 +332,7 @@ export function createBattlePeekCard(root: HTMLElement): {
       const intentNote = peek.intentNote ?? null;
       const statusNote = peek.statusNote ?? null;
       const oddsNote = peek.oddsNote ?? null;
+      const pinsNote = peek.pinsNote ?? null;
       const phase2Note = peek.phase2Note ?? null;
       const pager = peek.formationPager ?? null;
       const sig = [
@@ -339,6 +350,7 @@ export function createBattlePeekCard(root: HTMLElement): {
         intentNote ?? "",
         statusNote ?? "",
         oddsNote ?? "",
+        pinsNote ?? "",
         phase2Note ?? "",
         pager === null ? "" : `${pager.index}/${pager.total}`,
       ].join("|");
@@ -374,6 +386,22 @@ export function createBattlePeekCard(root: HTMLElement): {
       if (statusNote !== null) setText(peekStatusText, statusNote);
       peekOddsRow.hidden = oddsNote === null;
       if (oddsNote !== null) setText(peekOddsText, oddsNote);
+      peekPinsRow.hidden = pinsNote === null;
+      if (pinsNote !== null) {
+        const parts = pinsNote.split(" · ");
+        const nodes: HTMLSpanElement[] = [];
+        parts.forEach((part, index) => {
+          if (index > 0) {
+            const sep = element("span", "battle-peek-pin-sep");
+            sep.textContent = " · ";
+            nodes.push(sep);
+          }
+          const item = element("span", "battle-peek-pin-item");
+          item.textContent = part;
+          nodes.push(item);
+        });
+        peekPinsText.replaceChildren(...nodes);
+      }
       if (peek.knownFeelings !== null && peek.knownFeelings.length > 0) {
         const pills = peek.knownFeelings.map((feelingLabel) => {
           const pill = element("span", "battle-peek-feeling");

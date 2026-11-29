@@ -1,0 +1,77 @@
+/* Active Charm Pins Battle HUD strip & Battle Peek PINS row (Milestone 423). */
+.battle-pins-strip[hidden],
+.battle-peek-row.is-pins[hidden] { display: none; }
+.battle-pins-strip {
+  position: absolute; top: calc(108px + var(--safe-top)); left: calc(20px + var(--safe-left));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; max-width: 248px;
+  pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.battle-hud:has(.battle-actions-left:not([hidden])) .battle-pins-strip {
+  top: calc(158px + var(--safe-top));
+}
+.battle-pin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 7px 0 5px;
+  border: 1.5px solid var(--sticker-ink);
+  border-left-width: 5px;
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: 0 0 0 2px var(--sticker-rim), 0 3px 0 #47321f22;
+  color: var(--sticker-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 120ms ease-out;
+}
+.battle-pin-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.battle-pin-icon, .battle-pin-name { line-height: 1; }
+.battle-pin-icon { font-size: 10.5px; filter: drop-shadow(0 0 0.7px #47321f88); }
+.battle-peek-row.is-pins .battle-peek-label { color: #7c5616; }
+.battle-peek-pins-text {
+  padding: 3px 8px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff6cf 0%, #fde8a6 100%);
+  color: var(--sticker-ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.34;
+}
+.battle-peek-pin-item { white-space: nowrap; }
+@media (max-width: 999px), (max-height: 500px) {
+  .battle-peek-pins-text { padding: 1.5px 6px; font-size: 9.5px; line-height: 1.2; }
+  .battle-peek-card:has(.battle-peek-row.is-pins:not([hidden])) {
+    top: max(96px, calc(var(--safe-top) + 96px)); gap: 2px; padding: 4px 8px;
+  }
+  .battle-peek-card:has(.battle-peek-row.is-pins:not([hidden])) .battle-peek-tip {
+    padding: 3px 7px; font-size: 10px; line-height: 1.15;
+  }
+}
+@media (max-height: 500px) and (min-width: 780px) {
+  .battle-pins-strip,
+  .battle-hud:has(.battle-actions-left:not([hidden])) .battle-pins-strip {
+    top: calc(18px + var(--safe-top));
+    left: calc(238px + var(--safe-left));
+    max-width: min(270px, calc(100vw - 590px - var(--safe-left) - var(--safe-right)));
+    gap: 3px 4px;
+  }
+  .battle-pin-pill { height: 20px; padding: 0 6px 0 4px; font-size: 9.5px; }
+}
+@media (max-height: 500px) and (max-width: 779px) {
+  .battle-pins-strip { top: calc(104px + var(--safe-top)); max-width: 215px; gap: 3px 4px; }
+  .battle-hud:has(.battle-actions-left:not([hidden])) .battle-pins-strip {
+    top: calc(152px + var(--safe-top));
+  }
+  .battle-pin-pill { height: 19px; padding: 0 5px 0 4px; font-size: 9.5px; }
+}
+@media (hover: hover) and (pointer: fine) { .battle-pin-pill:hover { transform: translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) {
+  .battle-pin-pill { transition: none; } .battle-pin-pill:hover { transform: none; }
+}
+:root[data-reduced-motion="on"] .battle-pin-pill { transition: none; }
+:root[data-reduced-motion="on"] .battle-pin-pill:hover { transform: none; }

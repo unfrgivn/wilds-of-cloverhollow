@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 424 + Phase D + PR #80/#81 Complete: 100% Repeat-Safe Enter/Space Activation Across All 14 Journal Modals & Field Treasures Hub via Shared isModalActivateKey, Soundtrack Album nowEnhancer.jumpBtn Toolbar Parity & Repeat-Safe S/F/P, Zero-Cycle journal-nav-keys.ts & sticker-prompts.ts Headroom Splits, 100% 76-of-76 Interactive CSS WCAG 2.4.7 :focus-visible Closure, Title Screen Confirm Backspace & Digit1-3 Quick-Pick + Historic 100% Global <=440-Line src/ Gate, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Live BPM/Meter Studio Readout & Quick ♪ Room Record Jump Chip (R), Room Decor Picker Digit1-5 Section Jump & PageUp/PageDown Scroll, Fullscreen Valley Map JRPG Craft Polish, Dream Memory Shrine 1-Key Star Challenge Presets & Fullscreen Map KeyI Inspector Toggle, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 425 + Phase D + PR #80/#81 Complete: Live Active Charm Pins Battle HUD Strip & Battle Field Guide Peek PINS Row, 100% Repeat-Safe Journal Enter/Space Activation, 100% 76-of-76 CSS :focus-visible Closure & Global <=440-Line src/ Gate, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer & Quick ♪ Room Record Jump Chip, Room Decor Picker Digit1-5 Section Jump, Fullscreen Valley Map JRPG Craft Polish, Dream Memory Shrine 1-Key Star Challenge Presets, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6653,7 +6653,20 @@ trunks keep its two exits.
   completed in Milestone 313 across all 11 `CHECK_STYLE_LABELS`
   and `BOSS_PHASE2_TIPS` in `src/core/bestiary.ts` plus every `peekTip` branch
   in `src/ui/battle-peek.ts`, preserving live Keyboard `"confirm"` -> Gamepad
-  `"A"` adaptation and all 11 burst-style badge labels),
+  `"A"` adaptation and all 11 burst-style badge labels), optional active
+  Backpack Charm Pins row (Milestone 423: `.battle-peek-row.is-pins` /
+  `.battle-peek-pins-text`, warm butter-gold `PINS` tag directly beneath `ODDS`,
+  fed from pure zero-DOM `projectBattlePins` & `formatPeekPinsSummary` in
+  `src/shell/battle-loadout.ts` via `src/shell/battle-view-model.ts`, rendering
+  each pin as an indivisible `white-space: nowrap` `.battle-peek-pin-item` and
+  strictly `hidden` whenever `0` pins are equipped; paired with the live top-left
+  `.battle-pins-strip` / `.battle-pin-pill` die-cut HUD strip in
+  `src/ui/battle-loadout-strip.{ts,css}` & `src/ui/battle.ts`, `role="list"` /
+  `role="listitem"`, up to 4 pins with colored left accent stripes, signature
+  cached for zero 60fps churn, shifting cleanly below `.battle-actions-left` on
+  desktop and tucking beside `.battle-energy` on `874×402` phone touch, and
+  strictly `hidden` whenever `0` pins are equipped so all empty-build battle
+  baselines remain 100% pixel-identical),
   known feelings
   (revealed after calming once or carrying the lantern, else a gentle hint),
   discovered favourite treats (revealed only after calming once so undiscovered

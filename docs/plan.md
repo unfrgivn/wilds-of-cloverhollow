@@ -13157,6 +13157,39 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-352.test.ts` (dynamic all-playable-areas cohesion gate across all 54 playable areas, indoor/golden-hour/twilight lighting verification, curated exit labels & coastal/mountain biomes, and hot-springs/cavern-heart shoreline footstep ripple checks) and `tests/e2e/milestone-352.spec.ts` (`@smoke` Chromium + WebKit live gameplay real-key traversal across expansion areas).
 - Gates: full `just check` (all unit files across 54 playable areas, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `59` CSS files guarded), and Chromium & WebKit e2e (`milestone-352`, `milestone-351`, `exit-markers`, `cavern`, `plaza`).
 
+## Milestone 353: Room Decor Picker "Room Keepsakes & Music" Ambiance Studio (`src/ui/decor-picker-ambiance.{ts,css}`) — Live Wall Memory Postcard Pinning & Home Record Player Turntable Controls **Status:** ✅ Completed (2026-11-29)
+- Unifies Fae's Bedroom & Living Clubhouse personalization inside the Room Decor
+  Picker by adding a balanced 2-column **Room Keepsakes & Music** studio for
+  live Wall Memory Postcard pinning (`listPostcards` / `setPinnedPostcardId`)
+  and Room Record Player turntable spinning (`getFavoriteTracks` -> `♥ Favorites`
+  playlist or curated 8-track vinyl list with real `scoreLinerNote` BPM &
+  chamber ensemble notes) — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform`, `src/render`, `src/shell`, `src/ui/decor-picker-sections.ts`,
+  `src/ui/decor-picker.css`, or `content/` edits, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Ambiance Studio module (`src/ui/decor-picker-ambiance.ts` `209 < 210`,
+  `src/ui/decor-picker-ambiance.css` `136 < 160`, `src/ui/decor-picker.ts`
+  `365 < 380`):
+  - Exported pure `CURATED_ROOM_RECORDS`, `decorRecordPlaylist`,
+    `stepPinnedPostcardId`, `decorAmbianceSignature`, and `buildAmbianceSection`,
+    wired into `decor-picker.ts` with `data-decor-ambiance` focus identity and
+    polite live announcements (leaving `decor-picker-sections.ts` untouched at
+    `353 < 370` lines).
+  - Enforced 100% `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
+    `#6b9e56` `:focus-visible`, WCAG 1.1.1 empty `alt=""` thumbnails, dual
+    Reduced Motion equalizer flattening, `-webkit-touch-callout: none`, and
+    `:root[data-touch="on"] min-height: 44px` touch targets across all 6 controls.
+- Evidence: `tests/unit/milestone-353.test.ts`,
+  `tests/e2e/milestone-353.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m352-decor-ambiance-1280.jpg` and
+  `m352-decor-ambiance-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**431/431 unit files / 2,835 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `158.79 kB`, max
+  non-vendor `388.94 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `60` CSS files guarded), and
+  11/11 Chromium & WebKit `milestone-353`/`235`/`240`/`279`/`e9b-decor-economy`
+  e2e tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -17,6 +17,7 @@ import {
   el,
   type DecorSectionContext,
 } from "./decor-picker-sections";
+import { buildAmbianceSection, decorAmbianceSignature } from "./decor-picker-ambiance";
 
 export type DecorPickerRoom = "clubhouse" | "bedroom";
 
@@ -66,6 +67,7 @@ function renderSignature(world: World, state: State, room: DecorPickerRoom): str
     decor?.visitorOffset ?? 0,
     visitor?.id ?? "none",
     eligible.length,
+    decorAmbianceSignature(),
   ].join("|");
 }
 
@@ -144,6 +146,7 @@ export function createDecorPicker(
     if (d.shelfReset !== undefined) return "[data-shelf-reset]";
     if (d.shelfPrize !== undefined) return `[data-shelf-prize="${d.shelfPrize}"]`;
     if (d.cycleVisitor !== undefined) return "[data-cycle-visitor]";
+    if (d.decorAmbiance !== undefined) return `[data-decor-ambiance="${d.decorAmbiance}"]`;
     return null;
   };
 
@@ -214,11 +217,17 @@ export function createDecorPicker(
     const swatches = buildSwatchesSection(sectionCtx, state);
     const pedestals = buildPedestalsSection(sectionCtx, state);
     const shelf = buildShelfSection(sectionCtx, state);
+    const ambiance = buildAmbianceSection((cue, note) => {
+      lastRenderedKey = "";
+      deps.onFeedback?.(cue);
+      announce(note);
+      render(true);
+    });
     const visitors = buildVisitorsSection(sectionCtx, state, activeRoom);
     if (activeRoom === "bedroom") {
-      body.append(shelf, pedestals, swatches);
+      body.append(shelf, pedestals, swatches, ambiance);
     } else {
-      body.append(swatches, pedestals, shelf);
+      body.append(swatches, pedestals, shelf, ambiance);
     }
     if (visitors !== null) body.append(visitors);
 

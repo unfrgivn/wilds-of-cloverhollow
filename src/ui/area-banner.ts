@@ -1,8 +1,14 @@
 import "./area-banner.css";
 import type { World } from "../core";
 import { HOME_RECORD_AREAS, trackTitles, type JukeboxTrack } from "../core/music";
-import { weatherBiomeForArea, weatherLabel, type CozyWeatherKind } from "../core/weather";
-import { element, setStyle, setText, svgElement } from "./dom";
+import {
+  weatherBiomeForArea,
+  weatherLabel,
+  type CozyWeatherKind,
+  type WeatherBiome,
+} from "../core/weather";
+import { areaBannerThemeKey, type AreaBannerTag } from "./area-banner-theme";
+import { element, setAttribute, setStyle, setText, svgElement } from "./dom";
 
 export type AreaBannerContext = {
   weather?: CozyWeatherKind;
@@ -20,6 +26,8 @@ export type AreaBannerView = {
   region: string | null;
   progress: number;
   qaOffset?: boolean;
+  biome?: WeatherBiome;
+  tags?: readonly AreaBannerTag[];
 };
 
 export type AreaBannerEnvelope = {
@@ -124,7 +132,13 @@ export function createAreaBanner(root: HTMLElement): {
   const rightTitleSprig = makeSprig("right");
   titleRow.append(leftTitleSprig, titleNode, rightTitleSprig);
 
+  const tagsRow = element("div", "area-banner-tags", banner);
+  setAttribute(tagsRow, "role", "list");
+  setAttribute(tagsRow, "aria-label", "Area features");
+  tagsRow.hidden = true;
+
   let lastKey = "";
+  let lastTagsKey = "";
   let bannerFlagOpen = false;
 
   return {
@@ -132,8 +146,9 @@ export function createAreaBanner(root: HTMLElement): {
       const qaOffset = view.qaOffset === true;
       const quantized = Math.round(Math.max(0, Math.min(1, view.progress)) * 1000);
       const shown = view.visible && view.title !== "" && quantized > 0 && quantized < 1000;
+      const themeKey = areaBannerThemeKey(view.biome, view.tags);
       const key = shown
-        ? `1|${view.title}|${view.region ?? ""}|${quantized}|${qaOffset ? 1 : 0}`
+        ? `1|${view.title}|${view.region ?? ""}|${themeKey}|${quantized}|${qaOffset ? 1 : 0}`
         : "0";
       if (key === lastKey) return;
       lastKey = key;
@@ -156,6 +171,25 @@ export function createAreaBanner(root: HTMLElement): {
       if (hasRegion) setText(regionNode, view.region ?? "");
       setText(titleNode, view.title);
       banner.classList.toggle("has-qa-offset", qaOffset);
+      if (view.biome !== undefined) setAttribute(banner, "data-biome", view.biome);
+      else if (banner.hasAttribute("data-biome")) banner.removeAttribute("data-biome");
+
+      if (themeKey !== lastTagsKey) {
+        lastTagsKey = themeKey;
+        const tags = view.tags ?? [];
+        tagsRow.hidden = tags.length === 0;
+        tagsRow.replaceChildren();
+        for (const tag of tags) {
+          const chip = element(
+            "span",
+            tag.done === true ? "area-banner-tag is-done" : "area-banner-tag",
+            tagsRow,
+          );
+          setAttribute(chip, "role", "listitem");
+          setAttribute(chip, "data-tag-kind", tag.kind);
+          setText(chip, tag.label);
+        }
+      }
 
       const envelope = areaBannerEnvelope(view.progress);
       setStyle(banner, "opacity", envelope.opacity.toFixed(3));

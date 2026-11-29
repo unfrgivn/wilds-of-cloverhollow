@@ -1,0 +1,91 @@
+/* Biome-themed pastel palettes & landmark micro-chips for Area Arrival Banners (Milestone 431). */
+.area-banner-tags[hidden] { display: none; }
+
+.area-banner[data-biome="town"] {
+  --area-biome-accent: #6b9e56; --area-biome-soft: #f5fbf2;
+  --area-biome-tint: #ebf7e6; --area-biome-star: #f2c652;
+}
+.area-banner[data-biome="coast"] {
+  --area-biome-accent: #49a8c9; --area-biome-soft: #f2fafd;
+  --area-biome-tint: #e2f5fb; --area-biome-star: #ffd46b;
+}
+.area-banner[data-biome="alpine"] {
+  --area-biome-accent: #6c9ed4; --area-biome-soft: #f3f8fd;
+  --area-biome-tint: #e6f0fb; --area-biome-star: #a8d8ff;
+}
+.area-banner[data-biome="woods"] {
+  --area-biome-accent: #4f9460; --area-biome-soft: #f2faf4;
+  --area-biome-tint: #e3f4e7; --area-biome-star: #d9d25c;
+}
+.area-banner[data-biome="enchanted"] {
+  --area-biome-accent: #9b78d6; --area-biome-soft: #f8f5fe;
+  --area-biome-tint: #efe8fb; --area-biome-star: #f5c96e;
+}
+.area-banner[data-biome="indoor"] {
+  --area-biome-accent: #d49452; --area-biome-soft: #fdf7ec;
+  --area-biome-tint: #f9edd9; --area-biome-star: #f2c652;
+}
+
+.area-banner[data-biome] {
+  background-color: var(--sticker-paper);
+  background-image: linear-gradient(180deg, var(--area-biome-soft) 0%, var(--area-biome-tint) 100%);
+  box-shadow:
+    var(--sticker-shadow),
+    inset 0 0 0 2px color-mix(in srgb, var(--area-biome-accent) 44%, var(--sticker-border)),
+    inset 0 -3px 0 color-mix(in srgb, var(--area-biome-accent) 30%, transparent);
+}
+.area-banner[data-biome]::after {
+  border-color: color-mix(in srgb, var(--area-biome-accent) 56%, var(--sticker-ink));
+  opacity: 0.42;
+}
+.area-banner[data-biome] .area-banner-sprig-leaf { fill: var(--area-biome-accent); }
+.area-banner[data-biome] .area-banner-sprig-star { fill: var(--area-biome-star); }
+
+.area-banner:focus-visible,
+.area-banner-tag:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.area-banner-tags {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-top: 2px;
+  -webkit-touch-callout: none;
+}
+.area-banner-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1.5px solid color-mix(in srgb, var(--area-biome-accent, #6b9e56) 55%, var(--sticker-ink));
+  border-radius: 999px;
+  background-color: #fffdf7;
+  box-shadow: 0 1px 0 #47321f22;
+  color: var(--sticker-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.area-banner-tag[data-tag-kind="rest"] { background-color: #fff8ea; border-color: #c79a5b; }
+.area-banner-tag[data-tag-kind="bus"] { background-color: #eef8fc; border-color: #5ea6c4; }
+.area-banner-tag[data-tag-kind="puzzles"] { background-color: #f4effc; border-color: #9678c9; }
+.area-banner-tag.is-done {
+  background-color: #eaf7e2;
+  border-color: #6b9e56;
+  box-shadow: inset 0 0 0 1px #f2c652aa, 0 1px 0 #47321f22;
+}
+
+@media (max-height: 500px) {
+  .area-banner[data-biome] { padding: 5px 15px 6px; gap: 1px; }
+  .area-banner-tags { gap: 4px; margin-top: 1px; }
+  .area-banner-tag { font-size: 8.5px; padding: 0.5px 5px; line-height: 1.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .area-banner[data-biome], .area-banner-tag { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .area-banner[data-biome],
+:root[data-reduced-motion="on"] .area-banner-tag { animation: none; transition: none; }

@@ -27,9 +27,13 @@ describe(
   () => {
     it("enforces stopPropagation() and repeat-guard parity across 100% of role=button controls",
       () => {
+        const modGuard =
+          String.raw`\s*if\s*\(event\.ctrlKey \|\| event\.metaKey \|\| event\.altKey\)\s*return;`;
+
         const battleSrc = readFileSync("src/ui/battle.ts", "utf8");
         expect(battleSrc).toMatch(rx(
           String.raw`calm\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{`,
+          modGuard,
           String.raw`\s*if\s*\(!peekable \|\| event\.repeat\)\s*return;`,
           String.raw`\s*if\s*\(event\.key === "Enter" \|\| event\.key === " "\)\s*\{`,
           String.raw`\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);`,
@@ -39,6 +43,7 @@ describe(
         const shelvesSrc = readFileSync("src/ui/journal-shelves.ts", "utf8");
         expect(shelvesSrc).toMatch(rx(
           String.raw`root\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{`,
+          modGuard,
           String.raw`\s*if\s*\(!event\.repeat && `,
           String.raw`\(event\.key === "Enter" \|\| event\.key === " "\)\)\s*\{`,
           String.raw`\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*onInspect\(\);`,
@@ -47,6 +52,7 @@ describe(
         const mapSrc = readFileSync("src/ui/journal-map.ts", "utf8");
         expect(mapSrc).toMatch(rx(
           String.raw`item\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{`,
+          modGuard,
           String.raw`\s*if\s*\(!event\.repeat && `,
           String.raw`\(event\.key === "Enter" \|\| event\.key === " "\)\)\s*\{`,
           String.raw`\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);`,
@@ -56,6 +62,7 @@ describe(
         const hintsSrc = readFileSync("src/ui/hud-hints.ts", "utf8");
         expect(hintsSrc).toMatch(rx(
           String.raw`root\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{`,
+          modGuard,
           String.raw`\s*if\s*\(event\.repeat \|\| `,
           String.raw`\(event\.key !== "Enter" && event\.key !== " "\)\)\s*return;`,
           String.raw`\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);`,
@@ -64,6 +71,7 @@ describe(
         const creditsSrc = readFileSync("src/ui/credits.ts", "utf8");
         expect(creditsSrc).toMatch(rx(
           String.raw`postcardFigure\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{`,
+          modGuard,
           String.raw`\s*if\s*\(screen\.hidden \|\| event\.repeat\)\s*return;`,
           String.raw`\s*if\s*\(event\.key === "Enter" \|\| event\.key === " "\)\s*\{`,
           String.raw`\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);`,

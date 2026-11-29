@@ -170,9 +170,9 @@ export function createJournalOptionsPage(options: {
     if (jukeboxBrowsing) callbacks.onResetJukebox();
   });
   nowPlaying.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();
-      event.stopPropagation();
+      event.preventDefault(); event.stopPropagation();
       if (jukeboxBrowsing) callbacks.onResetJukebox();
     }
   });

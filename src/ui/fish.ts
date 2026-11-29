@@ -90,7 +90,8 @@ export function createFish(
     if (event.detail === 0 && !escape.hidden) onCancel();
   });
   escape.addEventListener("keydown", (event) => {
-    if ((event.key === "Enter" || event.key === " ") && !escape.hidden) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!event.repeat && (event.key === "Enter" || event.key === " ") && !escape.hidden) {
       event.preventDefault();
       event.stopPropagation();
       onCancel();

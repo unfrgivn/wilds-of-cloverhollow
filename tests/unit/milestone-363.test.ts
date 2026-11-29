@@ -33,9 +33,12 @@ describe(
         expect(fishSrc).toMatch(
           new RegExp(
             'escape\\.addEventListener\\("keydown",\\s*\\(event\\)\\s*=>\\s*\\{\\s*' +
-              'if\\s*\\(\\(event\\.key === "Enter" \\|\\| event\\.key === " "\\) && ' +
-              "!escape\\.hidden\\)\\s*\\{\\s*event\\.preventDefault\\(\\);\\s*" +
-              "event\\.stopPropagation\\(\\);\\s*onCancel\\(\\);\\s*\\}\\s*\\}\\);",
+              "if\\s*\\(event\\.ctrlKey \\|\\| event\\.metaKey \\|\\| event\\.altKey\\)\\s*" +
+              "return;\\s*" +
+              'if\\s*\\(!event\\.repeat && \\(event\\.key === "Enter" \\|\\| ' +
+              'event\\.key === " "\\) && !escape\\.hidden\\)\\s*\\{\\s*' +
+              "event\\.preventDefault\\(\\);\\s*event\\.stopPropagation\\(\\);\\s*" +
+              "onCancel\\(\\);\\s*\\}\\s*\\}\\);",
           ),
         );
 

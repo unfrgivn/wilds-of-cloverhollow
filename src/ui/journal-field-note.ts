@@ -163,10 +163,8 @@ export function createJournalFieldOverlays(options?: {
   };
   const peerHooks = (key: TreasuresPeer) => ({
     onBeforeOpen: () => clearPeers(key),
-    onClose: () => {
-      if (returnToTreasures[key] && treasures.isOpen()) treasures.setCovered(false);
-      returnToTreasures[key] = false;
-    },
+    onClose: () => { if (returnToTreasures[key] && treasures.isOpen()) treasures.setCovered(false);
+      returnToTreasures[key] = false; },
     onVisibilityChange: () => syncVisibility(),
   });
   const weatherAlmanac = createJournalWeatherAlmanac({ ...peerHooks("weather"),
@@ -174,18 +172,15 @@ export function createJournalFieldOverlays(options?: {
   const ribbonsShowcase = createJournalRibbonsShowcase(peerHooks("ribbons"));
   const heartsAlbum = createJournalHeartsAlbum(peerHooks("hearts"));
   const encoreCase = createJournalEncoreCase(peerHooks("encore"));
-  const jukeboxAlbum = createJournalJukeboxAlbum({
-    ...peerHooks("jukebox"), onSelectTrack: options?.onSelectTrack,
-    onResetTrack: options?.onResetTrack, onFilterChange: options?.onJukeboxFilter,
-  });
-  const postcardsAlbum = createJournalPostcardsAlbum({
-    ...peerHooks("postcards"), onAction: options?.onJukeboxFilter,
-    onStep: options?.onStep, onPinChange: options?.onPostcardPinChange,
-  });
-  const badgesShowcase = createJournalBadgesShowcase({
-    ...peerHooks("pins"), onToggleBadge: (id) => options?.onToggleBadge?.(id),
-    onBuyBadge: (id) => options?.onBuyBadge?.(id), onFilterChange: options?.onBadgesFilter,
-  });
+  const jukeboxAlbum = createJournalJukeboxAlbum({ ...peerHooks("jukebox"),
+    onSelectTrack: options?.onSelectTrack, onResetTrack: options?.onResetTrack,
+    onFilterChange: options?.onJukeboxFilter });
+  const postcardsAlbum = createJournalPostcardsAlbum({ ...peerHooks("postcards"),
+    onAction: options?.onJukeboxFilter, onStep: options?.onStep,
+    onPinChange: options?.onPostcardPinChange });
+  const badgesShowcase = createJournalBadgesShowcase({ ...peerHooks("pins"),
+    onToggleBadge: (id) => options?.onToggleBadge?.(id),
+    onBuyBadge: (id) => options?.onBuyBadge?.(id), onFilterChange: options?.onBadgesFilter });
   const chronicle = createJournalChronicle({ ...peerHooks("chronicle"),
     onTabChange: options?.onJukeboxFilter });
   const skillBook = createJournalSkillBook({ ...peerHooks("skills"), onStep: options?.onStep });
@@ -250,10 +245,8 @@ export function createJournalFieldOverlays(options?: {
     if (data.portraitImage !== null) applyAtlasCrop(fieldPortrait, data.portraitImage);
     if (data.portraitAriaLabel !== null)
       setAttribute(fieldPortrait, "aria-label", data.portraitAriaLabel);
-    if (data.charmId !== null) {
-      fieldCharm.replaceChildren(keepsakeIcon(data.charmId));
-      setAttribute(fieldCharm, "aria-label", data.name);
-    }
+    if (data.charmId !== null) { fieldCharm.replaceChildren(keepsakeIcon(data.charmId));
+      setAttribute(fieldCharm, "aria-label", data.name); }
     setText(fieldName, data.name); setText(fieldSub, data.subtitle);
     fieldOldFriend.hidden = !data.oldFriend;
     setText(fieldFoundRow.key, data.foundKey); setText(fieldLands, data.foundValue);

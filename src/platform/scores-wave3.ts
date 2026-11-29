@@ -1,6 +1,5 @@
-import {
-  arp, chord, padBars, phrase, pulseBars, waltzAccomp, type NoteEvent, type Score,
-} from "./scores-helpers";
+import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type NoteEvent, type Score }
+  from "./scores-helpers";
 
 function stepBass(
   bars: readonly (readonly [first: number, second: number])[],
@@ -100,30 +99,22 @@ const morningHomeScore: Score = {
       ],
     },
     {
-      voice: "piano",
-      gain: 0.36,
-      notes: halfChords(
-        [
-          [55, 59, 62], [52, 59, 64], [48, 55, 60], [50, 57, 62],
-          [55, 59, 66], [54, 59, 62], [52, 57, 60], [50, 57, 62],
-          [55, 60, 64], [57, 62, 66], [54, 59, 66], [55, 59, 64],
-          [52, 57, 60], [55, 60, 64], [57, 60, 66], [55, 59, 62],
-        ],
-        0.4,
-      ),
+      voice: "piano", gain: 0.36,
+      notes: halfChords([
+        [55, 59, 62], [52, 59, 64], [48, 55, 60], [50, 57, 62],
+        [55, 59, 66], [54, 59, 62], [52, 57, 60], [50, 57, 62],
+        [55, 60, 64], [57, 62, 66], [54, 59, 66], [55, 59, 64],
+        [52, 57, 60], [55, 60, 64], [57, 60, 66], [55, 59, 62],
+      ], 0.4),
     },
     {
-      voice: "bass",
-      gain: 0.44,
-      notes: stepBass(
-        [
-          [43, 50], [40, 47], [48, 43], [38, 45],
-          [43, 50], [47, 42], [45, 40], [38, 45],
-          [48, 43], [50, 45], [47, 42], [40, 47],
-          [45, 40], [48, 43], [38, 45], [43, 43],
-        ],
-        16, 8, 6, 6, 0.6, 0.5,
-      ),
+      voice: "bass", gain: 0.44,
+      notes: stepBass([
+        [43, 50], [40, 47], [48, 43], [38, 45],
+        [43, 50], [47, 42], [45, 40], [38, 45],
+        [48, 43], [50, 45], [47, 42], [40, 47],
+        [45, 40], [48, 43], [38, 45], [43, 43],
+      ], 16, 8, 6, 6, 0.6, 0.5),
     },
   ],
 };

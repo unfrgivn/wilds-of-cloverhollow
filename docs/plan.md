@@ -15311,5 +15311,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Banner e2e, and 109/109 Chromium `immersion` + `vitals` +
   `ui-gallery` tests.
 
+## Milestone 434: Save Bookmarks Anti-Double-Confirm Hold-Repeat Absorption (`Enter`/`Space`/`KeyZ`/`KeyC`/`[`/`]`/`Digit1-3`) & `Shift` Guard (`save-bookmarks.ts`), Unified 80-CSS Full Accessibility Certification Gate, & Final 11 Tiny Trims Enforcing a Historic 100% Global `<= 425`-Line `src/` Architecture Gate Across All 524 Non-`types.ts` Modules (Track E19EC) **Status:** ✅ Completed (2026-11-29)
+- **Save Bookmarks Anti-Double-Confirm Hold-Repeat Absorption & `Shift` Guard (`src/ui/save-bookmarks.ts` `383 < 400` lines):**
+  - Absorbs `event.repeat` cleanly via `return stop()` on all 15 discrete action/jump keys (`Escape`, `Backspace`, `KeyX`, `KeyB`, `Enter`, `Space`, `KeyZ`, `BracketLeft`, `BracketRight`, `Digit1`, `Digit2`, `Digit3`, `Home`, `End`, `KeyC`), keeping smooth arrow-key holding on `ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight` while preventing accidental double-confirm inside `"Clear Bookmark?"`/`"Copy Bookmark"` prompts or multi-slot skips on held `[`/`]`.
+  - Guards `Digit1`–`Digit3` (slot jumps) and `KeyC` (Copy prompt) with `!event.shiftKey`, preserving `BracketLeft: "up"` and all prior Milestone 323/376/426 invariants.
+- **Unified 80-CSS Full Accessibility Certification Gate (`tests/unit/milestone-434.test.ts`):**
+  - Certifies all 80 `src/ui/*.css` stylesheets in one unified gate: 100% zero bare `:hover` outside `@media (hover: hover)`, 100% `-webkit-touch-callout: none`, 100% `:focus-visible` across every interactive stylesheet, and 100% dual `data-reduced-motion` + `prefers-reduced-motion` across every animated stylesheet.
+- **Final 11 Tiny Trims & Historic 100% Global `<= 425`-Line `src/` Architecture Gate:**
+  - Trims the final 11 non-`types.ts` files above 425 lines (`src/render/view.ts` `430 -> 421`, `src/platform/scores-town.ts` `430 -> 423`, `src/platform/scores-expansion.ts` `428 -> 422`, `src/main.ts` `428 -> 423`, `src/ui/journal.ts` `427 -> 421`, `src/ui/journal-field-note.ts` `427 -> 420`, `src/platform/scores-wave3.ts` `427 -> 418`, `src/platform/scores-village.ts` `427 -> 421`, `src/core/sim.ts` `427 -> 420`, `src/platform/scores-sanctuary.ts` `426 -> 417`, `src/platform/audio.ts` `426 -> 422`) with zero behavioral, visual, audio, musical, save, or replay-hash changes, bringing all 524 non-`types.ts` `.ts` modules in `src/` (including `src/main.ts`) to `<= 425` lines (new global maximum: `425`).
+- Evidence: `tests/unit/milestone-434.test.ts` and `tests/e2e/milestone-434.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-434`, `433`, `432`, `429`, `426`, `423`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `80` CSS files guarded), and Chromium & WebKit e2e (`milestone-434`, `433`, `426`, `423`, `390`, `plaza`, `title`, `0` snapshot diffs).
+
 
 

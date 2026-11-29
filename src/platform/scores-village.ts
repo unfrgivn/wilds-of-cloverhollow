@@ -59,8 +59,7 @@ const lodgeScore: Score = {
       ],
     },
     {
-      voice: "bass",
-      gain: 0.48,
+      voice: "bass", gain: 0.48,
       notes: [
         [0, 41, 6, 0.64], [8, 45, 3, 0.5],
         [12, 40, 6, 0.62], [20, 43, 3, 0.5],
@@ -81,8 +80,7 @@ const lodgeScore: Score = {
       ],
     },
     {
-      voice: "harp",
-      gain: 0.36,
+      voice: "harp", gain: 0.36,
       notes: [
         ...arp(40, [65, 69, 74], 2, 2.5, 0.44),
         ...arp(88, [65, 67, 72], 2, 2.5, 0.44),
@@ -97,8 +95,7 @@ const lodgeScore: Score = {
       ],
     },
     {
-      voice: "pad",
-      gain: 0.3,
+      voice: "pad", gain: 0.3,
       notes: padBars([
         [53, 60, 65], [52, 60, 64], [50, 57, 62], [46, 53, 62],
         [55, 58, 62], [48, 55, 64], [53, 60, 65], [48, 58, 62],
@@ -111,13 +108,10 @@ const lodgeScore: Score = {
 
 // 19. Clubhouse: "Our Secret Treehouse" — 108 BPM, 4/4 C major playful bounce (16 bars)
 const clubhouseScore: Score = {
-  bpm: 108,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 108, stepsPerBar: 16, bars: 16,
   tracks: [
     {
-      voice: "marimba",
-      gain: 0.6,
+      voice: "marimba", gain: 0.6,
       notes: [
         // Bouncy wooden treehouse accompaniment & playful fills (bars 0-7)
         ...chord(0, [60, 64, 69], 3, 0.56), [6, 67, 2, 0.5],

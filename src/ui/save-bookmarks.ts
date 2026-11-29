@@ -332,6 +332,15 @@ export function createSaveBookmarks(
       if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB"].includes(event.code)) {
         return stop();
       }
+      if (
+        event.repeat &&
+        [
+          "Enter", "Space", "KeyZ", "BracketLeft", "BracketRight",
+          "Digit1", "Digit2", "Digit3", "Home", "End", "KeyC",
+        ].includes(event.code)
+      ) {
+        return stop();
+      }
       const navMap: Record<string, NavAction> = {
         Escape: "cancel", KeyX: "cancel", KeyB: "cancel", Backspace: "cancel", ArrowUp: "up",
         ArrowDown: "down", BracketLeft: "up", BracketRight: "down", ArrowLeft: "left",
@@ -342,14 +351,16 @@ export function createSaveBookmarks(
       const slotMap: Record<string, SlotIndex> = {
         Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3,
       };
-      const nextSlot = prompt === null ? slotMap[event.code] : undefined;
+      const nextSlot = prompt === null && !event.shiftKey ? slotMap[event.code] : undefined;
       if (nextSlot !== undefined) {
         const changed = nextSlot !== selectedSlot;
         selectedSlot = nextSlot; syncSelected(); focusNode(cardPrimaryButton(selectedSlot));
         if (changed) { callbacks.onFeedback?.("select"); callbacks.onNavigate?.(); }
         return stop();
       }
-      if (prompt === null && event.code === "KeyC") return openCopyForSelected() ? stop() : false;
+      if (prompt === null && !event.shiftKey && event.code === "KeyC") {
+        return openCopyForSelected() ? stop() : false;
+      }
       return false;
     },
     stepGamepad: (frame, prev, bumperStep = 0) => {

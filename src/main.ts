@@ -104,9 +104,8 @@ async function boot(): Promise<void> {
     world: content.world, uiRoot, title, slotManager, initialMode: initialTitleMode,
     getState, createFreshState: () => createState(content.world, initialFixture),
     applyState, onPlaySlot: () => { resetTransient(true); },
-    onStartNewGame: (clearActive = true) => {
-      if (clearActive) saveSession.clear(); resetTransient(view.loadedAreaId() !== state.area);
-    },
+    onStartNewGame: (clearActive = true) => { if (clearActive) saveSession.clear();
+      resetTransient(view.loadedAreaId() !== state.area); },
     onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); }, minigameRecords: getRecords,
     speakerPortrait: (speaker, expr) => assets.speakerPortrait(speaker, expr),
     warmPortraits: () =>
@@ -128,10 +127,8 @@ async function boot(): Promise<void> {
     lastSaved: saveSession.lastSaved, minigameRecords: getRecords,
     isQaOverlayOpen: isQaOpen, resetQa: () => qa?.reset(),
     onResume: (areaChanged) => { view.triggerDarkReveal(); resetTransient(areaChanged, true); },
-    openTitle: (mode, frame) => {
-      titleCtrl.openFromOverlay(mode, frame);
-      tickEffects.syncOverlayFrame(frame); resetTransient(true);
-    },
+    openTitle: (mode, frame) => { titleCtrl.openFromOverlay(mode, frame);
+      tickEffects.syncOverlayFrame(frame); resetTransient(true); },
     playEffect, lightHaptic, swallowFromFrame, invalidate,
   });
   const vitals = createVitalsController({
@@ -146,11 +143,9 @@ async function boot(): Promise<void> {
     getTitleMode: () => titleCtrl.mode(), setTitleMode: (mode) => { titleCtrl.setMode(mode); },
     onPickPack: () => { swallowed.add("confirm"); resetTransient(); },
     onEnterSandbox: () => { saveSession.clearDirty(); },
-    onResetGame: () => {
-      applyState(createState(content.world, initialFixture));
+    onResetGame: () => { applyState(createState(content.world, initialFixture));
       titleCtrl.setMode(null); tickEffects.resetFinale(); clearAllTaps(); touch.releaseArrows();
-      swallowed.clear(); saveSession.clear(); view.invalidateBackdrop(); resetTransient();
-    },
+      swallowed.clear(); saveSession.clear(); view.invalidateBackdrop(); resetTransient(); },
     onConsoleApplied: () => { bannerTracker.clear(); ribbonSync.reset();
       discoveries.syncBaseline(state); invalidate(); },
     onReleasePointer: () => releasePointer(), invalidate,

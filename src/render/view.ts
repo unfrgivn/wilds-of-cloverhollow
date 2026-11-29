@@ -8,21 +8,17 @@ import { PaperGrainOverlay } from "./paper-grain";
 import { createVfxTextures, type VfxTextures } from "./vfx-textures";
 import { BiomeAtmosphere } from "./atmosphere";
 import { AreaRestorationRenderer } from "./restoration";
-import {
-  computePlaygroundEntityOverrides, PlaygroundRenderer, resolvePlaygroundVista,
-} from "./playground-render";
+import { computePlaygroundEntityOverrides, PlaygroundRenderer, resolvePlaygroundVista }
+  from "./playground-render";
 import { PuzzleRenderer } from "./puzzles-render";
 import type { RestSpot } from "./companions";
-import {
-  BattleViewController, type BattleCheckGeometry, type BattleCheckInfo,
-} from "./battle-view";
+import { BattleViewController, type BattleCheckGeometry, type BattleCheckInfo }
+  from "./battle-view";
 import { OverworldEntityLayer } from "./entity-layer";
 import { CutsceneRenderController } from "./cutscene-render";
 import { scenicBenchZoom, type PebbleSkipSpot } from "./micro-delights";
 import { MicroDelightsRenderer } from "./micro-delights-render";
-import {
-  GuidingButterflyRenderer, type GuidingButterflySummonMeta,
-} from "./guiding-butterfly";
+import { GuidingButterflyRenderer, type GuidingButterflySummonMeta } from "./guiding-butterfly";
 import { NpcLifeController, type NpcLifeRenderInfo } from "./npc-life";
 import { NavOverlayController } from "./nav-overlay";
 import { OverworldEffectsController } from "./overworld-effects";
@@ -33,21 +29,16 @@ import { LanternGlowLayer } from "./lantern-layer";
 import { areaEntityAtlases, INDOOR_AREAS, type EntityAtlas } from "./overworld-render";
 import { TitleLifeRenderer } from "./title-life";
 import { AreaAssetManager } from "./view-loader";
-import {
-  buildGameViewRenderInfo, resolveNpcChatterScreen, syncDevRenderDiagnostics,
-} from "./view-diagnostics";
-import {
-  mountGameViewLayers, resolveWeatherAtmosphereOptions, ViewBackdropFrame,
-} from "./view-helpers";
-import {
-  computeNoticeMarkViews, computePromptScreenView, resolveActivePetReaction,
-  resolveActiveRestSpot, type GameViewRenderInfo, type NoticeMarkView, type PromptScreenView,
-} from "./view-projections";
+import { buildGameViewRenderInfo, resolveNpcChatterScreen, syncDevRenderDiagnostics }
+  from "./view-diagnostics";
+import { mountGameViewLayers, resolveWeatherAtmosphereOptions, ViewBackdropFrame }
+  from "./view-helpers";
+import { computeNoticeMarkViews, computePromptScreenView, resolveActivePetReaction,
+  resolveActiveRestSpot, type GameViewRenderInfo, type NoticeMarkView, type PromptScreenView }
+  from "./view-projections";
 
-export {
-  areaEntityAtlases, type BattleCheckGeometry, type BattleCheckInfo,
-  type EntityAtlas, type GameViewRenderInfo,
-};
+export { areaEntityAtlases, type BattleCheckGeometry, type BattleCheckInfo,
+  type EntityAtlas, type GameViewRenderInfo };
 
 export type RenderOptions = {
   paused?: boolean; alpha?: number; previousState?: State; titleClock?: number;

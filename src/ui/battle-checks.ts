@@ -76,6 +76,7 @@ export function createBattleCheck(root: HTMLElement): {
   leanLayer.append(...swooshes, track, star, puffDots);
   const traceLayer = element("div", "battle-trace");
   const traceSvg = svgElement("svg", "battle-trace-svg");
+  traceSvg.setAttribute("aria-hidden", "true");
   const tracePath = svgElement("path", "battle-trace-path");
   const tracePaint = svgElement("path", "battle-trace-paint");
   // The paint goes over the purple scribble: Fae paints it back.

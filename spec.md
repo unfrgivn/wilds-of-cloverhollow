@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 333)
+Last updated: 2026-11-28 (Milestone 334)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -343,7 +343,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/` and `index.html`, replacing the last non-standard ARIA attribute
   (`aria-valuestep`) on Journal Options audio sliders (`src/ui/journal-options.ts`,
   `makeSliderButton`) with valid W3C ARIA 1.2 `aria-orientation="horizontal"`
-  (zero visual changes). Milestone 213 (Track
+  (zero visual changes). Milestone 334 (Track E19BS) closes 100% WCAG 1.1.1 &
+  HTML structural accessibility compliance across every `.ts` module in
+  `src/ui/` and `src/dev/` (every created `<button>` sets explicit
+  `type="button"`, every `<svg>` carries `aria-hidden`, `aria-label`, or `role`,
+  every `<img>` carries `alt` or `aria-hidden`, and every `aria-labelledby` /
+  `aria-describedby` target ID resolves inside `src/ui/`), adding
+  `aria-hidden="true"` to `traceSvg` (`src/ui/battle-checks.ts`) and `fishIcon`
+  (`src/ui/fish-art.ts`) plus initial `lbImg.alt = ""` on the Postcard Album
+  lightbox image (`src/ui/journal-postcards.ts`) with zero visual pixel changes.
+  Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
   `:root[data-cutscene="open"]` (showing the dedicated top-right `.touch-cutscene-skip`
@@ -488,7 +497,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   `ensureMoleOverlay`, `ensureCometOverlay`, `ensureArcadeOverlay`,
   `ensureCookOverlay`, `ensureFishOverlay`, `warmAreaOverlays`,
   `warmAreaMedia`, `warmJournalAssets`, `warmBattlePortraits`) live in
-  `src/shell/assets.ts`, with pure touch-sink adapters and atlas-path planning
+  `src/shell/assets.ts` (`< 430` lines), with lazy DOM atlas metadata caching,
+  single-decode image warming, portrait/critter/prize/fish/badge/toy frame crop
+  resolvers, and boot meta preloads (`createAtlasPortraitStore`,
+  `encoreBossAtlases`, `AtlasPortraitStore`, `AtlasPortraitStoreOptions`)
+  extracted into zero-cycle `src/shell/assets-portraits.ts` (`< 230` lines,
+  re-exported identically through `src/shell/assets.ts`, Milestone 334 / Track
+  E19BS), and with pure touch-sink adapters and atlas-path planning
   helpers (`MOLE_ATLAS`, `FOOD_ATLAS`, `FISH_ATLAS`, `TACO_ATLAS`,
   `COMET_ATLAS`, `FAE_ATLAS`, `BATTLE_CHECKS_V2_ATLAS`, `MoleHoleTouch`,
   `BattleCheckTouchSink`, `BattleCheckBindTarget`, `bindBattleCheckTouch`,
@@ -1800,9 +1815,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/content/battle-parsers.ts` (Milestone 121), party/sticker/level/treat/
   encore/gift-basket parsers & validators in `src/content/progression-parsers.ts`
   (re-exported identically through `src/content/battle-parsers.ts`, Milestone
-  216 / Track E19J), and pure area/lands/tunables/
-  fixture/character/ground/map/surface parsers in `src/content/area-parsers.ts`,
-  re-exported from `src/content/load.ts`, Milestone 154) load on demand with
+  216 / Track E19J), pure area parsers (`parseArea`) in
+  `src/content/area-parsers.ts` (`< 400` lines), and pure world tunables, lands,
+  fixture, ground manifest, map centre, character, and surface-map parsers
+  (`parseTunables`, `parseLands`, `parseFixture`, `parseGroundManifest`,
+  `parseMapCentres`, `parseCharacters`, `completeSurfaceMaps`) in zero-cycle
+  `src/content/world-parsers.ts` (`< 270` lines, re-exported identically through
+  `src/content/area-parsers.ts` and `src/content/load.ts`, Milestone 154 &
+  Milestone 334 / Track E19BS, bringing every `.ts` file in `src/shell/` and
+  `src/content/` strictly `< 560` lines) load on demand with
   their area (and warm on door fade-out prefetch) and unload on the same
   bounded current + previous area residency window as ground tiles and prop
   atlases, so the way back through a door is a cache hit instead of a reload

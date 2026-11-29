@@ -130,7 +130,7 @@ export const CRITTER_REGION_HINTS: Readonly<Record<string, string>> = {
   "arcade-keeper": "Spinning between neon cabinets inside Cloverhollow Arcade.",
   "lodge-keeper": "Guarding the snowy doorstep of Pinecone Lodge up the mountain pass.",
   lifeguard: "Whistling along the sunny Bubblegum Bay beachfront.",
-  "clover-lamb": "Frolicking across Clover Hills and Meadow Park grass.",
+  "clover-lamb": "Frolicking across Clover Hills and Sunberry Lane meadows.",
   "meadow-hedgehog": "Rolling through sunny Clover Hills wildflowers.",
   "art-teacher": "Swirling bright paint inside Cloverhollow School's art room.",
   principal: "Booming announcements down Cloverhollow School's east hall.",

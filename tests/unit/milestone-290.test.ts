@@ -22,6 +22,8 @@ describe("Milestone 290: Stale Cozy Dash Discovery Removal & Touch CSS Cleanup",
       "dual-combos",
       "clubhouse-garden",
       "encore-shrine",
+      "skills",
+      "valley-map",
     ]);
     expect(Object.keys(DISCOVERY_CATALOG)).toEqual([...DISCOVERY_IDS]);
     expect(isDiscoveryId("dash")).toBe(false);
@@ -36,7 +38,10 @@ describe("Milestone 290: Stale Cozy Dash Discovery Removal & Touch CSS Cleanup",
       seed: 1,
       variables: { clubhouse_claimed: true },
     });
-    expect(detectUnlockedDiscoveries(world, lateClubhouse)).toEqual(["clubhouse-garden"]);
+    expect(detectUnlockedDiscoveries(world, lateClubhouse)).toEqual([
+      "clubhouse-garden",
+      "valley-map",
+    ]);
 
     // Legacy localStorage arrays containing "dash" drop it cleanly while preserving active IDs.
     expect(parseSeenDiscoveries('["dash","lantern"]')).toEqual(["lantern"]);

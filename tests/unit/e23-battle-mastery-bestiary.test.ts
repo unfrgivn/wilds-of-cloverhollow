@@ -123,10 +123,10 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
       title: string;
       critterIds: readonly string[];
     }[] = [
-      { id: "park-pair", area: "park", title: "Meadow Bounce Duo", critterIds: ["pup", "lamb"] },
+      { id: "park-pair", area: "lane", title: "Meadow Bounce Duo", critterIds: ["pup", "lamb"] },
       {
         id: "park-trio",
-        area: "park",
+        area: "lane",
         title: "Meadow Pond Jamboree",
         critterIds: ["pup", "lamb", "fountain-frog"],
       },
@@ -248,20 +248,24 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
     }
 
     // Verify repeat-visit gating & first-visit single-foe preservation across new biomes.
-    const parkSpawn = Object.keys(world.areas.park!.spawns)[0]!;
-    const parkBase = createState(world, {
-      area: "park",
-      spawn: parkSpawn,
+    // park-pair / park-trio live on Sunberry Lane (`lane`), which has no `until` gate and
+    // keeps respawning wild `pup` roamers after `pup` is calmed (unlike Meadow Park).
+    expect(world.areas.lane?.recurring?.until).toBeUndefined();
+    expect(world.areas.lane?.recurring?.dens.some((den) => den.kinds.includes("pup"))).toBe(true);
+    const laneSpawn = Object.keys(world.areas.lane!.spawns)[0]!;
+    const laneState = createState(world, {
+      area: "lane",
+      spawn: laneSpawn,
       party: ["maddie", "sue", "jordan"],
     });
     const pup = world.critters.pup!;
     // First visit (calms=0): stays single-foe!
-    expect(resolveBiomeFormation(world, parkBase, pup, makeWild("pup"))).toBeNull();
+    expect(resolveBiomeFormation(world, laneState, pup, makeWild("pup"))).toBeNull();
     // Repeat visit (calms=1 on pup & lamb): resolves Meadow Bounce Duo!
     expect(
       resolveBiomeFormation(
         world,
-        { ...parkBase, calms: { pup: 1, lamb: 1 } },
+        { ...laneState, calms: { pup: 1, lamb: 1 } },
         pup,
         makeWild("pup"),
       )?.id,
@@ -270,7 +274,7 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
     expect(
       resolveBiomeFormation(
         world,
-        { ...parkBase, calms: { pup: 2, lamb: 1, frog: 1 } },
+        { ...laneState, calms: { pup: 2, lamb: 1, frog: 1 } },
         pup,
         makeWild("pup"),
       )?.id,
@@ -279,19 +283,13 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
     expect(
       resolveBiomeFormation(
         world,
-        { ...parkBase, calms: { pup: 3, lamb: 2, frog: 2 } },
+        { ...laneState, calms: { pup: 3, lamb: 2, frog: 2 } },
         pup,
         makeWild("pup"),
       ),
     ).toBeNull();
 
-    // East Road repeat-visit checks (lane, crossing, boardwalk).
-    const laneSpawn = Object.keys(world.areas.lane!.spawns)[0]!;
-    const laneState = createState(world, {
-      area: "lane",
-      spawn: laneSpawn,
-      party: ["maddie", "sue", "jordan"],
-    });
+    // East Road repeat-visit checks (lane bunny lead, crossing, boardwalk).
     expect(
       resolveBiomeFormation(
         world,

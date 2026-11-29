@@ -117,7 +117,7 @@ describe("boot loader & zero-flash boot gating", () => {
     expect(html).toContain('id="boot-loader"');
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
-    expect(html).toContain("./assets/characters/fae/fae.webp");
+    expect(html).toContain("/assets/characters/fae/fae.webp");
     expect(html).toContain("background-size: 500% 500%");
     expect(html).toContain("prefers-reduced-motion: reduce");
     expect(html).toContain("background-position: 0% 0%");

@@ -34,16 +34,23 @@ export function createBattlePinsStrip(hud: HTMLElement): {
       }
       const shown = pins.slice(0, MAX_BATTLE_HUD_PINS);
       const sig = shown
-        .map((pin) => `${pin.id}|${pin.name}|${pin.icon}|${pin.color}|${pin.summary}`)
+        .map((pin) =>
+          `${pin.id}|${pin.name}|${pin.icon}|${pin.color}|${pin.summary}|${pin.badge ?? ""}`,
+        )
         .join(";");
       root.hidden = false;
       if (sig === lastSig) return;
       lastSig = sig;
       const nodes = shown.map((pin) => {
-        const pill = element("span", "battle-pin-pill");
+        const pill = element(
+          "span",
+          pin.badge !== undefined ? "battle-pin-pill has-streak" : "battle-pin-pill",
+        );
         setAttribute(pill, "role", "listitem");
         setAttribute(pill, "data-pin", pin.id);
-        const detail = `${pin.name}: ${pin.summary}`;
+        const detail = pin.badge !== undefined
+          ? `${pin.name} (${pin.badge}): ${pin.summary}`
+          : `${pin.name}: ${pin.summary}`;
         setAttribute(pill, "title", detail);
         setAttribute(pill, "aria-label", detail);
         pill.style.borderLeftColor = pin.color;
@@ -53,6 +60,11 @@ export function createBattlePinsStrip(hud: HTMLElement): {
         const name = element("span", "battle-pin-name");
         name.textContent = pin.name;
         pill.append(icon, name);
+        if (pin.badge !== undefined) {
+          const badge = element("span", "battle-pin-badge");
+          badge.textContent = pin.badge;
+          pill.append(badge);
+        }
         return pill;
       });
       root.replaceChildren(...nodes);

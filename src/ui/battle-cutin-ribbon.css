@@ -1,18 +1,10 @@
-/* Painted watercolor portrait cut-in callout ribbon (Milestone 428). */
+/* Painted watercolor portrait cut-in callout ribbon (Milestones 428 & 453). */
 .battle-cutin-ribbon[hidden] { display: none; }
 .battle-cutin-ribbon {
-  position: absolute;
-  top: calc(104px + var(--safe-top));
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  max-width: min(440px, calc(100vw - 40px));
-  padding: 6px 15px 7px 10px;
-  box-sizing: border-box;
-  border: 4px solid var(--sticker-rim, #fffaf0);
-  outline: 2px solid var(--sticker-ink, #47321f);
+  position: absolute; top: calc(104px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 11px;
+  max-width: min(440px, calc(100vw - 40px)); padding: 6px 15px 7px 10px; box-sizing: border-box;
+  border: 4px solid var(--sticker-rim, #fffaf0); outline: 2px solid var(--sticker-ink, #47321f);
   border-radius: 18px 20px 17px 19px;
   background: linear-gradient(135deg, #fffdf5 0%, #fff4dc 58%, #fdecc8 100%);
   box-shadow: 0 4px 0 var(--cutin-accent, #d9a22b), 0 8px 18px #47321f2e, var(--sticker-shadow);
@@ -35,6 +27,19 @@
     0 0 0 2px #fffaf0, 0 4px 0 var(--cutin-accent, #c99626), 0 0 14px #e6b83a4d,
     var(--sticker-shadow);
 }
+.battle-cutin-ribbon[data-cutin-kind="first-strike"] {
+  border-color: #a9df88;
+  background: linear-gradient(135deg, #f9fff2 0%, #eaf9d8 52%, #ffeeb8 100%);
+  box-shadow:
+    0 0 0 2px #fffaf0, 0 4px 0 var(--cutin-accent, #5c9148), 0 0 16px #d6b63c59,
+    var(--sticker-shadow);
+}
+.battle-cutin-ribbon[data-cutin-kind="ambush"] {
+  border-color: #f6b3bf;
+  background: linear-gradient(135deg, #fffafa 0%, #fff2f4 56%, #fde0e6 100%);
+  box-shadow:
+    0 0 0 2px #fffaf0, 0 4px 0 #d95b72, 0 0 14px #d95b724d, var(--sticker-shadow);
+}
 .battle-cutin-ribbon:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 @keyframes battle-cutin-in {
   from { opacity: 0; transform: translate(-50%, -10px); }
@@ -49,49 +54,28 @@
   min-width: 0; text-align: left;
 }
 .battle-cutin-eyebrow {
-  display: inline-block;
-  padding: 1px 8px;
-  border: 1.5px solid var(--sticker-ink, #47321f);
+  display: inline-block; padding: 1px 8px; border: 1.5px solid var(--sticker-ink, #47321f);
   border-radius: 999px;
   background: color-mix(in srgb, var(--cutin-accent, #d9a22b) 32%, #fffaf0);
-  box-shadow: inset 3px 0 0 var(--cutin-accent, #d9a22b);
-  color: var(--sticker-ink, #47321f);
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  line-height: 1.25;
-  text-transform: uppercase;
-  white-space: nowrap;
+  box-shadow: inset 3px 0 0 var(--cutin-accent, #d9a22b); color: var(--sticker-ink, #47321f);
+  font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.25;
+  text-transform: uppercase; white-space: nowrap;
 }
 .battle-cutin-title {
-  color: var(--sticker-ink, #47321f);
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  white-space: nowrap;
+  color: var(--sticker-ink, #47321f); font-size: 16px; font-weight: 900;
+  letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap;
 }
 .battle-cutin-sub {
-  color: #6b4e33;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.15;
-  white-space: nowrap;
+  color: #6b4e33; font-size: 11px; font-weight: 800; line-height: 1.15; white-space: nowrap;
 }
 @media (max-height: 500px) {
   .battle-cutin-ribbon {
-    top: calc(10px + var(--safe-top));
-    left: 41.5%;
-    gap: 6px;
-    padding: 3px 9px 4px 6px;
-    border-width: 3px;
-    border-radius: 14px;
-    max-width: min(252px, calc(100vw - 24px));
+    top: calc(10px + var(--safe-top)); left: 41.5%; gap: 6px; padding: 3px 9px 4px 6px;
+    border-width: 3px; border-radius: 14px; max-width: min(252px, calc(100vw - 24px));
   }
   .battle-hud:has(.battle-phase2-banner:not([hidden])) .battle-cutin-ribbon,
   .battle-hud:has(.battle-pins-strip:not([hidden])) .battle-cutin-ribbon {
-    top: calc(66px + var(--safe-top));
-    left: 50%;
+    top: calc(66px + var(--safe-top)); left: 50%;
   }
   .battle-cutin-portraits .portrait-medallion { width: 22px; height: 22px; }
   .battle-cutin-eyebrow { padding: 0.5px 6px; font-size: 7.5px; }

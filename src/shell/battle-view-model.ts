@@ -222,6 +222,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     bossPhase2: bossPhase2 !== null, firstStrike: raw.firstStrike ?? null,
     statusIds: (battle.statuses ?? []).map((status) => status.id),
     phase: raw.phase, lastGrade: raw.lastGrade, ambush: raw.ambush ?? null,
+    greatStreak: raw.greatStreak ?? 0,
   } : null;
   const critter = world.critters[raw?.critterId ?? ""];
   const multiFoes: BattleFoePlateItem[] | undefined =
@@ -235,7 +236,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     multiFoes?.find((f) => !f.soothed) ?? multiFoes?.[0];
   const peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent;
   const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
-  const equippedPins = projectBattlePins(world, state);
+  const equippedPins = projectBattlePins(world, state, raw?.greatStreak ?? 0);
   return {
     visible: showBattleHud, energy: battle?.energy ?? 0, energyMax: battle?.energyMax ?? 0,
     magic: battle?.magic, magicMax: battle?.magicMax, level: levelForXp(world.levels, state.xp),

@@ -3,15 +3,12 @@ import type { CozyWeatherKind, CozyWeatherMode } from "../core/weather";
 import { battleWeatherResonance } from "../core/weather-effects";
 
 export type BattleLoadoutPin = {
-  id: string; name: string; icon: string; color: string; summary: string;
+  id: string; name: string; icon: string; color: string; summary: string; badge?: string;
 };
 
 export type BattleWeatherPillView = {
-  kind: Exclude<CozyWeatherKind, "clear">;
-  label: string;
-  bonus: number;
-  feelingsLabel: string;
-  summary: string;
+  kind: Exclude<CozyWeatherKind, "clear">; label: string; bonus: number;
+  feelingsLabel: string; summary: string;
 };
 
 export const BATTLE_PIN_ICONS: Readonly<Record<string, string>> = {
@@ -28,6 +25,7 @@ const FALLBACK_PIN_ICON = "✦";
 export function projectBattlePins(
   world: Pick<World, "badges">,
   state: Pick<State, "equippedBadges">,
+  greatStreak = 0,
 ): readonly BattleLoadoutPin[] {
   const raw = state.equippedBadges;
   if (raw === undefined || raw.length === 0) return [];
@@ -38,9 +36,12 @@ export function projectBattlePins(
     seen.add(id);
     const badge = badgeById(world, id);
     if (badge === undefined) continue;
+    const streakBadge = badge.id === "encore-ribbon" && greatStreak > 0
+      ? `★ ${greatStreak}/2` : undefined;
     pins.push({
       id: badge.id, name: badge.name, icon: BATTLE_PIN_ICONS[badge.id] ?? FALLBACK_PIN_ICON,
       color: badge.accent, summary: badge.summary,
+      ...(streakBadge === undefined ? {} : { badge: streakBadge }),
     });
   }
   return pins;
@@ -53,9 +54,7 @@ export function formatPeekPinsSummary(pins: readonly BattleLoadoutPin[]): string
 
 /** Projects active outdoor battle sky resonance into a compact tactical pill, or null. */
 export function projectBattleWeather(
-  areaId: string,
-  tick: number,
-  mode: CozyWeatherMode,
+  areaId: string, tick: number, mode: CozyWeatherMode,
 ): BattleWeatherPillView | null {
   const res = battleWeatherResonance(areaId, tick, mode);
   if (!res.active || res.kind === "clear" || res.resonantFeelings.length === 0) return null;

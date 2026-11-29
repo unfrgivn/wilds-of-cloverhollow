@@ -15030,5 +15030,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-419.test.ts` and `tests/e2e/milestone-419.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`19` files / `87` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `163.09 kB`, max app chunk `core-engine` `410.46 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `74` CSS files guarded), 10/10 Chromium & WebKit (`milestone-419`, `385`, `358`, `418`), and 6/6 Chromium (`battle-scene`, `milestone-188`, `clubhouse-petting`, `0` snapshot diffs).
 
+## Milestone 420: Fullscreen Interactive Valley Map JRPG Craft Polish (`src/ui/map-fullscreen-polish.{ts,css}`, `src/ui/map-fullscreen-hud.ts`, `src/ui/map-fullscreen.ts`) **Status:** ✅ Completed (2026-11-29)
+- Elevates PR `#81`'s Fullscreen Interactive Valley Map into a cohesive
+  storybook cartographic showcase with smiling Maddie & Fae circular watercolor
+  medallions, a live `‹ N/M ›` Landmark Tour Pager (`,`/`.`) gliding smoothly
+  across all revealed landmarks, unmodified `[`/`]` filter tab cycling, a
+  toolbar divider + live revealed-landmark count pill (`Landmarks 12 [L]`),
+  beveled keyboard keycaps (hidden on touch), double white+emerald selected
+  landmark halo, and a subtle warm sepia parchment vignette — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/journal-map.ts`, `src/ui/map-fullscreen.css`, or `content/` edits,
+  zero save-version bumps, zero replay hash drift across all 78 sims, and 99/99
+  `ui-gallery` green.
+- Pure Stepper & Cartographic Polish (`src/ui/map-fullscreen-polish.ts` `48 <
+  85`, `src/ui/map-fullscreen-polish.css` `104 < 130`,
+  `src/ui/map-fullscreen-hud.ts` `418 <= 435`, `src/ui/map-fullscreen.ts`
+  `419 <= 442`):
+  - Exported pure `stepFullscreenAtlasFilter`, `stepFullscreenLandmark`, and
+    `formatLandmarkPosition` (routed cleanly into `ui-overlays`, zero cycles).
+  - Enforced 100% `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
+    `#6b9e56` `:focus-visible`, ARIA 1.2 (`aria-live="polite"`,
+    `aria-atomic="true"`), dual Reduced Motion parity, `-webkit-touch-callout:
+    none`, and `>= 44×44 px` touch tour controls with single-row `874×402`
+    phone Inspector header fit.
+- Evidence: `tests/unit/milestone-420.test.ts`,
+  `tests/e2e/milestone-420.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m417-map-fullscreen-polish-1280.jpg` and
+  `m417-map-fullscreen-polish-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**496/496 unit files / 3,056 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `163.10 kB`, max
+  non-vendor `410.46 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `75` CSS files guarded), 4/4
+  Chromium & WebKit Fullscreen Map e2e, and 101/101 Chromium `map` +
+  `ui-gallery` tests.
+
 
 

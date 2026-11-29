@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 419 + Phase D + PR #80/#81 Complete: Dream Memory Shrine 1-Key Star Challenge Presets Digit0/KeyC, Fullscreen Valley Map KeyI Inspector Toggle & Pure Zero-Cycle rest-spots-catalog.ts + battle-view-helpers.ts Splits, Fullscreen Valley Map Keyboard Revealed-Land Stepper N/Shift+N & ,/. + Forced-Colors Pin Contrast, Fullscreen Valley Map Steam Deck / Gamepad Full Parity & Keyboard [/]/PageUp/PageDown/End Controls, Bespoke 18-Boss Phase-2 Battle Stage Watercolor Aura Choreography & Painted Determined Boss Medallion, Fullscreen Pannable/Zoomable Interactive Valley Map, 100% ARIA 1.2 Progressbar Gate & 100% Global <=445-Line src/ Gate, Backpack Charm Pins L/S/C Hotkeys & Sky Almanac 11-of-11 2D Grid Nav, Living-World Affection VFX & Valley Chronicle Campaign Ribbon, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 420 + Phase D + PR #80/#81 Complete: Fullscreen Valley Map JRPG Craft Polish (Maddie/Fae Medallions, Landmark Tour Pager ‹/› & P/Shift+P, Landmarks Count Badge & Cartographer's Vignette), Dream Memory Shrine 1-Key Star Challenge Presets & Fullscreen Map KeyI Inspector Toggle, Fullscreen Valley Map Keyboard Land Stepper N/Shift+N & ,/. + Forced-Colors Pin Contrast, Fullscreen Valley Map Gamepad Parity, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 100% Global <=445-Line src/ Gate, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8887,15 +8887,25 @@ trunks keep its two exits.
   or pressing `F` (`KeyF`) on the MAP tab opens a full-viewport modal dialog (`.map-fs-overlay`,
   `role="dialog"`, `aria-modal="true"`, syncing `data-map-fullscreen="open"` on
   `document.documentElement`; `src/ui/map-fullscreen.ts`, `src/ui/map-fullscreen-hud.ts`,
-  `src/ui/map-fullscreen-input.ts`, `src/ui/map-fullscreen-layers.ts`, `src/ui/map-fullscreen.css`).
+  `src/ui/map-fullscreen-input.ts`, `src/ui/map-fullscreen-layers.ts`, `src/ui/map-fullscreen.css`,
+  and Milestone 417's `src/ui/map-fullscreen-polish.{ts,css}`).
   A pure viewport math engine (`src/core/map-viewport.ts`: `minMapZoom`, `clampMapViewport`,
   `fitMapViewport`, `panMapViewport`, `zoomMapViewportAt`, `centerMapViewportOn`,
   `pinchZoomFactor`) drives GPU-accelerated `translate3d(x, y, 0) scale(zoom)` transforms across
-  the `2400×1610` watercolor map (`world-map.webp`) with no void off-screen scrolling, while a pure
+  the `2400×1610` watercolor map (`world-map.webp`) with no void off-screen scrolling, framed by a
+  warm sepia cartographer's parchment vignette (`.map-fs-overlay::after`), while a pure
   landmarks catalog (`src/core/map-landmarks.ts`: `resolveMapLandmarks`, wired through
   `src/shell/journal-view-model.ts`) projects 25 curated towns, landmarks, shrines, and expansion
   dungeons with discovery gating, puzzle/boss/Star Gem live status, and strict section 1.2 Milo
-  secrecy (never exposing `milo-house` or Milo before `milo_revealed`). Players explore with
+  secrecy (never exposing `milo-house` or Milo before `milo_revealed`). Smiling painted watercolor
+  medallions anchor the Story Objective pill (Maddie `26 px` / `22 px` phone `.map-fs-story-maddie`)
+  and the `Me` recenter control (Fae `20 px` / `18 px` phone `.map-fs-me-fae`), a crisp vertical
+  divider (`.map-fs-divider`) and revealed count badge (`.map-fs-landmarks-count`) separate
+  `Landmarks N [L]` from the 4 mutually-exclusive filter tabs with beveled `.map-fs-kbd` keycaps
+  (hidden on touch), and an Inspector Landmark Tour Pager (`.map-fs-tour` `‹ N/M ›`, `>= 44×44 px`
+  on touch, backed by pure `stepFullscreenLandmark` & `formatLandmarkPosition`) lets players step
+  circularly through every revealed landmark while smoothly panning/zooming to `>= 1.5x` with a
+  double golden-emerald selected-landmark halo (static under Reduced Motion). Players explore with
   pointer drag (6 px threshold + pointer capture), two-finger pinch-to-zoom and pan, wheel/trackpad
   pan + `Ctrl`/`Meta`-wheel focal zoom, empty-map double-click zoom, full keyboard controls
   (`Arrow`/`WASD` pan with repeat, `+`/`-`/`PageUp`/`PageDown`/`0` zoom/fit, `C`/`Home` center on
@@ -8903,7 +8913,9 @@ trunks keep its two exits.
   updating `.map-fs-land.is-selected` and the live inspector card with `@media (forced-colors: active)`
   `Highlight` pin/focus contrast; Milestone 418 / Track E19DS, `1`–`4` or `[`/`]` Atlas filter
   cycling, `L` toggle landmarks auto-shown at `>= 1.15x`, `I` (`KeyI`) collapse/expand the live
-  inspector drawer (`aria-expanded`; Milestone 419 / Track E19DT), and `F`/`Esc`/`Backspace`/`X`/`B`
+  inspector drawer (`aria-expanded`; Milestone 419 / Track E19DT), `P`/`Shift+P` and Inspector `‹`/`›`
+  revealed-landmark tour stepping via `stepFullscreenLandmark` alongside Maddie & Fae medallions,
+  `Landmarks N [L]` badge, and warm sepia parchment vignette (Milestone 420), and `F`/`Esc`/`Backspace`/`X`/`B`
   to close fullscreen first while keeping the Journal open), and full Steam Deck / Gamepad parity
   (`D-Pad`/`Left-Stick` pan, `LB`/`RB` and `Right-Stick` zoom, `L3` center on story goal, `A`
   activate focused button, and `B` dismiss back to Journal MAP; Milestone 417 / Track E19DR).

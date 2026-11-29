@@ -79,25 +79,11 @@ function compileScore(score: Score): CompiledScore {
     for (const [step, midi, durationSteps, velocity] of track.notes) {
       const key = Math.floor(step);
       let list = byStep.get(key);
-      if (list === undefined) {
-        list = [];
-        byStep.set(key, list);
-      }
-      list.push({
-        voice: track.voice,
-        gain: track.gain,
-        midi,
-        durationSteps,
-        velocity,
-      });
+      if (list === undefined) { list = []; byStep.set(key, list); }
+      list.push({ voice: track.voice, gain: track.gain, midi, durationSteps, velocity });
     }
   }
-  return {
-    score,
-    totalSteps,
-    stepSeconds: 60 / score.bpm / 4,
-    byStep,
-  };
+  return { score, totalSteps, stepSeconds: 60 / score.bpm / 4, byStep };
 }
 
 export function createMusicPlayer(

@@ -67,26 +67,21 @@ function stepTick(
   world: World, state: State, input: ActionFrame, gentleTiming: boolean,
   textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
 ): { state: State; events: Event[] } {
-  if (state.finale === "credits")
-    return {
-      state: {
-        ...state,
-        tick: state.tick + 1,
-        previousInput: { ...input },
-        motion: { ...state.motion, moving: false },
-        party: restingParty(state.party),
-      },
-      events: [],
-    };
+  if (state.finale === "credits") return {
+    state: {
+      ...state, tick: state.tick + 1, previousInput: { ...input },
+      motion: { ...state.motion, moving: false }, party: restingParty(state.party),
+    },
+    events: [],
+  };
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
-  if (state.battle !== null)
-    return {
-      state: stepBattle(
-        world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
-      ),
-      events: [],
-    };
+  if (state.battle !== null) return {
+    state: stepBattle(
+      world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
+    ),
+    events: [],
+  };
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
@@ -120,19 +115,14 @@ function stepTick(
   const lanternEdge = input.lantern === true && state.previousInput.lantern !== true;
   const fluteEdge = input.flute === true && state.previousInput.flute !== true;
   const lassoEdge = input.lasso === true && state.previousInput.lasso !== true;
-  if (state.journalOpen) {
-    return {
-      state: {
-        ...state,
-        tick: state.tick + 1,
-        journalOpen: cancelEdge || menuEdge ? false : true,
-        previousInput: { ...input },
-        party: restingParty(state.party),
-        motion: { ...state.motion, moving: false },
-      },
-      events: [],
-    };
-  }
+  if (state.journalOpen) return {
+    state: {
+      ...state, tick: state.tick + 1, journalOpen: cancelEdge || menuEdge ? false : true,
+      previousInput: { ...input }, party: restingParty(state.party),
+      motion: { ...state.motion, moving: false },
+    },
+    events: [],
+  };
   if (state.playground?.active !== undefined && state.transition === null) {
     const solid = solidArea(world, state, area);
     const stepped = stepPlaygroundActivity(world, area, solid, state, input);

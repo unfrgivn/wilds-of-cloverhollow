@@ -1,12 +1,4 @@
-import {
-  arp,
-  chord,
-  padBars,
-  phrase,
-  pulseBars,
-  waltzAccomp,
-  type Score,
-} from "./scores-helpers";
+import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 
 // 18. Lodge: "Hearth & Cocoa" — 100 BPM, 3/4 F major fireside chalet waltz (16 bars)
 const lodgeScore: Score = {

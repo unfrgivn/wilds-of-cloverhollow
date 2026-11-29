@@ -44,20 +44,13 @@ export type JournalView = JournalOptionsView & JournalMapView & {
   visible: boolean;
   /** Newest first; the game decides the order. */
   notes: string[];
-  vitals?: JournalVitalsView;
-  treats?: CarriedTreat[];
-  stickers: JournalSticker[];
-  prizes: JournalPrize[];
+  vitals?: JournalVitalsView; treats?: CarriedTreat[];
+  stickers: JournalSticker[]; prizes: JournalPrize[];
   arcadeRecords?: MinigameRecords;
-  fish?: JournalFishEntry[];
-  keepsakes?: JournalKeepsake[];
-  coins: number;
-  tickets: number;
-  snacks: number;
-  gems?: { found: number; total: number };
-  starGems?: StarGemEntry[];
-  badges?: JournalBadgesRenderView;
-  bestiary?: JournalBestiaryRenderView;
+  fish?: JournalFishEntry[]; keepsakes?: JournalKeepsake[];
+  coins: number; tickets: number; snacks: number;
+  gems?: { found: number; total: number }; starGems?: StarGemEntry[];
+  badges?: JournalBadgesRenderView; bestiary?: JournalBestiaryRenderView;
   members: {
     id: string; name: string; level: number; xp: number; startXp: number; nextXp: number;
     stats: LevelStats; vitals?: JournalMemberVitalsInline; friend: boolean;

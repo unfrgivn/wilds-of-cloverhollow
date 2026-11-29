@@ -89,9 +89,8 @@ async function boot(): Promise<void> {
   const applyState = (next: State): void => { state = next; previousState = next; };
   const photo = createPhotoModeController({
     app, world: content.world, uiRoot, view, sound, saveToast, getState, applyState,
-    getOverlayContext: () => overlayContext(), isTitleOpen,
-    releasePointer: () => releasePointer(), lightHaptic, playToggleFeedback,
-    renderNow: () => render(1), invalidate,
+    getOverlayContext: () => overlayContext(), isTitleOpen, releasePointer: () => releasePointer(),
+    lightHaptic, playToggleFeedback, renderNow: () => render(1), invalidate,
   });
   const isQaOpen = (): boolean => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen());
   const isQaRestricted = (): boolean => qa?.isRestricted() ?? false;
@@ -139,11 +138,10 @@ async function boot(): Promise<void> {
     playEffect, lightHaptic, swallowFromFrame, invalidate,
   });
   const vitals = createVitalsController({
-    world: content.world, uiRoot, journal, getState, applyState,
+    world: content.world, uiRoot, journal, getState, applyState, lightHaptic, celebrateHaptic,
     isOverworldFree: () => isOverworldFree(overlayContext(), tickEffects.hasLevelUpNotice()),
-    openJournal: () => touch.tapButton("menu"), markDirty: saveSession.markDirty,
-    playEffect, onHealBurst: (kind) => view.triggerHealBurst(kind),
-    lightHaptic, celebrateHaptic, invalidate,
+    openJournal: () => touch.tapButton("menu"), markDirty: saveSession.markDirty, playEffect,
+    onHealBurst: (kind) => view.triggerHealBurst(kind), invalidate,
   });
   qa = qaModule === null || qaBoot === null ? null : qaModule.createQaSession(qaBoot, {
     uiRoot, world: content.world, initialReturnMode: restored === null ? "fresh" : "continue",
@@ -243,12 +241,10 @@ async function boot(): Promise<void> {
       isPaused: () => paused, isReducedMotion: () => isReducedMotionActive(),
       preload: travelOverlay.preload, hide: travelOverlay.hide,
       onStart: (spec) => { sound.playEffect(travelEffectForMode(spec.mode)); lightHaptic(); },
-      render: (v) => travelOverlay.render({
-        ...v, touchActive: document.documentElement.dataset.touch === "on",
-        inputMode: inputShortcuts.inputMode(),
+      render: (v) => travelOverlay.render({ ...v, inputMode: inputShortcuts.inputMode(),
+        touchActive: document.documentElement.dataset.touch === "on",
         weather: weatherForArea(state.area, state.tick, getCozyWeatherMode()).kind,
-        partyIds: state.party.map((m) => m.id),
-      }),
+        partyIds: state.party.map((m) => m.id) }),
     },
   });
   const skipTravel = (): void => {
@@ -321,11 +317,10 @@ async function boot(): Promise<void> {
       state.cutscene === undefined && !gate.shrineOpen);
     credits.render(buildCreditsView(content.world, state, assets, getRecords()));
     devLog?.logTitle(titleMode);
-    syncOverlayDomFlags({ world: content.world, state, gate, battle,
+    syncOverlayDomFlags({ world: content.world, state, gate, battle, clubhouseHub, saveToast, touch,
       arcadeOpen: arcadeState !== null, photoActive, fluteWheelVisible: fluteWheelView.visible,
       pointerActive: overworldPointer.isActive(), bookmarksOpen: titleCtrl.isBookmarksOpen(),
-      discoveryTitle: discoveries.activeTitle(), clubhouseHub, saveToast, touch,
-      rideExitButton, syncDocumentTitle });
+      discoveryTitle: discoveries.activeTitle(), rideExitButton, syncDocumentTitle });
     syncOpenFlag("workbench", clubhouseHub.workbench.isOpen()); defeat.render();
     const pg = state.playground?.active?.kind !== undefined;
     if (!canOverworldSteer(overlayContext()) || fluteWheelView.visible || pg || hasLevelUpNotice ||

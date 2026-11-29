@@ -305,6 +305,9 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     const { code } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (!noMod && code !== "Escape") return false;
+    if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB"].includes(code)) {
+      return consume(event, () => {});
+    }
     if (code === "Escape" || code === "KeyX" || code === "KeyB") return consume(event, close);
     if (code === "Backspace") return consume(event, close);
     const digitIdx = modalDigitIndex(event, ENCORE_MODIFIER_IDS.length);

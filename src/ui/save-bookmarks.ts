@@ -329,7 +329,9 @@ export function createSaveBookmarks(
         return false;
       }
       const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
-      if (event.code === "KeyB" && event.repeat) return stop();
+      if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB"].includes(event.code)) {
+        return stop();
+      }
       const navMap: Record<string, NavAction> = {
         Escape: "cancel", KeyX: "cancel", KeyB: "cancel", Backspace: "cancel", ArrowUp: "up",
         ArrowDown: "down", BracketLeft: "up", BracketRight: "down", ArrowLeft: "left",

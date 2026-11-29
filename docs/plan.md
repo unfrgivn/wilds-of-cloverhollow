@@ -15163,5 +15163,15 @@ Sound follow-ups from Milestone 37:
   e2e, and 103/103 Chromium `e6-badges-statuses` + `battle-scene` +
   `ui-gallery` tests.
 
+## Milestone 426: Nintendo-Grade Anti-Double-Dismiss Hold-Repeat Absorption Across All Nested Menu Stacks (`journal-nav.ts`, `save-bookmarks.ts`, `workbench.ts`, `encore-shrine.ts`) & Final 9 Tiny Trims Enforcing a Historic 100% Global `<= 435`-Line `src/` Architecture Gate Across All 513 Non-`types.ts` Modules (Track E19DX) **Status:** ✅ Completed (2026-11-29)
+- **Nintendo-Grade Anti-Double-Dismiss Hold-Repeat Absorption Across All Nested Menu Stacks:**
+  - `src/ui/journal-nav.ts`: absorbs `event.repeat && isModalDismissKey(event)` (`preventDefault()` + `stopPropagation()` + `return`) right before `host.handleOverlayKeydown(event)`, protecting all 14 Journal modals, Fullscreen Valley Map, Field Treasures Hub, Postcard Lightbox, Heart Spotlight, World Atlas Spotlight, and Field Note Inspection simultaneously so held `Escape`/`Backspace`/`KeyX`/`KeyB` closes strictly 1 layer per fresh press and never triggers browser Back navigation.
+  - `src/ui/save-bookmarks.ts`: generalizes repeat absorption to all four dismiss keys (`Escape`, `Backspace`, `KeyX`, `KeyB`) so canceling `"Clear Bookmark?"` / `"Copy Bookmark"` prompts never double-dismisses out of Save Bookmarks.
+  - `src/ui/workbench.ts` & `src/ui/encore-shrine.ts`: absorb repeating `Escape`/`Backspace`/`KeyX`/`KeyB` cleanly (`preventDefault()` + `stopPropagation()` + `return true` without calling `close()`), matching `decor-picker.ts`.
+- **Historic 100% Global `<= 435`-Line `src/` Architecture Gate (Final 9 Tiny Trims):**
+  - Trims the final 9 non-`types.ts` files above 435 lines (`src/ui/journal.ts`, `src/platform/scores-village.ts`, `src/platform/scores-expansion.ts`, `src/ui/journal-field-note.ts`, `src/platform/music.ts`, `src/core/sim.ts`, `src/render/npc-life.ts`, `src/platform/scores-town.ts`, and `src/main.ts`) each to `<= 433` lines with zero behavioral, audio, visual, or replay-hash changes, enforcing `<= 435` lines across 100% of ALL 513 non-`types.ts` `.ts` modules in `src/` (including `src/main.ts`!).
+- Evidence: `tests/unit/milestone-426.test.ts` and `tests/e2e/milestone-426.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-426`, `425`, `424`, `423`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `77` CSS files guarded), and Chromium & WebKit e2e (`milestone-426`, `425`, `423`, `400`, `390`, `379`, `377`).
+
 
 

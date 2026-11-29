@@ -122,8 +122,7 @@ const homeScore: Score = {
       ],
     },
     {
-      voice: "flute",
-      gain: 0.44,
+      voice: "flute", gain: 0.44,
       notes: phrase(64, [
         [0, 79, 6, 0.6], [8, 76, 6, 0.58],
         [16, 81, 6, 0.64], [24, 79, 6, 0.6],
@@ -139,8 +138,7 @@ const schoolScore: Score = {
   bpm: 114, stepsPerBar: 16, bars: 8,
   tracks: [
     {
-      voice: "marimba",
-      gain: 0.66,
+      voice: "marimba", gain: 0.66,
       notes: [
         ...phrase(0, [
           [0, 74, 2, 0.74], [2, 76, 2, 0.7], [4, 79, 4, 0.78], [8, 74, 2, 0.7],
@@ -160,8 +158,7 @@ const schoolScore: Score = {
       ],
     },
     {
-      voice: "piano",
-      gain: 0.48,
+      voice: "piano", gain: 0.48,
       notes: [
         ...chord(0, [55, 59, 62], 4, 0.52), ...chord(8, [55, 59, 62], 4, 0.46),
         ...chord(16, [54, 57, 62], 4, 0.52), ...chord(24, [54, 57, 62], 4, 0.46),
@@ -174,8 +171,7 @@ const schoolScore: Score = {
       ],
     },
     {
-      voice: "bass",
-      gain: 0.48,
+      voice: "bass", gain: 0.48,
       notes: [
         [0, 43, 4, 0.65], [8, 50, 4, 0.58], [16, 42, 4, 0.64], [24, 50, 4, 0.56],
         [32, 40, 4, 0.64], [40, 47, 4, 0.56], [48, 48, 4, 0.64], [56, 50, 4, 0.58],
@@ -184,8 +180,7 @@ const schoolScore: Score = {
       ],
     },
     {
-      voice: "woodblock",
-      gain: 0.28,
+      voice: "woodblock", gain: 0.28,
       notes: pulseBars(8, 16, [[4, 76, 1, 0.45], [10, 81, 1, 0.32], [12, 76, 1, 0.48]]),
     },
   ],
@@ -196,8 +191,7 @@ const arcadeScore: Score = {
   bpm: 132, stepsPerBar: 16, bars: 8,
   tracks: [
     {
-      voice: "chip",
-      gain: 0.5,
+      voice: "chip", gain: 0.5,
       notes: [
         ...phrase(0, [
           [0, 70, 2, 0.72], [2, 74, 2, 0.74], [4, 77, 2, 0.78], [6, 74, 2, 0.72],

@@ -226,14 +226,8 @@ export function collectGrassMovers(
 }
 
 export type GrassCellVisitor = (
-  index: number,
-  x: number,
-  y: number,
-  h1: number,
-  h2: number,
-  hasFlower: boolean,
-  flowerTint: number,
-  edgeAlpha: number,
+  index: number, x: number, y: number, h1: number, h2: number,
+  hasFlower: boolean, flowerTint: number, edgeAlpha: number,
 ) => boolean;
 
 /** Zero-allocation grid iterator over grass tufts within `radius` of `anchor`. */

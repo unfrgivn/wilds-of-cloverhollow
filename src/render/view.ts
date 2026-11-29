@@ -106,9 +106,9 @@ export class GameView {
     this.entities = new OverworldEntityLayer(this.world, this.vfx, {
       ...depthLayers, ambientLayer: this.ambientLayer, emissiveLayer: this.emissiveLayer,
     });
-    this.cutsceneRender = new CutsceneRenderController(this.world, this.vfx, {
-      ...depthLayers, emissiveLayer: this.emissiveLayer,
-    });
+    this.cutsceneRender = new CutsceneRenderController(
+      this.world, this.vfx, { ...depthLayers, emissiveLayer: this.emissiveLayer },
+    );
     this.microDelights = new MicroDelightsRenderer(this.vfx, this.depth, this.shadowLayer);
     this.guidingButterfly = new GuidingButterflyRenderer(this.vfx);
     this.npcLife = new NpcLifeController(this.world, this.vfx);
@@ -298,8 +298,7 @@ export class GameView {
     this.effects.renderEmotes(
       state, area, playerPos, prev, alpha, activePet, activeRest, npcLife, reducedMotion,
     );
-    const viewportRect = this.frame.viewportRect;
-    this.effects.renderTimeOfDay(state, viewportRect);
+    const viewportRect = this.frame.viewportRect; this.effects.renderTimeOfDay(state, viewportRect);
     this.lantern.update(state, loaded.area, playerPos, this.effects, paused, reducedMotion);
     this.effects.updateStarGemGlints(state, reducedMotion);
     this.effects.updateHealBurst(state, playerPos, reducedMotion,
@@ -326,24 +325,21 @@ export class GameView {
       viewportRect, overworldVisible,
     });
     this.titleLife.update(
-      overworldVisible ? tl.clock : 0, viewportRect, tl.drift, paused, reducedMotion,
-    );
+      overworldVisible ? tl.clock : 0, viewportRect, tl.drift, paused, reducedMotion);
     this.battleView.root.position.set(frame.battleShake.x, frame.battleShake.y);
     this.viewport.visible = overworldVisible; this.scene.visible = overworldVisible;
     this.guidingButterfly.update(
       performance.now(), overworldVisible && !this.photoMode && state.dialogue === null &&
-        state.cutscene === undefined && state.transition === null, reducedMotion,
-    );
+        state.cutscene === undefined && state.transition === null, reducedMotion);
     this.depth.sortChildren();
     this.paperGrain.update({
       areaId: area.id, paused, overworldVisible, viewportRect, width, height,
       camera: { x: frame.camera.x + tl.drift.x, y: frame.camera.y + tl.drift.y },
-      baseScale: frame.baseScale,
-    });
-    const devTelemetry = import.meta.env.DEV || import.meta.env.MODE === "harness"
-      ? { zoom: frame.zoom, framing: frame.framing, shakeOffset: frame.shakeOffset,
-          effects: this.effects, titleInfo: this.titleLife.info() }
-      : undefined;
+      baseScale: frame.baseScale });
+    const devTelemetry = import.meta.env.DEV || import.meta.env.MODE === "harness" ? {
+      zoom: frame.zoom, framing: frame.framing, shakeOffset: frame.shakeOffset,
+      effects: this.effects, titleInfo: this.titleLife.info(),
+    } : undefined;
     syncDevRenderDiagnostics(this.label, state, width, this.photoMode, devTelemetry);
     this.frame.applyFade(fadeAlpha(state.transition, this.world.tunables.doorFadeTicks));
   }

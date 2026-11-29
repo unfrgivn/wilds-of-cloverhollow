@@ -180,16 +180,11 @@ export function createMusicPlayer(
     tensionGain.connect(gain);
 
     const voiceTargets: Readonly<Record<InstrumentVoice, AudioNode>> = {
-      piano: targetFor("piano"),
-      celesta: targetFor("celesta"),
-      marimba: targetFor("marimba"),
-      harp: targetFor("harp"),
-      flute: targetFor("flute"),
-      bass: targetFor("bass"),
-      pad: targetFor("pad"),
-      chip: targetFor("chip"),
-      shaker: targetFor("shaker"),
-      woodblock: targetFor("woodblock"),
+      piano: targetFor("piano"), celesta: targetFor("celesta"),
+      marimba: targetFor("marimba"), harp: targetFor("harp"),
+      flute: targetFor("flute"), bass: targetFor("bass"),
+      pad: targetFor("pad"), chip: targetFor("chip"),
+      shaker: targetFor("shaker"), woodblock: targetFor("woodblock"),
     };
 
     return { gain, voiceTargets, lanternGain, lanternTarget, tensionGain, panners };
@@ -412,11 +407,7 @@ export function createMusicPlayer(
       }
       sync();
     },
-    setMix: (next) => {
-      mixActive = next.active;
-      mixGain = next.gain;
-      sync();
-    },
+    setMix: (next) => { mixActive = next.active; mixGain = next.gain; sync(); },
     isPlaying: () => canRun(),
     sync,
   };

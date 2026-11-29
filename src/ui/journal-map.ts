@@ -23,6 +23,7 @@ export type JournalMapPage = {
   render: (view: JournalMapView, counts: JournalMapCollectionCounts) => void;
   resetSelection: () => void;
   stepLandFocus: (delta: -1 | 1) => boolean;
+  focusCurrentLand: () => boolean;
   focusStoryObjectiveLand: () => boolean;
   selectAtlasFilterByIndex: (index: number) => boolean;
 };
@@ -65,8 +66,7 @@ export function createJournalMapPage(
   const map = element("div", "journal-map");
   const mapRoutes = document.createElementNS(SVG_NAMESPACE, "svg");
   mapRoutes.setAttribute("class", "journal-map-routes");
-  mapRoutes.setAttribute("viewBox", "0 0 2400 1610");
-  mapRoutes.setAttribute("aria-hidden", "true");
+  mapRoutes.setAttribute("viewBox", "0 0 2400 1610"); mapRoutes.setAttribute("aria-hidden", "true");
   const mapLabels = element("div", "journal-map-labels");
   const mapBadges = element("div", "journal-map-badges");
   const star = element("div", "journal-map-star");
@@ -74,8 +74,7 @@ export function createJournalMapPage(
   star.setAttribute("aria-label", "You are here");
   const storyBeacon = createMapStoryBeacon();
   const expandBtn = element("button", "journal-map-expand-btn");
-  expandBtn.type = "button";
-  expandBtn.textContent = "⤢ Full Map";
+  expandBtn.type = "button"; expandBtn.textContent = "⤢ Full Map";
   expandBtn.setAttribute("aria-label", "Open fullscreen valley map");
   expandBtn.addEventListener("click", () => options?.onOpenFullscreen?.(expandBtn));
   map.addEventListener("dblclick", (event) => {
@@ -100,8 +99,7 @@ export function createJournalMapPage(
   const mapKeepsakesPill = element("span", "journal-map-pill");
   setAttribute(mapKeepsakesPill, "data-stat", "keepsakes");
   const mapTreasuresBtn = element("button", "journal-treasures-btn");
-  mapTreasuresBtn.type = "button";
-  mapTreasuresBtn.hidden = true;
+  mapTreasuresBtn.type = "button"; mapTreasuresBtn.hidden = true;
   mapTreasuresBtn.setAttribute("aria-label", "Open field treasures");
   const mapLegend = element("span", "journal-map-legend");
   mapLegend.append(busStopIcon(), "Bus");
@@ -109,11 +107,8 @@ export function createJournalMapPage(
   mapFooter.append(mapDetail, mapSummary);
   mapPage.append(storyBanner, mapStage, mapFooter);
 
-  let mapSignature = "";
-  let routeSignature = "";
-  let badgeSignature = "";
-  let selectedLandId: string | null = null;
-  let hoveredLandId: string | null = null;
+  let mapSignature = ""; let routeSignature = ""; let badgeSignature = "";
+  let selectedLandId: string | null = null; let hoveredLandId: string | null = null;
   let activeFilter: AtlasFilter = "all";
   let latestView: JournalMapView | null = null;
   let latestPins: Map<string, AtlasPinSummary> = new Map();
@@ -184,6 +179,16 @@ export function createJournalMapPage(
     if (landId !== null) selectLand(landId, alwaysNotify);
   };
 
+  const focusCurrentLand = (): boolean => {
+    const landId = latestView?.currentLand ?? null;
+    if (landId === null) return false;
+    const pin = visibleLandPins().find((el) => el.dataset.land === landId);
+    if (pin === undefined) return false;
+    selectLand(landId, true);
+    pin.focus({ preventScroll: true });
+    return true;
+  };
+
   const focusStoryObjectiveLand = (): boolean => {
     const target = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
     if (target === null) return false;
@@ -228,7 +233,8 @@ export function createJournalMapPage(
   };
 
   return {
-    root: mapPage, stepLandFocus, focusStoryObjectiveLand, selectAtlasFilterByIndex,
+    root: mapPage, stepLandFocus, focusCurrentLand, focusStoryObjectiveLand,
+    selectAtlasFilterByIndex,
     resetSelection: () => {
       selectedLandId = null;
       hoveredLandId = null;

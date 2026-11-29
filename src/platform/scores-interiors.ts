@@ -1,12 +1,5 @@
 import {
-  arp,
-  chord,
-  padBars,
-  phrase,
-  pulseBars,
-  waltzAccomp,
-  type NoteEvent,
-  type Score,
+  arp, chord, padBars, phrase, pulseBars, waltzAccomp, type NoteEvent, type Score,
 } from "./scores-helpers";
 import { roomScores } from "./scores-rooms";
 

@@ -102,13 +102,7 @@ export function createFoeFormationHud(hud: HTMLElement): {
     const intent = makeIntentSticker();
     button.append(head, track, intent.root);
     const node: FoePlateNode = {
-      button,
-      name,
-      soothedBadge,
-      track,
-      fill,
-      intent,
-      foeIndex: 0,
+      button, name, soothedBadge, track, fill, intent, foeIndex: 0,
     };
     button.addEventListener("click", () => {
       if (!button.disabled) selectHandler(node.foeIndex);
@@ -272,15 +266,8 @@ export function createBattlePeekCard(root: HTMLElement): {
 
   const peekTip = element("div", "battle-peek-tip");
   peekCard.append(
-    peekHead,
-    peekMeta,
-    peekIntentRow,
-    peekStatusRow,
-    peekOddsRow,
-    peekPinsRow,
-    peekFeelingsRow,
-    peekTreatsRow,
-    peekTip,
+    peekHead, peekMeta, peekIntentRow, peekStatusRow, peekOddsRow,
+    peekPinsRow, peekFeelingsRow, peekTreatsRow, peekTip,
   );
   root.append(peekCard);
 

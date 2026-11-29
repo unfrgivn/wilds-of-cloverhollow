@@ -34,6 +34,9 @@ const OUTDOOR_GOLDEN_AREAS = new Set([
   "hills",
   "sanctuary",
   "field",
+  "mill-yard",
+  "hot-springs",
+  "ancient-hollow",
 ]);
 
 const MORNING_HOME_AREAS = new Set(["bedroom", "kitchen"]);

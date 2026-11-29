@@ -60,22 +60,43 @@ const OUTDOOR_PATHWAY_TRIGGERS: Readonly<Record<string, ReadonlySet<string>>> = 
   sanctuary: new Set(["hills"]),
 };
 
-const COAST_PATHWAY_AREAS: ReadonlySet<string> = new Set(["bay", "boardwalk", "trail"]);
+const COAST_PATHWAY_AREAS: ReadonlySet<string> = new Set([
+  "bay",
+  "boardwalk",
+  "trail",
+  "tidal-market",
+  "kelp-cove",
+]);
 const MOUNTAIN_PATHWAY_AREAS: ReadonlySet<string> = new Set([
   "pass",
   "woods",
   "mist",
   "enchanted",
+  "ancient-hollow",
+  "canopy-bridges",
+  "hot-springs",
+  "root-entry",
+  "starlight-nexus",
 ]);
 
 const AREA_EXIT_LABELS: Readonly<Record<string, string>> = {
+  "ancient-hollow": "Ancient Hollow",
   bay: "Bubblegum Bay",
   boardwalk: "Boardwalk",
+  "canopy-bridges": "Enchanted Canopy",
+  "cavern-heart": "Crystal Heart",
+  "cavern-mirrors": "Mirror Hall",
+  "cavern-resonance": "Resonance Chamber",
   crossing: "Willowbrook",
   enchanted: "Enchanted Forest",
   field: "Playing Field",
   greenhouse: "Old Greenhouse",
+  "grotto-entry": "Sea-Glass Descent",
+  "grotto-heart": "Tide Heart",
+  "grotto-vault": "Sunken Vault",
   hills: "Clover Hills",
+  "hot-springs": "Alpine Hot Springs",
+  "kelp-cove": "Kelp Cove",
   lane: "Sunberry Lane",
   "mill-gearhouse": "Mill Gearhouse",
   "mill-loft": "Mill Bell Loft",
@@ -86,10 +107,13 @@ const AREA_EXIT_LABELS: Readonly<Record<string, string>> = {
   pass: "Pinecone Pass",
   playground: "Playground",
   plaza: "Town Plaza",
+  "root-entry": "Root Labyrinth",
   "rosie-cottage": "Rosie's Cottage",
   sanctuary: "Sanctuary",
   school: "School",
   "school-basement": "Supply Cellar",
+  "starlight-nexus": "Starlight Nexus",
+  "tidal-market": "Coral Pier Market",
   trail: "Cliffside Trail",
   woods: "Whispering Woods",
 };

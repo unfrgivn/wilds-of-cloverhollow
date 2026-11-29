@@ -27,6 +27,16 @@ export const INDOOR_AREAS = new Set([
   "jordan-cabin",
   "milo-house",
   "rosie-cottage",
+  "school-basement",
+  "greenhouse",
+  "mill-gearhouse",
+  "mill-loft",
+  "cavern-mirrors",
+  "cavern-resonance",
+  "cavern-heart",
+  "grotto-entry",
+  "grotto-vault",
+  "grotto-heart",
 ]);
 
 export const ADULT_NPCS = new Set([

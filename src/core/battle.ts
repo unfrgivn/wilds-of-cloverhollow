@@ -1,4 +1,4 @@
-import type { ActionFrame, Battle, Critter, FeelingId, State, World } from "./types";
+import type { ActionFrame, Battle, Critter, FeelingId, Grade, State, World } from "./types";
 import {
   addTreat, applyPlainSnack, battleMessage, consumeTreat, moveOn, purchaseTreat, restTurn,
   stepAllyTarget, stepFluteAssist, stepLassoAssist, stepRecoverCommand, stepTalkPhase,
@@ -331,11 +331,14 @@ function stepBattleInner(
       }
     } else if (next.phase === "burst") {
       const letGo = next.windUp;
+      const enemyAmbushHit = next.turn === 0 && next.ambush === "enemy";
       const [roll, afterRoll]: [number, State] =
-        letGo === null ? nextRandom(nextBase) : [1, nextBase];
-      const rolledBig = letGo === null
-        ? roll < critter.burst.bigChance
-        : letGo.popped.every((popped) => !popped);
+        letGo === null && !enemyAmbushHit ? nextRandom(nextBase) : [1, nextBase];
+      const rolledBig = enemyAmbushHit
+        ? true
+        : letGo === null
+          ? roll < critter.burst.bigChance
+          : letGo.popped.every((popped) => !popped);
       const steady = next.lassoSteady === true;
       const big = steady || hasBattleStatus(next.statuses, "tangled") ? false : rolledBig;
       const { lassoSteady: _lassoSteady, ...withoutSteady } = next;
@@ -343,9 +346,11 @@ function stepBattleInner(
       const withClearedWindUp = cleared.foes === undefined
         ? cleared
         : updateTargetFoe(cleared, { windUp: null });
-      const [grade, rolled] = rollBurstDefenseGrade(
-        world, afterRoll, withClearedWindUp, critter, gentleTiming,
-      );
+      const [grade, rolled]: [Grade, State] = enemyAmbushHit
+        ? ["miss", afterRoll]
+        : rollBurstDefenseGrade(
+            world, afterRoll, withClearedWindUp, critter, gentleTiming,
+          );
       return resolveBurstCheckDefense(
         world,
         state,

@@ -29,7 +29,8 @@ export type SoundCue =
   | `footstep-${import("./surfaces").Surface}`
   | "door" | "area-arrive" | "coin" | "item" | "sticker"
   | "lantern-on" | "lantern-off" | "battle-start" | "battle-command"
-  | "battle-together" | "battle-hit" | "battle-recover" | "battle-win" | "battle-run"
+  | "battle-together" | "battle-hit" | "battle-great" | "battle-miss" | "battle-recover"
+  | "battle-win" | "battle-run"
   | "battle-rest" | "battle-faint" | "battle-beat"
   | "level-up"
   | "claw-move" | "claw-drop" | "claw-grab" | "claw-miss" | "prize-won"
@@ -63,7 +64,8 @@ const allSoundCues: Readonly<Record<SoundCue, true>> = {
   "footstep-stone": true, "footstep-tile": true, "footstep-carpet": true,
   door: true, "area-arrive": true, coin: true, item: true, sticker: true,
   "lantern-on": true, "lantern-off": true, "battle-start": true, "battle-command": true,
-  "battle-together": true, "battle-hit": true, "battle-recover": true, "battle-win": true,
+  "battle-together": true, "battle-hit": true, "battle-great": true, "battle-miss": true,
+  "battle-recover": true, "battle-win": true,
   "battle-run": true, "battle-rest": true, "battle-faint": true, "battle-beat": true,
   "level-up": true,
   "claw-move": true, "claw-drop": true, "claw-grab": true, "claw-miss": true, "prize-won": true,
@@ -150,6 +152,8 @@ export function soundCues(
     if (next.battle.firstStrike === "lasso") cues.push("lasso-twirl");
     else if (next.battle.firstStrike === "lantern") cues.push("lantern-on");
     else if (next.battle.firstStrike === "flute") cues.push("flute");
+    else if (next.battle.ambush === "player") cues.push("battle-great");
+    else if (next.battle.ambush === "enemy") cues.push("battle-miss");
     cues.push("battle-start");
   }
   if (previous.battle !== null && next.battle === null) {

@@ -7,22 +7,22 @@ import {
 import {
   applyDualComboTheater, applyRecoverTheater, applySnackTheater,
   applySoothedAndReward, applyTalkTheater, applyTogetherActive, applyTogetherReady,
-  applyWindUpAndFizzle, clamp01, classifySnackTheater, emitBattleMissVfx, emitBattleStatusVfx,
-  emitFirstStrikeVfx, emitRainbowLassoVfx, emitSoothedConfettiVfx, isDualComboActive,
-  isLassoActionActive, isRecoverTheater, isTalkTheater, LASSO_ARC_DURATION, radialBurst,
-  type BattleStageMood, type BattleVfxParticle,
+  applyWindUpAndFizzle, clamp01, classifySnackTheater, emitAmbushVfx, emitBattleMissVfx,
+  emitBattleStatusVfx, emitFirstStrikeVfx, emitRainbowLassoVfx, emitSoothedConfettiVfx,
+  isDualComboActive, isLassoActionActive, isRecoverTheater, isTalkTheater, LASSO_ARC_DURATION,
+  radialBurst, type BattleStageMood, type BattleVfxParticle,
 } from "./battle-vfx";
 
 export {
-  applyDualComboTheater, classifySnackTheater, DUAL_COMBO_PALETTES, ECHO_CHIME_COLORS,
-  echoNoteColor, emitBattleMissVfx, emitBattleStatusVfx, emitEchoChimeVfx, emitFirstStrikeVfx,
-  emitLeanWindVfx, emitPeekabooVfx, emitRainbowLassoVfx, emitSoothedConfettiVfx, emitSpinSnagVfx,
-  emitTraceBrushVfx, emitWhackVfx, emitWhichOneVfx, FIRST_STRIKE_VFX_TINTS, FIZZ_TINTS,
-  isDualComboActive, isLassoActionActive, isRecoverTheater, isTalkTheater, LASSO_ARC_DURATION,
-  LEAN_WIND_TINTS, MISS_VFX_TINTS, PEEKABOO_DUST_TINT, PEEKABOO_WARNING_TINT, PEEKABOO_WATCH_TINTS,
-  radialBurst, RAINBOW_HEARTS, RAINBOW_LASSO_COLORS, RECOVER_SPARKLE_TINTS, RELIEF_PETALS,
-  SOOTHED_CONFETTI_COLORS, SPARKLE_TINTS, SPIN_SNAG_COLORS, STATUS_VFX_TINTS,
-  TRACE_BRUSH_COLORS, WHACK_VFX_COLORS, WHICH_ONE_VFX_COLORS,
+  AMBUSH_VFX_TINTS, applyDualComboTheater, classifySnackTheater, DUAL_COMBO_PALETTES,
+  ECHO_CHIME_COLORS, echoNoteColor, emitAmbushVfx, emitBattleMissVfx, emitBattleStatusVfx,
+  emitEchoChimeVfx, emitFirstStrikeVfx, emitLeanWindVfx, emitPeekabooVfx, emitRainbowLassoVfx,
+  emitSoothedConfettiVfx, emitSpinSnagVfx, emitTraceBrushVfx, emitWhackVfx, emitWhichOneVfx,
+  FIRST_STRIKE_VFX_TINTS, FIZZ_TINTS, isDualComboActive, isLassoActionActive, isRecoverTheater,
+  isTalkTheater, LASSO_ARC_DURATION, LEAN_WIND_TINTS, MISS_VFX_TINTS, PEEKABOO_DUST_TINT,
+  PEEKABOO_WARNING_TINT, PEEKABOO_WATCH_TINTS, radialBurst, RAINBOW_HEARTS, RAINBOW_LASSO_COLORS,
+  RECOVER_SPARKLE_TINTS, RELIEF_PETALS, SOOTHED_CONFETTI_COLORS, SPARKLE_TINTS, SPIN_SNAG_COLORS,
+  STATUS_VFX_TINTS, TRACE_BRUSH_COLORS, WHACK_VFX_COLORS, WHICH_ONE_VFX_COLORS,
   type BattleStageMood, type BattleVfxAnchor, type BattleVfxBlend, type BattleVfxParticle,
   type BattleVfxTexture, type BattleVfxTextureKey, type EchoChimeMotion, type EchoColor,
   type SnackTheaterKind, type SpinSnagColors, type SpinSnagMotion, type TraceBrushMotion,
@@ -430,8 +430,9 @@ export function computeBattleChoreography(
     emitSoothedConfettiVfx(vfx, battle.phaseTicks, reducedMotion);
   }
 
-  // 14. Overworld First-Strike starburst, active Cozy Battle Statuses & Miss/Dodge stage VFX.
+  // 14. Overworld First-Strike & Ambush starbursts, Cozy Battle Statuses & Miss/Dodge VFX.
   emitFirstStrikeVfx(vfx, battle, tick, reducedMotion);
+  emitAmbushVfx(vfx, battle, tick, reducedMotion);
   emitBattleStatusVfx(vfx, battle, tick, reducedMotion);
   emitBattleMissVfx(vfx, battle, tick, reducedMotion);
 

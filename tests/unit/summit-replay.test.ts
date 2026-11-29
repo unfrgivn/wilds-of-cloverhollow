@@ -29,7 +29,7 @@ function replay(path: string): State {
 describe("the Alpine Summit Overlook & Ski Lift recording", () => {
   it("rides the ski lift up, explores telescope, cocoa, aurora cairn, and glides back down", () => {
     const state = replay("tests/sim/scripts/new-game/summit.json");
-    expect(state.tick).toBe(8595);
+    expect(state.tick).toBe(8666);
     expect(state.area).toBe("pass");
     expect(state.player).toEqual({ x: 485, y: 490 });
     expect(state.coins).toBe(98);

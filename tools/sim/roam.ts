@@ -40,8 +40,21 @@ const valid = (point: Point, area: Area): boolean => {
     );
 };
 
-const openNear = (origin: Point, area: Area, gap: number): Point => {
+const FACING_DIR: Readonly<Record<"up" | "down" | "left" | "right", Point>> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+
+const openNear = (
+  origin: Point & { facing: "up" | "down" | "left" | "right" },
+  area: Area,
+  gap: number,
+): Point => {
+  const front = FACING_DIR[origin.facing];
   const dirs: readonly Point[] = [
+    front,
     { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 },
     { x: 0.7071, y: 0.7071 }, { x: -0.7071, y: 0.7071 },
     { x: 0.7071, y: -0.7071 }, { x: -0.7071, y: -0.7071 },
@@ -67,7 +80,14 @@ const scripted = (): string => {
   const initial = state.wild[0];
   const startArea = world.areas[state.area];
   if (initial === undefined || startArea === undefined) throw new Error("roamer did not spawn");
-  state = { ...state, player: openNear(initial, startArea, 120) };
+  state = {
+    ...state,
+    player: openNear(initial, startArea, 120),
+    wild: state.wild.map((critter, index) =>
+      index === 0
+        ? { ...critter, pauseTicks: Math.max(critter.pauseTicks, world.tunables.roam.noticeTicks) }
+        : critter),
+  };
   for (let tick = 0; tick < 200 && state.battle === null; tick += 1)
     state = step(world, state, blankInput()).state;
   if (state.battle === null) throw new Error("roamer did not start a battle");

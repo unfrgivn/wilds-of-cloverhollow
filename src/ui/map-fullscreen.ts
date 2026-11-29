@@ -381,6 +381,7 @@ export function createFullscreenMapOverlay(
       if (code === "KeyC" || code === "Home") { centerOnFae(); return stop(); }
       if (code === "KeyH" || code === "End") { centerOnGoal(); return stop(); }
       if (code === "KeyL") { toggleLandmarks(); return stop(); }
+      if (code === "KeyI") { hud.inspectorToggleBtn.click(); return stop(); }
       if (code === "BracketLeft" || code === "BracketRight") {
         stepFilter(code === "BracketRight" ? 1 : -1); return stop();
       }

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 355 + Phase D Complete: 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 356 + Phase D Complete: 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7513,6 +7513,25 @@ trunks keep its two exits.
     `gardenDewBonus > 0` (`sunshower`), a pastel sky-blue die-cut `.workbench-dew-pill`
     (`data-weather="sunshower"`, zero `<text>` SVG droplet+sparkle) displays
     `"☀ Rainbow Sunshower · +1 Garden Dew"` (omitted cleanly when `gardenDewBonus === 0`).
+  - One-tap Quick Garden Care bar & live Workbench tab readiness badges (Milestone 354):
+    pure zero-cycle `src/ui/workbench-actions.ts` & `src/ui/workbench-actions.css`
+    (routed into `ui-overlays`) export `waterAllBeds`, `harvestAllBeds`,
+    `workbenchTabReadiness`, `workbenchTabBadgeSpec`, `buildGardenQuickBar`, and
+    `applyWorkbenchTabBadge`. Inside `buildGardenPanel` (`src/ui/workbench-panels.ts`),
+    whenever at least one planted bed is waterable or blooming, `.workbench-quickbar`
+    (`role="group"`, `aria-label="Quick garden care"`) mounts between `.workbench-dew-pill`
+    and `.workbench-bed-grid` with pastel one-tap `💧 Water All (N)`
+    (`data-wb-quick="water-all"`, preserving Rainbow Sunshower `+1 Dew` per watered bed
+    and firing `"garden-water"` foley) and `🌸 Harvest All (N)`
+    (`data-wb-quick="harvest-all"`, granting full bloom yields + bonus treats and firing
+    `"tool-sparkle"` foley), hiding cleanly when all beds are empty or cared for. Inside
+    `src/ui/workbench.ts`, all 3 Workbench tabs (`Magical Garden`, `Craft Snacks`,
+    `Tool Upgrades`) show live pastel `.workbench-tab-badge` pills (`N Ready` /
+    `N Thirsty`, craftable snack count, `N Ready` tool upgrades) paired with non-redundant
+    VoiceOver `aria-label` suffixes and `data-wb-quick` keyboard/gamepad focus restoration,
+    with `>= 44 px` touch buttons under `:root[data-touch="on"]`, `@media (hover: hover)
+    and (pointer: fine)` zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion
+    parity, and `-webkit-touch-callout: none`.
 
 ## 9. Journal and stickers
 - Experience is saved as XP for Fae and each party member. A member's level is

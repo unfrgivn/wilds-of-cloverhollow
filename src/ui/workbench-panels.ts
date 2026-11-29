@@ -26,6 +26,7 @@ import {
 import { weatherForArea } from "../core/weather";
 import { assetUrl } from "../platform/assets";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
+import { buildGardenQuickBar } from "./workbench-actions";
 
 export type WorkbenchTab = "garden" | "snacks" | "upgrades";
 export type WorkbenchFeedback =
@@ -172,7 +173,8 @@ export function buildGardenPanel(
   commit: WorkbenchCommit,
 ): HTMLElement {
   const wrap = el("div", "workbench-body");
-  const weatherInfo = weatherForArea("woods", state.tick, getCozyWeatherMode());
+  const weatherMode = getCozyWeatherMode();
+  const weatherInfo = weatherForArea("woods", state.tick, weatherMode);
   const dewBonus = weatherInfo.effects.gardenDewBonus;
   if (dewBonus > 0) {
     const dewPill = el("div", "workbench-dew-pill");
@@ -188,6 +190,8 @@ export function buildGardenPanel(
     );
     wrap.append(dewPill);
   }
+  const quickBar = buildGardenQuickBar(world, state, weatherMode, commit);
+  if (quickBar !== null) wrap.append(quickBar);
   const grid = el("div", "workbench-bed-grid");
   const beds = gardenBeds(state);
   const garden = world.garden;

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 374 + Phase D Complete: Heart-to-Heart Keepsake Spotlight Apple HIG >= 44 px Entrance Fix & Backspace Parity + Pure Zero-Cycle vitals-party/fish-math Core Headroom Splits, Overworld Dialogue & Battle Talk Instant Digit1-6 Choice Picking & battle-vfx-spin/battle-stage-helpers Splits, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 375 + Phase D Complete: Strategy Bestiary Live Pin-Adjusted Matchup Odds & Dream Encore Trophy Mastery Badges, Heart-to-Heart Spotlight HIG Fix & Core Headroom Splits, Overworld Dialogue & Battle Talk Digit1-6 Choice Picking, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8867,6 +8867,19 @@ trunks keep its two exits.
     calmed Wave-D mini-bosses and post-reveal `hooded-kid` -> `milo` (strict
     §1.2 Milo secrecy), while non-human critters keep their die-cut `entry.image`
     sprites.
+    **Live Pin-Adjusted Matchup Odds & Dream Encore Trophy Mastery Badges
+    (Milestone 373):** pure zero-cycle `src/ui/journal-bestiary-detail.ts` and
+    `src/ui/journal-bestiary-odds.css` (routed cleanly into `ui-journal-modals`
+    and wired through `src/ui/journal-bestiary.ts` & `src/shell/journal-view-model.ts`)
+    mount a compact pastel mint-gold `.journal-bestiary-odds` pill row
+    (`data-boosted="on"|"off"`, `role="group"`, `aria-label="Your matchup odds"`,
+    `YOUR ODDS` + `previewBestiaryMatchupOdds(level, equippedBadgeIds, gentleTiming)`
+    matching `attackGradeOdds` & `burstDefenseOdds` 1-to-1 across Levels `1..12`
+    with subtle `Pin Boost` / `Gentle` chips) directly below the calmed header,
+    and surface `formatBestiaryEncoreBadge` in `.journal-bestiary-title-row`
+    (golden `.is-encore-won` `★ Encore · N/3 ★` when won, lavender-dashed
+    `.is-encore-ready` `Encore Rematch Ready` once the Shrine is unlocked,
+    omitted pre-finale and on non-Encore wild critters).
   - Supports 4 filter pills (`All`, `Calmed`, `Mystery`, `Mini-Bosses`), full
     keyboard (`Escape`, unmodified `X`/`B`, `ArrowLeft`/`ArrowRight`, `[`/`]`,
     unmodified `Digit1`–`Digit4` instant filter switching via `modalDigitIndex`

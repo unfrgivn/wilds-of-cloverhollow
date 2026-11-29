@@ -14125,6 +14125,38 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-374.test.ts` and Chromium + WebKit e2e (`milestone-372`, `fish`, `ui-gallery`).
 - Gates: `ink:check`, `typecheck`, targeted units (`15` files / `76` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `160.29 kB`, `core-engine` `392.22 kB`, max app chunk `render-engine` `393.26 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `62` CSS files guarded), 4/4 repeat-each=2 Chromium & WebKit (`milestone-372`), and 3/3 Chromium (`fish`, `ui-gallery`, `0` snapshot diffs).
 
+## Milestone 375: Strategy Bestiary Live Pin-Adjusted Matchup Odds (`Great % · Miss % · Dodge %`), Dream Encore Trophy Mastery Badges (`★ Encore · N/3 ★`) & Zero-Cycle `src/ui/journal-bestiary-detail.ts` Split **Status:** ✅ Completed (2026-11-29)
+- Completes Cloverhollow's 4-way live Seeded-RNG tactical odds ecosystem
+  (Battle Field Guide Peek + Dream Memory Shrine + Backpack Charm Pins +
+  Strategy Bestiary!) so every calmed critter in the 41-critter / 18-boss
+  Strategy Bestiary shows live odds adjusted for that critter's exact level +
+  Fae's equipped Charm Pins & Gentle Timing, while calmed Encore Bosses display
+  their live Dream Encore Trophy star mastery badge — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/render`, `src/ui/journal-bestiary.css`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and 99/99 `ui-gallery` green.
+- Zero-cycle Bestiary Detail & Matchup Odds (`src/ui/journal-bestiary-detail.ts`
+  `243 < 250`, `src/ui/journal-bestiary-odds.css` `88 < 95`,
+  `src/ui/journal-bestiary.ts` `358 < 360 < 480`, `src/shell/journal-view-model.ts`
+  `407 <= 500`):
+  - Exported pure `previewBestiaryMatchupOdds(level, equippedBadgeIds,
+    gentleTiming)` matching `src/core/battle-rng.ts` exact Lv 1..12 math,
+    `formatBestiaryEncoreBadge(record, shrineUnlocked)` (`★ Encore · N/3 ★` /
+    `Encore Rematch Ready`), and `buildBestiaryMatchupRow`, slimming
+    `journal-bestiary.ts` by 120 lines (`478 -> 358`) while preserving all
+    existing exports & unit contracts (`journal-bestiary-bust`, `key === "b" ||
+    key === "B"`).
+  - Also updated stale `Base Dodge 21% -> 24%` in `tests/e2e/milestone-313.spec.ts`
+    matching Mr. Pip's rebalanced Lv 5.
+- Evidence: `tests/unit/milestone-375.test.ts`,
+  `tests/e2e/milestone-375.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m373-bestiary-matchup-1280.jpg` and
+  `m373-bestiary-matchup-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**453/453 unit files / 2,913 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `160.19 kB`, max
+  non-vendor `393.40 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `63` CSS files guarded), 16/16
+  Chromium & WebKit Bestiary e2e, and 99/99 Chromium `ui-gallery` tests.
 
 
 

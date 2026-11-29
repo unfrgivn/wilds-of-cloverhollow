@@ -1,0 +1,88 @@
+.journal-bestiary-detail[data-bestiary-mode="tactical"] {
+  gap: 3px; padding: 4px 8px;
+}
+.journal-bestiary-detail[data-bestiary-mode="tactical"] .journal-bestiary-medallion.is-portrait {
+  flex-basis: 52px; width: 52px; height: 52px;
+}
+.journal-bestiary-detail[data-bestiary-mode="tactical"] .portrait-medallion.journal-bestiary-bust {
+  width: 52px; height: 52px;
+}
+.journal-bestiary-detail[data-bestiary-mode="tactical"] .journal-bestiary-section { gap: 2px; }
+.journal-bestiary-detail[data-bestiary-mode="tactical"] .journal-bestiary-check,
+.journal-bestiary-detail[data-bestiary-mode="tactical"] .journal-bestiary-windup,
+.journal-bestiary-detail[data-bestiary-mode="tactical"] .journal-bestiary-phase2 {
+  gap: 1px; padding: 3px 6px;
+}
+.journal-bestiary-detail[data-bestiary-mode="tactical"] .journal-bestiary-callout-text {
+  line-height: 1.15;
+}
+
+.journal-bestiary-odds {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 2px 6px; padding: 2px 7px; box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink); border-radius: 10px;
+  background: linear-gradient(180deg, #fffdf6 0%, #f5efe0 100%);
+  box-shadow: inset 0 0 0 1.5px #fffdf8; color: var(--sticker-ink);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: background 110ms ease-out, border-color 110ms ease-out;
+}
+.journal-bestiary-odds[data-boosted="on"] {
+  border-color: #4f6a34;
+  background: linear-gradient(180deg, #ecf8de 0%, #fbf1c9 100%);
+}
+.journal-bestiary-odds:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.journal-bestiary-odds-main {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0;
+}
+.journal-bestiary-odds-label {
+  flex: 0 0 auto; color: #4f6a34; font-size: 9px; font-weight: 900;
+  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.12;
+}
+.journal-bestiary-odds-value {
+  color: var(--sticker-ink); font-size: 10px; font-weight: 900;
+  font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap;
+}
+
+.journal-bestiary-odds-chips {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; flex: 0 0 auto;
+}
+.journal-bestiary-odds-chip {
+  padding: 0 5px; border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  background: #fffdf6; color: var(--sticker-ink);
+  font-size: 8.5px; font-weight: 900; line-height: 1.15; white-space: nowrap;
+}
+.journal-bestiary-odds-chip.is-pin {
+  border-color: #4f6a34; background: #e6f5d6; color: #2f4a1a;
+}
+.journal-bestiary-odds-chip.is-gentle {
+  border-color: #4c6c84; background: #e3f2fb; color: #264257;
+}
+
+.journal-bestiary-pill.is-encore-won {
+  border-color: #7c5612;
+  background: linear-gradient(180deg, #fff3b6 0%, #f7d668 100%);
+  box-shadow: inset 0 0 0 1px #fffdf6;
+  color: var(--sticker-ink); font-variant-numeric: tabular-nums;
+}
+.journal-bestiary-pill.is-encore-ready {
+  border-style: dashed; border-color: #532e6e;
+  background: linear-gradient(180deg, #faf3ff 0%, #eee0fb 100%);
+  color: #3f2157;
+}
+
+@media (max-height: 500px) {
+  .journal-bestiary-detail[data-bestiary-mode="tactical"] .journal-bestiary-medallion.is-portrait,
+  .journal-bestiary-detail[data-bestiary-mode="tactical"] .portrait-medallion.journal-bestiary-bust {
+    flex-basis: 44px; width: 44px; height: 44px;
+  }
+  .journal-bestiary-odds { padding: 2px 6px; gap: 2px 4px; border-radius: 9px; }
+  .journal-bestiary-odds-label { font-size: 8.5px; }
+  .journal-bestiary-odds-value { font-size: 9.5px; white-space: normal; }
+  .journal-bestiary-odds-chip { padding: 0 5px; font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-bestiary-odds { transition: none; }
+}
+:root[data-reduced-motion="on"] .journal-bestiary-odds { transition: none; }

@@ -52,6 +52,7 @@ import type { AtlasFrame, AtlasImage } from "../ui/atlas";
 import { DEFAULT_ENDING_POSTCARD, type CreditsView } from "../ui/credits";
 import type { JournalInputMode, JournalView, JukeboxMeta } from "../ui/journal";
 import type { JournalBestiaryEntry, JournalBestiaryRenderView } from "../ui/journal-bestiary";
+import type { BestiaryEncoreRecord } from "../ui/journal-bestiary-detail";
 import { cropPortraitFrame, expressionPortraitSource } from "../ui/portraits";
 import { buildJournalVitalsView } from "./vitals-flow";
 
@@ -132,10 +133,19 @@ function buildBestiaryView(
   world: World,
   state: State,
   art: JournalArt,
+  equippedBadgeIds: readonly string[],
+  encoreSummary?: JournalEncoreSummary,
 ): JournalBestiaryRenderView {
   const summary = buildBestiarySummary(world, state);
+  const encoreByCritter: Record<string, BestiaryEncoreRecord> = {};
+  for (const item of encoreSummary?.entries ?? []) {
+    encoreByCritter[item.id] = { won: item.won, bestStars: item.stars };
+  }
   return {
     ...summary,
+    equippedBadgeIds,
+    encoreUnlocked: encoreSummary?.unlocked === true,
+    encoreByCritter,
     entries: summary.entries.map((entry) => ({
       ...entry,
       image: entry.calmed ? art.stickerArt(entry.critterId, entry.frame) : null,
@@ -208,6 +218,8 @@ export function buildJournalView(
     world.storyVariable(state.ink, variable) === true;
   const currentLand = world.areas[state.area]?.land ?? null;
   const chronicle = open ? evaluateStoryChronicleWithHint(world, state) : undefined;
+  const badges = open ? buildBadgesView(world, state, art) : undefined;
+  const encoreSummary = open ? encoreJournalSummary(world, state) : undefined;
   const storyHint = chronicle?.storyHint;
   const storyTargetLand =
     storyHint !== undefined && !storyHint.complete
@@ -302,8 +314,10 @@ export function buildJournalView(
     tickets: state.tickets,
     gems: open ? starGemsFound(world, state) : undefined,
     starGems: open ? journalStarGems(world, state) : undefined,
-    badges: open ? buildBadgesView(world, state, art) : undefined,
-    bestiary: open ? buildBestiaryView(world, state, art) : undefined,
+    badges,
+    bestiary: open
+      ? buildBestiaryView(world, state, art, badges?.equippedIds ?? [], encoreSummary)
+      : undefined,
     valleyComplete: open ? valleyCompletion(journalProgress(world, state)).complete : false,
     muted: params.muted,
     level: params.level,
@@ -322,7 +336,7 @@ export function buildJournalView(
     chronicle,
     skillBook: open ? evaluatePartySkillBook(world, state) : undefined,
     heartToHearts: open ? heartToHeartSummary(world, state) : undefined,
-    encoreSummary: open ? encoreJournalSummary(world, state) : undefined,
+    encoreSummary,
     encoreTrophies: open ? countEncoreTrophies(state.encore) : 0,
     decorCount: open ? countDecorCustomizations(state.decor) : 0,
     puzzlesSolved: open ? countSolvedPuzzles(state.puzzles) : 0,

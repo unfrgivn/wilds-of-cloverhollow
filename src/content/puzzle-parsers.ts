@@ -426,6 +426,18 @@ function parseGoals(value: unknown, file: string): PuzzleGoalDef[] | undefined {
       file,
       `${label}.rewardCoins`,
     );
+    const rawRewardSnacks = item.rewardSnacks;
+    field(
+      rawRewardSnacks === undefined || (isInteger(rawRewardSnacks) && rawRewardSnacks >= 0),
+      file,
+      `${label}.rewardSnacks`,
+    );
+    const rawRewardScraps = item.rewardScraps;
+    field(
+      rawRewardScraps === undefined || (isInteger(rawRewardScraps) && rawRewardScraps >= 0),
+      file,
+      `${label}.rewardScraps`,
+    );
     return {
       id,
       ...(requirePlates === undefined ? {} : { requirePlates }),
@@ -437,6 +449,8 @@ function parseGoals(value: unknown, file: string): PuzzleGoalDef[] | undefined {
       ...(minPartySize === undefined ? {} : { minPartySize }),
       ...(inkVariable === undefined ? {} : { inkVariable }),
       ...(rawReward === undefined ? {} : { rewardCoins: rawReward }),
+      ...(rawRewardSnacks === undefined ? {} : { rewardSnacks: rawRewardSnacks }),
+      ...(rawRewardScraps === undefined ? {} : { rewardScraps: rawRewardScraps }),
     };
   });
 }

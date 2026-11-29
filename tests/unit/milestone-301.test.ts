@@ -16,7 +16,7 @@ function makeWorld(vars: Record<string, unknown>) {
 describe("Milestone 301: Playground Valley Chronicle & Boot Loader Reduced-Motion Parity", () => {
   it("tracks Flora's Brass Seed Locket cleanly via Flora-first OR sandbox-first paths", () => {
     const fresh = evaluateStoryChronicle(makeWorld({}), { ink: "", cutscenesSeen: [] });
-    expect(fresh.questsTotal).toBe(5);
+    expect(fresh.questsTotal).toBe(8);
     expect(fresh.questsDone).toBe(0);
     const unstarted = fresh.quests.find((q) => q.id === "brass-locket");
     expect(unstarted).toEqual({
@@ -82,7 +82,7 @@ describe("Milestone 301: Playground Valley Chronicle & Boot Loader Reduced-Motio
       makeWorld({ playground_swing_memory_seen: false, milo_revealed: false }),
       { ink: "", cutscenesSeen: [] },
     );
-    expect(unseen.scenesTotal).toBe(24);
+    expect(unseen.scenesTotal).toBe(26);
     expect(unseen.scenesSeen).toBe(0);
     const unseenSwing = unseen.scenes.find((s) => s.id === "playground-swing-memory");
     expect(unseenSwing).toEqual({

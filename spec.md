@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 340)
+Last updated: 2026-11-29 (Milestone 340 + Phase A: Town-Life Errands & Bonus Biome Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7603,30 +7603,42 @@ trunks keep its two exits.
   `♡ Favorite`, and `☆ Home Record` seamlessly controlling the background OST).
 - **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues,
   Story Scenes & 4-Act Campaign Tracker)** (Milestones 243, 301 / Track E19AY,
-  306 & 337): pure zero-DOM/Pixi/I/O
-  `evaluateStoryChronicle` (`src/core/story-chronicle.ts`) evaluates all 5
+  306, 337 & Phase A Errands): pure zero-DOM/Pixi/I/O
+  `evaluateStoryChronicle` (`src/core/story-chronicle.ts` +
+  `src/core/story-chronicle-specs.ts`, both strictly `< 560` lines) evaluates all 8
   multi-step Town Quests (`star-chart` Grandpa Barnaby's Star Chart Expedition,
   `kite-chain` Rosie's Four-Tail Kite Chain, `lullaby` Toby's Three-Note Valley
-  Lullaby, `valley-spice` Chef Bea's Valley Spice Trio, and `brass-locket`
+  Lullaby, `valley-spice` Chef Bea's Valley Spice Trio, `brass-locket`
   Flora's Brass Seed Locket from PR `#51`—transitioning cleanly to `active`
   whether started via Flora's `playground_locket_quest` or by unearthing
   `playground_locket_found` in the Playground Sandbox first, and completing on
-  `playground_locket_returned`—with live step checklists), all 5 Purple-Hood
+  `playground_locket_returned`—plus 3 repeatable town-life & harbor errand loops
+  authored in `content/story/town/errands.ink`: `town-sprout` Flora's 5-stop
+  Town Sprout Relay across `plaza` -> `market` -> `cafe` -> `park` ->
+  `playground` -> `plaza`, `plaza-bulletin` Mailman Gus's Plaza Bulletin Errand
+  to Grandma Hazel in `park`, and `catch-of-the-tide` Coral Pier Fish Orders via
+  `coral-pier-board` in `bay.json` and `bay_souvenirs`, tracking optional
+  repeat `completions` and live step checklists), all 5 Purple-Hood
   Mystery Clues (`school-sketch`, `plaza-note`, `bay-wrapper`, `pass-melody`,
-  `loft-sketch`), all 24 Story Scenes (the 23 choreographed cutscenes in
-  `STORY_SCENE_CUTSCENE_IDS` plus the PR `#51` interactive playground story
+  `loft-sketch`), all 26 Story Scenes (the 23 choreographed cutscenes in
+  `STORY_SCENE_CUTSCENE_IDS`, the PR `#51` interactive playground story
   moment `playground-swing-memory` `"High on the Playground Swings"` tracked
-  via `playground_swing_memory_seen`, Milestones 265 / Track E20 & 301 / Track
-  E19AY), and Cloverhollow's woven 4-Act JRPG campaign via pure zero-DOM
-  `evaluateCampaignActs` (`src/core/campaign-acts.ts`, attached automatically as
-  optional `campaign?: CampaignActsSummary` on `StoryChronicleSummary`, 16
-  critical-path beats across Acts 1–4 covering all 9 canonical bosses, Crystal
-  Cavern, Starlight Island, Coastal Treasure Hunt, Clubhouse Fix-Up, Enchanted
-  Forest Seal, Ancient Tree Finale, Sanctuary Jubilee & all 7 Star Gems,
-  Milestone 337) with strict §1.2 pre-reveal secrecy (zero `"Milo"` strings
-  anywhere in the serialized summary or DOM while `milo_revealed === false`,
-  masking `milo-hood-drop` as `"finale-hood-drop"`, keeping `"High on the
-  Playground Swings"` spoiler-free, labeling the Act 4 Ancient Tree beat
+  via `playground_swing_memory_seen`, and 2 spoiler-safe foreshadowing echoes
+  `echo-sprout-song` and `echo-park-ribbon` unlocked via `plaza-errand-board`
+  (`town_errand_board`) and `park-errand-post` (`park_errand_post`), strictly
+  §1.2 Milo-nameless and verified by `miloSecrecyErrors` and
+  `miloArcIntegrityErrors`, Milestones 265 / Track E20, 301 / Track E19AY &
+  Phase A Errands), and Cloverhollow's woven 4-Act JRPG campaign via pure
+  zero-DOM `evaluateCampaignActs` (`src/core/campaign-acts.ts`, attached
+  automatically as optional `campaign?: CampaignActsSummary` on
+  `StoryChronicleSummary`, 16 critical-path beats across Acts 1–4 covering all
+  9 canonical bosses, Crystal Cavern, Starlight Island, Coastal Treasure Hunt,
+  Clubhouse Fix-Up, Enchanted Forest Seal, Ancient Tree Finale, Sanctuary
+  Jubilee & all 7 Star Gems, Milestone 337) with strict §1.2 pre-reveal secrecy
+  (zero `"Milo"` strings anywhere in the serialized summary or DOM while
+  `milo_revealed === false`, masking `milo-hood-drop` as `"finale-hood-drop"`,
+  keeping `"High on the Playground Swings"` and both echoes spoiler-free,
+  labeling the Act 4 Ancient Tree beat
   `"Reach the Ancient Tree & calm the Purple Hood"` pre-reveal and `"Reunite
   with Milo beneath the Ancient Tree"` only once `milo_revealed === true`, and
   masking the loft clue as `"Neighborhood Sketch Loft"` / `"A Rocket Sketch
@@ -7637,19 +7649,19 @@ trunks keep its two exits.
   (`src/ui/journal-chronicle.{ts,css}`, `src/ui/journal-chronicle-story.ts`,
   `src/ui/journal-chronicle-acts.{ts,css}`, composed into `src/ui/journal-field-note.ts`
   and `src/shell/view-models.ts`), launched from `.journal-chronicle-btn`
-  (`"📖 Quests"` / `"📖 Quests · N/5"`, `:root[data-touch="on"] min-height: 44px`)
+  (`"📖 Quests"` / `"📖 Quests · N/8"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
   SVG header emblem (zero `<text>` nodes), 4 `aria-pressed` category tabs
   (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `>= 44 px` on
   touch, defaulting to `Town Quests`), a pinned
   **Current Chapter** guidance banner (Milestone 306) right above `.journal-chronicle-grid`,
   guidance mirroring PR `#57`'s Ask Maddie bubble 1-to-1 at `>= 7:1` ink contrast, 2-column
-  Town Quest cards (5th odd card spanning full width cleanly) with live step checklist badges (paired with `34 px` /
+  Town Quest cards with live step checklist badges (paired with `34 px` /
   `28 px`-phone watercolor quest-giver medallions via
   `chronicleQuestPortraitCast` in `src/ui/portrait-medallion.{ts,css}`: Grandpa
   Barnaby on `star-chart` and Rosie on `kite-chain`, `happy` when completed and
   `neutral` otherwise, returning `null` cleanly for `lullaby`, `valley-spice`,
-  and `brass-locket`; Milestones 273 & 301), a detective corkboard for
+  `brass-locket`, and Phase A errand loops; Milestones 273 & 301), a detective corkboard for
   the 5 Mystery Clues (celebrating `"★ Mystery Solved: Milo!"` only once
   `milo_revealed === true`), a 3-column (2-column on phone) scrollable Story
   Scenes grid, a **2×2 Storybook 4-Act Story** grid (`role="list"`,
@@ -7674,7 +7686,7 @@ trunks keep its two exits.
     (`src/shell/journal-view-model.ts`) whenever Fae's Journal is open.
     Rendered by `createChronicleStoryBanner` (`src/ui/journal-chronicle-story.ts`,
     mounted inside `src/ui/journal-chronicle.ts` between the modal header and
-    the 3 category tabs as `<section class="journal-chronicle-story"
+    the 4 category tabs as `<section class="journal-chronicle-story"
     aria-label="Current main story step">`, hidden cleanly when
     `summary.storyHint === undefined`): pairs a left-hand smiling **Maddie**
     circular watercolor bust medallion (`createPortraitMedallion("maddie",
@@ -7690,6 +7702,19 @@ trunks keep its two exits.
     pre-reveal Milo secrecy, zero SVG `<text>` nodes, 100%
     `@media (hover: hover) and (pointer: fine)` zero-sticky-hover parity, and
     Reduced Motion parity.
+- **Bonus Biome Multi-Step Puzzles & Extended Goal Rewards (Phase A)**:
+  `PuzzleGoalDef` (`src/core/puzzles-prism.ts`, `src/content/puzzle-parsers.ts`,
+  `src/core/puzzles-queries.ts`) supports optional `rewardSnacks` and
+  `rewardScraps` (persisted via `GardenState.scrapsBonus` in `src/core/garden.ts`
+  and folded into `availableStarScraps` in `src/core/garden-catalog.ts`) alongside
+  `rewardCoins`. Six zero-art optional multi-step biome puzzles reuse
+  `public/assets/puzzles/puzzles.webp` across existing areas without altering
+  golden-path walkability: `cavern-geode-vault` (UV prism + 4-note shrine bell),
+  `woods-sunbeam-cache` (dual companion-hold plates + Lasso lever),
+  `bay-solar-cache` (sunlight prism + Sue plate), `pass-frost-prism-cache` (UV
+  prism + alpine shrine bell), `hills-meadow-prism` (sunlight prism + Maddie
+  plate), and `island-starlight-beacon` (sunlight prism + Sue plate + Lasso
+  lever).
 - **Interactive Party Skill Book Modal** (Milestone 289): pure zero-DOM/Pixi/I/O
   `evaluatePartySkillBook(world, state)` (`src/core/skills.ts`) projects all 16
   staggered learnable Attacks & Spells across the 4 canonical fighters (`fae`,

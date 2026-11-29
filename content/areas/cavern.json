@@ -670,6 +670,14 @@
         "direction": "right",
         "requiresLantern": true,
         "lanternRange": 180
+      },
+      {
+        "id": "cavern-bonus-emitter",
+        "x": 1135,
+        "y": 570,
+        "direction": "right",
+        "requiresLantern": true,
+        "lanternRange": 200
       }
     ],
     "mirrors": [
@@ -684,6 +692,18 @@
         "x": 720,
         "y": 750,
         "orientation": "ne"
+      },
+      {
+        "id": "cavern-bonus-mirror-1",
+        "x": 1255,
+        "y": 570,
+        "orientation": "ne"
+      },
+      {
+        "id": "cavern-bonus-mirror-2",
+        "x": 1255,
+        "y": 665,
+        "orientation": "nw"
       }
     ],
     "receivers": [
@@ -692,6 +712,28 @@
         "x": 865,
         "y": 750,
         "radius": 28
+      },
+      {
+        "id": "cavern-bonus-receiver",
+        "x": 1345,
+        "y": 665,
+        "radius": 28
+      }
+    ],
+    "bells": [
+      {
+        "id": "cavern-bonus-shrine",
+        "style": "shrine",
+        "x": 1140,
+        "y": 650,
+        "sequence": [
+          "up",
+          "left",
+          "right",
+          "down"
+        ],
+        "hintLabel": "Red · Blue · Yellow · Green",
+        "radius": 130
       }
     ],
     "goals": [
@@ -701,6 +743,18 @@
           "cavern-receiver"
         ],
         "inkVariable": "cavern_bridge_lit"
+      },
+      {
+        "id": "cavern-geode-vault",
+        "requireReceivers": [
+          "cavern-bonus-receiver"
+        ],
+        "requireBells": [
+          "cavern-bonus-shrine"
+        ],
+        "rewardCoins": 18,
+        "rewardSnacks": 1,
+        "rewardScraps": 2
       }
     ]
   }

@@ -14383,5 +14383,38 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-386.test.ts` and `tests/e2e/milestone-386.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-386`, `385`, `384`, `382`, `380`, `363`, `348`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-overlays` `< 300 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `64` CSS files guarded), Chromium & WebKit e2e (`milestone-386`, `385`, `348`), and 22/22 Chromium (`ui-gallery` `battle-`, `0` snapshot diffs).
 
+## Milestone 387: Field Treasures Live "Valley Completion Passport" Mastery Bar (`src/ui/journal-treasures-mastery.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Adds a unified storybook **Valley Completion Passport** mastery dashboard
+  directly between the `FIELD TREASURES` header and the 11-Album Collections
+  Hub Shelf — displaying Fae's smiling watercolor medallion, a live `0%..100%`
+  emerald-to-gold `role="progressbar"` meter (glowing `★ 100% VALLEY LEGEND!`
+  at `100%`), and single-row pillar breakdown chips (`Stickers`, `Star Gems`,
+  `Ribbons`, `Skills`, `Puzzles`, plus post-finale `Encore` gated on unlock) —
+  zero `src/core`, `src/content`, `src/main.ts`, `src/platform`, `src/render`,
+  `src/shell`, `src/ui/journal.css`, `src/ui/journal-field-note.ts`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and 99/99 `ui-gallery` green.
+- Pure Valley Mastery Evaluator & Passport Bar
+  (`src/ui/journal-treasures-mastery.ts` `156 < 170`,
+  `src/ui/journal-treasures-mastery.css` `96 < 120`,
+  `src/ui/journal-treasures-card.ts` `263 < 270`,
+  `src/ui/journal-field-note-data.ts` `417 < 420`):
+  - Exported pure `evaluateTreasuresMastery(view)` & `createTreasuresMasteryBar()`
+    (routed into `ui-journal-modals`, zero cycles, 0-churn signature caching,
+    polite atomic percentage pill, 100% zero-sticky-hover, `#6b9e56`
+    `:focus-visible`, ARIA 1.2, dual Reduced Motion, and compact `874×402` phone
+    layout preserving `>= 44 px` on all 11 shelf launchers).
+  - Also restored `src/ui/journal-field-note-data.ts` `< 420` lines (`417`) for
+    `milestone-190.test.ts:159` and aligned `milestone-319` sibling selectors.
+- Evidence: `tests/unit/milestone-387.test.ts`,
+  `tests/e2e/milestone-387.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m386-treasures-mastery-1280.jpg` and
+  `m386-treasures-mastery-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**466/466 unit files / 2,956 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `160.93 kB`, max
+  non-vendor `395.63 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 20/20 Chromium & WebKit
+  Treasures e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

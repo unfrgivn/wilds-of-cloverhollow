@@ -109,9 +109,11 @@ test.describe("Milestone 317: Field Treasures Dedicated Storybook Collections Hu
         const titleWrap = modal?.querySelector<HTMLElement>(".journal-treasures-title-wrap");
         const closeBtn = modal?.querySelector<HTMLElement>(".journal-treasures-close");
         const shelf = modal?.querySelector<HTMLElement>(".journal-treasures-shelf");
-        const nextBlock = [...(modal?.children ?? [])]
-          .filter((el): el is HTMLElement => el instanceof HTMLElement && !el.hidden)
-          .find((el) => el !== head && el !== shelf);
+        const visibleChildren = [...(modal?.children ?? [])].filter(
+          (el): el is HTMLElement => el instanceof HTMLElement && !el.hidden,
+        );
+        const shelfIdx = shelf ? visibleChildren.indexOf(shelf) : -1;
+        const nextBlock = shelfIdx >= 0 ? visibleChildren[shelfIdx + 1] : undefined;
         if (!modal || !head || !titleWrap || !closeBtn || !shelf || !nextBlock) return null;
 
         const mRect = modal.getBoundingClientRect();

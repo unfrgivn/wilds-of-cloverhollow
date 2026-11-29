@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 310)
+Last updated: 2026-11-28 (Milestone 311)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5662,7 +5662,17 @@ trunks keep its two exits.
   `<Label> (<turns>t): <description>` joined with ` · ` from active
   critter-targeted Track E6 statuses in `buildBattleHudView`, and strictly
   `hidden` whenever `statusNote == null` so battles with no active critter
-  statuses stay 100% visually unchanged), known feelings
+  statuses stay 100% visually unchanged), live seeded-RNG `ODDS` row
+  (Milestone 310: `.battle-peek-row.is-odds` / `.battle-peek-odds-text`,
+  formatted by pure `formatPeekOddsNote(attack, defense)` from
+  `attackGradeOdds` & `burstDefenseOdds` as
+  `Great <N>% · Miss <N>% · Dodge <N>%`, reflecting equipped Charm Pins,
+  Distracted/Tangled statuses, Dream Encore `brisk-breeze`, and live Gentle
+  Timing via `getGentleTiming()` in `src/platform/game-settings.ts` &
+  `buildBattleHudView`, hidden when `oddsNote == null`, alongside modernized
+  post-PR-#60 copy across `battle-command-menu.ts`, `statuses.ts`,
+  `content/badges.json`, `content/encore.json`, and `discovery-catalog.ts`),
+  known feelings
   (revealed after calming once or carrying the lantern, else a gentle hint),
   discovered favourite treats (revealed only after calming once so undiscovered
   favourites are never spoiled), and a concise `<= 72`-char tactical tip

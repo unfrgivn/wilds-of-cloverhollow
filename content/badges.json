@@ -8,7 +8,7 @@
       "pp": 1,
       "category": "timing",
       "accent": "#f4cd56",
-      "summary": "+15% GREAT & +20% GOOD timing windows",
+      "summary": "Boosts GREAT & dodge odds and lowers miss chance",
       "source": "Fae's Journal Starter Pin",
       "unlock": {
         "kind": "starter"
@@ -21,7 +21,7 @@
       "pp": 2,
       "category": "timing",
       "accent": "#7ac47e",
-      "summary": "+25% wider GREAT timing windows",
+      "summary": "Boosts GREAT-hit & lucky dodge odds",
       "source": "Calm the Fountain Frog in Cloverhollow Plaza",
       "unlock": {
         "kind": "sticker",
@@ -183,7 +183,7 @@
       "pp": 2,
       "category": "sparkle",
       "accent": "#f195b2",
-      "summary": "2 GREAT checks in a row grant +1 Together! sparkle star",
+      "summary": "2 GREAT turns in a row grant +1 Together! sparkle star",
       "source": "Calm Ms. Rowan outside the Art Room",
       "unlock": {
         "kind": "sticker",

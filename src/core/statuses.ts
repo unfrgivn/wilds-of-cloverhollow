@@ -45,7 +45,7 @@ export const BATTLE_STATUS_SPECS: Record<BattleStatusId, BattleStatusSpec> = {
     label: "Tangled",
     target: "critter",
     accent: "#f08c7a",
-    description: "Skips burst at 2+ turns; softens burst & widens defense.",
+    description: "Skips burst at 2+ turns; softens burst & boosts dodge odds.",
   },
   bubbled: {
     id: "bubbled",
@@ -66,7 +66,7 @@ export const BATTLE_STATUS_SPECS: Record<BattleStatusId, BattleStatusSpec> = {
     label: "Distracted",
     target: "critter",
     accent: "#f4cd56",
-    description: "Timing checks are wider and easier to land.",
+    description: "Boosts Great-hit & dodge odds while lowering miss chance.",
   },
 };
 

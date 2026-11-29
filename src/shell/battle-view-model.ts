@@ -2,6 +2,7 @@ import {
   battleParty, levelForXp,
   type ArcadeView, type BattleView, type State, type World,
 } from "../core";
+import { getGentleTiming } from "../platform/game-settings";
 import { extractInkCurrentTags as extractRawInkTags } from "../render/camera-directives";
 import type { AtlasImage } from "../ui/atlas";
 import {
@@ -181,6 +182,7 @@ export type BattleHudViewParams = {
   partyCommands: Record<string, string | null>;
   paused: boolean; canPeek: boolean; peekOpen: boolean; speakerPortrait: PortraitFn;
   checkV2Art?: (frameName: string) => AtlasImage | null; inputMode?: HudInputMode;
+  gentleTiming?: boolean;
 };
 
 function resolveBattleIntent(
@@ -254,6 +256,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
       inputMode: params.inputMode, intentLabel: peekIntent?.label ?? null,
       intentDetail: peekIntent?.detail ?? null, phase2Title: bossPhase2?.phaseTitle ?? null,
       phase2Rhythm: bossPhase2?.rhythmLabel ?? null, critterStatuses,
+      gentleTiming: params.gentleTiming ?? getGentleTiming(),
     }) : null,
     ...(multiFoes === undefined ? {} : { foes: multiFoes }),
     bossPhase2: bossPhase2 === null ? null : {

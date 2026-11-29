@@ -35,6 +35,7 @@
 .battle-peek-pager[hidden],
 .battle-peek-intent[hidden],
 .battle-peek-status[hidden],
+.battle-peek-row.is-odds[hidden],
 .battle-peek-phase2[hidden],
 .battle-calm[hidden],
 .battle-foes[hidden],
@@ -2382,9 +2383,9 @@
 }
 @media (min-width: 1180px) and (min-height: 600px) {
   .battle-peek-card {
-    top: max(28px, calc(var(--safe-top) + 28px));
-    left: calc(50% + 44px);
-    width: min(416px, 84vw);
+    top: max(92px, calc(var(--safe-top) + 92px));
+    left: 50%;
+    width: min(432px, 84vw);
   }
 }
 @keyframes battle-peek-in {
@@ -2583,6 +2584,19 @@
   font-weight: 800;
   line-height: 1.25;
 }
+.battle-peek-row.is-odds .battle-peek-label {
+  color: #4f6a34;
+}
+.battle-peek-odds-text {
+  padding: 2px 8px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ecf8de 0%, #fbf1c9 100%);
+  color: var(--sticker-ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+}
 .battle-peek-label {
   color: var(--sticker-ink);
   font-size: 11px;
@@ -2622,7 +2636,7 @@
 }
 @media (max-width: 999px), (max-height: 500px) {
   .battle-peek-card {
-    top: max(96px, calc(var(--safe-top) + 96px));
+    top: max(100px, calc(var(--safe-top) + 100px));
     left: calc((100vw - 270px - var(--safe-right) + var(--safe-left)) / 2);
     width: min(420px, calc(100vw - 294px - var(--safe-left) - var(--safe-right)));
     gap: 4px;
@@ -2668,9 +2682,13 @@
   }
   .battle-peek-hint,
   .battle-peek-intent-text,
-  .battle-peek-status-text {
+  .battle-peek-status-text,
+  .battle-peek-odds-text {
     font-size: 10.5px;
     line-height: 1.2;
+  }
+  .battle-peek-odds-text {
+    padding: 1px 6px;
   }
   .battle-peek-tip {
     padding: 4px 8px;

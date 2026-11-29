@@ -1,4 +1,12 @@
-import type { CheckSpec, Critter, State, World } from "../core";
+import {
+  attackGradeOdds,
+  burstDefenseOdds,
+  type CheckSpec,
+  type Critter,
+  type GradeOdds,
+  type State,
+  type World,
+} from "../core";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
 import type { HudInputMode } from "./hud-hints";
 
@@ -18,6 +26,7 @@ export type BattlePeekData = {
   tip: string;
   intentNote?: string | null;
   statusNote?: string | null;
+  oddsNote?: string | null;
   phase2Note?: string | null;
   formationPager?: { index: number; total: number } | null;
 };
@@ -36,6 +45,14 @@ export function formatPeekStatusNote(
   return statuses
     .map((item) => `${item.label} (${item.turns}t): ${item.description}`)
     .join(" · ");
+}
+
+/** Formats live seeded-RNG attack & burst-defense odds for the Field Guide Peek card. */
+export function formatPeekOddsNote(attack: GradeOdds, defense: GradeOdds): string {
+  const great = Math.round(attack.great * 100);
+  const miss = Math.round(attack.miss * 100);
+  const dodge = Math.round(defense.great * 100);
+  return `Great ${great}% · Miss ${miss}% · Dodge ${dodge}%`;
 }
 
 /**
@@ -72,6 +89,7 @@ export type BattlePeekOptions = {
   phase2Title?: string | null;
   phase2Rhythm?: string | null;
   critterStatuses?: readonly BattlePeekStatus[];
+  gentleTiming?: boolean;
 };
 
 /** Exhaustive human-readable mechanic label for every battle check kind. */
@@ -143,8 +161,8 @@ function peekTip(critter: Critter): string {
  * Never spoils undiscovered favourite treats or feelings before calming/lantern.
  */
 export function battlePeekData(
-  world: Pick<World, "areas" | "battle" | "critters" | "lands" | "storyVariable" | "treats">,
-  state: Pick<State, "area" | "battle" | "calms" | "ink" | "stickers">,
+  world: World,
+  state: State,
   options?: BattlePeekOptions,
 ): BattlePeekData | null {
   if (state.battle === null) return null;
@@ -231,6 +249,10 @@ export function battlePeekData(
       : null;
 
   const statusNote = formatPeekStatusNote(options?.critterStatuses);
+  const gentleTiming = options?.gentleTiming === true;
+  const atk = attackGradeOdds(world, state, state.battle, gentleTiming);
+  const def = burstDefenseOdds(world, state, state.battle, critter, gentleTiming);
+  const oddsNote = formatPeekOddsNote(atk, def);
 
   return {
     critterId: critter.id,
@@ -246,6 +268,7 @@ export function battlePeekData(
     tip: adaptHintForInputMode(peekTip(critter), options?.inputMode ?? "keyboard"),
     intentNote,
     statusNote,
+    oddsNote,
     phase2Note,
     formationPager,
   };

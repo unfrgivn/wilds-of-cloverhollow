@@ -18,8 +18,9 @@ import {
   type BattlePopupSpec,
 } from "./battle-popups";
 import {
-  battlePeekData, checkMechanicLabel, formatPeekStatusNote, stepMultiFoeTargetIndex,
-  type BattlePeekData, type BattlePeekOptions, type BattlePeekStatus, type CheckKind,
+  battlePeekData, checkMechanicLabel, formatPeekOddsNote, formatPeekStatusNote,
+  stepMultiFoeTargetIndex, type BattlePeekData, type BattlePeekOptions, type BattlePeekStatus,
+  type CheckKind,
 } from "./battle-peek";
 import {
   createBattlePeekCard, createBossIntentSticker, createFoeFormationHud, createPhase2Banner,
@@ -28,10 +29,10 @@ import {
 } from "./battle-overlays";
 
 export {
-  battlePeekData, checkMechanicLabel, classifyBattlePopup, formatPeekStatusNote,
-  stepMultiFoeTargetIndex, type BattlePeekData, type BattlePeekOptions, type BattlePeekStatus,
-  type BattlePopupKind, type BattlePopupSide, type BattlePopupSnapshot, type BattlePopupSpec,
-  type CheckKind,
+  battlePeekData, checkMechanicLabel, classifyBattlePopup, formatPeekOddsNote,
+  formatPeekStatusNote, stepMultiFoeTargetIndex, type BattlePeekData, type BattlePeekOptions,
+  type BattlePeekStatus, type BattlePopupKind, type BattlePopupSide, type BattlePopupSnapshot,
+  type BattlePopupSpec, type CheckKind,
 };
 export { createBattleCheck, type BattleCheckView, type TimingGrade } from "./battle-checks";
 export { skillTrayPreview, type BattleSkillItem, type SkillTrayRenderView } from "./battle-skills";

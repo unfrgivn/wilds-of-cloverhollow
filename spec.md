@@ -8843,6 +8843,25 @@ trunks keep its two exits.
   active Valley Atlas filter immediately, sync pin highlights and inspector counts, focus the
   newly active `.journal-atlas-filter` pill without scroll jump, and play `"paper-flip"` foley
   via `onFilterChange` whenever the active filter changes.
+- **Fullscreen Pannable & Zoomable Valley Map**: Clicking the `"⤢ Full Map"` button
+  (`.journal-map-expand-btn`) on the docked Journal MAP canvas, double-clicking empty map space,
+  or pressing `F` (`KeyF`) on the MAP tab opens a full-viewport modal dialog (`.map-fs-overlay`,
+  `role="dialog"`, `aria-modal="true"`, syncing `data-map-fullscreen="open"` on
+  `document.documentElement`; `src/ui/map-fullscreen.ts`, `src/ui/map-fullscreen-hud.ts`,
+  `src/ui/map-fullscreen-input.ts`, `src/ui/map-fullscreen-layers.ts`, `src/ui/map-fullscreen.css`).
+  A pure viewport math engine (`src/core/map-viewport.ts`: `minMapZoom`, `clampMapViewport`,
+  `fitMapViewport`, `panMapViewport`, `zoomMapViewportAt`, `centerMapViewportOn`,
+  `pinchZoomFactor`) drives GPU-accelerated `translate3d(x, y, 0) scale(zoom)` transforms across
+  the `2400×1610` watercolor map (`world-map.webp`) with no void off-screen scrolling, while a pure
+  landmarks catalog (`src/core/map-landmarks.ts`: `resolveMapLandmarks`, wired through
+  `src/shell/journal-view-model.ts`) projects 25 curated towns, landmarks, shrines, and expansion
+  dungeons with discovery gating, puzzle/boss/Star Gem live status, and strict section 1.2 Milo
+  secrecy (never exposing `milo-house` or Milo before `milo_revealed`). Players explore with
+  pointer drag (6 px threshold + pointer capture), two-finger pinch-to-zoom and pan, wheel/trackpad
+  pan + `Ctrl`/`Meta`-wheel focal zoom, empty-map double-click zoom, and full keyboard controls
+  (`Arrow`/`WASD` pan with repeat, `+`/`-`/`0` zoom/fit, `C`/`Home` center on Fae, `H` center on
+  story objective, `1`–`4` Atlas filters, `L` toggle landmarks auto-shown at `>= 1.15x`, and
+  `F`/`Esc`/`Backspace`/`X`/`B` to close fullscreen first while keeping the Journal open).
 - The OPTIONS spread (extracted into `src/ui/journal-options.ts` via
   `createJournalOptionsPage`, with `journalControlsLines`, `formatJukeboxLabel`,
   `JournalControlsTools`, `JournalControlsLines`, `JournalInputMode`, and

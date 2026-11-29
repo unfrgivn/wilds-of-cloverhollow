@@ -45,6 +45,7 @@ import {
   type StoryChronicleSummary,
 } from "../core/story-chronicle";
 import { evaluatePartySkillBook, type PartySkillBookSummary } from "../core/skills";
+import { resolveMapLandmarks } from "../core/map-landmarks";
 import { evaluateWorldAtlas, type WorldAtlasSummary } from "../core/world-atlas";
 import type { AudioLevel } from "../platform/audio-settings";
 import type { MinigameRecords } from "../platform/minigame-records";
@@ -307,6 +308,7 @@ export function buildJournalView(
     storySoFar: open ? storySoFar(world, state) : undefined,
     storyObjective,
     atlasPins: open ? landAtlasSummaries(world, state) : [],
+    landmarks: open ? resolveMapLandmarks(world, state) : [],
     stickersOwned: state.stickers.length,
     stickersTotal: world.stickers.catalogue.length,
     prizesOwned: state.prizes.length,

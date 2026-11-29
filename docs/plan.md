@@ -14067,5 +14067,38 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-371.test.ts` and `tests/e2e/milestone-371.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`19` files / `77` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `160.02 kB`, max app chunk `render-engine` `393.40 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `62` CSS files guarded), 14/14 Chromium & WebKit (`milestone-371`, `369`, `234`, `e23-battle-mastery-bestiary`), and 8/8 Chromium (`title`, `plaza`, `0` snapshot diffs).
 
+## Milestone 372: Heart-to-Heart Campfire Album Filter Pills (`All · 6` / `Shared` / `Ready`, `Digit1`–`3`, `[`/`]` & Gamepad `LB`/`RB`) & Interactive Keepsake Memory Spotlight Reader **Status:** ✅ Completed (2026-11-29)
+- Elevates Fae's Party Heart-to-Heart Campfire Album with single-row status
+  filter pills (`All · 6`, `Shared · N`, `Ready · M`), full `Digit1`–`3` /
+  `[`/`]` / Gamepad `LB`/`RB` parity, modified-key dismissal hygiene, and a
+  heartwarming interactive **Keepsake Memory Spotlight** reader showcasing
+  large smiling watercolor portrait stacks, keepsake quotes, golden pin badges,
+  memory notes, and `‹ Prev` / `Next ›` shared memory browsing (with strict
+  `spec.md` §1.2 Milo secrecy) — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/render`, `src/shell`, `src/ui/journal.css`, `src/ui/journal-field-note.ts`,
+  or `content/` edits, zero save-version bumps, zero replay hash drift across
+  all 78 sims, and 99/99 `ui-gallery` green.
+- Pure Art, Filter & Memory Keepsake Module (`src/ui/journal-hearts-art.ts`
+  `212 < 215`, `src/ui/journal-hearts.ts` `248 < 260`, `src/ui/journal-hearts.css`):
+  - Extracted zero-`<text>` SVG art (`HEADER_HEART_MARKUP`, `heartEmblemMarkup`,
+    `createHeartEmblem`), pure filter helpers (`stepHeartAlbumFilter`,
+    `filterHeartEntries`, `emptyHeartFilterMessage`), spoiler-safe
+    `heartMemoryKeepsake(id, revealed)`, `buildHeartTile`, and
+    `buildHeartSpotlight` into zero-cycle `journal-hearts-art.ts` (routed into
+    `ui-journal-modals`, re-exported reference-identically `===`).
+  - Preserved `noVerticalScroll: true` at `1280×720` and `874×402`, 100%
+    zero-sticky-hover, `#6b9e56` `:focus-visible`, ARIA 1.2, dual Reduced
+    Motion, `-webkit-touch-callout: none`, and `>= 44 px` touch targets across
+    all filter & spotlight controls.
+- Evidence: `tests/unit/milestone-372.test.ts`,
+  `tests/e2e/milestone-372.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m370-hearts-spotlight-1280.jpg` and
+  `m370-hearts-spotlight-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**450/450 unit files / 2,902 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `159.81 kB`, max
+  non-vendor `392.76 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 14/14 Chromium & WebKit
+  `milestone-372`/`194`/`206`/`276`/`277`, and 99/99 Chromium `ui-gallery` tests.
+
 
 

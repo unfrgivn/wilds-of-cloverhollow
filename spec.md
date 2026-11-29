@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 371 + Phase D Complete: Battle Field Guide Peek `KeyB`/`KeyX` Close & `[`/`]` Multi-Foe Stepping, Backpack Charm Pins `U` Quick `Unpin All` Shortcut & Zero-Cycle `title-life-math.ts` / `view-helpers.ts` Splits, Steam Deck / Gamepad Ending Credits Cast-Roll Scrolling & Zero-Cycle music-catalog / scores-synth Splits, Backpack Charm Pins Live Seeded-RNG Battle Odds Preview, Unpin All & Smart Loadout Presets (Luck/Sparkle/Cozy), 36-Sticker 6×6 Zero-Orphan Ending Credits Wall, Ending Credits Scroll & Field Note Parity, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 372 + Phase D Complete: Heart-to-Heart Campfire Album Filter Pills & Interactive Keepsake Memory Spotlight Reader, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7929,38 +7929,61 @@ trunks keep its two exits.
   reduced-motion and iOS tap-selection hygiene, and clean
   backdrop/`×`/`Escape`/`X`/`B` dismiss restoring Field Treasures and focus
   directly to `.journal-weather-btn`.
-- **Party Heart-to-Heart Scrapbook Album** (Milestone 191): hand-inked
+- **Party Heart-to-Heart Scrapbook Album** (Milestones 191, 206, 273, 277 & 370): hand-inked
   storybook scrapbook modal (`src/ui/journal-hearts.ts` +
-  `src/ui/journal-hearts.css`, composed into `createJournalFieldOverlays` in
-  `src/ui/journal-field-note.ts`, backed by pure `heartToHeartSummary` and
-  `heartToHeartMeta` in `src/core/heart-to-hearts.ts` projected via
-  `buildJournalView` in `src/shell/view-models.ts`) launched from the compact
-  warm-rose `.journal-hearts-btn` (`"♥ Hearts · N/6"`) beside
+  `src/ui/journal-hearts-art.ts` + `src/ui/journal-hearts.css`, composed into
+  `createJournalFieldOverlays` in `src/ui/journal-field-note.ts`, backed by pure
+  `heartToHeartSummary` and `heartToHeartMeta` in `src/core/heart-to-hearts.ts`
+  projected via `buildJournalView` in `src/shell/view-models.ts`) launched from
+  the compact warm-rose `.journal-hearts-btn` (`"♥ Hearts · N/6"`) beside
   `.journal-ribbons-btn` and `.journal-weather-btn` in the `FIELD TREASURES`
   modal header (hidden when `heartToHearts` is omitted so all `ui-gallery` and
   Journal baselines stay pixel-identical). Renders hand-inked `#47321f` inline
   SVG heart-ribbon and state medallions (zero `<text>` nodes) across a balanced
   2-column × 3-row grid at both `1280x720` and `874x402` (`is-done` warm
   rose-cream cards with colored accent stripes, location pills, memory notes,
-  and golden `✦` keepsake pins; `is-ready` sunny blush cards with `"Ready to
-  Visit!"` and `"Visit: <location>"` badges; `is-locked` dashed parchment cards
-  with spoiler-free hints, strictly masking `sanctuary-encore` as `"Secret
-  Meadow Gathering"` / `"Whole Crew"` without naming Milo until unlocked or
-  completed per §1.2), a golden `"♥ 6/6 ALL HEARTS SHARED!"` header & footer
-  celebration at `6/6` (`aria-live="polite"` + `aria-atomic="true"` on
-  `.journal-hearts-count` plus `role="list"` on `.journal-hearts-grid` and
-  `role="listitem"` on `.journal-heart-tile`, Milestone 277 / Track E19AM), full 2D arrow/Home/End keyboard navigation with
-  `scrollIntoView({ block: "nearest" })` plus `PageDown`/`PageUp` vertical
-  scrolling via `applyModalScrollKey` (Milestone 206 / Track E19E), M133 paper
-  foley, Reduced Motion and iOS tap-selection parity, and
-  backdrop/`×`/`Escape`/`X`/`B` dismiss restoring Field Treasures and focus
-  directly to `.journal-hearts-btn`. **Watercolor Portrait Medallions
-  (Milestone 273):** unlocked (`done` -> `happy`, `ready` -> `neutral`) cards
-  pair the heart badge with overlapping `34 px` (`26 px` on phone) circular
-  watercolor portrait stacks (`createPortraitMedallionStack` +
-  `heartToHeartPortraitCast` in `src/ui/portrait-medallion.{ts,css}`), while
-  locked cards keep only the muted dashed heart SVG (returning `[]` for locked
-  `sanctuary-encore` with zero Milo portrait or text pre-reveal per §1.2).
+  golden `✦` keepsake pins, and subtle `"Read ›"` affordance; `is-ready` sunny
+  blush cards with `"Ready to Visit!"` and `"Visit: <location>"` badges;
+  `is-locked` dashed parchment cards with spoiler-free hints, strictly masking
+  `sanctuary-encore` as `"Secret Meadow Gathering"` / `"Whole Crew"` without
+  naming Milo until unlocked or completed per §1.2), a golden
+  `"♥ 6/6 ALL HEARTS SHARED!"` header & footer celebration at `6/6`
+  (`aria-live="polite"` + `aria-atomic="true"` on `.journal-hearts-count` plus
+  `role="list"` on `.journal-hearts-grid` and `role="listitem"` on
+  `.journal-heart-tile`, Milestone 277 / Track E19AM), full 2D arrow/Home/End
+  keyboard navigation with `scrollIntoView({ block: "nearest" })` plus
+  `PageDown`/`PageUp` vertical scrolling via `applyModalScrollKey` (Milestone
+  206 / Track E19E), M133 paper foley, Reduced Motion and iOS tap-selection
+  parity, and backdrop/`×`/`Escape`/unmodified `X`/`B` dismiss restoring Field
+  Treasures and focus directly to `.journal-hearts-btn`. **Watercolor Portrait
+  Medallions (Milestone 273):** unlocked (`done` -> `happy`, `ready` ->
+  `neutral`) cards pair the heart badge with overlapping `34 px` (`22 px` on
+  compact phone) circular watercolor portrait stacks
+  (`createPortraitMedallionStack` + `heartToHeartPortraitCast` in
+  `src/ui/portrait-medallion.{ts,css}`), while locked cards keep only the muted
+  dashed heart SVG (returning `[]` for locked `sanctuary-encore` with zero Milo
+  portrait or text pre-reveal per §1.2). **Filter Pills, Keepsake Memory
+  Spotlight Reader & Key Hygiene (Milestone 370):** pure zero-cycle
+  `src/ui/journal-hearts-art.ts` (`< 215` lines, routed into
+  `ui-journal-modals`, re-exported reference-identically from
+  `src/ui/journal-hearts.ts` `< 260` lines) provides `HeartAlbumFilter`,
+  `HEART_ALBUM_FILTERS`, `stepHeartAlbumFilter`, `filterHeartEntries`,
+  `emptyHeartFilterMessage`, `heartMemoryKeepsake` (strict §1.2 secrecy with
+  zero `/milo/i` when `revealed === false`), `buildHeartTile`, and
+  `buildHeartSpotlight`. Mounts `.journal-hearts-filters` (`role="group"`,
+  `aria-label="Filter Heart-to-Hearts"`, `aria-pressed` pills `All · 6`,
+  `Shared · N`, `Ready · M`, `>= 44 px` touch height under
+  `:root[data-touch="on"]`) supporting unmodified `Digit1`–`Digit3`, `[`/`]`,
+  and `stepTab` Gamepad `LB`/`RB` cycling while ignoring modified shortcuts
+  (`Ctrl`/`Meta`/`Alt`) and resetting to `"all"` on `open()` & `clear()`.
+  Clicking or pressing `Enter`/`Space` on any shared (`.is-done`) tile opens
+  `.journal-hearts-spotlight` (`role="region"`) displaying `← Back to Album`,
+  `‹` / `N / M` / `›` pager (`>= 44 px` touch, `ArrowLeft`/`ArrowRight`/`[`/`]`
+  and Gamepad `LB`/`RB` stepping), smiling `54 px` (`40 px` phone) watercolor
+  portrait stack, golden `★ <pinLabel>` badge, location & participants pills,
+  warm parchment keepsake blockquote, and memory note; `Escape` or unmodified
+  `X`/`B` closes only the Spotlight and restores focus cleanly to the
+  originating `.journal-heart-tile`.
 - **Interactive 40-Track Soundtrack Album & Direct Music Box Player**
   (Milestones 213, 225, 228, 230, 242, 258, 293, 295 & 330 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
   (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox-card.ts` + `src/ui/journal-jukebox-liner.css` + `src/ui/journal-jukebox-stingers.{ts,css}` + `src/ui/journal-jukebox.css`, composed into

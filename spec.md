@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 359 + Phase D Complete: 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 360 + Phase D Complete: 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -639,7 +639,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   105; with pure hint adaptation `adaptHintForInputMode`, shared view types,
   constants, SVG icon builders, and pointer/trace helpers extracted into
   `src/ui/battle-checks-helpers.ts` and re-exported identically through
-  `src/ui/battle-checks.ts`, Milestone 218 / Track E19K), while the secondary battle DOM overlays (`createCommandMenu`,
+  `src/ui/battle-checks.ts`, Milestone 218 / Track E19K; and the 5 classic
+  overlays `ring`, `charge`, `chain`, `catch`, `lean` extracted into zero-cycle
+  `src/ui/battle-checks-modes.ts` (`< 240` lines, `createClassicBattleChecks` &
+  `isClassicCheckView` re-exported identically from `src/ui/battle-checks.ts`,
+  bringing `battle-checks.ts` from `518 -> < 340` lines, Milestone 360 / Track
+  E19CH), while the secondary battle DOM overlays (`createCommandMenu`,
   `createFeelingBubble`, `createWindUpBubbles`, and
   `battleCommandPreview`) live in `src/ui/battle-overlays.ts` (re-exported
   identically through `src/ui/battle.ts`, Milestone 134), with the self-contained
@@ -2006,7 +2011,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/content/minigame-parsers.ts` (re-exported identically through
   `src/content/arcade-parsers.ts`, Milestone 227 / Track E19P), and
   battle/critter/feeling parsers & validators in
-  `src/content/battle-parsers.ts` (Milestone 121), party/sticker/level/treat/
+  `src/content/battle-parsers.ts` (Milestone 121; with critter, recurring,
+  talk, and feeling parsers/validators `parseRecurring`, `talkErrors`,
+  `parseCritter`, `feelingErrors`, `critterErrors` extracted into zero-cycle
+  `src/content/critter-parsers.ts` `< 280` lines and re-exported identically
+  through `src/content/battle-parsers.ts` `< 280` lines and `src/content/load.ts`,
+  Milestone 360 / Track E19CH), party/sticker/level/treat/
   encore/gift-basket parsers & validators in `src/content/progression-parsers.ts`
   (re-exported identically through `src/content/battle-parsers.ts`, Milestone
   216 / Track E19J), pure area parsers (`parseArea`) in
@@ -7905,7 +7915,10 @@ trunks keep its two exits.
   navigation filters strictly to enabled visible buttons so `ArrowRight` /
   `ArrowLeft` / `Home` / `End` never drop focus onto a disabled transport, `Favorite`, or
   `Home Record` button, pressing `,` / `.` steps Prev/Next through the active
-  visible playlist, pressing `F` toggles Favorite on the active track, and
+  visible playlist, pressing `F` toggles Favorite on the active track, pressing
+  unmodified `P` (`p`/`P`) pins or unpins the active track as Fae's Home Record
+  (`homeRecordBtn.click()`, matching Postcard Album Lightbox's `P` "Pin to Room"
+  shortcut, Milestone 360 / Track E19CH), and
   pressing `S` while the album is open triggers instant Favorite/category-aware
   `↻ Shuffle` live without closing the album or moving Fae, and unmodified
   `[`/`]` (`BracketLeft`/`BracketRight`) wraps through the 8 category filter
@@ -8565,7 +8578,11 @@ trunks keep its two exits.
     §1.2 pre-reveal Milo secrecy, Maddie's spoken line (`maddieLine`), area ID
     `route`, display `routeNames`, `targetArea`, `via`, `reachable`, and
     `complete`. Re-exported from `src/core/index.ts`.
-  - Guiding Golden Butterfly (`src/render/guiding-butterfly.ts`): pure
+  - Guiding Golden Butterfly (`src/render/guiding-butterfly.ts` `< 300` lines,
+    with pure Pixi-free deterministic flight math & types extracted into
+    zero-cycle `src/render/guiding-butterfly-math.ts` `< 250` lines and
+    re-exported identically from `src/render/guiding-butterfly.ts`, Milestone
+    360 / Track E19CH): pure
     presentation flight layer (`layer.visible = false` when inactive so existing
     overworld baselines stay pixel-identical). Launches from Maddie (or Fae) along
     a lifted quadratic Bézier arc toward the active exit centroid or landmark

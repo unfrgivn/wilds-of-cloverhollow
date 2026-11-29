@@ -1,4 +1,3 @@
-import { applyAtlasCrop } from "./atlas";
 import { element, setAttribute, setText, svgElement } from "./dom";
 import {
   adaptHintForInputMode, chainIcon, clamp01, echoChimeMeta, GRADE_GAP, gradeLabels,
@@ -7,19 +6,23 @@ import {
   type BattleCheckView, type TimingGrade,
 } from "./battle-checks-helpers";
 import {
+  createClassicBattleChecks, isClassicCheckView, type ClassicBattleCheckView,
+} from "./battle-checks-modes";
+import {
   createBattleChecksV2, spinSnagButtonLabel, whackKeyCap, type BattleCheckV2View,
 } from "./battle-checks-v2";
 import type { HudInputMode } from "./hud-hints";
 import {
   bindPointerHold, bindPointerMoveHold, isConfirmCheckKind, isDirectionalCheckKind,
 } from "./pointer-hold";
-import type { ChainLook, EchoNote, Point } from "../core";
+import type { EchoNote, Point } from "../core";
 
 export {
-  adaptHintForInputMode, chainIcon, clamp01, echoChimeMeta, GRADE_GAP, gradeLabels,
-  peekabooEyesIcon, peekabooLabels, peekabooStarIcon, PUFF_GAP, PUFF_SPACING, renderGrade,
-  resolveCheckPointerDirection, spinSnagButtonLabel, starIcon, SWOOSH_CYCLES, swooshIcon,
-  tracePathData, whackKeyCap, type BattleCheckV2View, type BattleCheckView, type TimingGrade,
+  adaptHintForInputMode, chainIcon, clamp01, createClassicBattleChecks, echoChimeMeta, GRADE_GAP,
+  gradeLabels, isClassicCheckView, peekabooEyesIcon, peekabooLabels, peekabooStarIcon, PUFF_GAP,
+  PUFF_SPACING, renderGrade, resolveCheckPointerDirection, spinSnagButtonLabel, starIcon,
+  SWOOSH_CYCLES, swooshIcon, tracePathData, whackKeyCap, type BattleCheckV2View,
+  type BattleCheckView, type ClassicBattleCheckView, type TimingGrade,
 };
 
 /** The complete check overlay, kept in one fixed DOM layer above the scene. */
@@ -44,36 +47,9 @@ export function createBattleCheck(root: HTMLElement): {
   let activeView: BattleCheckView | null = null;
   let confirmActive = false;
   let directionalActive = false;
-  const ring = svgElement("svg", "battle-ring");
-  ring.setAttribute("aria-hidden", "true");
-  const rim = svgElement("circle", "battle-ring-rim");
-  const ink = svgElement("circle", "battle-ring-ink");
-  const target = svgElement("circle", "battle-ring-target");
-  ring.append(rim, ink, target);
-  const meter = element("div", "battle-charge-meter");
-  const fill = element("div", "battle-charge-fill");
-  const goodBand = element("div", "battle-charge-good");
-  const greatBand = element("div", "battle-charge-great");
-  const tick = element("div", "battle-charge-tick");
-  meter.append(fill, goodBand, greatBand, tick);
-  const chain = element("div", "battle-chain");
-  const chainTarget = element("div", "battle-chain-target");
-  const beats = element("div", "battle-chain-beats");
-  chain.append(chainTarget, beats);
-  // A catch: three lane dots, the catch circle, and the toys in flight.
-  const catchLayer = element("div", "battle-catch");
-  const laneDots = [0, 1, 2].map(() => element("span", "battle-catch-lane"));
-  const catcher = element("div", "battle-catch-ring");
-  const toys = element("div", "battle-catch-toys");
-  catchLayer.append(...laneDots, catcher, toys);
-  // A lean: swooshes blowing in at Fae, the balance track with the star on
-  // it, and a dot per puff above the track.
-  const leanLayer = element("div", "battle-lean");
-  const swooshes = [0, 1, 2, 3].map(() => swooshIcon());
-  const track = element("div", "battle-lean-track");
-  const star = starIcon();
-  const puffDots = element("div", "battle-lean-puffs");
-  leanLayer.append(...swooshes, track, star, puffDots);
+
+  const classicChecks = createClassicBattleChecks();
+
   const traceLayer = element("div", "battle-trace");
   const traceSvg = svgElement("svg", "battle-trace-svg");
   traceSvg.setAttribute("aria-hidden", "true");
@@ -85,6 +61,7 @@ export function createBattleCheck(root: HTMLElement): {
   const traceBrush = element("div", "battle-trace-brush");
   const traceDry = element("div", "battle-trace-dry");
   traceLayer.append(traceSvg, traceDots, traceBrush, traceDry);
+
   // Peekaboo (Milestone 81): status sticker with SVG eyes above a cream
   // progress bar filling left-to-right toward a gold star, plus peek dots.
   const peekabooLayer = element("div", "battle-peekaboo");
@@ -101,6 +78,7 @@ export function createBattleCheck(root: HTMLElement): {
   const peekabooStar = peekabooStarIcon();
   const peekabooDots = element("div", "battle-peekaboo-dots");
   peekabooLayer.append(peekabooBadge, peekabooTrack, peekabooStar, peekabooDots);
+
   const tapStage = element("div", "battle-check-tap");
   tapStage.setAttribute("aria-hidden", "true");
   tapStage.hidden = true;
@@ -115,6 +93,7 @@ export function createBattleCheck(root: HTMLElement): {
     (clientX, clientY) => resolveCheckPointerDirection(activeView, clientX, clientY),
     () => directionalActive,
   );
+
   // Echo chime board: note progress dots, phase pill, timer bar, and four
   // directional chime stickers.
   const echoLayer = element("div", "battle-echo");
@@ -148,6 +127,7 @@ export function createBattleCheck(root: HTMLElement): {
     return button;
   });
   echoLayer.append(echoHead, echoTimer, echoPad);
+
   const checksV2 = createBattleChecksV2(root, {
     onChooseSlot: (slot) => checkChoiceHandler(slot),
     onWhackSlot: (slotIndex) => checkChoiceHandler(slotIndex),
@@ -155,6 +135,7 @@ export function createBattleCheck(root: HTMLElement): {
     onSnagConfirm: () => snagConfirmHandler(),
     onSpinPointer: (phase, event) => spinPointerHandler(phase, event),
   });
+
   const hint = element("div", "battle-check-hint");
   hint.setAttribute("aria-live", "polite");
   hint.setAttribute("aria-atomic", "true");
@@ -166,25 +147,9 @@ export function createBattleCheck(root: HTMLElement): {
   const hide = (node: HTMLElement | SVGSVGElement, hidden: boolean): void => {
     node.style.display = hidden ? "none" : "";
   };
-  for (const node of [
-    ring,
-    meter,
-    chain,
-    catchLayer,
-    leanLayer,
-    traceLayer,
-    peekabooLayer,
-    echoLayer,
-    hint,
-  ]) {
-    hide(node, true);
-  }
+  for (const node of [traceLayer, peekabooLayer, echoLayer, hint]) hide(node, true);
   root.append(
-    ring,
-    meter,
-    chain,
-    catchLayer,
-    leanLayer,
+    ...classicChecks.layers,
     traceLayer,
     peekabooLayer,
     tapStage,
@@ -192,34 +157,16 @@ export function createBattleCheck(root: HTMLElement): {
     hint,
     grade,
   );
-  const icons: HTMLElement[] = [];
-  const toyNodes: { node: HTMLElement; src: string }[] = [];
-  const dotNodes: HTMLElement[] = [];
   const peekDotNodes: HTMLElement[] = [];
   const echoDotNodes: HTMLElement[] = [];
-  let iconLook: ChainLook | null = null;
   return {
-    onEchoNote: (callback) => {
-      echoNoteHandler = callback;
-    },
-    onConfirmHold: (callback) => {
-      confirmHoldHandler = callback;
-    },
-    onDirectionHold: (callback) => {
-      directionHoldHandler = callback;
-    },
-    onCheckChoice: (callback) => {
-      checkChoiceHandler = callback;
-    },
-    onSpinArrow: (callback) => {
-      spinArrowHandler = callback;
-    },
-    onSnagConfirm: (callback) => {
-      snagConfirmHandler = callback;
-    },
-    onSpinPointer: (callback) => {
-      spinPointerHandler = callback;
-    },
+    onEchoNote: (callback) => { echoNoteHandler = callback; },
+    onConfirmHold: (callback) => { confirmHoldHandler = callback; },
+    onDirectionHold: (callback) => { directionHoldHandler = callback; },
+    onCheckChoice: (callback) => { checkChoiceHandler = callback; },
+    onSpinArrow: (callback) => { spinArrowHandler = callback; },
+    onSnagConfirm: (callback) => { snagConfirmHandler = callback; },
+    onSpinPointer: (callback) => { spinPointerHandler = callback; },
     render: (view, inputMode = "keyboard") => {
       activeView = view;
       confirmActive = view !== null && isConfirmCheckKind(view.kind) && view.grade === null;
@@ -229,17 +176,14 @@ export function createBattleCheck(root: HTMLElement): {
       if (!confirmActive) confirmHold.release();
       if (!directionalActive) dirHold.release();
       else dirHold.refresh();
-      hide(ring, view?.kind !== "ring");
-      hide(meter, view?.kind !== "charge");
-      hide(chain, view?.kind !== "chain");
-      hide(catchLayer, view?.kind !== "catch");
-      hide(leanLayer, view?.kind !== "lean");
       hide(traceLayer, view?.kind !== "trace");
       hide(peekabooLayer, view?.kind !== "peekaboo");
       hide(echoLayer, view?.kind !== "echo");
       hide(hint, view?.hint === null || view === null);
+      const isClassic = view !== null && isClassicCheckView(view);
       const isV2 = view !== null &&
         (view.kind === "which-one" || view.kind === "whack" || view.kind === "spin-snag");
+      if (!isClassic) classicChecks.render(null, () => undefined);
       if (!isV2) checksV2.render(null, () => undefined, inputMode);
       if (view === null) {
         grade.hidden = true;
@@ -254,132 +198,11 @@ export function createBattleCheck(root: HTMLElement): {
         checksV2.render(view, (g, gx, gy) => renderGrade(grade, g, gx, gy), inputMode);
         return;
       }
-      if (view.kind === "ring") {
-        const size = view.radius * 2;
-        setAttribute(ring, "width", String(size));
-        setAttribute(ring, "height", String(size));
-        setAttribute(ring, "viewBox", `0 0 ${size} ${size}`);
-        ring.style.left = `${view.x}px`;
-        ring.style.top = `${view.y}px`;
-        const c = String(view.radius);
-        for (const node of [rim, ink, target]) {
-          setAttribute(node, "cx", c);
-          setAttribute(node, "cy", c);
-        }
-        const r = view.radius * (1 - clamp01(view.progress));
-        setAttribute(rim, "r", String(r));
-        setAttribute(ink, "r", String(r));
-        setAttribute(
-          target,
-          "r",
-          String(view.radius * (1 - clamp01(view.target))),
-        );
-        renderGrade(
-          grade,
-          view.grade,
-          view.x,
-          view.y - view.radius * (1 - view.target) - GRADE_GAP,
-        );
-      } else if (view.kind === "charge") {
-        meter.style.left = `${view.x}px`;
-        meter.style.top = `${view.y}px`;
-        meter.style.width = `${view.width}px`;
-        meter.style.height = `${view.height}px`;
-        fill.style.height = `${clamp01(view.fill) * 100}%`;
-        goodBand.style.bottom = `${view.good[0] * 100}%`;
-        goodBand.style.height = `${(view.good[1] - view.good[0]) * 100}%`;
-        greatBand.style.bottom = `${view.great[0] * 100}%`;
-        greatBand.style.height = `${(view.great[1] - view.great[0]) * 100}%`;
-        tick.style.bottom = `${view.great[0] * 100}%`;
-        renderGrade(
-          grade,
-          view.grade,
-          view.x + view.width / 2,
-          view.y - GRADE_GAP,
-        );
-      } else if (view.kind === "catch") {
-        const laneY = (lane: number): number => view.lanes[lane] ?? view.lanes[1];
-        laneDots.forEach((dot, lane) => {
-          dot.style.left = `${view.catcherX}px`;
-          dot.style.top = `${laneY(lane)}px`;
-        });
-        catcher.style.left = `${view.catcherX}px`;
-        catcher.style.top = `${laneY(view.catcher)}px`;
-        catcher.style.width = `${view.radius * 2}px`;
-        catcher.style.height = `${view.radius * 2}px`;
-        while (toyNodes.length < view.toys.length) {
-          const node = element("span", "battle-catch-toy");
-          node.setAttribute("aria-hidden", "true");
-          toys.append(node);
-          toyNodes.push({ node, src: "" });
-        }
-        toyNodes.forEach((item, index) => {
-          const toy = view.toys[index];
-          item.node.hidden = toy === undefined || !toy.appeared || toy.image === null;
-          if (toy === undefined || toy.image === null) return;
-          // A new battle's toys may be another critter's: crop only on change.
-          const key = `${toy.image.src}#${toy.image.frame.x},${toy.image.frame.y}`;
-          if (item.src !== key) {
-            applyAtlasCrop(item.node, toy.image);
-            item.src = key;
-          }
-          item.node.classList.toggle("is-hit", toy.result === "hit");
-          item.node.classList.toggle("is-miss", toy.result === "miss");
-          item.node.style.width = `${toy.width}px`;
-          item.node.style.height = `${toy.height}px`;
-          const p = clamp01(toy.progress);
-          item.node.style.left = `${view.fromX + (view.catcherX - view.fromX) * p}px`;
-          item.node.style.top = `${laneY(toy.lane)}px`;
-        });
-        renderGrade(
-          grade,
-          view.grade,
-          view.catcherX,
-          laneY(view.catcher) - view.radius - GRADE_GAP,
-        );
-      } else if (view.kind === "lean") {
-        const { x, y, width, height } = view.track;
-        track.style.left = `${x}px`;
-        track.style.top = `${y}px`;
-        track.style.width = `${width}px`;
-        track.style.height = `${height}px`;
-        setAttribute(star, "width", String(2 * height));
-        setAttribute(star, "height", String(2 * height));
-        star.style.left = `${x + Math.max(-1, Math.min(1, view.balance)) * width / 2}px`;
-        star.style.top = `${y}px`;
-        while (dotNodes.length < view.puffs.length) {
-          const dot = element("span", "battle-lean-puff");
-          puffDots.append(dot);
-          dotNodes.push(dot);
-        }
-        dotNodes.forEach((dot, index) => {
-          const puff = view.puffs[index];
-          dot.hidden = puff === undefined;
-          if (puff === undefined) return;
-          dot.classList.toggle("is-blowing", puff.blowing);
-          dot.classList.toggle("is-hit", puff.result === "hit");
-          dot.classList.toggle("is-miss", puff.result === "miss");
-          dot.style.left = `${x + (index - (view.puffs.length - 1) / 2) * PUFF_SPACING}px`;
-          dot.style.top = `${y - height / 2 - PUFF_GAP}px`;
-        });
-        // The puff blowing now: three swooshes, four when it pushes harder,
-        // each drifting its length in toward Fae and fading as it goes.
-        const blowing = view.puffs.find((puff) => puff.blowing);
-        const rows = blowing === undefined ? 0 : blowing.force >= 0.5 ? 4 : 3;
-        swooshes.forEach((swoosh, row) => {
-          const rowY = view.wind.rows[row];
-          hide(swoosh, blowing === undefined || row >= rows || rowY === undefined);
-          if (blowing === undefined || rowY === undefined) return;
-          const phase = (blowing.progress * SWOOSH_CYCLES + row * 0.29) % 1;
-          setAttribute(swoosh, "width", String(view.wind.length));
-          setAttribute(swoosh, "height", String(view.wind.length / 3));
-          swoosh.style.left = `${view.wind.x - phase * view.wind.length}px`;
-          swoosh.style.top = `${rowY}px`;
-          swoosh.style.opacity = String(Math.sin(Math.PI * phase));
-        });
-        // Over Fae's head: above the track it would run into the HUD.
-        renderGrade(grade, view.grade, x, y + 3 * height);
-      } else if (view.kind === "trace") {
+      if (isClassic) {
+        classicChecks.render(view, (g, gx, gy) => renderGrade(grade, g, gx, gy));
+        return;
+      }
+      if (view.kind === "trace") {
         const { rect } = view;
         traceLayer.style.left = `${rect.x}px`;
         traceLayer.style.top = `${rect.y}px`;
@@ -445,7 +268,7 @@ export function createBattleCheck(root: HTMLElement): {
           dot.style.top = `${y + height / 2 + 8}px`;
         });
         renderGrade(grade, view.grade, x, y + height / 2 + 54);
-      } else if (view.kind === "echo") {
+      } else {
         echoLayer.style.left = `${view.x}px`;
         echoLayer.style.setProperty("--echo-y", `${view.y}px`);
         setAttribute(echoLayer, "data-phase", view.phase);
@@ -477,41 +300,6 @@ export function createBattleCheck(root: HTMLElement): {
           button.classList.toggle("is-lit", view.litNote === index);
         });
         renderGrade(grade, view.grade, view.x, Math.max(132, view.y - 68));
-      } else {
-        chain.style.left = "0";
-        chain.style.top = "0";
-        chainTarget.style.left = `${view.to.x}px`;
-        chainTarget.style.top = `${view.to.y}px`;
-        chainTarget.style.width = `${view.radius * 2}px`;
-        chainTarget.style.height = `${view.radius * 2}px`;
-        // A new chain may bring a different look, or fewer beats.
-        if (iconLook !== view.look) {
-          for (const icon of icons) icon.remove();
-          icons.length = 0;
-          iconLook = view.look;
-        }
-        while (icons.length < view.beats.length) {
-          const icon = element("span", "battle-chain-beat");
-          icon.append(chainIcon(view.look));
-          beats.append(icon);
-          icons.push(icon);
-        }
-        icons.forEach((icon, index) => {
-          const beat = view.beats[index];
-          icon.hidden = beat === undefined || !beat.appeared;
-          if (beat === undefined) return;
-          icon.classList.toggle("is-hit", beat.result === "hit");
-          icon.classList.toggle("is-miss", beat.result === "miss");
-          const p = clamp01(beat.progress);
-          icon.style.left = `${view.from.x + (view.to.x - view.from.x) * p}px`;
-          icon.style.top = `${view.from.y + (view.to.y - view.from.y) * p}px`;
-        });
-        renderGrade(
-          grade,
-          view.grade,
-          view.to.x,
-          view.to.y - view.radius - GRADE_GAP,
-        );
       }
     },
   };

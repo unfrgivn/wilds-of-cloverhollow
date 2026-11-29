@@ -298,17 +298,17 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
       stop(); applyFilter(digitTarget.id, true);
       digitTarget.btn.focus({ preventScroll: true }); return true;
     }
-    if (
-      (key === "," || key === "." || key === "MediaTrackPrevious" || key === "MediaTrackNext") &&
-      noMod
-    ) {
+    if (noMod && (key === "," || key === "." ||
+      key === "MediaTrackPrevious" || key === "MediaTrackNext")) {
       stop();
-      (key === "," || key === "MediaTrackPrevious" ? prevBtn : nextBtn).click();
-      return true;
+      (key === "," || key === "MediaTrackPrevious" ? prevBtn : nextBtn).click(); return true;
     }
     if ((key === "s" || key === "S") && noMod) { stop(); shuffleBtn.click(); return true; }
     if ((key === "f" || key === "F") && noMod) {
       stop(); if (activeTrack !== null) favBtn.click(); return true;
+    }
+    if ((key === "p" || key === "P") && noMod) {
+      stop(); if (activeTrack !== null) homeRecordBtn.click(); return true;
     }
     if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)

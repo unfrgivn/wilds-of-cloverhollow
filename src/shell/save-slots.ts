@@ -1,8 +1,11 @@
 import {
+  createState,
   journalProgress,
+  parseSave,
   stableHash,
   STAR_GEM_VARIABLES,
   valleyCompletion,
+  type Fixture,
   type State,
   type World,
 } from "../core";
@@ -12,6 +15,7 @@ import {
   type MinigameRecords,
 } from "../platform/minigame-records";
 import {
+  buildSpeciesXp,
   defaultSaveStorageAdapter,
   type SaveMeta,
   type SaveStorageAdapter,
@@ -660,4 +664,26 @@ export function createSaveSlotManager(options: SaveSlotManagerOptions): SaveSlot
     occupiedCount,
     asSaveStore,
   };
+}
+
+/** Restores the active save slot (or QA URL pack save) alongside a fresh baseline state. */
+export async function restoreBootSlot(
+  world: World, fixture: Fixture, qaUrlPackSave: string | null, qaBlocked: boolean,
+) {
+  const fresh = createState(world, fixture);
+  const speciesXp = buildSpeciesXp(world);
+  const parseSlotSave = (raw: string): State | null =>
+    parseSave(raw, fresh, speciesXp, world.levels.thresholds);
+  const slotManager = createSaveSlotManager({ parse: parseSlotSave });
+  const saveStore = slotManager.asSaveStore();
+  let restored: State | null = null;
+  if (qaUrlPackSave === null && !qaBlocked) {
+    const bootSlots = await slotManager.bootLoad();
+    restored = bootSlots.slots[bootSlots.activeSlot];
+  } else if (qaUrlPackSave !== null) {
+    restored = parseSlotSave(qaUrlPackSave);
+    if (restored !== null)
+      saveStore.setLoaded({ tick: restored.tick, hash: stableHash(restored) }, null);
+  }
+  return { fresh, slotManager, saveStore, restored };
 }

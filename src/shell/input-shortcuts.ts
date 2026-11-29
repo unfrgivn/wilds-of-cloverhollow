@@ -339,6 +339,11 @@ export function createInputShortcuts(
     if (deps.gamepad.consumeWayfinderEdge?.() === true && canAskMaddie(ctx)) {
       deps.gamepad.clearTaps(); deps.onAskMaddie?.(); deps.invalidate(); return;
     }
+    if (ctx.state.finale === "credits" && bumperStep !== 0 &&
+        ctx.titleMode === null && !ctx.qaMenuOpen && !ctx.qaConsoleOpen) {
+      stepPostcardFrame(bumperStep); deps.gamepad.clearTaps();
+      deps.playChoiceMove(); deps.invalidate(); return;
+    }
     if (ctx.photoMode && canPhotoMode(ctx) && bumperStep !== 0) {
       deps.gamepad.clearTaps();
       deps.onCyclePhotoWeather?.(bumperStep);

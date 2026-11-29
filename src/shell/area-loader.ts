@@ -1,4 +1,5 @@
-import type { Area, State } from "../core";
+import type { Area, State, World } from "../core";
+import type { GameView } from "../render/view";
 import { vignetteEnvelope } from "../render/fade";
 import {
   classifyTravelVignette,
@@ -7,6 +8,7 @@ import {
   type TravelVignetteSpec,
 } from "../render/travel-vignette";
 import type { TravelOverlayView } from "../ui/travel-overlay";
+import type { createShellAssets } from "./assets";
 
 export type TravelVignetteDeps = {
   isPaused: () => boolean;
@@ -313,4 +315,27 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     isTravelVignetteActive: () => activeVignette !== null,
     pollTravelGamepadSkip,
   };
+}
+
+/** Preloads permanent core sheets, map centres, and the initial area media before first render. */
+export async function warmInitialArea(
+  world: World, state: State, view: GameView, assets: ReturnType<typeof createShellAssets>,
+) {
+  const partyCommands: Record<string, string | null> = Object.fromEntries(
+    Object.entries(world.party).map(([id, member]) => [id, member.command?.id ?? null]),
+  );
+  const [mapCentres] = await Promise.all([
+    assets.loadMapCentres(), assets.preloadCoreAtlasMeta(),
+    view.ready.then(async () => {
+      assets.seedCoreSheets();
+      const area = world.areas[state.area];
+      if (area === undefined) throw new Error("Missing initial area");
+      await Promise.all([
+        view.setArea(area).then(() => assets.cacheAreaNpcPortraits(area)),
+        assets.warmAreaMedia(area), assets.warmJournalAssets(state),
+        assets.warmBootBattleAtlases(),
+      ]);
+    }),
+  ]);
+  return { mapCentres, partyCommands };
 }

@@ -1,7 +1,7 @@
 import { Application } from "pixi.js";
 import {
-  arcadeView, autosaveNeeded, battleView, blankInput, createState, drainTicks, parseSave,
-  stableHash, step, type ActionFrame, type JukeboxTrack, type State,
+  arcadeView, autosaveNeeded, battleView, blankInput, createState, drainTicks, step,
+  type ActionFrame, type JukeboxTrack, type State,
 } from "./core";
 import { weatherForArea } from "./core/weather";
 import { loadBrowserContent } from "./content/load";
@@ -11,35 +11,26 @@ import { createInputSource } from "./platform/input";
 import { mountTouchControls } from "./ui/touch-controls";
 import { GameView } from "./render/view";
 import { preventPinchZoom } from "./platform/gestures";
-import { createDialogueBox, createNoticeMarks, createPrompt } from "./ui/sticker";
-import {
-  createBattleCheck, createBattleHud, createCommandMenu, createFeelingBubble,
-  createRewardSticker, createWindUpBubbles, stepMultiFoeTargetIndex,
-} from "./ui/battle";
-import { createJournal } from "./ui/journal";
-import { createTitleScreen } from "./ui/title";
+import { mountGameChrome } from "./shell/chrome-mount";
 import { PORTRAIT_ATLASES } from "./ui/portraits";
-import { createCredits } from "./ui/credits";
 import { createVitalsController } from "./shell/vitals-flow";
 import { createTitleSlotController, type TitleMode } from "./shell/title-flow";
 import { createDefeatController } from "./shell/defeat-flow";
 import { creditsConfirmAllowed } from "./shell/credits-flow";
-import { createAreaLoader } from "./shell/area-loader";
+import { createAreaLoader, warmInitialArea } from "./shell/area-loader";
 import { createAudioSync } from "./shell/audio-sync";
 import { formatDocumentTitle } from "./shell/document-title";
 import {
-  battleCheckOverlay, bindBattleCheckTouch, buildBattleHudView, buildCommandMenuView,
-  buildCreditsView, buildDialogueView, buildHudHintsView, buildJournalView,
-  buildRewardStickerView, createMoleHoleHandler, createShellAssets, createTacoToppingHandler,
-  keepsBattleArrows,
+  buildCommandMenuView, buildCreditsView, buildHudHintsView, buildJournalView,
+  createMoleHoleHandler, createShellAssets, createTacoToppingHandler, keepsBattleArrows,
 } from "./shell/assets";
 import {
   collectLevelUpNotices, createAreaBannerTracker, createJournalNotesCache, createNpcChatterSync,
   createRibbonCelebrationSync, hasOverworldTapAction, isOverworldConfirm, performOverworldConfirm,
   resolveArcadeOutcome, resolveAreaBannerContext, shouldClearRest,
 } from "./shell/feedback";
-import { buildSpeciesXp, createSaveSession } from "./shell/save-storage";
-import { createSaveSlotManager } from "./shell/save-slots";
+import { createSaveSession } from "./shell/save-storage";
+import { restoreBootSlot } from "./shell/save-slots";
 import { createAudio } from "./platform/audio";
 import { getCozyWeatherMode, subscribeCozyWeather } from "./platform/weather-prefs";
 import { createHaptics } from "./platform/haptics";
@@ -48,17 +39,13 @@ import { createGameSettings } from "./platform/game-settings";
 import { isReducedMotionActive } from "./platform/reduced-motion";
 import { createMinigameRecords } from "./platform/minigame-records";
 import type { ArcadeRecordBadge } from "./ui/arcade-popups";
-import { createAreaBanner } from "./ui/area-banner";
 import { mountClubhouseHub } from "./ui/workbench";
 import { travelEffectForMode } from "./render/travel-vignette";
 import { createTitleClock } from "./render/title-life";
 import { createDiscoveryController } from "./shell/discoveries";
-import { createTravelOverlay } from "./ui/travel-overlay";
 import { mountEncoreShrineSession, type EncoreShrineSession } from "./ui/encore-shrine";
-import { createHudHints } from "./ui/hud-hints";
 import { createAskMaddieController } from "./ui/maddie-hint";
-import { createSaveToast } from "./ui/save-toast";
-import { buildFluteWheelView, createFluteWheel } from "./ui/flute-wheel";
+import { buildFluteWheelView } from "./ui/flute-wheel";
 import {
   canBattlePeek, canOverworldSteer, canPhotoFromJournal, canPhotoMode, createInputShortcuts,
   isBannerEligible, isOverworldFree, type OverlayGateContext,
@@ -104,20 +91,14 @@ async function boot(): Promise<void> {
   if (root === null) throw new Error("Missing #app root");
   root.appendChild(app.canvas); const touch = mountTouchControls();
   const keyboard = new Keyboard(); const gamepad = new GamepadInput();
-  const qBtn = (sel: string): HTMLButtonElement | null => document.querySelector(sel);
-  const lanternBtn = qBtn(".touch-lantern"); const fluteBtn = qBtn(".touch-flute");
-  const lassoBtn = qBtn(".touch-lasso"); const rideExitButton = qBtn(".touch-ride-exit");
   const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
-  const dialogueBox = createDialogueBox(uiRoot); const prompt = createPrompt(uiRoot);
-  const noticeMarks = createNoticeMarks(uiRoot); const fluteWheel = createFluteWheel(uiRoot);
-  fluteWheel.onNote((i) => touch.tapChoice(i)); fluteWheel.onClose(() => touch.tapButton("cancel"));
-  const battleHud = createBattleHud(uiRoot); const commandMenu = createCommandMenu(uiRoot);
-  const battleCheck = createBattleCheck(uiRoot); const rewardSticker = createRewardSticker(uiRoot);
-  const handleConfirmHold = bindBattleCheckTouch(battleCheck, touch);
-  const feelingBubble = createFeelingBubble(uiRoot);
-  const windUpBubbles = createWindUpBubbles(uiRoot);
   // While paused by the harness, redraw only after something changes; live draws every frame.
   let drawPending = true; const invalidate = (): void => { drawPending = true; };
+  const {
+    dialogueBox, prompt, noticeMarks, fluteWheel, battleHud, commandMenu, battleCheck,
+    rewardSticker, hudHints, saveToast, areaBanner, travelOverlay, journal, title, credits,
+    rideExitButton, handleConfirmHold, stepBattleTarget, syncToolButtons, renderBattleAndDialogue,
+  } = mountGameChrome(uiRoot, touch, invalidate, () => state);
   const syncReducedMotion = (): void => {
     document.documentElement.dataset.reducedMotion = gameSettings.reducedMotion() ? "on" : "off";
   };
@@ -125,8 +106,6 @@ async function boot(): Promise<void> {
   const minigameRecords = createMinigameRecords(invalidate);
   let activeArcadeRecord: ArcadeRecordBadge | null = null; let fishStreak = 0;
   syncReducedMotion(); subscribeCozyWeather(invalidate);
-  const hudHints = createHudHints(uiRoot); const saveToast = createSaveToast(uiRoot);
-  const areaBanner = createAreaBanner(uiRoot); const travelOverlay = createTravelOverlay(uiRoot);
   const bannerTracker = createAreaBannerTracker(); let harnessStepping = false;
   const audioSync = createAudioSync({
     world: content.world, sound, haptics, qaEnabled,
@@ -134,15 +113,7 @@ async function boot(): Promise<void> {
   });
   const { lightHaptic, celebrateHaptic, playCue, playEffect, playToggleFeedback, bindToggle } =
     audioSync;
-  const journal = createJournal(uiRoot); let jukeboxTrack: JukeboxTrack | null = null;
-  const title = createTitleScreen(uiRoot); const credits = createCredits(uiRoot);
-  battleHud.onSelectTarget((index) => touch.tapTarget(index));
-  const stepBattleTarget = (delta: -1 | 1): boolean => {
-    const next = stepMultiFoeTargetIndex(state.battle?.foes, state.battle?.targetIndex ?? 0, delta);
-    if (next === null) return false;
-    touch.tapTarget(next); return true;
-  };
-  battleHud.onPeekStepTarget((delta) => { stepBattleTarget(delta); invalidate(); });
+  let jukeboxTrack: JukeboxTrack | null = null;
   const view = new GameView(content.world, {
     debugLabel: qaEnabled, renderer: app.renderer, onAssetReady: invalidate,
   });
@@ -161,24 +132,13 @@ async function boot(): Promise<void> {
   });
   const initialFixture = content.fixtures["new-game"];
   if (initialFixture === undefined) throw new Error("Missing new-game fixture");
-  const fresh = createState(content.world, initialFixture);
-  const speciesXp = buildSpeciesXp(content.world);
-  const parseSlotSave = (raw: string): State | null =>
-    parseSave(raw, fresh, speciesXp, content.world.levels.thresholds);
-  const slotManager = createSaveSlotManager({ parse: parseSlotSave });
-  const saveStore = slotManager.asSaveStore();
   let qa: QaSession | null = null; const titleClock = createTitleClock();
-  let encoreShrine: EncoreShrineSession | null = null; let restored: State | null = null;
+  let encoreShrine: EncoreShrineSession | null = null;
   const qaUrlPack = qaBoot?.urlPack ?? null;
   const qaBlocked = qaBoot !== null && qaBoot.error !== null;
-  if (qaUrlPack === null && !qaBlocked) {
-    const bootSlots = await slotManager.bootLoad();
-    restored = bootSlots.slots[bootSlots.activeSlot];
-  } else if (qaUrlPack !== null) {
-    restored = parseSlotSave(qaUrlPack.save);
-    if (restored !== null)
-      saveStore.setLoaded({ tick: restored.tick, hash: stableHash(restored) }, null);
-  }
+  const { fresh, slotManager, saveStore, restored } = await restoreBootSlot(
+    content.world, initialFixture, qaUrlPack?.save ?? null, qaBlocked,
+  );
   state = restored ?? fresh; let previousState: State = state;
   const applyState = (next: State): void => { state = next; previousState = next; };
   const photo = createPhotoModeController({
@@ -287,24 +247,7 @@ async function boot(): Promise<void> {
     onConfirmHold: handleConfirmHold, onLaneStep: (delta) => touch.tapArrow({ x: delta, y: 0 }),
     onPickTopping: createTacoToppingHandler(touch), onCancel: () => touch.tapButton("cancel"),
   });
-  const partyCommands: Record<string, string | null> = Object.fromEntries(
-    Object.entries(content.world.party).map(([id, member]) => [id, member.command?.id ?? null]),
-  );
-  // Boot loads only permanent core sheets + tiny ~1 KB atlas JSON metadata
-  // (for journal/credits frame crops) + the initial area.
-  const [mapCentres] = await Promise.all([
-    assets.loadMapCentres(), assets.preloadCoreAtlasMeta(),
-    view.ready.then(async () => {
-      assets.seedCoreSheets();
-      const initialArea = content.world.areas[state.area];
-      if (initialArea === undefined) throw new Error("Missing initial area");
-      await Promise.all([
-        view.setArea(initialArea).then(() => assets.cacheAreaNpcPortraits(initialArea)),
-        assets.warmAreaMedia(initialArea), assets.warmJournalAssets(state),
-        assets.warmBootBattleAtlases(),
-      ]);
-    }),
-  ]);
+  const { mapCentres, partyCommands } = await warmInitialArea(content.world, state, view, assets);
   const devLog = qaEnabled
     ? (await import("./dev/state-log")).createDevLoggers(content.world, uiRoot, state)
     : null;
@@ -463,11 +406,7 @@ async function boot(): Promise<void> {
     const has = (flag: string): boolean => content.world.storyVariable(state.ink, flag) === true;
     const hasLantern = has("has_lantern"); const hasFlute = has("has_flute");
     const hasLasso = has("has_lasso");
-    if (lanternBtn !== null) {
-      lanternBtn.hidden = !hasLantern; lanternBtn.classList.toggle("is-on", state.lantern);
-    }
-    if (fluteBtn !== null) fluteBtn.hidden = !hasFlute;
-    if (lassoBtn !== null) lassoBtn.hidden = !hasLasso;
+    syncToolButtons(hasLantern, hasFlute, hasLasso, state.lantern);
     const fluteWheelView = buildFluteWheelView(content.world, state);
     fluteWheel.render(fluteWheelView);
     const overworldFree = isOverworldFree(gate, hasLevelUpNotice);
@@ -525,27 +464,14 @@ async function boot(): Promise<void> {
         areaLoader.isTravelVignetteActive()) touch.resetStick();
     if (activeBattle && !wasBattleOpen) void assets.warmBattlePortraits(state).then(invalidate);
     wasBattleOpen = activeBattle;
-    battleHud.render(buildBattleHudView({
-      world: content.world, state, battle, partyCommands, paused,
-      canPeek: canBattlePeek(gate), peekOpen: battlePeekOpen,
-      speakerPortrait: assets.speakerPortrait, checkV2Art: assets.checkV2Art, inputMode,
-    }));
     const commandMenuView = buildCommandMenuView(state, battle, assets.checkV2Art);
     commandMenu.render(commandMenuView); syncOpenFlag("battleCommands", commandMenuView.visible);
-    const feelingAt = view.battleFeelingAnchor(state, window.innerWidth, window.innerHeight);
-    feelingBubble.render(battlePeekOpen || battle === null || battle.feelings === null ||
-      feelingAt === null ? null : { ...battle.feelings, ...feelingAt });
-    windUpBubbles.render(battlePeekOpen || battle === null || battle.windUp === null ||
-      feelingAt === null ? null : { ...battle.windUp, ...feelingAt });
     devLog?.logBattleButtons(activeBattle, state);
-    const geometry = view.battleCheckGeometry(state, window.innerWidth, window.innerHeight);
-    const traceRect = geometry?.kind === "trace" || geometry?.kind === "spin-snag"
-      ? geometry.rect : undefined;
-    touch.setTraceRect(traceRect); touch.setTraceElement(traceRect);
-    const checkView = battleCheckOverlay(battle, geometry, assets.toyArt, assets.checkV2Art);
-    battleCheck.render(checkView, inputMode);
-    rewardSticker.render(buildRewardStickerView(
-      content.world, state, activeBattle, arcadeState, assets));
+    renderBattleAndDialogue({
+      world: content.world, state, battle, arcadeState, partyCommands, paused,
+      canPeek: canBattlePeek(gate), peekOpen: battlePeekOpen,
+      levelUpNotice: levelUpNotices[0] ?? null, inputMode, view, assets,
+    });
     journal.render(buildJournalView({
       world: content.world, state, notes: state.journalOpen ? notesNow(state) : [],
       mapCentres, art: assets, muted: sound.muted(), level: sound.level(),
@@ -557,12 +483,6 @@ async function boot(): Promise<void> {
       inputMode, canPhoto: canPhotoFromJournal(gate), wayfinderEnabled: maddieWayfinder.isEnabled(),
     }));
     syncOpenFlag("journal", state.journalOpen);
-    const dialogueView = buildDialogueView({
-      world: content.world, state, battle, arcadeState,
-      levelUpNotice: levelUpNotices[0] ?? null, speakerPortrait: assets.speakerPortrait,
-    });
-    if (dialogueView === null) dialogueBox.hide(); else dialogueBox.render(dialogueView);
-    syncOpenFlag("dialogue", dialogueView !== null);
   };
   let titlePrevious: ActionFrame = blankInput(); let lastFinale: State["finale"] = null;
   let endingSnapshot: State | null = null; let creditsTicks = 0; let cancelDown = false;

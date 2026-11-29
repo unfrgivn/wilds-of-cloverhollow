@@ -235,6 +235,17 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     activeId = next.id; detail.scrollTop = 0; renderModal(latestSummary, true); options?.onStep?.();
     return true;
   };
+  const jumpEntry = (edge: "first" | "last"): boolean => {
+    const vis = latestSummary ? filterCast(latestSummary.entries, activeFilter) : [];
+    if (!openState || latestSummary === undefined || vis.length < 2) return false;
+    const target = edge === "first" ? vis[0] : vis[vis.length - 1];
+    if (target === undefined || target.id === activeId) return false;
+    stopVoicePulse(true); activeId = target.id; detail.scrollTop = 0;
+    renderModal(latestSummary, true); options?.onStep?.();
+    const item = roster.querySelector<HTMLButtonElement>(`[data-cast-id="${target.id}"]`);
+    item?.focus({ preventScroll: true }); item?.scrollIntoView?.({ block: "nearest" });
+    return true;
+  };
   const setFilter = (next: CastFilter): void => {
     if (activeFilter === next) return;
     stopVoicePulse(true);
@@ -279,12 +290,11 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-    const { key, code } = event;
-    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const { key, code } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const active = document.activeElement;
     if (isModalDismissKey(event)) { stop(); close(); }
-    else if ((key === "Enter" || key === " ") &&
-      document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
-    ) { stop(); document.activeElement.click(); }
+    else if (!event.repeat && (key === "Enter" || key === " ") &&
+      active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
     else if (noMod && !event.repeat && (code === "KeyV" || key === "v" || key === "V")) {
       stop(); auditionCurrentVoice();
     } else if (noMod && CAST_EXPRESSION_ORDER.some((i) => i.key === key)) {
@@ -292,9 +302,14 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
       if (expr !== undefined) { stop(); selectExpression(expr.id); }
     } else if (key === "ArrowLeft" || key === "ArrowRight") {
       stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
+    } else if (noMod && (key === "Home" || key === "End")) {
+      stop();
+      if (!jumpEntry(key === "Home" ? "first" : "last")) {
+        applyModalScrollKey([detail, roster], key);
+      }
     } else if (code === "BracketLeft" || key === "[") { stop(); stepTab(-1);
     } else if (code === "BracketRight" || key === "]") { stop(); stepTab(1);
-    } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(key)) {
+    } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
       stop(); applyModalScrollKey([detail, roster], key);
     }
     return true;

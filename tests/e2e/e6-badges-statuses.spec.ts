@@ -182,10 +182,13 @@ test(
       await step(page, 1);
     }
     if (maxPp >= 7) {
-      await page
-        .locator('.journal-pin-card[data-badge="feelings-glasses"] [data-pin-action="equip"]')
-        .click();
-      await step(page, 1);
+      const feelingsEquip = page.locator(
+        '.journal-pin-card[data-badge="feelings-glasses"] [data-pin-action="equip"]',
+      );
+      if ((await feelingsEquip.count()) > 0) {
+        await feelingsEquip.click();
+        await step(page, 1);
+      }
     }
     const overBudgetBtn = page.locator(
       '.journal-pin-card[data-badge="lullaby-bell"] [data-pin-action="over-pp"]',

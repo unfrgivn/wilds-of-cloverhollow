@@ -1,0 +1,102 @@
+.journal-pins-tools[hidden],
+.journal-pins-gentle[hidden] { display: none; }
+
+.journal-pins-loadout {
+  display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; min-width: 0;
+}
+
+.journal-pins-odds {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: 5px 8px; box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink); border-radius: 10px;
+  background: linear-gradient(180deg, #fffdf6 0%, #f5efe0 100%);
+  box-shadow: inset 0 0 0 1.5px #fffdf8;
+  color: var(--sticker-ink);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: background 110ms ease-out, border-color 110ms ease-out;
+}
+.journal-pins-odds[data-boosted="on"] {
+  border-color: #4f6a34;
+  background: linear-gradient(180deg, #ecf8de 0%, #fbf1c9 100%);
+}
+.journal-pins-odds-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+}
+.journal-pins-odds-label {
+  color: #4f6a34; font-size: 9.5px; font-weight: 900;
+  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.15;
+}
+.journal-pins-gentle {
+  padding: 0 5px; border: 1px solid var(--sticker-ink); border-radius: 999px;
+  background: #fffdf6; color: var(--sticker-ink);
+  font-size: 9px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+}
+.journal-pins-odds-value {
+  color: var(--sticker-ink); font-size: 10.5px; font-weight: 900;
+  font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: break-word;
+}
+
+.journal-pins-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0;
+}
+.journal-pins-preset-btn,
+.journal-pins-clear-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  flex: 1 1 auto; min-height: 30px; padding: 3px 7px; box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  background: #fffdf6; box-shadow: 0 1px 0 #47321f22; color: var(--sticker-ink);
+  font: 800 10.5px/1.15 var(--sticker-font); white-space: nowrap; cursor: pointer;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+.journal-pins-preset-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #fff2b2 0%, #f5d365 100%);
+  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 1px 0 #47321f22;
+}
+.journal-pins-clear-btn {
+  background: linear-gradient(180deg, #fff8f4 0%, #f8e2dc 100%);
+}
+.journal-pins-preset-btn:disabled,
+.journal-pins-clear-btn:disabled {
+  border-style: dashed; background: #efe7d5; box-shadow: none;
+  opacity: 0.65; cursor: not-allowed;
+}
+.journal-pins-preset-btn:focus-visible,
+.journal-pins-clear-btn:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-pins-preset-btn:not(:disabled):hover {
+    background: #f4f1dc; transform: translateY(-1px);
+  }
+  .journal-pins-preset-btn[aria-pressed="true"]:not(:disabled):hover {
+    background: linear-gradient(180deg, #fff5c4 0%, #f7da78 100%);
+  }
+  .journal-pins-clear-btn:not(:disabled):hover {
+    background: #fae9e4; transform: translateY(-1px);
+  }
+}
+
+@media (max-height: 500px) {
+  .journal-pins-loadout { gap: 3px; }
+  .journal-pins-odds { padding: 3px 6px; gap: 1px; border-radius: 9px; }
+  .journal-pins-odds-label { font-size: 8.5px; }
+  .journal-pins-odds-value { font-size: 9.5px; line-height: 1.15; }
+  .journal-pins-tools { gap: 3px; }
+  .journal-pins-preset-btn,
+  .journal-pins-clear-btn { font-size: 9.5px; padding: 2px 5px; gap: 2px; }
+}
+:root[data-touch="on"] .journal-pins-preset-btn,
+:root[data-touch="on"] .journal-pins-clear-btn {
+  min-height: 44px; min-width: 44px; padding: 4px 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-pins-odds, .journal-pins-preset-btn, .journal-pins-clear-btn { transition: none; }
+  .journal-pins-preset-btn:hover, .journal-pins-clear-btn:hover { transform: none; }
+}
+:root[data-reduced-motion="on"] .journal-pins-odds,
+:root[data-reduced-motion="on"] .journal-pins-preset-btn,
+:root[data-reduced-motion="on"] .journal-pins-clear-btn { transition: none; }
+:root[data-reduced-motion="on"] .journal-pins-preset-btn:hover,
+:root[data-reduced-motion="on"] .journal-pins-clear-btn:hover { transform: none; }

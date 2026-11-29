@@ -14010,5 +14010,37 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-368.test.ts`, `art/review/m368-credits-36stickers-audit.jpg`, unflagged 99/99 Chromium `ui-gallery` + 12/12 Chromium & WebKit `credits` + Chromium & WebKit `ending.spec.ts` (`0` snapshot diffs).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-368`, `367`, `363`, `335`, `334`, `332`, `317`, `303`, `298`, `198`, `140`, `ship-signoff`), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `61` CSS files guarded), 99/99 Chromium `ui-gallery`, 12/12 Chromium & WebKit `credits`, and 2/2 Chromium & WebKit `ending`.
 
+## Milestone 369: Backpack Charm Pins Live Seeded-RNG Battle Odds Preview (`Great % · Miss % · Dodge %`), One-Click `Unpin All` & Smart Charm Loadout Presets (`Luck`, `Sparkle`, `Cozy`) **Status:** ✅ Completed (2026-11-29)
+- Completes Cloverhollow's live Seeded-RNG transparency triad (Battle Field
+  Guide Peek + Dream Memory Shrine + Backpack Charm Pins) and gives players
+  instant 1-click Charm Pin build switching for all 16 Encore Bosses — zero
+  `src/core`, `src/content`, `src/main.ts`, `src/render`, `src/shell`,
+  `src/ui/journal-badges-card.ts`, `src/ui/journal-badges.css`, or `content/`
+  edits, zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Pure Loadout Odds, Presets & Strip (`src/ui/journal-badges-loadout.ts` `202 <
+  210`, `src/ui/journal-badges-loadout.css` `102 < 130`, `src/ui/journal-badges.ts`
+  `360 < 370`):
+  - Exported pure `previewCharmLoadoutOdds(equippedIds, gentleTiming)` matching
+    `src/core/battle-rng.ts` exact Lv 2 Plaza critter `attackGradeOdds` &
+    `burstDefenseOdds` math to the percentage point (`Great 20% -> 36%`,
+    `Miss 5% -> 3%`, `Dodge 28% -> 45%`), pure `planBadgePreset(view, presetId)`
+    for `Luck` / `Sparkle` / `Cozy` strictly honoring ownership & PP cap
+    (unpinning before pinning), `createBadgesLoadoutPanel` (`.journal-pins-odds`
+    live region + `.journal-pins-tools` + one-click `Unpin All` with focus
+    preservation), and `createEquippedEffectsBox` / `syncEquippedEffects`.
+  - Enforced 100% zero-sticky-hover, `#6b9e56` `:focus-visible`, ARIA 1.2,
+    dual Reduced Motion, `-webkit-touch-callout: none`, and `>= 44 px` touch
+    parity on `874×402` phone, plus fixed pre-existing `e6-badges-statuses.spec.ts`
+    ownership guard on `qa=flute`.
+- Evidence: `tests/unit/milestone-369.test.ts`,
+  `tests/e2e/milestone-369.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m366-badges-loadout-1280.jpg` and
+  `m366-badges-loadout-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**446/446 unit files / 2,888 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `159.71 kB`, max
+  non-vendor `392.76 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), and 16/16 Chromium & WebKit
+  `milestone-369`/`341`/`324`/`251`/`250`/`e6-badges-statuses` e2e tests.
+
 
 

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 368 + Phase D Complete: 36-Sticker 6×6 Zero-Orphan Ending Credits Wall, Ending Credits Full Keyboard Scroll Parity, Journal Field Note X/B Close & [/] Stepping & view-camera Split, Title Confirm KeyB/Digit1-2 & Credits Digit1-4/S Save, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, Universal KeyM Mute, Battle Defeat Digit1/Digit2, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 369 + Phase D Complete: Backpack Charm Pins Live Seeded-RNG Battle Odds Preview, Unpin All & Smart Loadout Presets (Luck/Sparkle/Cozy), 36-Sticker 6×6 Zero-Orphan Ending Credits Wall, Ending Credits Scroll & Field Note Parity, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8936,6 +8936,9 @@ trunks keep its two exits.
     `src/ui/journal-badges.{ts,css}`, `src/ui/journal-badges-card.ts` (modular
     emblem/card/trigger DOM builders & types re-exported identically from
     `src/ui/journal-badges.ts`, Milestone 283 / Track E19AO),
+    `src/ui/journal-badges-loadout.{ts,css}` (live Seeded-RNG Battle Odds
+    preview, `Unpin All`, smart Charm Loadout presets, and Active Bonuses sync,
+    Milestone 366),
     `public/assets/badges/badges.{webp,json}`,
     `art/recipes/charm-pins.json`, Milestone 247 / Elevation Track E6, Art Wave
     B2):
@@ -8979,6 +8982,30 @@ trunks keep its two exits.
       across visible overlay buttons via `focusableOverlayButtons`, Milestone
       250 / Track E19AB), `>= 44 px` touch targets, Reduced Motion parity, and
       Safari tap hygiene.
+    - **Live Seeded-RNG Battle Odds Preview, `Unpin All` & Smart Charm Loadout
+      Presets** (`src/ui/journal-badges-loadout.{ts,css}`, routed into
+      `ui-journal-modals`, Milestone 366): completes Cloverhollow's Seeded-RNG
+      transparency triad alongside Battle Field Guide Peek and Dream Memory
+      Shrine. Mounted inside `.journal-pins-equipped-col` between
+      `.journal-pins-equipped-list` / `.journal-pins-empty` and
+      `.journal-pins-effects`, `.journal-pins-odds` (`role="status"`,
+      `aria-live="polite"`, `aria-atomic="true"`, `data-boosted="on"|"off"`)
+      evaluates `previewCharmLoadoutOdds(equippedIds, getGentleTiming())`
+      matching `src/core/battle-rng.ts`'s exact Lv 2 Plaza critter attack and
+      burst-defense odds (`Great N% · Miss N% · Dodge M%`, starting at
+      `Great 20% · Miss 5% · Dodge 28%` with a subtle `Gentle` chip when Gentle
+      Timing is active). Below it, `.journal-pins-tools` (`role="group"`,
+      `aria-label="Charm Pin loadouts"`, hidden until Fae owns `>= 2` pins or
+      has `>= 1` pin equipped) offers 3 PP-safe smart preset pills (`🍀 Luck`,
+      `✨ Sparkle`, `🛡 Cozy` via `BADGE_PRESETS` & `planBadgePreset`, unpinning
+      before pinning so freed Pin Points are immediately available, reflecting
+      active matches via `aria-pressed="true"`, and disabling cleanly when no
+      matching pins are owned) plus one-click **`Unpin All`**
+      (`data-pins-clear="true"`, disabled at 0 equipped pins with automatic focus
+      preservation), all enforcing `>= 44 px` touch targets under
+      `:root[data-touch="on"]`, `@media (hover: hover) and (pointer: fine)`
+      zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion parity,
+      and `-webkit-touch-callout: none`.
     - Cross-system E6 × E7 × E18A combat wiring (Milestone 260 / Track E22):
       `BattleFoe.statuses` tracks critter-targeted Cozy Statuses (`sleepy`,
       `tangled`, `distracted`) per foe in multi-critter formations while party

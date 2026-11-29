@@ -16,6 +16,9 @@ import {
   type JournalBadgesRenderView,
 } from "./journal-badges-card";
 import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
+import {
+  createBadgesLoadoutPanel, createEquippedEffectsBox, syncEquippedEffects,
+} from "./journal-badges-loadout";
 import { focusableOverlayButtons } from "./journal-overlay-nav";
 
 export {
@@ -89,26 +92,21 @@ export function createJournalBadgesShowcase(options?: {
   const equippedCol = element("section", "journal-pins-equipped-col");
   equippedCol.setAttribute("aria-label", "Equipped Charm Pins");
   const equippedHead = element("div", "journal-pins-col-head");
-  const equippedHeading = element("h4", "journal-pins-col-title");
-  equippedHeading.textContent = "EQUIPPED";
-  const equippedPp = element("span", "journal-pins-col-count");
-  equippedHead.append(equippedHeading, equippedPp);
+  element("h4", "journal-pins-col-title", equippedHead).textContent = "EQUIPPED";
+  const equippedPp = element("span", "journal-pins-col-count", equippedHead);
   const equippedList = element("div", "journal-pins-equipped-list");
   const emptyNote = element("p", "journal-pins-empty");
   emptyNote.textContent = "No pins equipped yet. Pick a Charm Pin to boost Fae & friends!";
-  const effectsBox = element("div", "journal-pins-effects");
-  effectsBox.hidden = true;
-  const effectsHeading = element("div", "journal-pins-effects-title");
-  effectsHeading.textContent = "ACTIVE BONUSES";
-  const effectsList = element("ul", "journal-pins-effects-list");
-  effectsBox.append(effectsHeading, effectsList);
-  equippedCol.append(equippedHead, equippedList, emptyNote, effectsBox);
+  const loadout = createBadgesLoadoutPanel({
+    onToggle, onFeedback: () => options?.onFilterChange?.(),
+  });
+  const { effectsBox, effectsList } = createEquippedEffectsBox();
+  equippedCol.append(equippedHead, equippedList, emptyNote, loadout.root, effectsBox);
 
   const albumCol = element("section", "journal-pins-album-col");
   albumCol.setAttribute("aria-label", "Charm Pin Album");
   const albumHead = element("div", "journal-pins-album-head");
-  const albumHeading = element("h4", "journal-pins-col-title");
-  albumHeading.textContent = "CHARM PIN ALBUM";
+  element("h4", "journal-pins-col-title", albumHead).textContent = "CHARM PIN ALBUM";
   const filters = element("div", "journal-pins-filters");
   filters.setAttribute("role", "group");
   filters.setAttribute("aria-label", "Filter Charm Pins");
@@ -119,7 +117,7 @@ export function createJournalBadgesShowcase(options?: {
   setAttribute(filterOwned, "data-pins-filter", "owned");
   setAttribute(filterShop, "data-pins-filter", "shop");
   filters.append(filterAll, filterOwned, filterShop);
-  albumHead.append(albumHeading, filters);
+  albumHead.append(filters);
   const albumList = element("div", "journal-pins-list");
   albumCol.append(albumHead, albumList);
 
@@ -174,6 +172,7 @@ export function createJournalBadgesShowcase(options?: {
       return;
     }
     overlay.hidden = false;
+    loadout.sync(view);
     const nextSignature = viewSignature(view, activeFilter);
     if (nextSignature === signature) return;
     signature = nextSignature;
@@ -211,14 +210,7 @@ export function createJournalBadgesShowcase(options?: {
       ...equippedEntries.map((item) => buildEquippedChip(item, onToggle)),
     );
 
-    effectsBox.hidden = view.activeEffects.length === 0;
-    effectsList.replaceChildren(
-      ...view.activeEffects.map((effect) => {
-        const li = element("li", "journal-pins-effect");
-        li.textContent = effect;
-        return li;
-      }),
-    );
+    syncEquippedEffects(effectsBox, effectsList, view.activeEffects);
 
     syncFilterButtons(view);
     const filtered = view.entries.filter((item) => {

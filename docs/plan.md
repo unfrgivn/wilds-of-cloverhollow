@@ -13024,6 +13024,43 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-346.test.ts` (Atlas `Digit1`–`Digit4` wiring, reference-identical `===` re-exports, zero circular imports, Vite chunk routing, and `< 530`-line `src/ui/` architecture gate) and `tests/e2e/milestone-346.spec.ts` (live Chromium & WebKit `@smoke` test exercising real `Digit2` -> `Digit3` -> `Digit4` -> `Digit1` presses on Journal MAP with `"paper-flip"` foley).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-346`, `345`, `344`, `343`, `337`, `335`, `334`, `333`, `332`, `330`, `329`, `317`, `303`, `298`, `285`, `touch`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `58` CSS files guarded), and Chromium & WebKit e2e (`milestone-346`, `335`, `333`, `330`, `map`, `ui-gallery`, `0` snapshot diffs).
 
+## Milestone 347: Bespoke Tier-3 Ultimate Battle Stage VFX Choreography (`Prism Lullaby`, `Sunbeam Nap`, `Bubble Reef Chorus`, `Trailblazer Campfire`) & Battle Skill Tray `★ Tier-3` Signature Gold Styling **Status:** ✅ Completed (2026-11-29)
+- Elevates PR `#69`'s 4 Lv 9–12 Tier-3 Signature Skills (`skill:prism-lullaby`,
+  `skill:sunbeam-nap`, `skill:bubble-reef-chorus`,
+  `skill:trailblazer-campfire`) with bespoke zero-Pixi multi-spectrum watercolor
+  battle stage VFX choreography and warm-gold `★` Battle Skill Tray styling &
+  VoiceOver parity — zero `src/core`, `src/content`, `src/main.ts`, `src/shell`,
+  or `content/` edits, zero save-version bumps, zero replay hash drift across
+  all 78 sims, and zero `ui-gallery` visual baseline diffs (99/99).
+- Pure zero-Pixi Tier-3 Ultimate Stage VFX (`src/render/battle-skill-vfx-tier3.ts`
+  `179 < 190`, `src/render/battle-skill-vfx.ts` `330 < 340`,
+  `src/render/battle-choreography.ts` `453 < 460`):
+  - Exported `TIER3_SIGNATURE_SKILL_IDS`, `TIER3_SKILL_PALETTES`,
+    `isTier3SkillId`, and `emitTier3UltimateVfx` with distinct signature
+    choreographies (`Prism Lullaby` 6-color rainbow crystal orbit + `great`
+    outer flare, `Sunbeam Nap` dual golden sanctuary rings + rising hearts &
+    motes, `Bubble Reef Chorus` reef ripple + 6 iridescent bubbles + pearl
+    splash, `Trailblazer Campfire` blazing amber ring + 5 starlight embers + 3
+    cozy hearts) and strict `rotation: 0` static Reduced-Motion parity, leaving
+    all 16 Tier 1–2 skills untouched.
+- Battle Skill Tray `★ Tier-3` Gold Styling & ARIA (`src/ui/battle-skills.ts`
+  `317 < 360`, `src/ui/battle-skill-polish.css` `127`):
+  - Marked Tier-3 rows with `.is-tier3` + `data-tier="3"`, warm-gold left-accent
+    bar + cream-gold tint + gold-rimmed `★ Spell` / `★ Attack` pill, and
+    `"Tier-3 Spell"` / `"Tier-3 Attack"` VoiceOver labels, with zero cross-chunk
+    render imports and 100% zero-sticky-hover / `:focus-visible` / Reduced Motion
+    / touch parity.
+- Evidence: `tests/unit/milestone-347.test.ts`,
+  `tests/e2e/milestone-347.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `tests/e2e/skills.spec.ts`, and review captures
+  `art/review/m346-battle-tray-tier3-1280.jpg` and
+  `m346-prism-lullaby-vfx-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**422/422 unit files / 2,793 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `155.89 kB`, max
+  non-vendor `388.13 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 20/20 Chromium & WebKit
+  skill/battle e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

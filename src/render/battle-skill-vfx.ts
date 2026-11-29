@@ -3,6 +3,15 @@ import { composePose, type MotionPose } from "./motion";
 import type {
   BattleVfxAnchor, BattleVfxBlend, BattleVfxParticle, BattleVfxTexture,
 } from "./battle-vfx";
+import {
+  emitTier3UltimateVfx, isTier3SkillId, TIER3_SIGNATURE_SKILL_IDS, TIER3_SKILL_PALETTES,
+  type Tier3SkillId,
+} from "./battle-skill-vfx-tier3";
+
+export {
+  emitTier3UltimateVfx, isTier3SkillId, TIER3_SIGNATURE_SKILL_IDS, TIER3_SKILL_PALETTES,
+  type Tier3SkillId,
+};
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -285,9 +294,15 @@ export function applyLearnedSkillChoreography(input: LearnedSkillChoreographyInp
       offsetX: reducedMotion ? 6 : 6 * arc, offsetY: -8 * arc,
       scaleX: 1 - 0.025 * arc, scaleY: 1 + 0.04 * arc, rotation: 0,
     });
-    emitSupportSkillVfx(
-      vfx, skill.vfxStyle, anchor, actorId, palette, battle.phaseTicks, tick, reducedMotion,
-    );
+    if (isTier3SkillId(skill.id)) {
+      emitTier3UltimateVfx(
+        vfx, skill.id, anchor, actorId, battle.phaseTicks, true, tick, reducedMotion,
+      );
+    } else {
+      emitSupportSkillVfx(
+        vfx, skill.vfxStyle, anchor, actorId, palette, battle.phaseTicks, tick, reducedMotion,
+      );
+    }
     return fae;
   }
 
@@ -300,7 +315,15 @@ export function applyLearnedSkillChoreography(input: LearnedSkillChoreographyInp
     });
     if (battle.lastGrade === "great" || battle.lastGrade === "good") {
       const isGreat = battle.lastGrade === "great";
-      emitOffenseSkillVfx(vfx, skill.vfxStyle, palette, battle.phaseTicks, isGreat, reducedMotion);
+      if (isTier3SkillId(skill.id)) {
+        emitTier3UltimateVfx(
+          vfx, skill.id, "critter", undefined, battle.phaseTicks, isGreat, tick, reducedMotion,
+        );
+      } else {
+        emitOffenseSkillVfx(
+          vfx, skill.vfxStyle, palette, battle.phaseTicks, isGreat, reducedMotion,
+        );
+      }
     }
   }
   return fae;

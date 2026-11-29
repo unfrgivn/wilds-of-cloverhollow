@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 346 + Act 4 Expansion: Root Labyrinth & Enchanted Canopy)
+Last updated: 2026-11-29 (Milestone 347 + Act 4 Expansion: Root Labyrinth & Enchanted Canopy)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5714,7 +5714,19 @@ trunks keep its two exits.
     `all`), apply optional status riders (`sleepy`, `distracted`, `tangled`),
     bubble pops, `burstSoften`, or `sparkleOnGreat`, and play per-style
     Pixi-free choreography & VFX palettes (`SKILL_VFX_PALETTES` in
-    `src/render/battle-skill-vfx.ts`).
+    `src/render/battle-skill-vfx.ts`), with bespoke multi-layered watercolor
+    Tier-3 Signature Ultimate stage spectacles (`TIER3_SIGNATURE_SKILL_IDS`,
+    `TIER3_SKILL_PALETTES`, `isTier3SkillId`, `emitTier3UltimateVfx` in pure
+    zero-Pixi/zero-DOM `src/render/battle-skill-vfx-tier3.ts`, re-exported via
+    `src/render/battle-skill-vfx.ts` & `src/render/battle-choreography.ts`,
+    Milestone 346) for `skill:prism-lullaby` (6-color rainbow prism orbit +
+    outer flare on `great`), `skill:sunbeam-nap` (golden sanctuary rings +
+    rising hearts & sunbeams), `skill:bubble-reef-chorus` (iridescent reef
+    ripple + buoyant mist/sparkle bubbles + pearl splash on `great`), and
+    `skill:trailblazer-campfire` (blazing campfire ring + spiraling starlight
+    embers & cozy hearts), all obeying strict `rotation: 0` and static-placement
+    Reduced-Motion parity with gentle tail fade over ticks `20..29` and leaving
+    all 16 Tier 1–2 skill VFX unchanged.
   - Crossing a skill unlock threshold appends `Learned <Skill>!` to the
     level-up dialogue line (`levelUpLine` in `src/core/levels.ts`,
     `collectLevelUpNotices` in `src/shell/feedback.ts`).
@@ -6555,10 +6567,16 @@ trunks keep its two exits.
     `createPortraitMedallion` / `preloadPortraitMedallions` for
     `fae`/`maddie`/`sue`/`jordan`, Milestone 292), one `>= 44 px` option row
     per learned skill plus `Back` (each carrying a descriptive `aria-label`
-    built by pure `formatSkillOptionLabel(item)` announcing kind, non-redundant
-    cost/detail, feeling match or unavailable reason, and description, or
-    `"Back to battle commands"` on `Back`), warm-amber `Attack` / periwinkle
-    `Spell` kind pills (`data-kind`), matching critter feeling icon badges, MP
+    built by pure `formatSkillOptionLabel(item)` announcing kind — or
+    `Tier-3 Spell` / `Tier-3 Attack` for PR `#69`'s 4 Lv 9–12 Tier-3 Signature
+    skills, Milestone 346 — non-redundant cost/detail, feeling match or
+    unavailable reason, and description, or `"Back to battle commands"` on
+    `Back`), warm-amber `Attack` / periwinkle `Spell` kind pills (`data-kind`)
+    upgraded to warm-gold `★ Spell` / `★ Attack` pills (`#ffe899` fill,
+    `#b7851c` border) on `.is-tier3[data-tier="3"]` Tier-3 Signature rows with
+    a warm storybook gold left-accent bar (`inset 4px 0 0 #e6b83a`) and subtle
+    cream-gold tint (`#fff9e4`) at identical `>= 44 px` dimensions and touch
+    parity, matching critter feeling icon badges, MP
     cost or `Free` / `Resting Nt` chips, dashed disabled styling when MP is
     insufficient or resting, `:focus-visible` keyboard focus rings on both
     `.battle-skill-item` and `.battle-treat-item` (`3px solid #6b9e56`,

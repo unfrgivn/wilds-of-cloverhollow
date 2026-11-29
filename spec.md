@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 389 + Phase D Complete: 100% Full-Repo Legacy E2E Restoration & vision-Audited Post-Expansion Chromium+WebKit Baseline Sweep, W3C ARIA 1.2 Slider PageUp/PageDown + Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 12-of-12 Journal Modal Mastery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 390 + Phase D Complete: 3-Slot Save Bookmarks Live Valley Mastery Progress Bar, Party Level Pill & 1-3 Keycaps, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, W3C ARIA 1.2 Slider PageUp/PageDown + Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 12-of-12 Journal Modal Mastery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4824,7 +4824,8 @@ trunks keep its two exits.
 - **3-Slot Storybook Save Bookmarks UI (`src/ui/save-bookmarks.{ts,css}`,
   `src/ui/save-bookmarks-card.ts` extracted in Milestone 277 / Track E19AM with
   all public types and helpers re-exported identically from
-  `src/ui/save-bookmarks.ts`,
+  `src/ui/save-bookmarks.ts`, `src/ui/save-bookmarks-mastery.{ts,css}` added in
+  Milestone 388,
   `src/ui/title.{ts,css}`, `src/shell/title-flow.ts`, Milestone 264 / Track
   E24):** Below `.title-options` on the live Title Screen sits a tactile
   hand-inked ribbon trigger pill (`.title-bookmarks-btn`, `>= 44 px` tall,
@@ -4837,21 +4838,29 @@ trunks keep its two exits.
   `z-index: calc(var(--z-title) + 2)`), displaying 3 pastel ribbon Bookmark
   cards side-by-side across desktop (`1280x720`) and phone landscape (`874x402`):
   Slot 1 (**Clover Mint** `#a2ce8f`), Slot 2 (**Bubblegum Rose** `#f2b2c6`),
-  and Slot 3 (**Starlight Butter** `#f5dc82`). Each occupied card shows an
-  area watercolor swatch tinted by land accent, current location name,
+  and Slot 3 (**Starlight Butter** `#f5dc82`), each headed by a subtle desktop
+  `1`/`2`/`3` quick-jump keycap (`.save-bookmark-key`, `aria-hidden="true"`,
+  hidden under `:root[data-touch="on"]`, Milestone 388). Each occupied card shows
+  an area watercolor swatch tinted by land accent, current location name,
   a compact pastel 4-Act chapter pill (`.save-bookmark-act-pill`, `data-act="1"`
   sage `#e2f4df`, `data-act="2"` aqua `#dff2fb`, `data-act="3"` butter `#fdf2d2`,
   `data-act="4"` lavender `#ede6fa`, `.is-complete` warm gold `#ffeaa0`,
   `"Act 1"`..`"Act 4"` / `"★ Complete"`, hidden on empty bookmarks, Milestone
-  339) tucked inside `.save-bookmark-meta` beside the deduplicated land/timestamp
-  subtitle (leaving `.save-bookmark-area` text unchanged and including `actLabel`
+  339) and butter-cream party level pill (`.save-bookmark-level`, `"Lv N"`,
+  hidden on empty bookmarks, Milestone 388) tucked inside `.save-bookmark-meta`
+  beside the deduplicated land/timestamp subtitle (leaving `.save-bookmark-area`
+  text unchanged and appending `Level N, P% Valley Mastery` alongside `actLabel`
   in the card's accessible `aria-label`), up to 4 circular die-cut mini party
   portraits (`Fae` + `Maddie`/`Sue`/`Jordan` from `PORTRAITS_ATLAS`, calling
   `speakerPortrait(id, summary.crown !== "none" ? "happy" : "neutral")` in
   `src/shell/title-flow.ts` so crowned Valley Explorer / Valley Legend
   bookmarks beam `"happy"` while standard saves stay `"neutral"`, Milestone 283),
-  Stickers/Gems/Ribbons counter pills, a golden crowned `100% Valley Explorer`
-  or `16/16 Valley Legend` banner when complete, and `>= 44x44 px` `Play`,
+  Stickers/Gems/Ribbons counter pills, a sleek emerald-to-gold live **Valley
+  Mastery** progress bar (`.save-bookmark-mastery` / `.save-bookmark-mastery-track`
+  with `role="progressbar"`, `aria-valuemin="0"`, `aria-valuemax="100"`,
+  `aria-valuenow`, shifting to radiant warm gold `.is-complete` + `★ 100%` at
+  `100%`, hidden on empty bookmarks, Milestone 388), a golden crowned `100%
+  Valley Explorer` or `16/16 Valley Legend` banner when complete, and `>= 44x44 px` `Play`,
   `Copy`, and `Erase` buttons (`Start Fresh Here` on empty cards). `Copy` and
   `Erase` open cozy inline two-step `alertdialog` sub-prompts (`"Copy Bookmark
   N"` target picker; `"Clear Bookmark N?"` with `"Keep bookmark"` focused by
@@ -9385,9 +9394,12 @@ trunks keep its two exits.
     `pagehide` flushes, Battle Defeat resume, and backup imports strictly to
     the active bookmark slot. Supports pure `summarizeSlot` metadata projection
     (area/land accent, 4-Act campaign `actNumber`/`actLabel`/`actComplete` via
-    `evaluateCampaignActs` in Milestone 339, party member IDs, sticker/gem/ribbon
-    counts, Explorer/Legend crown, deterministic `formatSavedTimestamp`), safe
-    `copySlot(from, to)`, and `eraseSlot(slot)`.
+    `evaluateCampaignActs` in Milestone 339, optional occupied-only `partyLevel`
+    & `masteryPercent` across the 6 Field Treasures Valley Mastery pillars via
+    pure zero-cycle `evaluateSlotMastery` in `src/shell/save-slots-mastery.ts`
+    with post-finale Encore secrecy in Milestone 388, party member IDs,
+    sticker/gem/ribbon counts, Explorer/Legend crown, deterministic
+    `formatSavedTimestamp`), safe `copySlot(from, to)`, and `eraseSlot(slot)`.
 - Format: `{ version: 11, state }` (Milestone 247 / Track E6 Save v11 lock),
   the whole core state, including the serialized Ink state (story variables and
   choices), the party, stickers, the set pieces' moods, this visit's recurring

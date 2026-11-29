@@ -1,5 +1,6 @@
 .encore-odds-strip[hidden],
-.encore-odds-rules[hidden] { display: none; }
+.encore-odds-rules[hidden],
+.encore-tactics-row[hidden] { display: none; }
 
 .encore-odds-strip {
   display: flex;
@@ -26,7 +27,8 @@
 .encore-mod-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 
 .encore-odds-main { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.encore-odds-label {
+.encore-odds-label,
+.encore-tactics-label {
   flex: 0 0 auto;
   color: #4f6a34;
   font-size: 10px;
@@ -46,6 +48,57 @@
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
+}
+
+.encore-tactics-row {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  padding-top: 4px;
+  border-top: 1.5px dashed rgb(71 50 31 / 0.24);
+  min-width: 0;
+}
+.encore-tactics-label { padding-top: 2px; }
+.encore-tactics-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.encore-tactic-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  font-size: 9.8px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 110ms ease-out, border-color 110ms ease-out, color 110ms ease-out,
+    opacity 110ms ease-out, box-shadow 110ms ease-out;
+}
+.encore-tactic-chip.is-feeling { background: #f2f8ff; border-color: #54749c; color: #283f5e; }
+.encore-tactic-chip.is-feeling.is-boosted {
+  background: linear-gradient(180deg, #f3fbd8 0%, #e6f7d4 100%);
+  border-color: #5c9148;
+  color: #2d4c20;
+  box-shadow: 0 0 0 1px #e7c24b, inset 0 0 0 1px #fffdf5;
+}
+.encore-tactic-chip.is-treat { background: #fff1f5; border-color: #b45d78; color: #5b2638; }
+.encore-tactic-chip.is-treat.is-blocked {
+  background: #efeae0;
+  border-style: dashed;
+  border-color: #8c7d6d;
+  color: #6e6052;
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+@media (hover: hover) and (pointer: fine) {
+  .encore-tactic-chip:hover { filter: brightness(1.02); }
 }
 
 .encore-mod-name { display: inline-flex; align-items: center; gap: 5px; }
@@ -70,12 +123,30 @@
 :root[data-touch="on"] .encore-mod-key { display: none; }
 
 @media (max-height: 500px), (max-width: 900px) {
-  .encore-odds-strip { padding: 3px 7px; gap: 3px 6px; border-radius: 10px; }
-  .encore-odds-label { font-size: 9px; }
-  .encore-odds-value { font-size: 10.5px; }
-  .encore-odds-rule { padding: 1px 5px; font-size: 9px; }
+  .encore-detail-pane { padding: 5px 8px; gap: 3px; }
+  .encore-spotlight-art { width: 38px; height: 38px; }
+  .encore-spotlight-sprite { width: 34px; height: 34px; }
+  .encore-spotlight-blurb { font-size: 9.8px; line-height: 1.14; margin-top: 1px; }
+  .encore-trophy-strip { padding: 2px 6px; font-size: 9.8px; }
+  .encore-modifiers { gap: 2px; }
+  .encore-mod-pill { min-height: 44px; padding: 3px 4px; }
+  .encore-odds-strip { padding: 2px 6px; gap: 2px 5px; border-radius: 10px; }
+  .encore-odds-label,
+  .encore-tactics-label { font-size: 8.4px; }
+  .encore-odds-value { font-size: 9.8px; line-height: 1.12; }
+  .encore-odds-rule { padding: 0 4px; font-size: 8.3px; line-height: 1.12; }
+  .encore-tactics-row { padding-top: 2px; gap: 2px 4px; }
+  .encore-tactics-label { padding-top: 1px; }
+  .encore-tactics-chips { gap: 1.5px 3px; }
+  .encore-tactic-chip { padding: 0.5px 4px; font-size: 8.2px; line-height: 1.12; }
+  .encore-launch-box { gap: 2px; }
+  .encore-reward-preview { font-size: 10.2px; }
   .encore-mod-key { min-width: 14px; height: 14px; font-size: 9px; border-radius: 4px; }
 }
 
-:root[data-reduced-motion="on"] .encore-odds-strip { transition: none; }
-@media (prefers-reduced-motion: reduce) { .encore-odds-strip { transition: none; } }
+:root[data-reduced-motion="on"] .encore-odds-strip,
+:root[data-reduced-motion="on"] .encore-tactic-chip { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .encore-odds-strip,
+  .encore-tactic-chip { transition: none; }
+}

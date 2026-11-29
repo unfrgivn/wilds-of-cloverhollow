@@ -14340,5 +14340,37 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-384.test.ts` and `tests/e2e/milestone-384.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-384`, `383`, `382`, `380`, `379`, `377`, `376`, `363`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `64` CSS files guarded), and Chromium & WebKit e2e (`milestone-384`, `383`, `372`, `367`, `qa.spec.ts`, `0` snapshot diffs).
 
+## Milestone 385: Dream Memory Shrine Live Boss Tactical Scout Strip (`Feelings & Counters`, `Favorite Treats` & Reactive `Pure Heart` Highlighting) **Status:** ✅ Completed (2026-11-29)
+- Surfaces every unlocked Encore Boss's canonical Feelings counters (`Bored →
+  Juggle`, `Grumpy → Soothe`, `Curious → Cast`, etc.) and Favorite Treat
+  directly inside Wildlife Sanctuary's Dream Memory Shrine `ODDS` briefing card,
+  reacting instantaneously when toggling `Pure Heart` (`3`) (glowing warm
+  gold-mint on boosted Feelings chips while dimming & striking through disabled
+  Favorite Treats, with strict `tactics: null` spoiler protection on locked
+  bosses) — zero `src/core`, `src/content`, `src/main.ts`, `src/platform`,
+  `src/render`, `src/shell`, `src/ui/encore-shrine.css`,
+  `src/ui/encore-shrine-session.ts`, or `content/` edits, zero save-version
+  bumps, zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Pure Tactical Scout Projection & Strip (`src/ui/encore-shrine-odds.ts`
+  `218 < 240`, `src/ui/encore-shrine-odds.css` `152 < 160`):
+  - Exported pure `encoreBossTactics(world, bossId, modifiers)` +
+    `EncoreScoutFeeling` / `EncoreBossTactics`, wired unlock-gated `tactics`
+    into `previewEncoreRematchOdds`, mounted `.encore-tactics-row` (`role="list"`
+    / `role="listitem"`) with `.is-boosted` / `.is-blocked` live `Pure Heart`
+    states, and tuned compact `874×402` phone sizing so `Replay Calm-Down!` stays
+    100% unclipped inside `.encore-detail-pane`.
+- Bonus CI green fix (`tests/unit/milestone-370.test.ts:161-180`): aligned
+  Credits horizontal D-Pad counters with Milestone 382's D-Pad Right corner
+  stamp cycling, restoring **464/464** unit files (2,951/2,951 tests) green.
+- Evidence: `tests/unit/milestone-385.test.ts`,
+  `tests/e2e/milestone-385.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m384-shrine-tactics-1280.jpg` and
+  `m384-shrine-tactics-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**464/464 unit files / 2,951 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `160.93 kB`, max
+  non-vendor `395.63 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 22/22 Chromium & WebKit Shrine
+  e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

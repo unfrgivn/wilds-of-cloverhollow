@@ -12977,6 +12977,43 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-344.test.ts` (zero circular imports, strict line budgets on `puzzle-parsers.ts < 350` / `puzzle-element-parsers.ts < 245` / `src/content/ <= 520`, all 6 PR `#73` bonus biome puzzle goals parsed cleanly through `loadContent()` plus `requiresLantern` / `preferredCompanion` / `requiredCompanion` / `rewardSnacks` / `rewardScraps` validation), `art/review/m344-post-pr73-bonus-puzzles-audit.jpg`, and unflagged Chromium + WebKit e2e runs (`bay`, `cavern`, `island`, `lantern`, `woods`).
 - Gates: `ink:check`, `typecheck`, targeted units (`16` files / `78` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `155.89 kB`, max app chunk `render-engine` `384.88 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `57` CSS files guarded), and unflagged Chromium & WebKit verification (`bay`, `cavern`, `island`, `lantern`, `woods`, `0` snapshot diffs).
 
+## Milestone 345: Dynamic Valley Spatial Puzzles Ledger Tab (`Puzzles · N/19`, `Digit5`) inside Fae's Valley Chronicle (`src/core/puzzle-ledger.ts`, `src/ui/journal-chronicle-puzzles.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Gives players a live, dynamically discovered ledger of ALL spatial tool
+  puzzles across Cloverhollow's areas (currently **19 puzzles across 12 areas**,
+  including all 6 PR `#73` Bonus Biome Multi-Step Puzzles with Coins, Star
+  Scraps, and Snacks) right inside Fae's Valley Chronicle — automatically
+  discovering future expansion dungeon puzzles with zero hardcoded totals — zero
+  `src/main.ts`, `src/render/`, `src/core/sim.ts`, `src/ui/journal.css`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and zero `ui-gallery` baseline diffs (99/99).
+- Pure zero-DOM Dynamic Spatial Puzzle Ledger (`src/core/puzzle-ledger.ts`, 186
+  lines; wired into `src/core/story-chronicle.ts` & `src/core/index.ts`):
+  - Scans `world.areas` (excluding `harness`), derives friendly titles +
+    Title-Case fallback, deduplicated tool/co-op mechanic tags (`Sunlight
+    Prism`, `UV Prism`, `Rainbow Lasso`, `Harmony Flute`, `Maddie/Sue/Jordan
+    Co-op`, `Floor Plate`, `Pushables`, `Vine Bridge`), biome accents, and real
+    reward readouts (`Coins · Star Scraps · Snacks` or `Story Milestone`), with
+    zero `/milo/i` strings.
+- Storybook `Puzzles` 5th Tab (`src/ui/journal-chronicle-puzzles.{ts,css}`,
+  `src/ui/journal-chronicle-acts.ts` `138 < 140`, `src/ui/journal-chronicle.ts`
+  `329 < 340`):
+  - Appended `Puzzles · N/19` as the 5th Chronicle tab (`Digit5`, `[`/`]`,
+    Gamepad `LB`/`RB`), 2-column solved vs dashed-parchment unsolved cards,
+    100% `@media (hover: hover)`, `#6b9e56` `:focus-visible`, valid W3C ARIA
+    1.2, Zero-`any`/Zero-`as`, Reduced Motion & `>= 44 px` phone touch parity.
+  - Also restored stale Phase A list counts in `tests/e2e/milestone-249.spec.ts`
+    (`5 -> 8` quests, `24 -> 26` scenes) and updated `tabCount: 4 -> 5` in
+    `milestone-306`/`338`.
+- Evidence: `tests/unit/milestone-345.test.ts`,
+  `tests/e2e/milestone-345.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m343-chronicle-puzzles-1280.jpg` and
+  `m343-chronicle-puzzles-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**419/419 unit files / 2,784 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `155.89 kB`, max
+  non-vendor `384.87 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `58` CSS files guarded), 24/24
+  Chromium & WebKit Chronicle e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

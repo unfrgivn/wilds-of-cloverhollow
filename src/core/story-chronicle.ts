@@ -3,6 +3,7 @@ import {
   type CampaignActsState,
   type CampaignActsSummary,
 } from "./campaign-acts";
+import { evaluatePuzzleLedger, type PuzzleLedgerSummary } from "./puzzle-ledger";
 import {
   CLUE_SPECS,
   QUEST_SPECS,
@@ -67,6 +68,7 @@ export type StoryChronicleSummary = {
   scenes: readonly StorySceneEntry[];
   storyHint?: StoryHint;
   campaign?: CampaignActsSummary;
+  puzzles?: PuzzleLedgerSummary;
 };
 
 /** Canonical list of all 23 choreographed cutscene IDs tracked by the Chronicle. */
@@ -160,10 +162,14 @@ export function evaluateStoryChronicle(
  */
 export function evaluateStoryChronicleWithHint(
   world: Pick<World, "storyVariable"> & StoryHintWorld,
-  state: Pick<State, "ink" | "cutscenesSeen"> & StoryHintState & CampaignActsState,
+  state: Pick<State, "ink" | "cutscenesSeen"> &
+    StoryHintState &
+    CampaignActsState &
+    Partial<Pick<State, "puzzles">>,
 ): StoryChronicleSummary {
   return {
     ...evaluateStoryChronicle(world, state),
     storyHint: resolveStoryHint(world, state),
+    puzzles: evaluatePuzzleLedger(world, state),
   };
 }

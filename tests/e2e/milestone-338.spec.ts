@@ -206,10 +206,16 @@ test.describe("Milestone 337: Interactive 4-Act Campaign Chapter Tracker Tab", (
 
       await captureReview(page, testInfo, "m337-chronicle-4acts-1280.jpg");
 
-      // Keyboard ']' wraps cleanly from campaign -> quests, and '[' returns to campaign.
+      // Keyboard ']' steps cleanly campaign -> puzzles -> quests, and '[' returns cleanly.
+      await page.keyboard.press("]");
+      await step(page, 1);
+      await expect(card).toHaveAttribute("data-chronicle-tab", "puzzles");
       await page.keyboard.press("]");
       await step(page, 1);
       await expect(card).toHaveAttribute("data-chronicle-tab", "quests");
+      await page.keyboard.press("[");
+      await step(page, 1);
+      await expect(card).toHaveAttribute("data-chronicle-tab", "puzzles");
       await page.keyboard.press("[");
       await step(page, 1);
       await expect(card).toHaveAttribute("data-chronicle-tab", "campaign");
@@ -273,7 +279,7 @@ test.describe("Milestone 337: Interactive 4-Act Campaign Chapter Tracker Tab", (
         noOverflowX: true,
         gridNoOverflowX: true,
         modalInsideViewport: true,
-        tabCount: 4,
+        tabCount: 5,
         allTabsTouchSized: true,
         actCount: 4,
       });

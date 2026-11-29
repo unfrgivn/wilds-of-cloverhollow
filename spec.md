@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 344)
+Last updated: 2026-11-29 (Milestone 345)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7620,8 +7620,8 @@ trunks keep its two exits.
   `auditionStinger` (logged through `sound.log()` and keeping `↻ Shuffle`,
   `♡ Favorite`, and `☆ Home Record` seamlessly controlling the background OST).
 - **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues,
-  Story Scenes & 4-Act Campaign Tracker)** (Milestones 243, 301 / Track E19AY,
-  306, 337 & Phase A Errands): pure zero-DOM/Pixi/I/O
+  Story Scenes, 4-Act Campaign Tracker & Spatial Puzzles Ledger)** (Milestones
+  243, 301 / Track E19AY, 306, 337, 343 & Phase A Errands): pure zero-DOM/Pixi/I/O
   `evaluateStoryChronicle` (`src/core/story-chronicle.ts` +
   `src/core/story-chronicle-specs.ts`, both strictly `< 560` lines) evaluates all 8
   multi-step Town Quests (`star-chart` Grandpa Barnaby's Star Chart Expedition,
@@ -7661,17 +7661,27 @@ trunks keep its two exits.
   with Milo beneath the Ancient Tree"` only once `milo_revealed === true`, and
   masking the loft clue as `"Neighborhood Sketch Loft"` / `"A Rocket Sketch
   Margin"` until revealed), plus read-only optional `storyHint:
-  resolveStoryHint(world, state)` via `evaluateStoryChronicleWithHint`
-  (Milestone 306).
+  resolveStoryHint(world, state)` (Milestone 306) and dynamic optional
+  `puzzles: evaluatePuzzleLedger(world, state)` (`src/core/puzzle-ledger.ts`,
+  re-exported via `src/core/index.ts`, Milestone 343: dynamically discovers every
+  spatial puzzle goal across all playable areas in `world.areas` excluding
+  `"harness"`—currently 19 puzzles across 12 areas including all 6 Phase A Bonus
+  Biome Multi-Step Puzzles—deriving human-readable titles with Title-Case
+  fallback, real tool/co-op mechanic tags `Sunlight Prism` / `UV Prism` /
+  `UV Lantern` / `Rainbow Lasso` / `Harmony Flute` / `Maddie Co-op` / `Sue Co-op`
+  / `Jordan Co-op` / `Floor Plate` / `Pushables` / `Vine Bridge`, biome accents,
+  and real Coins / Star Scraps / Snacks or `"Story Milestone"` rewards with zero
+  `"Milo"` mentions) via `evaluateStoryChronicleWithHint`.
   Rendered by the hand-inked storybook **Valley Chronicle** modal
   (`src/ui/journal-chronicle.{ts,css}`, `src/ui/journal-chronicle-story.ts`,
-  `src/ui/journal-chronicle-acts.{ts,css}`, composed into `src/ui/journal-field-note.ts`
+  `src/ui/journal-chronicle-acts.{ts,css}`, `src/ui/journal-chronicle-puzzles.{ts,css}`,
+  composed into `src/ui/journal-field-note.ts`
   and `src/shell/view-models.ts`), launched from `.journal-chronicle-btn`
   (`"📖 Quests"` / `"📖 Quests · N/8"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
-  SVG header emblem (zero `<text>` nodes), 4 `aria-pressed` category tabs
-  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `>= 44 px` on
-  touch, defaulting to `Town Quests`), a pinned
+  SVG header emblem (zero `<text>` nodes), 5 `aria-pressed` category tabs
+  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `Puzzles · N/19`,
+  `>= 44 px` on touch, defaulting to `Town Quests`, `Digit1`–`Digit5`), a pinned
   **Current Chapter** guidance banner (Milestone 306) right above `.journal-chronicle-grid`,
   guidance mirroring PR `#57`'s Ask Maddie bubble 1-to-1 at `>= 7:1` ink contrast, 2-column
   Town Quest cards with live step checklist badges (paired with `34 px` /
@@ -7688,10 +7698,17 @@ trunks keep its two exits.
   `22 px` / `18 px`-phone party watercolor medallion stacks via
   `createPortraitMedallionStack`, status pills `✓ Complete` / `In Progress` /
   `Upcoming`, `role="progressbar"` milestone bars, and live 4-beat `✓` / `○`
-  checklists), `role="list"` on `.journal-chronicle-grid` with `role="listitem"`
-  on every quest, clue, scene, and act card (Milestone 249 / Track E19AA), full
+  checklists), a scrollable 2-column **Valley Spatial Puzzles** ledger grid
+  (`role="list"`, `aria-label="Valley spatial puzzles"`, Milestone 343:
+  `.journal-puzzle-card.is-solved` warm cream-mint solid cards &
+  `.journal-puzzle-card.is-unsolved` dashed parchment cards with biome left
+  accent stripes, `✓ Solved` / `○ Unsolved` pills, area badges, derived tool &
+  co-op mechanic chips, and `✦` reward previews, spanning the odd final card
+  full-width), `role="list"` on `.journal-chronicle-grid` with `role="listitem"`
+  on every quest, clue, scene, act, and puzzle card (Milestone 249 / Track E19AA), full
   keyboard/gamepad navigation (`[`/`]` and `LB`/`RB` quick tab flipping across
-  `Town Quests` / `Mystery Clues` / `Story Scenes` / `4-Act Story` moving focus
+  `Town Quests` / `Mystery Clues` / `Story Scenes` / `4-Act Story` / `Puzzles`
+  plus `Digit1`–`Digit5` direct jumps moving focus
   to the active `.journal-chronicle-tab`, plus `Arrow`/`Home`/`End`/`PageUp`/`PageDown`),
   M133 paper foley, Reduced Motion & Safari/iOS tap hygiene, and
   `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures and focus
@@ -8091,7 +8108,8 @@ trunks keep its two exits.
     number-key jumping (ignoring `ctrlKey`/`metaKey`/`altKey`/`shiftKey`) across
     all 6 remaining tabbed/filtered modals alongside Cast Yearbook, Valley Sky
     Almanac, Save Bookmarks, and Discovery Card: **Valley Chronicle**
-    (`Digit1`–`Digit4` -> `quests`, `clues`, `scenes`, `campaign`, resetting
+    (`Digit1`–`Digit5` -> `quests`, `clues`, `scenes`, `campaign`, `puzzles`
+    from Milestone 343, resetting
     scroll, focusing active tab if changed, and firing `onTabChange`), **Party
     Skill Book** (`Digit1`–`Digit4` -> `latestSummary.actors[idx]`, ignoring
     out-of-range indices and firing `onStep`), **Backpack Charm Pins**

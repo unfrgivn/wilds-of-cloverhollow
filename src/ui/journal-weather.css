@@ -198,9 +198,32 @@
 
 .journal-weather-option-copy {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
   gap: 1px;
+}
+
+.journal-weather-key {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 5px;
+  background: #fffdf7;
+  box-shadow: 0 1px 0 #47321f2e;
+  color: #362313;
+  font: 900 10px/1 var(--sticker-font);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .journal-weather-option-label {
@@ -379,8 +402,15 @@
   .journal-weather-option-sub {
     font-size: 8.8px;
   }
+  .journal-weather-key {
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 4px;
+    font-size: 8.5px;
+  }
   .journal-weather-effects {
-    gap: 3px;
+    gap: 2.5px;
     padding: 5px 9px;
   }
   .journal-weather-effects-eyebrow {
@@ -390,8 +420,8 @@
     font-size: 9px;
   }
   .journal-weather-effect-row {
-    font-size: 10px;
-    line-height: 1.18;
+    font-size: 9.8px;
+    line-height: 1.15;
   }
   .journal-weather-effect-key {
     flex-basis: 80px;
@@ -401,4 +431,8 @@
 
 :root[data-touch="on"] .journal-weather-btn {
   min-height: 44px;
+}
+
+:root[data-touch="on"] .journal-weather-key {
+  display: none;
 }

@@ -42,14 +42,19 @@ export type TickEffectsDeps = {
 };
 
 /**
- * Pure detector for overworld Star Gem discoveries and spatial tool puzzle solves.
- * Returns `null` across area loads, save imports, or battle transitions.
+ * Pure detector for overworld party level-ups, Star Gem discoveries, and spatial puzzle solves.
+ * Returns `"level-up"` whenever `next.battle === null` and a `"level-up"` event fires;
+ * ignores area loads or battle transitions for Star Gems and spatial puzzles.
  */
 export function overworldCelebrationBurstForTick(
   world: Pick<World, "storyVariable">,
   previous: Pick<State, "area" | "battle" | "puzzles" | "ink">,
   next: Pick<State, "area" | "battle" | "puzzles" | "ink">,
-): "gem-found" | "puzzle-solve" | null {
+  events?: readonly Event[],
+): "level-up" | "gem-found" | "puzzle-solve" | null {
+  if (next.battle === null && events?.some((e) => e.type === "level-up") === true) {
+    return "level-up";
+  }
   if (previous.area !== next.area || previous.battle !== null || next.battle !== null) {
     return null;
   }
@@ -175,11 +180,11 @@ export function createTickEffects(deps: TickEffectsDeps) {
       }
       audioSync.emitTickFeedback(previous, state, arcade.goldenCooked);
       const liveTick = !paused && !a.harnessStepping && titleCtrl.mode() === null;
+      ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
       if (liveTick) {
-        const celebration = overworldCelebrationBurstForTick(world, previous, state);
+        const celebration = overworldCelebrationBurstForTick(world, previous, state, events);
         if (celebration !== null) view.triggerHealBurst(celebration);
       }
-      ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
       discoveries.observe(state, liveTick);
       if (!deps.isQaRestricted() && autosaveNeeded(previous, state)) void saveSession.save();
     },

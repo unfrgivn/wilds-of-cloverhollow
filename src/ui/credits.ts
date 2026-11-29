@@ -63,6 +63,7 @@ export type CreditsOverlay = {
   onClose: (callback: () => void) => void;
   onSavePostcard: (callback: (payload: CreditsSavePostcardPayload) => void) => void;
   onFrameStep: (callback: () => void) => void;
+  scrollStep: (delta: -1 | 1) => void;
 };
 
 export function createCredits(root: HTMLElement): CreditsOverlay {
@@ -206,20 +207,16 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   hero.append(title, postcardFigure);
 
   const cast = element("div", "credits-cast");
-  const friends = document.createElement("h2");
-  friends.textContent = "FRIENDS";
+  const friends = document.createElement("h2"); friends.textContent = "FRIENDS";
   const friendsList = element("ul", "credits-list");
-  const met = document.createElement("h2");
-  met.textContent = "MET ALONG THE WAY";
+  const met = document.createElement("h2"); met.textContent = "MET ALONG THE WAY";
   const metList = element("ul", "credits-list");
   cast.append(friends, friendsList, met, metList);
 
   const footer = element("div", "credits-footer");
   const summaryList = element("ul", "credits-summary");
-  summaryList.setAttribute("aria-label", "Journey summary");
-  summaryList.hidden = true;
-  const thanks = element("p", "credits-thanks");
-  thanks.textContent = "Thank you for playing!";
+  summaryList.setAttribute("aria-label", "Journey summary"); summaryList.hidden = true;
+  const thanks = element("p", "credits-thanks"); thanks.textContent = "Thank you for playing!";
   footer.append(summaryList, thanks);
 
   screen.append(hero, cast, footer, frameLive);
@@ -233,6 +230,9 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     onClose: (callback) => { closeHandler = callback; },
     onSavePostcard: (callback) => { savePostcardHandler = callback; },
     onFrameStep: (callback) => { frameStepHandler = callback; },
+    scrollStep: (delta) => {
+      if (!screen.hidden) applyModalScrollKey([screen], delta > 0 ? "ArrowDown" : "ArrowUp");
+    },
     render: (view) => {
       const wasHidden = screen.hidden;
       screen.hidden = !view.visible;

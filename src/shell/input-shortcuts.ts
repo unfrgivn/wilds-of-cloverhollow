@@ -89,6 +89,7 @@ export type InputShortcutsDeps = {
   playChoiceMove: () => void;
   invalidate: () => void;
   decorPicker?: ShortcutDecorControl;
+  scrollCredits?: (delta: -1 | 1) => void;
   onToggleMute?: () => void;
   onAskMaddie?: () => void;
   qa?: ShortcutQaControl;
@@ -357,15 +358,18 @@ export function createInputShortcuts(
     if (wayfinderEdge && canAskMaddie(ctx)) {
       deps.gamepad.clearTaps(); deps.onAskMaddie?.(); deps.invalidate(); return;
     }
-    if (ctx.state.finale === "credits" && bumperStep !== 0 &&
-        ctx.titleMode === null && !ctx.qaMenuOpen && !ctx.qaConsoleOpen) {
-      stepPostcardFrame(bumperStep); deps.gamepad.clearTaps();
-      deps.playChoiceMove(); deps.invalidate(); return;
+    if (ctx.state.finale === "credits" && ctx.titleMode === null &&
+        !ctx.qaMenuOpen && !ctx.qaConsoleOpen) {
+      if (bumperStep !== 0) {
+        stepPostcardFrame(bumperStep); deps.gamepad.clearTaps();
+        deps.playChoiceMove(); deps.invalidate(); return;
+      }
+      if ((navStep === "up" || navStep === "down") && deps.scrollCredits !== undefined) {
+        deps.scrollCredits(navStep === "down" ? 1 : -1); deps.invalidate(); return;
+      }
     }
     if (ctx.photoMode && canPhotoMode(ctx) && bumperStep !== 0) {
-      deps.gamepad.clearTaps();
-      deps.onCyclePhotoWeather?.(bumperStep);
-      return;
+      deps.gamepad.clearTaps(); deps.onCyclePhotoWeather?.(bumperStep); return;
     }
     if (deps.getBattlePeekOpen() && canBattlePeek(ctx)) {
       const peekDelta: -1 | 0 | 1 =

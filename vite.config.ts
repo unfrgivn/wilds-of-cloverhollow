@@ -39,7 +39,7 @@ export const chunkGroups: ChunkGroup[] = [
   },
   {
     name: "ui-overlays",
-    test: /\/src\/ui\//,
+    test: /\/src\/ui\/|\/src\/platform\/postcard-stamps\.ts/,
     priority: 17,
     includeDependenciesRecursively: false,
   },

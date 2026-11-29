@@ -31,3 +31,24 @@ export function photoFrameIcon(): SVGSVGElement {
 
   return icon;
 }
+
+/** Hand-inked inline SVG perforated postage-stamp emblem for Photo Mode touch controls. */
+export function photoStampIcon(): SVGSVGElement {
+  const icon = svgElement("svg", "photo-touch-stamp-icon");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  const edge = svgElement("rect", "photo-stamp-icon-edge", icon);
+  edge.setAttribute("x", "3.6"); edge.setAttribute("y", "2.6");
+  edge.setAttribute("width", "16.8"); edge.setAttribute("height", "18.8");
+  edge.setAttribute("rx", "2.4");
+  const inner = svgElement("rect", "photo-stamp-icon-inner", icon);
+  inner.setAttribute("x", "6.2"); inner.setAttribute("y", "5.2");
+  inner.setAttribute("width", "11.6"); inner.setAttribute("height", "13.6");
+  inner.setAttribute("rx", "1.4");
+  const emblem = svgElement("path", "photo-stamp-icon-emblem", icon);
+  emblem.setAttribute(
+    "d",
+    "M12 7.8 L13.1 10.7 L16 11.8 L13.1 12.9 L12 15.8 L10.9 12.9 L8 11.8 L10.9 10.7 Z",
+  );
+  return icon;
+}

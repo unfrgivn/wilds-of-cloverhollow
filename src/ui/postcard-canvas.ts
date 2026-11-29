@@ -1,5 +1,6 @@
 import type { CozyWeatherKind } from "../core/weather";
 import { getPostcardFrame, type PostcardFrameId } from "../platform/postcard-album";
+import { getPostcardStamp, type PostcardStampId } from "../platform/postcard-stamps";
 import {
   drawFourPointStar,
   paintStationeryBackground,
@@ -7,8 +8,10 @@ import {
   stationeryPalette,
   type StationeryPalette,
 } from "./postcard-frame-paint";
+import { drawPostcardCornerStamp, postcardStampReserve } from "./postcard-stamp-paint";
 
 export type { PostcardFrameId } from "../platform/postcard-album";
+export type { PostcardStampId } from "../platform/postcard-stamps";
 
 export type ComposedPostcard = {
   dataUrl: string;
@@ -256,6 +259,7 @@ function renderPostcardCanvas(
   subcaption = "",
   weather?: CozyWeatherKind,
   frame?: PostcardFrameId,
+  stamp?: PostcardStampId,
 ): HTMLCanvasElement | null {
   const { width: srcWidth, height: srcHeight } = sourceDimensions(source);
   if (srcWidth <= 0 || srcHeight <= 0) return null;
@@ -270,6 +274,7 @@ function renderPostcardCanvas(
   if (ctx === null) return null;
 
   const activeFrame = frame ?? getPostcardFrame();
+  const activeStamp = stamp ?? getPostcardStamp();
   const palette = stationeryPalette(activeFrame);
   paintStationeryBackground(ctx, width, height, padX, srcWidth, activeFrame);
   ctx.drawImage(source, padX, padTop, srcWidth, srcHeight);
@@ -290,21 +295,24 @@ function renderPostcardCanvas(
     subX = stampX + stampSize + Math.max(12, Math.round(cloverSize * 0.95));
   }
 
+  const stampReserve = postcardStampReserve(width, activeStamp);
+  const stampTextRight = width - padX - 4 - stampReserve;
   const stampText = formatStampText(caption);
   ctx.fillStyle = palette.ink;
   ctx.font = `800 ${fontSize}px Nunito, "Trebuchet MS", sans-serif`;
   ctx.textAlign = "right"; ctx.textBaseline = "middle";
   const stampWidth = ctx.measureText(stampText).width;
-  ctx.fillText(stampText, width - padX - 4, stripMidY);
+  ctx.fillText(stampText, stampTextRight, stripMidY);
 
   const cleanSub = subcaption.trim();
   if (cleanSub.length > 0) {
-    const maxSubWidth = Math.max(120, width - padX - 20 - stampWidth - subX);
+    const maxSubWidth = Math.max(120, stampTextRight - 16 - stampWidth - subX);
     ctx.fillStyle = palette.subInk;
     ctx.font = `700 ${subFontSize}px Nunito, "Trebuchet MS", sans-serif`;
     ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ctx.fillText(cleanSub.toUpperCase(), subX, stripMidY, maxSubWidth);
   }
+  drawPostcardCornerStamp(ctx, width, height, activeStamp, activeFrame === "starlight");
   return canvas;
 }
 
@@ -315,8 +323,9 @@ export function composePostcardFrame(
   subcaption = "",
   weather?: CozyWeatherKind,
   frame?: PostcardFrameId,
+  stamp?: PostcardStampId,
 ): ComposedPostcard | null {
-  const canvas = renderPostcardCanvas(source, caption, subcaption, weather, frame);
+  const canvas = renderPostcardCanvas(source, caption, subcaption, weather, frame, stamp);
   if (canvas === null) return null;
   const dataUrl = canvas.toDataURL("image/png");
   if (!dataUrl.startsWith("data:image/png;base64,")) return null;
@@ -331,8 +340,9 @@ export function createPostcardAlbumCopy(
   weather?: CozyWeatherKind,
   maxWidth = 640,
   frame?: PostcardFrameId,
+  stamp?: PostcardStampId,
 ): ComposedPostcard | null {
-  const full = renderPostcardCanvas(source, caption, subcaption, weather, frame);
+  const full = renderPostcardCanvas(source, caption, subcaption, weather, frame, stamp);
   if (full === null) return null;
   let target = full;
   if (maxWidth > 0 && full.width > maxWidth) {
@@ -356,6 +366,7 @@ export function composePostcard(
   source: PostcardImageSource,
   caption: string,
   frame?: PostcardFrameId,
+  stamp?: PostcardStampId,
 ): string | null {
-  return composePostcardFrame(source, caption, "", undefined, frame)?.dataUrl ?? null;
+  return composePostcardFrame(source, caption, "", undefined, frame, stamp)?.dataUrl ?? null;
 }

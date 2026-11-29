@@ -14,7 +14,10 @@
   margin-right: 2px;
 }
 
-.journal-frame-btn {
+.journal-frame-btn,
+.journal-stamp-btn,
+.photo-frame-chip,
+.photo-stamp-chip {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 30px; padding: 3px 10px 3px 7px;
   border: 2px solid var(--sticker-ink); border-radius: 999px;
@@ -26,13 +29,46 @@
   transition: transform 110ms ease-out, background-color 110ms ease-out, box-shadow 110ms ease-out;
 }
 
-.journal-frame-btn[aria-pressed="true"] {
+.journal-stamp-btn,
+.photo-stamp-chip {
+  padding: 3px 11px;
+  border-style: dashed;
+}
+
+.journal-frame-btn[aria-pressed="true"],
+.photo-frame-chip[aria-pressed="true"] {
   background: linear-gradient(180deg, #fff7cc 0%, #f6d56a 100%);
   box-shadow: inset 0 0 0 1.5px #c98f22, 0 2px 0 #47321f33;
   font-weight: 900;
 }
 
-.journal-frame-btn:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.journal-stamp-btn[data-stamp-id="clover"],
+.photo-stamp-chip[data-photo-stamp="clover"] {
+  background: #e3f4db; border-color: #2f5728; color: #2f5728;
+  box-shadow: inset 0 0 0 1.5px #6b9e56, 0 2px 0 #47321f26;
+}
+.journal-stamp-btn[data-stamp-id="paw"],
+.photo-stamp-chip[data-photo-stamp="paw"] {
+  background: #ffeadc; border-color: #6e321a; color: #6e321a;
+  box-shadow: inset 0 0 0 1.5px #e58963, 0 2px 0 #47321f26;
+}
+.journal-stamp-btn[data-stamp-id="star"],
+.photo-stamp-chip[data-photo-stamp="star"] {
+  background: #fff3c4; border-color: #5c400b; color: #5c400b;
+  box-shadow: inset 0 0 0 1.5px #e2b23b, 0 2px 0 #47321f26;
+}
+.journal-stamp-btn[data-stamp-id="music"],
+.photo-stamp-chip[data-photo-stamp="music"] {
+  background: #efe8ff; border-color: #3c276b; color: #3c276b;
+  box-shadow: inset 0 0 0 1.5px #8f75d1, 0 2px 0 #47321f26;
+}
+
+.journal-frame-btn:focus-visible,
+.journal-stamp-btn:focus-visible,
+.photo-frame-chip:focus-visible,
+.photo-stamp-chip:focus-visible {
+  outline: 3px solid #6b9e56; outline-offset: 2px;
+}
 
 .journal-frame-swatch {
   width: 14px; height: 14px; flex: 0 0 14px; border-radius: 50%;
@@ -41,33 +77,77 @@
 
 .journal-frame-name { line-height: 1.1; }
 
+/* Desktop Photo Mode floating stationery + stamp bar (excluded from Pixi captures). */
+.photo-frame-bar {
+  display: none;
+}
+
+:root[data-photo="on"]:not([data-touch="on"]) .photo-frame-bar {
+  display: flex; align-items: center; gap: 6px;
+  position: fixed; left: 50%; bottom: calc(16px + var(--safe-bottom));
+  transform: translateX(-50%); z-index: 82;
+  max-width: calc(100vw - 32px - var(--safe-left) - var(--safe-right));
+  padding: 6px 10px; border: 2.5px solid #47321f; border-radius: 999px;
+  background: rgba(251, 246, 232, 0.94);
+  box-shadow: inset 0 0 0 2px #fffdf7, 0 4px 0 #47321f28, 0 8px 18px #47321f28;
+  pointer-events: auto;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+
+.photo-frame-divider {
+  width: 1.5px; height: 20px; border-radius: 999px;
+  background: #47321f38; flex: 0 0 auto; margin: 0 2px;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .journal-frame-btn:hover {
-    background: linear-gradient(180deg, #fffef9 0%, #f7e6bf 100%);
+  .journal-frame-btn:hover,
+  .journal-stamp-btn:hover,
+  .photo-frame-chip:hover,
+  .photo-stamp-chip:hover {
     transform: translateY(-1px);
   }
-  .journal-frame-btn[aria-pressed="true"]:hover {
+  .journal-frame-btn:hover,
+  .photo-frame-chip:hover {
+    background: linear-gradient(180deg, #fffef9 0%, #f7e6bf 100%);
+  }
+  .journal-frame-btn[aria-pressed="true"]:hover,
+  .photo-frame-chip[aria-pressed="true"]:hover {
     background: linear-gradient(180deg, #fff8d4 0%, #f2cb52 100%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .journal-frame-bar { animation: none; }
-  .journal-frame-btn { transition: none; }
-  .journal-frame-btn:hover { transform: none; }
+  .journal-frame-btn, .journal-stamp-btn, .photo-frame-chip, .photo-stamp-chip {
+    transition: none;
+  }
+  .journal-frame-btn:hover, .journal-stamp-btn:hover,
+  .photo-frame-chip:hover, .photo-stamp-chip:hover {
+    transform: none;
+  }
 }
 
 :root[data-reduced-motion="on"] .journal-frame-bar { animation: none; }
-:root[data-reduced-motion="on"] .journal-frame-btn { transition: none; }
-:root[data-reduced-motion="on"] .journal-frame-btn:hover { transform: none; }
+:root[data-reduced-motion="on"] .journal-frame-btn,
+:root[data-reduced-motion="on"] .journal-stamp-btn,
+:root[data-reduced-motion="on"] .photo-frame-chip,
+:root[data-reduced-motion="on"] .photo-stamp-chip { transition: none; }
+:root[data-reduced-motion="on"] .journal-frame-btn:hover,
+:root[data-reduced-motion="on"] .journal-stamp-btn:hover,
+:root[data-reduced-motion="on"] .photo-frame-chip:hover,
+:root[data-reduced-motion="on"] .photo-stamp-chip:hover { transform: none; }
 
 @media (max-height: 500px) {
   .journal-frame-bar { gap: 4px 5px; padding: 3px 8px; }
   .journal-frame-label { font-size: 9.8px; }
-  .journal-frame-btn { min-height: 26px; padding: 2px 8px 2px 6px; font-size: 10px; gap: 5px; }
+  .journal-frame-btn, .journal-stamp-btn {
+    min-height: 26px; padding: 2px 8px 2px 6px; font-size: 10px; gap: 5px;
+  }
+  .journal-stamp-btn { padding: 2px 9px; }
   .journal-frame-swatch { width: 12px; height: 12px; flex-basis: 12px; }
 }
 
-:root[data-touch="on"] .journal-frame-btn {
+:root[data-touch="on"] .journal-frame-btn,
+:root[data-touch="on"] .journal-stamp-btn {
   min-height: 44px; padding: 4px 12px 4px 9px;
 }

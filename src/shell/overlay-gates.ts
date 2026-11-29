@@ -39,7 +39,7 @@ export type ShortcutKeyEvent = {
   stopPropagation: () => void;
 };
 
-export type PhotoKeyAction = "toggle" | "snap" | "weather" | "grid" | "frame" | "exit";
+export type PhotoKeyAction = "toggle" | "snap" | "weather" | "grid" | "frame" | "stamp" | "exit";
 
 /** Maps a keyboard event code to its Photo Mode shortcut action, if any. */
 export function photoKeyAction(code: string): PhotoKeyAction | null {
@@ -48,6 +48,7 @@ export function photoKeyAction(code: string): PhotoKeyAction | null {
   if (code === "KeyW") return "weather";
   if (code === "KeyG") return "grid";
   if (code === "KeyF") return "frame";
+  if (code === "KeyT") return "stamp";
   if (code === "Escape" || code === "KeyB") return "exit";
   return null;
 }

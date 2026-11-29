@@ -14187,5 +14187,38 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-377.test.ts` and `tests/e2e/milestone-377.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`22` files / `106` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `160.41 kB`, `core-engine` `391.61 kB`, max app chunk `render-engine` `393.26 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), and 25/25 Chromium & WebKit e2e (`milestone-377`, `358`, `349`, `327`, `e27-living-title-discoveries`).
 
+## Milestone 378: Photo Mode Hand-Inked Storybook Postcard Corner Stamps (`No Stamp`, `Clover Seal`, `Maddie Paw`, `Star Gem`, `Melody Note`) with `T`/`Shift+T` Shortcut, Stationery Bar Pill & iOS Touch Stamp Button **Status:** ✅ Completed (2026-11-29)
+- Adds 5 hand-inked storybook postcard stamps (`No Stamp`, `Clover Seal`,
+  `Maddie Paw`, `Star Gem`, `Melody Note`) across Photo Mode, PNG downloads,
+  Postcard Scrapbook Album, Pinned Bedroom/Clubhouse Wall Postcards, and Ending
+  Credits Commemorative Postcards, defaulting cleanly to `"none"` for 0-pixel
+  drift on all existing baselines — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/render`, `src/ui/journal*`, or `content/` edits, zero save-version bumps,
+  zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Resilient Stamp Store & Canvas2D Renderer (`src/platform/postcard-stamps.ts`
+  `119 < 130`, `src/ui/postcard-stamp-paint.ts` `180 < 190`,
+  `src/ui/postcard-canvas.ts` `372 < 390`):
+  - Storage key `cloverhollow-postcard-stamp` defaulting to `"none"`,
+    `POSTCARD_STAMP_IDS`, `POSTCARD_STAMP_META`, `nextPostcardStamp`,
+    `createPostcardStampController`, and tilted (`-5 deg`) perforated postage
+    stamp + 3 wavy airmail cancellation lines painted in `renderPostcardCanvas`.
+- Universal Desktop & Touch Controls (`src/ui/postcard-frame-bar.{ts,css}`,
+  `src/ui/photo-icons.ts` `54 < 60`, `src/ui/postcard.ts` `380 < 420`,
+  `src/ui/touch-controls.css`, `src/shell/overlay-gates.ts`,
+  `src/shell/input-shortcuts.ts` `495 <= 500`, `src/shell/photo-actions.ts`,
+  `src/shell/photo-flow.ts`):
+  - Wired `KeyT` (`T` / `Shift+T`) with `"sticker-peel"` foley & live toast,
+    `.photo-frame-bar` `.photo-stamp-chip` & `.journal-stamp-btn`, and
+    `>= 44×44 px` zero-`<text>` SVG `.photo-touch-stamp` button on iOS Touch.
+- Evidence: `tests/unit/milestone-378.test.ts`,
+  `tests/e2e/milestone-378.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m376-photo-stamp-bar-1280.jpg` and
+  `m376-stamped-postcard-lightbox-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**456/456 unit files / 2,925 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `160.98 kB`, max
+  non-vendor `393.26 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `63` CSS files guarded), 20/20
+  Chromium & WebKit Photo/Postcard e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

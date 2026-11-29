@@ -249,6 +249,13 @@ describe("the claw as laid out", () => {
     expect(Math.abs(held.y - (lifting.claw.tip - clawLook.grab * held.size)))
       .toBeLessThanOrEqual(1.5);
     expect(held.layer).toBeLessThan(lifting.claw.layer);
+    expect(held.tilt).toBe(0);
+    const resting = layoutClaw(viewOf({}), calibration, 0.4);
+    for (const plush of viewOf({}).plushes) {
+      const laid = plushIn(resting, plush.id);
+      expect(laid.tilt, plush.id).toBe(plush.tilt);
+      expect(laid.flip, plush.id).toBe(plush.flip);
+    }
     const releasing = (share: number): PlushLayout => plushIn(layoutClaw(viewOf({
       phase: "releasing", phaseTicks: share * claw.releaseTicks, ...won }), calibration, 0.4),
     pup.prize);
@@ -280,8 +287,12 @@ describe("the claw as laid out", () => {
         const view = clawGalleryView(world, fixture, state);
         if (view === null) throw new Error(`no gallery view ${state}`);
         const layout = layoutClaw(view, calibration, scale);
-        for (const item of layout.plushes)
+        for (const item of layout.plushes) {
           expect(inside(painted(item), layout.glass), `${state} ${item.id}`).toBe(true);
+          if (!item.held)
+            expect(overlaps(painted(item), layout.chute), `${state} ${item.id} clear of chute`)
+              .toBe(false);
+        }
         expect(inside(clawBox(layout), layout.glass), `${state} claw`).toBe(true);
         if (layout.marker !== null)
           expect(inside(layout.marker, layout.glass), `${state} marker`).toBe(true);

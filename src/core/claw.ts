@@ -37,7 +37,7 @@ function inHeap(state: State, plush: HeapPlush): boolean {
   return !state.prizes.includes(plush.prize);
 }
 
-function squaredDistance(plush: HeapPlush, x: number, z: number): number {
+function squaredDistance(plush: { x: number; z: number }, x: number, z: number): number {
   return (x - plush.x) * (x - plush.x) + (z - plush.z) * (z - plush.z);
 }
 
@@ -201,9 +201,10 @@ export type ClawView = {
   // `drop` runs from 0 (up under the rail) to 1 (resting at `stop`, the height
   // in plush levels of what it comes down on: 0 for bare floor).
   claw: { x: number; z: number; drop: number; stop: number; open: boolean };
-  // The plushes still in the machine, in content order. The held one rides the
-  // claw; `tug` marks one the claw is pulling at but can't free; `fall` runs
-  // from 0 to 1 as the held one drops into the chute.
+  // The plushes in the machine (remaining heap plushes, then crowd plushes),
+  // in content order. The held one rides the claw; `tug` marks one the claw is
+  // pulling at but can't free; `fall` runs from 0 to 1 as the held one drops
+  // into the chute.
   plushes: {
     id: string;
     name: string;
@@ -214,6 +215,8 @@ export type ClawView = {
     held: boolean;
     tug: boolean;
     fall: number;
+    tilt: number;
+    flip: boolean;
   }[];
   hint: string | null;
   message: string;
@@ -234,7 +237,7 @@ export function clawView(
   const held = game.outcome === "grabbed" ? game.target : null;
   const tugging = game.outcome === "stuck" &&
     (game.phase === "lifting" || game.phase === "returning") ? game.target : null;
-  const plushes = claw.heap.filter((plush) => inHeap(state, plush)).map((plush) => {
+  const heapPlushes = claw.heap.filter((plush) => inHeap(state, plush)).map((plush) => {
     const prize = catalogue.find((item) => item.id === plush.prize);
     const isHeld = plush.prize === held;
     return {
@@ -247,9 +250,37 @@ export function clawView(
       held: isHeld,
       tug: plush.prize === tugging,
       fall: isHeld && game.phase === "releasing" ? game.phaseTicks / claw.releaseTicks : 0,
+      tilt: plush.tilt ?? 0,
+      flip: plush.flip ?? false,
     };
   });
+  const crowdPlushes = claw.crowd.map((plush) => {
+    const prize = catalogue.find((item) => item.id === plush.prize);
+    return {
+      id: plush.id,
+      name: prize?.name ?? plush.prize,
+      frame: prize?.frame ?? plush.prize,
+      x: plush.x,
+      z: plush.z,
+      level: plush.level,
+      held: false,
+      tug: false,
+      fall: 0,
+      tilt: plush.tilt ?? 0,
+      flip: plush.flip ?? false,
+    };
+  });
+  const plushes = [...heapPlushes, ...crowdPlushes];
+  const reach = clawReach(claw, gentleTiming);
   const top = topPlush(claw, state, game.x, game.z, gentleTiming);
+  let stop = top === null ? 0 : top.level + 1;
+  if (top === null) {
+    for (const plush of claw.crowd) {
+      if (squaredDistance(plush, game.x, game.z) <= reach * reach) {
+        stop = Math.max(stop, plush.level + 1);
+      }
+    }
+  }
   const drop = game.phase === "dropping" ? game.phaseTicks / claw.dropTicks
     : game.phase === "grabbing" ? 1
       : game.phase === "lifting" ? 1 - game.phaseTicks / claw.liftTicks : 0;
@@ -261,10 +292,10 @@ export function clawView(
     box: { ...claw.box },
     rail: { left: claw.railLeft, right: claw.railRight },
     depth: { front: claw.depthFront, back: claw.depthBack },
-    reach: clawReach(claw, gentleTiming),
+    reach,
     claw: {
       x: game.x, z: game.z, drop,
-      stop: top === null ? 0 : top.level + 1,
+      stop,
       open: openPhases.includes(game.phase),
     },
     plushes,

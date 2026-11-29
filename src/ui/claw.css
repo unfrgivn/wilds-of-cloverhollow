@@ -60,25 +60,34 @@
   height: 100%;
   background-repeat: no-repeat;
   transform-origin: 50% 93.75%;
+  transform: scaleX(var(--plush-flip, 1)) rotate(var(--plush-tilt, 0deg));
+  filter: drop-shadow(0 3px 3px #47321f38);
 }
 /* A soft shadow where a plush stands on the floor, under its base row. */
 .arcade-plush.is-floor::before {
   content: "";
   position: absolute;
-  left: 16%;
-  right: 16%;
-  top: 88%;
-  height: 11%;
+  left: 14%;
+  right: 14%;
+  top: 87%;
+  height: 12%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, #47321f38, #47321f00);
+  background: radial-gradient(closest-side, #47321f52, #47321f00);
 }
 /* Held down by another plush: the claw tugs at it, and it won't come free. */
 @keyframes claw-tug {
-  0%, 100% { transform: translateY(-2%) rotate(-7deg); }
-  50% { transform: translateY(-3%) rotate(5deg); }
+  0%, 100% {
+    transform: scaleX(var(--plush-flip, 1)) translateY(-2%)
+      rotate(calc(var(--plush-tilt, 0deg) - 7deg));
+  }
+  50% {
+    transform: scaleX(var(--plush-flip, 1)) translateY(-3%)
+      rotate(calc(var(--plush-tilt, 0deg) + 5deg));
+  }
 }
 .arcade-plush.is-tug .arcade-plush-image {
-  transform: translateY(-2%) rotate(-6deg);
+  transform: scaleX(var(--plush-flip, 1)) translateY(-2%)
+    rotate(calc(var(--plush-tilt, 0deg) - 6deg));
   animation: claw-tug 240ms ease-in-out infinite;
 }
 /* Where the claw would come down while Fae aims: its catch zone. */

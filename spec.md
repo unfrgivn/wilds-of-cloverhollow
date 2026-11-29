@@ -6112,14 +6112,20 @@ trunks keep its two exits.
   (z, from the front glass to the back wall). The claw travels x 185..940 and z 140..420; its home, (185, 140),
   is over the prize chute, out of reach of every plush. Speed 4 units a tick on
   either axis, reach 48, and drop, grab, lift, and release last 40, 14, 40, and
-  20 ticks. The heap is nine plushes, each `{ prize, x, z, level, on }`: level
+  20 ticks. The heap is nine collectible plushes, each `{ prize, x, z, level, on, tilt?, flip? }`: level
   0 on the floor (`on` empty), level n resting on plushes one level down within
-  three reaches (`on` names them). Today: the frog, the cat, the hamster, the
+  three reaches (`on` names them), with optional resting `tilt` (-25..25 degrees)
+  and horizontal `flip`. Today: the frog, the cat, the hamster, the
   owl, and the raccoon on the floor; the bunny on the frog and the owl, the
   squirrel on the raccoon, the bluebird on the hamster and the raccoon; and
   the pup on top, on the bunny and the squirrel. So the pup, the cat, and the
   bluebird are free at the start, and the raccoon only once the squirrel and
-  the bluebird are won. The prize catalogue and its atlas are `content/prizes.json`.
+  the bluebird are won. Around them, `claw.crowd` packs a dense bed of 33
+  filler plushes `{ id, prize, x, z, level, tilt?, flip? }` across levels 0, 1,
+  and 2 filling the cabinet floor and lower tiers while keeping the front-left
+  chute mouth clear (unique ids not colliding with `heap` or each other, valid
+  catalogue prizes, inside the box, out of reach of the claw's home). The prize
+  catalogue and its atlas are `content/prizes.json`.
 - The claw takes two holds; only a fresh confirm press starts each:
   ```
   ready --press--> sliding --let go / rail end--> aiming --press--> pushing
@@ -6137,10 +6143,13 @@ trunks keep its two exits.
   like dialogue. A won prize joins `state.prizes` once and leaves the heap.
 - `clawView` (`arcadeView` gives the open game's view) is logical: the box,
   the travel, the reach, the claw (x, z,
-  `drop` 0..1, `stop` the plush levels it comes down to, open or closed), the
-  plushes still in the heap (x, z, level, held, `tug` for a stuck one being
-  pulled, `fall` 0..1 into the chute), the hint (`slide` in ready, `push` in
-  aiming), the result line, and the prize won.
+  `drop` 0..1, `stop` the plush levels it comes down to: `topPlush`'s
+  `level + 1`, or the highest in-reach `crowd` plush's `level + 1` when no heap
+  plush is in reach, else 0; open or closed), the plushes in the machine (the
+  remaining `heap` plushes plus all `crowd` plushes, each with x, z, level,
+  held, `tug` for a stuck one being pulled, `fall` 0..1 into the chute, `tilt`,
+  and `flip`), the hint (`slide` in ready, `push` in aiming), the result line,
+  and the prize won.
 - The close-up (`src/ui/claw.ts`, laid out by `layoutClaw` in
   `src/ui/claw-layout.ts`; `src/ui/arcade.ts` hands each game's view to its
   own close-up) is a painting of the machine's front with its glass
@@ -6156,7 +6165,8 @@ trunks keep its two exits.
   over the front's; the floor's edges, the ceiling, and a plush's size all
   follow t. A plush's box (its 320 px atlas frame, its base on row 300) is
   0.28 of the floor's width at its depth, standing at its spot on the floor
-  and 0.45 of a box higher a level. Everything is drawn back to front by
+  and 0.34 of a box higher a level (tightly nestled across levels 0, 1, and 2,
+  with resting `tilt` and `flip` applied to the sprite, straight while held). Everything is drawn back to front by
   depth, the higher level first at the same depth, so whatever is nearer
   covers whatever is farther. The claw is half a box, its cable and the
   gantry (two rails along the ceiling's sides, the crossbar at the claw's

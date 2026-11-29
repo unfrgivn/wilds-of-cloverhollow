@@ -1,0 +1,75 @@
+{
+  "asset": "dream-stag",
+  "status": "generated-art-wave-e2",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "title": "Dreamweaver Stag",
+  "kind": "boss",
+  "land": "Heartwood Sanctuary Gate",
+  "referenceImages": [
+    "docs/art/concepts/npcs/npc_critter_set.png",
+    "docs/art/concepts/npcs/chaos_raccoon.png"
+  ],
+  "prompt": "gentle chibi guardian spirit stag of the Enchanted Forest, soft lavender-lilac fur with warm cream muzzle and chest, golden starlight speckles on flank, slender open pale-lavender branching antlers, warm brown ink contour, serene ethereal watercolor. single animal only, full body never cropped, chibi proportions matching Cloverhollow watercolor critters, thin warm-brown ink, soft watercolor washes, friendly calm expression, flat pure green background #00FF00 for keying, no ground shadow, no floor, no text, no letters, no words, no sound-effect labels, no scene, no green or mint paint anywhere on the animal, key colour #00FF00 only as flat background. chaos-touched mischief (not danger): purple-and-teal spiral eyes, a few small light purple curls, tiny lavender sparkles, a couple of small soft pink bubbles kept close to the body. Dominant body colour: lavender, soft lilac, starlight gold, warm cream. One square 1:1 sheet, 2x2 equal cells with wide gutters, no cell borders, ALL 4 poses facing the EXACT same direction (3/4 left), identical silhouette scale and baseline in every cell, full body centred in each cell with wide green margin, PURE FLAT GREEN background #00FF00 everywhere outside the character. Keep all floating sparkles/swirls modest and close to the body so all 4 poses have nearly identical visual area. NEVER draw any text, letters, words, or labels anywhere. Top-left: CHAOS IDLE, standing, purple-and-teal spiral eyes, 2-3 small light purple swirls and tiny sparkles close to the body. Top-right: CHAOS BURST, same standing pose slightly energetic with 3-4 small sparkles and tiny pink bubbles kept compact near the body, same scale as top-left, nothing cropped. Bottom-left: SOOTHED, calm smiling eyes, only 1-2 tiny fading lavender sparkles. Bottom-right: CALM IDLE, normal dot eyes, happy gentle smile, zero chaos marks.",
+  "rawSheet": "art/source/exp-e2/critters/dream-stag/body-sheet-raw.png",
+  "processing": {
+    "sheet": "2x2 grid: top-left chaos idle, top-right chaos burst, bottom-left soothed, bottom-right calm idle; pure #00FF00 background",
+    "key": "#00FF00 border flood + enclosed holes at 35% fuzz; edge despill; 1px alpha erode; trim; uniform scale so chaos idle body is 380px; 512x512 canvas; bottom margin 8; debris <120px dropped; magenta/green spill removed; 3x2 WebP atlas quality 92",
+    "canvas": "512x512",
+    "baseline": 504,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.984375
+    },
+    "atlas": "1536x1024",
+    "idleBodyHeight": 380,
+    "frames": [
+      "chaos_idle_01",
+      "chaos_burst_01",
+      "soothed_01",
+      "calm_idle_01",
+      "chaos_aura_01"
+    ],
+    "aura": "shared purple swirl art/source/critters/hamster/aura-white-raw.png, white-lifted, trimmed, 20%, centred"
+  },
+  "rawSources": {
+    "chaos_idle_01": "art/source/exp-e2/critters/dream-stag/source-chaos_idle_01.png",
+    "chaos_burst_01": "art/source/exp-e2/critters/dream-stag/source-chaos_burst_01.png",
+    "soothed_01": "art/source/exp-e2/critters/dream-stag/source-soothed_01.png",
+    "calm_idle_01": "art/source/exp-e2/critters/dream-stag/source-calm_idle_01.png"
+  },
+  "outputs": [
+    "public/assets/critters/dream-stag/dream-stag.webp",
+    "public/assets/critters/dream-stag/dream-stag.json"
+  ],
+  "checker": {
+    "note": "Run bun tools/art/critter-check.ts --recipe <this> --atlas public/assets/critters/dream-stag/dream-stag.webp",
+    "bodyFrames": [
+      "chaos_idle_01",
+      "chaos_burst_01",
+      "soothed_01",
+      "calm_idle_01"
+    ],
+    "auraFrames": [
+      "chaos_aura_01"
+    ],
+    "rawSources": {
+      "chaos_idle_01": "art/source/exp-e2/critters/dream-stag/source-chaos_idle_01.png",
+      "chaos_burst_01": "art/source/exp-e2/critters/dream-stag/source-chaos_burst_01.png",
+      "soothed_01": "art/source/exp-e2/critters/dream-stag/source-soothed_01.png",
+      "calm_idle_01": "art/source/exp-e2/critters/dream-stag/source-calm_idle_01.png"
+    },
+    "matteMethods": {
+      "body": "green-key",
+      "aura": "white-lift"
+    },
+    "bodyHue": {
+      "min": 0,
+      "max": 0.25,
+      "minFraction": 0.15
+    },
+    "psnrThreshold": 18
+  },
+  "review": "art/review/exp-e2-dream-stag.jpg",
+  "reproduce": "bun tools/art/build-exp-e2.ts --only dream-stag"
+}

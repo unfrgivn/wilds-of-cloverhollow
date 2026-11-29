@@ -67,7 +67,7 @@ export type TravelOverlayController = {
 
 export function isTravelSkipKey(code: string): boolean {
   return code === "KeyZ" || code === "Space" || code === "Enter" ||
-    code === "KeyX" || code === "KeyB" || code === "Escape";
+    code === "KeyX" || code === "KeyB" || code === "Backspace" || code === "Escape";
 }
 
 function addSvgShape(
@@ -324,6 +324,7 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   if (typeof window !== "undefined") {
     window.addEventListener("keydown", (event) => {
       if (!visible || event.repeat || !isTravelSkipKey(event.code)) return;
+      if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
       if (document.documentElement.dataset.qaConsole === "open") return;
       if (event.target instanceof HTMLElement &&
         event.target.closest("input, textarea, select") !== null) return;

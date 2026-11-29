@@ -425,7 +425,10 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (!openState) return false;
     const { code } = event;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (!noMod && code !== "Escape") return false;
     if (code === "Escape" || code === "KeyX" || code === "KeyB") return consume(event, close);
+    if (code === "Backspace") return consume(event, close);
     const digitIdx = modalDigitIndex(event, ENCORE_MODIFIER_IDS.length);
     if (digitIdx !== -1) {
       return consume(event, () => {
@@ -434,19 +437,14 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       });
     }
     if (code === "BracketLeft" || code === "BracketRight") {
-      event.preventDefault();
-      event.stopPropagation();
-      cycleModifier(code === "BracketLeft" ? -1 : 1);
-      return true;
+      return consume(event, () => { cycleModifier(code === "BracketLeft" ? -1 : 1); });
     }
     const dir = Object.hasOwn(NAV_DIRS, code) ? NAV_DIRS[code] : undefined;
     if (dir !== undefined) return consume(event, () => stepNav(dir[0], dir[1]));
-    if (!event.ctrlKey && !event.metaKey && !event.altKey) {
-      const jumpIdx = encoreBossJumpIndex(
-        code, selectedIndex(), currentParams?.view.bosses.length ?? 0,
-      );
-      if (jumpIdx !== null) return consume(event, () => selectBossIndex(jumpIdx));
-    }
+    const jumpIdx = encoreBossJumpIndex(
+      code, selectedIndex(), currentParams?.view.bosses.length ?? 0,
+    );
+    if (jumpIdx !== null) return consume(event, () => selectBossIndex(jumpIdx));
     if (code === "KeyZ") return consume(event, activateLaunch);
     if (code === "Enter" || code === "Space") {
       const target = event.target;

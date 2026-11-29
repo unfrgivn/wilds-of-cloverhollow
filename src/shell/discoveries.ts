@@ -1,15 +1,15 @@
-import {
-  blankInput,
-  isEncoreShrineUnlocked,
-  ownedBadgeIds,
-  type ActionFrame,
-  type SoundCue,
-  type State,
-  type World,
-} from "../core";
+import { blankInput, type ActionFrame, type SoundCue, type State } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio";
 import { createPreferenceStore, type PreferenceAdapter } from "../platform/preference-store";
 import { createDiscoveryCard, type DiscoveryCardOverlay } from "../ui/discovery-card";
+import {
+  captureSnapshot,
+  detectUnlockedDiscoveries,
+  diffNewDiscoveries,
+  snapshotMatches,
+  type DiscoveryWorld,
+  type ObserveSnapshot,
+} from "./discoveries-detect";
 import {
   buildDiscoveryCardView,
   DISCOVERY_CATALOG,
@@ -22,85 +22,14 @@ import {
 } from "./discovery-catalog";
 import type { ShortcutKeyEvent } from "./overlay-gates";
 
+export * from "./discovery-catalog";
 export {
-  buildDiscoveryCardView,
-  DISCOVERY_CATALOG,
-  DISCOVERY_IDS,
-  DISCOVERY_PREFS_KEY,
-  isDiscoveryId,
-  parseSeenDiscoveries,
-  resolveDiscoveryControl,
-  resolveDiscoverySteps,
-  serializeSeenDiscoveries,
-  type DiscoveryControlCopy,
-  type DiscoveryEntry,
-  type DiscoveryId,
-  type DiscoveryInputContext,
-  type DiscoveryInputMode,
-  type DiscoveryStep,
-} from "./discovery-catalog";
-
-export type DiscoveryWorld = Pick<World, "storyVariable" | "badges" | "critters" | "encore">;
+  detectUnlockedDiscoveries,
+  diffNewDiscoveries,
+  type DiscoveryWorld,
+} from "./discoveries-detect";
 
 const NAV_AXIS_THRESHOLD = 0.5;
-
-/**
- * Pure detector returning every major ability/feature currently unlocked in `state`.
- * Never mutates `state` or `world`.
- */
-export function detectUnlockedDiscoveries(
-  world: DiscoveryWorld,
-  state: State,
-): DiscoveryId[] {
-  const flag = (name: string): boolean => world.storyVariable(state.ink, name) === true;
-  const hasLantern = flag("has_lantern");
-  const hasLasso = flag("has_lasso");
-  const hasFlute = flag("has_flute");
-  const clubhouseClaimed = flag("clubhouse_claimed");
-  const gardenPlanted = flag("garden_planted");
-  const sueJoined = flag("sue_joined");
-  const jordanJoined = flag("jordan_joined");
-
-  const hasCharmPins = ownedBadgeIds(world, state).length >= 2;
-  const hasDualCombos =
-    sueJoined ||
-    jordanJoined ||
-    state.party.some((member) => member.id === "sue" || member.id === "jordan") ||
-    (state.battle !== null && (state.battle.sparkle ?? 0) >= 2);
-  const hasGarden = clubhouseClaimed || gardenPlanted || state.garden !== undefined;
-  const hasEncore = isEncoreShrineUnlocked(world, state);
-
-  const unlocked: DiscoveryId[] = [];
-  if (hasLantern) unlocked.push("lantern");
-  if (hasLasso) unlocked.push("lasso");
-  if (hasFlute) unlocked.push("flute");
-  if (hasCharmPins) unlocked.push("charm-pins");
-  if (hasDualCombos) unlocked.push("dual-combos");
-  if (hasGarden) unlocked.push("clubhouse-garden");
-  if (hasEncore) unlocked.push("encore-shrine");
-  return unlocked;
-}
-
-/**
- * Pure unlock-diff classifier. Returns newly unlocked, previously unseen
- * discovery IDs in canonical order during live gameplay; always returns `[]`
- * during paused harness stepping or non-live transitions.
- */
-export function diffNewDiscoveries(
-  previousUnlocked: ReadonlySet<DiscoveryId>,
-  nextUnlocked: readonly DiscoveryId[],
-  seenIds: ReadonlySet<DiscoveryId>,
-  options: { live: boolean },
-): DiscoveryId[] {
-  if (!options.live) return [];
-  const added: DiscoveryId[] = [];
-  for (const id of nextUnlocked) {
-    if (!previousUnlocked.has(id) && !seenIds.has(id)) {
-      added.push(id);
-    }
-  }
-  return added;
-}
 
 export type DiscoveryControllerDeps = (
   | { uiRoot: HTMLElement; card?: undefined }
@@ -148,45 +77,7 @@ export type DiscoveryController = {
   shortcuts: () => DiscoveryShortcutsAdapter;
 };
 
-type ObserveSnapshot = {
-  ink: string;
-  area: string;
-  stickers: State["stickers"];
-  badges: State["badges"];
-  party: State["party"];
-  garden: State["garden"];
-  critters: State["critters"];
-  sparkle: number;
-};
-
 type StepSource = "ui" | "tick" | "pad";
-
-function snapshotMatches(prev: ObserveSnapshot | null, state: State): boolean {
-  if (prev === null) return false;
-  return (
-    prev.ink === state.ink &&
-    prev.area === state.area &&
-    prev.stickers === state.stickers &&
-    prev.badges === state.badges &&
-    prev.party === state.party &&
-    prev.garden === state.garden &&
-    prev.critters === state.critters &&
-    prev.sparkle === (state.battle?.sparkle ?? 0)
-  );
-}
-
-function captureSnapshot(state: State): ObserveSnapshot {
-  return {
-    ink: state.ink,
-    area: state.area,
-    stickers: state.stickers,
-    badges: state.badges,
-    party: state.party,
-    garden: state.garden,
-    critters: state.critters,
-    sparkle: state.battle?.sparkle ?? 0,
-  };
-}
 
 /**
  * Shell lifecycle coordinator for celebratory "New Discovery!" cards and
@@ -287,18 +178,10 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     return dismiss();
   };
 
-  card.onDismiss(() => {
-    dismiss();
-  });
-  card.onPrimary?.(() => {
-    primaryAction("ui");
-  });
-  card.onBack?.(() => {
-    prevStep("ui");
-  });
-  card.onSelectStep?.((index) => {
-    selectStep(index);
-  });
+  card.onDismiss(() => { dismiss(); });
+  card.onPrimary?.(() => { primaryAction("ui"); });
+  card.onBack?.(() => { prevStep("ui"); });
+  card.onSelectStep?.((index) => { selectStep(index); });
 
   const syncBaseline = (state: State): void => {
     if (activeId !== null) {
@@ -365,41 +248,35 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     }
   };
 
+  const consume = (event: ShortcutKeyEvent, run?: () => void): true => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) run?.();
+    return true;
+  };
+
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (activeId === null) return false;
-    if (event.code === "Tab") {
-      event.preventDefault();
-      return true;
-    }
-    if (event.code === "Escape" || event.code === "KeyX" || event.code === "KeyB") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) dismiss();
-      return true;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (!noMod && event.code !== "Escape") return false;
+    if (event.code === "Tab") { event.preventDefault(); return true; }
+    if (
+      event.code === "Escape" ||
+      (noMod && (event.code === "Backspace" || event.code === "KeyX" || event.code === "KeyB"))
+    ) {
+      return consume(event, dismiss);
     }
     if (event.code === "Enter" || event.code === "Space" || event.code === "KeyZ") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) primaryAction("ui");
-      return true;
+      return consume(event, () => primaryAction("ui"));
     }
     if (event.code === "ArrowRight" || event.code === "KeyD" || event.code === "BracketRight") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) nextStep("ui");
-      return true;
+      return consume(event, () => nextStep("ui"));
     }
     if (event.code === "ArrowLeft" || event.code === "KeyA" || event.code === "BracketLeft") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) prevStep("ui");
-      return true;
+      return consume(event, () => prevStep("ui"));
     }
-    if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) selectStep(Number(event.code.slice(5)) - 1);
-      return true;
+    if (noMod && (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3")) {
+      return consume(event, () => selectStep(Number(event.code.slice(5)) - 1));
     }
     return true;
   };
@@ -479,10 +356,6 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     pollGamepad,
     bindKeyboard,
     dismiss,
-    shortcuts: () => ({
-      isOpen: () => activeId !== null,
-      handleKeydown,
-      dismiss,
-    }),
+    shortcuts: () => ({ isOpen: () => activeId !== null, handleKeydown, dismiss }),
   };
 }

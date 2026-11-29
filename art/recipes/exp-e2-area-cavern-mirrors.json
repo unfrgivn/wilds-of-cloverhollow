@@ -1,0 +1,31 @@
+{
+  "asset": "cavern-mirrors",
+  "status": "generated-art-wave-e2",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "title": "Hall of UV Prisms",
+  "land": "pass",
+  "referenceImages": [
+    "art/source/areas/cavern/cavern-bridge.png"
+  ],
+  "prompt": "Create a single FULL-BLEED 3:2 environment painting filling 100% of the rectangular canvas edge-to-edge. CRITICAL FRAMING: NO outer border, NO ink panel frame, NO blank cream paper margin, NO floating isometric diamond diorama box. Gentle orthogonal three-quarter top-down view matching the supplied Cloverhollow reference painting exactly. Wide, open, unobstructed walkable ground occupying at least two thirds of the frame, with NO front wall blocking the bottom edge and clear open entry/exit paths. cozy watercolor crystal cavern chamber matching the supplied Crystal Cavern painting: broad open damp pale-stone terrace across the center and lower two-thirds, soft lavender and periwinkle crystal clusters framing the back and side walls, shallow shimmering crystal chasm cracks tucked along the far upper-left and upper-right edges (leaving wide open walkable stone across the middle), gentle blue-violet crystal glow, clear arched stone passages on the upper-left and upper-right walls. Do NOT paint floating mirrors, laser beams, or interactive puzzle objects on the floor. Cloverhollow watercolor-and-ink game art, thin slightly irregular warm-brown ink contour (#5B3530 darkest, #6D4339 softer), soft watercolor washes with soft edges, warm pastel paper palette matching the reference paintings (paper tone #F5F1E0), broad friendly upper-left light, short soft shadows, gentle muted teal and navy accents, no black outlines, no photorealism, not 3D, not pixel art, no text, no lettering, no labels, no arrows, no logos, no people, no characters, no animals, no creatures, no bosses, no UI. Match the supplied Cloverhollow reference painting's exact watercolor washes, warm-brown ink weight, and full-bleed edge-to-edge composition with ZERO border, ZERO frame, ZERO paper margin, ZERO text, ZERO labels, and ZERO characters or animals.",
+  "target": {
+    "logicalWidth": 1650,
+    "logicalHeight": 1100,
+    "pxPerUnit": 2,
+    "sourceWidth": 3300,
+    "sourceHeight": 2200,
+    "paper": "#fcefdf"
+  },
+  "processing": "Gemini 3 Pro Image full-bleed 3:2 at 2K; uniform resample + centre-crop small ratio difference to 3300x2200 (never stretch); split into 2x2 WebP tiles quality 86 (ground_0_0/ground_1_0/ground_0_1/ground_1_1); ground.json paper #fcefdf; no keying (opaque painting).",
+  "rawSource": "art/source/exp-e2/areas/cavern-mirrors/painting-raw.png",
+  "outputs": [
+    "public/assets/areas/cavern-mirrors/ground.json",
+    "public/assets/areas/cavern-mirrors/ground_0_0.webp",
+    "public/assets/areas/cavern-mirrors/ground_1_0.webp",
+    "public/assets/areas/cavern-mirrors/ground_0_1.webp",
+    "public/assets/areas/cavern-mirrors/ground_1_1.webp"
+  ],
+  "review": "art/review/exp-e2-area-cavern-mirrors.jpg",
+  "reproduce": "bun tools/art/build-exp-e2.ts --only cavern-mirrors"
+}

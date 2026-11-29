@@ -1,0 +1,31 @@
+{
+  "asset": "cavern-resonance",
+  "status": "generated-art-wave-e2",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "title": "Chime Waterfall Vault",
+  "land": "pass",
+  "referenceImages": [
+    "art/source/areas/cavern/cavern-bridge.png"
+  ],
+  "prompt": "Create a single FULL-BLEED 3:2 environment painting filling 100% of the rectangular canvas edge-to-edge. CRITICAL FRAMING: NO outer border, NO ink panel frame, NO blank cream paper margin, NO floating isometric diamond diorama box. Gentle orthogonal three-quarter top-down view matching the supplied Cloverhollow reference painting exactly. Wide, open, unobstructed walkable ground occupying at least two thirds of the frame, with NO front wall blocking the bottom edge and clear open entry/exit paths. cozy watercolor underground waterfall vault matching the supplied Crystal Cavern painting: wide unobstructed wet cobblestone and frost-quartz stone floor filling the central and lower two-thirds, a gentle cascading turquoise-and-lavender waterfall down the upper-right slate cavern wall into a shallow shimmering edge pool, glowing quartz chime crystals clustered along the back rock walls, clear arched stone doorway on the upper-left wall, soft cool mist. Do NOT paint boulders blocking the floor or letters/runes. Cloverhollow watercolor-and-ink game art, thin slightly irregular warm-brown ink contour (#5B3530 darkest, #6D4339 softer), soft watercolor washes with soft edges, warm pastel paper palette matching the reference paintings (paper tone #F5F1E0), broad friendly upper-left light, short soft shadows, gentle muted teal and navy accents, no black outlines, no photorealism, not 3D, not pixel art, no text, no lettering, no labels, no arrows, no logos, no people, no characters, no animals, no creatures, no bosses, no UI. Match the supplied Cloverhollow reference painting's exact watercolor washes, warm-brown ink weight, and full-bleed edge-to-edge composition with ZERO border, ZERO frame, ZERO paper margin, ZERO text, ZERO labels, and ZERO characters or animals.",
+  "target": {
+    "logicalWidth": 1550,
+    "logicalHeight": 1050,
+    "pxPerUnit": 2,
+    "sourceWidth": 3100,
+    "sourceHeight": 2100,
+    "paper": "#eae8d9"
+  },
+  "processing": "Gemini 3 Pro Image full-bleed 3:2 at 2K; uniform resample + centre-crop small ratio difference to 3100x2100 (never stretch); split into 2x2 WebP tiles quality 86 (ground_0_0/ground_1_0/ground_0_1/ground_1_1); ground.json paper #eae8d9; no keying (opaque painting).",
+  "rawSource": "art/source/exp-e2/areas/cavern-resonance/painting-raw.png",
+  "outputs": [
+    "public/assets/areas/cavern-resonance/ground.json",
+    "public/assets/areas/cavern-resonance/ground_0_0.webp",
+    "public/assets/areas/cavern-resonance/ground_1_0.webp",
+    "public/assets/areas/cavern-resonance/ground_0_1.webp",
+    "public/assets/areas/cavern-resonance/ground_1_1.webp"
+  ],
+  "review": "art/review/exp-e2-area-cavern-resonance.jpg",
+  "reproduce": "bun tools/art/build-exp-e2.ts --only cavern-resonance"
+}

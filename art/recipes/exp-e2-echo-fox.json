@@ -1,0 +1,75 @@
+{
+  "asset": "echo-fox",
+  "status": "generated-art-wave-e2",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "title": "Echo Fox",
+  "kind": "roamer",
+  "land": "Crystal Cavern woodland",
+  "referenceImages": [
+    "docs/art/concepts/npcs/npc_critter_set.png",
+    "docs/art/concepts/npcs/chaos_raccoon.png"
+  ],
+  "prompt": "Echo Fox. small woodland fox, warm peach-orange fur, cream muzzle and chest, soft echo ripple marks, large ears, fluffy tail, curious friendly, cavern moss accents. single animal only, full body never cropped, chibi proportions matching Cloverhollow watercolor critters, thin warm-brown ink, soft watercolor washes, friendly calm expression, flat pure green background #00FF00 for keying, no ground shadow, no floor, no text, no scene, no green paint or green marks anywhere on the animal, key colour #00FF00 only as background. chaos-touched mischief (not danger): purple-and-teal spiral eyes, loose purple scribbles, small purple sparkles, soft pink bubbles, purple fizz scribbles. Dominant body colour: warm orange, peach, cream, brown. One square 1:1 sheet, 2x2 equal cells with wide gutters, no cell borders, same scale and baseline every cell, full body centred in each cell, wide margin, PURE FLAT GREEN background #00FF00 exactly. Cell top-left: CHAOS IDLE, calm standing, purple-and-teal spiral eyes, loose purple scribbles, small purple sparkles, soft pink bubbles. Cell top-right: CHAOS BURST, same pose slightly wider, bigger purple sparkles and scribbles, still full body, nothing cropped. Cell bottom-left: SOOTHED, a few fading purple marks, calming, friendly. Cell bottom-right: CALM IDLE, normal dot eyes, friendly, no purple chaos marks.",
+  "rawSheet": "art/source/exp-e2/critters/echo-fox/body-sheet-raw.png",
+  "processing": {
+    "sheet": "2x2 grid: top-left chaos idle, top-right chaos burst, bottom-left soothed, bottom-right calm idle; pure #00FF00 background",
+    "key": "#00FF00 border flood + enclosed holes at 35% fuzz; edge despill; 1px alpha erode; trim; uniform scale so chaos idle body is 380px; 512x512 canvas; bottom margin 8; debris <120px dropped; magenta/green spill removed; 3x2 WebP atlas quality 92",
+    "canvas": "512x512",
+    "baseline": 504,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.984375
+    },
+    "atlas": "1536x1024",
+    "idleBodyHeight": 380,
+    "frames": [
+      "chaos_idle_01",
+      "chaos_burst_01",
+      "soothed_01",
+      "calm_idle_01",
+      "chaos_aura_01"
+    ],
+    "aura": "shared purple swirl art/source/critters/hamster/aura-white-raw.png, white-lifted, trimmed, 20%, centred"
+  },
+  "rawSources": {
+    "chaos_idle_01": "art/source/exp-e2/critters/echo-fox/source-chaos_idle_01.png",
+    "chaos_burst_01": "art/source/exp-e2/critters/echo-fox/source-chaos_burst_01.png",
+    "soothed_01": "art/source/exp-e2/critters/echo-fox/source-soothed_01.png",
+    "calm_idle_01": "art/source/exp-e2/critters/echo-fox/source-calm_idle_01.png"
+  },
+  "outputs": [
+    "public/assets/critters/echo-fox/echo-fox.webp",
+    "public/assets/critters/echo-fox/echo-fox.json"
+  ],
+  "checker": {
+    "note": "Run bun tools/art/critter-check.ts --recipe <this> --atlas public/assets/critters/echo-fox/echo-fox.webp",
+    "bodyFrames": [
+      "chaos_idle_01",
+      "chaos_burst_01",
+      "soothed_01",
+      "calm_idle_01"
+    ],
+    "auraFrames": [
+      "chaos_aura_01"
+    ],
+    "rawSources": {
+      "chaos_idle_01": "art/source/exp-e2/critters/echo-fox/source-chaos_idle_01.png",
+      "chaos_burst_01": "art/source/exp-e2/critters/echo-fox/source-chaos_burst_01.png",
+      "soothed_01": "art/source/exp-e2/critters/echo-fox/source-soothed_01.png",
+      "calm_idle_01": "art/source/exp-e2/critters/echo-fox/source-calm_idle_01.png"
+    },
+    "matteMethods": {
+      "body": "green-key",
+      "aura": "white-lift"
+    },
+    "bodyHue": {
+      "min": 0,
+      "max": 0.3,
+      "minFraction": 0.15
+    },
+    "psnrThreshold": 18
+  },
+  "review": "art/review/exp-e2-echo-fox.jpg",
+  "reproduce": "bun tools/art/build-exp-e2.ts --only echo-fox"
+}

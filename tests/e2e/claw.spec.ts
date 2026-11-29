@@ -15,9 +15,10 @@ import {
 } from "./helpers";
 
 // Milestone 44: the claw machine, played with real keys. The recorded run
-// (tools/sim/record-claw.ts) calms Mr. Pip, then plays four games: stuck on
-// the buried raccoon, the pup won, a miss in the bare back corner, and the cat
-// won. The end state must hash the same as Bun's replay of the same run.
+// (tools/sim/record-claw.ts) calms Mr. Pip, then plays two games (3 tries per
+// play): Play 1 is stuck on the buried raccoon, misses in the bare back corner,
+// and wins the pup on try 3; Play 2 wins the cat on try 1. The end state must
+// hash the same as Bun's replay of the same run.
 
 test.describe.configure({ timeout: longFlowTimeout });
 
@@ -89,7 +90,7 @@ test("real keys: Mr. Pip calmed, then the claw machine's four games", async ({ p
   expect([...shots]).toEqual(["ready", "stuck", "prize"]);
   const end = await readState(page);
   expect({ arcade: end.arcade, prizes: end.prizes, coins: end.coins })
-    .toEqual({ arcade: null, prizes: ["pup-plush", "cat-plush"], coins: 17 });
+    .toEqual({ arcade: null, prizes: ["pup-plush", "cat-plush"], coins: 21 });
   expect(await readHash(page)).toBe(await expectedHash);
 });
 

@@ -6216,8 +6216,8 @@ trunks keep its two exits.
   steps, and views whichever is open; each game's rules are their own module
   (`claw.ts`, `skee.ts`, `mole.ts`, `comet.ts`).
 - The claw machine's content (`claw` in `content/arcade.json`, validated by
-  `parseArcade`): the box's floor is 1000 wide (x, left to right) by 460 deep
-  (z, from the front glass to the back wall). The claw travels x 185..940 and z 140..420; its home, (185, 140),
+  `parseArcade`): `tries: 3` per play; the box's floor is 1000 wide (x, left to right) by 460 deep
+  (z, from the front glass to the back wall). The claw travels x 185..940 and z 72..420; its home, (185, 72),
   is over the prize chute, out of reach of every plush. Speed 4 units a tick on
   either axis, reach 48, and drop, grab, lift, and release last 40, 14, 40, and
   20 ticks. The heap is nine collectible plushes, each `{ prize, x, z, level, on, tilt?, flip? }`: level
@@ -6234,12 +6234,13 @@ trunks keep its two exits.
   chute mouth clear (unique ids not colliding with `heap` or each other, valid
   catalogue prizes, inside the box, out of reach of the claw's home). The prize
   catalogue and its atlas are `content/prizes.json`.
-- The claw takes two holds; only a fresh confirm press starts each:
+- Each play grants `tries` (3) attempts; each attempt takes two holds and only a fresh confirm press starts each:
   ```
   ready --press--> sliding --let go / rail end--> aiming --press--> pushing
   pushing --let go / back wall--> dropping --> grabbing --> lifting
-  lifting --> returning --home, over the chute--> releasing --> result
-  result --press (show it all)--> shown --press--> closed
+  lifting --> returning --home, over the chute--> releasing --> result (triesLeft - 1)
+  result --press (show it all)--> shown --press--> closed (on win or triesLeft === 0)
+                                                 | ready (miss/stuck with tries remaining)
   ```
   Each held tick slides x (then pushes z) by the speed, up to the end; the tick
   it's let go doesn't move. When grabbing ends, the claw closes on the topmost
@@ -6247,9 +6248,14 @@ trunks keep its two exits.
   level, then the nearest, then content order. If another plush still in the
   heap rests on it, it's stuck and stays; otherwise it's won, carried home, and
   dropped into the chute. Returning moves both axes home by the speed a tick.
-  The result line (`won` with the prize's name, `stuck`, or `missed`) types
-  like dialogue. A won prize joins `state.prizes` once and leaves the heap.
-- `clawView` (`arcadeView` gives the open game's view) is logical: the box,
+  When releasing finishes, `triesLeft` decrements by one and the result line
+  (`won` with the prize's name, `stuck`, or `missed`) types like dialogue. A
+  won prize joins `state.prizes` once, leaves the heap, and exits the game on
+  dismiss even when tries remain. On a miss or stuck result, dismissing returns
+  to `ready` at home `(railLeft, depthFront)` with one fewer try until
+  `triesLeft === 0`, which closes the game.
+- `clawView` (`arcadeView` gives the open game's view) is logical: `tries` and
+  `triesLeft`, the box,
   the travel, the reach, the claw (x, z,
   `drop` 0..1, `stop` the plush levels it comes down to: `topPlush`'s
   `level + 1`, or the highest in-reach `crowd` plush's `level + 1` when no heap
@@ -6289,7 +6295,10 @@ trunks keep its two exits.
 - The result line uses the shared speakerless dialogue box, and a prize won
   shows on the shared battle reward card (`prizeTitle` "NEW PRIZE!", the plush,
   its name), set high over the cabinet, clear of the dialogue box and the
-  touch buttons. The backdrop is the blurred arcade, focused on Fae.
+  touch buttons. Remaining tries show in a compact storybook sticker
+  (`.arcade-tries`, `TRIES` plus filled/hollow dots) in the upper-left safe
+  area, hidden only on the winning reward screen. The backdrop is the blurred
+  arcade, focused on Fae.
 - The gallery's claw states are real game states (`src/dev/claw-gallery.ts`):
   ready, aiming, pushing, grabbing, lifting, a tug, releasing, and the result.
   `tests/unit/claw-layout.test.ts` checks the layout itself (the floor's
@@ -6300,8 +6309,10 @@ trunks keep its two exits.
   engines (`tools/arcade-layout.ts` gives Node either game's layout from
   Bun). The
   recorded run `arcade/claw.json` (`tools/sim/record-claw.ts`, from the
-  `arcade` fixture) calms Mr. Pip and plays four games, stuck on the raccoon,
-  the pup won, a miss in the bare back corner, and the cat won; `claw.spec.ts`
+  `arcade` fixture) calms Mr. Pip and plays two games (2 coins each): Play 1
+  gets stuck on the raccoon (2 tries left), misses in the bare back corner
+  (1 try left), and wins the pup on Try 3; Play 2 wins the cat on Try 1;
+  `claw.spec.ts`
   plays it with real keys and its state must hash the same as Bun's replay,
   and wins the pup with two holds of the touch confirm sticker on a phone, in
   both engines.

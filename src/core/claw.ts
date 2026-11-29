@@ -6,7 +6,8 @@ import type { ActionFrame, ArcadeOwned, ClawContent, HeapPlush, State, World } f
 //   ready ──press──▶ sliding ──let go / rail end──▶ aiming
 //   aiming ──press──▶ pushing ──let go / back wall──▶ dropping
 //   dropping ▶ grabbing ▶ lifting ▶ returning ──home, over the chute──▶ releasing
-//   releasing ▶ result ──press (show it all), press──▶ closed
+//   releasing ▶ result (triesLeft - 1) ──press (show it all), press──▶
+//     closed (on win or triesLeft === 0) | ready (tries remaining)
 export type ClawPhase =
   | "ready" | "sliding" | "aiming" | "pushing" | "dropping" | "grabbing"
   | "lifting" | "returning" | "releasing" | "result";
@@ -17,6 +18,7 @@ export type ClawGame = {
   game: "claw";
   phase: ClawPhase;
   phaseTicks: number;
+  triesLeft: number;
   x: number;
   z: number;
   // The topmost plush in reach when the claw closed, and what happened to it.
@@ -28,7 +30,8 @@ export type ClawGame = {
 // A new game, the claw at home over the chute.
 export function newClaw(claw: ClawContent): ClawGame {
   return {
-    game: "claw", phase: "ready", phaseTicks: 0, x: claw.railLeft, z: claw.depthFront,
+    game: "claw", phase: "ready", phaseTicks: 0, triesLeft: claw.tries,
+    x: claw.railLeft, z: claw.depthFront,
     target: null, outcome: null, message: "", revealed: 0,
   };
 }
@@ -147,7 +150,18 @@ export function stepClaw(
           : Math.min(game.message.length, game.revealed + world.tunables.interact.revealPerTick);
         return { arcade: { ...game, revealed }, prizes, tickets };
       }
-      return { arcade: dismiss ? null : game, prizes, tickets };
+      if (!dismiss) return { arcade: game, prizes, tickets };
+      if (game.outcome === "grabbed" || game.triesLeft <= 0) {
+        return { arcade: null, prizes, tickets };
+      }
+      return to("ready", {
+        x: claw.railLeft,
+        z: claw.depthFront,
+        target: null,
+        outcome: null,
+        message: "",
+        revealed: 0,
+      });
     }
     case "dropping":
     case "grabbing":
@@ -183,7 +197,14 @@ function result(
   const message = won !== null && name !== undefined ? lines.won.replace("{prize}", name)
     : game.outcome === "stuck" ? lines.stuck : lines.missed;
   return {
-    arcade: { ...game, phase: "result", phaseTicks: 0, message, revealed: 0 },
+    arcade: {
+      ...game,
+      phase: "result",
+      phaseTicks: 0,
+      triesLeft: Math.max(0, game.triesLeft - 1),
+      message,
+      revealed: 0,
+    },
     prizes: won === null || prizes.includes(won) ? prizes : [...prizes, won],
   };
 }
@@ -193,6 +214,8 @@ function result(
 export type ClawView = {
   game: "claw";
   phase: ClawPhase;
+  tries: number;
+  triesLeft: number;
   box: { width: number; depth: number };
   rail: { left: number; right: number };
   depth: { front: number; back: number };
@@ -289,6 +312,8 @@ export function clawView(
   return {
     game: "claw",
     phase: game.phase,
+    tries: claw.tries,
+    triesLeft: game.triesLeft,
     box: { ...claw.box },
     rail: { left: claw.railLeft, right: claw.railRight },
     depth: { front: claw.depthFront, back: claw.depthBack },

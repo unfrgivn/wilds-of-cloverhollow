@@ -119,7 +119,7 @@ describe("save format", () => {
       state: { ...fresh, badges: ["BAD_ID!"] },
     }), fresh)).toBeNull();
     const active: State = { ...fresh, arcade: {
-      game: "claw", phase: "sliding", phaseTicks: 1, x: 64, z: 40,
+      game: "claw", phase: "sliding", phaseTicks: 1, triesLeft: 3, x: 64, z: 40,
       target: null, outcome: null, message: "", revealed: 0,
     } };
     expect(parseSave(serializeSave(active), fresh)).toBeNull();

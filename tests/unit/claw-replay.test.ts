@@ -5,9 +5,10 @@ import { loadContent } from "../../src/content/load";
 import { parseScript } from "../../src/content/script";
 
 // The recorded claw machine run (tools/sim/record-claw.ts): Mr. Pip calmed,
-// then four games, one for each outcome, then the machine looked at again.
+// then two plays (3 tries per play, exiting on a win), then the machine looked
+// at again.
 describe("claw machine replay", () => {
-  it("is stuck on the raccoon, wins the pup, misses, and wins the cat", () => {
+  it("is stuck on the raccoon, misses, wins the pup on try 3, and wins the cat on play 2", () => {
     const { world, fixtures } = loadContent();
     const fixture = fixtures.arcade;
     if (fixture === undefined) throw new Error("missing the arcade fixture");
@@ -30,20 +31,20 @@ describe("claw machine replay", () => {
             cue.startsWith("claw-") || cue === "prize-won"));
       }
 
-    expect(results).toEqual([claw.lines.stuck, "You won the Pup Plush!", claw.lines.missed,
+    expect(results).toEqual([claw.lines.stuck, claw.lines.missed, "You won the Pup Plush!",
       "You won the Cat Plush!"]);
-    // Every game cost the tagged 2 coins, paid as the conversation closed.
-    expect(coinsAtOpen).toEqual([2, 2, 2, 2]);
-    // Two holds a game, then the drop, the grab or the miss, and a prize.
+    // Every play cost the tagged 2 coins, paid as the conversation closed.
+    expect(coinsAtOpen).toEqual([2, 2]);
+    // Two holds a try, then the drop, the grab or the miss, and a prize.
     const game = (grabbed: boolean): string[] => ["claw-move", "claw-move", "claw-drop",
       grabbed ? "claw-grab" : "claw-miss", ...(grabbed ? ["prize-won"] : [])];
-    expect(cues).toEqual([...game(false), ...game(true), ...game(false), ...game(true)]);
+    expect(cues).toEqual([...game(false), ...game(false), ...game(true), ...game(true)]);
     expect({
       tick: state.tick, area: state.area, arcade: state.arcade, dialogue: state.dialogue,
       prizes: state.prizes, coins: state.coins, keeper: state.critters["arcade-keeper"],
     }).toEqual({
-      tick: 2589, area: "arcade", arcade: null, dialogue: null,
-      prizes: ["pup-plush", "cat-plush"], coins: 17, keeper: "calm",
+      tick: 2559, area: "arcade", arcade: null, dialogue: null,
+      prizes: ["pup-plush", "cat-plush"], coins: 21, keeper: "calm",
     });
     expect(state.stickers).toContain("arcade-keeper");
   });

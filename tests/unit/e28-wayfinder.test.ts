@@ -1008,7 +1008,7 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
 
   it("connects all 36 playable areas to and from plaza when story flags and transit unlock", () => {
     const playableAreas = Object.keys(world.areas).filter((id) => id !== "harness");
-    expect(playableAreas).toHaveLength(36);
+    expect(playableAreas).toHaveLength(39);
 
     const fullyUnlocked = makeState({
       area: "plaza",

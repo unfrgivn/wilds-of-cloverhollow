@@ -79,7 +79,7 @@ test.describe("Milestone 343: Valley Spatial Puzzles Ledger Tab in Valley Chroni
   test.setTimeout(longFlowTimeout);
 
   test(
-    "jumps to Puzzles · 4/19 via Digit5, shows all 19 puzzle cards, tags & rewards at 1280 & 874",
+    "jumps to Puzzles · 4/23 via Digit5, shows all 23 puzzle cards, tags & rewards at 1280 & 874",
     { tag: "@smoke" },
     async ({ page }, testInfo) => {
       const errors: string[] = [];
@@ -96,7 +96,7 @@ test.describe("Milestone 343: Valley Spatial Puzzles Ledger Tab in Valley Chroni
       const grid = card.locator(".journal-chronicle-grid");
       const puzzlesTab = card.locator('.journal-chronicle-tab[data-chronicle-tab="puzzles"]');
       await expect(card).toHaveAttribute("data-chronicle-tab", "quests");
-      await expect(puzzlesTab).toHaveText("Puzzles · 4/19");
+      await expect(puzzlesTab).toHaveText("Puzzles · 4/23");
 
       // Press real Digit5 ('5') to activate the 5th Puzzles Ledger tab.
       await page.keyboard.press("Digit5");
@@ -104,17 +104,17 @@ test.describe("Milestone 343: Valley Spatial Puzzles Ledger Tab in Valley Chroni
 
       await expect(card).toHaveAttribute("data-chronicle-tab", "puzzles");
       await expect(puzzlesTab).toHaveAttribute("aria-pressed", "true");
-      await expect(card.locator(".journal-chronicle-count")).toHaveText("4/19 Solved");
+      await expect(card.locator(".journal-chronicle-count")).toHaveText("4/23 Solved");
       await expect(grid).toHaveAttribute("role", "list");
       await expect(grid).toHaveAttribute("aria-label", "Valley spatial puzzles");
       await expect(card.locator(".journal-chronicle-footer")).toContainText(
         "Use your Lantern, Lasso, Flute & friends to solve puzzles across the valley!",
       );
 
-      // Verify all 19 puzzle cards (4 solved + 15 unsolved), mechanic chips, rewards, zero Milo.
-      await expect(grid.locator('.journal-puzzle-card[role="listitem"]')).toHaveCount(19);
+      // Verify all 23 puzzle cards (4 solved + 19 unsolved), mechanic chips, rewards, zero Milo.
+      await expect(grid.locator('.journal-puzzle-card[role="listitem"]')).toHaveCount(23);
       await expect(grid.locator(".journal-puzzle-card.is-solved")).toHaveCount(4);
-      await expect(grid.locator(".journal-puzzle-card.is-unsolved")).toHaveCount(15);
+      await expect(grid.locator(".journal-puzzle-card.is-unsolved")).toHaveCount(19);
 
       const bayCard = grid.locator('.journal-puzzle-card[data-puzzle="bay-solar-cache"]');
       await expect(bayCard).toHaveAttribute("data-puzzle-solved", "true");
@@ -164,7 +164,7 @@ test.describe("Milestone 343: Valley Spatial Puzzles Ledger Tab in Valley Chroni
       await expect(card).toBeHidden();
       await expect(page.locator(".journal-treasures-card")).toBeVisible();
 
-      // 2. Phone Touch 874x402: verify all 5 >= 44 px touch tabs, zero overflow, 19 cards.
+      // 2. Phone Touch 874x402: verify all 5 >= 44 px touch tabs, zero overflow, 23 cards.
       await page.setViewportSize({ width: 874, height: 402 });
       await page.goto("./?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
@@ -176,7 +176,7 @@ test.describe("Milestone 343: Valley Spatial Puzzles Ledger Tab in Valley Chroni
       await settleAnimations(page, ".journal-chronicle-overlay");
 
       await expect(card).toHaveAttribute("data-chronicle-tab", "puzzles");
-      await expect(grid.locator(".journal-puzzle-card")).toHaveCount(19);
+      await expect(grid.locator(".journal-puzzle-card")).toHaveCount(23);
 
       const phoneAudit = await page.evaluate(() => {
         const modal = document.querySelector<HTMLElement>(".journal-chronicle-card");
@@ -206,7 +206,7 @@ test.describe("Milestone 343: Valley Spatial Puzzles Ledger Tab in Valley Chroni
         modalInsideViewport: true,
         tabCount: 5,
         allTabsTouchSized: true,
-        puzzleCount: 19,
+        puzzleCount: 23,
       });
 
       await captureReview(page, testInfo, "m343-chronicle-puzzles-874.jpg");

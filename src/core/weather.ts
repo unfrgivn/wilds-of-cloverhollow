@@ -76,7 +76,13 @@ const COAST_AREAS: ReadonlySet<string> = new Set([
 
 const ALPINE_AREAS: ReadonlySet<string> = new Set(["pass", "summit"]);
 
-const ENCHANTED_AREAS: ReadonlySet<string> = new Set(["mist", "enchanted"]);
+const ENCHANTED_AREAS: ReadonlySet<string> = new Set([
+  "mist",
+  "root-entry",
+  "canopy-bridges",
+  "starlight-nexus",
+  "enchanted",
+]);
 
 type OutdoorWeatherBiome = Exclude<WeatherBiome, "indoor">;
 

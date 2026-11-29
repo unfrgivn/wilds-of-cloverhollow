@@ -139,7 +139,7 @@ export const SIGN_SPEAKERS = new Set([
 
 export const CRITTER_KEYWORDS = [
   "frog", "pup", "cat", "bird", "squirrel", "hamster", "gull", "raccoon",
-  "owl", "bunny", "lamb", "hedgehog", "crab", "penguin", "bat", "mole",
+  "owl", "bunny", "lamb", "hedgehog", "crab", "penguin", "bat", "mole", "stag", "moth",
 ] as const;
 
 export const CHARACTER_MAP: Record<string, readonly [string, PortraitCropMode]> = {

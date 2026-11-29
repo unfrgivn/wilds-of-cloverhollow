@@ -1,4 +1,9 @@
 import {
+  evaluateCampaignActs,
+  type CampaignActsState,
+  type CampaignActsSummary,
+} from "./campaign-acts";
+import {
   resolveStoryHint,
   type StoryHint,
   type StoryHintState,
@@ -65,6 +70,7 @@ export type StoryChronicleSummary = {
   clues: readonly MysteryClueEntry[];
   scenes: readonly StorySceneEntry[];
   storyHint?: StoryHint;
+  campaign?: CampaignActsSummary;
 };
 
 type QuestSpec = {
@@ -418,7 +424,7 @@ export const STORY_SCENE_CUTSCENE_IDS: readonly string[] = SCENE_SPECS
  */
 export function evaluateStoryChronicle(
   world: Pick<World, "storyVariable">,
-  state: Pick<State, "ink" | "cutscenesSeen">,
+  state: Pick<State, "ink" | "cutscenesSeen"> & CampaignActsState,
 ): StoryChronicleSummary {
   const isSet = (flag: string): boolean => world.storyVariable(state.ink, flag) === true;
   const mysterySolved = isSet("milo_revealed");
@@ -475,6 +481,7 @@ export function evaluateStoryChronicle(
     quests,
     clues,
     scenes,
+    campaign: evaluateCampaignActs(world, state),
   };
 }
 
@@ -484,7 +491,7 @@ export function evaluateStoryChronicle(
  */
 export function evaluateStoryChronicleWithHint(
   world: Pick<World, "storyVariable"> & StoryHintWorld,
-  state: Pick<State, "ink" | "cutscenesSeen"> & StoryHintState,
+  state: Pick<State, "ink" | "cutscenesSeen"> & StoryHintState & CampaignActsState,
 ): StoryChronicleSummary {
   return {
     ...evaluateStoryChronicle(world, state),

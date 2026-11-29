@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 337)
+Last updated: 2026-11-29 (Milestone 338)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7576,8 +7576,9 @@ trunks keep its two exits.
   chip across the stinger's exact duration while replaying live via
   `auditionStinger` (logged through `sound.log()` and keeping `↻ Shuffle`,
   `♡ Favorite`, and `☆ Home Record` seamlessly controlling the background OST).
-- **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues &
-  Story Scenes)** (Milestones 243, 301 / Track E19AY & 306): pure zero-DOM/Pixi/I/O
+- **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues,
+  Story Scenes & 4-Act Campaign Tracker)** (Milestones 243, 301 / Track E19AY,
+  306 & 337): pure zero-DOM/Pixi/I/O
   `evaluateStoryChronicle` (`src/core/story-chronicle.ts`) evaluates all 5
   multi-step Town Quests (`star-chart` Grandpa Barnaby's Star Chart Expedition,
   `kite-chain` Rosie's Four-Tail Kite Chain, `lullaby` Toby's Three-Note Valley
@@ -7587,24 +7588,35 @@ trunks keep its two exits.
   `playground_locket_found` in the Playground Sandbox first, and completing on
   `playground_locket_returned`—with live step checklists), all 5 Purple-Hood
   Mystery Clues (`school-sketch`, `plaza-note`, `bay-wrapper`, `pass-melody`,
-  `loft-sketch`), and all 24 Story Scenes (the 23 choreographed cutscenes in
+  `loft-sketch`), all 24 Story Scenes (the 23 choreographed cutscenes in
   `STORY_SCENE_CUTSCENE_IDS` plus the PR `#51` interactive playground story
   moment `playground-swing-memory` `"High on the Playground Swings"` tracked
   via `playground_swing_memory_seen`, Milestones 265 / Track E20 & 301 / Track
-  E19AY) with strict §1.2 pre-reveal secrecy (zero `"Milo"` strings anywhere
-  in the serialized summary or DOM while `milo_revealed === false`, masking
-  `milo-hood-drop` as `"finale-hood-drop"`, keeping `"High on the Playground
-  Swings"` spoiler-free, and masking the loft clue as `"Neighborhood Sketch
-  Loft"` / `"A Rocket Sketch Margin"` until revealed), plus read-only optional
-  `storyHint: resolveStoryHint(world, state)` via `evaluateStoryChronicleWithHint`
+  E19AY), and Cloverhollow's woven 4-Act JRPG campaign via pure zero-DOM
+  `evaluateCampaignActs` (`src/core/campaign-acts.ts`, attached automatically as
+  optional `campaign?: CampaignActsSummary` on `StoryChronicleSummary`, 16
+  critical-path beats across Acts 1–4 covering all 9 canonical bosses, Crystal
+  Cavern, Starlight Island, Coastal Treasure Hunt, Clubhouse Fix-Up, Enchanted
+  Forest Seal, Ancient Tree Finale, Sanctuary Jubilee & all 7 Star Gems,
+  Milestone 337) with strict §1.2 pre-reveal secrecy (zero `"Milo"` strings
+  anywhere in the serialized summary or DOM while `milo_revealed === false`,
+  masking `milo-hood-drop` as `"finale-hood-drop"`, keeping `"High on the
+  Playground Swings"` spoiler-free, labeling the Act 4 Ancient Tree beat
+  `"Reach the Ancient Tree & calm the Purple Hood"` pre-reveal and `"Reunite
+  with Milo beneath the Ancient Tree"` only once `milo_revealed === true`, and
+  masking the loft clue as `"Neighborhood Sketch Loft"` / `"A Rocket Sketch
+  Margin"` until revealed), plus read-only optional `storyHint:
+  resolveStoryHint(world, state)` via `evaluateStoryChronicleWithHint`
   (Milestone 306).
   Rendered by the hand-inked storybook **Valley Chronicle** modal
-  (`src/ui/journal-chronicle.{ts,css}`, `src/ui/journal-chronicle-story.ts`, composed into `src/ui/journal-field-note.ts`
+  (`src/ui/journal-chronicle.{ts,css}`, `src/ui/journal-chronicle-story.ts`,
+  `src/ui/journal-chronicle-acts.{ts,css}`, composed into `src/ui/journal-field-note.ts`
   and `src/shell/view-models.ts`), launched from `.journal-chronicle-btn`
   (`"📖 Quests"` / `"📖 Quests · N/5"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
-  SVG header emblem (zero `<text>` nodes), 3 `aria-pressed` category tabs
-  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `>= 44 px` on touch), a pinned
+  SVG header emblem (zero `<text>` nodes), 4 `aria-pressed` category tabs
+  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `>= 44 px` on
+  touch, defaulting to `Town Quests`), a pinned
   **Current Chapter** guidance banner (Milestone 306) right above `.journal-chronicle-grid`,
   guidance mirroring PR `#57`'s Ask Maddie bubble 1-to-1 at `>= 7:1` ink contrast, 2-column
   Town Quest cards (5th odd card spanning full width cleanly) with live step checklist badges (paired with `34 px` /
@@ -7615,11 +7627,17 @@ trunks keep its two exits.
   and `brass-locket`; Milestones 273 & 301), a detective corkboard for
   the 5 Mystery Clues (celebrating `"★ Mystery Solved: Milo!"` only once
   `milo_revealed === true`), a 3-column (2-column on phone) scrollable Story
-  Scenes grid (`role="list"` on `.journal-chronicle-grid` with `role="listitem"`
-  on every quest, clue, and scene card, Milestone 249 / Track E19AA), full
-  keyboard/gamepad navigation (`[`/`]` quick tab flipping across
-  `Town Quests` / `Mystery Clues` / `Story Scenes` moving focus to the active
-  `.journal-chronicle-tab`, plus `Arrow`/`Home`/`End`/`PageUp`/`PageDown`),
+  Scenes grid, a **2×2 Storybook 4-Act Story** grid (`role="list"`,
+  `aria-label="Four-act story campaign"`, Milestone 337: four `.journal-act-card`
+  `role="listitem"` cards with `ACT 1..4` pills, region accent stripes, overlapping
+  `22 px` / `18 px`-phone party watercolor medallion stacks via
+  `createPortraitMedallionStack`, status pills `✓ Complete` / `In Progress` /
+  `Upcoming`, `role="progressbar"` milestone bars, and live 4-beat `✓` / `○`
+  checklists), `role="list"` on `.journal-chronicle-grid` with `role="listitem"`
+  on every quest, clue, scene, and act card (Milestone 249 / Track E19AA), full
+  keyboard/gamepad navigation (`[`/`]` and `LB`/`RB` quick tab flipping across
+  `Town Quests` / `Mystery Clues` / `Story Scenes` / `4-Act Story` moving focus
+  to the active `.journal-chronicle-tab`, plus `Arrow`/`Home`/`End`/`PageUp`/`PageDown`),
   M133 paper foley, Reduced Motion & Safari/iOS tap hygiene, and
   `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures and focus
   directly to `.journal-chronicle-btn`.

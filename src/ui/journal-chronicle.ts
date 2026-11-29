@@ -1,5 +1,8 @@
 import "./journal-chronicle.css";
 import { element, setAttribute, setText } from "./dom";
+import {
+  buildCampaignActCard, campaignSignature, describeChronicleTab, type ChronicleTabKind,
+} from "./journal-chronicle-acts";
 import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
 import { applyModalScrollKey } from "./journal-nav";
 import {
@@ -11,7 +14,7 @@ import type {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-export type ChronicleTabId = "quests" | "clues" | "scenes";
+export type ChronicleTabId = ChronicleTabKind;
 
 export type JournalChronicleOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
@@ -140,7 +143,8 @@ function chronicleSignature(tab: ChronicleTabId, s: StoryChronicleSummary): stri
   const cSig = s.clues.map((c) => `${c.id}:${c.found ? 1 : 0}`).join(",");
   const sSig = s.scenes.map((sc) => `${sc.id}:${sc.seen ? 1 : 0}`).join(",");
   const hSig = storyHintSignature(s.storyHint);
-  return `${tab}|${s.mysterySolved ? 1 : 0}|${hSig}|${qSig}|${cSig}|${sSig}`;
+  const aSig = campaignSignature(s.campaign);
+  return `${tab}|${s.mysterySolved ? 1 : 0}|${hSig}|${aSig}|${qSig}|${cSig}|${sSig}`;
 }
 
 /** Creates the hand-inked Valley Chronicle modal (Town Quests, Mystery Clues, Story Scenes). */
@@ -166,7 +170,7 @@ export function createJournalChronicle(
   setAttribute(tabBar, "role", "group"); setAttribute(tabBar, "aria-label", "Chronicle sections");
   const tabDefs: readonly { id: ChronicleTabId; label: string }[] = [
     { id: "quests", label: "Town Quests" }, { id: "clues", label: "Mystery Clues" },
-    { id: "scenes", label: "Story Scenes" },
+    { id: "scenes", label: "Story Scenes" }, { id: "campaign", label: "4-Act Story" },
   ];
   const tabBtns = tabDefs.map((def) => {
     const btn = makeButton("journal-chronicle-tab", `Show ${def.label}`, def.label);
@@ -199,44 +203,21 @@ export function createJournalChronicle(
     setAttribute(card, "data-chronicle-tab", activeTab);
     setAttribute(grid, "data-view", activeTab);
     storyBanner.sync(summary.storyHint);
-    const tabLabels: Record<ChronicleTabId, string> = {
-      quests: `Town Quests · ${summary.questsDone}/${summary.questsTotal}`,
-      clues: `Mystery Clues · ${summary.cluesFound}/${summary.cluesTotal}`,
-      scenes: `Story Scenes · ${summary.scenesSeen}/${summary.scenesTotal}`,
-    };
+    const copy = describeChronicleTab(activeTab, summary);
+    setAttribute(grid, "aria-label", copy.gridLabel);
     for (const item of tabBtns) {
-      setText(item.btn, tabLabels[item.id]);
+      setText(item.btn, copy.tabLabels[item.id]);
       setAttribute(item.btn, "aria-pressed", String(item.id === activeTab));
     }
-    const headerComplete = activeTab === "quests"
-      ? summary.questsDone >= summary.questsTotal
-      : activeTab === "clues" ? summary.mysterySolved
-      : summary.scenesSeen >= summary.scenesTotal;
-    countPill.classList.toggle("is-complete", headerComplete);
-    setText(countPill, activeTab === "quests"
-      ? (headerComplete ? `★ ${summary.questsDone}/${summary.questsTotal} Quests Complete!`
-        : `${summary.questsDone}/${summary.questsTotal} Quests`)
-      : activeTab === "clues"
-        ? (summary.mysterySolved ? "★ Mystery Solved: Milo!"
-          : `${summary.cluesFound}/${summary.cluesTotal} Clues`)
-        : (headerComplete ? `★ ${summary.scenesSeen}/${summary.scenesTotal} Scenes Witnessed!`
-          : `${summary.scenesSeen}/${summary.scenesTotal} Scenes`));
+    countPill.classList.toggle("is-complete", copy.complete);
+    setText(countPill, copy.countText);
     tiles = activeTab === "quests" ? summary.quests.map(buildQuestCard)
       : activeTab === "clues" ? summary.clues.map(buildClueCard)
-      : summary.scenes.map(buildSceneCard);
-    grid.replaceChildren(...tiles); footer.classList.toggle("is-complete", headerComplete);
-    const n = summary.scenesTotal;
-    setText(footer, activeTab === "quests"
-      ? (headerComplete ? `★ All ${summary.questsTotal} Valley Town Quests Completed!`
-        : "Chat with neighbors in Town Plaza, the Cafe & Cottage for Town Quests!")
-      : activeTab === "clues"
-        ? (summary.mysterySolved
-          ? "★ Mystery Solved: Milo! Every quiet clue led right to a friend who needed kindness."
-          : summary.cluesFound >= summary.cluesTotal
-            ? "✦ All 5 Quiet Clues gathered. Follow the trail to the Enchanted Forest!"
-            : "Keep an eye out for quiet clues and sketches across Cloverhollow!")
-        : (headerComplete ? `★ All ${n} Story Scenes Witnessed across Cloverhollow!`
-          : `Explore every corner of the valley to witness all ${n} storybook scenes!`));
+      : activeTab === "scenes" ? summary.scenes.map(buildSceneCard)
+      : (summary.campaign?.acts ?? []).map(buildCampaignActCard);
+    grid.replaceChildren(...tiles);
+    footer.classList.toggle("is-complete", copy.complete);
+    setText(footer, copy.footerText);
   };
 
   const sync = (summary: StoryChronicleSummary | undefined): void => {

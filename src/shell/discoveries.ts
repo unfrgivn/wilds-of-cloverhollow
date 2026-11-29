@@ -142,7 +142,7 @@ export type DiscoveryController = {
     tick: number;
   }) => void;
   stepTick: (frame: ActionFrame) => boolean;
-  pollGamepad: (padFrame: ActionFrame) => void;
+  pollGamepad: (padFrame: ActionFrame, bumperStep?: -1 | 0 | 1) => void;
   bindKeyboard: () => void;
   dismiss: () => boolean;
   shortcuts: () => DiscoveryShortcutsAdapter;
@@ -371,7 +371,7 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
       event.preventDefault();
       return true;
     }
-    if (event.code === "Escape" || event.code === "KeyX") {
+    if (event.code === "Escape" || event.code === "KeyX" || event.code === "KeyB") {
       event.preventDefault();
       event.stopPropagation();
       if (!event.repeat) dismiss();
@@ -383,16 +383,22 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
       if (!event.repeat) primaryAction("ui");
       return true;
     }
-    if (event.code === "ArrowRight" || event.code === "KeyD") {
+    if (event.code === "ArrowRight" || event.code === "KeyD" || event.code === "BracketRight") {
       event.preventDefault();
       event.stopPropagation();
       if (!event.repeat) nextStep("ui");
       return true;
     }
-    if (event.code === "ArrowLeft" || event.code === "KeyA") {
+    if (event.code === "ArrowLeft" || event.code === "KeyA" || event.code === "BracketLeft") {
       event.preventDefault();
       event.stopPropagation();
       if (!event.repeat) prevStep("ui");
+      return true;
+    }
+    if (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) selectStep(Number(event.code.slice(5)) - 1);
       return true;
     }
     return true;
@@ -428,16 +434,20 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     return true;
   };
 
-  const pollGamepad = (padFrame: ActionFrame): void => {
+  const pollGamepad = (padFrame: ActionFrame, bumperStep: -1 | 0 | 1 = 0): void => {
     if (activeId === null) return;
     if (!padSeeded) {
       padSeeded = true;
       prevPadFrame = padFrame;
+      if (bumperStep === 1) nextStep("pad");
+      else if (bumperStep === -1) prevStep("pad");
       return;
     }
     const previous = prevPadFrame;
     prevPadFrame = padFrame;
-    handleFrameEdges(padFrame, previous, "pad");
+    if (bumperStep === 1) nextStep("pad");
+    else if (bumperStep === -1) prevStep("pad");
+    else handleFrameEdges(padFrame, previous, "pad");
   };
 
   const bindKeyboard = (): void => {

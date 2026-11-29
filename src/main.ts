@@ -678,7 +678,7 @@ async function boot(): Promise<void> {
   app.ticker.add(() => {
     inputShortcuts.pollGamepad();
     if (titleCtrl.isBookmarksOpen()) titleCtrl.pollGamepad(gamepad.frame());
-    if (discoveries.isOpen()) discoveries.pollGamepad(gamepad.frame());
+    if (discoveries.isOpen()) discoveries.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
     const pad = areaLoader.isTravelVignetteActive() ? gamepad.frame() : null;
     areaLoader.pollTravelGamepadSkip(pad !== null && (pad.confirm || pad.cancel), skipTravel);
     const now = performance.now(); const dtMs = Math.min(now - last, 250);

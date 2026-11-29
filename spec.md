@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 319)
+Last updated: 2026-11-28 (Milestone 320)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -181,7 +181,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/core/ink.ts`; Ink is always loaded from a fresh Story per command.
   Core simulation helpers are split cleanly across pure modules
   (`src/core/geometry.ts` for polygon/collision math, `src/core/party.ts` for
-  party formation, follower slots, trail following, and battle party helpers,
+  party formation, trail following, and battle party helpers alongside pure
+  zero-cycle `src/core/party-slots.ts` extracted in Milestone 320 / Track E19BK
+  for canonical party ordering, `restingParty`, `haltedParty`, `segmentClear`,
+  `validFollowerPoint`, `hiddenFraction`, `visibleFollowerSlot`, `partySlots`,
+  and `spawnParty` re-exported identically through `src/core/party.ts` to keep
+  `src/core/party.ts` `< 490` lines and `src/core/party-slots.ts` `< 290` lines,
   `src/core/roam.ts` for recurring critter rolling, wandering, sight, touch
   checks, and `inkFacts`, `src/core/battle-commands.ts` (Milestone 254 / Track
   E19AD, pure zero-cycle extraction of battle command lists, active turn roster,
@@ -4277,8 +4282,13 @@ trunks keep its two exits.
     `Space` / `KeyZ` or gamepad `A` advances steps 1–2 (playing `choice-move` +
     `"page-turn"` foley + `"light"` haptic, Milestone 283 / Track E19AO) and
     dismisses on step 3 (`card-close` + `"light"` haptic); `ArrowRight` /
-    `KeyD` or gamepad right advances; `ArrowLeft` / `KeyA` or gamepad left steps
-    back; `Escape` / `KeyX` or gamepad `B` dismisses immediately from any step.
+    `KeyD` / `BracketRight` (`]`) or gamepad right / `RB` advances; `ArrowLeft` /
+    `KeyA` / `BracketLeft` (`[`) or gamepad left / `LB` steps back; `Digit1`–`3`
+    jump directly to steps 1–3 on 3-step walkthroughs (no-op on 1-step cards);
+    `Escape` / `KeyX` / `KeyB` or gamepad `B` dismisses immediately from any
+    step (Milestone 320 / Track E19BK, with `src/shell/input-shortcuts.ts`
+    deferring `consumeBumperStep()` while `ctx.discoveryOpen === true` so
+    `src/main.ts` passes the bumper step cleanly into `discoveries.pollGamepad`).
 - A real boot builds the game state (the restored save, or a new game) and
   opens on the title over that area's painting, with the game frozen: no core
   ticks run while the title is up, so Continue resumes the save exactly (the
@@ -5294,7 +5304,12 @@ trunks keep its two exits.
   `renderInfo().battle.talk` is null outside Talk, otherwise
   `{ speaker, text, revealed, choices, selected }`.
 - **Dream Memory Shrine / Boss Encore** (Elevation Track E18A, Milestone 191,
-  Owner §13 Unlock; `src/core/encore.ts`, `content/encore.json`,
+  Owner §13 Unlock; `src/core/encore.ts` alongside pure zero-cycle
+  `src/core/encore-view.ts` extracted in Milestone 320 / Track E19BK for Encore
+  types, unlock predicates, `buildEncoreShrineView`, `encoreSummary`, and
+  `encoreJournalSummary` re-exported identically through `src/core/encore.ts` to
+  keep `src/core/encore.ts` `< 490` lines and `src/core/encore-view.ts` `< 320`
+  lines; `content/encore.json`,
   `src/ui/encore-shrine.ts`, `src/ui/encore-shrine.css`,
   `art/recipes/encore-shrine.json`, `public/assets/props/encore-shrine/`):
   - Carved limestone Dream Memory Shrine lantern prop (`dream-shrine`,

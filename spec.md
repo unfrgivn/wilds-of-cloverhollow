@@ -2101,10 +2101,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   Milestone 183) walk Fae smoothly around obstacles along the corridor
   centerline, cancelling
   immediately on any manual directional/button input or overlay. Playable areas
-  show subtle diegetic exit approach cues near triggers and a warm watercolor
-  destination ring while pathing (respecting `reducedMotion`); the dev hook
-  exposes `navOverlay(visible?)` to toggle a live clearance/pinch heatmap
-  overlay over the area painting.
+  show always-visible diegetic ground exit markers (`src/render/exit-markers.ts`,
+  `src/render/nav-overlay.ts`) with outward directional chevrons for unlocked
+  paths (brightening on approach), soft lavender-taupe lock rings for gated
+  paths, and die-cut storybook destination signpost pills
+  (`src/ui/exit-markers.{ts,css}`, clamped inside safe viewport insets with
+  deterministic overlap nudging and hidden under all overlays and Photo Mode),
+  plus a warm watercolor destination ring while pathing (respecting
+  `reducedMotion`); the dev hook exposes `navOverlay(visible?)` to toggle a live
+  clearance/pinch heatmap overlay over the area painting.
 - `content/tunables.json`: `walkSpeed` (240 units per second), `playerRadius`
   (14), and `walkCycleUnits` (126).
 - **Spatial Puzzle Engine & Real Overworld Tools** (Milestone 193 / Elevation

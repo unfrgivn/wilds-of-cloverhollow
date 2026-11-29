@@ -197,6 +197,7 @@ First let's untangle the hooded kid's trail right here in town. Maddie agrees, m
 
 === park_sign ===
 MEADOW PARK. Please keep your pets on the path! (Cats who pretend they cannot read still count.) # speaker: Sign
+West gate: Milo's Sketch Loft. North meadow: Rosie's Flower Cottage. Northeast trail: Clover Hills. # speaker: Sign
 {not calmed("pup"): Somebody's very enthusiastic pet is barking up a storm by the pond! # speaker: Fae # expr: surprised}
 -> DONE
 

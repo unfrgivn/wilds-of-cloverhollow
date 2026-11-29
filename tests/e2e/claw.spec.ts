@@ -65,7 +65,7 @@ test("real keys: Mr. Pip calmed, then the claw machine's four games", async ({ p
       // the chute, the slide hint on the plate, and the overworld hidden.
       const info = await renderInfo(page);
       if (info.arcade?.game !== "claw") throw new Error("the claw machine isn't drawn");
-      expect(info.arcade.plushes).toHaveLength(42);
+      expect(info.arcade.plushes).toHaveLength(57);
       expect(info.battle.overworldVisible).toBe(false);
       await expect(page.locator(".arcade-plate-text"))
         .toHaveText("Hold to slide the claw. Let go to stop it!");

@@ -28,6 +28,7 @@ export type SkeeInfo = {
   board: Box;
   plate: Box;
   hud: Box;
+  meter: { box: Box; fill: number; over: boolean } | null;
   arrow: { x: number; y: number; set: boolean } | null;
   ghost: { x: number; y: number; over: boolean } | null;
   ball: { x: number; y: number; radius: number } | null;
@@ -86,6 +87,17 @@ export function createSkee(
   const score = element("span", "skee-score", hud);
   const balls = element("span", "skee-balls", hud);
   balls.setAttribute("aria-label", "balls left");
+  const meter = element("div", "skee-meter", machine);
+  meter.setAttribute("role", "progressbar");
+  meter.setAttribute("aria-label", "Roll power");
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", "100");
+  meter.setAttribute("aria-valuenow", "0");
+  const meterLabel = element("span", "skee-meter-label", meter);
+  setText(meterLabel, "PWR");
+  const meterTrack = element("div", "skee-meter-track", meter);
+  const meterFill = element("div", "skee-meter-fill", meterTrack);
+  const meterTop = element("div", "skee-meter-top", meterTrack);
   const arrow = svgElement("svg", "skee-arrow", machine);
   arrow.setAttribute("viewBox", "0 0 40 100");
   arrow.setAttribute("aria-hidden", "true");
@@ -167,6 +179,26 @@ export function createSkee(
     setText(score, `SCORE ${view.score}`);
     // A dot a ball: filled for those still to roll.
     setText(balls, "●".repeat(view.ballsLeft) + "○".repeat(view.balls - view.ballsLeft));
+
+    meter.hidden = layout.meter === null;
+    if (layout.meter !== null) {
+      const clampedFill = Math.min(1, Math.max(0, layout.meter.fill));
+      const clampedTop = Math.min(1, Math.max(0, layout.meter.top));
+      const padX = Math.max(2, Math.round(layout.meter.width * 0.08));
+      const padY = Math.max(4, Math.round(layout.meter.width * 0.12));
+      place(meter, layout.meter);
+      setStyle(meter, "padding", `${padY}px ${padX}px ${padY + 1}px`);
+      setStyle(
+        meterLabel,
+        "font-size",
+        `${Math.max(7, Math.min(13, Math.round(layout.meter.width * 0.22)))}px`,
+      );
+      setStyle(meterFill, "height", `${(clampedFill * 100).toFixed(2)}%`);
+      setStyle(meterTop, "bottom", `${(clampedTop * 100).toFixed(2)}%`);
+      setAttribute(meter, "aria-valuenow", String(Math.round(clampedFill * 100)));
+      meter.classList.toggle("is-active", layout.meter.active);
+      meter.classList.toggle("is-over", layout.meter.over);
+    }
 
     // The rings from the outside in; each band's number at its top.
     targetNodes(rings, layout.rings.length, "skee-ring");
@@ -276,6 +308,11 @@ export function createSkee(
         board: measure(board),
         plate: measure(plate),
         hud: measure(hud),
+        meter: layout.meter === null ? null : {
+          box: measure(meter),
+          fill: layout.meter.fill,
+          over: layout.meter.over,
+        },
         arrow: layout.arrow === null ? null
           : { ...at(layout.arrow.x, layout.arrow.y), set: layout.arrow.set },
         ghost: layout.ghost === null ? null

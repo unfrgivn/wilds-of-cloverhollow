@@ -6142,7 +6142,7 @@ trunks keep its two exits.
   squirrel on the raccoon, the bluebird on the hamster and the raccoon; and
   the pup on top, on the bunny and the squirrel. So the pup, the cat, and the
   bluebird are free at the start, and the raccoon only once the squirrel and
-  the bluebird are won. Around them, `claw.crowd` packs a dense bed of 33
+  the bluebird are won. Around them, `claw.crowd` packs a dense bed of 48
   filler plushes `{ id, prize, x, z, level, tilt?, flip? }` across levels 0, 1,
   and 2 filling the cabinet floor and lower tiers while keeping the front-left
   chute mouth clear (unique ids not colliding with `heap` or each other, valid
@@ -6255,11 +6255,12 @@ trunks keep its two exits.
   of the rings; the floor at least 1; the result line has `{score}` and
   `{tickets}`.
 - `skeeView` is logical: the board, its rings, corners, and floor; the arrow's
-  aim; the meter while winding up (`fill` 0..1, and `top`, where on it the
-  board's top falls); the ball in play (where it lands, its stage, rolling,
-  hopping, or landed, how far along, its zone and points); the balls left;
-  the score of the balls landed; the hint (`aim` while aiming, `power` winding
-  up); and the result line.
+  aim; the power meter (`fill` 0..1, `0` while aiming, winding, or on the
+  result and `held / powerTicks` while powering, rolling, hopping, and scored,
+  plus `top`, where on it the board's top falls); the ball in play (where it
+  lands, its stage, rolling, hopping, or landed, how far along, its zone and
+  points); the balls left; the score of the balls landed; the hint (`aim` while
+  aiming, `power` winding up); and the result line.
 - The close-up (`src/ui/skee.ts`, laid out by `layoutSkee` in
   `src/ui/skee-layout.ts`) is a painting looking up the lane from its foot in
   one-point perspective (`public/assets/arcade/skee-lane.webp`), calibrated in
@@ -6275,24 +6276,32 @@ trunks keep its two exits.
   round. The rings and holes are drawn in code (pastel collars with ink rims;
   the 50 and the corners dark holes; each band's points lettered on it), so
   what's drawn is exactly what scores. The arrow stands 0.58 up the lane at
-  the aim, pointing up it, cream while it sweeps and green once set. Winding
-  up, a dashed ghost ball shows where the ball would land now, red past the
-  top. The ball sets off from the arrow, rolls up the lane (shrinking with
-  it), hops the hump in an arc, and sinks into its hole, or, rolled too hard,
-  drops from the top into the floor's pocket; its target lights, and its
-  points pop up over it. A score sticker (SCORE, and a dot a ball, filled for
-  those still to roll) sits in the paper left of the hood; the hint is
-  lettered on the marquee (SKEE-BALL when there's none). The result line uses
-  the shared speakerless dialogue box; tickets have no reward card.
+  the aim, pointing up it, cream while it sweeps and green once set. A vertical
+  storybook power meter (`PWR`) sits to the right of the target board across
+  all active play phases (hidden on `result` alongside the score sticker): it
+  rests at 0% while aiming or winding, fills smoothly from bottom to top while
+  powering with an active glow, marks the top-of-board overpower threshold with
+  a dashed line (`top = board.height / reach`), switches to warning red/coral
+  past `top`, and holds the thrown power while the ball rolls, hops, and
+  scores before resetting for the next ball. Winding up, a dashed ghost ball
+  shows where the ball would land now, red past the top. The ball sets off from
+  the arrow, rolls up the lane (shrinking with it), hops the hump in an arc,
+  and sinks into its hole, or, rolled too hard, drops from the top into the
+  floor's pocket; its target lights, and its points pop up over it. A score
+  sticker (SCORE, and a dot a ball, filled for those still to roll) sits in the
+  paper left of the hood; the hint is lettered on the marquee (SKEE-BALL when
+  there's none). The result line uses the shared speakerless dialogue box;
+  tickets have no reward card.
 - The gallery's skee-ball states are real game states scored by the core
   (`src/dev/skee-gallery.ts`): aiming, powering, over (wound past the top),
   rolling, hopping, fifty, corner, and the result.
   `tests/unit/skee-layout.test.ts` checks the layout itself (the lane's
   corners and its shortening, a round target on the board, the ball's way
   from the arrow without a jump at any stage, landing where the core scores
-  it and lighting that target and no other, the ghost, the arrow, and the
-  frame keeping every part in view), and the gallery e2e checks the DOM is
-  that layout within a pixel at 874x402 and 1280x720 in both engines.
+  it and lighting that target and no other, the ghost, the power meter, the
+  arrow, and the frame keeping every part in view), and the gallery e2e checks
+  the DOM is that layout within a pixel at 874x402 and 1280x720 in both
+  engines.
 - Skee-ball's cues: `skee-aim` (the aim set), `skee-roll`, `skee-score` (or
   `skee-hundred` in a corner hole), and `tickets-won` at the result.
 - The ticket counter (Milestone 45): Mr. Pip runs it once he's calm. Its

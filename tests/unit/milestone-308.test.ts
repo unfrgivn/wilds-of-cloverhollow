@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../../src/content/load";
@@ -211,10 +211,8 @@ describe("Milestone 307: Active-Actor Prompts, Miss/Dodge VFX & Exit-Markers Hyg
       .toHaveLength(3);
   });
 
-  it("enforces exit-markers overlay suppression & strict < 560 line caps across render/ui", () => {
-    const exitCss = readFileSync("src/ui/exit-markers.css", "utf8");
-    expect(exitCss).toContain(':root[data-discovery="open"] .exit-markers');
-    expect(exitCss).toContain(':root[data-playground="open"] .exit-markers');
+  it("confirms legacy exit-markers overlay removal (PR #63) & strict < 560 line caps", () => {
+    expect(existsSync("src/ui/exit-markers.css")).toBe(false);
 
     expect(lineCount("src/shell/battle-view-model.ts")).toBeLessThan(270);
     expect(lineCount("src/render/battle-vfx-statuses.ts")).toBeLessThan(320);

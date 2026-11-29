@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  longFlowTimeout, openHarness, playBattleCheck, queueScript, readBattle, readState, recording,
+  bunFindReplayTick, longFlowTimeout, openHarness, queueScript, readBattle, readState, recording,
   renderInfo, resetPaused, step,
 } from "./helpers";
 
@@ -58,10 +58,10 @@ test("real keys: the frog is curious, Cast answers it, and the bonus lands", { t
     await press(page);
     for (let steps = 0; steps < 80; steps += 1) {
       const current = await readBattle(page);
+      expect(current?.phase).not.toBe("check");
       if (current?.phase === "command" && current.actorIndex === 1 &&
           current.revealed >= current.message.length) break;
-      if (current?.phase === "check") await playBattleCheck(page);
-      else await press(page);
+      await press(page);
     }
     // Cast wears the badge on Sue's turn; nothing else does.
     await expect(page.locator(".battle-turn-header")).toHaveText("SUE'S TURN");
@@ -79,18 +79,14 @@ test("real keys: the frog is curious, Cast answers it, and the bonus lands", { t
     expect(box.y).toBeGreaterThan(hud.y + hud.height);
     await expect(page).toHaveScreenshot("feelings-menu.png");
 
-    // Cast is index 0 on Sue's turn: choose it and wind up on a real held key.
+    // Cast is index 0 on Sue's turn: confirming resolves directly via RNG and answers Curious.
     expect((await readBattle(page))?.selected).toBe(0);
     await press(page);
-    const charging = await readBattle(page);
-    expect(charging?.command).toBe("cast");
-    expect(charging?.answered).toBe(false);
-    // The cloud steps aside for the check.
-    await expect(cloud).toBeHidden();
-    await playBattleCheck(page);
     const result = await readBattle(page);
     expect(result?.phase).toBe("result");
-    expect(result?.lastGrade).toBe("great");
+    expect(result?.command).toBe("cast");
+    expect(result?.check).toBeNull();
+    expect(result?.lastGrade).toBe("good");
     expect(result?.answered).toBe(true);
     // Cast's 35, level-1 Magic +1, and the answered feeling's 15.
     expect(result?.calm).toBe(51);
@@ -167,13 +163,11 @@ test("Maddie alone: no feelings, no badges", async ({ page }) => {
 });
 
 // The woods run (tools/sim/record-woods.ts) meets the owl with Jordan's
-// lantern in Fae's backpack. `menu` is the tick the owl's command line has
-// typed out (re-recording moves it: find it with `bun tools/sim/run.ts
-// tests/sim/scripts/new-game/golden-woods.json --fixture new-game --trace`).
+// lantern in Fae's backpack.
 const woods = "tests/sim/scripts/new-game/golden-woods.json";
-const menu = 9615;
 
 test("real keys: L peeks at the owl's turn-after feeling", async ({ page }) => {
+  const menu = bunFindReplayTick(woods, "new-game", "owl-peek");
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);
   await resetPaused(page, "new-game");
@@ -187,7 +181,6 @@ test("real keys: L peeks at the owl's turn-after feeling", async ({ page }) => {
   }
   await queueScript(page, upTo);
   await step(page, menu);
-  await step(page, 1);
   const before = await readState(page);
   expect(before.battle?.critterId).toBe("owl");
   expect(before.battle?.phase).toBe("command");

@@ -12321,6 +12321,13 @@ every remaining dimension to ship-ready storybook craft:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 4/4 `milestone-308` +
   `exit-markers` e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 309: Touch Fishing `>= 44 px` HIG Parity & Full PR `#60` Seeded-RNG E2E Suite Restoration (16 Legacy Specs) (Elevation Track E19BD) **Status:** ✅ Completed (2026-11-28)
+- Closes Apple HIG `>= 44 px` touch-target parity on PR `#62`'s Bobber Beach Fishing "Pack up" button and restores all 16 legacy Playwright e2e specs broken by PR `#60` (Seeded-RNG Battle) — zero `src/core` changes, zero save-version bumps, and zero replay-hash shifts:
+  - **Touch Fishing `>= 44 px` HIG Parity & PR `#63`/`#65` Gate Restoration (`src/ui/fish.css`, `src/ui/claw.ts`, `tests/unit/milestone-308.test.ts`, `tests/e2e/milestone-308.spec.ts`):** Adds `:root[data-touch="on"] .fish-escape { min-height: 44px; padding: 6px 14px; }` so Bobber Beach Fishing's tappable "Pack up" pill meets Apple HIG / WCAG 2.5.5 minimum touch targets on iPhone/iPad, adds `aria-atomic="true"` alongside `aria-live="polite"` on PR `#65`'s Claw Machine tries counter (`src/ui/claw.ts:101`) restoring 100% live-region atomic parity, and aligns `milestone-308` unit/e2e assertions with PR `#63`'s removal of legacy DOM `.exit-markers`.
+  - **Full PR `#60` Seeded-RNG E2E Suite Restoration (`art`, `battle-depth`, `battle-scene`, `bay`, `encounter`, `ending`, `feelings`, `fish`, `kid`, `lean`, `lifeguard`, `m81-festival`, `milestone-158`, `sue`, `summit`, `windup`, plus `gull-windup` query in `tools/sim/find-tick.ts` & `tests/e2e/helpers.ts`):** Updated all 16 legacy Playwright e2e specs that still waited on pre-PR `#60` interactive battle checks (`ring`, `charge`, `catch`, `lean`, `peekaboo`, `trace`, `echo`) or pre-re-record tick/snack/fish/sticker counts so every spec validates live deterministic seeded-RNG battle resolution, direct-touch PR `#62` controls, and Bun hash parity.
+- Evidence: `tests/unit/milestone-309.test.ts` and 16 restored Chromium + WebKit e2e specs.
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-309`, `308`, `307`, `303`, `298`, `140`, `198`, `ship-signoff`), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (max app chunk `< 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), and Chromium & WebKit e2e verification across restored specs.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

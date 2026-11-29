@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 308)
+Last updated: 2026-11-28 (Milestone 309)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -608,7 +608,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   `.touch-ride-bar` (`.touch-ride-pump` `"Pump"` and `.touch-ride-exit`
   `"Hop Off"`/`"Back"`), cutscenes show top-right `.touch-cutscene-skip`
   (`"Hold to Skip"`), and Bobber Beach fishing's `.fish-escape` (`"Pack up"` on
-  touch) is a tappable `<button>` wired to `onCancel` without triggering a cast.
+  touch, enforced `min-height: 44px` under `:root[data-touch="on"]` in Milestone
+  309 / Track E19BD, which also restores 16 legacy e2e specs for PR `#60`'s
+  seeded-RNG battle flow) is a tappable `<button>` wired to `onCancel` without triggering a cast.
   In the bottom-right overworld cluster, a lantern button (`.touch-lantern`,
   rendering an inline storybook lantern SVG via `lanternIcon()` rather than the
   magnifying-glass PNG) appears once Fae has the lantern, showing muted unlit

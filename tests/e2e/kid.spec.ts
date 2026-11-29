@@ -83,17 +83,13 @@ test("real keys play the kid's Trace and Talk reveal", { tag: "@smoke" },
       await expect(page.getByText("Run", { exact: true })).toHaveCount(0);
       await take("kid-opening");
     }
-    // Mid-paint: two dots reached, more to go, and the overlay drawn over the
-    // scene (the scribble, a dot per point, the brush).
-    const check = state.battle?.check;
-    if (!trace && check?.kind === "trace" && check.checkpoint >= 2 &&
-      check.results.some((result) => result === "pending")) {
+    // Seeded RNG battle resolution replaces the old interactive trace check (PR #60).
+    if (!trace && state.battle?.critterId === "hooded-kid" && state.battle.phase === "result" &&
+      state.battle.revealed >= state.battle.message.length) {
       trace = true;
-      expect(battle?.check?.kind).toBe("trace");
-      await expect(page.locator(".battle-trace")).toBeVisible();
-      await expect(page.locator(".battle-trace-dot")).toHaveCount(check.path.points.length);
-      await expect(page.locator(".battle-trace-brush")).toBeVisible();
-      await take("kid-trace-mid");
+      expect(battle?.check).toBeNull();
+      expect(["great", "good", "miss"]).toContain(state.battle.lastGrade);
+      await expect(page.locator(".battle-trace")).toBeHidden();
     }
     if (!talk && state.battle?.talk !== null && state.battle?.talk !== undefined &&
       state.battle.talk.revealed >= state.battle.talk.text.length) {
@@ -139,63 +135,36 @@ test("real keys play the kid's Trace and Talk reveal", { tag: "@smoke" },
     "Not yet. We can stay here a little longer.");
 });
 
-test("a finger paints the kid's scribble back on a notched phone", async ({ browser }) => {
-  const context = await browser.newContext({
-    viewport: { width: 874, height: 402 }, hasTouch: true,
-  });
-  const page = await context.newPage();
-  await phone(page);
-  // To the kid's first scribble, just as it starts; the finger takes over.
-  await replayUntil(page, async () => (await readBattle(page))?.check?.kind === "trace");
-  const shown = (await renderInfo(page)).battle.check;
-  if (shown?.kind !== "trace") throw new Error("the kid's trace isn't in play");
-  const { rect } = shown;
-  const onScreen = (point: { x: number; y: number }): { x: number; y: number } => ({
-    x: Math.round(rect.x + rect.width * point.x / 1000),
-    y: Math.round(rect.y + rect.height * point.y / 1000),
-  });
-  const cdp = await context.newCDPSession(page);
-  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
-  const touch = async (type: "touchStart" | "touchMove",
-    at: { x: number; y: number }): Promise<void> => {
-    await cdp.send("Input.dispatchTouchEvent", {
-      type, touchPoints: [{ ...at, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+test("direct-touch Soothe resolves the kid's battle via RNG on a notched phone",
+  async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 874, height: 402 }, hasTouch: true,
     });
-  };
-  const start = (await readBattle(page))?.check;
-  if (start?.kind !== "trace") throw new Error("the kid's trace isn't in play");
-  const first = start.path.points[0];
-  if (first === undefined) throw new Error("the trace has no points");
-  // A kid tracing dot to dot: the finger goes down on the first dot, then holds
-  // each next dot until the brush reaches it. No keys, no mouse.
-  await touch("touchStart", onScreen(first));
-  await step(page, 1);
-  let fingerSeen = false;
-  let target = first;
-  for (let tick = 0; tick < 180; tick += 1) {
-    const state = await readState(page);
-    const check = state.battle?.check;
-    if (check?.kind !== "trace") throw new Error("the trace ended before it was painted");
-    fingerSeen = fingerSeen || state.previousInput.pointer !== undefined;
-    if (check.results.every((result) => result !== "pending")) break;
-    const next = check.path.points[check.checkpoint];
-    if (next === undefined) break;
-    if (next !== target) {
-      target = next;
-      await touch("touchMove", onScreen(next));
-    }
-    await step(page, 1);
-  }
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await step(page, 1);
-  // The finger reached the core as the frame's pointer, and painted every dot.
-  expect(fingerSeen).toBe(true);
-  const painted = await readBattle(page);
-  if (painted?.check?.kind !== "trace") throw new Error("the painted trace is gone");
-  expect(painted.check.results.every((result) => result === "hit")).toBe(true);
-  expect(painted.lastGrade).toBe("great");
-  await context.close();
-});
+    const page = await context.newPage();
+    await phone(page);
+    await replayUntil(
+      page,
+      async () => {
+        const b = await readBattle(page);
+        return b?.critterId === "hooded-kid" && b.phase === "command" &&
+          b.revealed >= b.message.length;
+      },
+    );
+    await expect(page.locator(".touch-confirm")).toHaveCount(0);
+    await expect(page.locator(".touch-cancel")).toHaveCount(0);
+    const soothe = page.locator(".battle-command").filter({ hasText: "Soothe" }).first();
+    const box = await soothe.boundingBox();
+    if (box === null) throw new Error("Soothe command button is not visible");
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await step(page, 2);
+    const resolved = await readBattle(page);
+    expect(resolved?.phase).toBe("result");
+    expect(resolved?.command).toBe("soothe");
+    expect(resolved?.check).toBeNull();
+    expect(["great", "good", "miss"]).toContain(resolved?.lastGrade);
+    await expect(page.locator(".battle-trace")).toBeHidden();
+    await context.close();
+  });
 
 test("a tap picks the kid's Talk answer on a notched phone", async ({ browser }) => {
   const context = await browser.newContext({

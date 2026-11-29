@@ -63,7 +63,9 @@ test("real keys: paint under the door, Trace, and the open art room", { tag: "@s
     const shown = dialogue !== null && dialogue.revealed >= dialogue.text.length;
     const battle = state.battle;
     const line = shown && dialogue !== null ? dialogue.text : null;
-    if (!shot.has("art-battle") && battle?.phase === "check" && battle.check?.kind === "trace") {
+    if (!shot.has("art-battle") && battle?.critterId === "art-teacher" &&
+      battle.phase === "result" && battle.revealed >= battle.message.length) {
+      expect(battle.check).toBeNull();
       shot.add("art-battle");
       await shoot(page, "art-battle");
     }

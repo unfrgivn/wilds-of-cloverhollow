@@ -1,17 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  longFlowTimeout, openHarness, playBattleCheck, queueScript, readBattle, recording, renderInfo,
+  bunFindReplayTick, longFlowTimeout, openHarness, queueScript, readBattle, recording, renderInfo,
   resetPaused, step,
 } from "./helpers";
 
 // Milestone 50: the gull winds up. The lookout's recorded run
 // (tools/sim/record-lookout.ts) is replayed to its second turn's menu, the
-// first wind-up, where the gull is grumpy and hungry at once; Fae pops both
-// on real keys, Soothe then Snack, and the gust fizzles. `windingUp` is that
-// tick (re-recording the run moves it: find it with `bun tools/sim/run.ts
-// tests/sim/scripts/trail/lookout.json --fixture trail --trace`).
+// first wind-up, where the gull is hungry and grumpy at once; the party pops
+// both on real keys, Snack then Soothe, and the gust fizzles.
 const path = "tests/sim/scripts/trail/lookout.json";
-const windingUp = 512;
+const windingUp = bunFindReplayTick(path, "trail", "gull-windup");
 
 test.describe.configure({ timeout: longFlowTimeout });
 
@@ -117,16 +115,14 @@ test("real keys: Fae pops the gull's puffs, Soothe then Snack, and its gust fizz
       .toHaveText("The gull puffs up even bigger!");
     expect(await badged(page)).toEqual(["Soothe"]);
 
-    // Soothe (index 0) answers grumpy: pops the last bubble and the gust fizzles with no burst.
+    // Soothe (index 0) answers grumpy via RNG: pops the last bubble and the gust fizzles.
     expect(puffing?.selected).toBe(0);
     await press(page);
-    const soothing = await readBattle(page);
-    expect(soothing?.command).toBe("soothe");
-    await expect(row).toBeHidden();
-    await playBattleCheck(page);
     const afterSoothe = await readBattle(page);
     expect(afterSoothe?.phase).toBe("result");
-    expect(afterSoothe?.lastGrade).toBe("great");
+    expect(afterSoothe?.command).toBe("soothe");
+    expect(afterSoothe?.check).toBeNull();
+    expect(afterSoothe?.lastGrade).toBe("good");
     expect(afterSoothe?.windUp?.popped).toEqual([true, true]);
     await until(page, "fizzle");
     const fizzled = await readBattle(page);

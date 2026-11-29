@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  longFlowTimeout, openHarness, playBattleCheck, readBattle, readState, renderInfo, resetPaused,
-  step, walk,
+  longFlowTimeout, openHarness, readBattle, readState, renderInfo, resetPaused, step, walk,
 } from "./helpers";
+
+const VALID_GRADES = ["great", "good", "miss"] as const;
 
 // Milestone 51: first touch. In Meadow Park (the park fixture, seed 1) the
 // pond's Zoomie Pup takes a moment to notice Fae in its sight: "?" over it,
@@ -97,11 +98,14 @@ test("real keys: standing in the pup's sight, it notices her and pounces first",
     await pressTo(page, "intro");
     await expect(page.locator(".sticker-text-revealed"))
       .toHaveText("The Zoomie Pup pounces before Fae is ready!");
-    // Its burst comes first, before Fae has chosen anything.
+    // Its burst comes first, before Fae has chosen anything, and resolves via RNG.
     await pressTo(page, "burst");
+    expect((await readBattle(page))?.turn).toBe(0);
     await press(page);
-    expect((await readBattle(page))?.check?.side).toBe("fae");
-    await playBattleCheck(page);
+    const afterBurst = await readBattle(page);
+    expect(afterBurst?.phase).toBe("burstResult");
+    expect(afterBurst?.check).toBeNull();
+    expect(VALID_GRADES).toContain(afterBurst?.lastGrade);
     await pressTo(page, "command");
     const turn = await readBattle(page);
     expect(turn).toMatchObject({ phase: "command", turn: 1, command: null });

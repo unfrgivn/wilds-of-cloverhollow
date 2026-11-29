@@ -153,49 +153,22 @@ test.describe("Milestone 307: Active-Actor Prompts, Miss/Dodge VFX & Exit-Marker
       expect(dialogueText).not.toContain("What should Fae do?");
       await captureReview(page, testInfo, "m307-maddie-turn-prompt-1280.jpg");
 
-      // 5. Playground rides (Slide with on-screen exit + Swing) hide .exit-markers cleanly.
+      // 5. Playground rides set/clear data-playground="open" with zero legacy .exit-markers DOM.
       await resetPaused(page, "playground");
       await step(page, 2);
-      const exitLayer = page.locator(".exit-markers");
       const html = page.locator("html");
-      await expect(exitLayer).toBeVisible();
+      await expect(page.locator(".exit-markers")).toHaveCount(0);
 
-      // Slide at (470, 660): plaza-path exit is ON-SCREEN (hidden === false) before & after ride!
-      await walkTo(page, 470, 660);
-      expect((await renderInfo(page)).prompt.label).toBe("SLIDE");
-      await expect(exitLayer).toBeVisible();
-      await tapKey(page, "z", 1, 6);
-      expect((await renderInfo(page)).playground.activeKind).toBe("slide");
-      await expect(html).toHaveAttribute("data-playground", "open");
-      const slideState = await page.evaluate(() => {
-        const layer = document.querySelector<HTMLElement>(".exit-markers");
-        return layer === null
-          ? null
-          : { hidden: layer.hidden, display: getComputedStyle(layer).display };
-      });
-      expect(slideState).toEqual({ hidden: false, display: "none" });
-      await step(page, 60);
-      expect((await renderInfo(page)).playground.activeKind).toBeNull();
-      await expect(html).not.toHaveAttribute("data-playground", "open");
-      await expect(exitLayer).toBeVisible();
-
-      // Swing at (535, 472): data-playground="open" hides .exit-markers; dismount + return shows.
       await walkTo(page, 535, 472);
       expect((await renderInfo(page)).prompt.label).toBe("SWING");
       await tapKey(page, "z", 1, 4);
       expect((await renderInfo(page)).playground.activeKind).toBe("swing");
       await expect(html).toHaveAttribute("data-playground", "open");
-      const displayOnSwing = await page.evaluate(() => {
-        const layer = document.querySelector<HTMLElement>(".exit-markers");
-        return layer === null ? null : getComputedStyle(layer).display;
-      });
-      expect(displayOnSwing).toBe("none");
+      await expect(page.locator(".exit-markers")).toHaveCount(0);
 
       await tapKey(page, "x", 1, 4);
       expect((await renderInfo(page)).playground.activeKind).toBeNull();
       await expect(html).not.toHaveAttribute("data-playground", "open");
-      await walkTo(page, 620, 660);
-      await expect(exitLayer).toBeVisible();
 
       await page.evaluate(() => window.__cloverhollow?.save.clear());
       expect(pageErrors).toEqual([]);

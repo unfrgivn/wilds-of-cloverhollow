@@ -40,15 +40,11 @@ export type FullscreenMapOverlay = {
 
 const LANDMARKS_AUTO_ZOOM = 1.15;
 
-export function createFullscreenMapOverlay(
-  options?: FullscreenMapOptions,
-): FullscreenMapOverlay {
+export function createFullscreenMapOverlay(options?: FullscreenMapOptions): FullscreenMapOverlay {
   const overlay = element("div", "map-fs-overlay");
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Fullscreen Valley Map");
-  overlay.setAttribute("tabindex", "-1");
-  overlay.hidden = true;
+  overlay.setAttribute("tabindex", "-1"); overlay.hidden = true;
 
   const viewport = element("div", "map-fs-viewport");
   const world = element("div", "map-fs-world");

@@ -8,8 +8,7 @@ export { sanctuaryScores };
 const loftScore: Score = {
   bpm: 96, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "harp", gain: 0.44,
+    { voice: "harp", gain: 0.44,
       notes: [
         ...arp(0, [48, 55, 60, 64, 67, 64, 60, 55], 2, 2.6, 0.46), // Cmaj7
         ...arp(16, [45, 52, 57, 60, 64, 60, 57, 52], 2, 2.6, 0.46), // Am7
@@ -29,8 +28,7 @@ const loftScore: Score = {
         ...arp(240, [48, 55, 60, 64, 67, 71, 67, 64], 2, 3.0, 0.48), // Cmaj7
       ],
     },
-    {
-      voice: "piano", gain: 0.62,
+    { voice: "piano", gain: 0.62,
       notes: [
         // Section A: paper plane folding at the skylight desk (bars 0-3)
         ...phrase(0, [
@@ -62,8 +60,7 @@ const loftScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "celesta", gain: 0.4,
+    { voice: "celesta", gain: 0.4,
       notes: [
         ...arp(10, [84, 79, 76], 2, 2.4, 0.42),
         ...arp(26, [81, 76, 72], 2, 2.4, 0.42),
@@ -83,8 +80,7 @@ const loftScore: Score = {
         ...arp(248, [79, 84, 88], 2, 3.2, 0.46),
       ],
     },
-    {
-      voice: "pad", gain: 0.26,
+    { voice: "pad", gain: 0.26,
       notes: padBars([
         [60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 64],
         [60, 64, 67, 71], [55, 59, 62, 64], [53, 57, 60, 62], [55, 60, 62, 67],

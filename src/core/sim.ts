@@ -67,21 +67,23 @@ function stepTick(
   world: World, state: State, input: ActionFrame, gentleTiming: boolean,
   textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
 ): { state: State; events: Event[] } {
-  if (state.finale === "credits") return {
-    state: {
-      ...state, tick: state.tick + 1, previousInput: { ...input },
-      motion: { ...state.motion, moving: false }, party: restingParty(state.party),
-    },
-    events: [],
-  };
+  if (state.finale === "credits") {
+    return {
+      state: { ...state, tick: state.tick + 1, previousInput: { ...input },
+        motion: { ...state.motion, moving: false }, party: restingParty(state.party) },
+      events: [],
+    };
+  }
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
-  if (state.battle !== null) return {
-    state: stepBattle(
-      world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
-    ),
-    events: [],
-  };
+  if (state.battle !== null) {
+    return {
+      state: stepBattle(
+        world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
+      ),
+      events: [],
+    };
+  }
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
@@ -109,11 +111,9 @@ function stepTick(
   const fluteEdge = input.flute === true && state.previousInput.flute !== true;
   const lassoEdge = input.lasso === true && state.previousInput.lasso !== true;
   if (state.journalOpen) return {
-    state: {
-      ...state, tick: state.tick + 1, journalOpen: cancelEdge || menuEdge ? false : true,
+    state: { ...state, tick: state.tick + 1, journalOpen: !(cancelEdge || menuEdge),
       previousInput: { ...input }, party: restingParty(state.party),
-      motion: { ...state.motion, moving: false },
-    },
+      motion: { ...state.motion, moving: false } },
     events: [],
   };
   if (state.playground?.active !== undefined && state.transition === null) {
@@ -325,29 +325,16 @@ function stepTick(
       ? stepParty(world, solid, baseState, player, displacement > 0.0001)
       : haltedParty(baseState.party);
   const nextState: State = {
-      ...baseState,
-      tick: baseState.tick + 1,
-      player,
-      facing,
-      previousInput: { ...input },
-      motion: {
-        distance: baseState.motion.distance + displacement,
-        moving: trigger === undefined && displacement > 0.0001,
-      },
-      transition:
-        door === undefined
-          ? null
-          : { target: door.target, phase: "out", elapsed: 0 },
-      ink: knock === undefined ? baseState.ink : knock.result.ink,
-      dialogue:
-        knock === undefined
-          ? baseState.dialogue
-          : dialogueState(knock.knot, knock.result),
-      party,
-      wild: moved.wild,
-      rng: moved.rng,
-      backLink,
-    };
+    ...baseState, tick: baseState.tick + 1, player, facing, previousInput: { ...input },
+    motion: {
+      distance: baseState.motion.distance + displacement,
+      moving: trigger === undefined && displacement > 0.0001,
+    },
+    transition: door === undefined ? null : { target: door.target, phase: "out", elapsed: 0 },
+    ink: knock === undefined ? baseState.ink : knock.result.ink,
+    dialogue: knock === undefined ? baseState.dialogue : dialogueState(knock.knot, knock.result),
+    party, wild: moved.wild, rng: moved.rng, backLink,
+  };
   const afterPuzzles =
     trigger === undefined && (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
       ? stepPuzzles(

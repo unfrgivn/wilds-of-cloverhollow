@@ -25,25 +25,14 @@ export {
 };
 
 export type NpcLifeEntry = {
-  id: string;
-  x: number;
-  y: number;
-  facing: Direction;
-  moving: boolean;
-  attention: NpcAttention;
-  personality: NpcPersonality;
-  adult: boolean;
-  emote: NpcEmoteKind | null;
-  attentionStrength: number;
-  focusTarget: Point | null;
+  id: string; x: number; y: number; facing: Direction; moving: boolean; attention: NpcAttention;
+  personality: NpcPersonality; adult: boolean; emote: NpcEmoteKind | null;
+  attentionStrength: number; focusTarget: Point | null;
 };
 
 export type NpcLifeSnapshot = {
-  situation: NpcWorldSituation;
-  npcs: NpcLifeEntry[];
-  party: PartyLifeEntry[];
-  chatter: NpcChatterBubble | null;
-  activeToolEventId: string | null;
+  situation: NpcWorldSituation; npcs: NpcLifeEntry[]; party: PartyLifeEntry[];
+  chatter: NpcChatterBubble | null; activeToolEventId: string | null;
 };
 
 const IDLE_LOOK_GRACE_TICKS = 60;

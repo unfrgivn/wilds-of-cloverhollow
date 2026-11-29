@@ -107,10 +107,8 @@ export function buildSavesTab(deps: {
   const saveSlotButton = qaBtn("qa-action qa-slot-save", "Save Slot", () => { void submitSlot(); });
   saveSlotButton.dataset.qaSlotSave = "";
   slotInput.addEventListener("keydown", (event) => {
-    if (event.code === "Enter") {
-      event.preventDefault();
-      void submitSlot();
-    }
+    if (!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      event.code === "Enter") { event.preventDefault(); void submitSlot(); }
   });
   const exportButton = qaBtn("qa-action qa-slot-export", "Export Save", () => {
     void deps.executeCommand("export");

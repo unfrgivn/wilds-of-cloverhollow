@@ -48,10 +48,8 @@ export type RenderOptions = {
 export class GameView {
   readonly root = new Container();
   readonly ready: Promise<void>;
-  private readonly vfx: VfxTextures;
-  private readonly atmosphere: BiomeAtmosphere;
-  private readonly restoration: AreaRestorationRenderer;
-  private readonly puzzles: PuzzleRenderer;
+  private readonly vfx: VfxTextures; private readonly atmosphere: BiomeAtmosphere;
+  private readonly restoration: AreaRestorationRenderer; private readonly puzzles: PuzzleRenderer;
   private readonly playground: PlaygroundRenderer;
   private readonly effects: OverworldEffectsController;
   private readonly entities: OverworldEntityLayer;
@@ -63,16 +61,12 @@ export class GameView {
   private navField: NavField | null = null; private navSnapshot: NavPathSnapshot | null = null;
   private readonly frame = new ViewBackdropFrame();
   private readonly viewport = new Container(); private readonly scene = new Container();
-  private readonly shadowLayer = new Container();
-  private readonly paperGrain: PaperGrainOverlay;
+  private readonly shadowLayer = new Container(); private readonly paperGrain: PaperGrainOverlay;
   private photoMode = false; private previewDialogueTags: string[] | null = null;
-  private readonly lantern: LanternGlowLayer;
-  private readonly titleLife: TitleLifeRenderer;
-  private readonly emissiveLayer = new Container();
-  private readonly depth = new Container();
-  private readonly ambientLayer = new Container();
+  private readonly lantern: LanternGlowLayer; private readonly titleLife: TitleLifeRenderer;
+  private readonly emissiveLayer = new Container(); private readonly depth = new Container();
+  private readonly ambientLayer = new Container(); private readonly label: Text | undefined;
   private readonly battleView: BattleViewController;
-  private readonly label: Text | undefined;
   private areaView: AreaView | undefined; private viewWidth = 960; private viewHeight = 720;
   private readonly cameraDirector = new CameraDirector();
   private readonly assets: AreaAssetManager;

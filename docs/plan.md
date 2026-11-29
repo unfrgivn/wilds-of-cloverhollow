@@ -15819,5 +15819,17 @@ Sound follow-ups from Milestone 37:
   GATES PASSED`), Chromium & WebKit Battle/Cut-In/Streak e2e, and 99/99 Chromium
   `ui-gallery` tests.
 
+## Milestone 456: 100% Whole-Repo `keydown` Editable-Form (`input, textarea, select`), OS-Modifier & Repeat-Safety Closure (`audio.ts`, `journal-nav.ts`, `credits.ts`, `input-shortcuts.ts`, `qa-console-ui.ts`) + Final 15 Tiny Trims Enforcing a Historic 100% Global `<= 405`-Line `src/` Architecture Gate Across All 552 Non-`types.ts` Modules (Track E19EO) **Status:** ✅ Completed (2026-11-29)
+- **100% Whole-Repo `keydown` Editable-Form (`input, textarea, select`), OS-Modifier & Repeat Closure:**
+  - `src/platform/audio.ts` (`409 -> 403 <= 404` lines): adds `!event.shiftKey` to the global `KeyM` mute guard and upgrades `event.target.closest("input, textarea")` to `event.target.closest("input, textarea, select")` so pressing `M` inside a `<select>` or `Shift+M` never unexpectedly mutes the game.
+  - `src/ui/journal-nav.ts` (`275` lines): upgrades `event.target.closest("input, textarea")` to `event.target.closest("input, textarea, select")`.
+  - `src/ui/credits.ts` (`324 < 330` lines): upgrades `event.target.closest("input, textarea")` to `event.target.closest("input, textarea, select")`.
+  - `src/shell/input-shortcuts.ts` (`337` lines): inside `handleQaKeydown`, upgrades `matchesClosest(event.target, "input, textarea")` to `matchesClosest(event.target, "input, textarea, select")` and guards `(event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape"`.
+  - `src/dev/qa-console-ui.ts` (`217 < 220` lines): guards `slotInput` `Enter` keydown with `!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey` so held `Enter` never fires 30 saves/sec.
+- **Final 15 Tiny Formatting Trims Enforcing Historic 100% Global `<= 405`-Line `src/` Architecture Gate (All 552 Non-`types.ts` Modules, Including `src/main.ts`!):**
+  - `src/render/npc-life.ts` (`410 -> 388`), `src/core/sim.ts` (`410 -> 397`), `src/ui/journal-field-note-data.ts` (`409 -> 396`), `src/render/view.ts` (`409 -> 403`), `src/platform/audio.ts` (`409 -> 403`), `src/ui/battle-foes.ts` (`408 -> 403`), `src/core/npc-context.ts` (`408 -> 397`), `src/ui/map-fullscreen.ts` (`407 -> 403`), `src/main.ts` (`407 -> 402`), `src/core/journal-progress.ts` (`407 -> 386`), `src/ui/journal.ts` (`406 -> 404`), `src/render/ground-reactivity-math.ts` (`406 -> 401`), `src/platform/scores-expansion.ts` (`406 -> 402`), `src/core/story-chronicle-specs.ts` (`406 -> 389`), and `src/core/bestiary.ts` (`406 -> 376`) — zero behavioral, visual, audio, save, or replay-hash changes.
+- Evidence: `tests/unit/milestone-456.test.ts` (whole-repo `input, textarea, select` editable-form gate, whole-repo 28/28 `addEventListener("keydown")` OS-modifier & repeat-safety gate, live `handleQaKeydown` `<select>` + OS-modifier test, and historic 100% global `<= 405`-line `src/` gate across all 552 non-`types.ts` modules).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-456`, `455`, `454`, `450`, `434`, `364`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `88` CSS files guarded), and Chromium & WebKit e2e (`milestone-455`, `453`, `420`, `soundtrack`, `qa`, `plaza`, `battle-scene`, `0` snapshot diffs).
+
 
 

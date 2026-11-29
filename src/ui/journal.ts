@@ -29,8 +29,7 @@ export {
 } from "./journal-options";
 
 export type JournalPage = "notes" | "map" | "options";
-export type JournalSticker = JournalShelfSticker;
-export type JournalPrize = JournalSticker;
+export type JournalSticker = JournalShelfSticker; export type JournalPrize = JournalSticker;
 export type JournalFishEntry = JournalFieldNoteFish;
 export type { JournalMemberVitalsView, JournalVitalsView };
 
@@ -79,8 +78,7 @@ function supply(kind: keyof typeof supplyMarkup, label: string): {
     : element("span", pill);
   setAttribute(root, "data-supply", kind);
   const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("viewBox", "0 0 20 20");
-  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", "0 0 20 20"); svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = supplyMarkup[kind];
   const count = element("span", `${pill}-count`);
   root.append(svg, `${label} `, count);

@@ -16,9 +16,7 @@ export type BattleFoePlateItem = {
   soothed: boolean; targeted: boolean; intent: BattleIntentItem | null;
 };
 
-function clamp01(value: number): number {
-  return Math.min(1, Math.max(0, value));
-}
+function clamp01(value: number): number { return Math.min(1, Math.max(0, value)); }
 
 function atlasKey(image: AtlasImage | null): string {
   if (image === null) return "";
@@ -26,10 +24,7 @@ function atlasKey(image: AtlasImage | null): string {
 }
 
 type IntentBadgeSlot = {
-  root: HTMLDivElement;
-  art: HTMLSpanElement;
-  label: HTMLSpanElement;
-  artKey: string;
+  root: HTMLDivElement; art: HTMLSpanElement; label: HTMLSpanElement; artKey: string;
 };
 
 function makeIntentSticker(extraClass = ""): IntentBadgeSlot {

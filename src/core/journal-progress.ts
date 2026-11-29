@@ -4,47 +4,26 @@ import { treatMagicValue, treatStaminaValue } from "./vitals";
 
 export type LandProgress = { owned: number; total: number };
 export type CarriedTreat = {
-  id: string;
-  name: string;
-  count: number;
-  energy: number;
-  stamina: number;
-  magic: number;
+  id: string; name: string; count: number; energy: number; stamina: number; magic: number;
 };
 export type KeepsakeId =
   | "star-crystal" | "star-pin" | "star-geode" | "moon-feather" | "taco-badge"
   | "clover-wreath" | "sea-compass" | "alpine-clover" | "star-whistle" | "loft-sketch"
   | "aurora-rubbing" | "shell-shard" | "festival-ribbon";
 export type JournalKeepsake = {
-  id: KeepsakeId;
-  name: string;
-  source: string;
-  displaySpot: string;
-  memory: string;
-  owned: boolean;
+  id: KeepsakeId; name: string; source: string; displaySpot: string;
+  memory: string; owned: boolean;
 };
 export type JournalFish = {
-  id: string;
-  name: string;
-  frame: string;
-  owned: boolean;
-  rare: boolean;
-  coins: number;
-  snacks: number;
-  blurb: string;
+  id: string; name: string; frame: string; owned: boolean; rare: boolean;
+  coins: number; snacks: number; blurb: string;
 };
 export type JournalProgress = {
-  stickers: LandProgress;
-  prizes: LandProgress;
-  fish: LandProgress;
-  keepsakes: LandProgress;
-  gems: LandProgress;
+  stickers: LandProgress; prizes: LandProgress; fish: LandProgress;
+  keepsakes: LandProgress; gems: LandProgress;
 };
 export type ValleyCompletion = {
-  owned: number;
-  total: number;
-  percent: number;
-  complete: boolean;
+  owned: number; total: number; percent: number; complete: boolean;
 };
 
 export const STAR_GEM_VARIABLES = [

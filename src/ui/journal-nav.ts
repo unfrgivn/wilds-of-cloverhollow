@@ -184,7 +184,7 @@ export function createJournalNavController(host: JournalNavHost): {
     if (host.book.hidden) return;
     if (
       event.target instanceof HTMLElement &&
-      event.target.closest("input, textarea") !== null
+      event.target.closest("input, textarea, select") !== null
     ) return;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return;
     if (event.repeat && isModalDismissKey(event)) {

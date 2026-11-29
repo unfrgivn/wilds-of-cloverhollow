@@ -244,8 +244,9 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
   const handleQaKeydown = (event: ShortcutKeyEvent): void => {
     const qa = deps.qa;
     if (qa === undefined) return;
+    if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
     if (event.code === "KeyQ") {
-      if (matchesClosest(event.target, "input, textarea") || qa.isConsoleOpen()) return;
+      if (matchesClosest(event.target, "input, textarea, select") || qa.isConsoleOpen()) return;
       event.preventDefault();
       if (event.repeat) return;
       qa.openMenu(); cancelQHold();

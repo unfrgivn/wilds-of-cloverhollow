@@ -1,17 +1,13 @@
 import "./journal-world-atlas.css";
 import { element, setAttribute, setText } from "./dom";
-import {
-  applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex,
-} from "./journal-nav";
+import { applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import {
   atlasRenderSignature, buildAtlasAreaCard, buildAtlasAreaSpotlight, makeAtlasButton,
   makeAtlasCompassSvg, WORLD_ATLAS_COMPASS_MARKUP,
 } from "./journal-world-atlas-detail";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { JukeboxTrack } from "../core/music";
-import type {
-  WorldAtlasEntry, WorldAtlasLandGroup, WorldAtlasSummary,
-} from "../core/world-atlas";
+import type { WorldAtlasEntry, WorldAtlasLandGroup, WorldAtlasSummary } from "../core/world-atlas";
 
 export { WORLD_ATLAS_COMPASS_MARKUP };
 
@@ -180,7 +176,7 @@ export function createJournalWorldAtlas(
         onBack: closeSpotlight, onStep: stepSpotlight, onPlayTrack: play,
       }, playingTrack));
       footer.classList.toggle("is-complete", false);
-      setText(footer, "←/→ or [/] Browse · Home/End Jump · H Here · Esc Back to Atlas");
+      setText(footer, "←/→ or [/] Browse · Home/End Jump · L Listen · H Here · Esc Back to Atlas");
       return;
     }
 
@@ -259,8 +255,14 @@ export function createJournalWorldAtlas(
     const active = document.activeElement; const bDelta = bracketDelta(event);
     if (spotlightId !== null) {
       if (isModalDismissKey(event)) { stop(); closeSpotlight(); return true; }
-      if ((key === "Enter" || key === " ") && active instanceof HTMLButtonElement &&
-        card.contains(active)) { stop(); active.click(); return true; }
+      if (!event.repeat && (key === "Enter" || key === " ") &&
+        active instanceof HTMLButtonElement && card.contains(active)) {
+        stop(); active.click(); return true;
+      }
+      if (!event.repeat && noMod && (key === "l" || key === "L")) {
+        const btn = spotSlot.querySelector<HTMLButtonElement>(".journal-atlas-spot-play");
+        if (btn !== null && !btn.disabled && !btn.hidden) { stop(); btn.click(); return true; }
+      }
       const stepD = noMod && key === "ArrowLeft" ? -1 : noMod && key === "ArrowRight" ? 1 : bDelta;
       if (stepD !== null) { stop(); stepSpotlight(stepD); return true; }
       if (noMod && (key === "Home" || key === "End")) {

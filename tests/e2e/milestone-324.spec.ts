@@ -120,7 +120,7 @@ test.describe("Milestone 322: Final 4 Journal Curator Medallions & Almanac Battl
       await almanac.locator('.journal-weather-option[data-weather-mode="sunshower"]').click();
       await expect(almanac.locator(".journal-weather-pill")).toHaveText("Rainbow Sunshower");
       const effectRows = almanac.locator(".journal-weather-effect-row");
-      await expect(effectRows).toHaveCount(4);
+      await expect(effectRows).toHaveCount(5);
       await expect(effectRows.nth(3).locator(".journal-weather-effect-key")).toHaveText(
         "Battle Calm",
       );

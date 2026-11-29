@@ -14846,5 +14846,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-410.test.ts` and `tests/e2e/milestone-410.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`22` files / `99` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `162.67 kB`, max app chunk `render-engine` `395.67 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `71` CSS files guarded), 6/6 Chromium & WebKit (`milestone-410`, `408`, `375`), and 2/2 Chromium (`battle-scene`, `0` snapshot diffs).
 
+## Milestone 411: Overworld Level-Up Golden Watercolor Burst VFX (`"level-up"`) & Ranger Fern's Valley Sky Almanac Live `Party Play` Forecast Row + Desktop `1`–`6` Keycaps **Status:** ✅ Completed (2026-11-29)
+- Completes Cloverhollow's overworld milestone VFX suite so Fae & her party
+  bloom in golden concentric rings, spiraling rainbow sparkles, and celebratory
+  hearts whenever anyone levels up (reusing the 32-sprite `overworld:heal-burst`
+  pool with zero extra Pixi containers or idle draw calls), while upgrading
+  Ranger Fern's Valley Sky Almanac with a 5th live **`Party Play`** forecast row
+  documenting Maddie/Sue/Jordan's outdoor weather play plus crisp desktop `1`–`6`
+  keycaps (hidden under touch) — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/ui/journal.css`, or `content/` edits, zero save-version
+  bumps, zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Overworld Level-Up Burst VFX (`src/render/overworld-heal-vfx.ts` `264 < 265`,
+  `src/shell/tick-effects.ts` `192 < 210`):
+  - Added `HealBurstKind` `| "level-up"` (max `27 <= 32` sprites across 1–4
+    party anchors, strict `rotation: 0` static Reduced-Motion parity) and
+    optional `events` parameter on `overworldCelebrationBurstForTick` prioritizing
+    `"level-up"` over simultaneous first-calm ribbon bursts.
+- Valley Sky Almanac `Party Play` & Zero-Cycle Split (`src/ui/journal-weather-art.ts`
+  `109 < 125`, `src/ui/journal-weather.ts` `182 < 260`, `src/ui/journal-weather.css`
+  `438`):
+  - Exported pure `weatherCompanionPlayNote(mode)` across all 6 skies, mounted
+    `1`–`6` desktop keycaps (hidden under `:root[data-touch="on"]`) and 5th
+    `Party Play` row with `noVerticalScroll: true` & `noHorizontalOverflow: true`
+    across `1280×720` and `874×402`, preserving reference-identical `===`
+    exports and 100% zero-sticky-hover / `#6b9e56` `:focus-visible` / ARIA 1.2 /
+    dual Reduced Motion parity.
+- Evidence: `tests/unit/milestone-411.test.ts`,
+  `tests/e2e/milestone-411.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `tests/e2e/milestone-324.spec.ts` (`toHaveCount(5)`), and review captures
+  `art/review/m409-sky-almanac-partyplay-1280.jpg`,
+  `m409-sky-almanac-partyplay-874.jpg`, and `m409-levelup-burst-vfx-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**488/488 unit files / 3,022 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `162.74 kB`, max
+  non-vendor `396.43 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 12/12 Chromium & WebKit Sky
+  Almanac / Level-Up e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

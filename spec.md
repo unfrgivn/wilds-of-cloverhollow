@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 410 + Phase D Complete: Cast Yearbook & Strategy Bestiary Home/End First/Last Roster Jump Parity & Repeat-Safe Enter/Space + Pure Zero-Cycle battle-theater-snack.ts Headroom Split, Valley Chronicle Tab 5 Puzzles Vertical Keyboard Flow & F/Shift+F Quick Filter Cycling + puzzles-flute/micro-delights-beach Splits, Cast Yearbook Live Expression-Prosody Voice Audition & Musical Voice Timbre Profiles, 100% 10-of-10 Journal 2D Grid Euclidean-Modulo ArrowUp Closure & Historic 100% Global <=450-Line src/ Gate, Party Skill Book Live Character Status Sheet & XP-to-Next-Level Progress Bar, World Explorer Atlas 2D Grid Keyboard Navigation, Valley Chronicle Multi-Step ROUTE Breadcrumb Trail & 37-Puzzle Tool/Status Filter Bar, World Explorer Atlas Area Spotlight L Live OST Preview, 400+ Milestone Ship Certification, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 411 + Phase D + PR #80 Complete: Overworld Level-Up Golden Watercolor Burst VFX & Ranger Fern's Valley Sky Almanac Live Party Play Forecast Row + Desktop 1–6 Keycaps, Cast Yearbook & Strategy Bestiary Home/End Jump + battle-theater-snack Split, 4-Act Mandatory Expansion Dungeon Main-Story Gates, Valley Chronicle Puzzle Filter Vertical Flow & F/Shift+F Cycling, Cast Yearbook Live Voice Audition, 100% Global <=450-Line src/ Gate, Party Skill Book Character Status Sheet & XP Bar, World Explorer Atlas Interactive Spotlight & 2D Grid Nav, Valley Chronicle ROUTE Breadcrumbs & 37-Puzzle Filter Bar, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 3-Slot Save Bookmarks Live Valley Mastery Bar, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2178,9 +2178,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   Spatial Tool Puzzles solves), and `"gem-found"` blooms on Fae (starlight
   `softGlow` + expanding gold `energyRing` + 6 golden/cyan starlight `sparkle`s
   + 2 pastel `heart`s whenever any of Grandpa Barnaby's 7 Star Gems flips true,
-  both detected via pure `overworldCelebrationBurstForTick` in
-  `src/shell/tick-effects.ts` during live overworld ticks with area-change and
-  battle-transition guards),
+  and in Milestone 409 extended with `"level-up"` framing Fae (`9` sprites:
+  sunlit-gold `softGlow` + dual rising concentric sunlit-gold `energyRing`s
+  `[0xffe878, 0xffc668]` + 4 spiraling celebratory pastel-gold/rose/mint/aqua
+  `sparkle`s + 2 triumphant `heart`s) and up to 3 party companions (`6` sprites
+  each -> max `27 <= 32` sprites, palette
+  `[0xffe878, 0xffc668, 0xffa8c8, 0x9be8be, 0x9fd8ff]`), all detected via pure
+  `overworldCelebrationBurstForTick(world, previous, next, events)` in
+  `src/shell/tick-effects.ts` during live overworld ticks — returning
+  `"level-up"` whenever `next.battle === null` and `events` includes a
+  `"level-up"` event (running after `ribbonSync.observe` so battle-exit
+  level-ups are never overwritten by simultaneous first-calm ribbons, while
+  preserving area-change and battle-transition guards for Star Gems and
+  spatial puzzles)),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
@@ -8193,9 +8203,11 @@ trunks keep its two exits.
   party-wide `"ribbon-earned"` overworld watercolor celebration burst
   (`src/render/overworld-heal-vfx.ts`).
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
-  §13): storybook weather picker modal (`src/ui/journal-weather.ts` +
-  `src/ui/journal-weather.css`, composed into `createJournalFieldOverlays` in
-  `src/ui/journal-field-note.ts` with a compact `.journal-weather-btn`
+  §13; upgraded in Milestones 322, 326 & 409): storybook weather picker modal
+  (`src/ui/journal-weather.ts` + pure zero-cycle `src/ui/journal-weather-art.ts`
+  + `src/ui/journal-weather.css`, routed cleanly into `ui-journal-modals` with
+  reference-identical `===` re-exports, composed into `createJournalFieldOverlays`
+  in `src/ui/journal-field-note.ts` with a compact `.journal-weather-btn`
   (`"☀ Sky Almanac"`) beside `.journal-ribbons-btn` in the `FIELD TREASURES`
   modal header, zero `ui-gallery` or Journal baseline diffs). Displays
   hand-inked `#47321f` inline SVG weather emblems (zero `<text>` nodes), a
@@ -8205,11 +8217,16 @@ trunks keep its two exits.
   `src/ui/journal-curator-medallions.css`, preloaded on open, Milestone 322), 6
   tactile `>= 44 px` mode selector buttons (`Clear Skies`, `Auto Cycle`,
   `Rainbow Sunshower`, `Blossom Breeze`, `Snow Flurry`, `Twilight Fireflies`)
-  with `aria-pressed` and WCAG `:focus-visible`, a live `aria-live="polite"`
-  `aria-atomic="true"` Sky Effects Card (Fish Forecast, Garden Dew, Valley Mood,
-  and live Track E22 **Battle Calm** resonance forecast derived directly from
-  `battleWeatherResonance` via exported `weatherBattleForecastNote(mode)`,
-  Milestone 322), full 2D keyboard
+  with subtle `aria-hidden="true"` desktop `1`–`6` keycaps
+  (`.journal-weather-key`, hidden cleanly under `:root[data-touch="on"]`,
+  Milestone 409), `aria-pressed`, and WCAG `:focus-visible`, a live
+  `aria-live="polite"` `aria-atomic="true"` Sky Effects Card (5 rows: Fish
+  Forecast, Garden Dew, Valley Mood, live Track E22 **Battle Calm** resonance
+  forecast derived directly from `battleWeatherResonance` via exported
+  `weatherBattleForecastNote(mode)` in Milestone 322, and live **Party Play**
+  companion sky-play forecast via exported `weatherCompanionPlayNote(mode)` in
+  Milestone 409 explaining Maddie, Sue & Jordan's outdoor reactions across all
+  6 sky modes), full 2D keyboard
   navigation across `.journal-weather-grid` while open (`ArrowRight`/`ArrowDown`
   forward with wrap, `ArrowLeft`/`ArrowUp` backward with wrap, `Home`/`End`
   first/last), instant sky-mode cycling & direct jumps via unmodified `[`/`]`

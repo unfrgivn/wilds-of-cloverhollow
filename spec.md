@@ -5645,21 +5645,36 @@ trunks keep its two exits.
   `src/ui/battle.ts` (Milestone 134, defaulting to `"keyboard"` so existing
   baselines stay unchanged). Beside ENERGY on desktop viewports (`>= 960 px`,
   hidden on compact phone screens `< 960 px`) sits `.battle-portraits`, a row
-  of 42 px circular die-cut party medallions (`src/ui/battle-portraits.ts`,
-  Milestone 90; upgraded to live 5-expression watercolor bust reactivity in
-  Milestone 283) for Fae and each active fighting party member (excluding flute
-  friends). `evaluateBattlePortraits` maps all 5 live party moods through pure
-  `battleMoodToExpression(mood)` (`cozy -> neutral`, `eager -> determined`,
-  `cheering -> happy`, `radiant -> happy`, `flustered -> worried`) into
-  `speakerPortrait(id, expression)` (`BattleHudViewParams.speakerPortrait` in
-  `src/shell/view-models.ts`, resolving `PORTRAITS_ATLAS` bust crops via
-  `speakerPortraitSource` + `cropPortraitFrame`) so Fae, Maddie, Sue, and
-  Jordan's medallions express focused `determined` faces on their active
-  turn/timing check, joyful `happy` faces on `"great"` hits / `Together!` /
-  victory, and `worried` faces on burst damage or low life, paired with mood
-  rings and zero-text inline SVG corner badges for `cozy`, `eager`, `cheering`,
-  `flustered`, and `radiant` (with reduced-motion guards). Like the feelings
-  cloud, `.battle-actions-left` steps aside
+  of compact RPG Party Status Cards (`src/ui/battle-meters.ts`,
+  `src/ui/battle-party-hud.css`, `src/ui/battle-portraits.ts`) for Fae and
+  each active fighting party member (excluding flute friends). Each
+  `.battle-portrait` card combines a 34 px circular die-cut watercolor bust
+  medallion (mapped through `evaluateBattlePortraits` and
+  `battleMoodToExpression(mood)` for `cozy`, `eager`, `cheering`, `flustered`,
+  and `radiant` moods plus zero-text inline SVG corner badges), bold character
+  name (`.battle-portrait-name`), compact `EN` pill (`.battle-portrait-stat.is-en`),
+  and visual `HP` / `MP` progress bars (`.battle-party-bar.is-hp` and
+  `.battle-party-bar.is-mp` with numeric `HP <cur>/<max>` and `MP <cur>/<max>`
+  readouts inside `.battle-portrait-vitals`). Pure
+  `classifyBattleHealthState(life, lifeMax)` sets `data-health-state` to
+  `"ok"` (clover green), `"caution"` (`<= 50%`, warm amber), `"danger"`
+  (`life <= 1 || life / lifeMax <= 0.35`, coral-red outline glow, pulsing
+  `"LOW!"` badge `.battle-portrait-alert`), or `"resting"` (`life <= 0`, muted
+  card tint and `"Resting"` pill), with reduced-motion guards under both
+  `@media (prefers-reduced-motion: reduce)` and `:root[data-reduced-motion="on"]`.
+  On the Pixi battle stage, `partyFormationSlots(width, height, scale, total)`
+  in `src/render/battle-layout.ts` spreads the fighting team vertically across
+  the battlefield: solo Fae (`total === 1`) remains at `(0.27*w, 0.59*h)`,
+  `2..4` members stand in a single staggered vertical column filling the
+  vertical band clear of the top HUD and bottom dialogue box, and `5+` members
+  automatically split into two staggered vertical columns (front
+  `ceil(total/2)`, back `floor(total/2)`) with a half-step vertical offset.
+  `BattleViewController` depth-sorts Fae and party sprites by baseline `y`
+  inside `partyLayer` (`sortableChildren = true`), dims resting sprites to
+  `alpha = 0.65`, and renders compact storybook on-stage HP/MP mini plaques
+  right beneath each character's feet via `BattlePartyVitalsBars`
+  (`src/render/battle-vitals-bars.ts`, hidden during `rest` and `reward`). Like
+  the feelings cloud, `.battle-actions-left` steps aside
   during active checks and burst results (`phase === "check"` or
   `"burstResult"`) so check overlays such as Lean's balance track stay
   completely clear on notched phones. The HUD hides during the reward.

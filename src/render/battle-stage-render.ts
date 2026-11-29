@@ -419,6 +419,7 @@ export class BattleStageRenderer {
       if (frame.defaultAnchor !== undefined) sprite.anchor.copyFrom(frame.defaultAnchor);
       sprite.scale.set(-actor.baseScale, actor.baseScale);
       sprite.position.set(actor.x, actor.y + actor.hopY);
+      sprite.zIndex = Math.round(actor.y);
       sprite.rotation = actor.rotation;
       sprite.alpha = actor.alpha;
       const shadow = this.partyShadows.get(actor.id);

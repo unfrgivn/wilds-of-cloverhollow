@@ -4,8 +4,9 @@ export type BattleLayout = {
   scale: number;
   critter: { x: number; baseline: number; height: number };
   fae: { x: number; baseline: number; height: number };
-  // Where each party member stands (CSS px; y is the baseline): spaced out
-  // behind Fae in party order, keeping pets at the end of the line.
+  // Where each party member stands (CSS px; y is the baseline): spread in a
+  // staggered vertical column (1..4 total) or two staggered vertical columns
+  // (5+ total), keeping pets at the end of the order.
   party: { x: number; y: number }[];
 };
 
@@ -77,10 +78,82 @@ export type BattleCheckGeometry =
   | { kind: "echo"; x: number; y: number; hintAt: Point }
   | BattleCheckGeometryV2;
 
-// Logical units between Fae and each fighting party member behind her.
-const partySpacing = 68;
 // Half the widest hint sticker, in CSS px, to keep hints on screen.
 const hintHalfWidth = 130;
+
+/**
+ * Pure CSS-pixel baseline slots for the player team (`total = 1 + partySize`):
+ * - `total === 1`: solo Fae at `(0.27 * width, 0.59 * height)`.
+ * - `total` in `2..4`: single staggered vertical column filling the battlefield
+ *   band while clearing the top HUD and bottom dialogue box.
+ * - `total > 4`: two vertical columns (front `ceil(total/2)`, back `floor(total/2)`)
+ *   with a half-step vertical stagger so back-column allies peek cleanly between
+ *   front-column allies and remain well inside the viewport.
+ */
+export function partyFormationSlots(
+  width: number,
+  height: number,
+  scale: number,
+  total: number,
+): Point[] {
+  const count = Math.max(0, Math.floor(total));
+  if (count === 0) return [];
+  if (count === 1) {
+    return [{ x: width * 0.27, y: height * 0.59 }];
+  }
+  const compact = height < 500;
+  const minX = 36 * scale;
+  if (count <= 4) {
+    const topY = height * (count === 2 ? (compact ? 0.44 : 0.48) : compact ? 0.43 : 0.46);
+    const bottomY = height * (count === 2 ? (compact ? 0.64 : 0.73) : compact ? 0.655 : 0.76);
+    const topXFrac = compact ? 0.33 : 0.3;
+    const bottomXFrac = count === 2 ? 0.21 : compact ? 0.19 : 0.16;
+    return Array.from({ length: count }, (_, index) => {
+      const t = index / (count - 1);
+      return {
+        x: Math.max(minX, width * (topXFrac - (topXFrac - bottomXFrac) * t)),
+        y: topY + (bottomY - topY) * t,
+      };
+    });
+  }
+  const frontCount = Math.ceil(count / 2);
+  const backCount = Math.floor(count / 2);
+  const topY = height * (compact ? 0.4 : 0.45);
+  const bottomY = height * (compact ? 0.635 : 0.76);
+  const spanY = bottomY - topY;
+  const equalCols = backCount === frontCount;
+  const rowStep = equalCols
+    ? spanY / Math.max(1, frontCount - 0.5)
+    : spanY / Math.max(1, frontCount - 1);
+
+  const slots: Point[] = [];
+  for (let i = 0; i < frontCount; i += 1) {
+    const t = frontCount <= 1 ? 0 : i / (frontCount - 1);
+    slots.push({
+      x: Math.max(minX, width * (0.3 - 0.05 * t)),
+      y: topY + i * rowStep,
+    });
+  }
+  for (let j = 0; j < backCount; j += 1) {
+    const t = backCount <= 1 ? 0.5 : j / (backCount - 1);
+    slots.push({
+      x: Math.max(minX, width * (0.17 - 0.05 * t)),
+      y: topY + (j + 0.5) * rowStep,
+    });
+  }
+  return slots;
+}
+
+function partyAnchorBaseline(layout: BattleLayout): number {
+  if (layout.party.length === 0) return layout.fae.baseline;
+  let minY = layout.fae.baseline;
+  let maxY = layout.fae.baseline;
+  for (const member of layout.party) {
+    if (member.y < minY) minY = member.y;
+    if (member.y > maxY) maxY = member.y;
+  }
+  return (minY + maxY) / 2;
+}
 
 export function battleLayout(
   width: number,
@@ -92,9 +165,11 @@ export function battleLayout(
   partySize: number,
 ): BattleLayout {
   const scale = Math.min(width / viewWidth, height / viewHeight);
+  const slots = partyFormationSlots(width, height, scale, 1 + Math.max(0, partySize));
+  const faeSlot = slots[0] ?? { x: width * 0.27, y: height * 0.59 };
   const fae = {
-    x: width * 0.27,
-    baseline: height * 0.59,
+    x: faeSlot.x,
+    baseline: faeSlot.y,
     height: faeHeight * scale,
   };
   return {
@@ -105,10 +180,7 @@ export function battleLayout(
       height: critterHeight * scale,
     },
     fae,
-    party: Array.from({ length: partySize }, (_, index) => ({
-      x: fae.x - (index + 1) * partySpacing * scale,
-      y: fae.baseline,
-    })),
+    party: slots.slice(1),
   };
 }
 
@@ -159,9 +231,10 @@ export function computeBattleCheckGeometryV2(
   width: number,
   height: number,
 ): BattleCheckGeometryV2 | null {
+  const anchorY = partyAnchorBaseline(layout);
   const hintAt = (x: number): Point => ({
     x: Math.min(width - hintHalfWidth, Math.max(hintHalfWidth, x)),
-    y: layout.fae.baseline + 0.18 * layout.fae.height,
+    y: Math.min(height - 32, anchorY + 0.18 * layout.fae.height),
   });
   if (check.kind === "which-one") {
     const x = width * 0.5;
@@ -229,6 +302,7 @@ export function computeBattleCheckGeometry(
     return computeBattleCheckGeometryV2(check, layout, width, height);
   }
   const fae = layout.fae;
+  const anchorY = partyAnchorBaseline(layout);
   const faeCentre = { x: fae.x, y: fae.baseline - fae.height / 2 };
   const foes = view?.foes ?? [];
   const targetFoeLayout = foes.length > 1
@@ -238,7 +312,7 @@ export function computeBattleCheckGeometry(
   const critterCentre = { x: critter.x, y: critter.baseline - critter.height / 2 };
   const hintAt = (x: number): Point => ({
     x: Math.min(width - hintHalfWidth, Math.max(hintHalfWidth, x)),
-    y: fae.baseline + 0.18 * fae.height,
+    y: Math.min(height - 32, anchorY + 0.18 * fae.height),
   });
   if (check.kind === "ring") {
     return check.side === "fae"
@@ -253,12 +327,13 @@ export function computeBattleCheckGeometry(
   if (check.kind === "catch") {
     const entry = world.critters[state.battle?.critterId ?? ""];
     const figure = entry?.figureHeight ?? 1;
+    const catchBase = Math.max(fae.baseline, 1.15 * fae.height + 24);
     return {
       kind: "catch",
       lanes: [
-        fae.baseline - 1.05 * fae.height,
-        fae.baseline - 0.55 * fae.height,
-        fae.baseline - 0.1 * fae.height,
+        catchBase - 1.05 * fae.height,
+        catchBase - 0.55 * fae.height,
+        catchBase - 0.1 * fae.height,
       ],
       fromX: critter.x - 0.35 * critter.height,
       catcherX: fae.x + 0.7 * fae.height,
@@ -272,13 +347,13 @@ export function computeBattleCheckGeometry(
       kind: "lean",
       track: {
         x: fae.x,
-        y: Math.max(130, fae.baseline - 1.45 * fae.height),
+        y: Math.max(130, anchorY - 1.45 * fae.height),
         width: 1.6 * fae.height,
         height: Math.max(12, 0.12 * fae.height),
       },
       wind: {
         x: fae.x + fae.height,
-        rows: [1.05, 0.8, 0.55, 0.3].map((share) => fae.baseline - share * fae.height),
+        rows: [1.05, 0.8, 0.55, 0.3].map((share) => anchorY - share * fae.height),
         length: Math.max(56, 0.6 * fae.height),
       },
       hintAt: hintAt((fae.x + critter.x) / 2),
@@ -288,7 +363,7 @@ export function computeBattleCheckGeometry(
     const trackWidth = Math.max(128, Math.min(200, 1.65 * fae.height));
     const trackHeight = Math.max(14, Math.min(20, 0.13 * fae.height));
     const x = Math.max(trackWidth / 2 + 24, fae.x);
-    const y = Math.max(158, fae.baseline - 1.52 * fae.height);
+    const y = Math.max(158, anchorY - 1.52 * fae.height);
     return {
       kind: "peekaboo",
       x,
@@ -325,7 +400,7 @@ export function computeBattleCheckGeometry(
   if (check.kind === "trace") {
     const size = Math.min(360, Math.max(180, height - 150), width * 0.42);
     const x = Math.max(88, Math.min(width - size - 250, (fae.x + critter.x) / 2 - size / 2));
-    const y = Math.max(88, Math.min(height - size - 92, fae.baseline - fae.height - size * 0.08));
+    const y = Math.max(88, Math.min(height - size - 92, anchorY - fae.height - size * 0.08));
     return {
       kind: "trace",
       rect: { x, y, width: size, height: size },
@@ -340,19 +415,19 @@ export function computeBattleCheckGeometry(
   if (check.kind === "chain") {
     return {
       kind: "chain",
-      from: { x: feet.x, y: feet.y - 1.6 * fae.height },
-      to: { x: feet.x, y: feet.y - 0.6 * fae.height },
+      from: { x: feet.x, y: Math.max(48, feet.y - 1.6 * fae.height) },
+      to: { x: feet.x, y: Math.max(76, feet.y - 0.6 * fae.height) },
       radius: 0.16 * fae.height,
       hintAt: hintAt(feet.x),
     };
   }
   const meterHeight = 1.1 * fae.height;
   const meterWidth = Math.max(22, 0.18 * fae.height);
-  const meterX = feet.x - 0.3 * fae.height - meterWidth;
+  const meterX = Math.max(16, feet.x - 0.3 * fae.height - meterWidth);
   return {
     kind: "charge",
     x: meterX,
-    y: feet.y - meterHeight,
+    y: Math.max(48, feet.y - meterHeight),
     width: meterWidth,
     height: meterHeight,
     hintAt: hintAt(meterX + meterWidth / 2),

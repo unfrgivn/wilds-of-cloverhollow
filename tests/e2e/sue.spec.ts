@@ -64,8 +64,8 @@ test.describe("Sue party member", () => {
     ]);
     const battleLayout = (await renderInfo(page)).battle.layout;
     expect(battleLayout?.party).toHaveLength(2);
-    expect(battleLayout?.party[0]?.y).toBe(battleLayout?.fae.baseline);
-    expect(battleLayout?.party[1]?.y).toBe(battleLayout?.fae.baseline);
+    expect(battleLayout?.party[0]?.y).toBeGreaterThan(battleLayout?.fae.baseline ?? 0);
+    expect(battleLayout?.party[1]?.y).toBeGreaterThan(battleLayout?.party[0]?.y ?? 0);
     expect(battleLayout?.party[0]?.x).toBeLessThan(battleLayout?.fae.x ?? 0);
     expect(battleLayout?.party[1]?.x).toBeLessThan(battleLayout?.party[0]?.x ?? 0);
     await expect(page).toHaveScreenshot("sue-battle-1280.png");

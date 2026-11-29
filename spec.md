@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 386 + Phase D Complete: 100% WCAG 2.1.1 Battle Check Button Activation Parity + battle-checks-v2-meta & battle-command-icons <=475-Line UI Gate, Dream Memory Shrine Live Boss Tactical Scout Strip, Heart Spotlight & Field Note Home/End Jump + party-facts/console-commands <=475-Line Core Gate, 12-of-12 Journal Modal Mastery, Ending Credits Gamepad D-Pad Corner Stamp Cycling, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 387 + Phase D Complete: Field Treasures Live "Valley Completion Passport" Mastery Bar (0%..100% Progress Bar, Fae Medallion & 6 Live Pillars), 100% WCAG 2.1.1 Battle Check Button Parity & <=475-Line UI Gate, Dream Memory Shrine Live Boss Tactical Scout Strip, Heart Spotlight & Field Note Home/End Jump, 12-of-12 Journal Modal Mastery, Ending Credits Gamepad D-Pad Corner Stamp Cycling, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8865,7 +8865,25 @@ trunks keep its two exits.
   (`.journal-treasures-head`) stays uncluttered on a single row with `"FIELD
   TREASURES"`, a live `.journal-treasures-hub-count` pill (`"11 Albums & Guides"` /
   `"N Albums & Guides"`, hidden when 0), and the isolated 44×44 `×` close button on
-  the right; directly below sits a dedicated warm cream-dotted **Collections Hub
+  the right; directly between `.journal-treasures-head` and the Collections Hub
+  Shelf sits Fae's live **Valley Completion Passport Mastery Bar**
+  (`<section class="journal-treasures-mastery" aria-label="Valley Mastery progress">`,
+  `evaluateTreasuresMastery` & `createTreasuresMasteryBar` in
+  `src/ui/journal-treasures-mastery.{ts,css}`, Milestone 386, routed into
+  `ui-journal-modals` with zero circular chunk warnings), featuring smiling Fae's
+  `26 px` (`22 px` phone) circular watercolor medallion (`.journal-mastery-fae`,
+  `portraits.webp`), bold uppercase `VALLEY MASTERY` label, emerald-to-gold
+  `role="progressbar"` meter (`.journal-mastery-track` / `.journal-mastery-fill`),
+  polite atomic percentage pill (`.journal-mastery-pct`, `${percent}%` shifting to
+  warm-gold `★ 100% VALLEY LEGEND!` when every active pillar is complete), and a
+  live `role="list"` breakdown row of `.journal-mastery-chip` (`role="listitem"`)
+  chips across `Stickers`, `Star Gems`, `Ribbons`, `Skills`, `Puzzles`, and
+  (post-finale when `encoreSummary.unlocked === true` only) `Encore` (cleanly hidden
+  on empty minimal fixtures, 0-churn signature cached, with 100%
+  `@media (hover: hover) and (pointer: fine)` zero-sticky-hover, `#6b9e56`
+  `:focus-visible`, dual Reduced Motion, compact `@media (max-height: 500px)` phone
+  fit, and `-webkit-touch-callout: none` parity); directly below sits a dedicated
+  warm cream-dotted **Collections Hub
   Shelf** (`<nav class="journal-treasures-shelf" role="toolbar" aria-label="Valley
   collections and guides">`, Milestone 317) grouping all 11 showcase album & guide
   launchers (`Quests`, `Skills`, `Cast`, `Hearts`, `Pins`, `Ribbons`, `Encore`,

@@ -139,9 +139,7 @@ export function stepInspectedItem(
 
 /** Jumps directly to the first or last owned entry on the same Journal shelf. */
 export function jumpInspectedItem(
-  view: JournalFieldNoteSource,
-  current: InspectedJournalItem,
-  edge: "first" | "last",
+  view: JournalFieldNoteSource, current: InspectedJournalItem, edge: "first" | "last",
 ): { next: InspectedJournalItem; index: number; total: number } | null {
   const ids = inspectableShelfIds(view, current.kind);
   if (ids.length < 2) return null;
@@ -150,12 +148,9 @@ export function jumpInspectedItem(
   const targetIndex = edge === "first" ? 0 : ids.length - 1;
   if (targetIndex === idx) return null;
   const nextId = ids[targetIndex];
-  if (nextId === undefined) return null;
-  return {
-    next: { kind: current.kind, id: nextId },
-    index: targetIndex,
-    total: ids.length,
-  };
+  return nextId === undefined
+    ? null
+    : { next: { kind: current.kind, id: nextId }, index: targetIndex, total: ids.length };
 }
 
 const CLAW_ORIGIN = "Claw Machine · Mr. Pip's Arcade";

@@ -78,7 +78,8 @@ describe("Milestone 317: Field Treasures Dedicated Storybook Collections Hub She
     expect(cardTs).toContain('shelf.setAttribute("aria-label", "Valley collections and guides");');
     expect(cardTs).toContain("titleWrap.append(title, hubCount);");
     expect(cardTs).toContain(
-      "card.append(head, shelf, stamps, blessings.root, keepsakesSec.section, catchSec.section);",
+      "head, masteryBar.root, shelf, stamps, blessings.root, " +
+        "keepsakesSec.section, catchSec.section,",
     );
     expect(cardTs).toContain("options?.onStep?.()");
 

@@ -2,6 +2,7 @@ import { element, setAttribute, setText } from "./dom";
 import { createTreasuresBlessingsStrip } from "./journal-blessings";
 import { treasuresSignature, type JournalFieldNoteSource } from "./journal-field-note-data";
 import { applyModalScrollKey, cycleIndex, isModalDismissKey } from "./journal-nav";
+import { createTreasuresMasteryBar } from "./journal-treasures-mastery";
 import "./journal-treasures-shelf.css";
 import { isKeepsakeId } from "../core/blessings";
 
@@ -61,9 +62,7 @@ export function isTreasuresDismissKey(
 }
 
 export function stepTreasuresShelfIndex(
-  current: number,
-  count: number,
-  key: "ArrowLeft" | "ArrowRight" | "Home" | "End",
+  current: number, count: number, key: "ArrowLeft" | "ArrowRight" | "Home" | "End",
 ): number {
   if (count <= 0) return -1;
   if (key === "Home") return 0;
@@ -80,18 +79,14 @@ function isLauncherReady(shelf: HTMLElement, btn: HTMLButtonElement): boolean {
 }
 
 const shelfLaunchers = (shelf: HTMLElement): HTMLButtonElement[] =>
-  [...shelf.querySelectorAll<HTMLButtonElement>("button")].filter((btn) =>
-    isLauncherReady(shelf, btn),
-  );
+  [...shelf.querySelectorAll<HTMLButtonElement>("button")].filter((b) => isLauncherReady(shelf, b));
 
 /** Creates the Field Treasures modal card (Collections Hub, stamps, blessings, keepsakes). */
 export function createJournalTreasuresCard(
   options?: JournalTreasuresCardOptions,
 ): JournalTreasuresCard {
-  const backdrop = element("div", "journal-treasures-backdrop");
-  backdrop.hidden = true;
-  const card = element("article", "journal-treasures-card");
-  card.tabIndex = -1;
+  const backdrop = element("div", "journal-treasures-backdrop"); backdrop.hidden = true;
+  const card = element("article", "journal-treasures-card"); card.tabIndex = -1;
   card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-label", "Field treasures");
 
@@ -103,22 +98,22 @@ export function createJournalTreasuresCard(
   const titleWrap = element("div", "journal-treasures-title-wrap");
   const title = element("h3", "journal-treasures-title");
   title.textContent = "FIELD TREASURES";
-  const hubCount = element("span", "journal-treasures-hub-count");
-  hubCount.hidden = true;
+  const hubCount = element("span", "journal-treasures-hub-count"); hubCount.hidden = true;
   titleWrap.append(title, hubCount);
   head.append(titleWrap, closeBtn);
 
+  const masteryBar = createTreasuresMasteryBar();
   const shelf = element("nav", "journal-treasures-shelf");
-  shelf.setAttribute("role", "toolbar");
+  shelf.setAttribute("role", "toolbar"); shelf.hidden = true;
   shelf.setAttribute("aria-label", "Valley collections and guides");
-  shelf.hidden = true;
 
-  const stamps = element("div", "journal-treasures-stamps");
-  stamps.hidden = true;
+  const stamps = element("div", "journal-treasures-stamps"); stamps.hidden = true;
   const blessings = createTreasuresBlessingsStrip();
   const keepsakesSec = makeTreasuresSection("CLUBHOUSE KEEPSAKES", "journal-keepsakes-grid");
   const catchSec = makeTreasuresSection("BUBBLEGUM BAY CATCH BOOK", "journal-catch-row");
-  card.append(head, shelf, stamps, blessings.root, keepsakesSec.section, catchSec.section);
+  card.append(
+    head, masteryBar.root, shelf, stamps, blessings.root, keepsakesSec.section, catchSec.section,
+  );
   backdrop.append(card);
 
   let openState = false; let covered = false;
@@ -153,6 +148,7 @@ export function createJournalTreasuresCard(
     }
     backdrop.hidden = covered;
     syncShelfMeta();
+    masteryBar.sync(view);
     const signature = treasuresSignature(summary);
     if (signature === lastSignature) return;
     lastSignature = signature;

@@ -445,14 +445,8 @@ function stepBattleInner(
       };
       const [grade, rolled] = rollAttackGrade(world, nextBase, preparedBattle, gentleTiming);
       return resolveCritterCheck(
-        world,
-        state,
-        rolled,
-        preparedBattle,
-        { ...preparedBattle, check: null },
-        critter,
-        grade,
-        weatherMode,
+        world, state, rolled, preparedBattle, { ...preparedBattle, check: null },
+        critter, grade, weatherMode,
       );
     }
     const commands = battleCommands(world, { ...state, battle: next });
@@ -547,14 +541,8 @@ function stepBattleInner(
         };
         const [grade, rolled] = rollAttackGrade(world, nextBase, preparedBattle, gentleTiming);
         return resolveCritterCheck(
-          world,
-          state,
-          rolled,
-          preparedBattle,
-          { ...preparedBattle, check: null },
-          critter,
-          grade,
-          weatherMode,
+          world, state, rolled, preparedBattle, { ...preparedBattle, check: null },
+          critter, grade, weatherMode,
         );
       }
     }
@@ -565,14 +553,8 @@ function stepBattleInner(
     const preparedBattle: Battle = { ...next, command: chosen.id, answered: false, rest };
     const [grade, rolled] = rollAttackGrade(world, nextBase, preparedBattle, gentleTiming);
     return resolveCritterCheck(
-      world,
-      state,
-      rolled,
-      preparedBattle,
-      { ...preparedBattle, check: null },
-      critter,
-      grade,
-      weatherMode,
+      world, state, rolled, preparedBattle, { ...preparedBattle, check: null },
+      critter, grade, weatherMode,
     );
   }
   if (next.phase === "check" && next.check !== null) {

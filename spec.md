@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 358 + Phase D Complete: 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 359 + Phase D Complete: 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5847,7 +5847,7 @@ trunks keep its two exits.
     `{ preventScroll: true }`, resets `rosterPane.scrollTop = 0` at index `0`,
     and calls `scrollIntoView({ block: "nearest" })` while slimming
     `src/ui/encore-shrine.ts` strictly below `500` lines (`515 -> 484` lines).
-  - **Journal Dream Encore Trophy Case (Milestone 211):** Pure
+  - **Journal Dream Encore Trophy Case (Milestones 211, 273, 277, 359):** Pure
     `encoreJournalSummary` (`src/core/encore.ts`, projected onto
     `JournalView.encoreSummary` in `src/shell/view-models.ts` and
     `JournalFieldNoteSource` in `src/ui/journal-field-note-data.ts`) stays
@@ -5855,28 +5855,42 @@ trunks keep its two exits.
     spoilers or early-game Field Treasures clutter) and unlocks once
     `milo_revealed === true` or `earned > 0`. Composed into
     `src/ui/journal-field-note.ts` via `createJournalEncoreCase`
-    (`src/ui/journal-encore.ts`, `src/ui/journal-encore.css`), the
-    `.journal-encore-btn` (`"★ Encore · N/9"`) pill in Field Treasures opens
-    the `.journal-encore-overlay` 3×3 storybook Trophy Case modal featuring
-    hand-inked golden trophy SVG medallions (zero `<text>` nodes), all 9
-    canonical Encore bosses with Star Challenge star pips (`bestStars/3 Stars`)
-    or `"Unchallenged"` pills, golden `★ 9/9 ENCORE MASTER!` header & footer
-    celebration (`aria-live="polite"` + `aria-atomic="true"` on
-    `.journal-encore-count` plus `role="list"` on `.journal-encore-grid` and
-    `role="listitem"` on `.journal-encore-tile`, Milestone 277 / Track E19AM),
-    2D keyboard navigation (`Arrow`/`PageUp`/`PageDown`/`Home`/
-    `End`), `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures &
-    focus to `.journal-encore-btn`, Reduced Motion parity, and iOS tap hygiene
-    fitting cleanly on both `1280×720` and `874×402`. **Watercolor Portrait
-    Medallions (Milestone 273):** reusable `src/ui/portrait-medallion.{ts,css}`
-    lazily caches both watercolor portrait atlases (`portraits.json` &
-    `portraits-cast.json`) and renders `42 px` (`30 px` on phone) circular bust
-    medallions (`happy` + golden star corner SVG badge on won cards,
-    `determined` on unchallenged cards) for all 6 Wave-D mini-bosses
-    (`arcade-keeper`, `lifeguard`, `lodge-keeper`, `art-teacher`, `principal`,
-    `taco-chef`) plus post-reveal `hooded-kid` -> `milo` (`encoreBossPortraitCast`
-    returns `null` pre-reveal per §1.2), while `gull` and `moon-owl` keep the
-    hand-inked golden trophy SVG.
+    (`src/ui/journal-encore.ts`, `src/ui/journal-encore-art.ts`,
+    `src/ui/journal-encore.css`), the `.journal-encore-btn`
+    (`"★ Encore · N/16"`) pill in Field Treasures opens the
+    `.journal-encore-overlay` **4×4 Grand 16-Boss Trophy Wall** modal
+    (`width: min(840px, calc(100% - 14px))`, fitting all 16 bosses cleanly on
+    `1280×720` with zero vertical scrolling and responsive 2-column wrapping
+    at `<= 720 px`) featuring hand-inked golden trophy SVG medallions (zero
+    `<text>` nodes), all 16 canonical Encore bosses with Star Challenge star
+    pips (`bestStars/3 Stars`) or `"Unchallenged"` pills, golden
+    `★ 16/16 ENCORE MASTER!` header & footer celebration (`aria-live="polite"`
+    + `aria-atomic="true"` on `.journal-encore-count` plus `role="list"` on
+    `.journal-encore-grid` and `role="listitem"` on `.journal-encore-tile`,
+    Milestone 277 / Track E19AM), a single-row `.journal-encore-filters` bar
+    (`role="group"`, `aria-label="Filter Encore trophies"`) with 3
+    `aria-pressed` filter pills (`All · N`, `Earned · N`, `To Challenge · N`,
+    backed by pure exported `ENCORE_CASE_FILTERS`, `stepEncoreCaseFilter`, and
+    `filterEncoreCaseBosses`, resetting cleanly to `"all"` on `open()` &
+    `clear()`, displaying a warm dashed `.journal-encore-empty` card when a
+    filtered pool is empty, wired to unmodified `Digit1`–`3` via
+    `modalDigitIndex`, unmodified `[`/`]` cycling with `onStep`, and `stepTab`
+    gamepad LB/RB parity, plus `>= 44 px` touch height under
+    `:root[data-touch="on"]`, Milestone 357), 2D keyboard navigation
+    (`Arrow` with live 4-col/2-col vertical stride, `PageUp`/`PageDown`,
+    `Home`/`End`), `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field
+    Treasures & focus to `.journal-encore-btn`, 100% zero-sticky-hover,
+    `#6b9e56` `:focus-visible`, dual Reduced Motion parity, and iOS tap
+    hygiene fitting cleanly on both `1280×720` and `874×402`. **Watercolor
+    Portrait Medallions (Milestone 273):** reusable
+    `src/ui/portrait-medallion.{ts,css}` lazily caches both watercolor portrait
+    atlases (`portraits.json` & `portraits-cast.json`) and renders `32 px`
+    (`28 px` on phone) circular bust medallions (`happy` + golden star corner
+    SVG badge on won cards, `determined` on unchallenged cards) for all 6
+    Wave-D mini-bosses (`arcade-keeper`, `lifeguard`, `lodge-keeper`,
+    `art-teacher`, `principal`, `taco-chef`) plus post-reveal `hooded-kid` ->
+    `milo` (`encoreBossPortraitCast` returns `null` pre-reveal per §1.2), while
+    the remaining 9 bosses keep the hand-inked golden trophy SVG.
 - **Character Skill Progression** (`content/skills.json`,
   `src/content/skill-parsers.ts`, `src/core/skills.ts`,
   `src/core/battle-skills.ts`, `src/render/battle-skill-vfx.ts`):

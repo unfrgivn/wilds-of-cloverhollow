@@ -251,27 +251,30 @@ test.describe("Milestone 211: Clubhouse Star Trophy & Journal Dream Encore Troph
       expect(await readEncoreCaseGeometry(page)).toMatchObject({
         insideBook: true,
         noHorizontalOverflow: true,
+        noVerticalScroll: true,
         closeSize: 44,
-        cols: 3,
+        cols: 4,
+        rows: 4,
         tileCount: 16,
         svgTextNodes: 0,
+        allTilesInside: true,
       });
 
       await captureReview(page, testInfo, "m211-encore-case-1280");
 
-      // 2D keyboard navigation across the 3x3 grid.
+      // 2D keyboard navigation across the 4x4 grid.
       const tile0 = card.locator('.journal-encore-tile[data-encore-boss="gull"]');
       const tile1 = card.locator('.journal-encore-tile[data-encore-boss="arcade-keeper"]');
-      const tile4 = card.locator('.journal-encore-tile[data-encore-boss="art-teacher"]');
-      const tile8 = card.locator('.journal-encore-tile[data-encore-boss="hooded-kid"]');
+      const tile5 = card.locator('.journal-encore-tile[data-encore-boss="principal"]');
+      const tile15 = card.locator('.journal-encore-tile[data-encore-boss="hooded-kid"]');
       await page.keyboard.press("ArrowRight");
       await expect(tile0).toBeFocused();
       await page.keyboard.press("ArrowRight");
       await expect(tile1).toBeFocused();
       await page.keyboard.press("ArrowDown");
-      await expect(tile4).toBeFocused();
+      await expect(tile5).toBeFocused();
       await page.keyboard.press("End");
-      await expect(tile8).toBeFocused();
+      await expect(tile15).toBeFocused();
       await page.keyboard.press("Home");
       await expect(tile0).toBeFocused();
 
@@ -284,7 +287,7 @@ test.describe("Milestone 211: Clubhouse Star Trophy & Journal Dream Encore Troph
         insideBook: true,
         noHorizontalOverflow: true,
         closeSize: 44,
-        cols: 3,
+        cols: 4,
         tileCount: 16,
         svgTextNodes: 0,
       });

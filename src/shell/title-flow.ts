@@ -291,8 +291,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
           event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
         ) return;
         if (event.code === "KeyB") {
-          event.preventDefault();
-          event.stopPropagation();
+          event.preventDefault(); event.stopPropagation();
           if (mode === "confirm") {
             applyTitle({
               up: false, down: false, left: false, right: false, confirm: false, cancel: true,
@@ -300,19 +299,27 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
           } else openBookmarks();
           return;
         }
+        if (mode === "confirm" && event.code === "Backspace" && !event.shiftKey) {
+          event.preventDefault(); event.stopPropagation();
+          applyTitle({
+            up: false, down: false, left: false, right: false, confirm: false, cancel: true,
+          });
+          return;
+        }
         if (mode === "continue") {
-          const idx = modalDigitIndex(event, 2);
+          const idx = modalDigitIndex(event, 3);
           if (idx !== -1) {
-            event.preventDefault();
-            event.stopPropagation();
-            chooseTitle(idx === 0 ? "continue" : "new-game");
+            event.preventDefault(); event.stopPropagation();
+            if (idx === 2) openBookmarks();
+            else chooseTitle(idx === 0 ? "continue" : "new-game");
           }
           return;
         }
         if (mode === "fresh" && modalDigitIndex(event, 1) === 0) {
-          event.preventDefault();
-          event.stopPropagation();
-          chooseTitle("new-game");
+          event.preventDefault(); event.stopPropagation(); chooseTitle("new-game"); return;
+        }
+        if (mode === "fresh" && modalDigitIndex(event, 2) === 1) {
+          event.preventDefault(); event.stopPropagation(); openBookmarks();
         }
       });
     },

@@ -15108,5 +15108,16 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `76` CSS files guarded), 16/16
   Chromium & WebKit Jukebox e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 423: 100% (76-of-76) Interactive CSS WCAG 2.4.7 `:focus-visible` Closure (`claw.css`, `comet.css`, `cook.css`, `skee.css`), Title Screen Confirm `Backspace` Cancel & `Digit1`–`Digit3` Save-Slots Quick-Pick (`title-flow.ts`), & Final 10 Tiny Trims Enforcing a Historic 100% Global `<= 440`-Line `src/` Architecture Gate Across All Non-`types.ts` Modules (Track E19DV) **Status:** ✅ Completed (2026-11-29)
+- **100% (76-of-76) Interactive CSS WCAG 2.4.7 `:focus-visible` Closure (`src/ui/{claw,comet,cook,skee}.css`):**
+  - Adds `outline: 3px solid #6b9e56; outline-offset: 2px;` `:focus-visible` focus rings to the final 4 interactive minigame stylesheets (`claw.css`, `comet.css`, `cook.css`, `skee.css`) with zero resting pixel changes (`ui-gallery` stays 100% pixel-identical).
+- **Title Screen Confirm `Backspace` Cancel & `Digit1`–`Digit3` Save Bookmarks Quick-Pick (`src/shell/title-flow.ts`):**
+  - Handles unmodified, non-repeating `Backspace` in `mode === "confirm"` to cancel `"Start a new game?"` cleanly back to `"continue"` alongside `KeyB`.
+  - Expands `mode === "continue"` digit quick-pick to `modalDigitIndex(event, 3)` (`Digit1` Continue, `Digit2` New Game, `Digit3` Save Bookmarks) and adds `Digit2` Save Bookmarks alongside `Digit1` New Game on `mode === "fresh"`.
+- **Historic 100% Global `<= 440`-Line `src/` Architecture Gate (Final 10 Tiny Trims):**
+  - Trims the final 10 non-`types.ts` files above 440 lines (`src/platform/scores-wave3.ts`, `src/platform/scores-expansion.ts`, `src/core/battle-formations-data.ts`, `src/platform/music.ts`, `src/core/npc-context.ts`, `src/ui/journal-field-note.ts`, `src/platform/scores-town.ts`, `src/main.ts`, `src/core/sim.ts`, `src/render/npc-life.ts`) each to `<= 438` lines with zero behavioral, audio, visual, or replay-hash changes, enforcing `<= 440` lines across 100% of ALL non-`types.ts` `.ts` modules in `src/` (including `src/main.ts`!).
+- Evidence: `tests/unit/milestone-423.test.ts` and `tests/e2e/milestone-423.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-423`, `422`, `421`, `415`, `337`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `76` CSS files guarded), and Chromium & WebKit e2e (`milestone-423`, `422`, `366`, `390`, `ui-gallery` minigames `0` snapshot diffs).
+
 
 

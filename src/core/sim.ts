@@ -215,12 +215,7 @@ function stepTick(
           ...(transition.tone === undefined ? {} : { tone: transition.tone }),
         },
         party: spawnParty(
-          world,
-          state.ink,
-          targetArea,
-          spawn,
-          state.party.map((member) => member.id),
-          state.party,
+          world, state.ink, targetArea, spawn, state.party.map((m) => m.id), state.party,
         ),
         safeSpot: { area: targetArea.id, spawn: transition.target.spawn },
         backLink: held === undefined ? undefined : { area: state.area, direction: held },

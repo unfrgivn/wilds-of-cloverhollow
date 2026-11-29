@@ -2126,18 +2126,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   when hold-steering already walked Fae `> 20` px/units during the press,
   Milestone 183) walk Fae smoothly around obstacles along the corridor
   centerline, cancelling
-  immediately on any manual directional/button input or overlay. Playable areas
-  show always-visible diegetic ground exit markers (`src/render/exit-markers.ts`,
-  `src/render/nav-overlay.ts`) with outward directional chevrons for unlocked
-  paths (brightening on approach), soft lavender-taupe lock rings for gated
-  paths, and die-cut storybook destination signpost pills
-  (`src/ui/exit-markers.{ts,css}`, clamped inside safe viewport insets with
-  deterministic overlap nudging and hidden under all overlays, Photo Mode,
-  New Discovery cards via `:root[data-discovery="open"]`, and Playground rides
-  via `:root[data-playground="open"]`, Milestone 307),
-  plus a warm watercolor destination ring while pathing (respecting
-  `reducedMotion`); the dev hook exposes `navOverlay(visible?)` to toggle a live
-  clearance/pinch heatmap overlay over the area painting.
+  immediately on any manual directional/button input or overlay. Outdoor
+  screen-transition pathways (`isPathwayExit` / `computePathwayVisuals` in
+  `src/render/exit-markers.ts`, rendered in PixiJS world space by
+  `src/render/nav-overlay.ts` under the watercolor paper grain) blend
+  biome-matched watercolor stepping-stone trails on the ground layer with
+  hand-inked wooden directional trail signposts on `signLayer` (warm
+  cedar-tan wood when unlocked, weathered lavender-wood when story-gated,
+  cached per area and unlock state), while houses, stores, cottages, cabins,
+  ladders, and indoor doors remain uncluttered with subtle proximity-only
+  ground approach rings (`dist < 210`, max alpha `0.42`) and zero DOM
+  exit-marker overlays, plus a warm watercolor destination ring while pathing
+  (respecting `reducedMotion`); the dev hook exposes `navOverlay(visible?)` to
+  toggle a live clearance/pinch heatmap overlay over the area painting.
 - `content/tunables.json`: `walkSpeed` (240 units per second), `playerRadius`
   (14), and `walkCycleUnits` (126).
 - **Spatial Puzzle Engine & Real Overworld Tools** (Milestone 193 / Elevation

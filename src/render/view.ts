@@ -27,7 +27,6 @@ import {
 } from "./guiding-butterfly";
 import { NpcLifeController, type NpcLifeRenderInfo } from "./npc-life";
 import { NavOverlayController } from "./nav-overlay";
-import { resolveExitMarkersScreen, type ExitMarkerScreen, type ScreenInsets } from "./exit-markers";
 import { OverworldEffectsController } from "./overworld-effects";
 import type { NavPathSnapshot } from "../shell/nav-steer";
 import type { NpcChatterView } from "../ui/npc-chatter";
@@ -148,7 +147,8 @@ export class GameView {
       this.restoration.groundLayer, this.puzzles.groundLayer, this.playground.groundLayer,
       this.effects.clubhouseRugLayer, this.shadowLayer, this.effects.grassLayer,
       this.effects.footstepLayer, this.microDelights.pebbleLayer, this.navOverlay.groundLayer,
-      this.atmosphere.under, this.effects.clubhouseBannerLayer, this.depth, this.ambientLayer,
+      this.atmosphere.under, this.effects.clubhouseBannerLayer, this.depth,
+      this.navOverlay.signLayer, this.ambientLayer,
       this.atmosphere.over, this.restoration.fxLayer, this.puzzles.fxLayer,
       this.playground.fxLayer, this.npcLife.reactionLayer, this.effects.emoteLayer,
       this.cutsceneRender.emoteLayer, this.microDelights.hopSparkleLayer,
@@ -462,16 +462,6 @@ export class GameView {
       activeRest: this.activeRestSpot(state), suppressNpcId, camera: this.cameraDirector.camera,
       viewWidth: this.viewWidth, viewHeight: this.viewHeight,
       viewportWidth, viewportHeight, zoom: this.cameraDirector.zoom,
-    });
-  }
-  /** Projects all visible exit markers into clamped, non-overlapping CSS px. */
-  exitMarkersScreen(
-    state: State, viewportWidth: number, viewportHeight: number, insets?: ScreenInsets,
-  ): ExitMarkerScreen[] {
-    return resolveExitMarkersScreen({
-      world: this.world, state, loadedAreaId: this.loadedAreaId(), photoMode: this.photoMode,
-      camera: this.cameraDirector.camera, viewWidth: this.viewWidth, viewHeight: this.viewHeight,
-      viewportWidth, viewportHeight, zoom: this.cameraDirector.zoom, insets,
     });
   }
   noticeMarks(state: State): NoticeMarkView[] {

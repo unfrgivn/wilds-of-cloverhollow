@@ -1,16 +1,18 @@
 import { distance, type Area, type Point, type Polygon, type State, type World } from "../core";
-import { worldToScreen } from "./camera";
 
 export type AreaTrigger = Area["triggers"][number];
 
-export type ScreenInsets = {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
+export type PathwayBiome = "meadow" | "coast" | "mountain";
+
+export type SteppingStone = {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  rotation: number;
 };
 
-export type ExitMarkerWorld = {
+export type PathwayVisual = {
   id: string;
   targetArea: string;
   label: string;
@@ -18,87 +20,88 @@ export type ExitMarkerWorld = {
   dirX: number;
   dirY: number;
   unlocked: boolean;
+  biome: PathwayBiome;
+  stones: readonly SteppingStone[];
+  signPos: Point;
+};
+
+export type DoorApproachCue = {
+  id: string;
+  centroid: Point;
   distance: number;
   proximity: number;
 };
 
-export type ExitMarkerScreen = {
-  id: string;
-  targetArea: string;
-  label: string;
-  x: number;
-  y: number;
-  dirX: number;
-  dirY: number;
-  unlocked: boolean;
-  proximity: number;
-};
-
-export type ComputeExitMarkersScreenParams = {
-  markers: readonly ExitMarkerWorld[];
-  camera: Point;
-  viewWidth: number;
-  viewHeight: number;
-  viewportWidth: number;
-  viewportHeight: number;
-  zoom?: number;
-  insets?: ScreenInsets;
-};
-
-export const EXIT_MARKER_PROXIMITY_RANGE = 210;
+export const EXIT_DOOR_CUE_RANGE = 210;
 
 const EDGE_TOUCH_MARGIN = 65;
 const NEAREST_SPAWN_RANGE = 260;
-const OFFSCREEN_GRACE_PX = 40;
-const VIEWPORT_MARGIN_X = 12;
-const VIEWPORT_MARGIN_TOP = 16;
-const VIEWPORT_MARGIN_BOTTOM = 16;
-const PILL_CLEARANCE_X = 18;
-const PILL_CLEARANCE_Y = 22;
-const PILL_GAP_X = 6;
-const PILL_GAP_Y = 6;
-const OVERLAP_PASSES = 6;
+const SIGN_MARGIN_X = 56;
+const SIGN_MARGIN_TOP = 50;
+const SIGN_MARGIN_BOTTOM = 28;
+const STONE_EDGE_MARGIN = 14;
+
+/** Outdoor screen-transition pathway triggers (excludes buildings, cottages, ladders, indoors). */
+const OUTDOOR_PATHWAY_TRIGGERS: Readonly<Record<string, ReadonlySet<string>>> = {
+  park: new Set(["plaza-path", "hills", "milo-house", "rosie-cottage"]),
+  plaza: new Set(["park-path", "school-path", "bay-road", "playground-path"]),
+  hills: new Set(["park", "woods", "sanctuary"]),
+  woods: new Set(["pass", "hills"]),
+  bay: new Set(["plaza-road", "trail"]),
+  boardwalk: new Set(["crossing", "bay"]),
+  crossing: new Set(["lane", "boardwalk"]),
+  lane: new Set(["plaza", "crossing"]),
+  trail: new Set(["bay", "pass"]),
+  pass: new Set(["trail", "woods"]),
+  field: new Set(["mist"]),
+  mist: new Set(["field", "forest"]),
+  enchanted: new Set(["mist-door"]),
+  playground: new Set(["plaza-path"]),
+  sanctuary: new Set(["hills"]),
+};
+
+const COAST_PATHWAY_AREAS: ReadonlySet<string> = new Set(["bay", "boardwalk", "trail"]);
+const MOUNTAIN_PATHWAY_AREAS: ReadonlySet<string> = new Set([
+  "pass",
+  "woods",
+  "mist",
+  "enchanted",
+]);
 
 const AREA_EXIT_LABELS: Readonly<Record<string, string>> = {
-  arcade: "Arcade",
-  "art-room": "Art Room",
   bay: "Bubblegum Bay",
-  bedroom: "Fae's Bedroom",
   boardwalk: "Boardwalk",
-  cafe: "Bon Appetit Café",
-  cavern: "Crystal Cavern",
-  classroom: "Classroom",
-  clubhouse: "Clubhouse",
   crossing: "Willowbrook",
-  "east-hall": "East Hall",
   enchanted: "Enchanted Forest",
   field: "Playing Field",
-  gym: "School Gym",
   hills: "Clover Hills",
-  island: "Starlight Island",
-  "jordan-cabin": "Jordan's Cabin",
-  kitchen: "Kitchen",
   lane: "Sunberry Lane",
-  lodge: "Mountain Lodge",
-  market: "Grocery Market",
   "milo-house": "Milo's Loft",
   mist: "Misty Path",
-  music: "Music Room",
   park: "Meadow Park",
-  parlor: "Ice Cream Parlor",
   pass: "Pinecone Pass",
   playground: "Playground",
   plaza: "Town Plaza",
   "rosie-cottage": "Rosie's Cottage",
-  sanctuary: "Wildlife Sanctuary",
-  school: "School Hallway",
-  "sue-cottage": "Sue's Cottage",
-  summit: "Alpine Summit",
+  sanctuary: "Sanctuary",
+  school: "School",
   trail: "Cliffside Trail",
   woods: "Whispering Woods",
 };
 
-const ZERO_INSETS: ScreenInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+/** Hand-tuned verge positions so wooden trail signs sit naturally clear of painted props. */
+const SIGN_POS_OVERRIDES: Readonly<Record<string, Point>> = {
+  "park:plaza-path": { x: 295, y: 920 },
+  "park:milo-house": { x: 196, y: 432 },
+  "park:rosie-cottage": { x: 544, y: 304 },
+  "park:hills": { x: 1288, y: 286 },
+  "plaza:bay-road": { x: 1556, y: 616 },
+  "plaza:playground-path": { x: 548, y: 322 },
+  "hills:park": { x: 112, y: 622 },
+  "bay:plaza-road": { x: 96, y: 608 },
+  "pass:trail": { x: 1445, y: 902 },
+  "mist:forest": { x: 1280, y: 520 },
+};
 
 function clamp(value: number, min: number, max: number): number {
   if (min > max) return (min + max) / 2;
@@ -130,7 +133,28 @@ function titleCase(text: string): string {
     .join(" ");
 }
 
-/** Formats a concise, Title-Cased destination label for a target area. */
+function hashSeed(text: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+/** Returns true strictly for outdoor trail/pathway screen transitions. */
+export function isPathwayExit(areaId: string, triggerId: string): boolean {
+  return OUTDOOR_PATHWAY_TRIGGERS[areaId]?.has(triggerId) ?? false;
+}
+
+/** Resolves the watercolor ground/stone biome palette for an outdoor area. */
+export function pathwayBiomeForArea(areaId: string): PathwayBiome {
+  if (COAST_PATHWAY_AREAS.has(areaId)) return "coast";
+  if (MOUNTAIN_PATHWAY_AREAS.has(areaId)) return "mountain";
+  return "meadow";
+}
+
+/** Formats concise, Title-Cased wooden trail sign text for a destination area. */
 export function formatExitLabel(areaId: string, areaName: string): string {
   const curated = AREA_EXIT_LABELS[areaId];
   if (curated !== undefined) return curated;
@@ -199,14 +223,88 @@ export function computeExitOutwardDirection(
   return { x: 0, y: 1 };
 }
 
-/** Computes world-space exit marker metadata for every transition trigger in an area. */
-export function computeExitMarkersWorld(
+function maxOutwardStep(area: Pick<Area, "width" | "height">, centroid: Point, dir: Point): number {
+  let maxT = -4;
+  if (dir.x < -1e-4) maxT = Math.min(maxT, (centroid.x - STONE_EDGE_MARGIN) / -dir.x);
+  if (dir.x > 1e-4) maxT = Math.min(maxT, (area.width - STONE_EDGE_MARGIN - centroid.x) / dir.x);
+  if (dir.y < -1e-4) maxT = Math.min(maxT, (centroid.y - STONE_EDGE_MARGIN) / -dir.y);
+  if (dir.y > 1e-4) maxT = Math.min(maxT, (area.height - STONE_EDGE_MARGIN - centroid.y) / dir.y);
+  return Math.max(-14, maxT);
+}
+
+function buildSteppingStones(
+  area: Pick<Area, "id" | "width" | "height">,
+  triggerId: string,
+  centroid: Point,
+  dir: Point,
+): SteppingStone[] {
+  const seed = hashSeed(`${area.id}:${triggerId}`);
+  const outerT = maxOutwardStep(area, centroid, dir);
+  const offsets = [outerT - 54, outerT - 35, outerT - 17, outerT];
+  const perpX = -dir.y;
+  const perpY = dir.x;
+  const stones: SteppingStone[] = [];
+
+  for (let i = 0; i < offsets.length; i += 1) {
+    const t = offsets[i] ?? 0;
+    const h = hashSeed(`${seed}:${i}`);
+    const weave = (i % 2 === 0 ? -1 : 1) * (3.2 + (h % 3));
+    const jitter = ((h >>> 4) % 5) - 2;
+    const rawX = centroid.x + dir.x * (t + jitter * 0.4) + perpX * weave;
+    const rawY = centroid.y + dir.y * (t + jitter * 0.4) + perpY * weave;
+    const rx = 12.2 + ((h >>> 8) % 4) * 0.9;
+    const ry = 7.2 + ((h >>> 12) % 3) * 0.7;
+    const angleJitter = (((h >>> 16) % 7) - 3) * 0.05;
+    stones.push({
+      x: Math.round(clamp(rawX, STONE_EDGE_MARGIN, area.width - STONE_EDGE_MARGIN) * 10) / 10,
+      y: Math.round(clamp(rawY, STONE_EDGE_MARGIN, area.height - STONE_EDGE_MARGIN) * 10) / 10,
+      rx: Math.round(rx * 10) / 10,
+      ry: Math.round(ry * 10) / 10,
+      rotation: Math.round(angleJitter * 100) / 100,
+    });
+  }
+  return stones;
+}
+
+function computeSignPosition(
+  area: Pick<Area, "id" | "width" | "height">,
+  triggerId: string,
+  centroid: Point,
+  dir: Point,
+): Point {
+  const override = SIGN_POS_OVERRIDES[`${area.id}:${triggerId}`];
+  const raw =
+    override ??
+    (() => {
+      const mostlyHorizontal = Math.abs(dir.x) >= Math.abs(dir.y);
+      if (mostlyHorizontal) {
+        const inward = Math.min(72, Math.max(46, Math.abs(dir.x) * 64));
+        const x = centroid.x - dir.x * inward;
+        const vergeY = centroid.y < 140 ? centroid.y + 52 : centroid.y - 46;
+        return { x, y: vergeY };
+      }
+      const xShift = centroid.x > area.width - 150 ? -56 : 56;
+      const y = centroid.y - dir.y * 46;
+      return { x: centroid.x + xShift, y };
+    })();
+
+  return {
+    x: Math.round(clamp(raw.x, SIGN_MARGIN_X, area.width - SIGN_MARGIN_X)),
+    y: Math.round(clamp(raw.y, SIGN_MARGIN_TOP, area.height - SIGN_MARGIN_BOTTOM)),
+  };
+}
+
+/** Computes world-space stepping stones and wooden signpost layouts for outdoor pathway exits. */
+export function computePathwayVisuals(
   area: Area,
   world: Pick<World, "areas" | "storyVariable">,
-  state: Pick<State, "player" | "ink">,
-): ExitMarkerWorld[] {
-  const markers: ExitMarkerWorld[] = [];
+  state: Pick<State, "ink">,
+): PathwayVisual[] {
+  const visuals: PathwayVisual[] = [];
+  const biome = pathwayBiomeForArea(area.id);
+
   for (const trigger of area.triggers) {
+    if (!isPathwayExit(area.id, trigger.id)) continue;
     const centroid = polygonCentroid(trigger.polygon);
     if (centroid === null) continue;
     const targetArea = trigger.target.area;
@@ -214,9 +312,9 @@ export function computeExitMarkersWorld(
     const label = formatExitLabel(targetArea, targetName);
     const dir = computeExitOutwardDirection(area, trigger, centroid);
     const unlocked = isExitUnlocked(trigger, world, state);
-    const dist = distance(state.player, centroid);
-    const proximity = clamp(1 - dist / EXIT_MARKER_PROXIMITY_RANGE, 0, 1);
-    markers.push({
+    const stones = buildSteppingStones(area, trigger.id, centroid, dir);
+    const signPos = computeSignPosition(area, trigger.id, centroid, dir);
+    visuals.push({
       id: trigger.id,
       targetArea,
       label,
@@ -224,217 +322,33 @@ export function computeExitMarkersWorld(
       dirX: dir.x,
       dirY: dir.y,
       unlocked,
+      biome,
+      stones,
+      signPos,
+    });
+  }
+  return visuals;
+}
+
+/** Computes subtle proximity-only ground cues for non-pathway building and indoor door exits. */
+export function computeDoorApproachCues(
+  area: Area,
+  state: Pick<State, "player">,
+): DoorApproachCue[] {
+  const cues: DoorApproachCue[] = [];
+  for (const trigger of area.triggers) {
+    if (isPathwayExit(area.id, trigger.id)) continue;
+    const centroid = polygonCentroid(trigger.polygon);
+    if (centroid === null) continue;
+    const dist = distance(state.player, centroid);
+    if (dist >= EXIT_DOOR_CUE_RANGE) continue;
+    const proximity = clamp(1 - dist / EXIT_DOOR_CUE_RANGE, 0, 1);
+    cues.push({
+      id: trigger.id,
+      centroid,
       distance: dist,
       proximity,
     });
   }
-  return markers;
-}
-
-type PlacedMarker = {
-  marker: ExitMarkerWorld;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  minX: number;
-  maxX: number;
-  minY: number;
-  maxY: number;
-};
-
-function estimatePillSize(label: string, compact: boolean): { width: number; height: number } {
-  if (compact) {
-    return {
-      width: Math.max(60, Math.min(160, Math.round(32 + label.length * 6.0))),
-      height: 22,
-    };
-  }
-  return {
-    width: Math.max(70, Math.min(184, Math.round(38 + label.length * 6.8))),
-    height: 26,
-  };
-}
-
-/**
- * Projects world-space exit markers to clamped, non-overlapping screen coordinates.
- * Markers well outside the viewport are skipped; edge-adjacent exits are nudged
- * slightly inward and clamped inside safe viewport insets.
- */
-export function computeExitMarkersScreen(
-  params: ComputeExitMarkersScreenParams,
-): ExitMarkerScreen[] {
-  const {
-    markers,
-    camera,
-    viewWidth,
-    viewHeight,
-    viewportWidth,
-    viewportHeight,
-    zoom = 1,
-    insets = ZERO_INSETS,
-  } = params;
-  if (markers.length === 0 || viewportWidth <= 0 || viewportHeight <= 0) return [];
-
-  const compact = viewportHeight <= 500;
-  const clearanceX = compact ? PILL_CLEARANCE_X - 4 : PILL_CLEARANCE_X;
-  const clearanceY = compact ? PILL_CLEARANCE_Y - 4 : PILL_CLEARANCE_Y;
-  const placed: PlacedMarker[] = [];
-
-  for (const marker of markers) {
-    const projected = worldToScreen(
-      marker.centroid,
-      camera,
-      viewWidth,
-      viewHeight,
-      viewportWidth,
-      viewportHeight,
-      zoom,
-    );
-    if (
-      projected.x < -OFFSCREEN_GRACE_PX ||
-      projected.x > viewportWidth + OFFSCREEN_GRACE_PX ||
-      projected.y < -OFFSCREEN_GRACE_PX ||
-      projected.y > viewportHeight + OFFSCREEN_GRACE_PX
-    ) {
-      continue;
-    }
-
-    const { width, height } = estimatePillSize(marker.label, compact);
-    const halfW = width / 2;
-    const halfH = height / 2;
-    const minX = insets.left + VIEWPORT_MARGIN_X + halfW;
-    const maxX = viewportWidth - insets.right - VIEWPORT_MARGIN_X - halfW;
-    const minY = insets.top + VIEWPORT_MARGIN_TOP + halfH;
-    const maxY = viewportHeight - insets.bottom - VIEWPORT_MARGIN_BOTTOM - halfH;
-
-    // Offset inward along (-dirX, -dirY) scaled by pill half-extents so the pill
-    // sits cleanly beside the ground medallion rather than covering its chevron.
-    const rawX = projected.x - marker.dirX * (halfW + clearanceX);
-    const rawY = projected.y - marker.dirY * (halfH + clearanceY);
-
-    placed.push({
-      marker,
-      x: clamp(rawX, minX, maxX),
-      y: clamp(rawY, minY, maxY),
-      width,
-      height,
-      minX,
-      maxX,
-      minY,
-      maxY,
-    });
-  }
-
-  for (let pass = 0; pass < OVERLAP_PASSES; pass += 1) {
-    let moved = false;
-    for (let i = 0; i < placed.length; i += 1) {
-      const a = placed[i];
-      if (a === undefined) continue;
-      for (let j = i + 1; j < placed.length; j += 1) {
-        const b = placed[j];
-        if (b === undefined) continue;
-
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const overlapX = (a.width + b.width) / 2 + PILL_GAP_X - Math.abs(dx);
-        const overlapY = (a.height + b.height) / 2 + PILL_GAP_Y - Math.abs(dy);
-        if (overlapX <= 0 || overlapY <= 0) continue;
-
-        moved = true;
-        if (overlapY <= overlapX) {
-          const sign = dy >= 0 ? 1 : -1;
-          const halfShift = overlapY / 2;
-          const nextAY = clamp(a.y - sign * halfShift, a.minY, a.maxY);
-          const nextBY = clamp(b.y + sign * halfShift, b.minY, b.maxY);
-          const remaining = overlapY - Math.abs(nextAY - a.y) - Math.abs(nextBY - b.y);
-          a.y = nextAY;
-          b.y = nextBY;
-          if (remaining > 0.5) {
-            const extraB = clamp(b.y + sign * remaining, b.minY, b.maxY);
-            const usedB = Math.abs(extraB - b.y);
-            b.y = extraB;
-            const leftOver = remaining - usedB;
-            if (leftOver > 0.5) {
-              a.y = clamp(a.y - sign * leftOver, a.minY, a.maxY);
-            }
-          }
-        } else {
-          const sign = dx >= 0 ? 1 : -1;
-          const halfShift = overlapX / 2;
-          const nextAX = clamp(a.x - sign * halfShift, a.minX, a.maxX);
-          const nextBX = clamp(b.x + sign * halfShift, b.minX, b.maxX);
-          const remaining = overlapX - Math.abs(nextAX - a.x) - Math.abs(nextBX - b.x);
-          a.x = nextAX;
-          b.x = nextBX;
-          if (remaining > 0.5) {
-            const extraB = clamp(b.x + sign * remaining, b.minX, b.maxX);
-            const usedB = Math.abs(extraB - b.x);
-            b.x = extraB;
-            const leftOver = remaining - usedB;
-            if (leftOver > 0.5) {
-              a.x = clamp(a.x - sign * leftOver, a.minX, a.maxX);
-            }
-          }
-        }
-      }
-    }
-    if (!moved) break;
-  }
-
-  return placed.map((entry) => ({
-    id: entry.marker.id,
-    targetArea: entry.marker.targetArea,
-    label: entry.marker.label,
-    x: Math.round(entry.x * 2) / 2,
-    y: Math.round(entry.y * 2) / 2,
-    dirX: entry.marker.dirX,
-    dirY: entry.marker.dirY,
-    unlocked: entry.marker.unlocked,
-    proximity: entry.marker.proximity,
-  }));
-}
-
-/** Projects all visible exit markers for the active area when the overworld is open. */
-export function resolveExitMarkersScreen(params: {
-  world: Pick<World, "areas" | "storyVariable">;
-  state: State;
-  loadedAreaId: string;
-  photoMode: boolean;
-  camera: Point | undefined;
-  viewWidth: number;
-  viewHeight: number;
-  viewportWidth: number;
-  viewportHeight: number;
-  zoom: number;
-  insets?: ScreenInsets;
-}): ExitMarkerScreen[] {
-  const { world, state, loadedAreaId, photoMode, camera } = params;
-  if (
-    camera === undefined ||
-    photoMode ||
-    state.area === "harness" ||
-    loadedAreaId !== state.area ||
-    state.battle !== null ||
-    state.arcade !== null ||
-    state.dialogue !== null ||
-    state.transition !== null ||
-    state.journalOpen ||
-    state.finale !== null ||
-    state.cutscene !== undefined
-  ) {
-    return [];
-  }
-  const area = world.areas[state.area];
-  if (area === undefined || area.triggers.length === 0) return [];
-  return computeExitMarkersScreen({
-    markers: computeExitMarkersWorld(area, world, state),
-    camera,
-    viewWidth: params.viewWidth,
-    viewHeight: params.viewHeight,
-    viewportWidth: params.viewportWidth,
-    viewportHeight: params.viewportHeight,
-    zoom: params.zoom,
-    insets: params.insets,
-  });
+  return cues;
 }

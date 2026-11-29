@@ -38,7 +38,6 @@ import {
   createRibbonCelebrationSync, hasOverworldTapAction, isOverworldConfirm, performOverworldConfirm,
   resolveArcadeOutcome, resolveAreaBannerContext, shouldClearRest,
 } from "./shell/feedback";
-import { createExitMarkersSync } from "./ui/exit-markers";
 import { buildSpeciesXp, createSaveSession } from "./shell/save-storage";
 import { createSaveSlotManager } from "./shell/save-slots";
 import { createAudio } from "./platform/audio";
@@ -151,7 +150,6 @@ async function boot(): Promise<void> {
   const syncNpcChatter = createNpcChatterSync(
     content.world, uiRoot, view.npcChatterScreen.bind(view), sound.playAmbientChatter,
   );
-  const syncExitMarkers = createExitMarkersSync(uiRoot, view.exitMarkersScreen.bind(view));
   const ribbonSync = createRibbonCelebrationSync(content.world, uiRoot, () => {
     playEffect("ribbon-earned"); haptics.trigger("celebrate");
   });
@@ -476,7 +474,7 @@ async function boot(): Promise<void> {
     syncNpcChatter(state, overworldFree, photoActive, paused);
     audioSync.syncToolChime(state, overworldFree, paused, view.npcLifeInfo()?.activeToolEventId);
     const freeHud = overworldFree && !areaLoader.isTravelVignetteActive();
-    syncExitMarkers(state, freeHud, photoActive); vitals.render(freeHud, photoActive);
+    vitals.render(freeHud, photoActive);
     maddieWayfinder.sync(freeHud, photoActive, state.area);
     hudHints.render({ ...buildHudHintsView({
       world: content.world, state, keyHints: gameSettings.keyHints(), touchActive, overworldFree,

@@ -87,6 +87,8 @@ export function discoveryPortraitCast(
     case "dual-combos": return { castIds: ["sue", "jordan"], expression: "happy" };
     case "clubhouse-garden": return { castIds: ["fae"], expression: "happy" };
     case "encore-shrine": return { castIds: ["fern"], expression: "happy" };
+    case "skills": return { castIds: ["fae", "maddie"], expression: "happy" };
+    case "valley-map": return { castIds: ["fae", "jordan"], expression: "happy" };
   }
 }
 

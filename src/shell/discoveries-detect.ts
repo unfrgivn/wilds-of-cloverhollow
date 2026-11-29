@@ -1,11 +1,22 @@
-import { isEncoreShrineUnlocked, ownedBadgeIds, type State, type World } from "../core";
+import {
+  actorLevelInState,
+  isEncoreShrineUnlocked,
+  learnedSkillsForActor,
+  ownedBadgeIds,
+  type State,
+  type World,
+} from "../core";
 import type { DiscoveryId } from "./discovery-catalog";
 
-export type DiscoveryWorld = Pick<World, "storyVariable" | "badges" | "critters" | "encore">;
+export type DiscoveryWorld = Pick<
+  World,
+  "areas" | "badges" | "critters" | "encore" | "levels" | "skills" | "storyVariable"
+>;
 
 export type ObserveSnapshot = {
   ink: string;
   area: string;
+  xp: number;
   stickers: State["stickers"];
   badges: State["badges"];
   party: State["party"];
@@ -39,6 +50,18 @@ export function detectUnlockedDiscoveries(
     (state.battle !== null && (state.battle.sparkle ?? 0) >= 2);
   const hasGarden = clubhouseClaimed || gardenPlanted || state.garden !== undefined;
   const hasEncore = isEncoreShrineUnlocked(world, state);
+  const hasSkills =
+    learnedSkillsForActor(world, "fae", actorLevelInState(world, state, "fae")).length > 0 ||
+    state.party.some(
+      (member) =>
+        learnedSkillsForActor(world, member.id, actorLevelInState(world, state, member.id))
+          .length > 0,
+    );
+  const areaLand = world.areas[state.area]?.land;
+  const hasValleyMap =
+    (areaLand !== undefined && areaLand !== "cloverhollow") ||
+    flag("visited_hills") ||
+    flag("found_mist_way");
 
   const unlocked: DiscoveryId[] = [];
   if (hasLantern) unlocked.push("lantern");
@@ -48,6 +71,8 @@ export function detectUnlockedDiscoveries(
   if (hasDualCombos) unlocked.push("dual-combos");
   if (hasGarden) unlocked.push("clubhouse-garden");
   if (hasEncore) unlocked.push("encore-shrine");
+  if (hasSkills) unlocked.push("skills");
+  if (hasValleyMap) unlocked.push("valley-map");
   return unlocked;
 }
 
@@ -78,6 +103,7 @@ export function snapshotMatches(prev: ObserveSnapshot | null, state: State): boo
   return (
     prev.ink === state.ink &&
     prev.area === state.area &&
+    prev.xp === state.xp &&
     prev.stickers === state.stickers &&
     prev.badges === state.badges &&
     prev.party === state.party &&
@@ -92,6 +118,7 @@ export function captureSnapshot(state: State): ObserveSnapshot {
   return {
     ink: state.ink,
     area: state.area,
+    xp: state.xp,
     stickers: state.stickers,
     badges: state.badges,
     party: state.party,

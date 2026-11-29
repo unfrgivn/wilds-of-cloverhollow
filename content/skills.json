@@ -78,7 +78,7 @@
       "rest": 0,
       "targetScope": "party",
       "vfxStyle": "shield",
-      "summary": "Restores energy, Bubbles party (2t), and softens next burst.",
+      "summary": "Restores party Life, Bubbles party (2t), and softens next burst.",
       "check": null,
       "healEnergy": 1,
       "partyStatus": {
@@ -174,7 +174,7 @@
       "rest": 0,
       "targetScope": "party",
       "vfxStyle": "purr",
-      "summary": "Restores energy, makes party Giddy (2t), and clears Maddie's rest.",
+      "summary": "Restores party Life, makes party Giddy (2t), and clears Maddie's rest.",
       "check": null,
       "healEnergy": 1,
       "partyStatus": {
@@ -464,7 +464,7 @@
       "rest": 0,
       "targetScope": "party",
       "vfxStyle": "campfire",
-      "summary": "Restores +2 base energy, grants Giddy (2t), and +1 Sparkle.",
+      "summary": "Restores +2 base Life, grants Giddy (2t), and +1 Sparkle.",
       "check": null,
       "healEnergy": 2,
       "partyStatus": {

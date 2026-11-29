@@ -64,6 +64,8 @@ describe(
           "flute",
           "lantern",
           "lasso",
+          "skills",
+          "valley-map",
         ]);
         expect(typeof discoveryCardArt.createIconSvg).toBe("function");
         expect(typeof discoveryCardArt.createPortraitBadge).toBe("function");

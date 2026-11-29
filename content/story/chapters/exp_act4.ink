@@ -78,7 +78,7 @@ The Peach Fairy Totem radiates cozy lantern warmth beside the eastern fern borde
     -> DONE
 }
 Warm lavender and golden fairy light swirls gently above the sanctuary spring! # speaker: Fae # expr: happy # sound: chime-green # heal: full
-The fairies' blessing restores the whole party's Energy and MP to full! # speaker: Fae # expr: happy # pose: party cheer
+The fairies' blessing restores the whole party's Life, Energy, and MP to full! # speaker: Fae # expr: happy # pose: party cheer
 -> DONE
 
 === dream_stag_calm ===
@@ -88,7 +88,7 @@ The fairies' blessing restores the whole party's Energy and MP to full! # speake
 The Dreamweaver Stag lowers its luminous antlers in a graceful bow as the last purple dream-scribbles fade into gold! # speaker: Fae # expr: happy # sound: chime-yellow # pose: party cheer
 "Thank you, gentle travelers. Overflowing fizz from the Mystic Pond tangled the outer boughs in restless scribbles." # speaker: Dreamweaver Stag # expr: happy
 "With the four fairy totems singing clear again, please receive the Sanctuary's blessing before you step beneath the Ancient Tree." # speaker: Dreamweaver Stag # expr: happy # sound: chime-green # heal: full
-Warm starlight washes over Fae, Maddie, Sue, and Jordan, restoring everyone's Energy and MP to full! # speaker: Fae # expr: happy # pose: fae cheer
+Warm starlight washes over Fae, Maddie, Sue, and Jordan, restoring everyone's Life, Energy, and MP to full! # speaker: Fae # expr: happy # pose: fae cheer
 {sue_joined: Whoa, I feel completely refreshed! Look, the glowing bough archway to the northeast just opened wide! # speaker: Sue # expr: surprised # pose: sue cheer}
 {jordan_joined: And the fairy ring in the southeast corner woke up too, so we can hop straight back to the Misty Path anytime! # speaker: Jordan # expr: happy # pose: jordan cheer}
 "Whoever sits beneath the Ancient Tree needs a patient, listening heart. Go softly, friends." # speaker: Dreamweaver Stag # expr: happy

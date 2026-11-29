@@ -68,10 +68,18 @@ export function writeGamePreferences(preferences: GamePreferences): string {
   });
 }
 
+let activeGentleTiming = false;
+
+/** Returns the live Gentle Timing preference from the active settings controller. */
+export function getGentleTiming(): boolean {
+  return activeGentleTiming;
+}
+
 export function createGameSettings(
   onChange: () => void = () => undefined,
 ): GameSettingsController {
   let gentleTiming = false;
+  activeGentleTiming = false;
   let keyHints = false;
   let textSpeed: TextSpeed = "cozy";
   let reducedMotion = false;
@@ -85,6 +93,7 @@ export function createGameSettings(
 
   const setGentleTiming = (on: boolean): void => {
     gentleTiming = on;
+    activeGentleTiming = on;
     store.markDirty();
     if (store.isLoaded()) persist();
     onChange();
@@ -116,6 +125,7 @@ export function createGameSettings(
     else {
       const preferences = readGamePreferences(value);
       gentleTiming = preferences.gentleTiming;
+      activeGentleTiming = preferences.gentleTiming;
       keyHints = preferences.keyHints;
       textSpeed = preferences.textSpeed;
       reducedMotion = preferences.reducedMotion;

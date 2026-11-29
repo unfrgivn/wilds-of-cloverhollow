@@ -12335,6 +12335,44 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `art/review/m310-post-pr63-65-trails-audit.jpg`, full `just check` (`383/383` unit files / `2,634` tests), and full Chromium & WebKit baseline verification.
 - Gates: `just check` (`383/383` unit files / `2,634` tests, all 78 recorded + 10 headless sims, 24 QA packs, purity, lint), `just build` (max app chunk `< 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), `just ios-device-build` (unsigned arm64 `Release-iphoneos/App.app`), and unflagged Chromium & WebKit verification (`plaza`, `park`, `bay`, `claw`, `exit-markers`, `ui-gallery`, `0` snapshot diffs).
 
+## Milestone 311: Live Seeded-RNG Luck & Odds Readout in Battle Field Guide Peek (`Great % · Miss % · Dodge %`) & Complete Post-PR-#60 Copy Modernization **Status:** ✅ Completed (2026-11-28)
+- Surfaces PR `#60`'s live `attackGradeOdds` & `burstDefenseOdds` directly
+  inside the Battle Field Guide Peek card (`ODDS: Great N% · Miss N% · Dodge N%`)
+  updating live as Charm Pins, Distracted/Tangled statuses, Gentle Timing, and
+  Encore `brisk-breeze` change, modernizes all 5 stale pre-PR-#60 timing-window
+  player copy surfaces, and fixes PR `#65`'s `record-claw.ts` 100-col lint &
+  `milestone-141.test.ts` claw 3-tries cancel test — zero replay hash drift
+  across all 78 sims and zero save-version bumps.
+- Live Seeded-RNG `ODDS` Readout (`src/ui/battle-peek.ts`, `src/ui/battle-foes.ts`,
+  `src/ui/battle.ts`, `src/ui/battle.css`, `src/platform/game-settings.ts`,
+  `src/shell/battle-view-model.ts`):
+  - Exported pure `formatPeekOddsNote(attack, defense)` and live
+    `getGentleTiming()` accessor wired through `buildBattleHudView` (keeping
+    `src/shell/battle-view-model.ts` at `269 < 270` lines, zero `src/main.ts`
+    edits).
+  - Rendered crisp pastel mint-gold `.battle-peek-row.is-odds` inside
+    `.battle-peek-card` clearing all HUD panels across `1280×720`, `874×402`,
+    and `667×375`.
+- Complete Post-PR-#60 Copy Modernization (5 surfaces):
+  - `src/ui/battle-command-menu.ts` (Sue `Cast` & Jordan `Juggle` previews),
+    `src/core/statuses.ts` (`tangled` & `distracted`), `content/badges.json`
+    (`steady-star`, `lucky-clover`, `encore-ribbon`), `content/encore.json`
+    (`brisk-breeze`), and `src/shell/discovery-catalog.ts` (`charm-pins`).
+- Bonus CI green fixes (`tools/sim/record-claw.ts:88`,
+  `tests/unit/milestone-141.test.ts:31`):
+  - Wrapped 104-col comment and updated `intoResult` claw final-try state so
+    all **384/384** unit files and `bun run lint` pass cleanly.
+- Evidence: `tests/unit/milestone-311.test.ts`,
+  `tests/e2e/milestone-311.spec.ts` (`@smoke` Chromium + WebKit), `vision`-verified
+  refreshed `feelings-{menu,answered}` baselines, and
+  `art/review/m310-battle-peek-odds-1280.jpg` independently verified via `vision`.
+- Gates: `ink:check`, `typecheck`, `vitest run` (384/384 files / 2,637 tests),
+  `bun run sim` (78/78 + 9 scripts), `qa:check` (24 packs), `purity`, `lint`,
+  `just build` (`index` `150.00 kB`, max non-vendor `375.80 kB < 500 kB`),
+  `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL SHIP-READINESS GATES
+  PASSED`), and Chromium & WebKit `milestone-311`/`232`/`234`/`281`/`feelings`
+  e2e tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -82,11 +82,11 @@ export function battleCommandPreview(
   } else if (command.id === "cast") {
     base = multiFoe
       ? "Sue casts a sparkling lure. Splashes adjacent foes!"
-      : "Sue casts a sparkling lure. Hold to charge!";
+      : "Sue casts a sparkling lure to soothe the critter.";
   } else if (command.id === "juggle") {
     base = multiFoe
       ? "Jordan juggles glowing stars. Ricochets across targets!"
-      : "Jordan juggles glowing stars. Tap on the beat!";
+      : "Jordan juggles glowing stars to dazzle the critter.";
   } else if (command.id === "recover") {
     if (command.label === "Breathe") {
       base = "Take a slow breath to restore 1 MP and ready your move.";

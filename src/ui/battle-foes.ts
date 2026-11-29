@@ -287,6 +287,15 @@ export function createBattlePeekCard(root: HTMLElement): {
   peekStatusBody.append(peekStatusText);
   peekStatusRow.append(peekStatusLabel, peekStatusBody);
 
+  const peekOddsRow = element("div", "battle-peek-row is-odds");
+  peekOddsRow.hidden = true;
+  const peekOddsLabel = element("span", "battle-peek-label");
+  peekOddsLabel.textContent = "ODDS";
+  const peekOddsBody = element("div", "battle-peek-body");
+  const peekOddsText = element("span", "battle-peek-odds-text");
+  peekOddsBody.append(peekOddsText);
+  peekOddsRow.append(peekOddsLabel, peekOddsBody);
+
   const peekFeelingsRow = element("div", "battle-peek-row");
   const peekFeelingsLabel = element("span", "battle-peek-label");
   peekFeelingsLabel.textContent = "Feelings";
@@ -305,6 +314,7 @@ export function createBattlePeekCard(root: HTMLElement): {
     peekMeta,
     peekIntentRow,
     peekStatusRow,
+    peekOddsRow,
     peekFeelingsRow,
     peekTreatsRow,
     peekTip,
@@ -347,6 +357,7 @@ export function createBattlePeekCard(root: HTMLElement): {
       const castId = encoreBossPortraitCast(peek.critterId, revealed);
       const intentNote = peek.intentNote ?? null;
       const statusNote = peek.statusNote ?? null;
+      const oddsNote = peek.oddsNote ?? null;
       const phase2Note = peek.phase2Note ?? null;
       const pager = peek.formationPager ?? null;
       const sig = [
@@ -363,6 +374,7 @@ export function createBattlePeekCard(root: HTMLElement): {
         peek.tip,
         intentNote ?? "",
         statusNote ?? "",
+        oddsNote ?? "",
         phase2Note ?? "",
         pager === null ? "" : `${pager.index}/${pager.total}`,
       ].join("|");
@@ -396,6 +408,8 @@ export function createBattlePeekCard(root: HTMLElement): {
       if (intentNote !== null) setText(peekIntentText, intentNote);
       peekStatusRow.hidden = statusNote === null;
       if (statusNote !== null) setText(peekStatusText, statusNote);
+      peekOddsRow.hidden = oddsNote === null;
+      if (oddsNote !== null) setText(peekOddsText, oddsNote);
       if (peek.knownFeelings !== null && peek.knownFeelings.length > 0) {
         const pills = peek.knownFeelings.map((feelingLabel) => {
           const pill = element("span", "battle-peek-feeling");

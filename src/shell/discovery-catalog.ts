@@ -93,7 +93,7 @@ export const DISCOVERY_CATALOG: Readonly<Record<DiscoveryId, DiscoveryEntry>> = 
     title: "Backpack Charm Pins",
     subtitle: "Journal Upgrade",
     description:
-      "Pin shiny charms in your Journal for wider timing windows and cozy calm-down boosts!",
+      "Pin shiny charms in your Journal for luckier Great hits and cozy calm-down boosts!",
     accent: "#c99322",
     tint: "#fdf6df",
     cue: "sticker",

@@ -1,10 +1,5 @@
 import {
-  blankInput,
-  journalProgress,
-  valleyCompletion,
-  type ActionFrame,
-  type State,
-  type World,
+  blankInput, journalProgress, valleyCompletion, type ActionFrame, type State, type World,
 } from "../core";
 import { evaluateMeritRibbons } from "../core/ribbons";
 import type { CompanionAudioEffect } from "../platform/audio";
@@ -12,9 +7,7 @@ import type { MinigameRecords } from "../platform/minigame-records";
 import type { AtlasImage } from "../ui/atlas";
 import type { PortraitExpression } from "../ui/portraits";
 import {
-  createSaveBookmarks,
-  saveBookmarkFeedbackEffect,
-  type SaveBookmarkCardView,
+  createSaveBookmarks, saveBookmarkFeedbackEffect, type SaveBookmarkCardView,
   type SaveBookmarksView,
 } from "../ui/save-bookmarks";
 import type { createTitleScreen, TitleChoiceId } from "../ui/title";

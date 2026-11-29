@@ -18,11 +18,7 @@ export type MotionPose = {
 };
 
 export const NEUTRAL_POSE: MotionPose = {
-  offsetX: 0,
-  offsetY: 0,
-  scaleX: 1,
-  scaleY: 1,
-  rotation: 0,
+  offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0,
 };
 
 export function composePose(a: MotionPose, b: MotionPose): MotionPose {
@@ -464,15 +460,9 @@ export function stepPaperFlip(
   }
   const activeStart =
     previous.startTick !== null && tick >= previous.startTick ? previous.startTick : null;
-  if (!isHorizontalFacing(facing)) {
-    return { facing: previous.facing, startTick: activeStart };
-  }
-  if (previous.facing === null) {
-    return { facing, startTick: null };
-  }
-  if (facing !== previous.facing) {
-    return { facing, startTick: tick };
-  }
+  if (!isHorizontalFacing(facing)) return { facing: previous.facing, startTick: activeStart };
+  if (previous.facing === null) return { facing, startTick: null };
+  if (facing !== previous.facing) return { facing, startTick: tick };
   return { facing: previous.facing, startTick: activeStart };
 }
 
@@ -481,15 +471,8 @@ export function paperFlipPose(
   enabled = true,
   duration = PAPER_FLIP_TICKS,
 ): MotionPose {
-  if (
-    !enabled ||
-    !Number.isFinite(elapsed) ||
-    duration <= 0 ||
-    elapsed < 0 ||
-    elapsed >= duration
-  ) {
+  if (!enabled || !Number.isFinite(elapsed) || duration <= 0 || elapsed < 0 || elapsed >= duration)
     return { ...NEUTRAL_POSE };
-  }
   const progress = elapsed / duration;
   const card = Math.abs(Math.cos(progress * Math.PI));
   const settle = progress > 0.7 ? Math.sin(((progress - 0.7) / 0.3) * Math.PI) * 0.08 : 0;

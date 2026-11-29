@@ -138,39 +138,27 @@ export function createInputShortcuts(
 
   const handleKeydown = (event: ShortcutKeyEvent): void => {
     if (matchesClosest(event.target, "input, textarea")) return;
-    if (lastInputMode !== "keyboard") {
-      lastInputMode = "keyboard";
-      deps.invalidate();
-    }
+    if (lastInputMode !== "keyboard") { lastInputMode = "keyboard"; deps.invalidate(); }
     const ctx = deps.getContext();
     if (deps.encoreShrine?.isOpen() === true) {
       if (!event.repeat && deps.encoreShrine.handleKeydown(event)) {
-        deps.clearKeyboardTaps();
-        deps.invalidate();
+        deps.clearKeyboardTaps(); deps.invalidate();
       }
       return;
     }
     if (deps.decorPicker?.isOpen() === true) {
       if (deps.decorPicker.handleKeydown(event)) {
-        if (!deps.decorPicker.isOpen()) {
-          deps.swallow("confirm");
-          deps.swallow("cancel");
-        }
-        deps.clearKeyboardTaps();
-        deps.invalidate();
+        if (!deps.decorPicker.isOpen()) { deps.swallow("confirm"); deps.swallow("cancel"); }
+        deps.clearKeyboardTaps(); deps.invalidate();
       }
       return;
     }
     const journalActive = isJournalShortcutActive(ctx);
     if (journalActive && !deps.journal.hasOpenOverlay()) {
-      const inSlider = matchesClosest(
-        event.target,
-        ".journal-opt-slider, .journal-volume-slider",
-      );
+      const inSlider = matchesClosest(event.target, ".journal-opt-slider, .journal-volume-slider");
       if ((event.code === "ArrowUp" || event.code === "ArrowDown") && !inSlider) {
         if (deps.journal.navigateFocus(event.code === "ArrowUp" ? "up" : "down")) {
-          event.preventDefault();
-          deps.invalidate();
+          event.preventDefault(); deps.invalidate();
         }
         return;
       }
@@ -327,15 +315,12 @@ export function createInputShortcuts(
     }
   };
 
-  const handleQaBlur = (): void => {
-    cancelQHold();
-  };
+  const handleQaBlur = (): void => { cancelQHold(); };
 
   const pollGamepad = (): void => {
     deps.gamepad.poll();
     if (deps.gamepad.consumeActivity() && lastInputMode !== "gamepad") {
-      lastInputMode = "gamepad";
-      deps.invalidate();
+      lastInputMode = "gamepad"; deps.invalidate();
     }
     const ctx = deps.getContext();
     const swallowPad = (button: "confirm" | "cancel" | "menu"): void => {

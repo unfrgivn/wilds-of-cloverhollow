@@ -13343,6 +13343,13 @@ every remaining dimension to ship-ready storybook craft:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), and 14/14 Chromium & WebKit
   `milestone-362`/`178`/`201`/`277`/`324` e2e tests.
 
+## Milestone 363: Bubblegum Bay Fishing `.fish-escape` WCAG 2.1.1 Focused `Enter`/`Space` Activation Fix (`fish.ts`) & Final 7 Modular Trims Enforcing a 100% Global `<= 500`-Line `src/` Architecture Gate Across All 430+ Non-`types.ts` Modules (Elevation Track E19CJ) **Status:** ✅ Completed (2026-11-29)
+- Completes 100% minigame `<button>` WCAG 2.1.1 keyboard activation parity in Bubblegum Bay fishing (`src/ui/fish.ts`) and trims the final 7 `501..508`-line files across `src/` to enforce a historic **100% global `<= 500`-line architecture gate across all 430+ non-`types.ts` modules (including `src/main.ts`)** with zero `src/core` changes, zero replay-hash shifts, and zero resting visual pixel changes:
+  - **Bubblegum Bay Fishing `.fish-escape` WCAG 2.1.1 Focused `Enter`/`Space` Activation Fix (`src/ui/fish.ts`):** Binds focused `Enter`/`Space` `keydown` (`event.preventDefault(); event.stopPropagation(); onCancel()`) guarded by `!escape.hidden` alongside `pointerdown` and `click` (`event.detail === 0`), preventing global `Keyboard` (`GAME_KEYS`) from intercepting `Enter`/`Space` as a fishing cast when `.fish-escape` ("Pack up fishing rod") is focused, completing 100% minigame `<button>` WCAG 2.1.1 parity alongside `src/ui/taco.ts` and `src/ui/mole.ts`.
+  - **Final 7 Modular Trims Enforcing 100% Global `<= 500`-Line `src/` Architecture Gate:** Cleanly trims all 7 remaining `501..508`-line files to `<= 496` lines (`src/dev/console.ts`, `src/main.ts`, `src/platform/voice-catalog.ts`, `src/shell/input-shortcuts.ts`, `src/shell/title-flow.ts`, `src/render/vfx-textures.ts`, `src/render/motion.ts`) while preserving 100% behavior, zero `any`, zero non-`const` `as` casts, `<= 100`-column formatting, and `qaEnabled` tree-shakeable dynamic imports.
+- Evidence: `tests/unit/milestone-363.test.ts`, `tests/e2e/milestone-363.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: full `just check` (all unit files including Milestone 362 `milestone-362`, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `61` CSS files guarded), and Chromium & WebKit e2e (`milestone-363`, `milestone-362`, `fish`, `qa`, `0` snapshot diffs).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

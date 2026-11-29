@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 362 + Phase D Complete: 20-Ribbon 5×4 Valley Merit Ribbons Tapestry Gallery + Filter Pills, 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 363 + Phase D Complete: 20-Ribbon 5×4 Valley Merit Ribbons Tapestry Gallery + Filter Pills, 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -402,9 +402,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `scores(-[a-z0-9]+)?`, extracted in Milestone 350 / Track E19CB for `StingerId`, `STINGER_IDS`,
   `StingerNote`, `StingerArrangement`, and `STINGER_ARRANGEMENTS`, re-exported identically via
   `src/platform/stingers.ts` `< 270` lines) modularize the final hotspots so 100% of non-`types.ts`
-  `.ts` files across all of `src/` (including `src/main.ts` and 100% of `src/core/`) enforce
-  a global `<= 520`-line architecture ceiling (tightened in Milestone 350 / Track E19CB from
-  Milestone 337's `< 560`-line gate), and a permanent Zero-`any` / Zero-Non-`const`-`as`
+  `.ts` files across all of `src/` (all 429 modules, including `src/main.ts` and 100% of `src/core/`)
+  enforce a historic 100% global `<= 500`-line architecture gate (tightened in Milestone 363 / Track
+  E19CJ from Milestone 361's `<= 510` and Milestone 350's `<= 520` ceilings via the final 7 modular
+  trims across `src/dev/console.ts`, `src/main.ts`, `src/platform/voice-catalog.ts`,
+  `src/shell/input-shortcuts.ts`, `src/shell/title-flow.ts`, `src/render/vfx-textures.ts`, and
+  `src/render/motion.ts`), and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
   247, 321, 329, 331, 335 & 336).
@@ -861,7 +864,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`"Hold to Skip"`), and Bobber Beach fishing's `.fish-escape` (`"Pack up"` on
   touch, enforced `min-height: 44px` under `:root[data-touch="on"]` in Milestone
   309 / Track E19BD, which also restores 16 legacy e2e specs for PR `#60`'s
-  seeded-RNG battle flow) is a tappable `<button>` wired to `onCancel` without triggering a cast.
+  seeded-RNG battle flow) is a tappable `<button>` wired to `onCancel` via
+  `pointerdown`, VoiceOver/Switch Control `click` (`event.detail === 0`), and
+  focused `Enter`/`Space` `keydown` (`preventDefault` + `stopPropagation`,
+  Milestone 363 / Track E19CJ) without triggering a cast.
   In the bottom-right overworld cluster, a lantern button (`.touch-lantern`,
   rendering an inline storybook lantern SVG via `lanternIcon()` rather than the
   magnifying-glass PNG) appears once Fae has the lantern, showing muted unlit
@@ -7318,7 +7324,11 @@ trunks keep its two exits.
   fish-catches.{png,json}`, built by `tools/art/build-fish.ts`), a live SVG
   wooden fishing rod, quadratic Bezier line, cork bobber, water ripples, and
   submerged fish shadow, plus the top-left Bubblegum Bay Catch Book (`N / 6`),
-  touch-aware pack-up pill, Cast Power Gauge, Watercolor Reel-In Meter,
+  touch-aware pack-up pill (`.fish-escape` pairing `pointerdown`, `click`
+  `event.detail === 0`, and focused `Enter`/`Space` `keydown` with
+  `preventDefault` + `stopPropagation`, completing 100% minigame `<button>`
+  WCAG 2.1.1 keyboard activation parity alongside `src/ui/taco.ts` and
+  `src/ui/mole.ts`, Milestone 363 / Track E19CJ), Cast Power Gauge, Watercolor Reel-In Meter,
   `! BITE !` sticker, and 2-column Catch Reveal card; its bottom caption bar
   accepts `inputMode` (`render(view, record, inputMode)`) and formats via
   `adaptHintForInputMode` so Steam Deck / Gamepad shows `"Press A"` / `"Hold or

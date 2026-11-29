@@ -169,13 +169,14 @@ export function createJournalOptionsPage(options: {
     if (jukeboxBrowsing) callbacks.onResetJukebox();
   });
   nowPlaying.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
+    if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       event.stopPropagation();
       if (jukeboxBrowsing) callbacks.onResetJukebox();
     }
   });
   jukebox.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "ArrowLeft") {
       event.preventDefault();
       event.stopPropagation();

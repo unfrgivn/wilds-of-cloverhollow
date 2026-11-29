@@ -1,0 +1,170 @@
+import { element, setAttribute } from "./dom";
+import {
+  createPortraitMedallion,
+  createPortraitMedallionStack,
+  discoveryPortraitCast,
+} from "./portrait-medallion";
+
+export type DiscoveryIconKind =
+  | "lantern"
+  | "lasso"
+  | "flute"
+  | "charm-pins"
+  | "dual-combos"
+  | "clubhouse-garden"
+  | "encore-shrine";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// Hand-inked 64x64 storybook medallion illustrations (warm #47321f ink outlines,
+// pastel watercolor fills, golden star sparkles) matching Wilds of Cloverhollow's sticker style.
+export const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> = {
+  lantern:
+    '<circle cx="32" cy="36" r="22" fill="#e6d4ff" opacity="0.72"/>' +
+    '<path d="M24 16 C24 9 40 9 40 16" fill="none" stroke="#47321f" ' +
+    'stroke-width="2.6" stroke-linecap="round"/>' +
+    '<rect x="21" y="16" width="22" height="5.5" rx="2.5" fill="#f3c552" ' +
+    'stroke="#47321f" stroke-width="2.2"/>' +
+    '<path d="M22 21.5 L19 46 C19 48.5 21 50 24 50 H40 C43 50 45 48.5 45 46 L42 21.5 Z" ' +
+    'fill="#c59cf5" stroke="#47321f" stroke-width="2.3" stroke-linejoin="round"/>' +
+    '<ellipse cx="32" cy="35" rx="7.5" ry="10.5" fill="#f8eeff"/>' +
+    '<path d="M32 27.5 L34 33 L39.5 35 L34 37 L32 42.5 L30 37 L24.5 35 L30 33 Z" ' +
+    'fill="#ffe47a" stroke="#47321f" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<rect x="20" y="49" width="24" height="5.5" rx="2.5" fill="#e3a844" ' +
+    'stroke="#47321f" stroke-width="2.2"/>' +
+    '<path d="M12 24 L13.8 27.2 L17 29 L13.8 30.8 L12 34 L10.2 30.8 L7 29 L10.2 27.2 Z" ' +
+    'fill="#ffe47a" stroke="#47321f" stroke-width="1.1"/>' +
+    '<path d="M52 21 L53.3 23.6 L56 25 L53.3 26.4 L52 29 L50.7 26.4 L48 25 L50.7 23.6 Z" ' +
+    'fill="#fff2b2" stroke="#47321f" stroke-width="1.1"/>',
+
+  lasso:
+    '<path d="M23.2 28.58 C20.36 25.12 22.19 19.78 27.74 15.34 ' +
+    'C33.3 10.91 41.3 8.39 47.57 9.1 C53.84 9.81 56.95 13.59 55.28 18.47 ' +
+    'C53.6 23.35 47.52 28.21 40.21 30.51 C32.91 32.81 26.04 32.03 23.2 28.58 Z" ' +
+    'fill="none" stroke="#47321f" stroke-width="8.4" stroke-linejoin="round"/>' +
+    '<path d="M23.2 28.58 C17.6 32.8 18.4 39.2 27.6 41.6 C37.2 44 36.4 53.6 20.8 51.6" ' +
+    'fill="none" stroke="#47321f" stroke-width="8.4" stroke-linecap="round"/>' +
+    '<path d="M23.2 28.58 C20.36 25.12 22.19 19.78 27.74 15.34" ' +
+    'fill="none" stroke="#ef7e9d" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M27.74 15.34 C33.3 10.91 41.3 8.39 47.57 9.1" ' +
+    'fill="none" stroke="#f7c948" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M47.57 9.1 C53.84 9.81 56.95 13.59 55.28 18.47" ' +
+    'fill="none" stroke="#6cc98a" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M55.28 18.47 C53.6 23.35 47.52 28.21 40.21 30.51" ' +
+    'fill="none" stroke="#5fc0e3" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M40.21 30.51 C32.91 32.81 26.04 32.03 23.2 28.58" ' +
+    'fill="none" stroke="#b48be8" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M23.2 28.58 C20.4 30.69 19.2 33.35 19.85 35.77" ' +
+    'fill="none" stroke="#ef7e9d" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M19.85 35.77 C20.5 38.2 23 40.4 27.6 41.6" ' +
+    'fill="none" stroke="#f7c948" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M27.6 41.6 C32.4 42.8 34.6 45.8 33.65 48.25" ' +
+    'fill="none" stroke="#6cc98a" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<path d="M33.65 48.25 C32.7 50.7 28.6 52.6 20.8 51.6" ' +
+    'fill="none" stroke="#5fc0e3" stroke-width="4.4" stroke-linecap="round"/>' +
+    '<ellipse cx="23.2" cy="28.58" rx="5.8" ry="4" transform="rotate(-22 23.2 28.58)" ' +
+    'fill="#f3ce95" stroke="#47321f" stroke-width="2.6"/>' +
+    '<path d="M21.8 25.2 L24.6 32" fill="none" stroke="#47321f" ' +
+    'stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M17.2 43.8 L19.14 48.13 L23.86 48.64 L20.34 51.82 L21.31 56.46 ' +
+    'L17.2 54.1 L13.09 56.46 L14.06 51.82 L10.54 48.64 L15.26 48.13 Z" ' +
+    'fill="#f5cb5c" stroke="#47321f" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M51 40 L52.6 43.2 L55.8 44.8 L52.6 46.4 L51 49.6 L49.4 46.4 ' +
+    'L46.2 44.8 L49.4 43.2 Z" ' +
+    'fill="#ffe68a" stroke="#47321f" stroke-width="1.3" stroke-linejoin="round"/>',
+
+  flute:
+    '<g transform="rotate(-26 32 34)">' +
+    '<rect x="7" y="29" width="50" height="9" rx="4.5" fill="#d9eef5" ' +
+    'stroke="#47321f" stroke-width="2.4"/>' +
+    '<rect x="10" y="31" width="44" height="2.4" rx="1.2" fill="#ffffff" opacity="0.8"/>' +
+    '<circle cx="17" cy="33.5" r="2.2" fill="#f5c654" stroke="#47321f" stroke-width="1.4"/>' +
+    '<circle cx="27" cy="33.5" r="2" fill="#7ecce6" stroke="#47321f" stroke-width="1.3"/>' +
+    '<circle cx="34" cy="33.5" r="2" fill="#a2ce8f" stroke="#47321f" stroke-width="1.3"/>' +
+    '<circle cx="41" cy="33.5" r="2" fill="#f2b2c6" stroke="#47321f" stroke-width="1.3"/>' +
+    '<circle cx="48" cy="33.5" r="2" fill="#f5dc82" stroke="#47321f" stroke-width="1.3"/>' +
+    "</g>" +
+    '<path d="M23 24 V13 L32 11 V21" fill="none" stroke="#47321f" ' +
+    'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="20.5" cy="24.5" r="3.2" fill="#f2b2c6" stroke="#47321f" stroke-width="1.8"/>' +
+    '<circle cx="29.5" cy="21.5" r="3.2" fill="#7ecce6" stroke="#47321f" stroke-width="1.8"/>' +
+    '<path d="M46 42 V32 L53 30.5 V39.5" fill="none" stroke="#47321f" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="43.8" cy="42.5" r="2.9" fill="#ffe27a" stroke="#47321f" stroke-width="1.7"/>',
+
+  "charm-pins":
+    '<polygon points="24,38 18,55 26,50.5 31.5,55 31.5,40" fill="#ef8fa6" ' +
+    'stroke="#47321f" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<polygon points="40,38 46,55 38,50.5 32.5,55 32.5,40" fill="#ef8fa6" ' +
+    'stroke="#47321f" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<circle cx="32" cy="27" r="18" fill="#fcefc8" stroke="#47321f" stroke-width="2.6"/>' +
+    '<circle cx="32" cy="27" r="14" fill="none" stroke="#e4b448" stroke-width="2"/>' +
+    '<polygon points="32,14.5 35.6,22.2 44,23.1 37.8,28.8 39.6,37.2 ' +
+    '32,33 24.4,37.2 26.2,28.8 20,23.1 28.4,22.2" ' +
+    'fill="#f8c846" stroke="#47321f" stroke-width="2.1" stroke-linejoin="round"/>' +
+    '<circle cx="23.5" cy="18.5" r="2.2" fill="#ffffff" opacity="0.85"/>',
+
+  "dual-combos":
+    '<path d="M24 44 C13 36 10 30 11.5 24.5 C13.2 18.5 20.5 17.8 24 23 ' +
+    'C27.5 17.8 34.8 18.5 36.5 24.5 C38 30 35 36 24 44 Z" ' +
+    'fill="#f29cb8" stroke="#47321f" stroke-width="2.3" stroke-linejoin="round"/>' +
+    '<path d="M40 48 C29.5 40.5 26.5 35 28 29.8 C29.6 24.2 36.5 23.6 40 28.5 ' +
+    'C43.5 23.6 50.4 24.2 52 29.8 C53.5 35 50.5 40.5 40 48 Z" ' +
+    'fill="#96d7e8" stroke="#47321f" stroke-width="2.3" stroke-linejoin="round"/>' +
+    '<path d="M32 10 L34.6 17.4 L42 20 L34.6 22.6 L32 30 L29.4 22.6 L22 20 L29.4 17.4 Z" ' +
+    'fill="#ffe27a" stroke="#47321f" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<circle cx="15" cy="15" r="2.2" fill="#ffe68a" stroke="#47321f" stroke-width="1.1"/>' +
+    '<circle cx="51" cy="17" r="2.2" fill="#ffe68a" stroke="#47321f" stroke-width="1.1"/>',
+
+  "clubhouse-garden":
+    '<path d="M14 40 H50 L47 53 H17 Z" fill="#c98e5b" ' +
+    'stroke="#47321f" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<rect x="11" y="35" width="42" height="6.5" rx="3" fill="#dfb07e" ' +
+    'stroke="#47321f" stroke-width="2.3"/>' +
+    '<path d="M32 35 V23" stroke="#47321f" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M32 31 C24 31 19 26 19 21 C25 20 30 24 32 31 Z" fill="#89c97a" ' +
+    'stroke="#47321f" stroke-width="2.1" stroke-linejoin="round"/>' +
+    '<path d="M32 31 C40 31 45 26 45 21 C39 20 34 24 32 31 Z" fill="#a2d98f" ' +
+    'stroke="#47321f" stroke-width="2.1" stroke-linejoin="round"/>' +
+    '<circle cx="32" cy="18" r="8.5" fill="#ffd452" stroke="#47321f" stroke-width="2.3"/>' +
+    '<circle cx="29.5" cy="15.5" r="2.2" fill="#fff8d6"/>' +
+    '<path d="M49 12 L50.6 15.2 L53.8 16.8 L50.6 18.4 L49 21.6 ' +
+    'L47.4 18.4 L44.2 16.8 L47.4 15.2 Z" ' +
+    'fill="#ffe68a" stroke="#47321f" stroke-width="1.2" stroke-linejoin="round"/>',
+
+  "encore-shrine":
+    '<path d="M16 52 V28 C16 17 23 12 32 12 C41 12 48 17 48 28 V52 Z" ' +
+    'fill="#efe6d4" stroke="#47321f" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M22 52 V30 C22 23 26.5 19 32 19 C37.5 19 42 23 42 30 V52 Z" ' +
+    'fill="#d9c2f7" stroke="#47321f" stroke-width="2.1"/>' +
+    '<rect x="11" y="50" width="42" height="5.5" rx="2.5" fill="#d8c3a5" ' +
+    'stroke="#47321f" stroke-width="2.2"/>' +
+    '<polygon points="32,23 34.4,28.4 40.2,29 35.8,32.9 37.1,38.6 ' +
+    '32,35.6 26.9,38.6 28.2,32.9 23.8,29 29.6,28.4" ' +
+    'fill="#ffe27a" stroke="#47321f" stroke-width="1.7" stroke-linejoin="round"/>' +
+    '<circle cx="19" cy="12" r="2.8" fill="#ffe68a" stroke="#47321f" stroke-width="1.3"/>' +
+    '<circle cx="32" cy="7.5" r="3.4" fill="#ffd24d" stroke="#47321f" stroke-width="1.4"/>' +
+    '<circle cx="45" cy="12" r="2.8" fill="#ffe68a" stroke="#47321f" stroke-width="1.3"/>',
+};
+
+export function createIconSvg(kind: DiscoveryIconKind): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "discovery-icon");
+  svg.setAttribute("viewBox", "0 0 64 64");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = DISCOVERY_ICON_MARKUP[kind];
+  return svg;
+}
+
+export function createPortraitBadge(kind: DiscoveryIconKind): HTMLSpanElement {
+  const { castIds, expression } = discoveryPortraitCast(kind);
+  const badge = element("span", "discovery-portrait-badge");
+  setAttribute(badge, "aria-hidden", "true");
+  if (castIds.length > 1) {
+    setAttribute(badge, "data-stack", "true");
+    badge.append(createPortraitMedallionStack(castIds, expression, { size: 24 }));
+  } else if (castIds[0] !== undefined) {
+    badge.append(createPortraitMedallion(castIds[0], expression, { size: 28 }));
+  }
+  return badge;
+}

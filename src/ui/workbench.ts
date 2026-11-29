@@ -150,6 +150,13 @@ export function createWorkbench(
     list[next]?.focus();
   };
 
+  const focusEdge = (edge: "first" | "last"): void => {
+    if (!openFlag) return;
+    const list = focusables();
+    const target = edge === "first" ? list[0] : list[list.length - 1];
+    target?.focus({ preventScroll: true });
+  };
+
   const activateFocused = (): void => {
     if (!openFlag) return;
     const active = document.activeElement;
@@ -306,54 +313,39 @@ export function createWorkbench(
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (!openFlag) return false;
     const { code } = event;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (!noMod && code !== "Escape") return false;
+    const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
     if (code === "Escape" || code === "Backspace" || code === "KeyX" || code === "KeyB") {
-      event.preventDefault();
-      event.stopPropagation();
-      close(false);
-      return true;
+      close(false); return stop();
     }
     if (code === "BracketLeft" || code === "PageUp") {
-      event.preventDefault();
-      event.stopPropagation();
       if (event.repeat !== true) stepTab(-1);
-      return true;
+      return stop();
     }
     if (code === "BracketRight" || code === "PageDown") {
-      event.preventDefault();
-      event.stopPropagation();
       if (event.repeat !== true) stepTab(1);
-      return true;
+      return stop();
     }
     const digitIdx = modalDigitIndex(event, WORKBENCH_TABS.length);
     const digitTab = digitIdx === -1 ? undefined : WORKBENCH_TABS[digitIdx];
     if (digitTab !== undefined) {
-      event.preventDefault(); event.stopPropagation();
       if (event.repeat !== true) selectTab(digitTab);
-      return true;
+      return stop();
     }
-    if (code === "Tab") {
-      event.preventDefault();
-      event.stopPropagation();
-      stepFocus(event.shiftKey === true ? -1 : 1);
-      return true;
+    if (code === "Home" || code === "End") {
+      if (event.repeat !== true) focusEdge(code === "Home" ? "first" : "last");
+      return stop();
     }
+    if (code === "Tab") { stepFocus(event.shiftKey === true ? -1 : 1); return stop(); }
     if (code === "ArrowRight" || code === "ArrowDown" || code === "KeyD" || code === "KeyS") {
-      event.preventDefault();
-      event.stopPropagation();
-      stepFocus(1);
-      return true;
+      stepFocus(1); return stop();
     }
     if (code === "ArrowLeft" || code === "ArrowUp" || code === "KeyA" || code === "KeyW") {
-      event.preventDefault();
-      event.stopPropagation();
-      stepFocus(-1);
-      return true;
+      stepFocus(-1); return stop();
     }
     if (code === "Enter" || code === "Space" || code === "KeyZ") {
-      event.preventDefault();
-      event.stopPropagation();
-      activateFocused();
-      return true;
+      activateFocused(); return stop();
     }
     return true;
   };

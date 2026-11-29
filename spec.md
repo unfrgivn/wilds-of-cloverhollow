@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 391 + Phase D Complete: Field Treasures Hub Digit1-9 Instant Shelf Album Launch & OS-Modifier [/] Safety + rich-text-parser/puzzles-goals Splits, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar, Party Level Pill & 1-3 Keycaps, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, W3C ARIA 1.2 Slider PageUp/PageDown + Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 12-of-12 Journal Modal Mastery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 392 + Phase D Complete: 100% Shell & Journal OS-Modifier Safety + Battle Peek & Photo Mode Backspace Exit Parity + encore-checks/checks-v2-view Splits, Field Treasures Hub Digit1-9 Instant Shelf Album Launch & OS-Modifier [/] Safety + rich-text-parser/puzzles-goals Splits, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar, Party Level Pill & 1-3 Keycaps, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, W3C ARIA 1.2 Slider PageUp/PageDown + Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 12-of-12 Journal Modal Mastery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -563,6 +563,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   `clearPuzzleArea`, `resolveOverworldMove`, `pruneAreaState`, `evaluatePuzzleGoals`) into
   `src/core/puzzles-goals.ts` (`< 210` lines, 100% pure, routed into `core-engine`, re-exported
   reference-identically `===` from `src/core/puzzles-queries.ts` `473 -> < 340` lines),
+  and Milestone 392 / Track E19DC completing 100% Shell & Journal OS-modifier
+  (`Ctrl`/`Meta`/`Alt`) safety across all global/Photo/Journal shortcuts (`if (!noMod && event.code !== "Escape") return;` in `src/shell/input-shortcuts.ts` plus `noMod` guard on Journal focus arrow keys, and `if (event.ctrlKey || event.metaKey || event.altKey) return;` before vertical scroll & horizontal/page-flip `Arrow`/`a`/`d` handling in `src/ui/journal-nav.ts`) so OS/browser chords (`Cmd+P`/`Ctrl+P`, `Cmd+T`/`Ctrl+T`, `Cmd+W`/`Ctrl+W`, `Cmd+F`/`Ctrl+F`, `Cmd+G`/`Ctrl+G`, `Cmd+H`/`Ctrl+H`, `Cmd+B`/`Ctrl+B`, `Cmd+I`/`Ctrl+I`, `Cmd+[`/`Cmd+]`, `Cmd+A`/`Cmd+D`) never hijack game actions while `Escape` always works, adding unmodified `Backspace` exit parity for Battle Field Guide Peek (`src/shell/input-shortcuts.ts`) and Photo Mode (`photoKeyAction("Backspace") === "exit"` in `src/shell/overlay-gates.ts` `< 220` lines), alongside two 100% pure zero-cycle `core-engine` headroom splits — extracting Encore Star-Challenge check-speed modifier helpers (`blendInt`, `briskCheckSpec`, `applyEncoreCheckSpec`) into `src/core/encore-checks.ts` (`< 195` lines, re-exported `===` from `src/core/encore.ts` `472 -> < 290` lines) and extracting Check-v2 view projection & hint helpers (`CheckV2State`, `whichOneSlotsAfter`, `whichOneTargetSlot`, `viewCheckV2`, `checkHintV2`) into `src/core/checks-v2-view.ts` (`< 140` lines, re-exported `===` from `src/core/checks-v2.ts` `472 -> < 365` lines),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -1983,8 +1985,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   postcard captures), playing `"toggle-on"` / `"toggle-off"` foley + light
   haptic and displaying `"Framing grid · On"` / `"Framing grid · Off"` in
   `.photo-toast` (Milestones 243 & 249 / Track E19AA). While Photo Mode is
-  active, pressing `Escape` or `KeyB` (both mapped to `"exit"` by pure
-  `photoKeyAction`, Milestone 357 / Track E19CF) exits Photo Mode cleanly;
+  active, pressing `Escape` or unmodified `KeyB`/`Backspace` (all mapped to
+  `"exit"` by pure `photoKeyAction` in `src/shell/overlay-gates.ts`, Milestone
+  357 / Track E19CF & Milestone 392 / Track E19DC, with `Ctrl`/`Meta`/`Alt`
+  chords ignored for every non-`Escape` shortcut in
+  `src/shell/input-shortcuts.ts`) exits Photo Mode cleanly;
   pressing unmodified `Digit1`–`Digit4` (`modalDigitIndex` in
   `src/shell/input-shortcuts.ts`, Milestone 357 / Track E19CF) jumps straight to
   `POSTCARD_FRAME_IDS[0..3]` (`classic`, `meadow`, `starlight`, `seaside`) via
@@ -6580,9 +6585,10 @@ trunks keep its two exits.
   unmodified `[`/`]` (`BracketLeft`/`BracketRight`, Milestone 371 / Track E19CP), or
   pressing gamepad `LB`/`RB`/D-Pad Left/Right flips targets live without
   closing Peek (playing `"atlas-pin"` foley and blocking leaked `flute`/`lasso`
-  inputs while Peek is open); pressing `Escape` or unmodified `KeyB`/`KeyX`
-  closes Peek immediately inside `src/shell/input-shortcuts.ts` with `"cancel"`
-  swallow and keyboard-tap clearing (Milestone 371 / Track E19CP). It shows critter name,
+  inputs while Peek is open); pressing `Escape` or unmodified
+  `Backspace`/`KeyB`/`KeyX` closes Peek immediately inside
+  `src/shell/input-shortcuts.ts` with `"cancel"` swallow and keyboard-tap
+  clearing (Milestone 371 / Track E19CP & Milestone 392 / Track E19DC). It shows critter name,
   level, familiarity (`New Friend` / `Befriended ✓` / `Old Friend ★` using
   `state.calms[species]` and `world.battle.oldFriends.calms`), region name,
   check mechanic badge (`checkMechanicLabel`, exhaustive over all `CheckSpec["kind"]`

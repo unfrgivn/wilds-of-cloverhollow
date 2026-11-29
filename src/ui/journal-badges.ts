@@ -3,17 +3,9 @@ import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
-  buildEquippedChip,
-  buildPinCard,
-  buildPinTriggers,
-  createPinEmblem,
-  isFocusableTarget,
-  makeButton,
-  pinEmblemMarkup,
-  viewSignature,
-  type JournalBadgeRenderEntry,
-  type JournalBadgesFilter,
-  type JournalBadgesRenderView,
+  buildEquippedChip, buildPinCard, buildPinTriggers, createPinEmblem, isFocusableTarget,
+  makeButton, pinEmblemMarkup, viewSignature,
+  type JournalBadgeRenderEntry, type JournalBadgesFilter, type JournalBadgesRenderView,
 } from "./journal-badges-card";
 import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
 import {
@@ -22,9 +14,7 @@ import {
 import { focusableOverlayButtons } from "./journal-overlay-nav";
 
 export {
-  pinEmblemMarkup,
-  type JournalBadgeRenderEntry,
-  type JournalBadgesFilter,
+  pinEmblemMarkup, type JournalBadgeRenderEntry, type JournalBadgesFilter,
   type JournalBadgesRenderView,
 };
 
@@ -329,6 +319,10 @@ export function createJournalBadgesShowcase(options?: {
       const digitIdx = modalDigitIndex(event, FILTER_ORDER.length);
       const digitFilter = digitIdx === -1 ? undefined : FILTER_ORDER[digitIdx];
       if (digitFilter !== undefined) { stop(); focusFilter(digitFilter); return true; }
+      if (noMod && (key === "u" || key === "U")) {
+        const clearBtn = overlay.querySelector<HTMLButtonElement>(".journal-pins-clear-btn");
+        if (clearBtn !== null && !clearBtn.disabled) { stop(); clearBtn.click(); return true; }
+      }
       if (key === "PageDown" || key === "PageUp") {
         stop();
         applyModalScrollKey([albumList, equippedCol, card], key);

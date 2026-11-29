@@ -1,10 +1,8 @@
-import { Container, Graphics, Text, type Renderer } from "pixi.js";
+import { Container, Text, type Renderer } from "pixi.js";
 import type { Area, NavField, Point, State, World } from "../core";
-import { weatherForArea } from "../core/weather";
 import type { AreaView } from "./area-view";
 import { CameraDirector, screenToWorld, worldToScreen } from "./camera";
 import { isReducedMotionActive } from "../platform/reduced-motion";
-import { getCozyWeatherMode } from "../platform/weather-prefs";
 import { fadeAlpha } from "./fade";
 import { PaperGrainOverlay } from "./paper-grain";
 import { createVfxTextures, type VfxTextures } from "./vfx-textures";
@@ -39,10 +37,11 @@ import {
   buildGameViewRenderInfo, resolveNpcChatterScreen, syncDevRenderDiagnostics,
 } from "./view-diagnostics";
 import {
-  computeDarkReveal, computeNoticeMarkViews, computePromptScreenView,
-  computeStoryAtmosphereOptions, computeViewportRect, resolveActivePetReaction,
-  resolveActiveRestSpot, type GameViewRenderInfo, type NoticeMarkView,
-  type PromptScreenView, type ViewportRect,
+  mountGameViewLayers, resolveWeatherAtmosphereOptions, ViewBackdropFrame,
+} from "./view-helpers";
+import {
+  computeNoticeMarkViews, computePromptScreenView, resolveActivePetReaction,
+  resolveActiveRestSpot, type GameViewRenderInfo, type NoticeMarkView, type PromptScreenView,
 } from "./view-projections";
 
 export {
@@ -71,37 +70,27 @@ export class GameView {
   private readonly navOverlay = new NavOverlayController();
   private navField: NavField | null = null;
   private navSnapshot: NavPathSnapshot | null = null;
-  private readonly background = new Graphics();
-  private readonly paper = new Graphics();
-  private readonly fade = new Graphics();
+  private readonly frame = new ViewBackdropFrame();
   private readonly viewport = new Container();
   private readonly scene = new Container();
   private readonly shadowLayer = new Container();
   private readonly paperGrain: PaperGrainOverlay;
-  private viewportRect: ViewportRect = { x: 0, y: 0, width: 0, height: 0 };
   private photoMode = false;
   private readonly lantern: LanternGlowLayer;
   private readonly titleLife: TitleLifeRenderer;
   private readonly emissiveLayer = new Container();
   private readonly depth = new Container();
   private readonly ambientLayer = new Container();
-  private readonly viewportMask = new Graphics();
   private readonly battleView: BattleViewController;
   private readonly label: Text | undefined;
   private areaView: AreaView | undefined;
   private viewWidth = 960;
   private viewHeight = 720;
   private readonly cameraDirector = new CameraDirector();
-  private staticWidth = 0;
-  private staticHeight = 0;
-  private staticPaper = 0;
-  private staticFadeColor = 0xf8edcf;
-  private staticFadeFull = false;
   private readonly assets: AreaAssetManager;
   private petReaction: { id: string; startTick: number } | null = null;
   private restingSpot: { spot: RestSpot; startTick: number } | null = null;
   private previewDialogueTags: string[] | null = null;
-  private darkRevealStart: number | null = null;
 
   constructor(
     private readonly world: World,
@@ -134,27 +123,27 @@ export class GameView {
     this.lantern = new LanternGlowLayer(this.world, this.vfx, this.effects.lanternMoteLayer);
     this.titleLife = new TitleLifeRenderer(this.vfx);
     this.assets = new AreaAssetManager(this.world);
-    this.viewport.addChild(
-      this.scene, this.effects.timeOfDayLayer, this.lantern.lanternLayer,
-      this.emissiveLayer, this.lantern.glowLayer, this.titleLife.layer,
-    );
-    this.viewport.mask = this.viewportMask;
-    this.root.addChild(
-      this.background, this.paper, this.viewport, this.viewportMask,
-      this.cutsceneRender.letterboxLayer, this.battleView.root,
-      this.paperGrain.stageSprite, this.fade,
-    );
-    this.scene.addChild(
-      this.restoration.groundLayer, this.puzzles.groundLayer, this.playground.groundLayer,
-      this.effects.clubhouseRugLayer, this.shadowLayer, this.effects.grassLayer,
-      this.effects.footstepLayer, this.microDelights.pebbleLayer, this.navOverlay.groundLayer,
-      this.atmosphere.under, this.effects.clubhouseBannerLayer, this.depth,
-      this.navOverlay.signLayer, this.ambientLayer,
-      this.atmosphere.over, this.restoration.fxLayer, this.puzzles.fxLayer,
-      this.playground.fxLayer, this.npcLife.reactionLayer, this.effects.emoteLayer,
-      this.cutsceneRender.emoteLayer, this.microDelights.hopSparkleLayer,
-      this.guidingButterfly.layer, this.paperGrain.sceneSprite, this.navOverlay.debugLayer,
-    );
+    mountGameViewLayers({
+      root: this.root, viewport: this.viewport, scene: this.scene, frame: this.frame,
+      viewportChildren: [
+        this.scene, this.effects.timeOfDayLayer, this.lantern.lanternLayer,
+        this.emissiveLayer, this.lantern.glowLayer, this.titleLife.layer,
+      ],
+      rootOverlayChildren: [
+        this.cutsceneRender.letterboxLayer, this.battleView.root, this.paperGrain.stageSprite,
+      ],
+      sceneChildren: [
+        this.restoration.groundLayer, this.puzzles.groundLayer, this.playground.groundLayer,
+        this.effects.clubhouseRugLayer, this.shadowLayer, this.effects.grassLayer,
+        this.effects.footstepLayer, this.microDelights.pebbleLayer, this.navOverlay.groundLayer,
+        this.atmosphere.under, this.effects.clubhouseBannerLayer, this.depth,
+        this.navOverlay.signLayer, this.ambientLayer, this.atmosphere.over,
+        this.restoration.fxLayer, this.puzzles.fxLayer, this.playground.fxLayer,
+        this.npcLife.reactionLayer, this.effects.emoteLayer, this.cutsceneRender.emoteLayer,
+        this.microDelights.hopSparkleLayer, this.guidingButterfly.layer,
+        this.paperGrain.sceneSprite, this.navOverlay.debugLayer,
+      ],
+    });
     if (options.debugLabel) {
       this.label = new Text({ text: "", style: { fill: 0x513b32, fontSize: 18 } });
       this.label.position.set(20, 20);
@@ -174,7 +163,7 @@ export class GameView {
     this.scene.addChildAt(next.ground, 0);
     this.paperGrain.mountArea(area); this.entities.mountNpcs(area);
     this.puzzles.mountArea(area); this.playground.mountArea(area);
-    this.staticWidth = 0; this.resetCamera();
+    this.frame.invalidate(); this.resetCamera();
     this.effects.clearStarGemGlints(); this.guidingButterfly.clear();
     this.navOverlay.clearArea(); this.navField = null; this.navSnapshot = null;
     this.effects.hideClubhouseDisplay();
@@ -182,8 +171,7 @@ export class GameView {
 
   prefetch(area: Area): void { this.assets.prefetch(area); }
   resize(width: number, height: number): void {
-    this.viewWidth = Math.max(960, Math.min(1600, (720 * width) / height));
-    this.viewHeight = 720;
+    this.viewWidth = Math.max(960, Math.min(1600, (720 * width) / height)); this.viewHeight = 720;
   }
   private clearCompanionActions(): void { this.petReaction = null; this.restingSpot = null; }
   triggerPet(id: string, tick: number): void { this.petReaction = { id, startTick: tick }; }
@@ -191,7 +179,6 @@ export class GameView {
     this.restingSpot = spot === null ? null : { spot, startTick: tick };
   }
   isResting(): boolean { return this.restingSpot !== null; }
-
   private activePetReaction(state: State): { id: string; elapsed: number } | null {
     const active = resolveActivePetReaction(this.petReaction, state);
     if (active === null) this.petReaction = null;
@@ -202,7 +189,6 @@ export class GameView {
     if (active === null) this.restingSpot = null;
     return active;
   }
-
   observeNpcTick(state: State): void { this.npcLife.observeTick(state); }
   stepMicroDelights(state: State): { beachBallKicked: boolean } {
     return this.microDelights.stepOverworldTick(state, isReducedMotionActive());
@@ -231,43 +217,13 @@ export class GameView {
     this.photoMode = on; if (this.label !== undefined) this.label.visible = !on;
   }
   isPhotoMode(): boolean { return this.photoMode; }
-  triggerDarkReveal(): void { this.darkRevealStart = performance.now(); }
-  clearDarkReveal(): void { this.darkRevealStart = null; }
+  triggerDarkReveal(): void { this.frame.triggerDarkReveal(); }
+  clearDarkReveal(): void { this.frame.clearDarkReveal(); }
   summonGuidingButterfly(origin: Point, target: Point, meta: GuidingButterflySummonMeta): void {
     this.guidingButterfly.summon(origin, target, meta);
   }
   clearGuidingButterfly(): void { this.guidingButterfly.clear(); }
   isGuidingButterflyActive(): boolean { return this.guidingButterfly.isActive(); }
-
-  private fillFade(width: number, height: number, color: number, dark: boolean): void {
-    if (dark) this.fade.clear().rect(0, 0, width, height).fill(color);
-    else {
-      const { x, y, width: viewW, height: viewH } = this.viewportRect;
-      this.fade.clear().rect(x, y, viewW, viewH).fill(color);
-    }
-    this.staticFadeColor = color; this.staticFadeFull = dark;
-  }
-  private syncFadeGraphics(
-    width: number, height: number, paper: number, dark: boolean, darkColor = 0x0f0b18,
-  ): void {
-    const color = dark ? darkColor : paper;
-    if (width === this.staticWidth && height === this.staticHeight &&
-        color === this.staticFadeColor && dark === this.staticFadeFull) return;
-    this.fillFade(width, height, color, dark);
-  }
-  private drawStatic(
-    width: number, height: number, paper: number, dark: boolean, darkColor = 0x0f0b18,
-  ): void {
-    const rect = computeViewportRect(width, height, this.viewWidth, this.viewHeight);
-    this.viewportRect = rect; this.effects.invalidateTimeOfDay();
-    this.background.clear().rect(0, 0, width, height).fill(0xf8edcf);
-    this.paper.clear().rect(rect.x, rect.y, rect.width, rect.height).fill(paper);
-    this.viewportMask.clear().rect(rect.x, rect.y, rect.width, rect.height).fill(0xffffff);
-    this.lantern.drawBackdrop(rect);
-    this.fillFade(width, height, dark ? darkColor : paper, dark);
-    this.fade.alpha = 0; this.staticWidth = width;
-    this.staticHeight = height; this.staticPaper = paper;
-  }
 
   render(
     state: State, width: number, height: number, resolution: number, options?: RenderOptions,
@@ -277,29 +233,14 @@ export class GameView {
     this.resize(width, height);
     const paused = options?.paused ?? false;
     const reducedMotion = isReducedMotionActive();
-    const darkRevealActive = this.darkRevealStart !== null && !paused && !reducedMotion;
     const loaded = this.areaView;
-    if (loaded === undefined || loaded.area.id !== area.id) {
-      this.drawStatic(
-        width, height, loaded?.paper ?? 0xf8edcf,
-        state.transition?.tone === "dark" || darkRevealActive,
-        darkRevealActive ? 0x05040a : 0x0f0b18,
-      );
-      this.fade.alpha = 1;
-      return;
-    }
-    const reveal = computeDarkReveal(
-      this.darkRevealStart, performance.now(), paused, reducedMotion,
-    );
-    if (reveal.done) this.darkRevealStart = null;
-    const darkFade = state.transition?.tone === "dark" || reveal.alpha > 0.001;
-    const darkColor = reveal.alpha > 0.001 ? 0x05040a : 0x0f0b18;
-    if (width !== this.staticWidth || height !== this.staticHeight ||
-        this.staticPaper !== loaded.paper) {
-      this.drawStatic(width, height, loaded.paper, darkFade, darkColor);
-    } else {
-      this.syncFadeGraphics(width, height, loaded.paper, darkFade, darkColor);
-    }
+    const ready = this.frame.beginRender({
+      areaId: area.id, loadedAreaId: loaded?.area.id, loadedPaper: loaded?.paper,
+      transitionTone: state.transition?.tone, width, height,
+      viewWidth: this.viewWidth, viewHeight: this.viewHeight, paused, reducedMotion,
+      onResize: (rect) => { this.effects.invalidateTimeOfDay(); this.lantern.drawBackdrop(rect); },
+    });
+    if (!ready || loaded === undefined) return;
     const previousState = options?.previousState;
     const indoor = INDOOR_AREAS.has(area.id);
     const activePet = this.activePetReaction(state);
@@ -362,7 +303,8 @@ export class GameView {
     this.effects.renderEmotes(
       state, area, playerPos, prev, alpha, activePet, activeRest, npcLife, reducedMotion,
     );
-    this.effects.renderTimeOfDay(state, this.viewportRect);
+    const viewportRect = this.frame.viewportRect;
+    this.effects.renderTimeOfDay(state, viewportRect);
     this.lantern.update(state, loaded.area, playerPos, this.effects, paused, reducedMotion);
     this.effects.updateStarGemGlints(state, reducedMotion);
     this.effects.updateHealBurst(state, playerPos, reducedMotion);
@@ -371,14 +313,7 @@ export class GameView {
       prev, alpha, paused, reducedMotion, shadowAlpha,
     });
     this.playground.update(area, state, reducedMotion, shadowAlpha);
-    const baseAtmos = computeStoryAtmosphereOptions(this.world, state, area.id, reducedMotion);
-    const weatherInfo = weatherForArea(area.id, state.tick, getCozyWeatherMode());
-    if (typeof document !== "undefined" &&
-        document.documentElement.dataset.activeWeather !== weatherInfo.kind) {
-      document.documentElement.dataset.activeWeather = weatherInfo.kind;
-    }
-    const atmosOptions =
-      weatherInfo.kind === "clear" ? baseAtmos : { ...baseAtmos, weather: weatherInfo.kind };
+    const atmosOptions = resolveWeatherAtmosphereOptions(this.world, state, area.id, reducedMotion);
     this.atmosphere.update(
       area.id, area.width, area.height, tl.ambientTick,
       state.battle === null && state.arcade === null, this.lantern.blend, atmosOptions,
@@ -393,36 +328,31 @@ export class GameView {
     });
     this.cutsceneRender.update({
       state, previousState: prev, alpha, playerPos, shadowAlpha, livingMotion, reducedMotion,
-      viewportRect: this.viewportRect, overworldVisible,
+      viewportRect, overworldVisible,
     });
     this.titleLife.update(
-      overworldVisible ? tl.clock : 0, this.viewportRect, tl.drift, paused, reducedMotion,
+      overworldVisible ? tl.clock : 0, viewportRect, tl.drift, paused, reducedMotion,
     );
     this.battleView.root.position.set(frame.battleShake.x, frame.battleShake.y);
     this.viewport.visible = overworldVisible; this.scene.visible = overworldVisible;
     this.guidingButterfly.update(
-      performance.now(),
-      overworldVisible && !this.photoMode && state.dialogue === null &&
-        state.cutscene === undefined && state.transition === null,
-      reducedMotion,
+      performance.now(), overworldVisible && !this.photoMode && state.dialogue === null &&
+        state.cutscene === undefined && state.transition === null, reducedMotion,
     );
     this.depth.sortChildren();
     this.paperGrain.update({
-      areaId: area.id, paused, overworldVisible, viewportRect: this.viewportRect, width, height,
+      areaId: area.id, paused, overworldVisible, viewportRect, width, height,
       camera: { x: frame.camera.x + tl.drift.x, y: frame.camera.y + tl.drift.y },
       baseScale: frame.baseScale,
     });
-    syncDevRenderDiagnostics(
-      this.label, state, width, this.photoMode,
-      import.meta.env.DEV || import.meta.env.MODE === "harness"
-        ? {
-            zoom: frame.zoom, framing: frame.framing, shakeOffset: frame.shakeOffset,
-            effects: this.effects, titleInfo: this.titleLife.info(),
-          }
-        : undefined,
-    );
-    const fade = fadeAlpha(state.transition, this.world.tunables.doorFadeTicks);
-    this.fade.alpha = Math.max(fade, reveal.alpha);
+    const devTelemetry = import.meta.env.DEV || import.meta.env.MODE === "harness"
+      ? {
+          zoom: frame.zoom, framing: frame.framing, shakeOffset: frame.shakeOffset,
+          effects: this.effects, titleInfo: this.titleLife.info(),
+        }
+      : undefined;
+    syncDevRenderDiagnostics(this.label, state, width, this.photoMode, devTelemetry);
+    this.frame.applyFade(fadeAlpha(state.transition, this.world.tunables.doorFadeTicks));
   }
 
   /** Fae's current feet anchor in CSS pixels, or null before the first render. */

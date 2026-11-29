@@ -14052,5 +14052,20 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-370.test.ts` and `tests/e2e/milestone-370.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-370`, `369`, `368`, `367`, `363`, `335`, `334`, `332`, `317`, `303`, `298`, `music`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `audio-scores` `< 200 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `62` CSS files guarded), and Chromium & WebKit e2e (`milestone-370`, `369`, `367`, `ending`, `0` snapshot diffs).
 
+## Milestone 371: Battle Field Guide Peek `KeyB`/`KeyX` Close & `[`/`]` Multi-Foe Stepping (`input-shortcuts.ts`), Backpack Charm Pins `U` Quick `Unpin All` Shortcut (`journal-badges.ts`), & Zero-Cycle `src/render/title-life-math.ts` + `src/render/view-helpers.ts` Splits (Track E19CP) **Status:** ✅ Completed (2026-11-29)
+- **Battle Field Guide Peek `KeyB`/`KeyX` Close & `[`/`]` Multi-Foe Stepping (`src/shell/input-shortcuts.ts`):**
+  - While Battle Field Guide Peek is open, `Escape` or unmodified `KeyB`/`KeyX` (`!ctrlKey && !metaKey && !altKey`) closes Peek immediately with `preventDefault()`, `stopPropagation()`, `setBattlePeek(false)`, `swallow("cancel")`, and `clearKeyboardTaps()`.
+  - While Battle Field Guide Peek is open and `canBattlePeek(ctx)` holds, `ArrowLeft`/`ArrowRight` or unmodified `BracketLeft`/`BracketRight` (`[`/`]`) steps multi-foe targets via `stepBattleTarget(±1)`, clearing keyboard taps and invalidating on target change, matching Gamepad `LB`/`RB` parity.
+  - Keeps `src/shell/input-shortcuts.ts <= 496` lines (`494` lines).
+- **Backpack Charm Pins `U` Quick `Unpin All` Shortcut (`src/ui/journal-badges.ts`):**
+  - Inside `handleKeydown`, unmodified `u`/`U` triggers the enabled `.journal-pins-clear-btn` (`Unpin All`) button cleanly via `stop()` + `clearBtn.click()` while keeping `src/ui/journal-badges.ts <= 360` lines (`354` lines, strictly `< 370`).
+- **Zero-Cycle `src/render/title-life-math.ts` Split:**
+  - Extracts pure Pixi-free title-screen clock, camera drift, idle entity breathing, and ambient petal/mote/butterfly math (`TITLE_CAMERA_DRIFT_X`, `TITLE_CAMERA_DRIFT_Y`, `TITLE_CAMERA_PERIOD_SEC`, `TITLE_PETAL_COUNT`, `TITLE_MOTE_COUNT`, `TITLE_BUTTERFLY_COUNT`, `TitleClockOptions`, `TitleMotionGuard`, `TitlePetal`, `TitleDustMote`, `TitleButterfly`, `TitleAmbientSnapshot`, `TitleLifeRenderInfo`, `stepTitleClock`, `createTitleClock`, `computeTitleCameraDrift`, `computeTitleEntityPose`, `evaluateTitleAmbientParticles`) into zero-cycle `src/render/title-life-math.ts` (`240` lines, `< 245`), re-exported reference-identically (`===`) from `src/render/title-life.ts` (`496 -> 210` lines, `< 280`).
+- **Zero-Cycle `src/render/view-helpers.ts` Split:**
+  - Extracts `ViewBackdropFrame`, `resolveWeatherAtmosphereOptions`, and `mountGameViewLayers` into zero-cycle `src/render/view-helpers.ts` (`117` lines, `< 120`, zero imports from `./view`), slimming `src/render/view.ts` from `498 -> 428` lines (`< 430`) with 100% identical `GameView` API and visuals.
+- Zero `src/core` changes, zero save-version bumps, zero replay hash shifts, zero resting visual pixel changes.
+- Evidence: `tests/unit/milestone-371.test.ts` and `tests/e2e/milestone-371.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`19` files / `77` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `160.02 kB`, max app chunk `render-engine` `393.40 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `62` CSS files guarded), 14/14 Chromium & WebKit (`milestone-371`, `369`, `234`, `e23-battle-mastery-bestiary`), and 8/8 Chromium (`title`, `plaza`, `0` snapshot diffs).
+
 
 

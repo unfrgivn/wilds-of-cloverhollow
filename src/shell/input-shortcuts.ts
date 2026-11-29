@@ -140,10 +140,8 @@ export function createInputShortcuts(
   const handleKeydown = (event: ShortcutKeyEvent): void => {
     if (matchesClosest(event.target, "input, textarea")) return;
     if (lastInputMode !== "keyboard") { lastInputMode = "keyboard"; deps.invalidate(); }
-    if (
-      !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
-      event.code === "KeyM" && deps.onToggleMute !== undefined
-    ) {
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (!event.repeat && noMod && event.code === "KeyM" && deps.onToggleMute !== undefined) {
       event.preventDefault(); deps.onToggleMute(); deps.invalidate(); return;
     }
     const ctx = deps.getContext();
@@ -204,19 +202,22 @@ export function createInputShortcuts(
     if (event.code === "KeyI" && canBattlePeek(ctx)) {
       event.preventDefault(); deps.setBattlePeek(!deps.getBattlePeekOpen()); return;
     }
-    if (event.code === "Escape" && deps.getBattlePeekOpen()) {
+    if (
+      deps.getBattlePeekOpen() &&
+      (event.code === "Escape" || (noMod && (event.code === "KeyB" || event.code === "KeyX")))
+    ) {
       event.preventDefault(); event.stopPropagation();
       deps.setBattlePeek(false); deps.swallow("cancel"); deps.clearKeyboardTaps(); return;
     }
-    if (
-      deps.getBattlePeekOpen() && canBattlePeek(ctx) &&
-      (event.code === "ArrowLeft" || event.code === "ArrowRight")
-    ) {
-      event.preventDefault(); event.stopPropagation();
-      if (deps.stepBattleTarget?.(event.code === "ArrowRight" ? 1 : -1) === true) {
-        deps.clearKeyboardTaps(); deps.invalidate();
+    if (deps.getBattlePeekOpen() && canBattlePeek(ctx)) {
+      const d: -1 | 0 | 1 =
+        event.code === "ArrowRight" || (noMod && event.code === "BracketRight") ? 1
+        : event.code === "ArrowLeft" || (noMod && event.code === "BracketLeft") ? -1 : 0;
+      if (d !== 0) {
+        event.preventDefault(); event.stopPropagation();
+        if (deps.stepBattleTarget?.(d) === true) { deps.clearKeyboardTaps(); deps.invalidate(); }
+        return;
       }
-      return;
     }
     if (
       deps.pickBattleMenuByIndex !== undefined &&
@@ -260,7 +261,7 @@ export function createInputShortcuts(
         deps.playChoiceMove(); deps.invalidate(); return;
       }
       if (
-        !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+        noMod && !event.shiftKey &&
         (event.code === "BracketLeft" || event.code === "BracketRight")
       ) {
         event.preventDefault(); deps.clearKeyboardTaps();
@@ -276,12 +277,10 @@ export function createInputShortcuts(
     const qa = deps.qa;
     if (qa === undefined) return;
     if (event.code === "KeyQ") {
-      if (matchesClosest(event.target, "input, textarea")) return;
-      if (qa.isConsoleOpen()) return;
+      if (matchesClosest(event.target, "input, textarea") || qa.isConsoleOpen()) return;
       event.preventDefault();
       if (event.repeat) return;
-      qa.openMenu();
-      cancelQHold();
+      qa.openMenu(); cancelQHold();
       const startedAt = event.timeStamp ?? timer.now();
       const handle = timer.set(() => {
         qHold = null;

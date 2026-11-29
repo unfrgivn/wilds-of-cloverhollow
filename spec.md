@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 370 + Phase D Complete: Steam Deck / Gamepad Ending Credits Cast-Roll Scrolling & Zero-Cycle music-catalog / scores-synth Splits, Backpack Charm Pins Live Seeded-RNG Battle Odds Preview, Unpin All & Smart Loadout Presets (Luck/Sparkle/Cozy), 36-Sticker 6×6 Zero-Orphan Ending Credits Wall, Ending Credits Scroll & Field Note Parity, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 371 + Phase D Complete: Battle Field Guide Peek `KeyB`/`KeyX` Close & `[`/`]` Multi-Foe Stepping, Backpack Charm Pins `U` Quick `Unpin All` Shortcut & Zero-Cycle `title-life-math.ts` / `view-helpers.ts` Splits, Steam Deck / Gamepad Ending Credits Cast-Roll Scrolling & Zero-Cycle music-catalog / scores-synth Splits, Backpack Charm Pins Live Seeded-RNG Battle Odds Preview, Unpin All & Smart Loadout Presets (Luck/Sparkle/Cozy), 36-Sticker 6×6 Zero-Orphan Ending Credits Wall, Ending Credits Scroll & Field Note Parity, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -421,7 +421,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   identically from `src/core/music.ts` `< 300` lines) plus Web Audio synthesis primitives, stereo
   reverb impulse, and sustained voice schedulers (`bass`/`pad`/`chip`) into zero-cycle
   `src/platform/scores-synth.ts` (`< 240` lines, routed automatically into `audio-scores` via
-  `scores(-[a-z0-9]+)?`, re-exported identically from `src/platform/music-synth.ts` `< 340` lines)),
+  `scores(-[a-z0-9]+)?`, re-exported identically from `src/platform/music-synth.ts` `< 340` lines),
+  and Milestone 371 / Track E19CP extracting pure Pixi-free title-screen clock, camera drift,
+  entity idle breathing, and ambient particle math into zero-cycle `src/render/title-life-math.ts`
+  (`< 245` lines, routed into `render-engine`, re-exported identically from `src/render/title-life.ts`
+  `< 280` lines) plus static backdrop/fade/dark-reveal, weather-atmosphere, and scene-graph layer
+  mounting helpers into zero-cycle `src/render/view-helpers.ts` (`< 120` lines, routed into
+  `render-engine`, slimming `src/render/view.ts` `498 -> < 430` lines)),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -6335,10 +6341,13 @@ trunks keep its two exits.
   and 1-remaining-foe battles). Pure DOM-free `stepMultiFoeTargetIndex(foes,
   currentIndex, delta)` wraps forward/backward across active un-soothed foes so
   clicking/tapping `.battle-peek-step` (`‹` / `›`, `>= 44×44 px` on
-  `:root[data-touch="on"]`), pressing keyboard `ArrowLeft`/`ArrowRight`, or
+  `:root[data-touch="on"]`), pressing keyboard `ArrowLeft`/`ArrowRight` or
+  unmodified `[`/`]` (`BracketLeft`/`BracketRight`, Milestone 371 / Track E19CP), or
   pressing gamepad `LB`/`RB`/D-Pad Left/Right flips targets live without
   closing Peek (playing `"atlas-pin"` foley and blocking leaked `flute`/`lasso`
-  inputs while Peek is open). It shows critter name,
+  inputs while Peek is open); pressing `Escape` or unmodified `KeyB`/`KeyX`
+  closes Peek immediately inside `src/shell/input-shortcuts.ts` with `"cancel"`
+  swallow and keyboard-tap clearing (Milestone 371 / Track E19CP). It shows critter name,
   level, familiarity (`New Friend` / `Befriended ✓` / `Old Friend ★` using
   `state.calms[species]` and `world.battle.oldFriends.calms`), region name,
   check mechanic badge (`checkMechanicLabel`, exhaustive over all `CheckSpec["kind"]`
@@ -9014,7 +9023,8 @@ trunks keep its two exits.
       active matches via `aria-pressed="true"`, and disabling cleanly when no
       matching pins are owned) plus one-click **`Unpin All`**
       (`data-pins-clear="true"`, disabled at 0 equipped pins with automatic focus
-      preservation), all enforcing `>= 44 px` touch targets under
+      preservation, also triggered via unmodified keyboard `U` inside
+      `src/ui/journal-badges.ts`, Milestone 371 / Track E19CP), all enforcing `>= 44 px` touch targets under
       `:root[data-touch="on"]`, `@media (hover: hover) and (pointer: fine)`
       zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion parity,
       and `-webkit-touch-callout: none`.

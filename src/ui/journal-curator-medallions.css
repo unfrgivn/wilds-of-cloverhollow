@@ -1,6 +1,7 @@
 .portrait-medallion.journal-weather-curator,
 .portrait-medallion.journal-gems-curator,
 .portrait-medallion.journal-badges-curator,
+.portrait-medallion.journal-postcards-curator,
 .portrait-medallion-stack.journal-ribbons-curators {
   flex-shrink: 0;
   user-select: none;
@@ -18,6 +19,7 @@
   .portrait-medallion.journal-weather-curator,
   .portrait-medallion.journal-gems-curator,
   .portrait-medallion.journal-badges-curator,
+  .portrait-medallion.journal-postcards-curator,
   .portrait-medallion-stack.journal-ribbons-curators {
     transition: none;
     animation: none;
@@ -27,6 +29,7 @@
 :root[data-reduced-motion="on"] .portrait-medallion.journal-weather-curator,
 :root[data-reduced-motion="on"] .portrait-medallion.journal-gems-curator,
 :root[data-reduced-motion="on"] .portrait-medallion.journal-badges-curator,
+:root[data-reduced-motion="on"] .portrait-medallion.journal-postcards-curator,
 :root[data-reduced-motion="on"] .portrait-medallion-stack.journal-ribbons-curators {
   transition: none;
   animation: none;
@@ -42,6 +45,7 @@
     width: 28px;
     height: 28px;
   }
+  .portrait-medallion.journal-postcards-curator,
   .portrait-medallion-stack.journal-ribbons-curators .portrait-medallion {
     width: 24px;
     height: 24px;

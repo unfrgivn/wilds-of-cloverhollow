@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 339)
+Last updated: 2026-11-29 (Milestone 340)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1707,7 +1707,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   focuses the newly active frame pill in grid mode, paired with
   `aria-atomic="true"` on the count pill, lightbox counter, and status banner
   plus `role="list"` / `role="listitem"` on `.journal-postcards-grid` /
-  `.journal-postcard-tile`, Milestone 296 / Track E19AV). While Photo
+  `.journal-postcard-tile`, Milestone 296 / Track E19AV; smiling Fae's `32 px`
+  (`24 px` phone, `src/ui/journal-curator-medallions.css`) circular watercolor
+  bust `.journal-postcards-curator` medallion mounts left of the camera SVG
+  emblem in `.journal-postcards-title-wrap` with `preloadPortraitMedallions()`
+  on open to complete 12-of-12 Journal showcase curator medallions, and
+  unmodified `P` / `S` shortcuts in Lightbox mode immediately trigger Pin to
+  Room (`lbPin.click()`) and Save PNG (`lbSave.click()`), Milestone 339). While Photo
   Mode is active, pressing `Enter`, `Space`, gamepad A (button 0), or
   left-clicking
   the canvas on desktop (via pure `photoModePointerAction` in
@@ -4351,7 +4357,13 @@ trunks keep its two exits.
   Slot 1 (**Clover Mint** `#a2ce8f`), Slot 2 (**Bubblegum Rose** `#f2b2c6`),
   and Slot 3 (**Starlight Butter** `#f5dc82`). Each occupied card shows an
   area watercolor swatch tinted by land accent, current location name,
-  deduplicated land/timestamp subtitle, up to 4 circular die-cut mini party
+  a compact pastel 4-Act chapter pill (`.save-bookmark-act-pill`, `data-act="1"`
+  sage `#e2f4df`, `data-act="2"` aqua `#dff2fb`, `data-act="3"` butter `#fdf2d2`,
+  `data-act="4"` lavender `#ede6fa`, `.is-complete` warm gold `#ffeaa0`,
+  `"Act 1"`..`"Act 4"` / `"★ Complete"`, hidden on empty bookmarks, Milestone
+  339) tucked inside `.save-bookmark-meta` beside the deduplicated land/timestamp
+  subtitle (leaving `.save-bookmark-area` text unchanged and including `actLabel`
+  in the card's accessible `aria-label`), up to 4 circular die-cut mini party
   portraits (`Fae` + `Maddie`/`Sue`/`Jordan` from `PORTRAITS_ATLAS`, calling
   `speakerPortrait(id, summary.crown !== "none" ? "happy" : "neutral")` in
   `src/shell/title-flow.ts` so crowned Valley Explorer / Valley Legend
@@ -8474,9 +8486,10 @@ trunks keep its two exits.
     `SaveStore` dynamically bound to `activeSlot`, routing live autosaves,
     `pagehide` flushes, Battle Defeat resume, and backup imports strictly to
     the active bookmark slot. Supports pure `summarizeSlot` metadata projection
-    (area/land accent, party member IDs, sticker/gem/ribbon counts, Explorer/
-    Legend crown, deterministic `formatSavedTimestamp`), safe `copySlot(from,
-    to)`, and `eraseSlot(slot)`.
+    (area/land accent, 4-Act campaign `actNumber`/`actLabel`/`actComplete` via
+    `evaluateCampaignActs` in Milestone 339, party member IDs, sticker/gem/ribbon
+    counts, Explorer/Legend crown, deterministic `formatSavedTimestamp`), safe
+    `copySlot(from, to)`, and `eraseSlot(slot)`.
 - Format: `{ version: 11, state }` (Milestone 247 / Track E6 Save v11 lock),
   the whole core state, including the serialized Ink state (story variables and
   choices), the party, stickers, the set pieces' moods, this visit's recurring

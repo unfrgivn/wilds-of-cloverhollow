@@ -6,6 +6,7 @@ import {
   type State,
   type World,
 } from "../core";
+import { evaluateCampaignActs, type CampaignActNumber } from "../core/campaign-acts";
 import { evaluateMeritRibbons, MERIT_RIBBON_IDS } from "../core/ribbons";
 import {
   defaultMinigameRecords,
@@ -109,6 +110,9 @@ export type SlotSummary = {
   ribbonCount: number;
   ribbonTotal: number;
   crown: SlotCrown;
+  actNumber: CampaignActNumber | null;
+  actLabel: string;
+  actComplete: boolean;
   savedAt: number | null;
   savedLabel: string | null;
   detailLine: string;
@@ -179,6 +183,9 @@ export function summarizeSlot(
       ribbonCount: 0,
       ribbonTotal: MERIT_RIBBON_IDS.length,
       crown: "none",
+      actNumber: null,
+      actLabel: "",
+      actComplete: false,
       savedAt: null,
       savedLabel: null,
       detailLine: "Open page · ready for a new journey",
@@ -228,6 +235,10 @@ export function summarizeSlot(
     detailLine = parts.join(" · ");
   }
 
+  const campaign = evaluateCampaignActs(world, state);
+  const actNumber: CampaignActNumber = campaign.currentAct;
+  const actComplete = campaign.complete;
+  const actLabel = actComplete ? "★ Complete" : `Act ${actNumber}`;
   const savedAt = options?.savedAt ?? null;
   return {
     slot,
@@ -245,6 +256,9 @@ export function summarizeSlot(
     ribbonCount: ribbons.earned,
     ribbonTotal: ribbons.total,
     crown,
+    actNumber,
+    actLabel,
+    actComplete,
     savedAt,
     savedLabel: formatSavedTimestamp(savedAt, options?.now),
     detailLine,

@@ -1,7 +1,7 @@
 import "./journal-weather.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
-import { isModalDismissKey } from "./journal-nav";
+import { isModalDismissKey, modalDigitIndex, stepGridCardIndex } from "./journal-nav";
 import {
   createWeatherEmblem, MODE_META, weatherBattleForecastNote,
   weatherCompanionPlayNote, weatherEmblemMarkup,
@@ -156,24 +156,17 @@ export function createJournalWeatherAlmanac(options?: {
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (noMod && (key === "[" || code === "BracketLeft")) { stop(); stepTab(-1); return true; }
     if (noMod && (key === "]" || code === "BracketRight")) { stop(); stepTab(1); return true; }
-    if (noMod && !event.shiftKey) {
-      const idx = code.startsWith("Digit") ? Number(code.slice(5)) - 1
-        : /^[1-6]$/.test(key) ? Number(key) - 1 : -1;
-      const target = idx >= 0 ? COZY_WEATHER_MODES[idx] : undefined;
-      if (target !== undefined) { stop(); selectMode(target); return true; }
-    }
-    if ((key === "Enter" || key === " ") &&
+    const digitIdx = modalDigitIndex(event, COZY_WEATHER_MODES.length);
+    const target = digitIdx === -1 ? undefined : COZY_WEATHER_MODES[digitIdx];
+    if (target !== undefined) { stop(); if (!event.repeat) selectMode(target); return true; }
+    if (!event.repeat && (key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }
-    const fwd = key === "ArrowRight" || key === "ArrowDown";
-    const back = key === "ArrowLeft" || key === "ArrowUp";
-    if (fwd || back || key === "Home" || key === "End") {
-      stop();
+    if (noMod) {
       const idx = modeButtons.findIndex(([, btn]) => btn === document.activeElement);
-      const len = modeButtons.length;
-      const next = key === "Home" ? 0 : key === "End" ? len - 1
-        : idx === -1 ? (fwd ? 0 : len - 1) : (idx + (fwd ? 1 : -1) + len) % len;
-      modeButtons[next]?.[1].focus({ preventScroll: true });
+      const cols = typeof window !== "undefined" && window.innerWidth <= 900 ? 2 : 3;
+      const next = stepGridCardIndex(idx, modeButtons.length, key, cols);
+      if (next !== null) { stop(); modeButtons[next]?.[1].focus({ preventScroll: true }); }
     }
     return true;
   };

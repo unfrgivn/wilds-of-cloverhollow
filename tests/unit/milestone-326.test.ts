@@ -33,14 +33,15 @@ describe(
   () => {
     it("wires stepTab, [/], and Digit1-6 into journal-weather.ts within the <260-line cap", () => {
       const weatherSrc = readFileSync("src/ui/journal-weather.ts", "utf8");
+      const navSrc = readFileSync("src/ui/journal-nav.ts", "utf8");
       const verifyAlmanac = (almanac: JournalWeatherAlmanac): boolean => almanac.stepTab(1);
       expect(typeof verifyAlmanac).toBe("function");
 
       expect(weatherSrc).toContain("stepTab: (delta: -1 | 1) => boolean;");
       expect(weatherSrc).toContain('key === "[" || code === "BracketLeft"');
       expect(weatherSrc).toContain('key === "]" || code === "BracketRight"');
-      expect(weatherSrc).toContain('code.startsWith("Digit")');
-      expect(weatherSrc).toContain("/^[1-6]$/");
+      expect(weatherSrc).toContain("modalDigitIndex(event, COZY_WEATHER_MODES.length)");
+      expect(navSrc).toContain('code.startsWith("Digit")');
       expect(weatherSrc).toContain("selectMode(target)");
       expect(weatherSrc).toContain("stepTab, handleKeydown");
 

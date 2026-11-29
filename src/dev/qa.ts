@@ -1,10 +1,6 @@
 import "../ui/qa.css";
-import {
-  readQaCheatSnapshot,
-  thresholdForLevel,
-  type ConsoleOutcome,
-  type ToolName,
-} from "./console";
+import type { ConsoleOutcome } from "./console";
+import { buildCheatsTab } from "./qa-cheats-tab";
 import {
   buildSavesTab,
   buildSettingsTab,
@@ -12,10 +8,12 @@ import {
   type QaConsoleSnapshot,
   type QaTabId,
 } from "./qa-console-ui";
-import { qaEl as el } from "./qa-packs";
+import { qaEl } from "./qa-packs";
+const el = qaEl;
 
 export { levelForThresholds, runConsoleCommand, thresholdForLevel } from "./console";
 export type { ConsoleContext, ConsoleOutcome } from "./console";
+export { ACTION_BUTTONS, buildCheatsTab, SUPPLY_SLIDERS, TOOL_BUTTONS } from "./qa-cheats-tab";
 export {
   QA_SETTING_TOGGLES,
   buildSavesTab,
@@ -31,30 +29,6 @@ export {
   ensureSandboxPack, loadQaPacks, loadQaSlots, qaPackFromUrl, saveQaSlot, shouldShowQaTouchTrigger,
 } from "./qa-packs";
 export type { PackState, QaPack, QaSlotMeta } from "./qa-packs";
-
-const TOOL_BUTTONS: readonly { id: ToolName; label: string }[] = [
-  { id: "lantern", label: "Lantern" },
-  { id: "lasso", label: "Lasso" },
-  { id: "flute", label: "Flute" },
-  { id: "map", label: "Map" },
-];
-
-const SUPPLY_SLIDERS: readonly {
-  id: "coins" | "snacks" | "tickets";
-  label: string;
-  max: number;
-}[] = [
-  { id: "coins", label: "Coins", max: 999 },
-  { id: "snacks", label: "Snacks", max: 99 },
-  { id: "tickets", label: "Tickets", max: 999 },
-];
-
-const ACTION_BUTTONS: readonly { id: string; label: string; command: string }[] = [
-  { id: "stickers-all", label: "All Stickers", command: "stickers all" },
-  { id: "prizes-all", label: "All Prizes", command: "prizes all" },
-  { id: "treats-all", label: "+1 All Treats", command: "treats all" },
-  { id: "garden-ripe", label: "Ripen Garden", command: "garden ripe" },
-];
 
 // The QA console (Milestone 67, spec 11): a tabbed GUI + command line over
 // runConsoleCommand. The shell owns state, save slots, and settings; this DOM
@@ -73,9 +47,6 @@ export function createQaConsole(root: HTMLElement, handlers: QaConsoleHandlers):
 
   const build = (): void => {
     let activeTab: QaTabId = "cheats";
-    let draggingSlider: HTMLInputElement | null = null;
-    let lastSnapshot = handlers.getSnapshot();
-    let lastMembersKey = "";
 
     const madePanel = el("main", "qa-console");
     madePanel.hidden = true;
@@ -191,170 +162,12 @@ export function createQaConsole(root: HTMLElement, handlers: QaConsoleHandlers):
       void executeCommand(line);
     });
 
-    const attachDragTracking = (slider: HTMLInputElement): void => {
-      slider.addEventListener("pointerdown", () => { draggingSlider = slider; });
-      const release = (): void => {
-        if (draggingSlider === slider) draggingSlider = null;
-      };
-      slider.addEventListener("pointerup", release);
-      slider.addEventListener("pointercancel", release);
-      slider.addEventListener("blur", release);
-    };
-
-    // Tab 1: Cheats
-    const cheatsPanel = el("section", "qa-console-panel qa-cheats-panel");
-    cheatsPanel.setAttribute("role", "tabpanel");
-    cheatsPanel.dataset.qaPanel = "cheats";
-    tabPanels.set("cheats", cheatsPanel);
-
-    const suppliesSection = el("div", "qa-section");
-    const suppliesTitle = el("h2", "qa-section-title");
-    suppliesTitle.textContent = "Supplies";
-    suppliesSection.append(suppliesTitle);
-    const supplySliders = new Map<
-      "coins" | "snacks" | "tickets",
-      { slider: HTMLInputElement; value: HTMLSpanElement }
-    >();
-    for (const spec of SUPPLY_SLIDERS) {
-      const row = el("label", "qa-slider-row");
-      const name = el("span", "qa-slider-label");
-      name.textContent = spec.label;
-      const readout = el("span", "qa-slider-value");
-      readout.textContent = "0";
-      const slider = document.createElement("input");
-      slider.type = "range";
-      slider.className = "qa-slider";
-      slider.min = "0";
-      slider.max = String(spec.max);
-      slider.step = "1";
-      slider.dataset.qaSlider = spec.id;
-      slider.setAttribute("aria-label", spec.label);
-      attachDragTracking(slider);
-      slider.addEventListener("input", () => {
-        readout.textContent = slider.value;
-      });
-      slider.addEventListener("change", () => {
-        if (draggingSlider === slider) draggingSlider = null;
-        void executeCommand(`${spec.id} ${slider.value}`);
-      });
-      row.append(name, slider, readout);
-      suppliesSection.append(row);
-      supplySliders.set(spec.id, { slider, value: readout });
-    }
-
-    const levelSection = el("div", "qa-section");
-    const levelTitle = el("h2", "qa-section-title");
-    levelTitle.textContent = "Party Level";
-    const levelRow = el("div", "qa-level-row");
-    const memberSelect = document.createElement("select");
-    memberSelect.className = "qa-select";
-    memberSelect.dataset.qaMember = "";
-    memberSelect.setAttribute("aria-label", "Party member");
-    const levelSlider = document.createElement("input");
-    levelSlider.type = "range";
-    levelSlider.className = "qa-slider";
-    levelSlider.min = "1";
-    levelSlider.max = "99";
-    levelSlider.step = "1";
-    levelSlider.dataset.qaSlider = "level";
-    levelSlider.setAttribute("aria-label", "Level");
-    const levelReadout = el("span", "qa-slider-value qa-level-value");
-    levelReadout.textContent = "Lv 1 (0 XP)";
-    attachDragTracking(levelSlider);
-    const formatLevelReadout = (level: number, xp: number): string => `Lv ${level} (${xp} XP)`;
-    const syncSelectedMemberLevel = (snapshot: QaConsoleSnapshot): void => {
-      const cheats = readQaCheatSnapshot(snapshot.context, snapshot.state, snapshot.partyNames);
-      const picked =
-        cheats.members.find((member) => member.id === memberSelect.value) ?? cheats.members[0];
-      if (picked === undefined) return;
-      if (draggingSlider !== levelSlider) {
-        levelSlider.value = String(picked.level);
-        levelReadout.textContent = formatLevelReadout(picked.level, picked.xp);
-      }
-    };
-    memberSelect.addEventListener("change", () => {
-      draggingSlider = null;
-      syncSelectedMemberLevel(lastSnapshot);
+    const cheatsTab = buildCheatsTab({
+      initialSnapshot: handlers.getSnapshot(),
+      executeCommand,
     });
-    levelSlider.addEventListener("input", () => {
-      const level = Number(levelSlider.value);
-      const xp = thresholdForLevel(lastSnapshot.context.thresholds, level);
-      levelReadout.textContent = formatLevelReadout(level, xp);
-    });
-    levelSlider.addEventListener("change", () => {
-      if (draggingSlider === levelSlider) draggingSlider = null;
-      const who = memberSelect.value === "" ? "fae" : memberSelect.value;
-      void executeCommand(`level ${who} ${levelSlider.value}`);
-    });
-    levelRow.append(memberSelect, levelSlider, levelReadout);
-    levelSection.append(levelTitle, levelRow);
+    tabPanels.set("cheats", cheatsTab.panel);
 
-    const toolsSection = el("div", "qa-section");
-    const toolsTitle = el("h2", "qa-section-title");
-    toolsTitle.textContent = "Tools";
-    const toolsGrid = el("div", "qa-chip-grid");
-    const toolButtons = new Map<ToolName, HTMLButtonElement>();
-    for (const spec of TOOL_BUTTONS) {
-      const button = el("button", "qa-toggle");
-      button.type = "button";
-      button.dataset.qaTool = spec.id;
-      button.setAttribute("aria-pressed", "false");
-      button.textContent = spec.label;
-      button.addEventListener("click", () => {
-        const currentOn = button.getAttribute("aria-pressed") === "true";
-        void executeCommand(`${spec.id} ${currentOn ? "off" : "on"}`);
-      });
-      toolButtons.set(spec.id, button);
-      toolsGrid.append(button);
-    }
-    toolsSection.append(toolsTitle, toolsGrid);
-
-    const storySection = el("div", "qa-section");
-    const storyTitle = el("h2", "qa-section-title");
-    storyTitle.textContent = "Collections & Story";
-    const storyGrid = el("div", "qa-chip-grid");
-    const keepsakesButton = el("button", "qa-toggle");
-    keepsakesButton.type = "button";
-    keepsakesButton.dataset.qaToggle = "keepsakes";
-    keepsakesButton.setAttribute("aria-pressed", "false");
-    keepsakesButton.textContent = "Keepsakes";
-    keepsakesButton.addEventListener("click", () => {
-      const on = keepsakesButton.getAttribute("aria-pressed") === "true";
-      void executeCommand(`keepsakes ${on ? "off" : "on"}`);
-    });
-    const gemsButton = el("button", "qa-toggle");
-    gemsButton.type = "button";
-    gemsButton.dataset.qaToggle = "gems";
-    gemsButton.setAttribute("aria-pressed", "false");
-    gemsButton.textContent = "Star Gems";
-    gemsButton.addEventListener("click", () => {
-      const all = gemsButton.getAttribute("aria-pressed") === "true";
-      void executeCommand(`gems ${all ? "clear" : "all"}`);
-    });
-    const fishButton = el("button", "qa-toggle");
-    fishButton.type = "button";
-    fishButton.dataset.qaToggle = "fish";
-    fishButton.setAttribute("aria-pressed", "false");
-    fishButton.textContent = "Fish";
-    fishButton.addEventListener("click", () => {
-      const all = fishButton.getAttribute("aria-pressed") === "true";
-      void executeCommand(`fish ${all ? "clear" : "all"}`);
-    });
-    storyGrid.append(keepsakesButton, gemsButton, fishButton);
-    for (const spec of ACTION_BUTTONS) {
-      const button = el("button", "qa-action");
-      button.type = "button";
-      button.dataset.qaAction = spec.id;
-      button.textContent = spec.label;
-      button.addEventListener("click", () => {
-        void executeCommand(spec.command);
-      });
-      storyGrid.append(button);
-    }
-    storySection.append(storyTitle, storyGrid);
-    cheatsPanel.append(suppliesSection, levelSection, toolsSection, storySection);
-
-    // Tab 2: Saves & Tab 3: Settings
     const savesTab = buildSavesTab({
       executeCommand,
       onReset: () => {
@@ -368,59 +181,19 @@ export function createQaConsole(root: HTMLElement, handlers: QaConsoleHandlers):
     const settingsTab = buildSettingsTab(handlers, () => syncView(handlers.getSnapshot()));
     tabPanels.set("settings", settingsTab.panel);
 
-    body.append(cheatsPanel, savesTab.panel, settingsTab.panel);
+    body.append(cheatsTab.panel, savesTab.panel, settingsTab.panel);
     card.append(header, body, footer);
     madePanel.append(card);
     root.append(madePanel);
     selectTab(activeTab);
 
     syncView = (snapshot) => {
-      lastSnapshot = snapshot;
       modeBadge.textContent =
         snapshot.activePack === null
           ? "Live game (edits enter QA)"
           : snapshot.activePack.label;
       modeBadge.classList.toggle("is-qa", snapshot.activePack !== null);
-
-      const cheats = readQaCheatSnapshot(snapshot.context, snapshot.state, snapshot.partyNames);
-      const supplyValues: Record<"coins" | "snacks" | "tickets", number> = {
-        coins: cheats.coins,
-        snacks: cheats.snacks,
-        tickets: cheats.tickets,
-      };
-      for (const spec of SUPPLY_SLIDERS) {
-        const pair = supplySliders.get(spec.id);
-        if (pair === undefined) continue;
-        if (draggingSlider !== pair.slider) {
-          const amount = supplyValues[spec.id];
-          pair.slider.value = String(amount);
-          pair.value.textContent = String(amount);
-        }
-      }
-
-      const membersKey = cheats.members.map((member) => `${member.id}:${member.name}`).join("|");
-      if (membersKey !== lastMembersKey) {
-        const prior = memberSelect.value;
-        lastMembersKey = membersKey;
-        memberSelect.replaceChildren();
-        for (const member of cheats.members) {
-          const option = document.createElement("option");
-          option.value = member.id;
-          option.textContent = member.name;
-          memberSelect.append(option);
-        }
-        if (cheats.members.some((member) => member.id === prior)) memberSelect.value = prior;
-        else memberSelect.value = "fae";
-      }
-      syncSelectedMemberLevel(snapshot);
-
-      for (const spec of TOOL_BUTTONS) {
-        toolButtons.get(spec.id)?.setAttribute("aria-pressed", String(cheats.tools[spec.id]));
-      }
-      keepsakesButton.setAttribute("aria-pressed", String(cheats.keepsakesOn));
-      gemsButton.setAttribute("aria-pressed", String(cheats.gemsAll));
-      fishButton.setAttribute("aria-pressed", String(cheats.fishAll));
-
+      cheatsTab.sync(snapshot);
       savesTab.sync(snapshot);
       settingsTab.sync(snapshot);
     };

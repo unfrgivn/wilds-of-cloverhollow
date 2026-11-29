@@ -145,9 +145,7 @@ export function createJournalBadgesShowcase(options?: {
     setText(filterOwned, `Owned (${view.ownedCount})`);
     setText(filterShop, `Shop (${shopCount})`);
     for (const [btn, kind] of [
-      [filterAll, "all"],
-      [filterOwned, "owned"],
-      [filterShop, "shop"],
+      [filterAll, "all"], [filterOwned, "owned"], [filterShop, "shop"],
     ] as const) {
       const selected = activeFilter === kind;
       setAttribute(btn, "aria-pressed", String(selected));
@@ -181,11 +179,8 @@ export function createJournalBadgesShowcase(options?: {
 
     setText(ppText, `PP ${view.usedPp}/${view.maxPp} · Lv ${view.level}`);
     ppDots.replaceChildren(
-      ...Array.from({ length: view.maxPp }, (_, index) =>
-        element(
-          "span",
-          index < view.usedPp ? "journal-pins-pp-dot is-used" : "journal-pins-pp-dot",
-        ),
+      ...Array.from({ length: view.maxPp }, (_, i) =>
+        element("span", i < view.usedPp ? "journal-pins-pp-dot is-used" : "journal-pins-pp-dot"),
       ),
     );
     setText(coinsPill, `${view.coins} coins`);
@@ -288,9 +283,7 @@ export function createJournalBadgesShowcase(options?: {
   });
 
   return {
-    overlay,
-    banner,
-    treasuresBtn,
+    overlay, banner, treasuresBtn,
     open: (view, returnTarget) => {
       if (view === undefined) return;
       const wasOpen = openState;
@@ -321,7 +314,16 @@ export function createJournalBadgesShowcase(options?: {
       if (digitFilter !== undefined) { stop(); focusFilter(digitFilter); return true; }
       if (noMod && (key === "u" || key === "U")) {
         const clearBtn = overlay.querySelector<HTMLButtonElement>(".journal-pins-clear-btn");
-        if (clearBtn !== null && !clearBtn.disabled) { stop(); clearBtn.click(); return true; }
+        if (clearBtn !== null && !clearBtn.disabled) {
+          stop(); if (!event.repeat) clearBtn.click(); return true;
+        }
+      }
+      const low = key.toLowerCase();
+      const preset = !noMod || event.repeat ? ""
+        : low === "l" ? "lucky" : low === "s" ? "sparkle" : low === "c" ? "cozy" : "";
+      if (preset !== "") {
+        const btn = overlay.querySelector<HTMLButtonElement>(`[data-pins-preset="${preset}"]`);
+        if (btn !== null && !btn.disabled && !btn.hidden) { stop(); btn.click(); return true; }
       }
       if (key === "PageDown" || key === "PageUp") {
         stop();

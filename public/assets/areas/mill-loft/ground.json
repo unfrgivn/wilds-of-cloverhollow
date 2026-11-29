@@ -1,0 +1,23 @@
+{
+  "area": "mill-loft",
+  "pxPerUnit": 2,
+  "width": 2500,
+  "height": 1700,
+  "paper": "#fbfaf5",
+  "tiles": [
+    {
+      "file": "ground_0_0.webp",
+      "x": 0,
+      "y": 0,
+      "width": 1250,
+      "height": 1700
+    },
+    {
+      "file": "ground_1_0.webp",
+      "x": 1250,
+      "y": 0,
+      "width": 1250,
+      "height": 1700
+    }
+  ]
+}

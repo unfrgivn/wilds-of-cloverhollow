@@ -1,0 +1,63 @@
+{
+  "asset": "mill-keeper",
+  "kind": "critter",
+  "name": "Millkeeper Bram",
+  "status": "generated-selected",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "wave": "Art Wave E1",
+  "referenceImages": [
+    "docs/art/concepts/npcs/npc_critter_set.png",
+    "art/scratch/exp-e1/fae-scale-reference.png"
+  ],
+  "selectedOutputs": [
+    "art/source/exp-e1/mill-keeper/body-sheet-raw.png",
+    "art/source/exp-e1/mill-keeper/aura-white-raw.png"
+  ],
+  "promptSummary": "Millkeeper Bram, a kind miller mini-boss: small watercolor character, flour-dusted overalls or apron, warm brown skin, a miller's cap or straw hat, gentle tired smile, warm terracotta; chaos triggered by a purple-fizz spill jamming mill gears; small SOLID purple sparkle chaos marks attached in chaos cells, none in calm cells.",
+  "prop": "ONE flour sack in both paws in EVERY pose",
+  "keyColourJustification": "#FF00FF magenta absent from Bram's warm-brown, cream, tan, flour-white, and purple-sparkle colours; border magenta flood-filled then edge-despilled.",
+  "postProcessing": {
+    "keyColor": "#FF00FF",
+    "bodyKeying": "single flat #FF00FF; border flood fill (fuzz 12%); key-alpha.ts fuzz 30% --holes; edge despill; drop-islands.ts --min 120; despill-edge.ts --key magenta --band 8",
+    "aura": "white-to-alpha.ts; trim; single uniform resize to 488x488; center on 512x512; NOT chroma-keyed; painted-on-white",
+    "sheetLayout": "2x2 equal cells; connected-component extraction; largest component per cell = body; stray FX islands dropped",
+    "uniformScale": "single uniform scale 43.9306% for all 4 body frames (target height 380px); no per-frame stretch",
+    "frameCanvas": "512x512 source px; baseline 504; 8px bottom margin",
+    "atlas": "3x2 grid; 1536x1024; <= 2048x2048; WebP q92; PixiJS v8 JSON",
+    "frames": [
+      "chaos_idle_01",
+      "chaos_burst_01",
+      "soothed_01",
+      "calm_idle_01",
+      "chaos_aura_01"
+    ]
+  },
+  "checker": {
+    "bodyFrames": [
+      "chaos_idle_01",
+      "chaos_burst_01",
+      "soothed_01",
+      "calm_idle_01"
+    ],
+    "auraFrames": [
+      "chaos_aura_01"
+    ],
+    "matteMethods": {
+      "body": "magenta-key",
+      "aura": "white-lift"
+    },
+    "bodyHue": {
+      "min": 0,
+      "max": 0.25,
+      "minFraction": 0.3
+    },
+    "psnrThreshold": 25
+  },
+  "outputs": {
+    "atlas": "public/assets/critters/mill-keeper/mill-keeper.webp",
+    "json": "public/assets/critters/mill-keeper/mill-keeper.json",
+    "review": "art/review/exp-e1-critter-mill-keeper.jpg"
+  },
+  "verify": "bun tools/art/critter-check.ts --recipe art/recipes/exp-e1-mill-keeper.json --atlas public/assets/critters/mill-keeper/mill-keeper.webp"
+}

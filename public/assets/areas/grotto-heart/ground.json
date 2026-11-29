@@ -1,0 +1,23 @@
+{
+  "area": "grotto-heart",
+  "pxPerUnit": 2,
+  "width": 2600,
+  "height": 1800,
+  "paper": "#fcf8ef",
+  "tiles": [
+    {
+      "file": "ground_0_0.webp",
+      "x": 0,
+      "y": 0,
+      "width": 1300,
+      "height": 1800
+    },
+    {
+      "file": "ground_1_0.webp",
+      "x": 1300,
+      "y": 0,
+      "width": 1300,
+      "height": 1800
+    }
+  ]
+}

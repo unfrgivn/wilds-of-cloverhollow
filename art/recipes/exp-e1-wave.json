@@ -1,0 +1,39 @@
+{
+  "asset": "Art Wave E1",
+  "kind": "wave-index",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "areas": [
+    "school-basement",
+    "greenhouse",
+    "mill-yard",
+    "mill-gearhouse",
+    "mill-loft",
+    "tidal-market",
+    "kelp-cove",
+    "grotto-entry",
+    "grotto-vault",
+    "grotto-heart"
+  ],
+  "miniBosses": [
+    "custodian",
+    "mill-keeper",
+    "harbor-master",
+    "glass-sculptor"
+  ],
+  "roamers": [
+    "otter",
+    "pelican"
+  ],
+  "commands": [
+    "bun tools/art/build-exp-e1.ts generate",
+    "bun tools/art/build-exp-e1.ts build"
+  ],
+  "note": "Ships assets + recipes + review only; no content/ or src/ changes. Kit prop-splitting deferred to Wave 2; ground kit plates shipped.",
+  "reviews": [
+    "art/review/exp-e1-areas-act1.jpg",
+    "art/review/exp-e1-areas-act2.jpg",
+    "art/review/exp-e1-critters-minibosses.jpg",
+    "art/review/exp-e1-critters-roamers.jpg"
+  ]
+}

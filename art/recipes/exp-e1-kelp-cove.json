@@ -1,0 +1,40 @@
+{
+  "asset": "kelp-cove ground",
+  "kind": "area-painting",
+  "title": "Whispering Kelp Cove",
+  "land": "bay",
+  "status": "generated-selected",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "wave": "Art Wave E1",
+  "referenceImages": [
+    "public/assets/areas/bay/ground_0_0.webp",
+    "art/scratch/exp-e1/fae-scale-reference.png"
+  ],
+  "promptSummary": "Cloverhollow watercolor-and-ink game art, thin warm-brown ink contour (#5B3530 darkest, #6D4339 soft internal marks, no black outlines), soft watercolor washes with soft edges, warm pastel paper palette, gentle broad light from upper left, cozy storybook style, 2D painted asset, not 3D, not pixel art, no photorealism, no motion blur, no text, no watermark, no UI. PERSPECTIVE: straight-on orthographic 3/4 top-down rectangular room cutaway (matching the reference room exactly): strictly horizontal back wall straight across the top edge, vertical left and right edges, NO front wall, flat horizontal bottom edge. NEVER isometric, NEVER a rotated diamond, NEVER a corner-up diorama block. Floor fills at least two thirds of the rectangle with a clear open walkable route to a back-wall door. SCALE: a standard door is about 1.4x the height of a 280px chibi child sprite; furniture proportions match the reference. Reference images are shown for style and scale only; never draw the reference character. PAINTING: Whispering Kelp Cove. Whispering Kelp Cove outdoor beach: sandy cliff arches draped in giant olive sea-kelp straight across the top edge, shallow turquoise tide pools with sun-bleached driftwood plank bridges, a stranded wooden tide-raft on the side, wide open golden sandy cove floor filling the full bottom width edge-to-edge, clear walkable routes.",
+  "generatedSize": {
+    "width": 3300,
+    "height": 2200,
+    "note": "Gemini 3 Pro Image 2K, uniform scale + center crop, never stretched."
+  },
+  "selectedOutput": "art/source/exp-e1/kelp-cove/painting-raw.png",
+  "postProcessing": [
+    "magick raw -background #fcfbf6 -gravity center -resize 3300x2200^ -extent 3300x2200 +repage",
+    "split into 2x2 opaque WebP q88 tiles (each <= 2048px)",
+    "ground.json: pxPerUnit=2, 3300x2200 source px, paper=#fdf4eb",
+    "review JPEG <=1400px q90 -> art/review/exp-e1-area-kelp-cove.jpg"
+  ],
+  "paper": "#fdf4eb",
+  "outputs": {
+    "tiles": [
+      "public/assets/areas/kelp-cove/ground_0_0.webp",
+      "public/assets/areas/kelp-cove/ground_1_0.webp",
+      "public/assets/areas/kelp-cove/ground_0_1.webp",
+      "public/assets/areas/kelp-cove/ground_1_1.webp"
+    ],
+    "manifest": "public/assets/areas/kelp-cove/ground.json",
+    "review": "art/review/exp-e1-area-kelp-cove.jpg"
+  },
+  "keying": "n/a (opaque ground painting)",
+  "scaleRule": "docs/art/areas.md: door ~1.4x Fae (280 source px); uniform scale; no stretch."
+}

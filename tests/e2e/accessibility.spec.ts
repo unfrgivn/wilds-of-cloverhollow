@@ -136,7 +136,7 @@ test(
     expect((await readState(page)).dialogue).not.toBeNull();
     await expect(ribbon).toBeHidden();
 
-    // Load the lantern QA pack (outdoors in Pinecone Pass with lantern off + flute) to check L & F hints.
+    // Load lantern QA pack (Pinecone Pass, lantern off + flute) to verify L & F hints.
     await page.goto("./?qa=lantern");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => {

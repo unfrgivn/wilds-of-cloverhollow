@@ -201,11 +201,7 @@ const schoolScore: Score = {
     {
       voice: "woodblock",
       gain: 0.28,
-      notes: pulseBars(8, 16, [
-        [4, 76, 1, 0.45],
-        [10, 81, 1, 0.32],
-        [12, 76, 1, 0.48],
-      ]),
+      notes: pulseBars(8, 16, [[4, 76, 1, 0.45], [10, 81, 1, 0.32], [12, 76, 1, 0.48]]),
     },
   ],
 };
@@ -446,14 +442,7 @@ const cafeScore: Score = {
 };
 
 export const townScores = {
-  title: titleScore,
-  home: homeScore,
-  cafe: cafeScore,
-  school: schoolScore,
-  fishing: villageScores.fishing,
-  lodge: villageScores.lodge,
-  clubhouse: villageScores.clubhouse,
-  arcade: arcadeScore,
-  talk: talkScore,
-  morning: morningScore,
+  title: titleScore, home: homeScore, cafe: cafeScore, school: schoolScore,
+  fishing: villageScores.fishing, lodge: villageScores.lodge, clubhouse: villageScores.clubhouse,
+  arcade: arcadeScore, talk: talkScore, morning: morningScore,
 };

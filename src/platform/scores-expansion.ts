@@ -7,9 +7,7 @@ export { sanctuaryScores };
 
 // 25. Loft: "Paper Plane Sketchbook" — 96 BPM, 4/4 C major / A minor daydream (16 bars)
 const loftScore: Score = {
-  bpm: 96,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 96, stepsPerBar: 16, bars: 16,
   tracks: [
     {
       voice: "harp",
@@ -447,11 +445,6 @@ const roadScore: Score = {
 };
 
 export const expansionScores = {
-  loft: loftScore,
-  bloom: bloomScore,
-  road: roadScore,
-  island: islandScore,
-  summit: sanctuaryScores.summit,
-  taco: sanctuaryScores.taco,
-  festival: sanctuaryScores.festival,
+  loft: loftScore, bloom: bloomScore, road: roadScore, island: islandScore,
+  summit: sanctuaryScores.summit, taco: sanctuaryScores.taco, festival: sanctuaryScores.festival,
 };

@@ -1,6 +1,8 @@
+import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
 import { gemMarkup } from "./icons";
 import { applyModalScrollKey } from "./journal-nav";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { StarGemEntry } from "../core/journal";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -128,7 +130,11 @@ export function createJournalGemsLedger(options?: {
   const title = element("h3", "journal-gems-title");
   title.textContent = "STAR GEM LEDGER";
   const count = element("span", "journal-gems-count");
-  titleWrap.append(createHeaderEmblem(), title, count);
+  const curator = createPortraitMedallion("barnaby", "happy", {
+    size: 36,
+    className: "journal-gems-curator",
+  });
+  titleWrap.append(curator, createHeaderEmblem(), title, count);
 
   const closeBtn = element("button", "journal-gems-close");
   closeBtn.type = "button";
@@ -200,6 +206,7 @@ export function createJournalGemsLedger(options?: {
       if (gems === undefined || gems.length === 0) return;
       const wasOpen = openState;
       options?.onBeforeOpen?.();
+      void preloadPortraitMedallions();
       if (!openState) {
         returnFocusEl =
           returnTarget !== undefined && returnTarget !== null

@@ -54,6 +54,11 @@ const PUZZLE_TITLES: Readonly<Record<string, string>> = {
   "root-labyrinth-seal": "Root Labyrinth Seal",
   "canopy-bridge-lowered": "Canopy Bough Bridge",
   "canopy-four-seasons": "Four-Seasons Canopy Seal",
+  "basement-valve": "School Cellar Soda Valve",
+  "greenhouse-sun": "Greenhouse Sunbeam Mirrors",
+  "greenhouse-pollinate": "Greenhouse Bee Harmony",
+  "mill-yard-bridge": "Old Mill Dock Bridge",
+  "mill-gearhouse-unlock": "Mill Gearhouse Mechanism",
 };
 
 function titleCaseId(id: string): string {

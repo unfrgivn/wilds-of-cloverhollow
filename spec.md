@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 348 + Act 4 Expansion: Root Labyrinth & Enchanted Canopy)
+Last updated: 2026-11-29 (Milestone 348 + Act 4 & Act 1 Expansions)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -33,6 +33,20 @@ reference material only.
     `bay_road_open`. East Road (`bay-road`) stays locked (`bay_road_closed`)
     until `bay_road_open`, and Clover Hills' north path to Whispering Woods
     stays locked (`hills_woods_closed`) until Act 3's `found_old_trail`.
+    Act 1 Expansion adds 5 Cloverhollow areas (44 playable areas total, 33
+    critters, 28 sticker slots) and modular `content/story/chapters/exp_act1.ink`
+    with strict §1.2 Milo secrecy: `school-basement` (off `east-hall` on
+    `pe_time`: Maddie `requiredCompanion: "maddie"` plate + crates + Lasso
+    lever setting `basement_valve_closed`, mini-boss `custodian` Caretaker
+    Bramble, Lv 4, `calmMax: 150`, Phase-2 `whack`), `greenhouse` (off `park`
+    on `club_open`: lantern-free sunlight prism + 2 mirrors + crate setting
+    `greenhouse_sun_solved`, 3-note Harmony Flute bee bell & vine barrier), and
+    the 3-room Old Cloverhollow Mill dungeon off `field` on `art_open`
+    (`mill-yard` Lasso swing + dock crate plate + roaming dens ->
+    `mill-gearhouse` 4-note bell + Maddie brake plate + Lasso lever setting
+    `mill_gears_solved` -> `mill-loft` mini-boss `mill-keeper` Millkeeper
+    Bram, Lv 5, `calmMax: 170`, Phase-2 `spin-snag`, setting
+    `mill_wheel_restored`, plus Brass Mill Bell keepsake `mill_bell_keepsake`).
   - **Act 2 (East Road, Bubblegum Bay, Starlight Island & Cliffside Trail: Fae +
     Maddie + Sue)**: East Road -> Bubblegum Bay (Sue joins, Bay Bluebird,
     Lifeguard Ms. Coral, Coastal Pirate Treasure Hunt via dock bottle -> palms
@@ -7733,8 +7747,9 @@ trunks keep its two exits.
   `puzzles: evaluatePuzzleLedger(world, state)` (`src/core/puzzle-ledger.ts`,
   re-exported via `src/core/index.ts`, Milestone 343: dynamically discovers every
   spatial puzzle goal across all playable areas in `world.areas` excluding
-  `"harness"`—currently 23 puzzles across 14 areas including all 6 Phase A Bonus
-  Biome Multi-Step Puzzles and the 4 Act 4 Root Labyrinth & Starlight Canopy
+  `"harness"`—currently 28 puzzles across 18 areas including all 6 Phase A Bonus
+  Biome Multi-Step Puzzles, the 4 Act 4 Root Labyrinth & Starlight Canopy
+  puzzles, and the 5 Act 1 School Basement / Old Greenhouse / Old Mill
   puzzles—deriving human-readable titles with Title-Case
   fallback, real tool/co-op mechanic tags `Sunlight Prism` / `UV Prism` /
   `UV Lantern` / `Rainbow Lasso` / `Harmony Flute` / `Maddie Co-op` / `Sue Co-op`
@@ -7749,7 +7764,7 @@ trunks keep its two exits.
   (`"📖 Quests"` / `"📖 Quests · N/8"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
   SVG header emblem (zero `<text>` nodes), 5 `aria-pressed` category tabs
-  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `Puzzles · N/23`,
+  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `Puzzles · N/28`,
   `>= 44 px` on touch, defaulting to `Town Quests`, `Digit1`–`Digit5`), a pinned
   **Current Chapter** guidance banner (Milestone 306) right above `.journal-chronicle-grid`,
   guidance mirroring PR `#57`'s Ask Maddie bubble 1-to-1 at `>= 7:1` ink contrast, 2-column

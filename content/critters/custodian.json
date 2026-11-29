@@ -1,0 +1,144 @@
+{
+  "id": "custodian",
+  "species": "custodian",
+  "name": "Fizzy Caretaker Bramble",
+  "calmName": "Caretaker Bramble",
+  "atlas": "assets/critters/custodian/custodian.json",
+  "auraCentre": {
+    "x": 257.3,
+    "y": 249
+  },
+  "bodyCentre": {
+    "x": 243,
+    "y": 320.7
+  },
+  "figureHeight": 380,
+  "overworldHeight": 136,
+  "battleHeight": 280,
+  "touchRadius": 85,
+  "calmMax": 150,
+  "energyMax": 6,
+  "sticker": {
+    "id": "custodian",
+    "name": "Caretaker Bramble",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "custodian_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "grumpy",
+    "zoomy",
+    "curious"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.45,
+    "check": {
+      "kind": "lean",
+      "puffTicks": 46,
+      "starts": [
+        42,
+        106
+      ],
+      "forces": [
+        2,
+        3
+      ],
+      "steer": 5,
+      "spring": 3
+    },
+    "big": {
+      "kind": "lean",
+      "puffTicks": 38,
+      "starts": [
+        40,
+        92,
+        144
+      ],
+      "forces": [
+        2,
+        3
+      ],
+      "steer": 5,
+      "spring": 3
+    }
+  },
+  "windUp": {
+    "start": 2,
+    "every": 3,
+    "bubbles": 2,
+    "lines": {
+      "start": "Caretaker Bramble twirls his soapy mop bucket! Sudsy purple bubbles swell up!",
+      "puffing": "The whirling mop bucket fizzes even taller!",
+      "fizzle": "Pop-pop! Fae pops every soapy bubble, and the mop bucket settles down."
+    }
+  },
+  "lines": {
+    "intro": "Caretaker Bramble sweeps in circles with swirly eyes. \"Chairs! Buckets! Everything's fizzy!\"",
+    "command": "How can Fae calm Caretaker Bramble?",
+    "soothe": {
+      "great": "Fae hums a tidy sweeping rhythm. Caretaker Bramble slows his broom with a sigh!",
+      "good": "Fae speaks softly. Caretaker Bramble leans on his broomstick for a breath.",
+      "miss": "Caretaker Bramble whisks a flurry of sparkly dust right past Fae's boots."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie pounces on a rolling sponge! Caretaker Bramble chuckles!",
+        "good": "Maddie bats a soapy bubble across the wooden planks.",
+        "miss": "Maddie skids across a fresh spot of mop suds."
+      },
+      "cast": {
+        "great": "Sue's ribbon loops neatly around the stray mop handles. \"Tidy work!\"",
+        "good": "Sue's ribbon dances above the supply crates.",
+        "miss": "Sue's ribbon snags on a broom bristle."
+      },
+      "juggle": {
+        "great": "Jordan juggles three soft sponges in a gentle arc. Caretaker Bramble grins!",
+        "good": "Jordan tosses a fluffy duster high, and Bramble watches.",
+        "miss": "Jordan drops a sponge with a squeaky splat."
+      }
+    },
+    "snack": "Fae shares a warm cracker. Caretaker Bramble nibbles and steadies his hat.",
+    "burst": "Spinning brooms whip up a soapy breeze! Lean steady into the gust!",
+    "burstResult": {
+      "great": "Fae balances right through the broom breeze without a wobble!",
+      "good": "Fae steadies her boots against most of the sudsy gust!",
+      "miss": "Whoosh! A soapy puff tickles Fae's nose."
+    },
+    "soothed": "Caretaker Bramble blinks. The swirls fade, and his broom rests quietly at his side.",
+    "rest": "Fae's shoes are sudsy from all that sweeping. Time for a quick rest.",
+    "run": "Fae steps back toward the cellar stairs while Bramble sweeps in loops."
+  },
+  "coins": 20,
+  "level": 4
+}

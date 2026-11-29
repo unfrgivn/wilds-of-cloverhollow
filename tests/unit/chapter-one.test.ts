@@ -42,6 +42,8 @@ describe("chapter one", () => {
       "moon-owl": "chaos",
       "taco-chef": "chaos",
       "dream-stag": "chaos",
+      custodian: "chaos",
+      "mill-keeper": "chaos",
     });
     // And on the way: a park pup once the park's critters were out. Every calm
     // paid 8 coins and counts for its species.

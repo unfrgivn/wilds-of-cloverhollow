@@ -126,17 +126,13 @@ export const NAMED_VOICES: Readonly<Record<string, VoiceProfile>> = {
     duration: 0.056,
     gain: 0.054,
   },
-  "chef bea": {
-    wave: "triangle",
-    notes: [349, 392, 440, 392],
-    duration: 0.048,
-    gain: 0.052,
+  "chef bea": { wave: "triangle", notes: [349, 392, 440, 392], duration: 0.048, gain: 0.052 },
+  "chef mateo": { wave: "triangle", notes: [262, 294, 330, 392], duration: 0.05, gain: 0.054 },
+  "caretaker bramble": {
+    wave: "triangle", notes: [216, 242, 268, 242], duration: 0.055, gain: 0.054,
   },
-  "chef mateo": {
-    wave: "triangle",
-    notes: [262, 294, 330, 392],
-    duration: 0.05,
-    gain: 0.054,
+  "millkeeper bram": {
+    wave: "triangle", notes: [204, 229, 256, 229], duration: 0.056, gain: 0.055,
   },
   "dream memory shrine": {
     wave: "sine",

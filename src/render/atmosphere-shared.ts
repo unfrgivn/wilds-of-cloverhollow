@@ -51,9 +51,21 @@ export const INDOOR_SUNLIT = new Set([
   "music",
   "art-room",
   "clubhouse",
+  "school-basement",
+  "greenhouse",
+  "mill-gearhouse",
+  "mill-loft",
 ]);
 
-export const MEADOW_AREAS = new Set(["park", "playground", "hills", "field", "lane", "crossing"]);
+export const MEADOW_AREAS = new Set([
+  "park",
+  "playground",
+  "hills",
+  "field",
+  "lane",
+  "crossing",
+  "mill-yard",
+]);
 
 export const PLAZA_ARCHES: readonly [number, number][] = [
   [691, 490],

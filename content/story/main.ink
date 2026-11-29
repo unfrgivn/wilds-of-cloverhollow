@@ -5,6 +5,7 @@ INCLUDE systems/gems_and_lasso.ink
 INCLUDE systems/arcade.ink
 INCLUDE chapters/act1_morning.ink
 INCLUDE chapters/act1_school.ink
+INCLUDE chapters/exp_act1.ink
 INCLUDE chapters/act2_bay.ink
 INCLUDE chapters/act3_pass.ink
 INCLUDE chapters/act4_forest.ink

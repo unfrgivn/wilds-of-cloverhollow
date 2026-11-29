@@ -200,6 +200,7 @@ describe("the arrival roll", () => {
       "crossing",
       "hills",
       "lane",
+      "mill-yard",
       "park",
       "pass",
       "trail",

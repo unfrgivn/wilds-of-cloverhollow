@@ -130,7 +130,17 @@ describe("gentleCheckSpec", () => {
       }
     }
     expect(seen).toEqual(
-      new Set(["ring", "charge", "chain", "catch", "lean", "trace", "peekaboo", "echo"]),
+      new Set([
+        "ring",
+        "charge",
+        "chain",
+        "catch",
+        "lean",
+        "trace",
+        "peekaboo",
+        "echo",
+        "spin-snag",
+      ]),
     );
   });
 
@@ -247,7 +257,7 @@ describe("world map land progress and bus routes", () => {
     const initial = landStickerProgress(world, emptyState);
 
     expect(Object.keys(initial)).toEqual(world.lands.map((land) => land.id));
-    expect(initial.cloverhollow).toEqual({ owned: 0, total: 10 });
+    expect(initial.cloverhollow).toEqual({ owned: 0, total: 12 });
     expect(initial.bay).toEqual({ owned: 0, total: 3 });
     expect(initial.pass).toEqual({ owned: 0, total: 4 });
     expect(initial.trail).toEqual({ owned: 0, total: 7 });
@@ -258,7 +268,7 @@ describe("world map land progress and bus routes", () => {
     const withFrogAndKid = landStickerProgress(world, {
       stickers: ["fountain-frog", "hooded-kid"],
     });
-    expect(withFrogAndKid.cloverhollow).toEqual({ owned: 1, total: 10 });
+    expect(withFrogAndKid.cloverhollow).toEqual({ owned: 1, total: 12 });
     expect(withFrogAndKid.bay).toEqual({ owned: 1, total: 3 });
     expect(withFrogAndKid.enchanted).toEqual({ owned: 1, total: 3 });
   });

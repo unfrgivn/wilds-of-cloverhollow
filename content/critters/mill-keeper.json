@@ -1,0 +1,133 @@
+{
+  "id": "mill-keeper",
+  "species": "mill-keeper",
+  "name": "Fizzy Millkeeper Bram",
+  "calmName": "Millkeeper Bram",
+  "atlas": "assets/critters/mill-keeper/mill-keeper.json",
+  "auraCentre": {
+    "x": 255.3,
+    "y": 252.9
+  },
+  "bodyCentre": {
+    "x": 262.7,
+    "y": 303
+  },
+  "figureHeight": 380,
+  "overworldHeight": 138,
+  "battleHeight": 280,
+  "touchRadius": 85,
+  "calmMax": 170,
+  "energyMax": 6,
+  "sticker": {
+    "id": "mill-keeper",
+    "name": "Millkeeper Bram",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "mill_keeper_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "zoomy",
+    "grumpy",
+    "curious"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.45,
+    "check": {
+      "kind": "spin-snag",
+      "spinsNeeded": 5,
+      "spinTicks": 160,
+      "snagTicks": 80,
+      "targetTick": 48,
+      "greatWindow": 7,
+      "goodWindow": 14
+    },
+    "big": {
+      "kind": "spin-snag",
+      "spinsNeeded": 6,
+      "spinTicks": 152,
+      "snagTicks": 76,
+      "targetTick": 48,
+      "greatWindow": 6,
+      "goodWindow": 13
+    }
+  },
+  "windUp": {
+    "start": 2,
+    "every": 3,
+    "bubbles": 2,
+    "lines": {
+      "start": "Millkeeper Bram hoists a puffy flour sack! Sparkling purple clouds billow out!",
+      "puffing": "The puffy flour sack swells with fizzy sparkles!",
+      "fizzle": "Pop-pop! Fae pops every flour bubble, and the cloud drifts gently down."
+    }
+  },
+  "lines": {
+    "intro": "Millkeeper Bram spins a flour sack with swirly eyes. \"The gears! The festival loaves!\"",
+    "command": "How can Fae calm Millkeeper Bram?",
+    "soothe": {
+      "great": "Fae hums the steady turn of the creek wheel. Millkeeper Bram's swirls soften!",
+      "good": "Fae speaks warmly. Millkeeper Bram pauses to brush flour from his cap.",
+      "miss": "Millkeeper Bram tosses up a puff of sparkly flour over Fae's tune."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie bats a dancing flour puff into a heart shape! Millkeeper Bram laughs!",
+        "good": "Maddie leaps through a little cloud of flour dust.",
+        "miss": "Maddie sneezes with a powdery white nose!"
+      },
+      "cast": {
+        "great": "Sue's ribbon catches a swirling grain scoop mid-air. \"Splendid catch!\"",
+        "good": "Sue's ribbon twirls gently through the sunlit loft.",
+        "miss": "Sue's ribbon tangles in a flour sack string."
+      },
+      "juggle": {
+        "great": "Jordan juggles three tidy grain pouches in steady time. Millkeeper Bram beams!",
+        "good": "Jordan tosses a small burlap pouch high, and Bram nods along.",
+        "miss": "Jordan drops a pouch with a soft snowy poof."
+      }
+    },
+    "snack": "Fae shares a crunchy cracker. Millkeeper Bram munches gratefully and catches his breath.",
+    "burst": "Whirling flour sacks tumble overhead! Spin your lasso and snag them safely!",
+    "burstResult": {
+      "great": "Fae snags every swirling flour sack into a neat stack!",
+      "good": "Fae catches most of the whirling sacks before they scatter!",
+      "miss": "Poof! A soft cloud of flour dusts Fae's boots."
+    },
+    "soothed": "Millkeeper Bram blinks. The swirls fade, and he sets the flour sack gently on the planks.",
+    "rest": "Fae's sleeves are dusted in flour. Time for a quick breather.",
+    "run": "Fae steps back toward the loft door while flour dust settles softly."
+  },
+  "coins": 25,
+  "level": 5
+}

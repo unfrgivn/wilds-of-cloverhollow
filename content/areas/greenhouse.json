@@ -1,0 +1,242 @@
+{
+  "id": "greenhouse",
+  "name": "Cloverhollow Old Greenhouse",
+  "land": "cloverhollow",
+  "ground": "greenhouse",
+  "width": 1450,
+  "height": 950,
+  "walkable": [
+    [
+      415,
+      535
+    ],
+    [
+      635,
+      535
+    ],
+    [
+      635,
+      485
+    ],
+    [
+      815,
+      485
+    ],
+    [
+      815,
+      535
+    ],
+    [
+      1035,
+      535
+    ],
+    [
+      1110,
+      685
+    ],
+    [
+      1160,
+      855
+    ],
+    [
+      285,
+      855
+    ],
+    [
+      345,
+      685
+    ]
+  ],
+  "blockers": [
+    [
+      [
+        615,
+        610
+      ],
+      [
+        840,
+        610
+      ],
+      [
+        840,
+        720
+      ],
+      [
+        615,
+        720
+      ]
+    ]
+  ],
+  "triggers": [
+    {
+      "id": "park",
+      "polygon": [
+        [
+          660,
+          485
+        ],
+        [
+          790,
+          485
+        ],
+        [
+          790,
+          520
+        ],
+        [
+          660,
+          520
+        ]
+      ],
+      "target": {
+        "area": "park",
+        "spawn": "greenhouse"
+      }
+    }
+  ],
+  "spawns": {
+    "door": {
+      "x": 725,
+      "y": 558,
+      "facing": "down"
+    }
+  },
+  "interactables": [
+    {
+      "id": "greenhouse-terrarium",
+      "point": {
+        "x": 725,
+        "y": 735
+      },
+      "knot": "greenhouse_terrarium",
+      "prompt": "Look"
+    },
+    {
+      "id": "greenhouse-seed-rack",
+      "point": {
+        "x": 1030,
+        "y": 775
+      },
+      "knot": "greenhouse_seed_rack",
+      "prompt": "Look"
+    },
+    {
+      "id": "greenhouse-bee-hive",
+      "point": {
+        "x": 960,
+        "y": 565
+      },
+      "knot": "greenhouse_bee_hive",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [],
+  "npcs": [],
+  "props": [],
+  "puzzles": {
+    "pushables": [
+      {
+        "id": "greenhouse-beam-crate",
+        "kind": "crate",
+        "x": 455,
+        "y": 635,
+        "radius": 20,
+        "lassoable": true
+      }
+    ],
+    "emitters": [
+      {
+        "id": "greenhouse-sun-emitter",
+        "x": 380,
+        "y": 635,
+        "direction": "right",
+        "requiresLantern": false
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "greenhouse-mirror-1",
+        "x": 525,
+        "y": 635,
+        "orientation": "ne"
+      },
+      {
+        "id": "greenhouse-mirror-2",
+        "x": 525,
+        "y": 785,
+        "orientation": "nw"
+      }
+    ],
+    "receivers": [
+      {
+        "id": "greenhouse-sun-receiver",
+        "x": 725,
+        "y": 785,
+        "radius": 28
+      }
+    ],
+    "bells": [
+      {
+        "id": "greenhouse-bee-bell",
+        "style": "bell",
+        "x": 380,
+        "y": 785,
+        "sequence": [
+          "up",
+          "right",
+          "down"
+        ],
+        "hintLabel": "Red · Yellow · Green",
+        "radius": 130
+      }
+    ],
+    "bridges": [
+      {
+        "id": "greenhouse-vine-gate",
+        "style": "vine",
+        "opensOn": "greenhouse-pollinate",
+        "polygon": [
+          [
+            895,
+            535
+          ],
+          [
+            950,
+            535
+          ],
+          [
+            950,
+            605
+          ],
+          [
+            895,
+            605
+          ]
+        ],
+        "visualPoint": {
+          "x": 922,
+          "y": 568
+        }
+      }
+    ],
+    "goals": [
+      {
+        "id": "greenhouse-sun",
+        "requireReceivers": [
+          "greenhouse-sun-receiver"
+        ],
+        "inkVariable": "greenhouse_sun_solved",
+        "rewardCoins": 12,
+        "rewardSnacks": 1
+      },
+      {
+        "id": "greenhouse-pollinate",
+        "requireBells": [
+          "greenhouse-bee-bell"
+        ],
+        "rewardCoins": 10,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

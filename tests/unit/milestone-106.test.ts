@@ -112,9 +112,9 @@ describe("Milestone 106: Wildlife Flyers, Credits Scaling, Shop Voices & 14-Area
     expect(voiceForSpeaker("Trail Note")).toEqual(voiceForSpeaker(null));
   });
 
-  it("validates all 32 resting areas strictly inside walkable floor and clear of obstacles", () => {
+  it("validates all resting areas strictly inside walkable floor and clear of obstacles", () => {
     const areas = new Set(REST_SPOTS.map((spot) => spot.area));
-    expect(areas.size).toBe(39);
+    expect(areas.size).toBe(44);
     expect([...areas].sort()).toEqual([
       "arcade",
       "art-room",
@@ -130,6 +130,7 @@ describe("Milestone 106: Wildlife Flyers, Credits Scaling, Shop Voices & 14-Area
       "east-hall",
       "enchanted",
       "field",
+      "greenhouse",
       "gym",
       "hills",
       "island",
@@ -138,6 +139,9 @@ describe("Milestone 106: Wildlife Flyers, Credits Scaling, Shop Voices & 14-Area
       "lane",
       "lodge",
       "market",
+      "mill-gearhouse",
+      "mill-loft",
+      "mill-yard",
       "milo-house",
       "mist",
       "music",
@@ -150,6 +154,7 @@ describe("Milestone 106: Wildlife Flyers, Credits Scaling, Shop Voices & 14-Area
       "rosie-cottage",
       "sanctuary",
       "school",
+      "school-basement",
       "starlight-nexus",
       "sue-cottage",
       "summit",

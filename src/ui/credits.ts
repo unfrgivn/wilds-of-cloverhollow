@@ -5,6 +5,7 @@ import {
 } from "../platform/postcard-frames";
 import { POSTCARD_STAMP_META, stepPostcardStamp } from "../platform/postcard-stamps";
 import { subscribePostcardStamp } from "../platform/postcard-stamps";
+import { getPostcardStamp, type PostcardStampId } from "../platform/postcard-stamps";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, svgElement } from "./dom";
 import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
@@ -41,9 +42,8 @@ function cloverStampSvg(): SVGSVGElement {
   const svg = svgElement("svg", "credits-postcard-stamp-svg");
   svg.setAttribute("viewBox", "0 0 36 40"); svg.setAttribute("aria-hidden", "true");
   const field = svgElement("rect", "credits-stamp-field", svg);
-  field.setAttribute("x", "3"); field.setAttribute("y", "3");
+  field.setAttribute("x", "3"); field.setAttribute("y", "3"); field.setAttribute("rx", "3");
   field.setAttribute("width", "30"); field.setAttribute("height", "34");
-  field.setAttribute("rx", "3");
   const stem = svgElement("path", "credits-stamp-stem", svg);
   stem.setAttribute("d", "M18 20 C19 26 22 30 26 33");
   for (const [cx, cy] of [[18, 12], [25, 19], [18, 26], [11, 19]] as const) {
@@ -140,9 +140,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       closeHandler();
     }
   };
-  screen.addEventListener("click", () => {
-    if (!screen.hidden) closeHandler();
-  });
+  screen.addEventListener("click", () => { if (!screen.hidden) closeHandler(); });
   screen.addEventListener("keydown", (event) => {
     if (screen.hidden) return;
     handleCreditsKey(event);
@@ -166,10 +164,9 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   postcardFigure.tabIndex = 0;
   postcardFigure.setAttribute("role", "button");
   postcardFigure.setAttribute("aria-label", "Save commemorative ending postcard");
-  postcardFigure.title = "Click or press P to save your commemorative postcard";
+  postcardFigure.title = "Click or press P/S to save · 1–4 / [/] Frame · T Stamp";
   postcardFigure.addEventListener("click", (event) => {
-    event.stopPropagation();
-    triggerSavePostcard();
+    event.stopPropagation(); triggerSavePostcard();
   });
   postcardFigure.addEventListener("keydown", (event) => {
     if (screen.hidden || event.repeat) return;
@@ -181,24 +178,28 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   frameLive.setAttribute("role", "status"); frameLive.setAttribute("aria-live", "polite");
   frameLive.setAttribute("aria-atomic", "true");
   const postcardFrame = element("div", "credits-postcard-frame");
+  const syncPostcardAriaLabel = (frame: PostcardFrameId, stamp: PostcardStampId): void => {
+    const label = stamp === "none"
+      ? `Save commemorative ending postcard (${postcardFrameSpec(frame).label} frame)`
+      : `Save commemorative ending postcard ` +
+        `(${postcardFrameSpec(frame).label} frame, ${POSTCARD_STAMP_META[stamp].label} stamp)`;
+    postcardFigure.setAttribute("aria-label", label);
+  };
   const syncPostcardFrame = (frame: PostcardFrameId, announce = false): void => {
     postcardFrame.dataset.frame = frame;
-    postcardFigure.setAttribute(
-      "aria-label",
-      `Save commemorative ending postcard (${postcardFrameSpec(frame).label} frame)`,
-    );
+    syncPostcardAriaLabel(frame, getPostcardStamp());
     if (announce) frameLive.textContent = `Postcard frame: ${postcardFrameSpec(frame).label}`;
   };
   syncPostcardFrame(getPostcardFrame());
   subscribePostcardFrame((frame) => syncPostcardFrame(frame, !screen.hidden));
   subscribePostcardStamp((stamp) => {
+    syncPostcardAriaLabel(getPostcardFrame(), stamp);
     if (!screen.hidden && !suppressStampAnnounce) {
       frameLive.textContent = `Postcard stamp: ${POSTCARD_STAMP_META[stamp].label}`;
     }
   });
   const postcardImg = element("img", "credits-postcard-img");
-  postcardImg.decoding = "sync";
-  postcardImg.draggable = false;
+  postcardImg.decoding = "sync"; postcardImg.draggable = false;
   const postcardStamp = element("span", "credits-postcard-stamp");
   postcardStamp.setAttribute("aria-hidden", "true");
   postcardStamp.append(cloverStampSvg());
@@ -238,9 +239,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       const wasHidden = screen.hidden;
       screen.hidden = !view.visible;
       if (!view.visible) {
-        shown = "";
-        latestSummary = [];
-        atlases = [];
+        shown = ""; latestSummary = []; atlases = [];
         frameLive.textContent = "";
         return;
       }
@@ -258,13 +257,11 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
 
       if (postcard === null) {
         postcardFigure.hidden = true;
-        postcardImg.removeAttribute("src");
-        postcardImg.alt = "";
+        postcardImg.removeAttribute("src"); postcardImg.alt = "";
         postcardCaption.textContent = "";
       } else {
         postcardFigure.hidden = false;
-        postcardImg.src = postcard.src;
-        postcardImg.alt = postcard.alt;
+        postcardImg.src = postcard.src; postcardImg.alt = postcard.alt;
         postcardCaption.textContent = postcard.caption;
       }
 
@@ -312,9 +309,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       );
       if (postcard !== null) sources.add(postcard.src);
       const decoding = [...sources].map((src) => {
-        const image = new Image();
-        image.src = src;
-        return image;
+        const image = new Image(); image.src = src; return image;
       });
       atlases = decoding;
       screen.dataset.stickers = "decoding";

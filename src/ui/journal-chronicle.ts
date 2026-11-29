@@ -88,12 +88,10 @@ function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   setAttribute(card, "data-quest", quest.id); setAttribute(card, "data-quest-status", quest.status);
   const head = element("div", "journal-quest-head", card);
   const castId = chronicleQuestPortraitCast(quest.id);
-  if (castId !== null) {
-    head.append(createPortraitMedallion(
-      castId, quest.status === "done" ? "happy" : "neutral",
-      { size: 34, className: "journal-quest-medallion" },
-    ));
-  }
+  if (castId !== null) head.append(createPortraitMedallion(
+    castId, quest.status === "done" ? "happy" : "neutral",
+    { size: 34, className: "journal-quest-medallion" },
+  ));
   const heading = element("div", "journal-quest-heading", head);
   const row = element("div", "journal-chronicle-row", heading);
   element("span", "journal-quest-title", row).textContent = quest.title;
@@ -105,8 +103,8 @@ function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   element("div", "journal-quest-sub", heading).textContent = `${quest.giver} · ${quest.startArea}`;
   const stepsRow = element("div", "journal-quest-steps", card);
   for (const step of quest.steps) {
-    const cls = step.done ? "journal-step-badge is-done" : "journal-step-badge is-todo";
-    element("span", cls, stepsRow).textContent = `${step.done ? "✓" : "○"} ${step.label}`;
+    element("span", step.done ? "journal-step-badge is-done" : "journal-step-badge is-todo",
+      stepsRow).textContent = `${step.done ? "✓" : "○"} ${step.label}`;
   }
   element("p", "journal-quest-reward", card).textContent = `✦ Reward: ${quest.rewardNote}`;
   return card;
@@ -141,9 +139,8 @@ function buildSceneCard(sc: StorySceneEntry): HTMLElement {
   return card;
 }
 
-function chronicleSignature(
-  tab: ChronicleTabId, pf: PuzzleFilterId, s: StoryChronicleSummary,
-): string {
+function chronicleSignature(tab: ChronicleTabId, pf: PuzzleFilterId,
+  s: StoryChronicleSummary): string {
   const qSig = s.quests.map((q) =>
     `${q.id}:${q.status}:${q.steps.map((st) => (st.done ? 1 : 0)).join("")}`).join(",");
   const cSig = s.clues.map((c) => `${c.id}:${c.found ? 1 : 0}`).join(",");
@@ -164,8 +161,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   const titleWrap = element("div", "journal-chronicle-title-wrap", head);
   const title = element("h3", "journal-chronicle-title"); title.textContent = "VALLEY CHRONICLE";
   const countPill = element("span", "journal-chronicle-count");
-  countPill.setAttribute("aria-live", "polite");
-  countPill.setAttribute("aria-atomic", "true");
+  countPill.setAttribute("aria-live", "polite"); countPill.setAttribute("aria-atomic", "true");
   titleWrap.append(makeSvg("journal-chronicle-emblem", HEADER_CHRONICLE_MARKUP), title, countPill);
   const closeBtn = makeButton("journal-chronicle-close", "Close Valley Chronicle", "×");
   head.append(closeBtn);
@@ -219,8 +215,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
       setText(item.btn, copy.tabLabels[item.id]);
       setAttribute(item.btn, "aria-pressed", String(item.id === activeTab));
     }
-    countPill.classList.toggle("is-complete", copy.complete);
-    setText(countPill, copy.countText);
+    countPill.classList.toggle("is-complete", copy.complete); setText(countPill, copy.countText);
     const puzEntries = summary.puzzles?.entries ?? [];
     puzzleFilters.root.hidden = activeTab !== "puzzles";
     if (activeTab === "puzzles") puzzleFilters.sync(puzEntries, puzzleFilter);
@@ -234,19 +229,15 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     grid.replaceChildren(...nodes);
     footer.classList.toggle("is-complete", copy.complete); setText(footer, copy.footerText);
   };
-
   const sync = (summary: StoryChronicleSummary | undefined): void => {
     latestSummary = summary;
     if (summary === undefined) { treasuresBtn.hidden = true; if (openState) clear(); return; }
-    const questsComplete = summary.questsDone >= summary.questsTotal;
     treasuresBtn.hidden = false;
-    treasuresBtn.classList.toggle("is-complete", questsComplete);
+    treasuresBtn.classList.toggle("is-complete", summary.questsDone >= summary.questsTotal);
     setText(treasuresBtn, summary.questsDone > 0
       ? `📖 Quests · ${summary.questsDone}/${summary.questsTotal}` : "📖 Quests");
-    setAttribute(
-      treasuresBtn, "aria-label",
-      `Open Valley Chronicle, ${summary.questsDone} of ${summary.questsTotal} town quests done`,
-    );
+    setAttribute(treasuresBtn, "aria-label",
+      `Open Valley Chronicle, ${summary.questsDone} of ${summary.questsTotal} town quests done`);
     if (!openState) { if (!overlay.hidden) clear(); return; }
     overlay.hidden = false;
     const nextSig = chronicleSignature(activeTab, puzzleFilter, summary);
@@ -269,9 +260,8 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   for (const item of tabBtns) item.btn.addEventListener("click", () => selectTab(item.id));
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
-  const open = (
-    summary: StoryChronicleSummary | undefined, returnTarget?: HTMLElement | null,
-  ): void => {
+  const open = (summary: StoryChronicleSummary | undefined,
+    returnTarget?: HTMLElement | null): void => {
     if (summary === undefined) return;
     const wasOpen = openState; options?.onBeforeOpen?.();
     if (!openState) {
@@ -287,11 +277,10 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-    const key = event.key;
+    const key = event.key; const activeEl = document.activeElement;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
-    if ((key === "Enter" || key === " ") &&
-      document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
-    ) { stop(); document.activeElement.click(); return true; }
+    if ((key === "Enter" || key === " ") && activeEl instanceof HTMLButtonElement &&
+      card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
       : key === "]" || event.code === "BracketRight" ? 1 : 0;
     if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
@@ -299,19 +288,33 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     const digitTab = digitIdx === -1 ? undefined : tabBtns[digitIdx];
     if (digitTab !== undefined) {
       stop(); const changed = digitTab.id !== activeTab; selectTab(digitTab.id);
-      if (changed) digitTab.btn.focus({ preventScroll: true });
-      return true;
+      if (changed) digitTab.btn.focus({ preventScroll: true }); return true;
     }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
     const pBtns = puzzleFilters.root.hidden ? [] : puzzleFilters.buttons;
-    const barBtns = pBtns.some((b) => b === document.activeElement)
-      ? pBtns : tabBtns.map((item) => item.btn);
-    const barIdx = barBtns.findIndex((btn) => btn === document.activeElement);
-    if (barIdx !== -1 && (
-      key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End"
-    )) {
+    const inPuzBar = pBtns.some((b) => b === activeEl);
+    const barBtns = inPuzBar ? pBtns : tabBtns.map((item) => item.btn);
+    const barIdx = barBtns.findIndex((btn) => btn === activeEl);
+    const pLen = pBtns.length;
+    if (pLen > 0) {
+      const pIdx = pBtns.findIndex((b) => b.getAttribute("aria-pressed") === "true");
+      if ((key === "f" || key === "F") && !event.repeat &&
+        !event.ctrlKey && !event.metaKey && !event.altKey) {
+        stop(); pBtns[(Math.max(0, pIdx) + (event.shiftKey ? -1 : 1) + pLen) % pLen]?.click();
+        return true;
+      }
+      if (barIdx !== -1 && !inPuzBar && key === "ArrowDown") {
+        stop(); (pBtns[pIdx] ?? pBtns[0])?.focus({ preventScroll: true }); return true;
+      }
+      if (inPuzBar && key === "ArrowUp") {
+        stop(); tabBtns.find((t) => t.id === activeTab)?.btn.focus({ preventScroll: true });
+        return true;
+      }
+    }
+    if (barIdx !== -1 && (key === "ArrowLeft" || key === "ArrowRight" ||
+      key === "Home" || key === "End")) {
       stop(); const len = barBtns.length;
       const targetIdx = key === "Home" ? 0 : key === "End" ? len - 1
         : (barIdx + (key === "ArrowRight" ? 1 : -1) + len) % len;
@@ -319,7 +322,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     }
     const len = tiles.length; if (len === 0) return true;
     const cols = activeTab === "scenes" ? 3 : 2;
-    const idx = tiles.findIndex((tile) => tile === document.activeElement);
+    const idx = tiles.findIndex((tile) => tile === activeEl);
     const next = stepGridCardIndex(idx, len, key, cols);
     if (next !== null) {
       stop(); const target = tiles[next]; target?.focus({ preventScroll: true });

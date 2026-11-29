@@ -209,7 +209,10 @@ describe("the ball's way", () => {
     const normalThrow = rolled(skee.centre.x, heldNormal);
     const overThrow = rolled(skee.centre.x, heldOver);
     for (const scale of scales) {
-      for (const phase of ["aiming", "winding", "powering", "rolling", "hopping", "scored"] as const) {
+      const phases = [
+        "aiming", "winding", "powering", "rolling", "hopping", "scored",
+      ] as const;
+      for (const phase of phases) {
         const held = phase === "aiming" || phase === "winding" ? 0 : heldNormal;
         const layout = layoutSkee(
           viewOf({ phase, aim: skee.centre.x, held, throws: [normalThrow] }),

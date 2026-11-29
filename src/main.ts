@@ -1,7 +1,7 @@
 import { Application } from "pixi.js";
 import {
   arcadeView, autosaveNeeded, battleView, blankInput, createState, drainTicks, parseSave,
-  soundCues, stableHash, step, type ActionFrame, type JukeboxTrack, type State,
+  stableHash, step, type ActionFrame, type JukeboxTrack, type State,
 } from "./core";
 import { weatherForArea } from "./core/weather";
 import { loadBrowserContent } from "./content/load";
@@ -25,6 +25,7 @@ import { createTitleSlotController, type TitleMode } from "./shell/title-flow";
 import { createDefeatController } from "./shell/defeat-flow";
 import { creditsConfirmAllowed } from "./shell/credits-flow";
 import { createAreaLoader } from "./shell/area-loader";
+import { createAudioSync } from "./shell/audio-sync";
 import { formatDocumentTitle } from "./shell/document-title";
 import {
   battleCheckOverlay, bindBattleCheckTouch, buildBattleHudView, buildCommandMenuView,
@@ -33,20 +34,17 @@ import {
   keepsBattleArrows,
 } from "./shell/assets";
 import {
-  buildSoundContext, collectLevelUpNotices, createAreaBannerTracker, createJournalNotesCache,
-  createNpcChatterSync, createRibbonCelebrationSync, createToolEventChimeSync,
-  didSwitchBattleTarget, hapticForTick, hasOverworldTapAction, isOverworldConfirm,
-  performOverworldConfirm, resolveArcadeOutcome, resolveAreaBannerContext, resolveSoundtrack,
-  shouldClearRest,
+  collectLevelUpNotices, createAreaBannerTracker, createJournalNotesCache, createNpcChatterSync,
+  createRibbonCelebrationSync, hasOverworldTapAction, isOverworldConfirm, performOverworldConfirm,
+  resolveArcadeOutcome, resolveAreaBannerContext, shouldClearRest,
 } from "./shell/feedback";
 import { createExitMarkersSync } from "./ui/exit-markers";
 import { buildSpeciesXp, createSaveSession } from "./shell/save-storage";
 import { createSaveSlotManager } from "./shell/save-slots";
-import { createAudio, projectMusicMix, resolveSoundtrackWeather } from "./platform/audio";
-import { getHomeRecordTrack, subscribeHomeRecord } from "./platform/home-record-prefs";
+import { createAudio } from "./platform/audio";
 import { getCozyWeatherMode, subscribeCozyWeather } from "./platform/weather-prefs";
 import { createHaptics } from "./platform/haptics";
-import { findSanctuaryCritterByKnot, shopBellForAreaEntry } from "./render/micro-delights";
+import { findSanctuaryCritterByKnot } from "./render/micro-delights";
 import { createGameSettings } from "./platform/game-settings";
 import { isReducedMotionActive } from "./platform/reduced-motion";
 import { createMinigameRecords } from "./platform/minigame-records";
@@ -84,20 +82,16 @@ async function boot(): Promise<void> {
   // Sound starts first, before anything awaits (spec 3.3): its context and its
   // key, pointer, and touch listeners exist before the page finishes loading,
   // so only a gesture made after that can have unlocked it.
-  const sound = createAudio((audioState) => {
-    if (import.meta.env.DEV || import.meta.env.MODE === "harness")
-      console.log(`[cloverhollow] audio ${JSON.stringify({ state: audioState })}`);
+  const qaEnabled = import.meta.env.DEV || import.meta.env.MODE === "harness";
+  const sound = createAudio((s) => {
+    if (qaEnabled) console.log(`[cloverhollow] audio ${JSON.stringify({ state: s })}`);
   });
   const haptics = createHaptics();
-  const qaEnabled = import.meta.env.DEV || import.meta.env.MODE === "harness";
   const [content, qaLoaded] = await Promise.all([
     loadBrowserContent(),
-    qaEnabled
-      ? import("./shell/qa-session").then(async (qaModule) => ({
-          qaModule,
-          qaBoot: await qaModule.loadQaBoot(window.location.search),
-        }))
-      : Promise.resolve(null),
+    qaEnabled ? import("./shell/qa-session").then(async (qaModule) => ({
+      qaModule, qaBoot: await qaModule.loadQaBoot(window.location.search),
+    })) : Promise.resolve(null),
     app.init({
       resizeTo: window, backgroundColor: 0xf8edcf, antialias: true, autoDensity: true,
       resolution: Math.min(window.devicePixelRatio, 2), preference: "webgl",
@@ -111,10 +105,9 @@ async function boot(): Promise<void> {
   if (root === null) throw new Error("Missing #app root");
   root.appendChild(app.canvas); const touch = mountTouchControls();
   const keyboard = new Keyboard(); const gamepad = new GamepadInput();
-  const lanternButton = document.querySelector<HTMLButtonElement>(".touch-lantern");
-  const fluteButton = document.querySelector<HTMLButtonElement>(".touch-flute");
-  const lassoButton = document.querySelector<HTMLButtonElement>(".touch-lasso");
-  const rideExitButton = document.querySelector<HTMLButtonElement>(".touch-ride-exit");
+  const qBtn = (sel: string): HTMLButtonElement | null => document.querySelector(sel);
+  const lanternBtn = qBtn(".touch-lantern"); const fluteBtn = qBtn(".touch-flute");
+  const lassoBtn = qBtn(".touch-lasso"); const rideExitButton = qBtn(".touch-ride-exit");
   const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
   const dialogueBox = createDialogueBox(uiRoot); const prompt = createPrompt(uiRoot);
   const noticeMarks = createNoticeMarks(uiRoot); const fluteWheel = createFluteWheel(uiRoot);
@@ -126,26 +119,22 @@ async function boot(): Promise<void> {
   const windUpBubbles = createWindUpBubbles(uiRoot);
   // While paused by the harness, redraw only after something changes; live draws every frame.
   let drawPending = true; const invalidate = (): void => { drawPending = true; };
-  const withInvalidate = <Args extends unknown[]>(fn: (...args: Args) => void) =>
-    (...args: Args): void => { fn(...args); invalidate(); };
   const syncReducedMotion = (): void => {
     document.documentElement.dataset.reducedMotion = gameSettings.reducedMotion() ? "on" : "off";
   };
-  const gameSettings = createGameSettings(withInvalidate(syncReducedMotion));
+  const gameSettings = createGameSettings(() => { syncReducedMotion(); invalidate(); });
   const minigameRecords = createMinigameRecords(invalidate);
   let activeArcadeRecord: ArcadeRecordBadge | null = null; let fishStreak = 0;
-  syncReducedMotion(); subscribeCozyWeather(invalidate); let harnessStepping = false;
+  syncReducedMotion(); subscribeCozyWeather(invalidate);
   const hudHints = createHudHints(uiRoot); const saveToast = createSaveToast(uiRoot);
   const areaBanner = createAreaBanner(uiRoot); const travelOverlay = createTravelOverlay(uiRoot);
-  const bannerTracker = createAreaBannerTracker();
-  const lightHaptic = (): void => { if (!harnessStepping) haptics.trigger("light"); };
-  const celebrateHaptic = (): void => { if (!harnessStepping) haptics.trigger("celebrate"); };
-  const playToggleFeedback = (on: boolean): void => {
-    sound.playEffect(on ? "toggle-on" : "toggle-off"); lightHaptic();
-  };
-  subscribeHomeRecord((t, user) => { if (user) playToggleFeedback(t !== null); invalidate(); });
-  const bindToggle = (toggle: () => void, isOn: () => boolean): (() => void) =>
-    withInvalidate(() => { toggle(); playToggleFeedback(isOn()); });
+  const bannerTracker = createAreaBannerTracker(); let harnessStepping = false;
+  const audioSync = createAudioSync({
+    world: content.world, sound, haptics, qaEnabled,
+    isHarnessStepping: () => harnessStepping, invalidate,
+  });
+  const { lightHaptic, celebrateHaptic, playCue, playEffect, playToggleFeedback, bindToggle } =
+    audioSync;
   const journal = createJournal(uiRoot); let jukeboxTrack: JukeboxTrack | null = null;
   const title = createTitleScreen(uiRoot); const credits = createCredits(uiRoot);
   battleHud.onSelectTarget((index) => touch.tapTarget(index));
@@ -163,11 +152,8 @@ async function boot(): Promise<void> {
     content.world, uiRoot, view.npcChatterScreen.bind(view), sound.playAmbientChatter,
   );
   const syncExitMarkers = createExitMarkersSync(uiRoot, view.exitMarkersScreen.bind(view));
-  const toolEventChime = createToolEventChimeSync(() => {
-    sound.playEffect("tool-sparkle"); lightHaptic();
-  });
   const ribbonSync = createRibbonCelebrationSync(content.world, uiRoot, () => {
-    sound.playEffect("ribbon-earned"); haptics.trigger("celebrate");
+    playEffect("ribbon-earned"); haptics.trigger("celebrate");
   });
   const maddieWayfinder = createAskMaddieController({
     world: content.world, uiRoot, getState: () => state, view, lightHaptic, invalidate,
@@ -184,10 +170,9 @@ async function boot(): Promise<void> {
   const slotManager = createSaveSlotManager({ parse: parseSlotSave });
   const saveStore = slotManager.asSaveStore();
   let qa: QaSession | null = null; const titleClock = createTitleClock();
-  let encoreShrine: EncoreShrineSession | null = null;
+  let encoreShrine: EncoreShrineSession | null = null; let restored: State | null = null;
   const qaUrlPack = qaBoot?.urlPack ?? null;
   const qaBlocked = qaBoot !== null && qaBoot.error !== null;
-  let restored: State | null = null;
   if (qaUrlPack === null && !qaBlocked) {
     const bootSlots = await slotManager.bootLoad();
     restored = bootSlots.slots[bootSlots.activeSlot];
@@ -206,8 +191,6 @@ async function boot(): Promise<void> {
   });
   const isQaOpen = (): boolean => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen());
   const isQaRestricted = (): boolean => qa?.isRestricted() ?? false;
-  const playCue = (c: Parameters<typeof sound.play>[0], t: number): void => { sound.play(c, t); };
-  const playEffect = (e: Parameters<typeof sound.playEffect>[0]): void => sound.playEffect(e);
   const swallowButton = (b: "confirm" | "cancel" | "menu"): void => { swallowed.add(b); };
   const clearAllTaps = (): void => { keyboard.clearTaps(); gamepad.clearTaps(); };
   const discoveries = createDiscoveryController({
@@ -250,7 +233,7 @@ async function boot(): Promise<void> {
   const resetTransient = (reloadArea = true, keepDarkReveal = false): void => {
     saveSession.clearDirty(); bannerTracker.clear(); saveToast.hide(); vitals.hideToast();
     clubhouseHub.closeAll(true); jukeboxTrack = null; battlePeekOpen = false;
-    activeArcadeRecord = null; fishStreak = 0; levelUpNotices.length = 0; toolEventChime.reset();
+    activeArcadeRecord = null; fishStreak = 0; levelUpNotices.length = 0; audioSync.reset();
     ribbonSync.reset(); discoveries.syncBaseline(state); defeat.reset();
     if (!keepDarkReveal) view.clearDarkReveal();
     encoreShrine?.closeSilent(); photo.setMode(false, true); releasePointer();
@@ -446,14 +429,7 @@ async function boot(): Promise<void> {
     if (battlePeekOpen && !canBattlePeek(gate)) battlePeekOpen = false;
     if (!state.journalOpen || titleMode !== null || qaMenuOpen) jukeboxTrack = null;
     const titleOrQaOpen = titleMode !== null || qaMenuOpen;
-    const { soundtrack, jukebox } = resolveSoundtrack(
-      content.world, state, jukeboxTrack, titleOrQaOpen, getHomeRecordTrack(),
-    );
-    sound.setSoundtrack(soundtrack, projectMusicMix(content.world, state, {
-      titleOpen: titleOrQaOpen, jukeboxActive: jukeboxTrack !== null,
-      track: soundtrack.track, duck: soundtrack.duck,
-    }));
-    sound.setWeather(resolveSoundtrackWeather(state, getCozyWeatherMode(), titleOrQaOpen));
+    const { soundtrack, jukebox } = audioSync.syncSoundtrack(state, jukeboxTrack, titleOrQaOpen);
     devLog?.logMusic(soundtrack);
     const arcadeState = arcadeView(
       content.world, state, gameSettings.gentleTiming(), getCozyWeatherMode());
@@ -486,21 +462,19 @@ async function boot(): Promise<void> {
     );
     noticeMarks.render(view.noticeMarks(state));
     const battle = battleView(content.world, state); const activeBattle = battle !== null;
-    const hasLantern = content.world.storyVariable(state.ink, "has_lantern") === true;
-    const hasFlute = content.world.storyVariable(state.ink, "has_flute") === true;
-    const hasLasso = content.world.storyVariable(state.ink, "has_lasso") === true;
-    if (lanternButton !== null) {
-      lanternButton.hidden = !hasLantern; lanternButton.classList.toggle("is-on", state.lantern);
+    const has = (flag: string): boolean => content.world.storyVariable(state.ink, flag) === true;
+    const hasLantern = has("has_lantern"); const hasFlute = has("has_flute");
+    const hasLasso = has("has_lasso");
+    if (lanternBtn !== null) {
+      lanternBtn.hidden = !hasLantern; lanternBtn.classList.toggle("is-on", state.lantern);
     }
-    if (fluteButton !== null) fluteButton.hidden = !hasFlute;
-    if (lassoButton !== null) lassoButton.hidden = !hasLasso;
+    if (fluteBtn !== null) fluteBtn.hidden = !hasFlute;
+    if (lassoBtn !== null) lassoBtn.hidden = !hasLasso;
     const fluteWheelView = buildFluteWheelView(content.world, state);
     fluteWheel.render(fluteWheelView);
     const overworldFree = isOverworldFree(gate, hasLevelUpNotice);
     syncNpcChatter(state, overworldFree, photoActive, paused);
-    toolEventChime.sync(state.area, overworldFree && state.area !== "harness" &&
-      state.transition === null, !paused && !harnessStepping,
-      view.npcLifeInfo()?.activeToolEventId ?? null);
+    audioSync.syncToolChime(state, overworldFree, paused, view.npcLifeInfo()?.activeToolEventId);
     const freeHud = overworldFree && !areaLoader.isTravelVignetteActive();
     syncExitMarkers(state, freeHud, photoActive); vitals.render(freeHud, photoActive);
     maddieWayfinder.sync(freeHud, photoActive, state.area);
@@ -512,7 +486,7 @@ async function boot(): Promise<void> {
     }), hasLasso });
     areaBanner.render(bannerTracker.view(content.world, state,
       isBannerEligible(gate, hasLevelUpNotice), qa?.isActive() ?? false,
-      resolveAreaBannerContext(state, getCozyWeatherMode(), getHomeRecordTrack())));
+      resolveAreaBannerContext(state, getCozyWeatherMode(), audioSync.homeRecordTrack())));
     areaLoader.renderTravelVignette(performance.now());
     titleCtrl.render({ qaMenuOpen, inputMode, touchActive });
     qa?.render(); syncOpenFlag("qaConsole", gate.qaConsoleOpen);
@@ -570,8 +544,8 @@ async function boot(): Promise<void> {
     const traceRect = geometry?.kind === "trace" || geometry?.kind === "spin-snag"
       ? geometry.rect : undefined;
     touch.setTraceRect(traceRect); touch.setTraceElement(traceRect);
-    const checkOverlay = battleCheckOverlay(battle, geometry, assets.toyArt, assets.checkV2Art);
-    battleCheck.render(checkOverlay, inputMode);
+    const checkView = battleCheckOverlay(battle, geometry, assets.toyArt, assets.checkV2Art);
+    battleCheck.render(checkView, inputMode);
     rewardSticker.render(buildRewardStickerView(
       content.world, state, activeBattle, arcadeState, assets));
     journal.render(buildJournalView({
@@ -594,24 +568,13 @@ async function boot(): Promise<void> {
   };
   let titlePrevious: ActionFrame = blankInput(); let lastFinale: State["finale"] = null;
   let endingSnapshot: State | null = null; let creditsTicks = 0; let cancelDown = false;
-  const emitCues = (previous: State, next: State): ReturnType<typeof soundCues> => {
-    const soundContext = buildSoundContext(next);
-    const cues = soundCues(previous, next, content.world);
-    for (const cue of cues) {
-      const played = sound.play(cue, next.tick, soundContext);
-      if (qaEnabled) console.log(`[cloverhollow] sound ${JSON.stringify(played)}`);
-    }
-    return cues;
-  };
   const tick = (frame: ActionFrame): void => {
     if (qa?.stepQaMenu(frame, titlePrevious) === true) {
       titlePrevious = frame; cancelDown = frame.cancel; return;
     }
     if (titleCtrl.mode() !== null) {
-      titleCtrl.stepTick(frame, titlePrevious);
-      titlePrevious = frame; cancelDown = frame.cancel;
-      if (titleCtrl.mode() === null) swallowFromFrame(frame);
-      return;
+      titleCtrl.stepTick(frame, titlePrevious); titlePrevious = frame; cancelDown = frame.cancel;
+      if (titleCtrl.mode() === null) swallowFromFrame(frame); return;
     }
     if (discoveries.stepTick(frame)) return;
     for (const button of swallowed) if (!frame[button]) swallowed.delete(button);
@@ -620,21 +583,20 @@ async function boot(): Promise<void> {
       return;
     if (encoreShrine?.isOpen() === true || clubhouseHub.isAnyOpen()) return;
     const input: ActionFrame = {
-      ...frame,
-      confirm: frame.confirm && !swallowed.has("confirm"),
-      cancel: frame.cancel && !swallowed.has("cancel"),
-      menu: frame.menu && !swallowed.has("menu"),
+      ...frame, confirm: frame.confirm && !swallowed.has("confirm"),
+      cancel: frame.cancel && !swallowed.has("cancel"), menu: frame.menu && !swallowed.has("menu"),
       ...(battlePeekOpen ? { flute: false, lasso: false } : {}),
+    };
+    const baseStepOpts = {
+      gentleTiming: gameSettings.gentleTiming(), textSpeed: gameSettings.textSpeed(),
+      weatherMode: getCozyWeatherMode(),
     };
     if (state.battle?.phase === "rest") {
       defeat.step(input, () => {
         const previous = state;
-        state = step(content.world, state, blankInput(), {
-          gentleTiming: gameSettings.gentleTiming(), textSpeed: gameSettings.textSpeed(),
-          weatherMode: getCozyWeatherMode(),
-        }).state;
+        state = step(content.world, state, blankInput(), baseStepOpts).state;
         previousState = state.area === previous.area ? previous : state;
-        emitCues(previous, state); devLog?.logBattle(state); devLog?.afterTick(state);
+        audioSync.emitCues(previous, state); devLog?.logBattle(state); devLog?.afterTick(state);
       });
       return;
     }
@@ -647,34 +609,28 @@ async function boot(): Promise<void> {
         if (endingSnapshot === null)
           throw new Error("the credits closed with no dream to go back to");
         state = endingSnapshot; previousState = state; bannerTracker.clear();
-        titleCtrl.openFromOverlay("continue", frame);
-        return;
+        titleCtrl.openFromOverlay("continue", frame); return;
       }
     }
     const previous = state;
     const stepped = step(content.world, state, input, {
-      gentleTiming: gameSettings.gentleTiming(), textSpeed: gameSettings.textSpeed(),
-      weatherMode: getCozyWeatherMode(),
-      bossSignatureChecks: !paused && !harnessStepping, cutscenes: !paused && !harnessStepping,
+      ...baseStepOpts, bossSignatureChecks: !paused && !harnessStepping,
+      cutscenes: !paused && !harnessStepping,
     });
-    state = stepped.state;
-    view.observeNpcTick(state);
+    state = stepped.state; view.observeNpcTick(state);
     if (view.stepMicroDelights(state).beachBallKicked) {
-      sound.playEffect("beach-ball-boop"); lightHaptic();
+      playEffect("beach-ball-boop"); lightHaptic();
     }
     if (!paused && !harnessStepping && state.tick !== previous.tick) saveSession.markDirty();
     if (state.area !== previous.area) {
       navFollower.clear();
-      if (!paused && !harnessStepping) {
-        const bell = shopBellForAreaEntry(previous.area, state.area);
-        if (bell !== null) sound.playEffect(bell);
-      }
+      audioSync.playAreaEntryBell(previous.area, state.area, !paused && !harnessStepping);
     }
     if (previous.dialogue !== null && state.dialogue === null && state.area === previous.area) {
       const critter = findSanctuaryCritterByKnot(content.world, state, previous.dialogue.knot);
       if (critter !== null) {
         view.triggerSanctuaryHop(critter.id, state.tick);
-        sound.playEffect("sanctuary-hop"); lightHaptic();
+        playEffect("sanctuary-hop"); lightHaptic();
       }
     }
     previousState = state.area === previous.area ? previous : state;
@@ -713,14 +669,7 @@ async function boot(): Promise<void> {
       else if (event.type === "open-decor") clubhouseHub.decorPicker.open(event.room);
       else if (event.type === "open-workbench") clubhouseHub.workbench.open(event.tab);
     }
-    const cues = emitCues(previous, state);
-    if (didSwitchBattleTarget(previous, state)) sound.playEffect("atlas-pin");
-    if (!harnessStepping) {
-      const haptic = hapticForTick(previous, state, cues, {
-        goldenCooked: arcadeOutcome.goldenCooked, world: content.world,
-      });
-      if (haptic !== null) haptics.trigger(haptic);
-    }
+    audioSync.emitTickFeedback(previous, state, arcadeOutcome.goldenCooked);
     const liveTick = !paused && !harnessStepping && titleCtrl.mode() === null;
     ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
     discoveries.observe(state, liveTick);
@@ -741,8 +690,7 @@ async function boot(): Promise<void> {
     if (shouldFreezeLiveLoop({ documentHidden: document.hidden, paused,
       areaLoading: areaLoader.isLoading(), contextLost })) accumulator = 0;
     else if (!paused) {
-      const drained = drainTicks(accumulator, 1000 / 60, 5);
-      accumulator = drained.remainingMs;
+      const drained = drainTicks(accumulator, 1000 / 60, 5); accumulator = drained.remainingMs;
       for (let index = 0; index < drained.ticks; index += 1) {
         tick(input.next());
         if (view.loadedAreaId() !== state.area) {
@@ -775,7 +723,7 @@ async function boot(): Promise<void> {
   if (qaEnabled) {
     const resetTransientUi = (): void => {
       titleCtrl.setMode(null); jukeboxTrack = null; battlePeekOpen = false;
-      activeArcadeRecord = null; fishStreak = 0; toolEventChime.reset(); ribbonSync.reset();
+      activeArcadeRecord = null; fishStreak = 0; audioSync.reset(); ribbonSync.reset();
       discoveries.syncBaseline(state); defeat.reset(); vitals.hideToast(); view.clearDarkReveal();
       photo.setMode(false, true); clubhouseHub.closeAll(true); encoreShrine?.closeSilent();
       maddieWayfinder.clear(); levelUpNotices.length = 0; swallowed.clear();

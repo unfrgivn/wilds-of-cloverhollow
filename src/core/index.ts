@@ -51,3 +51,8 @@ export * from "./badges";
 export * from "./statuses";
 export * from "./weather-effects";
 export * from "./skills";
+export {
+  formatWhereNext,
+  resolveStoryHint,
+  type StoryHint,
+} from "./story-hint";

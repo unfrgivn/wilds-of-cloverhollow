@@ -1,5 +1,6 @@
 import "./maddie-hint.css";
 import type { Point, State, World } from "../core";
+import { resolveStoryHint } from "../core/story-hint";
 import { resolveWayfinder } from "../core/wayfinder";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import {
@@ -9,11 +10,18 @@ import type { GuidingButterflySummonMeta } from "../render/guiding-butterfly";
 import { element, setText, svgElement } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
-export const MADDIE_HINT_DURATION_MS = 3500;
+export const MADDIE_HINT_DURATION_MS = 5500;
 const MADDIE_HINT_FADE_MS = 320;
 
+export type MaddieHintShowOptions = {
+  durationMs?: number;
+  chapter?: string;
+  whereNext?: string;
+  whatToDo?: string;
+};
+
 export type MaddieHintControl = {
-  show: (text: string, options?: { durationMs?: number }) => void;
+  show: (text: string, options?: MaddieHintShowOptions) => void;
   hide: () => void;
   isVisible: () => boolean;
   text: () => string;
@@ -178,9 +186,26 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
   const header = element("div", "maddie-hint-header", body);
   const speaker = element("span", "maddie-hint-speaker");
   speaker.textContent = "MADDIE";
-  header.append(butterflyBadgeIcon(), speaker);
+  const chapterNode = element("span", "maddie-hint-chapter");
+  chapterNode.hidden = true;
+  header.append(butterflyBadgeIcon(), speaker, chapterNode);
 
   const textNode = element("p", "maddie-hint-text", body);
+
+  const details = element("div", "maddie-hint-details", body);
+  details.hidden = true;
+
+  const whereRow = element("div", "maddie-hint-row maddie-hint-where", details);
+  whereRow.hidden = true;
+  const whereTag = element("span", "maddie-hint-tag", whereRow);
+  whereTag.textContent = "WHERE";
+  const whereDetail = element("span", "maddie-hint-detail", whereRow);
+
+  const tryRow = element("div", "maddie-hint-row maddie-hint-try", details);
+  tryRow.hidden = true;
+  const tryTag = element("span", "maddie-hint-tag", tryRow);
+  tryTag.textContent = "TRY";
+  const tryDetail = element("span", "maddie-hint-detail", tryRow);
 
   let currentText = "";
   let fadeTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
@@ -203,12 +228,27 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
     bubble.hidden = true;
   };
 
-  const show = (text: string, options?: { durationMs?: number }): void => {
+  const show = (text: string, options?: MaddieHintShowOptions): void => {
     clearTimers();
     void preloadPortraitMedallions();
     const duration = Math.max(400, options?.durationMs ?? MADDIE_HINT_DURATION_MS);
     currentText = text;
     setText(textNode, text);
+
+    const chapter = options?.chapter?.trim() ?? "";
+    setText(chapterNode, chapter);
+    chapterNode.hidden = chapter.length === 0;
+
+    const whereNext = options?.whereNext?.trim() ?? "";
+    setText(whereDetail, whereNext);
+    whereRow.hidden = whereNext.length === 0;
+
+    const whatToDo = options?.whatToDo?.trim() ?? "";
+    setText(tryDetail, whatToDo);
+    tryRow.hidden = whatToDo.length === 0;
+
+    details.hidden = whereNext.length === 0 && whatToDo.length === 0;
+
     bubble.classList.remove("is-fading");
     bubble.hidden = false;
 
@@ -259,6 +299,7 @@ export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMad
     if (state.area === "harness" || state.playground?.active !== undefined) return false;
 
     const result = resolveWayfinder(deps.world, state);
+    const storyHint = resolveStoryHint(deps.world, state);
     const maddie = state.party.find((member) => member.id === "maddie");
     const origin: Point =
       maddie !== undefined
@@ -273,7 +314,11 @@ export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMad
       targetArea: result.targetArea,
       complete: result.complete,
     });
-    hint.show(result.maddieHint);
+    hint.show(storyHint.maddieLine, {
+      chapter: storyHint.chapter,
+      whereNext: storyHint.whereNext,
+      whatToDo: storyHint.whatToDo,
+    });
     summonedArea = state.area;
 
     if (options?.fromPet !== true) {

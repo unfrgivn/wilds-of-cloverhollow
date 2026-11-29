@@ -7458,8 +7458,9 @@ trunks keep its two exits.
   Both hide automatically when Key Hints is off or during touch mode,
   title, dialogue, arcade, journal, credits, or QA overlays.
 - **"Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder** (`src/core/wayfinder.ts`,
-  `src/render/guiding-butterfly.ts`, `src/platform/wayfinder-pref.ts`,
-  `src/ui/maddie-hint.ts`, `src/ui/maddie-hint.css`, Milestone 278 / Track E28):
+  `src/core/story-hint.ts`, `src/render/guiding-butterfly.ts`,
+  `src/platform/wayfinder-pref.ts`, `src/ui/maddie-hint.ts`, `src/ui/maddie-hint.css`,
+  Milestone 278 / Track E28):
   a pure, hash-safe, save-safe, toggleable wayfinder (default `"on"`, persisted
   in `cloverhollow-wayfinder`, synced to `data-wayfinder="on"|"off"`).
   - Pure Objective Resolver & BFS Pathfinder (`src/core/wayfinder.ts`):
@@ -7474,6 +7475,17 @@ trunks keep its two exits.
     and unlocked transit links (Star-Line Bus, Ski Lift, Rowboat) while strictly
     respecting locked triggers and degrading gracefully when unreachable or 100%
     complete (`"Maddie purrs happily — we explored all of Cloverhollow together!"`).
+  - Pure Main Story Hint Resolver (`src/core/story-hint.ts`):
+    `resolveStoryHint(world, state)` returns a structured `StoryHint` combining
+    the resolved chapter badge (`chapter`), objective title (`objective`),
+    concise route directions (`whereNext`, formatted via `formatWhereNext` for
+    `"here"`, `"door"`, `"transit"` Star-Line Bus / Ski Lift / Rowboat,
+    `"unreachable"`, and `"complete"`, compacting routes longer than 4 hops with
+    `…`), actionable next-step guidance (`whatToDo`) across all 22+ main story
+    stages (including individual post-finale Star Gem field hints) with strict
+    §1.2 pre-reveal Milo secrecy, Maddie's spoken line (`maddieLine`), area ID
+    `route`, display `routeNames`, `targetArea`, `via`, `reachable`, and
+    `complete`. Re-exported from `src/core/index.ts`.
   - Guiding Golden Butterfly (`src/render/guiding-butterfly.ts`): pure
     presentation flight layer (`layer.visible = false` when inactive so existing
     overworld baselines stay pixel-identical). Launches from Maddie (or Fae) along
@@ -7493,7 +7505,7 @@ trunks keep its two exits.
     addition to modal/battle/dialogue/photo/travel states, Milestone 283 / Track
     E19AO), or automatically when petting Maddie while enabled. Displays a
     non-blocking cream storybook bubble (`.maddie-hint`, `role="status"`,
-    `aria-live="polite"`, auto-fading after `3500 ms`, suppressed across all
+    `aria-live="polite"`, auto-fading after `5500 ms`, suppressed across all
     modal/dialogue/battle/cutscene/photo/vista/discovery/playground/banner
     overlays, Milestone 283 / Track E19AO; logic-blocked in `canAskMaddie` /
     `summon()` / `sync()` and hidden from desktop/touch Key Hints via
@@ -7503,9 +7515,11 @@ trunks keep its two exits.
     medallion (`.maddie-hint-portrait`, `38 px` desktop / `30 px` phone
     `<= 500 px` height, `createPortraitMedallion("maddie", "happy")` with
     `preloadPortraitMedallions()` on summon, Milestone 282) beside
-    `.maddie-hint-body` (golden butterfly badge, `MADDIE` speaker label, and
-    hint text), and plays cheerful `"pet-cat"` +
-    `"tool-sparkle"` foley with `"light"` haptic.
+    `.maddie-hint-body` (golden butterfly badge, `MADDIE` speaker label,
+    warm gold `.maddie-hint-chapter` badge, Maddie's spoken `.maddie-hint-text`,
+    and structured `.maddie-hint-details` rows with a soft teal `WHERE` pill
+    for route directions and a warm amber `TRY` pill for what to do next), and
+    plays cheerful `"pet-cat"` + `"tool-sparkle"` foley with `"light"` haptic.
 - `data-journal="open"` hides all touch controls while the book is open.
 - The touch menu button is the JOURNAL sticker from the concept sheet: an open
   book with a teal quill (inline SVG, aria-label "journal").

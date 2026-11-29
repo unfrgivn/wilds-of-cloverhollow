@@ -35,8 +35,10 @@ export function skeeGalleryView(world: World, fixture: Fixture, name: string): S
     const y = held * skee.powerStep;
     return { x: aim, y, points: skeePoints(skee, aim, y) };
   };
-  const centre = rolled(skee.centre.x, Math.round(skee.centre.y / skee.powerStep));
-  const corner = rolled(skee.corners.x, Math.round(skee.corners.y / skee.powerStep));
+  const centreHeld = Math.round(skee.centre.y / skee.powerStep);
+  const cornerHeld = Math.round(skee.corners.y / skee.powerStep);
+  const centre = rolled(skee.centre.x, centreHeld);
+  const corner = rolled(skee.corners.x, cornerHeld);
   const radius = (index: number): number => {
     const ring = skee.rings.at(index);
     if (ring === undefined) throw new Error(`skee-ball has no ring ${index}`);
@@ -57,17 +59,17 @@ export function skeeGalleryView(world: World, fixture: Fixture, name: string): S
     case "skee-over":
       return view({ phase: "powering", aim: skee.centre.x, held: skee.powerTicks - 3 });
     case "skee-rolling":
-      return view({ phase: "rolling", aim: centre.x, phaseTicks: skee.rollTicks / 2,
-        throws: [low, centre] });
+      return view({ phase: "rolling", aim: centre.x, held: centreHeld,
+        phaseTicks: skee.rollTicks / 2, throws: [low, centre] });
     case "skee-hopping":
-      return view({ phase: "hopping", aim: centre.x, phaseTicks: Math.round(skee.hopTicks / 2),
-        throws: [low, centre] });
+      return view({ phase: "hopping", aim: centre.x, held: centreHeld,
+        phaseTicks: Math.round(skee.hopTicks / 2), throws: [low, centre] });
     case "skee-fifty":
-      return view({ phase: "scored", aim: centre.x, phaseTicks: skee.scoreTicks / 2,
-        throws: [low, centre] });
+      return view({ phase: "scored", aim: centre.x, held: centreHeld,
+        phaseTicks: skee.scoreTicks / 2, throws: [low, centre] });
     case "skee-corner":
-      return view({ phase: "scored", aim: corner.x, phaseTicks: skee.scoreTicks / 2,
-        throws: [low, centre, corner] });
+      return view({ phase: "scored", aim: corner.x, held: cornerHeld,
+        phaseTicks: skee.scoreTicks / 2, throws: [low, centre, corner] });
     case "skee-result": {
       // The last ball's last tick in its hole, played on by the core.
       const throws = [low, centre, corner, centre, rolled(skee.centre.x, skee.powerTicks)];

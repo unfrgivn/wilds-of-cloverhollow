@@ -163,9 +163,10 @@ export type SkeeView = {
   floor: number;
   // The arrow across the foot of the lane: sweeping while aiming, then set.
   aim: number;
-  // While winding up: how full the meter is (0 to 1), and where on it the
-  // board's top falls (past it, the ball flies off).
-  power: { fill: number; top: number } | null;
+  // How full the power meter is (0 to 1), and where on it the board's top
+  // falls (past it, the ball flies off): 0 while aiming, winding, or on the
+  // result, and the throw's fill while powering, rolling, hopping, and scored.
+  power: { fill: number; top: number };
   // The ball in play: where it lands, how far along its way it is, and the
   // target it lands in and what that scores.
   ball: {
@@ -194,6 +195,9 @@ export function skeeView(world: World, game: SkeeGame): SkeeView {
     : game.phase === "hopping" ? skee.hopTicks : skee.scoreTicks;
   const inFlight = game.phase === "rolling" || game.phase === "hopping" ? 1 : 0;
   const reach = skee.powerTicks * skee.powerStep;
+  const fill = game.phase === "powering" || game.phase === "rolling" ||
+    game.phase === "hopping" || game.phase === "scored"
+    ? game.held / skee.powerTicks : 0;
   return {
     game: "skee",
     phase: game.phase,
@@ -203,9 +207,7 @@ export function skeeView(world: World, game: SkeeGame): SkeeView {
     corners: { ...skee.corners },
     floor: skee.floor,
     aim: game.aim,
-    power: game.phase === "winding" ? { fill: 0, top: skee.board.height / reach }
-      : game.phase === "powering"
-        ? { fill: game.held / skee.powerTicks, top: skee.board.height / reach } : null,
+    power: { fill, top: skee.board.height / reach },
     ball: stage === null || last === undefined ? null : {
       ...last, stage, progress: game.phaseTicks / ticks, zone: skeeZone(skee, last.x, last.y),
     },

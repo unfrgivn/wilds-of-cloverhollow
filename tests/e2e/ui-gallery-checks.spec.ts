@@ -425,6 +425,8 @@ test.describe("sticker gallery", () => {
           const ball = shown(".skee-ball");
           const pop = shown(".skee-pop");
           const hud = shown(".skee-hud");
+          const meter = shown(".skee-meter");
+          const meterLabel = meter?.querySelector<HTMLElement>(".skee-meter-label") ?? null;
           const dialogue = shown(".sticker-dialogue");
           const atDialogue = dialogue === null ? null : document.elementFromPoint(
             box(dialogue).x + box(dialogue).width / 2,
@@ -438,6 +440,13 @@ test.describe("sticker gallery", () => {
             plate: box(document.querySelector(".skee-plate")),
             text: glyphs,
             hud: hud === null ? null : box(hud),
+            meter: meter === null ? null : {
+              box: box(meter),
+              label: meterLabel === null ? null : box(meterLabel),
+              valueNow: Number(meter.getAttribute("aria-valuenow")),
+              active: meter.classList.contains("is-active"),
+              over: meter.classList.contains("is-over"),
+            },
             rings: ellipses(".skee-ring"),
             corners: ellipses(".skee-corner"),
             arrow: arrow === null ? null : {
@@ -490,6 +499,17 @@ test.describe("sticker gallery", () => {
         if (drawn.hud !== null) {
           near(drawn.hud.x - origin.x, layout.hud.x, "score x");
           near(drawn.hud.y - origin.y, layout.hud.y, "score y");
+        }
+        expect(drawn.meter === null, "meter shown").toBe(layout.meter === null);
+        if (drawn.meter !== null && layout.meter !== null) {
+          placed(drawn.meter.box, layout.meter, "meter");
+          expect(drawn.meter.valueNow).toBe(Math.round(layout.meter.fill * 100));
+          expect(drawn.meter.active).toBe(layout.meter.active);
+          expect(drawn.meter.over).toBe(layout.meter.over);
+          if (drawn.meter.label === null) throw new Error("missing meter label");
+          expect(drawn.meter.label.x).toBeGreaterThanOrEqual(drawn.meter.box.x - 1);
+          expect(drawn.meter.label.x + drawn.meter.label.width)
+            .toBeLessThanOrEqual(drawn.meter.box.x + drawn.meter.box.width + 1);
         }
         // The target: every ring and hole where the layout puts it, lit as it says.
         const targets: [typeof drawn.rings, typeof layout.rings][] =

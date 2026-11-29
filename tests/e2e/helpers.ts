@@ -529,6 +529,7 @@ export type ExpectedSkee = {
   board: Rect;
   plate: Rect;
   hud: { x: number; y: number };
+  meter: (Rect & { fill: number; top: number; active: boolean; over: boolean }) | null;
   rings: Disc[];
   corners: Disc[];
   floor: { x: number; y: number; points: number; lit: boolean };
@@ -550,6 +551,9 @@ function expectedSkee(value: unknown): value is ExpectedSkee {
       typeof item[flag] === "boolean")));
   return numbers(value, ["width", "height"]) && record(value) && numbers(value.frame, rect) &&
     numbers(value.board, rect) && numbers(value.plate, rect) && numbers(value.hud, ["x", "y"]) &&
+    (value.meter === null || (numbers(value.meter, [...rect, "fill", "top"]) &&
+      record(value.meter) && typeof value.meter.active === "boolean" &&
+      typeof value.meter.over === "boolean")) &&
     Array.isArray(value.rings) && value.rings.every(disc) &&
     Array.isArray(value.corners) && value.corners.every(disc) &&
     numbers(value.floor, ["x", "y", "points"]) && record(value.floor) &&

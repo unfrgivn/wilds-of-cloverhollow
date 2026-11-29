@@ -191,6 +191,25 @@ describe("skee-ball scoring and views", () => {
       zone: zoneAt(skee.centre.x, 2 * skee.powerStep) },
       score: scoreAt(skee.centre.x, 2 * skee.powerStep), ballsLeft: skee.balls - 1 });
   });
+
+  it("populates power in every phase: 0 in aiming/winding/result and held/powerTicks in flight", () => {
+    const top = skee.board.height / (skee.powerTicks * skee.powerStep);
+    const held = 24;
+    const expectedFill = held / skee.powerTicks;
+    const sampleThrow = {
+      x: skee.centre.x,
+      y: held * skee.powerStep,
+      points: scoreAt(skee.centre.x, held * skee.powerStep),
+    };
+    for (const phase of ["aiming", "winding", "result"] as const) {
+      const view = arcadeView(world, stateOf(game(phase, { held, throws: [sampleThrow] })));
+      expect(view).toMatchObject({ game: "skee", phase, power: { fill: 0, top } });
+    }
+    for (const phase of ["powering", "rolling", "hopping", "scored"] as const) {
+      const view = arcadeView(world, stateOf(game(phase, { held, throws: [sampleThrow] })));
+      expect(view).toMatchObject({ game: "skee", phase, power: { fill: expectedFill, top } });
+    }
+  });
 });
 
 describe("skee-ball content validation", () => {

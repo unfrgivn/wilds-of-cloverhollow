@@ -452,8 +452,8 @@ describe("claw result and view", () => {
     if (crowdSpot === undefined) throw new Error("expected an isolated level-2 crowd plush");
     const overCrowd = viewOf(withGame(game("dropping", { x: crowdSpot.x, z: crowdSpot.z })));
     expect(overCrowd.claw.stop).toBe(crowdSpot.level + 1);
-    // Bare back-right corner still stops on the floor (0).
-    const bare = viewOf(withGame(game("dropping", { x: claw.railRight, z: claw.depthBack })));
+    // Over the bare chute home, stop still lands on the floor (0).
+    const bare = viewOf(withGame(game("dropping", { x: claw.railLeft, z: claw.depthFront })));
     expect(bare.claw.stop).toBe(0);
     // Over a heap plush, topPlush still determines stop.
     const frog = claw.heap.find((item) => item.prize === "frog-plush");

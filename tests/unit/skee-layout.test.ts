@@ -201,6 +201,53 @@ describe("the ball's way", () => {
     expect(layoutSkee(viewOf({ phase: "rolling", throws: [centre] }), calibration, 0.4).arrow)
       .toBeNull();
   });
+
+  it("lays out the vertical power meter in every non-result phase, inside the frame", () => {
+    const top = skee.board.height / (skee.powerTicks * skee.powerStep);
+    const heldNormal = toCentre;
+    const heldOver = skee.powerTicks - 1;
+    const normalThrow = rolled(skee.centre.x, heldNormal);
+    const overThrow = rolled(skee.centre.x, heldOver);
+    for (const scale of scales) {
+      for (const phase of ["aiming", "winding", "powering", "rolling", "hopping", "scored"] as const) {
+        const held = phase === "aiming" || phase === "winding" ? 0 : heldNormal;
+        const layout = layoutSkee(
+          viewOf({ phase, aim: skee.centre.x, held, throws: [normalThrow] }),
+          calibration,
+          scale,
+        );
+        if (layout.meter === null) throw new Error(`missing meter in ${phase}`);
+        expect(inside(layout.meter, layout.frame), `${phase} @ ${scale}`).toBe(true);
+        expect(layout.meter.x).toBeGreaterThan(layout.board.x + layout.board.width);
+        expect(layout.meter.top).toBeCloseTo(top, 6);
+        expect(layout.meter.fill).toBeCloseTo(held / skee.powerTicks, 6);
+        expect(layout.meter.active).toBe(phase === "powering");
+        expect(layout.meter.over).toBe(false);
+      }
+      const overPowering = layoutSkee(
+        viewOf({ phase: "powering", aim: skee.centre.x, held: heldOver }),
+        calibration,
+        scale,
+      );
+      expect(overPowering.meter).not.toBeNull();
+      expect(overPowering.meter?.active).toBe(true);
+      expect(overPowering.meter?.over).toBe(true);
+      const overScored = layoutSkee(
+        viewOf({ phase: "scored", aim: skee.centre.x, held: heldOver, throws: [overThrow] }),
+        calibration,
+        scale,
+      );
+      expect(overScored.meter).not.toBeNull();
+      expect(overScored.meter?.active).toBe(false);
+      expect(overScored.meter?.over).toBe(true);
+      const result = layoutSkee(
+        viewOf({ phase: "result", held: heldOver, throws: [overThrow] }),
+        calibration,
+        scale,
+      );
+      expect(result.meter).toBeNull();
+    }
+  });
 });
 
 describe("the close-up's frame", () => {
@@ -214,6 +261,8 @@ describe("the close-up's frame", () => {
         expect(inside(layout.board, frame), `${state} board`).toBe(true);
         expect(inside(layout.plate, frame), `${state} plate`).toBe(true);
         expect(layout.hud.x >= frame.x && layout.hud.y >= frame.y, `${state} score`).toBe(true);
+        if (layout.meter !== null)
+          expect(inside(layout.meter, frame), `${state} meter`).toBe(true);
         for (const point of [layout.arrow, layout.ghost, layout.ball])
           if (point !== null)
             expect(point.x >= frame.x && point.x <= frame.x + frame.width &&

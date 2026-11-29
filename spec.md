@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 451 + Phase D + PR #80/#81 Complete: Live Battle Sky Resonance Tactical Pill & Overworld Blacklight Lantern / Harmony Flute Activation Watercolor Bursts, Landmark 450-Milestone Ship Certification — 26/26 Non-Shrinking UI Entrances, 87/87 CSS A11y & Historic 100% Global <=410-Line src/ Gate, Photo Mode KeyX Exit & Stamp Audio Parity, Cloverhollow Playground Living Joy, Ending Credits Live Frame+Stamp ARIA/Tooltip Parity, 3-Slot Ribbon-Coded Autosave Toast Badge, Illustrated Travel Vignette ARIA Progressbar & Living-NPCs 12/12 Restoration, Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Step Progress Bar, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 452 + Phase D + PR #80/#81 Complete: Photo Mode Live Viewfinder Corner Stamp Preview & Overworld Rainbow Lasso Snap Watercolor Burst VFX Completing 3-of-3 Explorer Tools, Live Battle Sky Resonance Tactical Pill & Overworld Blacklight Lantern / Harmony Flute Activation Watercolor Bursts, Landmark 450-Milestone Ship Certification — 26/26 Non-Shrinking UI Entrances, 88/88 CSS A11y & Historic 100% Global <=410-Line src/ Gate, Photo Mode KeyX Exit & Stamp Audio Parity, Cloverhollow Playground Living Joy, Ending Credits Live Frame+Stamp ARIA/Tooltip Parity, 3-Slot Ribbon-Coded Autosave Toast Badge, Illustrated Travel Vignette ARIA Progressbar & Living-NPCs 12/12 Restoration, Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Step Progress Bar, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2089,7 +2089,18 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`photoStampIcon()` zero-`<text>` SVG in `src/ui/photo-icons.ts`, tinted per
   stamp in `src/ui/touch-controls.css`) inside `.photo-touch-bar`, playing
   `"sticker-peel"` foley + `lightHaptic()` and announcing `"Stamp: None"` or
-  `"Stamp: <Label>"` in `.photo-toast`. While Photo
+  `"Stamp: <Label>"` in `.photo-toast`. Whenever Photo Mode is active with any
+  non-`"none"` corner stamp selected (Milestone 452, `photoStampPreviewVisible`
+  & `createPhotoStampPreview` in `src/ui/photo-stamp-preview.{ts,css}` routed
+  into `ui-overlays` and wired in `src/shell/photo-flow.ts`), a non-interactive
+  live viewfinder badge (`.photo-stamp-preview`, `role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"`, `pointer-events: none`, excluded
+  from Pixi WebGL captures and strictly hidden on `"none"` or outside Photo
+  Mode) renders the real hand-inked perforated stamp + wavy cancellation lines
+  onto a HiDPI `168×144` `<canvas>` via `drawPostcardCornerStamp` above a
+  matching pastel stamp caption pill in the lower-right viewfinder corner,
+  clearing `.photo-frame-bar` on desktop and `.photo-touch-bar` on compact
+  touch phones. While Photo
   Mode is active, pressing `Enter`, `Space`, gamepad A (button 0), or
   left-clicking
   the canvas on desktop (via pure `photoModePointerAction` in
@@ -2251,10 +2262,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   strict `rotation: 0` static-coordinate Reduced Motion parity, delegated cleanly
   from `src/render/overworld-heal-vfx.ts`) to celebrate live overworld Blacklight
   Lantern toggle-ON (`"lantern-on"`: sunlit-violet UV prism `softGlow` + expanding
-  sky-prism `energyRing` + 5 framing prism `sparkle`s) and overworld free-play
+  sky-prism `energyRing` + 5 framing prism `sparkle`s), overworld free-play
   Harmony Flute chimes (`"flute-play"`: warm-gold `softGlow` + mint harmony
   `energyRing` + 5 ascending melody `sparkle`s, strictly suppressed on shrine
-  flute wheel open, walking, and battle transitions) in `src/shell/tick-effects.ts`),
+  flute wheel open, walking, and battle transitions), and in Milestone 452
+  overworld Rainbow Lasso casts (`"lasso-snap"`: sunlit-gold `softGlow` +
+  expanding rainbow-pink `energyRing` + 5 twirling rainbow prism `sparkle`s
+  firing on `next.puzzleArea?.lasso.tick === 0` whenever a fresh lasso arc
+  begins, completing 3-of-3 Magical Explorer Tools) in `src/shell/tick-effects.ts`),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate

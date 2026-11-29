@@ -1,0 +1,66 @@
+/* Photo Mode Live Viewfinder Corner Stamp Preview (Milestone 452). */
+.photo-stamp-preview[hidden],
+:root[data-photo="off"] .photo-stamp-preview,
+:root:not([data-photo="on"]) .photo-stamp-preview {
+  display: none !important;
+}
+
+.photo-stamp-preview {
+  position: fixed;
+  right: calc(20px + var(--safe-right));
+  bottom: calc(74px + var(--safe-bottom));
+  z-index: 81;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 8px; box-sizing: border-box;
+  border: 2.5px solid #47321f; border-radius: 14px;
+  background: rgba(251, 246, 232, 0.92);
+  box-shadow: inset 0 0 0 2px #fffdf7, 0 4px 0 #47321f26, 0 8px 18px #47321f28;
+  color: #47321f;
+  pointer-events: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none;
+  animation: photo-stamp-preview-in 170ms ease-out both;
+}
+
+.photo-stamp-preview:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.photo-stamp-preview-canvas { display: block; width: 84px; height: 72px; }
+
+.photo-stamp-preview-label {
+  display: inline-block; padding: 2px 8px;
+  border: 1.5px dashed #47321f; border-radius: 999px;
+  background: #fbf6ea; color: #47321f;
+  font: 900 10.5px/1.15 var(--sticker-font);
+  letter-spacing: 0.01em; white-space: nowrap;
+}
+
+.photo-stamp-preview[data-stamp="clover"] .photo-stamp-preview-label {
+  background: #e3f4db; border-color: #2f5728; color: #2f5728;
+}
+.photo-stamp-preview[data-stamp="paw"] .photo-stamp-preview-label {
+  background: #ffeadc; border-color: #6e321a; color: #6e321a;
+}
+.photo-stamp-preview[data-stamp="star"] .photo-stamp-preview-label {
+  background: #fff3c4; border-color: #5c400b; color: #5c400b;
+}
+.photo-stamp-preview[data-stamp="music"] .photo-stamp-preview-label {
+  background: #efe8ff; border-color: #3c276b; color: #3c276b;
+}
+
+@keyframes photo-stamp-preview-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-height: 500px) {
+  .photo-stamp-preview {
+    right: calc(14px + var(--safe-right));
+    bottom: calc(74px + var(--safe-bottom));
+    padding: 4px 6px 5px; border-radius: 12px; gap: 2px;
+  }
+  .photo-stamp-preview-canvas { width: 68px; height: 58px; }
+  .photo-stamp-preview-label { padding: 1.5px 6px; font-size: 9.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-stamp-preview { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .photo-stamp-preview { animation: none; transition: none; }

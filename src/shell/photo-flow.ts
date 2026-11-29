@@ -6,6 +6,7 @@ import {
 } from "../platform/postcard-album";
 import { subscribePostcardStamp } from "../platform/postcard-stamps";
 import { createPhotoGrid } from "../ui/photo-grid";
+import { createPhotoStampPreview } from "../ui/photo-stamp-preview";
 import {
   createPhotoToast, createPhotoTouchBar, createShutterFlash, type PostcardCapture,
 } from "../ui/postcard";
@@ -44,6 +45,7 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
   const shutterFlash = createShutterFlash(deps.uiRoot);
   const photoToast = createPhotoToast(deps.uiRoot);
   const photoGrid = createPhotoGrid(deps.uiRoot);
+  const stampPreview = createPhotoStampPreview(deps.uiRoot);
 
   let lastPinned = getPinnedPostcardId();
   subscribePostcardAlbum(() => {
@@ -54,7 +56,7 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
 
   const hidePhotoUi = (): void => {
     shutterFlash.hide(); photoToast.hide();
-    photoGrid.setVisible(false); photoBar.setGridActive(false);
+    photoGrid.setVisible(false); photoBar.setGridActive(false); stampPreview.hide();
   };
 
   const setMode = (on: boolean, silent = false): void => {
@@ -64,7 +66,7 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
     document.documentElement.dataset.photo = next ? "on" : "off";
     deps.view.setPhotoMode(next);
     if (next) {
-      deps.releasePointer(); deps.saveToast.hide(); stationeryBar.sync();
+      deps.releasePointer(); deps.saveToast.hide(); stationeryBar.sync(); stampPreview.sync(true);
     } else hidePhotoUi();
     if (changed && !silent && !deps.isTitleOpen() && deps.getState().battle === null) {
       deps.sound.playEffect(next ? "toggle-on" : "toggle-off");

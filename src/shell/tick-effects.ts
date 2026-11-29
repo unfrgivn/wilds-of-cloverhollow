@@ -41,18 +41,14 @@ export type TickEffectsDeps = {
   handleCancelEdge: InputShortcutsController["handleCancelEdge"];
 };
 
+type BurstSlice = Pick<State, "area" | "battle" | "puzzles" | "ink"> &
+  Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea">>;
 /** Pure detector for overworld level-ups, Star Gems, puzzle solves & tool activation bursts. */
 export function overworldCelebrationBurstForTick(
-  world: Pick<World, "storyVariable">,
-  previous: Pick<State, "area" | "battle" | "puzzles" | "ink"> &
-    Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea">>,
-  next: Pick<State, "area" | "battle" | "puzzles" | "ink"> &
-    Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea">>,
+  world: Pick<World, "storyVariable">, previous: BurstSlice, next: BurstSlice,
   events?: readonly Event[],
-): "level-up" | "gem-found" | "puzzle-solve" | "lantern-on" | "flute-play" | null {
-  if (next.battle === null && events?.some((e) => e.type === "level-up") === true) {
-    return "level-up";
-  }
+): "level-up" | "gem-found" | "puzzle-solve" | "lantern-on" | "flute-play" | "lasso-snap" | null {
+  if (next.battle === null && events?.some((e) => e.type === "level-up")) return "level-up";
   if (previous.area !== next.area || previous.battle !== null || next.battle !== null) return null;
   let prevGems = 0; let nextGems = 0;
   for (const variable of STAR_GEM_VARIABLES) {
@@ -64,12 +60,15 @@ export function overworldCelebrationBurstForTick(
   const nextPuzzles = Object.values(next.puzzles ?? {}).filter(Boolean).length;
   if (nextPuzzles > prevPuzzles) return "puzzle-solve";
   if (!previous.lantern && next.lantern === true) return "lantern-on";
+  const prevLasso = previous.puzzleArea?.lasso; const nextLasso = next.puzzleArea?.lasso;
+  if (nextLasso !== undefined && nextLasso.tick === 0 &&
+      (prevLasso === undefined || prevLasso.tick !== 0)) return "lasso-snap";
   const sound = next.dialogue?.sound;
-  const isFluteSound = sound === "flute" || (sound !== undefined && sound.startsWith("flute-"));
-  const freshLine = previous.dialogue === null || previous.ink !== next.ink ||
+  const isFlute = sound === "flute" || (sound !== undefined && sound.startsWith("flute-"));
+  const fresh = previous.dialogue === null || previous.ink !== next.ink ||
     previous.dialogue?.sound !== sound;
   if (previous.puzzleArea?.fluteWheel === undefined && next.puzzleArea?.fluteWheel === undefined &&
-      isFluteSound && freshLine) return "flute-play";
+      isFlute && fresh) return "flute-play";
   return null;
 }
 

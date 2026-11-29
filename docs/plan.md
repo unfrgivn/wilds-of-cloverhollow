@@ -15716,5 +15716,44 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit e2e, and 103/103 Chromium `battle-scene` + `lantern` +
   `ui-gallery` tests.
 
+## Milestone 452: Photo Mode Live Viewfinder Corner Stamp Preview (`src/ui/photo-stamp-preview.{ts,css}`) & Overworld Rainbow Lasso Snap Watercolor Burst VFX (`"lasso-snap"`, 3-of-3 Explorer Tools Complete!) **Status:** ✅ Completed (2026-11-29)
+- Lets players see their real tilted hand-inked perforated postage stamp &
+  3 wavy airmail cancellation lines live inside the lower-right Photo Mode
+  viewfinder corner BEFORE pressing `Space` to snap (`Clover Seal`, `Maddie
+  Paw`, `Star Gem`, `Melody Note`, strictly hidden on default `"none"` and
+  outside Photo Mode!), AND completes Cloverhollow's 3-of-3 Magical Explorer
+  Tool overworld bursts by adding a rainbow-pink/gold/aqua `"lasso-snap"` burst
+  whenever Fae casts Rainbow Lasso (`R`) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/ui/battle*`, `src/ui/journal*`,
+  `src/ui/postcard-frame-bar.css`, or `content/` edits, zero extra Pixi
+  containers or idle draw calls, zero save-version bumps, zero replay hash
+  drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Live Viewfinder Corner Stamp Preview (`src/ui/photo-stamp-preview.ts` `100 <
+  105`, `src/ui/photo-stamp-preview.css` `66 < 85`, `src/shell/photo-flow.ts`
+  `129 <= 410`):
+  - Exported pure `photoStampPreviewVisible(photoMode, stamp)` &
+    `createPhotoStampPreview(root)` rendering real `drawPostcardCornerStamp`
+    onto a HiDPI `168×144` canvas subscribed live to `subscribePostcardStamp`
+    with non-shrinking `translateY` entrance, ARIA 1.2 `role="status"` /
+    `aria-live="polite"` / `aria-atomic="true"`, `#6b9e56` `:focus-visible`,
+    zero bare `:hover`, dual Reduced Motion, `-webkit-touch-callout: none`, and
+    clean `874×402` clearance above `.photo-touch-bar`.
+- Overworld Rainbow Lasso Snap Burst (`src/render/overworld-tool-vfx.ts` `104 <
+  105`, `src/shell/tick-effects.ts` `208 <= 410`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "lasso-snap"` (7 pastel rainbow
+    sprites, 8-tick fade, strict `rotation: 0` static Reduced-Motion parity).
+- Evidence: `tests/unit/milestone-452.test.ts`,
+  `tests/e2e/milestone-452.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m452-photo-stamp-preview-1280.jpg`,
+  `m452-photo-stamp-preview-874.jpg`, and `m452-lasso-burst-vfx-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**531/531 unit files / 3,156 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `169.26 kB`, max
+  non-vendor `412.64 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `88` CSS files guarded), 10/10
+  Chromium & WebKit Photo/Tool e2e, and 100/100 Chromium `lasso` + `ui-gallery`
+  tests.
+
 
 

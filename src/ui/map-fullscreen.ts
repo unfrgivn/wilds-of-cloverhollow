@@ -7,8 +7,8 @@ import {
 import { cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import { createFullscreenHud, type FullscreenSelection } from "./map-fullscreen-hud";
 import {
-  bindMapFullscreenGestures, mapPanDirectionForKey, mapPanVectorForDirection,
-  mapZoomDeltaForKey, type MapPanDirection,
+  bindMapFullscreenGestures, mapLandStepDeltaForKey, mapPanDirectionForKey,
+  mapPanVectorForDirection, mapZoomDeltaForKey, nextRevealedLandId, type MapPanDirection,
 } from "./map-fullscreen-input";
 import {
   renderFullscreenBadges, renderFullscreenLandmarks, renderFullscreenLands,
@@ -38,6 +38,7 @@ export type FullscreenMapOverlay = {
   panDirection: (dir: MapPanDirection) => boolean;
   zoomStep: (delta: -1 | 1) => boolean;
   stepFilter: (delta: -1 | 1) => boolean;
+  stepLand: (delta: -1 | 1) => boolean;
   centerOnGoal: () => boolean;
 };
 
@@ -84,10 +85,7 @@ export function createFullscreenMapOverlay(
   let landmarksOverride: boolean | null = null;
   let returnFocus: HTMLElement | null = null;
   let vp: MapViewport = { x: 0, y: 0, zoom: 0.5 };
-  let landsSig = "";
-  let routesSig = "";
-  let badgesSig = "";
-  let landmarksSig = "";
+  let landsSig = ""; let routesSig = ""; let badgesSig = ""; let landmarksSig = "";
 
   const viewSize = (): { w: number; h: number } => {
     const rect = viewport.getBoundingClientRect();
@@ -112,10 +110,8 @@ export function createFullscreenMapOverlay(
         node.classList.toggle("is-filter-match", filtering && matches);
         node.classList.toggle("is-filter-dim", filtering && !matches);
         if (layer === landsLayer) {
-          node.classList.toggle(
-            "is-selected",
-            selection?.kind === "land" && selection.id === landId,
-          );
+          const picked = selection?.kind === "land" && selection.id === landId;
+          node.classList.toggle("is-selected", picked);
         }
       }
     }
@@ -126,10 +122,8 @@ export function createFullscreenMapOverlay(
       const pin = landId === null ? undefined : latestPins.get(landId);
       const matches = pin !== undefined && matchesAtlasFilter(pin, activeFilter);
       node.classList.toggle("is-filter-dim", filtering && !matches);
-      node.classList.toggle(
-        "is-selected",
-        selection?.kind === "landmark" && selection.id === lmId,
-      );
+      const picked = selection?.kind === "landmark" && selection.id === lmId;
+      node.classList.toggle("is-selected", picked);
     }
   };
 
@@ -246,14 +240,9 @@ export function createFullscreenMapOverlay(
   };
 
   const hud = createFullscreenHud({
-    onSelectFilter: setFilter,
-    onToggleLandmarks: toggleLandmarks,
-    onClose: close,
-    onZoomIn: () => zoomCenter(MAP_ZOOM_STEP),
-    onZoomOut: () => zoomCenter(-MAP_ZOOM_STEP),
-    onFit: fitAll,
-    onCenterMe: centerOnFae,
-    onCenterGoal: centerOnGoal,
+    onSelectFilter: setFilter, onToggleLandmarks: toggleLandmarks, onClose: close,
+    onZoomIn: () => zoomCenter(MAP_ZOOM_STEP), onZoomOut: () => zoomCenter(-MAP_ZOOM_STEP),
+    onFit: fitAll, onCenterMe: centerOnFae, onCenterGoal: centerOnGoal,
   });
 
   overlay.append(viewport, hud.topLeft, hud.topRight, hud.inspectorWrap, hud.controls);
@@ -355,10 +344,21 @@ export function createFullscreenMapOverlay(
   const stepFilter = (delta: -1 | 1): boolean => {
     if (overlay.hidden) return false;
     const idx = ATLAS_FILTER_SPECS.findIndex((spec) => spec.id === activeFilter);
-    const n = ATLAS_FILTER_SPECS.length;
-    const next = ATLAS_FILTER_SPECS[cycleIndex(idx < 0 ? 0 : idx, n, delta)];
+    const next = ATLAS_FILTER_SPECS[
+      cycleIndex(idx < 0 ? 0 : idx, ATLAS_FILTER_SPECS.length, delta)
+    ];
     if (next !== undefined) setFilter(next.id);
     return true;
+  };
+  const stepLand = (delta: -1 | 1): boolean => {
+    if (overlay.hidden || latestView === null) return false;
+    const anchor = selection?.kind === "land" ? selection.id : latestView.currentLand;
+    const lands = latestView.lands.map((land) => ({
+      land, id: land.id, revealed: latestPins.get(land.id)?.revealed ?? land.name !== "???",
+    }));
+    const next = nextRevealedLandId(lands, anchor, delta);
+    if (next === null) return false;
+    selectLand(next.land); return true;
   };
 
   const handleKeydown = (event: KeyboardEvent): boolean => {
@@ -377,23 +377,27 @@ export function createFullscreenMapOverlay(
     const zoomDir = mapZoomDeltaForKey(code, key);
     if (zoomDir !== 0) { zoomStep(zoomDir); return stop(); }
     if (code === "Digit0" || code === "Numpad0" || key === "0") { fitAll(); return stop(); }
-    if (!event.repeat && (code === "KeyC" || code === "Home")) { centerOnFae(); return stop(); }
-    if (!event.repeat && (code === "KeyH" || code === "End")) { centerOnGoal(); return stop(); }
-    if (!event.repeat && code === "KeyL") { toggleLandmarks(); return stop(); }
-    if (!event.repeat && (code === "BracketLeft" || code === "BracketRight")) {
-      stepFilter(code === "BracketRight" ? 1 : -1); return stop();
-    }
-    const digitIdx = modalDigitIndex(event, ATLAS_FILTER_SPECS.length);
-    if (!event.repeat && digitIdx !== -1) {
-      const spec = ATLAS_FILTER_SPECS[digitIdx];
-      if (spec !== undefined) { setFilter(spec.id); return stop(); }
+    if (!event.repeat) {
+      if (code === "KeyC" || code === "Home") { centerOnFae(); return stop(); }
+      if (code === "KeyH" || code === "End") { centerOnGoal(); return stop(); }
+      if (code === "KeyL") { toggleLandmarks(); return stop(); }
+      if (code === "BracketLeft" || code === "BracketRight") {
+        stepFilter(code === "BracketRight" ? 1 : -1); return stop();
+      }
+      const landDelta = mapLandStepDeltaForKey(code, key, event.shiftKey === true);
+      if (landDelta !== 0) { stepLand(landDelta); return stop(); }
+      const digitIdx = modalDigitIndex(event, ATLAS_FILTER_SPECS.length);
+      if (digitIdx !== -1) {
+        const spec = ATLAS_FILTER_SPECS[digitIdx];
+        if (spec !== undefined) { setFilter(spec.id); return stop(); }
+      }
     }
     return false;
   };
 
   return {
     root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown,
-    panDirection, zoomStep, stepFilter,
+    panDirection, zoomStep, stepFilter, stepLand,
     centerOnGoal: () => { if (overlay.hidden) return false; centerOnGoal(); return true; },
     sync: (view) => {
       if (view === null) return;
@@ -402,15 +406,11 @@ export function createFullscreenMapOverlay(
     },
     open: (view, trigger) => {
       if (view === null) return;
-      returnFocus = trigger ?? (
-        document.activeElement instanceof HTMLElement ? document.activeElement : null
-      );
-      landmarksOverride = null; selection = null;
-      hud.setCollapsed(false);
-      overlay.hidden = false;
+      const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      returnFocus = trigger ?? focused;
+      landmarksOverride = null; selection = null; hud.setCollapsed(false); overlay.hidden = false;
       document.documentElement.dataset.mapFullscreen = "open";
-      renderWorld(view); fitAll();
-      overlay.focus({ preventScroll: true });
+      renderWorld(view); fitAll(); overlay.focus({ preventScroll: true });
       options?.onVisibilityChange?.(true);
     },
   };

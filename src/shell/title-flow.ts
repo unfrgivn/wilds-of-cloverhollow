@@ -1,7 +1,4 @@
-import {
-  blankInput, journalProgress, valleyCompletion, type ActionFrame, type State, type World,
-} from "../core";
-import { evaluateMeritRibbons } from "../core/ribbons";
+import { blankInput, type ActionFrame, type State, type World } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio";
 import type { MinigameRecords } from "../platform/minigame-records";
 import type { AtlasImage } from "../ui/atlas";
@@ -13,115 +10,15 @@ import {
 } from "../ui/save-bookmarks";
 import type { createTitleScreen, TitleChoiceId } from "../ui/title";
 import type { SaveSlotManager, SlotIndex } from "./save-slots";
+import {
+  continueDetail, titleEffectForTransition, titleFlow, titleInputFromFrames,
+  type TitleAction, type TitleInput, type TitleMode, type TitleResult,
+} from "./title-state";
 
-export type TitleMode = "fresh" | "continue" | "confirm";
-export type TitleAction = "continue" | "new-game" | null;
-export type TitleInput = {
-  up: boolean; down: boolean; left: boolean; right: boolean;
-  confirm: boolean; cancel: boolean; choose?: TitleChoiceId;
+export {
+  continueDetail, titleEffectForTransition, titleFlow, titleInputFromFrames,
+  type TitleAction, type TitleInput, type TitleMode, type TitleResult,
 };
-export type TitleResult = { mode: TitleMode | null; selected: TitleChoiceId; action: TitleAction };
-
-/** Maps a title screen transition to its storybook UI foley effect, or null on no-op. */
-export function titleEffectForTransition(
-  before: { mode: TitleMode; selected: TitleChoiceId },
-  after: { mode: TitleMode | null; selected: TitleChoiceId; action: TitleAction },
-): CompanionAudioEffect | null {
-  if (after.action === "continue" || after.action === "new-game") return "title-start";
-  if (before.mode !== after.mode) return after.mode === "confirm" ? "card-open" : "card-close";
-  if (before.selected !== after.selected) return "title-move";
-  return null;
-}
-
-export function titleFlow(
-  mode: TitleMode, selected: TitleChoiceId, input: TitleInput,
-): TitleResult {
-  if (input.choose !== undefined) {
-    if (
-      mode === "confirm" &&
-      (input.choose === "confirm-yes" || input.choose === "confirm-no")
-    )
-      return input.choose === "confirm-yes"
-        ? { mode: null, selected, action: "new-game" }
-        : { mode: "continue", selected: "continue", action: null };
-    if (
-      (mode === "continue" && input.choose === "continue") ||
-      (mode !== "confirm" && input.choose === "new-game")
-    )
-      return input.choose === "continue"
-        ? { mode: null, selected, action: "continue" }
-        : {
-            mode: mode === "fresh" ? null : "confirm",
-            selected: mode === "fresh" ? selected : "confirm-no",
-            action: mode === "fresh" ? "new-game" : null,
-          };
-  }
-  if (mode === "confirm") {
-    const picked = input.left || input.up ? "confirm-yes"
-      : input.right || input.down ? "confirm-no" : selected;
-    if (input.cancel)
-      return { mode: "continue", selected: "continue", action: null };
-    if (input.confirm)
-      return picked === "confirm-yes"
-        ? { mode: null, selected: picked, action: "new-game" }
-        : { mode: "continue", selected: "continue", action: null };
-    return { mode, selected: picked, action: null };
-  }
-  const picked = mode === "fresh" ? "new-game"
-    : input.up || input.left ? "continue" : input.down || input.right ? "new-game" : selected;
-  if (input.confirm)
-    return picked === "continue"
-      ? { mode: null, selected: picked, action: "continue" }
-      : mode === "fresh"
-        ? { mode: null, selected: picked, action: "new-game" }
-        : { mode: "confirm", selected: "confirm-no", action: null };
-  return { mode, selected: picked, action: null };
-}
-
-// The line under Continue: where Fae is, sticker count, and up to two highlights,
-// the 100% Valley Explorer crown once every valley collectible is complete,
-// or the Valley Legend crown once all Valley Merit Ribbons are stitched.
-export function continueDetail(world: World, state: State, records?: MinigameRecords): string {
-  const area = world.areas[state.area]?.name ?? state.area;
-  const progress = journalProgress(world, state);
-  if (valleyCompletion(progress).complete) {
-    if (records !== undefined) {
-      const ribbons = evaluateMeritRibbons(world, state, records);
-      if (ribbons.complete) {
-        return `${area} · ★ ${ribbons.total}/${ribbons.total} Valley Legend`;
-      }
-    }
-    return `${area} · ★ 100% Valley Explorer`;
-  }
-  const count = state.stickers.length;
-  const parts = [`${area} · ${count} sticker${count === 1 ? "" : "s"}`];
-  const highlights: string[] = [];
-  if (progress.gems.owned > 0) {
-    highlights.push(`${progress.gems.owned}/${progress.gems.total} gems`);
-  }
-  if (progress.keepsakes.owned > 0) {
-    highlights.push(
-      `${progress.keepsakes.owned} keepsake${progress.keepsakes.owned === 1 ? "" : "s"}`,
-    );
-  }
-  if (progress.fish.owned > 0) {
-    highlights.push(`${progress.fish.owned} fish`);
-  }
-  parts.push(...highlights.slice(0, 2));
-  return parts.join(" · ");
-}
-
-/** Projects consecutive input frames into edge-triggered Title Screen navigation input. */
-export function titleInputFromFrames(frame: ActionFrame, previous: ActionFrame): TitleInput {
-  return {
-    up: frame.move.y < -0.5 && previous.move.y >= -0.5,
-    down: frame.move.y > 0.5 && previous.move.y <= 0.5,
-    left: frame.move.x < -0.5 && previous.move.x >= -0.5,
-    right: frame.move.x > 0.5 && previous.move.x <= 0.5,
-    confirm: frame.confirm && !previous.confirm,
-    cancel: frame.cancel && !previous.cancel,
-  };
-}
 
 export type TitleSlotControllerDeps = {
   world: World; uiRoot: HTMLElement;
@@ -183,25 +80,20 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
         summary,
         active: summary.slot === activeSlot,
         portraits: summary.partyMemberIds.slice(0, 4).map((id) => ({
-          id,
-          name: partyMemberName(deps.world, id),
-          image: deps.speakerPortrait(id, expression),
+          id, name: partyMemberName(deps.world, id), image: deps.speakerPortrait(id, expression),
         })),
       };
     };
     return {
-      open,
-      activeSlot,
+      open, activeSlot,
       slots: [toCard(summaries[0]), toCard(summaries[1]), toCard(summaries[2])],
-      inputMode: lastInputMode,
-      touchActive: lastTouchActive,
+      inputMode: lastInputMode, touchActive: lastTouchActive,
     };
   };
 
   const closeBookmarksSilent = (): void => {
     if (bookmarks.isOpen()) bookmarks.close({ restoreFocus: false });
-    padSeeded = false;
-    prevPadFrame = blankInput();
+    padSeeded = false; prevPadFrame = blankInput();
   };
 
   const closeBookmarksInteractive = (): void => {
@@ -209,18 +101,12 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     bookmarks.close({ restoreFocus: true });
     const active = document.activeElement;
     if (
-      active === null ||
-      active === document.body ||
+      active === null || active === document.body ||
       (active instanceof HTMLElement && active.offsetParent === null)
-    ) {
-      deps.title.focusBookmarksTrigger();
-    }
-    padSeeded = false;
-    prevPadFrame = blankInput();
+    ) deps.title.focusBookmarksTrigger();
+    padSeeded = false; prevPadFrame = blankInput();
     deps.playEffect(saveBookmarkFeedbackEffect("close"));
-    deps.swallow("cancel");
-    deps.clearKeyboardTaps();
-    deps.invalidate();
+    deps.swallow("cancel"); deps.clearKeyboardTaps(); deps.invalidate();
   };
 
   const runBusy = async (fn: () => Promise<void>): Promise<void> => {
@@ -230,15 +116,10 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
   };
 
   const launchBookmarkState = (next: State, after: () => void): void => {
-    closeBookmarksSilent();
-    mode = null;
-    deps.swallow("confirm");
-    deps.clearKeyboardTaps();
-    deps.playEffect("title-start");
-    deps.lightHaptic();
-    deps.applyState(next);
-    after();
-    deps.invalidate();
+    closeBookmarksSilent(); mode = null;
+    deps.swallow("confirm"); deps.clearKeyboardTaps();
+    deps.playEffect("title-start"); deps.lightHaptic();
+    deps.applyState(next); after(); deps.invalidate();
   };
 
   const startFreshSlot = async (slot: SlotIndex): Promise<void> => {
@@ -386,20 +267,14 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       if (handled) deps.invalidate();
     },
     render: ({ qaMenuOpen, inputMode, touchActive }) => {
-      lastInputMode = inputMode;
-      lastTouchActive = touchActive;
+      lastInputMode = inputMode; lastTouchActive = touchActive;
       if (qaMenuOpen && bookmarks.isOpen()) closeBookmarksSilent();
       const activeSlot = deps.slotManager.activeSlot();
       deps.title.render({
-        visible: mode !== null && !qaMenuOpen,
-        mode: mode ?? "fresh",
-        selected,
+        visible: mode !== null && !qaMenuOpen, mode: mode ?? "fresh", selected,
         continueDetail: continueDetail(deps.world, deps.getState(), deps.minigameRecords()),
         bookmarks: {
-          activeSlot,
-          occupiedSlots: deps.slotManager.occupiedFlags(),
-          inputMode,
-          touchActive,
+          activeSlot, occupiedSlots: deps.slotManager.occupiedFlags(), inputMode, touchActive,
         },
       });
       if (bookmarks.isOpen()) bookmarks.render(buildBookmarksView(true));

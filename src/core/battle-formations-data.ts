@@ -10,12 +10,8 @@ import { isSkillCommand, skillById } from "./skills";
 import { currentLife, maxLife } from "./vitals";
 
 export type BiomeFormation = {
-  id: string;
-  area: string;
-  title: string;
-  critterIds: readonly string[];
-  signatureBurst?: CheckSpec;
-  bigSignatureBurst?: CheckSpec;
+  id: string; area: string; title: string; critterIds: readonly string[];
+  signatureBurst?: CheckSpec; bigSignatureBurst?: CheckSpec;
 };
 
 export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
@@ -65,22 +61,14 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
   { id: "hills-pair", area: "hills", title: "Clover Hills Duo", critterIds: ["lamb", "hedgehog"] },
   { id: "hills-trio", area: "hills", title: "Starlight Hills Trio",
     critterIds: ["lamb", "hedgehog", "moon-owl"] },
-  {
-    id: "field-pair", area: "field", title: "Recess Rally Duo",
-    critterIds: ["gym-pup", "oak-squirrel"],
-  },
-  {
-    id: "island-pair", area: "island", title: "Starlight Shore Duo",
-    critterIds: ["crab", "bluebird"],
-  },
-  {
-    id: "island-trio", area: "island", title: "Starlight Cove Trio",
-    critterIds: ["crab", "bluebird", "moon-owl"],
-  },
-  {
-    id: "summit-pair", area: "summit", title: "Alpine Summit Duo",
-    critterIds: ["penguin", "hamster"],
-  },
+  { id: "field-pair", area: "field", title: "Recess Rally Duo",
+    critterIds: ["gym-pup", "oak-squirrel"] },
+  { id: "island-pair", area: "island", title: "Starlight Shore Duo",
+    critterIds: ["crab", "bluebird"] },
+  { id: "island-trio", area: "island", title: "Starlight Cove Trio",
+    critterIds: ["crab", "bluebird", "moon-owl"] },
+  { id: "summit-pair", area: "summit", title: "Alpine Summit Duo",
+    critterIds: ["penguin", "hamster"] },
   { id: "mist-pair", area: "mist", title: "Misty Hollow Duo", critterIds: ["moon-owl", "raccoon"] },
   {
     id: "mist-trio", area: "mist", title: "Misty Trail Mischief",

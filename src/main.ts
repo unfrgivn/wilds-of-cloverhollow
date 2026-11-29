@@ -1,8 +1,6 @@
 import { Application } from "pixi.js";
-import {
-  arcadeView, battleView, blankInput, createState, step,
-  type ActionFrame, type JukeboxTrack, type State,
-} from "./core";
+import { arcadeView, battleView, blankInput, createState, step,
+  type ActionFrame, type JukeboxTrack, type State } from "./core";
 import { weatherForArea } from "./core/weather";
 import { loadBrowserContent } from "./content/load";
 import { GameView } from "./render/view";
@@ -12,13 +10,10 @@ import { createVitalsController } from "./shell/vitals-flow";
 import { createTitleSlotController, type TitleMode } from "./shell/title-flow";
 import { createDefeatController } from "./shell/defeat-flow";
 import { createAreaLoader, warmInitialArea } from "./shell/area-loader";
-import {
-  buildCommandMenuView, buildCreditsView, buildHudHintsView, buildJournalView,
-  createMoleHoleHandler, createShellAssets, createTacoToppingHandler,
-} from "./shell/assets";
-import {
-  createNpcChatterSync, createRibbonCelebrationSync, resolveAreaBannerContext,
-} from "./shell/feedback";
+import { buildCommandMenuView, buildCreditsView, buildHudHintsView, buildJournalView,
+  createMoleHoleHandler, createShellAssets, createTacoToppingHandler } from "./shell/assets";
+import { createNpcChatterSync, createRibbonCelebrationSync,
+  resolveAreaBannerContext } from "./shell/feedback";
 import { createSaveSession } from "./shell/save-storage";
 import { restoreBootSlot } from "./shell/save-slots";
 import { getCozyWeatherMode } from "./platform/weather-prefs";
@@ -29,19 +24,16 @@ import { createDiscoveryController } from "./shell/discoveries";
 import { mountEncoreShrineSession, type EncoreShrineSession } from "./ui/encore-shrine";
 import { createAskMaddieController } from "./ui/maddie-hint";
 import { buildFluteWheelView } from "./ui/flute-wheel";
-import {
-  canBattlePeek, canOverworldSteer, canPhotoFromJournal, canPhotoMode, createInputShortcuts,
-  isBannerEligible, isOverworldFree, type OverlayGateContext,
+import { canBattlePeek, canOverworldSteer, canPhotoFromJournal, canPhotoMode,
+  createInputShortcuts, isBannerEligible, isOverworldFree, type OverlayGateContext,
 } from "./shell/input-shortcuts";
 import { createPhotoModeController } from "./shell/photo-flow";
 import {
   createBattlePeekController, createBootPlatform, createShellResetController, dismissBootLoader,
   mountBootServices, mountOverworldInput, mountPixiSurface, reportBootFailure, startLiveLoop,
 } from "./shell/lifecycle";
-import {
-  bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
-  syncOpenFlag, syncOverlayDomFlags,
-} from "./shell/shell-bindings";
+import { bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
+  syncOpenFlag, syncOverlayDomFlags } from "./shell/shell-bindings";
 import { createTickEffects, type SwallowButton } from "./shell/tick-effects";
 import type { QaSession } from "./shell/qa-session";
 

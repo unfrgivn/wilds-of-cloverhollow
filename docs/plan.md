@@ -14727,5 +14727,14 @@ Sound follow-ups from Milestone 37:
   GATES PASSED`), Chronicle Chromium & WebKit e2e, and 99/99 Chromium
   `ui-gallery` tests.
 
+## Milestone 404: World Explorer Atlas 2D Grid Keyboard Navigation (`stepGridCardIndex` in `journal-nav.ts` -> `Enter` Area Field Spotlight in `journal-world-atlas.ts`) & Final 5 Tiny Trims Enforcing a 100% Global `<= 455`-Line `src/` Architecture Gate (Track E19DJ) **Status:** ✅ Completed (2026-11-29)
+- **Shared 2D Grid Card Focus Indexer & World Explorer Atlas Grid Navigation (`src/ui/journal-nav.ts` `<= 455` lines, `src/ui/journal-world-atlas.ts` `< 320` lines):**
+  - Exports pure `stepGridCardIndex(currentIndex, count, key, cols): number | null` from `src/ui/journal-nav.ts` supporting `ArrowRight`/`ArrowLeft`/`ArrowDown`/`ArrowUp`/`Home`/`End` wrap-around across arbitrary column counts and `-1` initial focus.
+  - Wires unmodified `ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End` inside World Explorer Atlas Grid mode (`spotlightId === null`) to focus-step across revealed `.journal-world-atlas-item[data-revealed="true"][tabindex="0"]` area cards in the 2-column grid (falling back cleanly to `applyModalScrollKey([grid, card], key)` when no revealed cards exist on uncharted fog Land filters, while `PageUp`/`PageDown` scroll directly), allowing full mouse-free `Arrow` -> `Enter` -> `L` -> `Backspace` browsing across all 54 areas.
+- **Final 5 Tiny Trims Enforcing a 100% Global `<= 455`-Line `src/` Architecture Gate:**
+  - Trims `src/platform/scores-town.ts`, `src/shell/title-flow.ts`, `src/platform/scores-expansion.ts`, `src/main.ts`, and `src/core/battle-formations-data.ts` (each `<= 452` lines with zero behavioral, audio, or replay-hash changes) so EVERY SINGLE non-`types.ts` `.ts` module across ALL of `src/` (including `src/main.ts`) is strictly `<= 455` lines.
+- Evidence: `tests/unit/milestone-404.test.ts` and `tests/e2e/milestone-404.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-404`, `403`, `402`, `401`, `400`, `399`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `69` CSS files guarded), and Chromium & WebKit e2e (`milestone-404`, `403`, `402`, `400`, `399`, `396`).
+
 
 

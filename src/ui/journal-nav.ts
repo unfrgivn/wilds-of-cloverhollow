@@ -1,30 +1,20 @@
 export type JournalNavDirection = "up" | "down" | "left" | "right";
 export type JournalNavPage = "notes" | "map" | "options";
 
-export type ModalScrollAction = {
-  mode: "delta" | "top" | "bottom";
-  amount: number;
-};
+export type ModalScrollAction = { mode: "delta" | "top" | "bottom"; amount: number };
 
 /** Maps a keyboard scroll key to a modal vertical scroll action, or null for non-scroll keys. */
 export function modalScrollDelta(key: string, pageHeight: number): ModalScrollAction | null {
   const safeHeight = Number.isFinite(pageHeight) ? pageHeight : 0;
   const pageStep = Math.max(120, Math.round(safeHeight * 0.75));
   switch (key) {
-    case "ArrowDown":
-      return { mode: "delta", amount: 72 };
-    case "ArrowUp":
-      return { mode: "delta", amount: -72 };
-    case "PageDown":
-      return { mode: "delta", amount: pageStep };
-    case "PageUp":
-      return { mode: "delta", amount: -pageStep };
-    case "Home":
-      return { mode: "top", amount: 0 };
-    case "End":
-      return { mode: "bottom", amount: 0 };
-    default:
-      return null;
+    case "ArrowDown": return { mode: "delta", amount: 72 };
+    case "ArrowUp": return { mode: "delta", amount: -72 };
+    case "PageDown": return { mode: "delta", amount: pageStep };
+    case "PageUp": return { mode: "delta", amount: -pageStep };
+    case "Home": return { mode: "top", amount: 0 };
+    case "End": return { mode: "bottom", amount: 0 };
+    default: return null;
   }
 }
 
@@ -46,13 +36,9 @@ export function applyModalScrollKey(
   const action = modalScrollDelta(key, target.clientHeight);
   if (action === null) return false;
   const maxScroll = Math.max(0, target.scrollHeight - target.clientHeight);
-  if (action.mode === "top") {
-    target.scrollTop = 0;
-  } else if (action.mode === "bottom") {
-    target.scrollTop = maxScroll;
-  } else {
-    target.scrollTop = Math.max(0, Math.min(maxScroll, target.scrollTop + action.amount));
-  }
+  if (action.mode === "top") target.scrollTop = 0;
+  else if (action.mode === "bottom") target.scrollTop = maxScroll;
+  else target.scrollTop = Math.max(0, Math.min(maxScroll, target.scrollTop + action.amount));
   return true;
 }
 
@@ -63,13 +49,24 @@ export function cycleIndex(current: number, length: number, delta: -1 | 1): numb
   return (((current + delta) % length) + length) % length;
 }
 
+/** Steps a 2D grid card index across Arrow/Home/End keys with clean wrap-around, or null. */
+export function stepGridCardIndex(
+  currentIndex: number, count: number, key: string, cols: number,
+): number | null {
+  if (count <= 0) return null;
+  const wrap = (n: number): number => ((n % count) + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  if (key === "ArrowRight") return currentIndex === -1 ? 0 : wrap(currentIndex + 1);
+  if (key === "ArrowLeft") return currentIndex === -1 ? count - 1 : wrap(currentIndex - 1);
+  if (key === "ArrowDown") return currentIndex === -1 ? 0 : wrap(currentIndex + cols);
+  if (key === "ArrowUp") return currentIndex === -1 ? count - 1 : wrap(currentIndex - cols);
+  return null;
+}
+
 export type ModalDigitKeyEvent = {
-  code: string;
-  key?: string;
-  ctrlKey?: boolean;
-  metaKey?: boolean;
-  altKey?: boolean;
-  shiftKey?: boolean;
+  code: string; key?: string;
+  ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean;
 };
 
 /** Maps unmodified Digit1..Digit9 (or "1".."9") to a 0-based index in [0, max), or -1. */
@@ -120,20 +117,11 @@ export function computeJournalScrollDelta(
 
 /** Picks whether vertical scrolling on the NOTES spread targets notes or stickers. */
 export function pickNotesScrollTarget(options: {
-  deltaY: number;
-  notesFocused: boolean;
-  notesScrollTop: number;
-  notesMaxScroll: number;
-  stickersScrollTop: number;
-  stickersMaxScroll: number;
+  deltaY: number; notesFocused: boolean; notesScrollTop: number; notesMaxScroll: number;
+  stickersScrollTop: number; stickersMaxScroll: number;
 }): "notes" | "stickers" | null {
   const {
-    deltaY,
-    notesFocused,
-    notesScrollTop,
-    notesMaxScroll,
-    stickersScrollTop,
-    stickersMaxScroll,
+    deltaY, notesFocused, notesScrollTop, notesMaxScroll, stickersScrollTop, stickersMaxScroll,
   } = options;
   if (deltaY === 0) return null;
   const canScroll = (top: number, max: number, dy: number): boolean =>

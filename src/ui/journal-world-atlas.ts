@@ -1,6 +1,8 @@
 import "./journal-world-atlas.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+} from "./journal-nav";
 import {
   atlasRenderSignature, buildAtlasAreaCard, buildAtlasAreaSpotlight, makeAtlasButton,
   makeAtlasCompassSvg, WORLD_ATLAS_COMPASS_MARKUP,
@@ -51,22 +53,17 @@ function bracketDelta(event: KeyboardEvent): -1 | 1 | null {
   if (event.code === "BracketLeft" || event.key === "[") return -1;
   return event.code === "BracketRight" || event.key === "]" ? 1 : null;
 }
-function makeAreaItem(
-  entry: WorldAtlasEntry, onInspect: (entry: WorldAtlasEntry) => void,
-): HTMLElement {
-  const card = buildAtlasAreaCard(entry, onInspect);
+function makeAreaItem(entry: WorldAtlasEntry, onOpen: (e: WorldAtlasEntry) => void): HTMLElement {
+  const card = buildAtlasAreaCard(entry, onOpen);
   setAttribute(card, "role", "listitem"); return card;
 }
-
 /** Creates Fae & Jordan's illustrated 54-Area World Explorer Atlas modal in Fae's Journal. */
 export function createJournalWorldAtlas(
-  options?: JournalWorldAtlasOptions,
-): JournalWorldAtlasModal {
+  options?: JournalWorldAtlasOptions): JournalWorldAtlasModal {
   const overlay = element("div", "journal-world-atlas-overlay"); overlay.hidden = true;
   const card = element("article", "journal-world-atlas-card", overlay); card.tabIndex = -1;
   setAttribute(card, "role", "dialog"); setAttribute(card, "aria-modal", "true");
   setAttribute(card, "aria-label", "World Explorer Atlas");
-
   const head = element("div", "journal-world-atlas-head", card);
   const titleWrap = element("div", "journal-world-atlas-title-wrap", head);
   const curator = createPortraitMedallion("jordan", "happy", {
@@ -78,7 +75,6 @@ export function createJournalWorldAtlas(
   titleWrap.append(curator, makeAtlasCompassSvg("journal-world-atlas-emblem"), title, countPill);
   const closeBtn = makeAtlasButton("journal-world-atlas-close", "Close World Explorer Atlas", "×");
   head.append(closeBtn);
-
   const filterBar = element("div", "journal-world-atlas-filters", card);
   setAttribute(filterBar, "role", "group");
   setAttribute(filterBar, "aria-label", "Filter World Atlas by land");
@@ -89,12 +85,10 @@ export function createJournalWorldAtlas(
   setAttribute(footer, "aria-live", "polite"); setAttribute(footer, "aria-atomic", "true");
   const treasuresBtn = makeAtlasButton("journal-world-atlas-btn", "Open World Atlas", "🧭 Atlas");
   treasuresBtn.hidden = true;
-
   let openState = false; let activeFilter: WorldAtlasFilter = "all"; let lastSig = "";
   let spotlightId: string | null = null; let playingTrack: JukeboxTrack | null = null;
   let latestSummary: WorldAtlasSummary | undefined; let returnFocusEl: HTMLElement | null = null;
   const filterBtns = new Map<WorldAtlasFilter, HTMLButtonElement>();
-
   const revealedVisible = (): readonly WorldAtlasEntry[] => latestSummary === undefined
     ? [] : filterWorldAtlasEntries(latestSummary.entries, activeFilter).filter((e) => e.revealed);
   const clear = (): void => {
@@ -113,10 +107,8 @@ export function createJournalWorldAtlas(
     if (next === undefined || !next.revealed || latestSummary === undefined) return false;
     spotlightId = next.id; playingTrack = null; spotSlot.scrollTop = 0;
     renderModal(latestSummary); options?.onStep?.();
-    if (focusBack) {
-      const back = spotSlot.querySelector<HTMLElement>(".journal-atlas-spot-back");
-      back?.focus({ preventScroll: true });
-    }
+    const back = focusBack ? spotSlot.querySelector<HTMLElement>(".journal-atlas-spot-back") : null;
+    back?.focus({ preventScroll: true });
     return true;
   };
   const openSpotlight = (entry: WorldAtlasEntry): void => { applySpotlight(entry, true); };
@@ -192,14 +184,11 @@ export function createJournalWorldAtlas(
       btn.addEventListener("click", () => selectFilter(id, false));
       filterBtns.set(id, btn); return btn;
     };
+    const n = summary.totalCount;
     filterBar.replaceChildren(
-      makeFilter(
-        "all", `All · ${summary.totalCount}`, `Show all ${summary.totalCount} areas`, false,
-      ),
-      ...summary.lands.map((land) => makeFilter(
-        land.landId, `${land.landName} · ${land.areaCount}`,
-        land.revealed ? `Show ${land.landName}` : "Show uncharted land", !land.revealed,
-      )),
+      makeFilter("all", `All · ${n}`, `Show all ${n} areas`, false),
+      ...summary.lands.map((l) => makeFilter(l.landId, `${l.landName} · ${l.areaCount}`,
+        l.revealed ? `Show ${l.landName}` : "Show uncharted land", !l.revealed)),
     );
     grid.replaceChildren(...visible.map((entry) => makeAreaItem(entry, openSpotlight)));
     const activeLand = summary.lands.find((land) => land.landId === activeFilter);
@@ -226,12 +215,10 @@ export function createJournalWorldAtlas(
     if (!openState) { if (!overlay.hidden) clear(); return; }
     renderModal(summary);
   };
-  const open = (
-    summary: WorldAtlasSummary | undefined, returnTarget?: HTMLElement | null,
-  ): void => {
+  const open = (summary: WorldAtlasSummary | undefined, ret?: HTMLElement | null): void => {
     if (summary === undefined || summary.totalCount === 0) return;
     const wasOpen = openState; options?.onBeforeOpen?.();
-    if (!openState) returnFocusEl = returnTarget ??
+    if (!openState) returnFocusEl = ret ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     latestSummary = summary; activeFilter = "all"; spotlightId = null; playingTrack = null;
     openState = true; lastSig = ""; grid.scrollTop = 0;
@@ -305,13 +292,26 @@ export function createJournalWorldAtlas(
       const targetFilter = order[modalDigitIndex(event, order.length)];
       if (targetFilter !== undefined) { stop(); selectFilter(targetFilter, true); return true; }
     }
+    if (noMod && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(key)) {
+      const cards = [
+        ...grid.querySelectorAll<HTMLElement>(
+          '.journal-world-atlas-item[data-revealed="true"][tabindex="0"]',
+        ),
+      ];
+      const cur = active instanceof HTMLElement ? cards.indexOf(active) : -1;
+      const next = stepGridCardIndex(cur, cards.length, key, 2);
+      if (next !== null && cards[next] !== undefined) {
+        stop(); cards[next].focus({ preventScroll: true });
+        cards[next].scrollIntoView?.({ block: "nearest" });
+        if (key === "Home" || key === "End") applyModalScrollKey([grid, card], key);
+        options?.onStep?.(); return true;
+      }
+    }
     if (noMod && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(key)) {
       stop(); applyModalScrollKey([grid, card], key); options?.onStep?.();
     }
     return true;
   };
-  return {
-    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
-    handleKeydown,
-  };
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState,
+    stepTab, handleKeydown };
 }

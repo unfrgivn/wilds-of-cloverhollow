@@ -34,9 +34,7 @@ export function titleEffectForTransition(
 }
 
 export function titleFlow(
-  mode: TitleMode,
-  selected: TitleChoiceId,
-  input: TitleInput,
+  mode: TitleMode, selected: TitleChoiceId, input: TitleInput,
 ): TitleResult {
   if (input.choose !== undefined) {
     if (
@@ -59,12 +57,8 @@ export function titleFlow(
           };
   }
   if (mode === "confirm") {
-    const picked =
-      input.left || input.up
-        ? "confirm-yes"
-        : input.right || input.down
-          ? "confirm-no"
-          : selected;
+    const picked = input.left || input.up ? "confirm-yes"
+      : input.right || input.down ? "confirm-no" : selected;
     if (input.cancel)
       return { mode: "continue", selected: "continue", action: null };
     if (input.confirm)
@@ -73,14 +67,8 @@ export function titleFlow(
         : { mode: "continue", selected: "continue", action: null };
     return { mode, selected: picked, action: null };
   }
-  const picked =
-    mode === "fresh"
-      ? "new-game"
-      : input.up || input.left
-        ? "continue"
-        : input.down || input.right
-          ? "new-game"
-          : selected;
+  const picked = mode === "fresh" ? "new-game"
+    : input.up || input.left ? "continue" : input.down || input.right ? "new-game" : selected;
   if (input.confirm)
     return picked === "continue"
       ? { mode: null, selected: picked, action: "continue" }

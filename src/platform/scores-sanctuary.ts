@@ -28,9 +28,7 @@ function fiestaBass(
 
 // 28. Summit: "Above the Pines" — 90 BPM, 3/4 G major soaring alpine vista waltz (16 bars)
 const summitScore: Score = {
-  bpm: 90,
-  stepsPerBar: 12,
-  bars: 16,
+  bpm: 90, stepsPerBar: 12, bars: 16,
   tracks: [
     {
       voice: "harp",
@@ -148,9 +146,7 @@ const summitScore: Score = {
 
 // 29. Taco: "Mateo's Fiesta Truck" — 120 BPM, 4/4 A major festive kitchen groove (16 bars)
 const tacoScore: Score = {
-  bpm: 120,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 120, stepsPerBar: 16, bars: 16,
   tracks: [
     {
       voice: "harp",
@@ -290,9 +286,7 @@ const tacoScore: Score = {
 
 // 30. Festival: "Cloverhollow Jubilee" — 108 BPM, 4/4 D major / G major celebration (16 bars)
 const festivalScore: Score = {
-  bpm: 108,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 108, stepsPerBar: 16, bars: 16,
   tracks: [
     {
       voice: "harp",

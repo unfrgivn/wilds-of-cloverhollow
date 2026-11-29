@@ -37,8 +37,8 @@
 }
 .battle-cutin-ribbon:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 @keyframes battle-cutin-in {
-  from { opacity: 0; transform: translate(-50%, -10px) scale(0.94); }
-  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 .battle-cutin-portraits .portrait-medallion {
   box-shadow:

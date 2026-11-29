@@ -5,9 +5,7 @@ import type { CastDirectorySummary } from "../core/cast-directory";
 import type { ExpansionMasteryFacts } from "../core/ribbons";
 import type { JournalEncoreSummary } from "../core/encore";
 import type { HeartToHeartSummary } from "../core/heart-to-hearts";
-import type {
-  CritterFieldNote, JournalKeepsake, KeepsakeId, StarGemEntry,
-} from "../core/journal";
+import type { CritterFieldNote, JournalKeepsake, KeepsakeId, StarGemEntry } from "../core/journal";
 import type { StoryChronicleSummary } from "../core/story-chronicle";
 import type { PartySkillBookSummary } from "../core/skills";
 import type { TreasuresSummary } from "../core/treasures";
@@ -284,12 +282,7 @@ export function prizeFieldNoteData(prize: JournalFieldNotePrize): FieldNoteData 
   return {
     kind: "prize",
     signature: [
-      "prize",
-      prize.id,
-      prize.name,
-      meta.origin,
-      meta.displayNote,
-      meta.blurb,
+      "prize", prize.id, prize.name, meta.origin, meta.displayNote, meta.blurb,
       prize.image !== null,
     ].join("|"),
     ariaLabel: "Arcade prize note",

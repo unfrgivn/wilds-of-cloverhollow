@@ -49,7 +49,7 @@ describe(
       // Strict spec §1.2 secrecy: hooded-kid NEVER names Milo or reveals hidden identity.
       const hoodedTip = battleDefeatCoachTip(world, "hooded-kid");
       expect(hoodedTip).toBe(
-        "Peek feelings with F, match counters to charge Together!, " +
+        "Peek feelings with I, match counters to charge Together!, " +
           "or pin Bubble Charm & Steady Star!",
       );
       expect(hoodedTip).not.toMatch(/milo|hood/i);

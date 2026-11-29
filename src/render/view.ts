@@ -60,14 +60,12 @@ export class GameView {
   private readonly guidingButterfly: GuidingButterflyRenderer;
   private readonly npcLife: NpcLifeController;
   private readonly navOverlay = new NavOverlayController();
-  private navField: NavField | null = null;
-  private navSnapshot: NavPathSnapshot | null = null;
+  private navField: NavField | null = null; private navSnapshot: NavPathSnapshot | null = null;
   private readonly frame = new ViewBackdropFrame();
-  private readonly viewport = new Container();
-  private readonly scene = new Container();
+  private readonly viewport = new Container(); private readonly scene = new Container();
   private readonly shadowLayer = new Container();
   private readonly paperGrain: PaperGrainOverlay;
-  private photoMode = false;
+  private photoMode = false; private previewDialogueTags: string[] | null = null;
   private readonly lantern: LanternGlowLayer;
   private readonly titleLife: TitleLifeRenderer;
   private readonly emissiveLayer = new Container();
@@ -75,14 +73,11 @@ export class GameView {
   private readonly ambientLayer = new Container();
   private readonly battleView: BattleViewController;
   private readonly label: Text | undefined;
-  private areaView: AreaView | undefined;
-  private viewWidth = 960;
-  private viewHeight = 720;
+  private areaView: AreaView | undefined; private viewWidth = 960; private viewHeight = 720;
   private readonly cameraDirector = new CameraDirector();
   private readonly assets: AreaAssetManager;
   private petReaction: { id: string; startTick: number } | null = null;
   private restingSpot: { spot: RestSpot; startTick: number } | null = null;
-  private previewDialogueTags: string[] | null = null;
 
   constructor(
     private readonly world: World,

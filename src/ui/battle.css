@@ -2889,7 +2889,7 @@
   left: 50%;
 }
 @keyframes battle-phase2-in {
-  from { opacity: 0; transform: translate(-50%, -8px) scale(0.95); }
+  from { opacity: 0; transform: translate(-50%, -8px); }
 }
 .battle-phase2-crest {
   padding: 1px 9px;

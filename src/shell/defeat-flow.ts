@@ -71,7 +71,7 @@ export function defeatEffectForTransition(
 }
 
 const DEFAULT_DEFEAT_COACH_TIP =
-  "Peek feelings with F, match counters to charge Together!, or pin Bubble Charm & Steady Star!";
+  "Peek feelings with I, match counters to charge Together!, or pin Bubble Charm & Steady Star!";
 
 function answerCommandLabel(world: Pick<World, "battle">, answer: string): string {
   if (answer === "soothe") return world.battle.commands.soothe.label;

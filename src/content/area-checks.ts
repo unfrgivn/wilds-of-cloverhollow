@@ -1,13 +1,6 @@
 import {
-  distanceToPolygon,
-  frontEdge,
-  propCoversPoint,
-  type Prop,
-  type PropState,
-  pointInPolygon,
-  type Area,
-  type Point,
-  type Polygon,
+  distanceToPolygon, frontEdge, pointInPolygon, propCoversPoint,
+  type Area, type Point, type Polygon, type Prop, type PropState,
 } from "../core";
 export { areaConnectionErrors, navigationQualityErrors } from "./area-connection-checks";
 

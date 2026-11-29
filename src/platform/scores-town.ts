@@ -263,8 +263,7 @@ const talkScore: Score = {
   bpm: 76, stepsPerBar: 12, bars: 8,
   tracks: [
     {
-      voice: "piano",
-      gain: 0.66,
+      voice: "piano", gain: 0.66,
       notes: [
         // Warm left-hand accompaniment + right-hand tender melody
         [0, 53, 10, 0.48], [4, 60, 7, 0.42], [0, 65, 4, 0.62], [4, 69, 4, 0.66],
@@ -283,8 +282,7 @@ const talkScore: Score = {
       ],
     },
     {
-      voice: "pad",
-      gain: 0.28,
+      voice: "pad", gain: 0.28,
       notes: padBars([
         [53, 60, 69], [50, 57, 65], [46, 53, 62], [48, 55, 64],
         [57, 60, 64], [50, 57, 62], [55, 58, 62], [53, 60, 65],
@@ -298,8 +296,7 @@ const morningScore: Score = {
   bpm: 84, stepsPerBar: 12, bars: 8,
   tracks: [
     {
-      voice: "piano",
-      gain: 0.64,
+      voice: "piano", gain: 0.64,
       notes: [
         ...waltzAccomp([
           [53, [60, 65, 69]], [50, [57, 62, 65]],
@@ -321,8 +318,7 @@ const morningScore: Score = {
       ],
     },
     {
-      voice: "celesta",
-      gain: 0.42,
+      voice: "celesta", gain: 0.42,
       notes: [
         ...arp(4, [72, 77, 81], 2, 3, 0.48),
         ...arp(16, [74, 77, 81], 2, 3, 0.46),
@@ -335,8 +331,7 @@ const morningScore: Score = {
       ],
     },
     {
-      voice: "harp",
-      gain: 0.34,
+      voice: "harp", gain: 0.34,
       notes: [
         [0, 60, 6, 0.42], [12, 62, 6, 0.42], [24, 58, 6, 0.42], [36, 60, 6, 0.42],
         [48, 64, 6, 0.44], [60, 65, 6, 0.44], [72, 62, 6, 0.42], [84, 65, 10, 0.46],

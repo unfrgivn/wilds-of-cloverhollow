@@ -288,11 +288,7 @@ export function sampleNearbyGrassTufts(
   const results: GrassTuftPlacement[] = [];
   const probe: Point = { x: 0, y: 0 };
   forEachNearbyGrassCell(
-    map,
-    area,
-    anchor,
-    radius,
-    probe,
+    map, area, anchor, radius, probe,
     (_index, x, y, h1, h2, hasFlower, flowerTint, edgeAlpha) => {
       const scale = 0.88 + (((h2 >>> 8) & 0xff) / 255) * 0.32;
       results.push({ x, y, seed: h1, hasFlower, flowerTint, scale, edgeAlpha });

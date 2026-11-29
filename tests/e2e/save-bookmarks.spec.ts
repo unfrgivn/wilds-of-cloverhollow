@@ -1,6 +1,15 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { serializeSave } from "../../src/core";
 import { readHash, readState, step } from "./helpers";
+
+function stickerCatalogueTotal(): number {
+  const parsed: unknown = JSON.parse(readFileSync("content/stickers.json", "utf8"));
+  if (typeof parsed !== "object" || parsed === null || !("catalogue" in parsed)) return 0;
+  return Array.isArray(parsed.catalogue) ? parsed.catalogue.length : 0;
+}
+
+const TOTAL_STICKERS = stickerCatalogueTotal();
 
 declare global {
   interface Window {
@@ -521,7 +530,7 @@ test.describe("3-Slot Storybook Save Bookmarks & Title Experience", () => {
         expect(members.slice().sort()).toEqual(["fae", "jordan", "maddie", "sue"]);
         await expect(
           card1.locator('[data-stat="stickers"] .save-bookmark-stat-val'),
-        ).toHaveText("24/24");
+        ).toHaveText(`${TOTAL_STICKERS}/${TOTAL_STICKERS}`);
         await expect(
           card1.locator('[data-stat="gems"] .save-bookmark-stat-val'),
         ).toHaveText("7/7");
@@ -549,7 +558,7 @@ test.describe("3-Slot Storybook Save Bookmarks & Title Experience", () => {
         await expect(card3.locator(".save-bookmark-area")).toHaveText("Clubhouse");
         await expect(
           card3.locator('[data-stat="stickers"] .save-bookmark-stat-val'),
-        ).toHaveText("24/24");
+        ).toHaveText(`${TOTAL_STICKERS}/${TOTAL_STICKERS}`);
         await expect(
           card3.locator('[data-stat="gems"] .save-bookmark-stat-val'),
         ).toHaveText("7/7");

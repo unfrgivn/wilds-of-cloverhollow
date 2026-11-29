@@ -1,6 +1,6 @@
 import { Application } from "pixi.js";
 import {
-  arcadeView, battleView, blankInput, createState, drainTicks, step,
+  arcadeView, battleView, blankInput, createState, step,
   type ActionFrame, type JukeboxTrack, type State,
 } from "./core";
 import { weatherForArea } from "./core/weather";
@@ -31,7 +31,6 @@ import { restoreBootSlot } from "./shell/save-slots";
 import { createAudio } from "./platform/audio";
 import { getCozyWeatherMode, subscribeCozyWeather } from "./platform/weather-prefs";
 import { createHaptics } from "./platform/haptics";
-import { createGameSettings } from "./platform/game-settings";
 import { isReducedMotionActive } from "./platform/reduced-motion";
 import { createMinigameRecords } from "./platform/minigame-records";
 import { mountClubhouseHub } from "./ui/workbench";
@@ -48,9 +47,12 @@ import {
 import { createPhotoModeController } from "./shell/photo-flow";
 import { bindOverworldPointerSteer } from "./shell/overworld-pointer";
 import { createNavPathFollower, mergeNavSteerInput } from "./shell/nav-steer";
-import { dismissBootLoader, renderBootError, shouldFreezeLiveLoop } from "./shell/lifecycle";
 import {
-  bindShellLifecycle, bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
+  createButtonSwallowTracker, createSyncedGameSettings, dismissBootLoader, mountPixiSurface,
+  reportBootFailure, startLiveLoop,
+} from "./shell/lifecycle";
+import {
+  bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
   syncOpenFlag, syncOverlayDomFlags,
 } from "./shell/shell-bindings";
 import { createTickEffects, type SwallowButton } from "./shell/tick-effects";
@@ -73,33 +75,23 @@ async function boot(): Promise<void> {
     qaEnabled ? import("./shell/qa-session").then(async (qaModule) => ({
       qaModule, qaBoot: await qaModule.loadQaBoot(window.location.search),
     })) : Promise.resolve(null),
-    app.init({
-      resizeTo: window, backgroundColor: 0xf8edcf, antialias: true, autoDensity: true,
-      resolution: Math.min(window.devicePixelRatio, 2), preference: "webgl",
-    }),
+    mountPixiSurface(app),
   ]);
   const qaModule = qaLoaded?.qaModule ?? null; const qaBoot = qaLoaded?.qaBoot ?? null;
-  app.renderer.background.color = 0xf8edcf;
-  // We draw from our own ticker callback (below), so Pixi's per-frame render goes.
-  app.ticker.remove(app.render, app);
-  const root = document.querySelector("#app");
-  if (root === null) throw new Error("Missing #app root");
-  root.appendChild(app.canvas); const touch = mountTouchControls();
+  const touch = mountTouchControls();
   const keyboard = new Keyboard(); const gamepad = new GamepadInput();
   const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
   // While paused by the harness, redraw only after something changes; live draws every frame.
   let drawPending = true; const invalidate = (): void => { drawPending = true; };
   const {
-    dialogueBox, prompt, noticeMarks, fluteWheel, battleHud, commandMenu, battleCheck,
-    rewardSticker, hudHints, saveToast, areaBanner, travelOverlay, journal, title, credits,
-    rideExitButton, handleConfirmHold, stepBattleTarget, syncToolButtons, renderBattleAndDialogue,
+    dialogueBox, prompt, fluteWheel, battleHud, commandMenu, battleCheck, rewardSticker,
+    hudHints, saveToast, areaBanner, travelOverlay, journal, title, credits, rideExitButton,
+    handleConfirmHold, stepBattleTarget, syncToolButtons, renderOverworldPrompts,
+    renderBattleAndDialogue,
   } = mountGameChrome(uiRoot, touch, invalidate, () => state);
-  const syncReducedMotion = (): void => {
-    document.documentElement.dataset.reducedMotion = gameSettings.reducedMotion() ? "on" : "off";
-  };
-  const gameSettings = createGameSettings(() => { syncReducedMotion(); invalidate(); });
+  const gameSettings = createSyncedGameSettings(invalidate);
   const minigameRecords = createMinigameRecords(invalidate);
-  syncReducedMotion(); subscribeCozyWeather(invalidate);
+  subscribeCozyWeather(invalidate);
   const bannerTracker = createAreaBannerTracker(); let harnessStepping = false;
   const audioSync = createAudioSync({
     world: content.world, sound, haptics, qaEnabled,
@@ -143,7 +135,7 @@ async function boot(): Promise<void> {
   });
   const isQaOpen = (): boolean => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen());
   const isQaRestricted = (): boolean => qa?.isRestricted() ?? false;
-  const swallowButton = (b: SwallowButton): void => { swallowed.add(b); };
+  const { swallowed, swallow: swallowButton, swallowFromFrame } = createButtonSwallowTracker();
   const clearAllTaps = (): void => { keyboard.clearTaps(); gamepad.clearTaps(); };
   const discoveries = createDiscoveryController({
     world: content.world, uiRoot, initialState: state, playCue, playEffect, lightHaptic,
@@ -176,12 +168,6 @@ async function boot(): Promise<void> {
     isPhotoMode: photo.isActive, isQaRestricted, isQaOverlayOpen: isQaOpen,
     showSaveToast: () => saveToast.show(),
   });
-  // Buttons held when the title or defeat closes stay hidden until released.
-  const swallowed = new Set<SwallowButton>();
-  const swallowFromFrame = (frame: ActionFrame): void => {
-    for (const button of ["confirm", "cancel", "menu"] as const)
-      if (frame[button]) swallowed.add(button);
-  };
   const clearTransientChrome = (keepDarkReveal = false): void => {
     jukeboxTrack = null; battlePeekOpen = false; tickEffects.resetTransient();
     audioSync.reset(); ribbonSync.reset(); discoveries.syncBaseline(state); defeat.reset();
@@ -278,12 +264,11 @@ async function boot(): Promise<void> {
     invalidate();
   };
   bindShellUiControls({
-    world: content.world,
+    world: content.world, sound, gameSettings, getState: () => state,
     ui: {
       journal, touch, battleCheck, dialogueBox, prompt, commandMenu,
       rewardSticker, battleHud, credits, hudHints, photoToast: photo.toast,
     },
-    sound, gameSettings, getState: () => state,
     applyBadgeState: (next) => { applyState(next); saveSession.markDirty(); },
     getJukeboxTrack: () => jukeboxTrack, setJukeboxTrack: (track) => { jukeboxTrack = track; },
     isTitleOrQaOpen: () => titleCtrl.mode() !== null || (qa?.isMenuOpen() ?? false),
@@ -330,7 +315,7 @@ async function boot(): Promise<void> {
     onTogglePhotoGrid: photo.toggleGrid, onAskMaddie: maddieWayfinder.summon,
     snapPostcard: photo.snapDownload, journal, encoreShrine: encoreShrine.shortcuts(),
     decorPicker: clubhouseHub.shortcuts, gamepad, clearKeyboardTaps: () => keyboard.clearTaps(),
-    swallow: (button) => swallowed.add(button),
+    swallow: (button: SwallowButton) => swallowed.add(button),
     playChoiceMove: () => { sound.play("choice-move", state.tick); }, invalidate,
     ...(qa !== null ? { qa: qa.shortcuts() } : {}),
   });
@@ -397,13 +382,12 @@ async function boot(): Promise<void> {
       inputMode, touchActive, tick: state.tick,
     });
     gate.discoveryOpen = discoveries.isOpen();
-    prompt.render(
+    renderOverworldPrompts(
+      view, state, touchActive,
       state.battle === null && state.arcade === null && state.finale !== "credits" &&
         state.cutscene === undefined && titleMode === null && !clubhouseHub.isAnyOpen() &&
-        !gate.discoveryOpen
-        ? view.promptView(state, touchActive) : { visible: false, label: "", x: 0, y: 0 },
+        !gate.discoveryOpen,
     );
-    noticeMarks.render(view.noticeMarks(state));
     const battle = battleView(content.world, state); const activeBattle = battle !== null;
     const has = (flag: string): boolean => content.world.storyVariable(state.ink, flag) === true;
     const hasLantern = has("has_lantern"); const hasFlute = has("has_flute");
@@ -492,49 +476,34 @@ async function boot(): Promise<void> {
       dismissedLevelUp, paused, harnessStepping });
     devLog?.logBattle(state); devLog?.afterTick(state);
   };
-  let last = performance.now(); let accumulator = 0; let contextLost = false;
-  app.ticker.add(() => {
-    inputShortcuts.pollGamepad();
-    if (titleCtrl.isBookmarksOpen())
-      titleCtrl.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
-    if (discoveries.isOpen()) discoveries.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
-    const pad = areaLoader.isTravelVignetteActive() ? gamepad.frame() : null;
-    areaLoader.pollTravelGamepadSkip(pad !== null && (pad.confirm || pad.cancel), skipTravel);
-    const now = performance.now(); const dtMs = Math.min(now - last, 250);
-    accumulator += dtMs; last = now;
-    titleClock.step(dtMs, { titleOpen: titleCtrl.mode() !== null, paused,
-      reducedMotion: isReducedMotionActive(), hidden: document.hidden || contextLost });
-    if (shouldFreezeLiveLoop({ documentHidden: document.hidden, paused,
-      areaLoading: areaLoader.isLoading(), contextLost })) accumulator = 0;
-    else if (!paused) {
-      const drained = drainTicks(accumulator, 1000 / 60, 5); accumulator = drained.remainingMs;
-      for (let index = 0; index < drained.ticks; index += 1) {
-        tick(input.next());
-        if (view.loadedAreaId() !== state.area) {
-          accumulator = 0; void areaLoader.ensureArea(); break;
-        }
-      }
-    }
-    const stillLoading = areaLoader.isLoading();
-    if (!contextLost && ((!paused && !document.hidden) || stillLoading || drawPending)) {
-      drawPending = false;
-      const a = paused || stillLoading ? 1 : Math.min(1, Math.max(0, accumulator / (1000 / 60)));
-      render(a); app.render();
-    }
-  });
-  const suspendLiveInput = (): void => {
-    keyboard.clearAll(); gamepad.clearTaps(); releasePointer();
-    touch.releaseArrows(); touch.resetStick(); accumulator = 0; saveSession.flushOnHide();
-  };
-  bindShellLifecycle({
-    canvas: app.canvas, invalidate, onSuspend: suspendLiveInput,
-    onResume: () => { last = performance.now(); accumulator = 0; invalidate(); },
-    onContextLost: () => { contextLost = true; suspendLiveInput(); },
+  startLiveLoop({
+    app, isPaused: () => paused, isAreaLoading: () => areaLoader.isLoading(),
+    isDrawPending: () => drawPending, clearDrawPending: () => { drawPending = false; }, invalidate,
+    onPollFrame: () => {
+      inputShortcuts.pollGamepad();
+      if (titleCtrl.isBookmarksOpen())
+        titleCtrl.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
+      if (discoveries.isOpen())
+        discoveries.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
+      const pad = areaLoader.isTravelVignetteActive() ? gamepad.frame() : null;
+      areaLoader.pollTravelGamepadSkip(pad !== null && (pad.confirm || pad.cancel), skipTravel);
+    },
+    onStepTitleClock: (dtMs, hidden) => titleClock.step(dtMs, {
+      titleOpen: titleCtrl.mode() !== null, paused, reducedMotion: isReducedMotionActive(), hidden,
+    }),
+    onTick: () => {
+      tick(input.next());
+      if (view.loadedAreaId() === state.area) return false;
+      void areaLoader.ensureArea(); return true;
+    },
+    onRender: render, onPageHide: saveSession.flushOnHide,
+    onSuspend: () => {
+      keyboard.clearAll(); gamepad.clearTaps(); releasePointer();
+      touch.releaseArrows(); touch.resetStick(); saveSession.flushOnHide();
+    },
     onContextRestored: () => {
-      contextLost = false; last = performance.now();
       view.invalidateBackdrop(); void areaLoader.ensureArea(true); invalidate();
     },
-    onPageHide: saveSession.flushOnHide,
   });
   render(); app.render(); uiRoot.hidden = false; dismissBootLoader(document); inputShortcuts.bind();
   if (qaEnabled) {
@@ -576,9 +545,4 @@ async function boot(): Promise<void> {
   }
 }
 
-boot().catch((error: unknown) => {
-  // Capacitor forwards console.error to the native log, so iOS failures are visible.
-  const detail = error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error);
-  console.error(`[cloverhollow] boot failed: ${detail}`);
-  renderBootError(document.querySelector<HTMLElement>("#app"), error);
-});
+boot().catch(reportBootFailure);

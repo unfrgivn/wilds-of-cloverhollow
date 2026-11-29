@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 426 + Phase D + PR #80/#81 Complete: Nintendo-Grade Anti-Double-Dismiss Hold-Repeat Absorption Across All Nested Menu Stacks + Historic 100% Global <=435-Line src/ Gate Across All 513 Non-types.ts Modules, Live Active Charm Pins Battle HUD Strip & Battle Field Guide Peek PINS Row, 100% Repeat-Safe Journal Enter/Space Activation, 100% 77-of-77 CSS :focus-visible Closure, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer & Quick ♪ Room Record Jump Chip, Room Decor Picker Digit1-5 Section Jump, Fullscreen Valley Map JRPG Craft Polish, Dream Memory Shrine 1-Key Star Challenge Presets, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 427 + Phase D + PR #80/#81 Complete: Postcard Scrapbook Album Dynamic Area & Pinned Filter Bar + Live Scrapbook Capacity Progress Meter, Nintendo-Grade Anti-Double-Dismiss Hold-Repeat Absorption & Historic 100% Global <=435-Line src/ Gate, Live Active Charm Pins Battle HUD Strip & Battle Field Guide Peek PINS Row, 100% Repeat-Safe Journal Enter/Space Activation, 100% 78-of-78 CSS :focus-visible Closure, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer & Quick ♪ Room Record Jump Chip, Room Decor Picker Digit1-5 Section Jump, Fullscreen Valley Map JRPG Craft Polish, Dream Memory Shrine 1-Key Star Challenge Presets, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2142,8 +2142,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   `:root[data-touch="on"]` Apple HIG / WCAG 2.5.5 `>= 44 px` height on all five
   Lightbox buttons plus `>= 44 px` width on `‹`/`›` even at `@media
   (max-height: 500px)` phone landscape with zero overflow or clipping, Milestone
-  238 / Track E19W), Reduced Motion & Safari/iOS tap hygiene, and zero `<text>` SVG
-  emblems. Pressing `P` again,
+  238 / Track E19W), a compact dynamic filter bar + live capacity progress meter
+  (`.journal-postcards-toolbar` in `src/ui/journal-postcards-filters.{ts,css}`,
+  Milestone 426 — strictly hidden when the album is empty or in Lightbox mode,
+  resetting to `"all"` on `open()` / `clear()` and auto-recovering via
+  `resolveActivePostcardFilter` if a pinned/area postcard is unpinned or removed:
+  left `role="group"` `.journal-postcards-filters` rendering `aria-pressed`
+  pills for `All · N`, `★ In Room · 1` when pinned, and each distinct
+  photographed Cloverhollow location when `>= 2` areas exist with seamless
+  filtered grid & Lightbox stepping and `>= 44 px` touch pills under
+  `:root[data-touch="on"]`, paired on the right with a `role="progressbar"`
+  `.journal-postcards-meter` displaying `0..POSTCARD_ALBUM_LIMIT` emerald-to-gold
+  capacity fill shifting warm gold `.is-full` when full), Reduced Motion &
+  Safari/iOS tap hygiene, and zero `<text>` SVG emblems. Pressing `P` again,
   `Escape`, gamepad Select/B (button 8 / button 1), right-clicking the canvas on
   desktop (`contextmenu` prevented via `photoModePointerAction`), or opening any
   overlay exits Photo Mode automatically.

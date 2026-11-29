@@ -9,6 +9,7 @@ import {
   applyPartySkillChoreography,
 } from "./battle-check-choreography";
 import { emitBossPhase2AuraVfx } from "./battle-vfx-boss-phase2";
+import { emitBattleDefenseVfx } from "./battle-vfx-defense";
 import {
   applyDualComboTheater, applyRecoverTheater, applySnackTheater,
   applySoothedAndReward, applyTalkTheater, applyTogetherActive, applyTogetherReady,
@@ -289,6 +290,7 @@ export function computeBattleChoreography(
   emitBattleStatusVfx(vfx, battle, tick, reducedMotion);
   emitBossPhase2AuraVfx(vfx, battle, view, tick, reducedMotion);
   emitBattleMissVfx(vfx, battle, tick, reducedMotion);
+  emitBattleDefenseVfx(vfx, battle, tick, reducedMotion);
 
   return {
     fae: { ...fae, tintFlash },

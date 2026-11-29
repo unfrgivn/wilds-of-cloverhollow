@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 434 + Phase D + PR #80/#81 Complete: Save Bookmarks Anti-Double-Confirm Hold-Repeat Absorption & Shift Guard, Unified 80-CSS Full Accessibility Certification Gate & Historic 100% Global <=425-Line src/ Gate Across All 524 Non-types.ts Modules, Biome-Themed Illustrated Area Arrival Banners & Live Landmark Micro-Chips, 100% Repeat-Safe Digit1-9 Quick-Picks & Music Box Stepping, 100% Repeat-Safe [/] Tab/Filter Stepping via Shared modalBracketDelta, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook F/Shift+F Filter Cycling, 100% Universal Held-Backspace Browser-Back Protection, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 435 + Phase D + PR #80/#81 Complete: Battle Lucky Dodge, Counter-Bell Riposte & Treat-Saver Stage Watercolor VFX + Die-Cut Charm-Pin Trigger Popups (`COUNTER BELL! ♪`, `BUBBLE BLOCK! ○`, `TREAT SAVED! ★`), Save Bookmarks Anti-Double-Confirm Hold-Repeat Absorption, Unified 80-CSS A11y Gate & Historic 100% Global <=425-Line src/ Gate, Biome-Themed Illustrated Area Arrival Banners & Live Landmark Micro-Chips, 100% Repeat-Safe Digit1-9 & [/] Keyboard Ergonomics, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5633,13 +5633,18 @@ trunks keep its two exits.
     - Clamps: attack Great in `[0.02, 0.85]`, burst dodge (`great`) in
       `[0.05, 0.85]`, and Miss in `[0, min(0.5, 1 - great)]`, with Good taking
       the remainder `max(0, 1 - great - miss)`.
-  - **Paper-Mario die-cut grade popups (`src/ui/battle-popups.ts` `classifyBattlePopup`)**:
+  - **Paper-Mario die-cut grade & Charm-Pin trigger popups (`src/ui/battle-popups.ts` `classifyBattlePopup`)**:
     entering `phase: "result"` spawns `GREAT! ★` (`kind: "big"`, over the
     critter, when `lastGrade === "great"` and `deltaCalm > 0`) or `MISS!`
-    (`kind: "normal"`, over the critter, when `lastGrade === "miss"`); entering
-    `phase: "burstResult"` spawns `DODGED! ★` (`kind: "assist"`, over Fae, when
-    `lastGrade === "great"`) or `BIG HIT!` (`kind: "pop"`, over Fae, when
-    `lastGrade === "miss"`).
+    (`kind: "normal"`, over the critter, when `lastGrade === "miss"`), plus
+    `TREAT SAVED! ★` (`kind: "steady"`, over Fae, when `/Treat Saver/i` matches
+    `next.message`, Milestone 434); entering `phase: "burstResult"` spawns
+    `DODGED! ★` (`kind: "assist"`, over Fae, when `lastGrade === "great"`) plus
+    `COUNTER BELL! ♪` (`kind: "fav"`, over the critter, when
+    `lastGrade === "great"` and `/Counter Bell/i` matches `next.message`,
+    Milestone 434), or `BIG HIT!` (`kind: "pop"`, over Fae, when
+    `lastGrade === "miss"`), plus `BUBBLE BLOCK! ○` (`kind: "assist"`, over Fae,
+    when `"bubbled"` is consumed on `burstResult` entry, Milestone 434).
 - Legacy interactive check primitives (`src/core/checks.ts`, Milestone 40; pure
   zero-cycle view projection, hint, and input/draw helper module
   `src/core/checks-view.ts` extracted in Milestone 318 / Track E19BJ to slim
@@ -6982,6 +6987,22 @@ trunks keep its two exits.
       outer-perimeter `sparkle` shards keeping the boss's face unobstructed —
       with strict `rotation: 0` and tick-invariant coordinates under
       `reducedMotion`.
+    - **Lucky Dodge, Counter-Bell Riposte & Treat-Saver Battle Stage Watercolor VFX**
+      (`src/render/battle-vfx-defense.ts`, hooked in
+      `src/render/battle-choreography.ts`, Milestone 434): pure zero-Pixi/zero-DOM
+      `classifyDefenseVfx` & `emitBattleDefenseVfx` (`BattleDefenseVfxKind`,
+      `DEFENSE_VFX_TINTS`) fire strictly during `phaseTicks` in `[0, 28)` and fade
+      cleanly over ticks `20..27` while emitting `0` particles on normal turns and
+      non-trigger states: `"lucky-dodge"` on `burstResult` + `lastGrade === "great"`
+      emits a mint-aqua `softGlow`, expanding shield `energyRing`, and 5 ascending
+      perimeter `sparkle`s on `anchor: "fae"`; `"counter-bell"` when `/Counter Bell/i`
+      matches `battle.message` on `burstResult` + `"great"` adds a golden `softGlow`,
+      dual expanding golden `energyRing`s, and 5 perimeter chime `sparkle`s on
+      `anchor: "critter"`; and `"treat-saver"` when `/Treat Saver/i` matches
+      `battle.message` on `result` emits a lucky-clover `softGlow`, 4 floating
+      golden-mint `sparkle`s, and 1 celebratory pastel `heart` cleanly above Fae's
+      crown on `anchor: "fae"`, all enforcing strict `rotation: 0` and static
+      framing coordinates under `reducedMotion`.
 - The kid's reveal plays `milo_calm`, clears `forest_fizzy` through `on_calm`,
   and leaves Milo calm under the tree. The sticker catalogue has 24 slots,
   including Milo, Cozy Bat, Gem Mole, Starry Owl, and Chef Mateo. The front-view NPC art is no longer

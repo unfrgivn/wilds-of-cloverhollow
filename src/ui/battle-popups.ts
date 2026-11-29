@@ -109,13 +109,25 @@ export function classifyBattlePopup(
     } else if (next.lastGrade === "miss") {
       popups.push({ kind: "normal", text: "MISS!", side: "critter" });
     }
+    if (/Treat Saver/i.test(next.message)) {
+      popups.push({ kind: "steady", text: "TREAT SAVED! ★", side: "fae" });
+    }
   }
 
   if (prev.phase !== "burstResult" && next.phase === "burstResult") {
     if (next.lastGrade === "great") {
       popups.push({ kind: "assist", text: "DODGED! ★", side: "fae" });
+      if (/Counter Bell/i.test(next.message)) {
+        popups.push({ kind: "fav", text: "COUNTER BELL! ♪", side: "critter" });
+      }
     } else if (next.lastGrade === "miss") {
       popups.push({ kind: "pop", text: "BIG HIT!", side: "fae" });
+    }
+    if (
+      prev.statusIds?.includes("bubbled") === true &&
+      next.statusIds?.includes("bubbled") !== true
+    ) {
+      popups.push({ kind: "assist", text: "BUBBLE BLOCK! ○", side: "fae" });
     }
   }
 

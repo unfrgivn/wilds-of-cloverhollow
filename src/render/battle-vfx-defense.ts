@@ -1,0 +1,154 @@
+import type { Battle } from "../core";
+import type {
+  BattleVfxAnchor, BattleVfxBlend, BattleVfxParticle, BattleVfxTexture,
+} from "./battle-vfx";
+
+export type BattleDefenseVfxKind = "lucky-dodge" | "counter-bell" | "treat-saver";
+
+export const DEFENSE_VFX_TINTS: Readonly<Record<BattleDefenseVfxKind, readonly number[]>> = {
+  "lucky-dodge": [0x9be8be, 0x8be2f7, 0xffe97a, 0xd8fff0],
+  "counter-bell": [0xffe066, 0xffb84d, 0xffa6c4, 0xfff5c4],
+  "treat-saver": [0x9be8be, 0xffe478, 0xffb8cf, 0xd4f7ff],
+};
+
+const DEFENSE_VFX_TICKS = 28;
+const DEFENSE_FADE_START = 20;
+const COUNTER_BELL_RE = /Counter Bell/i;
+const TREAT_SAVER_RE = /Treat Saver/i;
+type DefenseBattleSlice = Pick<Battle, "phase" | "phaseTicks" | "lastGrade" | "message">;
+type DefenseCtx = {
+  vfx: BattleVfxParticle[]; phaseTicks: number; u: number; easeOut: number;
+  tick: number; fade: number; reducedMotion: boolean;
+};
+
+function clamp01(value: number): number { return Math.max(0, Math.min(1, value)); }
+
+function pushDefense(
+  vfx: BattleVfxParticle[], texture: BattleVfxTexture, blend: BattleVfxBlend,
+  anchor: BattleVfxAnchor, offsetX: number, offsetY: number, scaleX: number, scaleY: number,
+  rotation: number, alpha: number, tint: number,
+): void {
+  vfx.push({ texture, blend, anchor, offsetX, offsetY, scaleX, scaleY, rotation, alpha, tint });
+}
+
+function pushGlow(
+  ctx: DefenseCtx, anchor: BattleVfxAnchor, offsetY: number,
+  rmScale: readonly [number, number], base: readonly [number, number],
+  grow: readonly [number, number], rmAlpha: number, baseAlpha: number, tint: number,
+): void {
+  const { vfx, u, easeOut, fade, reducedMotion } = ctx;
+  const sx = reducedMotion ? rmScale[0] : base[0] + easeOut * grow[0];
+  const sy = reducedMotion ? rmScale[1] : base[1] + easeOut * grow[1];
+  const alpha = (reducedMotion ? rmAlpha : baseAlpha * (1 - u * 0.25)) * fade;
+  pushDefense(vfx, "softGlow", "add", anchor, 0, offsetY, sx, sy, 0, alpha, tint);
+}
+
+function pushRing(
+  ctx: DefenseCtx, anchor: BattleVfxAnchor, offsetY: number, scale: number, ratioY: number,
+  rotRate: number, alpha: number, tint: number,
+): void {
+  pushDefense(
+    ctx.vfx, "energyRing", "normal", anchor, 0, offsetY, scale, scale * ratioY,
+    ctx.reducedMotion ? 0 : ctx.phaseTicks * rotRate, alpha * ctx.fade, tint,
+  );
+}
+
+function emitAscendingSparkles(
+  ctx: DefenseCtx, slots: readonly (readonly [number, number])[],
+  tints: readonly number[], lift: number,
+): void {
+  const { vfx, u, tick, fade, reducedMotion } = ctx;
+  for (let i = 0; i < slots.length; i += 1) {
+    const [bx, by] = slots[i] ?? [0, -32];
+    const ox = reducedMotion ? bx : bx + Math.sin(u * Math.PI * 2 + i * 1.4) * 5;
+    const oy = reducedMotion ? by : by - u * lift;
+    const twinkle = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(tick * 0.3 + i * 1.4);
+    const sc = reducedMotion ? 0.72 + (i % 2) * 0.1 : 0.65 + (i % 2) * 0.12 + twinkle * 0.14;
+    pushDefense(
+      vfx, "sparkle", "normal", "fae", ox, oy, sc, sc,
+      reducedMotion ? 0 : tick * 0.09 + i * 0.75,
+      (reducedMotion ? 0.92 : 0.88 + twinkle * 0.12) * fade, tints[i % tints.length] ?? 0x9be8be,
+    );
+  }
+}
+
+/** Classifies Lucky Dodge, Counter-Bell Riposte, or Treat-Saver stage VFX (`phaseTicks < 28`). */
+export function classifyDefenseVfx(battle: DefenseBattleSlice): readonly BattleDefenseVfxKind[] {
+  if (battle.phaseTicks < 0 || battle.phaseTicks >= DEFENSE_VFX_TICKS) return [];
+  if (battle.phase === "burstResult" && battle.lastGrade === "great") {
+    return COUNTER_BELL_RE.test(battle.message) ? ["lucky-dodge", "counter-bell"] : ["lucky-dodge"];
+  }
+  if (battle.phase === "result" && TREAT_SAVER_RE.test(battle.message)) return ["treat-saver"];
+  return [];
+}
+
+function emitLuckyDodge(ctx: DefenseCtx): void {
+  const { u, easeOut, reducedMotion } = ctx;
+  const tints = DEFENSE_VFX_TINTS["lucky-dodge"];
+  pushGlow(ctx, "fae", -8, [1.56, 1.44], [1.32, 1.22], [0.42, 0.36], 0.36, 0.42, tints[3] ?? 0);
+  pushRing(
+    ctx, "fae", -6, reducedMotion ? 1.54 : 0.96 + easeOut * 1.06, 0.88, 0.045,
+    reducedMotion ? 0.86 : (1 - u * 0.26) * 0.96, tints[0] ?? 0x9be8be,
+  );
+  emitAscendingSparkles(ctx, [[-58, -42], [60, -38], [-50, 12], [52, 14], [0, -68]], tints, 20);
+}
+
+function emitCounterBell(ctx: DefenseCtx): void {
+  const { vfx, u, easeOut, tick, fade, reducedMotion } = ctx;
+  const tints = DEFENSE_VFX_TINTS["counter-bell"];
+  pushGlow(ctx, "critter", -14, [1.96, 1.78], [1.62, 1.48], [0.62, 0.54], 0.44, 0.54, 0xfff5c4);
+  pushRing(
+    ctx, "critter", -12, reducedMotion ? 1.56 : 1.05 + easeOut * 1.18, 0.86, 0.05,
+    reducedMotion ? 0.94 : (1 - u * 0.2) * 1.0, tints[0] ?? 0xffe066,
+  );
+  pushRing(
+    ctx, "critter", -12, reducedMotion ? 2.12 : 1.48 + easeOut * 1.48, 0.86, -0.04,
+    reducedMotion ? 0.82 : (1 - u * 0.3) * 0.92, tints[1] ?? 0xffb84d,
+  );
+  for (let i = 0; i < 5; i += 1) {
+    const base = -Math.PI * 0.5 + (i / 5) * Math.PI * 2;
+    const angle = reducedMotion ? base : base + u * 0.72;
+    const rx = reducedMotion ? 92 : 74 + easeOut * 38;
+    const ry = reducedMotion ? 74 : 60 + easeOut * 30;
+    const twinkle = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(tick * 0.32 + i * 1.3);
+    const sc = reducedMotion ? 0.84 + (i % 2) * 0.14 : 0.76 + (i % 2) * 0.14 + twinkle * 0.14;
+    pushDefense(
+      vfx, "sparkle", "normal", "critter", Math.cos(angle) * rx, -14 + Math.sin(angle) * ry,
+      sc, sc, reducedMotion ? 0 : tick * 0.1 + i * 0.75,
+      (reducedMotion ? 0.96 : 0.92 + twinkle * 0.08) * fade, tints[i % tints.length] ?? 0xffe066,
+    );
+  }
+}
+
+function emitTreatSaver(ctx: DefenseCtx): void {
+  const { vfx, u, tick, fade, reducedMotion } = ctx;
+  const tints = DEFENSE_VFX_TINTS["treat-saver"];
+  pushGlow(ctx, "fae", -18, [1.68, 1.56], [1.46, 1.36], [0.42, 0.38], 0.42, 0.48, tints[0] ?? 0);
+  emitAscendingSparkles(ctx, [[-56, -50], [58, -46], [-48, 2], [50, 0]], tints, 20);
+  const hs = reducedMotion ? 0.86 : 0.78 + Math.sin(u * Math.PI) * 0.16;
+  pushDefense(
+    vfx, "heart", "normal", "fae", 0, reducedMotion ? -156 : -146 - u * 18, hs, hs,
+    reducedMotion ? 0 : Math.sin(tick * 0.16) * 0.14, 0.98 * fade, tints[2] ?? 0xffb8cf,
+  );
+}
+
+/** Emits face-unobstructing watercolor VFX for Lucky Dodge, Counter-Bell, and Treat Saver. */
+export function emitBattleDefenseVfx(
+  vfx: BattleVfxParticle[], battle: DefenseBattleSlice, tick: number, reducedMotion = false,
+): void {
+  const kinds = classifyDefenseVfx(battle);
+  if (kinds.length === 0) return;
+  const fade = battle.phaseTicks < DEFENSE_FADE_START
+    ? 1 : clamp01((DEFENSE_VFX_TICKS - battle.phaseTicks) / (DEFENSE_VFX_TICKS - 19));
+  if (fade <= 0.01) return;
+  const u = clamp01(battle.phaseTicks / (DEFENSE_VFX_TICKS - 1));
+  const phaseTicks = battle.phaseTicks;
+  const ctx: DefenseCtx = {
+    vfx, phaseTicks, u, easeOut: 1 - (1 - u) * (1 - u), tick, fade, reducedMotion,
+  };
+  for (const kind of kinds) {
+    if (kind === "lucky-dodge") emitLuckyDodge(ctx);
+    else if (kind === "counter-bell") emitCounterBell(ctx);
+    else emitTreatSaver(ctx);
+  }
+}

@@ -124,15 +124,66 @@
 }
 
 .touch-lantern {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: var(--touch-cancel-size);
   height: var(--touch-cancel-size);
-  font-size: 24px;
-  background-image: url("/assets/items/lantern/lantern.png");
-  background-size: 70% 70%;
-  background-position: center;
-  background-repeat: no-repeat;
 }
 .touch-lantern[hidden] { display: none; }
+.touch-lantern svg {
+  width: 34px;
+  height: 34px;
+}
+.lantern-icon-handle {
+  fill: none;
+  stroke: #513b32;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.lantern-icon-cap {
+  fill: #dfb457;
+  stroke: #513b32;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.lantern-icon-base {
+  fill: #c9933c;
+  stroke: #513b32;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.lantern-icon-glass {
+  fill: #8e82a8;
+}
+.lantern-icon-shine {
+  fill: #cfc6e2;
+  opacity: 0.72;
+}
+.lantern-icon-glow {
+  fill: #faf2ff;
+  opacity: 0;
+}
+.lantern-icon-outline {
+  fill: none;
+  stroke: #513b32;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.lantern-icon-star {
+  fill: #ffe678;
+  stroke: #6a4388;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.lantern-icon-rays {
+  fill: none;
+  stroke: #8c5cd6;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0;
+}
 .touch-flute {
   display: inline-flex;
   align-items: center;
@@ -240,6 +291,27 @@
   color: #6e4caa;
   background-color: #eadbff;
   box-shadow: 0 0 18px #b894f0;
+}
+.touch-lantern.is-on .lantern-icon-cap {
+  fill: #f6cb5a;
+}
+.touch-lantern.is-on .lantern-icon-base {
+  fill: #e5ac47;
+}
+.touch-lantern.is-on .lantern-icon-glass {
+  fill: #c89bff;
+}
+.touch-lantern.is-on .lantern-icon-shine {
+  opacity: 0;
+}
+.touch-lantern.is-on .lantern-icon-glow {
+  opacity: 1;
+}
+.touch-lantern.is-on .lantern-icon-star {
+  opacity: 1;
+}
+.touch-lantern.is-on .lantern-icon-rays {
+  opacity: 1;
 }
 
 .touch-menu {

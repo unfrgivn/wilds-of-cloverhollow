@@ -8,7 +8,7 @@ const BUTTONS = [
   ["confirm", "✓"],
   ["cancel", "×"],
   ["menu", "☰"],
-  ["lantern", "✦"],
+  ["lantern", ""],
   ["flute", ""],
   ["lasso", ""],
 ] as const;
@@ -28,6 +28,43 @@ function svgNode<K extends keyof SVGElementTagNameMap>(
   node.setAttribute("class", className);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
   return node;
+}
+
+const LANTERN_GLASS_PATH =
+  "M10.6 10.8 L8.6 23.4 C8.5 24.4 9.3 25.2 10.4 25.2 H21.6 " +
+  "C22.7 25.2 23.5 24.4 23.4 23.4 L21.4 10.8 Z";
+const LANTERN_STAR_PATH =
+  "M16 13.4 L17.4 16.6 L20.6 18 L17.4 19.4 L16 22.6 L14.6 19.4 L11.4 18 L14.6 16.6 Z";
+const LANTERN_RAYS_PATH =
+  "M3.8 18 H6.2 M25.8 18 H28.2 M5.4 12.6 L7.4 14 M26.6 12.6 L24.6 14 " +
+  "M5.4 23.4 L7.4 22 M26.6 23.4 L24.6 22";
+
+// Jordan's storybook blacklight lantern: arched brass bail handle, rounded
+// brass cap and base, tapered purple glass chamber with an unlit glass sheen
+// when off and a glowing inner halo, star core, and light rays when `.is-on`.
+export function lanternIcon(): SVGSVGElement {
+  const icon = document.createElementNS(SVG_NS, "svg");
+  icon.setAttribute("class", "lantern-icon");
+  icon.setAttribute("viewBox", "0 0 32 32");
+  icon.setAttribute("aria-hidden", "true");
+  icon.append(
+    svgNode("path", "lantern-icon-rays", { d: LANTERN_RAYS_PATH }),
+    svgNode("path", "lantern-icon-handle", { d: "M11.6 8.2 C11.6 2.6 20.4 2.6 20.4 8.2" }),
+    svgNode("path", "lantern-icon-glass", { d: LANTERN_GLASS_PATH }),
+    svgNode("ellipse", "lantern-icon-shine", {
+      cx: "13", cy: "15.2", rx: "1.4", ry: "3", transform: "rotate(10 13 15.2)",
+    }),
+    svgNode("ellipse", "lantern-icon-glow", { cx: "16", cy: "18", rx: "4.6", ry: "5.6" }),
+    svgNode("path", "lantern-icon-outline", { d: LANTERN_GLASS_PATH }),
+    svgNode("path", "lantern-icon-star", { d: LANTERN_STAR_PATH }),
+    svgNode("rect", "lantern-icon-cap", {
+      x: "9.6", y: "7.6", width: "12.8", height: "3.4", rx: "1.7",
+    }),
+    svgNode("rect", "lantern-icon-base", {
+      x: "8.8", y: "24.8", width: "14.4", height: "3.6", rx: "1.8",
+    }),
+  );
+  return icon;
 }
 
 // Ms. Willow's painted wooden flute: slender diagonal honey-wood barrel with
@@ -171,10 +208,9 @@ export function mountTouchControls(): TouchInput {
       element.setAttribute("aria-label", "journal");
       element.append(journalIcon());
     } else if (button === "lantern") {
-      element.textContent = "";
       element.hidden = true;
       element.setAttribute("aria-label", "lantern");
-      element.classList.add("touch-lantern");
+      element.append(lanternIcon());
     } else if (button === "flute") {
       element.hidden = true;
       element.setAttribute("aria-label", "flute");

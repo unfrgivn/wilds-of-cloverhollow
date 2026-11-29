@@ -512,6 +512,133 @@
         "good": "Jordan launches a bright trail of pinecones that showers every critter in calm.",
         "miss": "Jordan's pinecones clack together midair and rain down like confetti!"
       }
+    },
+    {
+      "id": "skill:prism-lullaby",
+      "actorId": "fae",
+      "label": "Prism Lullaby",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 9,
+      "mpCost": 3,
+      "rest": 0,
+      "targetScope": "all",
+      "answersCommand": "soothe",
+      "vfxStyle": "lullaby",
+      "summary": "Golden-amber prism hum calms all critters and makes them Sleepy (2t).",
+      "check": {
+        "kind": "ring",
+        "ticks": 54,
+        "targetTick": 35,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Press confirm as the prism lullaby ring glows warmly!",
+      "powerScale": 1.35,
+      "magicScale": 6,
+      "status": {
+        "id": "sleepy",
+        "turns": 2,
+        "on": "hit"
+      },
+      "lines": {
+        "great": "Fae weaves a golden-amber Prism Lullaby! Every critter sighs into a cozy Sleepy hush!",
+        "good": "Fae sings a warm prism lullaby, spreading soft Sleepy calm across the clearing.",
+        "miss": "Fae's prism hum fizzles into a quiet firefly mist, recovering 1 MP."
+      }
+    },
+    {
+      "id": "skill:sunbeam-nap",
+      "actorId": "maddie",
+      "label": "Sunbeam Nap",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 10,
+      "mpCost": 3,
+      "rest": 0,
+      "targetScope": "all",
+      "answersCommand": "play",
+      "vfxStyle": "moonbeam",
+      "summary": "Sun-warmed nap stretch calms all critters and makes them Sleepy (2t).",
+      "check": {
+        "kind": "ring",
+        "ticks": 54,
+        "targetTick": 35,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Press confirm as the sunbeam nap ring glows!",
+      "powerScale": 1.3,
+      "magicScale": 6,
+      "status": {
+        "id": "sleepy",
+        "turns": 2,
+        "on": "hit"
+      },
+      "lines": {
+        "great": "Maddie curls in a warm sunbeam! Every critter yawns wide and turns Sleepy!",
+        "good": "Maddie shares a cozy sunlit nap stretch, spreading Sleepy warmth across the field.",
+        "miss": "Maddie's sunbeam shimmer fizzles into a cozy yawn, recovering 1 MP."
+      }
+    },
+    {
+      "id": "skill:bubble-reef-chorus",
+      "actorId": "sue",
+      "label": "Bubble Reef Chorus",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 11,
+      "mpCost": 3,
+      "rest": 0,
+      "targetScope": "all",
+      "answersCommand": "cast",
+      "vfxStyle": "bubble",
+      "summary": "Coral reef chorus calms all critters and pops a bubble.",
+      "check": {
+        "kind": "ring",
+        "ticks": 54,
+        "targetTick": 35,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Press confirm as the reef chorus ring swells!",
+      "powerScale": 1.35,
+      "magicScale": 6,
+      "popBubbles": 1,
+      "lines": {
+        "great": "Sue conducts a bubbling reef chorus! Every critter cools down and a bubble pops!",
+        "good": "Sue sends a warm coral chorus rolling past every critter in cozy calm.",
+        "miss": "Sue's reef chorus fizzles into sea foam, recovering 1 MP."
+      }
+    },
+    {
+      "id": "skill:trailblazer-campfire",
+      "actorId": "jordan",
+      "label": "Trailblazer Campfire",
+      "kind": "spell",
+      "role": "offense",
+      "unlockLevel": 12,
+      "mpCost": 3,
+      "rest": 0,
+      "targetScope": "all",
+      "answersCommand": "juggle",
+      "vfxStyle": "campfire",
+      "summary": "Trailblazer ember ring calms all critters and warms the clearing.",
+      "check": {
+        "kind": "ring",
+        "ticks": 54,
+        "targetTick": 35,
+        "greatWindow": 5,
+        "goodWindow": 11
+      },
+      "hint": "Press confirm as the campfire embers ring glows!",
+      "powerScale": 1.35,
+      "magicScale": 6,
+      "lines": {
+        "great": "Jordan sparks a Trailblazer Campfire! Every critter relaxes in warm cozy calm!",
+        "good": "Jordan shares a soft ember glow across the clearing, calming every critter.",
+        "miss": "Jordan's campfire sparks fizzle into a warm puff of smoke, recovering 1 MP."
+      }
     }
   ]
 }

@@ -16,7 +16,7 @@ export type PushableDef = {
 
 export type PressurePlateDef = {
   id: string; x: number; y: number; radius?: number;
-  companionHold?: boolean; preferredCompanion?: string;
+  companionHold?: boolean; preferredCompanion?: string; requiredCompanion?: string;
 };
 
 export type PrismOrientation = "ne" | "se" | "sw" | "nw";
@@ -54,6 +54,7 @@ export type PuzzleGoalDef = {
   id: string;
   requirePlates?: string[]; requireReceivers?: string[]; requireBells?: string[];
   requireLevers?: string[]; requireSteppingStones?: string[]; requirePuzzles?: string[];
+  minPartySize?: number;
   inkVariable?: string; rewardCoins?: number;
 };
 
@@ -105,7 +106,7 @@ export type AreaPuzzleState = {
   lastSolved?: { id: string; tick: number };
 };
 
-export type PrismBeamSegment = { from: Point; to: Point };
+export type PrismBeamSegment = { from: Point; to: Point; requiresLantern?: boolean };
 
 export type PuzzleActionTarget = {
   kind: "rotate-mirror" | "hold-plate" | "release-plate" | "play-bell";
@@ -300,6 +301,7 @@ export function tracePrismBeams(
             x: origin.x + vec.x * nearestReceiver.along,
             y: origin.y + vec.y * nearestReceiver.along,
           },
+          requiresLantern: lanternNeeded,
         });
         energizedSet.add(nearestReceiver.def.id);
         break;
@@ -307,7 +309,7 @@ export function tracePrismBeams(
 
       if (nearestMirror !== undefined) {
         const hitPoint = { x: nearestMirror.def.x, y: nearestMirror.def.y };
-        segments.push({ from: origin, to: hitPoint });
+        segments.push({ from: origin, to: hitPoint, requiresLantern: lanternNeeded });
         const nextDir = reflectDirection(dir, mirrorOrientation(area, state, nearestMirror.def));
         if (nextDir === null) break;
         origin = hitPoint;
@@ -319,6 +321,7 @@ export function tracePrismBeams(
       segments.push({
         from: origin,
         to: { x: origin.x + vec.x * wallT, y: origin.y + vec.y * wallT },
+        requiresLantern: lanternNeeded,
       });
       break;
     }

@@ -13,6 +13,8 @@ import {
 } from "./puzzles-render-fx";
 import type { VfxTextures } from "./vfx-textures";
 
+export { LANTERN_BEAM_COLOR, SOLAR_BEAM_COLOR, prismBeamColor } from "./puzzles-render-fx";
+
 export const PUZZLE_ATLAS_ALIAS = "puzzle-props-sheet";
 export const PUZZLE_ATLAS_URL = "assets/puzzles/puzzles.json";
 

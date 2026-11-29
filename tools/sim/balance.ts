@@ -207,17 +207,21 @@ console.log(
 runE7FormationSim();
 
 // Full-game kid-friendly battle envelope audit across all 29 encounters,
-// all 8 biome formations, and Levels 1-10 in Standard & Gentle Timing modes.
+// all 8 biome formations, and Levels 1-15 in Standard & Gentle Timing modes.
 const envelopeReport = auditBattleEnvelopes(content.world);
 if (envelopeReport.errors.length > 0) {
   throw new Error(`battle envelope audit failed: ${envelopeReport.errors.join("; ")}`);
 }
-const minStdWin = Math.min(...envelopeReport.encounters.map((e) => e.standardWinRate));
-const minGenWin = Math.min(...envelopeReport.encounters.map((e) => e.gentleWinRate));
+// Every encounter and formation must keep a 100% standard & 100% gentle win rate.
+const allEnvelopes = [...envelopeReport.encounters, ...envelopeReport.formations];
+const minStdWin = Math.min(...allEnvelopes.map((e) => e.standardWinRate));
+const minGenWin = Math.min(...allEnvelopes.map((e) => e.gentleWinRate));
+if (minStdWin < 1) throw new Error(`battle envelope standard win rate ${minStdWin * 100}% < 100%`);
+if (minGenWin < 1) throw new Error(`battle envelope gentle win rate ${minGenWin * 100}% < 100%`);
 const maxAvgTurns = Math.max(...envelopeReport.encounters.map((e) => e.standardAvgTurns));
 console.log(
   `battle envelopes: ${envelopeReport.encounters.length} encounters + ` +
-    `${envelopeReport.formations.length} formations + Levels 1..10 passed ` +
+    `${envelopeReport.formations.length} formations + Levels 1..15 passed ` +
     `(min win std=${Math.round(minStdWin * 100)}% / gentle=${Math.round(minGenWin * 100)}%, ` +
     `max avg turns=${maxAvgTurns})`,
 );

@@ -37,24 +37,28 @@ const EXPECTED_BY_ACTOR: Readonly<Record<ActorId, readonly { level: number; id: 
     { level: 5, id: "skill:brush-flurry" },
     { level: 7, id: "skill:clover-shield" },
     { level: 9, id: "skill:starlight-chorus" },
+    { level: 9, id: "skill:prism-lullaby" },
   ],
   maddie: [
     { level: 4, id: "skill:double-pounce" },
     { level: 6, id: "skill:cozy-purr" },
     { level: 8, id: "skill:yarn-whirl" },
     { level: 10, id: "skill:moonbeam-nap" },
+    { level: 10, id: "skill:sunbeam-nap" },
   ],
   sue: [
     { level: 4, id: "skill:bubble-dome" },
     { level: 6, id: "skill:skip-stone" },
     { level: 8, id: "skill:tide-wave" },
     { level: 10, id: "skill:rainbow-net" },
+    { level: 11, id: "skill:bubble-reef-chorus" },
   ],
   jordan: [
     { level: 5, id: "skill:acorn-lob" },
     { level: 7, id: "skill:pine-breeze" },
     { level: 9, id: "skill:campfire-glow" },
     { level: 11, id: "skill:comet-toss" },
+    { level: 12, id: "skill:trailblazer-campfire" },
   ],
 };
 
@@ -221,7 +225,8 @@ function verifyLevelProgression(worldRef: World): State {
 
   const allUnlocked = new Set<string>();
   let prevLevel = 1;
-  for (let targetLevel = 2; targetLevel <= 11; targetLevel += 1) {
+  let lv11State: State = state;
+  for (let targetLevel = 2; targetLevel <= 12; targetLevel += 1) {
     const nextState = setAllLevels(worldRef, state, targetLevel);
     const events = levelUpEvents(worldRef, state, nextState);
     assert(events.length === 4, `expected 4 level-up events at Lv ${targetLevel}`);
@@ -242,32 +247,33 @@ function verifyLevelProgression(worldRef: World): State {
       );
       for (const skill of learned) allUnlocked.add(skill.id);
     }
+    if (targetLevel === 11) lv11State = nextState;
     state = nextState;
     prevLevel = targetLevel;
   }
 
-  assert(allUnlocked.size === 16, `expected 16 unlocked skills, got ${allUnlocked.size}`);
+  assert(allUnlocked.size === 20, `expected 20 unlocked skills, got ${allUnlocked.size}`);
   assert(
-    newlyLearnedSkills(worldRef, "jordan", 11, 12).length === 0,
-    "unexpected skill past Lv 11",
+    newlyLearnedSkills(worldRef, "jordan", 12, 13).length === 0,
+    "unexpected skill past Lv 12",
   );
   const expectedSplit: Record<ActorId, { attacks: number; spells: number }> = {
-    fae: { attacks: 1, spells: 3 },
-    sue: { attacks: 2, spells: 2 },
-    jordan: { attacks: 2, spells: 2 },
-    maddie: { attacks: 2, spells: 2 },
+    fae: { attacks: 1, spells: 4 },
+    sue: { attacks: 2, spells: 3 },
+    jordan: { attacks: 2, spells: 3 },
+    maddie: { attacks: 2, spells: 3 },
   };
   for (const actor of ACTORS) {
-    const learned = learnedSkillsForActor(worldRef, actor, 11);
+    const learned = learnedSkillsForActor(worldRef, actor, 12);
     const attacks = learned.filter((s) => s.kind === "attack").length;
     const spells = learned.filter((s) => s.kind === "spell").length;
     const want = expectedSplit[actor];
     assert(
-      learned.length === 4 && attacks === want.attacks && spells === want.spells,
+      learned.length === 5 && attacks === want.attacks && spells === want.spells,
       `${actor} kit mismatch (${attacks}a/${spells}s)`,
     );
   }
-  return state;
+  return lv11State;
 }
 
 type SimSummary = {
@@ -478,7 +484,7 @@ const second = runSkillsProgressionSim();
 assert(first.hash === second.hash, `non-deterministic hash: ${first.hash} vs ${second.hash}`);
 
 console.log(
-  `skills-progression: 16 skills unlocked (staggered Lv 3-11), main=${first.mainTicks}t ` +
+  `skills-progression: 20 skills unlocked (staggered Lv 3-12), main=${first.mainTicks}t ` +
     `aoe=${first.aoeTicks}t (+${first.coinsGained}c +${first.xpGained}xp), ` +
     `deterministic (${first.hash})`,
 );

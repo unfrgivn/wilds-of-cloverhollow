@@ -19,10 +19,21 @@ export const NOTE_COLORS: Readonly<Record<Direction, number>> = {
 };
 
 export type PrismBeamsSnapshot = {
-  segments: { from: Point; to: Point }[];
+  segments: { from: Point; to: Point; requiresLantern?: boolean }[];
   activeEmitters: string[];
   energizedReceivers: string[];
 };
+
+export const SOLAR_BEAM_COLOR = 0xffd98a;
+export const LANTERN_BEAM_COLOR = 0xb98eff;
+
+/** Picks golden-amber solar tint vs. Blacklight Lantern tint for a prism beam. */
+export function prismBeamColor(
+  segment: { requiresLantern?: boolean },
+  lanternSpotlightTint = LANTERN_BEAM_COLOR,
+): number {
+  return segment.requiresLantern === true ? lanternSpotlightTint : SOLAR_BEAM_COLOR;
+}
 
 export type PuzzleFxDrawContext = {
   beamGraphics: Graphics;
@@ -89,14 +100,9 @@ export function createFxSprite(texture: Texture, label: string, tint = 0xffffff)
 }
 
 export function drawPrismBeams(
-  beamGraphics: Graphics,
-  beamGlowPool: readonly Sprite[],
-  area: Area,
-  state: State,
-  beams: PrismBeamsSnapshot,
-  crystals: PuzzleFxDrawContext["crystals"],
-  mirrors: PuzzleFxDrawContext["mirrors"],
-  pulse: number,
+  beamGraphics: Graphics, beamGlowPool: readonly Sprite[], area: Area, state: State,
+  beams: PrismBeamsSnapshot, crystals: PuzzleFxDrawContext["crystals"],
+  mirrors: PuzzleFxDrawContext["mirrors"], pulse: number,
 ): number {
   let glowUsed = 0;
   const placeGlow = (x: number, y: number, scale: number, tint: number, alphaVal: number) => {
@@ -112,7 +118,6 @@ export function drawPrismBeams(
 
   const lanternBonus = lanternTierBonuses(state);
   const beamWidth = Math.round(12 * lanternBonus.beamWidthScale);
-  const beamColor = lanternBonus.spotlightTint;
   const beamAlpha = 0.55 + lanternBonus.shimmerPulse * 0.12;
   const glowScaleBase = 0.56 + lanternBonus.shimmerPulse * 0.16;
 
@@ -121,12 +126,15 @@ export function drawPrismBeams(
     const y1 = seg.from.y - 24;
     const x2 = seg.to.x;
     const y2 = seg.to.y - 24;
+    const beamColor = prismBeamColor(seg, lanternBonus.spotlightTint);
+    const coreColor = seg.requiresLantern === true ? 0xeefcff : 0xfff8dc;
+    const glowTint = seg.requiresLantern === true ? 0xd4b6ff : SOLAR_BEAM_COLOR;
     beamGraphics
       .moveTo(x1, y1).lineTo(x2, y2)
       .stroke({ width: beamWidth, color: beamColor, alpha: beamAlpha, cap: "round" })
       .moveTo(x1, y1).lineTo(x2, y2)
-      .stroke({ width: 4, color: 0xeefcff, alpha: 0.92, cap: "round" });
-    placeGlow(x2, y2, glowScaleBase + 0.1 * pulse, 0xd4b6ff, 0.55 + 0.15 * pulse);
+      .stroke({ width: 4, color: coreColor, alpha: 0.92, cap: "round" });
+    placeGlow(x2, y2, glowScaleBase + 0.1 * pulse, glowTint, 0.55 + 0.15 * pulse);
   }
 
   for (const { kind, def } of crystals) {
@@ -135,9 +143,11 @@ export function drawPrismBeams(
         ? beams.activeEmitters.includes(def.id)
         : beams.energizedReceivers.includes(def.id);
     if (lit) {
+      const emitterTint =
+        "requiresLantern" in def && def.requiresLantern === true ? 0xd8a8ff : SOLAR_BEAM_COLOR;
       placeGlow(
         def.x, def.y - 24, 0.85 + 0.14 * pulse,
-        kind === "emitter" ? 0xd8a8ff : 0xffe694, 0.45 + 0.2 * pulse,
+        kind === "emitter" ? emitterTint : 0xffe694, 0.45 + 0.2 * pulse,
       );
     }
   }
@@ -276,14 +286,8 @@ export function drawLassoArc(
 }
 
 export function drawPuzzleFx(
-  ctx: PuzzleFxDrawContext,
-  world: World,
-  area: Area,
-  state: State,
-  beams: PrismBeamsSnapshot,
-  pulse: number,
-  paused: boolean,
-  reducedMotion: boolean,
+  ctx: PuzzleFxDrawContext, world: World, area: Area, state: State,
+  beams: PrismBeamsSnapshot, pulse: number, paused: boolean, reducedMotion: boolean,
 ): boolean {
   ctx.beamGraphics.clear();
   ctx.lassoGraphics.clear();

@@ -306,7 +306,7 @@ const SKILL_BOOK_ACTORS: readonly { id: SkillBookActorId; fallbackName: string }
   { id: "jordan", fallbackName: "Jordan" },
 ];
 
-/** Evaluates all 16 staggered learnable party skills across Fae, Maddie, Sue, and Jordan. */
+/** Evaluates all 20 staggered learnable party skills across Fae, Maddie, Sue, and Jordan. */
 export function evaluatePartySkillBook(
   world: Pick<World, "skills" | "levels" | "party">,
   state: Pick<State, "xp" | "party">,

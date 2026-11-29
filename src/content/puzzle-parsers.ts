@@ -150,6 +150,12 @@ function parsePlates(value: unknown, file: string): PressurePlateDef[] | undefin
       file,
       `${label}.preferredCompanion`,
     );
+    const requiredCompanion = optionalNonEmptyString(
+      item,
+      "requiredCompanion",
+      file,
+      `${label}.requiredCompanion`,
+    );
     return {
       id,
       x,
@@ -157,6 +163,7 @@ function parsePlates(value: unknown, file: string): PressurePlateDef[] | undefin
       ...(radius === undefined ? {} : { radius }),
       ...(companionHold === undefined ? {} : { companionHold }),
       ...(preferredCompanion === undefined ? {} : { preferredCompanion }),
+      ...(requiredCompanion === undefined ? {} : { requiredCompanion }),
     };
   });
 }
@@ -396,7 +403,17 @@ function parseGoals(value: unknown, file: string): PuzzleGoalDef[] | undefined {
       (requireLevers?.length ?? 0) +
       (requireSteppingStones?.length ?? 0) +
       (requirePuzzles?.length ?? 0);
-    field(totalReqs > 0, file, `${label} (at least one requirement)`);
+    const minPartySize = item.minPartySize;
+    field(
+      minPartySize === undefined || (isInteger(minPartySize) && minPartySize >= 1),
+      file,
+      `${label}.minPartySize`,
+    );
+    field(
+      totalReqs > 0 || minPartySize !== undefined,
+      file,
+      `${label} (at least one requirement)`,
+    );
     const inkVariable = optionalNonEmptyString(
       item,
       "inkVariable",
@@ -417,6 +434,7 @@ function parseGoals(value: unknown, file: string): PuzzleGoalDef[] | undefined {
       ...(requireLevers === undefined ? {} : { requireLevers }),
       ...(requireSteppingStones === undefined ? {} : { requireSteppingStones }),
       ...(requirePuzzles === undefined ? {} : { requirePuzzles }),
+      ...(minPartySize === undefined ? {} : { minPartySize }),
       ...(inkVariable === undefined ? {} : { inkVariable }),
       ...(rawReward === undefined ? {} : { rewardCoins: rawReward }),
     };

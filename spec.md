@@ -2339,6 +2339,11 @@ ios/            Capacitor iOS project (from Milestone 4).
       `emitters` within `lanternRange` to trace pure axis-aligned crystal beams
       (`tracePrismBeams`, zero trig, up to 8 bounces across rotatable
       `ne`/`se`/`sw`/`nw` `mirrors`, blocked by pushables/walls) into `receivers`.
+      Each `PrismBeamSegment` tags `requiresLantern?: boolean`: sunlight emitters
+      (`requiresLantern: false`) shine without the lantern and render with a warm
+      golden-amber solar tint (`SOLAR_BEAM_COLOR`), while Blacklight Lantern
+      emitters (`requiresLantern: true`) keep their lavender-violet tint
+      (`LANTERN_BEAM_COLOR` / `prismBeamColor`).
     - **Harmony Flute Wheel (`flute` / `F` / `RB` / `.touch-flute`):** when
       within `bell.radius` of a `ResonanceBellDef` (preserving `FLUTE_KNOT`
       and Toby's lullaby landmarks everywhere else), opens the opaque die-cut
@@ -2357,9 +2362,13 @@ ios/            Capacitor iOS project (from Milestone 4).
     and rocks move cleanly clamped to walkable/solid polygons; `slides: true`
     snowballs glide smoothly until hitting a solid or snapping onto an open
     pressure plate; `companionHold: true` pressure plates allow Fae to press
-    Confirm (`Hold` / `Call Back`) to station a party companion (preferring
-    `preferredCompanion`, e.g., Jordan) on the plate while remaining companions
-    follow Fae.
+    Confirm (`Hold` / `Call Back`) to station a party companion (softly
+    preferring `preferredCompanion`, e.g., Jordan, with fallback to any other
+    free companion) on the plate while remaining companions follow Fae. Plates
+    with optional `requiredCompanion?: string` strictly require that named
+    companion (ignoring Fae, other companions, and pushables, with no fallback).
+    `PuzzleGoalDef` also supports optional `minPartySize?: number` (integer
+    `>= 1`) gating goal completion on active companion count (`state.party.length`).
   - **Seven Retrofitted Signature Areas** (all existing golden-path Ink flows
     and all 74 prior sim scripts remain 100% compatible and bit-identical):
     `gym` (`gym-crate` + `gym-plate` + `gym-lever` -> `gym-supply-puzzle`),
@@ -5603,17 +5612,21 @@ trunks keep its two exits.
 - **Character Skill Progression** (`content/skills.json`,
   `src/content/skill-parsers.ts`, `src/core/skills.ts`,
   `src/core/battle-skills.ts`, `src/render/battle-skill-vfx.ts`):
-  - Sixteen learnable character Attacks and Spells across the four fighting
-    party members (`fae`, `maddie`, `sue`, `jordan`), four each on a staggered
-    join-point unlock curve across Levels 3 to 11 (7 free rest-cooldown Attacks
-    + 9 MP Spells total: Fae, starting at Lv 1, learns `Lullaby Glow` Lv 3,
-    `Brush Flurry` Lv 5, `Clover Shield` Lv 7, `Starlight Chorus` Lv 9; Maddie,
-    starting at Lv 1 and offset from Fae so they never unlock on the same
-    battle, learns `Double Pounce` Lv 4, `Cozy Purr` Lv 6, `Yarn Whirl` Lv 8,
-    `Moonbeam Nap` Lv 10; Sue, joining around Lv 3, learns `Bubble Dome` Lv 4,
-    `Skip Stone` Lv 6, `Tide Wave` Lv 8, `Rainbow Net` Lv 10; Jordan, joining
-    around Lv 4, learns `Acorn Lob` Lv 5, `Pine Breeze` Lv 7, `Campfire Glow`
-    Lv 9, `Comet Toss` Lv 11).
+  - Twenty learnable character Attacks and Spells across the four fighting
+    party members (`fae`, `maddie`, `sue`, `jordan`), five each on a staggered
+    join-point unlock curve across Levels 3 to 12 (7 free rest-cooldown Attacks
+    + 13 MP Spells total, including 4 Tier-3 AoE spells at Levels 9–12: Fae,
+    starting at Lv 1, learns `Lullaby Glow` Lv 3, `Brush Flurry` Lv 5,
+    `Clover Shield` Lv 7, `Starlight Chorus` Lv 9, `Prism Lullaby` Lv 9;
+    Maddie, starting at Lv 1 and offset from Fae so they never unlock on the
+    same battle, learns `Double Pounce` Lv 4, `Cozy Purr` Lv 6, `Yarn Whirl`
+    Lv 8, `Moonbeam Nap` Lv 10, `Sunbeam Nap` Lv 10; Sue, joining around Lv 3,
+    learns `Bubble Dome` Lv 4, `Skip Stone` Lv 6, `Tide Wave` Lv 8,
+    `Rainbow Net` Lv 10, `Bubble Reef Chorus` Lv 11; Jordan, joining around
+    Lv 4, learns `Acorn Lob` Lv 5, `Pine Breeze` Lv 7, `Campfire Glow` Lv 9,
+    `Comet Toss` Lv 11, `Trailblazer Campfire` Lv 12). `tools/sim/balance.ts`
+    and `auditBattleEnvelopes` verify 100% Standard and Gentle Timing win rates
+    across all encounters, formations, and Levels 1–15.
   - Learned skills are derived purely from each member's saved XP and level
     (`learnedSkillsForActor`, `nextSkillForActor`, `newlyLearnedSkills`,
     `memberSkillsInfo` in `src/core/skills.ts`), requiring zero save-schema or

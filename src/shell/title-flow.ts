@@ -5,6 +5,7 @@ import { evaluateMeritRibbons } from "../core/ribbons";
 import type { CompanionAudioEffect } from "../platform/audio";
 import type { MinigameRecords } from "../platform/minigame-records";
 import type { AtlasImage } from "../ui/atlas";
+import { modalDigitIndex } from "../ui/journal-nav";
 import type { PortraitExpression } from "../ui/portraits";
 import {
   createSaveBookmarks, saveBookmarkFeedbackEffect, type SaveBookmarkCardView,
@@ -16,19 +17,10 @@ import type { SaveSlotManager, SlotIndex } from "./save-slots";
 export type TitleMode = "fresh" | "continue" | "confirm";
 export type TitleAction = "continue" | "new-game" | null;
 export type TitleInput = {
-  up: boolean;
-  down: boolean;
-  left: boolean;
-  right: boolean;
-  confirm: boolean;
-  cancel: boolean;
-  choose?: TitleChoiceId;
+  up: boolean; down: boolean; left: boolean; right: boolean;
+  confirm: boolean; cancel: boolean; choose?: TitleChoiceId;
 };
-export type TitleResult = {
-  mode: TitleMode | null;
-  selected: TitleChoiceId;
-  action: TitleAction;
-};
+export type TitleResult = { mode: TitleMode | null; selected: TitleChoiceId; action: TitleAction };
 
 /** Maps a title screen transition to its storybook UI foley effect, or null on no-op. */
 export function titleEffectForTransition(
@@ -250,97 +242,71 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     deps.invalidate();
   };
 
-  const startFreshSlot = async (slot: SlotIndex): Promise<void> => {
-    await deps.slotManager.setActiveSlot(slot);
-    await deps.slotManager.eraseSlot(slot);
+  const runBusy = async (fn: () => Promise<void>): Promise<void> => {
+    if (busy) return;
+    busy = true;
+    try { await fn(); } finally { busy = false; }
+  };
+
+  const launchBookmarkState = (next: State, after: () => void): void => {
     closeBookmarksSilent();
     mode = null;
     deps.swallow("confirm");
     deps.clearKeyboardTaps();
     deps.playEffect("title-start");
     deps.lightHaptic();
-    deps.applyState(deps.createFreshState());
-    deps.onStartNewGame(false);
+    deps.applyState(next);
+    after();
     deps.invalidate();
   };
 
-  const handlePlaySlot = async (slot: SlotIndex): Promise<void> => {
-    if (busy) return;
-    busy = true;
-    try {
-      await deps.slotManager.setActiveSlot(slot);
-      const loaded = deps.slotManager.getState(slot);
-      if (loaded === null) {
-        await startFreshSlot(slot);
-        return;
-      }
-      closeBookmarksSilent();
-      mode = null;
-      deps.swallow("confirm");
-      deps.clearKeyboardTaps();
-      deps.playEffect("title-start");
-      deps.lightHaptic();
-      deps.applyState(loaded);
-      deps.onPlaySlot(loaded);
-      deps.invalidate();
-    } finally {
-      busy = false;
-    }
+  const startFreshSlot = async (slot: SlotIndex): Promise<void> => {
+    await deps.slotManager.setActiveSlot(slot);
+    await deps.slotManager.eraseSlot(slot);
+    launchBookmarkState(deps.createFreshState(), () => deps.onStartNewGame(false));
   };
 
-  const handleStartFresh = async (slot: SlotIndex): Promise<void> => {
-    if (busy) return;
-    busy = true;
-    try {
-      await startFreshSlot(slot);
-    } finally {
-      busy = false;
-    }
-  };
+  const handlePlaySlot = (slot: SlotIndex): Promise<void> => runBusy(async () => {
+    await deps.slotManager.setActiveSlot(slot);
+    const loaded = deps.slotManager.getState(slot);
+    if (loaded === null) { await startFreshSlot(slot); return; }
+    launchBookmarkState(loaded, () => deps.onPlaySlot(loaded));
+  });
 
-  const handleCopySlot = async (from: SlotIndex, to: SlotIndex): Promise<void> => {
-    if (busy) return;
-    busy = true;
-    try {
-      const ok = await deps.slotManager.copySlot(from, to);
-      if (!ok) return;
-      deps.playEffect(saveBookmarkFeedbackEffect("copy"));
-      deps.lightHaptic();
-      bookmarks.announce(`Copied Bookmark ${from} to Bookmark ${to}!`);
-      if (to === deps.slotManager.activeSlot()) {
-        const copied = deps.slotManager.getState(to);
-        if (copied !== null) {
-          deps.applyState(copied);
-          mode = "continue";
-          selected = "continue";
-          deps.onPreviewAreaChanged();
-        }
-      }
-      deps.invalidate();
-    } finally {
-      busy = false;
-    }
-  };
+  const handleStartFresh = (slot: SlotIndex): Promise<void> =>
+    runBusy(() => startFreshSlot(slot));
 
-  const handleEraseSlot = async (slot: SlotIndex): Promise<void> => {
-    if (busy) return;
-    busy = true;
-    try {
-      await deps.slotManager.eraseSlot(slot);
-      deps.playEffect(saveBookmarkFeedbackEffect("erase"));
-      deps.lightHaptic();
-      bookmarks.announce(`Cleared Bookmark ${slot}.`);
-      if (slot === deps.slotManager.activeSlot()) {
-        deps.applyState(deps.createFreshState());
-        mode = "fresh";
-        selected = "new-game";
+  const handleCopySlot = (from: SlotIndex, to: SlotIndex): Promise<void> => runBusy(async () => {
+    const ok = await deps.slotManager.copySlot(from, to);
+    if (!ok) return;
+    deps.playEffect(saveBookmarkFeedbackEffect("copy"));
+    deps.lightHaptic();
+    bookmarks.announce(`Copied Bookmark ${from} to Bookmark ${to}!`);
+    if (to === deps.slotManager.activeSlot()) {
+      const copied = deps.slotManager.getState(to);
+      if (copied !== null) {
+        deps.applyState(copied);
+        mode = "continue";
+        selected = "continue";
         deps.onPreviewAreaChanged();
       }
-      deps.invalidate();
-    } finally {
-      busy = false;
     }
-  };
+    deps.invalidate();
+  });
+
+  const handleEraseSlot = (slot: SlotIndex): Promise<void> => runBusy(async () => {
+    await deps.slotManager.eraseSlot(slot);
+    deps.playEffect(saveBookmarkFeedbackEffect("erase"));
+    deps.lightHaptic();
+    bookmarks.announce(`Cleared Bookmark ${slot}.`);
+    if (slot === deps.slotManager.activeSlot()) {
+      deps.applyState(deps.createFreshState());
+      mode = "fresh";
+      selected = "new-game";
+      deps.onPreviewAreaChanged();
+    }
+    deps.invalidate();
+  });
 
   const bookmarks = createSaveBookmarks(deps.uiRoot, {
     onPlay: (slot) => { void handlePlaySlot(slot); },
@@ -389,9 +355,11 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     if (effect !== null || result.action !== null) deps.invalidate();
   };
 
-  deps.title.onChoose((choose) => applyTitle({
+  const chooseTitle = (choose: TitleChoiceId): void => applyTitle({
     up: false, down: false, left: false, right: false, confirm: false, cancel: false, choose,
-  }));
+  });
+
+  deps.title.onChoose(chooseTitle);
   deps.title.onOpenBookmarks(openBookmarks);
 
   return {
@@ -467,26 +435,36 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       window.addEventListener("keydown", (event) => {
         if (deps.isQaOpen()) return;
         if (bookmarks.isOpen()) {
-          if (bookmarks.handleKeydown(event)) {
-            deps.clearKeyboardTaps();
-            deps.invalidate();
-          }
+          if (bookmarks.handleKeydown(event)) { deps.clearKeyboardTaps(); deps.invalidate(); }
           return;
         }
         if (
-          mode !== null &&
-          mode !== "confirm" &&
-          event.code === "KeyB" &&
-          !event.repeat &&
-          !event.ctrlKey &&
-          !event.metaKey &&
-          !event.altKey &&
-          !(event.target instanceof HTMLInputElement) &&
-          !(event.target instanceof HTMLTextAreaElement)
-        ) {
+          mode === null || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+          event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
+        ) return;
+        if (event.code === "KeyB") {
           event.preventDefault();
           event.stopPropagation();
-          openBookmarks();
+          if (mode === "confirm") {
+            applyTitle({
+              up: false, down: false, left: false, right: false, confirm: false, cancel: true,
+            });
+          } else openBookmarks();
+          return;
+        }
+        if (mode === "continue") {
+          const idx = modalDigitIndex(event, 2);
+          if (idx !== -1) {
+            event.preventDefault();
+            event.stopPropagation();
+            chooseTitle(idx === 0 ? "continue" : "new-game");
+          }
+          return;
+        }
+        if (mode === "fresh" && modalDigitIndex(event, 1) === 0) {
+          event.preventDefault();
+          event.stopPropagation();
+          chooseTitle("new-game");
         }
       });
     },

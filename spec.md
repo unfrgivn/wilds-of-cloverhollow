@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 365 + Phase D Complete: Overworld Celebration Watercolor Burst VFX for Ribbons, Spatial Puzzles & Star Gems, iOS WKWebView Hygiene, Universal KeyM Mute, Battle Defeat Digit1/Digit2, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 366 + Phase D Complete: Title Confirm KeyB/Digit1-2 & Credits Digit1-4/S Save, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, Universal KeyM Mute, Battle Defeat Digit1/Digit2, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -407,7 +407,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   E19CJ from Milestone 361's `<= 510` and Milestone 350's `<= 520` ceilings via the final 7 modular
   trims across `src/dev/console.ts`, `src/main.ts`, `src/platform/voice-catalog.ts`,
   `src/shell/input-shortcuts.ts`, `src/shell/title-flow.ts`, `src/render/vfx-textures.ts`, and
-  `src/render/motion.ts`), and a permanent Zero-`any` / Zero-Non-`const`-`as`
+  `src/render/motion.ts`, with zero-cycle headroom splits in Milestone 366 / Track E19CL extracting
+  pure formatting/summary helpers into `src/ui/journal-camp-format.ts` (`< 160` lines, routed into
+  `ui-journal-modals` via `journal-[a-z-]+\.ts`, re-exported identically from
+  `src/ui/journal-camp.ts` `< 370` lines) and overworld-input / battle-peek / shell-reset boot
+  controllers into `src/shell/shell-boot.ts` (`< 195` lines, re-exported identically from
+  `src/shell/lifecycle.ts` `< 340` lines)), and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
   247, 321, 329, 331, 335 & 336).
@@ -4747,7 +4752,13 @@ trunks keep its two exits.
   Continue with a save, New game without; "No, go back" in the question,
   which returns to Continue. Pure `titleEffectForTransition(before, after)`
   maps title transitions to `"title-start"`, `"card-open"` / `"card-close"`,
-  `"title-move"`, or `null` (Milestone 133).
+  `"title-move"`, or `null` (Milestone 133). Inside `createTitleSlotController`'s
+  `bindKeyboard` (`src/shell/title-flow.ts`, Milestone 366 / Track E19CL),
+  unmodified `KeyB` cancels the `"Start a new game?"` confirm modal back to
+  Continue (while continuing to open Save Bookmarks in `continue`/`fresh` modes),
+  and unmodified `Digit1`/`Digit2` via `modalDigitIndex` quick-pick `Continue` /
+  `New game` in `continue` mode (and `Digit1` -> `New game` in `fresh` mode),
+  ignoring repeat/modified keys and focused text inputs.
 - Continue starts ticking the restored state as it is. New game (with no
   save, or "Yes, start over") replaces the state with a new game and deletes
   the old save. A button held when the title closes stays hidden from the
@@ -4913,16 +4924,21 @@ trunks keep its two exits.
   `.credits-postcard-frame[data-frame="<id>"]`, zero visual change at rest on
   default `classic` with subtle non-default border/glow accents for `meadow`,
   `starlight`, and `seaside`, Milestone 304 / Track E19BB), activating it with
-  `Enter`/`Space` while focused, or pressing `P` while Credits is open invokes
+  `Enter`/`Space` while focused, or pressing unmodified `P` or `S` while Credits
+  is open invokes
   `createCredits` `onSavePostcard` without closing Credits (`src/ui/credits.{ts,css}`,
-  `src/shell/shell-bindings.ts`, Milestone 234), composing a personalized
+  `src/shell/shell-bindings.ts`, Milestone 234 & Milestone 366 / Track E19CL),
+  composing a personalized
   commemorative keepsake PNG via `composePostcardFrame(image, "Wilds of Cloverhollow",
   summary.join(" · "))`, tucking a compact copy into Fae's Postcard Scrapbook Album,
   playing `"camera-shutter"` + light haptic, delivering via `deliverPostcard`, and
   announcing `"Keepsake postcard saved!"` in `.photo-toast`. While Credits is open,
   pressing unmodified `F` (`+1`, or `Shift+F` `-1`), `[` (`-1`), or `]` (`+1`)
-  cycles all 4 Storybook Postcard Stationery Frames live via `stepPostcardFrame`
-  before saving (`src/ui/credits.ts`, Milestone 304 / Track E19BB), invoking
+  cycles all 4 Storybook Postcard Stationery Frames live via `stepPostcardFrame`,
+  and unmodified `Digit1`–`Digit4` (`modalDigitIndex(event, POSTCARD_FRAME_IDS.length)`)
+  jumps directly to any of the 4 frames (`classic`, `meadow`, `starlight`, `seaside`)
+  via `setPostcardFrame` before saving (`src/ui/credits.ts`, Milestone 304 / Track
+  E19BB & Milestone 366 / Track E19CL), invoking
   `createCredits` `onFrameStep` for `"paper-flip"` foley + light haptic
   (`src/shell/shell-bindings.ts`, Milestone 325 / Track E19BN), and pressing
   Steam Deck / Gamepad `LB` (`-1`) or `RB` (`+1`) while `state.finale === "credits"`

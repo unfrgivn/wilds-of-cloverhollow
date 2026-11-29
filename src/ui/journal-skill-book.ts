@@ -76,22 +76,36 @@ function skillBookSignature(actorId: SkillBookActorId, summary: PartySkillBookSu
   return `${actorId}|${summary.learnedTotal}/${summary.totalSkills}|${actors}`;
 }
 
-function buildSkillCard(skill: SkillBookEntry, actorJoined: boolean): HTMLElement {
-  const cls = `journal-skill-card ${skill.learned ? "is-learned" : "is-locked"}`;
+/** Identifies a fighter's 5th Tier-3 Signature skill for full-width showcase styling. */
+export function isTier3SignatureSkill(index: number, total: number): boolean {
+  return total >= 5 && index === total - 1;
+}
+
+function buildSkillCard(
+  skill: SkillBookEntry,
+  actorJoined: boolean,
+  signature: boolean,
+): HTMLElement {
+  const stateCls = skill.learned ? "is-learned" : "is-locked";
+  const cls = `journal-skill-card ${stateCls}${signature ? " is-signature" : ""}`;
   const card = element("article", cls);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-skill", skill.id); setAttribute(card, "data-kind", skill.kind);
   setAttribute(card, "data-learned", String(skill.learned));
+  if (signature) setAttribute(card, "data-tier", "3");
 
   const head = element("div", "journal-skill-card-head", card);
   element("span", "journal-skill-card-title", head).textContent = skill.learned
     ? `${skill.label} ★` : skill.label;
-  const lvlCls = `journal-skill-level ${skill.learned ? "is-learned" : "is-locked"}`;
+  const lvlCls = `journal-skill-level ${stateCls}`;
   element("span", lvlCls, head).textContent = skill.learned
     ? `Lv ${skill.unlockLevel}`
     : actorJoined ? `Unlocks at Lv ${skill.unlockLevel}` : "Join party to unlock";
 
   const pills = element("div", "journal-skill-pills", card);
+  if (signature) {
+    element("span", "journal-skill-pill journal-skill-tier-pill", pills).textContent = "★ Tier-3";
+  }
   const kindPill = element("span", "journal-skill-pill is-kind", pills);
   setAttribute(kindPill, "data-kind", skill.kind);
   kindPill.textContent = skill.kind === "spell" ? "Spell" : "Attack";
@@ -108,11 +122,13 @@ function buildSkillCard(skill: SkillBookEntry, actorJoined: boolean): HTMLElemen
 
 function actorFooterText(actor: SkillBookActor, summary: PartySkillBookSummary): string {
   if (summary.learnedTotal >= summary.totalSkills && summary.totalSkills > 0) {
-    return "★ All 16 Party Skills Mastered! Fae, Maddie, Sue & Jordan are ready for anything!";
+    return `★ All ${summary.totalSkills} Party Skills Mastered!` +
+      " Fae, Maddie, Sue & Jordan are ready for anything!";
   }
   if (!actor.joined) {
     const spot = actor.id === "sue" ? "Bubblegum Bay" : "Pinecone Pass";
-    return `${actor.name} hasn't joined yet — meet them in ${spot} to unlock all 4 skills!`;
+    return `${actor.name} hasn't joined yet — meet them in ${spot}` +
+      ` to unlock all ${actor.totalCount} skills!`;
   }
   const next = actor.skills.find((entry) => !entry.learned);
   if (next === undefined) {
@@ -210,7 +226,10 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
         ));
       }
     }
-    cards = actor.skills.map((skill) => buildSkillCard(skill, actor.joined));
+    const skillCount = actor.skills.length;
+    cards = actor.skills.map((skill, idx) =>
+      buildSkillCard(skill, actor.joined, isTier3SignatureSkill(idx, skillCount)),
+    );
     grid.replaceChildren(...cards); footer.classList.toggle("is-complete", mastered);
     setText(footer, actorFooterText(actor, summary));
   };

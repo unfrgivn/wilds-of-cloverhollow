@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 341 + Phase A: Town-Life Errands & Bonus Biome Puzzles)
+Last updated: 2026-11-29 (Milestone 342)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7723,10 +7723,13 @@ trunks keep its two exits.
   prism + alpine shrine bell), `hills-meadow-prism` (sunlight prism + Maddie
   plate), and `island-starlight-beacon` (sunlight prism + Sue plate + Lasso
   lever).
-- **Interactive Party Skill Book Modal** (Milestone 289): pure zero-DOM/Pixi/I/O
-  `evaluatePartySkillBook(world, state)` (`src/core/skills.ts`) projects all 16
+- **Interactive Party Skill Book Modal** (Milestone 289; updated Milestone 342
+  for PR `#69`'s 20-skill Tier-3 Signature roster): pure zero-DOM/Pixi/I/O
+  `evaluatePartySkillBook(world, state)` (`src/core/skills.ts`) projects all 20
   staggered learnable Attacks & Spells across the 4 canonical fighters (`fae`,
-  `maddie`, `sue`, `jordan`, levels 3–11, `SkillBookEntry`, `SkillBookActor`,
+  `maddie`, `sue`, `jordan`, 5 skills each, levels 3–12 including Lv 9–12 Tier-3
+  Signature moves `Prism Lullaby`, `Sunbeam Nap`, `Bubble Reef Chorus`, and
+  `Trailblazer Campfire`; `SkillBookEntry`, `SkillBookActor`,
   `PartySkillBookSummary`), tracking `joined`, current `level`, `learnedCount`,
   `totalCount`, per-skill `learned` (`joined && level >= unlockLevel`), `mpCost`,
   `scope`, `checkKind`, and `summary`, wired lazily inside `buildJournalView`
@@ -7734,25 +7737,32 @@ trunks keep its two exits.
   (`src/ui/journal-field-note-data.ts`). Rendered by the hand-inked storybook
   **Party Skill Book** modal (`src/ui/journal-skill-book.{ts,css}`, composed into
   `src/ui/journal-field-note.ts`), launched from `.journal-skill-book-btn`
-  (`"✨ Skills"` / `"✨ Skills · N/16"`, `:root[data-touch="on"] min-height: 44px`)
-  in the Field Treasures header; features a hand-inked `#47321f` star-spellbook
-  SVG header emblem (zero `<text>` nodes), `N/16 Learned` / golden
-  `★ 16/16 MASTERED!` count pill (`aria-live="polite"`, `aria-atomic="true"`),
+  (`"✨ Skills"` / `"✨ Skills · N/20"`, `:root[data-touch="on"] min-height: 44px`)
+  in the Field Treasures Collections Hub Shelf; features a hand-inked `#47321f`
+  star-spellbook SVG header emblem (zero `<text>` nodes), `N/20 Learned` / golden
+  `★ 20/20 MASTERED!` count pill (`aria-live="polite"`, `aria-atomic="true"`),
   4 character tabs with capitalized initial `aria-label`s (`Show Fae's skills`,
   `Show Maddie's skills`, `Show Sue's skills`, `Show Jordan's skills`,
   Milestone 295 / Track E19AU) and
   `26 px` (`22 px` phone) circular painted watercolor portrait medallions
   (`createPortraitMedallion`, `happy` when joined / `neutral` when unjoined,
-  `Lv N · K/4` or `"Not joined"`, `aria-pressed`, `>= 44 px` touch parity), a
-  2×2 skill cards grid (`role="list"`/`role="listitem"`) separating learned moves
-  (warm cream/sky felt with `#f2b35e` Attack / `#8cb8f5` Spell left stripe, `★`,
-  `Lv N`, kind/MP/scope/check pills) from upcoming locks (dashed parchment with
-  `Unlocks at Lv N` or `Join party to unlock`), polite atomic footer
-  (`.journal-skill-book-footer`, `aria-live="polite"`, `aria-atomic="true"`,
-  Milestone 294), full keyboard/gamepad nav
-  (`[`, `]`, `Arrow`, `Home`/`End`, `PageUp`/`PageDown`, `Escape`/`X`/`B`/backdrop/`×`
-  restoring Field Treasures & focus directly to `.journal-skill-book-btn`), M133
-  paper foley, Reduced Motion & Safari/iOS `-webkit-touch-callout: none` parity.
+  `Lv N · K/5` or `"Not joined"`, `aria-pressed`, `>= 44 px` touch parity), a
+  `2×2 + full-width ★ Tier-3 Signature` skill cards grid
+  (`role="list"`/`role="listitem"`) separating learned moves (warm cream/sky felt
+  with `#f2b35e` Attack / `#8cb8f5` Spell left stripe, `★`, `Lv N`,
+  kind/MP/scope/check pills) from upcoming locks (dashed parchment with
+  `Unlocks at Lv N` or `Join party to unlock`), where pure
+  `isTier3SignatureSkill(index, total)` (`total >= 5 && index === total - 1`)
+  promotes each fighter's 5th Tier-3 Signature skill to `.is-signature[data-tier="3"]`
+  (`grid-column: 1 / -1` zero-orphan full-width bottom showcase card with warm-gold
+  border/tint when learned, golden-dashed trim when locked, and a warm-gold
+  `★ Tier-3` `.journal-skill-tier-pill` badge), polite atomic footer
+  (`.journal-skill-book-footer`, dynamic `totalSkills`/`totalCount` copy,
+  `aria-live="polite"`, `aria-atomic="true"`, Milestone 294), full keyboard/gamepad
+  nav (`[`, `]`, `Arrow`, `Home`/`End`, `PageUp`/`PageDown`,
+  `Escape`/`X`/`B`/backdrop/`×` restoring Field Treasures & focus directly to
+  `.journal-skill-book-btn`), M133 paper foley, Reduced Motion & Safari/iOS
+  `-webkit-touch-callout: none` parity.
 - **Valley Games & High-Score Trophy Ledger Modal** (Milestone 303): pure zero-DOM/Pixi/I/O
   `evaluateMinigameLedger` & `gameHostExpression` (`src/platform/minigame-ledger.ts`, routed to
   the `audio-scores` Vite chunk) project persisted `MinigameRecords` (`cloverhollow-records`) and

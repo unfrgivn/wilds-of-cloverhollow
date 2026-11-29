@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 364 + Phase D Complete: iOS WKWebView Global Tap-Highlight & Double-Tap-Zoom Hygiene, Universal KeyM Audio Mute Across All Overlays with Cmd+M/Ctrl+M Safety, Battle Defeat Digit1/Digit2 Instant Selection, 20-Ribbon 5×4 Valley Merit Ribbons Tapestry Gallery + Filter Pills, 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 365 + Phase D Complete: Overworld Celebration Watercolor Burst VFX for Ribbons, Spatial Puzzles & Star Gems, iOS WKWebView Hygiene, Universal KeyM Mute, Battle Defeat Digit1/Digit2, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1964,6 +1964,21 @@ ios/            Capacitor iOS project (from Milestone 4).
   emerald-gold `energyRing` + warm `softGlow` + rising `sparkle`s + pastel rose
   `heart`s framing up to 4 anchors around `anchor.y - 36` on `"rest-heal"`,
   and Fae-centered bursts on Journal Camp `"camp-recover"` / `"camp-snack"`,
+  extended in Milestone 363 to celebrate live overworld milestones via the same
+  pre-allocated 32-sprite `overworld:heal-burst` pool with zero extra Pixi
+  containers or allocations: `"ribbon-earned"` frames Fae and up to 3 party
+  companions (`8 + 6×3 <= 26 <= 32` sprites: sunlit gold `softGlow` + expanding
+  golden `energyRing` + ascending pastel-rainbow `sparkle`s + celebratory
+  `heart`s whenever `ribbonSync` stitches any of the 20 Valley Merit Ribbons
+  outside battles in `src/main.ts`), `"puzzle-solve"` blooms on Fae (prism
+  `softGlow` + dual concentric aqua/lavender `energyRing`s + 6 spiraling prism
+  `sparkle` chimes rising cleanly above Fae's crown whenever any of the 37
+  Spatial Tool Puzzles solves), and `"gem-found"` blooms on Fae (starlight
+  `softGlow` + expanding gold `energyRing` + 6 golden/cyan starlight `sparkle`s
+  + 2 pastel `heart`s whenever any of Grandpa Barnaby's 7 Star Gems flips true,
+  both detected via pure `overworldCelebrationBurstForTick` in
+  `src/shell/tick-effects.ts` during live overworld ticks with area-change and
+  battle-transition guards),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
@@ -7829,7 +7844,9 @@ trunks keep its two exits.
   in Milestone 204 / Track E19D), and
   plays the warm 5-note `"ribbon-earned"` chime (`C5 -> E5 -> G5 -> B5 -> C6`,
   `0.42 s`, gains `<= 0.08` in `src/platform/audio-effects.ts`) paired with a
-  `"celebrate"` haptic.
+  `"celebrate"` haptic and (when `state.battle === null`, Milestone 363) the
+  party-wide `"ribbon-earned"` overworld watercolor celebration burst
+  (`src/render/overworld-heal-vfx.ts`).
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
   §13): storybook weather picker modal (`src/ui/journal-weather.ts` +
   `src/ui/journal-weather.css`, composed into `createJournalFieldOverlays` in
@@ -9183,8 +9200,9 @@ trunks keep its two exits.
     `settings.setPhotoMode` expose the same flag on the dev hook).
     `paperFlipScaleX` reports Fae's active Paper-Flip horizontal turn scale
     (`1` when idle, paused, in `harness`, or under Reduced Motion), `healBurst`
-    reports `{ active, kind, particles }` for the pooled overworld rest-heal /
-    camp healing watercolor burst (Milestone 334), and
+    reports `{ active, kind, particles }` for the pooled overworld rest-heal,
+    camp healing, and celebration (`"ribbon-earned"`, `"puzzle-solve"`,
+    `"gem-found"`) watercolor bursts (Milestones 334 & 363), and
     `battle.faePose` / `battle.partyPoses` report the active battle actor pose
     animation names; the dev/harness hook also exposes optional
     `previewDialogueTags(tags)` for testing `# pose:` tag rendering during an

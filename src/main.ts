@@ -107,6 +107,7 @@ async function boot(): Promise<void> {
   );
   const ribbonSync = createRibbonCelebrationSync(content.world, uiRoot, () => {
     playEffect("ribbon-earned"); haptics.trigger("celebrate");
+    if (state.battle === null) view.triggerHealBurst("ribbon-earned");
   });
   const maddieWayfinder = createAskMaddieController({
     world: content.world, uiRoot, getState: () => state, view, lightHaptic, invalidate,

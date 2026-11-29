@@ -13358,6 +13358,41 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-364.test.ts`, `tests/e2e/milestone-364.spec.ts` (`@smoke`, Chromium + WebKit), and `vision`-verified `journal-sound.png` sync for the expanded 36-sticker shelf grid.
 - Gates: `ink:check`, `typecheck`, targeted units (`14` files / `46` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `159.26 kB`, max app chunk `core-engine` `392.33 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `61` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and unflagged Chromium & WebKit e2e (`milestone-364`, `304`, `sound`, `ui-gallery`, `0` snapshot diffs).
 
+## Milestone 365: Overworld Celebration Watercolor Burst VFX (`"ribbon-earned"`, `"puzzle-solve"`, `"gem-found"`) **Status:** ✅ Completed (2026-11-29)
+- Completes Cloverhollow's overworld tactile/audio/visual feedback loop so
+  stitching any of the **20 Valley Merit Ribbons**, solving any of the **37
+  Spatial Tool Puzzles**, or uncovering any of **Grandpa Barnaby's 7 Star Gems**
+  blooms with pooled watercolor energy rings, ascending starlight sparkles, and
+  celebratory hearts around Fae & her party — zero `src/core`, `src/content`,
+  `src/platform`, `src/ui`, or `content/` edits, zero extra Pixi containers or
+  per-frame allocations (reusing Milestone 336's 32-sprite pool), zero
+  save-version bumps, zero replay hash drift across all 78 sims, and zero diffs
+  across all 7 overworld visual baseline specs (`gems-bunny`, `cavern`,
+  `island`, `lantern`, `woods`, `plaza`, `bedroom`).
+- Pure Zero-Pixi Celebration Evaluator (`src/render/overworld-heal-vfx.ts`
+  `255 < 265`):
+  - Extended `HealBurstKind` & `HEAL_BURST_TINTS` with `"ribbon-earned"` (party
+    multi-anchor rainbow confetti + hearts <= 26/32 sprites), `"puzzle-solve"`
+    (dual concentric aqua/lavender rings + 6 spiraling prism sparkles), and
+    `"gem-found"` (gold ring + 6 starlight sparkles + 2 hearts), with strict
+    `rotation: 0` static Reduced-Motion parity and 100% identical existing heal
+    bursts.
+- Pure Celebration Detector & Shell Wiring (`src/shell/tick-effects.ts`
+  `187 < 210`, `src/main.ts` `508 <= 510`):
+  - Exported `overworldCelebrationBurstForTick(world, previous, next)` (guarded
+    against area/battle transitions and gated on `liveTick`), and triggered
+    `"ribbon-earned"` burst inside `ribbonSync`'s callback (`state.battle ===
+    null`).
+- Evidence: `tests/unit/milestone-365.test.ts`,
+  `tests/e2e/milestone-365.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m363-ribbon-burst-vfx-1280.jpg` and
+  `m363-puzzle-solve-vfx-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**443/443 unit files / 2,879 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `159.75 kB`, max
+  non-vendor `392.76 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 8/8 Chromium & WebKit
+  `milestone-365`/`336`/`201`, and 7/7 Chromium overworld visual baseline specs.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

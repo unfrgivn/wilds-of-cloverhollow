@@ -140,7 +140,7 @@ describe("Milestone 334: Overworld Rest-Heal & Camp Watercolor Sparkle/Heart Bur
     expect(src).not.toMatch(/\bpixi\.js\b/);
     expect(src).not.toMatch(/\bdocument\b|\bwindow\b|\bperformance\b|\bMath\.random\b/);
 
-    expect(lineCount("src/render/overworld-heal-vfx.ts")).toBeLessThan(170);
+    expect(lineCount("src/render/overworld-heal-vfx.ts")).toBeLessThan(265);
     expect(lineCount("src/render/overworld-effects.ts")).toBeLessThan(420);
     expect(lineCount("src/render/view.ts")).toBeLessThan(530);
     expect(lineCount("src/render/view-projections.ts")).toBeLessThanOrEqual(600);

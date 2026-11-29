@@ -1,5 +1,6 @@
 import {
-  autosaveNeeded, blankInput, type ActionFrame, type Event, type State, type World,
+  autosaveNeeded, blankInput, STAR_GEM_VARIABLES,
+  type ActionFrame, type Event, type State, type World,
 } from "../core";
 import type { GameSettingsController } from "../platform/game-settings";
 import type { MinigameRecordsController } from "../platform/minigame-records";
@@ -39,6 +40,30 @@ export type TickEffectsDeps = {
   isEncoreShrineOpen: () => boolean; openEncoreShrine: () => void;
   handleCancelEdge: InputShortcutsController["handleCancelEdge"];
 };
+
+/**
+ * Pure detector for overworld Star Gem discoveries and spatial tool puzzle solves.
+ * Returns `null` across area loads, save imports, or battle transitions.
+ */
+export function overworldCelebrationBurstForTick(
+  world: Pick<World, "storyVariable">,
+  previous: Pick<State, "area" | "battle" | "puzzles" | "ink">,
+  next: Pick<State, "area" | "battle" | "puzzles" | "ink">,
+): "gem-found" | "puzzle-solve" | null {
+  if (previous.area !== next.area || previous.battle !== null || next.battle !== null) {
+    return null;
+  }
+  let prevGems = 0;
+  let nextGems = 0;
+  for (const variable of STAR_GEM_VARIABLES) {
+    if (Boolean(world.storyVariable(previous.ink, variable))) prevGems += 1;
+    if (Boolean(world.storyVariable(next.ink, variable))) nextGems += 1;
+  }
+  if (nextGems > prevGems) return "gem-found";
+  const prevPuzzles = Object.values(previous.puzzles ?? {}).filter(Boolean).length;
+  const nextPuzzles = Object.values(next.puzzles ?? {}).filter(Boolean).length;
+  return nextPuzzles > prevPuzzles ? "puzzle-solve" : null;
+}
 
 /** Coordinates shell tick gating, credits return, level-up notices, and post-step side effects. */
 export function createTickEffects(deps: TickEffectsDeps) {
@@ -150,6 +175,10 @@ export function createTickEffects(deps: TickEffectsDeps) {
       }
       audioSync.emitTickFeedback(previous, state, arcade.goldenCooked);
       const liveTick = !paused && !a.harnessStepping && titleCtrl.mode() === null;
+      if (liveTick) {
+        const celebration = overworldCelebrationBurstForTick(world, previous, state);
+        if (celebration !== null) view.triggerHealBurst(celebration);
+      }
       ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
       discoveries.observe(state, liveTick);
       if (!deps.isQaRestricted() && autosaveNeeded(previous, state)) void saveSession.save();

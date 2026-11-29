@@ -28,6 +28,10 @@ export {
   type SnackTheaterKind, type SpinSnagColors, type SpinSnagMotion, type TraceBrushMotion,
   type WhackMotion, type WhackVfxColors, type WhichOneMotion, type WhichOneVfxColors,
 } from "./battle-vfx";
+export {
+  emitTier3UltimateVfx, isTier3SkillId, TIER3_SIGNATURE_SKILL_IDS, TIER3_SKILL_PALETTES,
+  type Tier3SkillId,
+} from "./battle-skill-vfx";
 
 export type BattleChoreography = {
   fae: MotionPose & { tintFlash: number };

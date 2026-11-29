@@ -111,10 +111,20 @@ export function commandIcon(commandId: string): SVGSVGElement {
   return icon(commandIconMarkup[commandId] ?? fallbackCommandMarkup, "battle-command-icon");
 }
 
+function isTier3BattleSkill(id: string): boolean {
+  return (
+    id === "skill:prism-lullaby" ||
+    id === "skill:sunbeam-nap" ||
+    id === "skill:bubble-reef-chorus" ||
+    id === "skill:trailblazer-campfire"
+  );
+}
+
 /** Screen-reader label for a Battle Skill Tray option button (`Attack` / `Spell` / `Back`). */
 export function formatSkillOptionLabel(item: BattleSkillItem): string {
   if (item.id === "back") return "Back to battle commands";
-  const kindLabel = item.kind === "spell" ? "Spell" : "Attack";
+  const baseKind = item.kind === "spell" ? "Spell" : "Attack";
+  const kindLabel = isTier3BattleSkill(item.id) ? `Tier-3 ${baseKind}` : baseKind;
   const detail = item.detail.trim();
   const reason = item.disabled ? (item.disabledReason ?? "Not ready") : null;
   const normalizedReason = reason?.toLowerCase().replace(/[()]/g, "") ?? "";
@@ -249,13 +259,17 @@ export function createSkillTray(
         const entry = buttons[index];
         if (entry === undefined) return;
         const isBack = item.id === "back";
+        const isTier3 = !isBack && isTier3BattleSkill(item.id);
         const kindKey = isBack ? "back" : (item.kind ?? "attack");
         setAttribute(entry.button, "data-skill", item.id);
         setAttribute(entry.button, "data-skill-kind", kindKey);
+        if (isTier3) setAttribute(entry.button, "data-tier", "3");
+        else entry.button.removeAttribute("data-tier");
         setAttribute(entry.button, "aria-selected", String(index === view.selected));
         setAttribute(entry.button, "aria-disabled", String(item.disabled));
         setAttribute(entry.button, "aria-label", formatSkillOptionLabel(item));
         entry.button.classList.toggle("is-back", isBack);
+        entry.button.classList.toggle("is-tier3", isTier3);
         entry.button.classList.toggle("is-disabled", item.disabled);
         entry.button.classList.toggle(
           "is-match",
@@ -273,8 +287,9 @@ export function createSkillTray(
           return;
         }
         const kindValue = item.kind === "spell" ? "spell" : "attack";
+        const kindText = kindValue === "spell" ? "Spell" : "Attack";
         entry.kind.hidden = false;
-        setText(entry.kind, kindValue === "spell" ? "Spell" : "Attack");
+        setText(entry.kind, isTier3 ? `★ ${kindText}` : kindText);
         setAttribute(entry.kind, "data-kind", kindValue);
         entry.cost.hidden = item.detail.length === 0;
         setText(entry.cost, item.detail);

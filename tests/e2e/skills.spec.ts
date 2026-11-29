@@ -244,7 +244,7 @@ test.describe("Character skill progression", () => {
         "Attack",
         "Spell",
         "Spell",
-        "Spell",
+        "★ Spell",
       ]);
       await expect(page.locator(".sticker-subtitle")).toContainText(
         "Warm lantern hum calms one critter and makes it Sleepy (2t).",

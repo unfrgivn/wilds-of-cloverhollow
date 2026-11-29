@@ -51,10 +51,28 @@
   display: none;
 }
 
+.battle-skill-item.is-tier3:not(.is-disabled) {
+  background: #fff9e4;
+  box-shadow: inset 4px 0 0 #e6b83a, 0 3px 0 #d9b65c;
+}
+
+.battle-skill-item.is-tier3:not(.is-disabled)[aria-selected="true"] {
+  background: var(--sticker-green);
+  box-shadow: inset 4px 0 0 #e6b83a, 0 4px 0 var(--sticker-ink);
+}
+
+.battle-skill-item.is-tier3:not(.is-disabled) .battle-skill-kind {
+  background: #ffe899;
+  border-color: #b7851c;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .battle-skill-item:not([aria-disabled="true"]):not([aria-selected="true"]):hover {
     background: #fff9e6;
     transform: translateY(-2px);
+  }
+  .battle-skill-item.is-tier3:not([aria-disabled="true"]):not([aria-selected="true"]):hover {
+    background: #fff3c7;
   }
 }
 
@@ -100,4 +118,10 @@
 
 :root[data-touch="on"] .battle-skill-detail {
   display: none;
+}
+
+:root[data-touch="on"] .battle-skill-item.is-tier3:not(.is-disabled)[aria-selected="true"] {
+  background: #fff9e4;
+  box-shadow: inset 4px 0 0 #e6b83a, 0 3px 0 #d9b65c;
+  transform: none;
 }

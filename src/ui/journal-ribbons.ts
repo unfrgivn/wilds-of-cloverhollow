@@ -1,7 +1,9 @@
 import "./journal-ribbons.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
-import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+} from "./journal-nav";
 import {
   createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
   filterMeritRibbons, meritRibbonEmblemMarkup, RIBBON_TAPESTRY_FILTERS, ribbonGridColumnCount,
@@ -236,12 +238,7 @@ export function createJournalRibbonsShowcase(options?: {
       if (len === 0) return true;
       const cols = ribbonGridColumns(grid);
       const idx = tiles.findIndex((tile) => tile === document.activeElement);
-      const next =
-        key === "Home" ? 0 : key === "End" ? len - 1
-        : key === "ArrowRight" ? (idx === -1 ? 0 : (idx + 1) % len)
-        : key === "ArrowLeft" ? (idx === -1 ? len - 1 : (idx - 1 + len) % len)
-        : key === "ArrowDown" ? (idx === -1 ? 0 : (idx + cols) % len)
-        : key === "ArrowUp" ? (idx === -1 ? len - 1 : (idx - cols + len) % len) : null;
+      const next = stepGridCardIndex(idx, len, key, cols);
       if (next !== null) {
         stop();
         const beforeTop = card.scrollTop;

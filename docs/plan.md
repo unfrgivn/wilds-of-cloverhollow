@@ -14736,5 +14736,17 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-404.test.ts` and `tests/e2e/milestone-404.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-404`, `403`, `402`, `401`, `400`, `399`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `69` CSS files guarded), and Chromium & WebKit e2e (`milestone-404`, `403`, `402`, `400`, `399`, `396`).
 
+## Milestone 405: First-Principles Fix for Filtered-Grid Negative-Modulo `ArrowUp` Across All 7 Journal 2D Grid Modals via Shared `stepGridCardIndex` + Zero-Cycle `src/core/roam-interact.ts` Split & `<= 450`-Line `src/core/` & `src/ui/` Gates (Track E19DK) **Status:** ✅ Completed (2026-11-29)
+- **Unified Euclidean-Modulo 2D Grid Focus Navigation Across All 7 Journal Grid Modals (`journal-nav.ts`, `journal-chronicle.ts`, `journal-encore.ts`, `journal-encore-art.ts`, `journal-ribbons.ts`, `journal-hearts.ts`, `journal-gems-ledger.ts`, `journal-arcade.ts`, `journal-arcade-helpers.ts`, `journal-world-atlas.ts`):**
+  - Replaces duplicated inline `(idx - cols + len) % len` ternaries (which produced negative array indices whenever `len < cols`, silently breaking `ArrowUp` on filtered grids) and dead `stepArcadeCardIndex` with shared Euclidean-modulo `stepGridCardIndex(idx, len, key, cols)` from `src/ui/journal-nav.ts`.
+  - Updates `gridColumnCount` in `src/ui/journal-encore-art.ts` to read computed CSS `gridTemplateColumns` first (matching `ribbonGridColumns` and `gemGridColumns`) so filtered single-row Dream Encore grids retain their true desktop column count.
+- **Pure Zero-Cycle `src/core/roam-interact.ts` Split (`src/core/roam.ts` `452 -> < 340` lines) & `src/core/sim.ts` (`451 -> <= 450` lines):**
+  - Extracts `setPieceOut`, `presentCritters`, `battleFoe`, `touchingCritter`, and `targetInteractable` into 100% pure zero-cycle `src/core/roam-interact.ts` (`< 150` lines, routed into `core-engine`, zero imports from `./roam`) and re-exports them reference-identically (`===`) from `src/core/roam.ts`.
+  - Trims `src/core/sim.ts` (`<= 450` lines) with zero behavioral or replay-hash changes, enforcing 100% of non-`types.ts` `src/core/*.ts <= 450` lines.
+- **Headroom Trim on `src/ui/journal.ts` (`455 -> <= 445` lines):**
+  - Deduplicates field-overlay inspection wiring and compacts verbose declarations cleanly inside `src/ui/journal.ts` while preserving 100% of existing contracts and unit-test assertions, enforcing 100% of `src/ui/*.ts <= 450` lines.
+- Evidence: `tests/unit/milestone-405.test.ts` and `tests/e2e/milestone-405.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: full `just check` (`484/484` unit files / `3,010/3,010` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `158.6 kB`, max app chunk `render-engine` `386.4 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `69` CSS files guarded), and Chromium & WebKit e2e (`milestone-405`, `403`, `359`, `362`, `383`).
+
 
 

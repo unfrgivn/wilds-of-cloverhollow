@@ -6,7 +6,9 @@ import {
   heartMemoryKeepsake, makeHeartButton, makeHeartSvg, stepHeartAlbumFilter,
   type HeartAlbumFilter, type HeartEmblemState, type HeartMemoryKeepsake,
 } from "./journal-hearts-art";
-import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, cycleIndex, modalDigitIndex, stepGridCardIndex,
+} from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type {
   HeartToHeartEntry, HeartToHeartId, HeartToHeartSummary,
@@ -237,11 +239,7 @@ export function createJournalHeartsAlbum(options?: {
     }
     const len = tiles.length; if (len === 0) return true;
     const idx = tiles.findIndex((tile) => tile === active);
-    const next = key === "Home" ? 0 : key === "End" ? len - 1
-      : key === "ArrowRight" ? (idx === -1 ? 0 : (idx + 1) % len)
-      : key === "ArrowLeft" ? (idx === -1 ? len - 1 : (idx - 1 + len) % len)
-      : key === "ArrowDown" ? (idx === -1 ? 0 : (idx + 2) % len)
-      : key === "ArrowUp" ? (idx === -1 ? len - 1 : (idx - 2 + len) % len) : null;
+    const next = stepGridCardIndex(idx, len, key, 2);
     if (next !== null) {
       stop(); const target = tiles[next];
       target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });

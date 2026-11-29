@@ -1,19 +1,13 @@
 import "./journal.css";
 import { element, setAttribute, setText } from "./dom";
-import {
-  coinMarkup, cookieMarkup, gemMarkup, ticketMarkup,
-} from "./icons";
+import { coinMarkup, cookieMarkup, gemMarkup, ticketMarkup } from "./icons";
 import { type JournalBadgesRenderView } from "./journal-badges";
 import { createJournalBestiary, type JournalBestiaryRenderView } from "./journal-bestiary";
 import {
-  createJournalCampSection,
-  type JournalCampHandlers,
-  type JournalMemberVitalsView,
-  type JournalVitalsView,
+  createJournalCampSection, type JournalCampHandlers,
+  type JournalMemberVitalsView, type JournalVitalsView,
 } from "./journal-camp";
-import {
-  createJournalFieldOverlays, type JournalFieldNoteFish,
-} from "./journal-field-note";
+import { createJournalFieldOverlays, type JournalFieldNoteFish } from "./journal-field-note";
 import { createJournalMapPage, type JournalMapView } from "./journal-map";
 import { createJournalNavController, cycleIndex, type JournalNavDirection } from "./journal-nav";
 import {
@@ -25,9 +19,7 @@ import {
 } from "./journal-options";
 import { createJournalShelves, type JournalShelfSticker } from "./journal-shelves";
 import type { MinigameRecords } from "../platform/minigame-records";
-import type {
-  AtlasFilter, CarriedTreat, JournalKeepsake, StarGemEntry,
-} from "../core/journal";
+import type { AtlasFilter, CarriedTreat, JournalKeepsake, StarGemEntry } from "../core/journal";
 import type { CozyWeatherMode } from "../core/weather";
 import type { LevelStats } from "../core/levels";
 import type { MemberSkillsInfo } from "../core/skills";
@@ -66,15 +58,8 @@ export type JournalView = JournalOptionsView & JournalMapView & {
   badges?: JournalBadgesRenderView;
   bestiary?: JournalBestiaryRenderView;
   members: {
-    id: string;
-    name: string;
-    level: number;
-    xp: number;
-    startXp: number;
-    nextXp: number;
-    stats: LevelStats;
-    vitals?: JournalMemberVitalsInline;
-    friend: boolean;
+    id: string; name: string; level: number; xp: number; startXp: number; nextXp: number;
+    stats: LevelStats; vitals?: JournalMemberVitalsInline; friend: boolean;
     skills?: MemberSkillsInfo;
   }[];
 };
@@ -212,25 +197,20 @@ export function createJournal(root: HTMLElement): JournalControl {
     onToggleBadge: (id) => onToggleBadge(id),
     onBuyBadge: (id) => onBuyBadge(id),
   });
+  const inspectField = (kind: "sticker" | "fish" | "keepsake", id: string): void => {
+    bestiary.clear();
+    fieldOverlays.inspect({ kind, id }, latestView);
+  };
   const shelves = createJournalShelves({
     ticketsPill: supply("tickets", "Tickets"),
-    onInspectSticker: (id) => {
-      bestiary.clear();
-      fieldOverlays.inspect({ kind: "sticker", id }, latestView);
-    },
+    onInspectSticker: (id) => inspectField("sticker", id),
     onInspectUnknownSticker: (id) => {
       const target = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       bestiary.open(latestView?.bestiary, id, target);
     },
     onInspectPrize: (prize) => { bestiary.clear(); fieldOverlays.openPrize(prize, latestView); },
-    onInspectFish: (id) => {
-      bestiary.clear();
-      fieldOverlays.inspect({ kind: "fish", id }, latestView);
-    },
-    onInspectKeepsake: (id) => {
-      bestiary.clear();
-      fieldOverlays.inspect({ kind: "keepsake", id }, latestView);
-    },
+    onInspectFish: (id) => inspectField("fish", id),
+    onInspectKeepsake: (id) => inspectField("keepsake", id),
   });
   const mapPage = createJournalMapPage(() => {
     bestiary.clear();

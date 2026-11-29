@@ -67,6 +67,6 @@ test("real keys: Mom's microwave and chest, the nuggets cooked golden, the keeps
     "kitchen-golden", "kitchen-chest"]);
   expect(cooking).toMatchObject({ front: "Dino nuggets · Heat 1:00", light: true, wisps: 4 });
   const end = await readState(page);
-  expect([end.area, end.snacks]).toEqual(["clubhouse", 5]);
+  expect([end.area, end.snacks]).toEqual(["clubhouse", 7]);
   expect(await readHash(page)).toBe(await expectedHash);
 });

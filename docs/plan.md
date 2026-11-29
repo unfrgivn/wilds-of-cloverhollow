@@ -12871,6 +12871,19 @@ every remaining dimension to ship-ready storybook craft:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `57` CSS files guarded), 18/18
   Chromium & WebKit Chronicle e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 339: Full PR `#68` 4-Act Campaign E2E Restoration (8 Story-Chain Specs) & `vision`-Audited Post-PR `#68` Chromium + WebKit Visual Baseline Sync (Elevation Track E19BV) **Status:** ✅ Completed (2026-11-29)
+- Restores **100% green Chromium & WebKit e2e and visual baselines** across the entire 4-Act story chain after PR `#68` (`894f3ced feat: Deep 4-Act story flow pacing and expansion roadmap`) — zero `src/` changes, zero save-version bumps, and zero replay-hash shifts across all 77 recorded + 11 headless sims:
+  - **PR `#68` 4-Act Story-Chain E2E Alignment (`bay`, `fish`, `m81-festival`, `cavern`, `clubhouse`, `lasso`, `taco`, `kitchen`):**
+    - `tests/e2e/bay.spec.ts`: aligns `east-road.json` visited area sequence with Act 1's Clover Hills Chef Mateo climax (`park -> hills -> park -> plaza`) before opening East Road (`lane -> crossing -> boardwalk -> bay`).
+    - `tests/e2e/fish.spec.ts`: adds `has_map: true` alongside `sue_joined: true` on the `bay` fixture (which now carries Act 1's rainbow lasso) so `dock_end` routes straight into `fish_spot` (`"Go fishing with Sue!"`) for the touch `"Pack up"` test.
+    - `tests/e2e/m81-festival.spec.ts`: aligns post-`golden-clubhouse.json` assertions with PR `#68`'s `record-m81.ts` (post-clubhouse Whispering Woods calm Starry Owl chat + Clover Hills Chef Mateo taco visit, `coins === 379`, `snacks === 8`, both stickers, Bun hash match).
+    - `tests/e2e/cavern.spec.ts`: aligns Crystal Cavern arrival with Act 3's already-lit `crystal-steps` (`state === "lit"`, `hidden === false`) and `cavern_chime` re-inspection while still validating Duzzy Bat, lantern glow, Glimmer Mole, Crystal Spring, and Bun hash.
+    - `tests/e2e/lasso.spec.ts`: aligns `golden-lasso.json` moments & drawn props with PR `#68`'s `lasso-replay.test.ts` (`lasso-kite`, `lasso-scarf`, `lasso-rosie`; bay bottle & beach treasure cleared in Act 2).
+    - `tests/e2e/clubhouse.spec.ts`, `tests/e2e/kitchen.spec.ts`, `tests/e2e/taco.spec.ts`: updates post-PR `#68` campaign snack/coin totals (`clubhouse` `snacks === 7`, `kitchen` `snacks === 7`, `taco` `coins === 399`, `snacks === 10`) matching `clubhouse-replay.test.ts`, `kitchen-replay.test.ts`, and `taco-replay.test.ts`.
+  - **`vision`-Audited Post-PR `#68` Chromium + WebKit Visual Baseline Sync (`art/review/m339-post-pr68-4act-audit.jpg`):** Audited representative post-PR `#68` captures (`cavern-arrival-1280`, `arcade-keeper-battle-1280`, `kid-opening-1280`, `ending-credits-1280` showing 16/24 stickers and all 19 cast medallions) via `tools.vision` (high confidence, zero clipping) and refreshed all affected Chromium & WebKit story-chain visual baselines cleanly.
+- Evidence: `art/review/m339-post-pr68-4act-audit.jpg`, 8 restored story-chain e2e specs, and 35/35 unflagged Chromium e2e verification (`ship-signoff`, `e28-wayfinder`, `milestone-336`/`335`/`333`/`319`/`316`/`306`/`292`/`288`, plus all 8 restored specs).
+- Gates: `bun run lint`, targeted invariant unit gates (`milestone-338`, `337`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `just build` (max app chunk `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `57` CSS files guarded), `just ios-device-build` (unsigned arm64 `Release-iphoneos/App.app`), and 35/35 unflagged Chromium + 60/60 Chromium & WebKit verification (`0` snapshot diffs).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

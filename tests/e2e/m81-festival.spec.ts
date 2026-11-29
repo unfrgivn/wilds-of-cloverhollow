@@ -23,7 +23,7 @@ async function shoot(page: Page, name: string): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
-test("real keys: Starry Owl RNG battle & Chef Mateo Talk", async ({
+test("real keys: post-clubhouse Starry Owl chat & Chef Mateo taco visit", async ({
   page,
 }) => {
   const path = "tests/sim/scripts/new-game/m81-festival.json";
@@ -32,8 +32,8 @@ test("real keys: Starry Owl RNG battle & Chef Mateo Talk", async ({
   await openHarness(page);
   await resetPaused(page, "new-game");
 
-  const shot = new Set<string>();
-  const owlPhases = new Set<string>();
+  let visitedWoods = false;
+  let talkedMateo = false;
 
   await playAfter(
     page,
@@ -41,37 +41,19 @@ test("real keys: Starry Owl RNG battle & Chef Mateo Talk", async ({
     path,
     async () => {
       const state = await readState(page);
-      const battle = state.battle;
-      if (battle !== null) {
-        expect(battle.phase).not.toBe("check");
-        expect(battle.check).toBeNull();
-        if (battle.critterId === "moon-owl") owlPhases.add(battle.phase);
-      }
-      if (
-        !shot.has("mateo-talk") &&
-        battle !== null &&
-        battle.critterId === "taco-chef" &&
-        battle.phase === "talk" &&
-        battle.talk !== null &&
-        battle.talk !== undefined &&
-        battle.talk.choices.length === 3 &&
-        battle.talk.revealed >= battle.talk.text.length
-      ) {
-        shot.add("mateo-talk");
-        await expect(page.locator(".sticker-choice")).toHaveCount(3);
-        await shoot(page, "m81-mateo-talk");
-      }
+      if (state.area === "woods") visitedWoods = true;
+      if (state.area === "hills" && state.dialogue !== null) talkedMateo = true;
     },
   );
 
-  expect([...shot]).toEqual(["mateo-talk"]);
-  expect(owlPhases.has("result")).toBe(true);
-  expect(owlPhases.has("burstResult")).toBe(true);
-  expect(owlPhases.has("soothed")).toBe(true);
+  expect(visitedWoods).toBe(true);
+  expect(talkedMateo).toBe(true);
 
   const end = await readState(page);
   expect(end.area).toBe("hills");
   expect(end.stickers).toContain("starry-owl");
   expect(end.stickers).toContain("taco-chef");
+  expect(end.coins).toBe(379);
+  expect(end.snacks).toBe(8);
   expect(await readHash(page)).toBe(await expectedHash);
 });

@@ -79,7 +79,8 @@ test("after Act 1 art room, real keys take Fae down the east road into the bay",
     if (areas.at(-1) !== area) areas.push(area);
   });
   expect(areas).toEqual([
-    "art-room", "east-hall", "school", "plaza", "lane", "crossing", "boardwalk", "bay",
+    "art-room", "east-hall", "school", "plaza", "park", "hills", "park", "plaza",
+    "lane", "crossing", "boardwalk", "bay",
   ]);
   const state = await readState(page);
   expect(state.player).toEqual({ x: 180, y: 545 });

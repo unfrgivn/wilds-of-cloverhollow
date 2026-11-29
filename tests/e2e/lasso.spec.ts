@@ -35,17 +35,15 @@ test("real keys: the kite, the scarf, the bottle and the treasure, and Rosie", a
   const moments: [string, string][] = [
     ["A kite is caught", "lasso-kite"],
     ["A long red scarf is caught", "lasso-scarf"],
-    ["A bottle is bobbing", "lasso-bottle"],
-    ["Clunk! A little tin chest", "lasso-treasure"],
     ["My kite!", "lasso-rosie"],
   ];
   const shot = new Set<string>();
   // Each stuck thing's prop as it was drawn, read at its moment (stuck) and as
   // its conversation closes (lassoed down, so hidden): only then, since the
   // render info is heavy and a long real-key run steps it hundreds of times.
-  const drawn: Record<string, string[]> = { kite: [], bottle: [], scarf: [] };
-  const errands: Record<string, string> = { tower: "kite", dock_end: "bottle",
-    ski_lift: "scarf" };
+  // (The bay bottle and coastal treasure were already cleared during Act 2 in PR #68.)
+  const drawn: Record<string, string[]> = { kite: [], scarf: [] };
+  const errands: Record<string, string> = { tower: "kite", ski_lift: "scarf" };
   const record = async (id: string): Promise<void> => {
     const prop = (await renderInfo(page)).props.find((item) => item.id === id);
     drawn[id]?.push(prop === undefined ? "missing"
@@ -71,7 +69,6 @@ test("real keys: the kite, the scarf, the bottle and the treasure, and Rosie", a
   expect([...shot]).toEqual(moments.map(([, name]) => name));
   expect(drawn).toEqual({
     kite: ["stuck", "default (hidden)"],
-    bottle: ["bobbing", "default (hidden)"],
     scarf: ["stuck", "default (hidden)"],
   });
   const end = await readState(page);

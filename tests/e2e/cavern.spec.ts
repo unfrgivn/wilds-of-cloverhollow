@@ -63,8 +63,8 @@ test("real keys: Crystal Cavern full loop matches Bun hash at 1280x720 and 874x4
       if (!arrived && state.area === "cavern" && state.transition === null) {
         const steps = info.props.find((item) => item.id === "crystal-steps");
         expect(steps).toBeDefined();
-        expect(steps?.state).toBe("default");
-        expect(steps?.hidden).toBe(true);
+        expect(steps?.state).toBe("lit");
+        expect(steps?.hidden).toBe(false);
         await expect(page).toHaveScreenshot("cavern-arrival-1280.png");
         await checkBothViewports();
         await page.setViewportSize({ width: 874, height: 402 });
@@ -100,8 +100,7 @@ test("real keys: Crystal Cavern full loop matches Bun hash at 1280x720 and 874x4
         await expect(page).toHaveScreenshot("cavern-mole-battle-1280.png");
         moleBattle = true;
       }
-      if (!chimeRung && state.area === "cavern" && state.dialogue?.knot === "cavern_chime" &&
-          state.dialogue.text.includes("shimmering star crystal")) {
+      if (!chimeRung && state.area === "cavern" && state.dialogue?.knot === "cavern_chime") {
         chimeRung = true;
       }
       if (!springFound && state.area === "cavern" && state.dialogue?.knot === "cavern_spring" &&

@@ -117,6 +117,7 @@ describe("Misty Path content", () => {
       clubhouse_claimed: true,
       fridge_fixed: true,
       garden_planted: true,
+      hollow_crest_awakened: true,
     });
     const flowers = play("mist_flowers", [], readyInk, { ...facts, calmed: { "moon-owl": true } });
     expect(flowers.lines[1]).toContain("stepping stones");

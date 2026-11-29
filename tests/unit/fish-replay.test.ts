@@ -48,8 +48,8 @@ describe("Bubblegum Bay fishing replay", () => {
     expect(state.area).toBe("bay");
     expect(state.arcade).toBeNull();
     expect(state.dialogue).toBeNull();
-    expect(state.caughtFish).toEqual({ minnow: 1 });
-    expect(state.coins).toBe(coinsBefore + 4);
-    expect(state.snacks).toBe(snacksBefore);
+    expect(state.caughtFish).toEqual({ starfish: 1 });
+    expect(state.coins).toBe(coinsBefore + 18);
+    expect(state.snacks).toBe(snacksBefore + 1);
   });
 });

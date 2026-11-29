@@ -196,7 +196,7 @@ describe("the east road", () => {
       clubOpen,
       { type: "start", knot: "on_calm" },
       {
-        calmed: { "art-teacher": true, "taco-chef": true },
+        calmed: { "art-teacher": true, "taco-chef": true, custodian: true, "mill-keeper": true },
         coins: 0,
         snacks: 0,
         prizes: [],
@@ -293,7 +293,7 @@ describe("the journal", () => {
       clubOpen,
       { type: "start", knot: "on_calm" },
       {
-        calmed: { "art-teacher": true, "taco-chef": true },
+        calmed: { "art-teacher": true, "taco-chef": true, custodian: true, "mill-keeper": true },
         coins: 0,
         snacks: 0,
         prizes: [],

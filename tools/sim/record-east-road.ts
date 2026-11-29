@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
-// Records the way to Bubblegum Bay after Act 1 (Act 2): the art room golden
-// run (tests/sim/scripts/new-game/golden-art.json, ending in the art room with
-// art_open), then out through east-hall, school, plaza, Meadow Park, and Clover
-// Hills to read the taco flyer and calm Chef Mateo (taco-chef, flipping
-// bay_road_open = true alongside Ms. Rowan), then back to plaza and down the
-// east road (Sunberry Lane -> Willowbrook Crossing -> Salt-Marsh Boardwalk)
-// into Bubblegum Bay.
+// Records the way to Bubblegum Bay after Act 1 (Act 2): chains from golden-art.json
+// (Ms. Rowan calmed, art_open = true), calms Caretaker Bramble in School Basement
+// (custodian), solves Old Cloverhollow Mill (mill-yard -> mill-gearhouse -> mill-loft,
+// calming Millkeeper Bram), calms Chef Mateo in Clover Hills (taco-chef, flipping
+// bay_road_open = true with all 4 late-Act-1 bosses calmed), then walks down the
+// east road (Sunberry Lane -> Willowbrook Crossing -> Salt-Marsh Boardwalk) into
+// Bubblegum Bay.
 //
 //   bun tools/sim/record-east-road.ts > tests/sim/scripts/new-game/east-road.json
 import { readFileSync } from "node:fs";
@@ -47,10 +47,66 @@ const shooNear = (radius = 350): void => {
 };
 
 door("art-room", "door", "east-hall");
+
+// Act 1 Mandatory Dungeon #1: School Basement -> calm Caretaker Bramble (custodian).
+door("east-hall", "school-basement", "school-basement");
+if (play.state().area !== "school-basement") throw new Error("didn't enter school-basement");
+play.meet("custodian");
+play.battle(["soothe", "play"]);
+if (play.state().critters.custodian !== "calm") throw new Error("Caretaker Bramble not calmed");
+play.approach("critter:custodian");
+play.talk("critter:custodian");
+door("school-basement", "door", "east-hall");
+
+// Act 1 Mandatory Dungeon #2: Old Cloverhollow Mill -> calm Millkeeper Bram (mill-keeper).
+door("east-hall", "gym-doors", "gym");
+door("gym", "back-door", "field");
+play.navigate(spawnOf("field", "mill-yard"), 10);
+play.through("mill-yard");
+if (play.state().area !== "mill-yard") throw new Error("didn't enter mill-yard");
+shooNear(650);
+play.navigate({ x: 1102, y: 710 }, 8);
+play.face("up");
+play.lasso();
+if (play.state().player.y > 350) throw new Error("mill-yard lasso swing north failed");
+play.navigate({ x: 1100, y: 270 }, 10);
+play.through("mill-gearhouse");
+if (play.state().area !== "mill-gearhouse") throw new Error("didn't enter mill-gearhouse");
+play.navigate({ x: 475, y: 790 }, 8);
+play.face("up");
+play.playBell(["left", "up", "right", "down"]);
+play.navigate({ x: 745, y: 775 }, 8);
+play.press();
+play.idle(25);
+play.navigate({ x: 920, y: 785 }, 8);
+play.face("right");
+play.lasso();
+if (world.storyVariable(play.state().ink, "mill_gears_solved") !== true)
+  throw new Error("mill_gears_solved did not trigger");
+play.navigate({ x: 1020, y: 555 }, 10);
+play.through("mill-loft");
+if (play.state().area !== "mill-loft") throw new Error("didn't enter mill-loft");
+play.meet("mill-keeper");
+play.battle(["soothe", "play"]);
+if (play.state().critters["mill-keeper"] !== "calm") throw new Error("Millkeeper Bram not calmed");
+play.approach("critter:mill-keeper");
+play.talk("critter:mill-keeper");
+
+// Return from Old Mill -> field -> gym -> east-hall -> school -> plaza.
+door("mill-loft", "door", "mill-gearhouse");
+door("mill-gearhouse", "door", "mill-yard");
+play.navigate({ x: 1102, y: 290 }, 8);
+play.face("down");
+play.lasso();
+if (play.state().player.y < 600) throw new Error("mill-yard lasso swing south failed");
+shooNear(500);
+door("mill-yard", "field", "field");
+door("field", "gym", "gym");
+door("gym", "door", "east-hall");
 door("east-hall", "west", "school");
 door("school", "front-doors", "plaza");
 
-// Act 1 Boss #4: Chef Mateo in Clover Hills (required with Ms. Rowan for bay_road_open).
+// Act 1 Final Boss: Chef Mateo in Clover Hills (with Rowan, Bramble & Bram -> bay_road_open).
 door("plaza", "park-path", "park");
 shooNear(450);
 door("park", "hills", "hills");
@@ -67,7 +123,7 @@ if (!play.state().stickers.includes("taco-chef"))
 play.approach("critter:taco-chef", "left");
 play.talk("critter:taco-chef", [2]);
 if (world.storyVariable(play.state().ink, "bay_road_open") !== true)
-  throw new Error("calming Ms. Rowan + Chef Mateo did not open bay_road_open");
+  throw new Error("calming all 4 Act 1 bosses did not open bay_road_open");
 
 // Back through Meadow Park -> Town Plaza -> East Road -> Bubblegum Bay.
 shooNear(450);

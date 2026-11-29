@@ -84,18 +84,24 @@ describe(
       );
       expect(formatChronicleRouteBreadcrumbs(sameHint.routeNames)).toEqual([]);
 
-      const hillsHint = resolveStoryHint(
-        world,
-        createState(world, {
-          ...plazaFixture,
-          variables: {
-            ...plazaFixture.variables,
-            ate_breakfast: true,
-            club_open: true,
-            art_open: true,
-          },
-        }),
-      );
+      const hillsBase = createState(world, {
+        ...plazaFixture,
+        variables: {
+          ...plazaFixture.variables,
+          ate_breakfast: true,
+          club_open: true,
+          art_open: true,
+        },
+      });
+      const hillsHint = resolveStoryHint(world, {
+        ...hillsBase,
+        critters: {
+          ...hillsBase.critters,
+          "art-teacher": "calm" as const,
+          custodian: "calm" as const,
+          "mill-keeper": "calm" as const,
+        },
+      });
       expect(formatChronicleRouteBreadcrumbs(hillsHint.routeNames)).toEqual([
         "Town plaza",
         "Meadow Park",

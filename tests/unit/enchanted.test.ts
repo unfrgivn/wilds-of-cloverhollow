@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { areaConnectionErrors, reachablePositions } from "../../src/content/area-checks";
 import { loadContent } from "../../src/content/load";
 import { parseScript } from "../../src/content/script";
-import { createInkState, runInk, type InkFacts } from "../../src/core/ink";
+import { createInkState, runInk, setInkVariables, type InkFacts } from "../../src/core/ink";
 import {
   blankInput, createState, faeBox, journalNotes, propCovers, propState, propStateName,
   step, type ActionFrame, type Point, type State,
@@ -147,12 +147,24 @@ describe("The Enchanted Forest floor", () => {
     const shut = walk({ ...sealed, player: { x: 1320, y: 565 }, facing: "right" },
       { x: 1, y: 0 }, 80);
     expect({ area: shut.area, knot: shut.dialogue?.knot }).toEqual({
-      area: "mist", knot: "mist_seal",
+      area: "mist", knot: "mist_forest_canopy_gate",
     });
 
     const opened = openedMist();
     expect(world.storyVariable(opened.ink, "seal_open")).toBe(true);
-    let forest = walk({ ...opened, player: { x: 1320, y: 565 }, facing: "right" },
+    // With seal_open alone (before clearing Root Labyrinth & Dreamweaver Stag), direct path holds.
+    const canopyBlocked = walk({ ...opened, player: { x: 1320, y: 565 }, facing: "right" },
+      { x: 1, y: 0 }, 80);
+    expect({ area: canopyBlocked.area, knot: canopyBlocked.dialogue?.knot }).toEqual({
+      area: "mist", knot: "mist_forest_canopy_gate",
+    });
+
+    // Once starlight_nexus_cleared is true, the direct mist.forest path opens and returns cleanly.
+    const cleared = {
+      ...opened,
+      ink: setInkVariables(opened.ink, { starlight_nexus_cleared: true }),
+    };
+    let forest = walk({ ...cleared, player: { x: 1320, y: 565 }, facing: "right" },
       { x: 1, y: 0 }, 80);
     for (let tick = 0; tick < 60 && forest.transition !== null; tick += 1)
       forest = step(world, forest, blankInput()).state;

@@ -171,7 +171,7 @@ describe("the pass's glowing secrets", () => {
     let state: State = {
       ...base,
       ink: setInkVariables(base.ink, { cavern_bridge_lit: true }),
-      critters: { ...base.critters, "lodge-keeper": "calm" },
+      critters: { ...base.critters, "lodge-keeper": "calm", "quartz-guardian": "calm" },
     };
     expect(targetInteractable(world, state)?.id).toBe("glow:old-trail-marker");
     expect(world.storyVariable(state.ink, "found_old_trail")).toBe(false);

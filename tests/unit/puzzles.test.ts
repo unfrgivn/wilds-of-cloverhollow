@@ -607,6 +607,7 @@ describe("Harmony Flute Wheel, Whispering Woods, Starlight Island & Misty Path 3
           clubhouse_claimed: true,
           fridge_fixed: true,
           garden_planted: true,
+          hollow_crest_awakened: true,
         },
         lantern: false,
       });
@@ -638,14 +639,14 @@ describe("Harmony Flute Wheel, Whispering Woods, Starlight Island & Misty Path 3
       expect(isPuzzleSolved(world, state, "mist-forest-seal")).toBe(true);
       expect(world.storyVariable(state.ink, "seal_open")).toBe(true);
 
-      // Transition into Enchanted Forest -> clears transient puzzleArea, keeps persistent puzzles!
+      // Transition through Root Labyrinth archway (unlocked on seal_open) -> clears puzzleArea!
       state = walkTicks(state, { x: 0, y: 0 }, 24);
-      state = { ...state, player: { x: 1300, y: 570 }, facing: "right", previousInput: none };
+      state = { ...state, player: { x: 1350, y: 775 }, facing: "right", previousInput: none };
       for (let tick = 0; tick < 80 && state.area === "mist"; tick += 1) {
         const frame = state.transition === null ? press({ move: { x: 1, y: 0 } }) : none;
         state = step(world, state, frame).state;
       }
-      expect(state.area).toBe("enchanted");
+      expect(state.area).toBe("root-entry");
       expect(state.puzzleArea).toBeUndefined();
       expect(state.puzzles?.["mist-forest-seal"]).toBe(true);
     });

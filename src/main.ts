@@ -5,36 +5,26 @@ import {
 } from "./core";
 import { weatherForArea } from "./core/weather";
 import { loadBrowserContent } from "./content/load";
-import { Keyboard } from "./platform/keyboard";
-import { GamepadInput } from "./platform/gamepad";
-import { mountTouchControls } from "./ui/touch-controls";
 import { GameView } from "./render/view";
-import { preventPinchZoom } from "./platform/gestures";
 import { mountGameChrome } from "./shell/chrome-mount";
 import { PORTRAIT_ATLASES } from "./ui/portraits";
 import { createVitalsController } from "./shell/vitals-flow";
 import { createTitleSlotController, type TitleMode } from "./shell/title-flow";
 import { createDefeatController } from "./shell/defeat-flow";
 import { createAreaLoader, warmInitialArea } from "./shell/area-loader";
-import { createAudioSync } from "./shell/audio-sync";
 import {
   buildCommandMenuView, buildCreditsView, buildHudHintsView, buildJournalView,
   createMoleHoleHandler, createShellAssets, createTacoToppingHandler,
 } from "./shell/assets";
 import {
-  createAreaBannerTracker, createJournalNotesCache, createNpcChatterSync,
-  createRibbonCelebrationSync, resolveAreaBannerContext,
+  createNpcChatterSync, createRibbonCelebrationSync, resolveAreaBannerContext,
 } from "./shell/feedback";
 import { createSaveSession } from "./shell/save-storage";
 import { restoreBootSlot } from "./shell/save-slots";
-import { createAudio } from "./platform/audio";
-import { getCozyWeatherMode, subscribeCozyWeather } from "./platform/weather-prefs";
-import { createHaptics } from "./platform/haptics";
+import { getCozyWeatherMode } from "./platform/weather-prefs";
 import { isReducedMotionActive } from "./platform/reduced-motion";
-import { createMinigameRecords } from "./platform/minigame-records";
 import { mountClubhouseHub } from "./ui/workbench";
 import { travelEffectForMode } from "./render/travel-vignette";
-import { createTitleClock } from "./render/title-life";
 import { createDiscoveryController } from "./shell/discoveries";
 import { mountEncoreShrineSession, type EncoreShrineSession } from "./ui/encore-shrine";
 import { createAskMaddieController } from "./ui/maddie-hint";
@@ -44,11 +34,9 @@ import {
   isBannerEligible, isOverworldFree, type OverlayGateContext,
 } from "./shell/input-shortcuts";
 import { createPhotoModeController } from "./shell/photo-flow";
-import { createNavPathFollower } from "./shell/nav-steer";
 import {
-  createBattlePeekController, createButtonSwallowTracker, createShellResetController,
-  createSyncedGameSettings, dismissBootLoader, mountOverworldInput, mountPixiSurface,
-  reportBootFailure, startLiveLoop,
+  createBattlePeekController, createBootPlatform, createShellResetController, dismissBootLoader,
+  mountBootServices, mountOverworldInput, mountPixiSurface, reportBootFailure, startLiveLoop,
 } from "./shell/lifecycle";
 import {
   bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
@@ -60,15 +48,9 @@ import type { QaSession } from "./shell/qa-session";
 const app = new Application(); let state: State; let paused = false;
 
 async function boot(): Promise<void> {
-  preventPinchZoom();
-  // Sound starts first, before anything awaits (spec 3.3): its context and its
-  // key, pointer, and touch listeners exist before the page finishes loading,
-  // so only a gesture made after that can have unlocked it.
+  // Sound starts before anything awaits (spec 3.3), so only a gesture after load can unlock it.
   const qaEnabled = import.meta.env.DEV || import.meta.env.MODE === "harness";
-  const sound = createAudio((s) => {
-    if (qaEnabled) console.log(`[cloverhollow] audio ${JSON.stringify({ state: s })}`);
-  });
-  const haptics = createHaptics();
+  const { sound, haptics } = createBootPlatform(qaEnabled);
   const [content, qaLoaded] = await Promise.all([
     loadBrowserContent(),
     qaEnabled ? import("./shell/qa-session").then(async (qaModule) => ({
@@ -77,34 +59,30 @@ async function boot(): Promise<void> {
     mountPixiSurface(app),
   ]);
   const qaModule = qaLoaded?.qaModule ?? null; const qaBoot = qaLoaded?.qaBoot ?? null;
-  const touch = mountTouchControls();
-  const keyboard = new Keyboard(); const gamepad = new GamepadInput();
-  const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
   // While paused by the harness, redraw only after something changes; live draws every frame.
   let drawPending = true; const invalidate = (): void => { drawPending = true; };
+  let jukeboxTrack: JukeboxTrack | null = null; let harnessStepping = false;
+  const {
+    touch, keyboard, gamepad, gameSettings, minigameRecords, getRecords, bannerTracker, titleClock,
+    audioSync, navFollower, notesNow, swallowed, swallowButton, swallowFromFrame, clearAllTaps,
+  } = mountBootServices({
+    world: content.world, sound, haptics, qaEnabled,
+    isHarnessStepping: () => harnessStepping, invalidate,
+  });
+  const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
   const {
     dialogueBox, prompt, fluteWheel, battleHud, commandMenu, battleCheck, rewardSticker,
     hudHints, saveToast, areaBanner, travelOverlay, journal, title, credits, rideExitButton,
     handleConfirmHold, stepBattleTarget, syncToolButtons, renderOverworldPrompts,
     renderBattleAndDialogue,
   } = mountGameChrome(uiRoot, touch, invalidate, () => state);
-  const gameSettings = createSyncedGameSettings(invalidate);
-  const minigameRecords = createMinigameRecords(invalidate); subscribeCozyWeather(invalidate);
-  const bannerTracker = createAreaBannerTracker(); const titleClock = createTitleClock();
-  const audioSync = createAudioSync({
-    world: content.world, sound, haptics, qaEnabled,
-    isHarnessStepping: () => harnessStepping, invalidate,
-  });
   const { lightHaptic, celebrateHaptic, playCue, playEffect, playToggleFeedback, bindToggle } =
     audioSync;
-  let jukeboxTrack: JukeboxTrack | null = null; let harnessStepping = false;
-  const view = new GameView(content.world, {
-    debugLabel: qaEnabled, renderer: app.renderer, onAssetReady: invalidate,
-  });
-  app.stage.addChild(view.root); const navFollower = createNavPathFollower(content.world);
-  const syncNpcChatter = createNpcChatterSync(
-    content.world, uiRoot, view.npcChatterScreen.bind(view), sound.playAmbientChatter,
-  );
+  const view = new GameView(content.world,
+    { debugLabel: qaEnabled, renderer: app.renderer, onAssetReady: invalidate });
+  app.stage.addChild(view.root);
+  const syncNpcChatter = createNpcChatterSync(content.world, uiRoot,
+    view.npcChatterScreen.bind(view), sound.playAmbientChatter);
   const ribbonSync = createRibbonCelebrationSync(content.world, uiRoot, () => {
     playEffect("ribbon-earned"); haptics.trigger("celebrate");
     if (state.battle === null) view.triggerHealBurst("ribbon-earned");
@@ -120,13 +98,10 @@ async function boot(): Promise<void> {
   let qa: QaSession | null = null; let encoreShrine: EncoreShrineSession | null = null;
   const qaUrlPack = qaBoot?.urlPack ?? null; const qaBlocked = qaBoot?.error != null;
   const { fresh, slotManager, saveStore, restored } = await restoreBootSlot(
-    content.world, initialFixture, qaUrlPack?.save ?? null, qaBlocked,
-  );
+    content.world, initialFixture, qaUrlPack?.save ?? null, qaBlocked);
   state = restored ?? fresh; let previousState: State = state;
-  const getState = (): State => state;
+  const getState = (): State => state; const isTitleOpen = (): boolean => titleCtrl.mode() !== null;
   const applyState = (next: State): void => { state = next; previousState = next; };
-  const isTitleOpen = (): boolean => titleCtrl.mode() !== null;
-  const getRecords = () => minigameRecords.records();
   const photo = createPhotoModeController({
     app, world: content.world, uiRoot, view, sound, saveToast, getState, applyState,
     getOverlayContext: () => overlayContext(), isTitleOpen,
@@ -135,8 +110,6 @@ async function boot(): Promise<void> {
   });
   const isQaOpen = (): boolean => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen());
   const isQaRestricted = (): boolean => qa?.isRestricted() ?? false;
-  const { swallowed, swallow: swallowButton, swallowFromFrame } = createButtonSwallowTracker();
-  const clearAllTaps = (): void => { keyboard.clearTaps(); gamepad.clearTaps(); };
   const discoveries = createDiscoveryController({
     world: content.world, uiRoot, initialState: state, playCue, playEffect, lightHaptic,
     swallow: swallowButton, clearTaps: clearAllTaps, invalidate,
@@ -219,7 +192,6 @@ async function boot(): Promise<void> {
   const { mapCentres, partyCommands } = await warmInitialArea(content.world, state, view, assets);
   const devLog = qaEnabled
     ? (await import("./dev/state-log")).createDevLoggers(content.world, uiRoot, state) : null;
-  const notesNow = createJournalNotesCache(content.world);
   let wasJournalOpen = false; let wasBattleOpen = false;
   const clubhouseHub = mountClubhouseHub(uiRoot, {
     world: content.world, getState, playEffect, lightHaptic, celebrateHaptic,
@@ -405,10 +377,8 @@ async function boot(): Promise<void> {
   };
   const tick = (frame: ActionFrame): void => {
     const input = tickEffects.filterFrame(frame, battlePeek.isOpen()); if (input === null) return;
-    const baseStepOpts = {
-      gentleTiming: gameSettings.gentleTiming(), textSpeed: gameSettings.textSpeed(),
-      weatherMode: getCozyWeatherMode(),
-    };
+    const baseStepOpts = { gentleTiming: gameSettings.gentleTiming(),
+      textSpeed: gameSettings.textSpeed(), weatherMode: getCozyWeatherMode() };
     if (state.battle?.phase === "rest") {
       defeat.step(input, () => {
         const previous = state;

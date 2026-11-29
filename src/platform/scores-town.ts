@@ -1,11 +1,5 @@
 import {
-  arp,
-  chord,
-  padBars,
-  phrase,
-  pulseBars,
-  waltzAccomp,
-  type Score,
+  arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score,
 } from "./scores-helpers";
 import { villageScores } from "./scores-village";
 
@@ -14,9 +8,7 @@ export { villageScores };
 // 1. Title: "Watercolor Morning" — 92 BPM, 3/4 F major waltz (12 bars)
 // Signature motif: F5 -> A5 -> C6 / C5 -> D5 -> C5 -> A4 -> G4
 const titleScore: Score = {
-  bpm: 92,
-  stepsPerBar: 12,
-  bars: 12,
+  bpm: 92, stepsPerBar: 12, bars: 12,
   tracks: [
     {
       voice: "piano",
@@ -95,9 +87,7 @@ const titleScore: Score = {
 
 // 2. Home: "Cloverhollow Town" — 104 BPM, 4/4 C major warm stroll (8 bars)
 const homeScore: Score = {
-  bpm: 104,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 104, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "piano",
@@ -161,9 +151,7 @@ const homeScore: Score = {
 
 // 3. School: "Bell & Chalk" — 114 BPM, 4/4 G major daytime melody (8 bars)
 const schoolScore: Score = {
-  bpm: 114,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 114, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "marimba",
@@ -224,9 +212,7 @@ const schoolScore: Score = {
 
 // 7. Arcade: "Star Racer Tokens" — 132 BPM, 4/4 Bb major retro-cozy toybox (8 bars)
 const arcadeScore: Score = {
-  bpm: 132,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 132, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "chip",
@@ -301,9 +287,7 @@ const arcadeScore: Score = {
 // 12. Talk: "Listening Heart" — 76 BPM, 3/4 F major intimate solo felt piano + soft pad (8 bars)
 // Tender slow echo of the Watercolor Morning / Milo motif
 const talkScore: Score = {
-  bpm: 76,
-  stepsPerBar: 12,
-  bars: 8,
+  bpm: 76, stepsPerBar: 12, bars: 8,
   tracks: [
     {
       voice: "piano",
@@ -338,9 +322,7 @@ const talkScore: Score = {
 
 // 13. Morning: "Waking Up" — 84 BPM, 3/4 F major acoustic sunrise reprise (8 bars)
 const morningScore: Score = {
-  bpm: 84,
-  stepsPerBar: 12,
-  bars: 8,
+  bpm: 84, stepsPerBar: 12, bars: 8,
   tracks: [
     {
       voice: "piano",
@@ -396,9 +378,7 @@ const morningScore: Score = {
 
 // 15. Cafe: "Cinnamon Waltz" — 102 BPM, 3/4 G major sunlit bistro waltz (8 bars)
 const cafeScore: Score = {
-  bpm: 102,
-  stepsPerBar: 12,
-  bars: 8,
+  bpm: 102, stepsPerBar: 12, bars: 8,
   tracks: [
     {
       voice: "piano",

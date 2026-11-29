@@ -158,20 +158,32 @@ export function formatJukeboxLabel(nowPlaying: string, meta?: JukeboxMeta): stri
   return `Now playing: ${nowPlaying} — press Left or Right to browse Music Box`;
 }
 
+export type SliderKeyEvent = {
+  key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean;
+  preventDefault(): void; stopPropagation(): void;
+};
+export type SliderControlTarget = {
+  getAttribute(name: string): string | null; setAttribute(name: string, value: string): void;
+  addEventListener(type: "click", listener: () => void): void;
+  addEventListener(type: "keydown", listener: (event: SliderKeyEvent) => void): void;
+};
+export type SliderValueTarget = { textContent: string | null };
+
 export function syncSlider(
-  slider: HTMLButtonElement,
-  valueNode: HTMLElement,
-  level: AudioLevel,
+  slider: Pick<SliderControlTarget, "getAttribute" | "setAttribute">,
+  valueNode: SliderValueTarget, level: AudioLevel,
 ): void {
-  const percent = String(Math.round(level * 100));
-  setAttribute(slider, "aria-valuenow", percent);
-  setAttribute(slider, "aria-valuetext", `${percent}%`);
-  setText(valueNode, `${percent}%`);
+  const percent = String(Math.round(level * 100)); const label = `${percent}%`;
+  if (slider.getAttribute("aria-valuenow") !== percent) {
+    slider.setAttribute("aria-valuenow", percent);
+  }
+  if (slider.getAttribute("aria-valuetext") !== label) slider.setAttribute("aria-valuetext", label);
+  if (valueNode.textContent !== label) valueNode.textContent = label;
 }
 
 export function wireSlider(
-  slider: HTMLButtonElement,
-  valueNode: HTMLElement,
+  slider: SliderControlTarget,
+  valueNode: SliderValueTarget,
   onChange: () => (level: AudioLevel) => void,
 ): (direction: -1 | 1) => void {
   const apply = (next: AudioLevel): void => {
@@ -188,14 +200,18 @@ export function wireSlider(
   };
   slider.addEventListener("click", () => stepLevel(1));
   slider.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown" || event.key === "PageDown") {
       event.preventDefault();
+      event.stopPropagation();
       stepLevel(-1);
-    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+    } else if (event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "PageUp") {
       event.preventDefault();
+      event.stopPropagation();
       stepLevel(1);
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
+      event.stopPropagation();
       apply(event.key === "Home" ? AUDIO_LEVELS[0] : AUDIO_LEVELS[3]);
     }
   });

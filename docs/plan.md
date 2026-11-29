@@ -14416,5 +14416,16 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 20/20 Chromium & WebKit
   Treasures e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 388: W3C ARIA 1.2 Slider `PageUp`/`PageDown` & Bubble-Isolation Fix (`journal-options-controls.ts`) + Final 2 Modular Trims (`main.ts` & `scores-town.ts`) Enforcing a Historic 100% Global `<= 475`-Line `src/` Architecture Gate (Track E19CZ) **Status:** ✅ Completed (2026-11-29)
+- **W3C ARIA 1.2 APG Slider `PageUp`/`PageDown`, Bubble Isolation & OS-Modifier Safety (`src/ui/journal-options-controls.ts` `< 270` lines):**
+  - Updates `wireSlider` to handle `PageDown` (step down) and `PageUp` (step up) alongside `ArrowLeft`/`ArrowDown`/`ArrowRight`/`ArrowUp`/`Home`/`End`, call `event.stopPropagation()` on every handled key so focused Journal sliders (`.journal-volume-slider`, `.journal-opt-sfx-slider`, `.journal-music-slider`) never bubble `PageUp`/`PageDown` to `window` (`src/shell/input-shortcuts.ts`) and flip the Journal page away from `NOTES`/`OPTIONS`, and safely ignore `Ctrl`/`Meta`/`Alt` chords.
+  - Exposes structural `SliderKeyEvent`, `SliderControlTarget`, and `SliderValueTarget` contracts so `wireSlider`/`syncSlider` are directly runtime-tested with zero `any`, zero `as` casts, and zero mocks.
+- **Final 2 Modular Trims Enforcing Historic 100% Global `<= 475`-Line `src/` Architecture Gate:**
+  - Compacts import and score header metadata in `src/platform/scores-town.ts` (`479 -> 459 <= 470` lines, 100% bit-for-bit identical musical note/rhythm/BPM/voice data).
+  - Delegates boot platform & input/service assembly (`createBootPlatform`, `mountBootInputs`, `mountBootServices`) into `src/shell/shell-boot.ts` (`185 < 195` lines) and `src/shell/lifecycle.ts` (`342 < 360` lines), trimming `src/main.ts` (`496 -> 466 <= 470` lines) while preserving every production tree-shaking boundary and unit-test invariant.
+  - Enforces a permanent 100% global `<= 475`-line ceiling across ALL 461+ non-`types.ts` `.ts` files in `src/` (including `src/main.ts`!), with zero `src/core` edits, zero save-version bumps, zero replay hash shifts, and zero resting visual pixel diffs.
+- Evidence: `tests/unit/milestone-388.test.ts` and `tests/e2e/milestone-388.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-388`, `387`, `386`, `363`, `335`, `334`, `332`, `317`, `303`, `298`, `190`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `65` CSS files guarded), and Chromium & WebKit e2e (`milestone-388`, `387`, `sound`, `soundtrack`, `0` snapshot diffs).
+
 
 

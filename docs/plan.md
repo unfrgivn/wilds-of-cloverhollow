@@ -14243,5 +14243,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-380.test.ts` and `tests/e2e/milestone-380.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`24` files / `139` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `160.86 kB`, `render-engine` `393.26 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), 12/12 Chromium & WebKit (`milestone-380`, `378`, `366`), and 3/3 Chromium (`plaza`, `0` snapshot diffs).
 
+## Milestone 381: Living-World Weather-Reactive Companion Sky Play (`src/render/companion-weather-idle.ts`) & Pure Ending Credits Stamp Key Helper (`handleCreditsStampKey`) **Status:** ✅ Completed (2026-11-29)
+- Makes Fae's loyal following companions (`Maddie`, `Sue`, `Jordan`) playfully
+  react outdoors under Cloverhollow's 4 active weather skies (`breeze-petals`,
+  `twilight-fireflies`, `sunshower`, `snow-flurry`) with staggered hops and
+  pooled crown sparkle glints while completing 100% end-to-end Postcard Corner
+  Stamp parity on Ending Credits via unmodified `T`/`Shift+T` — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform`, `src/ui/journal*`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 78 sims, and
+  99/99 `ui-gallery` green.
+- Pure Weather-Reactive Companion Sky Play (`src/render/companion-weather-idle.ts`
+  `119 < 140`, `src/render/entity-layer.ts` `415`, `src/render/view.ts` `428`,
+  `src/render/micro-delights-render.ts` `236`, `src/render/view-diagnostics.ts`
+  `116`):
+  - Staggered 28-tick playful windows across a 144-tick cycle (`maddie: 0`,
+    `sue: 48`, `jordan: 96`) with 4 distinct weather reactions (`petal-swat`,
+    `firefly-chase`, `puddle-tap`, `snow-catch`), 3 pre-allocated pooled
+    `emissiveLayer` sparkle glints (`0` draw calls at rest), strict `null`
+    guards when moving / Reduced Motion / `"clear"` / `"enchanted"`, and
+    read-only `renderInfo().microDelights.activeCompanionSkyPlays`.
+- Ending Credits Live Postcard Stamp Cycling (`src/ui/credits.ts` `322 < 330`):
+  - Exported pure `handleCreditsStampKey` wiring unmodified `KeyT` (`+1`) /
+    `Shift+KeyT` (`-1`) to `stepPostcardStamp`, polite `.credits-frame-live`
+    announcements (`"Postcard stamp: <Label>"`), and `frameStepHandler()` foley
+    + haptics, ignoring `Ctrl`/`Meta`/`Alt` and `event.repeat`.
+- Evidence: `tests/unit/milestone-381.test.ts`,
+  `tests/e2e/milestone-381.spec.ts` (`@smoke` Chromium + WebKit), and review
+  capture `art/review/m379-companion-sky-play-1280.jpg` independently verified
+  via `vision`.
+- Gates: `just check` (**459/459 unit files / 2,936 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `160.93 kB`, max
+  non-vendor `395.63 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 22/22 Chromium & WebKit
+  Credits/Sky-Play e2e, and 104/104 Chromium `plaza`/`park`/`ui-gallery` tests.
+
 
 

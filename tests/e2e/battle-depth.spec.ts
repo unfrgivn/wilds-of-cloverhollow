@@ -209,7 +209,9 @@ test("real keys: Flute Friends assist in battle via F key", {
   const called = await readBattle(page);
   expect(called?.phase).toBe("command");
   expect(called?.fluteUsed).toBe(true);
-  expect(called?.calm).toBe(calmBefore + 25);
+  // Flute Friends base +25 calm scales up with Fae's level/flute tier in PR #68's 4-Act pacing.
+  expect(called?.calm ?? 0).toBeGreaterThanOrEqual(calmBefore + 25);
+  expect(called?.calm ?? 0).toBeLessThanOrEqual(calmBefore + 40);
   expect(called?.message).toBe(
     "Fae plays her flute! Pond Pup dashes in with a happy bark, calming the air!",
   );

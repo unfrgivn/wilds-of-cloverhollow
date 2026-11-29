@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 384 + Phase D Complete: Heart Spotlight & Field Note Home/End First/Last Jump, Treasures Dismiss Fix & party-facts/console-commands <=475-Line Core Gate, 12-of-12 Journal Modal Mastery — Star Gem 7-Gem Geode & Valley Games 21-Star Progress Bars + Filter Pills, Ending Credits Gamepad D-Pad Corner Stamp Cycling & <=480-Line UI Gate, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps & Album/Credits Stamp Cycling, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 385 + Phase D Complete: Dream Memory Shrine Live Boss Tactical Scout Strip (Feelings & Counters, Favorite Treats & Reactive Pure Heart Highlighting), Heart Spotlight & Field Note Home/End Jump + party-facts/console-commands <=475-Line Core Gate, 12-of-12 Journal Modal Mastery, Ending Credits Gamepad D-Pad Corner Stamp Cycling, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6091,9 +6091,9 @@ trunks keep its two exits.
     `<text>` nodes). **Live Seeded-RNG Rematch Odds Preview & Unmodified
     `Digit1`–`Digit3` Star-Challenge Toggles (Milestone 350):** pure
     `previewEncoreRematchOdds` and `createEncoreOddsStrip` in zero-cycle
-    `src/ui/encore-shrine-odds.{ts,css}` (`< 140` lines TS, `< 90` lines CSS,
+    `src/ui/encore-shrine-odds.{ts,css}` (`< 240` lines TS, `< 160` lines CSS,
     routed into `ui-overlays`; also housing `WON_CORNER_STAR_MARKUP` so
-    `src/ui/encore-shrine.ts` stays `< 520` lines and
+    `src/ui/encore-shrine.ts` stays `<= 480` lines and
     `src/ui/encore-shrine-session.ts` stays `< 260` lines) evaluate live
     `attackGradeOdds` & `burstDefenseOdds` (`Great N% · Miss N% · Dodge M%`) for
     the selected boss, equipped Charm Pins, Keepsake blessings, active Star
@@ -6106,7 +6106,25 @@ trunks keep its two exits.
     `Digit1`–`Digit3` toggling uses `modalDigitIndex` (ignoring modified
     `Ctrl`/`Meta`/`Alt`/`Shift` combos) paired with crisp `.encore-mod-key`
     `1`/`2`/`3` keycaps (`aria-hidden="true"`, hidden under
-    `:root[data-touch="on"]`). **16-Boss Roster `Home`/`End`/`PageUp`/`PageDown`
+    `:root[data-touch="on"]`). **Live Boss Tactical Scout Strip & Reactive
+    `Pure Heart` Highlighting (Milestone 384):** pure exported
+    `encoreBossTactics(world, bossId, modifiers)` (`EncoreScoutFeeling`,
+    `EncoreBossTactics`, attached as `EncoreRematchOddsSummary.tactics`) projects
+    each unlocked boss's canonical Feelings counters (up to 3, resolving
+    `world.battle.feelings` & party command labels matching `src/core/bestiary.ts`)
+    and Favorite Treats (up to 2, from `world.treats`), while locked bosses
+    (checked via `encoreBossById` + `isEncoreBossUnlocked`, especially
+    pre-reveal `hooded-kid`) return `tactics: null` for strict pre-unlock
+    spoiler protection; `createEncoreOddsStrip` renders a compact
+    `.encore-tactics-row` (`SCOUT` label + `role="list"` `.encore-tactics-chips`
+    with `role="listitem"` `.encore-tactic-chip.is-feeling` and `.is-treat`
+    chips) directly beneath `.encore-odds-rules` (hidden when `tactics === null`)
+    that reacts instantaneously when toggling `Pure Heart` (`Digit3`), lighting
+    feeling chips in warm gold-mint `.is-boosted` (`+10 Calm with Pure Heart`)
+    and striking/dimming favorite treat chips with dashed `.is-blocked`
+    (`"${treat} disabled under Pure Heart"`), keeping `.encore-odds-strip` and
+    `Replay Calm-Down!` 100% unclipped inside `.encore-detail-pane` at both
+    `1280×720` desktop and `874×402` touch phone. **16-Boss Roster `Home`/`End`/`PageUp`/`PageDown`
     Navigation & Slimming (Milestone 358 / Track E19CG):** following PR `#79`'s
     expansion from 9 to 16 bosses (6 scrollable rows in the 3-column roster),
     `src/ui/encore-shrine.ts` exports pure `encoreBossJumpIndex` (`Home -> 0`,

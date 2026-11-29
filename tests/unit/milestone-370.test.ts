@@ -158,26 +158,28 @@ describe(
         expect(scrollDeltas).toEqual([1, -1, 1, -1]);
         expect(invalidateCalls).toBe(4);
 
-        // Horizontal D-Pad does not trigger vertical credits scroll.
+        // Horizontal D-Pad cycles corner stamp (Milestone 382) without vertical credits scroll.
         nextNav = gamepadNavDirection([makeStandardPad([15])]);
         expect(nextNav).toBe("right");
         shortcuts.pollGamepad();
         expect(scrollDeltas).toEqual([1, -1, 1, -1]);
-        expect(invalidateCalls).toBe(4);
+        expect(invalidateCalls).toBe(5);
+        expect(clearTapCalls).toBe(1);
+        expect(choiceMoveCalls).toBe(1);
 
         // LB/RB continues cycling stationery frames cleanly with foley & invalidation.
         nextBumper = 1;
         shortcuts.pollGamepad();
         expect(getPostcardFrame()).toBe("meadow");
-        expect(clearTapCalls).toBe(1);
-        expect(choiceMoveCalls).toBe(1);
-        expect(invalidateCalls).toBe(5);
-        nextBumper = -1;
-        shortcuts.pollGamepad();
-        expect(getPostcardFrame()).toBe("classic");
         expect(clearTapCalls).toBe(2);
         expect(choiceMoveCalls).toBe(2);
         expect(invalidateCalls).toBe(6);
+        nextBumper = -1;
+        shortcuts.pollGamepad();
+        expect(getPostcardFrame()).toBe("classic");
+        expect(clearTapCalls).toBe(3);
+        expect(choiceMoveCalls).toBe(3);
+        expect(invalidateCalls).toBe(7);
 
         // Guard: titleMode !== null or qaConsoleOpen blocks Credits gamepad scrolling.
         ctx = makeCreditsContext({ titleMode: "continue" });

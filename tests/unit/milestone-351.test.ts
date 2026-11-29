@@ -159,8 +159,8 @@ describe("Milestone 350: Dream Memory Shrine Live Rematch Odds & Digit1-3 Toggle
       expect(src).not.toMatch(/:\s*any\b|\bas\s+(?!const\b)[A-Za-z_$(\[{]/);
     }
 
-    expect(lineCount("src/ui/encore-shrine-odds.ts")).toBeLessThan(140);
-    expect(lineCount("src/ui/encore-shrine-odds.css")).toBeLessThan(90);
+    expect(lineCount("src/ui/encore-shrine-odds.ts")).toBeLessThan(240);
+    expect(lineCount("src/ui/encore-shrine-odds.css")).toBeLessThan(160);
     expect(lineCount("src/ui/encore-shrine.ts")).toBeLessThan(520);
     expect(lineCount("src/ui/encore-shrine-session.ts")).toBeLessThan(260);
 

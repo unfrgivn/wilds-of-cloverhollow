@@ -1,0 +1,23 @@
+{
+  "area": "mill-gearhouse",
+  "pxPerUnit": 2,
+  "width": 2900,
+  "height": 1900,
+  "paper": "#fcfbf6",
+  "tiles": [
+    {
+      "file": "ground_0_0.webp",
+      "x": 0,
+      "y": 0,
+      "width": 1450,
+      "height": 1900
+    },
+    {
+      "file": "ground_1_0.webp",
+      "x": 1450,
+      "y": 0,
+      "width": 1450,
+      "height": 1900
+    }
+  ]
+}

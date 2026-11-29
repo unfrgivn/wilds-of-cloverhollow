@@ -1,0 +1,23 @@
+{
+  "area": "grotto-vault",
+  "pxPerUnit": 2,
+  "width": 3000,
+  "height": 2000,
+  "paper": "#fef0df",
+  "tiles": [
+    {
+      "file": "ground_0_0.webp",
+      "x": 0,
+      "y": 0,
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "file": "ground_1_0.webp",
+      "x": 1500,
+      "y": 0,
+      "width": 1500,
+      "height": 2000
+    }
+  ]
+}

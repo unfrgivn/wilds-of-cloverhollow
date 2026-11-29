@@ -1,0 +1,63 @@
+{
+  "asset": "glass-sculptor",
+  "kind": "critter",
+  "name": "Sculptor Marina",
+  "status": "generated-selected",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "wave": "Art Wave E1",
+  "referenceImages": [
+    "docs/art/concepts/npcs/npc_critter_set.png",
+    "art/scratch/exp-e1/fae-scale-reference.png"
+  ],
+  "selectedOutputs": [
+    "art/source/exp-e1/glass-sculptor/body-sheet-raw.png",
+    "art/source/exp-e1/glass-sculptor/aura-white-raw.png"
+  ],
+  "promptSummary": "Sculptor Marina, a Sea-Glass Sculptor mini-boss: small watercolor character, artisan, sea-glass turquoise and pastel accents, soft sculptor's apron, holds delicate craft, calm gentle face; chaos triggered by a fizzing purple sip turning glass bells into a spinning hurricane; small SOLID purple sparkle chaos marks attached in chaos cells, none in calm cells.",
+  "prop": "ONE small sea-glass bell in both paws in EVERY pose",
+  "keyColourJustification": "#FF00FF magenta absent from Marina's sea-glass teal, pastel, warm-brown ink, and purple-sparkle colours; border magenta flood-filled then edge-despilled.",
+  "postProcessing": {
+    "keyColor": "#FF00FF",
+    "bodyKeying": "single flat #FF00FF; border flood fill (fuzz 12%); key-alpha.ts fuzz 30% --holes; edge despill; drop-islands.ts --min 120; despill-edge.ts --key magenta --band 8",
+    "aura": "white-to-alpha.ts; trim; single uniform resize to 488x488; center on 512x512; NOT chroma-keyed; painted-on-white",
+    "sheetLayout": "2x2 equal cells; connected-component extraction; largest component per cell = body; stray FX islands dropped",
+    "uniformScale": "single uniform scale 47.5594% for all 4 body frames (target height 380px); no per-frame stretch",
+    "frameCanvas": "512x512 source px; baseline 504; 8px bottom margin",
+    "atlas": "3x2 grid; 1536x1024; <= 2048x2048; WebP q92; PixiJS v8 JSON",
+    "frames": [
+      "chaos_idle_01",
+      "chaos_burst_01",
+      "soothed_01",
+      "calm_idle_01",
+      "chaos_aura_01"
+    ]
+  },
+  "checker": {
+    "bodyFrames": [
+      "chaos_idle_01",
+      "chaos_burst_01",
+      "soothed_01",
+      "calm_idle_01"
+    ],
+    "auraFrames": [
+      "chaos_aura_01"
+    ],
+    "matteMethods": {
+      "body": "magenta-key",
+      "aura": "white-lift"
+    },
+    "bodyHue": {
+      "min": 0,
+      "max": 0.25,
+      "minFraction": 0.18
+    },
+    "psnrThreshold": 25
+  },
+  "outputs": {
+    "atlas": "public/assets/critters/glass-sculptor/glass-sculptor.webp",
+    "json": "public/assets/critters/glass-sculptor/glass-sculptor.json",
+    "review": "art/review/exp-e1-critter-glass-sculptor.jpg"
+  },
+  "verify": "bun tools/art/critter-check.ts --recipe art/recipes/exp-e1-glass-sculptor.json --atlas public/assets/critters/glass-sculptor/glass-sculptor.webp"
+}

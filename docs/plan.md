@@ -14938,5 +14938,16 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 14/14 Chromium & WebKit e2e,
   and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 414: Backpack Charm Pins `L`/`S`/`C` Smart Loadout Hotkeys, Valley Sky Almanac 11-of-11 True 2D Grid Nav & `workbench-chrome` / `qa-cheats-tab` Headroom Splits (Track E19DP) **Status:** ✅ Completed (2026-11-29)
+- **Backpack Charm Pins 1-Key Smart Loadout Preset Hotkeys (`src/ui/journal-badges.ts` `<= 360 < 370` lines):**
+  - Maps unmodified non-repeating `L` -> `"lucky"`, `S` -> `"sparkle"`, and `C` -> `"cozy"` directly to `[data-pins-preset="..."]` buttons beside `!event.repeat`-guarded `U` Unpin All (`.journal-pins-clear-btn`).
+- **Ranger Fern's Valley Sky Almanac True 2D `3×2`/`2×3` Grid Navigation (`src/ui/journal-weather.ts` `< 190 < 260` lines):**
+  - Migrates `.journal-weather-grid` arrow navigation onto shared Euclidean-modulo `stepGridCardIndex(idx, modeButtons.length, key, cols)` (`3` columns desktop `> 900px`, `2` columns phone `<= 900px`, unifying **11 of 11** Journal 2D card-grid modals) and replaces the inline digit parser with repeat-safe `modalDigitIndex(event, COZY_WEATHER_MODES.length)` plus `!event.repeat` `Enter`/`Space` protection.
+- **Zero-Cycle `src/ui/workbench-chrome.ts` & `src/dev/qa-cheats-tab.ts` Headroom Splits:**
+  - Extracts Inventor Workbench shell/header/toolbar chrome and pure tab/feedback/signature helpers (`WORKBENCH_TABS`, `WORKBENCH_TAB_SPECS`, `stepWorkbenchTab`, `workbenchFeedbackEffect`, `workbenchHapticKind`, `workbenchRenderSignature`, `buildWorkbenchShell`, `buildWorkbenchHeader`, `buildWorkbenchToolbar`) into `src/ui/workbench-chrome.ts` (`< 140` lines, routed into `ui-overlays`, zero imports from `./workbench`, re-exported `===` from `src/ui/workbench.ts` `450 -> 336 < 345` lines).
+  - Extracts QA Console Tab 1 Cheats builder (`TOOL_BUTTONS`, `SUPPLY_SLIDERS`, `ACTION_BUTTONS`, `buildCheatsTab`) into dev-only zero-cycle `src/dev/qa-cheats-tab.ts` (alongside Milestone 330's existing `src/dev/qa-console-ui.ts` `218 < 220` lines, zero imports from `./qa`, strictly inside `src/dev/`, re-exported `===` from `src/dev/qa.ts` `446 -> 218 < 325` lines with zero production bundle leaks).
+- Evidence: `tests/unit/milestone-414.test.ts` and `tests/e2e/milestone-414.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-414`, `413`, `411`, `407`, `405`, `397`, `371`, `369`, `335`, `334`, `332`, `326`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `72` CSS files guarded), and Chromium & WebKit e2e (`milestone-414`, `413`, `411`, `324`, `369`, `371`, `397`) + 18/18 WebKit `qa.spec.ts`.
+
 
 

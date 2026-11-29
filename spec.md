@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 413 + Phase D + PR #80 Complete: Living-World Affection & Interaction Watercolor VFX ("maddie-pet", "sanctuary-pet", "pebble-skip") & Valley Chronicle 4-Act Story Grand Campaign Progress Ribbon, 100% Post-PR #80 E2E Restoration & Baseline Sync, Overworld Level-Up Burst VFX & Valley Sky Almanac Party Play Forecast, Cast Yearbook & Strategy Bestiary Home/End Jump, Cast Yearbook Live Voice Audition, 100% Global <=450-Line src/ Gate, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 414 + Phase D + PR #80 Complete: Backpack Charm Pins L/S/C Smart Loadout Hotkeys & Valley Sky Almanac 11-of-11 True 2D Grid Nav + workbench-chrome/qa-cheats-tab Splits, Living-World Affection & Interaction Watercolor VFX & Valley Chronicle 4-Act Story Grand Campaign Progress Ribbon, 100% Post-PR #80 E2E Restoration & Baseline Sync, Overworld Level-Up Burst VFX, Cast Yearbook & Strategy Bestiary Home/End Jump, Cast Yearbook Live Voice Audition, 100% Global <=450-Line src/ Gate, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -567,6 +567,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   and Milestone 407 / Track E19DL completing 100% 10-of-10 Journal 2D card-grid Euclidean-modulo `ArrowUp` closure by migrating the final 3 modals (`src/ui/journal-postcards.ts` `< 345` lines, `src/ui/journal-jukebox.ts` `< 360` lines, and `src/ui/journal-skill-book.ts` `< 340` lines) onto shared `stepGridCardIndex(idx, len, key, cols)` from `src/ui/journal-nav.ts` (eliminating negative-index `ArrowUp` breakage on 1–2-card Postcard Scrapbook 3-column desktop grids and 1-track `♥ Favorites` 2-column Soundtrack Album grids), alongside the final 3 tiny formatting trims (`src/render/battle-choreography.ts` `<= 448` lines, `src/platform/music.ts` `<= 448` lines, and `src/render/npc-life.ts` `<= 448` lines, zero behavioral, visual, audio, or replay-hash changes) enforcing a historic 100% global `<= 450`-line architecture gate across ALL non-`types.ts` `.ts` modules in `src/` (including `src/main.ts`!),
   and Milestone 409 / Track E19DM adding Valley Chronicle Tab 5 (`Puzzles`) vertical keyboard flow (`Tab Bar <-> 6-Pill Puzzle Filter Bar <-> Cards`: pressing `ArrowDown` from the Tab Bar focuses the active `.journal-puzzle-filter[aria-pressed="true"]` pill, `ArrowDown` from a Puzzle Filter Pill steps into `tiles[0]`, and `ArrowUp` from a Puzzle Filter Pill returns directly to the active Tab button) and unmodified non-repeating `F` / `Shift+F` quick filter cycling (`+1` on `F`, `-1` on `Shift+F` across all 6 `PUZZLE_FILTERS` pills via `pBtns[nextIdx]?.click()`) in `src/ui/journal-chronicle.ts` (`< 340` lines), alongside two pure zero-cycle headroom splits — extracting Harmony Flute Shrine Bell Wheel rules (`openFluteWheel`, `stepFluteWheel`, `frozenBase`, `chooseToDirection`, `FLUTE_WHEEL_STATUS_TICKS`) into 100% pure zero-cycle `src/core/puzzles-flute.ts` (`< 160` lines, routed into `core-engine`, zero imports from `./puzzles`, re-exported `===` from `src/core/puzzles.ts` `449 -> < 320` lines) and extracting Pixi-free Beach Ball Sandbox physics & Pebble Skipping simulation (`BEACH_BALL_*`, `BeachBallState`, `createBeachBallState`, `stepBeachBall`, `PEBBLE_SKIP_*`, `PebbleSkip*`, `findPebbleSkipSpot`, `createPebbleSkip`, `stepPebbleSkip`, `isOverworldActionOpen`) into zero-cycle `src/render/micro-delights-beach.ts` (`< 235` lines, routed into `render-engine`, zero Pixi imports, zero imports from `./micro-delights`, re-exported `===` from `src/render/micro-delights.ts` `448 -> < 245` lines) with zero behavioral, visual, audio, or replay-hash changes,
   and Milestone 410 / Track E19DN adding Cast Yearbook (22 characters, `src/ui/journal-cast.ts` `<= 320 < 360` lines) and Strategy Bestiary (36 critters, `src/ui/journal-bestiary.ts` `< 360` lines) unmodified `Home`/`End` first/last roster jump parity (`jumpEntry("first" | "last")` focusing and scrolling `[data-cast-id]` / `[data-bestiary-id]` into view, falling back cleanly to `applyModalScrollKey([detail, roster], key)` when already at the edge or on a 1-item filtered list) and `!event.repeat` repeat-safe `Enter`/`Space` active button click parity inside `card`, alongside a pure zero-cycle headroom split — extracting Pixi-free Snack / Specialty Treat / Favorite-Treat battle theater choreography (`SnackTheaterKind`, `classifySnackTheater`, `applySnackTheater`, plus shared `RAINBOW_HEARTS`, `SPARKLE_TINTS`, `clamp01`, `emitVfx`, and `radialBurst`) into zero-cycle `src/render/battle-theater-snack.ts` (`< 195` lines, routed into `render-engine`, zero Pixi imports, zero imports from `./battle-theater`, re-exported `===` from `src/render/battle-theater.ts` `448 -> < 290` lines) with zero core, visual, audio, or replay-hash changes,
+  and Milestone 414 / Track E19DP adding Backpack Charm Pins unmodified non-repeating 1-key smart loadout preset hotkeys (`L` -> `"lucky"`, `S` -> `"sparkle"`, `C` -> `"cozy"` beside `!event.repeat`-guarded `U` Unpin All in `src/ui/journal-badges.ts` `<= 360` lines), upgrading Ranger Fern's Valley Sky Almanac (`src/ui/journal-weather.ts` `< 190` lines) to true 2D `3×2` desktop / `2×3` phone grid navigation via shared `stepGridCardIndex` and repeat-safe `modalDigitIndex` (unifying 11-of-11 Journal 2D card-grid modals onto `stepGridCardIndex`), alongside two zero-cycle headroom splits — extracting Inventor Workbench shell/header/toolbar chrome and pure tab/feedback/signature helpers (`WORKBENCH_TABS`, `WORKBENCH_TAB_SPECS`, `stepWorkbenchTab`, `workbenchFeedbackEffect`, `workbenchHapticKind`, `workbenchRenderSignature`, `buildWorkbenchShell`, `buildWorkbenchHeader`, `buildWorkbenchToolbar`) into `src/ui/workbench-chrome.ts` (`< 140` lines, routed into `ui-overlays`, zero imports from `./workbench`, re-exported `===` from `src/ui/workbench.ts` `450 -> < 345` lines) and extracting the QA Console Cheats tab builder (`TOOL_BUTTONS`, `SUPPLY_SLIDERS`, `ACTION_BUTTONS`, `buildCheatsTab`) into dev-only `src/dev/qa-cheats-tab.ts` (zero imports from `./qa`, alongside existing `src/dev/qa-console-ui.ts` `218 < 220` lines, re-exported `===` from `src/dev/qa.ts` `446 -> < 230` lines with zero production leaks) — with zero core, visual, audio, or replay-hash changes,
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -8239,12 +8240,13 @@ trunks keep its two exits.
   `weatherBattleForecastNote(mode)` in Milestone 322, and live **Party Play**
   companion sky-play forecast via exported `weatherCompanionPlayNote(mode)` in
   Milestone 409 explaining Maddie, Sue & Jordan's outdoor reactions across all
-  6 sky modes), full 2D keyboard
-  navigation across `.journal-weather-grid` while open (`ArrowRight`/`ArrowDown`
-  forward with wrap, `ArrowLeft`/`ArrowUp` backward with wrap, `Home`/`End`
-  first/last), instant sky-mode cycling & direct jumps via unmodified `[`/`]`
-  (`BracketLeft`/`BracketRight`), `Digit1`–`6` (`"1"`–`"6"` across all 6
-  `COZY_WEATHER_MODES`), and Steam Deck / Gamepad `LB`/`RB` via exported
+  6 sky modes), full true 2D `3×2` desktop / `2×3` phone keyboard
+  navigation across `.journal-weather-grid` while open via shared
+  `stepGridCardIndex(idx, modeButtons.length, key, cols)` (`ArrowLeft`/`ArrowRight`
+  by `±1`, `ArrowUp`/`ArrowDown` by `±cols`, `Home`/`End` first/last; Milestone 414 /
+  Track E19DP, unifying 11-of-11 Journal 2D card-grid modals), instant sky-mode cycling &
+  repeat-safe direct jumps via unmodified `[`/`]` (`BracketLeft`/`BracketRight`),
+  `Digit1`–`6` via `modalDigitIndex`, and Steam Deck / Gamepad `LB`/`RB` via exported
   `stepTab(delta)` (focusing the newly active mode button and routing through
   `journal-field-note.ts` without flipping Journal pages; Milestone 326 / Track
   E19BO), tactile selection foley via `onWeatherSelect` (`"tool-sparkle"`
@@ -9544,8 +9546,9 @@ trunks keep its two exits.
       active matches via `aria-pressed="true"`, and disabling cleanly when no
       matching pins are owned) plus one-click **`Unpin All`**
       (`data-pins-clear="true"`, disabled at 0 equipped pins with automatic focus
-      preservation, also triggered via unmodified keyboard `U` inside
-      `src/ui/journal-badges.ts`, Milestone 371 / Track E19CP), all enforcing `>= 44 px` touch targets under
+      preservation, also triggered via unmodified keyboard `U` with `!event.repeat`
+      guard beside 1-key `L` (`Luck`) / `S` (`Sparkle`) / `C` (`Cozy`) preset hotkeys inside
+      `src/ui/journal-badges.ts`, Milestones 371 / Track E19CP & 414 / Track E19DP), all enforcing `>= 44 px` touch targets under
       `:root[data-touch="on"]`, `@media (hover: hover) and (pointer: fine)`
       zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion parity,
       and `-webkit-touch-callout: none`.

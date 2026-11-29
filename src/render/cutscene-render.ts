@@ -24,7 +24,9 @@ import {
   type CutsceneRenderInfo,
   type CutsceneUpdateParams,
 } from "./cutscene-math";
-import { composePose, NEUTRAL_POSE, walkPose, type MotionPose } from "./motion";
+import {
+  composePose, NEUTRAL_POSE, resolveCharacterWalkCycleUnits, walkPose, type MotionPose,
+} from "./motion";
 import { isAdultNpc } from "./npc-life";
 import { computeNpcShadow } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
@@ -196,7 +198,8 @@ export class CutsceneRenderController {
       if (sheet === undefined) {
         entry.sprite.visible = false; entry.shadow.visible = false; continue;
       }
-      const baseFrame = resolveTempActorFrame(sheet.data.animations, actor);
+      const walkCycleUnits = resolveCharacterWalkCycleUnits(this.world, actor.sprite);
+      const baseFrame = resolveTempActorFrame(sheet.data.animations, actor, walkCycleUnits);
       let mirror = baseFrame.mirror;
       let texture =
         baseFrame.frameName === undefined ? undefined : sheet.textures[baseFrame.frameName];
@@ -219,8 +222,9 @@ export class CutsceneRenderController {
       const pos: Point = prev !== undefined && alpha < 1
         ? interpolatePoint(prev, actor, alpha)
         : { x: actor.x, y: actor.y };
-      let pose: MotionPose =
-        actor.moving && livingMotion ? walkPose(actor.distance, 72, true) : NEUTRAL_POSE;
+      let pose: MotionPose = actor.moving && livingMotion
+        ? walkPose(actor.distance, walkCycleUnits, true)
+        : NEUTRAL_POSE;
       if (actor.pose !== undefined) {
         pose = composePose(
           pose,

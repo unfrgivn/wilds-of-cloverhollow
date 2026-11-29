@@ -1,4 +1,13 @@
-import type { Direction, NpcAttention, NpcPersonality } from "../core";
+import type { Direction, NpcAttention, NpcPersonality, World } from "../core";
+
+export const DEFAULT_WALK_CYCLE_UNITS = 126;
+
+export function resolveCharacterWalkCycleUnits(
+  world: Pick<World, "party" | "tunables">,
+  characterId: string,
+): number {
+  return world.party[characterId]?.walkCycleUnits ?? world.tunables.walkCycleUnits;
+}
 
 export type MotionPose = {
   offsetX: number;

@@ -39,7 +39,7 @@
             "x": 870,
             "y": 665
           },
-          "speed": 4.2,
+          "speed": 3,
           "facing": "right"
         },
         {
@@ -60,7 +60,7 @@
             "x": 1020,
             "y": 742
           },
-          "speed": 4.5,
+          "speed": 3.6,
           "facing": "right"
         },
         {
@@ -70,7 +70,7 @@
             "x": 1082,
             "y": 762
           },
-          "speed": 4.5,
+          "speed": 3.6,
           "facing": "right"
         },
         {
@@ -80,7 +80,7 @@
             "x": 965,
             "y": 818
           },
-          "speed": 4.5,
+          "speed": 3.6,
           "facing": "right"
         },
         {
@@ -90,7 +90,7 @@
             "x": 925,
             "y": 725
           },
-          "speed": 4.5,
+          "speed": 3.6,
           "facing": "right"
         }
       ]

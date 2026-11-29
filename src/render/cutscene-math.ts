@@ -108,7 +108,7 @@ export function computeCutscenePoseTransform(
     return { ...NEUTRAL_POSE };
   }
   if (pose === "hop") {
-    const bounce = Math.abs(Math.sin(elapsed * 0.32));
+    const bounce = Math.abs(Math.sin(elapsed * 0.145));
     return {
       offsetX: 0,
       offsetY: -bounce * 16,
@@ -118,7 +118,7 @@ export function computeCutscenePoseTransform(
     };
   }
   if (pose === "cheer") {
-    const wave = Math.sin(elapsed * 0.28);
+    const wave = Math.sin(elapsed * 0.145);
     const bounce = Math.abs(wave);
     return {
       offsetX: 0,
@@ -139,7 +139,7 @@ export function computeCutscenePoseTransform(
     };
   }
   if (pose === "toss") {
-    const flick = Math.sin(elapsed * 0.35);
+    const flick = Math.sin(elapsed * 0.17);
     return {
       offsetX: flick * 4,
       offsetY: -Math.abs(flick) * 5,
@@ -149,7 +149,7 @@ export function computeCutscenePoseTransform(
     };
   }
   if (pose === "taunt") {
-    const sway = Math.sin(elapsed * 0.26);
+    const sway = Math.sin(elapsed * 0.145);
     return {
       offsetX: 0,
       offsetY: -Math.abs(sway) * 4,
@@ -159,7 +159,7 @@ export function computeCutscenePoseTransform(
     };
   }
   if (pose === "wave") {
-    const sway = Math.sin(elapsed * 0.25);
+    const sway = Math.sin(elapsed * 0.145);
     return {
       offsetX: 0,
       offsetY: -Math.abs(sway) * 3,
@@ -360,6 +360,7 @@ export function cutsceneAreaAtlases(
 export function resolveTempActorFrame(
   animations: Readonly<Record<string, readonly string[]>> | undefined,
   actor: CutsceneTempActor,
+  walkCycleUnits = 126,
 ): { frameName: string | undefined; mirror: boolean } {
   if (actor.moving && animations !== undefined) {
     const wanted = `walk_${actor.facing}`;
@@ -375,7 +376,8 @@ export function resolveTempActorFrame(
     if (anim !== undefined) {
       const names = animations[anim] ?? [];
       if (names.length > 0) {
-        const index = Math.floor(actor.distance / (72 / names.length)) % names.length;
+        const stride = walkCycleUnits > 0 ? walkCycleUnits : 126;
+        const index = Math.floor((actor.distance / stride) * names.length) % names.length;
         return { frameName: names[index] ?? names[0], mirror };
       }
     }

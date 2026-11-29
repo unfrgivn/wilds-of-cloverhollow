@@ -12,7 +12,9 @@ import { computeCutscenePoseTransform } from "./cutscene-render";
 import {
   applyShadow, renderCalmedCritterNpc, spriteFigures, type EntityLayerContainers,
 } from "./entity-critters";
-import { composePose, NEUTRAL_POSE, npcLivingPose, walkPose } from "./motion";
+import {
+  composePose, NEUTRAL_POSE, npcLivingPose, resolveCharacterWalkCycleUnits, walkPose,
+} from "./motion";
 import { isAdultNpc, type NpcLifeController } from "./npc-life";
 import { computeNpcPose, computeNpcShadow, resolveNpcWalkOrIdleFrame } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
@@ -180,12 +182,11 @@ export class EntityNpcLayer {
       const poseTexture = hasPose
         ? resolveCharacterTexture(npc.id, npcPose.animation, npcPose.frame)
         : undefined;
-      const fallback = poseTexture !== undefined
-        ? null
-        : resolveNpcWalkOrIdleFrame(
-            sheet.data.animations, facing, character.idleTicks, state.tick,
-            csOverride !== undefined && isMoving, liveDistance,
-          );
+      const walkCycleUnits = resolveCharacterWalkCycleUnits(this.world, npc.id);
+      const fallback = poseTexture !== undefined ? null : resolveNpcWalkOrIdleFrame(
+        sheet.data.animations, facing, character.idleTicks, state.tick,
+        csOverride !== undefined && isMoving, liveDistance, walkCycleUnits,
+      );
       const mirror = poseTexture !== undefined && npcPose !== null
         ? npcPose.mirror : (fallback?.mirror ?? false);
       const name = poseTexture !== undefined && npcPose !== null
@@ -205,7 +206,7 @@ export class EntityNpcLayer {
         : npc.id.startsWith("fairy-")
           ? computeNpcPose(npc.id, npcIndex, state.tick, livingMotion)
           : isMoving
-            ? walkPose(liveDistance, 72, true)
+            ? walkPose(liveDistance, walkCycleUnits, true)
             : attnPose !== null && (entry?.attention !== "idle" || areaTicks >= 48)
               ? attnPose
               : computeNpcPose(npc.id, npcIndex, state.tick, livingMotion);

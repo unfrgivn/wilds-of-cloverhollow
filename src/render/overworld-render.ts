@@ -21,6 +21,7 @@ import type { RestSpot } from "./companions";
 import {
   companionIdlePose,
   composePose,
+  DEFAULT_WALK_CYCLE_UNITS,
   fairyHover,
   idleBreathing,
   NEUTRAL_POSE,
@@ -419,6 +420,7 @@ export function resolveNpcWalkOrIdleFrame(
   tick: number,
   cutsceneMoving: boolean,
   liveDistance: number,
+  walkCycleUnits = DEFAULT_WALK_CYCLE_UNITS,
 ): { mirror: boolean; frameName: string | undefined } {
   if (cutsceneMoving) {
     const wantedWalk = `walk_${facing}`;
@@ -428,7 +430,8 @@ export function resolveNpcWalkOrIdleFrame(
       : animations?.[wantedWalk] !== undefined ? wantedWalk : undefined;
     const walkFrames = walkAnim === undefined ? undefined : animations?.[walkAnim];
     if (walkFrames !== undefined && walkFrames.length > 0) {
-      const idx = Math.floor(liveDistance / (72 / walkFrames.length)) % walkFrames.length;
+      const stride = walkCycleUnits > 0 ? walkCycleUnits : DEFAULT_WALK_CYCLE_UNITS;
+      const idx = Math.floor((liveDistance / stride) * walkFrames.length) % walkFrames.length;
       return { mirror: walkMirror, frameName: walkFrames[idx] ?? walkFrames[0] };
     }
   }

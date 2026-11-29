@@ -161,7 +161,7 @@ test.describe("4-Act story-flow pacing gates (real keys)", () => {
   );
 
   test(
-    "in Act 1 after Ms. Rowan alone, East Road hints Chef Mateo until bay_road_open",
+    "in Act 1 after Ms. Rowan alone, East Road hints School Basement until bay_road_open",
     { tag: "@smoke" },
     async ({ page }) => {
       const errors: string[] = [];
@@ -176,16 +176,16 @@ test.describe("4-Act story-flow pacing gates (real keys)", () => {
       const lockedState = await readState(page);
       expect(lockedState.area).toBe("plaza");
       expect(lockedState.dialogue?.knot).toBe("bay_road_closed");
-      // Advance past opening line to read Chef Mateo / Clover Hills hint.
+      // Advance past opening line to read School Basement / Caretaker Bramble hint.
       await page.keyboard.press("z");
       await step(page, 2);
       await page.keyboard.press("z");
       await step(page, 2);
       const hintLine = (await readState(page)).dialogue?.text ?? "";
-      expect(hintLine).toContain("Chef Mateo");
+      expect(hintLine).toContain("Caretaker Bramble");
       await dismissDialogue(page);
 
-      // Step out of trigger, unlock bay_road_open (both Ms. Rowan + Chef Mateo calm), enter Lane.
+      // Step out of trigger, unlock bay_road_open (all 4 late-Act-1 bosses calm), enter Lane.
       await walk(page, "x", 1560);
       await patchInkVars(page, { bay_road_open: true });
       await walkUntilDialogueOrTransition(page, "ArrowRight", 80);
@@ -195,7 +195,7 @@ test.describe("4-Act story-flow pacing gates (real keys)", () => {
   );
 
   test(
-    "in Act 3 Misty Path, stepping stones stay blocked before Starey Owl & Clubhouse Fix-Up",
+    "in Act 3 Misty Path, stepping stones stay blocked before Fix-Up & Ancient Hollow",
     { tag: "@smoke" },
     async ({ page }) => {
       const errors: string[] = [];
@@ -207,12 +207,13 @@ test.describe("4-Act story-flow pacing gates (real keys)", () => {
       await patchInkVars(page, {
         has_lantern: true,
         clubhouse_claimed: true,
-        fridge_fixed: false,
-        garden_planted: false,
+        fridge_fixed: true,
+        garden_planted: true,
+        hollow_crest_awakened: false,
         found_mist_way: false,
       });
 
-      // Turn lantern on with L and walk right toward the mist band — stays blocked before fix-up.
+      // Turn lantern on with L and walk right toward the mist band — blocked before Hollow Crest!
       await walk(page, "x", 340);
       await walk(page, "y", 575);
       await page.keyboard.press("l");
@@ -224,13 +225,48 @@ test.describe("4-Act story-flow pacing gates (real keys)", () => {
       expect(blocked.area).toBe("mist");
       expect(blocked.player.x).toBeLessThan(390);
 
-      // Complete Clubhouse Fix-Up (moon-owl already calm in mist fixture), then walk right across!
-      await patchInkVars(page, { fridge_fixed: true, garden_planted: true });
+      // Awaken Ancient Hollow Heartwood Crest, then walk right across the lit stepping stones!
+      await patchInkVars(page, { hollow_crest_awakened: true });
       await page.keyboard.down("ArrowRight");
       await step(page, 45);
       await page.keyboard.up("ArrowRight");
       const crossed = await readState(page);
       expect(crossed.player.x).toBeGreaterThan(420);
+      expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "in Act 4 Misty Path, direct Forest path requires Dreamweaver Stag while Root Arch opens",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "mist");
+      await patchInkVars(page, {
+        found_mist_way: true,
+        rope_bridge: true,
+        seal_open: true,
+        starlight_nexus_cleared: false,
+      });
+
+      // Walk east along y=575 across the cleared mist & rope bridge to the sealed forest gate.
+      await walk(page, "y", 575);
+      await walk(page, "x", 1280);
+      await walkUntilDialogueOrTransition(page, "ArrowRight", 80);
+      const canopyBlocked = await readState(page);
+      expect(canopyBlocked.area).toBe("mist");
+      expect(canopyBlocked.dialogue?.knot).toBe("mist_forest_canopy_gate");
+      await dismissDialogue(page);
+
+      // Southeast Root Labyrinth archway is open on seal_open and leads into root-entry!
+      await walk(page, "x", 1260);
+      await walk(page, "y", 775);
+      await walkUntilDialogueOrTransition(page, "ArrowRight", 120);
+      expect((await readState(page)).area).toBe("root-entry");
       expect(errors).toEqual([]);
     },
   );

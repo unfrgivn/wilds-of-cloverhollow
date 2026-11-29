@@ -55,6 +55,7 @@
 {heard_wish and not calmed("hooded-kid"): The kid in the purple hood is waiting under the Ancient Tree. Their wish made all this fizz! # speaker: Fae}
 {milo_revealed and calmed("hooded-kid"): The kid in the purple hood was MILO! He wished to be the best at everything, and the fizz got out of hand. # speaker: Fae}
 {heard_wish: The fairies told me the Ancient Tree dreams the whole land, and a wish made the Mystic Pond fizz purple. # speaker: Fae}
+{starlight_nexus_cleared: We crossed the Root Labyrinth and Enchanted Canopy and calmed the Dreamweaver Stag at the Heartwood Sanctuary Gate! # speaker: Fae}
 {seal_open: The bell-flower seal opened, and a warm forest glow shone beyond the stones. # speaker: Fae}
 {rope_bridge: I pulled the old rope bridge across the misty gully with my lasso. # speaker: Fae}
 {found_mist_way: Bluebells lit stepping stones through the mist, one hop at a time! # speaker: Fae}
@@ -67,6 +68,9 @@
 {sunberry_harvests > 0: Our clubhouse garden bloomed with magical Golden Sunberries! They restore energy and calm critters with meadow light. # speaker: Fae}
 {fridge_baskets > 0: There are cold strawberries in the clubhouse fridge: snacks for the road! # speaker: Fae}
 {garden_ripe: The strawberries on the clubhouse deck are ripe! # speaker: Fae}
+{garden_planted and not garden_ripe: Jordan planted strawberries on the clubhouse deck. Every critter I calm helps them grow. # speaker: Fae}
+{fridge_fixed: Sue fixed the clubhouse's old fridge. It's cold and humming! # speaker: Fae}
+{hollow_crest_awakened: We awakened the Heartwood Crest in The Ancient Hollow west of Whispering Woods! # speaker: Fae}
 {calmed("moon-owl"): I calmed the Starry Owl in Whispering Woods with a quiet game of peekaboo! Its Moon Feather sparkles in our chest. # speaker: Fae}
 {moon_owl_out and not calmed("moon-owl"): A huge Starey Owl swooped down in the southeast Whispering Woods clearing! Hold still whenever it watches. # speaker: Fae}
 {calmed("lodge-keeper"): I calmed Mrs. Flurry, the lodge keeper at Pinecone Pass. Her lodge is open, and the fire's lit! # speaker: Fae}
@@ -74,13 +78,19 @@
 {cavern_spring_seen and not cavern_spring_found: Something glints deep in Crystal Cavern's turquoise spring, too deep to reach. # speaker: Fae}
 {cavern_chime_rung: I lassoed the golden star chime in Crystal Cavern and caught a shimmering star crystal! # speaker: Fae}
 {cavern_chime_seen and not cavern_chime_rung: A golden star chime hangs high in Crystal Cavern's northeast arch, too high to reach. # speaker: Fae}
+{found_old_trail: The hooded kid's glowing trail goes west through the pines, toward the Whispering Woods. # speaker: Fae}
+{calmed("quartz-guardian"): I calmed the Quartz Guardian Stag deep inside Crystal Cavern's Geode Heart Chamber! # speaker: Fae}
 {cavern_bridge_lit: Reading the glowing fairy mural in Crystal Cavern lit three crystal stepping stones across the stream! # speaker: Fae}
 {calmed("taco-chef"): I calmed Chef Mateo in Clover Hills by talking about Cloverhollow's taco favorites! He sells crispy taco snacks for 4 coins. # speaker: Fae}
 {taco_chef_out and not calmed("taco-chef"): Chef Mateo is fizzy in Clover Hills, waving his wooden spoon over a spicy taco cloud! # speaker: Fae}
+{calmed("mill-keeper"): I calmed Millkeeper Bram in Old Cloverhollow Mill's Bell Loft and got the waterwheel turning smoothly again! # speaker: Fae}
+{calmed("custodian"): I calmed Caretaker Bramble in the School Basement and settled the soapy cellar! # speaker: Fae}
 {calmed("art-teacher"): I calmed Ms. Rowan, the art teacher. Her room is open, and every purple marker is missing! # speaker: Fae}
 {art_teacher_out and not calmed("art-teacher"): Ms. Rowan is fizzy in the east hall, swishing wild purple paint. # speaker: Fae}
 {keeper_back and not calmed("lodge-keeper"): The lodge keeper at Pinecone Pass is fizzy, and flinging snowballs from her porch! # speaker: Fae}
+{calmed("glass-sculptor"): I calmed Sculptor Marina in the Sunken Sea-Glass Grotto beneath Starlight Island! # speaker: Fae}
 {island_shells_solved: I played the four giant pastel seashells in harmony by Starlight Island's tide pool and uncovered a Tide-Pool Pearl Cache! # speaker: Fae}
+{calmed("harbor-master"): I calmed Captain Anchor in Whispering Kelp Cove! # speaker: Fae}
 {calmed("lifeguard"): I calmed Ms. Coral, the lifeguard at Bubblegum Bay. She shared her watermelon! # speaker: Fae}
 {lifeguard_back and not calmed("lifeguard"): The lifeguard at Bubblegum Bay is fizzy, and blowing her whistle at everyone! # speaker: Fae}
 {has_nuggets: I've got a box of dino nuggets. To the clubhouse microwave! # speaker: Fae}
@@ -123,11 +133,8 @@
 {calmed("arcade-keeper") and not calmed("principal"): Ms. Maple wants me to check on Principal Mr. Bell's fizzing megaphone by the lockers before story time! # speaker: Fae}
 {calmed("arcade-keeper"): Mr. Pip, the arcade keeper, drank a fizzy soda from the kid in the purple hood. The spell works on people too! # speaker: Fae}
 {calmed("arcade-keeper"): The hooded kid scribbled out their initials on the Star Racer high score. Someone from school again... # speaker: Fae}
-{clubhouse_claimed and calmed("moon-owl") and fridge_fixed and garden_planted and not found_mist_way: With Starey Owl calm, our clubhouse humming, and all three tools together, we're ready to cross the Misty Path behind the school playing field! # speaker: Fae}
-{garden_planted and not garden_ripe: Jordan planted strawberries on the clubhouse deck. Every critter I calm helps them grow. # speaker: Fae}
-{fridge_fixed: Sue fixed the clubhouse's old fridge. It's cold and humming! # speaker: Fae}
+{clubhouse_claimed and calmed("moon-owl") and fridge_fixed and garden_planted and hollow_crest_awakened and not found_mist_way: With Starey Owl calm, the Heartwood Crest awakened, our clubhouse humming, and all three tools together, we're ready to cross the Misty Path behind the school playing field! # speaker: Fae}
 {clubhouse_claimed and not (fridge_fixed and garden_planted): The Whispering Woods clubhouse is ours. Sue will fix a fridge, and Jordan will grow a garden. # speaker: Fae}
-{found_old_trail: The hooded kid's glowing trail goes west through the pines, toward the Whispering Woods. # speaker: Fae}
 {calmed("gull"): The grumpy gull at the lookout was fizzy too. That hooded kid gets around! # speaker: Fae}
 {has_lantern: Jordan gave me his blacklight lantern. The kid in the purple hood took a secret trail you can only see in its light! # speaker: Fae}
 {jordan_joined: Jordan is on my team now! He's hiked every trail on the mountain. # speaker: Fae}
@@ -136,8 +143,10 @@
 {bay_trail_open and not (visited_pass or rode_bus): Bubblegum Bay is all calm! The Cliffside Trail climbs south into the mountains toward Pinecone Pass. # speaker: Fae}
 {calmed("bluebird"): A calm bluebird says the kid in the purple hood zipped off toward the mountains. # speaker: Fae}
 {sue_joined: Sue is on my team now! She knows every good fishing spot. # speaker: Fae}
-{bay_road_open and not sue_joined: Ms. Rowan and Chef Mateo saw the kid in the purple hood zip down the east road past the plaza, through Sunberry Lane, Willowbrook Crossing, and Salt-Marsh Boardwalk toward Bubblegum Bay! # speaker: Fae}
-{art_open and not calmed("taco-chef"): Ms. Rowan spotted purple spice fizz drifting over Clover Hills past Meadow Park! I should check on Chef Mateo before heading down the east road. # speaker: Fae}
+{bay_road_open and not sue_joined: With Ms. Rowan, Caretaker Bramble, Millkeeper Bram, and Chef Mateo all calm, the east road past the plaza is open toward Bubblegum Bay! # speaker: Fae}
+{art_open and not bay_road_open and not calmed("custodian"): Soapy purple bubbles are still fizzing down in the School Basement off the east hall! Let's check on Caretaker Bramble before heading east. # speaker: Fae}
+{art_open and not bay_road_open and not calmed("mill-keeper"): Purple foam jammed the waterwheel at Old Cloverhollow Mill past the playing field! Let's help Millkeeper Bram before heading east. # speaker: Fae}
+{art_open and not bay_road_open and not calmed("taco-chef"): Ms. Rowan spotted purple spice fizz drifting over Clover Hills past Meadow Park! I should check on Chef Mateo before heading down the east road. # speaker: Fae}
 {club_open and not calmed("arcade-keeper"): A note tucked inside the tree house's purple hood says "NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!" The arcade is right in the plaza. # speaker: Fae}
 {club_open: The purple hood in the tree house has a Cloverhollow School name tag. Whose is it? # speaker: Fae}
 {knows_password and not club_open: The hooded kid's club password is "Fizzlesticks". A club... like the tree house in the park? # speaker: Fae}
@@ -160,10 +169,10 @@
 {calmed("gull"):
     ~ gull_calmed = true
 }
-{calmed("art-teacher") and calmed("taco-chef"):
+{calmed("art-teacher") and calmed("taco-chef") and calmed("custodian") and calmed("mill-keeper"):
     ~ bay_road_open = true
 }
-{sue_joined and calmed("bluebird") and calmed("lifeguard") and treasure_found and island_shells_solved:
+{sue_joined and calmed("bluebird") and calmed("lifeguard") and treasure_found and calmed("harbor-master") and island_shells_solved and calmed("glass-sculptor"):
     ~ bay_trail_open = true
 }
 {calmed("hooded-kid"):

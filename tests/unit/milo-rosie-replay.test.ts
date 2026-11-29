@@ -29,10 +29,10 @@ function replay(path: string): State {
 describe("the Milo's Sketch Loft & Rosie's Flower Cottage recording", () => {
   it("visits both Meadow Park neighborhood homes with Rosie talk and blacklight secrets", () => {
     const state = replay("tests/sim/scripts/new-game/milo-rosie.json");
-    expect(state.tick).toBe(23486);
+    expect(state.tick).toBe(32650);
     expect(state.area).toBe("park");
-    expect(state.coins).toBe(355);
-    expect(state.snacks).toBe(5);
+    expect(state.coins).toBe(716);
+    expect(state.snacks).toBe(13);
     expect(state.lantern).toBe(false);
     expect(world.storyVariable(state.ink, "milo_loft_visited")).toBe(true);
     expect(world.storyVariable(state.ink, "milo_desk_checked")).toBe(true);

@@ -23,6 +23,27 @@ for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path))
 // First finish Bubblegum Bay's story beats (Ms. Coral + Starlight Island shells)
 // so bay_trail_open unlocks Cliffside Trail, then calm Lookout Gull on the trail
 // so gull_calmed opens Pinecone Pass.
+const spawnOf = (area: string, name: string): { x: number; y: number } => {
+  const spawn = world.areas[area]?.spawns[name];
+  if (spawn === undefined) throw new Error(`no ${area}.${name} spawn`);
+  return spawn;
+};
+const door = (area: string, spawn: string, to: string): void => {
+  play.navigate(spawnOf(area, spawn), 8);
+  play.through(to);
+};
+const shooNear = (radius = 1600): void => {
+  for (let i = 0; i < 6; i += 1) {
+    const p = play.state().player;
+    const foe = play.state().wild.find(
+      (c) =>
+        c.mood === "chaos" && c.cooldownTicks === 0 && Math.hypot(c.x - p.x, c.y - p.y) < radius,
+    );
+    if (foe === undefined) break;
+    play.meet(foe.kind);
+    play.battle(["run"]);
+  }
+};
 const waitFade = (): void => {
   for (let count = 0; count < 90 && play.state().transition !== null; count += 1) play.idle(1);
   if (play.state().transition !== null) throw new Error("transition never finished");
@@ -38,6 +59,15 @@ play.approach("dock-end");
 play.talk("dock-end", [0]);
 play.approach("palms");
 play.talk("palms", [0]);
+door("bay", "kelp-cove", "kelp-cove");
+shooNear();
+play.meet("harbor-master");
+play.battle(["cast", "soothe"]);
+play.approach("critter:harbor-master");
+play.talk("critter:harbor-master");
+shooNear();
+door("kelp-cove", "bay", "bay");
+shooNear();
 play.navigate({ x: 1350, y: 690 }, 10);
 play.face("up");
 play.talk("bay-boats", [1]);
@@ -45,6 +75,49 @@ waitFade();
 play.navigate({ x: 545, y: 520 }, 8);
 play.face("up");
 play.talk("island-shells", [0]);
+play.navigate({ x: 255, y: 485 }, 10);
+play.leave({ x: 0, y: -1 }, "grotto-entry");
+play.navigate({ x: 430, y: 720 }, 8);
+play.face("up");
+play.press();
+play.navigate({ x: 430, y: 805 }, 8);
+play.face("up");
+play.press();
+play.navigate({ x: 1085, y: 750 }, 8);
+play.face("down");
+play.press();
+play.navigate({ x: 1175, y: 750 }, 8);
+play.face("down");
+play.press();
+play.idle(25);
+play.navigate({ x: 752, y: 600 }, 10);
+play.through("grotto-vault");
+play.navigate({ x: 295, y: 760 }, 4);
+play.navigate({ x: 295, y: 690 }, 2);
+play.hold({ x: 1, y: 0 }, 15);
+play.idle(60);
+play.navigate({ x: 350, y: 800 }, 6);
+play.navigate({ x: 1065, y: 855 }, 3);
+play.hold({ x: 0, y: -1 }, 50);
+play.navigate({ x: 1065, y: 855 }, 6);
+play.navigate({ x: 1280, y: 855 }, 6);
+play.navigate({ x: 1280, y: 815 }, 2);
+play.hold({ x: -1, y: 0 }, 15);
+play.idle(60);
+play.navigate({ x: 1200, y: 750 }, 6);
+play.navigate({ x: 750, y: 750 }, 6);
+play.navigate({ x: 750, y: 695 }, 6);
+play.face("up");
+play.playBell(["up", "right", "down", "left"]);
+play.navigate({ x: 750, y: 525 }, 10);
+play.through("grotto-heart");
+play.meet("glass-sculptor");
+play.battle(["cast", "soothe"]);
+play.approach("critter:glass-sculptor");
+play.talk("critter:glass-sculptor");
+door("grotto-heart", "grotto-vault", "grotto-vault");
+door("grotto-vault", "grotto-entry", "grotto-entry");
+door("grotto-entry", "island", "island");
 play.navigate({ x: 405, y: 810 }, 8);
 play.face("left");
 play.talk("island-boat", [0]);

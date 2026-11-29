@@ -414,8 +414,8 @@
         "spawn": "mist"
       },
       "requires": {
-        "variable": "seal_open",
-        "knot": "mist_seal"
+        "variable": "starlight_nexus_cleared",
+        "knot": "mist_forest_canopy_gate"
       }
     },
     {

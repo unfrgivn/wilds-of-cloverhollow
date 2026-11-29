@@ -149,11 +149,28 @@ const swatchTicketSinks = CLUBHOUSE_SWATCH_IDS.reduce(
 );
 const pedestal = plushPedestalPrice(content.world);
 const basketCoinSinks = content.world.treatBaskets.reduce((sum, item) => sum + item.price, 0);
+const workbenchUpgradeCoinSinks = content.world.garden.upgrades.reduce(
+  (sum, item) => sum + item.coins,
+  0,
+);
+const badgeShopCoinSinks = content.world.badges.badges.reduce(
+  (sum, item) => sum + (item.unlock.kind === "shop" ? item.unlock.price : 0),
+  0,
+);
+const gardenCoinSinks =
+  content.world.garden.seeds.reduce((sum, item) => sum + item.price * 4, 0) +
+  content.world.garden.snacks.reduce((sum, item) => sum + item.coins * 4, 0);
 const counterTicketSinks = content.world.arcade.counter.prizes.reduce(
   (sum, item) => sum + item.price,
   0,
 );
-const totalCoinSinks = swatchCoinSinks + pedestal.coins + basketCoinSinks;
+const totalCoinSinks =
+  swatchCoinSinks +
+  pedestal.coins +
+  basketCoinSinks +
+  workbenchUpgradeCoinSinks +
+  badgeShopCoinSinks +
+  gardenCoinSinks;
 const totalTicketSinks = swatchTicketSinks + pedestal.tickets + counterTicketSinks;
 if (totalCoinSinks < actCoins.festival) {
   throw new Error(

@@ -195,10 +195,14 @@ Somebody inhaled every single berry and left a trail of tiny \{color:lavender\}p
 === bay_road_closed ===
 The east road goes to Bubblegum Bay! # speaker: Fae
 {
+- (art_open or calmed("art-teacher")) and not calmed("custodian"):
+    Soapy purple bubbles are still fizzing down in the School Basement off the east hall! Let's help Caretaker Bramble before heading down the east road. # speaker: Fae # expr: determined
+- (art_open or calmed("art-teacher")) and not calmed("mill-keeper"):
+    Purple foam is still jamming the waterwheel at Old Cloverhollow Mill past the school playing field! Let's calm Millkeeper Bram before heading down the east road. # speaker: Fae # expr: determined
 - (art_open or calmed("art-teacher")) and not calmed("taco-chef"):
     Purple spice fizz is still drifting over Clover Hills past Meadow Park! Let's check on Chef Mateo in Clover Hills before heading down the east road. # speaker: Fae # expr: determined
-- stash_found:
-    Before heading out of town, I should check that locked art room down the school's east hall! # speaker: Fae # expr: determined
+- stash_found and not calmed("art-teacher"):
+    Before heading out of town, I should check that locked art room down the school's east hall and help Ms. Rowan! # speaker: Fae # expr: determined
 - recess:
     Before leaving Cloverhollow, I still need to follow the hooded kid's trail onto the school playing field! # speaker: Fae # expr: determined
 - story_time:

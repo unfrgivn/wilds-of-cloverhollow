@@ -130,9 +130,10 @@ describe("Milestone 337: 4-Act Campaign Chapter Tracker Tab in Valley Chronicle"
         jordan_joined: true,
         has_lantern: true,
         cavern_bridge_lit: true,
+        cavern_deep_cleared: true,
         milo_revealed: false,
       },
-      critters: { "lodge-keeper": "calm" },
+      critters: { "lodge-keeper": "calm", "quartz-guardian": "calm" },
     });
     const midAct3 = evaluateCampaignActs(world, act3State);
     expect(midAct3.currentAct).toBe(3);
@@ -160,16 +161,21 @@ describe("Milestone 337: 4-Act Campaign Chapter Tracker Tab in Valley Chronicle"
         jordan_joined: true,
         has_lantern: true,
         cavern_bridge_lit: true,
+        cavern_deep_cleared: true,
         fridge_fixed: true,
         garden_planted: true,
+        hollow_crest_awakened: true,
         seal_open: true,
+        starlight_nexus_cleared: true,
         milo_revealed: true,
         festival_toast_done: true,
         ...allGems,
       },
       critters: {
         "lodge-keeper": "calm",
+        "quartz-guardian": "calm",
         "moon-owl": "calm",
+        "dream-stag": "calm",
         "hooded-kid": "calm",
       },
     });
@@ -208,10 +214,13 @@ describe("Milestone 337: 4-Act Campaign Chapter Tracker Tab in Valley Chronicle"
         has_lantern: true,
         cavern_bridge_lit: true,
         cavern_spring_found: true,
+        cavern_deep_cleared: true,
         fridge_fixed: true,
         garden_planted: true,
+        hollow_crest_awakened: true,
         found_mist_way: true,
         seal_open: true,
+        starlight_nexus_cleared: true,
         heard_wish: true,
         milo_beat_school: true,
         milo_beat_plaza: true,
@@ -222,7 +231,9 @@ describe("Milestone 337: 4-Act Campaign Chapter Tracker Tab in Valley Chronicle"
       },
       critters: {
         "lodge-keeper": "calm",
+        "quartz-guardian": "calm",
         "moon-owl": "calm",
+        "dream-stag": "calm",
       },
     });
     const campaign = evaluateCampaignActs(world, preRevealState);

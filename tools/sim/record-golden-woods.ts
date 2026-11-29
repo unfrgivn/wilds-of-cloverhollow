@@ -1,10 +1,9 @@
 #!/usr/bin/env bun
-// Records the golden path's woods link (Act 3): the lantern golden run
-// (tests/sim/scripts/new-game/golden-lantern.json, with found_old_trail set
-// and the lantern off), then the lantern on, along the old trail into the
-// Whispering Woods, into the fizzy owl (calmed with Soothe), and the clubhouse
-// with the lantern still on (its wall's invisible ink), which Fae and friends
-// claim (clubhouse_claimed).
+// Records the golden path's woods link (Act 3): chains from golden-lantern.json
+// (found_old_trail set, lantern off), enters Whispering Woods, calms Whispering Owl,
+// claims the secret clubhouse (clubhouse_claimed), summons & calms Starey Owl
+// (moon-owl), enters The Ancient Hollow west of Whispering Woods to awaken the
+// Heartwood Crest (hollow_crest_awakened), and returns to Whispering Woods.
 //
 //   bun tools/sim/record-golden-woods.ts > tests/sim/scripts/new-game/golden-woods.json
 import { readFileSync } from "node:fs";
@@ -34,21 +33,19 @@ play.navigate({ x: 465, y: 600 });
 play.leave({ x: 0, y: 1 }, "woods");
 play.meet("owl");
 play.battle([]);
-for (let i = 0; i < 4; i += 1) {
-  const inWay = play.state().wild.find((c) => c.mood === "chaos" && c.cooldownTicks === 0);
-  if (inWay === undefined) break;
-  play.meet(inWay.kind);
-  play.battle(["run"]);
-}
+const shooWoods = (): void => {
+  for (let i = 0; i < 6; i += 1) {
+    const inWay = play.state().wild.find((c) => c.mood === "chaos" && c.cooldownTicks === 0);
+    if (inWay === undefined) break;
+    play.meet(inWay.kind);
+    play.battle(["run"]);
+  }
+};
+shooWoods();
 play.approach("clubhouse");
 play.talk("clubhouse");
 // Act 3 Whispering Woods Boss: summon & calm Starey Owl (moon-owl) at moon-perch.
-for (let i = 0; i < 4; i += 1) {
-  const inWay = play.state().wild.find((c) => c.mood === "chaos" && c.cooldownTicks === 0);
-  if (inWay === undefined) break;
-  play.meet(inWay.kind);
-  play.battle(["run"]);
-}
+shooWoods();
 play.approach("moon-perch", "down");
 play.talk("moon-perch");
 if (world.storyVariable(play.state().ink, "moon_owl_out") !== true)
@@ -66,10 +63,38 @@ if (nearOwl !== undefined) {
 }
 play.approach("critter:moon-owl", "down");
 play.talk("critter:moon-owl");
+
+// Act 3 Mandatory Dungeon: The Ancient Hollow -> awaken Heartwood Crest (hollow_crest_awakened).
+shooWoods();
+play.navigate({ x: 300, y: 505 }, 8);
+play.leave({ x: 0, y: -1 }, "ancient-hollow");
+if (play.state().area !== "ancient-hollow") throw new Error("didn't enter ancient-hollow");
+if (!play.state().lantern) play.lantern();
+play.navigate({ x: 825, y: 485 }, 8); // hollow-mire-spiral
+play.navigate({ x: 825, y: 650 }, 6);
+play.press(); // Jordan plate
+play.navigate({ x: 650, y: 690 }, 6);
+play.press(); // Sue plate
+play.navigate({ x: 1000, y: 690 }, 6);
+play.press(); // Maddie plate
+play.idle(35);
+play.navigate({ x: 540, y: 580 }, 8);
+play.face("up");
+play.playBell(["left", "up", "right", "up"]);
+play.navigate({ x: 1110, y: 580 }, 8);
+play.face("up");
+play.playBell(["right", "down", "left", "up"]);
+if (world.storyVariable(play.state().ink, "hollow_crest_awakened") !== true)
+  throw new Error("Heartwood Crest did not awaken in ancient-hollow");
+play.navigate({ x: 1450, y: 520 }, 10);
+play.leave({ x: 1, y: 0 }, "woods");
+if (play.state().area !== "woods") throw new Error("didn't return to woods from ancient-hollow");
+
 const end = play.state();
 if (end.area !== "woods" || !end.lantern ||
   world.storyVariable(end.ink, "clubhouse_claimed") !== true ||
+  world.storyVariable(end.ink, "hollow_crest_awakened") !== true ||
   end.critters["moon-owl"] !== "calm")
-  throw new Error("the golden woods run didn't claim the clubhouse and calm Starey Owl");
+  throw new Error("the golden woods run didn't complete Woods & Ancient Hollow");
 console.error(`golden-woods: ${end.tick} ticks, ${play.script.length} segments`);
 console.log(JSON.stringify(play.script, null, 2));

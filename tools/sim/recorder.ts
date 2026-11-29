@@ -44,7 +44,9 @@ export function createRecorder(world: World, initial: State): {
   hold: (move: Move, ticks: number) => void;
   press: () => void;
   lantern: () => void;
+  lasso: (maxWait?: number) => void;
   flute: (choices?: number[]) => void;
+  playBell: (notes: readonly ("up" | "right" | "down" | "left")[]) => void;
   face: (direction: keyof typeof directions) => void;
   navigate: (target: Move, tolerance?: number) => void;
   approach: (id: string, from?: Direction) => void;
@@ -80,6 +82,28 @@ export function createRecorder(world: World, initial: State): {
   const lantern = (): void => {
     tick({ ...frame(), lantern: true });
     tick(frame());
+  };
+  // R down for a tick, then up: throws the rainbow lasso and waits for it to finish.
+  const lasso = (maxWait = 60): void => {
+    tick({ ...frame(), lasso: true });
+    tick(frame());
+    for (let count = 0; count < maxWait && state.puzzleArea?.lasso !== undefined; count += 1) {
+      tick(frame());
+    }
+  };
+  // Opens a nearby resonance bell with confirm and plays directional notes on the flute wheel.
+  const playBell = (notes: readonly ("up" | "right" | "down" | "left")[]): void => {
+    press();
+    if (state.puzzleArea?.fluteWheel === undefined)
+      throw new Error(
+        `flute wheel did not open in ${state.area} at ${JSON.stringify(state.player)}`,
+      );
+    for (const note of notes) {
+      nudge(directions[note]);
+    }
+    for (let count = 0; count < 60 && state.puzzleArea?.fluteWheel !== undefined; count += 1) {
+      tick(frame());
+    }
   };
   // One down edge on the arrow, then up: the selection steps once.
   const nudge = (move: Move): void => {
@@ -569,7 +593,9 @@ export function createRecorder(world: World, initial: State): {
     hold,
     press,
     lantern,
+    lasso,
     flute,
+    playBell,
     face,
     navigate,
     approach,

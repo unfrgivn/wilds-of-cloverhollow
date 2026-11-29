@@ -25,7 +25,7 @@ describe("hooded kid replay", () => {
           grades.push(grade);
       }
     const story = (name: string): unknown => content.world.storyVariable(state.ink, name);
-    expect(state.tick).toBe(28066);
+    expect(state.tick).toBe(40221);
     expect(state.area).toBe("enchanted");
     expect(state.dialogue).toBeNull();
     expect(state.battle).toBeNull();
@@ -38,7 +38,7 @@ describe("hooded kid replay", () => {
     expect(messages.has("Talk")).toBe(false);
     expect(state.critters["hooded-kid"]).toBe("calm");
     expect(state.stickers).toContain("hooded-kid");
-    expect(state.coins).toBe(415);
+    expect(state.coins).toBe(914);
     expect(story("forest_fizzy")).toBe(false);
     expect(state.player).toEqual({ x: 1126.568597528389, y: 773.9510467264005 });
     const area = content.world.areas.enchanted;

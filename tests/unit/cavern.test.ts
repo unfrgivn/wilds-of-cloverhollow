@@ -213,11 +213,11 @@ describe("Crystal Cavern", () => {
 
     expect(mole?.name).toBe("Glimmer Mole");
     expect(mole?.calmName).toBe("Gem Mole");
-    expect(mole?.level).toBe(8);
+    expect(mole?.level).toBe(10);
     expect(mole?.burst.check.kind).toBe("chain");
     expect(mole?.calmKnot).toBe("crystal_mole_calm");
     expect(world.levels.critters["crystal-mole"]).toEqual({
-      level: 8, calmMax: 100, burst: 2, bigBurst: 3, xp: 70,
+      level: 10, calmMax: 100, burst: 2, bigBurst: 3, xp: 70,
     });
 
     expect(world.stickers.slots).toBeGreaterThanOrEqual(22);

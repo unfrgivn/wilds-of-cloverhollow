@@ -104,10 +104,19 @@ describe(
       ]);
 
       // 3-area Plaza -> Meadow Park -> Clover Hills hint (Act 1 Chef Mateo).
-      const hillsState = createState(world, {
+      const hillsBase = createState(world, {
         ...plazaFixture,
         variables: { ...plazaFixture.variables, ate_breakfast: true, art_open: true },
       });
+      const hillsState = {
+        ...hillsBase,
+        critters: {
+          ...hillsBase.critters,
+          "art-teacher": "calm" as const,
+          custodian: "calm" as const,
+          "mill-keeper": "calm" as const,
+        },
+      };
       const hillsHint = resolveStoryHint(world, hillsState);
       expect(hillsHint.routeNames).toEqual(["Town plaza", "Meadow Park", "Clover Hills"]);
       expect(formatMaddieRouteBreadcrumbs(hillsHint.routeNames)).toEqual([

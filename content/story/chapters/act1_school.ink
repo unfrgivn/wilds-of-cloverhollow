@@ -344,10 +344,17 @@ The kid in the purple hood left me one sip of fizzy purple soda. It made me fizz
 And they borrowed every purple marker in my box. I hope they bring them back. # speaker: Ms. Rowan
 Come in, Fae. The art room is open! # speaker: Ms. Rowan
 ~ art_open = true
-{calmed("taco-chef"):
+{
+- calmed("taco-chef") and calmed("custodian") and calmed("mill-keeper"):
     ~ bay_road_open = true
     Oh, and right before the paint started flying, I saw that kid in the purple hood zip right down the east road past the plaza toward Bubblegum Bay! # speaker: Ms. Rowan # expr: surprised
     Bubblegum Bay? Come on, Maddie — down the east road! # speaker: Fae # expr: determined # pose: cheer
+- not calmed("custodian"):
+    Oh, and right before the paint started flying, soapy purple bubbles spilled down the School Basement stairs off the east hall! # speaker: Ms. Rowan # expr: surprised
+    Caretaker Bramble in the School Basement? Let's help him calm down before heading down the east road, Maddie! # speaker: Fae # expr: determined # pose: cheer
+- not calmed("mill-keeper"):
+    Oh, and right before the paint started flying, purple foam drifted up from Old Cloverhollow Mill past the school playing field! # speaker: Ms. Rowan # expr: surprised
+    Old Cloverhollow Mill past the playing field? Let's check on Millkeeper Bram before heading down the east road, Maddie! # speaker: Fae # expr: determined # pose: cheer
 - else:
     Oh, and right before the paint started flying, I saw purple spice fizz drifting over Clover Hills past Meadow Park, right before that kid in the purple hood zipped east toward Bubblegum Bay! # speaker: Ms. Rowan # expr: surprised
     Purple spice fizz in Clover Hills? Let's check on Chef Mateo over there before heading down the east road, Maddie! # speaker: Fae # expr: determined # pose: cheer

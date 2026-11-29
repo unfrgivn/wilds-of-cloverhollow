@@ -143,8 +143,28 @@ describe("E15 Slice B: Valley Atlas storySoFar", () => {
         goalIncludes: "Ms. Rowan",
       },
       {
-        label: "art_open -> Chef Mateo in Clover Hills",
+        label: "art_open -> Caretaker Bramble in School Basement",
         state: withStory(plaza, { art_open: true }),
+        chapter: "Act 1",
+        goalIncludes: "Caretaker Bramble",
+      },
+      {
+        label: "custodian calmed -> Old Cloverhollow Mill",
+        state: withStory(
+          plaza,
+          { art_open: true },
+          { critters: { ...plaza.critters, custodian: "calm" } },
+        ),
+        chapter: "Act 1",
+        goalIncludes: "Millkeeper Bram",
+      },
+      {
+        label: "mill-keeper calmed -> Chef Mateo in Clover Hills",
+        state: withStory(
+          plaza,
+          { art_open: true },
+          { critters: { ...plaza.critters, custodian: "calm", "mill-keeper": "calm" } },
+        ),
         chapter: "Act 1",
         goalIncludes: "Chef Mateo",
       },
@@ -177,14 +197,39 @@ describe("E15 Slice B: Valley Atlas storySoFar", () => {
         goalIncludes: "treasure",
       },
       {
-        label: "treasure_found -> Starlight Island",
+        label: "treasure_found -> Whispering Kelp Cove Captain Anchor",
         state: withStory(
           plaza,
           { sue_joined: true, bluebird_calmed: true, treasure_found: true },
           { critters: { ...plaza.critters, lifeguard: "calm" } },
         ),
         chapter: "Act 2",
+        goalIncludes: "Captain Anchor",
+      },
+      {
+        label: "harbor-master calmed -> Starlight Island",
+        state: withStory(
+          plaza,
+          { sue_joined: true, bluebird_calmed: true, treasure_found: true },
+          { critters: { ...plaza.critters, lifeguard: "calm", "harbor-master": "calm" } },
+        ),
+        chapter: "Act 2",
         goalIncludes: "Starlight Island",
+      },
+      {
+        label: "island_shells_solved -> Sunken Sea-Glass Grotto",
+        state: withStory(
+          plaza,
+          {
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+            island_shells_solved: true,
+          },
+          { critters: { ...plaza.critters, lifeguard: "calm", "harbor-master": "calm" } },
+        ),
+        chapter: "Act 2",
+        goalIncludes: "Sculptor Marina",
       },
       {
         label: "bay_trail_open -> Lookout Gull",
@@ -227,11 +272,21 @@ describe("E15 Slice B: Valley Atlas storySoFar", () => {
         goalIncludes: "Crystal Cavern",
       },
       {
-        label: "cavern_bridge_lit -> Pinecone Pass Clues",
+        label: "cavern_bridge_lit -> Deep Crystal Cavern Quartz Guardian",
         state: withStory(
           plaza,
           { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
           { critters: { ...plaza.critters, "lodge-keeper": "calm" } },
+        ),
+        chapter: "Act 3",
+        goalIncludes: "Quartz Guardian Stag",
+      },
+      {
+        label: "quartz-guardian calmed -> Pinecone Pass Clues",
+        state: withStory(
+          plaza,
+          { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
+          { critters: { ...plaza.critters, "lodge-keeper": "calm", "quartz-guardian": "calm" } },
         ),
         chapter: "Act 3",
         goalIncludes: "blacklight lantern",
@@ -259,10 +314,25 @@ describe("E15 Slice B: Valley Atlas storySoFar", () => {
         goalIncludes: "fridge",
       },
       {
-        label: "Act 3 complete -> Misty Path",
+        label: "clubhouse fix-up done -> Ancient Hollow Heartwood Crest",
         state: withStory(
           plaza,
           { clubhouse_claimed: true, fridge_fixed: true, garden_planted: true },
+          { critters: { ...plaza.critters, "moon-owl": "calm" } },
+        ),
+        chapter: "Act 3",
+        goalIncludes: "Heartwood Crest",
+      },
+      {
+        label: "Act 3 & Hollow complete -> Misty Path",
+        state: withStory(
+          plaza,
+          {
+            clubhouse_claimed: true,
+            fridge_fixed: true,
+            garden_planted: true,
+            hollow_crest_awakened: true,
+          },
           { critters: { ...plaza.critters, "moon-owl": "calm" } },
         ),
         chapter: "Finale",
@@ -275,8 +345,18 @@ describe("E15 Slice B: Valley Atlas storySoFar", () => {
         goalIncludes: "Cross the Misty Path",
       },
       {
-        label: "seal_open",
+        label: "seal_open -> Root Labyrinth",
         state: withStory(plaza, { found_mist_way: true, seal_open: true }),
+        chapter: "Finale",
+        goalIncludes: "Root Labyrinth",
+      },
+      {
+        label: "starlight_nexus_cleared -> Enchanted Forest",
+        state: withStory(plaza, {
+          found_mist_way: true,
+          seal_open: true,
+          starlight_nexus_cleared: true,
+        }),
         chapter: "Finale",
         goalIncludes: "Enchanted Forest",
       },

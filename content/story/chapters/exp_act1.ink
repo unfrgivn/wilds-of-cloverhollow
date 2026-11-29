@@ -90,9 +90,16 @@ I was hauling chairs and mop buckets for the Parent Art Show when I took a sip o
 Next thing I knew, every sponge and bristle in the cellar was swirling in sparkly bubbles! # speaker: Caretaker Bramble # expr: neutral
 Thank you both for helping me catch my breath, Fae and Maddie. Take these spare coins and a crisp snack for the road! # speaker: Caretaker Bramble # expr: happy # sound: chime-yellow # gift: coins 12 # gift: snack 1
 {basement_valve_closed: And you even shut off the fizzing boiler valve! The whole cellar shines like new! # speaker: Caretaker Bramble # expr: happy}
+{calmed("art-teacher") and calmed("taco-chef") and calmed("mill-keeper"):
+    ~ bay_road_open = true
+    With the school cellar, art room, old mill, and Clover Hills all calm again, the east road past the plaza toward Bubblegum Bay is wide open! # speaker: Caretaker Bramble # expr: happy
+}
 -> DONE
 
 = again
+{calmed("art-teacher") and calmed("taco-chef") and calmed("mill-keeper") and not bay_road_open:
+    ~ bay_road_open = true
+}
 {basement_valve_closed:
     The cellar pipes are humming like a lullaby now! Come say hello anytime, Fae and Maddie! # speaker: Caretaker Bramble # expr: happy
 - else:
@@ -183,9 +190,16 @@ Ooh... my spinning hat! Did the whole bell loft just stop wobbling? # speaker: M
 I stayed up past midnight milling flour for Chef Bea's festival loaves, and when a streak of purple fizz jammed the waterwheel, every sack up here took off spinning! # speaker: Millkeeper Bram # expr: worried
 Listen to that steady splash outside, the old Cloverhollow waterwheel is turning smoothly again! # speaker: Millkeeper Bram # expr: happy # sound: chime-green
 You and Maddie are true town heroes, Fae! Go ring the gleaming Brass Mill Bell in the center frame. I'd be proud for you to carry its chime as a keepsake! # speaker: Millkeeper Bram # expr: happy # gift: coins 18 # gift: treat maple-brittle 1
+{calmed("art-teacher") and calmed("taco-chef") and calmed("custodian"):
+    ~ bay_road_open = true
+    With the old mill, school, and Clover Hills all humming again, the east road past the plaza toward Bubblegum Bay is wide open! # speaker: Millkeeper Bram # expr: happy
+}
 -> DONE
 
 = again
+{calmed("art-teacher") and calmed("taco-chef") and calmed("custodian") and not bay_road_open:
+    ~ bay_road_open = true
+}
 {mill_bell_keepsake:
     The waterwheel hums like clockwork and the flour sacks are stacked neat as pancakes. Thank you again, Fae and Maddie! # speaker: Millkeeper Bram # expr: happy
 - else:

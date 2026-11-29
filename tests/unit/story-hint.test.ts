@@ -265,11 +265,35 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
         preReveal: true,
       },
       {
-        name: "13b. clover hills Chef Mateo after Ms. Rowan calmed",
+        name: "13b. school basement Caretaker Bramble after Ms. Rowan calmed",
         state: makeState({
           area: "east-hall",
           variables: { recess: true, stash_found: true, art_open: true },
           critters: { "art-teacher": "calm" },
+        }),
+        chapter: "Act 1",
+        targetArea: "school-basement",
+        whatIncludes: "Caretaker Bramble",
+        preReveal: true,
+      },
+      {
+        name: "13c. old cloverhollow mill after Caretaker Bramble calmed",
+        state: makeState({
+          area: "east-hall",
+          variables: { recess: true, stash_found: true, art_open: true },
+          critters: { "art-teacher": "calm", custodian: "calm" },
+        }),
+        chapter: "Act 1",
+        targetArea: "mill-gearhouse",
+        whatIncludes: "Old Cloverhollow Mill",
+        preReveal: true,
+      },
+      {
+        name: "13d. clover hills Chef Mateo after Ms. Rowan, Bramble & Bram calmed",
+        state: makeState({
+          area: "east-hall",
+          variables: { recess: true, stash_found: true, art_open: true },
+          critters: { "art-teacher": "calm", custodian: "calm", "mill-keeper": "calm" },
         }),
         chapter: "Act 1",
         targetArea: "hills",
@@ -322,7 +346,7 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
         preReveal: true,
       },
       {
-        name: "15d. starlight island seashell chime after treasure_found",
+        name: "15d. kelp cove Captain Anchor after treasure_found",
         state: makeState({
           area: "bay",
           variables: {
@@ -334,8 +358,43 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
           critters: { lifeguard: "calm" },
         }),
         chapter: "Act 2",
+        targetArea: "kelp-cove",
+        whatIncludes: "Captain Anchor",
+        preReveal: true,
+      },
+      {
+        name: "15e. starlight island seashell chime after Captain Anchor calmed",
+        state: makeState({
+          area: "bay",
+          variables: {
+            bay_road_open: true,
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+          },
+          critters: { lifeguard: "calm", "harbor-master": "calm" },
+        }),
+        chapter: "Act 2",
         targetArea: "island",
         whatIncludes: "Starlight Island",
+        preReveal: true,
+      },
+      {
+        name: "15f. sunken sea-glass grotto after island_shells_solved",
+        state: makeState({
+          area: "island",
+          variables: {
+            bay_road_open: true,
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+            island_shells_solved: true,
+          },
+          critters: { lifeguard: "calm", "harbor-master": "calm" },
+        }),
+        chapter: "Act 2",
+        targetArea: "grotto-entry",
+        whatIncludes: "Sunken Sea-Glass Grotto",
         preReveal: true,
       },
       {
@@ -406,11 +465,23 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
         preReveal: true,
       },
       {
-        name: "18c. lantern clues at pinecone pass after cavern_bridge_lit",
+        name: "18c. hall of UV prisms after cavern_bridge_lit",
+        state: makeState({
+          area: "cavern",
+          variables: { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
+          critters: { "lodge-keeper": "calm" },
+        }),
+        chapter: "Act 3",
+        targetArea: "cavern-mirrors",
+        whatIncludes: "UV Prisms",
+        preReveal: true,
+      },
+      {
+        name: "18d. lantern clues at pinecone pass after Quartz Guardian calmed",
         state: makeState({
           area: "pass",
           variables: { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
-          critters: { "lodge-keeper": "calm" },
+          critters: { "lodge-keeper": "calm", "quartz-guardian": "calm" },
         }),
         chapter: "Act 3",
         targetArea: "pass",
@@ -464,7 +535,7 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
         preReveal: true,
       },
       {
-        name: "20a. misty path 3-tool crossing after full Act 3 completion",
+        name: "19e. ancient hollow Heartwood Crest after fridge & garden",
         state: makeState({
           area: "clubhouse",
           variables: {
@@ -472,6 +543,24 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
             clubhouse_claimed: true,
             fridge_fixed: true,
             garden_planted: true,
+          },
+          critters: { "moon-owl": "calm" },
+        }),
+        chapter: "Act 3",
+        targetArea: "ancient-hollow",
+        whatIncludes: "Heartwood Crest",
+        preReveal: true,
+      },
+      {
+        name: "20a. misty path 3-tool crossing after full Act 3 & Hollow completion",
+        state: makeState({
+          area: "clubhouse",
+          variables: {
+            found_old_trail: true,
+            clubhouse_claimed: true,
+            fridge_fixed: true,
+            garden_planted: true,
+            hollow_crest_awakened: true,
           },
           critters: { "moon-owl": "calm" },
         }),
@@ -492,10 +581,21 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
         preReveal: true,
       },
       {
-        name: "21. enchanted forest after seal_open",
+        name: "20c. root labyrinth after seal_open (before starlight_nexus_cleared)",
         state: makeState({
           area: "mist",
           variables: { found_mist_way: true, seal_open: true },
+        }),
+        chapter: "Finale",
+        targetArea: "root-entry",
+        whatIncludes: "Root Labyrinth",
+        preReveal: true,
+      },
+      {
+        name: "21. enchanted forest after starlight_nexus_cleared",
+        state: makeState({
+          area: "mist",
+          variables: { found_mist_way: true, seal_open: true, starlight_nexus_cleared: true },
         }),
         chapter: "Finale",
         targetArea: "enchanted",

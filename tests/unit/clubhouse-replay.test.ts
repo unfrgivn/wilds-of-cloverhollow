@@ -54,7 +54,7 @@ describe("clubhouse replay", () => {
     // Two snacks at the start, three from the fridge.
     expect({ area: state.area, dialogue: state.dialogue, battle: state.battle,
       snacks: state.snacks })
-      .toEqual({ area: "clubhouse", dialogue: null, battle: null, snacks: 7 });
+      .toEqual({ area: "clubhouse", dialogue: null, battle: null, snacks: 15 });
     expect(journalNotes(world, state)).toContain(
       "Jordan planted strawberries on the clubhouse deck. Every critter I calm helps them grow.");
   });

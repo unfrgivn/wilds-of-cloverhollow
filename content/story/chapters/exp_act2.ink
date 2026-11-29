@@ -75,9 +75,16 @@ Aw, Captain Anchor was just trying to keep every single boat on time by himself!
 Whew! Captain Anchor wipes his brow and rests his brass tide bell neatly against his knee. # speaker: Captain Anchor # expr: happy
 "I got so wound up trying to run every tide chart alone that one sip of that kid's fizzy purple soda sent my bell clanging nonstop!" # speaker: Captain Anchor # expr: worried
 "Thank you kindly, Fae and crew! Take these harbor snacks and coins for bringing calm tides back to Whispering Kelp Cove!" # speaker: Captain Anchor # expr: happy # gift: coins 20 # gift: snack 2 # sound: chime-yellow
+{sue_joined and calmed("bluebird") and calmed("lifeguard") and treasure_found and island_shells_solved and calmed("glass-sculptor"):
+    ~ bay_trail_open = true
+    "Bubblegum Bay, Kelp Cove, and the Sunken Grotto are all calm as glass! The Cliffside Trail south to the mountains is clear whenever you're ready!" # speaker: Captain Anchor # expr: happy
+}
 -> DONE
 
 = again
+{sue_joined and calmed("bluebird") and calmed("lifeguard") and treasure_found and island_shells_solved and calmed("glass-sculptor") and not bay_trail_open:
+    ~ bay_trail_open = true
+}
 "Smooth sand, steady breeze, and not a single runaway buoy in sight! The otters even lined up my floats by color!" # speaker: Captain Anchor # expr: happy
 {kelp_tide_solved: "And you tuned the sunlight tide-lock mirrors too! First-class seamanship, Fae!" # speaker: Captain Anchor # expr: happy}
 -> DONE
@@ -145,9 +152,16 @@ No wonder the grotto echoes were ringing so wildly! Sculptor Marina poured her w
 Sculptor Marina exhales a long, relieved breath as the purple shimmer fades from her turquoise goggles. # speaker: Sculptor Marina # expr: happy
 "Oh, thank goodness! After that hooded kid's fizzy drink, I tried to tune a hundred sea-glass chimes in one breath and nearly rattled the sanctuary roof!" # speaker: Sculptor Marina # expr: worried
 "Your harmony steadied every single prism, Fae. Please check the Chorus Pearl on the central pedestal whenever you're ready, and take these sanctuary gifts!" # speaker: Sculptor Marina # expr: happy # gift: coins 25 # gift: snack 2 # sound: chime-green
+{sue_joined and calmed("bluebird") and calmed("lifeguard") and treasure_found and calmed("harbor-master") and island_shells_solved:
+    ~ bay_trail_open = true
+    "With the whole coast, Kelp Cove, and the Sea-Glass Grotto in harmony, the Cliffside Trail south toward the mountains is clear for your crew!" # speaker: Sculptor Marina # expr: happy
+}
 -> DONE
 
 = again
+{sue_joined and calmed("bluebird") and calmed("lifeguard") and treasure_found and calmed("harbor-master") and island_shells_solved and not bay_trail_open:
+    ~ bay_trail_open = true
+}
 "Listen to the grotto now, Fae. Soft waves, clear sea-glass notes, and zero hurried chiseling! Best studio on Bubblegum Bay!" # speaker: Sculptor Marina # expr: happy
 {sea_glass_pearl: "The Sea-Glass Chorus Pearl shines brightest in a kind traveler's hands!" # speaker: Sculptor Marina # expr: happy}
 -> DONE

@@ -32,11 +32,11 @@ describe("the Starlight Island & Rowboat Crossing recording", () => {
   it("rows out to Starlight Island, solves shells, visits lighthouse, bottle, glow & returns",
     () => {
       const state = replay("tests/sim/scripts/new-game/island.json");
-      expect(state.tick).toBe(27173);
+      expect(state.tick).toBe(37184);
       expect(state.area).toBe("bay");
       expect(state.player).toEqual({ x: 1450, y: 685 });
-      expect(state.coins).toBe(396);
-      expect(state.snacks).toBe(5);
+      expect(state.coins).toBe(795);
+      expect(state.snacks).toBe(13);
       expect(state.lantern).toBe(false);
       expect(world.storyVariable(state.ink, "island_visited")).toBe(true);
       expect(world.storyVariable(state.ink, "island_shells_solved")).toBe(true);

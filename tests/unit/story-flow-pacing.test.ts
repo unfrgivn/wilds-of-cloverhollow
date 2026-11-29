@@ -79,7 +79,7 @@ describe("Phase 1 story-flow pacing gates", () => {
   const fresh = createInkState(story, 1);
 
   it(
-    "keeps plaza -> lane locked until both Ms. Rowan and Chef Mateo are calmed",
+    "keeps plaza -> lane locked until Rowan, Bramble, Millkeeper Bram & Chef Mateo are calmed",
     () => {
     const clubOpen = playKnot(playKnot(fresh, "school_raccoon").ink, "tree_house").ink;
     expect(inkVariable(story, clubOpen, "club_open")).toBe(true);
@@ -92,48 +92,77 @@ describe("Phase 1 story-flow pacing gates", () => {
     expect(locked.area).toBe("plaza");
     expect(locked.dialogue?.knot).toBe("bay_road_closed");
 
-    // Ms. Rowan calmed alone sets art_open, NOT bay_road_open, and guides Fae to Clover Hills!
+    // Ms. Rowan calmed alone sets art_open, NOT bay_road_open, and guides Fae to School Basement!
     const rowanAlone = playKnot(clubOpen, "on_calm", { "art-teacher": true }).ink;
     expect(inkVariable(story, rowanAlone, "bay_road_open")).toBe(false);
     const rowanTalkAlone = playKnot(clubOpen, "art_teacher", { "art-teacher": true });
     expect(inkVariable(story, rowanTalkAlone.ink, "art_open")).toBe(true);
     expect(inkVariable(story, rowanTalkAlone.ink, "bay_road_open")).toBe(false);
-    expect(rowanTalkAlone.lines.join(" ")).toContain("Clover Hills");
-    expect(rowanTalkAlone.lines.join(" ")).toContain("Chef Mateo");
+    expect(rowanTalkAlone.lines.join(" ")).toContain("School Basement");
+    expect(rowanTalkAlone.lines.join(" ")).toContain("Caretaker Bramble");
 
-    // bay_road_closed hints about Chef Mateo in Clover Hills when art_open and not taco-chef.
-    const closedHint = playKnot(rowanTalkAlone.ink, "bay_road_closed");
-    expect(closedHint.lines.join(" ")).toContain("Chef Mateo");
-    expect(closedHint.lines.join(" ")).toContain("Clover Hills");
+    // bay_road_closed hints School Basement -> Old Mill -> Chef Mateo in Clover Hills cleanly.
+    const hintBasement = playKnot(rowanTalkAlone.ink, "bay_road_closed");
+    expect(hintBasement.lines.join(" ")).toContain("School Basement");
+    const hintMill = playKnot(rowanTalkAlone.ink, "bay_road_closed", {
+      "art-teacher": true,
+      custodian: true,
+    });
+    expect(hintMill.lines.join(" ")).toContain("Old Cloverhollow Mill");
+    const hintMateo = playKnot(rowanTalkAlone.ink, "bay_road_closed", {
+      "art-teacher": true,
+      custodian: true,
+      "mill-keeper": true,
+    });
+    expect(hintMateo.lines.join(" ")).toContain("Chef Mateo");
+    expect(hintMateo.lines.join(" ")).toContain("Clover Hills");
 
-    // Order A: Chef Mateo calmed second via on_calm flips bay_road_open = true.
-    const calmedBothOnCalm = playKnot(clubOpen, "on_calm", {
+    // Only 2 or 3 of the 4 bosses keeps bay_road_open = false.
+    const twoOfFour = playKnot(clubOpen, "on_calm", {
       "art-teacher": true,
       "taco-chef": true,
     }).ink;
-    expect(inkVariable(story, calmedBothOnCalm, "bay_road_open")).toBe(true);
-
-    // Order B: Chef Mateo calmed first, then Ms. Rowan art_teacher dialogue flips bay_road_open.
-    const rowanSecond = playKnot(clubOpen, "art_teacher", {
+    expect(inkVariable(story, twoOfFour, "bay_road_open")).toBe(false);
+    const threeOfFour = playKnot(clubOpen, "on_calm", {
       "art-teacher": true,
       "taco-chef": true,
-    });
-    expect(inkVariable(story, rowanSecond.ink, "art_open")).toBe(true);
-    expect(inkVariable(story, rowanSecond.ink, "bay_road_open")).toBe(true);
-    expect(rowanSecond.lines.join(" ")).toContain("Bubblegum Bay");
+      custodian: true,
+    }).ink;
+    expect(inkVariable(story, threeOfFour, "bay_road_open")).toBe(false);
 
-    // Order C: Ms. Rowan calmed first, then Chef Mateo taco_chef_calm dialogue flips bay_road_open.
-    const mateoSecond = playKnot(rowanTalkAlone.ink, "taco_chef_calm", {
+    // Order A: All 4 calmed via on_calm flips bay_road_open = true.
+    const allFour = {
       "art-teacher": true,
       "taco-chef": true,
-    }, [1]);
-    expect(inkVariable(story, mateoSecond.ink, "bay_road_open")).toBe(true);
-    expect(mateoSecond.lines.join(" ")).toContain("Bubblegum Bay");
+      custodian: true,
+      "mill-keeper": true,
+    };
+    const calmedAllOnCalm = playKnot(clubOpen, "on_calm", allFour).ink;
+    expect(inkVariable(story, calmedAllOnCalm, "bay_road_open")).toBe(true);
+
+    // Order B: Ms. Rowan art_teacher last flips bay_road_open.
+    const rowanLast = playKnot(clubOpen, "art_teacher", allFour);
+    expect(inkVariable(story, rowanLast.ink, "art_open")).toBe(true);
+    expect(inkVariable(story, rowanLast.ink, "bay_road_open")).toBe(true);
+    expect(rowanLast.lines.join(" ")).toContain("Bubblegum Bay");
+
+    // Order C: Caretaker Bramble custodian_calm last flips bay_road_open.
+    const brambleLast = playKnot(rowanTalkAlone.ink, "custodian_calm", allFour);
+    expect(inkVariable(story, brambleLast.ink, "bay_road_open")).toBe(true);
+
+    // Order D: Millkeeper Bram mill_keeper_calm last flips bay_road_open.
+    const bramLast = playKnot(rowanTalkAlone.ink, "mill_keeper_calm", allFour);
+    expect(inkVariable(story, bramLast.ink, "bay_road_open")).toBe(true);
+
+    // Order E: Chef Mateo taco_chef_calm last flips bay_road_open.
+    const mateoLast = playKnot(rowanTalkAlone.ink, "taco_chef_calm", allFour, [1]);
+    expect(inkVariable(story, mateoLast.ink, "bay_road_open")).toBe(true);
+    expect(mateoLast.lines.join(" ")).toContain("Bubblegum Bay");
 
     const opened = walkUntilEvent(
       {
         ...createState(world, { area: "plaza", spawn: "bay-road", seed: 1 }),
-        ink: mateoSecond.ink,
+        ink: mateoLast.ink,
       },
       { x: 1, y: 0 },
     );
@@ -223,62 +252,93 @@ describe("Phase 1 story-flow pacing gates", () => {
     });
     expect(treasureHint.lines.join(" ")).toContain("bottle");
 
-    // Order A: Sue last (bluebird + lifeguard + treasure + shells already done).
+    // Missing harbor-master or glass-sculptor keeps bay_trail_open false and gives hints!
+    const missingBossesBase = createState(world, {
+      area: "bay",
+      spawn: "plaza-road",
+      variables: { sue_joined: true, treasure_found: true, island_shells_solved: true },
+      seed: 1,
+    }).ink;
+    const missingKelp = playKnot(missingBossesBase, "on_calm", {
+      bluebird: true,
+      lifeguard: true,
+    }).ink;
+    expect(inkVariable(story, missingKelp, "bay_trail_open")).toBe(false);
+    expect(
+      playKnot(missingKelp, "bay_cliff_path", { bluebird: true, lifeguard: true }).lines.join(" "),
+    ).toContain("Captain Anchor");
+    expect(
+      playKnot(missingKelp, "bay_cliff_path", {
+        bluebird: true,
+        lifeguard: true,
+        "harbor-master": true,
+      }).lines.join(" "),
+    ).toContain("Sculptor Marina");
+
+    const allBayBosses = {
+      bluebird: true,
+      lifeguard: true,
+      "harbor-master": true,
+      "glass-sculptor": true,
+    };
+
+    // Order A: Sue last (all other 6 beats already done).
     const orderABase = createState(world, {
       area: "bay",
       spawn: "plaza-road",
       variables: { treasure_found: true, island_shells_solved: true },
       seed: 1,
     }).ink;
-    const orderA = playKnot(orderABase, "sue", { bluebird: true, lifeguard: true }).ink;
+    const orderA = playKnot(orderABase, "sue", allBayBosses).ink;
     expect(inkVariable(story, orderA, "bay_trail_open")).toBe(true);
 
-    // Order B: Lifeguard dialogue last (sue + bluebird + treasure + shells already done).
+    // Order B: Lifeguard dialogue last.
     const orderBBase = createState(world, {
       area: "bay",
       spawn: "plaza-road",
       variables: { sue_joined: true, treasure_found: true, island_shells_solved: true },
       seed: 1,
     }).ink;
-    const orderB = playKnot(orderBBase, "lifeguard", { bluebird: true, lifeguard: true }).ink;
+    const orderB = playKnot(orderBBase, "lifeguard", allBayBosses).ink;
     expect(inkVariable(story, orderB, "bay_trail_open")).toBe(true);
 
-    // Order C: Starlight Island shells puzzle last (sue + bluebird + lifeguard + treasure done).
+    // Order C: Starlight Island shells puzzle last.
     const orderCBase = createState(world, {
       area: "island",
       spawn: "pier",
       variables: { sue_joined: true, treasure_found: true },
       seed: 1,
     }).ink;
-    const orderC = playKnot(
-      orderCBase,
-      "island_shells",
-      { bluebird: true, lifeguard: true },
-      [0],
-    ).ink;
+    const orderC = playKnot(orderCBase, "island_shells", allBayBosses, [0]).ink;
     expect(inkVariable(story, orderC, "island_shells_solved")).toBe(true);
     expect(inkVariable(story, orderC, "bay_trail_open")).toBe(true);
 
-    // Order D: Bluebird/lifeguard calmed via on_calm last (sue + treasure + shells done).
+    // Order D: Calming final boss via on_calm last.
     const orderDBase = createState(world, {
       area: "bay",
       spawn: "plaza-road",
       variables: { sue_joined: true, treasure_found: true, island_shells_solved: true },
       seed: 1,
     }).ink;
-    const orderD = playKnot(orderDBase, "on_calm", { bluebird: true, lifeguard: true }).ink;
+    const orderD = playKnot(orderDBase, "on_calm", allBayBosses).ink;
     expect(inkVariable(story, orderD, "bay_trail_open")).toBe(true);
 
-    // Order E: Digging treasure last (sue + bluebird + lifeguard + shells already done).
+    // Order E: Digging treasure last.
     const orderEBase = createState(world, {
       area: "bay",
       spawn: "plaza-road",
       variables: { sue_joined: true, has_map: true, island_shells_solved: true },
       seed: 1,
     }).ink;
-    const orderE = playKnot(orderEBase, "palms", { bluebird: true, lifeguard: true }, [0]).ink;
+    const orderE = playKnot(orderEBase, "palms", allBayBosses, [0]).ink;
     expect(inkVariable(story, orderE, "treasure_found")).toBe(true);
     expect(inkVariable(story, orderE, "bay_trail_open")).toBe(true);
+
+    // Order F & G: Captain Anchor or Sculptor Marina dialogue last.
+    const orderF = playKnot(orderDBase, "harbor_master_calm", allBayBosses).ink;
+    expect(inkVariable(story, orderF, "bay_trail_open")).toBe(true);
+    const orderG = playKnot(orderDBase, "glass_sculptor_calm", allBayBosses).ink;
+    expect(inkVariable(story, orderG, "bay_trail_open")).toBe(true);
 
     // Once bay_trail_open is true, walking south enters Cliffside Trail.
     const opened = walkUntilEvent(
@@ -370,7 +430,7 @@ describe("Phase 1 story-flow pacing gates", () => {
   });
 
   it(
-    "gates old_trail_marker on Mrs. Flurry (lodge-keeper) and Crystal Cavern (cavern_bridge_lit)",
+    "gates old_trail_marker on Mrs. Flurry, Crystal Cavern mural, and Quartz Guardian Stag",
     () => {
     const noLodge = playKnot(fresh, "old_trail_marker");
     expect(inkVariable(story, noLodge.ink, "found_old_trail")).toBe(false);
@@ -386,12 +446,19 @@ describe("Phase 1 story-flow pacing gates", () => {
       variables: { cavern_bridge_lit: true, jordan_joined: true },
       seed: 1,
     }).ink;
-    const opened = playKnot(readyBase, "old_trail_marker", { "lodge-keeper": true });
+    const noQuartz = playKnot(readyBase, "old_trail_marker", { "lodge-keeper": true });
+    expect(inkVariable(story, noQuartz.ink, "found_old_trail")).toBe(false);
+    expect(noQuartz.lines.join(" ")).toContain("Quartz Guardian Stag");
+
+    const opened = playKnot(readyBase, "old_trail_marker", {
+      "lodge-keeper": true,
+      "quartz-guardian": true,
+    });
     expect(inkVariable(story, opened.ink, "found_old_trail")).toBe(true);
   });
 
   it(
-    "gates mist_flowers and mist-lantern-stones on clubhouse, Starey Owl, fridge, and garden",
+    "gates mist_flowers and mist-lantern-stones on clubhouse, Starey Owl, fridge, garden & Hollow",
     () => {
     const noClub = playKnot(fresh, "mist_flowers");
     expect(inkVariable(story, noClub.ink, "found_mist_way")).toBe(false);
@@ -411,16 +478,31 @@ describe("Phase 1 story-flow pacing gates", () => {
     expect(inkVariable(story, noFixup.ink, "found_mist_way")).toBe(false);
     expect(noFixup.lines.join(" ")).toContain("fridge");
 
-    const fullAct3Base = createState(world, {
+    const noHollowBase = createState(world, {
       area: "mist",
       spawn: "field",
       variables: { clubhouse_claimed: true, fridge_fixed: true, garden_planted: true },
       seed: 1,
     }).ink;
+    const noHollow = playKnot(noHollowBase, "mist_flowers", { "moon-owl": true });
+    expect(inkVariable(story, noHollow.ink, "found_mist_way")).toBe(false);
+    expect(noHollow.lines.join(" ")).toContain("Heartwood Crest");
+
+    const fullAct3Base = createState(world, {
+      area: "mist",
+      spawn: "field",
+      variables: {
+        clubhouse_claimed: true,
+        fridge_fixed: true,
+        garden_planted: true,
+        hollow_crest_awakened: true,
+      },
+      seed: 1,
+    }).ink;
     const opened = playKnot(fullAct3Base, "mist_flowers", { "moon-owl": true });
     expect(inkVariable(story, opened.ink, "found_mist_way")).toBe(true);
 
-    // Overworld mist-lantern-stones stepping-stone puzzle respects the same Act 3 gate.
+    // Overworld mist-lantern-stones stepping-stone puzzle respects the same Act 3 + Hollow gate.
     const mistArea = areaFor("mist");
     const stones = mistArea.puzzles?.steppingStones?.find((g) => g.id === "mist-lantern-stones");
     if (stones === undefined) throw new Error("mist-lantern-stones missing");
@@ -428,7 +510,13 @@ describe("Phase 1 story-flow pacing gates", () => {
       ...createState(world, {
         area: "mist",
         spawn: "field",
-        variables: { has_lantern: true, clubhouse_claimed: true },
+        variables: {
+          has_lantern: true,
+          clubhouse_claimed: true,
+          fridge_fixed: true,
+          garden_planted: true,
+        },
+        calms: { "moon-owl": 1 },
         seed: 1,
       }),
       player: { x: 340, y: 575 },
@@ -451,6 +539,7 @@ describe("Phase 1 story-flow pacing gates", () => {
           clubhouse_claimed: true,
           fridge_fixed: true,
           garden_planted: true,
+          hollow_crest_awakened: true,
         },
         calms: { "moon-owl": 1 },
         seed: 1,
@@ -465,6 +554,25 @@ describe("Phase 1 story-flow pacing gates", () => {
     }
     expect(walkedReady.player.x).toBeGreaterThan(420);
     expect(inkVariable(story, walkedReady.ink, "found_mist_way")).toBe(true);
+  });
+
+  it("gates mist.forest on starlight_nexus_cleared via mist_forest_canopy_gate", () => {
+    const mist = areaFor("mist");
+    expect(mist.triggers.find((t) => t.id === "forest")?.requires).toEqual({
+      variable: "starlight_nexus_cleared",
+      knot: "mist_forest_canopy_gate",
+    });
+    const beforeSeal = playKnot(fresh, "mist_forest_canopy_gate");
+    expect(beforeSeal.lines.join(" ")).toContain("bell flowers");
+    const afterSealBase = createState(world, {
+      area: "mist",
+      spawn: "forest",
+      variables: { seal_open: true },
+      seed: 1,
+    }).ink;
+    const canopyHint = playKnot(afterSealBase, "mist_forest_canopy_gate");
+    expect(canopyHint.lines.join(" ")).toContain("Dreamweaver Stag");
+    expect(canopyHint.lines.join(" ").toLowerCase()).not.toContain("milo");
   });
 
   it("preserves §1.2 Milo secrecy across all new gate knots and progression hints", () => {

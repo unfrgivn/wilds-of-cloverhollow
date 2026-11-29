@@ -240,7 +240,7 @@ A little dirt path winds off between the misty trees. Something purple is tucked
 
 === mist_flowers ===
 {found_mist_way: -> again}
-{not (clubhouse_claimed and calmed("moon-owl") and fridge_fixed and garden_planted): -> not_ready}
+{not (clubhouse_claimed and calmed("moon-owl") and fridge_fixed and garden_planted and hollow_crest_awakened): -> not_ready}
 Under the lantern's violet beam, tiny silver runes wake up inside the bluebells! # speaker: Fae # expr: surprised # sound: chime-blue # cam: 365, 570 # zoom: 1.09 # pose: shock
 They are showing hidden stepping stones right through the lavender mist! # speaker: Fae # expr: determined # pose: fae talk
 {jordan_joined: Jordan grins. "Grandma's lantern found the secret rune path! One stone at a time!" # speaker: Jordan # expr: happy # pose: jordan cheer}
@@ -257,6 +257,8 @@ Under the lantern's violet beam, the bluebell runes shimmer faintly, then fade b
     A starry hoot echoes from the southeast clearing of Whispering Woods! Let's calm Starey Owl at its mossy perch before crossing the mist. # speaker: Fae # expr: determined
 - not fridge_fixed or not garden_planted:
     Our Whispering Woods clubhouse still needs Sue's fridge humming and Jordan's garden planted! Let's finish fixing up the clubhouse before crossing the mist. # speaker: Fae # expr: determined
+- not hollow_crest_awakened:
+    Deep woodland chimes are still sleeping in The Ancient Hollow west of Whispering Woods! Let's awaken the Heartwood Crest there before crossing the mist. # speaker: Fae # expr: determined
 }
 -> DONE
 = again

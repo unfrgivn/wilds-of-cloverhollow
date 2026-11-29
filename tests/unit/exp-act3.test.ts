@@ -236,7 +236,7 @@ describe("Act 3 Expansion: 4-Room Crystal Cavern, Pinecone Hot Springs & Ancient
     expect(isSteppingStoneGroupLit(world, { ...solved, lantern: false }, stepsGroup)).toBe(true);
   });
 
-  it("enforces requiredCompanion jordan and minPartySize 4 in cavern-resonance", () => {
+  it("enforces requiredCompanion jordan and minPartySize 3 in cavern-resonance", () => {
     const area = areaOrThrow("cavern-resonance");
     const jordanPlate = area.puzzles?.plates?.find((p) => p.id === "resonance-plate-jordan");
     const suePlate = area.puzzles?.plates?.find((p) => p.id === "resonance-plate-sue");
@@ -269,15 +269,13 @@ describe("Act 3 Expansion: 4-Room Crystal Cavern, Pinecone Hot Springs & Ancient
     };
     expect(isPressurePlateActive(area, wrongHolder, jordanPlate)).toBe(false);
 
-    // 3 companions (maddie, sue, jordan): Jordan is accepted on his plate,
-    // but minPartySize: 4 blocks goal completion at 3 companions!
-    const threeCompanions = makeAreaState(
+    // 2 companions (maddie, sue): lacks Jordan & minPartySize 3 so party lock stays unsolved.
+    const twoCompanions = makeAreaState(
       "cavern-resonance",
       "mirrors",
       { has_flute: true },
-      ["maddie", "sue", "jordan"],
+      ["maddie", "sue"],
     );
-    expect(availableHoldCompanion(threeCompanions, jordanPlate)?.id).toBe("jordan");
 
     const placeAllFour = (base: State): State => ({
       ...base,
@@ -297,19 +295,20 @@ describe("Act 3 Expansion: 4-Room Crystal Cavern, Pinecone Hot Springs & Ancient
       },
     });
 
-    const blockedAt3 = evaluatePuzzleGoals(world, area, placeAllFour(threeCompanions));
-    expect(blockedAt3.puzzles?.["cavern-resonance-party"]).toBeUndefined();
+    const blockedAt2 = evaluatePuzzleGoals(world, area, placeAllFour(twoCompanions));
+    expect(blockedAt2.puzzles?.["cavern-resonance-party"]).toBeUndefined();
 
-    // 4 companions (maddie, sue, jordan, pond-pup): satisfies minPartySize: 4 and solves!
-    const fourCompanions = makeAreaState(
+    // 3 companions (maddie, sue, jordan + Fae = full 4-party): satisfies minPartySize 3 and solves!
+    const fullParty = makeAreaState(
       "cavern-resonance",
       "mirrors",
       { has_flute: true },
-      ["maddie", "sue", "jordan", "pond-pup"],
+      ["maddie", "sue", "jordan"],
     );
-    const solvedParty = evaluatePuzzleGoals(world, area, placeAllFour(fourCompanions));
+    expect(availableHoldCompanion(fullParty, jordanPlate)?.id).toBe("jordan");
+    const solvedParty = evaluatePuzzleGoals(world, area, placeAllFour(fullParty));
     expect(solvedParty.puzzles?.["cavern-resonance-party"]).toBe(true);
-    expect(solvedParty.coins).toBe(fourCompanions.coins + 15);
+    expect(solvedParty.coins).toBe(fullParty.coins + 15);
 
     // Completing both sliding flow plates + 5-note shrine bell unlocks cavern_resonance_solved.
     const vaultReady: State = {

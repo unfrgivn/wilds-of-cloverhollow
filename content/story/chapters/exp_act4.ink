@@ -6,6 +6,12 @@ Glowing mossy roots twist shut over the southern archway. # speaker: Fae # expr:
 The bell-flower shrine across the Misty Path has to sing before these deeper roots will open. # speaker: Fae # expr: determined
 -> DONE
 
+=== mist_forest_canopy_gate ===
+{not seal_open: -> mist_seal}
+Woven starlight roots curl tightly across the direct path into the Enchanted Forest! # speaker: Fae # expr: worried
+The bell-flower seal opened the Root Labyrinth archway just to the southeast — we must take the Enchanted Canopy path and calm the Dreamweaver Stag at the Heartwood Sanctuary Gate first! # speaker: Fae # expr: determined
+-> DONE
+
 === root_entry_lore ===
 {root_labyrinth_solved:
     Both lavender prisms sing across the roots, and the thorny barrier up the terraced steps has parted wide! # speaker: Fae # expr: happy

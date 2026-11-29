@@ -150,7 +150,6 @@ export function createPhotoStationeryBar(
   const stampChip = element("button", "photo-stamp-chip", bar);
   stampChip.type = "button";
   stampChip.title = "Cycle postcard stamp (T / Shift+T)";
-  setAttribute(stampChip, "aria-label", "Cycle postcard stamp (T)");
   stampChip.addEventListener("click", () => {
     if (handlers?.onCycleStamp !== undefined) handlers.onCycleStamp();
     else stepPostcardStamp(1);
@@ -159,6 +158,11 @@ export function createPhotoStationeryBar(
   const syncStamp = (stamp: PostcardStampId = getPostcardStamp()): void => {
     setAttribute(stampChip, "data-photo-stamp", stamp);
     stampChip.textContent = stampChipLabel(stamp);
+    setAttribute(
+      stampChip,
+      "aria-label",
+      `Cycle postcard stamp: ${POSTCARD_STAMP_META[stamp].label} (T)`,
+    );
   };
 
   const sync = (

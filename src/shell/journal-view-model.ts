@@ -94,29 +94,13 @@ export function cropCreditFrame(frame: AtlasFrame): AtlasFrame {
 }
 
 export type JournalViewParams = {
-  world: World;
-  state: State;
-  notes: string[];
-  mapCentres: Record<string, Point>;
-  art: JournalArt;
-  muted: boolean;
-  level: AudioLevel;
-  musicMuted: boolean;
-  musicLevel: AudioLevel;
-  ambienceMuted: boolean;
-  nowPlaying: string;
-  jukebox?: JukeboxMeta;
-  arcadeRecords?: MinigameRecords;
-  gentleTiming: boolean;
-  keyHints: boolean;
-  wayfinderEnabled?: boolean;
-  textSpeed: TextSpeed;
-  reducedMotion: boolean;
-  hasLantern: boolean;
-  hasFlute: boolean;
-  hasLasso: boolean;
-  inputMode?: JournalInputMode;
-  canPhoto?: boolean;
+  world: World; state: State; notes: string[]; mapCentres: Record<string, Point>; art: JournalArt;
+  muted: boolean; level: AudioLevel; musicMuted: boolean; musicLevel: AudioLevel;
+  ambienceMuted: boolean; nowPlaying: string; jukebox?: JukeboxMeta;
+  arcadeRecords?: MinigameRecords; gentleTiming: boolean; keyHints: boolean;
+  wayfinderEnabled?: boolean; textSpeed: TextSpeed; reducedMotion: boolean;
+  hasLantern: boolean; hasFlute: boolean; hasLasso: boolean;
+  inputMode?: JournalInputMode; canPhoto?: boolean;
 };
 
 function buildBadgesView(world: World, state: State, art: JournalArt): JournalView["badges"] {

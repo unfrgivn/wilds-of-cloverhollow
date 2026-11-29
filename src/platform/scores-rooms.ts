@@ -1,21 +1,11 @@
-import {
-  arp,
-  padBars,
-  phrase,
-  pulseBars,
-  waltzAccomp,
-  type Score,
-} from "./scores-helpers";
+import { arp, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 
 // 24. Cabin: "Timber & Tea" — 92 BPM, 3/4 A major cozy alpine folk air (16 bars)
 const cabinScore: Score = {
-  bpm: 92,
-  stepsPerBar: 12,
-  bars: 16,
+  bpm: 92, stepsPerBar: 12, bars: 16,
   tracks: [
     {
-      voice: "piano",
-      gain: 0.5,
+      voice: "piano", gain: 0.5,
       notes: waltzAccomp(
         [
           [57, [61, 64, 69]], // A

@@ -384,19 +384,14 @@ const festivalScore: Score = {
       ],
     },
     {
-      voice: "bass",
-      gain: 0.48,
-      notes: stepBass(
-        [
-          [38, 45], [43, 50], [47, 42], [45, 40], [38, 45], [42, 49], [43, 50], [45, 40],
-          [43, 50], [45, 52], [42, 49], [47, 42], [40, 47], [43, 50], [45, 40], [38, 38],
-        ],
-        16, 8, 6, 6, 0.6, 0.5,
-      ),
+      voice: "bass", gain: 0.48,
+      notes: stepBass([
+        [38, 45], [43, 50], [47, 42], [45, 40], [38, 45], [42, 49], [43, 50], [45, 40],
+        [43, 50], [45, 52], [42, 49], [47, 42], [40, 47], [43, 50], [45, 40], [38, 38],
+      ], 16, 8, 6, 6, 0.6, 0.5),
     },
     {
-      voice: "shaker",
-      gain: 0.18,
+      voice: "shaker", gain: 0.18,
       notes: pulseBars(16, 16, [
         [2, 78, 1, 0.3], [6, 82, 1, 0.36], [10, 78, 1, 0.28], [14, 84, 1, 0.34],
       ]),
@@ -404,8 +399,4 @@ const festivalScore: Score = {
   ],
 };
 
-export const sanctuaryScores = {
-  summit: summitScore,
-  taco: tacoScore,
-  festival: festivalScore,
-};
+export const sanctuaryScores = { summit: summitScore, taco: tacoScore, festival: festivalScore };

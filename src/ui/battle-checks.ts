@@ -11,6 +11,7 @@ import {
 import {
   createBattleChecksV2, spinSnagButtonLabel, whackKeyCap, type BattleCheckV2View,
 } from "./battle-checks-v2";
+import { bindAccessibleActionButton } from "./battle-checks-v2-meta";
 import type { HudInputMode } from "./hud-hints";
 import {
   bindPointerHold, bindPointerMoveHold, isConfirmCheckKind, isDirectionalCheckKind,
@@ -18,11 +19,11 @@ import {
 import type { EchoNote, Point } from "../core";
 
 export {
-  adaptHintForInputMode, chainIcon, clamp01, createClassicBattleChecks, echoChimeMeta, GRADE_GAP,
-  gradeLabels, isClassicCheckView, peekabooEyesIcon, peekabooLabels, peekabooStarIcon, PUFF_GAP,
-  PUFF_SPACING, renderGrade, resolveCheckPointerDirection, spinSnagButtonLabel, starIcon,
-  SWOOSH_CYCLES, swooshIcon, tracePathData, whackKeyCap, type BattleCheckV2View,
-  type BattleCheckView, type ClassicBattleCheckView, type TimingGrade,
+  adaptHintForInputMode, bindAccessibleActionButton, chainIcon, clamp01, createClassicBattleChecks,
+  echoChimeMeta, GRADE_GAP, gradeLabels, isClassicCheckView, peekabooEyesIcon, peekabooLabels,
+  peekabooStarIcon, PUFF_GAP, PUFF_SPACING, renderGrade, resolveCheckPointerDirection,
+  spinSnagButtonLabel, starIcon, SWOOSH_CYCLES, swooshIcon, tracePathData, whackKeyCap,
+  type BattleCheckV2View, type BattleCheckView, type ClassicBattleCheckView, type TimingGrade,
 };
 
 /** The complete check overlay, kept in one fixed DOM layer above the scene. */
@@ -119,10 +120,7 @@ export function createBattleCheck(root: HTMLElement): {
     const name = element("span", "battle-echo-name");
     name.textContent = meta.label;
     button.append(arrow, name);
-    button.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      echoNoteHandler(meta.note);
-    });
+    bindAccessibleActionButton(button, () => echoNoteHandler(meta.note));
     echoPad.append(button);
     return button;
   });

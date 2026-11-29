@@ -257,6 +257,18 @@ battleHud.onFlute(() => {
 });
 check.onEchoNote((note) => {
   root.dataset.echoNote = String(note);
+  root.dataset.echoCount = String(Number(root.dataset.echoCount ?? "0") + 1);
+});
+check.onCheckChoice((index) => {
+  root.dataset.checkChoice = String(index);
+  root.dataset.checkChoiceCount = String(Number(root.dataset.checkChoiceCount ?? "0") + 1);
+});
+check.onSpinArrow((dir) => {
+  root.dataset.spinArrow = `${dir.x},${dir.y}`;
+  root.dataset.spinArrowCount = String(Number(root.dataset.spinArrowCount ?? "0") + 1);
+});
+check.onSnagConfirm(() => {
+  root.dataset.snagCount = String(Number(root.dataset.snagCount ?? "0") + 1);
 });
 dialogue.onChoose((index) => {
   root.dataset.chosen = String(index);

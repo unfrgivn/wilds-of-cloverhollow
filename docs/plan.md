@@ -14372,5 +14372,16 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 22/22 Chromium & WebKit Shrine
   e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 386: 100% WCAG 2.1.1 Keyboard & VoiceOver Button-Activation Parity Across All Battle Check `<button>`s & Zero-Cycle `battle-checks-v2-meta.ts` + `battle-command-icons.ts` Splits (`<= 475`-Line `src/ui/` Gate, Track E19CY) **Status:** ✅ Completed (2026-11-29)
+- **Shared `bindAccessibleActionButton` & 100% WCAG 2.1.1 Battle Check `<button>` Activation Parity (`src/ui/battle-checks-v2-meta.ts`, `src/ui/battle-checks-v2.ts`, `src/ui/battle-checks.ts`):**
+  - Exports pure DOM helper `bindAccessibleActionButton(button, onActivate, options?)` firing on `pointerdown`, VoiceOver/Switch Control `click` (`event.detail === 0`, zero mouse double-fire on `detail >= 1`), and focused non-repeat `Enter`/`Space` `keydown` (`preventDefault` + `stopPropagation`), ignoring all events while `disabled` or `hidden`.
+  - Wires all five interactive battle-check `<button>` families (`.battle-which-one-cup`, `.battle-whack-slot`, `.battle-spin-snag-petal`, `.battle-spin-snag-btn` in `src/ui/battle-checks-v2.ts`, preserving `stopPropagation: true` on `spin-snag` petals and `SNAG!`, plus `.battle-echo-chime` in `src/ui/battle-checks.ts`) through `bindAccessibleActionButton`.
+- **Zero-Cycle `src/ui/battle-checks-v2-meta.ts` & `src/ui/battle-command-icons.ts` Splits Enforcing Permanent `<= 475`-Line `src/ui/` Gate:**
+  - Extracts `BattleCheckV2View`, `BattleCheckV2Callbacks`, `WHACK_SLOT_META`, `SPIN_PETALS`, `whackKeyCap`, `spinSnagButtonLabel`, `whichOnePhaseLabel`, pure helpers, and `bindAccessibleActionButton` into zero-cycle `src/ui/battle-checks-v2-meta.ts` (`< 180` lines, routed into `ui-overlays`, re-exported reference-identically `===` from `src/ui/battle-checks-v2.ts` `476 -> < 340` lines).
+  - Extracts `drawFeeling`, `battleCommandPreview`, `allyTargetPortraitExpression`, `formatAllyTargetLabel`, `isPartyCastId`, and command/treat/ally view types into zero-cycle `src/ui/battle-command-icons.ts` (`< 190` lines, routed into `ui-overlays`, re-exported reference-identically `===` from `src/ui/battle-command-menu.ts` `477 -> < 350` lines).
+  - Enforces a permanent `<= 475`-line architecture gate across 100% of `src/ui/*.ts` (alongside `<= 475` for `src/core/` excluding `types.ts` and `src/render/`, and `<= 500` across all non-`types.ts` `src/**/*.ts`), with zero `src/core` edits, zero save-version bumps, zero replay hash shifts, and zero resting visual pixel diffs.
+- Evidence: `tests/unit/milestone-386.test.ts` and `tests/e2e/milestone-386.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-386`, `385`, `384`, `382`, `380`, `363`, `348`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-overlays` `< 300 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `64` CSS files guarded), Chromium & WebKit e2e (`milestone-386`, `385`, `348`), and 22/22 Chromium (`ui-gallery` `battle-`, `0` snapshot diffs).
+
 
 

@@ -1,18 +1,27 @@
 import "./journal-bestiary.css";
+import { getGentleTiming } from "../platform/game-settings";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
-import { feelingMarkup, heartMarkup, icon } from "./icons";
+import {
+  BESTIARY_EMBLEM_MARKUP, buildSilhouetteDetail, buildTacticalHeaderCopy, buildTacticalSections,
+  createSilhouetteSvg, formatBestiaryEncoreBadge, makeBestiarySvg, previewBestiaryMatchupOdds,
+  type BestiaryEncoreRecord, type BestiaryMatchupOdds,
+} from "./journal-bestiary-detail";
 import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
 import {
   createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
 } from "./portrait-medallion";
-import type { BestiaryCategory, BestiaryEntry, BestiaryFilter, BestiarySummary } from "../core";
+import type { BestiaryEntry, BestiaryFilter, BestiarySummary } from "../core";
 
-const svgNamespace = "http://www.w3.org/2000/svg";
+export {
+  formatBestiaryEncoreBadge, previewBestiaryMatchupOdds,
+  type BestiaryEncoreRecord, type BestiaryMatchupOdds,
+};
 
 export type JournalBestiaryEntry = BestiaryEntry & { image: AtlasImage | null };
 export type JournalBestiaryRenderView = Omit<BestiarySummary, "entries"> & {
-  entries: JournalBestiaryEntry[];
+  entries: JournalBestiaryEntry[]; equippedBadgeIds?: readonly string[];
+  encoreUnlocked?: boolean; encoreByCritter?: Readonly<Record<string, BestiaryEncoreRecord>>;
 };
 export type JournalBestiaryOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
@@ -66,78 +75,15 @@ function makeButton(className: string, ariaLabel: string, text = ""): HTMLButton
 function textEl<K extends keyof HTMLElementTagNameMap>(
   tag: K, className: string, text: string, parent?: Element,
 ): HTMLElementTagNameMap[K] {
-  const node = element(tag, className, parent);
-  node.textContent = text;
-  return node;
+  const node = element(tag, className, parent); node.textContent = text; return node;
 }
 function isFocusable(node: HTMLElement | null): node is HTMLElement {
   return node !== null && node.isConnected && node.closest("[hidden]") === null;
 }
-function makeSvg(className: string, viewBox: string, markup: string): SVGSVGElement {
-  const svg = document.createElementNS(svgNamespace, "svg");
-  setAttrs(svg, { class: className, viewBox, "aria-hidden": "true" });
-  svg.innerHTML = markup;
-  return svg;
-}
 
-const EMBLEM_MARKUP =
-  '<path d="M18.2 18.2 L24.6 24.6" stroke="#47321f" stroke-width="4.2" stroke-linecap="round"/>' +
-  '<path d="M18.2 18.2 L24.4 24.4" stroke="#d99a54" stroke-width="2" stroke-linecap="round"/>' +
-  '<circle cx="12" cy="12" r="9.4" fill="#fffaf0" stroke="#47321f" stroke-width="1.8"/>' +
-  '<circle cx="12" cy="12" r="7.2" fill="#e5f4df" stroke="#6f9e62" stroke-width="1"/>' +
-  '<path d="M8.4 15.2 C8.2 10.6 11.4 7.8 15.8 8.4 C15.6 12.6 12.8 15.4 8.4 15.2 Z" ' +
-  'fill="#7ec47f" stroke="#47321f" stroke-width="1.2" stroke-linejoin="round"/>' +
-  '<path d="M9 14.6 Q11.8 11.8 14.8 9.2" fill="none" stroke="#47321f" stroke-width="1" ' +
-  'stroke-linecap="round"/><circle cx="9.2" cy="8.2" r="1.2" fill="#fffdf7"/>';
-
-const SILHOUETTE_QUESTION =
-  '<path d="M27.6 33.4 C27.6 28.6 36.4 28.6 36.4 33.2 C36.4 36.4 32 36.6 32 40.4" ' +
-  'fill="none" stroke="#fff6d6" stroke-width="3.2" stroke-linecap="round"/>' +
-  '<circle cx="32" cy="45.8" r="2.1" fill="#fff6d6"/>' +
-  '<path d="M12 19 L13.4 22.2 L16.6 23.6 L13.4 25 L12 28.2 L10.6 25 L7.4 23.6 L10.6 22.2 Z" ' +
-  'fill="#f6cf4f" stroke="#47321f" stroke-width="0.9"/>' +
-  '<path d="M52 14 L53 16.5 L55.5 17.5 L53 18.5 L52 21 L51 18.5 L48.5 17.5 L51 16.5 Z" ' +
-  'fill="#f6cf4f" stroke="#47321f" stroke-width="0.8"/>';
-
-function createSilhouetteSvg(category: BestiaryCategory): SVGSVGElement {
-  const body =
-    category === "boss"
-      ? '<path d="M22 18 L25 10 L32 15 L39 10 L42 18 Z" fill="#f6cf4f" stroke="#47321f" ' +
-        'stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M15 54 C14 40 20 32 23 30 C19 25 22 18 32 18 C42 18 45 25 41 30 ' +
-        'C44 32 50 40 49 54 Z" fill="#523a25" stroke="#47321f" stroke-width="2.2" ' +
-        'stroke-linejoin="round"/>'
-      : '<path d="M47 45 C54 43 56 35 51 32 C48 30 46 34 45 38" fill="none" stroke="#47321f" ' +
-        'stroke-width="4.5" stroke-linecap="round"/>' +
-        '<path d="M21 26 L17 13 L27 20 C30 19 34 19 37 20 L47 13 L43 26 ' +
-        'C47 30 48 37 46 44 C44 51 38 54 32 54 C26 54 20 51 18 44 C16 37 17 30 21 26 Z" ' +
-        'fill="#523a25" stroke="#47321f" stroke-width="2.2" stroke-linejoin="round"/>';
-  return makeSvg("journal-bestiary-silhouette-svg", "0 0 64 64", body + SILHOUETTE_QUESTION);
-}
-
-function buildSilhouetteDetail(entry: JournalBestiaryEntry): DocumentFragment {
-  const frag = document.createDocumentFragment();
-  const head = element("div", "journal-bestiary-detail-head");
-  element("div", "journal-bestiary-medallion is-silhouette", head)
-    .append(createSilhouetteSvg(entry.category));
-  const copy = element("div", "journal-bestiary-detail-copy", head);
-  textEl("h4", "journal-bestiary-name", "???", copy);
-  const pills = element("div", "journal-bestiary-pills", copy);
-  const catText = entry.category === "boss" ? "Mini-Boss" : "Wild Critter";
-  textEl("span", `journal-bestiary-pill is-${entry.category}`, catText, pills);
-  textEl("span", "journal-bestiary-pill is-mystery", "Undiscovered", pills);
-  const hintBox = element("div", "journal-bestiary-hint-box");
-  textEl("div", "journal-bestiary-section-label", "WHERE TO LOOK", hintBox);
-  textEl("p", "journal-bestiary-hint-text", entry.regionHint, hintBox);
-  const prompt = textEl(
-    "p", "journal-bestiary-mystery-note",
-    "Calm this friend in the valley to unlock feelings, favorite treats, and battle tips!",
-  );
-  frag.append(head, hintBox, prompt);
-  return frag;
-}
-
-function buildTacticalDetail(entry: JournalBestiaryEntry): DocumentFragment {
+function buildTacticalDetail(
+  entry: JournalBestiaryEntry, view: JournalBestiaryRenderView, gentleTiming: boolean,
+): DocumentFragment {
   const frag = document.createDocumentFragment();
   const head = element("div", "journal-bestiary-detail-head");
   const castId = entry.calmed ? encoreBossPortraitCast(entry.critterId, entry.calmed) : null;
@@ -156,89 +102,32 @@ function buildTacticalDetail(entry: JournalBestiaryEntry): DocumentFragment {
     setAttrs(portrait, { role: "img", "aria-label": entry.displayName });
     applyAtlasCrop(portrait, entry.image);
   } else medallion.append(createSilhouetteSvg(entry.category));
-  const copy = element("div", "journal-bestiary-detail-copy", head);
-  const titleRow = element("div", "journal-bestiary-title-row", copy);
-  textEl("h4", "journal-bestiary-name", entry.displayName, titleRow);
-  const catText = entry.category === "boss" ? "Mini-Boss" : "Wild Critter";
-  textEl("span", `journal-bestiary-pill is-${entry.category}`, catText, titleRow);
-  if (entry.oldFriend) {
-    textEl("span", "journal-bestiary-pill is-old-friend", "★ Old Friend", titleRow);
-  }
-  const dodge = entry.baseDodgePct !== null ? ` · Base Dodge ${entry.baseDodgePct}%` : "";
-  const sub = `Lv ${entry.level ?? 1} · ${entry.chaosName ?? entry.displayName}${dodge}`;
-  textEl("div", "journal-bestiary-sub", sub, copy);
-  const knownLands = entry.lands.filter((land) => land !== "???");
-  const foundText = knownLands.length > 0 ? ` · ${knownLands.join(", ")}` : "";
-  const calmCount = entry.calms > 0
-    ? `Calmed ${entry.calms} ${entry.calms === 1 ? "time" : "times"}` : "Sticker collected";
-  textEl("div", "journal-bestiary-meta", `${calmCount}${foundText}`, copy);
-  frag.append(head);
-
-  if (entry.feelings.length > 0 || entry.favouriteTreats.length > 0) {
-    const grid = element("div", "journal-bestiary-tactics-grid");
-    if (entry.feelings.length > 0) {
-      const sec = element("div", "journal-bestiary-section", grid);
-      textEl("div", "journal-bestiary-section-label", "FEELINGS & COUNTERS", sec);
-      const row = element("div", "journal-bestiary-feelings", sec);
-      for (const f of entry.feelings) {
-        element("span", "journal-bestiary-feeling-pill", row).append(
-          icon(feelingMarkup[f.id], "journal-bestiary-icon"), `${f.label} → ${f.answerLabel}`,
-        );
-      }
-    }
-    if (entry.favouriteTreats.length > 0) {
-      const sec = element("div", "journal-bestiary-section", grid);
-      textEl("div", "journal-bestiary-section-label", "FAVORITE TREATS", sec);
-      const row = element("div", "journal-bestiary-treats", sec);
-      for (const treat of entry.favouriteTreats) {
-        element("span", "journal-bestiary-treat-pill", row)
-          .append(icon(heartMarkup, "journal-bestiary-icon"), treat);
-      }
-    }
-    frag.append(grid);
-  }
-  if (entry.checkStyle !== null || entry.windUpTell !== null) {
-    const callouts = element("div", "journal-bestiary-callouts");
-    if (entry.checkStyle !== null) {
-      const box = element("div", "journal-bestiary-check", callouts);
-      const bh = element("div", "journal-bestiary-callout-head", box);
-      textEl("span", "journal-bestiary-section-label", "BATTLE CHECK", bh);
-      textEl("span", "journal-bestiary-check-badge", entry.checkStyle.label, bh);
-      textEl("p", "journal-bestiary-callout-text", entry.checkStyle.tip, box);
-    }
-    if (entry.windUpTell !== null) {
-      const box = element("div", "journal-bestiary-windup", callouts);
-      textEl("div", "journal-bestiary-section-label", "BATTLE TELL", box);
-      textEl("p", "journal-bestiary-callout-text", entry.windUpTell, box);
-    }
-    frag.append(callouts);
-  }
-  if (entry.phase2Tell !== null) {
-    const box = element("div", "journal-bestiary-phase2");
-    const bh = element("div", "journal-bestiary-callout-head", box);
-    const p2 = entry.phase2Tell;
-    textEl("span", "journal-bestiary-phase2-badge", `PHASE 2 · ${p2.phaseTitle}`, bh);
-    textEl("span", "journal-bestiary-phase2-check", p2.signatureCheckLabel, bh);
-    textEl("p", "journal-bestiary-callout-text", p2.tip, box);
-    frag.append(box);
-  }
-  if (entry.formations.length > 0) {
-    const sec = element("div", "journal-bestiary-formations");
-    textEl("div", "journal-bestiary-section-label", "WILD FORMATIONS", sec);
-    const chips = element("div", "journal-bestiary-formation-list", sec);
-    for (const t of entry.formations) textEl("span", "journal-bestiary-formation-chip", t, chips);
-    frag.append(sec);
-  }
+  const encoreBadge = formatBestiaryEncoreBadge(
+    view.encoreByCritter?.[entry.critterId], view.encoreUnlocked === true,
+  );
+  head.append(buildTacticalHeaderCopy(entry, encoreBadge));
+  const odds = previewBestiaryMatchupOdds(
+    entry.level ?? 1, view.equippedBadgeIds ?? [], gentleTiming,
+  );
+  frag.append(head, buildTacticalSections(entry, odds));
   return frag;
 }
 
 function viewSignature(
   view: JournalBestiaryRenderView, filter: BestiaryFilter, activeId: string | null,
+  gentleTiming: boolean,
 ): string {
   const rows = view.entries
-    .map((e) => `${e.stickerId}:${e.calmed ? 1 : 0}:${e.calms}:${e.image ? 1 : 0}`)
+    .map((e) => {
+      const enc = view.encoreByCritter?.[e.critterId];
+      const encKey = enc === undefined ? "" : `:${enc.won ? 1 : 0}/${enc.bestStars}`;
+      return `${e.stickerId}:${e.calmed ? 1 : 0}:${e.calms}:${e.image ? 1 : 0}${encKey}`;
+    })
     .join(",");
-  return `${filter}|${activeId ?? ""}|${view.calmedCount}/${view.totalCount}|${rows}`;
+  const pins = (view.equippedBadgeIds ?? []).join(",");
+  const flags = `${gentleTiming ? 1 : 0}:${view.encoreUnlocked ? 1 : 0}`;
+  const head = `${filter}|${activeId ?? ""}|${view.calmedCount}/${view.totalCount}`;
+  return `${head}|${pins}|${flags}|${rows}`;
 }
 
 /** Creates Fae's Tactical Strategy Bestiary modal and Stickers-page banner trigger. */
@@ -249,13 +138,12 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
 
   const head = element("div", "journal-bestiary-head", card);
   const titleWrap = element("div", "journal-bestiary-title-wrap", head);
-  titleWrap.append(makeSvg("journal-bestiary-emblem", "0 0 28 28", EMBLEM_MARKUP));
+  titleWrap.append(makeBestiarySvg("journal-bestiary-emblem", "0 0 28 28", BESTIARY_EMBLEM_MARKUP));
   textEl("h3", "journal-bestiary-title", "STRATEGY BESTIARY", titleWrap);
   const countPill = element("span", "journal-bestiary-count", titleWrap);
   setAttrs(countPill, { "aria-live": "polite", "aria-atomic": "true" });
   const closeBtn = makeButton("journal-bestiary-close", "Close Strategy Bestiary", "×");
   head.append(closeBtn);
-
   const filterBar = element("div", "journal-bestiary-filters", card);
   setAttrs(filterBar, { role: "group", "aria-label": "Bestiary filters" });
   const filterButtons = new Map<BestiaryFilter, HTMLButtonElement>();
@@ -264,13 +152,11 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     setAttribute(btn, "data-bestiary-filter", item.id);
     filterBar.append(btn); filterButtons.set(item.id, btn);
   }
-
   const body = element("div", "journal-bestiary-body", card);
   const roster = element("div", "journal-bestiary-roster", body);
   setAttrs(roster, { role: "list", "aria-label": "Bestiary roster" });
   const detail = element("section", "journal-bestiary-detail", body);
   setAttrs(detail, { "aria-live": "polite", "aria-atomic": "true" });
-
   const footer = element("div", "journal-bestiary-footer", card);
   const pager = element("div", "journal-bestiary-pager", footer);
   const prevBtn = makeButton("journal-bestiary-nav journal-bestiary-prev",
@@ -281,11 +167,12 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     "Next bestiary entry", "›");
   pager.append(prevBtn, counter, nextBtn);
   textEl("span", "journal-bestiary-keys", "←/→ Entry · [/] Filter · Esc Close", footer);
-
   const banner = makeButton("journal-bestiary-banner", "Open Strategy Bestiary");
   banner.hidden = true;
   const bannerMain = element("span", "journal-bestiary-banner-main", banner);
-  bannerMain.append(makeSvg("journal-bestiary-banner-emblem", "0 0 28 28", EMBLEM_MARKUP));
+  bannerMain.append(
+    makeBestiarySvg("journal-bestiary-banner-emblem", "0 0 28 28", BESTIARY_EMBLEM_MARKUP),
+  );
   textEl("span", "journal-bestiary-banner-label", "Strategy Bestiary", bannerMain);
   const bannerRight = element("span", "journal-bestiary-banner-right", banner);
   const bannerCount = element("span", "journal-bestiary-banner-count", bannerRight);
@@ -301,7 +188,6 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     if (!openState && overlay.hidden) return;
     openState = false; signature = ""; overlay.hidden = true;
   };
-
   const close = (): void => {
     if (!openState && overlay.hidden) return;
     const closingId = activeId; const fromSlot = openedFromSlot; const target = returnFocusEl;
@@ -314,16 +200,15 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     }
     if (isFocusable(target)) target.focus({ preventScroll: true });
   };
-
   const renderModal = (view: JournalBestiaryRenderView, scrollActive = false): void => {
     overlay.hidden = false;
     const filtered = filterEntries(view.entries, activeFilter);
     const current = filtered.find((item) => item.stickerId === activeId) ?? filtered[0] ?? null;
     activeId = current?.stickerId ?? null;
-    const nextSig = viewSignature(view, activeFilter, activeId);
+    const gentleTiming = getGentleTiming();
+    const nextSig = viewSignature(view, activeFilter, activeId, gentleTiming);
     if (nextSig === signature) return;
     signature = nextSig;
-
     const savedRosterScroll = roster.scrollTop;
     const tally = `${view.calmedCount}/${view.totalCount} Calmed`;
     setText(countPill, `${tally} · ${view.bossesCalmed}/${view.bossesTotal} Bosses`);
@@ -338,7 +223,6 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       setAttribute(btn, "aria-pressed", String(selected));
       btn.classList.toggle("is-active", selected);
     }
-
     roster.replaceChildren(...filtered.map((entry) => {
       const selected = entry.stickerId === activeId;
       const itemBtn = makeButton(
@@ -359,7 +243,6 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       });
       return itemBtn;
     }));
-
     if (current === null) {
       setAttribute(detail, "data-bestiary-mode", "silhouette");
       const msg = "No critters match this filter yet. Keep exploring Cloverhollow!";
@@ -368,19 +251,19 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     } else {
       setAttribute(detail, "data-bestiary-mode", current.calmed ? "tactical" : "silhouette");
       detail.replaceChildren(
-        current.calmed ? buildTacticalDetail(current) : buildSilhouetteDetail(current),
+        current.calmed
+          ? buildTacticalDetail(current, view, gentleTiming)
+          : buildSilhouetteDetail(current),
       );
       setText(counter, `${filtered.indexOf(current) + 1} / ${filtered.length}`);
       prevBtn.disabled = filtered.length < 2; nextBtn.disabled = filtered.length < 2;
     }
-
     roster.scrollTop = savedRosterScroll;
     if (scrollActive) {
       roster.querySelector<HTMLButtonElement>(".journal-bestiary-item.is-active")
         ?.scrollIntoView?.({ block: "nearest" });
     }
   };
-
   const stepEntry = (delta: -1 | 1): boolean => {
     if (!openState || latestView === undefined) return false;
     const filtered = filterEntries(latestView.entries, activeFilter);
@@ -393,14 +276,12 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     renderModal(latestView, true); options?.onStep?.();
     return true;
   };
-
   const setFilter = (next: BestiaryFilter): void => {
     if (activeFilter === next) return;
     activeFilter = next; detail.scrollTop = 0; roster.scrollTop = 0;
     options?.onFilterChange?.();
     if (openState && latestView !== undefined) renderModal(latestView, true);
   };
-
   const open: JournalBestiaryControl["open"] = (view, initialStickerId, returnTarget) => {
     if (view === undefined || view.entries.length === 0) return;
     const wasOpen = openState; options?.onBeforeOpen?.();
@@ -426,7 +307,6 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     } else card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };
-
   const sync: JournalBestiaryControl["sync"] = (view, anchor) => {
     latestView = view;
     const showBanner = view !== undefined && view.calmedCount > 0;

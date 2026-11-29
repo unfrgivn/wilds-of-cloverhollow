@@ -95,11 +95,11 @@ test.describe(
         expect(frogText).toContain("Together!");
         expect(frogText).not.toMatch(STALE_TIMING_COPY);
 
-        // Switch to Mini-Bosses and inspect Mr. Pip: Base Dodge 21% + modernized Phase-2 tip.
+        // Switch to Mini-Bosses and inspect Mr. Pip: Base Dodge 24% + modernized Phase-2 tip.
         await page.locator('[data-bestiary-filter="bosses"]').click();
         await page.locator('[data-bestiary-id="arcade-keeper"]').click();
         await expect(detail.locator(".journal-bestiary-name")).toHaveText("Mr. Pip");
-        await expect(detail.locator(".journal-bestiary-sub")).toContainText("Base Dodge 21%");
+        await expect(detail.locator(".journal-bestiary-sub")).toContainText("Base Dodge 24%");
         const pipText = await detail.innerText();
         expect(pipText).toContain("Jackpot Fever");
         expect(pipText).toContain("[R] Lasso");

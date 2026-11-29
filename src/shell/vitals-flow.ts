@@ -28,6 +28,7 @@ import {
   type World,
 } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
+import type { HealBurstKind } from "../render/overworld-heal-vfx";
 import type { JournalControl } from "../ui/journal";
 import type { JournalMemberVitalsView, JournalVitalsView } from "../ui/journal-camp";
 import { createOverworldVitals, type OverworldVitalsView } from "../ui/overworld-vitals";
@@ -190,6 +191,7 @@ export type VitalsControllerDeps = {
   markDirty: () => void;
   playEffect?: (effect: CompanionAudioEffect) => void;
   playCampEffect?: () => void;
+  onHealBurst?: (kind: HealBurstKind) => void;
   lightHaptic: () => void;
   celebrateHaptic?: () => void;
   invalidate: () => void;
@@ -214,6 +216,7 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
     markDirty,
     playEffect,
     playCampEffect,
+    onHealBurst,
     lightHaptic,
     celebrateHaptic,
     invalidate,
@@ -232,6 +235,7 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
     applyState(next);
     markDirty();
     playActionEffect(action);
+    onHealBurst?.(action === "recover" ? "camp-recover" : "camp-snack");
     lightHaptic();
     invalidate();
   };
@@ -307,6 +311,7 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
       for (const event of events) {
         if (event.type === "rest-heal") {
           playActionEffect("rest-heal");
+          onHealBurst?.("rest-heal");
           (celebrateHaptic ?? lightHaptic)();
           overworldVitals.showHealToast("Rested! Life & Magic full");
         }

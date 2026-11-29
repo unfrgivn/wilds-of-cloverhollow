@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 335)
+Last updated: 2026-11-28 (Milestone 336)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1792,7 +1792,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   `.overworld-vitals`. Resting at any pure `REST_SPOTS` bench, chair, or rug
   (`src/core/rest.ts`) with depleted vitals restores full party Health, Energy,
   and Magic, emits a `rest-heal` event, plays the bespoke `"rest-heal"` foley
-  with a `"celebrate"` haptic (Milestone 253), and shows a transient 2200 ms
+  with a `"celebrate"` haptic (Milestone 253), triggers a 48-tick pooled
+  overworld watercolor healing burst (`computeOverworldHealBurst` in pure
+  zero-Pixi/zero-DOM `src/render/overworld-heal-vfx.ts`, Milestone 334 —
+  emerald-gold `energyRing` + warm `softGlow` + rising `sparkle`s + pastel rose
+  `heart`s framing up to 4 anchors around `anchor.y - 36` on `"rest-heal"`,
+  and Fae-centered bursts on Journal Camp `"camp-recover"` / `"camp-snack"`,
+  rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
+  `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
+  auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
+  Reduced-Motion parity), and shows a transient 2200 ms
   `.overworld-heal-toast` (`role="status"`, `aria-live="polite"`,
   `aria-atomic="true"`, Milestone 251 / Track E19AC) directly below
   `.overworld-vitals` (defensively suppressed in `src/ui/overworld-vitals.css`
@@ -8623,7 +8632,9 @@ trunks keep its two exits.
     `photoMode` reports whether Photo Mode is active (`settings.photoMode` /
     `settings.setPhotoMode` expose the same flag on the dev hook).
     `paperFlipScaleX` reports Fae's active Paper-Flip horizontal turn scale
-    (`1` when idle, paused, in `harness`, or under Reduced Motion), and
+    (`1` when idle, paused, in `harness`, or under Reduced Motion), `healBurst`
+    reports `{ active, kind, particles }` for the pooled overworld rest-heal /
+    camp healing watercolor burst (Milestone 334), and
     `battle.faePose` / `battle.partyPoses` report the active battle actor pose
     animation names; the dev/harness hook also exposes optional
     `previewDialogueTags(tags)` for testing `# pose:` tag rendering during an

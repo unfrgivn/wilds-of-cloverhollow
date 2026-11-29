@@ -23,6 +23,13 @@ import {
 } from "./ground-reactivity";
 import { OverworldEmotesRenderer } from "./overworld-emotes";
 import {
+  computeOverworldHealBurst,
+  OVERWORLD_HEAL_BURST_POOL_SIZE,
+  OVERWORLD_HEAL_BURST_TICKS,
+  type HealBurstKind,
+  type HealBurstRenderInfo,
+} from "./overworld-heal-vfx";
+import {
   computeLanternMote,
   evaluateStarGemGlints,
   LANTERN_MOTE_COUNT,
@@ -80,6 +87,13 @@ export class OverworldEffectsController {
   private readonly starGemPool: { halo: Sprite; star: Sprite }[] = [];
   private activeStarGemGlints = 0;
 
+  private readonly healBurstLayer = new Container();
+  private readonly healBurstPool: Sprite[] = [];
+  private readonly healAnchors: Point[] = [];
+  private healBurstKind: HealBurstKind | null = null;
+  private healBurstStartTick: number | null = null;
+  private healBurstActiveCount = 0;
+
   private readonly timeOfDayTint = new Graphics();
   private readonly timeOfDaySun: Sprite;
   private timeOfDayCachedKey = "";
@@ -117,6 +131,18 @@ export class OverworldEffectsController {
 
     this.starGemLayer.label = "star-gems";
     emissiveLayer.addChild(this.starGemLayer);
+
+    this.healBurstLayer.label = "overworld:heal-burst";
+    this.healBurstLayer.visible = false;
+    for (let i = 0; i < OVERWORLD_HEAL_BURST_POOL_SIZE; i += 1) {
+      const sprite = new Sprite(this.vfx.sparkle);
+      sprite.label = `overworld:heal-burst:${i}`;
+      sprite.anchor.set(0.5);
+      sprite.visible = false;
+      this.healBurstPool.push(sprite);
+      this.healBurstLayer.addChild(sprite);
+    }
+    emissiveLayer.addChild(this.healBurstLayer);
 
     this.timeOfDaySun = new Sprite(this.vfx.softGlow);
     this.timeOfDaySun.label = "time-of-day:sun";
@@ -169,6 +195,74 @@ export class OverworldEffectsController {
 
   clearEmotes(): void {
     this.emotes.clear();
+  }
+
+  triggerHealBurst(kind: HealBurstKind): void {
+    this.healBurstKind = kind;
+    this.healBurstStartTick = null;
+  }
+
+  clearHealBurst(): void {
+    this.healBurstKind = null;
+    this.healBurstStartTick = null;
+    this.healBurstActiveCount = 0;
+    this.healBurstLayer.visible = false;
+    for (const sprite of this.healBurstPool) sprite.visible = false;
+  }
+
+  healBurstInfo(): HealBurstRenderInfo {
+    const active = this.healBurstKind !== null && this.healBurstActiveCount > 0;
+    return {
+      active,
+      kind: active ? this.healBurstKind : null,
+      particles: active ? this.healBurstActiveCount : 0,
+    };
+  }
+
+  updateHealBurst(state: State, playerPos: Point, reducedMotion: boolean): void {
+    if (this.healBurstKind === null) return;
+    if (state.area === "harness" || state.battle !== null || state.arcade !== null) {
+      this.clearHealBurst();
+      return;
+    }
+    if (this.healBurstStartTick === null) this.healBurstStartTick = state.tick;
+    const elapsed = state.tick - this.healBurstStartTick;
+    if (elapsed < 0 || elapsed >= OVERWORLD_HEAL_BURST_TICKS) {
+      this.clearHealBurst();
+      return;
+    }
+    this.healAnchors.length = 0;
+    this.healAnchors.push(playerPos);
+    const partyLimit = Math.min(3, state.party.length);
+    for (let i = 0; i < partyLimit; i += 1) {
+      const member = state.party[i];
+      if (member !== undefined) this.healAnchors.push(member);
+    }
+    const particles = computeOverworldHealBurst(
+      this.healAnchors, elapsed, this.healBurstKind, reducedMotion,
+    );
+    const drawn = Math.min(particles.length, this.healBurstPool.length);
+    let visibleCount = 0;
+    for (let i = 0; i < this.healBurstPool.length; i += 1) {
+      const sprite = this.healBurstPool[i];
+      if (sprite === undefined) continue;
+      const p = i < drawn ? particles[i] : undefined;
+      if (p === undefined || p.alpha <= 0.01) {
+        sprite.visible = false;
+        continue;
+      }
+      sprite.visible = true;
+      sprite.texture = this.vfx[p.sprite];
+      sprite.position.set(p.x, p.y);
+      sprite.scale.set(p.scale);
+      sprite.alpha = p.alpha;
+      sprite.tint = p.tint;
+      sprite.rotation = p.rotation;
+      sprite.blendMode = p.sprite === "softGlow" ? "add" : "normal";
+      visibleCount += 1;
+    }
+    this.healBurstActiveCount = visibleCount;
+    this.healBurstLayer.visible = visibleCount > 0;
   }
 
   hideClubhouseDisplay(): void {

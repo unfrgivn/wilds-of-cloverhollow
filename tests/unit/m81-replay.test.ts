@@ -44,7 +44,7 @@ describe("the Milestone 81 Peekaboo & Taco Truck recording", () => {
         }
       }
     }
-    expect(state.tick).toBe(10477);
+    expect(state.tick).toBe(10374);
     expect(state.area).toBe("hills");
     expect(sawMoonOwlBurst).toBe(true);
     expect(sawMateoTalk).toBe(true);

@@ -46,9 +46,26 @@ const tune = world.tunables.roam;
 const touch = world.critters["frog"]?.touchRadius ?? 0;
 const walkPerTick = world.tunables.walkSpeed / 60;
 
-function start(fae: Point, mood: "chaos" | "calm" = "chaos"): State {
+function start(
+  fae: Point,
+  mood: "chaos" | "calm" = "chaos",
+  critterFacing?: "up" | "down" | "left" | "right",
+): State {
   const state = createState(world, { area: "harness", spawn: "start", seed: 7 });
-  return { ...state, player: fae, wild: state.wild.map((critter) => ({ ...critter, mood })) };
+  return {
+    ...state,
+    player: fae,
+    wild: state.wild.map((critter) => ({
+      ...critter,
+      mood,
+      ...(critterFacing === undefined
+        ? {}
+        : {
+            facing: critterFacing,
+            pauseTicks: Math.max(critter.pauseTicks, tune.noticeTicks + 10),
+          }),
+    })),
+  };
 }
 
 function roamer(state: State): Point {
@@ -78,12 +95,22 @@ function openOffset(
   origin: Point,
   gap: number,
   runway = gap,
-): { point: Point; away: Point; toward: "up" | "down" | "left" | "right" } {
-  const dirs: readonly { dx: number; dy: number; toward: "up" | "down" | "left" | "right" }[] = [
-    { dx: 1, dy: 0, toward: "left" },
-    { dx: -1, dy: 0, toward: "right" },
-    { dx: 0, dy: 1, toward: "up" },
-    { dx: 0, dy: -1, toward: "down" },
+): {
+  point: Point;
+  away: Point;
+  toward: "up" | "down" | "left" | "right";
+  fromOrigin: "up" | "down" | "left" | "right";
+} {
+  const dirs: readonly {
+    dx: number;
+    dy: number;
+    toward: "up" | "down" | "left" | "right";
+    fromOrigin: "up" | "down" | "left" | "right";
+  }[] = [
+    { dx: 1, dy: 0, toward: "left", fromOrigin: "right" },
+    { dx: -1, dy: 0, toward: "right", fromOrigin: "left" },
+    { dx: 0, dy: 1, toward: "up", fromOrigin: "down" },
+    { dx: 0, dy: -1, toward: "down", fromOrigin: "up" },
   ];
   const radius = world.tunables.playerRadius;
   for (const dir of dirs) {
@@ -100,6 +127,7 @@ function openOffset(
         point: { x: origin.x + dir.dx * gap, y: origin.y + dir.dy * gap },
         away: { x: dir.dx, y: dir.dy },
         toward: dir.toward,
+        fromOrigin: dir.fromOrigin,
       };
     }
   }
@@ -152,7 +180,7 @@ describe("a roaming critter", () => {
   it("comes after Fae when she's within sight, and touching starts a battle", () => {
     const initial = createState(world, { area: "harness", spawn: "start", seed: 7 });
     const offset = openOffset(roamer(initial), 140);
-    let state = start(offset.point);
+    let state = start(offset.point, "chaos", offset.fromOrigin);
     let previous = roamer(state);
     for (let tick = 0; tick < 200 && state.battle === null; tick += 1) {
       state = step(world, state, blankInput()).state;
@@ -176,7 +204,7 @@ describe("a roaming critter", () => {
     const initial = createState(world, { area: "harness", spawn: "start", seed: 7 });
     const anchor = visitHome(initial);
     const offset = openOffset(anchor, 120);
-    let state = start(offset.point);
+    let state = start(offset.point, "chaos", offset.fromOrigin);
     for (let tick = 0; tick < 200 && state.battle === null; tick += 1)
       state = step(world, state, blankInput()).state;
     if (state.battle === null) throw new Error("no battle");

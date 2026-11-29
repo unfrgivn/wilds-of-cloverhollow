@@ -5236,29 +5236,50 @@ trunks keep its two exits.
   radius, pausing for 45 ticks, or chases Fae at 2.5 units per tick once it
   has noticed her. Wandering is 1.25 units per tick, deliberately slower
   than Fae's 4 units per tick.
-- Noticing (Milestone 51): Fae is in a critter's sight within 180 units of
-  it (and within its den plus twice sight, its leash; never while it cools
-  down). Each tick she is, its `notice` counts one more, up to `noticeTicks`
-  plus `alertTicks` (30 and 30); the first tick she isn't, it's 0 again. It
-  has noticed her, and chases, from `noticeTicks`. A chaser gives up when she
-  leaves its sight or its leash. It
-  stays on the floor with the 12-unit follow radius. Dialogue, battles,
-  transitions, and the journal freeze it. Touch is an outside-to-inside
-  crossing by either mover; a battle with it (and Run, which also puts it
-  back at its den) gives it a 240-tick cooldown, heading home, with its
-  `notice` back to 0, and an arrival rolls the area fresh.
-- First touch (Milestone 51): as a recurring critter meets Fae, whoever got
-  the jump shows in the opening. She surprised it if it hadn't noticed her
-  yet: the battle opens with `firstTouch.surprise` calm (25; never all of
-  `calmMax`) and `firstTouch.lines.surprised`. It caught her if it had, and
-  she wasn't walking toward it (standing, or any step whose dot product with
-  the way to it isn't positive): the battle opens on turn 0 with
-  `firstTouch.lines.caught`, and its intro leads to its burst (the intro's
-  feelings drawn as ever) before turn 1's menu, whose feelings are the ones
-  drawn, unmoved. Otherwise it opens plainly with the kind's intro. The
-  lines name the kind (`{name}`): "The Zoomie Pup didn't see Fae coming!
-  It's a little calmer already." and "The Zoomie Pup pounces before Fae is
-  ready!" A set piece always opens plainly.
+- Noticing (Milestone 51, directional blind spot): Fae is in a critter's sight
+  (`critterSeesPlayer`) within 180 units of it (and within its den plus twice
+  sight, its leash; never while it cools down). While unaware (`!noticed`), a
+  critter has a directional blind spot strictly behind its `facing`
+  (`isBehindFacing`: negative dot product against its unit cardinal vector,
+  trig-free) so Fae can sneak up from behind without being spotted; once alerted
+  (`noticed`), it tracks 360° while Fae stays in sight and leash. Each tick she
+  is seen, its `notice` counts one more, up to `noticeTicks` plus `alertTicks`
+  (30 and 30); the first tick she isn't, it's 0 again. It has noticed her, and
+  chases, from `noticeTicks`. A chaser gives up when she leaves its sight or its
+  leash. It stays on the floor with the 12-unit follow radius. Dialogue,
+  battles, transitions, and the journal freeze it. Touch is an outside-to-inside
+  crossing by either mover; a battle with it (and Run, which also puts it back
+  at its den) gives it a 240-tick cooldown, heading home, with its `notice` back
+  to 0, and an arrival rolls the area fresh.
+- First touch & directional sneak ambush (Milestone 51+): as a recurring critter
+  meets Fae (`firstTouch`), whoever got the jump shows in the opening:
+  1. Enemy ambush (`"ambushed"`): if the critter is strictly behind Fae's
+     `facing` (`isBehindFacing`) and she isn't walking toward it (`toward <= 0`,
+     whether it was chasing or wandered into her back), the battle opens on
+     turn 0 with `ambush: "enemy"`, `firstTouch.lines.ambushed` ("The {name}
+     sneaks up behind Fae for a big surprise first hit!"), sound cues
+     `battle-miss` + `battle-start`, the `AMBUSHED! !` popup on Fae, and a
+     coral/magenta opening starburst on `fae`. Its turn-0 burst lands a
+     guaranteed surprise big first hit (`big = true`, `grade = "miss"`, dealing
+     `bigBurst` damage minus guard) before turn 1 opens normally.
+  2. Player sneak (`"sneak"`): if the critter hadn't noticed Fae yet and she
+     approached from behind its `facing`, the battle opens on turn 1 with
+     `ambush: "player"`, `firstTouch.sneak` calm (45; capped at `calmMax - 1`),
+     `firstTouch.lines.sneak` ("Fae sneaks up behind the {name} for a big
+     surprise first hit!"), sound cues `battle-great` + `battle-start`,
+     `SURPRISE HIT! ★` and `+45 ★` popups on the critter, and a gold/mint
+     opening starburst on `critter`.
+  3. Front/side surprise (`"surprised"`): if it hadn't noticed her yet from the
+     front or side, the battle opens with `firstTouch.surprise` calm (25; capped
+     at `calmMax - 1`) and `firstTouch.lines.surprised`.
+  4. Caught (`"caught"`): if it had noticed her and she wasn't walking toward it
+     from the front/side, the battle opens on turn 0 with
+     `firstTouch.lines.caught`, and its intro leads to a normal turn-0 burst
+     (the intro's feelings drawn as ever) before turn 1's menu.
+  5. Even (`"even"`): otherwise it opens plainly with the kind's intro.
+  Multi-foe formations carry `ambush`, `surpriseCalm`, `turn`, and
+  `introMessage` for sneak/ambush openings as well. A set piece always opens
+  plainly.
 - Old friends (Milestone 51): `state.calms` counts every calm by species
   (set pieces too) as its reward ends the battle. Once Fae has calmed
   `oldFriends.calms` (3) of a species, a recurring critter of it calms on
@@ -6018,6 +6039,13 @@ trunks keep its two exits.
       `anchor: "critter"` fading smoothly over ticks `26..35` (or a calm static
       zero-rotation halo + 4 sparkles for `phaseTicks < 28` under
       `reducedMotion`).
+    - `emitAmbushVfx` (`AMBUSH_VFX_TINTS`, re-exported through
+      `src/render/battle-vfx.ts` and `src/render/battle-choreography.ts`) mirrors
+      `emitFirstStrikeVfx` during `phase === "intro"` (`phaseTicks < 36`, or
+      static halo + 4 sparkles for `phaseTicks < 28` under `reducedMotion`) when
+      `battle.ambush` is set: warm gold/mint on `anchor: "critter"` for
+      `"player"` sneak, warm coral/magenta on `anchor: "fae"` for `"enemy"`
+      ambush.
     - `emitBattleMissVfx` (`MISS_VFX_TINTS`, Milestone 307, re-exported through
       `src/render/battle-vfx.ts` and `src/render/battle-choreography.ts`) fires
       strictly when `battle.lastGrade === "miss"` and `battle.phaseTicks < 24`

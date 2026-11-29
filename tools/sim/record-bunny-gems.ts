@@ -71,14 +71,15 @@ play.talk(bunnyTarget);
 play.talk(bunnyTarget, [0, 0]);
 must("bunny_friend", "Ribbon Bunny wasn't befriended");
 
-// Call Ribbon Bunny with the flute: choice 0 = Call Pond Pup, 1 = Send Squirrel home,
+// Step over to the rocky burrow (clear of any roaming hamster) before calling
+// Ribbon Bunny with the flute: choice 0 = Call Pond Pup, 1 = Send Squirrel home,
 // 2 = Call Ribbon Bunny!
+play.approach("trail-gem");
 play.flute([2]);
 if (!party().includes("ribbon-bunny")) throw new Error("Ribbon Bunny didn't join the party");
 
 // Hop Ribbon Bunny into the cliffside rocky burrow for the Citrine Star Gem!
 const coinsBeforeGem = play.state().coins;
-play.approach("trail-gem");
 play.talk("trail-gem", [0]);
 must("gem_trail", "Citrine Star Gem wasn't collected");
 if (play.state().coins !== coinsBeforeGem + 5) throw new Error("expected +5 coins from Star Gem");

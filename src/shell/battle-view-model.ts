@@ -225,7 +225,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     burstSoften: battle.burstSoften, sparkle: battle.sparkle?.count ?? 0,
     bossPhase2: bossPhase2 !== null, firstStrike: raw.firstStrike ?? null,
     statusIds: (battle.statuses ?? []).map((status) => status.id),
-    phase: raw.phase, lastGrade: raw.lastGrade,
+    phase: raw.phase, lastGrade: raw.lastGrade, ambush: raw.ambush ?? null,
   } : null;
   const critter = world.critters[raw?.critterId ?? ""];
   const multiFoes: BattleFoePlateItem[] | undefined =
@@ -249,7 +249,8 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     burstSoften: hideActions ? 0 : (battle?.burstSoften ?? 0),
     lassoAssist: hideActions ? null : (battle?.lassoAssist ?? null),
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
-    statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null, portraits,
+    statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
+    ambush: battle?.ambush ?? null, portraits,
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
     popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
     peek: peekOpen ? battlePeekData(world, state, {

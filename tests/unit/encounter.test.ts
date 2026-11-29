@@ -93,17 +93,22 @@ function meeting(options: {
   calms?: State["calms"];
   party?: string[];
   stickers?: string[];
+  critterFacing?: Direction;
 } = {}): State {
   const park = fixture("park");
   const base = createState(world, options.party ? { ...park, party: options.party } : park);
   const out = base.wild.find((critter) => critter.den === 0);
   if (out === undefined) throw new Error("no pup out");
   const { player, facing } = standableSpot(base, out);
+  const opposite: Record<Direction, Direction> = {
+    up: "down", down: "up", left: "right", right: "left",
+  };
   return {
     ...base,
     player,
     facing,
     wild: [{ ...out, target: { x: out.x, y: out.y }, pauseTicks: 1000,
+      facing: options.critterFacing ?? opposite[facing],
       notice: options.notice ?? 0 }],
     calms: options.calms ?? {},
     stickers: options.stickers ?? [],

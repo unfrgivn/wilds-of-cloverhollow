@@ -1,6 +1,8 @@
 import { effectiveRoamTunables } from "./blessings";
+import { distance } from "./geometry";
 import type {
   Critter,
+  Direction,
   FirstStrikeTool,
   FirstTouch,
   Point,
@@ -54,19 +56,63 @@ export function noticed(critter: Wild, roam: World["tunables"]["roam"]): boolean
   return critter.notice >= roam.noticeTicks;
 }
 
+const FACING_VECTORS: Readonly<Record<Direction, Point>> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+
 /**
- * Who got the jump as Fae, moving `from` to `to`, met a critter: she surprised
- * it if it hadn't noticed her; it caught her if it had and she wasn't walking
- * toward it (standing, or going any way but at it); else neither.
+ * Whether `observer` stands strictly behind `subject`'s `facing` direction
+ * (`dot < 0` against the unit facing vector, trig-free).
+ */
+export function isBehindFacing(facing: Direction, subject: Point, observer: Point): boolean {
+  const dir = FACING_VECTORS[facing];
+  return (observer.x - subject.x) * dir.x + (observer.y - subject.y) * dir.y < 0;
+}
+
+/**
+ * Whether a roaming critter sees Fae: never while cooling down, beyond sight
+ * range, or past its leash. Once alerted (`noticed`), it tracks 360°; while
+ * unaware it has a blind spot behind its facing so Fae can sneak up.
+ */
+export function critterSeesPlayer(
+  critter: Wild,
+  player: Point,
+  home: Point,
+  leash: number,
+  roam: World["tunables"]["roam"],
+): boolean {
+  if (
+    critter.cooldownTicks > 0 ||
+    distance(critter, player) > roam.sight ||
+    distance(home, player) > leash
+  ) {
+    return false;
+  }
+  if (noticed(critter, roam)) return true;
+  return !isBehindFacing(critter.facing, critter, player);
+}
+
+/**
+ * Who got the jump as Fae, moving `from` to `to`, met a critter:
+ * 1. `"ambushed"` when the critter hits Fae from behind while she isn't moving toward it.
+ * 2. `"sneak"` / `"surprised"` when the critter hadn't noticed her (sneak if behind it).
+ * 3. `"even"` when walking toward a chasing critter, else `"caught"`.
  */
 export function firstTouch(
   critter: Wild,
   roam: World["tunables"]["roam"],
   from: Point,
   to: Point,
+  playerFacing?: Direction,
 ): FirstTouch {
-  if (!noticed(critter, roam)) return "surprised";
   const toward = (to.x - from.x) * (critter.x - from.x) + (to.y - from.y) * (critter.y - from.y);
+  const behindPlayer = playerFacing !== undefined && isBehindFacing(playerFacing, to, critter);
+  const behindCritter = isBehindFacing(critter.facing, critter, from);
+  if (behindPlayer && toward <= 0) return "ambushed";
+  if (!noticed(critter, roam)) return behindCritter ? "sneak" : "surprised";
   return toward > 0 ? "even" : "caught";
 }
 

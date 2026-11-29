@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 345)
+Last updated: 2026-11-29 (Milestone 346)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -311,7 +311,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`< 160` lines, extracted in Milestone 332 / Track E19BR for shell tick gating,
   credits return, level-up queue, arcade record/streak tracking, and post-step
   side effects) paired with `syncOverlayDomFlags` in `src/shell/shell-bindings.ts`
-  so `src/main.ts` stays `< 550` lines, 100% of non-`types.ts` `.ts` files
+  so `src/main.ts` stays `< 550` lines, zero-cycle `src/ui/journal-map-inspector.ts` (`< 190`
+  lines, extracted in Milestone 346 / Track E19BZ for the Valley Atlas filter bar, inspector card,
+  and footer detail renderer, slimming `src/ui/journal-map.ts` `< 420` lines) and zero-cycle
+  `src/ui/battle-meter-icons.ts` (`< 175` lines, extracted in Milestone 346 / Track E19BZ for
+  inline battle HUD SVG icons, `syncScaledIcons`, `BattleHealthState`, `classifyBattleHealthState`,
+  `isLowBattleLife`, `battlePartyHealthAlert`, and `battleLassoIcon`, re-exported identically via
+  `src/ui/battle-meters.ts` `< 410` lines) bring every `.ts` module in `src/ui/` strictly `< 530`
+  lines, 100% of non-`types.ts` `.ts` files
   across all of `src/` (including `src/main.ts` and 100% of `src/core/`) enforce
   a global `< 560`-line architecture ceiling (tightened in Milestone 337 / Track E19BU from
   Milestone 332's `<= 600`-line gate), and a permanent Zero-`any` / Zero-Non-`const`-`as`
@@ -5850,7 +5857,8 @@ trunks keep its two exits.
   hidden offscreen status region `.battle-party-alert-live` (`role="status"`,
   `aria-live="polite"`, `aria-atomic="true"`, styled offscreen in
   `src/ui/battle-party-hud.css`) driven by pure `battlePartyHealthAlert`
-  (`src/ui/battle-meters.ts`, Milestone 330 / Track E19BQ): silent on initial
+  (`src/ui/battle-meter-icons.ts`, re-exported identically through
+  `src/ui/battle-meters.ts`, Milestones 330 / Track E19BQ & 346 / Track E19BZ): silent on initial
   battle open, announcing `"<Name> is low on health!"` on transitions into
   `"danger"`, `"<Name> is resting!"` on transitions into `"resting"`, and
   `"<Name> is back up!"` when a resting member recovers, and clearing cleanly
@@ -7967,6 +7975,13 @@ trunks keep its two exits.
   `src/shell/input-shortcuts.ts`, calling `JournalControl.focusStoryObjectiveLand`
   in `src/ui/journal.ts` when `page === "map"` and no overlay is open) mirrors
   `KeyH` directly on the Journal MAP spread without interfering with overworld Ask Maddie.
+  In Milestone 346 (Track E19BZ), pressing unmodified `Digit1`–`Digit4` (`1` All, `2` Star Gems,
+  `3` Active Chaos Bosses, `4` Star-Line Bus Stops) directly on the Journal MAP spread when no
+  overlay is open invokes `selectAtlasFilterByIndex` (`src/ui/journal-map.ts`, wired through
+  `modalDigitIndex(event, 4)` in `src/ui/journal-nav.ts` and `src/ui/journal.ts`) to switch the
+  active Valley Atlas filter immediately, sync pin highlights and inspector counts, focus the
+  newly active `.journal-atlas-filter` pill without scroll jump, and play `"paper-flip"` foley
+  via `onFilterChange` whenever the active filter changes.
 - The OPTIONS spread (extracted into `src/ui/journal-options.ts` via
   `createJournalOptionsPage`, with `journalControlsLines`, `formatJukeboxLabel`,
   `JournalControlsTools`, `JournalControlsLines`, `JournalInputMode`, and

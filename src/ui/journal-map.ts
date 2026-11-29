@@ -2,12 +2,14 @@ import "./journal-map-objective.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import { cycleIndex, isElementVisible } from "./journal-nav";
 import {
-  ATLAS_FILTER_SPECS, STORY_OBJECTIVE_PREFIX, SVG_NAMESPACE, atlasFilterIcon,
-  buildFilterObjectives, busRoutePath, busStopIcon, classifyObjective, createAtlasPinTray,
+  ATLAS_FILTER_SPECS, SVG_NAMESPACE, busRoutePath, busStopIcon, createAtlasPinTray,
   createMapStoryBeacon, resolveAtlasPins, resolveMapStoryObjectiveLand,
-  type FilterButtonSpec, type InspectorObjective, type JournalMapCollectionCounts,
-  type JournalMapLand, type JournalMapView, type MapStoryObjective,
+  type JournalMapCollectionCounts, type JournalMapLand, type JournalMapView,
+  type MapStoryObjective,
 } from "./journal-map-helpers";
+import {
+  createAtlasFilterBar, createAtlasInspector, syncMapFooterDetail,
+} from "./journal-map-inspector";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 
 export {
@@ -22,6 +24,7 @@ export type JournalMapPage = {
   resetSelection: () => void;
   stepLandFocus: (delta: -1 | 1) => boolean;
   focusStoryObjectiveLand: () => boolean;
+  selectAtlasFilterByIndex: (index: number) => boolean;
 };
 
 export type JournalMapOptions = {
@@ -47,67 +50,15 @@ export function createJournalMapPage(
 
   const atlasRail = element("aside", "journal-atlas-rail");
   atlasRail.setAttribute("aria-label", "Valley Atlas controls");
-  const filterGroup = element("div", "journal-atlas-filters");
-  filterGroup.setAttribute("role", "group");
-  filterGroup.setAttribute("aria-label", "Atlas pin filters");
-
-  const filterButtons = new Map<
-    AtlasFilter,
-    { button: HTMLButtonElement; count: HTMLSpanElement | null; spec: FilterButtonSpec }
-  >();
-  for (const spec of ATLAS_FILTER_SPECS) {
-    const button = element("button", "journal-atlas-filter");
-    button.type = "button";
-    setAttribute(button, "data-filter", spec.id);
-    setAttribute(button, "aria-pressed", String(spec.id === "all"));
-    const label = element("span", "journal-atlas-filter-label");
-    label.textContent = spec.label;
-    let count: HTMLSpanElement | null = null;
-    if (spec.hasCount) {
-      count = element("span", "journal-atlas-filter-count");
-      count.textContent = "0";
-      button.append(atlasFilterIcon(spec.id), label, count);
-    } else {
-      button.append(atlasFilterIcon(spec.id), label);
-    }
-    filterGroup.append(button);
-    filterButtons.set(spec.id, { button, count, spec });
-  }
-  filterGroup.addEventListener("keydown", (event) => {
-    const k = event.key;
-    if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home" && k !== "End") return;
-    const buttons = [...filterButtons.values()]
-      .map((entry) => entry.button)
-      .filter(isElementVisible);
-    if (buttons.length === 0) return;
-    const active =
-      event.target instanceof HTMLElement
-        ? event.target.closest<HTMLButtonElement>(".journal-atlas-filter")
-        : null;
-    const currentIndex = active === null ? -1 : buttons.indexOf(active);
-    const target =
-      event.key === "Home"
-        ? buttons[0]
-        : event.key === "End"
-          ? buttons[buttons.length - 1]
-          : buttons[cycleIndex(currentIndex, buttons.length, event.key === "ArrowRight" ? 1 : -1)];
-    if (target === undefined) return;
-    event.preventDefault();
-    event.stopPropagation();
-    target.focus();
+  const filterBar = createAtlasFilterBar((id) => {
+    activeFilter = id !== "all" && activeFilter === id ? "all" : id;
+    filterBar.sync(activeFilter, [...latestPins.values()]);
+    if (latestView !== null) syncMapDetail(latestView);
+    else syncFilterHighlights();
+    options?.onFilterChange?.(activeFilter);
   });
-
-  const inspector = element("div", "journal-atlas-inspector");
-  inspector.setAttribute("aria-live", "polite");
-  inspector.setAttribute("aria-atomic", "true");
-  const inspectorHead = element("div", "journal-atlas-inspector-head");
-  const inspectorEyebrow = element("span", "journal-atlas-eyebrow");
-  const inspectorTitle = element("span", "journal-atlas-inspector-title");
-  const inspectorStat = element("span", "journal-atlas-inspector-stat");
-  inspectorHead.append(inspectorEyebrow, inspectorTitle, inspectorStat);
-  const inspectorList = element("ul", "journal-atlas-objectives");
-  inspector.append(inspectorHead, inspectorList);
-  atlasRail.append(filterGroup, inspector);
+  const inspector = createAtlasInspector();
+  atlasRail.append(filterBar.root, inspector.root);
 
   const mapCanvasWrap = element("div", "journal-map-canvas-wrap");
   const map = element("div", "journal-map");
@@ -151,7 +102,6 @@ export function createJournalMapPage(
   let mapSignature = "";
   let routeSignature = "";
   let badgeSignature = "";
-  let inspectorSignature = "";
   let selectedLandId: string | null = null;
   let hoveredLandId: string | null = null;
   let activeFilter: AtlasFilter = "all";
@@ -159,21 +109,6 @@ export function createJournalMapPage(
   let latestPins: Map<string, AtlasPinSummary> = new Map();
 
   mapTreasuresBtn.addEventListener("click", onOpenTreasures);
-
-  const syncFilterButtons = (pins: readonly AtlasPinSummary[]): void => {
-    for (const [id, entry] of filterButtons) {
-      const active = activeFilter === id;
-      entry.button.classList.toggle("is-active", active);
-      setAttribute(entry.button, "aria-pressed", String(active));
-      if (entry.count !== null) {
-        const matchCount = pins.filter((pin) => matchesAtlasFilter(pin, id)).length;
-        setText(entry.count, String(matchCount));
-        setAttribute(entry.button, "aria-label", `${entry.spec.title} (${matchCount})`);
-      } else {
-        setAttribute(entry.button, "aria-label", entry.spec.title);
-      }
-    }
-  };
 
   const syncFilterHighlights = (): void => {
     const filtering = activeFilter !== "all";
@@ -191,115 +126,17 @@ export function createJournalMapPage(
     }
   };
 
-  const syncInspector = (view: JournalMapView): void => {
-    const inspectId = hoveredLandId ?? selectedLandId;
-    const inspectedPin = inspectId === null ? undefined : latestPins.get(inspectId);
-    const activeInspected = inspectedPin?.revealed === true ? inspectedPin : undefined;
-    const currentPin = view.currentLand === null ? undefined : latestPins.get(view.currentLand);
-    const activeCurrent = currentPin?.revealed === true ? currentPin : undefined;
-
-    let eyebrow = "HERE";
-    let title = "Cloverhollow";
-    let stat = "";
-    let items: InspectorObjective[] = [];
-
-    if (activeFilter !== "all" && activeInspected === undefined) {
-      const spec = ATLAS_FILTER_SPECS.find((item) => item.id === activeFilter);
-      const allPins = [...latestPins.values()];
-      const matching = allPins.filter((pin) => matchesAtlasFilter(pin, activeFilter));
-      eyebrow = "FILTER";
-      title = spec?.title ?? "Atlas Filter";
-      stat = `${matching.length} ${matching.length === 1 ? "land" : "lands"}`;
-      items = buildFilterObjectives(activeFilter, matching);
-    } else {
-      const target = activeInspected ?? activeCurrent;
-      if (target !== undefined) {
-        eyebrow =
-          activeInspected !== undefined && activeInspected.landId !== view.currentLand
-            ? "PIN"
-            : "HERE";
-        title = target.name;
-        stat = target.landComplete
-          ? "★ 100%"
-          : target.stickers.total > 0
-            ? `${target.stickers.owned}/${target.stickers.total}`
-            : "";
-        items = target.objectives.map((text) => ({
-          kind: classifyObjective(text, target),
-          text,
-        }));
-      }
-    }
-
-    setText(inspectorEyebrow, eyebrow);
-    setAttribute(inspectorEyebrow, "data-mode", eyebrow.toLowerCase());
-    setText(inspectorTitle, title);
-    setText(inspectorStat, stat);
-    inspectorStat.hidden = stat.length === 0;
-
-    const nextSig = items.map((item) => `${item.kind}:${item.text}`).join("|");
-    if (nextSig !== inspectorSignature) {
-      inspectorSignature = nextSig;
-      inspectorList.replaceChildren(
-        ...items.map((item) => {
-          const li = element("li", "journal-atlas-objective");
-          setAttribute(li, "data-kind", item.kind);
-          if (item.text.startsWith(STORY_OBJECTIVE_PREFIX)) li.classList.add("is-story-objective");
-          li.textContent = item.text;
-          return li;
-        }),
-      );
-    }
-  };
-
-  const stickerSuffix = (view: JournalMapView, landId: string): string => {
-    const progress = view.landProgress[landId];
-    return progress === undefined || progress.total === 0
-      ? ""
-      : ` · ${progress.owned}/${progress.total} stickers`;
-  };
-
   const syncMapDetail = (view: JournalMapView): void => {
     const inspectId = hoveredLandId ?? selectedLandId;
-    const inspected = inspectId === null
-      ? undefined
-      : view.lands.find((land) => land.id === inspectId && land.name !== "???");
-    const current = view.lands.find((land) => land.id === view.currentLand);
-    const active = inspected ?? current;
-    const prefix = inspected !== undefined && inspected.id !== view.currentLand ? "" : "Here: ";
-    const compact =
-      mapFooter.classList.contains("is-dense") && !mapFooter.classList.contains("has-master-crest");
-    if (active === undefined) {
-      setText(mapDetail, "Cloverhollow World");
-      if (mapDetail.hasAttribute("title")) mapDetail.removeAttribute("title");
-    } else if (inspected !== undefined) {
-      const guide = view.landGuides?.[inspected.id];
-      const base = `${prefix}${inspected.name}${stickerSuffix(view, inspected.id)}`;
-      const fullText = guide !== undefined && guide.length > 0 ? `${prefix}${guide}` : base;
-      setText(mapDetail, compact ? base : fullText);
-      setAttribute(mapDetail, "title", fullText);
-    } else {
-      setText(mapDetail, `${prefix}${active.name}${stickerSuffix(view, active.id)}`);
-      if (mapDetail.hasAttribute("title")) mapDetail.removeAttribute("title");
-    }
+    syncMapFooterDetail(mapDetail, mapFooter, view, inspectId);
     for (const node of mapLabels.children) {
       if (!(node instanceof HTMLElement)) continue;
       const landId = node.getAttribute("data-land");
       node.classList.toggle("is-selected", landId !== null && landId === selectedLandId);
     }
     syncFilterHighlights();
-    syncInspector(view);
+    inspector.render({ view, pins: latestPins, activeFilter, inspectId });
   };
-
-  for (const [id, entry] of filterButtons) {
-    entry.button.addEventListener("click", () => {
-      activeFilter = id !== "all" && activeFilter === id ? "all" : id;
-      syncFilterButtons([...latestPins.values()]);
-      if (latestView !== null) syncMapDetail(latestView);
-      else syncFilterHighlights();
-      options?.onFilterChange?.(activeFilter);
-    });
-  }
 
   const syncBusStops = (view: JournalMapView): void => {
     for (const stop of mapLabels.querySelectorAll<HTMLElement>(".journal-map-stop")) {
@@ -346,10 +183,25 @@ export function createJournalMapPage(
     return true;
   };
 
+  const selectAtlasFilterByIndex = (index: number): boolean => {
+    const spec = ATLAS_FILTER_SPECS[index];
+    if (spec === undefined) return false;
+    const entry = filterBar.buttons.get(spec.id);
+    if (entry === undefined || !isElementVisible(entry.button)) return false;
+    const changed = activeFilter !== spec.id;
+    activeFilter = spec.id;
+    filterBar.sync(activeFilter, [...latestPins.values()]);
+    if (latestView !== null) syncMapDetail(latestView);
+    else syncFilterHighlights();
+    if (changed) options?.onFilterChange?.(spec.id);
+    entry.button.focus({ preventScroll: true });
+    return true;
+  };
+
   const stepLandFocus = (delta: -1 | 1): boolean => {
     const items = visibleLandPins();
     if (isElementVisible(mapTreasuresBtn)) items.push(mapTreasuresBtn);
-    for (const entry of filterButtons.values()) {
+    for (const entry of filterBar.buttons.values()) {
       if (isElementVisible(entry.button)) items.push(entry.button);
     }
     if (items.length === 0) return false;
@@ -365,12 +217,12 @@ export function createJournalMapPage(
   };
 
   return {
-    root: mapPage, stepLandFocus, focusStoryObjectiveLand,
+    root: mapPage, stepLandFocus, focusStoryObjectiveLand, selectAtlasFilterByIndex,
     resetSelection: () => {
       selectedLandId = null;
       hoveredLandId = null;
       activeFilter = "all";
-      syncFilterButtons([...latestPins.values()]);
+      filterBar.sync(activeFilter, [...latestPins.values()]);
       if (latestView !== null) syncMapDetail(latestView);
       else syncFilterHighlights();
     },
@@ -387,7 +239,7 @@ export function createJournalMapPage(
         storyBanner.hidden = true;
       }
 
-      syncFilterButtons(pinList);
+      filterBar.sync(activeFilter, pinList);
 
       const nextMapSignature = view.lands
         .map((land) => `${land.id}:${land.name}:${land.busStop}:${land.x}:${land.y}`)

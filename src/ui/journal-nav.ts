@@ -161,6 +161,7 @@ export type JournalNavHost = {
   handleOverlayKeydown: (event: KeyboardEvent) => boolean;
   stepMapLandFocus: (delta: -1 | 1) => boolean;
   focusStoryObjectiveLand?: () => boolean;
+  selectMapFilterByIndex?: (index: number) => boolean;
   stepTrack: (delta: -1 | 1) => void;
   togglePins?: () => boolean;
 };
@@ -351,6 +352,14 @@ export function createJournalNavController(host: JournalNavHost): {
       event.preventDefault();
       event.stopPropagation();
       return;
+    }
+    if (page === "map" && !host.hasOpenOverlay()) {
+      const digitIdx = modalDigitIndex(event, 4);
+      if (digitIdx !== -1 && host.selectMapFilterByIndex?.(digitIdx) === true) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
     }
     if (
       page === "notes" &&

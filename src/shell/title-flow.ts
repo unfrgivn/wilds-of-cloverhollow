@@ -366,13 +366,10 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     mode: () => mode,
     setMode: (nextMode) => {
       mode = nextMode;
-      if (nextMode === null) {
-        closeBookmarksSilent();
-      } else if (nextMode === "continue") {
-        selected = "continue";
-      } else if (nextMode === "fresh") {
-        selected = "new-game";
-      } else {
+      if (nextMode === null) closeBookmarksSilent();
+      else if (nextMode === "continue") selected = "continue";
+      else if (nextMode === "fresh") selected = "new-game";
+      else {
         selected = "confirm-no";
         closeBookmarksSilent();
       }
@@ -394,10 +391,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       applyTitle(titleInputFromFrames(frame, previousFrame));
     },
     pollGamepad: (padFrame, bumperStep = 0) => {
-      if (!bookmarks.isOpen()) {
-        padSeeded = false;
-        return;
-      }
+      if (!bookmarks.isOpen()) { padSeeded = false; return; }
       if (!padSeeded) {
         prevPadFrame = padFrame;
         padSeeded = true;
@@ -427,9 +421,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
           touchActive,
         },
       });
-      if (bookmarks.isOpen()) {
-        bookmarks.render(buildBookmarksView(true));
-      }
+      if (bookmarks.isOpen()) bookmarks.render(buildBookmarksView(true));
     },
     bindKeyboard: () => {
       window.addEventListener("keydown", (event) => {

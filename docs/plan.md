@@ -14529,5 +14529,18 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `67` CSS files guarded), 16/16
   Chromium & WebKit Atlas/Treasures e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 394: 100% W3C ARIA 1.2 `role="button"` `Enter`/`Space` Bubble-Isolation & Repeat-Guard Parity (`battle.ts`, `journal-shelves.ts`, `journal-map.ts`, `hud-hints.ts`), Ending Credits `Backspace` Dismiss Parity (`credits.ts`), & Final 3 Tiny Trims Enforcing a 100% Global `<= 470`-Line `src/` Architecture Gate (Track E19DD) **Status:** ✅ Completed (2026-11-29)
+- **100% W3C ARIA 1.2 `role="button"` `Enter`/`Space` Bubble-Isolation & Repeat-Guard Parity:**
+  - `src/ui/battle.ts` (`<= 470` lines): `.battle-calm` critter Field Guide Peek `role="button"` guards `Enter`/`Space` with `!peekable || event.repeat`, `event.preventDefault()`, and `event.stopPropagation()` so focused `Enter`/`Space` opens Field Guide Peek cleanly without bubbling into global `Keyboard` (`GAME_KEYS`) or launching a battle command.
+  - `src/ui/journal-shelves.ts` (`< 300` lines): `.journal-slot.is-inspectable` `role="button"` guards `Enter`/`Space` with `!event.repeat`, `event.preventDefault()`, and `event.stopPropagation()`.
+  - `src/ui/journal-map.ts` (`< 420` lines): `.journal-map-land.is-revealed` `role="button"` guards `Enter`/`Space` with `!event.repeat`, `event.preventDefault()`, and `event.stopPropagation()`.
+  - `src/ui/hud-hints.ts`: `.hud-hint` `role="button"` guards `Enter`/`Space` with `event.repeat` alongside `event.preventDefault()` and `event.stopPropagation()`.
+- **Ending Credits Unmodified `Backspace` Dismiss Parity (`src/ui/credits.ts` `< 330` lines):**
+  - Adds `event.key === "Backspace"` under `unmodified` alongside `b`/`B`/`x`/`X` inside `handleCreditsKey`, completing universal `Backspace` dismiss parity across every screen and modal while ignoring `Ctrl`/`Meta`/`Alt` chords.
+- **Final 3 Tiny Trims Enforcing a 100% Global `<= 470`-Line `src/` Architecture Gate:**
+  - Trims `src/core/battle-formations-data.ts` (`474 -> 466 <= 468`, 100% pure, zero formation/balance/hash changes), `src/platform/voice-catalog.ts` (`474 -> 459 <= 468`, zero voice/audio data changes), and `src/shell/title-flow.ts` (`472 -> 464 <= 468`, zero behavioral changes) so EVERY non-`types.ts` `.ts` module across ALL of `src/` (including `src/main.ts` and Milestone 393's new World Explorer Atlas) is strictly `<= 470` lines.
+- Evidence: `tests/unit/milestone-394.test.ts` and `tests/e2e/milestone-394.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-394`, `393`, `392`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `67` CSS files guarded), and Chromium & WebKit e2e (`milestone-394`, `393`, `382`, `367`, `371`, `ending`, `battle-scene`, `0` snapshot diffs).
+
 
 

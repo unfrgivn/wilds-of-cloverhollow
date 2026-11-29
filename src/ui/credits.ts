@@ -133,7 +133,8 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       event.key === "Enter" ||
       event.key === " " ||
       (unmodified &&
-        (event.key === "b" || event.key === "B" || event.key === "x" || event.key === "X"))
+        (event.key === "Backspace" ||
+          event.key === "b" || event.key === "B" || event.key === "x" || event.key === "X"))
     ) {
       event.preventDefault();
       closeHandler();

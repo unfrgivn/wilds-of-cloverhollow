@@ -265,9 +265,8 @@ export function createJournalMapPage(
             };
             item.addEventListener("click", toggleSelect);
             item.addEventListener("keydown", (event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                toggleSelect();
+              if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
+                event.preventDefault(); event.stopPropagation(); toggleSelect();
                 return;
               }
               if (event.key !== "Home" && event.key !== "End") return;

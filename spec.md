@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 429 + Phase D + PR #80/#81 Complete: Postcard Scrapbook Album F/Shift+F Dynamic Area/Pinned Filter Cycling, Horizontal Filter-Chip Arrow Nav & Repeat-Safe T/P/S + Historic 100% Global <=430-Line src/ Gate Across All 516 Non-types.ts Modules, 100% Universal Held-Backspace Browser-Back Protection Across Credits, Flute Wheel, Photo Mode, Battle Peek & Shell Overlays + battle-layout-checks/playground-cues Splits & iOS Device Build, Postcard Scrapbook Album Dynamic Area & Pinned Filter Bar + Live Scrapbook Capacity Progress Meter, Nintendo-Grade Anti-Double-Dismiss Hold-Repeat Absorption, Live Active Charm Pins Battle HUD Strip & Battle Field Guide Peek PINS Row, 100% Repeat-Safe Journal Enter/Space Activation, 100% 78-of-78 CSS :focus-visible Closure, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Room Decor Picker Digit1-5 Section Jump, Fullscreen Valley Map JRPG Craft Polish, Dream Memory Shrine 1-Key Star Challenge Presets, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 430 + Phase D + PR #80/#81 Complete: Battle Painted Watercolor Portrait Cut-In Callout Ribbon for All 4 Friendship Synergy Combos & All 4 Lv 9-12 Tier-3 Signature Ultimates, Postcard Scrapbook F/Shift+F Filter Cycling & Historic 100% Global <=430-Line src/ Gate, 100% Universal Held-Backspace Browser-Back Protection & iOS Device Build, Postcard Scrapbook Album Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7201,6 +7201,29 @@ trunks keep its two exits.
     `src/render/battle-vfx-combos.ts` (re-exported through
     `src/render/battle-vfx-stage.ts`, `src/render/battle-vfx.ts`, and
     `src/render/battle-choreography.ts`) with full `reducedMotion` parity.
+  - **Battle Painted Watercolor Portrait Cut-In Callout Ribbon (Milestone 428 —
+    `src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`,
+    `src/shell/battle-view-model.ts`, `src/ui/battle.ts`):** whenever Fae & her
+    friends execute any of the 4 Friendship Synergy Combos (`combo:yarn-ball-lullaby`
+    -> `dual-combo` `★ DUAL COMBO`, `combo:bubblegum-lasso-spin` -> `dual-combo`,
+    `combo:rainbow-splash-juggle` -> `dual-combo`, `combo:cloverhollow-harmony` ->
+    `harmony-combo` `✦ QUAD HARMONY`) or any of the 4 Lv 9–12 Tier-3 Signature
+    Ultimates (`skill:prism-lullaby`, `skill:sunbeam-nap`, `skill:bubble-reef-chorus`,
+    `skill:trailblazer-campfire` -> `tier3-ultimate` `★ TIER-3 ULTIMATE`) during
+    Fae-side `"check"` or `"result"` phases, pure zero-DOM `projectBattleCutin`
+    projects a `BattleCutinView` onto `BattleHudView.cutin` and mounts a
+    die-cut top-center `.battle-cutin-ribbon` (`role="status"`,
+    `aria-live="polite"`, `aria-atomic="true"`, signature-cached for 0-churn 60fps
+    ticks, auto-shifting cleanly beneath `.battle-phase2-banner` when active,
+    rainbow-gold shimmer rim for `harmony-combo` and sunlit gold rim for
+    `tier3-ultimate`, high-contrast dark-ink eyebrow pills, circular watercolor
+    medallion stacks via `createPortraitMedallionStack` with
+    `preloadPortraitMedallions()`, dual Reduced-Motion parity, `#6b9e56`
+    `:focus-visible`, zero sticky hover, and compact `874×402` phone placement).
+    Strictly `null` / `hidden` during `"command"`, `"intro"`, `"talk"`, `"burst"`,
+    `"burstResult"`, `"fizzle"`, `"soothed"`, `"reward"`, `"rest"`, `"run"`,
+    critter-side checks, and all normal / Tier-1–2 commands so all resting battle
+    and `ui-gallery` visual baselines remain 100% pixel-identical.
   - **Three New Battle Checks (`src/core/checks-v2.ts`, `src/core/checks.ts`,
     `src/ui/battle-checks-v2.ts`, `src/ui/battle-checks.ts`,
     `content/battle.json`):** all three are pure, zero-trig, validated by

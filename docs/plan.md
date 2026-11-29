@@ -15222,5 +15222,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-429.test.ts` and `tests/e2e/milestone-429.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: full `just check` (`508/508` unit files / `3,091/3,091` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `160.3 kB`, max app chunk `core-engine` `400.0 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `78` CSS files guarded), 10/10 Chromium & WebKit (`milestone-429`, `427`, `407`, `382`), and 5/5 Chromium (`battle-scene`, `plaza`, `0` snapshot diffs).
 
+## Milestone 430: Battle Painted Watercolor Portrait Cut-In Callout Ribbon for All 4 Friendship Synergy Combos & All 4 Lv 9–12 Tier-3 Signature Ultimates (`src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Unleashes a *Chrono Trigger* / *Paper Mario* painted watercolor portrait
+  cut-in banner at top-center of the battle stage whenever Fae & her party
+  execute any of Cloverhollow's **4 Friendship Synergy Combos** (`Yarn-Ball
+  Lullaby`, `Bubblegum Lasso Spin`, `Rainbow Splash-Juggle`, `Cloverhollow
+  Harmony`) OR any of PR `#69`'s **4 Lv 9–12 Tier-3 Signature Ultimates**
+  (`Prism Lullaby`, `Sunbeam Nap`, `Bubble Reef Chorus`, `Trailblazer
+  Campfire`) — strictly hidden on all normal turns, Tier-1/2 moves, and
+  `phase === "command"` so all 99/99 `ui-gallery` & legacy battle baselines stay
+  100.000% pixel-identical — with zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/render/`, `src/ui/battle.css`, `src/ui/journal*`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Pure Cut-In Projector & Painted Ribbon (`src/shell/battle-cutin.ts` `70 <
+  105`, `src/shell/battle-view-model.ts` `268 < 270`,
+  `src/ui/battle-cutin-ribbon.ts` `65 < 95`, `src/ui/battle-cutin-ribbon.css`
+  `104 < 105`, `src/ui/battle.ts` `362`):
+  - Exported pure `projectBattleCutin(battle)` and `createBattleCutinRibbon(hud)`
+    (routed cleanly into `ui-overlays`, zero cycles, `lastId` 0-churn caching,
+    overlapping circular watercolor portraits via `createPortraitMedallionStack`,
+    rainbow-gold `harmony-combo` & warm gold `tier3-ultimate` rims,
+    auto-shift below `.battle-phase2-banner`, ARIA 1.2 `role="status"` /
+    `aria-live="polite"` / `aria-atomic="true"`, `#6b9e56` `:focus-visible`,
+    dual Reduced Motion parity, and `-webkit-touch-callout: none`).
+- Evidence: `tests/unit/milestone-430.test.ts`,
+  `tests/e2e/milestone-430.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m428-combo-harmony-cutin-1280.jpg`,
+  `m428-combo-harmony-cutin-874.jpg`, and `m428-tier3-cutin-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**507/507 unit files / 3,089 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `166.07 kB`, max
+  non-vendor `409.82 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `79` CSS files guarded), 13/13
+  Chromium & WebKit Battle/Combo/Tier-3 e2e, and 104/104 Chromium `e7` +
+  `battle-scene` + `ui-gallery` tests.
+
 
 

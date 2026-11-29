@@ -184,7 +184,7 @@ export function computeStoryAtmosphereOptions(
 export function computePromptScreenView(
   world: World, state: State, camera: Point | undefined,
   viewWidth: number, viewHeight: number, canvasWidth: number, canvasHeight: number,
-  touchUi = false,
+  touchUi = false, isResting = false,
 ): PromptScreenView {
   const hidden: PromptScreenView = { visible: false, label: "", x: 0, y: 0 };
   if (camera === undefined) return hidden;
@@ -201,7 +201,7 @@ export function computePromptScreenView(
     const label = isHeart ? "♥ HEART" : (target.prompt ?? "Look").toUpperCase();
     return show(label, target.point, isHeart ? "heart" : undefined);
   }
-  if (!isOverworldClear(state)) return hidden;
+  if (!isOverworldClear(state) || isResting) return hidden;
   const restSpot = findRestSpot(world, state);
   const companion = findPettableCompanion(world, state);
   if (touchUi) {

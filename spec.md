@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 438 + Phase D + PR #80/#81 Complete: Docked Journal MAP KeyC Focus-Current-Land Parity & Repeat-Safe KeyH + battle-skills-catalog Split + Historic 100% Global <=420-Line src/ Gate Across All 529 Non-types.ts Modules, Cozy Rest-Spot Living Serenity — Continuous Biome-Themed Resting Watercolor Motes & Peaceful Storybook Rest Plaque with Smiling Fae Medallion, Journal OPTIONS Music Box Repeat-Safe Arrows & KeyR Area-Music Reset, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Save Bookmarks Anti-Double-Confirm & Unified 81-CSS A11y Gate, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 439 + Phase D + PR #80/#81 Complete: Seated Touch SIT Prompt Clean Suppression & New Discovery! Walkthrough Step Progress Bar + Universal Keyboard Parity, Docked Journal MAP KeyC Focus-Current-Land Parity & Historic 100% Global <=420-Line src/ Gate, Cozy Rest-Spot Living Serenity — Biome-Themed Resting Watercolor Motes & Peaceful Storybook Rest Plaque, Journal OPTIONS Music Box Repeat-Safe Arrows & KeyR Reset, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Save Bookmarks Anti-Double-Confirm, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2265,7 +2265,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   human-friendly spot title (`RESTING · <Spot Name>`), biome pastel tint
   (`data-biome`), `♥ Rested & Refreshed` chip, and responsive stand-up hint
   (`Move or Z to stand` / `Tap to stand` on `:root[data-touch="on"]`), hiding
-  immediately on movement, Photo Mode, area transitions, or any overlay.
+  immediately on movement, Photo Mode, area transitions, or any overlay. While
+  seated (`isResting = true`), `computePromptScreenView`
+  (`src/render/view-projections.ts`, wired via `this.restingSpot !== null` from
+  `GameView.promptView` in `src/render/view.ts`, Milestone 438) strictly hides
+  floating overworld touch prompts (`SIT` / `PET` / `SKIP`) so seated Fae and
+  resting motes stay completely unobstructed on phone touch viewports.
 - Texture budget: at most 96 MB of decoded textures per loaded area (UI
   excluded) and no single texture over 2048x2048. Every Pixi spritesheet and
   ground tile loads with `autoGenerateMipmaps: true`. One `AreaView`
@@ -5060,6 +5065,16 @@ trunks keep its two exits.
     step (Milestone 320 / Track E19BK, with `src/shell/input-shortcuts.ts`
     deferring `consumeBumperStep()` while `ctx.discoveryOpen === true` so
     `src/main.ts` passes the bumper step cleanly into `discoveries.pollGamepad`).
+    Milestone 438 adds a live ARIA 1.2 `role="progressbar"` step bar
+    (`.discovery-step-progress` / `.discovery-step-progress-fill` styled in
+    `src/ui/discovery-card-polish.css` with dual Reduced-Motion parity, zero
+    bare `:hover`, `#6b9e56` `:focus-visible`, and `-webkit-touch-callout: none`,
+    strictly hidden on single-page cards) at the top of `.discovery-step-panel`,
+    plus pure exported `discoveryCardStepJump` (`src/ui/discovery-card.ts`)
+    delivering universal unmodified `Digit1`–`Digit9` (`modalDigitIndex`),
+    `[`/`]` (`modalBracketDelta`), `Home`/`End`, repeat-key absorption, and
+    W3C ARIA 1.2 Tablist wrapping `ArrowLeft`/`ArrowRight` focus transfer when
+    focused inside `.discovery-step-dots`.
 - A real boot builds the game state (the restored save, or a new game) and
   opens on the title over that area's painting, with the game frozen: no core
   ticks run while the title is up, so Continue resumes the save exactly (the

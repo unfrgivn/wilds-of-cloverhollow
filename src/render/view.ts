@@ -371,7 +371,7 @@ export class GameView {
     const isTouch = touchUi ?? (typeof document !== "undefined" &&
       document.documentElement.dataset.touch === "on");
     return computePromptScreenView(this.world, state, this.cameraDirector.camera, this.viewWidth,
-      this.viewHeight, window.innerWidth, window.innerHeight, isTouch);
+      this.viewHeight, window.innerWidth, window.innerHeight, isTouch, this.restingSpot !== null);
   }
   npcLifeInfo(): NpcLifeRenderInfo | null {
     return this.npcLife.latest === null ? null : this.npcLife.renderInfo();

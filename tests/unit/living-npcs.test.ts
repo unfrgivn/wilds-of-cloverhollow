@@ -2385,9 +2385,9 @@ describe("World-Wide NPC Density & Spatial Dispersion Guard (Milestone 289)", ()
     "cafe", "lane", "park", "kitchen", "parlor", "pass", "bay", "plaza", "sanctuary",
   ] as const;
 
-  it("enforces density caps and pairwise dispersion across all 49 playable areas", () => {
+  it("enforces density caps and pairwise dispersion across all 54 playable areas", () => {
     const playable = Object.entries(world.areas).filter(([id]) => id !== "harness");
-    expect(playable.length).toBe(49);
+    expect(playable.length).toBe(54);
 
     for (const [areaId, area] of playable) {
       const totalActors = area.npcs.length + area.critters.length;

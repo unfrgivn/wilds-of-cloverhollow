@@ -140,6 +140,10 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
     critterIds: ["echo-fox", "quartz-badger"] },
   { id: "cavern-mirrors-trio", area: "cavern-mirrors", title: "Crystal Geode Chorus",
     critterIds: ["echo-fox", "quartz-badger", "crystal-mole"] },
+  { id: "kelp-cove-pair", area: "kelp-cove", title: "Kelp Tide Splash Duo",
+    critterIds: ["otter", "pelican"] },
+  { id: "kelp-cove-trio", area: "kelp-cove", title: "Whispering Kelp Trio",
+    critterIds: ["otter", "pelican", "crab"] },
 ];
 
 export function formationById(id: string): BiomeFormation | null {

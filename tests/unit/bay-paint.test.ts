@@ -187,7 +187,9 @@ describe("Bubblegum Bay follows its painting", () => {
   });
 
   it("has ways in from the plaza, the Cliffside Trail, Sue's Beach Cottage, and the boats", () => {
-    expect(Object.keys(bay.spawns)).toEqual(["plaza-road", "trail", "sue-cottage", "boats"]);
+    expect(Object.keys(bay.spawns)).toEqual([
+      "plaza-road", "trail", "sue-cottage", "boats", "tidal-market", "kelp-cove",
+    ]);
   });
 
   it("lets Fae reach the whole beach, the dock's end, Sue, the bluebird, and every sign", () => {

@@ -24,6 +24,8 @@ const OUTDOOR_GOLDEN_AREAS = new Set([
   "crossing",
   "boardwalk",
   "bay",
+  "tidal-market",
+  "kelp-cove",
   "island",
   "pass",
   "summit",

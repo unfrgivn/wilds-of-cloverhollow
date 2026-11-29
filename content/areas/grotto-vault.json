@@ -1,0 +1,240 @@
+{
+  "id": "grotto-vault",
+  "name": "Echo Tide Vault",
+  "land": "bay",
+  "width": 1500,
+  "height": 1000,
+  "ground": "grotto-vault",
+  "ambient": [
+    {
+      "id": "grotto-vault-light-west",
+      "animation": "fairy_light",
+      "path": [
+        [
+          360,
+          560
+        ],
+        [
+          540,
+          540
+        ],
+        [
+          570,
+          680
+        ],
+        [
+          390,
+          700
+        ]
+      ],
+      "loopTicks": 440,
+      "phase": 60,
+      "frameTicks": 16,
+      "size": 28
+    },
+    {
+      "id": "grotto-vault-light-east",
+      "animation": "fairy_light",
+      "path": [
+        [
+          930,
+          550
+        ],
+        [
+          1120,
+          535
+        ],
+        [
+          1150,
+          675
+        ],
+        [
+          960,
+          695
+        ]
+      ],
+      "loopTicks": 470,
+      "phase": 220,
+      "frameTicks": 15,
+      "size": 28
+    }
+  ],
+  "walkable": [
+    [
+      285,
+      455
+    ],
+    [
+      1215,
+      455
+    ],
+    [
+      1380,
+      895
+    ],
+    [
+      120,
+      895
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "grotto-entry",
+      "polygon": [
+        [
+          690,
+          862
+        ],
+        [
+          810,
+          862
+        ],
+        [
+          810,
+          895
+        ],
+        [
+          690,
+          895
+        ]
+      ],
+      "target": {
+        "area": "grotto-entry",
+        "spawn": "grotto-vault"
+      }
+    },
+    {
+      "id": "grotto-heart",
+      "polygon": [
+        [
+          690,
+          455
+        ],
+        [
+          810,
+          455
+        ],
+        [
+          810,
+          488
+        ],
+        [
+          690,
+          488
+        ]
+      ],
+      "target": {
+        "area": "grotto-heart",
+        "spawn": "grotto-vault"
+      },
+      "requires": {
+        "variable": "grotto_vault_solved",
+        "knot": "grotto_vault_locked"
+      }
+    }
+  ],
+  "interactables": [
+    {
+      "id": "grotto-vault-mural",
+      "knot": "grotto_vault_mural",
+      "point": {
+        "x": 550,
+        "y": 510
+      },
+      "prompt": "Look"
+    }
+  ],
+  "spawns": {
+    "grotto-entry": {
+      "x": 750,
+      "y": 805,
+      "facing": "up"
+    },
+    "grotto-heart": {
+      "x": 750,
+      "y": 545,
+      "facing": "down"
+    }
+  },
+  "critters": [],
+  "npcs": [],
+  "props": [],
+  "puzzles": {
+    "pushables": [
+      {
+        "id": "vault-pearl-west",
+        "kind": "snowball",
+        "x": 350,
+        "y": 690,
+        "radius": 20,
+        "slides": true,
+        "lassoable": true
+      },
+      {
+        "id": "vault-pearl-east",
+        "kind": "snowball",
+        "x": 1225,
+        "y": 815,
+        "radius": 20,
+        "slides": true,
+        "lassoable": true
+      },
+      {
+        "id": "vault-driftwood-crate",
+        "kind": "crate",
+        "x": 1065,
+        "y": 815,
+        "radius": 22,
+        "slides": false,
+        "lassoable": true
+      }
+    ],
+    "plates": [
+      {
+        "id": "vault-plate-west",
+        "x": 560,
+        "y": 690,
+        "radius": 28
+      },
+      {
+        "id": "vault-plate-east",
+        "x": 940,
+        "y": 815,
+        "radius": 28
+      }
+    ],
+    "bells": [
+      {
+        "id": "grotto-chime-bell",
+        "style": "seashell",
+        "x": 750,
+        "y": 650,
+        "sequence": [
+          "up",
+          "right",
+          "down",
+          "left"
+        ],
+        "hintLabel": "Red · Yellow · Green · Blue",
+        "radius": 135
+      }
+    ],
+    "goals": [
+      {
+        "id": "grotto-vault-whirlpool",
+        "requirePlates": [
+          "vault-plate-west",
+          "vault-plate-east"
+        ],
+        "requireBells": [
+          "grotto-chime-bell"
+        ],
+        "inkVariable": "grotto_vault_solved",
+        "rewardCoins": 25,
+        "rewardSnacks": 1,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

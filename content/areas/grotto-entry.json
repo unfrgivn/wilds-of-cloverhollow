@@ -1,0 +1,280 @@
+{
+  "id": "grotto-entry",
+  "name": "Sea-Glass Descent",
+  "land": "bay",
+  "width": 1500,
+  "height": 1000,
+  "ground": "grotto-entry",
+  "ambient": [
+    {
+      "id": "grotto-entry-light-west",
+      "animation": "fairy_light",
+      "path": [
+        [
+          340,
+          680
+        ],
+        [
+          520,
+          665
+        ],
+        [
+          560,
+          770
+        ],
+        [
+          375,
+          790
+        ]
+      ],
+      "loopTicks": 420,
+      "phase": 30,
+      "frameTicks": 16,
+      "size": 28
+    },
+    {
+      "id": "grotto-entry-light-east",
+      "animation": "fairy_light",
+      "path": [
+        [
+          920,
+          675
+        ],
+        [
+          1135,
+          665
+        ],
+        [
+          1165,
+          775
+        ],
+        [
+          950,
+          790
+        ]
+      ],
+      "loopTicks": 460,
+      "phase": 190,
+      "frameTicks": 15,
+      "size": 28
+    }
+  ],
+  "walkable": [
+    [
+      665,
+      530
+    ],
+    [
+      840,
+      530
+    ],
+    [
+      840,
+      645
+    ],
+    [
+      1245,
+      645
+    ],
+    [
+      1245,
+      815
+    ],
+    [
+      910,
+      815
+    ],
+    [
+      910,
+      895
+    ],
+    [
+      535,
+      895
+    ],
+    [
+      535,
+      815
+    ],
+    [
+      240,
+      815
+    ],
+    [
+      240,
+      645
+    ],
+    [
+      665,
+      645
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "island",
+      "polygon": [
+        [
+          660,
+          862
+        ],
+        [
+          785,
+          862
+        ],
+        [
+          785,
+          895
+        ],
+        [
+          660,
+          895
+        ]
+      ],
+      "target": {
+        "area": "island",
+        "spawn": "grotto-entry"
+      }
+    },
+    {
+      "id": "grotto-vault",
+      "polygon": [
+        [
+          690,
+          530
+        ],
+        [
+          815,
+          530
+        ],
+        [
+          815,
+          565
+        ],
+        [
+          690,
+          565
+        ]
+      ],
+      "target": {
+        "area": "grotto-vault",
+        "spawn": "grotto-entry"
+      },
+      "requires": {
+        "variable": "grotto_entry_solved",
+        "knot": "grotto_entry_gate_locked"
+      }
+    }
+  ],
+  "interactables": [
+    {
+      "id": "grotto-entry-tablet",
+      "knot": "grotto_entry_tablet",
+      "point": {
+        "x": 615,
+        "y": 665
+      },
+      "prompt": "Look"
+    }
+  ],
+  "spawns": {
+    "island": {
+      "x": 722,
+      "y": 810,
+      "facing": "up"
+    },
+    "grotto-vault": {
+      "x": 752,
+      "y": 615,
+      "facing": "down"
+    }
+  },
+  "critters": [],
+  "npcs": [],
+  "props": [],
+  "puzzles": {
+    "emitters": [
+      {
+        "id": "grotto-entry-emitter",
+        "x": 280,
+        "y": 690,
+        "direction": "right",
+        "requiresLantern": false
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "grotto-entry-mirror-1",
+        "x": 430,
+        "y": 690,
+        "orientation": "se"
+      },
+      {
+        "id": "grotto-entry-mirror-2",
+        "x": 430,
+        "y": 780,
+        "orientation": "nw"
+      }
+    ],
+    "receivers": [
+      {
+        "id": "grotto-entry-receiver",
+        "x": 560,
+        "y": 780,
+        "radius": 28
+      }
+    ],
+    "grapples": [
+      {
+        "id": "grotto-entry-swing",
+        "kind": "swing",
+        "x": 960,
+        "y": 725,
+        "range": 260,
+        "requiresLasso": true,
+        "landA": {
+          "x": 865,
+          "y": 725
+        },
+        "landB": {
+          "x": 1055,
+          "y": 725
+        }
+      }
+    ],
+    "plates": [
+      {
+        "id": "grotto-entry-sue-plate",
+        "x": 1085,
+        "y": 775,
+        "radius": 28,
+        "companionHold": true,
+        "requiredCompanion": "sue"
+      },
+      {
+        "id": "grotto-entry-maddie-plate",
+        "x": 1175,
+        "y": 775,
+        "radius": 28,
+        "companionHold": true,
+        "requiredCompanion": "maddie"
+      }
+    ],
+    "goals": [
+      {
+        "id": "grotto-entry-gate",
+        "requireReceivers": [
+          "grotto-entry-receiver"
+        ],
+        "requirePlates": [
+          "grotto-entry-sue-plate",
+          "grotto-entry-maddie-plate"
+        ],
+        "inkVariable": "grotto_entry_solved",
+        "rewardCoins": 20,
+        "rewardSnacks": 1,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

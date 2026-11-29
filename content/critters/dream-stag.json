@@ -1,0 +1,240 @@
+{
+  "id": "dream-stag",
+  "species": "dream-stag",
+  "name": "Tangled Dream Stag",
+  "calmName": "Dreamweaver Stag",
+  "atlas": "assets/critters/dream-stag/dream-stag.json",
+  "auraCentre": {
+    "x": 258.7,
+    "y": 260.72
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 314
+  },
+  "figureHeight": 380,
+  "overworldHeight": 132,
+  "battleHeight": 280,
+  "touchRadius": 92,
+  "calmMax": 240,
+  "energyMax": 6,
+  "coins": 36,
+  "level": 10,
+  "canRun": false,
+  "sticker": {
+    "id": "dream-stag",
+    "name": "Dreamweaver Stag",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "dream_stag_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "curious",
+    "grumpy",
+    "bored"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.45,
+    "check": {
+      "kind": "trace",
+      "dryTicks": 176,
+      "brushSpeed": 20,
+      "reachRadius": 105,
+      "paths": [
+        {
+          "id": "antler-crown",
+          "points": [
+            {
+              "x": 220,
+              "y": 640
+            },
+            {
+              "x": 360,
+              "y": 300
+            },
+            {
+              "x": 500,
+              "y": 500
+            },
+            {
+              "x": 640,
+              "y": 300
+            },
+            {
+              "x": 780,
+              "y": 640
+            }
+          ]
+        },
+        {
+          "id": "starlight-arc",
+          "points": [
+            {
+              "x": 200,
+              "y": 560
+            },
+            {
+              "x": 500,
+              "y": 220
+            },
+            {
+              "x": 800,
+              "y": 560
+            },
+            {
+              "x": 500,
+              "y": 780
+            },
+            {
+              "x": 200,
+              "y": 560
+            }
+          ]
+        }
+      ]
+    },
+    "big": {
+      "kind": "trace",
+      "dryTicks": 168,
+      "brushSpeed": 21,
+      "reachRadius": 105,
+      "paths": [
+        {
+          "id": "dream-constellation",
+          "points": [
+            {
+              "x": 500,
+              "y": 200
+            },
+            {
+              "x": 740,
+              "y": 420
+            },
+            {
+              "x": 640,
+              "y": 740
+            },
+            {
+              "x": 360,
+              "y": 740
+            },
+            {
+              "x": 260,
+              "y": 420
+            },
+            {
+              "x": 500,
+              "y": 200
+            }
+          ]
+        },
+        {
+          "id": "bough-spiral",
+          "points": [
+            {
+              "x": 200,
+              "y": 420
+            },
+            {
+              "x": 500,
+              "y": 220
+            },
+            {
+              "x": 800,
+              "y": 420
+            },
+            {
+              "x": 660,
+              "y": 740
+            },
+            {
+              "x": 340,
+              "y": 740
+            },
+            {
+              "x": 500,
+              "y": 480
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "windUp": {
+    "start": 2,
+    "every": 3,
+    "bubbles": 2,
+    "lines": {
+      "start": "The Dreamweaver Stag lifts its starlit antlers as purple dream-scribbles spiral upward!",
+      "puffing": "Shimmering lavender chimes ring louder around the stag's tangled antlers!",
+      "fizzle": "The dream-scribbles unwind into soft golden stardust. Not a splash got through!"
+    }
+  },
+  "lines": {
+    "intro": "A gentle stag with starlit antlers steps forward, tangled in swirling purple dream-scribbles!",
+    "command": "How can Fae calm the Tangled Dream Stag?",
+    "soothe": {
+      "great": "Fae hums a clear woodland lullaby. The stag lowers its antlers with a peaceful sigh!",
+      "good": "Fae hums gently beneath the canopy. The stag's lavender ears turn to listen.",
+      "miss": "A chime of tangled fizz echoes right across Fae's melody."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie leaps gracefully through floating golden spores! The stag bows playfully!",
+        "good": "Maddie bats a glowing dandelion tuft. The stag watches with bright eyes.",
+        "miss": "Maddie tumbles into soft clover. The stag gives an impatient little stamp."
+      },
+      "cast": {
+        "great": "Sue's ribbon sweeps a silver crescent through the mist! The stag's antlers chime in harmony!",
+        "good": "Sue casts a bright pastel loop toward the boughs. The stag steps closer.",
+        "miss": "Sue's ribbon snags on a tangled scribble and pops in purple sparks."
+      },
+      "juggle": {
+        "great": "Jordan juggles glowing starlight acorns in a steady orbit! The stag prances in time!",
+        "good": "Jordan tosses three warm pine cones high. The stag tracks each arc calmly.",
+        "miss": "Jordan's pine cone bounces off a mossy root. The stag shakes its antlers."
+      }
+    },
+    "snack": "Fae holds out a sweet woodland snack. The stag nibbles gently from her palm.",
+    "burst": "The stag weaves a gleaming arc of purple dream-scribbles across the glade!",
+    "burstResult": {
+      "great": "Fae paints every dream-scribble back into warm starlight watercolor!",
+      "good": "Fae softens most of the dream-scribble into gentle lavender mist.",
+      "miss": "The dream-scribble bursts into fizzy sparkles that jostle the party."
+    },
+    "soothed": "The tangled purple scribbles melt away into golden dew! The Dreamweaver Stag bows serenely!",
+    "rest": "Fae catches her breath beneath the glowing fairy totems.",
+    "run": "The Heartwood Sanctuary Gate shimmers warmly; the stag waits for a calm heart."
+  }
+}

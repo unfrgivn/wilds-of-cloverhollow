@@ -1,0 +1,378 @@
+{
+  "id": "starlight-nexus",
+  "name": "Heartwood Sanctuary Gate",
+  "land": "enchanted",
+  "width": 1500,
+  "height": 1000,
+  "ground": "starlight-nexus",
+  "ambient": [
+    {
+      "id": "nexus-fairy-west",
+      "animation": "fairy_light",
+      "path": [
+        [
+          260,
+          460
+        ],
+        [
+          450,
+          400
+        ],
+        [
+          480,
+          620
+        ],
+        [
+          280,
+          660
+        ]
+      ],
+      "loopTicks": 440,
+      "phase": 0,
+      "frameTicks": 15,
+      "size": 18
+    },
+    {
+      "id": "nexus-fairy-north",
+      "animation": "fairy_light",
+      "path": [
+        [
+          620,
+          290
+        ],
+        [
+          880,
+          290
+        ],
+        [
+          920,
+          410
+        ],
+        [
+          600,
+          410
+        ]
+      ],
+      "loopTicks": 460,
+      "phase": 130,
+      "frameTicks": 16,
+      "size": 19
+    },
+    {
+      "id": "nexus-butterfly-east",
+      "animation": "butterfly_blue",
+      "path": [
+        [
+          980,
+          460
+        ],
+        [
+          1220,
+          440
+        ],
+        [
+          1240,
+          660
+        ],
+        [
+          1000,
+          690
+        ]
+      ],
+      "loopTicks": 520,
+      "phase": 240,
+      "frameTicks": 11,
+      "size": 20
+    },
+    {
+      "id": "nexus-fairy-ring",
+      "animation": "fairy_light",
+      "path": [
+        [
+          1140,
+          760
+        ],
+        [
+          1340,
+          780
+        ],
+        [
+          1360,
+          900
+        ],
+        [
+          1160,
+          880
+        ]
+      ],
+      "loopTicks": 390,
+      "phase": 310,
+      "frameTicks": 14,
+      "size": 16
+    }
+  ],
+  "walkable": [
+    [
+      215,
+      420
+    ],
+    [
+      380,
+      305
+    ],
+    [
+      600,
+      250
+    ],
+    [
+      900,
+      250
+    ],
+    [
+      1095,
+      295
+    ],
+    [
+      1125,
+      250
+    ],
+    [
+      1245,
+      250
+    ],
+    [
+      1260,
+      375
+    ],
+    [
+      1310,
+      505
+    ],
+    [
+      1310,
+      680
+    ],
+    [
+      1325,
+      815
+    ],
+    [
+      1435,
+      865
+    ],
+    [
+      1435,
+      955
+    ],
+    [
+      1265,
+      955
+    ],
+    [
+      1140,
+      845
+    ],
+    [
+      940,
+      865
+    ],
+    [
+      560,
+      865
+    ],
+    [
+      360,
+      845
+    ],
+    [
+      235,
+      955
+    ],
+    [
+      65,
+      955
+    ],
+    [
+      65,
+      865
+    ],
+    [
+      175,
+      815
+    ],
+    [
+      190,
+      680
+    ],
+    [
+      190,
+      520
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "canopy-exit",
+      "polygon": [
+        [
+          75,
+          885
+        ],
+        [
+          160,
+          885
+        ],
+        [
+          160,
+          950
+        ],
+        [
+          75,
+          950
+        ]
+      ],
+      "target": {
+        "area": "canopy-bridges",
+        "spawn": "nexus-gate"
+      }
+    },
+    {
+      "id": "enchanted-arch",
+      "polygon": [
+        [
+          1135,
+          255
+        ],
+        [
+          1235,
+          255
+        ],
+        [
+          1235,
+          305
+        ],
+        [
+          1135,
+          305
+        ]
+      ],
+      "target": {
+        "area": "enchanted",
+        "spawn": "mist"
+      },
+      "requires": {
+        "variable": "starlight_nexus_cleared",
+        "knot": "starlight_arch_locked"
+      }
+    },
+    {
+      "id": "mist-shortcut",
+      "polygon": [
+        [
+          1340,
+          885
+        ],
+        [
+          1425,
+          885
+        ],
+        [
+          1425,
+          950
+        ],
+        [
+          1340,
+          950
+        ]
+      ],
+      "target": {
+        "area": "mist",
+        "spawn": "root-return"
+      },
+      "requires": {
+        "variable": "starlight_nexus_cleared",
+        "knot": "starlight_fairy_ring"
+      }
+    }
+  ],
+  "interactables": [
+    {
+      "id": "totem-lavender",
+      "point": {
+        "x": 240,
+        "y": 575
+      },
+      "knot": "starlight_totem_lavender",
+      "prompt": "Look"
+    },
+    {
+      "id": "totem-mint",
+      "point": {
+        "x": 750,
+        "y": 280
+      },
+      "knot": "starlight_totem_mint",
+      "prompt": "Look"
+    },
+    {
+      "id": "totem-sky",
+      "point": {
+        "x": 750,
+        "y": 830
+      },
+      "knot": "starlight_totem_sky",
+      "prompt": "Look"
+    },
+    {
+      "id": "totem-peach",
+      "point": {
+        "x": 1265,
+        "y": 575
+      },
+      "knot": "starlight_totem_peach",
+      "prompt": "Look"
+    },
+    {
+      "id": "fairy-blessing-well",
+      "point": {
+        "x": 560,
+        "y": 560
+      },
+      "knot": "starlight_blessing_well",
+      "prompt": "Look"
+    },
+    {
+      "id": "fairy-ring",
+      "point": {
+        "x": 1255,
+        "y": 825
+      },
+      "knot": "starlight_fairy_ring",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [
+    {
+      "id": "dream-stag",
+      "point": {
+        "x": 750,
+        "y": 495
+      }
+    }
+  ],
+  "npcs": [],
+  "props": [],
+  "atlases": [],
+  "spawns": {
+    "canopy-gate": {
+      "x": 350,
+      "y": 760,
+      "facing": "right"
+    },
+    "enchanted-gate": {
+      "x": 1090,
+      "y": 405,
+      "facing": "left"
+    }
+  }
+}

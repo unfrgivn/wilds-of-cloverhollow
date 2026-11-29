@@ -121,6 +121,8 @@ describe("Milestone 111: Clubhouse Magical Sunberry Harvest", () => {
       "owl",
       "moon-owl",
       "hooded-kid",
+      "dream-stag",
+      "star-moth",
     ]);
 
     const treatPrices = Object.fromEntries(world.treats.map((t) => [t.id, t.price]));

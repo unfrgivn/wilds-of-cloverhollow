@@ -442,6 +442,35 @@
         "area": "field",
         "spawn": "mist"
       }
+    },
+    {
+      "id": "root-arch",
+      "polygon": [
+        [
+          1360,
+          740
+        ],
+        [
+          1425,
+          740
+        ],
+        [
+          1425,
+          815
+        ],
+        [
+          1360,
+          815
+        ]
+      ],
+      "target": {
+        "area": "root-entry",
+        "spawn": "mist-gate"
+      },
+      "requires": {
+        "variable": "seal_open",
+        "knot": "root_arch_sealed"
+      }
     }
   ],
   "interactables": [
@@ -599,6 +628,11 @@
     "forest": {
       "x": 1180,
       "y": 570,
+      "facing": "left"
+    },
+    "root-return": {
+      "x": 1140,
+      "y": 765,
       "facing": "left"
     }
   },

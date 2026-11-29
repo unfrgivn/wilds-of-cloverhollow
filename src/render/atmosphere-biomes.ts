@@ -27,6 +27,9 @@ export const WILDS_BIOME_AREAS: ReadonlySet<string> = new Set([
   "pass",
   "summit",
   "mist",
+  "root-entry",
+  "canopy-bridges",
+  "starlight-nexus",
   "enchanted",
   "cavern",
 ]);
@@ -225,7 +228,12 @@ export function evaluateWildsBiomeAtmosphere(
     return out;
   }
 
-  if (areaId === "mist") {
+  if (
+    areaId === "mist" ||
+    areaId === "root-entry" ||
+    areaId === "canopy-bridges" ||
+    areaId === "starlight-nexus"
+  ) {
     addMistRibbons(out, seed, width, height, tick, 7, 0.18);
     addFloatingMotes(out, seed + 300, width, height, tick, 12, LILAC_TINTS, {
       driftX: 0.16,

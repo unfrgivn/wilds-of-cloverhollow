@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 346)
+Last updated: 2026-11-29 (Milestone 346 + Act 4 Expansion: Root Labyrinth & Enchanted Canopy)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -50,9 +50,27 @@ reference material only.
     `clubhouse_claimed`, Starey Owl `moon-owl`, and Clubhouse Fix-Up
     `fridge_fixed` + `garden_planted`, which together unblock Act 4's Misty
     Path stepping stones in both `mist_flowers` and `mist-lantern-stones`).
-  - **Act 4 (Misty Path & Enchanted Forest)**: 3-Tool Seal Ritual (lantern,
-    lasso, and flute) -> Enchanted Forest -> Ancient Tree Finale (Hooded Kid /
-    Milo) -> Morning Epilogue -> Sanctuary Jubilee.
+  - **Act 4 (Misty Path, Root Labyrinth & Enchanted Canopy, Enchanted Forest)**:
+    3-Tool Seal Ritual (lantern, lasso, and flute) -> Pre-Finale 3-Room Dungeon
+    accessible from `mist.root-arch` (gated on `seal_open`, preserving
+    `mist.forest` -> `enchanted` for baseline routing): `root-entry` ("Woven
+    Root Labyrinth", multi-branching Lantern stepping stones + dual
+    `requiresLantern: true` prism emitters + Lasso-rotatable root mirrors &
+    mossy boulder + 4-note Harmony Flute `root-bell` setting
+    `root_labyrinth_solved`), `canopy-bridges` ("Starlight Canopy Walk", chained
+    Rainbow Lasso swings + bridge lever + Four-Seasons 4-party companion lock
+    with strict `requiredCompanion` plates for Maddie, Sue, and Jordan plus Fae
+    at `minPartySize: 3` companions setting `canopy_lock_solved` + roaming
+    `star-moth` Starlight Moth Lv 10 dens & `enchanted-canopy` 3-foe formation),
+    and `starlight-nexus` ("Heartwood Sanctuary Gate", 4 fairy totems +
+    Pre-Finale Guardian Boss `dream-stag` Dreamweaver Stag Lv 10, `calmMax: 240`,
+    Phase-2 `"Starlight Antler Symphony!"` `echo` signature check, setting
+    `starlight_nexus_cleared` and `dream_stag_blessing` with full party
+    `# heal: full` blessing, glowing bough arch into `enchanted.mist`, and
+    southeast fairy ring shortcut to `mist.root-return`; modular Ink in
+    `content/story/chapters/exp_act4.ink` with strict §1.2 Milo secrecy) ->
+    Enchanted Forest -> Ancient Tree Finale (Hooded Kid / Milo) -> Morning
+    Epilogue -> Sanctuary Jubilee.
 - The culprit is a friend from school under a chaos spell: a kid in a purple
   hood, never named until the very end (owner, 2026-10-07). The kid is Milo,
   Fae's classmate (owner, 2026-10-17), and no line names him until the hood
@@ -7673,8 +7691,9 @@ trunks keep its two exits.
   `puzzles: evaluatePuzzleLedger(world, state)` (`src/core/puzzle-ledger.ts`,
   re-exported via `src/core/index.ts`, Milestone 343: dynamically discovers every
   spatial puzzle goal across all playable areas in `world.areas` excluding
-  `"harness"`—currently 19 puzzles across 12 areas including all 6 Phase A Bonus
-  Biome Multi-Step Puzzles—deriving human-readable titles with Title-Case
+  `"harness"`—currently 23 puzzles across 14 areas including all 6 Phase A Bonus
+  Biome Multi-Step Puzzles and the 4 Act 4 Root Labyrinth & Starlight Canopy
+  puzzles—deriving human-readable titles with Title-Case
   fallback, real tool/co-op mechanic tags `Sunlight Prism` / `UV Prism` /
   `UV Lantern` / `Rainbow Lasso` / `Harmony Flute` / `Maddie Co-op` / `Sue Co-op`
   / `Jordan Co-op` / `Floor Plate` / `Pushables` / `Vine Bridge`, biome accents,
@@ -7688,7 +7707,7 @@ trunks keep its two exits.
   (`"📖 Quests"` / `"📖 Quests · N/8"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
   SVG header emblem (zero `<text>` nodes), 5 `aria-pressed` category tabs
-  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `Puzzles · N/19`,
+  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `Puzzles · N/23`,
   `>= 44 px` on touch, defaulting to `Town Quests`, `Digit1`–`Digit5`), a pinned
   **Current Chapter** guidance banner (Milestone 306) right above `.journal-chronicle-grid`,
   guidance mirroring PR `#57`'s Ask Maddie bubble 1-to-1 at `>= 7:1` ink contrast, 2-column

@@ -20,6 +20,7 @@
       "\n",
       "\n",
       "\n",
+      "\n",
       [
         "done",
         {
@@ -4708,6 +4709,39 @@
         "nop",
         "\n",
         "ev",
+        "str",
+        "^dream-stag",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              {
+                "VAR=": "starlight_nexus_cleared",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.68"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
         {
           "VAR?": "garden_planted"
         },
@@ -4799,7 +4833,7 @@
               "nop",
               "\n",
               {
-                "->": ".^.^.^.68"
+                "->": ".^.^.^.77"
               },
               null
             ]
@@ -29501,6 +29535,875 @@
         "/#",
         "\n",
         "done",
+        null
+      ],
+      "root_arch_sealed": [
+        "^Glowing mossy roots twist shut over the southern archway. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^The bell-flower shrine across the Misty Path has to sing before these deeper roots will open. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "root_entry_lore": [
+        "ev",
+        {
+          "VAR?": "root_labyrinth_solved"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Both lavender prisms sing across the roots, and the thorny barrier up the terraced steps has parted wide! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Carved fairy runes gleam softly along the hollow root archway: ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^\"Hold the lantern bright to walk the hidden stones and wake both twin violet prisms.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "^\"Lasso the mossy boulder clear, turn each crystal mirror, and play Red, Yellow, Green, Blue at the heart-bell.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "root_entry_prisms": [
+        "ev",
+        {
+          "VAR?": "root_labyrinth_solved"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Both twin violet beams meet cleanly across the Woven Root Labyrinth! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^A twin prism altar hums softly whenever my blacklight lantern shines nearby! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "has_lasso"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ That mossy boulder is blocking the north beam! My rainbow lasso can yank it right out of the way and spin the far mirrors! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: determined",
+              {
+                "->": ".^.^.^.18"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "canopy_four_seasons_plaque": [
+        "ev",
+        {
+          "VAR?": "canopy_lock_solved"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^All four seasonal clover pedestals glow gold, and the Heartwood archway up the northern stairs stands wide open! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^A hand-carved bough plaque gleams above four clover pedestals: ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^\"Swing the canopy ropes, drop the far bridge lever, and stand together as four friends.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "^\"Sprout for the nimble cat, Tide for the harbor sailor, Pine for the trail guide, and Starlight at the center!\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "sue_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ That's Maddie, me, Jordan, and you on the center star, Fae! Teamwork time! ",
+              "#",
+              "^speaker: Sue ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^pose: sue cheer",
+              {
+                "->": ".^.^.^.34"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "jordan_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Station each of us on our seasonal pedestal, then step onto the center Starlight plate! ",
+              "#",
+              "^speaker: Jordan ",
+              "/#",
+              "#",
+              "^expr: determined ",
+              "/#",
+              "#",
+              "^pose: jordan talk",
+              {
+                "->": ".^.^.^.41"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "star_moth_calm": [
+        "ev",
+        {
+          "CNT?": ".^"
+        },
+        1,
+        ">",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.6"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^The Starlight Moth perches lightly on a glowing blossom lantern, dusting the bough in soft gold sparkles! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^Its fluffy lavender wings chime like tiny glass bells whenever a gentle breeze drifts across the canopy. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "^The calm Starlight Moth flutters in cozy loops beside the hanging flower lanterns. ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ],
+          "#f": 1
+        }
+      ],
+      "starlight_totem_lavender": [
+        "^The Lavender Fairy Totem hums with gentle twilight mist, guarding the western rim of the glade. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "starlight_nexus_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Its lavender crystal glows warm and steady now that the outer canopy is calm again! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              {
+                "->": ".^.^.^.12"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "starlight_totem_mint": [
+        "^The Mint Fairy Totem shimmers like morning dew on fresh clover leaves along the northern roots. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "starlight_nexus_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Tiny mint sparkles drift toward the glowing bough archway ahead! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              {
+                "->": ".^.^.^.12"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "starlight_totem_sky": [
+        "^The Sky Fairy Totem sings a soft flute chord across the southern edge of the sanctuary clearing. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "starlight_nexus_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Its starry ripples point calmly toward the Ancient Tree's inner glade! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              {
+                "->": ".^.^.^.12"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "starlight_totem_peach": [
+        "^The Peach Fairy Totem radiates cozy lantern warmth beside the eastern fern border. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "starlight_nexus_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ A soft peach glow ripples down toward the fairy ring in the southeast corner! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              {
+                "->": ".^.^.^.12"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "starlight_blessing_well": [
+        "ev",
+        {
+          "VAR?": "starlight_nexus_cleared"
+        },
+        {
+          "VAR?": "dream_stag_blessing"
+        },
+        "||",
+        "str",
+        "^dream-stag",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "||",
+        "!",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^A quiet ring of starlit dew shimmers beneath the four fairy totems, waiting for the glade's guardian to calm. ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: worried",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.12"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Warm lavender and golden fairy light swirls gently above the sanctuary spring! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^sound: chime-green ",
+        "/#",
+        "#",
+        "^heal: full",
+        "/#",
+        "\n",
+        "^The fairies' blessing restores the whole party's Energy and MP to full! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^pose: party cheer",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "dream_stag_calm": [
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "starlight_nexus_cleared",
+          "re": true
+        },
+        "ev",
+        {
+          "VAR?": "dream_stag_blessing"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.8"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "dream_stag_blessing",
+          "re": true
+        },
+        "^The Dreamweaver Stag lowers its luminous antlers in a graceful bow as the last purple dream-scribbles fade into gold! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^sound: chime-yellow ",
+        "/#",
+        "#",
+        "^pose: party cheer",
+        "/#",
+        "\n",
+        "^\"Thank you, gentle travelers. Overflowing fizz from the Mystic Pond tangled the outer boughs in restless scribbles.\" ",
+        "#",
+        "^speaker: Dreamweaver Stag ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^\"With the four fairy totems singing clear again, please receive the Sanctuary's blessing before you step beneath the Ancient Tree.\" ",
+        "#",
+        "^speaker: Dreamweaver Stag ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^sound: chime-green ",
+        "/#",
+        "#",
+        "^heal: full",
+        "/#",
+        "\n",
+        "^Warm starlight washes over Fae, Maddie, Sue, and Jordan, restoring everyone's Energy and MP to full! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^pose: fae cheer",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "sue_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Whoa, I feel completely refreshed! Look, the glowing bough archway to the northeast just opened wide! ",
+              "#",
+              "^speaker: Sue ",
+              "/#",
+              "#",
+              "^expr: surprised ",
+              "/#",
+              "#",
+              "^pose: sue cheer",
+              {
+                "->": ".^.^.^.65"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "jordan_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ And the fairy ring in the southeast corner woke up too, so we can hop straight back to the Misty Path anytime! ",
+              "#",
+              "^speaker: Jordan ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^pose: jordan cheer",
+              {
+                "->": ".^.^.^.72"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "^\"Whoever sits beneath the Ancient Tree needs a patient, listening heart. Go softly, friends.\" ",
+        "#",
+        "^speaker: Dreamweaver Stag ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "^The Dreamweaver Stag gazes serenely across the calm glade and touches Fae's lantern with a gentle spark of starlight. ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy ",
+            "/#",
+            "#",
+            "^sound: chime-green ",
+            "/#",
+            "#",
+            "^heal: full",
+            "/#",
+            "\n",
+            "^\"May the Sanctuary's blessing keep your whole party rested and bright.\" ",
+            "#",
+            "^speaker: Dreamweaver Stag ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ]
+        }
+      ],
+      "starlight_arch_locked": [
+        "^Tangled purple dream-scribbles shimmer across the glowing northeast bough archway. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^The guardian stag in the center of the glade needs our help calming down before this arch will part! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "starlight_fairy_ring": [
+        [
+          "ev",
+          {
+            "VAR?": "starlight_nexus_cleared"
+          },
+          "!",
+          "/ev",
+          [
+            {
+              "->": ".^.b",
+              "c": true
+            },
+            {
+              "b": [
+                "\n",
+                "^A ring of pale starry clover sleeps quietly in the southeast corner. Once the Sanctuary Gate is calm, it will link straight back to the Misty Path! ",
+                "#",
+                "^speaker: Fae ",
+                "/#",
+                "#",
+                "^expr: surprised",
+                "/#",
+                "\n",
+                "done",
+                {
+                  "->": ".^.^.^.5"
+                },
+                null
+              ]
+            }
+          ],
+          "nop",
+          "\n",
+          "^The southeast fairy ring glows with a warm shortcut breeze straight back to the Misty Path! ",
+          "#",
+          "^speaker: Fae ",
+          "/#",
+          "#",
+          "^expr: happy",
+          "/#",
+          "\n",
+          "ev",
+          "str",
+          "^Step into the fairy ring to Misty Path",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-0",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Stay at Heartwood Sanctuary Gate",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-1",
+            "flg": 4
+          },
+          {
+            "c-0": [
+              "\n",
+              "^Whoosh! Pastel fireflies swirl gently around the party, carrying everyone right back to the Misty Path! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^sound: chime-blue ",
+              "/#",
+              "#",
+              "^travel: mist.root-return",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-1": [
+              "\n",
+              "^Let's stay right here a little longer. ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              null
+            ]
+          }
+        ],
         null
       ],
       "pup_calm": [
@@ -61470,6 +62373,22 @@
         false,
         {
           "VAR=": "echo_park_ribbon_seen"
+        },
+        false,
+        {
+          "VAR=": "root_labyrinth_solved"
+        },
+        false,
+        {
+          "VAR=": "canopy_lock_solved"
+        },
+        false,
+        {
+          "VAR=": "starlight_nexus_cleared"
+        },
+        false,
+        {
+          "VAR=": "dream_stag_blessing"
         },
         "/ev",
         "end",

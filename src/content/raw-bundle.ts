@@ -35,6 +35,9 @@ import laneData from "../../content/areas/lane.json";
 import crossingData from "../../content/areas/crossing.json";
 import boardwalkData from "../../content/areas/boardwalk.json";
 import artRoomData from "../../content/areas/art-room.json";
+import rootEntryData from "../../content/areas/root-entry.json";
+import canopyBridgesData from "../../content/areas/canopy-bridges.json";
+import starlightNexusData from "../../content/areas/starlight-nexus.json";
 import bedroomPropsData from "../../content/props/bedroom.json";
 import plazaPropsData from "../../content/props/plaza.json";
 import kitchenPropsData from "../../content/props/kitchen.json";
@@ -108,6 +111,9 @@ import islandSurfaceData from "../../content/surfaces/island.json";
 import laneSurfaceData from "../../content/surfaces/lane.json";
 import crossingSurfaceData from "../../content/surfaces/crossing.json";
 import boardwalkSurfaceData from "../../content/surfaces/boardwalk.json";
+import rootEntrySurfaceData from "../../content/surfaces/root-entry.json";
+import canopyBridgesSurfaceData from "../../content/surfaces/canopy-bridges.json";
+import starlightNexusSurfaceData from "../../content/surfaces/starlight-nexus.json";
 import fixtureData from "../../content/fixtures/new-game.json";
 import harnessFixtureData from "../../content/fixtures/harness.json";
 import plazaFixtureData from "../../content/fixtures/plaza.json";
@@ -197,6 +203,9 @@ export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
     ["lane", laneData, lanePropsData, laneSurfaceData],
     ["crossing", crossingData, crossingPropsData, crossingSurfaceData],
     ["boardwalk", boardwalkData, boardwalkPropsData, boardwalkSurfaceData],
+    ["root-entry", rootEntryData, undefined, rootEntrySurfaceData],
+    ["canopy-bridges", canopyBridgesData, undefined, canopyBridgesSurfaceData],
+    ["starlight-nexus", starlightNexusData, undefined, starlightNexusSurfaceData],
   ] as const
 ).map(([id, area, props, surface]) => ({ id, area, props, surface }));
 

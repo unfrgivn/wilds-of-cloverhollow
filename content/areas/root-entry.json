@@ -1,0 +1,482 @@
+{
+  "id": "root-entry",
+  "name": "Woven Root Labyrinth",
+  "land": "enchanted",
+  "width": 1650,
+  "height": 1100,
+  "ground": "root-entry",
+  "ambient": [
+    {
+      "id": "root-spore-west",
+      "animation": "fairy_light",
+      "path": [
+        [
+          340,
+          560
+        ],
+        [
+          520,
+          540
+        ],
+        [
+          560,
+          720
+        ],
+        [
+          370,
+          760
+        ]
+      ],
+      "loopTicks": 420,
+      "phase": 0,
+      "frameTicks": 15,
+      "size": 18
+    },
+    {
+      "id": "root-spore-center",
+      "animation": "fairy_light",
+      "path": [
+        [
+          680,
+          600
+        ],
+        [
+          930,
+          590
+        ],
+        [
+          980,
+          780
+        ],
+        [
+          720,
+          810
+        ]
+      ],
+      "loopTicks": 480,
+      "phase": 140,
+      "frameTicks": 17,
+      "size": 20
+    },
+    {
+      "id": "root-spore-steps",
+      "animation": "fairy_light",
+      "path": [
+        [
+          980,
+          380
+        ],
+        [
+          1240,
+          340
+        ],
+        [
+          1280,
+          490
+        ],
+        [
+          1030,
+          520
+        ]
+      ],
+      "loopTicks": 440,
+      "phase": 260,
+      "frameTicks": 16,
+      "size": 18
+    }
+  ],
+  "walkable": [
+    [
+      225,
+      515
+    ],
+    [
+      425,
+      515
+    ],
+    [
+      445,
+      565
+    ],
+    [
+      815,
+      555
+    ],
+    [
+      860,
+      445
+    ],
+    [
+      975,
+      365
+    ],
+    [
+      1120,
+      310
+    ],
+    [
+      1375,
+      310
+    ],
+    [
+      1375,
+      440
+    ],
+    [
+      1240,
+      560
+    ],
+    [
+      1200,
+      680
+    ],
+    [
+      1185,
+      815
+    ],
+    [
+      1055,
+      910
+    ],
+    [
+      735,
+      955
+    ],
+    [
+      540,
+      955
+    ],
+    [
+      360,
+      875
+    ],
+    [
+      245,
+      765
+    ],
+    [
+      225,
+      635
+    ]
+  ],
+  "blockers": [],
+  "glows": [
+    {
+      "id": "root-glow-1",
+      "frame": "bluebell_1",
+      "point": {
+        "x": 515,
+        "y": 665
+      }
+    },
+    {
+      "id": "root-glow-2",
+      "frame": "bluebell_2",
+      "point": {
+        "x": 765,
+        "y": 815
+      }
+    },
+    {
+      "id": "root-glow-bell",
+      "frame": "bluebell_3",
+      "point": {
+        "x": 970,
+        "y": 650
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "mist-exit",
+      "polygon": [
+        [
+          230,
+          520
+        ],
+        [
+          285,
+          520
+        ],
+        [
+          285,
+          615
+        ],
+        [
+          230,
+          615
+        ]
+      ],
+      "target": {
+        "area": "mist",
+        "spawn": "root-return"
+      }
+    },
+    {
+      "id": "canopy-arch",
+      "polygon": [
+        [
+          1210,
+          315
+        ],
+        [
+          1365,
+          315
+        ],
+        [
+          1365,
+          365
+        ],
+        [
+          1210,
+          365
+        ]
+      ],
+      "target": {
+        "area": "canopy-bridges",
+        "spawn": "root-gate"
+      }
+    }
+  ],
+  "interactables": [
+    {
+      "id": "root-lore",
+      "point": {
+        "x": 375,
+        "y": 575
+      },
+      "knot": "root_entry_lore",
+      "prompt": "Look"
+    },
+    {
+      "id": "root-prisms-sign",
+      "point": {
+        "x": 690,
+        "y": 585
+      },
+      "knot": "root_entry_prisms",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [],
+  "npcs": [],
+  "props": [],
+  "atlases": [],
+  "spawns": {
+    "mist-gate": {
+      "x": 465,
+      "y": 725,
+      "facing": "right"
+    },
+    "canopy-gate": {
+      "x": 1120,
+      "y": 440,
+      "facing": "down"
+    }
+  },
+  "puzzles": {
+    "steppingStones": [
+      {
+        "id": "root-stones-a",
+        "gapPolygon": [
+          [
+            530,
+            605
+          ],
+          [
+            660,
+            605
+          ],
+          [
+            660,
+            725
+          ],
+          [
+            530,
+            725
+          ]
+        ],
+        "stones": [
+          {
+            "x": 555,
+            "y": 665
+          },
+          {
+            "x": 595,
+            "y": 665
+          },
+          {
+            "x": 635,
+            "y": 665
+          }
+        ],
+        "lanternRange": 250,
+        "permanentOnPuzzle": "root-labyrinth-seal"
+      },
+      {
+        "id": "root-stones-b",
+        "gapPolygon": [
+          [
+            780,
+            745
+          ],
+          [
+            915,
+            745
+          ],
+          [
+            915,
+            825
+          ],
+          [
+            780,
+            825
+          ]
+        ],
+        "stones": [
+          {
+            "x": 805,
+            "y": 785
+          },
+          {
+            "x": 845,
+            "y": 785
+          },
+          {
+            "x": 885,
+            "y": 785
+          }
+        ],
+        "lanternRange": 250,
+        "permanentOnPuzzle": "root-labyrinth-seal"
+      }
+    ],
+    "pushables": [
+      {
+        "id": "root-boulder",
+        "kind": "rock",
+        "x": 785,
+        "y": 620,
+        "radius": 22,
+        "lassoable": true
+      }
+    ],
+    "emitters": [
+      {
+        "id": "root-emitter-west",
+        "x": 690,
+        "y": 620,
+        "direction": "right",
+        "requiresLantern": true,
+        "lanternRange": 310
+      },
+      {
+        "id": "root-emitter-east",
+        "x": 740,
+        "y": 855,
+        "direction": "right",
+        "requiresLantern": true,
+        "lanternRange": 310
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "root-mirror-west",
+        "x": 910,
+        "y": 620,
+        "orientation": "se"
+      },
+      {
+        "id": "root-mirror-east",
+        "x": 1030,
+        "y": 855,
+        "orientation": "sw"
+      }
+    ],
+    "receivers": [
+      {
+        "id": "root-receiver-west",
+        "x": 910,
+        "y": 720,
+        "radius": 28
+      },
+      {
+        "id": "root-receiver-east",
+        "x": 1030,
+        "y": 720,
+        "radius": 28
+      }
+    ],
+    "bells": [
+      {
+        "id": "root-bell",
+        "style": "shrine",
+        "x": 970,
+        "y": 695,
+        "sequence": [
+          "up",
+          "right",
+          "down",
+          "left"
+        ],
+        "hintLabel": "Red · Yellow · Green · Blue",
+        "radius": 130
+      }
+    ],
+    "bridges": [
+      {
+        "id": "root-thorny-barrier",
+        "style": "barrier",
+        "opensOn": "root-labyrinth-seal",
+        "polygon": [
+          [
+            845,
+            525
+          ],
+          [
+            1235,
+            525
+          ],
+          [
+            1235,
+            565
+          ],
+          [
+            845,
+            565
+          ]
+        ],
+        "visualPoint": {
+          "x": 1040,
+          "y": 545
+        }
+      }
+    ],
+    "goals": [
+      {
+        "id": "root-prisms-lit",
+        "requireReceivers": [
+          "root-receiver-west",
+          "root-receiver-east"
+        ]
+      },
+      {
+        "id": "root-labyrinth-seal",
+        "requireSteppingStones": [
+          "root-stones-a",
+          "root-stones-b"
+        ],
+        "requireReceivers": [
+          "root-receiver-west",
+          "root-receiver-east"
+        ],
+        "requireBells": [
+          "root-bell"
+        ],
+        "inkVariable": "root_labyrinth_solved",
+        "rewardCoins": 24,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

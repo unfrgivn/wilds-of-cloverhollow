@@ -985,6 +985,6 @@ describe("E6 Overworld Tool First-Strikes, sound cues, and zero-drift determinis
         state = step(world, state, segment.frame).state;
       }
     }
-    expect(stableHash(state)).toBe("96f09d0b");
+    expect(stableHash(state)).toBe("21faaa7a");
   });
 });

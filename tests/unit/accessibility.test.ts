@@ -252,7 +252,7 @@ describe("world map land progress and bus routes", () => {
     expect(initial.pass).toEqual({ owned: 0, total: 4 });
     expect(initial.trail).toEqual({ owned: 0, total: 7 });
     expect(initial.forest).toEqual({ owned: 0, total: 3 });
-    expect(initial.enchanted).toEqual({ owned: 0, total: 1 });
+    expect(initial.enchanted).toEqual({ owned: 0, total: 3 });
     expect(initial.hills).toEqual({ owned: 0, total: 7 });
 
     const withFrogAndKid = landStickerProgress(world, {
@@ -260,7 +260,7 @@ describe("world map land progress and bus routes", () => {
     });
     expect(withFrogAndKid.cloverhollow).toEqual({ owned: 1, total: 10 });
     expect(withFrogAndKid.bay).toEqual({ owned: 1, total: 3 });
-    expect(withFrogAndKid.enchanted).toEqual({ owned: 1, total: 1 });
+    expect(withFrogAndKid.enchanted).toEqual({ owned: 1, total: 3 });
   });
 
   it("gates the three bus routes on visited_bay/sue_joined and visited_pass/rode_bus", () => {

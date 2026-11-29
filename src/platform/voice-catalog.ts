@@ -497,8 +497,8 @@ export const VOICE_ALIASES: Readonly<Record<string, string>> = {
   marigold: "mrs. marigold",
 };
 
-export const BIRD_KEYWORDS = ["bird", "gull", "owl", "penguin", "bat"] as const;
-export const BOOPY_KEYWORDS = ["frog", "mole", "raccoon", "crab"] as const;
+export const BIRD_KEYWORDS = ["bird", "gull", "owl", "penguin", "bat", "moth"] as const;
+export const BOOPY_KEYWORDS = ["frog", "mole", "raccoon", "crab", "stag"] as const;
 export const BOUNCY_KEYWORDS = [
   "pup", "cat", "squirrel", "hamster", "bunny", "lamb", "hedgehog",
 ] as const;

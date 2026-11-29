@@ -100,7 +100,14 @@ export function storyTimeOfDay(world: World, state: State): TimeOfDayGrade {
     return NEUTRAL_DAY;
   }
   if (state.finale !== null) return SUNRISE;
-  if (state.area === "mist") return ENCHANTED_TWILIGHT;
+  if (
+    state.area === "mist" ||
+    state.area === "root-entry" ||
+    state.area === "canopy-bridges" ||
+    state.area === "starlight-nexus"
+  ) {
+    return ENCHANTED_TWILIGHT;
+  }
   if (state.area === "enchanted") {
     return world.storyVariable(state.ink, "forest_fizzy") === false
       ? GOLDEN_MEADOW

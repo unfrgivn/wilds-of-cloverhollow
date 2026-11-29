@@ -30,6 +30,8 @@ import batData from "../../content/critters/bat.json";
 import crystalMoleData from "../../content/critters/crystal-mole.json";
 import moonOwlData from "../../content/critters/moon-owl.json";
 import tacoChefData from "../../content/critters/taco-chef.json";
+import dreamStagData from "../../content/critters/dream-stag.json";
+import starMothData from "../../content/critters/star-moth.json";
 import charactersData from "../../content/characters.json";
 import battleData from "../../content/battle.json";
 import encoreData from "../../content/encore.json";
@@ -200,6 +202,7 @@ export function loadContent(options?: {
     [artTeacherData, "art-teacher"], [crabData, "crab"], [penguinData, "penguin"],
     [principalData, "principal"], [batData, "bat"], [crystalMoleData, "crystal-mole"],
     [moonOwlData, "moon-owl"], [tacoChefData, "taco-chef"],
+    [dreamStagData, "dream-stag"], [starMothData, "star-moth"],
   ];
   const critters: Record<string, Critter> = {};
   for (const [data, name] of critterFiles) {

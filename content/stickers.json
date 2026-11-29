@@ -1,5 +1,5 @@
 {
-  "slots": 24,
+  "slots": 26,
   "catalogue": [
     {
       "id": "hooded-kid",
@@ -143,6 +143,18 @@
       "id": "taco-chef",
       "name": "Chef Mateo",
       "critter": "taco-chef",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "dream-stag",
+      "name": "Dreamweaver Stag",
+      "critter": "dream-stag",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "star-moth",
+      "name": "Starlight Moth",
+      "critter": "star-moth",
       "frame": "calm_idle_01"
     }
   ]

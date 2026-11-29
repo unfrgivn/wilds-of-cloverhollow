@@ -112,6 +112,7 @@ describe("the lands", () => {
       bay: "bay", island: "bay", "sue-cottage": "bay", pass: "pass", summit: "pass",
       "jordan-cabin": "pass",
       cavern: "pass", trail: "trail", mist: "enchanted",
+      "root-entry": "enchanted", "canopy-bridges": "enchanted", "starlight-nexus": "enchanted",
       enchanted: "enchanted", hills: "hills", sanctuary: "hills",
     };
     for (const area of Object.values(world.areas)) {
@@ -213,8 +214,8 @@ describe("the bus line", () => {
       .map((match) => match[1] ?? ""))].sort();
     // The buses, the old oak's branch across the playing field's creek, ski lift, and rowboat.
     expect(targets).toEqual([
-      "bay.boats", "bay.bus-stop", "field.east-bank", "island.pier", "mist.stones", "pass.bus",
-      "pass.ski-lift", "plaza.bus-stop", "summit.lift-top",
+      "bay.boats", "bay.bus-stop", "field.east-bank", "island.pier", "mist.root-return",
+      "mist.stones", "pass.bus", "pass.ski-lift", "plaza.bus-stop", "summit.lift-top",
     ]);
     for (const target of targets) {
       const [area, spawn] = target.split(".");

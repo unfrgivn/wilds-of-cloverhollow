@@ -69,11 +69,14 @@ describe("Milestone 183: Dynamic Cozy Weather Engine & Valley Sky Almanac (Track
       "milo-house": "indoor",
       "rosie-cottage": "indoor",
       cavern: "indoor",
+      "root-entry": "enchanted",
+      "canopy-bridges": "enchanted",
+      "starlight-nexus": "enchanted",
     };
 
     const playableIds = Object.keys(world.areas).filter((id) => id !== "harness").sort();
     expect(playableIds).toEqual(Object.keys(expectedBiomes).sort());
-    expect(playableIds).toHaveLength(36);
+    expect(playableIds).toHaveLength(39);
 
     for (const [areaId, biome] of Object.entries(expectedBiomes)) {
       expect(weatherBiomeForArea(areaId), areaId).toBe(biome);

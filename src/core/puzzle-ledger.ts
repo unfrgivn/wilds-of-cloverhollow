@@ -50,6 +50,10 @@ const PUZZLE_TITLES: Readonly<Record<string, string>> = {
   "lane-sunberry-cache": "Sunberry Crate Cache",
   "crossing-brook-shortcut": "Willowbrook Log Shortcut",
   "boardwalk-seaglass-nook": "Sea-Glass Lantern Nook",
+  "root-prisms-lit": "Root Prism Chamber",
+  "root-labyrinth-seal": "Root Labyrinth Seal",
+  "canopy-bridge-lowered": "Canopy Bough Bridge",
+  "canopy-four-seasons": "Four-Seasons Canopy Seal",
 };
 
 function titleCaseId(id: string): string {

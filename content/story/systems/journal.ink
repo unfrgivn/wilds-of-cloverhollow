@@ -169,6 +169,9 @@
 {calmed("hooded-kid"):
     ~ forest_fizzy = false
 }
+{calmed("dream-stag"):
+    ~ starlight_nexus_cleared = true
+}
 { garden_planted and not garden_ripe:
     ~ garden_calms += 1
     { garden_calms >= 1:

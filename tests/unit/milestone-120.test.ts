@@ -177,7 +177,7 @@ describe("Milestone 120: Prismatic Overworld Star Gem Glints", () => {
 describe("Milestone 120: 100% Valley Explorer Master Crest & QA Gems Command", () => {
   it("computes valleyCompletion totals and flips complete only at 63/63 (100%)", () => {
     const empty = valleyCompletion(journalProgress(world, stateIn("plaza")));
-    expect(empty).toEqual({ owned: 0, total: 63, percent: 0, complete: false });
+    expect(empty).toEqual({ owned: 0, total: 65, percent: 0, complete: false });
 
     expect(
       valleyCompletion({
@@ -192,15 +192,15 @@ describe("Milestone 120: 100% Valley Explorer Master Crest & QA Gems Command", (
     const almost = fullCompletionState();
     const oneShort = { ...almost, ink: setInkVariables(almost.ink, { gem_hills: false }) };
     expect(valleyCompletion(journalProgress(world, oneShort))).toEqual({
-      owned: 62,
-      total: 63,
+      owned: 64,
+      total: 65,
       percent: 98,
       complete: false,
     });
 
     expect(valleyCompletion(journalProgress(world, almost))).toEqual({
-      owned: 63,
-      total: 63,
+      owned: 65,
+      total: 65,
       percent: 100,
       complete: true,
     });
@@ -220,7 +220,7 @@ describe("Milestone 120: 100% Valley Explorer Master Crest & QA Gems Command", (
     expect(masterSummary[0]).toBe("★ 100% Valley Explorer!");
     expect(masterSummary).toEqual([
       "★ 100% Valley Explorer!",
-      "24/24 Stickers",
+      "26/26 Stickers",
       "7/7 Star Gems",
       "6/6 Fish",
       "13/13 Keepsakes",

@@ -1,0 +1,119 @@
+{
+  "id": "star-moth",
+  "species": "star-moth",
+  "name": "Fizzy Star Moth",
+  "calmName": "Starlight Moth",
+  "atlas": "assets/critters/star-moth/star-moth.json",
+  "auraCentre": {
+    "x": 258.7,
+    "y": 260.72
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 324
+  },
+  "figureHeight": 380,
+  "overworldHeight": 72,
+  "battleHeight": 155,
+  "touchRadius": 70,
+  "calmMax": 100,
+  "energyMax": 5,
+  "coins": 14,
+  "level": 10,
+  "sticker": {
+    "id": "star-moth",
+    "name": "Starlight Moth",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "star_moth_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "zoomy",
+    "curious",
+    "bored"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 22,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.35,
+    "check": {
+      "kind": "echo",
+      "notes": 3,
+      "demoTicks": 22,
+      "gapTicks": 9,
+      "inputTicks": 135
+    },
+    "big": {
+      "kind": "echo",
+      "notes": 4,
+      "demoTicks": 20,
+      "gapTicks": 8,
+      "inputTicks": 150
+    }
+  },
+  "lines": {
+    "intro": "A fluffy lavender moth flutters down from the lantern blossoms, shedding sparkling fizz!",
+    "command": "How can Fae calm the Fizzy Star Moth?",
+    "soothe": {
+      "great": "Fae hums a soft starry chime. The moth folds its wings and hovers in gentle rhythm!",
+      "good": "Fae hums softly along the boughs. The moth's flutter slows to a calm glide.",
+      "miss": "The moth zips around a blossom lantern, humming right over Fae's tune."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie chases a drifting trail of starlight dust. The moth twirls happily beside her!",
+        "good": "Maddie flicks her paws at a tiny sparkle. The moth peeks down curiously.",
+        "miss": "Maddie leaps onto a mossy plank while the moth loops high overhead."
+      },
+      "cast": {
+        "great": "Sue weaves a shining ribbon spiral through the dew. The moth dances along the glow!",
+        "good": "Sue flicks her ribbon past the hanging blossoms. The moth slows to watch.",
+        "miss": "Sue's ribbon brushes a branch and shakes down a puff of lavender mist."
+      },
+      "juggle": {
+        "great": "Jordan juggles glowing dewdrops like tiny moons. The moth chimes with delight!",
+        "good": "Jordan tosses bright canopy seeds upward. The moth drifts along beside them.",
+        "miss": "Jordan's seed bounces off the railing. The moth flutters up in a fizzy loop."
+      }
+    },
+    "snack": "Fae holds up a sweet fruit crumb. The moth dabs at it gently with its feathery antennae!",
+    "burst": "The Starlight Moth beats its wings in a shimmering starlight chime pattern!",
+    "burstResult": {
+      "great": "Fae echoes every starry chime back in warm, peaceful harmony!",
+      "good": "Fae catches almost every note as the starry dust drifts gently past.",
+      "miss": "A flutter of purple stardust tickles Fae's nose and shakes her footing!"
+    },
+    "soothed": "The Starlight Moth settles softly onto a blossom lantern, glowing warm gold!",
+    "rest": "Fae takes a gentle breath amid the drifting canopy sparkles.",
+    "run": "Fae steps back along the wooden bough while the moth flutters toward the blossoms."
+  }
+}

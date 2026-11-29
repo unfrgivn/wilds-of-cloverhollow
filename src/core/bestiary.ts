@@ -138,6 +138,8 @@ export const CRITTER_REGION_HINTS: Readonly<Record<string, string>> = {
   "gem-mole": "Burrowing beside sparkling crystals inside Pinecone Cavern.",
   "starry-owl": "Gazing from moonlit Whispering Woods clearings after the valley festival.",
   "taco-chef": "Stirring sizzling spice clouds beside the Clover Hills taco truck.",
+  "dream-stag": "Guarding the starlit Heartwood Sanctuary Gate beneath the Enchanted Canopy.",
+  "star-moth": "Fluttering past lantern blossoms along the Starlight Canopy Walk.",
 };
 
 export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
@@ -163,6 +165,8 @@ export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
     "At half calm, Midnight Spotlight sharpens bursts; pop bubbles & boost dodge!",
   "hooded-kid":
     "At half calm, Swirling Sketchstorm amps bursts before Talk; watch the clues!",
+  "dream-stag":
+    "At half calm, Starlight Antler Symphony chimes bright echoes; pop bubbles & use Treats!",
 };
 
 /** Computes a critter's base burst-dodge percentage from level before pins/statuses/Gentle. */

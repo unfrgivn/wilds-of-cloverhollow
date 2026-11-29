@@ -304,3 +304,9 @@ VAR errand_fish_done_once = false
 
 VAR echo_sprout_song_seen = false
 VAR echo_park_ribbon_seen = false
+
+// Act 4 Expansion: Root Labyrinth & Enchanted Canopy Pre-Finale Dungeon.
+VAR root_labyrinth_solved = false
+VAR canopy_lock_solved = false
+VAR starlight_nexus_cleared = false
+VAR dream_stag_blessing = false

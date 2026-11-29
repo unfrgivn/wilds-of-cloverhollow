@@ -147,8 +147,8 @@ describe("story travel", () => {
     const source = readStorySources();
     const targets = [...source.matchAll(/#\s*travel:\s*([^\s#]+)/g)].map((match) => match[1] ?? "");
     expect([...new Set(targets)].sort()).toEqual([
-      "bay.boats", "bay.bus-stop", "field.east-bank", "island.pier", "mist.stones", "pass.bus",
-      "pass.ski-lift", "plaza.bus-stop", "summit.lift-top",
+      "bay.boats", "bay.bus-stop", "field.east-bank", "island.pier", "mist.root-return",
+      "mist.stones", "pass.bus", "pass.ski-lift", "plaza.bus-stop", "summit.lift-top",
     ]);
     for (const target of targets) {
       const [area, spawn] = target.split(".");

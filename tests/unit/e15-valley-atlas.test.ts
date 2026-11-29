@@ -470,7 +470,10 @@ describe("E15 Slice B: Valley Atlas landAtlasSummaries & matchesAtlasFilter", ()
     expect(pinById(openPins, "hills").activeBosses.map((b) => b.id)).toEqual(["taco-chef"]);
 
     const enchantedPin = pinById(openPins, "enchanted");
-    expect(enchantedPin.activeBosses).toEqual([{ id: "hooded-kid", name: "Hooded Kid" }]);
+    expect(enchantedPin.activeBosses).toEqual([
+      { id: "hooded-kid", name: "Hooded Kid" },
+      { id: "dream-stag", name: "Tangled Dream Stag" },
+    ]);
     expect(enchantedPin.objectives).toContain("Hooded Kid waiting");
     for (const line of enchantedPin.objectives) {
       expect(line).not.toMatch(/milo/i);
@@ -490,6 +493,7 @@ describe("E15 Slice B: Valley Atlas landAtlasSummaries & matchesAtlasFilter", ()
         "moon-owl": "calm",
         "taco-chef": "calm",
         "hooded-kid": "calm",
+        "dream-stag": "calm",
       },
     };
     const calmedPins = landAtlasSummaries(world, allCalmed);

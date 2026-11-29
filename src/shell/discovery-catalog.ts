@@ -17,36 +17,18 @@ export type DiscoveryId = (typeof DISCOVERY_IDS)[number];
 const DISCOVERY_ID_SET: ReadonlySet<string> = new Set<string>(DISCOVERY_IDS);
 
 export type DiscoveryEntry = {
-  id: DiscoveryId;
-  icon: DiscoveryIconKind;
-  title: string;
-  subtitle: string;
-  description: string;
-  accent: string;
-  tint: string;
+  id: DiscoveryId; icon: DiscoveryIconKind; title: string; subtitle: string;
+  description: string; accent: string; tint: string;
   cue: Extract<SoundCue, "item" | "sticker">;
 };
 
 export type DiscoveryInputMode = "keyboard" | "gamepad" | "touch";
-
-export type DiscoveryInputContext = {
-  inputMode: "keyboard" | "gamepad";
-  touchActive: boolean;
-};
-
+export type DiscoveryInputContext = { inputMode: "keyboard" | "gamepad"; touchActive: boolean };
 export type DiscoveryControlCopy = {
-  mode: DiscoveryInputMode;
-  badge: string;
-  instruction: string;
-  dismissLabel: string;
-  dismissHint: string;
+  mode: DiscoveryInputMode; badge: string; instruction: string;
+  dismissLabel: string; dismissHint: string;
 };
-
-export type DiscoveryStep = {
-  badge: string;
-  heading: string;
-  body: string;
-};
+export type DiscoveryStep = { badge: string; heading: string; body: string };
 
 export const DISCOVERY_CATALOG: Readonly<Record<DiscoveryId, DiscoveryEntry>> = {
   lantern: {

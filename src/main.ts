@@ -24,9 +24,8 @@ import { createDiscoveryController } from "./shell/discoveries";
 import { mountEncoreShrineSession, type EncoreShrineSession } from "./ui/encore-shrine";
 import { createAskMaddieController } from "./ui/maddie-hint";
 import { buildFluteWheelView } from "./ui/flute-wheel";
-import { canBattlePeek, canOverworldSteer, canPhotoFromJournal, canPhotoMode,
-  createInputShortcuts, isBannerEligible, isOverworldFree, type OverlayGateContext,
-} from "./shell/input-shortcuts";
+import { canBattlePeek, canOverworldSteer, canPhotoFromJournal, canPhotoMode, createInputShortcuts,
+  isBannerEligible, isOverworldFree, type OverlayGateContext } from "./shell/input-shortcuts";
 import { createPhotoModeController } from "./shell/photo-flow";
 import { createBattlePeekController, createBootPlatform, createShellResetController,
   dismissBootLoader, mountBootServices, mountOverworldInput, mountPixiSurface,
@@ -60,15 +59,13 @@ async function boot(): Promise<void> {
     renderBattleAndDialogue } = mountGameChrome(uiRoot, touch, invalidate, () => state);
   const { lightHaptic, celebrateHaptic, playCue, playEffect, playToggleFeedback, bindToggle } =
     audioSync;
-  const view = new GameView(content.world,
-    { debugLabel: qaEnabled, renderer: app.renderer, onAssetReady: invalidate });
-  app.stage.addChild(view.root);
+  const view = new GameView(content.world, { debugLabel: qaEnabled, renderer: app.renderer,
+    onAssetReady: invalidate }); app.stage.addChild(view.root);
   const syncNpcChatter = createNpcChatterSync(content.world, uiRoot,
     view.npcChatterScreen.bind(view), sound.playAmbientChatter);
   const ribbonSync = createRibbonCelebrationSync(content.world, uiRoot, () => {
     playEffect("ribbon-earned"); haptics.trigger("celebrate");
-    if (state.battle === null) view.triggerHealBurst("ribbon-earned");
-  });
+    if (state.battle === null) view.triggerHealBurst("ribbon-earned"); });
   const maddieWayfinder = createAskMaddieController({
     world: content.world, uiRoot, getState: () => state, view, lightHaptic, invalidate,
     playEffect: sound.playEffect,
@@ -116,8 +113,7 @@ async function boot(): Promise<void> {
     isHarnessStepping: () => harnessStepping, isPhotoMode: photo.isActive, isQaRestricted,
     isQaOverlayOpen: isQaOpen, showSaveToast: () => saveToast.show(slotManager.activeSlot()),
   });
-  const resetTransient = (reloadArea = true, keepDarkReveal = false): void =>
-    shellReset.resetTransient(reloadArea, keepDarkReveal);
+  const resetTransient = (r = true, k = false): void => shellReset.resetTransient(r, k);
   const defeat = createDefeatController({
     world: content.world, uiRoot, getState, applyState, isTitleOpen, isQaRestricted,
     createFreshState: () => createState(content.world, initialFixture),
@@ -165,10 +161,8 @@ async function boot(): Promise<void> {
   let wasJournalOpen = false; let wasBattleOpen = false;
   const clubhouseHub = mountClubhouseHub(uiRoot, {
     world: content.world, getState, playEffect, lightHaptic, celebrateHaptic,
-    applyState: (next) => {
-      applyState(next); saveSession.markDirty();
-      if (!(qa?.isRestricted() ?? false)) void saveSession.save(); invalidate();
-    },
+    applyState: (next) => { applyState(next); saveSession.markDirty();
+      if (!(qa?.isRestricted() ?? false)) void saveSession.save(); invalidate(); },
     onClose: () => { swallowed.add("cancel"); invalidate(); },
   });
   const overlayContext = (): OverlayGateContext => ({
@@ -240,8 +234,7 @@ async function boot(): Promise<void> {
     if (!areaLoader.skipTravelVignette()) return;
     clearAllTaps(); swallowed.add("confirm"); swallowed.add("cancel");
     sound.playEffect("card-close");
-  };
-  travelOverlay.onSkip(skipTravel);
+  }; travelOverlay.onSkip(skipTravel);
   const syncDocumentTitle = createDocumentTitleSync(document.title);
   const tickEffects = createTickEffects({ world: content.world, qaEnabled, view, audioSync,
     gameSettings, minigameRecords, saveSession, navFollower, bannerTracker, swallowed,
@@ -409,7 +402,6 @@ async function boot(): Promise<void> {
       minigameRecords: getRecords, setCutsceneState: applyState, boot: { title: titleCtrl.mode },
       navOverlay: (visible) => { const on = view.setNavHeatmap(visible); invalidate(); return on; },
       previewDialogueTags: (tags) => { view.setPreviewDialogueTags(tags); render(); invalidate(); },
-    });
-  }
+    }); }
 }
 boot().catch(reportBootFailure);

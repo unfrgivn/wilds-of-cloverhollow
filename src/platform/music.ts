@@ -13,15 +13,11 @@ export { phraseDynamics, VOICE_PAN, type PhraseDynamics };
 
 export type MusicPlayer = {
   setState: (next: {
-    track: MusicTrack;
-    duck: boolean;
-    journalWarm?: boolean;
-    lanternLayer?: boolean;
-    tensionLayer?: boolean;
+    track: MusicTrack; duck: boolean; journalWarm?: boolean;
+    lanternLayer?: boolean; tensionLayer?: boolean;
   }) => void;
   setMix: (next: { active: boolean; gain: number }) => void;
-  isPlaying: () => boolean;
-  sync: () => void;
+  isPlaying: () => boolean; sync: () => void;
 };
 
 type CompiledScore = {
@@ -215,17 +211,11 @@ export function createMusicPlayer(
   };
 
   const stopScheduler = (): void => {
-    if (timer !== null) {
-      clearInterval(timer);
-      timer = null;
-    }
+    if (timer !== null) { clearInterval(timer); timer = null; }
   };
 
   const tickScheduler = (): void => {
-    if (!canRun() || activeCompiled === null || trackChannel === null) {
-      stopScheduler();
-      return;
-    }
+    if (!canRun() || activeCompiled === null || trackChannel === null) { stopScheduler(); return; }
     const now = context.currentTime;
     if (nextStepTime < now - 0.1) nextStepTime = now + 0.03;
     const horizon = now + LOOKAHEAD_SEC;

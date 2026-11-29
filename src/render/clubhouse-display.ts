@@ -36,48 +36,19 @@ export {
 };
 
 export type ClubhousePrizePlacement = {
-  id: string;
-  frame: string;
-  x: number;
-  y: number;
-  zIndex: number;
-  scale: number;
-  rotation: number;
+  id: string; frame: string; x: number; y: number; zIndex: number; scale: number; rotation: number;
 };
-
 export type ClubhouseEncoreTrophy = {
-  x: number;
-  y: number;
-  zIndex: number;
-  scale: number;
-  earned: number;
-  total: number;
-  complete: boolean;
+  x: number; y: number; zIndex: number; scale: number;
+  earned: number; total: number; complete: boolean;
 };
-
 export type ClubhouseKeepsakeKey =
-  | "keepsakeCrystal"
-  | "keepsakePin"
-  | "keepsakeGeode"
-  | "keepsakeFeather"
-  | "keepsakeTaco"
-  | "keepsakeWreath"
-  | "keepsakeCompass"
-  | "keepsakeClover"
-  | "keepsakeWhistle"
-  | "keepsakeSketch"
-  | "keepsakeAurora"
-  | "keepsakeShell"
-  | "keepsakeRibbon";
-
+  | "keepsakeCrystal" | "keepsakePin" | "keepsakeGeode" | "keepsakeFeather" | "keepsakeTaco"
+  | "keepsakeWreath" | "keepsakeCompass" | "keepsakeClover" | "keepsakeWhistle" | "keepsakeSketch"
+  | "keepsakeAurora" | "keepsakeShell" | "keepsakeRibbon";
 export type ClubhouseKeepsakePlacement = {
-  id: string;
-  texture: ClubhouseKeepsakeKey;
-  x: number;
-  y: number;
-  zIndex: number;
-  scale: number;
-  sparkleTint: number;
+  id: string; texture: ClubhouseKeepsakeKey; x: number; y: number;
+  zIndex: number; scale: number; sparkleTint: number;
 };
 
 export type ClubhouseDisplay = {

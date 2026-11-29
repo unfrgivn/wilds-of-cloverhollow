@@ -320,16 +320,14 @@ export function createJournal(root: HTMLElement): JournalControl {
     onCastRecover: camp.onCastRecover, onUseSnack: camp.onUseSnack, onUseTreat: camp.onUseTreat,
     ...optionsPage.handlers,
     render: (view) => {
-      latestView = view;
-      book.hidden = !view.visible;
+      latestView = view; book.hidden = !view.visible;
       if (!view.visible && wasVisible) {
         bestiary.clear(); fieldOverlays.closeAll(); fullscreenMap.close();
         applyPage("notes", false); mapPage.resetSelection(); camp.clearStatus();
       }
       wasVisible = view.visible;
       if (!view.visible) return;
-      setText(coins.count, String(view.coins));
-      setText(snacks.count, String(view.snacks));
+      setText(coins.count, String(view.coins)); setText(snacks.count, String(view.snacks));
       const showGems = view.gems !== undefined && view.gems.found > 0;
       if (showGems && view.gems !== undefined) {
         if (!gems.root.isConnected) snacks.root.after(gems.root);
@@ -338,15 +336,12 @@ export function createJournal(root: HTMLElement): JournalControl {
           gems.root, "aria-label",
           `Inspect Star Gem Ledger, ${view.gems.found} of ${view.gems.total} found`,
         );
-      } else if (gems.root.isConnected) {
-        gems.root.remove();
-      }
+      } else if (gems.root.isConnected) gems.root.remove();
       notesHead.classList.toggle("has-gems", showGems);
       setText(audio, view.muted ? "♪ off" : "♪ on");
       audio.classList.toggle("is-muted", view.muted);
       syncSlider(volume.button, volume.value, view.level);
-      optionsPage.render(view);
-      camp.render(view.vitals, view.snacks, view.treats ?? []);
+      optionsPage.render(view); camp.render(view.vitals, view.snacks, view.treats ?? []);
 
       while (notes.children.length < view.notes.length) notes.append(element("li", "journal-note"));
       while (notes.children.length > view.notes.length) notes.lastElementChild?.remove();

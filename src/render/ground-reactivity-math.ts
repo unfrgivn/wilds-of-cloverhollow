@@ -232,12 +232,8 @@ export type GrassCellVisitor = (
 
 /** Zero-allocation grid iterator over grass tufts within `radius` of `anchor`. */
 export function forEachNearbyGrassCell(
-  map: SurfaceMap,
-  area: Pick<Area, "id" | "width" | "height">,
-  anchor: Point,
-  radius: number,
-  probe: Point,
-  visit: GrassCellVisitor,
+  map: SurfaceMap, area: Pick<Area, "id" | "width" | "height">,
+  anchor: Point, radius: number, probe: Point, visit: GrassCellVisitor,
 ): number {
   if (radius <= 0) return 0;
   const seed = areaSeedHash(area.id);
@@ -280,10 +276,8 @@ export function forEachNearbyGrassCell(
  * grass tufts on `grass` surfaces within `radius` of `anchor`.
  */
 export function sampleNearbyGrassTufts(
-  map: SurfaceMap,
-  area: Pick<Area, "id" | "width" | "height">,
-  anchor: Point,
-  radius = GRASS_RADIUS_DEFAULT,
+  map: SurfaceMap, area: Pick<Area, "id" | "width" | "height">,
+  anchor: Point, radius = GRASS_RADIUS_DEFAULT,
 ): GrassTuftPlacement[] {
   const results: GrassTuftPlacement[] = [];
   const probe: Point = { x: 0, y: 0 };

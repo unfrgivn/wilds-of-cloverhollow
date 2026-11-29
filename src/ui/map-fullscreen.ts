@@ -24,23 +24,17 @@ import {
 } from "../core/map-viewport";
 
 export type FullscreenMapOptions = {
-  onVisibilityChange?: (open: boolean) => void;
-  onSelectLand?: (landId: string | null) => void;
-  onFilterChange?: (filter: AtlasFilter) => void;
-  onStep?: () => void;
+  onVisibilityChange?: (open: boolean) => void; onSelectLand?: (landId: string | null) => void;
+  onFilterChange?: (filter: AtlasFilter) => void; onStep?: () => void;
 };
 
 export type FullscreenMapOverlay = {
   root: HTMLDivElement;
   open: (view: JournalMapView | null, trigger?: HTMLElement | null) => void;
-  close: () => void;
-  isOpen: () => boolean;
-  sync: (view: JournalMapView | null) => void;
+  close: () => void; isOpen: () => boolean; sync: (view: JournalMapView | null) => void;
   handleKeydown: (event: KeyboardEvent) => boolean;
-  panDirection: (dir: MapPanDirection) => boolean;
-  zoomStep: (delta: -1 | 1) => boolean;
-  stepFilter: (delta: -1 | 1) => boolean;
-  stepLand: (delta: -1 | 1) => boolean;
+  panDirection: (dir: MapPanDirection) => boolean; zoomStep: (delta: -1 | 1) => boolean;
+  stepFilter: (delta: -1 | 1) => boolean; stepLand: (delta: -1 | 1) => boolean;
   centerOnGoal: () => boolean;
 };
 

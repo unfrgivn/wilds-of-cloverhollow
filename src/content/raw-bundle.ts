@@ -38,6 +38,11 @@ import artRoomData from "../../content/areas/art-room.json";
 import rootEntryData from "../../content/areas/root-entry.json";
 import canopyBridgesData from "../../content/areas/canopy-bridges.json";
 import starlightNexusData from "../../content/areas/starlight-nexus.json";
+import schoolBasementData from "../../content/areas/school-basement.json";
+import greenhouseData from "../../content/areas/greenhouse.json";
+import millYardData from "../../content/areas/mill-yard.json";
+import millGearhouseData from "../../content/areas/mill-gearhouse.json";
+import millLoftData from "../../content/areas/mill-loft.json";
 import bedroomPropsData from "../../content/props/bedroom.json";
 import plazaPropsData from "../../content/props/plaza.json";
 import kitchenPropsData from "../../content/props/kitchen.json";
@@ -114,6 +119,11 @@ import boardwalkSurfaceData from "../../content/surfaces/boardwalk.json";
 import rootEntrySurfaceData from "../../content/surfaces/root-entry.json";
 import canopyBridgesSurfaceData from "../../content/surfaces/canopy-bridges.json";
 import starlightNexusSurfaceData from "../../content/surfaces/starlight-nexus.json";
+import schoolBasementSurfaceData from "../../content/surfaces/school-basement.json";
+import greenhouseSurfaceData from "../../content/surfaces/greenhouse.json";
+import millYardSurfaceData from "../../content/surfaces/mill-yard.json";
+import millGearhouseSurfaceData from "../../content/surfaces/mill-gearhouse.json";
+import millLoftSurfaceData from "../../content/surfaces/mill-loft.json";
 import fixtureData from "../../content/fixtures/new-game.json";
 import harnessFixtureData from "../../content/fixtures/harness.json";
 import plazaFixtureData from "../../content/fixtures/plaza.json";
@@ -163,7 +173,7 @@ export type RawAreaBundleEntry = {
   surface: unknown;
 };
 
-/** Declarative static JSON table for all 37 world areas, prop catalogues, and surface maps. */
+/** Declarative static JSON table for all 45 world areas, prop catalogues, and surface maps. */
 export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
   [
     ["harness", areaData, undefined, harnessSurfaceData],
@@ -206,6 +216,11 @@ export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
     ["root-entry", rootEntryData, undefined, rootEntrySurfaceData],
     ["canopy-bridges", canopyBridgesData, undefined, canopyBridgesSurfaceData],
     ["starlight-nexus", starlightNexusData, undefined, starlightNexusSurfaceData],
+    ["school-basement", schoolBasementData, undefined, schoolBasementSurfaceData],
+    ["greenhouse", greenhouseData, undefined, greenhouseSurfaceData],
+    ["mill-yard", millYardData, undefined, millYardSurfaceData],
+    ["mill-gearhouse", millGearhouseData, undefined, millGearhouseSurfaceData],
+    ["mill-loft", millLoftData, undefined, millLoftSurfaceData],
   ] as const
 ).map(([id, area, props, surface]) => ({ id, area, props, surface }));
 

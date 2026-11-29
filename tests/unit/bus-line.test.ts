@@ -114,6 +114,9 @@ describe("the lands", () => {
       cavern: "pass", trail: "trail", mist: "enchanted",
       "root-entry": "enchanted", "canopy-bridges": "enchanted", "starlight-nexus": "enchanted",
       enchanted: "enchanted", hills: "hills", sanctuary: "hills",
+      "school-basement": "cloverhollow", greenhouse: "cloverhollow",
+      "mill-yard": "cloverhollow", "mill-gearhouse": "cloverhollow",
+      "mill-loft": "cloverhollow",
     };
     for (const area of Object.values(world.areas)) {
       if (area.id === "harness") {

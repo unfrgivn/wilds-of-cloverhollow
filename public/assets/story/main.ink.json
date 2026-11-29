@@ -21,6 +21,7 @@
       "\n",
       "\n",
       "\n",
+      "\n",
       [
         "done",
         {
@@ -17131,6 +17132,1130 @@
           }
         ],
         "nop",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "basement_closed": [
+        "^The stairwell gate down to the School Craft & Supply Cellar is latched while class is in session. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^Maybe Caretaker Bramble unlocks it once PE time starts! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "greenhouse_closed": [
+        "^The glasshouse garden latch is hooked shut for now. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^Let's check on the Meadow Park tree house first, then we can explore the old greenhouse! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_path_closed": [
+        "^Tall meadow brambles lean over the creekside footpath to Old Cloverhollow Mill. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^Let's help out at the school art room first, then follow the creek trail! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_loft_locked": [
+        "^The upper loft ladder is clamped tight by the oak brake gear! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^If we ring the four-note gear bell, let Maddie hold the wooden brake plate, and pull the lasso lever, the ladder will unlatch! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_ladder_locked": [
+        {
+          "->": "mill_loft_locked"
+        },
+        null
+      ],
+      "basement_supply_note": [
+        "^A clipboard hung by the supply crates lists Caretaker Bramble's Parent Art Show checklist! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^\"Two wooden crates on the brass plates, one nimble cat on the third plate, and a lasso tug on the boiler valve lever to stop the suds!\" ",
+        "#",
+        "^speaker: Notice board ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "greenhouse_bee_hive": [
+        "^A cozy woven straw hive hums beside the east conservatory ferns! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^\"Ring Red, Yellow, Green (Up, Right, Down) on the greenhouse bell so the sleepy honeybees can part the tangled vine gate!\" ",
+        "#",
+        "^speaker: Notice board ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_yard_sign": [
+        {
+          "->": "mill_dock_sign"
+        },
+        null
+      ],
+      "gearhouse_flour_notes": [
+        "^Flour-dust notes are chalked cleanly across the oak beam beside the chutes! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^\"Four-note mill chime: Blue, Red, Yellow, Green (Left, Up, Right, Down).\" ",
+        "#",
+        "^speaker: Notice board ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^\"Have Maddie hold the wooden brake plate, then tug the loft lever with your Rainbow Lasso to unlock the bell loft ladder!\" ",
+        "#",
+        "^speaker: Notice board ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "gearhouse_gears": [
+        {
+          "->": "mill_oak_gears"
+        },
+        null
+      ],
+      "basement_mural": [
+        "^A cheerful painted tree mural stretches right across the cellar floorboards! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^Little trails of sparkly purple suds curve from the north supply crates toward the boiler pipes. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^Two heavy craft crates sit near a pair of brass switches, and a third little switch looks just Maddie's size! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "basement_boiler": [
+        "ev",
+        {
+          "VAR?": "basement_valve_closed"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^The brass boiler pipes hum softly with a steady, cozy warmth. Not a single fizzy bubble left! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Warm copper pipes rattle along the cellar wall, puffing tiny purple soap bubbles from a loose valve! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^The shutoff lever sits across the soapy spill. Coach Ash's Rainbow Lasso could loop it cleanly from here! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "basement_lost_found": [
+        "^Neatly sorted lost-and-found bins hold spare chalk boxes, striped mittens, and ribbons for the Parent Art Show. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^Someone tucked a tidy checklist on top: \"Forty folding chairs, ten paint smocks, one shiny mop bucket.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "vignette_custodian": [
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "vignette_custodian_seen",
+          "re": true
+        },
+        "^A crumpled Parent Art Show schedule rests beside a tilted mop bucket, ringed with sticky purple fizz. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Poor Caretaker Bramble stayed down here all morning setting up chairs and paint tubs for the whole school. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^One sip from a strange fizzy purple soda bottle left by the stairs sent his brooms spinning in circles! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "^Let's help him slow down and catch his breath, Maddie! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "custodian_calm": [
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "vignette_custodian_seen",
+          "re": true
+        },
+        "ev",
+        {
+          "CNT?": ".^"
+        },
+        1,
+        ">",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.10"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Whew! My stars, Fae, my brooms were dancing faster than my boots could keep up! ",
+        "#",
+        "^speaker: Caretaker Bramble ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^I was hauling chairs and mop buckets for the Parent Art Show when I took a sip of a fizzy purple soda someone left by the cellar steps. ",
+        "#",
+        "^speaker: Caretaker Bramble ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Next thing I knew, every sponge and bristle in the cellar was swirling in sparkly bubbles! ",
+        "#",
+        "^speaker: Caretaker Bramble ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^Thank you both for helping me catch my breath, Fae and Maddie. Take these spare coins and a crisp snack for the road! ",
+        "#",
+        "^speaker: Caretaker Bramble ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^sound: chime-yellow ",
+        "/#",
+        "#",
+        "^gift: coins 12 ",
+        "/#",
+        "#",
+        "^gift: snack 1",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "basement_valve_closed"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ And you even shut off the fizzing boiler valve! The whole cellar shines like new! ",
+              "#",
+              "^speaker: Caretaker Bramble ",
+              "/#",
+              "#",
+              "^expr: happy",
+              {
+                "->": ".^.^.^.57"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "ev",
+            {
+              "VAR?": "basement_valve_closed"
+            },
+            "/ev",
+            [
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "^The cellar pipes are humming like a lullaby now! Come say hello anytime, Fae and Maddie! ",
+                  "#",
+                  "^speaker: Caretaker Bramble ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  {
+                    "->": ".^.^.^.5"
+                  },
+                  null
+                ]
+              }
+            ],
+            [
+              {
+                "->": ".^.b"
+              },
+              {
+                "b": [
+                  "\n",
+                  "^If that boiler valve over by the soapy spot keeps sputtering, a quick Rainbow Lasso tug on its lever will close it right up! ",
+                  "#",
+                  "^speaker: Caretaker Bramble ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  {
+                    "->": ".^.^.^.5"
+                  },
+                  null
+                ]
+              }
+            ],
+            "nop",
+            "\n",
+            "done",
+            null
+          ],
+          "#f": 1
+        }
+      ],
+      "greenhouse_terrarium": [
+        "ev",
+        {
+          "VAR?": "greenhouse_sun_solved"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.bloomed"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Inside the glass cold-frame, tiny four-leaf clover sprouts wait curled up in the cool shade. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^A warm sunbeam shines down from the west glass pane! If we move that supply crate out of its path and angle both brass mirrors, the sunlight will warm the whole terrarium! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        {
+          "bloomed": [
+            "ev",
+            {
+              "CNT?": ".^"
+            },
+            1,
+            ">",
+            "/ev",
+            [
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "^Golden sunlight pools right inside the glass terrarium, and every tiny clover leaf gleams warm emerald! ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  {
+                    "->": ".^.^.^.6"
+                  },
+                  null
+                ]
+              }
+            ],
+            "nop",
+            "\n",
+            "^Warm sunbeams dance across the glass terrarium, and a whole ring of bright four-leaf clovers unfurls at once! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy ",
+            "/#",
+            "#",
+            "^sound: chime-green",
+            "/#",
+            "\n",
+            "^Tucked beneath the blooming leaves are ten shiny coins and a fresh Sunberry Seed packet! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy ",
+            "/#",
+            "#",
+            "^gift: coins 10 ",
+            "/#",
+            "#",
+            "^gift: seed sunberry 1",
+            "/#",
+            "\n",
+            "done",
+            {
+              "#f": 1
+            }
+          ]
+        }
+      ],
+      "greenhouse_seed_rack": [
+        [
+          "^Rosie's cedar seed-drying rack smells like sweet clover, mint, and warm terracotta! ",
+          "#",
+          "^speaker: Fae ",
+          "/#",
+          "#",
+          "^expr: happy",
+          "/#",
+          "\n",
+          "^Little paper envelopes line the shelves: \"Sunberry Starter\", \"Meadow Clover\", and \"Honeybee Bouquet\". ",
+          "#",
+          "^speaker: Fae ",
+          "/#",
+          "#",
+          "^expr: happy",
+          "/#",
+          "\n",
+          "ev",
+          "str",
+          "^Read the honeybee chime card",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-0",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Step back",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-1",
+            "flg": 4
+          },
+          {
+            "c-0": [
+              "\n",
+              "^\"Play Red, Yellow, then Green (Up, Right, Down) on the conservatory bell to wake the sleepy honeybees and part the tangled vines!\" ",
+              "#",
+              "^speaker: Notice board ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-1": [
+              "\n",
+              "^The glasshouse feels cozy and bright as a sunny afternoon. ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              null
+            ]
+          }
+        ],
+        null
+      ],
+      "greenhouse_trough": [
+        "^Clear rainwater fills the wooden watering trough, with three floating clover blossoms spinning gently on top. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^Maddie peeks over the rim, blinks at her own reflection, and gives a dignified little purr. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_waterwheel": [
+        "ev",
+        {
+          "VAR?": "mill_wheel_restored"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^The giant oak waterwheel turns in a smooth, splashing rhythm! Sparkling creek water glints off every timber paddle! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^The grand wooden waterwheel sits jammed under a crust of sparkly purple foam, creaking against the creek current. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Once we calm whatever's rattling upstairs in the mill tower, this wheel will spin smoothly again! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_dock_sign": [
+        "^A weathered timber board nailed beside the millrace dock reads in neat chalk letters: ",
+        "#",
+        "^speaker: Notice board ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^\"Bridge gate stuck? Tug the dock crate onto the sunken stone switch with a Rainbow Lasso, or swing straight across the creek beam!\" ",
+        "#",
+        "^speaker: Notice board ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_gear_markings": [
+        "^Flour-dust notes are chalked cleanly across the oak beam beside the chutes: ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^\"Four-note mill chime: Red, Blue, Green, Yellow (Up, Left, Down, Right).\" ",
+        "#",
+        "^speaker: Notice board ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^\"Step Maddie onto the wooden brake plate, then loop the loft lever with your Rainbow Lasso to unlatch the bell loft!\" ",
+        "#",
+        "^speaker: Notice board ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_oak_gears": [
+        "ev",
+        {
+          "VAR?": "mill_gears_solved"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^The giant oak cogwheels click into alignment with a gentle wooden hum, freeing the ladder up to the Bell Loft! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Huge carved oak gears sit locked behind grain chutes dusted in soft white flour. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^Tuning the gear bell, holding the wooden brake plate, and pulling the loft lever should get them turning again! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "vignette_mill_keeper": [
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "vignette_mill_keeper_seen",
+          "re": true
+        },
+        "^A flour-dusted baker's ledger lies open by the loft rafters, dotted with bubbly purple spots. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Millkeeper Bram stayed up all night grinding golden grain for Bon Appetit Cafe's festival loaves! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^When a purple-fizz spill jammed the waterwheel gears, the flour sacks started whirling and rattled his nerves completely! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "^Let's help Bram calm down and get the mill wheel turning gently again! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_keeper_calm": [
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "vignette_mill_keeper_seen",
+          "re": true
+        },
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "mill_wheel_restored",
+          "re": true
+        },
+        "ev",
+        {
+          "CNT?": ".^"
+        },
+        1,
+        ">",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.14"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Ooh... my spinning hat! Did the whole bell loft just stop wobbling? ",
+        "#",
+        "^speaker: Millkeeper Bram ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^I stayed up past midnight milling flour for Chef Bea's festival loaves, and when a streak of purple fizz jammed the waterwheel, every sack up here took off spinning! ",
+        "#",
+        "^speaker: Millkeeper Bram ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Listen to that steady splash outside, the old Cloverhollow waterwheel is turning smoothly again! ",
+        "#",
+        "^speaker: Millkeeper Bram ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^sound: chime-green",
+        "/#",
+        "\n",
+        "^You and Maddie are true town heroes, Fae! Go ring the gleaming Brass Mill Bell in the center frame. I'd be proud for you to carry its chime as a keepsake! ",
+        "#",
+        "^speaker: Millkeeper Bram ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^gift: coins 18 ",
+        "/#",
+        "#",
+        "^gift: treat maple-brittle 1",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "ev",
+            {
+              "VAR?": "mill_bell_keepsake"
+            },
+            "/ev",
+            [
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "^The waterwheel hums like clockwork and the flour sacks are stacked neat as pancakes. Thank you again, Fae and Maddie! ",
+                  "#",
+                  "^speaker: Millkeeper Bram ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  {
+                    "->": ".^.^.^.5"
+                  },
+                  null
+                ]
+              }
+            ],
+            [
+              {
+                "->": ".^.b"
+              },
+              {
+                "b": [
+                  "\n",
+                  "^Step right up to the Brass Mill Bell by the center frame whenever you're ready to claim its keepsake chime! ",
+                  "#",
+                  "^speaker: Millkeeper Bram ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  {
+                    "->": ".^.^.^.5"
+                  },
+                  null
+                ]
+              }
+            ],
+            "nop",
+            "\n",
+            "done",
+            null
+          ],
+          "#f": 1
+        }
+      ],
+      "mill_brass_bell": [
+        "ev",
+        {
+          "VAR?": "mill_bell_keepsake"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^The polished Brass Mill Bell shines in the afternoon sunbeams, humming with a warm golden echo over Cloverhollow. ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^mill-keeper",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Fae gently taps the gleaming Brass Mill Bell. A clear, golden note rings out over the rooftops of Cloverhollow! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^sound: chime-yellow ",
+              "/#",
+              "#",
+              "^pose: cheer",
+              "/#",
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              {
+                "VAR=": "mill_bell_keepsake",
+                "re": true
+              },
+              "^Millkeeper Bram smiles and presses a miniature Brass Mill Bell keepsake charm into Fae's palm, along with fifteen coins and a cozy snack! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^gift: coins 15 ",
+              "/#",
+              "#",
+              "^gift: snack 1",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.13"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^A grand brass bell hangs in its oak frame, dusted in sparkling flour. Better help Millkeeper Bram calm down before ringing it! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mill_loft_window": [
+        "^Through the tall sunlit loft window, all of Cloverhollow stretches out like a watercolor postcard: red school roofs, Meadow Park's green treetops, and the sparkling mill creek below! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
         "/#",
         "\n",
         "done",
@@ -62389,6 +63514,34 @@
         false,
         {
           "VAR=": "dream_stag_blessing"
+        },
+        false,
+        {
+          "VAR=": "basement_valve_closed"
+        },
+        false,
+        {
+          "VAR=": "greenhouse_sun_solved"
+        },
+        false,
+        {
+          "VAR=": "mill_gears_solved"
+        },
+        false,
+        {
+          "VAR=": "mill_wheel_restored"
+        },
+        false,
+        {
+          "VAR=": "mill_bell_keepsake"
+        },
+        false,
+        {
+          "VAR=": "vignette_custodian_seen"
+        },
+        false,
+        {
+          "VAR=": "vignette_mill_keeper_seen"
         },
         "/ev",
         "end",

@@ -1,0 +1,108 @@
+{
+  "id": "mill-loft",
+  "name": "Mill Bell Loft",
+  "land": "cloverhollow",
+  "ground": "mill-loft",
+  "width": 1250,
+  "height": 850,
+  "walkable": [
+    [
+      255,
+      410
+    ],
+    [
+      1015,
+      410
+    ],
+    [
+      1065,
+      765
+    ],
+    [
+      685,
+      765
+    ],
+    [
+      685,
+      560
+    ],
+    [
+      415,
+      560
+    ],
+    [
+      415,
+      765
+    ],
+    [
+      185,
+      765
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "mill-gearhouse",
+      "polygon": [
+        [
+          825,
+          410
+        ],
+        [
+          950,
+          410
+        ],
+        [
+          950,
+          448
+        ],
+        [
+          825,
+          448
+        ]
+      ],
+      "target": {
+        "area": "mill-gearhouse",
+        "spawn": "mill-loft"
+      }
+    }
+  ],
+  "spawns": {
+    "door": {
+      "x": 885,
+      "y": 510,
+      "facing": "down"
+    }
+  },
+  "interactables": [
+    {
+      "id": "mill-brass-bell",
+      "point": {
+        "x": 705,
+        "y": 625
+      },
+      "knot": "mill_brass_bell",
+      "prompt": "Look"
+    },
+    {
+      "id": "mill-loft-ledger",
+      "point": {
+        "x": 300,
+        "y": 650
+      },
+      "knot": "vignette_mill_keeper",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [
+    {
+      "id": "mill-keeper",
+      "point": {
+        "x": 875,
+        "y": 695
+      }
+    }
+  ],
+  "npcs": [],
+  "props": []
+}

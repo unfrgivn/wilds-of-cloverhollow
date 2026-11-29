@@ -543,11 +543,11 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
     const fresh = createState(world, fixtures["new-game"]!);
     const freshSummary = buildBestiarySummary(world, fresh);
 
-    expect(freshSummary.totalCount).toBe(26);
+    expect(freshSummary.totalCount).toBe(28);
     expect(freshSummary.calmedCount).toBe(0);
-    expect(freshSummary.bossesTotal).toBe(10);
+    expect(freshSummary.bossesTotal).toBe(12);
     expect(freshSummary.bossesCalmed).toBe(0);
-    expect(freshSummary.entries).toHaveLength(26);
+    expect(freshSummary.entries).toHaveLength(28);
 
     // Every sticker has a handcrafted spoiler-safe region hint and clean silhouette defaults.
     for (const entry of freshSummary.entries) {
@@ -588,8 +588,8 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
       calms: allCalms,
     };
     const fullSummary = buildBestiarySummary(world, fullState);
-    expect(fullSummary.calmedCount).toBe(26);
-    expect(fullSummary.bossesCalmed).toBe(10);
+    expect(fullSummary.calmedCount).toBe(28);
+    expect(fullSummary.bossesCalmed).toBe(12);
 
     const validAnswers = new Set(["Soothe", "Play", "Cast", "Juggle", "Snack"]);
     for (const entry of fullSummary.entries) {
@@ -635,10 +635,10 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
       calms: { pup: 1, gull: 1 },
     };
     const partialEntries = buildBestiarySummary(world, partialState).entries;
-    expect(filterBestiaryEntries(partialEntries, "all")).toHaveLength(26);
+    expect(filterBestiaryEntries(partialEntries, "all")).toHaveLength(28);
     expect(filterBestiaryEntries(partialEntries, "calmed")).toHaveLength(2);
-    expect(filterBestiaryEntries(partialEntries, "uncalmed")).toHaveLength(24);
-    expect(filterBestiaryEntries(partialEntries, "bosses")).toHaveLength(10);
+    expect(filterBestiaryEntries(partialEntries, "uncalmed")).toHaveLength(26);
+    expect(filterBestiaryEntries(partialEntries, "bosses")).toHaveLength(12);
   });
 
   it("keeps bestiary.ts, boss-ai.ts, and battle-formations.ts 100% pure core modules", () => {

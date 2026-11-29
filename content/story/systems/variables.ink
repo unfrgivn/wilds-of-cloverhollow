@@ -310,3 +310,12 @@ VAR root_labyrinth_solved = false
 VAR canopy_lock_solved = false
 VAR starlight_nexus_cleared = false
 VAR dream_stag_blessing = false
+
+// Act 1 Expansion: School Craft & Supply Cellar, Old Greenhouse, & Old Cloverhollow Mill.
+VAR basement_valve_closed = false
+VAR greenhouse_sun_solved = false
+VAR mill_gears_solved = false
+VAR mill_wheel_restored = false
+VAR mill_bell_keepsake = false
+VAR vignette_custodian_seen = false
+VAR vignette_mill_keeper_seen = false

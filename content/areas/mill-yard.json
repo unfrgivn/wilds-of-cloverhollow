@@ -1,0 +1,283 @@
+{
+  "id": "mill-yard",
+  "name": "Old Mill Creek Yard",
+  "land": "cloverhollow",
+  "ground": "mill-yard",
+  "width": 1650,
+  "height": 1050,
+  "walkable": [
+    [
+      885,
+      205
+    ],
+    [
+      1475,
+      205
+    ],
+    [
+      1475,
+      345
+    ],
+    [
+      1185,
+      345
+    ],
+    [
+      1185,
+      675
+    ],
+    [
+      1465,
+      675
+    ],
+    [
+      1465,
+      925
+    ],
+    [
+      785,
+      925
+    ],
+    [
+      785,
+      1035
+    ],
+    [
+      555,
+      1035
+    ],
+    [
+      555,
+      925
+    ],
+    [
+      165,
+      925
+    ],
+    [
+      165,
+      685
+    ],
+    [
+      320,
+      685
+    ],
+    [
+      320,
+      465
+    ],
+    [
+      480,
+      465
+    ],
+    [
+      480,
+      685
+    ],
+    [
+      1020,
+      685
+    ],
+    [
+      1020,
+      345
+    ],
+    [
+      885,
+      345
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "field",
+      "polygon": [
+        [
+          585,
+          980
+        ],
+        [
+          755,
+          980
+        ],
+        [
+          755,
+          1035
+        ],
+        [
+          585,
+          1035
+        ]
+      ],
+      "target": {
+        "area": "field",
+        "spawn": "mill-yard"
+      }
+    },
+    {
+      "id": "mill-gearhouse",
+      "polygon": [
+        [
+          1045,
+          205
+        ],
+        [
+          1155,
+          205
+        ],
+        [
+          1155,
+          245
+        ],
+        [
+          1045,
+          245
+        ]
+      ],
+      "target": {
+        "area": "mill-gearhouse",
+        "spawn": "door"
+      }
+    }
+  ],
+  "spawns": {
+    "field": {
+      "x": 670,
+      "y": 880,
+      "facing": "up"
+    },
+    "mill-gearhouse": {
+      "x": 1265,
+      "y": 275,
+      "facing": "down"
+    }
+  },
+  "interactables": [
+    {
+      "id": "mill-waterwheel",
+      "point": {
+        "x": 910,
+        "y": 265
+      },
+      "knot": "mill_waterwheel",
+      "prompt": "Look"
+    },
+    {
+      "id": "mill-yard-sign",
+      "point": {
+        "x": 560,
+        "y": 815
+      },
+      "knot": "mill_yard_sign",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [],
+  "recurring": {
+    "dens": [
+      {
+        "point": {
+          "x": 255,
+          "y": 810
+        },
+        "radius": 55,
+        "kinds": [
+          "pup",
+          "squirrel"
+        ],
+        "chance": 0.9
+      },
+      {
+        "point": {
+          "x": 1365,
+          "y": 810
+        },
+        "radius": 55,
+        "kinds": [
+          "raccoon",
+          "squirrel"
+        ],
+        "chance": 0.9
+      }
+    ]
+  },
+  "npcs": [],
+  "props": [],
+  "puzzles": {
+    "pushables": [
+      {
+        "id": "mill-dock-crate",
+        "kind": "crate",
+        "x": 400,
+        "y": 545,
+        "radius": 20,
+        "lassoable": true
+      }
+    ],
+    "plates": [
+      {
+        "id": "mill-yard-plate",
+        "x": 400,
+        "y": 735,
+        "radius": 30
+      }
+    ],
+    "grapples": [
+      {
+        "id": "mill-race-swing",
+        "kind": "swing",
+        "x": 1102,
+        "y": 502,
+        "range": 265,
+        "requiresLasso": true,
+        "landA": {
+          "x": 1102,
+          "y": 710
+        },
+        "landB": {
+          "x": 1102,
+          "y": 290
+        }
+      }
+    ],
+    "bridges": [
+      {
+        "id": "mill-bridge-gate",
+        "style": "barrier",
+        "opensOn": "mill-yard-bridge",
+        "polygon": [
+          [
+            1020,
+            470
+          ],
+          [
+            1185,
+            470
+          ],
+          [
+            1185,
+            535
+          ],
+          [
+            1020,
+            535
+          ]
+        ],
+        "visualPoint": {
+          "x": 1102,
+          "y": 502
+        }
+      }
+    ],
+    "goals": [
+      {
+        "id": "mill-yard-bridge",
+        "requirePlates": [
+          "mill-yard-plate"
+        ],
+        "rewardCoins": 10,
+        "rewardScraps": 1
+      }
+    ]
+  }
+}

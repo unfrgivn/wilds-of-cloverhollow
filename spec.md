@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 334)
+Last updated: 2026-11-28 (Milestone 335)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -238,19 +238,26 @@ ios/            Capacitor iOS project (from Milestone 4).
   extracted in Milestone 330 / Track E19BQ for `PartyAttention`,
   `PartyLifeEntry`, `PartyBanterOutcome`, `makePartyBubble`,
   `evaluatePartyBanter`, and `evaluatePartyLife`, re-exported identically via
-  `src/core/npc-events.ts` `< 450` lines), and `src/core/battle.ts` (`<= 600`
-  lines), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
+  `src/core/npc-events.ts` `< 450` lines), pure zero-cycle `src/core/battle-setup.ts`
+  (`< 230` lines, extracted in Milestone 335 / Track E19BT for `drawFeelings`, `drawWindUp`,
+  `firstEnabledCommand`, `enterOpeningTurn`, `nextTurn`, and `revealBattleInstant`, re-exported
+  identically via `src/core/battle.ts` `< 460` lines), pure zero-cycle `src/core/cutscene-types.ts`
+  (`< 210` lines, extracted in Milestone 335 / Track E19BT for cutscene timing constants,
+  `OpenCutsceneKnot`, `StepResult`, `stepDone`, `FastForwardResult`, `ffDone`, `isCutsceneSeen`,
+  `completeWaitingDialogue`, `findTriggeredCutscene`, and `cutsceneView`, re-exported identically
+  via `src/core/cutscene.ts` `< 440` lines and `src/core/cutscene-actors.ts`), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
   mounting persistent UI overlay singletons, touch tool buttons, and
   battle/dialogue chrome rendering), modular zero-cycle `src/shell/tick-effects.ts`
   (`< 160` lines, extracted in Milestone 332 / Track E19BR for shell tick gating,
   credits return, level-up queue, arcade record/streak tracking, and post-step
   side effects) paired with `syncOverlayDomFlags` in `src/shell/shell-bindings.ts`
-  so `src/main.ts` stays `<= 590` lines and 100% of non-`types.ts` `.ts` files
+  so `src/main.ts` stays `<= 590` lines, 100% of non-`types.ts` `.ts` files
   across all of `src/` (including `src/main.ts` and 100% of `src/core/`) enforce
   a global `<= 600`-line architecture ceiling (tightened from Milestone 330 /
-  Track E19BQ's non-`main.ts` gate), all re-exported through
-  `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186, 247,
-  321, 329 & 331).
+  Track E19BQ's non-`main.ts` gate), and a permanent Zero-`any` / Zero-Non-`const`-`as`
+  type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
+  all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
+  247, 321, 329, 331 & 335).
 - **Deterministic Cutscene & Stage Choreography Engine** (`src/core/cutscene.ts`,
   `src/content/cutscene-parsers.ts`, `content/cutscenes/*.json`,
   `src/render/cutscene-render.ts` with Pixi-free pure cutscene geometry/burst/emote
@@ -7443,8 +7450,9 @@ trunks keep its two exits.
   `✦ Stingers · 5` with `aria-pressed`) paired with tactile `>= 44 px`-on-touch action controls —
   **`.journal-jukebox-transport`** (`‹` / `›`, `aria-label="Previous soundtrack track"` /
   `"Next soundtrack track"`, stepping cleanly via `stepAlbumPlaylist` through the
-  visible OST category or `♥ Favorites` playlist by click or unmodified `,` / `.`
-  shortcuts and disabled when the visible OST pool is empty, Milestone 330),
+  visible OST category or `♥ Favorites` playlist by click, unmodified `,` / `.`, or
+  hardware media keys `MediaTrackPrevious` / `MediaTrackNext` (Milestone 335 / Track E19BT),
+  disabled when the visible OST pool is empty, Milestone 330),
   **`.journal-jukebox-fav-btn`** (`"♡ Favorite"` / rose-blush `aria-pressed="true"`
   `"♥ Favorited"`, toggling the active track in `cloverhollow-favorite-tracks`
   via click or unmodified `F` shortcut with cozy toggle foley and showing a warm-rose
@@ -7769,7 +7777,14 @@ trunks keep its two exits.
   collide) directly beside `.journal-map-star` without altering `.journal-map-land`
   text, and `resolveAtlasPins` prepends a warm-gold `★ Next Story: <whereNext>`
   callout (`.journal-atlas-objective.is-story-objective`) at the top of that
-  land's Atlas Inspector objectives list.
+  land's Atlas Inspector objectives list. In Milestone 335 (Track E19BT), pressing
+  unmodified `H` (`KeyH`) on the Journal MAP spread invokes
+  `focusStoryObjectiveLand` (`src/ui/journal-map.ts`, wired through
+  `src/ui/journal-nav.ts` and `src/ui/journal.ts`) to jump selection and keyboard
+  focus straight to that revealed story objective land's pin with tactile
+  `"atlas-pin"` foley and the golden `★ Next Story:` Atlas Inspector callout
+  (quietly no-oping when Guiding Butterfly is off, the story is complete, or the
+  target land is still unrevealed under fog-of-war).
 - The OPTIONS spread (extracted into `src/ui/journal-options.ts` via
   `createJournalOptionsPage`, with `journalControlsLines`, `formatJukeboxLabel`,
   `JournalControlsTools`, `JournalControlsLines`, `JournalInputMode`, and

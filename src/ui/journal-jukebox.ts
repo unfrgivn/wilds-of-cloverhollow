@@ -292,8 +292,13 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const filterDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
     if (filterDelta !== 0) { stop(); stepTab(filterDelta); return true; }
-    if ((key === "," || key === ".") && noMod) {
-      stop(); (key === "," ? prevBtn : nextBtn).click(); return true;
+    if (
+      (key === "," || key === "." || key === "MediaTrackPrevious" || key === "MediaTrackNext") &&
+      noMod
+    ) {
+      stop();
+      (key === "," || key === "MediaTrackPrevious" ? prevBtn : nextBtn).click();
+      return true;
     }
     if ((key === "s" || key === "S") && noMod) { stop(); shuffleBtn.click(); return true; }
     if ((key === "f" || key === "F") && noMod) {

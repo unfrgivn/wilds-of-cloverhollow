@@ -1,3 +1,7 @@
+import {
+  CUTSCENE_EFFECT_TICKS, CUTSCENE_LETTERBOX_TICKS, CUTSCENE_SKIP_HOLD_TICKS, isCutsceneSeen,
+  type OpenCutsceneKnot,
+} from "./cutscene-types";
 import { setInkVariables } from "./ink";
 import { npcLivePoint } from "./npc-stroll";
 import { haltedParty } from "./party";
@@ -7,15 +11,10 @@ import type {
   CutsceneTempActor, Direction, Point, State, World,
 } from "./types";
 
-export const CUTSCENE_SKIP_HOLD_TICKS = 30;
-export const CUTSCENE_LETTERBOX_TICKS = 12;
-export const CUTSCENE_EFFECT_TICKS = 28;
-
-export type OpenCutsceneKnot = (world: World, state: State, knot: string) => State;
-
-export function isCutsceneSeen(state: State, id: string): boolean {
-  return state.cutscenesSeen?.includes(id) === true;
-}
+export {
+  CUTSCENE_EFFECT_TICKS, CUTSCENE_LETTERBOX_TICKS, CUTSCENE_SKIP_HOLD_TICKS, isCutsceneSeen,
+  type OpenCutsceneKnot,
+};
 
 export function markCutsceneSeen(state: State, id: string): string[] {
   const existing = state.cutscenesSeen ?? [];

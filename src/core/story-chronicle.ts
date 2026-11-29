@@ -1,3 +1,9 @@
+import {
+  resolveStoryHint,
+  type StoryHint,
+  type StoryHintState,
+  type StoryHintWorld,
+} from "./story-hint";
 import type { State, World } from "./types";
 
 export type TownQuestId =
@@ -58,6 +64,7 @@ export type StoryChronicleSummary = {
   quests: readonly TownQuestEntry[];
   clues: readonly MysteryClueEntry[];
   scenes: readonly StorySceneEntry[];
+  storyHint?: StoryHint;
 };
 
 type QuestSpec = {
@@ -468,5 +475,19 @@ export function evaluateStoryChronicle(
     quests,
     clues,
     scenes,
+  };
+}
+
+/**
+ * Evaluates Fae's Valley Chronicle together with her current structured Main Story
+ * guidance (`resolveStoryHint`), preserving strict §1.2 pre-reveal secrecy.
+ */
+export function evaluateStoryChronicleWithHint(
+  world: Pick<World, "storyVariable"> & StoryHintWorld,
+  state: Pick<State, "ink" | "cutscenesSeen"> & StoryHintState,
+): StoryChronicleSummary {
+  return {
+    ...evaluateStoryChronicle(world, state),
+    storyHint: resolveStoryHint(world, state),
   };
 }

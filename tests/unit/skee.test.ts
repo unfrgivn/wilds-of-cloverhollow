@@ -192,7 +192,9 @@ describe("skee-ball scoring and views", () => {
       score: scoreAt(skee.centre.x, 2 * skee.powerStep), ballsLeft: skee.balls - 1 });
   });
 
-  it("populates power in every phase: 0 in aiming/winding/result and held/powerTicks in flight", () => {
+  it(
+    "populates power in every phase: 0 in aiming/winding/result and held/powerTicks in flight",
+    () => {
     const top = skee.board.height / (skee.powerTicks * skee.powerStep);
     const held = 24;
     const expectedFill = held / skee.powerTicks;

@@ -37,7 +37,10 @@ import {
   countSolvedPuzzles,
   evaluateMeritRibbons,
 } from "../core/ribbons";
-import { evaluateStoryChronicle, type StoryChronicleSummary } from "../core/story-chronicle";
+import {
+  evaluateStoryChronicleWithHint,
+  type StoryChronicleSummary,
+} from "../core/story-chronicle";
 import { evaluatePartySkillBook, type PartySkillBookSummary } from "../core/skills";
 import type { AudioLevel } from "../platform/audio-settings";
 import type { MinigameRecords } from "../platform/minigame-records";
@@ -289,7 +292,7 @@ export function buildJournalView(
     textSpeed: params.textSpeed,
     reducedMotion: params.reducedMotion,
     treasures: open ? treasuresSummary(world, state) : undefined,
-    chronicle: open ? evaluateStoryChronicle(world, state) : undefined,
+    chronicle: open ? evaluateStoryChronicleWithHint(world, state) : undefined,
     skillBook: open ? evaluatePartySkillBook(world, state) : undefined,
     heartToHearts: open ? heartToHeartSummary(world, state) : undefined,
     encoreSummary: open ? encoreJournalSummary(world, state) : undefined,

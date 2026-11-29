@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 305)
+Last updated: 2026-11-28 (Milestone 306)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7220,6 +7220,30 @@ trunks keep its two exits.
   M133 paper foley, Reduced Motion & Safari/iOS tap hygiene, and
   `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures and focus
   directly to `.journal-chronicle-btn`.
+  - **Pinned "Current Chapter" Main Story Guidance Banner** (Milestone 306):
+    `evaluateStoryChronicleWithHint` (`src/core/story-chronicle.ts`, keeping
+    `evaluateStoryChronicle` 100% backwards-compatible for minimal callers)
+    attaches live structured `storyHint` (`resolveStoryHint` from
+    `src/core/story-hint.ts`) inside `buildJournalView`
+    (`src/shell/journal-view-model.ts`) whenever Fae's Journal is open.
+    Rendered by `createChronicleStoryBanner` (`src/ui/journal-chronicle-story.ts`,
+    mounted inside `src/ui/journal-chronicle.ts` between the modal header and
+    the 3 category tabs as `<section class="journal-chronicle-story"
+    aria-label="Current main story step">`, hidden cleanly when
+    `summary.storyHint === undefined`): pairs a left-hand smiling **Maddie**
+    circular watercolor bust medallion (`createPortraitMedallion("maddie",
+    "happy", { size: 34, className: "journal-chronicle-maddie" })`, `26 px` on
+    compact phone `<= 500 px` height, `aria-hidden="true"`, preloaded on modal
+    open) beside `.journal-chronicle-story-body` containing the golden
+    `.journal-chronicle-chapter` pill (`formatChronicleChapter`, e.g.,
+    `Chapter 1 · Town Plaza Fountain` or golden `★ Cloverhollow Complete`),
+    warm italic Maddie whisper (`.journal-chronicle-whisper`, hidden cleanly on
+    `@media (max-height: 500px)` so quest cards stay spacious), and structured
+    mint/sky `WHERE` (`.journal-chronicle-where`) and warm-amber `TRY`
+    (`.journal-chronicle-try`) route and next-action rows with strict §1.2
+    pre-reveal Milo secrecy, zero SVG `<text>` nodes, 100%
+    `@media (hover: hover) and (pointer: fine)` zero-sticky-hover parity, and
+    Reduced Motion parity.
 - **Interactive Party Skill Book Modal** (Milestone 289): pure zero-DOM/Pixi/I/O
   `evaluatePartySkillBook(world, state)` (`src/core/skills.ts`) projects all 16
   staggered learnable Attacks & Spells across the 4 canonical fighters (`fae`,

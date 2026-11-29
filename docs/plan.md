@@ -12240,6 +12240,43 @@ every remaining dimension to ship-ready storybook craft:
   PASSED`, `50` CSS files guarded), 16/16 Chromium & WebKit ledger/treasures
   e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 306: Pinned "Current Chapter" Main Story Guidance Banner (`WHERE` + `TRY` + Maddie Portrait) in Fae's Valley Chronicle **Status:** ✅ Completed (2026-11-28)
+- Bridges PR `#57`'s structured Main Story Hint resolver (`src/core/story-hint.ts`)
+  directly into Fae's permanent Journal **Valley Chronicle** so players can read
+  their current chapter, step-by-step `WHERE` route, and `TRY` next action at
+  their own pace (never fading out after 5.5 s), while restoring
+  `src/ui/journal-bestiary.ts` `< 480` lines (`478` lines) so 378/378 unit test
+  files are 100% green — zero `src/main.ts`, `src/render/`, `src/core/battle*`,
+  or `content/` edits, zero save-version bumps, zero replay hash drift across
+  all 78 sims, and zero visual baseline diffs across all 99 `ui-gallery`
+  baselines.
+- Pure core & shell wiring (`src/core/story-hint.ts`,
+  `src/core/story-chronicle.ts`, `src/shell/journal-view-model.ts`):
+  - Exported `StoryHintWorld` / `StoryHintState`, added optional `storyHint`
+    onto `StoryChronicleSummary` (keeping `evaluateStoryChronicle` 100%
+    backwards-compatible), and exported `evaluateStoryChronicleWithHint` wired
+    lazily inside `buildJournalView`.
+- Pinned Main Story Guidance Banner (`src/ui/journal-chronicle-story.ts`,
+  `src/ui/journal-chronicle.{ts,css}`):
+  - Created `createChronicleStoryBanner` (`82` lines, routed into
+    `ui-journal-modals`), pairing Maddie's smiling watercolor medallion (`34 px`
+    desktop / `26 px` phone) beside golden `Chapter` pill, italic whisper
+    (hidden on compact phone), mint `WHERE`, and warm-amber `TRY` rows, keeping
+    `journal-chronicle.ts` at `339` lines (`< 340`) with zero `<text>` SVGs,
+    zero unguarded `:hover`, full Reduced Motion & Safari/iOS hygiene, and
+    strict `spec.md` §1.2 Milo secrecy.
+- Evidence: `tests/unit/milestone-306.test.ts`,
+  `tests/e2e/milestone-306.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `tests/e2e/milestone-276.spec.ts`, and review captures
+  `art/review/m306-chronicle-story-hint-1280.jpg` and
+  `m306-chronicle-story-hint-874.jpg` independently verified via `vision`.
+- Gates: `ink:check`, `typecheck`, `vitest run` (378/378 files / 2,598 tests),
+  `bun run sim` (all 78 sims + 9 scripts), `qa:check` (24 packs), `purity`,
+  `lint`, `just build` (`index` `148.70 kB`, max non-vendor `369.20 kB < 500 kB`),
+  `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL SHIP-READINESS GATES
+  PASSED`), 14/14 Chromium & WebKit Chronicle e2e, and 99/99 Chromium
+  `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -1,0 +1,87 @@
+.rest-plaque[hidden] { display: none; }
+
+:root[data-photo="on"] .rest-plaque, :root[data-title="open"] .rest-plaque,
+:root[data-credits="open"] .rest-plaque, :root[data-battle="open"] .rest-plaque,
+:root[data-defeat="open"] .rest-plaque, :root[data-cutscene="open"] .rest-plaque,
+:root[data-journal="open"] .rest-plaque, :root[data-arcade="open"] .rest-plaque,
+:root[data-shrine="open"] .rest-plaque, :root[data-decor="open"] .rest-plaque,
+:root[data-workbench="open"] .rest-plaque, :root[data-flute-wheel="open"] .rest-plaque,
+:root[data-qa-console="open"] .rest-plaque, :root[data-travel-vignette="open"] .rest-plaque,
+:root[data-vista="open"] .rest-plaque, :root[data-dialogue="open"] .rest-plaque { display: none; }
+
+.rest-plaque {
+  position: fixed;
+  bottom: calc(18px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-hud);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 6px 14px 6px 8px;
+  border: 4px solid var(--sticker-rim);
+  outline: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background-color: var(--sticker-paper);
+  background-image: linear-gradient(180deg, var(--rest-soft, #f5fbf2) 0%, var(--rest-tint, #ebf7e6) 100%);
+  box-shadow:
+    var(--sticker-shadow),
+    inset 0 0 0 2px color-mix(in srgb, var(--rest-accent, #6b9e56) 44%, var(--sticker-border));
+  color: var(--sticker-ink);
+  font-family: var(--sticker-font);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: rest-plaque-in 180ms ease-out;
+}
+.rest-plaque:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.rest-plaque[data-biome="town"] { --rest-accent: #6b9e56; --rest-soft: #f5fbf2; --rest-tint: #ebf7e6; }
+.rest-plaque[data-biome="coast"] { --rest-accent: #49a8c9; --rest-soft: #f2fafd; --rest-tint: #e2f5fb; }
+.rest-plaque[data-biome="alpine"] { --rest-accent: #6c9ed4; --rest-soft: #f3f8fd; --rest-tint: #e6f0fb; }
+.rest-plaque[data-biome="woods"] { --rest-accent: #4f9460; --rest-soft: #f2faf4; --rest-tint: #e3f4e7; }
+.rest-plaque[data-biome="enchanted"] { --rest-accent: #9b78d6; --rest-soft: #f8f5fe; --rest-tint: #efe8fb; }
+.rest-plaque[data-biome="indoor"] { --rest-accent: #d49452; --rest-soft: #fdf7ec; --rest-tint: #f9edd9; }
+
+.rest-plaque-portrait { display: inline-flex; align-items: center; flex: 0 0 auto; }
+.rest-plaque-copy {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;
+}
+.rest-plaque-title {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--sticker-ink); font-size: 12px; font-weight: 900; letter-spacing: 0.03em; line-height: 1.15;
+}
+.rest-plaque-chip {
+  padding: 1px 7px; border: 1.5px solid #6b9e56; border-radius: 999px;
+  background: #e4f5dc; color: #2f4f26; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+}
+.rest-plaque-hint {
+  flex: 0 0 auto; padding-left: 9px; border-left: 1.5px dashed #47321f38;
+  color: #5f4733; font-size: 10.5px; font-weight: 800; line-height: 1.15; white-space: nowrap;
+}
+.rest-plaque-hint-touch { display: none; }
+:root[data-touch="on"] .rest-plaque-hint-kbd { display: none; }
+:root[data-touch="on"] .rest-plaque-hint-touch { display: inline; }
+
+@keyframes rest-plaque-in {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (max-height: 500px) {
+  .rest-plaque {
+    bottom: calc(12px + var(--safe-bottom));
+    max-width: min(390px, calc(100vw - 240px));
+    gap: 7px; padding: 4px 10px 4px 6px; border-width: 3px;
+  }
+  .rest-plaque-fae { --medallion-size: 24px; }
+  .rest-plaque-title { font-size: 10.5px; }
+  .rest-plaque-chip { font-size: 9px; padding: 0.5px 6px; }
+  .rest-plaque-hint { font-size: 9.5px; padding-left: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .rest-plaque { animation: none; transition: none; } }
+:root[data-reduced-motion="on"] .rest-plaque { animation: none; transition: none; }

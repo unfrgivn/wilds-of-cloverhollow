@@ -1,5 +1,6 @@
 import { Container, Text, type Renderer } from "pixi.js";
 import type { Area, NavField, Point, State, World } from "../core";
+import { weatherBiomeForArea } from "../core/weather";
 import type { AreaView } from "./area-view";
 import { CameraDirector, screenToWorld, worldToScreen } from "./camera";
 import { isReducedMotionActive } from "../platform/reduced-motion";
@@ -301,7 +302,8 @@ export class GameView {
     this.effects.renderTimeOfDay(state, viewportRect);
     this.lantern.update(state, loaded.area, playerPos, this.effects, paused, reducedMotion);
     this.effects.updateStarGemGlints(state, reducedMotion);
-    this.effects.updateHealBurst(state, playerPos, reducedMotion);
+    this.effects.updateHealBurst(state, playerPos, reducedMotion,
+      activeRest === null ? null : { point: playerPos, biome: weatherBiomeForArea(area.id) });
     this.restoration.update(this.world, state, { paused, reducedMotion });
     this.puzzles.update(this.world, area, state, {
       prev, alpha, paused, reducedMotion, shadowAlpha,
@@ -339,10 +341,8 @@ export class GameView {
       baseScale: frame.baseScale,
     });
     const devTelemetry = import.meta.env.DEV || import.meta.env.MODE === "harness"
-      ? {
-          zoom: frame.zoom, framing: frame.framing, shakeOffset: frame.shakeOffset,
-          effects: this.effects, titleInfo: this.titleLife.info(),
-        }
+      ? { zoom: frame.zoom, framing: frame.framing, shakeOffset: frame.shakeOffset,
+          effects: this.effects, titleInfo: this.titleLife.info() }
       : undefined;
     syncDevRenderDiagnostics(this.label, state, width, this.photoMode, devTelemetry);
     this.frame.applyFade(fadeAlpha(state.transition, this.world.tunables.doorFadeTicks));

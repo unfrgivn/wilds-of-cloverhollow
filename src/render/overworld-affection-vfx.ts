@@ -1,7 +1,7 @@
 import type { Point } from "../core";
 
 export type OverworldAffectionKind = "maddie-pet" | "sanctuary-pet" | "pebble-skip";
-export type OverworldHealSpriteKind = "sparkle" | "heart" | "softGlow" | "energyRing";
+export type OverworldHealSpriteKind = "sparkle" | "heart" | "softGlow" | "energyRing" | "mistWisp";
 export type OverworldHealParticle = {
   sprite: OverworldHealSpriteKind; x: number; y: number;
   scale: number; alpha: number; tint: number; rotation: number;

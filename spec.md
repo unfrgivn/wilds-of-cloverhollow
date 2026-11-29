@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 436 + Phase D + PR #80/#81 Complete: Journal OPTIONS Music Box Repeat-Safe ArrowLeft/ArrowRight & Instant KeyR Reset-to-Area-Music + battle-vfx-together/battle-vitals-view Splits, Battle Lucky Dodge, Counter-Bell Riposte & Treat-Saver Stage Watercolor VFX + Die-Cut Charm-Pin Trigger Popups, Save Bookmarks Anti-Double-Confirm Hold-Repeat Absorption, Unified 80-CSS A11y Gate & Historic 100% Global <=425-Line src/ Gate, Biome-Themed Illustrated Area Arrival Banners & Live Landmark Micro-Chips, 100% Repeat-Safe Digit1-9 & [/] Keyboard Ergonomics, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 437 + Phase D + PR #80/#81 Complete: Cozy Rest-Spot Living Serenity — Continuous Biome-Themed Resting Watercolor Motes & Peaceful Storybook Rest Plaque with Smiling Fae Medallion, Journal OPTIONS Music Box Repeat-Safe Arrows & KeyR Area-Music Reset, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Save Bookmarks Anti-Double-Confirm & Global <=425-Line src/ Gate, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2245,6 +2245,26 @@ ios/            Capacitor iOS project (from Milestone 4).
   modal/overlay flags: `title`, `credits`, `battle`, `defeat`, `cutscene`,
   `journal`, `arcade`, `shrine`, `decor`, `workbench`, `flute-wheel`, and
   `travel-vignette`, Milestone 250 / Track E19AB, as well as on harness reset).
+  While Fae remains seated at any Cozy Rest Spot across all 54 playable areas
+  (Milestone 436), pure zero-Pixi/zero-DOM `src/render/overworld-rest-vfx.ts`
+  (`REST_MOTE_TINTS`, `computeRestingAmbientMotes`) emits 6 calm, slow-rising
+  biome-tinted watercolor motes (`softGlow` cushion halo + 3 drifting `sparkle`s
+  + 2 floating `heart`s, or mineral steam `mistWisp`s in `"alpine"`, framing
+  `anchor.y - 22..-68` with strict `rotation: 0` static-coordinate Reduced
+  Motion parity) through `OverworldEffectsController.updateHealBurst` reusing
+  the exact pre-allocated 32-sprite `overworld:heal-burst` pool once no active
+  burst is playing (0 extra Pixi containers, 0 allocations, 0 idle draw calls,
+  exposed read-only as `renderInfo().restingMotes`), paired with a peaceful
+  non-blocking bottom-center Storybook Rest Plaque (`src/ui/rest-plaque.{ts,css}`,
+  `formatRestSpotName`, `createRestPlaque`, `role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"`, wired via
+  `VitalsController.setRestSpot` in `src/shell/vitals-flow.ts` and
+  `src/shell/tick-effects.ts`) displaying Fae's lazily preloaded `"happy"`
+  circular watercolor medallion (`30 px` desktop / `24 px` phone), warm
+  human-friendly spot title (`RESTING · <Spot Name>`), biome pastel tint
+  (`data-biome`), `♥ Rested & Refreshed` chip, and responsive stand-up hint
+  (`Move or Z to stand` / `Tap to stand` on `:root[data-touch="on"]`), hiding
+  immediately on movement, Photo Mode, area transitions, or any overlay.
 - Texture budget: at most 96 MB of decoded textures per loaded area (UI
   excluded) and no single texture over 2048x2048. Every Pixi spritesheet and
   ground tile loads with `autoGenerateMipmaps: true`. One `AreaView`

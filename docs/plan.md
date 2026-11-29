@@ -15364,5 +15364,47 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-436.test.ts` and `tests/e2e/milestone-436.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-436`, `435`, `434`, `432`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `80` CSS files guarded), and Chromium & WebKit e2e (`milestone-436`, `435`, `soundtrack`, `battle-depth`, `battle-scene`, `0` snapshot diffs).
 
+## Milestone 437: Cozy Rest-Spot Living Serenity — Continuous Biome-Themed Resting Watercolor Motes (`src/render/overworld-rest-vfx.ts`) & Peaceful Storybook Rest Plaque with Smiling Fae Medallion (`src/ui/rest-plaque.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Transforms all **55 Cozy Rest Spots** across Cloverhollow's 54 areas
+  (fountain benches, seaside blankets, Alpine Hot Springs, Lodge hearth rug,
+  Clubhouse beanbag, Sanctuary picnic blanket, Enchanted Canopy bough bench!)
+  into serene living-world sanctuaries with drifting biome-tinted watercolor
+  motes (reusing the pre-allocated 32-sprite `overworld:heal-burst` pool when
+  no burst is playing -> zero extra Pixi containers or idle draw calls!) AND a
+  peaceful bottom-center **Storybook Rest Plaque** displaying Fae's smiling
+  circular watercolor medallion, human-friendly spot name, mint `♥ Rested &
+  Refreshed` chip, and `Move or Z to stand` / `Tap to stand` touch hint —
+  strictly hidden when standing, moving, or in Photo Mode so all 99/99
+  `ui-gallery` & overworld baselines remain 100.000% pixel-identical — with
+  zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/ui/battle*`, `src/ui/journal*`, or `content/` edits, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Pure Resting Ambient Motes (`src/render/overworld-rest-vfx.ts` `117 < 125`,
+  `src/render/overworld-affection-vfx.ts` `139 < 140`,
+  `src/render/overworld-effects.ts` `404 <= 425`, `src/render/view.ts` `421 <=
+  425`):
+  - Exported `REST_MOTE_TINTS` across all 6 `WeatherBiome`s and
+    `computeRestingAmbientMotes(anchor, biome, tick, reducedMotion)` (6 calm
+    perimeter motes including alpine mineral steam `mistWisp`s, strict
+    `rotation: 0` static Reduced-Motion parity, read-only `restingMotes`
+    diagnostic).
+- Peaceful Storybook Rest Plaque (`src/ui/rest-plaque.ts` `118 < 125`,
+  `src/ui/rest-plaque.css` `87 < 95`, `src/shell/vitals-flow.ts` `338`,
+  `src/shell/tick-effects.ts` `207`):
+  - Exported pure `formatRestSpotName(spotId, areaName?)` (zero raw hyphens
+    across all 55 `REST_SPOTS`) and `createRestPlaque(root)` (`role="status"`,
+    `aria-live="polite"`, `aria-atomic="true"`, `data-biome`, 100% zero-sticky-hover,
+    `#6b9e56` `:focus-visible`, dual Reduced Motion, `-webkit-touch-callout:
+    none`, and clean `874×402` phone clearance).
+- Evidence: `tests/unit/milestone-437.test.ts`,
+  `tests/e2e/milestone-437.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m436-rest-serenity-1280.jpg` and
+  `m436-rest-serenity-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**515/515 unit files / 3,112 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `166.78 kB`, max
+  non-vendor `409.60 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `81` CSS files guarded), 12/12
+  Chromium & WebKit Rest e2e, and 102/102 Chromium `plaza` + `ui-gallery` tests.
+
 
 

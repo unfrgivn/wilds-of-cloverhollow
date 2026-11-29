@@ -27,11 +27,13 @@ import {
   type VitalTarget,
   type World,
 } from "../core";
+import type { RestSpot } from "../core/rest";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import type { HealBurstKind } from "../render/overworld-heal-vfx";
 import type { JournalControl } from "../ui/journal";
 import type { JournalMemberVitalsView, JournalVitalsView } from "../ui/journal-camp";
 import { createOverworldVitals, type OverworldVitalsView } from "../ui/overworld-vitals";
+import { createRestPlaque } from "../ui/rest-plaque";
 
 export type CampActionKind = "recover" | "snack" | "treat" | "rest-heal";
 
@@ -199,6 +201,7 @@ export type VitalsControllerDeps = {
 
 export type VitalsController = {
   render: (overworldFree: boolean, photoMode: boolean) => void;
+  setRestSpot: (spot: RestSpot | null) => void;
   hideToast: () => void;
   handleEvents: (events: readonly Event[]) => void;
 };
@@ -222,6 +225,8 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
     invalidate,
   } = deps;
   const overworldVitals = createOverworldVitals(uiRoot);
+  const restPlaque = createRestPlaque(uiRoot);
+  let activeRestSpot: RestSpot | null = null;
   overworldVitals.onClick(() => {
     if (isOverworldFree()) openJournal();
   });
@@ -301,12 +306,24 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
 
   return {
     render: (overworldFree, photoMode) => {
+      const state = getState();
       if (!overworldFree || photoMode) overworldVitals.hideHealToast();
-      overworldVitals.render(
-        buildOverworldVitalsView({ world, state: getState(), overworldFree }),
-      );
+      if (activeRestSpot !== null && state.area !== activeRestSpot.area) activeRestSpot = null;
+      const showRest = activeRestSpot !== null && overworldFree && !photoMode &&
+        state.area !== "harness" && state.transition === null;
+      restPlaque.render({
+        visible: showRest, spot: showRest ? activeRestSpot : null,
+        areaName: showRest ? world.areas[state.area]?.name : undefined,
+      });
+      overworldVitals.render(buildOverworldVitalsView({ world, state, overworldFree }));
     },
-    hideToast: () => overworldVitals.hideHealToast(),
+    setRestSpot: (spot) => {
+      activeRestSpot = spot;
+      if (spot === null) restPlaque.hide();
+    },
+    hideToast: () => {
+      overworldVitals.hideHealToast(); activeRestSpot = null; restPlaque.hide();
+    },
     handleEvents: (events) => {
       for (const event of events) {
         if (event.type === "rest-heal") {

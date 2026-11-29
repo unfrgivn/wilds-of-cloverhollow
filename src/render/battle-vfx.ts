@@ -55,9 +55,11 @@ export {
   type WhichOneVfxColors,
 } from "./battle-vfx-stage";
 export {
+  emitBattleMissVfx,
   emitBattleStatusVfx,
   emitFirstStrikeVfx,
   FIRST_STRIKE_VFX_TINTS,
+  MISS_VFX_TINTS,
   STATUS_VFX_TINTS,
 } from "./battle-vfx-statuses";
 

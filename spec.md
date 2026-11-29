@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 307)
+Last updated: 2026-11-28 (Milestone 308)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -437,10 +437,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`battleCheckOverlay`, `buildCommandMenuView`, `buildHudHintsView`, `playgroundActivePrompt`,
   `buildRewardStickerView`) live in Pixi-free `src/shell/view-models.ts` (`< 360` lines), the
   self-contained Dialogue & Battle HUD view-model projectors (`DialogueViewParams`,
-  `buildDialogueView`, `BattleHudViewParams`, `buildBattleHudView`, `resolveDialogueSpeakerSide`,
-  `levelUpNoticeMember`, `extractInkCurrentTags`, `extractInkExpression`) live in Pixi-free
-  `src/shell/battle-view-model.ts` (Milestone 293 / Track E19AT, `< 260` lines, re-exported
-  identically through `src/shell/view-models.ts` and `src/shell/assets.ts`), and
+  `buildDialogueView`, `localizeBattleActorPrompt`, `BattleHudViewParams`, `buildBattleHudView`,
+  `resolveDialogueSpeakerSide`, `levelUpNoticeMember`, `extractInkCurrentTags`,
+  `extractInkExpression`) live in Pixi-free `src/shell/battle-view-model.ts` (Milestone 293 / Track
+  E19AT, Milestone 307 active-actor battle command prompt localization swapping leading
+  `"What should Fae"` / `"How can Fae"` prompts to the active companion's name on `"command"` turns
+  while keeping Fae turns byte-identical, `< 270` lines, re-exported identically through
+  `src/shell/view-models.ts` and `src/shell/assets.ts`), and
   the self-contained Journal & Credits view-model builders (`StickerPrizeArt`, `JournalArt`,
   `AtlasFrameResolver`, `cropCreditFrame`, `JournalViewParams`, `buildJournalView`,
   `buildCreditsView`) live in Pixi-free `src/shell/journal-view-model.ts` (Milestone 250 / Track
@@ -2129,7 +2132,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   paths (brightening on approach), soft lavender-taupe lock rings for gated
   paths, and die-cut storybook destination signpost pills
   (`src/ui/exit-markers.{ts,css}`, clamped inside safe viewport insets with
-  deterministic overlap nudging and hidden under all overlays and Photo Mode),
+  deterministic overlap nudging and hidden under all overlays, Photo Mode,
+  New Discovery cards via `:root[data-discovery="open"]`, and Playground rides
+  via `:root[data-playground="open"]`, Milestone 307),
   plus a warm watercolor destination ring while pathing (respecting
   `reducedMotion`); the dev hook exposes `navOverlay(visible?)` to toggle a live
   clearance/pinch heatmap overlay over the area painting.
@@ -5896,6 +5901,16 @@ trunks keep its two exits.
       `anchor: "critter"` fading smoothly over ticks `26..35` (or a calm static
       zero-rotation halo + 4 sparkles for `phaseTicks < 28` under
       `reducedMotion`).
+    - `emitBattleMissVfx` (`MISS_VFX_TINTS`, Milestone 307, re-exported through
+      `src/render/battle-vfx.ts` and `src/render/battle-choreography.ts`) fires
+      strictly when `battle.lastGrade === "miss"` and `battle.phaseTicks < 24`
+      during `"result"` (3 curling lilac-cream `mistWisp` whiff puffs drifting
+      past `anchor: "critter"` across `offsetX -24..+32`, `offsetY -68..-22`) or
+      `"burstResult"` (a sunlit aqua-mint expanding `energyRing` + 3 flanking
+      `sparkle` glints around `anchor: "fae"` at `|offsetX| 28..46`,
+      `offsetY -72..-24`), fading smoothly over ticks `16..23`, emitting zero
+      particles on all non-miss frames, and enforcing `rotation: 0` with
+      tick-invariant placement under `reducedMotion`.
 - The kid's reveal plays `milo_calm`, clears `forest_fizzy` through `on_calm`,
   and leaves Milo calm under the tree. The sticker catalogue has 24 slots,
   including Milo, Cozy Bat, Gem Mole, Starry Owl, and Chef Mateo. The front-view NPC art is no longer

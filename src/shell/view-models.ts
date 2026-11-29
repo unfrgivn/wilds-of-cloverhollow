@@ -12,7 +12,7 @@ import type { StickerPrizeArt } from "./journal-view-model";
 
 export {
   buildBattleHudView, buildDialogueView, extractInkCurrentTags, extractInkExpression,
-  levelUpNoticeMember, resolveDialogueSpeakerSide,
+  levelUpNoticeMember, localizeBattleActorPrompt, resolveDialogueSpeakerSide,
   type BattleHudViewParams, type DialogueViewParams,
 } from "./battle-view-model";
 export {

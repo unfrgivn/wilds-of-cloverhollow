@@ -12284,6 +12284,43 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-307.test.ts` (reference-identical `===` re-exports, zero-cycle purity, and global `<= 800`-line `src/` gate).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-307`, `306`, `305`, `304`, `303`, `302`, `298`, `285`, `188`, `puzzles`, `ship-signoff`), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (max app chunk `< 500 kB`), and `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED).
 
+## Milestone 308: Active-Actor Battle Command Prompts (`"What should Maddie/Sue/Jordan do?"`), PR `#60` Seeded-RNG Miss/Dodge Stage VFX (`emitBattleMissVfx`) & PR `#58` Exit-Markers Overlay Hygiene **Status:** ✅ Completed (2026-11-28)
+- Fixes the `"What should Fae do?"` prompt mismatch during companion battle
+  turns, adds hand-inked watercolor stage VFX for PR `#60`'s player-whiff and
+  enemy-dodge (`lastGrade === "miss"`) outcomes, closes PR `#58`'s
+  `data-discovery` / `data-playground` exit-marker overlay leaks, and restores
+  **381/381 unit files (100% GREEN)** — zero `src/core` changes, zero
+  save-version bumps, zero replay hash drift across all 78 sims, and zero
+  `ui-gallery` visual baseline diffs (99/99).
+- Active-Actor Battle Command Prompt Localization
+  (`src/shell/battle-view-model.ts`, `src/shell/view-models.ts`):
+  - Exported pure `localizeBattleActorPrompt(message, actorName)` (`===`
+    re-exported from `src/shell/view-models.ts`), keeping Fae turns 100%
+    byte-identical while localizing leading `What should Fae` / `How can Fae`
+    prompts to the active fighter (`Maddie`, `Sue`, `Jordan`) during
+    `phase === "command"`.
+- PR `#60` Seeded-RNG Miss & Dodge Stage VFX (`src/render/battle-vfx-statuses.ts`,
+  `src/render/battle-vfx.ts`, `src/render/battle-choreography.ts`):
+  - Exported zero-Pixi `MISS_VFX_TINTS` and `emitBattleMissVfx` emitting 3
+    curling lilac-cream `mistWisp` puffs on player whiff (`phase === "result"`),
+    an expanding sunlit aqua-mint `energyRing` + 3 flanking `sparkle` glints on
+    party dodge (`phase === "burstResult"`), `0` particles on non-miss frames,
+    and static zero-rotation placement under `reducedMotion === true`.
+- PR `#58` Screen Exit-Markers Hygiene & Unit Gate Restoration
+  (`src/ui/exit-markers.css`, `tests/unit/milestone-303.test.ts`):
+  - Added `:root[data-discovery="open"] .exit-markers` and
+    `:root[data-playground="open"] .exit-markers` suppression rules and added
+    non-interactive `exit-markers.css` to `nonButtonCssFiles`.
+- Evidence: `tests/unit/milestone-308.test.ts`,
+  `tests/e2e/milestone-308.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m307-maddie-turn-prompt-1280.jpg` and
+  `m307-battle-miss-vfx-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (381/381 unit files / 2,622 tests, all 78 sims + 9
+  scripts, 24 QA packs, purity, lint), `just build` (`index` `149.03 kB`, max
+  non-vendor `372.39 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 4/4 `milestone-308` +
+  `exit-markers` e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

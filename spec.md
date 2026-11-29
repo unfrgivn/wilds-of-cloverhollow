@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 321)
+Last updated: 2026-11-28 (Milestone 322)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -212,11 +212,25 @@ ios/            Capacitor iOS project (from Milestone 4).
   temp-actor, tick-prep, and sprite-id helpers extracted into zero-cycle
   `src/core/cutscene-actors.ts` in Milestone 269 / Track E19AI, re-exported identically
   through `src/core/cutscene.ts` so `src/core/cutscene.ts` stays `< 600` lines and
-  every non-`types.ts` `.ts` file across `src/` stays `<= 900` lines), and `src/core/sim-state.ts` for pure initial state
+  every non-`types.ts` `.ts` file across `src/` stays `<= 900` lines), `src/core/sim-state.ts` for pure initial state
   creation, interaction targeting, solid-area assembly, NPC facing, level-up
-  events, and `stableHash`, extracted in Milestone 249 / Track E19AA to keep
-  `src/core/sim.ts` `< 800` lines), all re-exported through `src/core/sim.ts`
-  and `src/core/index.ts` (Milestones 91, 96, 125, 186 & 247).
+  events, and `stableHash`, extracted in Milestone 249 / Track E19AA,
+  pure zero-cycle `src/core/sim-dialogue.ts` (`< 360` lines, extracted in
+  Milestone 322 / Track E19BL for `FLUTE_KNOT`, `dialogueState`, `runSilentKnot`,
+  `afterArrival`, `respawnAtSafeSpot`, `openTalk`, `startDialogue`,
+  `openTalkForCutscene`, `closeDialogue`, and `dialogueStep`, re-exported
+  identically through `src/core/sim.ts` to keep `src/core/sim.ts` `< 480` lines),
+  and pure zero-cycle `src/core/playground-types.ts` (`< 180` lines, extracted
+  in Milestone 322 / Track E19BL for declarative playground types, tuning
+  constants, `SANDBOX_TREASURES`, `isInteractivePlaygroundKind`, and
+  `playgroundPromptLabel`, re-exported identically via `src/core/playground.ts`
+  to keep `src/core/playground.ts` `< 620` lines), alongside modular
+  `src/shell/chrome-mount.ts` (`< 110` lines, mounting persistent UI overlay
+  singletons, touch tool buttons, and battle/dialogue chrome rendering so
+  `src/main.ts` stays `<= 695` lines and every single non-`types.ts` `.ts` file
+  across all of `src/` enforces a global `<= 700`-line ceiling), all re-exported
+  through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125,
+  186, 247 & 321).
 - **Deterministic Cutscene & Stage Choreography Engine** (`src/core/cutscene.ts`,
   `src/content/cutscene-parsers.ts`, `content/cutscenes/*.json`,
   `src/render/cutscene-render.ts` with Pixi-free pure cutscene geometry/burst/emote
@@ -4475,7 +4489,11 @@ trunks keep its two exits.
   announcing `"Keepsake postcard saved!"` in `.photo-toast`. While Credits is open,
   pressing unmodified `F` (`+1`, or `Shift+F` `-1`), `[` (`-1`), or `]` (`+1`)
   cycles all 4 Storybook Postcard Stationery Frames live via `stepPostcardFrame`
-  before saving (`src/ui/credits.ts`, Milestone 304 / Track E19BB).
+  before saving (`src/ui/credits.ts`, Milestone 304 / Track E19BB), and pressing
+  Steam Deck / Gamepad `LB` (`-1`) or `RB` (`+1`) while `state.finale === "credits"`
+  (and no title/QA overlay is open) likewise cycles all 4 Stationery Frames live
+  via `stepPostcardFrame(bumperStep)` with choice-move foley and shell
+  invalidation (`src/shell/input-shortcuts.ts`, Milestone 322 / Track E19BL).
 - The shell steps the core on every credits tick, and the core holds the
   world still (only the tick, the previous input, and the resting pose
   change), so the ticks and their input stay a replay's.

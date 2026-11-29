@@ -16,7 +16,7 @@ export const chunkGroups: ChunkGroup[] = [
     name: "audio-scores",
     test: new RegExp(
       "/src/platform/(" +
-        "scores(-[a-z0-9]+)?|stingers|footstep-foley|" +
+        "scores(-[a-z0-9]+)?|score-liner-notes|stingers|footstep-foley|" +
         "audio-(recipes|cue-recipes|effects|playback|settings)|" +
         "voice(s|-catalog)|music-(synth|mix)|(weather-)?ambience(-accents)?|" +
         "home-record-prefs|jukebox-favorites|postcard-album|minigame-ledger" +

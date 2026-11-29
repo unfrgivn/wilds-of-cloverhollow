@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 330)
+Last updated: 2026-11-28 (Milestone 331)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -76,7 +76,7 @@ reference material only.
 - Tooling: Vite 8 / Rolldown (dev server and production/harness builds with
   `build.rolldownOptions.output.codeSplitting` into `vendor-pixi`, `vendor-ink`,
   `area-content`, `critter-content` (`content/critters/*` & `content/fixtures/*`,
-  priority 19), `audio-scores` (`scores*.ts`, `stingers.ts`, `footstep-foley.ts`,
+  priority 19), `audio-scores` (`scores*.ts`, `score-liner-notes.ts`, `stingers.ts`, `footstep-foley.ts`,
   `audio-recipes.ts`, `audio-cue-recipes.ts`, `audio-effects.ts`,
   `audio-playback.ts`, `audio-settings.ts`, `voices.ts`, `voice-catalog.ts`,
   `music-synth.ts`, `music-mix.ts`, `ambience.ts`, `weather-ambience.ts`,
@@ -7381,12 +7381,14 @@ trunks keep its two exits.
   locked cards keep only the muted dashed heart SVG (returning `[]` for locked
   `sanctuary-encore` with zero Milo portrait or text pre-reveal per §1.2).
 - **Interactive 40-Track Soundtrack Album & Direct Music Box Player**
-  (Milestones 213, 225, 228, 230, 242, 258, 293 & 295 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
-  (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox-card.ts` + `src/ui/journal-jukebox-stingers.{ts,css}` + `src/ui/journal-jukebox.css`, composed into
+  (Milestones 213, 225, 228, 230, 242, 258, 293, 295 & 330 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
+  (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox-card.ts` + `src/ui/journal-jukebox-liner.css` + `src/ui/journal-jukebox-stingers.{ts,css}` + `src/ui/journal-jukebox.css`, composed into
   `createJournalFieldOverlays` in `src/ui/journal-field-note.ts` and wired to
   `onSelectJukeboxTrack` / `onResetJukebox` through `src/ui/journal-options.ts`,
   `src/ui/journal.ts`, and `src/shell/shell-bindings.ts`, backed by pure
-  `JUKEBOX_ALBUM` & `trackAlbumEntry` in `src/core/music.ts`, the resilient
+  `JUKEBOX_ALBUM` & `trackAlbumEntry` in `src/core/music.ts`, real derived tempo & chamber voice
+  liner notes (`ScoreLinerNote`, `scoreLinerNote`, `stepAlbumPlaylist`) in
+  `src/platform/score-liner-notes.ts`, the resilient
   `localStorage` Favorites controller in `src/platform/jukebox-favorites.ts`
   under `cloverhollow-favorite-tracks`, and the §1.2 spoiler-free `STINGER_ALBUM`
   liner notes & live `registerStingerAudition` / `auditionStinger` Web Audio
@@ -7394,7 +7396,10 @@ trunks keep its two exits.
   `audio-scores`) launched from the
   lilac-cream `.journal-album-btn` (`"♫ OST · 40"`) pill in the `FIELD TREASURES`
   modal header (leaving all 99 `ui-gallery` and 12 `soundtrack.spec` baselines
-  pixel-identical). Renders a hand-inked `#47321f` inline SVG music-box emblem
+  pixel-identical). Renders smiling Fae's `32 px` (`24 px` compact phone)
+  circular watercolor curator medallion (`.journal-jukebox-curator`,
+  `createPortraitMedallion("fae", "happy")`, `preloadPortraitMedallions()` on
+  open, Milestone 330) left of the hand-inked `#47321f` inline SVG music-box emblem
   (zero `<text>` nodes), `"SOUNDTRACK ALBUM"` heading, live `aria-live="polite"`
   `aria-atomic="true"` count/now-playing pill (`.journal-jukebox-count.journal-jukebox-now`: `"40 Themes"`
   / golden `"♪ Playing: <Title>"` paired with 3 warm-gold animated storybook
@@ -7406,7 +7411,11 @@ trunks keep its two exits.
   filter pills (`All · 40`, dynamic `♥ Favorites` / `♥ Favorites · N` showing a
   cozy dashed parchment empty-state card `.journal-jukebox-empty` when empty,
   `Town`, `Homes & Shops`, `Wilds`, `Festive`, `Story & Battle`, and
-  `✦ Stingers · 5` with `aria-pressed`) paired with three tactile `>= 44 px`-on-touch action pills —
+  `✦ Stingers · 5` with `aria-pressed`) paired with tactile `>= 44 px`-on-touch action controls —
+  **`.journal-jukebox-transport`** (`‹` / `›`, `aria-label="Previous soundtrack track"` /
+  `"Next soundtrack track"`, stepping cleanly via `stepAlbumPlaylist` through the
+  visible OST category or `♥ Favorites` playlist by click or unmodified `,` / `.`
+  shortcuts and disabled when the visible OST pool is empty, Milestone 330),
   **`.journal-jukebox-fav-btn`** (`"♡ Favorite"` / rose-blush `aria-pressed="true"`
   `"♥ Favorited"`, toggling the active track in `cloverhollow-favorite-tracks`
   via click or unmodified `F` shortcut with cozy toggle foley and showing a warm-rose
@@ -7423,14 +7432,17 @@ trunks keep its two exits.
   Treasures header launchers (`.journal-ribbons-btn`, `.journal-weather-btn`,
   `.journal-hearts-btn`, `.journal-encore-btn`, `.journal-album-btn`,
   `.journal-postcards-btn`) as well as `.journal-album-filter`,
+  `.journal-jukebox-transport` (`min-width: 44px; min-height: 44px`),
   `.journal-jukebox-fav-btn`, and
   `.journal-album-reset` even in `@media (max-height: 500px)` phone landscape
-  (`874×402`) while leaving non-touch desktop layouts unchanged (Milestones 241 &
-  293 / Track E19X), and a scrollable 2-column grid of
+  (`874×402`) while leaving non-touch desktop layouts unchanged (Milestones 241,
+  293 & 330 / Track E19X), and a scrollable 2-column grid of
   `>= 44 px` die-cut track cards (`role="list"` on `.journal-album-grid` and
   `role="listitem"` on `.journal-album-track`) across both `1280x720` and `874x402` viewports
   showing track number `01`–`40`, colored accent border, bold title, region tag,
-  1-line mood note, warm-rose `♥` badge on favorited tracks, and golden
+  1-line mood note, real derived chamber liner note (`.journal-album-track-liner`:
+  `<bpm> BPM · <Voice> · ...` from `scoreLinerNote` matching the Stingers deck
+  voice labels 1-to-1, Milestone 330), warm-rose `♥` badge on favorited tracks, and golden
   `"♪ Playing"` badge with live 3-bar equalizer `.journal-jukebox-eq` on the active
   track. Clicking any track plays it live unducked through the real Web Audio Music Box
   synthesizer with subtle toggle foley, switching category filters plays
@@ -7442,12 +7454,13 @@ trunks keep its two exits.
   full 2D arrow/`PageUp`/`PageDown`/`Home`/`End`
   keyboard navigation with `scrollIntoView({ block: "nearest" })` (toolbar
   navigation filters strictly to enabled visible buttons so `ArrowRight` /
-  `ArrowLeft` / `Home` / `End` never drop focus onto a disabled `Favorite` or
-  `Home Record` button, pressing `F` toggles Favorite on the active track, and
+  `ArrowLeft` / `Home` / `End` never drop focus onto a disabled transport, `Favorite`, or
+  `Home Record` button, pressing `,` / `.` steps Prev/Next through the active
+  visible playlist, pressing `F` toggles Favorite on the active track, and
   pressing `S` while the album is open triggers instant Favorite/category-aware
   `↻ Shuffle` live without closing the album or moving Fae, and unmodified
-  `[`/`]` (`BracketLeft`/`BracketRight`) wraps through the 7 category filter
-  pills with filter foley and focus sync, Milestones 230, 293 & 296 /
+  `[`/`]` (`BracketLeft`/`BracketRight`) wraps through the 8 category filter
+  pills with filter foley and focus sync, Milestones 230, 293, 296 & 330 /
   Tracks E19R & E19AV), Reduced Motion
   and Safari/iOS tap-selection parity, and backdrop/`×`/`Escape`/`X`/`B` dismiss
   restoring Field Treasures and focus directly to `.journal-album-btn`.

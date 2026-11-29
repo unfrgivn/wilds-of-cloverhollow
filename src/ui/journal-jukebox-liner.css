@@ -1,0 +1,86 @@
+.journal-album-track-liner {
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: 1.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #745538;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.18;
+}
+
+.journal-album-track.is-playing .journal-album-track-liner {
+  color: #5b4027;
+}
+
+.journal-jukebox-transport {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f4e6cf 100%);
+  box-shadow: inset 0 0 0 1.5px #fffdf7, 0 1.5px 0 #47321f28;
+  color: var(--sticker-ink);
+  font: 900 17px/1 var(--sticker-font);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.journal-jukebox-transport:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.journal-jukebox-transport:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-jukebox-transport:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fffef9 0%, #f8dd9c 100%);
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-jukebox-transport { transition: none; }
+  .journal-jukebox-transport:hover { transform: none; }
+}
+
+:root[data-reduced-motion="on"] .journal-jukebox-transport { transition: none; }
+:root[data-reduced-motion="on"] .journal-jukebox-transport:hover { transform: none; }
+
+@media (max-height: 500px) {
+  .portrait-medallion.journal-jukebox-curator { width: 24px; height: 24px; }
+  .journal-jukebox-transport {
+    min-width: 26px;
+    min-height: 26px;
+    padding: 0 6px;
+    font-size: 15px;
+  }
+  .journal-album-track-liner {
+    padding-bottom: 1px;
+    font-size: 8.6px;
+    line-height: 1.15;
+  }
+}
+
+:root[data-touch="on"] .journal-jukebox-transport {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 19px;
+}

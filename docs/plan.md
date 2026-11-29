@@ -12702,6 +12702,40 @@ every remaining dimension to ship-ready storybook craft:
   - **Verification:** `tests/unit/milestone-330.test.ts` (unit coverage for `battlePartyHealthAlert`, `===` zero-cycle re-exports, and global `<= 600`-line `src/core/` & non-`main.ts` `src/` gate) and `tests/e2e/milestone-330.spec.ts` (`@smoke` Chromium & WebKit real-key live VoiceOver trouble/resting/revival alert verification); synced `qa-console-export-chromium-darwin.png` for PR `#66`'s refreshed `jordan.json` save payload (`vision`-verified, 18/18 `qa.spec.ts` green).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-330`, `329`, `327`, `326`, `322`, `317`, `303`, `298`, `285`, `battle-party-hud`, `qa`, `ship-signoff`), `bun run sim` (all 78 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (max app chunk `render-engine` `380.17 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), 9/9 Chromium & WebKit (`milestone-330`, `vitals`), 18/18 Chromium (`qa`), and 6/6 Chromium (`battle-depth`, `sue`, `0` snapshot diffs).
 
+## Milestone 331: 40-Track Soundtrack Album Real Tempo (`BPM`) & Chamber Ensemble Liner Notes, Prev/Next Playlist Transport (`‹`/`›`) & Fae Curator Medallion **Status:** ✅ Completed (2026-11-28)
+- Turns Fae's 40-Track Interactive Soundtrack Album into a collector's vinyl
+  booklet by deriving every theme's real `bpm`, `bars`, and chamber voice
+  ensemble directly from `src/platform/scores.ts`, adding tactile `‹` / `›`
+  Prev/Next playlist transport controls (`,` / `.` shortcuts, stepping cleanly
+  through any active filter or `♥ Favorites` playlist), and mounting Fae's
+  smiling watercolor medallion in the header — zero `src/core`, `src/render`,
+  `src/main.ts`, `src/shell`, `src/ui/journal-jukebox.css`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 78 sims,
+  and zero visual baseline diffs across all 99 `ui-gallery` baselines.
+- Derived liner notes & playlist stepper (`src/platform/score-liner-notes.ts`,
+  63 lines; routed into `audio-scores` in `vite.config.ts`):
+  - Exported cached `scoreLinerNote(track)` (`<bpm> BPM · <Voices>`) and pure
+    `stepAlbumPlaylist(tracks, current, delta)` with zero circular chunks.
+- Soundtrack Album UI (`src/ui/journal-jukebox.ts` `345 < 360`,
+  `src/ui/journal-jukebox-card.ts` `188`, `src/ui/journal-jukebox-liner.css`
+  `86`):
+  - Rendered `.journal-album-track-liner` on all 40 OST cards, mounted smiling
+    Fae `.journal-jukebox-curator` (`32 px` / `24 px` phone, keeping SVG count
+    unchanged at `1`), added `‹` / `›` `.journal-jukebox-transport` buttons
+    (`,` / `.` shortcuts, `>= 44×44 px` touch parity, auto-disabled on empty
+    pools), 100% `@media (hover: hover)` zero-sticky-hover, `#6b9e56`
+    `:focus-visible`, Reduced Motion & iOS hygiene (`journal-jukebox.css`
+    untouched at `454 < 480`).
+- Evidence: `tests/unit/milestone-331.test.ts`,
+  `tests/e2e/milestone-331.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m330-jukebox-liner-notes-1280.jpg` and
+  `m330-jukebox-liner-notes-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**404/404 unit files / 2,721 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `152.27 kB`, max
+  non-vendor `380.17 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `55` CSS files guarded), 16/16
+  Chromium & WebKit album e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

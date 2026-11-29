@@ -1,22 +1,21 @@
 import { element, setAttribute } from "./dom";
+import {
+  STORY_OBJECTIVE_PREFIX, createMapStoryBeacon, formatMapStoryObjectiveLine,
+  resolveMapStoryObjectiveLand, type MapStoryObjective,
+} from "./journal-map-objective";
 import type {
-  AtlasFilter,
-  AtlasPinSummary,
-  BusRoute,
-  LandProgress,
-  StorySoFar,
+  AtlasFilter, AtlasPinSummary, BusRoute, LandProgress, StorySoFar,
 } from "../core/journal";
 import type { TreasuresSummary } from "../core/treasures";
 
+export {
+  STORY_OBJECTIVE_PREFIX, createMapStoryBeacon, resolveMapStoryObjectiveLand,
+  type MapStoryObjective,
+};
+
 export const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
-export type JournalMapLand = {
-  id: string;
-  name: string;
-  busStop: boolean;
-  x: number;
-  y: number;
-};
+export type JournalMapLand = { id: string; name: string; busStop: boolean; x: number; y: number };
 
 export type JournalMapView = {
   lands: readonly JournalMapLand[];
@@ -25,6 +24,7 @@ export type JournalMapView = {
   landGuides?: Readonly<Record<string, string>>;
   busRoutes: readonly BusRoute[];
   storySoFar?: StorySoFar;
+  storyObjective?: MapStoryObjective | null;
   atlasPins?: readonly AtlasPinSummary[];
   stickersOwned: number;
   stickersTotal: number;
@@ -41,19 +41,9 @@ export type JournalMapCollectionCounts = {
   keepsakesTotal: number;
 };
 
-export type ObjectiveKind = "boss" | "gem" | "bus" | "garden" | "complete" | "sticker";
-
-export type InspectorObjective = {
-  kind: ObjectiveKind;
-  text: string;
-};
-
-export type FilterButtonSpec = {
-  id: AtlasFilter;
-  label: string;
-  hasCount: boolean;
-  title: string;
-};
+export type ObjectiveKind = "story" | "boss" | "gem" | "bus" | "garden" | "complete" | "sticker";
+export type InspectorObjective = { kind: ObjectiveKind; text: string };
+export type FilterButtonSpec = { id: AtlasFilter; label: string; hasCount: boolean; title: string };
 
 export const ATLAS_FILTER_SPECS: readonly FilterButtonSpec[] = [
   { id: "all", label: "All", hasCount: false, title: "All Valley Lands" },
@@ -155,40 +145,51 @@ export function resolveAtlasPins(view: JournalMapView): Map<string, AtlasPinSumm
   const pins = new Map<string, AtlasPinSummary>();
   if (view.atlasPins !== undefined && view.atlasPins.length > 0) {
     for (const pin of view.atlasPins) pins.set(pin.landId, pin);
-    return pins;
+  } else {
+    const openBusLands = new Set<string>(["cloverhollow"]);
+    for (const route of view.busRoutes) {
+      if (!route.open) continue;
+      openBusLands.add(route.from);
+      openBusLands.add(route.to);
+    }
+    for (const land of view.lands) {
+      const revealed = land.name !== "???";
+      const stickers = view.landProgress[land.id] ?? { owned: 0, total: 0 };
+      const busStop = !land.busStop ? "none" : openBusLands.has(land.id) ? "unlocked" : "on-foot";
+      const stickersComplete = revealed && stickers.total > 0 && stickers.owned >= stickers.total;
+      const objectives: string[] = [];
+      if (revealed) {
+        if (busStop === "unlocked") objectives.push("Bus stop unlocked");
+        else if (busStop === "on-foot") objectives.push("Bus stop (visit on foot)");
+        if (stickersComplete) objectives.push("All stickers found ✓");
+        else if (stickers.total > 0) {
+          const left = stickers.total - stickers.owned;
+          objectives.push(`${left} sticker${left === 1 ? "" : "s"} to find`);
+        }
+      }
+      pins.set(land.id, {
+        landId: land.id, name: land.name, revealed, isCurrent: view.currentLand === land.id,
+        stickers, gemsFound: 0, gemsTotal: 0, gemsRemaining: 0, activeBosses: [],
+        hasUncalmedBoss: false, busStop, gardenNote: null, gardenReady: false,
+        stickersComplete, landComplete: false, objectives,
+      });
+    }
   }
-  const openBusLands = new Set<string>(["cloverhollow"]);
-  for (const route of view.busRoutes) {
-    if (!route.open) continue;
-    openBusLands.add(route.from);
-    openBusLands.add(route.to);
-  }
-  for (const land of view.lands) {
-    const revealed = land.name !== "???";
-    const stickers = view.landProgress[land.id] ?? { owned: 0, total: 0 };
-    const busStop = !land.busStop ? "none" : openBusLands.has(land.id) ? "unlocked" : "on-foot";
-    const stickersComplete = revealed && stickers.total > 0 && stickers.owned >= stickers.total;
-    const objectives: string[] = [];
-    if (revealed) {
-      if (busStop === "unlocked") objectives.push("Bus stop unlocked");
-      else if (busStop === "on-foot") objectives.push("Bus stop (visit on foot)");
-      if (stickersComplete) objectives.push("All stickers found ✓");
-      else if (stickers.total > 0) {
-        const left = stickers.total - stickers.owned;
-        objectives.push(`${left} sticker${left === 1 ? "" : "s"} to find`);
+  const storyTarget = resolveMapStoryObjectiveLand(view);
+  if (storyTarget !== null) {
+    const pin = pins.get(storyTarget.land.id);
+    if (pin !== undefined && pin.revealed) {
+      const line = formatMapStoryObjectiveLine(storyTarget.objective);
+      if (!pin.objectives.includes(line)) {
+        pins.set(storyTarget.land.id, { ...pin, objectives: [line, ...pin.objectives] });
       }
     }
-    pins.set(land.id, {
-      landId: land.id, name: land.name, revealed, isCurrent: view.currentLand === land.id,
-      stickers, gemsFound: 0, gemsTotal: 0, gemsRemaining: 0, activeBosses: [],
-      hasUncalmedBoss: false, busStop, gardenNote: null, gardenReady: false,
-      stickersComplete, landComplete: false, objectives,
-    });
   }
   return pins;
 }
 
 export function classifyObjective(text: string, pin: AtlasPinSummary): ObjectiveKind {
+  if (text.startsWith(STORY_OBJECTIVE_PREFIX)) return "story";
   if (text.endsWith(" waiting")) return "boss";
   if (text.includes("Star Gem")) return "gem";
   if (text.startsWith("Bus stop")) return "bus";

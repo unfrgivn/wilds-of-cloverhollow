@@ -204,6 +204,25 @@ export function buildJournalView(
   const isStorySet = (variable: string): boolean =>
     world.storyVariable(state.ink, variable) === true;
   const currentLand = world.areas[state.area]?.land ?? null;
+  const chronicle = open ? evaluateStoryChronicleWithHint(world, state) : undefined;
+  const storyHint = chronicle?.storyHint;
+  const storyTargetLand =
+    storyHint !== undefined && !storyHint.complete
+      ? world.areas[storyHint.targetArea]?.land
+      : undefined;
+  const storyObjective =
+    open &&
+    params.wayfinderEnabled !== false &&
+    storyHint !== undefined &&
+    !storyHint.complete &&
+    storyTargetLand !== undefined
+      ? {
+          landId: storyTargetLand,
+          chapter: storyHint.chapter,
+          whereNext: storyHint.whereNext,
+          whatToDo: storyHint.whatToDo,
+        }
+      : null;
   return {
     visible: open,
     notes: open ? params.notes : [],
@@ -269,6 +288,7 @@ export function buildJournalView(
       : {},
     busRoutes: open ? mapBusRoutes(world.lands, isStorySet) : [],
     storySoFar: open ? storySoFar(world, state) : undefined,
+    storyObjective,
     atlasPins: open ? landAtlasSummaries(world, state) : [],
     stickersOwned: state.stickers.length,
     stickersTotal: world.stickers.catalogue.length,
@@ -296,7 +316,7 @@ export function buildJournalView(
     reducedMotion: params.reducedMotion,
     treasures: open ? treasuresSummary(world, state) : undefined,
     castDirectory: open ? evaluateCastDirectory(world, state) : undefined,
-    chronicle: open ? evaluateStoryChronicleWithHint(world, state) : undefined,
+    chronicle,
     skillBook: open ? evaluatePartySkillBook(world, state) : undefined,
     heartToHearts: open ? heartToHeartSummary(world, state) : undefined,
     encoreSummary: open ? encoreJournalSummary(world, state) : undefined,

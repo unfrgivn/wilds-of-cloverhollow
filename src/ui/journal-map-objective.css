@@ -1,0 +1,87 @@
+/* Guiding Butterfly Valley Map Story Objective Beacon & Atlas Next-Step Callout */
+
+.journal-map-story-beacon {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 1.8px solid #47321f;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff9d6 0%, #ffe98a 72%, #f5cb5c 100%);
+  box-shadow: 0 0 0 2px #fffdf7, 0 2px 4px #47321f55;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  --beacon-dx: 0px;
+  --beacon-dy: -24px;
+  transform: translate(calc(-50% + var(--beacon-dx)), calc(-50% + var(--beacon-dy)));
+  animation: map-story-beacon-float 2.1s ease-in-out infinite;
+}
+
+.journal-map-story-beacon[hidden] { display: none; }
+.journal-map-story-beacon svg { display: block; width: 16px; height: 16px; }
+.journal-map-story-beacon.is-same-land { --beacon-dx: 31px; --beacon-dy: -31px; }
+.journal-map-story-beacon[data-story-land="pass"]:not(.is-same-land) { --beacon-dy: -28px; }
+.journal-map-story-beacon:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.journal-atlas-objectives .journal-atlas-objective.is-story-objective {
+  padding: 2.5px 6px;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffe98a 100%);
+  border: 1px solid #c9942a;
+  color: #47321f;
+  box-shadow: inset 0 1px 0 #fffdf7;
+  overflow-wrap: anywhere;
+}
+
+.journal-atlas-objectives .journal-atlas-objective.is-story-objective::before {
+  content: none;
+}
+
+@keyframes map-story-beacon-float {
+  0%,
+  100% {
+    transform: translate(calc(-50% + var(--beacon-dx)), calc(-50% + var(--beacon-dy)));
+  }
+  50% {
+    transform: translate(calc(-50% + var(--beacon-dx)), calc(-50% + var(--beacon-dy) - 3px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-map-story-beacon {
+    animation: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .journal-map-story-beacon {
+  animation: none;
+}
+
+@media (max-height: 500px) {
+  .journal-map-story-beacon {
+    width: 19px;
+    height: 19px;
+    border-width: 1.5px;
+    box-shadow: 0 0 0 1.5px #fffdf7, 0 1px 3px #47321f55;
+    --beacon-dy: -19px;
+  }
+  .journal-map-story-beacon svg {
+    width: 13px;
+    height: 13px;
+  }
+  .journal-map-story-beacon.is-same-land {
+    --beacon-dx: 26px;
+    --beacon-dy: -21px;
+  }
+  .journal-map-story-beacon[data-story-land="pass"]:not(.is-same-land) {
+    --beacon-dy: -22px;
+  }
+  .journal-atlas-objectives .journal-atlas-objective.is-story-objective {
+    padding: 2px 5px;
+  }
+}

@@ -195,12 +195,10 @@ export function createJournalWorldAtlas(
 
     const complete = summary.totalCount > 0 && summary.revealedCount >= summary.totalCount;
     countPill.classList.toggle("is-complete", complete);
-    setText(
-      countPill,
-      complete
-        ? `★ ${summary.totalCount}/${summary.totalCount} EXPLORED!`
-        : `${summary.revealedCount}/${summary.totalCount} Areas`,
-    );
+    const pillText = complete
+      ? `★ ${summary.totalCount}/${summary.totalCount} EXPLORED!`
+      : `${summary.revealedCount}/${summary.totalCount} Areas`;
+    setText(countPill, pillText);
 
     filterBtns.clear();
     const makeFilter = (
@@ -246,11 +244,9 @@ export function createJournalWorldAtlas(
     }
     const complete = summary.revealedCount >= summary.totalCount;
     treasuresBtn.hidden = false; treasuresBtn.classList.toggle("is-complete", complete);
-    setText(
-      treasuresBtn,
-      summary.revealedCount > 0
-        ? `🧭 Atlas · ${summary.revealedCount}/${summary.totalCount}` : "🧭 Atlas",
-    );
+    const btnText = summary.revealedCount > 0
+      ? `🧭 Atlas · ${summary.revealedCount}/${summary.totalCount}` : "🧭 Atlas";
+    setText(treasuresBtn, btnText);
     setAttribute(
       treasuresBtn, "aria-label",
       `Open World Explorer Atlas, ${summary.revealedCount} of ${summary.totalCount} areas charted`,
@@ -286,6 +282,7 @@ export function createJournalWorldAtlas(
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key } = event;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
     const active = document.activeElement;
     if ((key === "Enter" || key === " ") && active instanceof HTMLButtonElement &&
@@ -295,12 +292,20 @@ export function createJournalWorldAtlas(
       stop(); selectFilter(stepWorldAtlasFilter(activeFilter, latestSummary.lands, bDelta), true);
       return true;
     }
+    if (noMod && (key === "h" || key === "H") && latestSummary !== undefined) {
+      const here = latestSummary.entries.find((e) => e.isCurrent);
+      if (here !== undefined) {
+        stop(); selectFilter(here.landId, true);
+        const cur = grid.querySelector<HTMLElement>(".journal-world-atlas-item.is-current");
+        cur?.scrollIntoView?.({ block: "nearest" }); return true;
+      }
+    }
     if (latestSummary !== undefined) {
       const order = worldAtlasFilterOrder(latestSummary.lands);
       const targetFilter = order[modalDigitIndex(event, order.length)];
       if (targetFilter !== undefined) { stop(); selectFilter(targetFilter, true); return true; }
     }
-    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(key)) {
+    if (noMod && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(key)) {
       stop(); applyModalScrollKey([grid, card], key); options?.onStep?.();
     }
     return true;

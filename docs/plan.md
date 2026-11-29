@@ -15322,5 +15322,36 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-434.test.ts` and `tests/e2e/milestone-434.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-434`, `433`, `432`, `429`, `426`, `423`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `80` CSS files guarded), and Chromium & WebKit e2e (`milestone-434`, `433`, `426`, `423`, `390`, `plaza`, `title`, `0` snapshot diffs).
 
+## Milestone 435: Battle Lucky Dodge, Counter-Bell Riposte & Treat-Saver Stage Watercolor VFX (`src/render/battle-vfx-defense.ts`) & Die-Cut Charm-Pin Trigger Popups (`COUNTER BELL! ♪`, `BUBBLE BLOCK! ○`, `TREAT SAVED! ★`) **Status:** ✅ Completed (2026-11-29)
+- Makes every clutch Lucky Dodge, Counter-Bell Riposte (`+10 Calm`), Bubble
+  Shield Block, and Treat Saver lucky proc feel unmistakably electric with
+  bespoke zero-Pixi watercolor battle stage particles AND crisp Paper-Mario
+  die-cut popups — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/shell/`, `src/ui/battle.css`, `src/ui/journal*`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and 99/99 `ui-gallery` green.
+- Pure Zero-Pixi Defense & Pin-Proc VFX (`src/render/battle-vfx-defense.ts`
+  `154 < 155`, `src/render/battle-choreography.ts` `305 <= 430`):
+  - Exported `DEFENSE_VFX_TINTS`, `classifyDefenseVfx`, and
+    `emitBattleDefenseVfx` (`phaseTicks` in `[0, 28)`, smooth 8-tick tail fade,
+    `0` particles on normal turns, strict `rotation: 0` static Reduced-Motion
+    parity) emitting mint-aqua `"lucky-dodge"` halos on `fae`, dual golden
+    `"counter-bell"` chime rings on `critter`, and pastel-heart + gold-mint
+    `"treat-saver"` bursts on `fae`.
+- Die-Cut Charm-Pin Trigger Popups (`src/ui/battle-popups.ts` `305 <= 430`):
+  - Extended `classifyBattlePopup` with `COUNTER BELL! ♪` (`fav`, `critter`),
+    `BUBBLE BLOCK! ○` (`assist`, `fae` on `"bubbled"` consumption), and
+    `TREAT SAVED! ★` (`steady`, `fae`), keeping all existing popups intact.
+- Evidence: `tests/unit/milestone-435.test.ts`,
+  `tests/e2e/milestone-435.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m434-counter-bell-vfx-1280.jpg` and
+  `m434-treat-saver-vfx-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**513/513 unit files / 3,106 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `166.47 kB`, max
+  non-vendor `409.60 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 15/15 Chromium & WebKit Battle
+  e2e, and 105/105 Chromium `battle-scene` + `ui-gallery` + `e6`/`425`/`430`
+  tests.
+
 
 

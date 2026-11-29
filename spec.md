@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 402 + Phase D Complete: World Explorer Atlas Area Spotlight L Live OST Preview Shortcut & Repeat Guard + Zero-Cycle puzzles-render-props/scores-voices <=455-Line src/render/ Gate, 400+ Milestone Full-Repo Ship-Readiness Certification, Ask Maddie Wayfinder Bubble Backspace Dismiss Parity & maddie-hint-icons/battle-formations-rules <=455-Line UI Gate, World Explorer Atlas Interactive Area Field Spotlight Cards & Live OST Preview, 100% Universal Journal OS-Chord Passthrough & Global <=460-Line src/ Gate Across All 477+ Modules, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 403 + Phase D Complete: Valley Chronicle Multi-Step ROUTE Breadcrumb Trail & 37-Puzzle Tool/Status Filter Bar, World Explorer Atlas Area Spotlight L Live OST Preview & <=455-Line Render Gate, 400+ Milestone Ship Certification & <=455-Line UI Gate, World Explorer Atlas Interactive Area Field Spotlight Cards, 100% Universal Journal OS-Chord Passthrough & Global <=460-Line src/ Gate, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8469,7 +8469,14 @@ trunks keep its two exits.
   `createPortraitMedallionStack`, status pills `✓ Complete` / `In Progress` /
   `Upcoming`, `role="progressbar"` milestone bars, and live 4-beat `✓` / `○`
   checklists), a scrollable 2-column **Valley Spatial Puzzles** ledger grid
-  (`role="list"`, `aria-label="Valley spatial puzzles"`, Milestone 343:
+  (`role="list"`, `aria-label="Valley spatial puzzles"`, Milestone 343;
+  Milestone 401 adds a wrapped 6-pill `.journal-puzzle-filters` status & tool
+  filter bar (`role="group"`, `aria-label="Filter spatial puzzles"`,
+  `aria-pressed` pills `All · 37`, `Unsolved · M`, `Solved · N`,
+  `Prism / UV · 16`, `Lasso · 11`, `Flute · 12`, `>= 44 px` touch height under
+  `:root[data-touch="on"]` declared after compact media queries, warm dashed
+  `.journal-puzzle-empty` empty state, `ArrowLeft`/`ArrowRight`/`Home`/`End`
+  focus stepping, and clean reset to `"all"` on open/clear/tab switch):
   `.journal-puzzle-card.is-solved` warm cream-mint solid cards &
   `.journal-puzzle-card.is-unsolved` dashed parchment cards with biome left
   accent stripes, `✓ Solved` / `○ Unsolved` pills, area badges, derived tool &
@@ -8483,7 +8490,8 @@ trunks keep its two exits.
   M133 paper foley, Reduced Motion & Safari/iOS tap hygiene, and
   `Escape`/`X`/`B`/backdrop/`×` dismiss restoring Field Treasures and focus
   directly to `.journal-chronicle-btn`.
-  - **Pinned "Current Chapter" Main Story Guidance Banner** (Milestone 306):
+  - **Pinned "Current Chapter" Main Story Guidance Banner** (Milestone 306;
+    updated Milestone 401):
     `evaluateStoryChronicleWithHint` (`src/core/story-chronicle.ts`, keeping
     `evaluateStoryChronicle` 100% backwards-compatible for minimal callers)
     attaches live structured `storyHint` (`resolveStoryHint` from
@@ -8491,9 +8499,10 @@ trunks keep its two exits.
     (`src/shell/journal-view-model.ts`) whenever Fae's Journal is open.
     Rendered by `createChronicleStoryBanner` (`src/ui/journal-chronicle-story.ts`,
     mounted inside `src/ui/journal-chronicle.ts` between the modal header and
-    the 4 category tabs as `<section class="journal-chronicle-story"
+    the 5 category tabs as `<section class="journal-chronicle-story"
     aria-label="Current main story step">`, hidden cleanly when
-    `summary.storyHint === undefined`): pairs a left-hand smiling **Maddie**
+    `summary.storyHint === undefined` and on compact `<= 500 px` phone Puzzles
+    view): pairs a left-hand smiling **Maddie**
     circular watercolor bust medallion (`createPortraitMedallion("maddie",
     "happy", { size: 34, className: "journal-chronicle-maddie" })`, `26 px` on
     compact phone `<= 500 px` height, `aria-hidden="true"`, preloaded on modal
@@ -8502,7 +8511,14 @@ trunks keep its two exits.
     `Chapter 1 · Town Plaza Fountain` or golden `★ Cloverhollow Complete`),
     warm italic Maddie whisper (`.journal-chronicle-whisper`, hidden cleanly on
     `@media (max-height: 500px)` so quest cards stay spacious), and structured
-    mint/sky `WHERE` (`.journal-chronicle-where`) and warm-amber `TRY`
+    mint/sky `WHERE` (`.journal-chronicle-where`), sky-lavender multi-step
+    `ROUTE` breadcrumb trail (`.journal-chronicle-route`, Milestone 401:
+    pure `formatChronicleRouteBreadcrumbs(routeNames)` returning `[]` for `< 2`
+    areas so same-area banners stay identical, full hops for `2..4` areas, and
+    `[first, second, "…", last]` for `> 4` areas; `.journal-chronicle-trail`
+    `role="list"` / `aria-label="Story route steps"` with `.journal-chronicle-hop`
+    `role="listitem"` pills, golden `.is-dest` destination highlight, and
+    `aria-hidden="true"` `→` arrows), and warm-amber `TRY`
     (`.journal-chronicle-try`) route and next-action rows with strict §1.2
     pre-reveal Milo secrecy, zero SVG `<text>` nodes, 100%
     `@media (hover: hover) and (pointer: fine)` zero-sticky-hover parity, and

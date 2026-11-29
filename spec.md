@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 373 + Phase D Complete: Overworld Dialogue & Battle Talk Instant Digit1-6 Choice Picking & battle-vfx-spin/battle-stage-helpers Splits, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 374 + Phase D Complete: Heart-to-Heart Keepsake Spotlight Apple HIG >= 44 px Entrance Fix & Backspace Parity + Pure Zero-Cycle vitals-party/fish-math Core Headroom Splits, Overworld Dialogue & Battle Talk Instant Digit1-6 Choice Picking & battle-vfx-spin/battle-stage-helpers Splits, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -437,7 +437,18 @@ ios/            Capacitor iOS project (from Milestone 4).
   `initBattleStageIndicators`, `applyFoeShadowSprite`, `updateStageIndicator`, `paintPooledSprite`)
   into zero-cycle `src/render/battle-stage-helpers.ts` (`< 120` lines, routed into `render-engine`,
   re-exporting `BattleBackdropBounds` & `makeShadowSprite` identically from
-  `src/render/battle-stage-render.ts` `496 -> < 420` lines)),
+  `src/render/battle-stage-render.ts` `496 -> < 420` lines), and Milestone 374 / Track E19CR
+  extracting pure zero-cycle party vitals primitives (`PLAIN_SNACK_ENERGY`, `PLAIN_SNACK_STAMINA`,
+  `treatMagicValue`, `treatStaminaValue`, `battleRosterIds`, `memberXp`, `memberLevel`,
+  `maxMemberVitals`, `currentMemberVitals`, `maxLife`, `maxEnergy`, `maxMagic`, `currentLife`,
+  `currentEnergy`, `currentMagic`, `withVitals`, `withMemberVitals`, `withPartyVitals`,
+  `partyVitalsSnapshot`, `partyRestHealTotals`) into `src/core/vitals-party.ts` (`< 240` lines,
+  routed into `core-engine`, re-exported identically from `src/core/vitals.ts` `491 -> < 290` lines)
+  plus pure zero-cycle fishing types, wave math, catch picker, and catalog summary (`FishPhase`,
+  `FishGame`, `FishCatalogSlot`, `FishView`, `newFish`, `pickFishCatch`, `fishAimPower`,
+  `fishWavePosition`, `fishCatalogSummary`, `catchById`, `rollGap`) into `src/core/fish-math.ts`
+  (`< 210` lines, routed into `core-engine`, re-exported identically from `src/core/fish.ts`
+  `487 -> < 310` lines), bringing every non-`types.ts` module in `src/core/` strictly `<= 490` lines),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -8010,8 +8021,11 @@ trunks keep its two exits.
   and Gamepad `LB`/`RB` stepping), smiling `54 px` (`40 px` phone) watercolor
   portrait stack, golden `★ <pinLabel>` badge, location & participants pills,
   warm parchment keepsake blockquote, and memory note; `Escape` or unmodified
-  `X`/`B` closes only the Spotlight and restores focus cleanly to the
-  originating `.journal-heart-tile`.
+  `X`/`B`/`Backspace` closes only the Spotlight and restores focus cleanly to the
+  originating `.journal-heart-tile`, while `@keyframes hearts-album-pop` uses a
+  non-shrinking vertical-rise + fade entrance (`translateY(5px)` + `opacity: 0.01`
+  -> `translateY(0)` + `opacity: 1`, zero `scale(...)`) so Apple HIG `>= 44 px`
+  touch buttons measure `>= 44 px` from Frame 1 (Milestone 374 / Track E19CR).
 - **Interactive 40-Track Soundtrack Album & Direct Music Box Player**
   (Milestones 213, 225, 228, 230, 242, 258, 293, 295 & 330 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
   (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox-card.ts` + `src/ui/journal-jukebox-liner.css` + `src/ui/journal-jukebox-stingers.{ts,css}` + `src/ui/journal-jukebox.css`, composed into

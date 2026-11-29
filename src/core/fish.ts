@@ -1,188 +1,32 @@
 import { activeBlessingEffects, fishBiteTicksWithBlessing } from "./blessings";
-import { nextRandom } from "./random";
-import type {
-  ActionFrame, ArcadeStep, FishCatchSpec, FishContent, FishRarity, State, World,
-} from "./types";
-import type { CozyWeatherMode } from "./weather";
 import {
-  effectiveFishCatchWeight,
-  fishBiteTicksWithWeather,
-  fishWeatherBonus,
-  type FishWeatherBonus,
-} from "./weather-effects";
+  catchById, fishAimPower, fishCatalogSummary, fishWavePosition, newFish, pickFishCatch, rollGap,
+  type FishCatalogSlot, type FishGame, type FishPhase, type FishView,
+} from "./fish-math";
+import { nextRandom } from "./random";
+import type { ActionFrame, ArcadeStep, State, World } from "./types";
+import type { CozyWeatherMode } from "./weather";
+import { fishBiteTicksWithWeather, fishWeatherBonus } from "./weather-effects";
 
-// Bubblegum Bay fishing (spec 8.2): cast out from Sue's dock, watch the bobber
-// ripple through one or two nibbles until the big splash, then keep the bobber
-// band over the darting catch to reel it in.
-//
-//   aim ──confirm──▶ casting ──castTicks──▶ waiting ──nibbles──▶ bite
-//   bite ──confirm──▶ reeling ──progress=1──▶ result (caught!) ──press, press──▶ closed
-//   aim/waiting ──cancel──▶ closed; waiting+confirm / bite timeout / reel=0 ──▶ result (miss)
-export type FishPhase = "aim" | "casting" | "waiting" | "bite" | "reeling" | "result";
-
-export type FishGame = {
-  game: "fish";
-  phase: FishPhase;
-  phaseTicks: number;
-  power: number;
-  castX: number;
-  castY: number;
-  nibblesLeft: number;
-  nextEventTick: number;
-  nibblePulse: number;
-  fishId: string;
-  fishSeed: number;
-  reelProgress: number;
-  hookPos: number;
-  hookVel: number;
-  fishPos: number;
-  caught: string | null;
-  isNew: boolean;
-  message: string;
-  revealed: number;
-};
-
-export type FishCatalogSlot = {
-  id: string;
-  name: string;
-  frame: string;
-  rarity: FishRarity;
-  caught: boolean;
-  count: number;
-};
-
-export type FishView = {
-  game: "fish";
-  phase: FishPhase;
-  phaseTicks: number;
-  power: number;
-  castProgress: number;
-  castX: number;
-  castY: number;
-  nibblePulse: number;
-  reelProgress: number;
-  hookPos: number;
-  zoneHalf: number;
-  fishPos: number;
-  inZone: boolean;
-  holding: boolean;
-  caught: {
-    id: string;
-    name: string;
-    frame: string;
-    rarity: FishRarity;
-    coins: number;
-    snacks: number;
-    isNew: boolean;
-  } | null;
-  catalog: FishCatalogSlot[];
-  caughtSpecies: number;
-  totalSpecies: number;
-  hint: string;
-  canCancel: boolean;
-  message: string;
-  revealed: number;
+export {
+  fishAimPower, fishCatalogSummary, fishWavePosition, newFish, pickFishCatch,
+  type FishCatalogSlot, type FishGame, type FishPhase, type FishView,
 };
 
 const PULSE_TICKS = 28;
 const GENTLE_BITE_BONUS = 20;
 const GENTLE_ZONE_BONUS = 0.08;
 
-export function newFish(fish: FishContent): FishGame {
+function missFish(game: FishGame, message: string): FishGame {
   return {
-    game: "fish",
-    phase: "aim",
+    ...game,
+    phase: "result",
     phaseTicks: 0,
-    power: 0,
-    castX: 0.5,
-    castY: 0.78,
-    nibblesLeft: 0,
-    nextEventTick: 0,
-    nibblePulse: 0,
-    fishId: fish.catches[0]?.id ?? "minnow",
-    fishSeed: 0,
-    reelProgress: fish.reelStart,
-    hookPos: 0.5,
-    hookVel: 0,
-    fishPos: 0.5,
     caught: null,
     isNew: false,
-    message: "",
+    message,
     revealed: 0,
   };
-}
-
-// Weighted deterministic pick among catches unlocked at `power`.
-export function pickFishCatch(
-  catches: FishCatchSpec[],
-  power: number,
-  roll: number,
-  weatherBonus?: FishWeatherBonus,
-): FishCatchSpec {
-  const pool = catches.filter((item) => item.minPower <= power);
-  const eligible = pool.length > 0 ? pool : catches;
-  const first = eligible[0];
-  if (first === undefined) throw new Error("Fishing catch table is empty");
-  const weightOf = (item: FishCatchSpec): number =>
-    weatherBonus === undefined ? item.weight : effectiveFishCatchWeight(item, weatherBonus);
-  const totalWeight = eligible.reduce((sum, item) => sum + weightOf(item), 0);
-  let target = Math.max(0, Math.min(0.999999999, roll)) * totalWeight;
-  for (const item of eligible) {
-    target -= weightOf(item);
-    if (target < 0) return item;
-  }
-  return eligible[eligible.length - 1] ?? first;
-}
-
-// Pure C1-smooth sine-like wave in [-1, 1] with period 1, using only basic
-// IEEE-754 arithmetic so V8 and JavaScriptCore stay bit-identical.
-function smoothWave(turns: number): number {
-  const frac = turns - Math.floor(turns);
-  if (frac < 0.5) {
-    const x = frac * 4 - 1;
-    return 1 - x * x;
-  }
-  const x = (frac - 0.5) * 4 - 1;
-  return -(1 - x * x);
-}
-
-// Smooth 0 -> 1 -> 0 aim sweep over `period` ticks.
-export function fishAimPower(ticks: number, period: number): number {
-  const step = ((ticks % period) + period) % period;
-  const ratio = step / period;
-  const tri = ratio <= 0.5 ? ratio * 2 : (1 - ratio) * 2;
-  return tri * tri * (3 - 2 * tri);
-}
-
-// Smooth deterministic fish swim position in 0.14..0.86 during reeling.
-export function fishWavePosition(fightSpeed: number, seed: number, ticks: number): number {
-  const phaseOne = (seed % 360) / 360;
-  const phaseTwo = ((seed * 7) % 360) / 360;
-  const turns = ticks * fightSpeed;
-  const wave = 0.5 + 0.24 * smoothWave(turns * 0.34 + phaseOne) +
-    0.12 * smoothWave(turns * 0.59 + phaseTwo);
-  return Math.max(0.14, Math.min(0.86, wave));
-}
-
-export function fishCatalogSummary(
-  world: World,
-  state: State,
-): { caught: number; total: number; trophy: boolean } {
-  const catches = world.arcade.fish.catches;
-  const caught = catches.filter((item) => (state.caughtFish?.[item.id] ?? 0) > 0).length;
-  const trophy = (state.caughtFish?.starfish ?? 0) > 0;
-  return { caught, total: catches.length, trophy };
-}
-
-function catchById(fish: FishContent, id: string): FishCatchSpec {
-  const found = fish.catches.find((item) => item.id === id) ?? fish.catches[0];
-  if (found === undefined) throw new Error(`Unknown fish catch: ${id}`);
-  return found;
-}
-
-function rollGap(fish: FishContent, roll: number): number {
-  const span = fish.nibbleGapMax - fish.nibbleGapMin + 1;
-  return fish.nibbleGapMin + Math.floor(roll * span);
 }
 
 export function stepFish(
@@ -246,20 +90,7 @@ export function stepFish(
     }
     case "waiting": {
       if (pressCancel) return { arcade: null, ...kept };
-      if (press) {
-        return {
-          arcade: {
-            ...game,
-            phase: "result",
-            phaseTicks: 0,
-            caught: null,
-            isNew: false,
-            message: fish.lines.early,
-            revealed: 0,
-          },
-          ...kept,
-        };
-      }
+      if (press) return { arcade: missFish(game, fish.lines.early), ...kept };
       const phaseTicks = game.phaseTicks + 1;
       const nibblePulse = game.nibblePulse > 0
         ? (game.nibblePulse >= PULSE_TICKS ? 0 : game.nibblePulse + 1)
@@ -310,20 +141,7 @@ export function stepFish(
         };
       }
       const phaseTicks = game.phaseTicks + 1;
-      if (phaseTicks >= biteWindow) {
-        return {
-          arcade: {
-            ...game,
-            phase: "result",
-            phaseTicks: 0,
-            caught: null,
-            isNew: false,
-            message: fish.lines.missed,
-            revealed: 0,
-          },
-          ...kept,
-        };
-      }
+      if (phaseTicks >= biteWindow) return { arcade: missFish(game, fish.lines.missed), ...kept };
       const nibblePulse = game.nibblePulse >= PULSE_TICKS ? 1 : game.nibblePulse + 1;
       return { arcade: { ...game, phaseTicks, nibblePulse }, ...kept };
     }
@@ -373,19 +191,7 @@ export function stepFish(
       }
       if (reelProgress <= 0 || nextTicks >= fish.reelMaxTicks) {
         return {
-          arcade: {
-            ...game,
-            phase: "result",
-            phaseTicks: 0,
-            reelProgress,
-            hookPos,
-            hookVel,
-            fishPos,
-            caught: null,
-            isNew: false,
-            message: fish.lines.missed,
-            revealed: 0,
-          },
+          arcade: missFish({ ...game, reelProgress, hookPos, hookVel, fishPos }, fish.lines.missed),
           ...kept,
         };
       }

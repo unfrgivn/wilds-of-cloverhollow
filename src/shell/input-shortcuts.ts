@@ -2,11 +2,13 @@ import type { GamepadInput } from "../platform/gamepad";
 import { stepPostcardFrame } from "../platform/postcard-album";
 import type { HudInputMode } from "../ui/hud-hints";
 import {
-  JOURNAL_NOTES_HORIZONTAL_SELECTOR, computeJournalScrollDelta, type JournalNavDirection,
+  JOURNAL_NOTES_HORIZONTAL_SELECTOR, computeJournalScrollDelta, modalDigitIndex,
+  type JournalNavDirection,
 } from "../ui/journal-nav";
 import {
-  QA_HOLD_MS, canBattlePeek, canPhotoMode, isJournalShortcutActive, isOverworldFree,
-  matchesClosest, photoKeyAction, type OverlayGateContext, type ShortcutKeyEvent,
+  QA_HOLD_MS, canBattleDigitPick, canBattlePeek, canPhotoMode, isJournalShortcutActive,
+  isOverworldFree, matchesClosest, photoKeyAction,
+  type OverlayGateContext, type ShortcutKeyEvent,
 } from "./overlay-gates";
 
 export * from "./overlay-gates";
@@ -70,6 +72,7 @@ export type InputShortcutsDeps = {
   getBattlePeekOpen: () => boolean;
   setBattlePeek: (open: boolean) => void;
   stepBattleTarget?: (delta: -1 | 1) => boolean;
+  pickBattleMenuByIndex?: (index: number) => boolean;
   setPhotoMode: (open: boolean) => void;
   snapPostcard: () => void;
   onCyclePhotoWeather?: (delta?: -1 | 1) => void;
@@ -123,10 +126,7 @@ export function createInputShortcuts(
   };
   let qHold: { startedAt: number; handle: ReturnType<typeof globalThis.setTimeout> } | null = null;
   const cancelQHold = (): void => {
-    if (qHold !== null) {
-      timer.clear(qHold.handle);
-      qHold = null;
-    }
+    if (qHold !== null) { timer.clear(qHold.handle); qHold = null; }
   };
 
   const canAskMaddie = (ctx: OverlayGateContext): boolean =>
@@ -222,6 +222,15 @@ export function createInputShortcuts(
         deps.clearKeyboardTaps(); deps.invalidate();
       }
       return;
+    }
+    if (
+      deps.pickBattleMenuByIndex !== undefined &&
+      canBattleDigitPick(ctx, deps.getBattlePeekOpen())
+    ) {
+      const idx = modalDigitIndex(event, 6);
+      if (idx !== -1 && deps.pickBattleMenuByIndex(idx)) {
+        event.preventDefault(); event.stopPropagation(); deps.invalidate(); return;
+      }
     }
     const photoAction = photoKeyAction(event.code);
     if (photoAction === "toggle") {
@@ -361,25 +370,16 @@ export function createInputShortcuts(
     }
     if (deps.encoreShrine?.isOpen() === true) {
       if (photoAction === "exit") {
-        deps.encoreShrine.close();
-        swallowPad("cancel");
-        deps.invalidate();
-        return;
+        deps.encoreShrine.close(); swallowPad("cancel"); deps.invalidate(); return;
       }
-      if (bumperStep !== 0) {
-        deps.encoreShrine.cycleModifier(bumperStep);
-        deps.invalidate();
-      }
+      if (bumperStep !== 0) { deps.encoreShrine.cycleModifier(bumperStep); deps.invalidate(); }
       if (navStep !== null) {
         const dx = navStep === "left" ? -1 : navStep === "right" ? 1 : 0;
         const dy = navStep === "up" ? -1 : navStep === "down" ? 1 : 0;
-        deps.encoreShrine.stepNav(dx, dy);
-        deps.invalidate();
+        deps.encoreShrine.stepNav(dx, dy); deps.invalidate();
       }
       if (journalConfirmEdge) {
-        swallowPad("confirm");
-        deps.encoreShrine.activateLaunch();
-        deps.invalidate();
+        swallowPad("confirm"); deps.encoreShrine.activateLaunch(); deps.invalidate();
       }
       return;
     }

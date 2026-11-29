@@ -168,13 +168,16 @@ type SkillButton = {
   cost: HTMLSpanElement;
 };
 
+export type BattleSkillTray = {
+  render: (view: SkillTrayRenderView) => void;
+  pickByIndex: (index: number) => boolean;
+};
+
 /** Mounts the Battle Skill Tray listbox (`Attack` / `Spell` pills, feeling badge, MP/rest cost). */
 export function createSkillTray(
   root: HTMLElement,
   onChoose: (index: number) => void,
-): {
-  render: (view: SkillTrayRenderView) => void;
-} {
+): BattleSkillTray {
   const tray = element("div", "battle-skill-tray");
   tray.setAttribute("role", "listbox");
   tray.setAttribute("aria-label", "Character skills");
@@ -312,6 +315,13 @@ export function createSkillTray(
       }
       wasOpen = true;
       lastSelected = view.selected;
+    },
+    pickByIndex: (index) => {
+      if (tray.hidden || index < 0) return false;
+      const entry = buttons[index];
+      if (entry === undefined || entry.button.hidden) return false;
+      entry.button.click();
+      return true;
     },
   };
 }

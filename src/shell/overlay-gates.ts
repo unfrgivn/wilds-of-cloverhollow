@@ -109,6 +109,25 @@ export function canBattlePeek(ctx: Omit<OverlayGateContext, "photoMode">): boole
   );
 }
 
+/** Returns true when unmodified Digit1-Digit6 may pick directly from an open battle menu. */
+export function canBattleDigitPick(ctx: OverlayGateContext, battlePeekOpen: boolean): boolean {
+  return (
+    ctx.state.battle !== null &&
+    ctx.state.battle.phase === "command" &&
+    (ctx.state.battle.talk === undefined || ctx.state.battle.talk === null) &&
+    ctx.titleMode === null &&
+    !ctx.qaMenuOpen &&
+    !ctx.qaConsoleOpen &&
+    !ctx.qaBlocked &&
+    !ctx.state.journalOpen &&
+    !ctx.photoMode &&
+    ctx.shrineOpen !== true &&
+    ctx.decorPickerOpen !== true &&
+    ctx.discoveryOpen !== true &&
+    !battlePeekOpen
+  );
+}
+
 /** Returns true when desktop mouse/pen press-and-hold overworld steering is permitted. */
 export function canOverworldSteer(ctx: OverlayGateContext): boolean {
   return (
@@ -160,20 +179,11 @@ export function isOverworldFree(
   hasLevelUpNotice: boolean,
 ): boolean {
   return (
-    ctx.titleMode === null &&
-    !ctx.qaMenuOpen &&
-    !ctx.qaConsoleOpen &&
-    !ctx.qaBlocked &&
-    ctx.shrineOpen !== true &&
-    ctx.decorPickerOpen !== true &&
-    ctx.discoveryOpen !== true &&
-    ctx.state.dialogue === null &&
-    ctx.state.battle === null &&
-    ctx.state.arcade === null &&
-    !ctx.state.journalOpen &&
-    ctx.state.finale !== "credits" &&
-    ctx.state.cutscene === undefined &&
-    !hasLevelUpNotice
+    ctx.titleMode === null && !ctx.qaMenuOpen && !ctx.qaConsoleOpen && !ctx.qaBlocked &&
+    ctx.shrineOpen !== true && ctx.decorPickerOpen !== true && ctx.discoveryOpen !== true &&
+    ctx.state.dialogue === null && ctx.state.battle === null && ctx.state.arcade === null &&
+    !ctx.state.journalOpen && ctx.state.finale !== "credits" &&
+    ctx.state.cutscene === undefined && !hasLevelUpNotice
   );
 }
 
@@ -186,13 +196,8 @@ export function isBannerEligible(
   hasLevelUpNotice: boolean,
 ): boolean {
   return (
-    ctx.titleMode === null &&
-    !ctx.qaMenuOpen &&
-    !ctx.qaConsoleOpen &&
-    !ctx.qaBlocked &&
-    ctx.shrineOpen !== true &&
-    ctx.discoveryOpen !== true &&
-    !hasLevelUpNotice
+    ctx.titleMode === null && !ctx.qaMenuOpen && !ctx.qaConsoleOpen && !ctx.qaBlocked &&
+    ctx.shrineOpen !== true && ctx.discoveryOpen !== true && !hasLevelUpNotice
   );
 }
 
@@ -202,8 +207,7 @@ export function matchesClosest(
   selector: string,
 ): boolean {
   if (target === null || typeof target !== "object") return false;
-  if ("closest" in target && typeof target.closest === "function") {
-    return target.closest(selector) !== null;
-  }
-  return false;
+  return "closest" in target && typeof target.closest === "function"
+    ? target.closest(selector) !== null
+    : false;
 }

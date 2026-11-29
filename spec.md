@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 347 + Act 4 Expansion: Root Labyrinth & Enchanted Canopy)
+Last updated: 2026-11-29 (Milestone 348 + Act 4 Expansion: Root Labyrinth & Enchanted Canopy)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -336,7 +336,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   inline battle HUD SVG icons, `syncScaledIcons`, `BattleHealthState`, `classifyBattleHealthState`,
   `isLowBattleLife`, `battlePartyHealthAlert`, and `battleLassoIcon`, re-exported identically via
   `src/ui/battle-meters.ts` `< 410` lines) bring every `.ts` module in `src/ui/` strictly `< 530`
-  lines, 100% of non-`types.ts` `.ts` files
+  lines, zero-cycle Pixi-free `src/render/overworld-vfx-glints.ts` (`< 240` lines, extracted in
+  Milestone 348 / Track E19CA for `BackdropTransform`, `StarGemGlint`, `computeBackdropTransform`,
+  `computeLanternBlend`, `computeGlowTransform`, `evaluateStarGemGlints`, and
+  `computeOverworldEmoteInputs`, re-exported identically via `src/render/overworld-vfx-math.ts`
+  `< 340` lines) and zero-cycle `src/render/nav-signposts.ts` (`< 270` lines, extracted in
+  Milestone 348 / Track E19CA for `drawPathwayGround`, `arrowBoardPoints`, `buildSignpost`, and
+  `pathwaySignature`, slimming `src/render/nav-overlay.ts` `< 310` lines) modularize the top
+  `src/render/` hotspots, 100% of non-`types.ts` `.ts` files
   across all of `src/` (including `src/main.ts` and 100% of `src/core/`) enforce
   a global `< 560`-line architecture ceiling (tightened in Milestone 337 / Track E19BU from
   Milestone 332's `<= 600`-line gate), and a permanent Zero-`any` / Zero-Non-`const`-`as`
@@ -655,6 +662,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   `canPhotoFromJournal`, `canBattlePeek` (which also guards
   `state.battle.allyTarget === undefined` so Battle Field Guide Peek closes and
   cannot toggle over the Ally Target Tray, Milestone 300 / Track E19AX),
+  `canBattleDigitPick` (returns `true` only during `state.battle.phase === "command"`
+  with no battle talk dialogue, title, QA overlay, journal, photo mode, shrine,
+  decor picker, discovery toast, or Battle Field Guide Peek open, gating
+  unmodified `Digit1`–`Digit6` instant picking across all 4 battle menus via
+  `pickBattleMenuByIndex` in Milestone 348 / Track E19CA),
   `canOverworldSteer`,
   `isJournalShortcutActive`, `isOverworldFree`, `isBannerEligible`,
   `matchesClosest`) live in modular `src/shell/overlay-gates.ts` and are
@@ -6600,6 +6612,18 @@ trunks keep its two exits.
     (`266 px` on `< 1000 px` phone viewports, `268 px` on desktop) stays clear
     of `.sticker-dialogue` (`right: 300 px`), `.battle-energy`, `.battle-calm`,
     and `.battle-foes` across both `1280×720` and `874×402`.
+  - **Battle Instant `Digit1`–`Digit6` Keyboard Picking (Milestone 348 / Track E19CA):**
+    on desktop/laptop keyboards, pressing unmodified `Digit1`–`Digit6` during
+    `battle.phase === "command"` (gated by `canBattleDigitPick` in
+    `src/shell/overlay-gates.ts`, blocked whenever Battle Field Guide Peek,
+    Journal, Photo Mode, Title, QA overlays, Shrine, Decor Picker, or Discovery
+    is open) dispatches through `createInputShortcuts` (`src/shell/input-shortcuts.ts`)
+    to `commandMenu.pickByIndex(0..5)` (`src/ui/battle-command-menu.ts`,
+    delegating to `BattleSkillTray.pickByIndex` in `src/ui/battle-skills.ts`),
+    instantly picking visible enabled items across all 4 battle menus in
+    priority order (`Ally Target Tray`, `Skill Tray`, `Treat Tray`, `Battle Commands`)
+    via the same `choose(index)` / `touch.tapChoice(index)` path used by mouse
+    clicks and phone direct-touch (preserving disabled low-MP skill click guards).
 
 ### 8.2 Arcade games (Milestones 44 to 46, and 59) and the clubhouse microwave (52)
 - The claw machine, skee-ball, Boop-a-Mole, and Comet Cruise, once Mr. Pip

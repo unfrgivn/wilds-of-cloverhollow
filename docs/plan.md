@@ -13061,6 +13061,17 @@ every remaining dimension to ship-ready storybook craft:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 20/20 Chromium & WebKit
   skill/battle e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 348: Battle Instant `Digit1`–`Digit6` Keyboard Picking Across All 4 Battle Menus (`Commands`, `Skills`, `Treats`, `Ally Target Tray`) + Zero-Cycle `src/render/overworld-vfx-glints.ts` & `src/render/nav-signposts.ts` Splits (Elevation Track E19CA) **Status:** ✅ Completed (2026-11-29)
+- Adds instant unmodified `Digit1`–`Digit6` keyboard selection across all 4 battle menus (`Battle Commands`, `Skill Tray`, `Treat Tray`, and `Ally Target Tray`), reusing the exact `choose(index)` callback used by mouse clicks and phone direct-touch with zero `src/core` changes and zero resting pixel diffs:
+  - `src/ui/battle-skills.ts`: exports `BattleSkillTray` with `pickByIndex(index)` clicking the visible skill/Back button (preserving exact click behavior for both enabled rows and disabled low-MP skills alongside Milestone 347's Tier-3 gold styling).
+  - `src/ui/battle-command-menu.ts`: exports `BattleCommandMenu` with `pickByIndex(index)` routing cleanly across open `allyTray` -> `skillTray` -> `tray` (Treats) -> `menu` (Commands).
+  - `src/shell/overlay-gates.ts`, `src/shell/input-shortcuts.ts` (`< 510` lines), and `src/main.ts` (`<= 550` lines): exports pure `canBattleDigitPick(ctx, battlePeekOpen)`, routes unmodified `Digit1`–`Digit6` via `modalDigitIndex(event, 6)` to `pickBattleMenuByIndex`, and wires `commandMenu.pickByIndex` in `src/main.ts`.
+- Splits the `#1` and `#3` largest files in `src/render/` into zero-cycle modules with zero visual or behavioral diffs:
+  - Zero-cycle Pixi-free `src/render/overworld-vfx-glints.ts` (`< 240` lines, zero imports from `./overworld-vfx-math`) extracts `BackdropTransform`, `StarGemGlint`, `computeBackdropTransform`, `computeLanternBlend`, `computeGlowTransform`, `evaluateStarGemGlints`, and `computeOverworldEmoteInputs`, re-exported reference-identically (`===`) from `src/render/overworld-vfx-math.ts` (`535 -> 256` lines, `< 340` lines).
+  - Zero-cycle `src/render/nav-signposts.ts` (`< 270` lines, zero imports from `./nav-overlay`) extracts PR `#63`'s `drawPathwayGround`, `arrowBoardPoints`, `buildSignpost`, and `pathwaySignature`, slimming `src/render/nav-overlay.ts` (`531 -> 260` lines, `< 310` lines).
+- Evidence: `tests/unit/milestone-348.test.ts` and `tests/e2e/milestone-348.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: full `just check` (all unit files including PR `#75` Act 4 Root Labyrinth & Enchanted Canopy + Milestone 347 Tier-3 VFX, all recorded + headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `58` CSS files guarded), and Chromium & WebKit e2e (`milestone-348`, `milestone-347`).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

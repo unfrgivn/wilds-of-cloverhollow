@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 352 + All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1522,9 +1522,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   paper tooth. In non-harness areas, a `shadowLayer` sits directly above `ground`
   and below `depth` (with a pooled `footstepLayer` above it) to ground Fae, party
   members, visible NPCs (hover shadows under the four fairies, skipping the
-  painted `bus-stop`, soft indoor `0.24` alpha across all 18 indoor rooms in
+  painted `bus-stop`, soft indoor `0.24` alpha across all 25 indoor rooms in
   `INDOOR_AREAS` including `cafe`, `market`, `parlor`, `sue-cottage`,
-  `jordan-cabin`, `milo-house`, and `rosie-cottage` vs `0.30` outdoors, and `52 px` adult contact shadows / `132 px`
+  `jordan-cabin`, `milo-house`, `rosie-cottage`, and the 7 expansion indoor
+  chambers `school-basement`, `greenhouse`, `mill-gearhouse`, `mill-loft`,
+  `cavern-mirrors`, `cavern-resonance`, and `cavern-heart` (Milestone 351 /
+  Track E19CC; leaving `cavern` untouched for visual baseline parity) vs `0.30`
+  outdoors, and `52 px` adult contact shadows / `132 px`
   adult emote head clearance across all 15 adult townspeople in `ADULT_NPCS`:
   `mom`, `dad`, `teacher`, `nurse`, `coach`, `music-teacher`, `fern`, `chef`,
   `barnaby`, `bree`, `buster`, `bay-keeper`, `pass-keeper`, `pippin`, and
@@ -1706,12 +1710,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`vfx.softGlow`). It always stays neutral (`day`, zero alpha) on `harness`,
   during battles or arcade close-ups, and while the lantern is on. `sunrise`
   warms the Morning Wake-Up finale (`state.finale !== null`);
-  `enchanted-twilight` washes `mist` and fizzy `enchanted`; `golden-meadow`
+  `enchanted-twilight` washes `mist`, `root-entry`, `canopy-bridges`,
+  `starlight-nexus`, and fizzy `enchanted`; `golden-meadow`
   warms calmed `enchanted` (`forest_fizzy === false`) and post-finale
   `sanctuary` (`milo_revealed === true`); `golden-hour` bathes outdoor
   adventure areas (`plaza`, `park`, `playground`, `lane`, `crossing`, `boardwalk`, `bay`,
   `island`, `pass`, `summit`, `trail`, `woods`, `hills`,
-  `sanctuary`, `field`) once `has_lantern` is set; and `morning` washes `bedroom` and
+  `sanctuary`, `field`, plus PR `#76`/`#77` sunlit expansion outdoors
+  `mill-yard`, `hot-springs`, and `ancient-hollow`, Milestone 352 / Track E19CC)
+  once `has_lantern` is set; and `morning` washes `bedroom` and
   `kitchen` before any sticker is earned and before `has_lantern`.
 - Photo / Showcase mode (Milestone 90), Postcard Camera (Milestone 107),
   Gamepad Parity (Milestone 114), Touch Camera Controls (Milestone 118),
@@ -2051,8 +2058,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   tile, and carpet; cool snow powder + hand-inked pastel frost crystals
   (`snow-sparkle`) on snow; golden sand puffs + hopping grains (`sand-fleck`) on
   dry sand; concentric elliptical teal/aqua rings + coastal glints (`water-ripple`)
-  along wet shorelines, pond banks, stream stepping stones, cavern pools, and the
-  plaza fountain rim; and sage puffs + leaf flecks (`grass-fleck`) on grass,
+  along wet shorelines, pond banks, stream stepping stones, cavern pools
+  (including `cavern-heart`'s upper-left subterranean spring rim), the steaming
+  `hot-springs` pool & thermal bath terrace rims (Milestone 352 / Track E19CC),
+  and the plaza fountain rim; and sage puffs + leaf flecks (`grass-fleck`) on
+  grass,
   fading smoothly via `(1 - u * u)`. In live running play (`!paused &&
   !reducedMotion`), a pre-allocated 28-slot `grassLayer` (`GRASS_TUFT_POOL_SIZE
   = 28`) scatters deterministic hand-inked watercolor grass tufts and meadow
@@ -2416,7 +2426,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   immediately on any manual directional/button input or overlay. Outdoor
   screen-transition pathways (`isPathwayExit` / `computePathwayVisuals` in
   `src/render/exit-markers.ts`, rendered in PixiJS world space by
-  `src/render/nav-overlay.ts` under the watercolor paper grain) blend
+  `src/render/nav-overlay.ts` under the watercolor paper grain; `AREA_EXIT_LABELS`
+  and `MOUNTAIN_PATHWAY_AREAS` cover all 49 playable areas including PR
+  `#75`/`#76`/`#77` expansion destinations, Milestone 352 / Track E19CC) blend
   biome-matched watercolor stepping-stone trails on the ground layer with
   hand-inked wooden directional trail signposts on `signLayer` (warm
   cedar-tan wood when unlocked, weathered lavender-wood when story-gated,

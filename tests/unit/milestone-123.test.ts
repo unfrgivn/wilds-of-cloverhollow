@@ -30,7 +30,7 @@ function makeNpc(id: string): Npc {
 }
 
 describe("Milestone 123: Adult NPC & indoor shadow calibration + journal-map extraction", () => {
-  it("classifies all 18 indoor rooms in INDOOR_AREAS and excludes all 12 outdoor areas", () => {
+  it("classifies all 28 indoor rooms in INDOOR_AREAS and excludes all 12 outdoor areas", () => {
     const expectedIndoor = [
       "bedroom",
       "kitchen",
@@ -50,6 +50,16 @@ describe("Milestone 123: Adult NPC & indoor shadow calibration + journal-map ext
       "jordan-cabin",
       "milo-house",
       "rosie-cottage",
+      "school-basement",
+      "greenhouse",
+      "mill-gearhouse",
+      "mill-loft",
+      "cavern-mirrors",
+      "cavern-resonance",
+      "cavern-heart",
+      "grotto-entry",
+      "grotto-vault",
+      "grotto-heart",
     ] as const;
 
     const expectedOutdoor = [

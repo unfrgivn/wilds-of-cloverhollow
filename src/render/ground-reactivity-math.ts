@@ -132,6 +132,12 @@ export function isNearWaterShore(areaId: string, point: Point, surface: Surface)
     return dx * dx + dy * dy <= 1;
   }
   if (areaId === "cavern") return x >= 720 && x <= 970 && y >= 280 && y <= 630;
+  if (areaId === "cavern-heart") return x >= 310 && x <= 630 && y >= 345 && y <= 550;
+  if (areaId === "hot-springs") {
+    const leftPool = x >= 330 && x <= 710 && y >= 340 && y <= 500;
+    const rightPool = x >= 700 && x <= 1340 && y >= 370 && y <= 475 + (x - 700) * 0.32;
+    return leftPool || rightPool;
+  }
   return false;
 }
 

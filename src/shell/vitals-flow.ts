@@ -1,31 +1,10 @@
 import {
-  PLAIN_SNACK_ENERGY,
-  PLAIN_SNACK_STAMINA,
-  battleRosterIds,
-  castOverworldRecover,
-  currentEnergy,
-  currentLife,
-  currentMagic,
-  currentMemberVitals,
-  levelForXp,
-  maxEnergy,
-  maxLife,
-  maxMagic,
-  maxMemberVitals,
-  memberLevel,
-  recoverAllHealAmount,
-  recoverAllMagicCost,
-  recoverHealAmount,
-  recoverMagicCost,
-  shareAllAmount,
-  treatMagicValue,
-  treatStaminaValue,
-  useOverworldSnack,
-  useOverworldTreat,
-  type Event,
-  type State,
-  type VitalTarget,
-  type World,
+  PLAIN_SNACK_ENERGY, PLAIN_SNACK_STAMINA, battleRosterIds, castOverworldRecover,
+  currentEnergy, currentLife, currentMagic, currentMemberVitals, levelForXp,
+  maxEnergy, maxLife, maxMagic, maxMemberVitals, memberLevel,
+  recoverAllHealAmount, recoverAllMagicCost, recoverHealAmount, recoverMagicCost,
+  shareAllAmount, treatMagicValue, treatStaminaValue, useOverworldSnack, useOverworldTreat,
+  type Event, type State, type VitalTarget, type World,
 } from "../core";
 import type { RestSpot } from "../core/rest";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
@@ -33,6 +12,7 @@ import type { HealBurstKind } from "../render/overworld-heal-vfx";
 import type { JournalControl } from "../ui/journal";
 import type { JournalMemberVitalsView, JournalVitalsView } from "../ui/journal-camp";
 import { createOverworldVitals, type OverworldVitalsView } from "../ui/overworld-vitals";
+import { createPlaygroundPlaque } from "../ui/playground-plaque";
 import { createRestPlaque } from "../ui/rest-plaque";
 
 export type CampActionKind = "recover" | "snack" | "treat" | "rest-heal";
@@ -226,6 +206,7 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
   } = deps;
   const overworldVitals = createOverworldVitals(uiRoot);
   const restPlaque = createRestPlaque(uiRoot);
+  const playgroundPlaque = createPlaygroundPlaque(uiRoot);
   let activeRestSpot: RestSpot | null = null;
   overworldVitals.onClick(() => {
     if (isOverworldFree()) openJournal();
@@ -315,6 +296,9 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
         visible: showRest, spot: showRest ? activeRestSpot : null,
         areaName: showRest ? world.areas[state.area]?.name : undefined,
       });
+      const canShowPlayground =
+        overworldFree && !photoMode && state.area !== "harness" && state.transition === null;
+      playgroundPlaque.render(canShowPlayground ? (state.playground?.active ?? null) : null);
       overworldVitals.render(buildOverworldVitalsView({ world, state, overworldFree }));
     },
     setRestSpot: (spot) => {
@@ -322,7 +306,8 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
       if (spot === null) restPlaque.hide();
     },
     hideToast: () => {
-      overworldVitals.hideHealToast(); activeRestSpot = null; restPlaque.hide();
+      overworldVitals.hideHealToast(); activeRestSpot = null;
+      restPlaque.hide(); playgroundPlaque.hide();
     },
     handleEvents: (events) => {
       for (const event of events) {

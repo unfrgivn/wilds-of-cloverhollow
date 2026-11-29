@@ -296,29 +296,26 @@ export class GameView {
     const viewportRect = this.frame.viewportRect; this.effects.renderTimeOfDay(state, viewportRect);
     this.lantern.update(state, loaded.area, playerPos, this.effects, paused, reducedMotion);
     this.effects.updateStarGemGlints(state, reducedMotion);
+    const pg = state.playground?.active; const pgFae = pgOverrides?.fae;
+    const pgAnchor = pg === undefined ? null : {
+      activity: pg, point: pgFae ? { x: pgFae.x, y: pgFae.y - pgFae.lift } : playerPos,
+    };
     this.effects.updateHealBurst(state, playerPos, reducedMotion,
-      activeRest === null ? null : { point: playerPos, biome: weatherBiomeForArea(area.id) });
+      activeRest === null ? null : { point: playerPos, biome: weatherBiomeForArea(area.id) },
+      pgAnchor);
     this.restoration.update(this.world, state, { paused, reducedMotion });
-    this.puzzles.update(this.world, area, state, {
-      prev, alpha, paused, reducedMotion, shadowAlpha,
-    });
+    this.puzzles.update(this.world, area, state,
+      { prev, alpha, paused, reducedMotion, shadowAlpha });
     this.playground.update(area, state, reducedMotion, shadowAlpha);
-    this.atmosphere.update(
-      area.id, area.width, area.height, tl.ambientTick,
-      state.battle === null && state.arcade === null, this.lantern.blend, atmosOptions,
-    );
+    this.atmosphere.update(area.id, area.width, area.height, tl.ambientTick,
+      state.battle === null && state.arcade === null, this.lantern.blend, atmosOptions);
     loaded.update(this.world, state.ink, state.player, state.tick, this.entities.figures());
-    this.navOverlay.render(
-      this.world, area, state, this.navField, this.navSnapshot, this.photoMode, reducedMotion,
-    );
-    const overworldVisible = this.battleView.render({
-      state, areaView: loaded, width, height,
-      viewWidth: this.viewWidth, viewHeight: this.viewHeight, reducedMotion,
-    });
-    this.cutsceneRender.update({
-      state, previousState: prev, alpha, playerPos, shadowAlpha, livingMotion, reducedMotion,
-      viewportRect, overworldVisible,
-    });
+    this.navOverlay.render(this.world, area, state, this.navField, this.navSnapshot,
+      this.photoMode, reducedMotion);
+    const overworldVisible = this.battleView.render({ state, areaView: loaded, width, height,
+      viewWidth: this.viewWidth, viewHeight: this.viewHeight, reducedMotion });
+    this.cutsceneRender.update({ state, previousState: prev, alpha, playerPos, shadowAlpha,
+      livingMotion, reducedMotion, viewportRect, overworldVisible });
     this.titleLife.update(
       overworldVisible ? tl.clock : 0, viewportRect, tl.drift, paused, reducedMotion);
     this.battleView.root.position.set(frame.battleShake.x, frame.battleShake.y);

@@ -1,5 +1,6 @@
 import "./overworld-vitals.css";
 import { element, setAttribute, setText, svgElement } from "./dom";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
 export const OVERWORLD_HEAL_TOAST_DURATION_MS = 2200;
 
@@ -130,6 +131,8 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
   toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true");
   toast.hidden = true;
+  const toastText = element("span", "overworld-heal-toast-text", toast);
+  let toastMedallionMounted = false;
 
   let toastTimer: number | null = null;
   const clearToastTimer = (): void => {
@@ -146,7 +149,17 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
 
   const showHealToast = (message: string): void => {
     clearToastTimer();
-    setText(toast, message);
+    if (!toastMedallionMounted) {
+      toastMedallionMounted = true;
+      void preloadPortraitMedallions();
+      toast.prepend(
+        createPortraitMedallion("fae", "happy", {
+          size: 22,
+          className: "overworld-heal-toast-fae",
+        }),
+      );
+    }
+    setText(toastText, message);
     toast.hidden = false;
     toastTimer = window.setTimeout(() => {
       toastTimer = null;

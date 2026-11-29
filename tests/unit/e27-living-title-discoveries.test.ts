@@ -278,6 +278,20 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
       critters: { ...fresh.critters, "art-teacher": "calm" as const },
     };
     expect(detectUnlockedDiscoveries(world, withEncore)).toContain("encore-shrine");
+
+    // 8. Character Skills & Spells (any party member reaching Lv 3+ / learning a skill)
+    const lv3Xp = world.levels.thresholds[2] ?? 100;
+    const withSkills = { ...fresh, xp: lv3Xp };
+    expect(detectUnlockedDiscoveries(world, withSkills)).toContain("skills");
+
+    // 9. Fullscreen Interactive Valley Map (stepping into a second region outside Cloverhollow)
+    const inBay = createState(world, { area: "bay", spawn: "plaza-road", seed: 1 });
+    expect(detectUnlockedDiscoveries(world, inBay)).toContain("valley-map");
+    const withHillsFlag = createState(world, {
+      ...newGameFixture,
+      variables: { visited_hills: true },
+    });
+    expect(detectUnlockedDiscoveries(world, withHillsFlag)).toContain("valley-map");
   });
 
   it("bypasses auto-popup during paused harness stepping and deduplicates seen discoveries", () => {
@@ -307,8 +321,8 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     expect(parseSeenDiscoveries("{bad json")).toEqual([]);
   });
 
-  it("adapts Keyboard, Gamepad, and iOS Touch control copy across all 7 discoveries", () => {
-    expect(DISCOVERY_IDS).toHaveLength(7);
+  it("adapts Keyboard, Gamepad, and iOS Touch control copy across all 9 discoveries", () => {
+    expect(DISCOVERY_IDS).toHaveLength(9);
     for (const id of DISCOVERY_IDS) {
       const entry = DISCOVERY_CATALOG[id];
       expect(entry.title.length).toBeGreaterThan(3);
@@ -322,6 +336,8 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
       expect(pad.mode).toBe("gamepad");
       expect(touch.mode).toBe("touch");
       expect(kb.badge).not.toBe(pad.badge);
+      expect(touch.badge).not.toContain("✓");
+      expect(touch.instruction).not.toContain("✓");
       expect(touch.dismissHint).toContain("Tap");
       expect(pad.dismissHint).toContain("A or B");
       expect(kb.dismissHint).toContain("Esc");
@@ -353,12 +369,14 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     const pad = { inputMode: "gamepad" as const, touchActive: false };
     const touch = { inputMode: "keyboard" as const, touchActive: true };
 
-    // The 4 non-tool discoveries stay single-step cards.
+    // The 6 non-tool discoveries stay single-step cards.
     for (const id of [
       "charm-pins",
       "dual-combos",
       "clubhouse-garden",
       "encore-shrine",
+      "skills",
+      "valley-map",
     ] as const) {
       expect(resolveDiscoverySteps(id, kb)).toEqual([]);
       const view = buildDiscoveryCardView(id, kb, 1);
@@ -391,6 +409,8 @@ describe("Track E27: Celebratory New Discovery! Cards (src/shell/discoveries.ts)
     expect(lanternPad[2]?.body).toContain("Field Guide (View)");
     expect(lanternTouch[0]?.badge).toContain("Lantern");
     expect(lanternTouch[0]?.body).toContain("Tap the Lantern button");
+    expect(lanternTouch[0]?.body).toContain("tap glowing marks directly");
+    expect(lanternTouch[0]?.body).not.toContain("✓");
     expect(lanternTouch[2]?.body).toContain("Field Guide (Guide)");
 
     // Rainbow Lasso 3 steps + adaptation.

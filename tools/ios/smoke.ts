@@ -679,8 +679,8 @@ async function main(): Promise<void> {
       "screenshot",
       plazaScreenshot,
     ]);
-    // Track E27 opens the "Cozy Dash" New Discovery card on first outdoor arrival;
-    // tap the outer backdrop margin cleanly so touch movement resumes on a fresh install.
+    // Defensive backdrop-margin tap on arrival in Plaza (harmless when no discovery card
+    // is open; Cozy Dash was removed in 53f4ffd4) so touch movement resumes cleanly.
     await Bun.sleep(400);
     runAxe(axe, [
       "touch",

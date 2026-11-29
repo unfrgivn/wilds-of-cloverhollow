@@ -7130,7 +7130,7 @@ the old trail, the owl, and the clubhouse claim.
   `kits`, `trail`, `woods`, `qa`, plus 36/36 across 3 consecutive parallel
   runs of `kits`, `trail`, `woods`).
 
-## Milestone 165: Bespoke Taco Truck Kitchen Audio Foley, Cozy Battle-Faint Lullaby & Low-Pass Music Ducking, Complete Taco/Faint Haptic Coverage & Expansion Land Field Guides **Status:** ✅ Completed (2026-11-27)
+## Milestone 165B: Bespoke Taco Truck Kitchen Audio Foley, Cozy Battle-Faint Lullaby & Low-Pass Music Ducking, Complete Taco/Faint Haptic Coverage & Expansion Land Field Guides **Status:** ✅ Completed (2026-11-27)
 - Replaces borrowed minigame SFX in Chef Mateo's Taco Truck Kitchen with
   bespoke kitchen foley and haptics, adds a tender music-box lullaby + warm
   low-pass music ducking when Fae faints in battle (`battle.phase === "rest"`),
@@ -7488,9 +7488,10 @@ Milestone number in `docs/plan.md` at rebase time to avoid numbering collisions.
   cinema letterbox rendering, and 4 choreographed story cutscenes (`dawn-wakeup`,
   `plaza-hood-sighting`, `sue-bay-intro`, `jordan-pass-intro`).
 - **Track E5 (Real Overworld Tools, Cozy Dash & Spatial Puzzle Engine, Art Wave B):**
-  ✅ Completed (Milestone 193, 2026-11-28) — Stamina-free 1.45× Cozy Dash/Skip
+  ✅ Completed (Milestone 193, 2026-11-28; Cozy Dash later removed in `53f4ffd4` /
+  Milestone 290) — Originally shipped stamina-free 1.45× Cozy Dash/Skip
   (`Shift` / gamepad B or R2 / `.touch-dash` toggle + brisk surface dust puffs &
-  skip-lean); physical overworld Rainbow Lasso (grapple swing/lever/mirror/crate
+  skip-lean; removed in `53f4ffd4`); physical overworld Rainbow Lasso (grapple swing/lever/mirror/crate
   yank + 5-band rainbow arc), Blacklight Lantern lens (invisible stepping stones
   & axis-aligned prism beams), and die-cut 3-note Harmony Flute Wheel; pure
   60 Hz `src/core/puzzles.ts` + `src/core/puzzles-queries.ts`, strict
@@ -7677,8 +7678,9 @@ every remaining dimension to ship-ready storybook craft:
   exact Continue hashes and freezing cleanly at `0` under Reduced Motion and
   paused harness mode) plus celebratory hand-inked "New Discovery!" cards with
   adaptive Keyboard / Gamepad / iOS Touch controls on first tool/system unlock
-  (Lantern, Lasso, Flute, Cozy Dash, Charm Pins, Dual Combos, Clubhouse Garden,
-  Encore Shrine) persisted via `cloverhollow-discoveries`. Hash-safe, save-safe.
+  (Lantern, Lasso, Flute, Charm Pins, Dual Combos, Clubhouse Garden, Encore Shrine,
+  plus Skills & Spells and Fullscreen Valley Map; Cozy Dash card was removed in
+  `53f4ffd4` / Milestone 290) persisted via `cloverhollow-discoveries`. Hash-safe, save-safe.
 - **Track E28 ("Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder) — ✅ Completed (Milestone 278, 2026-11-28):**
   Pure world area-graph BFS (`src/core/wayfinder.ts`) + pure presentation
   Golden Guiding Butterfly (`src/render/guiding-butterfly.ts`), toggleable in
@@ -7692,8 +7694,9 @@ every remaining dimension to ship-ready storybook craft:
 - **Track E29 (Post-Wave-3 Final Integration, Memory/Chunk Audit & Ship Sign-Off) — ✅ Completed (Milestone 286, 2026-11-28):**
   Final end-to-end integration sweep across all converged Wave 3 & Phase 8 tracks
   (`E20` through `E28`): verified live `cutscenes: true` + Living Title -> 3-Slot
-  Save Bookmarks -> Dawn Wakeup -> Bedroom -> Kitchen -> Plaza -> Cozy Dash
-  Discovery -> Ask Maddie Guiding Butterfly -> Slot isolation, audited `< 500 kB`
+  Save Bookmarks -> Dawn Wakeup -> Bedroom -> Kitchen -> Plaza -> Ask Maddie
+  Guiding Butterfly -> Slot isolation (Cozy Dash discovery originally verified
+  here was subsequently removed in `53f4ffd4` / Milestone 290), audited `< 500 kB`
   chunks (`index` `142.5 kB < 360 kB`, largest app chunk `349.6 kB`) and all 148
   atlases (`<= 2048x2048`, `161.2 MB` peak resident iOS GPU RGBA), resolved
   cross-track integration seams (stinger/audio-playback circular ESM import,

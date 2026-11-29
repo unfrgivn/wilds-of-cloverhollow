@@ -185,7 +185,12 @@ describe("startBattle, Turn 0 enemy ambush big first hit, and BattleView", () =>
   });
 
   it("opens multi-foe formation with sneak and enemy ambush options", () => {
-    const base = createState(world, { ...parkFixture, party: ["maddie", "sue"] });
+    const laneSpawn = Object.keys(world.areas.lane!.spawns)[0]!;
+    const base = createState(world, {
+      area: "lane",
+      spawn: laneSpawn,
+      party: ["maddie", "sue"],
+    });
     const withCalms: State = {
       ...base,
       calms: { pup: 1, lamb: 1 },

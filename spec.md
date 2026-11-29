@@ -215,7 +215,7 @@ reference material only.
 - Approved npm dependencies. Anything else needs the owner's approval first,
   then an update to this list:
   - Runtime: `pixi.js` 8, `inkjs` 2, `@capacitor/core` 8, `@capacitor/ios` 8,
-    `@capacitor/preferences` 8 (the save slot; owner-approved 2026-10-05).
+    `@capacitor/preferences` 8 (the 3-slot Storybook Save Bookmarks; owner-approved 2026-10-05).
   - Dev: `typescript`, `vite`, `vitest`, `@playwright/test`,
     `@capacitor/cli` 8, `@types/bun`.
 - External tools (not npm dependencies): ImageMagick (art processing), ffmpeg,
@@ -5059,17 +5059,22 @@ trunks keep its two exits.
   Fae, Maddie, and accompanying party sprites (`computeTitleEntityPose`).
 - **Celebratory Hand-Inked "New Discovery!" Tool & Feature Cards
   (`src/shell/discoveries.ts`, `src/shell/discovery-catalog.ts`,
-  `src/ui/discovery-card.ts`, `src/ui/discovery-card.css`,
-  `src/shell/overlay-gates.ts`, `src/main.ts`, Milestone 273 / Track E27):**
+  `src/shell/discovery-steps.ts`, `src/shell/discoveries-detect.ts`,
+  `src/ui/discovery-card.ts`, `src/ui/discovery-card-art.ts`,
+  `src/ui/discovery-card.css`, `src/shell/overlay-gates.ts`, `src/main.ts`,
+  Milestone 273 / Track E27 + post-sprint reconciliation):**
   Pure unlock-diff detector (`detectUnlockedDiscoveries`, `diffNewDiscoveries`)
-  watches live overworld state transitions across all 7 active major unlocks
+  watches live overworld state transitions across all 9 active major unlocks
   (`lantern` Blacklight Lantern, `lasso` Rainbow Lasso, `flute` Harmony Flute,
   `charm-pins` Backpack Charm Pins, `dual-combos` Dual-Friend Combos,
-  `clubhouse-garden` Clubhouse Magical Garden, and `encore-shrine` Dream Encore
-  Shrine; Milestone 290 / Track E19AR removed the stale `dash` Cozy Dash card
-  after Cozy Dash removal in `53f4ffd4`, while `parseSeenDiscoveries` cleanly
-  drops any legacy `"dash"` entry in saved preferences) without mutating
-  `src/core` state or bumping save versions. Persists seen IDs via
+  `clubhouse-garden` Clubhouse Magical Garden, `encore-shrine` Dream Encore
+  Shrine, `skills` Character Skills & Spells when any party member learns a
+  Lv 3+ skill, and `valley-map` Fullscreen Valley Map when stepping into or
+  unlocking a second region outside Cloverhollow; Milestone 290 / Track E19AR
+  removed the stale `dash` Cozy Dash card after Cozy Dash removal in
+  `53f4ffd4`, while `parseSeenDiscoveries` cleanly drops any legacy `"dash"`
+  entry in saved preferences) without mutating `src/core` state or bumping save
+  versions. Persists seen IDs via
   `createPreferenceStore("cloverhollow-discoveries")`, syncs baseline on
   boot/reset/save load, and strictly bypasses auto-popup during paused harness
   stepping (`live: false`). Displays a die-cut watercolor `role="dialog"`
@@ -5078,20 +5083,22 @@ trunks keep its two exits.
   medallion paired with a bottom-right circular watercolor mentor/companion
   portrait medallion badge (`.discovery-portrait-badge`, `28 px` single /
   `24 px` twin stack on desktop; `24 px` / `20 px` on phone `<= 480 px` height,
-  mapped exhaustively across all 7 `DiscoveryIconKind`s by `discoveryPortraitCast`
+  mapped exhaustively across all 9 `DiscoveryIconKind`s by `discoveryPortraitCast`
   in `src/ui/portrait-medallion.ts` — Jordan for `lantern`, Coach Ash `"coach"`
   for `lasso`, Fae for `flute`/`clubhouse-garden`, Fae + Maddie for
-  `charm-pins`, Sue + Jordan for `dual-combos`, and Ranger Fern `"fern"` for
-  `encore-shrine`, Milestone 280 / Milestone 290), adaptive Keyboard / Gamepad /
-  iOS Touch control badges (`resolveDiscoveryControl`), `item` / `sticker` chime +
+  `charm-pins`/`skills`, Sue + Jordan for `dual-combos`, Ranger Fern `"fern"`
+  for `encore-shrine`, and Fae + Jordan for `valley-map`), adaptive Keyboard /
+  Gamepad / direct-touch iOS control badges (`resolveDiscoveryControl`, zero
+  removed `✓`/`×` button copy), `item` / `sticker` chime +
   `"light"` haptic, `>= 44 CSS px` interactive targets, WCAG focus restoration,
   `:root[data-discovery="open"]` defensive suppression of competing HUD/chrome/
   touch controls, and `discoveryOpen` gating across
   `src/shell/overlay-gates.ts`.
   - **3-Step Explorer-Tool Walkthrough (`lantern`, `lasso`, `flute`):**
     Acquiring any of the 3 major explorer tools opens a 3-step interactive
-    walkthrough (`resolveDiscoverySteps`) inside the Discovery Card while the
-    other 4 discoveries remain single-step cards. Each tool walks through its
+    walkthrough (`resolveDiscoverySteps` in `src/shell/discovery-steps.ts`,
+    re-exported from `src/shell/discovery-catalog.ts`) inside the Discovery
+    Card while the other 6 discoveries remain single-step cards. Each tool walks through its
     overworld, puzzle/melody, and battle/first-strike mechanics adapted to
     Keyboard, Gamepad, and iOS Touch (`lantern`: UV Light & Hidden Clues,
     Puzzles & Crystal Beams, Battle & First-Strikes; `lasso`: Swing & Grab,
@@ -8186,8 +8193,9 @@ trunks keep its two exits.
         `encounter.ts`, Milestone 260 / Track E22).
   - Save safety (`src/core/save.ts`): `garden?: GardenState`, `toolTiers?: ToolTiers`,
     and `seedPouch?: Record<string, number>` are optional on `State`, normalized to
-    `undefined` when untouched, and strictly validated at `SaveData.version = 10`,
-    keeping all legacy `v10` saves and all 77 recorded sim scripts bit-identical.
+    `undefined` when untouched, and strictly validated under current `SaveData.version = 11`
+    (introduced without breaking legacy `v10` saves, which upgrade seamlessly to `v11`,
+    keeping all 77 recorded sim scripts bit-identical).
   - Workbench craft polish, overlay hygiene & Sunshower Garden Dew synergy (Milestone 246):
     `src/ui/qa.css` hides `.qa-touch-trigger` under `:root[data-workbench="open"]`;
     `src/ui/ribbon-toast.css` hides `.ribbon-toast` under `:root[data-workbench="open"]`
@@ -9963,10 +9971,10 @@ trunks keep its two exits.
   same transient contract (Milestone 186): optional `state.cutscene` is omitted
   outside active cutscenes and `parseSave` refuses any mid-cutscene save, while
   optional `state.cutscenesSeen` (kebab-case cutscene IDs, omitted when empty)
-  round-trips cleanly at version 10 without bumping `SaveData.version`.
+  round-trips cleanly in current `SaveData.version = 11` (and migrated `v10` saves).
   Optional `state.puzzles` (`Record<string, boolean>`, kebab-case puzzle IDs,
-  omitted when empty) persists solved spatial puzzles cleanly at version 10
-  while transient `state.puzzleArea` (live room crate/mirror/lasso/flute-wheel
+  omitted when empty) persists solved spatial puzzles cleanly in `SaveData.version = 11`
+  (and migrated `v10` saves) while transient `state.puzzleArea` (live room crate/mirror/lasso/flute-wheel
   state) is omitted until interaction, cleared on area transitions, and
   stripped on serialize/parse (Milestone 193).
   Optional `state.encore` (`EncoreRecord`: `{ bosses, trophies }`, omitted when
@@ -9974,8 +9982,8 @@ trunks keep its two exits.
   `src/core/save.ts`, Milestone 191) and optional `state.decor` (`DecorState`:
   `{ swatch?, unlockedSwatches?, pedestals?, bedroomSlots?, visitorOffset?,
   fishTraded? }`, normalized and omitted when default, validated by `validDecor`
-  in `src/core/save.ts`, Milestone 195) likewise round-trip at version 10 while
-  keeping existing saves and recorded sims bit-identical.
+  in `src/core/save.ts`, Milestone 195) likewise round-trip in `SaveData.version = 11`
+  (and migrated `v10` saves) while keeping existing saves and recorded sims bit-identical.
 - Autosave (the shell, never blocking a frame) when Fae arrives in an area,
   a battle, arcade game, or cutscene ends, a dialogue closes, or the journal
   closes. The trigger is a pure function of the previous and next state

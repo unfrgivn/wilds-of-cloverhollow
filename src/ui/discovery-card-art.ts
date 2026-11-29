@@ -1,18 +1,10 @@
 import { element, setAttribute } from "./dom";
-import {
-  createPortraitMedallion,
-  createPortraitMedallionStack,
-  discoveryPortraitCast,
-} from "./portrait-medallion";
+import { createPortraitMedallion, createPortraitMedallionStack, discoveryPortraitCast }
+  from "./portrait-medallion";
 
 export type DiscoveryIconKind =
-  | "lantern"
-  | "lasso"
-  | "flute"
-  | "charm-pins"
-  | "dual-combos"
-  | "clubhouse-garden"
-  | "encore-shrine";
+  | "lantern" | "lasso" | "flute" | "charm-pins" | "dual-combos"
+  | "clubhouse-garden" | "encore-shrine" | "skills" | "valley-map";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -36,7 +28,6 @@ export const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> 
     'fill="#ffe47a" stroke="#47321f" stroke-width="1.1"/>' +
     '<path d="M52 21 L53.3 23.6 L56 25 L53.3 26.4 L52 29 L50.7 26.4 L48 25 L50.7 23.6 Z" ' +
     'fill="#fff2b2" stroke="#47321f" stroke-width="1.1"/>',
-
   lasso:
     '<path d="M23.2 28.58 C20.36 25.12 22.19 19.78 27.74 15.34 ' +
     'C33.3 10.91 41.3 8.39 47.57 9.1 C53.84 9.81 56.95 13.59 55.28 18.47 ' +
@@ -70,9 +61,8 @@ export const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> 
     'L17.2 54.1 L13.09 56.46 L14.06 51.82 L10.54 48.64 L15.26 48.13 Z" ' +
     'fill="#f5cb5c" stroke="#47321f" stroke-width="2.2" stroke-linejoin="round"/>' +
     '<path d="M51 40 L52.6 43.2 L55.8 44.8 L52.6 46.4 L51 49.6 L49.4 46.4 ' +
-    'L46.2 44.8 L49.4 43.2 Z" ' +
-    'fill="#ffe68a" stroke="#47321f" stroke-width="1.3" stroke-linejoin="round"/>',
-
+    'L46.2 44.8 L49.4 43.2 Z" fill="#ffe68a" stroke="#47321f" stroke-width="1.3" ' +
+    'stroke-linejoin="round"/>',
   flute:
     '<g transform="rotate(-26 32 34)">' +
     '<rect x="7" y="29" width="50" height="9" rx="4.5" fill="#d9eef5" ' +
@@ -82,8 +72,7 @@ export const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> 
     '<circle cx="27" cy="33.5" r="2" fill="#7ecce6" stroke="#47321f" stroke-width="1.3"/>' +
     '<circle cx="34" cy="33.5" r="2" fill="#a2ce8f" stroke="#47321f" stroke-width="1.3"/>' +
     '<circle cx="41" cy="33.5" r="2" fill="#f2b2c6" stroke="#47321f" stroke-width="1.3"/>' +
-    '<circle cx="48" cy="33.5" r="2" fill="#f5dc82" stroke="#47321f" stroke-width="1.3"/>' +
-    "</g>" +
+    '<circle cx="48" cy="33.5" r="2" fill="#f5dc82" stroke="#47321f" stroke-width="1.3"/></g>' +
     '<path d="M23 24 V13 L32 11 V21" fill="none" stroke="#47321f" ' +
     'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<circle cx="20.5" cy="24.5" r="3.2" fill="#f2b2c6" stroke="#47321f" stroke-width="1.8"/>' +
@@ -91,7 +80,6 @@ export const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> 
     '<path d="M46 42 V32 L53 30.5 V39.5" fill="none" stroke="#47321f" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<circle cx="43.8" cy="42.5" r="2.9" fill="#ffe27a" stroke="#47321f" stroke-width="1.7"/>',
-
   "charm-pins":
     '<polygon points="24,38 18,55 26,50.5 31.5,55 31.5,40" fill="#ef8fa6" ' +
     'stroke="#47321f" stroke-width="2.2" stroke-linejoin="round"/>' +
@@ -103,7 +91,6 @@ export const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> 
     '32,33 24.4,37.2 26.2,28.8 20,23.1 28.4,22.2" ' +
     'fill="#f8c846" stroke="#47321f" stroke-width="2.1" stroke-linejoin="round"/>' +
     '<circle cx="23.5" cy="18.5" r="2.2" fill="#ffffff" opacity="0.85"/>',
-
   "dual-combos":
     '<path d="M24 44 C13 36 10 30 11.5 24.5 C13.2 18.5 20.5 17.8 24 23 ' +
     'C27.5 17.8 34.8 18.5 36.5 24.5 C38 30 35 36 24 44 Z" ' +
@@ -115,36 +102,50 @@ export const DISCOVERY_ICON_MARKUP: Readonly<Record<DiscoveryIconKind, string>> 
     'fill="#ffe27a" stroke="#47321f" stroke-width="1.8" stroke-linejoin="round"/>' +
     '<circle cx="15" cy="15" r="2.2" fill="#ffe68a" stroke="#47321f" stroke-width="1.1"/>' +
     '<circle cx="51" cy="17" r="2.2" fill="#ffe68a" stroke="#47321f" stroke-width="1.1"/>',
-
   "clubhouse-garden":
-    '<path d="M14 40 H50 L47 53 H17 Z" fill="#c98e5b" ' +
-    'stroke="#47321f" stroke-width="2.4" stroke-linejoin="round"/>' +
-    '<rect x="11" y="35" width="42" height="6.5" rx="3" fill="#dfb07e" ' +
-    'stroke="#47321f" stroke-width="2.3"/>' +
-    '<path d="M32 35 V23" stroke="#47321f" stroke-width="2.6" stroke-linecap="round"/>' +
-    '<path d="M32 31 C24 31 19 26 19 21 C25 20 30 24 32 31 Z" fill="#89c97a" ' +
-    'stroke="#47321f" stroke-width="2.1" stroke-linejoin="round"/>' +
+    '<path d="M14 40 H50 L47 53 H17 Z" fill="#c98e5b" stroke="#47321f" ' +
+    'stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<rect x="11" y="35" width="42" height="6.5" rx="3" fill="#dfb07e" stroke="#47321f" ' +
+    'stroke-width="2.3"/><path d="M32 35 V23" stroke="#47321f" stroke-width="2.6" ' +
+    'stroke-linecap="round"/><path d="M32 31 C24 31 19 26 19 21 C25 20 30 24 32 31 Z" ' +
+    'fill="#89c97a" stroke="#47321f" stroke-width="2.1" stroke-linejoin="round"/>' +
     '<path d="M32 31 C40 31 45 26 45 21 C39 20 34 24 32 31 Z" fill="#a2d98f" ' +
     'stroke="#47321f" stroke-width="2.1" stroke-linejoin="round"/>' +
     '<circle cx="32" cy="18" r="8.5" fill="#ffd452" stroke="#47321f" stroke-width="2.3"/>' +
     '<circle cx="29.5" cy="15.5" r="2.2" fill="#fff8d6"/>' +
-    '<path d="M49 12 L50.6 15.2 L53.8 16.8 L50.6 18.4 L49 21.6 ' +
-    'L47.4 18.4 L44.2 16.8 L47.4 15.2 Z" ' +
-    'fill="#ffe68a" stroke="#47321f" stroke-width="1.2" stroke-linejoin="round"/>',
-
+    '<path d="M49 12 L50.6 15.2 L53.8 16.8 L50.6 18.4 L49 21.6 L47.4 18.4 L44.2 16.8 ' +
+    'L47.4 15.2 Z" fill="#ffe68a" stroke="#47321f" stroke-width="1.2" stroke-linejoin="round"/>',
   "encore-shrine":
-    '<path d="M16 52 V28 C16 17 23 12 32 12 C41 12 48 17 48 28 V52 Z" ' +
-    'fill="#efe6d4" stroke="#47321f" stroke-width="2.5" stroke-linejoin="round"/>' +
-    '<path d="M22 52 V30 C22 23 26.5 19 32 19 C37.5 19 42 23 42 30 V52 Z" ' +
-    'fill="#d9c2f7" stroke="#47321f" stroke-width="2.1"/>' +
-    '<rect x="11" y="50" width="42" height="5.5" rx="2.5" fill="#d8c3a5" ' +
-    'stroke="#47321f" stroke-width="2.2"/>' +
-    '<polygon points="32,23 34.4,28.4 40.2,29 35.8,32.9 37.1,38.6 ' +
-    '32,35.6 26.9,38.6 28.2,32.9 23.8,29 29.6,28.4" ' +
-    'fill="#ffe27a" stroke="#47321f" stroke-width="1.7" stroke-linejoin="round"/>' +
+    '<path d="M16 52 V28 C16 17 23 12 32 12 C41 12 48 17 48 28 V52 Z" fill="#efe6d4" ' +
+    'stroke="#47321f" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M22 52 V30 C22 23 26.5 19 32 19 C37.5 19 42 23 42 30 V52 Z" fill="#d9c2f7" ' +
+    'stroke="#47321f" stroke-width="2.1"/>' +
+    '<rect x="11" y="50" width="42" height="5.5" rx="2.5" fill="#d8c3a5" stroke="#47321f" ' +
+    'stroke-width="2.2"/><polygon points="32,23 34.4,28.4 40.2,29 35.8,32.9 37.1,38.6 ' +
+    '32,35.6 26.9,38.6 28.2,32.9 23.8,29 29.6,28.4" fill="#ffe27a" stroke="#47321f" ' +
+    'stroke-width="1.7" stroke-linejoin="round"/>' +
     '<circle cx="19" cy="12" r="2.8" fill="#ffe68a" stroke="#47321f" stroke-width="1.3"/>' +
     '<circle cx="32" cy="7.5" r="3.4" fill="#ffd24d" stroke="#47321f" stroke-width="1.4"/>' +
     '<circle cx="45" cy="12" r="2.8" fill="#ffe68a" stroke="#47321f" stroke-width="1.3"/>',
+  skills:
+    '<path d="M12 22 C18 18 27 19 32 23 C37 19 46 18 52 22 V48 C46 44 37 45 32 49 ' +
+    'C27 45 18 44 12 48 Z" fill="#f8f2ff" stroke="#47321f" stroke-width="2.4" ' +
+    'stroke-linejoin="round"/><path d="M32 23 V49" stroke="#47321f" stroke-width="2.2" ' +
+    'stroke-linecap="round"/><path d="M17 29 H27 M17 35 H26 M37 29 H47 M38 35 H47" ' +
+    'stroke="#9e87e0" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M32 9 L34.8 15.2 L41 18 L34.8 20.8 L32 27 L29.2 20.8 L23 18 L29.2 15.2 Z" ' +
+    'fill="#ffe27a" stroke="#47321f" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<circle cx="16" cy="15" r="2.3" fill="#b7a4f7" stroke="#47321f" stroke-width="1.2"/>' +
+    '<circle cx="48" cy="15" r="2.3" fill="#9cdbc4" stroke="#47321f" stroke-width="1.2"/>',
+  "valley-map":
+    '<polygon points="10,16 25,12 39,17 54,13 54,48 39,52 25,47 10,51" fill="#fbf0d5" ' +
+    'stroke="#47321f" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M25 12 V47 M39 17 V52" stroke="#c8ab7a" stroke-width="1.8"/>' +
+    '<path d="M15 39 C21 31 28 36 33 29 C38 23 44 27 49 21" fill="none" stroke="#5fa87c" ' +
+    'stroke-width="2.6" stroke-dasharray="4 3" stroke-linecap="round"/>' +
+    '<circle cx="17" cy="38" r="3.4" fill="#90cc8a" stroke="#47321f" stroke-width="1.8"/>' +
+    '<path d="M47 16 L49 20.5 L53.5 22.5 L49 24.5 L47 29 L45 24.5 L40.5 22.5 L45 20.5 Z" ' +
+    'fill="#ffe27a" stroke="#47321f" stroke-width="1.6" stroke-linejoin="round"/>',
 };
 
 export function createIconSvg(kind: DiscoveryIconKind): SVGSVGElement {

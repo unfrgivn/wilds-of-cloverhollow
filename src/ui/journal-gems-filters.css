@@ -1,0 +1,113 @@
+.journal-gems-grid[hidden],
+.journal-gems-empty[hidden] { display: none; }
+
+.journal-gems-toolbar,
+.journal-gems-empty { animation: field-note-pop 170ms cubic-bezier(0.22, 1.3, 0.36, 1); }
+
+.journal-gems-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 6px; flex: 0 0 auto;
+  padding-bottom: 4px; border-bottom: 1.5px dashed #47321f28;
+}
+
+.journal-gems-filters {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0;
+}
+
+.journal-gems-filter {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 22px; padding: 1px 9px; box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  background: #fffaf2; color: #5a4028;
+  font: 900 10px/1.15 var(--sticker-font); font-variant-numeric: tabular-nums;
+  white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+
+.journal-gems-filter.is-active {
+  background: linear-gradient(180deg, #faf5ff 0%, #e4d1ff 100%);
+  box-shadow: inset 0 0 0 1px #fffdf9, 0 1px 0 #47321f28;
+  color: var(--sticker-ink);
+}
+
+.journal-gems-filter:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.journal-gems-geode {
+  display: inline-flex; align-items: center; gap: 4.5px; flex: 0 0 auto;
+  padding: 2.5px 9px; border: 1.5px solid #47321f55; border-radius: 999px;
+  background: #fffaf2; box-shadow: inset 0 0 0 1px #fffdf8;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+
+.journal-gems-geode.is-complete {
+  border-color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
+  box-shadow: inset 0 0 0 1px #c98f22;
+}
+
+.journal-gems-geode-label {
+  color: #6b4e33; font-size: 9px; font-weight: 900;
+  letter-spacing: 0.05em; text-transform: uppercase; line-height: 1;
+}
+
+.journal-gems-geode.is-complete .journal-gems-geode-label { color: var(--sticker-ink); }
+
+.journal-gems-geode-pip {
+  width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; flex: 0 0 auto;
+}
+
+.journal-gems-geode-pip.is-found {
+  border: 1.5px solid var(--sticker-ink);
+  box-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / 0.55), 0 1px 0 #47321f26;
+}
+
+.journal-gems-geode-pip.is-missing {
+  border: 1.5px dashed #47321f66; background: #efe5cf;
+}
+
+.journal-gems-empty {
+  margin: 4px 0; padding: 18px 14px;
+  border: 1.5px dashed #47321f66; border-radius: 14px;
+  background: #fffaf2; color: #5a4028;
+  font-size: 11.5px; font-weight: 800; line-height: 1.35; text-align: center;
+}
+
+.journal-gems-card { gap: 5px; padding: 7px 14px 8px; }
+.journal-gem-tile { padding: 4.5px 8px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-gems-filter:hover { background: #f2e8ff; transform: translateY(-1px); }
+  .journal-gems-filter.is-active:hover {
+    background: linear-gradient(180deg, #fcf9ff 0%, #dbc2ff 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-gems-filter { transition: none; }
+  .journal-gems-filter:hover { transform: none; }
+  .journal-gems-toolbar, .journal-gems-empty { animation: none; }
+}
+
+:root[data-reduced-motion="on"] .journal-gems-filter { transition: none; }
+:root[data-reduced-motion="on"] .journal-gems-filter:hover { transform: none; }
+:root[data-reduced-motion="on"] .journal-gems-toolbar,
+:root[data-reduced-motion="on"] .journal-gems-empty { animation: none; }
+
+@media (max-height: 500px) {
+  .journal-gems-overlay { inset: 6px; }
+  .journal-gems-card { gap: 3px; padding: 4px 10px 5px; max-height: calc(100% - 6px); }
+  .journal-gems-toolbar { gap: 4px; padding-bottom: 2.5px; }
+  .journal-gems-filters { gap: 4px; }
+  .journal-gems-filter { min-height: 19px; padding: 0 7px; font-size: 8.8px; }
+  .journal-gems-geode { gap: 3.5px; padding: 1.5px 7px; }
+  .journal-gems-geode-label { font-size: 8px; }
+  .journal-gems-geode-pip { width: 9px; height: 9px; }
+  .journal-gems-grid { gap: 3px; }
+  .journal-gem-tile { padding: 2.5px 7px; }
+  .journal-gems-footer { padding: 2px 8px; font-size: 9.2px; }
+}
+
+:root[data-touch="on"] .journal-gems-filter {
+  min-height: 44px; padding: 6px 12px; font-size: 11px;
+}

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 382 + Phase D Complete: Ending Credits Gamepad D-Pad Left/Right Corner Stamp Cycling, Postcard Scrapbook Lightbox Home/End Jump & encore-shrine-detail/workbench-garden <=480-Line UI Gate, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps & Album/Credits Stamp Cycling + motion-npc <=475-Line Render Gate, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 383 + Phase D Complete: 12-of-12 Journal Modal Mastery — Star Gem Field Ledger 7-Gem Rainbow Geode Progress Strip & Filter Pills + Valley Games Trophy Ledger 21-Star Progress Bar & Filter Pills, Ending Credits Gamepad D-Pad Corner Stamp Cycling & <=480-Line UI Gate, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps & Album/Credits Stamp Cycling, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7973,7 +7973,17 @@ trunks keep its two exits.
   (`28 px` phone) circular smiling **Grandpa Barnaby** watercolor bust curator
   medallion (`.journal-gems-curator`, `createPortraitMedallion("barnaby", "happy")`,
   shared responsive/reduced-motion/focus-visible `src/ui/journal-curator-medallions.css`,
-  preloaded via `preloadPortraitMedallions()` on open, Milestone 322), full keyboard 2D
+  preloaded via `preloadPortraitMedallions()` on open, Milestone 322), polite atomic
+  `aria-live="polite"` / `aria-atomic="true"` header count badge, a compact single-row
+  `.journal-gems-toolbar` (`src/ui/journal-gems-filters.css`, zero edits to `journal.css`,
+  Milestone 382) pairing `aria-pressed` filter pills (`All · 7`, `Found · N`, `Hidden · M`,
+  pure `GEM_LEDGER_FILTERS`, `stepGemLedgerFilter`, `filterStarGems`, `emptyGemFilterMessage`,
+  warm dashed `.journal-gems-empty` card when empty, `>= 44 px` touch height under
+  `:root[data-touch="on"]`, unmodified `Digit1`–`3`, `[`/`]`, and `stepTab` Gamepad `LB`/`RB`
+  cycling, resetting cleanly to `"all"` on `open()` & `clear()`) with a 7-pip **Rainbow Geode
+  Charge Strip** (`.journal-gems-geode`, `role="progressbar"`, `aria-valuemin="0"`,
+  `aria-valuemax="7"`, `aria-valuenow`, lighting each found gem pip in its exact jewel `color`
+  and muting unfound pips in dashed cream), full keyboard 2D
   tile focus & scrolling parity (`role="list"` on `.journal-gems-grid`,
   `tabIndex = 0` + `role="listitem"` + descriptive `aria-label` + WCAG
   `:focus-visible` outline ring on every `.journal-gem-tile`, 2D
@@ -8439,18 +8449,26 @@ trunks keep its two exits.
   `[1, 3, 5]` streak, `Chef Mateo's Taco Truck` `[100, 300, 500]` pts) into achievable 3-star
   Trophy Ranks (`0..21 ★`), personal best readouts, next-star goals (`Next ★: ...` / `★ Champion!`),
   and host expression states (`happy` at `>= 2 ★`, `neutral` at `1 ★`, `determined` at `0 ★`).
-  Rendered by the hand-inked storybook **Valley Games** modal (`src/ui/journal-arcade.{ts,css}`,
-  routed to `ui-journal-modals`, composed into `src/ui/journal-field-note.ts` with
-  `JournalFieldNoteSource.arcadeRecords` widened to `Partial<MinigameRecords>` in
-  `src/ui/journal-field-note-data.ts`), launched from `.journal-arcade-btn` (`"🏆 Games"` /
-  `"🏆 Games · N/21 ★"`, `:root[data-touch="on"] min-height: 44px`) in the Field Treasures header;
-  features a hand-inked `#47321f` golden arcade-trophy SVG header emblem (no SVG `<text>` nodes),
-  polite atomic `N/21 ★` / golden `★ 21/21 CHAMPION!` count pill, compact 2-column grid with the
-  7th card centered cleanly below (`role="list"`/`role="listitem"`), expression-reactive painted
-  watercolor host bust medallions (`38 px` desktop / `30 px` phone, golden corner star badge at
-  `3 ★`), 3-star rank strips (`aria-label="${stars} of 3 stars"`), 2D keyboard/gamepad navigation
-  (`Arrow`/`Home`/`End`/`PageUp`/`PageDown`, `Escape`/`X`/`B`/backdrop/`×` restoring Field
-  Treasures & focus directly to `.journal-arcade-btn`), M133 paper foley, 100%
+  Rendered by the hand-inked storybook **Valley Games** modal (`src/ui/journal-arcade.{ts,css}` +
+  zero-cycle `src/ui/journal-arcade-helpers.ts`, routed to `ui-journal-modals`, composed into
+  `src/ui/journal-field-note.ts` with `JournalFieldNoteSource.arcadeRecords` widened to
+  `Partial<MinigameRecords>` in `src/ui/journal-field-note-data.ts`), launched from
+  `.journal-arcade-btn` (`"🏆 Games"` / `"🏆 Games · N/21 ★"`, `:root[data-touch="on"] min-height:
+  44px`) in the Field Treasures header; features a hand-inked `#47321f` golden arcade-trophy SVG
+  header emblem (no SVG `<text>` nodes), polite atomic `N/21 ★` / golden `★ 21/21 CHAMPION!` count
+  pill, a compact single-row `.journal-arcade-toolbar` (Milestone 382) pairing `aria-pressed`
+  filter pills (`All · 7`, `Champion ★★★ · N`, `To Master · M`, pure `ARCADE_LEDGER_FILTERS`,
+  `stepArcadeLedgerFilter`, `filterValleyGames`, `emptyArcadeFilterMessage`, warm dashed
+  `.journal-arcade-empty` card when empty, `>= 44 px` touch height under `:root[data-touch="on"]`,
+  unmodified `Digit1`–`3`, `[`/`]`, and `stepTab` Gamepad `LB`/`RB` cycling, resetting cleanly to
+  `"all"` on `open()` & `clear()`) with a golden **21-Star Trophy Progress Bar**
+  (`.journal-arcade-meter`, `role="progressbar"`, `aria-valuemin="0"`, `aria-valuemax="21"`,
+  `aria-valuenow`), compact 2-column grid with the 7th card centered cleanly below
+  (`role="list"`/`role="listitem"`), expression-reactive painted watercolor host bust medallions
+  (`38 px` desktop / `30 px` phone, golden corner star badge at `3 ★`), 3-star rank strips
+  (`aria-label="${stars} of 3 stars"`), 2D keyboard/gamepad navigation
+  (`Arrow`/`Home`/`End`/`PageUp`/`PageDown`, `Escape`/`Backspace`/`X`/`B`/backdrop/`×` restoring
+  Field Treasures & focus directly to `.journal-arcade-btn`), M133 paper foley, 100%
   `@media (hover: hover) and (pointer: fine)` zero-sticky-hover CSS, Reduced Motion, and Safari/iOS
   `-webkit-touch-callout: none` parity.
 - **Illustrated Cast Yearbook & 5-Expression Watercolor Portrait Viewer** (Milestone 314): pure

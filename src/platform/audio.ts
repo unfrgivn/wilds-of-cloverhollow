@@ -25,6 +25,7 @@ import {
 } from "./music-mix";
 import { createPreferenceStore } from "./preference-store";
 import { playStinger, registerStingerAudition, type StingerId } from "./stingers";
+import { buildVoiceGreetingCadence, registerVoiceAudition } from "./voice-audition";
 import {
   applyExpressionProsody, blipFrequency, dialogueProsody, type VoiceExpression,
 } from "./voices";
@@ -368,33 +369,31 @@ export function createAudio(
     if (entries.length > 120) entries.shift();
     return entry;
   };
-  const auditionHandler = (id: StingerId): boolean => {
-    const played = playRecipe(id, 0);
-    record(0, id, played);
-    return played;
-  };
-  registerStingerAudition(auditionHandler);
+  registerStingerAudition((id: StingerId): boolean => {
+    const played = playRecipe(id, 0); record(0, id, played); return played;
+  });
+  registerVoiceAudition((speaker: string, expression: VoiceExpression): boolean => {
+    if (muted || gainForAudioLevel(level) <= 0) return false;
+    unlock();
+    const audio = context;
+    if (audio === null || master === null || stateOf(audio) !== "running") return false;
+    const now = audio.currentTime;
+    for (const step of buildVoiceGreetingCadence(speaker, expression)) {
+      const segs = voiceBlipSegments(step.blip, step.blip.duration, step.blip.gain, 0.003, 0.3);
+      scheduleRecipe(audio, master, noiseBuffer, segs, now + step.offsetSec);
+    }
+    return true;
+  });
 
   return {
     play: (cue, tick, info) => record(tick, cue, playRecipe(cue, tick, info)),
-    playAmbientChatter,
-    playEffect,
+    playAmbientChatter, playEffect,
     effects: () => playedEffects.slice(),
-    clearEffects: () => {
-      playedEffects.length = 0;
-    },
-    toggle,
-    muted: () => muted,
-    setLevel,
-    level: () => level,
-    setSoundtrack,
-    setWeather,
-    toggleMusic,
-    musicMuted: () => musicMuted,
-    setMusicLevel,
-    musicLevel: () => musicLevel,
-    toggleAmbience,
-    ambienceMuted: () => ambienceMuted,
+    clearEffects: () => { playedEffects.length = 0; },
+    toggle, muted: () => muted, setLevel, level: () => level,
+    setSoundtrack, setWeather, toggleMusic, musicMuted: () => musicMuted,
+    setMusicLevel, musicLevel: () => musicLevel,
+    toggleAmbience, ambienceMuted: () => ambienceMuted,
     music: () => ({
       track: soundtrack.track,
       ambience: soundtrack.ambience,
@@ -421,6 +420,7 @@ export function createAudio(
     state: () => stateOf(context),
     dispose: () => {
       registerStingerAudition(null);
+      registerVoiceAudition(null);
     },
   };
 }

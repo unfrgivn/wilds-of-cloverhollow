@@ -1,0 +1,107 @@
+.journal-cast-detail { gap: 4.5px; padding: 6px 10px; }
+.journal-cast-expr-section { padding: 4px 8px; }
+.journal-cast-bio-box { padding: 5px 9px; }
+
+.journal-cast-voice-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
+  padding: 3px 8px; box-sizing: border-box;
+  border: 1.5px solid #47321f44; border-radius: 11px;
+  background: linear-gradient(180deg, #fffdf4 0%, #f9efd2 100%);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+
+.journal-cast-voice-meta {
+  display: flex; align-items: center; gap: 7px; flex: 1 1 auto; min-width: 0;
+}
+
+.journal-cast-timbre {
+  display: inline-flex; align-items: center; flex: 0 0 auto; padding: 2px 8px;
+  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  background: #fff9e2; color: var(--sticker-ink);
+  font-size: 10px; font-weight: 900; line-height: 1.2; white-space: nowrap;
+}
+
+.journal-cast-voice-status {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #5b432b; font-size: 10px; font-weight: 800; line-height: 1.2;
+}
+.journal-cast-voice-status:empty { display: none; }
+
+.journal-cast-voice-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 0 0 auto;
+  min-height: 26px; padding: 2px 10px; box-sizing: border-box;
+  border: 2px solid var(--sticker-ink); border-radius: 999px;
+  background: linear-gradient(180deg, #eff8dc 0%, #d4ebb0 100%);
+  box-shadow: inset 0 0 0 1.5px #fffef7, 0 1.5px 0 #47321f33;
+  color: var(--sticker-ink); font: 900 10.5px/1.15 var(--sticker-font); white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+
+.journal-cast-voice-btn.is-speaking {
+  background: linear-gradient(180deg, #fff4b8 0%, #f6cf4f 100%);
+  box-shadow: inset 0 0 0 1.5px #fffef7, 0 0 0 2px #f6cf4f88;
+}
+
+.journal-cast-voice-btn:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.journal-cast-wave {
+  display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; flex: 0 0 auto;
+}
+
+.journal-cast-wave-bar {
+  width: 2.5px; height: 5px; border-radius: 999px; background: #8c621b; transform-origin: bottom;
+}
+.journal-cast-wave-bar:nth-child(2) { height: 9px; }
+.journal-cast-wave-bar:nth-child(3) { height: 6.5px; }
+
+.journal-cast-voice-btn.is-speaking .journal-cast-wave-bar {
+  background: var(--sticker-ink); animation: cast-voice-wave 240ms ease-in-out infinite alternate;
+}
+.journal-cast-voice-btn.is-speaking .journal-cast-wave-bar:nth-child(2) { animation-delay: 70ms; }
+.journal-cast-voice-btn.is-speaking .journal-cast-wave-bar:nth-child(3) { animation-delay: 140ms; }
+
+@keyframes cast-voice-wave {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1.2); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-cast-voice-btn:hover {
+    background: linear-gradient(180deg, #fff6ca 0%, #f7d96f 100%); transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-cast-voice-btn { transition: none; }
+  .journal-cast-voice-btn:hover { transform: none; }
+  .journal-cast-voice-btn.is-speaking .journal-cast-wave-bar { animation: none; transform: none; }
+}
+:root[data-reduced-motion="on"] .journal-cast-voice-btn { transition: none; }
+:root[data-reduced-motion="on"] .journal-cast-voice-btn:hover { transform: none; }
+:root[data-reduced-motion="on"] .journal-cast-voice-btn.is-speaking .journal-cast-wave-bar {
+  animation: none; transform: none;
+}
+
+@media (max-height: 500px) and (min-width: 681px) {
+  .journal-cast-detail[data-cast-mode="met"] {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start; align-items: center; gap: 4px 8px;
+  }
+  .journal-cast-detail[data-cast-mode="met"] .journal-cast-detail-head { grid-column: 1; grid-row: 1; }
+  .journal-cast-detail[data-cast-mode="met"] .journal-cast-voice-row {
+    grid-column: 2; grid-row: 1; padding: 2px 6px; gap: 6px;
+  }
+  .journal-cast-detail[data-cast-mode="met"] .journal-cast-voice-meta {
+    flex-direction: column; align-items: flex-start; gap: 2px; max-width: 132px;
+  }
+  .journal-cast-detail[data-cast-mode="met"] .journal-cast-timbre { padding: 1.5px 6px; font-size: 9px; }
+  .journal-cast-detail[data-cast-mode="met"] .journal-cast-voice-status { font-size: 8.6px; max-width: 100%; }
+  .journal-cast-detail[data-cast-mode="met"] .journal-cast-expr-section { grid-column: 1 / -1; grid-row: 2; }
+  .journal-cast-detail[data-cast-mode="met"] .journal-cast-bio-box { grid-column: 1 / -1; grid-row: 3; }
+}
+
+:root[data-touch="on"] .journal-cast-voice-btn {
+  min-height: 44px; padding: 4px 12px; font-size: 11px;
+}

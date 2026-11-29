@@ -1,13 +1,24 @@
 import "./journal-cast.css";
 import { element, setAttribute, setText } from "./dom";
+import {
+  buildCastDetail,
+  CAST_EXPRESSION_ORDER,
+  formatVoiceAuditionStatus,
+  HEADER_CAST_MARKUP,
+  makeBtn,
+  makeSvg,
+  setAttrs,
+  textEl,
+} from "./journal-cast-voice";
 import { applyModalScrollKey, cycleIndex, isModalDismissKey } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
 import type {
   CastDirectorySummary, CastEntryId, CastGroup, CastYearbookEntry,
 } from "../core/cast-directory";
+import { auditionCharacterVoice } from "../platform/voice-audition";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
+export { CAST_EXPRESSION_ORDER, HEADER_CAST_MARKUP };
 
 export type CastFilter = "all" | CastGroup;
 export type JournalCastOptions = {
@@ -29,65 +40,7 @@ const FILTER_META: readonly { id: CastFilter; label: string; aria: string }[] = 
   { id: "town", label: "Town & Valley", aria: "Show Town and Valley friends" },
   { id: "leaders", label: "Valley Leaders", aria: "Show Valley Leaders" },
 ];
-export const CAST_EXPRESSION_ORDER: readonly {
-  id: PortraitExpression; label: string; key: string;
-}[] = [
-  { id: "neutral", label: "Neutral", key: "1" }, { id: "happy", label: "Happy", key: "2" },
-  { id: "surprised", label: "Surprised", key: "3" },
-  { id: "determined", label: "Determined", key: "4" },
-  { id: "worried", label: "Worried", key: "5" },
-];
-const GROUP_LABELS: Readonly<Record<CastGroup, string>> = {
-  party: "Party & Family", town: "Town & Valley", leaders: "Valley Leaders",
-};
 
-/** Hand-inked #47321f inline SVG storybook portrait-frame-and-heart emblem (zero <text>). */
-export const HEADER_CAST_MARKUP =
-  '<rect x="4.5" y="4.5" width="21" height="23" rx="4" fill="#f7e3b6" ' +
-  'stroke="#47321f" stroke-width="1.8" stroke-linejoin="round"/>' +
-  '<rect x="7.5" y="7.5" width="15" height="14" rx="2.5" fill="#fffaf0" ' +
-  'stroke="#47321f" stroke-width="1.35"/>' +
-  '<circle cx="15" cy="12.6" r="2.7" fill="#f3b896" stroke="#47321f" stroke-width="1.2"/>' +
-  '<path d="M 10.6 20.6 C 11 17.2 13 16 15 16 C 17 16 19 17.2 19.4 20.6 Z" ' +
-  'fill="#93c485" stroke="#47321f" stroke-width="1.2" stroke-linejoin="round"/>' +
-  '<path d="M 9.6 24.4 H 18.6" stroke="#7e6143" stroke-width="1.2" stroke-linecap="round"/>' +
-  '<path d="M 23.4 27.6 C 23.4 27.6 18.2 24.2 18.2 20.7 C 18.2 18.9 19.6 17.8 21.1 17.8 ' +
-  'C 22.2 17.8 23 18.4 23.4 19.3 C 23.8 18.4 24.6 17.8 25.7 17.8 C 27.2 17.8 28.6 18.9 ' +
-  '28.6 20.7 C 28.6 24.2 23.4 27.6 23.4 27.6 Z" ' +
-  'fill="#eb7c94" stroke="#47321f" stroke-width="1.35" stroke-linejoin="round"/>' +
-  '<path d="M 6.2 2.4 L 7 4.2 L 8.8 5 L 7 5.8 L 6.2 7.6 L 5.4 5.8 L 3.6 5 L 5.4 4.2 Z" ' +
-  'fill="#f6cf4f" stroke="#47321f" stroke-width="0.95" stroke-linejoin="round"/>';
-
-const SILHOUETTE_MARKUP =
-  '<circle cx="32" cy="24" r="10.5" fill="#523a25" stroke="#47321f" stroke-width="2"/>' +
-  '<path d="M 14 54 C 15 41 22 36 32 36 C 42 36 49 41 50 54 Z" ' +
-  'fill="#523a25" stroke="#47321f" stroke-width="2" stroke-linejoin="round"/>' +
-  '<path d="M 28.5 22.5 C 28.5 18.6 35.5 18.6 35.5 22.2 C 35.5 24.8 32 25.2 32 28.2" ' +
-  'fill="none" stroke="#fff6d6" stroke-width="2.8" stroke-linecap="round"/>' +
-  '<circle cx="32" cy="32.4" r="1.8" fill="#fff6d6"/>' +
-  '<path d="M 12 15 L 13.3 18 L 16.3 19.3 L 13.3 20.6 L 12 23.6 L 10.7 20.6 L 7.7 19.3 ' +
-  'L 10.7 18 Z" fill="#f6cf4f" stroke="#47321f" stroke-width="0.9"/>' +
-  '<path d="M 52 13 L 53 15.3 L 55.3 16.3 L 53 17.3 L 52 19.6 L 51 17.3 L 48.7 16.3 ' +
-  'L 51 15.3 Z" fill="#f6cf4f" stroke="#47321f" stroke-width="0.8"/>';
-
-const setAttrs = (node: Element, pairs: Record<string, string>): void => {
-  for (const [k, v] of Object.entries(pairs)) setAttribute(node, k, v);
-};
-const makeSvg = (cls: string, viewBox: string, markup: string): SVGSVGElement => {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  setAttrs(svg, { class: cls, viewBox, "aria-hidden": "true" }); svg.innerHTML = markup; return svg;
-};
-const makeBtn = (cls: string, aria: string, text = ""): HTMLButtonElement => {
-  const btn = element("button", cls);
-  btn.type = "button"; btn.setAttribute("aria-label", aria);
-  if (text !== "") btn.textContent = text; return btn;
-};
-function textEl<K extends keyof HTMLElementTagNameMap>(
-  tag: K, cls: string, text: string, parent?: Element, hidden = false,
-): HTMLElementTagNameMap[K] {
-  const node = element(tag, cls, parent); node.textContent = text;
-  if (hidden) node.setAttribute("aria-hidden", "true"); return node;
-}
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
 
@@ -96,70 +49,21 @@ export function stepCastFilter(current: CastFilter, delta: -1 | 1): CastFilter {
   const idx = CAST_FILTERS.indexOf(current);
   return CAST_FILTERS[cycleIndex(idx === -1 ? 0 : idx, CAST_FILTERS.length, delta)] ?? "all";
 }
-const filterCast = (entries: readonly CastYearbookEntry[], f: CastFilter): CastYearbookEntry[] =>
-  f === "all" ? [...entries] : entries.filter((entry) => entry.group === f);
+
+/** Filters Cast Yearbook entries by selected group tab (`"all"` returns a shallow copy). */
+export function filterCast(
+  entries: readonly CastYearbookEntry[],
+  filter: CastFilter,
+): CastYearbookEntry[] {
+  return filter === "all" ? [...entries] : entries.filter((entry) => entry.group === filter);
+}
+
 const rosterMark = (e: CastYearbookEntry): string =>
   !e.met ? "?" : e.statusLabel.includes("★") ? "★" : e.group === "party" ? "♥" : "✦";
 const castSignature = (
   s: CastDirectorySummary, f: CastFilter, id: CastEntryId | null, expr: PortraitExpression,
 ): string => `${f}|${id ?? ""}|${expr}|${s.metCount}/${s.totalCount}|` +
   s.entries.map((e) => `${e.id}:${e.met ? 1 : 0}:${e.statusLabel}`).join(",");
-
-function buildDetailPane(
-  entry: CastYearbookEntry, activeExpr: PortraitExpression,
-  onSelectExpr: (expr: PortraitExpression) => void,
-): DocumentFragment {
-  const frag = document.createDocumentFragment();
-  const head = element("div", "journal-cast-detail-head");
-  const frame = element("div", `journal-cast-hero-frame${entry.met ? "" : " is-unmet"}`, head);
-  if (entry.met && entry.portraitId !== null) {
-    const label = CAST_EXPRESSION_ORDER.find((i) => i.id === activeExpr)?.label ?? activeExpr;
-    const hero = createPortraitMedallion(entry.portraitId, activeExpr, {
-      size: 84, className: "journal-cast-hero", accent: entry.accent,
-    });
-    hero.removeAttribute("aria-hidden");
-    setAttrs(hero, { role: "img", "aria-label": `${entry.displayName}, ${label} expression` });
-    frame.append(hero);
-  } else frame.append(makeSvg("journal-cast-silhouette", "0 0 64 64", SILHOUETTE_MARKUP));
-
-  const copy = element("div", "journal-cast-detail-copy", head);
-  const titleRow = element("div", "journal-cast-title-row", copy);
-  textEl("h4", "journal-cast-name", entry.displayName, titleRow);
-  const pillCls = entry.statusLabel.includes("★") ? "is-star"
-    : entry.met ? `is-${entry.group}` : "is-unmet";
-  textEl("span", `journal-cast-pill ${pillCls}`, entry.statusLabel, titleRow);
-  const metaRow = element("div", "journal-cast-meta-row", copy);
-  textEl("span", "journal-cast-role", entry.role, metaRow);
-  textEl("span", "journal-cast-area", `✦ ${entry.homeArea}`, metaRow);
-  textEl("span", "journal-cast-group-tag", GROUP_LABELS[entry.group], copy);
-  frag.append(head);
-
-  if (entry.met && entry.portraitId !== null) {
-    const sec = element("div", "journal-cast-expr-section");
-    textEl("div", "journal-cast-section-label", "PORTRAIT EXPRESSIONS (1–5)", sec);
-    const bar = element("div", "journal-cast-expr-bar", sec);
-    setAttrs(bar, { role: "radiogroup", "aria-label": "Portrait expression" });
-    for (const item of CAST_EXPRESSION_ORDER) {
-      const sel = item.id === activeExpr;
-      const btn = makeBtn(
-        `journal-cast-expr-btn${sel ? " is-active" : ""}`,
-        `${item.label} expression (key ${item.key})`,
-      );
-      setAttrs(btn, { role: "radio", "aria-checked": String(sel), "data-cast-expr": item.id });
-      textEl("span", "journal-cast-expr-key", item.key, btn).setAttribute("aria-hidden", "true");
-      textEl("span", "journal-cast-expr-label", item.label, btn);
-      btn.addEventListener("click", () => onSelectExpr(item.id));
-      bar.append(btn);
-    }
-    frag.append(sec);
-  }
-  const bioBox = element("div", `journal-cast-bio-box${entry.met ? "" : " is-unmet"}`);
-  const bioHead = entry.met ? "YEARBOOK NOTE" : "WHERE TO MEET";
-  textEl("div", "journal-cast-section-label", bioHead, bioBox);
-  textEl("p", "journal-cast-bio", entry.bio, bioBox);
-  frag.append(bioBox);
-  return frag;
-}
 
 /** Creates Fae's illustrated 22-character Cast Yearbook & 5-expression viewer modal. */
 export function createJournalCastYearbook(options?: JournalCastOptions): JournalCastModal {
@@ -195,7 +99,8 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   setAttrs(counter, { "aria-live": "polite", "aria-atomic": "true" });
   const nextBtn = makeBtn("journal-cast-nav journal-cast-next", "Next cast member", "›");
   pager.append(prevBtn, counter, nextBtn);
-  textEl("span", "journal-cast-keys", "←/→ Cast · [/] Filter · 1–5 Mood · Esc Close", footer);
+  const footerKeys = "←/→ Cast · [/] Filter · 1–5 Mood · V Voice · Esc Close";
+  textEl("span", "journal-cast-keys", footerKeys, footer);
   const treasuresBtn = makeBtn("journal-cast-btn", "Open Cast Yearbook", "☺ Cast");
   treasuresBtn.hidden = true;
 
@@ -203,8 +108,37 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
   let activeId: CastEntryId | null = null; let activeExpr: PortraitExpression = "neutral";
   let lastSig = ""; let latestSummary: CastDirectorySummary | undefined;
   let returnFocusEl: HTMLElement | null = null;
+  let playingVoice = false; let voiceStatus = "";
+  let voiceTimer: ReturnType<typeof setTimeout> | null = null;
 
+  const stopVoicePulse = (clearStatus = false): void => {
+    if (voiceTimer !== null) { clearTimeout(voiceTimer); voiceTimer = null; }
+    playingVoice = false;
+    detail.querySelector<HTMLButtonElement>(".journal-cast-voice-btn")
+      ?.classList.remove("is-speaking");
+    if (clearStatus) {
+      voiceStatus = "";
+      const statusEl = detail.querySelector<HTMLElement>(".journal-cast-voice-status");
+      if (statusEl !== null) setText(statusEl, "");
+    }
+  };
+  const auditionCurrentVoice = (): boolean => {
+    if (!openState || latestSummary === undefined) return false;
+    const current = latestSummary.entries.find((e) => e.id === activeId);
+    if (current === undefined || !current.met || current.portraitId === null) return false;
+    stopVoicePulse(false);
+    auditionCharacterVoice(current.displayName, activeExpr);
+    playingVoice = true;
+    voiceStatus = formatVoiceAuditionStatus(current.displayName, activeExpr);
+    detail.querySelector<HTMLButtonElement>(".journal-cast-voice-btn")
+      ?.classList.add("is-speaking");
+    const statusEl = detail.querySelector<HTMLElement>(".journal-cast-voice-status");
+    if (statusEl !== null) setText(statusEl, voiceStatus);
+    voiceTimer = setTimeout(() => { stopVoicePulse(false); }, 460);
+    return true;
+  };
   const clear = (): void => {
+    stopVoicePulse(true);
     returnFocusEl = null;
     if (!openState && overlay.hidden) return;
     openState = false; lastSig = ""; overlay.hidden = true;
@@ -219,6 +153,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     if (!openState || latestSummary === undefined) return;
     const cur = latestSummary.entries.find((e) => e.id === activeId);
     if (cur === undefined || !cur.met || nextExpr === activeExpr) return;
+    stopVoicePulse(true);
     activeExpr = nextExpr; options?.onStep?.(); renderModal(latestSummary, false);
     if (restoreExprFocus) {
       detail.querySelector<HTMLButtonElement>(`[data-cast-expr="${nextExpr}"]`)
@@ -243,7 +178,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
       const sel = activeFilter === id;
       setAttribute(btn, "aria-pressed", String(sel)); btn.classList.toggle("is-active", sel);
     }
-    const has = (entry: CastYearbookEntry): HTMLButtonElement => {
+    const buildRosterItem = (entry: CastYearbookEntry): HTMLButtonElement => {
       const sel = entry.id === activeId;
       const btn = makeBtn(
         `journal-cast-item${sel ? " is-active" : ""}`,
@@ -262,16 +197,22 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
       textEl("span", "journal-cast-mark", rosterMark(entry), btn, true);
       btn.addEventListener("click", () => {
         if (activeId === entry.id) return;
+        stopVoicePulse(true);
         activeId = entry.id; detail.scrollTop = 0; options?.onStep?.();
         if (latestSummary !== undefined) renderModal(latestSummary, true);
       });
       return btn;
     };
-    roster.replaceChildren(...filtered.map(has));
+    roster.replaceChildren(...filtered.map(buildRosterItem));
     if (current !== null) {
       setAttribute(detail, "data-cast-mode", current.met ? "met" : "unmet");
       detail.replaceChildren(
-        buildDetailPane(current, activeExpr, (expr) => selectExpression(expr, true)),
+        buildCastDetail(current, activeExpr, {
+          onSelectExpr: (expr) => selectExpression(expr, true),
+          onAuditionVoice: () => { auditionCurrentVoice(); },
+          playingVoice,
+          voiceStatus,
+        }),
       );
       setText(counter, `${filtered.indexOf(current) + 1} / ${filtered.length}`);
       prevBtn.disabled = filtered.length < 2; nextBtn.disabled = filtered.length < 2;
@@ -290,11 +231,13 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     const cur = filtered.findIndex((e) => e.id === activeId);
     const next = filtered[cycleIndex(cur === -1 ? 0 : cur, filtered.length, delta)];
     if (next === undefined) return false;
+    stopVoicePulse(true);
     activeId = next.id; detail.scrollTop = 0; renderModal(latestSummary, true); options?.onStep?.();
     return true;
   };
   const setFilter = (next: CastFilter): void => {
     if (activeFilter === next) return;
+    stopVoicePulse(true);
     activeFilter = next; detail.scrollTop = 0; roster.scrollTop = 0; options?.onFilterChange?.();
     if (openState && latestSummary !== undefined) renderModal(latestSummary, true);
   };
@@ -318,6 +261,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     if (!openState)
       returnFocusEl = target ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    stopVoicePulse(true);
     latestSummary = s; activeFilter = "all"; activeExpr = "neutral";
     activeId = s.entries.find((e) => e.met)?.id ?? s.entries[0]?.id ?? null;
     openState = true; lastSig = ""; detail.scrollTop = 0;
@@ -341,7 +285,9 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     else if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); }
-    else if (noMod && CAST_EXPRESSION_ORDER.some((i) => i.key === key)) {
+    else if (noMod && !event.repeat && (code === "KeyV" || key === "v" || key === "V")) {
+      stop(); auditionCurrentVoice();
+    } else if (noMod && CAST_EXPRESSION_ORDER.some((i) => i.key === key)) {
       const expr = CAST_EXPRESSION_ORDER.find((i) => i.key === key);
       if (expr !== undefined) { stop(); selectExpression(expr.id); }
     } else if (key === "ArrowLeft" || key === "ArrowRight") {

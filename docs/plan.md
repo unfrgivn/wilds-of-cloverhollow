@@ -14791,5 +14791,40 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-407.test.ts` and `tests/e2e/milestone-407.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-407`, `406`, `405`, `404`, `401`, `399`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `70` CSS files guarded), and Chromium & WebKit e2e (`milestone-407`, `406`, `382`, `331`, `342`, `battle-scene`, `plaza`, `0` snapshot diffs).
 
+## Milestone 408: Cast Yearbook Live Expression-Prosody Voice Audition (`♪ Say Hello!` / `V`), Musical Voice Timbre Profiles & 4-Syllable Web Audio Greeting Cadence (`src/platform/voice-audition.ts`, `src/ui/journal-cast-voice.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Brings Cloverhollow's 22-character Illustrated Cast Yearbook to life with
+  interactive expression-prosody Web Audio voice auditioning (`♪ Say Hello!`
+  button + unmodified `V` shortcut) and acoustically derived musical Voice
+  Timbre badges (`♪ Bright Flute-Chime`, `♪ Sweet Purr-Chime`, `♪ Deep Warm
+  Bassoon`, etc.) shaped live by all 5 watercolor expressions (`Neutral`,
+  `Happy`, `Surprised`, `Determined`, `Worried`) — strictly hidden on unmet
+  characters & pre-reveal Milo (`spec.md` §1.2) — with zero `src/core`,
+  `src/content`, `src/main.ts`, `src/render/`, `src/shell/`,
+  `src/ui/journal-cast.css`, or `content/` edits, zero save-version bumps, zero
+  replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Pure Voice Timbre & Web Audio Greeting Cadence
+  (`src/platform/voice-audition.ts` `122 < 130`, `src/platform/audio.ts` `426`,
+  `vite.config.ts` routed into `audio-scores`):
+  - Exported pure `describeVoiceTimbre(speaker)`, `buildVoiceGreetingCadence(speaker,
+    expression)`, `registerVoiceAudition`, and `auditionCharacterVoice` wired
+    cleanly inside `createAudio` (respecting mute & audio level, zero cycles).
+- Cast Yearbook Voice Audition Strip (`src/ui/journal-cast-voice.ts` `178 <
+  190`, `src/ui/journal-cast-voice.css` `107 < 110`, `src/ui/journal-cast.ts`
+  `304 < 360`):
+  - Routed into `ui-journal-modals` with reference-identical `===` exports,
+    polite atomic `.journal-cast-voice-status` (`♪ Fae says hello! (Happy)`),
+    animated 3-bar `.journal-cast-wave` flattened under dual Reduced Motion,
+    100% zero-sticky-hover, `#6b9e56` `:focus-visible`, ARIA 1.2, and `>= 44 px`
+    phone touch targets.
+- Evidence: `tests/unit/milestone-408.test.ts`,
+  `tests/e2e/milestone-408.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m407-cast-voice-1280.jpg` and
+  `m407-cast-voice-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**486/486 unit files / 3,017 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `162.67 kB`, max
+  non-vendor `395.69 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `71` CSS files guarded), 12/12
+  Chromium & WebKit Cast e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

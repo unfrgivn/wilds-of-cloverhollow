@@ -24,9 +24,9 @@ describe("flute friends replay", () => {
     const fixture = content.fixtures["new-game"];
     if (fixture === undefined) throw new Error("new-game fixture missing");
     let state: State = createState(world, fixture);
-    const field = parseScript(JSON.parse(readFileSync(
-      "tests/sim/scripts/new-game/golden-field.json", "utf8")), "field.json");
-    const fieldEnd = field.reduce((sum, segment) => sum + segment.ticks, 0);
+    const woods = parseScript(JSON.parse(readFileSync(
+      "tests/sim/scripts/new-game/golden-woods.json", "utf8")), "woods.json");
+    const woodsEnd = woods.reduce((sum, segment) => sum + segment.ticks, 0);
     const areas: string[] = [];
     const knots: string[] = [];
     const parties: string[] = [];
@@ -43,7 +43,7 @@ describe("flute friends replay", () => {
       for (let tick = 0; tick < segment.ticks; tick += 1) {
         const before = state;
         state = step(world, state, segment.frame).state;
-        if (state.tick <= fieldEnd) continue;
+        if (state.tick <= woodsEnd) continue;
         if (areas.at(-1) !== state.area) areas.push(state.area);
         const knot = state.dialogue?.knot;
         if (knot !== undefined && before.dialogue?.knot !== knot) {
@@ -64,9 +64,9 @@ describe("flute friends replay", () => {
           shared = { before: before.snacks, after: state.snacks };
       }
     const story = (name: string): unknown => world.storyVariable(state.ink, name);
-    expect(areas.slice(0, 6)).toEqual(["field", "gym", "east-hall", "school", "plaza", "lane"]);
+    expect(areas.slice(0, 4)).toEqual(["woods", "pass", "plaza", "lane"]);
     expect(areas.at(-1)).toBe("park");
-    expect(knots).toEqual(["pup_calm", "pup_calm", "flute", "pond", "flute"]);
+    expect(knots).toEqual(["pass_bus_stop", "pup_calm", "pup_calm", "flute", "pond", "flute"]);
     expect(parties).toEqual(["sue,jordan,maddie", "sue,jordan,maddie,pond-pup",
       "sue,jordan,maddie"]);
     // The calm pup Fae befriended is the one who came: he stepped out of the park.
@@ -80,7 +80,7 @@ describe("flute friends replay", () => {
     expect({ friend: story("pup_friend"), along: story("pup_with_me"), tin: story("pond_tin"),
       pass: story("hall_pass") }).toEqual({ friend: true, along: false, tin: true, pass: true });
     // A snack for the bond, twelve coins from the tin.
-    expect(shared).toEqual({ before: 2, after: 1 });
+    expect(shared).toEqual({ before: 4, after: 3 });
     expect(state.coins - coinsBeforePond).toBe(12);
     expect({ area: state.area, dialogue: state.dialogue, battle: state.battle })
       .toEqual({ area: "park", dialogue: null, battle: null });

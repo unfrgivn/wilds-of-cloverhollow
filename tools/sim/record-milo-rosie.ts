@@ -23,7 +23,7 @@ const { world, fixtures } = loadContent();
 const fixture = fixtures["new-game"];
 if (fixture === undefined) throw new Error("new-game fixture missing");
 const play = createRecorder(world, createState(world, fixture));
-const path = "tests/sim/scripts/new-game/golden-arcade.json";
+const path = "tests/sim/scripts/new-game/golden-lantern.json";
 for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path))
   for (let count = 0; count < segment.ticks; count += 1) play.tick(segment.frame);
 
@@ -31,12 +31,14 @@ const story = (name: string): unknown => world.storyVariable(play.state().ink, n
 const must = (name: string, what: string): void => {
   if (story(name) !== true) throw new Error(what);
 };
-if (play.state().area !== "arcade") throw new Error("golden-arcade didn't end in arcade");
+if (play.state().area !== "pass") throw new Error("golden-lantern didn't end in pass");
+must("has_lantern", "missing blacklight lantern");
 
-// Exit Cloverhollow Arcade onto Cloverhollow Plaza and walk SE into Meadow Park.
-play.navigate({ x: 230, y: 470 });
-play.through("plaza");
-if (play.state().area !== "plaza") throw new Error("didn't exit arcade to plaza");
+// Ride the Star Bus home from Pinecone Pass to Cloverhollow Plaza and walk SE into Meadow Park.
+play.approach("pass-bus-stop");
+play.talk("pass-bus-stop", [0]);
+play.idle(60);
+if (play.state().area !== "plaza") throw new Error("didn't ride bus to plaza");
 
 play.navigate({ x: 1320, y: 860 }, 10);
 play.navigate({ x: 1470, y: 950 }, 12);

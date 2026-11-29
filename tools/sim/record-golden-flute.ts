@@ -1,12 +1,12 @@
 #!/usr/bin/env bun
-// Records the golden path's flute link (Milestone 68): the field golden run
-// (tests/sim/scripts/new-game/golden-field.json, recess), then back through
-// the gym and the east hall to the school hall, out through the safe plaza to
-// Sunberry Lane (open world outside town); a fizzy pup calmed, his
-// purple-thread tale, then a pat and a snack, and he's a friend; the flute
-// calls him to Fae's side; a battle he sits out; back through the safe plaza to
-// Meadow Park, where he swims out into the pond for the old tin; and the flute
-// sends him home.
+// Records the golden path's flute link (post-clubhouse): the woods golden run
+// (tests/sim/scripts/new-game/golden-woods.json, with all three tools, full
+// party, and clubhouse_claimed), then back via Pinecone Pass's Star Bus to the
+// safe plaza and east to Sunberry Lane (open world outside town); a fizzy pup
+// calmed, his purple-thread tale, then a pat and a snack, and he's a friend;
+// the flute calls him to Fae's side; a battle he sits out; back through the
+// safe plaza to Meadow Park, where he swims out into the pond for the old tin;
+// and the flute sends him home.
 //
 //   bun tools/sim/record-golden-flute.ts > tests/sim/scripts/new-game/golden-flute.json
 import { readFileSync } from "node:fs";
@@ -19,12 +19,12 @@ const { world, fixtures } = loadContent();
 const fixture = fixtures["new-game"];
 if (fixture === undefined) throw new Error("new-game fixture missing");
 const play = createRecorder(world, createState(world, fixture));
-const path = "tests/sim/scripts/new-game/golden-field.json";
+const path = "tests/sim/scripts/new-game/golden-woods.json";
 for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path))
   for (let count = 0; count < segment.ticks; count += 1) play.tick(segment.frame);
 const story = (name: string): unknown => world.storyVariable(play.state().ink, name);
-if (story("recess") !== true || story("has_flute") !== true)
-  throw new Error("the field run didn't end at recess with the flute");
+if (story("clubhouse_claimed") !== true || story("has_flute") !== true)
+  throw new Error("the woods run didn't end with the clubhouse claimed and the flute");
 
 const spawnOf = (area: string, name: string): { x: number; y: number } => {
   const spawn = world.areas[area]?.spawns[name];
@@ -42,13 +42,23 @@ const chaos = (): number =>
 const fizzyPup = (): boolean => presentCritters(world, play.state())
   .some((critter) => critter.kind.id === "pup" && critter.mood === "chaos");
 
-// Back inside. The golden chain earned the hall pass in chapter one, so the
-// front doors open for her; no need to ask Nurse Holly again. Plaza and park
-// are safe now that their chaos is cleared, so head east to Sunberry Lane.
-door("field", "gym", "gym");
-door("gym", "door", "east-hall");
-door("east-hall", "west", "school");
-door("school", "front-doors", "plaza");
+// Lantern off, back west along the old trail to Pinecone Pass, Star Bus home,
+// then east onto Sunberry Lane.
+if (play.state().lantern) play.lantern();
+for (let i = 0; i < 4; i += 1) {
+  const inWay = play.state().wild.find(
+    (c) => c.mood === "chaos" && c.cooldownTicks === 0 && c.x < 900 && Math.abs(c.y - 560) < 160,
+  );
+  if (inWay === undefined) break;
+  play.meet(inWay.kind);
+  play.battle(["run"]);
+}
+play.navigate({ x: 170, y: 560 });
+play.leave({ x: -1, y: 0 }, "pass");
+play.approach("pass-bus-stop");
+play.talk("pass-bus-stop", [0]);
+play.idle(60);
+if (play.state().area !== "plaza") throw new Error("the bus didn't go home");
 door("plaza", "bay-road", "lane");
 for (let tries = 0; tries < 8 && !fizzyPup(); tries += 1) {
   door("lane", "plaza", "plaza");

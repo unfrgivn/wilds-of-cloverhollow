@@ -40,7 +40,7 @@ test("real keys: a pat and a snack, the flute, a friend along, and the pond", as
   let battleShot = false;
   let pondShot = false;
   const parties: string[] = [];
-  await playAfter(page, "tests/sim/scripts/new-game/golden-field.json", path, async () => {
+  await playAfter(page, "tests/sim/scripts/new-game/golden-woods.json", path, async () => {
     const state = await readState(page);
     const party = state.party.map((member) => member.id).join(",");
     if (parties.at(-1) !== party) parties.push(party);
@@ -93,9 +93,9 @@ test("the touch flute button plays the flute, and steps aside while she talks", 
   await page.goto("./?touch=1");
   await page.waitForFunction(() => Boolean(window.__cloverhollow));
   await resetPaused(page, "new-game");
-  const field = recording("tests/sim/scripts/new-game/golden-field.json");
-  await queueScript(page, field);
-  await step(page, field.reduce((sum, segment) => sum + segment.ticks, 0));
+  const woods = recording("tests/sim/scripts/new-game/golden-woods.json");
+  await queueScript(page, woods);
+  await step(page, woods.reduce((sum, segment) => sum + segment.ticks, 0));
   const flute = page.locator(".touch-flute");
   const lantern = page.locator(".touch-lantern");
   await expect(flute).toBeVisible();

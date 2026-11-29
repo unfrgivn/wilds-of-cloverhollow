@@ -75,18 +75,26 @@ play.approach("cocoa-stand");
 play.talk("cocoa-stand");
 must("scarf_returned", "the scarf wasn't given back");
 
-// Down the trail to the bay: the bottle past the end of Sue's dock, and the
-// treasure between the palms.
+// Down the trail to the bay: verify the bottle/treasure (already dug up during Act 2,
+// or lasso & dig if not yet found).
 door("pass", "trail", "trail");
 door("trail", "bay", "bay");
-shooAll();
-play.approach("dock-end");
-play.talk("dock-end", [0]);
-must("has_map", "no map from the bottle");
-shooAll();
-play.approach("palms");
-play.talk("palms", [0]);
-must("treasure_found", "no treasure dug up");
+if (story("has_map") !== true) {
+  shooAll();
+  play.approach("dock-end");
+  play.talk("dock-end", [0]);
+  must("has_map", "no map from the bottle");
+}
+if (story("treasure_found") !== true) {
+  shooAll();
+  play.approach("palms");
+  play.talk("palms", [0]);
+  must("treasure_found", "no treasure dug up");
+} else {
+  shooAll();
+  play.approach("palms");
+  play.talk("palms");
+}
 
 // Home by the east road (boardwalk -> crossing -> lane -> plaza), and the kite back to Rosie.
 play.navigate({ x: 850, y: 800 });

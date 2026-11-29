@@ -188,6 +188,9 @@ X marks the spot: right here, between the two palms! # speaker: Fae
 + [Dig]
     Fae borrows a spade from the beach toys and digs, and digs... # speaker: Fae
     ~ treasure_found = true
+    {sue_joined and calmed("bluebird") and calmed("lifeguard") and island_shells_solved:
+        ~ bay_trail_open = true
+    }
     Clunk! A little tin chest, full of shiny gold coins! # speaker: Fae # gift: coins 20
     Real pirate treasure! Wait till I tell Sue. # speaker: Fae
     -> DONE

@@ -46,9 +46,12 @@ function person(area: Area, id: string): Npc {
   return found;
 }
 
-const pipCalm: InkFacts =
+const pipOnlyCalm: InkFacts =
   { calmed: { "arcade-keeper": true }, coins: 0, snacks: 0, prizes: [], plushesLeft: 0,
     tickets: 0 };
+const pipCalm: InkFacts =
+  { calmed: { "arcade-keeper": true, principal: true }, coins: 0, snacks: 0, prizes: [],
+    plushesLeft: 0, tickets: 0 };
 const fresh = createInkState(story, 1);
 
 // Plays a knot to its end (the first choice at any choice), returning its
@@ -69,10 +72,10 @@ function play(ink: string, knot: string, facts: InkFacts = pipCalm): {
   return { lines, ink: result.ink };
 }
 
-// Fae in `area` with the story `ink`, Mr. Pip calm (the arcade is done).
+// Fae in `area` with the story `ink`, Mr. Pip and Principal Mr. Bell calm.
 function at(area: string, spawn: string, ink: string, feet?: Point, facing?: Direction): State {
   const base = createState(world, { area, spawn, seed: 1 });
-  return { ...base, ink, critters: { ...base.critters, "arcade-keeper": "calm" },
+  return { ...base, ink, critters: { ...base.critters, "arcade-keeper": "calm", principal: "calm" },
     ...(feet === undefined ? {} : { player: feet }),
     ...(facing === undefined ? {} : { facing }) };
 }
@@ -115,11 +118,19 @@ const toldByRosie = play(storyTime, "rosie").ink;
 const glimpsed = play(toldByRosie, "hood_glimpse").ink;
 
 describe("story time", () => {
-  it("starts once Mr. Pip is calm: Ms. Maple sends Fae in and goes in herself", () => {
-    // Before the arcade, chapter one's teacher.
-    expect(play(fresh, "teacher",
-      { calmed: {}, coins: 0, snacks: 0, prizes: [], plushesLeft: 0, tickets: 0 }).lines[0])
-      .toBe("Good morning, Fae! Class starts when the bell rings.");
+  it(
+    "asks about Principal Mr. Bell first, then starts once both Mr. Pip and Mr. Bell are calm",
+    () => {
+      // Before the arcade, chapter one's teacher.
+      expect(play(fresh, "teacher",
+        { calmed: {}, coins: 0, snacks: 0, prizes: [], plushesLeft: 0, tickets: 0 }).lines[0])
+        .toBe("Good morning, Fae! Class starts when the bell rings.");
+      // After Mr. Pip is calm but before Principal Mr. Bell is calm, Ms. Maple
+      // points to the megaphone.
+    const beforePrincipal = play(fresh, "teacher", pipOnlyCalm);
+    expect(beforePrincipal.lines.join(" ")).toContain("Principal Mr. Bell");
+    expect(inkVariable(story, beforePrincipal.ink, "story_time")).toBe(false);
+    // Once both Mr. Pip and Principal Mr. Bell are calm, story time begins.
     const { lines } = play(fresh, "teacher");
     expect(lines).toEqual([
       "There you are, Fae! Story time is about to start.",
@@ -256,12 +267,12 @@ describe("the journal", () => {
     journalNotes(world, at("school", "front-doors", ink));
 
   it("sends Fae back to school, then to her classmates, then after the hood", () => {
-    expect(notes(fresh)[0]).toBe(
+    expect(notes(fresh)).toContain(
       "Ms. Maple said to be back in time for story time. Back to school!");
-    expect(notes(storyTime)[0]).toBe("Story time! Rosie and Milo are in my class. " +
+    expect(notes(storyTime)).toContain("Story time! Rosie and Milo are in my class. " +
       "Maybe somebody saw the kid in the purple hood.");
     const after = notes(glimpsed);
-    expect(after[0]).toBe("A kid in a purple hood ran off toward the gym! " +
+    expect(after).toContain("A kid in a purple hood ran off toward the gym! " +
       "They dropped a purple marker, the same purple as the Star Racer scribbles.");
     expect(after.join(" ")).not.toContain("Back to school!");
     expect(after.join(" ")).not.toContain("Maybe somebody saw");

@@ -45,7 +45,7 @@ test("real keys: Cloverhollow Grocery Market & Sweet Scoop Ice Cream Parlor matc
 
     await playAfter(
       page,
-      "tests/sim/scripts/new-game/golden-arcade.json",
+      "tests/sim/scripts/new-game/golden-lantern.json",
       path,
       async () => {
         const state = await readState(page);
@@ -134,8 +134,8 @@ test("real keys: Cloverhollow Grocery Market & Sweet Scoop Ice Cream Parlor matc
 
     const end = await readState(page);
     expect(end.area).toBe("plaza");
-    expect(end.coins).toBe(83);
-    expect(end.snacks).toBe(4);
+    expect(end.coins).toBe(312);
+    expect(end.snacks).toBe(6);
     expect(end.treats).toEqual({
       "orchard-apple": 1,
       "berry-cone": 1,

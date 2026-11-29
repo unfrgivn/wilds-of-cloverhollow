@@ -131,7 +131,8 @@ describe("the keepsake chest", () => {
   it("holds the club's note, and whatever else Fae has found, oldest first", () => {
     const opened = "Fae lifts the lid of the old toy chest. Everything she's found on her " +
       "adventures is in here!";
-    const note = "The note from under the comics: \"NEXT STOP: THE ARCADE. FIZZ THE HIGH " +
+    const note =
+      "The note from the tree house hood's pocket: \"NEXT STOP: THE ARCADE. FIZZ THE HIGH " +
       "SCORES!\"";
     const closed = "Fae closes the lid gently.";
     expect(play(storyWith("clubhouse_claimed", "has_chest"), "club_chest").lines)

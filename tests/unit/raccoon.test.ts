@@ -102,28 +102,33 @@ describe("the school raccoon", () => {
       .not.toContain("school-raccoon");
   });
 
-  it("the tree house opens with the password and holds a school name tag", () => {
+  it("the tree house opens with the password and holds a school name tag and arcade note", () => {
     expect(play(fresh, "tree_house").lines).toEqual([
       "A tree house with a round door and a little sign: CLUB MEMBERS ONLY.",
       "I wonder what the password is.",
     ]);
     const told = play(withPass, "school_raccoon").ink;
     const opened = play(told, "tree_house");
-    expect(opened.lines.at(-1))
-      .toBe("There's a name tag sewn inside the hood. It's from Cloverhollow School!");
+    expect(opened.lines).toContain(
+      "There's a name tag sewn inside the hood. It's from Cloverhollow School!",
+    );
+    expect(opened.lines.join(" ")).toContain("NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!");
     expect(inkVariable(story, opened.ink, "club_open")).toBe(true);
-    expect(play(opened.ink, "tree_house").lines)
-      .toEqual(["The club is empty. That purple hood belongs to someone at my school..."]);
+    expect(play(opened.ink, "tree_house").lines).toEqual([
+      "The club is empty. That purple hood belongs to someone at my school, " +
+        "and their note pointed straight to Cloverhollow Arcade!",
+    ]);
   });
 
-  it("the journal notes the password, then the hood", () => {
+  it("the journal notes the password, then the arcade note and hood", () => {
     const told = play(withPass, "school_raccoon").ink;
     const password = "The hooded kid's club password is \"Fizzlesticks\". " +
       "A club... like the tree house in the park?";
     expect(journalNotes(world, plaza(told))[0]).toBe(password);
     const opened = play(told, "tree_house").ink;
     const notes = journalNotes(world, plaza(opened));
-    expect(notes[0])
+    expect(notes[0]).toContain("NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!");
+    expect(notes[1])
       .toBe("The purple hood in the tree house has a Cloverhollow School name tag. Whose is it?");
     expect(notes.join(" ")).not.toContain("Fizzlesticks");
   });

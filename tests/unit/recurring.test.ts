@@ -383,7 +383,7 @@ describe("the arrival roll", () => {
       {
         areaId: "bay",
         spawn: "plaza-road",
-        clearWith: { stickers: ["bay-bluebird"], calms: { bluebird: 1 } },
+        clearWith: { critters: { lifeguard: "calm" } },
       },
       {
         areaId: "pass",

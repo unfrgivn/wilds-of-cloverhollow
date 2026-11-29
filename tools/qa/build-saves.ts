@@ -33,42 +33,19 @@ const specs: PackSpec[] = [
     note: "In the plaza, after the fountain frog is calm; the school is next.",
     fixture: "new-game", run: "new-game/chapter-one.json", kind: "story" },
   { id: "tree-house", label: "At the tree house",
-    note: "At the tree house, with chapter one complete; Bubblegum Bay is next.",
+    note: "At the tree house, with chapter one complete; Cloverhollow Arcade is next.",
     fixture: "new-game", run: "new-game/chapter-one.json", kind: "story" },
-  { id: "bubblegum-bay", label: "Arriving in Bubblegum Bay",
-    note: "On the road into Bubblegum Bay, ready to explore the new lands.",
-    fixture: "new-game", run: "new-game/east-road.json", kind: "story" },
-  { id: "bay-bluebird", label: "Sue joins at the bay",
-    note: "On the bay's sand with Sue in the party and the bluebird calm; " +
-      "the bus up the mountain is next.",
-    fixture: "new-game", run: "new-game/golden-bay.json", kind: "story" },
-  { id: "jordan", label: "Jordan at Pinecone Pass",
-    note: "At the pass with the whole party: Jordan joined and the hamster " +
-      "handed Fae the blacklight lantern.",
-    fixture: "new-game", run: "new-game/golden-jordan.json", kind: "story" },
-  { id: "lantern", label: "The blacklight lantern",
-    note: "At the pass with the lantern found: its arrow points west, into the pines.",
-    fixture: "new-game", run: "new-game/golden-lantern.json", kind: "story" },
-  { id: "woods", label: "The Whispering Woods",
-    note: "In the woods' clearing with the owl calm and the clubhouse claimed; the arcade is next.",
-    fixture: "new-game", run: "new-game/golden-woods.json", kind: "story" },
   { id: "arcade", label: "Mr. Pip's arcade",
     note: "Inside the arcade, ready to calm Mr. Pip and unlock the machines.",
     fixture: "new-game", run: "new-game/golden-arcade.json", kind: "story" },
   { id: "arcade-open", label: "Arcade unlocked",
-    note: "In the arcade with Mr. Pip calmed, his sticker won, 81 coins, and all machines " +
-      "ready to play.",
+    note: "In the arcade with Mr. Pip calmed, his sticker won, and all machines " +
+      "ready to play; Cloverhollow School is next.",
     fixture: "new-game", run: "new-game/golden-arcade.json", kind: "story" },
-  { id: "lodge", label: "Mrs. Flurry's lodge",
-    note: "Inside the pass's lodge with the keeper calmed, the fire lit, and Biscuit home.",
-    fixture: "new-game", run: "new-game/golden-lodge.json", kind: "story" },
   { id: "school", label: "Story time",
-    note: "In the school's east hall after the kid in the purple hood was " +
-      "glimpsed; the gym doors are locked until PE.",
+    note: "In the school's east hall with Principal Mr. Bell calm and the kid in " +
+      "the purple hood glimpsed; the gym doors are locked until PE.",
     fixture: "new-game", run: "new-game/golden-school.json", kind: "story" },
-  { id: "clubhouse", label: "The clubhouse fix-up",
-    note: "In the clubhouse with the fridge humming and the garden planted, ready to ripen.",
-    fixture: "new-game", run: "new-game/golden-clubhouse.json", kind: "story" },
   { id: "gym", label: "The gym and the lasso",
     note: "In the gym with Coach Ash's things back and his lasso lent; music class is next.",
     fixture: "new-game", run: "new-game/golden-gym.json", kind: "story" },
@@ -78,11 +55,32 @@ const specs: PackSpec[] = [
     fixture: "new-game", run: "new-game/golden-music.json", kind: "story" },
   { id: "field", label: "Recess on the field",
     note: "On the playing field with the squirrel calmed, the stash found, " +
-      "and the footbridge down.",
+      "and the footbridge down; Ms. Rowan's art room is next.",
     fixture: "new-game", run: "new-game/golden-field.json", kind: "story" },
-  { id: "squirrel", label: "The Acorn Squirrel",
-    note: "In the woods with the Acorn Squirrel a friend, his golden acorn in the chest.",
-    fixture: "new-game", run: "new-game/golden-squirrel.json", kind: "story" },
+  { id: "bubblegum-bay", label: "Arriving in Bubblegum Bay",
+    note: "On the road into Bubblegum Bay after Ms. Rowan's clue, ready to explore the coast.",
+    fixture: "new-game", run: "new-game/east-road.json", kind: "story" },
+  { id: "bay-bluebird", label: "Sue joins at the bay",
+    note: "On the bay's sand with Sue in the party and the bluebird calm; " +
+      "Ms. Coral and Starlight Island are next.",
+    fixture: "new-game", run: "new-game/golden-bay.json", kind: "story" },
+  { id: "jordan", label: "Jordan at Pinecone Pass",
+    note: "At the pass with the whole party: Lookout Gull calmed, Jordan joined, " +
+      "and the hamster handed Fae the blacklight lantern.",
+    fixture: "new-game", run: "new-game/golden-jordan.json", kind: "story" },
+  { id: "lantern", label: "The blacklight lantern",
+    note: "At the pass with the lantern found: its arrow points west, into the pines.",
+    fixture: "new-game", run: "new-game/golden-lantern.json", kind: "story" },
+  { id: "woods", label: "The Whispering Woods",
+    note: "In the woods' clearing with the owl calm and the clubhouse claimed; " +
+      "the Misty Path is next.",
+    fixture: "new-game", run: "new-game/golden-woods.json", kind: "story" },
+  { id: "lodge", label: "Mrs. Flurry's lodge",
+    note: "Inside the pass's lodge with the keeper calmed, the fire lit, and Biscuit home.",
+    fixture: "new-game", run: "new-game/golden-lodge.json", kind: "story" },
+  { id: "clubhouse", label: "The clubhouse fix-up",
+    note: "In the clubhouse with the fridge humming and the garden planted, ready to ripen.",
+    fixture: "new-game", run: "new-game/golden-clubhouse.json", kind: "story" },
   { id: "flute", label: "The Pond Pup",
     note: "In Meadow Park with the Pond Pup a friend and the old tin fished from the pond.",
     fixture: "new-game", run: "new-game/golden-flute.json", kind: "story" },
@@ -90,12 +88,15 @@ const specs: PackSpec[] = [
     note: "In the classroom with the kite back to Rosie, the scarf returned, " +
       "and the treasure dug up.",
     fixture: "new-game", run: "new-game/golden-lasso.json", kind: "story" },
-  { id: "mist", label: "The Misty Path",
-    note: "At the parted seal with the mist's three stretches open; the Enchanted Forest is next.",
-    fixture: "new-game", run: "new-game/golden-mist.json", kind: "story" },
   { id: "kitchen", label: "The clubhouse kitchen",
     note: "In the clubhouse with the nuggets cooked golden and the keepsake chest full.",
     fixture: "new-game", run: "new-game/golden-kitchen.json", kind: "story" },
+  { id: "squirrel", label: "The Acorn Squirrel",
+    note: "In the woods with the Acorn Squirrel a friend, his golden acorn in the chest.",
+    fixture: "new-game", run: "new-game/golden-squirrel.json", kind: "story" },
+  { id: "mist", label: "The Misty Path",
+    note: "At the parted seal with the mist's three stretches open; the Enchanted Forest is next.",
+    fixture: "new-game", run: "new-game/golden-mist.json", kind: "story" },
   { id: "forest", label: "The Enchanted Forest",
     note: "In the forest with the fairies' story told and the hooded kid " +
       "waiting under the Ancient Tree.",
@@ -120,7 +121,7 @@ function beat(id: string, state: State): boolean {
   if (id === "tree-house") return variable("club_open");
   if (id === "bubblegum-bay") return state.area === "bay";
   if (id === "bay-bluebird")
-    return variable("sue_joined") && state.stickers.includes("bay-bluebird");
+    return variable("sue_joined") && (state.calms.bluebird ?? 0) >= 2;
   if (id === "jordan") return variable("jordan_joined");
   if (id === "lantern") return variable("has_lantern");
   if (id === "woods") return state.area === "woods" && state.stickers.length >= 2;
@@ -134,7 +135,7 @@ function beat(id: string, state: State): boolean {
   if (id === "gym") return variable("has_lasso");
   if (id === "music") return variable("has_flute");
   if (id === "field") return state.area === "field";
-  if (id === "squirrel") return state.stickers.includes("acorn-squirrel");
+  if (id === "squirrel") return variable("squirrel_friend");
   if (id === "flute") return state.area === "park" && variable("has_flute");
   if (id === "lasso") return state.area === "classroom" && variable("has_lasso");
   if (id === "mist") return state.area === "mist";

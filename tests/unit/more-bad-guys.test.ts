@@ -55,10 +55,11 @@ if (
 const trailBase = createState(world, { area: "trail", spawn: "pass", seed: 5 });
 
 describe("a den gated on its own calm fact", () => {
-  it("keeps crabs in open-world Salt-Marsh Boardwalk while Bubblegum Bay stays safe after bluebird",
+  it(
+    "keeps crabs in open-world Salt-Marsh Boardwalk while Bubblegum Bay stays safe after lifeguard",
     () => {
       if (bay.recurring === undefined) throw new Error("bay has no dens");
-      expect(bay.recurring.until).toBe("bluebird");
+      expect(bay.recurring.until).toBe("lifeguard");
       expect(bay.recurring.dens.length).toBe(2);
       expect(boardwalk.recurring?.until).toBeUndefined();
       expect(boardwalk.recurring?.dens.some((den) => den.kinds.includes("crab"))).toBe(true);
@@ -168,8 +169,8 @@ describe("the principal behind the megaphone", () => {
 describe("the two new species' content", () => {
   it("carry their own stickers, calm knots, and numbers", () => {
     for (const [id, calm, sticker, coins, level] of [
-      ["crab", "Sandy Crab", "sandy-crab", 8, 5],
-      ["penguin", "Waddle Penguin", "waddle-penguin", 8, 6],
+      ["crab", "Sandy Crab", "sandy-crab", 8, 7],
+      ["penguin", "Waddle Penguin", "waddle-penguin", 8, 7],
     ] as const) {
       const kind = world.critters[id];
       if (kind === undefined) throw new Error(`${id} missing`);

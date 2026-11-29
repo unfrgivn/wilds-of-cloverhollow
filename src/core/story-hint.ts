@@ -175,133 +175,245 @@ function resolveStoryGuidance(
     };
   }
 
-  // 6. Act 3: Cross Misty Path & Unseal Gate
+  // 6. Act 4 / Finale: Cross Misty Path & Unseal Gate
   if (isSet("found_mist_way")) {
     return {
-      chapter: "Act 3",
+      chapter: "Finale",
       whatToDo: "Follow the cleared Misty Path and use your tools to unseal the forest gate.",
     };
   }
 
-  // 7. Act 3: Recess -> Misty Path / Playing Field Stash
-  if (isSet("recess")) {
-    if (isSet("stash_found")) {
+  // 7. Act 3: Starey Owl & Clubhouse Fix-Up -> Finale: Misty Path 3-tool crossing
+  if (isSet("clubhouse_claimed")) {
+    if (!calmed("moon-owl")) {
       return {
         chapter: "Act 3",
-        whatToDo: "Use your lantern, lasso, and flute together to navigate the Misty Path.",
+        whatToDo: isSet("moon_owl_out")
+          ? "Approach and calm Starey Owl in the southeast Whispering Woods clearing."
+          : "Inspect the mossy moon perch in southeast Whispering Woods and calm Starey Owl.",
+      };
+    }
+    if (!isSet("fridge_fixed")) {
+      return {
+        chapter: "Act 3",
+        whatToDo: "Climb up into the Whispering Woods clubhouse so Sue can fix the old fridge.",
+      };
+    }
+    if (!isSet("garden_planted")) {
+      return {
+        chapter: "Act 3",
+        whatToDo:
+          "Inspect the planter boxes on the clubhouse deck so Jordan can plant strawberries.",
+      };
+    }
+    return {
+      chapter: "Finale",
+      whatToDo:
+        "Bring your lantern, lasso, and flute to the Misty Path behind the school playing field.",
+    };
+  }
+
+  // 8. Act 3: Whispering Woods / Clubhouse
+  if (isSet("found_old_trail")) {
+    return {
+      chapter: "Act 3",
+      whatToDo:
+        "Follow the glowing west trail into Whispering Woods and inspect the old clubhouse.",
+    };
+  }
+
+  // 9. Act 3: Mountain Lodge, Crystal Cavern & Lantern Clues at Pass
+  if (isSet("has_lantern")) {
+    if (!calmed("lodge-keeper")) {
+      return {
+        chapter: "Act 3",
+        whatToDo: isSet("keeper_back")
+          ? "Approach and calm Mrs. Flurry on the Mountain Lodge porch at Pinecone Pass."
+          : "Inspect Mrs. Flurry's Mountain Lodge door at Pinecone Pass and help her calm down.",
+      };
+    }
+    if (!isSet("cavern_bridge_lit")) {
+      return {
+        chapter: "Act 3",
+        whatToDo:
+          "Enter Crystal Cavern north of Pinecone Pass and shine the lantern on the glowing mural.",
       };
     }
     return {
       chapter: "Act 3",
       whatToDo:
+        "Shine the blacklight lantern at Pinecone Pass and inspect the glowing trail marker.",
+    };
+  }
+
+  // 10. Act 3: Meet Jordan & Calm Hamster
+  if (isSet("visited_pass") || isSet("rode_bus")) {
+    if (isSet("jordan_joined")) {
+      return {
+        chapter: "Act 3",
+        whatToDo:
+          "Calm the fizzy Hiker Hamster in Pinecone Pass to earn Jordan's blacklight lantern.",
+      };
+    }
+    return {
+      chapter: "Act 3",
+      whatToDo: "Explore Pinecone Pass and talk to Jordan to team up.",
+    };
+  }
+
+  // 11. Act 2: Cliffside Trail & Lookout Gull
+  if (isSet("bay_trail_open")) {
+    if (isSet("gull_calmed") || calmed("gull")) {
+      return {
+        chapter: "Act 2",
+        whatToDo: "Follow Cliffside Trail north into Pinecone Pass and meet Jordan.",
+      };
+    }
+    return {
+      chapter: "Act 2",
+      whatToDo:
+        "Climb Cliffside Trail from Bubblegum Bay and calm Lookout Gull at the lookout.",
+    };
+  }
+
+  // 12. Act 2: Bubblegum Bay Chapter
+  if (isSet("sue_joined")) {
+    if (!(isSet("bluebird_calmed") || calmed("bluebird"))) {
+      return {
+        chapter: "Act 2",
+        whatToDo: "Inspect the shells at Bubblegum Bay and calm the fizzy Bay Bluebird.",
+      };
+    }
+    if (!calmed("lifeguard")) {
+      return {
+        chapter: "Act 2",
+        whatToDo: isSet("lifeguard_back")
+          ? "Approach and calm Ms. Coral the lifeguard by the Bubblegum Bay dock."
+          : "Inspect the beach picnic at Bubblegum Bay and help Ms. Coral calm down.",
+      };
+    }
+    if (!isSet("treasure_found")) {
+      return {
+        chapter: "Act 2",
+        whatToDo: isSet("has_map")
+          ? "Dig between the two palm trees by the big log at Bubblegum Bay for pirate treasure."
+          : "Lasso the bobbing bottle off Sue's dock at Bubblegum Bay to find the treasure map.",
+      };
+    }
+    if (!isSet("island_shells_solved")) {
+      return {
+        chapter: "Act 2",
+        whatToDo:
+          "Row with Sue from the south pier to Starlight Island and solve the seashell chime.",
+      };
+    }
+    return {
+      chapter: "Act 2",
+      whatToDo:
+        "Climb Cliffside Trail from Bubblegum Bay and calm Lookout Gull at the lookout.",
+    };
+  }
+
+  // 13. Act 2: East Road -> Bubblegum Bay & Sue
+  if (isSet("bay_road_open")) {
+    return {
+      chapter: "Act 2",
+      whatToDo: "Follow the east road out of town to Bubblegum Bay and talk to Sue.",
+    };
+  }
+
+  // 14. Act 1: Clover Hills / Chef Mateo
+  if (isSet("art_open") || calmed("art-teacher")) {
+    return {
+      chapter: "Act 1",
+      whatToDo: isSet("taco_chef_out")
+        ? "Approach and calm Chef Mateo in Clover Hills to clear the east road."
+        : "Head to Clover Hills past Meadow Park, inspect the taco flyer, and calm Chef Mateo.",
+    };
+  }
+
+  // 14. Act 1: Art Room / Ms. Rowan
+  if (isSet("stash_found")) {
+    return {
+      chapter: "Act 1",
+      whatToDo: isSet("art_teacher_out")
+        ? "Calm Ms. Rowan in the school's East Hall to open the art room and follow the east trail."
+        : "Inspect the locked art room door in the school's East Hall and help Ms. Rowan.",
+    };
+  }
+
+  // 15. Act 1: Playing Field Stash
+  if (isSet("recess")) {
+    return {
+      chapter: "Act 1",
+      whatToDo:
         "Follow the purple hood onto the school playing field and inspect the hidden stash.",
     };
   }
 
-  // 8. Act 2: Music Room (Flute)
+  // 16. Act 1: Music Room (Flute)
   if (isSet("music_time") && !isSet("has_flute")) {
     return {
-      chapter: "Act 2",
+      chapter: "Act 1",
       whatToDo: !calmed("music-bird")
         ? "Calm the fizzy songbird in the Music Room, then talk to Ms. Willow for her flute."
         : "Talk to Ms. Willow in the Music Room to receive her flute.",
     };
   }
 
-  // 9. Act 2: School Gym (Lasso)
+  // 17. Act 1: School Gym (Lasso)
   if (isSet("pe_time") && !isSet("coach_thanked")) {
     if (isSet("gym_quest") && !calmed("gym-pup")) {
       return {
-        chapter: "Act 2",
+        chapter: "Act 1",
         whatToDo: "Calm the fizzy pup in the School Gym, then check back with Coach Ash.",
       };
     }
     if (isSet("gym_quest")) {
       return {
-        chapter: "Act 2",
+        chapter: "Act 1",
         whatToDo: "Talk to Coach Ash in the School Gym to borrow his rainbow lasso.",
       };
     }
     return {
-      chapter: "Act 2",
+      chapter: "Act 1",
       whatToDo: "Talk to Coach Ash in the School Gym and help calm his fizzy visitor.",
     };
   }
 
-  // 10. Act 2: Classroom Story Time
+  // 18. Act 1: Classroom Story Time
   if (isSet("story_time")) {
     return {
-      chapter: "Act 2",
+      chapter: "Act 1",
       whatToDo: "Talk to Ms. Maple in the classroom to join story time.",
     };
   }
 
-  // 11. Act 2: Back to School after Arcade
+  // 19. Act 1: Principal Mr. Bell & Back to School after Arcade
   if (calmed("arcade-keeper")) {
+    if (!calmed("principal")) {
+      return {
+        chapter: "Act 1",
+        whatToDo: isSet("principal_out")
+          ? "Approach and calm Principal Mr. Bell in the school hallway before story time."
+          : "Inspect the fizzing megaphone by the school lockers and calm Principal Mr. Bell.",
+      };
+    }
     return {
-      chapter: "Act 2",
+      chapter: "Act 1",
       whatToDo: "Return to Cloverhollow School and talk to Ms. Maple for story time.",
     };
   }
 
-  // 12. Act 2: Plaza Arcade
-  if (isSet("clubhouse_claimed")) {
+  // 20. Act 1: Cloverhollow Arcade / Mr. Pip
+  if (isSet("club_open")) {
     return {
-      chapter: "Act 2",
+      chapter: "Act 1",
       whatToDo: "Step inside Cloverhollow Arcade and calm the fizzy Arcade Keeper.",
     };
   }
 
-  // 13. Act 2: Whispering Woods / Clubhouse
-  if (isSet("found_old_trail")) {
-    return {
-      chapter: "Act 2",
-      whatToDo:
-        "Follow the glowing west trail into Whispering Woods and inspect the old clubhouse.",
-    };
-  }
-
-  // 14. Act 2: Lantern Clues at Pass
-  if (isSet("has_lantern")) {
-    return {
-      chapter: "Act 2",
-      whatToDo:
-        "Shine the blacklight lantern at Pinecone Pass and inspect the glowing trail marker.",
-    };
-  }
-
-  // 15. Act 2: Meet Jordan at Pass
-  if (isSet("visited_pass") || isSet("rode_bus")) {
-    return {
-      chapter: "Act 2",
-      whatToDo: "Explore Pinecone Pass and talk to Jordan to team up.",
-    };
-  }
-
-  // 16. Act 2: Bay Bluebird / Head North to Pass
-  if (isSet("sue_joined")) {
-    if (!isSet("bluebird_calmed")) {
-      return {
-        chapter: "Act 2",
-        whatToDo:
-          "Inspect the shells at Bubblegum Bay and calm a fizzy bluebird to open the north trail.",
-      };
-    }
-    return {
-      chapter: "Act 2",
-      whatToDo: "Travel north to Pinecone Pass by trail or Star-Line Bus and meet Jordan.",
-    };
-  }
-
-  // 17. Act 1: East Road -> Bubblegum Bay & Sue
-  if (isSet("club_open")) {
-    return {
-      chapter: "Act 1",
-      whatToDo: "Follow the east road out of town to Bubblegum Bay and talk to Sue.",
-    };
-  }
-
-  // 18. Act 1: Tree House Password
+  // 21. Act 1: Tree House Password
   if (isSet("knows_password")) {
     return {
       chapter: "Act 1",
@@ -309,7 +421,7 @@ function resolveStoryGuidance(
     };
   }
 
-  // 19. Act 1: Hall Pass -> Plaza Raccoon
+  // 22. Act 1: Hall Pass -> Plaza Raccoon
   if (isSet("hall_pass")) {
     return {
       chapter: "Act 1",
@@ -317,7 +429,7 @@ function resolveStoryGuidance(
     };
   }
 
-  // 20. Act 1: School Hallway after Fountain Frog
+  // 23. Act 1: School Hallway after Fountain Frog
   if (calmed("fountain-frog")) {
     return {
       chapter: "Act 1",
@@ -325,7 +437,7 @@ function resolveStoryGuidance(
     };
   }
 
-  // 21. Act 1: Plaza Fountain
+  // 24. Act 1: Plaza Fountain
   if (isSet("ate_breakfast") || (state.area !== "bedroom" && state.area !== "kitchen")) {
     return {
       chapter: "Act 1",
@@ -333,7 +445,7 @@ function resolveStoryGuidance(
     };
   }
 
-  // 22. Act 1: Morning Bedroom / Kitchen Breakfast
+  // 25. Act 1: Morning Bedroom / Kitchen Breakfast
   return {
     chapter: "Act 1",
     whatToDo:

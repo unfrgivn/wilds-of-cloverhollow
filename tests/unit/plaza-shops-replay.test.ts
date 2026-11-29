@@ -28,10 +28,10 @@ function replay(path: string): State {
 describe("the Cloverhollow Plaza Shops recording", () => {
   it("visits Cloverhollow Grocery Market and Sweet Scoop Ice Cream Parlor with blacklights", () => {
     const state = replay("tests/sim/scripts/new-game/plaza-shops.json");
-    expect(state.tick).toBe(10029);
+    expect(state.tick).toBe(23611);
     expect(state.area).toBe("plaza");
-    expect(state.coins).toBe(83);
-    expect(state.snacks).toBe(4);
+    expect(state.coins).toBe(312);
+    expect(state.snacks).toBe(6);
     expect(state.treats).toEqual({
       "orchard-apple": 1,
       "berry-cone": 1,

@@ -81,7 +81,7 @@ test("real keys wake Fae from the dream, and Continue returns to it",
     });
     const credits = (await renderInfo(page)).credits;
     expect(credits?.entries.filter((entry) => entry.section === "friends")
-      .map((entry) => entry.name)).toEqual(["Maddie", "Sue", "Jordan", "Pond Pup"]);
+      .map((entry) => entry.name)).toEqual(["Maddie", "Sue", "Jordan"]);
     expect(credits?.entries.map((entry) => entry.name)).toContain("Milo");
     await expect(page.locator(".credits-screen")).toBeVisible();
     // The stickers show once their atlases are decoded.
@@ -105,7 +105,7 @@ test("real keys wake Fae from the dream, and Continue returns to it",
     await expect(page.locator(".credits-screen")).toBeHidden();
     await expect(page.locator(".title-option-label")).toHaveText(["Continue", "New game"]);
     await expect(page.locator(".title-option-detail"))
-      .toHaveText("The Enchanted Forest · 9 stickers");
+      .toHaveText("The Enchanted Forest · 16 stickers · 4 keepsakes");
     await take("title");
 
     // Continue: the title closes without a core tick, on exactly the dream.

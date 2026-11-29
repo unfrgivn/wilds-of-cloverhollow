@@ -65,7 +65,7 @@ test("real keys: Starlight Island & Rowboat Crossing match Bun hash at 1280 & 87
 
         if (!shells && state.area === "island" &&
             state.dialogue?.knot === "island_shells" &&
-            state.dialogue.text.includes("Tide-Pool Pearl Cache") &&
+            state.dialogue.text.includes("silver harmony") &&
             state.dialogue.revealed >= state.dialogue.text.length) {
           await expect(page).toHaveScreenshot("island-shells-1280.png");
           await snapReview("island-2-shells");
@@ -107,8 +107,8 @@ test("real keys: Starlight Island & Rowboat Crossing match Bun hash at 1280 & 87
     const end = await readState(page);
     expect(end.area).toBe("bay");
     expect(end.player).toEqual({ x: 1450, y: 685 });
-    expect(end.coins).toBe(178);
-    expect(end.snacks).toBe(3);
+    expect(end.coins).toBe(396);
+    expect(end.snacks).toBe(5);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

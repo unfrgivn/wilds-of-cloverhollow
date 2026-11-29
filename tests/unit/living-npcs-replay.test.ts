@@ -65,7 +65,7 @@ describe("the Living NPCs tour recording", () => {
       "npc_nora",
       "npc_flora",
       "npc_gus",
-      "npc_sammy_plaza",
+      "npc_sammy_arcade",
       "npc_pippa",
       "npc_hazel",
     ]) {
@@ -75,11 +75,11 @@ describe("the Living NPCs tour recording", () => {
     expect(run.salSueInterjection).toBe(true);
     expect(run.floraSueInterjection).toBe(true);
 
-    expect(state.coins).toBe(45);
-    expect(state.snacks).toBe(7);
-    expect(state.coins - baseline.coins).toBe(5);
-    expect(state.snacks - baseline.snacks).toBe(5);
-    expect(state.tick).toBe(9499);
-    expect(stableHash(state)).toBe("22a5b540");
+    expect(state.coins).toBe(271);
+    expect(state.snacks).toBe(12);
+    expect(state.coins - baseline.coins).toBe(34);
+    expect(state.snacks - baseline.snacks).toBe(6);
+    expect(state.tick).toBe(21170);
+    expect(stableHash(state)).toBe("96f09d0b");
   });
 });

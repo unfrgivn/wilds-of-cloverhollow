@@ -61,10 +61,20 @@ The squiggles look like secret writing. Was the hooded kid leaving a message for
 
 === old_trail_marker ===
 {found_old_trail: -> again}
+{not calmed("lodge-keeper") or not cavern_bridge_lit: -> not_ready}
 A glowing arrow, painted on a tree! It points west, deep into the pines. # speaker: Fae # cam: 460, 800 # zoom: 1.08 # pose: cheer
 {jordan_joined: That's the old pine trail! It goes all the way down to the Whispering Woods. # speaker: Jordan # pose: jordan talk}
 An old trail, hidden in the snow. You can only see it with the lantern! # speaker: Fae
 ~ found_old_trail = true
+-> DONE
+= not_ready
+A faint glowing arrow flickers on the pine trunk, half-buried in frosty purple static! # speaker: Fae # cam: 460, 800 # zoom: 1.08 # expr: worried
+{
+- not calmed("lodge-keeper"):
+    Snowy purple fizz is still swirling down from Mrs. Flurry's Mountain Lodge! Let's check the lodge door and help Mrs. Flurry calm down first. # speaker: Fae # expr: determined
+- not cavern_bridge_lit:
+    The pine rune echoes from the snowy cliff gap to the north — Crystal Cavern's glowing stream! Let's light the crystal stepping stones inside Crystal Cavern first. # speaker: Fae # expr: determined
+}
 -> DONE
 = again
 The glowing arrow still points west, toward the Whispering Woods. # speaker: Fae

@@ -1,12 +1,13 @@
 #!/usr/bin/env bun
-// Records the golden path's story-time link (Milestone 68): the arcade golden
+// Records the golden path's story-time link (Act 1): the arcade golden
 // run (tests/sim/scripts/new-game/golden-arcade.json, ending with Mr. Pip
-// calm), then out of the arcade, across the plaza to school, Ms. Maple (story
-// time: she goes into her classroom), through the classroom door, Rosie (a
-// purple hood peeked in the door), Milo, the art wall, and Ms. Maple's story,
-// then back out to the hall, where the kid in the purple hood is glimpsed
-// running off toward the gym, and on into the gym doors, locked during story
-// time.
+// calm), then out of the arcade, across the plaza to school, the stray
+// megaphone by the lockers (bringing out Principal Mr. Bell, calmed with Fae
+// and Maddie), Ms. Maple (story time: she goes into her classroom), through
+// the classroom door, Rosie (a purple hood peeked in the door), Milo, the art
+// wall, and Ms. Maple's story, then back out to the hall, where the kid in the
+// purple hood is glimpsed running off toward the gym, and on into the gym
+// doors, locked during story time.
 //
 //   bun tools/sim/record-golden-school.ts > tests/sim/scripts/new-game/golden-school.json
 import { readFileSync } from "node:fs";
@@ -29,6 +30,18 @@ play.navigate({ x: 230, y: 470 });
 play.through("plaza");
 play.navigate({ x: 290, y: 965 });
 play.leave({ x: 0, y: 1 }, "school");
+// Principal Mr. Bell's fizzing megaphone by the lockers: calm him first so
+// Ms. Maple can start Story Time.
+play.approach("megaphone");
+play.talk("megaphone");
+if (world.storyVariable(play.state().ink, "principal_out") !== true)
+  throw new Error("the megaphone didn't bring Mr. Bell out");
+play.meet("principal");
+play.battle(["play"]);
+play.approach("critter:principal");
+play.talk("critter:principal");
+if (play.state().critters.principal !== "calm" || !play.state().stickers.includes("principal"))
+  throw new Error("Principal Mr. Bell isn't calm");
 // Ms. Maple: story time. She goes in, and the classroom door opens.
 play.approach("npc:teacher");
 play.talk("npc:teacher");

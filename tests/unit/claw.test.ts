@@ -21,7 +21,7 @@ if (arcadeFixture === undefined) throw new Error("arcade fixture is missing");
 const frame = (confirm = false): ActionFrame => ({ ...blankInput(), confirm });
 const base = (): State => createState(world, fixture);
 const game = (phase: ClawGame["phase"], changes: Partial<ClawGame> = {}): ClawGame => ({
-  game: "claw", phase, phaseTicks: 0, x: claw.railLeft, z: claw.depthFront,
+  game: "claw", phase, phaseTicks: 0, triesLeft: claw.tries, x: claw.railLeft, z: claw.depthFront,
   target: null, outcome: null, message: "", revealed: 0, ...changes,
 });
 const withGame = (value: ClawGame, prizes: string[] = []): State => ({
@@ -403,6 +403,75 @@ describe("claw result and view", () => {
     expect(duplicate.prizes).toEqual([target.prize]);
   });
 
+  it("grants 3 tries per play on misses/stuck, returning to ready until tries run out", () => {
+    const raccoon = claw.heap.find((item) => item.prize === "raccoon-plush");
+    if (raccoon === undefined) throw new Error("raccoon is missing");
+    const opened = openClaw({ ...createState(world, arcadeFixture), coins: 2 }, 2);
+    expect(clawIn(opened).triesLeft).toBe(3);
+    expect(viewOf(opened)).toMatchObject({ tries: 3, triesLeft: 3 });
+
+    // Try 1: stuck on raccoon -> stays open in ready at home with 2 tries left.
+    const try1 = playToResult(opened, raccoon);
+    expect(try1.message).toBe(claw.lines.stuck);
+    expect(try1.state.arcade).toMatchObject({
+      game: "claw",
+      phase: "ready",
+      phaseTicks: 0,
+      triesLeft: 2,
+      x: claw.railLeft,
+      z: claw.depthFront,
+      target: null,
+      outcome: null,
+      message: "",
+      revealed: 0,
+    });
+    expect(viewOf(try1.state)).toMatchObject({ tries: 3, triesLeft: 2 });
+
+    // Try 2: miss in bare back corner -> stays open in ready at home with 1 try left.
+    const try2 = playToResult(try1.state, { x: claw.railRight, z: claw.depthBack });
+    expect(try2.message).toBe(claw.lines.missed);
+    expect(try2.state.arcade).toMatchObject({
+      game: "claw",
+      phase: "ready",
+      phaseTicks: 0,
+      triesLeft: 1,
+      x: claw.railLeft,
+      z: claw.depthFront,
+      target: null,
+      outcome: null,
+      message: "",
+      revealed: 0,
+    });
+    expect(viewOf(try2.state)).toMatchObject({ tries: 3, triesLeft: 1 });
+
+    // Try 3: stuck again -> tries exhausted, dismissing closes the game.
+    const try3 = playToResult(try2.state, raccoon);
+    expect(try3.message).toBe(claw.lines.stuck);
+    expect(try3.state.arcade).toBeNull();
+    expect(try3.state.prizes).toEqual([]);
+  });
+
+  it("exits immediately on try 1 when winning a prize even with tries remaining", () => {
+    const cat = claw.heap.find((item) => item.prize === "cat-plush");
+    if (cat === undefined) throw new Error("cat is missing");
+    const opened = openClaw({ ...createState(world, arcadeFixture), coins: 2 }, 2);
+    expect(clawIn(opened).triesLeft).toBe(3);
+
+    // Also confirm triesLeft decrements when entering result on a win.
+    const releasing = withGame(game("releasing", {
+      phaseTicks: claw.releaseTicks - 1, triesLeft: 3, target: cat.prize, outcome: "grabbed",
+    }));
+    const atResult = tick(releasing, frame());
+    expect(clawIn(atResult).phase).toBe("result");
+    expect(clawIn(atResult).triesLeft).toBe(2);
+    expect(viewOf(atResult)).toMatchObject({ tries: 3, triesLeft: 2 });
+
+    // Full play through step: winning on try 1 closes on dismiss.
+    const won = playToResult(opened, cat);
+    expect(won.state.prizes).toEqual(["cat-plush"]);
+    expect(won.state.arcade).toBeNull();
+  });
+
   it("projects boundary values, hints, stop height, tug, and falling", () => {
     const ready = viewOf(withGame(game("ready")));
     expect(ready?.hint).toBe(claw.lines.slide);
@@ -525,6 +594,8 @@ describe("claw content and Ink integration", () => {
   it("validates the real content and every malformed loader case", () => {
     expect(() => parseArcade(arcadeJson, prizesJson)).not.toThrow();
     const cases: unknown[] = [
+      mutate((value) => { value.tries = 0; }),
+      mutate((value) => { value.tries = 1.5; }),
       mutate((value) => { value.speed = 1.5; }),
       mutate((value) => { value.railRight = 1001; }),
       mutate((value) => { value.depthBack = 461; }),

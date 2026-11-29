@@ -144,6 +144,7 @@ export function parseClaw(
     typeof lines.missed === "string" && typeof lines.stuck === "string" &&
     typeof lines.prizeTitle === "string", file, "claw.lines");
   return {
+    tries: intField(value, "tries", 1),
     box: clawBox, railLeft, railRight, depthFront, depthBack, reach,
     speed: intField(value, "speed", 1),
     dropTicks: intField(value, "dropTicks", 1),

@@ -331,9 +331,9 @@ export function createSaveBookmarks(
       const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
       if (event.code === "KeyB" && event.repeat) return stop();
       const navMap: Record<string, NavAction> = {
-        Escape: "cancel", KeyX: "cancel", KeyB: "cancel", ArrowUp: "up", ArrowDown: "down",
-        BracketLeft: "up", BracketRight: "down", ArrowLeft: "left", ArrowRight: "right",
-        Enter: "confirm", Space: "confirm", KeyZ: "confirm",
+        Escape: "cancel", KeyX: "cancel", KeyB: "cancel", Backspace: "cancel", ArrowUp: "up",
+        ArrowDown: "down", BracketLeft: "up", BracketRight: "down", ArrowLeft: "left",
+        ArrowRight: "right", Enter: "confirm", Space: "confirm", KeyZ: "confirm",
       };
       const nav = navMap[event.code];
       if (nav !== undefined) { performNav(nav); return stop(); }

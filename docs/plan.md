@@ -14158,5 +14158,19 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `63` CSS files guarded), 16/16
   Chromium & WebKit Bestiary e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 376: System Accessibility Layer (`@media (forced-colors: active)` & `@media (prefers-contrast: more)`), Nested Sub-View `Backspace` Back-Navigation Parity, & Zero-Cycle `src/ui/journal-options-controls.ts` Headroom Split (Track E19CS) **Status:** ✅ Completed (2026-11-29)
+- **System High-Contrast & Forced-Colors Accessibility Layer (`src/ui/sticker.css`):**
+  - Adds `@media (prefers-contrast: more)` deepening root `--sticker-ink: #1f140b` and `--sticker-taupe: #3e2b1b` for WCAG AAA 7:1+ contrast on cream parchment plus reinforced `3px` `:focus-visible` outlines.
+  - Adds `@media (forced-colors: active)` painting unmistakable Windows High Contrast `Highlight` focus/selected/pressed borders & outlines and `GrayText` disabled borders & text with zero standard-mode visual pixel diffs.
+- **Nested Sub-View `Backspace` Back-Navigation Parity (`src/ui/journal-postcards.ts`, `src/ui/journal-field-note.ts`, `src/ui/save-bookmarks.ts`):**
+  - Postcard Album Lightbox (`selectedId !== null`) handles unmodified `Backspace` via `backToGrid()` cleanly without closing the Postcard Album (`journal-postcards.ts < 345` lines).
+  - Journal Field Note (`inspectedItem !== null`) handles unmodified `Backspace` via `closeFieldNote()` with `preventDefault()` + `stopPropagation()` cleanly without closing the Journal (`journal-field-note.ts < 450` lines).
+  - Save Bookmarks maps `Backspace: "cancel"` alongside `Escape`/`KeyX`/`KeyB` to dismiss delete/copy prompts or close Save Bookmarks cleanly.
+- **Zero-Cycle `src/ui/journal-options-controls.ts` Headroom Split (`src/ui/journal-options.ts` `486 -> < 260` lines, `src/ui/journal-options-controls.ts` `< 270` lines):**
+  - Extracts cohesive Journal Options types, callback helpers, label/control formatters, and DOM widget builders into zero-cycle `src/ui/journal-options-controls.ts` (routed automatically into `ui-journal-modals`, re-exported reference-identically `===` from `src/ui/journal-options.ts`), enforcing a permanent `<= 485`-line ceiling across every `.ts` file in `src/ui/`.
+- Zero `src/core` changes, zero save-version bumps, zero replay hash shifts, zero standard-mode visual diffs.
+- Evidence: `tests/unit/milestone-376.test.ts` and `tests/e2e/milestone-376.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-376`, `375`, `374`, `363`, `340`, `335`, `334`, `332`, `317`, `316`, `303`, `298`, `198`, `140`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-journal-modals` `< 250 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), and Chromium & WebKit e2e (`milestone-376`, `375`, `340`, `367`, `soundtrack`, `ui-gallery`, `0` snapshot diffs).
+
 
 

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 375 + Phase D Complete: Strategy Bestiary Live Pin-Adjusted Matchup Odds & Dream Encore Trophy Mastery Badges, Heart-to-Heart Spotlight HIG Fix & Core Headroom Splits, Overworld Dialogue & Battle Talk Digit1-6 Choice Picking, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 376 + Phase D Complete: System High-Contrast & Forced-Colors Accessibility Layer, Nested Sub-View Backspace Parity & journal-options-controls <=485-Line UI Gate, Strategy Bestiary Live Pin-Adjusted Matchup Odds & Encore Trophy Mastery Badges, Heart-to-Heart Spotlight HIG Fix & Core Headroom Splits, Overworld Dialogue & Battle Talk Digit1-6 Choice Picking, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -449,6 +449,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   `fishWavePosition`, `fishCatalogSummary`, `catchById`, `rollGap`) into `src/core/fish-math.ts`
   (`< 210` lines, routed into `core-engine`, re-exported identically from `src/core/fish.ts`
   `487 -> < 310` lines), bringing every non-`types.ts` module in `src/core/` strictly `<= 490` lines),
+  and Milestone 376 / Track E19CS extracting self-contained Journal Options types, callback
+  binders, control-reference formatters, and slider/button/row widget builders (`JukeboxMeta`,
+  `JournalInputMode`, `JournalControlTools`, `JournalControlsTools`, `JournalControlsLines`,
+  `JournalOptionsView`, `JournalOptionsCallbacks`, `JournalOptionsHandlers`,
+  `defaultOptionsCallbacks`, `bindOptionsCallbacks`, `journalControlsLines`, `formatJukeboxLabel`,
+  `syncSlider`, `wireSlider`, `makeJournalButton`, `syncOptionToggle`, `textSpeedLabel`,
+  `makeOptionRow`) into zero-cycle `src/ui/journal-options-controls.ts` (`< 270` lines, routed
+  automatically into `ui-journal-modals`, re-exported identically from `src/ui/journal-options.ts`
+  `486 -> < 260` lines, bringing every module in `src/ui/` strictly `<= 485` lines),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -553,7 +562,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   `aria-describedby` target ID resolves inside `src/ui/`), adding
   `aria-hidden="true"` to `traceSvg` (`src/ui/battle-checks.ts`) and `fishIcon`
   (`src/ui/fish-art.ts`) plus initial `lbImg.alt = ""` on the Postcard Album
-  lightbox image (`src/ui/journal-postcards.ts`) with zero visual pixel changes.
+  lightbox image (`src/ui/journal-postcards.ts`) with zero visual pixel changes. Milestone 376
+  (Track E19CS) adds the system high-contrast & forced-colors accessibility layer in
+  `src/ui/sticker.css` (`@media (prefers-contrast: more)` deepening root `--sticker-ink: #1f140b`
+  and `--sticker-taupe: #3e2b1b` for WCAG AAA 7:1+ contrast on cream parchment plus `3px`
+  `:focus-visible` outlines, and `@media (forced-colors: active)` painting Windows High Contrast
+  `Highlight` focus/selection outlines and `GrayText` disabled borders/text with zero standard-mode
+  visual diffs).
   Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
@@ -1907,7 +1922,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   emblem in `.journal-postcards-title-wrap` with `preloadPortraitMedallions()`
   on open to complete 12-of-12 Journal showcase curator medallions, and
   unmodified `P` / `S` shortcuts in Lightbox mode immediately trigger Pin to
-  Room (`lbPin.click()`) and Save PNG (`lbSave.click()`), Milestone 339). While Photo
+  Room (`lbPin.click()`) and Save PNG (`lbSave.click()`), Milestone 339, while unmodified
+  `Backspace` in Lightbox mode returns cleanly to the Postcard Grid without closing the Album,
+  Milestone 376 / Track E19CS). While Photo
   Mode is active, pressing `Enter`, `Space`, gamepad A (button 0), or
   left-clicking
   the canvas on desktop (via pure `photoModePointerAction` in
@@ -4697,7 +4714,9 @@ trunks keep its two exits.
   `Erase` open cozy inline two-step `alertdialog` sub-prompts (`"Copy Bookmark
   N"` target picker; `"Clear Bookmark N?"` with `"Keep bookmark"` focused by
   default). Supports full keyboard (`ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight`/
-  `[`/`]`/`Digit1`–`3`/`Home`/`End`/`C`/`Enter`/`Space`/`Z`/`X`/`B`/`Escape`),
+  `[`/`]`/`Digit1`–`3`/`Home`/`End`/`C`/`Enter`/`Space`/`Z`/`X`/`B`/`Backspace`/`Escape`
+  (with `Backspace` cancelling Copy/Erase sub-prompts or closing Save Bookmarks cleanly, Milestone
+  376 / Track E19CS),
   edge-triggered Gamepad (`D-Pad`/`LB`/`RB`/`A`/`B`/`Y`, with
   `src/shell/input-shortcuts.ts` deferring `consumeBumperStep()` while
   `ctx.titleMode !== null` and `src/main.ts` forwarding `consumeBumperStep()`
@@ -9020,7 +9039,8 @@ trunks keep its two exits.
       carry `tabindex="-1"` while preserving their 2 px storybook ink outline on
       focus (zero browser ring or pixel shift). User opening moves focus into
       the active dialog card (`preventScroll: true`), and user dismissal (`×`,
-      backdrop click, `Escape`, unmodified `X` / `B` via `isTreasuresDismissKey`
+      backdrop click, `Escape`, unmodified `X` / `B` via `isTreasuresDismissKey`, or unmodified
+      `Backspace` (Milestone 376 / Track E19CS)
       with `preventDefault()` + `stopPropagation()` in `src/ui/journal-field-note.ts`
       so the underlying Journal stays open, Milestone 367 / Track E19CM, Gamepad
       `B`, skipping programmatic clears

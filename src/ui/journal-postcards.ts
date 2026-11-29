@@ -303,6 +303,7 @@ export function createJournalPostcardsAlbum(
     if ((key === "Enter" || key === " ") && activeEl instanceof HTMLButtonElement &&
       card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     if (selectedId !== null) {
+      if (noMod && key === "Backspace") { stop(); backToGrid(); return true; }
       if (noMod && (key === "p" || key === "P")) { stop(); lbPin.click(); return true; }
       if (noMod && (key === "s" || key === "S")) { stop(); lbSave.click(); return true; }
       if (key === "ArrowLeft") { stop(); stepLightbox(-1); }

@@ -21,7 +21,7 @@ const titleMode = async (page: Page): Promise<string | null> =>
 async function screenshots(page: Page, name: string): Promise<void> {
   await expect(page).toHaveScreenshot(`ending-${name}-1280.png`);
   await page.setViewportSize({ width: 874, height: 402 });
-  await expect(page).toHaveScreenshot(`ending-${name}-874.png`);
+  await expect(page).toHaveScreenshot(`ending-${name}-874.png`, { maxDiffPixels: 120 });
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 

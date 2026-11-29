@@ -187,23 +187,42 @@ describe("diegetic outdoor pathway trails & signposts", () => {
     const bayRoadLocked = plazaLocked.find((v) => v.id === "bay-road");
     expect(bayRoadLocked?.unlocked).toBe(false);
 
-    const unlockedClubState = createState(
+    const clubOnlyState = createState(
       world,
       { ...freshFixture, variables: { ...(freshFixture.variables ?? {}), club_open: true } },
       1,
     );
-    const plazaUnlocked = computePathwayVisuals(plaza, world, unlockedClubState);
+    expect(
+      computePathwayVisuals(plaza, world, clubOnlyState).find((v) => v.id === "bay-road")
+        ?.unlocked,
+    ).toBe(false);
+
+    const unlockedBayRoadState = createState(
+      world,
+      { ...freshFixture, variables: { ...(freshFixture.variables ?? {}), bay_road_open: true } },
+      1,
+    );
+    const plazaUnlocked = computePathwayVisuals(plaza, world, unlockedBayRoadState);
     const bayRoadUnlocked = plazaUnlocked.find((v) => v.id === "bay-road");
     expect(bayRoadUnlocked?.unlocked).toBe(true);
 
     const bayTrailTrigger = bay.triggers.find((t) => t.id === "trail");
     if (bayTrailTrigger === undefined) throw new Error("Missing bay.trail");
     expect(isExitUnlocked(bayTrailTrigger, world, lockedState)).toBe(false);
-    const unlockedTrailState = createState(
+    const bluebirdOnlyState = createState(
       world,
       {
         ...freshFixture,
         variables: { ...(freshFixture.variables ?? {}), bluebird_calmed: true },
+      },
+      1,
+    );
+    expect(isExitUnlocked(bayTrailTrigger, world, bluebirdOnlyState)).toBe(false);
+    const unlockedTrailState = createState(
+      world,
+      {
+        ...freshFixture,
+        variables: { ...(freshFixture.variables ?? {}), bay_trail_open: true },
       },
       1,
     );

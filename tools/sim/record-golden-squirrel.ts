@@ -66,6 +66,9 @@ play.talk(target);
 play.talk(target, [0, 0]);
 must("squirrel_friend", "the squirrel isn't a friend");
 
+// Step out of flute first-strike range of any roaming fizzy critters on the trail.
+play.navigate({ x: 1020, y: 540 }, 8);
+
 // The flute calls him (the pup's call comes first in its list).
 play.flute([1]);
 if (!party().includes("acorn-squirrel")) throw new Error("the squirrel didn't come");

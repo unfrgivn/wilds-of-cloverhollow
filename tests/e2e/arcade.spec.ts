@@ -12,11 +12,11 @@ import {
 } from "./helpers";
 
 // Milestone 29: the arcade, and Mr. Pip, the first person under the chaos
-// spell. The arcade's door in the plaza is locked until the clubhouse in the
-// Whispering Woods is claimed. The recorded run (`tools/sim/record-arcade.ts`)
-// replays the woods run, then plays the rest with real keys: back over the
-// old trail, the bus home, into the arcade, Mr. Pip's battle, and his talk.
-// The end state must hash the same as Bun's replay of the same run.
+// spell. The arcade's door in the plaza is locked until the tree house club is
+// open (`club_open`). The recorded run (`tools/sim/record-golden-arcade.ts`)
+// replays chapter one, then plays the rest with real keys: back to the plaza,
+// into the arcade, Mr. Pip's battle, and his talk. The end state must hash the
+// same as Bun's replay of the same run.
 
 test.describe.configure({ timeout: longFlowTimeout });
 
@@ -50,7 +50,7 @@ async function shoot(page: Page, name: string): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
-test("the arcade's door is locked until the clubhouse is claimed", async ({ page }) => {
+test("the arcade's door is locked until the tree house club is open", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);
   await resetPaused(page, "plaza");
@@ -70,7 +70,7 @@ test("the arcade's door is locked until the clubhouse is claimed", async ({ page
     .toHaveText("The arcade's door is locked. A sign says BACK SOON!");
 });
 
-test("real keys: home from the woods, into the arcade, and Mr. Pip calmed", async ({ page }) => {
+test("real keys: after the tree house, into the arcade, and Mr. Pip calmed", async ({ page }) => {
   const path = "tests/sim/scripts/new-game/golden-arcade.json";
   const expectedHash = bunHash(path, "new-game");
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -80,7 +80,7 @@ test("real keys: home from the woods, into the arcade, and Mr. Pip calmed", asyn
   let battleShot = false;
   let rewardShot = false;
   const talk: string[] = [];
-  await playAfter(page, "tests/sim/scripts/new-game/golden-woods.json", path, async () => {
+  await playAfter(page, "tests/sim/scripts/new-game/chapter-one.json", path, async () => {
     const state = await probe(page);
     if (!arrived && state.area === "arcade" && !state.fading) {
       arrived = true;
@@ -92,7 +92,7 @@ test("real keys: home from the woods, into the arcade, and Mr. Pip calmed", asyn
     if (arrived && !battleShot && state.battle?.phase === "command" && state.battle.shown) {
       battleShot = true;
       await expect(page.locator(".battle-meter-label").last())
-        .toHaveText("LV 7 · FIZZY MR. PIP", { useInnerText: true });
+        .toHaveText("LV 5 · FIZZY MR. PIP", { useInnerText: true });
       await shoot(page, "arcade-keeper-battle");
     }
     if (arrived && !rewardShot && state.battle?.phase === "reward" && state.battle.shown) {

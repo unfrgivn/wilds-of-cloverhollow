@@ -36,7 +36,7 @@ test("real keys cross the Misty Path and open the seal", async ({ page }) => {
   let bridge = false;
   let notes = false;
   let opened = false;
-  await playAfter(page, "tests/sim/scripts/new-game/golden-lasso.json", path, async () => {
+  await playAfter(page, "tests/sim/scripts/new-game/golden-woods.json", path, async () => {
     const state = await readState(page);
     const info = await renderInfo(page);
     if (!arrived && state.area === "mist" && state.transition === null) {

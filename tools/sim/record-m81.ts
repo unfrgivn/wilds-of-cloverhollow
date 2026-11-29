@@ -49,17 +49,18 @@ for (let i = 0; i < 4; i += 1) {
   play.battle(["run"]);
 }
 
-// Examine moon-perch in the southeast clearing to summon Starey Owl.
-play.approach("moon-perch", "down");
-play.talk("moon-perch");
-must("moon_owl_out", "Starey Owl wasn't summoned");
-
-// Meet Starey Owl and battle with Peekaboo bursts!
-play.meet("moon-owl");
-play.battle(["soothe", "play", "cast", "juggle"]);
-if (!play.state().stickers.includes("starry-owl"))
-  throw new Error("Starry Owl sticker wasn't awarded");
-
+// Talk to Starey Owl (already calmed in Act 3 golden-woods, or summon/battle if not).
+if (story("moon_owl_out") !== true) {
+  play.approach("moon-perch", "down");
+  play.talk("moon-perch");
+  must("moon_owl_out", "Starey Owl wasn't summoned");
+}
+if (!play.state().stickers.includes("starry-owl")) {
+  play.meet("moon-owl");
+  play.battle(["soothe", "play", "cast", "juggle"]);
+  if (!play.state().stickers.includes("starry-owl"))
+    throw new Error("Starry Owl sticker wasn't awarded");
+}
 // Talk to calm Starry Owl (shoo any wild critter that wandered beside the perch).
 const nearOwl = play.state().wild.find(
   (critter) => critter.mood === "chaos" && Math.hypot(critter.x - 1470, critter.y - 725) < 220,
@@ -74,26 +75,30 @@ play.talk("critter:moon-owl");
 // Walk south from Whispering Woods into Clover Hills.
 door("woods", "hills", "hills");
 
-// Read the Taco Truck flyer in the quiet southeast meadow to summon Chef Mateo.
-play.approach("taco-flyer", "left");
-play.talk("taco-flyer");
-must("taco_chef_out", "Chef Mateo wasn't summoned");
+// Chef Mateo is already calmed in Act 1 (east-road); summon/battle only if needed.
+if (story("taco_chef_out") !== true) {
+  play.approach("taco-flyer", "left");
+  play.talk("taco-flyer");
+  must("taco_chef_out", "Chef Mateo wasn't summoned");
+}
+if (!play.state().stickers.includes("taco-chef")) {
+  play.meet("taco-chef");
+  play.battle(["soothe", "play", "cast"], undefined, [0, 0, 0]);
+  if (!play.state().stickers.includes("taco-chef"))
+    throw new Error("Chef Mateo sticker wasn't awarded");
+}
 
-// Battle Fizzy Chef Mateo through Part 1 + all 3 graded Talk knots!
-play.meet("taco-chef");
-play.battle(["soothe", "play", "cast"], undefined, [0, 0, 0]);
-if (!play.state().stickers.includes("taco-chef"))
-  throw new Error("Chef Mateo sticker wasn't awarded");
-
-// Talk to calm Chef Mateo: receive 2 free crispy taco snacks and buy 1 for 4 coins!
+// Talk to calm Chef Mateo and buy 1 crispy taco snack for 4 coins!
 const snacksBefore = play.state().snacks;
 const coinsBefore = play.state().coins;
+const hadFreeSnacks = story("mateo_snacks_given") === true;
 play.approach("critter:taco-chef", "left");
 play.talk("critter:taco-chef", [0]);
 must("mateo_snacks_given", "Chef Mateo didn't give free taco snacks");
-if (play.state().snacks !== snacksBefore + 3) {
+const expectedSnacks = hadFreeSnacks ? 1 : 3;
+if (play.state().snacks !== snacksBefore + expectedSnacks) {
   throw new Error(
-    `expected +3 snacks (2 gift + 1 bought), got ${play.state().snacks - snacksBefore}`,
+    `expected +${expectedSnacks} snacks, got ${play.state().snacks - snacksBefore}`,
   );
 }
 if (play.state().coins !== coinsBefore - 4)

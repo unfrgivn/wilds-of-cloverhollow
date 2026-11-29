@@ -125,9 +125,17 @@ const realAtlasResolver: AtlasFrameResolver = {
 
 describe("E12 3-tool seal ritual & Enchanted Forest restoration", () => {
   it("mist_flowers reveals runes, sets found_mist_way, emits cues, and hides identity", () => {
-    const withJordan = playKnot("mist_flowers", { vars: { jordan_joined: true } });
-    const withoutJordan = playKnot("mist_flowers", { vars: { jordan_joined: false } });
-    const replay = playKnot("mist_flowers", { ink: withJordan.ink });
+    const act3Vars = { clubhouse_claimed: true, fridge_fixed: true, garden_planted: true };
+    const owlCalm = { calmed: { "moon-owl": true } };
+    const withJordan = playKnot("mist_flowers", {
+      vars: { ...act3Vars, jordan_joined: true },
+      facts: owlCalm,
+    });
+    const withoutJordan = playKnot("mist_flowers", {
+      vars: { ...act3Vars, jordan_joined: false },
+      facts: owlCalm,
+    });
+    const replay = playKnot("mist_flowers", { ink: withJordan.ink, facts: owlCalm });
 
     expect(withJordan.ended).toBe(true);
     expect(world.storyVariable(withJordan.ink, "found_mist_way")).toBe(true);

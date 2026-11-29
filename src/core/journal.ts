@@ -221,59 +221,68 @@ export function storySoFar(
   world: Pick<World, "storyVariable">,
   state: Pick<State, "area" | "critters" | "finale" | "ink">,
 ): StorySoFar {
-  const isSet = (variable: string): boolean => world.storyVariable(state.ink, variable) === true;
-  const calmed = (id: string): boolean => state.critters[id] === "calm";
+  const v = (variable: string): boolean => world.storyVariable(state.ink, variable) === true;
+  const c = (id: string): boolean => state.critters[id] === "calm";
   const beat = (chapter: string, goal: string): StorySoFar => ({ chapter, goal });
 
-  if (state.finale !== null || isSet("awake"))
-    return beat("Epilogue", "Good morning! Say hello to Milo by the front door.");
-  if (isSet("festival_toast_done"))
-    return beat("Post-Finale", "The valley is calm! Explore & finish every collection.");
-  if (
-    isSet("milo_revealed") ||
-    calmed("hooded-kid") ||
-    world.storyVariable(state.ink, "forest_fizzy") === false
-  )
-    return beat("Celebration", "Join friends at the Wildlife Sanctuary for the Jubilee!");
-  if (isSet("heard_wish"))
-    return beat("Finale", "Calm the kid in the purple hood under the Ancient Tree.");
-  if (isSet("seal_open"))
-    return beat("Finale", "Enter the Enchanted Forest beyond the parted seal.");
-  if (isSet("found_mist_way"))
-    return beat("Act 3", "Cross the Misty Path with lantern, lasso, and flute.");
-  if (isSet("recess") && isSet("has_flute") && isSet("coach_thanked"))
-    return beat("Act 3", "Bring lantern, lasso, and flute to the Misty Path.");
-  if (isSet("recess"))
-    return beat("Act 3", "Follow the purple hood onto the school playing field.");
-  if (isSet("music_time") && !isSet("has_flute"))
-    return beat("Act 2", "Help Ms. Willow in the music room to earn her flute.");
-  if (isSet("pe_time") && !isSet("coach_thanked"))
-    return beat("Act 2", "Help Coach Ash in the gym to borrow his rainbow lasso.");
-  if (isSet("story_time"))
-    return beat("Act 2", "Join story time in class and follow the purple hood.");
-  if (calmed("arcade-keeper"))
-    return beat("Act 2", "Head back to Cloverhollow School for story time.");
-  if (isSet("clubhouse_claimed"))
-    return beat("Act 2", "Check the plaza arcade — the hooded kid's next stop!");
-  if (isSet("found_old_trail"))
-    return beat("Act 2", "Follow the glowing trail west into Whispering Woods.");
-  if (isSet("has_lantern"))
-    return beat("Act 2", "Shine the blacklight lantern at Pinecone Pass for clues.");
-  if (isSet("visited_pass") || isSet("rode_bus"))
-    return beat("Act 2", "Explore Pinecone Pass and team up with Jordan.");
-  if (isSet("sue_joined"))
-    return beat("Act 2", "Head north to Pinecone Pass via bus or Cliffside Trail.");
-  if (isSet("club_open"))
-    return beat("Act 1", "Follow the east road to Bubblegum Bay and meet Sue.");
-  if (isSet("knows_password"))
-    return beat("Act 1", "Try the password at the tree house in Meadow Park.");
-  if (isSet("hall_pass"))
-    return beat("Act 1", "Follow the purple thread from school to the hooded kid.");
-  if (calmed("fountain-frog"))
-    return beat("Act 1", "Follow the fizz drips to Meadow Park and school.");
-  if (isSet("ate_breakfast") || state.area !== "bedroom")
-    return beat("Act 1", "Investigate the fizzing pink fountain in town plaza.");
-  return beat("Act 1", "Check the fizzing plaza fountain after breakfast.");
+  const forestClear = world.storyVariable(state.ink, "forest_fizzy") === false;
+  const passOpen = v("visited_pass") || v("rode_bus");
+  const rows: readonly (readonly [boolean, string, string])[] = [
+    [state.finale !== null || v("awake"), "Epilogue",
+      "Good morning! Say hello to Milo by the front door."],
+    [v("festival_toast_done"), "Post-Finale",
+      "The valley is calm! Explore & finish every collection."],
+    [v("milo_revealed") || c("hooded-kid") || forestClear, "Celebration",
+      "Join friends at the Wildlife Sanctuary for the Jubilee!"],
+    [v("heard_wish"), "Finale", "Calm the kid in the purple hood under the Ancient Tree."],
+    [v("seal_open"), "Finale", "Enter the Enchanted Forest beyond the parted seal."],
+    [v("found_mist_way"), "Finale", "Cross the Misty Path with lantern, lasso, and flute."],
+    [v("clubhouse_claimed") && !c("moon-owl"), "Act 3",
+      "Calm Starey Owl in southeast Whispering Woods."],
+    [v("clubhouse_claimed") && (!v("fridge_fixed") || !v("garden_planted")), "Act 3",
+      "Fix the clubhouse fridge with Sue and plant Jordan's garden."],
+    [v("clubhouse_claimed"), "Finale", "Bring lantern, lasso, and flute to the Misty Path."],
+    [v("found_old_trail"), "Act 3", "Follow the glowing trail west into Whispering Woods."],
+    [v("has_lantern") && !c("lodge-keeper"), "Act 3",
+      "Check Mrs. Flurry's Mountain Lodge at Pinecone Pass."],
+    [v("has_lantern") && !v("cavern_bridge_lit"), "Act 3",
+      "Explore Crystal Cavern and light the glowing mural."],
+    [v("has_lantern"), "Act 3", "Shine the blacklight lantern at Pinecone Pass for clues."],
+    [passOpen && v("jordan_joined"), "Act 3", "Calm Hiker Hamster in Pinecone Pass with Jordan."],
+    [passOpen, "Act 3", "Explore Pinecone Pass and team up with Jordan."],
+    [v("bay_trail_open") && (v("gull_calmed") || c("gull")), "Act 2",
+      "Follow Cliffside Trail north to Pinecone Pass and meet Jordan."],
+    [v("bay_trail_open"), "Act 2", "Climb Cliffside Trail and calm Lookout Gull."],
+    [v("sue_joined") && !(v("bluebird_calmed") || c("bluebird")), "Act 2",
+      "Calm the fizzy Bay Bluebird at Bubblegum Bay."],
+    [v("sue_joined") && !c("lifeguard"), "Act 2",
+      "Check on Ms. Coral at the Bubblegum Bay picnic."],
+    [v("sue_joined") && !v("treasure_found"), "Act 2",
+      "Lasso Sue's dock bottle and dig up the beach treasure."],
+    [v("sue_joined") && !v("island_shells_solved"), "Act 2",
+      "Row to Starlight Island with Sue and solve the seashell chime."],
+    [v("sue_joined"), "Act 2", "Climb Cliffside Trail and calm Lookout Gull at the lookout."],
+    [v("bay_road_open"), "Act 2", "Follow the east road to Bubblegum Bay and meet Sue."],
+    [v("art_open") || c("art-teacher"), "Act 1", "Head to Clover Hills and calm Chef Mateo."],
+    [v("stash_found"), "Act 1", "Check the locked art room in East Hall and help Ms. Rowan."],
+    [v("recess"), "Act 1", "Follow the purple hood onto the school playing field."],
+    [v("music_time") && !v("has_flute"), "Act 1", "Help Ms. Willow in music room for her flute."],
+    [v("pe_time") && !v("coach_thanked"), "Act 1", "Help Coach Ash in the gym for his lasso."],
+    [v("story_time"), "Act 1", "Join story time in class and follow the purple hood."],
+    [c("arcade-keeper") && !c("principal"), "Act 1",
+      "Check Principal Mr. Bell's fizzing megaphone at school."],
+    [c("arcade-keeper"), "Act 1", "Head back to Cloverhollow School for story time."],
+    [v("club_open"), "Act 1", "Check Cloverhollow Arcade — the tree house note's next stop!"],
+    [v("knows_password"), "Act 1", "Try the password at the tree house in Meadow Park."],
+    [v("hall_pass"), "Act 1", "Follow the purple thread from school to the hooded kid."],
+    [c("fountain-frog"), "Act 1", "Follow the fizz drips to Meadow Park and school."],
+    [v("ate_breakfast") || state.area !== "bedroom", "Act 1",
+      "Investigate the fizzing pink fountain in town plaza."],
+  ];
+  const hit = rows.find(([ok]) => ok);
+  return hit === undefined
+    ? beat("Act 1", "Check the fizzing plaza fountain after breakfast.")
+    : beat(hit[1], hit[2]);
 }
 
 /**
@@ -294,7 +303,7 @@ export function landAtlasSummaries(
   const seenBossIds = new Map<string, Set<string>>();
   for (const area of Object.values(world.areas)) {
     if (area.land === undefined) continue;
-    if (area.id === "arcade" && !(isSet("clubhouse_claimed") || state.area === "arcade")) {
+    if (area.id === "arcade" && !(isSet("club_open") || state.area === "arcade")) {
       continue;
     }
     for (const piece of area.critters) {

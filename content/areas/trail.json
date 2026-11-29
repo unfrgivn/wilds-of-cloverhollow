@@ -251,6 +251,10 @@
       "target": {
         "area": "pass",
         "spawn": "trail"
+      },
+      "requires": {
+        "variable": "gull_calmed",
+        "knot": "trail_pass_blocked"
       }
     }
   ],

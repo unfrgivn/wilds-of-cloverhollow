@@ -115,7 +115,9 @@ export function interactablePoint(area: Area, id: string): Point | null {
 
 export function critterPoint(area: Area, id: string): Point | null {
   const found = area.critters.find((item) => item.id === id);
-  return found !== undefined ? { x: found.point.x, y: found.point.y } : null;
+  if (found !== undefined) return { x: found.point.x, y: found.point.y };
+  const den = area.recurring?.dens.find((item) => item.kinds.includes(id));
+  return den !== undefined ? { x: den.point.x, y: den.point.y } : null;
 }
 
 export function glowPoint(area: Area, id: string): Point | null {

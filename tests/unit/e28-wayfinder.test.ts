@@ -110,7 +110,7 @@ describe("e28 wayfinder — geometry, area graph, and BFS routing", () => {
 
     const openPlaza = makeState({
       area: "plaza",
-      variables: { club_open: true, clubhouse_claimed: true },
+      variables: { club_open: true, bay_road_open: true },
     });
     const openTargets = areaWayfinderEdges(world, openPlaza, "plaza").map((edge) => edge.to);
     expect(openTargets).toEqual([
@@ -199,15 +199,21 @@ describe("e28 wayfinder — geometry, area graph, and BFS routing", () => {
     expect(findAreaRoute(world, freshPlaza, "plaza", "nowhere")).toBeNull();
     expect(findAreaRoute(world, makeState({ area: "school" }), "school", "plaza")).toBeNull();
 
-    // Before club_open, plaza->lane is locked so routing to bay cannot step into lane.
-    const lockedEast = findAreaRoute(world, freshPlaza, "plaza", "bay");
-    expect(lockedEast?.path).not.toContain("lane");
-    expect(lockedEast?.firstEdge?.to).toBe("park");
+    // Before bay_road_open (and with hills -> woods -> pass closed), bay is unreachable from plaza.
+    expect(findAreaRoute(world, freshPlaza, "plaza", "bay")).toBeNull();
+    expect(
+      findAreaRoute(
+        world,
+        makeState({ area: "plaza", variables: { club_open: true } }),
+        "plaza",
+        "bay",
+      ),
+    ).toBeNull();
 
-    // Once club_open is true (but bay not yet visited), route goes on foot along the east road.
+    // Once bay_road_open is true (but bay not yet visited), route goes on foot along the east road.
     const onFoot = findAreaRoute(
       world,
-      makeState({ area: "plaza", variables: { club_open: true } }),
+      makeState({ area: "plaza", variables: { bay_road_open: true } }),
       "plaza",
       "bay",
     );
@@ -217,7 +223,7 @@ describe("e28 wayfinder — geometry, area graph, and BFS routing", () => {
     // Once visited_bay is true, Star-Line Bus gives a 1-hop transit shortcut.
     const byBus = findAreaRoute(
       world,
-      makeState({ area: "plaza", variables: { club_open: true, visited_bay: true } }),
+      makeState({ area: "plaza", variables: { bay_road_open: true, visited_bay: true } }),
       "plaza",
       "bay",
     );
@@ -239,7 +245,8 @@ function expectAnchor(
       : kind === "interactable"
         ? area.interactables.find((item) => item.id === id)
         : kind === "critter"
-          ? area.critters.find((item) => item.id === id)
+          ? area.critters.find((item) => item.id === id) ??
+            area.recurring?.dens.find((item) => item.kinds.includes(id))
           : area.glows.find((item) => item.id === id);
   if (found === undefined) throw new Error(`Missing ${kind} ${areaId}.${id}`);
   return found.point;
@@ -319,76 +326,10 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
-        name: "bay and Sue after club_open",
+        name: "plaza arcade after club_open",
         state: makeState({
           area: "park",
           variables: { club_open: true },
-        }),
-        area: "bay",
-        point: expectAnchor("bay", "npc", "sue"),
-        hintIncludes: "Bubblegum Bay",
-        preReveal: true,
-      },
-      {
-        name: "bay bluebird after sue_joined (before bluebird_calmed)",
-        state: makeState({
-          area: "bay",
-          variables: { club_open: true, sue_joined: true },
-        }),
-        area: "bay",
-        point: expectAnchor("bay", "interactable", "shells"),
-        hintIncludes: "fizzy bluebird",
-        preReveal: true,
-      },
-      {
-        name: "north to pass after bluebird_calmed",
-        state: makeState({
-          area: "bay",
-          variables: { club_open: true, sue_joined: true, bluebird_calmed: true },
-        }),
-        area: "pass",
-        point: expectAnchor("pass", "npc", "jordan"),
-        hintIncludes: "Pinecone Pass",
-        preReveal: true,
-      },
-      {
-        name: "meet Jordan after visited_pass",
-        state: makeState({
-          area: "pass",
-          variables: { sue_joined: true, visited_pass: true },
-        }),
-        area: "pass",
-        point: expectAnchor("pass", "npc", "jordan"),
-        hintIncludes: "team up with Jordan",
-        preReveal: true,
-      },
-      {
-        name: "lantern clues at pass after has_lantern",
-        state: makeState({
-          area: "pass",
-          variables: { visited_pass: true, has_lantern: true },
-        }),
-        area: "pass",
-        point: expectAnchor("pass", "glow", "old-trail-marker"),
-        hintIncludes: "blacklight lantern",
-        preReveal: true,
-      },
-      {
-        name: "whispering woods clubhouse after found_old_trail",
-        state: makeState({
-          area: "pass",
-          variables: { has_lantern: true, found_old_trail: true },
-        }),
-        area: "woods",
-        point: expectAnchor("woods", "interactable", "clubhouse"),
-        hintIncludes: "Whispering Woods",
-        preReveal: true,
-      },
-      {
-        name: "plaza arcade after clubhouse_claimed",
-        state: makeState({
-          area: "woods",
-          variables: { found_old_trail: true, clubhouse_claimed: true },
         }),
         area: "arcade",
         point: expectAnchor("arcade", "critter", "arcade-keeper"),
@@ -396,15 +337,39 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
-        name: "back to school after arcade-keeper calmed",
+        name: "school megaphone after arcade-keeper calmed (before principal)",
         state: makeState({
           area: "arcade",
-          variables: { clubhouse_claimed: true },
+          variables: { club_open: true },
           critters: { "arcade-keeper": "calm" },
         }),
         area: "school",
+        point: expectAnchor("school", "interactable", "megaphone"),
+        hintIncludes: "megaphone",
+        preReveal: true,
+      },
+      {
+        name: "principal critter once principal_out",
+        state: makeState({
+          area: "school",
+          variables: { club_open: true, principal_out: true },
+          critters: { "arcade-keeper": "calm" },
+        }),
+        area: "school",
+        point: expectAnchor("school", "critter", "principal"),
+        hintIncludes: "Principal Mr. Bell",
+        preReveal: true,
+      },
+      {
+        name: "back to Ms. Maple after arcade-keeper and principal calmed",
+        state: makeState({
+          area: "school",
+          variables: { club_open: true },
+          critters: { "arcade-keeper": "calm", principal: "calm" },
+        }),
+        area: "school",
         point: expectAnchor("school", "npc", "teacher"),
-        hintIncludes: "Cloverhollow School",
+        hintIncludes: "Ms. Maple",
         preReveal: true,
       },
       {
@@ -487,10 +452,304 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
-        name: "misty path band after stash_found",
+        name: "east hall art room door after stash_found",
         state: makeState({
           area: "field",
           variables: { recess: true, stash_found: true },
+        }),
+        area: "east-hall",
+        point: expectAnchor("east-hall", "interactable", "art-room"),
+        hintIncludes: "art room",
+        preReveal: true,
+      },
+      {
+        name: "east hall Ms. Rowan once art_teacher_out",
+        state: makeState({
+          area: "east-hall",
+          variables: { recess: true, stash_found: true, art_teacher_out: true },
+        }),
+        area: "east-hall",
+        point: expectAnchor("east-hall", "critter", "art-teacher"),
+        hintIncludes: "Ms. Rowan",
+        preReveal: true,
+      },
+      {
+        name: "clover hills taco flyer after Ms. Rowan calmed (before Chef Mateo)",
+        state: makeState({
+          area: "east-hall",
+          variables: { recess: true, stash_found: true, art_open: true },
+          critters: { "art-teacher": "calm" },
+        }),
+        area: "hills",
+        point: expectAnchor("hills", "interactable", "taco-flyer"),
+        hintIncludes: "Chef Mateo",
+        preReveal: true,
+      },
+      {
+        name: "clover hills Chef Mateo once taco_chef_out",
+        state: makeState({
+          area: "hills",
+          variables: { art_open: true, taco_chef_out: true },
+          critters: { "art-teacher": "calm" },
+        }),
+        area: "hills",
+        point: expectAnchor("hills", "critter", "taco-chef"),
+        hintIncludes: "Chef Mateo",
+        preReveal: true,
+      },
+      {
+        name: "east road to Bubblegum Bay and Sue after bay_road_open",
+        state: makeState({
+          area: "plaza",
+          variables: { bay_road_open: true },
+        }),
+        area: "bay",
+        point: expectAnchor("bay", "npc", "sue"),
+        hintIncludes: "Bubblegum Bay",
+        preReveal: true,
+      },
+      {
+        name: "bay bluebird after sue_joined (before bluebird_calmed)",
+        state: makeState({
+          area: "bay",
+          variables: { bay_road_open: true, sue_joined: true },
+        }),
+        area: "bay",
+        point: expectAnchor("bay", "interactable", "shells"),
+        hintIncludes: "fizzy bluebird",
+        preReveal: true,
+      },
+      {
+        name: "bay picnic / Ms. Coral after bluebird_calmed",
+        state: makeState({
+          area: "bay",
+          variables: { bay_road_open: true, sue_joined: true, bluebird_calmed: true },
+        }),
+        area: "bay",
+        point: expectAnchor("bay", "interactable", "picnic"),
+        hintIncludes: "Ms. Coral",
+        preReveal: true,
+      },
+      {
+        name: "bay lifeguard critter once lifeguard_back",
+        state: makeState({
+          area: "bay",
+          variables: {
+            bay_road_open: true,
+            sue_joined: true,
+            bluebird_calmed: true,
+            lifeguard_back: true,
+          },
+        }),
+        area: "bay",
+        point: expectAnchor("bay", "critter", "lifeguard"),
+        hintIncludes: "Ms. Coral",
+        preReveal: true,
+      },
+      {
+        name: "bay dock bottle treasure hunt after lifeguard calmed",
+        state: makeState({
+          area: "bay",
+          variables: { bay_road_open: true, sue_joined: true, bluebird_calmed: true },
+          critters: { lifeguard: "calm" },
+        }),
+        area: "bay",
+        point: expectAnchor("bay", "interactable", "dock-end"),
+        hintIncludes: "bottle",
+        preReveal: true,
+      },
+      {
+        name: "bay palms dig once has_map is set",
+        state: makeState({
+          area: "bay",
+          variables: {
+            bay_road_open: true,
+            sue_joined: true,
+            bluebird_calmed: true,
+            has_map: true,
+          },
+          critters: { lifeguard: "calm" },
+        }),
+        area: "bay",
+        point: expectAnchor("bay", "interactable", "palms"),
+        hintIncludes: "pirate treasure",
+        preReveal: true,
+      },
+      {
+        name: "Starlight Island shells after treasure_found",
+        state: makeState({
+          area: "bay",
+          variables: {
+            bay_road_open: true,
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+          },
+          critters: { lifeguard: "calm" },
+        }),
+        area: "island",
+        point: expectAnchor("island", "interactable", "island-shells"),
+        hintIncludes: "Starlight Island",
+        preReveal: true,
+      },
+      {
+        name: "Cliffside Trail Lookout Gull after bay_trail_open",
+        state: makeState({
+          area: "bay",
+          variables: { bay_trail_open: true },
+        }),
+        area: "trail",
+        point: expectAnchor("trail", "critter", "gull"),
+        hintIncludes: "Lookout Gull",
+        preReveal: true,
+      },
+      {
+        name: "north to Pinecone Pass after gull_calmed",
+        state: makeState({
+          area: "trail",
+          variables: { bay_trail_open: true, gull_calmed: true },
+        }),
+        area: "pass",
+        point: expectAnchor("pass", "npc", "jordan"),
+        hintIncludes: "Pinecone Pass",
+        preReveal: true,
+      },
+      {
+        name: "meet Jordan after visited_pass",
+        state: makeState({
+          area: "pass",
+          variables: { sue_joined: true, visited_pass: true },
+        }),
+        area: "pass",
+        point: expectAnchor("pass", "npc", "jordan"),
+        hintIncludes: "team up with Jordan",
+        preReveal: true,
+      },
+      {
+        name: "calm Hiker Hamster after jordan_joined",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, jordan_joined: true },
+        }),
+        area: "pass",
+        point: expectAnchor("pass", "critter", "hamster"),
+        hintIncludes: "Hiker Hamster",
+        preReveal: true,
+      },
+      {
+        name: "mountain lodge door after has_lantern (before Mrs. Flurry calmed)",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, has_lantern: true },
+        }),
+        area: "pass",
+        point: expectAnchor("pass", "interactable", "lodge-door"),
+        hintIncludes: "Mountain Lodge",
+        preReveal: true,
+      },
+      {
+        name: "mountain lodge Mrs. Flurry once keeper_back",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, has_lantern: true, keeper_back: true },
+        }),
+        area: "pass",
+        point: expectAnchor("pass", "critter", "lodge-keeper"),
+        hintIncludes: "Mrs. Flurry",
+        preReveal: true,
+      },
+      {
+        name: "Crystal Cavern glowing mural after lodge-keeper calmed",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, has_lantern: true },
+          critters: { "lodge-keeper": "calm" },
+        }),
+        area: "cavern",
+        point: expectAnchor("cavern", "glow", "cavern-mural-glow"),
+        hintIncludes: "Crystal Cavern",
+        preReveal: true,
+      },
+      {
+        name: "lantern clues at pass after lodge-keeper calmed and cavern_bridge_lit",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
+          critters: { "lodge-keeper": "calm" },
+        }),
+        area: "pass",
+        point: expectAnchor("pass", "glow", "old-trail-marker"),
+        hintIncludes: "blacklight lantern",
+        preReveal: true,
+      },
+      {
+        name: "whispering woods clubhouse after found_old_trail",
+        state: makeState({
+          area: "pass",
+          variables: { has_lantern: true, found_old_trail: true },
+        }),
+        area: "woods",
+        point: expectAnchor("woods", "interactable", "clubhouse"),
+        hintIncludes: "Whispering Woods",
+        preReveal: true,
+      },
+      {
+        name: "whispering woods moon perch after clubhouse_claimed (before Starey Owl)",
+        state: makeState({
+          area: "woods",
+          variables: { found_old_trail: true, clubhouse_claimed: true },
+        }),
+        area: "woods",
+        point: expectAnchor("woods", "interactable", "moon-perch"),
+        hintIncludes: "moon perch",
+        preReveal: true,
+      },
+      {
+        name: "whispering woods Starey Owl once moon_owl_out",
+        state: makeState({
+          area: "woods",
+          variables: { found_old_trail: true, clubhouse_claimed: true, moon_owl_out: true },
+        }),
+        area: "woods",
+        point: expectAnchor("woods", "critter", "moon-owl"),
+        hintIncludes: "Starey Owl",
+        preReveal: true,
+      },
+      {
+        name: "clubhouse fridge fix-up after Starey Owl calmed",
+        state: makeState({
+          area: "woods",
+          variables: { found_old_trail: true, clubhouse_claimed: true },
+          critters: { "moon-owl": "calm" },
+        }),
+        area: "clubhouse",
+        point: expectAnchor("clubhouse", "interactable", "club-fridge"),
+        hintIncludes: "fridge",
+        preReveal: true,
+      },
+      {
+        name: "clubhouse garden planting after fridge_fixed",
+        state: makeState({
+          area: "clubhouse",
+          variables: { found_old_trail: true, clubhouse_claimed: true, fridge_fixed: true },
+          critters: { "moon-owl": "calm" },
+        }),
+        area: "clubhouse",
+        point: expectAnchor("clubhouse", "interactable", "club-garden"),
+        hintIncludes: "strawberry",
+        preReveal: true,
+      },
+      {
+        name: "misty path band after full Act 3 completion",
+        state: makeState({
+          area: "clubhouse",
+          variables: {
+            found_old_trail: true,
+            clubhouse_claimed: true,
+            fridge_fixed: true,
+            garden_planted: true,
+          },
+          critters: { "moon-owl": "calm" },
         }),
         area: "mist",
         point: expectAnchor("mist", "interactable", "mist-band"),
@@ -722,7 +981,7 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
       world,
       makeState({
         area: "plaza",
-        variables: { club_open: true, visited_bay: true },
+        variables: { bay_road_open: true, visited_bay: true },
       }),
     );
     expect(busRes.via).toBe("transit");
@@ -757,9 +1016,12 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         dreaming: true,
         hall_pass: true,
         club_open: true,
+        bay_road_open: true,
         visited_bay: true,
         sue_joined: true,
         bluebird_calmed: true,
+        bay_trail_open: true,
+        gull_calmed: true,
         visited_pass: true,
         rode_bus: true,
         has_lantern: true,
@@ -831,9 +1093,13 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
       );
 
     expect(hasEdge(fresh, "plaza", "lane", "door")).toBe(false);
+    expect(hasEdge(fresh, "plaza", "arcade", "door")).toBe(false);
     expect(hasEdge(fresh, "school", "plaza", "door")).toBe(false);
     expect(hasEdge(fresh, "pass", "woods", "door")).toBe(false);
+    expect(hasEdge(fresh, "hills", "woods", "door")).toBe(false);
+    expect(hasEdge(fresh, "woods", "pass", "door")).toBe(false);
     expect(hasEdge(fresh, "bay", "trail", "door")).toBe(false);
+    expect(hasEdge(fresh, "trail", "pass", "door")).toBe(false);
     expect(hasEdge(fresh, "bay", "island", "transit")).toBe(false);
     expect(hasEdge(fresh, "pass", "summit", "transit")).toBe(false);
     expect(hasEdge(fresh, "plaza", "bay", "transit")).toBe(false);
@@ -844,15 +1110,36 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
     const awakeKitchen = makeState({ area: "kitchen", variables: { dreaming: false } });
     expect(hasEdge(awakeKitchen, "kitchen", "plaza", "door")).toBe(false);
 
-    // Unlock each link and confirm it appears.
+    // Unlock each link and confirm it appears (and verify old triggers stay locked).
     expect(hasEdge(makeState({ variables: { club_open: true } }), "plaza", "lane", "door")).toBe(
+      false,
+    );
+    expect(hasEdge(makeState({ variables: { club_open: true } }), "plaza", "arcade", "door")).toBe(
       true,
     );
+    expect(
+      hasEdge(makeState({ variables: { bay_road_open: true } }), "plaza", "lane", "door"),
+    ).toBe(true);
+    expect(
+      hasEdge(makeState({ variables: { bluebird_calmed: true } }), "bay", "trail", "door"),
+    ).toBe(false);
+    expect(
+      hasEdge(makeState({ variables: { bay_trail_open: true } }), "bay", "trail", "door"),
+    ).toBe(true);
+    expect(
+      hasEdge(makeState({ variables: { gull_calmed: true } }), "trail", "pass", "door"),
+    ).toBe(true);
     expect(hasEdge(makeState({ variables: { hall_pass: true } }), "school", "plaza", "door")).toBe(
       true,
     );
     expect(
       hasEdge(makeState({ variables: { found_old_trail: true } }), "pass", "woods", "door"),
+    ).toBe(true);
+    expect(
+      hasEdge(makeState({ variables: { found_old_trail: true } }), "hills", "woods", "door"),
+    ).toBe(true);
+    expect(
+      hasEdge(makeState({ variables: { found_old_trail: true } }), "woods", "pass", "door"),
     ).toBe(true);
     expect(
       hasEdge(makeState({ variables: { sue_joined: true } }), "bay", "island", "transit"),

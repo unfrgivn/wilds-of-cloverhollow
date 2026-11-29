@@ -29,6 +29,12 @@ for (let i = 0; i < 4; i += 1) {
 }
 play.navigate({ x: 1350, y: 315 });
 play.approach("dock-end", "left");
+if (
+  world.storyVariable(play.state().ink, "has_lasso") === true &&
+  world.storyVariable(play.state().ink, "has_map") !== true
+) {
+  play.talk("dock-end", [0]);
+}
 play.talk("dock-end", [0]);
 if (play.state().arcade?.game !== "fish")
   throw new Error("dock-end did not open the fishing minigame");

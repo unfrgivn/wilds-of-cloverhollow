@@ -106,15 +106,15 @@ function through(state: State, facing: State["facing"], after: number): State {
   throw new Error(`Fae never got out of ${from} going ${facing}`);
 }
 
-// The story once Fae has calmed the Bay Bluebird (`bluebird_calmed`).
-function bluebirdCalmedInk(): State["ink"] {
+// The story once Bubblegum Bay's chapter is complete (`bay_trail_open`).
+function bayTrailOpenInk(extra: Record<string, boolean> = {}): State["ink"] {
   const state = createState(world, {
     area: "bay",
     spawn: "plaza-road",
-    variables: { bluebird_calmed: true },
+    variables: { bay_trail_open: true, ...extra },
   });
-  if (world.storyVariable(state.ink, "bluebird_calmed") !== true)
-    throw new Error("bluebird_calmed not set");
+  if (world.storyVariable(state.ink, "bay_trail_open") !== true)
+    throw new Error("bay_trail_open not set");
   return state.ink;
 }
 
@@ -252,12 +252,17 @@ describe("the ways in and out", () => {
     expect(fromBay.y).toBeGreaterThanOrEqual(950);
     expect(triggerOf(pass, "trail").requires).toBeUndefined();
     expect(triggerOf(trail, "bay").requires).toBeUndefined();
-    expect(triggerOf(trail, "pass").requires).toBeUndefined();
+    expect(triggerOf(trail, "pass").requires).toEqual({
+      variable: "gull_calmed",
+      knot: "trail_pass_blocked",
+    });
   });
 
-  it("keeps the cliff path closed from the bay before calming the bluebird", () => {
+  it(
+    "keeps the cliff path closed from the bay until bay_trail_open (not bluebird_calmed alone)",
+    () => {
     const way = triggerOf(bay, "trail");
-    expect(way.requires).toEqual({ variable: "bluebird_calmed", knot: "bay_cliff_path" });
+    expect(way.requires).toEqual({ variable: "bay_trail_open", knot: "bay_cliff_path" });
     const centre = middle(way.polygon);
     const start = { x: centre.x, y: centre.y - 70 };
     expect(standable(bay, start)).toBe(true);
@@ -267,11 +272,22 @@ describe("the ways in and out", () => {
     expect(state.dialogue?.knot).toBe("bay_cliff_path");
     expect(state.transition).toBeNull();
     expect(state.area).toBe("bay");
+
+    const bluebirdOnly = createState(world, {
+      area: "bay",
+      spawn: "plaza-road",
+      variables: { bluebird_calmed: true },
+    }).ink;
+    let stillClosed = at("bay", start, "down", bluebirdOnly);
+    for (let tick = 0; tick < 60 && stillClosed.dialogue === null; tick += 1)
+      stillClosed = step(world, stillClosed, press({ move: moves.down })).state;
+    expect(stillClosed.dialogue?.knot).toBe("bay_cliff_path");
+    expect(stillClosed.area).toBe("bay");
   });
 
-  it("opens from the bay once the bluebird is calmed, and holding down doesn't bounce back", () => {
+  it("opens from the bay once bay_trail_open is set, and holding down doesn't bounce back", () => {
     const centre = middle(triggerOf(bay, "trail").polygon);
-    let state = at("bay", { x: centre.x, y: centre.y - 70 }, "down", bluebirdCalmedInk());
+    let state = at("bay", { x: centre.x, y: centre.y - 70 }, "down", bayTrailOpenInk());
     state = through(state, "down", 90);
     expect({ area: state.area, transition: state.transition })
       .toEqual({ area: "trail", transition: null });
@@ -283,11 +299,24 @@ describe("the ways in and out", () => {
       .toEqual({ area: "bay", transition: null });
   });
 
-  it("joins the pass's east edge and the trail's snowy path, both ways", () => {
+  it("joins the pass's east edge and the trail's snowy path once Lookout Gull is calm", () => {
     const centre = middle(triggerOf(pass, "trail").polygon);
     const start = { x: centre.x - 70, y: centre.y };
     expect(standable(pass, start)).toBe(true);
-    let state = at("pass", start, "right");
+    // Without gull_calmed, stepping from pass -> trail works, and walking back
+    // triggers trail_pass_blocked.
+    let blocked = at("pass", start, "right");
+    blocked = through(blocked, "right", 45);
+    expect({ area: blocked.area, transition: blocked.transition })
+      .toEqual({ area: "trail", transition: null });
+    blocked = step(world, blocked, blankInput()).state;
+    for (let tick = 0; tick < 120 && blocked.dialogue === null; tick += 1)
+      blocked = step(world, blocked, press({ move: moves.left })).state;
+    expect(blocked.dialogue?.knot).toBe("trail_pass_blocked");
+    expect(blocked.area).toBe("trail");
+
+    // Once gull_calmed is set, both directions traverse cleanly.
+    let state = at("pass", start, "right", bayTrailOpenInk({ gull_calmed: true }));
     state = through(state, "right", 45);
     expect({ area: state.area, transition: state.transition })
       .toEqual({ area: "trail", transition: null });

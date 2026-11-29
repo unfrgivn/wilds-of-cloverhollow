@@ -43,6 +43,16 @@ export function isPuzzleSolved(world: World, state: State, puzzleId: string): bo
   return false;
 }
 
+function isMistAct3Ready(
+  world: Pick<World, "storyVariable">,
+  state: Pick<State, "critters" | "ink">,
+): boolean {
+  return world.storyVariable(state.ink, "clubhouse_claimed") === true &&
+    state.critters["moon-owl"] === "calm" &&
+    world.storyVariable(state.ink, "fridge_fixed") === true &&
+    world.storyVariable(state.ink, "garden_planted") === true;
+}
+
 export function isSteppingStoneGroupLit(
   world: World,
   state: State,
@@ -51,17 +61,14 @@ export function isSteppingStoneGroupLit(
   if (
     group.permanentOnPuzzle !== undefined &&
     isPuzzleSolved(world, state, group.permanentOnPuzzle)
-  ) {
-    return true;
-  }
+  ) return true;
   if (!state.lantern) return false;
+  if (group.id === "mist-lantern-stones" && !isMistAct3Ready(world, state)) return false;
   const range =
     (group.lanternRange ?? DEFAULT_LANTERN_RANGE) * lanternTierBonuses(state).rangeScale;
   if (group.stones.some((stone) => distance(state.player, stone) <= range)) return true;
-  return (
-    pointInPolygon(state.player, group.gapPolygon) ||
-    distanceToPolygon(state.player, group.gapPolygon) <= range
-  );
+  return pointInPolygon(state.player, group.gapPolygon) ||
+    distanceToPolygon(state.player, group.gapPolygon) <= range;
 }
 
 export function isPressurePlateActive(
@@ -387,11 +394,22 @@ export function evaluatePuzzleGoals(world: World, area: Area, state: State): Sta
       if (!reqPuzzles.every((id) => isPuzzleSolved(world, next, id))) continue;
 
       const alreadyInInk =
-        goal.inkVariable !== undefined &&
-        world.storyVariable(next.ink, goal.inkVariable) === true;
+        goal.inkVariable !== undefined && world.storyVariable(next.ink, goal.inkVariable) === true;
+      const islandCompletesBay =
+        goal.inkVariable === "island_shells_solved" &&
+        world.storyVariable(next.ink, "sue_joined") === true &&
+        (next.critters.bluebird === "calm" ||
+          world.storyVariable(next.ink, "bluebird_calmed") === true ||
+          (next.calms.bluebird ?? 0) > 0 ||
+          next.stickers.includes("bay-bluebird")) &&
+        next.critters.lifeguard === "calm" &&
+        world.storyVariable(next.ink, "treasure_found") === true;
       const ink =
         goal.inkVariable !== undefined && !alreadyInInk
-          ? setInkVariables(next.ink, { [goal.inkVariable]: true })
+          ? setInkVariables(next.ink, {
+              [goal.inkVariable]: true,
+              ...(islandCompletesBay ? { bay_trail_open: true } : {}),
+            })
           : next.ink;
       const reward =
         goal.rewardCoins !== undefined && goal.rewardCoins > 0 && !alreadyInInk
@@ -402,10 +420,7 @@ export function evaluatePuzzleGoals(world: World, area: Area, state: State): Sta
         ink,
         coins: next.coins + reward,
         puzzles: { ...(next.puzzles ?? {}), [goal.id]: true },
-        puzzleArea: {
-          ...(next.puzzleArea ?? {}),
-          lastSolved: { id: goal.id, tick: next.tick },
-        },
+        puzzleArea: { ...(next.puzzleArea ?? {}), lastSolved: { id: goal.id, tick: next.tick } },
       };
       changed = true;
     }

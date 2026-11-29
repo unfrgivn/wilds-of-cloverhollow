@@ -151,7 +151,7 @@ describe("the east road", () => {
   it("joins the plaza's east road and the bay's entry path via the coastal route", () => {
     expect(plaza.triggers.find((trigger) => trigger.id === "bay-road")).toMatchObject({
       target: { area: "lane", spawn: "plaza" },
-      requires: { variable: "club_open", knot: "bay_road_closed" },
+      requires: { variable: "bay_road_open", knot: "bay_road_closed" },
     });
     expect(plaza.spawns["bay-road"]?.facing).toBe("left");
     expect(bay.triggers.find((trigger) => trigger.id === "plaza-road")).toMatchObject({
@@ -177,15 +177,35 @@ describe("the east road", () => {
     return state;
   }
 
-  it("stays closed until the club is open", () => {
+  it("stays closed until bay_road_open is set, even after club_open", () => {
     const state = walkEast(fresh);
     expect(state.area).toBe("plaza");
     expect(state.dialogue?.knot).toBe("bay_road_closed");
+
+    expect(world.storyVariable(clubOpen, "club_open")).toBe(true);
+    const stillLocked = walkEast(clubOpen);
+    expect(stillLocked.area).toBe("plaza");
+    expect(stillLocked.dialogue?.knot).toBe("bay_road_closed");
   });
 
-  it("leads onto Sunberry Lane toward the bay once the club is open", () => {
-    expect(world.storyVariable(clubOpen, "club_open")).toBe(true);
-    const state = walkEast(clubOpen);
+  it(
+    "leads onto Sunberry Lane toward the bay once Ms. Rowan and Chef Mateo open bay_road_open",
+    () => {
+    const bayRoadOpen = runInk(
+      world.story,
+      clubOpen,
+      { type: "start", knot: "on_calm" },
+      {
+        calmed: { "art-teacher": true, "taco-chef": true },
+        coins: 0,
+        snacks: 0,
+        prizes: [],
+        plushesLeft: 0,
+        tickets: 0,
+      },
+    ).ink;
+    expect(world.storyVariable(bayRoadOpen, "bay_road_open")).toBe(true);
+    const state = walkEast(bayRoadOpen);
     expect(state.area).toBe("lane");
     const arrival = lane.spawns["plaza"];
     expect(state.player).toEqual({ x: arrival?.x, y: arrival?.y });
@@ -266,12 +286,23 @@ describe("the journal", () => {
       stickers: ["fountain-frog", "pond-pup"] });
   }
 
-  it("points to Bubblegum Bay once the club is open, and remembers Sue once she joins", () => {
+  it("points to Bubblegum Bay once bay_road_open is set, and remembers Sue once she joins", () => {
     expect(notes(fresh).join(" ")).not.toMatch(/Bubblegum Bay/);
-    // Chapter one ends on the hood's name tag (chapter-one.test.ts pins it as
-    // the newest note); the way to the bay comes right after it.
-    expect(notes(clubOpen).slice(0, 2).join(" ")).toMatch(/Bubblegum Bay/);
-    const joined = play(clubOpen, "sue");
+    const bayRoadOpen = runInk(
+      world.story,
+      clubOpen,
+      { type: "start", knot: "on_calm" },
+      {
+        calmed: { "art-teacher": true, "taco-chef": true },
+        coins: 0,
+        snacks: 0,
+        prizes: [],
+        plushesLeft: 0,
+        tickets: 0,
+      },
+    ).ink;
+    expect(notes(bayRoadOpen).slice(0, 2).join(" ")).toMatch(/Bubblegum Bay/);
+    const joined = play(bayRoadOpen, "sue");
     expect(notes(joined)[0]).toMatch(/Sue/);
   });
 });

@@ -486,16 +486,13 @@ test(
     }
     await queueScript(page, arriveAtDock);
     await step(page, dockTick);
-    await page.keyboard.press("z");
-    await step(page, 2);
-    await page.keyboard.press("z");
-    await step(page, 2);
-    await page.keyboard.press("z");
-    await step(page, 2);
-    await page.keyboard.press("z");
-    await step(page, 2);
-    await page.keyboard.press("z");
-    await step(page, 2);
+    // In Act 2+, Fae arrives at Bubblegum Bay with the lasso, so dock-end first
+    // pulls the bobbing bottle before offering Sue's fishing dock.
+    for (let pressCount = 0; pressCount < 20; pressCount += 1) {
+      if ((await readState(page)).arcade?.game === "fish") break;
+      await page.keyboard.press("z");
+      await step(page, 2);
+    }
 
     await expect(page.locator(".fish-overlay")).toBeVisible();
     expect(await readUserSelect(".fish-overlay")).toBe("none");

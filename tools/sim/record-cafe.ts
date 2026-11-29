@@ -74,7 +74,7 @@ play.talk("spice-tin");
 must("spice_found", "didn't pick up the Star Cinnamon tin in Meadow Park");
 
 play.approach("npc:toby");
-play.talk("npc:toby");
+play.talk("npc:toby", [0]);
 
 // Return to Cloverhollow Plaza and back inside Bon Appetit Cafe.
 play.navigate(spawnOf("park", "plaza-path"), 8);

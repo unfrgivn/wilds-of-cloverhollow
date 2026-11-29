@@ -275,6 +275,10 @@
       "target": {
         "area": "pass",
         "spawn": "woods"
+      },
+      "requires": {
+        "variable": "found_old_trail",
+        "knot": "old_trail_closed"
       }
     },
     {

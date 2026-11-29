@@ -59,6 +59,7 @@ function play(ink: string, knot: string, calmed: Record<string, boolean> = {}): 
 }
 
 const fresh = createInkState(story, 1);
+const clubOpen = play(play(fresh, "school_raccoon").ink, "tree_house").ink;
 const claimed = play(fresh, "clubhouse", { owl: true }).ink;
 
 // Fae at `feet` in `area`, facing `facing`, with the story `ink`.
@@ -75,11 +76,13 @@ function walk(state: State, move: Point, ticks: number): State {
 }
 
 describe("the clubhouse's note", () => {
-  it("points to the arcade once the clubhouse is claimed", () => {
+  it("points to the Misty Path once the clubhouse is claimed", () => {
     const lines = play(fresh, "clubhouse", { owl: true }).lines;
     expect(lines.slice(-2)).toEqual([
-      "Hey, there's a note under the comics: \"NEXT STOP: THE ARCADE. FIZZ THE HIGH SCORES!\"",
-      "The arcade back in Cloverhollow? We'd better hurry!",
+      "Wait — we've got my blacklight lantern, Coach Ash's rainbow lasso, " +
+        "AND Ms. Willow's flute all together now!",
+      "That means we can finally cross the Misty Path behind the school " +
+        "playing field and reach the Enchanted Forest!",
     ]);
     expect(inkVariable(story, claimed, "clubhouse_claimed")).toBe(true);
   });
@@ -91,7 +94,7 @@ describe("the arcade's door in the plaza", () => {
 
   it("leads into the arcade, and the arcade's door leads back to it", () => {
     expect(door?.target).toEqual({ area: "arcade", spawn: "door" });
-    expect(door?.requires).toEqual({ variable: "clubhouse_claimed", knot: "arcade_closed" });
+    expect(door?.requires).toEqual({ variable: "club_open", knot: "arcade_closed" });
     expect(spawn?.facing).toBe("down");
     expect(arcade.triggers.find((trigger) => trigger.id === "door")?.target)
       .toEqual({ area: "plaza", spawn: "arcade-door" });
@@ -99,13 +102,13 @@ describe("the arcade's door in the plaza", () => {
       .toEqual({ name: "Cloverhollow Arcade", land: "cloverhollow" });
   });
 
-  it("is locked until the clubhouse is claimed: walking in reads the sign", () => {
+  it("is locked until the tree house club is open: walking in reads the sign", () => {
     if (spawn === undefined) throw new Error("no arcade-door spawn");
     const locked = walk(at("plaza", "arcade-door", spawn, "up", fresh), { x: 0, y: -1 }, 60);
     expect(locked.area).toBe("plaza");
     expect(locked.dialogue).toMatchObject({ knot: "arcade_closed",
       text: "The arcade's door is locked. A sign says BACK SOON!" });
-    const open = walk(at("plaza", "arcade-door", spawn, "up", claimed), { x: 0, y: -1 }, 60);
+    const open = walk(at("plaza", "arcade-door", spawn, "up", clubOpen), { x: 0, y: -1 }, 60);
     expect(open.transition?.target).toEqual({ area: "arcade", spawn: "door" });
   });
 });
@@ -208,22 +211,24 @@ describe("the arcade's things to look at, and the journal", () => {
       "STAR RACER. HIGH SCORES!", "The top score's initials are scribbled out in purple marker."]);
   });
 
-  it("notes the arcade once the clubhouse is claimed, and Mr. Pip's story once he's calm", () => {
+  it("notes the arcade once the tree house club is open, and Mr. Pip's story once calm", () => {
     const base = createState(world, { area: "plaza", spawn: "fountain", seed: 1 });
-    expect(journalNotes(world, { ...base, ink: claimed })[0]).toBe(
-      "A note in the clubhouse said \"NEXT STOP: THE ARCADE.\" " +
-        "The arcade is in the plaza, back home.");
-    const calm: State = { ...base, ink: claimed,
-      critters: { ...base.critters, "arcade-keeper": "calm" } };
-    // Newest first: the school chapter's "back to school" note, then his.
+    expect(journalNotes(world, { ...base, ink: clubOpen })[0]).toBe(
+      "A note tucked inside the tree house's purple hood says \"NEXT STOP: THE ARCADE. " +
+        "FIZZ THE HIGH SCORES!\" The arcade is right in the plaza.");
+    const calm: State = { ...base, ink: clubOpen,
+      critters: { ...base.critters, "arcade-keeper": "calm", principal: "calm" } };
     const notes = journalNotes(world, calm);
-    expect(notes[0]).toBe("Ms. Maple said to be back in time for story time. Back to school!");
-    expect(notes.slice(1, 3)).toEqual([
+    expect(notes[0]).toBe(
+      "I calmed Mr. Bell, the principal! Morning announcements sound like morning again.",
+    );
+    expect(notes).toContain("Ms. Maple said to be back in time for story time. Back to school!");
+    expect(notes).toContain(
       "Mr. Pip, the arcade keeper, drank a fizzy soda from the kid in the purple hood. " +
-        "The spell works on people too!",
+        "The spell works on people too!");
+    expect(notes).toContain(
       "The hooded kid scribbled out their initials on the Star Racer high score. " +
-        "Someone from school again...",
-    ]);
+        "Someone from school again...");
     expect(notes.join(" ")).not.toContain("NEXT STOP");
   });
 });

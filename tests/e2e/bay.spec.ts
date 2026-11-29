@@ -7,10 +7,10 @@ import {
 const VALID_GRADES = ["great", "good", "miss"] as const;
 
 // Milestone 19 contract: Bubblegum Bay. The plaza's east road stays closed
-// until the tree house club is open; then it leads to the bay (spawn
-// `plaza-road`, (180, 545) facing right). Sue fishes at the dock's far end
-// and joins whatever Fae answers. A fizzy bluebird is loose on the sand, and
-// Sue's Cast is in its battle menu.
+// until Ms. Rowan opens the art room (`bay_road_open`); then it leads to the
+// bay (spawn `plaza-road`, (180, 545) facing right). Sue fishes at the dock's
+// far end and joins whatever Fae answers. A fizzy bluebird is loose on the
+// sand, and Sue's Cast is in its battle menu.
 
 test.describe.configure({ timeout: longFlowTimeout });
 
@@ -50,7 +50,7 @@ async function talk(page: Page, choice: number): Promise<string[]> {
 
 const text = (page: Page) => page.locator(".sticker-text-revealed");
 
-test("the east road stays closed until the club is open", async ({ page }) => {
+test("the east road stays closed until Ms. Rowan opens the road east", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);
   await resetPaused(page, "plaza");
@@ -63,23 +63,24 @@ test("the east road stays closed until the club is open", async ({ page }) => {
   await expect(text(page)).toHaveText("The east road goes to Bubblegum Bay!");
 });
 
-test("after chapter one, real keys take Fae down the east road into the bay", async ({
+test("after Act 1 art room, real keys take Fae down the east road into the bay", async ({
   page,
 }) => {
-  // Chapter one's run, then the recorded walk on (tools/sim/record-east-road.ts:
-  // out of the park, the plaza's critters calmed, down the east road) played
-  // with real keys.
+  // Act 1's art room run, then the recorded walk on (tools/sim/record-east-road.ts:
+  // out of school to the plaza, down the east road) played with real keys.
   const path = "tests/sim/scripts/new-game/east-road.json";
   const expectedHash = bunHash(path, "new-game");
   await page.setViewportSize({ width: 1280, height: 720 });
   await openHarness(page);
   await resetPaused(page, "new-game");
   const areas: string[] = [];
-  await playAfter(page, "tests/sim/scripts/new-game/chapter-one.json", path, async () => {
+  await playAfter(page, "tests/sim/scripts/new-game/golden-art.json", path, async () => {
     const area = (await readState(page)).area;
     if (areas.at(-1) !== area) areas.push(area);
   });
-  expect(areas).toEqual(["park", "plaza", "lane", "crossing", "boardwalk", "bay"]);
+  expect(areas).toEqual([
+    "art-room", "east-hall", "school", "plaza", "lane", "crossing", "boardwalk", "bay",
+  ]);
   const state = await readState(page);
   expect(state.player).toEqual({ x: 180, y: 545 });
   expect(state.facing).toBe("right");

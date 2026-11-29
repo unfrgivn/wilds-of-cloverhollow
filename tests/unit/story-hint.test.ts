@@ -140,191 +140,353 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
         preReveal: true,
       },
       {
-        name: "7. east road to bubblegum bay & sue",
+        name: "7. plaza arcade after club_open",
         state: makeState({
           area: "plaza",
           variables: { club_open: true },
         }),
         chapter: "Act 1",
-        targetArea: "bay",
-        whatIncludes: "Sue",
-        preReveal: true,
-      },
-      {
-        name: "8. bay bluebird after sue joined",
-        state: makeState({
-          area: "bay",
-          variables: { club_open: true, sue_joined: true },
-        }),
-        chapter: "Act 2",
-        targetArea: "bay",
-        whatIncludes: "bluebird",
-        preReveal: true,
-      },
-      {
-        name: "9. north to pinecone pass after bluebird calmed",
-        state: makeState({
-          area: "bay",
-          variables: { club_open: true, sue_joined: true, bluebird_calmed: true },
-        }),
-        chapter: "Act 2",
-        targetArea: "pass",
-        whatIncludes: "Jordan",
-        preReveal: true,
-      },
-      {
-        name: "10. meet jordan at pinecone pass",
-        state: makeState({
-          area: "pass",
-          variables: { sue_joined: true, visited_pass: true },
-        }),
-        chapter: "Act 2",
-        targetArea: "pass",
-        whatIncludes: "Jordan",
-        preReveal: true,
-      },
-      {
-        name: "11. lantern clues at pinecone pass",
-        state: makeState({
-          area: "pass",
-          variables: { visited_pass: true, has_lantern: true },
-        }),
-        chapter: "Act 2",
-        targetArea: "pass",
-        whatIncludes: "blacklight lantern",
-        preReveal: true,
-      },
-      {
-        name: "12. whispering woods clubhouse",
-        state: makeState({
-          area: "pass",
-          variables: { has_lantern: true, found_old_trail: true },
-        }),
-        chapter: "Act 2",
-        targetArea: "woods",
-        whatIncludes: "clubhouse",
-        preReveal: true,
-      },
-      {
-        name: "13. plaza arcade",
-        state: makeState({
-          area: "plaza",
-          variables: { found_old_trail: true, clubhouse_claimed: true },
-        }),
-        chapter: "Act 2",
         targetArea: "arcade",
         whatIncludes: "Arcade Keeper",
         preReveal: true,
       },
       {
-        name: "14. back to school after arcade keeper calmed",
+        name: "8a. school megaphone after arcade keeper calmed (before principal)",
         state: makeState({
           area: "arcade",
-          variables: { clubhouse_claimed: true },
+          variables: { club_open: true },
           critters: { "arcade-keeper": "calm" },
         }),
-        chapter: "Act 2",
+        chapter: "Act 1",
+        targetArea: "school",
+        whatIncludes: "Principal Mr. Bell",
+        preReveal: true,
+      },
+      {
+        name: "8b. back to school for story time after principal calmed",
+        state: makeState({
+          area: "school",
+          variables: { club_open: true },
+          critters: { "arcade-keeper": "calm", principal: "calm" },
+        }),
+        chapter: "Act 1",
         targetArea: "school",
         whatIncludes: "Ms. Maple",
         preReveal: true,
       },
       {
-        name: "15. classroom story time",
+        name: "9. classroom story time",
         state: makeState({
           area: "school",
           variables: { story_time: true },
         }),
-        chapter: "Act 2",
+        chapter: "Act 1",
         targetArea: "classroom",
         whatIncludes: "story time",
         preReveal: true,
       },
       {
-        name: "16a. school gym before gym_quest",
+        name: "10a. school gym before gym_quest",
         state: makeState({
           area: "east-hall",
           variables: { story_time: true, pe_time: true },
         }),
-        chapter: "Act 2",
+        chapter: "Act 1",
         targetArea: "gym",
         whatIncludes: "Coach Ash",
         preReveal: true,
       },
       {
-        name: "16b. school gym during gym_quest while gym-pup uncalmed",
+        name: "10b. school gym during gym_quest while gym-pup uncalmed",
         state: makeState({
           area: "gym",
           variables: { pe_time: true, gym_quest: true },
         }),
-        chapter: "Act 2",
+        chapter: "Act 1",
         targetArea: "gym",
         whatIncludes: "fizzy pup",
         preReveal: true,
       },
       {
-        name: "16c. school gym after gym-pup calmed",
+        name: "10c. school gym after gym-pup calmed",
         state: makeState({
           area: "gym",
           variables: { pe_time: true, gym_quest: true },
           critters: { "gym-pup": "calm" },
         }),
-        chapter: "Act 2",
+        chapter: "Act 1",
         targetArea: "gym",
         whatIncludes: "rainbow lasso",
         preReveal: true,
       },
       {
-        name: "17a. music room while music-bird uncalmed",
+        name: "11a. music room while music-bird uncalmed",
         state: makeState({
           area: "east-hall",
           variables: { pe_time: true, coach_thanked: true, music_time: true },
         }),
-        chapter: "Act 2",
+        chapter: "Act 1",
         targetArea: "music",
         whatIncludes: "songbird",
         preReveal: true,
       },
       {
-        name: "17b. music room after music-bird calmed",
+        name: "11b. music room after music-bird calmed",
         state: makeState({
           area: "music",
           variables: { pe_time: true, coach_thanked: true, music_time: true },
           critters: { "music-bird": "calm" },
         }),
-        chapter: "Act 2",
+        chapter: "Act 1",
         targetArea: "music",
         whatIncludes: "Ms. Willow",
         preReveal: true,
       },
       {
-        name: "18. playing field stash on recess",
+        name: "12. playing field stash on recess",
         state: makeState({
           area: "gym",
           variables: { has_flute: true, coach_thanked: true, recess: true },
         }),
-        chapter: "Act 3",
+        chapter: "Act 1",
         targetArea: "field",
         whatIncludes: "stash",
         preReveal: true,
       },
       {
-        name: "19. misty path after stash_found",
+        name: "13. school art room after stash_found",
         state: makeState({
           area: "field",
           variables: { recess: true, stash_found: true },
         }),
+        chapter: "Act 1",
+        targetArea: "east-hall",
+        whatIncludes: "Ms. Rowan",
+        preReveal: true,
+      },
+      {
+        name: "13b. clover hills Chef Mateo after Ms. Rowan calmed",
+        state: makeState({
+          area: "east-hall",
+          variables: { recess: true, stash_found: true, art_open: true },
+          critters: { "art-teacher": "calm" },
+        }),
+        chapter: "Act 1",
+        targetArea: "hills",
+        whatIncludes: "Chef Mateo",
+        preReveal: true,
+      },
+      {
+        name: "14. east road to bubblegum bay & sue",
+        state: makeState({
+          area: "plaza",
+          variables: { bay_road_open: true },
+        }),
+        chapter: "Act 2",
+        targetArea: "bay",
+        whatIncludes: "Sue",
+        preReveal: true,
+      },
+      {
+        name: "15a. bay bluebird after sue joined",
+        state: makeState({
+          area: "bay",
+          variables: { bay_road_open: true, sue_joined: true },
+        }),
+        chapter: "Act 2",
+        targetArea: "bay",
+        whatIncludes: "Bay Bluebird",
+        preReveal: true,
+      },
+      {
+        name: "15b. bay beach picnic / Ms. Coral after bluebird calmed",
+        state: makeState({
+          area: "bay",
+          variables: { bay_road_open: true, sue_joined: true, bluebird_calmed: true },
+        }),
+        chapter: "Act 2",
+        targetArea: "bay",
+        whatIncludes: "Ms. Coral",
+        preReveal: true,
+      },
+      {
+        name: "15c. bay pirate treasure hunt after Ms. Coral calmed",
+        state: makeState({
+          area: "bay",
+          variables: { bay_road_open: true, sue_joined: true, bluebird_calmed: true },
+          critters: { lifeguard: "calm" },
+        }),
+        chapter: "Act 2",
+        targetArea: "bay",
+        whatIncludes: "bottle",
+        preReveal: true,
+      },
+      {
+        name: "15d. starlight island seashell chime after treasure_found",
+        state: makeState({
+          area: "bay",
+          variables: {
+            bay_road_open: true,
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+          },
+          critters: { lifeguard: "calm" },
+        }),
+        chapter: "Act 2",
+        targetArea: "island",
+        whatIncludes: "Starlight Island",
+        preReveal: true,
+      },
+      {
+        name: "16a. cliffside trail lookout gull after bay_trail_open",
+        state: makeState({
+          area: "bay",
+          variables: { bay_trail_open: true },
+        }),
+        chapter: "Act 2",
+        targetArea: "trail",
+        whatIncludes: "Lookout Gull",
+        preReveal: true,
+      },
+      {
+        name: "16b. north to pinecone pass after gull_calmed",
+        state: makeState({
+          area: "trail",
+          variables: { bay_trail_open: true, gull_calmed: true },
+        }),
+        chapter: "Act 2",
+        targetArea: "pass",
+        whatIncludes: "Jordan",
+        preReveal: true,
+      },
+      {
+        name: "17a. meet jordan at pinecone pass",
+        state: makeState({
+          area: "pass",
+          variables: { sue_joined: true, visited_pass: true },
+        }),
         chapter: "Act 3",
+        targetArea: "pass",
+        whatIncludes: "Jordan",
+        preReveal: true,
+      },
+      {
+        name: "17b. calm hiker hamster at pinecone pass after jordan_joined",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, jordan_joined: true },
+        }),
+        chapter: "Act 3",
+        targetArea: "pass",
+        whatIncludes: "Hiker Hamster",
+        preReveal: true,
+      },
+      {
+        name: "18a. mountain lodge Mrs. Flurry after has_lantern",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, has_lantern: true },
+        }),
+        chapter: "Act 3",
+        targetArea: "pass",
+        whatIncludes: "Mrs. Flurry",
+        preReveal: true,
+      },
+      {
+        name: "18b. crystal cavern mural after Mrs. Flurry calmed",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, has_lantern: true },
+          critters: { "lodge-keeper": "calm" },
+        }),
+        chapter: "Act 3",
+        targetArea: "cavern",
+        whatIncludes: "Crystal Cavern",
+        preReveal: true,
+      },
+      {
+        name: "18c. lantern clues at pinecone pass after cavern_bridge_lit",
+        state: makeState({
+          area: "pass",
+          variables: { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
+          critters: { "lodge-keeper": "calm" },
+        }),
+        chapter: "Act 3",
+        targetArea: "pass",
+        whatIncludes: "blacklight lantern",
+        preReveal: true,
+      },
+      {
+        name: "19. whispering woods clubhouse",
+        state: makeState({
+          area: "pass",
+          variables: { has_lantern: true, found_old_trail: true },
+        }),
+        chapter: "Act 3",
+        targetArea: "woods",
+        whatIncludes: "clubhouse",
+        preReveal: true,
+      },
+      {
+        name: "19b. starey owl in whispering woods after clubhouse_claimed",
+        state: makeState({
+          area: "woods",
+          variables: { found_old_trail: true, clubhouse_claimed: true },
+        }),
+        chapter: "Act 3",
+        targetArea: "woods",
+        whatIncludes: "Starey Owl",
+        preReveal: true,
+      },
+      {
+        name: "19c. clubhouse fridge fix-up after Starey Owl calmed",
+        state: makeState({
+          area: "woods",
+          variables: { found_old_trail: true, clubhouse_claimed: true },
+          critters: { "moon-owl": "calm" },
+        }),
+        chapter: "Act 3",
+        targetArea: "clubhouse",
+        whatIncludes: "fridge",
+        preReveal: true,
+      },
+      {
+        name: "19d. clubhouse garden planting after fridge_fixed",
+        state: makeState({
+          area: "clubhouse",
+          variables: { found_old_trail: true, clubhouse_claimed: true, fridge_fixed: true },
+          critters: { "moon-owl": "calm" },
+        }),
+        chapter: "Act 3",
+        targetArea: "clubhouse",
+        whatIncludes: "strawberries",
+        preReveal: true,
+      },
+      {
+        name: "20a. misty path 3-tool crossing after full Act 3 completion",
+        state: makeState({
+          area: "clubhouse",
+          variables: {
+            found_old_trail: true,
+            clubhouse_claimed: true,
+            fridge_fixed: true,
+            garden_planted: true,
+          },
+          critters: { "moon-owl": "calm" },
+        }),
+        chapter: "Finale",
         targetArea: "mist",
         whatIncludes: "lantern, lasso, and flute",
         preReveal: true,
       },
       {
-        name: "20. misty path seal after found_mist_way",
+        name: "20b. misty path seal after found_mist_way",
         state: makeState({
           area: "mist",
-          variables: { recess: true, stash_found: true, found_mist_way: true },
+          variables: { clubhouse_claimed: true, found_mist_way: true },
         }),
-        chapter: "Act 3",
+        chapter: "Finale",
         targetArea: "mist",
         whatIncludes: "unseal",
         preReveal: true,
@@ -464,7 +626,7 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
     // 3. multi-hop door (plaza -> lane -> crossing -> boardwalk -> bay = 4 hops, not compacted)
     const fourHops = resolveStoryHint(
       world,
-      makeState({ area: "plaza", variables: { club_open: true } }),
+      makeState({ area: "plaza", variables: { bay_road_open: true } }),
     );
     expect(fourHops.via).toBe("door");
     expect(fourHops.route).toEqual(["plaza", "lane", "crossing", "boardwalk", "bay"]);
@@ -475,7 +637,7 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
     // 4. compacted long door route (> 4 hops: bedroom -> ... -> bay = 6 hops)
     const sixHops = resolveStoryHint(
       world,
-      makeState({ area: "bedroom", variables: { club_open: true } }),
+      makeState({ area: "bedroom", variables: { bay_road_open: true } }),
     );
     expect(sixHops.via).toBe("door");
     expect(sixHops.route).toEqual([
@@ -492,7 +654,7 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
     // 5. Star-Line Bus transit (1 hop: plaza -> bay)
     const busSingle = resolveStoryHint(
       world,
-      makeState({ area: "plaza", variables: { club_open: true, visited_bay: true } }),
+      makeState({ area: "plaza", variables: { bay_road_open: true, visited_bay: true } }),
     );
     expect(busSingle.via).toBe("transit");
     expect(busSingle.whereNext).toBe("Take the Star-Line Bus to Bubblegum Bay");

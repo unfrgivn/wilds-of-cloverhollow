@@ -48,15 +48,13 @@ describe("lasso replay", () => {
       }
     expect(areas).toEqual(["park", "plaza", "pass", "trail", "bay", "boardwalk", "crossing",
       "lane", "plaza", "school", "classroom"]);
-    expect(knots).toEqual(["tower", "bus_stop", "ski_lift", "cocoa_stand", "dock_end", "palms",
-      "rosie"]);
-    // Up, then down; each was there until it was lassoed.
-    expect(shown).toEqual({ kite: ["stuck", "default"], bottle: ["bobbing", "default"],
+    expect(knots).toEqual(["tower", "bus_stop", "ski_lift", "cocoa_stand", "palms", "rosie"]);
+    // Up, then down; kite and scarf were lassoed here, bottle already cleared in Act 2.
+    expect(shown).toEqual({ kite: ["stuck", "default"], bottle: ["default"],
       scarf: ["stuck", "default"] });
-    // Free cocoa, twenty coins of treasure, and Rosie's six arcade coins.
+    // Free cocoa and Rosie's six arcade coins (beach treasure already collected in Act 2).
     expect(paid.filter((item) => item.knot !== undefined)).toEqual([
       { knot: "cocoa_stand", coins: 0, snacks: 1 },
-      { knot: "palms", coins: 20, snacks: 0 },
       { knot: "rosie", coins: 6, snacks: 0 },
     ]);
     const story = (name: string): unknown => world.storyVariable(state.ink, name);

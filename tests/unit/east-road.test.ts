@@ -189,7 +189,7 @@ describe("discover-on-foot Star-Line bus unlock and Cliffside Trail gate", () =>
     const atTrailTop = createState(world, {
       area: "trail",
       spawn: "pass",
-      variables: { visited_bay: true },
+      variables: { visited_bay: true, gull_calmed: true },
       seed: 1,
     });
     expect(world.storyVariable(atTrailTop.ink, "visited_pass")).toBe(false);
@@ -234,20 +234,84 @@ describe("discover-on-foot Star-Line bus unlock and Cliffside Trail gate", () =>
     ]);
   });
 
-  it("gates bay -> trail on bluebird_calmed and sets it in on_calm", () => {
+  it("gates bay -> trail on bay_trail_open and updates progression flags in on_calm", () => {
     const bay = areaFor("bay");
     expect(bay.triggers.find((trigger) => trigger.id === "trail")?.requires).toEqual({
-      variable: "bluebird_calmed",
+      variable: "bay_trail_open",
       knot: "bay_cliff_path",
     });
     const base = createState(world, { area: "bay", spawn: "plaza-road", seed: 1 });
     expect(world.storyVariable(base.ink, "bluebird_calmed")).toBe(false);
-    const calmed = runInk(
+    expect(world.storyVariable(base.ink, "bay_trail_open")).toBe(false);
+    expect(world.storyVariable(base.ink, "gull_calmed")).toBe(false);
+    expect(world.storyVariable(base.ink, "bay_road_open")).toBe(false);
+
+    const bluebirdOnly = runInk(
       world.story,
       base.ink,
       { type: "start", knot: "on_calm" },
       { calmed: { bluebird: true }, coins: 0, snacks: 0, prizes: [], plushesLeft: 0, tickets: 0 },
     );
-    expect(world.storyVariable(calmed.ink, "bluebird_calmed")).toBe(true);
+    expect(world.storyVariable(bluebirdOnly.ink, "bluebird_calmed")).toBe(true);
+    expect(world.storyVariable(bluebirdOnly.ink, "bay_trail_open")).toBe(false);
+
+    const artOnly = runInk(
+      world.story,
+      base.ink,
+      { type: "start", knot: "on_calm" },
+      {
+        calmed: { "art-teacher": true },
+        coins: 0,
+        snacks: 0,
+        prizes: [],
+        plushesLeft: 0,
+        tickets: 0,
+      },
+    );
+    expect(world.storyVariable(artOnly.ink, "bay_road_open")).toBe(false);
+
+    const artAndMateo = runInk(
+      world.story,
+      base.ink,
+      { type: "start", knot: "on_calm" },
+      {
+        calmed: { "art-teacher": true, "taco-chef": true },
+        coins: 0,
+        snacks: 0,
+        prizes: [],
+        plushesLeft: 0,
+        tickets: 0,
+      },
+    );
+    expect(world.storyVariable(artAndMateo.ink, "bay_road_open")).toBe(true);
+
+    const gullCalm = runInk(
+      world.story,
+      base.ink,
+      { type: "start", knot: "on_calm" },
+      { calmed: { gull: true }, coins: 0, snacks: 0, prizes: [], plushesLeft: 0, tickets: 0 },
+    );
+    expect(world.storyVariable(gullCalm.ink, "gull_calmed")).toBe(true);
+
+    const bayReady = createState(world, {
+      area: "bay",
+      spawn: "plaza-road",
+      variables: { sue_joined: true, treasure_found: true, island_shells_solved: true },
+      seed: 1,
+    });
+    const allBayDone = runInk(
+      world.story,
+      bayReady.ink,
+      { type: "start", knot: "on_calm" },
+      {
+        calmed: { bluebird: true, lifeguard: true },
+        coins: 0,
+        snacks: 0,
+        prizes: [],
+        plushesLeft: 0,
+        tickets: 0,
+      },
+    );
+    expect(world.storyVariable(allBayDone.ink, "bay_trail_open")).toBe(true);
   });
 });

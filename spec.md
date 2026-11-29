@@ -20,6 +20,39 @@ reference material only.
 - She balances school life with stopping it, helped by Maddie (the family cat,
   who follows her), Sue (met in Bubblegum Bay), and Jordan (met in Pinecone
   Pass).
+- **4-Act progression and gates**:
+  - **Act 1 (Cloverhollow: Fae + Maddie solo, 4 bosses)**: Morning breakfast,
+    Fountain Frog, School Hall Pass, Plaza Raccoon, and Meadow Park Tree House
+    (`club_open`) -> Cloverhollow Arcade (Mr. Pip, unlocked on `club_open`) ->
+    School Hallway Principal Mr. Bell -> Classroom Story Time & Hallway Hood
+    Chase (requires both Mr. Pip and Principal Mr. Bell calmed) -> PE Gym
+    (Coach Ash & Gym Pup -> Rainbow Lasso) -> Music Room (Ms. Willow & Music
+    Bird -> Harmony Flute) -> Playing Field Stash -> East Hall Art Room (Ms.
+    Rowan, setting `art_open`) & Clover Hills Taco Truck (Chef Mateo, `taco-chef`,
+    Lv 6); calming BOTH Ms. Rowan and Chef Mateo in either order sets
+    `bay_road_open`. East Road (`bay-road`) stays locked (`bay_road_closed`)
+    until `bay_road_open`, and Clover Hills' north path to Whispering Woods
+    stays locked (`hills_woods_closed`) until Act 3's `found_old_trail`.
+  - **Act 2 (East Road, Bubblegum Bay, Starlight Island & Cliffside Trail: Fae +
+    Maddie + Sue)**: East Road -> Bubblegum Bay (Sue joins, Bay Bluebird,
+    Lifeguard Ms. Coral, Coastal Pirate Treasure Hunt via dock bottle -> palms
+    dig setting `treasure_found`, and Starlight Island 4-Note Seashell Harmony
+    setting `island_shells_solved`, which together set `bay_trail_open` in any
+    order) -> Cliffside Trail (Lookout Gull setting `gull_calmed` to unblock
+    `trail -> pass`).
+  - **Act 3 (Pinecone Pass, Mountain Lodge, Crystal Cavern & Whispering Woods:
+    Full Party Fae + Maddie + Sue + Jordan)**: Pinecone Pass (Jordan joins,
+    Hiker Hamster -> Blacklight Lantern, Mrs. Flurry's Mountain Lodge
+    (`lodge-keeper`), and Crystal Cavern 3-Tool Dungeon (`cavern_bridge_lit` &
+    `cavern_chime_rung`), which together unblock `old_trail_marker` to set
+    `found_old_trail` and open both `pass -> woods` and `hills -> woods`) ->
+    Whispering Woods (Whispering Owl, Secret Clubhouse setting
+    `clubhouse_claimed`, Starey Owl `moon-owl`, and Clubhouse Fix-Up
+    `fridge_fixed` + `garden_planted`, which together unblock Act 4's Misty
+    Path stepping stones in both `mist_flowers` and `mist-lantern-stones`).
+  - **Act 4 (Misty Path & Enchanted Forest)**: 3-Tool Seal Ritual (lantern,
+    lasso, and flute) -> Enchanted Forest -> Ancient Tree Finale (Hooded Kid /
+    Milo) -> Morning Epilogue -> Sanctuary Jubilee.
 - The culprit is a friend from school under a chaos spell: a kid in a purple
   hood, never named until the very end (owner, 2026-10-07). The kid is Milo,
   Fae's classmate (owner, 2026-10-17), and no line names him until the hood
@@ -2459,8 +2492,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   2520x1080 open-world coastal route areas (`lane` "Sunberry Lane", `crossing`
   "Willowbrook Crossing", and `boardwalk` "Salt-Marsh Boardwalk", totaling 7,560
   logical units across ~6 desktop screens) to the bay, and each leads back. The
-  east road `requires` `club_open` (knot `bay_road_closed`): Fae walks the east
-  road to the bay once the tree house club is open.
+  east road `requires` `bay_road_open` (knot `bay_road_closed`): Fae walks the
+  east road to the bay once both Ms. Rowan (`art-teacher`) and Chef Mateo
+  (`taco-chef`) are calmed at the end of Act 1.
   The kitchen's front door `requires` `dreaming` (knot
   `front_door_morning_notice`), so it's shut only in the morning (section
   7.4).
@@ -2543,8 +2577,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   counter, a claw machine, a skee-ball lane, a gumball machine). Its door is on the back-left
   wall: trigger `door` to `plaza.arcade-door`, spawn `door` (270, 535) facing
   right. The plaza's trigger `arcade-door` (the storefront's door, x
-  1385-1440, y 455-500) leads to `arcade.door` and `requires`
-  `clubhouse_claimed` (knot `arcade_closed`, the locked door); spawn
+  1385-1440, y 455-500) leads to `arcade.door` and `requires` `club_open` (knot
+  `arcade_closed`, the locked door); spawn
   `arcade-door` (1412, 560) faces down. Mr. Pip, the arcade keeper, is its
   set piece at (630, 392), at the left end of the ticket counter. Look
   points: `claw-machine` (prompt `Play`, at (908, 477), the left of its
@@ -2817,21 +2851,24 @@ ios/            Capacitor iOS project (from Milestone 4).
     cream progress bar to a gold star, and peek dots; choreography tiptoes Fae
     forward while safe, freezes her low when watching, and snaps the critter
     wide-eyed tall while watching.
-  - Starey Owl / Starry Owl (`moon-owl`, Lv 8, 160 calmMax, 6 energyMax, 25
-    coins, 80 XP, sticker `starry-owl`): optional Whispering Woods Peekaboo
+  - Starey Owl / Starry Owl (`moon-owl`, Lv 9, 160 calmMax, 6 energyMax, 25
+    coins, 80 XP, sticker `starry-owl`): Act 3 Whispering Woods Peekaboo
     mini-boss summoned in the quiet southeast clearing (`moon-perch` Look point
     once `clubhouse_claimed`, setting `moon_owl_out` with `chime-blue`). Calm
     talk (`moon_owl_calm`) gifts the Moon Feather keepsake in `club_chest` and
-    hints toward Clover Hills (never names Milo).
-  - Fizzy Chef Mateo / Chef Mateo (`taco-chef`, Lv 7, 160 calmMax, 6 energyMax,
-    25 coins, 70 XP, sticker `taco-chef`): optional Clover Hills Taco Truck
+    hints toward Clover Hills (never names Milo); required alongside
+    `clubhouse_claimed`, `fridge_fixed`, and `garden_planted` before Misty Path
+    stepping stones light.
+  - Fizzy Chef Mateo / Chef Mateo (`taco-chef`, Lv 6, 160 calmMax, 6 energyMax,
+    25 coins, 70 XP, sticker `taco-chef`): Act 1 Clover Hills Taco Truck
     Talk mini-boss (`canRun: true`, dust-cloud `chain` bursts, `talkAt: 85`,
     3 graded Talk knots `mateo_talk_1`..`3` referencing Bon Appetit's Tuesday
     crispy tacos chalkboard, Principal Bell's lunch announcement, and sharing
     snacks with friends, never naming Milo) summoned via `taco-flyer`
     (`taco_chef_out`). Calm talk (`taco_chef_calm`) gifts 2 snacks
-    (`mateo_snacks_given`) + Golden Taco Badge keepsake in `club_chest`, and
-    sells crispy taco snacks for 4 coins (`buy: snack 4`).
+    (`mateo_snacks_given`) + Golden Taco Badge keepsake in `club_chest`,
+    sells crispy taco snacks for 4 coins (`buy: snack 4`), and opens
+    `bay_road_open` alongside Ms. Rowan.
   - Sticker catalogue expands to 24 slots (`starry-owl`, `taco-chef`);
     Favourite Treats add `moon-owl` (`orchard-apple`, `cocoa-sundae`) and
     `taco-chef` (`berry-cone`, `fish-cracker`).
@@ -3518,9 +3555,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   floor's outer edges: the pass's east edge to the trail's west edge
   (`trail.pass`, facing right) and back (`pass.trail`, facing left); the bay's
   south edge to the trail's beach (`trail.bay`, facing up) and back
-  (`bay.trail`, facing up). The bay's way requires `bluebird_calmed` (set by
-  `on_calm` once the Bay Bluebird is calmed; knot `bay_cliff_path` while it's
-  false), letting Fae hike up Cliffside Trail to Pinecone Pass on foot. Look
+  (`bay.trail`, facing up). The bay's way requires `bay_trail_open` (set once
+  Sue has joined, Bay Bluebird and Lifeguard Ms. Coral are calmed, the beach
+  pirate treasure is dug up (`treasure_found`), and Starlight Island's 4-note
+  seashell harmony is solved (`island_shells_solved`); knot `bay_cliff_path`
+  while it's false), and the trail's west way into Pinecone Pass requires
+  `gull_calmed` (knot `trail_pass_blocked` while false), letting Fae hike up
+  Cliffside Trail to Pinecone Pass on foot. Look
   points: `trail-signpost`,
   `lookout-bench`, and the pass's `pass-trail-sign`. The Grumpy Gull stands at
   (1440, 480), between the lookout rock and bench, guarding the bench until its

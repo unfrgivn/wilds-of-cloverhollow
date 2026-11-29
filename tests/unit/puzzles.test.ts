@@ -600,9 +600,17 @@ describe("Harmony Flute Wheel, Whispering Woods, Starlight Island & Misty Path 3
       let state = makeState("mist", "field", {
         player: { x: 340, y: 575 },
         facing: "right",
-        variables: { has_lantern: true, has_lasso: true, has_flute: true },
+        variables: {
+          has_lantern: true,
+          has_lasso: true,
+          has_flute: true,
+          clubhouse_claimed: true,
+          fridge_fixed: true,
+          garden_planted: true,
+        },
         lantern: false,
       });
+      state = { ...state, critters: { ...state.critters, "moon-owl": "calm" } };
 
       // 1) Blacklight Lantern stepping stones open mist-band and set found_mist_way.
       state = step(world, state, press({ lantern: true })).state;

@@ -582,8 +582,15 @@ A kid in a purple hood zoomed past my truck and handed me a fizzy purple soda as
 Here, take two fresh crispy taco snacks on the house for you and your friends! # speaker: Chef Mateo # gift: snack 2
 And keep my shiny Golden Taco Badge in your clubhouse chest! You're officially Cloverhollow's best taste-tester! # speaker: Chef Mateo # sound: chime-yellow
 Awesome! Thanks, Chef Mateo! # speaker: Fae
+{calmed("art-teacher"):
+    ~ bay_road_open = true
+    Oh, and that hooded kid zoomed straight down the east road past the plaza toward Bubblegum Bay! The east road should be all clear for you now! # speaker: Chef Mateo # expr: determined
+}
 -> mateo_shop
 = again
+{calmed("art-teacher") and not bay_road_open:
+    ~ bay_road_open = true
+}
 Hola, Fae! The grill is warm, the limes are fresh, and there's zero purple fizz in the salsa! # speaker: Chef Mateo
 -> mateo_shop
 = mateo_shop

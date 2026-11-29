@@ -65,7 +65,7 @@ play.battle(["juggle", "cast", "play", "soothe"]);
 play.approach(`critter:wild:${bat.den}`);
 play.talk(`critter:wild:${bat.den}`);
 
-// Switch on the blacklight lantern and read the glowing mural to light the stepping stones.
+// Switch on the blacklight lantern and read the glowing mural (or verify already lit).
 play.lantern();
 play.approach("glow:cavern-mural-glow", "down");
 play.talk("glow:cavern-mural-glow");
@@ -83,9 +83,9 @@ play.battle(["juggle", "cast", "play", "soothe"]);
 play.approach(`critter:wild:${mole.den}`);
 play.talk(`critter:wild:${mole.den}`);
 
-// Lasso the golden Star Chime in the northeast arch.
+// Lasso the golden Star Chime in the northeast arch (or inspect if already rung in Act 3).
 play.approach("star-chime", "down");
-play.talk("star-chime", [0]);
+play.talk("star-chime", story("cavern_chime_rung") === true ? [] : [0]);
 must("cavern_chime_rung", "star chime wasn't lassoed");
 
 // Call the Pond Pup with the flute and dive into the glowing crystal spring.

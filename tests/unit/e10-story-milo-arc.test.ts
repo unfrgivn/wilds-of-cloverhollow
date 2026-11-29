@@ -879,7 +879,7 @@ describe("E10 11 new E4 cutscenes: triggers, bounds, flags, variables, and deter
       fixture: "arcade",
       area: "arcade",
       triggerKind: "area-enter",
-      requiresVariable: "clubhouse_claimed",
+      requiresVariable: "club_open",
       forbidsVariable: "story_time",
       cutsceneFlag: "miniboss_mr_pip_seen",
       inkVariable: "vignette_pip_seen",

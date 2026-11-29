@@ -372,7 +372,7 @@
         "spawn": "plaza"
       },
       "requires": {
-        "variable": "club_open",
+        "variable": "bay_road_open",
         "knot": "bay_road_closed"
       }
     },
@@ -401,7 +401,7 @@
         "spawn": "door"
       },
       "requires": {
-        "variable": "clubhouse_claimed",
+        "variable": "club_open",
         "knot": "arcade_closed"
       }
     },

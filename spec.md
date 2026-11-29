@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 315)
+Last updated: 2026-11-28 (Milestone 316)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7388,6 +7388,31 @@ trunks keep its two exits.
   Treasures & focus directly to `.journal-arcade-btn`), M133 paper foley, 100%
   `@media (hover: hover) and (pointer: fine)` zero-sticky-hover CSS, Reduced Motion, and Safari/iOS
   `-webkit-touch-callout: none` parity.
+- **Illustrated Cast Yearbook & 5-Expression Watercolor Portrait Viewer** (Milestone 314): pure
+  zero-DOM/Pixi/I/O `evaluateCastDirectory` (`src/core/cast-directory.ts`, routed to
+  `core-engine`) evaluates all 22 hand-painted Cloverhollow characters (`CAST_MEMBER_IDS`, 110
+  watercolor bust expressions across `portraits.json` & `portraits-cast.json`) across 3 groups
+  (`party` `Party & Family` 7, `town` `Town & Valley` 9, `leaders` `Valley Leaders` 6) from live
+  state & Ink variables, enforcing strict section 1.2 secrecy prior to `milo_revealed` (masking
+  `id` to `"mystery-friend"`, `portraitId: null`, `displayName: "???"`, `role: "Mystery Friend"`,
+  `homeArea: "Somewhere in the Valley"`, and zero `/milo/i` strings across the serialized summary).
+  Wired lazily inside `buildJournalView` (`src/shell/journal-view-model.ts`) onto
+  `JournalFieldNoteSource.castDirectory` (`src/ui/journal-field-note-data.ts`) and rendered by
+  the hand-inked storybook **Cast Yearbook** modal (`src/ui/journal-cast.{ts,css}`, routed to
+  `ui-journal-modals`, composed into `src/ui/journal-field-note.ts` at `<= 442` lines), launched
+  from `.journal-cast-btn` (`"☺ Cast"` / `"☺ Cast · N/22"`, golden `.is-complete` at `22/22`,
+  `:root[data-touch="on"] min-height: 44px`) in the Field Treasures header; features a hand-inked
+  `#47321f` portrait-frame-and-heart SVG header emblem (zero `<text>` nodes), polite atomic
+  `N/22 Met` / golden `★ 22/22 ALL FRIENDS!` count pill, 4 `aria-pressed` filter pills
+  (`All · 22`, `Party & Family`, `Town & Valley`, `Valley Leaders`, `[`/`]` cycling), two-pane
+  storybook spread with scrollable `26 px` bust-medallion roster (`role="list"`/`role="listitem"`),
+  `84 px` (`60 px` phone) circular painted watercolor hero portrait (`createPortraitMedallion`),
+  interactive **5-Expression Switcher** (`role="radiogroup"`, `Neutral` | `Happy` | `Surprised` |
+  `Determined` | `Worried`, click/tap or `1`–`5` shortcuts swapping the hero bust live, hidden on
+  dashed unmet mystery silhouette cards), `←`/`→` cast stepping, `Escape`/`X`/`B`/backdrop/`×`
+  dismiss restoring Field Treasures & focus directly to `.journal-cast-btn`, M133 paper foley,
+  100% `@media (hover: hover) and (pointer: fine)` zero-sticky-hover CSS, `:focus-visible` &
+  `aria-atomic="true"` parity, Reduced Motion, and Safari/iOS `-webkit-touch-callout: none` parity.
 - A chunky four-step sound volume slider sits beside the `♪ on/off` pill and
   fits the heading row at 874x402, including with `♪ off` and 999 coins. At
   narrow widths, the supplies wrap beneath NOTES so every control remains

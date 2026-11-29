@@ -1,6 +1,7 @@
 import type { AtlasImage } from "./atlas";
 import type { JournalBadgesRenderView } from "./journal-badges";
 import type { JukeboxMeta } from "./journal-options";
+import type { CastDirectorySummary } from "../core/cast-directory";
 import type { JournalEncoreSummary } from "../core/encore";
 import type { HeartToHeartSummary } from "../core/heart-to-hearts";
 import type {
@@ -12,40 +13,19 @@ import type { TreasuresSummary } from "../core/treasures";
 import type { MinigameRecords } from "../platform/minigame-records";
 
 export type InspectedJournalItem = {
-  kind: "sticker" | "prize" | "fish" | "keepsake";
-  id: string;
+  kind: "sticker" | "prize" | "fish" | "keepsake"; id: string;
 };
-
-export type PrizeFieldNoteMeta = {
-  origin: string;
-  displayNote: string;
-  blurb: string;
-};
-
+export type PrizeFieldNoteMeta = { origin: string; displayNote: string; blurb: string };
 export type JournalFieldNoteSticker = {
-  id: string;
-  name: string;
-  owned: boolean;
-  image: AtlasImage | null;
+  id: string; name: string; owned: boolean; image: AtlasImage | null;
   fieldNote?: CritterFieldNote | null;
 };
-
 export type JournalFieldNotePrize = {
-  id: string;
-  name: string;
-  owned: boolean;
-  image: AtlasImage | null;
+  id: string; name: string; owned: boolean; image: AtlasImage | null;
 };
-
 export type JournalFieldNoteFish = {
-  id: string;
-  name: string;
-  image: AtlasImage | null;
-  owned: boolean;
-  rare: boolean;
-  coins: number;
-  snacks: number;
-  blurb: string;
+  id: string; name: string; image: AtlasImage | null; owned: boolean;
+  rare: boolean; coins: number; snacks: number; blurb: string;
 };
 
 export type JournalFieldNoteSource = {
@@ -55,6 +35,7 @@ export type JournalFieldNoteSource = {
   keepsakes?: readonly JournalKeepsake[];
   starGems?: readonly StarGemEntry[];
   treasures?: TreasuresSummary;
+  castDirectory?: CastDirectorySummary;
   chronicle?: StoryChronicleSummary;
   skillBook?: PartySkillBookSummary;
   heartToHearts?: HeartToHeartSummary;

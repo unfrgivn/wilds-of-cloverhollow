@@ -12430,6 +12430,44 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-315.test.ts` and Chromium + WebKit e2e verification across all 13 repaired specs.
 - Gates: `ink:check`, `typecheck`, targeted units (`24` files / `108` tests), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`audio-scores` `173.14 kB`, max app chunk `375.80 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), and 47/47 Chromium & WebKit e2e across all 13 repaired specs.
 
+## Milestone 316: Fae's Illustrated "Cast Yearbook" Modal & Interactive 5-Expression Watercolor Portrait Viewer (`src/core/cast-directory.ts`, `src/ui/journal-cast.{ts,css}`) **Status:** ✅ Completed (2026-11-28)
+- Gives players a studio-grade storybook **Cast Yearbook** inside Fae's Journal
+  showcasing all **22 hand-painted Cloverhollow characters** (`110` watercolor
+  bust artworks across `portraits.json` & `portraits-cast.json`), dynamically
+  unlocked from live `State` as Fae meets and calms neighbors across the valley,
+  with an interactive **5-Expression Portrait Switcher** (`1 Neutral` ..
+  `5 Worried`) and strict `spec.md` §1.2 Milo secrecy — zero `src/core/sim.ts`,
+  `src/main.ts`, `src/render/`, `src/ui/journal.ts`, `src/ui/journal.css`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and zero visual baseline diffs across all 99 `ui-gallery` baselines.
+- Pure zero-DOM Cast Yearbook evaluator (`src/core/cast-directory.ts`, 254
+  lines; wired lazily in `src/shell/journal-view-model.ts` &
+  `src/ui/journal-field-note-data.ts`):
+  - Evaluates all 22 characters across 3 groups (`Party & Family`: 7, `Town &
+    Valley`: 9, `Valley Leaders`: 6), strictly masking Milo as `id:
+    "mystery-friend"` / `displayName: "???"` with zero `/milo/i` matches across
+    the entire serialized summary until `milo_revealed === true`.
+- Storybook Cast Yearbook modal (`src/ui/journal-cast.{ts,css}`,
+  `src/ui/journal-field-note.ts`):
+  - Hand-inked portrait-frame-and-heart header SVG (zero `<text>` nodes), 4
+    `aria-pressed` filter pills (`[`/`]` cycling), two-pane medallion roster +
+    `84 px` (`60 px` phone) circular hero bust portrait, single-row `1`–`5`
+    interactive 5-expression switcher (`role="radiogroup"`, `>= 44 px` touch
+    targets), focus restoration to `.journal-cast-btn`, 100% `@media (hover:
+    hover)` zero-sticky-hover, 100% `:focus-visible` & `aria-atomic`, Reduced
+    Motion & Safari/iOS hygiene (`journal-field-note.ts` trimmed to `442 < 450`,
+    `journal-cast.ts` `359 < 360`, every `src/ui/*.ts < 560`).
+- Evidence: `tests/unit/milestone-316.test.ts`,
+  `tests/e2e/milestone-316.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m314-cast-yearbook-1280.jpg` and
+  `m314-cast-yearbook-874.jpg` independently verified via `vision`.
+- Gates: `just check` (387/387 unit files / 2,648 tests, all 78 sims + 10
+  scripts, 24 QA packs, purity, lint), `just build` (`index` `150.04 kB`, max
+  non-vendor `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `51` CSS files guarded),
+  Chromium & WebKit `milestone-316`/`298`/`241`/`238`/`100`/`164` e2e, and
+  99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

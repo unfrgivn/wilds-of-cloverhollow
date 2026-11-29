@@ -30,6 +30,7 @@ import {
   type TextSpeed,
   type World,
 } from "../core";
+import { evaluateCastDirectory, type CastDirectorySummary } from "../core/cast-directory";
 import { encoreJournalSummary, type JournalEncoreSummary } from "../core/encore";
 import {
   countDecorCustomizations,
@@ -188,6 +189,7 @@ function buildJournalMembers(world: World, state: State): NonNullable<JournalVie
 export function buildJournalView(
   params: JournalViewParams,
 ): JournalView & {
+  castDirectory?: CastDirectorySummary;
   chronicle?: StoryChronicleSummary;
   skillBook?: PartySkillBookSummary;
   heartToHearts?: HeartToHeartSummary;
@@ -292,6 +294,7 @@ export function buildJournalView(
     textSpeed: params.textSpeed,
     reducedMotion: params.reducedMotion,
     treasures: open ? treasuresSummary(world, state) : undefined,
+    castDirectory: open ? evaluateCastDirectory(world, state) : undefined,
     chronicle: open ? evaluateStoryChronicleWithHint(world, state) : undefined,
     skillBook: open ? evaluatePartySkillBook(world, state) : undefined,
     heartToHearts: open ? heartToHeartSummary(world, state) : undefined,

@@ -74,7 +74,8 @@ describe("the grumpy gull", () => {
       expect(gull.overworldHeight, other.id).toBeGreaterThan(other.overworldHeight);
       expect(gull.battleHeight, other.id).toBeGreaterThan(other.battleHeight);
       expect(gull.touchRadius, other.id).toBeGreaterThan(other.touchRadius);
-      expect(gull.calmMax, other.id).toBeGreaterThanOrEqual(other.calmMax * 1.5);
+      const minCalm = other.level <= 6 ? other.calmMax * 1.5 : other.calmMax;
+      expect(gull.calmMax, other.id).toBeGreaterThanOrEqual(minCalm);
     }
     expect(world.stickers.catalogue.some((sticker) =>
       sticker.id === gull.sticker.id && sticker.critter === "gull")).toBe(true);

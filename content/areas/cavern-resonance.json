@@ -1,0 +1,367 @@
+{
+  "id": "cavern-resonance",
+  "name": "Chime Waterfall Vault",
+  "land": "pass",
+  "width": 1550,
+  "height": 1050,
+  "ground": "cavern-resonance",
+  "ambient": [
+    {
+      "id": "resonance-light-falls",
+      "animation": "fairy_light",
+      "path": [
+        [
+          940,
+          440
+        ],
+        [
+          1180,
+          430
+        ],
+        [
+          1170,
+          620
+        ],
+        [
+          930,
+          610
+        ]
+      ],
+      "loopTicks": 360,
+      "phase": 40,
+      "frameTicks": 15,
+      "size": 32
+    },
+    {
+      "id": "resonance-light-promenade",
+      "animation": "fairy_light",
+      "path": [
+        [
+          440,
+          840
+        ],
+        [
+          860,
+          850
+        ],
+        [
+          840,
+          960
+        ],
+        [
+          420,
+          950
+        ]
+      ],
+      "loopTicks": 460,
+      "phase": 190,
+      "frameTicks": 16,
+      "size": 28
+    }
+  ],
+  "glows": [
+    {
+      "id": "cavern-resonance-runes",
+      "frame": "ink_note",
+      "point": {
+        "x": 1045,
+        "y": 845
+      },
+      "knot": "cavern_resonance_runes",
+      "prompt": "Look"
+    },
+    {
+      "id": "resonance-mote-west",
+      "frame": "bluebell_3",
+      "point": {
+        "x": 295,
+        "y": 790
+      }
+    }
+  ],
+  "walkable": [
+    [
+      155,
+      580
+    ],
+    [
+      355,
+      580
+    ],
+    [
+      450,
+      625
+    ],
+    [
+      410,
+      710
+    ],
+    [
+      510,
+      780
+    ],
+    [
+      720,
+      825
+    ],
+    [
+      1020,
+      825
+    ],
+    [
+      1270,
+      790
+    ],
+    [
+      1410,
+      765
+    ],
+    [
+      1515,
+      785
+    ],
+    [
+      1515,
+      1015
+    ],
+    [
+      330,
+      1015
+    ],
+    [
+      245,
+      920
+    ],
+    [
+      120,
+      760
+    ],
+    [
+      130,
+      635
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "cavern-mirrors",
+      "polygon": [
+        [
+          165,
+          585
+        ],
+        [
+          275,
+          585
+        ],
+        [
+          275,
+          635
+        ],
+        [
+          165,
+          635
+        ]
+      ],
+      "target": {
+        "area": "cavern-mirrors",
+        "spawn": "resonance"
+      }
+    },
+    {
+      "id": "cavern-heart",
+      "polygon": [
+        [
+          1445,
+          835
+        ],
+        [
+          1505,
+          835
+        ],
+        [
+          1505,
+          965
+        ],
+        [
+          1445,
+          965
+        ]
+      ],
+      "target": {
+        "area": "cavern-heart",
+        "spawn": "entrance"
+      },
+      "requires": {
+        "variable": "cavern_resonance_solved",
+        "knot": "cavern_resonance_gate"
+      }
+    }
+  ],
+  "spawns": {
+    "mirrors": {
+      "x": 255,
+      "y": 705,
+      "facing": "down"
+    },
+    "heart": {
+      "x": 1365,
+      "y": 900,
+      "facing": "left"
+    }
+  },
+  "interactables": [
+    {
+      "id": "cavern-resonance-slate",
+      "point": {
+        "x": 475,
+        "y": 815
+      },
+      "knot": "cavern_resonance_runes",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [],
+  "npcs": [],
+  "puzzles": {
+    "plates": [
+      {
+        "id": "resonance-plate-jordan",
+        "x": 350,
+        "y": 860,
+        "radius": 26,
+        "companionHold": true,
+        "requiredCompanion": "jordan"
+      },
+      {
+        "id": "resonance-plate-sue",
+        "x": 430,
+        "y": 940,
+        "radius": 26,
+        "companionHold": true,
+        "requiredCompanion": "sue"
+      },
+      {
+        "id": "resonance-plate-maddie",
+        "x": 510,
+        "y": 860,
+        "radius": 26,
+        "companionHold": true,
+        "requiredCompanion": "maddie"
+      },
+      {
+        "id": "resonance-plate-fae",
+        "x": 590,
+        "y": 940,
+        "radius": 26
+      },
+      {
+        "id": "resonance-flow-1",
+        "x": 920,
+        "y": 890,
+        "radius": 26
+      },
+      {
+        "id": "resonance-flow-2",
+        "x": 920,
+        "y": 965,
+        "radius": 26
+      }
+    ],
+    "pushables": [
+      {
+        "id": "resonance-boulder-1",
+        "kind": "rock",
+        "x": 740,
+        "y": 890,
+        "radius": 18,
+        "slides": true,
+        "lassoable": true
+      },
+      {
+        "id": "resonance-boulder-2",
+        "kind": "rock",
+        "x": 740,
+        "y": 965,
+        "radius": 18,
+        "slides": true,
+        "lassoable": true
+      }
+    ],
+    "bells": [
+      {
+        "id": "resonance-shrine-bell",
+        "style": "shrine",
+        "x": 1120,
+        "y": 915,
+        "sequence": [
+          "up",
+          "right",
+          "down",
+          "left",
+          "up"
+        ],
+        "hintLabel": "Red · Yellow · Green · Blue · Red",
+        "radius": 130
+      }
+    ],
+    "bridges": [
+      {
+        "id": "resonance-waterfall-barrier",
+        "style": "barrier",
+        "opensOn": "cavern-resonance-vault",
+        "polygon": [
+          [
+            1265,
+            810
+          ],
+          [
+            1315,
+            810
+          ],
+          [
+            1315,
+            995
+          ],
+          [
+            1265,
+            995
+          ]
+        ],
+        "visualPoint": {
+          "x": 1290,
+          "y": 900
+        }
+      }
+    ],
+    "goals": [
+      {
+        "id": "cavern-resonance-party",
+        "minPartySize": 4,
+        "requirePlates": [
+          "resonance-plate-jordan",
+          "resonance-plate-sue",
+          "resonance-plate-maddie",
+          "resonance-plate-fae"
+        ],
+        "rewardCoins": 15
+      },
+      {
+        "id": "cavern-resonance-vault",
+        "requirePuzzles": [
+          "cavern-resonance-party"
+        ],
+        "requirePlates": [
+          "resonance-flow-1",
+          "resonance-flow-2"
+        ],
+        "requireBells": [
+          "resonance-shrine-bell"
+        ],
+        "inkVariable": "cavern_resonance_solved",
+        "rewardCoins": 25,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "slots": 28,
+  "slots": 32,
   "catalogue": [
     {
       "id": "hooded-kid",
@@ -167,6 +167,30 @@
       "id": "mill-keeper",
       "name": "Millkeeper Bram",
       "critter": "mill-keeper",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "quartz-guardian",
+      "name": "Quartz Guardian Stag",
+      "critter": "quartz-guardian",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "ski-captain",
+      "name": "Captain Holt",
+      "critter": "ski-captain",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "echo-fox",
+      "name": "Echo Fox",
+      "critter": "echo-fox",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "quartz-badger",
+      "name": "Quartz Badger",
+      "critter": "quartz-badger",
       "frame": "calm_idle_01"
     }
   ]

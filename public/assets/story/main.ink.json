@@ -22,6 +22,7 @@
       "\n",
       "\n",
       "\n",
+      "\n",
       [
         "done",
         {
@@ -24166,6 +24167,1274 @@
         "done",
         null
       ],
+      "cavern_deep_locked": [
+        "^A lavender crystal archway shimmers in the eastern grotto wall, sealed behind a cool hum. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^Let's light the crystal stepping stones across the cavern stream first so the deep hall wakes up! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "cavern_mirrors_gate": [
+        "^Twin amethyst seals sparkle across the northeast vault archway. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^Both ultraviolet prism receivers in the Hall of UV Prisms need to glow before the vault opens! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "cavern_mirrors_tablet": [
+        "ev",
+        {
+          "VAR?": "cavern_mirrors_solved"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.solved"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^An engraved quartz tablet gleams between the crystal archways: \"Twin violet beams sleep until the Blacklight Lantern wakes them.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^\"Clear stray crystal blocks with a Rainbow Lasso tug, turn the crystal mirrors, and light both prism receivers together.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "jordan_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ My blacklight lantern wakes both emitters from right between them, and your lasso can spin those crystal mirrors from clear across the hall! ",
+              "#",
+              "^speaker: Jordan ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^pose: jordan talk",
+              {
+                "->": ".^.^.^.26"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        {
+          "solved": [
+            "^The engraved quartz tablet hums warmly while both ultraviolet prisms beam straight into the vault seals! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ]
+        }
+      ],
+      "cavern_mirrors_glow": [
+        "^Under the blacklight lantern, silver arrows shimmer on the floor: yank both crystal blocks clear, then turn the mirrors so both beams strike the twin receivers! ",
+        "#",
+        "^speaker: Glow Note ",
+        "/#",
+        "#",
+        "^sound: chime-blue",
+        "/#",
+        "\n",
+        "^Hidden ultraviolet stepping stones also shimmer along the northern crystal nook whenever the lantern stays lit. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "echo_fox_calm": [
+        "ev",
+        {
+          "CNT?": ".^"
+        },
+        1,
+        ">",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.6"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Yip-yip! Whew, my own echoes stopped bouncing off every prism in triplicate! Thank you, Fae! ",
+        "#",
+        "^speaker: Echo Fox ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^A kid in a purple hood dashed past the mirrors, and their fizz made every crystal hum out of tune! ",
+        "#",
+        "^speaker: Echo Fox ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Now the cavern rings soft and clear again. Watch out for the Quartz Guardian deeper in the vault! ",
+        "#",
+        "^speaker: Echo Fox ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "^Yip! The Hall of UV Prisms has the coziest warm sand for curling up beneath a violet beam. ",
+            "#",
+            "^speaker: Echo Fox ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ],
+          "#f": 1
+        }
+      ],
+      "quartz_badger_calm": [
+        "ev",
+        {
+          "CNT?": ".^"
+        },
+        1,
+        ">",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.6"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Snuffle-huff! Oh, thank goodness. My rose-quartz tufts stopped crackling like fizzy pop rocks! ",
+        "#",
+        "^speaker: Quartz Badger ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^A splash of purple fizz rolled down from the upper grotto and rattled my whole pebble collection! ",
+        "#",
+        "^speaker: Quartz Badger ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^If you head into the Chime Waterfall Vault, bring your whole crew, because those four crystal runes need all four friends together! ",
+        "#",
+        "^speaker: Quartz Badger ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "^Snuffle! Nothing beats polishing pink quartz pebbles to the rhythm of the cavern waterfall. ",
+            "#",
+            "^speaker: Quartz Badger ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ],
+          "#f": 1
+        }
+      ],
+      "cavern_resonance_gate": [
+        "^A curtain of shimmering waterfall mist seals the southeast passage into the Geode Heart Chamber. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^Hold all four party runes together, slide both frost-quartz boulders onto the flow plates, and play the five-note shrine chord! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "cavern_resonance_runes": [
+        "ev",
+        {
+          "VAR?": "cavern_resonance_solved"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.solved"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Under the blacklight lantern, glowing alpine runes ripple across the wet slate wall beside the waterfall! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised ",
+        "/#",
+        "#",
+        "^sound: chime-blue",
+        "/#",
+        "\n",
+        "^\"Anchor Jordan, Sue, Maddie, and Fae on the four crystal plates, slide the twin frost-quartz boulders onto the flow runes, then play the five-note shrine chord: Red, Yellow, Green, Blue, Red!\" ",
+        "#",
+        "^speaker: Glow Note",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "jordan_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ That heavy boulder-rune is built for my hiking staff! Bring our whole four-friend team and we will unlock this vault together. ",
+              "#",
+              "^speaker: Jordan ",
+              "/#",
+              "#",
+              "^expr: determined ",
+              "/#",
+              "#",
+              "^pose: jordan talk",
+              {
+                "->": ".^.^.^.26"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        {
+          "solved": [
+            "^The wet slate runes shimmer softly above the calm waterfall vault. The southeast way into the Geode Heart Chamber stands wide open! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ]
+        }
+      ],
+      "quartz_guardian_calm": [
+        "ev",
+        {
+          "CNT?": ".^"
+        },
+        1,
+        ">",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.6"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^A gentle chime rings through the Geode Heart Chamber as the Quartz Guardian Stag bows its sparkling crystal crown. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^pose: party cheer ",
+        "/#",
+        "#",
+        "^sound: chime-blue",
+        "/#",
+        "\n",
+        "^Warm lavender light washes every trace of purple fizz from the underground spring. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "cavern_deep_cleared",
+          "re": true
+        },
+        "^The stag points its glowing antlers toward the northern crystal plinth, where a Prism Tuning Fork rings with clear mountain light! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised ",
+        "/#",
+        "#",
+        "^gift: coins 25 ",
+        "/#",
+        "#",
+        "^gift: snack 2 ",
+        "/#",
+        "#",
+        "^sound: chime-yellow",
+        "/#",
+        "\n",
+        "^And the northeast stone archway just lit up with a crystal warp shortcut straight back to the cavern entrance! ",
+        "#",
+        "^speaker: Jordan ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^pose: jordan cheer",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "^The Quartz Guardian Stag nods serenely beneath the glowing geode dome, antlers chiming like wind bells. ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ],
+          "#f": 1
+        }
+      ],
+      "cavern_warp_locked": [
+        "^A tall stone archway rises in the northeast wall, its crystal glyphs sleeping while purple fizz swirls through the chamber. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Let's help the Quartz Guardian Stag calm down first so the crystal warp wakes up! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "cavern_tuning_fork": [
+        "ev",
+        {
+          "VAR?": "prism_tuning_fork"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        {
+          "VAR?": "cavern_deep_cleared"
+        },
+        "!",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.locked"
+              },
+              {
+                "->": ".^.^.^.11"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Resting atop a sunlit quartz pedestal is a delicate crystal keepsake humming in perfect pitch: the Prism Tuning Fork! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised ",
+        "/#",
+        "#",
+        "^sound: chime-yellow",
+        "/#",
+        "\n",
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "prism_tuning_fork",
+          "re": true
+        },
+        "^Whoa, every cavern note rings crystal-clear around it! I'll keep this safe in our clubhouse treasure chest! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^pose: cheer",
+        "/#",
+        "\n",
+        "done",
+        {
+          "locked": [
+            "^A sparkling crystal tuning fork sleeps inside a lavender shell on the northern pedestal, guarded by fizzy echoes. ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: neutral",
+            "/#",
+            "\n",
+            "^Once the Quartz Guardian Stag is calm, its resonance should open the crystal shell cleanly. ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: determined",
+            "/#",
+            "\n",
+            "done",
+            null
+          ],
+          "again": [
+            "^The northern quartz pedestal still hums gently in answer to the Prism Tuning Fork tucked in Fae's pack! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ]
+        }
+      ],
+      "cavern_heart_lore": [
+        "ev",
+        {
+          "VAR?": "cavern_deep_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.after"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Rainbow light refracts off a giant rose-and-lavender geode alcove, humming whenever a gentle breeze crosses the chamber. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^An old mountain carving reads: \"Deep beneath Pinecone Pass beats a crystal heart that remembers every kind song.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "done",
+        {
+          "after": [
+            "^The geode alcove glows in warm pastel harmony, echoing the peaceful song of the calmed Quartz Guardian Stag! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ]
+        }
+      ],
+      "hot_springs_locked": [
+        "^Warm cedar steam drifts from a snowy trail to the southeast, but frosty drifts and Mrs. Flurry's storm warning block the boardwalk. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Let's help Mrs. Flurry open Pinecone Lodge first before hiking out to Pinecone Hot Springs! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "ski_captain_calm": [
+        "ev",
+        {
+          "CNT?": ".^"
+        },
+        1,
+        ">",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.6"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "vignette_ski_captain_seen",
+          "re": true
+        },
+        "^Phew... ha! Look at me, blowing my safety whistle at four kids and a cozy cat! ",
+        "#",
+        "^speaker: Captain Holt ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^I was clearing snowdrifts since dawn and grabbed a stray purple thermos someone in a purple hood dropped on the trail. One sip and I turned into a one-man blizzard! ",
+        "#",
+        "^speaker: Captain Holt ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Thank you kindly, Fae! Please enjoy our Thermal Cocoa Bath anytime you need a full warm-up, and take these alpine Snowdrop Clover seeds for your garden! ",
+        "#",
+        "^speaker: Captain Holt ",
+        "/#",
+        "#",
+        "^expr: happy ",
+        "/#",
+        "#",
+        "^gift: seed snowdrop-clover 1 ",
+        "/#",
+        "#",
+        "^gift: coins 20 ",
+        "/#",
+        "#",
+        "^sound: chime-green",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "sue_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ A warm mountain soak after all that snow? Count me in! ",
+              "#",
+              "^speaker: Sue ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^pose: sue cheer",
+              {
+                "->": ".^.^.^.49"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "jordan_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Best recovery spot on the whole ridge, Captain! ",
+              "#",
+              "^speaker: Jordan ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^pose: jordan cheer",
+              {
+                "->": ".^.^.^.56"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "^Captain Holt sips a steaming mug beside the cedar lanterns. \"Hop into the Thermal Cocoa Bath anytime, crew, you earned it!\" ",
+            "#",
+            "^speaker: Captain Holt ",
+            "/#",
+            "#",
+            "^expr: happy",
+            "/#",
+            "\n",
+            "done",
+            null
+          ],
+          "#f": 1
+        }
+      ],
+      "hot_springs_bath": [
+        [
+          "ev",
+          "str",
+          "^ski-captain",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "/ev",
+          [
+            {
+              "->": ".^.b",
+              "c": true
+            },
+            {
+              "b": [
+                "^ ",
+                {
+                  "->": ".^.^.^.^.locked"
+                },
+                {
+                  "->": ".^.^.^.8"
+                },
+                null
+              ]
+            }
+          ],
+          "nop",
+          "\n",
+          "^Steaming mineral water swirls beside cedar lanterns, smelling faintly of cinnamon cocoa and pine needles! ",
+          "#",
+          "^speaker: Fae ",
+          "/#",
+          "#",
+          "^expr: happy",
+          "/#",
+          "\n",
+          "ev",
+          "str",
+          "^Soak in the Thermal Cocoa Bath (Full Party Rest)",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-0",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Not right now",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-1",
+            "flg": 4
+          },
+          {
+            "c-0": [
+              "\n",
+              "^Ahhhh! Warm mineral steam wraps around Fae, Maddie, Sue, and Jordan until every chilly toe feels brand new! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^heal: full ",
+              "/#",
+              "#",
+              "^sound: chime-green ",
+              "/#",
+              "#",
+              "^pose: party cheer",
+              "/#",
+              "\n",
+              "ev",
+              {
+                "VAR?": "springs_vents_cooled"
+              },
+              "/ev",
+              [
+                {
+                  "->": ".^.b",
+                  "c": true
+                },
+                {
+                  "b": [
+                    "^ With both steam vents cooled by snowballs, the temperature is pure mountain perfection! ",
+                    "#",
+                    "^speaker: Jordan ",
+                    "/#",
+                    "#",
+                    "^expr: happy",
+                    {
+                      "->": ".^.^.^.22"
+                    },
+                    null
+                  ]
+                }
+              ],
+              "nop",
+              "/#",
+              "\n",
+              "done",
+              null
+            ],
+            "c-1": [
+              "\n",
+              "^Maybe after a few more snowy steps! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              null
+            ]
+          }
+        ],
+        {
+          "locked": [
+            "^Warm steam curls from the cedar soaking pool, but Captain Holt's safety cones are still lined up around the rim. ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: worried",
+            "/#",
+            "\n",
+            "^Let's cool the sizzling vents with snowballs and help Captain Holt calm down first so everyone can enjoy the Thermal Cocoa Bath! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: determined",
+            "/#",
+            "\n",
+            "done",
+            null
+          ]
+        }
+      ],
+      "hot_springs_notes": [
+        "^Under Jordan's blacklight lantern, neat alpine trail notes glow across a weathered cedar post! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised ",
+        "/#",
+        "#",
+        "^sound: chime-blue",
+        "/#",
+        "\n",
+        "^\"Hiker's Almanac: Slide twin snowballs onto the sizzling vents to hush the geyser steam. When mountain springs, crystal caverns, and woodland hollows sing in balance, even the loneliest heart finds warmth.\" ",
+        "#",
+        "^speaker: Glow Note",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "jordan_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ My grandpa used to mark trail posts with that exact compass star! Cool to see it still glowing up here. ",
+              "#",
+              "^speaker: Jordan ",
+              "/#",
+              "#",
+              "^expr: happy",
+              {
+                "->": ".^.^.^.20"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "ancient_hollow_locked": [
+        "^Tangled mossy roots curl across the quiet northwest opening of Whispering Woods. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^Let's claim our Whispering Woods clubhouse together first before exploring deeper into the Ancient Hollow! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "hollow_heartwood_arch": [
+        "ev",
+        {
+          "VAR?": "hollow_crest_awakened"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.awakened"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^An ancient mossy root arch rises at the north rim of the clearing, ringed with faint silver clover glyphs. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: neutral",
+        "/#",
+        "\n",
+        "^\"Shine violet light over the hollow mire spiral, anchor Jordan, Sue, and Maddie on the three woodland stones, and play the Twin Hollow Bells in harmony.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        {
+          "awakened": [
+            "^The Heartwood Crest glows warm emerald and gold atop the ancient root arch, answering the twin chime echoes across the clearing! ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: happy ",
+            "/#",
+            "#",
+            "^sound: chime-yellow",
+            "/#",
+            "\n",
+            "done",
+            null
+          ]
+        }
+      ],
+      "hollow_origami_rocket": [
+        "ev",
+        {
+          "VAR?": "origami_rocket_seen"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": ".^.^.^.again"
+              },
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "origami_rocket_seen",
+          "re": true
+        },
+        "^Tucked beneath a damp fern root lies a carefully folded purple-inked origami rocket, speckled with tiny doodle stars. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised ",
+        "/#",
+        "#",
+        "^pose: shock",
+        "/#",
+        "\n",
+        "^Inside the paper wing, neat pencil handwriting reads: \"Wish somebody would ask me to be player two in the clubhouse... I even brought extra snacks.\" ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "sue_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Whoa... whoever dropped this wasn't trying to be mean at all. They just wanted to be invited! ",
+              "#",
+              "^speaker: Sue ",
+              "/#",
+              "#",
+              "^expr: worried",
+              {
+                "->": ".^.^.^.33"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "jordan_joined"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ We're definitely saving a seat for a lonely classmate once we sort out this purple fizz. ",
+              "#",
+              "^speaker: Jordan ",
+              "/#",
+              "#",
+              "^expr: determined",
+              {
+                "->": ".^.^.^.40"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "^Mrrrow... Maddie taps the paper rocket gently with one soft paw. ",
+        "#",
+        "^speaker: Maddie ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "done",
+        {
+          "again": [
+            "^The purple-inked origami rocket rests dry beneath the fern, its tiny pencil wish still folded inside: wishing for a player two to share the clubhouse. ",
+            "#",
+            "^speaker: Fae ",
+            "/#",
+            "#",
+            "^expr: worried",
+            "/#",
+            "\n",
+            "done",
+            null
+          ]
+        }
+      ],
       "old_trail_closed": [
         "^The pines are quiet and snowy. The old trail only appears under the lantern's glow. ",
         "#",
@@ -25838,6 +27107,31 @@
         "\n",
         "ev",
         {
+          "VAR?": "prism_tuning_fork"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ The Quartz Guardian Stag's Prism Tuning Fork from the Geode Heart Chamber! Every note shines in lavender light. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.77"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
           "VAR?": "spice_returned"
         },
         "/ev",
@@ -25852,7 +27146,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.77"
+                "->": ".^.^.^.84"
               },
               null
             ]
@@ -25877,7 +27171,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.84"
+                "->": ".^.^.^.91"
               },
               null
             ]
@@ -25906,7 +27200,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.94"
+                "->": ".^.^.^.101"
               },
               null
             ]
@@ -25935,7 +27229,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.104"
+                "->": ".^.^.^.111"
               },
               null
             ]
@@ -25960,7 +27254,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.111"
+                "->": ".^.^.^.118"
               },
               null
             ]
@@ -25985,7 +27279,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.118"
+                "->": ".^.^.^.125"
               },
               null
             ]
@@ -26010,7 +27304,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.125"
+                "->": ".^.^.^.132"
               },
               null
             ]
@@ -26035,7 +27329,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.132"
+                "->": ".^.^.^.139"
               },
               null
             ]
@@ -26064,7 +27358,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.141"
+                "->": ".^.^.^.148"
               },
               null
             ]
@@ -26089,7 +27383,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.148"
+                "->": ".^.^.^.155"
               },
               null
             ]
@@ -26114,7 +27408,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.155"
+                "->": ".^.^.^.162"
               },
               null
             ]
@@ -26139,7 +27433,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.162"
+                "->": ".^.^.^.169"
               },
               null
             ]
@@ -63542,6 +64836,38 @@
         false,
         {
           "VAR=": "vignette_mill_keeper_seen"
+        },
+        false,
+        {
+          "VAR=": "cavern_mirrors_solved"
+        },
+        false,
+        {
+          "VAR=": "cavern_resonance_solved"
+        },
+        false,
+        {
+          "VAR=": "cavern_deep_cleared"
+        },
+        false,
+        {
+          "VAR=": "prism_tuning_fork"
+        },
+        false,
+        {
+          "VAR=": "springs_vents_cooled"
+        },
+        false,
+        {
+          "VAR=": "hollow_crest_awakened"
+        },
+        false,
+        {
+          "VAR=": "origami_rocket_seen"
+        },
+        false,
+        {
+          "VAR=": "vignette_ski_captain_seen"
         },
         "/ev",
         "end",

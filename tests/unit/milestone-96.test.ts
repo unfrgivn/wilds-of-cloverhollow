@@ -125,6 +125,7 @@ describe("Milestone 96: 8-Keepsake Showcase, 9 Resting Areas & core/battle Extra
   it("every REST_SPOTS entry across all 32 areas sits inside walkable and outside blockers", () => {
     const areas = new Set(REST_SPOTS.map((spot) => spot.area));
     expect([...areas].sort()).toEqual([
+      "ancient-hollow",
       "arcade",
       "art-room",
       "bay",
@@ -133,6 +134,9 @@ describe("Milestone 96: 8-Keepsake Showcase, 9 Resting Areas & core/battle Extra
       "cafe",
       "canopy-bridges",
       "cavern",
+      "cavern-heart",
+      "cavern-mirrors",
+      "cavern-resonance",
       "classroom",
       "clubhouse",
       "crossing",
@@ -142,6 +146,7 @@ describe("Milestone 96: 8-Keepsake Showcase, 9 Resting Areas & core/battle Extra
       "greenhouse",
       "gym",
       "hills",
+      "hot-springs",
       "island",
       "jordan-cabin",
       "kitchen",

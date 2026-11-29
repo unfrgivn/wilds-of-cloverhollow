@@ -171,6 +171,7 @@ The note from the tree house hood's pocket: "NEXT STOP: THE ARCADE. FIZZ THE HIG
 {kite_returned: A bow from the tail of Rosie's kite. She gave it to me for getting it down! # speaker: Fae}
 {acorn_found: The golden acorn from the knothole in the big oak. The Acorn Squirrel found it! # speaker: Fae}
 {cavern_chime_rung: The shimmering star crystal from Crystal Cavern. It still hums when I hold it! # speaker: Fae}
+{prism_tuning_fork: The Quartz Guardian Stag's Prism Tuning Fork from the Geode Heart Chamber! Every note shines in lavender light. # speaker: Fae}
 {spice_returned: Chef Bea's golden Bon Appetit Star Pin! It still smells faintly like warm cinnamon. # speaker: Fae}
 {gem_reward_all: Grandpa Barnaby's Rainbow Star Geode! All seven Star Gems sparkle inside like a tiny galaxy. # speaker: Fae}
 {calmed("moon-owl"): Starry Owl's iridescent Moon Feather! It shimmers softly even with the lid half closed. # speaker: Fae}

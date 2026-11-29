@@ -459,6 +459,35 @@
         "area": "pass",
         "spawn": "cavern"
       }
+    },
+    {
+      "id": "deep-cavern",
+      "polygon": [
+        [
+          1342,
+          418
+        ],
+        [
+          1388,
+          440
+        ],
+        [
+          1388,
+          462
+        ],
+        [
+          1352,
+          454
+        ]
+      ],
+      "target": {
+        "area": "cavern-mirrors",
+        "spawn": "cavern"
+      },
+      "requires": {
+        "variable": "cavern_bridge_lit",
+        "knot": "cavern_deep_locked"
+      }
     }
   ],
   "spawns": {
@@ -470,6 +499,11 @@
     "grotto": {
       "x": 1005,
       "y": 560,
+      "facing": "right"
+    },
+    "deep-cavern": {
+      "x": 1015,
+      "y": 585,
       "facing": "right"
     }
   },

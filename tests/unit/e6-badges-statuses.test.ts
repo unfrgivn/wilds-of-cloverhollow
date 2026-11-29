@@ -977,7 +977,7 @@ describe("E6 Overworld Tool First-Strikes, sound cues, and zero-drift determinis
     },
   );
 
-  it("keeps zero hash drift on living-npcs.json replay (070a0afd)", () => {
+  it("keeps zero hash drift on living-npcs.json replay (c2c4c1e0)", () => {
     const path = "tests/sim/scripts/new-game/living-npcs.json";
     let state = createState(world, fixture("new-game"));
     for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path)) {
@@ -985,6 +985,6 @@ describe("E6 Overworld Tool First-Strikes, sound cues, and zero-drift determinis
         state = step(world, state, segment.frame).state;
       }
     }
-    expect(stableHash(state)).toBe("070a0afd");
+    expect(stableHash(state)).toBe("c2c4c1e0");
   });
 });

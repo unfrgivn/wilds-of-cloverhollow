@@ -43,6 +43,11 @@ import greenhouseData from "../../content/areas/greenhouse.json";
 import millYardData from "../../content/areas/mill-yard.json";
 import millGearhouseData from "../../content/areas/mill-gearhouse.json";
 import millLoftData from "../../content/areas/mill-loft.json";
+import cavernMirrorsData from "../../content/areas/cavern-mirrors.json";
+import cavernResonanceData from "../../content/areas/cavern-resonance.json";
+import cavernHeartData from "../../content/areas/cavern-heart.json";
+import hotSpringsData from "../../content/areas/hot-springs.json";
+import ancientHollowData from "../../content/areas/ancient-hollow.json";
 import bedroomPropsData from "../../content/props/bedroom.json";
 import plazaPropsData from "../../content/props/plaza.json";
 import kitchenPropsData from "../../content/props/kitchen.json";
@@ -124,6 +129,11 @@ import greenhouseSurfaceData from "../../content/surfaces/greenhouse.json";
 import millYardSurfaceData from "../../content/surfaces/mill-yard.json";
 import millGearhouseSurfaceData from "../../content/surfaces/mill-gearhouse.json";
 import millLoftSurfaceData from "../../content/surfaces/mill-loft.json";
+import cavernMirrorsSurfaceData from "../../content/surfaces/cavern-mirrors.json";
+import cavernResonanceSurfaceData from "../../content/surfaces/cavern-resonance.json";
+import cavernHeartSurfaceData from "../../content/surfaces/cavern-heart.json";
+import hotSpringsSurfaceData from "../../content/surfaces/hot-springs.json";
+import ancientHollowSurfaceData from "../../content/surfaces/ancient-hollow.json";
 import fixtureData from "../../content/fixtures/new-game.json";
 import harnessFixtureData from "../../content/fixtures/harness.json";
 import plazaFixtureData from "../../content/fixtures/plaza.json";
@@ -166,14 +176,9 @@ import bayDuoFixtureData from "../../content/fixtures/bay-duo.json";
 import woodsDuoFixtureData from "../../content/fixtures/woods-duo.json";
 import arcadeEncoreFixtureData from "../../content/fixtures/arcade-encore.json";
 
-export type RawAreaBundleEntry = {
-  id: string;
-  area: unknown;
-  props?: unknown;
-  surface: unknown;
-};
+export type RawAreaBundleEntry = { id: string; area: unknown; props?: unknown; surface: unknown };
 
-/** Declarative static JSON table for all 45 world areas, prop catalogues, and surface maps. */
+/** Declarative static JSON table for all 50 world areas, prop catalogues, and surface maps. */
 export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
   [
     ["harness", areaData, undefined, harnessSurfaceData],
@@ -221,6 +226,11 @@ export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
     ["mill-yard", millYardData, undefined, millYardSurfaceData],
     ["mill-gearhouse", millGearhouseData, undefined, millGearhouseSurfaceData],
     ["mill-loft", millLoftData, undefined, millLoftSurfaceData],
+    ["cavern-mirrors", cavernMirrorsData, undefined, cavernMirrorsSurfaceData],
+    ["cavern-resonance", cavernResonanceData, undefined, cavernResonanceSurfaceData],
+    ["cavern-heart", cavernHeartData, undefined, cavernHeartSurfaceData],
+    ["hot-springs", hotSpringsData, undefined, hotSpringsSurfaceData],
+    ["ancient-hollow", ancientHollowData, undefined, ancientHollowSurfaceData],
   ] as const
 ).map(([id, area, props, surface]) => ({ id, area, props, surface }));
 
@@ -244,7 +254,4 @@ export const RAW_FIXTURES: readonly [string, unknown][] = [
   ["arcade-encore", arcadeEncoreFixtureData],
 ];
 
-export const RAW_WORLD_BUNDLE = {
-  areas: RAW_AREAS,
-  fixtures: RAW_FIXTURES,
-} as const;
+export const RAW_WORLD_BUNDLE = { areas: RAW_AREAS, fixtures: RAW_FIXTURES } as const;

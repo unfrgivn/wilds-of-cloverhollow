@@ -59,6 +59,11 @@ const PUZZLE_TITLES: Readonly<Record<string, string>> = {
   "greenhouse-pollinate": "Greenhouse Bee Harmony",
   "mill-yard-bridge": "Old Mill Dock Bridge",
   "mill-gearhouse-unlock": "Mill Gearhouse Mechanism",
+  "cavern-mirrors-prisms": "Hall of UV Prisms",
+  "cavern-resonance-party": "Resonance Four-Hero Plates",
+  "cavern-resonance-vault": "Resonance Shrine Vault",
+  "springs-cool-vents": "Hot Springs Steam Vents",
+  "hollow-heartwood-crest": "Ancient Hollow Heartwood Crest",
 };
 
 function titleCaseId(id: string): string {

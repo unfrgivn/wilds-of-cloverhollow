@@ -1,0 +1,332 @@
+{
+  "id": "ancient-hollow",
+  "name": "The Ancient Hollow",
+  "land": "forest",
+  "width": 1650,
+  "height": 1100,
+  "ground": "ancient-hollow",
+  "ambient": [
+    {
+      "id": "hollow-firefly-west",
+      "animation": "fairy_light",
+      "path": [
+        [
+          450,
+          470
+        ],
+        [
+          670,
+          440
+        ],
+        [
+          690,
+          640
+        ],
+        [
+          460,
+          660
+        ]
+      ],
+      "loopTicks": 420,
+      "phase": 20,
+      "frameTicks": 16,
+      "size": 19
+    },
+    {
+      "id": "hollow-firefly-east",
+      "animation": "fairy_light",
+      "path": [
+        [
+          960,
+          440
+        ],
+        [
+          1180,
+          470
+        ],
+        [
+          1160,
+          670
+        ],
+        [
+          950,
+          640
+        ]
+      ],
+      "loopTicks": 460,
+      "phase": 185,
+      "frameTicks": 15,
+      "size": 19
+    }
+  ],
+  "glows": [
+    {
+      "id": "hollow-arch-mote",
+      "frame": "bluebell_1",
+      "point": {
+        "x": 825,
+        "y": 325
+      }
+    },
+    {
+      "id": "hollow-mire-mote",
+      "frame": "bluebell_2",
+      "point": {
+        "x": 825,
+        "y": 485
+      }
+    }
+  ],
+  "walkable": [
+    [
+      745,
+      275
+    ],
+    [
+      905,
+      275
+    ],
+    [
+      965,
+      345
+    ],
+    [
+      1185,
+      395
+    ],
+    [
+      1325,
+      455
+    ],
+    [
+      1585,
+      465
+    ],
+    [
+      1585,
+      585
+    ],
+    [
+      1315,
+      565
+    ],
+    [
+      1245,
+      685
+    ],
+    [
+      1150,
+      795
+    ],
+    [
+      1025,
+      875
+    ],
+    [
+      825,
+      925
+    ],
+    [
+      625,
+      875
+    ],
+    [
+      450,
+      815
+    ],
+    [
+      365,
+      700
+    ],
+    [
+      365,
+      515
+    ],
+    [
+      455,
+      395
+    ],
+    [
+      680,
+      345
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "woods",
+      "polygon": [
+        [
+          1495,
+          475
+        ],
+        [
+          1575,
+          475
+        ],
+        [
+          1575,
+          575
+        ],
+        [
+          1495,
+          575
+        ]
+      ],
+      "target": {
+        "area": "woods",
+        "spawn": "ancient-hollow"
+      }
+    }
+  ],
+  "spawns": {
+    "woods": {
+      "x": 1380,
+      "y": 520,
+      "facing": "left"
+    }
+  },
+  "interactables": [
+    {
+      "id": "origami-rocket-clue",
+      "point": {
+        "x": 525,
+        "y": 765
+      },
+      "knot": "hollow_origami_rocket",
+      "prompt": "Look"
+    },
+    {
+      "id": "heartwood-stone",
+      "point": {
+        "x": 825,
+        "y": 315
+      },
+      "knot": "hollow_heartwood_arch",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [],
+  "npcs": [],
+  "puzzles": {
+    "steppingStones": [
+      {
+        "id": "hollow-mire-spiral",
+        "gapPolygon": [
+          [
+            750,
+            445
+          ],
+          [
+            900,
+            445
+          ],
+          [
+            900,
+            525
+          ],
+          [
+            750,
+            525
+          ]
+        ],
+        "stones": [
+          {
+            "x": 775,
+            "y": 485
+          },
+          {
+            "x": 825,
+            "y": 465
+          },
+          {
+            "x": 875,
+            "y": 485
+          },
+          {
+            "x": 825,
+            "y": 505
+          }
+        ],
+        "lanternRange": 230,
+        "permanentOnPuzzle": "hollow-heartwood-crest"
+      }
+    ],
+    "plates": [
+      {
+        "id": "hollow-plate-jordan",
+        "x": 825,
+        "y": 650,
+        "radius": 26,
+        "companionHold": true,
+        "requiredCompanion": "jordan"
+      },
+      {
+        "id": "hollow-plate-sue",
+        "x": 650,
+        "y": 690,
+        "radius": 26,
+        "companionHold": true,
+        "requiredCompanion": "sue"
+      },
+      {
+        "id": "hollow-plate-maddie",
+        "x": 1000,
+        "y": 690,
+        "radius": 26,
+        "companionHold": true,
+        "requiredCompanion": "maddie"
+      }
+    ],
+    "bells": [
+      {
+        "id": "hollow-bell-west",
+        "style": "shrine",
+        "x": 540,
+        "y": 540,
+        "sequence": [
+          "left",
+          "up",
+          "right",
+          "up"
+        ],
+        "hintLabel": "Blue · Red · Yellow · Red",
+        "radius": 130
+      },
+      {
+        "id": "hollow-bell-east",
+        "style": "shrine",
+        "x": 1110,
+        "y": 540,
+        "sequence": [
+          "right",
+          "down",
+          "left",
+          "up"
+        ],
+        "hintLabel": "Yellow · Green · Blue · Red",
+        "radius": 130
+      }
+    ],
+    "goals": [
+      {
+        "id": "hollow-heartwood-crest",
+        "requirePlates": [
+          "hollow-plate-jordan",
+          "hollow-plate-sue",
+          "hollow-plate-maddie"
+        ],
+        "requireBells": [
+          "hollow-bell-west",
+          "hollow-bell-east"
+        ],
+        "requireSteppingStones": [
+          "hollow-mire-spiral"
+        ],
+        "inkVariable": "hollow_crest_awakened",
+        "rewardCoins": 30,
+        "rewardScraps": 3
+      }
+    ]
+  }
+}

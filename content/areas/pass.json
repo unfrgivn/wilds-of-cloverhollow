@@ -504,6 +504,35 @@
         "variable": "jordan_joined",
         "knot": "jordan_cabin_locked"
       }
+    },
+    {
+      "id": "hot-springs",
+      "polygon": [
+        [
+          1360,
+          920
+        ],
+        [
+          1425,
+          920
+        ],
+        [
+          1425,
+          960
+        ],
+        [
+          1360,
+          960
+        ]
+      ],
+      "target": {
+        "area": "hot-springs",
+        "spawn": "pass"
+      },
+      "requires": {
+        "variable": "lodge_open",
+        "knot": "hot_springs_locked"
+      }
     }
   ],
   "interactables": [
@@ -633,6 +662,11 @@
       "x": 485,
       "y": 490,
       "facing": "down"
+    },
+    "hot-springs": {
+      "x": 1320,
+      "y": 880,
+      "facing": "left"
     }
   },
   "critters": [

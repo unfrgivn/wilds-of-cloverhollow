@@ -197,6 +197,7 @@ describe("the arrival roll", () => {
       "boardwalk",
       "canopy-bridges",
       "cavern",
+      "cavern-mirrors",
       "crossing",
       "hills",
       "lane",
@@ -459,6 +460,7 @@ describe("the arrival roll", () => {
       "woods",
       "cavern",
       "canopy-bridges",
+      "cavern-mirrors",
     ]);
     const allRecurringKinds = new Set<string>();
     const openWorldKinds = new Set<string>();

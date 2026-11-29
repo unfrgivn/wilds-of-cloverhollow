@@ -400,6 +400,34 @@
       "burst": 2,
       "bigBurst": 3,
       "xp": 75
+    },
+    "quartz-guardian": {
+      "level": 9,
+      "calmMax": 225,
+      "burst": 3,
+      "bigBurst": 4,
+      "xp": 100
+    },
+    "ski-captain": {
+      "level": 9,
+      "calmMax": 210,
+      "burst": 3,
+      "bigBurst": 4,
+      "xp": 90
+    },
+    "echo-fox": {
+      "level": 8,
+      "calmMax": 100,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 70
+    },
+    "quartz-badger": {
+      "level": 8,
+      "calmMax": 100,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 70
     }
   }
 }

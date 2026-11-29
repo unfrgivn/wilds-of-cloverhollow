@@ -2377,6 +2377,7 @@ describe("World-Wide NPC Density & Spatial Dispersion Guard (Milestone 289)", ()
   const largeIndoors = new Set<string>([
     "school", "east-hall", "gym", "cavern",
     "school-basement", "greenhouse", "mill-gearhouse", "mill-loft",
+    "cavern-mirrors", "cavern-resonance", "cavern-heart",
   ]);
   const allIndoors = new Set<string>([...smallMediumIndoors, ...largeIndoors]);
   const sanctuaryHumans = new Set<string>(["fern", "dad", "milo", "rosie", "chef"]);
@@ -2384,9 +2385,9 @@ describe("World-Wide NPC Density & Spatial Dispersion Guard (Milestone 289)", ()
     "cafe", "lane", "park", "kitchen", "parlor", "pass", "bay", "plaza", "sanctuary",
   ] as const;
 
-  it("enforces density caps and pairwise dispersion across all 44 playable areas", () => {
+  it("enforces density caps and pairwise dispersion across all 49 playable areas", () => {
     const playable = Object.entries(world.areas).filter(([id]) => id !== "harness");
-    expect(playable.length).toBe(44);
+    expect(playable.length).toBe(49);
 
     for (const [areaId, area] of playable) {
       const totalActors = area.npcs.length + area.critters.length;

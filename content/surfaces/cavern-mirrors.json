@@ -1,0 +1,27 @@
+{
+  "precedence": "first",
+  "default": "stone",
+  "regions": [
+    {
+      "surface": "sand",
+      "polygon": [
+        [
+          460,
+          490
+        ],
+        [
+          1190,
+          490
+        ],
+        [
+          1190,
+          810
+        ],
+        [
+          460,
+          810
+        ]
+      ]
+    }
+  ]
+}

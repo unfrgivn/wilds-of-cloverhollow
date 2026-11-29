@@ -128,6 +128,7 @@ export const NAMED_VOICES: Readonly<Record<string, VoiceProfile>> = {
   },
   "chef bea": { wave: "triangle", notes: [349, 392, 440, 392], duration: 0.048, gain: 0.052 },
   "chef mateo": { wave: "triangle", notes: [262, 294, 330, 392], duration: 0.05, gain: 0.054 },
+  "captain holt": { wave: "triangle", notes: [208, 247, 262, 233], duration: 0.055, gain: 0.055 },
   "caretaker bramble": {
     wave: "triangle", notes: [216, 242, 268, 242], duration: 0.055, gain: 0.054,
   },
@@ -491,10 +492,11 @@ export const VOICE_ALIASES: Readonly<Record<string, string>> = {
   sage: "star-watcher sage",
   bert: "custodian bert",
   marigold: "mrs. marigold",
+  "ski captain": "captain holt",
 };
 
 export const BIRD_KEYWORDS = ["bird", "gull", "owl", "penguin", "bat", "moth"] as const;
-export const BOOPY_KEYWORDS = ["frog", "mole", "raccoon", "crab", "stag"] as const;
+export const BOOPY_KEYWORDS = ["frog", "mole", "raccoon", "crab", "badger", "stag"] as const;
 export const BOUNCY_KEYWORDS = [
-  "pup", "cat", "squirrel", "hamster", "bunny", "lamb", "hedgehog",
+  "pup", "cat", "squirrel", "hamster", "bunny", "lamb", "hedgehog", "fox",
 ] as const;

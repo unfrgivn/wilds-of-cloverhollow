@@ -304,4 +304,56 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
       goodWindow: 12,
     },
   },
+  "quartz-guardian": {
+    id: "quartz-guardian",
+    bossName: "Quartz Guardian Stag",
+    phaseTitle: "Prismatic Antler Resonance!",
+    signatureLine: "The Quartz Stag's crystal antlers chime in radiant lavender harmony!",
+    moodTint: 0x6a4ca3,
+    waveATint: 0xa17ce0,
+    waveBTint: 0x68d4cf,
+    spotlightTint: 0xefe0ff,
+    accentHex: "#7b5ab8",
+    rhythmLabel: "Prismatic Antler Trace",
+    signatureCheck: {
+      kind: "trace",
+      dryTicks: 152,
+      brushSpeed: 22,
+      reachRadius: 105,
+      paths: [
+        {
+          id: "prism-antler-crown",
+          points: [
+            { x: 280, y: 600 }, { x: 400, y: 310 }, { x: 500, y: 500 },
+            { x: 600, y: 310 }, { x: 720, y: 600 },
+          ],
+        },
+        {
+          id: "prism-geode-diamond",
+          points: [
+            { x: 500, y: 240 }, { x: 740, y: 500 }, { x: 500, y: 760 },
+            { x: 260, y: 500 }, { x: 500, y: 240 },
+          ],
+        },
+      ],
+    },
+  },
+  "ski-captain": {
+    id: "ski-captain",
+    bossName: "Captain Holt",
+    phaseTitle: "Avalanche Beacon Volley!",
+    signatureLine: "Captain Holt blows his brass whistle! Patrol snowballs volley down the deck!",
+    moodTint: 0x3b6e94,
+    waveATint: 0x6da6cf,
+    waveBTint: 0xe68b55,
+    spotlightTint: 0xe8f6ff,
+    accentHex: "#3b6e94",
+    rhythmLabel: "Beacon Snowball Volley",
+    signatureCheck: {
+      kind: "catch",
+      travelTicks: 38,
+      arrivals: [42, 64, 86, 108, 130],
+      toys: ["snowball-05", "snowball-06", "snowball-07"],
+    },
+  },
 };

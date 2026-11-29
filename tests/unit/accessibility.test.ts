@@ -259,7 +259,7 @@ describe("world map land progress and bus routes", () => {
     expect(Object.keys(initial)).toEqual(world.lands.map((land) => land.id));
     expect(initial.cloverhollow).toEqual({ owned: 0, total: 12 });
     expect(initial.bay).toEqual({ owned: 0, total: 3 });
-    expect(initial.pass).toEqual({ owned: 0, total: 4 });
+    expect(initial.pass).toEqual({ owned: 0, total: 8 });
     expect(initial.trail).toEqual({ owned: 0, total: 7 });
     expect(initial.forest).toEqual({ owned: 0, total: 3 });
     expect(initial.enchanted).toEqual({ owned: 0, total: 3 });

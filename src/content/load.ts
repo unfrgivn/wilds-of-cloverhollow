@@ -34,6 +34,10 @@ import dreamStagData from "../../content/critters/dream-stag.json";
 import starMothData from "../../content/critters/star-moth.json";
 import custodianData from "../../content/critters/custodian.json";
 import millKeeperData from "../../content/critters/mill-keeper.json";
+import quartzGuardianData from "../../content/critters/quartz-guardian.json";
+import skiCaptainData from "../../content/critters/ski-captain.json";
+import echoFoxData from "../../content/critters/echo-fox.json";
+import quartzBadgerData from "../../content/critters/quartz-badger.json";
 import charactersData from "../../content/characters.json";
 import battleData from "../../content/battle.json";
 import encoreData from "../../content/encore.json";
@@ -206,6 +210,8 @@ export function loadContent(options?: {
     [moonOwlData, "moon-owl"], [tacoChefData, "taco-chef"],
     [dreamStagData, "dream-stag"], [starMothData, "star-moth"],
     [custodianData, "custodian"], [millKeeperData, "mill-keeper"],
+    [quartzGuardianData, "quartz-guardian"], [skiCaptainData, "ski-captain"],
+    [echoFoxData, "echo-fox"], [quartzBadgerData, "quartz-badger"],
   ];
   const critters: Record<string, Critter> = {};
   for (const [data, name] of critterFiles) {

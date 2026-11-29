@@ -1,0 +1,119 @@
+{
+  "id": "echo-fox",
+  "species": "echo-fox",
+  "name": "Fizzy Echo Fox",
+  "calmName": "Echo Fox",
+  "atlas": "assets/critters/echo-fox/echo-fox.json",
+  "auraCentre": {
+    "x": 256,
+    "y": 256
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 335
+  },
+  "figureHeight": 330,
+  "overworldHeight": 74,
+  "battleHeight": 155,
+  "touchRadius": 70,
+  "calmMax": 100,
+  "energyMax": 5,
+  "coins": 12,
+  "level": 8,
+  "sticker": {
+    "id": "echo-fox",
+    "name": "Echo Fox",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "echo_fox_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "curious",
+    "zoomy",
+    "bored"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.35,
+    "check": {
+      "kind": "echo",
+      "notes": 3,
+      "demoTicks": 19,
+      "gapTicks": 6,
+      "inputTicks": 98
+    },
+    "big": {
+      "kind": "echo",
+      "notes": 4,
+      "demoTicks": 17,
+      "gapTicks": 5,
+      "inputTicks": 86
+    }
+  },
+  "lines": {
+    "intro": "A crystal-tailed fox bounds between the mirrors, yipping bright bouncing echoes!",
+    "command": "How can Fae calm the Echo Fox?",
+    "soothe": {
+      "great": "Fae hums a gentle crystal melody. The Echo Fox sits neatly and swishes its sparkling tail!",
+      "good": "Fae hums softly. The fox tilts its big lavender ears to listen.",
+      "miss": "The Echo Fox yips twice and chases its own ringing echo across the hall."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie pounces at a bouncing prism glint. The Echo Fox leaps right alongside her, yipping happily!",
+        "good": "Maddie wags her tail in the crystal glow. The fox peeks closer.",
+        "miss": "Maddie slips on a smooth tile. The fox darts behind a mirror pillar."
+      },
+      "cast": {
+        "great": "Sue arcs her ribbon bobber through a rainbow beam. The Echo Fox tracks every sparkle!",
+        "good": "Sue twirls her bobber softly. The fox perks both ears up.",
+        "miss": "Sue's bobber clinks against a crystal shard. The fox hops backward."
+      },
+      "juggle": {
+        "great": "Jordan juggles three glowing pebbles in a chime pattern. The Echo Fox yips right on beat!",
+        "good": "Jordan tosses a sparkly stone high. The fox watches it shimmer.",
+        "miss": "Jordan drops a pebble with a loud echo. The fox covers its nose with its tail."
+      }
+    },
+    "snack": "Fae offers a sweet snack. The Echo Fox nibbles daintily and curls its fluffy tail.",
+    "burst": "The Echo Fox bounces a shimmering ribbon of crystal notes off the cavern walls!",
+    "burstResult": {
+      "great": "Fae matches every single ringing echo note in perfect cavern harmony!",
+      "good": "Fae catches the melody cleanly as the echoes fade.",
+      "miss": "Ping-pong! The bouncing crystal echoes make Fae's ears wiggle."
+    },
+    "soothed": "The Echo Fox tucks its sparkling tail around its paws with a cozy, contented yip.",
+    "rest": "All those ringing echoes made Fae dizzy. Time for a quick breather.",
+    "run": "Fae tiptoes around the prism pillars while the Echo Fox chases a light beam."
+  }
+}

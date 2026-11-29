@@ -1,5 +1,9 @@
 .journal-hearts-overlay[hidden],
-.journal-hearts-btn[hidden] {
+.journal-hearts-btn[hidden],
+.journal-hearts-filters[hidden],
+.journal-hearts-grid[hidden],
+.journal-hearts-empty[hidden],
+.journal-hearts-spot-slot[hidden] {
   display: none;
 }
 
@@ -34,8 +38,11 @@
 }
 
 .journal-hearts-btn:focus-visible,
+.journal-hearts-filter:focus-visible,
 .journal-heart-tile:focus-visible,
-.journal-hearts-close:focus-visible {
+.journal-hearts-close:focus-visible,
+.journal-hearts-spot-back:focus-visible,
+.journal-hearts-spot-nav:focus-visible {
   outline: 3px solid #6b9e56;
   outline-offset: 2px;
 }
@@ -55,13 +62,13 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   width: min(768px, calc(100% - 10px));
   max-height: calc(100% - 4px);
   overflow-x: hidden;
   overflow-y: auto;
   box-sizing: border-box;
-  padding: 5px 11px 6px;
+  padding: 4px 11px 5px;
   border: 5px solid var(--sticker-rim);
   outline: 2px solid var(--sticker-ink);
   border-radius: 20px;
@@ -79,7 +86,10 @@
 }
 
 .journal-hearts-head,
+.journal-hearts-filters,
 .journal-hearts-grid,
+.journal-hearts-empty,
+.journal-hearts-spotlight,
 .journal-hearts-footer {
   animation: hearts-album-pop 170ms cubic-bezier(0.22, 1.3, 0.36, 1);
 }
@@ -163,20 +173,70 @@
   transition: transform 110ms ease-out, background-color 110ms ease-out;
 }
 
+.journal-hearts-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.journal-hearts-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 1px 10px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffaf2;
+  color: #5a4028;
+  font: 900 10px/1.15 var(--sticker-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+
+.journal-hearts-filter.is-active {
+  background: linear-gradient(180deg, #fff5f8 0%, #f9c8d6 100%);
+  box-shadow:
+    inset 0 0 0 1px #fffdf9,
+    0 1px 0 #47321f28;
+  color: var(--sticker-ink);
+}
+
 .journal-hearts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
+}
+
+.journal-hearts-empty {
+  margin: 4px 0;
+  padding: 18px 14px;
+  border: 1.5px dashed #47321f66;
+  border-radius: 14px;
+  background: #fffaf2;
+  color: #5a4028;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .journal-heart-tile {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 2px;
+  gap: 1.5px;
   min-width: 0;
   box-sizing: border-box;
-  padding: 4px 8px;
+  padding: 3px 8px;
   border-radius: 14px;
   touch-action: manipulation;
 }
@@ -188,6 +248,8 @@
   box-shadow:
     inset 0 0 0 1px #fffaf5,
     0 2px 0 #47321f24;
+  cursor: pointer;
+  transition: transform 110ms ease-out, box-shadow 110ms ease-out;
 }
 
 .journal-heart-tile.is-ready {
@@ -308,7 +370,7 @@
 .journal-heart-meta {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 5px;
   min-width: 0;
 }
@@ -316,6 +378,7 @@
 .journal-heart-pin {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   padding: 1px 7px;
   border: 1.5px solid var(--sticker-ink);
   border-radius: 999px;
@@ -331,6 +394,7 @@
 .journal-heart-visit {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   padding: 1px 7px;
   border: 1.5px solid var(--sticker-ink);
   border-radius: 999px;
@@ -343,6 +407,7 @@
 }
 
 .journal-heart-who {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -351,6 +416,188 @@
   font-size: 9.2px;
   font-weight: 800;
   line-height: 1.2;
+}
+
+.journal-heart-read {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #8c3d59;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.journal-hearts-spot-slot {
+  display: block;
+}
+
+.journal-hearts-spotlight {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.journal-hearts-spot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.journal-hearts-spot-back,
+.journal-hearts-spot-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f8e5d0 100%);
+  box-shadow: inset 0 0 0 1px #fffdf7, 0 1.5px 0 #47321f26;
+  color: var(--sticker-ink);
+  font: 900 11px/1.15 var(--sticker-font);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+
+.journal-hearts-spot-nav {
+  min-width: 34px;
+  padding: 4px 10px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.journal-hearts-spot-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.journal-hearts-spot-index {
+  min-width: 36px;
+  text-align: center;
+  color: #5a4028;
+  font-size: 11px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-hearts-spot-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--sticker-ink);
+  border-left-width: 6px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf9 0%, #fce8ec 100%);
+  box-shadow:
+    inset 0 0 0 1px #fffaf5,
+    0 2px 0 #47321f24;
+  min-width: 0;
+}
+
+.journal-hearts-spot-portraits {
+  flex: 0 0 auto;
+}
+
+.journal-hearts-spot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.journal-hearts-spot-title {
+  margin: 0;
+  color: var(--sticker-ink);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.journal-hearts-spot-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.journal-hearts-spot-pin {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #ffe68a;
+  box-shadow: inset 0 0 0 1px #c98f22;
+  color: var(--sticker-ink);
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.journal-hearts-spot-loc,
+.journal-hearts-spot-who {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid #47321f55;
+  border-radius: 999px;
+  background: #fffaf2;
+  color: #5a4028;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.journal-hearts-spot-quote {
+  margin: 0;
+  padding: 13px 16px;
+  border: 1.5px dashed #47321f66;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf6 0%, #f9f0db 100%);
+  box-shadow: inset 0 0 0 1px #fffdf8;
+}
+
+.journal-hearts-spot-quote-text {
+  margin: 0;
+  color: var(--sticker-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.42;
+}
+
+.journal-hearts-spot-speaker {
+  margin-top: 6px;
+  color: #7a4c32;
+  font-size: 11px;
+  font-weight: 900;
+  text-align: right;
+}
+
+.journal-hearts-spot-note {
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid #47321f38;
+  border-radius: 12px;
+  background: #fffaf2;
+  color: #553b24;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.38;
 }
 
 .journal-hearts-footer {
@@ -381,6 +628,24 @@
   .journal-hearts-btn.is-complete:hover {
     background: linear-gradient(180deg, #fff6c6 0%, #f8d45c 100%);
   }
+  .journal-hearts-filter:hover {
+    background: #fde5ec;
+    transform: translateY(-1px);
+  }
+  .journal-hearts-filter.is-active:hover {
+    background: linear-gradient(180deg, #fff7f9 0%, #fabecf 100%);
+  }
+  .journal-heart-tile.is-done:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px #fffaf5,
+      0 3px 0 #47321f30;
+  }
+  .journal-hearts-spot-back:hover,
+  .journal-hearts-spot-nav:hover {
+    background: linear-gradient(180deg, #fffdf9 0%, #fde0e8 100%);
+    transform: translateY(-1px);
+  }
   .journal-hearts-close:hover {
     background: #fff9e6;
     transform: scale(1.05);
@@ -389,32 +654,54 @@
 
 @media (prefers-reduced-motion: reduce) {
   .journal-hearts-btn,
+  .journal-hearts-filter,
+  .journal-heart-tile.is-done,
+  .journal-hearts-spot-back,
+  .journal-hearts-spot-nav,
   .journal-hearts-close {
     transition: none;
   }
   .journal-hearts-btn:hover,
+  .journal-hearts-filter:hover,
+  .journal-heart-tile.is-done:hover,
+  .journal-hearts-spot-back:hover,
+  .journal-hearts-spot-nav:hover,
   .journal-hearts-close:hover {
     transform: none;
   }
   .journal-hearts-head,
+  .journal-hearts-filters,
   .journal-hearts-grid,
+  .journal-hearts-empty,
+  .journal-hearts-spotlight,
   .journal-hearts-footer {
     animation: none;
   }
 }
 
 :root[data-reduced-motion="on"] .journal-hearts-btn,
+:root[data-reduced-motion="on"] .journal-hearts-filter,
+:root[data-reduced-motion="on"] .journal-heart-tile.is-done,
+:root[data-reduced-motion="on"] .journal-hearts-spot-back,
+:root[data-reduced-motion="on"] .journal-hearts-spot-nav,
 :root[data-reduced-motion="on"] .journal-hearts-close {
   transition: none;
 }
 
 :root[data-reduced-motion="on"] .journal-hearts-btn:hover,
+:root[data-reduced-motion="on"] .journal-hearts-filter:hover,
+:root[data-reduced-motion="on"] .journal-heart-tile.is-done:hover,
+:root[data-reduced-motion="on"] .journal-hearts-spot-back:hover,
+:root[data-reduced-motion="on"] .journal-hearts-spot-nav:hover,
 :root[data-reduced-motion="on"] .journal-hearts-close:hover {
   transform: none;
 }
 
 :root[data-reduced-motion="on"] .journal-hearts-head,
+:root[data-reduced-motion="on"] .journal-hearts-filters,
 :root[data-reduced-motion="on"] .journal-hearts-grid,
+:root[data-reduced-motion="on"] .journal-hearts-empty,
+:root[data-reduced-motion="on"] .journal-hearts-spotlight,
 :root[data-reduced-motion="on"] .journal-hearts-footer {
   animation: none;
 }
@@ -429,8 +716,8 @@
     font-size: 10.5px;
   }
   .journal-hearts-card {
-    gap: 4px;
-    padding: 4px 9px 5px;
+    gap: 3px;
+    padding: 3px 9px 4px;
   }
   .journal-hearts-emblem {
     width: 21px;
@@ -443,28 +730,36 @@
     padding: 1px 8px;
     font-size: 9.8px;
   }
+  .journal-hearts-filters {
+    gap: 5px;
+  }
+  .journal-hearts-filter {
+    min-height: 20px;
+    padding: 1px 8px;
+    font-size: 8.8px;
+  }
   .journal-hearts-grid {
-    gap: 4px;
+    gap: 3px;
   }
   .journal-heart-tile {
-    gap: 2px;
-    padding: 3px 6px;
+    gap: 1.5px;
+    padding: 2.5px 6px;
   }
   .journal-heart-header {
     gap: 5px;
   }
   .journal-heart-emblem-wrap {
-    flex-basis: 22px;
-    width: 22px;
-    height: 22px;
+    flex-basis: 21px;
+    width: 21px;
+    height: 21px;
   }
   .journal-heart-svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
   }
   .journal-heart-portraits .portrait-medallion {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
   .journal-heart-top {
     flex-direction: row;
@@ -473,30 +768,96 @@
     gap: 4px;
   }
   .journal-heart-name {
-    font-size: 9.6px;
+    font-size: 9.4px;
   }
   .journal-heart-pill {
     padding: 0 5px;
-    font-size: 8.2px;
+    font-size: 8px;
   }
   .journal-heart-note {
-    font-size: 8.5px;
-    line-height: 1.12;
+    font-size: 8.2px;
+    line-height: 1.1;
   }
   .journal-heart-pin,
   .journal-heart-visit {
-    padding: 0 6px;
-    font-size: 8.2px;
+    padding: 0 5px;
+    font-size: 8px;
   }
-  .journal-heart-who {
-    font-size: 8.2px;
+  .journal-heart-who,
+  .journal-heart-read {
+    font-size: 8px;
+  }
+  .journal-hearts-spotlight {
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .journal-hearts-spot-hero {
+    gap: 10px;
+    padding: 7px 10px;
+  }
+  .journal-hearts-spot-portraits .portrait-medallion {
+    width: 40px;
+    height: 40px;
+  }
+  .journal-hearts-spot-info {
+    gap: 4px;
+  }
+  .journal-hearts-spot-title {
+    font-size: 13px;
+  }
+  .journal-hearts-spot-pin,
+  .journal-hearts-spot-loc,
+  .journal-hearts-spot-who {
+    padding: 1px 7px;
+    font-size: 9px;
+  }
+  .journal-hearts-spot-quote {
+    padding: 7px 11px;
+  }
+  .journal-hearts-spot-quote-text {
+    font-size: 11.2px;
+    line-height: 1.3;
+  }
+  .journal-hearts-spot-speaker {
+    margin-top: 3px;
+    font-size: 9.5px;
+  }
+  .journal-hearts-spot-note {
+    padding: 5px 10px;
+    font-size: 10px;
+    line-height: 1.25;
   }
   .journal-hearts-footer {
     padding: 2px 8px;
-    font-size: 9.2px;
+    font-size: 9px;
   }
 }
 
 :root[data-touch="on"] .journal-hearts-btn {
   min-height: 44px;
+}
+
+:root[data-touch="on"] .journal-hearts-filter {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 11px;
+}
+
+:root[data-touch="on"] .journal-hearts-spot-bar {
+  margin-top: 4px;
+}
+
+:root[data-touch="on"] .journal-hearts-spot-back {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+:root[data-touch="on"] .journal-hearts-spot-nav {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 20px;
+  line-height: 1;
 }

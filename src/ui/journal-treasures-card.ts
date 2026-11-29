@@ -1,7 +1,7 @@
 import { element, setAttribute, setText } from "./dom";
 import { createTreasuresBlessingsStrip } from "./journal-blessings";
 import { treasuresSignature, type JournalFieldNoteSource } from "./journal-field-note-data";
-import { applyModalScrollKey, cycleIndex, isModalDismissKey } from "./journal-nav";
+import { applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import { createTreasuresMasteryBar } from "./journal-treasures-mastery";
 import "./journal-treasures-shelf.css";
 import { isKeepsakeId } from "../core/blessings";
@@ -230,20 +230,24 @@ export function createJournalTreasuresCard(
     if (!openState || covered) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key } = event;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     const active = activeFocusElement();
+    const digitIdx = modalDigitIndex(event, 9);
     if (isTreasuresDismissKey(event)) {
       stop(); close();
+    } else if (digitIdx !== -1) {
+      const target = shelfLaunchers(shelf)[digitIdx];
+      if (target !== undefined && !target.hidden && !target.disabled) {
+        stop(); target.click(); return true;
+      }
     } else if (
-      (key === "Enter" || key === " ") &&
-      active instanceof HTMLButtonElement &&
-      card.contains(active) &&
-      !active.hidden &&
-      !active.disabled
+      (key === "Enter" || key === " ") && active instanceof HTMLButtonElement &&
+      card.contains(active) && !active.hidden && !active.disabled
     ) {
       stop(); active.click();
-    } else if (key === "ArrowLeft" || key === "[" || event.code === "BracketLeft") {
+    } else if (key === "ArrowLeft" || (noMod && (key === "[" || event.code === "BracketLeft"))) {
       if (stepShelfFocus("ArrowLeft")) stop();
-    } else if (key === "ArrowRight" || key === "]" || event.code === "BracketRight") {
+    } else if (key === "ArrowRight" || (noMod && (key === "]" || event.code === "BracketRight"))) {
       if (stepShelfFocus("ArrowRight")) stop();
     } else if (key === "Home" || key === "End") {
       if (stepShelfFocus(key) || applyModalScrollKey([card], key)) stop();

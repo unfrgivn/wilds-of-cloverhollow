@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 390 + Phase D Complete: 3-Slot Save Bookmarks Live Valley Mastery Progress Bar, Party Level Pill & 1-3 Keycaps, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, W3C ARIA 1.2 Slider PageUp/PageDown + Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 12-of-12 Journal Modal Mastery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 391 + Phase D Complete: Field Treasures Hub Digit1-9 Instant Shelf Album Launch & OS-Modifier [/] Safety + rich-text-parser/puzzles-goals Splits, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar, Party Level Pill & 1-3 Keycaps, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, W3C ARIA 1.2 Slider PageUp/PageDown + Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 12-of-12 Journal Modal Mastery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -550,6 +550,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`< 360` lines) so `src/main.ts` drops to `<= 470` lines — enforcing a historic 100% global
   `<= 475`-line architecture gate across ALL 460+ non-`types.ts` `.ts` modules in `src/`
   (including `src/main.ts`!),
+  and Milestone 391 / Track E19DB adding Field Treasures Hub unmodified `Digit1`–`Digit9` instant
+  shelf album launch (`modalDigitIndex` in `src/ui/journal-treasures-card.ts` `< 270` lines) plus
+  OS-modifier (`Ctrl`/`Meta`/`Alt`) safety on `[`/`]` (`BracketLeft`/`BracketRight`) so browser
+  back/forward chords never hijack the shelf, alongside two pure zero-cycle headroom splits —
+  extracting the DOM-free rich-text markup parser, types, and typewriter progress math
+  (`MAX_PAUSE_BEATS`, `isRichTextColor`, `parseRichText`, `stripRichText`,
+  `resolveRichTextProgress`) into `src/ui/rich-text-parser.ts` (`< 315` lines, routed into
+  `ui-overlays`, re-exported reference-identically `===` from `src/ui/rich-text.ts`
+  `472 -> < 205` lines) and extracting pure puzzle goal evaluation, pressure-plate activation,
+  and area-state helpers (`DEFAULT_PLATE_RADIUS`, `isPuzzleSolved`, `isPressurePlateActive`,
+  `clearPuzzleArea`, `resolveOverworldMove`, `pruneAreaState`, `evaluatePuzzleGoals`) into
+  `src/core/puzzles-goals.ts` (`< 210` lines, 100% pure, routed into `core-engine`, re-exported
+  reference-identically `===` from `src/core/puzzles-queries.ts` `473 -> < 340` lines),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -8912,11 +8925,14 @@ trunks keep its two exits.
   touch-safe `>= 44 px` height under `:root[data-touch="on"]` with 100%
   `@media (hover: hover) and (pointer: fine)` zero-sticky-hover, `#6b9e56`
   `:focus-visible`, Reduced Motion, and `-webkit-touch-callout: none` parity.
-  `ArrowLeft`/`ArrowRight`/`[`/`]`/`Home`/`End` and Steam Deck / Gamepad `LB`/`RB`
+  `ArrowLeft`/`ArrowRight`/unmodified `[`/`]` (guarded with `!ctrlKey && !metaKey && !altKey` so
+  OS/browser back/forward chords never hijack the shelf, Milestone 391 / Track E19DB)/`Home`/`End`
+  and Steam Deck / Gamepad `LB`/`RB`
   (`treasures.stepShelf(delta)` routed through `stepFieldNote` in
   `src/ui/journal-field-note.ts`, Milestone 323 / Track E19BM) cycle focus across
   visible enabled shelf launchers with M133 paper foley (`Home` also resets
-  `card.scrollTop = 0`),
+  `card.scrollTop = 0`), unmodified `Digit1`–`Digit9` (`modalDigitIndex(event, 9)`,
+  Milestone 391 / Track E19DB) immediately launches the 1st–9th visible enabled shelf album,
   `Enter`/`Space` activates the focused button, `ArrowUp`/`ArrowDown`/`PageUp`/
   `PageDown` scroll the card cleanly, and clicking its 44 px `×` button, clicking
   the backdrop, pressing Escape or unmodified `X`/`B` (ignoring `Ctrl`/`Meta`/`Alt`

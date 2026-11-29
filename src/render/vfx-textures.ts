@@ -10,28 +10,12 @@ import {
 export { EMOTE_TEXTURE_KEYS, KEEPSAKE_TEXTURE_KEYS, type EmoteTextureKey, type KeepsakeTextureKey };
 
 export type VfxTextureKey =
-  | "contactShadow"
-  | "softGlow"
-  | "sparkle"
-  | "starGemCharm"
-  | "petal"
-  | "waterGlint"
-  | "mistWisp"
-  | "sunbeam"
-  | "sunburst"
-  | "paperGrain"
-  | "puff"
-  | "heart"
-  | "energyRing"
-  | EmoteTextureKey
-  | KeepsakeTextureKey;
+  | "contactShadow" | "softGlow" | "sparkle" | "starGemCharm" | "petal"
+  | "waterGlint" | "mistWisp" | "sunbeam" | "sunburst" | "paperGrain"
+  | "puff" | "heart" | "energyRing" | EmoteTextureKey | KeepsakeTextureKey;
 
 export const STAR_GEM_CHARM_SPEC = {
-  size: 48,
-  outerR: 17,
-  innerR: 5.5,
-  strokeWidth: 2.6,
-  glintRadius: 3.2,
+  size: 48, outerR: 17, innerR: 5.5, strokeWidth: 2.6, glintRadius: 3.2,
 };
 
 export type VfxTextures = Record<VfxTextureKey, Texture> & {

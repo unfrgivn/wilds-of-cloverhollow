@@ -89,6 +89,13 @@ export function createFish(
   escape.addEventListener("click", (event) => {
     if (event.detail === 0 && !escape.hidden) onCancel();
   });
+  escape.addEventListener("keydown", (event) => {
+    if ((event.key === "Enter" || event.key === " ") && !escape.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      onCancel();
+    }
+  });
   const bestBadge = element("div", "arcade-best-badge", stage);
   bestBadge.hidden = true;
 

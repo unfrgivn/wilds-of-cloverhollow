@@ -45,18 +45,9 @@ export const TOOL_VARIABLES: Readonly<Record<ToolName, string>> = {
 
 // Closed set of quest keepsake story variables for Clubhouse display QA.
 export const KEEPSAKE_VARIABLES: readonly string[] = [
-  "cavern_chime_rung",
-  "spice_returned",
-  "gem_reward_all",
-  "sanctuary_reward_14",
-  "sue_compass",
-  "jordan_clover",
-  "buster_reward",
-  "milo_loft_visited",
-  "rosie_cottage_visited",
-  "summit_aurora_read",
-  "island_shells_solved",
-  "festival_toast_done",
+  "cavern_chime_rung", "spice_returned", "gem_reward_all", "sanctuary_reward_14",
+  "sue_compass", "jordan_clover", "buster_reward", "milo_loft_visited",
+  "rosie_cottage_visited", "summit_aurora_read", "island_shells_solved", "festival_toast_done",
 ];
 
 export type QaMemberSummary = {
@@ -312,6 +303,20 @@ function toolCommand(
   };
 }
 
+function applyStoryUpdates(
+  context: ConsoleContext,
+  state: State,
+  updates: Readonly<Record<string, boolean | number>>,
+  message: string,
+): ConsoleOutcome {
+  for (const variable of Object.keys(updates)) {
+    if (inkVariable(context.story, state.ink, variable) === undefined)
+      return { kind: "error", message: `${variable} is not a story variable.` };
+  }
+  const ink = setInkVariables(state.ink, updates);
+  return { kind: "applied", state: { ...state, ink }, message };
+}
+
 function keepsakesCommand(
   context: ConsoleContext,
   state: State,
@@ -323,43 +328,22 @@ function keepsakesCommand(
   if (setting !== "on" && setting !== "off")
     return { kind: "error", message: `"${raw}" is not on or off.` };
   const on = setting === "on";
-  const updates: Record<string, boolean> = {};
-  for (const variable of KEEPSAKE_VARIABLES) {
-    if (inkVariable(context.story, state.ink, variable) === undefined)
-      return { kind: "error", message: `${variable} is not a story variable.` };
-    updates[variable] = on;
-  }
-  return {
-    kind: "applied",
-    state: { ...state, ink: setInkVariables(state.ink, updates) },
-    message: `keepsakes = ${on}.`,
-  };
+  const updates = Object.fromEntries(KEEPSAKE_VARIABLES.map((v) => [v, on]));
+  return applyStoryUpdates(context, state, updates, `keepsakes = ${on}.`);
 }
 
-function gardenCommand(
-  context: ConsoleContext,
-  state: State,
-  args: string[],
-): ConsoleOutcome {
+function gardenCommand(context: ConsoleContext, state: State, args: string[]): ConsoleOutcome {
   const [raw] = args;
-  if (raw?.toLowerCase() !== "ripe")
-    return { kind: "error", message: "Usage: garden ripe." };
-  const updates: Record<string, boolean | number> = {
-    fridge_fixed: true,
-    garden_planted: true,
-    garden_sprouted: true,
-    garden_ripe: true,
-    fridge_baskets: 1,
-  };
-  for (const variable of Object.keys(updates)) {
-    if (inkVariable(context.story, state.ink, variable) === undefined)
-      return { kind: "error", message: `${variable} is not a story variable.` };
-  }
-  return {
-    kind: "applied",
-    state: { ...state, ink: setInkVariables(state.ink, updates) },
-    message: "Clubhouse garden is ripe with a Golden Sunberry bloom.",
-  };
+  if (raw?.toLowerCase() !== "ripe") return { kind: "error", message: "Usage: garden ripe." };
+  return applyStoryUpdates(
+    context,
+    state,
+    {
+      fridge_fixed: true, garden_planted: true, garden_sprouted: true,
+      garden_ripe: true, fridge_baskets: 1,
+    },
+    "Clubhouse garden is ripe with a Golden Sunberry bloom.",
+  );
 }
 
 function treatCommand(
@@ -410,30 +394,18 @@ function fishCommand(
   return { kind: "error", message: `"${raw}" is not all or clear.` };
 }
 
-function gemsCommand(
-  context: ConsoleContext,
-  state: State,
-  args: string[],
-): ConsoleOutcome {
+function gemsCommand(context: ConsoleContext, state: State, args: string[]): ConsoleOutcome {
   const [raw] = args;
   if (raw === undefined) return { kind: "error", message: "Usage: gems all|clear." };
   const setting = raw.toLowerCase();
   if (setting !== "all" && setting !== "clear")
     return { kind: "error", message: `"${raw}" is not all or clear.` };
   const collected = setting === "all";
-  const updates: Record<string, boolean> = {};
-  for (const variable of STAR_GEM_VARIABLES) {
-    if (inkVariable(context.story, state.ink, variable) === undefined)
-      return { kind: "error", message: `${variable} is not a story variable.` };
-    updates[variable] = collected;
-  }
-  return {
-    kind: "applied",
-    state: { ...state, ink: setInkVariables(state.ink, updates) },
-    message: collected
-      ? `Collected all ${STAR_GEM_VARIABLES.length} Star Gems.`
-      : "Cleared Star Gems.",
-  };
+  const updates = Object.fromEntries(STAR_GEM_VARIABLES.map((v) => [v, collected]));
+  const message = collected
+    ? `Collected all ${STAR_GEM_VARIABLES.length} Star Gems.`
+    : "Cleared Star Gems.";
+  return applyStoryUpdates(context, state, updates, message);
 }
 
 function weatherCommand(state: State, args: string[]): ConsoleOutcome {

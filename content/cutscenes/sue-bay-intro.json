@@ -76,12 +76,12 @@
             "x": 1230,
             "y": 355
           },
-          "speed": 6.5
+          "speed": 4.2
         },
         {
           "type": "cameraPan",
           "to": "actor:npc:sue",
-          "ticks": 30,
+          "ticks": 50,
           "zoom": 1.04
         }
       ]
@@ -96,12 +96,12 @@
             "x": 1020,
             "y": 495
           },
-          "speed": 6.8
+          "speed": 4.2
         },
         {
           "type": "cameraPan",
           "to": "actor:npc:sue",
-          "ticks": 36,
+          "ticks": 61,
           "zoom": 1.03
         }
       ]
@@ -116,12 +116,12 @@
             "x": 820,
             "y": 550
           },
-          "speed": 7
+          "speed": 4.3
         },
         {
           "type": "cameraPan",
           "to": "actor:npc:sue",
-          "ticks": 30,
+          "ticks": 49,
           "zoom": 1.02
         }
       ]
@@ -136,7 +136,7 @@
             "x": 390,
             "y": 545
           },
-          "speed": 7.2,
+          "speed": 4.3,
           "facing": "left"
         },
         {
@@ -145,7 +145,7 @@
             "x": 340,
             "y": 545
           },
-          "ticks": 60,
+          "ticks": 100,
           "zoom": 1.06
         }
       ]

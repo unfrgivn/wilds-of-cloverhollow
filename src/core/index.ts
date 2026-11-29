@@ -54,6 +54,7 @@ export * from "./weather-effects";
 export * from "./skills";
 export * from "./campaign-acts";
 export * from "./puzzle-ledger";
+export * from "./world-atlas";
 export {
   formatWhereNext,
   resolveStoryHint,

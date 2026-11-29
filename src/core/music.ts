@@ -213,6 +213,22 @@ const areaAmbience: Record<string, AmbienceBed> = {
   arcade: "arcade-hum",
 };
 
+/** Resolves the default overworld music track for any area and optional land fallback. */
+export function trackForArea(
+  areaId: string,
+  landId?: string,
+  options?: { enchantedCalm?: boolean; festival?: boolean },
+): MusicTrack {
+  if (areaId === "harness") return "silent";
+  if (areaId === "enchanted") {
+    return options?.enchantedCalm === true ? "enchanted-calm" : "enchanted";
+  }
+  if (areaId === "sanctuary") return options?.festival === true ? "festival" : "sanctuary";
+  const byArea = areaTracks[areaId];
+  if (byArea !== undefined) return byArea;
+  return (landId !== undefined ? landTracks[landId] : undefined) ?? "home";
+}
+
 function makeSoundtrack(
   track: MusicTrack,
   ambience: AmbienceBed,
@@ -273,24 +289,10 @@ export function soundtrackFor(
   if (state.arcade === null && state.dialogue !== null && state.dialogue.knot.startsWith("h2h_")) {
     return makeSoundtrack("hearts", ambience, true);
   }
-  let track: MusicTrack;
-  if (state.area === "enchanted") {
-    track = world.storyVariable(state.ink, "forest_fizzy") === false
-      ? "enchanted-calm"
-      : "enchanted";
-  } else if (state.area === "sanctuary") {
-    track = world.storyVariable(state.ink, "milo_revealed") === true
-      ? "festival"
-      : "sanctuary";
-  } else {
-    const byArea = areaTracks[state.area];
-    if (byArea !== undefined) {
-      track = byArea;
-    } else {
-      const land = world.areas[state.area]?.land;
-      track = (land !== undefined ? landTracks[land] : undefined) ?? "home";
-    }
-  }
+  const track = trackForArea(state.area, world.areas[state.area]?.land, {
+    enchantedCalm: world.storyVariable(state.ink, "forest_fizzy") === false,
+    festival: world.storyVariable(state.ink, "milo_revealed") === true,
+  });
   const duck = state.dialogue !== null || state.journalOpen || state.arcade !== null;
   return makeSoundtrack(track, ambience, duck);
 }

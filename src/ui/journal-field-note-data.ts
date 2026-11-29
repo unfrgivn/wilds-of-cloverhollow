@@ -11,6 +11,7 @@ import type {
 import type { StoryChronicleSummary } from "../core/story-chronicle";
 import type { PartySkillBookSummary } from "../core/skills";
 import type { TreasuresSummary } from "../core/treasures";
+import type { WorldAtlasSummary } from "../core/world-atlas";
 import type { MinigameRecords } from "../platform/minigame-records";
 
 export type InspectedJournalItem = {
@@ -37,6 +38,7 @@ export type JournalFieldNoteSource = {
   starGems?: readonly StarGemEntry[];
   treasures?: TreasuresSummary;
   castDirectory?: CastDirectorySummary;
+  worldAtlas?: WorldAtlasSummary;
   chronicle?: StoryChronicleSummary;
   skillBook?: PartySkillBookSummary;
   heartToHearts?: HeartToHeartSummary;

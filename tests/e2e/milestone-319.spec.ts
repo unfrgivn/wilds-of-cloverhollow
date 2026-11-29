@@ -12,6 +12,7 @@ const EXPECTED_SHELF_SELECTORS = [
   ".journal-ribbons-btn",
   ".journal-encore-btn",
   ".journal-arcade-btn",
+  ".journal-world-atlas-btn",
   ".journal-album-btn",
   ".journal-postcards-btn",
   ".journal-weather-btn",
@@ -100,7 +101,7 @@ test.describe("Milestone 317: Field Treasures Dedicated Storybook Collections Hu
 
       const card = page.locator(".journal-treasures-card");
       await expect(card.locator(".journal-treasures-title")).toHaveText("FIELD TREASURES");
-      await expect(card.locator(".journal-treasures-hub-count")).toHaveText("11 Albums & Guides");
+      await expect(card.locator(".journal-treasures-hub-count")).toHaveText("12 Albums & Guides");
       await expect(card.locator('.journal-treasures-shelf[role="toolbar"]')).toBeVisible();
 
       const desktopLayout = await page.evaluate((expectedSelectors) => {
@@ -156,7 +157,7 @@ test.describe("Milestone 317: Field Treasures Dedicated Storybook Collections Hu
         headSingleRow: true,
         shelfBelowHead: true,
         shelfClearOfNext: true,
-        visibleCount: 11,
+        visibleCount: 12,
         rowCount: 2,
         orderMatches: true,
         allInside: true,
@@ -254,7 +255,7 @@ test.describe("Milestone 317: Field Treasures Dedicated Storybook Collections Hu
       expect(phoneLayout?.noHorizontalOverflow).toBe(true);
       expect(phoneLayout?.closeMin ?? 0).toBeGreaterThanOrEqual(44);
       expect(phoneLayout?.shelfClearOfClose).toBe(true);
-      expect(phoneLayout?.buttons).toHaveLength(11);
+      expect(phoneLayout?.buttons).toHaveLength(12);
       for (const btn of phoneLayout?.buttons ?? []) {
         expect(btn.height, `${btn.label} height`).toBeGreaterThanOrEqual(44);
         expect(btn.insideX, `${btn.label} inside horizontally`).toBe(true);

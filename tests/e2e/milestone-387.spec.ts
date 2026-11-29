@@ -236,7 +236,7 @@ test.describe("Milestone 386: Field Treasures Valley Completion Passport Mastery
       expect(phoneLayout?.noHorizontalOverflow).toBe(true);
       expect(phoneLayout?.betweenHeadAndShelf).toBe(true);
       expect(phoneLayout?.barInsideX).toBe(true);
-      expect(phoneLayout?.shelfCount).toBe(11);
+      expect(phoneLayout?.shelfCount).toBe(12);
       expect(phoneLayout?.minShelfBtnH ?? 0).toBeGreaterThanOrEqual(44);
       expect(phoneLayout?.allShelfInsideX).toBe(true);
 

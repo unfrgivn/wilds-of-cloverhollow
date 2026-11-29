@@ -104,6 +104,7 @@ describe("Milestone 317: Field Treasures Dedicated Storybook Collections Hub She
       "ribbonsShowcase.treasuresBtn",
       "encoreCase.treasuresBtn",
       "arcade.treasuresBtn",
+      "worldAtlas.treasuresBtn",
       "jukeboxAlbum.treasuresBtn",
       "postcardsAlbum.treasuresBtn",
       "weatherAlmanac.treasuresBtn",

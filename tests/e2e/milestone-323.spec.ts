@@ -210,7 +210,7 @@ test.describe(
 
       const card = page.locator(".journal-treasures-card");
       await expect(card).toBeVisible();
-      await expect(card.locator(".journal-treasures-hub-count")).toHaveText("11 Albums & Guides");
+      await expect(card.locator(".journal-treasures-hub-count")).toHaveText("12 Albums & Guides");
 
       // Real ] focuses Quests (.journal-chronicle-btn).
       await page.keyboard.press("BracketRight");

@@ -85,7 +85,8 @@ const name = (prize: string): string =>
   world.arcade.prizes.find((item) => item.id === prize)?.name ?? prize;
 const won = (prize: string): string => claw.lines.won.replace("{prize}", name(prize));
 
-// Play 1 (2 coins): Try 1 stuck on raccoon (2 left), Try 2 miss at back corner (1 left), Try 3 win pup.
+// Play 1 (2 coins): Try 1 stuck on raccoon (2 left), Try 2 miss at back corner (1 left),
+// Try 3 win pup.
 openMachine();
 attempt(plush("raccoon-plush"), claw.lines.stuck, 2);
 attempt({ x: claw.railRight, z: claw.depthBack }, claw.lines.missed, 1);

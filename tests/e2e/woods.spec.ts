@@ -58,7 +58,8 @@ test('the recorded lantern replay reaches the clubhouse', async ({ page }, testI
   await step(page, script.reduce((total, segment) => total + segment.ticks, 0));
   const state = await page.evaluate(() => window.__cloverhollow?.getState());
   expect(state?.area).toBe('woods');
-  expect(state?.wild.find((critter) => critter.kind === 'owl')?.mood).toBe('calm');
+  expect(state?.stickers).toContain('whispering-owl');
+  expect(state?.critters['moon-owl']).toBe('calm');
   expect(state?.lantern).toBe(true);
   if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === '1' && testInfo.project.name === 'chromium') {
     await page.screenshot({

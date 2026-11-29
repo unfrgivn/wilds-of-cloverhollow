@@ -134,11 +134,12 @@ test("real keys: Cloverhollow Grocery Market & Sweet Scoop Ice Cream Parlor matc
 
     const end = await readState(page);
     expect(end.area).toBe("plaza");
-    expect(end.coins).toBe(312);
-    expect(end.snacks).toBe(6);
+    expect(end.coins).toBe(673);
+    expect(end.snacks).toBe(14);
     expect(end.treats).toEqual({
       "orchard-apple": 1,
       "berry-cone": 1,
+      "maple-brittle": 1,
     });
     expect(await readHash(page)).toBe(await expectedHash);
   },

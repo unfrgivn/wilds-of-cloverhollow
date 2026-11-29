@@ -130,8 +130,8 @@ test("real keys: Post-Finale Sunny Cloverhollow Sanctuary Festival matches Bun h
 
     const end = await readState(page);
     expect(end.area).toBe("sanctuary");
-    expect(end.coins).toBe(486);
-    expect(end.snacks).toBe(13);
+    expect(end.coins).toBe(985);
+    expect(end.snacks).toBe(21);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

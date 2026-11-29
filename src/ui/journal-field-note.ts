@@ -6,8 +6,8 @@ import { createJournalBadgesShowcase } from "./journal-badges";
 import { createBlessingPlaque } from "./journal-blessings";
 import { createJournalCastYearbook } from "./journal-cast";
 import {
-  focusRestoreSelector, inspectableShelfIds, prizeFieldNoteData, resolveFieldNote,
-  stepInspectedItem, type FieldNoteData, type InspectedJournalItem,
+  focusRestoreSelector, inspectableShelfIds, jumpInspectedItem, prizeFieldNoteData,
+  resolveFieldNote, stepInspectedItem, type FieldNoteData, type InspectedJournalItem,
   type JournalFieldNotePrize, type JournalFieldNoteSource,
 } from "./journal-field-note-data";
 import { createJournalChronicle } from "./journal-chronicle";
@@ -29,11 +29,11 @@ import { evaluateMeritRibbonsFromJournal } from "../core/ribbons";
 import type { CozyWeatherMode } from "../core/weather";
 
 export {
-  fieldNoteBlurb, fishFieldNote, focusRestoreSelector, inspectableShelfIds, keepsakeFieldNote,
-  prizeFieldNote, prizeFieldNoteData, resolveFieldNote, stepInspectedItem, stickerFieldNote,
-  treasuresSignature, type FieldNoteData, type InspectedJournalItem, type JournalFieldNoteFish,
-  type JournalFieldNotePrize, type JournalFieldNoteSource, type JournalFieldNoteSticker,
-  type PrizeFieldNoteMeta,
+  fieldNoteBlurb, fishFieldNote, focusRestoreSelector, inspectableShelfIds, jumpInspectedItem,
+  keepsakeFieldNote, prizeFieldNote, prizeFieldNoteData, resolveFieldNote, stepInspectedItem,
+  stickerFieldNote, treasuresSignature, type FieldNoteData, type InspectedJournalItem,
+  type JournalFieldNoteFish, type JournalFieldNotePrize, type JournalFieldNoteSource,
+  type JournalFieldNoteSticker, type PrizeFieldNoteMeta,
 } from "./journal-field-note-data";
 
 export type JournalFieldOverlays = {
@@ -67,9 +67,7 @@ function makeOverlayButton(cls: string, label: string, text: string): HTMLButton
   btn.type = "button"; btn.setAttribute("aria-label", label); btn.textContent = text;
   return btn;
 }
-function makeFieldRow(
-  keyText: string, valueNode: HTMLElement, pills = false,
-): { row: HTMLDivElement; key: HTMLSpanElement } {
+function makeFieldRow(keyText: string, valueNode: HTMLElement, pills = false) {
   const row = element("div", pills ? "journal-field-row is-pills" : "journal-field-row");
   const key = element("span", "journal-field-key");
   key.textContent = keyText; row.append(key, valueNode);
@@ -136,9 +134,9 @@ export function createJournalFieldOverlays(options?: {
   const onVisibilityChange = options?.onVisibilityChange; const onStep = options?.onStep;
 
   const restoreFieldFocus = (
-    closingItem: InspectedJournalItem | null, fallback: HTMLElement | null,
+    item: InspectedJournalItem | null, fallback: HTMLElement | null,
   ): void => {
-    const selector = focusRestoreSelector(closingItem);
+    const selector = focusRestoreSelector(item);
     const root = options?.focusRoot ?? fieldBackdrop.parentElement;
     if (selector !== null && root !== null) {
       const slot = root.querySelector(selector);
@@ -202,14 +200,12 @@ export function createJournalFieldOverlays(options?: {
     ...peerHooks("pins"), onToggleBadge: (id) => options?.onToggleBadge?.(id),
     onBuyBadge: (id) => options?.onBuyBadge?.(id), onFilterChange: options?.onBadgesFilter,
   });
-  const chronicle = createJournalChronicle({
-    ...peerHooks("chronicle"), onTabChange: options?.onJukeboxFilter,
-  });
+  const chronicle = createJournalChronicle({ ...peerHooks("chronicle"),
+    onTabChange: options?.onJukeboxFilter });
   const skillBook = createJournalSkillBook({ ...peerHooks("skills"), onStep: options?.onStep });
   const arcade = createJournalArcadeLedger({ ...peerHooks("arcade"), onStep: options?.onStep });
-  const cast = createJournalCastYearbook({
-    ...peerHooks("cast"), onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter,
-  });
+  const cast = createJournalCastYearbook({ ...peerHooks("cast"),
+    onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter });
   const peerModals = {
     chronicle, skills: skillBook, arcade, cast, weather: weatherAlmanac,
     ribbons: ribbonsShowcase, hearts: heartsAlbum, encore: encoreCase,
@@ -221,9 +217,8 @@ export function createJournalFieldOverlays(options?: {
     encoreCase.treasuresBtn, arcade.treasuresBtn, jukeboxAlbum.treasuresBtn,
     postcardsAlbum.treasuresBtn, weatherAlmanac.treasuresBtn,
   );
-  const gemsLedger = createJournalGemsLedger({
-    onBeforeOpen: () => clearPeers("gems"), onVisibilityChange: () => syncVisibility(),
-  });
+  const gemsLedger = createJournalGemsLedger({ onBeforeOpen: () => clearPeers("gems"),
+    onVisibilityChange: () => syncVisibility() });
   type ChildModal = {
     overlay: HTMLElement; isOpen: () => boolean; close: () => void;
     handleKeydown: (event: KeyboardEvent) => boolean; stepTab?: (delta: -1 | 1) => boolean;
@@ -278,20 +273,18 @@ export function createJournalFieldOverlays(options?: {
     setText(fieldDetailRow.key, data.detailKey); setText(fieldCalms, data.detailValue);
     fieldFeelingsRow.row.hidden = data.feelings === null;
     fieldLovesRow.row.hidden = data.favouriteTreats === null;
-    if (data.feelings !== null) {
+    if (data.feelings !== null)
       fieldFeelings.replaceChildren(...data.feelings.map((feeling) => {
         const pill = element("span", "journal-field-feeling");
         pill.append(icon(feelingMarkup[feeling.id], "journal-field-feeling-icon"), feeling.label);
         return pill;
       }));
-    }
-    if (data.favouriteTreats !== null) {
+    if (data.favouriteTreats !== null)
       fieldLoves.replaceChildren(...data.favouriteTreats.map((treat) => {
         const pill = element("span", "journal-field-love-pill");
         pill.append(icon(heartMarkup, "journal-field-heart"), treat);
         return pill;
       }));
-    }
     setText(fieldBlurb, data.blurb);
     if (data.blessingId !== null) blessingPlaque.update(data.blessingId);
     else blessingPlaque.hide();
@@ -313,6 +306,11 @@ export function createJournalFieldOverlays(options?: {
     const stepped = stepInspectedItem(latestView, inspectedItem, delta);
     if (stepped === null) return false;
     inspectedItem = stepped.next; syncFieldNote(latestView); onStep?.(); return true;
+  };
+  const jumpFieldNote = (edge: "first" | "last"): void => {
+    if (fieldBackdrop.hidden || inspectedItem === null || latestView === null) return;
+    const jumped = jumpInspectedItem(latestView, inspectedItem, edge);
+    if (jumped !== null) { inspectedItem = jumped.next; syncFieldNote(latestView); onStep?.(); }
   };
   const syncRibbons = (view: JournalFieldNoteSource, anchor?: Element): void => {
     const summary = evaluateMeritRibbonsFromJournal(view);
@@ -390,17 +388,14 @@ export function createJournalFieldOverlays(options?: {
     pinsOverlay: badgesShowcase.overlay, pinsBanner: badgesShowcase.banner,
     inspect: (item, view) => {
       if (inspectedItem === null) fieldReturnFocusEl = activeFocusElement();
-      inspectedItem = item;
-      if (view !== null) syncFieldNote(view);
-      focusFieldAndSync();
+      inspectedItem = item; if (view !== null) syncFieldNote(view); focusFieldAndSync();
     },
     openPrize: (prize, view) => {
       if (!prize.owned || prize.image === null) return;
       if (inspectedItem === null) fieldReturnFocusEl = activeFocusElement();
       inspectedItem = { kind: "prize", id: prize.id };
       if (view !== undefined && view !== null) syncFieldNote(view);
-      else applyFieldNote(prizeFieldNoteData(prize), null);
-      focusFieldAndSync();
+      else applyFieldNote(prizeFieldNoteData(prize), null); focusFieldAndSync();
     },
     openTreasures: (view) => { treasures.setCovered(isTreasuresCovered()); treasures.open(view); },
     openGems: (view, returnTarget) => { gemsLedger.open(view?.starGems, returnTarget); },
@@ -441,6 +436,9 @@ export function createJournalFieldOverlays(options?: {
         event.preventDefault(); event.stopPropagation(); closeFieldNote();
       } else if (!fieldBackdrop.hidden && delta !== 0) {
         event.preventDefault(); event.stopPropagation(); stepFieldNote(delta);
+      } else if (!fieldBackdrop.hidden && unmod && (key === "Home" || key === "End")) {
+        event.preventDefault(); event.stopPropagation();
+        jumpFieldNote(key === "Home" ? "first" : "last");
       }
       return true;
     },

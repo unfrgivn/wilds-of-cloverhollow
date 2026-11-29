@@ -86,11 +86,15 @@ export function createJournalHeartsAlbum(options?: {
     options?.onClose?.(); options?.onVisibilityChange?.(false);
     if (isFocusable(target)) target.focus({ preventScroll: true });
   };
+  const applySpotlight = (id: HeartToHeartId, prevNav: string | null = null): true => {
+    spotlightId = id; card.scrollTop = 0; options?.onStep?.(); sync(latestSummary);
+    const sel = prevNav !== null
+      ? `.journal-hearts-spot-nav[data-spot-nav="${prevNav}"]` : ".journal-hearts-spot-back";
+    (spotSlot.querySelector<HTMLElement>(sel) ?? card).focus({ preventScroll: true });
+    return true;
+  };
   const openSpotlight = (entry: HeartToHeartEntry): void => {
-    if (!entry.completed || latestSummary === undefined) return;
-    spotlightId = entry.id; card.scrollTop = 0; options?.onStep?.(); sync(latestSummary);
-    const back = spotSlot.querySelector<HTMLElement>(".journal-hearts-spot-back") ?? card;
-    back.focus({ preventScroll: true });
+    if (entry.completed && latestSummary !== undefined) applySpotlight(entry.id);
   };
   const closeSpotlight = (): void => {
     if (spotlightId === null) return;
@@ -108,11 +112,14 @@ export function createJournalHeartsAlbum(options?: {
     if (next === undefined) return false;
     const prevNav = document.activeElement instanceof HTMLElement
       ? document.activeElement.getAttribute("data-spot-nav") : null;
-    spotlightId = next.id; card.scrollTop = 0; options?.onStep?.(); sync(latestSummary);
-    const sel = prevNav !== null
-      ? `.journal-hearts-spot-nav[data-spot-nav="${prevNav}"]` : ".journal-hearts-spot-back";
-    (spotSlot.querySelector<HTMLElement>(sel) ?? card).focus({ preventScroll: true });
-    return true;
+    return applySpotlight(next.id, prevNav);
+  };
+  const jumpSpotlight = (edge: "first" | "last"): boolean => {
+    const shared = (latestSummary?.entries ?? []).filter((e) => e.completed);
+    if (spotlightId === null || shared.length < 2) return false;
+    const target = edge === "first" ? shared[0] : shared[shared.length - 1];
+    if (target === undefined || target.id === spotlightId) return false;
+    return applySpotlight(target.id);
   };
   const sync = (summary: HeartToHeartSummary | undefined): void => {
     latestSummary = summary;
@@ -162,9 +169,8 @@ export function createJournalHeartsAlbum(options?: {
     grid.replaceChildren(...tiles); grid.hidden = tiles.length === 0;
     emptyNote.hidden = tiles.length > 0;
     if (tiles.length === 0) setText(emptyNote, emptyHeartFilterMessage(activeFilter));
-    const doneFooter = "♥ All 6 Heart-to-Hearts Shared — True Cloverhollow Best Friends!";
-    const openFooter = "Look for floating heart bubbles in the valley to share Heart-to-Hearts!";
-    setText(footer, complete ? doneFooter : openFooter);
+    setText(footer, complete ? "♥ All 6 Heart-to-Hearts Shared — True Cloverhollow Best Friends!"
+      : "Look for floating heart bubbles in the valley to share Heart-to-Hearts!");
   };
   const selectFilter = (next: HeartAlbumFilter, focusPill: boolean): void => {
     const changed = activeFilter !== next; activeFilter = next;
@@ -208,15 +214,17 @@ export function createJournalHeartsAlbum(options?: {
         spotSlot.contains(active)) { stop(); active.click(); return true; }
       const stepD = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : bDelta;
       if (stepD !== null) { stop(); stepSpotlight(stepD); return true; }
+      if (noMod && (key === "Home" || key === "End")) {
+        stop(); jumpSpotlight(key === "Home" ? "first" : "last"); return true;
+      }
       if (key === "PageDown" || key === "PageUp") { stop(); applyModalScrollKey([card], key); }
       return true;
     }
     if (isDismiss || (key === "Backspace" && noMod)) { stop(); close(); return true; }
     if ((key === "Enter" || key === " ") && active instanceof HTMLElement) {
       if (filterBar.contains(active)) { stop(); active.click(); return true; }
-      const entry = latestSummary?.entries.find(
-        (e) => e.id === active.getAttribute("data-heart") && e.completed,
-      );
+      const entry = latestSummary?.entries.find((e) =>
+        e.id === active.getAttribute("data-heart") && e.completed);
       if (entry !== undefined) { stop(); openSpotlight(entry); return true; }
     }
     if (bDelta !== null) {

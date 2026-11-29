@@ -1,32 +1,28 @@
 import { Assets, Container, Sprite, type Spritesheet } from "pixi.js";
+import { slideRiderPose, type Area, type State } from "../core";
 import {
-  slideRiderPose, smoothWave, swingSeatPose,
-  type Area, type PlaygroundPropDef, type State,
-} from "../core";
-import { makeShadowSprite } from "./battle-view";
-import {
-  PLAYGROUND_FIND_TINTS, PLAYGROUND_LEAF_TINTS, playgroundFrameName, playgroundPropScale,
-  playgroundRenderInfo, type PlaygroundRenderInfo,
+  PLAYGROUND_FIND_TINTS, PLAYGROUND_LEAF_TINTS, playgroundRenderInfo, type PlaygroundRenderInfo,
 } from "./playground-math";
+import {
+  mountPlaygroundProp,
+  updateMountedPlaygroundProp,
+  type MountedPlaygroundProp,
+} from "./playground-props";
 import type { VfxTextures } from "./vfx-textures";
 
 export {
   computePlaygroundEntityOverrides, playgroundRenderInfo, resolvePlaygroundVista,
   type PlaygroundActorOverride, type PlaygroundEntityOverrides, type PlaygroundRenderInfo,
 } from "./playground-math";
+export {
+  mountPlaygroundProp, updateMountedPlaygroundProp,
+  type MountedPlaygroundProp, type PlaygroundMountLayers,
+} from "./playground-props";
 
 export const PLAYGROUND_ATLAS_ALIAS = "playground-props-sheet";
 export const PLAYGROUND_ATLAS_URL = "assets/props/playground/playground.json";
 
 const FX_POOL_SIZE = 24;
-
-type MountedProp = {
-  def: PlaygroundPropDef;
-  primary: Sprite;
-  secondary: Sprite | null;
-  shadow: Sprite;
-  glint: Sprite | null;
-};
 
 /**
  * PixiJS 8 renderer for Art Wave D3 Meadow Park Playground & Coastal/Pass World Props:
@@ -40,7 +36,7 @@ export class PlaygroundRenderer {
 
   private readonly ownedSprites: Sprite[] = [];
   private readonly fxPool: Sprite[] = [];
-  private mounted: MountedProp[] = [];
+  private mounted: MountedPlaygroundProp[] = [];
 
   constructor(
     private readonly vfx: VfxTextures,
@@ -84,71 +80,16 @@ export class PlaygroundRenderer {
     const defs = area.playground;
     if (defs === undefined || defs.length === 0) return;
 
+    const mountLayers = {
+      depth: this.layers.depth,
+      shadowLayer: this.layers.shadowLayer,
+      groundLayer: this.groundLayer,
+      fxLayer: this.fxLayer,
+    };
     for (const def of defs) {
-      const shadow = this.track(
-        makeShadowSprite(this.vfx.contactShadow, `shadow:playground:${def.id}`),
+      this.mounted.push(
+        mountPlaygroundProp(def, this.vfx, mountLayers, (sprite) => this.track(sprite)),
       );
-      this.layers.shadowLayer.addChild(shadow);
-
-      const primary = this.track(new Sprite());
-      primary.label = `playground:${def.id}`;
-      let secondary: Sprite | null = null;
-      let glint: Sprite | null = null;
-
-      if (def.kind === "sandbox") {
-        primary.anchor.set(0.5, 0.52);
-        primary.scale.set(0.6);
-        primary.position.set(def.x, def.y);
-        this.groundLayer.addChild(primary);
-        glint = this.track(new Sprite(this.vfx.sparkle));
-        glint.label = `playground:glint:${def.id}`;
-        glint.anchor.set(0.5);
-        glint.tint = 0xfff0a8;
-        glint.blendMode = "add";
-        this.groundLayer.addChild(glint);
-      } else if (def.kind === "swing") {
-        primary.anchor.set(0.5, 0.94);
-        primary.scale.set(0.86);
-        primary.position.set(def.x, def.y);
-        primary.zIndex = def.y;
-        this.layers.depth.addChild(primary);
-        secondary = this.track(new Sprite());
-        secondary.label = `playground:${def.id}:seat`;
-        secondary.anchor.set(0.5, 0.06);
-        secondary.scale.set(0.6);
-        secondary.position.set(def.x, def.y - 148);
-        secondary.zIndex = def.y + 4;
-        this.layers.depth.addChild(secondary);
-      } else if (def.kind === "seesaw") {
-        primary.anchor.set(0.5, 0.94);
-        primary.scale.set(0.46);
-        primary.position.set(def.x, def.y);
-        primary.zIndex = def.y;
-        this.layers.depth.addChild(primary);
-        secondary = this.track(new Sprite());
-        secondary.label = `playground:${def.id}:plank`;
-        secondary.anchor.set(0.5, 0.56);
-        secondary.scale.set(0.82);
-        secondary.position.set(def.x, def.y - 32);
-        secondary.zIndex = def.y + 4;
-        this.layers.depth.addChild(secondary);
-      } else {
-        primary.anchor.set(0.5, 0.94);
-        primary.scale.set(playgroundPropScale(def.kind));
-        primary.position.set(def.x, def.y);
-        primary.zIndex = def.y;
-        this.layers.depth.addChild(primary);
-        if (def.kind === "binoculars" || def.kind === "signpost") {
-          glint = this.track(new Sprite(this.vfx.sparkle));
-          glint.label = `playground:glint:${def.id}`;
-          glint.anchor.set(0.5);
-          glint.tint = 0xffe896;
-          glint.blendMode = "add";
-          this.fxLayer.addChild(glint);
-        }
-      }
-
-      this.mounted.push({ def, primary, secondary, shadow, glint });
     }
   }
 
@@ -168,104 +109,12 @@ export class PlaygroundRenderer {
     }
 
     const sheet = Assets.get<Spritesheet | undefined>(PLAYGROUND_ATLAS_ALIAS);
-    const active = state.playground?.active;
     const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(state.tick * 0.085);
     let hasGround = false;
 
     for (const item of this.mounted) {
-      const { def, primary, secondary, shadow, glint } = item;
-      const texture = sheet?.textures[playgroundFrameName(def.kind)];
-      const ok = texture !== undefined;
-      primary.visible = ok;
-      shadow.visible = ok && def.kind !== "sandbox";
-      if (!ok) {
-        if (secondary !== null) secondary.visible = false;
-        if (glint !== null) glint.visible = false;
-        continue;
-      }
-      primary.texture = texture;
-
-      if (def.kind === "sandbox") {
+      if (updateMountedPlaygroundProp(item, sheet, state, reducedMotion, shadowAlpha, pulse)) {
         hasGround = true;
-        if (glint !== null) {
-          glint.visible = true;
-          glint.position.set(def.x + 22, def.y + 4);
-          glint.scale.set(0.24 + 0.14 * pulse);
-          glint.alpha = 0.42 + 0.38 * pulse;
-        }
-      } else if (def.kind === "swing") {
-        shadow.position.set(def.x, def.y + 2);
-        shadow.width = 152;
-        shadow.height = 34;
-        shadow.alpha = shadowAlpha * 0.85;
-        const seatTex = sheet?.textures["swing-seat"];
-        if (secondary !== null) {
-          secondary.visible = seatTex !== undefined;
-          if (seatTex !== undefined) {
-            secondary.texture = seatTex;
-            const riding = active?.kind === "swing" && active.propId === def.id;
-            const swingTick = riding ? active.tick : state.tick;
-            const amp = riding ? active.amplitude : (reducedMotion ? 0 : 0.11);
-            const pose = swingSeatPose(def, reducedMotion ? 0 : swingTick, amp);
-            secondary.position.set(def.x, def.y - 148);
-            secondary.rotation = reducedMotion ? 0 : -pose.swayNorm * 0.28;
-            const stretchY = 0.6 * (1 - 0.08 * Math.abs(pose.swayNorm));
-            secondary.scale.set(0.6, stretchY);
-          }
-        }
-      } else if (def.kind === "seesaw") {
-        shadow.position.set(def.x, def.y + 2);
-        shadow.width = 148;
-        shadow.height = 28;
-        shadow.alpha = shadowAlpha * 0.9;
-        const plankTex = sheet?.textures["seesaw-plank"];
-        if (secondary !== null) {
-          secondary.visible = plankTex !== undefined;
-          if (plankTex !== undefined) {
-            secondary.texture = plankTex;
-            const riding = active?.kind === "seesaw" && active.propId === def.id;
-            const tilt = riding
-              ? active.tilt
-              : (reducedMotion ? -0.14 : -0.14 + 0.04 * smoothWave(state.tick, 140));
-            secondary.position.set(def.x, def.y - 32);
-            secondary.rotation = tilt * 0.24;
-          }
-        }
-      } else if (def.kind === "slide") {
-        shadow.position.set(def.x + 2, def.y + 2);
-        shadow.width = 126;
-        shadow.height = 32;
-        shadow.alpha = shadowAlpha * 0.85;
-      } else if (def.kind === "pennant") {
-        shadow.position.set(def.x, def.y + 2);
-        shadow.width = 108;
-        shadow.height = 22;
-        shadow.alpha = shadowAlpha * 0.7;
-        const flutter = reducedMotion ? 0 : Math.sin(state.tick * 0.09 + def.x * 0.01);
-        primary.rotation = flutter * 0.025;
-        primary.scale.set(0.64, 0.64 * (1 + flutter * 0.018));
-      } else if (def.kind === "binoculars") {
-        shadow.position.set(def.x, def.y + 2);
-        shadow.width = 58;
-        shadow.height = 22;
-        shadow.alpha = shadowAlpha * 0.88;
-        if (glint !== null) {
-          glint.visible = true;
-          glint.position.set(def.x + 14, def.y - 98);
-          glint.scale.set(0.28 + 0.12 * pulse);
-          glint.alpha = 0.42 + 0.38 * pulse;
-        }
-      } else {
-        shadow.position.set(def.x, def.y + 2);
-        shadow.width = 58;
-        shadow.height = 20;
-        shadow.alpha = shadowAlpha * 0.85;
-        if (glint !== null) {
-          glint.visible = true;
-          glint.position.set(def.x + 2, def.y - 72);
-          glint.scale.set(0.2 + 0.09 * pulse);
-          glint.alpha = 0.3 + 0.28 * pulse;
-        }
       }
     }
 

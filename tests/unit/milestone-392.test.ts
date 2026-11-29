@@ -186,6 +186,9 @@ describe(
         shortcuts.handleKeydown(plainBackspace.event);
         expect(ctx.photoMode).toBe(false);
         expect(plainBackspace.prevented()).toBe(true);
+        expect(plainBackspace.stopped()).toBe(true);
+        expect(swallowed).toEqual(["cancel"]);
+        expect(clearTaps).toBe(1);
 
         // 3. Journal: Control+BracketRight / Meta+BracketLeft do NOT flip pages.
         ctx = makeBaseContext({ state: { ...ctx.state, journalOpen: true } });
@@ -220,8 +223,8 @@ describe(
         expect(peekOpen).toBe(false);
         expect(peekBack.prevented()).toBe(true);
         expect(peekBack.stopped()).toBe(true);
-        expect(swallowed).toEqual(["cancel"]);
-        expect(clearTaps).toBe(1);
+        expect(swallowed).toEqual(["cancel", "cancel"]);
+        expect(clearTaps).toBe(2);
       },
     );
 

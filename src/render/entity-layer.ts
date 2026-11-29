@@ -9,17 +9,20 @@ import { dialogueFacing, dialoguePartner, selectFaeOverworldPose } from "./anima
 import type { Rect } from "./area-view";
 import { makeShadowSprite } from "./battle-view";
 import { interpolatePoint } from "./camera";
-import { companionWeatherIdleReaction } from "./companion-weather-idle";
 import type { RestSpot } from "./companions";
 import { computeCutscenePoseTransform } from "./cutscene-render";
 import {
-  applyShadow, OverworldCritterAmbientLayer, spriteFigures,
+  OverworldCritterAmbientLayer, spriteFigures,
   type AmbientFrameInfo, type CritterFrameInfo, type EntityLayerContainers,
 } from "./entity-critters";
 import {
   EntityNpcLayer, hasCharacterPoseAnimation, resolveCharacterTexture,
   type NpcFrameInfo,
 } from "./entity-npcs";
+import {
+  applyPartyMemberRender, createPartyRenderPools,
+  type PartyMemberRenderParams, type PartyMemberRenderResult, type PartyRenderPools,
+} from "./entity-party-render";
 import { composePose, paperFlipPose, stepPaperFlip, type PaperFlipState } from "./motion";
 import type { NpcLifeController } from "./npc-life";
 import {
@@ -29,6 +32,10 @@ import type { PlaygroundActorOverride, PlaygroundEntityOverrides } from "./playg
 import { computeTitleEntityPose } from "./title-life";
 import type { VfxTextures } from "./vfx-textures";
 
+export {
+  applyPartyMemberRender, createPartyRenderPools,
+  type PartyMemberRenderParams, type PartyMemberRenderResult, type PartyRenderPools,
+};
 export type { AmbientFrameInfo, CritterFrameInfo, EntityLayerContainers, NpcFrameInfo };
 
 export type PartyFrameInfo = { id: string; hidden: number; animation: string; frame: number };
@@ -41,15 +48,15 @@ export type PartyFrameInfo = { id: string; hidden: number; animation: string; fr
 export class OverworldEntityLayer {
   private readonly player = new Sprite();
   private readonly playerShadow: Sprite;
-  private readonly partySprites = new Map<string, Sprite>();
-  private readonly partyShadows = new Map<string, Sprite>();
+  private readonly partySprites: Map<string, Sprite>;
+  private readonly partyShadows: Map<string, Sprite>;
   private playerFlip: PaperFlipState | undefined;
   private readonly partyFlips = new Map<string, PaperFlipState>();
   private currentPaperFlipScaleX = 1;
   private currentAnimation = "idle_down";
   private currentFrame = 0;
   private partyFrames: { id: string; animation: string; frame: number }[] = [];
-  private readonly skyPlayGlints: Sprite[] = [];
+  private readonly skyPlayGlints: Sprite[];
   private skyPlayCount = 0;
   private readonly npcsLayer: EntityNpcLayer;
   private readonly crittersLayer: OverworldCritterAmbientLayer;
@@ -63,94 +70,61 @@ export class OverworldEntityLayer {
     this.crittersLayer = new OverworldCritterAmbientLayer(world, vfx, layers);
     this.playerShadow = makeShadowSprite(this.vfx.contactShadow, "shadow:fae");
     this.layers.shadowLayer.addChild(this.playerShadow);
-
     this.player.label = "fae";
-    for (const id of Object.keys(this.world.party)) {
-      const sprite = new Sprite();
-      sprite.label = id;
-      sprite.visible = false;
-      this.partySprites.set(id, sprite);
-      const shadow = makeShadowSprite(this.vfx.contactShadow, `shadow:${id}`);
-      shadow.visible = false;
-      this.partyShadows.set(id, shadow);
-      this.layers.shadowLayer.addChild(shadow);
-    }
     this.player.scale.set(0.5);
     this.layers.depth.addChild(this.player);
-    for (const sprite of this.partySprites.values()) this.layers.depth.addChild(sprite);
-    for (let i = 0; i < 3; i += 1) {
-      const glint = new Sprite(this.vfx.sparkle);
-      glint.label = `party:sky-play:${i}`; glint.anchor.set(0.5); glint.visible = false;
-      this.skyPlayGlints.push(glint); this.layers.emissiveLayer.addChild(glint);
-    }
+    const partyPools = createPartyRenderPools(world, vfx, layers);
+    this.partySprites = partyPools.sprites;
+    this.partyShadows = partyPools.shadows;
+    this.skyPlayGlints = partyPools.skyPlayGlints;
   }
 
   clearPaperFlips(): void {
-    this.playerFlip = undefined;
-    this.partyFlips.clear();
-    this.currentPaperFlipScaleX = 1;
+    this.playerFlip = undefined; this.partyFlips.clear(); this.currentPaperFlipScaleX = 1;
   }
 
   clearArea(): void {
     this.clearPaperFlips();
     for (const glint of this.skyPlayGlints) glint.visible = false;
-    this.skyPlayCount = 0;
-    this.crittersLayer.clearArea();
-    this.npcsLayer.clear();
+    this.skyPlayCount = 0; this.crittersLayer.clearArea(); this.npcsLayer.clear();
   }
 
-  mountAmbient(area: Area): void {
-    this.crittersLayer.mountAmbient(area);
-  }
-
-  mountNpcs(area: Area): void {
-    this.npcsLayer.mountNpcs(area);
-  }
+  mountAmbient(area: Area): void { this.crittersLayer.mountAmbient(area); }
+  mountNpcs(area: Area): void { this.npcsLayer.mountNpcs(area); }
 
   /** Bounding boxes for every visible figure in the depth layer, in world units. */
   figures(): Rect[] {
     return [
       ...spriteFigures([this.player, ...this.partySprites.values()]),
-      ...this.npcsLayer.figures(),
-      ...this.crittersLayer.figures(),
+      ...this.npcsLayer.figures(), ...this.crittersLayer.figures(),
     ];
   }
 
   private setFaeTexture(
-    state: State,
-    activeRest: { spot: RestSpot; elapsed: number } | null,
-    activePet: { id: string; elapsed: number } | null,
-    activeToolEventId: string | null,
+    state: State, activeRest: { spot: RestSpot; elapsed: number } | null,
+    activePet: { id: string; elapsed: number } | null, activeToolEventId: string | null,
     dialogueTags?: readonly string[],
   ): Direction {
     const sheet = Assets.get<Spritesheet>("fae-sheet");
     const facing = dialogueFacing(this.world, state) ?? activeRest?.spot.facing ?? state.facing;
     const walkName = facing === "right" ? "walk_left" : `walk_${facing}`;
     const walkFrames = sheet.animations[walkName];
-    if (walkFrames === undefined || walkFrames.length === 0) {
+    if (walkFrames === undefined || walkFrames.length === 0)
       throw new Error(`Missing Fae animation ${walkName}`);
-    }
     const selection = selectFaeOverworldPose({
-      world: this.world,
-      state,
-      facing,
-      walkFrameCount: walkFrames.length,
-      walkCycleUnits: this.world.tunables.walkCycleUnits,
-      activeRest: activeRest !== null,
-      activePet: activePet !== null,
-      activeToolEventId,
+      world: this.world, state, facing, walkFrameCount: walkFrames.length,
+      walkCycleUnits: this.world.tunables.walkCycleUnits, activeRest: activeRest !== null,
+      activePet: activePet !== null, activeToolEventId,
       ...(dialogueTags !== undefined ? { dialogueTags } : {}),
     });
     const texture = resolveCharacterTexture("fae", selection.animation, selection.frame);
-    if (texture === undefined) {
+    if (texture === undefined)
       throw new Error(`Missing Fae frame ${selection.animation}:${selection.frame}`);
-    }
     this.player.texture = texture;
     if (texture.defaultAnchor === undefined) throw new Error("Fae anchor missing");
     this.player.anchor.copyFrom(texture.defaultAnchor);
     this.player.scale.set(selection.mirror ? -0.5 : 0.5, 0.5);
-    this.currentAnimation = selection.animation;
-    this.currentFrame = selection.frame;
+    this.currentAnimation = selection.animation; this.currentFrame = selection.frame;
     return facing;
   }
 
@@ -172,16 +146,13 @@ export class OverworldEntityLayer {
         this.player.texture = pgTex;
         if (pgTex.defaultAnchor !== undefined) this.player.anchor.copyFrom(pgTex.defaultAnchor);
         this.player.scale.set(playgroundFae.facing === "right" ? -0.5 : 0.5, 0.5);
-        this.currentAnimation = pgAnim;
-        this.currentFrame = 0;
+        this.currentAnimation = pgAnim; this.currentFrame = 0;
       }
       this.player.position.set(playgroundFae.x, playgroundFae.y - playgroundFae.lift);
-      this.player.rotation = playgroundFae.rotation;
-      this.player.zIndex = playgroundFae.zIndex;
+      this.player.rotation = playgroundFae.rotation; this.player.zIndex = playgroundFae.zIndex;
       const lift = liftShadowScale(-playgroundFae.lift);
       this.playerShadow.position.set(playgroundFae.x, playgroundFae.y);
-      this.playerShadow.width = 46 * lift;
-      this.playerShadow.height = 18 * lift;
+      this.playerShadow.width = 46 * lift; this.playerShadow.height = 18 * lift;
       this.playerShadow.alpha = shadowAlpha * lift;
       return;
     }
@@ -197,25 +168,20 @@ export class OverworldEntityLayer {
       : baseFaePose;
     this.playerFlip = stepPaperFlip(this.playerFlip, facing, state.tick);
     const flipElapsed = this.playerFlip.startTick === null
-      ? -1
-      : state.tick - this.playerFlip.startTick + (paperFlipEnabled ? interpAlpha : 0);
+      ? -1 : state.tick - this.playerFlip.startTick + (paperFlipEnabled ? interpAlpha : 0);
     const flipPose = paperFlipPose(flipElapsed, paperFlipEnabled);
     this.currentPaperFlipScaleX = flipPose.scaleX;
     const composed = composePose(faePose, flipPose);
     const totalPose = titleClock > 0 && livingMotion
-      ? composePose(composed, computeTitleEntityPose("fae", titleClock))
-      : composed;
+      ? composePose(composed, computeTitleEntityPose("fae", titleClock)) : composed;
     this.player.position.set(playerPos.x + totalPose.offsetX, playerPos.y + totalPose.offsetY);
     this.player.scale.set(
-      this.player.scale.x * totalPose.scaleX,
-      this.player.scale.y * totalPose.scaleY,
+      this.player.scale.x * totalPose.scaleX, this.player.scale.y * totalPose.scaleY,
     );
-    this.player.rotation = totalPose.rotation;
-    this.player.zIndex = playerPos.y;
+    this.player.rotation = totalPose.rotation; this.player.zIndex = playerPos.y;
     const faeShadowScale = liftShadowScale(totalPose.offsetY);
     this.playerShadow.position.set(playerPos.x, playerPos.y);
-    this.playerShadow.width = 46 * faeShadowScale;
-    this.playerShadow.height = 18 * faeShadowScale;
+    this.playerShadow.width = 46 * faeShadowScale; this.playerShadow.height = 18 * faeShadowScale;
     this.playerShadow.alpha = shadowAlpha * faeShadowScale;
   }
 
@@ -230,14 +196,10 @@ export class OverworldEntityLayer {
     for (const glint of this.skyPlayGlints) glint.visible = false;
     const inParty = new Set(state.party.map((member) => member.id));
     for (const [id, sprite] of this.partySprites) {
-      const present = inParty.has(id);
-      sprite.visible = present;
-      const shadow = this.partyShadows.get(id);
-      if (shadow !== undefined) shadow.visible = present;
+      const present = inParty.has(id); sprite.visible = present;
+      const shadow = this.partyShadows.get(id); if (shadow !== undefined) shadow.visible = present;
     }
-    for (const id of this.partyFlips.keys()) {
-      if (!inParty.has(id)) this.partyFlips.delete(id);
-    }
+    for (const id of this.partyFlips.keys()) { if (!inParty.has(id)) this.partyFlips.delete(id); }
     const partner = dialoguePartner(this.world, state);
     const partyAttentionById = new Map(partyLife.map((entry) => [entry.id, entry.attention]));
     const csOverrides = cutsceneView(state)?.actorOverrides;
@@ -247,8 +209,7 @@ export class OverworldEntityLayer {
       if (sprite === undefined || content === undefined) return [];
       const prevMember = previousState?.party.find((item) => item.id === member.id);
       const pos = prevMember !== undefined && alpha < 1
-        ? interpolatePoint(prevMember, member, alpha)
-        : member;
+        ? interpolatePoint(prevMember, member, alpha) : member;
       const sheet = Assets.get<Spritesheet>(`${member.id}-sheet`);
       const memberFacing = computePartyFollowerFacing(
         member, content, state, partner, this.world.tunables.follow, activePet,
@@ -256,9 +217,7 @@ export class OverworldEntityLayer {
       const nextFlip = stepPaperFlip(this.partyFlips.get(member.id), memberFacing, state.tick);
       this.partyFlips.set(member.id, nextFlip);
       const flipElapsed = nextFlip.startTick === null
-        ? -1
-        : state.tick - nextFlip.startTick + (paperFlipEnabled ? interpAlpha : 0);
-      const memberFlipPose = paperFlipPose(flipElapsed, paperFlipEnabled);
+        ? -1 : state.tick - nextFlip.startTick + (paperFlipEnabled ? interpAlpha : 0);
       const transform = computePartyFollowerTransform(
         member, content, state, index, pos, partner, shadowAlpha, livingMotion,
         this.world.tunables.follow, activePet,
@@ -269,95 +228,21 @@ export class OverworldEntityLayer {
           return frames.length;
         },
         {
-          activeRest,
-          partyAttention: partyAttentionById.get(member.id) ?? null,
+          activeRest, partyAttention: partyAttentionById.get(member.id) ?? null,
           ...(dialogueTags !== undefined ? { dialogueTags } : {}),
-          paperFlipPose: memberFlipPose,
+          paperFlipPose: paperFlipPose(flipElapsed, paperFlipEnabled),
           worldStory: this.world.story,
           hasAnimation: (animation) => hasCharacterPoseAnimation(member.id, animation),
         },
       );
-      const texture = resolveCharacterTexture(member.id, transform.animation, transform.frame);
-      if (texture === undefined)
-        throw new Error(`Missing ${member.id} frame ${transform.animation}:${transform.frame}`);
-      const csMember = csOverrides?.[`party:${member.id}`];
-      const csPose = csMember?.pose !== undefined
-        ? computeCutscenePoseTransform(csMember.pose, csMember.poseTicks ?? 0, !livingMotion)
-        : null;
-      const pgMember = playgroundParty?.get(member.id);
-      if (pgMember !== undefined) {
-        const pgAnim = `pose_${pgMember.pose}`;
-        const pgTex = hasCharacterPoseAnimation(member.id, pgAnim)
-          ? resolveCharacterTexture(member.id, pgAnim, 0) : texture;
-        const chosen = pgTex ?? texture;
-        sprite.texture = chosen;
-        if (chosen.defaultAnchor !== undefined) sprite.anchor.copyFrom(chosen.defaultAnchor);
-        const s = content.scale ?? 0.5;
-        sprite.position.set(pgMember.x, pgMember.y - pgMember.lift);
-        sprite.scale.set(pgMember.facing === "right" ? -s : s, s);
-        sprite.rotation = pgMember.rotation;
-        sprite.zIndex = pgMember.zIndex;
-        const sh = this.partyShadows.get(member.id);
-        if (sh !== undefined) {
-          const lift = liftShadowScale(-pgMember.lift);
-          applyShadow(sh, {
-            x: pgMember.x, y: pgMember.y, width: transform.shadow.width * lift,
-            height: transform.shadow.height * lift, alpha: transform.shadow.alpha * lift,
-          });
-        }
-        return [{ id: member.id, animation: pgAnim, frame: 0 }];
-      }
-      const isPetting = activePet !== null && activePet.id === member.id;
-      const skyPlay = !isPetting && !activeRest && csPose === null && titleClock === 0 &&
-        state.cutscene === undefined
-        ? companionWeatherIdleReaction(
-            member.id, weather, member.motion.moving, state.tick, !livingMotion,
-          ) : null;
-      if (skyPlay !== null) {
-        const glint = this.skyPlayGlints[activeSkyPlays];
-        if (glint !== undefined) {
-          glint.visible = true; glint.width = 28; glint.height = 28;
-          glint.tint = skyPlay.glintTint; glint.alpha = skyPlay.glintAlpha;
-          glint.position.set(
-            transform.x + skyPlay.pose.offsetX,
-            transform.y - content.box.height + skyPlay.glintOffsetY,
-          );
-        }
-        activeSkyPlays += 1;
-      }
-      const extra = titleClock > 0 && livingMotion
-        ? computeTitleEntityPose(member.id === "maddie" ? "maddie" : "party", titleClock, index)
-        : null;
-      const baseExtra = csPose !== null && extra !== null
-        ? composePose(csPose, extra) : (csPose ?? extra);
-      const skyPose = skyPlay?.pose ?? null;
-      const extraPose = baseExtra !== null && skyPose !== null
-        ? composePose(baseExtra, skyPose) : (baseExtra ?? skyPose);
-      sprite.texture = texture;
-      if (texture.defaultAnchor === undefined) throw new Error(`${member.id} anchor missing`);
-      sprite.anchor.copyFrom(texture.defaultAnchor);
-      if (extraPose !== null) {
-        sprite.position.set(transform.x + extraPose.offsetX, transform.y + extraPose.offsetY);
-        sprite.scale.set(transform.scaleX * extraPose.scaleX, transform.scaleY * extraPose.scaleY);
-        sprite.rotation = transform.rotation + extraPose.rotation;
-      } else {
-        sprite.position.set(transform.x, transform.y);
-        sprite.scale.set(transform.scaleX, transform.scaleY);
-        sprite.rotation = transform.rotation;
-      }
-      sprite.zIndex = transform.zIndex;
-      const shadow = this.partyShadows.get(member.id);
-      if (shadow !== undefined) {
-        if (extraPose !== null) {
-          const lift = liftShadowScale(extraPose.offsetY);
-          applyShadow(shadow, {
-            x: transform.shadow.x, y: transform.shadow.y,
-            width: transform.shadow.width * lift, height: transform.shadow.height * lift,
-            alpha: transform.shadow.alpha * lift,
-          });
-        } else applyShadow(shadow, transform.shadow);
-      }
-      return [{ id: member.id, animation: transform.animation, frame: transform.frame }];
+      const rendered = applyPartyMemberRender({
+        member, content, index, state, sprite, shadow: this.partyShadows.get(member.id),
+        transform, csMember: csOverrides?.[`party:${member.id}`],
+        pgMember: playgroundParty?.get(member.id), livingMotion, activePet, activeRest,
+        titleClock, weather, skyPlayGlint: this.skyPlayGlints[activeSkyPlays],
+      });
+      if (rendered.skyPlayActive) activeSkyPlays += 1;
+      return [rendered.frame];
     });
     this.skyPlayCount = activeSkyPlays;
   }

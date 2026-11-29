@@ -15601,5 +15601,16 @@ Sound follow-ups from Milestone 37:
   `milestone-446`/`living-npcs`/`travel-vignette`/`327`, and 103/103 Chromium
   `immersion` + `ui-gallery` tests.
 
+## Milestone 447: Ending Credits Commemorative Postcard Live Frame+Stamp Accessible Label & Shortcut Tooltip Polish (`src/ui/credits.ts`) + Pure Zero-Cycle `src/render/restoration-status.ts` & `src/render/entity-party-render.ts` Headroom Splits (Track E19EJ) **Status:** ✅ Completed (2026-11-29)
+- **Ending Credits Commemorative Postcard Live Frame+Stamp Accessible Label & Shortcut Tooltip (`src/ui/credits.ts` `323 < 330` lines):**
+  - Updates `postcardFigure.title` to `"Click or press P/S to save · 1–4 / [/] Frame · T Stamp"` so every desktop postcard shortcut is discoverable on hover.
+  - Adds `syncPostcardAriaLabel(frame, stamp)` called from both `syncPostcardFrame` and `subscribePostcardStamp` so `.credits-postcard` keeps `Save commemorative ending postcard (<Frame> frame)` when `stamp === "none"` and announces `Save commemorative ending postcard (<Frame> frame, <Stamp> stamp)` whenever a corner stamp is active.
+- **Pure Zero-Cycle `src/render/restoration-status.ts` Headroom Split (`src/render/restoration-math.ts` `415 -> 309 < 310` lines):**
+  - Extracts 100% Pixi-free, DOM-free `RestorationStatus`, `evaluateAreaRestoration`, and `restorationMaxRadius` (plus private `inkTrue`) into zero-cycle `src/render/restoration-status.ts` (`116 < 125` lines, routed into `render-engine`, zero imports from `./restoration-math`), re-exporting them `===` identically from `src/render/restoration-math.ts`.
+- **Zero-Cycle `src/render/entity-party-render.ts` Headroom Split (`src/render/entity-layer.ts` `415 -> 300 < 315` lines):**
+  - Extracts companion sprite/shadow/glint pool creation (`createPartyRenderPools`) and per-member texture/playground/cutscene/title/sky-play pose & shadow application (`applyPartyMemberRender`) into zero-cycle `src/render/entity-party-render.ts` (`130 < 135` lines, routed into `render-engine`, zero imports from `./entity-layer`), re-exporting them `===` identically from `src/render/entity-layer.ts` while preserving 100% of `OverworldEntityLayer`'s API, labels, container order, and rendering.
+- Evidence: `tests/unit/milestone-447.test.ts` plus Chromium & WebKit e2e (`milestone-447`, `446`, `381`, `382`, `ending`, `plaza`).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-447`, `446`, `445`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `render-engine` `< 500 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `85` CSS files guarded), and Chromium & WebKit e2e (`milestone-447`, `446`, `381`, `382`, `ending`, `plaza`, `0` snapshot diffs).
+
 
 

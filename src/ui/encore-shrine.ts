@@ -326,7 +326,9 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       });
     }
     if (code === "BracketLeft" || code === "BracketRight") {
-      return consume(event, () => { cycleModifier(code === "BracketLeft" ? -1 : 1); });
+      return consume(event, () => {
+        if (!event.repeat) cycleModifier(code === "BracketLeft" ? -1 : 1);
+      });
     }
     const dir = Object.hasOwn(NAV_DIRS, code) ? NAV_DIRS[code] : undefined;
     if (dir !== undefined) return consume(event, () => stepNav(dir[0], dir[1]));

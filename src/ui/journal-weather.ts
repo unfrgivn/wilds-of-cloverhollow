@@ -154,8 +154,12 @@ export function createJournalWeatherAlmanac(options?: {
     const { key, code } = event;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (noMod && (key === "[" || code === "BracketLeft")) { stop(); stepTab(-1); return true; }
-    if (noMod && (key === "]" || code === "BracketRight")) { stop(); stepTab(1); return true; }
+    if (noMod && (key === "[" || code === "BracketLeft")) {
+      stop(); if (!event.repeat) stepTab(-1); return true;
+    }
+    if (noMod && (key === "]" || code === "BracketRight")) {
+      stop(); if (!event.repeat) stepTab(1); return true;
+    }
     const digitIdx = modalDigitIndex(event, COZY_WEATHER_MODES.length);
     const target = digitIdx === -1 ? undefined : COZY_WEATHER_MODES[digitIdx];
     if (target !== undefined) { stop(); if (!event.repeat) selectMode(target); return true; }

@@ -224,8 +224,10 @@ export function createJournalRibbonsShowcase(options?: {
       if (noMod && (event.code === "BracketLeft" || event.code === "BracketRight" ||
         key === "[" || key === "]")) {
         stop();
-        const delta: -1 | 1 = event.code === "BracketLeft" || key === "[" ? -1 : 1;
-        selectFilter(stepRibbonTapestryFilter(activeFilter, delta), true);
+        if (!event.repeat) {
+          const delta: -1 | 1 = event.code === "BracketLeft" || key === "[" ? -1 : 1;
+          selectFilter(stepRibbonTapestryFilter(activeFilter, delta), true);
+        }
         return true;
       }
       const digitIdx = modalDigitIndex(event, RIBBON_TAPESTRY_FILTERS.length);

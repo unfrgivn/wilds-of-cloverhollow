@@ -1,16 +1,12 @@
 import "./journal-cast.css";
 import { element, setAttribute, setText } from "./dom";
 import {
-  buildCastDetail,
-  CAST_EXPRESSION_ORDER,
-  formatVoiceAuditionStatus,
-  HEADER_CAST_MARKUP,
-  makeBtn,
-  makeSvg,
-  setAttrs,
-  textEl,
+  buildCastDetail, CAST_EXPRESSION_ORDER, formatVoiceAuditionStatus, HEADER_CAST_MARKUP,
+  makeBtn, makeSvg, setAttrs, textEl,
 } from "./journal-cast-voice";
-import { applyModalScrollKey, cycleIndex, isModalDismissKey } from "./journal-nav";
+import {
+  applyModalScrollKey, cycleIndex, isModalDismissKey, modalBracketDelta,
+} from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
 import type {
@@ -292,6 +288,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key, code } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     const active = document.activeElement;
+    const bDelta = modalBracketDelta(event);
     if (isModalDismissKey(event)) { stop(); close(); }
     else if (!event.repeat && (key === "Enter" || key === " ") &&
       active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
@@ -307,8 +304,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
       if (!jumpEntry(key === "Home" ? "first" : "last")) {
         applyModalScrollKey([detail, roster], key);
       }
-    } else if (code === "BracketLeft" || key === "[") { stop(); stepTab(-1);
-    } else if (code === "BracketRight" || key === "]") { stop(); stepTab(1);
+    } else if (bDelta !== 0) { stop(); stepTab(bDelta);
     } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
       stop(); applyModalScrollKey([detail, roster], key);
     }

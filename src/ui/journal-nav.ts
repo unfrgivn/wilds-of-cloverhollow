@@ -5,9 +5,9 @@ import {
 
 export {
   applyModalScrollKey, computeJournalScrollDelta, cycleIndex, isElementVisible, isModalActivateKey,
-  isModalDismissKey, modalDigitIndex, modalScrollDelta, optionsTrackStep, pickNotesScrollTarget,
-  stepGridCardIndex, type JournalNavDirection, type JournalNavPage, type ModalDigitKeyEvent,
-  type ModalScrollAction,
+  isModalDismissKey, modalBracketDelta, modalDigitIndex, modalScrollDelta, optionsTrackStep,
+  pickNotesScrollTarget, stepGridCardIndex, type JournalNavDirection, type JournalNavPage,
+  type ModalDigitKeyEvent, type ModalScrollAction,
 } from "./journal-nav-keys";
 
 export type JournalNavHost = {

@@ -7,7 +7,8 @@ import {
   type HeartAlbumFilter, type HeartEmblemState, type HeartMemoryKeepsake,
 } from "./journal-hearts-art";
 import {
-  applyModalScrollKey, cycleIndex, isModalActivateKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, cycleIndex, isModalActivateKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex,
 } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type {
@@ -30,11 +31,6 @@ export type JournalHeartsAlbum = {
 
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-function bracketDelta(event: KeyboardEvent): -1 | 1 | null {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
-  if (event.code === "BracketLeft" || event.key === "[") return -1;
-  return event.code === "BracketRight" || event.key === "]" ? 1 : null;
-}
 
 /** Creates the hand-inked Party Heart-to-Heart Scrapbook Album modal for Fae's Journal. */
 export function createJournalHeartsAlbum(options?: {
@@ -207,7 +203,7 @@ export function createJournalHeartsAlbum(options?: {
     const key = event.key;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     const isDismiss = key === "Escape" || (noMod && ["x", "X", "b", "B"].includes(key));
-    const bDelta = bracketDelta(event);
+    const bDelta = modalBracketDelta(event);
     const active = document.activeElement;
     if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
     if (spotlightId !== null) {
@@ -215,7 +211,7 @@ export function createJournalHeartsAlbum(options?: {
       if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
         spotSlot.contains(active)) { stop(); active.click(); return true; }
       const stepD = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : bDelta;
-      if (stepD !== null) { stop(); stepSpotlight(stepD); return true; }
+      if (stepD !== 0) { stop(); stepSpotlight(stepD); return true; }
       if (noMod && (key === "Home" || key === "End")) {
         stop(); jumpSpotlight(key === "Home" ? "first" : "last"); return true;
       }
@@ -229,7 +225,7 @@ export function createJournalHeartsAlbum(options?: {
         e.id === active.getAttribute("data-heart") && e.completed);
       if (entry !== undefined) { stop(); openSpotlight(entry); return true; }
     }
-    if (bDelta !== null) {
+    if (bDelta !== 0) {
       stop(); selectFilter(stepHeartAlbumFilter(activeFilter, bDelta), true); return true;
     }
     const dFilter = HEART_ALBUM_FILTERS[modalDigitIndex(event, HEART_ALBUM_FILTERS.length)];

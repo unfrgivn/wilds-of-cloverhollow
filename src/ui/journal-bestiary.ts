@@ -8,6 +8,7 @@ import {
   type BestiaryEncoreRecord, type BestiaryMatchupOdds,
 } from "./journal-bestiary-detail";
 import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
+import { modalBracketDelta } from "./journal-nav-keys";
 import {
   createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
 } from "./portrait-medallion";
@@ -335,7 +336,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
           stop(); setFilter(f); filterButtons.get(f)?.focus({ preventScroll: true }); return true;
         }
       }
-      const active = document.activeElement;
+      const active = document.activeElement; const bDelta = modalBracketDelta(event);
       if (key === "Escape" || (noMod && closeKey)) { stop(); close(); }
       else if (!event.repeat && (key === "Enter" || key === " ") &&
         active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
@@ -346,10 +347,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
         if (!jumpEntry(key === "Home" ? "first" : "last")) {
           applyModalScrollKey([detail, roster], key);
         }
-      } else if (event.code === "BracketLeft" || key === "[") {
-        stop(); setFilter(stepBestiaryFilter(activeFilter, -1));
-      } else if (event.code === "BracketRight" || key === "]") {
-        stop(); setFilter(stepBestiaryFilter(activeFilter, 1));
+      } else if (bDelta !== 0) {
+        stop(); setFilter(stepBestiaryFilter(activeFilter, bDelta));
       } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
         stop(); applyModalScrollKey([detail, roster], key);
       }

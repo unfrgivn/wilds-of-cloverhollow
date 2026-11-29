@@ -15258,5 +15258,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Battle/Combo/Tier-3 e2e, and 104/104 Chromium `e7` +
   `battle-scene` + `ui-gallery` tests.
 
+## Milestone 431: 100% Repeat-Safe `[`/`]` (`BracketLeft`/`BracketRight`) Tab/Filter Stepping Across All 14 Journal Modals & Dream Memory Shrine via Shared `modalBracketDelta` (Deleting All 4 Duplicate `bracketDelta` Helpers) + Pure Zero-Cycle `statuses-checks.ts` & `ui-gallery-arcade.ts` Headroom Splits (Track E19EA) **Status:** ✅ Completed (2026-11-29)
+- **100% Repeat-Safe `[`/`]` Tab/Filter Stepping & Zero Duplicate `bracketDelta` Helpers:**
+  - Exports pure `modalBracketDelta(event: ModalDigitKeyEvent): -1 | 0 | 1` from `src/ui/journal-nav-keys.ts` (`187 < 195` lines, re-exported `===` from `src/ui/journal-nav.ts`), returning `-1`/`+1` only for unmodified, non-repeating `BracketLeft`/`[` and `BracketRight`/`]`.
+  - Deletes all 4 copy-pasted local `bracketDelta` functions (`src/ui/journal-arcade.ts`, `src/ui/journal-world-atlas.ts`, `src/ui/journal-hearts.ts`, `src/ui/journal-gems-ledger.ts`) and switches all 7 Group-A modals (plus `src/ui/journal-skill-book.ts`, `src/ui/journal-bestiary.ts`, and `src/ui/journal-cast.ts`) to shared `modalBracketDelta(event)`.
+  - Adds `!event.repeat` guards on `[`/`]` stepping across all 7 Group-B modals (`src/ui/journal-badges.ts`, `src/ui/journal-chronicle.ts`, `src/ui/journal-encore.ts`, `src/ui/journal-jukebox.ts`, `src/ui/journal-postcards.ts`, `src/ui/journal-ribbons.ts`, `src/ui/journal-weather.ts`) and Dream Memory Shrine (`src/ui/encore-shrine.ts`), preserving all existing per-file caps and regression assertions.
+- **Zero-Cycle Headroom Splits:**
+  - `src/core/statuses-checks.ts` (`219 < 230` lines, 100% pure, zero imports from `./statuses`, routed into `core-engine`): extracts `widenCheckSpec`, re-exported reference-identically (`===`) from `src/core/statuses.ts` (`429 -> 211` lines).
+  - `src/dev/ui-gallery-arcade.ts` (`199 < 210` lines, dev-only, zero imports from `./ui-gallery-fixtures`, zero production `dist/` leaks): extracts `buildGalleryBattleHudView`, `buildGalleryCommandMenuView`, `buildGalleryFeelingBubble`, `buildGalleryWindUpBubbles`, and `buildGalleryBattleCheck`, re-exported reference-identically (`===`) from `src/dev/ui-gallery-fixtures.ts` (`430 -> 242` lines).
+- Evidence: `tests/unit/milestone-431.test.ts` and `tests/e2e/milestone-431.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-431`, `430`, `429`, `426`, `423`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `79` CSS files guarded), and Chromium & WebKit e2e (`milestone-431`, `430`, `408`, `400`, `358`, `ui-gallery` `0` snapshot diffs).
+
 
 

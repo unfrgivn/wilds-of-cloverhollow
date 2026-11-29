@@ -6,7 +6,8 @@ import {
 } from "./journal-arcade-helpers";
 import type { JournalFieldNoteSource } from "./journal-field-note-data";
 import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex,
 } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
@@ -51,12 +52,6 @@ function makeButton(className: string, ariaLabel: string, text: string): HTMLBut
 
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-
-function bracketDelta(event: KeyboardEvent): -1 | 1 | null {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
-  if (event.code === "BracketLeft" || event.key === "[") return -1;
-  return event.code === "BracketRight" || event.key === "]" ? 1 : null;
-}
 
 function summarizeFromView(view: JournalFieldNoteSource | null | undefined): MinigameLedgerSummary {
   const prizesOwned = view?.prizesOwned ?? view?.prizes?.filter((p) => p.owned).length ?? 0;
@@ -256,8 +251,8 @@ export function createJournalArcadeLedger(
     if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
     if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
       filterGroup.contains(active)) { stop(); active.click(); return true; }
-    const bDelta = bracketDelta(event);
-    if (bDelta !== null) {
+    const bDelta = modalBracketDelta(event);
+    if (bDelta !== 0) {
       stop(); selectFilter(stepArcadeLedgerFilter(activeFilter, bDelta), true); return true;
     }
     const dFilter = ARCADE_LEDGER_FILTERS[modalDigitIndex(event, ARCADE_LEDGER_FILTERS.length)];

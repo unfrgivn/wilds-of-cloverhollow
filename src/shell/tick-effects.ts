@@ -140,10 +140,13 @@ export function createTickEffects(deps: TickEffectsDeps) {
         navFollower.clear();
         audioSync.playAreaEntryBell(previous.area, state.area, !paused && !a.harnessStepping);
       }
+      const sanctuaryPt = (id: string) =>
+        world.areas[state.area]?.npcs.find((n) => n.id === id)?.point ?? state.player;
       if (previous.dialogue !== null && state.dialogue === null && state.area === previous.area) {
         const critter = findSanctuaryCritterByKnot(world, state, previous.dialogue.knot);
         if (critter !== null) {
           view.triggerSanctuaryHop(critter.id, state.tick);
+          view.triggerHealBurst("sanctuary-pet", sanctuaryPt(critter.id));
           playEffect("sanctuary-hop"); lightHaptic();
         }
       }
@@ -156,10 +159,20 @@ export function createTickEffects(deps: TickEffectsDeps) {
         performOverworldConfirm(world, state, {
           isResting: () => view.isResting(), setResting: (spot, t) => view.setResting(spot, t),
           triggerPet: (id, t) => {
-            view.triggerPet(id, t); if (id === "maddie") maddieWayfinder.summon({ fromPet: true });
+            view.triggerPet(id, t);
+            if (id === "maddie") {
+              maddieWayfinder.summon({ fromPet: true });
+              const pt = state.party.find((m) => m.id === "maddie") ?? state.player;
+              view.triggerHealBurst("maddie-pet", { x: pt.x, y: pt.y });
+            }
           },
-          triggerPebbleSkip: (spot, t) => view.triggerPebbleSkip(spot, t),
-          triggerSanctuaryHop: (id, t) => view.triggerSanctuaryHop(id, t),
+          triggerPebbleSkip: (spot, t) => {
+            view.triggerPebbleSkip(spot, t); view.triggerHealBurst("pebble-skip", spot.launch);
+          },
+          triggerSanctuaryHop: (id, t) => {
+            view.triggerSanctuaryHop(id, t);
+            view.triggerHealBurst("sanctuary-pet", sanctuaryPt(id));
+          },
           playEffect, lightHaptic,
         });
       }

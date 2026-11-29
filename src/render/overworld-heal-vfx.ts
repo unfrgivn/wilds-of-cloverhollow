@@ -1,20 +1,21 @@
 import type { Point } from "../core";
+import {
+  AFFECTION_BURST_TINTS, emitAffectionBurst, isAffectionBurstKind,
+  type OverworldAffectionKind, type OverworldHealParticle, type OverworldHealSpriteKind,
+} from "./overworld-affection-vfx";
 
+export { AFFECTION_BURST_TINTS, type OverworldAffectionKind };
 export type HealBurstKind =
   | "rest-heal" | "camp-recover" | "camp-snack"
-  | "ribbon-earned" | "puzzle-solve" | "gem-found" | "level-up";
-export type HealBurstSpriteKind = "sparkle" | "heart" | "softGlow" | "energyRing";
-export type HealBurstParticle = {
-  sprite: HealBurstSpriteKind; x: number; y: number;
-  scale: number; alpha: number; tint: number; rotation: number;
-};
+  | "ribbon-earned" | "puzzle-solve" | "gem-found" | "level-up" | OverworldAffectionKind;
+export type HealBurstSpriteKind = OverworldHealSpriteKind;
+export type HealBurstParticle = OverworldHealParticle;
 export type HealBurstRenderInfo = {
   active: boolean; kind: HealBurstKind | null; particles: number;
 };
 
 export const OVERWORLD_HEAL_BURST_TICKS = 48;
 export const OVERWORLD_HEAL_BURST_POOL_SIZE = 32;
-
 const MAX_HEAL_ANCHORS = 4; const BODY_CENTER_OFFSET_Y = 36;
 const FADE_OUT_START = 34; const REDUCED_FADE_TICKS = 10;
 const PUZZLE_SPIRAL_COUNT = 6; const LEVEL_UP_SPIRAL_COUNT = 4;
@@ -27,6 +28,7 @@ export const HEAL_BURST_TINTS: Readonly<Record<HealBurstKind, readonly number[]>
   "puzzle-solve": [0x9fd8ff, 0xd4b6fa, 0xffe97a, 0x9be8be],
   "gem-found": [0xffe97a, 0xfff5c4, 0x8be2f7, 0xffb8cf],
   "level-up": [0xffe878, 0xffc668, 0xffa8c8, 0x9be8be, 0x9fd8ff],
+  ...AFFECTION_BURST_TINTS,
 };
 
 type RisingLane = {
@@ -60,22 +62,18 @@ const RIBBON_COMP_HEARTS = [lane(28, -64, 32, 4, 0.64, 1)] as const;
 const LEVEL_UP_HEARTS = [lane(-50, -56, 36, -4, 0.78, 2), lane(50, -52, 34, 4, 0.74, 1)] as const;
 const LEVEL_UP_COMP_H = [lane(28, -58, 32, 4, 0.7, 2)] as const;
 const GEM_SPARKLES: readonly RisingLane[] = [
-  lane(-52, -6, 38, -5, 0.72, 0), lane(52, -10, 42, 5, 0.7, 2),
-  lane(-36, -64, 36, -4, 0.66, 1), lane(36, -68, 40, 4, 0.66, 0),
-  lane(-12, -82, 34, 4, 0.6, 2), lane(14, -80, 36, -4, 0.58, 1),
+  lane(-52, -6, 38, -5, 0.72, 0), lane(52, -10, 42, 5, 0.7, 2), lane(-36, -64, 36, -4, 0.66, 1),
+  lane(36, -68, 40, 4, 0.66, 0), lane(-12, -82, 34, 4, 0.6, 2), lane(14, -80, 36, -4, 0.58, 1),
 ];
 const GEM_HEARTS = [lane(-44, -46, 36, -4, 0.68, 3), lane(44, -44, 34, 4, 0.64, 3)] as const;
-
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
-
 function envelopeAlpha(elapsed: number, reducedMotion: boolean): number {
   const remaining = OVERWORLD_HEAL_BURST_TICKS - elapsed;
   if (reducedMotion)
     return remaining >= REDUCED_FADE_TICKS ? 1 : clamp01(remaining / REDUCED_FADE_TICKS);
-  const fadeIn = clamp01((elapsed + 1) / 5);
   const fadeOut = elapsed < FADE_OUT_START
     ? 1 : clamp01(remaining / (OVERWORLD_HEAL_BURST_TICKS - FADE_OUT_START));
-  return fadeIn * fadeOut;
+  return clamp01((elapsed + 1) / 5) * fadeOut;
 }
 
 function pushRising(
@@ -178,8 +176,7 @@ function pushLevelUp(
   const ringP = clamp01(elapsed / 38); const ease = 1 - (1 - ringP) * (1 - ringP);
   const gold = tints[0] ?? 0xffe878; const warmGold = tints[1] ?? 0xffc668;
   for (let a = 0; a < count; a += 1) {
-    const anchor = anchors[a];
-    if (anchor === undefined) continue;
+    const anchor = anchors[a]; if (anchor === undefined) continue;
     if (a > 0) {
       pushAuraAndRing(out, anchor, gold, warmGold, elapsed, env, reducedMotion);
       pushRising(out, "sparkle", anchor, RIBBON_COMP_SPARKLES, tints, elapsed, env,
@@ -191,9 +188,8 @@ function pushLevelUp(
     pushAuraAndRing(out, anchor, gold, gold, elapsed, env, reducedMotion);
     out.push({
       sprite: "energyRing", x: anchor.x, y: reducedMotion ? cy + 4 : cy + 12 - ease * 14,
-      scale: reducedMotion ? 0.64 : 0.42 + ease * 0.44,
+      scale: reducedMotion ? 0.64 : 0.42 + ease * 0.44, tint: warmGold, rotation: 0,
       alpha: (reducedMotion ? 0.56 : 0.78 * (1 - ringP * 0.44)) * env,
-      tint: warmGold, rotation: 0,
     });
     for (let i = 0; i < LEVEL_UP_SPIRAL_COUNT; i += 1) {
       const base = (i / LEVEL_UP_SPIRAL_COUNT) * Math.PI * 2 + Math.PI * 0.25;
@@ -211,42 +207,42 @@ function pushLevelUp(
     pushRising(out, "heart", anchor, LEVEL_UP_HEARTS, tints, elapsed, env, reducedMotion, 0);
   }
 }
-
-/** Pure overworld healing & celebration burst evaluator (`rest-heal`, `camp-*`, `ribbon-earned`,
- *  `puzzle-solve`, `gem-found`, `level-up`) with static `rotation: 0` Reduced Motion parity. */
+/** Pure overworld healing, celebration & affection burst evaluator with Reduced Motion parity. */
 export function computeOverworldHealBurst(
   anchors: readonly Point[], elapsedTicks: number, kind: HealBurstKind, reducedMotion = false,
 ): HealBurstParticle[] {
-  if (!Number.isFinite(elapsedTicks) || elapsedTicks < 0 ||
-      elapsedTicks >= OVERWORLD_HEAL_BURST_TICKS || anchors.length === 0) return [];
-  const env = envelopeAlpha(elapsedTicks, reducedMotion);
-  const tints = HEAL_BURST_TINTS[kind];
+  if (!Number.isFinite(elapsedTicks) || elapsedTicks < 0 || anchors.length === 0) return [];
   const out: HealBurstParticle[] = [];
+  if (isAffectionBurstKind(kind)) {
+    const first = anchors[0];
+    if (first !== undefined) emitAffectionBurst(out, first, elapsedTicks, kind, reducedMotion);
+    return out;
+  }
+  if (elapsedTicks >= OVERWORLD_HEAL_BURST_TICKS) return [];
+  const env = envelopeAlpha(elapsedTicks, reducedMotion); const tints = HEAL_BURST_TINTS[kind];
   if (kind === "level-up") {
     pushLevelUp(out, anchors, tints, elapsedTicks, env, reducedMotion); return out;
   }
   if (kind === "rest-heal" || kind === "ribbon-earned") {
     const count = Math.min(MAX_HEAL_ANCHORS, anchors.length);
     for (let a = 0; a < count; a += 1) {
-      const anchor = anchors[a];
-      if (anchor === undefined) continue;
+      const anchor = anchors[a]; if (anchor === undefined) continue;
       const isRest = kind === "rest-heal";
       const glow = isRest ? (tints[1] ?? 0xffe97a) : (tints[0] ?? 0xffe478);
       const ring = isRest ? (a % 2 === 0 ? (tints[0] ?? 0x9be8be) : glow) : glow;
       pushAuraAndRing(out, anchor, glow, ring, elapsedTicks, env, reducedMotion);
-      const sparkles = isRest
-        ? REST_SPARKLES : (a === 0 ? RIBBON_FAE_SPARKLES : RIBBON_COMP_SPARKLES);
+      const sparkles = isRest ? REST_SPARKLES
+        : (a === 0 ? RIBBON_FAE_SPARKLES : RIBBON_COMP_SPARKLES);
       const hearts = isRest ? REST_HEARTS : (a === 0 ? RIBBON_FAE_HEARTS : RIBBON_COMP_HEARTS);
       pushRising(out, "sparkle", anchor, sparkles, tints, elapsedTicks, env, reducedMotion, a);
       pushRising(out, "heart", anchor, hearts, tints, elapsedTicks, env, reducedMotion, a);
     }
     return out;
   }
-  const fae = anchors[0];
-  if (fae === undefined) return [];
+  const fae = anchors[0]; if (fae === undefined) return [];
   if (kind === "camp-recover") {
-    pushAuraAndRing(out, fae, tints[0] ?? 0x8be2a8, tints[2] ?? 0xc8f7dc,
-      elapsedTicks, env, reducedMotion);
+    pushAuraAndRing(out, fae, tints[0] ?? 0x8be2a8, tints[2] ?? 0xc8f7dc, elapsedTicks, env,
+      reducedMotion);
     pushRising(out, "sparkle", fae, RECOVER_SPARKLES, tints, elapsedTicks, env, reducedMotion, 0);
   } else if (kind === "camp-snack") {
     pushAuraAndRing(out, fae, tints[0] ?? 0xffd97d, null, elapsedTicks, env, reducedMotion);
@@ -255,8 +251,8 @@ export function computeOverworldHealBurst(
   } else if (kind === "puzzle-solve") {
     pushPuzzleSolve(out, fae, tints, elapsedTicks, env, reducedMotion);
   } else {
-    pushAuraAndRing(out, fae, tints[1] ?? 0xfff5c4, tints[0] ?? 0xffe97a,
-      elapsedTicks, env, reducedMotion);
+    pushAuraAndRing(out, fae, tints[1] ?? 0xfff5c4, tints[0] ?? 0xffe97a, elapsedTicks, env,
+      reducedMotion);
     pushRising(out, "sparkle", fae, GEM_SPARKLES, tints, elapsedTicks, env, reducedMotion, 0);
     pushRising(out, "heart", fae, GEM_HEARTS, tints, elapsedTicks, env, reducedMotion, 0);
   }

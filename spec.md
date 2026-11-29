@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 412 + Phase D + PR #80 Complete: 100% Post-PR #80 4-Act Mandatory Dungeon Story E2E Restoration (15 Specs) & vision-Audited Chromium+WebKit Baseline Sync (37 Specs), Overworld Level-Up Golden Watercolor Burst VFX & Ranger Fern's Valley Sky Almanac Live Party Play Forecast Row + Desktop 1-6 Keycaps, Cast Yearbook & Strategy Bestiary Home/End Jump + battle-theater-snack Split, 4-Act Mandatory Expansion Dungeon Main-Story Gates, Valley Chronicle Puzzle Filter Vertical Flow & F/Shift+F Cycling, Cast Yearbook Live Voice Audition, 100% Global <=450-Line src/ Gate, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 413 + Phase D + PR #80 Complete: Living-World Affection & Interaction Watercolor VFX ("maddie-pet", "sanctuary-pet", "pebble-skip") & Valley Chronicle 4-Act Story Grand Campaign Progress Ribbon, 100% Post-PR #80 E2E Restoration & Baseline Sync, Overworld Level-Up Burst VFX & Valley Sky Almanac Party Play Forecast, Cast Yearbook & Strategy Bestiary Home/End Jump, Cast Yearbook Live Voice Audition, 100% Global <=450-Line src/ Gate, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2190,7 +2190,20 @@ ios/            Capacitor iOS project (from Milestone 4).
   `"level-up"` event (running after `ribbonSync.observe` so battle-exit
   level-ups are never overwritten by simultaneous first-calm ribbons, while
   preserving area-change and battle-transition guards for Star Gems and
-  spatial puzzles)),
+  spatial puzzles), and in Milestone 412 extended via pure zero-Pixi/zero-DOM
+  `src/render/overworld-affection-vfx.ts` (`emitAffectionBurst`, 38-tick
+  duration with smooth 10-tick fade-out & strict `rotation: 0` static-coordinate
+  Reduced Motion parity, re-exported cleanly through
+  `src/render/overworld-heal-vfx.ts`) with optional custom `anchorOverride` on
+  `GameView.triggerHealBurst` / `OverworldEffectsController.triggerHealBurst`
+  to celebrate live living-world interactions in `src/shell/tick-effects.ts`
+  (`"maddie-pet"` 7 sprites: warm apricot `softGlow` + 3 ear-framing floating
+  pastel-rose/gold `heart`s + 3 warm `sparkle`s anchored on Maddie;
+  `"sanctuary-pet"` 9 sprites: soft pastel `softGlow` + expanding friendship
+  `energyRing` + 3 rising `heart`s + 4 rainbow `sparkle`s anchored on any of
+  the 22 Wildlife Sanctuary critters; and `"pebble-skip"` 6 sprites: expanding
+  aqua `energyRing` ripple + 5 arc-splashing `sparkle` droplets anchored at
+  `spot.launch`)),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
@@ -8457,7 +8470,8 @@ trunks keep its two exits.
   `"Milo"` mentions) via `evaluateStoryChronicleWithHint`.
   Rendered by the hand-inked storybook **Valley Chronicle** modal
   (`src/ui/journal-chronicle.{ts,css}`, `src/ui/journal-chronicle-story.ts`,
-  `src/ui/journal-chronicle-acts.{ts,css}`, `src/ui/journal-chronicle-puzzles.{ts,css}`,
+  `src/ui/journal-chronicle-acts.{ts,css}`, `src/ui/journal-chronicle-ribbon.{ts,css}`,
+  `src/ui/journal-chronicle-puzzles.{ts,css}`,
   composed into `src/ui/journal-field-note.ts`
   and `src/shell/view-models.ts`), launched from `.journal-chronicle-btn`
   (`"📖 Quests"` / `"📖 Quests · N/8"`, `:root[data-touch="on"] min-height: 44px`)
@@ -8476,7 +8490,15 @@ trunks keep its two exits.
   the 5 Mystery Clues (celebrating `"★ Mystery Solved: Milo!"` only once
   `milo_revealed === true`), a 3-column (2-column on phone) scrollable Story
   Scenes grid, a **2×2 Storybook 4-Act Story** grid (`role="list"`,
-  `aria-label="Four-act story campaign"`, Milestone 337: four `.journal-act-card`
+  `aria-label="Four-act story campaign"`, Milestone 337; Milestone 412 crowns
+  the grid with a full-width `grid-column: 1 / -1` `.journal-acts-ribbon`
+  **Grand Campaign Progress Ribbon** via `buildCampaignProgressRibbon` &
+  `formatCampaignProgressLabel` in `src/ui/journal-chronicle-ribbon.{ts,css}`
+  re-exported cleanly from `src/ui/journal-chronicle-acts.ts`, displaying
+  `CAMPAIGN PROGRESS`, an `aria-live="polite"` `aria-atomic="true"` pill
+  (`N/16 Beats · P%` or golden `★ ALL 4 ACTS COMPLETE!`), an emerald-to-gold
+  `role="progressbar"` bar, and 4 compact Act 1–4 status pips `.is-done` /
+  `.is-active` / `.is-upcoming` above the four `.journal-act-card`
   `role="listitem"` cards with `ACT 1..4` pills, region accent stripes, overlapping
   `22 px` / `18 px`-phone party watercolor medallion stacks via
   `createPortraitMedallionStack`, status pills `✓ Complete` / `In Progress` /

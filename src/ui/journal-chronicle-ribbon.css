@@ -1,0 +1,165 @@
+.journal-chronicle-grid[data-view="campaign"] {
+  gap: 4px;
+  padding: 2px 3px 2px 2px;
+}
+
+.journal-chronicle-grid[data-view="campaign"] .journal-act-card {
+  gap: 1.5px;
+  padding: 2.5px 7px;
+}
+
+.journal-chronicle-grid[data-view="campaign"] .journal-act-beats {
+  gap: 1px;
+}
+
+.journal-chronicle-grid[data-view="campaign"] .journal-act-beat {
+  padding: 0 5px;
+  font-size: 8.2px;
+  line-height: 1.1;
+}
+
+.journal-acts-ribbon {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 2.5px 8px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fffef8 0%, #eaf4e2 100%);
+  box-shadow: inset 0 0 0 1px #fffaf0, 0 1.5px 0 #47321f22;
+  color: var(--sticker-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.journal-acts-ribbon.is-complete {
+  background: linear-gradient(180deg, #fff9d6 0%, #f6db7d 100%);
+  box-shadow: inset 0 0 0 1px #fff7cc, 0 1.5px 0 #47321f2c;
+}
+
+.journal-acts-ribbon:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.journal-acts-ribbon-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.journal-acts-ribbon-label {
+  color: var(--sticker-ink);
+  font-size: 8.6px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.journal-acts-ribbon-pill {
+  padding: 1px 6px;
+  border: 1.2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffdf6;
+  color: var(--sticker-ink);
+  font-size: 8.4px;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-acts-ribbon.is-complete .journal-acts-ribbon-pill {
+  background: #ffe891;
+}
+
+.journal-acts-ribbon-track {
+  position: relative;
+  flex: 1 1 100px;
+  min-width: 48px;
+  height: 7.5px;
+  overflow: hidden;
+  border: 1.3px solid #47321f85;
+  border-radius: 999px;
+  background: #efe4cc;
+}
+
+.journal-acts-ribbon-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6cb566 0%, #a5cf6a 55%, #f0c243 100%);
+  transition: width 180ms ease-out;
+}
+
+.journal-acts-ribbon.is-complete .journal-acts-ribbon-fill {
+  background: linear-gradient(90deg, #f0be3d 0%, #f9df72 100%);
+}
+
+.journal-acts-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.journal-acts-pip {
+  padding: 1px 5.5px;
+  border: 1.2px solid var(--sticker-ink);
+  border-radius: 999px;
+  font-size: 7.9px;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition: transform 110ms ease-out;
+}
+
+.journal-acts-pip.is-done { background: #f8df87; color: var(--sticker-ink); }
+
+.journal-acts-pip.is-active {
+  background: linear-gradient(180deg, #e7f6db 0%, #f7e9a8 100%);
+  color: var(--sticker-ink);
+  animation: acts-pip-pulse 2.2s ease-in-out infinite;
+}
+
+.journal-acts-pip.is-upcoming {
+  border-style: dashed;
+  border-color: #47321f72;
+  background: #f4ecda;
+  color: #5a4028;
+}
+
+@keyframes acts-pip-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 #6b9e5655; }
+  50% { box-shadow: 0 0 0 2.5px #6b9e5633; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-acts-ribbon:hover .journal-acts-pip.is-done { transform: translateY(-0.5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-acts-ribbon-fill, .journal-acts-pip { transition: none; }
+  .journal-acts-pip.is-active { animation: none; }
+  .journal-acts-ribbon:hover .journal-acts-pip.is-done { transform: none; }
+}
+
+:root[data-reduced-motion="on"] .journal-acts-ribbon-fill,
+:root[data-reduced-motion="on"] .journal-acts-pip { transition: none; }
+:root[data-reduced-motion="on"] .journal-acts-pip.is-active { animation: none; }
+:root[data-reduced-motion="on"] .journal-acts-ribbon:hover .journal-acts-pip.is-done {
+  transform: none;
+}
+
+@media (max-height: 500px) {
+  .journal-acts-ribbon { gap: 5px; padding: 3px 7px; border-radius: 9px; }
+  .journal-acts-ribbon-label { font-size: 7.6px; }
+  .journal-acts-ribbon-pill { padding: 0.5px 5px; font-size: 7.5px; }
+  .journal-acts-ribbon-track { height: 6px; min-width: 36px; }
+  .journal-acts-pips { gap: 2px; }
+  .journal-acts-pip { padding: 0.5px 4px; font-size: 7.2px; }
+}

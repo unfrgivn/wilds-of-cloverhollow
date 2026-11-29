@@ -4,9 +4,12 @@ import {
   ATLAS_FILTER_SPECS, SVG_NAMESPACE, createMapStoryBeacon, resolveAtlasPins,
   resolveMapStoryObjectiveLand, type JournalMapLand, type JournalMapView,
 } from "./journal-map-helpers";
-import { isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import { cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import { createFullscreenHud, type FullscreenSelection } from "./map-fullscreen-hud";
-import { bindMapFullscreenGestures } from "./map-fullscreen-input";
+import {
+  bindMapFullscreenGestures, mapPanDirectionForKey, mapPanVectorForDirection,
+  mapZoomDeltaForKey, type MapPanDirection,
+} from "./map-fullscreen-input";
 import {
   renderFullscreenBadges, renderFullscreenLandmarks, renderFullscreenLands,
   renderFullscreenRoutes,
@@ -32,6 +35,10 @@ export type FullscreenMapOverlay = {
   isOpen: () => boolean;
   sync: (view: JournalMapView | null) => void;
   handleKeydown: (event: KeyboardEvent) => boolean;
+  panDirection: (dir: MapPanDirection) => boolean;
+  zoomStep: (delta: -1 | 1) => boolean;
+  stepFilter: (delta: -1 | 1) => boolean;
+  centerOnGoal: () => boolean;
 };
 
 const LANDMARKS_AUTO_ZOOM = 1.15;
@@ -334,60 +341,60 @@ export function createFullscreenMapOverlay(
     window.addEventListener("resize", () => { if (!overlay.hidden) applyViewport(vp, false); });
   }
 
+  const panDirection = (dir: MapPanDirection): boolean => {
+    if (overlay.hidden) return false;
+    const { w, h } = viewSize();
+    const { dx, dy } = mapPanVectorForDirection(dir, MAP_KEY_PAN_STEP);
+    applyViewport(panMapViewport(vp, dx, dy, w, h), true);
+    return true;
+  };
+  const zoomStep = (delta: -1 | 1): boolean => {
+    if (overlay.hidden) return false;
+    zoomCenter(delta * MAP_ZOOM_STEP); return true;
+  };
+  const stepFilter = (delta: -1 | 1): boolean => {
+    if (overlay.hidden) return false;
+    const idx = ATLAS_FILTER_SPECS.findIndex((spec) => spec.id === activeFilter);
+    const n = ATLAS_FILTER_SPECS.length;
+    const next = ATLAS_FILTER_SPECS[cycleIndex(idx < 0 ? 0 : idx, n, delta)];
+    if (next !== undefined) setFilter(next.id);
+    return true;
+  };
+
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (overlay.hidden) return false;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const { w, h } = viewSize();
+    const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
 
     if (isModalDismissKey(event) || (noMod && !event.repeat && event.code === "KeyF")) {
-      event.preventDefault(); event.stopPropagation(); close(); return true;
+      close(); return stop();
     }
     if (!noMod) return false;
 
-    const code = event.code;
-    const key = event.key;
-    const pan = (dx: number, dy: number): boolean => {
-      event.preventDefault(); event.stopPropagation();
-      applyViewport(panMapViewport(vp, dx, dy, w, h), true);
-      return true;
-    };
-    if (code === "ArrowLeft" || code === "KeyA") return pan(MAP_KEY_PAN_STEP, 0);
-    if (code === "ArrowRight" || code === "KeyD") return pan(-MAP_KEY_PAN_STEP, 0);
-    if (code === "ArrowUp" || code === "KeyW") return pan(0, MAP_KEY_PAN_STEP);
-    if (code === "ArrowDown" || code === "KeyS") return pan(0, -MAP_KEY_PAN_STEP);
-    if (code === "Equal" || code === "NumpadAdd" || key === "+" || key === "=") {
-      event.preventDefault(); event.stopPropagation(); zoomCenter(MAP_ZOOM_STEP); return true;
-    }
-    if (code === "Minus" || code === "NumpadSubtract" || key === "-" || key === "_") {
-      event.preventDefault(); event.stopPropagation(); zoomCenter(-MAP_ZOOM_STEP); return true;
-    }
-    if (code === "Digit0" || code === "Numpad0" || key === "0") {
-      event.preventDefault(); event.stopPropagation(); fitAll(); return true;
-    }
-    if (!event.repeat && (code === "KeyC" || code === "Home")) {
-      event.preventDefault(); event.stopPropagation(); centerOnFae(); return true;
-    }
-    if (!event.repeat && code === "KeyH") {
-      event.preventDefault(); event.stopPropagation(); centerOnGoal(); return true;
-    }
-    if (!event.repeat && code === "KeyL") {
-      event.preventDefault(); event.stopPropagation(); toggleLandmarks(); return true;
+    const { code, key } = event;
+    const panDir = mapPanDirectionForKey(code);
+    if (panDir !== null) { panDirection(panDir); return stop(); }
+    const zoomDir = mapZoomDeltaForKey(code, key);
+    if (zoomDir !== 0) { zoomStep(zoomDir); return stop(); }
+    if (code === "Digit0" || code === "Numpad0" || key === "0") { fitAll(); return stop(); }
+    if (!event.repeat && (code === "KeyC" || code === "Home")) { centerOnFae(); return stop(); }
+    if (!event.repeat && (code === "KeyH" || code === "End")) { centerOnGoal(); return stop(); }
+    if (!event.repeat && code === "KeyL") { toggleLandmarks(); return stop(); }
+    if (!event.repeat && (code === "BracketLeft" || code === "BracketRight")) {
+      stepFilter(code === "BracketRight" ? 1 : -1); return stop();
     }
     const digitIdx = modalDigitIndex(event, ATLAS_FILTER_SPECS.length);
     if (!event.repeat && digitIdx !== -1) {
       const spec = ATLAS_FILTER_SPECS[digitIdx];
-      if (spec !== undefined) {
-        event.preventDefault(); event.stopPropagation(); setFilter(spec.id); return true;
-      }
+      if (spec !== undefined) { setFilter(spec.id); return stop(); }
     }
     return false;
   };
 
   return {
-    root: overlay,
-    isOpen: () => !overlay.hidden,
-    close,
-    handleKeydown,
+    root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown,
+    panDirection, zoomStep, stepFilter,
+    centerOnGoal: () => { if (overlay.hidden) return false; centerOnGoal(); return true; },
     sync: (view) => {
       if (view === null) return;
       latestView = view;
@@ -398,13 +405,11 @@ export function createFullscreenMapOverlay(
       returnFocus = trigger ?? (
         document.activeElement instanceof HTMLElement ? document.activeElement : null
       );
-      landmarksOverride = null;
-      selection = null;
+      landmarksOverride = null; selection = null;
       hud.setCollapsed(false);
       overlay.hidden = false;
       document.documentElement.dataset.mapFullscreen = "open";
-      renderWorld(view);
-      fitAll();
+      renderWorld(view); fitAll();
       overlay.focus({ preventScroll: true });
       options?.onVisibilityChange?.(true);
     },

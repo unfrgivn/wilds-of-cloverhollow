@@ -159,6 +159,9 @@ export function createGamepadShortcutsPoller(options: GamepadShortcutsOptions): 
       journal.stepPage(bumperStep); invalidate();
     }
     const scrollDelta = journalActive ? computeJournalScrollDelta(gamepad.rightStickY()) : 0;
+    if (wayfinderEdge && journalActive && journal.focusStoryObjectiveLand?.() === true) {
+      gamepad.clearTaps(); invalidate(); return;
+    }
     if (overlayOpen) {
       if (bumperStep !== 0 && journal.stepOverlay(bumperStep)) {
         gamepad.clearTaps(); invalidate();
@@ -174,9 +177,6 @@ export function createGamepadShortcutsPoller(options: GamepadShortcutsOptions): 
         swallowPad("confirm"); invalidate();
       }
     } else if (journalActive) {
-      if (wayfinderEdge && journal.focusStoryObjectiveLand?.() === true) {
-        gamepad.clearTaps(); invalidate(); return;
-      }
       if (scrollDelta !== 0 && journal.scrollActivePage(scrollDelta)) invalidate();
       if (navStep !== null && journal.navigateFocus(navStep)) {
         deps.playChoiceMove(); invalidate();

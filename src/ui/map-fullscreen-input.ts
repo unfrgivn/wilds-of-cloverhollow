@@ -5,6 +5,38 @@ import {
 
 const DRAG_THRESHOLD_PX = 6;
 
+export type MapPanDirection = "up" | "down" | "left" | "right";
+
+export function mapPanVectorForDirection(
+  dir: MapPanDirection,
+  step: number,
+): { dx: number; dy: number } {
+  if (dir === "left") return { dx: step, dy: 0 };
+  if (dir === "right") return { dx: -step, dy: 0 };
+  if (dir === "up") return { dx: 0, dy: step };
+  return { dx: 0, dy: -step };
+}
+
+export function mapPanDirectionForKey(code: string): MapPanDirection | null {
+  if (code === "ArrowLeft" || code === "KeyA") return "left";
+  if (code === "ArrowRight" || code === "KeyD") return "right";
+  if (code === "ArrowUp" || code === "KeyW") return "up";
+  if (code === "ArrowDown" || code === "KeyS") return "down";
+  return null;
+}
+
+export function mapZoomDeltaForKey(code: string, key: string): -1 | 0 | 1 {
+  if (
+    code === "Equal" || code === "NumpadAdd" || code === "PageUp" ||
+    key === "+" || key === "="
+  ) return 1;
+  if (
+    code === "Minus" || code === "NumpadSubtract" || code === "PageDown" ||
+    key === "-" || key === "_"
+  ) return -1;
+  return 0;
+}
+
 export type MapGestureHost = {
   viewport: HTMLElement;
   isOpen: () => boolean;

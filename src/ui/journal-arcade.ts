@@ -1,12 +1,21 @@
 import "./journal-arcade.css";
 import { element, setAttribute, setText } from "./dom";
+import {
+  ARCADE_LEDGER_FILTERS, CHAMPION_BADGE_MARKUP, emptyArcadeFilterMessage, filterValleyGames,
+  HEADER_ARCADE_MARKUP, stepArcadeCardIndex, stepArcadeLedgerFilter, type ArcadeLedgerFilter,
+} from "./journal-arcade-helpers";
 import type { JournalFieldNoteSource } from "./journal-field-note-data";
-import { applyModalScrollKey, isModalDismissKey } from "./journal-nav";
+import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
   evaluateMinigameLedger, gameHostExpression,
   type MinigameLedgerSummary, type ValleyGameEntry,
 } from "../platform/minigame-ledger";
+
+export {
+  ARCADE_LEDGER_FILTERS, emptyArcadeFilterMessage, filterValleyGames, HEADER_ARCADE_MARKUP,
+  stepArcadeLedgerFilter, type ArcadeLedgerFilter,
+};
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -22,32 +31,8 @@ export type JournalArcadeLedgerModal = {
   ) => void;
   sync: (view: JournalFieldNoteSource | null | undefined) => void;
   close: () => void; clear: () => void; isOpen: () => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
-/** Pure inner SVG markup for the hand-inked golden arcade-trophy header emblem (no SVG text). */
-export const HEADER_ARCADE_MARKUP =
-  '<path d="M 9.2 7.2 H 6.4 C 5.1 7.2 4.6 9 5.2 11.1 C 5.8 13.2 7.5 14.3 9.5 14.2 ' +
-  'M 22.8 7.2 H 25.6 C 26.9 7.2 27.4 9 26.8 11.1 C 26.2 13.2 24.5 14.3 22.5 14.2" ' +
-  'fill="none" stroke="#47321f" stroke-width="1.75" stroke-linecap="round"/>' +
-  '<path d="M 14 20.2 H 18 V 23.2 L 21.8 25.2 V 27.4 H 10.2 V 25.2 L 14 23.2 Z" ' +
-  'fill="#e6b647" stroke="#47321f" stroke-width="1.55" stroke-linejoin="round"/>' +
-  '<path d="M 9.2 5.4 H 22.8 V 13.6 C 22.8 17.6 19.8 20.4 16 20.4 ' +
-  'C 12.2 20.4 9.2 17.6 9.2 13.6 Z" ' +
-  'fill="#ffd966" stroke="#47321f" stroke-width="1.65" stroke-linejoin="round"/>' +
-  '<path d="M 16 8.4 L 17.2 11.3 L 20.2 12.1 L 17.8 14 L 18.6 17 L 16 15.3 ' +
-  'L 13.4 17 L 14.2 14 L 11.8 12.1 L 14.8 11.3 Z" ' +
-  'fill="#fff8d6" stroke="#47321f" stroke-width="1" stroke-linejoin="round"/>' +
-  '<path d="M 26.2 2.8 L 27 4.7 L 28.9 5.5 L 27 6.3 L 26.2 8.2 L 25.4 6.3 ' +
-  'L 23.5 5.5 L 25.4 4.7 Z" fill="#ffe878" stroke="#47321f" stroke-width="0.95" ' +
-  'stroke-linejoin="round"/>' +
-  '<circle cx="6.2" cy="4.8" r="1.4" fill="#f7b779" stroke="#47321f" stroke-width="0.9"/>';
-
-const CHAMPION_BADGE_MARKUP =
-  '<circle cx="16" cy="16" r="13.2" fill="#ffd966" stroke="#47321f" stroke-width="2.2"/>' +
-  '<path d="M 16 7.4 L 18.4 13.1 L 24.4 13.8 L 19.8 17.8 L 21.2 23.8 L 16 20.6 ' +
-  'L 10.8 23.8 L 12.2 17.8 L 7.6 13.8 L 13.6 13.1 Z" fill="#fff8d6" stroke="#47321f" ' +
-  'stroke-width="1.5" stroke-linejoin="round"/>';
 
 function makeSvg(className: string, markup: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -65,14 +50,21 @@ function makeButton(className: string, ariaLabel: string, text: string): HTMLBut
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
 
+function bracketDelta(event: KeyboardEvent): -1 | 1 | null {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
+  if (event.code === "BracketLeft" || event.key === "[") return -1;
+  return event.code === "BracketRight" || event.key === "]" ? 1 : null;
+}
+
 function summarizeFromView(view: JournalFieldNoteSource | null | undefined): MinigameLedgerSummary {
   const prizesOwned = view?.prizesOwned ?? view?.prizes?.filter((p) => p.owned).length ?? 0;
   const prizesTotal = view?.prizesTotal ?? view?.prizes?.length ?? 13;
   return evaluateMinigameLedger({ records: view?.arcadeRecords, prizesOwned, prizesTotal });
 }
 
-function ledgerSignature(summary: MinigameLedgerSummary): string {
-  return summary.games.map((g) => `${g.id}:${g.best}:${g.stars}:${g.bestLabel}`).join("|");
+function ledgerSignature(summary: MinigameLedgerSummary, filter: ArcadeLedgerFilter): string {
+  const rows = summary.games.map((g) => `${g.id}:${g.best}:${g.stars}:${g.bestLabel}`).join("|");
+  return `${filter}::${rows}`;
 }
 
 function buildGameCard(entry: ValleyGameEntry): HTMLElement {
@@ -110,22 +102,6 @@ function buildGameCard(entry: ValleyGameEntry): HTMLElement {
   return card;
 }
 
-function stepCardIndex(idx: number, len: number, key: string): number | null {
-  if (key === "Home") return 0;
-  if (key === "End") return len - 1;
-  if (key === "ArrowRight") return idx === -1 ? 0 : (idx + 1) % len;
-  if (key === "ArrowLeft") return idx === -1 ? len - 1 : (idx - 1 + len) % len;
-  if (key === "ArrowDown") {
-    return idx === -1 ? 0 : idx + 2 < len ? idx + 2 : idx === len - 2 ? len - 1 : idx % 2;
-  }
-  if (key === "ArrowUp") {
-    if (idx === -1) return len - 1;
-    if (idx === len - 1 && len % 2 === 1) return Math.max(0, len - 3);
-    return idx >= 2 ? idx - 2 : len - 1;
-  }
-  return null;
-}
-
 /** Creates the hand-inked Valley Games & High-Score Trophy Ledger modal inside Fae's Journal. */
 export function createJournalArcadeLedger(
   options?: JournalArcadeLedgerOptions,
@@ -144,16 +120,43 @@ export function createJournalArcadeLedger(
   const closeBtn = makeButton("journal-arcade-close", "Close Valley Games", "×");
   head.append(closeBtn);
 
+  const toolbar = element("div", "journal-arcade-toolbar", card);
+  const filterGroup = element("div", "journal-arcade-filters", toolbar);
+  setAttribute(filterGroup, "role", "group");
+  setAttribute(filterGroup, "aria-label", "Filter Valley Games");
+  const filterBtns: Record<ArcadeLedgerFilter, HTMLButtonElement> = {
+    all: makeButton("journal-arcade-filter", "Show all Valley Games", "All · 7"),
+    champion: makeButton("journal-arcade-filter", "Show 3-star Champion games", "Champion ★★★ · 0"),
+    progress: makeButton("journal-arcade-filter", "Show Valley Games to master", "To Master · 7"),
+  };
+  for (const key of ARCADE_LEDGER_FILTERS) {
+    setAttribute(filterBtns[key], "data-arcade-filter", key);
+    setAttribute(filterBtns[key], "aria-pressed", key === "all" ? "true" : "false");
+    filterGroup.append(filterBtns[key]);
+  }
+  const meter = element("div", "journal-arcade-meter", toolbar);
+  setAttribute(meter, "role", "progressbar");
+  setAttribute(meter, "aria-valuemin", "0"); setAttribute(meter, "aria-valuemax", "21");
+  setAttribute(meter, "aria-valuenow", "0");
+  setAttribute(meter, "aria-label", "Valley Games stars: 0 of 21 stars earned");
+  const meterTrack = element("span", "journal-arcade-meter-track", meter);
+  setAttribute(meterTrack, "aria-hidden", "true");
+  const meterFill = element("span", "journal-arcade-meter-fill", meterTrack);
+  const meterText = element("span", "journal-arcade-meter-text", meter);
+  setAttribute(meterText, "aria-hidden", "true");
+
   const grid = element("div", "journal-arcade-grid", card); setAttribute(grid, "role", "list");
+  const emptyNote = element("p", "journal-arcade-empty", card); emptyNote.hidden = true;
   const footer = element("p", "journal-arcade-footer", card);
   setAttribute(footer, "aria-live", "polite"); setAttribute(footer, "aria-atomic", "true");
   const treasuresBtn = makeButton("journal-arcade-btn", "Open Valley Games", "🏆 Games");
 
-  let openState = false; let lastSig = ""; let cards: HTMLElement[] = [];
+  let openState = false; let lastSig = ""; let activeFilter: ArcadeLedgerFilter = "all";
+  let latestSummary: MinigameLedgerSummary | null = null; let cards: HTMLElement[] = [];
   let returnFocusEl: HTMLElement | null = null;
 
   const clear = (): void => {
-    returnFocusEl = null;
+    returnFocusEl = null; activeFilter = "all"; lastSig = "";
     if (!openState && overlay.hidden) return;
     openState = false; overlay.hidden = true;
   };
@@ -165,11 +168,33 @@ export function createJournalArcadeLedger(
   };
 
   const renderContent = (summary: MinigameLedgerSummary): void => {
+    const champCount = summary.games.filter((g) => g.stars >= 3).length;
+    setText(filterBtns.all, `All · ${summary.gamesTotal}`);
+    setText(filterBtns.champion, `Champion ★★★ · ${champCount}`);
+    setText(filterBtns.progress, `To Master · ${summary.gamesTotal - champCount}`);
+    for (const key of ARCADE_LEDGER_FILTERS) {
+      const active = key === activeFilter;
+      filterBtns[key].classList.toggle("is-active", active);
+      setAttribute(filterBtns[key], "aria-pressed", active ? "true" : "false");
+    }
+    const pct = Math.round((summary.starsEarned / Math.max(1, summary.starsTotal)) * 100);
+    meter.classList.toggle("is-complete", summary.allMastered);
+    setAttribute(meter, "aria-valuemax", String(summary.starsTotal));
+    setAttribute(meter, "aria-valuenow", String(summary.starsEarned));
+    setAttribute(
+      meter, "aria-label",
+      `Valley Games stars: ${summary.starsEarned} of ${summary.starsTotal} stars earned`,
+    );
+    meterFill.style.width = `${pct}%`; setText(meterText, `${pct}%`);
+
     countPill.classList.toggle("is-complete", summary.allMastered);
     setText(countPill, summary.allMastered
       ? `★ ${summary.starsEarned}/${summary.starsTotal} CHAMPION!`
       : `${summary.starsEarned}/${summary.starsTotal} ★`);
-    cards = summary.games.map(buildGameCard); grid.replaceChildren(...cards);
+    cards = filterValleyGames(summary.games, activeFilter).map(buildGameCard);
+    grid.replaceChildren(...cards); grid.hidden = cards.length === 0;
+    emptyNote.hidden = cards.length > 0;
+    if (cards.length === 0) setText(emptyNote, emptyArcadeFilterMessage(activeFilter));
     footer.classList.toggle("is-complete", summary.allMastered);
     setText(footer, summary.allMastered
       ? "★ All 7 Valley Games Mastered — Cloverhollow Arcade & Festival Champion!"
@@ -177,8 +202,8 @@ export function createJournalArcadeLedger(
         `${summary.starsEarned}/${summary.starsTotal} ★ — visit Arcade, Clubhouse, Bay & Plaza!`);
   };
 
-  const sync = (view: JournalFieldNoteSource | null | undefined): void => {
-    const summary = summarizeFromView(view);
+  const syncSummary = (summary: MinigameLedgerSummary): void => {
+    latestSummary = summary;
     treasuresBtn.hidden = false; treasuresBtn.classList.toggle("is-complete", summary.allMastered);
     setText(treasuresBtn, summary.starsEarned > 0
       ? `🏆 Games · ${summary.starsEarned}/${summary.starsTotal} ★` : "🏆 Games");
@@ -186,11 +211,25 @@ export function createJournalArcadeLedger(
       `Open Valley Games, ${summary.starsEarned} of ${summary.starsTotal} stars earned`);
     if (!openState) { if (!overlay.hidden) clear(); return; }
     overlay.hidden = false;
-    const nextSig = ledgerSignature(summary);
+    const nextSig = ledgerSignature(summary, activeFilter);
     if (nextSig === lastSig) return;
     lastSig = nextSig; renderContent(summary);
   };
+  const sync = (view: JournalFieldNoteSource | null | undefined): void =>
+    syncSummary(summarizeFromView(view));
 
+  const selectFilter = (next: ArcadeLedgerFilter, focusPill: boolean): void => {
+    const changed = activeFilter !== next; activeFilter = next;
+    if (changed) { grid.scrollTop = 0; card.scrollTop = 0; options?.onStep?.(); }
+    if (latestSummary !== null) syncSummary(latestSummary);
+    if (focusPill) filterBtns[next].focus({ preventScroll: true });
+  };
+  const stepTab = (delta: -1 | 1): boolean => {
+    if (!openState) return false;
+    selectFilter(stepArcadeLedgerFilter(activeFilter, delta), true); return true;
+  };
+  for (const key of ARCADE_LEDGER_FILTERS)
+    filterBtns[key].addEventListener("click", () => selectFilter(key, false));
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
 
@@ -198,11 +237,10 @@ export function createJournalArcadeLedger(
     view: JournalFieldNoteSource | null | undefined, returnTarget?: HTMLElement | null,
   ): void => {
     const wasOpen = openState; options?.onBeforeOpen?.();
-    if (!openState) {
-      returnFocusEl = returnTarget ??
-        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    }
-    openState = true; lastSig = ""; void preloadPortraitMedallions(); sync(view);
+    if (!openState) returnFocusEl = returnTarget ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    activeFilter = "all"; openState = true; lastSig = "";
+    void preloadPortraitMedallions(); sync(view);
     if (!overlay.hidden) card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };
@@ -212,19 +250,25 @@ export function createJournalArcadeLedger(
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
-    if ((key === "Enter" || key === " ") && document.activeElement === closeBtn) {
-      stop(); close(); return true;
+    const active = document.activeElement;
+    if ((key === "Enter" || key === " ") && active === closeBtn) { stop(); close(); return true; }
+    if ((key === "Enter" || key === " ") && active instanceof HTMLButtonElement &&
+      filterGroup.contains(active)) { stop(); active.click(); return true; }
+    const bDelta = bracketDelta(event);
+    if (bDelta !== null) {
+      stop(); selectFilter(stepArcadeLedgerFilter(activeFilter, bDelta), true); return true;
     }
+    const dFilter = ARCADE_LEDGER_FILTERS[modalDigitIndex(event, ARCADE_LEDGER_FILTERS.length)];
+    if (dFilter !== undefined) { stop(); selectFilter(dFilter, true); return true; }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
     const len = cards.length;
     if (len === 0) return true;
-    const idx = cards.findIndex((node) => node === document.activeElement);
-    const next = stepCardIndex(idx, len, key);
+    const idx = cards.findIndex((node) => node === active);
+    const next = stepArcadeCardIndex(idx, len, key);
     if (next !== null) {
-      stop();
-      const target = cards[next];
+      stop(); const target = cards[next];
       target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });
       if (key === "Home" || key === "End") applyModalScrollKey([grid, card], key);
       if (next !== idx) options?.onStep?.();
@@ -233,6 +277,7 @@ export function createJournalArcadeLedger(
   };
 
   return {
-    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, handleKeydown,
+    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
+    handleKeydown,
   };
 }

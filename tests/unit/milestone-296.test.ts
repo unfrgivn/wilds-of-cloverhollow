@@ -63,7 +63,8 @@ describe("Milestone 296: Universal [/] Modal Cycling, List/Live ARIA & <880 src/
 
     expect(postcardsSrc).toContain('key === "[" || event.code === "BracketLeft"');
     expect(postcardsSrc).toContain('key === "]" || event.code === "BracketRight"');
-    expect(postcardsSrc).toContain("stepPostcardFrame(frameDelta)");
+    expect(postcardsSrc).toContain("stepTab(frameDelta)");
+    expect(postcardsSrc).toContain("stepPostcardFrame(d)");
     expect(postcardsSrc).toContain("if (selectedId === null)");
     expect(postcardsSrc).toContain(".journal-frame-btn[data-frame-id=");
 

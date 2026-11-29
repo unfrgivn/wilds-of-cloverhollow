@@ -14290,5 +14290,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-382.test.ts` and `tests/e2e/milestone-382.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-382`, `381`, `380`, `379`, `377`, `363`, `358`, `356`, `351`, `341`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-overlays` `< 300 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), and Chromium & WebKit e2e (`milestone-382`, `381`, `380`, `378`, `358`, `356`, `351`, `284`, `238`).
 
+## Milestone 383: Star Gem Field Ledger 7-Gem Rainbow Geode Progress Strip & Filter Pills + Valley Games Trophy Ledger 21-Star Progress Bar & Filter Pills (100% 12-of-12 Journal Showcase Parity) **Status:** ✅ Completed (2026-11-29)
+- Completes **100% (12-of-12)** uniform filter pills (`Digit1`–`3`, `[`/`]`,
+  Gamepad `LB`/`RB` `stepTab`) and live visual progress meters across EVERY
+  showcase modal in Fae's Journal — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform`, `src/render`, `src/shell`, `src/ui/journal.css`,
+  `src/ui/journal-field-note.ts`, or `content/` edits, zero save-version bumps,
+  zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Star Gem Field Ledger (`src/ui/journal-gems-ledger.ts` `305 < 310`,
+  `src/ui/journal-gems-filters.css` `113 < 140`):
+  - Exported pure `stepGemLedgerFilter`, `filterStarGems`,
+    `emptyGemFilterMessage`, added `aria-live="polite" aria-atomic="true"` on
+    `.journal-gems-count`, mounted `.journal-gems-toolbar` (`All · 7`,
+    `Found · N`, `Hidden · M` + 7-pip jewel-colored `role="progressbar"`
+    Rainbow Geode Charge Strip), `stepTab` for Gamepad `LB`/`RB`, and
+    `Digit1`–`3` / `[`/`]` stepping while preserving `noVerticalOverflow: true`
+    at `1280×720` and `>= 44 px` touch pills at `874×402`.
+- Valley Games Trophy Ledger (`src/ui/journal-arcade.ts` `283 < 300`,
+  `src/ui/journal-arcade-helpers.ts` `76`, `src/ui/journal-arcade.css` `289 <
+  340`):
+  - Extracted zero-cycle `journal-arcade-helpers.ts` (routed to
+    `ui-journal-modals`, reference-identical `===` re-exports), mounted
+    `.journal-arcade-toolbar` (`All · 7`, `Champion ★★★ · N`, `To Master · M` +
+    golden 21-star `role="progressbar"` bar & `%` label), `stepTab`, and
+    `Digit1`–`3` / `[`/`]` stepping.
+- Bonus CI green fix (`tests/unit/milestone-296.test.ts:66`): aligned
+  `journal-postcards.ts` assertion with `6509ad8b`'s `stepTab(frameDelta)`
+  refactor, restoring **462/462** unit files (2,945/2,945 tests) green.
+- Evidence: `tests/unit/milestone-383.test.ts`,
+  `tests/e2e/milestone-383.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m382-gems-geode-1280.jpg` and
+  `m382-arcade-progress-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**462/462 unit files / 2,945 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `160.86 kB`, max
+  non-vendor `395.63 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `64` CSS files guarded), 16/16
+  Chromium & WebKit Ledger e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

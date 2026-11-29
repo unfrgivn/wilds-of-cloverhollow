@@ -665,6 +665,7 @@ export type ClawContent = {
   liftTicks: number;
   releaseTicks: number;
   heap: HeapPlush[];
+  crowd: CrowdPlush[];
   lines: {
     slide: string;
     push: string;
@@ -676,7 +677,25 @@ export type ClawContent = {
 };
 // A plush in the heap: where it sits on the floor, how high in the pile
 // (0 on the floor), and the plushes it rests on, one level down.
-export type HeapPlush = { prize: string; x: number; z: number; level: number; on: string[] };
+export type HeapPlush = {
+  prize: string;
+  x: number;
+  z: number;
+  level: number;
+  on: string[];
+  tilt?: number;
+  flip?: boolean;
+};
+// A filler plush packed into the cabinet bed around the collectible heap.
+export type CrowdPlush = {
+  id: string;
+  prize: string;
+  x: number;
+  z: number;
+  level: number;
+  tilt?: number;
+  flip?: boolean;
+};
 // The painted claw machine's front (`public/assets/arcade/claw-machine.json`,
 // spec 8.2), measured in the image's pixels: the window's opening, the box
 // floor's front and back edges, where the ceiling meets the front glass and

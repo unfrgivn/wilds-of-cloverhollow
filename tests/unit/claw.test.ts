@@ -425,6 +425,43 @@ describe("claw result and view", () => {
     expect(viewOf(withGame(game("aiming")))?.hint).toBe(claw.lines.push);
   });
 
+  it("includes crowd plushes in clawView and stops on crowd when no heap plush is in reach", () => {
+    expect(claw.crowd.length).toBeGreaterThanOrEqual(26);
+    const initial = viewOf(withGame(game("ready")));
+    expect(initial.plushes).toHaveLength(claw.heap.length + claw.crowd.length);
+    for (const item of claw.crowd) {
+      const entry = initial.plushes.find((plush) => plush.id === item.id);
+      expect(entry).toMatchObject({
+        id: item.id,
+        x: item.x,
+        z: item.z,
+        level: item.level,
+        held: false,
+        tug: false,
+        fall: 0,
+        tilt: item.tilt ?? 0,
+        flip: item.flip ?? false,
+      });
+    }
+    // Crowd plushes remain even after all 9 heap prizes are won.
+    const allWon = viewOf(withGame(game("ready"), claw.heap.map((item) => item.prize)));
+    expect(allWon.plushes).toHaveLength(claw.crowd.length);
+    // Find a level-2 crowd plush out of reach of every heap plush: stop lands on level + 1.
+    const crowdSpot = claw.crowd.find((item) => item.level === 2 &&
+      topPlush(claw, base(), item.x, item.z) === null);
+    if (crowdSpot === undefined) throw new Error("expected an isolated level-2 crowd plush");
+    const overCrowd = viewOf(withGame(game("dropping", { x: crowdSpot.x, z: crowdSpot.z })));
+    expect(overCrowd.claw.stop).toBe(crowdSpot.level + 1);
+    // Bare back-right corner still stops on the floor (0).
+    const bare = viewOf(withGame(game("dropping", { x: claw.railRight, z: claw.depthBack })));
+    expect(bare.claw.stop).toBe(0);
+    // Over a heap plush, topPlush still determines stop.
+    const frog = claw.heap.find((item) => item.prize === "frog-plush");
+    if (frog === undefined) throw new Error("frog is missing");
+    const overFrog = viewOf(withGame(game("dropping", { x: frog.x, z: frog.z })));
+    expect(overFrog.claw.stop).toBe(frog.level + 1);
+  });
+
   it("emits the exact cues for a real transition sequence", () => {
     const ready = withGame(game("ready"));
     const sliding = tick(ready, frame(true));
@@ -550,6 +587,94 @@ describe("claw content and Ink integration", () => {
         name: "non-string support entry",
         value: mutate((value) => { plushAt(value, 5).on = [4]; }),
         field: /claw\.heap\[5\]/,
+      },
+    ];
+    for (const item of cases) {
+      expect(() => parseArcade(item.value, prizesJson), item.name).toThrow(item.field);
+    }
+  });
+
+  it("validates claw.crowd and optional tilt/flip fields", () => {
+    const withoutCrowd = parseArcade(mutate((value) => { delete value.crowd; }), prizesJson);
+    expect(withoutCrowd.claw.crowd).toEqual([]);
+    const valid = parseArcade(arcadeJson, prizesJson);
+    expect(valid.claw.crowd.length).toBeGreaterThanOrEqual(26);
+    const crowdAt = (value: Record<string, unknown>, index: number): Record<string, unknown> => {
+      const list = value.crowd;
+      if (!Array.isArray(list)) throw new Error("crowd is not an array");
+      const entry = list[index];
+      if (!record(entry)) throw new Error("crowd entry is missing");
+      return entry;
+    };
+    const cases: { name: string; value: unknown; field: RegExp }[] = [
+      {
+        name: "non-array crowd",
+        value: mutate((value) => { value.crowd = "nope"; }),
+        field: /claw\.crowd/,
+      },
+      {
+        name: "empty crowd id",
+        value: mutate((value) => { crowdAt(value, 0).id = "   "; }),
+        field: /claw\.crowd\[0\]/,
+      },
+      {
+        name: "crowd id colliding with heap prize id",
+        value: mutate((value) => { crowdAt(value, 0).id = "frog-plush"; }),
+        field: /claw\.crowd\[0\]: duplicate id/,
+      },
+      {
+        name: "duplicate crowd id",
+        value: mutate((value) => { crowdAt(value, 1).id = crowdAt(value, 0).id; }),
+        field: /claw\.crowd\[1\]: duplicate id/,
+      },
+      {
+        name: "unknown crowd prize",
+        value: mutate((value) => { crowdAt(value, 0).prize = "mystery-plush"; }),
+        field: /claw\.crowd\[0\]\.prize/,
+      },
+      {
+        name: "crowd x out of box",
+        value: mutate((value) => { crowdAt(value, 0).x = claw.box.width + 1; }),
+        field: /claw\.crowd\[0\] position/,
+      },
+      {
+        name: "crowd z out of box",
+        value: mutate((value) => { crowdAt(value, 0).z = claw.box.depth + 1; }),
+        field: /claw\.crowd\[0\] position/,
+      },
+      {
+        name: "negative crowd level",
+        value: mutate((value) => { crowdAt(value, 0).level = -1; }),
+        field: /claw\.crowd\[0\]\.level/,
+      },
+      {
+        name: "crowd tilt out of range",
+        value: mutate((value) => { crowdAt(value, 0).tilt = 26; }),
+        field: /claw\.crowd\[0\]\.tilt/,
+      },
+      {
+        name: "crowd flip non-boolean",
+        value: mutate((value) => { crowdAt(value, 0).flip = "yes"; }),
+        field: /claw\.crowd\[0\]\.flip/,
+      },
+      {
+        name: "crowd plush in reach of chute home",
+        value: mutate((value) => {
+          const item = crowdAt(value, 0);
+          item.x = claw.railLeft;
+          item.z = claw.depthFront;
+        }),
+        field: /claw\.crowd\[0\]: in reach of the chute/,
+      },
+      {
+        name: "heap tilt out of range",
+        value: mutate((value) => { plushAt(value, 0).tilt = -26; }),
+        field: /claw\.heap\[0\]\.tilt/,
+      },
+      {
+        name: "heap flip non-boolean",
+        value: mutate((value) => { plushAt(value, 0).flip = 1; }),
+        field: /claw\.heap\[0\]\.flip/,
       },
     ];
     for (const item of cases) {

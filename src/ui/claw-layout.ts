@@ -6,7 +6,7 @@ export const clawLook = {
   // A plush's box at the front glass, as a share of the floor's front edge.
   plush: 0.28,
   // Each level of the heap stands this many boxes above the one below it.
-  lift: 0.45,
+  lift: 0.34,
   // The plush's base row in its frame (row 300 of 320).
   base: 300 / 320,
   // The claw, its head and prongs, as a share of a box.
@@ -36,6 +36,9 @@ export type PlushLayout = {
   tug: boolean;
   // How much of the box, from its bottom, has dropped into the chute.
   hidden: number;
+  // Resting tilt in degrees (0 while held), and horizontal flip.
+  tilt: number;
+  flip: boolean;
 };
 export type ClawLayout = {
   // CSS px per painting px.
@@ -246,6 +249,8 @@ export function layoutClaw(
       held: item.plush.held,
       tug: item.plush.tug,
       hidden: round(item.hidden),
+      tilt: item.plush.held ? 0 : item.plush.tilt,
+      flip: item.plush.flip,
     })),
   };
 }

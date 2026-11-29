@@ -176,6 +176,8 @@ export function createClaw(
       place(box, { x: item.x, y: item.y, width: item.size, height: item.size });
       setStyle(box, "z-index", String(item.layer + 1));
       setStyle(box, "clip-path", item.hidden > 0 ? `inset(0 0 ${item.hidden}px 0)` : "");
+      setStyle(box, "--plush-tilt", `${item.tilt}deg`);
+      setStyle(box, "--plush-flip", item.flip ? "-1" : "1");
       setAttribute(box, "aria-label", item.name);
       box.classList.toggle("is-floor", item.floor);
       box.classList.toggle("is-held", item.held);

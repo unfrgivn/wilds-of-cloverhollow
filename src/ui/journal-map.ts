@@ -1,29 +1,19 @@
+import "./journal-map-objective.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import { cycleIndex, isElementVisible } from "./journal-nav";
 import {
-  ATLAS_FILTER_SPECS,
-  SVG_NAMESPACE,
-  atlasFilterIcon,
-  buildFilterObjectives,
-  busRoutePath,
-  busStopIcon,
-  classifyObjective,
-  createAtlasPinTray,
-  resolveAtlasPins,
-  type FilterButtonSpec,
-  type InspectorObjective,
-  type JournalMapCollectionCounts,
-  type JournalMapLand,
-  type JournalMapView,
+  ATLAS_FILTER_SPECS, STORY_OBJECTIVE_PREFIX, SVG_NAMESPACE, atlasFilterIcon,
+  buildFilterObjectives, busRoutePath, busStopIcon, classifyObjective, createAtlasPinTray,
+  createMapStoryBeacon, resolveAtlasPins, resolveMapStoryObjectiveLand,
+  type FilterButtonSpec, type InspectorObjective, type JournalMapCollectionCounts,
+  type JournalMapLand, type JournalMapView, type MapStoryObjective,
 } from "./journal-map-helpers";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 
 export {
-  busRoutePath,
-  busStopIcon,
-  type JournalMapCollectionCounts,
-  type JournalMapLand,
-  type JournalMapView,
+  busRoutePath, busStopIcon,
+  type JournalMapCollectionCounts, type JournalMapLand, type JournalMapView,
+  type MapStoryObjective,
 };
 
 export type JournalMapPage = {
@@ -135,7 +125,8 @@ export function createJournalMapPage(
   const star = element("div", "journal-map-star");
   star.textContent = "★"; star.setAttribute("role", "img");
   star.setAttribute("aria-label", "You are here");
-  map.append(mapRoutes, mapLabels, mapBadges, star);
+  const storyBeacon = createMapStoryBeacon();
+  map.append(mapRoutes, mapLabels, mapBadges, star, storyBeacon.root);
   mapCanvasWrap.append(map);
   mapStage.append(atlasRail, mapCanvasWrap);
 
@@ -262,6 +253,7 @@ export function createJournalMapPage(
         ...items.map((item) => {
           const li = element("li", "journal-atlas-objective");
           setAttribute(li, "data-kind", item.kind);
+          if (item.text.startsWith(STORY_OBJECTIVE_PREFIX)) li.classList.add("is-story-objective");
           li.textContent = item.text;
           return li;
         }),
@@ -552,6 +544,7 @@ export function createJournalMapPage(
         star.style.left = `${(here.x / 2400) * 100}%`;
         star.style.top = `${(here.y / 1610) * 100 - 8.5}%`;
       }
+      storyBeacon.sync(resolveMapStoryObjectiveLand(view), view.currentLand);
     },
   };
 }

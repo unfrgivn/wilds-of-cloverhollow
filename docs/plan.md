@@ -12743,6 +12743,39 @@ every remaining dimension to ship-ready storybook craft:
   - **Verification:** `tests/unit/milestone-332.test.ts` enforces 100% W3C ARIA 1.2 valid attributes across all `src/` + `index.html` and the 100% global `<= 600`-line `src/` architecture gate (excluding only `src/core/types.ts`).
 - Gates: full `just check` (`406/406` unit files / `2,727+` tests, all 78 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`production hook leak check: passed`, max app chunk `render-engine` `380.17 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `55` CSS files guarded), and 26/26 Chromium & WebKit e2e (`sound`, `soundtrack`, `milestone-302`, `milestone-327`, `0` snapshot diffs).
 
+## Milestone 333: Interactive Valley Map Guiding Butterfly Story Objective Beacon & Atlas Land Inspector Next-Step Callout (`src/ui/journal-map-objective.{ts,css}`) **Status:** ✅ Completed (2026-11-28)
+- Projects PR `#57`'s structured Main Story Hint directly onto Fae's
+  interactive Journal **MAP**, hovering a hand-inked golden Guiding Butterfly
+  Objective Beacon cleanly over the revealed land holding Fae's next story
+  beat (respecting the `Guiding Butterfly` Options toggle and fog-of-war) and
+  highlighting `★ Next Story: <whereNext>` inside that land's Atlas Inspector —
+  zero `src/core`, `src/render`, `src/main.ts`, `src/ui/journal.css`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and zero `ui-gallery` baseline diffs (99/99).
+- Map Story Objective projection & beacon (`src/ui/journal-map-objective.{ts,css}`,
+  `src/ui/journal-map-helpers.ts`, `src/ui/journal-map.ts`,
+  `src/shell/journal-view-model.ts`):
+  - Exported pure `resolveMapStoryObjectiveLand`, `formatMapStoryObjectiveLine`,
+    and `createMapStoryBeacon` (zero-`<text>` golden butterfly inline SVG,
+    signature-cached, `.is-same-land` up-right clearance beside `.journal-map-star`,
+    100% `@media (hover: hover)`, `#6b9e56` `:focus-visible`, Reduced Motion &
+    Safari/iOS hygiene; `journal-map.ts` slimmed to `550 < 560` lines,
+    `journal-map-helpers.ts` `273 < 290`).
+  - Reused `evaluateStoryChronicleWithHint` once inside `buildJournalView` to
+    attach `storyObjective` cleanly when `wayfinderEnabled !== false` and
+    `!storyHint.complete` (100% §1.2 Milo-free).
+- Evidence: `tests/unit/milestone-333.test.ts`,
+  `tests/e2e/milestone-333.spec.ts` (`@smoke` Chromium + WebKit), 2
+  `vision`-audited refreshed `map.spec.ts` Chromium baselines, and review
+  captures `art/review/m332-map-story-beacon-1280.jpg` and
+  `m332-map-story-beacon-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**406/406 unit files / 2,728 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `152.52 kB`, max
+  non-vendor `380.17 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `56` CSS files guarded), 10/10
+  Chromium & WebKit wayfinder/map e2e, and 101/101 Chromium `map` + `ui-gallery`
+  tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 332)
+Last updated: 2026-11-28 (Milestone 333)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7732,7 +7732,23 @@ trunks keep its two exits.
   `.journal-map-land` exact label text intact (with an invisible `>= 44x44 CSS px`
   `::after` touch hit-pad on `.journal-map-land.is-revealed` and
   `.journal-treasures-btn`, Milestone 253 / Track E19) and zero truncation or
-  overlap at `1280x720` and `874x402` (including iPhone safe-area insets).
+  overlap at `1280x720` and `874x402` (including iPhone safe-area insets). In
+  Milestone 332, when Guiding Butterfly is enabled (`wayfinderEnabled !== false`)
+  and `evaluateStoryChronicleWithHint` reports an unfinished Main Story hint
+  pointing at a revealed Valley land, `buildJournalView` projects
+  `storyObjective` (`MapStoryObjective`) onto `JournalMapView` (omitted/`null`
+  when Guiding Butterfly is `Off`, story is complete, or the target land is
+  still hidden under fog-of-war `"???"`, strictly preserving section 1.2 Milo
+  secrecy): `src/ui/journal-map-objective.ts` / `src/ui/journal-map-objective.css`
+  (re-exported cleanly through `src/ui/journal-map-helpers.ts`, routed into
+  `ui-journal-modals`) mounts a hand-inked zero-`<text>` golden Guiding
+  Butterfly Objective Beacon (`.journal-map-story-beacon`, `role="img"`,
+  `data-story-land`, gentle Reduced-Motion-respecting float, offset up-right
+  when sharing a land with `.journal-map-star` so the star and butterfly never
+  collide) directly beside `.journal-map-star` without altering `.journal-map-land`
+  text, and `resolveAtlasPins` prepends a warm-gold `★ Next Story: <whereNext>`
+  callout (`.journal-atlas-objective.is-story-objective`) at the top of that
+  land's Atlas Inspector objectives list.
 - The OPTIONS spread (extracted into `src/ui/journal-options.ts` via
   `createJournalOptionsPage`, with `journalControlsLines`, `formatJukeboxLabel`,
   `JournalControlsTools`, `JournalControlsLines`, `JournalInputMode`, and

@@ -267,8 +267,10 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
         postcardCaption.textContent = postcard.caption;
       }
 
+      const metCount = view.entries.filter((entry) => entry.section === "met").length;
+      screen.dataset.castDensity = metCount > 24 ? "expanded" : "standard";
       friends.hidden = !view.entries.some((entry) => entry.section === "friends");
-      met.hidden = !view.entries.some((entry) => entry.section === "met");
+      met.hidden = metCount === 0;
       summaryList.hidden = summary.length === 0;
       summaryList.replaceChildren(
         ...summary.map((text) => {

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 363 + Phase D Complete: 20-Ribbon 5×4 Valley Merit Ribbons Tapestry Gallery + Filter Pills, 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 364 + Phase D Complete: iOS WKWebView Global Tap-Highlight & Double-Tap-Zoom Hygiene, Universal KeyM Audio Mute Across All Overlays with Cmd+M/Ctrl+M Safety, Battle Defeat Digit1/Digit2 Instant Selection, 20-Ribbon 5×4 Valley Merit Ribbons Tapestry Gallery + Filter Pills, 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -725,7 +725,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`computeOverworldSteer`, `isOverworldTap`, `isOverworldGroundTap`,
   `bindOverworldPointerSteer`) live in `src/shell/overworld-pointer.ts`; and
   shell keyboard/gamepad overlay & journal shortcut orchestration
-  (`createInputShortcuts`) lives in `src/shell/input-shortcuts.ts` while its
+  (`createInputShortcuts`) lives in `src/shell/input-shortcuts.ts` (with
+  universal unmodified `KeyM` mute dispatched right after the `input, textarea`
+  guard — before Dream Memory Shrine, Room Decor Picker, Clubhouse Workbench,
+  and Journal handlers — while ignoring `event.repeat`, `ctrlKey`, `metaKey`,
+  and `altKey` so `Cmd+M`/`Ctrl+M` never mute audio, paired identically with
+  `src/platform/audio.ts`'s `KeyM` listener in Milestone 364 / Track E19CK)
+  while its
   pure zero-DOM overlay-gate types and classifiers (`QA_HOLD_MS`,
   `OverlayGateState`, `OverlayGateContext`, `ShortcutKeyTarget`,
   `ShortcutKeyEvent`, `PhotoKeyAction`, `photoKeyAction`, `canPhotoMode`,
@@ -4457,6 +4463,14 @@ trunks keep its two exits.
   by keyboard, gamepad, and touch.
 
 ### 7.1 Sticker UI layout
+- Global iOS WKWebView / Mobile Safari tap-highlight & double-tap-zoom hygiene
+  (Milestone 364 / Track E19CK): `index.html` declares
+  `-webkit-tap-highlight-color: transparent` on `html, body, #app`, and
+  `src/ui/sticker.css` sets `-webkit-tap-highlight-color: transparent` and
+  `touch-action: manipulation` on `button, [role="button"], [role="tab"], [role="option"]`
+  before component rules (so higher-specificity `touch-action: none` surfaces
+  like `.touch-stick`, `.arcade-overlay`, and `.skee-board` still override it
+  cleanly).
 - The dialogue sticker is anchored inside the bottom safe area, at most 900 CSS
   pixels wide and about three lines tall. Body text is at least 18 CSS pixels and
   is limited to roughly 45 characters per line.
@@ -5109,7 +5123,10 @@ trunks keep its two exits.
   the polite `aria-atomic="true"` live status message, plus descriptive
   VoiceOver `aria-label`s on both `>= 48 px` touch-safe options —
   `"Resume from last save: <detail>"` / `"Resume from last save"` and
-  `"Main menu: Return to title screen"`, Milestone 304 / Track E19BB) with
+  `"Main menu: Return to title screen"`, Milestone 304 / Track E19BB; unmodified
+  `Digit1`/`Digit2` via `modalDigitIndex(event, 2)` instantly selects
+  `"resume"` or `"title"` while the overlay is visible, ignoring key repeat,
+  modified keys, and focused form inputs, Milestone 364 / Track E19CK) with
   `Resume from last save` (restoring `saveSession.lastSaved()`
   via synchronous `SaveStore.latestRaw()`, or `respawnAtSafeSpot(world, state)`
   in `src/core/sim.ts` when no save exists or in QA-restricted mode, followed

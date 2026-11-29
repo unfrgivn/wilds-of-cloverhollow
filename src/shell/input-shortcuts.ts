@@ -139,6 +139,12 @@ export function createInputShortcuts(
   const handleKeydown = (event: ShortcutKeyEvent): void => {
     if (matchesClosest(event.target, "input, textarea")) return;
     if (lastInputMode !== "keyboard") { lastInputMode = "keyboard"; deps.invalidate(); }
+    if (
+      !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      event.code === "KeyM" && deps.onToggleMute !== undefined
+    ) {
+      event.preventDefault(); deps.onToggleMute(); deps.invalidate(); return;
+    }
     const ctx = deps.getContext();
     if (deps.encoreShrine?.isOpen() === true) {
       if (!event.repeat && deps.encoreShrine.handleKeydown(event)) {
@@ -182,9 +188,6 @@ export function createInputShortcuts(
       if (pageDelta !== 0) {
         event.preventDefault(); deps.journal.stepPage(pageDelta); deps.invalidate(); return;
       }
-    }
-    if (event.code === "KeyM" && deps.onToggleMute !== undefined) {
-      event.preventDefault(); deps.onToggleMute(); deps.invalidate(); return;
     }
     if (event.code === "KeyH" && canAskMaddie(ctx)) {
       event.preventDefault(); deps.clearKeyboardTaps(); deps.onAskMaddie?.(); deps.invalidate();

@@ -39,6 +39,14 @@
   overflow: hidden;
 }
 
+button,
+[role="button"],
+[role="tab"],
+[role="option"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 .gallery-stage {
   position: fixed;
   inset: 0;

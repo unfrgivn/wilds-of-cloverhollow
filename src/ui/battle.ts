@@ -4,10 +4,11 @@ import type {
   BattleAmbush, BattleMemberVitalsView, BattleTalk, FirstStrikeTool, FluteAssistKind,
 } from "../core";
 import type { BattleCutinView } from "../shell/battle-cutin";
-import type { BattleLoadoutPin } from "../shell/battle-loadout";
+import type { BattleLoadoutPin, BattleWeatherPillView } from "../shell/battle-loadout";
 import type { DialogueView } from "./sticker";
 import { createBattleCutinRibbon } from "./battle-cutin-ribbon";
 import { createBattlePinsStrip } from "./battle-loadout-strip";
+import { createBattleWeatherPill } from "./battle-weather-pill";
 import {
   battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip,
 } from "./battle-meters";
@@ -105,6 +106,7 @@ export type BattleHudView = {
   bossIntent?: BattleIntentItem | null;
   equippedPins?: readonly BattleLoadoutPin[];
   cutin?: BattleCutinView | null;
+  weatherResonance?: BattleWeatherPillView | null;
 };
 
 function clamp01(value: number): number {
@@ -248,9 +250,8 @@ export function createBattleHud(root: HTMLElement): {
   });
   hud.append(energyMeter.root, portraitStrip.root, actionsLeft, calm);
   const foeHud = createFoeFormationHud(hud);
-  const pinsStrip = createBattlePinsStrip(hud);
-  const phase2Banner = createPhase2Banner(hud);
-  const cutinRibbon = createBattleCutinRibbon(hud);
+  const pinsStrip = createBattlePinsStrip(hud); const weatherPill = createBattleWeatherPill(hud);
+  const phase2Banner = createPhase2Banner(hud); const cutinRibbon = createBattleCutinRibbon(hud);
   const bossIntentBadge = createBossIntentSticker(calm);
   const critterStatuses = createStatusPills(hud, "critter");
   hud.hidden = true;
@@ -269,8 +270,7 @@ export function createBattleHud(root: HTMLElement): {
       hud.hidden = !view.visible;
       const keys = battleActionKeys(view.inputMode ?? "keyboard");
       setText(togetherKey, keys.together);
-      setText(lassoKey, keys.lasso);
-      setText(fluteKey, keys.flute);
+      setText(lassoKey, keys.lasso); setText(fluteKey, keys.flute);
       const activeVitals =
         view.partyVitals?.find((entry) => entry.active) ?? view.partyVitals?.[0];
       energyMeter.render({
@@ -355,6 +355,7 @@ export function createBattleHud(root: HTMLElement): {
       }
       const peek = view.visible && view.peekOpen === true ? (view.peek ?? null) : null;
       pinsStrip.render(view.visible ? view.equippedPins : undefined);
+      weatherPill.render(view.visible ? view.weatherResonance : null);
       peekCard.render(peek, view.visible);
       popups.sync(view.popupSnapshot ?? null, view.ambush);
     },

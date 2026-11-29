@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 450 Landmark + Phase D + PR #80/#81 Complete: Photo Mode Live Corner Stamp Accessible Label Parity, Landmark 450-Milestone Full-Repo Ship Certification Suite — 26/26 Non-Shrinking UI Entrances, 86/86 CSS A11y, 100% Repeat-Safe & Cancel Parity — & Historic 100% Global <=410-Line src/ Architecture Gate Across All 544 Modules, Photo Mode Universal KeyX Exit Parity, Cancel-Edge Swallow & KeyT Stamp Audio Parity + save-slots-storage/playground-props Splits, Cloverhollow Playground Living Joy — Ride-Momentum Pastel Watercolor Sparkles, Storybook Playground Activity Plaque with Fae & Seesaw-Partner Medallions & Smiling Fae Medallion on Overworld Heal Toast, Ending Credits Live Frame+Stamp ARIA/Tooltip Parity, 3-Slot Ribbon-Coded Autosave Toast Slot Badge, Illustrated Travel Vignette W3C ARIA 1.2 Progressbar & Held-Backspace Guard + Post-PR #80 Living-NPCs 12/12 Restoration, Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Step Progress Bar, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 451 + Phase D + PR #80/#81 Complete: Live Battle Sky Resonance Tactical Pill & Overworld Blacklight Lantern / Harmony Flute Activation Watercolor Bursts, Landmark 450-Milestone Ship Certification — 26/26 Non-Shrinking UI Entrances, 87/87 CSS A11y & Historic 100% Global <=410-Line src/ Gate, Photo Mode KeyX Exit & Stamp Audio Parity, Cloverhollow Playground Living Joy, Ending Credits Live Frame+Stamp ARIA/Tooltip Parity, 3-Slot Ribbon-Coded Autosave Toast Badge, Illustrated Travel Vignette ARIA Progressbar & Living-NPCs 12/12 Restoration, Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Step Progress Bar, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2245,7 +2245,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   `energyRing` + 3 rising `heart`s + 4 rainbow `sparkle`s anchored on any of
   the 22 Wildlife Sanctuary critters; and `"pebble-skip"` 6 sprites: expanding
   aqua `energyRing` ripple + 5 arc-splashing `sparkle` droplets anchored at
-  `spot.launch`)),
+  `spot.launch`), and in Milestone 449 extended via pure zero-Pixi/zero-DOM
+  `src/render/overworld-tool-vfx.ts` (`OverworldToolBurstKind`, `TOOL_BURST_TINTS`,
+  `TOOL_BURST_TICKS = 32`, `isToolBurstKind`, `emitToolBurst`, 8-tick tail fade &
+  strict `rotation: 0` static-coordinate Reduced Motion parity, delegated cleanly
+  from `src/render/overworld-heal-vfx.ts`) to celebrate live overworld Blacklight
+  Lantern toggle-ON (`"lantern-on"`: sunlit-violet UV prism `softGlow` + expanding
+  sky-prism `energyRing` + 5 framing prism `sparkle`s) and overworld free-play
+  Harmony Flute chimes (`"flute-play"`: warm-gold `softGlow` + mint harmony
+  `energyRing` + 5 ascending melody `sparkle`s, strictly suppressed on shrine
+  flute wheel open, walking, and battle transitions) in `src/shell/tick-effects.ts`),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
@@ -6776,7 +6785,15 @@ trunks keep its two exits.
   cached for zero 60fps churn, shifting cleanly below `.battle-actions-left` on
   desktop and tucking beside `.battle-energy` on `874×402` phone touch, and
   strictly `hidden` whenever `0` pins are equipped so all empty-build battle
-  baselines remain 100% pixel-identical),
+  baselines remain 100% pixel-identical; plus Milestone 449's Live Battle Sky
+  Resonance tactical pill in `src/shell/battle-loadout.ts` (`BattleWeatherPillView`,
+  `projectBattleWeather`), `src/shell/battle-view-model.ts`, `src/ui/battle-weather-pill.{ts,css}`,
+  and `src/ui/battle.ts`, anchored right-aligned beneath `.battle-calm` / `.battle-foes`
+  with `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, zero-`<text>`
+  `minigameWeatherIcon` SVG, sky label, and golden-mint `+2 <Feelings>` bonus pill
+  for all 4 active outdoor skies (`sunshower`, `breeze-petals`, `snow-flurry`,
+  `twilight-fireflies`), strictly `hidden` on `"clear"` skies and all indoor areas
+  so all 99/99 `ui-gallery` and legacy battle baselines remain 100% pixel-identical),
   known feelings
   (revealed after calming once or carrying the lantern, else a gentle hint),
   discovered favourite treats (revealed only after calming once so undiscovered

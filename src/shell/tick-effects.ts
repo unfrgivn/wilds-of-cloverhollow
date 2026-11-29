@@ -41,25 +41,20 @@ export type TickEffectsDeps = {
   handleCancelEdge: InputShortcutsController["handleCancelEdge"];
 };
 
-/**
- * Pure detector for overworld party level-ups, Star Gem discoveries, and spatial puzzle solves.
- * Returns `"level-up"` whenever `next.battle === null` and a `"level-up"` event fires;
- * ignores area loads or battle transitions for Star Gems and spatial puzzles.
- */
+/** Pure detector for overworld level-ups, Star Gems, puzzle solves & tool activation bursts. */
 export function overworldCelebrationBurstForTick(
   world: Pick<World, "storyVariable">,
-  previous: Pick<State, "area" | "battle" | "puzzles" | "ink">,
-  next: Pick<State, "area" | "battle" | "puzzles" | "ink">,
+  previous: Pick<State, "area" | "battle" | "puzzles" | "ink"> &
+    Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea">>,
+  next: Pick<State, "area" | "battle" | "puzzles" | "ink"> &
+    Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea">>,
   events?: readonly Event[],
-): "level-up" | "gem-found" | "puzzle-solve" | null {
+): "level-up" | "gem-found" | "puzzle-solve" | "lantern-on" | "flute-play" | null {
   if (next.battle === null && events?.some((e) => e.type === "level-up") === true) {
     return "level-up";
   }
-  if (previous.area !== next.area || previous.battle !== null || next.battle !== null) {
-    return null;
-  }
-  let prevGems = 0;
-  let nextGems = 0;
+  if (previous.area !== next.area || previous.battle !== null || next.battle !== null) return null;
+  let prevGems = 0; let nextGems = 0;
   for (const variable of STAR_GEM_VARIABLES) {
     if (Boolean(world.storyVariable(previous.ink, variable))) prevGems += 1;
     if (Boolean(world.storyVariable(next.ink, variable))) nextGems += 1;
@@ -67,7 +62,15 @@ export function overworldCelebrationBurstForTick(
   if (nextGems > prevGems) return "gem-found";
   const prevPuzzles = Object.values(previous.puzzles ?? {}).filter(Boolean).length;
   const nextPuzzles = Object.values(next.puzzles ?? {}).filter(Boolean).length;
-  return nextPuzzles > prevPuzzles ? "puzzle-solve" : null;
+  if (nextPuzzles > prevPuzzles) return "puzzle-solve";
+  if (!previous.lantern && next.lantern === true) return "lantern-on";
+  const sound = next.dialogue?.sound;
+  const isFluteSound = sound === "flute" || (sound !== undefined && sound.startsWith("flute-"));
+  const freshLine = previous.dialogue === null || previous.ink !== next.ink ||
+    previous.dialogue?.sound !== sound;
+  if (previous.puzzleArea?.fluteWheel === undefined && next.puzzleArea?.fluteWheel === undefined &&
+      isFluteSound && freshLine) return "flute-play";
+  return null;
 }
 
 /** Coordinates shell tick gating, credits return, level-up notices, and post-step side effects. */
@@ -196,10 +199,9 @@ export function createTickEffects(deps: TickEffectsDeps) {
       audioSync.emitTickFeedback(previous, state, arcade.goldenCooked);
       const liveTick = !paused && !a.harnessStepping && titleCtrl.mode() === null;
       ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
-      if (liveTick) {
-        const celebration = overworldCelebrationBurstForTick(world, previous, state, events);
-        if (celebration !== null) view.triggerHealBurst(celebration);
-      }
+      const burst = liveTick
+        ? overworldCelebrationBurstForTick(world, previous, state, events) : null;
+      if (burst !== null) view.triggerHealBurst(burst);
       discoveries.observe(state, liveTick);
       if (!deps.isQaRestricted() && autosaveNeeded(previous, state)) void saveSession.save();
     },

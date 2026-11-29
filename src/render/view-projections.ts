@@ -16,7 +16,7 @@ import type {
   AmbientFrameInfo, CritterFrameInfo, NpcFrameInfo, PartyFrameInfo,
 } from "./entity-layer";
 import { transitionZoom } from "./fade";
-import { findPebbleSkipSpot } from "./micro-delights";
+import { findNearbySanctuaryCritter, findPebbleSkipSpot } from "./micro-delights";
 import type { NpcLifeRenderInfo } from "./npc-life";
 import type { MicroDelightsRenderInfo } from "./micro-delights-render";
 import { computeLanternBlend, PET_REACTION_DURATION } from "./overworld-render";
@@ -24,36 +24,17 @@ import type { PlaygroundRenderInfo } from "./playground-render";
 import type { PuzzleRenderInfo } from "./puzzles-render";
 import type { TimeOfDayPhase } from "./time-of-day";
 
-export type ViewportRect = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
+export type ViewportRect = { x: number; y: number; width: number; height: number };
 
 export type PromptScreenView = {
-  visible: boolean;
-  label: string;
-  x: number;
-  y: number;
-  tone?: "default" | "heart";
+  visible: boolean; label: string; x: number; y: number; tone?: "default" | "heart";
 };
 
-export type NoticeMarkView = {
-  key: string;
-  mark: "?" | "!";
-  x: number;
-  y: number;
-};
+export type NoticeMarkView = { key: string; mark: "?" | "!"; x: number; y: number };
 
 export type OverworldCameraFrame = {
-  canInterpolate: boolean;
-  alpha: number;
-  playerPos: Point;
-  camera: Point;
-  zoomScale: number;
-  zoomOffsetX: number;
-  zoomOffsetY: number;
+  canInterpolate: boolean; alpha: number; playerPos: Point; camera: Point;
+  zoomScale: number; zoomOffsetX: number; zoomOffsetY: number;
 };
 
 export type GameViewRenderInfo = {
@@ -342,36 +323,34 @@ export function computeStoryAtmosphereOptions(
 export function computePromptScreenView(
   world: World, state: State, camera: Point | undefined,
   viewWidth: number, viewHeight: number, canvasWidth: number, canvasHeight: number,
+  touchUi = false,
 ): PromptScreenView {
-  if (camera === undefined) return { visible: false, label: "", x: 0, y: 0 };
+  const hidden: PromptScreenView = { visible: false, label: "", x: 0, y: 0 };
+  if (camera === undefined) return hidden;
   const project = (worldPoint: Point): Point =>
     worldToScreen(worldPoint, camera, viewWidth, viewHeight, canvasWidth, canvasHeight);
-  const interactable = targetInteractable(world, state);
-  const target =
-    interactable ?? targetPuzzleAction(world, state) ?? targetPlaygroundProp(world, state);
+  const show = (label: string, worldPoint: Point, tone?: "heart"): PromptScreenView => {
+    const point = project(worldPoint);
+    return { visible: true, label, x: point.x, y: point.y, ...(tone ? { tone } : {}) };
+  };
+  const target = targetInteractable(world, state) ?? targetPuzzleAction(world, state) ??
+    targetPlaygroundProp(world, state);
   if (target !== undefined) {
-    const point = project(target.point);
     const isHeart = target.prompt === "Heart";
-    return {
-      visible: true,
-      label: isHeart ? "♥ HEART" : (target.prompt ?? "Look").toUpperCase(),
-      x: point.x, y: point.y,
-      ...(isHeart ? { tone: "heart" } : {}),
-    };
+    const label = isHeart ? "♥ HEART" : (target.prompt ?? "Look").toUpperCase();
+    return show(label, target.point, isHeart ? "heart" : undefined);
   }
-  if (
-    !isOverworldClear(state) ||
-    findPettableCompanion(world, state) !== null ||
-    findRestSpot(world, state) !== null
-  ) {
-    return { visible: false, label: "", x: 0, y: 0 };
-  }
+  if (!isOverworldClear(state)) return hidden;
+  const restSpot = findRestSpot(world, state);
+  const companion = findPettableCompanion(world, state);
+  if (touchUi) {
+    if (restSpot !== null) return show("SIT", { x: restSpot.seatX, y: restSpot.seatY });
+    if (companion !== null) return show("PET", { x: companion.x, y: companion.y });
+  } else if (companion !== null || restSpot !== null) return hidden;
   const skipSpot = findPebbleSkipSpot(world, state);
-  if (skipSpot !== null) {
-    const point = project({ x: skipSpot.x, y: skipSpot.y });
-    return { visible: true, label: "SKIP", x: point.x, y: point.y };
-  }
-  return { visible: false, label: "", x: 0, y: 0 };
+  if (skipSpot !== null) return show("SKIP", { x: skipSpot.x, y: skipSpot.y });
+  const critter = touchUi ? findNearbySanctuaryCritter(world, state) : null;
+  return critter !== null ? show("PET", critter.point) : hidden;
 }
 
 /** Projects the active ambient NPC chatter bubble into CSS px, or returns null when hidden. */

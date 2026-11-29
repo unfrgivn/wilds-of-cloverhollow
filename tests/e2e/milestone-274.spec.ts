@@ -79,7 +79,7 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
   }
 
   test(
-    "phone Playground Swing hides stick/menu/lantern, keeps confirm/cancel, and never pets Maddie",
+    "phone Playground Swing shows Pump & Hop Off pills, hides chrome, and never pets Maddie",
     { tag: "@smoke" },
     async ({ browser }) => {
       const context = await browser.newContext({
@@ -103,43 +103,66 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
       const stick = page.locator(".touch-stick");
       const menu = page.locator(".touch-menu");
       const lantern = page.locator(".touch-lantern");
-      const confirm = page.locator(".touch-confirm");
-      const cancel = page.locator(".touch-cancel");
+      const rideBar = page.locator(".touch-ride-bar");
+      const pumpBtn = page.locator(".touch-ride-pump");
+      const exitBtn = page.locator(".touch-ride-exit");
 
       await expect(html).toHaveAttribute("data-touch", "on");
       await expect(page.locator(".touch-dash")).toHaveCount(0);
+      await expect(page.locator(".touch-confirm")).toHaveCount(0);
+      await expect(page.locator(".touch-cancel")).toHaveCount(0);
       await expect(stick).toBeVisible();
       await expect(menu).toBeVisible();
       await expect(lantern).toBeVisible();
+      await expect(rideBar).toBeHidden();
+
+      // Walk to the Playground bench first to verify tappable SIT prompt on touch.
+      await walkTo(page, 750, 225);
+      await expect(page.locator(".sticker-prompt")).toBeVisible();
+      await expect(page.locator(".sticker-prompt span")).toHaveText("SIT");
+      await page.locator(".sticker-prompt").tap();
+      await step(page, 3);
+      expect((await renderInfo(page)).resting).toBe("playground-bench");
+      // Stand up via moving away.
+      await walkTo(page, 620, 620);
+      expect((await renderInfo(page)).resting).toBeNull();
 
       // Walk with real arrow keys to the Playground swing set at (535, 445) with Maddie trailing.
-      await walkTo(page, 620, 620);
       await walkTo(page, 535, 472);
       expect((await renderInfo(page)).prompt.label).toBe("SWING");
 
-      // Hop onto the Swing with Z -> data-playground="open", no accidental pet reaction.
-      await tapKey(page, "z", 4);
+      // Hop onto the Swing via prompt tap -> data-playground="open", no accidental pet reaction.
+      await page.locator(".sticker-prompt").tap();
+      await step(page, 4);
       expect((await renderInfo(page)).playground.activeKind).toBe("swing");
       expect((await renderInfo(page)).petting).toBeNull();
       await expect(html).toHaveAttribute("data-playground", "open");
+      await expect(html).toHaveAttribute("data-playground-pump", "on");
       await expect(html).not.toHaveAttribute("data-vista", "open");
       await expect(stick).toBeHidden();
       await expect(menu).toBeHidden();
       await expect(lantern).toBeHidden();
-      await expect(confirm).toBeVisible();
-      await expect(cancel).toBeVisible();
+      await expect(rideBar).toBeVisible();
+      await expect(pumpBtn).toBeVisible();
+      await expect(pumpBtn).toHaveText("Pump");
+      await expect(exitBtn).toBeVisible();
+      await expect(exitBtn).toHaveText("Hop Off");
 
-      // Pump the swing with Z -> increments pumps and STILL never pets Maddie!
-      await tapKey(page, "z", 6);
+      // Tap direct-touch Pump pill -> increments pumps and STILL never pets Maddie!
+      await pumpBtn.tap();
+      await step(page, 6);
       const afterPump = await renderInfo(page);
       expect(afterPump.playground.activeKind).toBe("swing");
       expect(afterPump.playground.pumps).toBeGreaterThanOrEqual(1);
       expect(afterPump.petting).toBeNull();
 
-      // Dismount with X -> clears data-playground and restores phone touch chrome cleanly.
-      await tapKey(page, "x", 4);
+      // Tap direct-touch Hop Off pill -> clears data-playground and restores phone touch chrome.
+      await exitBtn.tap();
+      await step(page, 4);
       expect((await renderInfo(page)).playground.activeKind).toBeNull();
       await expect(html).not.toHaveAttribute("data-playground", "open");
+      await expect(html).not.toHaveAttribute("data-playground-pump", "on");
+      await expect(rideBar).toBeHidden();
       await expect(stick).toBeVisible();
       await expect(menu).toBeVisible();
       await expect(lantern).toBeVisible();
@@ -151,7 +174,7 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
   );
 
   test(
-    "phone Bay Vista Binoculars sets data-playground & data-vista and hides vitals & QA trigger",
+    "phone Bay Vista Binoculars shows Back pill only, hides vitals & QA trigger, and exits on tap",
     { tag: "@smoke" },
     async ({ browser }) => {
       const context = await browser.newContext({
@@ -175,7 +198,9 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
       const qaTrigger = page.locator(".qa-touch-trigger");
       const stick = page.locator(".touch-stick");
       const menu = page.locator(".touch-menu");
-      const cancel = page.locator(".touch-cancel");
+      const rideBar = page.locator(".touch-ride-bar");
+      const pumpBtn = page.locator(".touch-ride-pump");
+      const exitBtn = page.locator(".touch-ride-exit");
 
       await expect(html).toHaveAttribute("data-touch", "on");
       await expect(vitals).toBeVisible();
@@ -189,17 +214,23 @@ test.describe("Milestone 274: Phone Playground & Vista Hygiene + Confirm Isolati
       expect((await renderInfo(page)).playground.activeKind).toBe("binoculars");
       await expect(html).toHaveAttribute("data-playground", "open");
       await expect(html).toHaveAttribute("data-vista", "open");
+      await expect(html).not.toHaveAttribute("data-playground-pump", "on");
       await expect(vitals).toBeHidden();
       await expect(qaTrigger).toBeHidden();
       await expect(stick).toBeHidden();
       await expect(menu).toBeHidden();
-      await expect(cancel).toBeVisible();
+      await expect(rideBar).toBeVisible();
+      await expect(pumpBtn).toBeHidden();
+      await expect(exitBtn).toBeVisible();
+      await expect(exitBtn).toHaveText("Back");
 
-      // Step back cleanly with X -> both flags clear and HUD chrome restores.
-      await tapKey(page, "x", 4);
+      // Tap Back pill cleanly -> both flags clear and HUD chrome restores.
+      await exitBtn.tap();
+      await step(page, 4);
       expect((await renderInfo(page)).playground.activeKind).toBeNull();
       await expect(html).not.toHaveAttribute("data-playground", "open");
       await expect(html).not.toHaveAttribute("data-vista", "open");
+      await expect(rideBar).toBeHidden();
       await expect(vitals).toBeVisible();
       await expect(qaTrigger).toBeVisible();
       await expect(stick).toBeVisible();

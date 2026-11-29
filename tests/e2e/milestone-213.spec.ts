@@ -24,7 +24,7 @@ async function advanceToFinalTravelLine(page: Page): Promise<void> {
 
 test.describe("Milestone 213: Phone Touch Cinema Hygiene", () => {
   test(
-    "phone cutscene hides stick & menu while keeping cancel visible for hold-skipping",
+    "phone cutscene hides stick & menu and shows Hold to Skip pill for direct-touch skipping",
     { tag: "@smoke" },
     async ({ browser }) => {
       const context = await browser.newContext({
@@ -42,12 +42,14 @@ test.describe("Milestone 213: Phone Touch Cinema Hygiene", () => {
       const html = page.locator("html");
       const stick = page.locator(".touch-stick");
       const menu = page.locator(".touch-menu");
-      const cancel = page.locator(".touch-cancel");
+      const skipPill = page.locator(".touch-cutscene-skip");
 
       await expect(html).toHaveAttribute("data-touch", "on");
+      await expect(page.locator(".touch-confirm")).toHaveCount(0);
+      await expect(page.locator(".touch-cancel")).toHaveCount(0);
       await expect(stick).toBeVisible();
       await expect(menu).toBeVisible();
-      await expect(cancel).toBeVisible();
+      await expect(skipPill).toBeHidden();
 
       const started = await page.evaluate(
         () => window.__cloverhollow?.cutscene?.play("plaza-hood-sighting") ?? false,
@@ -58,15 +60,22 @@ test.describe("Milestone 213: Phone Touch Cinema Hygiene", () => {
       await expect(html).toHaveAttribute("data-cutscene", "open");
       await expect(stick).toBeHidden();
       await expect(menu).toBeHidden();
-      await expect(cancel).toBeVisible();
+      await expect(skipPill).toBeVisible();
+      await expect(skipPill).toHaveText("Hold to Skip");
 
-      await page.keyboard.down("x");
+      // Hold the direct-touch skip pill for 35 ticks to skip the cutscene cleanly.
+      await skipPill.dispatchEvent("pointerdown", {
+        pointerId: 1, pointerType: "touch", isPrimary: true, button: 0,
+      });
       await step(page, 35);
-      await page.keyboard.up("x");
+      await skipPill.dispatchEvent("pointerup", {
+        pointerId: 1, pointerType: "touch", isPrimary: true, button: 0,
+      });
       await step(page, 2);
 
       expect((await readState(page)).cutscene).toBeUndefined();
       await expect(html).not.toHaveAttribute("data-cutscene", "open");
+      await expect(skipPill).toBeHidden();
       await expect(stick).toBeVisible();
       await expect(menu).toBeVisible();
 
@@ -76,7 +85,7 @@ test.describe("Milestone 213: Phone Touch Cinema Hygiene", () => {
   );
 
   test(
-    "phone Harmony Flute Wheel hides stick, menu, & confirm while petals stay interactive",
+    "phone Harmony Flute Wheel hides stick & menu while petals and close stay interactive",
     { tag: "@smoke" },
     async ({ browser }) => {
       const context = await browser.newContext({
@@ -107,8 +116,8 @@ test.describe("Milestone 213: Phone Touch Cinema Hygiene", () => {
 
       await expect(page.locator(".touch-stick")).toBeHidden();
       await expect(page.locator(".touch-menu")).toBeHidden();
-      await expect(page.locator(".touch-confirm")).toBeHidden();
-      await expect(page.locator(".touch-cancel")).toBeVisible();
+      await expect(page.locator(".touch-confirm")).toHaveCount(0);
+      await expect(page.locator(".touch-cancel")).toHaveCount(0);
 
       // Tap a Harmony Flute Wheel petal and verify the entered note registers cleanly.
       const beforeNotes = (await readState(page)).puzzleArea?.fluteWheel?.noteSeq ?? 0;
@@ -117,14 +126,13 @@ test.describe("Milestone 213: Phone Touch Cinema Hygiene", () => {
       const afterNotes = (await readState(page)).puzzleArea?.fluteWheel?.noteSeq ?? 0;
       expect(afterNotes).toBeGreaterThan(beforeNotes);
 
-      // Close the wheel cleanly -> touch stick, menu, and confirm restore.
+      // Close the wheel cleanly -> touch stick and menu restore.
       await page.locator(".flute-wheel-close").click();
       await step(page, 2);
       await expect(wheel).toBeHidden();
       await expect(html).not.toHaveAttribute("data-flute-wheel", "open");
       await expect(page.locator(".touch-stick")).toBeVisible();
       await expect(page.locator(".touch-menu")).toBeVisible();
-      await expect(page.locator(".touch-confirm")).toBeVisible();
 
       expect(errors).toEqual([]);
       await context.close();

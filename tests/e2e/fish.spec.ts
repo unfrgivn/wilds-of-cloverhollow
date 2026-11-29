@@ -9,6 +9,7 @@ import {
   readState,
   renderInfo,
   resetPaused,
+  step,
 } from "./helpers";
 
 // Bubblegum Bay Fishing Minigame e2e (spec 8.2): chains from golden-bay.json,
@@ -109,4 +110,67 @@ test("real keys: Bubblegum Bay fishing dock aim, bite, reel, and catch", async (
   expect(end.arcade).toBeNull();
   expect(end.caughtFish).toEqual({ koi: 1 });
   expect(await readHash(page)).toBe(await expectedHash);
+});
+
+test("touch: tapping Pack up button closes Bubblegum Bay fishing without casting", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 874, height: 402 },
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.goto("./?touch=1");
+  await page.waitForFunction(() => Boolean(window.__cloverhollow));
+  await resetPaused(page, "bay");
+
+  const current = await readState(page);
+  const inkObj: unknown = JSON.parse(current.ink);
+  if (
+    typeof inkObj !== "object" ||
+    inkObj === null ||
+    !("variablesState" in inkObj) ||
+    typeof inkObj.variablesState !== "object" ||
+    inkObj.variablesState === null
+  ) {
+    throw new Error("Expected ink variablesState");
+  }
+  const patched = {
+    ...current,
+    player: { x: 1495, y: 315 },
+    facing: "right" as const,
+    ink: JSON.stringify({
+      ...inkObj,
+      variablesState: { ...inkObj.variablesState, sue_joined: true },
+    }),
+  };
+  const ok = await page.evaluate(
+    async (raw) => window.__cloverhollow?.save.importBackup?.(raw) ?? false,
+    JSON.stringify({ version: 11, state: patched }),
+  );
+  expect(ok).toBe(true);
+  await step(page, 2);
+
+  // Tap LOOK prompt -> reveal -> choose "Go fishing with Sue!" -> advance Sue's intro line.
+  await expect(page.locator(".sticker-prompt")).toBeVisible();
+  await page.locator(".sticker-prompt").tap();
+  await step(page, 160);
+  await expect(page.locator(".sticker-choice").first()).toBeVisible();
+  await page.locator(".sticker-choice").first().tap();
+  await step(page, 160);
+  await page.locator(".sticker-dialogue").tap();
+  await step(page, 6);
+
+  expect((await readState(page)).arcade?.game).toBe("fish");
+  const packUp = page.locator("button.fish-escape");
+  await expect(packUp).toBeVisible();
+  await expect(packUp).toHaveText("Pack up");
+  await expect(page.locator(".touch-cancel")).toHaveCount(0);
+
+  // Tapping Pack up exits fishing cleanly without triggering a cast.
+  await packUp.tap();
+  await step(page, 4);
+  expect((await readState(page)).arcade).toBeNull();
+  await expect(page.locator(".fish-overlay")).toBeHidden();
+  await context.close();
 });

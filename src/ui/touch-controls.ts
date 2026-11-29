@@ -4,15 +4,8 @@ import "./touch-controls.css";
 
 const STICK_RADIUS = 56;
 const KNOB_TRAVEL = STICK_RADIUS - 22;
-const BUTTONS = [
-  ["confirm", "✓"],
-  ["cancel", "×"],
-  ["menu", "☰"],
-  ["lantern", ""],
-  ["flute", ""],
-  ["lasso", ""],
-] as const;
-type Button = (typeof BUTTONS)[number][0];
+const BUTTONS = ["menu", "lantern", "flute", "lasso"] as const;
+type Button = (typeof BUTTONS)[number];
 // One of a check's arrow stickers: its class suffix, glyph, name, and the
 // stick direction it holds.
 type Arrow = { side: string; label: string; name: string; direction: Point };
@@ -199,7 +192,7 @@ export function mountTouchControls(): TouchInput {
 
   const releaseButton = (button: Button): (() => void) =>
     (): void => input.setButton(button, false);
-  const createButton = (button: Button, label: string): void => {
+  const createButton = (button: Button): void => {
     const element = document.createElement("button");
     element.className = `touch-button touch-${button}`;
     element.type = "button";
@@ -215,25 +208,65 @@ export function mountTouchControls(): TouchInput {
       element.hidden = true;
       element.setAttribute("aria-label", "flute");
       element.append(fluteIcon());
-    } else if (button === "lasso") {
+    } else {
       element.hidden = true;
       element.setAttribute("aria-label", "lasso");
       element.append(lassoIcon());
-    } else {
-      element.textContent = label;
     }
     element.addEventListener("pointerdown", (event) => {
       event.preventDefault();
-      element.setPointerCapture(event.pointerId);
+      try { element.setPointerCapture(event.pointerId); } catch { /* ignore */ }
       input.setButton(button, true);
       input.tapButton(button);
     });
     const release = releaseButton(button);
     element.addEventListener("pointerup", release);
     element.addEventListener("pointercancel", release);
+    element.addEventListener("lostpointercapture", release);
     (button === "menu" ? root : buttons).append(element);
   };
-  for (const [button, label] of BUTTONS) createButton(button, label);
+  for (const button of BUTTONS) createButton(button);
+
+  const bindPill = (
+    pill: HTMLButtonElement,
+    button: "confirm" | "cancel",
+    tap: boolean,
+  ): void => {
+    pill.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      try { pill.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+      input.setButton(button, true);
+      if (tap) input.tapButton(button);
+    });
+    const release = (): void => input.setButton(button, false);
+    pill.addEventListener("pointerup", release);
+    pill.addEventListener("pointercancel", release);
+    pill.addEventListener("lostpointercapture", release);
+  };
+  const rideBar = document.createElement("div");
+  rideBar.className = "touch-ride-bar";
+  const ridePump = document.createElement("button");
+  ridePump.className = "touch-pill touch-ride-pump";
+  ridePump.type = "button";
+  ridePump.textContent = "Pump";
+  ridePump.setAttribute("aria-label", "Pump");
+  bindPill(ridePump, "confirm", true);
+  const rideExit = document.createElement("button");
+  rideExit.className = "touch-pill touch-ride-exit";
+  rideExit.type = "button";
+  rideExit.textContent = "Hop Off";
+  rideExit.setAttribute("aria-label", "Hop off");
+  bindPill(rideExit, "cancel", true);
+  rideBar.append(ridePump, rideExit);
+  root.append(rideBar);
+
+  const cutsceneSkip = document.createElement("button");
+  cutsceneSkip.className = "touch-pill touch-cutscene-skip";
+  cutsceneSkip.type = "button";
+  cutsceneSkip.textContent = "Hold to Skip";
+  cutsceneSkip.setAttribute("aria-label", "Hold to skip cutscene");
+  bindPill(cutsceneSkip, "cancel", false);
+  root.append(cutsceneSkip);
   // A check's arrows (spec 8.1), shown only while one is in play: a catch's
   // hold it high or low, a lean's lean Fae back or forward. Letting go
   // returns the catch to the middle and stops the lean. Comet Cruise's

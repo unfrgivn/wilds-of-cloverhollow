@@ -3,18 +3,13 @@
   --safe-right: env(safe-area-inset-right);
   --safe-bottom: env(safe-area-inset-bottom);
   --safe-left: env(safe-area-inset-left);
-  --touch-confirm-size: 84px;
   --touch-cancel-size: 58px;
   --touch-gap: 12px;
 }
 
-/* Room the bottom-right buttons take, so the dialogue never covers them. Pure
-   CSS, so it follows the safe-area insets as iOS applies them. */
+/* Touch overlays use direct-touch controls instead of bottom-right ✓/× buttons,
+   so dialogue and close-ups get full safe-area width. */
 :root[data-touch="on"] {
-  --touch-reserve-right: calc(20px + var(--safe-right) + var(--touch-confirm-size) +
-    var(--touch-gap) + var(--touch-cancel-size) + 12px);
-}
-:root[data-touch="on"][data-battle="open"] {
   --touch-reserve-right: 0px;
 }
 
@@ -110,17 +105,6 @@
 }
 .touch-button:active {
   transform: scale(0.95);
-}
-
-.touch-confirm {
-  width: var(--touch-confirm-size);
-  height: var(--touch-confirm-size);
-}
-
-.touch-cancel {
-  width: var(--touch-cancel-size);
-  height: var(--touch-cancel-size);
-  font-size: 22px;
 }
 
 .touch-lantern {
@@ -277,12 +261,13 @@
   stroke-width: 1.3;
   stroke-linejoin: round;
 }
-/* The tools do nothing in a conversation (spec 3.2), so they step aside:
-   dialogue reserves room for confirm and cancel only. */
-:root[data-dialogue="open"] :is(.touch-lantern, .touch-flute, .touch-lasso),
+/* The tools and journal button do nothing in conversations or minigames
+   (spec 3.2), so they step aside. */
+:root[data-dialogue="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-menu),
+:root[data-arcade="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-menu),
 :root[data-cutscene="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-stick, .touch-menu),
 :root[data-playground="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-stick, .touch-menu),
-:root[data-flute-wheel="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-stick, .touch-menu, .touch-confirm),
+:root[data-flute-wheel="open"] :is(.touch-lantern, .touch-flute, .touch-lasso, .touch-stick, .touch-menu),
 :root[data-photo="on"] :is(.touch-lantern, .touch-flute, .touch-lasso),
 :root[data-credits="open"] .touch-lasso {
   display: none;
@@ -335,6 +320,66 @@
 
 :root[data-arcade-game="comet"] .touch-stick {
   display: none;
+}
+
+.touch-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 3px solid #513b32;
+  border-radius: 999px;
+  color: #513b32;
+  background: #fff4d6ee;
+  box-shadow: 0 4px 8px #513b3240;
+  font: 800 16px/1 var(--sticker-font, sans-serif);
+  letter-spacing: 0.02em;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 90ms ease-out;
+}
+.touch-pill:active {
+  transform: scale(0.95);
+}
+
+.touch-ride-bar {
+  position: absolute;
+  right: calc(20px + var(--safe-right));
+  bottom: calc(20px + var(--safe-bottom));
+  display: none;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+:root[data-playground="open"] .touch-ride-bar {
+  display: flex;
+}
+:root[data-dialogue="open"] .touch-ride-bar {
+  display: none;
+}
+.touch-ride-pump {
+  display: none;
+  background: #ffe9a8f2;
+}
+:root[data-playground-pump="on"] .touch-ride-pump {
+  display: inline-flex;
+}
+
+.touch-cutscene-skip {
+  position: absolute;
+  right: calc(20px + var(--safe-right));
+  top: calc(20px + var(--safe-top));
+  display: none;
+  touch-action: none;
+}
+:root[data-cutscene="open"] .touch-cutscene-skip {
+  display: inline-flex;
 }
 
 /* A check's arrows stand where the stick would, only while it is in play
@@ -548,18 +593,21 @@
     0 6px 12px #47321f24;
 }
 .touch-button:focus-visible,
+.touch-pill:focus-visible,
 .photo-touch-btn:focus-visible {
   outline: 3px solid #6b9e56;
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
   .touch-button,
+  .touch-pill,
   .photo-touch-frame,
   .photo-touch-weather,
   .photo-touch-grid {
     transition: none;
   }
   .touch-button:active,
+  .touch-pill:active,
   .photo-touch-frame:active,
   .photo-touch-weather:active,
   .photo-touch-grid:active {
@@ -567,12 +615,14 @@
   }
 }
 :root[data-reduced-motion="on"] .touch-button,
+:root[data-reduced-motion="on"] .touch-pill,
 :root[data-reduced-motion="on"] .photo-touch-frame,
 :root[data-reduced-motion="on"] .photo-touch-weather,
 :root[data-reduced-motion="on"] .photo-touch-grid {
   transition: none;
 }
 :root[data-reduced-motion="on"] .touch-button:active,
+:root[data-reduced-motion="on"] .touch-pill:active,
 :root[data-reduced-motion="on"] .photo-touch-frame:active,
 :root[data-reduced-motion="on"] .photo-touch-weather:active,
 :root[data-reduced-motion="on"] .photo-touch-grid:active {

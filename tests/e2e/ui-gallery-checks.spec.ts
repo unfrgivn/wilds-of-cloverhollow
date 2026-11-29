@@ -76,8 +76,7 @@ const allBattleParts = [".battle-hud", ".battle-commands", ".battle-ring", ".bat
   ".battle-feeling", ".battle-feeling-heart", ".battle-windup",
   ".battle-actions-left", ".battle-together-btn", ".battle-flute-btn", ".battle-lasso-btn",
   ".battle-reward", ".journal-book", ".sticker-dialogue", ".sticker-prompt", ".touch-stick",
-  ".touch-confirm", ".touch-cancel", ".touch-menu"];
-const touchButtonsShown = [".touch-confirm", ".touch-cancel", ".touch-menu"];
+  ".touch-menu"];
 const frogFrames = {
   chaos_idle_01: { x: 0, y: 0, w: 512, h: 512 },
   chaos_burst_01: { x: 512, y: 0, w: 512, h: 512 },
@@ -313,8 +312,9 @@ test.describe("sticker gallery", () => {
             dialogue: dialogue === null ? null : box(dialogue),
             dialogueOnTop: dialogue !== null && atDialogue !== null &&
               dialogue.contains(atDialogue),
-            buttons: [box(document.querySelector(".touch-confirm")),
-              box(document.querySelector(".touch-cancel"))],
+            buttons: [...document.querySelectorAll(".touch-menu")]
+              .filter((button) => button.getClientRects().length > 0)
+              .map((button) => box(button)),
           };
         });
         const layout = bunClawLayout(state, drawn.scale);
@@ -467,9 +467,9 @@ test.describe("sticker gallery", () => {
             dialogue: dialogue === null ? null : box(dialogue),
             dialogueOnTop: dialogue !== null && atDialogue !== null &&
               dialogue.contains(atDialogue),
-            buttons: [box(document.querySelector(".touch-confirm")),
-              box(document.querySelector(".touch-cancel")),
-              box(document.querySelector(".touch-menu"))],
+            buttons: [...document.querySelectorAll(".touch-menu")]
+              .filter((button) => button.getClientRects().length > 0)
+              .map((button) => box(button)),
           };
         });
         const layout = bunSkeeLayout(state, drawn.scale);
@@ -626,7 +626,7 @@ test.describe("sticker gallery", () => {
             },
             dialogue: dialogue !== null && shown(dialogue) ? box(dialogue) : null,
             dialogueOnTop: dialogue !== null && at !== null && dialogue.contains(at),
-            buttons: [...document.querySelectorAll(".touch-confirm, .touch-cancel, .touch-menu")]
+            buttons: [...document.querySelectorAll(".touch-menu")]
               .filter((button) => shown(button)).map((button) => box(button)),
           };
         });
@@ -768,7 +768,7 @@ test.describe("sticker gallery", () => {
             stick: shown(document.querySelector(".touch-stick")),
             dialogue: dialogue !== null && shown(dialogue) ? box(dialogue) : null,
             dialogueOnTop: dialogue !== null && at !== null && dialogue.contains(at),
-            buttons: [...document.querySelectorAll(".touch-confirm, .touch-cancel, .touch-menu")]
+            buttons: [...document.querySelectorAll(".touch-menu")]
               .filter((button) => shown(button)).map((button) => box(button)),
           };
         });
@@ -883,9 +883,9 @@ test.describe("sticker gallery", () => {
             dialogue: shownDialogue === null ? null : box(shownDialogue),
             dialogueOnTop: shownDialogue !== null && atDialogue !== null &&
               shownDialogue.contains(atDialogue),
-            buttons: [box(document.querySelector(".touch-confirm")),
-              box(document.querySelector(".touch-cancel")),
-              box(document.querySelector(".touch-menu"))],
+            buttons: [...document.querySelectorAll(".touch-menu")]
+              .filter((button) => button.getClientRects().length > 0)
+              .map((button) => box(button)),
           };
         });
         type Rect = { x: number; y: number; width: number; height: number };
@@ -971,11 +971,9 @@ test.describe("sticker gallery", () => {
             dialogue: dialogue === null ? null : box(dialogue),
             dialogueOnTop: dialogue !== null && atDialogue !== null &&
               dialogue.contains(atDialogue),
-            buttons: [
-              box(document.querySelector(".touch-confirm")),
-              box(document.querySelector(".touch-cancel")),
-              box(document.querySelector(".touch-menu")),
-            ],
+            buttons: [...document.querySelectorAll(".touch-menu")]
+              .filter((button) => button.getClientRects().length > 0)
+              .map((button) => box(button)),
           };
         });
         const within = (inner: Rect, outer: Rect, label: string): void => {
@@ -1095,11 +1093,9 @@ test.describe("sticker gallery", () => {
               front: contrastOf(".taco-front-text"),
               bowlKey: contrastOf(".taco-bowl-key"),
             },
-            buttons: [
-              box(document.querySelector(".touch-confirm")),
-              box(document.querySelector(".touch-cancel")),
-              box(document.querySelector(".touch-menu")),
-            ],
+            buttons: [...document.querySelectorAll(".touch-menu")]
+              .filter((button) => button.getClientRects().length > 0)
+              .map((button) => box(button)),
           };
         });
         const within = (inner: Rect, outer: Rect, label: string): void => {
@@ -1422,8 +1418,7 @@ test.describe("sticker gallery", () => {
             .filter((item) => item.getBoundingClientRect().width > 0);
           const choices = [...document.querySelectorAll<HTMLElement>(".sticker-choice")]
             .filter((item) => item.getBoundingClientRect().width > 0);
-          const controls = [...document.querySelectorAll<HTMLElement>(
-            ".touch-confirm, .touch-cancel, .touch-menu")];
+          const controls = [...document.querySelectorAll<HTMLElement>(".touch-menu")];
           const intersects = (a: DOMRect, b: DOMRect): boolean =>
             a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
           const commandRects = commands.map((item) => item.getBoundingClientRect());
@@ -1525,7 +1520,7 @@ test.describe("sticker gallery", () => {
           .filter((item) => item.getClientRects().length > 0)
           .map((item) => item.getBoundingClientRect());
         const controls = [...document.querySelectorAll<HTMLElement>(
-          ".touch-confirm, .touch-cancel, .touch-menu",
+          ".touch-menu",
         )].map((item) => item.getBoundingClientRect());
         const hint = document.querySelector<HTMLElement>(".battle-check-hint");
         const hintRect = hint !== null && hint.getClientRects().length > 0
@@ -1574,7 +1569,7 @@ test.describe("sticker gallery", () => {
       const commandRects = [...document.querySelectorAll<HTMLElement>(".battle-command")]
         .map((item) => item.getBoundingClientRect());
       const controls = [...document.querySelectorAll<HTMLElement>(
-        ".touch-confirm, .touch-cancel, .touch-menu",
+        ".touch-menu",
       )].map((item) => item.getBoundingClientRect());
       const feeling = document.querySelector<HTMLElement>(".battle-feeling");
       const dialogue = document.querySelector<HTMLElement>(".sticker-dialogue");
@@ -1598,11 +1593,8 @@ test.describe("sticker gallery", () => {
   for (const [state, shown] of Object.entries(battleParts)) {
     test(`${state} shows exactly its parts`, async ({ page }) => {
       await gallery(page, state);
-      const visible = state.startsWith("journal-") || state.startsWith("battle-")
-        ? shown
-        : [...shown, ...touchButtonsShown];
       for (const part of allBattleParts) {
-        if (visible.includes(part)) await expect(page.locator(part), part).toBeVisible();
+        if (shown.includes(part)) await expect(page.locator(part), part).toBeVisible();
         else await expect(page.locator(part), part).toBeHidden();
       }
       if (state === "battle-command") {
@@ -1813,8 +1805,7 @@ test.describe("sticker gallery", () => {
         const facts = await page.locator(".sticker-dialogue").evaluate((box) => {
           const intersects = (a: DOMRect, b: DOMRect): boolean =>
             a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-          const controls = [...document.querySelectorAll<HTMLElement>(
-            ".touch-confirm, .touch-cancel, .touch-menu")];
+          const controls = [...document.querySelectorAll<HTMLElement>(".touch-menu")];
           const choices = [...document.querySelectorAll<HTMLElement>(".sticker-choice")];
           const boxRect = box.getBoundingClientRect();
           const buttonRects = controls.map((button) => button.getBoundingClientRect());

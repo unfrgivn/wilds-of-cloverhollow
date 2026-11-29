@@ -72,7 +72,7 @@ import { createNavPathFollower, mergeNavSteerInput } from "./shell/nav-steer";
 import { dismissBootLoader, renderBootError, shouldFreezeLiveLoop } from "./shell/lifecycle";
 import {
   bindShellLifecycle, bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
-  syncOpenFlag,
+  syncOpenFlag, syncPlaygroundTouchFlags,
 } from "./shell/shell-bindings";
 import type { QaSession } from "./shell/qa-session";
 
@@ -114,6 +114,7 @@ async function boot(): Promise<void> {
   const lanternButton = document.querySelector<HTMLButtonElement>(".touch-lantern");
   const fluteButton = document.querySelector<HTMLButtonElement>(".touch-flute");
   const lassoButton = document.querySelector<HTMLButtonElement>(".touch-lasso");
+  const rideExitButton = document.querySelector<HTMLButtonElement>(".touch-ride-exit");
   const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
   const dialogueBox = createDialogueBox(uiRoot); const prompt = createPrompt(uiRoot);
   const noticeMarks = createNoticeMarks(uiRoot); const fluteWheel = createFluteWheel(uiRoot);
@@ -481,7 +482,7 @@ async function boot(): Promise<void> {
       state.battle === null && state.arcade === null && state.finale !== "credits" &&
         state.cutscene === undefined && titleMode === null && !clubhouseHub.isAnyOpen() &&
         !gate.discoveryOpen
-        ? view.promptView(state) : { visible: false, label: "", x: 0, y: 0 },
+        ? view.promptView(state, touchActive) : { visible: false, label: "", x: 0, y: 0 },
     );
     noticeMarks.render(view.noticeMarks(state));
     const battle = battleView(content.world, state); const activeBattle = battle !== null;
@@ -540,8 +541,8 @@ async function boot(): Promise<void> {
     syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen());
     syncOpenFlag("workbench", clubhouseHub.workbench.isOpen());
     syncOpenFlag("fluteWheel", fluteWheelView.visible);
-    const pg = state.playground?.active !== undefined; syncOpenFlag("playground", pg);
-    syncOpenFlag("vista", state.playground?.active?.kind === "binoculars"); defeat.render();
+    const pgKind = state.playground?.active?.kind; const pg = pgKind !== undefined;
+    syncPlaygroundTouchFlags(pgKind, rideExitButton); defeat.render();
     const checkKind = state.battle?.phase === "check" ? state.battle.check?.kind : undefined;
     if (checkKind !== undefined) document.documentElement.dataset.check = checkKind;
     else delete document.documentElement.dataset.check;

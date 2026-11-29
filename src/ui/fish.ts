@@ -40,6 +40,7 @@ export function createFish(
   calibration: FishCalibration,
   image: string,
   onConfirmHold: (held: boolean) => void = () => undefined,
+  onCancel: () => void = () => undefined,
 ): {
   render: (
     view: FishView | null,
@@ -75,9 +76,19 @@ export function createFish(
   const slotNodes: { wrap: HTMLDivElement; sprite: HTMLDivElement; frame: string }[] = [];
 
   // Top-right escape pill and Personal Best result pill.
-  const escape = element("div", "fish-escape", stage);
+  const escape = element("button", "fish-escape", stage);
+  escape.type = "button";
+  escape.setAttribute("aria-label", "Pack up fishing rod");
   const escapeText = element("span", "fish-escape-text", escape);
   setText(escapeText, "Esc · Pack up");
+  escape.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!escape.hidden) onCancel();
+  });
+  escape.addEventListener("click", (event) => {
+    if (event.detail === 0 && !escape.hidden) onCancel();
+  });
   const bestBadge = element("div", "arcade-best-badge", stage);
   bestBadge.hidden = true;
 
@@ -196,7 +207,7 @@ export function createFish(
     const touchOn = document.documentElement.dataset.touch === "on";
     setText(
       escapeText,
-      touchOn ? "× · Pack up" : adaptHintForInputMode("Esc · Pack up", inputMode),
+      touchOn ? "Pack up" : adaptHintForInputMode("Esc · Pack up", inputMode),
     );
     setStyle(escapeText, "font-size", `${Math.max(9, Math.round(layout.escape.height * 0.42))}px`);
     setStyle(bestBadge, "top", `${layout.escape.y}px`);

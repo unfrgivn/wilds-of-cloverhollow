@@ -415,7 +415,9 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       domAtlas(FISH_ATLAS),
       painting("assets/arcade/fishing-dock.json", parseFishCalibration),
     ]).then(([, p]) =>
-      createFish(uiRoot, (f) => atlasFrame(FISH_ATLAS, f), p.calibration, p.image, onConfirmHold),
+      createFish(
+        uiRoot, (f) => atlasFrame(FISH_ATLAS, f), p.calibration, p.image, onConfirmHold, onCancel,
+      ),
     ),
   );
   const tacoOverlay = makeLazy<InputModeOverlay<TacoView, TacoInfo>>(() =>

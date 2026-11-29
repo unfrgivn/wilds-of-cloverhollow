@@ -29,11 +29,12 @@ describe("Milestone 213: Phone Touch & Travel-Vignette Cinema Hygiene CSS Gate",
     expect(fluteLine, "flute-wheel touch selector").toBeDefined();
     expect(fluteLine).toContain(".touch-stick");
     expect(fluteLine).toContain(".touch-menu");
-    expect(fluteLine).toContain(".touch-confirm");
+    expect(fluteLine).not.toContain(".touch-confirm");
     expect(fluteLine).not.toContain(".touch-cancel");
     expect(touchCss).toMatch(
       /:root\[data-flute-wheel="open"\][^{]*\{[^}]*display:\s*none;/,
     );
+    expect(touchCss).toContain(':root[data-cutscene="open"] .touch-cutscene-skip');
 
     expect(touchCss).toMatch(
       /:root\[data-shrine="open"\]\s+\.touch-controls\s*\{\s*display:\s*none;\s*\}/,

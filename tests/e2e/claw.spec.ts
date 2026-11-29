@@ -108,8 +108,8 @@ function clawNumbers(): { speed: number; pup: { x: number; z: number } } {
   return { speed: content.claw.speed, pup: { x: pup.x, z: pup.z } };
 }
 
-// On a phone, the claw takes the same two holds on the confirm sticker.
-test("touch: two holds on the confirm sticker win the pup @smoke", async ({ browser }) => {
+// On a phone, the claw takes the same two holds directly on the cabinet overlay.
+test("touch: two holds on the claw cabinet win the pup @smoke", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 874, height: 402 },
     hasTouch: true,
@@ -131,15 +131,16 @@ test("touch: two holds on the confirm sticker win the pup @smoke", async ({ brow
   const game = (await readState(page)).arcade;
   if (game?.game !== "claw") throw new Error("the claw machine didn't open");
   const { speed, pup } = clawNumbers();
-  const confirm = page.locator(".touch-confirm");
-  await expect(confirm).toBeVisible();
+  const cabinet = page.locator(".arcade-overlay");
+  await expect(cabinet).toBeVisible();
+  await expect(page.locator(".touch-confirm")).toHaveCount(0);
   const holdFor = async (ticks: number): Promise<void> => {
-    await confirm.dispatchEvent("pointerdown", {
-      pointerId: 1, pointerType: "touch", isPrimary: true,
+    await cabinet.dispatchEvent("pointerdown", {
+      pointerId: 1, pointerType: "touch", isPrimary: true, button: 0,
     });
     await step(page, ticks);
-    await confirm.dispatchEvent("pointerup", {
-      pointerId: 1, pointerType: "touch", isPrimary: true,
+    await cabinet.dispatchEvent("pointerup", {
+      pointerId: 1, pointerType: "touch", isPrimary: true, button: 0,
     });
     await step(page, 1);
   };

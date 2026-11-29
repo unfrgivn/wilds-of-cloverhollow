@@ -92,6 +92,8 @@ test(
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
       await enterParkPupBattle(page);
 
+      await expect(page.locator(".touch-confirm")).toHaveCount(0);
+      await expect(page.locator(".touch-cancel")).toHaveCount(0);
       for (let count = 0; count < 40; count += 1) {
         const battle = await readBattle(page);
         expect(battle?.phase).not.toBe("check");

@@ -131,7 +131,8 @@ test("touch: tap Continue to resume", async ({ browser }) => {
   await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await step(page, 2);
   expect(await titleMode(page)).toBeNull();
-  await expect(page.locator(".touch-confirm")).toBeVisible();
+  await expect(page.locator(".touch-menu")).toBeVisible();
+  await expect(page.locator(".touch-stick")).toBeVisible();
   expect((await readState(page)).area).toBe("kitchen");
   await context.close();
 });

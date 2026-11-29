@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { loadContent } from "../../src/content/load";
+import { createState } from "../../src/core";
+import { REST_SPOTS } from "../../src/core/rest";
 import { TouchInput, tracePointer } from "../../src/platform/touch";
+import { computePromptScreenView } from "../../src/render/view-projections";
 import { fluteIcon, lanternIcon, lassoIcon } from "../../src/ui/touch-controls";
 
 describe("touch choice latch", () => {
@@ -110,5 +114,126 @@ describe("touch tool SVG icons", () => {
     expect(battleIconSource).toContain("battle-lasso-tail");
     expect(battleIconSource).toContain("battle-lasso-knot");
     expect(battleIconSource).toContain("battle-lasso-star");
+  });
+});
+
+describe("direct-touch replacements (no .touch-confirm / .touch-cancel)", () => {
+  const { world } = loadContent();
+  const camera = { x: 0, y: 0 };
+
+  it("removes .touch-confirm and .touch-cancel while keeping TouchInput confirm/cancel", () => {
+    const touchTs = readFileSync("src/ui/touch-controls.ts", "utf8");
+    const touchCss = readFileSync("src/ui/touch-controls.css", "utf8");
+    const creditsCss = readFileSync("src/ui/credits.css", "utf8");
+
+    expect(touchTs).not.toContain('["confirm"');
+    expect(touchTs).not.toContain('["cancel"');
+    expect(touchCss).not.toContain(".touch-confirm");
+    expect(touchCss).not.toContain(".touch-cancel");
+    expect(creditsCss).not.toContain(".touch-cancel");
+    expect(touchCss).toMatch(/:root\[data-touch="on"\]\s*\{\s*--touch-reserve-right:\s*0px;\s*\}/);
+
+    // TouchInput itself still supports confirm/cancel for direct-touch UI callbacks.
+    const input = new TouchInput();
+    input.tapButton("confirm");
+    expect(input.sample().confirm).toBe(true);
+    expect(input.sample().confirm).toBe(false);
+    input.setButton("cancel", true);
+    expect(input.sample().cancel).toBe(true);
+    input.setButton("cancel", false);
+    expect(input.sample().cancel).toBe(false);
+  });
+
+  it("projects SIT/PET prompts on touch for benches, companions, and sanctuary critters", () => {
+    const firstSpawn = (area: string): string => {
+      const spawn = Object.keys(world.areas[area]?.spawns ?? {})[0];
+      if (spawn === undefined) throw new Error(`Missing spawn in area ${area}`);
+      return spawn;
+    };
+
+    // 1. Bench rest spot -> SIT on touch, hidden on desktop.
+    const parkBench = REST_SPOTS.find((spot) => spot.id === "park-bench");
+    if (parkBench === undefined) throw new Error("Missing park-bench");
+    const atBench = {
+      ...createState(world, { area: "park", spawn: firstSpawn("park"), seed: 7, party: [] }),
+      player: { x: parkBench.x, y: parkBench.y },
+      facing: "down" as const,
+    };
+    expect(computePromptScreenView(world, atBench, camera, 1280, 720, 1280, 720).visible).toBe(
+      false,
+    );
+    const benchTouch = computePromptScreenView(world, atBench, camera, 1280, 720, 1280, 720, true);
+    expect(benchTouch.visible).toBe(true);
+    expect(benchTouch.label).toBe("SIT");
+
+    // 2. Pettable companion (Maddie) -> PET on touch, hidden on desktop.
+    const openPark = createState(world, {
+      area: "park",
+      spawn: firstSpawn("park"),
+      seed: 7,
+      party: ["maddie"],
+    });
+    const withMaddie = {
+      ...openPark,
+      player: { x: 420, y: 760 },
+      facing: "down" as const,
+      party: openPark.party.map((m) => (m.id === "maddie" ? { ...m, x: 420, y: 790 } : m)),
+    };
+    expect(computePromptScreenView(world, withMaddie, camera, 1280, 720, 1280, 720).visible).toBe(
+      false,
+    );
+    const petTouch = computePromptScreenView(world, withMaddie, camera, 1280, 720, 1280, 720, true);
+    expect(petTouch.visible).toBe(true);
+    expect(petTouch.label).toBe("PET");
+
+    // 3. Sanctuary calm critter -> PET on touch, hidden on desktop.
+    const sanctuaryArea = world.areas.sanctuary;
+    const frogNpc = sanctuaryArea?.npcs.find((npc) => npc.id === "sanctuary-frog");
+    if (frogNpc === undefined) throw new Error("Missing sanctuary-frog");
+    const sanctuaryBase = createState(world, {
+      area: "sanctuary",
+      spawn: firstSpawn("sanctuary"),
+      seed: 7,
+      party: [],
+    });
+    const nearCritter = {
+      ...sanctuaryBase,
+      critters: { ...sanctuaryBase.critters, "fountain-frog": "calm" as const },
+      player: { x: frogNpc.point.x + 56, y: frogNpc.point.y },
+      facing: "right" as const,
+    };
+    expect(
+      computePromptScreenView(world, nearCritter, camera, 1280, 720, 1280, 720).visible,
+    ).toBe(false);
+    const critterTouch = computePromptScreenView(
+      world, nearCritter, camera, 1280, 720, 1280, 720, true,
+    );
+    expect(critterTouch.visible).toBe(true);
+    expect(critterTouch.label).toBe("PET");
+  });
+
+  it("mounts playground ride pills, cutscene hold-skip pill, and tappable fish Pack up", () => {
+    const touchTs = readFileSync("src/ui/touch-controls.ts", "utf8");
+    const touchCss = readFileSync("src/ui/touch-controls.css", "utf8");
+    const fishTs = readFileSync("src/ui/fish.ts", "utf8");
+    const fishCss = readFileSync("src/ui/fish.css", "utf8");
+    const assetsTs = readFileSync("src/shell/assets.ts", "utf8");
+
+    expect(touchTs).toContain("touch-ride-bar");
+    expect(touchTs).toContain("touch-ride-pump");
+    expect(touchTs).toContain("touch-ride-exit");
+    expect(touchTs).toContain("touch-cutscene-skip");
+    expect(touchTs).toContain('"Hold to Skip"');
+    expect(touchCss).toContain(':root[data-playground="open"] .touch-ride-bar');
+    expect(touchCss).toContain(':root[data-playground-pump="on"] .touch-ride-pump');
+    expect(touchCss).toContain(':root[data-cutscene="open"] .touch-cutscene-skip');
+    expect(touchCss).toContain(".touch-pill:focus-visible");
+
+    expect(fishTs).toContain('element("button", "fish-escape", stage)');
+    expect(fishTs).toContain('touchOn ? "Pack up"');
+    expect(fishTs).toContain("event.stopPropagation()");
+    expect(fishCss).toContain("pointer-events: auto;");
+    expect(fishCss).toContain("touch-action: manipulation;");
+    expect(assetsTs).toContain("onConfirmHold, onCancel");
   });
 });

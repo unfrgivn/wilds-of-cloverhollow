@@ -129,9 +129,9 @@ test("real keys: Mr. Pip calmed, a game of skee-ball, and a prize for tickets", 
   expect(await readHash(page)).toBe(await expectedHash);
 });
 
-// On a phone, a tap on the confirm sticker sets the aim and a hold on it rolls
+// On a phone, a tap on the skee lane sets the aim and a hold on it rolls
 // the ball: into the 50, aimed at the middle and held for its height.
-test("touch: a tap and a hold on the confirm sticker roll a 50 @smoke", async ({ browser }) => {
+test("touch: a tap and a hold on the skee lane roll a 50 @smoke", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 874, height: 402 },
     hasTouch: true,
@@ -148,11 +148,12 @@ test("touch: a tap and a hold on the confirm sticker roll a 50 @smoke", async ({
     if ((await probe(page)).phase === "aiming") break;
   }
   const { centre, powerStep, fifty } = skeeNumbers();
-  const confirm = page.locator(".touch-confirm");
-  await expect(confirm).toBeVisible();
+  const lane = page.locator(".skee-overlay");
+  await expect(lane).toBeVisible();
+  await expect(page.locator(".touch-confirm")).toHaveCount(0);
   const touch = async (down: boolean): Promise<void> => {
-    await confirm.dispatchEvent(down ? "pointerdown" : "pointerup", {
-      pointerId: 1, pointerType: "touch", isPrimary: true,
+    await lane.dispatchEvent(down ? "pointerdown" : "pointerup", {
+      pointerId: 1, pointerType: "touch", isPrimary: true, button: 0,
     });
   };
   // The arrow sweeps; tap as it reaches the middle (the tap's own tick doesn't

@@ -128,8 +128,8 @@ test("touch: the arrow stickers lean Fae back and forward", async ({ browser }) 
   await expect(page.locator(".touch-lean")).toBeVisible();
   await expect(page.locator(".touch-reach")).toBeHidden();
   await expect(page.locator(".touch-stick")).toBeHidden();
-  await expect(page.locator(".touch-confirm")).toBeHidden();
-  await expect(page.locator(".touch-cancel")).toBeHidden();
+  await expect(page.locator(".touch-confirm")).toHaveCount(0);
+  await expect(page.locator(".touch-cancel")).toHaveCount(0);
   const hint = page.locator(".battle-check-hint");
   await expect(hint).toBeVisible();
   const meters = page.locator(".battle-meter");

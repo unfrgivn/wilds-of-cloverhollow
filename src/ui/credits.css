@@ -266,7 +266,6 @@
 :root[data-credits="open"] .touch-controls { pointer-events: none; }
 :root[data-credits="open"] .touch-stick,
 :root[data-credits="open"] .touch-menu,
-:root[data-credits="open"] .touch-cancel,
 :root[data-credits="open"] .touch-lantern,
 :root[data-credits="open"] .touch-flute { display: none; }
 @media (prefers-reduced-motion: reduce) {

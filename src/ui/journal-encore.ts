@@ -20,9 +20,11 @@ export type JournalEncoreCase = {
 };
 
 const BOSS_ACCENTS: Readonly<Record<string, string>> = {
-  gull: "#5fa8c4", "arcade-keeper": "#e37e6d", lifeguard: "#55b8b4",
-  "lodge-keeper": "#6e9bd6", "art-teacher": "#a779c8", principal: "#d7a43d",
-  "moon-owl": "#7585c9", "taco-chef": "#e09142", "hooded-kid": "#9c74d6",
+  gull: "#5fa8c4", "arcade-keeper": "#e37e6d", lifeguard: "#55b8b4", "lodge-keeper": "#6e9bd6",
+  "art-teacher": "#a779c8", principal: "#d7a43d", "moon-owl": "#7585c9", "taco-chef": "#e09142",
+  custodian: "#c89d58", "mill-keeper": "#d4a65e", "harbor-master": "#4f9fc2",
+  "glass-sculptor": "#5bc4be", "quartz-guardian": "#a482e0", "ski-captain": "#6aa0d8",
+  "dream-stag": "#c088e6", "hooded-kid": "#9c74d6",
 };
 
 const CUP_BODY =
@@ -154,7 +156,7 @@ export function createJournalEncoreCase(options?: {
   setAttribute(grid, "role", "list");
   const footer = element("p", "journal-encore-footer", card);
   const treasuresBtn = makeButton(
-    "journal-encore-btn", "Open Dream Encore Trophies", "★ Encore · 0/9",
+    "journal-encore-btn", "Open Dream Encore Trophies", "★ Encore · 0/16",
   );
   treasuresBtn.hidden = true;
   let openState = false; let lastSig = ""; let tiles: HTMLElement[] = [];
@@ -198,12 +200,11 @@ export function createJournalEncoreCase(options?: {
     tiles = summary.entries.map((entry) => buildEncoreTile(entry, summary.unlocked));
     grid.replaceChildren(...tiles);
     footer.classList.toggle("is-complete", complete);
-    setText(
-      footer,
-      complete
-        ? "★ All 9 Dream Encore Trophies Claimed — Radiant Trophy Gleams in the Clubhouse!"
-        : "Visit the Wildlife Sanctuary Dream Memory Shrine to replay bosses with Star Challenges!",
-    );
+    const doneText = `★ All ${summary.total} Dream Encore Trophies Claimed — ` +
+      "Radiant Trophy Gleams in the Clubhouse!";
+    const openText =
+      "Visit the Wildlife Sanctuary Dream Memory Shrine to replay bosses with Star Challenges!";
+    setText(footer, complete ? doneText : openText);
   };
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });

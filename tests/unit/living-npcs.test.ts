@@ -208,7 +208,7 @@ describe("Living NPC Ink externals, knots, and spoiler safety", () => {
         "taco-chef": "calm",
       },
     };
-    expect(BOSS_SET_PIECES.length).toBe(9);
+    expect(BOSS_SET_PIECES.length).toBe(16);
     expect(bossesCalmedCount(world, base)).toBe(0);
     expect(bossesCalmedCount(world, state)).toBe(3);
     const facts = inkFacts(world, state);

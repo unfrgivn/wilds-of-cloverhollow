@@ -254,12 +254,12 @@ describe("Track E18A: Cozy Replay Shrine / Boss Encore", () => {
     expect(closed.state.dialogue).toBeNull();
     expect(closed.events).toContainEqual({ type: "open-encore-shrine" });
 
-    // Post-finale: full 9-boss roster unlocked
+    // Post-finale: full 16-boss roster unlocked
     const festival = createState(world, fixtures.festival!);
     const fullView = buildEncoreShrineView(world, festival);
     expect(fullView.unlocked).toBe(true);
     expect(fullView.finaleUnlocked).toBe(true);
-    expect(fullView.unlockedBosses).toBe(9);
+    expect(fullView.unlockedBosses).toBe(16);
   });
 
   it("applies Brisk Breeze across all 8 check kinds and respects Gentle Timing", () => {

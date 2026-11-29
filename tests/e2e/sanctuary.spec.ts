@@ -65,7 +65,7 @@ test("real keys: Wildlife Sanctuary living meadow matches Bun hash at 1280x720 a
         }
 
         if (!fernTalk && state.area === "sanctuary" && state.dialogue?.knot === "ranger_fern" &&
-            state.dialogue.text.includes("9 of 17") &&
+            state.dialogue.text.includes("9 of 22") &&
             state.dialogue.revealed >= state.dialogue.text.length) {
           await expect(page).toHaveScreenshot("sanctuary-fern-1280.png");
           fernTalk = true;
@@ -73,7 +73,7 @@ test("real keys: Wildlife Sanctuary living meadow matches Bun hash at 1280x720 a
 
         if (!boardRead && state.area === "sanctuary" &&
             state.dialogue?.knot === "sanctuary_board" &&
-            state.dialogue.text.includes("9 of 17")) {
+            state.dialogue.text.includes("9 of 22")) {
           boardRead = true;
         }
 

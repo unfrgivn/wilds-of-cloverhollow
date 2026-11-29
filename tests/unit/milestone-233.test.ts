@@ -130,9 +130,9 @@ describe("Milestone 232: Travel Departure Foley, Weather Vignettes & 16/16 Valle
         "Clubhouse · ★ 100% Valley Explorer",
       );
 
-      // Full 16/16 state without Taco Truck record (15/16) stays 100% Valley Explorer.
+      // Full 20/20 state without Taco Truck record (19/20) stays 100% Valley Explorer.
       const legendState = buildFullLegendState();
-      expect(evaluateMeritRibbons(world, legendState, emptyRecords).earned).toBe(15);
+      expect(evaluateMeritRibbons(world, legendState, emptyRecords).earned).toBe(19);
       expect(continueDetail(world, legendState)).toBe("Clubhouse · ★ 100% Valley Explorer");
       expect(continueDetail(world, legendState, emptyRecords)).toBe(
         "Clubhouse · ★ 100% Valley Explorer",
@@ -153,13 +153,13 @@ describe("Milestone 232: Travel Departure Foley, Weather Vignettes & 16/16 Valle
         );
       }
 
-      // All 16/16 Valley Merit Ribbons stitched -> ★ 16/16 Valley Legend!
+      // All 20/20 Valley Merit Ribbons stitched -> ★ 20/20 Valley Legend!
       expect(evaluateMeritRibbons(world, legendState, tacoRecords).complete).toBe(true);
       expect(continueDetail(world, legendState, tacoRecords)).toBe(
-        "Clubhouse · ★ 16/16 Valley Legend",
+        "Clubhouse · ★ 20/20 Valley Legend",
       );
       expect(continueDetail(world, { ...legendState, area: "plaza" }, tacoRecords)).toBe(
-        "Town plaza · ★ 16/16 Valley Legend",
+        "Town plaza · ★ 20/20 Valley Legend",
       );
     },
   );

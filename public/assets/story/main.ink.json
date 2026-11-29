@@ -28405,6 +28405,56 @@
         "\n",
         "ev",
         {
+          "VAR?": "mill_bell_keepsake"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Millkeeper Bram's Brass Mill Bell from the Old Cloverhollow Mill! One gentle tap rings out like rushing creek water. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.77"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "sea_glass_pearl"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Sculptor Marina's Sea-Glass Chorus Pearl from the Sunken Sea-Glass Grotto! It shimmers with coastal tide-pool light. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.84"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
           "VAR?": "prism_tuning_fork"
         },
         "/ev",
@@ -28419,7 +28469,57 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.77"
+                "->": ".^.^.^.91"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "hollow_crest_awakened"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ The Ancient Hollow's Heartwood Crest rubbing! Twin woodland bell chimes echo whenever I trace its mossy rings. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.98"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "dream_stag_blessing"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ The Dreamweaver Stag's Starlight Antler Blessing from the Heartwood Sanctuary Gate! Soft lavender stardust sparkles along its ribbon. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.105"
               },
               null
             ]
@@ -28444,7 +28544,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.84"
+                "->": ".^.^.^.112"
               },
               null
             ]
@@ -28469,7 +28569,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.91"
+                "->": ".^.^.^.119"
               },
               null
             ]
@@ -28498,7 +28598,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.101"
+                "->": ".^.^.^.129"
               },
               null
             ]
@@ -28527,7 +28627,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.111"
+                "->": ".^.^.^.139"
               },
               null
             ]
@@ -28552,7 +28652,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.118"
+                "->": ".^.^.^.146"
               },
               null
             ]
@@ -28577,7 +28677,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.125"
+                "->": ".^.^.^.153"
               },
               null
             ]
@@ -28602,7 +28702,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.132"
+                "->": ".^.^.^.160"
               },
               null
             ]
@@ -28627,7 +28727,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.139"
+                "->": ".^.^.^.167"
               },
               null
             ]
@@ -28656,7 +28756,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.148"
+                "->": ".^.^.^.176"
               },
               null
             ]
@@ -28681,7 +28781,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.155"
+                "->": ".^.^.^.183"
               },
               null
             ]
@@ -28706,7 +28806,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.162"
+                "->": ".^.^.^.190"
               },
               null
             ]
@@ -28731,7 +28831,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.169"
+                "->": ".^.^.^.197"
               },
               null
             ]
@@ -32497,6 +32597,110 @@
         "^Chef Mateo even sent up a warm basket of Clover Hills fiesta tacos for the picnic! ",
         "#",
         "^speaker: Dad",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "mill_wheel_restored"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Millkeeper Bram even ground fresh honey-wheat flour down at the restored Old Mill for the celebration loaves! ",
+              "#",
+              "^speaker: Dad",
+              {
+                "->": ".^.^.^.36"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "grotto_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Sue told me the Sunken Sea-Glass Grotto's chimes can be heard all the way from the pier now! ",
+              "#",
+              "^speaker: Dad",
+              {
+                "->": ".^.^.^.43"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "cavern_deep_cleared"
+        },
+        {
+          "VAR?": "springs_vents_cooled"
+        },
+        "||",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ And Jordan says the Deep Crystal Cavern and Pinecone Hot Springs are cozier than ever! ",
+              "#",
+              "^speaker: Dad",
+              {
+                "->": ".^.^.^.52"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "starlight_nexus_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Even the Enchanted Canopy's starlight boughs are shining peacefully above the woods! ",
+              "#",
+              "^speaker: Dad",
+              {
+                "->": ".^.^.^.59"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
         "/#",
         "\n",
         "done",
@@ -44745,6 +44949,191 @@
         "nop",
         "\n",
         "ev",
+        "str",
+        "^otter",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.169"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^pelican",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.178"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^echo-fox",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.187"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^quartz-badger",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.196"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^star-moth",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.205"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
         {
           "VAR?": "total"
         },
@@ -44850,7 +45239,7 @@
               },
               "out",
               "/ev",
-              "^ of 17 valley animals are relaxing right here in the sunshine! ",
+              "^ of 22 valley animals are relaxing right here in the sunshine! ",
               "#",
               "^speaker: Ranger Fern",
               "/#",
@@ -44953,7 +45342,7 @@
               },
               "out",
               "/ev",
-              "^ of 17 valley animals are already visiting our sanctuary meadow! ",
+              "^ of 22 valley animals are already visiting our sanctuary meadow! ",
               "#",
               "^speaker: Ranger Fern",
               "/#",
@@ -45044,7 +45433,7 @@
               },
               "out",
               "/ev",
-              "^ of 17 valley animals are already napping and playing in the meadow! ",
+              "^ of 22 valley animals are already napping and playing in the meadow! ",
               "#",
               "^speaker: Ranger Fern",
               "/#",
@@ -45106,7 +45495,7 @@
           {
             "VAR?": "count"
           },
-          17,
+          22,
           "==",
           "/ev",
           {
@@ -45116,7 +45505,7 @@
           {
             "b": [
               "\n",
-              "^All 17 of 17 valley animals are visiting the Wildlife Sanctuary together! Listen to them chirp, purr, and splash! ",
+              "^All 22 of 22 valley animals are visiting the Wildlife Sanctuary together! Listen to them chirp, purr, and splash! ",
               "#",
               "^speaker: Ranger Fern",
               "/#",
@@ -45148,7 +45537,7 @@
           {
             "b": [
               "\n",
-              "^Right now 0 of 17 valley animals have wandered up here yet. ",
+              "^Right now 0 of 22 valley animals have wandered up here yet. ",
               "#",
               "^speaker: Ranger Fern",
               "/#",
@@ -45179,7 +45568,7 @@
               },
               "out",
               "/ev",
-              "^ of 17 valley animals are visiting the sanctuary meadow! ",
+              "^ of 22 valley animals are visiting the sanctuary meadow! ",
               "#",
               "^speaker: Ranger Fern",
               "/#",
@@ -45282,6 +45671,47 @@
               "^Sunny Cloverhollow is shining brighter than ever! Everyone gathered here to celebrate you, Fae! ",
               "#",
               "^speaker: Ranger Fern",
+              "/#",
+              "\n",
+              "ev",
+              {
+                "VAR?": "mill_wheel_restored"
+              },
+              {
+                "VAR?": "grotto_cleared"
+              },
+              "||",
+              {
+                "VAR?": "cavern_deep_cleared"
+              },
+              "||",
+              {
+                "VAR?": "springs_vents_cooled"
+              },
+              "||",
+              {
+                "VAR?": "starlight_nexus_cleared"
+              },
+              "||",
+              "/ev",
+              [
+                {
+                  "->": ".^.b",
+                  "c": true
+                },
+                {
+                  "b": [
+                    "^ From the restored Old Mill and Sunken Sea-Glass Grotto to the Deep Crystal Cavern, Pinecone Hot Springs, and Enchanted Canopy, every corner of the valley is singing again! ",
+                    "#",
+                    "^speaker: Ranger Fern",
+                    {
+                      "->": ".^.^.^.17"
+                    },
+                    null
+                  ]
+                }
+              ],
+              "nop",
               "/#",
               "\n",
               "ev",
@@ -45496,7 +45926,7 @@
         },
         "out",
         "/ev",
-        "^ of 17 valley animals!\" ",
+        "^ of 22 valley animals!\" ",
         "#",
         "^speaker: Sanctuary Board",
         "/#",
@@ -45505,7 +45935,7 @@
         {
           "VAR?": "count"
         },
-        17,
+        22,
         "==",
         "/ev",
         [
@@ -45516,7 +45946,7 @@
           {
             "b": [
               "\n",
-              "^Every single meadow, shoreline, cavern, and woodland friend has signed the visitor log with a muddy pawprint or feather! ",
+              "^Every single meadow, shoreline, cavern, woodland, and canopy friend has signed the visitor log with a muddy pawprint, wing, or feather! ",
               "#",
               "^speaker: Fae",
               "/#",
@@ -45625,6 +46055,24 @@
         },
         "!",
         "||",
+        "str",
+        "^otter",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "!",
+        "||",
+        "str",
+        "^pelican",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "!",
+        "||",
         "/ev",
         [
           {
@@ -45634,13 +46082,13 @@
           {
             "b": [
               "\n",
-              "^Bubblegum Bay & Cliffside Trail still have coastal birds and shoreline friends waiting for a calm hello. ",
+              "^Bubblegum Bay, Whispering Kelp Cove & Cliffside Trail still have coastal birds, otters, and shoreline friends waiting for a calm hello. ",
               "#",
               "^speaker: Sanctuary Board",
               "/#",
               "\n",
               {
-                "->": ".^.^.^.76"
+                "->": ".^.^.^.88"
               },
               null
             ]
@@ -45684,6 +46132,24 @@
         },
         "!",
         "||",
+        "str",
+        "^echo-fox",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "!",
+        "||",
+        "str",
+        "^quartz-badger",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "!",
+        "||",
         "/ev",
         [
           {
@@ -45693,13 +46159,13 @@
           {
             "b": [
               "\n",
-              "^Pinecone Pass & Crystal Cavern still have mountain and crystal-cave neighbors tucked away in the snow and sparkle. ",
+              "^Pinecone Pass & Deep Crystal Cavern still have mountain and crystal-cave neighbors tucked away in the snow and sparkle. ",
               "#",
               "^speaker: Sanctuary Board",
               "/#",
               "\n",
               {
-                "->": ".^.^.^.104"
+                "->": ".^.^.^.128"
               },
               null
             ]
@@ -45761,6 +46227,15 @@
         },
         "!",
         "||",
+        "str",
+        "^star-moth",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "!",
+        "||",
         "/ev",
         [
           {
@@ -45770,13 +46245,13 @@
           {
             "b": [
               "\n",
-              "^Whispering Woods & Clover Hills still have woodland and hillside critters hiding among the pines and clover. ",
+              "^Whispering Woods, Clover Hills & the Enchanted Canopy still have woodland, hillside, and starlight critters fluttering among the pines and clover. ",
               "#",
               "^speaker: Sanctuary Board",
               "/#",
               "\n",
               {
-                "->": ".^.^.^.144"
+                "->": ".^.^.^.174"
               },
               null
             ]
@@ -46007,6 +46482,51 @@
         "nop",
         "/#",
         "\n",
+        "ev",
+        {
+          "VAR?": "milo_revealed"
+        },
+        {
+          "VAR?": "mill_wheel_restored"
+        },
+        {
+          "VAR?": "grotto_cleared"
+        },
+        "||",
+        {
+          "VAR?": "cavern_deep_cleared"
+        },
+        "||",
+        {
+          "VAR?": "springs_vents_cooled"
+        },
+        "||",
+        {
+          "VAR?": "starlight_nexus_cleared"
+        },
+        "||",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Across the sunlit valley, the restored Old Mill wheel turns, Sea-Glass Grotto chimes hum, the Deep Crystal Cavern and Pinecone Hot Springs sparkle, and the Enchanted Canopy glows warm and calm. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.57"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
         "done",
         null
       ],
@@ -46215,6 +46735,66 @@
         "^Click-clack! Sandy Crab does a cheerful sideways shuffle along the warm sunlit footpath and waves both claws! ",
         "#",
         "^speaker: Sandy Crab ",
+        "/#",
+        "#",
+        "^sound: chime-yellow",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "pet_otter": [
+        "^Splish-splash! Bubble Otter rolls onto its belly in the clover and juggles a shiny river pebble right into Fae's palm! ",
+        "#",
+        "^speaker: Bubble Otter ",
+        "/#",
+        "#",
+        "^sound: chime-green",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "pet_pelican": [
+        "^Clack-whoosh! Tide Pelican fluffs its sea-breeze wings proudly and tilts its sunny bill for a gentle scratch! ",
+        "#",
+        "^speaker: Tide Pelican ",
+        "/#",
+        "#",
+        "^sound: chime-yellow",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "pet_echo_fox": [
+        "^Yip-yip! Echo Fox twirls in a soft lavender shimmer and nudges Fae's boot with its fluffy tail! ",
+        "#",
+        "^speaker: Echo Fox ",
+        "/#",
+        "#",
+        "^sound: chime-green",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "pet_quartz_badger": [
+        "^Snuffle-clink! Quartz Badger holds up a tiny sparkling meadow stone and blinks proudly at Fae! ",
+        "#",
+        "^speaker: Quartz Badger ",
+        "/#",
+        "#",
+        "^sound: chime-yellow",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "pet_star_moth": [
+        "^Flitter-shimmer! Starlight Moth circles Fae's sleeve in a warm golden glow and lands softly on her fingertips! ",
+        "#",
+        "^speaker: Starlight Moth ",
         "/#",
         "#",
         "^sound: chime-yellow",
@@ -46528,7 +47108,7 @@
         "\n",
         "ev",
         "str",
-        "^hooded-kid",
+        "^custodian",
         "/str",
         {
           "x()": "calmed",
@@ -46556,6 +47136,265 @@
               },
               {
                 "->": ".^.^.^.83"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^mill-keeper",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.92"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^harbor-master",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.101"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^glass-sculptor",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.110"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^quartz-guardian",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.119"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^ski-captain",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.128"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^dream-stag",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.137"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        "str",
+        "^hooded-kid",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              {
+                "VAR?": "total"
+              },
+              1,
+              "+",
+              "/ev",
+              {
+                "temp=": "total",
+                "re": true
+              },
+              {
+                "->": ".^.^.^.146"
               },
               null
             ]
@@ -46664,7 +47503,7 @@
                 },
                 "out",
                 "/ev",
-                "^ of 9 calm-down memories are ready to replay. ",
+                "^ of 16 calm-down memories are ready to replay. ",
                 "#",
                 "^speaker: Dream Memory Shrine ",
                 "/#",

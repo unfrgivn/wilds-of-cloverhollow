@@ -19,6 +19,7 @@ import {
 import {
   BIOME_FORMATIONS,
   BOSS_PHASE2_PROFILES,
+  BOSS_SET_PIECES,
   HEART_TO_HEARTS,
   JUKEBOX_ALBUM,
   STINGER_CUES,
@@ -191,6 +192,8 @@ export type CrossTrackCohesionReport = {
   stingersVerified: number;
   footstepSurfacesVerified: number;
   bossPhase2Verified: number;
+  encoreBossesVerified: number;
+  spatialPuzzlesVerified: number;
   expressionPortraitsVerified: number;
   miloPosesVerified: number;
   playgroundAreasVerified: number;
@@ -1645,8 +1648,50 @@ export function auditCrossTrackCohesion(world: World): CrossTrackCohesionReport 
     }
     formationsVerified += 1;
   }
-  if (formationsVerified < 25) {
-    errors.push(`expected >= 25 biome formations, verified ${formationsVerified}`);
+  if (formationsVerified < 30) {
+    errors.push(`expected >= 30 biome formations, verified ${formationsVerified}`);
+  }
+
+  // 2f. Full-world 16-boss Dream Memory Shrine & 37 spatial puzzle contract.
+  let encoreBossesVerified = 0;
+  const encoreBosses = world.encore?.bosses ?? [];
+  const seenEncoreTrophies = new Set<string>();
+  for (const boss of encoreBosses) {
+    if (world.critters[boss.critterId] === undefined) {
+      errors.push(`encore boss "${boss.critterId}" missing in world.critters`);
+      continue;
+    }
+    if (seenEncoreTrophies.has(boss.trophyId)) {
+      errors.push(`duplicate encore trophyId "${boss.trophyId}"`);
+      continue;
+    }
+    seenEncoreTrophies.add(boss.trophyId);
+    if (
+      MILO_NAME_RE.test(boss.title) ||
+      MILO_NAME_RE.test(boss.blurb) ||
+      MILO_NAME_RE.test(boss.encoreIntro)
+    ) {
+      errors.push(`§1.2 Milo secrecy violation in encore boss "${boss.critterId}"`);
+      continue;
+    }
+    encoreBossesVerified += 1;
+  }
+  if (encoreBossesVerified !== 16 || BOSS_SET_PIECES.length !== 16) {
+    errors.push(
+      `expected 16 encore bosses & BOSS_SET_PIECES, ` +
+        `got ${encoreBossesVerified}/${BOSS_SET_PIECES.length}`,
+    );
+  }
+
+  let spatialPuzzlesVerified = 0;
+  for (const area of Object.values(world.areas)) {
+    if (area.id === "harness") continue;
+    spatialPuzzlesVerified += area.puzzles?.goals?.length ?? 0;
+  }
+  if (spatialPuzzlesVerified < 37) {
+    errors.push(
+      `expected >= 37 spatial puzzle goals across playable areas, got ${spatialPuzzlesVerified}`,
+    );
   }
 
   // 3. Dynamic Cozy Weather mechanical synergies (E22: Fishing, Garden, Battle).
@@ -1703,19 +1748,17 @@ export function auditCrossTrackCohesion(world: World): CrossTrackCohesionReport 
     }
   }
 
-  // 5. Source-tree modular line-count hygiene across src/.
+  // 5. Source-tree modular line-count hygiene across src/ (<=520 core, <530 ui & render).
   const srcFiles = walkFiles("src").filter((file) => file.endsWith(".ts"));
   for (const file of srcFiles) {
     if (file === "src/core/types.ts") continue;
     const lines = readFileSync(file, "utf8").trimEnd().split("\n").length;
-    if ((file.startsWith("src/ui/") || file.startsWith("src/render/")) && lines >= 600) {
-      errors.push(`${file} has ${lines} lines (must stay < 600)`);
-    } else if (file === "src/main.ts" && lines >= 880) {
-      errors.push(`src/main.ts has ${lines} lines (must stay < 880)`);
-    } else if (file === "src/core/sim.ts" && lines >= 800) {
-      errors.push(`src/core/sim.ts has ${lines} lines (must stay < 800)`);
-    } else if (lines >= 1000) {
-      errors.push(`${file} has ${lines} lines (must stay < 1000)`);
+    if (file.startsWith("src/core/") && lines > 520) {
+      errors.push(`${file} has ${lines} lines (must stay <= 520)`);
+    } else if ((file.startsWith("src/ui/") || file.startsWith("src/render/")) && lines >= 530) {
+      errors.push(`${file} has ${lines} lines (must stay < 530)`);
+    } else if (lines > 520) {
+      errors.push(`${file} has ${lines} lines (must stay <= 520)`);
     }
   }
 
@@ -1724,6 +1767,8 @@ export function auditCrossTrackCohesion(world: World): CrossTrackCohesionReport 
     stingersVerified,
     footstepSurfacesVerified,
     bossPhase2Verified,
+    encoreBossesVerified,
+    spatialPuzzlesVerified,
     expressionPortraitsVerified,
     miloPosesVerified,
     playgroundAreasVerified,
@@ -1805,7 +1850,9 @@ function printReport(report: ElevationAuditSummary): void {
   console.log(
     `Cohesion: ${cohesion.ostTracksVerified} OST tracks, ${cohesion.stingersVerified} stingers, ` +
       `${cohesion.footstepSurfacesVerified}/7 footsteps, ${cohesion.bossPhase2Verified} boss ` +
-      `Phase-2 profiles, ${cohesion.expressionPortraitsVerified} expression portraits, ` +
+      `Phase-2 profiles, ${cohesion.encoreBossesVerified} Encore bosses, ` +
+      `${cohesion.spatialPuzzlesVerified} spatial puzzles, ` +
+      `${cohesion.expressionPortraitsVerified} expression portraits, ` +
       `${cohesion.miloPosesVerified}/6 Milo poses, ` +
       `${cohesion.playgroundAreasVerified}/3 playground areas, ` +
       `${cohesion.eastRoadPuzzlesVerified}/3 East Road puzzles, ` +

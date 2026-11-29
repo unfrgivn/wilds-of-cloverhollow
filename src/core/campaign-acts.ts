@@ -46,8 +46,8 @@ type RawActDraft = {
 
 /**
  * Evaluates Cloverhollow's woven 4-Act JRPG campaign (16 critical-path beats across
- * all 9 canonical bosses, Crystal Cavern, Starlight Island, Coastal Treasure Hunt,
- * Clubhouse Fix-Up, Enchanted Forest Seal, Ancient Tree Finale, Sanctuary Jubilee &
+ * all 16 bosses, Old Mill, Sunken Sea-Glass Grotto, 4-Room Crystal Cavern, Hot Springs,
+ * Ancient Hollow, Root Labyrinth & Canopy, Ancient Tree Finale, Sanctuary Jubilee &
  * 7 Star Gems) with strict spec §1.2 pre-reveal Milo secrecy.
  */
 export function evaluateCampaignActs(
@@ -69,7 +69,7 @@ export function evaluateCampaignActs(
     {
       act: 1,
       title: "Cloverhollow",
-      region: "Town, School & Hills",
+      region: "Town, School, Mill & Hills",
       accent: "#7ec47f",
       castIds: ["fae", "maddie"],
       beats: [
@@ -91,15 +91,15 @@ export function evaluateCampaignActs(
         {
           id: "act1-east-road",
           label: "Calm Ms. Rowan & Chef Mateo for East Road",
-          done:
-            isSet("bay_road_open") || (isCalmed("art-teacher") && isCalmed("taco-chef")),
+          done: isSet("bay_road_open") || isSet("mill_wheel_restored") ||
+            (isCalmed("art-teacher") && isCalmed("taco-chef")),
         },
       ],
     },
     {
       act: 2,
       title: "Bubblegum Bay",
-      region: "East Road, Island & Trail",
+      region: "East Road, Grotto & Trail",
       accent: "#7ecce6",
       castIds: ["fae", "maddie", "sue"],
       beats: [
@@ -116,9 +116,8 @@ export function evaluateCampaignActs(
         {
           id: "act2-treasure-island",
           label: "Finish Bay Treasure Hunt & Starlight Island",
-          done:
-            (isSet("treasure_found") && isSet("island_shells_solved")) ||
-            isSet("bay_trail_open"),
+          done: (isSet("treasure_found") && isSet("island_shells_solved")) ||
+            isSet("grotto_cleared") || isSet("bay_trail_open"),
         },
         {
           id: "act2-gull",
@@ -130,24 +129,21 @@ export function evaluateCampaignActs(
     {
       act: 3,
       title: "Pinecone Pass & Woods",
-      region: "Pass, Cavern & Clubhouse",
+      region: "Pass, Cavern, Springs & Woods",
       accent: "#f4c96b",
       castIds: ["fae", "maddie", "sue", "jordan"],
       beats: [
         {
           id: "act3-jordan-flurry",
           label: "Recruit Jordan, Lantern & calm Mrs. Flurry",
-          done:
-            isSet("has_lantern") &&
+          done: isSet("has_lantern") &&
             (isCalmed("lodge-keeper") || isSet("lodge_open") || isSet("found_old_trail")),
         },
         {
           id: "act3-cavern",
           label: "Explore Crystal Cavern's glowing mural",
-          done:
-            isSet("cavern_bridge_lit") ||
-            isSet("cavern_spring_found") ||
-            isSet("found_old_trail"),
+          done: isSet("cavern_bridge_lit") || isSet("cavern_spring_found") ||
+            isSet("cavern_deep_cleared") || isSet("found_old_trail"),
         },
         {
           id: "act3-starey-owl",
@@ -164,14 +160,15 @@ export function evaluateCampaignActs(
     {
       act: 4,
       title: "Enchanted Forest",
-      region: "Misty Path, Tree & Jubilee",
+      region: "Misty Path, Canopy & Jubilee",
       accent: "#b89ce8",
       castIds: ["fae", "maddie", "sue", "jordan"],
       beats: [
         {
           id: "act4-forest-seal",
           label: "Unseal Misty Path's 3-Tool Forest Gate",
-          done: isSet("seal_open") || revealed || isSet("festival_toast_done"),
+          done: isSet("seal_open") || isSet("starlight_nexus_cleared") ||
+            revealed || isSet("festival_toast_done"),
         },
         {
           id: "act4-ancient-tree",

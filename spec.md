@@ -590,8 +590,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   respond while a text field has focus: the QA console's input owns the
   keyboard then (section 11), so typing a command never moves Fae or submits
   the dialogue. On touch, a
-  lantern button beside the journal button appears once Fae has the lantern
-  and glows lavender while it's on, and a painted wooden flute button
+  lantern button (`.touch-lantern`, rendering an inline storybook lantern SVG
+  via `lanternIcon()` rather than the magnifying-glass PNG) beside the journal
+  button appears once Fae has the lantern, showing muted unlit glass while off
+  and lighting up with a glowing lavender chamber, star core, and light rays
+  while it's on, and a painted wooden flute button
   (`.touch-flute`, inline SVG rather than a `♪` glyph) beside it once she
   has the flute. The tool buttons step aside while a conversation or a battle
   is open: the tools do nothing then, and the dialogue reserves room for
@@ -1708,8 +1711,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   Runtime spritesheet and prop atlases under `public/assets/` ship as WebP with
   lossless alpha (`cwebp -q 90/92 -alpha_q 100 -m 6`, falling back to
   `-lossless -z 9` if PSNR < 42 dB, via `tools/art/optimize-atlases.ts`,
-  Milestone 91; standalone `public/assets/items/lantern/lantern.png` stays PNG
-  for the CSS touch button), and DOM callers resolve image paths from
+  Milestone 91; standalone `public/assets/items/lantern/lantern.png` remains PNG
+  on disk while `.touch-lantern` renders the inline storybook lantern SVG), and DOM callers resolve image paths from
   `meta.image` via `atlasImagePath` (`src/ui/atlas.ts`).
 
 ## 5. Characters and animation (locked)

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TouchInput, tracePointer } from "../../src/platform/touch";
-import { fluteIcon, lassoIcon } from "../../src/ui/touch-controls";
+import { fluteIcon, lanternIcon, lassoIcon } from "../../src/ui/touch-controls";
 
 describe("touch choice latch", () => {
   it("returns a choice for exactly one sample", () => {
@@ -25,6 +25,37 @@ describe("trace pointer mapping", () => {
 });
 
 describe("touch tool SVG icons", () => {
+  it("renders storybook lantern SVG on .touch-lantern instead of lantern.png", () => {
+    expect(typeof lanternIcon).toBe("function");
+    const ts = readFileSync("src/ui/touch-controls.ts", "utf8");
+    const css = readFileSync("src/ui/touch-controls.css", "utf8");
+
+    expect(ts).not.toMatch(/<text\b|createElementNS\([^)]*["']text["']/i);
+    expect(ts).toContain("element.append(lanternIcon());");
+    expect(ts).toContain('icon.setAttribute("class", "lantern-icon")');
+    expect(ts).toContain("lantern-icon-handle");
+    expect(ts).toContain("lantern-icon-cap");
+    expect(ts).toContain("lantern-icon-glass");
+    expect(ts).toContain("lantern-icon-shine");
+    expect(ts).toContain("lantern-icon-glow");
+    expect(ts).toContain("lantern-icon-outline");
+    expect(ts).toContain("lantern-icon-star");
+    expect(ts).toContain("lantern-icon-rays");
+    expect(ts).toContain("lantern-icon-base");
+
+    expect(css).not.toContain("lantern.png");
+    expect(css).toMatch(/\.touch-lantern\s*\{[^}]*display:\s*inline-flex;/);
+    expect(css).toMatch(/\.touch-lantern\s*\{[^}]*align-items:\s*center;/);
+    expect(css).toMatch(/\.touch-lantern\s*\{[^}]*justify-content:\s*center;/);
+    expect(css).toMatch(/\.touch-lantern svg\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;/);
+    expect(css).toMatch(/\.lantern-icon-glow\s*\{[^}]*opacity:\s*0;/);
+    expect(css).toMatch(/\.lantern-icon-star\s*\{[^}]*opacity:\s*0;/);
+    expect(css).toMatch(/\.lantern-icon-rays\s*\{[^}]*opacity:\s*0;/);
+    expect(css).toMatch(/\.touch-lantern\.is-on\s+\.lantern-icon-glow\s*\{[^}]*opacity:\s*1;/);
+    expect(css).toMatch(/\.touch-lantern\.is-on\s+\.lantern-icon-star\s*\{[^}]*opacity:\s*1;/);
+    expect(css).toMatch(/\.touch-lantern\.is-on\s+\.lantern-icon-rays\s*\{[^}]*opacity:\s*1;/);
+  });
+
   it("renders painted wooden flute SVG on .touch-flute instead of a music note", () => {
     expect(typeof fluteIcon).toBe("function");
     const ts = readFileSync("src/ui/touch-controls.ts", "utf8");

@@ -2,7 +2,6 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import {
   longFlowTimeout,
   openHarness,
-  playBattleCheck,
   readBattle,
   readState,
   renderInfo,
@@ -256,7 +255,7 @@ test.describe("Track E23: Tactical Strategy Bestiary & Phase-2 Signature Checks"
   );
 
   test(
-    "triggers Chef Mateo's Phase-2 Sizzling Fiesta Shell Shuffle signature check live",
+    "triggers Chef Mateo's Phase-2 Sizzling Fiesta banner & direct PR #60 burst live",
     { tag: "@smoke" },
     async ({ page }, testInfo) => {
       const errors: string[] = [];
@@ -276,41 +275,39 @@ test.describe("Track E23: Tactical Strategy Bestiary & Phase-2 Signature Checks"
       await expect(page.locator(".encore-shrine")).toBeHidden();
       await expect.poll(async () => (await readBattle(page)) !== null).toBe(true);
 
-      // Play turns with real keys until Phase 2 triggers Chef Mateo's Shell Shuffle check!
-      let sawSignatureCheck = false;
+      // Play turns with real keys until Phase 2 triggers Chef Mateo's Sizzling Fiesta burst!
+      let sawPhase2Burst = false;
       for (let guard = 0; guard < 180; guard += 1) {
         const battle = await readBattle(page);
         if (battle === null) break;
-        if (battle.phase === "check" && battle.check !== null) {
-          if (battle.calm >= 80 && battle.check.kind === "which-one") {
-            sawSignatureCheck = true;
-            await expect(page.locator(".battle-phase2-banner")).toBeVisible();
-            await expect(page.locator(".battle-phase2-banner")).toContainText("Sizzling Fiesta!");
-            await expect(page.locator(".battle-which-one")).toBeVisible();
-            const bannersClear = await page.evaluate(() => {
-              const enc = document.querySelector(".encore-battle-banner")?.getBoundingClientRect();
-              const p2 = document.querySelector(".battle-phase2-banner")?.getBoundingClientRect();
-              if (!enc || !p2) return false;
-              return p2.top >= enc.bottom - 1;
-            });
-            expect(bannersClear).toBe(true);
-            // Advance a few ticks so the cloche cups are settled and visible for the screenshot.
-            await step(page, 8);
-            await captureReview(page, testInfo, "e23-boss-phase2-signature-1280");
-            await playBattleCheck(page);
-            await step(page, 4);
+        expect(battle.phase).not.toBe("check");
+        expect(battle.check).toBeNull();
+        if (battle.calm >= 80 && battle.phase === "burst") {
+          await expect(page.locator(".battle-phase2-banner")).toBeVisible();
+          await expect(page.locator(".battle-phase2-banner")).toContainText("Sizzling Fiesta!");
+          const bannersClear = await page.evaluate(() => {
+            const enc = document.querySelector(".encore-battle-banner")?.getBoundingClientRect();
+            const p2 = document.querySelector(".battle-phase2-banner")?.getBoundingClientRect();
+            if (!enc || !p2) return false;
+            return p2.top >= enc.bottom - 1;
+          });
+          expect(bannersClear).toBe(true);
+          await captureReview(page, testInfo, "e23-boss-phase2-signature-1280");
+          if (battle.revealed >= battle.message.length) {
+            await tapKey(page, "KeyZ");
+            const resolved = await readBattle(page);
+            expect(resolved?.phase).toBe("burstResult");
+            expect(resolved?.check).toBeNull();
+            expect(["great", "good", "miss"]).toContain(resolved?.lastGrade);
+            await expect(page.locator(".battle-which-one")).toBeHidden();
+            sawPhase2Burst = true;
             break;
           }
-          await playBattleCheck(page);
-          await step(page, 2);
-          continue;
         }
         await tapKey(page, "KeyZ");
       }
 
-      expect(sawSignatureCheck).toBe(true);
-      const afterCheck = await readBattle(page);
-      expect(afterCheck === null || afterCheck.phase !== "check").toBe(true);
+      expect(sawPhase2Burst).toBe(true);
       expect(errors).toEqual([]);
     },
   );

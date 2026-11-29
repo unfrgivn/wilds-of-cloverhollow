@@ -2,13 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   longFlowTimeout,
   openHarness,
-  playBattleCheck,
   readBattle,
   resetPaused,
   step,
 } from "./helpers";
 
 test.describe.configure({ timeout: longFlowTimeout });
+
+const VALID_GRADES = ["great", "good", "miss"] as const;
 
 declare global {
   interface Window {
@@ -72,7 +73,7 @@ async function advanceUntil(
 }
 
 test(
-  "Dual-Friend Synergy Combo spawns SYNERGY! popup and spin-snag adapts to gamepad",
+  "Dual-Friend Synergy Combo spawns SYNERGY! popup under PR #60 RNG and adapts HUD/Peek to gamepad",
   { tag: "@smoke" },
   async ({ page }) => {
     const errors: string[] = [];
@@ -81,22 +82,63 @@ test(
     await installGamepad(page);
     await page.setViewportSize({ width: 1280, height: 720 });
     await openHarness(page);
-    await resetPaused(page, "bay-duo");
+    // Seed 25 deterministically rolls great on Turn 1 Soothe + Burst (sparkle 2) and Dual Combo.
+    await resetPaused(page, "bay-duo", 25);
 
     await advanceUntil(
       page,
       (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
     );
 
-    // Turn 1: Fae Soothe GREAT -> sparkle 1, enemy burst GREAT -> sparkle 2 -> Turn 2 (Sue).
+    // Turn 1: Fae Soothe resolves straight to result -> sparkle 1, enemy burst -> sparkle 2.
     await tapKey(page, "Enter");
-    await playBattleCheck(page);
-    await advanceUntil(page, (battle) => battle?.phase === "check");
-    await playBattleCheck(page);
+    const afterSoothe = await readBattle(page);
+    expect(afterSoothe?.phase).toBe("result");
+    expect(afterSoothe?.check).toBeNull();
+    expect(afterSoothe?.sparkle).toBe(1);
+
+    await advanceUntil(page, (battle) => battle?.phase === "burstResult");
+    const afterBurst = await readBattle(page);
+    expect(afterBurst?.check).toBeNull();
+    expect(afterBurst?.sparkle).toBe(2);
+
     await advanceUntil(
       page,
       (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
     );
+
+    // Verify live keyboard <-> gamepad Battle HUD & Peek tip adaptation before launching Synergy.
+    const fluteKey = page.locator(".battle-flute-btn .battle-action-key");
+    const lassoKey = page.locator(".battle-lasso-btn .battle-action-key");
+    const peekCard = page.locator(".battle-peek-card");
+    await expect(fluteKey).toBeVisible();
+    await expect(fluteKey).toHaveText("F");
+    await expect(lassoKey).toHaveText("R");
+
+    await page.keyboard.press("i");
+    await expect(peekCard).toBeVisible();
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText("confirm");
+
+    await setPad(page, { axes: [0, 0, 0, 0.8] });
+    await expect(fluteKey).toHaveText("RB");
+    await expect(lassoKey).toHaveText("LB");
+    await expect(peekCard.locator(".battle-peek-tip")).not.toContainText("confirm");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText("Press A on matching moves");
+    await setPad(page, {});
+
+    await page.keyboard.press("Shift");
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await expect(fluteKey).toHaveText("F");
+    await expect(lassoKey).toHaveText("R");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText("confirm");
+
+    await page.keyboard.press("Escape");
+    await expect(peekCard).toBeHidden();
 
     const comboBtn = page.locator(".battle-commands .battle-command.is-combo", {
       hasText: "Bubblegum Lasso Spin",
@@ -108,44 +150,29 @@ test(
     }
     await expect(comboBtn).toHaveAttribute("aria-selected", "true");
 
-    // Launch Dual-Friend Synergy Combo -> verify die-cut .battle-popup-assist "SYNERGY! ★".
+    // Launch Dual-Friend Synergy Combo -> direct RNG result + die-cut "SYNERGY! ★" popup.
     await page.keyboard.down("Enter");
     await step(page, 1);
     await page.keyboard.up("Enter");
 
-    const synergyPopup = page.locator(".battle-popup-assist");
+    const afterCombo = await readBattle(page);
+    expect(afterCombo?.phase).toBe("result");
+    expect(afterCombo?.check).toBeNull();
+    expect(afterCombo?.command).toBe("combo:bubblegum-lasso-spin");
+    expect(VALID_GRADES).toContain(afterCombo?.lastGrade);
+    await expect(page.locator(".battle-spin-snag-btn")).toBeHidden();
+
+    const synergyPopup = page.locator(".battle-popup-assist", { hasText: "SYNERGY! ★" });
     await expect(synergyPopup).toBeVisible();
     await expect(synergyPopup).toHaveText("SYNERGY! ★");
     await expect(synergyPopup).toHaveAttribute("data-popup-kind", "assist");
-
-    // Spin lasso into snag phase -> keyboard shows "SNAG!", gamepad adapts to "SNAG! [A]".
-    for (const key of [
-      "ArrowUp",
-      "ArrowRight",
-      "ArrowDown",
-      "ArrowLeft",
-      "ArrowUp",
-      "ArrowRight",
-    ]) {
-      await page.keyboard.down(key);
-      await step(page, 1);
-      await page.keyboard.up(key);
-    }
-
-    const snagBtn = page.locator(".battle-spin-snag-btn");
-    await expect(snagBtn).toBeVisible();
-    await expect(snagBtn).toHaveText("SNAG!");
-
-    await setPad(page, { axes: [0, 0, 0, 0.8] });
-    await expect(snagBtn).toHaveText("SNAG! [A]");
-    await setPad(page, {});
 
     expect(errors).toEqual([]);
   },
 );
 
 test(
-  "whack battle check middle keycap adapts live between keyboard Z and gamepad A",
+  "arcade-encore resolves Mr. Pip bursts via direct PR #60 RNG and adapts HUD/Peek to gamepad",
   { tag: "@smoke" },
   async ({ page }) => {
     const errors: string[] = [];
@@ -161,24 +188,52 @@ test(
       (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
     );
 
-    // Complete Turn 1 command -> triggers whack Popping Ticket Slots burst.
+    // Complete Turn 1 command & Mr. Pip's burst -> direct RNG resolution, zero whack overlay.
     await tapKey(page, "Enter");
-    await playBattleCheck(page);
-    await advanceUntil(page, (battle) => battle?.phase === "check");
+    const afterTurn1 = await readBattle(page);
+    expect(afterTurn1?.phase).toBe("result");
+    expect(afterTurn1?.check).toBeNull();
+    expect(VALID_GRADES).toContain(afterTurn1?.lastGrade);
 
-    await step(page, 2);
-    const middleKey = page.locator(".battle-whack-slot.is-middle .battle-whack-key");
-    await expect(page.locator(".battle-whack")).toBeVisible();
-    await expect(middleKey).toHaveText("Z");
-    await expect(page.locator(".battle-whack-slot.is-up .battle-whack-key")).toHaveText("↑");
+    await advanceUntil(
+      page,
+      (battle) => battle?.phase === "burst" && battle.revealed >= battle.message.length,
+    );
+    await tapKey(page, "Enter");
+    const afterBurst = await readBattle(page);
+    expect(afterBurst?.phase).toBe("burstResult");
+    expect(afterBurst?.check).toBeNull();
+    expect(VALID_GRADES).toContain(afterBurst?.lastGrade);
+    await expect(page.locator(".battle-whack")).toBeHidden();
 
-    // Activate gamepad right stick -> middle keycap switches live to "A".
+    // Advance back to command phase and verify live keyboard <-> gamepad HUD & Peek prompts.
+    await advanceUntil(
+      page,
+      (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
+    );
+    const fluteKey = page.locator(".battle-flute-btn .battle-action-key");
+    const lassoKey = page.locator(".battle-lasso-btn .battle-action-key");
+    const peekCard = page.locator(".battle-peek-card");
+    await expect(fluteKey).toBeVisible();
+    await expect(fluteKey).toHaveText("F");
+    await expect(lassoKey).toHaveText("R");
+
+    await page.keyboard.press("i");
+    await expect(peekCard).toBeVisible();
+    // Flip to foe 2 inside Peek so the tactical tip displays "confirm" -> "A".
+    await page.keyboard.press("ArrowRight");
+    await step(page, 1);
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText("confirm");
+
+    // Activate gamepad right stick -> Battle HUD keycaps & Peek tip adapt live to RB / LB / A.
     await setPad(page, { axes: [0, 0, 0, 0.8] });
-    await expect(middleKey).toHaveText("A");
-    await expect(page.locator(".battle-whack-slot.is-up .battle-whack-key")).toHaveText("↑");
+    await expect(fluteKey).toHaveText("RB");
+    await expect(lassoKey).toHaveText("LB");
+    await expect(peekCard.locator(".battle-peek-tip")).not.toContainText("confirm");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText("Press A on matching moves");
     await setPad(page, {});
 
-    // Keyboard input restores middle keycap back to "Z".
+    // Keyboard input restores Battle HUD keycaps & Peek tip back to F / R / confirm.
     await page.keyboard.press("Shift");
     await page.evaluate(
       () =>
@@ -186,7 +241,11 @@ test(
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
         ),
     );
-    await expect(middleKey).toHaveText("Z");
+    await expect(fluteKey).toHaveText("F");
+    await expect(lassoKey).toHaveText("R");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText("confirm");
+    await page.keyboard.press("Escape");
+    await expect(peekCard).toBeHidden();
 
     expect(errors).toEqual([]);
   },

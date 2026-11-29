@@ -2696,6 +2696,12 @@
     line-height: 1.2;
   }
 }
+@media (max-height: 400px) {
+  .battle-peek-card {
+    gap: 3px;
+    padding: 5px 9px;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .battle-peek-step:hover {
     background: #fff3c4;

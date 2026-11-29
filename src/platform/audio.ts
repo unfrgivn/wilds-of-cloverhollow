@@ -38,12 +38,8 @@ export {
 
 export type SoundLogEntry = { tick: number; cue: SoundCue; played: boolean };
 export type SoundPlayContext = {
-  speaker?: string | null;
-  text?: string;
-  revealed?: number;
-  choiceIndex?: number;
-  expression?: VoiceExpression;
-  inPause?: boolean;
+  speaker?: string | null; text?: string; revealed?: number;
+  choiceIndex?: number; expression?: VoiceExpression; inPause?: boolean;
 };
 // WebKit adds "interrupted" (no gesture yet, or the audio session was taken)
 // to the standard states, so the DOM type doesn't cover what it reports.

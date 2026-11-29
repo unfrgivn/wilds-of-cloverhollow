@@ -86,19 +86,12 @@ function stepTick(
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
     const stepped = stepArcade(world, state, input, gentleTiming, weatherMode);
-    return {
-      state: {
-        ...nextBase,
-        arcade: stepped.arcade,
-        prizes: stepped.prizes,
-        tickets: stepped.tickets,
-        snacks: stepped.snacks,
-        ...(stepped.coins === undefined ? {} : { coins: stepped.coins }),
-        ...(stepped.rng === undefined ? {} : { rng: stepped.rng }),
-        ...(stepped.caughtFish === undefined ? {} : { caughtFish: stepped.caughtFish }),
-      },
-      events: [],
-    };
+    return { state: { ...nextBase, arcade: stepped.arcade, prizes: stepped.prizes,
+      tickets: stepped.tickets, snacks: stepped.snacks,
+      ...(stepped.coins === undefined ? {} : { coins: stepped.coins }),
+      ...(stepped.rng === undefined ? {} : { rng: stepped.rng }),
+      ...(stepped.caughtFish === undefined ? {} : { caughtFish: stepped.caughtFish }),
+    }, events: [] };
   }
   if (state.dialogue !== null) {
     const res = dialogueStep(world, state, input, textSpeed, gentleTiming);

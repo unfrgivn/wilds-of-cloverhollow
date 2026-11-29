@@ -3,30 +3,24 @@ import { element, setAttribute, setText } from "./dom";
 import { coinMarkup, cookieMarkup, gemMarkup, ticketMarkup } from "./icons";
 import { type JournalBadgesRenderView } from "./journal-badges";
 import { createJournalBestiary, type JournalBestiaryRenderView } from "./journal-bestiary";
-import {
-  createJournalCampSection, type JournalCampHandlers,
-  type JournalMemberVitalsView, type JournalVitalsView,
-} from "./journal-camp";
+import { createJournalCampSection, type JournalCampHandlers, type JournalMemberVitalsView,
+  type JournalVitalsView } from "./journal-camp";
 import { createJournalFieldOverlays, type JournalFieldNoteFish } from "./journal-field-note";
 import { createJournalMapPage, type JournalMapView } from "./journal-map";
 import { createFullscreenMapOverlay } from "./map-fullscreen";
 import { createJournalNavController, cycleIndex, type JournalNavDirection } from "./journal-nav";
-import {
-  activateOverlayButton, scrollOverlayContainer, stepOverlayFocus,
-} from "./journal-overlay-nav";
-import {
-  createJournalOptionsPage, makeJournalButton, makeSliderButton, syncSlider, wireSlider,
-  type JournalOptionsHandlers, type JournalOptionsView,
-} from "./journal-options";
+import { activateOverlayButton, scrollOverlayContainer, stepOverlayFocus }
+  from "./journal-overlay-nav";
+import { createJournalOptionsPage, makeJournalButton, makeSliderButton, syncSlider, wireSlider,
+  type JournalOptionsHandlers, type JournalOptionsView } from "./journal-options";
 import { createJournalShelves, type JournalShelfSticker } from "./journal-shelves";
 import type { MinigameRecords } from "../platform/minigame-records";
 import type { AtlasFilter, CarriedTreat, JournalKeepsake, StarGemEntry } from "../core/journal";
 import type { CozyWeatherMode } from "../core/weather";
 import type { LevelStats } from "../core/levels";
 import type { MemberSkillsInfo } from "../core/skills";
-import {
-  renderJournalMemberSkills, renderJournalMemberVitals, type JournalMemberVitalsInline,
-} from "./journal-skills";
+import { renderJournalMemberSkills, renderJournalMemberVitals, type JournalMemberVitalsInline }
+  from "./journal-skills";
 
 export {
   bindOptionsCallbacks, defaultOptionsCallbacks, formatJukeboxLabel, journalControlsLines,

@@ -9,8 +9,7 @@ const titleScore: Score = {
   bpm: 92, stepsPerBar: 12, bars: 12,
   tracks: [
     {
-      voice: "piano",
-      gain: 0.58,
+      voice: "piano", gain: 0.58,
       notes: waltzAccomp([
         [53, [60, 65, 69]], [50, [57, 62, 65]],
         [46, [58, 62, 65]], [48, [58, 62, 65, 67]],
@@ -21,8 +20,7 @@ const titleScore: Score = {
       ], 0.55),
     },
     {
-      voice: "celesta",
-      gain: 0.44,
+      voice: "celesta", gain: 0.44,
       notes: [
         ...arp(0, [65, 69, 72, 76, 72, 69], 2, 2.5, 0.52),
         ...arp(12, [62, 65, 69, 72, 69, 65], 2, 2.5, 0.5),
@@ -39,8 +37,7 @@ const titleScore: Score = {
       ],
     },
     {
-      voice: "flute",
-      gain: 0.62,
+      voice: "flute", gain: 0.62,
       notes: [
         // A phrase (bars 0-3)
         ...phrase(0, [
@@ -66,8 +63,7 @@ const titleScore: Score = {
       ],
     },
     {
-      voice: "bass",
-      gain: 0.42,
+      voice: "bass", gain: 0.42,
       notes: [
         [0, 41, 10, 0.6], [12, 38, 10, 0.58], [24, 34, 10, 0.58], [36, 36, 10, 0.58],
         [48, 41, 10, 0.6], [60, 45, 10, 0.56], [72, 43, 10, 0.56], [84, 36, 10, 0.58],
@@ -82,8 +78,7 @@ const homeScore: Score = {
   bpm: 104, stepsPerBar: 16, bars: 8,
   tracks: [
     {
-      voice: "piano",
-      gain: 0.52,
+      voice: "piano", gain: 0.52,
       notes: [
         ...chord(0, [60, 64, 67, 71], 6, 0.56), ...chord(8, [60, 64, 67], 6, 0.48),
         ...chord(16, [57, 60, 64, 67], 6, 0.54), ...chord(24, [57, 60, 64], 6, 0.46),
@@ -96,8 +91,7 @@ const homeScore: Score = {
       ],
     },
     {
-      voice: "marimba",
-      gain: 0.65,
+      voice: "marimba", gain: 0.65,
       notes: [
         ...phrase(0, [
           [0, 72, 3, 0.72], [4, 76, 3, 0.74], [8, 79, 4, 0.78], [12, 76, 3, 0.7],
@@ -115,8 +109,7 @@ const homeScore: Score = {
       ],
     },
     {
-      voice: "bass",
-      gain: 0.5,
+      voice: "bass", gain: 0.5,
       notes: [
         [0, 48, 4, 0.66], [8, 43, 4, 0.58], [12, 47, 3, 0.52],
         [16, 45, 4, 0.64], [24, 40, 4, 0.56], [28, 43, 3, 0.52],

@@ -1,14 +1,5 @@
-import {
-  arp,
-  chord,
-  padBars,
-  phrase,
-  pulseBars,
-  stepBass,
-  waltzAccomp,
-  type NoteEvent,
-  type Score,
-} from "./scores-helpers";
+import { arp, chord, padBars, phrase, pulseBars, stepBass, waltzAccomp, type NoteEvent,
+  type Score } from "./scores-helpers";
 
 function fiestaStrum(bars: readonly (readonly number[])[]): NoteEvent[] {
   const out: NoteEvent[] = [];

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 360 + Phase D Complete: 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 361 + Phase D Complete: 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -688,10 +688,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `buildCreditsView`) live in Pixi-free `src/shell/journal-view-model.ts` (Milestone 250 / Track
   E19AB, re-exported identically through `src/shell/view-models.ts` and `src/shell/assets.ts`,
   Milestone 137); pure gameplay
-  feedback and outcome helpers (`didSwitchBattleTarget`, `playgroundHaptic`, `hapticForTick`,
-  `buildSoundContext`, `resolveArcadeOutcome`, `collectLevelUpNotices`,
-  `shouldClearRest`, `stepJukeboxTrack`, `resolveSoundtrack`,
-  `createJournalNotesCache`) live in `src/shell/feedback.ts` — including
+  feedback and outcome helpers (`buildSoundContext`, `resolveArcadeOutcome`,
+  `collectLevelUpNotices`, `shouldClearRest`, `stepJukeboxTrack`,
+  `resolveSoundtrack`, `createJournalNotesCache`) live in `src/shell/feedback.ts`
+  (`< 310` lines), while pure tick haptics & battle-change detection
+  (`countBattleStatuses`, `didSwitchBattleTarget`, `playgroundHaptic`,
+  `hapticForTick`) live in zero-cycle `src/shell/feedback-haptics.ts` (`< 240`
+  lines) and are re-exported identically through `src/shell/feedback.ts`
+  (Milestone 361 / Track E19CI) — including
   Track E19N multi-foe battle command-phase target-switch tactile feedback
   (Milestone 223: genuine player target switches detected by
   `didSwitchBattleTarget` emit `"atlas-pin"` foley and `"light"` haptic across
@@ -2003,8 +2007,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   chatter-anchor helpers in `src/render/view-diagnostics.ts` alongside tightened
   `src/render/title-life.ts` in Milestone 285 / Track E19AQ so EVERY `.ts` file
   across BOTH `src/ui/` AND `src/render/` stays strictly `< 560` lines), reusable
-  primitive/geometry JSON validators in
-  `src/content/parsers.ts`, Milestone 97, arcade content & calibration parsers
+  primitive/geometry JSON validators in `src/content/parsers.ts` (`< 285` lines,
+  Milestone 97; with battle check spec schema validators `checkSpec` and
+  `faeSideCheck` extracted into zero-cycle `src/content/check-parsers.ts`
+  `< 280` lines and re-exported identically through `src/content/parsers.ts`,
+  Milestone 361 / Track E19CI), arcade content & calibration parsers
   in `src/content/arcade-parsers.ts` (Milestone 110) and standalone world
   minigame content & calibration parsers (`parseCook`, `parseFish`, `parseTaco`,
   `parseCookCalibration`, `parseFishCalibration`, `parseTacoCalibration`) in
@@ -4274,11 +4281,13 @@ trunks keep its two exits.
   none; the story only offers it when `snacks()` says she has one. Item tags
   (`buy`, `gift`, `feed`) act on every line they're on, a conversation's
   opening line and a locked door's included.
-- Load validation (`src/content/story-checks.ts`, re-exported identically from
-  `src/content/load.ts` via `parseStoryJson`, `storyTags`, `storyTagErrors`,
-  `endingContentErrors`, `miloSecrecyErrors`, `MILO_FORESHADOW_BEATS`,
-  `MINIBOSS_VIGNETTES`, `miloArcIntegrityErrors`, `STORY_EXPRESSIONS`, and
-  `STORY_POSES`, Milestones 148, 189 & 239) reads every tag in the compiled
+- Load validation (`src/content/story-checks.ts` `< 265` lines, with Milo
+  foreshadowing, mini-boss vignette, arc integrity, and ending validators
+  `MILO_FORESHADOW_BEATS`, `MINIBOSS_VIGNETTES`, `collectKnotBranches`,
+  `miloArcIntegrityErrors`, and `endingContentErrors` extracted into zero-cycle
+  `src/content/story-milo-checks.ts` `< 280` lines and re-exported identically
+  through `src/content/story-checks.ts` and `src/content/load.ts`, Milestones
+  148, 189, 239 & 361 / Track E19CI) reads every tag in the compiled
   story (`storyTags`: a
   tag's text follows its `#` command, and its `/#` may close in an enclosing
   container) and rejects a travel tag naming an unknown area or spawn, any
@@ -7108,7 +7117,11 @@ trunks keep its two exits.
   `layoutMole` switches the middle hole cap from `Z` to `A` (`↑ ← A → ↓`,
   Milestone 135); on touch the holes
   themselves are the targets (at least 48 px each way), so the caps are
-  hidden. A score sticker (BOOPS, MOLES still to come) sits just left of the
+  hidden. Each `.mole-hit` `<button>` pairs `pointerdown` with VoiceOver /
+  Switch Control `click` (`event.detail === 0`) and focused `Enter`/`Space`
+  `keydown` activation (triggering a clean 1-tick `onHole(hole, true)` ->
+  `onHole(hole, false)` tap with zero stuck holes and zero double-fire on
+  mouse/touch, Milestone 361 / Track E19CI). A score sticker (BOOPS, MOLES still to come) sits just left of the
   marquee, which is lettered with the hint (BOOP-A-MOLE when there's none).
   The result line uses the shared speakerless dialogue box.
 - The gallery's Boop-a-Mole states are a real round's (`src/dev/mole-gallery.ts`):
@@ -7358,7 +7371,11 @@ trunks keep its two exits.
   during `ready`), center live layered taco assembly on the woven placemat with
   star-lime garnish and `ORDER UP! ★` ribbon on clear, four direct-click /
   direct-tap painted topping bowls (`onPickTopping` via
-  `createTacoToppingHandler`), and the bottom counter caption bar (formatting
+  `createTacoToppingHandler`; both `.taco-escape` and `.taco-bowl` `<button>`
+  controls pair `pointerdown` with WCAG 2.1.1 VoiceOver / Switch Control
+  `click` (`event.detail === 0`) and focused `Enter`/`Space` `keydown`
+  activation matching `src/ui/fish.ts` with zero double-firing on mouse/touch,
+  Milestone 361 / Track E19CI), and the bottom counter caption bar (formatting
   through `adaptHintForInputMode` on gamepad so `"Press Confirm"` becomes
   `"Press A"` and `"Up Beans · Right Cheese · Down Salsa · Left Avocado."`
   becomes `"D-Pad ↑ Beans · → Cheese · ↓ Salsa · ← Avocado."` live while leaving

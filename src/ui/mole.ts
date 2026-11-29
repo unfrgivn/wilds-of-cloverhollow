@@ -96,6 +96,20 @@ export function createMole(
     hit.addEventListener("pointerup", release);
     hit.addEventListener("pointercancel", release);
     hit.addEventListener("lostpointercapture", release);
+    const tapHole = (): void => {
+      if (overlay.hidden) return;
+      onHole(hole, true);
+      onHole(hole, false);
+    };
+    hit.addEventListener("click", (event) => {
+      if (event.detail === 0) tapHole();
+    });
+    hit.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) tapHole();
+    });
     return { hole, box, sprite, hit, key, face: "" };
   });
   const hammer = document.createElementNS("http://www.w3.org/2000/svg", "svg");

@@ -116,6 +116,15 @@ export function createTaco(
     event.stopPropagation();
     if (lastView?.phase === "ready") onCancel();
   });
+  escape.addEventListener("click", (event) => {
+    if (event.detail === 0 && lastView?.phase === "ready") onCancel();
+  });
+  escape.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat && lastView?.phase === "ready") onCancel();
+  });
 
   // Celebratory ORDER UP! ribbon.
   const orderBanner = element("div", "taco-order-banner", stage);
@@ -153,6 +162,15 @@ export function createTaco(
       event.preventDefault();
       event.stopPropagation();
       if (lastView?.phase === "serving") onPickTopping(topping);
+    });
+    button.addEventListener("click", (event) => {
+      if (event.detail === 0 && lastView?.phase === "serving") onPickTopping(topping);
+    });
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat && lastView?.phase === "serving") onPickTopping(topping);
     });
     return { topping, button, key, sprite, label, loaded: false };
   });

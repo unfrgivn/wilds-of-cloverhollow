@@ -1,44 +1,32 @@
-import type { ActionFrame, Area, Direction, PartyMember, Point, State, World } from "./types";
+import type { ActionFrame, Area, Direction, State, World } from "./types";
 import { distance, resolveCollision } from "./geometry";
-import { faeBox, partyContent, restingParty, visibleFollowerSlot } from "./party";
+import { restingParty } from "./party";
 import { nextRandom } from "./random";
-import type { SoundCue } from "./sound";
 import {
-  BINOCULARS_SWEEP_TICKS, DEFAULT_PLAYGROUND_RANGE, PLAYGROUND_SANDBOX_LOCKET_KNOT,
-  PLAYGROUND_SWING_MEMORY_KNOT, PLAYGROUND_SWING_MEMORY_VAR, SANDBOX_DIG_DURATION,
+  BINOCULARS_SWEEP_TICKS, DEFAULT_PLAYGROUND_RANGE, SANDBOX_DIG_DURATION,
   SANDBOX_REWARD_TICK, SEESAW_HOP_TICKS, SEESAW_PERIOD, SEESAW_SEAT_OFFSET_X,
   SEESAW_SEAT_TRIGGER_RADIUS, SLIDE_DURATION, SWING_DECAY_PER_TICK, SWING_MAX_AMPLITUDE,
-  SWING_MEMORY_MIN_AMPLITUDE, SWING_MEMORY_MIN_PUMPS, SWING_MIN_AMPLITUDE, SWING_PUMP_BOOST,
+  SWING_MIN_AMPLITUDE, SWING_PUMP_BOOST,
   isInteractivePlaygroundKind, playgroundPromptLabel,
   type BinocularsActivity, type PlaygroundActionTarget, type PlaygroundPropDef,
-  type PlaygroundState, type PlaygroundStoryTrigger, type SandboxActivity, type SeesawActivity,
-  type SlideActivity, type SwingActivity,
+  type SandboxActivity, type SeesawActivity, type SlideActivity, type SwingActivity,
 } from "./playground-types";
 import {
   pickSeesawPartner, sandboxTreasureRoll, seesawPose, slideRiderPose, smoothWave, swingCheerSlots,
 } from "./playground-poses";
+import {
+  finishPlaygroundActivity, playgroundSoundCues, resolvePlaygroundStoryTrigger,
+} from "./playground-cues";
 
 export * from "./playground-types";
 export * from "./playground-poses";
-
-const SWING_PUMP_CHIMES: readonly SoundCue[] = [
-  "chime-red", "chime-yellow", "chime-green", "chime-blue",
-];
+export { playgroundSoundCues, resolvePlaygroundStoryTrigger };
 
 /** Clears transient playground state cleanly on area transitions and respawns. */
 export function clearPlaygroundState(state: State): State {
   if (state.playground === undefined) return state;
   const { playground: _cleared, ...rest } = state;
   return rest;
-}
-
-function prunePlayground(pg: PlaygroundState): PlaygroundState | undefined {
-  const hasDigs = pg.sandboxDigs !== undefined && Object.keys(pg.sandboxDigs).length > 0;
-  if (pg.active === undefined && !hasDigs) return undefined;
-  return {
-    ...(pg.active === undefined ? {} : { active: pg.active }),
-    ...(hasDigs ? { sandboxDigs: pg.sandboxDigs } : {}),
-  };
 }
 
 function isFreeOverworld(state: State): boolean {
@@ -71,47 +59,6 @@ export function targetPlaygroundProp(
     }
   }
   return best?.target;
-}
-
-function repositionPartyAfterRide(
-  world: World, solid: Area, player: Point, facing: Direction, party: readonly PartyMember[],
-): PartyMember[] {
-  const ahead = [{ point: player, box: faeBox }];
-  let leader = player;
-  return party.map((member, index) => {
-    const content = partyContent(world, member.id);
-    const slot =
-      visibleFollowerSlot(
-        solid, leader, leader, world.tunables.follow, content.box, ahead, index > 0,
-      ) ?? resolveCollision(player, solid, world.tunables.follow.radius);
-    ahead.push({ point: slot, box: content.box });
-    leader = slot;
-    return {
-      ...member, x: slot.x, y: slot.y, facing,
-      motion: { ...member.motion, moving: false }, stillTicks: 0, trail: [slot, player],
-    };
-  });
-}
-
-function finishPlaygroundActivity(
-  world: World, solid: Area, state: State, input: ActionFrame,
-  landAt: Point, facing: Direction, repositionParty: boolean,
-): State {
-  const player = resolveCollision(landAt, solid, world.tunables.playerRadius);
-  const nextPg = prunePlayground({
-    ...(state.playground?.sandboxDigs === undefined
-      ? {} : { sandboxDigs: state.playground.sandboxDigs }),
-  });
-  const { playground: _old, ...rest } = state;
-  return {
-    ...rest,
-    ...(nextPg === undefined ? {} : { playground: nextPg }),
-    tick: state.tick + 1, player, facing, previousInput: { ...input },
-    motion: { ...state.motion, moving: false },
-    party: repositionParty
-      ? repositionPartyAfterRide(world, solid, player, facing, state.party)
-      : restingParty(state.party),
-  };
 }
 
 /** Starts an interactive playground ride, dig, or binocular vista sweep. */
@@ -353,82 +300,4 @@ export function stepPlaygroundActivity(
     ...base,
     playground: { ...(state.playground ?? {}), active: { ...active, tick: nextTick } },
   };
-}
-
-/**
- * Checks whether a completed sandbox dig or high swing peak in Cloverhollow Playground
- * should trigger a one-shot story beat. Returns the post-dismount state (with `tick`
- * aligned to `prev.tick` so `openTalk` lands on `prev.tick + 1`) and the Ink knot name.
- */
-export function resolvePlaygroundStoryTrigger(
-  world: World,
-  solid: Area,
-  prev: State,
-  stepped: State,
-  input: ActionFrame,
-  hasKnot: (knot: string) => boolean,
-): PlaygroundStoryTrigger | undefined {
-  if (stepped.area !== "playground") return undefined;
-  const prevAct = prev.playground?.active;
-  const nextAct = stepped.playground?.active;
-
-  if (
-    prevAct?.kind === "sandbox" &&
-    prevAct.propId === "park-sandbox" &&
-    nextAct === undefined &&
-    world.storyVariable(stepped.ink, "playground_locket_found") !== true &&
-    ((stepped.playground?.sandboxDigs?.["park-sandbox"] ?? 0) >= 2 ||
-      world.storyVariable(stepped.ink, "playground_locket_quest") === true) &&
-    hasKnot(PLAYGROUND_SANDBOX_LOCKET_KNOT)
-  ) {
-    return { state: { ...stepped, tick: prev.tick }, knot: PLAYGROUND_SANDBOX_LOCKET_KNOT };
-  }
-
-  if (
-    nextAct?.kind === "swing" &&
-    nextAct.propId === "park-swing" &&
-    nextAct.pumps >= SWING_MEMORY_MIN_PUMPS &&
-    nextAct.amplitude >= SWING_MEMORY_MIN_AMPLITUDE &&
-    world.storyVariable(stepped.ink, PLAYGROUND_SWING_MEMORY_VAR) !== true &&
-    hasKnot(PLAYGROUND_SWING_MEMORY_KNOT)
-  ) {
-    const dismounted = finishPlaygroundActivity(
-      world, solid, stepped, input, nextAct.returnPoint, "down", true,
-    );
-    return { state: { ...dismounted, tick: prev.tick }, knot: PLAYGROUND_SWING_MEMORY_KNOT };
-  }
-
-  return undefined;
-}
-
-/** Projects pure playground state transitions into existing cozy acoustic SoundCues. */
-export function playgroundSoundCues(previous: State, next: State): SoundCue[] {
-  if (previous.area !== next.area) return [];
-  const prevAct = previous.playground?.active;
-  const nextAct = next.playground?.active;
-  if (nextAct === undefined) return [];
-  if (prevAct === undefined) {
-    if (nextAct.kind === "sandbox") return ["footstep-sand"];
-    if (nextAct.kind === "binoculars") return ["chime-blue"];
-    return ["choice-select"];
-  }
-  const cues: SoundCue[] = [];
-  if (nextAct.kind === "swing" && prevAct.kind === "swing" && nextAct.pumps > prevAct.pumps) {
-    const chime = SWING_PUMP_CHIMES[(nextAct.pumps - 1) % SWING_PUMP_CHIMES.length];
-    if (chime !== undefined) cues.push(chime);
-  } else if (nextAct.kind === "slide" && prevAct.kind === "slide") {
-    const swooshStart = Math.floor(nextAct.duration * 0.46);
-    const landStart = Math.floor(nextAct.duration * 0.84);
-    if (prevAct.tick < swooshStart && nextAct.tick >= swooshStart) cues.push("lasso-twirl");
-    if (prevAct.tick < landStart && nextAct.tick >= landStart) cues.push("chime-yellow");
-  } else if (
-    nextAct.kind === "seesaw" && prevAct.kind === "seesaw" && nextAct.bounces > prevAct.bounces
-  ) {
-    cues.push(nextAct.bounces % 2 === 1 ? "chime-green" : "chime-yellow");
-  } else if (
-    nextAct.kind === "sandbox" && prevAct.kind === "sandbox" && !prevAct.awarded && nextAct.awarded
-  ) {
-    cues.push("chime-blue");
-  }
-  return cues;
 }

@@ -93,9 +93,12 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     !ctx.photoMode && ctx.state.transition === null && ctx.state.playground?.active === undefined;
 
   const handleKeydown = (event: ShortcutKeyEvent): void => {
-    if (matchesClosest(event.target, "input, textarea")) return;
+    if (matchesClosest(event.target, "input, textarea, select")) return;
     if (lastInputMode !== "keyboard") { lastInputMode = "keyboard"; deps.invalidate(); }
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (event.repeat && noMod && (event.code === "Backspace" || event.key === "Backspace")) {
+      event.preventDefault(); event.stopPropagation(); return;
+    }
     if (!event.repeat && noMod && event.code === "KeyM" && deps.onToggleMute !== undefined) {
       event.preventDefault(); deps.onToggleMute(); deps.invalidate(); return;
     }

@@ -15202,5 +15202,16 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `78` CSS files guarded), 20/20
   Chromium & WebKit Postcard e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 428: 100% Universal Held-`Backspace` Browser-Back Protection Across Credits, Flute Wheel, Photo Mode, Battle Peek & Shell Overlays (`credits.ts`, `flute-wheel.ts`, `input-shortcuts.ts`) + Pure Zero-Cycle `src/render/battle-layout-checks.ts` & `src/core/playground-cues.ts` Headroom Splits (Track E19DY) **Status:** ✅ Completed (2026-11-29)
+- **100% Universal Held-`Backspace` Browser-Back Protection:**
+  - `src/ui/credits.ts` (`328 < 330` lines): absorbs repeating unmodified `Backspace` (`event.repeat && unmodified && event.key === "Backspace"`) with `preventDefault()` + `stopPropagation()` before `if (event.repeat) return;` so holding `Backspace` on Ending Credits never triggers Safari/WebKit browser Back navigation or double-dismisses.
+  - `src/ui/flute-wheel.ts` (`365 <= 366 < 380` lines): guards editable `input, textarea, select` targets first, then absorbs repeating unmodified `Backspace` with `preventDefault()` + `stopPropagation()` without closing the Harmony Flute Wheel.
+  - `src/shell/input-shortcuts.ts` (`335` lines): guards `input, textarea, select` targets, then absorbs repeating unmodified `Backspace` with `preventDefault()` + `stopPropagation()` before overlay/Photo Mode/Battle Peek/Encore Shrine/Decor Picker/roaming handlers while preserving `Ctrl`/`Meta`/`Alt` chords.
+- **Pure Zero-Cycle Headroom Splits:**
+  - `src/render/battle-layout-checks.ts` (`227 < 230` lines, Pixi/DOM-free, zero imports from `./battle-layout`, routed into `render-engine`): extracts `BattleLayout`, `FormationFoeLayout`, `BattleCheckGeometryV2`, `BattleCheckGeometry`, `formationFoeLayouts`, `computeBattleCheckGeometryV2`, and `computeBattleCheckGeometry`, re-exported reference-identically (`===`) from `src/render/battle-layout.ts` (`435 -> 112` lines).
+  - `src/core/playground-cues.ts` (`93 < 95` lines, 100% pure, zero imports from `./playground`, routed into `core-engine`): extracts `resolvePlaygroundStoryTrigger`, `playgroundSoundCues`, and `finishPlaygroundActivity`, re-exporting `resolvePlaygroundStoryTrigger` and `playgroundSoundCues` reference-identically (`===`) from `src/core/playground.ts` (`434 -> 303` lines).
+- Evidence: `tests/unit/milestone-428.test.ts`, `tests/e2e/milestone-428.spec.ts` (`@smoke`, Chromium + WebKit), and unsigned arm64 `just ios-device-build`.
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-428`, `427`, `426`, `423`, `415`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `render-engine` `< 500 kB`, `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `78` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and Chromium & WebKit e2e (`milestone-428`, `427`, `394`, `349`, `e26-playground-puzzles`, `battle-scene`, `0` snapshot diffs).
+
 
 

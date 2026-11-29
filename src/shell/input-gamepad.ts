@@ -1,5 +1,6 @@
 import type { GamepadInput } from "../platform/gamepad";
 import { stepPostcardFrame } from "../platform/postcard-album";
+import { stepPostcardStamp } from "../platform/postcard-stamps";
 import { computeJournalScrollDelta, type JournalNavDirection } from "../ui/journal-nav";
 import {
   canBattlePeek, canPhotoMode, isJournalShortcutActive,
@@ -18,8 +19,8 @@ export type ShortcutJournalControl = {
 
 export type ShortcutGamepadSource = Pick<
   GamepadInput,
-  | "poll" | "consumeActivity" | "consumePhotoAction" | "consumeBumperStep"
-  | "consumeNavStep" | "consumeConfirmEdge" | "rightStickY" | "clearTaps"
+  "poll" | "consumeActivity" | "consumePhotoAction" | "consumeBumperStep" |
+  "consumeNavStep" | "consumeConfirmEdge" | "rightStickY" | "clearTaps"
 > & { consumeWayfinderEdge?: () => boolean };
 
 export type ShortcutEncoreControl = {
@@ -40,7 +41,7 @@ export type GamepadShortcutsDeps = {
   stepBattleTarget?: (delta: -1 | 1) => boolean;
   setPhotoMode: (open: boolean) => void; snapPostcard: () => void;
   onCyclePhotoWeather?: (delta?: -1 | 1) => void; onCyclePhotoFrame?: (delta?: -1 | 1) => void;
-  onTogglePhotoGrid?: () => void;
+  onTogglePhotoGrid?: () => void; onCyclePhotoStamp?: (delta?: -1 | 1) => void;
   journal: ShortcutJournalControl; encoreShrine?: ShortcutEncoreControl;
   gamepad: ShortcutGamepadSource; swallow: (button: "confirm" | "cancel" | "menu") => void;
   playChoiceMove: () => void; invalidate: () => void;
@@ -103,8 +104,13 @@ export function createGamepadShortcutsPoller(options: GamepadShortcutsOptions): 
         deps.scrollCredits(navStep === "down" ? 1 : -1); invalidate(); return;
       }
     }
-    if (ctx.photoMode && canPhotoMode(ctx) && bumperStep !== 0) {
-      gamepad.clearTaps(); deps.onCyclePhotoWeather?.(bumperStep); return;
+    if (ctx.photoMode && canPhotoMode(ctx)) {
+      if (bumperStep !== 0) { gamepad.clearTaps(); deps.onCyclePhotoWeather?.(bumperStep); return; }
+      if (navStep === "left" || navStep === "right") {
+        const delta: -1 | 1 = navStep === "right" ? 1 : -1;
+        gamepad.clearTaps(); (deps.onCyclePhotoStamp ?? stepPostcardStamp)(delta);
+        invalidate(); return;
+      }
     }
     if (deps.getBattlePeekOpen() && canBattlePeek(ctx)) {
       const peekDelta: -1 | 0 | 1 =
@@ -133,8 +139,7 @@ export function createGamepadShortcutsPoller(options: GamepadShortcutsOptions): 
         deps.decorPicker?.close(); swallowPad("cancel"); invalidate(); return;
       }
       if (bumperStep !== 0) {
-        const stepped = stepDecorTab !== undefined
-          ? stepDecorTab(bumperStep)
+        const stepped = stepDecorTab !== undefined ? stepDecorTab(bumperStep)
           : (deps.decorPicker?.stepTab?.(bumperStep), deps.decorPicker?.stepTab !== undefined);
         if (stepped) { gamepad.clearTaps(); invalidate(); return; }
       }
@@ -161,10 +166,8 @@ export function createGamepadShortcutsPoller(options: GamepadShortcutsOptions): 
       if (navStep !== null) {
         if (journal.navigateOverlay !== undefined) {
           if (journal.navigateOverlay(navStep)) { deps.playChoiceMove(); invalidate(); }
-        } else if (
-          (navStep === "left" || navStep === "right") &&
-          journal.stepOverlay(navStep === "right" ? 1 : -1)
-        ) invalidate();
+        } else if ((navStep === "left" || navStep === "right") &&
+          journal.stepOverlay(navStep === "right" ? 1 : -1)) invalidate();
       }
       if (journalConfirmEdge && journal.activateOverlay?.() === true) {
         swallowPad("confirm"); invalidate();

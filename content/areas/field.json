@@ -1731,6 +1731,35 @@
         "area": "mist",
         "spawn": "field"
       }
+    },
+    {
+      "id": "mill-yard",
+      "polygon": [
+        [
+          1445,
+          275
+        ],
+        [
+          1505,
+          295
+        ],
+        [
+          1505,
+          350
+        ],
+        [
+          1445,
+          350
+        ]
+      ],
+      "requires": {
+        "variable": "art_open",
+        "knot": "mill_path_closed"
+      },
+      "target": {
+        "area": "mill-yard",
+        "spawn": "field"
+      }
     }
   ],
   "spawns": {
@@ -1747,6 +1776,11 @@
     "mist": {
       "x": 1500,
       "y": 950,
+      "facing": "left"
+    },
+    "mill-yard": {
+      "x": 1375,
+      "y": 310,
       "facing": "left"
     }
   },

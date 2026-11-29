@@ -112,7 +112,8 @@ export const FRIEND_SPEAKERS = new Set([
 export const SCHOOL_SPEAKERS = new Set([
   "ms. clover", "ms. maple", "teacher", "nurse holly", "nurse clover", "nurse", "holly",
   "coach ash", "coach", "ms. reed", "ms. willow", "music teacher", "ms. rowan", "art teacher",
-  "mr. bell", "principal", "custodian bert", "bert",
+  "mr. bell", "principal", "custodian bert", "bert", "caretaker bramble",
+  "fizzy caretaker bramble",
 ]);
 
 export const TOWN_SPEAKERS = new Set([
@@ -122,7 +123,7 @@ export const TOWN_SPEAKERS = new Set([
   "penny", "cocoa seller", "buster", "bay keeper", "pass keeper", "flora", "captain sal", "sal",
   "hiker lark", "lark", "mina", "otis", "professor pebble", "pebble", "ranger moss", "moss",
   "mailman gus", "gus", "grandma hazel", "hazel", "bram", "star-watcher sage", "sage", "clara",
-  "bramble", "mrs. marigold", "marigold",
+  "bramble", "mrs. marigold", "marigold", "millkeeper bram", "fizzy millkeeper bram",
 ]);
 
 export const FAIRY_SPEAKERS = new Set([

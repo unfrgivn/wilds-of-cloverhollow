@@ -462,6 +462,35 @@
         "area": "rosie-cottage",
         "spawn": "door"
       }
+    },
+    {
+      "id": "greenhouse",
+      "polygon": [
+        [
+          680,
+          266
+        ],
+        [
+          765,
+          272
+        ],
+        [
+          765,
+          318
+        ],
+        [
+          680,
+          314
+        ]
+      ],
+      "target": {
+        "area": "greenhouse",
+        "spawn": "door"
+      },
+      "requires": {
+        "variable": "club_open",
+        "knot": "greenhouse_closed"
+      }
     }
   ],
   "interactables": [
@@ -566,6 +595,11 @@
     "rosie-cottage": {
       "x": 490,
       "y": 340,
+      "facing": "down"
+    },
+    "greenhouse": {
+      "x": 722,
+      "y": 370,
       "facing": "down"
     }
   },

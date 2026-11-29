@@ -1,0 +1,199 @@
+{
+  "id": "mill-gearhouse",
+  "name": "Mill Gearhouse",
+  "land": "cloverhollow",
+  "ground": "mill-gearhouse",
+  "width": 1450,
+  "height": 950,
+  "walkable": [
+    [
+      845,
+      440
+    ],
+    [
+      1065,
+      440
+    ],
+    [
+      1065,
+      520
+    ],
+    [
+      1145,
+      520
+    ],
+    [
+      1145,
+      845
+    ],
+    [
+      380,
+      845
+    ],
+    [
+      380,
+      695
+    ],
+    [
+      875,
+      695
+    ],
+    [
+      875,
+      560
+    ],
+    [
+      845,
+      560
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "mill-yard",
+      "polygon": [
+        [
+          890,
+          440
+        ],
+        [
+          1015,
+          440
+        ],
+        [
+          1015,
+          478
+        ],
+        [
+          890,
+          478
+        ]
+      ],
+      "target": {
+        "area": "mill-yard",
+        "spawn": "mill-gearhouse"
+      }
+    },
+    {
+      "id": "mill-loft",
+      "polygon": [
+        [
+          1065,
+          525
+        ],
+        [
+          1140,
+          525
+        ],
+        [
+          1140,
+          585
+        ],
+        [
+          1065,
+          585
+        ]
+      ],
+      "requires": {
+        "variable": "mill_gears_solved",
+        "knot": "mill_ladder_locked"
+      },
+      "target": {
+        "area": "mill-loft",
+        "spawn": "door"
+      }
+    }
+  ],
+  "spawns": {
+    "door": {
+      "x": 950,
+      "y": 545,
+      "facing": "down"
+    },
+    "mill-loft": {
+      "x": 980,
+      "y": 635,
+      "facing": "left"
+    }
+  },
+  "interactables": [
+    {
+      "id": "gearhouse-flour-notes",
+      "point": {
+        "x": 605,
+        "y": 715
+      },
+      "knot": "gearhouse_flour_notes",
+      "prompt": "Look"
+    },
+    {
+      "id": "gearhouse-gears",
+      "point": {
+        "x": 865,
+        "y": 635
+      },
+      "knot": "gearhouse_gears",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [],
+  "npcs": [],
+  "props": [],
+  "puzzles": {
+    "bells": [
+      {
+        "id": "mill-gear-bell",
+        "style": "bell",
+        "x": 475,
+        "y": 775,
+        "sequence": [
+          "left",
+          "up",
+          "right",
+          "down"
+        ],
+        "hintLabel": "Blue · Red · Yellow · Green",
+        "radius": 130
+      }
+    ],
+    "plates": [
+      {
+        "id": "mill-brake-plate",
+        "x": 745,
+        "y": 775,
+        "radius": 30,
+        "companionHold": true,
+        "preferredCompanion": "maddie",
+        "requiredCompanion": "maddie"
+      }
+    ],
+    "grapples": [
+      {
+        "id": "mill-loft-lever",
+        "kind": "lever",
+        "x": 1035,
+        "y": 785,
+        "range": 240,
+        "requiresLasso": true
+      }
+    ],
+    "goals": [
+      {
+        "id": "mill-gearhouse-unlock",
+        "requireBells": [
+          "mill-gear-bell"
+        ],
+        "requirePlates": [
+          "mill-brake-plate"
+        ],
+        "requireLevers": [
+          "mill-loft-lever"
+        ],
+        "inkVariable": "mill_gears_solved",
+        "rewardCoins": 16,
+        "rewardSnacks": 1,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

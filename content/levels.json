@@ -386,6 +386,20 @@
       "burst": 2,
       "bigBurst": 3,
       "xp": 85
+    },
+    "custodian": {
+      "level": 4,
+      "calmMax": 150,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 60
+    },
+    "mill-keeper": {
+      "level": 5,
+      "calmMax": 170,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 75
     }
   }
 }

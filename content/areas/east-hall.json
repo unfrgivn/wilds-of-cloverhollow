@@ -183,6 +183,35 @@
         "variable": "art_open",
         "knot": "art_room"
       }
+    },
+    {
+      "id": "school-basement",
+      "polygon": [
+        [
+          1285,
+          650
+        ],
+        [
+          1370,
+          650
+        ],
+        [
+          1370,
+          730
+        ],
+        [
+          1285,
+          730
+        ]
+      ],
+      "target": {
+        "area": "school-basement",
+        "spawn": "door"
+      },
+      "requires": {
+        "variable": "pe_time",
+        "knot": "basement_closed"
+      }
     }
   ],
   "spawns": {
@@ -205,6 +234,11 @@
       "x": 760,
       "y": 380,
       "facing": "right"
+    },
+    "school-basement": {
+      "x": 1190,
+      "y": 690,
+      "facing": "left"
     }
   },
   "interactables": [

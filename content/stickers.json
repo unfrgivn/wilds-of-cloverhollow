@@ -1,5 +1,5 @@
 {
-  "slots": 26,
+  "slots": 28,
   "catalogue": [
     {
       "id": "hooded-kid",
@@ -155,6 +155,18 @@
       "id": "star-moth",
       "name": "Starlight Moth",
       "critter": "star-moth",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "custodian",
+      "name": "Caretaker Bramble",
+      "critter": "custodian",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "mill-keeper",
+      "name": "Millkeeper Bram",
+      "critter": "mill-keeper",
       "frame": "calm_idle_01"
     }
   ]

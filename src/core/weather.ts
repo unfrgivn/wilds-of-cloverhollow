@@ -63,6 +63,7 @@ const TOWN_AREAS: ReadonlySet<string> = new Set([
   "crossing",
   "hills",
   "sanctuary",
+  "mill-yard",
 ]);
 
 const WOODS_AREAS: ReadonlySet<string> = new Set(["woods"]);

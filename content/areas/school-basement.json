@@ -1,0 +1,214 @@
+{
+  "id": "school-basement",
+  "name": "School Craft & Supply Cellar",
+  "land": "cloverhollow",
+  "ground": "school-basement",
+  "width": 1350,
+  "height": 900,
+  "walkable": [
+    [
+      420,
+      480
+    ],
+    [
+      705,
+      480
+    ],
+    [
+      705,
+      423
+    ],
+    [
+      935,
+      423
+    ],
+    [
+      935,
+      480
+    ],
+    [
+      975,
+      505
+    ],
+    [
+      985,
+      650
+    ],
+    [
+      970,
+      820
+    ],
+    [
+      420,
+      820
+    ],
+    [
+      395,
+      650
+    ]
+  ],
+  "blockers": [
+    [
+      [
+        478,
+        566
+      ],
+      [
+        562,
+        566
+      ],
+      [
+        562,
+        622
+      ],
+      [
+        478,
+        622
+      ]
+    ]
+  ],
+  "triggers": [
+    {
+      "id": "east-hall",
+      "polygon": [
+        [
+          755,
+          423
+        ],
+        [
+          900,
+          423
+        ],
+        [
+          900,
+          462
+        ],
+        [
+          755,
+          462
+        ]
+      ],
+      "target": {
+        "area": "east-hall",
+        "spawn": "school-basement"
+      }
+    }
+  ],
+  "spawns": {
+    "door": {
+      "x": 825,
+      "y": 530,
+      "facing": "down"
+    }
+  },
+  "interactables": [
+    {
+      "id": "basement-mural",
+      "point": {
+        "x": 675,
+        "y": 655
+      },
+      "knot": "basement_mural",
+      "prompt": "Look"
+    },
+    {
+      "id": "basement-supply-note",
+      "point": {
+        "x": 455,
+        "y": 515
+      },
+      "knot": "basement_supply_note",
+      "prompt": "Look"
+    },
+    {
+      "id": "basement-mop-bucket",
+      "point": {
+        "x": 795,
+        "y": 745
+      },
+      "knot": "vignette_custodian",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [
+    {
+      "id": "custodian",
+      "point": {
+        "x": 640,
+        "y": 745
+      }
+    }
+  ],
+  "npcs": [],
+  "props": [],
+  "puzzles": {
+    "pushables": [
+      {
+        "id": "basement-crate-west",
+        "kind": "crate",
+        "x": 530,
+        "y": 515,
+        "radius": 20,
+        "lassoable": true
+      },
+      {
+        "id": "basement-crate-east",
+        "kind": "crate",
+        "x": 910,
+        "y": 600,
+        "radius": 20,
+        "lassoable": true
+      }
+    ],
+    "plates": [
+      {
+        "id": "basement-plate-west",
+        "x": 615,
+        "y": 515,
+        "radius": 28
+      },
+      {
+        "id": "basement-plate-east",
+        "x": 815,
+        "y": 600,
+        "radius": 28
+      },
+      {
+        "id": "basement-plate-maddie",
+        "x": 705,
+        "y": 585,
+        "radius": 28,
+        "companionHold": true,
+        "preferredCompanion": "maddie",
+        "requiredCompanion": "maddie"
+      }
+    ],
+    "grapples": [
+      {
+        "id": "basement-valve-lever",
+        "kind": "lever",
+        "x": 520,
+        "y": 594,
+        "range": 240,
+        "requiresLasso": true
+      }
+    ],
+    "goals": [
+      {
+        "id": "basement-valve",
+        "requirePlates": [
+          "basement-plate-west",
+          "basement-plate-east",
+          "basement-plate-maddie"
+        ],
+        "requireLevers": [
+          "basement-valve-lever"
+        ],
+        "inkVariable": "basement_valve_closed",
+        "rewardCoins": 14,
+        "rewardSnacks": 1,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

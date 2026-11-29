@@ -415,4 +415,44 @@
     border-radius: 14px;
     font-size: 18px;
   }
+  .credits-screen[data-cast-density="expanded"] {
+    grid-template-columns: clamp(310px, 27vw, 356px) minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 6px;
+    padding: max(8px, var(--safe-top)) max(16px, var(--safe-right))
+      max(10px, var(--safe-bottom)) max(16px, var(--safe-left));
+  }
+  .credits-screen[data-cast-density="expanded"] .credits-cast {
+    gap: 3px;
+  }
+  .credits-screen[data-cast-density="expanded"] h2 {
+    margin: 2px 0 0;
+    font-size: 14px;
+  }
+  .credits-screen[data-cast-density="expanded"] .credits-list {
+    max-width: 796px;
+    column-gap: 7px;
+    row-gap: 5px;
+  }
+  .credits-screen[data-cast-density="expanded"] .credits-entry {
+    width: 126px;
+    height: auto;
+    min-height: 78px;
+    row-gap: 1px;
+    padding: 3px 4px 4px;
+    border-width: 2.5px;
+    border-radius: 12px;
+  }
+  .credits-screen[data-cast-density="expanded"] .credits-entry-image {
+    width: 34px;
+    height: 30px;
+  }
+  .credits-screen[data-cast-density="expanded"] .credits-entry-portrait {
+    width: 32px;
+    height: 32px;
+  }
+  .credits-screen[data-cast-density="expanded"] .credits-entry-name {
+    font-size: 18px;
+    line-height: 0.98;
+  }
 }

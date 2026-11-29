@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 367 + Phase D Complete: Ending Credits Full Keyboard Scroll Parity, Journal Field Note X/B Close & [/] Stepping & view-camera Split, Title Confirm KeyB/Digit1-2 & Credits Digit1-4/S Save, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, Universal KeyM Mute, Battle Defeat Digit1/Digit2, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 368 + Phase D Complete: 36-Sticker 6×6 Zero-Orphan Ending Credits Wall, Ending Credits Full Keyboard Scroll Parity, Journal Field Note X/B Close & [/] Stepping & view-camera Split, Title Confirm KeyB/Digit1-2 & Credits Digit1-4/S Save, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, Universal KeyM Mute, Battle Defeat Digit1/Digit2, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4908,6 +4908,11 @@ trunks keep its two exits.
   `"happy"` watercolor bust portraits (`portraits.json` / `portraits-cast.json`,
   cropped via `cropPortraitFrame(..., "bust")` and framed inside crisp 1:1
   circular `.credits-entry-portrait` medallions at `44 px` desktop / `76 px`
+  (or `32 px` circular portrait / `34×30 px` sticker inside `126 px`-wide
+  `6×6` zero-orphan cards with `18 px` labels when `metCount > 24` via
+  `data-cast-density="expanded"`, Milestone 368 / Track E19CN, keeping
+  `<= 24`-sticker runs pixel-identical while fitting all 36 expansion stickers
+  without desktop scrolling)
   phone in `src/ui/credits.{ts,css}`), while falling back seamlessly to
   `cropCreditFrame` die-cut sticker art for all wild critters or when portrait
   atlases are unavailable. Each entry is a small sticker or circular bust

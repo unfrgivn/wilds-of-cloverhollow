@@ -15464,5 +15464,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-440.test.ts` and `tests/e2e/milestone-440.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-440`, `439`, `438`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `render-engine` `< 500 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `82` CSS files guarded), and Chromium & WebKit e2e (`milestone-440`, `439`, `438`, `384`, `367`, `220`, `e20-cutscene-direction`, `e12-finale`, `0` snapshot diffs).
 
+## Milestone 441: Battle Recovery Maddie's Cozy Coach Tip & Desktop `1`/`2` Keycaps (`src/ui/battle-defeat-coach.{ts,css}`) + Valley Merit Ribbon Toast Live `N/20` Progress Pill & Tap-to-Dismiss (`src/ui/ribbon-toast.ts`, `src/ui/ribbon-toast-polish.css`) **Status:** ✅ Completed (2026-11-29)
+- Turns tough battle defeats into encouraging cozy coaching moments with
+  Maddie's `"determined"` circular watercolor medallion, a tailored spoiler-free
+  Feeling counter / Charm Pin coaching tip (`spec.md` §1.2 safe on `hooded-kid`),
+  and beveled desktop `1`/`2` keycaps (hidden cleanly under touch), while
+  upgrading the live Valley Merit Ribbon Earned toast with a live `N/20` (or
+  radiant golden `★ 20/20!`) progress pill and instant tap-to-dismiss — zero
+  `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/journal*`, `src/ui/ribbon-toast.css`, or `content/` edits, zero
+  save-version bumps, zero replay hash drift across all 78 sims, and 99/99
+  `ui-gallery` green.
+- Battle Defeat Coach Strip (`src/ui/battle-defeat-coach.ts` `47 < 70`,
+  `src/ui/battle-defeat-coach.css` `78 < 85`, `src/ui/battle-defeat.ts` `118 <
+  120`, `src/shell/defeat-flow.ts` `261 <= 420`):
+  - Exported pure `battleDefeatCoachTip(world, critterId)`,
+    `createDefeatCoachStrip()`, and `attachDefeatKeycap(button, "1" | "2")`
+    (routed cleanly into `ui-overlays`, zero cycles, ARIA 1.2 `role="note"`,
+    100% zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion,
+    and `>= 44 px` touch parity).
+- Ribbon Toast Live Progress & Tap-to-Dismiss (`src/ui/ribbon-toast.ts` `133 <
+  140`, `src/ui/ribbon-toast-polish.css` `53 < 60`,
+  `src/shell/overworld-feedback.ts` `409 <= 420`):
+  - Exported `formatRibbonToastProgress`, extended `enqueue(ribbons, progress?)`
+    backwards-compatibly, and wired click-to-dismiss (`showNext()` with
+    `event.stopPropagation()`).
+- Evidence: `tests/unit/milestone-441.test.ts`,
+  `tests/e2e/milestone-441.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m440-battle-defeat-coach-1280.jpg` and
+  `m440-battle-defeat-coach-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**519/519 unit files / 3,123 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `167.41 kB`, max
+  non-vendor `409.42 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `84` CSS files guarded), 27/27
+  Chromium & WebKit Defeat/Ribbon/Battle e2e, and 99/99 Chromium `ui-gallery`
+  tests.
+
 
 

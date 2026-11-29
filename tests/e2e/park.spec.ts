@@ -99,16 +99,16 @@ test("the Zoomie Pup's battle uses his own content, and Fae can run away", async
   await toThePark(page);
   const pup = (await readState(page)).wild.find((critter) => critter.den === 0);
   if (pup === undefined) throw new Error("no pup spawned in park");
-  await walk(page, "x", pup.x);
-  // Into the pup's sight, then stand until it notices her. Walking at it as
-  // it comes, neither got the jump: it opens with its own intro.
+  await walk(page, "x", pup.x - 100);
+  // Into the pup's front sight, then stand until it notices her. Walking at it
+  // as it comes, neither got the jump: it opens with its own intro.
   await page.keyboard.down("ArrowUp");
   await until(page, async () => (await pupMark(page)) !== null);
   await page.keyboard.up("ArrowUp");
   await until(page, async () => (await pupMark(page)) === "!");
-  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down("ArrowRight");
   await until(page, async () => (await readBattle(page)) !== null);
-  await page.keyboard.up("ArrowUp");
+  await page.keyboard.up("ArrowRight");
   await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
   const met = await readBattle(page);
   expect(met).toMatchObject({ critterId: "pup", den: 0 });

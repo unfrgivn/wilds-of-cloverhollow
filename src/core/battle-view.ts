@@ -548,7 +548,8 @@ export function battleView(world: World, state: State): BattleView | null {
     ...(battle.encore === undefined
       ? {} : { encore: { bossId: battle.encore.bossId, modifiers: battle.encore.modifiers } }),
     foes: foeViews, targetIndex, formationId: battle.formationId ?? null, intent, bossPhase2,
-    firstStrike: battle.firstStrike ?? null, statuses: activeBattleStatuses(battle.statuses),
+    firstStrike: battle.firstStrike ?? null, ambush: battle.ambush ?? null,
+    statuses: activeBattleStatuses(battle.statuses),
     activeBadges: equippedBadgeIds(world, state),
   };
 }

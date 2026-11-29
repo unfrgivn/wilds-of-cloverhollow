@@ -1,4 +1,4 @@
-import type { Battle, BattleStatusId, FirstStrikeTool } from "../core";
+import type { Battle, BattleAmbush, BattleStatusId, FirstStrikeTool } from "../core";
 import type { BattleVfxAnchor, BattleVfxParticle, BattleVfxTexture } from "./battle-vfx";
 
 function clamp01(value: number): number { return Math.max(0, Math.min(1, value)); }
@@ -25,6 +25,11 @@ export const FIRST_STRIKE_VFX_TINTS: Readonly<Record<FirstStrikeTool, readonly n
   lantern: [0xffe066, 0xffb84d, 0xfff5b8],
   lasso: [0xff9ebb, 0xffd580, 0x9be8be, 0x9fd8ff],
   flute: [0xc6b8f5, 0x9be8be, 0xfff0b8],
+};
+
+export const AMBUSH_VFX_TINTS: Readonly<Record<BattleAmbush, readonly number[]>> = {
+  player: [0xffe066, 0x9be8be, 0xfff5b8],
+  enemy: [0xf47a8b, 0xff9ebb, 0xffcaa4],
 };
 
 export const MISS_VFX_TINTS = {
@@ -189,61 +194,61 @@ export function emitBattleStatusVfx(
   if ((statuses.distracted ?? 0) > 0) emitDistractedStatus(vfx, tick, reducedMotion);
 }
 
-/**
- * Emits a tool-tinted First-Strike starburst entrance on `anchor: "critter"` strictly
- * during `battle.phase === "intro"` when `battle.firstStrike` is present and
- * `battle.phaseTicks < 36` (calm static zero-rotation halo + 4 sparkles for
- * `phaseTicks < 28` under `reducedMotion`).
- */
-export function emitFirstStrikeVfx(
+function emitOpeningStarburst(
   vfx: BattleVfxParticle[],
-  battle: Pick<Battle, "firstStrike" | "phase" | "phaseTicks">,
+  anchor: BattleVfxAnchor,
+  palette: readonly number[],
+  phaseTicks: number,
   tick: number,
-  reducedMotion = false,
+  reducedMotion: boolean,
 ): void {
-  if (
-    battle.phase !== "intro" ||
-    battle.firstStrike === undefined ||
-    battle.phaseTicks < 0 ||
-    battle.phaseTicks >= 36
-  ) {
-    return;
-  }
-  const palette = FIRST_STRIKE_VFX_TINTS[battle.firstStrike];
+  if (phaseTicks < 0 || phaseTicks >= 36) return;
   if (reducedMotion) {
-    if (battle.phaseTicks >= 28) return;
-    pushVfx(vfx, "energyRing", "critter", 0, -10, 1.92, 1.76, 0, 0.88, palette[0] ?? 0xffe066);
+    if (phaseTicks >= 28) return;
+    pushVfx(vfx, "energyRing", anchor, 0, -10, 1.92, 1.76, 0, 0.88, palette[0] ?? 0xffe066);
     for (let i = 0; i < 4; i += 1) {
-      const angle = Math.PI * 0.25 + (i / 4) * Math.PI * 2;
-      pushVfx(
-        vfx, "sparkle", "critter", Math.cos(angle) * 88, -10 + Math.sin(angle) * 70,
-        0.78, 0.78, 0, 0.94, palette[i % palette.length] ?? 0xffe066,
-      );
+      const a = Math.PI * 0.25 + (i / 4) * Math.PI * 2;
+      pushVfx(vfx, "sparkle", anchor, Math.cos(a) * 88, -10 + Math.sin(a) * 70, 0.78, 0.78, 0,
+        0.94, palette[i % palette.length] ?? 0xffe066);
     }
     return;
   }
-
-  const u = clamp01(battle.phaseTicks / 35);
+  const u = clamp01(phaseTicks / 35);
   const easeOut = 1 - (1 - u) * (1 - u);
-  const fade = battle.phaseTicks < 26 ? 1 : clamp01((36 - battle.phaseTicks) / 11);
+  const fade = phaseTicks < 26 ? 1 : clamp01((36 - phaseTicks) / 11);
   if (fade <= 0.01) return;
-
   const ringScale = 1.32 + easeOut * 1.36;
-  pushVfx(
-    vfx, "energyRing", "critter", 0, -10, ringScale, ringScale * 0.9,
-    battle.phaseTicks * 0.04, 0.98 * fade, palette[0] ?? 0xffe066,
-  );
+  pushVfx(vfx, "energyRing", anchor, 0, -10, ringScale, ringScale * 0.9, phaseTicks * 0.04,
+    0.98 * fade, palette[0] ?? 0xffe066);
   const dist = 48 + easeOut * 86;
   for (let i = 0; i < 6; i += 1) {
-    const angle = (i / 6) * Math.PI * 2 + u * 0.35;
+    const a = (i / 6) * Math.PI * 2 + u * 0.35;
     const twinkle = 0.5 + 0.5 * Math.sin(tick * 0.32 + i * 1.2);
-    const scale = (0.72 + (i % 2) * 0.16 + twinkle * 0.1) * (1 - u * 0.14);
-    pushVfx(
-      vfx, "sparkle", "critter", Math.cos(angle) * dist, -10 + Math.sin(angle) * dist * 0.82,
-      scale, scale, tick * 0.09 + i * 0.7, (0.9 + twinkle * 0.1) * fade,
-      palette[i % palette.length] ?? 0xffe066,
-    );
+    const s = (0.72 + (i % 2) * 0.16 + twinkle * 0.1) * (1 - u * 0.14);
+    pushVfx(vfx, "sparkle", anchor, Math.cos(a) * dist, -10 + Math.sin(a) * dist * 0.82, s, s,
+      tick * 0.09 + i * 0.7, (0.9 + twinkle * 0.1) * fade, palette[i % palette.length] ?? 0xffe066);
   }
+}
+
+/** Emits a tool-tinted First-Strike starburst on `critter` during `intro` (`phaseTicks < 36`). */
+export function emitFirstStrikeVfx(
+  vfx: BattleVfxParticle[], battle: Pick<Battle, "firstStrike" | "phase" | "phaseTicks">,
+  tick: number, reducedMotion = false,
+): void {
+  if (battle.phase !== "intro" || battle.firstStrike === undefined) return;
+  emitOpeningStarburst(vfx, "critter", FIRST_STRIKE_VFX_TINTS[battle.firstStrike],
+    battle.phaseTicks, tick, reducedMotion);
+}
+
+/** Emits a directional ambush starburst on `critter` (player) or `fae` (enemy) during `intro`. */
+export function emitAmbushVfx(
+  vfx: BattleVfxParticle[], battle: Pick<Battle, "ambush" | "phase" | "phaseTicks">,
+  tick: number, reducedMotion = false,
+): void {
+  if (battle.phase !== "intro" || battle.ambush === undefined) return;
+  const anchor: BattleVfxAnchor = battle.ambush === "player" ? "critter" : "fae";
+  emitOpeningStarburst(vfx, anchor, AMBUSH_VFX_TINTS[battle.ambush],
+    battle.phaseTicks, tick, reducedMotion);
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { BattlePhase, BattleStatusId, FirstStrikeTool, Grade } from "../core";
+import type { BattleAmbush, BattlePhase, BattleStatusId, FirstStrikeTool, Grade } from "../core";
 
 export type BattlePopupKind =
   | "normal"
@@ -38,6 +38,7 @@ export type BattlePopupSnapshot = {
   sparkle?: number;
   bossPhase2?: boolean;
   firstStrike?: FirstStrikeTool | null;
+  ambush?: BattleAmbush | null;
   statusIds?: readonly BattleStatusId[];
   phase?: BattlePhase;
   lastGrade?: Grade | null;
@@ -69,7 +70,20 @@ export function classifyBattlePopup(
 ): BattlePopupSpec[] {
   if (next === null) return [];
   if (prev === null || prev.battleKey !== next.battleKey) {
-    return next.firstStrike != null ? [FIRST_STRIKE_POPUPS[next.firstStrike]] : [];
+    if (next.firstStrike != null) return [FIRST_STRIKE_POPUPS[next.firstStrike]];
+    if (next.ambush === "player") {
+      const opening: BattlePopupSpec[] = [
+        { kind: "fav", text: "SURPRISE HIT! ★", side: "critter" },
+      ];
+      if (next.calm > 0) {
+        opening.push({ kind: "big", text: `+${Math.round(next.calm)} ★`, side: "critter" });
+      }
+      return opening;
+    }
+    if (next.ambush === "enemy") {
+      return [{ kind: "pop", text: "AMBUSHED! !", side: "fae" }];
+    }
+    return [];
   }
   if (prev.tick !== undefined && next.tick !== undefined && next.tick < prev.tick) {
     return [];

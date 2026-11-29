@@ -1,6 +1,6 @@
 import type {
-  ActionFrame, Area, Battle, Critter, Direction, Event, FirstStrikeTool, Grade, Point, State,
-  Wild, World,
+  ActionFrame, Area, Battle, BattleAmbush, Critter, Direction, Event, FirstStrikeTool, Grade,
+  Point, State, Wild, World,
 } from "./types";
 import { badgeModifiers, battleRewardCoins } from "./badges";
 import { battleMessage } from "./battle-commands";
@@ -98,58 +98,47 @@ export function startFormationBattle(
 }
 
 export function startBattle(
-  world: World,
-  state: State,
-  critter: Critter,
-  wildTouch?: Wild,
-  player: Point = state.player,
-  textSpeed?: TextSpeed,
-  firstStrike?: FirstStrikeTool,
+  world: World, state: State, critter: Critter, wildTouch?: Wild,
+  player: Point = state.player, textSpeed?: TextSpeed, firstStrike?: FirstStrikeTool,
 ): Battle {
   const mods = badgeModifiers(world, state);
   const friend = wildTouch !== undefined && oldFriend(world, state, critter);
   const jump = wildTouch === undefined
     ? "even"
-    : firstTouch(wildTouch, effectiveRoamTunables(world, state), state.player, player);
-  const formation =
-    friend || firstStrike !== undefined
-      ? null
-      : resolveBiomeFormation(world, state, critter, wildTouch);
+    : firstTouch(wildTouch, effectiveRoamTunables(world, state), state.player, player,
+        state.facing);
+  const ambush: BattleAmbush | undefined = !friend && firstStrike === undefined
+    ? (jump === "sneak" ? "player" : jump === "ambushed" ? "enemy" : undefined) : undefined;
+  const named = (line: string): string => line.replace("{name}", critter.name);
+  const { firstTouch: touchContent, oldFriends } = world.battle;
+  const formation = friend || firstStrike !== undefined
+    ? null : resolveBiomeFormation(world, state, critter, wildTouch);
   if (formation !== null) {
     const ordered = [critter.id, ...formation.critterIds.filter((id) => id !== critter.id)];
     const built = buildFormationBattle(world, state, ordered, {
-      den: wildTouch?.den ?? null,
-      entry: state.player,
-      formationId: formation.id,
-      title: formation.title,
-      signatureBurst: formation.signatureBurst,
+      den: wildTouch?.den ?? null, entry: state.player, formationId: formation.id,
+      title: formation.title, signatureBurst: formation.signatureBurst,
       bigSignatureBurst: formation.bigSignatureBurst,
-      surpriseCalm: jump === "surprised" ? world.battle.firstTouch.surprise : undefined,
-      turn: jump === "caught" ? 0 : 1,
+      surpriseCalm: jump === "sneak"
+        ? touchContent.sneak : jump === "surprised" ? touchContent.surprise : undefined,
+      turn: jump === "caught" || jump === "ambushed" ? 0 : 1,
+      ...(ambush === undefined ? {} : { ambush }),
+      ...(jump === "sneak" || jump === "ambushed"
+        ? { introMessage: named(touchContent.lines[jump]) } : {}),
       instantText: textSpeed === "instant",
     });
     return applyFormationStartBadges(world, state, built);
   }
-  const named = (line: string): string => line.replace("{name}", critter.name);
-  const { firstTouch: touchContent, oldFriends } = world.battle;
   const strike = firstStrike === undefined
-    ? undefined
-    : firstStrikeOpening(firstStrike, critter, friend, mods.lassoFirstStrikeTurns);
+    ? undefined : firstStrikeOpening(firstStrike, critter, friend, mods.lassoFirstStrikeTurns);
   const soothed = strike !== undefined ? strike.soothed : friend;
-  const message = strike !== undefined
-    ? strike.message
-    : friend
-      ? named(oldFriends.line)
-      : jump === "even"
-        ? critter.lines.intro
-        : named(touchContent.lines[jump]);
-  const calm = strike !== undefined
-    ? strike.calm
-    : friend
-      ? critter.calmMax
-      : jump === "surprised"
-        ? Math.min(critter.calmMax - 1, touchContent.surprise)
-        : 0;
+  const message = strike !== undefined ? strike.message
+    : friend ? named(oldFriends.line)
+    : jump === "even" ? critter.lines.intro : named(touchContent.lines[jump]);
+  const calm = strike !== undefined ? strike.calm
+    : friend ? critter.calmMax
+    : jump === "sneak" ? Math.min(critter.calmMax - 1, touchContent.sneak)
+    : jump === "surprised" ? Math.min(critter.calmMax - 1, touchContent.surprise) : 0;
   let statuses = strike?.statuses;
   let lanternPeek = strike?.lanternPeek ?? false;
   if (!soothed) {
@@ -161,32 +150,16 @@ export function startBattle(
   const energy = partyVitals.fae?.life ?? Math.max(1, currentLife(world, state));
   const actorIndex = nextStandingActorIndex(world, state, { energy, partyVitals }, 0);
   return {
-    critterId: critter.id,
-    den: wildTouch?.den ?? null,
-    entry: { ...state.player },
-    phase: soothed ? "soothed" : "intro",
-    message,
+    critterId: critter.id, den: wildTouch?.den ?? null, entry: { ...state.player },
+    phase: soothed ? "soothed" : "intro", message,
     revealed: textSpeed === "instant" ? message.length : 0,
-    selected: 0,
-    command: null,
-    energy,
-    partyVitals,
-    calm,
-    rest: {},
-    check: null,
-    lastGrade: null,
-    feelings: [],
-    answered: false,
-    lanternPeek,
-    turn: strike === undefined && !friend && jump === "caught" ? 0 : 1,
-    actorIndex,
-    windUp: null,
-    talkMode: false,
-    talk: null,
-    talkTurns: 0,
-    rewardSticker: null,
-    phaseTicks: 0,
+    selected: 0, command: null, energy, partyVitals, calm, rest: {}, check: null,
+    lastGrade: null, feelings: [], answered: false, lanternPeek,
+    turn: strike === undefined && !friend && (jump === "caught" || jump === "ambushed") ? 0 : 1,
+    actorIndex, windUp: null, talkMode: false, talk: null, talkTurns: 0,
+    rewardSticker: null, phaseTicks: 0,
     ...(firstStrike === undefined ? {} : { firstStrike }),
+    ...(ambush === undefined ? {} : { ambush }),
     ...(statuses === undefined ? {} : { statuses }),
   };
 }

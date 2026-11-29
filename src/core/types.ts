@@ -947,8 +947,12 @@ export type BattleContent = {
   feelings: Record<FeelingId, { label: string; answer: string }>;
   feelingBonus: number;
   // Who got the jump on a recurring critter (Milestone 51): the calm Fae
-  // starts with when she surprised it, and the intro lines, with {name}.
-  firstTouch: { surprise: number; lines: { surprised: string; caught: string } };
+  // starts with when she surprised or snuck up on it, and intro lines with {name}.
+  firstTouch: {
+    surprise: number;
+    sneak: number;
+    lines: { surprised: string; sneak: string; caught: string; ambushed: string };
+  };
   // Once Fae has calmed `calms` of a species, a recurring one calms on touch
   // with `line` (Milestone 51), its {name} filled in.
   oldFriends: { calms: number; line: string };
@@ -1465,6 +1469,7 @@ export type Battle = {
   signatureBurst?: CheckSpec;
   bigSignatureBurst?: CheckSpec;
   firstStrike?: FirstStrikeTool;
+  ambush?: BattleAmbush;
   statuses?: BattleStatuses;
   greatStreak?: number;
 };
@@ -1645,6 +1650,7 @@ export type BattleView = {
   intent?: EnemyIntentView | null;
   bossPhase2?: BossPhase2View | null;
   firstStrike: FirstStrikeTool | null;
+  ambush?: BattleAmbush | null;
   statuses: BattleStatusEntry[];
   activeBadges: string[];
 };
@@ -1780,8 +1786,10 @@ export type Wild = {
   // `roam.noticeTicks`, and counts on to `noticeTicks + alertTicks`.
   notice: number;
 };
-// Who got the jump on a recurring critter as it met Fae (Milestone 51).
-export type FirstTouch = "surprised" | "caught" | "even";
+// Who got the jump on a recurring critter as it met Fae (Milestone 51+).
+export type FirstTouch = "sneak" | "surprised" | "even" | "caught" | "ambushed";
+// Which side landed a directional sneak ambush at battle start.
+export type BattleAmbush = "player" | "enemy";
 // Overworld tool used to open a battle before contact (E6).
 export type FirstStrikeTool = "lasso" | "lantern" | "flute";
 // A recurring critter's mark over its head (Milestone 51): "?" while it

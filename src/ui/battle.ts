@@ -1,6 +1,7 @@
 import "./battle.css";
 import { element, setAttribute, setText, svgElement } from "./dom";
 import type {
+  BattleAmbush,
   BattleMemberVitalsView,
   BattleTalk,
   FirstStrikeTool,
@@ -93,6 +94,7 @@ export type BattleHudView = {
   lassoSteady: boolean;
   statuses?: readonly BattleStatusPillView[];
   firstStrike?: FirstStrikeTool | null;
+  ambush?: BattleAmbush | null;
   portraits?: readonly BattlePortraitItem[];
   partyVitals?: readonly BattleMemberVitalsView[];
   popupSnapshot?: BattlePopupSnapshot | null;
@@ -434,7 +436,12 @@ export function createBattleHud(root: HTMLElement): {
       }
       const peek = view.visible && view.peekOpen === true ? (view.peek ?? null) : null;
       peekCard.render(peek, view.visible);
-      const nextPopup = view.popupSnapshot ?? null;
+      const rawPopup = view.popupSnapshot ?? null;
+      const nextPopup = rawPopup === null
+        ? null
+        : rawPopup.ambush !== undefined || view.ambush === undefined
+          ? rawPopup
+          : { ...rawPopup, ambush: view.ambush };
       const battleReset =
         nextPopup === null ||
         (prevPopupSnapshot !== null && prevPopupSnapshot.battleKey !== nextPopup.battleKey) ||

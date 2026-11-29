@@ -12,7 +12,7 @@ import type {
 import { effectiveRoamTunables } from "./blessings";
 import { availableFishToTrade, effectiveAreaNpcs } from "./decor";
 import { totalTreatCount } from "./battle-view";
-import { nextNotice, noticed } from "./encounter";
+import { critterSeesPlayer, nextNotice, noticed } from "./encounter";
 import { distance, distanceToPolygon, pointInPolygon, resolveMove } from "./geometry";
 import { heartToHeartSpotsInArea, type ActiveHeartSpot } from "./heart-to-hearts";
 import type { InkFacts } from "./ink";
@@ -280,8 +280,7 @@ export function stepWild(
       return { ...previous, cooldownTicks, moving: false };
     const home = previous.home ?? den.point;
     const leash = den.radius + roam.sight * 2;
-    const inSight = cooldownTicks === 0 && distance(previous, player) <= roam.sight &&
-      distance(home, player) <= leash;
+    const inSight = critterSeesPlayer(previous, player, home, leash, effectiveRoam);
     const notice = nextNotice(previous, inSight, effectiveRoam);
     const chasing = noticed({ ...previous, notice }, effectiveRoam);
     let target = previous.target;

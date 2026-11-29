@@ -2,6 +2,7 @@ import type { ActionFrame, Event, State, World } from "./types";
 import { badgeModifiers, hasEquippedBadge } from "./badges";
 import { applyItemTags, purchaseSnack } from "./battle-assists";
 import { activeBlessingEffects, effectiveWalkSpeed } from "./blessings";
+import { critterSeesPlayer, isBehindFacing } from "./encounter";
 import { advanceGardenOnCalm, advanceGardenOnChapter, totalCalmsCount } from "./garden";
 import { runInk, storyHasKnot } from "./ink";
 import { findLullabyFluteSpot } from "./heart-to-hearts";
@@ -53,13 +54,13 @@ import { gardenDewBonusForWeather } from "./weather-effects";
 export {
   BOSS_SET_PIECES, CALM_HOOK, FLUTE_KNOT, activeBattleActor, addTreat, battleCommands, battleFoe,
   battleParty, battleTurnRoster, battleView, blankInput, bossesCalmedCount, calmedFact,
-  closestPointOnPolygon, consumeTreat, createState, distanceToPolygon, faeBox, hiddenFraction,
-  inkFacts, levelUpEvents, npcFacing, npcVisible, orderPartyContent, orderPartyIds,
-  orderPartyMembers, partyCommand, partyLeader, partySlots, pointInPolygon, presentCritters,
-  purchaseSnack, purchaseTreat, resolveCollision, resolveMove, respawnAtSafeSpot,
-  revealCharacters, rollWild, stableHash, startBattle, startDialogue, startFormationBattle,
-  stepBattle, stepParty, stepWild, syncParty, targetInteractable, totalTreatCount,
-  touchingCritter, visibleFollowerSlot, type TextSpeed,
+  closestPointOnPolygon, consumeTreat, createState, critterSeesPlayer, distanceToPolygon, faeBox,
+  hiddenFraction, inkFacts, isBehindFacing, levelUpEvents, npcFacing, npcVisible,
+  orderPartyContent, orderPartyIds, orderPartyMembers, partyCommand, partyLeader, partySlots,
+  pointInPolygon, presentCritters, purchaseSnack, purchaseTreat, resolveCollision, resolveMove,
+  respawnAtSafeSpot, revealCharacters, rollWild, stableHash, startBattle, startDialogue,
+  startFormationBattle, stepBattle, stepParty, stepWild, syncParty, targetInteractable,
+  totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed,
 };
 export type StepOptions = {
   gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;

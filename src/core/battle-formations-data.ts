@@ -1,5 +1,6 @@
 import type {
   Battle,
+  BattleAmbush,
   BattleFoe,
   CheckSpec,
   CommandTargetScope,
@@ -435,6 +436,8 @@ export type FormationBattleOptions = {
   bigSignatureBurst?: CheckSpec;
   surpriseCalm?: number;
   turn?: number;
+  ambush?: BattleAmbush;
+  introMessage?: string;
   instantText?: boolean;
 };
 
@@ -466,11 +469,13 @@ export function buildFormationBattle(
     };
   });
   const names = critters.map((item) => item.name).join(" & ");
-  const message = options.title !== undefined
-    ? `${options.title}! ${names} bounce into view!`
-    : critters.length === 1
-      ? lead.lines.intro
-      : `${names} bounce into view together!`;
+  const message = options.introMessage ?? (
+    options.title !== undefined
+      ? `${options.title}! ${names} bounce into view!`
+      : critters.length === 1
+        ? lead.lines.intro
+        : `${names} bounce into view together!`
+  );
   const partyVitals = initBattlePartyVitals(world, state);
   const energy = partyVitals.fae?.life ?? Math.max(1, currentLife(world, state));
   const actorIndex = nextStandingActorIndex(world, state, { energy, partyVitals }, 0);
@@ -502,6 +507,7 @@ export function buildFormationBattle(
     phaseTicks: 0,
     foes,
     targetIndex: 0,
+    ...(options.ambush === undefined ? {} : { ambush: options.ambush }),
     ...(options.formationId === undefined ? {} : { formationId: options.formationId }),
     ...(options.signatureBurst === undefined ? {} : { signatureBurst: options.signatureBurst }),
     ...(options.bigSignatureBurst === undefined

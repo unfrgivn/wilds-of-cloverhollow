@@ -308,14 +308,11 @@ export function parseBattleContent(
   };
   const touch = value.firstTouch;
   field(record(touch) && record(touch.lines), file, "firstTouch");
-  const surprise = touch.surprise;
-  field(typeof surprise === "number" && Number.isInteger(surprise) && surprise > 0, file,
-    "firstTouch.surprise");
+  const surprise = integerIn(touch, "surprise", 1, file, "firstTouch.surprise");
+  const sneak = integerIn(touch, "sneak", 1, file, "firstTouch.sneak");
   const friends = value.oldFriends;
   field(record(friends), file, "oldFriends");
-  const calms = friends.calms;
-  field(typeof calms === "number" && Number.isInteger(calms) && calms >= 1, file,
-    "oldFriends.calms");
+  const calms = integerIn(friends, "calms", 1, file, "oldFriends.calms");
   const nonEmpty = (raw: unknown, name: string): string => {
     field(typeof raw === "string" && raw.trim().length > 0, file, name);
     return raw;
@@ -367,10 +364,12 @@ export function parseBattleContent(
     },
     feelingBonus,
     firstTouch: {
-      surprise,
+      surprise, sneak,
       lines: {
         surprised: named(touch.lines.surprised, "firstTouch.lines.surprised"),
+        sneak: named(touch.lines.sneak, "firstTouch.lines.sneak"),
         caught: named(touch.lines.caught, "firstTouch.lines.caught"),
+        ambushed: named(touch.lines.ambushed, "firstTouch.lines.ambushed"),
       },
     },
     oldFriends: { calms, line: named(friends.line, "oldFriends.line") },

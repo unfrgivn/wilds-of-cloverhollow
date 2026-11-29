@@ -115,6 +115,19 @@ export const soundCueRecipes: Record<SoundCue, AudioRecipe> = {
     { wave: "noise", offset: 0, duration: 0.055, gain: 0.024, lowpass: 1200 },
     { wave: "triangle", frequency: 247, offset: 0.02, duration: 0.12, gain: 0.07 },
   ],
+  "battle-great": [
+    { wave: "triangle", frequency: 587.33, offset: 0, duration: 0.09, gain: 0.08, attack: 0.004 },
+    {
+      wave: "triangle", frequency: 783.99, offset: 0.06, duration: 0.1, gain: 0.085,
+      attack: 0.004,
+    },
+    { wave: "sine", frequency: 1174.66, offset: 0.12, duration: 0.18, gain: 0.09, attack: 0.004 },
+  ],
+  "battle-miss": [
+    { wave: "noise", offset: 0, duration: 0.06, gain: 0.022, lowpass: 1000 },
+    { wave: "triangle", frequency: 330, endFrequency: 185, offset: 0.01, duration: 0.16,
+      gain: 0.075 },
+  ],
   "battle-recover": [
     { wave: "sine", frequency: 523.25, offset: 0, duration: 0.14, gain: 0.068, attack: 0.01 },
     {

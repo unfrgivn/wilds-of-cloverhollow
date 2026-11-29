@@ -51,9 +51,12 @@
   "feelingBonus": 15,
   "firstTouch": {
     "surprise": 25,
+    "sneak": 45,
     "lines": {
       "surprised": "The {name} didn't see Fae coming! It's a little calmer already.",
-      "caught": "The {name} pounces before Fae is ready!"
+      "sneak": "Fae sneaks up behind the {name} for a big surprise first hit!",
+      "caught": "The {name} pounces before Fae is ready!",
+      "ambushed": "The {name} sneaks up behind Fae for a big surprise first hit!"
     }
   },
   "oldFriends": {

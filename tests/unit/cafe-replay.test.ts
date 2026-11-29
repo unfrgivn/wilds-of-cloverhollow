@@ -26,7 +26,7 @@ function replay(path: string): State {
 describe("the Bon Appetit Café recording", () => {
   it("completes Dad's visit, all five townspeople, and Chef Bea's Star Cinnamon errand", () => {
     const state = replay("tests/sim/scripts/new-game/cafe.json");
-    expect(state.tick).toBe(7470);
+    expect(state.tick).toBe(7437);
     expect(state.area).toBe("plaza");
     expect(state.coins).toBe(75);
     expect(state.snacks).toBe(6);

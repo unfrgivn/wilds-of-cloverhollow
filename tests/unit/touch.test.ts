@@ -88,7 +88,8 @@ describe("touch tool SVG icons", () => {
     const cardTs = readFileSync("src/ui/discovery-card.ts", "utf8");
     const battleTs = readFileSync("src/ui/battle.ts", "utf8");
     const battleMetersTs = readFileSync("src/ui/battle-meters.ts", "utf8");
-    const battleIconSource = `${battleTs}\n${battleMetersTs}`;
+    const battleMeterIconsTs = readFileSync("src/ui/battle-meter-icons.ts", "utf8");
+    const battleIconSource = `${battleTs}\n${battleMetersTs}\n${battleMeterIconsTs}`;
 
     expect(touchTs).toContain("element.append(lassoIcon());");
     expect(touchTs).toContain("lasso-icon-loop");

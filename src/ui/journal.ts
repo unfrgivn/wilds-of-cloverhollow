@@ -296,6 +296,7 @@ export function createJournal(root: HTMLElement): JournalControl {
       bestiary.handleKeydown(event) || fieldOverlays.handleKeydown(event),
     stepMapLandFocus: (delta) => mapPage.stepLandFocus(delta),
     focusStoryObjectiveLand: mapPage.focusStoryObjectiveLand,
+    selectMapFilterByIndex: mapPage.selectAtlasFilterByIndex,
     stepTrack: (delta) => optionsPage.stepTrack(delta),
     togglePins: () => {
       if (fieldOverlays.isPinsOpen()) { fieldOverlays.closePins(); return true; }

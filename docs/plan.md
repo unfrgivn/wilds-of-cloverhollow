@@ -14220,5 +14220,17 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `63` CSS files guarded), 20/20
   Chromium & WebKit Photo/Postcard e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 379: 100% Universal Journal Modal `Backspace` Back-Navigation & OS-Modifier (`Cmd`/`Ctrl`/`Alt`) Safety Across All 13 Journal Modals + Zero-Cycle `src/shell/input-gamepad.ts` & `src/render/vfx-textures-shapes.ts` Headroom Splits (Track E19CU) **Status:** ✅ Completed (2026-11-29)
+- **Shared `isModalDismissKey` & 100% Universal `Backspace` + OS-Modifier Safety Across All 13 Journal Modals & Field Treasures Hub:**
+  - Exports pure `isModalDismissKey(event: ModalDigitKeyEvent)` in `src/ui/journal-nav.ts` accepting `Escape` or unmodified `Backspace` / `x` / `X` / `b` / `B` while rejecting `Ctrl`/`Meta`/`Alt` combos.
+  - Updates Field Treasures Hub (`isTreasuresDismissKey` in `src/ui/journal-treasures-card.ts`, `< 270` lines), `src/platform/keyboard.ts` (ignoring non-`Escape` `Ctrl`/`Meta`/`Alt` chords so `Ctrl+X`/`Cmd+X` never generate a fake `cancel` edge), and all 13 Journal child modals (`journal-chronicle`, `journal-bestiary`, `journal-cast`, `journal-jukebox`, `journal-skill-book`, `journal-badges`, `journal-postcards` grid & lightbox, `journal-weather`, `journal-encore`, `journal-ribbons`, `journal-hearts` grid & spotlight, `journal-arcade`, `journal-gems-ledger`) so every modal supports unmodified `Backspace` back-navigation and never closes on OS-modified `Cmd+B`/`Ctrl+B`/`Cmd+X`/`Alt+Backspace` combos while preserving nested Lightbox (`backToGrid`) & Spotlight (`closeSpotlight`) Backspace behavior and every individual line cap.
+- **Zero-Cycle `src/shell/input-gamepad.ts` Headroom Split (`src/shell/input-shortcuts.ts` `495 -> < 365` lines, `src/shell/input-gamepad.ts` `< 185` lines):**
+  - Extracts `createGamepadShortcutsPoller` and gamepad shortcut control types into zero-cycle `src/shell/input-gamepad.ts`, re-exported reference-identically (`===`) from `src/shell/input-shortcuts.ts` (preserving Milestone 378's `KeyT` Photo Mode Corner Stamps cleanly).
+- **Zero-Cycle `src/render/vfx-textures-shapes.ts` Headroom Split (`src/render/vfx-textures.ts` `485 -> < 285` lines, `src/render/vfx-textures-shapes.ts` `< 230` lines):**
+  - Extracts procedural Canvas2D texture helpers and shape builders (`STAR_GEM_CHARM_SPEC`, `makeCanvas`, `toTexture`, `buildContactShadow`, `buildSoftGlow`, `buildSparkle`, `buildStarGemCharm`, `buildPetal`, `buildWaterGlint`, `buildMistWisp`) into zero-cycle `src/render/vfx-textures-shapes.ts` (routed automatically into `render-engine`, re-exported reference-identically `===` from `src/render/vfx-textures.ts`).
+- Zero `src/core` edits, zero save-version bumps, zero replay hash shifts, zero resting visual pixel diffs.
+- Evidence: `tests/unit/milestone-379.test.ts` and `tests/e2e/milestone-379.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-379`, `378`, `377`, `376`, `363`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-journal-modals` `< 250 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), and Chromium & WebKit e2e (`milestone-379`, `378`, `370`, `335`, `375`, `331`).
+
 
 

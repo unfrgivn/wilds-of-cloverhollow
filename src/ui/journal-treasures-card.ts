@@ -1,7 +1,7 @@
 import { element, setAttribute, setText } from "./dom";
 import { createTreasuresBlessingsStrip } from "./journal-blessings";
 import { treasuresSignature, type JournalFieldNoteSource } from "./journal-field-note-data";
-import { applyModalScrollKey, cycleIndex } from "./journal-nav";
+import { applyModalScrollKey, cycleIndex, isModalDismissKey } from "./journal-nav";
 import "./journal-treasures-shelf.css";
 import { isKeepsakeId } from "../core/blessings";
 
@@ -56,9 +56,7 @@ export const formatTreasuresHubCount = (count: number): string =>
 export function isTreasuresDismissKey(
   event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey">,
 ): boolean {
-  if (event.key === "Escape") return true;
-  if (event.ctrlKey || event.metaKey || event.altKey) return false;
-  return event.key === "x" || event.key === "X" || event.key === "b" || event.key === "B";
+  return isModalDismissKey({ code: "", ...event });
 }
 
 export function stepTreasuresShelfIndex(

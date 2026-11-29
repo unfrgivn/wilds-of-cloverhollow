@@ -1,7 +1,7 @@
 import "./journal-ribbons.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
-import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
+import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import {
   createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
   filterMeritRibbons, meritRibbonEmblemMarkup, RIBBON_TAPESTRY_FILTERS, ribbonGridColumnCount,
@@ -215,8 +215,7 @@ export function createJournalRibbonsShowcase(options?: {
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const key = event.key;
       const noMod = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
-      if (key === "Escape" || (!event.ctrlKey && !event.metaKey && !event.altKey &&
-        ["x", "X", "b", "B"].includes(key))) { stop(); close(); return true; }
+      if (isModalDismissKey(event)) { stop(); close(); return true; }
       if ((key === "Enter" || key === " ") && document.activeElement === closeBtn) {
         stop(); close(); return true;
       }

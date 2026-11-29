@@ -1,6 +1,7 @@
 import "./journal-weather.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
+import { isModalDismissKey } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
   COZY_WEATHER_MODES, weatherEffects, weatherModeLabel, type CozyWeatherMode,
@@ -224,7 +225,7 @@ export function createJournalWeatherAlmanac(options?: {
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key, code } = event;
-    if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
+    if (isModalDismissKey(event)) { stop(); close(); return true; }
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (noMod && (key === "[" || code === "BracketLeft")) { stop(); stepTab(-1); return true; }
     if (noMod && (key === "]" || code === "BracketRight")) { stop(); stepTab(1); return true; }

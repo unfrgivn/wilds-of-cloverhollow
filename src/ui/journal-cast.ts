@@ -1,6 +1,6 @@
 import "./journal-cast.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, cycleIndex } from "./journal-nav";
+import { applyModalScrollKey, cycleIndex, isModalDismissKey } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
 import type {
@@ -337,7 +337,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key, code } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (key === "Escape" || (noMod && ["x", "X", "b", "B"].includes(key))) { stop(); close(); }
+    if (isModalDismissKey(event)) { stop(); close(); }
     else if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); }

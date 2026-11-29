@@ -437,3 +437,15 @@ export function createJournalNavController(host: JournalNavHost): {
 
   return { scrollActivePage, navigateFocus, activateFocused, handleKeydown };
 }
+
+/** True for Escape or unmodified Backspace / X / B modal dismiss keys. */
+export function isModalDismissKey(event: ModalDigitKeyEvent): boolean {
+  const key = event.key ?? "";
+  if (key === "Escape" || event.code === "Escape") return true;
+  if (event.ctrlKey === true || event.metaKey === true || event.altKey === true) return false;
+  return (
+    key === "Backspace" || event.code === "Backspace" ||
+    key === "x" || key === "X" || event.code === "KeyX" ||
+    key === "b" || key === "B" || event.code === "KeyB"
+  );
+}

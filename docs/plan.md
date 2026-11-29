@@ -14042,5 +14042,15 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), and 16/16 Chromium & WebKit
   `milestone-369`/`341`/`324`/`251`/`250`/`e6-badges-statuses` e2e tests.
 
+## Milestone 370: Steam Deck / Gamepad Ending Credits Cast-Roll Scrolling & Zero-Cycle `music-catalog.ts` / `scores-synth.ts` Headroom Splits (Track E19CO) **Status:** ✅ Completed (2026-11-29)
+- **Steam Deck / Gamepad Ending Credits Cast-Roll Scrolling (`src/ui/credits.ts`, `src/shell/input-shortcuts.ts`, `src/main.ts`):**
+  - `CreditsOverlay.scrollStep(delta: -1 | 1)` in `src/ui/credits.ts` (`< 330` lines) delegates to `applyModalScrollKey([screen], delta > 0 ? "ArrowDown" : "ArrowUp")` when `!screen.hidden`, matching keyboard `ArrowUp`/`ArrowDown` scroll distance identically.
+  - `InputShortcutsDeps.scrollCredits` in `src/shell/input-shortcuts.ts` (`<= 496` lines) routes Gamepad `D-Pad Up/Down` and `Left-Stick Up/Down` (`navStep === "up" || navStep === "down"`) while `state.finale === "credits"` (and `titleMode === null && !qaMenuOpen && !qaConsoleOpen`) to `scrollCredits(±1)` + `invalidate()`, alongside existing `LB`/`RB` postcard stationery frame cycling, wired from `src/main.ts` (`<= 496` lines) via `scrollCredits: credits.scrollStep`.
+- **Zero-Cycle `src/core/music-catalog.ts` Headroom Split:** Extracts the pure track titles, album liner notes, and jukebox metadata catalog (`MusicTrack`, `JukeboxTrack`, `TrackCategory`, `TrackAlbumMeta`, `jukeboxTracks`, `HOME_RECORD_AREAS`, `isJukeboxTrack`, `trackTitles`, `JUKEBOX_ALBUM`, `trackAlbumEntry`) into 100% pure zero-cycle `src/core/music-catalog.ts` (`< 240` lines, routed into `core-engine`), re-exported reference-identically (`===`) from `src/core/music.ts` (`496 -> < 300` lines).
+- **Zero-Cycle `src/platform/scores-synth.ts` Headroom Split:** Extracts synthesis primitives, stereo reverb impulse, and sustained voice schedulers (`ScheduledNote`, `PhraseDynamics`, `VOICE_PAN`, `hasMicroTiming`, `phraseDynamics`, `midiToHz`, `rampParam`, `scheduleSustainedNote`, `createReverbImpulse`) into zero-cycle `src/platform/scores-synth.ts` (`< 240` lines, routed automatically into `audio-scores` via `scores(-[a-z0-9]+)?` with zero `vite.config.ts` edits), re-exported reference-identically (`===`) from `src/platform/music-synth.ts` (`498 -> < 320` lines).
+- Zero behavioral changes, zero save-version bumps, zero replay hash shifts, zero resting visual pixel changes.
+- Evidence: `tests/unit/milestone-370.test.ts` and `tests/e2e/milestone-370.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-370`, `369`, `368`, `367`, `363`, `335`, `334`, `332`, `317`, `303`, `298`, `music`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `audio-scores` `< 200 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `62` CSS files guarded), and Chromium & WebKit e2e (`milestone-370`, `369`, `367`, `ending`, `0` snapshot diffs).
+
 
 

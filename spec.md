@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 369 + Phase D Complete: Backpack Charm Pins Live Seeded-RNG Battle Odds Preview, Unpin All & Smart Loadout Presets (Luck/Sparkle/Cozy), 36-Sticker 6×6 Zero-Orphan Ending Credits Wall, Ending Credits Scroll & Field Note Parity, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 370 + Phase D Complete: Steam Deck / Gamepad Ending Credits Cast-Roll Scrolling & Zero-Cycle music-catalog / scores-synth Splits, Backpack Charm Pins Live Seeded-RNG Battle Odds Preview, Unpin All & Smart Loadout Presets (Luck/Sparkle/Cozy), 36-Sticker 6×6 Zero-Orphan Ending Credits Wall, Ending Credits Scroll & Field Note Parity, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -415,7 +415,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/shell/lifecycle.ts` `< 340` lines), plus Milestone 367 / Track E19CM extracting pure
   Pixi-free overworld camera, viewport, area-eviction, lantern visual, and dark-reveal projections
   into zero-cycle `src/render/view-camera.ts` (`< 225` lines, routed into `render-engine`,
-  re-exported identically from `src/render/view-projections.ts` `< 310` lines)), and a permanent Zero-`any` / Zero-Non-`const`-`as`
+  re-exported identically from `src/render/view-projections.ts` `< 310` lines), and Milestone 370 /
+  Track E19CO extracting the pure track-titles / album-liner-notes / jukebox metadata catalog into
+  zero-cycle `src/core/music-catalog.ts` (`< 240` lines, routed into `core-engine`, re-exported
+  identically from `src/core/music.ts` `< 300` lines) plus Web Audio synthesis primitives, stereo
+  reverb impulse, and sustained voice schedulers (`bass`/`pad`/`chip`) into zero-cycle
+  `src/platform/scores-synth.ts` (`< 240` lines, routed automatically into `audio-scores` via
+  `scores(-[a-z0-9]+)?`, re-exported identically from `src/platform/music-synth.ts` `< 340` lines)),
+  and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
   247, 321, 329, 331, 335 & 336).
@@ -4952,7 +4959,12 @@ trunks keep its two exits.
   Steam Deck / Gamepad `LB` (`-1`) or `RB` (`+1`) while `state.finale === "credits"`
   (and no title/QA overlay is open) likewise cycles all 4 Stationery Frames live
   via `stepPostcardFrame(bumperStep)` with choice-move foley and shell
-  invalidation (`src/shell/input-shortcuts.ts`, Milestone 322 / Track E19BL).
+  invalidation (`src/shell/input-shortcuts.ts`, Milestone 322 / Track E19BL), while
+  Steam Deck / Gamepad `D-Pad Up`/`Down` and `Left-Stick Up`/`Down`
+  (`navStep === "up" || navStep === "down"`) scroll the `.credits-screen` cast roll
+  via `CreditsOverlay.scrollStep(delta)` (`applyModalScrollKey([screen], delta > 0 ? "ArrowDown" : "ArrowUp")`,
+  matching keyboard `ArrowUp`/`ArrowDown` scroll distance identically; `src/ui/credits.ts`,
+  `src/shell/input-shortcuts.ts`, `src/main.ts`, Milestone 370 / Track E19CO).
   Whenever `subscribePostcardFrame` fires while Credits is visible (from either
   keyboard `F`/`[`/`]` or Gamepad `LB`/`RB`), a visually hidden offscreen status
   region `.credits-frame-live` (`role="status"`, `aria-live="polite"`,

@@ -275,7 +275,7 @@ async function boot(): Promise<void> {
     onTogglePhotoGrid: photo.toggleGrid, onAskMaddie: maddieWayfinder.summon,
     snapPostcard: photo.snapDownload, journal, encoreShrine: encoreShrine.shortcuts(),
     decorPicker: clubhouseHub.shortcuts, gamepad, clearKeyboardTaps: () => keyboard.clearTaps(),
-    swallow: (button: SwallowButton) => swallowed.add(button),
+    swallow: (button: SwallowButton) => swallowed.add(button), scrollCredits: credits.scrollStep,
     playChoiceMove: () => { sound.play("choice-move", state.tick); }, invalidate,
     ...(qa !== null ? { qa: qa.shortcuts() } : {}),
   });

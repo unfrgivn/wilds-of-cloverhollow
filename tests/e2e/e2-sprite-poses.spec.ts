@@ -200,8 +200,8 @@ test(
     expect(await readHash(page)).toBe(petHash);
 
     // 5. Ink # pose: cheer dialogue tag reaction (live Pixi pose rendering)
-    await openQaPaused(page, "music");
-    // Step into the open center of the Music Room so all 4 cheering sprites clear the card.
+    await openQaPaused(page, "clubhouse");
+    // Step into the open center of the Clubhouse so all 4 cheering sprites clear the card.
     await page.keyboard.down("ArrowUp");
     await step(page, 28);
     await page.keyboard.up("ArrowUp");

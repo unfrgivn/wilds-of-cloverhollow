@@ -28,10 +28,9 @@ import { canBattlePeek, canOverworldSteer, canPhotoFromJournal, canPhotoMode,
   createInputShortcuts, isBannerEligible, isOverworldFree, type OverlayGateContext,
 } from "./shell/input-shortcuts";
 import { createPhotoModeController } from "./shell/photo-flow";
-import {
-  createBattlePeekController, createBootPlatform, createShellResetController, dismissBootLoader,
-  mountBootServices, mountOverworldInput, mountPixiSurface, reportBootFailure, startLiveLoop,
-} from "./shell/lifecycle";
+import { createBattlePeekController, createBootPlatform, createShellResetController,
+  dismissBootLoader, mountBootServices, mountOverworldInput, mountPixiSurface,
+  reportBootFailure, startLiveLoop } from "./shell/lifecycle";
 import { bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
   syncOpenFlag, syncOverlayDomFlags } from "./shell/shell-bindings";
 import { createTickEffects, type SwallowButton } from "./shell/tick-effects";
@@ -54,18 +53,15 @@ async function boot(): Promise<void> {
   // While paused by the harness, redraw only after something changes; live draws every frame.
   let drawPending = true; const invalidate = (): void => { drawPending = true; };
   let jukeboxTrack: JukeboxTrack | null = null; let harnessStepping = false;
-  const {
-    touch, keyboard, gamepad, gameSettings, minigameRecords, getRecords, bannerTracker, titleClock,
-    audioSync, navFollower, notesNow, swallowed, swallowButton, swallowFromFrame, clearAllTaps,
-  } = mountBootServices({ world: content.world, sound, haptics, qaEnabled,
+  const { touch, keyboard, gamepad, gameSettings, minigameRecords, getRecords, bannerTracker,
+    titleClock, audioSync, navFollower, notesNow, swallowed, swallowButton, swallowFromFrame,
+    clearAllTaps } = mountBootServices({ world: content.world, sound, haptics, qaEnabled,
     isHarnessStepping: () => harnessStepping, invalidate });
   const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
-  const {
-    dialogueBox, prompt, fluteWheel, battleHud, commandMenu, battleCheck, rewardSticker,
+  const { dialogueBox, prompt, fluteWheel, battleHud, commandMenu, battleCheck, rewardSticker,
     hudHints, saveToast, areaBanner, travelOverlay, journal, title, credits, rideExitButton,
     handleConfirmHold, stepBattleTarget, syncToolButtons, renderOverworldPrompts,
-    renderBattleAndDialogue,
-  } = mountGameChrome(uiRoot, touch, invalidate, () => state);
+    renderBattleAndDialogue } = mountGameChrome(uiRoot, touch, invalidate, () => state);
   const { lightHaptic, celebrateHaptic, playCue, playEffect, playToggleFeedback, bindToggle } =
     audioSync;
   const view = new GameView(content.world,
@@ -100,10 +96,9 @@ async function boot(): Promise<void> {
   });
   const isQaOpen = (): boolean => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen());
   const isQaRestricted = (): boolean => qa?.isRestricted() ?? false;
-  const discoveries = createDiscoveryController({
-    world: content.world, uiRoot, initialState: state, playCue, playEffect, lightHaptic,
-    swallow: swallowButton, clearTaps: clearAllTaps, invalidate,
-  });
+  const discoveries = createDiscoveryController({ world: content.world, uiRoot,
+    initialState: state, playCue, playEffect, lightHaptic, swallow: swallowButton,
+    clearTaps: clearAllTaps, invalidate });
   // A real boot opens on the title (spec 7.3), with the game frozen behind it.
   const initialTitleMode: TitleMode | null = qaBlocked ? null : qaUrlPack === null
     ? restored === null ? "fresh" : "continue" : null;
@@ -367,8 +362,7 @@ async function boot(): Promise<void> {
         state = step(content.world, state, blankInput(), baseStepOpts).state;
         previousState = state.area === previous.area ? previous : state;
         audioSync.emitCues(previous, state); devLog?.logBattle(state); devLog?.afterTick(state);
-      });
-      return;
+      }); return;
     }
     const confirmEdge = input.confirm && !state.previousInput.confirm;
     const dismissedLevelUp = tickEffects.consumeLevelUp(confirmEdge);

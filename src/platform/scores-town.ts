@@ -1,6 +1,4 @@
-import {
-  arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score,
-} from "./scores-helpers";
+import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 import { villageScores } from "./scores-village";
 
 export { villageScores };
@@ -325,14 +323,10 @@ const morningScore: Score = {
       gain: 0.64,
       notes: [
         ...waltzAccomp([
-          [53, [60, 65, 69]],
-          [50, [57, 62, 65]],
-          [46, [58, 62, 65]],
-          [48, [55, 60, 64, 67]],
-          [57, [60, 64, 69]],
-          [46, [58, 62, 65, 69]],
-          [55, [58, 62, 67]],
-          [53, [60, 65, 69]],
+          [53, [60, 65, 69]], [50, [57, 62, 65]],
+          [46, [58, 62, 65]], [48, [55, 60, 64, 67]],
+          [57, [60, 64, 69]], [46, [58, 62, 65, 69]],
+          [55, [58, 62, 67]], [53, [60, 65, 69]],
         ], 0.54),
         // Warm sunrise right-hand melody reprising Watercolor Morning
         ...phrase(0, [

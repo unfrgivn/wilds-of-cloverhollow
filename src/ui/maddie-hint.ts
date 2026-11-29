@@ -159,7 +159,19 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
 
   if (typeof window !== "undefined") {
     window.addEventListener("keydown", (event) => {
-      if (bubble.hidden || !bubble.isConnected || !isMaddieHintDismissKey(event)) return;
+      if (bubble.hidden || !bubble.isConnected) return;
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest("input, textarea, select") !== null
+      ) return;
+      if (
+        event.repeat && event.key === "Backspace" &&
+        !event.ctrlKey && !event.metaKey && !event.altKey
+      ) {
+        event.preventDefault();
+        return;
+      }
+      if (!isMaddieHintDismissKey(event)) return;
       if (event.key === "Backspace") event.preventDefault();
       hide();
     });

@@ -287,9 +287,14 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
           return;
         }
         if (
-          mode === null || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
-          event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
+          mode === null || event.ctrlKey || event.metaKey || event.altKey ||
+          (event.target instanceof HTMLElement &&
+            event.target.closest("input, textarea, select") !== null)
         ) return;
+        if (event.repeat && event.code === "Backspace") {
+          event.preventDefault(); event.stopPropagation(); return;
+        }
+        if (event.repeat) return;
         if (event.code === "KeyB") {
           event.preventDefault(); event.stopPropagation();
           if (mode === "confirm") {

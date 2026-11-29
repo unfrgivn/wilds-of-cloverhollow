@@ -1,70 +1,40 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import type { Area, NpcLifeSnapshot, PlaygroundActivity, Point, State, World } from "../core";
 import type { WeatherBiome } from "../core/weather";
-import {
-  CLUBHOUSE_PRIZES_ALIAS,
-  ClubhouseDisplayRenderer,
-} from "./clubhouse-display-render";
+import { CLUBHOUSE_PRIZES_ALIAS, ClubhouseDisplayRenderer } from "./clubhouse-display-render";
 import type { PinnedPostcardRenderInfo } from "./clubhouse-display";
 import type { RestSpot } from "./companions";
 import {
-  classifyFootstepEffect,
-  computeGrassTuftSway,
-  FOOTSTEP_POOL_SIZE,
-  FOOTSTEP_VFX_STYLES,
-  GRASS_TUFT_POOL_SIZE,
-  GroundReactivityController,
-  isNearWaterShore,
-  sampleNearbyGrassTufts,
-  type FootstepVfxKind,
-  type FootstepVfxStyle,
-  type GrassMover,
-  type GrassSwayResult,
+  classifyFootstepEffect, computeGrassTuftSway, FOOTSTEP_POOL_SIZE, FOOTSTEP_VFX_STYLES,
+  GRASS_TUFT_POOL_SIZE, GroundReactivityController, isNearWaterShore, sampleNearbyGrassTufts,
+  type FootstepVfxKind, type FootstepVfxStyle, type GrassMover, type GrassSwayResult,
   type GrassTuftPlacement,
 } from "./ground-reactivity";
 import { OverworldEmotesRenderer } from "./overworld-emotes";
 import {
-  computeOverworldHealBurst,
-  OVERWORLD_HEAL_BURST_POOL_SIZE,
-  OVERWORLD_HEAL_BURST_TICKS,
-  type HealBurstKind,
-  type HealBurstParticle,
-  type HealBurstRenderInfo,
+  clearStarGemPool, createHealBurstPool, createLanternMotePool, hideHealBurstPool,
+  syncHealBurstPool, syncLanternMotePool, syncStarGemPool, type StarGemPoolEntry,
+} from "./overworld-effects-pools";
+import {
+  computeOverworldHealBurst, OVERWORLD_HEAL_BURST_TICKS,
+  type HealBurstKind, type HealBurstParticle, type HealBurstRenderInfo,
 } from "./overworld-heal-vfx";
 import { computePlaygroundJoyMotes } from "./overworld-playground-vfx";
 import { computeRestingAmbientMotes } from "./overworld-rest-vfx";
-import {
-  computeLanternMote,
-  evaluateStarGemGlints,
-  LANTERN_MOTE_COUNT,
-  LANTERN_MOTE_TINTS,
-} from "./overworld-render";
+import { evaluateStarGemGlints } from "./overworld-render";
 import { storyTimeOfDay } from "./time-of-day";
 import type { VfxTextures } from "./vfx-textures";
 
 export {
-  classifyFootstepEffect,
-  CLUBHOUSE_PRIZES_ALIAS,
-  ClubhouseDisplayRenderer,
-  computeGrassTuftSway,
-  FOOTSTEP_POOL_SIZE,
-  FOOTSTEP_VFX_STYLES,
-  GRASS_TUFT_POOL_SIZE,
-  isNearWaterShore,
-  sampleNearbyGrassTufts,
-  type FootstepVfxKind,
-  type FootstepVfxStyle,
-  type GrassMover,
-  type GrassSwayResult,
-  type GrassTuftPlacement,
+  classifyFootstepEffect, clearStarGemPool, CLUBHOUSE_PRIZES_ALIAS, ClubhouseDisplayRenderer,
+  computeGrassTuftSway, createHealBurstPool, createLanternMotePool, FOOTSTEP_POOL_SIZE,
+  FOOTSTEP_VFX_STYLES, GRASS_TUFT_POOL_SIZE, hideHealBurstPool, isNearWaterShore,
+  sampleNearbyGrassTufts, syncHealBurstPool, syncLanternMotePool, syncStarGemPool,
+  type FootstepVfxKind, type FootstepVfxStyle, type GrassMover, type GrassSwayResult,
+  type GrassTuftPlacement, type StarGemPoolEntry,
 };
 
-export type ViewportRect = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
+export type ViewportRect = { x: number; y: number; width: number; height: number };
 
 /**
  * Owns pooled overworld visual effects: living ground reactivity (delegated to
@@ -85,14 +55,14 @@ export class OverworldEffectsController {
   private readonly ground: GroundReactivityController;
   private readonly clubhouseDisplay: ClubhouseDisplayRenderer;
   private readonly emotes: OverworldEmotesRenderer;
-  private readonly lanternMotes: Sprite[] = [];
+  private readonly lanternMotes: Sprite[];
 
   private readonly starGemLayer = new Container();
-  private readonly starGemPool: { halo: Sprite; star: Sprite }[] = [];
+  private readonly starGemPool: StarGemPoolEntry[] = [];
   private activeStarGemGlints = 0;
 
   private readonly healBurstLayer = new Container();
-  private readonly healBurstPool: Sprite[] = [];
+  private readonly healBurstPool: Sprite[];
   private readonly healAnchors: Point[] = [];
   private healBurstKind: HealBurstKind | null = null;
   private healBurstStartTick: number | null = null;
@@ -124,30 +94,12 @@ export class OverworldEffectsController {
     this.emotes = new OverworldEmotesRenderer(this.world, this.vfx);
     this.emoteLayer = this.emotes.layer;
 
-    this.lanternMoteLayer.label = "lantern:motes";
-    for (let i = 0; i < LANTERN_MOTE_COUNT; i += 1) {
-      const mote = new Sprite(this.vfx.sparkle);
-      mote.label = `lantern:mote:${i}`;
-      mote.anchor.set(0.5);
-      mote.blendMode = "add";
-      mote.tint = LANTERN_MOTE_TINTS[i % LANTERN_MOTE_TINTS.length] ?? 0xd4b0ff;
-      this.lanternMotes.push(mote);
-      this.lanternMoteLayer.addChild(mote);
-    }
+    this.lanternMotes = createLanternMotePool(this.lanternMoteLayer, this.vfx);
 
     this.starGemLayer.label = "star-gems";
     emissiveLayer.addChild(this.starGemLayer);
 
-    this.healBurstLayer.label = "overworld:heal-burst";
-    this.healBurstLayer.visible = false;
-    for (let i = 0; i < OVERWORLD_HEAL_BURST_POOL_SIZE; i += 1) {
-      const sprite = new Sprite(this.vfx.sparkle);
-      sprite.label = `overworld:heal-burst:${i}`;
-      sprite.anchor.set(0.5);
-      sprite.visible = false;
-      this.healBurstPool.push(sprite);
-      this.healBurstLayer.addChild(sprite);
-    }
+    this.healBurstPool = createHealBurstPool(this.healBurstLayer, this.vfx);
     emissiveLayer.addChild(this.healBurstLayer);
 
     this.timeOfDaySun = new Sprite(this.vfx.softGlow);
@@ -172,9 +124,7 @@ export class OverworldEffectsController {
   clearFootsteps(): void { this.ground.clearFootsteps(); }
   clearGrassTufts(): void { this.ground.clearGrassTufts(); }
   clearStarGemGlints(): void {
-    for (const entry of this.starGemPool) {
-      entry.halo.visible = false; entry.star.visible = false;
-    }
+    clearStarGemPool(this.starGemPool);
     this.activeStarGemGlints = 0;
   }
   clearEmotes(): void { this.emotes.clear(); }
@@ -192,8 +142,7 @@ export class OverworldEffectsController {
     this.healBurstAnchor = null;
     this.healBurstActiveCount = 0;
     this.restingMoteActiveCount = 0;
-    this.healBurstLayer.visible = false;
-    for (const sprite of this.healBurstPool) sprite.visible = false;
+    hideHealBurstPool(this.healBurstLayer, this.healBurstPool);
   }
 
   healBurstInfo(): HealBurstRenderInfo {
@@ -248,34 +197,11 @@ export class OverworldEffectsController {
         playgroundAnchor.point, playgroundAnchor.activity, state.tick, reducedMotion,
       );
     }
-    if (particles.length === 0) {
-      this.healBurstActiveCount = 0; this.restingMoteActiveCount = 0;
-      if (this.healBurstLayer.visible) {
-        this.healBurstLayer.visible = false;
-        for (const sprite of this.healBurstPool) sprite.visible = false;
-      }
-      return;
-    }
-    const drawn = Math.min(particles.length, this.healBurstPool.length);
-    let visibleCount = 0;
-    for (let i = 0; i < this.healBurstPool.length; i += 1) {
-      const sprite = this.healBurstPool[i];
-      if (sprite === undefined) continue;
-      const p = i < drawn ? particles[i] : undefined;
-      if (p === undefined || p.alpha <= 0.01) { sprite.visible = false; continue; }
-      sprite.visible = true;
-      sprite.texture = this.vfx[p.sprite];
-      sprite.position.set(p.x, p.y);
-      sprite.scale.set(p.scale);
-      sprite.alpha = p.alpha;
-      sprite.tint = p.tint;
-      sprite.rotation = p.rotation;
-      sprite.blendMode = p.sprite === "softGlow" ? "add" : "normal";
-      visibleCount += 1;
-    }
+    const visibleCount = syncHealBurstPool(
+      this.healBurstLayer, this.healBurstPool, this.vfx, particles,
+    );
     this.healBurstActiveCount = isBurst ? visibleCount : 0;
     this.restingMoteActiveCount = !isBurst && restingAnchor !== null ? visibleCount : 0;
-    this.healBurstLayer.visible = visibleCount > 0;
   }
 
   hideClubhouseDisplay(): void {
@@ -312,60 +238,14 @@ export class OverworldEffectsController {
     blend: number,
     reducedMotion = false,
   ): void {
-    for (let i = 0; i < this.lanternMotes.length; i += 1) {
-      const mote = this.lanternMotes[i];
-      if (mote === undefined) continue;
-      const spec = computeLanternMote(
-        i, this.lanternMotes.length, centerX, centerY, tick, blend, reducedMotion,
-      );
-      mote.position.set(spec.x, spec.y);
-      mote.scale.set(spec.scale);
-      mote.alpha = spec.alpha;
-    }
+    syncLanternMotePool(this.lanternMotes, centerX, centerY, tick, blend, reducedMotion);
   }
 
   updateStarGemGlints(state: State, reducedMotion: boolean): void {
     const glints = evaluateStarGemGlints(this.world, state, reducedMotion);
-    for (let i = 0; i < glints.length; i += 1) {
-      const glint = glints[i];
-      if (glint === undefined) continue;
-      let entry = this.starGemPool[i];
-      if (entry === undefined) {
-        const halo = new Sprite(this.vfx.softGlow);
-        halo.label = `stargem:halo:${i}`;
-        halo.anchor.set(0.5);
-        halo.blendMode = "add";
-        const star = new Sprite(this.vfx.starGemCharm);
-        star.label = `stargem:star:${i}`;
-        star.anchor.set(0.5);
-        star.blendMode = "normal";
-        star.tint = 0xffffff;
-        this.starGemLayer.addChild(halo, star);
-        entry = { halo, star };
-        this.starGemPool.push(entry);
-      }
-      entry.halo.visible = true;
-      entry.halo.position.set(glint.x, glint.y);
-      entry.halo.width = glint.haloSize;
-      entry.halo.height = glint.haloSize;
-      entry.halo.alpha = glint.haloAlpha;
-      entry.halo.tint = glint.haloTint;
-
-      entry.star.visible = true;
-      entry.star.position.set(glint.x, glint.y);
-      entry.star.scale.set(glint.starScale * 1.15);
-      entry.star.alpha = glint.starAlpha;
-      entry.star.rotation = glint.starRotation;
-      entry.star.tint = 0xffffff;
-    }
-    for (let i = glints.length; i < this.starGemPool.length; i += 1) {
-      const entry = this.starGemPool[i];
-      if (entry !== undefined) {
-        entry.halo.visible = false;
-        entry.star.visible = false;
-      }
-    }
-    this.activeStarGemGlints = glints.length;
+    this.activeStarGemGlints = syncStarGemPool(
+      this.starGemLayer, this.starGemPool, this.vfx, glints,
+    );
   }
 
   renderClubhouseDisplay(state: State, area: Area, reducedMotion: boolean): void {

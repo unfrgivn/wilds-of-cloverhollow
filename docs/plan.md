@@ -15755,5 +15755,17 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Photo/Tool e2e, and 100/100 Chromium `lasso` + `ui-gallery`
   tests.
 
+## Milestone 453: Journal MAP Filter Bar OS-Modifier Guard (`journal-map-inspector.ts`), Ask Maddie Editable-Input & Held-`Backspace` Guard (`maddie-hint.ts`), Title Screen Held-`Backspace` Browser-Back Guard (`title-flow.ts`), & Zero-Cycle `src/content/area-prop-checks.ts` + `src/render/overworld-effects-pools.ts` Headroom Splits (Track E19EM) **Status:** ✅ Completed (2026-11-29)
+- **Three First-Principles Keyboard / OS-Modifier / Held-`Backspace` Fixes:**
+  - `src/ui/journal-map-inspector.ts` (`189 < 190` lines): guards `filterGroup` keydown against `ctrlKey`/`metaKey`/`altKey` so OS browser-navigation chords (`Cmd+ArrowLeft`, `Alt+ArrowLeft`, `Ctrl+ArrowRight`) pass through untouched when focus sits inside the Journal MAP Atlas filter bar.
+  - `src/ui/maddie-hint.ts` (`335 < 340` lines): guards `window` keydown against editable targets (`event.target.closest("input, textarea, select") !== null`) so QA Console typing never gets swallowed when Maddie's Wayfinder bubble is visible, and absorbs repeating unmodified `Backspace` via `event.preventDefault()` before checking `isMaddieHintDismissKey(event)`.
+  - `src/shell/title-flow.ts` (`332 < 335` lines): exits early on `input, textarea, select` targets and OS modifiers, and absorbs repeating unmodified `Backspace` (`event.preventDefault(); event.stopPropagation(); return;`) before `if (event.repeat) return;` so holding `Backspace` on Title Confirm (`"Start a new game?"`) never leaks browser Back navigation.
+- **Zero-Cycle `src/content/area-prop-checks.ts` Headroom Split (`src/content/area-checks.ts` `410 -> 214 < 260` lines):**
+  - Extracts `GRID`, `HiddenPosition`, `Scenario`, `scenarios`, `possibleStates`, `Hiders`, `hidersOf`, `near`, `bodyCoverage`, `propDrawingErrors`, and `propBlockerErrors` into zero-cycle `src/content/area-prop-checks.ts` (`209 < 235` lines, zero imports from `./area-checks`), re-exporting every extracted public type & function reference-identically (`===`) from `src/content/area-checks.ts`.
+- **Zero-Cycle `src/render/overworld-effects-pools.ts` Headroom Split (`src/render/overworld-effects.ts` `410 -> 290 < 305` lines):**
+  - Extracts `StarGemPoolEntry`, `createLanternMotePool`, `syncLanternMotePool`, `createHealBurstPool`, `hideHealBurstPool`, `syncHealBurstPool`, `clearStarGemPool`, and `syncStarGemPool` into zero-cycle `src/render/overworld-effects-pools.ts` (`142 < 160` lines, routed into `render-engine`, zero imports from `./overworld-effects`), re-exporting every extracted pool helper reference-identically (`===`) from `src/render/overworld-effects.ts`.
+- Evidence: `tests/unit/milestone-453.test.ts` and `tests/e2e/milestone-453.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-453`, `452`, `451`, `450`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `88` CSS files guarded), and Chromium & WebKit e2e (`milestone-453`, `452`, `451`, `448`, `437`, `398`, `423`, `plaza`, `0` snapshot diffs).
+
 
 

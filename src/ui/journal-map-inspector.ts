@@ -43,6 +43,7 @@ export function createAtlasFilterBar(onSelect: (id: AtlasFilter) => void): Atlas
     buttons.set(spec.id, { button, count, spec });
   }
   filterGroup.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     const k = event.key;
     if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home" && k !== "End") return;
     const visible = [...buttons.values()].map((entry) => entry.button).filter(isElementVisible);

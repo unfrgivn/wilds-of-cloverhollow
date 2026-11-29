@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 366 + Phase D Complete: Title Confirm KeyB/Digit1-2 & Credits Digit1-4/S Save, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, Universal KeyM Mute, Battle Defeat Digit1/Digit2, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 367 + Phase D Complete: Ending Credits Full Keyboard Scroll Parity, Journal Field Note X/B Close & [/] Stepping & view-camera Split, Title Confirm KeyB/Digit1-2 & Credits Digit1-4/S Save, Overworld Celebration Burst VFX, iOS WKWebView Hygiene, Universal KeyM Mute, Battle Defeat Digit1/Digit2, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -412,7 +412,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   `ui-journal-modals` via `journal-[a-z-]+\.ts`, re-exported identically from
   `src/ui/journal-camp.ts` `< 370` lines) and overworld-input / battle-peek / shell-reset boot
   controllers into `src/shell/shell-boot.ts` (`< 195` lines, re-exported identically from
-  `src/shell/lifecycle.ts` `< 340` lines)), and a permanent Zero-`any` / Zero-Non-`const`-`as`
+  `src/shell/lifecycle.ts` `< 340` lines), plus Milestone 367 / Track E19CM extracting pure
+  Pixi-free overworld camera, viewport, area-eviction, lantern visual, and dark-reveal projections
+  into zero-cycle `src/render/view-camera.ts` (`< 225` lines, routed into `render-engine`,
+  re-exported identically from `src/render/view-projections.ts` `< 310` lines)), and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
   247, 321, 329, 331, 335 & 336).
@@ -4964,7 +4967,13 @@ trunks keep its two exits.
   focus-ring bleed), and routes `Escape`, `Enter`, Space (`" "`), or unmodified
   `B`/`X` keydowns (with a `document` fallback when focus leaves `.credits-screen`)
   through the same `onClose` callback and beat guard (Milestone 229 / Track
-  E19Q; Milestone 304 / Track E19BB). Clicking or tapping `.credits-screen` (`createCredits`
+  E19Q; Milestone 304 / Track E19BB), while unmodified `ArrowDown`, `ArrowUp`,
+  `PageDown`, `PageUp`, `Home`, and `End` scroll `.credits-screen` smoothly via
+  `applyModalScrollKey([screen], event.key)` (calling `preventDefault()` +
+  `stopPropagation()` and allowing `event.repeat` so holding Up/Down/PageUp/PageDown
+  glides through long phone/4-Act cast lists while keeping `!event.repeat` on
+  all close/frame/save actions, and resetting `screen.scrollTop = 0` on every
+  hidden -> visible transition, Milestone 367 / Track E19CM). Clicking or tapping `.credits-screen` (`createCredits`
   `onClose`, Milestone 126; with `:root[data-credits="open"] .touch-controls`
   set to `pointer-events: none` so touch taps reach the sheet while
   `.touch-buttons` keeps `pointer-events: auto`) emits a `confirm` tap through
@@ -8895,7 +8904,8 @@ trunks keep its two exits.
       `.journal-field-prev`, `aria-live="polite"` `.journal-field-counter`
       showing `1 / N`, and `›` `.journal-field-next`, hidden whenever fewer than
       2 entries are owned) renders beneath the specimen portrait / `Old Friend`
-      pill. Clicking `‹` / `›`, pressing `ArrowLeft` / `ArrowRight`, or flicking
+      pill. Clicking `‹` / `›`, pressing `ArrowLeft` / `ArrowRight` or unmodified
+      `[` / `]` (`BracketLeft` / `BracketRight`, Milestone 367 / Track E19CM), or flicking
       Gamepad D-Pad / Left Stick Left or Right flips directly across owned
       entries on that shelf with wrap-around, firing `"page-turn"` foley and a
       light haptic without leaving the card.
@@ -8906,7 +8916,10 @@ trunks keep its two exits.
       carry `tabindex="-1"` while preserving their 2 px storybook ink outline on
       focus (zero browser ring or pixel shift). User opening moves focus into
       the active dialog card (`preventScroll: true`), and user dismissal (`×`,
-      backdrop click, `Escape`, `X`, Gamepad `B`, skipping programmatic clears
+      backdrop click, `Escape`, unmodified `X` / `B` via `isTreasuresDismissKey`
+      with `preventDefault()` + `stopPropagation()` in `src/ui/journal-field-note.ts`
+      so the underlying Journal stays open, Milestone 367 / Track E19CM, Gamepad
+      `B`, skipping programmatic clears
       on Journal close or tab switch) restores focus directly onto the
       currently inspected entry's visible slot via `focusRestoreSelector` (e.g.
       browsing `Frog Plush` -> `Pup Plush` with `ArrowRight` restores focus

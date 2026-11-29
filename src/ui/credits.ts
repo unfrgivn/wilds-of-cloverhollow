@@ -5,7 +5,7 @@ import {
 } from "../platform/postcard-frames";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, svgElement } from "./dom";
-import { modalDigitIndex } from "./journal-nav";
+import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
 
 export type CreditsEntryView = {
   section: "friends" | "met"; name: string; image: AtlasImage | null;
@@ -40,31 +40,20 @@ function isCreditPortraitImage(image: AtlasImage | null): boolean {
 
 function cloverStampSvg(): SVGSVGElement {
   const svg = svgElement("svg", "credits-postcard-stamp-svg");
-  svg.setAttribute("viewBox", "0 0 36 40");
-  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", "0 0 36 40"); svg.setAttribute("aria-hidden", "true");
   const field = svgElement("rect", "credits-stamp-field", svg);
-  field.setAttribute("x", "3");
-  field.setAttribute("y", "3");
-  field.setAttribute("width", "30");
-  field.setAttribute("height", "34");
+  field.setAttribute("x", "3"); field.setAttribute("y", "3");
+  field.setAttribute("width", "30"); field.setAttribute("height", "34");
   field.setAttribute("rx", "3");
   const stem = svgElement("path", "credits-stamp-stem", svg);
   stem.setAttribute("d", "M18 20 C19 26 22 30 26 33");
-  const leaves: readonly (readonly [number, number])[] = [
-    [18, 12],
-    [25, 19],
-    [18, 26],
-    [11, 19],
-  ];
-  for (const [cx, cy] of leaves) {
+  for (const [cx, cy] of [[18, 12], [25, 19], [18, 26], [11, 19]] as const) {
     const leaf = svgElement("circle", "credits-stamp-leaf", svg);
-    leaf.setAttribute("cx", String(cx));
-    leaf.setAttribute("cy", String(cy));
+    leaf.setAttribute("cx", String(cx)); leaf.setAttribute("cy", String(cy));
     leaf.setAttribute("r", "5.5");
   }
   const center = svgElement("circle", "credits-stamp-dot", svg);
-  center.setAttribute("cx", "18");
-  center.setAttribute("cy", "19");
+  center.setAttribute("cx", "18"); center.setAttribute("cy", "19");
   center.setAttribute("r", "2.1");
   return svg;
 }
@@ -93,6 +82,17 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   };
   const handleCreditsKey = (event: KeyboardEvent): void => {
     const unmodified = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (
+      unmodified &&
+      (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "PageDown" ||
+        event.key === "PageUp" || event.key === "Home" || event.key === "End")
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      applyModalScrollKey([screen], event.key);
+      return;
+    }
+    if (event.repeat) return;
     if (
       unmodified &&
       (event.key === "p" || event.key === "P" || event.key === "s" || event.key === "S")
@@ -144,11 +144,11 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     if (!screen.hidden) closeHandler();
   });
   screen.addEventListener("keydown", (event) => {
-    if (screen.hidden || event.repeat) return;
+    if (screen.hidden) return;
     handleCreditsKey(event);
   });
   document.addEventListener("keydown", (event) => {
-    if (screen.hidden || event.repeat) return;
+    if (screen.hidden) return;
     if (
       event.target instanceof HTMLElement &&
       (screen.contains(event.target) || event.target.closest("input, textarea") !== null)
@@ -244,6 +244,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
         return;
       }
       if (wasHidden) {
+        screen.scrollTop = 0;
         syncPostcardFrame(getPostcardFrame());
         if (document.activeElement !== screen) screen.focus({ preventScroll: true });
       }

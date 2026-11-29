@@ -1,145 +1,21 @@
-import { applyAtlasCrop, type AtlasImage } from "./atlas";
+import { applyAtlasCrop } from "./atlas";
 import { element, setAttribute, setText, svgElement } from "./dom";
-import type { Point, WhackSlot } from "../core";
-import type { TimingGrade } from "./battle-checks";
+import type { TimingGrade } from "./battle-checks-helpers";
 import type { HudInputMode } from "./hud-hints";
+import {
+  bindAccessibleActionButton, clamp01, imageKey, reducedMotionOn, SPIN_PETALS,
+  spinSnagButtonLabel, WHACK_SLOT_META, whackKeyCap, whichOnePhaseLabel,
+  type AccessibleActionButtonTarget, type AccessibleClickEvent, type AccessibleKeyEvent,
+  type AccessiblePointerEvent, type BattleCheckV2Callbacks, type BattleCheckV2View,
+  type SpinPetalMeta, type WhackSlotMeta,
+} from "./battle-checks-v2-meta";
 
-export type BattleCheckV2View =
-  | {
-      kind: "which-one";
-      x: number;
-      y: number;
-      cupSize: number;
-      cupSpacing: number;
-      phase: "show" | "shuffle" | "pick";
-      hidingCup: number;
-      cupSlots: [number, number, number];
-      activeSwap: { pair: [number, number]; progress: number } | null;
-      cursor: number;
-      picked: number | null;
-      targetSlot: number;
-      time: number;
-      revealProgress: number;
-      cups: readonly (AtlasImage | null)[];
-      star: AtlasImage | null;
-      grade: TimingGrade | null;
-      hint: string | null;
-      hintAt: { x: number; y: number };
-    }
-  | {
-      kind: "whack";
-      x: number;
-      y: number;
-      slotSize: number;
-      spread: number;
-      activeSlot: WhackSlot | null;
-      activeIndex: number;
-      activeProgress: number;
-      results: ("pending" | "hit" | "miss")[];
-      lastSwing: { slot: WhackSlot; hit: boolean } | null;
-      art: {
-        slot: AtlasImage | null;
-        pop: AtlasImage | null;
-        hit: AtlasImage | null;
-      };
-      grade: TimingGrade | null;
-      hint: string | null;
-      hintAt: { x: number; y: number };
-    }
-  | {
-      kind: "spin-snag";
-      rect: { x: number; y: number; width: number; height: number };
-      phase: "spin" | "snag";
-      turns: number;
-      spinsNeeded: number;
-      lastSector: number;
-      spinTime: number;
-      snagProgress: number;
-      snagTarget: number;
-      greatWindow: [number, number];
-      goodWindow: [number, number];
-      coil: AtlasImage | null;
-      grade: TimingGrade | null;
-      hint: string | null;
-      hintAt: { x: number; y: number };
-    };
-
-export type BattleCheckV2Callbacks = {
-  onChooseSlot: (slot: number) => void;
-  onWhackSlot: (slotIndex: number) => void;
-  onSpinArrow: (dir: Point) => void;
-  onSnagConfirm: () => void;
-  onSpinPointer: (phase: "down" | "move" | "up", event: PointerEvent) => void;
+export {
+  bindAccessibleActionButton, SPIN_PETALS, spinSnagButtonLabel, WHACK_SLOT_META, whackKeyCap,
+  whichOnePhaseLabel, type AccessibleActionButtonTarget, type AccessibleClickEvent,
+  type AccessibleKeyEvent, type AccessiblePointerEvent, type BattleCheckV2Callbacks,
+  type BattleCheckV2View, type SpinPetalMeta, type WhackSlotMeta,
 };
-
-type WhackSlotMeta = {
-  index: number;
-  slot: WhackSlot;
-  dx: number;
-  dy: number;
-  label: string;
-};
-
-const WHACK_SLOT_META: readonly WhackSlotMeta[] = [
-  { index: 0, slot: "up", dx: 0, dy: -1, label: "Up ticket slot" },
-  { index: 1, slot: "right", dx: 1, dy: 0, label: "Right ticket slot" },
-  { index: 2, slot: "down", dx: 0, dy: 1, label: "Down ticket slot" },
-  { index: 3, slot: "left", dx: -1, dy: 0, label: "Left ticket slot" },
-  { index: 4, slot: "middle", dx: 0, dy: 0, label: "Center ticket slot" },
-];
-
-/** Returns the adaptive keyboard/gamepad keycap for a Whack-a-Ticket slot. */
-export function whackKeyCap(slot: WhackSlot, inputMode: HudInputMode = "keyboard"): string {
-  switch (slot) {
-    case "up":
-      return "↑";
-    case "right":
-      return "→";
-    case "down":
-      return "↓";
-    case "left":
-      return "←";
-    case "middle":
-      return inputMode === "gamepad" ? "A" : "Z";
-  }
-}
-
-/** Returns the adaptive Spin-Snag action button label for keyboard or gamepad. */
-export function spinSnagButtonLabel(
-  snagReady: boolean,
-  inputMode: HudInputMode = "keyboard",
-): string {
-  if (!snagReady) return "SPIN!";
-  return inputMode === "gamepad" ? "SNAG! [A]" : "SNAG!";
-}
-
-const SPIN_PETALS: readonly {
-  sector: number;
-  key: string;
-  arrow: string;
-  label: string;
-  dir: Point;
-}[] = [
-  { sector: 0, key: "up", arrow: "↑", label: "Spin up", dir: { x: 0, y: -1 } },
-  { sector: 1, key: "right", arrow: "→", label: "Spin right", dir: { x: 1, y: 0 } },
-  { sector: 2, key: "down", arrow: "↓", label: "Spin down", dir: { x: 0, y: 1 } },
-  { sector: 3, key: "left", arrow: "←", label: "Spin left", dir: { x: -1, y: 0 } },
-];
-
-function clamp01(value: number): number {
-  return Math.min(1, Math.max(0, value));
-}
-
-function imageKey(image: AtlasImage | null): string {
-  if (image === null) return "";
-  return `${image.src}|${image.frame.x},${image.frame.y},${image.frame.w},${image.frame.h}`;
-}
-
-function reducedMotionOn(): boolean {
-  return document.documentElement.dataset.reducedMotion === "on" ||
-    (typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-}
 
 /** Mounts the 3 Track E7 v2 battle check DOM overlays (`which-one`, `whack`, `spin-snag`). */
 export function createBattleChecksV2(
@@ -179,9 +55,7 @@ export function createBattleChecksV2(
     const badge = element("span", "battle-which-one-cup-num");
     badge.setAttribute("aria-hidden", "true");
     button.append(art, badge);
-    button.addEventListener("pointerdown", (event) => {
-      if (button.disabled) return;
-      event.preventDefault();
+    bindAccessibleActionButton(button, () => {
       callbacks.onChooseSlot(cupCurrentSlot[cupIdx] ?? cupIdx);
     });
     whichStage.append(button);
@@ -206,10 +80,7 @@ export function createBattleChecksV2(
     key.setAttribute("aria-hidden", "true");
     key.textContent = whackKeyCap(meta.slot);
     button.append(art, key);
-    button.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      callbacks.onWhackSlot(meta.index);
-    });
+    bindAccessibleActionButton(button, () => callbacks.onWhackSlot(meta.index));
     whackBoard.append(button);
     return { meta, button, art, key, artKey: "" };
   });
@@ -246,11 +117,11 @@ export function createBattleChecksV2(
     button.dataset.sector = String(petal.sector);
     button.textContent = petal.arrow;
     button.setAttribute("aria-label", petal.label);
-    button.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      callbacks.onSpinArrow(petal.dir);
-    });
+    bindAccessibleActionButton(
+      button,
+      () => callbacks.onSpinArrow(petal.dir),
+      { stopPropagation: true },
+    );
     return button;
   });
   const snagBtn = element("button", "battle-spin-snag-btn");
@@ -258,11 +129,7 @@ export function createBattleChecksV2(
   snagBtn.textContent = "SNAG!";
   snagBtn.setAttribute("aria-label", "Snag lasso now");
   snagBtn.hidden = true;
-  snagBtn.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    callbacks.onSnagConfirm();
-  });
+  bindAccessibleActionButton(snagBtn, () => callbacks.onSnagConfirm(), { stopPropagation: true });
   let dragPointerId: number | null = null;
   spinPad.addEventListener("pointerdown", (event) => {
     if (event.target instanceof Element && event.target.closest("button") !== null) return;
@@ -303,14 +170,7 @@ export function createBattleChecksV2(
         whichLayer.style.left = `${view.x}px`;
         whichLayer.style.top = `${view.y}px`;
         setAttribute(whichLayer, "data-phase", view.phase);
-        setText(
-          whichPhase,
-          view.phase === "show"
-            ? "WATCH!"
-            : view.phase === "shuffle"
-              ? "SHUFFLING..."
-              : "PICK A CUP!",
-        );
+        setText(whichPhase, whichOnePhaseLabel(view.phase));
         whichTimer.classList.toggle("is-active", view.phase === "pick");
         whichTimeFill.style.width = `${(view.phase === "pick" ? clamp01(view.time) : 1) * 100}%`;
         const stageW = view.cupSpacing * 2 + view.cupSize + 24;

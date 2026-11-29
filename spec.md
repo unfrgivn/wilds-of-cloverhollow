@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 385 + Phase D Complete: Dream Memory Shrine Live Boss Tactical Scout Strip (Feelings & Counters, Favorite Treats & Reactive Pure Heart Highlighting), Heart Spotlight & Field Note Home/End Jump + party-facts/console-commands <=475-Line Core Gate, 12-of-12 Journal Modal Mastery, Ending Credits Gamepad D-Pad Corner Stamp Cycling, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 386 + Phase D Complete: 100% WCAG 2.1.1 Battle Check Button Activation Parity + battle-checks-v2-meta & battle-command-icons <=475-Line UI Gate, Dream Memory Shrine Live Boss Tactical Scout Strip, Heart Spotlight & Field Note Home/End Jump + party-facts/console-commands <=475-Line Core Gate, 12-of-12 Journal Modal Mastery, Ending Credits Gamepad D-Pad Corner Stamp Cycling, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -522,6 +522,22 @@ ios/            Capacitor iOS project (from Milestone 4).
   story/collection/save command helpers into `src/dev/console-commands.ts` (`< 180` lines, strictly
   inside `src/dev/` with zero production `dist/` leaks, re-exported reference-identically `===`
   from `src/dev/console.ts` `480 -> < 340` lines),
+  and Milestone 386 / Track E19CY completing 100% WCAG 2.1.1 keyboard (`Enter`/`Space` with
+  `preventDefault` + `stopPropagation` + repeat guard) and VoiceOver/Switch Control (`click`
+  with `event.detail === 0`, zero mouse double-fire) activation parity across ALL five
+  interactive battle-check `<button>` families (`.battle-which-one-cup`, `.battle-whack-slot`,
+  `.battle-spin-snag-petal`, `.battle-spin-snag-btn` in `src/ui/battle-checks-v2.ts`, and
+  `.battle-echo-chime` in `src/ui/battle-checks.ts`) via shared pure DOM helper
+  `bindAccessibleActionButton` in zero-cycle `src/ui/battle-checks-v2-meta.ts` (`< 180` lines,
+  routed into `ui-overlays`, re-exported reference-identically `===` alongside `WHACK_SLOT_META`,
+  `SPIN_PETALS`, `whackKeyCap`, `spinSnagButtonLabel`, `whichOnePhaseLabel`, and v2 view/callback
+  types from `src/ui/battle-checks-v2.ts` `476 -> < 340` lines), plus extracting self-contained
+  battle command preview, feeling badge, and ally-target expression/label builders (`drawFeeling`,
+  `battleCommandPreview`, `allyTargetPortraitExpression`, `formatAllyTargetLabel`,
+  `isPartyCastId`, and command/treat/ally view types) into zero-cycle
+  `src/ui/battle-command-icons.ts` (`< 190` lines, routed into `ui-overlays`, re-exported
+  reference-identically `===` from `src/ui/battle-command-menu.ts` `477 -> < 350` lines)
+  enforcing a permanent `<= 475`-line `src/ui/` architecture gate across every UI module,
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -7076,7 +7092,15 @@ trunks keep its two exits.
       (`src/ui/battle-checks-helpers.ts`, re-exported from
       `src/ui/battle-checks.ts`, Milestone 218 / Track E19K), keeping keyboard
       and touch copy byte-identical while replacing `"Confirm"` / `"confirm"`
-      with `"A"` on gamepad.
+      with `"A"` on gamepad. All five interactive battle-check `<button>`
+      families (`.battle-which-one-cup`, `.battle-whack-slot`,
+      `.battle-spin-snag-petal`, `.battle-spin-snag-btn`, and
+      `.battle-echo-chime`) bind through shared `bindAccessibleActionButton`
+      (`src/ui/battle-checks-v2-meta.ts`, Milestone 386 / Track E19CY) so
+      `pointerdown`, VoiceOver/Switch Control `click` (`event.detail === 0`),
+      and focused `Enter`/`Space` `keydown` activate once without double-fire
+      or firing while disabled/hidden (preserving `stopPropagation: true` on
+      `spin-snag` petals and `SNAG!` so `spinPad` drag is undisturbed).
   - **Die-cut Battle Skill Tray (`src/ui/battle-skills.ts`, `src/ui/battle.css`,
     `src/ui/battle-skill-polish.css`):** replaces `.battle-commands` when
     `battle.skillMenu` is active, showing a `<ACTOR>'S SKILLS` header tab

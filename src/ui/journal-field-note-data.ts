@@ -9,6 +9,7 @@ import type {
 import type { StoryChronicleSummary } from "../core/story-chronicle";
 import type { PartySkillBookSummary } from "../core/skills";
 import type { TreasuresSummary } from "../core/treasures";
+import type { MinigameRecords } from "../platform/minigame-records";
 
 export type InspectedJournalItem = {
   kind: "sticker" | "prize" | "fish" | "keepsake";
@@ -69,7 +70,7 @@ export type JournalFieldNoteSource = {
   gems?: { found: number; total: number };
   valleyComplete?: boolean;
   members?: readonly { id: string }[];
-  arcadeRecords?: { taco?: number };
+  arcadeRecords?: Partial<MinigameRecords>;
   nowPlaying?: string;
   jukebox?: JukeboxMeta;
   badges?: JournalBadgesRenderView;

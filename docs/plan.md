@@ -12203,6 +12203,43 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-304.test.ts` and `tests/e2e/milestone-304.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`13` files / `68` tests), `bun run sim` (all 77 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `148.71 kB`, `audio-scores` `171.02 kB`, max app chunk `render-engine` `365.80 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), 4/4 Chromium & WebKit (`milestone-304`), and 12/12 Chromium (`ending`, `battle`, `ui-gallery` `credits`, `0` snapshot diffs).
 
+## Milestone 305: Fae's Valley Games & High-Score Trophy Ledger Modal (`src/platform/minigame-ledger.ts`, `src/ui/journal-arcade.{ts,css}`) **Status:** ✅ Completed (2026-11-28)
+- Gives players a hand-inked storybook **Valley Games** trophy ledger inside
+  Fae's Journal showcasing all **7 playable Cloverhollow Minigames** (`Claw
+  Machine`, `Skee-Ball`, `Boop-a-Mole`, `Comet Cruise`, `Clubhouse Microwave`,
+  `Bubblegum Bay Fishing`, `Chef Mateo's Taco Truck`), each with live personal
+  best records, achievable 3-star Trophy Ranks (`0..21 ★`), next-star goal
+  hints, and expression-reactive painted watercolor host medallions — zero
+  `src/core`, `src/render`, `src/main.ts`, `src/shell`, `src/ui/journal.ts`,
+  `src/ui/journal.css`, or `content/` edits, zero save-version bumps, zero
+  replay hash drift across all 78 sims, and zero visual baseline diffs across
+  all 99 `ui-gallery` baselines.
+- Pure zero-DOM Valley Games Trophy Evaluator (`src/platform/minigame-ledger.ts`,
+  151 lines; routed into `audio-scores` in `vite.config.ts`):
+  - Exported `evaluateMinigameLedger`, `gameHostExpression` (`>= 2 ★ -> happy`,
+    `1 ★ -> neutral`, `0 ★ -> determined`), and 7 canonical 3-star thresholds
+    (`0..21 ★`, `allMastered`).
+- Storybook Valley Games modal (`src/ui/journal-arcade.{ts,css}`,
+  `src/ui/journal-field-note{,-data}.ts`):
+  - Hand-inked golden trophy header SVG + 3-star Champion corner badge (zero
+    `<text>` nodes), 2-column grid + centered 7th card fitting all 7 games
+    without scrolling on both `1280×720` and `874×402`, painted host portraits
+    (`arcade-keeper`, `fae`, `lifeguard`, `taco-chef`), polite atomic live
+    counter & footer, 2D keyboard/gamepad nav, focus restoration to
+    `.journal-arcade-btn`, 100% `@media (hover: hover) and (pointer: fine)`
+    zero-sticky-hover CSS, `>= 44 px` touch parity, and Reduced Motion / iOS
+    hygiene (`journal-field-note.ts` `447 < 450`, every `src/ui/*.ts < 560`).
+- Evidence: `tests/unit/milestone-305.test.ts`,
+  `tests/e2e/milestone-305.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m303-arcade-ledger-1280.jpg` and
+  `m303-arcade-ledger-874.jpg` independently verified via `vision`.
+- Gates: `just check` (374/374 unit files / 2,584 tests, all 78 sims + 9
+  specialty sims, 24 QA packs, purity, lint), `just build` (`index` `148.71 kB`,
+  max non-vendor `365.80 kB < 500 kB`, zero circular chunk warnings),
+  `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL SHIP-READINESS GATES
+  PASSED`, `50` CSS files guarded), 16/16 Chromium & WebKit ledger/treasures
+  e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

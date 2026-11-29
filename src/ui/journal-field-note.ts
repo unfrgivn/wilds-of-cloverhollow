@@ -1,6 +1,7 @@
 import { applyAtlasCrop } from "./atlas";
 import { element, setAttribute, setText } from "./dom";
 import { feelingMarkup, heartMarkup, icon, keepsakeIcon } from "./icons";
+import { createJournalArcadeLedger } from "./journal-arcade";
 import { createJournalBadgesShowcase } from "./journal-badges";
 import { createBlessingPlaque } from "./journal-blessings";
 import {
@@ -158,12 +159,13 @@ export function createJournalFieldOverlays(options?: {
   };
 
   const PEER_KEYS = [
-    "chronicle", "skills", "jukebox", "encore", "hearts", "weather", "ribbons", "postcards", "pins",
+    "chronicle", "skills", "arcade", "jukebox", "encore",
+    "hearts", "weather", "ribbons", "postcards", "pins",
   ] as const;
   type TreasuresPeer = (typeof PEER_KEYS)[number];
   const returnToTreasures: Record<TreasuresPeer, boolean> = {
-    chronicle: false, skills: false, weather: false, ribbons: false, hearts: false,
-    encore: false, jukebox: false, postcards: false, pins: false,
+    chronicle: false, skills: false, arcade: false, weather: false, ribbons: false,
+    hearts: false, encore: false, jukebox: false, postcards: false, pins: false,
   };
   const treasures = createJournalTreasuresCard({ onVisibilityChange: () => syncVisibility() });
   const attachOverlay = (overlay: HTMLElement): void => {
@@ -208,22 +210,24 @@ export function createJournalFieldOverlays(options?: {
     ...peerHooks("chronicle"), onTabChange: options?.onJukeboxFilter,
   });
   const skillBook = createJournalSkillBook({ ...peerHooks("skills"), onStep: options?.onStep });
+  const arcade = createJournalArcadeLedger({ ...peerHooks("arcade"), onStep: options?.onStep });
   const peerModals = {
-    chronicle, skills: skillBook, weather: weatherAlmanac, ribbons: ribbonsShowcase,
+    chronicle, skills: skillBook, arcade, weather: weatherAlmanac, ribbons: ribbonsShowcase,
     hearts: heartsAlbum, encore: encoreCase, jukebox: jukeboxAlbum, postcards: postcardsAlbum,
     pins: badgesShowcase,
   };
   treasures.titleWrap.append(
     ribbonsShowcase.treasuresBtn, weatherAlmanac.treasuresBtn, heartsAlbum.treasuresBtn,
     encoreCase.treasuresBtn, jukeboxAlbum.treasuresBtn, postcardsAlbum.treasuresBtn,
-    chronicle.treasuresBtn, skillBook.treasuresBtn, badgesShowcase.treasuresBtn,
+    chronicle.treasuresBtn, skillBook.treasuresBtn, arcade.treasuresBtn,
+    badgesShowcase.treasuresBtn,
   );
   const gemsLedger = createJournalGemsLedger({
     onBeforeOpen: () => clearPeers("gems"), onVisibilityChange: () => syncVisibility(),
   });
   const childModals = [
-    chronicle, skillBook, badgesShowcase, postcardsAlbum, jukeboxAlbum, encoreCase, heartsAlbum,
-    weatherAlmanac, ribbonsShowcase, gemsLedger,
+    chronicle, skillBook, arcade, badgesShowcase, postcardsAlbum, jukeboxAlbum, encoreCase,
+    heartsAlbum, weatherAlmanac, ribbonsShowcase, gemsLedger,
   ] as const;
   const hasOpen = (): boolean =>
     treasures.isOpen() || inspectedItem !== null || childModals.some((modal) => modal.isOpen());
@@ -362,6 +366,7 @@ export function createJournalFieldOverlays(options?: {
     ["postcards", (b: HTMLButtonElement) => postcardsAlbum.open(b)],
     ["chronicle", (b: HTMLButtonElement) => chronicle.open(latestView?.chronicle, b)],
     ["skills", (b: HTMLButtonElement) => skillBook.open(latestView?.skillBook, b)],
+    ["arcade", (b: HTMLButtonElement) => arcade.open(latestView, b)],
   ] as const) {
     const peer = peerModals[key];
     peer.treasuresBtn.addEventListener("click", () => {
@@ -413,7 +418,7 @@ export function createJournalFieldOverlays(options?: {
       syncFieldNote(view); syncTreasures(view); gemsLedger.sync(view.starGems);
       syncRibbons(view, ribbonsAnchor); heartsAlbum.sync(view.heartToHearts);
       encoreCase.sync(view.encoreSummary); jukeboxAlbum.sync(view); postcardsAlbum.sync();
-      chronicle.sync(view.chronicle); skillBook.sync(view.skillBook);
+      chronicle.sync(view.chronicle); skillBook.sync(view.skillBook); arcade.sync(view);
       syncPins(view, ribbonsShowcase.banner.isConnected ? ribbonsShowcase.banner : ribbonsAnchor);
     },
     stepFieldNote,

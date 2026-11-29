@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 300)
+Last updated: 2026-11-28 (Milestone 305)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7189,6 +7189,29 @@ trunks keep its two exits.
   (`[`, `]`, `Arrow`, `Home`/`End`, `PageUp`/`PageDown`, `Escape`/`X`/`B`/backdrop/`×`
   restoring Field Treasures & focus directly to `.journal-skill-book-btn`), M133
   paper foley, Reduced Motion & Safari/iOS `-webkit-touch-callout: none` parity.
+- **Valley Games & High-Score Trophy Ledger Modal** (Milestone 303): pure zero-DOM/Pixi/I/O
+  `evaluateMinigameLedger` & `gameHostExpression` (`src/platform/minigame-ledger.ts`, routed to
+  the `audio-scores` Vite chunk) project persisted `MinigameRecords` (`cloverhollow-records`) and
+  collected arcade `prizes` across all 7 playable Cloverhollow minigames (`Claw Machine` `[1, 6,
+  13]` prizes, `Skee-Ball` `[50, 150, 250]` pts, `Boop-a-Mole` `[5, 12, 20]` boops, `Comet Cruise`
+  `[5, 15, 25]` stars, `Clubhouse Microwave` `[1, 3, 5]` golden dishes, `Bubblegum Bay Fishing`
+  `[1, 3, 5]` streak, `Chef Mateo's Taco Truck` `[100, 300, 500]` pts) into achievable 3-star
+  Trophy Ranks (`0..21 ★`), personal best readouts, next-star goals (`Next ★: ...` / `★ Champion!`),
+  and host expression states (`happy` at `>= 2 ★`, `neutral` at `1 ★`, `determined` at `0 ★`).
+  Rendered by the hand-inked storybook **Valley Games** modal (`src/ui/journal-arcade.{ts,css}`,
+  routed to `ui-journal-modals`, composed into `src/ui/journal-field-note.ts` with
+  `JournalFieldNoteSource.arcadeRecords` widened to `Partial<MinigameRecords>` in
+  `src/ui/journal-field-note-data.ts`), launched from `.journal-arcade-btn` (`"🏆 Games"` /
+  `"🏆 Games · N/21 ★"`, `:root[data-touch="on"] min-height: 44px`) in the Field Treasures header;
+  features a hand-inked `#47321f` golden arcade-trophy SVG header emblem (no SVG `<text>` nodes),
+  polite atomic `N/21 ★` / golden `★ 21/21 CHAMPION!` count pill, compact 2-column grid with the
+  7th card centered cleanly below (`role="list"`/`role="listitem"`), expression-reactive painted
+  watercolor host bust medallions (`38 px` desktop / `30 px` phone, golden corner star badge at
+  `3 ★`), 3-star rank strips (`aria-label="${stars} of 3 stars"`), 2D keyboard/gamepad navigation
+  (`Arrow`/`Home`/`End`/`PageUp`/`PageDown`, `Escape`/`X`/`B`/backdrop/`×` restoring Field
+  Treasures & focus directly to `.journal-arcade-btn`), M133 paper foley, 100%
+  `@media (hover: hover) and (pointer: fine)` zero-sticky-hover CSS, Reduced Motion, and Safari/iOS
+  `-webkit-touch-callout: none` parity.
 - A chunky four-step sound volume slider sits beside the `♪ on/off` pill and
   fits the heading row at 874x402, including with `♪ off` and 999 coins. At
   narrow widths, the supplies wrap beneath NOTES so every control remains

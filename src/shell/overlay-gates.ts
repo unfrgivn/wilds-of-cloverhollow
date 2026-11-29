@@ -109,23 +109,23 @@ export function canBattlePeek(ctx: Omit<OverlayGateContext, "photoMode">): boole
   );
 }
 
+function isModalFree(ctx: OverlayGateContext, battlePeekOpen: boolean): boolean {
+  return ctx.titleMode === null && !ctx.qaMenuOpen && !ctx.qaConsoleOpen && !ctx.qaBlocked &&
+    !ctx.state.journalOpen && !ctx.photoMode && ctx.shrineOpen !== true &&
+    ctx.decorPickerOpen !== true && ctx.discoveryOpen !== true && !battlePeekOpen;
+}
+
 /** Returns true when unmodified Digit1-Digit6 may pick directly from an open battle menu. */
 export function canBattleDigitPick(ctx: OverlayGateContext, battlePeekOpen: boolean): boolean {
-  return (
-    ctx.state.battle !== null &&
-    ctx.state.battle.phase === "command" &&
+  return ctx.state.battle !== null && ctx.state.battle.phase === "command" &&
     (ctx.state.battle.talk === undefined || ctx.state.battle.talk === null) &&
-    ctx.titleMode === null &&
-    !ctx.qaMenuOpen &&
-    !ctx.qaConsoleOpen &&
-    !ctx.qaBlocked &&
-    !ctx.state.journalOpen &&
-    !ctx.photoMode &&
-    ctx.shrineOpen !== true &&
-    ctx.decorPickerOpen !== true &&
-    ctx.discoveryOpen !== true &&
-    !battlePeekOpen
-  );
+    isModalFree(ctx, battlePeekOpen);
+}
+
+/** True when unmodified Digit1-Digit6 may pick an overworld dialogue or Battle Talk choice. */
+export function canDialogueDigitPick(ctx: OverlayGateContext, battlePeekOpen: boolean): boolean {
+  return isModalFree(ctx, battlePeekOpen) &&
+    (ctx.state.dialogue !== null || ctx.state.battle?.phase === "talk");
 }
 
 /** Returns true when desktop mouse/pen press-and-hold overworld steering is permitted. */

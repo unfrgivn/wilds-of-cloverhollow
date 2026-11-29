@@ -14100,5 +14100,18 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 14/14 Chromium & WebKit
   `milestone-372`/`194`/`206`/`276`/`277`, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 373: Overworld Dialogue & Battle Talk Instant `Digit1`–`Digit6` Keyboard Choice Picking (`sticker.ts` + `overlay-gates.ts` + `input-shortcuts.ts` + `main.ts`) & Zero-Cycle `src/render/battle-vfx-spin.ts` + `src/render/battle-stage-helpers.ts` Splits (Track E19CQ) **Status:** ✅ Completed (2026-11-29)
+- **Overworld Dialogue & Battle Talk Instant `Digit1`–`Digit6` Keyboard Choice Picking (`src/ui/sticker.ts`, `src/shell/overlay-gates.ts`, `src/shell/input-shortcuts.ts`, `src/main.ts`):**
+  - Extends `createDialogueBox` with `pickChoiceByIndex(index)` (checking `!box.hidden && !choices.hidden`, bounds, and visible enabled `HTMLButtonElement`, setting `choices.hidden = view.choices.length === 0` so mid-typewriter digit presses safely do nothing) and reuses `choose(index)`.
+  - Exports pure `canDialogueDigitPick(ctx, battlePeekOpen)` in `src/shell/overlay-gates.ts` (sharing internal `isModalFree` with `canBattleDigitPick`, keeping `overlay-gates.ts <= 218` lines, strictly `< 220`).
+  - Wires optional `pickDialogueChoiceByIndex` in `src/shell/input-shortcuts.ts` (`<= 496` lines) via `modalDigitIndex(event, 6)` -> `preventDefault()`, `stopPropagation()`, `invalidate()`, and passes `dialogueBox.pickChoiceByIndex` from `src/main.ts` (`<= 497` lines).
+- **Zero-Cycle `src/render/battle-vfx-spin.ts` Split:**
+  - Extracts the Pixi-free Spin-Snag VFX palette, types, and emitter (`RAINBOW_LASSO_COLORS`, `SpinSnagColors`, `SPIN_SNAG_COLORS`, `SpinSnagMotion`, `emitSpinSnagVfx`) into zero-cycle `src/render/battle-vfx-spin.ts` (`< 180` lines, routed into `render-engine`), re-exported reference-identically (`===`) from `src/render/battle-vfx-checks-v2.ts` (`494 -> < 345` lines).
+- **Zero-Cycle `src/render/battle-stage-helpers.ts` Split:**
+  - Extracts self-contained stage sprite/pool/indicator/shadow helpers (`BattleBackdropBounds`, `makeShadowSprite`, `makeSpritePool`, `makeUnderlaySprite`, `applyMoodSprite`, `hideTail`, `initBattleStageIndicators`, `applyFoeShadowSprite`, `updateStageIndicator`, `paintPooledSprite`) into zero-cycle `src/render/battle-stage-helpers.ts` (`< 120` lines, routed into `render-engine`), re-exporting `BattleBackdropBounds` & `makeShadowSprite` reference-identically (`===`) from `src/render/battle-stage-render.ts` (`496 -> < 420` lines).
+- Zero `src/core` changes, zero save-version bumps, zero replay hash shifts, zero resting visual pixel changes.
+- Evidence: `tests/unit/milestone-373.test.ts` and `tests/e2e/milestone-373.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-373`, `372`, `371`, `363`, `348`, `335`, `334`, `332`, `317`, `303`, `298`, `229`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `62` CSS files guarded), and Chromium & WebKit e2e (`milestone-373`, `372`, `348`, `battle-scene`, `dialogue`, `ui-gallery`, `0` snapshot diffs).
+
 
 

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 372 + Phase D Complete: Heart-to-Heart Campfire Album Filter Pills & Interactive Keepsake Memory Spotlight Reader, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 373 + Phase D Complete: Overworld Dialogue & Battle Talk Instant Digit1-6 Choice Picking & battle-vfx-spin/battle-stage-helpers Splits, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -427,7 +427,17 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`< 245` lines, routed into `render-engine`, re-exported identically from `src/render/title-life.ts`
   `< 280` lines) plus static backdrop/fade/dark-reveal, weather-atmosphere, and scene-graph layer
   mounting helpers into zero-cycle `src/render/view-helpers.ts` (`< 120` lines, routed into
-  `render-engine`, slimming `src/render/view.ts` `498 -> < 430` lines)),
+  `render-engine`, slimming `src/render/view.ts` `498 -> < 430` lines), and Milestone 373 / Track
+  E19CQ extracting the pure Pixi-free Spin-Snag VFX palette and emitter (`RAINBOW_LASSO_COLORS`,
+  `SpinSnagColors`, `SPIN_SNAG_COLORS`, `SpinSnagMotion`, `emitSpinSnagVfx`) into zero-cycle
+  `src/render/battle-vfx-spin.ts` (`< 180` lines, routed into `render-engine`, re-exported
+  identically from `src/render/battle-vfx-checks-v2.ts` `494 -> < 345` lines) plus self-contained
+  battle-stage sprite/pool/indicator/shadow helpers (`BattleBackdropBounds`, `makeShadowSprite`,
+  `makeSpritePool`, `makeUnderlaySprite`, `applyMoodSprite`, `hideTail`,
+  `initBattleStageIndicators`, `applyFoeShadowSprite`, `updateStageIndicator`, `paintPooledSprite`)
+  into zero-cycle `src/render/battle-stage-helpers.ts` (`< 120` lines, routed into `render-engine`,
+  re-exporting `BattleBackdropBounds` & `makeShadowSprite` identically from
+  `src/render/battle-stage-render.ts` `496 -> < 420` lines)),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -764,6 +774,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   decor picker, discovery toast, or Battle Field Guide Peek open, gating
   unmodified `Digit1`–`Digit6` instant picking across all 4 battle menus via
   `pickBattleMenuByIndex` in Milestone 348 / Track E19CA),
+  `canDialogueDigitPick` (returns `true` only when `state.dialogue !== null` or
+  `state.battle?.phase === "talk"` with all modal blockers closed, gating
+  unmodified `Digit1`–`Digit6` instant dialogue & Battle Talk choice picking via
+  `pickDialogueChoiceByIndex` -> `dialogueBox.pickChoiceByIndex` in Milestone 373
+  / Track E19CQ),
   `canOverworldSteer`,
   `isJournalShortcutActive`, `isOverworldFree`, `isBannerEligible`,
   `matchesClosest`) live in modular `src/shell/overlay-gates.ts` and are
@@ -6947,6 +6962,19 @@ trunks keep its two exits.
     priority order (`Ally Target Tray`, `Skill Tray`, `Treat Tray`, `Battle Commands`)
     via the same `choose(index)` / `touch.tapChoice(index)` path used by mouse
     clicks and phone direct-touch (preserving disabled low-MP skill click guards).
+  - **Overworld Dialogue & Battle Talk Instant `Digit1`–`Digit6` Choice Picking (Milestone 373 / Track E19CQ):**
+    on desktop/laptop keyboards, pressing unmodified `Digit1`–`Digit6` while an
+    overworld dialogue (`state.dialogue !== null`) or Battle Talk heart-to-heart
+    (`state.battle?.phase === "talk"`) has revealed its choices (gated by
+    `canDialogueDigitPick` in `src/shell/overlay-gates.ts`, blocked whenever
+    title, QA overlays, journal, photo mode, shrine, decor picker, discovery
+    toast, or Battle Field Guide Peek is open) dispatches through
+    `createInputShortcuts` (`src/shell/input-shortcuts.ts`) to
+    `dialogueBox.pickChoiceByIndex(0..5)` (`src/ui/sticker.ts`), reusing the
+    exact `choose(index)` / `touch.tapChoice(index)` callback used by mouse
+    click and phone direct-tap. While dialogue text is still revealing or no
+    choices are present (`choices.hidden === true`), pressing `1`–`6` safely
+    returns `false` and does not prematurely pick a choice.
 
 ### 8.2 Arcade games (Milestones 44 to 46, and 59) and the clubhouse microwave (52)
 - The claw machine, skee-ball, Boop-a-Mole, and Comet Cruise, once Mr. Pip

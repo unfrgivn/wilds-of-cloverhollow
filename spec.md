@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 313)
+Last updated: 2026-11-28 (Milestone 314)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1366,7 +1366,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/ui/workbench-panels.ts`) applies real `+1 Garden Dew` on calm ticks,
   `waterBed` watering (`+2 Dew`), and Ink `on_calm` strawberries during
   Sunshowers; and calm-down battles (`src/core/battle-view.ts`,
-  `src/core/battle-assists.ts`, `src/core/journal.ts`,
+  `src/core/battle-assists.ts` (slimmed to `< 400` lines in Milestone 314 /
+  Track E19BG by extracting pure zero-cycle `src/core/battle-items.ts` for
+  battle treats, snacks, Recover, and Ally Target stepping with identical
+  re-exports), `src/core/journal.ts`,
   `src/ui/journal-field-note-data.ts`) add `+2` Calm on matching feeling /
   biome weather resonance plus a concise Field Guide `weatherHint` (zero effect
   on `"clear"` or indoors). Alongside this, an `emissive`
@@ -5682,7 +5685,11 @@ trunks keep its two exits.
   Timing via `getGentleTiming()` in `src/platform/game-settings.ts` &
   `buildBattleHudView`, hidden when `oddsNote == null`, alongside modernized
   post-PR-#60 copy across `battle-command-menu.ts`, `statuses.ts`,
-  `content/badges.json`, `content/encore.json`, and `discovery-catalog.ts`),
+  `content/badges.json`, `content/encore.json`, and `discovery-catalog.ts`;
+  completed in Milestone 313 across all 11 `CHECK_STYLE_LABELS`
+  and `BOSS_PHASE2_TIPS` in `src/core/bestiary.ts` plus every `peekTip` branch
+  in `src/ui/battle-peek.ts`, preserving live Keyboard `"confirm"` -> Gamepad
+  `"A"` adaptation and all 11 burst-style badge labels),
   known feelings
   (revealed after calming once or carrying the lantern, else a gentle hint),
   discovered favourite treats (revealed only after calming once so undiscovered

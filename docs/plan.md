@@ -12415,6 +12415,14 @@ every remaining dimension to ship-ready storybook craft:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 19/19 Chromium & WebKit
   tactics/bestiary/blessing e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 314: `667×375` Compact Battle Peek Clearance Polish, PR `#60` Seeded-RNG `milestone-200` / `e23` E2E Restoration, & Pure `src/core/battle-items.ts` Split (Elevation Track E19BG) **Status:** ✅ Completed (2026-11-28)
+- Restores `milestone-200` and `e23-battle-mastery-bestiary` Playwright e2e flows under PR `#60` seeded RNG, polishes compact `667×375` `.battle-peek-card` spacing with the new `ODDS` row, and extracts pure zero-cycle `src/core/battle-items.ts` from `src/core/battle-assists.ts` (`778 -> 277` lines, `-501` lines) — zero behavioral changes, zero visual baseline drift, and zero replay-hash shifts across all 78 recorded + 10 headless sims:
+  - **Compact `667×375` Battle Peek Clearance (`src/ui/battle.css`):** Adds compact `@media (max-height: 400px)` gap/padding (`gap: 3px; padding: 5px 9px`) on `.battle-peek-card` so the card with Milestone 311's `ODDS` row clears both `.battle-energy` and `.sticker-dialogue` on `667×375` phones with zero resting visual diff.
+  - **PR `#60` Seeded-RNG E2E Restoration (`tests/e2e/milestone-200.spec.ts`, `tests/e2e/e23-battle-mastery-bestiary.spec.ts`):** Restores Dual-Friend `"Bubblegum Lasso Spin"` (`SYNERGY! ★` popup, direct RNG `check === null`, live Keyboard <-> Gamepad HUD/Peek adaptation), Mr. Pip `arcade-encore` direct RNG burst + live Gamepad prompt swap, and Chef Mateo's Phase-2 `"Sizzling Fiesta!"` banner + direct RNG burst.
+  - **Pure `src/core/battle-items.ts` Extraction (`src/core/battle-assists.ts` `778 -> 277` lines, `src/core/battle-items.ts` `403` lines):** Extracts `addTreat`, `consumeTreat`, `purchaseTreat`, `purchaseSnack`, `applyItemTags`, `battleMessage`, `moveOn`, `restTurn`, `stepRecoverCommand`, `applyRecoverAction`, `applyPlainSnack`, `applySpecialtyTreat`, `stepAllyTarget`, and `stepTreatMenu` into 100% pure zero-cycle `src/core/battle-items.ts` and re-exports every symbol identically (`===`) from `src/core/battle-assists.ts`.
+- Evidence: `tests/unit/milestone-314.test.ts` and Chromium + WebKit e2e verification across `milestone-200`, `milestone-313`, and `e23-battle-mastery-bestiary`.
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-314`, `313`, `312`, `311`, `battle`, `battle-rng`, `vitals`, `ship-signoff`), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (max app chunk `< 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), and Chromium & WebKit e2e (`milestone-200`, `milestone-313`, `e23-battle-mastery-bestiary`).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

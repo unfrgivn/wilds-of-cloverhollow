@@ -68,13 +68,8 @@ export type StepOptions = {
 };
 
 function stepTick(
-  world: World,
-  state: State,
-  input: ActionFrame,
-  gentleTiming: boolean,
-  textSpeed: TextSpeed | undefined,
-  weatherMode: CozyWeatherMode,
-  bossSignatureChecks: boolean,
+  world: World, state: State, input: ActionFrame, gentleTiming: boolean,
+  textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
 ): { state: State; events: Event[] } {
   if (state.finale === "credits")
     return {

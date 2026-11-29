@@ -31,13 +31,17 @@ describe("Milestone 235: 6-of-6 Journal Tile Parity & Decor/Ambience Modular Spl
     const ribbonsTs = readFileSync("src/ui/journal-ribbons.ts", "utf8");
     const ribbonsCss = readFileSync("src/ui/journal-ribbons.css", "utf8");
     const gemsTs = readFileSync("src/ui/journal-gems-ledger.ts", "utf8");
+    const navTs = readFileSync("src/ui/journal-nav.ts", "utf8");
     const journalCss = readFileSync("src/ui/journal.css", "utf8");
+
+    expect(navTs).toContain('key === "ArrowRight"');
+    expect(navTs).toContain('key === "ArrowDown"');
 
     expect(ribbonsTs).toContain('setAttribute(grid, "role", "list")');
     expect(ribbonsTs).toContain('setAttribute(tile, "role", "listitem")');
     expect(ribbonsTs).toContain("tile.tabIndex = 0;");
     expect(ribbonsTs).toContain('setAttribute(tile, "aria-label"');
-    expect(ribbonsTs).toContain('key === "ArrowRight"');
+    expect(ribbonsTs).toContain("stepGridCardIndex(idx, len, key, cols)");
     expect(ribbonsTs).toContain('key === "ArrowDown"');
     expect(ribbonsCss).toContain(".journal-ribbon-tile:focus-visible");
 
@@ -45,7 +49,7 @@ describe("Milestone 235: 6-of-6 Journal Tile Parity & Decor/Ambience Modular Spl
     expect(gemsTs).toContain('setAttribute(tile, "role", "listitem")');
     expect(gemsTs).toContain("tile.tabIndex = 0;");
     expect(gemsTs).toContain('setAttribute(tile, "aria-label"');
-    expect(gemsTs).toContain('key === "ArrowRight"');
+    expect(gemsTs).toContain("stepGridCardIndex(idx, len, key, cols)");
     expect(gemsTs).toContain('key === "ArrowDown"');
     expect(journalCss).toContain(".journal-gem-tile:focus-visible");
   });

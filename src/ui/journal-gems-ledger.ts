@@ -2,7 +2,9 @@ import "./journal-curator-medallions.css";
 import "./journal-gems-filters.css";
 import { element, setAttribute, setText } from "./dom";
 import { gemMarkup } from "./icons";
-import { applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+} from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { StarGemEntry } from "../core/journal";
 
@@ -285,11 +287,7 @@ export function createJournalGemsLedger(options?: {
       if (len === 0) return true;
       const cols = gemGridColumns(grid);
       const idx = tiles.findIndex((tile) => tile === active);
-      const next = key === "Home" ? 0 : key === "End" ? len - 1
-        : key === "ArrowRight" ? (idx === -1 ? 0 : (idx + 1) % len)
-        : key === "ArrowLeft" ? (idx === -1 ? len - 1 : (idx - 1 + len) % len)
-        : key === "ArrowDown" ? (idx === -1 ? 0 : (idx + cols) % len)
-        : key === "ArrowUp" ? (idx === -1 ? len - 1 : (idx - cols + len) % len) : null;
+      const next = stepGridCardIndex(idx, len, key, cols);
       if (next !== null) {
         stop();
         const beforeTop = card.scrollTop; const target = tiles[next];

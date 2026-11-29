@@ -2,10 +2,12 @@ import "./journal-arcade.css";
 import { element, setAttribute, setText } from "./dom";
 import {
   ARCADE_LEDGER_FILTERS, CHAMPION_BADGE_MARKUP, emptyArcadeFilterMessage, filterValleyGames,
-  HEADER_ARCADE_MARKUP, stepArcadeCardIndex, stepArcadeLedgerFilter, type ArcadeLedgerFilter,
+  HEADER_ARCADE_MARKUP, stepArcadeLedgerFilter, type ArcadeLedgerFilter,
 } from "./journal-arcade-helpers";
 import type { JournalFieldNoteSource } from "./journal-field-note-data";
-import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+} from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
   evaluateMinigameLedger, gameHostExpression,
@@ -266,7 +268,7 @@ export function createJournalArcadeLedger(
     const len = cards.length;
     if (len === 0) return true;
     const idx = cards.findIndex((node) => node === active);
-    const next = stepArcadeCardIndex(idx, len, key);
+    const next = stepGridCardIndex(idx, len, key, 2);
     if (next !== null) {
       stop(); const target = cards[next];
       target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });

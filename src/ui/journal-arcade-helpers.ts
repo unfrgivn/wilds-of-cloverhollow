@@ -57,20 +57,3 @@ export const CHAMPION_BADGE_MARKUP =
   '<path d="M 16 7.4 L 18.4 13.1 L 24.4 13.8 L 19.8 17.8 L 21.2 23.8 L 16 20.6 ' +
   'L 10.8 23.8 L 12.2 17.8 L 7.6 13.8 L 13.6 13.1 Z" fill="#fff8d6" stroke="#47321f" ' +
   'stroke-width="1.5" stroke-linejoin="round"/>';
-
-/** Computes the next focused card index in the 2-column Valley Games grid. */
-export function stepArcadeCardIndex(idx: number, len: number, key: string): number | null {
-  if (key === "Home") return 0;
-  if (key === "End") return len - 1;
-  if (key === "ArrowRight") return idx === -1 ? 0 : (idx + 1) % len;
-  if (key === "ArrowLeft") return idx === -1 ? len - 1 : (idx - 1 + len) % len;
-  if (key === "ArrowDown") {
-    return idx === -1 ? 0 : idx + 2 < len ? idx + 2 : idx === len - 2 ? len - 1 : idx % 2;
-  }
-  if (key === "ArrowUp") {
-    if (idx === -1) return len - 1;
-    if (idx === len - 1 && len % 2 === 1) return Math.max(0, len - 3);
-    return idx >= 2 ? idx - 2 : len - 1;
-  }
-  return null;
-}

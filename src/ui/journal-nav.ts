@@ -345,6 +345,7 @@ export function createJournalNavController(host: JournalNavHost): {
     ) {
       return;
     }
+    if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return;
     if (host.handleOverlayKeydown(event)) return;
     if (
       !event.repeat &&

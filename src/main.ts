@@ -65,10 +65,8 @@ async function boot(): Promise<void> {
   const {
     touch, keyboard, gamepad, gameSettings, minigameRecords, getRecords, bannerTracker, titleClock,
     audioSync, navFollower, notesNow, swallowed, swallowButton, swallowFromFrame, clearAllTaps,
-  } = mountBootServices({
-    world: content.world, sound, haptics, qaEnabled,
-    isHarnessStepping: () => harnessStepping, invalidate,
-  });
+  } = mountBootServices({ world: content.world, sound, haptics, qaEnabled,
+    isHarnessStepping: () => harnessStepping, invalidate });
   const uiRoot = document.createElement("div"); uiRoot.hidden = true; document.body.append(uiRoot);
   const {
     dialogueBox, prompt, fluteWheel, battleHud, commandMenu, battleCheck, rewardSticker,
@@ -209,16 +207,13 @@ async function boot(): Promise<void> {
     loading: areaLoader.isLoading(),
   });
   journal.onEnterPhotoMode(photo.enterFromJournal);
-  const battlePeek = createBattlePeekController({
-    inBattle: () => state.battle !== null, canPeek: () => canBattlePeek(overlayContext()),
-    playEffect: sound.playEffect, lightHaptic, invalidate,
-  });
+  const battlePeek = createBattlePeekController({ inBattle: () => state.battle !== null,
+    canPeek: () => canBattlePeek(overlayContext()), playEffect: sound.playEffect,
+    lightHaptic, invalidate });
   bindShellUiControls({
     world: content.world, sound, gameSettings, getState,
-    ui: {
-      journal, touch, battleCheck, dialogueBox, prompt, commandMenu,
-      rewardSticker, battleHud, credits, hudHints, photoToast: photo.toast,
-    },
+    ui: { journal, touch, battleCheck, dialogueBox, prompt, commandMenu, rewardSticker,
+      battleHud, credits, hudHints, photoToast: photo.toast },
     applyBadgeState: (next) => { applyState(next); saveSession.markDirty(); },
     getJukeboxTrack: () => jukeboxTrack, setJukeboxTrack: (track) => { jukeboxTrack = track; },
     isTitleOrQaOpen: () => isTitleOpen() || (qa?.isMenuOpen() ?? false),
@@ -307,18 +302,13 @@ async function boot(): Promise<void> {
     });
     const touchActive = document.documentElement.dataset.touch === "on";
     const hasLevelUpNotice = tickEffects.hasLevelUpNotice();
-    discoveries.syncPresentation({
-      canShow: isOverworldFree(gate, hasLevelUpNotice) && !photoActive && state.transition === null
-        && !areaLoader.isTravelVignetteActive() && !paused && !harnessStepping,
-      inputMode, touchActive, tick: state.tick,
-    });
+    discoveries.syncPresentation({ canShow: isOverworldFree(gate, hasLevelUpNotice) &&
+      !photoActive && state.transition === null && !areaLoader.isTravelVignetteActive() &&
+      !paused && !harnessStepping, inputMode, touchActive, tick: state.tick });
     gate.discoveryOpen = discoveries.isOpen();
-    renderOverworldPrompts(
-      view, state, touchActive,
-      state.battle === null && state.arcade === null && state.finale !== "credits" &&
-        state.cutscene === undefined && titleMode === null && !clubhouseHub.isAnyOpen() &&
-        !gate.discoveryOpen,
-    );
+    renderOverworldPrompts(view, state, touchActive, state.battle === null &&
+      state.arcade === null && state.finale !== "credits" && state.cutscene === undefined &&
+      titleMode === null && !clubhouseHub.isAnyOpen() && !gate.discoveryOpen);
     const battle = battleView(content.world, state); const activeBattle = battle !== null;
     const has = (flag: string): boolean => content.world.storyVariable(state.ink, flag) === true;
     const hasLantern = has("has_lantern"); const hasFlute = has("has_flute");

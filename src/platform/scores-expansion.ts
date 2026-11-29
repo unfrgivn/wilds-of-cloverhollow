@@ -1,11 +1,5 @@
 import {
-  arp,
-  padBars,
-  phrase,
-  pulseBars,
-  stepBass,
-  waltzAccomp,
-  type Score,
+  arp, padBars, phrase, pulseBars, stepBass, waltzAccomp, type Score,
 } from "./scores-helpers";
 import { sanctuaryScores } from "./scores-sanctuary";
 

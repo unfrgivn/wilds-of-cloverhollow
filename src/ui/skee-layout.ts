@@ -38,6 +38,9 @@ export type SkeeLayout = {
   plate: Rect;
   // The score sticker's top-left corner, in the empty paper left of the hood.
   hud: { x: number; y: number };
+  // The vertical power meter to the right of the target board; hidden on the
+  // result.
+  meter: (Rect & { fill: number; top: number; active: boolean; over: boolean }) | null;
   // The target drawn on the board: the rings from the outside in, the two
   // corner holes, and where the floor's points are lettered; each lit while a
   // ball sits in it.
@@ -172,11 +175,21 @@ export function layoutSkee(
 
   // The ghost: the meter shown as where the ball would land on the board now.
   const onBoardRadius = skeeLook.ball * lanePoint(calibration, scale, 0, 1).width;
-  const ghostY = view.power === null ? 0 : (view.power.fill / view.power.top) * view.board.height;
+  const ghostY = (view.power.fill / view.power.top) * view.board.height;
   const ghostAt = onBoard(view.aim, Math.min(ghostY, view.board.height));
-  const ghost = view.power === null || view.phase !== "powering" ? null : {
+  const ghost = view.phase !== "powering" ? null : {
     x: round(ghostAt.x), y: round(ghostAt.y), radius: round(onBoardRadius),
     over: ghostY > view.board.height,
+  };
+  const meter = view.phase === "result" ? null : {
+    x: round((calibration.board.x + calibration.board.w + 170) * scale),
+    y: round(calibration.board.y * scale),
+    width: Math.max(26, round(104 * scale)),
+    height: round(calibration.board.h * scale),
+    fill: view.power.fill,
+    top: view.power.top,
+    active: view.phase === "powering",
+    over: view.power.fill > view.power.top,
   };
 
   const frame = skeeFrame(calibration);
@@ -193,6 +206,7 @@ export function layoutSkee(
       x: round((frame.x + frame.w * 0.04) * scale),
       y: round((calibration.plate.y + calibration.plate.h * 0.1) * scale),
     },
+    meter,
     rings,
     corners,
     floor: {

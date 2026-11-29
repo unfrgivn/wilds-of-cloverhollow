@@ -107,7 +107,7 @@ test.describe("Milestone 243: Valley Chronicle & Photo Mode Framing Grid", () =>
 
       const chronicleBtn = page.locator(".journal-chronicle-btn");
       await expect(chronicleBtn).toBeVisible();
-      await expect(chronicleBtn).toHaveText("📖 Quests · 1/5");
+      await expect(chronicleBtn).toHaveText("📖 Quests · 1/8");
       await chronicleBtn.click();
 
       const chronicleCard = page.locator(".journal-chronicle-card");
@@ -116,7 +116,7 @@ test.describe("Milestone 243: Valley Chronicle & Photo Mode Framing Grid", () =>
       await expect(chronicleCard.locator(".journal-chronicle-title")).toHaveText(
         "VALLEY CHRONICLE",
       );
-      await expect(chronicleCard.locator(".journal-chronicle-count")).toHaveText("1/5 Quests");
+      await expect(chronicleCard.locator(".journal-chronicle-count")).toHaveText("1/8 Quests");
       await expect(chronicleCard.locator('.journal-quest-card[data-quest="star-chart"]'))
         .toContainText("✓ Completed");
       await expect(chronicleCard.locator('.journal-quest-card[data-quest="star-chart"]'))

@@ -560,6 +560,15 @@
         "y": 735
       },
       "prompt": "Look"
+    },
+    {
+      "id": "plaza-errand-board",
+      "knot": "town_errand_board",
+      "point": {
+        "x": 740,
+        "y": 740
+      },
+      "prompt": "Look"
     }
   ],
   "spawns": {

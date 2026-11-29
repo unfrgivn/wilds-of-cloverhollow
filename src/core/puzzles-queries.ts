@@ -442,10 +442,27 @@ export function evaluatePuzzleGoals(world: World, area: Area, state: State): Sta
         goal.rewardCoins !== undefined && goal.rewardCoins > 0 && !alreadyInInk
           ? goal.rewardCoins
           : 0;
+      const rewardSnacks =
+        goal.rewardSnacks !== undefined && goal.rewardSnacks > 0 && !alreadyInInk
+          ? goal.rewardSnacks
+          : 0;
+      const rewardScraps =
+        goal.rewardScraps !== undefined && goal.rewardScraps > 0 && !alreadyInInk
+          ? goal.rewardScraps
+          : 0;
+      const garden =
+        rewardScraps > 0
+          ? {
+              ...(next.garden ?? { beds: [] }),
+              scrapsBonus: (next.garden?.scrapsBonus ?? 0) + rewardScraps,
+            }
+          : next.garden;
       next = {
         ...next,
         ink,
         coins: next.coins + reward,
+        snacks: next.snacks + rewardSnacks,
+        ...(garden === undefined ? {} : { garden }),
         puzzles: { ...(next.puzzles ?? {}), [goal.id]: true },
         puzzleArea: { ...(next.puzzleArea ?? {}), lastSolved: { id: goal.id, tick: next.tick } },
       };

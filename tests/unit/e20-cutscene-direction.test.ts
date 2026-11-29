@@ -1016,13 +1016,15 @@ describe("E20 Stage 2: Rich Ink direction, secrecy audit & file line budgets", (
       milo_beat_pass: true,
       milo_beat_loft: true,
       playground_swing_memory_seen: true,
+      echo_sprout_song_seen: true,
+      echo_park_ribbon_seen: true,
       milo_revealed: false,
     });
     const chronicle = evaluateStoryChronicle(world, {
       ink: preRevealInk,
       cutscenesSeen: [...STORY_SCENE_CUTSCENE_IDS],
     });
-    expect(chronicle.scenesTotal).toBe(24);
+    expect(chronicle.scenesTotal).toBe(26);
     expect(chronicle.mysterySolved).toBe(false);
     expect(JSON.stringify(chronicle)).not.toMatch(/milo/i);
   });

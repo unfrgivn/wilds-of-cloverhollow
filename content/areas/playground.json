@@ -163,7 +163,17 @@
       }
     }
   ],
-  "interactables": [],
+  "interactables": [
+    {
+      "id": "town-sprout-playground",
+      "knot": "town_sprout_playground",
+      "point": {
+        "x": 750,
+        "y": 500
+      },
+      "prompt": "Look"
+    }
+  ],
   "spawns": {
     "plaza-path": {
       "x": 750,

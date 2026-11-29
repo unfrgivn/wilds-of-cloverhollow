@@ -14826,5 +14826,16 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `71` CSS files guarded), 12/12
   Chromium & WebKit Cast e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 409: Valley Chronicle Tab 5 (`Puzzles`) Vertical Keyboard Flow (`Tab Bar <-> 6-Pill Puzzle Filter Bar <-> Cards`) & `F`/`Shift+F` Quick Filter Cycling (`journal-chronicle.ts`) + Pure Zero-Cycle `src/core/puzzles-flute.ts` & `src/render/micro-delights-beach.ts` Headroom Splits (Track E19DM) **Status:** ✅ Completed (2026-11-29)
+- **Valley Chronicle Tab 5 (`Puzzles`) Vertical Keyboard Flow & `F`/`Shift+F` Quick Filter Cycling (`src/ui/journal-chronicle.ts` `< 340` lines):**
+  - Wires unmodified, non-repeating `f`/`F` (`+1`) and `Shift+F` (`-1`) quick filter cycling across all 6 Puzzle Filter pills (`All`, `Unsolved`, `Solved`, `Prism / UV`, `Lasso`, `Flute`) via `pBtns[nextIdx]?.click()` when on the `Puzzles` tab (`pBtns.length > 0`).
+  - Wires vertical focus transitions on Tab 5: pressing `ArrowDown` from the Tab Bar focuses the active `.journal-puzzle-filter[aria-pressed="true"]` pill (or `pBtns[0]`), pressing `ArrowDown` from a Puzzle Filter Pill steps into `tiles[0]`, and pressing `ArrowUp` from a Puzzle Filter Pill returns directly to the active Tab button.
+- **Pure Zero-Cycle `src/core/puzzles-flute.ts` Split (`src/core/puzzles.ts` `449 -> < 320` lines):**
+  - Extracts Harmony Flute Shrine Bell Wheel logic (`openFluteWheel`, `stepFluteWheel`, `frozenBase`, `chooseToDirection`, `FLUTE_WHEEL_STATUS_TICKS`) into 100% pure zero-cycle `src/core/puzzles-flute.ts` (`< 160` lines, routed into `core-engine`, zero imports from `./puzzles`) and re-exports `openFluteWheel` and `stepFluteWheel` reference-identically (`===`) from `src/core/puzzles.ts`.
+- **Pure Zero-Cycle `src/render/micro-delights-beach.ts` Split (`src/render/micro-delights.ts` `448 -> < 245` lines):**
+  - Extracts Pixi-free Beach Ball Sandbox physics & Pebble Skipping simulation (`BEACH_BALL_*`, `BeachBallState`, `createBeachBallState`, `stepBeachBall`, `PEBBLE_SKIP_*`, `PebbleSkip*`, `findPebbleSkipSpot`, `createPebbleSkip`, `stepPebbleSkip`, `isOverworldActionOpen`) into zero-cycle `src/render/micro-delights-beach.ts` (`< 235` lines, routed into `render-engine`, zero Pixi imports, zero imports from `./micro-delights`) and re-exports every extracted public symbol reference-identically (`===`) from `src/render/micro-delights.ts`.
+- Evidence: `tests/unit/milestone-409.test.ts` and `tests/e2e/milestone-409.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-409`, `408`, `407`, `405`, `403`, `399`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `71` CSS files guarded), and Chromium & WebKit e2e (`milestone-409`, `408`, `403`, `345`, `349`, `bay`, `0` snapshot diffs).
+
 
 

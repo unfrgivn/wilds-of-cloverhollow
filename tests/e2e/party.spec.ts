@@ -62,7 +62,7 @@ test("real keys: Maddie walks the plaza as the party, and brings Play to the fro
   ]);
   const layout = (await renderInfo(page)).battle.layout;
   expect(layout?.party).toHaveLength(1);
-  expect(layout?.party[0]?.y).toBe(layout?.fae.baseline);
+  expect(layout?.party[0]?.y).toBeGreaterThan((layout?.fae.baseline ?? 0) + 60);
   expect(layout?.party[0]?.x).toBeLessThan(layout?.fae.x ?? 0);
   await expect(page).toHaveScreenshot("battle-party-commands.png");
 

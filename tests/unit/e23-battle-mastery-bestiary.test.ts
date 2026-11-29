@@ -223,9 +223,9 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
     ];
 
     const all = allFormations();
-    expect(all).toHaveLength(26);
+    expect(all).toHaveLength(28);
     expect(all.slice(0, 8).map((f) => f.id)).toEqual(original8);
-    expect(new Set(all.map((f) => f.id)).size).toBe(26);
+    expect(new Set(all.map((f) => f.id)).size).toBe(28);
 
     const base = createState(world, fixtures.festival!);
     for (const expected of added17) {
@@ -539,15 +539,15 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
     }
   });
 
-  it("projects all 24 Bestiary entries spoiler-safely when uncalmed and richly when calmed", () => {
+  it("projects all 32 Bestiary entries spoiler-safely when uncalmed and richly when calmed", () => {
     const fresh = createState(world, fixtures["new-game"]!);
     const freshSummary = buildBestiarySummary(world, fresh);
 
-    expect(freshSummary.totalCount).toBe(28);
+    expect(freshSummary.totalCount).toBe(32);
     expect(freshSummary.calmedCount).toBe(0);
-    expect(freshSummary.bossesTotal).toBe(12);
+    expect(freshSummary.bossesTotal).toBe(14);
     expect(freshSummary.bossesCalmed).toBe(0);
-    expect(freshSummary.entries).toHaveLength(28);
+    expect(freshSummary.entries).toHaveLength(32);
 
     // Every sticker has a handcrafted spoiler-safe region hint and clean silhouette defaults.
     for (const entry of freshSummary.entries) {
@@ -588,8 +588,8 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
       calms: allCalms,
     };
     const fullSummary = buildBestiarySummary(world, fullState);
-    expect(fullSummary.calmedCount).toBe(28);
-    expect(fullSummary.bossesCalmed).toBe(12);
+    expect(fullSummary.calmedCount).toBe(32);
+    expect(fullSummary.bossesCalmed).toBe(14);
 
     const validAnswers = new Set(["Soothe", "Play", "Cast", "Juggle", "Snack"]);
     for (const entry of fullSummary.entries) {
@@ -635,10 +635,10 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
       calms: { pup: 1, gull: 1 },
     };
     const partialEntries = buildBestiarySummary(world, partialState).entries;
-    expect(filterBestiaryEntries(partialEntries, "all")).toHaveLength(28);
+    expect(filterBestiaryEntries(partialEntries, "all")).toHaveLength(32);
     expect(filterBestiaryEntries(partialEntries, "calmed")).toHaveLength(2);
-    expect(filterBestiaryEntries(partialEntries, "uncalmed")).toHaveLength(26);
-    expect(filterBestiaryEntries(partialEntries, "bosses")).toHaveLength(12);
+    expect(filterBestiaryEntries(partialEntries, "uncalmed")).toHaveLength(30);
+    expect(filterBestiaryEntries(partialEntries, "bosses")).toHaveLength(14);
   });
 
   it("keeps bestiary.ts, boss-ai.ts, and battle-formations.ts 100% pure core modules", () => {

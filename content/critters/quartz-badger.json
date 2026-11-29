@@ -1,0 +1,129 @@
+{
+  "id": "quartz-badger",
+  "species": "quartz-badger",
+  "name": "Fizzy Quartz Badger",
+  "calmName": "Quartz Badger",
+  "atlas": "assets/critters/quartz-badger/quartz-badger.json",
+  "auraCentre": {
+    "x": 256,
+    "y": 256
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 340
+  },
+  "figureHeight": 330,
+  "overworldHeight": 72,
+  "battleHeight": 155,
+  "touchRadius": 70,
+  "calmMax": 100,
+  "energyMax": 5,
+  "coins": 12,
+  "level": 8,
+  "sticker": {
+    "id": "quartz-badger",
+    "name": "Quartz Badger",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "quartz_badger_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "grumpy",
+    "hungry",
+    "bored"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.35,
+    "check": {
+      "kind": "chain",
+      "travelTicks": 30,
+      "hitWindow": 8,
+      "arrivals": [
+        40,
+        66,
+        92
+      ],
+      "look": "dust"
+    },
+    "big": {
+      "kind": "chain",
+      "travelTicks": 30,
+      "hitWindow": 8,
+      "arrivals": [
+        40,
+        62,
+        84,
+        106,
+        128
+      ],
+      "look": "dust"
+    }
+  },
+  "lines": {
+    "intro": "A sturdy badger crowned with glowing rose-quartz tufts trundles out, huffing glittery dust!",
+    "command": "How can Fae calm the Quartz Badger?",
+    "soothe": {
+      "great": "Fae hums a low, rumbling lullaby. The Quartz Badger blinks happily and settles its paws!",
+      "good": "Fae speaks gently. The badger stops scuffing the cavern sand.",
+      "miss": "The Quartz Badger huffs a sparkly snort right over Fae's humming."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie rolls a smooth quartz pebble straight to the badger's paws. Instant best friends!",
+        "good": "Maddie taps a glowing stone gently. The badger watches with interest.",
+        "miss": "Maddie hops on a crystal ridge. The badger snuffles and turns away."
+      },
+      "cast": {
+        "great": "Sue lowers her gleaming ribbon bobber like a gem lantern. The badger cheers with a rumble!",
+        "good": "Sue's bobber glints softly. The badger stretches its nose toward it.",
+        "miss": "Sue's bobber bounces off a boulder. The badger grumbles at the clatter."
+      },
+      "juggle": {
+        "great": "Jordan juggles three faceted quartz stones in a neat circle. The badger claps its big paws!",
+        "good": "Jordan spins a smooth crystal high. The badger nods approvingly.",
+        "miss": "Jordan drops a stone with a clink. The badger inspects it like a picky geologist."
+      }
+    },
+    "snack": "Fae shares a crunchy snack. The Quartz Badger munches contentedly with sparkly whiskers!",
+    "burst": "The Quartz Badger kicks up a fizzy trail of glittering rose-quartz pebbles!",
+    "burstResult": {
+      "great": "Fae skips lightly over every sparkling quartz puff!",
+      "good": "Fae hops past most of the glittery dust cleanly.",
+      "miss": "POOF! Rose-quartz glitter coats Fae's shoelaces from heel to toe."
+    },
+    "soothed": "The Quartz Badger polishes a pink stone on its belly and lets out a cozy sigh.",
+    "rest": "Fae brushes quartz glitter off her sleeves. Time for a quick rest.",
+    "run": "Fae backs away gently while the Quartz Badger returns to sorting shiny pebbles."
+  }
+}

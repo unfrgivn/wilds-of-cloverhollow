@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 349 + Act 4 & Act 1 Expansions)
+Last updated: 2026-11-29 (Milestone 349 + Act 4, Act 1, & Act 3 Expansions)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -54,16 +54,38 @@ reference material only.
     setting `island_shells_solved`, which together set `bay_trail_open` in any
     order) -> Cliffside Trail (Lookout Gull setting `gull_calmed` to unblock
     `trail -> pass`).
-  - **Act 3 (Pinecone Pass, Mountain Lodge, Crystal Cavern & Whispering Woods:
-    Full Party Fae + Maddie + Sue + Jordan)**: Pinecone Pass (Jordan joins,
-    Hiker Hamster -> Blacklight Lantern, Mrs. Flurry's Mountain Lodge
-    (`lodge-keeper`), and Crystal Cavern 3-Tool Dungeon (`cavern_bridge_lit` &
-    `cavern_chime_rung`), which together unblock `old_trail_marker` to set
+  - **Act 3 (Pinecone Pass, Mountain Lodge, 4-Room Crystal Cavern, Pinecone Hot
+    Springs, Whispering Woods & The Ancient Hollow: Full Party Fae + Maddie +
+    Sue + Jordan)**: Pinecone Pass (Jordan joins, Hiker Hamster -> Blacklight
+    Lantern, Mrs. Flurry's Mountain Lodge (`lodge-keeper`), Pinecone Hot Springs
+    (`hot-springs`, gated on `lodge_open`: sliding snowball steam-vent puzzle
+    setting `springs_vents_cooled`, mini-boss Captain Holt `ski-captain` Lv 9
+    with `Avalanche Beacon Volley` Phase 2, and Thermal Cocoa Bath rest spot),
+    and 4-Room Crystal Cavern 3-Tool Dungeon: Room 1 `cavern` (`cavern_bridge_lit`
+    & `cavern_chime_rung`), Room 2 `cavern-mirrors` (Hall of UV Prisms: dual
+    `requiresLantern` Blacklight Prism Emitters, remote Lasso crystal mirrors,
+    lassoable crystal blocks, Lantern stepping stones, and roaming `echo-fox` &
+    `quartz-badger` Lv 8 setting `cavern_mirrors_solved`), Room 3
+    `cavern-resonance` (Chime Waterfall Vault: 4-Party simultaneous lock with
+    `minPartySize: 4` & `requiredCompanion: "jordan"|"sue"|"maddie"`, sliding
+    frost-quartz boulders, and 5-note Harmony Flute shrine chord setting
+    `cavern_resonance_solved`), and Room 4 `cavern-heart` (Geode Heart Chamber:
+    Quartz Guardian Stag `quartz-guardian` Lv 9 boss with `Prismatic Antler
+    Resonance` Phase 2, Prism Tuning Fork keepsake `prism_tuning_fork`, and
+    crystal warp shortcut back to `cavern` on `cavern_deep_cleared`), which
+    together with Mrs. Flurry unblock `old_trail_marker` to set
     `found_old_trail` and open both `pass -> woods` and `hills -> woods`) ->
     Whispering Woods (Whispering Owl, Secret Clubhouse setting
-    `clubhouse_claimed`, Starey Owl `moon-owl`, and Clubhouse Fix-Up
-    `fridge_fixed` + `garden_planted`, which together unblock Act 4's Misty
-    Path stepping stones in both `mist_flowers` and `mist-lantern-stones`).
+    `clubhouse_claimed`, The Ancient Hollow `ancient-hollow` gated on
+    `clubhouse_claimed` with Lantern stepping-stone spiral, Jordan/Sue/Maddie
+    companion lock, Twin Hollow Flute Bells setting `hollow_crest_awakened`,
+    and §1.2-safe origami rocket clue `origami_rocket_seen`, Starey Owl
+    `moon-owl`, and Clubhouse Fix-Up `fridge_fixed` + `garden_planted`, which
+    together unblock Act 4's Misty Path stepping stones in both `mist_flowers`
+    and `mist-lantern-stones`). Combined Act 1 + Act 3 + Act 4 expansions bring
+    the world to 50 areas (49 playable + `harness`), 37 critters/bosses (32
+    sticker slots), 28 biome formations, 33 spatial puzzles across 22 areas,
+    and modular Act 3 Ink story `content/story/chapters/exp_act3.ink`.
   - **Act 4 (Misty Path, Root Labyrinth & Enchanted Canopy, Enchanted Forest)**:
     3-Tool Seal Ritual (lantern, lasso, and flute) -> Pre-Finale 3-Room Dungeon
     accessible from `mist.root-arch` (gated on `seal_open`, preserving
@@ -7765,9 +7787,10 @@ trunks keep its two exits.
   `puzzles: evaluatePuzzleLedger(world, state)` (`src/core/puzzle-ledger.ts`,
   re-exported via `src/core/index.ts`, Milestone 343: dynamically discovers every
   spatial puzzle goal across all playable areas in `world.areas` excluding
-  `"harness"`—currently 28 puzzles across 18 areas including all 6 Phase A Bonus
+  `"harness"`—currently 33 puzzles across 22 areas including all 6 Phase A Bonus
   Biome Multi-Step Puzzles, the 4 Act 4 Root Labyrinth & Starlight Canopy
-  puzzles, and the 5 Act 1 School Basement / Old Greenhouse / Old Mill
+  puzzles, the 5 Act 1 School Basement / Old Greenhouse / Old Mill
+  puzzles, and the 5 Act 3 Crystal Cavern / Hot Springs / Ancient Hollow
   puzzles—deriving human-readable titles with Title-Case
   fallback, real tool/co-op mechanic tags `Sunlight Prism` / `UV Prism` /
   `UV Lantern` / `Rainbow Lasso` / `Harmony Flute` / `Maddie Co-op` / `Sue Co-op`

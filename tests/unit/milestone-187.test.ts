@@ -43,12 +43,14 @@ describe("Milestone 183: Dynamic Cozy Weather Engine & Valley Sky Almanac (Track
       sanctuary: "town",
       "mill-yard": "town",
       woods: "woods",
+      "ancient-hollow": "woods",
       bay: "coast",
       trail: "coast",
       boardwalk: "coast",
       island: "coast",
       pass: "alpine",
       summit: "alpine",
+      "hot-springs": "alpine",
       mist: "enchanted",
       enchanted: "enchanted",
       bedroom: "indoor",
@@ -77,11 +79,14 @@ describe("Milestone 183: Dynamic Cozy Weather Engine & Valley Sky Almanac (Track
       greenhouse: "indoor",
       "mill-gearhouse": "indoor",
       "mill-loft": "indoor",
+      "cavern-mirrors": "indoor",
+      "cavern-resonance": "indoor",
+      "cavern-heart": "indoor",
     };
 
     const playableIds = Object.keys(world.areas).filter((id) => id !== "harness").sort();
     expect(playableIds).toEqual(Object.keys(expectedBiomes).sort());
-    expect(playableIds).toHaveLength(44);
+    expect(playableIds).toHaveLength(49);
 
     for (const [areaId, biome] of Object.entries(expectedBiomes)) {
       expect(weatherBiomeForArea(areaId), areaId).toBe(biome);

@@ -24,14 +24,8 @@ import {
 } from "./atmosphere-shared";
 
 export const WILDS_BIOME_AREAS: ReadonlySet<string> = new Set([
-  "pass",
-  "summit",
-  "mist",
-  "root-entry",
-  "canopy-bridges",
-  "starlight-nexus",
-  "enchanted",
-  "cavern",
+  "pass", "summit", "mist", "root-entry", "canopy-bridges", "starlight-nexus", "enchanted",
+  "cavern", "cavern-mirrors", "cavern-resonance", "cavern-heart", "hot-springs", "ancient-hollow",
 ]);
 
 function addChimneyWisps(
@@ -397,5 +391,27 @@ export function evaluateWildsBiomeAtmosphere(
     return out;
   }
 
+  if (areaId === "cavern-mirrors" || areaId === "cavern-resonance" || areaId === "cavern-heart") {
+    addFloatingMotes(out, seed + 820, width, height, tick, 16, CAVERN_MOTE_TINTS, {
+      marginX: 140, marginY: 140, driftX: 0.1, driftY: -0.09,
+      minScale: 0.22, maxScale: 0.42, minAlpha: 0.22, maxAlpha: 0.56,
+    });
+    return out;
+  }
+  if (areaId === "hot-springs") {
+    addChimneyWisps(out, tick, 380, 320, 14, 72, 10, 0.45);
+    addChimneyWisps(out, tick + 80, 1280, 340, -12, 68, 9, 0.42);
+    addFloatingMotes(out, seed + 860, width, height, tick, 14, SNOW_TINTS, {
+      driftX: 0.08, driftY: 0.16, minScale: 0.18, maxScale: 0.36, minAlpha: 0.2, maxAlpha: 0.52,
+    });
+    return out;
+  }
+  if (areaId === "ancient-hollow") {
+    addMistRibbons(out, seed, width, height, tick, 5, 0.14);
+    addFloatingMotes(out, seed + 900, width, height, tick, 16, FIREFLY_TINTS, {
+      driftX: 0.12, driftY: -0.08, minScale: 0.24, maxScale: 0.46, minAlpha: 0.22, maxAlpha: 0.58,
+    });
+    return out;
+  }
   return null;
 }

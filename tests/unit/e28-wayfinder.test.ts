@@ -1006,9 +1006,9 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
     expect(unreachableRes.maddieHint.toLowerCase()).not.toContain("milo");
   });
 
-  it("connects all 44 playable areas to and from plaza when story flags and transit unlock", () => {
+  it("connects all 49 playable areas to and from plaza when story flags and transit unlock", () => {
     const playableAreas = Object.keys(world.areas).filter((id) => id !== "harness");
-    expect(playableAreas).toHaveLength(44);
+    expect(playableAreas).toHaveLength(49);
 
     const fullyUnlocked = makeState({
       area: "plaza",
@@ -1040,6 +1040,10 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         root_labyrinth_solved: true,
         canopy_lock_solved: true,
         starlight_nexus_cleared: true,
+        cavern_bridge_lit: true,
+        cavern_mirrors_solved: true,
+        cavern_resonance_solved: true,
+        cavern_deep_cleared: true,
       },
       critters: { "lodge-keeper": "calm" },
     });

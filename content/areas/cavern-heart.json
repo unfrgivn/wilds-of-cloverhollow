@@ -1,0 +1,246 @@
+{
+  "id": "cavern-heart",
+  "name": "Geode Heart Chamber",
+  "land": "pass",
+  "width": 1400,
+  "height": 950,
+  "ground": "cavern-heart",
+  "ambient": [
+    {
+      "id": "heart-light-crown",
+      "animation": "fairy_light",
+      "path": [
+        [
+          560,
+          430
+        ],
+        [
+          930,
+          420
+        ],
+        [
+          950,
+          650
+        ],
+        [
+          540,
+          660
+        ]
+      ],
+      "loopTicks": 420,
+      "phase": 60,
+      "frameTicks": 15,
+      "size": 32
+    },
+    {
+      "id": "heart-light-warp",
+      "animation": "fairy_light",
+      "path": [
+        [
+          1010,
+          360
+        ],
+        [
+          1140,
+          360
+        ],
+        [
+          1140,
+          470
+        ],
+        [
+          1010,
+          470
+        ]
+      ],
+      "loopTicks": 320,
+      "phase": 180,
+      "frameTicks": 14,
+      "size": 28
+    }
+  ],
+  "glows": [
+    {
+      "id": "heart-fork-shimmer",
+      "frame": "bluebell_4",
+      "point": {
+        "x": 640,
+        "y": 405
+      }
+    }
+  ],
+  "walkable": [
+    [
+      585,
+      365
+    ],
+    [
+      785,
+      345
+    ],
+    [
+      960,
+      360
+    ],
+    [
+      1045,
+      325
+    ],
+    [
+      1150,
+      325
+    ],
+    [
+      1175,
+      420
+    ],
+    [
+      1170,
+      520
+    ],
+    [
+      1220,
+      600
+    ],
+    [
+      1215,
+      730
+    ],
+    [
+      1120,
+      815
+    ],
+    [
+      1095,
+      925
+    ],
+    [
+      545,
+      925
+    ],
+    [
+      505,
+      815
+    ],
+    [
+      315,
+      790
+    ],
+    [
+      305,
+      620
+    ],
+    [
+      335,
+      515
+    ],
+    [
+      430,
+      480
+    ],
+    [
+      540,
+      445
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "cavern-resonance",
+      "polygon": [
+        [
+          690,
+          865
+        ],
+        [
+          850,
+          865
+        ],
+        [
+          850,
+          915
+        ],
+        [
+          690,
+          915
+        ]
+      ],
+      "target": {
+        "area": "cavern-resonance",
+        "spawn": "heart"
+      }
+    },
+    {
+      "id": "cavern-warp",
+      "polygon": [
+        [
+          1055,
+          330
+        ],
+        [
+          1145,
+          330
+        ],
+        [
+          1145,
+          375
+        ],
+        [
+          1055,
+          375
+        ]
+      ],
+      "target": {
+        "area": "cavern",
+        "spawn": "entrance"
+      },
+      "requires": {
+        "variable": "cavern_deep_cleared",
+        "knot": "cavern_warp_locked"
+      }
+    }
+  ],
+  "spawns": {
+    "entrance": {
+      "x": 770,
+      "y": 800,
+      "facing": "up"
+    },
+    "warp": {
+      "x": 1065,
+      "y": 445,
+      "facing": "down"
+    }
+  },
+  "interactables": [
+    {
+      "id": "prism-tuning-fork",
+      "point": {
+        "x": 640,
+        "y": 405
+      },
+      "knot": "cavern_tuning_fork",
+      "prompt": "Look"
+    },
+    {
+      "id": "geode-heart-crystal",
+      "point": {
+        "x": 430,
+        "y": 630
+      },
+      "knot": "cavern_heart_lore",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [
+    {
+      "id": "quartz-guardian",
+      "point": {
+        "x": 750,
+        "y": 560
+      },
+      "visibleWhile": "cavern_resonance_solved"
+    }
+  ],
+  "npcs": []
+}

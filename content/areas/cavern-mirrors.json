@@ -1,0 +1,443 @@
+{
+  "id": "cavern-mirrors",
+  "name": "Hall of UV Prisms",
+  "land": "pass",
+  "width": 1650,
+  "height": 1100,
+  "ground": "cavern-mirrors",
+  "ambient": [
+    {
+      "id": "mirrors-light-nw",
+      "animation": "fairy_light",
+      "path": [
+        [
+          440,
+          470
+        ],
+        [
+          620,
+          450
+        ],
+        [
+          640,
+          590
+        ],
+        [
+          450,
+          610
+        ]
+      ],
+      "loopTicks": 380,
+      "phase": 0,
+      "frameTicks": 16,
+      "size": 28
+    },
+    {
+      "id": "mirrors-light-ne",
+      "animation": "fairy_light",
+      "path": [
+        [
+          1010,
+          450
+        ],
+        [
+          1200,
+          470
+        ],
+        [
+          1190,
+          610
+        ],
+        [
+          1000,
+          590
+        ]
+      ],
+      "loopTicks": 400,
+      "phase": 120,
+      "frameTicks": 15,
+      "size": 28
+    },
+    {
+      "id": "mirrors-light-center",
+      "animation": "fairy_light",
+      "path": [
+        [
+          740,
+          520
+        ],
+        [
+          910,
+          520
+        ],
+        [
+          910,
+          740
+        ],
+        [
+          740,
+          740
+        ]
+      ],
+      "loopTicks": 440,
+      "phase": 210,
+      "frameTicks": 17,
+      "size": 30
+    }
+  ],
+  "glows": [
+    {
+      "id": "cavern-mirrors-glow",
+      "frame": "ink_note",
+      "point": {
+        "x": 825,
+        "y": 510
+      },
+      "knot": "cavern_mirrors_glow",
+      "prompt": "Look"
+    },
+    {
+      "id": "mirrors-mote-west",
+      "frame": "bluebell_1",
+      "point": {
+        "x": 510,
+        "y": 650
+      }
+    },
+    {
+      "id": "mirrors-mote-east",
+      "frame": "bluebell_2",
+      "point": {
+        "x": 1140,
+        "y": 650
+      }
+    }
+  ],
+  "walkable": [
+    [
+      355,
+      365
+    ],
+    [
+      465,
+      365
+    ],
+    [
+      520,
+      425
+    ],
+    [
+      680,
+      435
+    ],
+    [
+      970,
+      435
+    ],
+    [
+      1130,
+      425
+    ],
+    [
+      1185,
+      365
+    ],
+    [
+      1295,
+      365
+    ],
+    [
+      1315,
+      470
+    ],
+    [
+      1270,
+      560
+    ],
+    [
+      1270,
+      680
+    ],
+    [
+      1330,
+      770
+    ],
+    [
+      1290,
+      860
+    ],
+    [
+      1140,
+      895
+    ],
+    [
+      980,
+      860
+    ],
+    [
+      670,
+      860
+    ],
+    [
+      510,
+      895
+    ],
+    [
+      360,
+      860
+    ],
+    [
+      320,
+      770
+    ],
+    [
+      380,
+      680
+    ],
+    [
+      380,
+      560
+    ],
+    [
+      335,
+      470
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "cavern",
+      "polygon": [
+        [
+          365,
+          370
+        ],
+        [
+          455,
+          370
+        ],
+        [
+          455,
+          415
+        ],
+        [
+          365,
+          415
+        ]
+      ],
+      "target": {
+        "area": "cavern",
+        "spawn": "deep-cavern"
+      }
+    },
+    {
+      "id": "cavern-resonance",
+      "polygon": [
+        [
+          1195,
+          370
+        ],
+        [
+          1285,
+          370
+        ],
+        [
+          1285,
+          415
+        ],
+        [
+          1195,
+          415
+        ]
+      ],
+      "target": {
+        "area": "cavern-resonance",
+        "spawn": "mirrors"
+      },
+      "requires": {
+        "variable": "cavern_mirrors_solved",
+        "knot": "cavern_mirrors_gate"
+      }
+    }
+  ],
+  "spawns": {
+    "cavern": {
+      "x": 435,
+      "y": 475,
+      "facing": "down"
+    },
+    "resonance": {
+      "x": 1215,
+      "y": 475,
+      "facing": "down"
+    }
+  },
+  "interactables": [
+    {
+      "id": "cavern-mirrors-tablet",
+      "point": {
+        "x": 825,
+        "y": 455
+      },
+      "knot": "cavern_mirrors_tablet",
+      "prompt": "Look"
+    }
+  ],
+  "critters": [],
+  "recurring": {
+    "dens": [
+      {
+        "point": {
+          "x": 485,
+          "y": 815
+        },
+        "radius": 55,
+        "kinds": [
+          "echo-fox"
+        ],
+        "chance": 1
+      },
+      {
+        "point": {
+          "x": 1165,
+          "y": 815
+        },
+        "radius": 55,
+        "kinds": [
+          "quartz-badger"
+        ],
+        "chance": 1
+      }
+    ]
+  },
+  "npcs": [],
+  "puzzles": {
+    "emitters": [
+      {
+        "id": "mirrors-emitter-west",
+        "x": 760,
+        "y": 560,
+        "direction": "left",
+        "requiresLantern": true,
+        "lanternRange": 260
+      },
+      {
+        "id": "mirrors-emitter-east",
+        "x": 890,
+        "y": 560,
+        "direction": "right",
+        "requiresLantern": true,
+        "lanternRange": 260
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "mirrors-west-1",
+        "x": 560,
+        "y": 560,
+        "orientation": "ne"
+      },
+      {
+        "id": "mirrors-west-2",
+        "x": 560,
+        "y": 720,
+        "orientation": "sw"
+      },
+      {
+        "id": "mirrors-east-1",
+        "x": 1090,
+        "y": 560,
+        "orientation": "nw"
+      },
+      {
+        "id": "mirrors-east-2",
+        "x": 1090,
+        "y": 720,
+        "orientation": "ne"
+      }
+    ],
+    "pushables": [
+      {
+        "id": "mirrors-block-west",
+        "kind": "rock",
+        "x": 660,
+        "y": 560,
+        "radius": 18,
+        "lassoable": true
+      },
+      {
+        "id": "mirrors-block-east",
+        "kind": "rock",
+        "x": 990,
+        "y": 560,
+        "radius": 18,
+        "lassoable": true
+      }
+    ],
+    "receivers": [
+      {
+        "id": "mirrors-recv-west",
+        "x": 720,
+        "y": 720,
+        "radius": 28
+      },
+      {
+        "id": "mirrors-recv-east",
+        "x": 930,
+        "y": 720,
+        "radius": 28
+      }
+    ],
+    "steppingStones": [
+      {
+        "id": "mirrors-uv-steps",
+        "gapPolygon": [
+          [
+            750,
+            450
+          ],
+          [
+            900,
+            450
+          ],
+          [
+            900,
+            495
+          ],
+          [
+            750,
+            495
+          ]
+        ],
+        "stones": [
+          {
+            "x": 775,
+            "y": 472
+          },
+          {
+            "x": 825,
+            "y": 472
+          },
+          {
+            "x": 875,
+            "y": 472
+          }
+        ],
+        "lanternRange": 220,
+        "permanentOnPuzzle": "cavern-mirrors-prisms"
+      }
+    ],
+    "goals": [
+      {
+        "id": "cavern-mirrors-prisms",
+        "requireReceivers": [
+          "mirrors-recv-west",
+          "mirrors-recv-east"
+        ],
+        "inkVariable": "cavern_mirrors_solved",
+        "rewardCoins": 20,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

@@ -102,10 +102,12 @@ export function landAtlasSummaries(
   const seenBossIds = new Map<string, Set<string>>();
   for (const area of Object.values(world.areas)) {
     if (area.land === undefined) continue;
-    if (area.id === "arcade" && !(isSet("club_open") || state.area === "arcade")) continue;
-    if (area.id === "school-basement" && !(isSet("pe_time") || state.area === "school-basement"))
-      continue;
-    if (area.id === "mill-loft" && !(isSet("art_open") || state.area === "mill-loft")) continue;
+    const areaGate = area.id === "arcade" ? "club_open"
+      : area.id === "school-basement" ? "pe_time"
+        : area.id === "mill-loft" ? "art_open"
+          : area.id === "cavern-heart" ? "cavern_resonance_solved"
+            : area.id === "hot-springs" ? "lodge_open" : null;
+    if (areaGate !== null && !(isSet(areaGate) || state.area === area.id)) continue;
     for (const piece of area.critters) {
       const critter = world.critters[piece.id];
       if (critter === undefined) continue;

@@ -1,0 +1,27 @@
+{
+  "precedence": "first",
+  "default": "grass",
+  "regions": [
+    {
+      "surface": "sand",
+      "polygon": [
+        [
+          1300,
+          450
+        ],
+        [
+          1600,
+          450
+        ],
+        [
+          1600,
+          595
+        ],
+        [
+          1300,
+          595
+        ]
+      ]
+    }
+  ]
+}

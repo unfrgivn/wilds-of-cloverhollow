@@ -334,6 +334,35 @@
         "area": "hills",
         "spawn": "woods"
       }
+    },
+    {
+      "id": "ancient-hollow",
+      "polygon": [
+        [
+          260,
+          425
+        ],
+        [
+          335,
+          425
+        ],
+        [
+          335,
+          465
+        ],
+        [
+          260,
+          465
+        ]
+      ],
+      "target": {
+        "area": "ancient-hollow",
+        "spawn": "woods"
+      },
+      "requires": {
+        "variable": "clubhouse_claimed",
+        "knot": "ancient_hollow_locked"
+      }
     }
   ],
   "interactables": [
@@ -447,6 +476,11 @@
       "x": 950,
       "y": 950,
       "facing": "up"
+    },
+    "ancient-hollow": {
+      "x": 350,
+      "y": 520,
+      "facing": "down"
     }
   },
   "npcs": [

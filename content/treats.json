@@ -19,7 +19,9 @@
         "crystal-mole",
         "moon-owl",
         "custodian",
-        "mill-keeper"
+        "mill-keeper",
+        "quartz-guardian",
+        "echo-fox"
       ],
       "description": "Crisp red orchard slices from Cloverhollow Market.",
       "useLine": "Fae shares crisp Orchard Apple slices. Fresh and crunchy!",
@@ -93,7 +95,9 @@
         "crystal-mole",
         "moon-owl",
         "dream-stag",
-        "custodian"
+        "custodian",
+        "ski-captain",
+        "quartz-badger"
       ],
       "description": "Warm fudge and marshmallow swirl from the Ice Cream Shop.",
       "useLine": "Fae shares a Cozy Cocoa Sundae. Warm, sweet, and soothing!",
@@ -138,7 +142,11 @@
         "squirrel",
         "lamb",
         "hedgehog",
-        "mill-keeper"
+        "mill-keeper",
+        "quartz-guardian",
+        "ski-captain",
+        "echo-fox",
+        "quartz-badger"
       ],
       "description": "Golden maple crunch from Pinecone Pass.",
       "useLine": "Fae shares warm Maple Pine Brittle. Sweet and snappy!",

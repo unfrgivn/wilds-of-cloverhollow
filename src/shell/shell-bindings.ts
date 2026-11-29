@@ -1,6 +1,7 @@
 import { Rectangle, type Application } from "pixi.js";
 import {
-  purchaseBadge, toggleBadge, type JukeboxTrack, type Point, type State, type TextSpeed, type World,
+  purchaseBadge, toggleBadge, type BattleView, type JukeboxTrack, type Point, type State,
+  type TextSpeed, type World,
 } from "../core";
 import {
   stepPhotoWeatherMode,
@@ -23,7 +24,11 @@ import {
   composePostcardFrame, createPostcardAlbumCopy, deliverPostcard, postcardToastMessage,
   type PostcardCapture,
 } from "../ui/postcard";
+import type { ClubhouseHubController } from "../ui/workbench";
+import { keepsBattleArrows } from "./assets";
+import { formatDocumentTitle } from "./document-title";
 import { deliverAreaPostcard, stepJukeboxTrack } from "./feedback";
+import type { OverlayGateContext } from "./input-shortcuts";
 import { bindWebGlRecovery } from "./lifecycle";
 
 export type ShellToggleFactory = (
@@ -470,4 +475,45 @@ export function createDocumentTitleSync(initial: string): (next: string) => void
     last = next;
     document.title = next;
   };
+}
+
+export type OverlayDomFlagsInput = {
+  world: World; state: State; gate: OverlayGateContext; battle: BattleView | null;
+  arcadeOpen: boolean; photoActive: boolean; fluteWheelVisible: boolean; pointerActive: boolean;
+  bookmarksOpen: boolean; discoveryTitle: string | null; clubhouseHub: ClubhouseHubController;
+  saveToast: { hide: () => void }; touch: TouchInput; rideExitButton: HTMLButtonElement | null;
+  syncDocumentTitle: (next: string) => void;
+};
+
+/** Syncs root overlay data flags, window title, toast suppression, check kind, and arrows. */
+export function syncOverlayDomFlags(input: OverlayDomFlagsInput): void {
+  const { world, state, gate, battle, arcadeOpen, photoActive, clubhouseHub } = input;
+  const activeBattle = battle !== null; const creditsOpen = state.finale === "credits";
+  const defeatOpen = state.battle?.phase === "rest"; const shrineOpen = gate.shrineOpen === true;
+  syncOpenFlag("arcade", arcadeOpen); syncOpenFlag("qaConsole", gate.qaConsoleOpen);
+  if (state.arcade !== null) document.documentElement.dataset.arcadeGame = state.arcade.game;
+  else delete document.documentElement.dataset.arcadeGame;
+  input.syncDocumentTitle(formatDocumentTitle(world, state, {
+    titleOpen: gate.titleMode !== null, bookmarksOpen: input.bookmarksOpen,
+    creditsOpen, defeatOpen, discoveryTitle: input.discoveryTitle,
+    photoMode: photoActive, encoreShrineOpen: shrineOpen,
+    decorOpen: clubhouseHub.decorPicker.isOpen(),
+    workbenchTab: clubhouseHub.workbench.isOpen() ? clubhouseHub.workbench.activeTab() : null,
+  }));
+  if (photoActive || gate.titleMode !== null || activeBattle || state.journalOpen ||
+    creditsOpen || state.cutscene !== undefined || shrineOpen || clubhouseHub.isAnyOpen() ||
+    gate.discoveryOpen) input.saveToast.hide();
+  syncOpenFlag("title", gate.titleMode !== null); syncOpenFlag("credits", creditsOpen);
+  syncOpenFlag("battle", activeBattle); syncOpenFlag("defeat", defeatOpen);
+  syncOpenFlag("cutscene", state.cutscene !== undefined); syncOpenFlag("shrine", shrineOpen);
+  syncOpenFlag("talk", battle?.talk !== null && battle?.talk !== undefined);
+  syncOpenFlag("decor", clubhouseHub.decorPicker.isOpen());
+  syncOpenFlag("fluteWheel", input.fluteWheelVisible); syncOpenFlag("journal", state.journalOpen);
+  syncPlaygroundTouchFlags(state.playground?.active?.kind, input.rideExitButton);
+  const checkKind = state.battle?.phase === "check" ? state.battle.check?.kind : undefined;
+  if (checkKind !== undefined) document.documentElement.dataset.check = checkKind;
+  else delete document.documentElement.dataset.check;
+  if (!keepsBattleArrows(checkKind) && state.arcade?.game !== "mole" &&
+    state.arcade?.game !== "comet" && state.arcade?.game !== "taco" && !input.pointerActive)
+    input.touch.releaseArrows();
 }

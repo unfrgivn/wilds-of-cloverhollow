@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 331)
+Last updated: 2026-11-28 (Milestone 332)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -241,13 +241,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/core/npc-events.ts` `< 450` lines), and `src/core/battle.ts` (`<= 600`
   lines), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
   mounting persistent UI overlay singletons, touch tool buttons, and
-  battle/dialogue chrome rendering so `src/main.ts` stays `<= 695` lines, every
-  non-`types.ts` `.ts` file across all of `src/` stays `<= 700` lines, and every
-  single non-`types.ts` / non-`main.ts` `.ts` file across all of `src/` —
-  including 100% of `src/core/` — enforces a global `<= 600`-line architecture
-  ceiling in Milestone 330 / Track E19BQ), all re-exported through
+  battle/dialogue chrome rendering), modular zero-cycle `src/shell/tick-effects.ts`
+  (`< 160` lines, extracted in Milestone 332 / Track E19BR for shell tick gating,
+  credits return, level-up queue, arcade record/streak tracking, and post-step
+  side effects) paired with `syncOverlayDomFlags` in `src/shell/shell-bindings.ts`
+  so `src/main.ts` stays `<= 590` lines and 100% of non-`types.ts` `.ts` files
+  across all of `src/` (including `src/main.ts` and 100% of `src/core/`) enforce
+  a global `<= 600`-line architecture ceiling (tightened from Milestone 330 /
+  Track E19BQ's non-`main.ts` gate), all re-exported through
   `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186, 247,
-  321 & 329).
+  321, 329 & 331).
 - **Deterministic Cutscene & Stage Choreography Engine** (`src/core/cutscene.ts`,
   `src/content/cutscene-parsers.ts`, `content/cutscenes/*.json`,
   `src/render/cutscene-render.ts` with Pixi-free pure cutscene geometry/burst/emote
@@ -335,7 +338,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `.journal-atlas-badge`, `.journal-map-star`, `.journal-map-stop`,
   `.journal-unknown`, `.save-bookmark-portrait`, `.skee-balls`,
   `.sticker-advance`, `.arcade-plush`, and `.flute-wheel-clue`, enforced across
-  all `src/ui/*.ts` with zero visual changes). Milestone 213 (Track
+  all `src/ui/*.ts` with zero visual changes). Milestone 332 (Track E19BR) closes
+  100% W3C ARIA 1.2 valid-attribute compliance across every `.ts`/`.css` file in
+  `src/` and `index.html`, replacing the last non-standard ARIA attribute
+  (`aria-valuestep`) on Journal Options audio sliders (`src/ui/journal-options.ts`,
+  `makeSliderButton`) with valid W3C ARIA 1.2 `aria-orientation="horizontal"`
+  (zero visual changes). Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
   `:root[data-cutscene="open"]` (showing the dedicated top-right `.touch-cutscene-skip`

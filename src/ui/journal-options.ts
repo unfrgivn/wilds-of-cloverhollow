@@ -227,7 +227,7 @@ export function makeSliderButton(className: string, ariaLabel: string): {
   button.setAttribute("aria-label", ariaLabel);
   button.setAttribute("aria-valuemin", "25");
   button.setAttribute("aria-valuemax", "100");
-  button.setAttribute("aria-valuestep", "25");
+  button.setAttribute("aria-orientation", "horizontal");
   const value = element("span", "journal-volume-value");
   button.append(value);
   return { button, value };

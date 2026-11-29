@@ -24,6 +24,7 @@ import { createJournalRibbonsShowcase } from "./journal-ribbons";
 import { createJournalSkillBook } from "./journal-skill-book";
 import { createJournalTreasuresCard, isTreasuresDismissKey } from "./journal-treasures-card";
 import { createJournalWeatherAlmanac } from "./journal-weather";
+import { createJournalWorldAtlas } from "./journal-world-atlas";
 import type { JukeboxTrack } from "../core/music";
 import { evaluateMeritRibbonsFromJournal } from "../core/ribbons";
 import type { CozyWeatherMode } from "../core/weather";
@@ -110,19 +111,19 @@ export function createJournalFieldOverlays(options?: {
   const fieldNext = makeOverlayButton("journal-field-nav journal-field-next", "Next entry", "›");
   fieldPager.append(fieldPrev, fieldCounter, fieldNext);
   fieldLeft.append(fieldSpecimen, fieldOldFriend, fieldPager);
-  const fieldBody = element("div", "journal-field-body");
-  const fieldName = element("h3", "journal-field-name");
-  const fieldSub = element("div", "journal-field-sub");
-  const fieldMeta = element("div", "journal-field-meta");
+  const fieldBody = element("div", "journal-field-body"),
+    fieldName = element("h3", "journal-field-name"),
+    fieldSub = element("div", "journal-field-sub"),
+    fieldMeta = element("div", "journal-field-meta");
   const fieldLands = element("span", "journal-field-val journal-field-lands");
   const fieldCalms = element("span", "journal-field-val journal-field-calms");
-  const fieldFeelings = element("div", "journal-field-feelings");
-  const fieldLoves = element("div", "journal-field-loves");
-  const fieldBlurb = element("p", "journal-field-blurb");
-  const fieldFoundRow = makeFieldRow("Found in", fieldLands);
-  const fieldDetailRow = makeFieldRow("Calmed", fieldCalms);
-  const fieldFeelingsRow = makeFieldRow("Feelings", fieldFeelings, true);
-  const fieldLovesRow = makeFieldRow("Loves", fieldLoves, true);
+  const fieldFeelings = element("div", "journal-field-feelings"),
+    fieldLoves = element("div", "journal-field-loves"),
+    fieldBlurb = element("p", "journal-field-blurb");
+  const fieldFoundRow = makeFieldRow("Found in", fieldLands),
+    fieldDetailRow = makeFieldRow("Calmed", fieldCalms),
+    fieldFeelingsRow = makeFieldRow("Feelings", fieldFeelings, true),
+    fieldLovesRow = makeFieldRow("Loves", fieldLoves, true);
   fieldMeta.append(fieldFoundRow.row, fieldDetailRow.row, fieldFeelingsRow.row, fieldLovesRow.row);
   const blessingPlaque = createBlessingPlaque();
   fieldBody.append(fieldName, fieldSub, fieldMeta, fieldBlurb, blessingPlaque.root);
@@ -154,12 +155,12 @@ export function createJournalFieldOverlays(options?: {
     fieldPager.hidden = true; blessingPlaque.hide(); fieldBackdrop.hidden = true;
   };
   const PEER_KEYS = [
-    "chronicle", "skills", "arcade", "cast", "jukebox", "encore",
-    "hearts", "weather", "ribbons", "postcards", "pins",
+    "chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
+    "encore", "hearts", "weather", "ribbons", "postcards", "pins",
   ] as const;
   type TreasuresPeer = (typeof PEER_KEYS)[number];
   const returnToTreasures: Record<TreasuresPeer, boolean> = {
-    chronicle: false, skills: false, arcade: false, cast: false, weather: false,
+    chronicle: false, skills: false, arcade: false, cast: false, atlas: false, weather: false,
     ribbons: false, hearts: false, encore: false, jukebox: false, postcards: false, pins: false,
   };
   const treasures = createJournalTreasuresCard({ onVisibilityChange: () => syncVisibility(),
@@ -206,16 +207,18 @@ export function createJournalFieldOverlays(options?: {
   const arcade = createJournalArcadeLedger({ ...peerHooks("arcade"), onStep: options?.onStep });
   const cast = createJournalCastYearbook({ ...peerHooks("cast"),
     onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter });
+  const worldAtlas = createJournalWorldAtlas({ ...peerHooks("atlas"),
+    onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter });
   const peerModals = {
-    chronicle, skills: skillBook, arcade, cast, weather: weatherAlmanac,
+    chronicle, skills: skillBook, arcade, cast, atlas: worldAtlas, weather: weatherAlmanac,
     ribbons: ribbonsShowcase, hearts: heartsAlbum, encore: encoreCase,
     jukebox: jukeboxAlbum, postcards: postcardsAlbum, pins: badgesShowcase,
   };
   treasures.shelf.append(
     chronicle.treasuresBtn, skillBook.treasuresBtn, cast.treasuresBtn,
     heartsAlbum.treasuresBtn, badgesShowcase.treasuresBtn, ribbonsShowcase.treasuresBtn,
-    encoreCase.treasuresBtn, arcade.treasuresBtn, jukeboxAlbum.treasuresBtn,
-    postcardsAlbum.treasuresBtn, weatherAlmanac.treasuresBtn,
+    encoreCase.treasuresBtn, arcade.treasuresBtn, worldAtlas.treasuresBtn,
+    jukeboxAlbum.treasuresBtn, postcardsAlbum.treasuresBtn, weatherAlmanac.treasuresBtn,
   );
   const gemsLedger = createJournalGemsLedger({ onBeforeOpen: () => clearPeers("gems"),
     onVisibilityChange: () => syncVisibility() });
@@ -224,7 +227,7 @@ export function createJournalFieldOverlays(options?: {
     handleKeydown: (event: KeyboardEvent) => boolean; stepTab?: (delta: -1 | 1) => boolean;
   };
   const childModals: readonly ChildModal[] = [
-    chronicle, skillBook, arcade, cast, badgesShowcase, postcardsAlbum, jukeboxAlbum,
+    chronicle, skillBook, arcade, cast, worldAtlas, badgesShowcase, postcardsAlbum, jukeboxAlbum,
     encoreCase, heartsAlbum, weatherAlmanac, ribbonsShowcase, gemsLedger,
   ];
   const hasOpen = (): boolean =>
@@ -258,11 +261,10 @@ export function createJournalFieldOverlays(options?: {
     setAttribute(fieldCard, "aria-label", data.ariaLabel);
     setAttribute(fieldCard, "data-field-kind", data.kind);
     fieldSpecimen.classList.toggle("is-rare", data.rare);
-    fieldPortrait.hidden = data.portraitHidden;
+    fieldPortrait.hidden = data.portraitHidden; fieldCharm.hidden = data.charmId === null;
     if (data.portraitImage !== null) applyAtlasCrop(fieldPortrait, data.portraitImage);
     if (data.portraitAriaLabel !== null)
       setAttribute(fieldPortrait, "aria-label", data.portraitAriaLabel);
-    fieldCharm.hidden = data.charmId === null;
     if (data.charmId !== null) {
       fieldCharm.replaceChildren(keepsakeIcon(data.charmId));
       setAttribute(fieldCharm, "aria-label", data.name);
@@ -273,18 +275,15 @@ export function createJournalFieldOverlays(options?: {
     setText(fieldDetailRow.key, data.detailKey); setText(fieldCalms, data.detailValue);
     fieldFeelingsRow.row.hidden = data.feelings === null;
     fieldLovesRow.row.hidden = data.favouriteTreats === null;
-    if (data.feelings !== null)
-      fieldFeelings.replaceChildren(...data.feelings.map((feeling) => {
-        const pill = element("span", "journal-field-feeling");
-        pill.append(icon(feelingMarkup[feeling.id], "journal-field-feeling-icon"), feeling.label);
-        return pill;
-      }));
-    if (data.favouriteTreats !== null)
-      fieldLoves.replaceChildren(...data.favouriteTreats.map((treat) => {
-        const pill = element("span", "journal-field-love-pill");
-        pill.append(icon(heartMarkup, "journal-field-heart"), treat);
-        return pill;
-      }));
+    if (data.feelings !== null) fieldFeelings.replaceChildren(...data.feelings.map((f) => {
+      const pill = element("span", "journal-field-feeling");
+      pill.append(icon(feelingMarkup[f.id], "journal-field-feeling-icon"), f.label); return pill;
+    }));
+    const loves = data.favouriteTreats;
+    if (loves !== null) fieldLoves.replaceChildren(...loves.map((t) => {
+      const pill = element("span", "journal-field-love-pill");
+      pill.append(icon(heartMarkup, "journal-field-heart"), t); return pill;
+    }));
     setText(fieldBlurb, data.blurb);
     if (data.blessingId !== null) blessingPlaque.update(data.blessingId);
     else blessingPlaque.hide();
@@ -358,6 +357,7 @@ export function createJournalFieldOverlays(options?: {
     ["skills", (b: HTMLButtonElement) => skillBook.open(latestView?.skillBook, b)],
     ["arcade", (b: HTMLButtonElement) => arcade.open(latestView, b)],
     ["cast", (b: HTMLButtonElement) => cast.open(latestView?.castDirectory, b)],
+    ["atlas", (b: HTMLButtonElement) => worldAtlas.open(latestView?.worldAtlas, b)],
   ] as const) {
     const peer = peerModals[key];
     peer.treasuresBtn.addEventListener("click", () => {
@@ -406,7 +406,7 @@ export function createJournalFieldOverlays(options?: {
       syncRibbons(view, ribbonsAnchor); heartsAlbum.sync(view.heartToHearts);
       encoreCase.sync(view.encoreSummary); jukeboxAlbum.sync(view); postcardsAlbum.sync();
       chronicle.sync(view.chronicle); skillBook.sync(view.skillBook); arcade.sync(view);
-      cast.sync(view.castDirectory);
+      cast.sync(view.castDirectory); worldAtlas.sync(view.worldAtlas);
       syncPins(view, ribbonsShowcase.banner.isConnected ? ribbonsShowcase.banner : ribbonsAnchor);
       syncTreasures(view);
     },

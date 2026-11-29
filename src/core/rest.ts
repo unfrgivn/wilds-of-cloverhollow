@@ -104,6 +104,11 @@ export function findPettableCompanion(world: World, state: State): PettableCompa
   return { id: match.id, x: match.x, y: match.y, height: match.height };
 }
 
+/** Lists all cozy bench, chair, or beanbag rest spots located in `areaId`. */
+export function restSpotsForArea(areaId: string): readonly RestSpot[] {
+  return REST_SPOTS.filter((spot) => spot.area === areaId);
+}
+
 /**
  * Finds the nearest cozy bench, chair, or beanbag rest spot within range in
  * `state.area`. Yields to real interactables, active overlays, any pettable

@@ -45,6 +45,7 @@ import {
   type StoryChronicleSummary,
 } from "../core/story-chronicle";
 import { evaluatePartySkillBook, type PartySkillBookSummary } from "../core/skills";
+import { evaluateWorldAtlas, type WorldAtlasSummary } from "../core/world-atlas";
 import type { AudioLevel } from "../platform/audio-settings";
 import type { MinigameRecords } from "../platform/minigame-records";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
@@ -203,6 +204,7 @@ export function buildJournalView(
   params: JournalViewParams,
 ): JournalView & {
   castDirectory?: CastDirectorySummary;
+  worldAtlas?: WorldAtlasSummary;
   chronicle?: StoryChronicleSummary;
   skillBook?: PartySkillBookSummary;
   heartToHearts?: HeartToHeartSummary;
@@ -333,6 +335,7 @@ export function buildJournalView(
     reducedMotion: params.reducedMotion,
     treasures: open ? treasuresSummary(world, state) : undefined,
     castDirectory: open ? evaluateCastDirectory(world, state) : undefined,
+    worldAtlas: open ? evaluateWorldAtlas(world, state) : undefined,
     chronicle,
     skillBook: open ? evaluatePartySkillBook(world, state) : undefined,
     heartToHearts: open ? heartToHeartSummary(world, state) : undefined,

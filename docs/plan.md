@@ -14492,5 +14492,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-392.test.ts` and `tests/e2e/milestone-392.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`27` files / `135` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `162.38 kB`, `core-engine` `391.38 kB`, max app chunk `render-engine` `395.64 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `66` CSS files guarded), and 14/14 Chromium & WebKit e2e (`milestone-392`, `378`, `371`, `357`).
 
+## Milestone 393: Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal (`src/core/world-atlas.ts`, `src/ui/journal-world-atlas.{ts,css}`) & Symmetrical `6 + 6` (12-Album) Field Treasures Hub **Status:** ✅ Completed (2026-11-29)
+- Gives players a comprehensive, dynamically discovered **54-Area World
+  Explorer Atlas** across all 7 Lands featuring Jordan's smiling trail-guide
+  watercolor medallion, Land filter pills (`Digit1`–`Digit8`, `[`/`]`, Gamepad
+  `LB`/`RB`), live `"★ Here"` current-area highlight, `☕ Rest` / `🚌 Bus` /
+  `🧩 N/M` puzzle / `♪ Track` chips, fog-of-war masking on unrevealed lands,
+  and strict `spec.md` §1.2 Milo secrecy — while balancing Field Treasures'
+  Collections Hub Shelf into a symmetrical **`6 + 6` (`12 Albums & Guides`)**
+  2-row grid — zero `src/core/sim.ts`, `src/core/save.ts`, `src/main.ts`,
+  `src/render/`, `src/ui/journal.css`, `src/ui/journal-map*`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 78 sims,
+  and 99/99 `ui-gallery` green.
+- Pure 54-Area Evaluator (`src/core/world-atlas.ts` `189 < 215`,
+  `src/core/rest.ts` `141`, `src/core/music.ts` `298 < 300`,
+  `src/core/index.ts`, `src/shell/journal-view-model.ts` `410 < 420`):
+  - Exported `restSpotsForArea`, `trackForArea`, and `evaluateWorldAtlas(world,
+    state)` dynamically indexing all 54 non-harness areas across 7 lands with
+    `milo-house -> quiet-house / "Quiet House"` pre-reveal §1.2 secrecy.
+- Storybook World Explorer Atlas Modal (`src/ui/journal-world-atlas.ts`
+  `313 < 320`, `src/ui/journal-world-atlas.css` `254 < 270`,
+  `src/ui/journal-field-note.ts` `446 < 450`,
+  `src/ui/journal-field-note-data.ts` `416 < 420`):
+  - Routed into `ui-journal-modals` with zero circular imports, zero-`<text>`
+    compass SVG, single-row 8 Land filter pills (`>= 44 px` touch on `874×402`),
+    100% zero-sticky-hover, `#6b9e56` `:focus-visible`, ARIA 1.2, and dual
+    Reduced Motion parity.
+- Evidence: `tests/unit/milestone-393.test.ts`,
+  `tests/e2e/milestone-393.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `milestone-319`/`323`/`387` 12-album shelf assertions, and review captures
+  `art/review/m391-world-atlas-1280.jpg` and `m391-world-atlas-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**470/470 unit files / 2,967 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `162.34 kB`, max
+  non-vendor `395.64 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `67` CSS files guarded), 16/16
+  Chromium & WebKit Atlas/Treasures e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

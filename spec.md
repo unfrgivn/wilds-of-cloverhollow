@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 392 + Phase D Complete: 100% Shell & Journal OS-Modifier Safety + Battle Peek & Photo Mode Backspace Exit Parity + encore-checks/checks-v2-view Splits, Field Treasures Hub Digit1-9 Instant Shelf Album Launch & OS-Modifier [/] Safety + rich-text-parser/puzzles-goals Splits, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar, Party Level Pill & 1-3 Keycaps, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, W3C ARIA 1.2 Slider PageUp/PageDown + Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 12-of-12 Journal Modal Mastery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 393 + Phase D Complete: Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 100% Shell & Journal OS-Modifier Safety + Backspace Peek/Photo Exit Parity, Field Treasures Digit1-9 Instant Album Launch, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8903,7 +8903,7 @@ trunks keep its two exits.
   (`.journal-treasures-card`, `src/ui/journal-treasures-card.ts` &
   `src/ui/journal-treasures-shelf.css`) inside `.journal-book`. Its top header
   (`.journal-treasures-head`) stays uncluttered on a single row with `"FIELD
-  TREASURES"`, a live `.journal-treasures-hub-count` pill (`"11 Albums & Guides"` /
+  TREASURES"`, a live `.journal-treasures-hub-count` pill (`"12 Albums & Guides"` /
   `"N Albums & Guides"`, hidden when 0), and the isolated 44×44 `×` close button on
   the right; directly between `.journal-treasures-head` and the Collections Hub
   Shelf sits Fae's live **Valley Completion Passport Mastery Bar**
@@ -8925,12 +8925,37 @@ trunks keep its two exits.
   fit, and `-webkit-touch-callout: none` parity); directly below sits a dedicated
   warm cream-dotted **Collections Hub
   Shelf** (`<nav class="journal-treasures-shelf" role="toolbar" aria-label="Valley
-  collections and guides">`, Milestone 317) grouping all 11 showcase album & guide
-  launchers (`Quests`, `Skills`, `Cast`, `Hearts`, `Pins`, `Ribbons`, `Encore`,
-  `Games`, `OST`, `Photos`, `Sky Almanac`) in two balanced rows on desktop and
+  collections and guides">`, Milestone 317; symmetrical `6 + 6` 12-album shelf
+  in Milestone 391) grouping all 12 showcase album & guide launchers (`Quests`,
+  `Skills`, `Cast`, `Hearts`, `Pins`, `Ribbons`, `Encore`, `Games`, `Atlas`,
+  `OST`, `Photos`, `Sky Almanac`) in two balanced rows on desktop and
   touch-safe `>= 44 px` height under `:root[data-touch="on"]` with 100%
   `@media (hover: hover) and (pointer: fine)` zero-sticky-hover, `#6b9e56`
   `:focus-visible`, Reduced Motion, and `-webkit-touch-callout: none` parity.
+  - **Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal**
+    (Milestone 393): pure zero-DOM evaluator `evaluateWorldAtlas`
+    (`src/core/world-atlas.ts`, routed into `core-engine` and re-exported via
+    `src/core/index.ts`, backed by pure `restSpotsForArea` in `src/core/rest.ts`
+    and `trackForArea` in `src/core/music.ts`) dynamically discovering all 54
+    playable areas across all 7 Lands in canonical order with live `isCurrent`,
+    `hasRestSpot`, `hasBusStop` (`plaza`/`bay`/`pass`), `puzzlesSolved`/`puzzlesTotal`,
+    `biome`, and `trackTitle` metadata, fog-of-war masking on unrevealed lands
+    (`"???"`), and strict §1.2 Milo secrecy prior to `milo_revealed` (`"quiet-house"`
+    / `"Quiet House"`, zero `/milo/i` strings anywhere in serialized summary or
+    DOM); wired lazily in `src/shell/journal-view-model.ts` &
+    `src/ui/journal-field-note-data.ts` and rendered by
+    `createJournalWorldAtlas` (`src/ui/journal-world-atlas.{ts,css}`, routed into
+    `ui-journal-modals`, launched via `.journal-world-atlas-btn` `"🧭 Atlas · N/54"`
+    between `Games` and `OST`) with smiling Jordan's `34 px` (`26 px` phone)
+    watercolor curator medallion (`portraits.webp`), hand-inked zero-`<text>`
+    compass-rose SVG emblem, polite atomic count pill, `All · 54` + 7 Land filter
+    pills (`Digit1`–`Digit8`, `[`/`]`, Gamepad `LB`/`RB`), 2-column area cards
+    with biome left-accent stripes, golden `★ Here` current-area highlight,
+    `☕ Rest` / `🚌 Bus` / `🧩 N/M` / `♪ Track` chips, dashed fog-of-war cards,
+    `Escape`/`Backspace`/`X`/`B`/backdrop/`×` focus restoration to
+    `.journal-world-atlas-btn`, `>= 44 px` touch targets under `:root[data-touch="on"]`,
+    100% WCAG 1.1.1 / ARIA 1.2 / zero-sticky-hover / `#6b9e56` `:focus-visible` /
+    dual Reduced Motion / `-webkit-touch-callout: none` parity.
   `ArrowLeft`/`ArrowRight`/unmodified `[`/`]` (guarded with `!ctrlKey && !metaKey && !altKey` so
   OS/browser back/forward chords never hijack the shelf, Milestone 391 / Track E19DB)/`Home`/`End`
   and Steam Deck / Gamepad `LB`/`RB`

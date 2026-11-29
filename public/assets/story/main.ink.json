@@ -10112,6 +10112,11 @@
         "^speaker: Sign",
         "/#",
         "\n",
+        "^West gate: Milo's Sketch Loft. North meadow: Rosie's Flower Cottage. Northeast trail: Clover Hills. ",
+        "#",
+        "^speaker: Sign",
+        "/#",
+        "\n",
         "ev",
         "str",
         "^pup",
@@ -10136,7 +10141,7 @@
               "#",
               "^expr: surprised",
               {
-                "->": ".^.^.^.13"
+                "->": ".^.^.^.18"
               },
               null
             ]

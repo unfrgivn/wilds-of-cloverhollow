@@ -1,22 +1,12 @@
 import { Container, Graphics } from "pixi.js";
-import { distance, type Area, type NavField, type Point, type Polygon, type State } from "../core";
+import type { Area, NavField, Point, State, World } from "../core";
 import type { NavPathSnapshot } from "../shell/nav-steer";
+import { computeExitMarkersWorld } from "./exit-markers";
 
-const EXIT_CUE_RANGE = 210;
-const EXIT_CUE_MAX_ALPHA = 0.48;
+const EXIT_UNLOCKED_BASE_ALPHA = 0.78;
+const EXIT_LOCKED_BASE_ALPHA = 0.72;
 const TIGHT_MARGIN = 12;
 const FALSE_GAP_MIN_CLEARANCE = 8;
-
-function polygonCentroid(polygon: Polygon): Point | null {
-  if (polygon.length === 0) return null;
-  let sumX = 0;
-  let sumY = 0;
-  for (const [x, y] of polygon) {
-    sumX += x;
-    sumY += y;
-  }
-  return { x: sumX / polygon.length, y: sumY / polygon.length };
-}
 
 function drawHeatmap(graphics: Graphics, field: NavField): void {
   graphics.clear();
@@ -96,6 +86,7 @@ export class NavOverlayController {
   }
 
   render(
+    world: World,
     area: Area,
     state: State,
     field: NavField | null,
@@ -111,14 +102,16 @@ export class NavOverlayController {
       state.transition === null &&
       !state.journalOpen &&
       state.finale === null &&
+      state.cutscene === undefined &&
       !photoMode;
 
-    this.renderExitCues(area, state, overworldOpen, reducedMotion);
+    this.renderExitCues(world, area, state, overworldOpen, reducedMotion);
     this.renderGoalRing(area, state, navSnapshot, overworldOpen, reducedMotion);
     this.renderDebug(area, state, field, navSnapshot);
   }
 
   private renderExitCues(
+    world: World,
     area: Area,
     state: State,
     visible: boolean,
@@ -128,45 +121,79 @@ export class NavOverlayController {
     if (!visible || area.triggers.length === 0) return;
 
     const breath = reducedMotion ? 0 : Math.sin(state.tick * 0.08);
-    const pulse = reducedMotion ? 1 : 0.85 + 0.15 * breath;
+    const markers = computeExitMarkersWorld(area, world, state);
 
-    for (const trigger of area.triggers) {
-      const centroid = polygonCentroid(trigger.polygon);
-      if (centroid === null) continue;
-      const dist = distance(state.player, centroid);
-      if (dist >= EXIT_CUE_RANGE) continue;
-      const proximity = Math.max(0, Math.min(1, 1 - dist / EXIT_CUE_RANGE));
-      const alpha = EXIT_CUE_MAX_ALPHA * proximity * pulse;
-      if (alpha <= 0.005) continue;
+    for (const marker of markers) {
+      const { x: cx, y: cy } = marker.centroid;
+      if (marker.unlocked) {
+        const alpha = Math.min(1, EXIT_UNLOCKED_BASE_ALPHA + marker.proximity * 0.22);
+        const boost = marker.proximity * 2;
+        const padRadius = 18 + boost + breath * 1.1;
 
-      this.exitCueGraphics
-        .circle(centroid.x, centroid.y, 18 + breath * 2)
-        .stroke({ width: 4, color: 0xfff4d6, alpha: alpha * 0.55 });
-      this.exitCueGraphics
-        .circle(centroid.x, centroid.y, 14.5 + breath * 1.4)
-        .stroke({ width: 2, color: 0xf4d37e, alpha });
+        this.exitCueGraphics
+          .circle(cx, cy, padRadius)
+          .fill({ color: 0xfff4d6, alpha: alpha * (0.42 + marker.proximity * 0.14) });
+        this.exitCueGraphics
+          .circle(cx, cy, padRadius - 1.5)
+          .stroke({ width: 3.2, color: 0xf4d37e, alpha: alpha * 0.92 });
+        this.exitCueGraphics
+          .circle(cx, cy, padRadius + 1.2)
+          .stroke({ width: 1.8, color: 0x5a4332, alpha: alpha * 0.78 });
 
-      if (dist > 1) {
-        const ux = (centroid.x - state.player.x) / dist;
-        const uy = (centroid.y - state.player.y) / dist;
         const bob = reducedMotion ? 0 : breath * 2.5;
-        const tipX = centroid.x + ux * (4 + bob);
-        const tipY = centroid.y + uy * (4 + bob);
-        const leftX = tipX - ux * 7 - uy * 5.5;
-        const leftY = tipY - uy * 7 + ux * 5.5;
-        const rightX = tipX - ux * 7 + uy * 5.5;
-        const rightY = tipY - uy * 7 - ux * 5.5;
+        const tipX = cx + marker.dirX * (5.5 + bob + marker.proximity * 1.5);
+        const tipY = cy + marker.dirY * (5.5 + bob + marker.proximity * 1.5);
+        const leftX = tipX - marker.dirX * 8.5 - marker.dirY * 6.5;
+        const leftY = tipY - marker.dirY * 8.5 + marker.dirX * 6.5;
+        const rightX = tipX - marker.dirX * 8.5 + marker.dirY * 6.5;
+        const rightY = tipY - marker.dirY * 8.5 - marker.dirX * 6.5;
+
         this.exitCueGraphics
           .moveTo(leftX, leftY)
           .lineTo(tipX, tipY)
           .lineTo(rightX, rightY)
           .stroke({
-            width: 2.2,
-            color: 0xfff6dc,
-            alpha: Math.min(EXIT_CUE_MAX_ALPHA, alpha * 1.05),
+            width: 5.2,
+            color: 0x47321f,
+            alpha: alpha * 0.92,
             cap: "round",
             join: "round",
           });
+        this.exitCueGraphics
+          .moveTo(leftX, leftY)
+          .lineTo(tipX, tipY)
+          .lineTo(rightX, rightY)
+          .stroke({
+            width: 2.6,
+            color: 0xfff6dc,
+            alpha,
+            cap: "round",
+            join: "round",
+          });
+      } else {
+        const alpha = Math.min(0.92, EXIT_LOCKED_BASE_ALPHA + marker.proximity * 0.2);
+        this.exitCueGraphics
+          .circle(cx, cy, 16)
+          .fill({ color: 0xd9cde8, alpha: alpha * 0.5 });
+        this.exitCueGraphics
+          .circle(cx, cy, 14.5)
+          .stroke({ width: 2.2, color: 0xb8a6cf, alpha: alpha * 0.8 });
+        this.exitCueGraphics
+          .circle(cx, cy, 17.2)
+          .stroke({ width: 1.8, color: 0x6f5947, alpha: alpha * 0.82 });
+        // Closed lock shackle + body bar + keyhole dot.
+        this.exitCueGraphics
+          .moveTo(cx - 3.4, cy - 1.2)
+          .lineTo(cx - 3.4, cy - 4.2)
+          .quadraticCurveTo(cx, cy - 7.6, cx + 3.4, cy - 4.2)
+          .lineTo(cx + 3.4, cy - 1.2)
+          .stroke({ width: 1.8, color: 0x6f5947, alpha, cap: "round", join: "round" });
+        this.exitCueGraphics
+          .roundRect(cx - 5, cy - 1.4, 10, 7.6, 2)
+          .fill({ color: 0x6f5947, alpha: alpha * 0.92 });
+        this.exitCueGraphics
+          .circle(cx, cy + 2.4, 1.35)
+          .fill({ color: 0xfaf3e1, alpha });
       }
     }
   }

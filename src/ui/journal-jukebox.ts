@@ -3,7 +3,10 @@ import { element, setAttribute, setText } from "./dom";
 import { applyModalScrollKey } from "./journal-nav";
 import type { JukeboxMeta } from "./journal-options";
 import {
-  buildTrackCard, HEADER_MUSIC_BOX_MARKUP, makeButton, makeEqualizer, makeSvg, MUSIC_NOTE_MARKUP,
+  buildTrackCard, createAlbumTransportButtons, createCuratorMedallion, EMPTY_FAVORITES_COPY,
+  HEADER_MUSIC_BOX_MARKUP, isFocusable, makeButton, makeEqualizer, makeSvg, MUSIC_NOTE_MARKUP,
+  preloadPortraitMedallions, resolveActiveTrack, scrollTrackCard, stepAlbumPlaylist,
+  syncTrackCardState,
 } from "./journal-jukebox-card";
 import { createStingerDeck, STINGER_FILTER_LABEL } from "./journal-jukebox-stingers";
 import {
@@ -41,22 +44,6 @@ const FILTER_DEFS: readonly { id: AlbumFilter; label: string }[] = [
   { id: "story", label: "Story & Battle" }, { id: "stingers", label: STINGER_FILTER_LABEL },
 ];
 
-const EMPTY_FAVORITES_COPY =
-  "No favorite tracks yet! Tap ♡ Favorite (or press F) while listening to build your own " +
-  "Cloverhollow playlist.";
-
-function isFocusable(node: HTMLElement | null): node is HTMLElement {
-  return node !== null && node.isConnected && node.closest("[hidden]") === null;
-}
-
-function resolveActiveTrack(snapshot: JournalJukeboxSnapshot): JukeboxTrack | null {
-  const index = snapshot.jukebox?.index ?? -1;
-  const byIndex = index >= 0 ? jukeboxTracks[index] : undefined;
-  if (byIndex !== undefined) return byIndex;
-  if (snapshot.nowPlaying === undefined || snapshot.nowPlaying === "") return null;
-  return JUKEBOX_ALBUM.find((entry) => entry.title === snapshot.nowPlaying)?.track ?? null;
-}
-
 /** Creates the interactive 40-track Storybook Soundtrack Album modal for Fae's Journal. */
 export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): JournalJukeboxAlbum {
   const overlay = element("div", "journal-jukebox-overlay"); overlay.hidden = true;
@@ -78,7 +65,10 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   const countText = element("span", "journal-jukebox-count-text");
   countText.textContent = `${JUKEBOX_ALBUM.length} Themes`;
   countPill.append(nowEq, countText);
-  titleWrap.append(makeSvg("journal-jukebox-emblem", HEADER_MUSIC_BOX_MARKUP), title, countPill);
+  titleWrap.append(
+    createCuratorMedallion(), makeSvg("journal-jukebox-emblem", HEADER_MUSIC_BOX_MARKUP),
+    title, countPill,
+  );
 
   const headActions = element("div", "journal-jukebox-actions", head);
   const resetBtn = makeButton("journal-album-reset", "Return to Area Theme", "Area Theme");
@@ -99,10 +89,9 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   const favFilterBtn = filterBtns.find((item) => item.id === "favorites")?.btn ?? null;
 
   const toolsWrap = element("div", "journal-album-tools", filterBar);
+  const { prevBtn, nextBtn } = createAlbumTransportButtons((delta) => stepPlaylist(delta));
   const favBtn = makeButton(
-    "journal-jukebox-fav-btn",
-    "Add or remove current track from Favorites (F)",
-    "♡ Favorite",
+    "journal-jukebox-fav-btn", "Add or remove current track from Favorites (F)", "♡ Favorite",
   );
   setAttribute(favBtn, "aria-pressed", "false");
   const shuffleBtn = makeButton(
@@ -110,11 +99,10 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   );
   const homeRecordBtn = makeButton(
     "journal-album-home-btn",
-    "Pin or unpin current track as Bedroom and Clubhouse record",
-    "☆ Home Record",
+    "Pin or unpin current track as Bedroom and Clubhouse record", "☆ Home Record",
   );
   setAttribute(homeRecordBtn, "aria-pressed", "false");
-  toolsWrap.append(favBtn, shuffleBtn, homeRecordBtn);
+  toolsWrap.append(prevBtn, nextBtn, favBtn, shuffleBtn, homeRecordBtn);
 
   const grid = element("div", "journal-album-grid", card);
   grid.setAttribute("role", "list");
@@ -152,7 +140,18 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
       ref.btn.hidden = hidden;
       if (!hidden) visibleCount += 1;
     }
-    emptyState.hidden = !(activeFilter === "favorites" && visibleCount === 0);
+    const empty = visibleCount === 0;
+    emptyState.hidden = !(activeFilter === "favorites" && empty);
+    prevBtn.disabled = empty;
+    nextBtn.disabled = empty;
+  };
+  const activeTrackPool = (): readonly JukeboxTrack[] =>
+    trackRefs.filter((ref) => !ref.btn.hidden).map((ref) => ref.meta.track);
+  const stepPlaylist = (delta: -1 | 1): void => {
+    const next = stepAlbumPlaylist(activeTrackPool(), activeTrack, delta);
+    if (next === null) return;
+    options?.onSelectTrack?.(next);
+    scrollTrackCard(trackRefs, next);
   };
 
   const applyFilter = (next: AlbumFilter, notify = true): void => {
@@ -185,8 +184,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     shuffleStep += 1;
     if (picked === null) return;
     options?.onSelectTrack?.(picked);
-    const pickedRef = trackRefs.find((ref) => ref.meta.track === picked);
-    pickedRef?.btn.scrollIntoView?.({ block: "nearest" });
+    scrollTrackCard(trackRefs, picked);
   });
   homeRecordBtn.addEventListener("click", () => {
     if (activeTrack === null) return;
@@ -250,18 +248,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     setAttribute(homeRecordBtn, "aria-pressed", String(homePinned));
     setText(homeRecordBtn, homePinned ? "★ Home Record" : "☆ Home Record");
     syncTrackVisibility(favSet);
-    for (const ref of trackRefs) {
-      const playing = ref.meta.track === activeTrack;
-      const isHome = ref.meta.track === homeTrack;
-      const fav = favSet.has(ref.meta.track);
-      ref.btn.classList.toggle("is-playing", playing);
-      ref.btn.classList.toggle("is-home-record", isHome);
-      ref.btn.classList.toggle("is-favorited", fav);
-      setAttribute(ref.btn, "aria-pressed", String(playing));
-      ref.playingPill.hidden = !playing;
-      ref.homeTag.hidden = !isHome;
-      ref.favTag.hidden = !fav;
-    }
+    for (const ref of trackRefs) syncTrackCardState(ref, activeTrack, homeTrack, favSet);
   };
   subscribeHomeRecord(() => { if (openState) sync(latestSnapshot); });
   subscribeFavoriteTracks(() => { if (openState) sync(latestSnapshot); });
@@ -280,11 +267,11 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     }
     openState = true; overlay.hidden = false;
     if (!wasOpen) applyFilter("all", false);
+    void preloadPortraitMedallions();
     lastSig = "";
     sync(snapshot ?? {});
     card.focus({ preventScroll: true });
-    const activeRef = trackRefs.find((ref) => !ref.btn.hidden && ref.meta.track === activeTrack);
-    activeRef?.btn.scrollIntoView?.({ block: "nearest" });
+    scrollTrackCard(trackRefs, activeTrack);
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };
   const stepTab = (delta: -1 | 1): boolean => {
@@ -305,11 +292,12 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const filterDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
     if (filterDelta !== 0) { stop(); stepTab(filterDelta); return true; }
+    if ((key === "," || key === ".") && noMod) {
+      stop(); (key === "," ? prevBtn : nextBtn).click(); return true;
+    }
     if ((key === "s" || key === "S") && noMod) { stop(); shuffleBtn.click(); return true; }
     if ((key === "f" || key === "F") && noMod) {
-      stop();
-      if (activeTrack !== null) favBtn.click();
-      return true;
+      stop(); if (activeTrack !== null) favBtn.click(); return true;
     }
     if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
@@ -317,8 +305,9 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
-    const barBtns = [...filterBtns.map((item) => item.btn), favBtn, shuffleBtn, homeRecordBtn]
-      .filter((btn) => !btn.disabled && !btn.hidden);
+    const barBtns = [
+      ...filterBtns.map((item) => item.btn), prevBtn, nextBtn, favBtn, shuffleBtn, homeRecordBtn,
+    ].filter((btn) => !btn.disabled && !btn.hidden);
     const barIdx = barBtns.findIndex((btn) => btn === document.activeElement);
     if (barIdx !== -1 && (
       key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End"

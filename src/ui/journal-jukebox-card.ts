@@ -1,5 +1,16 @@
+import "./journal-jukebox-liner.css";
 import { element, setAttribute } from "./dom";
-import type { JukeboxTrack, TrackAlbumMeta } from "../core/music";
+import {
+  JUKEBOX_ALBUM, jukeboxTracks, type JukeboxTrack, type TrackAlbumMeta,
+} from "../core/music";
+import { scoreLinerNote, stepAlbumPlaylist } from "../platform/score-liner-notes";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
+
+export { preloadPortraitMedallions, stepAlbumPlaylist };
+
+export const EMPTY_FAVORITES_COPY =
+  "No favorite tracks yet! Tap ♡ Favorite (or press F) while listening to build your own " +
+  "Cloverhollow playlist.";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -104,6 +115,74 @@ export function buildTrackCard(
   favTag.hidden = true;
   element("span", "journal-album-region", badges).textContent = meta.region;
   element("span", "journal-album-mood", copy).textContent = meta.mood;
+  element("span", "journal-album-track-liner", copy).textContent =
+    scoreLinerNote(meta.track).summary;
   btn.addEventListener("click", () => onSelect(meta.track));
   return { meta, btn, playingPill, homeTag, favTag };
+}
+
+export function isFocusable(node: HTMLElement | null): node is HTMLElement {
+  return node !== null && node.isConnected && node.closest("[hidden]") === null;
+}
+
+/** Creates smiling Fae's circular watercolor curator medallion for the album header. */
+export function createCuratorMedallion(): HTMLSpanElement {
+  return createPortraitMedallion("fae", "happy", {
+    size: 32,
+    className: "journal-jukebox-curator",
+  });
+}
+
+/** Builds compact circular Prev/Next (`‹` / `›`) playlist transport buttons (`>= 44 px` touch). */
+export function createAlbumTransportButtons(
+  onStep: (delta: -1 | 1) => void,
+): { prevBtn: HTMLButtonElement; nextBtn: HTMLButtonElement } {
+  const prevBtn = makeButton("journal-jukebox-transport", "Previous soundtrack track", "‹");
+  setAttribute(prevBtn, "data-transport", "prev");
+  prevBtn.addEventListener("click", () => onStep(-1));
+  const nextBtn = makeButton("journal-jukebox-transport", "Next soundtrack track", "›");
+  setAttribute(nextBtn, "data-transport", "next");
+  nextBtn.addEventListener("click", () => onStep(1));
+  return { prevBtn, nextBtn };
+}
+
+/** Resolves the currently active OST track from a Journal Jukebox snapshot. */
+export function resolveActiveTrack(snapshot: {
+  nowPlaying?: string;
+  jukebox?: { index: number };
+}): JukeboxTrack | null {
+  const index = snapshot.jukebox?.index ?? -1;
+  const byIndex = index >= 0 ? jukeboxTracks[index] : undefined;
+  if (byIndex !== undefined) return byIndex;
+  if (snapshot.nowPlaying === undefined || snapshot.nowPlaying === "") return null;
+  return JUKEBOX_ALBUM.find((entry) => entry.title === snapshot.nowPlaying)?.track ?? null;
+}
+
+/** Updates active/home/favorite visual badges and ARIA pressed state on a track card. */
+export function syncTrackCardState(
+  ref: TrackCardRef,
+  activeTrack: JukeboxTrack | null,
+  homeTrack: JukeboxTrack | null,
+  favSet: ReadonlySet<JukeboxTrack>,
+): void {
+  const playing = ref.meta.track === activeTrack;
+  const isHome = ref.meta.track === homeTrack;
+  const fav = favSet.has(ref.meta.track);
+  ref.btn.classList.toggle("is-playing", playing);
+  ref.btn.classList.toggle("is-home-record", isHome);
+  ref.btn.classList.toggle("is-favorited", fav);
+  setAttribute(ref.btn, "aria-pressed", String(playing));
+  ref.playingPill.hidden = !playing;
+  ref.homeTag.hidden = !isHome;
+  ref.favTag.hidden = !fav;
+}
+
+/** Scrolls the matching visible track card smoothly into view within the album grid. */
+export function scrollTrackCard(
+  trackRefs: readonly TrackCardRef[],
+  track: JukeboxTrack | null,
+): void {
+  if (track === null) return;
+  const target = trackRefs.find((ref) => !ref.btn.hidden && ref.meta.track === track);
+  target?.btn.scrollIntoView?.({ block: "nearest" });
 }

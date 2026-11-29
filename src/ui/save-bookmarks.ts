@@ -41,7 +41,7 @@ export type SaveBookmarksOverlay = {
   render: (view: SaveBookmarksView) => void; isOpen: () => boolean;
   open: (trigger?: HTMLElement | null) => void; close: (opts?: { restoreFocus?: boolean }) => void;
   announce: (message: string) => void; handleKeydown: (event: KeyboardEvent) => boolean;
-  stepGamepad: (frame: ActionFrame, previous: ActionFrame) => boolean;
+  stepGamepad: (frame: ActionFrame, previous: ActionFrame, bumperStep?: -1 | 0 | 1) => boolean;
 };
 
 type NavAction = "up" | "down" | "left" | "right" | "confirm" | "cancel";
@@ -329,14 +329,19 @@ export function createSaveBookmarks(
         return false;
       }
       const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
+      if (event.code === "KeyB" && event.repeat) return stop();
       const navMap: Record<string, NavAction> = {
-        Escape: "cancel", KeyX: "cancel", ArrowUp: "up", ArrowDown: "down",
-        ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", Space: "confirm", KeyZ: "confirm",
+        Escape: "cancel", KeyX: "cancel", KeyB: "cancel", ArrowUp: "up", ArrowDown: "down",
+        BracketLeft: "up", BracketRight: "down", ArrowLeft: "left", ArrowRight: "right",
+        Enter: "confirm", Space: "confirm", KeyZ: "confirm",
       };
       const nav = navMap[event.code];
       if (nav !== undefined) { performNav(nav); return stop(); }
-      if (prompt === null && (event.code === "Home" || event.code === "End")) {
-        const nextSlot: SlotIndex = event.code === "Home" ? 1 : 3;
+      const slotMap: Record<string, SlotIndex> = {
+        Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3,
+      };
+      const nextSlot = prompt === null ? slotMap[event.code] : undefined;
+      if (nextSlot !== undefined) {
         const changed = nextSlot !== selectedSlot;
         selectedSlot = nextSlot; syncSelected(); focusNode(cardPrimaryButton(selectedSlot));
         if (changed) { callbacks.onFeedback?.("select"); callbacks.onNavigate?.(); }
@@ -345,9 +350,11 @@ export function createSaveBookmarks(
       if (prompt === null && event.code === "KeyC") return openCopyForSelected() ? stop() : false;
       return false;
     },
-    stepGamepad: (frame, prev) => {
+    stepGamepad: (frame, prev, bumperStep = 0) => {
       if (!openFlag) return false;
       if (frame.cancel && !prev.cancel) { performNav("cancel"); return true; }
+      if (bumperStep === 1) { performNav("down"); return true; }
+      if (bumperStep === -1) { performNav("up"); return true; }
       if (frame.move.y > 0.5 && prev.move.y <= 0.5) { performNav("down"); return true; }
       if (frame.move.y < -0.5 && prev.move.y >= -0.5) { performNav("up"); return true; }
       if (frame.move.x > 0.5 && prev.move.x <= 0.5) { performNav("right"); return true; }

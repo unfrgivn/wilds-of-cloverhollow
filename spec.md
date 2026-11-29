@@ -187,8 +187,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `validFollowerPoint`, `hiddenFraction`, `visibleFollowerSlot`, `partySlots`,
   and `spawnParty` re-exported identically through `src/core/party.ts` to keep
   `src/core/party.ts` `< 490` lines and `src/core/party-slots.ts` `< 290` lines,
-  `src/core/roam.ts` for recurring critter rolling, wandering, sight, touch
-  checks, and `inkFacts`, `src/core/battle-commands.ts` (Milestone 254 / Track
+  `src/core/roam.ts` (`< 500` lines) for recurring critter rolling, wandering,
+  sight, touch checks, and `inkFacts` (alongside pure zero-cycle
+  `src/core/roam-math.ts`, `< 260` lines, extracted in Milestone 323 / Track
+  E19BM for `WILD_GRID`, `WILD_BOX`, `WILD_ATTEMPTS`, `WILD_FACINGS`,
+  `solidBox`, `pointClearOfSolids`, `cellPassable`, `roamSegmentClear`,
+  `segmentInsideClear`, `reachableFrom`, `isReachablePoint`, `sceneryHidden`,
+  `chooseRoamTarget`, and `sendHome`, re-exported identically through
+  `src/core/roam.ts`), `src/core/battle-commands.ts` (Milestone 254 / Track
   E19AD, pure zero-cycle extraction of battle command lists, active turn roster,
   treat inventory/tray helpers, flute/lasso assist views, talk helpers, and
   text-reveal utilities, re-exported identically through `src/core/battle-view.ts`
@@ -4221,8 +4227,12 @@ trunks keep its two exits.
   `Erase` open cozy inline two-step `alertdialog` sub-prompts (`"Copy Bookmark
   N"` target picker; `"Clear Bookmark N?"` with `"Keep bookmark"` focused by
   default). Supports full keyboard (`ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight`/
-  `Home`/`End`/`C`/`Enter`/`Space`/`Z`/`X`/`Escape`), edge-triggered Gamepad
-  (`D-Pad`/`A`/`B`/`Y`), polite live status announcements, `-webkit-touch-callout:
+  `[`/`]`/`Digit1`–`3`/`Home`/`End`/`C`/`Enter`/`Space`/`Z`/`X`/`B`/`Escape`),
+  edge-triggered Gamepad (`D-Pad`/`LB`/`RB`/`A`/`B`/`Y`, with
+  `src/shell/input-shortcuts.ts` deferring `consumeBumperStep()` while
+  `ctx.titleMode !== null` and `src/main.ts` forwarding `consumeBumperStep()`
+  into `titleCtrl.pollGamepad` so the very first bumper press is never dropped,
+  Milestone 323 / Track E19BM), polite live status announcements, `-webkit-touch-callout:
   none` + `-webkit-tap-highlight-color: transparent`, Reduced Motion parity,
   and WCAG focus restoration back to `.title-bookmarks-btn` on close. Tactile
   dialog foley is projected via `saveBookmarkFeedbackEffect` (`card-open` on
@@ -7733,8 +7743,11 @@ trunks keep its two exits.
   touch-safe `>= 44 px` height under `:root[data-touch="on"]` with 100%
   `@media (hover: hover) and (pointer: fine)` zero-sticky-hover, `#6b9e56`
   `:focus-visible`, Reduced Motion, and `-webkit-touch-callout: none` parity.
-  `ArrowLeft`/`ArrowRight`/`Home`/`End` cycle keyboard focus across visible enabled
-  shelf launchers with M133 paper foley (`Home` also resets `card.scrollTop = 0`),
+  `ArrowLeft`/`ArrowRight`/`[`/`]`/`Home`/`End` and Steam Deck / Gamepad `LB`/`RB`
+  (`treasures.stepShelf(delta)` routed through `stepFieldNote` in
+  `src/ui/journal-field-note.ts`, Milestone 323 / Track E19BM) cycle focus across
+  visible enabled shelf launchers with M133 paper foley (`Home` also resets
+  `card.scrollTop = 0`),
   `Enter`/`Space` activates the focused button, `ArrowUp`/`ArrowDown`/`PageUp`/
   `PageDown` scroll the card cleanly, and clicking its 44 px `×` button, clicking
   the backdrop, pressing Escape or unmodified `X`/`B` (ignoring `Ctrl`/`Meta`/`Alt`

@@ -1,12 +1,7 @@
-import {
-  purchaseBadge, toggleBadge, type BattleView, type JukeboxTrack, type Point, type State,
-  type TextSpeed, type World,
-} from "../core";
+import type { BattleView, JukeboxTrack, Point, State, World } from "../core";
 import type { AudioController } from "../platform/audio";
-import type { AudioLevel } from "../platform/audio-settings";
 import type { GameSettingsController } from "../platform/game-settings";
 import type { TouchInput } from "../platform/touch";
-import { getHomeRecordTrack } from "../platform/home-record-prefs";
 import { createPostcardId, savePostcardToAlbum } from "../platform/postcard-album";
 import type { CreditsSavePostcardPayload } from "../ui/credits";
 import type { HudHintAction } from "../ui/hud-hints";
@@ -17,9 +12,9 @@ import {
 import type { ClubhouseHubController } from "../ui/workbench";
 import { keepsBattleArrows } from "./assets";
 import { formatDocumentTitle } from "./document-title";
-import { stepJukeboxTrack } from "./feedback";
 import type { OverlayGateContext } from "./input-shortcuts";
 import { bindWebGlRecovery } from "./lifecycle";
+import { bindJournalCallbacks, type ShellToggleFactory } from "./shell-journal-bindings";
 
 export {
   canCyclePhotoWeather,
@@ -27,11 +22,13 @@ export {
   createPhotoWeatherCycler,
   createPostcardSnapper,
 } from "./photo-actions";
-
-export type ShellToggleFactory = (
-  toggle: () => void,
-  isOn: () => boolean,
-) => () => void;
+export {
+  bindJournalCallbacks,
+  createQaSettingsBindings,
+  type JournalBindingDeps,
+  type QaSettingsBindingDeps,
+  type ShellToggleFactory,
+} from "./shell-journal-bindings";
 
 export type ShellUiTargets = {
   journal: JournalControl;
@@ -65,45 +62,25 @@ export type ShellUiTargets = {
 };
 
 export type ShellUiBindingDeps = {
-  world: World;
-  ui: ShellUiTargets;
-  sound: AudioController;
-  gameSettings: GameSettingsController;
-  getState: () => State;
-  applyBadgeState?: (next: State) => void;
+  world: World; ui: ShellUiTargets; sound: AudioController; gameSettings: GameSettingsController;
+  getState: () => State; applyBadgeState?: (next: State) => void;
   getJukeboxTrack: () => JukeboxTrack | null;
-  setJukeboxTrack: (track: JukeboxTrack | null) => void;
-  isTitleOrQaOpen: () => boolean;
-  canPhotoMode: () => boolean;
-  setPhotoMode: (on: boolean) => void;
-  canBattlePeek: () => boolean;
-  getBattlePeekOpen: () => boolean;
-  setBattlePeek: (on: boolean) => void;
-  lightHaptic: () => void;
-  playToggleFeedback: (on: boolean) => void;
-  bindToggle: ShellToggleFactory;
-  invalidate: () => void;
-  onConfirmHold: (held: boolean) => void;
-  onAskMaddie?: () => void;
-  onToggleWayfinder?: () => void;
+  setJukeboxTrack: (track: JukeboxTrack | null) => void; isTitleOrQaOpen: () => boolean;
+  canPhotoMode: () => boolean; setPhotoMode: (on: boolean) => void;
+  canBattlePeek: () => boolean; getBattlePeekOpen: () => boolean;
+  setBattlePeek: (on: boolean) => void; lightHaptic: () => void;
+  playToggleFeedback: (on: boolean) => void; bindToggle: ShellToggleFactory;
+  invalidate: () => void; onConfirmHold: (held: boolean) => void;
+  onAskMaddie?: () => void; onToggleWayfinder?: () => void;
 };
 
 const ECHO_ARROWS: readonly Point[] = [
-  { x: 0, y: -1 },
-  { x: 1, y: 0 },
-  { x: 0, y: 1 },
-  { x: -1, y: 0 },
+  { x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 },
 ];
 
 /** Binds journal audio/settings/atlas callbacks, battle inputs, and touch-tap UI actions. */
 export function bindShellUiControls(deps: ShellUiBindingDeps): void {
-  const { ui, sound, gameSettings, invalidate, lightHaptic, playToggleFeedback, bindToggle } = deps;
-  const withInvalidate = <Args extends unknown[]>(
-    fn: (...args: Args) => void,
-  ): ((...args: Args) => void) => (...args: Args): void => {
-    fn(...args);
-    invalidate();
-  };
+  const { ui, sound, invalidate, lightHaptic } = deps;
 
   ui.battleCheck.onConfirmHold(deps.onConfirmHold);
   ui.battleCheck.onDirectionHold((dir) => {
@@ -114,99 +91,18 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
     if (direction !== undefined) ui.touch.tapArrow(direction);
   });
 
-  const playPageTurn = (): void => {
-    sound.playEffect("page-turn");
-    lightHaptic();
-  };
-  ui.journal.onPageChange(playPageTurn);
-  ui.journal.onMapSelect((on) => {
-    sound.playEffect(on ? "atlas-pin" : "sticker-peel");
-    lightHaptic();
-  });
-  ui.journal.onMapFilter(() => {
-    sound.playEffect("paper-flip");
-    lightHaptic();
-  });
-  ui.journal.onJukeboxFilter(() => {
-    sound.playEffect("paper-flip");
-    lightHaptic();
+  bindJournalCallbacks({
+    world: deps.world, journal: ui.journal, sound, gameSettings: deps.gameSettings,
+    getState: deps.getState, applyBadgeState: deps.applyBadgeState,
+    getJukeboxTrack: deps.getJukeboxTrack, setJukeboxTrack: deps.setJukeboxTrack,
+    isTitleOrQaOpen: deps.isTitleOrQaOpen, lightHaptic,
+    playToggleFeedback: deps.playToggleFeedback, bindToggle: deps.bindToggle, invalidate,
+    onToggleWayfinder: deps.onToggleWayfinder,
   });
   ui.journal.onBadgesFilter(() => {
     sound.playEffect("paper-flip");
     lightHaptic();
   });
-  ui.journal.onOverlayStep(playPageTurn);
-  ui.journal.onOverlayChange((open) => {
-    sound.playEffect(open ? "card-open" : "card-close");
-    if (open) lightHaptic();
-  });
-  ui.journal.onWeatherSelect((mode) => {
-    sound.playEffect(mode === "clear" ? "toggle-off" : "tool-sparkle");
-    lightHaptic();
-    invalidate();
-  });
-  ui.journal.onToggleBadge((id) => {
-    const current = deps.getState();
-    if (!current.journalOpen || deps.applyBadgeState === undefined) return;
-    const next = toggleBadge(deps.world, current, id);
-    if (next === current) return;
-    deps.applyBadgeState(next);
-    playToggleFeedback(next.equippedBadges?.includes(id) === true);
-    invalidate();
-  });
-  ui.journal.onBuyBadge((id) => {
-    const current = deps.getState();
-    if (!current.journalOpen || deps.applyBadgeState === undefined) return;
-    const next = purchaseBadge(deps.world, current, id);
-    if (next === current) return;
-    deps.applyBadgeState(next);
-    sound.play("item", next.tick);
-    lightHaptic();
-    invalidate();
-  });
-  ui.journal.onToggleAudio(withInvalidate(() => {
-    sound.toggle();
-    if (!sound.muted()) playToggleFeedback(true);
-  }));
-  ui.journal.onSetAudioLevel(withInvalidate((level: AudioLevel) => sound.setLevel(level)));
-  ui.journal.onToggleMusic(bindToggle(sound.toggleMusic, () => !sound.musicMuted()));
-  ui.journal.onSetMusicLevel(withInvalidate((level: AudioLevel) => sound.setMusicLevel(level)));
-  ui.journal.onToggleAmbience(bindToggle(sound.toggleAmbience, () => !sound.ambienceMuted()));
-  ui.journal.onStepTrack((delta) => {
-    const current = deps.getState();
-    if (!current.journalOpen) return;
-    const nextTrack = stepJukeboxTrack(
-      deps.world, current, deps.getJukeboxTrack(), delta, deps.isTitleOrQaOpen(),
-      getHomeRecordTrack(),
-    );
-    if (nextTrack === null) return;
-    deps.setJukeboxTrack(nextTrack);
-    invalidate();
-  });
-  ui.journal.onSelectJukeboxTrack((track) => {
-    if (!deps.getState().journalOpen || deps.isTitleOrQaOpen()) return;
-    deps.setJukeboxTrack(track);
-    playToggleFeedback(true);
-    invalidate();
-  });
-  ui.journal.onResetJukebox(() => {
-    if (deps.getJukeboxTrack() === null) return;
-    deps.setJukeboxTrack(null);
-    sound.playEffect("sticker-peel");
-    lightHaptic();
-    invalidate();
-  });
-  ui.journal.onToggleGentleTiming(
-    bindToggle(gameSettings.toggleGentleTiming, gameSettings.gentleTiming),
-  );
-  ui.journal.onToggleKeyHints(bindToggle(gameSettings.toggleKeyHints, gameSettings.keyHints));
-  if (deps.onToggleWayfinder !== undefined) ui.journal.onToggleWayfinder(deps.onToggleWayfinder);
-  ui.journal.onCycleTextSpeed(
-    bindToggle(gameSettings.cycleTextSpeed, () => gameSettings.textSpeed() !== "cozy"),
-  );
-  ui.journal.onToggleReducedMotion(
-    bindToggle(gameSettings.toggleReducedMotion, gameSettings.reducedMotion),
-  );
 
   ui.dialogueBox.onChoose((index) => ui.touch.tapChoice(index));
   ui.dialogueBox.onAdvance(() => ui.touch.tapButton("confirm"));
@@ -268,55 +164,6 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
       deps.setBattlePeek(!deps.getBattlePeekOpen());
     }
   });
-}
-
-/** Builds the QA console settings adapter wired to sound, accessibility, photo, and nav toggles. */
-export function createQaSettingsBindings(deps: {
-  gameSettings: GameSettingsController;
-  sound: AudioController;
-  bindToggle: ShellToggleFactory;
-  playToggleFeedback: (on: boolean) => void;
-  invalidate: () => void;
-  photoMode: () => boolean;
-  canPhotoMode: () => boolean;
-  setPhotoMode: (on: boolean) => void;
-  isNavOverlayVisible: () => boolean;
-  setNavOverlayVisible: (on: boolean) => boolean;
-}) {
-  const { gameSettings, sound, bindToggle, playToggleFeedback, invalidate } = deps;
-  const withInvalidate = <Args extends unknown[]>(
-    fn: (...args: Args) => void,
-  ): ((...args: Args) => void) => (...args: Args): void => {
-    fn(...args);
-    invalidate();
-  };
-  return {
-    gentleTiming: gameSettings.gentleTiming,
-    toggleGentleTiming: bindToggle(gameSettings.toggleGentleTiming, gameSettings.gentleTiming),
-    keyHints: gameSettings.keyHints,
-    toggleKeyHints: bindToggle(gameSettings.toggleKeyHints, gameSettings.keyHints),
-    reducedMotion: gameSettings.reducedMotion,
-    toggleReducedMotion: bindToggle(gameSettings.toggleReducedMotion, gameSettings.reducedMotion),
-    muted: sound.muted,
-    toggleMute: withInvalidate(() => {
-      sound.toggle();
-      if (!sound.muted()) playToggleFeedback(true);
-    }),
-    textSpeed: gameSettings.textSpeed,
-    setTextSpeed: withInvalidate((speed: TextSpeed) => {
-      gameSettings.setTextSpeed(speed);
-      playToggleFeedback(speed !== "cozy");
-    }),
-    photoMode: deps.photoMode,
-    canPhotoMode: deps.canPhotoMode,
-    setPhotoMode: deps.setPhotoMode,
-    navOverlay: deps.isNavOverlayVisible,
-    toggleNavOverlay: (): void => {
-      const next = deps.setNavOverlayVisible(!deps.isNavOverlayVisible());
-      playToggleFeedback(next);
-      invalidate();
-    },
-  };
 }
 
 /** Wires window invalidation, WebGL context recovery, visibility, and pagehide listeners. */

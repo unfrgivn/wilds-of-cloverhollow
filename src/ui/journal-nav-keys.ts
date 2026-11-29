@@ -69,10 +69,10 @@ export type ModalDigitKeyEvent = {
   ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean;
 };
 
-/** Maps unmodified Digit1..Digit9 (or "1".."9") to a 0-based index in [0, max), or -1. */
+/** Maps unmodified, non-repeating Digit1..Digit9 (or "1".."9") to [0, max), or -1. */
 export function modalDigitIndex(event: ModalDigitKeyEvent, max: number): number {
   if (
-    max <= 0 || event.ctrlKey === true || event.metaKey === true ||
+    max <= 0 || event.repeat === true || event.ctrlKey === true || event.metaKey === true ||
     event.altKey === true || event.shiftKey === true
   ) return -1;
   const digit = event.code.startsWith("Digit")
@@ -81,9 +81,12 @@ export function modalDigitIndex(event: ModalDigitKeyEvent, max: number): number 
   return digit >= 1 && digit <= max ? digit - 1 : -1;
 }
 
-/** Maps unmodified `,`/`.` (`Comma`/`Period`) or hardware media keys to `-1 | 1`, else `0`. */
+/** Maps unmodified non-repeating `,`/`.` or media keys to `-1 | 1`, else `0`. */
 export function optionsTrackStep(event: ModalDigitKeyEvent): -1 | 0 | 1 {
-  if (event.ctrlKey === true || event.metaKey === true || event.altKey === true) return 0;
+  if (
+    event.repeat === true || event.ctrlKey === true ||
+    event.metaKey === true || event.altKey === true
+  ) return 0;
   if (
     (event.shiftKey !== true && event.code === "Comma") ||
     event.key === "," ||

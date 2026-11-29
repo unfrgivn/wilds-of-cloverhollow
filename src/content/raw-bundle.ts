@@ -48,6 +48,11 @@ import cavernResonanceData from "../../content/areas/cavern-resonance.json";
 import cavernHeartData from "../../content/areas/cavern-heart.json";
 import hotSpringsData from "../../content/areas/hot-springs.json";
 import ancientHollowData from "../../content/areas/ancient-hollow.json";
+import tidalMarketData from "../../content/areas/tidal-market.json";
+import kelpCoveData from "../../content/areas/kelp-cove.json";
+import grottoEntryData from "../../content/areas/grotto-entry.json";
+import grottoVaultData from "../../content/areas/grotto-vault.json";
+import grottoHeartData from "../../content/areas/grotto-heart.json";
 import bedroomPropsData from "../../content/props/bedroom.json";
 import plazaPropsData from "../../content/props/plaza.json";
 import kitchenPropsData from "../../content/props/kitchen.json";
@@ -134,51 +139,18 @@ import cavernResonanceSurfaceData from "../../content/surfaces/cavern-resonance.
 import cavernHeartSurfaceData from "../../content/surfaces/cavern-heart.json";
 import hotSpringsSurfaceData from "../../content/surfaces/hot-springs.json";
 import ancientHollowSurfaceData from "../../content/surfaces/ancient-hollow.json";
-import fixtureData from "../../content/fixtures/new-game.json";
-import harnessFixtureData from "../../content/fixtures/harness.json";
-import plazaFixtureData from "../../content/fixtures/plaza.json";
-import plazaPartyFixtureData from "../../content/fixtures/plaza-party.json";
-import parkFixtureData from "../../content/fixtures/park.json";
-import playgroundFixtureData from "../../content/fixtures/playground.json";
-import schoolFixtureData from "../../content/fixtures/school.json";
-import bayFixtureData from "../../content/fixtures/bay.json";
-import passFixtureData from "../../content/fixtures/pass.json";
-import trailFixtureData from "../../content/fixtures/trail.json";
-import hillsFixtureData from "../../content/fixtures/hills.json";
-import passPartyFixtureData from "../../content/fixtures/pass-party.json";
-import woodsFixtureData from "../../content/fixtures/woods.json";
-import parkEastFixtureData from "../../content/fixtures/park-east.json";
-import hillsNorthFixtureData from "../../content/fixtures/hills-north.json";
-import hillsCalmFixtureData from "../../content/fixtures/hills-calm.json";
-import hillsLookoutQaFixtureData from "../../content/fixtures/hills-lookout-qa.json";
-import kitchenFixtureData from "../../content/fixtures/kitchen.json";
-import classroomFixtureData from "../../content/fixtures/classroom.json";
-import gymFixtureData from "../../content/fixtures/gym.json";
-import eastHallFixtureData from "../../content/fixtures/east-hall.json";
-import clubhouseFixtureData from "../../content/fixtures/clubhouse.json";
-import lodgeFixtureData from "../../content/fixtures/lodge.json";
-import musicFixtureData from "../../content/fixtures/music.json";
-import arcadeFixtureData from "../../content/fixtures/arcade.json";
-import cavernFixtureData from "../../content/fixtures/cavern.json";
-import cafeFixtureData from "../../content/fixtures/cafe.json";
-import marketFixtureData from "../../content/fixtures/market.json";
-import parlorFixtureData from "../../content/fixtures/parlor.json";
-import sanctuaryFixtureData from "../../content/fixtures/sanctuary.json";
-import sueCottageFixtureData from "../../content/fixtures/sue-cottage.json";
-import jordanCabinFixtureData from "../../content/fixtures/jordan-cabin.json";
-import miloHouseFixtureData from "../../content/fixtures/milo-house.json";
-import rosieCottageFixtureData from "../../content/fixtures/rosie-cottage.json";
-import summitFixtureData from "../../content/fixtures/summit.json";
-import islandFixtureData from "../../content/fixtures/island.json";
-import festivalFixtureData from "../../content/fixtures/festival.json";
-import mistFixtureData from "../../content/fixtures/mist.json";
-import bayDuoFixtureData from "../../content/fixtures/bay-duo.json";
-import woodsDuoFixtureData from "../../content/fixtures/woods-duo.json";
-import arcadeEncoreFixtureData from "../../content/fixtures/arcade-encore.json";
+import tidalMarketSurfaceData from "../../content/surfaces/tidal-market.json";
+import kelpCoveSurfaceData from "../../content/surfaces/kelp-cove.json";
+import grottoEntrySurfaceData from "../../content/surfaces/grotto-entry.json";
+import grottoVaultSurfaceData from "../../content/surfaces/grotto-vault.json";
+import grottoHeartSurfaceData from "../../content/surfaces/grotto-heart.json";
+import { RAW_FIXTURES } from "./raw-fixtures";
+
+export { RAW_FIXTURES };
 
 export type RawAreaBundleEntry = { id: string; area: unknown; props?: unknown; surface: unknown };
 
-/** Declarative static JSON table for all 50 world areas, prop catalogues, and surface maps. */
+/** Declarative static JSON table for all 55 world areas, prop catalogues, and surface maps. */
 export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
   [
     ["harness", areaData, undefined, harnessSurfaceData],
@@ -231,27 +203,12 @@ export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
     ["cavern-heart", cavernHeartData, undefined, cavernHeartSurfaceData],
     ["hot-springs", hotSpringsData, undefined, hotSpringsSurfaceData],
     ["ancient-hollow", ancientHollowData, undefined, ancientHollowSurfaceData],
+    ["tidal-market", tidalMarketData, undefined, tidalMarketSurfaceData],
+    ["kelp-cove", kelpCoveData, undefined, kelpCoveSurfaceData],
+    ["grotto-entry", grottoEntryData, undefined, grottoEntrySurfaceData],
+    ["grotto-vault", grottoVaultData, undefined, grottoVaultSurfaceData],
+    ["grotto-heart", grottoHeartData, undefined, grottoHeartSurfaceData],
   ] as const
 ).map(([id, area, props, surface]) => ({ id, area, props, surface }));
-
-/** Declarative static JSON table for all 41 world spawn/QA fixtures. */
-export const RAW_FIXTURES: readonly [string, unknown][] = [
-  ["new-game", fixtureData], ["harness", harnessFixtureData], ["plaza", plazaFixtureData],
-  ["plaza-party", plazaPartyFixtureData], ["park", parkFixtureData],
-  ["playground", playgroundFixtureData], ["school", schoolFixtureData], ["bay", bayFixtureData],
-  ["pass", passFixtureData], ["pass-party", passPartyFixtureData], ["trail", trailFixtureData],
-  ["hills", hillsFixtureData], ["woods", woodsFixtureData], ["park-east", parkEastFixtureData],
-  ["hills-north", hillsNorthFixtureData], ["hills-calm", hillsCalmFixtureData],
-  ["hills-lookout-qa", hillsLookoutQaFixtureData], ["kitchen", kitchenFixtureData],
-  ["classroom", classroomFixtureData], ["gym", gymFixtureData], ["east-hall", eastHallFixtureData],
-  ["clubhouse", clubhouseFixtureData], ["lodge", lodgeFixtureData], ["music", musicFixtureData],
-  ["arcade", arcadeFixtureData], ["cavern", cavernFixtureData], ["cafe", cafeFixtureData],
-  ["market", marketFixtureData], ["parlor", parlorFixtureData], ["sanctuary", sanctuaryFixtureData],
-  ["sue-cottage", sueCottageFixtureData], ["jordan-cabin", jordanCabinFixtureData],
-  ["milo-house", miloHouseFixtureData], ["rosie-cottage", rosieCottageFixtureData],
-  ["summit", summitFixtureData], ["island", islandFixtureData], ["festival", festivalFixtureData],
-  ["mist", mistFixtureData], ["bay-duo", bayDuoFixtureData], ["woods-duo", woodsDuoFixtureData],
-  ["arcade-encore", arcadeEncoreFixtureData],
-];
 
 export const RAW_WORLD_BUNDLE = { areas: RAW_AREAS, fixtures: RAW_FIXTURES } as const;

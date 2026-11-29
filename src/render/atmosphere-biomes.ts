@@ -23,9 +23,12 @@ import {
   type AtmosphereParticle,
 } from "./atmosphere-shared";
 
+import { evaluateExpansionBiomeAtmosphere } from "./atmosphere-biomes-expansions";
+
 export const WILDS_BIOME_AREAS: ReadonlySet<string> = new Set([
   "pass", "summit", "mist", "root-entry", "canopy-bridges", "starlight-nexus", "enchanted",
   "cavern", "cavern-mirrors", "cavern-resonance", "cavern-heart", "hot-springs", "ancient-hollow",
+  "grotto-entry", "grotto-vault", "grotto-heart",
 ]);
 
 function addChimneyWisps(
@@ -325,16 +328,9 @@ export function evaluateWildsBiomeAtmosphere(
       const shimmer = Math.sin(tick * 0.05 + i * 2.1);
       const scale = 0.5 + 0.18 * shimmer;
       out.push({
-        layer: "over",
-        texture: "waterGlint",
-        blend: "add",
-        x: rx + Math.sin(tick * 0.025 + i) * 4,
-        y: ry,
-        scaleX: scale,
-        scaleY: scale * 0.72,
-        rotation: 0,
-        alpha: clamp01(0.18 + shimmer * shimmer * 0.36),
-        tint: 0xaef2e8,
+        layer: "over", texture: "waterGlint", blend: "add",
+        x: rx + Math.sin(tick * 0.025 + i) * 4, y: ry, scaleX: scale, scaleY: scale * 0.72,
+        rotation: 0, alpha: clamp01(0.18 + shimmer * shimmer * 0.36), tint: 0xaef2e8,
       });
     });
     // 10 shimmering aqua water glints along the underground stream and glowing crystal pool.
@@ -348,70 +344,26 @@ export function evaluateWildsBiomeAtmosphere(
       const shimmer = Math.sin(tick * (0.055 + h2 * 0.04) + i * 1.6);
       const scale = 0.42 + h2 * 0.36;
       out.push({
-        layer: "over",
-        texture: "waterGlint",
-        blend: "add",
-        x: x + Math.sin(tick * 0.02 + i) * 4,
-        y,
-        scaleX: scale,
-        scaleY: scale * 0.85,
-        rotation: 0,
-        alpha: clamp01(0.16 + shimmer * shimmer * 0.42),
-        tint: pickTint(WATER_TINTS, i),
+        layer: "over", texture: "waterGlint", blend: "add", rotation: 0,
+        x: x + Math.sin(tick * 0.02 + i) * 4, y, scaleX: scale, scaleY: scale * 0.85,
+        alpha: clamp01(0.16 + shimmer * shimmer * 0.42), tint: pickTint(WATER_TINTS, i),
       });
     }
     // 14 gentle floating amethyst, aqua, and honey-gold crystal sparkle motes.
     addFloatingMotes(out, seed + 800, width, height, tick, 14, CAVERN_MOTE_TINTS, {
-      marginX: 160,
-      marginY: 160,
-      driftX: 0.1,
-      driftY: -0.09,
-      minScale: 0.2,
-      maxScale: 0.4,
-      minAlpha: 0.2,
-      maxAlpha: 0.52,
+      marginX: 160, marginY: 160, driftX: 0.1, driftY: -0.09,
+      minScale: 0.2, maxScale: 0.4, minAlpha: 0.2, maxAlpha: 0.52,
     });
     if (options?.cavernChimeShimmer === true) {
       // 6 soft prismatic crystal starlight sparkles drifting over the crystal cavern waters.
       addBoundedSparkles(out, seed, tick, options.reducedMotion === true, {
-        count: 6,
-        tints: CAVERN_CHIME_TINTS,
-        blend: "add",
-        minX: 580,
-        spanX: 600,
-        minY: 360,
-        spanY: 300,
-        minAlpha: 0.24,
-        alphaSpan: 0.2,
-        minScale: 0.34,
-        scaleSpan: 0.22,
+        count: 6, tints: CAVERN_CHIME_TINTS, blend: "add", minX: 580, spanX: 600,
+        minY: 360, spanY: 300, minAlpha: 0.24, alphaSpan: 0.2, minScale: 0.34, scaleSpan: 0.22,
         stride: 73,
       });
     }
     return out;
   }
 
-  if (areaId === "cavern-mirrors" || areaId === "cavern-resonance" || areaId === "cavern-heart") {
-    addFloatingMotes(out, seed + 820, width, height, tick, 16, CAVERN_MOTE_TINTS, {
-      marginX: 140, marginY: 140, driftX: 0.1, driftY: -0.09,
-      minScale: 0.22, maxScale: 0.42, minAlpha: 0.22, maxAlpha: 0.56,
-    });
-    return out;
-  }
-  if (areaId === "hot-springs") {
-    addChimneyWisps(out, tick, 380, 320, 14, 72, 10, 0.45);
-    addChimneyWisps(out, tick + 80, 1280, 340, -12, 68, 9, 0.42);
-    addFloatingMotes(out, seed + 860, width, height, tick, 14, SNOW_TINTS, {
-      driftX: 0.08, driftY: 0.16, minScale: 0.18, maxScale: 0.36, minAlpha: 0.2, maxAlpha: 0.52,
-    });
-    return out;
-  }
-  if (areaId === "ancient-hollow") {
-    addMistRibbons(out, seed, width, height, tick, 5, 0.14);
-    addFloatingMotes(out, seed + 900, width, height, tick, 16, FIREFLY_TINTS, {
-      driftX: 0.12, driftY: -0.08, minScale: 0.24, maxScale: 0.46, minAlpha: 0.22, maxAlpha: 0.58,
-    });
-    return out;
-  }
-  return null;
+  return evaluateExpansionBiomeAtmosphere(areaId, width, height, tick, seed, out);
 }

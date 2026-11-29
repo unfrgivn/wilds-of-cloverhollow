@@ -1,0 +1,188 @@
+{
+  "id": "tidal-market",
+  "name": "Coral Pier Market",
+  "land": "bay",
+  "width": 1650,
+  "height": 1050,
+  "ground": "tidal-market",
+  "ambient": [
+    {
+      "id": "tidal-market-blue-pier",
+      "animation": "butterfly_blue",
+      "path": [
+        [
+          360,
+          740
+        ],
+        [
+          620,
+          720
+        ],
+        [
+          660,
+          860
+        ],
+        [
+          400,
+          880
+        ]
+      ],
+      "loopTicks": 460,
+      "phase": 40,
+      "frameTicks": 10,
+      "size": 19
+    },
+    {
+      "id": "tidal-market-pink-stalls",
+      "animation": "butterfly_pink",
+      "path": [
+        [
+          1020,
+          725
+        ],
+        [
+          1300,
+          710
+        ],
+        [
+          1340,
+          855
+        ],
+        [
+          1060,
+          875
+        ]
+      ],
+      "loopTicks": 490,
+      "phase": 210,
+      "frameTicks": 9,
+      "size": 18
+    }
+  ],
+  "walkable": [
+    [
+      0,
+      760
+    ],
+    [
+      225,
+      760
+    ],
+    [
+      225,
+      675
+    ],
+    [
+      685,
+      675
+    ],
+    [
+      685,
+      795
+    ],
+    [
+      965,
+      795
+    ],
+    [
+      965,
+      675
+    ],
+    [
+      1425,
+      675
+    ],
+    [
+      1425,
+      760
+    ],
+    [
+      1650,
+      760
+    ],
+    [
+      1650,
+      1040
+    ],
+    [
+      0,
+      1040
+    ]
+  ],
+  "blockers": [],
+  "triggers": [
+    {
+      "id": "bay",
+      "polygon": [
+        [
+          0,
+          785
+        ],
+        [
+          65,
+          785
+        ],
+        [
+          65,
+          995
+        ],
+        [
+          0,
+          995
+        ]
+      ],
+      "target": {
+        "area": "bay",
+        "spawn": "tidal-market"
+      }
+    }
+  ],
+  "interactables": [
+    {
+      "id": "tidal-fish-board",
+      "knot": "catch_of_the_tide",
+      "point": {
+        "x": 455,
+        "y": 690
+      },
+      "prompt": "Look"
+    },
+    {
+      "id": "tidal-shell-chimes",
+      "knot": "tidal_market_chimes",
+      "point": {
+        "x": 605,
+        "y": 690
+      },
+      "prompt": "Look"
+    },
+    {
+      "id": "tidal-market-bench",
+      "knot": "tidal_market_bench",
+      "point": {
+        "x": 825,
+        "y": 810
+      },
+      "prompt": "Look"
+    },
+    {
+      "id": "tackle-charm-stand",
+      "knot": "tackle_charm_stand",
+      "point": {
+        "x": 1195,
+        "y": 690
+      },
+      "prompt": "Look"
+    }
+  ],
+  "spawns": {
+    "bay": {
+      "x": 160,
+      "y": 895,
+      "facing": "right"
+    }
+  },
+  "critters": [],
+  "npcs": [],
+  "props": []
+}

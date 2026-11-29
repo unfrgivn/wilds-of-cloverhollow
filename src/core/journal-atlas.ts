@@ -24,13 +24,15 @@ export type AtlasPinSummary = {
   objectives: string[];
 };
 
+const AREA_BOSS_GATES: Readonly<Record<string, string>> = {
+  arcade: "club_open", "school-basement": "pe_time", "mill-loft": "art_open",
+  "kelp-cove": "sue_joined", "grotto-heart": "grotto_vault_solved",
+  "cavern-heart": "cavern_resonance_solved", "hot-springs": "lodge_open",
+};
+
 export const LAND_GEMS: Readonly<Record<string, readonly StarGemId[]>> = {
-  cloverhollow: ["gem_park"],
-  bay: ["gem_bay"],
-  trail: ["gem_trail"],
-  pass: ["gem_pass", "gem_cavern"],
-  forest: ["gem_woods"],
-  hills: ["gem_hills"],
+  cloverhollow: ["gem_park"], bay: ["gem_bay"], trail: ["gem_trail"],
+  pass: ["gem_pass", "gem_cavern"], forest: ["gem_woods"], hills: ["gem_hills"],
 };
 
 export function mapLandName(
@@ -102,12 +104,8 @@ export function landAtlasSummaries(
   const seenBossIds = new Map<string, Set<string>>();
   for (const area of Object.values(world.areas)) {
     if (area.land === undefined) continue;
-    const areaGate = area.id === "arcade" ? "club_open"
-      : area.id === "school-basement" ? "pe_time"
-        : area.id === "mill-loft" ? "art_open"
-          : area.id === "cavern-heart" ? "cavern_resonance_solved"
-            : area.id === "hot-springs" ? "lodge_open" : null;
-    if (areaGate !== null && !(isSet(areaGate) || state.area === area.id)) continue;
+    const areaGate = AREA_BOSS_GATES[area.id];
+    if (areaGate !== undefined && !(isSet(areaGate) || state.area === area.id)) continue;
     for (const piece of area.critters) {
       const critter = world.critters[piece.id];
       if (critter === undefined) continue;

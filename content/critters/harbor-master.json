@@ -1,0 +1,148 @@
+{
+  "id": "harbor-master",
+  "species": "harbor-master",
+  "name": "Fizzy Captain Anchor",
+  "calmName": "Captain Anchor",
+  "atlas": "assets/critters/harbor-master/harbor-master.json",
+  "auraCentre": {
+    "x": 256,
+    "y": 256
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 300
+  },
+  "figureHeight": 380,
+  "overworldHeight": 134,
+  "battleHeight": 280,
+  "touchRadius": 85,
+  "calmMax": 185,
+  "energyMax": 6,
+  "sticker": {
+    "id": "harbor-master",
+    "name": "Captain Anchor",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "harbor_master_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "grumpy",
+    "curious",
+    "hungry"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.45,
+    "check": {
+      "kind": "catch",
+      "travelTicks": 46,
+      "arrivals": [
+        50,
+        74,
+        98,
+        122
+      ],
+      "toys": [
+        "beach-ball-01",
+        "beach-ball-02",
+        "beach-ball-03"
+      ]
+    },
+    "big": {
+      "kind": "catch",
+      "travelTicks": 44,
+      "arrivals": [
+        48,
+        68,
+        88,
+        108,
+        128,
+        148
+      ],
+      "toys": [
+        "beach-ball-01",
+        "beach-ball-02",
+        "beach-ball-03"
+      ]
+    }
+  },
+  "windUp": {
+    "start": 2,
+    "every": 3,
+    "bubbles": 2,
+    "lines": {
+      "start": "Captain Anchor hoists a bundle of harbor buoys, whirring with fizzy sea spray!",
+      "puffing": "The captain's tide bell rings louder as fizzy buoys bounce overhead!",
+      "fizzle": "Plonk! Every bouncy harbor buoy settles quietly back onto the sand."
+    }
+  },
+  "lines": {
+    "intro": "Captain Anchor marches down the cove waving a brass tide bell with swirly eyes! \"ALL HARBOR TIDES ON DOUBLE SCHEDULE!\"",
+    "command": "How can Fae calm Captain Anchor?",
+    "soothe": {
+      "great": "Fae hums a gentle harbor shanty. Captain Anchor's swirly eyes soften to a steady sway!",
+      "good": "Fae hums a calm wave tune. Captain Anchor taps one boot in slow rhythm.",
+      "miss": "Captain Anchor clangs his brass bell right over Fae's humming!"
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie bats a coiled rope ring into a tidy loop! Captain Anchor cheers \"SHIPSHAPE!\"",
+        "good": "Maddie nudges a cork buoy across the sand. Captain Anchor chuckles.",
+        "miss": "Maddie tumbles into a strand of kelp. Captain Anchor tuts loudly."
+      },
+      "cast": {
+        "great": "Sue casts a sparkling figure-eight with her ribbon bobber! Captain Anchor salutes the knotwork!",
+        "good": "Sue twirls her lucky bobber over the tide foam. Captain Anchor watches closely.",
+        "miss": "Sue's line catches a stray shell. Captain Anchor shakes his cap."
+      },
+      "juggle": {
+        "great": "Jordan juggles three painted floats in a smooth maritime arc! Captain Anchor claps heartily!",
+        "good": "Jordan tosses a buoy high and catches it cleanly. Captain Anchor nods along.",
+        "miss": "Jordan's float plops into the sand. Captain Anchor mutters about stowage."
+      }
+    },
+    "snack": "Fae shares a crisp harbor snack. Captain Anchor crunches happily and exhales.",
+    "burst": "Captain Anchor sends a lively volley of bouncy cove buoys across the sand!",
+    "burstResult": {
+      "great": "Fae catches every single harbor buoy with tidy deckhand grace!",
+      "good": "Fae grabs most of the bouncing buoys before they roll away!",
+      "miss": "Boing! Bouncy cove buoys tumble all around Fae's boots."
+    },
+    "soothed": "Captain Anchor blinks away the purple swirls, lowers his tide bell, and laughs warmly!",
+    "rest": "Fae is tuckered out from chasing harbor buoys. Time for a breather.",
+    "run": "Fae steps back across the kelp sand while Captain Anchor checks his pocket watch."
+  },
+  "coins": 28,
+  "level": 6,
+  "toyScale": 0.5
+}

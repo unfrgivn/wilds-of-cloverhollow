@@ -46,31 +46,18 @@ export type SoundPlayContext = {
 export type AudioState = "running" | "suspended" | "interrupted" | "closed" | "unavailable";
 
 export type MusicDebugInfo = {
-  track: MusicTrack;
-  ambience: AmbienceBed;
-  weather: ActiveWeatherKind;
-  duck: boolean;
-  title: string;
-  playing: boolean;
-  muted: boolean;
-  level: AudioLevel;
-  ambienceMuted: boolean;
+  track: MusicTrack; ambience: AmbienceBed; weather: ActiveWeatherKind;
+  duck: boolean; title: string; playing: boolean; muted: boolean;
+  level: AudioLevel; ambienceMuted: boolean;
   adaptive: {
-    journalWarm: boolean;
-    lanternLayer: boolean;
-    tensionLayer: boolean;
-    filterCutoffHz: number;
+    journalWarm: boolean; lanternLayer: boolean; tensionLayer: boolean; filterCutoffHz: number;
   };
 };
 
 const DEFAULT_ADAPTIVE_STATE: MusicAdaptiveState = {
-  journalWarm: false,
-  lanternLayer: false,
-  tensionLayer: false,
-  filterCutoffHz: OPEN_FILTER_HZ,
-  duckGain: 1,
-  ambienceFilterHz: AMBIENCE_OPEN_FILTER_HZ,
-  ambienceGainScale: 1,
+  journalWarm: false, lanternLayer: false, tensionLayer: false,
+  filterCutoffHz: OPEN_FILTER_HZ, duckGain: 1,
+  ambienceFilterHz: AMBIENCE_OPEN_FILTER_HZ, ambienceGainScale: 1,
 };
 
 function stateOf(audio: AudioContext | null): AudioState {

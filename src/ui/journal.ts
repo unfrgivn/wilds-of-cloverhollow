@@ -113,10 +113,8 @@ export type JournalControl = JournalOptionsHandlers &
 
 export function createJournal(root: HTMLElement): JournalControl {
   const book = element("section", "journal-book");
-  book.setAttribute("aria-label", "Journal");
-  book.hidden = true;
-  const label = element("div", "journal-label");
-  label.textContent = "JOURNAL";
+  book.setAttribute("aria-label", "Journal"); book.hidden = true;
+  const label = element("div", "journal-label"); label.textContent = "JOURNAL";
   const close = makeJournalButton("journal-close", "Close journal", "×");
   const notesPage = element("section", "journal-page journal-notes-page");
   notesPage.setAttribute("tabindex", "0"); notesPage.setAttribute("aria-label", "Journal notes");
@@ -134,8 +132,7 @@ export function createJournal(root: HTMLElement): JournalControl {
   notesHead.append(notesHeading, supplies);
   const camp = createJournalCampSection();
   const notes = element("ul", "journal-notes");
-  const empty = element("p", "journal-empty");
-  empty.textContent = "Nothing yet. Look around!";
+  const empty = element("p", "journal-empty"); empty.textContent = "Nothing yet. Look around!";
   const members = element("div", "journal-members");
   notesPage.append(notesHead, camp.campBar, camp.treatsStrip, members, notes, empty);
 
@@ -215,8 +212,7 @@ export function createJournal(root: HTMLElement): JournalControl {
 
   const tabs = element("div", "journal-tabs");
   const notesTab = makeJournalButton(
-    "journal-tab journal-notes-tab", "Notes and stickers", "NOTES",
-  );
+    "journal-tab journal-notes-tab", "Notes and stickers", "NOTES");
   const mapTab = makeJournalButton("journal-tab journal-map-tab", "Map", "MAP");
   const optionsTab = makeJournalButton("journal-tab journal-options-tab", "Options", "OPTIONS");
   tabs.append(notesTab, mapTab, optionsTab);
@@ -229,8 +225,7 @@ export function createJournal(root: HTMLElement): JournalControl {
   );
   root.append(book, fullscreenMap.root);
 
-  let page: JournalPage = "notes";
-  let wasVisible = false;
+  let page: JournalPage = "notes"; let wasVisible = false;
 
   const applyPage = (next: JournalPage, notify: boolean): void => {
     bestiary.clear(); fieldOverlays.closeAll(); fullscreenMap.close();
@@ -264,6 +259,7 @@ export function createJournal(root: HTMLElement): JournalControl {
       fullscreenMap.handleKeydown(event) || bestiary.handleKeydown(event) ||
       fieldOverlays.handleKeydown(event),
     stepMapLandFocus: (delta) => mapPage.stepLandFocus(delta),
+    focusCurrentLand: mapPage.focusCurrentLand,
     focusStoryObjectiveLand: mapPage.focusStoryObjectiveLand,
     openFullscreenMap,
     selectMapFilterByIndex: mapPage.selectAtlasFilterByIndex,

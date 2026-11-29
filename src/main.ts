@@ -41,13 +41,10 @@ async function boot(): Promise<void> {
   // Sound starts before anything awaits (spec 3.3), so only a gesture after load can unlock it.
   const qaEnabled = import.meta.env.DEV || import.meta.env.MODE === "harness";
   const { sound, haptics } = createBootPlatform(qaEnabled);
-  const [content, qaLoaded] = await Promise.all([
-    loadBrowserContent(),
+  const [content, qaLoaded] = await Promise.all([loadBrowserContent(),
     qaEnabled ? import("./shell/qa-session").then(async (qaModule) => ({
       qaModule, qaBoot: await qaModule.loadQaBoot(window.location.search),
-    })) : Promise.resolve(null),
-    mountPixiSurface(app),
-  ]);
+    })) : Promise.resolve(null), mountPixiSurface(app)]);
   const qaModule = qaLoaded?.qaModule ?? null; const qaBoot = qaLoaded?.qaBoot ?? null;
   // While paused by the harness, redraw only after something changes; live draws every frame.
   let drawPending = true; const invalidate = (): void => { drawPending = true; };
@@ -353,8 +350,7 @@ async function boot(): Promise<void> {
     const restoredCredits = tickEffects.stepCredits(state, confirmEdge);
     if (restoredCredits !== null) { applyState(restoredCredits); bannerTracker.clear();
       titleCtrl.openFromOverlay("continue", frame); return; }
-    const previous = state;
-    const stepped = step(content.world, state, input, {
+    const previous = state, stepped = step(content.world, state, input, {
       ...baseStepOpts, bossSignatureChecks: !paused && !harnessStepping,
       cutscenes: !paused && !harnessStepping,
     });
@@ -375,9 +371,8 @@ async function boot(): Promise<void> {
       const pad = areaLoader.isTravelVignetteActive() ? gamepad.frame() : null;
       areaLoader.pollTravelGamepadSkip(pad !== null && (pad.confirm || pad.cancel), skipTravel);
     },
-    onStepTitleClock: (dtMs, hidden) => titleClock.step(dtMs, {
-      titleOpen: isTitleOpen(), paused, reducedMotion: isReducedMotionActive(), hidden,
-    }),
+    onStepTitleClock: (dt, hidden) => titleClock.step(dt, { titleOpen: isTitleOpen(),
+      paused, reducedMotion: isReducedMotionActive(), hidden }),
     onTick: () => {
       tick(input.next()); if (view.loadedAreaId() === state.area) return false;
       void areaLoader.ensureArea(); return true;
@@ -387,9 +382,8 @@ async function boot(): Promise<void> {
       keyboard.clearAll(); gamepad.clearTaps(); releasePointer();
       touch.releaseArrows(); touch.resetStick(); saveSession.flushOnHide();
     },
-    onContextRestored: () => {
-      view.invalidateBackdrop(); void areaLoader.ensureArea(true); invalidate();
-    },
+    onContextRestored: () => { view.invalidateBackdrop();
+      void areaLoader.ensureArea(true); invalidate(); },
   });
   const shellReset = createShellResetController({
     getState, applyState, clearJukeboxTrack: () => { jukeboxTrack = null; },
@@ -401,8 +395,7 @@ async function boot(): Promise<void> {
     renderNow: () => render(), invalidate,
   });
   render(); app.render(); uiRoot.hidden = false; dismissBootLoader(document); inputShortcuts.bind();
-  if (qaEnabled) {
-    const { installShellHook } = await import("./dev/hook");
+  if (qaEnabled) { const { installShellHook } = await import("./dev/hook");
     installShellHook({
       world: content.world, fixtures: content.fixtures, fresh, speciesXp: saveSession.speciesXp,
       input, get: getState, tick, ensureArea: areaLoader.ensureArea, render: () => render(),
@@ -419,5 +412,4 @@ async function boot(): Promise<void> {
     });
   }
 }
-
 boot().catch(reportBootFailure);

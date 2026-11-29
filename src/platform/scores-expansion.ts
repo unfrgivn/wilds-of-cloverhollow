@@ -112,8 +112,7 @@ const bloomScore: Score = {
   bpm: 94, stepsPerBar: 12, bars: 16,
   tracks: [
     {
-      voice: "harp",
-      gain: 0.5,
+      voice: "harp", gain: 0.5,
       notes: waltzAccomp(
         [
           [53, [57, 60, 65]], // F
@@ -137,8 +136,7 @@ const bloomScore: Score = {
       ),
     },
     {
-      voice: "flute",
-      gain: 0.62,
+      voice: "flute", gain: 0.62,
       notes: [
         // Section A: sunlight over pressed clover & window pots (bars 0-3)
         ...phrase(0, [
@@ -171,8 +169,7 @@ const bloomScore: Score = {
       ],
     },
     {
-      voice: "celesta",
-      gain: 0.42,
+      voice: "celesta", gain: 0.42,
       notes: [
         ...arp(4, [81, 84, 81], 2, 2.4, 0.42),
         ...arp(16, [79, 84, 79], 2, 2.4, 0.42),
@@ -193,22 +190,16 @@ const bloomScore: Score = {
       ],
     },
     {
-      voice: "pad",
-      gain: 0.28,
-      notes: padBars(
-        [
-          [53, 57, 60], [52, 55, 60], [50, 57, 60], [46, 53, 57],
-          [57, 60, 65], [55, 58, 62], [48, 55, 60], [48, 55, 58],
-          [46, 53, 57], [48, 55, 64], [57, 60, 64], [50, 57, 60],
-          [55, 58, 62], [46, 53, 62], [48, 55, 58], [53, 57, 60],
-        ],
-        12,
-        0.34,
-      ),
+      voice: "pad", gain: 0.28,
+      notes: padBars([
+        [53, 57, 60], [52, 55, 60], [50, 57, 60], [46, 53, 57],
+        [57, 60, 65], [55, 58, 62], [48, 55, 60], [48, 55, 58],
+        [46, 53, 57], [48, 55, 64], [57, 60, 64], [50, 57, 60],
+        [55, 58, 62], [46, 53, 62], [48, 55, 58], [53, 57, 60],
+      ], 12, 0.34),
     },
     {
-      voice: "bass",
-      gain: 0.44,
+      voice: "bass", gain: 0.44,
       notes: stepBass(
         [
           [41, 48], [40, 48], [50, 45], [46, 41],

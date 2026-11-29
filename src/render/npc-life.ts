@@ -394,29 +394,17 @@ export class NpcLifeController {
     return {
       stage: snap?.situation.storyStage ?? "morning",
       activeToolEventId: snap?.activeToolEventId ?? null,
-      npcs: (snap?.npcs ?? []).map((entry) => ({
-        id: entry.id,
-        x: entry.x,
-        y: entry.y,
-        moving: entry.moving,
-        attention: entry.attention,
-        facing: entry.facing,
-        emote: entry.emote,
+      npcs: (snap?.npcs ?? []).map((e) => ({
+        id: e.id, x: e.x, y: e.y, moving: e.moving,
+        attention: e.attention, facing: e.facing, emote: e.emote,
       })),
-      party: (snap?.party ?? []).map((entry) => ({
-        id: entry.id,
-        attention: entry.attention,
-        emote: entry.emote,
+      party: (snap?.party ?? []).map((e) => ({
+        id: e.id, attention: e.attention, emote: e.emote,
       })),
-      chatter:
-        snap?.chatter === null || snap?.chatter === undefined
-          ? null
-          : {
-              npcId: snap.chatter.npcId,
-              speakerName: snap.chatter.speakerName,
-              text: snap.chatter.text,
-              tone: snap.chatter.tone,
-            },
+      chatter: snap?.chatter === null || snap?.chatter === undefined ? null : {
+        npcId: snap.chatter.npcId, speakerName: snap.chatter.speakerName,
+        text: snap.chatter.text, tone: snap.chatter.tone,
+      },
     };
   }
 }

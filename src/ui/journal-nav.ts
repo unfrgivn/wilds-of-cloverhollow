@@ -25,6 +25,7 @@ export type JournalNavHost = {
   hasOpenOverlay: () => boolean;
   handleOverlayKeydown: (event: KeyboardEvent) => boolean;
   stepMapLandFocus: (delta: -1 | 1) => boolean;
+  focusCurrentLand?: () => boolean;
   focusStoryObjectiveLand?: () => boolean;
   openFullscreenMap?: () => boolean;
   selectMapFilterByIndex?: (index: number) => boolean;
@@ -214,7 +215,11 @@ export function createJournalNavController(host: JournalNavHost): {
       page === "map" && !host.hasOpenOverlay() &&
       !event.ctrlKey && !event.metaKey && !event.altKey
     ) {
-      if (event.code === "KeyH" && host.focusStoryObjectiveLand?.() === true) {
+      const freshUnshifted = !event.repeat && !event.shiftKey;
+      if (freshUnshifted && event.code === "KeyH" && host.focusStoryObjectiveLand?.() === true) {
+        event.preventDefault(); event.stopPropagation(); return;
+      }
+      if (freshUnshifted && event.code === "KeyC" && host.focusCurrentLand?.() === true) {
         event.preventDefault(); event.stopPropagation(); return;
       }
       if (!event.repeat && event.code === "KeyF" && host.openFullscreenMap?.() === true) {

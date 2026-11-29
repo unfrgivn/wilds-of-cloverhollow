@@ -242,13 +242,10 @@ const clubhouseScore: Score = {
 
 // 20. Fishing: "Docked by the Tide" — 84 BPM, 4/4 G major lazy sunlit dock sway (16 bars)
 const fishingScore: Score = {
-  bpm: 84,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 84, stepsPerBar: 16, bars: 16,
   tracks: [
     {
-      voice: "harp",
-      gain: 0.56,
+      voice: "harp", gain: 0.56,
       notes: [
         // Gently rocking dock-sway pluck ripples (steps 0, 3, 6, 8, 11, 14 per bar)
         ...phrase(0, [
@@ -415,7 +412,5 @@ const fishingScore: Score = {
 };
 
 export const villageScores = {
-  fishing: fishingScore,
-  lodge: lodgeScore,
-  clubhouse: clubhouseScore,
+  fishing: fishingScore, lodge: lodgeScore, clubhouse: clubhouseScore,
 };

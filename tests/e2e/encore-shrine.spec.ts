@@ -191,7 +191,7 @@ test.describe("Track E18A: Dream Memory Shrine / Boss Encore", () => {
       const shrine = page.locator(".encore-shrine");
       await expect(shrine).toBeVisible();
       const inkBeforeBattle = (await readState(page)).ink;
-      await expect(page.locator("[data-encore-boss]")).toHaveCount(9);
+      await expect(page.locator("[data-encore-boss]")).toHaveCount(16);
       await expect(page.locator('[data-encore-boss="gull"]')).toHaveAttribute(
         "data-unlocked",
         "true",
@@ -301,8 +301,8 @@ test.describe("Track E18A: Dream Memory Shrine / Boss Encore", () => {
       // Re-open the Shrine to verify gleaming earned Trophy + 2/27 Stars in the UI!
       await openShrineByDialogue(page);
       await expect(shrine).toBeVisible();
-      await expect(page.locator("[data-encore-trophies]")).toContainText("Trophies 1/9");
-      await expect(page.locator("[data-encore-stars]")).toContainText("2/27");
+      await expect(page.locator("[data-encore-trophies]")).toContainText("Trophies 1/16");
+      await expect(page.locator("[data-encore-stars]")).toContainText("2/48");
       await expect(page.locator(".encore-trophy-strip")).toContainText(
         "Clubhouse Trophy Earned: Lookout Weathervane Trophy",
       );

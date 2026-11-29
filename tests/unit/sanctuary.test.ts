@@ -52,6 +52,11 @@ const SANCTUARY_SPECIES = [
   "bat",
   "crystal-mole",
   "moon-owl",
+  "otter",
+  "pelican",
+  "echo-fox",
+  "quartz-badger",
+  "star-moth",
 ] as const;
 
 function withCalmed(base: State, ids: readonly string[]): State {
@@ -108,7 +113,7 @@ describe("The Wildlife Sanctuary", () => {
     expect(sanctuary.width).toBe(1650);
     expect(sanctuary.height).toBe(1100);
     expect(sanctuary.props).toHaveLength(8);
-    expect(sanctuary.npcs).toHaveLength(22);
+    expect(sanctuary.npcs).toHaveLength(27);
     expect(sanctuary.interactables.map((item) => item.id)).toEqual([
       "sanctuary-board",
       "sanctuary-picnic",
@@ -218,14 +223,14 @@ describe("The Wildlife Sanctuary", () => {
     // 0 calmed animals: warm welcome, no reward.
     const zero = runKnot(fresh, "ranger_fern");
     expect(zero.lines.join(" ")).toContain("Wildlife Sanctuary");
-    expect(zero.lines.join(" ")).toContain("0 of 17");
+    expect(zero.lines.join(" ")).toContain("0 of 22");
     expect(world.storyVariable(zero.ink, "sanctuary_visited")).toBe(true);
     expect(world.storyVariable(zero.ink, "sanctuary_reward_3")).toBe(false);
 
     // 3 calmed animals: +15 coins, +1 snack, chime-yellow.
     const threeState = withCalmed({ ...fresh, ink: zero.ink }, SANCTUARY_SPECIES.slice(0, 3));
     const three = runKnot(threeState, "ranger_fern");
-    expect(three.lines.join(" ")).toContain("3 of 17");
+    expect(three.lines.join(" ")).toContain("3 of 22");
     expect(three.tags).toContain("gift: coins 15");
     expect(three.tags).toContain("gift: snack 1");
     expect(three.sounds).toContain("chime-yellow");
@@ -235,7 +240,7 @@ describe("The Wildlife Sanctuary", () => {
     // 8 calmed animals: +25 coins, +2 snacks, chime-blue.
     const eightState = withCalmed({ ...fresh, ink: three.ink }, SANCTUARY_SPECIES.slice(0, 8));
     const eight = runKnot(eightState, "ranger_fern");
-    expect(eight.lines.join(" ")).toContain("8 of 17");
+    expect(eight.lines.join(" ")).toContain("8 of 22");
     expect(eight.tags).toContain("gift: coins 25");
     expect(eight.tags).toContain("gift: snack 2");
     expect(eight.sounds).toContain("chime-blue");
@@ -248,7 +253,7 @@ describe("The Wildlife Sanctuary", () => {
       SANCTUARY_SPECIES.slice(0, 14),
     );
     const fourteen = runKnot(fourteenState, "ranger_fern");
-    expect(fourteen.lines.join(" ")).toContain("14 of 17");
+    expect(fourteen.lines.join(" ")).toContain("14 of 22");
     expect(fourteen.lines.join(" ")).toContain("Sanctuary Clover Wreath");
     expect(fourteen.tags).toContain("gift: coins 40");
     expect(fourteen.tags).toContain("gift: snack 2");
@@ -263,18 +268,18 @@ describe("The Wildlife Sanctuary", () => {
     const chest = runKnot(chestState, "club_chest");
     expect(chest.lines.join(" ")).toContain("Sanctuary Clover Wreath");
 
-    // 17 calmed animals: celebratory full-house line.
+    // 22 calmed animals: celebratory full-house line.
     const allState = withCalmed({ ...fresh, ink: fourteen.ink }, SANCTUARY_SPECIES);
     const all = runKnot(allState, "ranger_fern");
-    expect(all.lines.join(" ")).toContain("All 17 of 17");
+    expect(all.lines.join(" ")).toContain("All 22 of 22");
   });
 
-  it("provides 17 charming pet knots, live board, picnic, barn, journal, and zero Milo", () => {
+  it("provides 22 charming pet knots, live board, picnic, barn, journal, and zero Milo", () => {
     const fresh = createState(world, { area: "sanctuary", spawn: "entrance", seed: 1 });
     const allText: string[] = [];
 
     const animalNpcs = sanctuary.npcs.filter((npc) => npc.visibleWhenCalmed !== undefined);
-    expect(animalNpcs).toHaveLength(17);
+    expect(animalNpcs).toHaveLength(22);
     for (const npc of animalNpcs) {
       expect(npc.prompt).toBe("Pet");
       const result = runKnot(fresh, npc.knot);
@@ -288,13 +293,13 @@ describe("The Wildlife Sanctuary", () => {
       allText.push(...result.lines);
     }
 
-    // Board shows live count + regional hints, then celebrates at 17/17.
+    // Board shows live count + regional hints, then celebrates at 22/22.
     const board0 = runKnot(fresh, "sanctuary_board");
-    expect(board0.lines.join(" ")).toContain("0 of 17");
+    expect(board0.lines.join(" ")).toContain("0 of 22");
     expect(board0.lines.length).toBeGreaterThan(2);
-    const board17 = runKnot(withCalmed(fresh, SANCTUARY_SPECIES), "sanctuary_board");
-    expect(board17.lines.join(" ")).toContain("17 of 17");
-    allText.push(...board0.lines, ...board17.lines);
+    const boardAll = runKnot(withCalmed(fresh, SANCTUARY_SPECIES), "sanctuary_board");
+    expect(boardAll.lines.join(" ")).toContain("22 of 22");
+    allText.push(...board0.lines, ...boardAll.lines);
 
     // Picnic reacts to party & gives once-only +1 snack.
     const partyInk = setInkVariables(fresh.ink, { sue_joined: true, jordan_joined: true });

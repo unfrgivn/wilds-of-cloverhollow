@@ -52,9 +52,9 @@ function assertValidPortraitCast(castId: ExpressionCastId): void {
 }
 
 describe("Milestone 273: Watercolor Portrait Medallions Across Journal Albums", () => {
-  it("maps all 9 Dream Encore bosses with strict §1.2 Milo secrecy", () => {
+  it("maps all 16 Dream Encore bosses with strict §1.2 Milo secrecy", () => {
     const bosses = world.encore?.bosses ?? [];
-    expect(bosses).toHaveLength(9);
+    expect(bosses).toHaveLength(16);
 
     const expectedRevealed: Record<string, ExpressionCastId | null> = {
       gull: null,
@@ -65,6 +65,13 @@ describe("Milestone 273: Watercolor Portrait Medallions Across Journal Albums", 
       principal: "principal",
       "moon-owl": null,
       "taco-chef": "taco-chef",
+      custodian: null,
+      "mill-keeper": null,
+      "harbor-master": null,
+      "glass-sculptor": null,
+      "quartz-guardian": null,
+      "ski-captain": null,
+      "dream-stag": null,
       "hooded-kid": "milo",
     };
 

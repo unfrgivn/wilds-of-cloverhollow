@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: Multi-Hour Story & Dungeon Expansion Plan
 
-Last updated: 2026-11-28 (Post-Milestone 334 + Deep 4-Act Story Pacing Baseline)
+Last updated: 2026-11-29 (ALL 4 Expansion Waves + Phase D Finale Cohesion COMPLETE: 54 Playable Areas, 41 Critters/Bosses, 36 Stickers, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This plan expands all four Acts of *Wilds of Cloverhollow* beyond the woven 37-area 4-Act campaign into an 8 to 12 hour cozy RPG with multi-room dungeons, deeper puzzle progression, new mini-bosses, and town-life loops. Every proposal is grounded in `NOTES.md`, `spec.md` (Sections 1, 2, 3, 6, 8, 12, and 13), `src/core/puzzles.ts`, `src/core/puzzles-queries.ts`, `src/core/puzzles-lasso.ts`, `src/core/boss-ai.ts`, `src/core/story-chronicle.ts`, and `docs/art/areas.md`.
 
@@ -262,11 +262,11 @@ Milestones continue cleanly from **Milestone 334** (ordered by highest gameplay-
 | **Milestone 344: Act 3 Hot Springs & Ancient Hollow (`hot-springs`, `ancient-hollow`, Captain Holt)** | Wire `hot-springs` (snowball steam-vents + `ski-captain` boss + Thermal Cocoa Rest Spot) and `ancient-hollow` (Heartwood Crest 3-tool/4-party trial + §1.2-safe origami rocket clue). | **+1.0 to 1.25 hrs** | Post-Gate #2 |
 | **Milestone 345: Act 4 Root Labyrinth & Enchanted Canopy (`root-entry`, `canopy-bridges`, `starlight-nexus`)** | Route `mist.forest` through the 3-room Pre-Finale Dungeon into `enchanted`, wire `dream-stag` guardian boss, tune `hooded-kid` to Lv 11 (`calmMax: 250`), update `wayfinder.ts` / `story-hint.ts`, and verify full golden-ending sim + E2E. | **+1.0 to 1.5 hrs** | Post-Gate #2 |
 
-### Phase D: Zero-Art Post-Expansion Cohesion & Balance Audit
+### Phase D: Zero-Art Post-Expansion Cohesion & Balance Audit (COMPLETE)
 
-| Milestone | Scope & Deliverables | Hours Added | Owner Gate? |
+| Milestone | Scope & Deliverables | Status | Owner Gate? |
 | :--- | :--- | :--- | :--- |
-| **Milestone 346: Encore Shrine, Sanctuary, Ribbons & Full-World Audit** | Add all 7 new bosses to `content/encore.json`, all 6 new roamers + bosses to `sanctuary` (`visibleWhenCalmed` / `visibleAfterCalm`), new Merit Ribbons to `src/core/ribbons.ts`, dynamic music/ambience mappings (`src/core/music.ts`), full `tools/audit-elevation.ts` RGBA/chunk/asset-budget pass (`< 75 MB` `public/assets/`, `< 180 MB` resident RGBA), and iOS Simulator smoke test (`just ios-sim`). | **+0.5 to 1.0 hr** replayability | **No** (Zero-art integration & QA) |
+| **Milestone 346: Encore Shrine, Sanctuary, Ribbons & Full-World Audit** | Registered all 7 expansion bosses in `content/encore.json` & `BOSS_SET_PIECES` (16 bosses / 48 stars), added all 5 calmed expansion roamers (`otter`, `pelican`, `echo-fox`, `quartz-badger`, `star-moth`) + post-finale celebration lines to Sanctuary (22 species), extended `club_chest` with all 5 expansion keepsakes, added 4 expansion mastery Merit Ribbons to `src/core/ribbons.ts` + `src/core/ribbons-specs.ts` (20 ribbons total), updated `campaign-acts.ts`, and verified the full 54-area / 41-critter / 16-boss / 37-puzzle contract via `tools/audit-elevation.ts` (`< 75 MB` assets, `< 100 MB` area RGBA, `< 180 MB` resident RGBA, `<= 2048px` atlases, `<= 520` line `src/`). | **COMPLETE (All Expansion Waves A–D Shipped)** | **No** (Zero-art integration & QA) |
 
 ---
 

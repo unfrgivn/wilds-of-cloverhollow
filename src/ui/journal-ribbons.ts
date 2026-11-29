@@ -197,7 +197,7 @@ export function createJournalRibbonsShowcase(options?: {
   setAttribute(grid, "role", "list");
   const footer = element("p", "journal-ribbons-footer", card);
   const treasuresBtn = makeRibbonButton(
-    "journal-ribbons-btn", "Inspect Valley Merit Ribbons", "★ Ribbons · 0/16",
+    "journal-ribbons-btn", "Inspect Valley Merit Ribbons", "★ Ribbons · 0/20",
   );
   const banner = makeRibbonButton("journal-ribbons-banner", "Inspect Valley Merit Ribbons");
   banner.hidden = true;
@@ -238,7 +238,7 @@ export function createJournalRibbonsShowcase(options?: {
     grid.replaceChildren(...tiles);
     footer.classList.toggle("is-complete", summary.complete);
     setText(footer, summary.complete
-      ? "★ All 16 Valley Merit Ribbons Stitched — True Cloverhollow Legend!"
+      ? `★ All ${summary.total} Valley Merit Ribbons Stitched — True Cloverhollow Legend!`
       : "Earn Merit Ribbons across Cloverhollow's stories, wilds, and arcades!");
   };
   const syncTriggers = (

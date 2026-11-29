@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 355 + All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 355 + Phase D Complete: 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3220,15 +3220,24 @@ ios/            Capacitor iOS project (from Milestone 4).
   gingham picnic blanket, and three Look spots (`sanctuary-board`,
   `sanctuary-picnic`, `sanctuary-barn`). Caretaker Ranger Fern (`fern` in
   `content/characters.json`, `ranger_fern`) welcomes Fae (`sanctuary_visited`),
-  counts calmed valley animals (`sanctuary_count()` out of 17), and awards
+  counts calmed valley animals (`sanctuary_count()` out of 22), and awards
   progressive rewards at 3 (`sanctuary_reward_3`: +15 coins, +1 snack), 8
   (`sanctuary_reward_8`: +25 coins, +2 snacks), and 14+ (`sanctuary_reward_14`:
   +40 coins, +2 snacks, plus the Sanctuary Clover Wreath keepsake in
-  `club_chest`). All 17 calmed valley animal species (`fountain-frog`, `pup`,
+  `club_chest`). All 22 calmed valley animal species (`fountain-frog`, `pup`,
   `cat`, `raccoon`, `bluebird`, `crab`, `hamster`, `penguin`, `bunny`,
   `squirrel`, `gull`, `owl`, `lamb`, `hedgehog`, `bat`, `crystal-mole`,
-  `moon-owl`) visit their meadow habitats as `visibleWhenCalmed` NPCs with
-  `prompt: "Pet"` and unique `pet_*` reactions. Its fixture `sanctuary`
+  `moon-owl`, plus the 5 expansion roamers `otter`, `pelican`, `echo-fox`,
+  `quartz-badger`, `star-moth`) visit their meadow habitats as
+  `visibleWhenCalmed` NPCs with `prompt: "Pet"`, unique `pet_*` reactions, and
+  unique `SANCTUARY_HOP_STYLES` hops. Post-finale `ranger_fern.festival_menu`,
+  `sanctuary_picnic`, and `festival_dad` celebrate the restored Old Mill,
+  Sunken Sea-Glass Grotto, Deep Crystal Cavern, Pinecone Hot Springs, and
+  Enchanted Canopy while maintaining strict §1.2 Milo secrecy prior to
+  `milo_revealed`; `club_chest` in `content/story/chapters/act4_forest.ink`
+  displays keepsake memories for all 5 expansion keepsakes (`mill_bell_keepsake`,
+  `sea_glass_pearl`, `prism_tuning_fork`, `hollow_crest_awakened`,
+  `dream_stag_blessing`). Its fixture `sanctuary`
   populates 8 calmed animals with Maddie, Sue, and Jordan; its atmosphere adds
   warm alpine sunbeams, NW lily-pond water glints, and golden wildflower pollen
   motes; its pre-reveal soundtrack plays `"sanctuary"` ("Meadow of Friends")
@@ -5735,10 +5744,14 @@ trunks keep its two exits.
     `{ type: "open-encore-shrine" }`). Locked with a cozy teaser until at least
     one boss is calmed; calming a mini-boss unlocks that boss memory, and
     calming the Ancient Tree finale (`milo_revealed` or `hooded-kid` calm)
-    unlocks all 9 canonical `BOSS_SET_PIECES` bosses (`gull`, `arcade-keeper`,
+    unlocks all 16 canonical `BOSS_SET_PIECES` bosses (`gull`, `arcade-keeper`,
     `lifeguard`, `lodge-keeper`, `art-teacher`, `principal`, `moon-owl`,
-    `taco-chef`, `hooded-kid`, keeping `hooded-kid` spoiler-free prior to the
-    finale).
+    `taco-chef`, plus the 7 expansion bosses `custodian` Caretaker Bramble,
+    `mill-keeper` Millkeeper Bram, `harbor-master` Captain Anchor,
+    `glass-sculptor` Sculptor Marina, `quartz-guardian` Quartz Guardian Stag,
+    `ski-captain` Captain Holt, `dream-stag` Dreamweaver Stag, and climactic
+    finale `hooded-kid`, keeping `hooded-kid` spoiler-free prior to the
+    finale; 16 unique trophies and 48 Star Challenge stars total).
   - Three optional toggleable **Star Challenge** modifiers (`ENCORE_MODIFIER_IDS`):
     `brisk-breeze` (`applyEncoreCheckSpec` tightens timing check windows across
     all 8 check kinds while preserving Gentle Timing grace so Gentle Timing
@@ -7627,12 +7640,16 @@ trunks keep its two exits.
   `card-close` UI foley via `onOverlayChange`.
 - **Valley Merit Ribbons & Live Stitched Ribbon-Earned Toast** (Elevation Track
   E18B, Milestone 176, expanded to the **Grand 16-Ribbon Tapestry** in Milestone
-  200, Owner-Unlocked §13): pure zero-DOM engine (`src/core/ribbons.ts`) defining
-  16 canonical full-journey achievements (`MERIT_RIBBON_IDS`: `first-friend`,
+  200 and **Full-World 20-Ribbon Tapestry** in Phase D, Owner-Unlocked §13):
+  pure zero-DOM engine (`src/core/ribbons.ts` + extracted
+  `src/core/ribbons-specs.ts`, both strictly `<= 520` lines) defining 20
+  canonical full-journey achievements (`MERIT_RIBBON_IDS`: `first-friend`,
   `party-reunited`, `star-line-explorer`, `gem-scholar`, `master-angler`,
   `arcade-champion`, `taco-fiesta`, `sanctuary-guardian`, `neighborhood-hearts`,
   `alpine-stargazer`, `starlight-keeper`, `heart-collector`, `encore-star`,
-  `cozy-decorator`, `puzzle-solver`, and crowning 16th `valley-legend`) across
+  `cozy-decorator`, `puzzle-solver`, the 4 Act expansion mastery ribbons
+  `mill-restorer`, `grotto-harmonist`, `cavern-trailblazer`,
+  `canopy-dreamweaver`, and crowning 20th `valley-legend`) across
   categories `"story" | "explore" | "arcade" | "mastery"` with twin parity
   evaluators `evaluateMeritRibbons` (core world/state/records),
   `evaluateMeritRibbonsFromJournal` (rendered `JournalView` projection via

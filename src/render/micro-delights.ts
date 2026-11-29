@@ -316,7 +316,7 @@ export function scenicBenchChatter(
     tone: "warm" };
 }
 
-// --- 5. Unique Sanctuary Calm Critter Pet Hops (All 17 Species) ---
+// --- 5. Unique Sanctuary Calm Critter Pet Hops (All 22 Species) ---
 
 export type SanctuaryHopStyle =
   | "spring-leap" | "excited-bounce" | "wing-flutter" | "belly-waddle" | "double-hop"
@@ -334,6 +334,9 @@ export const SANCTUARY_HOP_STYLES: Readonly<Record<string, SanctuaryHopStyle>> =
   "sanctuary-hedgehog": "roll-pop", "sanctuary-squirrel": "twirl-hop",
   "sanctuary-raccoon": "twirl-hop", "sanctuary-crystal-mole": "peek-hop",
   "sanctuary-crab": "pinch-dance",
+  "sanctuary-otter": "belly-waddle", "sanctuary-pelican": "wing-flutter",
+  "sanctuary-echo-fox": "twirl-hop", "sanctuary-quartz-badger": "peek-hop",
+  "sanctuary-star-moth": "wing-flutter",
 };
 
 const pose = (

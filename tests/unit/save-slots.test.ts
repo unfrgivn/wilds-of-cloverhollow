@@ -259,7 +259,7 @@ describe("save-slots: summarizeSlot", () => {
     expect(mid.gemCount).toBe(2);
     expect(mid.gemTotal).toBe(7);
     expect(mid.ribbonCount).toBe(2);
-    expect(mid.ribbonTotal).toBe(16);
+    expect(mid.ribbonTotal).toBe(20);
     expect(mid.crown).toBe("none");
     expect(mid.savedAt).toBe(savedAt);
     expect(mid.savedLabel).toBe("5m ago");
@@ -277,15 +277,15 @@ describe("save-slots: summarizeSlot", () => {
     const tacoRecords: MinigameRecords = { ...emptyRecords, taco: 600 };
 
     const almostLegend = summarizeSlot(world, 3, legendState, { records: emptyRecords });
-    expect(almostLegend.ribbonCount).toBe(15);
+    expect(almostLegend.ribbonCount).toBe(19);
     expect(almostLegend.crown).toBe("explorer");
     expect(almostLegend.detailLine).toBe("Clubhouse · ★ 100% Valley Explorer");
 
     const legend = summarizeSlot(world, 3, legendState, { records: tacoRecords });
-    expect(legend.ribbonCount).toBe(16);
-    expect(legend.ribbonTotal).toBe(16);
+    expect(legend.ribbonCount).toBe(20);
+    expect(legend.ribbonTotal).toBe(20);
     expect(legend.crown).toBe("legend");
-    expect(legend.detailLine).toBe("Clubhouse · ★ 16/16 Valley Legend");
+    expect(legend.detailLine).toBe("Clubhouse · ★ 20/20 Valley Legend");
   });
 });
 

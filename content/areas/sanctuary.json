@@ -938,6 +938,151 @@
       "visibleWhenCalmed": "crab"
     },
     {
+      "id": "sanctuary-otter",
+      "point": {
+        "x": 420,
+        "y": 820
+      },
+      "facing": "right",
+      "footprint": [
+        [
+          404,
+          806
+        ],
+        [
+          436,
+          806
+        ],
+        [
+          436,
+          826
+        ],
+        [
+          404,
+          826
+        ]
+      ],
+      "knot": "pet_otter",
+      "prompt": "Pet",
+      "visibleWhenCalmed": "otter"
+    },
+    {
+      "id": "sanctuary-pelican",
+      "point": {
+        "x": 600,
+        "y": 935
+      },
+      "facing": "right",
+      "footprint": [
+        [
+          584,
+          921
+        ],
+        [
+          616,
+          921
+        ],
+        [
+          616,
+          941
+        ],
+        [
+          584,
+          941
+        ]
+      ],
+      "knot": "pet_pelican",
+      "prompt": "Pet",
+      "visibleWhenCalmed": "pelican"
+    },
+    {
+      "id": "sanctuary-echo-fox",
+      "point": {
+        "x": 950,
+        "y": 1000
+      },
+      "facing": "left",
+      "footprint": [
+        [
+          934,
+          986
+        ],
+        [
+          966,
+          986
+        ],
+        [
+          966,
+          1006
+        ],
+        [
+          934,
+          1006
+        ]
+      ],
+      "knot": "pet_echo_fox",
+      "prompt": "Pet",
+      "visibleWhenCalmed": "echo-fox"
+    },
+    {
+      "id": "sanctuary-quartz-badger",
+      "point": {
+        "x": 1030,
+        "y": 860
+      },
+      "facing": "left",
+      "footprint": [
+        [
+          1014,
+          846
+        ],
+        [
+          1046,
+          846
+        ],
+        [
+          1046,
+          866
+        ],
+        [
+          1014,
+          866
+        ]
+      ],
+      "knot": "pet_quartz_badger",
+      "prompt": "Pet",
+      "visibleWhenCalmed": "quartz-badger"
+    },
+    {
+      "id": "sanctuary-star-moth",
+      "point": {
+        "x": 1510,
+        "y": 410
+      },
+      "facing": "left",
+      "footprint": [
+        [
+          1494,
+          396
+        ],
+        [
+          1526,
+          396
+        ],
+        [
+          1526,
+          416
+        ],
+        [
+          1494,
+          416
+        ]
+      ],
+      "knot": "pet_star_moth",
+      "prompt": "Pet",
+      "visibleWhenCalmed": "star-moth"
+    },
+    {
       "id": "milo",
       "point": {
         "x": 910,

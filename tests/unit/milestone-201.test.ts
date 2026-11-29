@@ -96,22 +96,26 @@ describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", () => 
 
   it("places the 4 new Elevation ribbons before valley-legend with twin parity at 0, 8, and 16",
     () => {
-      expect(MERIT_RIBBON_IDS).toHaveLength(16);
+      expect(MERIT_RIBBON_IDS).toHaveLength(20);
       expect(MERIT_RIBBON_IDS[11]).toBe("heart-collector");
       expect(MERIT_RIBBON_IDS[12]).toBe("encore-star");
       expect(MERIT_RIBBON_IDS[13]).toBe("cozy-decorator");
       expect(MERIT_RIBBON_IDS[14]).toBe("puzzle-solver");
-      expect(MERIT_RIBBON_IDS[15]).toBe("valley-legend");
+      expect(MERIT_RIBBON_IDS[15]).toBe("mill-restorer");
+      expect(MERIT_RIBBON_IDS[16]).toBe("grotto-harmonist");
+      expect(MERIT_RIBBON_IDS[17]).toBe("cavern-trailblazer");
+      expect(MERIT_RIBBON_IDS[18]).toBe("canopy-dreamweaver");
+      expect(MERIT_RIBBON_IDS[19]).toBe("valley-legend");
 
-      // 1. Empty fresh journey: 0/16
+      // 1. Empty fresh journey: 0/20
       const emptyCore = evaluateMeritRibbons(world, baseState);
       const emptyJournal = evaluateMeritRibbonsFromJournal(buildOpenView(baseState));
       expect(emptyCore).toEqual(emptyJournal);
       expect(emptyCore.earned).toBe(0);
-      expect(emptyCore.total).toBe(16);
+      expect(emptyCore.total).toBe(20);
       expect(emptyCore.complete).toBe(false);
 
-      // 2. Mid-journey 8/16 (includes cozy-decorator & puzzle-solver earned,
+      // 2. Mid-journey 8/20 (includes cozy-decorator & puzzle-solver earned,
       //    heart-collector 3/6 & encore-star 0/1 locked)
       const midState: State = withVars(
         {
@@ -140,7 +144,7 @@ describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", () => 
       const midJournal = evaluateMeritRibbonsFromJournal(buildOpenView(midState, midRecords));
       expect(midCore).toEqual(midJournal);
       expect(midCore.earned).toBe(8);
-      expect(midCore.total).toBe(16);
+      expect(midCore.total).toBe(20);
       expect(midCore.complete).toBe(false);
       const byId = new Map(midCore.ribbons.map((r) => [r.id, r]));
       expect(byId.get("heart-collector")).toMatchObject({ earned: false, progressText: "3/6" });
@@ -148,7 +152,7 @@ describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", () => 
       expect(byId.get("cozy-decorator")).toMatchObject({ earned: true, progressText: "★ Earned" });
       expect(byId.get("puzzle-solver")).toMatchObject({ earned: true, progressText: "★ Earned" });
 
-      // 3. Complete 16/16 Grand Tapestry
+      // 3. Complete 20/20 Grand Tapestry
       const fullState: State = withVars(
         {
           ...baseState,
@@ -166,8 +170,8 @@ describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", () => 
       const fullCore = evaluateMeritRibbons(world, fullState, fullRecords);
       const fullJournal = evaluateMeritRibbonsFromJournal(buildOpenView(fullState, fullRecords));
       expect(fullCore).toEqual(fullJournal);
-      expect(fullCore.earned).toBe(16);
-      expect(fullCore.total).toBe(16);
+      expect(fullCore.earned).toBe(20);
+      expect(fullCore.total).toBe(20);
       expect(fullCore.complete).toBe(true);
       expect(fullCore.ribbons.every((r) => r.earned && r.progressText === "★ Earned")).toBe(true);
     },

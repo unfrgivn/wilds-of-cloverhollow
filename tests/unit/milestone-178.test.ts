@@ -99,11 +99,11 @@ describe("Milestone 176: Valley Merit Ribbons (Track E18B)", () => {
     const emptyJournal = evaluateMeritRibbonsFromJournal(buildOpenView(baseState));
     expect(emptyCore).toEqual(emptyJournal);
     expect(emptyCore.earned).toBe(0);
-    expect(emptyCore.total).toBe(16);
+    expect(emptyCore.total).toBe(MERIT_RIBBON_IDS.length);
     expect(emptyCore.complete).toBe(false);
     expect(emptyCore.ribbons.map((r) => r.id)).toEqual([...MERIT_RIBBON_IDS]);
 
-    // 2. Mid-journey: 5/16 (first-friend, party-reunited, star-line-explorer, taco-fiesta,
+    // 2. Mid-journey: 5/20 (first-friend, party-reunited, star-line-explorer, taco-fiesta,
     //    alpine-stargazer) + partial counts for gems (3/7), fish (2/6), prizes (4/13).
     const midState: State = withVars(
       {
@@ -126,7 +126,7 @@ describe("Milestone 176: Valley Merit Ribbons (Track E18B)", () => {
     const midJournal = evaluateMeritRibbonsFromJournal(buildOpenView(midState, midRecords));
     expect(midCore).toEqual(midJournal);
     expect(midCore.earned).toBe(5);
-    expect(midCore.total).toBe(16);
+    expect(midCore.total).toBe(MERIT_RIBBON_IDS.length);
     expect(midCore.complete).toBe(false);
     expect(midCore.ribbons.filter((r) => r.earned).map((r) => r.id)).toEqual([
       "first-friend",
@@ -141,7 +141,7 @@ describe("Milestone 176: Valley Merit Ribbons (Track E18B)", () => {
     expect(byId.get("arcade-champion")?.progressText).toBe("4/13");
     expect(byId.get("valley-legend")?.progressText).toBe("14/75");
 
-    // 3. Complete 100% Valley Legend: 16/16
+    // 3. Complete 100% Valley Legend: 20/20
     const fullState: State = withVars(
       {
         ...baseState,
@@ -159,8 +159,8 @@ describe("Milestone 176: Valley Merit Ribbons (Track E18B)", () => {
     const fullCore = evaluateMeritRibbons(world, fullState, fullRecords);
     const fullJournal = evaluateMeritRibbonsFromJournal(buildOpenView(fullState, fullRecords));
     expect(fullCore).toEqual(fullJournal);
-    expect(fullCore.earned).toBe(16);
-    expect(fullCore.total).toBe(16);
+    expect(fullCore.earned).toBe(MERIT_RIBBON_IDS.length);
+    expect(fullCore.total).toBe(MERIT_RIBBON_IDS.length);
     expect(fullCore.complete).toBe(true);
     expect(fullCore.ribbons.every((r) => r.earned && r.progressText === "★ Earned")).toBe(true);
   });
@@ -331,8 +331,8 @@ describe("Milestone 176: Valley Merit Ribbons (Track E18B)", () => {
     expect(uiSource.toLowerCase()).not.toContain("<text");
 
     const allRibbons = evaluateMeritRibbons(world, baseState).ribbons;
-    expect(new Set(allRibbons.map((r) => r.title)).size).toBe(16);
-    expect(new Set(allRibbons.map((r) => r.color)).size).toBe(16);
+    expect(new Set(allRibbons.map((r) => r.title)).size).toBe(MERIT_RIBBON_IDS.length);
+    expect(new Set(allRibbons.map((r) => r.color)).size).toBe(MERIT_RIBBON_IDS.length);
     for (const ribbon of allRibbons) {
       const lockedSvg = meritRibbonEmblemMarkup(ribbon);
       const earnedSvg = meritRibbonEmblemMarkup({ ...ribbon, earned: true });

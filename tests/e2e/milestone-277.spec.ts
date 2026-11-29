@@ -83,7 +83,7 @@ test.describe("Milestone 277: Modal WCAG Live-Regions, List Roles & Save Bookmar
       await expect(ribbonsCount).toHaveAttribute("aria-live", "polite");
       await expect(ribbonsCount).toHaveAttribute("aria-atomic", "true");
       await expect(page.locator(".journal-ribbons-grid")).toHaveAttribute("role", "list");
-      expect(await page.locator('.journal-ribbon-tile[role="listitem"]').count()).toBe(16);
+      expect(await page.locator('.journal-ribbon-tile[role="listitem"]').count()).toBe(20);
       await page.keyboard.press("Escape");
       await expect(page.locator(".journal-ribbons-card")).toBeHidden();
 
@@ -105,7 +105,7 @@ test.describe("Milestone 277: Modal WCAG Live-Regions, List Roles & Save Bookmar
       await expect(encoreCount).toHaveAttribute("aria-live", "polite");
       await expect(encoreCount).toHaveAttribute("aria-atomic", "true");
       await expect(page.locator(".journal-encore-grid")).toHaveAttribute("role", "list");
-      expect(await page.locator('.journal-encore-tile[role="listitem"]').count()).toBe(9);
+      expect(await page.locator('.journal-encore-tile[role="listitem"]').count()).toBe(16);
       await page.keyboard.press("Escape");
       await expect(page.locator(".journal-encore-card")).toBeHidden();
 

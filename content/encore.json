@@ -112,6 +112,83 @@
       "isFinale": false
     },
     {
+      "critterId": "custodian",
+      "title": "Caretaker Bramble",
+      "calmTitle": "Caretaker Bramble",
+      "region": "School Basement",
+      "blurb": "Tame spinning soapy brooms across the School Craft & Supply Cellar!",
+      "encoreIntro": "Dream Memory: Caretaker Bramble's soapy brooms whirl across the craft cellar!",
+      "trophyId": "bramble-brass-broom",
+      "trophyName": "Brass Broom Trophy",
+      "isFinale": false
+    },
+    {
+      "critterId": "mill-keeper",
+      "title": "Millkeeper Bram",
+      "calmTitle": "Millkeeper Bram",
+      "region": "Old Mill Bell Loft",
+      "blurb": "Lasso through a sunlit flour-sack whirl above the Old Mill creek!",
+      "encoreIntro": "Dream Memory: Millkeeper Bram spins flour clouds beneath the sunlit mill bell!",
+      "trophyId": "bram-mill-bell",
+      "trophyName": "Brass Mill Bell Trophy",
+      "isFinale": false
+    },
+    {
+      "critterId": "harbor-master",
+      "title": "Captain Anchor",
+      "calmTitle": "Captain Anchor",
+      "region": "Whispering Kelp Cove",
+      "blurb": "Catch bouncing pastel buoys along the breezy kelp-cove tide pools!",
+      "encoreIntro": "Dream Memory: Captain Anchor rallies a breezy buoy volley across Kelp Cove!",
+      "trophyId": "anchor-tide-buoy",
+      "trophyName": "Tide Buoy Trophy",
+      "isFinale": false
+    },
+    {
+      "critterId": "glass-sculptor",
+      "title": "Sculptor Marina",
+      "calmTitle": "Sculptor Marina",
+      "region": "Sunken Sea-Glass Grotto",
+      "blurb": "Echo shimmering tidal chimes in the Sunken Sea-Glass Grotto!",
+      "encoreIntro": "Dream Memory: Sculptor Marina conducts a hurricane of sea-glass chimes!",
+      "trophyId": "marina-chorus-pearl",
+      "trophyName": "Chorus Pearl Trophy",
+      "isFinale": false
+    },
+    {
+      "critterId": "quartz-guardian",
+      "title": "Quartz Guardian Stag",
+      "calmTitle": "Quartz Guardian Stag",
+      "region": "Crystal Cavern Geode Heart",
+      "blurb": "Steady your balance against the Quartz Stag's prismatic antler glow!",
+      "encoreIntro": "Dream Memory: Quartz Guardian Stag lifts crystal antlers in lavender light!",
+      "trophyId": "quartz-tuning-fork",
+      "trophyName": "Quartz Tuning Fork Trophy",
+      "isFinale": false
+    },
+    {
+      "critterId": "ski-captain",
+      "title": "Captain Holt",
+      "calmTitle": "Captain Holt",
+      "region": "Pinecone Hot Springs",
+      "blurb": "Catch shimmering alpine beacons beside the steaming cedar hot springs!",
+      "encoreIntro": "Dream Memory: Captain Holt signals an alpine beacon volley over the hot springs!",
+      "trophyId": "holt-thermal-beacon",
+      "trophyName": "Thermal Beacon Trophy",
+      "isFinale": false
+    },
+    {
+      "critterId": "dream-stag",
+      "title": "Dreamweaver Stag",
+      "calmTitle": "Dreamweaver Stag",
+      "region": "Heartwood Sanctuary Gate",
+      "blurb": "Echo the Dreamweaver Stag's starlight antler symphony beneath the boughs!",
+      "encoreIntro": "Dream Memory: Dreamweaver Stag weaves starlight across the Heartwood gate!",
+      "trophyId": "dream-antler-chime",
+      "trophyName": "Starlight Antler Chime Trophy",
+      "isFinale": false
+    },
+    {
       "critterId": "hooded-kid",
       "title": "Ancient Tree Finale",
       "calmTitle": "Ancient Tree Finale",

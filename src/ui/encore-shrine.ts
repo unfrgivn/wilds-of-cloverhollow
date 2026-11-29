@@ -355,6 +355,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       selectedId = nextBoss.critterId;
       selectHandler?.();
       renderAll();
+      rosterGrid.querySelector<HTMLElement>(".encore-boss-card.is-selected")
+        ?.scrollIntoView?.({ block: "nearest" });
     }
   };
 

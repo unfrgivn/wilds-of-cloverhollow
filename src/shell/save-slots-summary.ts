@@ -213,7 +213,7 @@ export function summarizeSlot(
 
   let detailLine: string;
   if (crown === "legend") {
-    detailLine = `${areaLabel} · ★ 16/16 Valley Legend`;
+    detailLine = `${areaLabel} · ★ ${ribbons.total}/${ribbons.total} Valley Legend`;
   } else if (crown === "explorer") {
     detailLine = `${areaLabel} · ★ 100% Valley Explorer`;
   } else {

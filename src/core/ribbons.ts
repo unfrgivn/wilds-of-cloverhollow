@@ -3,54 +3,32 @@ import {
   journalKeepsakes,
   journalProgress,
   valleyCompletion,
-  type KeepsakeId,
 } from "./journal";
+import {
+  MERIT_RIBBON_IDS,
+  MERIT_RIBBON_SPECS,
+  type ExpansionMasteryFacts,
+  type MeritRibbonCategory,
+  type MeritRibbonEntry,
+  type MeritRibbonFacts,
+  type MeritRibbonId,
+  type MeritRibbonSummary,
+} from "./ribbons-specs";
 import type { State, World } from "./types";
 
-export const MERIT_RIBBON_IDS = [
-  "first-friend",
-  "party-reunited",
-  "star-line-explorer",
-  "gem-scholar",
-  "master-angler",
-  "arcade-champion",
-  "taco-fiesta",
-  "sanctuary-guardian",
-  "neighborhood-hearts",
-  "alpine-stargazer",
-  "starlight-keeper",
-  "heart-collector",
-  "encore-star",
-  "cozy-decorator",
-  "puzzle-solver",
-  "valley-legend",
-] as const;
-
-export type MeritRibbonId = (typeof MERIT_RIBBON_IDS)[number];
-
-export type MeritRibbonCategory = "story" | "explore" | "arcade" | "mastery";
-
-export type MeritRibbonEntry = {
-  id: MeritRibbonId;
-  title: string;
-  category: MeritRibbonCategory;
-  color: string;
-  description: string;
-  progressText: string;
-  earned: boolean;
-};
-
-export type MeritRibbonSummary = {
-  earned: number;
-  total: number;
-  complete: boolean;
-  ribbons: MeritRibbonEntry[];
+export {
+  MERIT_RIBBON_IDS,
+  type ExpansionMasteryFacts,
+  type MeritRibbonCategory,
+  type MeritRibbonEntry,
+  type MeritRibbonId,
+  type MeritRibbonSummary,
 };
 
 export type MeritRibbonJournalInput = {
   stickersOwned?: number;
   stickersTotal?: number;
-  stickers?: readonly { owned: boolean }[];
+  stickers?: readonly { id?: string; owned: boolean }[];
   prizesOwned?: number;
   prizesTotal?: number;
   prizes?: readonly { owned: boolean }[];
@@ -66,205 +44,45 @@ export type MeritRibbonJournalInput = {
   encoreTrophies?: number;
   decorCount?: number;
   puzzlesSolved?: number;
+  expansionMastery?: ExpansionMasteryFacts;
 };
 
-type MeritRibbonFacts = {
-  stickersOwned: number;
-  hasSue: boolean;
-  hasJordan: boolean;
-  gemsFound: number;
-  gemsTotal: number;
-  fishCaught: number;
-  fishTotal: number;
-  prizesOwned: number;
-  prizesTotal: number;
-  tacoScore: number;
-  ownedKeepsakes: ReadonlySet<string>;
-  heartToHeartsCompleted: number;
-  encoreTrophies: number;
-  decorCount: number;
-  puzzlesSolved: number;
-  valleyComplete: boolean;
-  collectiblesOwned: number;
-  collectiblesTotal: number;
-};
-
-type MeritRibbonSpec = {
-  id: MeritRibbonId;
-  title: string;
-  category: MeritRibbonCategory;
-  color: string;
-  description: string;
-  evaluate: (facts: MeritRibbonFacts) => { earned: boolean; progressText: string };
-};
-
-const EARNED_TEXT = "★ Earned";
-
-function binaryProgress(earned: boolean): { earned: boolean; progressText: string } {
-  return { earned, progressText: earned ? EARNED_TEXT : "0/1" };
+/** Evaluates all 4 Act expansion mastery milestones from stickers, bosses, and story flags. */
+export function evaluateExpansionMastery(
+  world: Pick<World, "storyVariable">,
+  state: Pick<State, "stickers" | "ink"> & Partial<Pick<State, "critters">>,
+): ExpansionMasteryFacts {
+  const flag = (name: string): boolean => world.storyVariable(state.ink, name) === true;
+  const calm = (id: string): boolean =>
+    state.stickers.includes(id) || state.critters?.[id] === "calm";
+  const act1 =
+    (calm("custodian") ? 1 : 0) +
+    (calm("mill-keeper") || flag("mill_wheel_restored") || flag("mill_bell_keepsake") ? 1 : 0);
+  const act2 =
+    (calm("harbor-master") ? 1 : 0) +
+    (calm("glass-sculptor") || flag("grotto_cleared") || flag("sea_glass_pearl") ? 1 : 0);
+  const act3 =
+    (calm("quartz-guardian") || flag("cavern_deep_cleared") || flag("prism_tuning_fork") ? 1 : 0) +
+    (calm("ski-captain") ? 1 : 0);
+  const act4 =
+    calm("dream-stag") || flag("starlight_nexus_cleared") || flag("dream_stag_blessing");
+  return { act1, act2, act3, act4 };
 }
 
-function countProgress(
-  owned: number,
-  target: number,
-  earnedOverride?: boolean,
-): { earned: boolean; progressText: string } {
-  const earned = earnedOverride ?? (target > 0 && owned >= target);
-  if (earned) return { earned: true, progressText: EARNED_TEXT };
-  const clamped = Math.max(0, Math.min(owned, target));
-  return { earned: false, progressText: `${clamped}/${target}` };
+function expansionMasteryFromStickers(
+  stickers?: readonly { id?: string; owned: boolean }[],
+): ExpansionMasteryFacts {
+  const owned = new Set<string>();
+  for (const item of stickers ?? []) {
+    if (item.owned && typeof item.id === "string") owned.add(item.id);
+  }
+  return {
+    act1: (owned.has("custodian") ? 1 : 0) + (owned.has("mill-keeper") ? 1 : 0),
+    act2: (owned.has("harbor-master") ? 1 : 0) + (owned.has("glass-sculptor") ? 1 : 0),
+    act3: (owned.has("quartz-guardian") ? 1 : 0) + (owned.has("ski-captain") ? 1 : 0),
+    act4: owned.has("dream-stag"),
+  };
 }
-
-function keepsakeProgress(
-  facts: MeritRibbonFacts,
-  id: KeepsakeId,
-): { earned: boolean; progressText: string } {
-  return binaryProgress(facts.ownedKeepsakes.has(id));
-}
-
-const MERIT_RIBBON_SPECS: readonly MeritRibbonSpec[] = [
-  {
-    id: "first-friend",
-    title: "First Friend",
-    category: "story",
-    color: "#f09bb4",
-    description: "Calm your first fizzy critter and earn a sticker.",
-    evaluate: (facts) => binaryProgress(facts.stickersOwned >= 1),
-  },
-  {
-    id: "party-reunited",
-    title: "Best Friends Forever",
-    category: "story",
-    color: "#7ec8f2",
-    description: "Reunite Fae, Maddie, Sue, and Jordan in one party.",
-    evaluate: (facts) =>
-      countProgress((facts.hasSue ? 1 : 0) + (facts.hasJordan ? 1 : 0), 2),
-  },
-  {
-    id: "star-line-explorer",
-    title: "Star-Line Explorer",
-    category: "explore",
-    color: "#f2c44d",
-    description: "Fill Buster's Stamp Card and earn the Golden Whistle.",
-    evaluate: (facts) => keepsakeProgress(facts, "star-whistle"),
-  },
-  {
-    id: "gem-scholar",
-    title: "Star Gem Scholar",
-    category: "explore",
-    color: "#b580e8",
-    description: "Discover all 7 Valley Star Gems for Grandpa Barnaby.",
-    evaluate: (facts) =>
-      countProgress(facts.gemsFound, Math.max(7, facts.gemsTotal), facts.gemsFound >= 7),
-  },
-  {
-    id: "master-angler",
-    title: "Bay Master Angler",
-    category: "arcade",
-    color: "#5fc9d8",
-    description: "Reel in all 6 species in Sue's Catch Book.",
-    evaluate: (facts) =>
-      countProgress(facts.fishCaught, Math.max(6, facts.fishTotal), facts.fishCaught >= 6),
-  },
-  {
-    id: "arcade-champion",
-    title: "Arcade Star Champion",
-    category: "arcade",
-    color: "#f2a25c",
-    description: "Collect all 13 Cloverhollow Arcade prizes.",
-    evaluate: (facts) => {
-      const target = facts.prizesTotal > 0 ? facts.prizesTotal : 13;
-      const earned = facts.prizesTotal > 0 && facts.prizesOwned >= facts.prizesTotal;
-      return countProgress(facts.prizesOwned, target, earned);
-    },
-  },
-  {
-    id: "taco-fiesta",
-    title: "Fiesta Taco Chef",
-    category: "arcade",
-    color: "#e87d6b",
-    description: "Serve a lunch-rush shift at Chef Mateo's Taco Truck.",
-    evaluate: (facts) => binaryProgress(facts.tacoScore > 0),
-  },
-  {
-    id: "sanctuary-guardian",
-    title: "Sanctuary Guardian",
-    category: "explore",
-    color: "#72c77d",
-    description: "Earn Ranger Fern's woven Sanctuary Clover Wreath.",
-    evaluate: (facts) => keepsakeProgress(facts, "clover-wreath"),
-  },
-  {
-    id: "neighborhood-hearts",
-    title: "Neighborhood Friends",
-    category: "story",
-    color: "#e997c9",
-    description: "Visit both Milo's Sketch Loft and Rosie's Flower Cottage.",
-    evaluate: (facts) => keepsakeProgress(facts, "loft-sketch"),
-  },
-  {
-    id: "alpine-stargazer",
-    title: "Alpine Stargazer",
-    category: "explore",
-    color: "#87b8f0",
-    description: "Ride the Ski Lift and read Alpine Summit's aurora legend.",
-    evaluate: (facts) => keepsakeProgress(facts, "aurora-rubbing"),
-  },
-  {
-    id: "starlight-keeper",
-    title: "Starlight Chime Keeper",
-    category: "explore",
-    color: "#6fd6c4",
-    description: "Solve Starlight Island's four-note seashell chime puzzle.",
-    evaluate: (facts) => keepsakeProgress(facts, "shell-shard"),
-  },
-  {
-    id: "heart-collector",
-    title: "Heartfelt Confidant",
-    category: "story",
-    color: "#f08aa8",
-    description: "Share all 6 Party Heart-to-Hearts across Cloverhollow.",
-    evaluate: (facts) => countProgress(facts.heartToHeartsCompleted, 6),
-  },
-  {
-    id: "encore-star",
-    title: "Dream Encore Champion",
-    category: "mastery",
-    color: "#e8b84b",
-    description: "Earn a Star Trophy at the Wildlife Sanctuary's Dream Shrine.",
-    evaluate: (facts) => binaryProgress(facts.encoreTrophies >= 1),
-  },
-  {
-    id: "cozy-decorator",
-    title: "Cozy Home Stylist",
-    category: "explore",
-    color: "#88c999",
-    description: "Decorate Fae's Bedroom or Clubhouse with a keepsake or swatch.",
-    evaluate: (facts) => binaryProgress(facts.decorCount >= 1),
-  },
-  {
-    id: "puzzle-solver",
-    title: "Trailblazer Solver",
-    category: "explore",
-    color: "#74c0ef",
-    description: "Solve a spatial tool puzzle across Cloverhollow's wilds.",
-    evaluate: (facts) => binaryProgress(facts.puzzlesSolved >= 1),
-  },
-  {
-    id: "valley-legend",
-    title: "100% Valley Legend",
-    category: "mastery",
-    color: "#eab949",
-    description: "Complete every sticker, prize, fish, gem, and keepsake.",
-    evaluate: (facts) => {
-      if (facts.valleyComplete) return { earned: true, progressText: EARNED_TEXT };
-      if (facts.collectiblesTotal > 0) {
-        return countProgress(facts.collectiblesOwned, facts.collectiblesTotal, false);
-      }
-      return { earned: false, progressText: "0/63" };
-    },
-  },
-];
 
 function buildMeritRibbonSummary(facts: MeritRibbonFacts): MeritRibbonSummary {
   const ribbons: MeritRibbonEntry[] = MERIT_RIBBON_SPECS.map((spec) => {
@@ -329,11 +147,11 @@ export function newlyEarnedRibbons(
   return next.ribbons.filter((item) => item.earned && !previouslyEarned.has(item.id));
 }
 
-/** Evaluates all 16 canonical Valley Merit Ribbons from core world, state, and arcade records. */
+/** Evaluates all 20 canonical Valley Merit Ribbons from core world, state, and arcade records. */
 export function evaluateMeritRibbons(
   world: Pick<World, "stickers" | "arcade" | "storyVariable">,
   state: Pick<State, "stickers" | "prizes" | "caughtFish" | "ink" | "party"> &
-    Partial<Pick<State, "finale" | "encore" | "decor" | "puzzles">>,
+    Partial<Pick<State, "finale" | "encore" | "decor" | "puzzles" | "critters">>,
   records?: { taco?: number },
 ): MeritRibbonSummary {
   const progress = journalProgress(world, state);
@@ -365,13 +183,14 @@ export function evaluateMeritRibbons(
     encoreTrophies: countEncoreTrophies(state.encore),
     decorCount: countDecorCustomizations(state.decor),
     puzzlesSolved: countSolvedPuzzles(state.puzzles),
+    expansionMastery: evaluateExpansionMastery(world, state),
     valleyComplete: completion.complete,
     collectiblesOwned: completion.owned,
     collectiblesTotal: completion.total,
   });
 }
 
-/** Projects all 16 Valley Merit Ribbons directly from a rendered JournalView snapshot. */
+/** Projects all 20 Valley Merit Ribbons directly from a rendered JournalView snapshot. */
 export function evaluateMeritRibbonsFromJournal(
   input: MeritRibbonJournalInput,
 ): MeritRibbonSummary {
@@ -430,6 +249,7 @@ export function evaluateMeritRibbonsFromJournal(
     encoreTrophies: input.encoreTrophies ?? 0,
     decorCount: input.decorCount ?? 0,
     puzzlesSolved: input.puzzlesSolved ?? 0,
+    expansionMastery: input.expansionMastery ?? expansionMasteryFromStickers(input.stickers),
     valleyComplete,
     collectiblesOwned,
     collectiblesTotal,

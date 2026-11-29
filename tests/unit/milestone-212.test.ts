@@ -96,8 +96,8 @@ describe("Milestone 211: Clubhouse Dream Encore Star Trophy & Journal Trophy Cas
       y: ENCORE_TROPHY_PERCH.y,
       zIndex: ENCORE_TROPHY_PERCH.zIndex,
       scale: ENCORE_TROPHY_PERCH.scale,
-      earned: 9,
-      total: 9,
+      earned: 16,
+      total: 16,
       complete: true,
     });
 
@@ -141,13 +141,13 @@ describe("Milestone 211: Clubhouse Dream Encore Star Trophy & Journal Trophy Cas
     expect(calmA.sparkles.every((spark) => spark.rotation === 0)).toBe(true);
   });
 
-  it("keeps encoreJournalSummary spoiler-free pre-reveal and projects 9 bosses & stars", () => {
+  it("keeps encoreJournalSummary spoiler-free pre-reveal and projects 16 bosses & stars", () => {
     const preReveal = stateWith("clubhouse");
     const locked = encoreJournalSummary(world, preReveal);
     expect(locked.unlocked).toBe(false);
     expect(locked.earned).toBe(0);
-    expect(locked.total).toBe(9);
-    expect(locked.entries).toHaveLength(9);
+    expect(locked.total).toBe(16);
+    expect(locked.entries).toHaveLength(16);
 
     const postRevealEmpty = stateWith("clubhouse", {}, { milo_revealed: true });
     const unlockedEmpty = encoreJournalSummary(world, postRevealEmpty);
@@ -182,8 +182,8 @@ describe("Milestone 211: Clubhouse Dream Encore Star Trophy & Journal Trophy Cas
       stateWith("clubhouse", { encore: fullEncoreRecord() }),
     );
     expect(full.unlocked).toBe(true);
-    expect(full.earned).toBe(9);
-    expect(full.total).toBe(9);
+    expect(full.earned).toBe(16);
+    expect(full.total).toBe(16);
     expect(full.entries.every((entry) => entry.won && entry.stars === 3)).toBe(true);
   });
 

@@ -171,7 +171,11 @@ The note from the tree house hood's pocket: "NEXT STOP: THE ARCADE. FIZZ THE HIG
 {kite_returned: A bow from the tail of Rosie's kite. She gave it to me for getting it down! # speaker: Fae}
 {acorn_found: The golden acorn from the knothole in the big oak. The Acorn Squirrel found it! # speaker: Fae}
 {cavern_chime_rung: The shimmering star crystal from Crystal Cavern. It still hums when I hold it! # speaker: Fae}
+{mill_bell_keepsake: Millkeeper Bram's Brass Mill Bell from the Old Cloverhollow Mill! One gentle tap rings out like rushing creek water. # speaker: Fae}
+{sea_glass_pearl: Sculptor Marina's Sea-Glass Chorus Pearl from the Sunken Sea-Glass Grotto! It shimmers with coastal tide-pool light. # speaker: Fae}
 {prism_tuning_fork: The Quartz Guardian Stag's Prism Tuning Fork from the Geode Heart Chamber! Every note shines in lavender light. # speaker: Fae}
+{hollow_crest_awakened: The Ancient Hollow's Heartwood Crest rubbing! Twin woodland bell chimes echo whenever I trace its mossy rings. # speaker: Fae}
+{dream_stag_blessing: The Dreamweaver Stag's Starlight Antler Blessing from the Heartwood Sanctuary Gate! Soft lavender stardust sparkles along its ribbon. # speaker: Fae}
 {spice_returned: Chef Bea's golden Bon Appetit Star Pin! It still smells faintly like warm cinnamon. # speaker: Fae}
 {gem_reward_all: Grandpa Barnaby's Rainbow Star Geode! All seven Star Gems sparkle inside like a tiny galaxy. # speaker: Fae}
 {calmed("moon-owl"): Starry Owl's iridescent Moon Feather! It shimmers softly even with the lid half closed. # speaker: Fae}
@@ -564,6 +568,10 @@ Look how happy all the critters look wearing tiny clover garlands in the sunshin
 Whoa, look at this sunlit valley view, kiddo! Your courage and kindness brought all of Cloverhollow together! # speaker: Dad # pose: party cheer
 {count > 0: Look at all {count} calm critters napping in the clover! Not a single fizzy bubble in sight! # speaker: Dad|What a peaceful alpine meadow—not a single fizzy bubble anywhere in sight! # speaker: Dad}
 Chef Mateo even sent up a warm basket of Clover Hills fiesta tacos for the picnic! # speaker: Dad
+{mill_wheel_restored: Millkeeper Bram even ground fresh honey-wheat flour down at the restored Old Mill for the celebration loaves! # speaker: Dad}
+{grotto_cleared: Sue told me the Sunken Sea-Glass Grotto's chimes can be heard all the way from the pier now! # speaker: Dad}
+{cavern_deep_cleared or springs_vents_cooled: And Jordan says the Deep Crystal Cavern and Pinecone Hot Springs are cozier than ever! # speaker: Dad}
+{starlight_nexus_cleared: Even the Enchanted Canopy's starlight boughs are shining peacefully above the woods! # speaker: Dad}
 -> DONE
 
 === festival_chef ===

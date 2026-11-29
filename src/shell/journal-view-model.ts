@@ -36,7 +36,9 @@ import {
   countDecorCustomizations,
   countEncoreTrophies,
   countSolvedPuzzles,
+  evaluateExpansionMastery,
   evaluateMeritRibbons,
+  type ExpansionMasteryFacts,
 } from "../core/ribbons";
 import {
   evaluateStoryChronicleWithHint,
@@ -198,6 +200,7 @@ export function buildJournalView(
   encoreTrophies?: number;
   decorCount?: number;
   puzzlesSolved?: number;
+  expansionMastery?: ExpansionMasteryFacts;
 } {
   const { world, state, mapCentres, art } = params;
   const open = state.journalOpen;
@@ -323,6 +326,7 @@ export function buildJournalView(
     encoreTrophies: open ? countEncoreTrophies(state.encore) : 0,
     decorCount: open ? countDecorCustomizations(state.decor) : 0,
     puzzlesSolved: open ? countSolvedPuzzles(state.puzzles) : 0,
+    expansionMastery: open ? evaluateExpansionMastery(world, state) : undefined,
     hasLantern: params.hasLantern,
     hasFlute: params.hasFlute,
     hasLasso: params.hasLasso,

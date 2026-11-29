@@ -2,6 +2,7 @@ import type { AtlasImage } from "./atlas";
 import type { JournalBadgesRenderView } from "./journal-badges";
 import type { JukeboxMeta } from "./journal-options";
 import type { CastDirectorySummary } from "../core/cast-directory";
+import type { ExpansionMasteryFacts } from "../core/ribbons";
 import type { JournalEncoreSummary } from "../core/encore";
 import type { HeartToHeartSummary } from "../core/heart-to-hearts";
 import type {
@@ -44,6 +45,7 @@ export type JournalFieldNoteSource = {
   encoreTrophies?: number;
   decorCount?: number;
   puzzlesSolved?: number;
+  expansionMastery?: ExpansionMasteryFacts;
   stickersOwned?: number;
   stickersTotal?: number;
   prizesOwned?: number;

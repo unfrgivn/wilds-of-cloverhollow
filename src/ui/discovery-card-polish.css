@@ -1,0 +1,51 @@
+/* Sleek walkthrough step progress bar polish for New Discovery! cards (Milestone 438). */
+.discovery-step-progress {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: #f3ead4;
+  background: color-mix(in srgb, var(--disc-accent, #6b9e56) 18%, #fffdf7);
+  box-shadow: inset 0 1px 1px rgb(71 50 31 / 0.14);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.discovery-step-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background-color: var(--disc-accent, #6b9e56);
+  background: linear-gradient(
+    90deg,
+    var(--disc-accent, #6b9e56) 0%,
+    color-mix(in srgb, var(--disc-accent, #6b9e56) 76%, #fff8dc) 100%
+  );
+  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discovery-step-progress:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+@media (max-height: 480px) {
+  .discovery-step-progress {
+    height: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discovery-step-progress-fill {
+    transition: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .discovery-step-progress-fill {
+  transition: none;
+}

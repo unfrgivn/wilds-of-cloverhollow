@@ -15417,5 +15417,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-438.test.ts` and `tests/e2e/milestone-438.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-438`, `437`, `436`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `81` CSS files guarded), and Chromium & WebKit e2e (`milestone-438`, `437`, `map`, `accessibility`, `battle-scene`, `plaza`, `0` snapshot diffs).
 
+## Milestone 439: Seated Touch `SIT` Prompt Clean Suppression (`src/render/view-projections.ts`, `src/render/view.ts`) & `New Discovery!` Walkthrough Step Progress Bar + Universal Keyboard Parity (`Digit1`–`Digit3`, `[`/`]`, `Home`/`End`, W3C ARIA 1.2 Tablist Arrows) (`src/ui/discovery-card.ts`, `src/ui/discovery-card-polish.css`) **Status:** ✅ Completed (2026-11-29)
+- Eliminates the floating teal `SIT` world prompt hovering over seated Fae on
+  touch phones while resting so Fae's peaceful sprite, `♪` emote, resting
+  motes, and Storybook Rest Plaque stay 100% unobstructed, AND upgrades all
+  multi-step `New Discovery!` walkthrough cards (Rainbow Lasso, Blacklight
+  Lantern, Harmony Flute, Dual-Friend Combos) with a live accent-tinted
+  `role="progressbar"` step bar plus instant `Digit1`–`Digit9` / `[`/`]` /
+  `Home`/`End` / W3C ARIA 1.2 Tablist arrow navigation — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  `src/ui/discovery-card.css`, or `content/` edits, zero save-version bumps,
+  zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Seated Touch Prompt Guard (`src/render/view-projections.ts` `280 <= 425`,
+  `src/render/view.ts` `421 <= 425`):
+  - Added backwards-compatible optional `isResting = false` on
+    `computePromptScreenView` cleanly hiding floating `SIT`/`PET`/`SKIP` world
+    prompts while `this.restingSpot !== null`.
+- `New Discovery!` Progress Bar & Shortcuts (`src/ui/discovery-card.ts` `293 <=
+  425`, `src/ui/discovery-card-polish.css` `51 < 65`):
+  - Exported pure `DiscoveryStepKeyEvent` and `discoveryCardStepJump(event,
+    step, inTablist)` (reusing shared `modalDigitIndex` & `modalBracketDelta`,
+    absorbing held repeats & ignoring OS-modified chords), mounted live
+    `.discovery-step-progress` (`role="progressbar"`, `aria-valuemin="1"`,
+    `aria-valuemax`, `aria-valuenow`, `aria-label`), and enforced `#6b9e56`
+    `:focus-visible`, zero bare `:hover`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`.
+- Evidence: `tests/unit/milestone-439.test.ts`,
+  `tests/e2e/milestone-439.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m438-rest-clean-touch-874.jpg` and
+  `m438-discovery-progress-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**517/517 unit files / 3,117 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `166.78 kB`, max
+  non-vendor `409.42 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `82` CSS files guarded), 20/20
+  Chromium & WebKit Rest/Discovery e2e, and 105/105 Chromium `e27` +
+  `ui-gallery` tests.
+
 
 

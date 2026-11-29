@@ -2167,7 +2167,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   fight, multi-constraint tangent and open-bisector sliding replaces pure-axis
   dead stops so characters glide smoothly through corridors. Followers and
   roaming critters move the same way.
-- Navigation field & smart pathing (`src/core/nav.ts`, `src/shell/nav-steer.ts`,
+- Navigation field & smart pathing (`src/core/nav.ts`, pure zero-cycle
+  `src/core/nav-geom.ts` extracted in Milestone 326 / Track E19BO for
+  `NAV_CELL_SIZE`, `NavField`, `BoundedPolygon`, `boundPolygon`,
+  `signedClearance`, `findSpawnSeed`, `clearanceAt`, `gradientAt`,
+  `nearestWalkablePoint`, `segmentWalkable`, and `stringPull` with identical
+  `===` re-exports keeping `src/core/nav.ts` `< 420` lines and
+  `src/core/nav-geom.ts` `< 260` lines; `src/shell/nav-steer.ts`,
   `src/render/nav-overlay.ts`, `tools/audit-navigation.ts`): a deterministic
   10-unit signed clearance field (`NavField`, zero trig) powers clearance-
   weighted A* with line-of-sight string-pulling (`findPath`), medial-axis
@@ -6991,7 +6997,13 @@ trunks keep its two exits.
   bites, taco orders, and microwave cues announce cleanly to desktop screen
   readers and iOS VoiceOver with zero CSS or layout changes.
 - **Clubhouse Magical Garden & Fae's Inventor Workbench (Milestone 243, Track E8, Art Wave B4):**
-  - Pure deterministic garden engine (`src/core/garden.ts`, `content/garden.json`,
+  - Pure deterministic garden engine (`src/core/garden.ts`, pure zero-cycle
+    `src/core/garden-catalog.ts` extracted in Milestone 326 / Track E19BO for
+    declarative seed/bloom/snack/upgrade catalog types, constants, type guards,
+    bed constructors, and read-only lookup helpers with identical `===`
+    re-exports keeping `src/core/garden.ts` `< 460` lines,
+    `src/core/garden-catalog.ts` `< 240` lines, and every non-`types.ts`
+    `src/core/*.ts` module `<= 620` lines; `content/garden.json`,
     parsed strictly by `src/content/garden-parsers.ts`): 4 wooden planter beds
     along the Clubhouse's outer lower-left deck terrace (`CLUBHOUSE_GARDEN_BED_ANCHORS`
     at `(412, 650)`, `(456, 675)`, `(500, 700)`, `(544, 725)`, rendered live by
@@ -7280,7 +7292,12 @@ trunks keep its two exits.
   Milestone 322), full 2D keyboard
   navigation across `.journal-weather-grid` while open (`ArrowRight`/`ArrowDown`
   forward with wrap, `ArrowLeft`/`ArrowUp` backward with wrap, `Home`/`End`
-  first/last), tactile selection foley via `onWeatherSelect` (`"tool-sparkle"`
+  first/last), instant sky-mode cycling & direct jumps via unmodified `[`/`]`
+  (`BracketLeft`/`BracketRight`), `Digit1`–`6` (`"1"`–`"6"` across all 6
+  `COZY_WEATHER_MODES`), and Steam Deck / Gamepad `LB`/`RB` via exported
+  `stepTab(delta)` (focusing the newly active mode button and routing through
+  `journal-field-note.ts` without flipping Journal pages; Milestone 326 / Track
+  E19BO), tactile selection foley via `onWeatherSelect` (`"tool-sparkle"`
   when selecting cozy weather, `"toggle-off"` when returning to Clear skies,
   paired with `"light"` haptic, firing only on mode change; Milestone 190),
   reduced-motion and iOS tap-selection hygiene, and clean
@@ -7781,8 +7798,10 @@ trunks keep its two exits.
     pills), **Valley Chronicle** (`src/ui/journal-chronicle.ts` tabs), **Party
     Skill Book** (`src/ui/journal-skill-book.ts` actor tabs), **Backpack Charm
     Pins** (`src/ui/journal-badges.ts` filter pills), **Soundtrack Album**
-    (`src/ui/journal-jukebox.ts` category filters), and **Postcard Scrapbook**
-    (`src/ui/journal-postcards.ts` stationery frames).
+    (`src/ui/journal-jukebox.ts` category filters), **Postcard Scrapbook**
+    (`src/ui/journal-postcards.ts` stationery frames), and **Valley Sky Almanac**
+    (`src/ui/journal-weather.ts` 6-mode sky cycler, plus `[`/`]` and `Digit1`–`6`
+    direct selection, Milestone 326 / Track E19BO).
 - **Interactive Field Treasures Card** (`treasuresSummary` in
   `src/core/treasures.ts`, `src/ui/journal-field-note.ts` mounted by
   `src/ui/journal.ts`): summarizes Fae's Star-Line

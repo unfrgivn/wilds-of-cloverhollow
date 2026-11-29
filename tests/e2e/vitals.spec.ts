@@ -3,7 +3,6 @@ import type { State } from "../../src/core";
 import {
   longFlowTimeout,
   openHarness,
-  playBattleCheck,
   readBattle,
   readState,
   renderInfo,
@@ -201,25 +200,25 @@ test.describe("RPG Life & Magic vitals", () => {
       await expect(vitalsPill).toHaveAttribute("data-energy", "5/5");
       await expect(vitalsPill).toHaveAttribute("data-magic", "4/4");
 
-      // Enter battle: starts at Life 5/5, Energy 5/5, and Magic 4/4, hiding overworld vitals.
+      // Seed Fae hurt (1/5 HP, 5/5 EN, 4/4 MP) & Maddie hurt (2/4 HP) so Recover -> Recover ->
+      // Breathe exercises the full MP cycle without needing to stall Soothe turns under PR #60 RNG.
+      await seedPartyVitalsAndSupplies(page, {
+        fae: { life: 1, energy: 5, magic: 4 },
+        maddie: { life: 2, energy: 6, magic: 2 },
+      });
       await enterFrogBattle(page);
       await expect(vitalsPill).toBeHidden();
       const staminaRow = page.locator(".battle-stamina-row");
       const magicRow = page.locator(".battle-magic-row");
-      await expect(page.locator(".battle-leaf.is-full")).toHaveCount(5);
+      await expect(page.locator(".battle-leaf.is-full")).toHaveCount(1);
       await expect(staminaRow).toHaveAttribute("data-energy", "5/5");
       await expect(magicRow).toHaveAttribute("data-magic", "4/4");
       await expect(page.locator(".battle-magic-star.is-full")).toHaveCount(4);
 
-      // Take burst damage until Fae's turn with energy <= 2, then cast Recover on Fae
-      // (+3 leaves, -2 MP: 4 -> 2).
-      const beforeFirst = await advanceToCommand(
-        page,
-        (battle) => (battle.actorIndex ?? 0) === 0 && battle.energy <= 2,
-      );
+      // Turn 1 (Fae): cast Recover on Fae (+3 leaves: 1 -> 4, -2 MP: 4 -> 2).
+      const beforeFirst = await advanceToCommand(page, (battle) => (battle.actorIndex ?? 0) === 0);
       const beforeFirstRecover = beforeFirst.energy;
-      expect(beforeFirstRecover).toBeGreaterThanOrEqual(1);
-      expect(beforeFirstRecover).toBeLessThanOrEqual(2);
+      expect(beforeFirstRecover).toBe(1);
       await selectCommandSlot(page, 1);
       const selectedCmd = page.locator('.battle-command[aria-selected="true"]');
       await expect(selectedCmd.locator(".battle-command-label")).toHaveText("Recover");
@@ -230,12 +229,13 @@ test.describe("RPG Life & Magic vitals", () => {
       await expect(magicRow).toHaveAttribute("data-magic", "2/4");
       await expect(page.locator(".battle-magic-star.is-full")).toHaveCount(2);
 
-      // Advance to Fae's next turn so Recover spends remaining 2 MP (2 -> 0).
+      // Advance to Fae's next turn so Recover on Maddie spends remaining 2 MP (2 -> 0)
+      // while Fae's own HP drops from frog bursts.
       await advanceToCommand(page, (battle) => (battle.actorIndex ?? 0) === 0);
       await selectCommandSlot(page, 1);
       await expect(selectedCmd.locator(".battle-command-label")).toHaveText("Recover");
       await press(page);
-      await pickAllyTargetWithKeys(page, "fae");
+      await pickAllyTargetWithKeys(page, "maddie");
       await expect(magicRow).toHaveAttribute("data-magic", "0/4");
       await expect(page.locator(".battle-magic-star.is-full")).toHaveCount(0);
 
@@ -251,9 +251,9 @@ test.describe("RPG Life & Magic vitals", () => {
       await press(page);
       await expect(magicRow).toHaveAttribute("data-magic", "1/4");
       await expect(page.locator(".battle-magic-star.is-full")).toHaveCount(1);
-      await expect(page.locator(".battle-popup-magic")).toHaveText("+1 MP ★");
+      await expect(page.locator(".battle-popup-magic").last()).toHaveText("+1 MP ★");
 
-      // Take burst damage down to <= 2 leaves on Fae's turn (keeping MP at 1), then Run away.
+      // Advance to Fae's next turn (HP <= 2, MP still 1), then Run away.
       const beforeRun = await advanceToCommand(
         page,
         (battle) => (battle.actorIndex ?? 0) === 0 && battle.energy <= 2,
@@ -338,6 +338,10 @@ test.describe("RPG Life & Magic vitals", () => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
       await resetPaused(page, "plaza");
+      await seedPartyVitalsAndSupplies(page, {
+        fae: { life: 2, energy: 3, magic: 4 },
+        maddie: { life: 2, energy: 6, magic: 2 },
+      });
       await enterFrogBattle(page);
 
       const faePortrait = page.locator('.battle-portrait[data-member="fae"]');
@@ -345,40 +349,27 @@ test.describe("RPG Life & Magic vitals", () => {
       const activeStamina = page.locator(".battle-energy .battle-stamina-row");
       const activeMagic = page.locator(".battle-energy .battle-magic-row");
 
-      // Turn 1 (Fae): check per-member vitals on portraits and Fae's active Energy/Magic rows.
-      const turn1 = await advanceToCommand(page, (battle) => (battle.actorIndex ?? 0) === 0);
-      const turn1FaeLife = turn1.partyVitals?.fae?.life ?? 0;
-      expect(turn1FaeLife).toBe(5);
-      await expect(faePortrait).toHaveAttribute("data-active", "true");
-      await expect(faePortrait).toHaveAttribute("data-life", "5/5");
-      await expect(faePortrait).toHaveAttribute("data-energy", "5/5");
-      await expect(faePortrait).toHaveAttribute("data-magic", "4/4");
-      await expect(maddiePortrait).toHaveAttribute("data-active", "false");
-      await expect(maddiePortrait).toHaveAttribute("data-life", "4/4");
-      await expect(maddiePortrait).toHaveAttribute("data-energy", "6/6");
-      await expect(maddiePortrait).toHaveAttribute("data-magic", "2/2");
-      await expect(activeStamina).toHaveAttribute("data-energy", "5/5");
-      await expect(activeMagic).toHaveAttribute("data-magic", "4/4");
-
-      // Miss checks until both Fae and Maddie have taken burst damage on Fae's turn.
-      const beforeAllRecover = await advanceToCommand(page, (battle) => {
-        const fae = battle.partyVitals?.fae;
-        const maddie = battle.partyVitals?.maddie;
-        return (
-          (battle.actorIndex ?? 0) === 0 &&
-          fae !== undefined &&
-          maddie !== undefined &&
-          fae.life > 0 &&
-          fae.life <= 2 &&
-          maddie.life > 0 &&
-          maddie.life <= 3
-        );
-      });
+      // Turn 1 (Fae): check hurt per-member vitals on portraits and Fae's Energy/Magic rows.
+      const beforeAllRecover = await advanceToCommand(
+        page,
+        (battle) => (battle.actorIndex ?? 0) === 0,
+      );
       const faeLifeBeforeAll = beforeAllRecover.partyVitals?.fae?.life ?? 0;
       const maddieLifeBeforeAll = beforeAllRecover.partyVitals?.maddie?.life ?? 0;
       const faeEnergyBeforeAll = beforeAllRecover.partyVitals?.fae?.energy ?? 0;
-      expect(faeEnergyBeforeAll).toBeLessThan(5);
-      await expect(activeStamina).toHaveAttribute("data-energy", `${faeEnergyBeforeAll}/5`);
+      expect(faeLifeBeforeAll).toBe(2);
+      expect(maddieLifeBeforeAll).toBe(2);
+      expect(faeEnergyBeforeAll).toBe(3);
+      await expect(faePortrait).toHaveAttribute("data-active", "true");
+      await expect(faePortrait).toHaveAttribute("data-life", "2/5");
+      await expect(faePortrait).toHaveAttribute("data-energy", "3/5");
+      await expect(faePortrait).toHaveAttribute("data-magic", "4/4");
+      await expect(maddiePortrait).toHaveAttribute("data-active", "false");
+      await expect(maddiePortrait).toHaveAttribute("data-life", "2/4");
+      await expect(maddiePortrait).toHaveAttribute("data-energy", "6/6");
+      await expect(maddiePortrait).toHaveAttribute("data-magic", "2/2");
+      await expect(activeStamina).toHaveAttribute("data-energy", "3/5");
+      await expect(activeMagic).toHaveAttribute("data-magic", "4/4");
 
       // Choose Recover with real keys -> Ally Target Tray opens with Fae, Maddie, All Party, Back.
       await selectCommandSlot(page, 1);
@@ -710,23 +701,16 @@ test.describe("RPG Life & Magic vitals", () => {
           await expectNoOverlap(vitalsPill, banner, `${vp.name} vitals/banner`);
         }
 
-        // Reset to plaza-party, start battle, land 1 GREAT check so .battle-actions-left appears,
-        // and verify .battle-energy (with .battle-magic-row) never overlaps .battle-actions-left.
-        await resetPaused(page, "plaza-party");
+        // Reset to plaza-party with deterministic seed 10 so Turn 1 Soothe rolls GREAT -> sparkle 1
+        // making .battle-actions-left visible, then verify .battle-energy clears it cleanly.
+        await resetPaused(page, "plaza-party", 10);
         await enterFrogBattle(page);
         await advanceToCommand(page);
         await press(page);
-        await playBattleCheck(page);
-        // Complete burst check with GREAT so command phase shows .battle-actions-left.
         for (let action = 0; action < 40; action += 1) {
           const battle = await readBattle(page);
           if (battle === null) throw new Error("battle ended unexpectedly");
           if (battle.phase === "command" && (await shown(page))) break;
-          if (battle.phase === "check") {
-            await playBattleCheck(page);
-            await step(page, 1);
-            continue;
-          }
           await press(page);
         }
         const battleEnergy = page.locator(".battle-energy");

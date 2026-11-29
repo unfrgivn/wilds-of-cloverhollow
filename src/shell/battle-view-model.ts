@@ -230,13 +230,13 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
   const critter = world.critters[raw?.critterId ?? ""];
   const multiFoes: BattleFoePlateItem[] | undefined =
     battle?.foes !== undefined && battle.foes.length > 1
-      ? battle.foes.map(({ index, critterId, name, calm, calmMax, soothed, targeted, intent }) => ({
-          index, critterId, name, calm, calmMax, soothed, targeted,
-          intent: resolveBattleIntent(intent, checkV2Art),
-        })) : undefined;
+      ? battle.foes.map(({ index, critterId, name, calm, calmMax, soothed, targeted, intent }) => (
+          { index, critterId, name, calm, calmMax, soothed, targeted,
+            intent: resolveBattleIntent(intent, checkV2Art) }
+        )) : undefined;
   const bossIntent = bossPhase2 === null ? null : resolveBattleIntent(battle?.intent, checkV2Art);
-  const targetedFoe = multiFoes?.find((foe) => foe.targeted && !foe.soothed) ??
-    multiFoes?.find((foe) => !foe.soothed) ?? multiFoes?.[0];
+  const targetedFoe = multiFoes?.find((f) => f.targeted && !f.soothed) ??
+    multiFoes?.find((f) => !f.soothed) ?? multiFoes?.[0];
   const peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent;
   const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
   return {
@@ -263,8 +263,6 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     bossPhase2: bossPhase2 === null ? null : {
       bossId: bossPhase2.bossId, bossName: bossPhase2.bossName, phaseTitle: bossPhase2.phaseTitle,
       signatureLine: bossPhase2.signatureLine, accentHex: bossPhase2.accentHex,
-      rhythmLabel: bossPhase2.rhythmLabel,
-    },
-    bossIntent,
-  };
+      rhythmLabel: bossPhase2.rhythmLabel },
+    bossIntent };
 }

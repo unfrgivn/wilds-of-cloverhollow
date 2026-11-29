@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 361 + Phase D Complete: 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 362 + Phase D Complete: 20-Ribbon 5×4 Valley Merit Ribbons Tapestry Gallery + Filter Pills, 16-Boss 4×4 Dream Encore Trophy Gallery + Filter Pills, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7745,35 +7745,46 @@ trunks keep its two exits.
   (`countEncoreTrophies`, `countDecorCustomizations`, `countSolvedPuzzles`), and
   pure unlock diff helper `newlyEarnedRibbons(prev, next)`. Surfaced via a
   hand-stitched watercolor showcase modal (`src/ui/journal-ribbons.ts` +
-  `src/ui/journal-ribbons.css`, composed into `createJournalFieldOverlays` in
-  `src/ui/journal-field-note.ts` and mounted in `src/ui/journal.ts`) featuring
-  hand-inked stitched rosette medallions (`createMeritRibbonEmblem` /
-  `meritRibbonEmblemMarkup`, twin notched tails, dashed needlework ring,
+  pure zero-cycle `src/ui/journal-ribbons-art.ts` + `src/ui/journal-ribbons.css`,
+  composed into `createJournalFieldOverlays` in `src/ui/journal-field-note.ts`
+  and mounted in `src/ui/journal.ts`) featuring hand-inked stitched rosette
+  medallions (`createMeritRibbonEmblem` / `meritRibbonEmblemMarkup` /
+  `createHeaderRibbonEmblem`, twin notched tails, dashed needlework ring,
   `heart`/`star`/`gem`/`wave`/`crown` motifs, zero `<text>` SVG nodes), an
   overlapping `30 px` (`24 px` phone) **Fae + Maddie** twin watercolor bust
   curator medallion stack (`.journal-ribbons-curators`,
   `createPortraitMedallionStack(["fae", "maddie"], "happy")` via
   `src/ui/journal-curator-medallions.css`, preloaded on open, Milestone 322), a
-  balanced **4-column × 4-row** grand tapestry at both `1280×720` desktop and
-  `874×402` phone (2-column scrollable on narrow `< 680 px` viewports) with
-  progress pills on locked ribbons and golden `★ 16/16 VALLEY LEGEND!`
-  celebration (`"★ All 16 Valley Merit Ribbons Stitched — True Cloverhollow
-  Legend!"`) at `16/16` (`aria-live="polite"` + `aria-atomic="true"` on
-  `.journal-ribbons-count`, Milestone 277 / Track E19AM), full keyboard 2D tile focus & scrolling parity
-  (`role="list"` on `.journal-ribbons-grid`, `tabIndex = 0` + `role="listitem"`
-  + descriptive `aria-label` + WCAG `:focus-visible` outline ring on every
-  `.journal-ribbon-tile`, responsive 4-col / 2-col 2D
-  `ArrowRight`/`ArrowLeft`/`ArrowDown`/`ArrowUp`/`Home`/`End` tile stepping
-  with `scrollIntoView({ block: "nearest" })` and overflowing-card
+  balanced **5-column × 4-row Grand 20-Ribbon Tapestry**
+  (`width: min(860px, calc(100% - 14px))`, fitting all 20 ribbons cleanly on
+  `1280×720` desktop with zero vertical scroll and 5-column horizontal fit on
+  `874×402` phone, wrapping to 2-column scrollable on narrow `<= 720 px`
+  viewports via `ribbonGridColumnCount`, Milestone 360) with a single-row
+  `.journal-ribbons-filters` pill bar (`role="group"`,
+  `aria-label="Filter Valley Merit Ribbons"`, 3 `aria-pressed` pills
+  `All · N`, `Earned · N`, `To Earn · N` backed by pure exported
+  `RibbonTapestryFilter`, `RIBBON_TAPESTRY_FILTERS`, `stepRibbonTapestryFilter`,
+  `filterMeritRibbons`, and `emptyRibbonFilterMessage`, resetting cleanly to
+  `"all"` on `open()` & `clear()`, warm dashed `.journal-ribbons-empty` empty
+  state, unmodified `Digit1`–`3` via `modalDigitIndex`, unmodified `[`/`]`
+  cycling with `onStep`, `stepTab` Gamepad `LB`/`RB` parity, and `>= 44 px`
+  touch height under `:root[data-touch="on"]`), progress pills on locked ribbons
+  and golden `★ 20/20 VALLEY LEGEND!` celebration
+  (`"★ All 20 Valley Merit Ribbons Stitched — True Cloverhollow Legend!"`) at
+  `20/20` (`aria-live="polite"` + `aria-atomic="true"` on
+  `.journal-ribbons-count`, Milestone 277 / Track E19AM), full keyboard 2D tile
+  focus & scrolling parity (`role="list"` on `.journal-ribbons-grid`,
+  `tabIndex = 0` + `role="listitem"` + descriptive `aria-label` + WCAG
+  `:focus-visible` outline ring on every `.journal-ribbon-tile`, responsive
+  5-col / 2-col 2D `ArrowRight`/`ArrowLeft`/`ArrowDown`/`ArrowUp`/`Home`/`End`
+  tile stepping with `scrollIntoView({ block: "nearest" })` and overflowing-card
   `applyModalScrollKey` parity, plus `PageDown`/`PageUp` scrolling and
-  `Enter`/`Space` on the focused `×` close button, Milestones 204 & 235 / Track
-  E19U — completing 6-of-6 Journal collection modal keyboard & VoiceOver tile
-  parity alongside Heart-to-Hearts, Dream Encore, Sky Almanac, and Soundtrack
-  Album), full `Escape`/`X`/`B`/backdrop/`×` dismiss,
+  `Enter`/`Space` on the focused `×` close button, Milestones 204, 235 & 360),
+  full `Escape`/`X`/`B`/backdrop/`×` dismiss, 100% zero-sticky-hover, dual
   reduced-motion and iOS tap-selection hygiene, and two zero-baseline-diff entry
-  points: `.journal-ribbons-btn` (`"★ Ribbons · N/16"`) in the `FIELD TREASURES`
+  points: `.journal-ribbons-btn` (`"★ Ribbons · N/20"`) in the `FIELD TREASURES`
   modal header and the hand-stitched `.journal-ribbons-banner`
-  (`"★ Valley Merit Ribbons · N/16"`) below `keepsakesGrid` on `STICKERS`
+  (`"★ Valley Merit Ribbons · N/20"`) below `keepsakesGrid` on `STICKERS`
   (hidden and detached whenever `view.keepsakes === undefined` or
   `stickersOwned === 0 && earned === 0`), restoring focus directly to the
   triggering button on dismiss. During live real-time gameplay (`!paused &&

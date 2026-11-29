@@ -13310,6 +13310,39 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-361.test.ts`, `tests/e2e/milestone-361.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`28` files / `189` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `159.30 kB`, max app chunk `core-engine` `392.33 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `61` CSS files guarded), and 8/8 Chromium & WebKit e2e (`milestone-361`, `taco`, `mole`, `0` snapshot diffs).
 
+## Milestone 362: 20-Ribbon Valley Merit Ribbons Grand `5×4` Tapestry Gallery & Filter Pills (`All · 20` / `Earned` / `To Earn`, `Digit1`–`3`, `[`/`]` & Gamepad `LB`/`RB`) **Status:** ✅ Completed (2026-11-29)
+- Elevates PR `#79`'s newly expanded 20-Ribbon Valley Merit Ribbons Tapestry
+  into a balanced **5×4 Grand 20-Ribbon Tapestry Wall** with zero-truncation
+  2-line wrapped titles, single-row filter pills (`All · 20`, `Earned · N`,
+  `To Earn · M`), `Digit1`–`3` / `[`/`]` / Gamepad `LB`/`RB` stepping, and warm
+  dashed empty states — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/render`, `src/shell`, `src/ui/journal.css`, `src/ui/journal-field-note.ts`,
+  or `content/` edits, zero save-version bumps, and zero replay hash drift
+  across all 78 sims.
+- Grand `5×4` 20-Ribbon Tapestry (`src/ui/journal-ribbons-art.ts` `170 < 175`,
+  `src/ui/journal-ribbons.ts` `261 < 320`, `src/ui/journal-ribbons.css` `592`):
+  - Extracted zero-`<text>` rosette SVG art & pure filter helpers
+    (`RibbonTapestryFilter`, `RIBBON_TAPESTRY_FILTERS`,
+    `stepRibbonTapestryFilter`, `filterMeritRibbons`,
+    `emptyRibbonFilterMessage`, `ribbonGridColumnCount`) into zero-cycle
+    `journal-ribbons-art.ts` (routed into `ui-journal-modals`, re-exported
+    reference-identically `===` via `journal-ribbons.ts`).
+  - Upgraded `.journal-ribbons-grid` to `repeat(5, minmax(0, 1fr))` with clean
+    untruncated titles fitting all 20 ribbons + footer without scrolling across
+    `1280×720` and `874×402`, wired `stepTab` for Gamepad `LB`/`RB` &
+    `Digit1`–`3`/`[`/`]`, and enforced 100% zero-sticky-hover, `#6b9e56`
+    `:focus-visible`, ARIA 1.2, dual Reduced Motion, and `>= 44 px` touch pills.
+- Evidence: `tests/unit/milestone-362.test.ts`,
+  `tests/e2e/milestone-362.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `tests/e2e/milestone-201.spec.ts` (`5×4` geometry), and review captures
+  `art/review/m360-ribbons-20wall-1280.jpg` and `m360-ribbons-20wall-874.jpg`
+  independently verified via `vision` (20/20 complete untruncated titles).
+- Gates: `just check` (**440/440 unit files / 2,868 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `159.32 kB`, max
+  non-vendor `392.33 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), and 14/14 Chromium & WebKit
+  `milestone-362`/`178`/`201`/`277`/`324` e2e tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

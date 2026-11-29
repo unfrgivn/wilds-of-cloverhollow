@@ -214,8 +214,8 @@ test.describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", (
         };
       });
       expect(desktopMetrics).toEqual({
-        cols: 4,
-        rows: 5,
+        cols: 5,
+        rows: 4,
         svgCount: 21,
         svgTextNodes: 0,
         noHorizontalOverflow: true,
@@ -290,8 +290,8 @@ test.describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", (
         };
       });
       expect(phoneMetrics).toEqual({
-        cols: 4,
-        rows: 5,
+        cols: 5,
+        rows: 4,
         noHorizontalOverflow: true,
         allTilesInsideX: true,
       });

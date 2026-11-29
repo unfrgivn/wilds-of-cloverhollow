@@ -1,59 +1,27 @@
-import {
-  Assets,
-  Container,
-  Sprite,
-  Spritesheet,
-  type Renderer,
-} from "pixi.js";
-import {
-  battleParty,
-  battleView,
-  faeBox,
-  type Point,
-  type State,
-  type World,
-} from "../core";
+import { Assets, Container, Sprite, Spritesheet, type Renderer } from "pixi.js";
+import { battleParty, battleView, faeBox, type Point, type State, type World } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
 import {
-  buildBattleCheckInfo,
-  computeBattleFeelingAnchor,
-  critterFrameForBattle,
-  placeAura,
-  resolveBattleActorFrame,
-  type BattleCheckInfo,
-  type BattleRenderContext,
-  type BattleRenderInfo,
+  buildBattleCheckInfo, computeBattleFeelingAnchor, critterFrameForBattle, placeAura,
+  resolveBattleActorFrame, type BattleCheckInfo, type BattleRenderContext, type BattleRenderInfo,
 } from "./battle-aura";
 import { computeBattleChoreography } from "./battle-choreography";
 import { BattleDefeatRenderer, type BattleDefeatRenderInfo } from "./battle-defeat-render";
+import { renderMultiFoeFormation, type FoeSpritePair } from "./battle-formation-render";
 import {
-  renderMultiFoeFormation,
-  type FoeSpritePair,
-} from "./battle-formation-render";
-import {
-  battleLayout,
-  computeBattleCheckGeometry,
-  type BattleCheckGeometry,
-  type BattleLayout,
+  battleLayout, computeBattleCheckGeometry, type BattleCheckGeometry, type BattleLayout,
 } from "./battle-layout";
-import {
-  BattleStageRenderer,
-  makeShadowSprite,
-} from "./battle-stage-render";
+import { BattleStageRenderer, makeShadowSprite } from "./battle-stage-render";
+import { BattlePartyVitalsBars } from "./battle-vitals-bars";
 import { evaluateBattleWeather } from "./battle-weather";
 import { NEUTRAL_POSE } from "./motion";
 import { liftShadowScale, warmFlashTint } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
 
 export {
-  makeShadowSprite,
-  placeAura,
-  type BattleCheckGeometry,
-  type BattleCheckInfo,
-  type BattleDefeatRenderInfo,
-  type BattleRenderContext,
-  type BattleRenderInfo,
+  makeShadowSprite, placeAura, type BattleCheckGeometry, type BattleCheckInfo,
+  type BattleDefeatRenderInfo, type BattleRenderContext, type BattleRenderInfo,
 };
 
 // Battle sprite scale for Fae (overworld is 0.5); fighting friends scale proportionally.
@@ -64,6 +32,8 @@ const FAE_BATTLE_LAYOUT_HEIGHT = 156;
 export class BattleViewController {
   readonly root = new Container();
   private readonly battleLayer = new Container();
+  private readonly partyLayer = new Container();
+  private readonly vitalsBars = new BattlePartyVitalsBars();
   private readonly stage: BattleStageRenderer;
   private readonly defeat: BattleDefeatRenderer;
   private readonly battleCritter = new Sprite();
@@ -76,13 +46,11 @@ export class BattleViewController {
   private lastPartyPoses: Record<string, string> = {};
   private lastWeather: { kind: CozyWeatherKind; count: number } = { kind: "clear", count: 0 };
 
-  constructor(
-    private readonly world: World,
-    vfx: VfxTextures,
-    renderer: Renderer,
-  ) {
+  constructor(private readonly world: World, vfx: VfxTextures, renderer: Renderer) {
     this.stage = new BattleStageRenderer(world, vfx, renderer);
     this.defeat = new BattleDefeatRenderer(vfx);
+    this.partyLayer.label = "battle:party";
+    this.partyLayer.sortableChildren = true;
 
     for (const id of Object.keys(world.party)) {
       const battleSprite = new Sprite();
@@ -103,22 +71,18 @@ export class BattleViewController {
     };
     this.extraFoes = [mkExtra(1), mkExtra(2)];
 
-    this.battleLayer.addChild(
-      ...this.stage.underlaySprites,
-      this.stage.weatherLayer,
-      ...this.stage.shadowSprites,
-      this.battleCritterAura,
-      this.battleCritter,
-      this.extraFoes[0].aura,
-      this.extraFoes[0].body,
-      this.extraFoes[1].aura,
-      this.extraFoes[1].body,
+    this.partyLayer.addChild(
       ...this.battlePartySprites.values(),
       this.defeat.curtain, this.defeat.spotlight, this.defeat.shadow,
       this.battleFae,
-      this.stage.turnIndicator,
-      this.stage.targetIndicator,
-      this.stage.vfxLayer,
+    );
+    this.battleLayer.addChild(
+      ...this.stage.underlaySprites, this.stage.weatherLayer, ...this.stage.shadowSprites,
+      this.battleCritterAura, this.battleCritter,
+      this.extraFoes[0].aura, this.extraFoes[0].body,
+      this.extraFoes[1].aura, this.extraFoes[1].body,
+      this.partyLayer, this.vitalsBars.root,
+      this.stage.turnIndicator, this.stage.targetIndicator, this.stage.vfxLayer,
     );
     this.root.addChild(this.stage.backdropSprite, this.stage.wash, this.battleLayer);
   }
@@ -147,6 +111,7 @@ export class BattleViewController {
       this.lastWeather = { kind: "clear", count: 0 };
       this.battleLayer.visible = false;
       this.defeat.hide();
+      this.vitalsBars.hide();
       this.stage.hide();
       return true;
     }
@@ -169,6 +134,7 @@ export class BattleViewController {
       this.lastPartyPoses = {};
       this.lastWeather = { kind: "clear", count: 0 };
       this.defeat.hide();
+      this.vitalsBars.hide();
       this.stage.renderWeather([]);
       this.stage.drawWash(width, height, 0.28);
       return false;
@@ -280,6 +246,8 @@ export class BattleViewController {
     }
     this.stage.updateTargetIndicator(targetHead, state.tick, reducedMotion);
 
+    const partyVitals = viewModel?.partyVitals ?? [];
+    const restingIds = new Set(partyVitals.filter((m) => m.resting).map((m) => m.id));
     const faeSheet = Assets.get<Spritesheet>("fae-sheet");
     const faeFallback = (faeSheet.animations.idle_left ?? faeSheet.animations.idle_up)?.[0];
     const faeFrame = resolveBattleActorFrame("fae", battle, faeFallback);
@@ -297,6 +265,8 @@ export class BattleViewController {
       this.battleFae.rotation = faePose.rotation;
       this.battleFae.tint = warmFlashTint(faePose.tintFlash);
     }
+    this.battleFae.zIndex = Math.round(faeY);
+    this.battleFae.alpha = battle.phase !== "rest" && restingIds.has("fae") ? 0.65 : 1;
     this.stage.updateFaeShadow(
       faeX + faePose.offsetX * 0.85, faeY, liftShadowScale(faePose.offsetY),
     );
@@ -309,22 +279,20 @@ export class BattleViewController {
         : { waveA: phase2.waveATint, waveB: phase2.waveBTint, spotlight: phase2.spotlightTint },
     );
 
-    // Fae and all fighting party members face right toward the critter
-    // (mirrored `idle_left`), lined up behind Fae with pets at the end. Flute
-    // friends sit battles out, hopping in only for a brief cameo.
     const inParty = new Set(fighting.map((member) => member.id));
     for (const [id, sprite] of this.battlePartySprites) {
-      const visible = inParty.has(id);
-      sprite.visible = visible;
-      sprite.alpha = 1;
+      sprite.visible = inParty.has(id);
+      sprite.alpha = restingIds.has(id) ? 0.65 : 1;
     }
     this.stage.setPartyShadowsVisible(inParty);
     const partyAnchors = new Map<string, Point>();
-    const actorHeads = new Map<string, Point>();
-    actorHeads.set("fae", {
-      x: faeX + faePose.offsetX,
-      y: faeY - faeBox.height * (FAE_BATTLE_SCALE / 0.5) - 10,
-    });
+    const feetAnchors = new Map<string, Point>([["fae", { x: faeX + faePose.offsetX, y: faeY }]]);
+    const actorHeads = new Map<string, Point>([
+      [
+        "fae",
+        { x: faeX + faePose.offsetX, y: faeY - faeBox.height * (FAE_BATTLE_SCALE / 0.5) - 10 },
+      ],
+    ]);
     const nextPartyPoses: Record<string, string> = {};
     fighting.forEach((member, index) => {
       const sprite = this.battlePartySprites.get(member.id);
@@ -347,7 +315,9 @@ export class BattleViewController {
       const memberY = (place.y - y) / scale;
       sprite.position.set(memberX + memberPose.offsetX, memberY + memberPose.offsetY);
       sprite.rotation = memberPose.rotation;
+      sprite.zIndex = Math.round(memberY);
       partyAnchors.set(member.id, { x: memberX, y: memberY - 58 });
+      feetAnchors.set(member.id, { x: memberX + memberPose.offsetX, y: memberY });
       actorHeads.set(member.id, {
         x: memberX + memberPose.offsetX,
         y: memberY - content.box.height * (baseScale / 0.5) - 10,
@@ -367,6 +337,11 @@ export class BattleViewController {
     const critterAnchor = { x: critterX, y: critterY - critterFocusHeight * 0.5 };
     if (battle.phase === "rest") {
       this.stage.hideFaeShadow();
+      this.vitalsBars.hide();
+      this.defeat.curtain.zIndex = 9997;
+      this.defeat.spotlight.zIndex = 9998;
+      this.defeat.shadow.zIndex = 9999;
+      this.battleFae.zIndex = 10000;
       const rendered = this.defeat.render({
         phaseTicks: battle.phaseTicks, tick: state.tick, faeX, faeY,
         x, y, scale, width, height, viewWidth, viewHeight, reducedMotion,
@@ -379,6 +354,10 @@ export class BattleViewController {
       });
     } else {
       this.defeat.hide();
+      this.vitalsBars.render({
+        visible: battle.phase !== "reward", anchors: feetAnchors, partyVitals,
+        tick: state.tick, reducedMotion,
+      });
       const cameoSparkles = this.stage.renderFluteCameo(
         state, battle, faeX, faeY, this.battlePartySprites,
       );

@@ -6,6 +6,7 @@ import {
   playBattleCheck,
   readBattle,
   readState,
+  renderInfo,
   resetPaused,
   step,
   walk,
@@ -736,6 +737,74 @@ test.describe("RPG Life & Magic vitals", () => {
         await expectNoOverlap(battleEnergy, actionsLeft, `${vp.name} battle-energy/actions-left`);
         await context.close();
       }
+    },
+  );
+
+  test(
+    "real keys: vertical party formation, RPG party status cards, trouble alert, and HUD clearance",
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza-party");
+      await seedPartyVitalsAndSupplies(page, {
+        fae: { life: 5, energy: 5, magic: 4 },
+        maddie: { life: 1, energy: 4, magic: 2 },
+      });
+      await enterFrogBattle(page);
+      await advanceToCommand(page, (battle) => (battle.actorIndex ?? 0) === 0);
+
+      // Party formation spreads vertically down the battlefield (strictly increasing y baselines).
+      const layout = (await renderInfo(page)).battle.layout;
+      expect(layout?.party).toHaveLength(2);
+      const faeY = layout?.fae.baseline ?? 0;
+      const sueY = layout?.party[0]?.y ?? 0;
+      const maddieY = layout?.party[1]?.y ?? 0;
+      expect(sueY).toBeGreaterThan(faeY + 60);
+      expect(maddieY).toBeGreaterThan(sueY + 60);
+
+      // RPG party status cards render names, HP/MP progress bars, and danger indicators.
+      const portraits = page.locator(".battle-portraits");
+      await expect(portraits).toBeVisible();
+      await expect(page.locator(".battle-portrait")).toHaveCount(3);
+
+      const faeCard = page.locator('.battle-portrait[data-member="fae"]');
+      const sueCard = page.locator('.battle-portrait[data-member="sue"]');
+      const maddieCard = page.locator('.battle-portrait[data-member="maddie"]');
+
+      await expect(faeCard.locator(".battle-portrait-name")).toHaveText("Fae");
+      await expect(sueCard.locator(".battle-portrait-name")).toHaveText("Sue");
+      await expect(maddieCard.locator(".battle-portrait-name")).toHaveText("Maddie");
+
+      await expect(faeCard).toHaveAttribute("data-health-state", "ok");
+      await expect(faeCard.locator(".battle-portrait-alert")).toBeHidden();
+      await expect(faeCard.locator(".battle-portrait-stat.is-hp")).toHaveText("HP 5/5");
+      await expect(faeCard.locator(".battle-portrait-stat.is-mp")).toHaveText("MP 4/4");
+      await expect(faeCard.locator(".battle-party-bar.is-hp .battle-party-bar-fill")).toBeVisible();
+      await expect(faeCard.locator(".battle-party-bar.is-mp .battle-party-bar-fill")).toBeVisible();
+
+      await expect(maddieCard).toHaveAttribute("data-health-state", "danger");
+      await expect(maddieCard.locator(".battle-portrait-alert")).toBeVisible();
+      await expect(maddieCard.locator(".battle-portrait-alert")).toHaveText("LOW!");
+      await expect(maddieCard.locator(".battle-portrait-stat.is-hp")).toHaveText("HP 1/4");
+
+      // Zero overlap between .battle-portraits and all other desktop battle HUD chrome.
+      await expectNoOverlap(portraits, page.locator(".battle-energy"), "portraits/energy");
+      await expectNoOverlap(portraits, page.locator(".battle-calm"), "portraits/calm");
+      await expectNoOverlap(portraits, page.locator(".battle-actions-left"), "portraits/actions");
+      await expectNoOverlap(portraits, page.locator(".battle-commands"), "portraits/commands");
+      await expectNoOverlap(portraits, page.locator(".sticker-dialogue"), "portraits/dialogue");
+
+      // Real keys: Fae casts Recover on Maddie -> Maddie heals 1 -> 4/4 and exits danger state.
+      await selectCommandSlot(page, 1);
+      await press(page);
+      await pickAllyTargetWithKeys(page, "maddie");
+
+      await expect(maddieCard).toHaveAttribute("data-life", "4/4");
+      await expect(maddieCard).toHaveAttribute("data-health-state", "ok");
+      await expect(maddieCard.locator(".battle-portrait-alert")).toBeHidden();
+      await expect(maddieCard.locator(".battle-portrait-stat.is-hp")).toHaveText("HP 4/4");
+      await expect(faeCard).toHaveAttribute("data-magic", "2/4");
+      await expect(faeCard.locator(".battle-portrait-stat.is-mp")).toHaveText("MP 2/4");
     },
   );
 });

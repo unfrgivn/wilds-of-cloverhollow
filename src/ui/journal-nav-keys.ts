@@ -89,18 +89,12 @@ export function optionsTrackStep(event: ModalDigitKeyEvent): -1 | 0 | 1 {
   ) return 0;
   if (
     (event.shiftKey !== true && event.code === "Comma") ||
-    event.key === "," ||
-    event.key === "MediaTrackPrevious"
-  ) {
-    return -1;
-  }
+    event.key === "," || event.key === "MediaTrackPrevious"
+  ) return -1;
   if (
     (event.shiftKey !== true && event.code === "Period") ||
-    event.key === "." ||
-    event.key === "MediaTrackNext"
-  ) {
-    return 1;
-  }
+    event.key === "." || event.key === "MediaTrackNext"
+  ) return 1;
   return 0;
 }
 
@@ -187,4 +181,12 @@ export function modalBracketDelta(event: ModalDigitKeyEvent): -1 | 0 | 1 {
   if (event.code === "BracketLeft" || event.key === "[") return -1;
   if (event.code === "BracketRight" || event.key === "]") return 1;
   return 0;
+}
+
+/** Maps non-repeating N/Shift+N or unmodified ,/. to a revealed-land step delta (-1 | 0 | 1). */
+export function mapLandStepDelta(event: ModalDigitKeyEvent): -1 | 0 | 1 {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return 0;
+  if (event.code === "KeyN") return event.shiftKey ? -1 : 1;
+  if (!event.shiftKey && (event.code === "Comma" || event.key === ",")) return -1;
+  return !event.shiftKey && (event.code === "Period" || event.key === ".") ? 1 : 0;
 }

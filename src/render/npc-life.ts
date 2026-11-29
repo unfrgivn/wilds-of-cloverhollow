@@ -1,19 +1,9 @@
 import { Container, Sprite } from "pixi.js";
 import {
-  effectiveAreaNpcs,
-  evaluateNpcLife,
-  npcFacing,
-  npcVisible,
-  type Direction,
-  type Npc,
-  type NpcAttention,
-  type NpcEmoteKind,
-  type NpcLifeEntry,
-  type NpcLifeSnapshot,
-  type NpcStoryStage,
-  type PartyAttention,
-  type State,
-  type World,
+  effectiveAreaNpcs, evaluateNpcLife, npcFacing, npcVisible,
+  type Direction, type Npc, type NpcAttention, type NpcEmoteKind,
+  type NpcLifeEntry, type NpcLifeSnapshot, type NpcStoryStage,
+  type PartyAttention, type State, type World,
 } from "../core";
 import { ADULT_NPCS } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";

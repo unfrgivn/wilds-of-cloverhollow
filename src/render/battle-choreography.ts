@@ -209,12 +209,7 @@ export function computeBattleChoreography(
   // 6. Fae snack & specialty treat sharing theater.
   if (snackKind !== "none") {
     const shared = applySnackTheater(
-      snackKind,
-      battle.phaseTicks,
-      reducedMotion,
-      fae,
-      critter,
-      vfx,
+      snackKind, battle.phaseTicks, reducedMotion, fae, critter, vfx,
     );
     fae = shared.fae;
     critter = shared.critter;
@@ -416,13 +411,7 @@ export function computeBattleChoreography(
 
   // 12. Wind-up micro-tremble + rising fizz bubbles; fizzle wide squash-deflate + puffs.
   critter = applyWindUpAndFizzle(
-    battle,
-    puffLevel(battle, view),
-    calmMood,
-    tick,
-    critter,
-    vfx,
-    reducedMotion,
+    battle, puffLevel(battle, view), calmMood, tick, critter, vfx, reducedMotion,
   );
 
   // 13. Soothed -> reward: expanding aura dissolve, celebratory burst, Relief Bloom petals,

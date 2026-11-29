@@ -1,6 +1,8 @@
 import "./journal-jukebox.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+} from "./journal-nav";
 import type { JukeboxMeta } from "./journal-options";
 import {
   buildTrackCard, createAlbumTransportButtons, createCuratorMedallion, EMPTY_FAVORITES_COPY,
@@ -336,12 +338,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const len = visible.length;
     if (len === 0) return true;
     const idx = visible.findIndex((btn) => btn === document.activeElement);
-    const next =
-      key === "Home" ? 0 : key === "End" ? len - 1
-      : key === "ArrowRight" ? (idx === -1 ? 0 : (idx + 1) % len)
-      : key === "ArrowLeft" ? (idx === -1 ? len - 1 : (idx - 1 + len) % len)
-      : key === "ArrowDown" ? (idx === -1 ? 0 : (idx + 2) % len)
-      : key === "ArrowUp" ? (idx === -1 ? len - 1 : (idx - 2 + len) % len) : null;
+    const next = stepGridCardIndex(idx, len, key, 2);
     if (next !== null) {
       stop();
       const target = visible[next];

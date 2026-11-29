@@ -141,7 +141,7 @@ test("touch: tapping Pack up button closes Bubblegum Bay fishing without casting
     facing: "right" as const,
     ink: JSON.stringify({
       ...inkObj,
-      variablesState: { ...inkObj.variablesState, sue_joined: true },
+      variablesState: { ...inkObj.variablesState, sue_joined: true, has_map: true },
     }),
   };
   const ok = await page.evaluate(

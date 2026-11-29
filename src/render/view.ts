@@ -445,11 +445,11 @@ export class GameView {
   setNavOverlayData(field: NavField | null, snapshot: NavPathSnapshot | null): void {
     this.navField = field; this.navSnapshot = snapshot;
   }
-  promptView(state: State): PromptScreenView {
-    return computePromptScreenView(
-      this.world, state, this.cameraDirector.camera, this.viewWidth, this.viewHeight,
-      window.innerWidth, window.innerHeight,
-    );
+  promptView(state: State, touchUi?: boolean): PromptScreenView {
+    const isTouch = touchUi ?? (typeof document !== "undefined" &&
+      document.documentElement.dataset.touch === "on");
+    return computePromptScreenView(this.world, state, this.cameraDirector.camera, this.viewWidth,
+      this.viewHeight, window.innerWidth, window.innerHeight, isTouch);
   }
   npcLifeInfo(): NpcLifeRenderInfo | null {
     return this.npcLife.latest === null ? null : this.npcLife.renderInfo();

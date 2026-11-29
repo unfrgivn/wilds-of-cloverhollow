@@ -284,10 +284,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   Wheel's `.flute-wheel-orbs` in `src/ui/flute-wheel.ts`). Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
-  `:root[data-cutscene="open"]` (retaining `.touch-confirm` and `.touch-cancel`
-  for cutscene dialogue and hold-Cancel skipping), hides `.touch-menu` and
-  `.touch-confirm` on `:root[data-flute-wheel="open"]` so only the Harmony Flute
-  Wheel and Cancel button appear, and hides `.touch-controls` outright on
+  `:root[data-cutscene="open"]` (showing the dedicated top-right `.touch-cutscene-skip`
+  `"Hold to Skip"` pill for direct-touch hold-Cancel skipping while bottom dialogue
+  advances by direct tap), hides `.touch-stick` and `.touch-menu` on
+  `:root[data-flute-wheel="open"]` so only the Harmony Flute Wheel and its own close
+  button appear, and hides `.touch-controls` outright on
   `:root[data-shrine="open"]`; meanwhile `:root[data-travel-vignette="open"]`
   defensively hides `.qa-touch-trigger:not([hidden])` (`src/ui/qa.css`),
   `.npc-chatter` (`src/ui/npc-chatter.css`), and `.ribbon-toast`
@@ -324,12 +325,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   (Track E19AK) extends `OpenFlagName` in `src/shell/shell-bindings.ts` with
   `"playground"` and `"vista"`, synced every render in `src/main.ts`
   (`state.playground?.active !== undefined` and
-  `state.playground?.active?.kind === "binoculars"`): on phones
-  (`?touch=1`), `:root[data-playground="open"]` in `src/ui/touch-controls.css`
-  hides `.touch-lantern`, `.touch-flute`, `.touch-lasso`, `.touch-stick`, and
-  `.touch-menu` while keeping `.touch-confirm` (Pump / Hop Off) and
-  `.touch-cancel` (Hop Off / Back) visible (Cozy Dash and `.touch-dash` were
-  removed in `53f4ffd4` and aligned in Milestone 290 / Track E19AR), and
+  `state.playground?.active?.kind === "binoculars"`, via `syncPlaygroundTouchFlags`
+  in `src/shell/shell-bindings.ts`, which also syncs `data-playground-pump="on"` for
+  swing/seesaw rides): on phones (`?touch=1`), `:root[data-playground="open"]` in
+  `src/ui/touch-controls.css` hides `.touch-lantern`, `.touch-flute`, `.touch-lasso`,
+  `.touch-stick`, and `.touch-menu` while showing the compact bottom-right
+  `.touch-ride-bar` sticker pills (`.touch-ride-pump` `"Pump"` when
+  `:root[data-playground-pump="on"]` and `.touch-ride-exit` `"Hop Off"` or `"Back"`
+  when `:root[data-vista="open"]`; Cozy Dash and `.touch-dash` were removed in
+  `53f4ffd4` and aligned in Milestone 290 / Track E19AR; `.touch-confirm` and
+  `.touch-cancel` were removed in favor of direct-touch affordances), and
   `:root[data-vista="open"]` hides `.overworld-vitals` / `.overworld-heal-toast`
   (`src/ui/overworld-vitals.css`), `.qa-touch-trigger:not([hidden])`
   (`src/ui/qa.css`), and `.npc-chatter` (`src/ui/npc-chatter.css`) for an
@@ -589,16 +594,27 @@ ios/            Capacitor iOS project (from Milestone 4).
   Ash's rainbow lasso in battle (`lasso`). Game keys never
   respond while a text field has focus: the QA console's input owns the
   keyboard then (section 11), so typing a command never moves Fae or submits
-  the dialogue. On touch, a
-  lantern button (`.touch-lantern`, rendering an inline storybook lantern SVG
-  via `lanternIcon()` rather than the magnifying-glass PNG) beside the journal
-  button appears once Fae has the lantern, showing muted unlit glass while off
-  and lighting up with a glowing lavender chamber, star core, and light rays
-  while it's on, and a painted wooden flute button
-  (`.touch-flute`, inline SVG rather than a `♪` glyph) beside it once she
-  has the flute. The tool buttons step aside while a conversation or a battle
-  is open: the tools do nothing then, and the dialogue reserves room for
-  confirm and cancel only.
+  the dialogue. On touch, `.touch-confirm` (✓) and `.touch-cancel` (×) are not
+  mounted (`--touch-reserve-right: 0px` gives dialogue cards and close-ups full
+  safe-area width, while `TouchInput` in `src/platform/touch.ts` retains
+  `confirm` and `cancel` for UI callbacks): overworld interactions use tappable
+  `.sticker-prompt` pills (including touch-only `SIT` for rest benches/rugs and
+  `PET` for pettable companions and calm Sanctuary critters via
+  `computePromptScreenView`'s `touchUi` flag in `src/render/view-projections.ts`,
+  leaving desktop untouched), playground rides and vista binoculars show
+  `.touch-ride-bar` (`.touch-ride-pump` `"Pump"` and `.touch-ride-exit`
+  `"Hop Off"`/`"Back"`), cutscenes show top-right `.touch-cutscene-skip`
+  (`"Hold to Skip"`), and Bobber Beach fishing's `.fish-escape` (`"Pack up"` on
+  touch) is a tappable `<button>` wired to `onCancel` without triggering a cast.
+  In the bottom-right overworld cluster, a lantern button (`.touch-lantern`,
+  rendering an inline storybook lantern SVG via `lanternIcon()` rather than the
+  magnifying-glass PNG) appears once Fae has the lantern, showing muted unlit
+  glass while off and lighting up with a glowing lavender chamber, star core,
+  and light rays while it's on, a painted wooden flute button (`.touch-flute`,
+  inline SVG rather than a `♪` glyph) appears beside it once she has the flute,
+  and `.touch-lasso` appears beside that once she has the lasso. The tool
+  buttons and journal menu button step aside while a conversation,
+  arcade/minigame, or battle is open.
 - Gamepad (standard mapping) and touch (virtual stick plus buttons, section
   3.2.1) map to the same frame. The left stick uses a radial 25% dead zone,
   rescaled so its remaining range is 0..1; d-pad directions (standard buttons
@@ -717,9 +733,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   post-battle `hasLevelUpNotice` popups, or active cross-land travel vignettes via
   `areaLoader.isTravelVignetteActive()`, Milestone 302 / Track E19AZ),
   on window pointer/touch release or cancellation, or on app blur, pagehide, or
-  visibility hide. Confirm, cancel, and menu are cream outlined
-  buttons with 20-pixel safe-area margins. Controls are shown natively or for
-  coarse pointers, with `?touch=1` and `?touch=0` overrides.
+  visibility hide. The journal menu button (`.touch-menu`), overworld tool
+  buttons (`.touch-lantern`, `.touch-flute`, `.touch-lasso`), contextual
+  `.touch-ride-bar` pills, and `.touch-cutscene-skip` pill are cream outlined
+  controls with 20-pixel safe-area margins (bottom-right `.touch-confirm` and
+  `.touch-cancel` buttons are removed in favor of direct-touch affordances).
+  Controls are shown natively or for coarse pointers, with `?touch=1` and
+  `?touch=0` overrides.
 - `just ios-sync` syncs the harness build, while `just ios-sim` resolves the
   simulator by name (default `iPhone 17`) and uses a gitignored
   `.derived-data` directory. Release web syncing is deferred until the

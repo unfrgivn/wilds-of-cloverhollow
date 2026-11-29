@@ -134,8 +134,8 @@ for (const size of [
       return { x: left, y: top, width: right - left, height: bottom - top };
     });
     if (cloud === null) throw new Error("no cloud");
-    const others = [".battle-energy", ".battle-calm", ".sticker-dialogue", ".touch-confirm",
-      ".touch-cancel", ".touch-menu", ".touch-lantern:not([hidden])", ".battle-command"];
+    const others = [".battle-energy", ".battle-calm", ".sticker-dialogue",
+      ".touch-menu", ".touch-lantern:not([hidden])", ".battle-command"];
     for (const selector of others)
       for (const box of await page.locator(selector).evaluateAll((items) =>
         items.filter((item) => item.getClientRects().length > 0).map((item) => {

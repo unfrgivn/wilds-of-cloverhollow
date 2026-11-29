@@ -179,7 +179,7 @@ test.describe("E3: Storybook Dialogue Card, 5-Expression Portraits & Kinetic Tex
               el.getBoundingClientRect(),
             );
             const buttons = [
-              ...document.querySelectorAll(".touch-confirm, .touch-cancel, .touch-menu"),
+              ...document.querySelectorAll(".touch-menu"),
             ].map((el) => el.getBoundingClientRect());
             return {
               boxOverlaps:

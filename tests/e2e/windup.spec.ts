@@ -167,8 +167,8 @@ for (const size of [
           return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
         }));
       expect(bubbles).toHaveLength(2);
-      const others = [".battle-energy", ".battle-calm", ".sticker-dialogue", ".touch-confirm",
-        ".touch-cancel", ".touch-menu", ".battle-command"];
+      const others = [".battle-energy", ".battle-calm", ".sticker-dialogue",
+        ".touch-menu", ".battle-command"];
       for (const selector of others)
         for (const box of await page.locator(selector).evaluateAll((items) =>
           items.filter((item) => item.getClientRects().length > 0).map((item) => {

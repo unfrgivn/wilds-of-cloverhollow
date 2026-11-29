@@ -435,6 +435,28 @@ export function syncOpenFlag(name: OpenFlagName, open: boolean): void {
   else delete document.documentElement.dataset[name];
 }
 
+/** Syncs playground/vista root flags, pump pill visibility, and exit pill label. */
+export function syncPlaygroundTouchFlags(
+  kind: string | undefined,
+  rideExitButton: HTMLButtonElement | null,
+): void {
+  syncOpenFlag("playground", kind !== undefined);
+  syncOpenFlag("vista", kind === "binoculars");
+  if (kind === "swing" || kind === "seesaw") {
+    document.documentElement.dataset.playgroundPump = "on";
+  } else {
+    delete document.documentElement.dataset.playgroundPump;
+  }
+  if (rideExitButton !== null) {
+    const isVista = kind === "binoculars";
+    const label = isVista ? "Back" : "Hop Off";
+    if (rideExitButton.textContent !== label) {
+      rideExitButton.textContent = label;
+      rideExitButton.setAttribute("aria-label", isVista ? "Back" : "Hop off");
+    }
+  }
+}
+
 /** Keeps the window title updated only when its formatted string changes. */
 export function createDocumentTitleSync(initial: string): (next: string) => void {
   let last = initial;

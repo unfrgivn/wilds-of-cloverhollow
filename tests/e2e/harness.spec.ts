@@ -146,7 +146,7 @@ test("nothing renders inside wide letterbox bars", async ({ page }) => {
   expect(await pixelAt(page, png, 2399, 360)).toEqual(background);
 });
 
-test("touch stick moves and confirm taps for one tick", async ({
+test("touch stick moves and menu button taps for one tick", async ({
   page,
   browserName,
 }) => {
@@ -182,18 +182,24 @@ test("touch stick moves and confirm taps for one tick", async ({
     touchPoints: [],
   });
   expect(await knob.boundingBox()).toEqual(knobBefore);
+  const menuBox = await page.locator(".touch-menu").boundingBox();
+  if (menuBox === null) throw new Error("touch menu missing");
   await client.send("Input.dispatchTouchEvent", {
     type: "touchStart",
-    touchPoints: [{ x: 1160, y: 650, id: 8 }],
+    touchPoints: [{
+      x: Math.round(menuBox.x + menuBox.width / 2),
+      y: Math.round(menuBox.y + menuBox.height / 2),
+      id: 8,
+    }],
   });
   await client.send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],
   });
   await step(page, 1);
-  expect((await readState(page)).previousInput.confirm).toBe(true);
+  expect((await readState(page)).previousInput.menu).toBe(true);
   await step(page, 1);
-  expect((await readState(page)).previousInput.confirm).toBe(false);
+  expect((await readState(page)).previousInput.menu).toBe(false);
 });
 
 test("touch anywhere-drag moves Fae and animates the anchored lower-left knob", async ({
@@ -322,15 +328,19 @@ test("holding the touch stick while opening an overlay resets stick and re-cente
 test.describe("touchscreen taps", () => {
   test.use({ hasTouch: true });
 
-  test("a touchscreen confirm tap is held for one tick", async ({ page }) => {
+  test("a touchscreen button tap is held for one tick", async ({ page }) => {
     await page.goto("./?touch=1");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await resetPaused(page);
-    await page.touchscreen.tap(1160, 650);
+    await expect(page.locator(".touch-confirm")).toHaveCount(0);
+    await expect(page.locator(".touch-cancel")).toHaveCount(0);
+    const menu = await page.locator(".touch-menu").boundingBox();
+    if (menu === null) throw new Error("touch-menu is not visible");
+    await page.touchscreen.tap(menu.x + menu.width / 2, menu.y + menu.height / 2);
     await step(page, 1);
-    expect((await readState(page)).previousInput.confirm).toBe(true);
+    expect((await readState(page)).previousInput.menu).toBe(true);
     await step(page, 1);
-    expect((await readState(page)).previousInput.confirm).toBe(false);
+    expect((await readState(page)).previousInput.menu).toBe(false);
   });
 });
 
@@ -353,21 +363,17 @@ test("WebKit keeps touch controls in separate safe-area regions", async ({
   // The title hides the touch controls; a fixture reset skips it.
   await resetPaused(page);
   const menu = await page.locator(".touch-menu").boundingBox();
-  const confirm = await page.locator(".touch-confirm").boundingBox();
-  const cancel = await page.locator(".touch-cancel").boundingBox();
   const stick = await page.locator(".touch-stick").boundingBox();
   expect(menu).not.toBeNull();
-  expect(confirm).not.toBeNull();
-  expect(cancel).not.toBeNull();
   expect(stick).not.toBeNull();
-  if (menu === null || confirm === null || cancel === null || stick === null)
-    return;
+  await expect(page.locator(".touch-confirm")).toHaveCount(0);
+  await expect(page.locator(".touch-cancel")).toHaveCount(0);
+  if (menu === null || stick === null) return;
   expect(menu.x + menu.width).toBeGreaterThan(800);
   expect(menu.y).toBeLessThan(80);
   expect(menu.x + menu.width).toBeLessThanOrEqual(874);
-  expect(menu.y + menu.height).toBeLessThan(confirm.y);
-  expect(menu.y + menu.height).toBeLessThanOrEqual(cancel.y);
   expect(stick.x).toBeGreaterThanOrEqual(20);
+  expect(stick.x + stick.width).toBeLessThan(menu.x);
 });
 
 test.describe("high-density screens", () => {

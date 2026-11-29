@@ -213,7 +213,7 @@ describe("Direct-touch mobile/iOS battle controls polish", () => {
     expect(lineCount("src/main.ts")).toBeLessThan(880);
 
     expect(touchCss).toMatch(
-      /:root\[data-touch="on"\]\[data-battle="open"\]\s*\{\s*--touch-reserve-right:\s*0px;\s*\}/,
+      /:root\[data-touch="on"\]\s*\{\s*--touch-reserve-right:\s*0px;\s*\}/,
     );
     const battleHide = touchCss.match(/:root\[data-battle="open"\][^{]*\{[^}]*\}/)?.[0] ?? "";
     expect(battleHide).toContain(".touch-stick");

@@ -314,7 +314,8 @@
 :root[data-credits="open"] .touch-stick-surface,
 :root[data-photo="on"] .touch-stick-surface,
 :root[data-vista="open"] .touch-stick-surface,
-:root[data-discovery="open"] .touch-stick-surface {
+:root[data-discovery="open"] .touch-stick-surface,
+:root[data-travel-vignette="open"] .touch-stick-surface {
   display: none;
 }
 .touch-menu svg {

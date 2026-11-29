@@ -695,13 +695,17 @@ ios/            Capacitor iOS project (from Milestone 4).
   and an inner thumb knob (`.touch-stick-knob`) that deflects within the ring;
   a full-screen transparent `.touch-stick-surface` (first child of
   `.touch-controls`, beneath every touch button and every `z-index >= 25` UI
-  element, and hidden whenever overworld movement is inactive) also lets players
+  element, and hidden whenever overworld movement is inactive across all 19
+  overlay states including `:root[data-travel-vignette="open"]`, Milestone 302 /
+  Track E19AZ) also lets players
   drag anywhere on the open overworld screen relative to the touch-down point
   while `.touch-stick` remains anchored in the lower-left and `.touch-stick-knob`
   animates to reflect movement. Active stick input resets automatically (clearing
   the tracked pointer, zeroing movement, and re-centering `.touch-stick-knob`)
   whenever overworld steering becomes inactive (overlays, dialogue, battles, door
-  transitions, cutscenes, arcade, journal, flute wheel, playground, or modals),
+  transitions, cutscenes, arcade, journal, flute wheel, playground, modals,
+  post-battle `hasLevelUpNotice` popups, or active cross-land travel vignettes via
+  `areaLoader.isTravelVignetteActive()`, Milestone 302 / Track E19AZ),
   on window pointer/touch release or cancellation, or on app blur, pagehide, or
   visibility hide. Confirm, cancel, and menu are cream outlined
   buttons with 20-pixel safe-area margins. Controls are shown natively or for
@@ -1431,7 +1435,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   `data-photo="on"` on the root, hiding `.sticker-prompt`, `.touch-controls`,
   `.hud-hints`, `.area-banner`, `.qa-badge`, `.notice-marks`, `.overworld-vitals`,
   `.overworld-heal-toast`, and the dev debug
-  readout (`view.setPhotoMode`) for unobstructed storybook views. On touch devices
+  readout (`view.setPhotoMode`) for unobstructed storybook views. Photo Mode
+  lifecycle, shutter flash, photo toast, framing grid, weather cycler, touch
+  control bar, pinned-postcard toggle feedback, and postcard capture are
+  encapsulated in `createPhotoModeController` (`src/shell/photo-flow.ts`,
+  slimming `src/main.ts` to `< 830` lines, Milestone 302 / Track E19AZ). On touch devices
   (`:root[data-touch="on"][data-photo="on"]`), `createPhotoTouchBar`
   (`src/ui/postcard.ts`, styled in `src/ui/sticker.css` and
   `src/ui/touch-controls.css`) displays `.photo-touch-bar`
@@ -3935,13 +3943,20 @@ trunks keep its two exits.
     confirming a battle command prompt.
   - `createPrompt` (`src/ui/sticker.ts`) marks `.sticker-prompt` as an
     interactive button (`role="button"`, `aria-label` synced to `view.label`
-    while visible, `cursor: pointer; pointer-events: auto; touch-action: manipulation;
+    while visible and removed when hidden so VoiceOver announces `"TALK"`,
+    `"LOOK"`, `"SWING"`, `"DIG"`, `"SIT"`, `"PET"`, or `"PUSH"`,
+    `cursor: pointer; pointer-events: auto; touch-action: manipulation;
     -webkit-tap-highlight-color: transparent` with `.sticker-prompt-arrow` kept
     at `pointer-events: none`) and exposes `onActivate`, wired to
     `touch.tapButton("confirm")` so clicking or tapping the floating
     `TALK`/`LOOK`/`OPEN`/`PLAY`/`PET`/`SIT` pill activates the interaction
     directly on both desktop and touch devices (at `--z-prompt: 45`, above
-    `.touch-stick-surface`).
+    `.touch-stick-surface`). In touch mode (`:root[data-touch="on"]`),
+    `.sticker-prompt:active` provides tactile press feedback
+    (`filter: brightness(0.95); transform: translate(-50%, calc(-100% - 43px)) scale(0.97)`),
+    flattened cleanly to `transform: translate(-50%, calc(-100% - 45px))` under
+    both `@media (prefers-reduced-motion: reduce)` and
+    `:root[data-reduced-motion="on"]` (Milestone 302 / Track E19AZ).
 - Ink choices are once-only by default, so every knot must still say
   something sensible on a revisit (the window's `again` stitch remembers the
   plan). A choice offered on every visit (the shops, the bus stops, the

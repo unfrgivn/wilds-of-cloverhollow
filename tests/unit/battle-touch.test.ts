@@ -141,7 +141,7 @@ describe("Direct-touch mobile/iOS battle controls polish", () => {
     expect(promptRule).toContain("pointer-events: auto;");
     expect(promptRule).toContain("touch-action: manipulation;");
     expect(promptRule).toContain("-webkit-tap-highlight-color: transparent;");
-    expect(stickerCss).not.toContain(':root[data-touch="on"] .sticker-prompt');
+    expect(stickerCss).not.toMatch(/:root\[data-touch="on"\] \.sticker-prompt\s*\{/);
 
     const surfaceAppendIdx = touchTs.indexOf("root.append(surface)");
     const stickAppendIdx = touchTs.indexOf("root.append(stick)");

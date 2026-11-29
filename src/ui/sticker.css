@@ -947,6 +947,18 @@
   -webkit-tap-highlight-color: transparent;
   transform: translate(-50%, calc(-100% - 45px));
 }
+:root[data-touch="on"] .sticker-prompt:active {
+  filter: brightness(0.95);
+  transform: translate(-50%, calc(-100% - 43px)) scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-touch="on"] .sticker-prompt:active {
+    transform: translate(-50%, calc(-100% - 45px));
+  }
+}
+:root[data-reduced-motion="on"][data-touch="on"] .sticker-prompt:active {
+  transform: translate(-50%, calc(-100% - 45px));
+}
 .sticker-prompt.is-heart {
   background: #f8d4dc;
   border-color: #fffaf5;

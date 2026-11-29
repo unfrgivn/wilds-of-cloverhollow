@@ -29,6 +29,7 @@ export type JournalNavHost = {
   openFullscreenMap?: () => boolean;
   selectMapFilterByIndex?: (index: number) => boolean;
   stepTrack: (delta: -1 | 1) => void;
+  resetJukebox?: () => boolean;
   togglePins?: () => boolean;
 };
 
@@ -199,6 +200,13 @@ export function createJournalNavController(host: JournalNavHost): {
       const trackDelta = optionsTrackStep(event);
       if (trackDelta !== 0) {
         event.preventDefault(); event.stopPropagation(); host.stepTrack(trackDelta); return;
+      }
+      if (
+        !event.repeat && !event.shiftKey &&
+        (event.code === "KeyR" || event.key === "r" || event.key === "R") &&
+        host.resetJukebox?.() === true
+      ) {
+        event.preventDefault(); event.stopPropagation(); return;
       }
     }
     if (event.target !== null && host.sliderSteppers.has(event.target)) return;

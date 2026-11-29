@@ -14680,5 +14680,18 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-401.test.ts`, `tests/e2e/milestone-401.spec.ts` (`@smoke`, Chromium + WebKit), and unsigned arm64 `just ios-device-build`.
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-401`, `400`, `399`, `398`, `397`, `394`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-overlays` `< 300 kB`, `core-engine` `< 400 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `69` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and Chromium & WebKit e2e (`milestone-401`, `400`, `398`, `e28-wayfinder`, `ship-signoff`).
 
+## Milestone 402: World Explorer Atlas Area Spotlight `L` Live OST Theme Preview Shortcut & Repeat Guard (`journal-world-atlas.ts`) + Zero-Cycle `puzzles-render-props.ts` & `scores-voices.ts` Headroom Splits Enforcing Permanent `<= 455`-Line `src/render/` Gate (Track E19DI) **Status:** ✅ Completed (2026-11-29)
+- **World Explorer Atlas Area Spotlight `L` Live OST Preview Shortcut & Repeat Guard (`src/ui/journal-world-atlas.ts` `< 320` lines):**
+  - Adds `!event.repeat` guard to Spotlight `Enter`/`Space` active button clicks (matching grid mode).
+  - Handles unmodified, non-repeating `KeyL` (`!event.repeat && noMod && (key === "l" || key === "L")`) in Spotlight to activate the enabled, visible `.journal-atlas-spot-play` live OST preview button cleanly while ignoring `Ctrl`/`Meta`/`Alt` chords and key repeats.
+- **Zero-Cycle `src/render/puzzles-render-props.ts` Split (`src/render/puzzles-render.ts` `457 -> < 340` lines):**
+  - Extracts puzzle prop entry types, `bellStyleTint`, `createEmptyPuzzleProps`, and `mountAreaPuzzleProps` into zero-cycle `src/render/puzzles-render-props.ts` (`< 160` lines, routed into `render-engine`, zero imports from `./puzzles-render`), re-exported reference-identically (`===`) from `src/render/puzzles-render.ts` with zero visual or behavioral changes.
+- **Zero-Cycle `src/platform/scores-voices.ts` Split (`src/platform/voice-catalog.ts` `459 -> < 310` lines):**
+  - Extracts archetype voice presets, `EXTENDED_NAMED_VOICES`, `VOICE_ALIASES`, and critter keyword lists into zero-cycle `src/platform/scores-voices.ts` (`< 200` lines, routed automatically into `audio-scores` via `scores(-[a-z0-9]+)?`, zero imports from `./voice-catalog`), re-exported reference-identically (`===`) from `src/platform/voice-catalog.ts`.
+- **Permanent `<= 455`-Line `src/render/` Architecture Gate:**
+  - Enforces 100% of `src/render/*.ts <= 455` lines alongside 100% of `src/ui/*.ts <= 455` lines and 100% of non-`types.ts` `src/**/*.ts <= 460` lines.
+- Evidence: `tests/unit/milestone-402.test.ts` and `tests/e2e/milestone-402.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`25` files / `101` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `162.41 kB`, `audio-scores` `171.75 kB`, max app chunk `render-engine` `395.69 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `69` CSS files guarded), 6/6 Chromium & WebKit (`milestone-402`, `400`, `396`), and 9/9 Chromium (`e26-playground-puzzles`, `bay`, `0` snapshot diffs).
+
 
 

@@ -538,5 +538,62 @@
       "x": 1040,
       "y": 850
     }
-  ]
+  ],
+  "puzzles": {
+    "emitters": [
+      {
+        "id": "hills-sun-emitter",
+        "x": 320,
+        "y": 600,
+        "direction": "right",
+        "requiresLantern": false
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "hills-sun-mirror-1",
+        "x": 470,
+        "y": 600,
+        "orientation": "ne"
+      },
+      {
+        "id": "hills-sun-mirror-2",
+        "x": 470,
+        "y": 710,
+        "orientation": "nw"
+      }
+    ],
+    "receivers": [
+      {
+        "id": "hills-sun-receiver",
+        "x": 600,
+        "y": 710,
+        "radius": 28
+      }
+    ],
+    "plates": [
+      {
+        "id": "hills-clover-plate",
+        "x": 360,
+        "y": 710,
+        "radius": 28,
+        "companionHold": true,
+        "preferredCompanion": "maddie"
+      }
+    ],
+    "goals": [
+      {
+        "id": "hills-meadow-prism",
+        "requireReceivers": [
+          "hills-sun-receiver"
+        ],
+        "requirePlates": [
+          "hills-clover-plate"
+        ],
+        "rewardCoins": 14,
+        "rewardSnacks": 1,
+        "rewardScraps": 1
+      }
+    ]
+  }
 }

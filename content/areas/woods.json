@@ -776,6 +776,34 @@
         }
       }
     ],
+    "plates": [
+      {
+        "id": "woods-plate-left",
+        "x": 800,
+        "y": 860,
+        "radius": 28,
+        "companionHold": true,
+        "preferredCompanion": "maddie"
+      },
+      {
+        "id": "woods-plate-right",
+        "x": 890,
+        "y": 860,
+        "radius": 28,
+        "companionHold": true,
+        "preferredCompanion": "jordan"
+      }
+    ],
+    "grapples": [
+      {
+        "id": "woods-glade-lever",
+        "kind": "lever",
+        "x": 845,
+        "y": 795,
+        "range": 220,
+        "requiresLasso": true
+      }
+    ],
     "goals": [
       {
         "id": "woods-vine-harmony",
@@ -783,6 +811,19 @@
           "woods-bell"
         ],
         "rewardCoins": 12
+      },
+      {
+        "id": "woods-sunbeam-cache",
+        "requirePlates": [
+          "woods-plate-left",
+          "woods-plate-right"
+        ],
+        "requireLevers": [
+          "woods-glade-lever"
+        ],
+        "rewardCoins": 16,
+        "rewardSnacks": 1,
+        "rewardScraps": 2
       }
     ]
   }

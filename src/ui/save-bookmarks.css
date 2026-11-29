@@ -5,6 +5,7 @@
 .save-bookmark-occupied-actions[hidden],
 .save-bookmark-active-badge[hidden],
 .save-bookmark-crown-pill[hidden],
+.save-bookmark-act-pill[hidden],
 .save-bookmark-crown-banner[hidden],
 .save-bookmark-portrait[hidden],
 .save-bookmark-portrait-img[hidden],
@@ -313,13 +314,60 @@
 }
 
 .save-bookmark-meta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin-top: 2px;
   color: #573e28;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.save-bookmark-meta-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.save-bookmark-act-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #e2f4df;
+  color: #362313;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.save-bookmark-act-pill[data-act="1"] {
+  background: #e2f4df;
+}
+
+.save-bookmark-act-pill[data-act="2"] {
+  background: #dff2fb;
+}
+
+.save-bookmark-act-pill[data-act="3"] {
+  background: #fdf2d2;
+}
+
+.save-bookmark-act-pill[data-act="4"] {
+  background: #ede6fa;
+}
+
+.save-bookmark-act-pill.is-complete {
+  background: #ffeaa0;
 }
 
 .save-bookmark-party {
@@ -748,7 +796,12 @@
     font-size: 12.5px;
   }
   .save-bookmark-meta {
+    gap: 4px;
     font-size: 10px;
+  }
+  .save-bookmark-act-pill {
+    padding: 0.5px 5px;
+    font-size: 9px;
   }
   .save-bookmark-party {
     gap: 6px;

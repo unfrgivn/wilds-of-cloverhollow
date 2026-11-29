@@ -6,13 +6,10 @@ import { element, setAttribute, setStyle, setText, svgElement } from "./dom";
 export type SaveBookmarkFeedbackCue =
   | "open" | "close" | "prompt-open" | "prompt-close" | "select" | "copy" | "erase";
 
-/** Maps Save Bookmarks dialog interactions to warm storybook UI foley effects. */
 export function saveBookmarkFeedbackEffect(cue: SaveBookmarkFeedbackCue): CompanionAudioEffect {
   if (cue === "open" || cue === "prompt-open") return "card-open";
   if (cue === "close" || cue === "prompt-close") return "card-close";
-  if (cue === "select") return "paper-flip";
-  if (cue === "copy") return "toggle-on";
-  return "sticker-peel";
+  return cue === "select" ? "paper-flip" : cue === "copy" ? "toggle-on" : "sticker-peel";
 }
 
 export type SaveBookmarkPortrait = { id: string; name: string; image: AtlasImage | null };
@@ -27,13 +24,12 @@ export type SaveBookmarksView = {
 
 export type CardAction = "play" | "copy" | "erase" | "start-fresh";
 export type PromptState =
-  | null
-  | { kind: "erase"; slot: SlotIndex }
-  | { kind: "copy"; from: SlotIndex };
+  | null | { kind: "erase"; slot: SlotIndex } | { kind: "copy"; from: SlotIndex };
 type PortraitNodes = { wrap: HTMLSpanElement; img: HTMLSpanElement; initial: HTMLSpanElement };
 export type CardNodes = {
   slot: SlotIndex; root: HTMLElement; activeBadge: HTMLSpanElement; crownPill: HTMLSpanElement;
   occupied: HTMLDivElement; swatch: HTMLSpanElement; area: HTMLDivElement; meta: HTMLDivElement;
+  actPill: HTMLSpanElement; metaText: HTMLSpanElement;
   portraits: readonly PortraitNodes[]; stickersVal: HTMLSpanElement; gemsVal: HTMLSpanElement;
   ribbonsVal: HTMLSpanElement; crownBanner: HTMLDivElement; crownBannerText: HTMLSpanElement;
   empty: HTMLDivElement;
@@ -43,12 +39,12 @@ export type CardNodes = {
 export type IconKind = "ribbon" | "pin" | "stickers" | "gems" | "ribbons" | "book" | "crown";
 
 export function saveBookmarksFooterHint(
-  inputMode: "keyboard" | "gamepad",
-  touchActive: boolean,
+  inputMode: "keyboard" | "gamepad", touchActive: boolean,
 ): string {
   if (touchActive) return "Tap a bookmark to play, copy, or clear";
-  if (inputMode === "gamepad") return "D-Pad Move · A Select · Y Copy · B Back";
-  return "Arrows Move · Enter Select · C Copy · Esc Close";
+  return inputMode === "gamepad"
+    ? "D-Pad Move · A Select · Y Copy · B Back"
+    : "Arrows Move · Enter Select · C Copy · Esc Close";
 }
 
 export function attrs(node: Element, map: Record<string, string>): void {
@@ -60,8 +56,7 @@ export function hiddenEl<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const node = element(tag, cls, parent);
   if (text !== undefined) node.textContent = text;
-  node.hidden = true;
-  return node;
+  node.hidden = true; return node;
 }
 
 const INK = "#47321f";
@@ -121,7 +116,8 @@ export function viewSignature(
     return [
       s.slot, s.occupied ? 1 : 0, entry.active ? 1 : 0, s.areaLabel, s.landName ?? "",
       s.landAccent, s.savedLabel ?? "", s.stickerCount, s.stickerTotal, s.gemCount, s.gemTotal,
-      s.ribbonCount, s.ribbonTotal, s.crown, pSig,
+      s.ribbonCount, s.ribbonTotal, s.crown, s.actNumber ?? 0, s.actLabel,
+      s.actComplete ? 1 : 0, pSig,
     ].join("~");
   }).join("|");
   const pKind = prompt === null ? "n" : prompt.kind === "erase"
@@ -135,15 +131,12 @@ export function buildCardNodes(
   onAction: (slot: SlotIndex, action: CardAction, btn: HTMLButtonElement) => void,
 ): CardNodes {
   const root = element("article", "save-bookmark-card", list);
-  root.setAttribute("role", "listitem");
-  root.dataset.slot = String(slot);
-
+  root.setAttribute("role", "listitem"); root.dataset.slot = String(slot);
   const ribbon = element("div", "save-bookmark-ribbon", root);
   element("span", "save-bookmark-label", ribbon).textContent = `Bookmark ${slot}`;
   const badges = element("span", "save-bookmark-badges", ribbon);
   const activeBadge = hiddenEl("span", "save-bookmark-active-badge", badges, "Active");
   const crownPill = hiddenEl("span", "save-bookmark-crown-pill", badges);
-
   const body = element("div", "save-bookmark-body", root);
   const occupied = element("div", "save-bookmark-occupied", body);
   const location = element("div", "save-bookmark-location", occupied);
@@ -152,10 +145,10 @@ export function buildCardNodes(
   const locCopy = element("div", "save-bookmark-loc-copy", location);
   const area = element("div", "save-bookmark-area", locCopy);
   const meta = element("div", "save-bookmark-meta", locCopy);
-
+  const actPill = hiddenEl("span", "save-bookmark-act-pill", meta);
+  const metaText = element("span", "save-bookmark-meta-text", meta);
   const party = element("div", "save-bookmark-party", occupied);
-  setAttribute(party, "role", "group");
-  party.setAttribute("aria-label", "Party");
+  setAttribute(party, "role", "group"); party.setAttribute("aria-label", "Party");
   const portraits: PortraitNodes[] = Array.from({ length: 4 }, () => {
     const wrap = hiddenEl("span", "save-bookmark-portrait", party);
     setAttribute(wrap, "role", "img");
@@ -165,12 +158,10 @@ export function buildCardNodes(
       initial: hiddenEl("span", "save-bookmark-portrait-initial", wrap),
     };
   });
-
   const stats = element("div", "save-bookmark-stats", occupied);
   const makeStat = (kind: "stickers" | "gems" | "ribbons"): HTMLSpanElement => {
     const pill = element("span", "save-bookmark-stat", stats);
-    pill.dataset.stat = kind;
-    pill.append(iconSvg(kind));
+    pill.dataset.stat = kind; pill.append(iconSvg(kind));
     return element("span", "save-bookmark-stat-val", pill);
   };
   const stickersVal = makeStat("stickers");
@@ -179,13 +170,11 @@ export function buildCardNodes(
   const crownBanner = hiddenEl("div", "save-bookmark-crown-banner", occupied);
   crownBanner.append(iconSvg("crown"));
   const crownBannerText = element("span", "save-bookmark-crown-text", crownBanner);
-
   const empty = hiddenEl("div", "save-bookmark-empty", body);
   empty.append(iconSvg("book"));
   element("div", "save-bookmark-empty-title", empty).textContent = "Empty Bookmark";
   element("div", "save-bookmark-empty-sub", empty).textContent =
     "Open page · ready for a new journey";
-
   const actions = element("div", "save-bookmark-actions", root);
   const occupiedActions = element("div", "save-bookmark-occupied-actions", actions);
   const makeBtn = (cls: string, action: CardAction, text: string, parent: HTMLElement) => {
@@ -204,9 +193,9 @@ export function buildCardNodes(
   freshBtn.hidden = true;
 
   return {
-    slot, root, activeBadge, crownPill, occupied, swatch, area, meta, portraits,
-    stickersVal, gemsVal, ribbonsVal, crownBanner, crownBannerText, empty, occupiedActions,
-    playBtn, copyBtn, eraseBtn, freshBtn,
+    slot, root, activeBadge, crownPill, occupied, swatch, area, meta, actPill, metaText,
+    portraits, stickersVal, gemsVal, ribbonsVal, crownBanner, crownBannerText, empty,
+    occupiedActions, playBtn, copyBtn, eraseBtn, freshBtn,
   };
 }
 
@@ -218,21 +207,32 @@ export function updateCardDom(
   nodes.root.classList.toggle("is-selected", nodes.slot === selected);
   nodes.activeBadge.hidden = !entry.active;
   nodes.crownPill.hidden = s.crown === "none";
-  if (s.crown !== "none") {
+  if (s.crown !== "none")
     setText(nodes.crownPill, s.crown === "legend" ? "★ Legend" : "★ Explorer");
-  }
   nodes.occupied.hidden = !s.occupied; nodes.empty.hidden = s.occupied;
   nodes.occupiedActions.hidden = !s.occupied; nodes.freshBtn.hidden = s.occupied;
-  if (!s.occupied) return;
-
+  if (!s.occupied) {
+    nodes.actPill.hidden = true;
+    setAttribute(nodes.root, "aria-label", `Bookmark ${nodes.slot}, Empty Bookmark`);
+    return;
+  }
+  const cardAria = [
+    `Bookmark ${nodes.slot}`, s.areaLabel, s.actLabel, entry.active ? "Active" : "",
+  ].filter((v) => v.length > 0).join(", ");
+  setAttribute(nodes.root, "aria-label", cardAria);
   setStyle(nodes.swatch, "--land-accent", s.landAccent);
   setText(nodes.area, s.areaLabel);
-  const distinctLand = s.landName !== null &&
-    s.landName.trim().toLowerCase() !== s.areaLabel.trim().toLowerCase()
-    ? s.landName
-    : null;
-  const metaParts = [distinctLand, s.savedLabel].filter((v) => v !== null && v.length > 0);
-  setText(nodes.meta, metaParts.join(" · ") || "Saved bookmark");
+  nodes.actPill.hidden = s.actLabel === "";
+  if (s.actLabel !== "") {
+    setText(nodes.actPill, s.actLabel);
+    setAttribute(nodes.actPill, "data-act", String(s.actNumber ?? 1));
+    nodes.actPill.classList.toggle("is-complete", s.actComplete);
+  }
+  const sameLand = s.landName !== null &&
+    s.landName.trim().toLowerCase() === s.areaLabel.trim().toLowerCase();
+  const metaParts = [sameLand ? null : s.landName, s.savedLabel]
+    .filter((v) => v !== null && v.length > 0);
+  setText(nodes.metaText, metaParts.join(" · ") || "Saved bookmark");
   nodes.portraits.forEach((slotNode, idx) => {
     const portrait = entry.portraits[idx];
     if (portrait === undefined) { slotNode.wrap.hidden = true; return; }
@@ -252,8 +252,6 @@ export function updateCardDom(
   setText(nodes.gemsVal, `${s.gemCount}/${s.gemTotal}`);
   setText(nodes.ribbonsVal, `${s.ribbonCount}/${s.ribbonTotal}`);
   nodes.crownBanner.hidden = s.crown === "none";
-  if (s.crown !== "none") {
-    setText(nodes.crownBannerText,
-      s.crown === "legend" ? "16/16 Valley Legend" : "100% Valley Explorer");
-  }
+  const banner = s.crown === "legend" ? "16/16 Valley Legend" : "100% Valley Explorer";
+  if (s.crown !== "none") setText(nodes.crownBannerText, banner);
 }

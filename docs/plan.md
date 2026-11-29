@@ -12884,6 +12884,39 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `art/review/m339-post-pr68-4act-audit.jpg`, 8 restored story-chain e2e specs, and 35/35 unflagged Chromium e2e verification (`ship-signoff`, `e28-wayfinder`, `milestone-336`/`335`/`333`/`319`/`316`/`306`/`292`/`288`, plus all 8 restored specs).
 - Gates: `bun run lint`, targeted invariant unit gates (`milestone-338`, `337`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `just build` (max app chunk `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `57` CSS files guarded), `just ios-device-build` (unsigned arm64 `Release-iphoneos/App.app`), and 35/35 unflagged Chromium + 60/60 Chromium & WebKit verification (`0` snapshot diffs).
 
+## Milestone 340: 4-Act Campaign Chapter Badges on 3-Slot Storybook Save Bookmarks & Postcard Album Fae Curator Medallion + Lightbox `P`/`S` Shortcuts **Status:** ✅ Completed (2026-11-29)
+- Surfaces each save slot's live 4-Act campaign chapter (`Act 1`..`Act 4` /
+  `★ Complete`) directly on the 3-Slot Storybook Save Bookmarks dialog using
+  `evaluateCampaignActs`, completes 12-of-12 Journal showcase watercolor
+  curator medallions with smiling Fae in the Postcard Album header, and adds
+  quick Lightbox `P` (Pin to Room) & `S` (Save PNG) shortcuts — zero `src/core`,
+  `src/render`, `src/main.ts`, `src/ui/journal-postcards.css`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 78 sims,
+  and zero `ui-gallery` baseline diffs (99/99).
+- 4-Act Save Bookmark badges (`src/shell/save-slots-summary.ts` `278 < 290`,
+  `src/ui/save-bookmarks-card.ts` `257 < 260`, `src/ui/save-bookmarks.css`):
+  - Added `actNumber`, `actLabel`, and `actComplete` onto `SlotSummary`
+    (computed dynamically on read, `null`/`""` on empty slots), mounted pastel
+    `.save-bookmark-act-pill` (`data-act="1".."4"` & golden `.is-complete`)
+    inside `.save-bookmark-meta` (leaving `.save-bookmark-area` text intact)
+    and included `actLabel` in accessible card `aria-label`.
+- Postcard Album Fae medallion & Lightbox shortcuts
+  (`src/ui/journal-postcards.ts` `339 < 345`,
+  `src/ui/journal-curator-medallions.css` `53 < 70`):
+  - Mounted smiling Fae `.journal-postcards-curator` (`32 px` / `24 px` phone)
+    and wired unmodified Lightbox `P` -> `lbPin.click()` and `S` ->
+    `lbSave.click()`, keeping `journal-postcards.css` untouched (`375 < 430`).
+- Evidence: `tests/unit/milestone-340.test.ts`,
+  `tests/e2e/milestone-340.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `tests/unit/save-slots.test.ts`, and review captures
+  `art/review/m339-bookmarks-acts-1280.jpg` and
+  `m339-postcards-curator-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**414/414 unit files / 2,758 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `155.89 kB`, max
+  non-vendor `384.66 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 25/25 Chromium & WebKit
+  bookmarks/postcards e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

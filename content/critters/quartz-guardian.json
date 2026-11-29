@@ -1,0 +1,145 @@
+{
+  "id": "quartz-guardian",
+  "species": "quartz-guardian",
+  "name": "Fizzy Quartz Stag",
+  "calmName": "Quartz Guardian Stag",
+  "atlas": "assets/critters/quartz-guardian/quartz-guardian.json",
+  "auraCentre": {
+    "x": 256,
+    "y": 256
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 310
+  },
+  "figureHeight": 380,
+  "overworldHeight": 145,
+  "battleHeight": 285,
+  "touchRadius": 85,
+  "calmMax": 225,
+  "energyMax": 6,
+  "coins": 35,
+  "level": 9,
+  "canRun": false,
+  "sticker": {
+    "id": "quartz-guardian",
+    "name": "Quartz Guardian Stag",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "quartz_guardian_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "curious",
+    "zoomy",
+    "grumpy"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.45,
+    "check": {
+      "kind": "lean",
+      "puffTicks": 46,
+      "starts": [
+        40,
+        104
+      ],
+      "forces": [
+        2,
+        3
+      ],
+      "steer": 5,
+      "spring": 3
+    },
+    "big": {
+      "kind": "lean",
+      "puffTicks": 38,
+      "starts": [
+        36,
+        92,
+        146
+      ],
+      "forces": [
+        2,
+        3
+      ],
+      "steer": 5,
+      "spring": 3
+    }
+  },
+  "windUp": {
+    "start": 2,
+    "every": 3,
+    "bubbles": 2,
+    "lines": {
+      "start": "The Quartz Guardian Stag lowers its glowing crystal antlers, filling the geode hall with dazzling chimes!",
+      "puffing": "Prismatic ripples shimmer brighter along its antlers!",
+      "fizzle": "Ting-a-ling! The crystal chime settles softly into rainbow dust."
+    }
+  },
+  "lines": {
+    "intro": "The Quartz Guardian Stag steps from the amethyst pillars, crystal antlers humming with purple fizz!",
+    "command": "How can Fae calm the Quartz Guardian Stag?",
+    "soothe": {
+      "great": "Fae hums a pure cavern harmony. The stag's crystal antlers ring in peaceful unison!",
+      "good": "Fae hums softly beneath the dome. The stag pauses its restless stamping.",
+      "miss": "A sharp prism chime echoes right over Fae's quiet tune."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie bats a dancing prism beam across the quartz floor. The stag tilts its crown in delight!",
+        "good": "Maddie chases a lavender glint. The stag watches with bright eyes.",
+        "miss": "Maddie slides across the smooth crystal floor. The stag stamps a glittery hoof."
+      },
+      "cast": {
+        "great": "Sue twirls her ribbon like a sunlit waterfall. The stag nods to the steady coastal beat!",
+        "good": "Sue's bobber catches a rainbow sparkle. The stag leans in curiously.",
+        "miss": "Sue's ribbon snags on a quartz spire. The stag shakes its dazzling antlers."
+      },
+      "juggle": {
+        "great": "Jordan juggles three glowing cavern pebbles in a crystal arc. The stag bows in admiration!",
+        "good": "Jordan tosses a gleaming stone high. The stag tracks its gentle curve.",
+        "miss": "Jordan's pebbles clink off a geode wall. The stag snorts a puff of lilac mist."
+      }
+    },
+    "snack": "Fae holds out a crisp trail cracker. The stag nibbles gently, antlers chiming softly.",
+    "burst": "The Quartz Guardian Stag sweeps its glowing antlers, sending a shimmering crystal gale across the chamber!",
+    "burstResult": {
+      "great": "Fae leans right into the prism breeze and keeps her balance cleanly!",
+      "good": "Fae sways through the sparkling gust and plants her sneakers.",
+      "miss": "WHOOSH! The dazzling crystal gust nudges Fae back across the smooth geode floor."
+    },
+    "soothed": "The stag bows its crystal crown. The purple fizz dissolves into warm lavender starlight!",
+    "rest": "The cavern light spins softly around Fae. Time for a quick breather.",
+    "run": "Fae steps gently back toward the archway while the stag watches from the geode heart."
+  }
+}

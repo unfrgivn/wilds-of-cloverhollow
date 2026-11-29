@@ -66,7 +66,7 @@ const TOWN_AREAS: ReadonlySet<string> = new Set([
   "mill-yard",
 ]);
 
-const WOODS_AREAS: ReadonlySet<string> = new Set(["woods"]);
+const WOODS_AREAS: ReadonlySet<string> = new Set(["woods", "ancient-hollow"]);
 
 const COAST_AREAS: ReadonlySet<string> = new Set([
   "bay",
@@ -75,7 +75,7 @@ const COAST_AREAS: ReadonlySet<string> = new Set([
   "island",
 ]);
 
-const ALPINE_AREAS: ReadonlySet<string> = new Set(["pass", "summit"]);
+const ALPINE_AREAS: ReadonlySet<string> = new Set(["pass", "summit", "hot-springs"]);
 
 const ENCHANTED_AREAS: ReadonlySet<string> = new Set([
   "mist",

@@ -99,11 +99,11 @@ describe(
       // 2. Pure runtime sanity checks on extracted battle-outcomes and raw-bundle tables.
       expect(RAW_WORLD_BUNDLE.areas).toBe(RAW_AREAS);
       expect(RAW_WORLD_BUNDLE.fixtures).toBe(RAW_FIXTURES);
-      expect(RAW_AREAS).toHaveLength(45);
+      expect(RAW_AREAS).toHaveLength(50);
       expect(RAW_FIXTURES).toHaveLength(41);
 
       const { world, fixtures } = loadContent();
-      expect(Object.keys(world.areas)).toHaveLength(45);
+      expect(Object.keys(world.areas)).toHaveLength(50);
       expect(Object.keys(fixtures)).toHaveLength(41);
       expect(world.areas.bay?.spawns["bus-stop"]).toEqual({ x: 355, y: 545, facing: "down" });
 

@@ -319,3 +319,13 @@ VAR mill_wheel_restored = false
 VAR mill_bell_keepsake = false
 VAR vignette_custodian_seen = false
 VAR vignette_mill_keeper_seen = false
+
+// Act 3 Expansion: 4-Room Crystal Cavern, Pinecone Hot Springs & The Ancient Hollow.
+VAR cavern_mirrors_solved = false
+VAR cavern_resonance_solved = false
+VAR cavern_deep_cleared = false
+VAR prism_tuning_fork = false
+VAR springs_vents_cooled = false
+VAR hollow_crest_awakened = false
+VAR origami_rocket_seen = false
+VAR vignette_ski_captain_seen = false

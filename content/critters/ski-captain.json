@@ -1,0 +1,147 @@
+{
+  "id": "ski-captain",
+  "species": "ski-captain",
+  "name": "Fizzy Captain Holt",
+  "calmName": "Captain Holt",
+  "atlas": "assets/critters/ski-captain/ski-captain.json",
+  "auraCentre": {
+    "x": 256,
+    "y": 256
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 314
+  },
+  "figureHeight": 380,
+  "overworldHeight": 138,
+  "battleHeight": 280,
+  "touchRadius": 85,
+  "calmMax": 210,
+  "energyMax": 6,
+  "coins": 30,
+  "level": 9,
+  "canRun": false,
+  "sticker": {
+    "id": "ski-captain",
+    "name": "Captain Holt",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "ski_captain_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "zoomy",
+    "grumpy",
+    "hungry"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.45,
+    "check": {
+      "kind": "catch",
+      "travelTicks": 46,
+      "arrivals": [
+        50,
+        74,
+        98,
+        122
+      ],
+      "toys": [
+        "snowball-05",
+        "snowball-06",
+        "snowball-07"
+      ]
+    },
+    "big": {
+      "kind": "catch",
+      "travelTicks": 44,
+      "arrivals": [
+        48,
+        68,
+        88,
+        108,
+        128
+      ],
+      "toys": [
+        "snowball-05",
+        "snowball-06",
+        "snowball-07"
+      ]
+    }
+  },
+  "windUp": {
+    "start": 2,
+    "every": 3,
+    "bubbles": 2,
+    "lines": {
+      "start": "Captain Holt blows his patrol whistle twice and stacks a neat pyramid of beacon snowballs!",
+      "puffing": "His safety-beacon lanterns blink faster in the hot-springs steam!",
+      "fizzle": "Poof! The snowy beacons melt harmlessly into warm cedar steam."
+    }
+  },
+  "lines": {
+    "intro": "Ski Patrol Captain Holt plants his poles across the deck, eyes swirling! \"SAFETY PERIMETER! NO SOAKING WITHOUT A PERMIT!\"",
+    "command": "How can Fae calm Captain Holt?",
+    "soothe": {
+      "great": "Fae speaks calmly about the cozy warm spring. Captain Holt's whistle lowers with a tired sigh!",
+      "good": "Fae offers a steady, friendly wave. Captain Holt eases off his patrol stance.",
+      "miss": "Captain Holt blows his brass whistle right over Fae's words."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie curls up beside a warm lantern, purring loudly. Captain Holt breaks into a huge smile!",
+        "good": "Maddie bats a drifting steam wisp. Captain Holt chuckles under his scarf.",
+        "miss": "Maddie shakes snow off her paws onto Holt's boots. He grumbles about trail etiquette."
+      },
+      "cast": {
+        "great": "Sue loops her ribbon bobber cleanly around a trail flag. \"Textbook knot!\" Holt cheers!",
+        "good": "Sue flicks her ribbon across the steam. Captain Holt watches intently.",
+        "miss": "Sue's line catches on a cedar railing. Captain Holt shakes his clipboard."
+      },
+      "juggle": {
+        "great": "Jordan juggles three trail pinecones in crisp patrol cadence. Captain Holt salutes with a laugh!",
+        "good": "Jordan tosses pinecones in a neat rhythm. Captain Holt taps his ski boot.",
+        "miss": "Jordan drops a pinecone into a snowbank. Captain Holt scribbles a safety note."
+      }
+    },
+    "snack": "Fae hands over a warm trail snack. Captain Holt realizes he skipped breakfast entirely!",
+    "burst": "Captain Holt launches a rapid-fire safety-drill volley of snowballs down the cedar deck!",
+    "burstResult": {
+      "great": "Fae catches every single patrol snowball without spilling a drop of cocoa!",
+      "good": "Fae catches most of the volley with swift footwork!",
+      "miss": "Plop! A chilly patrol snowball dusts Fae's scarf with powder."
+    },
+    "soothed": "Captain Holt exhales a long frosty breath and hangs up his whistle. The purple fizz melts away!",
+    "rest": "All that alpine patrol energy wore Fae out. Time for a warm breather.",
+    "run": "Fae steps back down the cedar deck while Captain Holt checks his clipboard."
+  }
+}

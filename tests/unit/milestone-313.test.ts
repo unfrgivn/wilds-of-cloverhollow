@@ -150,7 +150,7 @@ describe(
       expect(BOSS_PHASE2_TIPS["hooded-kid"]?.toLowerCase()).not.toContain("milo");
 
       const allCritters = Object.values(world.critters);
-      expect(allCritters).toHaveLength(33);
+      expect(allCritters).toHaveLength(37);
       for (const critter of allCritters) {
         const kb = battlePeekData(world, battleStateFor(critter.id), { inputMode: "keyboard" });
         const pad = battlePeekData(world, battleStateFor(critter.id), { inputMode: "gamepad" });

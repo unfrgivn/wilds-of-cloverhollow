@@ -8,6 +8,7 @@ INCLUDE chapters/act1_school.ink
 INCLUDE chapters/exp_act1.ink
 INCLUDE chapters/act2_bay.ink
 INCLUDE chapters/act3_pass.ink
+INCLUDE chapters/exp_act3.ink
 INCLUDE chapters/act4_forest.ink
 INCLUDE chapters/exp_act4.ink
 INCLUDE party/companions.ink

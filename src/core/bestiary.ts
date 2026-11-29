@@ -142,6 +142,10 @@ export const CRITTER_REGION_HINTS: Readonly<Record<string, string>> = {
   "star-moth": "Fluttering past lantern blossoms along the Starlight Canopy Walk.",
   custodian: "Sweeping soapy puddles down in Cloverhollow School's craft & supply cellar.",
   "mill-keeper": "Tending spinning flour sacks in the sunlit loft of Old Cloverhollow Mill.",
+  "quartz-guardian": "Guarding the glowing Geode Heart Chamber deep beneath Crystal Cavern.",
+  "ski-captain": "Patrolling the steaming cedar decks of Pinecone Hot Springs.",
+  "echo-fox": "Dashing between violet prism beams in Crystal Cavern's Hall of UV Prisms.",
+  "quartz-badger": "Sorting rose-quartz pebbles along the floor of the Hall of UV Prisms.",
 };
 
 export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
@@ -173,6 +177,10 @@ export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
     "At half calm, Broom-Sweep Whack speeds up bursts; pop bubbles with [R] Lasso!",
   "mill-keeper":
     "At half calm, Flour-Sack Lasso Whirl amps bursts; pop bubbles & save Together!",
+  "quartz-guardian":
+    "At half calm, Prismatic Antler Resonance amps bursts; stack Distracted & Treats!",
+  "ski-captain":
+    "At half calm, Avalanche Beacon Volley amps snowballs; pop bubbles with [R] Lasso!",
 };
 
 /** Computes a critter's base burst-dodge percentage from level before pins/statuses/Gentle. */

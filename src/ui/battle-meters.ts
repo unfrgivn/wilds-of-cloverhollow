@@ -1,3 +1,4 @@
+import "./battle-party-hud.css";
 import type { BattleMemberVitalsView } from "../core";
 import { applyAtlasCrop } from "./atlas";
 import type { BattlePortraitItem } from "./battle-portraits";
@@ -101,6 +102,18 @@ function syncScaledIcons(
   countNode.hidden = max <= 10;
   setText(countNode, `${current}/${max}`);
   return { current, max };
+}
+
+export type BattleHealthState = "ok" | "caution" | "danger" | "resting";
+
+/** Classifies a character's battle HP into ok, caution, danger, or resting cues. */
+export function classifyBattleHealthState(life: number, lifeMax: number): BattleHealthState {
+  const max = Math.max(0, Math.floor(lifeMax));
+  const current = Math.max(0, Math.min(max, Math.floor(life)));
+  if (max <= 0 || current <= 0) return "resting";
+  if (current <= 1 || current / max <= 0.35) return "danger";
+  if (current / max <= 0.5) return "caution";
+  return "ok";
 }
 
 /** Returns true when Fae has 1 remaining leaf on a live battle energy meter. */
@@ -228,11 +241,16 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
 type PortraitSlot = {
   card: HTMLDivElement;
   img: HTMLSpanElement;
+  nameNode: HTMLSpanElement;
+  alertBadge: HTMLSpanElement;
   restingBadge: HTMLSpanElement;
   vitalsRow: HTMLDivElement;
   hpBadge: HTMLSpanElement;
+  hpFill: HTMLSpanElement;
   enBadge: HTMLSpanElement;
   mpBadge: HTMLSpanElement;
+  mpBar: HTMLSpanElement;
+  mpFill: HTMLSpanElement;
   imageKey: string;
 };
 
@@ -244,7 +262,74 @@ export type BattlePortraitStrip = {
   ) => void;
 };
 
-/** Builds the expressive party portrait medallions with compact per-member HP/EN/MP badges. */
+function pctWidth(current: number, max: number): string {
+  if (max <= 0) return "0%";
+  const ratio = Math.max(0, Math.min(1, current / max));
+  return `${Math.round(ratio * 100)}%`;
+}
+
+export type BattlePartyCardView = {
+  name: string;
+  healthState: BattleHealthState | null;
+  resting: boolean;
+  showAlert: boolean;
+  hpText: string;
+  mpText: string;
+  enText: string;
+  hpWidth: string;
+  mpWidth: string;
+  mpEmpty: boolean;
+  ariaLabel: string;
+};
+
+/** Pure view-model projection for a single RPG Party Status Card in the top HUD. */
+export function describeBattlePartyCard(
+  item: Pick<BattlePortraitItem, "name" | "mood">,
+  member?: BattleMemberVitalsView,
+): BattlePartyCardView {
+  if (member === undefined) {
+    return {
+      name: item.name,
+      healthState: null,
+      resting: false,
+      showAlert: false,
+      hpText: "",
+      mpText: "",
+      enText: "",
+      hpWidth: "0%",
+      mpWidth: "0%",
+      mpEmpty: true,
+      ariaLabel: `${item.name}: ${item.mood}`,
+    };
+  }
+  const healthState: BattleHealthState = member.resting
+    ? "resting"
+    : classifyBattleHealthState(member.life, member.lifeMax);
+  const resting = member.resting || healthState === "resting";
+  const lifeAttr = `${member.life}/${member.lifeMax}`;
+  const energyAttr = `${member.energy}/${member.energyMax}`;
+  const magicAttr = `${member.magic}/${member.magicMax}`;
+  const stateCue = resting
+    ? "Resting"
+    : healthState === "danger"
+      ? `${item.mood}, low HP`
+      : item.mood;
+  return {
+    name: item.name,
+    healthState,
+    resting,
+    showAlert: healthState === "danger",
+    hpText: `HP ${lifeAttr}`,
+    mpText: `MP ${magicAttr}`,
+    enText: `EN ${energyAttr}`,
+    hpWidth: resting ? "0%" : pctWidth(member.life, member.lifeMax),
+    mpWidth: pctWidth(member.magic, member.magicMax),
+    mpEmpty: member.magic <= 0,
+    ariaLabel: `${item.name}: ${stateCue}, HP ${lifeAttr}, EN ${energyAttr}, MP ${magicAttr}`,
+  };
+}
+
+/** Builds the RPG Party Status Cards with portrait medallions, names, and HP/MP/EN cues. */
 export function createBattlePortraitStrip(): BattlePortraitStrip {
   const portraits = element("div", "battle-portraits");
   setAttribute(portraits, "role", "group");
@@ -255,6 +340,7 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
   const addSlot = (): PortraitSlot => {
     const card = element("div", "battle-portrait");
     setAttribute(card, "role", "group");
+    const head = element("div", "battle-portrait-head");
     const ring = element("div", "battle-portrait-ring");
     const clip = element("span", "battle-portrait-clip");
     const img = element("span", "battle-portrait-img");
@@ -262,28 +348,61 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
     const badge = element("span", "battle-portrait-badge");
     badge.setAttribute("aria-hidden", "true");
     badge.append(portraitBadgeIcon());
+    ring.append(clip, badge);
+
+    const meta = element("div", "battle-portrait-meta");
+    const title = element("div", "battle-portrait-title");
+    const nameNode = element("span", "battle-portrait-name");
+    title.append(nameNode);
+
+    const sub = element("div", "battle-portrait-sub");
     const restingBadge = element("span", "battle-portrait-resting");
     restingBadge.textContent = "Resting";
     restingBadge.hidden = true;
-    ring.append(clip, badge, restingBadge);
+    const enBadge = element("span", "battle-portrait-stat is-en");
+    enBadge.hidden = true;
+    const alertBadge = element("span", "battle-portrait-alert");
+    alertBadge.textContent = "LOW!";
+    alertBadge.hidden = true;
+    sub.append(restingBadge, enBadge, alertBadge);
+    meta.append(title, sub);
+    head.append(ring, meta);
 
     const vitalsRow = element("div", "battle-portrait-vitals");
     vitalsRow.hidden = true;
-    const hpBadge = element("span", "battle-portrait-stat is-hp");
-    const enBadge = element("span", "battle-portrait-stat is-en");
-    const mpBadge = element("span", "battle-portrait-stat is-mp");
-    vitalsRow.append(hpBadge, enBadge, mpBadge);
 
-    card.append(ring, vitalsRow);
+    const hpRow = element("div", "battle-party-bar-row is-hp");
+    const hpBadge = element("span", "battle-portrait-stat is-hp");
+    const hpBar = element("span", "battle-party-bar is-hp");
+    hpBar.setAttribute("aria-hidden", "true");
+    const hpFill = element("span", "battle-party-bar-fill");
+    hpBar.append(hpFill);
+    hpRow.append(hpBadge, hpBar);
+
+    const mpRow = element("div", "battle-party-bar-row is-mp");
+    const mpBadge = element("span", "battle-portrait-stat is-mp");
+    const mpBar = element("span", "battle-party-bar is-mp");
+    mpBar.setAttribute("aria-hidden", "true");
+    const mpFill = element("span", "battle-party-bar-fill");
+    mpBar.append(mpFill);
+    mpRow.append(mpBadge, mpBar);
+
+    vitalsRow.append(hpRow, mpRow);
+    card.append(head, vitalsRow);
     portraits.append(card);
     return {
       card,
       img,
+      nameNode,
+      alertBadge,
       restingBadge,
       vitalsRow,
       hpBadge,
+      hpFill,
       enBadge,
       mpBadge,
+      mpBar,
+      mpFill,
       imageKey: "",
     };
   };
@@ -298,42 +417,51 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
         const slot = slots[index];
         if (slot === undefined) return;
         const member = partyVitals?.find((entry) => entry.id === item.id);
-        const resting = member?.resting === true;
+        const cardView = describeBattlePartyCard(item, member);
         setAttribute(slot.card, "data-member", item.id);
         setAttribute(slot.card, "data-mood", item.mood);
         setAttribute(slot.card, "data-active", item.active ? "true" : "false");
-        setAttribute(slot.card, "data-resting", resting ? "true" : "false");
+        setAttribute(slot.card, "data-resting", cardView.resting ? "true" : "false");
+        setText(slot.nameNode, cardView.name);
         slot.card.classList.toggle("is-active", item.active);
-        slot.card.classList.toggle("is-resting", resting);
-        slot.restingBadge.hidden = !resting;
+        slot.card.classList.toggle("is-resting", cardView.resting);
+        slot.restingBadge.hidden = !cardView.resting;
+        slot.alertBadge.hidden = !cardView.showAlert;
 
-        if (member !== undefined) {
+        if (member !== undefined && cardView.healthState !== null) {
           const lifeAttr = `${member.life}/${member.lifeMax}`;
           const energyAttr = `${member.energy}/${member.energyMax}`;
           const magicAttr = `${member.magic}/${member.magicMax}`;
+          setAttribute(slot.card, "data-health-state", cardView.healthState);
           setAttribute(slot.card, "data-life", lifeAttr);
           setAttribute(slot.card, "data-energy", energyAttr);
           setAttribute(slot.card, "data-magic", magicAttr);
           setAttribute(slot.hpBadge, "data-life", lifeAttr);
           setAttribute(slot.enBadge, "data-energy", energyAttr);
           setAttribute(slot.mpBadge, "data-magic", magicAttr);
-          setText(slot.hpBadge, `HP ${member.life}`);
-          setText(slot.enBadge, `EN ${member.energy}`);
-          setText(slot.mpBadge, `MP ${member.magic}`);
+          setText(slot.hpBadge, cardView.hpText);
+          setText(slot.enBadge, cardView.enText);
+          setText(slot.mpBadge, cardView.mpText);
+          slot.enBadge.hidden = cardView.resting;
+          if (slot.hpFill.style.width !== cardView.hpWidth) {
+            slot.hpFill.style.width = cardView.hpWidth;
+          }
+          if (slot.mpFill.style.width !== cardView.mpWidth) {
+            slot.mpFill.style.width = cardView.mpWidth;
+          }
+          slot.mpBar.classList.toggle("is-empty", cardView.mpEmpty);
           slot.vitalsRow.hidden = false;
-          setAttribute(
-            slot.card,
-            "aria-label",
-            `${item.name}: ${resting ? "Resting" : item.mood}, ` +
-              `HP ${lifeAttr}, EN ${energyAttr}, MP ${magicAttr}`,
-          );
         } else {
           slot.vitalsRow.hidden = true;
+          slot.enBadge.hidden = true;
+          if (slot.card.hasAttribute("data-health-state")) {
+            slot.card.removeAttribute("data-health-state");
+          }
           if (slot.card.hasAttribute("data-life")) slot.card.removeAttribute("data-life");
           if (slot.card.hasAttribute("data-energy")) slot.card.removeAttribute("data-energy");
           if (slot.card.hasAttribute("data-magic")) slot.card.removeAttribute("data-magic");
-          setAttribute(slot.card, "aria-label", `${item.name}: ${item.mood}`);
         }
+        setAttribute(slot.card, "aria-label", cardView.ariaLabel);
 
         const key =
           item.image === null

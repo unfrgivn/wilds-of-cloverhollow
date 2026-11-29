@@ -270,26 +270,50 @@ describe("per-member battle turns and Recover", () => {
 });
 
 describe("battle layout lineup and proportions", () => {
-  it("places all party members behind Fae in order without overlapping Fae", () => {
+  it("spreads 1..4 party members vertically and splits 5+ into two columns", () => {
     for (const [width, height, viewWidth] of [
       [1280, 720, 1280],
       [874, 402, 1565.37],
     ] as const) {
+      // Solo Fae keeps exact legacy coordinates.
+      const solo = battleLayout(width, height, viewWidth, 720, 145, 156, 0);
+      expect(solo.fae.x).toBeCloseTo(width * 0.27, 4);
+      expect(solo.fae.baseline).toBeCloseTo(height * 0.59, 4);
+      expect(solo.party).toHaveLength(0);
+
+      // 4 total members (Fae + 3 party): single staggered vertical column.
       const layout = battleLayout(width, height, viewWidth, 720, 145, 156, 3);
-      expect(layout.fae.x).toBeCloseTo(width * 0.27, 4);
-      expect(layout.fae.baseline).toBeCloseTo(height * 0.59, 4);
       expect(layout.critter.x).toBeCloseTo(width * 0.5, 4);
       expect(layout.party).toHaveLength(3);
 
-      // Every party member stands behind Fae in strictly decreasing x order, all on screen.
-      let aheadX = layout.fae.x;
+      let prevX = layout.fae.x;
+      let prevY = layout.fae.baseline;
       for (const member of layout.party) {
-        expect(member.y).toBe(layout.fae.baseline);
-        expect(member.x).toBeLessThan(aheadX);
-        expect(aheadX - member.x).toBeCloseTo(68 * layout.scale, 4);
+        expect(member.y).toBeGreaterThan(prevY);
+        expect(member.x).toBeLessThan(prevX);
         expect(member.x).toBeGreaterThan(0);
-        aheadX = member.x;
+        expect(member.y).toBeLessThan(height);
+        prevX = member.x;
+        prevY = member.y;
       }
+
+      // 5+ total members (Fae + 4 party = 5): splits into 2 staggered vertical columns.
+      const twoCol = battleLayout(width, height, viewWidth, 720, 145, 156, 4);
+      expect(twoCol.party).toHaveLength(4);
+      const allSlots = [{ x: twoCol.fae.x, y: twoCol.fae.baseline }, ...twoCol.party];
+      const front = allSlots.slice(0, 3);
+      const back = allSlots.slice(3);
+      expect(front).toHaveLength(3);
+      expect(back).toHaveLength(2);
+      for (const slot of back) {
+        expect(slot.x).toBeGreaterThan(0);
+        expect(slot.x).toBeLessThan(front[2]?.x ?? 0);
+      }
+      // Back column peeks cleanly halfway between front column rows.
+      expect(back[0]?.y).toBeGreaterThan(front[0]?.y ?? 0);
+      expect(back[0]?.y).toBeLessThan(front[1]?.y ?? 0);
+      expect(back[1]?.y).toBeGreaterThan(front[1]?.y ?? 0);
+      expect(back[1]?.y).toBeLessThan(front[2]?.y ?? 0);
     }
   });
 });

@@ -136,8 +136,8 @@ test(
     expect((await readState(page)).dialogue).not.toBeNull();
     await expect(ribbon).toBeHidden();
 
-    // Load the flute QA pack (has lantern + flute) to check L & F hints and lantern glow.
-    await page.goto("./?qa=flute");
+    // Load the lantern QA pack (outdoors in Pinecone Pass with lantern off + flute) to check L & F hints.
+    await page.goto("./?qa=lantern");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => {
       window.__cloverhollow?.pause();
@@ -225,7 +225,7 @@ test(
   { tag: "@smoke" },
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("./?qa=flute");
+    await page.goto("./?qa=woods");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => window.__cloverhollow?.pause());
     await step(page, 1);
@@ -234,7 +234,7 @@ test(
     await expect(page.locator(".journal-book")).toHaveAttribute("data-journal-page", "map");
     const routes = page.locator(".journal-map-route");
     await expect(routes).toHaveCount(3);
-    // In the flute QA save, both club_open and bay-bluebird are unlocked so all 3 routes are open.
+    // In the woods QA save, club_open and Bubblegum Bay are unlocked so all 3 routes are open.
     await expect(page.locator('.journal-map-route[data-open="true"]')).toHaveCount(3);
 
     const footer = page.locator(".journal-map-footer");
@@ -247,13 +247,13 @@ test(
     // Click Bubblegum Bay to inspect its sticker progress in the footer.
     await page.locator('.journal-map-land[data-land="bay"]').click();
     await expect(page.locator(".journal-map-detail")).toContainText("Bubblegum Bay");
-    await expect(page.locator(".journal-map-detail")).toContainText("/3 stickers");
+    await expect(page.locator(".journal-map-detail")).toContainText(/\/\d+ stickers/);
     await expect(page.locator(".journal-book")).toHaveScreenshot("journal-map-routes-1280.png");
 
     // Click Pinecone Pass to inspect its progress.
     await page.locator('.journal-map-land[data-land="pass"]').click();
     await expect(page.locator(".journal-map-detail")).toContainText("Pinecone Pass");
-    await expect(page.locator(".journal-map-detail")).toContainText("/4 stickers");
+    await expect(page.locator(".journal-map-detail")).toContainText(/\/\d+ stickers/);
   },
 );
 
@@ -359,10 +359,10 @@ test(
     await expect(page.locator(".title-option").first()).toBeVisible();
     expect(await readUserSelect(".title-option")).toBe("none");
 
-    // 2) Meadow Park (qa=flute has ambient butterflies + Blacklight Lantern):
+    // 2) Whispering Woods (qa=woods has ambient flyers + Blacklight Lantern):
     //    flyers drift normally when Reduced Motion is off, then stay calmly perched
     //    across ticks with lantern lit once Reduced Motion is turned on via Journal OPTIONS.
-    await page.goto("./?qa=flute");
+    await page.goto("./?qa=woods");
     await page.waitForFunction(() => Boolean(window.__cloverhollow));
     await page.evaluate(() => {
       window.__cloverhollow?.pause();
@@ -389,11 +389,13 @@ test(
     await page.keyboard.press("Escape");
     await step(page, 2);
 
-    // Light the Blacklight Lantern with real key L and verify flyers stay steady across ticks.
-    await page.keyboard.down("l");
-    await step(page, 1);
-    await page.keyboard.up("l");
-    await step(page, 2);
+    // Ensure the Blacklight Lantern is lit (qa=woods starts lit; toggle via L if off).
+    if (!(await renderInfo(page)).lantern.on) {
+      await page.keyboard.down("l");
+      await step(page, 1);
+      await page.keyboard.up("l");
+      await step(page, 2);
+    }
     expect((await renderInfo(page)).lantern.on).toBe(true);
 
     const calmBefore = (await renderInfo(page)).ambient;

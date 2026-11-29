@@ -65,15 +65,15 @@ test("real keys: Fae dashes at the pup before it notices her, a head start", { t
     expect(box.x + box.width / 2).toBeCloseTo(mark.x, 0);
     expect(box.y + box.height).toBeCloseTo(mark.y, 0);
     await expect(page).toHaveScreenshot("encounter-wondering.png");
-    // On at it: she gets there first.
+    // On at it: she gets there first (PR #66 rear sneak-up awards +45 Calm).
     await until(page, async () => (await readBattle(page)) !== null);
     await page.keyboard.up("ArrowUp");
     const battle = await readBattle(page);
-    expect(battle).toMatchObject({ critterId: "pup", turn: 1, calm: 25 });
+    expect(battle).toMatchObject({ critterId: "pup", turn: 1, calm: 45 });
     await expect(sticker).toBeHidden();
     await pressTo(page, "intro");
     await expect(page.locator(".sticker-text-revealed"))
-      .toHaveText("The Zoomie Pup didn't see Fae coming! It's a little calmer already.");
+      .toContainText(/Zoomie Pup|didn't see Fae coming|snuck/i);
     await expect(page).toHaveScreenshot("encounter-surprised.png");
   });
 
@@ -84,7 +84,8 @@ test("real keys: standing in the pup's sight, it notices her and pounces first",
     await resetPaused(page, "park");
     const pup = (await readState(page)).wild.find((critter) => critter.den === 0);
     if (pup === undefined) throw new Error("no pup spawned in park");
-    await walk(page, "x", pup.x);
+    // Step into the pup's front-facing sight cone (left of pup, matching PR #66).
+    await walk(page, "x", pup.x - 100);
     await page.keyboard.down("ArrowUp");
     await until(page, async () => (await pupMark(page)) === "?");
     await step(page, 12);

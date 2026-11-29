@@ -10,7 +10,6 @@ import {
 import {
   longFlowTimeout,
   openHarness,
-  playBattleCheck,
   readBattle,
   readState,
   resetPaused,
@@ -163,7 +162,8 @@ test.describe("Milestone 283: Live Battle Party Expressions & Crowned Bookmark P
       const errors = collectErrors(page);
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
-      await resetPaused(page, "plaza-party");
+      // Seed 9 deterministically rolls a "great" Turn 1 Soothe followed by a non-"great" burst.
+      await resetPaused(page, "plaza-party", 9);
 
       await walkToFrogCommand(page);
 
@@ -196,9 +196,8 @@ test.describe("Milestone 283: Live Battle Party Expressions & Crowned Bookmark P
         "neutral",
       );
 
-      // 2. Land a GREAT Soothe check -> cheering -> whole party beams happy!
+      // 2. Land a GREAT Soothe roll -> cheering -> whole party beams happy!
       await tapKey(page, "Enter");
-      await playBattleCheck(page);
       const afterGreat = await readBattle(page);
       expect(afterGreat?.phase).toBe("result");
       expect(afterGreat?.lastGrade).toBe("great");
@@ -234,13 +233,8 @@ test.describe("Milestone 283: Live Battle Party Expressions & Crowned Bookmark P
       }
       await captureReview(page, testInfo, "m283-battle-expressions-1280");
 
-      // 3. Advance to critter burst and let it land unblocked -> flustered -> worried!
-      await advanceUntil(page, (battle) => battle?.phase === "check");
-      for (let tick = 0; tick < 240; tick += 1) {
-        const b = await readBattle(page);
-        if (b?.phase === "burstResult") break;
-        await step(page, 2);
-      }
+      // 3. Advance through the critter burst to burstResult -> flustered -> worried!
+      await advanceUntil(page, (battle) => battle?.phase === "burstResult");
       const afterBurst = await readBattle(page);
       expect(afterBurst?.phase).toBe("burstResult");
       expect(afterBurst?.lastGrade).not.toBe("great");

@@ -83,7 +83,10 @@ test.describe(
         const energyRow = page.locator(".battle-energy-row");
         await expect(energyMeter).toBeVisible();
         await expect(energyMeter).toHaveAttribute("data-low-life", "on");
-        await expect(energyMeter).toHaveAttribute("aria-label", "Energy 1 of 5");
+        await expect(energyMeter).toHaveAttribute(
+          "aria-label",
+          "Fae Lv 1: Health 1 of 5, Energy 5 of 5, Magic 4 of 4",
+        );
         await expect(energyRow).toHaveAttribute(
           "aria-label",
           "Life 1 of 5, low life — use Recover or Snack",
@@ -108,6 +111,9 @@ test.describe(
         const selectedCmd = page.locator('.battle-command[aria-selected="true"]');
         await expect(selectedCmd.locator(".battle-command-label")).toHaveText("Recover");
         await tapKey(page, "Enter");
+        if ((await readBattle(page))?.allyTarget !== undefined) {
+          await tapKey(page, "Enter");
+        }
 
         const battleAfter = await readBattle(page);
         expect(battleAfter?.energy ?? 0).toBeGreaterThanOrEqual(2);

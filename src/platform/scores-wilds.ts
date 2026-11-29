@@ -1,18 +1,8 @@
-import {
-  arp,
-  chord,
-  padBars,
-  phrase,
-  pulseBars,
-  waltzAccomp,
-  type Score,
-} from "./scores-helpers";
+import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from "./scores-helpers";
 
 // 4. Bay: "Bubblegum Breeze" — 108 BPM, 4/4 D major sunny coastal groove (8 bars)
 const bayScore: Score = {
-  bpm: 108,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 108, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "harp",
@@ -73,9 +63,7 @@ const bayScore: Score = {
 
 // 5. Pass: "Pinecone Snowfall" — 86 BPM, 3/4 Eb major winter music-box (8 bars)
 const passScore: Score = {
-  bpm: 86,
-  stepsPerBar: 12,
-  bars: 8,
+  bpm: 86, stepsPerBar: 12, bars: 8,
   tracks: [
     {
       voice: "celesta",
@@ -142,9 +130,7 @@ const passScore: Score = {
 
 // 6. Woods: "Whispering Canopy" — 96 BPM, 4/4 A Dorian curious woodland theme (8 bars)
 const woodsScore: Score = {
-  bpm: 96,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 96, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "harp",
@@ -207,9 +193,7 @@ const woodsScore: Score = {
 
 // 8. Enchanted: "Misty Dream" — 80 BPM, 4/4 F Lydian ethereal shimmer (8 bars)
 const enchantedScore: Score = {
-  bpm: 80,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 80, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "pad",
@@ -268,9 +252,7 @@ const enchantedScore: Score = {
 
 // 9. Enchanted Calm: "Ancient Tree's Song" — 88 BPM, 4/4 F major radiant resolution (8 bars)
 const enchantedCalmScore: Score = {
-  bpm: 88,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 88, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "flute",
@@ -679,9 +661,7 @@ const hillsScore: Score = {
 
 // 17. Sanctuary: "Meadow of Friends" — 88 BPM, 4/4 D major / Lydian alpine pastoral (16 bars)
 const sanctuaryScore: Score = {
-  bpm: 88,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 88, stepsPerBar: 16, bars: 16,
   tracks: [
     {
       voice: "harp",

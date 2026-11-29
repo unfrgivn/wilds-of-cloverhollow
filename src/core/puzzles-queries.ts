@@ -1,11 +1,6 @@
 import type { Area, Direction, PartyMember, Point, Polygon, State, World } from "./types";
 import {
-  distance,
-  distanceToPolygon,
-  pointInPolygon,
-  resolveCollision,
-  resolveMove,
-  validResolved,
+  distance, distanceToPolygon, pointInPolygon, resolveCollision, resolveMove, validResolved,
 } from "./geometry";
 import { setInkVariables } from "./ink";
 import { fluteTierBonuses, lanternTierBonuses } from "./workbench";

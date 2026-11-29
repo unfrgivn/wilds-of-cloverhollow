@@ -402,6 +402,22 @@ test.describe("Track E27: Living Storybook Title & Celebratory Discovery Cards",
       await expect(card.locator(".discovery-control-badge")).toContainText("Team Combo");
       await expect(page.locator(".touch-controls")).toBeHidden();
 
+      // Wait for `.discovery-card`'s CSS pop-in animation (`discovery-card-pop`) to settle
+      // before measuring the dismiss button so `scale(0.95 -> 1)` never causes a sub-44px flake.
+      await page.evaluate(async () => {
+        const dialog = document.querySelector(".discovery-card");
+        if (dialog === null) return;
+        const animations = document
+          .getAnimations()
+          .filter(
+            (anim) =>
+              anim.effect instanceof KeyframeEffect &&
+              anim.effect.target === dialog &&
+              anim.effect.getComputedTiming().iterations !== Infinity,
+          );
+        await Promise.allSettled(animations.map((anim) => anim.finished));
+      });
+
       const phoneMetrics = await page.evaluate(() => {
         const dialog = document.querySelector(".discovery-card");
         const btn = document.querySelector(".discovery-dismiss-btn");

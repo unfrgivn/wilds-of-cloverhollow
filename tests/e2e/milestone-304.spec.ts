@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { State } from "../../src/core";
 import {
   longFlowTimeout,
   openHarness,
@@ -29,27 +30,26 @@ async function press(page: Page): Promise<void> {
   await step(page, 1);
 }
 
-async function missActiveCheck(page: Page): Promise<void> {
-  await page.evaluate(async () => {
+async function patchState(page: Page, mutate: (state: State) => State): Promise<State> {
+  const nextState = mutate(await readState(page));
+  const raw = JSON.stringify({ version: 11, state: nextState });
+  const ok = await page.evaluate(async (payload) => {
     const hook = window.__cloverhollow;
-    if (hook === undefined) return;
-    for (let tick = 0; tick < 200; tick += 1) {
-      if (hook.getState().battle?.phase !== "check") return;
-      await hook.step(1);
-    }
-  });
+    if (hook?.save.importBackup === undefined) return false;
+    return hook.save.importBackup(payload);
+  }, raw);
+  expect(ok, "v11 importBackup should accept patched state").toBe(true);
+  await step(page, 1);
+  return readState(page);
 }
 
 async function loseFrogBattle(page: Page): Promise<void> {
-  for (let action = 0; action < 180; action += 1) {
+  for (let action = 0; action < 120; action += 1) {
     const battle = await readBattle(page);
     if (battle === null || battle.phase === "rest") break;
-    if (battle.phase === "check") {
-      await missActiveCheck(page);
-      continue;
-    }
     await press(page);
   }
+  expect((await readBattle(page))?.phase).toBe("rest");
 }
 
 test.describe("Milestone 304: Credits Stationery Cycling & Battle Defeat Medallion", () => {
@@ -137,8 +137,13 @@ test.describe("Milestone 304: Credits Stationery Cycling & Battle Defeat Medalli
 
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
+      await resetPaused(page, "plaza", 1);
+      await patchState(page, (state) => ({
+        ...state,
+        life: 1,
+        party: state.party.map((member) => ({ ...member, life: 0 })),
+      }));
       await page.evaluate(() => window.__cloverhollow?.save.clear());
-      await resetPaused(page, "plaza");
 
       for (const [key, ticks] of approach) await hold(page, key, ticks);
       await hold(page, "ArrowLeft", 35);

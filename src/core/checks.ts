@@ -1,22 +1,9 @@
 import type {
-  BattleCheckView,
-  BattleContent,
-  BeatResult,
-  CheckSide,
-  CheckSpec,
-  CheckState,
-  EchoNote,
-  Grade,
-  PeekabooState,
-  PeekabooStatus,
+  BattleCheckView, BattleContent, BeatResult, CheckSide, CheckSpec, CheckState, EchoNote, Grade,
+  PeekabooState, PeekabooStatus,
 } from "./types";
 import {
-  checkDrawsV2,
-  checkHintV2,
-  createCheckV2,
-  gentleCheckV2Spec,
-  pickFromDrawV2,
-  stepCheckV2,
+  checkDrawsV2, checkHintV2, createCheckV2, gentleCheckV2Spec, pickFromDrawV2, stepCheckV2,
   viewCheckV2,
 } from "./checks-v2";
 

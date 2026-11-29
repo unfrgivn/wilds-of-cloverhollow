@@ -1,13 +1,14 @@
 import "./journal-postcards.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey } from "./journal-nav";
+import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { deliverPostcard } from "./postcard";
 import { createPostcardFrameBar } from "./postcard-frame-bar";
 import {
-  getPinnedPostcardId, getPostcardAlbum, POSTCARD_ALBUM_LIMIT, removePostcardFromAlbum,
-  setPinnedPostcardId, subscribePostcardAlbum, type SavedPostcard,
+  getPinnedPostcardId, getPostcardAlbum, POSTCARD_ALBUM_LIMIT, POSTCARD_FRAME_IDS,
+  removePostcardFromAlbum, setPinnedPostcardId, setPostcardFrame, subscribePostcardAlbum,
+  type SavedPostcard,
 } from "../platform/postcard-album";
 import { stepPostcardFrame } from "../platform/postcard-frames";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -209,11 +210,9 @@ export function createJournalPostcardsAlbum(
     const itemsSig = entries.map((e) => `${e.id}:${e.caption}:${e.subcaption}`).join("|");
     const sig = `${pinnedId ?? ""}|${itemsSig}`;
     if (!forceGrid && sig === lastGridSig) return;
-    lastGridSig = sig;
-    tileButtons = entries.map((item, idx) => thumb(item, idx, pinnedId));
+    lastGridSig = sig; tileButtons = entries.map((item, idx) => thumb(item, idx, pinnedId));
     grid.replaceChildren(...tileButtons);
   };
-
   const sync = (): void => { entries = getPostcardAlbum(); renderState(); };
   const backToGrid = (restoreId?: string | null): void => {
     const focusId = restoreId ?? selectedId;
@@ -256,8 +255,8 @@ export function createJournalPostcardsAlbum(
       filename: cur.filename, caption: cur.caption };
     void deliverPostcard(img, { preferShare: document.documentElement.dataset.touch === "on" })
       .then((d) => {
-        if (d === "shared") showStatus("Postcard shared!");
-        else if (d === "downloaded") showStatus("PNG saved!");
+        if (d === "shared" || d === "downloaded")
+          showStatus(d === "shared" ? "Postcard shared!" : "PNG saved!");
       });
   });
   lbRemove.addEventListener("click", () => {
@@ -278,14 +277,15 @@ export function createJournalPostcardsAlbum(
     entries = getPostcardAlbum(); lastGridSig = ""; renderState(true);
     card.focus({ preventScroll: true }); if (!wasOpen) options?.onVisibilityChange?.(true);
   };
+  const focusFrame = (frameId: string): void => {
+    options?.onAction?.();
+    if (selectedId === null)
+      frameBar.element.querySelector<HTMLButtonElement>(
+        `.journal-frame-btn[data-frame-id="${frameId}"]`,
+      )?.focus({ preventScroll: true });
+  };
   const stepTab = (frameDelta: -1 | 1): boolean => {
-    if (!openState) return false;
-    const nextFrame = stepPostcardFrame(frameDelta); options?.onAction?.();
-    if (selectedId === null) {
-      const q = `.journal-frame-btn[data-frame-id="${nextFrame}"]`;
-      frameBar.element.querySelector<HTMLButtonElement>(q)?.focus({ preventScroll: true });
-    }
-    return true;
+    if (!openState) return false; focusFrame(stepPostcardFrame(frameDelta)); return true;
   };
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
@@ -296,9 +296,12 @@ export function createJournalPostcardsAlbum(
     const frameDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
     if (frameDelta !== 0) { stop(); stepTab(frameDelta); return true; }
-    if ((key === "Enter" || key === " ") && document.activeElement instanceof HTMLButtonElement &&
-      card.contains(document.activeElement)
-    ) { stop(); document.activeElement.click(); return true; }
+    const digitIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);
+    const digitFrame = digitIdx === -1 ? undefined : POSTCARD_FRAME_IDS[digitIdx];
+    if (digitFrame !== undefined) { stop(); focusFrame(setPostcardFrame(digitFrame)); return true; }
+    const activeEl = document.activeElement;
+    if ((key === "Enter" || key === " ") && activeEl instanceof HTMLButtonElement &&
+      card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     if (selectedId !== null) {
       if (noMod && (key === "p" || key === "P")) { stop(); lbPin.click(); return true; }
       if (noMod && (key === "s" || key === "S")) { stop(); lbSave.click(); return true; }

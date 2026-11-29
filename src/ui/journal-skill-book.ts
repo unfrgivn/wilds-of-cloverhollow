@@ -1,6 +1,6 @@
 import "./journal-skill-book.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey } from "./journal-nav";
+import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type {
   PartySkillBookSummary, SkillBookActor, SkillBookActorId, SkillBookEntry, SkillScope,
@@ -273,6 +273,13 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
       : key === "]" || event.code === "BracketRight" ? 1 : 0;
     if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
+    const digitIdx = modalDigitIndex(event, latestSummary?.actors.length ?? 0);
+    const digitActor = digitIdx === -1 ? undefined : latestSummary?.actors[digitIdx];
+    if (digitActor !== undefined) {
+      stop(); selectActor(digitActor.id);
+      tabs.find((item) => item.id === digitActor.id)?.btn.focus({ preventScroll: true });
+      return true;
+    }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }

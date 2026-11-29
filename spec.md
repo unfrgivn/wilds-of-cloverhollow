@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 340)
+Last updated: 2026-11-29 (Milestone 341)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -289,7 +289,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   via `src/core/journal.ts` `< 390` lines), pure zero-cycle `src/platform/scores-scales.ts`
   (`< 70` lines, extracted in Milestone 337 / Track E19BU for musical scale tables and
   `TRACK_SCALES`, routed into `audio-scores` via `scores(-[a-z0-9]+)?` and re-exported identically
-  via `src/platform/voice-catalog.ts` `< 510` lines and `src/platform/voices.ts`), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
+  via `src/platform/voice-catalog.ts` `< 510` lines and `src/platform/voices.ts`), pure zero-cycle
+  `src/core/battle-outcomes.ts` (`< 390` lines, extracted in Milestone 341 / Track E19BW for
+  `resolveCritterCheck`, `battleCalmXp`, `nextSparkle`, `widenBattleCheck`, `resolveEncoreSparkle`,
+  `applyCritterCommandStatuses`, `resolveBurstDefense`, `togetherCalm`, and `answerFeeling`,
+  re-exported identically via `src/core/battle-view.ts` `< 220` lines while keeping Milestone 267's
+  `src/core/battle-resolve.ts` intact `< 360` lines), zero-cycle `src/content/raw-bundle.ts`
+  (`< 240` lines, extracted in Milestone 341 / Track E19BW for static area/prop/surface/fixture JSON
+  imports `RAW_AREAS`, `RAW_FIXTURES`, and `RAW_WORLD_BUNDLE`, routed cleanly to `world-content` and
+  slimming `src/content/load.ts` `< 370` lines), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
   mounting persistent UI overlay singletons, touch tool buttons, overworld prompt/marks, and
   battle/dialogue chrome rendering), modular zero-cycle `src/shell/lifecycle.ts` (`mountPixiSurface`,
   `startLiveLoop`, `createButtonSwallowTracker`, `createSyncedGameSettings`, `reportBootFailure`,
@@ -8031,6 +8039,23 @@ trunks keep its two exits.
     (`src/ui/journal-postcards.ts` stationery frames), and **Valley Sky Almanac**
     (`src/ui/journal-weather.ts` 6-mode sky cycler, plus `[`/`]` and `Digit1`–`6`
     direct selection, Milestone 326 / Track E19BO).
+    **Milestone 341 (Track E19BW) — 100% Universal `Digit1`–`N` Instant Tab /
+    Filter / Actor / Frame Jump Parity Across All 10 Multi-Tab Modals:** shared
+    `modalDigitIndex` helper in `src/ui/journal-nav.ts` completes unmodified
+    number-key jumping (ignoring `ctrlKey`/`metaKey`/`altKey`/`shiftKey`) across
+    all 6 remaining tabbed/filtered modals alongside Cast Yearbook, Valley Sky
+    Almanac, Save Bookmarks, and Discovery Card: **Valley Chronicle**
+    (`Digit1`–`Digit4` -> `quests`, `clues`, `scenes`, `campaign`, resetting
+    scroll, focusing active tab if changed, and firing `onTabChange`), **Party
+    Skill Book** (`Digit1`–`Digit4` -> `latestSummary.actors[idx]`, ignoring
+    out-of-range indices and firing `onStep`), **Backpack Charm Pins**
+    (`Digit1`–`Digit3` -> `all`, `owned`, `shop`, firing `onFilterChange`),
+    **Postcard Scrapbook** (`Digit1`–`Digit4` -> `POSTCARD_FRAME_IDS[idx]` via
+    `setPostcardFrame`, firing `onAction` in both grid and lightbox modes),
+    **Soundtrack Album** (`Digit1`–`Digit8` -> all 8 `FILTER_DEFS` pills from
+    `All` through `✦ Stingers`, firing `onFilterChange`), and **Clubhouse
+    Workbench** (`Digit1`–`Digit3` -> `garden`, `snacks`, `upgrades`, updating
+    focus and firing `onFeedback("tab")`).
 - **Interactive Field Treasures Card** (`treasuresSummary` in
   `src/core/treasures.ts`, `src/ui/journal-field-note.ts` mounted by
   `src/ui/journal.ts`): summarizes Fae's Star-Line

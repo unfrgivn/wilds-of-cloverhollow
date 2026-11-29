@@ -9,6 +9,7 @@ import type { ShortcutDecorControl, ShortcutKeyEvent } from "../shell/input-shor
 import {
   createDecorPicker, decorFeedbackEffect, type DecorPickerController, type DecorPickerFeedback,
 } from "./decor-picker";
+import { modalDigitIndex } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
   buildBloomBar, buildGardenPanel, buildSnacksPanel, buildUpgradesPanel,
@@ -129,17 +130,13 @@ export function createWorkbench(
   const focusables = (): HTMLButtonElement[] =>
     Array.from(modal.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
 
-  const stepTab = (delta: -1 | 1): void => {
-    if (!openFlag) return;
-    const next = stepWorkbenchTab(currentTab, delta);
-    if (next === currentTab) return;
-    currentTab = next;
-    toastMessage = "";
-    restoreFocus = false;
-    deps.onFeedback?.("tab");
-    draw();
+  const selectTab = (next: WorkbenchTab): void => {
+    if (!openFlag || next === currentTab) return;
+    currentTab = next; toastMessage = ""; restoreFocus = false;
+    deps.onFeedback?.("tab"); draw();
     modal.querySelector<HTMLButtonElement>('.workbench-tab[aria-selected="true"]')?.focus();
   };
+  const stepTab = (delta: -1 | 1): void => selectTab(stepWorkbenchTab(currentTab, delta));
 
   const stepFocus = (delta: -1 | 1): void => {
     if (!openFlag) return;
@@ -325,6 +322,13 @@ export function createWorkbench(
       event.preventDefault();
       event.stopPropagation();
       if (event.repeat !== true) stepTab(1);
+      return true;
+    }
+    const digitIdx = modalDigitIndex(event, WORKBENCH_TABS.length);
+    const digitTab = digitIdx === -1 ? undefined : WORKBENCH_TABS[digitIdx];
+    if (digitTab !== undefined) {
+      event.preventDefault(); event.stopPropagation();
+      if (event.repeat !== true) selectTab(digitTab);
       return true;
     }
     if (code === "Tab") {

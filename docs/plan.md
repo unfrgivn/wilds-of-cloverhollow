@@ -14883,5 +14883,18 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 12/12 Chromium & WebKit Sky
   Almanac / Level-Up e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 412: 100% Post-PR `#80` 4-Act Mandatory Dungeon Story E2E Restoration (`15` Specs) & `vision`-Audited Chromium + WebKit Visual Baseline Sync (`37` Specs, Track E19DO) **Status:** ✅ Completed (2026-11-29)
+- Restores 100% of all legacy & recent Playwright specs affected by PR `#80` (`b93f305a`, weaving all 4 expansion dungeons — School Basement, Old Mill, Kelp Cove & Sunken Sea-Glass Grotto, Deep Crystal Cavern, Ancient Hollow, Root Labyrinth & Enchanted Canopy — directly into the mandatory 4-Act main story campaign and rebalancing XP/levels/economy across all 77 golden scripts) — zero `src/` edits, zero save-version bumps, zero replay-hash shifts:
+  - **Story-Progression & Campaign-Balance E2E Updates (`15` Specs):**
+    - `tests/e2e/bay.spec.ts`: updates the Act 1 -> Act 2 area traversal assertion to match PR `#80`'s mandatory Act 1 dungeon loop (`art-room -> east-hall -> school-basement -> ... -> mill-yard -> mill-gearhouse -> mill-loft -> ... -> bay`).
+    - `tests/e2e/ending.spec.ts`: updates the post-finale Continue bookmark detail to `"The Enchanted Forest · 23 stickers · 4 keepsakes"` (reflecting the 7 newly mandatory dungeon bosses).
+    - `tests/e2e/sanctuary.spec.ts`: updates calmed Sanctuary meadow roster to include `"sanctuary-bunny"` (`11` visible NPCs, `"10 of 22"` dialogue checks, `coins: 795`, `snacks: 19`).
+    - `tests/e2e/woods.spec.ts`: verifies `state.stickers` includes `"whispering-owl"` and `state.critters["moon-owl"] === "calm"` after PR `#80`'s post-clubhouse return to `woods`.
+    - `tests/e2e/milestone-398.spec.ts` & `tests/e2e/milestone-403.spec.ts`: seeds `custodian: "calm"` & `"mill-keeper": "calm"` in their Act 1 `Town plaza -> Meadow Park -> Clover Hills` multi-step route fixtures so `resolveStoryHint` resolves directly to Chef Mateo in Clover Hills.
+    - `tests/e2e/cafe.spec.ts`, `clubhouse.spec.ts`, `festival.spec.ts`, `fish.spec.ts`, `friend-homes.spec.ts`, `island.spec.ts`, `kitchen.spec.ts`, `m81-festival.spec.ts`, `milo-rosie.spec.ts`, `plaza-shops.spec.ts`, `summit.spec.ts`, `taco.spec.ts`: aligns final `coins`, `snacks`, `treats` (`maple-brittle`), and seeded `caughtFish` (`starfish`) assertions with PR `#80`'s exact Bun-verified golden sim end states (`readHash(page) === expectedHash`).
+  - **`vision`-Audited Chromium + WebKit Baseline Sync (`art/review/m412-post-pr80-baselines-audit.jpg`):** Audited representative post-PR `#80` captures (`ending-title-1280`, `sanctuary-fern-1280`, `woods-clubhouse-lantern-1280`, `bay-bluebird-battle`, plus `ui-gallery` `credits-1280x720`) via `tools.vision` (crisp typography, portraits, dialogue, lighting, and battle layout with zero clipping or overlap) and synced all affected Chromium & WebKit baselines cleanly.
+- Evidence: `art/review/m412-post-pr80-baselines-audit.jpg`, unflagged Chromium & WebKit verification across all restored specs, and 99/99 Chromium `ui-gallery`.
+- Gates: `bun run lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `71` CSS files guarded), and 100% Chromium + WebKit e2e pass (`0` snapshot diffs).
+
 
 

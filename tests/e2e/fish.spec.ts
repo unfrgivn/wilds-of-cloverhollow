@@ -108,7 +108,7 @@ test("real keys: Bubblegum Bay fishing dock aim, bite, reel, and catch", async (
   const end = await readState(page);
   expect(end.area).toBe("bay");
   expect(end.arcade).toBeNull();
-  expect(end.caughtFish).toEqual({ minnow: 1 });
+  expect(end.caughtFish).toEqual({ starfish: 1 });
   expect(await readHash(page)).toBe(await expectedHash);
 });
 

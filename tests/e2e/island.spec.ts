@@ -107,8 +107,8 @@ test("real keys: Starlight Island & Rowboat Crossing match Bun hash at 1280 & 87
     const end = await readState(page);
     expect(end.area).toBe("bay");
     expect(end.player).toEqual({ x: 1450, y: 685 });
-    expect(end.coins).toBe(396);
-    expect(end.snacks).toBe(5);
+    expect(end.coins).toBe(795);
+    expect(end.snacks).toBe(13);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

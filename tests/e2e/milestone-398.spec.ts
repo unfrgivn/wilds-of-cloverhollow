@@ -12,6 +12,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 async function patchState(
   page: Page,
   inkVars: Record<string, boolean | number>,
+  calmedCritters: readonly string[] = [],
 ): Promise<State> {
   const current = await readState(page);
   let nextState = current;
@@ -19,8 +20,11 @@ async function patchState(
   if (isRecord(inkObj) && isRecord(inkObj.variablesState)) {
     const vars: Record<string, unknown> = { ...inkObj.variablesState };
     for (const [k, v] of Object.entries(inkVars)) vars[k] = v;
+    const critters = { ...nextState.critters };
+    for (const id of calmedCritters) critters[id] = "calm";
     nextState = {
       ...nextState,
+      critters,
       ink: JSON.stringify({ ...inkObj, variablesState: vars }),
     };
   }
@@ -121,7 +125,11 @@ test.describe("Milestone 396: Ask Maddie Interactive Wayfinder Route Breadcrumbs
       await expect(hint).toBeHidden();
 
       // 2. 3-hop Act 1 route: Town plaza -> Meadow Park -> Clover Hills.
-      await patchState(page, { ate_breakfast: true, art_open: true });
+      await patchState(
+        page,
+        { ate_breakfast: true, art_open: true },
+        ["custodian", "mill-keeper"],
+      );
       await page.keyboard.press("KeyH");
       await step(page, 1);
       await expect(hint).toBeVisible();

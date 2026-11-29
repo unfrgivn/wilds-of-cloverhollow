@@ -124,8 +124,8 @@ test("real keys: Milo's Sketch Loft & Rosie's Flower Cottage match Bun hash at 1
 
     const end = await readState(page);
     expect(end.area).toBe("park");
-    expect(end.coins).toBe(355);
-    expect(end.snacks).toBe(5);
+    expect(end.coins).toBe(716);
+    expect(end.snacks).toBe(13);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

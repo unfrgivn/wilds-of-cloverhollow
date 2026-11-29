@@ -113,8 +113,8 @@ test("real keys: Sue's Beach Cottage & Jordan's Mountain Cabin match Bun hash at
 
     const end = await readState(page);
     expect(end.area).toBe("bay");
-    expect(end.coins).toBe(340);
-    expect(end.snacks).toBe(7);
+    expect(end.coins).toBe(701);
+    expect(end.snacks).toBe(15);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

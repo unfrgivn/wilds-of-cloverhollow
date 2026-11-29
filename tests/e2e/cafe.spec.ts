@@ -104,8 +104,8 @@ test("real keys: Bon Appetit Café full town-life loop matches Bun hash at 1280x
 
     const end = await readState(page);
     expect(end.area).toBe("plaza");
-    expect(end.coins).toBe(272);
-    expect(end.snacks).toBe(10);
+    expect(end.coins).toBe(513);
+    expect(end.snacks).toBe(16);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

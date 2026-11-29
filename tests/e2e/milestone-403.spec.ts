@@ -32,6 +32,10 @@ async function seedRouteAndPuzzles(page: Page): Promise<void> {
     vars.has_flute = true;
     vars.milo_revealed = false;
     st.ink = JSON.stringify(inkObj);
+    const critters = isObj(st.critters) ? st.critters : {};
+    critters.custodian = "calm";
+    critters["mill-keeper"] = "calm";
+    st.critters = critters;
     st.puzzles = {
       "gym-supply-puzzle": true,
       "bay-solar-cache": true,

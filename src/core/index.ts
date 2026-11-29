@@ -55,6 +55,8 @@ export * from "./skills";
 export * from "./campaign-acts";
 export * from "./puzzle-ledger";
 export * from "./world-atlas";
+export * from "./map-viewport";
+export * from "./map-landmarks";
 export {
   formatWhereNext,
   resolveStoryHint,

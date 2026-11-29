@@ -105,18 +105,15 @@ async function boot(): Promise<void> {
     getState, createFreshState: () => createState(content.world, initialFixture),
     applyState, onPlaySlot: () => { resetTransient(true); },
     onStartNewGame: (clearActive = true) => {
-      if (clearActive) saveSession.clear();
-      resetTransient(view.loadedAreaId() !== state.area);
+      if (clearActive) saveSession.clear(); resetTransient(view.loadedAreaId() !== state.area);
     },
-    onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); },
-    minigameRecords: getRecords,
+    onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); }, minigameRecords: getRecords,
     speakerPortrait: (speaker, expr) => assets.speakerPortrait(speaker, expr),
     warmPortraits: () =>
       void Promise.all(PORTRAIT_ATLASES.map((a) => assets.decodeAtlasImage(a))).then(invalidate),
     isQaOpen, isQaRestricted, playEffect, lightHaptic,
     clearKeyboardTaps: () => keyboard.clearTaps(), swallow: swallowButton, invalidate,
-  });
-  titleCtrl.bindKeyboard();
+  }); titleCtrl.bindKeyboard();
   const saveSession = createSaveSession({
     store: saveStore, world: content.world, fresh, getState, isTitleOpen,
     isDocumentHidden: () => document.hidden, isPaused: () => paused,

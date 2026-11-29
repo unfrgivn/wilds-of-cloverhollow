@@ -24,11 +24,8 @@ export type FootstepTextureKey =
   | "puff" | "sparkle" | "snowCrystal" | "petal" | "energyRing" | "waterGlint";
 
 export type FootstepVfxStyle = {
-  kind: FootstepVfxKind;
-  count: number;
-  tints: readonly number[];
-  textures: readonly FootstepTextureKey[];
-  baseAlpha: number;
+  kind: FootstepVfxKind; count: number; tints: readonly number[];
+  textures: readonly FootstepTextureKey[]; baseAlpha: number;
 };
 
 export const FOOTSTEP_VFX_STYLES: Readonly<Record<FootstepVfxKind, FootstepVfxStyle>> = {
@@ -331,16 +328,8 @@ function writeSlot(
 
 /** Emits surface- and shore-aware footstep particle slots into the circular pool. */
 export function emitFootstepParticles(
-  slots: FootstepSlot[],
-  cursor: number,
-  x: number,
-  y: number,
-  facing: Direction,
-  surface: Surface,
-  kind: FootstepVfxKind,
-  stride: number,
-  tick: number,
-  isNpc: boolean,
+  slots: FootstepSlot[], cursor: number, x: number, y: number, facing: Direction,
+  surface: Surface, kind: FootstepVfxKind, stride: number, tick: number, isNpc: boolean,
 ): number {
   let next = cursor;
   const emit = (

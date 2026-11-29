@@ -53,23 +53,19 @@ export type JournalFieldOverlays = {
   stepFieldNote: (delta: -1 | 1) => boolean;
   navigateOverlay: (direction: JournalNavDirection) => boolean;
   activateOverlay: () => boolean; scrollOverlay: (deltaY: number) => boolean;
-  closeFieldNote: () => void; closeTreasures: () => void;
-  closeGems: () => void; closeRibbons: () => void;
-  closePins: () => void; isPinsOpen: () => boolean; closeAll: () => void;
-  hasOpen: () => boolean; dismiss: () => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  closeFieldNote: () => void; closeTreasures: () => void; closeGems: () => void;
+  closeRibbons: () => void; closePins: () => void; isPinsOpen: () => boolean; closeAll: () => void;
+  hasOpen: () => boolean; dismiss: () => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
 function makeOverlayButton(cls: string, label: string, text: string): HTMLButtonElement {
   const btn = element("button", cls);
-  btn.type = "button"; btn.setAttribute("aria-label", label); btn.textContent = text;
-  return btn;
+  btn.type = "button"; btn.setAttribute("aria-label", label); btn.textContent = text; return btn;
 }
 function makeFieldRow(keyText: string, valueNode: HTMLElement, pills = false) {
   const row = element("div", pills ? "journal-field-row is-pills" : "journal-field-row");
   const key = element("span", "journal-field-key");
-  key.textContent = keyText; row.append(key, valueNode);
-  return { row, key };
+  key.textContent = keyText; row.append(key, valueNode); return { row, key };
 }
 const activeFocusElement = (): HTMLElement | null =>
   document.activeElement instanceof HTMLElement ? document.activeElement : null;

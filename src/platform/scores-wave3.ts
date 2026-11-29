@@ -42,13 +42,10 @@ function halfChords(bars: readonly (readonly number[])[], vel = 0.42): NoteEvent
 
 // 37. Morning Home: "Pancake Sunbeams" — 92 BPM, 4/4 G major sunlit acoustic morning (16 bars)
 const morningHomeScore: Score = {
-  bpm: 92,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 92, stepsPerBar: 16, bars: 16,
   tracks: [
     {
-      voice: "harp",
-      gain: 0.44,
+      voice: "harp", gain: 0.44,
       notes: (
         [
           [55, 59, 62, 66, 67, 66, 62, 59], [52, 59, 62, 64, 67, 64, 62, 59],
@@ -63,8 +60,7 @@ const morningHomeScore: Score = {
       ).flatMap((bar, i) => arp(i * 16, bar, 2, 2.6, 0.46)),
     },
     {
-      voice: "celesta",
-      gain: 0.36,
+      voice: "celesta", gain: 0.36,
       notes: (
         [
           [79, 83, 86], [79, 83, 88], [76, 79, 84], [78, 81, 86],
@@ -75,8 +71,7 @@ const morningHomeScore: Score = {
       ).flatMap((notes, i) => arp(i * 16 + 10, notes, 2, 2.4, 0.4)),
     },
     {
-      voice: "flute",
-      gain: 0.58,
+      voice: "flute", gain: 0.58,
       notes: [
         ...phrase(0, [
           [0, 71, 4, 0.68], [4, 74, 2, 0.7], [6, 79, 4, 0.76], [10, 78, 6, 0.72],

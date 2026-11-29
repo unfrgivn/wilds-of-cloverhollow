@@ -2,29 +2,18 @@ import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import type { BattlePeekData } from "./battle-peek";
 import { element, setAttribute, setText } from "./dom";
 import {
-  createPortraitMedallion,
-  encoreBossPortraitCast,
-  preloadPortraitMedallions,
+  createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
 } from "./portrait-medallion";
 import type { EnemyIntentKind } from "../core";
 export { createPhase2Banner, type BossPhase2BannerView } from "./battle-phase2-banner";
 
 export type BattleIntentItem = {
-  kind: EnemyIntentKind;
-  label: string;
-  detail: string;
-  art: AtlasImage | null;
+  kind: EnemyIntentKind; label: string; detail: string; art: AtlasImage | null;
 };
 
 export type BattleFoePlateItem = {
-  index: number;
-  critterId: string;
-  name: string;
-  calm: number;
-  calmMax: number;
-  soothed: boolean;
-  targeted: boolean;
-  intent: BattleIntentItem | null;
+  index: number; critterId: string; name: string; calm: number; calmMax: number;
+  soothed: boolean; targeted: boolean; intent: BattleIntentItem | null;
 };
 
 function clamp01(value: number): number {

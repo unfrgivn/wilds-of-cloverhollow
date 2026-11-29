@@ -3,34 +3,35 @@ import {
   AFFECTION_BURST_TINTS, emitAffectionBurst, isAffectionBurstKind,
   type OverworldAffectionKind, type OverworldHealParticle, type OverworldHealSpriteKind,
 } from "./overworld-affection-vfx";
+import {
+  emitToolBurst, isToolBurstKind, TOOL_BURST_TINTS, type OverworldToolBurstKind,
+} from "./overworld-tool-vfx";
 
-export { AFFECTION_BURST_TINTS, type OverworldAffectionKind };
+export {
+  AFFECTION_BURST_TINTS, TOOL_BURST_TINTS, type OverworldAffectionKind, type OverworldToolBurstKind,
+};
 export type HealBurstKind =
-  | "rest-heal" | "camp-recover" | "camp-snack"
-  | "ribbon-earned" | "puzzle-solve" | "gem-found" | "level-up" | OverworldAffectionKind;
+  | "rest-heal" | "camp-recover" | "camp-snack" | "ribbon-earned" | "puzzle-solve"
+  | "gem-found" | "level-up" | OverworldAffectionKind | OverworldToolBurstKind;
 export type HealBurstSpriteKind = OverworldHealSpriteKind;
 export type HealBurstParticle = OverworldHealParticle;
 export type HealBurstRenderInfo = {
   active: boolean; kind: HealBurstKind | null; particles: number;
 };
-
 export const OVERWORLD_HEAL_BURST_TICKS = 48;
 export const OVERWORLD_HEAL_BURST_POOL_SIZE = 32;
 const MAX_HEAL_ANCHORS = 4; const BODY_CENTER_OFFSET_Y = 36;
 const FADE_OUT_START = 34; const REDUCED_FADE_TICKS = 10;
 const PUZZLE_SPIRAL_COUNT = 6; const LEVEL_UP_SPIRAL_COUNT = 4;
-
 export const HEAL_BURST_TINTS: Readonly<Record<HealBurstKind, readonly number[]>> = {
   "rest-heal": [0x9be8be, 0xffe97a, 0xffb8cf, 0x9fd8ff],
-  "camp-recover": [0x8be2a8, 0xfff0a8, 0xc8f7dc],
-  "camp-snack": [0xffd97d, 0xffa8c4, 0xfff5c4],
+  "camp-recover": [0x8be2a8, 0xfff0a8, 0xc8f7dc], "camp-snack": [0xffd97d, 0xffa8c4, 0xfff5c4],
   "ribbon-earned": [0xffe478, 0xffa8c8, 0x9be8be, 0x9fd8ff, 0xd4b6fa],
   "puzzle-solve": [0x9fd8ff, 0xd4b6fa, 0xffe97a, 0x9be8be],
   "gem-found": [0xffe97a, 0xfff5c4, 0x8be2f7, 0xffb8cf],
   "level-up": [0xffe878, 0xffc668, 0xffa8c8, 0x9be8be, 0x9fd8ff],
-  ...AFFECTION_BURST_TINTS,
+  ...AFFECTION_BURST_TINTS, ...TOOL_BURST_TINTS,
 };
-
 type RisingLane = {
   dx: number; dy: number; rise: number; sway: number; scale: number; tintIndex: number;
 };
@@ -213,9 +214,12 @@ export function computeOverworldHealBurst(
 ): HealBurstParticle[] {
   if (!Number.isFinite(elapsedTicks) || elapsedTicks < 0 || anchors.length === 0) return [];
   const out: HealBurstParticle[] = [];
-  if (isAffectionBurstKind(kind)) {
+  if (isAffectionBurstKind(kind) || isToolBurstKind(kind)) {
     const first = anchors[0];
-    if (first !== undefined) emitAffectionBurst(out, first, elapsedTicks, kind, reducedMotion);
+    if (first === undefined) return out;
+    if (isAffectionBurstKind(kind)) {
+      emitAffectionBurst(out, first, elapsedTicks, kind, reducedMotion);
+    } else emitToolBurst(out, first, elapsedTicks, kind, reducedMotion);
     return out;
   }
   if (elapsedTicks >= OVERWORLD_HEAL_BURST_TICKS) return [];

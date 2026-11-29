@@ -15673,5 +15673,48 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-450.test.ts`, Chromium & WebKit e2e (`milestone-378`, `449`, `map-fullscreen`, `420`, `plaza`, `clubhouse`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`529/529` unit files / `3,148/3,148` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `168.42 kB`, max app chunk `render-engine` `410.17 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `86` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 14/14 Chromium & WebKit e2e (`0` snapshot diffs).
 
+## Milestone 451: Live Battle Sky Resonance Tactical Pill (`src/ui/battle-weather-pill.{ts,css}`) & Overworld Blacklight Lantern / Harmony Flute Activation Watercolor Bursts (`src/render/overworld-tool-vfx.ts`) **Status:** ✅ Completed (2026-11-29)
+- Closes Track E22's final live-battle visibility gap so outdoor battles under
+  active skies (`Rainbow Sunshower`, `Blossom Breeze`, `Snow Flurry`, `Twilight
+  Fireflies`) display a sleek die-cut Sky Resonance pill right-aligned cleanly
+  beneath the foe meter showing the exact bonus Calm feelings (`+2
+  Curious/Hungry`, `+2 Zoomy/Bored`, etc.) — strictly hidden on Clear skies and
+  indoor battles so all 99/99 `ui-gallery` & legacy battle baselines stay
+  100.000% pixel-identical — while celebrating every overworld Blacklight
+  Lantern toggle-ON (`L`) and free-play Harmony Flute chime (`F`) with pooled
+  UV-prism / melody-sparkle bursts (reusing the 32-sprite `overworld:heal-burst`
+  pool with zero extra Pixi containers or idle draw calls!) — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/ui/battle.css`,
+  `src/ui/journal*`, or `content/` edits, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Battle Sky Resonance Tactical Pill (`src/shell/battle-loadout.ts` `71 < 75`,
+  `src/shell/battle-view-model.ts` `266 < 270`, `src/ui/battle-weather-pill.ts`
+  `54 < 80`, `src/ui/battle-weather-pill.css` `70 < 80`, `src/ui/battle.ts`
+  `363`):
+  - Exported pure `projectBattleWeather(areaId, tick, mode)` &
+    `createBattleWeatherPill(hud)` (routed cleanly into `ui-overlays`, zero
+    cycles, zero-`<text>` `minigameWeatherIcon` SVG, automatic `:has(...)`
+    clearance below `.battle-boss-intent`/`.battle-foes`/`.battle-status-row`,
+    non-shrinking entrance, ARIA 1.2 `role="status"` / `aria-live="polite"` /
+    `aria-atomic="true"`, `#6b9e56` `:focus-visible`, zero bare `:hover`, dual
+    Reduced Motion, and `-webkit-touch-callout: none`).
+- Overworld Explorer Tool Activation Bursts (`src/render/overworld-tool-vfx.ts`
+  `101 < 105`, `src/render/overworld-heal-vfx.ts` `264 < 265`,
+  `src/shell/tick-effects.ts` `209 < 210`):
+  - Exported `OverworldToolBurstKind`, `TOOL_BURST_TINTS`, `TOOL_BURST_TICKS`,
+    `isToolBurstKind`, and `emitToolBurst` (7 framing sprites, 8-tick fade,
+    strict `rotation: 0` static Reduced-Motion parity).
+- Evidence: `tests/unit/milestone-451.test.ts`,
+  `tests/e2e/milestone-451.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m449-battle-weather-pill-1280.jpg`,
+  `m449-battle-weather-pill-874.jpg`, and `m449-lantern-burst-vfx-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**528/528 unit files / 3,147 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `168.33 kB`, max
+  non-vendor `411.91 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `87` CSS files guarded), 15/15
+  Chromium & WebKit e2e, and 103/103 Chromium `battle-scene` + `lantern` +
+  `ui-gallery` tests.
+
 
 

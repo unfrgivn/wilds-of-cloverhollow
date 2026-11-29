@@ -1,6 +1,7 @@
 import { battleParty, levelForXp } from "../core";
 import type { ArcadeView, BattleView, State, World } from "../core";
 import { getGentleTiming } from "../platform/game-settings";
+import { getCozyWeatherMode } from "../platform/weather-prefs";
 import { extractInkCurrentTags as extractRawInkTags } from "../render/camera-directives";
 import type { AtlasImage } from "../ui/atlas";
 import {
@@ -12,8 +13,11 @@ import type { HudInputMode } from "../ui/hud-hints";
 import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "../ui/portraits";
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
 import { projectBattleCutin, type BattleCutinView } from "./battle-cutin";
-import { formatPeekPinsSummary, projectBattlePins, type BattleLoadoutPin } from "./battle-loadout";
-export type { BattleCutinView, BattleLoadoutPin };
+import {
+  formatPeekPinsSummary, projectBattlePins, projectBattleWeather,
+  type BattleLoadoutPin, type BattleWeatherPillView,
+} from "./battle-loadout";
+export type { BattleCutinView, BattleLoadoutPin, BattleWeatherPillView };
 
 type PortraitFn = (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
 
@@ -40,7 +44,6 @@ const PARTY_SPEAKER_IDS: Readonly<Record<string, string>> = {
 };
 const LEVEL_UP_SEP = " reached level ";
 const DEFAULT_PARTY_NAMES = ["Maddie", "Sue", "Jordan"] as const;
-
 /** Resolves the leveling party member's display name from a `levelUpLine` celebration notice. */
 export function levelUpNoticeMember(notice: string, party?: World["party"]): string | null {
   if (notice.startsWith(`Fae${LEVEL_UP_SEP}`)) return "Fae";
@@ -51,7 +54,6 @@ export function levelUpNoticeMember(notice: string, party?: World["party"]): str
   }
   return DEFAULT_PARTY_NAMES.find((name) => notice.startsWith(`${name}${LEVEL_UP_SEP}`)) ?? null;
 }
-
 /** Projects a world-anchored speech-tail side (`left` | `right` | `center`) for a speaker. */
 export function resolveDialogueSpeakerSide(
   world: Partial<Pick<World, "areas" | "party">>,
@@ -97,8 +99,7 @@ export type DialogueViewParams = {
 /** Swaps leading "What should Fae" / "How can Fae" prompts to the active party actor's name. */
 export function localizeBattleActorPrompt(message: string, actorName: string | undefined): string {
   if (actorName === undefined || actorName === "" || actorName === "Fae") return message;
-  return message
-    .replace(/^What should Fae\b/, `What should ${actorName}`)
+  return message.replace(/^What should Fae\b/, `What should ${actorName}`)
     .replace(/^How can Fae\b/, `How can ${actorName}`);
 }
 
@@ -110,12 +111,11 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
   if (levelUpNotice !== null) {
     const member = levelUpNoticeMember(levelUpNotice, world.party);
     const portrait = member === null ? null : speakerPortrait(member, "happy");
-    const expression: PortraitExpression = "happy";
     return {
       speaker: null, text: levelUpNotice, revealed: levelUpNotice.length,
       choices: [], selected: -1, canAdvance: true,
       ...(member !== null && portrait !== null
-        ? { portrait, accent: speakerAccent(member), expression } : {}),
+        ? { portrait, accent: speakerAccent(member), expression: "happy" as const } : {}),
     };
   }
   if (activeBattle && battle.talk !== null) {
@@ -175,7 +175,6 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
     speakerSide: resolveDialogueSpeakerSide(world, state, speaker, false),
   };
 }
-
 export type BattleHudViewParams = {
   world: World; state: State; battle: BattleView | null;
   partyCommands: Record<string, string | null>;
@@ -193,13 +192,11 @@ function resolveBattleIntent(
     art: checkV2Art?.(intent.frame) ?? null,
   };
 }
-
 /** Projects core battle state, party portraits, and Field Guide peek onto BattleHudView. */
 export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
   const { world, state, battle, partyCommands, paused, canPeek, peekOpen } = params;
   const { speakerPortrait, checkV2Art } = params;
-  const activeBattle = battle !== null;
-  const raw = state.battle;
+  const activeBattle = battle !== null; const raw = state.battle;
   const hideActions = raw?.phase === "check" || raw?.phase === "burstResult";
   const inPlay = activeBattle && raw !== null && raw.phase !== "reward" && raw.phase !== "rest";
   const showBattleHud = inPlay && !talkChoicesShown(battle.talk ?? null);
@@ -229,10 +226,10 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
   const critter = world.critters[raw?.critterId ?? ""];
   const multiFoes: BattleFoePlateItem[] | undefined =
     battle?.foes !== undefined && battle.foes.length > 1
-      ? battle.foes.map(({ index, critterId, name, calm, calmMax, soothed, targeted, intent }) => (
-          { index, critterId, name, calm, calmMax, soothed, targeted,
-            intent: resolveBattleIntent(intent, checkV2Art) }
-        )) : undefined;
+      ? battle.foes.map(({ index, critterId, name, calm, calmMax, soothed, targeted, intent }) => ({
+          index, critterId, name, calm, calmMax, soothed, targeted,
+          intent: resolveBattleIntent(intent, checkV2Art),
+        })) : undefined;
   const bossIntent = bossPhase2 === null ? null : resolveBattleIntent(battle?.intent, checkV2Art);
   const targetedFoe = multiFoes?.find((f) => f.targeted && !f.soothed) ??
     multiFoes?.find((f) => !f.soothed) ?? multiFoes?.[0];
@@ -251,6 +248,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
     statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
     ambush: battle?.ambush ?? null, portraits, equippedPins, cutin: projectBattleCutin(raw),
+    weatherResonance: projectBattleWeather(state.area, state.tick, getCozyWeatherMode()),
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
     popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
     peek: peekOpen ? battlePeekData(world, state, {

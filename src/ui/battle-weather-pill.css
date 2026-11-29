@@ -1,0 +1,70 @@
+/* Live Battle Sky Resonance Tactical Pill (Milestone 449 / Track E22). */
+.battle-weather-pill[hidden] { display: none; }
+.battle-weather-pill {
+  position: absolute;
+  top: calc(96px + var(--safe-top));
+  right: calc(78px + var(--safe-right));
+  display: inline-flex; align-items: center; gap: 5px;
+  max-width: min(312px, calc(100vw - 170px));
+  padding: 3px 8px 3px 6px; box-sizing: border-box;
+  border: 3px solid var(--sticker-rim, #fffaf0);
+  outline: 2px solid var(--sticker-ink, #47321f);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf6 0%, #fbf3e2 100%);
+  box-shadow: 0 3px 0 #47321f26, var(--sticker-shadow);
+  color: var(--sticker-ink, #47321f);
+  font-size: 11px; font-weight: 800; line-height: 1.1; white-space: nowrap;
+  pointer-events: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none;
+  animation: battle-weather-in 180ms ease-out both;
+}
+.battle-weather-pill[data-weather="sunshower"] {
+  border-color: #bfe8ff; background: linear-gradient(180deg, #f8fdff 0%, #eaf6ff 100%);
+}
+.battle-weather-pill[data-weather="breeze-petals"] {
+  border-color: #ffd0e2; background: linear-gradient(180deg, #fffafd 0%, #ffedf4 100%);
+}
+.battle-weather-pill[data-weather="snow-flurry"] {
+  border-color: #d6ecff; background: linear-gradient(180deg, #fafdff 0%, #edf6ff 100%);
+}
+.battle-weather-pill[data-weather="twilight-fireflies"] {
+  border-color: #d9c8ff; background: linear-gradient(180deg, #fcfaff 0%, #f1eaff 100%);
+}
+.battle-hud:has(.battle-boss-intent:not([hidden])) .battle-weather-pill {
+  top: calc(118px + var(--safe-top));
+}
+.battle-hud:has(.battle-foes:not([hidden])) .battle-weather-pill {
+  top: calc(114px + var(--safe-top));
+}
+.battle-hud:has(.battle-status-row.is-critter:not([hidden])) .battle-weather-pill {
+  top: calc(134px + var(--safe-top));
+}
+.battle-weather-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.battle-weather-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; width: 17px; height: 17px;
+}
+.battle-weather-icon svg { display: block; width: 100%; height: 100%; }
+.battle-weather-label { font-weight: 900; color: #3d281c; letter-spacing: 0.01em; }
+.battle-weather-bonus {
+  display: inline-block; padding: 1.5px 6px;
+  border: 1.5px solid var(--sticker-ink, #47321f); border-radius: 999px;
+  background: linear-gradient(180deg, #fff4bd 0%, #d8f2ce 100%);
+  color: #3d281c; font-size: 10px; font-weight: 900; line-height: 1.15;
+}
+@keyframes battle-weather-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-height: 500px) {
+  .battle-weather-pill {
+    top: calc(98px + var(--safe-top)); right: calc(78px + var(--safe-right));
+    gap: 4px; padding: 2px 6px 2px 4px; border-width: 2.5px; font-size: 9.5px;
+  }
+  .battle-weather-icon { width: 14px; height: 14px; }
+  .battle-weather-bonus { padding: 1px 5px; font-size: 8.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-weather-pill { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .battle-weather-pill { animation: none; transition: none; }

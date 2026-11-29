@@ -1,36 +1,30 @@
 import { badgeById, type State, type World } from "../core";
+import type { CozyWeatherKind, CozyWeatherMode } from "../core/weather";
+import { battleWeatherResonance } from "../core/weather-effects";
 
 export type BattleLoadoutPin = {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
+  id: string; name: string; icon: string; color: string; summary: string;
+};
+
+export type BattleWeatherPillView = {
+  kind: Exclude<CozyWeatherKind, "clear">;
+  label: string;
+  bonus: number;
+  feelingsLabel: string;
   summary: string;
 };
 
 export const BATTLE_PIN_ICONS: Readonly<Record<string, string>> = {
-  "steady-star": "★",
-  "lucky-clover": "🍀",
-  "swift-sneakers": "👟",
-  "cozy-apron": "🍪",
-  "bubble-charm": "🫧",
-  "feelings-glasses": "👓",
-  "counter-bell": "🔔",
-  "sparkle-magnet": "🪙",
-  "buddy-beat": "♫",
-  "treat-saver": "🎁",
-  "lasso-loop": "➰",
-  "lullaby-bell": "🌙",
-  "encore-ribbon": "🎀",
-  "friendship-ribbon": "♥",
+  "steady-star": "★", "lucky-clover": "🍀", "swift-sneakers": "👟",
+  "cozy-apron": "🍪", "bubble-charm": "🫧", "feelings-glasses": "👓",
+  "counter-bell": "🔔", "sparkle-magnet": "🪙", "buddy-beat": "♫",
+  "treat-saver": "🎁", "lasso-loop": "➰", "lullaby-bell": "🌙",
+  "encore-ribbon": "🎀", "friendship-ribbon": "♥",
 };
 
 const FALLBACK_PIN_ICON = "✦";
 
-/**
- * Projects Fae's deduplicated equipped Charm Pins into lightweight HUD/Peek badges.
- * Pure, zero-DOM, and skips unknown badge IDs cleanly.
- */
+/** Projects Fae's deduplicated equipped Charm Pins into lightweight HUD/Peek badges. */
 export function projectBattlePins(
   world: Pick<World, "badges">,
   state: Pick<State, "equippedBadges">,
@@ -45,11 +39,8 @@ export function projectBattlePins(
     const badge = badgeById(world, id);
     if (badge === undefined) continue;
     pins.push({
-      id: badge.id,
-      name: badge.name,
-      icon: BATTLE_PIN_ICONS[badge.id] ?? FALLBACK_PIN_ICON,
-      color: badge.accent,
-      summary: badge.summary,
+      id: badge.id, name: badge.name, icon: BATTLE_PIN_ICONS[badge.id] ?? FALLBACK_PIN_ICON,
+      color: badge.accent, summary: badge.summary,
     });
   }
   return pins;
@@ -57,6 +48,24 @@ export function projectBattlePins(
 
 /** Formats equipped Battle Charm Pins into a single concise Field Guide Peek line. */
 export function formatPeekPinsSummary(pins: readonly BattleLoadoutPin[]): string | null {
-  if (pins.length === 0) return null;
-  return pins.map((pin) => `${pin.icon} ${pin.name}`).join(" · ");
+  return pins.length === 0 ? null : pins.map((pin) => `${pin.icon} ${pin.name}`).join(" · ");
+}
+
+/** Projects active outdoor battle sky resonance into a compact tactical pill, or null. */
+export function projectBattleWeather(
+  areaId: string,
+  tick: number,
+  mode: CozyWeatherMode,
+): BattleWeatherPillView | null {
+  const res = battleWeatherResonance(areaId, tick, mode);
+  if (!res.active || res.kind === "clear" || res.resonantFeelings.length === 0) return null;
+  const bonus = res.feelingBonus > 0
+    ? res.feelingBonus
+    : battleWeatherResonance(areaId, tick, mode, res.resonantFeelings[0]).feelingBonus;
+  const feelingsLabel = res.resonantFeelings
+    .map((f) => `${f.slice(0, 1).toUpperCase()}${f.slice(1)}`)
+    .join("/");
+  return {
+    kind: res.kind, label: res.label, bonus, feelingsLabel, summary: `+${bonus} ${feelingsLabel}`,
+  };
 }

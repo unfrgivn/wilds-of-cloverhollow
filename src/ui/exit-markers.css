@@ -13,7 +13,9 @@
 :root[data-workbench="open"] .exit-markers,
 :root[data-flute-wheel="open"] .exit-markers,
 :root[data-travel-vignette="open"] .exit-markers,
-:root[data-vista="open"] .exit-markers {
+:root[data-vista="open"] .exit-markers,
+:root[data-discovery="open"] .exit-markers,
+:root[data-playground="open"] .exit-markers {
   display: none;
 }
 

@@ -92,6 +92,14 @@ export type DialogueViewParams = {
   tags?: readonly string[];
 };
 
+/** Swaps leading "What should Fae" / "How can Fae" prompts to the active party actor's name. */
+export function localizeBattleActorPrompt(message: string, actorName: string | undefined): string {
+  if (actorName === undefined || actorName === "" || actorName === "Fae") return message;
+  return message
+    .replace(/^What should Fae\b/, `What should ${actorName}`)
+    .replace(/^How can Fae\b/, `How can ${actorName}`);
+}
+
 /** Projects active level-up, battle, arcade result, or overworld talk onto DialogueView. */
 export function buildDialogueView(params: DialogueViewParams): DialogueView | null {
   const { world, state, battle, arcadeState, levelUpNotice, speakerPortrait } = params;
@@ -105,8 +113,7 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
       speaker: null, text: levelUpNotice, revealed: levelUpNotice.length,
       choices: [], selected: -1, canAdvance: true,
       ...(member !== null && portrait !== null
-        ? { portrait, accent: speakerAccent(member), expression }
-        : {}),
+        ? { portrait, accent: speakerAccent(member), expression } : {}),
     };
   }
   if (activeBattle && battle.talk !== null) {
@@ -120,12 +127,17 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
   }
   if (activeBattle && battle.message !== "") {
     const raw = state.battle;
-    const skillTray =
-      raw?.phase === "command" && battle.talk === null ? (battle.skillTray ?? null) : null;
+    const inCommand = raw?.phase === "command" && battle.talk === null;
+    const displayMessage = inCommand
+      ? localizeBattleActorPrompt(battle.message, battle.activeActor?.name)
+      : battle.message;
+    const displayRevealed = battle.revealed >= battle.message.length
+      ? displayMessage.length
+      : Math.min(battle.revealed, displayMessage.length);
+    const skillTray = inCommand ? (battle.skillTray ?? null) : null;
     const activeCmd =
-      raw?.phase === "command" && battle.talk === null && !raw.treatMenu &&
-      battle.treatTray === null && !raw.skillMenu && skillTray === null &&
-      !raw.allyTarget && battle.allyTargetTray === null
+      inCommand && !raw.treatMenu && battle.treatTray === null && !raw.skillMenu &&
+      skillTray === null && !raw.allyTarget && battle.allyTargetTray === null
         ? (battle.commands[battle.selected] ?? null) : null;
     const selectedSkill = skillTray === null ? null : (skillTray.items[skillTray.selected] ?? null);
     const feelingId = selectedSkill?.feeling ?? activeCmd?.feeling ?? null;
@@ -140,7 +152,7 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
           )
         : null;
     return {
-      speaker: null, text: battle.message, subtitle: commandSubtitle, revealed: battle.revealed,
+      speaker: null, text: displayMessage, subtitle: commandSubtitle, revealed: displayRevealed,
       choices: [], selected: -1,
       canAdvance: raw?.phase !== "command" && battle.revealed >= battle.message.length,
     };
@@ -165,16 +177,10 @@ export function buildDialogueView(params: DialogueViewParams): DialogueView | nu
 }
 
 export type BattleHudViewParams = {
-  world: World;
-  state: State;
-  battle: BattleView | null;
+  world: World; state: State; battle: BattleView | null;
   partyCommands: Record<string, string | null>;
-  paused: boolean;
-  canPeek: boolean;
-  peekOpen: boolean;
-  speakerPortrait: PortraitFn;
-  checkV2Art?: (frameName: string) => AtlasImage | null;
-  inputMode?: HudInputMode;
+  paused: boolean; canPeek: boolean; peekOpen: boolean; speakerPortrait: PortraitFn;
+  checkV2Art?: (frameName: string) => AtlasImage | null; inputMode?: HudInputMode;
 };
 
 function resolveBattleIntent(
@@ -189,9 +195,8 @@ function resolveBattleIntent(
 
 /** Projects core battle state, party portraits, and Field Guide peek onto BattleHudView. */
 export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
-  const {
-    world, state, battle, partyCommands, paused, canPeek, peekOpen, speakerPortrait, checkV2Art,
-  } = params;
+  const { world, state, battle, partyCommands, paused, canPeek, peekOpen } = params;
+  const { speakerPortrait, checkV2Art } = params;
   const activeBattle = battle !== null;
   const raw = state.battle;
   const hideActions = raw?.phase === "check" || raw?.phase === "burstResult";
@@ -202,8 +207,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
         battle: raw, view: battle,
         partyIds: battleParty(world, state.party).map((member) => member.id),
         partyCommands, energy: battle.energy, resolveImage: speakerPortrait,
-      })
-    : [];
+      }) : [];
   const poppedCount = battle?.windUp?.bubbles.filter((item) => item.popped).length ?? 0;
   const bossPhase2 = battle?.bossPhase2 ?? null;
   const critterActionActive =
@@ -219,8 +223,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     burstSoften: battle.burstSoften, sparkle: battle.sparkle?.count ?? 0,
     bossPhase2: bossPhase2 !== null, firstStrike: raw.firstStrike ?? null,
     statusIds: (battle.statuses ?? []).map((status) => status.id),
-    phase: raw.phase,
-    lastGrade: raw.lastGrade,
+    phase: raw.phase, lastGrade: raw.lastGrade,
   } : null;
   const critter = world.critters[raw?.critterId ?? ""];
   const multiFoes: BattleFoePlateItem[] | undefined =
@@ -228,8 +231,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
       ? battle.foes.map(({ index, critterId, name, calm, calmMax, soothed, targeted, intent }) => ({
           index, critterId, name, calm, calmMax, soothed, targeted,
           intent: resolveBattleIntent(intent, checkV2Art),
-        }))
-      : undefined;
+        })) : undefined;
   const bossIntent = bossPhase2 === null ? null : resolveBattleIntent(battle?.intent, checkV2Art);
   const targetedFoe = multiFoes?.find((foe) => foe.targeted && !foe.soothed) ??
     multiFoes?.find((foe) => !foe.soothed) ?? multiFoes?.[0];
@@ -245,8 +247,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     burstSoften: hideActions ? 0 : (battle?.burstSoften ?? 0),
     lassoAssist: hideActions ? null : (battle?.lassoAssist ?? null),
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
-    statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
-    portraits,
+    statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null, portraits,
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
     popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
     peek: peekOpen ? battlePeekData(world, state, {

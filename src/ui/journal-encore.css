@@ -1,7 +1,7 @@
 .journal-encore-overlay[hidden],
-.journal-encore-btn[hidden] {
-  display: none;
-}
+.journal-encore-btn[hidden],
+.journal-encore-grid[hidden],
+.journal-encore-empty[hidden] { display: none; }
 
 .journal-encore-btn {
   display: inline-flex;
@@ -23,13 +23,13 @@
   -webkit-touch-callout: none;
   transition: transform 110ms ease-out, background-color 110ms ease-out;
 }
-
 .journal-encore-btn.is-complete {
   background: linear-gradient(180deg, #fff5be 0%, #f6cf4f 100%);
   box-shadow: inset 0 0 0 1.5px #c98f22, 0 2px 0 #47321f33;
 }
 
 .journal-encore-btn:focus-visible,
+.journal-encore-filter:focus-visible,
 .journal-encore-tile:focus-visible,
 .journal-encore-close:focus-visible {
   outline: 3px solid #6b9e56;
@@ -38,7 +38,7 @@
 
 .journal-encore-overlay {
   position: absolute;
-  inset: 12px;
+  inset: 8px;
   z-index: 8;
   display: flex;
   align-items: center;
@@ -51,13 +51,13 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: min(768px, calc(100% - 14px));
-  max-height: calc(100% - 10px);
+  gap: 5px;
+  width: min(840px, calc(100% - 14px));
+  max-height: calc(100% - 4px);
   overflow-x: hidden;
   overflow-y: auto;
   box-sizing: border-box;
-  padding: 10px 13px;
+  padding: 7px 11px;
   border: 5px solid var(--sticker-rim);
   outline: 2px solid var(--sticker-ink);
   border-radius: 20px;
@@ -68,18 +68,16 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-
 .journal-encore-card:focus,
-.journal-encore-card:focus-visible {
-  outline: 2px solid var(--sticker-ink);
-}
+.journal-encore-card:focus-visible { outline: 2px solid var(--sticker-ink); }
 
 .journal-encore-head,
+.journal-encore-filters,
 .journal-encore-grid,
+.journal-encore-empty,
 .journal-encore-footer {
   animation: encore-case-pop 170ms cubic-bezier(0.22, 1.3, 0.36, 1);
 }
-
 @keyframes encore-case-pop {
   from { transform: translateY(5px) scale(0.96); }
   to { transform: translateY(0) scale(1); }
@@ -91,7 +89,6 @@
   justify-content: space-between;
   gap: 8px;
 }
-
 .journal-encore-title-wrap {
   display: inline-flex;
   align-items: center;
@@ -99,22 +96,14 @@
   gap: 7px;
   min-width: 0;
 }
-
-.journal-encore-emblem {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 auto;
-  display: block;
-}
-
+.journal-encore-emblem { width: 24px; height: 24px; flex: 0 0 auto; display: block; }
 .journal-encore-title {
   margin: 0;
   color: var(--sticker-ink);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 900;
   letter-spacing: 0.08em;
 }
-
 .journal-encore-count {
   display: inline-flex;
   align-items: center;
@@ -124,12 +113,11 @@
   background: #f9ebc0;
   box-shadow: 0 1px 0 #47321f22;
   color: var(--sticker-ink);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 900;
   line-height: 1.2;
   white-space: nowrap;
 }
-
 .journal-encore-count.is-complete {
   background: #ffe68a;
   box-shadow: inset 0 0 0 1.5px #c98f22, 0 1px 0 #47321f33;
@@ -153,33 +141,78 @@
   transition: transform 110ms ease-out, background-color 110ms ease-out;
 }
 
+.journal-encore-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.journal-encore-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #5a4028;
+  font: 900 10px/1.15 var(--sticker-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+.journal-encore-filter.is-active {
+  background: linear-gradient(180deg, #fff6c9 0%, #f7da7c 100%);
+  box-shadow: inset 0 0 0 1px #fffdf7, 0 1px 0 #47321f28;
+  color: var(--sticker-ink);
+}
+
 .journal-encore-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px 6px;
+}
+
+.journal-encore-empty {
+  margin: 4px 0;
+  padding: 18px 14px;
+  border: 1.5px dashed #47321f66;
+  border-radius: 14px;
+  background: #fffaf0;
+  color: #5a4028;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .journal-encore-tile {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
   box-sizing: border-box;
-  padding: 7px 8px;
-  border-radius: 14px;
+  padding: 5px 6px;
+  border-radius: 12px;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-
 .journal-encore-tile.is-won {
   border: 1.5px solid var(--sticker-ink);
-  border-left-width: 5px;
+  border-left-width: 4px;
   background: linear-gradient(180deg, #fffdf4 0%, #faebc0 100%);
-  box-shadow: inset 0 0 0 1px #fffaf0, 0 2px 0 #47321f24;
+  box-shadow: inset 0 0 0 1px #fffaf0, 0 1.5px 0 #47321f24;
 }
-
 .journal-encore-tile.is-open {
   border: 1.5px dashed #47321f77;
   background: #f4ecda;
@@ -189,27 +222,20 @@
 .journal-encore-emblem-wrap {
   display: grid;
   place-items: center;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
   box-sizing: border-box;
   border-radius: 50%;
   background: #fffaf0;
   border: 2px solid #47321f40;
 }
-
 .journal-encore-tile.is-open .journal-encore-emblem-wrap {
   border-style: dashed;
   border-color: #47321f55;
   background: #efe5cf;
 }
-
-.journal-encore-svg {
-  display: block;
-  width: 28px;
-  height: 28px;
-}
-
+.journal-encore-svg { display: block; width: 22px; height: 22px; }
 .journal-encore-portrait-wrap {
   position: relative;
   display: inline-flex;
@@ -217,18 +243,16 @@
   justify-content: center;
   flex: 0 0 auto;
 }
-
 .journal-encore-tile.is-open .journal-encore-medallion {
   border-style: dashed;
   border-color: #47321f99;
 }
-
 .journal-encore-corner-badge {
   position: absolute;
   right: -3px;
   bottom: -2px;
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
   display: block;
   filter: drop-shadow(0 1px 0 #47321f44);
   pointer-events: none;
@@ -237,64 +261,48 @@
 .journal-encore-copy {
   display: flex;
   flex-direction: column;
-  gap: 2.5px;
+  gap: 1.5px;
   flex: 1 1 auto;
   min-width: 0;
 }
-
 .journal-encore-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--sticker-ink);
-  font-size: 11px;
+  font-size: 10.2px;
   font-weight: 900;
-  line-height: 1.18;
+  line-height: 1.15;
 }
-
-.journal-encore-tile.is-open .journal-encore-name {
-  color: #5a4028;
-}
-
-.journal-encore-stars-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-
+.journal-encore-tile.is-open .journal-encore-name { color: #5a4028; }
+.journal-encore-stars-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .journal-encore-pips {
   display: inline-flex;
   align-items: center;
-  gap: 1.5px;
-  font-size: 10.5px;
+  gap: 1px;
+  font-size: 9.5px;
   line-height: 1;
   color: #c98f22;
 }
-
-.journal-encore-pips .is-empty {
-  color: #c8b698;
-}
+.journal-encore-pips .is-empty { color: #b09772; }
 
 .journal-encore-stars-label,
 .journal-encore-pill {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
+  padding: 0.5px 5px;
   border-radius: 999px;
-  font-size: 8.8px;
+  font-size: 8.2px;
   font-weight: 900;
   line-height: 1.25;
   white-space: nowrap;
 }
-
 .journal-encore-stars-label {
   border: 1px solid #47321f44;
   background: #fff8de;
   color: var(--sticker-ink);
 }
-
 .journal-encore-pill {
   border: 1px solid #47321f50;
   background: #efe5cf;
@@ -308,28 +316,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #5b4027;
-  font-size: 9.2px;
+  font-size: 8.6px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
 }
-
-.journal-encore-tile.is-open .journal-encore-sub {
-  font-style: italic;
-}
+.journal-encore-tile.is-open .journal-encore-sub { font-style: italic; }
 
 .journal-encore-footer {
   margin: 0;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border: 1.5px dashed #47321f55;
   border-radius: 999px;
   background: #fffaf2;
   color: var(--sticker-ink);
-  font-size: 10.5px;
+  font-size: 9.6px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.18;
   text-align: center;
 }
-
 .journal-encore-footer.is-complete {
   border-style: solid;
   border-color: var(--sticker-ink);
@@ -345,54 +349,58 @@
   .journal-encore-btn.is-complete:hover {
     background: linear-gradient(180deg, #fff7c8 0%, #f8d45c 100%);
   }
-  .journal-encore-close:hover {
-    background: #fff9e6;
-    transform: scale(1.05);
+  .journal-encore-filter:hover { background: #fff3cb; transform: translateY(-1px); }
+  .journal-encore-filter.is-active:hover {
+    background: linear-gradient(180deg, #fff8d4 0%, #f9df86 100%);
   }
+  .journal-encore-close:hover { background: #fff9e6; transform: scale(1.05); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journal-encore-btn,
-  .journal-encore-close { transition: none; }
-  .journal-encore-btn:hover,
+  .journal-encore-btn, .journal-encore-filter, .journal-encore-close { transition: none; }
+  .journal-encore-btn:hover, .journal-encore-filter:hover,
   .journal-encore-close:hover { transform: none; }
-  .journal-encore-head,
-  .journal-encore-grid,
-  .journal-encore-footer { animation: none; }
+  .journal-encore-head, .journal-encore-filters, .journal-encore-grid,
+  .journal-encore-empty, .journal-encore-footer { animation: none; }
 }
 
 :root[data-reduced-motion="on"] .journal-encore-btn,
+:root[data-reduced-motion="on"] .journal-encore-filter,
 :root[data-reduced-motion="on"] .journal-encore-close { transition: none; }
-
 :root[data-reduced-motion="on"] .journal-encore-btn:hover,
+:root[data-reduced-motion="on"] .journal-encore-filter:hover,
 :root[data-reduced-motion="on"] .journal-encore-close:hover { transform: none; }
-
 :root[data-reduced-motion="on"] .journal-encore-head,
+:root[data-reduced-motion="on"] .journal-encore-filters,
 :root[data-reduced-motion="on"] .journal-encore-grid,
+:root[data-reduced-motion="on"] .journal-encore-empty,
 :root[data-reduced-motion="on"] .journal-encore-footer { animation: none; }
 
-@media (max-height: 500px) {
-  .journal-encore-overlay { inset: 8px; }
-  .journal-encore-btn { min-height: 26px; padding: 2px 8px; font-size: 10.5px; }
-  .journal-encore-card { gap: 5px; padding: 5px 10px 6px; }
-  .journal-encore-emblem { width: 21px; height: 21px; }
-  .journal-encore-title { font-size: 13px; }
-  .journal-encore-count { padding: 1px 8px; font-size: 9.8px; }
-  .journal-encore-grid { gap: 4px; }
-  .journal-encore-tile { gap: 5px; padding: 4px 6px; }
-  .journal-encore-emblem-wrap { flex-basis: 30px; width: 30px; height: 30px; }
-  .journal-encore-svg { width: 21px; height: 21px; }
-  .journal-encore-medallion { width: 30px; height: 30px; }
-  .journal-encore-corner-badge { width: 14px; height: 14px; right: -2px; bottom: -2px; }
-  .journal-encore-copy { gap: 1.5px; }
-  .journal-encore-name { font-size: 9.8px; }
-  .journal-encore-pips { font-size: 9.2px; }
-  .journal-encore-stars-label,
-  .journal-encore-pill { padding: 0 5px; font-size: 8px; }
-  .journal-encore-sub { font-size: 8.2px; }
-  .journal-encore-footer { padding: 3px 8px; font-size: 9.2px; }
+@media (max-width: 720px) {
+  .journal-encore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-:root[data-touch="on"] .journal-encore-btn {
-  min-height: 44px;
+@media (max-height: 500px) {
+  .journal-encore-overlay { inset: 6px; }
+  .journal-encore-btn { min-height: 26px; padding: 2px 8px; font-size: 10.5px; }
+  .journal-encore-card { gap: 4px; padding: 5px 9px; }
+  .journal-encore-emblem { width: 20px; height: 20px; }
+  .journal-encore-title { font-size: 12.5px; }
+  .journal-encore-count { padding: 1px 8px; font-size: 9.6px; }
+  .journal-encore-filter { min-height: 22px; padding: 2px 9px; font-size: 9.5px; }
+  .journal-encore-grid { gap: 4px; }
+  .journal-encore-tile { gap: 5px; padding: 4px 5px; }
+  .journal-encore-emblem-wrap { flex-basis: 28px; width: 28px; height: 28px; }
+  .journal-encore-svg { width: 19px; height: 19px; }
+  .journal-encore-medallion { width: 28px; height: 28px; }
+  .journal-encore-corner-badge { width: 13px; height: 13px; right: -2px; bottom: -2px; }
+  .journal-encore-copy { gap: 1px; }
+  .journal-encore-name { font-size: 9.5px; }
+  .journal-encore-pips { font-size: 8.8px; }
+  .journal-encore-stars-label, .journal-encore-pill { padding: 0 4.5px; font-size: 7.8px; }
+  .journal-encore-sub { font-size: 8px; }
+  .journal-encore-footer { padding: 2.5px 8px; font-size: 9px; }
 }
+
+:root[data-touch="on"] .journal-encore-btn { min-height: 44px; }
+:root[data-touch="on"] .journal-encore-filter { min-height: 44px; padding: 6px 12px; font-size: 11px; }

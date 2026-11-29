@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import type { State } from "../../src/core";
 import {
@@ -107,6 +107,10 @@ async function auditMedallions(
         } else {
           urls.add(url);
         }
+        const scrollParent = node.closest<HTMLElement>(".encore-roster-pane");
+        if (scrollParent !== null && scrollParent.scrollHeight > scrollParent.clientHeight + 1) {
+          node.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
         const r = node.getBoundingClientRect();
         minSize = Math.min(minSize, r.width, r.height);
         if (
@@ -119,6 +123,8 @@ async function auditMedallions(
           allInsideRoot = false;
         }
       }
+      const roster = root?.querySelector<HTMLElement>(".encore-roster-pane");
+      if (roster !== null && roster !== undefined) roster.scrollTop = 0;
 
       let allImagesDecoded = urls.size > 0;
       for (const url of urls) {
@@ -248,7 +254,11 @@ test.describe("Milestone 277: Watercolor Portrait Medallions in Shrine, Workbenc
         minSize: 40,
       });
 
-      await expect(page.locator(".encore-card .encore-boss-crest")).toHaveCount(2);
+      const encoreSpec: unknown = JSON.parse(readFileSync("content/encore.json", "utf8"));
+      const totalBosses =
+        isRecord(encoreSpec) && Array.isArray(encoreSpec.bosses) ? encoreSpec.bosses.length : 16;
+      const expectedCrests = totalBosses - 7;
+      await expect(page.locator(".encore-card .encore-boss-crest")).toHaveCount(expectedCrests);
       await expect(page.locator(".encore-card .encore-boss-corner-badge")).toHaveCount(3);
       await expect(
         page.locator('[data-encore-boss="arcade-keeper"] .encore-boss-medallion'),

@@ -13254,6 +13254,44 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-358.test.ts`, `tests/e2e/milestone-358.spec.ts` (`@smoke`, Chromium + WebKit), `art/review/m358-post-pr79-sanctuary-audit.jpg`.
 - Gates: `bun run ink:check`, `bun run typecheck`, `bun run purity`, `bun run lint`, `bun run qa:check`, targeted unit suite (`milestone-358`, `357`, `351`, `350`, `335`, `334`, `332`, `317`, `303`, `298`, `exp-finale-cohesion`, `encore`, `ship-signoff`), `bun run sim` (77 recorded + 11 headless sims, zero hash shifts), `just build`, `bun tools/audit-elevation.ts --dist`, and Chromium + WebKit e2e (`milestone-358`, `milestone-351`, `milestone-298`, plus Chromium `sanctuary` & `festival` with 0 snapshot diffs).
 
+## Milestone 359: 16-Boss Dream Encore Trophy Gallery Upgrade (`4×4` Balanced Wall + Filter Pills `All · 16` / `Earned` / `To Challenge` with `Digit1`–`3` & `[`/`]`) & PR `#79` `milestone-276` / `milestone-279` E2E Restoration **Status:** ✅ Completed (2026-11-29)
+- Fixes the post-PR-#79 16-boss vertical overflow in `.journal-encore-card`
+  (`milestone-276.spec.ts:203`) at the root cause by evolving Fae's Dream Encore
+  Trophy Case from its legacy 9-boss `3×3` grid into a balanced **4×4 Grand
+  16-Boss Trophy Wall** with single-row filter pills (`All · 16`, `Earned · N`,
+  `To Challenge · M`), `Digit1`–`3` & `[`/`]` & Gamepad `LB`/`RB` stepping, and
+  cozy empty states — zero `src/core`, `src/content`, `src/main.ts`, `src/render`,
+  `src/shell`, `src/ui/journal.css`, `src/ui/journal-field-note.ts`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- 4×4 Dream Encore Trophy Gallery (`src/ui/journal-encore-art.ts` `111 < 140`,
+  `src/ui/journal-encore.ts` `255 < 265`, `src/ui/journal-encore.css` `406 <
+  420`):
+  - Extracted pure filter helpers (`EncoreCaseFilter`, `ENCORE_CASE_FILTERS`,
+    `stepEncoreCaseFilter`, `filterEncoreCaseBosses`, `emptyFilterMessage`,
+    `gridColumnCount`) and zero-`<text>` SVG art into zero-cycle
+    `journal-encore-art.ts` (routed into `ui-journal-modals`).
+  - Upgraded `.journal-encore-grid` to `repeat(4, minmax(0, 1fr))` fitting all
+    16 bosses & all 7 painted watercolor portrait medallions cleanly without
+    vertical scrolling across both `1280×720` and `874×402`, enforcing 100%
+    zero-sticky-hover, `#6b9e56` `:focus-visible`, ARIA 1.2, dual Reduced
+    Motion, and `>= 44 px` touch pills.
+- PR `#79` 16-Boss E2E Restoration (`tests/e2e/milestone-212.spec.ts`,
+  `tests/e2e/milestone-279.spec.ts`, leaving `milestone-276.spec.ts` untouched
+  and 100% GREEN!):
+  - Updated `milestone-212.spec.ts` to 4×4 geometry (`noVerticalScroll: true`,
+    `allTilesInside: true`) and `milestone-279.spec.ts` to dynamic
+    `totalBosses - 7` (`9`) boss crests from `content/encore.json`.
+- Evidence: `tests/unit/milestone-359.test.ts`,
+  `tests/e2e/milestone-359.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m357-encore-16boss-1280.jpg` and
+  `m357-encore-16boss-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**437/437 unit files / 2,860 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `158.90 kB`, max
+  non-vendor `392.33 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), and 14/14 Chromium & WebKit
+  `milestone-359`/`276`/`279`/`277`/`212`/`encore-shrine` e2e tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

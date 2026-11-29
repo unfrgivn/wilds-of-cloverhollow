@@ -77,6 +77,7 @@ test.describe("Milestone 304: Credits Stationery Cycling & Battle Defeat Medalli
       const credits = page.locator(".credits-screen");
       const frame = page.locator(".credits-postcard-frame");
       const figure = page.locator("figure.credits-postcard");
+      const frameLive = page.locator(".credits-frame-live");
 
       await expect(credits).toBeVisible();
       expect((await readState(page)).finale).toBe("credits");
@@ -85,6 +86,7 @@ test.describe("Milestone 304: Credits Stationery Cycling & Battle Defeat Medalli
         "aria-label",
         "Save commemorative ending postcard (Classic Cream frame)",
       );
+      await expect(frameLive).toHaveText("");
 
       // Press ] to cycle classic -> meadow live.
       await page.keyboard.press("BracketRight");
@@ -93,6 +95,7 @@ test.describe("Milestone 304: Credits Stationery Cycling & Battle Defeat Medalli
         "aria-label",
         "Save commemorative ending postcard (Clover Meadow frame)",
       );
+      await expect(frameLive).toHaveText("Postcard frame: Clover Meadow");
       expect(
         await page.evaluate(() => localStorage.getItem("cloverhollow-postcard-frame")),
       ).toBe("meadow");
@@ -104,6 +107,7 @@ test.describe("Milestone 304: Credits Stationery Cycling & Battle Defeat Medalli
         "aria-label",
         "Save commemorative ending postcard (Starlight Night frame)",
       );
+      await expect(frameLive).toHaveText("Postcard frame: Starlight Night");
       expect(
         await page.evaluate(() => localStorage.getItem("cloverhollow-postcard-frame")),
       ).toBe("starlight");
@@ -111,6 +115,7 @@ test.describe("Milestone 304: Credits Stationery Cycling & Battle Defeat Medalli
       // Press [ to step back starlight -> meadow live.
       await page.keyboard.press("BracketLeft");
       await expect(frame).toHaveAttribute("data-frame", "meadow");
+      await expect(frameLive).toHaveText("Postcard frame: Clover Meadow");
       expect(
         await page.evaluate(() => localStorage.getItem("cloverhollow-postcard-frame")),
       ).toBe("meadow");
@@ -120,6 +125,7 @@ test.describe("Milestone 304: Credits Stationery Cycling & Battle Defeat Medalli
       await page.keyboard.press("KeyB");
       await step(page, 2);
       await expect(credits).toBeHidden();
+      await expect(frameLive).toHaveText("");
       expect(await page.evaluate(() => window.__cloverhollow?.boot.title() ?? null)).toBe(
         "continue",
       );

@@ -7,7 +7,7 @@ import {
   type PostcardFrameId,
 } from "../platform/postcard-frames";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { svgElement } from "./dom";
+import { element, svgElement } from "./dom";
 
 export type CreditsEntryView = {
   section: "friends" | "met";
@@ -78,16 +78,19 @@ function cloverStampSvg(): SVGSVGElement {
   return svg;
 }
 
-export function createCredits(root: HTMLElement): {
+export type CreditsOverlay = {
   render: (view: CreditsView) => void;
   onClose: (callback: () => void) => void;
   onSavePostcard: (callback: (payload: CreditsSavePostcardPayload) => void) => void;
-} {
+  onFrameStep: (callback: () => void) => void;
+};
+
+export function createCredits(root: HTMLElement): CreditsOverlay {
   let closeHandler: () => void = () => undefined;
   let savePostcardHandler: (payload: CreditsSavePostcardPayload) => void = () => undefined;
+  let frameStepHandler: () => void = () => undefined;
   let latestSummary: readonly string[] = [];
-  const screen = document.createElement("section");
-  screen.className = "credits-screen";
+  const screen = element("section", "credits-screen");
   screen.setAttribute("role", "dialog");
   screen.setAttribute("aria-modal", "true");
   screen.setAttribute("aria-label", "Credits");
@@ -118,6 +121,7 @@ export function createCredits(root: HTMLElement): {
       event.preventDefault();
       event.stopPropagation();
       stepPostcardFrame(frameDelta);
+      frameStepHandler();
       return;
     }
     if (
@@ -149,14 +153,11 @@ export function createCredits(root: HTMLElement): {
     handleCreditsKey(event);
   });
 
-  const hero = document.createElement("div");
-  hero.className = "credits-hero";
-  const title = document.createElement("h1");
-  title.className = "credits-title";
+  const hero = element("div", "credits-hero");
+  const title = element("h1", "credits-title");
   title.textContent = "THE END";
 
-  const postcardFigure = document.createElement("figure");
-  postcardFigure.className = "credits-postcard";
+  const postcardFigure = element("figure", "credits-postcard");
   postcardFigure.tabIndex = 0;
   postcardFigure.setAttribute("role", "button");
   postcardFigure.setAttribute("aria-label", "Save commemorative ending postcard");
@@ -173,55 +174,50 @@ export function createCredits(root: HTMLElement): {
       triggerSavePostcard();
     }
   });
-  const postcardFrame = document.createElement("div");
-  postcardFrame.className = "credits-postcard-frame";
-  const syncPostcardFrame = (frame: PostcardFrameId): void => {
+  const frameLive = element("div", "credits-frame-live");
+  frameLive.setAttribute("role", "status");
+  frameLive.setAttribute("aria-live", "polite");
+  frameLive.setAttribute("aria-atomic", "true");
+  const postcardFrame = element("div", "credits-postcard-frame");
+  const syncPostcardFrame = (frame: PostcardFrameId, announce = false): void => {
     postcardFrame.dataset.frame = frame;
     postcardFigure.setAttribute(
       "aria-label",
       `Save commemorative ending postcard (${postcardFrameSpec(frame).label} frame)`,
     );
+    if (announce) frameLive.textContent = `Postcard frame: ${postcardFrameSpec(frame).label}`;
   };
   syncPostcardFrame(getPostcardFrame());
-  subscribePostcardFrame(syncPostcardFrame);
-  const postcardImg = document.createElement("img");
-  postcardImg.className = "credits-postcard-img";
+  subscribePostcardFrame((frame) => syncPostcardFrame(frame, !screen.hidden));
+  const postcardImg = element("img", "credits-postcard-img");
   postcardImg.decoding = "sync";
   postcardImg.draggable = false;
-  const postcardStamp = document.createElement("span");
-  postcardStamp.className = "credits-postcard-stamp";
+  const postcardStamp = element("span", "credits-postcard-stamp");
   postcardStamp.setAttribute("aria-hidden", "true");
   postcardStamp.append(cloverStampSvg());
   postcardFrame.append(postcardImg, postcardStamp);
-  const postcardCaption = document.createElement("figcaption");
-  postcardCaption.className = "credits-postcard-caption";
+  const postcardCaption = element("figcaption", "credits-postcard-caption");
   postcardFigure.append(postcardFrame, postcardCaption);
   hero.append(title, postcardFigure);
 
-  const cast = document.createElement("div");
-  cast.className = "credits-cast";
+  const cast = element("div", "credits-cast");
   const friends = document.createElement("h2");
   friends.textContent = "FRIENDS";
-  const friendsList = document.createElement("ul");
-  friendsList.className = "credits-list";
+  const friendsList = element("ul", "credits-list");
   const met = document.createElement("h2");
   met.textContent = "MET ALONG THE WAY";
-  const metList = document.createElement("ul");
-  metList.className = "credits-list";
+  const metList = element("ul", "credits-list");
   cast.append(friends, friendsList, met, metList);
 
-  const footer = document.createElement("div");
-  footer.className = "credits-footer";
-  const summaryList = document.createElement("ul");
-  summaryList.className = "credits-summary";
+  const footer = element("div", "credits-footer");
+  const summaryList = element("ul", "credits-summary");
   summaryList.setAttribute("aria-label", "Journey summary");
   summaryList.hidden = true;
-  const thanks = document.createElement("p");
-  thanks.className = "credits-thanks";
+  const thanks = element("p", "credits-thanks");
   thanks.textContent = "Thank you for playing!";
   footer.append(summaryList, thanks);
 
-  screen.append(hero, cast, footer);
+  screen.append(hero, cast, footer, frameLive);
   root.append(screen);
   // The list is rebuilt only when what it shows changes: the shell renders
   // every frame while the credits are up, and they hold still.
@@ -229,12 +225,9 @@ export function createCredits(root: HTMLElement): {
   // The stickers' atlases and ending postcard, decoded and held while up.
   let atlases: HTMLImageElement[] = [];
   return {
-    onClose: (callback) => {
-      closeHandler = callback;
-    },
-    onSavePostcard: (callback) => {
-      savePostcardHandler = callback;
-    },
+    onClose: (callback) => { closeHandler = callback; },
+    onSavePostcard: (callback) => { savePostcardHandler = callback; },
+    onFrameStep: (callback) => { frameStepHandler = callback; },
     render: (view) => {
       const wasHidden = screen.hidden;
       screen.hidden = !view.visible;
@@ -242,6 +235,7 @@ export function createCredits(root: HTMLElement): {
         shown = "";
         latestSummary = [];
         atlases = [];
+        frameLive.textContent = "";
         return;
       }
       if (wasHidden) {

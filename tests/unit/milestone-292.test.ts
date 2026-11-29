@@ -40,37 +40,37 @@ function stateAtLevels(
 }
 
 describe("Milestone 289: Party Skill Book Modal & Battle Skill Tray Polish", () => {
-  it("evaluates evaluatePartySkillBook across Lv 1, unjoined, Lv 6, Lv 7 & Lv 11", () => {
+  it("evaluates evaluatePartySkillBook across Lv 1, unjoined, Lv 6, Lv 7 & Lv 12", () => {
     const fresh = evaluatePartySkillBook(world, stateAtLevels({ fae: 1, maddie: 1 }));
     expect(fresh.learnedTotal).toBe(0);
-    expect(fresh.totalSkills).toBe(16);
+    expect(fresh.totalSkills).toBe(20);
     expect(
       fresh.actors.map((a) => [a.id, a.joined, a.level, a.learnedCount, a.totalCount]),
     ).toEqual([
-        ["fae", true, 1, 0, 4],
-        ["maddie", true, 1, 0, 4],
-        ["sue", false, 1, 0, 4],
-        ["jordan", false, 1, 0, 4],
-      ]);
+      ["fae", true, 1, 0, 5],
+      ["maddie", true, 1, 0, 5],
+      ["sue", false, 1, 0, 5],
+      ["jordan", false, 1, 0, 5],
+    ]);
     for (const actor of fresh.actors) {
       expect(actor.skills.every((s) => !s.learned)).toBe(true);
     }
 
     // Even when Fae & Maddie are Lv 11, unjoined Sue/Jordan remain joined=false and learned=false.
     const duoMax = evaluatePartySkillBook(world, stateAtLevels({ fae: 11, maddie: 11 }));
-    expect(duoMax.learnedTotal).toBe(8);
+    expect(duoMax.learnedTotal).toBe(10);
     expect(duoMax.actors.find((a) => a.id === "sue")?.joined).toBe(false);
     expect(duoMax.actors.find((a) => a.id === "sue")?.learnedCount).toBe(0);
     expect(duoMax.actors.find((a) => a.id === "jordan")?.joined).toBe(false);
     expect(duoMax.actors.find((a) => a.id === "jordan")?.learnedCount).toBe(0);
 
-    // Mid-game Lv 6 full 4-friend party: Fae 2/4, Maddie 2/4, Sue 2/4, Jordan 1/4 = 7/16.
+    // Mid-game Lv 6 full 4-friend party: Fae 2/5, Maddie 2/5, Sue 2/5, Jordan 1/5 = 7/20.
     const mid = evaluatePartySkillBook(
       world,
       stateAtLevels({ fae: 6, maddie: 6, sue: 6, jordan: 6 }),
     );
     expect(mid.learnedTotal).toBe(7);
-    expect(mid.totalSkills).toBe(16);
+    expect(mid.totalSkills).toBe(20);
     expect(mid.actors.map((a) => [a.id, a.joined, a.level, a.learnedCount])).toEqual([
       ["fae", true, 6, 2],
       ["maddie", true, 6, 2],
@@ -78,7 +78,7 @@ describe("Milestone 289: Party Skill Book Modal & Battle Skill Tray Polish", () 
       ["jordan", true, 6, 1],
     ]);
 
-    // Lv 7 full party: Fae 3/4 (upcoming Lv 9 Starlight Chorus), Maddie/Sue/Jordan 2/4 = 9/16.
+    // Lv 7 full party: Fae 3/5 (upcoming Lv 9 Starlight Chorus & Prism Lullaby), others 2/5 = 9/20.
     const lv7 = evaluatePartySkillBook(
       world,
       stateAtLevels({ fae: 7, maddie: 7, sue: 7, jordan: 7 }),
@@ -93,14 +93,14 @@ describe("Milestone 289: Party Skill Book Modal & Battle Skill Tray Polish", () 
       learned: false,
     });
 
-    // Lv 11 max full party: 16/16 mastered.
+    // Lv 12 max full party: 20/20 mastered.
     const max = evaluatePartySkillBook(
       world,
-      stateAtLevels({ fae: 11, maddie: 11, sue: 11, jordan: 11 }),
+      stateAtLevels({ fae: 12, maddie: 12, sue: 12, jordan: 12 }),
     );
-    expect(max.learnedTotal).toBe(16);
-    expect(max.totalSkills).toBe(16);
-    expect(max.actors.every((a) => a.joined && a.learnedCount === 4)).toBe(true);
+    expect(max.learnedTotal).toBe(20);
+    expect(max.totalSkills).toBe(20);
+    expect(max.actors.every((a) => a.joined && a.learnedCount === 5)).toBe(true);
   });
 
   it("verifies battle-skill-polish.css hover & Reduced Motion rules for .battle-skill-item", () => {

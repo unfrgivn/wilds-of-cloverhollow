@@ -77,6 +77,22 @@ export function isPressurePlateActive(
   plate: PressurePlateDef,
 ): boolean {
   const radius = plate.radius ?? DEFAULT_PLATE_RADIUS;
+
+  // Strict companion lock: only the named party member satisfies the plate.
+  // Fae, other companions, and pushables never count; no fallback is allowed.
+  if (plate.requiredCompanion !== undefined) {
+    if (state.area !== area.id) return false;
+    const required = plate.requiredCompanion;
+    const holderId = state.puzzleArea?.heldPlates?.[plate.id];
+    if (plate.companionHold === true) {
+      if (holderId !== required) return false;
+    } else if (holderId !== undefined && holderId !== required) {
+      return false;
+    }
+    const member = state.party.find((item) => item.id === required);
+    return member !== undefined && distance(member, plate) <= radius + 8;
+  }
+
   if (state.area === area.id && distance(state.player, plate) <= radius) return true;
   if (state.area === area.id) {
     const holderId = state.puzzleArea?.heldPlates?.[plate.id];
@@ -158,6 +174,15 @@ export function availableHoldCompanion(
   plate: PressurePlateDef,
 ): PartyMember | undefined {
   const heldIds = new Set(Object.values(state.puzzleArea?.heldPlates ?? {}));
+
+  // Strict companion lock: require exactly this party member; never fall back
+  // to any other companion. `requiredCompanion` takes precedence over
+  // `preferredCompanion`, which remains a soft preference when unset.
+  if (plate.requiredCompanion !== undefined) {
+    if (heldIds.has(plate.requiredCompanion)) return undefined;
+    return state.party.find((member) => member.id === plate.requiredCompanion);
+  }
+
   if (plate.preferredCompanion !== undefined && !heldIds.has(plate.preferredCompanion)) {
     const preferred = state.party.find((member) => member.id === plate.preferredCompanion);
     if (preferred !== undefined) return preferred;
@@ -375,9 +400,11 @@ export function evaluatePuzzleGoals(world: World, area: Area, state: State): Sta
       const totalReqs =
         reqPlates.length + reqReceivers.length + reqBells.length +
         reqLevers.length + reqStepping.length + reqPuzzles.length;
-      if (totalReqs === 0) continue;
-      if (totalReqs === reqPuzzles.length &&
+      const hasPartyReq = goal.minPartySize !== undefined && goal.minPartySize > 0;
+      if (totalReqs === 0 && !hasPartyReq) continue;
+      if (totalReqs > 0 && totalReqs === reqPuzzles.length &&
           !reqPuzzles.some((id) => next.puzzles?.[id] === true)) continue;
+      if (goal.minPartySize !== undefined && next.party.length < goal.minPartySize) continue;
 
       const platesOk = reqPlates.every((id) => {
         const plate = area.puzzles?.plates?.find((item) => item.id === id);

@@ -882,7 +882,7 @@ function summarizeRuns(runs: { won: boolean; turns: number }[]): {
   };
 }
 
-/** Runs real `step()` battle simulations across all 29 critters, 8 formations, and Levels 1-10. */
+/** Runs real `step()` battle simulations across all 29 critters, 8 formations, and Levels 1-15. */
 export function auditBattleEnvelopes(world: World): BattleBalanceReport {
   const errors: string[] = [];
   const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -1001,10 +1001,10 @@ export function auditBattleEnvelopes(world: World): BattleBalanceReport {
     });
   }
 
-  // Levels 1 to 10 smooth scaling audit (both Standard and Gentle Timing).
+  // Levels 1 to 15 smooth scaling audit (both Standard and Gentle Timing).
   const levelScaling: LevelScalingPoint[] = [];
   let prevPower = 0;
-  for (let level = 1; level <= 10; level += 1) {
+  for (let level = 1; level <= 15; level += 1) {
     const stats = statsForCommand(world.levels, "soothe", level);
     if (stats.power <= prevPower) {
       errors.push(`level ${level}: soothe power ${stats.power} did not rise past ${prevPower}`);
@@ -1789,7 +1789,7 @@ function printReport(report: ElevationAuditSummary): void {
   }
   console.log(
     `Balance: ${balance.encounters.length} critters/bosses + ${balance.formations.length} ` +
-      `formations + Levels 1..10 (Standard & Gentle Timing) + ` +
+      `formations + Levels 1..15 (Standard & Gentle Timing) + ` +
       `${balance.gentleReliefChecks.length} novice relief probes verified`,
   );
   console.log(

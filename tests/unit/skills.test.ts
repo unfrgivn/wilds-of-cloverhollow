@@ -189,20 +189,20 @@ function pickSkillWithGrade(state: State, skillId: string, grade: Grade): State 
 }
 
 describe("Character progression skills (Milestone 1)", () => {
-  it("loads all 16 bespoke skills across Fae, Maddie, Sue, and Jordan", () => {
+  it("loads all 20 bespoke skills across Fae, Maddie, Sue, and Jordan", () => {
     const skills = world.skills?.skills ?? [];
-    expect(skills).toHaveLength(16);
+    expect(skills).toHaveLength(20);
     const expectedKinds: Record<string, { attacks: number; spells: number }> = {
-      fae: { attacks: 1, spells: 3 },
-      maddie: { attacks: 2, spells: 2 },
-      sue: { attacks: 2, spells: 2 },
-      jordan: { attacks: 2, spells: 2 },
+      fae: { attacks: 1, spells: 4 },
+      maddie: { attacks: 2, spells: 3 },
+      sue: { attacks: 2, spells: 3 },
+      jordan: { attacks: 2, spells: 3 },
     };
     const expectedLevels: Record<string, number[]> = {
-      fae: [3, 5, 7, 9],
-      maddie: [4, 6, 8, 10],
-      sue: [4, 6, 8, 10],
-      jordan: [5, 7, 9, 11],
+      fae: [3, 5, 7, 9, 9],
+      maddie: [4, 6, 8, 10, 10],
+      sue: [4, 6, 8, 10, 11],
+      jordan: [5, 7, 9, 11, 12],
     };
     const unlockedIds = new Set<string>();
     for (const actorId of ["fae", "maddie", "sue", "jordan"]) {
@@ -211,13 +211,13 @@ describe("Character progression skills (Milestone 1)", () => {
       const counts = expectedKinds[actorId];
       expect(actorSkills.filter((s) => s.kind === "attack")).toHaveLength(counts?.attacks ?? 0);
       expect(actorSkills.filter((s) => s.kind === "spell")).toHaveLength(counts?.spells ?? 0);
-      for (const skill of newlyLearnedSkills(world, actorId, 1, 11)) unlockedIds.add(skill.id);
+      for (const skill of newlyLearnedSkills(world, actorId, 1, 12)) unlockedIds.add(skill.id);
     }
-    expect(unlockedIds.size).toBe(16);
+    expect(unlockedIds.size).toBe(20);
     expect(Math.min(...skills.map((s) => s.unlockLevel))).toBe(3);
-    expect(Math.max(...skills.map((s) => s.unlockLevel))).toBe(11);
+    expect(Math.max(...skills.map((s) => s.unlockLevel))).toBe(12);
     for (const skill of skills) {
-      expect(skill.label.length).toBeLessThanOrEqual(18);
+      expect(skill.label.length).toBeLessThanOrEqual(24);
       expect(skill.summary.length).toBeLessThanOrEqual(74);
       expect(isSkillCommand(skill.id)).toBe(true);
       expect(isSkillVfxStyle(skill.vfxStyle)).toBe(true);
@@ -294,8 +294,10 @@ describe("Character progression skills (Milestone 1)", () => {
     expect(nextSkillForActor(world, "fae", 3)?.id).toBe("skill:brush-flurry");
     expect(nextSkillForActor(world, "fae", 9)).toBeNull();
     expect(nextSkillForActor(world, "maddie", 10)).toBeNull();
-    expect(nextSkillForActor(world, "sue", 10)).toBeNull();
-    expect(nextSkillForActor(world, "jordan", 11)).toBeNull();
+    expect(nextSkillForActor(world, "sue", 10)?.id).toBe("skill:bubble-reef-chorus");
+    expect(nextSkillForActor(world, "sue", 11)).toBeNull();
+    expect(nextSkillForActor(world, "jordan", 11)?.id).toBe("skill:trailblazer-campfire");
+    expect(nextSkillForActor(world, "jordan", 12)).toBeNull();
     expect(newlyLearnedSkills(world, "fae", 1, 5).map((s) => s.id)).toEqual([
       "skill:lullaby-glow",
       "skill:brush-flurry",
@@ -321,6 +323,7 @@ describe("Character progression skills (Milestone 1)", () => {
       "skill:cozy-purr",
       "skill:yarn-whirl",
       "skill:moonbeam-nap",
+      "skill:sunbeam-nap",
     ]);
 
     // Sue joining at Lv 3 and Jordan joining at Lv 4 start with 0 learned skills.

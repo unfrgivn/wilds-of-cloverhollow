@@ -9,6 +9,7 @@ import {
   orderPartyIds,
   parseSave,
   pointInPolygon,
+  rollAttackGrade,
   serializeSave,
   step,
   type ActionFrame,
@@ -291,19 +292,26 @@ describe("party battle commands", () => {
     expect(commands.every((command) => !command.disabled)).toBe(true);
   });
 
-  it("runs the whistle through aim with its own numbers and its own rest", () => {
+  it("runs the whistle through RNG resolution with its own numbers and its own rest", () => {
     let state = intoBattle(twoWorld, twoParty(plaza));
     const critter = twoWorld.critters[state.battle?.critterId ?? ""];
     const startBattle = state.battle;
     if (critter === undefined || startBattle === null) throw new Error("no critter");
     state = { ...state, battle: { ...startBattle, actorIndex: 2, selected: 0 } };
     const calmBefore = startBattle.calm;
-    state = advance(twoWorld, state, press({ confirm: true }), 1);
-    expect(state.battle?.phase).toBe("check");
-    expect(state.battle?.command).toBe("whistle");
-    state = advance(twoWorld, state, blankInput(), 39 - 1);
-    state = advance(twoWorld, state, press({ confirm: true }), 1);
+    let greatSeed = -1;
+    for (let seed = 1; seed < 5000; seed += 1) {
+      const [grade] = rollAttackGrade(twoWorld, { ...state, rng: seed }, state.battle!, false);
+      if (grade === "great") {
+        greatSeed = seed;
+        break;
+      }
+    }
+    expect(greatSeed).toBeGreaterThan(0);
+    state = advance(twoWorld, { ...state, rng: greatSeed }, press({ confirm: true }), 1);
     expect(state.battle?.phase).toBe("result");
+    expect(state.battle?.command).toBe("whistle");
+    expect(state.battle?.check).toBeNull();
     expect(state.battle?.lastGrade).toBe("great");
     expect(state.battle?.calm).toBe(
       Math.min(critter.calmMax, calmBefore + whistle.calm + 1),

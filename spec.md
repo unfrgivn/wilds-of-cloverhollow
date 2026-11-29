@@ -4538,17 +4538,17 @@ trunks keep its two exits.
   next press advances):
 
   ```
-  intro -> command --Soothe / a friend's command--> check (on the critter) -> result
-                   --Snack--------> result
-                   --Run----------> run -> ends at entry, facing away
+  intro -> command --Soothe / friend / skill / combo / Together! (RNG roll)--> result
+                   --Snack / Recover / support skill--------------------------> result
+                   --Run------------------------------------------------------> run -> ends at entry, facing away
   intro -> burst (turn 0: a recurring critter that caught Fae bursts first)
   soothed (at once: a recurring old friend) -> reward
   result -> soothed -> reward -> ends: critter calm, its coins paid, the
             (when calm reached calmMax)     species' sticker added if new
-         -> burst -> check (on Fae) -> burstResult -> command
-            (or rest when energy reaches 0)
+         -> burst --(RNG defense roll)--> burstResult -> command
+            (or rest when all party members reach 0 HP)
          -> command (a wind-up puffing on: no burst)
-         -> fizzle -> command (a wind-up's last turn, every bubble popped)
+         -> fizzle -> command (a wind-up's last turn, every bubble popped, or Tangled >= 2)
   rest -> pitch-black battle defeat cutscene (fade -> dizzy spin -> kneel -> fall ->
           settled Zzz) + post-defeat options (`Resume from last save` / `Main menu`);
           no-save fallback respawns at `safeSpot` via `respawnAtSafeSpot`; core
@@ -4710,15 +4710,59 @@ trunks keep its two exits.
   calm, answers a `hungry` feeling or pops a `hungry` wind-up bubble for the
   feeling bonus, ticks resting friends, and shows `treat.favouriteLine` or
   `treat.useLine`.
-- Checks (Milestone 40): every Fae-side command (side `critter`) and every
-  burst (side `fae`) plays a check, `battle.check` (the phase is `check`): a
-  copy of its spec plus its own progress. It stays as it ended, with its
-  grade, through its own result message, and goes (with `lastGrade`) when any
-  other message or a new turn starts; before Milestone 50 it lingered over
-  the next turn's menu. A check is
-  created at tick 0; each later tick adds one to its `tick`, then applies that
-  tick's input. A confirm edge is a confirm not held on the previous tick; a
-  touch `choose` is never one. Every check ends in a grade:
+- **Simplified RNG Battle Resolution (`src/core/battle-rng.ts`, `content/battle.json` `rng`, `src/content/battle-rng-parser.ts`)**:
+  player offensive actions (`Soothe`, `Play`, `Cast`, `Juggle`, offensive learned
+  skills, Dual-Friend Synergy Combos, and `Together!`) and critter burst
+  defenses resolve immediately via the deterministic seeded PRNG into `"great"`,
+  `"good"`, or `"miss"` without interactive timing-check mini-games (`command ->
+  result` and `burst -> burstResult`, leaving `battle.check` `null` and storing
+  the rolled grade in `battle.lastGrade`). Normal critter bursts consume two
+  PRNG draws (the `bigChance` roll followed by `rollBurstDefenseGrade`); wind-up
+  bursts consume one PRNG draw (defense grade only, since big vs small is set by
+  whether any wind-up bubble was popped). Every attack consumes one PRNG draw
+  (`rollAttackGrade`).
+  - **Base odds (`content/battle.json` `rng`, validated by `parseBattleRng`)**:
+    - Player attacks (`rng.attack`): **20% Great** (`0.20`), **75% Good**
+      (`0.75`), **5% Miss** (`0.05`).
+    - Critter bursts (`rng.burst`): level-scaled higher enemy miss rate
+      (`baseMiss = 0.30` at Lv 1, `-0.015` per critter level, floor
+      `minMiss = 0.12` -> Fae defense `"great"`, 0 damage) and lower enemy great
+      rate (`baseGreat = 0.05` at Lv 1, `+0.01` per critter level, cap
+      `maxGreat = 0.14` -> Fae defense `"miss"`, full damage), with the
+      remainder resolving as a regular hit (`"good"`).
+  - **Luck & odds modifiers (`attackGradeOdds` and `burstDefenseOdds`)**:
+    - **Gentle Timing** (`rng.gentleBonus`: `+0.10` Great/dodge, `-0.03`
+      Miss/big-hit; halved to `+0.05` / `-0.015` when combined with Encore
+      `brisk-breeze`) boosts battle RNG luck odds instead of widening battle
+      timing windows.
+    - **Steady Star** and **Lucky Clover** badges (`badgeModifiers`):
+      `+greatWindowBonus * 0.4` Great/dodge, `-goodWindowBonus * 0.1`
+      Miss/big-hit.
+    - **Harmony** keepsake blessings (`harmonyTimingBonus`): `+0.04`
+      Great/dodge and `-0.01` Miss/big-hit per point.
+    - **Distracted** status (`rng.distractedBonus`: `+0.08` Great/dodge,
+      `-0.03` Miss/big-hit on both attacks and burst defenses) and **Tangled**
+      status (`rng.tangledBonus`: `+0.10` enemy miss / dodge and `-0.05` enemy
+      great / big-hit on burst defenses, alongside preventing big bursts at 1
+      turn and fizzling bursts at `>= 2` turns).
+    - **Encore Brisk Breeze** (`rng.encoreBriskPenalty`: `-0.05` Great/dodge,
+      `+0.03` Miss/big-hit when Gentle Timing is off).
+    - Clamps: attack Great in `[0.02, 0.85]`, burst dodge (`great`) in
+      `[0.05, 0.85]`, and Miss in `[0, min(0.5, 1 - great)]`, with Good taking
+      the remainder `max(0, 1 - great - miss)`.
+  - **Paper-Mario die-cut grade popups (`src/ui/battle-popups.ts` `classifyBattlePopup`)**:
+    entering `phase: "result"` spawns `GREAT! ★` (`kind: "big"`, over the
+    critter, when `lastGrade === "great"` and `deltaCalm > 0`) or `MISS!`
+    (`kind: "normal"`, over the critter, when `lastGrade === "miss"`); entering
+    `phase: "burstResult"` spawns `DODGED! ★` (`kind: "assist"`, over Fae, when
+    `lastGrade === "great"`) or `BIG HIT!` (`kind: "pop"`, over Fae, when
+    `lastGrade === "miss"`).
+- Legacy interactive check primitives (`src/core/checks.ts`, Milestone 40): the
+  pure check specs and `stepCheck` state machines (`ring`, `charge`, `chain`,
+  `catch`, `trace`, `lean`, `echo`, `peekaboo`, `which-one`, `whack`,
+  `spin-snag`) remain in `src/core/checks.ts` for content schema validation,
+  bestiary flavor metadata, and direct check unit tests, though live battle
+  commands and bursts no longer enter `phase: "check"`:
   - `ring` (`ticks`, `targetTick`, `greatWindow`, `goodWindow`): the first
     confirm edge is graded by its distance in ticks from the target (great
     window, then good); no press by `ticks` is a miss.
@@ -4781,17 +4825,14 @@ trunks keep its two exits.
     down, left) or taps on the four chime stickers against the sequence until
     all notes are entered or `inputTicks` elapse. All hits grade `great`, at
     least half `good`, fewer `miss`.
-  - **Gentle Timing accessibility** (`gentleCheckSpec` in `src/core/checks.ts`,
+  - **Gentle Timing accessibility** (`attackGradeOdds`/`burstDefenseOdds` in
+    `src/core/battle-rng.ts`, `gentleCheckSpec` in `src/core/checks.ts`,
     `StepOptions.gentleTiming` in `src/core/sim.ts`): an optional preference
     (default `false`, stored outside the save slot under `cloverhollow-settings`
-    in `@capacitor/preferences`) that softens every check when enabled: wider
-    `ring` and `charge` great/good windows (clamped inside the check), wider
-    non-overlapping `chain` hit windows, slower `catch` travel (+20%) and wider
-    gaps (+4 ticks between toys), gentler `lean` gusts (`forces - 1`, `steer + 1`,
-    `spring + 1`), larger `trace` reach (+35%), brush speed (+20%), and dry
-    time (+40%), gentler `peekaboo` (`warningTicks + 6` cap 28, `graceTicks + 5`
-    cap 10, `goal * 0.78`), and slower `echo` (`demoTicks + 4`,
-    `inputTicks + 36`), plus all six minigames threaded through `stepArcade` /
+    in `@capacitor/preferences`) that shifts battle RNG odds in Fae's favor
+    (`+0.10` Great/dodge, `-0.03` Miss/big-hit; halved under Encore
+    `brisk-breeze`) and softens legacy check helpers plus all six minigames
+    threaded through `stepArcade` /
     `arcadeView` (`src/core/arcade.ts`, Milestone 112): Claw Machine (+35% grab
     reach on both `stepClaw` and `clawView`, 0.75x aiming gantry speed, and
     unpinned plush priority inside reach), Skee-Ball (0.72x aim sweep and power
@@ -5490,7 +5531,13 @@ trunks keep its two exits.
   `prefers-reduced-motion: reduce` and `data-reduced-motion="on"`), clearing
   immediately on battle end/reset: calm gains spawn over the critter (`+N`
   mint-cream `#dff2cf`, `+N ★` butter-yellow `#ffe896` for `>= 28`, `+N ♥`
-  coral-pink `#ffd7e2` for `>= 45` or favourite-treat text), popped wind-up
+  coral-pink `#ffd7e2` for `>= 45` or favourite-treat text), RNG grade badges
+  spawn on phase transitions (`GREAT! ★` `kind: "big"` over critter on `result`
+  when `lastGrade === "great"` and `deltaCalm > 0`, `MISS!` `kind: "normal"`
+  over critter on `result` when `lastGrade === "miss"`, `DODGED! ★`
+  `kind: "assist"` over Fae on `burstResult` when `lastGrade === "great"`, and
+  `BIG HIT!` `kind: "pop"` over Fae on `burstResult` when `lastGrade === "miss"`),
+  popped wind-up
   bubbles spawn sky-blue `"POP!"` (`#d6eefc`), energy restores spawn peach-mint
   `+N ⚡` (`#e6f5d5`) over Fae (and when per-member `Recover` fires at full
   energy, transitioning `recovered: false -> true` with `next.energy <=

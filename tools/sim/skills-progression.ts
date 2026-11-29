@@ -14,11 +14,10 @@ import {
   maxMagic,
   maxMemberVitals,
   newlyLearnedSkills,
+  rollAttackGrade,
   stableHash,
   step,
-  whichOneTargetSlot,
-  type ActionFrame,
-  type CheckState,
+  type Grade,
   type State,
   type World,
 } from "../../src/core";
@@ -106,69 +105,16 @@ function confirmAllyTarget(worldRef: World, initial: State, targetId: string): S
   return stepConfirmEdge(worldRef, state);
 }
 
-function solveCheckFrame(check: CheckState, prev: ActionFrame): ActionFrame {
-  if (check.kind === "ring") {
-    return { ...blankInput(), confirm: check.tick + 1 === check.spec.targetTick && !prev.confirm };
+function findAttackSeed(worldRef: World, state: State, target: Grade): number {
+  const battle = state.battle;
+  if (battle === null) {
+    throw new Error("skills-progression: expected active battle when searching RNG seed");
   }
-  if (check.kind === "charge") {
-    if (check.held === 0 && prev.confirm) return blankInput();
-    return { ...blankInput(), confirm: check.held < check.spec.targetTick };
+  for (let seed = 1; seed < 5000; seed += 1) {
+    const [grade] = rollAttackGrade(worldRef, { ...state, rng: seed }, battle, false);
+    if (grade === target) return seed;
   }
-  if (check.kind === "chain") {
-    const onBeat = check.spec.arrivals.includes(check.tick + 1);
-    return { ...blankInput(), confirm: onBeat && !prev.confirm };
-  }
-  if (check.kind === "catch") {
-    const nextIdx = check.spec.arrivals.findIndex((arrival) => arrival > check.tick);
-    if (nextIdx >= 0 && check.spec.arrivals[nextIdx] === check.tick + 1) {
-      const lane = check.lanes[nextIdx] ?? 1;
-      const y = lane === 0 ? -1 : lane === 2 ? 1 : 0;
-      return { ...blankInput(), move: { x: 0, y } };
-    }
-    return blankInput();
-  }
-  if (check.kind === "lean") {
-    const x = check.balance <= -5 ? 1 : check.balance >= 5 ? -1 : 0;
-    return { ...blankInput(), move: { x, y: 0 } };
-  }
-  if (check.kind === "which-one") {
-    const shuffleEnd = check.spec.showTicks + check.spec.shuffles * check.spec.swapTicks;
-    if (check.tick < shuffleEnd) return blankInput();
-    const target = whichOneTargetSlot(check.hidingCup, check.swaps);
-    if (check.cursor !== target) {
-      return prev.move.x === 0 ? { ...blankInput(), move: { x: 1, y: 0 } } : blankInput();
-    }
-    return prev.confirm ? blankInput() : { ...blankInput(), confirm: true };
-  }
-  if (check.kind === "whack") {
-    const stride = check.spec.stayTicks + check.spec.gapTicks;
-    const idx = Math.floor(check.tick / stride);
-    const inSlot = check.tick % stride;
-    if (idx < check.spec.pops && inSlot === 1 && check.results[idx] === "pending") {
-      const slot = check.slots[idx];
-      if (slot === "middle") return { ...blankInput(), confirm: true };
-      if (slot === "up") return { ...blankInput(), move: { x: 0, y: -1 } };
-      if (slot === "right") return { ...blankInput(), move: { x: 1, y: 0 } };
-      if (slot === "down") return { ...blankInput(), move: { x: 0, y: 1 } };
-      if (slot === "left") return { ...blankInput(), move: { x: -1, y: 0 } };
-    }
-    return blankInput();
-  }
-  if (check.kind === "spin-snag") {
-    if (check.turns < check.spec.spinsNeeded) {
-      const sector = check.lastSector < 0 ? 0 : (check.lastSector + 1) % 4;
-      const dirs = [
-        { x: 0, y: -1 },
-        { x: 1, y: 0 },
-        { x: 0, y: 1 },
-        { x: -1, y: 0 },
-      ];
-      return { ...blankInput(), move: dirs[sector] ?? { x: 0, y: -1 } };
-    }
-    const onTarget = check.snagTick + 1 === check.spec.targetTick;
-    return { ...blankInput(), confirm: onTarget && !prev.confirm };
-  }
-  return blankInput();
+  throw new Error(`skills-progression: no attack seed for ${target}`);
 }
 
 function stepConfirmEdge(worldRef: World, state: State): State {
@@ -197,11 +143,6 @@ function advanceToCommand(worldRef: World, initial: State): State {
   for (let guard = 0; guard < 1200 && state.battle !== null; guard += 1) {
     const battle = state.battle;
     if (battle.phase === "command" && battle.revealed >= battle.message.length) return state;
-    if (battle.phase === "check" && battle.check !== null) {
-      const frame = solveCheckFrame(battle.check, state.previousInput);
-      state = step(worldRef, state, frame, { textSpeed: "instant" }).state;
-      continue;
-    }
     state = stepConfirmEdge(worldRef, state);
   }
   throw new Error("timed out waiting for battle command phase");
@@ -226,7 +167,12 @@ function openSkillTray(worldRef: World, initial: State): State {
   return opened;
 }
 
-function chooseSkillInTray(worldRef: World, initial: State, skillId: string): State {
+function chooseSkillInTray(
+  worldRef: World,
+  initial: State,
+  skillId: string,
+  targetGrade?: Grade,
+): State {
   let state = initial;
   const view = battleView(worldRef, state);
   const items = view?.skillTray?.items ?? [];
@@ -239,19 +185,11 @@ function chooseSkillInTray(worldRef: World, initial: State, skillId: string): St
     state = stepMoveY(worldRef, state, 1);
   }
   assert(state.battle?.skillSelected === targetIdx, `could not highlight skill "${skillId}"`);
-  return stepConfirmEdge(worldRef, state);
-}
-
-function playCheckToEnd(worldRef: World, initial: State, miss = false): State {
-  let state = initial;
-  for (let guard = 0; guard < 600 && state.battle?.phase === "check"; guard += 1) {
-    const check = state.battle.check;
-    if (check === null) break;
-    const frame = miss ? blankInput() : solveCheckFrame(check, state.previousInput);
-    state = step(worldRef, state, frame, { textSpeed: "instant" }).state;
+  if (targetGrade !== undefined) {
+    const seed = findAttackSeed(worldRef, state, targetGrade);
+    state = { ...state, rng: seed };
   }
-  assert(state.battle?.phase !== "check", "check did not finish within tick budget");
-  return state;
+  return stepConfirmEdge(worldRef, state);
 }
 
 function finishBattleToOverworld(worldRef: World, initial: State): State {
@@ -355,16 +293,15 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
   const startPupCalms = state.calms.pup ?? 0;
   const startCrabCalms = state.calms.crab ?? 0;
 
-  // Turn 1 (Fae): Lullaby Glow (2 MP, ring check GREAT -> sleepy + calm, 9 -> 7 MP).
+  // Turn 1 (Fae): Lullaby Glow (2 MP, RNG GREAT -> sleepy + calm, 9 -> 7 MP).
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "fae", "Turn 1 should be Fae");
   assert(battleCommands(worldRef, state).map((c) => c.id).includes("skills"), "missing Skills");
   state = openSkillTray(worldRef, state);
-  state = chooseSkillInTray(worldRef, state, "skill:lullaby-glow");
+  state = chooseSkillInTray(worldRef, state, "skill:lullaby-glow", "great");
   const mpAfterT1 = currentMagic(worldRef, state);
   assert(mpAfterT1 === 7, `Turn 1 MP expected 7, got ${mpAfterT1}`);
-  assert(state.battle?.check?.kind === "ring", "Lullaby Glow should start ring check");
-  state = playCheckToEnd(worldRef, state);
+  assert(state.battle?.phase === "result", "Lullaby Glow should resolve directly to result");
   assert(state.battle?.lastGrade === "great", "Turn 1 Lullaby Glow expected GREAT");
   assert(hasBattleStatus(state.battle?.statuses, "sleepy"), "Turn 1 expected sleepy status");
   const pupAfterT1 = state.battle?.foes?.[0]?.calm ?? 0;
@@ -387,16 +324,14 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
   const pupAfterT2 = state.battle?.foes?.[0]?.calm ?? 0;
   assert(pupAfterT2 > pupAfterT1 && pupAfterT2 < 100, `unexpected Turn 2 pup calm ${pupAfterT2}`);
 
-  // Turn 3 (Jordan): Acorn Lob (0 MP, charge GREAT -> rest 1, soothes pup & clears statuses).
+  // Turn 3 (Jordan): Acorn Lob (0 MP, RNG GREAT -> rest 1, soothes pup & clears statuses).
   const jordanMaxMp = maxMemberVitals(worldRef, state, "jordan").magicMax;
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "jordan", "Turn 3 should be Jordan");
   state = openSkillTray(worldRef, state);
-  state = chooseSkillInTray(worldRef, state, "skill:acorn-lob");
+  state = chooseSkillInTray(worldRef, state, "skill:acorn-lob", "great");
   assert(memberBattleMp(worldRef, state, "jordan") === jordanMaxMp, "Acorn Lob should spend 0 MP");
   assert(state.battle?.rest["skill:acorn-lob"] === 1, "Acorn Lob should set rest 1");
-  assert(state.battle?.check?.kind === "charge", "Acorn Lob should start charge check");
-  state = playCheckToEnd(worldRef, state);
   assert(state.battle?.lastGrade === "great", "Turn 3 Acorn Lob expected GREAT");
   assert(state.battle?.foes?.[0]?.soothed === true, "Turn 3 should soothe pup");
   assert(
@@ -404,20 +339,18 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
     "Soothed pup should drop critter statuses",
   );
 
-  // Turn 4 (Maddie): Double Pounce (0 MP, star chain GREAT -> distracted on crab + rest 1).
+  // Turn 4 (Maddie): Double Pounce (0 MP, RNG GREAT -> distracted on crab + rest 1).
   const maddieMaxMp = maxMemberVitals(worldRef, state, "maddie").magicMax;
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "maddie", "Turn 4 should be Maddie");
   state = openSkillTray(worldRef, state);
-  state = chooseSkillInTray(worldRef, state, "skill:double-pounce");
+  state = chooseSkillInTray(worldRef, state, "skill:double-pounce", "great");
   assert(
     memberBattleMp(worldRef, state, "maddie") === maddieMaxMp,
     "Double Pounce should spend 0 MP",
   );
   assert(state.battle?.rest["skill:double-pounce"] === 1, "Double Pounce should set rest 1");
   assert(state.battle?.rest["skill:acorn-lob"] === undefined, "Acorn Lob rest should tick off");
-  assert(state.battle?.check?.kind === "chain", "Double Pounce should start chain check");
-  state = playCheckToEnd(worldRef, state);
   assert(state.battle?.lastGrade === "great", "Turn 4 Double Pounce expected GREAT");
   assert(
     hasBattleStatus(state.battle?.statuses, "distracted") &&
@@ -427,14 +360,12 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
   const crabAfterT4 = state.battle?.foes?.[1]?.calm ?? 0;
   assert(crabAfterT4 > 0 && crabAfterT4 < 100, `unexpected Turn 4 crab calm ${crabAfterT4}`);
 
-  // Turn 5 (Fae): Starlight Chorus (4 MP, 7 -> 3 MP) -> MISS -> 0 calm + half-MP refund (+2 -> 5).
+  // Turn 5 (Fae): Starlight Chorus (4 MP) -> RNG MISS -> 0 calm + half-MP refund (+2 -> 5).
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "fae", "Turn 5 should be Fae");
   state = openSkillTray(worldRef, state);
-  state = chooseSkillInTray(worldRef, state, "skill:starlight-chorus");
-  assert(currentMagic(worldRef, state) === 3, "Starlight Chorus should deduct 4 MP (7 -> 3)");
+  state = chooseSkillInTray(worldRef, state, "skill:starlight-chorus", "miss");
   assert(state.battle?.rest["skill:double-pounce"] === undefined, "Double Pounce rest ticked off");
-  state = playCheckToEnd(worldRef, state, true);
   assert(state.battle?.lastGrade === "miss", "Turn 5 Starlight Chorus expected MISS");
   assert(state.battle?.foes?.[1]?.calm === crabAfterT4, "missed spell should add 0 calm");
   assert(currentMagic(worldRef, state) === 5, "missed 4-MP spell should refund +2 MP (3 -> 5)");
@@ -476,13 +407,11 @@ function runPrimaryBattle(worldRef: World, lv11State: State): {
     "Snack targeted at Jordan should restore +1 MP (1 -> 2)",
   );
 
-  // Turn 8 (Maddie): Yarn Whirl (0 MP, spin-snag GREAT) finishes crab and wins the battle.
+  // Turn 8 (Maddie): Yarn Whirl (0 MP, RNG GREAT) finishes crab and wins the battle.
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "maddie", "Turn 8 should be Maddie");
   state = openSkillTray(worldRef, state);
-  state = chooseSkillInTray(worldRef, state, "skill:yarn-whirl");
-  assert(state.battle?.check?.kind === "spin-snag", "Yarn Whirl should start spin-snag check");
-  state = playCheckToEnd(worldRef, state);
+  state = chooseSkillInTray(worldRef, state, "skill:yarn-whirl", "great");
   assert(state.battle?.lastGrade === "great", "Turn 8 Yarn Whirl expected GREAT");
   assert(state.battle?.foes?.[1]?.soothed === true, "Yarn Whirl should soothe crab");
 
@@ -501,9 +430,8 @@ function runMultiFoeAoeSweep(worldRef: World, lv11State: State): State {
   let state = advanceToCommand(worldRef, lv11State);
   assert(maxMagic(worldRef, state) === 9, "Lv 11 max MP should be 9");
   state = openSkillTray(worldRef, state);
-  state = chooseSkillInTray(worldRef, state, "skill:brush-flurry");
+  state = chooseSkillInTray(worldRef, state, "skill:brush-flurry", "great");
   assert(state.battle?.rest["skill:brush-flurry"] === 1, "Brush Flurry should set rest 1");
-  state = playCheckToEnd(worldRef, state);
   assert(state.battle?.lastGrade === "great", "Brush Flurry expected GREAT");
   const pupAfterBrush = state.battle?.foes?.[0]?.calm ?? 0;
   const crabAfterBrush = state.battle?.foes?.[1]?.calm ?? 0;
@@ -513,12 +441,11 @@ function runMultiFoeAoeSweep(worldRef: World, lv11State: State): State {
   state = advanceToCommand(worldRef, state);
   assert(battleView(worldRef, state)?.activeActor.id === "sue", "Turn 2 should be Sue");
   state = openSkillTray(worldRef, state);
-  state = chooseSkillInTray(worldRef, state, "skill:tide-wave");
+  state = chooseSkillInTray(worldRef, state, "skill:tide-wave", "great");
   assert(
     memberBattleMp(worldRef, state, "sue") === sueAoeMaxMp - 3,
     `Tide Wave should spend 3 of Sue's MP (${sueAoeMaxMp} -> ${sueAoeMaxMp - 3})`,
   );
-  state = playCheckToEnd(worldRef, state);
   assert(state.battle?.lastGrade === "great", "Tide Wave expected GREAT");
   assert(
     state.battle?.foes?.every((foe) => foe.calm > 0) === true,
@@ -528,8 +455,7 @@ function runMultiFoeAoeSweep(worldRef: World, lv11State: State): State {
   if (state.battle?.foes?.some((foe) => !foe.soothed)) {
     state = advanceToCommand(worldRef, state);
     state = openSkillTray(worldRef, state);
-    state = chooseSkillInTray(worldRef, state, "skill:comet-toss");
-    state = playCheckToEnd(worldRef, state);
+    state = chooseSkillInTray(worldRef, state, "skill:comet-toss", "great");
   }
   return finishBattleToOverworld(worldRef, state);
 }

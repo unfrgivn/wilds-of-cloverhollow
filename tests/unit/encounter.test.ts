@@ -215,8 +215,9 @@ describe("first touch", () => {
     expect(drawn).toHaveLength(3);
     expect(state.battle).toMatchObject({ phase: "burst", message: pup.lines.burst, turn: 0 });
     state = confirm(state);
-    expect(state.battle?.check?.side).toBe("fae");
-    state = until(state, blankInput(), (next) => next.battle?.phase === "burstResult");
+    expect(state.battle?.phase).toBe("burstResult");
+    expect(state.battle?.check).toBeNull();
+    expect(["great", "good", "miss"]).toContain(state.battle?.lastGrade);
     // Turn 1 shows the first feeling drawn: nothing moved up, nothing more drawn.
     state = confirm(state);
     expect(state.battle).toMatchObject({ phase: "command", turn: 1, feelings: drawn });

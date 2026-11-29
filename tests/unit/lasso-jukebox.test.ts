@@ -6,6 +6,7 @@ import {
   createState,
   jukeboxTracks,
   nextRandom,
+  rollBurstDefenseGrade,
   setInkVariables,
   soundCues,
   step,
@@ -200,31 +201,38 @@ describe("Coach Ash's rainbow lasso in battle", () => {
   it("prevents the next burst from upgrading to big without altering PRNG draws", () => {
     const critter = world.critters["fountain-frog"];
     if (critter === undefined) throw new Error("fountain-frog missing");
-    // Find a seed whose nextRandom roll strictly triggers a big burst (< bigChance).
-    let bigSeed = 1;
-    for (let candidate = 1; candidate < 500; candidate += 1) {
-      const probe = commandBattle("plaza-party", "fountain-frog", {}, { has_lasso: true });
-      const [roll] = nextRandom({ ...probe, rng: candidate });
-      if (roll < critter.burst.bigChance) {
-        bigSeed = candidate;
+    // Find a seed whose big roll triggers a big burst (< bigChance) and whose defense roll misses,
+    // so big vs small burst damage is directly observable.
+    const probe = commandBattle(
+      "plaza-party", "fountain-frog", { phase: "burst" }, { has_lasso: true },
+    );
+    let bigMissSeed = -1;
+    for (let candidate = 1; candidate < 5000; candidate += 1) {
+      const [roll, afterBig] = nextRandom({ ...probe, rng: candidate });
+      if (roll >= critter.burst.bigChance) continue;
+      const [grade] = rollBurstDefenseGrade(world, afterBig, probe.battle!, critter, false);
+      if (grade === "miss") {
+        bigMissSeed = candidate;
         break;
       }
     }
-    const baseBurst = {
-      ...commandBattle("plaza-party", "fountain-frog", { phase: "burst" }, { has_lasso: true }),
-      rng: bigSeed,
-    };
+    expect(bigMissSeed).toBeGreaterThan(0);
+    const baseBurst: State = { ...probe, rng: bigMissSeed };
     const normalAfter = step(world, baseBurst, { ...blankInput(), confirm: true }).state;
-    expect(normalAfter.battle?.check?.big).toBe(true);
+    expect(normalAfter.battle?.phase).toBe("burstResult");
+    expect(normalAfter.battle?.lastGrade).toBe("miss");
+    expect(normalAfter.battle?.energy).toBe(3);
 
     const steadyBurst: State = {
       ...baseBurst,
       battle: baseBurst.battle === null ? null : { ...baseBurst.battle, lassoSteady: true },
     };
     const steadyAfter = step(world, steadyBurst, { ...blankInput(), confirm: true }).state;
-    expect(steadyAfter.battle?.check?.big).toBe(false);
+    expect(steadyAfter.battle?.phase).toBe("burstResult");
+    expect(steadyAfter.battle?.lastGrade).toBe("miss");
+    expect(steadyAfter.battle?.energy).toBe(4);
     expect(steadyAfter.battle?.lassoSteady).toBeUndefined();
-    // Both paths consumed the same bigChance roll (fountain-frog's chain burst has 0 checkDraws).
+    // Both paths consumed the same bigChance + defense grade draws.
     expect(steadyAfter.rng).toBe(normalAfter.rng);
   });
 

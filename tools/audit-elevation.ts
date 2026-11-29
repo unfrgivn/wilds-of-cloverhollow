@@ -984,7 +984,8 @@ export function auditBattleEnvelopes(world: World): BattleBalanceReport {
     if (std.winRate < 0.8 || gen.winRate < 0.9) {
       errors.push(`formation ${form.id}: win rate std=${std.winRate} gentle=${gen.winRate}`);
     }
-    if (std.avgTurns > 10 || gen.avgTurns > 10) {
+    // 3-foe formations with 20/75/5 RNG (fewer guaranteed Greats) can average up to ~11 turns.
+    if (std.avgTurns > 12 || gen.avgTurns > 12) {
       errors.push(`formation ${form.id}: avg turns std=${std.avgTurns} gentle=${gen.avgTurns}`);
     }
     formations.push({

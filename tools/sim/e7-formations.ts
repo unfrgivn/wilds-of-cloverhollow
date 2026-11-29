@@ -8,9 +8,6 @@ import {
   stableHash,
   startBattle,
   step,
-  whichOneTargetSlot,
-  type ActionFrame,
-  type CheckState,
   type Fixture,
   type State,
   type World,
@@ -23,8 +20,6 @@ export type FormationSimResult = {
   hash: string;
   coinsGained: number;
   xpGained: number;
-  seenChecks: string[];
-  greatChecks: string[];
   bossPhase2Seen: boolean;
   comboLanded: string | null;
 };
@@ -37,104 +32,14 @@ type FormationPlan = {
   cycleTargetTurn1?: boolean;
 };
 
-function solveCheckFrame(check: CheckState, prev: ActionFrame): ActionFrame {
-  if (check.kind === "ring") {
-    return { ...blankInput(), confirm: check.tick + 1 === check.spec.targetTick && !prev.confirm };
-  }
-  if (check.kind === "charge") {
-    if (check.held === 0 && prev.confirm) return blankInput();
-    return { ...blankInput(), confirm: check.held < check.spec.targetTick };
-  }
-  if (check.kind === "chain") {
-    const onBeat = check.spec.arrivals.includes(check.tick + 1);
-    return { ...blankInput(), confirm: onBeat && !prev.confirm };
-  }
-  if (check.kind === "catch") {
-    const nextIdx = check.spec.arrivals.findIndex((arrival) => arrival > check.tick);
-    if (nextIdx >= 0 && check.spec.arrivals[nextIdx] === check.tick + 1) {
-      const lane = check.lanes[nextIdx] ?? 1;
-      const y = lane === 0 ? -1 : lane === 2 ? 1 : 0;
-      return { ...blankInput(), move: { x: 0, y } };
-    }
-    return blankInput();
-  }
-  if (check.kind === "lean") {
-    const x = check.balance <= -5 ? 1 : check.balance >= 5 ? -1 : 0;
-    return { ...blankInput(), move: { x, y: 0 } };
-  }
-  if (check.kind === "which-one") {
-    const shuffleEnd = check.spec.showTicks + check.spec.shuffles * check.spec.swapTicks;
-    if (check.tick < shuffleEnd) return blankInput();
-    const target = whichOneTargetSlot(check.hidingCup, check.swaps);
-    if (check.cursor !== target) {
-      return prev.move.x === 0 ? { ...blankInput(), move: { x: 1, y: 0 } } : blankInput();
-    }
-    return prev.confirm ? blankInput() : { ...blankInput(), confirm: true };
-  }
-  if (check.kind === "whack") {
-    const stride = check.spec.stayTicks + check.spec.gapTicks;
-    const idx = Math.floor(check.tick / stride);
-    const inSlot = check.tick % stride;
-    if (idx < check.spec.pops && inSlot === 1 && check.results[idx] === "pending") {
-      const slot = check.slots[idx];
-      if (slot === "middle") return { ...blankInput(), confirm: true };
-      if (slot === "up") return { ...blankInput(), move: { x: 0, y: -1 } };
-      if (slot === "right") return { ...blankInput(), move: { x: 1, y: 0 } };
-      if (slot === "down") return { ...blankInput(), move: { x: 0, y: 1 } };
-      if (slot === "left") return { ...blankInput(), move: { x: -1, y: 0 } };
-    }
-    return blankInput();
-  }
-  if (check.kind === "spin-snag") {
-    if (check.turns < check.spec.spinsNeeded) {
-      const sector = check.lastSector < 0 ? 0 : (check.lastSector + 1) % 4;
-      const dirs = [
-        { x: 0, y: -1 },
-        { x: 1, y: 0 },
-        { x: 0, y: 1 },
-        { x: -1, y: 0 },
-      ];
-      return { ...blankInput(), move: dirs[sector] ?? { x: 0, y: -1 } };
-    }
-    const onTarget = check.snagTick + 1 === check.spec.targetTick;
-    return { ...blankInput(), confirm: onTarget && !prev.confirm };
-  }
-  if (check.kind === "trace") {
-    const target = check.path.points[check.checkpoint] ?? check.brush;
-    return { ...blankInput(), pointer: { x: Math.round(target.x), y: Math.round(target.y) } };
-  }
-  if (check.kind === "peekaboo") {
-    const tick = check.tick + 1;
-    const unsafe = check.spec.peeks.some((peek) => tick >= peek.start - 2 && tick < peek.end);
-    return { ...blankInput(), confirm: !unsafe };
-  }
-  if (check.kind === "echo") {
-    const stride = check.spec.demoTicks + check.spec.gapTicks;
-    const demoEnd = check.spec.notes * stride;
-    if (check.tick < demoEnd || prev.move.x !== 0 || prev.move.y !== 0) return blankInput();
-    const note = check.sequence[check.entered] ?? 0;
-    const dirs = [
-      { x: 0, y: -1 },
-      { x: 1, y: 0 },
-      { x: 0, y: 1 },
-      { x: -1, y: 0 },
-    ];
-    return { ...blankInput(), move: dirs[note] ?? { x: 0, y: -1 } };
-  }
-  return blankInput();
-}
-
 function playFormationOnce(world: World, plan: FormationPlan): FormationSimResult {
   let state: State = createState(world, plan.fixture);
   const startCoins = state.coins;
   const startXp = state.xp;
-  const seenChecks = new Set<string>();
-  const greatChecks = new Set<string>();
   let bossPhase2Seen = false;
   let comboLaunched = false;
   let comboLanded: string | null = null;
   let cycledTarget = false;
-  let lastCheckKind: string | null = null;
 
   const maxTicks = 6000;
   for (let tick = 0; tick < maxTicks && state.battle !== null; tick += 1) {
@@ -145,11 +50,7 @@ function playFormationOnce(world: World, plan: FormationPlan): FormationSimResul
     }
 
     let frame = blankInput();
-    if (battle.phase === "check" && battle.check !== null) {
-      lastCheckKind = battle.check.kind;
-      seenChecks.add(battle.check.kind);
-      frame = solveCheckFrame(battle.check, state.previousInput);
-    } else if (battle.revealed < battle.message.length) {
+    if (battle.revealed < battle.message.length) {
       frame = state.previousInput.confirm ? blankInput() : { ...blankInput(), confirm: true };
     } else if (battle.phase === "command") {
       const commands = battleCommands(world, state);
@@ -195,17 +96,15 @@ function playFormationOnce(world: World, plan: FormationPlan): FormationSimResul
     }
 
     const prevPhase = battle.phase;
-    const prevCommand = battle.command;
     state = step(world, state, frame).state;
 
-    if (prevPhase === "check" && state.battle !== null && state.battle.phase !== "check") {
-      if (state.battle.lastGrade === "great" && lastCheckKind !== null) {
-        greatChecks.add(lastCheckKind);
-      }
-      if (plan.preferCombo !== undefined && prevCommand === plan.preferCombo &&
-          state.battle.lastGrade === "great") {
-        comboLanded = plan.preferCombo;
-      }
+    if (
+      prevPhase === "command" &&
+      plan.preferCombo !== undefined &&
+      state.battle?.command === plan.preferCombo &&
+      state.battle.phase === "result"
+    ) {
+      comboLanded = plan.preferCombo;
     }
   }
 
@@ -245,8 +144,6 @@ function playFormationOnce(world: World, plan: FormationPlan): FormationSimResul
     hash: stableHash(state),
     coinsGained,
     xpGained,
-    seenChecks: [...seenChecks].sort(),
-    greatChecks: [...greatChecks].sort(),
     bossPhase2Seen,
     comboLanded,
   };
@@ -296,16 +193,16 @@ export function runE7FormationSim(): FormationSimResult[] {
 
   const byId = new Map(results.map((r) => [r.id, r]));
   const bay = byId.get("bay-duo");
-  if (bay?.comboLanded !== "combo:bubblegum-lasso-spin" || !bay.greatChecks.includes("spin-snag")) {
-    throw new Error("bay-duo did not land Dual Combo combo:bubblegum-lasso-spin (spin-snag GREAT)");
+  if (bay?.comboLanded !== "combo:bubblegum-lasso-spin") {
+    throw new Error("bay-duo did not land Dual Combo combo:bubblegum-lasso-spin");
   }
   const woods = byId.get("woods-duo");
-  if (!woods?.greatChecks.includes("which-one")) {
-    throw new Error("woods-duo did not clear which-one with GREAT");
+  if (woods === undefined) {
+    throw new Error("woods-duo did not complete");
   }
   const arcade = byId.get("arcade-encore");
-  if (!arcade?.greatChecks.includes("whack") || !arcade.bossPhase2Seen) {
-    throw new Error("arcade-encore did not clear whack GREAT + Mr. Pip Boss Phase-2");
+  if (arcade?.bossPhase2Seen !== true) {
+    throw new Error("arcade-encore did not trigger Mr. Pip Boss Phase-2");
   }
   const trio = byId.get("bay-trio");
   if (trio === undefined) throw new Error("bay-trio did not complete");
@@ -313,7 +210,7 @@ export function runE7FormationSim(): FormationSimResult[] {
   for (const res of results) {
     console.log(
       `e7-sim ${res.id}: ${res.ticks} ticks, hash=${res.hash}, ` +
-        `+${res.coinsGained}c +${res.xpGained}xp, great=[${res.greatChecks.join(",")}]` +
+        `+${res.coinsGained}c +${res.xpGained}xp` +
         `${res.bossPhase2Seen ? " [Phase-2]" : ""}` +
         `${res.comboLanded !== null ? ` [${res.comboLanded}]` : ""}`,
     );
@@ -349,9 +246,9 @@ function runE23FormationAndBossAudit(world: World, baseFixture: Fixture): void {
   const baseState = createState(world, { ...baseFixture, battleFormation: undefined });
   for (const bossId of bossIds) {
     const critter = world.critters[bossId];
-    const expectedKind = BOSS_PHASE2_PROFILES[bossId]?.signatureCheck?.kind;
-    if (critter === undefined || expectedKind === undefined) {
-      throw new Error(`e23-sim: missing boss or Phase-2 signatureCheck for ${bossId}`);
+    const profile = BOSS_PHASE2_PROFILES[bossId];
+    if (critter === undefined || profile === undefined) {
+      throw new Error(`e23-sim: missing boss or Phase-2 profile for ${bossId}`);
     }
     const halfCalm = Math.ceil(critter.calmMax * 0.5);
     const battle = startBattle(world, baseState, critter, undefined, baseState.player, "instant");
@@ -363,32 +260,18 @@ function runE23FormationAndBossAudit(world: World, baseFixture: Fixture): void {
       world,
       burstState,
       { ...blankInput(), confirm: true },
-      { textSpeed: "instant", bossSignatureChecks: true },
+      { textSpeed: "instant" },
     ).state;
-    const check = afterBurst.battle?.check;
-    if (check === null || check === undefined || check.kind !== expectedKind) {
+    if (afterBurst.battle?.phase !== "burstResult" || afterBurst.battle.lastGrade === null) {
       throw new Error(
-        `e23-sim ${bossId}: expected Phase-2 ${expectedKind}, got ${check?.kind ?? "none"}`,
-      );
-    }
-    let cleared = afterBurst;
-    for (let t = 0; t < 400 && cleared.battle?.phase === "check"; t += 1) {
-      const frame = solveCheckFrame(cleared.battle.check!, cleared.previousInput);
-      cleared = step(world, cleared, frame, {
-        textSpeed: "instant",
-        bossSignatureChecks: true,
-      }).state;
-    }
-    if (cleared.battle?.phase !== "burstResult" || cleared.battle.lastGrade !== "great") {
-      throw new Error(
-        `e23-sim ${bossId}: Phase-2 ${expectedKind} did not clear GREAT ` +
-          `(phase=${cleared.battle?.phase}, grade=${cleared.battle?.lastGrade})`,
+        `e23-sim ${bossId}: Phase-2 RNG burst did not resolve to burstResult ` +
+          `(phase=${afterBurst.battle?.phase}, grade=${afterBurst.battle?.lastGrade})`,
       );
     }
   }
   console.log(
     `e23-sim: ${formations.length} formations verified (${e23SampleIds.join(", ")} cleared), ` +
-      `${bossIds.length} mini-boss Phase-2 signature checks cleared GREAT`,
+      `${bossIds.length} mini-boss Phase-2 RNG bursts verified`,
   );
 }
 

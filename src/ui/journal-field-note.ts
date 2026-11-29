@@ -327,16 +327,14 @@ export function createJournalFieldOverlays(options?: {
     if (fromTreasures) treasures.setCovered(true); else treasures.clear();
   };
   const openRibbons = (view: JournalFieldNoteSource | null, target?: HTMLElement | null): void => {
-    const source = view ?? latestView;
-    if (source === null) return;
+    const source = view ?? latestView; if (source === null) return;
     prepareTreasuresReturn("ribbons", target, ribbonsShowcase.treasuresBtn);
     ribbonsShowcase.open(evaluateMeritRibbonsFromJournal(source), target);
   };
   const syncPins = (view: JournalFieldNoteSource, anchor?: Element): void =>
     badgesShowcase.syncTriggers(view.badges, anchor);
   const openPins = (view: JournalFieldNoteSource | null, target?: HTMLElement | null): void => {
-    const source = view ?? latestView;
-    if (source?.badges === undefined) return;
+    const source = view ?? latestView; if (source?.badges === undefined) return;
     attachOverlay(badgesShowcase.overlay);
     prepareTreasuresReturn("pins", target, badgesShowcase.treasuresBtn);
     badgesShowcase.open(source.badges, target);
@@ -438,6 +436,8 @@ export function createJournalFieldOverlays(options?: {
         key === "ArrowLeft" || (unmod && (key === "[" || code === "BracketLeft")) ? -1
         : key === "ArrowRight" || (unmod && (key === "]" || code === "BracketRight")) ? 1 : 0;
       if (isTreasuresDismissKey(event)) {
+        event.preventDefault(); event.stopPropagation(); closeFieldNote();
+      } else if (key === "Backspace" && unmod) {
         event.preventDefault(); event.stopPropagation(); closeFieldNote();
       } else if (!fieldBackdrop.hidden && delta !== 0) {
         event.preventDefault(); event.stopPropagation(); stepFieldNote(delta);

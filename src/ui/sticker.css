@@ -1091,3 +1091,39 @@ button,
   70% { transform: translate(-50%, -100%) scale(1.25); }
   to { transform: translate(-50%, -100%) scale(1); }
 }
+
+@media (prefers-contrast: more) {
+  :root {
+    --sticker-ink: #1f140b;
+    --sticker-taupe: #3e2b1b;
+  }
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="option"]:focus-visible {
+    outline-width: 3px;
+  }
+}
+
+@media (forced-colors: active) {
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="option"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  [role="tab"][aria-selected="true"],
+  [role="option"][aria-selected="true"],
+  button[aria-pressed="true"] {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [aria-disabled="true"],
+  button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

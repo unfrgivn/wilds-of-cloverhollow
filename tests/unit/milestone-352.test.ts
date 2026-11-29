@@ -230,6 +230,19 @@ describe("Milestone 352: Full 49-Area Expansion Cohesion Across PRs #75/#76/#77 
         .toBe(false);
       expect(classifyFootstepEffect(surface, "cavern-heart", point)).toBe("dust");
     }
+
+    // Kelp Cove: wet teal lagoon shoreline sand emits water ripples while bridges & spawn stay dry.
+    const kelpMap = world.surfaces["kelp-cove"];
+    if (kelpMap === undefined) throw new Error("Missing kelp-cove surface map");
+    for (const point of [{ x: 420, y: 745 }, { x: 1100, y: 580 }] as const) {
+      const surface = surfaceAt(kelpMap, point);
+      expect(isNearWaterShore("kelp-cove", point, surface), `kelp wet (${point.x},${point.y})`)
+        .toBe(true);
+      expect(classifyFootstepEffect(surface, "kelp-cove", point)).toBe("water-ripple");
+    }
+    expect(classifyFootstepEffect("wood", "kelp-cove", { x: 640, y: 540 })).toBe("dust");
+    expect(classifyFootstepEffect("sand", "kelp-cove", { x: 560, y: 960 })).toBe("sand-fleck");
+    expect(classifyFootstepEffect("sand", "grotto-heart", { x: 868, y: 680 })).toBe("sand-fleck");
   });
 
   it("keeps all modified Milestone 352 render modules strictly within line-count budgets", () => {

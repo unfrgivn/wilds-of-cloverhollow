@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 353 + All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 354 + All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous

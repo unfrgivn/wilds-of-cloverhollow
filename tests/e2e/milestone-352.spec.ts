@@ -46,6 +46,39 @@ const EXPANSION_VISITS: readonly ExpansionVisit[] = [
     expectedTimeOfDay: "day",
   },
   {
+    fromArea: "bay",
+    start: { x: 1620, y: 780 },
+    facing: "right",
+    walkAxis: "x",
+    walkTarget: 1730,
+    expectedArea: "tidal-market",
+    expectedBannerTitle: "Coral Pier Market",
+    expectedRegion: "Bubblegum Bay",
+    expectedTimeOfDay: "golden-hour",
+  },
+  {
+    fromArea: "bay",
+    start: { x: 1620, y: 955 },
+    facing: "right",
+    walkAxis: "x",
+    walkTarget: 1730,
+    expectedArea: "kelp-cove",
+    expectedBannerTitle: "Whispering Kelp Cove",
+    expectedRegion: "Bubblegum Bay",
+    expectedTimeOfDay: "golden-hour",
+  },
+  {
+    fromArea: "grotto-vault",
+    start: { x: 750, y: 540 },
+    facing: "up",
+    walkAxis: "y",
+    walkTarget: 470,
+    expectedArea: "grotto-heart",
+    expectedBannerTitle: "Pearl Chorus Sanctuary",
+    expectedRegion: "Bubblegum Bay",
+    expectedTimeOfDay: "day",
+  },
+  {
     fromArea: "pass",
     start: { x: 1320, y: 880 },
     facing: "right",
@@ -127,11 +160,11 @@ async function finishTransition(page: Page, expectedArea: string): Promise<void>
   expect((await readState(page)).area).toBe(expectedArea);
 }
 
-test.describe("Milestone 352: Live Expansion Area Cohesion Audit Across PRs #75/#76/#77", () => {
+test.describe("Milestone 352: Live All-4-Acts Expansion Area Cohesion Audit", () => {
   test.setTimeout(longFlowTimeout);
 
   test(
-    "traverses all 3 expansion waves with clean canvas, banner, title, lighting & zero errors",
+    "traverses all 4 expansion waves with clean canvas, banner, title, lighting & zero errors",
     { tag: "@smoke" },
     async ({ page }) => {
       const errors: string[] = [];
@@ -155,6 +188,7 @@ test.describe("Milestone 352: Live Expansion Area Cohesion Audit Across PRs #75/
         has_flute: true,
         sue_joined: true,
         jordan_joined: true,
+        grotto_vault_solved: true,
       };
 
       for (const visit of EXPANSION_VISITS) {

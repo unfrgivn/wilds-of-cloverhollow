@@ -138,6 +138,12 @@ export function isNearWaterShore(areaId: string, point: Point, surface: Surface)
     const rightPool = x >= 700 && x <= 1340 && y >= 370 && y <= 475 + (x - 700) * 0.32;
     return leftPool || rightPool;
   }
+  if (areaId === "kelp-cove") {
+    if (surface !== "sand") return false;
+    const southShore = x >= 110 && x <= 1080 && y >= 690 && y <= 800;
+    const eastCove = x >= 1000 && x <= 1210 && y >= 450 && y <= 700;
+    return southShore || eastCove;
+  }
   return false;
 }
 

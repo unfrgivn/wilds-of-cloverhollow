@@ -228,6 +228,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       const region = element("span", "encore-boss-region", copy);
       region.textContent = boss.region;
       const starsRow = element("span", "encore-boss-stars", copy);
+      starsRow.setAttribute("role", "img");
       starsRow.setAttribute("aria-label", `${boss.stars} of 3 stars`);
       for (let index = 0; index < ENCORE_MODIFIER_IDS.length; index += 1) {
         starsRow.append(starSvg(index < boss.stars));

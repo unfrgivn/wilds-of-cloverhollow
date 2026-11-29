@@ -235,6 +235,7 @@ export function createAtlasPinTray(
     cls: string, kind: string, label: string, icon: AtlasBadgeKind,
   ): HTMLSpanElement => {
     const badge = element("span", cls);
+    badge.setAttribute("role", "img");
     setAttribute(badge, "data-badge", kind);
     setAttribute(badge, "data-land", land.id);
     setAttribute(badge, "aria-label", label);

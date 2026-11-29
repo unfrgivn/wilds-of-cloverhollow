@@ -171,6 +171,7 @@ export function createJournalCampSection(): JournalCampSection {
   campBar.append(targetRow, campRow, campStatus);
 
   const treatsStrip = element("div", "journal-treats-strip");
+  treatsStrip.setAttribute("role", "group");
   treatsStrip.setAttribute("aria-label", "Specialty treats");
   treatsStrip.hidden = true;
 

@@ -101,6 +101,7 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
 
   const clue = document.createElement("div");
   clue.className = "flute-wheel-clue";
+  clue.setAttribute("role", "img");
   const orbs = document.createElement("div");
   orbs.className = "flute-wheel-orbs";
   orbs.setAttribute("aria-live", "polite");

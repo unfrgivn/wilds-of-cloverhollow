@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 316)
+Last updated: 2026-11-28 (Milestone 317)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -290,7 +290,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   announce tries cleanly without reading raw Unicode glyphs, while restoring the
   remaining 5 modern `@smoke` e2e specs (`e27-living-title-discoveries`,
   `milestone-254`, `milestone-259`, `milestone-288`, `milestone-304`) after
-  PR `#52`/`#60`. Milestone 213 (Track
+  PR `#52`/`#60`. Milestone 317 (Track E19BI) closes 100% W3C ARIA 1.2
+  valid-role parity across every `src/ui/*.ts` generic `<div>`/`<span>` element
+  carrying `aria-label` (explicit `role="group"` on `.battle-portraits`,
+  `.battle-portrait`, `.journal-treats-strip`, `.save-bookmark-party`, and
+  `.touch-controls`; `role="status"` on `.battle-status-pill`; and `role="img"`
+  on `.encore-boss-stars`, `.journal-arcade-stars`, `.journal-jukebox-fav-tag`,
+  `.journal-atlas-badge`, `.journal-map-star`, `.journal-map-stop`,
+  `.journal-unknown`, `.save-bookmark-portrait`, `.skee-balls`,
+  `.sticker-advance`, `.arcade-plush`, and `.flute-wheel-clue`, enforced across
+  all `src/ui/*.ts` with zero visual changes). Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
   `:root[data-cutscene="open"]` (showing the dedicated top-right `.touch-cutscene-skip`
@@ -2162,8 +2171,11 @@ ios/            Capacitor iOS project (from Milestone 4).
 - `content/tunables.json`: `walkSpeed` (240 units per second), `playerRadius`
   (14), and `walkCycleUnits` (126).
 - **Spatial Puzzle Engine & Real Overworld Tools** (Milestone 193 / Elevation
-  Track E5, Art Wave B1; pure core in `src/core/puzzles.ts` &
-  `src/core/puzzles-queries.ts`, strict validator `src/content/puzzle-parsers.ts`,
+  Track E5, Art Wave B1; pure core in `src/core/puzzles.ts`,
+  `src/core/puzzles-queries.ts`, and pure zero-cycle prism/types module
+  `src/core/puzzles-prism.ts` extracted in Milestone 317 / Track E19BI to keep
+  `src/core/puzzles-queries.ts` `< 510` lines and `src/core/puzzles-prism.ts`
+  `< 360` lines with identical re-exports, strict validator `src/content/puzzle-parsers.ts`,
   Pixi renderer `src/render/puzzles-render.ts` with modular puzzle FX &
   geometry helpers extracted into `src/render/puzzles-render-fx.ts` (Milestone
   230 / Track E19R), Harmony Flute Wheel dialog

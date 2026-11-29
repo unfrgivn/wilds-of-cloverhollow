@@ -133,7 +133,7 @@ export function createJournalMapPage(
   const mapLabels = element("div", "journal-map-labels");
   const mapBadges = element("div", "journal-map-badges");
   const star = element("div", "journal-map-star");
-  star.textContent = "★";
+  star.textContent = "★"; star.setAttribute("role", "img");
   star.setAttribute("aria-label", "You are here");
   map.append(mapRoutes, mapLabels, mapBadges, star);
   mapCanvasWrap.append(map);
@@ -447,7 +447,7 @@ export function createJournalMapPage(
           if (!land.busStop) return;
           // The bus line's sign (a gold star on a blue roundel) leads the name.
           const stop = element("span", "journal-map-stop");
-          setAttribute(stop, "data-land", land.id);
+          setAttribute(stop, "data-land", land.id); setAttribute(stop, "role", "img");
           stop.append(busStopIcon());
           item.prepend(stop);
         });

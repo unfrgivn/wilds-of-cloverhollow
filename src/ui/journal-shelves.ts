@@ -44,6 +44,7 @@ function createSlotShell(
   media.setAttribute("role", "img");
   const unknown = element("div", "journal-unknown");
   unknown.textContent = "?";
+  unknown.setAttribute("role", "img");
   unknown.setAttribute("aria-label", unknownLabel);
   const name = element("div", "journal-name");
   root.append(media, unknown, name);

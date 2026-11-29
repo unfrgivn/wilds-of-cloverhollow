@@ -99,6 +99,7 @@ export function buildTrackCard(
   homeTag.hidden = true;
   const favTag = element("span", "journal-jukebox-fav-tag", badges);
   favTag.textContent = "♥";
+  setAttribute(favTag, "role", "img");
   setAttribute(favTag, "aria-label", "Favorited");
   favTag.hidden = true;
   element("span", "journal-album-region", badges).textContent = meta.region;

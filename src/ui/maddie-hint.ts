@@ -7,7 +7,7 @@ import {
   isWayfinderEnabled, subscribeWayfinderPref, toggleWayfinderPref,
 } from "../platform/wayfinder-pref";
 import type { GuidingButterflySummonMeta } from "../render/guiding-butterfly";
-import { element, setText, svgElement } from "./dom";
+import { element, setStyle, setText, svgElement } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
 export const MADDIE_HINT_DURATION_MS = 5500;
@@ -18,7 +18,46 @@ export type MaddieHintShowOptions = {
   chapter?: string;
   whereNext?: string;
   whatToDo?: string;
+  routeNames?: readonly string[];
 };
+
+export type MaddieHintDismissKeyEvent = {
+  key: string;
+  repeat?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+};
+
+/**
+ * Formats a multi-step area route for Maddie's wayfinder bubble.
+ * Returns `[]` for same-area (<2 hop) hints and condenses routes over 4 areas
+ * to `[first, second, "…", last]` so compact phone layouts never overflow.
+ */
+export function formatMaddieRouteBreadcrumbs(routeNames: readonly string[]): string[] {
+  const cleaned: string[] = [];
+  for (const raw of routeNames) {
+    const trimmed = raw.trim();
+    if (trimmed.length > 0) cleaned.push(trimmed);
+  }
+  if (cleaned.length < 2) return [];
+  if (cleaned.length <= 4) return cleaned;
+  const first = cleaned[0] ?? "";
+  const second = cleaned[1] ?? "";
+  const last = cleaned[cleaned.length - 1] ?? "";
+  return [first, second, "…", last];
+}
+
+/** True when a keydown event is an unmodified, non-repeating Escape press. */
+export function isMaddieHintDismissKey(event: MaddieHintDismissKeyEvent): boolean {
+  return (
+    event.repeat !== true &&
+    event.ctrlKey !== true &&
+    event.metaKey !== true &&
+    event.altKey !== true &&
+    event.key === "Escape"
+  );
+}
 
 export type MaddieHintControl = {
   show: (text: string, options?: MaddieHintShowOptions) => void;
@@ -188,7 +227,13 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
   speaker.textContent = "MADDIE";
   const chapterNode = element("span", "maddie-hint-chapter");
   chapterNode.hidden = true;
-  header.append(butterflyBadgeIcon(), speaker, chapterNode);
+  const closeBtn = element("button", "maddie-hint-close");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Dismiss Maddie hint");
+  const closeGlyph = element("span", "maddie-hint-close-glyph", closeBtn);
+  closeGlyph.setAttribute("aria-hidden", "true");
+  closeGlyph.textContent = "×";
+  header.append(butterflyBadgeIcon(), speaker, chapterNode, closeBtn);
 
   const textNode = element("p", "maddie-hint-text", body);
 
@@ -201,11 +246,23 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
   whereTag.textContent = "WHERE";
   const whereDetail = element("span", "maddie-hint-detail", whereRow);
 
+  const routeRow = element("div", "maddie-hint-row maddie-hint-route", details);
+  routeRow.hidden = true;
+  const routeTag = element("span", "maddie-hint-tag", routeRow);
+  routeTag.textContent = "ROUTE";
+  const routeTrail = element("div", "maddie-hint-trail", routeRow);
+  routeTrail.setAttribute("role", "list");
+  routeTrail.setAttribute("aria-label", "Route steps");
+
   const tryRow = element("div", "maddie-hint-row maddie-hint-try", details);
   tryRow.hidden = true;
   const tryTag = element("span", "maddie-hint-tag", tryRow);
   tryTag.textContent = "TRY";
   const tryDetail = element("span", "maddie-hint-detail", tryRow);
+
+  const timerBar = element("div", "maddie-hint-timer", bubble);
+  timerBar.setAttribute("aria-hidden", "true");
+  const timerFill = element("div", "maddie-hint-timer-fill", timerBar);
 
   let currentText = "";
   let fadeTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
@@ -225,8 +282,24 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
   const hide = (): void => {
     clearTimers();
     bubble.classList.remove("is-fading");
+    timerFill.classList.remove("is-counting");
     bubble.hidden = true;
   };
+
+  closeBtn.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+  });
+  closeBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    hide();
+  });
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("keydown", (event) => {
+      if (bubble.hidden || !bubble.isConnected || !isMaddieHintDismissKey(event)) return;
+      hide();
+    });
+  }
 
   const show = (text: string, options?: MaddieHintShowOptions): void => {
     clearTimers();
@@ -243,14 +316,40 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
     setText(whereDetail, whereNext);
     whereRow.hidden = whereNext.length === 0;
 
+    const routeHops = formatMaddieRouteBreadcrumbs(options?.routeNames ?? []);
+    routeTrail.replaceChildren();
+    for (let idx = 0; idx < routeHops.length; idx += 1) {
+      const hopName = routeHops[idx];
+      if (hopName === undefined) continue;
+      if (idx > 0) {
+        const sep = element("span", "maddie-hint-arrow", routeTrail);
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = "→";
+      }
+      const hopClass =
+        hopName === "…"
+          ? "maddie-hint-hop is-ellipsis"
+          : idx === routeHops.length - 1
+            ? "maddie-hint-hop is-dest"
+            : "maddie-hint-hop";
+      const hop = element("span", hopClass, routeTrail);
+      hop.setAttribute("role", "listitem");
+      hop.textContent = hopName;
+    }
+    routeRow.hidden = routeHops.length === 0;
+
     const whatToDo = options?.whatToDo?.trim() ?? "";
     setText(tryDetail, whatToDo);
     tryRow.hidden = whatToDo.length === 0;
 
-    details.hidden = whereNext.length === 0 && whatToDo.length === 0;
+    details.hidden = whereNext.length === 0 && routeHops.length === 0 && whatToDo.length === 0;
 
+    setStyle(timerFill, "--maddie-hint-duration", `${duration}ms`);
+    timerFill.classList.remove("is-counting");
     bubble.classList.remove("is-fading");
     bubble.hidden = false;
+    void timerFill.offsetWidth;
+    timerFill.classList.add("is-counting");
 
     const fadeDelay = Math.max(0, duration - MADDIE_HINT_FADE_MS);
     fadeTimer = globalThis.setTimeout(() => {
@@ -261,6 +360,7 @@ export function createMaddieHint(root: HTMLElement): MaddieHintControl {
     hideTimer = globalThis.setTimeout(() => {
       hideTimer = null;
       bubble.classList.remove("is-fading");
+      timerFill.classList.remove("is-counting");
       bubble.hidden = true;
     }, duration);
   };
@@ -318,6 +418,7 @@ export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMad
       chapter: storyHint.chapter,
       whereNext: storyHint.whereNext,
       whatToDo: storyHint.whatToDo,
+      routeNames: storyHint.routeNames,
     });
     summonedArea = state.area;
 

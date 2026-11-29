@@ -1,101 +1,104 @@
 import type { Point } from "../core";
 import type { OverworldHealParticle } from "./overworld-affection-vfx";
 
-export type OverworldToolBurstKind = "lantern-on" | "flute-play";
-
+export type OverworldToolBurstKind = "lantern-on" | "flute-play" | "lasso-snap";
 export const TOOL_BURST_TICKS = 32;
-const FADE_OUT_TICKS = 8;
-const BODY_CENTER_OFFSET_Y = 36;
+const FADE_OUT_TICKS = 8; const BODY_CENTER_OFFSET_Y = 36;
 
 export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly number[]>> = {
   "lantern-on": [0xc9b4f7, 0xffe478, 0x9fd8ff, 0xefe0ff],
   "flute-play": [0x9be8be, 0xffe478, 0xffa8c8, 0xd4b6fa],
+  "lasso-snap": [0xff9ec4, 0xffe478, 0x9be8be, 0x8be2f7, 0xd4b6fa],
 };
 
 export function isToolBurstKind(kind: string): kind is OverworldToolBurstKind {
-  return kind === "lantern-on" || kind === "flute-play";
+  return kind === "lantern-on" || kind === "flute-play" || kind === "lasso-snap";
 }
 
 type ToolLane = {
   dx: number; dy: number; rise: number; spread: number; scale: number; tintIndex: number;
 };
-
+type BurstProfile = {
+  glowY: number; glowTint: number; glowRmS: number; glowBase: number; glowAmp: number;
+  glowRmA: number; glowA: number; ringY: number; ringTint: number; ringRmS: number;
+  ringBase: number; ringSpan: number; ringRmA: number; ringA: number; ringFade: number;
+  lanes: readonly ToolLane[];
+};
 const lane = (
   dx: number, dy: number, rise: number, spread: number, scale: number, tintIndex: number,
 ): ToolLane => ({ dx, dy, rise, spread, scale, tintIndex });
 
 // Perimeter & above-crown lanes keep Fae's face crisp and unobstructed.
-const LANTERN_LANES: readonly ToolLane[] = [
-  lane(-52, -8, 18, -10, 0.66, 0), lane(52, -12, 20, 10, 0.66, 2),
-  lane(-36, -60, 22, -8, 0.62, 1), lane(36, -58, 22, 8, 0.62, 3), lane(0, -80, 24, 0, 0.68, 1),
-];
-const FLUTE_LANES: readonly ToolLane[] = [
-  lane(-46, -24, 28, -6, 0.64, 0), lane(-24, -56, 34, -4, 0.66, 1),
-  lane(2, -78, 36, 3, 0.7, 2), lane(28, -60, 32, 4, 0.64, 3), lane(48, -28, 28, 6, 0.62, 0),
-];
-
+const PROFILES: Readonly<Record<OverworldToolBurstKind, BurstProfile>> = {
+  "lantern-on": {
+    glowY: 8, glowTint: 0, glowRmS: 0.86, glowBase: 0.72, glowAmp: 0.2, glowRmA: 0.22, glowA: 0.26,
+    ringY: 12, ringTint: 2, ringRmS: 0.94, ringBase: 0.52, ringSpan: 0.78, ringRmA: 0.56,
+    ringA: 0.74, ringFade: 0.45,
+    lanes: [lane(-52, -8, 18, -10, 0.66, 0), lane(52, -12, 20, 10, 0.66, 2),
+      lane(-36, -60, 22, -8, 0.62, 1), lane(36, -58, 22, 8, 0.62, 3), lane(0, -80, 24, 0, 0.68, 1)],
+  },
+  "flute-play": {
+    glowY: 6, glowTint: 1, glowRmS: 0.78, glowBase: 0.66, glowAmp: 0.18, glowRmA: 0.18, glowA: 0.22,
+    ringY: 10, ringTint: 0, ringRmS: 0.86, ringBase: 0.48, ringSpan: 0.68, ringRmA: 0.52,
+    ringA: 0.7, ringFade: 0.48,
+    lanes: [lane(-46, -24, 28, -6, 0.64, 0), lane(-24, -56, 34, -4, 0.66, 1),
+      lane(2, -78, 36, 3, 0.7, 2), lane(28, -60, 32, 4, 0.64, 3), lane(48, -28, 28, 6, 0.62, 0)],
+  },
+  "lasso-snap": {
+    glowY: 8, glowTint: 1, glowRmS: 0.84, glowBase: 0.7, glowAmp: 0.2, glowRmA: 0.2, glowA: 0.25,
+    ringY: 12, ringTint: 0, ringRmS: 0.92, ringBase: 0.46, ringSpan: 0.82, ringRmA: 0.56,
+    ringA: 0.76, ringFade: 0.44,
+    lanes: [
+      lane(-50, -18, 22, 12, 0.68, 0), lane(-28, -64, 26, 10, 0.66, 1),
+      lane(0, -82, 24, 12, 0.72, 2), lane(30, -62, 26, 10, 0.66, 3), lane(52, -16, 22, 12, 0.68, 4),
+    ],
+  },
+};
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
-/** Pure zero-Pixi evaluator for overworld Blacklight Lantern & Harmony Flute bursts. */
+/** Pure zero-Pixi evaluator for overworld Lantern, Harmony Flute & Rainbow Lasso bursts. */
 export function emitToolBurst(
-  out: OverworldHealParticle[],
-  anchor: Point,
-  elapsedTicks: number,
-  kind: OverworldToolBurstKind,
-  reducedMotion: boolean,
+  out: OverworldHealParticle[], anchor: Point, elapsedTicks: number,
+  kind: OverworldToolBurstKind, reducedMotion: boolean,
 ): void {
   if (!Number.isFinite(elapsedTicks) || elapsedTicks < 0 || elapsedTicks >= TOOL_BURST_TICKS) {
     return;
   }
-  const remaining = TOOL_BURST_TICKS - elapsedTicks;
-  const fadeOut = remaining >= FADE_OUT_TICKS ? 1 : clamp01(remaining / FADE_OUT_TICKS);
+  const rem = TOOL_BURST_TICKS - elapsedTicks;
+  const fadeOut = rem >= FADE_OUT_TICKS ? 1 : clamp01(rem / FADE_OUT_TICKS);
   const env = reducedMotion ? fadeOut : clamp01((elapsedTicks + 1) / 4) * fadeOut;
-  const tints = TOOL_BURST_TINTS[kind];
-  const p = elapsedTicks / TOOL_BURST_TICKS;
-  const ease = 1 - (1 - p) * (1 - p);
+  const tints = TOOL_BURST_TINTS[kind]; const pr = PROFILES[kind];
+  const p = elapsedTicks / TOOL_BURST_TICKS; const ease = 1 - (1 - p) * (1 - p);
   const cy = anchor.y - BODY_CENTER_OFFSET_Y;
-  const isLantern = kind === "lantern-on";
-
-  out.push(
-    {
-      sprite: "softGlow", x: anchor.x, y: cy + (isLantern ? 8 : 6), rotation: 0,
-      tint: isLantern ? (tints[0] ?? 0xc9b4f7) : (tints[1] ?? 0xffe478),
-      scale: reducedMotion
-        ? (isLantern ? 0.86 : 0.78)
-        : (isLantern ? 0.72 + 0.2 * Math.sin(p * Math.PI) : 0.66 + 0.18 * Math.sin(p * Math.PI)),
-      alpha: (reducedMotion ? (isLantern ? 0.22 : 0.18) : (isLantern ? 0.26 : 0.22)) * env,
-    },
-    {
-      sprite: "energyRing", x: anchor.x, y: cy + (isLantern ? 12 : 10), rotation: 0,
-      tint: isLantern ? (tints[2] ?? 0x9fd8ff) : (tints[0] ?? 0x9be8be),
-      scale: reducedMotion
-        ? (isLantern ? 0.94 : 0.86)
-        : (isLantern ? 0.52 + ease * 0.78 : 0.48 + ease * 0.68),
-      alpha: (reducedMotion
-        ? (isLantern ? 0.56 : 0.52)
-        : (isLantern ? 0.74 * (1 - p * 0.45) : 0.7 * (1 - p * 0.48))) * env,
-    },
-  );
-
-  const lanes = isLantern ? LANTERN_LANES : FLUTE_LANES;
-  for (let i = 0; i < lanes.length; i += 1) {
-    const ln = lanes[i];
-    if (ln === undefined) continue;
+  out.push({
+    sprite: "softGlow", x: anchor.x, y: cy + pr.glowY, rotation: 0,
+    tint: tints[pr.glowTint] ?? tints[0] ?? 0xc9b4f7,
+    scale: reducedMotion ? pr.glowRmS : pr.glowBase + pr.glowAmp * Math.sin(p * Math.PI),
+    alpha: (reducedMotion ? pr.glowRmA : pr.glowA) * env,
+  }, {
+    sprite: "energyRing", x: anchor.x, y: cy + pr.ringY, rotation: 0,
+    tint: tints[pr.ringTint] ?? tints[0] ?? 0x9fd8ff,
+    scale: reducedMotion ? pr.ringRmS : pr.ringBase + ease * pr.ringSpan,
+    alpha: (reducedMotion ? pr.ringRmA : pr.ringA * (1 - p * pr.ringFade)) * env,
+  });
+  for (let i = 0; i < pr.lanes.length; i += 1) {
+    const ln = pr.lanes[i]; if (ln === undefined) continue;
     const tint = tints[ln.tintIndex % tints.length] ?? tints[0] ?? 0xc9b4f7;
     if (reducedMotion) {
-      out.push({
-        sprite: "sparkle", x: anchor.x + ln.dx, y: cy + ln.dy - ln.rise * 0.35,
-        scale: ln.scale, alpha: 0.92 * env, tint, rotation: 0,
-      });
+      out.push({ sprite: "sparkle", x: anchor.x + ln.dx, y: cy + ln.dy - ln.rise * 0.35,
+        scale: ln.scale, alpha: 0.92 * env, tint, rotation: 0 });
       continue;
     }
     const wave = 0.88 + 0.14 * Math.sin(elapsedTicks * 0.34 + i * 1.9);
-    const sway = isLantern ? ln.spread * ease : Math.sin(p * Math.PI * 2 + i * 1.3) * ln.spread;
-    const rot = (i % 2 === 0 ? 1 : -1) * 0.16 * Math.sin(elapsedTicks * 0.24 + i);
-    out.push({
-      sprite: "sparkle", x: anchor.x + ln.dx + sway,
-      y: cy + ln.dy - (isLantern ? ease : p) * ln.rise,
-      scale: ln.scale * wave, alpha: 0.96 * env, tint, rotation: rot,
-    });
+    const ang = p * Math.PI * 2.4 + i * 1.25;
+    const sway = kind === "lantern-on" ? ln.spread * ease
+      : kind === "lasso-snap" ? Math.cos(ang) * ln.spread
+      : Math.sin(p * Math.PI * 2 + i * 1.3) * ln.spread;
+    const dy = (kind === "flute-play" ? -p : -ease) * ln.rise +
+      (kind === "lasso-snap" ? Math.sin(ang) * 6 : 0);
+    const rot = (i % 2 === 0 ? 1 : -1) * (kind === "lasso-snap" ? 0.22 : 0.16) *
+      Math.sin(elapsedTicks * 0.24 + i);
+    out.push({ sprite: "sparkle", x: anchor.x + ln.dx + sway, y: cy + ln.dy + dy,
+      scale: ln.scale * wave, alpha: 0.96 * env, tint, rotation: rot });
   }
 }

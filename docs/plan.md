@@ -14693,5 +14693,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-402.test.ts` and `tests/e2e/milestone-402.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`25` files / `101` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `162.41 kB`, `audio-scores` `171.75 kB`, max app chunk `render-engine` `395.69 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `69` CSS files guarded), 6/6 Chromium & WebKit (`milestone-402`, `400`, `396`), and 9/9 Chromium (`e26-playground-puzzles`, `bay`, `0` snapshot diffs).
 
+## Milestone 403: Valley Chronicle Multi-Step `ROUTE` Breadcrumb Trail in Pinned Current Chapter Banner & 37-Puzzle Tool/Status Filter Bar (`All · 37`, `Unsolved`, `Solved`, `Prism / UV`, `Lasso`, `Flute`) **Status:** ✅ Completed (2026-11-29)
+- Unifies Maddie's permanent Valley Chronicle guidance with Milestone 398's
+  multi-step `ROUTE` breadcrumb trail (ending in a warm-gold destination pill)
+  and gives Star-Scrap hunters instant status/tool filtering across all 37
+  spatial puzzles (`All · 37`, `Unsolved`, `Solved`, `Prism / UV · 16`,
+  `Lasso · 11`, `Flute · 12`) — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform`, `src/render`, `src/shell`, `src/ui/journal.css`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and 99/99 `ui-gallery` green.
+- Chronicle Story Breadcrumbs & Puzzle Filter Bar
+  (`src/ui/journal-chronicle-story.ts` `116 < 155`,
+  `src/ui/journal-chronicle-puzzles.ts` `114 < 210`,
+  `src/ui/journal-chronicle-puzzles.css` `143 < 270`,
+  `src/ui/journal-chronicle.ts` `335 < 340`, `src/ui/journal-chronicle.css`):
+  - Exported pure `formatChronicleRouteBreadcrumbs(routeNames)` (hiding
+    `.journal-chronicle-route` for `< 2` areas so same-area captures remain
+    pixel-identical, condensing `> 4` hops cleanly to `[first, second, "…",
+    last]`), `PUZZLE_FILTERS`, `filterPuzzleEntries`, `emptyPuzzleFilterMessage`,
+    and `createPuzzleFilterBar` (strictly hidden on Tabs 1–4, resetting cleanly
+    on modal open/clear/tab switch).
+  - Enforced 100% zero-sticky-hover, `#6b9e56` `:focus-visible`, ARIA 1.2
+    (`role="group"`, `aria-pressed`, `role="list"` / `role="listitem"`), dual
+    Reduced Motion, `-webkit-touch-callout: none`, and `>= 44 px` touch pills
+    on `874×402` phone.
+- Evidence: `tests/unit/milestone-403.test.ts`,
+  `tests/e2e/milestone-403.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m401-chronicle-route-puzzles-1280.jpg` and
+  `m401-chronicle-route-puzzles-874.jpg` independently verified via `vision`.
+- Gates: `just check` (all unit files, all 78 sims + 11 audits, 24 QA packs,
+  purity, lint), `just build` (`< 500 kB` non-vendor chunks, zero circular
+  imports), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL SHIP-READINESS
+  GATES PASSED`), Chronicle Chromium & WebKit e2e, and 99/99 Chromium
+  `ui-gallery` tests.
+
 
 

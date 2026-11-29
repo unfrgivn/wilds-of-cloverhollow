@@ -1,6 +1,7 @@
 .journal-chronicle-overlay[hidden],
 .journal-chronicle-btn[hidden],
-.journal-chronicle-story[hidden] {
+.journal-chronicle-story[hidden],
+.journal-chronicle-route[hidden] {
   display: none;
 }
 
@@ -86,8 +87,8 @@
 }
 
 @keyframes chronicle-pop {
-  from { transform: translateY(5px) scale(0.97); }
-  to { transform: translateY(0) scale(1); }
+  from { transform: translateY(5px); opacity: 0.92; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .journal-chronicle-head {
@@ -266,6 +267,59 @@
   border-color: #2f6b64;
   background: #d7f0eb;
   color: #204c47;
+}
+
+.journal-chronicle-route {
+  align-items: center;
+}
+
+.journal-chronicle-route .journal-chronicle-step-tag {
+  border-color: #5663a8;
+  background: #e6e9fb;
+  color: #323c73;
+}
+
+.journal-chronicle-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  min-width: 0;
+}
+
+.journal-chronicle-hop {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5px 6px;
+  border: 1.3px solid #c9bee8;
+  border-radius: 999px;
+  background: #f4f3fd;
+  color: #3f3668;
+  font-size: 9.2px;
+  font-weight: 800;
+  line-height: 1.22;
+  white-space: nowrap;
+}
+
+.journal-chronicle-hop.is-ellipsis {
+  padding: 0.5px 5px;
+  border-style: dashed;
+  background: #fbf8ee;
+  color: #7c6848;
+}
+
+.journal-chronicle-hop.is-dest {
+  border-color: #b7851c;
+  background: #fff0b8;
+  color: #5c390c;
+}
+
+.journal-chronicle-arrow {
+  flex: 0 0 auto;
+  color: #8c7654;
+  font-size: 9.4px;
+  font-weight: 900;
+  line-height: 1;
 }
 
 .journal-chronicle-try .journal-chronicle-step-tag {
@@ -664,6 +718,9 @@
   .journal-chronicle-step { gap: 4px; }
   .journal-chronicle-step-tag { min-width: 32px; padding: 0 4px; font-size: 7.5px; }
   .journal-chronicle-step-text { font-size: 8.8px; line-height: 1.15; }
+  .journal-chronicle-trail { gap: 1.5px 3px; }
+  .journal-chronicle-hop { padding: 0 4.5px; font-size: 8px; line-height: 1.15; }
+  .journal-chronicle-arrow { font-size: 8px; }
   .journal-chronicle-tabs { gap: 4px; }
   .journal-chronicle-tab { min-height: 26px; padding: 2px 9px; font-size: 9.8px; }
   .journal-chronicle-grid { gap: 5px; }

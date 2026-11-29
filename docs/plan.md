@@ -14542,5 +14542,37 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-394.test.ts` and `tests/e2e/milestone-394.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-394`, `393`, `392`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `67` CSS files guarded), and Chromium & WebKit e2e (`milestone-394`, `393`, `382`, `367`, `371`, `ending`, `battle-scene`, `0` snapshot diffs).
 
+## Milestone 395: Inventor Workbench Tactical Crafting Guide — Spoiler-Safe `"♥ Loved By"` Favorite-Critter Badges on Craft Snacks & Live Tool Spatial-Puzzle Mastery Bars (`Lantern` / `Lasso` / `Flute`) **Status:** ✅ Completed (2026-11-29)
+- Connects Fae's Magical Garden & Inventor Workbench directly to Cloverhollow's
+  41 Critters and 37 Spatial Tool Puzzles so crafting snacks reveals which
+  befriended critters & bosses love each dish (with strict `spec.md` §1.2 Milo
+  secrecy) and upgrading tools displays live spatial-puzzle mastery bars across
+  all 54 playable areas — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform`, `src/render`, `src/shell`, `src/ui/workbench.ts`,
+  `src/ui/workbench.css`, or `content/` edits, zero save-version bumps, zero
+  replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Pure Tactical Intel Module (`src/ui/workbench-intel.ts` `168 < 170`,
+  `src/ui/workbench-intel.css` `89 < 105`, `src/ui/workbench-panels.ts` `213 <
+  250`):
+  - Exported pure `snackFavouriteScout(world, state, favouriteCritterIds)`
+    (matching calmed stickers by critter ID & species, hiding `"hooded-kid"` /
+    `"Milo"` strictly prior to `milo_revealed === true`) and `toolPuzzleMastery`
+    (projecting `evaluatePuzzleLedger` across `16` Prism/UV, `11` Lasso, and
+    `12` Harmony Flute puzzles).
+  - Mounted blush-cream `.workbench-lovers-row` on all 4 Craft Snacks cards and
+    emerald-to-gold `role="progressbar"` `.workbench-tool-puzzles` on all 3
+    Tool Upgrades cards with 100% zero-sticky-hover, `#6b9e56` `:focus-visible`,
+    ARIA 1.2, dual Reduced Motion, and `874×402` phone parity.
+- Evidence: `tests/unit/milestone-395.test.ts`,
+  `tests/e2e/milestone-395.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m394-workbench-snacks-intel-1280.jpg` and
+  `m394-workbench-upgrades-intel-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**473/473 unit files / 2,978 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `162.41 kB`, max
+  non-vendor `395.63 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `68` CSS files guarded), 10/10
+  Chromium & WebKit Workbench e2e, and 100/100 Chromium `e8-garden-workbench` +
+  `ui-gallery` tests.
+
 
 

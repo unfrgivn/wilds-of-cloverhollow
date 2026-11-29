@@ -17,6 +17,9 @@ import {
   applyBedSprite, buildGardenPanel, el, mkBtn,
   type WorkbenchCommit, type WorkbenchFeedback, type WorkbenchTab,
 } from "./workbench-garden";
+import {
+  buildSnackLoversStrip, buildToolPuzzleBar, snackFavouriteScout, toolPuzzleMastery,
+} from "./workbench-intel";
 
 export {
   applyBedSprite, buildGardenPanel, el, mkBtn,
@@ -123,6 +126,7 @@ export function buildSnacksPanel(
     card.append(
       titleRow,
       stats,
+      buildSnackLoversStrip(snackFavouriteScout(world, state, snack.favourites)),
       el("p", "workbench-card-desc", snack.description),
       renderCostChips(state, snack.coins, snack.scraps, snack.blooms),
       btn,
@@ -165,6 +169,7 @@ export function buildUpgradesPanel(
         "workbench-card-desc workbench-base-desc",
         currentSpec?.summary ?? TOOL_BASE_SUMMARY[tool],
       ),
+      buildToolPuzzleBar(toolPuzzleMastery(world, state, tool)),
     );
 
     if (nextSpec === null) {

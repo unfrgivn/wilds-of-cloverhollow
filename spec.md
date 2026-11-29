@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 394 + Phase D Complete: 100% W3C ARIA 1.2 role="button" Enter/Space Bubble-Isolation & Repeat-Guard Parity + Ending Credits Backspace Dismiss + Global <=470-Line src/ Gate, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 100% Shell & Journal OS-Modifier Safety + Backspace Peek/Photo Exit Parity, Field Treasures Digit1-9 Instant Album Launch, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 395 + Phase D Complete: Inventor Workbench Tactical Crafting Guide (Spoiler-Safe "♥ Loved By" Favorite-Critter Badges & Live Tool Spatial-Puzzle Mastery Bars), 100% W3C ARIA 1.2 role="button" Bubble-Isolation & Global <=470-Line src/ Gate, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 100% Shell & Journal OS-Modifier Safety, Field Treasures Digit1-9 Instant Album Launch, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7956,6 +7956,26 @@ trunks keep its two exits.
     with `>= 44 px` touch buttons under `:root[data-touch="on"]`, `@media (hover: hover)
     and (pointer: fine)` zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion
     parity, and `-webkit-touch-callout: none`.
+  - Inventor Workbench Tactical Crafting Guide — Spoiler-Safe `"♥ Loved By"` Snack Scout &
+    Live Spatial-Puzzle Mastery Bars (Milestone 394): pure zero-cycle
+    `src/ui/workbench-intel.ts` & `src/ui/workbench-intel.css` (routed cleanly into
+    `ui-overlays`, wired into `src/ui/workbench-panels.ts` `< 250` lines with zero edits to
+    `src/ui/workbench.ts` or `src/ui/workbench.css`) export `snackFavouriteScout`,
+    `toolPuzzleMastery`, `buildSnackLoversStrip`, and `buildToolPuzzleBar`. Inside
+    `buildSnacksPanel`, every crafted snack card mounts a blush-cream `.workbench-lovers-row`
+    (`data-known-count`) below `.workbench-stat-row` revealing only calmed friends whose
+    stickers Fae has earned (`Loved by <names>` or `Loved by <up to 3 names> + N more`, or
+    `Loved by N critters · calm critters to reveal!` when none are calmed) while strictly
+    counting `"hooded-kid"` toward `hiddenCount` whenever `milo_revealed !== true`
+    (`spec.md` §1.2 secrecy). Inside `buildUpgradesPanel`, every tool upgrade card mounts a
+    sage-to-gold `.workbench-tool-puzzles` (`role="progressbar"`, `aria-valuemin="0"`,
+    `aria-valuemax`, `aria-valuenow`, `aria-label`, radiant gold `.is-complete` + `★ N/N`
+    when all matching puzzles are solved) projecting live `evaluatePuzzleLedger` progress
+    across all 37 authored spatial puzzles (`Lantern`: `Prism & UV Puzzles`, `16`; `Lasso`:
+    `Lasso Puzzles`, `11`; `Flute`: `Harmony Flute Puzzles`, `12`) with compact
+    `@media (max-height: 500px)` phone fit, `@media (hover: hover) and (pointer: fine)`
+    zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion parity, and
+    `-webkit-touch-callout: none`.
 
 ## 9. Journal and stickers
 - Experience is saved as XP for Fae and each party member. A member's level is

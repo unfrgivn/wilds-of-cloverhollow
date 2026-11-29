@@ -27,8 +27,12 @@ export const QA_HOLD_MS = 500;
 
 export type ShortcutKeyEvent = {
   code: string;
+  key?: string;
   repeat: boolean;
   shiftKey?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
   timeStamp?: number;
   target: EventTarget | ShortcutKeyTarget | null;
   preventDefault: () => void;

@@ -15,7 +15,7 @@ import {
   type JournalBadgesFilter,
   type JournalBadgesRenderView,
 } from "./journal-badges-card";
-import { applyModalScrollKey, cycleIndex } from "./journal-nav";
+import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
 import { focusableOverlayButtons } from "./journal-overlay-nav";
 
 export {
@@ -260,13 +260,15 @@ export function createJournalBadgesShowcase(options?: {
     if (latestView !== undefined) sync(latestView);
   };
 
+  const focusFilter = (next: JournalBadgesFilter): void => {
+    setFilter(next);
+    (next === "all" ? filterAll : next === "owned" ? filterOwned : filterShop)
+      .focus({ preventScroll: true });
+  };
   const stepFilter = (delta: -1 | 1): void => {
     const idx = cycleIndex(FILTER_ORDER.indexOf(activeFilter), FILTER_ORDER.length, delta);
     const next = FILTER_ORDER[idx];
-    if (next === undefined) return;
-    setFilter(next);
-    const target = next === "all" ? filterAll : next === "owned" ? filterOwned : filterShop;
-    target.focus({ preventScroll: true });
+    if (next !== undefined) focusFilter(next);
   };
   const stepTab = (delta: -1 | 1): boolean => {
     if (!openState) return false;
@@ -332,6 +334,9 @@ export function createJournalBadgesShowcase(options?: {
       }
       if (event.code === "BracketLeft" || key === "[") { stop(); stepFilter(-1); return true; }
       if (event.code === "BracketRight" || key === "]") { stop(); stepFilter(1); return true; }
+      const digitIdx = modalDigitIndex(event, FILTER_ORDER.length);
+      const digitFilter = digitIdx === -1 ? undefined : FILTER_ORDER[digitIdx];
+      if (digitFilter !== undefined) { stop(); focusFilter(digitFilter); return true; }
       if (key === "PageDown" || key === "PageUp") {
         stop();
         applyModalScrollKey([albumList, equippedCol, card], key);

@@ -63,6 +63,27 @@ export function cycleIndex(current: number, length: number, delta: -1 | 1): numb
   return (((current + delta) % length) + length) % length;
 }
 
+export type ModalDigitKeyEvent = {
+  code: string;
+  key?: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+};
+
+/** Maps unmodified Digit1..Digit9 (or "1".."9") to a 0-based index in [0, max), or -1. */
+export function modalDigitIndex(event: ModalDigitKeyEvent, max: number): number {
+  if (
+    max <= 0 || event.ctrlKey === true || event.metaKey === true ||
+    event.altKey === true || event.shiftKey === true
+  ) return -1;
+  const digit = event.code.startsWith("Digit")
+    ? Number(event.code.slice(5))
+    : event.key !== undefined && /^[1-9]$/.test(event.key) ? Number(event.key) : 0;
+  return digit >= 1 && digit <= max ? digit - 1 : -1;
+}
+
 /** Converts a right-stick vertical axis reading into a smooth per-tick pixel scroll delta. */
 export function computeJournalScrollDelta(
   axisY: number,

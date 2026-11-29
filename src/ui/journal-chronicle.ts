@@ -4,7 +4,7 @@ import {
   buildCampaignActCard, campaignSignature, describeChronicleTab, type ChronicleTabKind,
 } from "./journal-chronicle-acts";
 import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
-import { applyModalScrollKey } from "./journal-nav";
+import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
 import {
   chronicleQuestPortraitCast, createPortraitMedallion, preloadPortraitMedallions,
 } from "./portrait-medallion";
@@ -279,6 +279,13 @@ export function createJournalChronicle(
     const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
       : key === "]" || event.code === "BracketRight" ? 1 : 0;
     if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
+    const digitIdx = modalDigitIndex(event, tabBtns.length);
+    const digitTab = digitIdx === -1 ? undefined : tabBtns[digitIdx];
+    if (digitTab !== undefined) {
+      stop(); const changed = digitTab.id !== activeTab;
+      selectTab(digitTab.id); if (changed) digitTab.btn.focus({ preventScroll: true });
+      return true;
+    }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }

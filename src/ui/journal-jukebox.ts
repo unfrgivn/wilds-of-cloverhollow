@@ -1,6 +1,6 @@
 import "./journal-jukebox.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey } from "./journal-nav";
+import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
 import type { JukeboxMeta } from "./journal-options";
 import {
   buildTrackCard, createAlbumTransportButtons, createCuratorMedallion, EMPTY_FAVORITES_COPY,
@@ -292,6 +292,12 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const filterDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
     if (filterDelta !== 0) { stop(); stepTab(filterDelta); return true; }
+    const digitIdx = modalDigitIndex(event, filterBtns.length);
+    const digitTarget = digitIdx === -1 ? undefined : filterBtns[digitIdx];
+    if (digitTarget !== undefined) {
+      stop(); applyFilter(digitTarget.id, true);
+      digitTarget.btn.focus({ preventScroll: true }); return true;
+    }
     if (
       (key === "," || key === "." || key === "MediaTrackPrevious" || key === "MediaTrackNext") &&
       noMod

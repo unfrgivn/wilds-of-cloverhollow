@@ -1,4 +1,5 @@
 import "./battle-defeat.css";
+import { attachDefeatKeycap, createDefeatCoachStrip } from "./battle-defeat-coach";
 import { element, setAttribute, setText } from "./dom";
 import { modalDigitIndex, type ModalDigitKeyEvent } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
@@ -16,7 +17,7 @@ export function battleDefeatDigitChoice(
 }
 
 export type BattleDefeatView = {
-  visible: boolean; message: string; selected: DefeatChoiceId; resumeDetail: string;
+  visible: boolean; message: string; selected: DefeatChoiceId; resumeDetail: string; tip?: string;
 };
 export type BattleDefeatOverlay = {
   render: (view: BattleDefeatView) => void;
@@ -64,6 +65,7 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
   message.setAttribute("aria-live", "polite");
   message.setAttribute("aria-atomic", "true");
   header.append(portrait, message);
+  const coach = createDefeatCoachStrip();
   const options = element("div", "battle-defeat-options");
   options.setAttribute("role", "listbox");
   options.setAttribute("aria-label", "Options");
@@ -72,11 +74,12 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
   resume.button.setAttribute("aria-label", "Resume from last save");
   const title = createOption("title", "Main menu", "Return to title screen", chooseLater);
   title.button.setAttribute("aria-label", "Main menu: Return to title screen");
+  attachDefeatKeycap(resume.button, "1");
+  attachDefeatKeycap(title.button, "2");
 
   options.append(resume.button, title.button);
-  panel.append(header, options);
-  section.append(panel);
-  root.append(section);
+  panel.append(header, coach.root, options);
+  section.append(panel); root.append(section);
 
   window.addEventListener("keydown", (event) => {
     if (
@@ -94,6 +97,7 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
       const wasVisible = !section.hidden;
       section.hidden = !view.visible;
       setText(message, view.message);
+      coach.sync(view.tip);
       setText(resume.detail, view.resumeDetail);
       setAttribute(
         resume.button,

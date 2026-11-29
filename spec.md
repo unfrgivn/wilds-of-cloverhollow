@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 440 + Phase D + PR #80/#81 Complete: Docked Journal MAP Home/End & N/Shift+N/,/. Full Keyboard Parity with PR #81 Fullscreen Valley Map + journal-field-note-dialog/cutscene-render-fx Splits, Seated Touch SIT Prompt Clean Suppression & New Discovery! Walkthrough Step Progress Bar + Universal Keyboard Parity, Docked Journal MAP KeyC Focus-Current-Land Parity & Historic 100% Global <=420-Line src/ Gate, Cozy Rest-Spot Living Serenity — Biome-Themed Resting Watercolor Motes & Peaceful Storybook Rest Plaque, Journal OPTIONS Music Box Repeat-Safe Arrows & KeyR Reset, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Save Bookmarks Anti-Double-Confirm & Unified 82-CSS A11y Gate, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 441 + Phase D + PR #80/#81 Complete: Battle Recovery Maddie's Cozy Coach Tip & Desktop 1/2 Keycaps + Valley Merit Ribbon Toast Live N/20 Progress Pill & Tap-to-Dismiss, Docked Journal MAP Home/End & N/Shift+N/,/. Full Keyboard Parity, Seated Touch SIT Prompt Clean Suppression & New Discovery! Walkthrough Step Progress Bar + Universal Keyboard Parity, Docked Journal MAP KeyC Focus-Current-Land Parity & Historic 100% Global <=420-Line src/ Gate, Cozy Rest-Spot Living Serenity, Journal OPTIONS Music Box Repeat-Safe Arrows & KeyR Reset, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Save Bookmarks Anti-Double-Confirm, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5516,7 +5516,14 @@ trunks keep its two exits.
   `"Main menu: Return to title screen"`, Milestone 304 / Track E19BB; unmodified
   `Digit1`/`Digit2` via `modalDigitIndex(event, 2)` instantly selects
   `"resume"` or `"title"` while the overlay is visible, ignoring key repeat,
-  modified keys, and focused form inputs, Milestone 364 / Track E19CK) with
+  modified keys, and focused form inputs, Milestone 364 / Track E19CK;
+  Milestone 440 adds zero-cycle `src/ui/battle-defeat-coach.{ts,css}` mounting
+  Maddie's `"determined"` circular watercolor medallion (`26 px` desktop /
+  `22 px` compact phone) and spoiler-free `.battle-defeat-tip` (`MADDIE'S TIP`
+  tailored via pure `battleDefeatCoachTip(world, critterId)` in
+  `src/shell/defeat-flow.ts` with strict §1.2 `hooded-kid` secrecy) between
+  header and options, plus beveled `aria-hidden="true"` `1`/`2` desktop keycaps
+  `.battle-defeat-key` hidden cleanly under `:root[data-touch="on"]`) with
   `Resume from last save` (restoring `saveSession.lastSaved()`
   via synchronous `SaveStore.latestRaw()`, or `respawnAtSafeSpot(world, state)`
   in `src/core/sim.ts` when no save exists or in QA-restricted mode, followed
@@ -8375,9 +8382,14 @@ trunks keep its two exits.
   game/QA switch so paused harness steps and saves never emit false toasts)
   watches newly unlocked ribbons via `newlyEarnedRibbons`, enqueues a die-cut
   cream-and-gold **Merit Ribbon Earned Toast** (`src/ui/ribbon-toast.ts` +
-  `src/ui/ribbon-toast.css`, `RIBBON_TOAST_DURATION_MS = 3200`, `role="status"`,
+  `src/ui/ribbon-toast.css` + `src/ui/ribbon-toast-polish.css`,
+  `RIBBON_TOAST_DURATION_MS = 3200`, `role="status"`,
   `aria-live="polite"`, `data-ribbon-id`, colored stitched rosette SVG with zero
-  `<text>` nodes, `"RIBBON EARNED"` eyebrow + `"<Title> ★"`, safe-area top-right
+  `<text>` nodes, `"RIBBON EARNED"` eyebrow + live `.ribbon-toast-count`
+  `N/20` progress pill turning golden `.is-complete` `★ 20/20!` when complete
+  via optional `progress` on `enqueue` & `formatRibbonToastProgress`, plus
+  instant `.is-interactive` tap/click-to-dismiss with `stopPropagation()` in
+  Milestone 440 + `"<Title> ★"`, safe-area top-right
   on desktop / top-center on touch, hidden in photo/title/cutscene/credits as
   well as while Dream Memory Shrine `data-shrine="open"`, Room Decor Picker
   `data-decor="open"`, or Harmony Flute Wheel `data-flute-wheel="open"` is open

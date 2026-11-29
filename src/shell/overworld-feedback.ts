@@ -394,7 +394,10 @@ export function createRibbonCelebrationSync(
       ) return;
       const nextSummary = evaluateMeritRibbons(world, state, records);
       const earned = newlyEarnedRibbons(lastSummary, nextSummary);
-      if (earned.length > 0) { toast.enqueue(earned); onEarned(); }
+      if (earned.length > 0) {
+        toast.enqueue(earned, { earned: nextSummary.earned, total: nextSummary.total });
+        onEarned();
+      }
       lastSummary = nextSummary;
       lastSnapshot = {
         stickers: state.stickers, prizes: state.prizes, caughtFish: state.caughtFish,

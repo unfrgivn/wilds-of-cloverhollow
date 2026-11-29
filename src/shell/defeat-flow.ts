@@ -70,6 +70,32 @@ export function defeatEffectForTransition(
   return null;
 }
 
+const DEFAULT_DEFEAT_COACH_TIP =
+  "Peek feelings with F, match counters to charge Together!, or pin Bubble Charm & Steady Star!";
+
+function answerCommandLabel(world: Pick<World, "battle">, answer: string): string {
+  if (answer === "soothe") return world.battle.commands.soothe.label;
+  if (answer === "snack") return world.battle.commands.snack.label;
+  return answer.length === 0 ? answer : `${answer.slice(0, 1).toUpperCase()}${answer.slice(1)}`;
+}
+
+/** Returns a spoiler-free Maddie coaching hint tailored to a critter's first feeling. */
+export function battleDefeatCoachTip(
+  world: Pick<World, "critters" | "battle">,
+  critterId: string | null,
+): string {
+  if (critterId === null || critterId === "hooded-kid") return DEFAULT_DEFEAT_COACH_TIP;
+  const firstFeeling = world.critters[critterId]?.feelings[0];
+  if (firstFeeling === undefined) return DEFAULT_DEFEAT_COACH_TIP;
+  const spec = world.battle.feelings[firstFeeling];
+  if (spec === undefined) return DEFAULT_DEFEAT_COACH_TIP;
+  const commandLabel = answerCommandLabel(world, spec.answer);
+  return (
+    `Match ${spec.label} with ${commandLabel} to charge Sparkle, ` +
+    "or try Bubble Charm & Steady Star pins!"
+  );
+}
+
 export function defeatResumeDetail(
   world: World,
   state: State,
@@ -217,6 +243,7 @@ export function createDefeatController(deps: DefeatControllerDeps): DefeatContro
         message: "",
         selected,
         resumeDetail: "",
+        tip: "",
       });
       return;
     }
@@ -226,6 +253,7 @@ export function createDefeatController(deps: DefeatControllerDeps): DefeatContro
       message: battle.message,
       selected,
       resumeDetail: defeatResumeDetail(deps.world, state, saved, deps.minigameRecords?.()),
+      tip: battleDefeatCoachTip(deps.world, state.battle?.critterId ?? null),
     });
   };
 

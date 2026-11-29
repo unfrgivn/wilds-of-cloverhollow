@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 399 + Phase D Complete: 100% Universal Journal Overlay OS/Browser Chord Passthrough & 100% Global <=460-Line src/ Architecture Gate Across All 475 Non-types.ts Modules, Ask Maddie Interactive Wayfinder Bubble (Multi-Step Route Breadcrumbs, Tap/Escape Instant Dismiss & Golden Auto-Fade Timer Bar), Inventor Workbench OS-Modifier Safety & <=460-Line UI/Render Gates, World Explorer Atlas KeyH Jump-to-Current-Land, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 400 + Phase D Complete: World Explorer Atlas Interactive Area Field Spotlight Cards & Live OST Preview, 100% Universal Journal OS-Chord Passthrough & Global <=460-Line src/ Gate Across All 475+ Modules, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8981,7 +8981,27 @@ trunks keep its two exits.
     `Escape`/`Backspace`/`X`/`B`/backdrop/`×` focus restoration to
     `.journal-world-atlas-btn`, `>= 44 px` touch targets under `:root[data-touch="on"]`,
     100% WCAG 1.1.1 / ARIA 1.2 / zero-sticky-hover / `#6b9e56` `:focus-visible` /
-    dual Reduced Motion / `-webkit-touch-callout: none` parity.
+    dual Reduced Motion / `-webkit-touch-callout: none` parity. **Milestone 399**
+    upgrades World Explorer Atlas into an interactive storybook field atlas:
+    `evaluateWorldAtlas` (`src/core/world-atlas.ts`, `< 215` lines) enriches every
+    revealed `WorldAtlasEntry` with `trackId: JukeboxTrack | null`, area-scoped
+    `puzzles: readonly WorldAtlasPuzzleRef[]` (from `evaluatePuzzleLedger`), and
+    deduplicated spoiler-safe `critters: readonly WorldAtlasCritterRef[]` (calmed
+    named via `state.stickers` & `world.stickers.catalogue` vs `name: "???"`,
+    replacing `"hooded-kid"` with `"mystery-hood"` & `name: "???"` pre-reveal so
+    zero `/milo/i` or `/hooded-kid/i` strings appear anywhere in serialized JSON);
+    pure zero-cycle `src/ui/journal-world-atlas-detail.{ts,css}` (routed into
+    `ui-journal-modals`) exports `biomeSkyLabel` and `buildAtlasAreaSpotlight` so
+    clicking or pressing `Enter`/`Space` on any revealed area card opens its full
+    `.journal-world-atlas-spotlight` (`role="region"`) displaying `← Back to Atlas`,
+    `‹ N / M ›` revealed-area pager (`ArrowLeft`/`ArrowRight`/`[`/`]`/`Home`/`End`/
+    `KeyH`/Gamepad `LB`/`RB`), biome left-accent hero banner (`★ Here`, Land pill,
+    Biome Sky pill, `☕ Rest Spot`, `🚌 Star-Line Bus`), live soundtrack strip with
+    `▶ Listen` / `♪ Playing!` button wired via `onSelectTrack` (`src/ui/journal-field-note.ts`)
+    to play the area's real stereo OST track, and a 2-column `SPATIAL PUZZLES` &
+    `WILD CRITTERS` field intel grid, with first `Escape`/dismiss closing only
+    Spotlight and restoring focus cleanly to the originating `.journal-world-atlas-item`
+    card and `>= 44 px` touch buttons under `:root[data-touch="on"]`.
   `ArrowLeft`/`ArrowRight`/unmodified `[`/`]` (guarded with `!ctrlKey && !metaKey && !altKey` so
   OS/browser back/forward chords never hijack the shelf, Milestone 391 / Track E19DB)/`Home`/`End`
   and Steam Deck / Gamepad `LB`/`RB`

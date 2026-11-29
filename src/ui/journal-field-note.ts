@@ -207,8 +207,8 @@ export function createJournalFieldOverlays(options?: {
   const arcade = createJournalArcadeLedger({ ...peerHooks("arcade"), onStep: options?.onStep });
   const cast = createJournalCastYearbook({ ...peerHooks("cast"),
     onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter });
-  const worldAtlas = createJournalWorldAtlas({ ...peerHooks("atlas"),
-    onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter });
+  const worldAtlas = createJournalWorldAtlas({ ...peerHooks("atlas"), onStep: options?.onStep,
+    onFilterChange: options?.onJukeboxFilter, onSelectTrack: options?.onSelectTrack });
   const peerModals = {
     chronicle, skills: skillBook, arcade, cast, atlas: worldAtlas, weather: weatherAlmanac,
     ribbons: ribbonsShowcase, hearts: heartsAlbum, encore: encoreCase,

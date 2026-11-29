@@ -14635,5 +14635,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-399.test.ts` and `tests/e2e/milestone-399.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-399`, `398`, `397`, `396`, `394`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `68` CSS files guarded), and Chromium & WebKit e2e (`milestone-399`, `398`, `383`, `362`, `379`).
 
+## Milestone 400: World Explorer Atlas Interactive Area Field Spotlight Cards (`Puzzles`, `Spoiler-Safe Critter Roster`, `Biome Sky`, `Rest`/`Bus` & Live `♪ Preview Theme` Audio Button) **Status:** ✅ Completed (2026-11-29)
+- Transforms Fae & Jordan's 54-Area World Explorer Atlas into an interactive
+  storybook field guide where clicking or pressing `Enter`/`Space` on ANY
+  revealed area opens its full **Area Field Spotlight Card** displaying exact
+  spatial puzzles (with mechanics & rewards), spoiler-safe critter roster
+  (calmed names vs `? Mystery Critter` with strict `spec.md` §1.2 Milo
+  secrecy), biome sky, landmarks, `‹ Prev / Next ›` stepping, and a live
+  **`▶ Listen` / `♪ Playing!`** Web Audio OST preview button — zero
+  `src/core/sim.ts`, `src/core/save.ts`, `src/main.ts`, `src/render/`,
+  `src/ui/journal.css`, or `content/` edits, zero save-version bumps, zero
+  replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Pure Area Field Intel (`src/core/world-atlas.ts` `203 < 215`):
+  - Extended `WorldAtlasEntry` with `trackId`, `puzzles` (`evaluatePuzzleLedger`),
+    and deduplicated `critters` (`area.critters` + `area.recurring.dens`),
+    strictly masking `"hooded-kid"` -> `"mystery-hood" / "???"` pre-reveal.
+- Interactive Spotlight Card (`src/ui/journal-world-atlas-detail.ts` `228 <
+  230`, `src/ui/journal-world-atlas-detail.css` `163 < 165`,
+  `src/ui/journal-world-atlas.ts` `315 < 320`, `src/ui/journal-field-note.ts`
+  `446 < 450`):
+  - Routed into `ui-journal-modals` with zero circular imports, reference-identical
+    `WORLD_ATLAS_COMPASS_MARKUP` re-export, two-stage `Escape`/dismiss focus
+    restoration, `Home`/`End`/`KeyH`/`[`/`]`/Gamepad `LB`/`RB`, and 100%
+    zero-sticky-hover / `#6b9e56` `:focus-visible` / ARIA 1.2 / dual Reduced
+    Motion / `>= 44 px` touch parity.
+- Evidence: `tests/unit/milestone-400.test.ts`,
+  `tests/e2e/milestone-400.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m399-atlas-spotlight-1280.jpg` and
+  `m399-atlas-spotlight-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**478/478 unit files / 2,991 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `162.41 kB`, max
+  non-vendor `395.74 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `69` CSS files guarded), 8/8
+  Chromium & WebKit Atlas e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

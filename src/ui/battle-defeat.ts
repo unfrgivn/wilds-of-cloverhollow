@@ -1,16 +1,23 @@
 import "./battle-defeat.css";
 import { element, setAttribute, setText } from "./dom";
+import { modalDigitIndex, type ModalDigitKeyEvent } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
 export type DefeatChoiceId = "resume" | "title";
 
-export type BattleDefeatView = {
-  visible: boolean;
-  message: string;
-  selected: DefeatChoiceId;
-  resumeDetail: string;
-};
+/** Maps unmodified Digit1/Digit2 to a visible Battle Defeat option, else null. */
+export function battleDefeatDigitChoice(
+  event: ModalDigitKeyEvent & { repeat?: boolean },
+  visible: boolean,
+): DefeatChoiceId | null {
+  if (!visible || event.repeat === true) return null;
+  const idx = modalDigitIndex(event, 2);
+  return idx === 0 ? "resume" : idx === 1 ? "title" : null;
+}
 
+export type BattleDefeatView = {
+  visible: boolean; message: string; selected: DefeatChoiceId; resumeDetail: string;
+};
 export type BattleDefeatOverlay = {
   render: (view: BattleDefeatView) => void;
   onChoose: (callback: (id: DefeatChoiceId) => void) => void;
@@ -71,10 +78,18 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
   section.append(panel);
   root.append(section);
 
+  window.addEventListener("keydown", (event) => {
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select") !== null
+    ) return;
+    const picked = battleDefeatDigitChoice(event, !section.hidden);
+    if (picked === null) return;
+    event.preventDefault(); event.stopPropagation(); choose(picked);
+  });
+
   return {
-    onChoose: (callback) => {
-      choose = callback;
-    },
+    onChoose: (callback) => { choose = callback; },
     render: (view) => {
       const wasVisible = !section.hidden;
       section.hidden = !view.visible;

@@ -327,6 +327,10 @@ export function createAudio(
   window.addEventListener("keydown", (event) => {
     unlockFromGesture();
     if (
+      !event.repeat &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
       event.code === "KeyM" &&
       !(
         event.target instanceof HTMLElement &&

@@ -21,6 +21,7 @@ export type JournalMapPage = {
   render: (view: JournalMapView, counts: JournalMapCollectionCounts) => void;
   resetSelection: () => void;
   stepLandFocus: (delta: -1 | 1) => boolean;
+  focusStoryObjectiveLand: () => boolean;
 };
 
 export type JournalMapOptions = {
@@ -73,14 +74,8 @@ export function createJournalMapPage(
     filterButtons.set(spec.id, { button, count, spec });
   }
   filterGroup.addEventListener("keydown", (event) => {
-    if (
-      event.key !== "ArrowLeft" &&
-      event.key !== "ArrowRight" &&
-      event.key !== "Home" &&
-      event.key !== "End"
-    ) {
-      return;
-    }
+    const k = event.key;
+    if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home" && k !== "End") return;
     const buttons = [...filterButtons.values()]
       .map((entry) => entry.button)
       .filter(isElementVisible);
@@ -163,9 +158,7 @@ export function createJournalMapPage(
   let latestView: JournalMapView | null = null;
   let latestPins: Map<string, AtlasPinSummary> = new Map();
 
-  mapTreasuresBtn.addEventListener("click", () => {
-    onOpenTreasures();
-  });
+  mapTreasuresBtn.addEventListener("click", onOpenTreasures);
 
   const syncFilterButtons = (pins: readonly AtlasPinSummary[]): void => {
     for (const [id, entry] of filterButtons) {
@@ -200,11 +193,9 @@ export function createJournalMapPage(
 
   const syncInspector = (view: JournalMapView): void => {
     const inspectId = hoveredLandId ?? selectedLandId;
-    const inspectedPin =
-      inspectId === null ? undefined : latestPins.get(inspectId);
+    const inspectedPin = inspectId === null ? undefined : latestPins.get(inspectId);
     const activeInspected = inspectedPin?.revealed === true ? inspectedPin : undefined;
-    const currentPin =
-      view.currentLand === null ? undefined : latestPins.get(view.currentLand);
+    const currentPin = view.currentLand === null ? undefined : latestPins.get(view.currentLand);
     const activeCurrent = currentPin?.revealed === true ? currentPin : undefined;
 
     let eyebrow = "HERE";
@@ -328,19 +319,30 @@ export function createJournalMapPage(
   };
 
   const visibleLandPins = (): HTMLElement[] =>
-    [...mapLabels.querySelectorAll<HTMLElement>(".journal-map-land.is-revealed")].filter(
-      isElementVisible,
-    );
+    [...mapLabels.querySelectorAll<HTMLElement>(".journal-map-land.is-revealed")]
+      .filter(isElementVisible);
 
-  const focusLandPin = (target: HTMLElement, alwaysNotify: boolean): void => {
-    target.focus();
-    const landId = target.matches(".journal-map-land") ? target.getAttribute("data-land") : null;
-    if (landId === null) return;
+  const selectLand = (landId: string, alwaysNotify: boolean): void => {
     const changed = selectedLandId !== landId;
     selectedLandId = landId;
     hoveredLandId = null;
     if (latestView !== null) syncMapDetail(latestView);
     if (alwaysNotify || changed) options?.onSelectLand?.(landId);
+  };
+
+  const focusLandPin = (target: HTMLElement, alwaysNotify: boolean): void => {
+    target.focus();
+    const landId = target.matches(".journal-map-land") ? target.getAttribute("data-land") : null;
+    if (landId !== null) selectLand(landId, alwaysNotify);
+  };
+
+  const focusStoryObjectiveLand = (): boolean => {
+    const target = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
+    if (target === null) return false;
+    selectLand(target.land.id, true);
+    const pin = visibleLandPins().find((el) => el.dataset.land === target.land.id);
+    pin?.focus({ preventScroll: true });
+    return true;
   };
 
   const stepLandFocus = (delta: -1 | 1): boolean => {
@@ -362,8 +364,7 @@ export function createJournalMapPage(
   };
 
   return {
-    root: mapPage,
-    stepLandFocus,
+    root: mapPage, stepLandFocus, focusStoryObjectiveLand,
     resetSelection: () => {
       selectedLandId = null;
       hoveredLandId = null;

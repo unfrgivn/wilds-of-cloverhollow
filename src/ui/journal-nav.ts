@@ -139,6 +139,7 @@ export type JournalNavHost = {
   hasOpenOverlay: () => boolean;
   handleOverlayKeydown: (event: KeyboardEvent) => boolean;
   stepMapLandFocus: (delta: -1 | 1) => boolean;
+  focusStoryObjectiveLand?: () => boolean;
   stepTrack: (delta: -1 | 1) => void;
   togglePins?: () => boolean;
 };
@@ -317,6 +318,19 @@ export function createJournalNavController(host: JournalNavHost): {
     }
     if (event.target !== null && host.sliderSteppers.has(event.target)) return;
     const page = host.getPage();
+    if (
+      page === "map" &&
+      !host.hasOpenOverlay() &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      event.code === "KeyH" &&
+      host.focusStoryObjectiveLand?.() === true
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (
       page === "notes" &&
       !host.hasOpenOverlay() &&

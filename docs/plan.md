@@ -14896,5 +14896,47 @@ Sound follow-ups from Milestone 37:
 - Evidence: `art/review/m412-post-pr80-baselines-audit.jpg`, unflagged Chromium & WebKit verification across all restored specs, and 99/99 Chromium `ui-gallery`.
 - Gates: `bun run lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `71` CSS files guarded), and 100% Chromium + WebKit e2e pass (`0` snapshot diffs).
 
+## Milestone 413: Living-World Affection & Interaction Watercolor VFX (`"maddie-pet"`, `"sanctuary-pet"`, `"pebble-skip"`) & Valley Chronicle `4-Act Story` Grand Campaign Progress Ribbon **Status:** ✅ Completed (2026-11-29)
+- Celebrates Cloverhollow's living-world heart by blooming pooled watercolor
+  hearts & sparkles whenever Fae pets Maddie, greets any of the 22 befriended
+  Wildlife Sanctuary critters, or skips pebbles at the pond/shore (reusing the
+  pre-allocated 32-sprite `overworld:heal-burst` pool at the exact target world
+  `Point` with zero extra Pixi containers or idle draw calls!), crowns PR `#80`'s
+  woven 4-Act mandatory dungeon campaign with a sleek **`CAMPAIGN PROGRESS`**
+  emerald-to-gold bar & Act 1–4 pips inside Valley Chronicle Tab 4 (`4-Act
+  Story`), and restores 100% green Chromium & WebKit CI on `milestone-398` &
+  `milestone-403` after PR `#80` — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/ui/journal.css`, or `content/` edits, zero save-version
+  bumps, zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Pure Zero-Pixi Affection Burst VFX (`src/render/overworld-affection-vfx.ts`
+  `139 < 140`, `src/render/overworld-heal-vfx.ts` `260 < 265`,
+  `src/render/overworld-effects.ts` `409`, `src/render/view.ts` `430`,
+  `src/shell/tick-effects.ts` `205`):
+  - Exported `OverworldAffectionKind`, `AFFECTION_BURST_TINTS`,
+    `isAffectionBurstKind`, and `emitAffectionBurst` with 38-tick bloom +
+    10-tick tail fade and strict `rotation: 0` static Reduced-Motion parity,
+    plus `anchorOverride?: Point | null` on `triggerHealBurst` centering bursts
+    on Maddie, Sanctuary critters, and pebble-skip launch spots.
+- Valley Chronicle Grand Campaign Ribbon (`src/ui/journal-chronicle-ribbon.ts`
+  `55`, `src/ui/journal-chronicle-ribbon.css` `165`,
+  `src/ui/journal-chronicle-acts.ts` `136 < 140`, `src/ui/journal-chronicle.ts`
+  `335 < 340`):
+  - Mounted `.journal-acts-ribbon` (`grid-column: 1 / -1`, `role="progressbar"`,
+    polite atomic beat/percent pill, `✓ Act 1`..`Act 4` pips) fitting cleanly
+    above all 4 Act cards with zero clipping across `1280×720` and `874×402`.
+- PR `#80` E2E Restoration: aligned Act 1 route seeds in
+  `tests/e2e/milestone-398.spec.ts` and `tests/e2e/milestone-403.spec.ts` with
+  PR `#80`'s Act 1 dungeon prerequisites.
+- Evidence: `tests/unit/milestone-413.test.ts`,
+  `tests/e2e/milestone-413.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m412-maddie-pet-vfx-1280.jpg`,
+  `m412-campaign-ribbon-1280.jpg`, and `m412-campaign-ribbon-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**491/491 unit files / 3,033 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `163.04 kB`, max
+  non-vendor `402.59 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 14/14 Chromium & WebKit e2e,
+  and 99/99 Chromium `ui-gallery` tests.
+
 
 

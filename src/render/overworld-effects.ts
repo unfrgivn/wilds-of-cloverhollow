@@ -92,6 +92,7 @@ export class OverworldEffectsController {
   private readonly healAnchors: Point[] = [];
   private healBurstKind: HealBurstKind | null = null;
   private healBurstStartTick: number | null = null;
+  private healBurstAnchor: Point | null = null;
   private healBurstActiveCount = 0;
 
   private readonly timeOfDayTint = new Graphics();
@@ -197,14 +198,17 @@ export class OverworldEffectsController {
     this.emotes.clear();
   }
 
-  triggerHealBurst(kind: HealBurstKind): void {
+  triggerHealBurst(kind: HealBurstKind, anchorOverride?: Point | null): void {
     this.healBurstKind = kind;
     this.healBurstStartTick = null;
+    this.healBurstAnchor =
+      anchorOverride == null ? null : { x: anchorOverride.x, y: anchorOverride.y };
   }
 
   clearHealBurst(): void {
     this.healBurstKind = null;
     this.healBurstStartTick = null;
+    this.healBurstAnchor = null;
     this.healBurstActiveCount = 0;
     this.healBurstLayer.visible = false;
     for (const sprite of this.healBurstPool) sprite.visible = false;
@@ -232,15 +236,23 @@ export class OverworldEffectsController {
       return;
     }
     this.healAnchors.length = 0;
-    this.healAnchors.push(playerPos);
-    const partyLimit = Math.min(3, state.party.length);
-    for (let i = 0; i < partyLimit; i += 1) {
-      const member = state.party[i];
-      if (member !== undefined) this.healAnchors.push(member);
+    if (this.healBurstAnchor !== null) {
+      this.healAnchors.push(this.healBurstAnchor);
+    } else {
+      this.healAnchors.push(playerPos);
+      const partyLimit = Math.min(3, state.party.length);
+      for (let i = 0; i < partyLimit; i += 1) {
+        const member = state.party[i];
+        if (member !== undefined) this.healAnchors.push(member);
+      }
     }
     const particles = computeOverworldHealBurst(
       this.healAnchors, elapsed, this.healBurstKind, reducedMotion,
     );
+    if (particles.length === 0) {
+      this.clearHealBurst();
+      return;
+    }
     const drawn = Math.min(particles.length, this.healBurstPool.length);
     let visibleCount = 0;
     for (let i = 0; i < this.healBurstPool.length; i += 1) {

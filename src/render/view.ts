@@ -199,7 +199,9 @@ export class GameView {
   triggerSanctuaryHop(npcId: string, tick: number): void {
     this.microDelights.triggerSanctuaryHop(npcId, tick);
   }
-  triggerHealBurst(kind: HealBurstKind): void { this.effects.triggerHealBurst(kind); }
+  triggerHealBurst(kind: HealBurstKind, anchorOverride?: Point | null): void {
+    this.effects.triggerHealBurst(kind, anchorOverride);
+  }
   resetCamera(): void {
     this.cameraDirector.reset(); this.previewDialogueTags = null;
     this.entities.clearPaperFlips(); this.effects.clearFootsteps();

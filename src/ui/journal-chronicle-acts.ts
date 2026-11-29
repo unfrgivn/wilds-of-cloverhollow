@@ -4,12 +4,14 @@ import type { StoryChronicleSummary } from "../core/story-chronicle";
 import { element, setAttribute } from "./dom";
 import { describePuzzlesTab } from "./journal-chronicle-puzzles";
 import { createPortraitMedallionStack } from "./portrait-medallion";
+export {
+  buildCampaignProgressRibbon, formatCampaignProgressLabel,
+} from "./journal-chronicle-ribbon";
 
 export type ChronicleTabKind = "quests" | "clues" | "scenes" | "campaign" | "puzzles";
 export const CHRONICLE_TABS: readonly ChronicleTabKind[] = [
   "quests", "clues", "scenes", "campaign", "puzzles",
 ];
-
 export type ChronicleTabCopy = {
   tabLabels: Readonly<Record<ChronicleTabKind, string>>;
   gridLabel: string; countText: string; footerText: string; complete: boolean;
@@ -31,14 +33,12 @@ export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-act", String(act.act)); setAttribute(card, "data-status", act.status);
   card.style.setProperty("--act-accent", act.accent);
-
   const head = element("div", "journal-act-head", card);
   const heading = element("div", "journal-act-heading", head);
   const titleRow = element("div", "journal-act-title-row", heading);
   element("span", "journal-act-num", titleRow).textContent = `ACT ${act.act}`;
   element("span", "journal-act-title", titleRow).textContent = act.title;
   element("div", "journal-act-region", heading).textContent = act.region;
-
   const meta = element("div", "journal-act-meta", head);
   const expr = act.status === "done" ? "happy" : "neutral";
   meta.append(
@@ -48,7 +48,6 @@ export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
     : act.status === "active" ? "is-active" : "is-muted";
   element("span", `journal-chronicle-pill ${statusCls}`, meta).textContent =
     act.status === "done" ? "✓ Complete" : act.status === "active" ? "In Progress" : "Upcoming";
-
   const progress = element("div", "journal-act-progress", card);
   const bar = element("div", "journal-act-bar", progress);
   setAttribute(bar, "role", "progressbar");
@@ -61,7 +60,6 @@ export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
   const pct = act.totalCount > 0 ? Math.round((act.doneCount / act.totalCount) * 100) : 0;
   fill.style.width = `${pct}%`;
   element("span", "journal-act-count", progress).textContent = `${act.doneCount}/${act.totalCount}`;
-
   const beatsList = element("ul", "journal-act-beats", card);
   for (const beat of act.beats) {
     const row = element("li", `journal-act-beat ${beat.done ? "is-done" : "is-todo"}`, beatsList);

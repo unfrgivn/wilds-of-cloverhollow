@@ -1,7 +1,8 @@
 import "./journal-chronicle.css";
 import { element, setAttribute, setText } from "./dom";
 import {
-  buildCampaignActCard, campaignSignature, describeChronicleTab, type ChronicleTabKind,
+  buildCampaignActCard, buildCampaignProgressRibbon, campaignSignature, describeChronicleTab,
+  type ChronicleTabKind,
 } from "./journal-chronicle-acts";
 import {
   buildPuzzleCard, buildPuzzleEmptyCard, createPuzzleFilterBar, filterPuzzleEntries,
@@ -19,9 +20,7 @@ import type {
 } from "../core/story-chronicle";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-
 export type ChronicleTabId = ChronicleTabKind;
-
 export type JournalChronicleOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
   onClose?: () => void; onTabChange?: () => void; onStep?: () => void;
@@ -33,7 +32,6 @@ export type JournalChronicleModal = {
   close: () => void; clear: () => void; isOpen: () => boolean;
   stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
 /** Pure inner SVG markup for the hand-inked quill-and-notebook header emblem (no SVG text). */
 export const HEADER_CHRONICLE_MARKUP =
   '<rect x="4.5" y="6.2" width="17.8" height="20.4" rx="2.6" fill="#fffaf0" ' +
@@ -138,7 +136,6 @@ function buildSceneCard(sc: StorySceneEntry): HTMLElement {
   if (!sc.seen) element("p", "journal-scene-hint", card).textContent = sc.hint;
   return card;
 }
-
 function chronicleSignature(tab: ChronicleTabId, pf: PuzzleFilterId,
   s: StoryChronicleSummary): string {
   const qSig = s.quests.map((q) =>
@@ -224,8 +221,10 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
       : activeTab === "scenes" ? summary.scenes.map(buildSceneCard)
       : activeTab === "campaign" ? (summary.campaign?.acts ?? []).map(buildCampaignActCard)
       : filterPuzzleEntries(puzEntries, puzzleFilter).map(buildPuzzleCard);
+    const camp = activeTab === "campaign" ? summary.campaign : undefined;
     const nodes = activeTab === "puzzles" && tiles.length === 0
-      ? [buildPuzzleEmptyCard(puzzleFilter)] : tiles;
+      ? [buildPuzzleEmptyCard(puzzleFilter)]
+      : camp !== undefined ? [buildCampaignProgressRibbon(camp), ...tiles] : tiles;
     grid.replaceChildren(...nodes);
     footer.classList.toggle("is-complete", copy.complete); setText(footer, copy.footerText);
   };

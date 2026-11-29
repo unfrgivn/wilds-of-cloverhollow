@@ -255,10 +255,9 @@ export function createBattleHud(root: HTMLElement): {
     if (peekable) peekToggleHandler();
   });
   calm.addEventListener("keydown", (event) => {
-    if (!peekable) return;
+    if (!peekable || event.repeat) return;
     if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      peekToggleHandler();
+      event.preventDefault(); event.stopPropagation(); peekToggleHandler();
     }
   });
   hud.append(energy, portraits, actionsLeft, calm);

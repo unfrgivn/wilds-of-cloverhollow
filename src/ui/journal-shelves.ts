@@ -50,7 +50,9 @@ function createSlotShell(
   root.append(media, unknown, name);
   root.addEventListener("click", () => onInspect());
   root.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onInspect(); }
+    if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault(); event.stopPropagation(); onInspect();
+    }
   });
   grid.append(root);
   return { root, media, unknown, name };

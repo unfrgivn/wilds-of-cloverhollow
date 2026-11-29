@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 393 + Phase D Complete: Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 100% Shell & Journal OS-Modifier Safety + Backspace Peek/Photo Exit Parity, Field Treasures Digit1-9 Instant Album Launch, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, Global <=475-Line src/ Gate, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 394 + Phase D Complete: 100% W3C ARIA 1.2 role="button" Enter/Space Bubble-Isolation & Repeat-Guard Parity + Ending Credits Backspace Dismiss + Global <=470-Line src/ Gate, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 100% Shell & Journal OS-Modifier Safety + Backspace Peek/Photo Exit Parity, Field Treasures Digit1-9 Instant Album Launch, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, 100% Full-Repo Legacy E2E & Chromium+WebKit Baseline Sweep, Field Treasures Valley Completion Passport, 100% WCAG 2.1.1 Battle Check Parity, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -565,6 +565,7 @@ ios/            Capacitor iOS project (from Milestone 4).
   reference-identically `===` from `src/core/puzzles-queries.ts` `473 -> < 340` lines),
   and Milestone 392 / Track E19DC completing 100% Shell & Journal OS-modifier
   (`Ctrl`/`Meta`/`Alt`) safety across all global/Photo/Journal shortcuts (`if (!noMod && event.code !== "Escape") return;` in `src/shell/input-shortcuts.ts` plus `noMod` guard on Journal focus arrow keys, and `if (event.ctrlKey || event.metaKey || event.altKey) return;` before vertical scroll & horizontal/page-flip `Arrow`/`a`/`d` handling in `src/ui/journal-nav.ts`) so OS/browser chords (`Cmd+P`/`Ctrl+P`, `Cmd+T`/`Ctrl+T`, `Cmd+W`/`Ctrl+W`, `Cmd+F`/`Ctrl+F`, `Cmd+G`/`Ctrl+G`, `Cmd+H`/`Ctrl+H`, `Cmd+B`/`Ctrl+B`, `Cmd+I`/`Ctrl+I`, `Cmd+[`/`Cmd+]`, `Cmd+A`/`Cmd+D`) never hijack game actions while `Escape` always works, adding unmodified `Backspace` exit parity for Battle Field Guide Peek (`src/shell/input-shortcuts.ts`) and Photo Mode (`photoKeyAction("Backspace") === "exit"` in `src/shell/overlay-gates.ts` `< 220` lines), alongside two 100% pure zero-cycle `core-engine` headroom splits — extracting Encore Star-Challenge check-speed modifier helpers (`blendInt`, `briskCheckSpec`, `applyEncoreCheckSpec`) into `src/core/encore-checks.ts` (`< 195` lines, re-exported `===` from `src/core/encore.ts` `472 -> < 290` lines) and extracting Check-v2 view projection & hint helpers (`CheckV2State`, `whichOneSlotsAfter`, `whichOneTargetSlot`, `viewCheckV2`, `checkHintV2`) into `src/core/checks-v2-view.ts` (`< 140` lines, re-exported `===` from `src/core/checks-v2.ts` `472 -> < 365` lines),
+  and Milestone 394 / Track E19DD completing 100% W3C ARIA 1.2 `role="button"` `Enter`/`Space` bubble-isolation (`event.stopPropagation()`) and `!event.repeat` guard parity across every focusable custom `role="button"` control (`src/ui/battle.ts` `.battle-calm` `<= 470` lines so focused `Enter`/`Space` opens Field Guide Peek without bubbling into global `Keyboard` `GAME_KEYS`, `src/ui/journal-shelves.ts` `.journal-slot.is-inspectable`, `src/ui/journal-map.ts` `.journal-map-land.is-revealed`, `src/ui/hud-hints.ts` `.hud-hint`, and `src/ui/credits.ts` `postcardFigure`), adding unmodified `Backspace` dismiss parity to Ending Credits (`src/ui/credits.ts` `< 330` lines, ignoring `Ctrl`/`Meta`/`Alt` chords), and trimming the final 3 files above 470 lines (`src/core/battle-formations-data.ts`, `src/platform/voice-catalog.ts`, `src/shell/title-flow.ts`, each `<= 468` lines with zero behavioral/data/hash changes) to enforce a permanent 100% global `<= 470`-line architecture gate across ALL non-`types.ts` `.ts` modules in `src/` (including `src/main.ts`!),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -5210,9 +5211,9 @@ trunks keep its two exits.
   (`focus({ preventScroll: true })`, with `.credits-screen:focus` /
   `:focus-visible { outline: none; }` so the full-viewport spread shows zero
   focus-ring bleed), and routes `Escape`, `Enter`, Space (`" "`), or unmodified
-  `B`/`X` keydowns (with a `document` fallback when focus leaves `.credits-screen`)
+  `Backspace`/`B`/`X` keydowns (with a `document` fallback when focus leaves `.credits-screen`)
   through the same `onClose` callback and beat guard (Milestone 229 / Track
-  E19Q; Milestone 304 / Track E19BB), while unmodified `ArrowDown`, `ArrowUp`,
+  E19Q; Milestone 304 / Track E19BB; Milestone 394 / Track E19DD), while unmodified `ArrowDown`, `ArrowUp`,
   `PageDown`, `PageUp`, `Home`, and `End` scroll `.credits-screen` smoothly via
   `applyModalScrollKey([screen], event.key)` (calling `preventDefault()` +
   `stopPropagation()` and allowing `event.repeat` so holding Up/Down/PageUp/PageDown

@@ -123,6 +123,7 @@ export function createFishRigSvg(stage: HTMLElement, calibration: FishCalibratio
 export function createReelFishIcon(): SVGSVGElement {
   const fishIcon = document.createElementNS(SVG_NS, "svg");
   fishIcon.setAttribute("viewBox", "0 0 40 40");
+  fishIcon.setAttribute("aria-hidden", "true");
   svgElement("path", fishIcon, {
     d: "M 13 20 L 3 10 L 6 20 L 3 30 Z",
     fill: "#e85a50", stroke: "#3d281c", "stroke-width": "2.8", "stroke-linejoin": "round",

@@ -117,7 +117,7 @@ export function createJournalPostcardsAlbum(
   lbNav.append(lbPrev, lbPos, lbNext); lbBar.append(lbBack, lbNav);
   const lbContent = element("div", "journal-lightbox-content", lightbox);
   const lbImg = document.createElement("img");
-  lbImg.className = "journal-lightbox-img"; lbImg.draggable = false;
+  lbImg.className = "journal-lightbox-img"; lbImg.alt = ""; lbImg.draggable = false;
   element("div", "journal-lightbox-frame", lbContent).append(lbImg);
   const lbMeta = element("div", "journal-lightbox-meta", lbContent);
   const lbText = element("div", "journal-lightbox-text", lbMeta);

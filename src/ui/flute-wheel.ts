@@ -84,7 +84,7 @@ export function fluteWheelStatusText(
   return `Played ${lastName} (${view.entered.length}/${total})`;
 }
 
-/** Maps unmodified Digit1–4 & KeyB keyboard shortcuts while the Harmony Flute Wheel is open. */
+/** Maps unmodified Digit1–4, KeyB, & Backspace shortcuts while the Harmony Flute Wheel is open. */
 export function fluteWheelShortcutAction(event: {
   key: string;
   code: string;
@@ -97,7 +97,12 @@ export function fluteWheelShortcutAction(event: {
   if (event.code === "Digit2" || event.key === "2") return { kind: "note", index: 1 };
   if (event.code === "Digit3" || event.key === "3") return { kind: "note", index: 2 };
   if (event.code === "Digit4" || event.key === "4") return { kind: "note", index: 3 };
-  if (event.code === "KeyB" || event.key === "b" || event.key === "B") return { kind: "close" };
+  if (
+    event.code === "KeyB" || event.key === "b" || event.key === "B" ||
+    event.code === "Backspace" || event.key === "Backspace"
+  ) {
+    return { kind: "close" };
+  }
   return null;
 }
 

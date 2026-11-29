@@ -1,15 +1,6 @@
 import type {
-  Battle,
-  BattleAmbush,
-  BattleFoe,
-  CheckSpec,
-  CommandTargetScope,
-  Critter,
-  Grade,
-  Point,
-  State,
-  Wild,
-  World,
+  Battle, BattleAmbush, BattleFoe, CheckSpec, CommandTargetScope, Critter, Grade, Point,
+  State, Wild, World,
 } from "./types";
 import { initBattlePartyVitals, nextStandingActorIndex } from "./battle-vitals";
 import { oldFriend } from "./encounter";

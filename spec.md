@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 376 + Phase D Complete: System High-Contrast & Forced-Colors Accessibility Layer, Nested Sub-View Backspace Parity & journal-options-controls <=485-Line UI Gate, Strategy Bestiary Live Pin-Adjusted Matchup Odds & Encore Trophy Mastery Badges, Heart-to-Heart Spotlight HIG Fix & Core Headroom Splits, Overworld Dialogue & Battle Talk Digit1-6 Choice Picking, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 377 + Phase D Complete: 100% Universal OS-Modifier Safety & Backspace Dismiss Parity Across All Overlays + discoveries-detect & story-hint-format <=480-Line Core Gate, System High-Contrast & Forced-Colors Accessibility Layer, Nested Sub-View Backspace Parity & journal-options-controls <=485-Line UI Gate, Strategy Bestiary Live Pin-Adjusted Matchup Odds & Encore Trophy Mastery Badges, Heart-to-Heart Spotlight HIG Fix & Core Headroom Splits, Overworld Dialogue & Battle Talk Digit1-6 Choice Picking, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -458,6 +458,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   `makeOptionRow`) into zero-cycle `src/ui/journal-options-controls.ts` (`< 270` lines, routed
   automatically into `ui-journal-modals`, re-exported identically from `src/ui/journal-options.ts`
   `486 -> < 260` lines, bringing every module in `src/ui/` strictly `<= 485` lines),
+  and Milestone 377 / Track E19CT extracting pure DOM-free discovery unlock detection and
+  snapshot diffing (`DiscoveryWorld`, `ObserveSnapshot`, `detectUnlockedDiscoveries`,
+  `diffNewDiscoveries`, `snapshotMatches`, `captureSnapshot`) into zero-cycle
+  `src/shell/discoveries-detect.ts` (`< 150` lines, re-exported identically from
+  `src/shell/discoveries.ts` `488 -> < 370` lines) plus pure zero-cycle story-hint route
+  formatting and types (`StoryHint`, `StoryHintWorld`, `StoryHintState`, `areaDisplayName`,
+  `formatWhereNext`) into `src/core/story-hint-format.ts` (`< 115` lines, routed into
+  `core-engine`, re-exported identically from `src/core/story-hint.ts` `486 -> < 395` lines,
+  bringing every non-`types.ts` module in `src/core/` strictly `<= 480` lines),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -1773,8 +1782,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   thrashing across 60 Hz animation frames), `aria-live="polite"` + `aria-atomic="true"` route
   caption announcements, and an animated origin-to-destination progress strip while the target area
   warms in parallel behind the paper fade.
-  Tapping/clicking the overlay, pressing Confirm/Cancel (`Z`, `Space`, `Enter`,
-  `X`, `B`, `Escape`), or pressing a fresh Gamepad A/B edge skips the scenic hold
+  Tapping/clicking the overlay, pressing unmodified Confirm/Cancel (`Z`, `Space`,
+  `Enter`, `X`, `B`, `Backspace`, or `Escape`; OS `Ctrl`/`Meta`/`Alt` combos
+  ignored on non-`Escape` keys in Milestone 377 / Track E19CT), or pressing a fresh Gamepad A/B edge skips the scenic hold
   immediately (swallowing confirm/cancel so arrival never re-triggers the travel
   interactable and playing `"card-close"` while still awaiting any in-flight
   `setArea`), and `travelSkipButtonLabel` (`src/ui/travel-overlay.ts`, Milestone
@@ -2622,8 +2632,9 @@ ios/            Capacitor iOS project (from Milestone 4).
       `fluteWheelStatusText`) announces melody length, played note progress,
       gentle retries, and shrine awakenings; and unmodified `Digit1`–`Digit4`
       (surfaced via subtle `.flute-wheel-key` rim badges hidden under
-      `:root[data-touch="on"]`) and `KeyB` dismiss shortcuts route cleanly via
-      `fluteWheelShortcutAction` while keeping `>= 44 px` touch targets across
+      `:root[data-touch="on"]`) and `KeyB`/`Backspace` dismiss shortcuts route cleanly via
+      `fluteWheelShortcutAction` (ignoring `Ctrl`/`Meta`/`Alt` combos, Milestone 377 / Track E19CT)
+      while keeping `>= 44 px` touch targets across
       all 4 compass petals and `.flute-wheel-close` on `874×402` phones.
   - **Pushables, Sliding Snowballs & Companion Hold-Switches:** pushable crates
     and rocks move cleanly clamped to walkable/solid polygons; `slides: true`
@@ -3771,7 +3782,10 @@ ios/            Capacitor iOS project (from Milestone 4).
       current button focus across re-renders), and `mountClubhouseHub`
       (`src/ui/workbench.ts`) routes `shortcuts.stepTab(delta)` to
       `decorPicker.stepRecord(delta)` so Steam Deck / Gamepad `LB`/`RB` bumpers
-      spin records live whenever Room Decor Picker is open.
+      spin records live whenever Room Decor Picker is open. Milestone 377 / Track E19CT
+      completes universal OS-modifier safety (`Ctrl`/`Meta`/`Alt` guard on non-`Escape` keys)
+      and unmodified `Backspace` dismiss parity across `decor-picker.ts`, `encore-shrine.ts`,
+      `discoveries.ts` (including `Digit1`–`Digit3`), `flute-wheel.ts`, and `travel-overlay.ts`.
     - **Coin, Ticket & Fish Economy Rebalance (`content/arcade.json`,
       `content/treats.json`, `content/tunables.json`, `content/story/town/shops.ink`,
       `content/story/chapters/act2_bay.ink`, `content/story/systems/arcade.ink`):**

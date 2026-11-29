@@ -14172,5 +14172,20 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-376.test.ts` and `tests/e2e/milestone-376.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-376`, `375`, `374`, `363`, `340`, `335`, `334`, `332`, `317`, `316`, `303`, `298`, `198`, `140`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-journal-modals` `< 250 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), and Chromium & WebKit e2e (`milestone-376`, `375`, `340`, `367`, `soundtrack`, `ui-gallery`, `0` snapshot diffs).
 
+## Milestone 377: 100% Universal OS-Modifier Safety (`Cmd`/`Ctrl`/`Alt` Guard) & `Backspace` Dismiss Parity Across All 5 Remaining Overlays (`encore-shrine`, `decor-picker`, `discoveries`, `flute-wheel`, `travel-overlay`) + Zero-Cycle `src/shell/discoveries-detect.ts` & `src/core/story-hint-format.ts` Headroom Splits (Track E19CT) **Status:** ✅ Completed (2026-11-29)
+- **Universal OS-Modifier Safety & `Backspace` Dismiss Parity Across All 5 Remaining Overlays:**
+  - `src/ui/encore-shrine.ts` (`<= 485` lines): guards non-`Escape` shortcuts with `noMod = !event.ctrlKey && !event.metaKey && !event.altKey` and adds unmodified `Backspace` dismiss parity while preserving `KeyB` verbatim for `milestone-298`/`358`.
+  - `src/ui/decor-picker.ts` (`< 380` lines): guards non-`Escape` shortcuts with `noMod` and adds unmodified `Backspace` dismiss parity alongside `KeyX`/`KeyB`.
+  - `src/shell/discoveries.ts` (`488 -> < 370` lines): guards non-`Escape` shortcuts and `Digit1`–`Digit3` step picks with `noMod` and adds unmodified `Backspace` dismiss parity alongside `KeyX`/`KeyB`.
+  - `src/ui/flute-wheel.ts` (`< 380` lines): maps unmodified `Backspace` -> `{ kind: "close" }` in `fluteWheelShortcutAction` alongside `KeyB` (already rejecting `Ctrl`/`Meta`/`Alt`).
+  - `src/ui/travel-overlay.ts` (`< 350` lines): adds `"Backspace"` to `isTravelSkipKey(code)` (preserving its backwards-compatible signature) and guards non-`Escape` keydowns against `Ctrl`/`Meta`/`Alt` combos.
+- **Zero-Cycle `src/shell/discoveries-detect.ts` Split (`src/shell/discoveries.ts` `488 -> 361` lines, `src/shell/discoveries-detect.ts` `102` lines):**
+  - Extracts pure DOM-free discovery unlock detector and snapshot diff helpers (`DiscoveryWorld`, `ObserveSnapshot`, `detectUnlockedDiscoveries`, `diffNewDiscoveries`, `snapshotMatches`, `captureSnapshot`) into zero-cycle `src/shell/discoveries-detect.ts`, re-exported reference-identically (`===`) from `src/shell/discoveries.ts`.
+- **Pure Zero-Cycle `src/core/story-hint-format.ts` Split (`src/core/story-hint.ts` `486 -> 356` lines, `src/core/story-hint-format.ts` `85` lines):**
+  - Extracts pure story-hint route formatter and types (`StoryHint`, `StoryHintWorld`, `StoryHintState`, `areaDisplayName`, `formatWhereNext`) into 100% pure zero-cycle `src/core/story-hint-format.ts` (routed into `core-engine`, re-exported reference-identically `===` from `src/core/story-hint.ts`), bringing 100% of non-`types.ts` files in `src/core/` strictly `<= 480` lines.
+- Zero behavioral changes, zero save-version bumps, zero replay hash shifts across all 77 recorded + 11 headless sims, zero resting visual pixel changes.
+- Evidence: `tests/unit/milestone-377.test.ts` and `tests/e2e/milestone-377.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`22` files / `106` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `160.41 kB`, `core-engine` `391.61 kB`, max app chunk `render-engine` `393.26 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), and 25/25 Chromium & WebKit e2e (`milestone-377`, `358`, `349`, `327`, `e27-living-title-discoveries`).
+
 
 

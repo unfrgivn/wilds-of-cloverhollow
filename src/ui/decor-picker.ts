@@ -328,8 +328,12 @@ export function createDecorPicker(
     if (activeRoom === null) return false;
     const { code, key } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (!noMod && code !== "Escape") return false;
     const consume = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
-    if (!event.repeat && (code === "Escape" || code === "KeyX" || code === "KeyB")) {
+    if (
+      !event.repeat &&
+      (code === "Escape" || (noMod && (code === "Backspace" || code === "KeyX" || code === "KeyB")))
+    ) {
       close(); return consume();
     }
     const isPrev = code === "BracketLeft" || code === "Comma" ||

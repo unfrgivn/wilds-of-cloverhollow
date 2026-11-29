@@ -3,6 +3,7 @@ import { element, setAttribute, setText } from "./dom";
 import {
   buildCampaignActCard, campaignSignature, describeChronicleTab, type ChronicleTabKind,
 } from "./journal-chronicle-acts";
+import { buildPuzzleCard, puzzlesSignature } from "./journal-chronicle-puzzles";
 import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
 import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
 import {
@@ -144,7 +145,8 @@ function chronicleSignature(tab: ChronicleTabId, s: StoryChronicleSummary): stri
   const sSig = s.scenes.map((sc) => `${sc.id}:${sc.seen ? 1 : 0}`).join(",");
   const hSig = storyHintSignature(s.storyHint);
   const aSig = campaignSignature(s.campaign);
-  return `${tab}|${s.mysterySolved ? 1 : 0}|${hSig}|${aSig}|${qSig}|${cSig}|${sSig}`;
+  const pSig = puzzlesSignature(s.puzzles);
+  return `${tab}|${s.mysterySolved ? 1 : 0}|${hSig}|${aSig}|${pSig}|${qSig}|${cSig}|${sSig}`;
 }
 
 /** Creates the hand-inked Valley Chronicle modal (Town Quests, Mystery Clues, Story Scenes). */
@@ -171,6 +173,7 @@ export function createJournalChronicle(
   const tabDefs: readonly { id: ChronicleTabId; label: string }[] = [
     { id: "quests", label: "Town Quests" }, { id: "clues", label: "Mystery Clues" },
     { id: "scenes", label: "Story Scenes" }, { id: "campaign", label: "4-Act Story" },
+    { id: "puzzles", label: "Puzzles" },
   ];
   const tabBtns = tabDefs.map((def) => {
     const btn = makeButton("journal-chronicle-tab", `Show ${def.label}`, def.label);
@@ -214,7 +217,8 @@ export function createJournalChronicle(
     tiles = activeTab === "quests" ? summary.quests.map(buildQuestCard)
       : activeTab === "clues" ? summary.clues.map(buildClueCard)
       : activeTab === "scenes" ? summary.scenes.map(buildSceneCard)
-      : (summary.campaign?.acts ?? []).map(buildCampaignActCard);
+      : activeTab === "campaign" ? (summary.campaign?.acts ?? []).map(buildCampaignActCard)
+      : (summary.puzzles?.entries ?? []).map(buildPuzzleCard);
     grid.replaceChildren(...tiles);
     footer.classList.toggle("is-complete", copy.complete);
     setText(footer, copy.footerText);

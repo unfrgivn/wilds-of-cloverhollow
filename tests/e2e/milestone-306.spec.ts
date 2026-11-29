@@ -215,7 +215,7 @@ test.describe("Milestone 306: Pinned Current Chapter Main Story Guidance Banner"
         modalInsideViewport: true,
         bannerInsideModal: true,
         maddieCompact: true,
-        tabCount: 4,
+        tabCount: 5,
         allTabsTouchSized: true,
         firstQuestVisible: true,
       });

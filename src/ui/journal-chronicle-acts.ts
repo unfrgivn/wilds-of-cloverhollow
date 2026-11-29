@@ -2,37 +2,34 @@ import "./journal-chronicle-acts.css";
 import type { CampaignActEntry, CampaignActsSummary } from "../core/campaign-acts";
 import type { StoryChronicleSummary } from "../core/story-chronicle";
 import { element, setAttribute } from "./dom";
+import { describePuzzlesTab } from "./journal-chronicle-puzzles";
 import { createPortraitMedallionStack } from "./portrait-medallion";
 
-export type ChronicleTabKind = "quests" | "clues" | "scenes" | "campaign";
+export type ChronicleTabKind = "quests" | "clues" | "scenes" | "campaign" | "puzzles";
+export const CHRONICLE_TABS: readonly ChronicleTabKind[] = [
+  "quests", "clues", "scenes", "campaign", "puzzles",
+];
 
 export type ChronicleTabCopy = {
   tabLabels: Readonly<Record<ChronicleTabKind, string>>;
-  gridLabel: string;
-  countText: string;
-  footerText: string;
-  complete: boolean;
+  gridLabel: string; countText: string; footerText: string; complete: boolean;
 };
 
 /** Deterministic change signature for the 4-Act Story campaign summary. */
 export function campaignSignature(campaign: CampaignActsSummary | undefined): string {
   if (campaign === undefined) return "none";
-  const acts = campaign.acts
-    .map((a) => {
-      const b = a.beats.map((x) => `${x.done ? 1 : 0}${x.label}`).join(";");
-      return `${a.act}:${a.status}:${b}`;
-    })
-    .join("|");
+  const acts = campaign.acts.map((a) => {
+    const b = a.beats.map((x) => `${x.done ? 1 : 0}${x.label}`).join(";");
+    return `${a.act}:${a.status}:${b}`;
+  }).join("|");
   return `${campaign.currentAct}:${campaign.beatsDone}/${campaign.beatsTotal}:${acts}`;
 }
 
 /** Builds a single hand-inked Storybook Act card for the 2x2 4-Act Story grid. */
 export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
   const card = element("article", `journal-act-card is-${act.status}`);
-  card.tabIndex = 0;
-  setAttribute(card, "role", "listitem");
-  setAttribute(card, "data-act", String(act.act));
-  setAttribute(card, "data-status", act.status);
+  card.tabIndex = 0; setAttribute(card, "role", "listitem");
+  setAttribute(card, "data-act", String(act.act)); setAttribute(card, "data-status", act.status);
   card.style.setProperty("--act-accent", act.accent);
 
   const head = element("div", "journal-act-head", card);
@@ -68,11 +65,9 @@ export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
   const beatsList = element("ul", "journal-act-beats", card);
   for (const beat of act.beats) {
     const row = element("li", `journal-act-beat ${beat.done ? "is-done" : "is-todo"}`, beatsList);
-    setAttribute(row, "data-beat", beat.id);
-    setAttribute(row, "data-done", String(beat.done));
+    setAttribute(row, "data-beat", beat.id); setAttribute(row, "data-done", String(beat.done));
     const mark = element("span", "journal-act-mark", row);
-    setAttribute(mark, "aria-hidden", "true");
-    mark.textContent = beat.done ? "✓" : "○";
+    setAttribute(mark, "aria-hidden", "true"); mark.textContent = beat.done ? "✓" : "○";
     element("span", "journal-act-beat-text", row).textContent = beat.label;
   }
   return card;
@@ -86,11 +81,13 @@ export function describeChronicleTab(
   const camp = s.campaign;
   const beatsDone = camp?.beatsDone ?? 0;
   const beatsTotal = camp?.beatsTotal ?? 16;
+  const puz = describePuzzlesTab(s.puzzles);
   const tabLabels: Record<ChronicleTabKind, string> = {
     quests: `Town Quests · ${s.questsDone}/${s.questsTotal}`,
     clues: `Mystery Clues · ${s.cluesFound}/${s.cluesTotal}`,
     scenes: `Story Scenes · ${s.scenesSeen}/${s.scenesTotal}`,
     campaign: `4-Act Story · ${beatsDone}/${beatsTotal}`,
+    puzzles: puz.tabLabel,
   };
   if (tab === "quests") {
     const complete = s.questsDone >= s.questsTotal;
@@ -124,12 +121,17 @@ export function describeChronicleTab(
         : `Explore every corner of the valley to witness all ${s.scenesTotal} storybook scenes!`,
     };
   }
-  const complete = camp?.complete ?? false;
-  const actNum = camp?.currentAct ?? 1;
+  if (tab === "puzzles") {
+    return {
+      tabLabels, gridLabel: "Valley spatial puzzles", complete: puz.complete,
+      countText: puz.countText, footerText: puz.footerText,
+    };
+  }
+  const complete = camp?.complete ?? false; const act = camp?.currentAct ?? 1;
   return {
     tabLabels, gridLabel: "Four-act story campaign", complete,
     countText: complete
-      ? "★ All 4 Acts Complete!" : `Act ${actNum} · ${beatsDone}/${beatsTotal} Beats`,
+      ? "★ All 4 Acts Complete!" : `Act ${act} · ${beatsDone}/${beatsTotal} Beats`,
     footerText: complete ? "★ All 4 Acts & 7 Star Gems Completed across Cloverhollow!"
       : "Track Fae's 4-Act journey from Cloverhollow to the Enchanted Forest!",
   };

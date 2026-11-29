@@ -2,6 +2,7 @@ import { blankInput, type ActionFrame, type SoundCue, type State } from "../core
 import type { CompanionAudioEffect } from "../platform/audio";
 import { createPreferenceStore, type PreferenceAdapter } from "../platform/preference-store";
 import { createDiscoveryCard, type DiscoveryCardOverlay } from "../ui/discovery-card";
+import { modalDigitIndex } from "../ui/journal-nav";
 import {
   captureSnapshot,
   detectUnlockedDiscoveries,
@@ -275,9 +276,14 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (event.code === "ArrowLeft" || event.code === "KeyA" || event.code === "BracketLeft") {
       return consume(event, () => prevStep("ui"));
     }
-    if (noMod && (event.code === "Digit1" || event.code === "Digit2" || event.code === "Digit3")) {
-      return consume(event, () => selectStep(Number(event.code.slice(5)) - 1));
+    if (!event.shiftKey && event.code === "Home") {
+      return consume(event, () => selectStep(0));
     }
+    if (!event.shiftKey && event.code === "End") {
+      return consume(event, () => selectStep(stepCountFor(activeId) - 1));
+    }
+    const digitIdx = modalDigitIndex(event, 9);
+    if (digitIdx !== -1) return consume(event, () => selectStep(digitIdx));
     return true;
   };
 

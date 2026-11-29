@@ -1,17 +1,16 @@
 import { element, setAttribute, setText } from "./dom";
 import {
-  ATLAS_FILTER_SPECS, STORY_OBJECTIVE_PREFIX, SVG_NAMESPACE, atlasFilterIcon,
-  buildFilterObjectives, classifyObjective, type InspectorObjective, type JournalMapView,
+  ATLAS_FILTER_SPECS, STORY_OBJECTIVE_PREFIX, atlasFilterIcon, type JournalMapView,
 } from "./journal-map-helpers";
+import {
+  compassIcon, pinToggleIcon, resolveFullscreenInspectorContent, type FullscreenSelection,
+} from "./map-fullscreen-icons";
 import { formatLandmarkPosition } from "./map-fullscreen-polish";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
-import type { MapLandmark, MapLandmarkKind } from "../core/map-landmarks";
+import type { MapLandmark } from "../core/map-landmarks";
 
-export type FullscreenSelection =
-  | { kind: "land"; id: string }
-  | { kind: "landmark"; id: string }
-  | null;
+export { landmarkKindIcon, type FullscreenSelection } from "./map-fullscreen-icons";
 
 export type FullscreenHudHandlers = {
   onSelectFilter: (filter: AtlasFilter) => void;
@@ -55,55 +54,6 @@ export type FullscreenHud = {
     selection: FullscreenSelection;
   }) => void;
 };
-
-function createSvg(viewBox: string, markup: string, cls?: string): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NAMESPACE, "svg");
-  if (cls !== undefined) svg.setAttribute("class", cls);
-  svg.setAttribute("viewBox", viewBox);
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = markup;
-  return svg;
-}
-
-export function landmarkKindIcon(kind: MapLandmarkKind): SVGSVGElement {
-  const markup = kind === "dungeon"
-    ? '<path d="M4 15V8.2C4 4.8 6.4 2.5 9 2.5s5 2.3 5 5.7V15H4z" fill="#e8c8f5" ' +
-      'stroke="#47321f" stroke-width="1.4" stroke-linejoin="round"/>' +
-      '<path d="M7.2 15v-4.2c0-1.1.8-1.9 1.8-1.9s1.8.8 1.8 1.9V15" fill="#47321f"/>'
-    : kind === "shrine"
-      ? '<path d="M9 2l2.1 4.8L16 9l-4.9 2.2L9 16l-2.1-4.8L2 9l4.9-2.2z" ' +
-        'fill="#ffe68a" stroke="#47321f" stroke-width="1.35" stroke-linejoin="round"/>'
-      : kind === "town"
-        ? '<path d="M2.5 8.5L9 3l6.5 5.5v6.5h-13V8.5z" fill="#fde2b8" stroke="#47321f" ' +
-          'stroke-width="1.4" stroke-linejoin="round"/>' +
-          '<rect x="7.4" y="10.2" width="3.2" height="4.8" rx="0.6" fill="#7a583b"/>'
-        : '<circle cx="9" cy="9" r="5.6" fill="#cbeec2" stroke="#47321f" stroke-width="1.4"/>' +
-          '<circle cx="9" cy="9" r="2.1" fill="#47321f"/>';
-  return createSvg("0 0 18 18", markup, "map-fs-landmark-icon");
-}
-
-function compassIcon(): SVGSVGElement {
-  return createSvg(
-    "0 0 18 18",
-    '<circle cx="9" cy="9" r="7.2" fill="#fffaf2" stroke="#47321f" stroke-width="1.4"/>' +
-      '<path d="M9 3.2l2.1 5.8L9 14.8 6.9 9z" fill="#f2c94c" stroke="#47321f" ' +
-      'stroke-width="1.1" stroke-linejoin="round"/>' +
-      '<path d="M9 3.2l2.1 5.8H6.9z" fill="#e87b65"/>' +
-      '<circle cx="9" cy="9" r="1.2" fill="#47321f"/>',
-    "map-fs-btn-icon",
-  );
-}
-
-function pinToggleIcon(): SVGSVGElement {
-  return createSvg(
-    "0 0 18 18",
-    '<path d="M9 2.2c-3 0-5.2 2.2-5.2 5.1 0 3.7 5.2 8.5 5.2 8.5s5.2-4.8 5.2-8.5' +
-      'C14.2 4.4 12 2.2 9 2.2z" fill="#a2ce8f" stroke="#47321f" stroke-width="1.4" ' +
-      'stroke-linejoin="round"/>' +
-      '<circle cx="9" cy="7.3" r="2.1" fill="#fffaf2" stroke="#47321f" stroke-width="1.1"/>',
-    "map-fs-btn-icon",
-  );
-}
 
 export function createFullscreenHud(handlers: FullscreenHudHandlers): FullscreenHud {
   const topLeft = element("div", "map-fs-hud map-fs-top-left");
@@ -322,89 +272,25 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
       zoomInBtn.disabled = zoom >= maxZoom - 0.005;
       centerGoalBtn.hidden = !hasGoal;
     },
-    syncInspector: ({ view, pins, landmarks, activeFilter, selection }) => {
-      let eyebrow = "HERE";
-      let mode = "here";
-      let title = "Cloverhollow";
-      let stat = "";
-      let summary = "";
-      let items: InspectorObjective[] = [];
+    syncInspector: (params) => {
+      const content = resolveFullscreenInspectorContent(params);
+      tourPrevBtn.disabled = !content.hasRevealed;
+      tourNextBtn.disabled = !content.hasRevealed;
+      setText(tourPosNode, formatLandmarkPosition(params.landmarks, content.pickedLandmarkId));
 
-      const pickedLandmark = selection?.kind === "landmark"
-        ? landmarks.find((lm) => lm.id === selection.id && lm.revealed)
-        : undefined;
-      const hasRevealed = landmarks.some((lm) => lm.revealed);
-      tourPrevBtn.disabled = !hasRevealed;
-      tourNextBtn.disabled = !hasRevealed;
-      setText(tourPosNode, formatLandmarkPosition(landmarks, pickedLandmark?.id ?? null));
-      const pickedLand = selection?.kind === "land" ? pins.get(selection.id) : undefined;
-      const activeLand = pickedLand?.revealed === true ? pickedLand : undefined;
-      const currentPin = view.currentLand === null ? undefined : pins.get(view.currentLand);
+      setText(eyebrowNode, content.eyebrow);
+      setAttribute(eyebrowNode, "data-mode", content.mode);
+      setText(titleNode, content.title);
+      setText(statNode, content.stat);
+      statNode.hidden = content.stat.length === 0;
+      summaryNode.hidden = content.summary.length === 0;
+      if (content.summary.length > 0) setText(summaryNode, content.summary);
 
-      if (pickedLandmark !== undefined) {
-        eyebrow = pickedLandmark.kind.toUpperCase();
-        mode = pickedLandmark.kind;
-        title = pickedLandmark.name;
-        stat = pickedLandmark.puzzlesTotal > 0
-          ? `${pickedLandmark.puzzlesSolved}/${pickedLandmark.puzzlesTotal} puzzles`
-          : (pickedLandmark.isCurrent ? "★ Here" : "");
-        summary = pickedLandmark.summary;
-        const parentName = pins.get(pickedLandmark.landId)?.name ?? pickedLandmark.landId;
-        items.push({ kind: "sticker", text: `Region: ${parentName}` });
-        if (pickedLandmark.isCurrent) items.push({ kind: "story", text: "★ Fae is here now" });
-        if (pickedLandmark.hasActiveBoss) {
-          items.push({ kind: "boss", text: "Active Chaos Boss waiting" });
-        }
-        if (pickedLandmark.hasUnfoundGem) {
-          items.push({ kind: "gem", text: "Star Gem hidden nearby" });
-        }
-        if (pickedLandmark.puzzlesTotal > 0) {
-          const done = pickedLandmark.puzzlesSolved >= pickedLandmark.puzzlesTotal;
-          items.push({
-            kind: done ? "complete" : "sticker",
-            text: done
-              ? `All ${pickedLandmark.puzzlesTotal} puzzles solved ✓`
-              : `${pickedLandmark.puzzlesSolved}/${pickedLandmark.puzzlesTotal} spatial puzzles`,
-          });
-        }
-      } else if (activeFilter !== "all" && activeLand === undefined) {
-        const spec = ATLAS_FILTER_SPECS.find((entry) => entry.id === activeFilter);
-        const matching = [...pins.values()].filter((pin) => matchesAtlasFilter(pin, activeFilter));
-        eyebrow = "FILTER";
-        mode = "filter";
-        title = spec?.title ?? "Atlas Filter";
-        stat = `${matching.length} ${matching.length === 1 ? "land" : "lands"}`;
-        items = buildFilterObjectives(activeFilter, matching);
-      } else {
-        const target = activeLand ?? (currentPin?.revealed === true ? currentPin : undefined);
-        if (target !== undefined) {
-          const isRemote = activeLand !== undefined && activeLand.landId !== view.currentLand;
-          eyebrow = isRemote ? "PIN" : "HERE";
-          mode = isRemote ? "pin" : "here";
-          title = target.name;
-          stat = target.landComplete
-            ? "★ 100%"
-            : target.stickers.total > 0 ? `${target.stickers.owned}/${target.stickers.total}` : "";
-          summary = view.landGuides?.[target.landId] ?? "";
-          items = target.objectives.map((text) => ({
-            kind: classifyObjective(text, target), text,
-          }));
-        }
-      }
-
-      setText(eyebrowNode, eyebrow);
-      setAttribute(eyebrowNode, "data-mode", mode);
-      setText(titleNode, title);
-      setText(statNode, stat);
-      statNode.hidden = stat.length === 0;
-      summaryNode.hidden = summary.length === 0;
-      if (summary.length > 0) setText(summaryNode, summary);
-
-      const nextSig = items.map((item) => `${item.kind}:${item.text}`).join("|");
+      const nextSig = content.items.map((item) => `${item.kind}:${item.text}`).join("|");
       if (nextSig !== listSig) {
         listSig = nextSig;
         listNode.replaceChildren(
-          ...items.slice(0, 5).map((item) => {
+          ...content.items.slice(0, 5).map((item) => {
             const li = element("li", "map-fs-inspector-item");
             setAttribute(li, "data-kind", item.kind);
             if (item.text.startsWith(STORY_OBJECTIVE_PREFIX)) li.classList.add("is-story");

@@ -15500,5 +15500,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Defeat/Ribbon/Battle e2e, and 99/99 Chromium `ui-gallery`
   tests.
 
+## Milestone 442: `New Discovery!` Walkthrough Shell-Level `Home`/`End` & Shift-Safe `modalDigitIndex` Parity (`src/shell/discoveries.ts`) + Pure Zero-Cycle `src/core/sound-cues.ts` & `src/ui/map-fullscreen-icons.ts` Headroom Splits (Track E19EG) **Status:** ✅ Completed (2026-11-29)
+- **`New Discovery!` Walkthrough Shell-Level `Home`/`End` & Shift-Safe `modalDigitIndex` Parity (`src/shell/discoveries.ts` `367 < 380` lines):**
+  - Imports `modalDigitIndex` from `../ui/journal-nav` and binds unmodified `Home` -> `selectStep(0)` and `End` -> `selectStep(stepCountFor(activeId) - 1)` inside `createDiscoveryController.handleKeydown`, matching `discovery-card.ts` even when focus is outside `.discovery-card`.
+  - Replaces the raw `Digit1`–`Digit3` check with Shift-safe, repeat-safe `modalDigitIndex(event, 9)` so `Shift+Digit` never jumps walkthrough steps while unmodified `Digit1`–`Digit3` jump cleanly and OS chords (`Ctrl`/`Meta`/`Alt`) remain unblocked.
+- **Pure Zero-Cycle `src/core/sound-cues.ts` Headroom Split (`src/core/sound.ts` `418 -> 272 < 275` lines):**
+  - Extracts pure sound-cue types, stinger catalog, type guards, and pure predicates (`StingerCue`, `STINGER_CUES`, `isStingerCue`, `SoundCue`, `StorySound`, `storySounds`, `isStorySound`, `isSoundCue`, `echoChimes`, `pushUnique`, `readStoryFlag`, `inkFlagOpened`, `fluteChimeCue`, `recordDiffers`, `treatCount`, `hits`) into 100% pure zero-cycle `src/core/sound-cues.ts` (`157 < 170` lines, routed into `core-engine`, zero imports from `./sound`), re-exporting every public type, constant, and function `===` identically from `src/core/sound.ts`.
+- **Zero-Cycle `src/ui/map-fullscreen-icons.ts` Headroom Split (`src/ui/map-fullscreen-hud.ts` `418 -> 304 < 325` lines):**
+  - Extracts the self-contained inline SVG builders (`landmarkKindIcon`, `compassIcon`, `pinToggleIcon` with `aria-hidden="true"` and zero `<text>`) and pure inspector model resolver (`resolveFullscreenInspectorContent`, `FullscreenSelection`, `FullscreenInspectorContent`) into zero-cycle `src/ui/map-fullscreen-icons.ts` (`126 < 130` lines, routed into `ui-overlays`, zero imports from `./map-fullscreen-hud`), re-exporting `landmarkKindIcon` `===` identically from `src/ui/map-fullscreen-hud.ts` while preserving every HUD DOM/ARIA invariant.
+- Evidence: `tests/unit/milestone-442.test.ts` plus Chromium & WebKit e2e (`milestone-439`, `e27-living-title-discoveries`, `milestone-420`, `map-fullscreen`, `sound`).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-442`, `441`, `438`, `434`, `377`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `84` CSS files guarded), and Chromium & WebKit e2e (`milestone-441`, `439`, `420`, `map-fullscreen`, `e27-living-title-discoveries`, `sound`, `0` snapshot diffs).
+
 
 

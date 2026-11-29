@@ -4,10 +4,12 @@ import {
   type Area, type Direction, type NpcLifeSnapshot, type PartyLifeEntry, type Point,
   type presentCritters, type State, type World,
 } from "../core";
+import type { CozyWeatherKind } from "../core/weather";
 import { dialogueFacing, dialoguePartner, selectFaeOverworldPose } from "./animation";
 import type { Rect } from "./area-view";
 import { makeShadowSprite } from "./battle-view";
 import { interpolatePoint } from "./camera";
+import { companionWeatherIdleReaction } from "./companion-weather-idle";
 import type { RestSpot } from "./companions";
 import { computeCutscenePoseTransform } from "./cutscene-render";
 import {
@@ -47,6 +49,8 @@ export class OverworldEntityLayer {
   private currentAnimation = "idle_down";
   private currentFrame = 0;
   private partyFrames: { id: string; animation: string; frame: number }[] = [];
+  private readonly skyPlayGlints: Sprite[] = [];
+  private skyPlayCount = 0;
   private readonly npcsLayer: EntityNpcLayer;
   private readonly crittersLayer: OverworldCritterAmbientLayer;
 
@@ -74,6 +78,11 @@ export class OverworldEntityLayer {
     this.player.scale.set(0.5);
     this.layers.depth.addChild(this.player);
     for (const sprite of this.partySprites.values()) this.layers.depth.addChild(sprite);
+    for (let i = 0; i < 3; i += 1) {
+      const glint = new Sprite(this.vfx.sparkle);
+      glint.label = `party:sky-play:${i}`; glint.anchor.set(0.5); glint.visible = false;
+      this.skyPlayGlints.push(glint); this.layers.emissiveLayer.addChild(glint);
+    }
   }
 
   clearPaperFlips(): void {
@@ -84,6 +93,8 @@ export class OverworldEntityLayer {
 
   clearArea(): void {
     this.clearPaperFlips();
+    for (const glint of this.skyPlayGlints) glint.visible = false;
+    this.skyPlayCount = 0;
     this.crittersLayer.clearArea();
     this.npcsLayer.clear();
   }
@@ -213,8 +224,10 @@ export class OverworldEntityLayer {
     livingMotion: boolean, activePet: { id: string; elapsed: number } | null, activeRest = false,
     partyLife: readonly PartyLifeEntry[] = [], paperFlipEnabled = false, interpAlpha = 1,
     dialogueTags?: readonly string[], playgroundParty?: PlaygroundEntityOverrides["party"] | null,
-    titleClock = 0,
+    titleClock = 0, weather: CozyWeatherKind = "clear",
   ): void {
+    let activeSkyPlays = 0;
+    for (const glint of this.skyPlayGlints) glint.visible = false;
     const inParty = new Set(state.party.map((member) => member.id));
     for (const [id, sprite] of this.partySprites) {
       const present = inParty.has(id);
@@ -294,11 +307,32 @@ export class OverworldEntityLayer {
         }
         return [{ id: member.id, animation: pgAnim, frame: 0 }];
       }
+      const isPetting = activePet !== null && activePet.id === member.id;
+      const skyPlay = !isPetting && !activeRest && csPose === null && titleClock === 0 &&
+        state.cutscene === undefined
+        ? companionWeatherIdleReaction(
+            member.id, weather, member.motion.moving, state.tick, !livingMotion,
+          ) : null;
+      if (skyPlay !== null) {
+        const glint = this.skyPlayGlints[activeSkyPlays];
+        if (glint !== undefined) {
+          glint.visible = true; glint.width = 28; glint.height = 28;
+          glint.tint = skyPlay.glintTint; glint.alpha = skyPlay.glintAlpha;
+          glint.position.set(
+            transform.x + skyPlay.pose.offsetX,
+            transform.y - content.box.height + skyPlay.glintOffsetY,
+          );
+        }
+        activeSkyPlays += 1;
+      }
       const extra = titleClock > 0 && livingMotion
         ? computeTitleEntityPose(member.id === "maddie" ? "maddie" : "party", titleClock, index)
         : null;
-      const extraPose = csPose !== null && extra !== null
+      const baseExtra = csPose !== null && extra !== null
         ? composePose(csPose, extra) : (csPose ?? extra);
+      const skyPose = skyPlay?.pose ?? null;
+      const extraPose = baseExtra !== null && skyPose !== null
+        ? composePose(baseExtra, skyPose) : (baseExtra ?? skyPose);
       sprite.texture = texture;
       if (texture.defaultAnchor === undefined) throw new Error(`${member.id} anchor missing`);
       sprite.anchor.copyFrom(texture.defaultAnchor);
@@ -321,12 +355,11 @@ export class OverworldEntityLayer {
             width: transform.shadow.width * lift, height: transform.shadow.height * lift,
             alpha: transform.shadow.alpha * lift,
           });
-        } else {
-          applyShadow(shadow, transform.shadow);
-        }
+        } else applyShadow(shadow, transform.shadow);
       }
       return [{ id: member.id, animation: transform.animation, frame: transform.frame }];
     });
+    this.skyPlayCount = activeSkyPlays;
   }
 
   syncCritters(present: ReturnType<typeof presentCritters>): void {
@@ -334,13 +367,8 @@ export class OverworldEntityLayer {
   }
 
   renderCritters(
-    state: State,
-    hasArea: boolean,
-    shadowAlpha: number,
-    previousState: State | undefined,
-    alpha: number,
-    livingMotion: boolean,
-    reducedMotion = false,
+    state: State, hasArea: boolean, shadowAlpha: number, previousState: State | undefined,
+    alpha: number, livingMotion: boolean, reducedMotion = false,
   ): void {
     this.crittersLayer.renderCritters(
       state, hasArea, shadowAlpha, previousState, alpha, livingMotion, reducedMotion,
@@ -348,15 +376,9 @@ export class OverworldEntityLayer {
   }
 
   renderNpcs(
-    state: State,
-    shadowAlpha: number,
-    livingMotion: boolean,
-    npcLife: NpcLifeSnapshot,
-    lifeController: NpcLifeController,
-    previousState?: State,
-    alpha = 1,
-    reducedMotion = false,
-    sanctuaryHop: { npcId: string; elapsed: number } | null = null,
+    state: State, shadowAlpha: number, livingMotion: boolean, npcLife: NpcLifeSnapshot,
+    lifeController: NpcLifeController, previousState?: State, alpha = 1,
+    reducedMotion = false, sanctuaryHop: { npcId: string; elapsed: number } | null = null,
     dialogueTags?: readonly string[],
   ): void {
     this.npcsLayer.renderNpcs(
@@ -372,6 +394,7 @@ export class OverworldEntityLayer {
   get animation(): string { return this.currentAnimation; }
   get frame(): number { return this.currentFrame; }
   get paperFlipScaleX(): number { return this.currentPaperFlipScaleX; }
+  get activeCompanionSkyPlays(): number { return this.skyPlayCount; }
 
   partyInfo(state: State): PartyFrameInfo[] {
     return this.partyFrames.map((frames, index) => {
@@ -381,8 +404,7 @@ export class OverworldEntityLayer {
       return {
         ...frames,
         hidden: member === undefined || content === undefined
-          ? 0
-          : hiddenFraction(member, content.box, leader.point, leader.box),
+          ? 0 : hiddenFraction(member, content.box, leader.point, leader.box),
       };
     });
   }

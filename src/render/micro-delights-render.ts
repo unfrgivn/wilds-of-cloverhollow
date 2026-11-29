@@ -12,6 +12,7 @@ export type MicroDelightsRenderInfo = {
   activeSkips: number;
   activeHopNpc: string | null;
   scenicZoom: number;
+  activeCompanionSkyPlays: number;
 };
 
 const BEACH_BALL_RADIUS = 18;
@@ -212,7 +213,7 @@ export class MicroDelightsRenderer {
     }
   }
 
-  info(state: State): MicroDelightsRenderInfo {
+  info(state: State, activeCompanionSkyPlays = 0): MicroDelightsRenderInfo {
     const activeSkips = this.skips.filter(
       (skip) => skip.area === state.area && stepPebbleSkip(skip, state.tick).active,
     ).length;
@@ -229,6 +230,7 @@ export class MicroDelightsRenderer {
       activeSkips,
       activeHopNpc: hop?.npcId ?? null,
       scenicZoom: Math.round(this.scenicZoom * 1000) / 1000,
+      activeCompanionSkyPlays,
     };
   }
 }

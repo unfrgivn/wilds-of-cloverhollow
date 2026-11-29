@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 380 + Phase D Complete: Steam Deck / Gamepad Photo Mode Corner Stamps & Album/Credits T/Shift+T Stamp Cycling + Pure Zero-Cycle motion-npc Split & <= 475-Line src/render/ Gate, 100% Universal Journal Modal Backspace Back-Navigation & OS-Modifier Safety + input-gamepad/vfx-textures-shapes Splits, Photo Mode Hand-Inked Storybook Postcard Corner Stamps, Universal OS-Modifier & Backspace Overlay Parity, System High-Contrast & Forced-Colors WCAG AAA Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 381 + Phase D Complete: Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan) & Pure Credits Stamp Key Helper, Gamepad Photo Corner Stamps & Album/Credits Stamp Cycling + motion-npc <=475-Line Render Gate, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3880,7 +3880,27 @@ ios/            Capacitor iOS project (from Milestone 4).
     `starGemGlints` (active prismatic Star Gem glint count),
     `petting` (currently petted companion id or `null`), `resting` (active
     rest spot id or `null`), and `microDelights` (`{ beachBall, activeSkips,
-    activeHopNpc, scenicZoom }`, Milestone 188).
+    activeHopNpc, scenicZoom, activeCompanionSkyPlays }`, Milestone 188 &
+    Milestone 379).
+  - **Living-World Weather-Reactive Companion Sky Play** (Milestone 379, pure
+    zero-Pixi/zero-DOM `src/render/companion-weather-idle.ts` routed into
+    `render-engine`, wired cleanly in `src/render/entity-layer.ts`,
+    `src/render/view.ts`, `src/render/micro-delights-render.ts`, and
+    `src/render/view-diagnostics.ts`, 100% presentation-only with zero
+    `src/core` changes and zero visual baseline drift): when standing still
+    outdoors under Cloverhollow's 4 active weather skies (`breeze-petals` ->
+    `"petal-swat"` playful kitty double-hop + `#ffb3d1` pink petal glint,
+    `twilight-fireflies` -> `"firefly-chase"` curious pounce-bob + `#ffe478`
+    gold glint, `sunshower` -> `"puddle-tap"` buoyant double-bounce +
+    `#8be2f7` aqua raindrop glint, `snow-flurry` -> `"snow-catch"` gentle
+    upward catch-bob + `#d6ecff` snow crystal glint), Fae's companions take
+    staggered 28-tick turns (`SKY_PLAY_WINDOW_TICKS = 28` inside
+    `SKY_PLAY_CYCLE_TICKS = 144`: `maddie: 0`, `sue: 48`, `jordan: 96`,
+    fallback `24`) composing a playful `MotionPose` via `composePose` alongside
+    3 pre-allocated pooled `vfx.sparkle` glints on `emissiveLayer` (`visible =
+    false` at rest -> 0 draw calls). Strictly 0-op (`null`, 0 active sky plays)
+    when moving, petting, resting, in cutscenes/title clock, indoors, under
+    Reduced Motion, or in `"clear"` / `"enchanted"` skies.
   - Overworld Micro-Delights & Tactile World Props (Milestone 188 / Elevation
     Track E16, `src/render/micro-delights.ts`,
     `src/render/micro-delights-render.ts`, `src/shell/shell-bindings.ts`,
@@ -5090,7 +5110,15 @@ trunks keep its two exits.
   region `.credits-frame-live` (`role="status"`, `aria-live="polite"`,
   `aria-atomic="true"`) announces `Postcard frame: <Frame Label>` for VoiceOver
   / screen readers with zero visual pixel change and clears its text on Credits
-  hide (`src/ui/credits.{ts,css}`, Milestone 325 / Track E19BN).
+  hide (`src/ui/credits.{ts,css}`, Milestone 325 / Track E19BN). Additionally,
+  while Credits and its commemorative postcard figure are visible, pressing
+  unmodified `T` (`+1`) or `Shift+T` (`-1`) (`handleCreditsStampKey` in
+  `src/ui/credits.ts`, ignoring `Ctrl`/`Meta`/`Alt` and `event.repeat`,
+  Milestone 379) cycles all 5 Hand-Inked Storybook Postcard Corner Stamps via
+  `stepPostcardStamp`, announces `Postcard stamp: <Stamp Label>` in
+  `.credits-frame-live`, and fires `frameStepHandler()` (`"paper-flip"` foley +
+  `lightHaptic()`), completing 100% Photo Mode / Postcard Album / Ending Credits
+  stamp parity with zero resting visual pixel changes.
 - The shell steps the core on every credits tick, and the core holds the
   world still (only the tick, the previous input, and the resting pose
   change), so the ticks and their input stay a replay's.

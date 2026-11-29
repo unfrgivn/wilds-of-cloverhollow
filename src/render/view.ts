@@ -283,10 +283,11 @@ export class GameView {
     );
     this.effects.updateGrassTufts(state, area, playerPos, reducedMotion, paused);
     this.effects.updateFootsteps(state, area.id, playerPos, reducedMotion);
+    const atmosOptions = resolveWeatherAtmosphereOptions(this.world, state, area.id, reducedMotion);
     this.entities.renderParty(
       state, shadowAlpha, prev, alpha, livingMotion,
       activePet, activeRest !== null, npcLife.party, flipOn, alpha, tags,
-      pgOverrides?.party, tl.clock,
+      pgOverrides?.party, tl.clock, indoor ? "clear" : (atmosOptions?.weather ?? "clear"),
     );
     this.entities.renderCritters(
       state, this.areaView !== undefined, shadowAlpha, prev, alpha, livingMotion, reducedMotion,
@@ -313,7 +314,6 @@ export class GameView {
       prev, alpha, paused, reducedMotion, shadowAlpha,
     });
     this.playground.update(area, state, reducedMotion, shadowAlpha);
-    const atmosOptions = resolveWeatherAtmosphereOptions(this.world, state, area.id, reducedMotion);
     this.atmosphere.update(
       area.id, area.width, area.height, tl.ambientTick,
       state.battle === null && state.arcade === null, this.lantern.blend, atmosOptions,

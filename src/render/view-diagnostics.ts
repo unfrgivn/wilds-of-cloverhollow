@@ -59,7 +59,8 @@ export function buildGameViewRenderInfo(s: GameViewRenderInfoSources): GameViewR
     starGemGlints: s.effects.starGemGlintCount, healBurst: s.effects.healBurstInfo(),
     petting: s.petting, resting: s.resting,
     timeOfDay: storyTimeOfDay(world, state).phase, photoMode: s.photoMode,
-    microDelights: s.microDelights.info(state), puzzles: s.puzzles.renderInfo(world, state),
+    microDelights: s.microDelights.info(state, s.entities.activeCompanionSkyPlays),
+    puzzles: s.puzzles.renderInfo(world, state),
     playground: s.playground.renderInfo(s.areaView?.area, state),
     battle: s.battleView.renderInfo(
       state, s.viewportWidth, s.viewportHeight, s.viewWidth, s.viewHeight, s.sceneVisible,

@@ -109,6 +109,15 @@ async function runConsoleCommands(page: Page, commands: readonly string[]): Prom
 async function checkSkillTrayClearance(page: Page, label: string): Promise<void> {
   const tray = page.locator(".battle-skill-tray");
   await expect(tray).toBeVisible();
+  const vp = page.viewportSize();
+  const trayBox = await tray.boundingBox();
+  expect(trayBox, `${label} tray box`).not.toBeNull();
+  if (vp !== null && trayBox !== null) {
+    expect(trayBox.x, `${label} tray left`).toBeGreaterThanOrEqual(0);
+    expect(trayBox.y, `${label} tray top`).toBeGreaterThanOrEqual(0);
+    expect(trayBox.x + trayBox.width, `${label} tray right`).toBeLessThanOrEqual(vp.width + 1);
+    expect(trayBox.y + trayBox.height, `${label} tray bottom`).toBeLessThanOrEqual(vp.height + 1);
+  }
   await expectNoOverlap(tray, page.locator(".battle-energy"), `${label} tray/energy`);
   await expectNoOverlap(tray, page.locator(".sticker-dialogue"), `${label} tray/dialogue`);
   const foes = page.locator(".battle-foes");
@@ -413,6 +422,9 @@ test.describe("Character skill progression", () => {
         "Campfire Glow · 3 MP",
         "Comet Toss",
       ]);
+      await expect(cards.nth(2).locator(".journal-skill-next")).toHaveText(
+        "Next Lv 12: Trailblazer Campfire",
+      );
       await expect(cards.nth(3).locator(".journal-skill-chip")).toHaveText([
         "Double Pounce",
         "Cozy Purr · 2 MP",
@@ -452,6 +464,7 @@ test.describe("Character skill progression", () => {
       await advanceToCommand(page);
       await selectCommandSlot(page, 4);
       await press(page, "Enter");
+      await expect(page.locator(".battle-skill-tray .battle-skill-item")).toHaveCount(6);
       await checkSkillTrayClearance(page, "phone-874-multi");
       if (testInfo.project.name === "chromium") {
         await page.screenshot({
@@ -468,6 +481,7 @@ test.describe("Character skill progression", () => {
       await advanceToCommand(page);
       await selectCommandSlot(page, 4);
       await press(page, "Enter");
+      await expect(page.locator(".battle-skill-tray .battle-skill-item")).toHaveCount(6);
       await checkSkillTrayClearance(page, "phone-874-single");
       await context.close();
     },

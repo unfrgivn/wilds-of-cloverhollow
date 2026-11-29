@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 342)
+Last updated: 2026-11-29 (Milestone 343)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -297,7 +297,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/core/battle-resolve.ts` intact `< 360` lines), zero-cycle `src/content/raw-bundle.ts`
   (`< 240` lines, extracted in Milestone 341 / Track E19BW for static area/prop/surface/fixture JSON
   imports `RAW_AREAS`, `RAW_FIXTURES`, and `RAW_WORLD_BUNDLE`, routed cleanly to `world-content` and
-  slimming `src/content/load.ts` `< 370` lines), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
+  slimming `src/content/load.ts` `< 370` lines), pure zero-cycle `src/core/decor-visitors.ts`
+  (`< 250` lines, extracted in Milestone 343 / Track E19BX for Clubhouse rotating visitors, pure
+  decor query helpers, fish catch counts, and basket/ticket exchanges, re-exported identically via
+  `src/core/decor.ts` `< 350` lines), pure zero-cycle `src/core/checks-steps.ts` (`< 310` lines,
+  extracted in Milestone 343 / Track E19BX for individual battle check steppers `stepPeekaboo`,
+  `stepEcho`, `stepTrace`, `stepCharge`, `stepChain`, `stepCatch`, `stepLean`, and `gradeAim`,
+  re-exported identically via `src/core/checks.ts` `< 300` lines), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
   mounting persistent UI overlay singletons, touch tool buttons, overworld prompt/marks, and
   battle/dialogue chrome rendering), modular zero-cycle `src/shell/lifecycle.ts` (`mountPixiSurface`,
   `startLiveLoop`, `createButtonSwallowTracker`, `createSyncedGameSettings`, `reportBootFailure`,

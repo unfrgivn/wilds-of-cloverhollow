@@ -211,6 +211,14 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     toggleHandler?.(activeModifiers.has(id)); renderAll();
   };
 
+  const setAllModifiers = (enabled: boolean): void => {
+    if (enabled && activeModifiers.size >= ENCORE_MODIFIER_IDS.length) return;
+    if (!enabled && activeModifiers.size === 0) return;
+    if (enabled) for (const id of ENCORE_MODIFIER_IDS) activeModifiers.add(id);
+    else activeModifiers.clear();
+    toggleHandler?.(enabled); renderAll();
+  };
+
   const cycleModifier = (delta: -1 | 1): void => {
     const count = ENCORE_MODIFIER_IDS.length;
     modifierCursor = (((modifierCursor + delta) % count) + count) % count;
@@ -304,6 +312,14 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       return consume(event, () => {
         const modId = ENCORE_MODIFIER_IDS[digitIdx];
         if (modId !== undefined) toggleModifier(modId);
+      });
+    }
+    if (!event.repeat && (code === "Digit0" || code === "Numpad0")) {
+      return consume(event, () => setAllModifiers(false));
+    }
+    if (!event.repeat && code === "KeyC") {
+      return consume(event, () => {
+        setAllModifiers(activeModifiers.size < ENCORE_MODIFIER_IDS.length);
       });
     }
     if (code === "BracketLeft" || code === "BracketRight") {

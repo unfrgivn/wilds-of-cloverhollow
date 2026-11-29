@@ -15018,5 +15018,17 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-418.test.ts` and `tests/e2e/milestone-418.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`21` files / `109` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `163.09 kB`, max app chunk `core-engine` `410.46 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `74` CSS files guarded), 4/4 Chromium & WebKit (`milestone-418`, `417`), and 10/10 Chromium (`map-fullscreen`, `title`, `e1-camera-ground`, `0` snapshot diffs).
 
+## Milestone 419: Dream Memory Shrine 1-Key Star Challenge Presets (`Digit0` Clear-All & `KeyC` Toggle Max `★★★`, preserving full WASD nav), Fullscreen Valley Map `KeyI` Inspector Toggle & Pure Zero-Cycle `src/core/rest-spots-catalog.ts` + `src/render/battle-view-helpers.ts` Headroom Splits (Track E19DT) **Status:** ✅ Completed (2026-11-29)
+- **Dream Memory Shrine 1-Key Star Challenge Presets (`src/ui/encore-shrine.ts`):**
+  - Adds `setAllModifiers(enabled: boolean): void` (no-op guarded, invokes `toggleHandler?.(enabled)`, and re-renders spotlight, Rematch Odds, and live Boss Tactical Scout Strip).
+  - Wires unmodified, non-repeating `Digit0`/`Numpad0` -> clear all modifiers (`0★` Standard Practice) and `KeyC` -> toggle all 3 Star Challenges (`★★★` Max Challenge <-> `0★` Standard) inside `handleKeydown` (`src/ui/encore-shrine.ts <= 360 < 370` lines) while preserving full WASD (`W`/`A`/`S`/`D`) boss grid navigation.
+- **Fullscreen Valley Map `KeyI` Inspector Collapse/Expand Shortcut (`src/ui/map-fullscreen.ts`):**
+  - Wires unmodified, non-repeating `KeyI` beside `KeyL` in `handleKeydown` (`hud.inspectorToggleBtn.click()`) to collapse/expand `.map-fs-inspector` cleanly while keeping `src/ui/map-fullscreen.ts <= 420` lines.
+- **Pure Zero-Cycle `src/core/rest-spots-catalog.ts` & `src/render/battle-view-helpers.ts` Headroom Splits:**
+  - Extracts the 100% pure 55-spot `RestSpot` / `REST_SPOTS` catalog into `src/core/rest-spots-catalog.ts` (`125 < 330` lines, routed into `core-engine`, zero cycles) and re-exports `RestSpot` & `REST_SPOTS` `===` from `src/core/rest-spots.ts` (`445 -> 1 < 160` lines).
+  - Extracts `FAE_BATTLE_SCALE`, `FAE_BATTLE_LAYOUT_HEIGHT`, `renderSingleBattleFoe`, `renderBattlePartyMembers`, and `buildBattleRenderInfo` into `src/render/battle-view-helpers.ts` (`134 < 135` lines, routed into `render-engine`, zero cycles) and re-exports them `===` from `src/render/battle-view.ts` (`442 -> 335 < 340` lines).
+- Evidence: `tests/unit/milestone-419.test.ts` and `tests/e2e/milestone-419.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`19` files / `87` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `163.09 kB`, max app chunk `core-engine` `410.46 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `74` CSS files guarded), 10/10 Chromium & WebKit (`milestone-419`, `385`, `358`, `418`), and 6/6 Chromium (`battle-scene`, `milestone-188`, `clubhouse-petting`, `0` snapshot diffs).
+
 
 

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 311)
+Last updated: 2026-11-28 (Milestone 312)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -281,7 +281,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   `touch-controls.css`, and `qa.css`, zero resting pixel change when unfocused)
   and closes 100% `aria-atomic` live-region parity across every
   `aria-live="polite"` container in `src/ui/*.ts` (including Harmony Flute
-  Wheel's `.flute-wheel-orbs` in `src/ui/flute-wheel.ts`). Milestone 213 (Track
+  Wheel's `.flute-wheel-orbs` in `src/ui/flute-wheel.ts`). Milestone 312 (Track
+  E19BF) hardens PR `#65`'s Claw Machine tries counter (`src/ui/claw.ts`) for
+  ARIA 1.2 / VoiceOver compliance by setting `role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`, and live `aria-label` (`"<left> of <tries> tries left"`)
+  on `.arcade-tries`, `aria-hidden="true"` on `.arcade-tries-label`, and
+  `role="img"` alongside `aria-label` on `.arcade-tries-dots` so screen readers
+  announce tries cleanly without reading raw Unicode glyphs, while restoring the
+  remaining 5 modern `@smoke` e2e specs (`e27-living-title-discoveries`,
+  `milestone-254`, `milestone-259`, `milestone-288`, `milestone-304`) after
+  PR `#52`/`#60`. Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
   `:root[data-cutscene="open"]` (showing the dedicated top-right `.touch-cutscene-skip`
@@ -1802,7 +1811,9 @@ ios/            Capacitor iOS project (from Milestone 4).
   or vertical drift (`emoteNote` and `emoteZzz` at fixed `scale: 0.66`,
   `alpha: 0.85`; `emoteHeart` keeping gentle fade in/out at `x = talk.x`).
 - Living NPC Intelligence & Organic World Cast (Milestones 144–145,
-  `src/core/npc-context.ts`, `content/npc-profiles.json`,
+  `src/core/npc-context.ts`, pure zero-cycle `src/core/npc-chatter.ts` extracted
+  in Milestone 312 / Track E19BF to enforce a global `<= 780`-line `src/`
+  architecture ceiling across every non-`types.ts` module, `content/npc-profiles.json`,
   `src/render/npc-life.ts`, `src/ui/npc-chatter.ts`, `src/render/motion.ts`):
   - Twenty-eight additional blinking 4-direction hand-painted watercolor NPCs
     (`tools/art/build-living-npcs.ts`, `art/recipes/living-npcs.json`; lossless

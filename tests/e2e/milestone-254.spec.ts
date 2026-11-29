@@ -84,38 +84,54 @@ test.describe("Milestone 254: Status-Aware Battle Peek & Meter/Status WCAG Parit
       expect(battle?.firstStrike).toBe("lasso");
       expect(battle?.statuses?.tangled).toBeGreaterThanOrEqual(2);
 
-      // 1. Live Energy/Magic role="meter" WCAG attributes match Fae's live Life & Magic.
+      // 1. Live Health/Energy/Magic role="meter" WCAG attributes match Fae's live vitals.
       const energyMeter = page.locator('.battle-energy-row[role="meter"]');
+      const staminaMeter = page.locator('.battle-stamina-row[role="meter"]');
       const magicMeter = page.locator('.battle-magic-row[role="meter"]');
       await expect(energyMeter).toBeVisible();
+      await expect(staminaMeter).toBeVisible();
       await expect(magicMeter).toBeVisible();
 
       const liveVitals = await page.evaluate(() => {
+        const staminaRow = document.querySelector<HTMLElement>(".battle-stamina-row");
         const magicRow = document.querySelector<HTMLElement>(".battle-magic-row");
         const energyEl = document.querySelector<HTMLElement>(".battle-energy");
         return {
           energyAria: energyEl?.getAttribute("aria-label") ?? "",
+          staminaAttr: staminaRow?.getAttribute("data-energy") ?? "",
           magicAttr: magicRow?.getAttribute("data-magic") ?? "",
         };
       });
-      const energyMatch = /^Energy (\d+) of (\d+)$/.exec(liveVitals.energyAria);
-      expect(energyMatch).not.toBeNull();
-      const expectedEnergy = energyMatch?.[1] ?? "";
-      const expectedEnergyMax = energyMatch?.[2] ?? "";
-      expect(Number(expectedEnergy)).toBe(battle?.energy);
+      const vitalsMatch =
+        /^([A-Za-z]+) Lv (\d+): Health (\d+) of (\d+), Energy (\d+) of (\d+), Magic (\d+) of (\d+)$/
+          .exec(liveVitals.energyAria);
+      expect(vitalsMatch).not.toBeNull();
+      const expectedLife = vitalsMatch?.[3] ?? "";
+      const expectedLifeMax = vitalsMatch?.[4] ?? "";
+      const expectedStamina = vitalsMatch?.[5] ?? "";
+      const expectedStaminaMax = vitalsMatch?.[6] ?? "";
+      const expectedMagic = vitalsMatch?.[7] ?? "";
+      const expectedMagicMax = vitalsMatch?.[8] ?? "";
+      expect(Number(expectedLife)).toBe(battle?.energy);
 
       await expect(energyMeter).toHaveAttribute("aria-valuemin", "0");
-      await expect(energyMeter).toHaveAttribute("aria-valuenow", expectedEnergy);
-      await expect(energyMeter).toHaveAttribute("aria-valuemax", expectedEnergyMax);
+      await expect(energyMeter).toHaveAttribute("aria-valuenow", expectedLife);
+      await expect(energyMeter).toHaveAttribute("aria-valuemax", expectedLifeMax);
       await expect(energyMeter).toHaveAttribute(
         "aria-label",
-        `Life ${expectedEnergy} of ${expectedEnergyMax}`,
+        `Life ${expectedLife} of ${expectedLifeMax}`,
       );
 
-      const magicMatch = /^(\d+)\/(\d+)$/.exec(liveVitals.magicAttr);
-      expect(magicMatch).not.toBeNull();
-      const expectedMagic = magicMatch?.[1] ?? "";
-      const expectedMagicMax = magicMatch?.[2] ?? "";
+      expect(liveVitals.staminaAttr).toBe(`${expectedStamina}/${expectedStaminaMax}`);
+      await expect(staminaMeter).toHaveAttribute("aria-valuemin", "0");
+      await expect(staminaMeter).toHaveAttribute("aria-valuenow", expectedStamina);
+      await expect(staminaMeter).toHaveAttribute("aria-valuemax", expectedStaminaMax);
+      await expect(staminaMeter).toHaveAttribute(
+        "aria-label",
+        `Energy ${expectedStamina} of ${expectedStaminaMax}`,
+      );
+
+      expect(liveVitals.magicAttr).toBe(`${expectedMagic}/${expectedMagicMax}`);
       await expect(magicMeter).toHaveAttribute("aria-valuemin", "0");
       await expect(magicMeter).toHaveAttribute("aria-valuenow", expectedMagic);
       await expect(magicMeter).toHaveAttribute("aria-valuemax", expectedMagicMax);

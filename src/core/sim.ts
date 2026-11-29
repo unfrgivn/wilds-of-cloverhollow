@@ -155,26 +155,14 @@ export function respawnAtSafeSpot(world: World, state: State): State {
   }
   const xpById = new Map(state.party.map((member) => [member.id, member.xp]));
   const party = spawnParty(
-    world,
-    state.ink,
-    targetArea,
-    spawn,
-    state.party.map((member) => member.id),
+    world, state.ink, targetArea, spawn, state.party.map((member) => member.id),
   ).map((member) => ({ ...member, xp: xpById.get(member.id) ?? 0 }));
   const { cutscene: _cutscene, backLink: _backLink, ...rest } = state;
   const arrived: State = restoreFullVitals(clearPlaygroundState(clearPuzzleArea({
     ...rest,
-    area: targetArea.id,
-    player: { x: spawn.x, y: spawn.y },
-    facing: spawn.facing,
-    previousInput: blankInput(),
-    motion: { distance: 0, moving: false },
-    transition: null,
-    party,
-    dialogue: null,
-    battle: null,
-    arcade: null,
-    journalOpen: false,
+    area: targetArea.id, player: { x: spawn.x, y: spawn.y }, facing: spawn.facing,
+    previousInput: blankInput(), motion: { distance: 0, moving: false },
+    transition: null, party, dialogue: null, battle: null, arcade: null, journalOpen: false,
   })));
   const revealed = afterArrival(world, arrived);
   return { ...revealed, ...rollWild(world, revealed, targetArea) };
@@ -625,17 +613,11 @@ function stepTick(
   const walkPerTick =
     (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60;
   const player = resolveOverworldMove(
-    state.player,
-    input.move,
-    walkPerTick,
-    solid,
-    world.tunables.playerRadius,
+    state.player, input.move, walkPerTick, solid, world.tunables.playerRadius,
   );
   const displacementX = player.x - state.player.x;
   const displacementY = player.y - state.player.y;
-  const displacement = Math.sqrt(
-    displacementX * displacementX + displacementY * displacementY,
-  );
+  const displacement = Math.sqrt(displacementX * displacementX + displacementY * displacementY);
   const moved = stepWild(world, state, area, player, true);
   let facing = state.facing;
   if (Math.abs(input.move.x) >= Math.abs(input.move.y) && input.move.x !== 0)

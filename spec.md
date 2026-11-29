@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 445 + Phase D + PR #80/#81 Complete: Battle Recovery Coach Tip I-Key Accuracy Fix, 24/24 Non-Shrinking UI Modal/Banner/Toast Entrance @keyframes Closure Across All 85 CSS Files & Historic 100% Global <=415-Line src/ Gate Across All 537 Non-types.ts Modules, Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Walkthrough Shell Home/End & Shift-Safe modalDigitIndex Parity, Battle Recovery Maddie's Cozy Coach Tip & Desktop 1/2 Keycaps + Valley Merit Ribbon Toast Live N/20 Progress Pill & Tap-to-Dismiss, Docked Journal MAP Home/End & N/Shift+N/,/. Full Keyboard Parity, Seated Touch SIT Prompt Clean Suppression & New Discovery! Step Progress Bar, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 446 + Phase D + PR #80/#81 Complete: 3-Slot Ribbon-Coded Autosave Toast Slot Badge, Illustrated Travel Vignette W3C ARIA 1.2 Progressbar & Held-Backspace Guard + Post-PR #80 Living-NPCs 12/12 E2E Restoration, Battle Recovery Coach Tip I-Key Accuracy Fix, 24/24 Non-Shrinking UI Entrances & Historic 100% Global <=415-Line src/ Gate Across All 537 Non-types.ts Modules, Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Walkthrough Shell Home/End & Step Progress Bar, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1900,11 +1900,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   with `"happy"` circular watercolor bust medallions at `30 px` desktop / `24 px` phone under
   `@media (max-height: 500px)` inside a warm cream halo pill cached by `partyKey` with zero DOM
   thrashing across 60 Hz animation frames), `aria-live="polite"` + `aria-atomic="true"` route
-  caption announcements, and an animated origin-to-destination progress strip while the target area
+  caption announcements, and an animated origin-to-destination W3C ARIA 1.2 progressbar track
+  (`.travel-track`, Milestone 444: `role="progressbar"`, `aria-valuemin="0"`, `aria-valuemax="100"`,
+  live numeric `aria-valuenow`, and `aria-label="Travel progress from <origin> to <destination>"`,
+  with decorative inner track line/fill/marker marked `aria-hidden="true"`) while the target area
   warms in parallel behind the paper fade.
   Tapping/clicking the overlay, pressing unmodified Confirm/Cancel (`Z`, `Space`,
   `Enter`, `X`, `B`, `Backspace`, or `Escape`; OS `Ctrl`/`Meta`/`Alt` combos
-  ignored on non-`Escape` keys in Milestone 377 / Track E19CT), or pressing a fresh Gamepad A/B edge skips the scenic hold
+  ignored on non-`Escape` keys in Milestone 377 / Track E19CT; held unmodified repeating `Backspace`
+  absorbed cleanly via `isTravelRepeatAbsorbKey` in Milestone 444 so it never triggers browser Back), or pressing a fresh Gamepad A/B edge skips the scenic hold
   immediately (swallowing confirm/cancel so arrival never re-triggers the travel
   interactable and playing `"card-close"` while still awaiting any in-flight
   `setArea`), and `travelSkipButtonLabel` (`src/ui/travel-overlay.ts`, Milestone
@@ -9943,7 +9947,11 @@ trunks keep its two exits.
   is active: the dream's last save is the ending's snapshot (section 7.4). Fixture resets don't save.
   In live unpaused gameplay outside QA packs, title, and the harness room, a
   successful autosave displays a compact non-blocking die-cut quill pill
-  (`createSaveToast` in `src/ui/save-toast.ts`, `"Saved"`, bottom-right on
+  (`createSaveToast` in `src/ui/save-toast.ts`, keeping `.save-toast-label` strictly `"Saved"`,
+  paired in Milestone 444 with a ribbon-coded `.save-toast-slot` mini-pill via optional
+  `show(slot?: SaveToastSlot)` & pure `formatSaveToastSlot(slot)` showing `"Slot 1"` sage
+  `#e3f4db`/`#5c9148`, `"Slot 2"` blush-rose `#ffe6f0`/`#c96b8f`, or `"Slot 3"` sunlit-gold
+  `#fff2c2`/`#c99626` from `slotManager.activeSlot()` in `src/main.ts`, bottom-right on
   desktop and bottom-center on touch devices under `data-touch="on"` so it
   never overlaps the bottom-right `✓`/`×` buttons, auto-hiding after 1800 ms,
   respecting reduced motion, and hidden during photo, battle, journal, title,

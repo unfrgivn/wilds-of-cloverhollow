@@ -66,6 +66,45 @@
   color: var(--sticker-ink);
 }
 
+.save-toast-slot[hidden] {
+  display: none;
+}
+
+.save-toast-slot {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1.5px solid #5c9148;
+  border-radius: 999px;
+  background: #e3f4db;
+  color: var(--sticker-ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.save-toast[data-slot="1"] .save-toast-slot {
+  border-color: #5c9148;
+  background: #e3f4db;
+}
+
+.save-toast[data-slot="2"] .save-toast-slot {
+  border-color: #c96b8f;
+  background: #ffe6f0;
+}
+
+.save-toast[data-slot="3"] .save-toast-slot {
+  border-color: #c99626;
+  background: #fff2c2;
+}
+
+.save-toast:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
 :root[data-touch="on"] .save-toast {
   left: 50%;
   right: auto;

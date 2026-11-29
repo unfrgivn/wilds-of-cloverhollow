@@ -3,8 +3,14 @@ import { element, svgElement } from "./dom";
 
 export const SAVE_TOAST_DURATION_MS = 1800;
 
+export type SaveToastSlot = 1 | 2 | 3;
+
+export function formatSaveToastSlot(slot: SaveToastSlot): string {
+  return `Slot ${slot}`;
+}
+
 export type SaveToast = {
-  show: () => void;
+  show: (slot?: SaveToastSlot) => void;
   hide: () => void;
   visible: () => boolean;
 };
@@ -35,7 +41,9 @@ export function createSaveToast(root: HTMLElement): SaveToast {
   const icon = makeQuillIcon();
   const label = element("span", "save-toast-label");
   label.textContent = "Saved";
-  toast.append(icon, label);
+  const slotBadge = element("span", "save-toast-slot");
+  slotBadge.hidden = true;
+  toast.append(icon, label, slotBadge);
 
   let timer: number | null = null;
 
@@ -51,8 +59,17 @@ export function createSaveToast(root: HTMLElement): SaveToast {
     toast.hidden = true;
   };
 
-  const show = (): void => {
+  const show = (slot?: SaveToastSlot): void => {
     clearTimer();
+    if (slot !== undefined) {
+      toast.dataset.slot = String(slot);
+      slotBadge.hidden = false;
+      slotBadge.textContent = formatSaveToastSlot(slot);
+    } else {
+      delete toast.dataset.slot;
+      slotBadge.hidden = true;
+      slotBadge.textContent = "";
+    }
     toast.hidden = false;
     timer = window.setTimeout(() => {
       timer = null;

@@ -19,9 +19,7 @@ const PARTY_CAST_NAMES: Readonly<Record<TravelPartyCastId, string>> = {
 /** Projects live party member IDs into canonical portrait cast order (always Fae first). */
 export function travelPartyCastIds(partyIds?: readonly string[]): TravelPartyCastId[] {
   const present = new Set<string>(["fae"]);
-  if (partyIds !== undefined) {
-    for (const id of partyIds) present.add(id);
-  }
+  if (partyIds !== undefined) for (const id of partyIds) present.add(id);
   return PARTY_CAST_ORDER.filter((id) => present.has(id));
 }
 
@@ -48,13 +46,11 @@ export type TravelOverlayView = {
 };
 
 /** Adapts the Travel Vignette skip button label for touch, gamepad, and keyboard input. */
-export function travelSkipButtonLabel(options: {
-  touchActive?: boolean;
-  inputMode?: HudInputMode;
-}): string {
+export function travelSkipButtonLabel(
+  options: { touchActive?: boolean; inputMode?: HudInputMode },
+): string {
   if (options.touchActive === true) return "Skip";
-  if (options.inputMode === "gamepad") return "Skip · A";
-  return "Skip · Z";
+  return options.inputMode === "gamepad" ? "Skip · A" : "Skip · Z";
 }
 
 export type TravelOverlayController = {
@@ -68,6 +64,13 @@ export type TravelOverlayController = {
 export function isTravelSkipKey(code: string): boolean {
   return code === "KeyZ" || code === "Space" || code === "Enter" ||
     code === "KeyX" || code === "KeyB" || code === "Backspace" || code === "Escape";
+}
+
+export function isTravelRepeatAbsorbKey(event: {
+  code: string; repeat?: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean;
+}): boolean {
+  return event.repeat === true && !event.ctrlKey && !event.metaKey && !event.altKey &&
+    event.code === "Backspace";
 }
 
 function addSvgShape(
@@ -85,41 +88,39 @@ function makeIconSvg(className: string, viewBox: string): SVGSVGElement {
   return svg;
 }
 
+const ICON_FILL = "travel-icon-fill";
+const ICON_ACCENT = "travel-icon-accent";
+const ICON_STROKE = "travel-icon-stroke";
+
 function makeBusIcon(): SVGSVGElement {
   const svg = makeIconSvg("travel-mode-icon", "0 0 24 18");
-  addSvgShape("rect", "travel-icon-fill", svg,
-    { x: "2", y: "3", width: "20", height: "10", rx: "3" });
+  addSvgShape("rect", ICON_FILL, svg, { x: "2", y: "3", width: "20", height: "10", rx: "3" });
   const windows: readonly (readonly [string, string])[] = [
     ["4.5", "4.5"], ["10.5", "4.5"], ["16.5", "3.2"],
   ];
   for (const [x, width] of windows) {
-    addSvgShape("rect", "travel-icon-accent", svg,
-      { x, y: "5.2", width, height: "3.6", rx: "0.8" });
+    addSvgShape("rect", ICON_ACCENT, svg, { x, y: "5.2", width, height: "3.6", rx: "0.8" });
   }
-  addSvgShape("circle", "travel-icon-fill", svg, { cx: "7", cy: "14", r: "2.1" });
-  addSvgShape("circle", "travel-icon-fill", svg, { cx: "17", cy: "14", r: "2.1" });
+  addSvgShape("circle", ICON_FILL, svg, { cx: "7", cy: "14", r: "2.1" });
+  addSvgShape("circle", ICON_FILL, svg, { cx: "17", cy: "14", r: "2.1" });
   return svg;
 }
 
 function makeBoatIcon(): SVGSVGElement {
   const svg = makeIconSvg("travel-mode-icon", "0 0 24 18");
-  addSvgShape("path", "travel-icon-fill", svg, { d: "M 2.5 9.5 L 21.5 9.5 L 18.2 14 L 5.8 14 Z" });
-  addSvgShape("path", "travel-icon-stroke", svg, { d: "M 10.5 6.5 L 15 15.2" });
-  addSvgShape("path", "travel-icon-stroke", svg,
-    { d: "M 8.2 9.5 L 8.2 6.8 L 13.4 6.8 L 13.4 9.5" });
-  addSvgShape("path", "travel-icon-stroke", svg,
-    { d: "M 2 16.2 Q 5.5 14.5 9 16.2 T 16 16.2 T 22 16.2" });
+  addSvgShape("path", ICON_FILL, svg, { d: "M 2.5 9.5 L 21.5 9.5 L 18.2 14 L 5.8 14 Z" });
+  addSvgShape("path", ICON_STROKE, svg, { d: "M 10.5 6.5 L 15 15.2" });
+  addSvgShape("path", ICON_STROKE, svg, { d: "M 8.2 9.5 L 8.2 6.8 L 13.4 6.8 L 13.4 9.5" });
+  addSvgShape("path", ICON_STROKE, svg, { d: "M 2 16.2 Q 5.5 14.5 9 16.2 T 16 16.2 T 22 16.2" });
   return svg;
 }
 
 function makeLiftIcon(): SVGSVGElement {
   const svg = makeIconSvg("travel-mode-icon", "0 0 24 18");
-  addSvgShape("path", "travel-icon-stroke", svg, { d: "M 1.5 4.2 L 22.5 1.8" });
-  addSvgShape("path", "travel-icon-stroke", svg, { d: "M 12 3 L 12 7" });
-  addSvgShape("rect", "travel-icon-fill", svg,
-    { x: "5.5", y: "7", width: "13", height: "9", rx: "2.6" });
-  addSvgShape("rect", "travel-icon-accent", svg,
-    { x: "7.8", y: "9", width: "8.4", height: "3.8", rx: "1" });
+  addSvgShape("path", ICON_STROKE, svg, { d: "M 1.5 4.2 L 22.5 1.8" });
+  addSvgShape("path", ICON_STROKE, svg, { d: "M 12 3 L 12 7" });
+  addSvgShape("rect", ICON_FILL, svg, { x: "5.5", y: "7", width: "13", height: "9", rx: "2.6" });
+  addSvgShape("rect", ICON_ACCENT, svg, { x: "7.8", y: "9", width: "8.4", height: "3.8", rx: "1" });
   return svg;
 }
 
@@ -193,10 +194,17 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   const originLabel = element("span", "travel-stop-label", originEnd);
 
   const track = element("div", "travel-track", route);
-  track.setAttribute("aria-hidden", "true");
-  element("div", "travel-track-line", track);
+  track.setAttribute("role", "progressbar");
+  track.setAttribute("aria-valuemin", "0");
+  track.setAttribute("aria-valuemax", "100");
+  track.setAttribute("aria-valuenow", "0");
+  track.setAttribute("aria-label", "Travel progress");
+  const trackLine = element("div", "travel-track-line", track);
+  trackLine.setAttribute("aria-hidden", "true");
   const trackFill = element("div", "travel-track-fill", track);
+  trackFill.setAttribute("aria-hidden", "true");
   const marker = element("div", "travel-marker", track);
+  marker.setAttribute("aria-hidden", "true");
   const markerIcons = mountModeIcons(marker);
 
   const destEnd = element("div", "travel-endpoint is-destination", route);
@@ -229,9 +237,7 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
     overlay.hidden = true;
     overlay.removeAttribute("data-vignette-id");
     overlay.removeAttribute("data-travel-mode");
-    weatherFx.hidden = true;
-    weatherPill.hidden = true;
-    partyStrip.hidden = true;
+    weatherFx.hidden = true; weatherPill.hidden = true; partyStrip.hidden = true;
     weatherFx.removeAttribute("data-weather");
     weatherPill.removeAttribute("data-weather");
     lastWeather = null;
@@ -239,10 +245,7 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   };
 
   const render = (view: TravelOverlayView): void => {
-    if (!view.visible || view.spec === null) {
-      hide();
-      return;
-    }
+    if (!view.visible || view.spec === null) { hide(); return; }
     const spec = view.spec;
     visible = true;
     overlay.hidden = false;
@@ -285,16 +288,13 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
 
     const weather = view.weather;
     if (weather === undefined || weather === "clear") {
-      weatherFx.hidden = true;
-      weatherPill.hidden = true;
+      weatherFx.hidden = true; weatherPill.hidden = true;
       if (lastWeather !== null) {
-        weatherFx.removeAttribute("data-weather");
-        weatherPill.removeAttribute("data-weather");
+        weatherFx.removeAttribute("data-weather"); weatherPill.removeAttribute("data-weather");
         lastWeather = null;
       }
     } else {
-      weatherFx.hidden = false;
-      weatherPill.hidden = false;
+      weatherFx.hidden = false; weatherPill.hidden = false;
       if (lastWeather !== weather) {
         lastWeather = weather;
         setAttribute(weatherFx, "data-weather", weather);
@@ -306,6 +306,10 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
 
     const pct = Math.min(100, Math.max(0, view.progressPct));
     const pctValue = `${pct.toFixed(2)}%`;
+    setAttribute(track, "aria-valuenow", String(Math.round(pct)));
+    setAttribute(
+      track, "aria-label", `Travel progress from ${spec.originLabel} to ${spec.destinationLabel}`,
+    );
     setStyle(trackFill, "width", pctValue);
     setStyle(marker, "--travel-pct", pctValue);
     setStyle(marker, "--travel-bob-y", `${view.bobY.toFixed(2)}px`);
@@ -314,8 +318,7 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
 
   const onPointerSkip = (event: Event): void => {
     if (!visible) return;
-    event.preventDefault();
-    event.stopPropagation();
+    event.preventDefault(); event.stopPropagation();
     skipHandler?.("pointer");
   };
   overlay.addEventListener("pointerdown", onPointerSkip);
@@ -323,13 +326,15 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
 
   if (typeof window !== "undefined") {
     window.addEventListener("keydown", (event) => {
-      if (!visible || event.repeat || !isTravelSkipKey(event.code)) return;
-      if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
-      if (document.documentElement.dataset.qaConsole === "open") return;
+      if (!visible || document.documentElement.dataset.qaConsole === "open") return;
       if (event.target instanceof HTMLElement &&
         event.target.closest("input, textarea, select") !== null) return;
-      event.preventDefault();
-      event.stopPropagation();
+      if (isTravelRepeatAbsorbKey(event)) {
+        event.preventDefault(); event.stopPropagation(); return;
+      }
+      if (event.repeat || !isTravelSkipKey(event.code)) return;
+      if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
+      event.preventDefault(); event.stopPropagation();
       skipHandler?.("key");
     }, true);
   }

@@ -54,22 +54,19 @@ export function stepBestiaryFilter(current: BestiaryFilter, delta: -1 | 1): Best
   return BESTIARY_FILTERS[next] ?? "all";
 }
 
-function filterEntries(
-  entries: readonly JournalBestiaryEntry[], filter: BestiaryFilter,
-): JournalBestiaryEntry[] {
+function filterEntries(entries: readonly JournalBestiaryEntry[], filter: BestiaryFilter) {
   if (filter === "all") return [...entries];
-  if (filter === "calmed") return entries.filter((entry) => entry.calmed);
-  if (filter === "uncalmed") return entries.filter((entry) => !entry.calmed);
-  return entries.filter((entry) => entry.category === "boss");
+  if (filter === "calmed") return entries.filter((e) => e.calmed);
+  if (filter === "uncalmed") return entries.filter((e) => !e.calmed);
+  return entries.filter((e) => e.category === "boss");
 }
 
 function setAttrs(node: Element, pairs: Record<string, string>): void {
-  for (const [key, value] of Object.entries(pairs)) setAttribute(node, key, value);
+  for (const [k, v] of Object.entries(pairs)) setAttribute(node, k, v);
 }
 function makeButton(className: string, ariaLabel: string, text = ""): HTMLButtonElement {
-  const btn = element("button", className);
-  btn.type = "button"; btn.setAttribute("aria-label", ariaLabel);
-  if (text !== "") btn.textContent = text;
+  const btn = element("button", className); btn.type = "button";
+  btn.setAttribute("aria-label", ariaLabel); if (text !== "") btn.textContent = text;
   return btn;
 }
 function textEl<K extends keyof HTMLElementTagNameMap>(
@@ -77,9 +74,8 @@ function textEl<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const node = element(tag, className, parent); node.textContent = text; return node;
 }
-function isFocusable(node: HTMLElement | null): node is HTMLElement {
-  return node !== null && node.isConnected && node.closest("[hidden]") === null;
-}
+const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
+  node !== null && node.isConnected && node.closest("[hidden]") === null;
 
 function buildTacticalDetail(
   entry: JournalBestiaryEntry, view: JournalBestiaryRenderView, gentleTiming: boolean,
@@ -94,9 +90,8 @@ function buildTacticalDetail(
     const bust = createPortraitMedallion(castId, "happy", {
       size: 60, className: "journal-bestiary-bust",
     });
-    bust.removeAttribute("aria-hidden");
+    bust.removeAttribute("aria-hidden"); medallion.append(bust);
     setAttrs(bust, { role: "img", "aria-label": entry.displayName });
-    medallion.append(bust);
   } else if (entry.image !== null) {
     const portrait = element("div", "journal-bestiary-portrait die-cut", medallion);
     setAttrs(portrait, { role: "img", "aria-label": entry.displayName });
@@ -114,18 +109,15 @@ function buildTacticalDetail(
 }
 
 function viewSignature(
-  view: JournalBestiaryRenderView, filter: BestiaryFilter, activeId: string | null,
-  gentleTiming: boolean,
+  view: JournalBestiaryRenderView, filter: BestiaryFilter, activeId: string | null, g: boolean,
 ): string {
-  const rows = view.entries
-    .map((e) => {
-      const enc = view.encoreByCritter?.[e.critterId];
-      const encKey = enc === undefined ? "" : `:${enc.won ? 1 : 0}/${enc.bestStars}`;
-      return `${e.stickerId}:${e.calmed ? 1 : 0}:${e.calms}:${e.image ? 1 : 0}${encKey}`;
-    })
-    .join(",");
+  const rows = view.entries.map((e) => {
+    const enc = view.encoreByCritter?.[e.critterId];
+    const encKey = enc === undefined ? "" : `:${enc.won ? 1 : 0}/${enc.bestStars}`;
+    return `${e.stickerId}:${e.calmed ? 1 : 0}:${e.calms}:${e.image ? 1 : 0}${encKey}`;
+  }).join(",");
   const pins = (view.equippedBadgeIds ?? []).join(",");
-  const flags = `${gentleTiming ? 1 : 0}:${view.encoreUnlocked ? 1 : 0}`;
+  const flags = `${g ? 1 : 0}:${view.encoreUnlocked ? 1 : 0}`;
   const head = `${filter}|${activeId ?? ""}|${view.calmedCount}/${view.totalCount}`;
   return `${head}|${pins}|${flags}|${rows}`;
 }
@@ -193,9 +185,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     const closingId = activeId; const fromSlot = openedFromSlot; const target = returnFocusEl;
     clear(); options?.onVisibilityChange?.(false);
     if (fromSlot && closingId !== null) {
-      const slot = overlay.parentElement?.querySelector<HTMLElement>(
-        `.journal-stickers .journal-slot[data-sticker="${closingId}"]`,
-      );
+      const sel = `.journal-stickers .journal-slot[data-sticker="${closingId}"]`;
+      const slot = overlay.parentElement?.querySelector<HTMLElement>(sel);
       if (slot !== undefined && isFocusable(slot)) { slot.focus({ preventScroll: true }); return; }
     }
     if (isFocusable(target)) target.focus({ preventScroll: true });
@@ -250,11 +241,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       setText(counter, "0 / 0"); prevBtn.disabled = true; nextBtn.disabled = true;
     } else {
       setAttribute(detail, "data-bestiary-mode", current.calmed ? "tactical" : "silhouette");
-      detail.replaceChildren(
-        current.calmed
-          ? buildTacticalDetail(current, view, gentleTiming)
-          : buildSilhouetteDetail(current),
-      );
+      detail.replaceChildren(current.calmed
+        ? buildTacticalDetail(current, view, gentleTiming) : buildSilhouetteDetail(current));
       setText(counter, `${filtered.indexOf(current) + 1} / ${filtered.length}`);
       prevBtn.disabled = filtered.length < 2; nextBtn.disabled = filtered.length < 2;
     }
@@ -268,18 +256,26 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     if (!openState || latestView === undefined) return false;
     const filtered = filterEntries(latestView.entries, activeFilter);
     if (filtered.length < 2) return false;
-    const next = filtered[cycleIndex(
-      filtered.findIndex((item) => item.stickerId === activeId), filtered.length, delta,
-    )];
+    const idx = filtered.findIndex((item) => item.stickerId === activeId);
+    const next = filtered[cycleIndex(idx, filtered.length, delta)];
     if (next === undefined) return false;
-    activeId = next.stickerId; detail.scrollTop = 0;
-    renderModal(latestView, true); options?.onStep?.();
+    activeId = next.stickerId; detail.scrollTop = 0; renderModal(latestView, true);
+    options?.onStep?.(); return true;
+  };
+  const jumpEntry = (edge: "first" | "last"): boolean => {
+    const vis = latestView ? filterEntries(latestView.entries, activeFilter) : [];
+    if (!openState || latestView === undefined || vis.length < 2) return false;
+    const target = edge === "first" ? vis[0] : vis[vis.length - 1];
+    if (target === undefined || target.stickerId === activeId) return false;
+    activeId = target.stickerId; detail.scrollTop = 0; renderModal(latestView, true);
+    options?.onStep?.();
+    const el = roster.querySelector<HTMLButtonElement>(`[data-bestiary-id="${target.stickerId}"]`);
+    el?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "nearest" });
     return true;
   };
   const setFilter = (next: BestiaryFilter): void => {
     if (activeFilter === next) return;
-    activeFilter = next; detail.scrollTop = 0; roster.scrollTop = 0;
-    options?.onFilterChange?.();
+    activeFilter = next; detail.scrollTop = 0; roster.scrollTop = 0; options?.onFilterChange?.();
     if (openState && latestView !== undefined) renderModal(latestView, true);
   };
   const open: JournalBestiaryControl["open"] = (view, initialStickerId, returnTarget) => {
@@ -294,10 +290,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     const has = (id: string | null | undefined): id is string =>
       id != null && view.entries.some((e) => e.stickerId === id);
     if (has(initialStickerId)) activeId = initialStickerId;
-    else if (!has(activeId)) {
-      const first = view.entries.find((e) => e.calmed) ?? view.entries[0];
-      activeId = first?.stickerId ?? null;
-    }
+    else if (!has(activeId))
+      activeId = (view.entries.find((e) => e.calmed) ?? view.entries[0])?.stickerId ?? null;
     openState = true; signature = ""; detail.scrollTop = 0;
     void preloadPortraitMedallions(); renderModal(view, true);
     const activeItem = activeId === null
@@ -322,9 +316,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   };
 
   for (const [id, btn] of filterButtons) btn.addEventListener("click", () => setFilter(id));
-  prevBtn.addEventListener("click", () => { stepEntry(-1); });
-  nextBtn.addEventListener("click", () => { stepEntry(1); });
-  closeBtn.addEventListener("click", close);
+  prevBtn.addEventListener("click", () => stepEntry(-1));
+  nextBtn.addEventListener("click", () => stepEntry(1)); closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
   banner.addEventListener("click", () =>
     open(latestView, latestView?.entries.find((e) => e.calmed)?.stickerId, banner));
@@ -342,14 +335,22 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
           stop(); setFilter(f); filterButtons.get(f)?.focus({ preventScroll: true }); return true;
         }
       }
+      const active = document.activeElement;
       if (key === "Escape" || (noMod && closeKey)) { stop(); close(); }
+      else if (!event.repeat && (key === "Enter" || key === " ") &&
+        active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
       else if (key === "ArrowLeft" || key === "ArrowRight") {
         stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
+      } else if (noMod && (key === "Home" || key === "End")) {
+        stop();
+        if (!jumpEntry(key === "Home" ? "first" : "last")) {
+          applyModalScrollKey([detail, roster], key);
+        }
       } else if (event.code === "BracketLeft" || key === "[") {
         stop(); setFilter(stepBestiaryFilter(activeFilter, -1));
       } else if (event.code === "BracketRight" || key === "]") {
         stop(); setFilter(stepBestiaryFilter(activeFilter, 1));
-      } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(key)) {
+      } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
         stop(); applyModalScrollKey([detail, roster], key);
       }
       return true;

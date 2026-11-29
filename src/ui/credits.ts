@@ -4,6 +4,7 @@ import {
   subscribePostcardFrame, type PostcardFrameId,
 } from "../platform/postcard-frames";
 import { POSTCARD_STAMP_META, stepPostcardStamp } from "../platform/postcard-stamps";
+import { subscribePostcardStamp } from "../platform/postcard-stamps";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, svgElement } from "./dom";
 import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
@@ -72,6 +73,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   let savePostcardHandler: (payload: CreditsSavePostcardPayload) => void = () => undefined;
   let frameStepHandler: () => void = () => undefined;
   let latestSummary: readonly string[] = [];
+  let suppressStampAnnounce = false;
   const screen = element("section", "credits-screen");
   screen.setAttribute("role", "dialog"); screen.setAttribute("aria-modal", "true");
   screen.setAttribute("aria-label", "Credits"); screen.tabIndex = -1; screen.hidden = true;
@@ -120,7 +122,9 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     }
     if (unmodified && (event.key === "t" || event.key === "T")) {
       event.preventDefault(); event.stopPropagation();
+      suppressStampAnnounce = true;
       const stamp = stepPostcardStamp(event.shiftKey ? -1 : 1);
+      suppressStampAnnounce = false;
       frameLive.textContent = `Postcard stamp: ${POSTCARD_STAMP_META[stamp].label}`;
       frameStepHandler(); return;
     }
@@ -186,6 +190,11 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   };
   syncPostcardFrame(getPostcardFrame());
   subscribePostcardFrame((frame) => syncPostcardFrame(frame, !screen.hidden));
+  subscribePostcardStamp((stamp) => {
+    if (!screen.hidden && !suppressStampAnnounce) {
+      frameLive.textContent = `Postcard stamp: ${POSTCARD_STAMP_META[stamp].label}`;
+    }
+  });
   const postcardImg = element("img", "credits-postcard-img");
   postcardImg.decoding = "sync";
   postcardImg.draggable = false;

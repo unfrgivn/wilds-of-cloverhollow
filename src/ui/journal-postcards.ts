@@ -217,12 +217,14 @@ export function createJournalPostcardsAlbum(
     const target = tileButtons.find((btn) => btn.dataset.postcardId === focusId) ?? card;
     target.focus({ preventScroll: true });
   };
+  const jumpLightbox = (target: SavedPostcard | undefined): void => {
+    if (target === undefined || selectedId === target.id) return;
+    selectedId = target.id; clearStatus(); renderState(); options?.onStep?.();
+  };
   const stepLightbox = (delta: -1 | 1): void => {
     if (selectedId === null || entries.length < 2) return;
-    const idx = entries.findIndex((item) => item.id === selectedId);
-    const next = idx === -1 ? undefined : entries[(idx + delta + entries.length) % entries.length];
-    if (next === undefined) return;
-    selectedId = next.id; clearStatus(); renderState(); options?.onStep?.();
+    const i = entries.findIndex((item) => item.id === selectedId);
+    if (i !== -1) jumpLightbox(entries[(i + delta + entries.length) % entries.length]);
   };
   const clear = (): void => {
     returnFocusEl = null; selectedId = null; clearStatus();
@@ -305,6 +307,8 @@ export function createJournalPostcardsAlbum(
       if (key === "ArrowLeft") { stop(); stepLightbox(-1); }
       else if (key === "ArrowRight") { stop(); stepLightbox(1); }
       else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
+        if (noMod && entries.length > 1 && (key === "Home" || key === "End"))
+          jumpLightbox(key === "Home" ? entries[0] : entries[entries.length - 1]);
         const btns = [lbBack, lbPin, lbSave, lbRemove, closeBtn]
           .filter((b) => !b.disabled && !b.hidden);
         if (btns.length > 0) {

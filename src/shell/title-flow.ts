@@ -178,7 +178,7 @@ export type TitleSlotController = {
   closeBookmarksSilent: () => void;
   openFromOverlay: (mode: Exclude<TitleMode, "confirm">, frame: ActionFrame) => void;
   stepTick: (frame: ActionFrame, previousFrame: ActionFrame) => void;
-  pollGamepad: (padFrame: ActionFrame) => void;
+  pollGamepad: (padFrame: ActionFrame, bumperStep?: -1 | 0 | 1) => void;
   render: (options: {
     qaMenuOpen: boolean;
     inputMode: "keyboard" | "gamepad";
@@ -429,7 +429,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       }
       applyTitle(titleInputFromFrames(frame, previousFrame));
     },
-    pollGamepad: (padFrame) => {
+    pollGamepad: (padFrame, bumperStep = 0) => {
       if (!bookmarks.isOpen()) {
         padSeeded = false;
         return;
@@ -437,9 +437,12 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       if (!padSeeded) {
         prevPadFrame = padFrame;
         padSeeded = true;
+        if (bumperStep !== 0 && bookmarks.stepGamepad(padFrame, prevPadFrame, bumperStep)) {
+          deps.invalidate();
+        }
         return;
       }
-      const handled = bookmarks.stepGamepad(padFrame, prevPadFrame);
+      const handled = bookmarks.stepGamepad(padFrame, prevPadFrame, bumperStep);
       prevPadFrame = padFrame;
       if (handled) deps.invalidate();
     },

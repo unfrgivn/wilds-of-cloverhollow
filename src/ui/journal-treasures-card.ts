@@ -21,6 +21,7 @@ export type JournalTreasuresCard = {
   clear: () => void;
   setCovered: (covered: boolean) => void;
   isOpen: () => boolean;
+  stepShelf: (delta: -1 | 1) => boolean;
   handleKeydown: (event: KeyboardEvent) => boolean;
   focusCard: () => void;
 };
@@ -227,6 +228,9 @@ export function createJournalTreasuresCard(
     return true;
   };
 
+  const stepShelf = (delta: -1 | 1): boolean =>
+    openState && !covered && stepShelfFocus(delta === 1 ? "ArrowRight" : "ArrowLeft");
+
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState || covered) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
@@ -242,8 +246,10 @@ export function createJournalTreasuresCard(
       !active.disabled
     ) {
       stop(); active.click();
-    } else if (key === "ArrowLeft" || key === "ArrowRight") {
-      if (stepShelfFocus(key)) stop();
+    } else if (key === "ArrowLeft" || key === "[" || event.code === "BracketLeft") {
+      if (stepShelfFocus("ArrowLeft")) stop();
+    } else if (key === "ArrowRight" || key === "]" || event.code === "BracketRight") {
+      if (stepShelfFocus("ArrowRight")) stop();
     } else if (key === "Home" || key === "End") {
       if (stepShelfFocus(key) || applyModalScrollKey([card], key)) stop();
     } else if (applyModalScrollKey([card], key)) {
@@ -257,6 +263,6 @@ export function createJournalTreasuresCard(
 
   return {
     backdrop, card, titleWrap, shelf, sync, open, close, clear, setCovered,
-    isOpen: () => openState, handleKeydown, focusCard,
+    isOpen: () => openState, stepShelf, handleKeydown, focusCard,
   };
 }

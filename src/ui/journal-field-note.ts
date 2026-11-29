@@ -308,6 +308,7 @@ export function createJournalFieldOverlays(options?: {
   };
   const stepFieldNote = (delta: -1 | 1): boolean => {
     for (const modal of childModals) if (modal.isOpen()) return modal.stepTab?.(delta) ?? false;
+    if (treasures.isOpen()) return treasures.stepShelf(delta);
     if (fieldBackdrop.hidden || inspectedItem === null || latestView === null) return false;
     const stepped = stepInspectedItem(latestView, inspectedItem, delta);
     if (stepped === null) return false;

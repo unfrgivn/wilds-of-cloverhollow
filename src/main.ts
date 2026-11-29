@@ -353,6 +353,7 @@ async function boot(): Promise<void> {
         ...v, touchActive: document.documentElement.dataset.touch === "on",
         inputMode: inputShortcuts.inputMode(),
         weather: weatherForArea(state.area, state.tick, getCozyWeatherMode()).kind,
+        partyIds: state.party.map((m) => m.id),
       }),
     },
   });

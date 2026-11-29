@@ -1,7 +1,8 @@
 .sticker-ui.travel-overlay[hidden],
 .travel-mode-icon[hidden],
 .travel-weather-fx[hidden],
-.travel-weather-pill[hidden] {
+.travel-weather-pill[hidden],
+.travel-party-strip[hidden] {
   display: none;
 }
 
@@ -277,6 +278,34 @@
   height: 16px;
 }
 
+.travel-party-strip {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 6px;
+  border: 3px solid var(--sticker-rim);
+  border-radius: 999px;
+  outline: 2px solid var(--sticker-ink);
+  background: #fbf6e8f2;
+  box-shadow: 0 3px 0 #47321f26;
+  box-sizing: border-box;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.travel-party-stack {
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .travel-mode-icon {
   display: block;
   width: 100%;
@@ -485,6 +514,20 @@
   will-change: left, transform;
 }
 
+@media (max-height: 500px) {
+  .travel-party-strip {
+    bottom: 7px;
+    left: 7px;
+    padding: 3px 5px;
+    border-width: 2.5px;
+  }
+
+  .travel-party-stack .portrait-medallion {
+    width: 24px;
+    height: 24px;
+  }
+}
+
 @media (max-height: 460px) {
   .sticker-ui.travel-overlay {
     padding: calc(8px + var(--safe-top)) calc(14px + var(--safe-right))
@@ -636,6 +679,11 @@
   .travel-weather-fx::after {
     animation: none;
   }
+  .travel-party-strip,
+  .travel-party-stack {
+    transition: none;
+    animation: none;
+  }
 }
 
 :root[data-reduced-motion="on"] .travel-card {
@@ -647,5 +695,11 @@
 }
 
 :root[data-reduced-motion="on"] .travel-weather-fx::after {
+  animation: none;
+}
+
+:root[data-reduced-motion="on"] .travel-party-strip,
+:root[data-reduced-motion="on"] .travel-party-stack {
+  transition: none;
   animation: none;
 }

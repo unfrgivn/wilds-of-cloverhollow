@@ -27,12 +27,15 @@ import {
 import { parseSave, serializeSave } from "../../src/core/save";
 import { loadContent, parseCutscene, type CutsceneValidationContext } from "../../src/content/load";
 import { cutsceneCameraPoint } from "../../src/render/camera";
+import { resolveTempActorFrame } from "../../src/render/cutscene-math";
 import {
   computeCutsceneBurstParticles,
   computeCutscenePoseTransform,
   computeLetterboxHeight,
   CUTSCENE_LETTERBOX_MAX_PX,
 } from "../../src/render/cutscene-render";
+import { resolveCharacterWalkCycleUnits } from "../../src/render/motion";
+import { resolveNpcWalkOrIdleFrame } from "../../src/render/overworld-render";
 import { computeOverworldCameraFrame } from "../../src/render/view-projections";
 
 const content = loadContent();
@@ -1249,5 +1252,143 @@ describe("cutscene renderer pure math", () => {
     expect(reduced.zoomScale).toBe(1);
     expect(reduced.camera.x).toBeCloseTo(expectedMid.x, 6);
     expect(reduced.camera.y).toBeCloseTo(expectedMid.y, 6);
+  });
+
+  it("keeps hop, cheer, toss, taunt, and wave poses natural and preserves Reduced Motion", () => {
+    // Find the first local trough after leaving ground (elapsed > 0) for hop and cheer.
+    const measureBouncePeriod = (pose: "hop" | "cheer"): number => {
+      let sawApex = false;
+      for (let t = 1; t <= 40; t += 1) {
+        const y = computeCutscenePoseTransform(pose, t, false).offsetY;
+        const prevY = computeCutscenePoseTransform(pose, t - 1, false).offsetY;
+        const nextY = computeCutscenePoseTransform(pose, t + 1, false).offsetY;
+        if (y <= prevY && y <= nextY && y < -4) sawApex = true;
+        if (sawApex && y >= prevY && y >= nextY && y > -3) return t;
+      }
+      return -1;
+    };
+
+    const hopPeriod = measureBouncePeriod("hop");
+    const cheerPeriod = measureBouncePeriod("cheer");
+    expect(hopPeriod).toBeGreaterThanOrEqual(18);
+    expect(hopPeriod).toBeLessThanOrEqual(26);
+    expect(cheerPeriod).toBeGreaterThanOrEqual(18);
+    expect(cheerPeriod).toBeLessThanOrEqual(26);
+
+    // Count hop bounces in 60 ticks (1 second): must stay well below frantic >5/sec.
+    let hopPeaksInOneSecond = 0;
+    for (let t = 1; t < 60; t += 1) {
+      const prevY = computeCutscenePoseTransform("hop", t - 1, false).offsetY;
+      const currY = computeCutscenePoseTransform("hop", t, false).offsetY;
+      const nextY = computeCutscenePoseTransform("hop", t + 1, false).offsetY;
+      if (currY < prevY && currY <= nextY && currY < -8) hopPeaksInOneSecond += 1;
+    }
+    expect(hopPeaksInOneSecond).toBeGreaterThanOrEqual(2);
+    expect(hopPeaksInOneSecond).toBeLessThanOrEqual(3);
+
+    // Toss, taunt, and wave should complete a readable half-cycle (>= 16 ticks).
+    for (const pose of ["toss", "taunt", "wave"] as const) {
+      let signFlipTick = -1;
+      for (let t = 2; t <= 40; t += 1) {
+        const prevRot = computeCutscenePoseTransform(pose, t - 1, false).rotation;
+        const currRot = computeCutscenePoseTransform(pose, t, false).rotation;
+        if (prevRot > 0 && currRot <= 0) {
+          signFlipTick = t;
+          break;
+        }
+      }
+      expect(signFlipTick, `${pose} half-cycle ticks`).toBeGreaterThanOrEqual(16);
+      expect(signFlipTick, `${pose} half-cycle ticks`).toBeLessThanOrEqual(26);
+
+      // Reduced Motion must stay static across ticks.
+      expect(computeCutscenePoseTransform(pose, 0, true)).toEqual(
+        computeCutscenePoseTransform(pose, 15, true),
+      );
+    }
+    expect(computeCutscenePoseTransform("hop", 0, true)).toEqual(
+      computeCutscenePoseTransform("hop", 15, true),
+    );
+    expect(computeCutscenePoseTransform("cheer", 0, true)).toEqual(
+      computeCutscenePoseTransform("cheer", 15, true),
+    );
+  });
+
+  it("uses walkCycleUnits (126 default/Sue, 84 Maddie) for NPC and temp actor walk frames", () => {
+    expect(resolveCharacterWalkCycleUnits(content.world, "sue")).toBe(126);
+    expect(resolveCharacterWalkCycleUnits(content.world, "jordan")).toBe(126);
+    expect(resolveCharacterWalkCycleUnits(content.world, "maddie")).toBe(84);
+    expect(resolveCharacterWalkCycleUnits(content.world, "milo")).toBe(
+      content.world.tunables.walkCycleUnits,
+    );
+    expect(resolveCharacterWalkCycleUnits(content.world, "hooded-kid")).toBe(
+      content.world.tunables.walkCycleUnits,
+    );
+
+    const animations = {
+      idle_left: ["idle_0"],
+      walk_left: ["walk_0", "walk_1", "walk_2", "walk_3"],
+    };
+
+    // With 126 px stride across 4 frames (31.5 px/frame), 20 px stays on frame 0 (72 -> frame 1).
+    expect(
+      resolveNpcWalkOrIdleFrame(animations, "left", [1], 0, true, 20, 126).frameName,
+    ).toBe("walk_0");
+    expect(
+      resolveNpcWalkOrIdleFrame(animations, "left", [1], 0, true, 35, 126).frameName,
+    ).toBe("walk_1");
+    expect(
+      resolveNpcWalkOrIdleFrame(animations, "left", [1], 0, true, 65, 126).frameName,
+    ).toBe("walk_2");
+    expect(
+      resolveNpcWalkOrIdleFrame(animations, "left", [1], 0, true, 100, 126).frameName,
+    ).toBe("walk_3");
+
+    // Maddie's 84 px stride across 4 frames (21 px/frame).
+    expect(
+      resolveNpcWalkOrIdleFrame(animations, "left", [1], 0, true, 22, 84).frameName,
+    ).toBe("walk_1");
+    expect(
+      resolveNpcWalkOrIdleFrame(animations, "left", [1], 0, true, 64, 84).frameName,
+    ).toBe("walk_3");
+
+    // Temp actors respect walkCycleUnits too (126 default, 84 for Maddie).
+    const makeTemp = (distance: number) => ({
+      id: "runner",
+      sprite: "hooded-kid",
+      x: 500,
+      y: 400,
+      facing: "left" as const,
+      scale: 0.46,
+      moving: true,
+      distance,
+    });
+    expect(resolveTempActorFrame(animations, makeTemp(20), 126).frameName).toBe("walk_0");
+    expect(resolveTempActorFrame(animations, makeTemp(35), 126).frameName).toBe("walk_1");
+    expect(resolveTempActorFrame(animations, makeTemp(22), 84).frameName).toBe("walk_1");
+  });
+
+  it("keeps authored cutscene moveActor speeds within natural walking and sprint bounds", () => {
+    const SPRINT_CUTSCENES = new Set(["plaza-hood-sighting"]);
+    const collectMoveSpeeds = (
+      steps: readonly CutsceneStep[],
+    ): { actor: string; speed: number }[] => {
+      const out: { actor: string; speed: number }[] = [];
+      for (const s of steps) {
+        if (s.type === "moveActor") out.push({ actor: s.actor, speed: s.speed });
+        else if (s.type === "parallel") out.push(...collectMoveSpeeds(s.steps));
+      }
+      return out;
+    };
+
+    for (const [id, script] of Object.entries(content.world.cutscenes)) {
+      const maxSpeed = SPRINT_CUTSCENES.has(id) ? 5.5 : 4.5;
+      for (const move of collectMoveSpeeds(script.steps)) {
+        expect(
+          move.speed,
+          `${id} (${move.actor}) speed ${move.speed} exceeds ${maxSpeed} px/tick`,
+        ).toBeLessThanOrEqual(maxSpeed);
+        expect(move.speed, `${id} (${move.actor}) speed must be positive`).toBeGreaterThan(0);
+      }
+    }
   });
 });

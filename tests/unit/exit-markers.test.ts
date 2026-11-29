@@ -1,17 +1,36 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createState } from "../../src/core";
+import { createState, distance } from "../../src/core";
 import { loadContent } from "../../src/content/load";
-import { followCamera } from "../../src/render/camera";
 import {
-  computeExitMarkersScreen,
-  computeExitMarkersWorld,
+  computeDoorApproachCues,
   computeExitOutwardDirection,
+  computePathwayVisuals,
+  EXIT_DOOR_CUE_RANGE,
   formatExitLabel,
   isExitUnlocked,
+  isPathwayExit,
 } from "../../src/render/exit-markers";
 
-describe("exit markers pure module", () => {
+const EXPECTED_PATHWAYS: Readonly<Record<string, readonly string[]>> = {
+  park: ["plaza-path", "hills", "milo-house", "rosie-cottage"],
+  plaza: ["park-path", "school-path", "bay-road", "playground-path"],
+  hills: ["park", "woods", "sanctuary"],
+  woods: ["pass", "hills"],
+  bay: ["plaza-road", "trail"],
+  boardwalk: ["crossing", "bay"],
+  crossing: ["lane", "boardwalk"],
+  lane: ["plaza", "crossing"],
+  trail: ["bay", "pass"],
+  pass: ["trail", "woods"],
+  field: ["mist"],
+  mist: ["field", "forest"],
+  enchanted: ["mist-door"],
+  playground: ["plaza-path"],
+  sanctuary: ["hills"],
+};
+
+describe("diegetic outdoor pathway trails & signposts", () => {
   const content = loadContent();
   const { world } = content;
   const freshFixture = content.fixtures["new-game"];
@@ -24,117 +43,88 @@ describe("exit markers pure module", () => {
     expect(src).not.toMatch(forbidden);
   });
 
-  it("covers all 68 triggers across 34 playable areas with valid labels and locks", () => {
+  it("classifies outdoor pathways and excludes all buildings, ladders, and indoors", () => {
     const state = createState(world, freshFixture, 1);
-    let areaCount = 0;
-    let triggerCount = 0;
+    let pathwayAreas = 0;
+    let pathwayCount = 0;
+    let doorCount = 0;
 
     for (const area of Object.values(world.areas)) {
       if (area.id === "harness") continue;
-      if (area.triggers.length > 0) areaCount += 1;
+      const expectedIds = new Set(EXPECTED_PATHWAYS[area.id] ?? []);
+      const visuals = computePathwayVisuals(area, world, state);
+      if (visuals.length > 0) pathwayAreas += 1;
 
-      const markers = computeExitMarkersWorld(area, world, state);
-      expect(markers.length, area.id).toBe(area.triggers.length);
+      const actualIds = visuals.map((v) => v.id).sort();
+      expect(actualIds, area.id).toEqual([...expectedIds].sort());
 
-      for (let i = 0; i < area.triggers.length; i += 1) {
-        const trigger = area.triggers[i];
-        const marker = markers[i];
-        if (trigger === undefined || marker === undefined) continue;
-        triggerCount += 1;
+      for (const trigger of area.triggers) {
+        const isPathway = isPathwayExit(area.id, trigger.id);
+        expect(isPathway, `${area.id}.${trigger.id}`).toBe(expectedIds.has(trigger.id));
+        if (isPathway) pathwayCount += 1;
+        else doorCount += 1;
+      }
 
-        expect(marker.id).toBe(trigger.id);
-        expect(marker.targetArea).toBe(trigger.target.area);
-        expect(marker.label.trim().length, `${area.id}.${trigger.id}`).toBeGreaterThan(0);
-        // Title-cased first letter (not lowercase raw area name like "Town plaza").
-        expect(marker.label.charAt(0)).toBe(marker.label.charAt(0).toUpperCase());
-        expect(marker.label).not.toBe("Town plaza");
-        expect(marker.label).not.toBe("Fae's bedroom");
-        expect(marker.label).not.toBe("School hallway");
-
-        const len = Math.hypot(marker.dirX, marker.dirY);
-        expect(len, `${area.id}.${trigger.id}`).toBeCloseTo(1, 5);
-        expect(marker.distance).toBeGreaterThanOrEqual(0);
-        expect(marker.proximity).toBeGreaterThanOrEqual(0);
-        expect(marker.proximity).toBeLessThanOrEqual(1);
-
-        const expectedUnlocked =
-          trigger.requires === undefined
-            ? true
-            : world.storyVariable(state.ink, trigger.requires.variable) === true;
-        expect(marker.unlocked, `${area.id}.${trigger.id}`).toBe(expectedUnlocked);
+      for (const visual of visuals) {
+        expect(visual.label.trim().length, `${area.id}.${visual.id}`).toBeGreaterThan(0);
+        expect(["meadow", "coast", "mountain"]).toContain(visual.biome);
+        expect(Math.hypot(visual.dirX, visual.dirY), `${area.id}.${visual.id}`).toBeCloseTo(1, 5);
+        expect(visual.stones.length, `${area.id}.${visual.id}`).toBeGreaterThanOrEqual(3);
+        expect(visual.stones.length, `${area.id}.${visual.id}`).toBeLessThanOrEqual(4);
+        for (const stone of visual.stones) {
+          expect(stone.x).toBeGreaterThanOrEqual(10);
+          expect(stone.x).toBeLessThanOrEqual(area.width - 10);
+          expect(stone.y).toBeGreaterThanOrEqual(10);
+          expect(stone.y).toBeLessThanOrEqual(area.height - 10);
+          expect(stone.rx).toBeGreaterThan(0);
+          expect(stone.ry).toBeGreaterThan(0);
+        }
+        expect(visual.signPos.x, `${area.id}.${visual.id} signX`).toBeGreaterThanOrEqual(56);
+        expect(visual.signPos.x, `${area.id}.${visual.id} signX`).toBeLessThanOrEqual(
+          area.width - 56,
+        );
+        expect(visual.signPos.y, `${area.id}.${visual.id} signY`).toBeGreaterThanOrEqual(50);
+        expect(visual.signPos.y, `${area.id}.${visual.id} signY`).toBeLessThanOrEqual(
+          area.height - 28,
+        );
       }
     }
 
-    expect(areaCount).toBe(34);
-    expect(triggerCount).toBe(68);
+    expect(pathwayAreas).toBe(15);
+    expect(pathwayCount).toBe(31);
+    expect(doorCount).toBe(37);
+    expect(pathwayCount + doorCount).toBe(68);
+
+    // Explicit exclusion spot-checks for buildings, cottages, cabins, ladders, and indoors.
+    expect(isPathwayExit("woods", "clubhouse")).toBe(false);
+    expect(isPathwayExit("bay", "sue-cottage")).toBe(false);
+    expect(isPathwayExit("pass", "lodge")).toBe(false);
+    expect(isPathwayExit("pass", "cavern")).toBe(false);
+    expect(isPathwayExit("pass", "jordan-cabin")).toBe(false);
+    expect(isPathwayExit("field", "gym")).toBe(false);
+    expect(isPathwayExit("bedroom", "hall-door")).toBe(false);
+    expect(isPathwayExit("milo-house", "door")).toBe(false);
   });
 
-  it("reflects locked vs unlocked states for story-gated triggers", () => {
-    const plaza = world.areas["plaza"];
-    const bay = world.areas["bay"];
-    if (plaza === undefined || bay === undefined) throw new Error("Missing plaza or bay");
-
-    const bayRoad = plaza.triggers.find((t) => t.id === "bay-road");
-    const bayTrail = bay.triggers.find((t) => t.id === "trail");
-    if (bayRoad === undefined || bayTrail === undefined) throw new Error("Missing gated triggers");
-
-    const lockedState = createState(world, freshFixture, 1);
-    expect(isExitUnlocked(bayRoad, world, lockedState)).toBe(false);
-    expect(isExitUnlocked(bayTrail, world, lockedState)).toBe(false);
-
-    const unlockedBayRoad = createState(
-      world,
-      { ...freshFixture, variables: { ...(freshFixture.variables ?? {}), club_open: true } },
-      1,
-    );
-    expect(isExitUnlocked(bayRoad, world, unlockedBayRoad)).toBe(true);
-
-    const unlockedBayTrail = createState(
-      world,
-      { ...freshFixture, variables: { ...(freshFixture.variables ?? {}), bluebird_calmed: true } },
-      1,
-    );
-    expect(isExitUnlocked(bayTrail, world, unlockedBayTrail)).toBe(true);
-  });
-
-  it("formats concise Title-Cased destination labels for curated and fallback areas", () => {
-    expect(formatExitLabel("plaza", "Town plaza")).toBe("Town Plaza");
-    expect(formatExitLabel("bedroom", "Fae's bedroom")).toBe("Fae's Bedroom");
-    expect(formatExitLabel("school", "School hallway")).toBe("School Hallway");
-    expect(formatExitLabel("milo-house", "Milo's Sketch Loft")).toBe("Milo's Loft");
-    expect(formatExitLabel("rosie-cottage", "Rosie's Flower Cottage")).toBe("Rosie's Cottage");
-    expect(formatExitLabel("parlor", "Sweet Scoop Ice Cream Parlor")).toBe("Ice Cream Parlor");
-    expect(formatExitLabel("market", "Cloverhollow Grocery Market")).toBe("Grocery Market");
-    expect(formatExitLabel("playground", "Cloverhollow Playground")).toBe("Playground");
-    expect(formatExitLabel("arcade", "Cloverhollow Arcade")).toBe("Arcade");
-    expect(formatExitLabel("jordan-cabin", "Jordan's Mountain Cabin")).toBe("Jordan's Cabin");
-    expect(formatExitLabel("sue-cottage", "Sue's Beach Cottage")).toBe("Sue's Cottage");
-    expect(formatExitLabel("classroom", "Ms. Maple's Classroom")).toBe("Classroom");
-    expect(formatExitLabel("woods", "The Whispering Woods")).toBe("Whispering Woods");
-    expect(formatExitLabel("enchanted", "The Enchanted Forest")).toBe("Enchanted Forest");
-    expect(formatExitLabel("boardwalk", "Salt-Marsh Boardwalk")).toBe("Boardwalk");
-    expect(formatExitLabel("crossing", "Willowbrook Crossing")).toBe("Willowbrook");
-    expect(formatExitLabel("summit", "Alpine Summit Overlook")).toBe("Alpine Summit");
-    expect(formatExitLabel("cafe", "Bon Appetit Café")).toBe("Bon Appetit Café");
-    expect(formatExitLabel("custom-glade", "sunny clover glade")).toBe("Sunny Clover Glade");
-  });
-
-  it("produces expected directions and labels for all 4 Meadow Park exits", () => {
+  it("produces 4 clear Meadow Park pathways with stones and non-colliding signposts", () => {
     const park = world.areas["park"];
     const parkFixture = content.fixtures["park"];
     if (park === undefined || parkFixture === undefined) throw new Error("Missing park content");
     const state = createState(world, parkFixture, 1);
 
-    const markers = computeExitMarkersWorld(park, world, state);
-    const byId = new Map(markers.map((m) => [m.id, m]));
+    const visuals = computePathwayVisuals(park, world, state);
+    const byId = new Map(visuals.map((v) => [v.id, v]));
 
-    expect(markers.length).toBe(4);
+    expect([...byId.keys()].sort()).toEqual(["hills", "milo-house", "plaza-path", "rosie-cottage"]);
 
     const plazaPath = byId.get("plaza-path");
     expect(plazaPath?.label).toBe("Town Plaza");
     expect(plazaPath?.unlocked).toBe(true);
     expect(plazaPath?.dirX).toBeLessThan(-0.5);
     expect(plazaPath?.dirY).toBeGreaterThan(0.5);
+    // Stays well clear of Meadow Park's painted signpost at (236, 812).
+    if (plazaPath === undefined) throw new Error("Missing plaza-path");
+    expect(distance(plazaPath.signPos, { x: 236, y: 812 })).toBeGreaterThan(95);
 
     const miloHouse = byId.get("milo-house");
     expect(miloHouse?.label).toBe("Milo's Loft");
@@ -151,115 +141,91 @@ describe("exit markers pure module", () => {
     expect(hills?.unlocked).toBe(true);
     expect(hills?.dirY).toBeLessThan(-0.8);
 
-    // Direct outward direction check on a corner trigger.
     const cornerTrigger = park.triggers.find((t) => t.id === "plaza-path");
-    if (cornerTrigger === undefined || plazaPath === undefined) throw new Error("Missing trigger");
+    if (cornerTrigger === undefined) throw new Error("Missing plaza-path trigger");
     const cornerDir = computeExitOutwardDirection(park, cornerTrigger, plazaPath.centroid);
     expect(cornerDir.x).toBeCloseTo(-Math.SQRT1_2, 5);
     expect(cornerDir.y).toBeCloseTo(Math.SQRT1_2, 5);
   });
 
-  it("clamps edge exits inside viewport margins and prevents overlapping pills in plaza", () => {
-    const park = world.areas["park"];
-    const parkFixture = content.fixtures["park"];
-    if (park === undefined || parkFixture === undefined) throw new Error("Missing park content");
-    const parkState = createState(world, parkFixture, 1);
-    const parkCam = followCamera(
-      undefined,
-      parkState.player,
-      { width: 1280, height: 720 },
-      park,
-      { x: 80, y: 60 },
-    );
-    const parkScreen = computeExitMarkersScreen({
-      markers: computeExitMarkersWorld(park, world, parkState),
-      camera: parkCam,
-      viewWidth: 1280,
-      viewHeight: 720,
-      viewportWidth: 1280,
-      viewportHeight: 720,
-      insets: { top: 8, right: 8, bottom: 8, left: 8 },
-    });
-    expect(parkScreen.map((m) => m.id).sort()).toEqual([
-      "hills",
-      "milo-house",
-      "plaza-path",
-      "rosie-cottage",
-    ]);
-    for (const marker of parkScreen) {
-      expect(marker.x).toBeGreaterThanOrEqual(45);
-      expect(marker.x).toBeLessThanOrEqual(1280 - 45);
-      expect(marker.y).toBeGreaterThanOrEqual(20);
-      expect(marker.y).toBeLessThanOrEqual(720 - 20);
-    }
-
-    // Plaza with tight phone viewport (874x402) where parlor-door & cafe-door sit close together.
+  it("includes only the 4 Town Plaza pathways and excludes all 5 building doors", () => {
     const plaza = world.areas["plaza"];
     const plazaFixture = content.fixtures["plaza"];
     if (plaza === undefined || plazaFixture === undefined) throw new Error("Missing plaza content");
-    const plazaState = createState(world, plazaFixture, 1);
-    const viewW = Math.max(960, Math.min(1600, (720 * 874) / 402));
-    const plazaCam = followCamera(
-      undefined,
-      plazaState.player,
-      { width: viewW, height: 720 },
-      plaza,
-      { x: 80, y: 60 },
-    );
-    const plazaScreen = computeExitMarkersScreen({
-      markers: computeExitMarkersWorld(plaza, world, plazaState),
-      camera: plazaCam,
-      viewWidth: viewW,
-      viewHeight: 720,
-      viewportWidth: 874,
-      viewportHeight: 402,
-    });
-    expect(plazaScreen.length).toBeGreaterThanOrEqual(4);
+    const state = createState(world, plazaFixture, 1);
 
-    // Every pair of visible plaza pills stays cleanly separated in compact phone layout.
-    for (let i = 0; i < plazaScreen.length; i += 1) {
-      const a = plazaScreen[i];
-      if (a === undefined) continue;
-      for (let j = i + 1; j < plazaScreen.length; j += 1) {
-        const b = plazaScreen[j];
-        if (b === undefined) continue;
-        const wA = Math.max(60, Math.min(160, Math.round(32 + a.label.length * 6.0)));
-        const wB = Math.max(60, Math.min(160, Math.round(32 + b.label.length * 6.0)));
-        const h = 22;
-        const overlapX = (wA + wB) / 2 - Math.abs(b.x - a.x);
-        const overlapY = h - Math.abs(b.y - a.y);
-        expect(
-          overlapX <= 0.5 || overlapY <= 0.5,
-          `Overlap between ${a.id} and ${b.id}`,
-        ).toBe(true);
-      }
+    const visuals = computePathwayVisuals(plaza, world, state);
+    const ids = visuals.map((v) => v.id).sort();
+    expect(ids).toEqual(["bay-road", "park-path", "playground-path", "school-path"]);
+
+    const excludedDoors = [
+      "house-front-door",
+      "arcade-door",
+      "cafe-door",
+      "market-door",
+      "parlor-door",
+    ];
+    for (const doorId of excludedDoors) {
+      expect(isPathwayExit("plaza", doorId)).toBe(false);
+      expect(ids).not.toContain(doorId);
     }
+
+    const byId = new Map(visuals.map((v) => [v.id, v]));
+    expect(byId.get("park-path")?.label).toBe("Meadow Park");
+    expect(byId.get("school-path")?.label).toBe("School");
+    expect(byId.get("bay-road")?.label).toBe("Sunberry Lane");
+    expect(byId.get("playground-path")?.label).toBe("Playground");
   });
 
-  it("guards exit-markers.css under every overlay root flag and avoids unguarded :hover", () => {
-    const css = readFileSync("src/ui/exit-markers.css", "utf8");
-    const requiredFlags = [
-      ':root[data-photo="on"] .exit-markers',
-      ':root[data-battle="open"] .exit-markers',
-      ':root[data-defeat="open"] .exit-markers',
-      ':root[data-journal="open"] .exit-markers',
-      ':root[data-title="open"] .exit-markers',
-      ':root[data-credits="open"] .exit-markers',
-      ':root[data-arcade="open"] .exit-markers',
-      ':root[data-cutscene="open"] .exit-markers',
-      ':root[data-shrine="open"] .exit-markers',
-      ':root[data-decor="open"] .exit-markers',
-      ':root[data-workbench="open"] .exit-markers',
-      ':root[data-flute-wheel="open"] .exit-markers',
-      ':root[data-travel-vignette="open"] .exit-markers',
-      ':root[data-vista="open"] .exit-markers',
-    ];
-    for (const selector of requiredFlags) {
-      expect(css).toContain(selector);
-    }
-    expect(css).toContain("-webkit-touch-callout: none");
-    expect(css).toContain("user-select: none");
-    expect(css).toContain("@media (max-height: 500px)");
-    expect(css).not.toContain(":hover");
+  it("reflects locked vs unlocked state cleanly on gated pathways", () => {
+    const plaza = world.areas["plaza"];
+    const bay = world.areas["bay"];
+    if (plaza === undefined || bay === undefined) throw new Error("Missing plaza or bay");
+
+    const lockedState = createState(world, freshFixture, 1);
+    const plazaLocked = computePathwayVisuals(plaza, world, lockedState);
+    const bayRoadLocked = plazaLocked.find((v) => v.id === "bay-road");
+    expect(bayRoadLocked?.unlocked).toBe(false);
+
+    const unlockedClubState = createState(
+      world,
+      { ...freshFixture, variables: { ...(freshFixture.variables ?? {}), club_open: true } },
+      1,
+    );
+    const plazaUnlocked = computePathwayVisuals(plaza, world, unlockedClubState);
+    const bayRoadUnlocked = plazaUnlocked.find((v) => v.id === "bay-road");
+    expect(bayRoadUnlocked?.unlocked).toBe(true);
+
+    const bayTrailTrigger = bay.triggers.find((t) => t.id === "trail");
+    if (bayTrailTrigger === undefined) throw new Error("Missing bay.trail");
+    expect(isExitUnlocked(bayTrailTrigger, world, lockedState)).toBe(false);
+    const unlockedTrailState = createState(
+      world,
+      {
+        ...freshFixture,
+        variables: { ...(freshFixture.variables ?? {}), bluebird_calmed: true },
+      },
+      1,
+    );
+    expect(isExitUnlocked(bayTrailTrigger, world, unlockedTrailState)).toBe(true);
+  });
+
+  it("emits subtle proximity-only cues for non-pathway doors and formats concise labels", () => {
+    const plaza = world.areas["plaza"];
+    if (plaza === undefined) throw new Error("Missing plaza");
+
+    // Standing right in front of cafe-door (1068, 395) yields a door cue, never a pathway cue.
+    const nearCafe = computeDoorApproachCues(plaza, { player: { x: 1068, y: 452 } });
+    expect(nearCafe.some((c) => c.id === "cafe-door")).toBe(true);
+    expect(nearCafe.every((c) => !isPathwayExit("plaza", c.id))).toBe(true);
+    expect(nearCafe.every((c) => c.distance < EXIT_DOOR_CUE_RANGE)).toBe(true);
+
+    // Standing near bay-road (1613, 555) does NOT emit a door cue for bay-road itself.
+    const nearBayRoad = computeDoorApproachCues(plaza, { player: { x: 1550, y: 550 } });
+    expect(nearBayRoad.some((c) => c.id === "bay-road")).toBe(false);
+
+    expect(formatExitLabel("school", "School hallway")).toBe("School");
+    expect(formatExitLabel("sanctuary", "Wildlife Sanctuary")).toBe("Sanctuary");
+    expect(formatExitLabel("custom-glade", "sunny clover glade")).toBe("Sunny Clover Glade");
   });
 });

@@ -230,14 +230,17 @@ test.describe("Milestone 273: Watercolor Portrait Medallions Across Journal Albu
       await expect(chronicleCard).toBeVisible();
       await settleAnimations(page, ".journal-chronicle-overlay");
 
-      const chronicleAudit = await waitForMedallions(page, ".journal-chronicle-card", 2);
+      const chronicleAudit = await waitForMedallions(page, ".journal-chronicle-card", 3);
       expect(chronicleAudit).toEqual({
-        count: 2,
+        count: 3,
         allLoaded: true,
         allHaveWebp: true,
         allImagesDecoded: true,
         allInsideRoot: true,
       });
+      const maddieMedallion = chronicleCard.locator(".journal-chronicle-maddie");
+      await expect(maddieMedallion).toHaveAttribute("data-cast", "maddie");
+      await expect(maddieMedallion).toHaveAttribute("data-expression", "happy");
       const barnabyMedallion = chronicleCard.locator(
         '.journal-quest-card[data-quest="star-chart"] .portrait-medallion',
       );

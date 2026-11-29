@@ -24,8 +24,8 @@ export type StoryHint = {
 type WhereNextWorld = Pick<World, "areas">;
 type WhereNextState = Pick<State, "area">;
 type WhereNextWayfinder = Pick<WayfinderResult, "complete" | "via" | "path" | "targetArea">;
-type StoryHintWorld = Pick<World, "areas" | "storyVariable">;
-type StoryHintState = Pick<State, "area" | "critters" | "finale" | "ink" | "player">;
+export type StoryHintWorld = Pick<World, "areas" | "storyVariable">;
+export type StoryHintState = Pick<State, "area" | "critters" | "finale" | "ink" | "player">;
 
 type StoryGuidance = {
   chapter: string;

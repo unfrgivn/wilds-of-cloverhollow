@@ -1,5 +1,6 @@
 import "./journal-chronicle.css";
 import { element, setAttribute, setText } from "./dom";
+import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
 import { applyModalScrollKey } from "./journal-nav";
 import {
   chronicleQuestPortraitCast, createPortraitMedallion, preloadPortraitMedallions,
@@ -138,7 +139,8 @@ function chronicleSignature(tab: ChronicleTabId, s: StoryChronicleSummary): stri
     `${q.id}:${q.status}:${q.steps.map((st) => (st.done ? 1 : 0)).join("")}`).join(",");
   const cSig = s.clues.map((c) => `${c.id}:${c.found ? 1 : 0}`).join(",");
   const sSig = s.scenes.map((sc) => `${sc.id}:${sc.seen ? 1 : 0}`).join(",");
-  return `${tab}|${s.mysterySolved ? 1 : 0}|${qSig}|${cSig}|${sSig}`;
+  const hSig = storyHintSignature(s.storyHint);
+  return `${tab}|${s.mysterySolved ? 1 : 0}|${hSig}|${qSig}|${cSig}|${sSig}`;
 }
 
 /** Creates the hand-inked Valley Chronicle modal (Town Quests, Mystery Clues, Story Scenes). */
@@ -159,6 +161,7 @@ export function createJournalChronicle(
   titleWrap.append(makeSvg("journal-chronicle-emblem", HEADER_CHRONICLE_MARKUP), title, countPill);
   const closeBtn = makeButton("journal-chronicle-close", "Close Valley Chronicle", "×");
   head.append(closeBtn);
+  const storyBanner = createChronicleStoryBanner(); card.append(storyBanner.root);
   const tabBar = element("div", "journal-chronicle-tabs", card);
   setAttribute(tabBar, "role", "group"); setAttribute(tabBar, "aria-label", "Chronicle sections");
   const tabDefs: readonly { id: ChronicleTabId; label: string }[] = [
@@ -195,6 +198,7 @@ export function createJournalChronicle(
   const renderContent = (summary: StoryChronicleSummary): void => {
     setAttribute(card, "data-chronicle-tab", activeTab);
     setAttribute(grid, "data-view", activeTab);
+    storyBanner.sync(summary.storyHint);
     const tabLabels: Record<ChronicleTabId, string> = {
       quests: `Town Quests · ${summary.questsDone}/${summary.questsTotal}`,
       clues: `Mystery Clues · ${summary.cluesFound}/${summary.cluesTotal}`,

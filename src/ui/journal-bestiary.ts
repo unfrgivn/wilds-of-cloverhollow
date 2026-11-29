@@ -455,7 +455,6 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   banner.addEventListener("click", () => {
     open(latestView, latestView?.entries.find((e) => e.calmed)?.stickerId, banner);
   });
-
   return {
     overlay, banner, open, sync, close, clear, isOpen: () => openState, stepEntry,
     handleKeydown: (event) => {

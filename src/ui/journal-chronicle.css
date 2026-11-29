@@ -1,5 +1,6 @@
 .journal-chronicle-overlay[hidden],
-.journal-chronicle-btn[hidden] {
+.journal-chronicle-btn[hidden],
+.journal-chronicle-story[hidden] {
   display: none;
 }
 
@@ -77,6 +78,7 @@
 }
 
 .journal-chronicle-head,
+.journal-chronicle-story,
 .journal-chronicle-tabs,
 .journal-chronicle-grid,
 .journal-chronicle-footer {
@@ -156,6 +158,129 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.journal-chronicle-story {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 5px 9px;
+  border: 1.5px solid var(--sticker-ink);
+  border-left: 5px solid #e0a635;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf8 0%, #faf0d7 100%);
+  box-shadow: inset 0 0 0 1px #fffaf0, 0 2px 0 #47321f22;
+  color: var(--sticker-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.journal-chronicle-story.is-complete {
+  border-left-color: #d49b27;
+  background: linear-gradient(180deg, #fffdf4 0%, #fae7b2 100%);
+}
+
+.journal-chronicle-maddie {
+  flex-shrink: 0;
+}
+
+.journal-chronicle-story-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.journal-chronicle-story-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.journal-chronicle-chapter {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border: 1.5px solid #b88a35;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff5be 0%, #f7d96c 100%);
+  box-shadow: inset 0 0 0 1px #fffaf0;
+  color: var(--sticker-ink);
+  font-size: 9.6px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.journal-chronicle-whisper {
+  flex: 1 1 200px;
+  min-width: 0;
+  color: #6b4e33;
+  font-size: 10px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.journal-chronicle-story-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.journal-chronicle-step {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.journal-chronicle-step-tag {
+  flex: 0 0 auto;
+  min-width: 38px;
+  padding: 0.5px 5px;
+  border: 1.3px solid var(--sticker-ink);
+  border-radius: 6px;
+  font-size: 8.2px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.22;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.journal-chronicle-where .journal-chronicle-step-tag {
+  border-color: #2f6b64;
+  background: #d7f0eb;
+  color: #204c47;
+}
+
+.journal-chronicle-try .journal-chronicle-step-tag {
+  border-color: #8c5a18;
+  background: #fde8bc;
+  color: #5c390c;
+}
+
+.journal-chronicle-step-text {
+  min-width: 0;
+  color: var(--sticker-ink);
+  font-size: 10.2px;
+  font-weight: 800;
+  line-height: 1.22;
+  overflow-wrap: break-word;
 }
 
 .journal-chronicle-tabs {
@@ -492,6 +617,7 @@
   .journal-chronicle-tab:hover,
   .journal-chronicle-close:hover { transform: none; }
   .journal-chronicle-head,
+  .journal-chronicle-story,
   .journal-chronicle-tabs,
   .journal-chronicle-grid,
   .journal-chronicle-footer { animation: none; }
@@ -506,6 +632,7 @@
 :root[data-reduced-motion="on"] .journal-chronicle-close:hover { transform: none; }
 
 :root[data-reduced-motion="on"] .journal-chronicle-head,
+:root[data-reduced-motion="on"] .journal-chronicle-story,
 :root[data-reduced-motion="on"] .journal-chronicle-tabs,
 :root[data-reduced-motion="on"] .journal-chronicle-grid,
 :root[data-reduced-motion="on"] .journal-chronicle-footer { animation: none; }
@@ -523,6 +650,20 @@
   .journal-chronicle-emblem { width: 21px; height: 21px; }
   .journal-chronicle-title { font-size: 13px; }
   .journal-chronicle-count { padding: 1px 8px; font-size: 9.8px; }
+  .journal-chronicle-story { gap: 6px; padding: 3px 7px; }
+  .journal-chronicle-maddie { width: 26px; height: 26px; }
+  .journal-chronicle-story-body { gap: 2px; }
+  .journal-chronicle-chapter { padding: 0.5px 6px; font-size: 8.4px; }
+  .journal-chronicle-whisper { display: none; }
+  .journal-chronicle-story-steps {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 9px;
+    row-gap: 1.5px;
+  }
+  .journal-chronicle-step { gap: 4px; }
+  .journal-chronicle-step-tag { min-width: 32px; padding: 0 4px; font-size: 7.5px; }
+  .journal-chronicle-step-text { font-size: 8.8px; line-height: 1.15; }
   .journal-chronicle-tabs { gap: 4px; }
   .journal-chronicle-tab { min-height: 26px; padding: 2px 9px; font-size: 9.8px; }
   .journal-chronicle-grid { gap: 5px; }

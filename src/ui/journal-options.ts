@@ -359,7 +359,7 @@ export function createJournalOptionsPage(options: {
   );
   wayfinderRow.classList.add("journal-opt-row-wide");
   playList.append(
-    makeOptionRow("Gentle Timing", "Wider windows in calm-downs", [optGentle]),
+    makeOptionRow("Gentle Timing", "Luckier Great & dodge odds in battles", [optGentle]),
     makeOptionRow("Key Hints", "Show keys while exploring", [optHints]),
     wayfinderRow,
     makeOptionRow("Text Speed", "How fast story and battle lines appear", [optTextSpeed]),

@@ -214,6 +214,18 @@
   background-repeat: no-repeat;
   background-color: transparent;
 }
+.credits-entry-portrait {
+  box-sizing: border-box;
+  width: 76px;
+  height: 76px;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 50%;
+  background-color: #fff6d9;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 0 0 1px #e5b74a88,
+    0 2px 0 #47321f26;
+}
 .credits-screen[data-stickers="decoding"] .credits-entry-image,
 .credits-screen[data-stickers="decoding"] .credits-postcard-img { visibility: hidden; }
 .credits-entry-name {
@@ -369,6 +381,10 @@
     --cut-ink: 1px;
     width: 46px;
     height: 42px;
+  }
+  .credits-entry-portrait {
+    width: 44px;
+    height: 44px;
   }
   .credits-entry-name {
     align-self: center;

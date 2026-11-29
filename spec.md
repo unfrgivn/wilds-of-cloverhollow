@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 320)
+Last updated: 2026-11-28 (Milestone 321)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4438,8 +4438,21 @@ trunks keep its two exits.
   re-exported through `src/shell/assets.ts`) tightly crop
   to their lower-centre figure so they match Sue, Jordan, and critters in scale.
   MET is each sticker in `state.stickers`, by its name, on its critter's atlas
-  at the sticker's frame. Each entry is a small sticker over its name; the
-  stickers and ending postcard show together once their images are decoded
+  at the sticker's frame. In `buildCreditsView`, pure `resolveCreditPortrait`
+  (`src/shell/journal-view-model.ts`, re-exported via `src/shell/view-models.ts`
+  and `src/shell/assets.ts`, Milestone 320) upgrades cast members with
+  hand-painted expression sheets — Fae's reunited friends (`Maddie`, `Sue`,
+  `Jordan`, `Milo`) and calmed Valley Leaders (`Mr. Pip`, `Ms. Coral`,
+  `Mrs. Flurry`, `Ms. Rowan`, `Mr. Bell`, `Chef Mateo`) — to their beaming
+  `"happy"` watercolor bust portraits (`portraits.json` / `portraits-cast.json`,
+  cropped via `cropPortraitFrame(..., "bust")` and framed inside crisp 1:1
+  circular `.credits-entry-portrait` medallions at `44 px` desktop / `76 px`
+  phone in `src/ui/credits.{ts,css}`), while falling back seamlessly to
+  `cropCreditFrame` die-cut sticker art for all wild critters or when portrait
+  atlases are unavailable. Each entry is a small sticker or circular bust
+  portrait over its name; the
+  stickers, bust portraits, and ending postcard show together once their images
+  are decoded
   (`data-stickers="ready"` waits for both atlases and `postcardImg.decode()` so
   WebKit draws them identically every time). The names and the thanks are at least
   18 px. At 1180x820 and 1280x720 the largest credits (every friend and the
@@ -7561,7 +7574,8 @@ trunks keep its two exits.
   journal) and touch-sized (>= 44 px)
   controls for Sound Effects (on/off + volume slider), Music (on/off + volume
   slider), and Ambience (on/off); the right page (`GAMEPLAY`) shows touch-sized
-  controls for Gentle Timing, Key Hints, Guiding Butterfly (`On` / `Off`,
+  controls for Gentle Timing (`"Luckier Great & dodge odds in battles"`,
+  Milestone 320), Key Hints, Guiding Butterfly (`On` / `Off`,
   stored under `cloverhollow-wayfinder` via `src/platform/wayfinder-pref.ts`,
   default `"on"`, Milestone 278 / Track E28), Text Speed (`Cozy` / `Brisk` /
   `Instant`), and Reduced Motion (`Off` / `On`, stored under

@@ -41,6 +41,12 @@ export type CreditsView = {
   postcard?: CreditsPostcardView | null;
 };
 
+const CREDIT_PORTRAIT_SRC_RE = /(?:^|\/)portraits(?:-cast)?\.webp(?:[?#]|$)/;
+
+function isCreditPortraitImage(image: AtlasImage | null): boolean {
+  return image !== null && CREDIT_PORTRAIT_SRC_RE.test(image.src);
+}
+
 function cloverStampSvg(): SVGSVGElement {
   const svg = svgElement("svg", "credits-postcard-stamp-svg");
   svg.setAttribute("viewBox", "0 0 36 40");
@@ -278,8 +284,10 @@ export function createCredits(root: HTMLElement): {
         const item = document.createElement("li");
         item.className = `credits-entry credits-entry-${entry.section}`;
         const image = document.createElement("div");
-        image.className = "credits-entry-image die-cut";
         const atlas = entry.image;
+        image.className = isCreditPortraitImage(atlas)
+          ? "credits-entry-image credits-entry-portrait"
+          : "credits-entry-image die-cut";
         if (atlas !== null) applyAtlasCrop(image, atlas);
         const label = document.createElement("span");
         label.className = "credits-entry-name";

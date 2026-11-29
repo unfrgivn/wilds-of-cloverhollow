@@ -96,6 +96,7 @@ export {
   buildRewardStickerView,
   cropCreditFrame,
   keepsBattleArrows,
+  resolveCreditPortrait,
   type AtlasFrameResolver,
   type BattleHudViewParams,
   type DialogueViewParams,

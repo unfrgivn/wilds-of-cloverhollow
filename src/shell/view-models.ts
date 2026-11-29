@@ -16,7 +16,7 @@ export {
   type BattleHudViewParams, type DialogueViewParams,
 } from "./battle-view-model";
 export {
-  buildCreditsView, buildJournalView, cropCreditFrame,
+  buildCreditsView, buildJournalView, cropCreditFrame, resolveCreditPortrait,
   type AtlasFrameResolver, type JournalArt, type JournalViewParams, type StickerPrizeArt,
 } from "./journal-view-model";
 export { buildOverworldVitalsView } from "./vitals-flow";

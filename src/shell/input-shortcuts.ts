@@ -333,7 +333,7 @@ export function createInputShortcuts(
       else if (deps.getBattlePeekOpen()) { deps.setBattlePeek(false); swallowPad("cancel"); }
     }
 
-    const bumperStep = deps.gamepad.consumeBumperStep();
+    const bumperStep = ctx.discoveryOpen === true ? 0 : deps.gamepad.consumeBumperStep();
     const navStep = deps.gamepad.consumeNavStep();
     const journalConfirmEdge = deps.gamepad.consumeConfirmEdge();
     if (deps.gamepad.consumeWayfinderEdge?.() === true && canAskMaddie(ctx)) {

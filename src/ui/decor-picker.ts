@@ -38,6 +38,7 @@ export type DecorPickerController = {
   isOpen: () => boolean;
   render: (canStayOpen?: boolean) => void;
   stepFocus: (delta: -1 | 1) => void;
+  stepRecord: (delta: -1 | 1) => boolean;
   activateFocused: () => void;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
@@ -314,40 +315,41 @@ export function createDecorPicker(
     if (active !== null) clickFocusedButton(active);
   };
 
+  const stepRecord = (delta: -1 | 1): boolean => {
+    if (activeRoom === null) return false;
+    const dir = delta < 0 ? "prev" : "next";
+    const btn = modal.querySelector<HTMLButtonElement>(`[data-decor-ambiance="record-${dir}"]`);
+    if (btn === null || btn.disabled) return false;
+    clickFocusedButton(btn);
+    return true;
+  };
+
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (activeRoom === null) return false;
-    const { code } = event;
-    const consume = (): true => {
-      event.preventDefault();
-      event.stopPropagation();
-      return true;
-    };
+    const { code, key } = event;
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const consume = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
     if (!event.repeat && (code === "Escape" || code === "KeyX" || code === "KeyB")) {
-      close();
+      close(); return consume();
+    }
+    const isPrev = code === "BracketLeft" || code === "Comma" ||
+      key === "[" || key === "," || key === "MediaTrackPrevious";
+    const isNext = code === "BracketRight" || code === "Period" ||
+      key === "]" || key === "." || key === "MediaTrackNext";
+    if (!event.repeat && noMod && (isPrev || isNext) && stepRecord(isPrev ? -1 : 1)) {
       return consume();
     }
     if (code === "ArrowRight" || code === "ArrowDown" || code === "KeyD" || code === "KeyS") {
-      stepFocus(1);
-      return consume();
+      stepFocus(1); return consume();
     }
     if (code === "ArrowLeft" || code === "ArrowUp" || code === "KeyA" || code === "KeyW") {
-      stepFocus(-1);
-      return consume();
+      stepFocus(-1); return consume();
     }
-    if (!event.repeat && code === "Home") {
-      focusEdge("first");
-      return consume();
-    }
-    if (!event.repeat && code === "End") {
-      focusEdge("last");
-      return consume();
-    }
+    if (!event.repeat && code === "Home") { focusEdge("first"); return consume(); }
+    if (!event.repeat && code === "End") { focusEdge("last"); return consume(); }
     if (!event.repeat && (code === "Enter" || code === "Space" || code === "KeyZ")) {
       const activeButton = findFocusedButton();
-      if (activeButton !== null) {
-        clickFocusedButton(activeButton);
-        return consume();
-      }
+      if (activeButton !== null) { clickFocusedButton(activeButton); return consume(); }
     }
     return false;
   };
@@ -359,6 +361,7 @@ export function createDecorPicker(
     isOpen: () => activeRoom !== null,
     render,
     stepFocus,
+    stepRecord,
     activateFocused,
     handleKeydown,
   };

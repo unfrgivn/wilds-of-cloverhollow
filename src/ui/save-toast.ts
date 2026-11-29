@@ -29,6 +29,7 @@ export function createSaveToast(root: HTMLElement): SaveToast {
   const toast = element("div", "sticker-ui save-toast", root);
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
+  toast.setAttribute("aria-atomic", "true");
   toast.hidden = true;
 
   const icon = makeQuillIcon();

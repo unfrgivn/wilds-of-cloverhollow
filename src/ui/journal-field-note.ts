@@ -109,6 +109,7 @@ export function createJournalFieldOverlays(options?: {
   );
   const fieldCounter = element("span", "journal-field-counter");
   fieldCounter.setAttribute("aria-live", "polite");
+  fieldCounter.setAttribute("aria-atomic", "true");
   const fieldNext = makeOverlayButton("journal-field-nav journal-field-next", "Next entry", "›");
   fieldPager.append(fieldPrev, fieldCounter, fieldNext);
   fieldLeft.append(fieldSpecimen, fieldOldFriend, fieldPager);

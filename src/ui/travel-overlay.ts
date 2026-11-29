@@ -161,6 +161,7 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "false");
   overlay.setAttribute("aria-live", "polite");
+  overlay.setAttribute("aria-atomic", "true");
   overlay.hidden = true;
 
   const card = element("div", "travel-card", overlay);

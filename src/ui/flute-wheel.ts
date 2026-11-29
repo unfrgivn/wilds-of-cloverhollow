@@ -104,6 +104,7 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
   const orbs = document.createElement("div");
   orbs.className = "flute-wheel-orbs";
   orbs.setAttribute("aria-live", "polite");
+  orbs.setAttribute("aria-atomic", "true");
 
   const compass = document.createElement("div");
   compass.className = "flute-wheel-compass";

@@ -166,6 +166,7 @@ export function createJournalCampSection(): JournalCampSection {
   const campStatus = element("div", "journal-camp-status");
   campStatus.setAttribute("role", "status");
   campStatus.setAttribute("aria-live", "polite");
+  campStatus.setAttribute("aria-atomic", "true");
   campStatus.hidden = true;
   campBar.append(targetRow, campRow, campStatus);
 

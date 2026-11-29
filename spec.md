@@ -274,7 +274,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   `taco.css`, and `travel-overlay.css` inside
   `@media (hover: hover) and (pointer: fine)` while keeping `:focus-visible`,
   `:active`, and `.is-selected` rules unguarded so keyboard focus and touch
-  press feedback remain universal. Milestone 213 (Track
+  press feedback remain universal. Milestone 303 (Track E19BA) closes 100% WCAG
+  2.4.7 AA `:focus-visible` keyboard focus-ring parity (`outline: 3px solid
+  #6b9e56; outline-offset: 2px;`) across the final five interactive button
+  stylesheets in `src/ui/` (`mole.css`, `taco.css`, `hud-hints.css`,
+  `touch-controls.css`, and `qa.css`, zero resting pixel change when unfocused)
+  and closes 100% `aria-atomic` live-region parity across every
+  `aria-live="polite"` container in `src/ui/*.ts` (including Harmony Flute
+  Wheel's `.flute-wheel-orbs` in `src/ui/flute-wheel.ts`). Milestone 213 (Track
   E19H) completes phone touch and travel-vignette cinema hygiene:
   `src/ui/touch-controls.css` hides `.touch-stick` and `.touch-menu` on
   `:root[data-cutscene="open"]` (retaining `.touch-confirm` and `.touch-cancel`
@@ -2124,7 +2131,9 @@ ios/            Capacitor iOS project (from Milestone 4).
       within `bell.radius` of a `ResonanceBellDef` (preserving `FLUTE_KNOT`
       and Toby's lullaby landmarks everywhere else), opens the opaque die-cut
       `.flute-wheel` dialog (`role="dialog"`, `aria-modal="true"`,
-      `tabIndex="-1"`, `data-flute-wheel="open"`), moving focus into
+      `tabIndex="-1"`, `data-flute-wheel="open"`, with `aria-live="polite"` and
+      `aria-atomic="true"` on `.flute-wheel-orbs`, Milestone 303 / Track E19BA),
+      moving focus into
       `.flute-wheel` on open and restoring the prior focused element on close,
       with touch-safe `@media (hover: hover) and (pointer: fine)` button lift
       suppressed under both `@media (prefers-reduced-motion: reduce)` and
@@ -7988,7 +7997,11 @@ trunks keep its two exits.
 - While dialogue is open, HTML carries `data-dialogue="open"`; movement, doors,
   cancel, and menu are ignored. Confirm reveals the current line, advances it,
   or selects the highlighted choice. Up/down edges wrap the selection.
-- The QA console (Milestone 67, upgraded to a unified tabbed storybook GUI),
+- The QA console (Milestone 67, upgraded to a unified tabbed storybook GUI;
+  QA packs, save slots, menu, badge, touch trigger, and error UI extracted into
+  `src/dev/qa-packs.ts` `< 265` lines and re-exported identically from
+  `src/dev/qa.ts` `< 640` lines in Milestone 303 / Track E19BA, enforcing the
+  global `<= 825`-line ceiling across every non-`types.ts` module in `src/`),
   dev and harness builds only: built lazily on first open so its DOM never sits
   on the page while unused. Backquote (`` ` ``) toggles it during gameplay
   (normal or QA mode); holding `Q` (`KeyQ`) for `500 ms` opens it from anywhere

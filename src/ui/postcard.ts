@@ -143,6 +143,7 @@ export function createPhotoToast(root: HTMLElement): {
   const node = element("div", "photo-toast", root);
   node.setAttribute("role", "status");
   node.setAttribute("aria-live", "polite");
+  node.setAttribute("aria-atomic", "true");
   node.hidden = true;
   let timer = 0;
 

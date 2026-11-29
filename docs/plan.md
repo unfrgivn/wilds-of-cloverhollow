@@ -12962,6 +12962,13 @@ every remaining dimension to ship-ready storybook craft:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 9/9 Chromium & WebKit
   `milestone-342`/`292`/`318`/`skills`, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 343: Pure Zero-Cycle `src/core/decor-visitors.ts` & `src/core/checks-steps.ts` Splits Enforcing a `<= 520`-Line `src/core/` Architecture Gate (Elevation Track E19BX) **Status:** ✅ Completed (2026-11-29)
+- Eliminates the final two `> 520`-line non-`types.ts` files in `src/core/` (`src/core/decor.ts` `552 -> 325` lines and `src/core/checks.ts` `551 -> 272` lines) with zero behavioral changes, zero save-version bumps, zero visual pixel diffs, and zero replay-hash shifts across all 77 recorded + 11 headless sims:
+  - Pure zero-cycle `src/core/decor-visitors.ts` (`233` lines, `< 250` lines, zero imports from `./decor`) extracts Clubhouse rotating visitors, pure decor query helpers, fish catch counts, and basket/ticket exchanges, re-exported reference-identically (`===`) via `src/core/decor.ts` (`552 -> 325` lines, `< 340` lines).
+  - Pure zero-cycle `src/core/checks-steps.ts` (`286` lines, `< 310` lines, zero imports from `./checks`) extracts individual battle check steppers (`stepPeekaboo`, `stepEcho`, `stepTrace`, `stepCharge`, `stepChain`, `stepCatch`, `stepLean`, `gradeAim`), re-exported reference-identically (`===`) via `src/core/checks.ts` (`551 -> 272` lines, `< 290` lines).
+- Evidence: `tests/unit/milestone-343.test.ts` (verifying reference-identical `===` re-exports, zero circular imports, `core-engine` Vite chunk routing, 20-skill roster integrity, and strict line budgets across `src/core/`).
+- Gates: full `just check` (all unit files including PR `#73` `exp-errands-puzzles` and Milestone 342 `milestone-342`, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `< 500 kB`, zero dev-hook leaks), and `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `57` CSS files guarded).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

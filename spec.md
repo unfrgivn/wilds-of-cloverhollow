@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 350 + Act 4, Act 1, & Act 3 Expansions)
+Last updated: 2026-11-29 (Milestone 351 + Act 4, Act 1, & Act 3 Expansions)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5707,7 +5707,25 @@ trunks keep its two exits.
     `.encore-boss-corner-badge` when `trophyEarned`, `determined` when
     unchallenged), while `Grumpy Gull` and `Starey Owl` display a matching
     hand-inked circular golden trophy-cup SVG crest (`.encore-boss-crest`, zero
-    `<text>` nodes).
+    `<text>` nodes). **Live Seeded-RNG Rematch Odds Preview & Unmodified
+    `Digit1`–`Digit3` Star-Challenge Toggles (Milestone 350):** pure
+    `previewEncoreRematchOdds` and `createEncoreOddsStrip` in zero-cycle
+    `src/ui/encore-shrine-odds.{ts,css}` (`< 140` lines TS, `< 90` lines CSS,
+    routed into `ui-overlays`; also housing `WON_CORNER_STAR_MARKUP` so
+    `src/ui/encore-shrine.ts` stays `< 520` lines and
+    `src/ui/encore-shrine-session.ts` stays `< 260` lines) evaluate live
+    `attackGradeOdds` & `burstDefenseOdds` (`Great N% · Miss N% · Dodge M%`) for
+    the selected boss, equipped Charm Pins, Keepsake blessings, active Star
+    Challenge modifiers, and `getGentleTiming()`, rendering a compact pastel
+    mint-gold `.encore-odds-strip` (`role="status"`, `aria-live="polite"`,
+    `aria-atomic="true"`, shifting warm peach when `data-brisk="on"`, hiding
+    cleanly when `oddsFor` is omitted) directly above `.encore-launch-box` with
+    active rule chips (`Brisk Odds`, `+1 Wind-Up`,
+    `No Treats · +${pureHeartFeelingBonus} Calm`, `Gentle Timing`); keyboard
+    `Digit1`–`Digit3` toggling uses `modalDigitIndex` (ignoring modified
+    `Ctrl`/`Meta`/`Alt`/`Shift` combos) paired with crisp `.encore-mod-key`
+    `1`/`2`/`3` keycaps (`aria-hidden="true"`, hidden under
+    `:root[data-touch="on"]`).
   - **Journal Dream Encore Trophy Case (Milestone 211):** Pure
     `encoreJournalSummary` (`src/core/encore.ts`, projected onto
     `JournalView.encoreSummary` in `src/shell/view-models.ts` and

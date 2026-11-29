@@ -2,12 +2,14 @@ import type { AtlasImage } from "./atlas";
 import { element } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { assetUrl } from "../platform/assets";
+import { getGentleTiming } from "../platform/game-settings";
 import {
   buildEncoreShrineView, startEncoreBattle,
   type EncoreModifierId, type State, type TextSpeed, type World,
 } from "../core";
 import type { ShortcutEncoreControl } from "../shell/input-shortcuts";
 import { createEncoreShrine } from "./encore-shrine";
+import { previewEncoreRematchOdds } from "./encore-shrine-odds";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const TROPHY_IMG_URL = "assets/props/encore-shrine/star-trophy.webp";
@@ -156,13 +158,8 @@ export function mountEncoreShrineSession(deps: {
           deps.ensureCritterAtlas(bossId),
           deps.warmBattlePortraits(deps.getState()),
         ]);
-        const current = deps.getState();
         const started = startEncoreBattle(
-          deps.world,
-          current,
-          bossId,
-          modifiers,
-          deps.textSpeed(),
+          deps.world, deps.getState(), bossId, modifiers, deps.textSpeed(),
         );
         if (started.battle !== null) {
           silentClose = true;
@@ -182,32 +179,30 @@ export function mountEncoreShrineSession(deps: {
     void launch();
   });
 
+  const shrineParams = (state: State, inputMode: HudInputMode, touchActive: boolean) => ({
+    view: buildEncoreShrineView(deps.world, state),
+    stickerArt: deps.stickerArt,
+    oddsFor: (bossId: string, modifiers: readonly EncoreModifierId[]) =>
+      previewEncoreRematchOdds(deps.world, state, bossId, modifiers, getGentleTiming()),
+    inputMode,
+    touchActive,
+  });
+
   const open = (): void => {
     const state = deps.getState();
-    const view = buildEncoreShrineView(deps.world, state);
-    if (!view.unlocked) return;
+    const params = shrineParams(state, lastInputMode, lastTouchActive);
+    if (!params.view.unlocked) return;
     deps.releasePointer();
     deps.clearTaps();
-    shrine.open({
-      view,
-      stickerArt: deps.stickerArt,
-      inputMode: lastInputMode,
-      touchActive: lastTouchActive,
-    });
+    shrine.open(params);
     deps.playEffect("card-open");
     deps.lightHaptic();
     deps.invalidate();
-    const unlockedIds = view.bosses.filter((b) => b.unlocked).map((b) => b.critterId);
+    const unlockedIds = params.view.bosses.filter((b) => b.unlocked).map((b) => b.critterId);
     void deps.warmEncoreArt(unlockedIds).then(() => {
-      if (shrine.isOpen()) {
-        shrine.sync({
-          view: buildEncoreShrineView(deps.world, deps.getState()),
-          stickerArt: deps.stickerArt,
-          inputMode: lastInputMode,
-          touchActive: lastTouchActive,
-        });
-        deps.invalidate();
-      }
+      if (!shrine.isOpen()) return;
+      shrine.sync(shrineParams(deps.getState(), lastInputMode, lastTouchActive));
+      deps.invalidate();
     });
   };
 
@@ -225,14 +220,7 @@ export function mountEncoreShrineSession(deps: {
   ): void => {
     lastInputMode = inputMode;
     lastTouchActive = touchActive;
-    if (shrine.isOpen()) {
-      shrine.sync({
-        view: buildEncoreShrineView(deps.world, state),
-        stickerArt: deps.stickerArt,
-        inputMode,
-        touchActive,
-      });
-    }
+    if (shrine.isOpen()) shrine.sync(shrineParams(state, inputMode, touchActive));
     const encore = state.battle?.encore;
     shrine.renderBattleBanner({
       visible: encore !== undefined && state.battle?.phase !== "rest",

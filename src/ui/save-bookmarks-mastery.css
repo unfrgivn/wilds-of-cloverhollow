@@ -1,0 +1,81 @@
+.save-bookmark-level[hidden],
+.save-bookmark-mastery[hidden] { display: none; }
+
+.save-bookmark-ribbon .save-bookmark-label { margin-right: auto; }
+
+.save-bookmark-key {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink); border-radius: 5px; background: #fffdf7;
+  box-shadow: 0 1px 0 #47321f2e; color: #362313; font: 900 10.5px/1 var(--sticker-font);
+  font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:root[data-touch="on"] .save-bookmark-key { display: none; }
+
+.save-bookmark-level {
+  flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 6px;
+  border: 1.5px solid var(--sticker-ink); border-radius: 999px; background: #fff4c8;
+  color: #362313; font: 900 10.5px/1.15 var(--sticker-font); font-variant-numeric: tabular-nums;
+  white-space: nowrap; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+
+.save-bookmark-mastery {
+  display: flex; align-items: center; gap: 6px; min-width: 0; box-sizing: border-box;
+  padding: 3px 7px; border: 1.5px solid #47321f55; border-radius: 10px;
+  background: #fffdf7e6; color: #362313; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.save-bookmark-mastery.is-complete {
+  border-color: #c29228;
+  background: linear-gradient(180deg, #fff9d9 0%, #fae38a 100%);
+}
+
+.save-bookmark-mastery:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.save-bookmark-mastery-label {
+  flex: 0 0 auto; font: 900 10.5px/1.15 var(--sticker-font);
+  letter-spacing: 0.02em; white-space: nowrap;
+}
+
+.save-bookmark-mastery-track {
+  position: relative; flex: 1 1 56px; min-width: 36px; height: 9px; overflow: hidden;
+  box-sizing: border-box; border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  background: #f5eedb; box-shadow: inset 0 1px 2px rgb(71 50 31 / 0.14);
+}
+
+.save-bookmark-mastery-fill {
+  display: block; height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #68b057 0%, #9fcb53 56%, #f0c243 100%);
+  transition: width 220ms ease-out;
+}
+
+.save-bookmark-mastery.is-complete .save-bookmark-mastery-fill {
+  background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);
+}
+
+.save-bookmark-mastery-pct {
+  flex: 0 0 auto; color: #362313; font: 900 10.5px/1.15 var(--sticker-font);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .save-bookmark-mastery:hover { border-color: #6b9e56; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-bookmark-mastery-fill { transition: none; }
+}
+
+:root[data-reduced-motion="on"] .save-bookmark-mastery-fill { transition: none; }
+
+@media (max-height: 500px) {
+  .save-bookmark-key { min-width: 15px; height: 15px; font-size: 9px; }
+  .save-bookmark-level { padding: 0.5px 5px; font-size: 9px; }
+  .save-bookmark-mastery { gap: 4px; padding: 2px 5px; border-radius: 8px; }
+  .save-bookmark-mastery-label,
+  .save-bookmark-mastery-pct { font-size: 9.5px; }
+  .save-bookmark-mastery-track { height: 7px; min-width: 28px; }
+}

@@ -8,10 +8,8 @@ import {
 } from "../core";
 import { evaluateCampaignActs, type CampaignActNumber } from "../core/campaign-acts";
 import { evaluateMeritRibbons, MERIT_RIBBON_IDS } from "../core/ribbons";
-import {
-  defaultMinigameRecords,
-  type MinigameRecords,
-} from "../platform/minigame-records";
+import { defaultMinigameRecords, type MinigameRecords } from "../platform/minigame-records";
+import { evaluateSlotMastery } from "./save-slots-mastery";
 
 export type SlotIndex = 1 | 2 | 3;
 
@@ -113,6 +111,8 @@ export type SlotSummary = {
   actNumber: CampaignActNumber | null;
   actLabel: string;
   actComplete: boolean;
+  partyLevel?: number;
+  masteryPercent?: number;
   savedAt: number | null;
   savedLabel: string | null;
   detailLine: string;
@@ -200,11 +200,12 @@ export function summarizeSlot(
   const land = landId !== null ? world.lands.find((entry) => entry.id === landId) : undefined;
   const progress = journalProgress(world, state);
   const completion = valleyCompletion(progress);
-  const ribbons = evaluateMeritRibbons(
-    world,
-    state,
-    options?.records ?? defaultMinigameRecords(),
-  );
+  const ribbons = evaluateMeritRibbons(world, state, options?.records ?? defaultMinigameRecords());
+  const mastery = evaluateSlotMastery(world, state, {
+    stickersOwned: progress.stickers.owned, stickersTotal: progress.stickers.total,
+    gemsFound: progress.gems.owned, gemsTotal: progress.gems.total,
+    ribbonsEarned: ribbons.earned, ribbonsTotal: ribbons.total,
+  });
   const crown: SlotCrown = completion.complete
     ? options?.records !== undefined && ribbons.complete
       ? "legend"
@@ -259,6 +260,8 @@ export function summarizeSlot(
     actNumber,
     actLabel,
     actComplete,
+    partyLevel: mastery.partyLevel,
+    masteryPercent: mastery.masteryPercent,
     savedAt,
     savedLabel: formatSavedTimestamp(savedAt, options?.now),
     detailLine,

@@ -14436,5 +14436,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `art/review/m389-full-repo-baselines-audit.jpg`, 48/48 unflagged Chromium & WebKit verification across all 10 restored specs, and unsigned arm64 `just ios-device-build`.
 - Gates: `bun run lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `65` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 48/48 unflagged Chromium & WebKit e2e (`0` snapshot diffs).
 
+## Milestone 390: 3-Slot Storybook Save Bookmarks Live Valley Mastery Progress Bar (`0%..100%`), Party Level Pill (`Lv N`) & Desktop `1`–`3` Keycaps **Status:** ✅ Completed (2026-11-29)
+- Unifies the Title Screen's 3-Slot Storybook Save Bookmarks dialog with
+  Milestone 387's Field Treasures Valley Completion Passport so every populated
+  save bookmark shows Fae's Party Level (`Lv N`), live emerald-to-gold Valley
+  Mastery `%` progress bar (`role="progressbar"`, shifting to golden `★ 100%`
+  for Valley Legends!), and desktop `1`–`3` quick-jump keycaps (hidden under
+  touch) — zero `src/core`, `src/content`, `src/main.ts`, `src/platform`,
+  `src/render`, `src/ui/journal*`, `src/ui/save-bookmarks.css`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 78 sims, and
+  99/99 `ui-gallery` green.
+- Pure Slot Mastery Evaluator & UI (`src/shell/save-slots-mastery.ts` `73 < 90`,
+  `src/shell/save-slots-summary.ts` `281 < 290`,
+  `src/ui/save-bookmarks-mastery.ts` `95 < 105`,
+  `src/ui/save-bookmarks-mastery.css` `81 < 100`, `src/ui/save-bookmarks-card.ts`
+  `256 < 260`):
+  - Exported pure `evaluateSlotMastery(world, state, known)` computing
+    `partyLevel` (`levelForXp`) and `masteryPercent` across all 6 Valley
+    Mastery pillars (Encore strictly gated on `unlocked === true` for
+    pre-finale secrecy), omitted cleanly on empty slots.
+  - Mounted `1`/`2`/`3` keycaps, butter-cream `Lv N` pill, and emerald-to-gold
+    `role="progressbar"` Mastery row + accessible `aria-label` suffix, leaving
+    `.save-bookmark-area` text unchanged and enforcing 100% zero-sticky-hover,
+    `#6b9e56` `:focus-visible`, ARIA 1.2, dual Reduced Motion, and `>= 44 px`
+    phone touch targets.
+- Evidence: `tests/unit/milestone-390.test.ts`,
+  `tests/e2e/milestone-390.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m388-bookmarks-mastery-1280.jpg` and
+  `m388-bookmarks-mastery-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**468/468 unit files / 2,961 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `161.73 kB`, max
+  non-vendor `395.64 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `66` CSS files guarded), 21/21
+  Chromium & WebKit Save Bookmarks e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

@@ -2,6 +2,10 @@ import type { CompanionAudioEffect } from "../platform/audio";
 import type { SlotIndex, SlotSummary } from "../shell/save-slots";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setStyle, setText, svgElement } from "./dom";
+import {
+  createBookmarkKeycap, createBookmarkMasteryNodes, formatSlotMasteryAriaSuffix,
+  syncBookmarkMasteryNodes, type BookmarkMasteryNodes,
+} from "./save-bookmarks-mastery";
 
 export type SaveBookmarkFeedbackCue =
   | "open" | "close" | "prompt-open" | "prompt-close" | "select" | "copy" | "erase";
@@ -17,11 +21,9 @@ export type SaveBookmarkCardView = {
   summary: SlotSummary; active: boolean; portraits: readonly SaveBookmarkPortrait[];
 };
 export type SaveBookmarksView = {
-  open: boolean; activeSlot: SlotIndex;
+  open: boolean; activeSlot: SlotIndex; inputMode?: "keyboard" | "gamepad"; touchActive?: boolean;
   slots: readonly [SaveBookmarkCardView, SaveBookmarkCardView, SaveBookmarkCardView];
-  inputMode?: "keyboard" | "gamepad"; touchActive?: boolean;
 };
-
 export type CardAction = "play" | "copy" | "erase" | "start-fresh";
 export type PromptState =
   | null | { kind: "erase"; slot: SlotIndex } | { kind: "copy"; from: SlotIndex };
@@ -29,12 +31,11 @@ type PortraitNodes = { wrap: HTMLSpanElement; img: HTMLSpanElement; initial: HTM
 export type CardNodes = {
   slot: SlotIndex; root: HTMLElement; activeBadge: HTMLSpanElement; crownPill: HTMLSpanElement;
   occupied: HTMLDivElement; swatch: HTMLSpanElement; area: HTMLDivElement; meta: HTMLDivElement;
-  actPill: HTMLSpanElement; metaText: HTMLSpanElement;
+  actPill: HTMLSpanElement; metaText: HTMLSpanElement; mastery: BookmarkMasteryNodes;
   portraits: readonly PortraitNodes[]; stickersVal: HTMLSpanElement; gemsVal: HTMLSpanElement;
   ribbonsVal: HTMLSpanElement; crownBanner: HTMLDivElement; crownBannerText: HTMLSpanElement;
-  empty: HTMLDivElement;
-  occupiedActions: HTMLDivElement; playBtn: HTMLButtonElement; copyBtn: HTMLButtonElement;
-  eraseBtn: HTMLButtonElement; freshBtn: HTMLButtonElement;
+  empty: HTMLDivElement; occupiedActions: HTMLDivElement; playBtn: HTMLButtonElement;
+  copyBtn: HTMLButtonElement; eraseBtn: HTMLButtonElement; freshBtn: HTMLButtonElement;
 };
 export type IconKind = "ribbon" | "pin" | "stickers" | "gems" | "ribbons" | "book" | "crown";
 
@@ -62,12 +63,10 @@ export function hiddenEl<K extends keyof HTMLElementTagNameMap>(
 const INK = "#47321f";
 
 export function iconSvg(kind: IconKind): SVGSVGElement {
+  const stat: [string, string] = ["save-bookmark-stat-icon", "0 0 14 14"];
   const cfg: Record<IconKind, [string, string]> = {
-    ribbon: ["save-bookmarks-emblem", "0 0 26 30"],
-    pin: ["save-bookmark-swatch-icon", "0 0 20 20"],
-    stickers: ["save-bookmark-stat-icon", "0 0 14 14"],
-    gems: ["save-bookmark-stat-icon", "0 0 14 14"],
-    ribbons: ["save-bookmark-stat-icon", "0 0 14 14"],
+    ribbon: ["save-bookmarks-emblem", "0 0 26 30"], pin: ["save-bookmark-swatch-icon", "0 0 20 20"],
+    stickers: stat, gems: stat, ribbons: stat,
     book: ["save-bookmark-empty-icon", "0 0 34 28"],
     crown: ["save-bookmark-crown-svg", "0 0 18 14"],
   };
@@ -117,7 +116,7 @@ export function viewSignature(
       s.slot, s.occupied ? 1 : 0, entry.active ? 1 : 0, s.areaLabel, s.landName ?? "",
       s.landAccent, s.savedLabel ?? "", s.stickerCount, s.stickerTotal, s.gemCount, s.gemTotal,
       s.ribbonCount, s.ribbonTotal, s.crown, s.actNumber ?? 0, s.actLabel,
-      s.actComplete ? 1 : 0, pSig,
+      s.actComplete ? 1 : 0, s.partyLevel ?? 0, s.masteryPercent ?? -1, pSig,
     ].join("~");
   }).join("|");
   const pKind = prompt === null ? "n" : prompt.kind === "erase"
@@ -133,6 +132,7 @@ export function buildCardNodes(
   const root = element("article", "save-bookmark-card", list);
   root.setAttribute("role", "listitem"); root.dataset.slot = String(slot);
   const ribbon = element("div", "save-bookmark-ribbon", root);
+  ribbon.append(createBookmarkKeycap(slot));
   element("span", "save-bookmark-label", ribbon).textContent = `Bookmark ${slot}`;
   const badges = element("span", "save-bookmark-badges", ribbon);
   const activeBadge = hiddenEl("span", "save-bookmark-active-badge", badges, "Active");
@@ -146,6 +146,8 @@ export function buildCardNodes(
   const area = element("div", "save-bookmark-area", locCopy);
   const meta = element("div", "save-bookmark-meta", locCopy);
   const actPill = hiddenEl("span", "save-bookmark-act-pill", meta);
+  const mastery = createBookmarkMasteryNodes();
+  meta.append(mastery.level);
   const metaText = element("span", "save-bookmark-meta-text", meta);
   const party = element("div", "save-bookmark-party", occupied);
   setAttribute(party, "role", "group"); party.setAttribute("aria-label", "Party");
@@ -153,8 +155,7 @@ export function buildCardNodes(
     const wrap = hiddenEl("span", "save-bookmark-portrait", party);
     setAttribute(wrap, "role", "img");
     return {
-      wrap,
-      img: hiddenEl("span", "save-bookmark-portrait-img", wrap),
+      wrap, img: hiddenEl("span", "save-bookmark-portrait-img", wrap),
       initial: hiddenEl("span", "save-bookmark-portrait-initial", wrap),
     };
   });
@@ -164,9 +165,9 @@ export function buildCardNodes(
     pill.dataset.stat = kind; pill.append(iconSvg(kind));
     return element("span", "save-bookmark-stat-val", pill);
   };
-  const stickersVal = makeStat("stickers");
-  const gemsVal = makeStat("gems");
+  const stickersVal = makeStat("stickers"), gemsVal = makeStat("gems");
   const ribbonsVal = makeStat("ribbons");
+  occupied.append(mastery.mastery);
   const crownBanner = hiddenEl("div", "save-bookmark-crown-banner", occupied);
   crownBanner.append(iconSvg("crown"));
   const crownBannerText = element("span", "save-bookmark-crown-text", crownBanner);
@@ -191,9 +192,8 @@ export function buildCardNodes(
   const eraseBtn = makeBtn("is-erase", "erase", "Erase", secondary);
   const freshBtn = makeBtn("is-fresh", "start-fresh", "Start Fresh Here", actions);
   freshBtn.hidden = true;
-
   return {
-    slot, root, activeBadge, crownPill, occupied, swatch, area, meta, actPill, metaText,
+    slot, root, activeBadge, crownPill, occupied, swatch, area, meta, actPill, metaText, mastery,
     portraits, stickersVal, gemsVal, ribbonsVal, crownBanner, crownBannerText, empty,
     occupiedActions, playBtn, copyBtn, eraseBtn, freshBtn,
   };
@@ -205,12 +205,12 @@ export function updateCardDom(
   const s = entry.summary;
   nodes.root.classList.toggle("is-active", entry.active);
   nodes.root.classList.toggle("is-selected", nodes.slot === selected);
-  nodes.activeBadge.hidden = !entry.active;
-  nodes.crownPill.hidden = s.crown === "none";
+  nodes.activeBadge.hidden = !entry.active; nodes.crownPill.hidden = s.crown === "none";
   if (s.crown !== "none")
     setText(nodes.crownPill, s.crown === "legend" ? "★ Legend" : "★ Explorer");
   nodes.occupied.hidden = !s.occupied; nodes.empty.hidden = s.occupied;
   nodes.occupiedActions.hidden = !s.occupied; nodes.freshBtn.hidden = s.occupied;
+  syncBookmarkMasteryNodes(nodes.mastery, s);
   if (!s.occupied) {
     nodes.actPill.hidden = true;
     setAttribute(nodes.root, "aria-label", `Bookmark ${nodes.slot}, Empty Bookmark`);
@@ -218,10 +218,9 @@ export function updateCardDom(
   }
   const cardAria = [
     `Bookmark ${nodes.slot}`, s.areaLabel, s.actLabel, entry.active ? "Active" : "",
-  ].filter((v) => v.length > 0).join(", ");
+  ].filter((v) => v.length > 0).join(", ") + formatSlotMasteryAriaSuffix(s);
   setAttribute(nodes.root, "aria-label", cardAria);
-  setStyle(nodes.swatch, "--land-accent", s.landAccent);
-  setText(nodes.area, s.areaLabel);
+  setStyle(nodes.swatch, "--land-accent", s.landAccent); setText(nodes.area, s.areaLabel);
   nodes.actPill.hidden = s.actLabel === "";
   if (s.actLabel !== "") {
     setText(nodes.actPill, s.actLabel);

@@ -1,8 +1,8 @@
 import "./journal-map-objective.css";
-import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
+import { element, setAttribute, setText } from "./dom";
 import { cycleIndex, isElementVisible } from "./journal-nav";
 import {
-  ATLAS_FILTER_SPECS, SVG_NAMESPACE, busRoutePath, busStopIcon, createAtlasPinTray,
+  ATLAS_FILTER_SPECS, busRoutePath, busStopIcon,
   createMapStoryBeacon, resolveAtlasPins, resolveMapStoryObjectiveLand,
   type JournalMapCollectionCounts, type JournalMapLand, type JournalMapView,
   type MapStoryObjective,
@@ -10,6 +10,9 @@ import {
 import {
   createAtlasFilterBar, createAtlasInspector, syncMapFooterDetail,
 } from "./journal-map-inspector";
+import {
+  createMapBadgesLayer, createMapFooterBar, createMapRoutesLayer,
+} from "./journal-map-routes";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 
 export {
@@ -47,9 +50,7 @@ export function createJournalMapPage(
   const storyChapter = element("span", "journal-atlas-chapter");
   const storyGoal = element("span", "journal-atlas-goal");
   storyBanner.append(storyChapter, storyGoal);
-
   const mapStage = element("div", "journal-map-stage");
-
   const atlasRail = element("aside", "journal-atlas-rail");
   atlasRail.setAttribute("aria-label", "Valley Atlas controls");
   const filterBar = createAtlasFilterBar((id) => {
@@ -64,62 +65,40 @@ export function createJournalMapPage(
 
   const mapCanvasWrap = element("div", "journal-map-canvas-wrap");
   const map = element("div", "journal-map");
-  const mapRoutes = document.createElementNS(SVG_NAMESPACE, "svg");
-  mapRoutes.setAttribute("class", "journal-map-routes");
-  mapRoutes.setAttribute("viewBox", "0 0 2400 1610"); mapRoutes.setAttribute("aria-hidden", "true");
+  const routesLayer = createMapRoutesLayer();
   const mapLabels = element("div", "journal-map-labels");
-  const mapBadges = element("div", "journal-map-badges");
+  const badgesLayer = createMapBadgesLayer();
   const star = element("div", "journal-map-star");
-  star.textContent = "★"; star.setAttribute("role", "img");
+  star.textContent = "★";
+  star.setAttribute("role", "img");
   star.setAttribute("aria-label", "You are here");
   const storyBeacon = createMapStoryBeacon();
   const expandBtn = element("button", "journal-map-expand-btn");
-  expandBtn.type = "button"; expandBtn.textContent = "⤢ Full Map";
+  expandBtn.type = "button";
+  expandBtn.textContent = "⤢ Full Map";
   expandBtn.setAttribute("aria-label", "Open fullscreen valley map");
   expandBtn.addEventListener("click", () => options?.onOpenFullscreen?.(expandBtn));
   map.addEventListener("dblclick", (event) => {
     if (event.target instanceof HTMLElement && event.target.closest("button") !== null) return;
     options?.onOpenFullscreen?.(expandBtn);
   });
-  map.append(mapRoutes, mapLabels, mapBadges, star, storyBeacon.root, expandBtn);
+  map.append(routesLayer.root, mapLabels, badgesLayer.root, star, storyBeacon.root, expandBtn);
   mapCanvasWrap.append(map);
   mapStage.append(atlasRail, mapCanvasWrap);
 
-  const mapFooter = element("div", "journal-map-footer");
-  const mapDetail = element("span", "journal-map-detail");
-  const mapSummary = element("div", "journal-map-summary");
-  const mapMasterCrest = element("span", "journal-master-crest");
-  mapMasterCrest.textContent = "★ 100% Valley Explorer!";
-  const mapStickersPill = element("span", "journal-map-pill");
-  setAttribute(mapStickersPill, "data-stat", "stickers");
-  const mapPrizesPill = element("span", "journal-map-pill");
-  setAttribute(mapPrizesPill, "data-stat", "prizes");
-  const mapFishPill = element("span", "journal-map-pill");
-  setAttribute(mapFishPill, "data-stat", "fish");
-  const mapKeepsakesPill = element("span", "journal-map-pill");
-  setAttribute(mapKeepsakesPill, "data-stat", "keepsakes");
-  const mapTreasuresBtn = element("button", "journal-treasures-btn");
-  mapTreasuresBtn.type = "button"; mapTreasuresBtn.hidden = true;
-  mapTreasuresBtn.setAttribute("aria-label", "Open field treasures");
-  const mapLegend = element("span", "journal-map-legend");
-  mapLegend.append(busStopIcon(), "Bus");
-  mapSummary.append(mapStickersPill, mapPrizesPill, mapTreasuresBtn, mapLegend);
-  mapFooter.append(mapDetail, mapSummary);
-  mapPage.append(storyBanner, mapStage, mapFooter);
-
-  let mapSignature = ""; let routeSignature = ""; let badgeSignature = "";
+  const footerBar = createMapFooterBar(onOpenTreasures);
+  mapPage.append(storyBanner, mapStage, footerBar.root);
+  let mapSignature = "";
   let selectedLandId: string | null = null; let hoveredLandId: string | null = null;
   let activeFilter: AtlasFilter = "all";
   let latestView: JournalMapView | null = null;
   let latestPins: Map<string, AtlasPinSummary> = new Map();
 
-  mapTreasuresBtn.addEventListener("click", onOpenTreasures);
-
   const syncFilterHighlights = (): void => {
     const filtering = activeFilter !== "all";
     setAttribute(map, "data-atlas-filter", activeFilter);
-    mapRoutes.classList.toggle("is-bus-focus", activeFilter === "bus");
-    for (const container of [mapLabels, mapBadges]) {
+    routesLayer.setBusFocus(activeFilter === "bus");
+    for (const container of [mapLabels, badgesLayer.root]) {
       for (const node of container.children) {
         if (!(node instanceof HTMLElement)) continue;
         const landId = node.getAttribute("data-land");
@@ -133,7 +112,7 @@ export function createJournalMapPage(
 
   const syncMapDetail = (view: JournalMapView): void => {
     const inspectId = hoveredLandId ?? selectedLandId;
-    syncMapFooterDetail(mapDetail, mapFooter, view, inspectId);
+    syncMapFooterDetail(footerBar.detail, footerBar.root, view, inspectId);
     for (const node of mapLabels.children) {
       if (!(node instanceof HTMLElement)) continue;
       const landId = node.getAttribute("data-land");
@@ -148,16 +127,12 @@ export function createJournalMapPage(
       const landId = stop.getAttribute("data-land");
       if (landId === null) continue;
       const land = view.lands.find((entry) => entry.id === landId);
-      const pin = latestPins.get(landId);
-      const status = pin?.busStop === "on-foot" ? "on-foot" : "unlocked";
+      const status = latestPins.get(landId)?.busStop === "on-foot" ? "on-foot" : "unlocked";
       setAttribute(stop, "data-bus-status", status);
       stop.classList.toggle("is-on-foot", status === "on-foot");
       const name = land?.name ?? landId;
-      setAttribute(
-        stop,
-        "aria-label",
-        status === "on-foot" ? `Bus stop (on foot): ${name}` : `Bus stop unlocked: ${name}`,
-      );
+      setAttribute(stop, "aria-label",
+        status === "on-foot" ? `Bus stop (on foot): ${name}` : `Bus stop unlocked: ${name}`);
     }
   };
 
@@ -216,7 +191,7 @@ export function createJournalMapPage(
   const stepLandFocus = (delta: -1 | 1): boolean => {
     const items = visibleLandPins();
     if (isElementVisible(expandBtn)) items.push(expandBtn);
-    if (isElementVisible(mapTreasuresBtn)) items.push(mapTreasuresBtn);
+    if (isElementVisible(footerBar.treasuresBtn)) items.push(footerBar.treasuresBtn);
     for (const entry of filterBar.buttons.values()) {
       if (isElementVisible(entry.button)) items.push(entry.button);
     }
@@ -315,100 +290,15 @@ export function createJournalMapPage(
         });
       }
       syncBusStops(view);
-
-      const landLookup = new Map(view.lands.map((land) => [land.id, land]));
-      const nextRouteSignature = view.busRoutes
-        .map((route) => {
-          const a = landLookup.get(route.from);
-          const b = landLookup.get(route.to);
-          return (
-            `${route.from}-${route.to}:${route.open}:` +
-            `${a?.x ?? 0},${a?.y ?? 0}:${b?.x ?? 0},${b?.y ?? 0}`
-          );
-        })
-        .join("|");
-      if (nextRouteSignature !== routeSignature) {
-        routeSignature = nextRouteSignature;
-        mapRoutes.replaceChildren();
-        for (const route of view.busRoutes) {
-          const from = landLookup.get(route.from);
-          const to = landLookup.get(route.to);
-          if (from === undefined || to === undefined) continue;
-          const d = busRoutePath(from, to);
-          const halo = document.createElementNS(SVG_NAMESPACE, "path");
-          halo.setAttribute(
-            "class",
-            route.open ? "journal-map-route-halo is-open" : "journal-map-route-halo",
-          );
-          halo.setAttribute("d", d);
-          mapRoutes.append(halo);
-          const line = document.createElementNS(SVG_NAMESPACE, "path");
-          line.setAttribute(
-            "class",
-            route.open ? "journal-map-route is-open" : "journal-map-route",
-          );
-          line.setAttribute("data-route", `${route.from}-${route.to}`);
-          line.setAttribute("data-open", String(route.open));
-          line.setAttribute("d", d);
-          mapRoutes.append(line);
-        }
-      }
-
-      const badgedLands = view.lands.flatMap((land) => {
-        const pin = latestPins.get(land.id);
-        if (pin === undefined || !pin.revealed) return [];
-        const hasGem = pin.gemsRemaining > 0;
-        const hasBoss = pin.hasUncalmedBoss;
-        const hasGarden = pin.gardenReady === true;
-        const hasComplete = pin.stickersComplete || pin.landComplete;
-        if (!hasGem && !hasBoss && !hasGarden && !hasComplete) return [];
-        return [{ land, pin, hasGem, hasBoss, hasGarden, hasComplete }];
-      });
-      const nextBadgeSignature = badgedLands
-        .map(({ land, pin, hasGem, hasBoss, hasGarden, hasComplete }) =>
-          `${land.id}:${land.x}:${land.y}:${hasGem ? pin.gemsRemaining : 0}:` +
-          `${hasBoss ? pin.activeBosses.map((boss) => boss.id).join(",") : ""}:` +
-          `${hasGarden ? "garden" : ""}:` +
-          `${hasComplete ? (pin.landComplete ? "full" : "stickers") : "none"}`,
-        )
-        .join("|");
-      if (nextBadgeSignature !== badgeSignature) {
-        badgeSignature = nextBadgeSignature;
-        mapBadges.replaceChildren(
-          ...badgedLands.map(({ land, pin, hasGem, hasBoss, hasGarden, hasComplete }) =>
-            createAtlasPinTray(land, pin, { hasGem, hasBoss, hasGarden, hasComplete }),
-          ),
-        );
-      }
-
-      const showMasterCrest = view.valleyComplete === true;
-      if (showMasterCrest && !mapMasterCrest.isConnected) mapSummary.prepend(mapMasterCrest);
-      else if (!showMasterCrest && mapMasterCrest.isConnected) mapMasterCrest.remove();
-      mapFooter.classList.toggle("has-master-crest", showMasterCrest);
-      setText(mapStickersPill, `Stickers ${view.stickersOwned}/${view.stickersTotal}`);
-      setText(mapPrizesPill, `Prizes ${view.prizesOwned}/${view.prizesTotal}`);
-      const showFish = counts.fishOwned > 0;
-      syncAttachedAfter(mapPrizesPill, mapFishPill, showFish);
-      if (showFish) setText(mapFishPill, `Fish ${counts.fishOwned}/${counts.fishTotal}`);
-      const showKeepsakes = counts.keepsakesOwned > 0;
-      syncAttachedAfter(showFish ? mapFishPill : mapPrizesPill, mapKeepsakesPill, showKeepsakes);
-      if (showKeepsakes)
-        setText(mapKeepsakesPill, `Keepsakes ${counts.keepsakesOwned}/${counts.keepsakesTotal}`);
-      const treasures = view.treasures;
-      const showTreasures = treasures !== undefined && treasures.hasAny;
-      mapFooter.classList.toggle("is-dense", showTreasures && (showKeepsakes || showFish));
-      mapTreasuresBtn.hidden = !showTreasures;
-      if (showTreasures) {
-        const label = `Treasures · ${treasures.unlockedKeepsakes}/${treasures.totalKeepsakes}`;
-        setText(mapTreasuresBtn, label);
-      }
+      routesLayer.sync(view);
+      badgesLayer.sync(view, latestPins);
+      footerBar.syncCounts(view, counts);
       syncMapDetail(view);
 
       const here = view.lands.find((land) => land.id === view.currentLand);
       star.hidden = here === undefined;
       setAttribute(star, "data-land", here?.id ?? "");
       if (here !== undefined) {
-        // Just above the land's name, so the name stays readable.
         star.style.left = `${(here.x / 2400) * 100}%`;
         star.style.top = `${(here.y / 1610) * 100 - 8.5}%`;
       }

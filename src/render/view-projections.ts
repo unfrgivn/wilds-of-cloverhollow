@@ -20,6 +20,7 @@ import { findNearbySanctuaryCritter, findPebbleSkipSpot } from "./micro-delights
 import type { NpcLifeRenderInfo } from "./npc-life";
 import type { MicroDelightsRenderInfo } from "./micro-delights-render";
 import { computeLanternBlend, PET_REACTION_DURATION } from "./overworld-render";
+import type { HealBurstRenderInfo } from "./overworld-heal-vfx";
 import type { PlaygroundRenderInfo } from "./playground-render";
 import type { PuzzleRenderInfo } from "./puzzles-render";
 import type { TimeOfDayPhase } from "./time-of-day";
@@ -76,6 +77,7 @@ export type GameViewRenderInfo = {
   atmosphereParticles: number;
   footstepPuffs: number;
   starGemGlints: number;
+  healBurst: HealBurstRenderInfo;
   petting: string | null;
   resting: string | null;
   timeOfDay: TimeOfDayPhase;

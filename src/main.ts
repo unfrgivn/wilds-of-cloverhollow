@@ -212,7 +212,8 @@ async function boot(): Promise<void> {
     world: content.world, uiRoot, journal, getState: () => state, applyState,
     isOverworldFree: () => isOverworldFree(overlayContext(), tickEffects.hasLevelUpNotice()),
     openJournal: () => touch.tapButton("menu"), markDirty: saveSession.markDirty,
-    playEffect, lightHaptic, celebrateHaptic, invalidate,
+    playEffect, onHealBurst: (kind) => view.triggerHealBurst(kind),
+    lightHaptic, celebrateHaptic, invalidate,
   });
   qa = qaModule === null || qaBoot === null ? null : qaModule.createQaSession(qaBoot, {
     uiRoot, world: content.world, initialReturnMode: restored === null ? "fresh" : "continue",

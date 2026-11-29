@@ -28,6 +28,7 @@ import {
 import { NpcLifeController, type NpcLifeRenderInfo } from "./npc-life";
 import { NavOverlayController } from "./nav-overlay";
 import { OverworldEffectsController } from "./overworld-effects";
+import type { HealBurstKind } from "./overworld-heal-vfx";
 import type { NavPathSnapshot } from "../shell/nav-steer";
 import type { NpcChatterView } from "../ui/npc-chatter";
 import { LanternGlowLayer } from "./lantern-layer";
@@ -212,10 +213,11 @@ export class GameView {
   triggerSanctuaryHop(npcId: string, tick: number): void {
     this.microDelights.triggerSanctuaryHop(npcId, tick);
   }
+  triggerHealBurst(kind: HealBurstKind): void { this.effects.triggerHealBurst(kind); }
   resetCamera(): void {
     this.cameraDirector.reset(); this.previewDialogueTags = null;
     this.entities.clearPaperFlips(); this.effects.clearFootsteps();
-    this.effects.clearGrassTufts(); this.effects.clearEmotes();
+    this.effects.clearGrassTufts(); this.effects.clearEmotes(); this.effects.clearHealBurst();
     this.restoration.clear(); this.microDelights.reset();
     this.npcLife.clear(); this.clearCompanionActions(); this.guidingButterfly.clear();
   }
@@ -363,6 +365,7 @@ export class GameView {
     this.effects.renderTimeOfDay(state, this.viewportRect);
     this.lantern.update(state, loaded.area, playerPos, this.effects, paused, reducedMotion);
     this.effects.updateStarGemGlints(state, reducedMotion);
+    this.effects.updateHealBurst(state, playerPos, reducedMotion);
     this.restoration.update(this.world, state, { paused, reducedMotion });
     this.puzzles.update(this.world, area, state, {
       prev, alpha, paused, reducedMotion, shadowAlpha,

@@ -12793,6 +12793,38 @@ every remaining dimension to ship-ready storybook craft:
   - **Verification:** `tests/unit/milestone-335.test.ts` enforces the permanent Zero-`any` / Zero-Non-`const`-`as` gate across ALL `.ts` files in `src/`, `KeyH` & media-key wiring, reference-identical re-exports, zero circular imports, and strict line budgets; `tests/e2e/milestone-335.spec.ts` (`@smoke`, Chromium & WebKit) verifies live `KeyH` map jump + `"atlas-pin"` foley and `MediaTrackNext` / `MediaTrackPrevious` OST playlist stepping.
 - Gates: `ink:check`, `typecheck`, targeted units (`16` files / `134` tests), `bun run sim` (all 78 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `155.07 kB`, max app chunk `render-engine` `380.17 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `56` CSS files guarded), 10/10 Chromium & WebKit (`milestone-335`, `333`, `331`), and 2/2 Chromium (`map`, `0` snapshot diffs).
 
+## Milestone 336: Overworld Cozy Rest-Heal & Camp Healing Watercolor Sparkle & Heart Burst VFX (`src/render/overworld-heal-vfx.ts`) **Status:** ✅ Completed (2026-11-28)
+- Completes the visual-audio-haptic loop for Cozy Rest Spots (`rest-heal`) and
+  Journal Camp healing (`camp-recover`, `camp-snack`) with lush, pooled
+  emerald-gold watercolor healing halos, rising golden/mint sparkles, and pastel
+  rose hearts framing Fae and up to 3 nearby party companions — zero `src/core`,
+  `src/ui`, or `content/` edits, zero save-version bumps, zero replay hash
+  drift across all 78 sims, and zero visual baseline diffs across `plaza`,
+  `bedroom`, and all 99 `ui-gallery` baselines.
+- Pure zero-Pixi Overworld Healing Burst evaluator (`src/render/overworld-heal-vfx.ts`,
+  167 lines):
+  - Exported `computeOverworldHealBurst(anchors, elapsedTicks, kind,
+    reducedMotion)`, `OVERWORLD_HEAL_BURST_TICKS = 48`, `HEAL_BURST_TINTS`,
+    returning `[]` on every normal frame and enforcing `rotation: 0` + static
+    coordinates under `reducedMotion === true`.
+- Pooled Pixi renderer & shell wiring (`src/render/overworld-effects.ts` `397`,
+  `src/render/view.ts` `498`, `view-projections.ts`, `view-diagnostics.ts`,
+  `src/dev/hook.ts`, `src/shell/vitals-flow.ts` `321`, `src/main.ts` `584`):
+  - Pre-allocated 32 pooled sprites in `overworld:heal-burst` (`0` draw calls &
+    `0` allocations at rest), exposed `GameView.triggerHealBurst` +
+    `renderInfo().healBurst`, and fired automatically from `VitalsController`
+    on `rest-heal`, `camp-recover`, and `camp-snack` / treat heals.
+- Evidence: `tests/unit/milestone-336.test.ts` (6 tests),
+  `tests/e2e/milestone-336.spec.ts` (`@smoke` Chromium + WebKit), and review
+  capture `art/review/m334-rest-heal-vfx-1280.jpg` independently verified via
+  `vision`.
+- Gates: `just check` (**408/408 unit files / 2,736 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `154.61 kB`, max
+  non-vendor `384.68 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 11/11 Chromium & WebKit
+  `milestone-336`/`255`/`vitals`, and 107/107 Chromium `plaza`/`bedroom`/`ui-gallery`
+  tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

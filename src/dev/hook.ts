@@ -21,6 +21,7 @@ import type { CutsceneRenderInfo } from "../render/cutscene-render";
 import type { GuidingButterflyRenderInfo } from "../render/guiding-butterfly";
 import type { MicroDelightsRenderInfo } from "../render/micro-delights-render";
 import type { NpcLifeRenderInfo } from "../render/npc-life";
+import type { HealBurstRenderInfo } from "../render/overworld-heal-vfx";
 import type { PlaygroundRenderInfo } from "../render/playground-render";
 import type { PuzzleRenderInfo } from "../render/puzzles-render";
 import type { TimeOfDayPhase } from "../render/time-of-day";
@@ -94,6 +95,7 @@ export type CloverhollowHook = {
     atmosphereParticles: number;
     footstepPuffs: number;
     starGemGlints: number;
+    healBurst: HealBurstRenderInfo;
     petting: string | null;
     resting: string | null;
     timeOfDay: TimeOfDayPhase;

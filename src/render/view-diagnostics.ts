@@ -57,7 +57,7 @@ export function buildGameViewRenderInfo(s: GameViewRenderInfoSources): GameViewR
     clubhouseDisplay: s.effects.clubhouseDisplayCount, pinnedPostcard: s.effects.pinnedPostcard,
     atmosphereParticles: s.atmosphere.activeCount, footstepPuffs: s.effects.footstepPuffCount,
     starGemGlints: s.effects.starGemGlintCount, healBurst: s.effects.healBurstInfo(),
-    petting: s.petting, resting: s.resting,
+    restingMotes: s.effects.restingMoteCount, petting: s.petting, resting: s.resting,
     timeOfDay: storyTimeOfDay(world, state).phase, photoMode: s.photoMode,
     microDelights: s.microDelights.info(state, s.entities.activeCompanionSkyPlays),
     puzzles: s.puzzles.renderInfo(world, state),

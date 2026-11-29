@@ -153,11 +153,13 @@ export function createTickEffects(deps: TickEffectsDeps) {
       const arcade = resolveArcadeOutcome(world, previous, state, gameSettings.gentleTiming(),
         minigameRecords, fishStreak, activeArcadeRecord);
       activeArcadeRecord = arcade.record; fishStreak = arcade.fishStreak;
-      if (shouldClearRest(input, previous, state) && view.isResting())
-        view.setResting(null, state.tick);
+      if (shouldClearRest(input, previous, state)) {
+        if (view.isResting()) view.setResting(null, state.tick); vitals.setRestSpot(null);
+      }
       if (isOverworldConfirm(confirmEdge, dismissedLevelUp, previous, state)) {
         performOverworldConfirm(world, state, {
-          isResting: () => view.isResting(), setResting: (spot, t) => view.setResting(spot, t),
+          isResting: () => view.isResting(),
+          setResting: (spot, t) => { view.setResting(spot, t); vitals.setRestSpot(spot); },
           triggerPet: (id, t) => {
             view.triggerPet(id, t);
             if (id === "maddie") {

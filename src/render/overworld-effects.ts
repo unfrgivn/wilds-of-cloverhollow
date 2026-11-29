@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import type { Area, NpcLifeSnapshot, Point, State, World } from "../core";
+import type { WeatherBiome } from "../core/weather";
 import {
   CLUBHOUSE_PRIZES_ALIAS,
   ClubhouseDisplayRenderer,
@@ -27,8 +28,10 @@ import {
   OVERWORLD_HEAL_BURST_POOL_SIZE,
   OVERWORLD_HEAL_BURST_TICKS,
   type HealBurstKind,
+  type HealBurstParticle,
   type HealBurstRenderInfo,
 } from "./overworld-heal-vfx";
+import { computeRestingAmbientMotes } from "./overworld-rest-vfx";
 import {
   computeLanternMote,
   evaluateStarGemGlints,
@@ -94,6 +97,7 @@ export class OverworldEffectsController {
   private healBurstStartTick: number | null = null;
   private healBurstAnchor: Point | null = null;
   private healBurstActiveCount = 0;
+  private restingMoteActiveCount = 0;
 
   private readonly timeOfDayTint = new Graphics();
   private readonly timeOfDaySun: Sprite;
@@ -154,49 +158,25 @@ export class OverworldEffectsController {
     this.timeOfDayLayer.addChild(this.timeOfDayTint, this.timeOfDaySun);
   }
 
-  get footstepPuffCount(): number {
-    return this.ground.footstepPuffCount;
-  }
-
-  get lastFootstepKind(): FootstepVfxKind | null {
-    return this.ground.lastFootstepKind;
-  }
-
-  get grassTuftCount(): number {
-    return this.ground.grassTuftCount;
-  }
-
-  get starGemGlintCount(): number {
-    return this.activeStarGemGlints;
-  }
-
-  get clubhouseDisplayCount(): number {
-    return this.clubhouseDisplay.displayCount;
-  }
-
+  get footstepPuffCount(): number { return this.ground.footstepPuffCount; }
+  get lastFootstepKind(): FootstepVfxKind | null { return this.ground.lastFootstepKind; }
+  get grassTuftCount(): number { return this.ground.grassTuftCount; }
+  get starGemGlintCount(): number { return this.activeStarGemGlints; }
+  get restingMoteCount(): number { return this.restingMoteActiveCount; }
+  get clubhouseDisplayCount(): number { return this.clubhouseDisplay.displayCount; }
   get pinnedPostcard(): PinnedPostcardRenderInfo | null {
     return this.clubhouseDisplay.pinnedPostcard;
   }
 
-  clearFootsteps(): void {
-    this.ground.clearFootsteps();
-  }
-
-  clearGrassTufts(): void {
-    this.ground.clearGrassTufts();
-  }
-
+  clearFootsteps(): void { this.ground.clearFootsteps(); }
+  clearGrassTufts(): void { this.ground.clearGrassTufts(); }
   clearStarGemGlints(): void {
     for (const entry of this.starGemPool) {
-      entry.halo.visible = false;
-      entry.star.visible = false;
+      entry.halo.visible = false; entry.star.visible = false;
     }
     this.activeStarGemGlints = 0;
   }
-
-  clearEmotes(): void {
-    this.emotes.clear();
-  }
+  clearEmotes(): void { this.emotes.clear(); }
 
   triggerHealBurst(kind: HealBurstKind, anchorOverride?: Point | null): void {
     this.healBurstKind = kind;
@@ -210,6 +190,7 @@ export class OverworldEffectsController {
     this.healBurstStartTick = null;
     this.healBurstAnchor = null;
     this.healBurstActiveCount = 0;
+    this.restingMoteActiveCount = 0;
     this.healBurstLayer.visible = false;
     for (const sprite of this.healBurstPool) sprite.visible = false;
   }
@@ -223,34 +204,50 @@ export class OverworldEffectsController {
     };
   }
 
-  updateHealBurst(state: State, playerPos: Point, reducedMotion: boolean): void {
-    if (this.healBurstKind === null) return;
+  updateHealBurst(
+    state: State,
+    playerPos: Point,
+    reducedMotion: boolean,
+    restingAnchor: { point: Point; biome: WeatherBiome } | null = null,
+  ): void {
     if (state.area === "harness" || state.battle !== null || state.arcade !== null) {
-      this.clearHealBurst();
-      return;
+      this.clearHealBurst(); return;
     }
-    if (this.healBurstStartTick === null) this.healBurstStartTick = state.tick;
-    const elapsed = state.tick - this.healBurstStartTick;
-    if (elapsed < 0 || elapsed >= OVERWORLD_HEAL_BURST_TICKS) {
-      this.clearHealBurst();
-      return;
-    }
-    this.healAnchors.length = 0;
-    if (this.healBurstAnchor !== null) {
-      this.healAnchors.push(this.healBurstAnchor);
-    } else {
-      this.healAnchors.push(playerPos);
-      const partyLimit = Math.min(3, state.party.length);
-      for (let i = 0; i < partyLimit; i += 1) {
-        const member = state.party[i];
-        if (member !== undefined) this.healAnchors.push(member);
+    let particles: readonly HealBurstParticle[] = [];
+    let isBurst = false;
+    if (this.healBurstKind !== null) {
+      if (this.healBurstStartTick === null) this.healBurstStartTick = state.tick;
+      const elapsed = state.tick - this.healBurstStartTick;
+      if (elapsed >= 0 && elapsed < OVERWORLD_HEAL_BURST_TICKS) {
+        this.healAnchors.length = 0;
+        if (this.healBurstAnchor !== null) this.healAnchors.push(this.healBurstAnchor);
+        else {
+          this.healAnchors.push(playerPos);
+          for (let i = 0; i < Math.min(3, state.party.length); i += 1) {
+            const member = state.party[i];
+            if (member !== undefined) this.healAnchors.push(member);
+          }
+        }
+        particles = computeOverworldHealBurst(
+          this.healAnchors, elapsed, this.healBurstKind, reducedMotion,
+        );
+        isBurst = particles.length > 0;
+      }
+      if (!isBurst) {
+        this.healBurstKind = null; this.healBurstStartTick = null; this.healBurstAnchor = null;
       }
     }
-    const particles = computeOverworldHealBurst(
-      this.healAnchors, elapsed, this.healBurstKind, reducedMotion,
-    );
+    if (!isBurst && restingAnchor !== null) {
+      particles = computeRestingAmbientMotes(
+        restingAnchor.point, restingAnchor.biome, state.tick, reducedMotion,
+      );
+    }
     if (particles.length === 0) {
-      this.clearHealBurst();
+      this.healBurstActiveCount = 0; this.restingMoteActiveCount = 0;
+      if (this.healBurstLayer.visible) {
+        this.healBurstLayer.visible = false;
+        for (const sprite of this.healBurstPool) sprite.visible = false;
+      }
       return;
     }
     const drawn = Math.min(particles.length, this.healBurstPool.length);
@@ -259,10 +256,7 @@ export class OverworldEffectsController {
       const sprite = this.healBurstPool[i];
       if (sprite === undefined) continue;
       const p = i < drawn ? particles[i] : undefined;
-      if (p === undefined || p.alpha <= 0.01) {
-        sprite.visible = false;
-        continue;
-      }
+      if (p === undefined || p.alpha <= 0.01) { sprite.visible = false; continue; }
       sprite.visible = true;
       sprite.texture = this.vfx[p.sprite];
       sprite.position.set(p.x, p.y);
@@ -273,7 +267,8 @@ export class OverworldEffectsController {
       sprite.blendMode = p.sprite === "softGlow" ? "add" : "normal";
       visibleCount += 1;
     }
-    this.healBurstActiveCount = visibleCount;
+    this.healBurstActiveCount = isBurst ? visibleCount : 0;
+    this.restingMoteActiveCount = isBurst ? 0 : visibleCount;
     this.healBurstLayer.visible = visibleCount > 0;
   }
 

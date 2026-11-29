@@ -96,6 +96,7 @@ export type CloverhollowHook = {
     footstepPuffs: number;
     starGemGlints: number;
     healBurst: HealBurstRenderInfo;
+    restingMotes: number;
     petting: string | null;
     resting: string | null;
     timeOfDay: TimeOfDayPhase;

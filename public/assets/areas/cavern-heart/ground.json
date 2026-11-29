@@ -1,0 +1,37 @@
+{
+  "area": "cavern-heart",
+  "pxPerUnit": 2,
+  "width": 2800,
+  "height": 1900,
+  "paper": "#dbbfbc",
+  "tiles": [
+    {
+      "file": "ground_0_0.webp",
+      "x": 0,
+      "y": 0,
+      "width": 1400,
+      "height": 950
+    },
+    {
+      "file": "ground_1_0.webp",
+      "x": 1400,
+      "y": 0,
+      "width": 1400,
+      "height": 950
+    },
+    {
+      "file": "ground_0_1.webp",
+      "x": 0,
+      "y": 950,
+      "width": 1400,
+      "height": 950
+    },
+    {
+      "file": "ground_1_1.webp",
+      "x": 1400,
+      "y": 950,
+      "width": 1400,
+      "height": 950
+    }
+  ]
+}

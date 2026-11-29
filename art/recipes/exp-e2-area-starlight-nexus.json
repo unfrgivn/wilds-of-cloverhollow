@@ -1,0 +1,32 @@
+{
+  "asset": "starlight-nexus",
+  "status": "generated-art-wave-e2",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "title": "Heartwood Sanctuary Gate",
+  "land": "enchanted",
+  "referenceImages": [
+    "art/source/areas/mist/mist-final.png",
+    "art/source/areas/enchanted/enchanted-final.png"
+  ],
+  "prompt": "Create a single FULL-BLEED 3:2 environment painting filling 100% of the rectangular canvas edge-to-edge. CRITICAL FRAMING: NO outer border, NO ink panel frame, NO blank cream paper margin, NO floating isometric diamond diorama box. Gentle orthogonal three-quarter top-down view matching the supplied Cloverhollow reference painting exactly. Wide, open, unobstructed walkable ground occupying at least two thirds of the frame, with NO front wall blocking the bottom edge and clear open entry/exit paths. circular sanctuary glade beneath the Ancient Tree's lowest boughs matching the supplied Enchanted Forest painting: wide open pale mossy-clover clearing filling the entire center and lower two-thirds, framed along the upper wall by grand gnarled glowing tree roots and a warm golden-lit Heartwood Sanctuary archway at upper-right, with four small pastel glowing fairy crystal totems (lavender, mint, sky, peach) set well back along the outer perimeter leaving the center completely unobstructed and open. Cloverhollow watercolor-and-ink game art, thin slightly irregular warm-brown ink contour (#5B3530 darkest, #6D4339 softer), soft watercolor washes with soft edges, warm pastel paper palette matching the reference paintings (paper tone #F5F1E0), broad friendly upper-left light, short soft shadows, gentle muted teal and navy accents, no black outlines, no photorealism, not 3D, not pixel art, no text, no lettering, no labels, no arrows, no logos, no people, no characters, no animals, no creatures, no bosses, no UI. Match the supplied Cloverhollow reference painting's exact watercolor washes, warm-brown ink weight, and full-bleed edge-to-edge composition with ZERO border, ZERO frame, ZERO paper margin, ZERO text, ZERO labels, and ZERO characters or animals.",
+  "target": {
+    "logicalWidth": 1500,
+    "logicalHeight": 1000,
+    "pxPerUnit": 2,
+    "sourceWidth": 3000,
+    "sourceHeight": 2000,
+    "paper": "#f7ecd8"
+  },
+  "processing": "Gemini 3 Pro Image full-bleed 3:2 at 2K; uniform resample + centre-crop small ratio difference to 3000x2000 (never stretch); split into 2x2 WebP tiles quality 86 (ground_0_0/ground_1_0/ground_0_1/ground_1_1); ground.json paper #f7ecd8; no keying (opaque painting).",
+  "rawSource": "art/source/exp-e2/areas/starlight-nexus/painting-raw.png",
+  "outputs": [
+    "public/assets/areas/starlight-nexus/ground.json",
+    "public/assets/areas/starlight-nexus/ground_0_0.webp",
+    "public/assets/areas/starlight-nexus/ground_1_0.webp",
+    "public/assets/areas/starlight-nexus/ground_0_1.webp",
+    "public/assets/areas/starlight-nexus/ground_1_1.webp"
+  ],
+  "review": "art/review/exp-e2-area-starlight-nexus.jpg",
+  "reproduce": "bun tools/art/build-exp-e2.ts --only starlight-nexus"
+}

@@ -1,0 +1,31 @@
+{
+  "asset": "hot-springs",
+  "status": "generated-art-wave-e2",
+  "model": "gemini-3-pro-image",
+  "date": "2026-11-29",
+  "title": "Pinecone Hot Springs",
+  "land": "pass",
+  "referenceImages": [
+    "art/source/areas/pass/pass-final.png"
+  ],
+  "prompt": "Create a single FULL-BLEED 3:2 environment painting filling 100% of the rectangular canvas edge-to-edge. CRITICAL FRAMING: NO outer border, NO ink panel frame, NO blank cream paper margin, NO floating isometric diamond diorama box. Gentle orthogonal three-quarter top-down view matching the supplied Cloverhollow reference painting exactly. Wide, open, unobstructed walkable ground occupying at least two thirds of the frame, with NO front wall blocking the bottom edge and clear open entry/exit paths. cozy snow-dusted mountain hot springs terrace matching the supplied Pinecone Pass painting: wide open walkable snow-dusted cedar boardwalk and warm flagstone patio filling the center and lower two-thirds, two steaming turquoise mineral hot-spring pools tucked neatly near the upper-left and upper-right edges with bamboo water spouts and warm steam puffs, a cozy wooden mountain rest bench and soft glowing paper lanterns along the back cedar rail, snow-dusted pine trees framing the top and far side edges, clear open snowy trails exiting the left and right edges. Cloverhollow watercolor-and-ink game art, thin slightly irregular warm-brown ink contour (#5B3530 darkest, #6D4339 softer), soft watercolor washes with soft edges, warm pastel paper palette matching the reference paintings (paper tone #F5F1E0), broad friendly upper-left light, short soft shadows, gentle muted teal and navy accents, no black outlines, no photorealism, not 3D, not pixel art, no text, no lettering, no labels, no arrows, no logos, no people, no characters, no animals, no creatures, no bosses, no UI. Match the supplied Cloverhollow reference painting's exact watercolor washes, warm-brown ink weight, and full-bleed edge-to-edge composition with ZERO border, ZERO frame, ZERO paper margin, ZERO text, ZERO labels, and ZERO characters or animals.",
+  "target": {
+    "logicalWidth": 1650,
+    "logicalHeight": 1100,
+    "pxPerUnit": 2,
+    "sourceWidth": 3300,
+    "sourceHeight": 2200,
+    "paper": "#fff6ed"
+  },
+  "processing": "Gemini 3 Pro Image full-bleed 3:2 at 2K; uniform resample + centre-crop small ratio difference to 3300x2200 (never stretch); split into 2x2 WebP tiles quality 86 (ground_0_0/ground_1_0/ground_0_1/ground_1_1); ground.json paper #fff6ed; no keying (opaque painting).",
+  "rawSource": "art/source/exp-e2/areas/hot-springs/painting-raw.png",
+  "outputs": [
+    "public/assets/areas/hot-springs/ground.json",
+    "public/assets/areas/hot-springs/ground_0_0.webp",
+    "public/assets/areas/hot-springs/ground_1_0.webp",
+    "public/assets/areas/hot-springs/ground_0_1.webp",
+    "public/assets/areas/hot-springs/ground_1_1.webp"
+  ],
+  "review": "art/review/exp-e2-area-hot-springs.jpg",
+  "reproduce": "bun tools/art/build-exp-e2.ts --only hot-springs"
+}

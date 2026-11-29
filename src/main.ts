@@ -37,7 +37,6 @@ import { createTickEffects, type SwallowButton } from "./shell/tick-effects";
 import type { QaSession } from "./shell/qa-session";
 
 const app = new Application(); let state: State; let paused = false;
-
 async function boot(): Promise<void> {
   // Sound starts before anything awaits (spec 3.3), so only a gesture after load can unlock it.
   const qaEnabled = import.meta.env.DEV || import.meta.env.MODE === "harness";
@@ -157,9 +156,8 @@ async function boot(): Promise<void> {
       titleCtrl.setMode(null); tickEffects.resetFinale(); clearAllTaps(); touch.releaseArrows();
       swallowed.clear(); saveSession.clear(); view.invalidateBackdrop(); resetTransient();
     },
-    onConsoleApplied: () => {
-      bannerTracker.clear(); ribbonSync.reset(); discoveries.syncBaseline(state); invalidate();
-    },
+    onConsoleApplied: () => { bannerTracker.clear(); ribbonSync.reset();
+      discoveries.syncBaseline(state); invalidate(); },
     onReleasePointer: () => releasePointer(), invalidate,
     settings: createQaSettingsBindings({
       gameSettings, sound, bindToggle, playToggleFeedback, invalidate, photoMode: photo.isActive,
@@ -298,8 +296,7 @@ async function boot(): Promise<void> {
       titleMode === null && !clubhouseHub.isAnyOpen() && !gate.discoveryOpen);
     const battle = battleView(content.world, state); const activeBattle = battle !== null;
     const has = (flag: string): boolean => content.world.storyVariable(state.ink, flag) === true;
-    const hasLantern = has("has_lantern"); const hasFlute = has("has_flute");
-    const hasLasso = has("has_lasso");
+    const hasLantern = has("has_lantern"), hasFlute = has("has_flute"), hasLasso = has("has_lasso");
     syncToolButtons(hasLantern, hasFlute, hasLasso, state.lantern);
     const fluteWheelView = buildFluteWheelView(content.world, state);
     fluteWheel.render(fluteWheelView);
@@ -367,10 +364,8 @@ async function boot(): Promise<void> {
     const confirmEdge = input.confirm && !state.previousInput.confirm;
     const dismissedLevelUp = tickEffects.consumeLevelUp(confirmEdge);
     const restoredCredits = tickEffects.stepCredits(state, confirmEdge);
-    if (restoredCredits !== null) {
-      applyState(restoredCredits); bannerTracker.clear();
-      titleCtrl.openFromOverlay("continue", frame); return;
-    }
+    if (restoredCredits !== null) { applyState(restoredCredits); bannerTracker.clear();
+      titleCtrl.openFromOverlay("continue", frame); return; }
     const previous = state;
     const stepped = step(content.world, state, input, {
       ...baseStepOpts, bossSignatureChecks: !paused && !harnessStepping,
@@ -397,8 +392,7 @@ async function boot(): Promise<void> {
       titleOpen: isTitleOpen(), paused, reducedMotion: isReducedMotionActive(), hidden,
     }),
     onTick: () => {
-      tick(input.next());
-      if (view.loadedAreaId() === state.area) return false;
+      tick(input.next()); if (view.loadedAreaId() === state.area) return false;
       void areaLoader.ensureArea(); return true;
     },
     onRender: render, onPageHide: saveSession.flushOnHide,

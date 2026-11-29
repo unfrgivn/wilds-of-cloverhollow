@@ -1,22 +1,10 @@
 import {
-  arp,
-  chord,
-  padBars,
-  phrase,
-  pulseBars,
-  waltzAccomp,
-  type NoteEvent,
-  type Score,
+  arp, chord, padBars, phrase, pulseBars, waltzAccomp, type NoteEvent, type Score,
 } from "./scores-helpers";
 
 function stepBass(
   bars: readonly (readonly [first: number, second: number])[],
-  stepsPerBar: number,
-  secondOffset: number,
-  dur1: number,
-  dur2: number,
-  vel1 = 0.6,
-  vel2 = 0.5,
+  stepsPerBar: number, secondOffset: number, dur1: number, dur2: number, vel1 = 0.6, vel2 = 0.5,
 ): NoteEvent[] {
   const out: NoteEvent[] = [];
   bars.forEach(([first, second], bar) => {

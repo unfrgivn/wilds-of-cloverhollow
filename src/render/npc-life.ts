@@ -9,13 +9,8 @@ import { ADULT_NPCS } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
 
 type NpcReactionPuff = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  bornTick: number;
-  tint: number;
-  kind: "sparkle" | "heart";
+  x: number; y: number; vx: number; vy: number;
+  bornTick: number; tint: number; kind: "sparkle" | "heart";
 };
 
 export type NpcLifeRenderInfo = {

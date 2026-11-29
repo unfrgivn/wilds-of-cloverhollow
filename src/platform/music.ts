@@ -25,18 +25,12 @@ export type MusicPlayer = {
 };
 
 type CompiledScore = {
-  score: Score;
-  totalSteps: number;
-  stepSeconds: number;
-  byStep: Map<number, ScheduledNote[]>;
+  score: Score; totalSteps: number; stepSeconds: number; byStep: Map<number, ScheduledNote[]>;
 };
 
 type TrackChannel = {
-  gain: GainNode;
-  voiceTargets: Readonly<Record<InstrumentVoice, AudioNode>>;
-  lanternGain: GainNode;
-  lanternTarget: AudioNode;
-  tensionGain: GainNode;
+  gain: GainNode; voiceTargets: Readonly<Record<InstrumentVoice, AudioNode>>;
+  lanternGain: GainNode; lanternTarget: AudioNode; tensionGain: GainNode;
   panners: StereoPannerNode[];
 };
 

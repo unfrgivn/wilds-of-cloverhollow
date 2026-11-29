@@ -11,8 +11,9 @@ import { evaluateBattlePortraits } from "../ui/battle-portraits";
 import type { HudInputMode } from "../ui/hud-hints";
 import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "../ui/portraits";
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
-import { formatPeekPinsSummary, projectBattlePins } from "./battle-loadout";
-export type { BattleLoadoutPin } from "./battle-loadout";
+import { projectBattleCutin, type BattleCutinView } from "./battle-cutin";
+import { formatPeekPinsSummary, projectBattlePins, type BattleLoadoutPin } from "./battle-loadout";
+export type { BattleCutinView, BattleLoadoutPin };
 
 type PortraitFn = (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
 
@@ -249,7 +250,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     lassoAssist: hideActions ? null : (battle?.lassoAssist ?? null),
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
     statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
-    ambush: battle?.ambush ?? null, portraits, equippedPins,
+    ambush: battle?.ambush ?? null, portraits, equippedPins, cutin: projectBattleCutin(raw),
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
     popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
     peek: peekOpen ? battlePeekData(world, state, {

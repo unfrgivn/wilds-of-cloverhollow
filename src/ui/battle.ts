@@ -3,8 +3,10 @@ import { element, setAttribute, setText, svgElement } from "./dom";
 import type {
   BattleAmbush, BattleMemberVitalsView, BattleTalk, FirstStrikeTool, FluteAssistKind,
 } from "../core";
+import type { BattleCutinView } from "../shell/battle-cutin";
 import type { BattleLoadoutPin } from "../shell/battle-loadout";
 import type { DialogueView } from "./sticker";
+import { createBattleCutinRibbon } from "./battle-cutin-ribbon";
 import { createBattlePinsStrip } from "./battle-loadout-strip";
 import {
   battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip,
@@ -102,6 +104,7 @@ export type BattleHudView = {
   bossPhase2?: BossPhase2BannerView;
   bossIntent?: BattleIntentItem | null;
   equippedPins?: readonly BattleLoadoutPin[];
+  cutin?: BattleCutinView | null;
 };
 
 function clamp01(value: number): number {
@@ -180,9 +183,7 @@ export function createBattleHud(root: HTMLElement): {
   let peekable = false;
   const hud = element("div", "battle-hud");
   const energyMeter = createBattleEnergyMeter();
-  const energy = energyMeter.root;
   const portraitStrip = createBattlePortraitStrip();
-  const portraits = portraitStrip.root;
   const actionsLeft = element("div", "battle-actions-left");
   actionsLeft.hidden = true;
   const sparklePill = element("div", "battle-sparkle-pill");
@@ -238,19 +239,18 @@ export function createBattleHud(root: HTMLElement): {
   track.append(fill);
   calmRow.append(calmHeart, track);
   calm.append(calmLabel, calmRow);
-  calm.addEventListener("click", () => {
-    if (peekable) peekToggleHandler();
-  });
+  calm.addEventListener("click", () => { if (peekable) peekToggleHandler(); });
   calm.addEventListener("keydown", (event) => {
     if (!peekable || event.repeat) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault(); event.stopPropagation(); peekToggleHandler();
     }
   });
-  hud.append(energy, portraits, actionsLeft, calm);
+  hud.append(energyMeter.root, portraitStrip.root, actionsLeft, calm);
   const foeHud = createFoeFormationHud(hud);
   const pinsStrip = createBattlePinsStrip(hud);
   const phase2Banner = createPhase2Banner(hud);
+  const cutinRibbon = createBattleCutinRibbon(hud);
   const bossIntentBadge = createBossIntentSticker(calm);
   const critterStatuses = createStatusPills(hud, "critter");
   hud.hidden = true;
@@ -329,6 +329,7 @@ export function createBattleHud(root: HTMLElement): {
       foeHud.render(multiFoe ? (view.foes ?? []) : []);
       const activePhase2 = view.visible ? (view.bossPhase2 ?? null) : null;
       phase2Banner.render(activePhase2);
+      cutinRibbon.render(view.visible ? view.cutin : null);
       bossIntentBadge.render(
         view.visible && !multiFoe && activePhase2 !== null ? (view.bossIntent ?? null) : null,
       );

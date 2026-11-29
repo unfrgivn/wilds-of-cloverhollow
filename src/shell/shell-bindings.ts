@@ -1,35 +1,32 @@
-import { Rectangle, type Application } from "pixi.js";
 import {
   purchaseBadge, toggleBadge, type BattleView, type JukeboxTrack, type Point, type State,
   type TextSpeed, type World,
 } from "../core";
-import {
-  stepPhotoWeatherMode,
-  weatherBiomeForArea,
-  weatherForArea,
-  weatherLabel,
-  type CozyWeatherKind,
-} from "../core/weather";
 import type { AudioController } from "../platform/audio";
 import type { AudioLevel } from "../platform/audio-settings";
 import type { GameSettingsController } from "../platform/game-settings";
 import type { TouchInput } from "../platform/touch";
 import { getHomeRecordTrack } from "../platform/home-record-prefs";
 import { createPostcardId, savePostcardToAlbum } from "../platform/postcard-album";
-import { getCozyWeatherMode, setCozyWeatherMode } from "../platform/weather-prefs";
 import type { CreditsSavePostcardPayload } from "../ui/credits";
 import type { HudHintAction } from "../ui/hud-hints";
 import type { JournalControl } from "../ui/journal";
 import {
-  composePostcardFrame, createPostcardAlbumCopy, deliverPostcard, postcardToastMessage,
-  type PostcardCapture,
+  composePostcardFrame, createPostcardAlbumCopy, deliverPostcard,
 } from "../ui/postcard";
 import type { ClubhouseHubController } from "../ui/workbench";
 import { keepsBattleArrows } from "./assets";
 import { formatDocumentTitle } from "./document-title";
-import { deliverAreaPostcard, stepJukeboxTrack } from "./feedback";
+import { stepJukeboxTrack } from "./feedback";
 import type { OverlayGateContext } from "./input-shortcuts";
 import { bindWebGlRecovery } from "./lifecycle";
+
+export {
+  canCyclePhotoWeather,
+  createPhotoGridToggler,
+  createPhotoWeatherCycler,
+  createPostcardSnapper,
+} from "./photo-actions";
 
 export type ShellToggleFactory = (
   toggle: () => void,
@@ -319,94 +316,6 @@ export function createQaSettingsBindings(deps: {
       playToggleFeedback(next);
       invalidate();
     },
-  };
-}
-
-/** Returns true when Photo Mode's live sky cycler can change weather in `areaId`. */
-export function canCyclePhotoWeather(areaId: string): boolean {
-  return weatherBiomeForArea(areaId) !== "indoor";
-}
-
-/** Builds the live Photo Mode sky cycler callback (`W`/`Shift+W`, `LB`/`RB`, touch sky). */
-export function createPhotoWeatherCycler(deps: {
-  getArea: () => string;
-  sound: AudioController;
-  lightHaptic: () => void;
-  photoToast: { show: (message: string) => void };
-  invalidate: () => void;
-}): (delta?: -1 | 1) => void {
-  return (delta: -1 | 1 = 1) => {
-    if (!canCyclePhotoWeather(deps.getArea())) {
-      deps.photoToast.show("Indoors · Sheltered & Cozy");
-      return;
-    }
-    const next = stepPhotoWeatherMode(getCozyWeatherMode(), delta);
-    setCozyWeatherMode(next);
-    deps.sound.playEffect(next === "clear" ? "toggle-off" : "toggle-on");
-    deps.lightHaptic();
-    deps.photoToast.show(`Sky · ${weatherLabel(next)}`);
-    deps.invalidate();
-  };
-}
-
-/** Builds the Photo Mode Rule-of-Thirds viewfinder grid toggler (`G`, gamepad `X`, touch). */
-export function createPhotoGridToggler(deps: {
-  photoGrid: { toggle: () => boolean };
-  playToggleFeedback: (on: boolean) => void;
-  photoToast: { show: (message: string) => void };
-  setGridActive?: (active: boolean) => void;
-}): () => void {
-  return () => {
-    const on = deps.photoGrid.toggle();
-    deps.setGridActive?.(on);
-    deps.playToggleFeedback(on);
-    deps.photoToast.show(on ? "Framing grid · On" : "Framing grid · Off");
-  };
-}
-
-/** Captures a framed watercolor postcard from the Pixi stage and delivers it. */
-export function createPostcardSnapper(deps: {
-  app: Application;
-  world: World;
-  getState: () => State;
-  isPhotoMode: () => boolean;
-  canPhotoMode: () => boolean;
-  sound: AudioController;
-  lightHaptic: () => void;
-  shutterFlash: { trigger: () => void };
-  photoToast: { show: (message: string) => void };
-  renderNow: () => void;
-  getWeather?: () => CozyWeatherKind;
-}): (options?: { download?: boolean }) => Promise<PostcardCapture | null> {
-  return async (options) => {
-    if (!deps.isPhotoMode() || !deps.canPhotoMode()) return null;
-    deps.sound.playEffect("camera-shutter");
-    deps.shutterFlash.trigger();
-    deps.lightHaptic();
-    deps.renderNow();
-    deps.app.render();
-    const extracted = deps.app.renderer.extract.canvas({
-      target: deps.app.stage,
-      frame: new Rectangle(0, 0, deps.app.screen.width, deps.app.screen.height),
-      resolution: deps.app.renderer.resolution,
-      clearColor: 0xf8edcf,
-    });
-    const sourceCanvas = extracted instanceof HTMLCanvasElement ? extracted : deps.app.canvas;
-    const current = deps.getState();
-    const weather =
-      deps.getWeather?.() ?? weatherForArea(current.area, current.tick, getCozyWeatherMode()).kind;
-    return deliverAreaPostcard(deps.world, current, sourceCanvas, {
-      download: options?.download !== false,
-      preferShare: document.documentElement.dataset.touch === "on",
-      weather,
-      onDelivered: (capture, delivery, deliveredWeather) => {
-        if (deps.isPhotoMode()) {
-          deps.photoToast.show(
-            postcardToastMessage(delivery, capture.caption, deliveredWeather ?? weather),
-          );
-        }
-      },
-    });
   };
 }
 

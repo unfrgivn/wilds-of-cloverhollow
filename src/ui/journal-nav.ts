@@ -84,6 +84,26 @@ export function modalDigitIndex(event: ModalDigitKeyEvent, max: number): number 
   return digit >= 1 && digit <= max ? digit - 1 : -1;
 }
 
+/** Maps unmodified `,`/`.` (`Comma`/`Period`) or hardware media keys to `-1 | 1`, else `0`. */
+export function optionsTrackStep(event: ModalDigitKeyEvent): -1 | 0 | 1 {
+  if (event.ctrlKey === true || event.metaKey === true || event.altKey === true) return 0;
+  if (
+    (event.shiftKey !== true && event.code === "Comma") ||
+    event.key === "," ||
+    event.key === "MediaTrackPrevious"
+  ) {
+    return -1;
+  }
+  if (
+    (event.shiftKey !== true && event.code === "Period") ||
+    event.key === "." ||
+    event.key === "MediaTrackNext"
+  ) {
+    return 1;
+  }
+  return 0;
+}
+
 /** Converts a right-stick vertical axis reading into a smooth per-tick pixel scroll delta. */
 export function computeJournalScrollDelta(
   axisY: number,
@@ -338,8 +358,17 @@ export function createJournalNavController(host: JournalNavHost): {
       event.stopPropagation();
       return;
     }
-    if (event.target !== null && host.sliderSteppers.has(event.target)) return;
     const page = host.getPage();
+    if (page === "options" && !host.hasOpenOverlay()) {
+      const trackDelta = optionsTrackStep(event);
+      if (trackDelta !== 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        host.stepTrack(trackDelta);
+        return;
+      }
+    }
+    if (event.target !== null && host.sliderSteppers.has(event.target)) return;
     if (
       page === "map" &&
       !host.hasOpenOverlay() &&

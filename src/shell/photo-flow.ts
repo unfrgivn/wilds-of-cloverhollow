@@ -9,7 +9,7 @@ import {
 import { canPhotoFromJournal, canPhotoMode, type OverlayGateContext } from "./input-shortcuts";
 import {
   canCyclePhotoWeather, createPhotoGridToggler, createPhotoWeatherCycler, createPostcardSnapper,
-} from "./shell-bindings";
+} from "./photo-actions";
 
 export type PhotoModeControllerDeps = {
   app: Application;

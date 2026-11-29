@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 356 + Phase D Complete: 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 357 + Phase D Complete: 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1767,8 +1767,10 @@ ios/            Capacitor iOS project (from Milestone 4).
   `×`), completely hidden on desktop and outside Photo Mode and excluded from Pixi
   `extract.canvas` captures. While Photo Mode is active, pressing `W` /
   `Shift+W` (`KeyW`, mapped to `"weather"` by pure `photoKeyAction` in
-  `src/shell/input-shortcuts.ts` strictly while `photoMode === true` so
-  overworld WASD movement is never affected), pressing gamepad `LB`/`RB`
+  `src/shell/overlay-gates.ts` strictly while `photoMode === true` so
+  overworld WASD movement is never affected), pressing unmodified `[` / `]`
+  (`BracketLeft` / `BracketRight`, stepping `-1` / `+1` in
+  `src/shell/input-shortcuts.ts`, Milestone 357 / Track E19CF), pressing gamepad `LB`/`RB`
   (buttons 4/5 in `pollGamepad`, returning cleanly without stepping Journal
   tabs), or tapping `.photo-touch-weather` steps outdoor areas backward (`-1`)
   or forward (`+1`) through `PHOTO_WEATHER_CYCLE` (`clear <-> sunshower <->
@@ -1779,11 +1781,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `"toggle-off"` foley, announces `"Sky · <Label>"` in `.photo-toast` (or
   `"Indoors · Sheltered & Cozy"` in sheltered indoor rooms), and immediately
   updates the live canvas, soundscape, and next snapped postcard (Milestones
-  218 & 220 / Track E17). While Photo Mode is active, pressing `G` (`KeyG`,
+  218, 220 & 356). While Photo Mode is active, pressing `G` (`KeyG`,
   mapped to `"grid"` by pure `photoKeyAction` in `src/shell/overlay-gates.ts`),
   pressing gamepad `X` (standard button 2 via `gamepadPhotoButtons().grid` and
   `GamepadInput.consumePhotoAction() === "grid"`), or tapping `.photo-touch-grid`
-  (dispatched via `createPhotoGridToggler` in `src/shell/shell-bindings.ts`)
+  (dispatched via `createPhotoGridToggler` in `src/shell/photo-actions.ts`,
+  re-exported identically from `src/shell/shell-bindings.ts`)
   toggles an opt-in non-interactive photographer's **Rule-of-Thirds Viewfinder
   Grid & Corner Brackets** (`.photo-grid-overlay`, `src/ui/photo-grid.{ts,css}`,
   strictly hidden by default and hidden automatically when
@@ -1791,7 +1794,14 @@ ios/            Capacitor iOS project (from Milestone 4).
   postcard captures), playing `"toggle-on"` / `"toggle-off"` foley + light
   haptic and displaying `"Framing grid · On"` / `"Framing grid · Off"` in
   `.photo-toast` (Milestones 243 & 249 / Track E19AA). While Photo Mode is
-  active, pressing `F` / `Shift+F` (`KeyF`, mapped to `"frame"` by pure
+  active, pressing `Escape` or `KeyB` (both mapped to `"exit"` by pure
+  `photoKeyAction`, Milestone 357 / Track E19CF) exits Photo Mode cleanly;
+  pressing unmodified `Digit1`–`Digit4` (`modalDigitIndex` in
+  `src/shell/input-shortcuts.ts`, Milestone 357 / Track E19CF) jumps straight to
+  `POSTCARD_FRAME_IDS[0..3]` (`classic`, `meadow`, `starlight`, `seaside`) via
+  `setPostcardFrame` (or optional `onSelectPhotoFrame`) with choice-move foley
+  and live `.photo-toast` announcement; and pressing `F` / `Shift+F` (`KeyF`,
+  mapped to `"frame"` by pure
   `photoKeyAction` in `src/shell/overlay-gates.ts` strictly inside Photo Mode),
   pressing gamepad `Y` (standard button 3 via `gamepadPhotoFramePressed` and
   `GamepadInput.consumePhotoAction() === "frame"` in `src/platform/gamepad.ts`
@@ -3727,11 +3737,16 @@ ios/            Capacitor iOS project (from Milestone 4).
        species-distinct 36-tick joyful hop poses + 4 rising heart/sparkle
        particles and `"sanctuary-hop"` on dialogue close or nearby clear Confirm
        (neutral under Reduced Motion).
-    6. **`src/shell/shell-bindings.ts`**: modular shell binding helpers
-       (`bindShellUiControls`, `createQaSettingsBindings`,
-       `createPostcardSnapper`, `bindShellLifecycle`, `syncOpenFlag`,
-       `createDocumentTitleSync`) keeping `src/main.ts` cleanly under `880`
-       lines.
+    6. **`src/shell/shell-bindings.ts` & `src/shell/photo-actions.ts`**: modular
+       shell binding helpers (`bindShellUiControls`, `createQaSettingsBindings`,
+       `bindShellLifecycle`, `syncOpenFlag`, `createDocumentTitleSync`,
+       `syncOverlayDomFlags`) keeping `src/shell/shell-bindings.ts` strictly
+       `< 430` lines and `src/main.ts` cleanly `<= 520` lines, with zero-cycle
+       Photo Mode action factories (`canCyclePhotoWeather`,
+       `createPhotoWeatherCycler`, `createPhotoGridToggler`,
+       `createPostcardSnapper`) split into `src/shell/photo-actions.ts`
+       (`< 130` lines) and re-exported identically (`===`) from
+       `src/shell/shell-bindings.ts` (Milestone 357 / Track E19CF).
   - Living Valley Townspeople & Epilogue Heart (Milestones 108 and 159,
     `content/story/main.ink`): zero-drift late-game and post-completion revisit
     dialogue across twenty-six beloved valley characters — ten townspeople &
@@ -8345,6 +8360,10 @@ trunks keep its two exits.
     existing ARIA slider adjustment stays intact) and Gamepad D-Pad / Left Stick
     cycle visible option buttons (`scrollIntoView({ block: "nearest" })`);
     `ArrowLeft` / `ArrowRight` step focused sliders or scrub Music Box tracks;
+    unmodified `,` / `.` (`Comma` / `Period`) and hardware `MediaTrackPrevious` /
+    `MediaTrackNext` keys step the embedded Music Box track (`host.stepTrack(-1 | 1)`)
+    regardless of which OPTIONS control is focused (matching Soundtrack Album &
+    Room Decor Picker turntable transport 100%, Milestone 357 / Track E19CF);
     `Enter` / `Space` / Gamepad `A` activates the focused control cleanly.
   - **Journal Modal Overlay Gamepad Navigation & Tab-Flip Isolation** (Milestone
     214 / Track E19I, `src/ui/journal-overlay-nav.ts`,

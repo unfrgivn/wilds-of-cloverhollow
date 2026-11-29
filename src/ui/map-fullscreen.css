@@ -825,3 +825,20 @@
     font-size: 10.5px;
   }
 }
+
+@media (forced-colors: active) {
+  .map-fs-land.is-selected,
+  .map-fs-landmark.is-selected {
+    border-color: Highlight;
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  .map-fs-land:focus-visible,
+  .map-fs-landmark:focus-visible,
+  .map-fs-pill-btn:focus-visible,
+  .map-fs-ctrl-btn:focus-visible,
+  .map-fs-inspector-toggle:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

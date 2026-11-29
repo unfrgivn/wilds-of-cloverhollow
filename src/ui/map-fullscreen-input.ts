@@ -8,8 +8,7 @@ const DRAG_THRESHOLD_PX = 6;
 export type MapPanDirection = "up" | "down" | "left" | "right";
 
 export function mapPanVectorForDirection(
-  dir: MapPanDirection,
-  step: number,
+  dir: MapPanDirection, step: number,
 ): { dx: number; dy: number } {
   if (dir === "left") return { dx: step, dy: 0 };
   if (dir === "right") return { dx: -step, dy: 0 };
@@ -26,15 +25,35 @@ export function mapPanDirectionForKey(code: string): MapPanDirection | null {
 }
 
 export function mapZoomDeltaForKey(code: string, key: string): -1 | 0 | 1 {
-  if (
-    code === "Equal" || code === "NumpadAdd" || code === "PageUp" ||
-    key === "+" || key === "="
-  ) return 1;
+  if (code === "Equal" || code === "NumpadAdd" || code === "PageUp" || key === "+" || key === "=") {
+    return 1;
+  }
   if (
     code === "Minus" || code === "NumpadSubtract" || code === "PageDown" ||
     key === "-" || key === "_"
   ) return -1;
   return 0;
+}
+
+export function mapLandStepDeltaForKey(
+  code: string, key: string, shiftKey: boolean,
+): -1 | 1 | 0 {
+  if (code === "KeyN" || key === "n" || key === "N") return shiftKey ? -1 : 1;
+  if (code === "Comma" || key === "," || key === "<") return -1;
+  if (code === "Period" || key === "." || key === ">") return 1;
+  return 0;
+}
+
+export function nextRevealedLandId<T extends { id: string; revealed: boolean }>(
+  lands: readonly T[], currentId: string | null, delta: -1 | 1,
+): T | null {
+  const revealed = lands.filter((l) => l.revealed);
+  if (revealed.length === 0) return null;
+  const idx = currentId === null ? -1 : revealed.findIndex((l) => l.id === currentId);
+  const nextIdx = idx === -1
+    ? (delta > 0 ? 0 : revealed.length - 1)
+    : (((idx + delta) % revealed.length) + revealed.length) % revealed.length;
+  return revealed[nextIdx] ?? null;
 }
 
 export type MapGestureHost = {
@@ -70,22 +89,17 @@ export function bindMapFullscreenGestures(host: MapGestureHost): MapGestureContr
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (activePointers.size === 1) {
       drag = {
-        pointerId: event.pointerId,
-        startX: event.clientX, startY: event.clientY,
-        lastX: event.clientX, lastY: event.clientY,
-        moved: false,
+        pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+        lastX: event.clientX, lastY: event.clientY, moved: false,
       };
       pinch = null;
     } else if (activePointers.size === 2) {
-      const pts = [...activePointers.values()];
-      const a = pts[0];
-      const b = pts[1];
+      const [a, b] = activePointers.values();
       if (a !== undefined && b !== undefined) {
         const rect = viewport.getBoundingClientRect();
         pinch = {
           prevDist: Math.max(1, pointerDistance(a.x, a.y, b.x, b.y)),
-          prevMidX: (a.x + b.x) / 2 - rect.left,
-          prevMidY: (a.y + b.y) / 2 - rect.top,
+          prevMidX: (a.x + b.x) / 2 - rect.left, prevMidY: (a.y + b.y) / 2 - rect.top,
         };
       }
       if (drag !== null) drag.moved = true;
@@ -99,9 +113,7 @@ export function bindMapFullscreenGestures(host: MapGestureHost): MapGestureContr
     const vp = host.getViewport();
 
     if (activePointers.size >= 2 && pinch !== null) {
-      const pts = [...activePointers.values()];
-      const a = pts[0];
-      const b = pts[1];
+      const [a, b] = activePointers.values();
       if (a === undefined || b === undefined) return;
       const rect = viewport.getBoundingClientRect();
       const nextDist = Math.max(1, pointerDistance(a.x, a.y, b.x, b.y));
@@ -126,8 +138,7 @@ export function bindMapFullscreenGestures(host: MapGestureHost): MapGestureContr
       if (drag.moved) {
         const dx = event.clientX - drag.lastX;
         const dy = event.clientY - drag.lastY;
-        drag.lastX = event.clientX;
-        drag.lastY = event.clientY;
+        drag.lastX = event.clientX; drag.lastY = event.clientY;
         host.applyViewport(panMapViewport(vp, dx, dy, w, h), false);
       }
     }
@@ -140,10 +151,7 @@ export function bindMapFullscreenGestures(host: MapGestureHost): MapGestureContr
     if (activePointers.size < 2) pinch = null;
     if (drag?.pointerId === event.pointerId) drag = null;
     if (activePointers.size === 0) viewport.classList.remove("is-dragging");
-    if (wasMoved) {
-      suppressClick = true;
-      queueMicrotask(() => { suppressClick = false; });
-    }
+    if (wasMoved) { suppressClick = true; queueMicrotask(() => { suppressClick = false; }); }
   };
   viewport.addEventListener("pointerup", endPointer);
   viewport.addEventListener("pointercancel", endPointer);
@@ -155,8 +163,7 @@ export function bindMapFullscreenGestures(host: MapGestureHost): MapGestureContr
     const vp = host.getViewport();
     if (event.ctrlKey || event.metaKey) {
       const rect = viewport.getBoundingClientRect();
-      const fx = event.clientX - rect.left;
-      const fy = event.clientY - rect.top;
+      const fx = event.clientX - rect.left; const fy = event.clientY - rect.top;
       const stepScale = Math.min(0.32, Math.abs(event.deltaY) * 0.01 + 0.04);
       const factor = event.deltaY < 0 ? 1 + stepScale : 1 / (1 + stepScale);
       host.applyViewport(zoomMapViewportAt(vp, vp.zoom * factor, fx, fy, w, h), false);
@@ -171,8 +178,7 @@ export function bindMapFullscreenGestures(host: MapGestureHost): MapGestureContr
     const { w, h } = host.viewSize();
     const vp = host.getViewport();
     const rect = viewport.getBoundingClientRect();
-    const fx = event.clientX - rect.left;
-    const fy = event.clientY - rect.top;
+    const fx = event.clientX - rect.left; const fy = event.clientY - rect.top;
     if (vp.zoom >= MAP_MAX_ZOOM - 0.05) {
       host.applyViewport(fitMapViewport(w, h), true);
     } else {
@@ -186,10 +192,7 @@ export function bindMapFullscreenGestures(host: MapGestureHost): MapGestureContr
   return {
     shouldSuppressClick: () => suppressClick,
     reset: () => {
-      activePointers.clear();
-      drag = null;
-      pinch = null;
-      suppressClick = false;
+      activePointers.clear(); drag = null; pinch = null; suppressClick = false;
       viewport.classList.remove("is-dragging");
     },
   };

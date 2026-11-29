@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 379 + Phase D Complete: 100% Universal Journal Modal Backspace Back-Navigation & OS-Modifier Safety + input-gamepad/vfx-textures-shapes Splits, Photo Mode Hand-Inked Storybook Postcard Corner Stamps, Universal OS-Modifier & Backspace Overlay Parity, System High-Contrast & Forced-Colors WCAG AAA Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 380 + Phase D Complete: Steam Deck / Gamepad Photo Mode Corner Stamps & Album/Credits T/Shift+T Stamp Cycling + Pure Zero-Cycle motion-npc Split & <= 475-Line src/render/ Gate, 100% Universal Journal Modal Backspace Back-Navigation & OS-Modifier Safety + input-gamepad/vfx-textures-shapes Splits, Photo Mode Hand-Inked Storybook Postcard Corner Stamps, Universal OS-Modifier & Backspace Overlay Parity, System High-Contrast & Forced-Colors WCAG AAA Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -486,6 +486,17 @@ ios/            Capacitor iOS project (from Milestone 4).
   `buildMistWisp`) into zero-cycle `src/render/vfx-textures-shapes.ts` (`< 235` lines, routed
   automatically into `render-engine`, re-exported identically from `src/render/vfx-textures.ts`
   `485 -> < 290` lines),
+  and Milestone 380 / Track E19CV completing Steam Deck / Gamepad Photo Mode Postcard Corner
+  Stamps (`D-Pad Left` / `D-Pad Right` cycling `stepPostcardStamp(±1)` via
+  `GamepadShortcutsDeps.onCyclePhotoStamp` in `src/shell/input-gamepad.ts` `< 190` lines while
+  `LB`/`RB` retains live sky weather cycling), Postcard Scrapbook Album (`src/ui/journal-postcards.ts`
+  `< 345` lines, Grid & Lightbox) & Ending Credits (`src/ui/credits.ts` `< 330` lines, live
+  `.credits-frame-live` `"Postcard stamp: <Label>"` announcement & paper-flip foley) `T`/`Shift+T`
+  stamp cycling, and extracting pure Pixi-free zero-cycle NPC living-idle and turn-squash pose math
+  (`MotionPose`, `idleBreathing`, `fairyHover`, `npcLivingPose`) into `src/render/motion-npc.ts`
+  (`< 230` lines, routed automatically into `render-engine`, re-exported reference-identically
+  from `src/render/motion.ts` `484 -> < 275` lines) enforcing a permanent `<= 475`-line
+  `src/render/` architecture gate across every renderer module,
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,

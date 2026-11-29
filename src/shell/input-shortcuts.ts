@@ -46,7 +46,6 @@ export type ShortcutQaControl = {
 export type InputShortcutsDeps = GamepadShortcutsDeps & {
   pickBattleMenuByIndex?: (index: number) => boolean;
   pickDialogueChoiceByIndex?: (index: number) => boolean;
-  onCyclePhotoStamp?: (delta?: -1 | 1) => void;
   onSelectPhotoFrame?: (frame: PostcardFrameId) => void;
   clearKeyboardTaps: () => void;
   onToggleMute?: () => void;

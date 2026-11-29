@@ -14232,5 +14232,16 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-379.test.ts` and `tests/e2e/milestone-379.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-379`, `378`, `377`, `376`, `363`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-journal-modals` `< 250 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), and Chromium & WebKit e2e (`milestone-379`, `378`, `370`, `335`, `375`, `331`).
 
+## Milestone 380: Steam Deck / Gamepad Photo Mode Postcard Corner Stamps (`D-Pad Left`/`Right`), Postcard Scrapbook Album & Ending Credits `T`/`Shift+T` Stamp Cycling, & Pure Zero-Cycle `src/render/motion-npc.ts` Split Enforcing a `<= 475`-Line `src/render/` Architecture Gate (Track E19CV) **Status:** ✅ Completed (2026-11-29)
+- **Steam Deck / Gamepad Photo Mode Corner Stamps (`src/shell/input-gamepad.ts` `< 190` lines, `src/shell/input-shortcuts.ts`):**
+  - Moves `onCyclePhotoStamp?: (delta?: -1 | 1) => void` into `GamepadShortcutsDeps` (inherited seamlessly by `InputShortcutsDeps`) and maps Gamepad `D-Pad Left` (`-1`) / `D-Pad Right` (`+1`) while in Photo Mode to cycle the 5 hand-inked Postcard Corner Stamps (`stepPostcardStamp`) while preserving `LB`/`RB` live sky weather cycling.
+- **Postcard Scrapbook Album & Ending Credits `T`/`Shift+T` Stamp Cycling (`src/ui/journal-postcards.ts` `< 345` lines, `src/ui/credits.ts` `< 330` lines):**
+  - Wires unmodified `T` (`+1`) / `Shift+T` (`-1`) in `journal-postcards.ts` (both Grid & Lightbox modes, syncing `.journal-stamp-btn` via `subscribePostcardStamp`) and in `credits.ts` (updating `.credits-frame-live` with `"Postcard stamp: <Label>"` and triggering `frameStepHandler()` foley + light haptic).
+- **Pure Zero-Cycle `src/render/motion-npc.ts` Split & `<= 475`-Line `src/render/` Architecture Gate (`src/render/motion.ts` `484 -> < 275` lines, `src/render/motion-npc.ts` `< 230` lines):**
+  - Extracts pure Pixi-free NPC living-idle and turn-squash pose math (`MotionPose`, `idleBreathing`, `fairyHover`, `npcLivingPose`) into zero-cycle `src/render/motion-npc.ts` (routed automatically into `render-engine`, re-exported reference-identically `===` from `src/render/motion.ts`), bringing 100% of `src/render/*.ts` strictly `<= 475` lines.
+- Zero `src/core` edits, zero save-version bumps, zero replay hash shifts across all 77 recorded + 11 headless sims, zero resting visual pixel changes.
+- Evidence: `tests/unit/milestone-380.test.ts` and `tests/e2e/milestone-380.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`24` files / `139` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `160.86 kB`, `render-engine` `393.26 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), 12/12 Chromium & WebKit (`milestone-380`, `378`, `366`), and 3/3 Chromium (`plaza`, `0` snapshot diffs).
+
 
 

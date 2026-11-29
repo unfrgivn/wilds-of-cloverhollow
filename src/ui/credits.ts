@@ -3,6 +3,7 @@ import {
   getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFrame, stepPostcardFrame,
   subscribePostcardFrame, type PostcardFrameId,
 } from "../platform/postcard-frames";
+import { POSTCARD_STAMP_META, stepPostcardStamp } from "../platform/postcard-stamps";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, svgElement } from "./dom";
 import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
@@ -72,11 +73,8 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   let frameStepHandler: () => void = () => undefined;
   let latestSummary: readonly string[] = [];
   const screen = element("section", "credits-screen");
-  screen.setAttribute("role", "dialog");
-  screen.setAttribute("aria-modal", "true");
-  screen.setAttribute("aria-label", "Credits");
-  screen.tabIndex = -1;
-  screen.hidden = true;
+  screen.setAttribute("role", "dialog"); screen.setAttribute("aria-modal", "true");
+  screen.setAttribute("aria-label", "Credits"); screen.tabIndex = -1; screen.hidden = true;
   const triggerSavePostcard = (): void => {
     if (screen.hidden || postcardFigure.hidden) return;
     savePostcardHandler({ image: postcardImg, summary: latestSummary });
@@ -88,29 +86,22 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
       (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "PageDown" ||
         event.key === "PageUp" || event.key === "Home" || event.key === "End")
     ) {
-      event.preventDefault();
-      event.stopPropagation();
-      applyModalScrollKey([screen], event.key);
-      return;
+      event.preventDefault(); event.stopPropagation();
+      applyModalScrollKey([screen], event.key); return;
     }
     if (event.repeat) return;
     if (
       unmodified &&
       (event.key === "p" || event.key === "P" || event.key === "s" || event.key === "S")
     ) {
-      event.preventDefault();
-      event.stopPropagation();
-      triggerSavePostcard();
-      return;
+      event.preventDefault(); event.stopPropagation(); triggerSavePostcard(); return;
     }
     const digitIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);
     if (digitIdx !== -1) {
       const targetFrame = POSTCARD_FRAME_IDS[digitIdx];
       if (targetFrame !== undefined) {
-        event.preventDefault();
-        event.stopPropagation();
-        setPostcardFrame(targetFrame);
-        frameStepHandler();
+        event.preventDefault(); event.stopPropagation();
+        setPostcardFrame(targetFrame); frameStepHandler();
       }
       return;
     }
@@ -124,11 +115,14 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
             ? 1
             : null;
     if (frameDelta !== null) {
-      event.preventDefault();
-      event.stopPropagation();
-      stepPostcardFrame(frameDelta);
-      frameStepHandler();
-      return;
+      event.preventDefault(); event.stopPropagation();
+      stepPostcardFrame(frameDelta); frameStepHandler(); return;
+    }
+    if (unmodified && (event.key === "t" || event.key === "T")) {
+      event.preventDefault(); event.stopPropagation();
+      const stamp = stepPostcardStamp(event.shiftKey ? -1 : 1);
+      frameLive.textContent = `Postcard stamp: ${POSTCARD_STAMP_META[stamp].label}`;
+      frameStepHandler(); return;
     }
     if (
       event.key === "Escape" ||
@@ -175,14 +169,11 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   postcardFigure.addEventListener("keydown", (event) => {
     if (screen.hidden || event.repeat) return;
     if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      event.stopPropagation();
-      triggerSavePostcard();
+      event.preventDefault(); event.stopPropagation(); triggerSavePostcard();
     }
   });
   const frameLive = element("div", "credits-frame-live");
-  frameLive.setAttribute("role", "status");
-  frameLive.setAttribute("aria-live", "polite");
+  frameLive.setAttribute("role", "status"); frameLive.setAttribute("aria-live", "polite");
   frameLive.setAttribute("aria-atomic", "true");
   const postcardFrame = element("div", "credits-postcard-frame");
   const syncPostcardFrame = (frame: PostcardFrameId, announce = false): void => {

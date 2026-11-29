@@ -114,7 +114,7 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       return;
     }
     const journalActive = isJournalShortcutActive(ctx);
-    if (journalActive && !deps.journal.hasOpenOverlay()) {
+    if (journalActive && !deps.journal.hasOpenOverlay() && noMod) {
       const inSlider = matchesClosest(event.target, ".journal-opt-slider, .journal-volume-slider");
       if ((event.code === "ArrowUp" || event.code === "ArrowDown") && !inSlider) {
         if (deps.journal.navigateFocus(event.code === "ArrowUp" ? "up" : "down")) {
@@ -136,6 +136,7 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       }
     }
     if (event.repeat) return;
+    if (!noMod && event.code !== "Escape") return;
     if (journalActive && !deps.journal.hasOpenOverlay()) {
       const pageDelta = event.code === "BracketLeft" || event.code === "PageUp" ? -1
         : event.code === "BracketRight" || event.code === "PageDown" ? 1 : 0;
@@ -159,7 +160,8 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     }
     if (
       deps.getBattlePeekOpen() &&
-      (event.code === "Escape" || (noMod && (event.code === "KeyB" || event.code === "KeyX")))
+      (event.code === "Escape" ||
+        (noMod && (event.code === "Backspace" || event.code === "KeyB" || event.code === "KeyX")))
     ) {
       event.preventDefault(); event.stopPropagation();
       deps.setBattlePeek(false); deps.swallow("cancel"); deps.clearKeyboardTaps(); return;

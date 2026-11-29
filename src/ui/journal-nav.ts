@@ -390,6 +390,7 @@ export function createJournalNavController(host: JournalNavHost): {
         return;
       }
     }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (
       page === "notes" &&
       !host.hasOpenOverlay() &&

@@ -1,6 +1,4 @@
 import type {
-  BattleCheckView,
-  BattleContent,
   BeatResult,
   CheckSide,
   Grade,
@@ -12,9 +10,23 @@ import type {
   WhichOneSpec,
   WhichOneState,
 } from "./types";
+import {
+  checkHintV2,
+  viewCheckV2,
+  whichOneSlotsAfter,
+  whichOneTargetSlot,
+  type CheckV2State,
+} from "./checks-v2-view";
+
+export {
+  checkHintV2,
+  viewCheckV2,
+  whichOneSlotsAfter,
+  whichOneTargetSlot,
+  type CheckV2State,
+};
 
 export type CheckV2Spec = WhichOneSpec | WhackSpec | SpinSnagSpec;
-export type CheckV2State = WhichOneState | WhackState | SpinSnagState;
 
 export type CheckV2Input = {
   confirmEdge: boolean;
@@ -41,35 +53,6 @@ function gradeHitsV2(results: BeatResult[]): Grade | null {
   if (results.some((result) => result === "pending")) return null;
   const hits = results.filter((result) => result === "hit").length;
   return hits === results.length ? "great" : hits * 2 >= results.length ? "good" : "miss";
-}
-
-/** Visual slot (0..2) for each cup (0..2) after applying the first `count` swaps. */
-export function whichOneSlotsAfter(
-  swaps: readonly [number, number][],
-  count: number,
-): [number, number, number] {
-  const slots: [number, number, number] = [0, 1, 2];
-  const limit = Math.max(0, Math.min(swaps.length, count));
-  for (let index = 0; index < limit; index += 1) {
-    const pair = swaps[index];
-    if (pair === undefined) continue;
-    const [a, b] = pair;
-    for (let cup = 0; cup < 3; cup += 1) {
-      const current = slots[cup];
-      if (current === a) slots[cup] = b;
-      else if (current === b) slots[cup] = a;
-    }
-  }
-  return slots;
-}
-
-/** Final visual slot (0..2) where `hidingCup` rests after all swaps complete. */
-export function whichOneTargetSlot(
-  hidingCup: number,
-  swaps: readonly [number, number][],
-): number {
-  const slots = whichOneSlotsAfter(swaps, swaps.length);
-  return slots[hidingCup] ?? 1;
 }
 
 /**
@@ -345,128 +328,4 @@ export function stepCheckV2(
   if (check.kind === "which-one") return stepWhichOne(check, tick, input);
   if (check.kind === "whack") return stepWhack(check, tick, input);
   return stepSpinSnag(check, tick, input);
-}
-
-export function viewCheckV2(check: CheckV2State): BattleCheckView {
-  if (check.kind === "which-one") {
-    const { showTicks, shuffles, swapTicks, pickTicks } = check.spec;
-    const shuffleEnd = showTicks + shuffles * swapTicks;
-    const targetSlot = whichOneTargetSlot(check.hidingCup, check.swaps);
-    if (check.tick <= showTicks) {
-      return {
-        kind: "which-one",
-        side: check.side,
-        phase: "show",
-        hidingCup: check.hidingCup,
-        cupSlots: [0, 1, 2],
-        activeSwap: null,
-        cursor: check.cursor,
-        picked: check.picked,
-        targetSlot,
-        time: 1,
-        revealProgress: Math.max(0, Math.min(1, check.tick / Math.max(1, showTicks))),
-      };
-    }
-    if (check.tick <= shuffleEnd) {
-      const elapsed = check.tick - showTicks - 1;
-      const swapIndex = Math.floor(elapsed / Math.max(1, swapTicks));
-      const inSwap = elapsed % Math.max(1, swapTicks);
-      const pair = check.swaps[swapIndex] ?? [0, 1];
-      return {
-        kind: "which-one",
-        side: check.side,
-        phase: "shuffle",
-        hidingCup: check.hidingCup,
-        cupSlots: whichOneSlotsAfter(check.swaps, swapIndex),
-        activeSwap: {
-          pair: [pair[0], pair[1]],
-          progress: Math.max(0, Math.min(1, (inSwap + 1) / Math.max(1, swapTicks))),
-        },
-        cursor: check.cursor,
-        picked: check.picked,
-        targetSlot,
-        time: 1,
-        revealProgress: 1,
-      };
-    }
-    const remaining = 1 - (check.tick - shuffleEnd) / Math.max(1, pickTicks);
-    return {
-      kind: "which-one",
-      side: check.side,
-      phase: "pick",
-      hidingCup: check.hidingCup,
-      cupSlots: whichOneSlotsAfter(check.swaps, check.swaps.length),
-      activeSwap: null,
-      cursor: check.cursor,
-      picked: check.picked,
-      targetSlot,
-      time: Math.max(0, Math.min(1, remaining)),
-      revealProgress: 1,
-    };
-  }
-  if (check.kind === "whack") {
-    const stride = check.spec.stayTicks + check.spec.gapTicks;
-    let activeSlot: WhackSlot | null = null;
-    let activeIndex = -1;
-    let activeProgress = 0;
-    if (check.tick > 0) {
-      const index = Math.floor((check.tick - 1) / stride);
-      const inSlot = (check.tick - 1) % stride;
-      if (
-        index >= 0 &&
-        index < check.slots.length &&
-        inSlot < check.spec.stayTicks &&
-        check.results[index] === "pending"
-      ) {
-        activeSlot = check.slots[index] ?? null;
-        activeIndex = index;
-        activeProgress = Math.max(
-          0,
-          Math.min(1, (inSlot + 1) / Math.max(1, check.spec.stayTicks)),
-        );
-      }
-    }
-    return {
-      kind: "whack",
-      side: check.side,
-      activeSlot,
-      activeIndex,
-      activeProgress,
-      results: [...check.results],
-      lastSwing: check.lastSwing === null
-        ? null
-        : { slot: check.lastSwing.slot, hit: check.lastSwing.hit },
-    };
-  }
-  const { spinsNeeded, spinTicks, snagTicks, targetTick, greatWindow, goodWindow } = check.spec;
-  const inSnag = check.turns >= spinsNeeded;
-  return {
-    kind: "spin-snag",
-    side: check.side,
-    phase: inSnag ? "snag" : "spin",
-    turns: check.turns,
-    spinsNeeded,
-    lastSector: check.lastSector,
-    spinTime: inSnag ? 0 : Math.max(0, Math.min(1, 1 - check.tick / Math.max(1, spinTicks))),
-    snagProgress: inSnag ? Math.max(0, Math.min(1, check.snagTick / Math.max(1, snagTicks))) : 0,
-    snagTarget: targetTick / Math.max(1, snagTicks),
-    greatWindow: [(targetTick - greatWindow) / snagTicks, (targetTick + greatWindow) / snagTicks],
-    goodWindow: [(targetTick - goodWindow) / snagTicks, (targetTick + goodWindow) / snagTicks],
-  };
-}
-
-export function checkHintV2(
-  check: CheckV2State,
-  hints: Partial<BattleContent["hints"]>,
-): string | null {
-  if (check.kind === "which-one") {
-    return check.picked === null ? (hints["which-one"] ?? null) : null;
-  }
-  if (check.kind === "whack") {
-    return check.results[0] === "pending" ? (hints.whack ?? null) : null;
-  }
-  if (check.turns === 0 || (check.turns >= check.spec.spinsNeeded && check.snagTick === 0)) {
-    return hints["spin-snag"] ?? null;
-  }
-  return null;
 }

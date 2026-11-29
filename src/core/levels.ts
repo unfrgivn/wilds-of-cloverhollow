@@ -1,6 +1,10 @@
 import type { Grade } from "./types";
 
 export type LevelStats = { power: number; magic: number; life: number; guard: number };
+export type XpLevelProgress = {
+  level: number; xp: number; currentFloor: number; nextThreshold: number | null;
+  xpIntoLevel: number; xpSpan: number; xpToNext: number; percent: number; isMaxLevel: boolean;
+};
 export type MemberVitalCurve = {
   lifeBase: number;
   lifeEvery: number;
@@ -46,6 +50,29 @@ export function levelForXp(table: LevelContent, xp: number): number {
     level = index + 1;
   }
   return Math.min(99, level);
+}
+
+export function xpProgressForXp(table: LevelContent, xp: number): XpLevelProgress {
+  const safeXp = Math.max(0, Math.floor(xp));
+  const level = levelForXp(table, safeXp);
+  const currentFloor = table.thresholds[level - 1] ?? 0;
+  const maxLevel = Math.min(99, table.thresholds.length);
+  const nextThreshold = level < maxLevel ? (table.thresholds[level] ?? null) : null;
+  if (nextThreshold === null) {
+    return {
+      level, xp: safeXp, currentFloor, nextThreshold: null,
+      xpIntoLevel: Math.max(0, safeXp - currentFloor), xpSpan: 0, xpToNext: 0,
+      percent: 100, isMaxLevel: true,
+    };
+  }
+  const xpSpan = Math.max(1, nextThreshold - currentFloor);
+  const xpIntoLevel = Math.max(0, Math.min(xpSpan, safeXp - currentFloor));
+  const xpToNext = Math.max(0, nextThreshold - safeXp);
+  const percent = Math.min(100, Math.round((xpIntoLevel / xpSpan) * 100));
+  return {
+    level, xp: safeXp, currentFloor, nextThreshold,
+    xpIntoLevel, xpSpan, xpToNext, percent, isMaxLevel: false,
+  };
 }
 
 export function statsForLevel(table: LevelContent, level: number): LevelStats {

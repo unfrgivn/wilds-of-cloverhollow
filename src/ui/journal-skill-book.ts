@@ -1,12 +1,19 @@
 import "./journal-skill-book.css";
 import { element, setAttribute, setText } from "./dom";
 import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  createSkillBookStatusStrip,
+  HEADER_SKILL_BOOK_MARKUP,
+  makeSkillBookButton,
+  makeSkillBookSvg,
+} from "./journal-skill-book-status";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type {
   PartySkillBookSummary, SkillBookActor, SkillBookActorId, SkillBookEntry, SkillScope,
 } from "../core/skills";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
+export { HEADER_SKILL_BOOK_MARKUP } from "./journal-skill-book-status";
+
 const ACTOR_ORDER: readonly SkillBookActorId[] = ["fae", "maddie", "sue", "jordan"];
 const ACTOR_LABELS: Readonly<Record<SkillBookActorId, string>> = {
   fae: "Fae",
@@ -28,36 +35,6 @@ export type JournalSkillBookModal = {
   stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
-/** Pure inner SVG markup for the hand-inked star-spellbook header emblem (no SVG text). */
-export const HEADER_SKILL_BOOK_MARKUP =
-  '<path d="M 4.4 25.4 V 11.4 C 7.6 9.6 12.2 10 16 12.4 C 19.8 10 24.4 9.6 27.6 11.4 ' +
-  'V 25.4 C 24.4 23.6 19.8 24 16 26.4 C 12.2 24 7.6 23.6 4.4 25.4 Z" ' +
-  'fill="#9ecaf2" stroke="#47321f" stroke-width="1.65" stroke-linejoin="round"/>' +
-  '<path d="M 6.4 23.4 V 12.8 C 9 11.5 12.6 11.8 16 13.8 C 19.4 11.8 23 11.5 25.6 12.8 ' +
-  'V 23.4 C 22.8 22.1 19.4 22.4 16 24.4 C 12.6 22.4 9.2 22.1 6.4 23.4 Z" ' +
-  'fill="#fffaf0" stroke="#47321f" stroke-width="1.2" stroke-linejoin="round"/>' +
-  '<path d="M 16 12.4 V 26.2" stroke="#47321f" stroke-width="1.35" stroke-linecap="round"/>' +
-  '<path d="M 9 16.4 H 13.4 M 9 19.6 H 12.8 M 18.6 16.4 H 23 M 18.6 19.6 H 22.4" ' +
-  'stroke="#7e6143" stroke-width="1.15" stroke-linecap="round"/>' +
-  '<path d="M 16 2.8 L 17.5 6.4 L 21.2 7.8 L 17.5 9.2 L 16 12.8 L 14.5 9.2 L 10.8 7.8 ' +
-  'L 14.5 6.4 Z" fill="#f6cf4f" stroke="#47321f" stroke-width="1.25" stroke-linejoin="round"/>' +
-  '<circle cx="24.6" cy="6.2" r="1.5" fill="#f6cf4f" stroke="#47321f" stroke-width="1"/>' +
-  '<circle cx="7.4" cy="6.6" r="1.2" fill="#f7b779" stroke="#47321f" stroke-width="0.9"/>';
-
-function makeSvg(className: string, markup: string): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", className); svg.setAttribute("viewBox", "0 0 32 32");
-  svg.setAttribute("aria-hidden", "true"); svg.innerHTML = markup;
-  return svg;
-}
-
-function makeButton(className: string, ariaLabel: string, text = ""): HTMLButtonElement {
-  const btn = element("button", className);
-  btn.type = "button"; btn.setAttribute("aria-label", ariaLabel);
-  if (text !== "") btn.textContent = text;
-  return btn;
-}
-
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
 
@@ -71,7 +48,8 @@ const CHECK_LABELS: Readonly<Record<NonNullable<SkillBookEntry["checkKind"]>, st
 
 function skillBookSignature(actorId: SkillBookActorId, summary: PartySkillBookSummary): string {
   const actors = summary.actors
-    .map((a) => `${a.id}:${a.joined ? 1 : 0}:${a.level}:${a.learnedCount}`)
+    .map((a) => `${a.id}:${a.joined ? 1 : 0}:${a.level}:${a.xpProgress?.xp ?? -1}:` +
+      `${a.learnedCount}`)
     .join(",");
   return `${actorId}|${summary.learnedTotal}/${summary.totalSkills}|${actors}`;
 }
@@ -153,9 +131,9 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
   countPill.setAttribute("aria-live", "polite");
   countPill.setAttribute("aria-atomic", "true");
   titleWrap.append(
-    makeSvg("journal-skill-book-emblem", HEADER_SKILL_BOOK_MARKUP), title, countPill,
+    makeSkillBookSvg("journal-skill-book-emblem", HEADER_SKILL_BOOK_MARKUP), title, countPill,
   );
-  const closeBtn = makeButton("journal-skill-book-close", "Close Party Skill Book", "×");
+  const closeBtn = makeSkillBookButton("journal-skill-book-close", "Close Party Skill Book", "×");
   head.append(closeBtn);
 
   const tabBar = element("div", "journal-skill-book-tabs", card);
@@ -165,7 +143,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     nameNode: HTMLSpanElement; metaNode: HTMLSpanElement; joinedExpr: boolean | null;
   };
   const tabs: ActorTab[] = ACTOR_ORDER.map((id) => {
-    const btn = makeButton("journal-skill-book-tab", `Show ${ACTOR_LABELS[id]}'s skills`);
+    const btn = makeSkillBookButton("journal-skill-book-tab", `Show ${ACTOR_LABELS[id]}'s skills`);
     setAttribute(btn, "data-actor", id); setAttribute(btn, "aria-pressed", String(id === "fae"));
     const portraitSlot = element("span", "journal-skill-tab-portrait", btn);
     const copy = element("span", "journal-skill-tab-copy", btn);
@@ -175,12 +153,16 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     return { id, btn, portraitSlot, nameNode, metaNode, joinedExpr: null };
   });
 
+  const statusStrip = createSkillBookStatusStrip();
+  card.append(statusStrip.root);
   const grid = element("div", "journal-skill-book-grid", card);
   setAttribute(grid, "role", "list");
   const footer = element("p", "journal-skill-book-footer", card);
   footer.setAttribute("aria-live", "polite");
   footer.setAttribute("aria-atomic", "true");
-  const treasuresBtn = makeButton("journal-skill-book-btn", "Open Party Skill Book", "✨ Skills");
+  const treasuresBtn = makeSkillBookButton(
+    "journal-skill-book-btn", "Open Party Skill Book", "✨ Skills",
+  );
   treasuresBtn.hidden = true;
 
   let openState = false; let activeActor: SkillBookActorId = "fae"; let lastSig = "";
@@ -226,6 +208,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
         ));
       }
     }
+    statusStrip.sync(actor);
     const skillCount = actor.skills.length;
     cards = actor.skills.map((skill, idx) =>
       buildSkillCard(skill, actor.joined, isTier3SignatureSkill(idx, skillCount)),

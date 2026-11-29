@@ -14997,5 +14997,15 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Battle e2e, and 106/106 Chromium `e23`/`e7`/`battle-scene`/
   `ui-gallery` tests.
 
+## Milestone 417: Fullscreen Interactive Valley Map Steam Deck / Gamepad Full Parity & Keyboard `[`/`]` + `PageUp`/`PageDown` + `End` Controls (Track E19DR) **Status:** ✅ Completed (2026-11-29)
+- **Fullscreen Map Shared Input Helpers & Overlay Controls (`src/ui/map-fullscreen-input.ts`, `src/ui/map-fullscreen.ts`):**
+  - Adds pure `mapPanVectorForDirection`, `mapPanDirectionForKey`, and `mapZoomDeltaForKey` in `src/ui/map-fullscreen-input.ts` (`< 200` lines).
+  - Exposes `panDirection`, `zoomStep`, `stepFilter`, and `centerOnGoal` on `FullscreenMapOverlay` (`src/ui/map-fullscreen.ts` `<= 420` lines) and wires unmodified `PageUp`/`PageDown` zoom, non-repeating `BracketLeft`/`BracketRight` (`[`/`]`) Atlas filter cycling, and non-repeating `End` story-goal jump beside `KeyH`.
+- **Journal & Gamepad Full Parity (`src/ui/journal.ts`, `src/shell/input-gamepad.ts`):**
+  - Routes `focusStoryObjectiveLand`, `stepOverlay`, `navigateOverlay`, `activateOverlay`, and `scrollOverlay` in `src/ui/journal.ts` (`<= 445` lines) into `fullscreenMap` whenever Fullscreen Valley Map is open (`D-Pad`/`Left-Stick` pan, `LB`/`RB` & `Right-Stick` zoom, `L3` center-on-goal, `A` activate, `B` dismiss).
+  - Hoists `wayfinderEdge` (`L3`) handling in `src/shell/input-gamepad.ts` (`< 190` lines) ahead of `if (overlayOpen)` so Steam Deck `L3` centers on Fae's story goal on both Journal MAP and Fullscreen Valley Map without interfering with other modals.
+- Evidence: `tests/unit/milestone-417.test.ts`, `tests/e2e/milestone-417.spec.ts` (`@smoke`, Chromium + WebKit), and `art/review/m417-map-webkit-audit.jpg` (`vision`-audited WebKit Journal MAP baseline sync after PR `#81`).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-417`, `416`, `415`, `405`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `map-fullscreen`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `74` CSS files guarded), and Chromium & WebKit e2e (`milestone-417`, `416`, `map-fullscreen`, `map`, `accessibility`, `0` snapshot diffs).
+
 
 

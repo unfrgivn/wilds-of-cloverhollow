@@ -137,14 +137,11 @@ export function createJournal(root: HTMLElement): JournalControl {
   label.textContent = "JOURNAL";
   const close = makeJournalButton("journal-close", "Close journal", "×");
   const notesPage = element("section", "journal-page journal-notes-page");
-  notesPage.setAttribute("tabindex", "0");
-  notesPage.setAttribute("aria-label", "Journal notes");
+  notesPage.setAttribute("tabindex", "0"); notesPage.setAttribute("aria-label", "Journal notes");
   const notesHead = element("div", "journal-notes-head");
-  const notesHeading = element("h2", "journal-heading");
-  notesHeading.textContent = "NOTES";
+  const notesHeading = element("h2", "journal-heading"); notesHeading.textContent = "NOTES";
   const supplies = element("div", "journal-supplies");
-  const coins = supply("coins", "Coins");
-  const snacks = supply("snacks", "Snacks");
+  const coins = supply("coins", "Coins"); const snacks = supply("snacks", "Snacks");
   const gems = supply("gems", "Gems");
   const audio = makeJournalButton("journal-audio", "Toggle sound");
   const volumeLabel = element("label", "journal-volume");
@@ -309,43 +306,42 @@ export function createJournal(root: HTMLElement): JournalControl {
   );
 
   return {
-    setPage, stepPage,
-    scrollActivePage: nav.scrollActivePage,
-    navigateFocus: nav.navigateFocus,
+    setPage, stepPage, hasOpenOverlay,
+    scrollActivePage: nav.scrollActivePage, navigateFocus: nav.navigateFocus,
     activateFocused: nav.activateFocused,
-    focusStoryObjectiveLand: () =>
-      page === "map" && !hasOpenOverlay() && mapPage.focusStoryObjectiveLand(),
-    hasOpenOverlay,
+    focusStoryObjectiveLand: () => fullscreenMap.isOpen()
+      ? fullscreenMap.centerOnGoal()
+      : page === "map" && !hasOpenOverlay() && mapPage.focusStoryObjectiveLand(),
     dismissOverlay: () => {
       if (fullscreenMap.isOpen()) { fullscreenMap.close(); return true; }
       if (bestiary.isOpen()) { bestiary.close(); return true; }
       return fieldOverlays.dismiss();
     },
-    stepOverlay: (delta) =>
-      bestiary.isOpen() ? bestiary.stepEntry(delta) : fieldOverlays.stepFieldNote(delta),
+    stepOverlay: (delta) => fullscreenMap.isOpen()
+      ? fullscreenMap.zoomStep(delta)
+      : bestiary.isOpen() ? bestiary.stepEntry(delta) : fieldOverlays.stepFieldNote(delta),
     navigateOverlay: (dir) => {
+      if (fullscreenMap.isOpen()) return fullscreenMap.panDirection(dir);
       if (bestiary.isOpen()) {
         if (dir === "left" || dir === "right") return bestiary.stepEntry(dir === "right" ? 1 : -1);
         return stepOverlayFocus(bestiary.overlay, dir);
       }
       return fieldOverlays.navigateOverlay(dir);
     },
-    activateOverlay: () =>
-      bestiary.isOpen() ? activateOverlayButton(bestiary.overlay) : fieldOverlays.activateOverlay(),
-    scrollOverlay: (dy) =>
-      bestiary.isOpen()
-        ? scrollOverlayContainer(bestiary.overlay, dy)
+    activateOverlay: () => fullscreenMap.isOpen() ? activateOverlayButton(fullscreenMap.root)
+      : bestiary.isOpen() ? activateOverlayButton(bestiary.overlay)
+        : fieldOverlays.activateOverlay(),
+    scrollOverlay: (dy) => fullscreenMap.isOpen() ? fullscreenMap.zoomStep(dy < 0 ? 1 : -1)
+      : bestiary.isOpen() ? scrollOverlayContainer(bestiary.overlay, dy)
         : fieldOverlays.scrollOverlay(dy),
     openPins: () => { bestiary.clear(); fieldOverlays.openPins(latestView); },
     onPageChange: (cb) => { onPageChange = cb; }, onMapSelect: (cb) => { onMapSelect = cb; },
     onMapFilter: (cb) => { onMapFilter = cb; }, onOverlayChange: (cb) => { onOverlayChange = cb; },
-    onOverlayStep: (cb) => { onOverlayStep = cb; },
+    onOverlayStep: (cb) => { onOverlayStep = cb; }, onClose: (cb) => { onClose = cb; },
     onWeatherSelect: (cb) => { onWeatherSelect = cb; },
     onJukeboxFilter: (cb) => { onJukeboxFilter = cb; },
     onBadgesFilter: (cb) => { onBadgesFilter = cb; },
-    onToggleBadge: (cb) => { onToggleBadge = cb; },
-    onBuyBadge: (cb) => { onBuyBadge = cb; },
-    onClose: (cb) => { onClose = cb; },
+    onToggleBadge: (cb) => { onToggleBadge = cb; }, onBuyBadge: (cb) => { onBuyBadge = cb; },
     onCastRecover: camp.onCastRecover, onUseSnack: camp.onUseSnack, onUseTreat: camp.onUseTreat,
     ...optionsPage.handlers,
     render: (view) => {

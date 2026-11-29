@@ -28,6 +28,9 @@ function cancelPress(): ActionFrame {
 
 function intoResult(game: ArcadeGame, revealed: number): ArcadeGame {
   const message = "All done!";
+  if (game.game === "claw") {
+    return { ...game, phase: "result", phaseTicks: 0, triesLeft: 0, message, revealed };
+  }
   return { ...game, phase: "result", phaseTicks: 0, message, revealed };
 }
 

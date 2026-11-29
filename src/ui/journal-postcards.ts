@@ -260,7 +260,7 @@ export function createJournalPostcardsAlbum(
     if (key !== "Backspace" && isModalDismissKey(event)) { stop(); close(); return true; }
     const frameDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
-    if (frameDelta !== 0) { stop(); stepTab(frameDelta); return true; }
+    if (frameDelta !== 0) { stop(); if (!event.repeat) stepTab(frameDelta); return true; }
     const digitIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);
     const digitFrame = digitIdx === -1 ? undefined : POSTCARD_FRAME_IDS[digitIdx];
     if (digitFrame !== undefined) { stop(); focusFrame(setPostcardFrame(digitFrame)); return true; }

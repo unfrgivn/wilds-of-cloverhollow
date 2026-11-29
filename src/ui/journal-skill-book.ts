@@ -1,7 +1,8 @@
 import "./journal-skill-book.css";
 import { element, setAttribute, setText } from "./dom";
 import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex,
 } from "./journal-nav";
 import {
   createSkillBookStatusStrip,
@@ -274,8 +275,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     if (isModalActivateKey(event) &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }
-    const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
-      : key === "]" || event.code === "BracketRight" ? 1 : 0;
+    const tabDelta = modalBracketDelta(event);
     if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
     const digitIdx = modalDigitIndex(event, latestSummary?.actors.length ?? 0);
     const digitActor = digitIdx === -1 ? undefined : latestSummary?.actors[digitIdx];

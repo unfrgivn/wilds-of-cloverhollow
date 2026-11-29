@@ -1,7 +1,8 @@
 import "./journal-world-atlas.css";
 import { element, setAttribute, setText } from "./dom";
 import {
-  applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, cycleIndex, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex,
 } from "./journal-nav";
 import {
   atlasRenderSignature, buildAtlasAreaCard, buildAtlasAreaSpotlight, makeAtlasButton,
@@ -48,11 +49,6 @@ export function filterWorldAtlasEntries(
 }
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-function bracketDelta(event: KeyboardEvent): -1 | 1 | null {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
-  if (event.code === "BracketLeft" || event.key === "[") return -1;
-  return event.code === "BracketRight" || event.key === "]" ? 1 : null;
-}
 function makeAreaItem(entry: WorldAtlasEntry, onOpen: (e: WorldAtlasEntry) => void): HTMLElement {
   const card = buildAtlasAreaCard(entry, onOpen);
   setAttribute(card, "role", "listitem"); return card;
@@ -239,7 +235,7 @@ export function createJournalWorldAtlas(
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const active = document.activeElement; const bDelta = bracketDelta(event);
+    const active = document.activeElement; const bDelta = modalBracketDelta(event);
     if (spotlightId !== null) {
       if (isModalDismissKey(event)) { stop(); closeSpotlight(); return true; }
       if (!event.repeat && (key === "Enter" || key === " ") &&
@@ -251,7 +247,7 @@ export function createJournalWorldAtlas(
         if (btn !== null && !btn.disabled && !btn.hidden) { stop(); btn.click(); return true; }
       }
       const stepD = noMod && key === "ArrowLeft" ? -1 : noMod && key === "ArrowRight" ? 1 : bDelta;
-      if (stepD !== null) { stop(); stepSpotlight(stepD); return true; }
+      if (stepD !== 0) { stop(); stepSpotlight(stepD); return true; }
       if (noMod && (key === "Home" || key === "End")) {
         stop(); jumpSpotlight(key === "Home" ? "first" : "last"); return true;
       }
@@ -275,7 +271,7 @@ export function createJournalWorldAtlas(
         (e) => e.id === active.getAttribute("data-area") && e.revealed);
       if (hit !== undefined) { stop(); openSpotlight(hit); return true; }
     }
-    if (bDelta !== null && latestSummary !== undefined) {
+    if (bDelta !== 0 && latestSummary !== undefined) {
       stop(); selectFilter(stepWorldAtlasFilter(activeFilter, latestSummary.lands, bDelta), true);
       return true;
     }

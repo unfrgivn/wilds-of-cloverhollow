@@ -282,7 +282,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
       card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
       : key === "]" || event.code === "BracketRight" ? 1 : 0;
-    if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
+    if (tabDelta !== 0) { stop(); if (!event.repeat) stepTab(tabDelta); return true; }
     const digitIdx = modalDigitIndex(event, tabBtns.length);
     const digitTab = digitIdx === -1 ? undefined : tabBtns[digitIdx];
     if (digitTab !== undefined) {

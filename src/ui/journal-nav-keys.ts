@@ -174,3 +174,14 @@ export function isModalActivateKey(event: ModalDigitKeyEvent): boolean {
   const key = event.key ?? "";
   return key === "Enter" || key === " ";
 }
+
+/** Maps unmodified, non-repeating `[` / `]` (BracketLeft / BracketRight) to -1 | 0 | 1. */
+export function modalBracketDelta(event: ModalDigitKeyEvent): -1 | 0 | 1 {
+  if (
+    event.repeat === true || event.ctrlKey === true ||
+    event.metaKey === true || event.altKey === true || event.shiftKey === true
+  ) return 0;
+  if (event.code === "BracketLeft" || event.key === "[") return -1;
+  if (event.code === "BracketRight" || event.key === "]") return 1;
+  return 0;
+}

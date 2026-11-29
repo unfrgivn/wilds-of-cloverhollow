@@ -307,8 +307,12 @@ export function createJournalBadgesShowcase(options?: {
       if (key === "Escape" || (noMod && ["Backspace", "x", "X", "b", "B"].includes(key))) {
         stop(); close(); return true;
       }
-      if (event.code === "BracketLeft" || key === "[") { stop(); stepFilter(-1); return true; }
-      if (event.code === "BracketRight" || key === "]") { stop(); stepFilter(1); return true; }
+      if (event.code === "BracketLeft" || key === "[") {
+        stop(); if (!event.repeat) stepFilter(-1); return true;
+      }
+      if (event.code === "BracketRight" || key === "]") {
+        stop(); if (!event.repeat) stepFilter(1); return true;
+      }
       const digitIdx = modalDigitIndex(event, FILTER_ORDER.length);
       const digitFilter = digitIdx === -1 ? undefined : FILTER_ORDER[digitIdx];
       if (digitFilter !== undefined) { stop(); focusFilter(digitFilter); return true; }

@@ -3,8 +3,8 @@ import "./journal-gems-filters.css";
 import { element, setAttribute, setText } from "./dom";
 import { gemMarkup } from "./icons";
 import {
-  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalDigitIndex,
-  stepGridCardIndex,
+  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { StarGemEntry } from "../core/journal";
@@ -90,11 +90,6 @@ function makeGemButton(cls: string, ariaLabel: string, text: string): HTMLButton
 }
 const isFocusableTarget = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-function bracketDelta(event: KeyboardEvent): -1 | 1 | null {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
-  if (event.code === "BracketLeft" || event.key === "[") return -1;
-  return event.code === "BracketRight" || event.key === "]" ? 1 : null;
-}
 function gemGridColumns(grid: HTMLElement): number {
   if (typeof window === "undefined") return 2;
   const raw = window.getComputedStyle(grid).gridTemplateColumns.trim();
@@ -275,8 +270,8 @@ export function createJournalGemsLedger(options?: {
       if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
       if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
         filterGroup.contains(active)) { stop(); active.click(); return true; }
-      const bDelta = bracketDelta(event);
-      if (bDelta !== null) {
+      const bDelta = modalBracketDelta(event);
+      if (bDelta !== 0) {
         stop(); selectFilter(stepGemLedgerFilter(activeFilter, bDelta), true); return true;
       }
       const dFilter = GEM_LEDGER_FILTERS[modalDigitIndex(event, GEM_LEDGER_FILTERS.length)];

@@ -111,7 +111,7 @@ describe(
       };
       expect(buildBestiaryEntry(world, calmedState, "fountain-frog")?.baseDodgePct).toBe(28);
       expect(buildBestiaryEntry(world, calmedState, "arcade-keeper")?.baseDodgePct).toBe(24);
-      expect(buildBestiaryEntry(world, calmedState, "hooded-kid")?.baseDodgePct).toBe(16);
+      expect(buildBestiaryEntry(world, calmedState, "hooded-kid")?.baseDodgePct).toBe(14);
       expect(buildBestiaryEntry(world, calmedState, "sandy-crab")?.baseDodgePct).toBeNull();
     });
 

@@ -96,8 +96,12 @@ A sandy path climbs the cliffs, way up toward the mountains. # speaker: Fae
     We haven't checked on Ms. Coral by the beach picnic yet! Let's make sure the whole beach is calm first. # speaker: Fae # expr: determined
 - not treasure_found:
     {has_map: X marks the spot between the two palm trees by the big driftwood log! Let's dig up that beach treasure before climbing the cliffs.|Something shiny is bobbing in a bottle past the end of Sue's dock! Let's lasso it with Coach Ash's lasso and hunt down that beach treasure first.} # speaker: Fae # expr: determined
+- not calmed("harbor-master"):
+    A frantic brass tide bell is still clanging over in Whispering Kelp Cove! Let's head into Kelp Cove and help Captain Anchor calm down before climbing the cliffs. # speaker: Fae # expr: determined
 - not island_shells_solved:
     Sue says we can row out to Starlight Island from the south pier! Let's solve the giant seashell chime there before climbing the cliffs. # speaker: Fae # expr: determined
+- not calmed("glass-sculptor"):
+    Wild sea-glass chimes are echoing beneath Starlight Island's coral arch! Let's explore Sunken Sea-Glass Grotto and calm Sculptor Marina before climbing the cliffs. # speaker: Fae # expr: determined
 - else:
     That's a long walk, and I want to make sure Bubblegum Bay is all calm before heading up! # speaker: Fae
 }

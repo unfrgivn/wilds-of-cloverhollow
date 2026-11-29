@@ -474,11 +474,47 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
-        name: "clover hills taco flyer after Ms. Rowan calmed (before Chef Mateo)",
+        name: "school basement Caretaker Bramble after Ms. Rowan calmed",
         state: makeState({
           area: "east-hall",
           variables: { recess: true, stash_found: true, art_open: true },
           critters: { "art-teacher": "calm" },
+        }),
+        area: "school-basement",
+        point: expectAnchor("school-basement", "critter", "custodian"),
+        hintIncludes: "Caretaker Bramble",
+        preReveal: true,
+      },
+      {
+        name: "old cloverhollow mill gearhouse after Caretaker Bramble calmed",
+        state: makeState({
+          area: "east-hall",
+          variables: { recess: true, stash_found: true, art_open: true },
+          critters: { "art-teacher": "calm", custodian: "calm" },
+        }),
+        area: "mill-gearhouse",
+        point: expectAnchor("mill-gearhouse", "interactable", "gearhouse-gears"),
+        hintIncludes: "Old Cloverhollow Mill",
+        preReveal: true,
+      },
+      {
+        name: "old mill bell loft once mill_gears_solved",
+        state: makeState({
+          area: "mill-gearhouse",
+          variables: { art_open: true, mill_gears_solved: true },
+          critters: { "art-teacher": "calm", custodian: "calm" },
+        }),
+        area: "mill-loft",
+        point: expectAnchor("mill-loft", "critter", "mill-keeper"),
+        hintIncludes: "Millkeeper Bram",
+        preReveal: true,
+      },
+      {
+        name: "clover hills taco flyer after Ms. Rowan, Bramble & Bram calmed",
+        state: makeState({
+          area: "east-hall",
+          variables: { recess: true, stash_found: true, art_open: true },
+          critters: { "art-teacher": "calm", custodian: "calm", "mill-keeper": "calm" },
         }),
         area: "hills",
         point: expectAnchor("hills", "interactable", "taco-flyer"),
@@ -490,7 +526,7 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         state: makeState({
           area: "hills",
           variables: { art_open: true, taco_chef_out: true },
-          critters: { "art-teacher": "calm" },
+          critters: { "art-teacher": "calm", custodian: "calm", "mill-keeper": "calm" },
         }),
         area: "hills",
         point: expectAnchor("hills", "critter", "taco-chef"),
@@ -576,7 +612,7 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
-        name: "Starlight Island shells after treasure_found",
+        name: "Whispering Kelp Cove Captain Anchor after treasure_found",
         state: makeState({
           area: "bay",
           variables: {
@@ -587,9 +623,63 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
           },
           critters: { lifeguard: "calm" },
         }),
+        area: "kelp-cove",
+        point: expectAnchor("kelp-cove", "critter", "harbor-master"),
+        hintIncludes: "Captain Anchor",
+        preReveal: true,
+      },
+      {
+        name: "Starlight Island shells after Captain Anchor calmed",
+        state: makeState({
+          area: "bay",
+          variables: {
+            bay_road_open: true,
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+          },
+          critters: { lifeguard: "calm", "harbor-master": "calm" },
+        }),
         area: "island",
         point: expectAnchor("island", "interactable", "island-shells"),
         hintIncludes: "Starlight Island",
+        preReveal: true,
+      },
+      {
+        name: "Sunken Sea-Glass Grotto entry after island_shells_solved",
+        state: makeState({
+          area: "island",
+          variables: {
+            bay_road_open: true,
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+            island_shells_solved: true,
+          },
+          critters: { lifeguard: "calm", "harbor-master": "calm" },
+        }),
+        area: "grotto-entry",
+        point: expectAnchor("grotto-entry", "interactable", "grotto-entry-tablet"),
+        hintIncludes: "Sea-Glass Grotto",
+        preReveal: true,
+      },
+      {
+        name: "Pearl Chorus Sanctuary Sculptor Marina once grotto_vault_solved",
+        state: makeState({
+          area: "grotto-vault",
+          variables: {
+            sue_joined: true,
+            bluebird_calmed: true,
+            treasure_found: true,
+            island_shells_solved: true,
+            grotto_entry_solved: true,
+            grotto_vault_solved: true,
+          },
+          critters: { lifeguard: "calm", "harbor-master": "calm" },
+        }),
+        area: "grotto-heart",
+        point: expectAnchor("grotto-heart", "critter", "glass-sculptor"),
+        hintIncludes: "Sculptor Marina",
         preReveal: true,
       },
       {
@@ -671,11 +761,41 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
-        name: "lantern clues at pass after lodge-keeper calmed and cavern_bridge_lit",
+        name: "Hall of UV Prisms after cavern_bridge_lit (before Quartz Guardian)",
+        state: makeState({
+          area: "cavern",
+          variables: { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
+          critters: { "lodge-keeper": "calm" },
+        }),
+        area: "cavern-mirrors",
+        point: expectAnchor("cavern-mirrors", "interactable", "cavern-mirrors-tablet"),
+        hintIncludes: "UV Prisms",
+        preReveal: true,
+      },
+      {
+        name: "Geode Heart Chamber Quartz Guardian once cavern_resonance_solved",
+        state: makeState({
+          area: "cavern-resonance",
+          variables: {
+            visited_pass: true,
+            has_lantern: true,
+            cavern_bridge_lit: true,
+            cavern_mirrors_solved: true,
+            cavern_resonance_solved: true,
+          },
+          critters: { "lodge-keeper": "calm" },
+        }),
+        area: "cavern-heart",
+        point: expectAnchor("cavern-heart", "critter", "quartz-guardian"),
+        hintIncludes: "Quartz Guardian Stag",
+        preReveal: true,
+      },
+      {
+        name: "lantern clues at pass after lodge-keeper, cavern mural & Quartz Guardian",
         state: makeState({
           area: "pass",
           variables: { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
-          critters: { "lodge-keeper": "calm" },
+          critters: { "lodge-keeper": "calm", "quartz-guardian": "calm" },
         }),
         area: "pass",
         point: expectAnchor("pass", "glow", "old-trail-marker"),
@@ -740,7 +860,7 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
-        name: "misty path band after full Act 3 completion",
+        name: "Ancient Hollow Heartwood Crest after fridge_fixed and garden_planted",
         state: makeState({
           area: "clubhouse",
           variables: {
@@ -748,6 +868,24 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
             clubhouse_claimed: true,
             fridge_fixed: true,
             garden_planted: true,
+          },
+          critters: { "moon-owl": "calm" },
+        }),
+        area: "ancient-hollow",
+        point: expectAnchor("ancient-hollow", "interactable", "heartwood-stone"),
+        hintIncludes: "Heartwood Crest",
+        preReveal: true,
+      },
+      {
+        name: "misty path band after full Act 3 & Ancient Hollow completion",
+        state: makeState({
+          area: "clubhouse",
+          variables: {
+            found_old_trail: true,
+            clubhouse_claimed: true,
+            fridge_fixed: true,
+            garden_planted: true,
+            hollow_crest_awakened: true,
           },
           critters: { "moon-owl": "calm" },
         }),
@@ -768,10 +906,37 @@ describe("e28 wayfinder — story progression, secrecy, gems, and resolveWayfind
         preReveal: true,
       },
       {
-        name: "enchanted forest ancient tree after seal_open",
+        name: "Woven Root Labyrinth after seal_open (before starlight_nexus_cleared)",
         state: makeState({
           area: "mist",
           variables: { found_mist_way: true, seal_open: true },
+        }),
+        area: "root-entry",
+        point: expectAnchor("root-entry", "interactable", "root-prisms-sign"),
+        hintIncludes: "Root Labyrinth",
+        preReveal: true,
+      },
+      {
+        name: "Heartwood Sanctuary Gate Dreamweaver Stag after canopy_lock_solved",
+        state: makeState({
+          area: "canopy-bridges",
+          variables: {
+            found_mist_way: true,
+            seal_open: true,
+            root_labyrinth_solved: true,
+            canopy_lock_solved: true,
+          },
+        }),
+        area: "starlight-nexus",
+        point: expectAnchor("starlight-nexus", "critter", "dream-stag"),
+        hintIncludes: "Dreamweaver Stag",
+        preReveal: true,
+      },
+      {
+        name: "enchanted forest ancient tree after starlight_nexus_cleared",
+        state: makeState({
+          area: "mist",
+          variables: { found_mist_way: true, seal_open: true, starlight_nexus_cleared: true },
         }),
         area: "enchanted",
         point: expectAnchor("enchanted", "interactable", "ancient-tree"),

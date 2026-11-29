@@ -337,7 +337,7 @@
     "goals": [
       {
         "id": "cavern-resonance-party",
-        "minPartySize": 4,
+        "minPartySize": 3,
         "requirePlates": [
           "resonance-plate-jordan",
           "resonance-plate-sue",

@@ -147,6 +147,8 @@ export function evaluatePuzzleGoals(world: World, area: Area, state: State): Sta
           (next.calms.bluebird ?? 0) > 0 ||
           next.stickers.includes("bay-bluebird")) &&
         next.critters.lifeguard === "calm" &&
+        next.critters["harbor-master"] === "calm" &&
+        next.critters["glass-sculptor"] === "calm" &&
         world.storyVariable(next.ink, "treasure_found") === true;
       const ink =
         goal.inkVariable !== undefined && !alreadyInInk

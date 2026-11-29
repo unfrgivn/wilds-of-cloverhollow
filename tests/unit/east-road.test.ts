@@ -275,7 +275,7 @@ describe("discover-on-foot Star-Line bus unlock and Cliffside Trail gate", () =>
       base.ink,
       { type: "start", knot: "on_calm" },
       {
-        calmed: { "art-teacher": true, "taco-chef": true },
+        calmed: { "art-teacher": true, "taco-chef": true, custodian: true, "mill-keeper": true },
         coins: 0,
         snacks: 0,
         prizes: [],
@@ -304,7 +304,12 @@ describe("discover-on-foot Star-Line bus unlock and Cliffside Trail gate", () =>
       bayReady.ink,
       { type: "start", knot: "on_calm" },
       {
-        calmed: { bluebird: true, lifeguard: true },
+        calmed: {
+          bluebird: true,
+          lifeguard: true,
+          "harbor-master": true,
+          "glass-sculptor": true,
+        },
         coins: 0,
         snacks: 0,
         prizes: [],

@@ -1683,6 +1683,31 @@
         "\n",
         "ev",
         {
+          "VAR?": "starlight_nexus_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ We crossed the Root Labyrinth and Enchanted Canopy and calmed the Dreamweaver Stag at the Heartwood Sanctuary Gate! ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.459"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
           "VAR?": "seal_open"
         },
         "/ev",
@@ -1697,7 +1722,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.459"
+                "->": ".^.^.^.466"
               },
               null
             ]
@@ -1722,7 +1747,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.466"
+                "->": ".^.^.^.473"
               },
               null
             ]
@@ -1747,7 +1772,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.473"
+                "->": ".^.^.^.480"
               },
               null
             ]
@@ -1772,7 +1797,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.480"
+                "->": ".^.^.^.487"
               },
               null
             ]
@@ -1802,7 +1827,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.490"
+                "->": ".^.^.^.497"
               },
               null
             ]
@@ -1827,7 +1852,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.497"
+                "->": ".^.^.^.504"
               },
               null
             ]
@@ -1852,7 +1877,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.504"
+                "->": ".^.^.^.511"
               },
               null
             ]
@@ -1882,7 +1907,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.514"
+                "->": ".^.^.^.521"
               },
               null
             ]
@@ -1907,7 +1932,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.521"
+                "->": ".^.^.^.528"
               },
               null
             ]
@@ -1934,7 +1959,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.530"
+                "->": ".^.^.^.537"
               },
               null
             ]
@@ -1961,7 +1986,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.539"
+                "->": ".^.^.^.546"
               },
               null
             ]
@@ -1986,7 +2011,87 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.546"
+                "->": ".^.^.^.553"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "garden_planted"
+        },
+        {
+          "VAR?": "garden_ripe"
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Jordan planted strawberries on the clubhouse deck. Every critter I calm helps them grow. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.563"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "fridge_fixed"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Sue fixed the clubhouse's old fridge. It's cold and humming! ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.570"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "hollow_crest_awakened"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ We awakened the Heartwood Crest in The Ancient Hollow west of Whispering Woods! ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.577"
               },
               null
             ]
@@ -2015,7 +2120,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.556"
+                "->": ".^.^.^.587"
               },
               null
             ]
@@ -2049,7 +2154,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.569"
+                "->": ".^.^.^.600"
               },
               null
             ]
@@ -2078,7 +2183,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.579"
+                "->": ".^.^.^.610"
               },
               null
             ]
@@ -2103,7 +2208,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.586"
+                "->": ".^.^.^.617"
               },
               null
             ]
@@ -2133,7 +2238,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.596"
+                "->": ".^.^.^.627"
               },
               null
             ]
@@ -2158,7 +2263,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.603"
+                "->": ".^.^.^.634"
               },
               null
             ]
@@ -2188,7 +2293,61 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.613"
+                "->": ".^.^.^.644"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "found_old_trail"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ The hooded kid's glowing trail goes west through the pines, toward the Whispering Woods. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.651"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        "str",
+        "^quartz-guardian",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ I calmed the Quartz Guardian Stag deep inside Crystal Cavern's Geode Heart Chamber! ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.661"
               },
               null
             ]
@@ -2213,7 +2372,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.620"
+                "->": ".^.^.^.668"
               },
               null
             ]
@@ -2242,7 +2401,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.630"
+                "->": ".^.^.^.678"
               },
               null
             ]
@@ -2276,7 +2435,65 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.643"
+                "->": ".^.^.^.691"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        "str",
+        "^mill-keeper",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ I calmed Millkeeper Bram in Old Cloverhollow Mill's Bell Loft and got the waterwheel turning smoothly again! ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.701"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        "str",
+        "^custodian",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ I calmed Caretaker Bramble in the School Basement and settled the soapy cellar! ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.711"
               },
               null
             ]
@@ -2305,7 +2522,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.653"
+                "->": ".^.^.^.721"
               },
               null
             ]
@@ -2339,7 +2556,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.666"
+                "->": ".^.^.^.734"
               },
               null
             ]
@@ -2373,7 +2590,36 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.679"
+                "->": ".^.^.^.747"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        "str",
+        "^glass-sculptor",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ I calmed Sculptor Marina in the Sunken Sea-Glass Grotto beneath Starlight Island! ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.757"
               },
               null
             ]
@@ -2398,7 +2644,36 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.686"
+                "->": ".^.^.^.764"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        "str",
+        "^harbor-master",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ I calmed Captain Anchor in Whispering Kelp Cove! ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.774"
               },
               null
             ]
@@ -2427,7 +2702,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.696"
+                "->": ".^.^.^.784"
               },
               null
             ]
@@ -2461,7 +2736,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.709"
+                "->": ".^.^.^.797"
               },
               null
             ]
@@ -2486,7 +2761,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.716"
+                "->": ".^.^.^.804"
               },
               null
             ]
@@ -2511,7 +2786,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.723"
+                "->": ".^.^.^.811"
               },
               null
             ]
@@ -2545,7 +2820,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.735"
+                "->": ".^.^.^.823"
               },
               null
             ]
@@ -2570,7 +2845,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.742"
+                "->": ".^.^.^.830"
               },
               null
             ]
@@ -2595,7 +2870,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.749"
+                "->": ".^.^.^.837"
               },
               null
             ]
@@ -2625,7 +2900,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.759"
+                "->": ".^.^.^.847"
               },
               null
             ]
@@ -2655,7 +2930,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.769"
+                "->": ".^.^.^.857"
               },
               null
             ]
@@ -2680,7 +2955,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.776"
+                "->": ".^.^.^.864"
               },
               null
             ]
@@ -2710,7 +2985,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.786"
+                "->": ".^.^.^.874"
               },
               null
             ]
@@ -2740,7 +3015,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.796"
+                "->": ".^.^.^.884"
               },
               null
             ]
@@ -2765,7 +3040,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.803"
+                "->": ".^.^.^.891"
               },
               null
             ]
@@ -2795,7 +3070,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.813"
+                "->": ".^.^.^.901"
               },
               null
             ]
@@ -2825,7 +3100,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.823"
+                "->": ".^.^.^.911"
               },
               null
             ]
@@ -2850,7 +3125,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.830"
+                "->": ".^.^.^.918"
               },
               null
             ]
@@ -2875,7 +3150,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.837"
+                "->": ".^.^.^.925"
               },
               null
             ]
@@ -2905,7 +3180,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.847"
+                "->": ".^.^.^.935"
               },
               null
             ]
@@ -2939,7 +3214,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.860"
+                "->": ".^.^.^.948"
               },
               null
             ]
@@ -2969,7 +3244,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.870"
+                "->": ".^.^.^.958"
               },
               null
             ]
@@ -2994,7 +3269,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.877"
+                "->": ".^.^.^.965"
               },
               null
             ]
@@ -3024,7 +3299,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.887"
+                "->": ".^.^.^.975"
               },
               null
             ]
@@ -3058,7 +3333,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.900"
+                "->": ".^.^.^.988"
               },
               null
             ]
@@ -3092,7 +3367,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.913"
+                "->": ".^.^.^.1001"
               },
               null
             ]
@@ -3122,7 +3397,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.923"
+                "->": ".^.^.^.1011"
               },
               null
             ]
@@ -3152,7 +3427,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.933"
+                "->": ".^.^.^.1021"
               },
               null
             ]
@@ -3182,7 +3457,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.943"
+                "->": ".^.^.^.1031"
               },
               null
             ]
@@ -3207,7 +3482,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.950"
+                "->": ".^.^.^.1038"
               },
               null
             ]
@@ -3249,7 +3524,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.967"
+                "->": ".^.^.^.1055"
               },
               null
             ]
@@ -3283,7 +3558,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.980"
+                "->": ".^.^.^.1068"
               },
               null
             ]
@@ -3383,7 +3658,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.990"
+                "->": ".^.^.^.1078"
               },
               null
             ]
@@ -3408,7 +3683,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.997"
+                "->": ".^.^.^.1085"
               },
               null
             ]
@@ -3438,7 +3713,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1007"
+                "->": ".^.^.^.1095"
               },
               null
             ]
@@ -3472,7 +3747,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1019"
+                "->": ".^.^.^.1107"
               },
               null
             ]
@@ -3497,7 +3772,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1026"
+                "->": ".^.^.^.1114"
               },
               null
             ]
@@ -3527,7 +3802,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1036"
+                "->": ".^.^.^.1124"
               },
               null
             ]
@@ -3556,7 +3831,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1046"
+                "->": ".^.^.^.1134"
               },
               null
             ]
@@ -3590,7 +3865,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1059"
+                "->": ".^.^.^.1147"
               },
               null
             ]
@@ -3632,7 +3907,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1077"
+                "->": ".^.^.^.1165"
               },
               null
             ]
@@ -3670,7 +3945,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1093"
+                "->": ".^.^.^.1181"
               },
               null
             ]
@@ -3699,7 +3974,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1103"
+                "->": ".^.^.^.1191"
               },
               null
             ]
@@ -3728,7 +4003,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1113"
+                "->": ".^.^.^.1201"
               },
               null
             ]
@@ -3758,6 +4033,10 @@
         },
         "&&",
         {
+          "VAR?": "hollow_crest_awakened"
+        },
+        "&&",
+        {
           "VAR?": "found_mist_way"
         },
         "!",
@@ -3770,66 +4049,11 @@
           },
           {
             "b": [
-              "^ With Starey Owl calm, our clubhouse humming, and all three tools together, we're ready to cross the Misty Path behind the school playing field! ",
+              "^ With Starey Owl calm, the Heartwood Crest awakened, our clubhouse humming, and all three tools together, we're ready to cross the Misty Path behind the school playing field! ",
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1132"
-              },
-              null
-            ]
-          }
-        ],
-        "nop",
-        "/#",
-        "\n",
-        "ev",
-        {
-          "VAR?": "garden_planted"
-        },
-        {
-          "VAR?": "garden_ripe"
-        },
-        "!",
-        "&&",
-        "/ev",
-        [
-          {
-            "->": ".^.b",
-            "c": true
-          },
-          {
-            "b": [
-              "^ Jordan planted strawberries on the clubhouse deck. Every critter I calm helps them grow. ",
-              "#",
-              "^speaker: Fae",
-              {
-                "->": ".^.^.^.1142"
-              },
-              null
-            ]
-          }
-        ],
-        "nop",
-        "/#",
-        "\n",
-        "ev",
-        {
-          "VAR?": "fridge_fixed"
-        },
-        "/ev",
-        [
-          {
-            "->": ".^.b",
-            "c": true
-          },
-          {
-            "b": [
-              "^ Sue fixed the clubhouse's old fridge. It's cold and humming! ",
-              "#",
-              "^speaker: Fae",
-              {
-                "->": ".^.^.^.1149"
+                "->": ".^.^.^.1222"
               },
               null
             ]
@@ -3863,32 +4087,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1161"
-              },
-              null
-            ]
-          }
-        ],
-        "nop",
-        "/#",
-        "\n",
-        "ev",
-        {
-          "VAR?": "found_old_trail"
-        },
-        "/ev",
-        [
-          {
-            "->": ".^.b",
-            "c": true
-          },
-          {
-            "b": [
-              "^ The hooded kid's glowing trail goes west through the pines, toward the Whispering Woods. ",
-              "#",
-              "^speaker: Fae",
-              {
-                "->": ".^.^.^.1168"
+                "->": ".^.^.^.1234"
               },
               null
             ]
@@ -3917,7 +4116,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1178"
+                "->": ".^.^.^.1244"
               },
               null
             ]
@@ -3942,7 +4141,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1185"
+                "->": ".^.^.^.1251"
               },
               null
             ]
@@ -3967,7 +4166,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1192"
+                "->": ".^.^.^.1258"
               },
               null
             ]
@@ -4004,7 +4203,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1207"
+                "->": ".^.^.^.1273"
               },
               null
             ]
@@ -4033,7 +4232,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1216"
+                "->": ".^.^.^.1282"
               },
               null
             ]
@@ -4067,7 +4266,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1228"
+                "->": ".^.^.^.1294"
               },
               null
             ]
@@ -4096,7 +4295,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1238"
+                "->": ".^.^.^.1304"
               },
               null
             ]
@@ -4121,7 +4320,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1245"
+                "->": ".^.^.^.1311"
               },
               null
             ]
@@ -4147,11 +4346,11 @@
           },
           {
             "b": [
-              "^ Ms. Rowan and Chef Mateo saw the kid in the purple hood zip down the east road past the plaza, through Sunberry Lane, Willowbrook Crossing, and Salt-Marsh Boardwalk toward Bubblegum Bay! ",
+              "^ With Ms. Rowan, Caretaker Bramble, Millkeeper Bram, and Chef Mateo all calm, the east road past the plaza is open toward Bubblegum Bay! ",
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1255"
+                "->": ".^.^.^.1321"
               },
               null
             ]
@@ -4164,6 +4363,89 @@
         {
           "VAR?": "art_open"
         },
+        {
+          "VAR?": "bay_road_open"
+        },
+        "!",
+        "&&",
+        "str",
+        "^custodian",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Soapy purple bubbles are still fizzing down in the School Basement off the east hall! Let's check on Caretaker Bramble before heading east. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.1337"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "art_open"
+        },
+        {
+          "VAR?": "bay_road_open"
+        },
+        "!",
+        "&&",
+        "str",
+        "^mill-keeper",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ Purple foam jammed the waterwheel at Old Cloverhollow Mill past the playing field! Let's help Millkeeper Bram before heading east. ",
+              "#",
+              "^speaker: Fae",
+              {
+                "->": ".^.^.^.1353"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "/#",
+        "\n",
+        "ev",
+        {
+          "VAR?": "art_open"
+        },
+        {
+          "VAR?": "bay_road_open"
+        },
+        "!",
+        "&&",
         "str",
         "^taco-chef",
         "/str",
@@ -4185,7 +4467,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1268"
+                "->": ".^.^.^.1369"
               },
               null
             ]
@@ -4219,7 +4501,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1281"
+                "->": ".^.^.^.1382"
               },
               null
             ]
@@ -4244,7 +4526,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1288"
+                "->": ".^.^.^.1389"
               },
               null
             ]
@@ -4274,7 +4556,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1298"
+                "->": ".^.^.^.1399"
               },
               null
             ]
@@ -4299,7 +4581,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1305"
+                "->": ".^.^.^.1406"
               },
               null
             ]
@@ -4328,7 +4610,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1315"
+                "->": ".^.^.^.1416"
               },
               null
             ]
@@ -4366,7 +4648,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1331"
+                "->": ".^.^.^.1432"
               },
               null
             ]
@@ -4393,7 +4675,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1340"
+                "->": ".^.^.^.1441"
               },
               null
             ]
@@ -4422,7 +4704,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1350"
+                "->": ".^.^.^.1451"
               },
               null
             ]
@@ -4447,7 +4729,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1357"
+                "->": ".^.^.^.1458"
               },
               null
             ]
@@ -4476,7 +4758,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1368"
+                "->": ".^.^.^.1469"
               },
               null
             ]
@@ -4505,7 +4787,7 @@
               "#",
               "^speaker: Fae",
               {
-                "->": ".^.^.^.1379"
+                "->": ".^.^.^.1480"
               },
               null
             ]
@@ -4600,6 +4882,22 @@
           "exArgs": 1
         },
         "&&",
+        "str",
+        "^custodian",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        "str",
+        "^mill-keeper",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
         "/ev",
         [
           {
@@ -4617,7 +4915,7 @@
                 "re": true
               },
               {
-                "->": ".^.^.^.30"
+                "->": ".^.^.^.40"
               },
               null
             ]
@@ -4649,8 +4947,24 @@
           "VAR?": "treasure_found"
         },
         "&&",
+        "str",
+        "^harbor-master",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
         {
           "VAR?": "island_shells_solved"
+        },
+        "&&",
+        "str",
+        "^glass-sculptor",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
         },
         "&&",
         "/ev",
@@ -4670,7 +4984,7 @@
                 "re": true
               },
               {
-                "->": ".^.^.^.50"
+                "->": ".^.^.^.70"
               },
               null
             ]
@@ -4703,7 +5017,7 @@
                 "re": true
               },
               {
-                "->": ".^.^.^.59"
+                "->": ".^.^.^.79"
               },
               null
             ]
@@ -4736,7 +5050,7 @@
                 "re": true
               },
               {
-                "->": ".^.^.^.68"
+                "->": ".^.^.^.88"
               },
               null
             ]
@@ -4836,7 +5150,7 @@
               "nop",
               "\n",
               {
-                "->": ".^.^.^.77"
+                "->": ".^.^.^.97"
               },
               null
             ]
@@ -5577,7 +5891,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.11"
+                "->": ".^.^.^.13"
               },
               null
             ]
@@ -5610,7 +5924,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.11"
+                "->": ".^.^.^.13"
               },
               null
             ]
@@ -5643,7 +5957,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.11"
+                "->": ".^.^.^.13"
               },
               null
             ]
@@ -5707,7 +6021,40 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.11"
+                "->": ".^.^.^.13"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          "ev",
+          "str",
+          "^harbor-master",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "/ev",
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^A frantic brass tide bell is still clanging over in Whispering Kelp Cove! Let's head into Kelp Cove and help Captain Anchor calm down before climbing the cliffs. ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: determined",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.13"
               },
               null
             ]
@@ -5736,7 +6083,40 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.11"
+                "->": ".^.^.^.13"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          "ev",
+          "str",
+          "^glass-sculptor",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "/ev",
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Wild sea-glass chimes are echoing beneath Starlight Island's coral arch! Let's explore Sunken Sea-Glass Grotto and calm Sculptor Marina before climbing the cliffs. ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: determined",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.13"
               },
               null
             ]
@@ -5755,7 +6135,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.11"
+                "->": ".^.^.^.13"
               },
               null
             ]
@@ -7517,8 +7897,24 @@
                     "exArgs": 1
                   },
                   "&&",
+                  "str",
+                  "^harbor-master",
+                  "/str",
+                  {
+                    "x()": "calmed",
+                    "exArgs": 1
+                  },
+                  "&&",
                   {
                     "VAR?": "island_shells_solved"
+                  },
+                  "&&",
+                  "str",
+                  "^glass-sculptor",
+                  "/str",
+                  {
+                    "x()": "calmed",
+                    "exArgs": 1
                   },
                   "&&",
                   "/ev",
@@ -7538,7 +7934,7 @@
                           "re": true
                         },
                         {
-                          "->": ".^.^.^.26"
+                          "->": ".^.^.^.36"
                         },
                         null
                       ]
@@ -10705,6 +11101,96 @@
           },
           "||",
           "str",
+          "^custodian",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "&&",
+          "/ev",
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Soapy purple bubbles are still fizzing down in the School Basement off the east hall! Let's help Caretaker Bramble before heading down the east road. ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: determined",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.14"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          "ev",
+          {
+            "VAR?": "art_open"
+          },
+          "str",
+          "^art-teacher",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "||",
+          "str",
+          "^mill-keeper",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "&&",
+          "/ev",
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Purple foam is still jamming the waterwheel at Old Cloverhollow Mill past the school playing field! Let's calm Millkeeper Bram before heading down the east road. ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: determined",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.14"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          "ev",
+          {
+            "VAR?": "art_open"
+          },
+          "str",
+          "^art-teacher",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "||",
+          "str",
           "^taco-chef",
           "/str",
           {
@@ -10730,7 +11216,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.12"
+                "->": ".^.^.^.14"
               },
               null
             ]
@@ -10741,6 +11227,15 @@
           {
             "VAR?": "stash_found"
           },
+          "str",
+          "^art-teacher",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "&&",
           "/ev",
           {
             "->": ".^.b",
@@ -10749,7 +11244,7 @@
           {
             "b": [
               "\n",
-              "^Before heading out of town, I should check that locked art room down the school's east hall! ",
+              "^Before heading out of town, I should check that locked art room down the school's east hall and help Ms. Rowan! ",
               "#",
               "^speaker: Fae ",
               "/#",
@@ -10758,7 +11253,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.12"
+                "->": ".^.^.^.14"
               },
               null
             ]
@@ -10786,7 +11281,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.12"
+                "->": ".^.^.^.14"
               },
               null
             ]
@@ -10814,7 +11309,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.12"
+                "->": ".^.^.^.14"
               },
               null
             ]
@@ -10846,7 +11341,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.12"
+                "->": ".^.^.^.14"
               },
               null
             ]
@@ -10874,7 +11369,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.12"
+                "->": ".^.^.^.14"
               },
               null
             ]
@@ -10896,7 +11391,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.12"
+                "->": ".^.^.^.14"
               },
               null
             ]
@@ -14339,16 +14834,32 @@
           "VAR=": "art_open",
           "re": true
         },
-        "ev",
-        "str",
-        "^taco-chef",
-        "/str",
-        {
-          "x()": "calmed",
-          "exArgs": 1
-        },
-        "/ev",
         [
+          "ev",
+          "str",
+          "^taco-chef",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "str",
+          "^custodian",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "&&",
+          "str",
+          "^mill-keeper",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "&&",
+          "/ev",
           {
             "->": ".^.b",
             "c": true
@@ -14383,7 +14894,95 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.40"
+                "->": ".^.^.^.36"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          "ev",
+          "str",
+          "^custodian",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "/ev",
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Oh, and right before the paint started flying, soapy purple bubbles spilled down the School Basement stairs off the east hall! ",
+              "#",
+              "^speaker: Ms. Rowan ",
+              "/#",
+              "#",
+              "^expr: surprised",
+              "/#",
+              "\n",
+              "^Caretaker Bramble in the School Basement? Let's help him calm down before heading down the east road, Maddie! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: determined ",
+              "/#",
+              "#",
+              "^pose: cheer",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.36"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          "ev",
+          "str",
+          "^mill-keeper",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "/ev",
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Oh, and right before the paint started flying, purple foam drifted up from Old Cloverhollow Mill past the school playing field! ",
+              "#",
+              "^speaker: Ms. Rowan ",
+              "/#",
+              "#",
+              "^expr: surprised",
+              "/#",
+              "\n",
+              "^Old Cloverhollow Mill past the playing field? Let's check on Millkeeper Bram before heading down the east road, Maddie! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: determined ",
+              "/#",
+              "#",
+              "^pose: cheer",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.36"
               },
               null
             ]
@@ -14416,7 +15015,7 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.40"
+                "->": ".^.^.^.36"
               },
               null
             ]
@@ -17551,9 +18150,120 @@
         "nop",
         "/#",
         "\n",
+        "ev",
+        "str",
+        "^art-teacher",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "str",
+        "^taco-chef",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        "str",
+        "^mill-keeper",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              {
+                "VAR=": "bay_road_open",
+                "re": true
+              },
+              "^With the school cellar, art room, old mill, and Clover Hills all calm again, the east road past the plaza toward Bubblegum Bay is wide open! ",
+              "#",
+              "^speaker: Caretaker Bramble ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.77"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
         "done",
         {
           "again": [
+            "ev",
+            "str",
+            "^art-teacher",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "str",
+            "^taco-chef",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            "str",
+            "^mill-keeper",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            {
+              "VAR?": "bay_road_open"
+            },
+            "!",
+            "&&",
+            "/ev",
+            [
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "bay_road_open",
+                    "re": true
+                  },
+                  {
+                    "->": ".^.^.^.20"
+                  },
+                  null
+                ]
+              }
+            ],
+            "nop",
+            "\n",
             "ev",
             {
               "VAR?": "basement_valve_closed"
@@ -17576,7 +18286,7 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.5"
+                    "->": ".^.^.^.27"
                   },
                   null
                 ]
@@ -17598,7 +18308,7 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.5"
+                    "->": ".^.^.^.27"
                   },
                   null
                 ]
@@ -18085,9 +18795,120 @@
         "^gift: treat maple-brittle 1",
         "/#",
         "\n",
+        "ev",
+        "str",
+        "^art-teacher",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "str",
+        "^taco-chef",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        "str",
+        "^custodian",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              {
+                "VAR=": "bay_road_open",
+                "re": true
+              },
+              "^With the old mill, school, and Clover Hills all humming again, the east road past the plaza toward Bubblegum Bay is wide open! ",
+              "#",
+              "^speaker: Millkeeper Bram ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.74"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
         "done",
         {
           "again": [
+            "ev",
+            "str",
+            "^art-teacher",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "str",
+            "^taco-chef",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            "str",
+            "^custodian",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            {
+              "VAR?": "bay_road_open"
+            },
+            "!",
+            "&&",
+            "/ev",
+            [
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "bay_road_open",
+                    "re": true
+                  },
+                  {
+                    "->": ".^.^.^.20"
+                  },
+                  null
+                ]
+              }
+            ],
+            "nop",
+            "\n",
             "ev",
             {
               "VAR?": "mill_bell_keepsake"
@@ -18110,7 +18931,7 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.5"
+                    "->": ".^.^.^.27"
                   },
                   null
                 ]
@@ -18132,7 +18953,7 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.5"
+                    "->": ".^.^.^.27"
                   },
                   null
                 ]
@@ -18393,8 +19214,24 @@
                 "VAR?": "treasure_found"
               },
               "&&",
+              "str",
+              "^harbor-master",
+              "/str",
+              {
+                "x()": "calmed",
+                "exArgs": 1
+              },
+              "&&",
               {
                 "VAR?": "island_shells_solved"
+              },
+              "&&",
+              "str",
+              "^glass-sculptor",
+              "/str",
+              {
+                "x()": "calmed",
+                "exArgs": 1
               },
               "&&",
               "/ev",
@@ -18414,7 +19251,7 @@
                       "re": true
                     },
                     {
-                      "->": ".^.^.^.20"
+                      "->": ".^.^.^.30"
                     },
                     null
                   ]
@@ -18953,8 +19790,24 @@
           "VAR?": "treasure_found"
         },
         "&&",
+        "str",
+        "^harbor-master",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
         {
           "VAR?": "island_shells_solved"
+        },
+        "&&",
+        "str",
+        "^glass-sculptor",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
         },
         "&&",
         "/ev",
@@ -18974,7 +19827,7 @@
                 "re": true
               },
               {
-                "->": ".^.^.^.44"
+                "->": ".^.^.^.54"
               },
               null
             ]
@@ -19786,6 +20639,22 @@
                     "VAR?": "treasure_found"
                   },
                   "&&",
+                  "str",
+                  "^harbor-master",
+                  "/str",
+                  {
+                    "x()": "calmed",
+                    "exArgs": 1
+                  },
+                  "&&",
+                  "str",
+                  "^glass-sculptor",
+                  "/str",
+                  {
+                    "x()": "calmed",
+                    "exArgs": 1
+                  },
+                  "&&",
                   "/ev",
                   [
                     {
@@ -19803,7 +20672,7 @@
                           "re": true
                         },
                         {
-                          "->": ".^.^.^.21"
+                          "->": ".^.^.^.31"
                         },
                         null
                       ]
@@ -19865,7 +20734,7 @@
                         "#",
                         "^pose: cheer",
                         {
-                          "->": ".^.^.^.62"
+                          "->": ".^.^.^.72"
                         },
                         null
                       ]
@@ -19893,7 +20762,7 @@
                         "#",
                         "^pose: sue cheer",
                         {
-                          "->": ".^.^.^.69"
+                          "->": ".^.^.^.79"
                         },
                         null
                       ]
@@ -21267,9 +22136,144 @@
         "^sound: chime-yellow",
         "/#",
         "\n",
+        "ev",
+        {
+          "VAR?": "sue_joined"
+        },
+        "str",
+        "^bluebird",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        "str",
+        "^lifeguard",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        {
+          "VAR?": "treasure_found"
+        },
+        "&&",
+        {
+          "VAR?": "island_shells_solved"
+        },
+        "&&",
+        "str",
+        "^glass-sculptor",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              {
+                "VAR=": "bay_trail_open",
+                "re": true
+              },
+              "^\"Bubblegum Bay, Kelp Cove, and the Sunken Grotto are all calm as glass! The Cliffside Trail south to the mountains is clear whenever you're ready!\" ",
+              "#",
+              "^speaker: Captain Anchor ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.64"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
         "done",
         {
           "again": [
+            "ev",
+            {
+              "VAR?": "sue_joined"
+            },
+            "str",
+            "^bluebird",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            "str",
+            "^lifeguard",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            {
+              "VAR?": "treasure_found"
+            },
+            "&&",
+            {
+              "VAR?": "island_shells_solved"
+            },
+            "&&",
+            "str",
+            "^glass-sculptor",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            {
+              "VAR?": "bay_trail_open"
+            },
+            "!",
+            "&&",
+            "/ev",
+            [
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "bay_trail_open",
+                    "re": true
+                  },
+                  {
+                    "->": ".^.^.^.26"
+                  },
+                  null
+                ]
+              }
+            ],
+            "nop",
+            "\n",
             "^\"Smooth sand, steady breeze, and not a single runaway buoy in sight! The otters even lined up my floats by color!\" ",
             "#",
             "^speaker: Captain Anchor ",
@@ -21297,7 +22301,7 @@
                   "#",
                   "^expr: happy",
                   {
-                    "->": ".^.^.^.12"
+                    "->": ".^.^.^.40"
                   },
                   null
                 ]
@@ -21709,9 +22713,144 @@
         "^sound: chime-green",
         "/#",
         "\n",
+        "ev",
+        {
+          "VAR?": "sue_joined"
+        },
+        "str",
+        "^bluebird",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        "str",
+        "^lifeguard",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        {
+          "VAR?": "treasure_found"
+        },
+        "&&",
+        "str",
+        "^harbor-master",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "&&",
+        {
+          "VAR?": "island_shells_solved"
+        },
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              {
+                "VAR=": "bay_trail_open",
+                "re": true
+              },
+              "^\"With the whole coast, Kelp Cove, and the Sea-Glass Grotto in harmony, the Cliffside Trail south toward the mountains is clear for your crew!\" ",
+              "#",
+              "^speaker: Sculptor Marina ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.64"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
         "done",
         {
           "again": [
+            "ev",
+            {
+              "VAR?": "sue_joined"
+            },
+            "str",
+            "^bluebird",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            "str",
+            "^lifeguard",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            {
+              "VAR?": "treasure_found"
+            },
+            "&&",
+            "str",
+            "^harbor-master",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            {
+              "VAR?": "island_shells_solved"
+            },
+            "&&",
+            {
+              "VAR?": "bay_trail_open"
+            },
+            "!",
+            "&&",
+            "/ev",
+            [
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "bay_trail_open",
+                    "re": true
+                  },
+                  {
+                    "->": ".^.^.^.26"
+                  },
+                  null
+                ]
+              }
+            ],
+            "nop",
+            "\n",
             "^\"Listen to the grotto now, Fae. Soft waves, clear sea-glass notes, and zero hurried chiseling! Best studio on Bubblegum Bay!\" ",
             "#",
             "^speaker: Sculptor Marina ",
@@ -21739,7 +22878,7 @@
                   "#",
                   "^expr: happy",
                   {
-                    "->": ".^.^.^.12"
+                    "->": ".^.^.^.40"
                   },
                   null
                 ]
@@ -22389,6 +23528,15 @@
         },
         "!",
         "||",
+        "str",
+        "^quartz-guardian",
+        "/str",
+        {
+          "x()": "calmed",
+          "exArgs": 1
+        },
+        "!",
+        "||",
         "/ev",
         [
           {
@@ -22402,7 +23550,7 @@
                 "->": ".^.^.^.not_ready"
               },
               {
-                "->": ".^.^.^.17"
+                "->": ".^.^.^.23"
               },
               null
             ]
@@ -22443,7 +23591,7 @@
               "#",
               "^pose: jordan talk",
               {
-                "->": ".^.^.^.37"
+                "->": ".^.^.^.43"
               },
               null
             ]
@@ -22508,7 +23656,7 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.16"
+                    "->": ".^.^.^.17"
                   },
                   null
                 ]
@@ -22537,7 +23685,40 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.16"
+                    "->": ".^.^.^.17"
+                  },
+                  null
+                ]
+              }
+            ],
+            [
+              "ev",
+              "str",
+              "^quartz-guardian",
+              "/str",
+              {
+                "x()": "calmed",
+                "exArgs": 1
+              },
+              "!",
+              "/ev",
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "^Deep crystal tremors are still echoing past Crystal Cavern's lit stream! Let's venture deeper into Crystal Cavern and calm the Quartz Guardian Stag first. ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: determined",
+                  "/#",
+                  "\n",
+                  {
+                    "->": ".^.^.^.17"
                   },
                   null
                 ]
@@ -29177,6 +30358,10 @@
           "VAR?": "garden_planted"
         },
         "&&",
+        {
+          "VAR?": "hollow_crest_awakened"
+        },
+        "&&",
         "!",
         "/ev",
         [
@@ -29191,7 +30376,7 @@
                 "->": ".^.^.^.not_ready"
               },
               {
-                "->": ".^.^.^.20"
+                "->": ".^.^.^.22"
               },
               null
             ]
@@ -29252,7 +30437,7 @@
               "#",
               "^pose: jordan cheer",
               {
-                "->": ".^.^.^.57"
+                "->": ".^.^.^.59"
               },
               null
             ]
@@ -29333,7 +30518,7 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.17"
+                    "->": ".^.^.^.18"
                   },
                   null
                 ]
@@ -29366,7 +30551,7 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.17"
+                    "->": ".^.^.^.18"
                   },
                   null
                 ]
@@ -29400,7 +30585,36 @@
                   "/#",
                   "\n",
                   {
-                    "->": ".^.^.^.17"
+                    "->": ".^.^.^.18"
+                  },
+                  null
+                ]
+              }
+            ],
+            [
+              "ev",
+              {
+                "VAR?": "hollow_crest_awakened"
+              },
+              "!",
+              "/ev",
+              {
+                "->": ".^.b",
+                "c": true
+              },
+              {
+                "b": [
+                  "\n",
+                  "^Deep woodland chimes are still sleeping in The Ancient Hollow west of Whispering Woods! Let's awaken the Heartwood Crest there before crossing the mist. ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: determined",
+                  "/#",
+                  "\n",
+                  {
+                    "->": ".^.^.^.18"
                   },
                   null
                 ]
@@ -33468,6 +34682,52 @@
         "/#",
         "\n",
         "^The bell-flower shrine across the Misty Path has to sing before these deeper roots will open. ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "mist_forest_canopy_gate": [
+        "ev",
+        {
+          "VAR?": "seal_open"
+        },
+        "!",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "^ ",
+              {
+                "->": "mist_seal"
+              },
+              {
+                "->": ".^.^.^.5"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^Woven starlight roots curl tightly across the direct path into the Enchanted Forest! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: worried",
+        "/#",
+        "\n",
+        "^The bell-flower seal opened the Root Labyrinth archway just to the southeast — we must take the Enchanted Canopy path and calm the Dreamweaver Stag at the Heartwood Sanctuary Gate first! ",
         "#",
         "^speaker: Fae ",
         "/#",
@@ -44106,16 +45366,32 @@
         "^speaker: Fae",
         "/#",
         "\n",
-        "ev",
-        "str",
-        "^art-teacher",
-        "/str",
-        {
-          "x()": "calmed",
-          "exArgs": 1
-        },
-        "/ev",
         [
+          "ev",
+          "str",
+          "^art-teacher",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "str",
+          "^custodian",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "&&",
+          "str",
+          "^mill-keeper",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "&&",
+          "/ev",
           {
             "->": ".^.b",
             "c": true
@@ -44139,7 +45415,95 @@
               "/#",
               "\n",
               {
-                "->": ".^.^.^.48"
+                "->": ".^.^.^.45"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          "ev",
+          "str",
+          "^art-teacher",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "/ev",
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^I heard purple paint was flying back at Cloverhollow School! Better check on Ms. Rowan in the East Hall before heading down the east road! ",
+              "#",
+              "^speaker: Chef Mateo ",
+              "/#",
+              "#",
+              "^expr: determined",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.45"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          "ev",
+          "str",
+          "^custodian",
+          "/str",
+          {
+            "x()": "calmed",
+            "exArgs": 1
+          },
+          "!",
+          "/ev",
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^I heard soapy purple bubbles rattling the School Basement! Better help Caretaker Bramble down there before heading down the east road! ",
+              "#",
+              "^speaker: Chef Mateo ",
+              "/#",
+              "#",
+              "^expr: determined",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.45"
+              },
+              null
+            ]
+          }
+        ],
+        [
+          {
+            "->": ".^.b"
+          },
+          {
+            "b": [
+              "\n",
+              "^I heard purple foam jammed the waterwheel over at Old Cloverhollow Mill past the playing field! Better help Millkeeper Bram before heading down the east road! ",
+              "#",
+              "^speaker: Chef Mateo ",
+              "/#",
+              "#",
+              "^expr: determined",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.45"
               },
               null
             ]
@@ -44160,6 +45524,22 @@
               "x()": "calmed",
               "exArgs": 1
             },
+            "str",
+            "^custodian",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
+            "str",
+            "^mill-keeper",
+            "/str",
+            {
+              "x()": "calmed",
+              "exArgs": 1
+            },
+            "&&",
             {
               "VAR?": "bay_road_open"
             },
@@ -44182,7 +45562,7 @@
                     "re": true
                   },
                   {
-                    "->": ".^.^.^.10"
+                    "->": ".^.^.^.20"
                   },
                   null
                 ]

@@ -31,7 +31,8 @@ function isMistAct3Ready(
   return world.storyVariable(state.ink, "clubhouse_claimed") === true &&
     state.critters["moon-owl"] === "calm" &&
     world.storyVariable(state.ink, "fridge_fixed") === true &&
-    world.storyVariable(state.ink, "garden_planted") === true;
+    world.storyVariable(state.ink, "garden_planted") === true &&
+    world.storyVariable(state.ink, "hollow_crest_awakened") === true;
 }
 
 export function isSteppingStoneGroupLit(

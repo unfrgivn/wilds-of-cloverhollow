@@ -206,28 +206,28 @@
       "xp": 30
     },
     "frog": {
-      "level": 6,
+      "level": 7,
       "calmMax": 100,
       "burst": 1,
       "bigBurst": 2,
       "xp": 40
     },
     "bluebird": {
-      "level": 7,
+      "level": 9,
       "calmMax": 100,
       "burst": 2,
       "bigBurst": 3,
       "xp": 50
     },
     "crab": {
-      "level": 7,
+      "level": 9,
       "calmMax": 100,
       "burst": 2,
       "bigBurst": 3,
       "xp": 50
     },
     "gull": {
-      "level": 7,
+      "level": 9,
       "calmMax": 160,
       "burst": 2,
       "bigBurst": 3,
@@ -248,21 +248,21 @@
       "xp": 70
     },
     "hamster": {
-      "level": 7,
+      "level": 10,
       "calmMax": 100,
       "burst": 2,
       "bigBurst": 3,
       "xp": 60
     },
     "penguin": {
-      "level": 7,
+      "level": 10,
       "calmMax": 100,
       "burst": 2,
       "bigBurst": 3,
       "xp": 60
     },
     "owl": {
-      "level": 9,
+      "level": 11,
       "calmMax": 100,
       "burst": 2,
       "bigBurst": 3,
@@ -339,7 +339,7 @@
       "xp": 60
     },
     "hooded-kid": {
-      "level": 10,
+      "level": 12,
       "calmMax": 200,
       "burst": 4,
       "bigBurst": 5,
@@ -353,14 +353,14 @@
       "xp": 60
     },
     "crystal-mole": {
-      "level": 8,
+      "level": 10,
       "calmMax": 100,
       "burst": 2,
       "bigBurst": 3,
       "xp": 70
     },
     "moon-owl": {
-      "level": 9,
+      "level": 11,
       "calmMax": 160,
       "burst": 2,
       "bigBurst": 3,

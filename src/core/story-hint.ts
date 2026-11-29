@@ -6,6 +6,13 @@ import {
   type StoryHintState,
   type StoryHintWorld,
 } from "./story-hint-format";
+import {
+  resolveAct2ExpansionGuidance,
+  resolveAct3CavernDeepGuidance,
+  resolveAct4CanopyGuidance,
+  resolveLateAct1Guidance,
+  type StoryGuidance,
+} from "./story-hint-guidance";
 import { findAreaRoute, resolveWayfinder, type WayfinderResult } from "./wayfinder";
 
 export {
@@ -14,11 +21,6 @@ export {
   type StoryHintState,
   type StoryHintWorld,
 } from "./story-hint-format";
-
-type StoryGuidance = {
-  chapter: string;
-  whatToDo: string;
-};
 
 const guide = (chapter: string, whatToDo: string): StoryGuidance => ({ chapter, whatToDo });
 
@@ -90,8 +92,10 @@ function resolveStoryGuidance(
     );
   }
 
-  // 5. Finale: Enter Enchanted Forest
+  // 5. Act 4: Root Labyrinth & Enchanted Canopy -> Enter Enchanted Forest
   if (isSet("seal_open")) {
+    const canopy = resolveAct4CanopyGuidance(isSet, calmed);
+    if (canopy !== null) return canopy;
     return guide("Finale", "Walk past the parted seal and inspect the glowing Ancient Tree.");
   }
 
@@ -103,7 +107,7 @@ function resolveStoryGuidance(
     );
   }
 
-  // 7. Act 3: Starey Owl & Clubhouse Fix-Up -> Finale: Misty Path 3-tool crossing
+  // 7. Act 3: Starey Owl, Clubhouse Fix-Up & Ancient Hollow -> Misty Path
   if (isSet("clubhouse_claimed")) {
     if (!calmed("moon-owl")) {
       return guide(
@@ -125,6 +129,12 @@ function resolveStoryGuidance(
         "Inspect the planter boxes on the clubhouse deck so Jordan can plant strawberries.",
       );
     }
+    if (!isSet("hollow_crest_awakened")) {
+      return guide(
+        "Act 3",
+        "Enter The Ancient Hollow west of Whispering Woods and awaken the Heartwood Crest.",
+      );
+    }
     return guide(
       "Finale",
       "Bring your lantern, lasso, and flute to the Misty Path behind the school playing field.",
@@ -139,7 +149,7 @@ function resolveStoryGuidance(
     );
   }
 
-  // 9. Act 3: Mountain Lodge, Crystal Cavern & Lantern Clues at Pass
+  // 9. Act 3: Mountain Lodge, 4-Room Crystal Cavern & Lantern Clues at Pass
   if (isSet("has_lantern")) {
     if (!calmed("lodge-keeper")) {
       return guide(
@@ -155,6 +165,8 @@ function resolveStoryGuidance(
         "Enter Crystal Cavern north of Pinecone Pass and shine the lantern on the glowing mural.",
       );
     }
+    const deepCavern = resolveAct3CavernDeepGuidance(isSet, calmed);
+    if (deepCavern !== null) return deepCavern;
     return guide(
       "Act 3",
       "Shine the blacklight lantern at Pinecone Pass and inspect the glowing trail marker.",
@@ -204,12 +216,8 @@ function resolveStoryGuidance(
           : "Lasso the bobbing bottle off Sue's dock at Bubblegum Bay to find the treasure map.",
       );
     }
-    if (!isSet("island_shells_solved")) {
-      return guide(
-        "Act 2",
-        "Row with Sue from the south pier to Starlight Island and solve the seashell chime.",
-      );
-    }
+    const act2Exp = resolveAct2ExpansionGuidance(isSet, calmed);
+    if (act2Exp !== null) return act2Exp;
     return guide(
       "Act 2",
       "Climb Cliffside Trail from Bubblegum Bay and calm Lookout Gull at the lookout.",
@@ -221,14 +229,11 @@ function resolveStoryGuidance(
     return guide("Act 2", "Follow the east road out of town to Bubblegum Bay and talk to Sue.");
   }
 
-  // 14. Act 1: Clover Hills / Chef Mateo
+  // 14. Act 1: School Basement, Old Cloverhollow Mill & Clover Hills
   if (isSet("art_open") || calmed("art-teacher")) {
-    return guide(
-      "Act 1",
-      isSet("taco_chef_out")
-        ? "Approach and calm Chef Mateo in Clover Hills to clear the east road."
-        : "Head to Clover Hills past Meadow Park, inspect the taco flyer, and calm Chef Mateo.",
-    );
+    const lateAct1 = resolveLateAct1Guidance(isSet, calmed);
+    if (lateAct1 !== null) return lateAct1;
+    return guide("Act 2", "Follow the east road out of town to Bubblegum Bay and talk to Sue.");
   }
 
   // 14. Act 1: Art Room / Ms. Rowan

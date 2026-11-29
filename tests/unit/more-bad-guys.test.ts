@@ -169,8 +169,8 @@ describe("the principal behind the megaphone", () => {
 describe("the two new species' content", () => {
   it("carry their own stickers, calm knots, and numbers", () => {
     for (const [id, calm, sticker, coins, level] of [
-      ["crab", "Sandy Crab", "sandy-crab", 8, 7],
-      ["penguin", "Waddle Penguin", "waddle-penguin", 8, 7],
+      ["crab", "Sandy Crab", "sandy-crab", 8, 9],
+      ["penguin", "Waddle Penguin", "waddle-penguin", 8, 10],
     ] as const) {
       const kind = world.critters[id];
       if (kind === undefined) throw new Error(`${id} missing`);

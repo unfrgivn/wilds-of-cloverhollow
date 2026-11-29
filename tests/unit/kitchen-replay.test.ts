@@ -61,6 +61,8 @@ describe("kitchen replay", () => {
       "The treasure map from the bottle by Sue's dock. X marked the spot!",
       "A bow from the tail of Rosie's kite. She gave it to me for getting it down!",
       "The shimmering star crystal from Crystal Cavern. It still hums when I hold it!",
+      "The Ancient Hollow's Heartwood Crest rubbing! Twin woodland bell chimes echo whenever " +
+        "I trace its mossy rings.",
       "Starry Owl's iridescent Moon Feather! It shimmers softly even with the lid half closed.",
       "Chef Mateo's shiny Golden Taco Badge! Best taste-tester in Cloverhollow Hills.",
       "A shimmering pastel shell shard from Starlight Island's four-note Seashell Chime!",

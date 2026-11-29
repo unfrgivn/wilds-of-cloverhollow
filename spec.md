@@ -20,107 +20,98 @@ reference material only.
 - She balances school life with stopping it, helped by Maddie (the family cat,
   who follows her), Sue (met in Bubblegum Bay), and Jordan (met in Pinecone
   Pass).
-- **4-Act progression and gates**:
-  - **Act 1 (Cloverhollow: Fae + Maddie solo, 4 bosses)**: Morning breakfast,
+- **4-Act progression and gates (all 4 expansion dungeons mandatory; cozy side areas optional)**:
+  - **Act 1 (Cloverhollow: Fae + Maddie solo, 6 bosses)**: Morning breakfast,
     Fountain Frog, School Hall Pass, Plaza Raccoon, and Meadow Park Tree House
     (`club_open`) -> Cloverhollow Arcade (Mr. Pip, unlocked on `club_open`) ->
     School Hallway Principal Mr. Bell -> Classroom Story Time & Hallway Hood
     Chase (requires both Mr. Pip and Principal Mr. Bell calmed) -> PE Gym
     (Coach Ash & Gym Pup -> Rainbow Lasso) -> Music Room (Ms. Willow & Music
     Bird -> Harmony Flute) -> Playing Field Stash -> East Hall Art Room (Ms.
-    Rowan, setting `art_open`) & Clover Hills Taco Truck (Chef Mateo, `taco-chef`,
-    Lv 6); calming BOTH Ms. Rowan and Chef Mateo in either order sets
-    `bay_road_open`. East Road (`bay-road`) stays locked (`bay_road_closed`)
-    until `bay_road_open`, and Clover Hills' north path to Whispering Woods
-    stays locked (`hills_woods_closed`) until Act 3's `found_old_trail`.
-    Act 1 Expansion adds 5 Cloverhollow areas and modular
-    `content/story/chapters/exp_act1.ink` with strict §1.2 Milo secrecy:
-    `school-basement` (off `east-hall` on `pe_time`: Maddie
-    `requiredCompanion: "maddie"` plate + crates + Lasso lever setting
-    `basement_valve_closed`, mini-boss `custodian` Caretaker Bramble, Lv 4,
-    `calmMax: 150`, Phase-2 `whack`), `greenhouse` (off `park` on `club_open`:
-    lantern-free sunlight prism + 2 mirrors + crate setting
-    `greenhouse_sun_solved`, 3-note Harmony Flute bee bell & vine barrier), and
-    the 3-room Old Cloverhollow Mill dungeon off `field` on `art_open`
-    (`mill-yard` Lasso swing + dock crate plate + roaming dens ->
-    `mill-gearhouse` 4-note bell + Maddie brake plate + Lasso lever setting
-    `mill_gears_solved` -> `mill-loft` mini-boss `mill-keeper` Millkeeper
-    Bram, Lv 5, `calmMax: 170`, Phase-2 `spin-snag`, setting
-    `mill_wheel_restored`, plus Brass Mill Bell keepsake `mill_bell_keepsake`).
-  - **Act 2 (East Road, Bubblegum Bay, Coral Pier Market, Whispering Kelp Cove,
-    Starlight Island, Sunken Sea-Glass Grotto & Cliffside Trail: Fae + Maddie +
-    Sue)**: East Road -> Bubblegum Bay (Sue joins, Bay Bluebird, Lifeguard Ms.
-    Coral, Coastal Pirate Treasure Hunt via dock bottle -> palms dig setting
-    `treasure_found`, and Starlight Island 4-Note Seashell Harmony setting
-    `island_shells_solved`, which together set `bay_trail_open` in any order),
-    plus Coral Pier Market (`tidal-market`, Catch-of-the-Tide fish board &
-    Lucky Tackle Charm stand setting `tackle_charm_earned`), Whispering Kelp
-    Cove (`kelp-cove`, gated on `sue_joined`, 3-mirror sunlight tide-lock
-    setting `kelp_tide_solved`, roaming Bubble Otter `otter` & Tide Pelican
-    `pelican`, and Captain Anchor `harbor-master` mini-boss), and the 3-room
-    Sunken Sea-Glass Grotto off Starlight Island (`grotto-entry` gated on
-    `island_shells_solved` with 2-mirror sunlight beam, lasso swing &
-    `requiredCompanion` Sue/Maddie twin plates setting `grotto_entry_solved` ->
-    `grotto-vault` sliding pearl boulders, lassoable driftwood crate & 4-note
-    seashell bell setting `grotto_vault_solved` -> `grotto-heart` 3-plate Tide
-    Lock, Sculptor Marina `glass-sculptor` mini-boss & Sea-Glass Chorus Pearl
-    keepsake setting `sea_glass_pearl` and `grotto_cleared`, all in
-    `content/story/chapters/exp_act2.ink` with strict section 1.2 secrecy) ->
-    Cliffside Trail (Lookout Gull setting `gull_calmed` to unblock
-    `trail -> pass`).
-  - **Act 3 (Pinecone Pass, Mountain Lodge, 4-Room Crystal Cavern, Pinecone Hot
-    Springs, Whispering Woods & The Ancient Hollow: Full Party Fae + Maddie +
-    Sue + Jordan)**: Pinecone Pass (Jordan joins, Hiker Hamster -> Blacklight
-    Lantern, Mrs. Flurry's Mountain Lodge (`lodge-keeper`), Pinecone Hot Springs
-    (`hot-springs`, gated on `lodge_open`: sliding snowball steam-vent puzzle
-    setting `springs_vents_cooled`, mini-boss Captain Holt `ski-captain` Lv 9
-    with `Avalanche Beacon Volley` Phase 2, and Thermal Cocoa Bath rest spot),
-    and 4-Room Crystal Cavern 3-Tool Dungeon: Room 1 `cavern` (`cavern_bridge_lit`
-    & `cavern_chime_rung`), Room 2 `cavern-mirrors` (Hall of UV Prisms: dual
-    `requiresLantern` Blacklight Prism Emitters, remote Lasso crystal mirrors,
-    lassoable crystal blocks, Lantern stepping stones, and roaming `echo-fox` &
-    `quartz-badger` Lv 8 setting `cavern_mirrors_solved`), Room 3
-    `cavern-resonance` (Chime Waterfall Vault: 4-Party simultaneous lock with
-    `minPartySize: 4` & `requiredCompanion: "jordan"|"sue"|"maddie"`, sliding
-    frost-quartz boulders, and 5-note Harmony Flute shrine chord setting
-    `cavern_resonance_solved`), and Room 4 `cavern-heart` (Geode Heart Chamber:
-    Quartz Guardian Stag `quartz-guardian` Lv 9 boss with `Prismatic Antler
-    Resonance` Phase 2, Prism Tuning Fork keepsake `prism_tuning_fork`, and
-    crystal warp shortcut back to `cavern` on `cavern_deep_cleared`), which
-    together with Mrs. Flurry unblock `old_trail_marker` to set
-    `found_old_trail` and open both `pass -> woods` and `hills -> woods`) ->
-    Whispering Woods (Whispering Owl, Secret Clubhouse setting
-    `clubhouse_claimed`, The Ancient Hollow `ancient-hollow` gated on
-    `clubhouse_claimed` with Lantern stepping-stone spiral, Jordan/Sue/Maddie
-    companion lock, Twin Hollow Flute Bells setting `hollow_crest_awakened`,
-    and §1.2-safe origami rocket clue `origami_rocket_seen`, Starey Owl
-    `moon-owl`, and Clubhouse Fix-Up `fridge_fixed` + `garden_planted`, which
-    together unblock Act 4's Misty Path stepping stones in both `mist_flowers`
-    and `mist-lantern-stones`). Combined Act 1 + Act 2 + Act 3 + Act 4 expansions bring
+    Rowan, setting `art_open`), School Basement (`school-basement`, Caretaker
+    Bramble `custodian`, Lv 4, `calmMax: 150`, Phase-2 `whack`), the 3-room
+    Old Cloverhollow Mill dungeon off `field` on `art_open` (`mill-yard` ->
+    `mill-gearhouse` setting `mill_gears_solved` -> `mill-loft` Millkeeper
+    Bram `mill-keeper`, Lv 5, `calmMax: 170`, Phase-2 `spin-snag`, setting
+    `mill_wheel_restored`), & Clover Hills Taco Truck (Chef Mateo, `taco-chef`,
+    Lv 6). Calming ALL FOUR late-Act-1 bosses (`art-teacher`, `custodian`,
+    `mill-keeper`, and `taco-chef`) in any order sets `bay_road_open`. East
+    Road (`bay-road`) stays locked (`bay_road_closed` with contextual hints
+    for whichever boss remains) until `bay_road_open`, and Clover Hills' north
+    path to Whispering Woods stays locked (`hills_woods_closed`) until Act 3's
+    `found_old_trail`. Optional Act 1 side quests: Old Greenhouse (`greenhouse`,
+    off `park` on `club_open`: sunlight prism + 3-note bee bell), Town
+    Sprout/Plaza errands, Chef Bea's Star Cinnamon, Flora's Playground Locket,
+    and Rosie's Kite.
+  - **Act 2 (East Road, Bubblegum Bay, Whispering Kelp Cove, Starlight Island,
+    Sunken Sea-Glass Grotto & Cliffside Trail: Fae + Maddie + Sue)**: East Road
+    -> Bubblegum Bay (`sue_joined`, Bay Bluebird, Lifeguard Ms. Coral, Coastal
+    Pirate Treasure Hunt setting `treasure_found`), Whispering Kelp Cove
+    (`kelp-cove`, gated on `sue_joined`, Captain Anchor `harbor-master`),
+    Starlight Island 4-Note Seashell Harmony (`island_shells_solved`), and the
+    3-room Sunken Sea-Glass Grotto off Starlight Island (`grotto-entry` ->
+    `grotto-vault` -> `grotto-heart`, Sculptor Marina `glass-sculptor`).
+    Completing ALL SEVEN Bubblegum Bay beats (`sue_joined`, `bluebird`,
+    `lifeguard`, `treasure_found`, `harbor-master`, `island_shells_solved`,
+    and `glass-sculptor`) in any order flips `bay_trail_open` (`bay_cliff_path`
+    gives contextual hints for each remaining beat, including Captain Anchor
+    and Sculptor Marina) -> Cliffside Trail (Lookout Gull setting `gull_calmed`
+    to unblock `trail -> pass`). Optional Act 2 side quests: Coral Pier Market
+    (`tidal-market`) fish orders & Lucky Tackle Charm, Sue's Beach Cottage,
+    and Postcard delivery.
+  - **Act 3 (Pinecone Pass, Mountain Lodge, 4-Room Crystal Cavern, Whispering
+    Woods & The Ancient Hollow: Full Party Fae + Maddie + Sue + Jordan)**:
+    Pinecone Pass (Jordan joins, Hiker Hamster -> Blacklight Lantern, Mrs.
+    Flurry's Mountain Lodge `lodge-keeper`), and the mandatory 4-Room Crystal
+    Cavern 3-Tool Dungeon: Room 1 `cavern` (`cavern_bridge_lit` &
+    `cavern_chime_rung`), Room 2 `cavern-mirrors` (Hall of UV Prisms setting
+    `cavern_mirrors_solved`), Room 3 `cavern-resonance` (Chime Waterfall Vault:
+    4-Party simultaneous lock with `minPartySize: 3` companions matching Fae +
+    Maddie + Sue + Jordan & `requiredCompanion: "jordan"|"sue"|"maddie"`,
+    sliding frost-quartz boulders, and 5-note Harmony Flute shrine chord
+    setting `cavern_resonance_solved`), and Room 4 `cavern-heart` (Geode Heart
+    Chamber: Quartz Guardian Stag `quartz-guardian` Lv 9 boss setting
+    `cavern_deep_cleared`, Prism Tuning Fork keepsake `prism_tuning_fork`, and
+    crystal warp shortcut back to `cavern`). `old_trail_marker` requires ALL
+    THREE of `calmed("lodge-keeper")`, `cavern_bridge_lit`, and
+    `calmed("quartz-guardian")` before setting `found_old_trail` and opening
+    `pass -> woods` and `hills -> woods`. In Whispering Woods: Whispering Owl,
+    Secret Clubhouse (`clubhouse_claimed`), Starey Owl (`moon-owl`), Clubhouse
+    Fix-Up (`fridge_fixed` + `garden_planted`), AND The Ancient Hollow
+    (`ancient-hollow`, gated on `clubhouse_claimed`, awakening
+    `hollow_crest_awakened` via Lantern spiral, Jordan/Sue/Maddie companion
+    lock, and Twin Hollow Flute Bells, plus §1.2-safe origami rocket clue
+    `origami_rocket_seen`). ALL FIVE (`clubhouse_claimed`, `moon-owl`,
+    `fridge_fixed`, `garden_planted`, and `hollow_crest_awakened`) are required
+    to light Misty Path's stepping stones in both `mist_flowers` and
+    `mist-lantern-stones`. Optional Act 3 side quests: Pinecone Hot Springs
+    (`hot-springs`, Captain Holt `ski-captain` & Thermal Cocoa Bath), Alpine
+    Summit Overlook (`summit`), Jordan's Mountain Cabin, Star Chart, and Flute
+    animal friends. Combined Act 1 + Act 2 + Act 3 + Act 4 expansions bring
     the world to 55 areas (54 playable + `harness`), 41 critters/bosses (36
     sticker slots), 30 biome formations, 37 spatial puzzles across 26 areas,
-    and modular expansion Ink stories (`exp_act1.ink`..`exp_act4.ink`).
+    and modular expansion Ink stories (`exp_act1.ink`..`exp_act4.ink`), with
+    Act 2-4 encounter levels scaled cleanly through Lv 12 for the woven
+    campaign XP curve.
   - **Act 4 (Misty Path, Root Labyrinth & Enchanted Canopy, Enchanted Forest)**:
-    3-Tool Seal Ritual (lantern, lasso, and flute) -> Pre-Finale 3-Room Dungeon
-    accessible from `mist.root-arch` (gated on `seal_open`, preserving
-    `mist.forest` -> `enchanted` for baseline routing): `root-entry` ("Woven
-    Root Labyrinth", multi-branching Lantern stepping stones + dual
-    `requiresLantern: true` prism emitters + Lasso-rotatable root mirrors &
-    mossy boulder + 4-note Harmony Flute `root-bell` setting
-    `root_labyrinth_solved`), `canopy-bridges` ("Starlight Canopy Walk", chained
-    Rainbow Lasso swings + bridge lever + Four-Seasons 4-party companion lock
-    with strict `requiredCompanion` plates for Maddie, Sue, and Jordan plus Fae
-    at `minPartySize: 3` companions setting `canopy_lock_solved` + roaming
-    `star-moth` Starlight Moth Lv 10 dens & `enchanted-canopy` 3-foe formation),
-    and `starlight-nexus` ("Heartwood Sanctuary Gate", 4 fairy totems +
-    Pre-Finale Guardian Boss `dream-stag` Dreamweaver Stag Lv 10, `calmMax: 240`,
-    Phase-2 `"Starlight Antler Symphony!"` `echo` signature check, setting
-    `starlight_nexus_cleared` and `dream_stag_blessing` with full party
+    3-Tool Seal Ritual (lantern, lasso, and flute setting `seal_open`) ->
+    mandatory Pre-Finale 3-Room Dungeon via `mist.root-arch` (gated on
+    `seal_open`; direct `mist.forest` -> `enchanted` is now gated on
+    `starlight_nexus_cleared` via `mist_forest_canopy_gate`, which diverts to
+    `mist_seal` before `seal_open` and guides Fae through the southeast Root
+    Labyrinth archway afterward): `root-entry` ("Woven Root Labyrinth" setting
+    `root_labyrinth_solved`) -> `canopy-bridges` ("Starlight Canopy Walk",
+    chained Lasso swings + lever + Four-Seasons 4-party companion lock at
+    `minPartySize: 3` companions setting `canopy_lock_solved` + roaming
+    `star-moth`) -> `starlight-nexus` ("Heartwood Sanctuary Gate", 4 fairy
+    totems + Pre-Finale Guardian Boss `dream-stag` Dreamweaver Stag Lv 10,
+    `calmMax: 240`, Phase-2 `"Starlight Antler Symphony!"` `echo` check,
+    setting `starlight_nexus_cleared` and `dream_stag_blessing` with full party
     `# heal: full` blessing, glowing bough arch into `enchanted.mist`, and
     southeast fairy ring shortcut to `mist.root-return`; modular Ink in
     `content/story/chapters/exp_act4.ink` with strict §1.2 Milo secrecy) ->
-    Enchanted Forest -> Ancient Tree Finale (Hooded Kid / Milo) -> Morning
-    Epilogue -> Sanctuary Jubilee.
+    Enchanted Forest -> Ancient Tree Finale (Hooded Kid / Milo, Lv 12) ->
+    Morning Epilogue -> Sanctuary Jubilee.
 - The culprit is a friend from school under a chaos spell: a kid in a purple
   hood, never named until the very end (owner, 2026-10-07). The kid is Milo,
   Fae's classmate (owner, 2026-10-17), and no line names him until the hood

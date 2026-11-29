@@ -1,34 +1,22 @@
 import { STAR_GEM_VARIABLES, type StarGemId } from "./journal-progress";
-import type { State } from "./types";
 import {
   findAreaRoute,
-  resolveAreaPoint,
   STAR_GEM_ANCHORS,
   type AnchorSpec,
   type GraphWorld,
   type WayfinderObjective,
   type WayfinderResult,
 } from "./wayfinder-graph";
+import {
+  makeObjective,
+  resolveAct2ExpansionObjective,
+  resolveAct3CavernDeepObjective,
+  resolveAct4CanopyObjective,
+  resolveLateAct1Objective,
+  type ObjectiveState,
+} from "./wayfinder-objectives";
 
 export * from "./wayfinder-graph";
-
-type ObjectiveState = Pick<State, "area" | "critters" | "finale" | "ink" | "player">;
-
-function makeObjective(
-  world: GraphWorld,
-  area: string,
-  anchors: readonly AnchorSpec[],
-  label: string,
-  maddieHint: string,
-): WayfinderObjective {
-  return {
-    area,
-    targetPoint: resolveAreaPoint(world, area, anchors),
-    label,
-    maddieHint,
-    complete: false,
-  };
-}
 
 function resolvePostFinaleGem(
   world: GraphWorld,
@@ -120,8 +108,10 @@ export function resolveWayfinderObjective(
       "Meow! Let's calm the kid in the purple hood under the Ancient Tree!");
   }
 
-  // 5. Finale: Enter Enchanted Forest
+  // 5. Act 4: Root Labyrinth & Enchanted Canopy -> Enter Enchanted Forest
   if (isSet("seal_open")) {
+    const canopyGoal = resolveAct4CanopyObjective(isSet, calmed, goal);
+    if (canopyGoal !== null) return canopyGoal;
     return goal("enchanted", [{ kind: "interactable", id: "ancient-tree" }], "Enchanted Forest",
       "Meow! The forest seal parted — let's explore the Enchanted Forest!");
   }
@@ -132,7 +122,7 @@ export function resolveWayfinderObjective(
       "Meow! Let's cross the Misty Path and unseal the forest gate!");
   }
 
-  // 7. Act 3: Starey Owl & Clubhouse Fix-Up -> Finale: Misty Path
+  // 7. Act 3: Starey Owl, Clubhouse Fix-Up & Ancient Hollow -> Misty Path
   if (isSet("clubhouse_claimed")) {
     if (!calmed("moon-owl")) {
       const anchors: AnchorSpec[] = isSet("moon_owl_out")
@@ -151,6 +141,14 @@ export function resolveWayfinderObjective(
       return goal("clubhouse", [{ kind: "interactable", id: "club-garden" }], "Clubhouse Garden",
         "Meow! Let's plant Jordan's strawberry seeds on the clubhouse deck!");
     }
+    if (!isSet("hollow_crest_awakened")) {
+      return goal(
+        "ancient-hollow",
+        [{ kind: "interactable", id: "heartwood-stone" }],
+        "The Ancient Hollow",
+        "Meow! Let's awaken the Heartwood Crest in The Ancient Hollow west of Whispering Woods!",
+      );
+    }
     return goal(
       "mist",
       [{ kind: "interactable", id: "mist-band" }, { kind: "interactable", id: "seal" }],
@@ -165,7 +163,7 @@ export function resolveWayfinderObjective(
       "Meow! Let's follow the glowing trail west into Whispering Woods!");
   }
 
-  // 9. Act 3: Mountain Lodge, Crystal Cavern & Old Pine Trail
+  // 9. Act 3: Mountain Lodge, 4-Room Crystal Cavern & Old Pine Trail
   if (isSet("has_lantern")) {
     if (!calmed("lodge-keeper")) {
       const anchors: AnchorSpec[] = isSet("keeper_back")
@@ -184,6 +182,8 @@ export function resolveWayfinderObjective(
         "Meow! Let's explore Crystal Cavern north of Pinecone Pass and light the glowing mural!",
       );
     }
+    const deepCavern = resolveAct3CavernDeepObjective(isSet, calmed, goal);
+    if (deepCavern !== null) return deepCavern;
     return goal("pass", [{ kind: "glow", id: "old-trail-marker" }], "Pinecone Pass Clues",
       "Meow! Let's shine the blacklight lantern at Pinecone Pass for clues!");
   }
@@ -209,7 +209,7 @@ export function resolveWayfinderObjective(
       "Meow! Let's climb Cliffside Trail and calm Lookout Gull at the lookout!");
   }
 
-  // 12. Act 2: Bubblegum Bay Chapter
+  // 12. Act 2: Bubblegum Bay, Kelp Cove & Sunken Sea-Glass Grotto
   if (isSet("sue_joined")) {
     if (!(isSet("bluebird_calmed") || calmed("bluebird"))) {
       return goal("bay", [{ kind: "interactable", id: "shells" }], "Bubblegum Bay",
@@ -233,10 +233,8 @@ export function resolveWayfinderObjective(
           ? "Meow! Let's dig up the pirate treasure between the two palm trees!"
           : "Meow! Let's lasso the bobbing bottle off Sue's dock for a treasure map!");
     }
-    if (!isSet("island_shells_solved")) {
-      return goal("island", [{ kind: "interactable", id: "island-shells" }], "Starlight Island",
-        "Meow! Let's row out with Sue to Starlight Island and play the seashell chime!");
-    }
+    const act2Exp = resolveAct2ExpansionObjective(isSet, calmed, goal);
+    if (act2Exp !== null) return act2Exp;
     return goal("trail", [{ kind: "critter", id: "gull" }], "Cliffside Trail",
       "Meow! Let's climb Cliffside Trail and calm Lookout Gull at the lookout!");
   }
@@ -247,15 +245,12 @@ export function resolveWayfinderObjective(
       "Meow! Let's follow the east road to Bubblegum Bay and meet Sue!");
   }
 
-  // 14. Act 1: Clover Hills / Chef Mateo
+  // 14. Act 1: School Basement, Old Cloverhollow Mill & Clover Hills
   if (isSet("art_open") || calmed("art-teacher")) {
-    const anchors: AnchorSpec[] = isSet("taco_chef_out")
-      ? [{ kind: "critter", id: "taco-chef" }, { kind: "interactable", id: "taco-flyer" }]
-      : [{ kind: "interactable", id: "taco-flyer" }, { kind: "critter", id: "taco-chef" }];
-    return goal("hills", anchors, "Clover Hills",
-      isSet("taco_chef_out")
-        ? "Meow! Let's calm Chef Mateo in Clover Hills before heading east!"
-        : "Meow! Let's check the taco truck flyer in Clover Hills for Chef Mateo!");
+    const lateAct1 = resolveLateAct1Objective(isSet, calmed, goal);
+    if (lateAct1 !== null) return lateAct1;
+    return goal("bay", [{ kind: "npc", id: "sue" }], "Bubblegum Bay",
+      "Meow! Let's follow the east road to Bubblegum Bay and meet Sue!");
   }
 
   // 15. Act 1: Art Room / Ms. Rowan

@@ -1,11 +1,13 @@
 #!/usr/bin/env bun
 // Records the golden path's lantern link (Act 3): chains from golden-lodge.json
-// (Mrs. Flurry calmed, lodge open), exits to Pinecone Pass, explores Crystal
-// Cavern (lights the glowing mural -> cavern_bridge_lit, lassos the golden star
-// chime -> cavern_chime_rung), returns to Pinecone Pass, turns the lantern on,
-// reads the lift-tower doodle, follows the paw prints to the old pine trail
-// marker (now unlocked on calmed("lodge-keeper") and cavern_bridge_lit ->
-// found_old_trail), and turns the lantern off.
+// (Mrs. Flurry calmed, lodge open), exits to Pinecone Pass, explores all 4 rooms
+// of Crystal Cavern (cavern mural -> cavern_bridge_lit & star chime ->
+// cavern-mirrors -> cavern_mirrors_solved -> cavern-resonance ->
+// cavern_resonance_solved -> cavern-heart -> calm Quartz Guardian Stag & warp
+// back to cavern), returns to Pinecone Pass, turns the lantern on, reads the
+// lift-tower doodle, and inspects old_trail_marker (now unlocked on
+// calmed("lodge-keeper") and cavern_bridge_lit and calmed("quartz-guardian") ->
+// found_old_trail).
 //
 //   bun tools/sim/record-golden-lantern.ts > tests/sim/scripts/new-game/golden-lantern.json
 import { readFileSync } from "node:fs";
@@ -32,7 +34,7 @@ const spawnOf = (area: string, name: string): { x: number; y: number } => {
   return spawn;
 };
 const shooAll = (): void => {
-  for (let i = 0; i < 4; i += 1) {
+  for (let i = 0; i < 6; i += 1) {
     const blocker = play.state().wild.find((c) => c.mood === "chaos" && c.cooldownTicks === 0);
     if (blocker === undefined) break;
     play.meet(blocker.kind);
@@ -73,7 +75,80 @@ play.talk("star-chime", [0]);
 if (world.storyVariable(play.state().ink, "cavern_chime_rung") !== true)
   throw new Error("star chime wasn't lassoed");
 
+// Act 3 Mandatory Deep Crystal Cavern: Room 2 (cavern-mirrors) -> Room 3 (cavern-resonance)
+// -> Room 4 (cavern-heart, Quartz Guardian Stag) -> crystal warp back to cavern!
+play.navigate({ x: 1300, y: 455 }, 10);
+play.leave({ x: 1, y: 0 }, "cavern-mirrors");
+if (play.state().area !== "cavern-mirrors") throw new Error("didn't enter cavern-mirrors");
+shooAll();
+play.navigate({ x: 660, y: 470 }, 6);
+play.face("down");
+play.lasso();
+play.navigate({ x: 990, y: 470 }, 6);
+play.face("down");
+play.lasso();
+const rotateMirror = (x: number, y: number, times: number): void => {
+  play.navigate({ x, y }, 6);
+  play.face("up");
+  for (let i = 0; i < times; i += 1) play.press();
+};
+rotateMirror(560, 595, 1); // west-1: ne -> se
+rotateMirror(560, 755, 2); // west-2: sw -> ne
+rotateMirror(1090, 595, 3); // east-1: nw -> sw
+rotateMirror(1090, 755, 3); // east-2: ne -> nw
+play.navigate({ x: 825, y: 560 }, 6);
+play.lantern();
+play.idle(5);
+if (world.storyVariable(play.state().ink, "cavern_mirrors_solved") !== true)
+  throw new Error("cavern-mirrors prisms did not solve");
+play.lantern();
+shooAll();
+play.navigate({ x: 1235, y: 440 }, 10);
+play.through("cavern-resonance");
+if (play.state().area !== "cavern-resonance") throw new Error("didn't enter cavern-resonance");
+
+// Room 3: 4-party companion lock, twin frost-quartz boulders, 5-note shrine bell.
+play.navigate({ x: 350, y: 860 }, 6);
+play.press();
+play.navigate({ x: 430, y: 940 }, 6);
+play.press();
+play.navigate({ x: 510, y: 860 }, 6);
+play.press();
+play.navigate({ x: 590, y: 940 }, 6);
+play.idle(35);
+if (play.state().puzzles?.["cavern-resonance-party"] !== true)
+  throw new Error("cavern-resonance 4-party lock did not solve");
+play.navigate({ x: 685, y: 890 }, 4);
+play.hold({ x: 1, y: 0 }, 15);
+play.idle(50);
+play.navigate({ x: 685, y: 965 }, 4);
+play.hold({ x: 1, y: 0 }, 15);
+play.idle(50);
+play.navigate({ x: 750, y: 850 }, 8);
+play.navigate({ x: 1120, y: 865 }, 6);
+play.face("down");
+play.playBell(["up", "right", "down", "left", "up"]);
+if (world.storyVariable(play.state().ink, "cavern_resonance_solved") !== true)
+  throw new Error("cavern-resonance vault did not solve");
+play.navigate({ x: 1380, y: 900 }, 10);
+play.through("cavern-heart");
+if (play.state().area !== "cavern-heart") throw new Error("didn't enter cavern-heart");
+
+// Room 4: Calm Quartz Guardian Stag and take crystal warp back to cavern.
+play.meet("quartz-guardian");
+play.battle(["juggle", "cast", "soothe"]);
+if (play.state().critters["quartz-guardian"] !== "calm")
+  throw new Error("Quartz Guardian Stag not calmed");
+play.approach("critter:quartz-guardian");
+play.talk("critter:quartz-guardian");
+if (world.storyVariable(play.state().ink, "cavern_deep_cleared") !== true)
+  throw new Error("cavern_deep_cleared not set");
+play.navigate({ x: 1095, y: 425 }, 10);
+play.through("cavern");
+if (play.state().area !== "cavern") throw new Error("cavern warp didn't return to cavern");
+
 // Return to Pinecone Pass and read the glowing lift note + old pine trail marker.
+shooAll();
 play.navigate({ x: 350, y: 810 }, 10);
 play.leave({ x: 0, y: 1 }, "pass");
 if (play.state().area !== "pass") throw new Error("didn't return to Pinecone Pass");

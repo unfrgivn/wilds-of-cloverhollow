@@ -90,16 +90,17 @@ export function evaluateCampaignActs(
         },
         {
           id: "act1-east-road",
-          label: "Calm Ms. Rowan & Chef Mateo for East Road",
-          done: isSet("bay_road_open") || isSet("mill_wheel_restored") ||
-            (isCalmed("art-teacher") && isCalmed("taco-chef")),
+          label: "Calm Rowan, Bramble, Mill & Mateo for East Road",
+          done: isSet("bay_road_open") ||
+            (isCalmed("art-teacher") && isCalmed("taco-chef") &&
+              isCalmed("custodian") && isCalmed("mill-keeper")),
         },
       ],
     },
     {
       act: 2,
       title: "Bubblegum Bay",
-      region: "East Road, Grotto & Trail",
+      region: "East Road, Cove, Grotto & Trail",
       accent: "#7ecce6",
       castIds: ["fae", "maddie", "sue"],
       beats: [
@@ -115,9 +116,10 @@ export function evaluateCampaignActs(
         },
         {
           id: "act2-treasure-island",
-          label: "Finish Bay Treasure Hunt & Starlight Island",
-          done: (isSet("treasure_found") && isSet("island_shells_solved")) ||
-            isSet("grotto_cleared") || isSet("bay_trail_open"),
+          label: "Clear Kelp Cove, Treasure, Island & Sea-Glass Grotto",
+          done: isSet("bay_trail_open") ||
+            (isSet("treasure_found") && isSet("island_shells_solved") &&
+              isCalmed("harbor-master") && isCalmed("glass-sculptor")),
         },
         {
           id: "act2-gull",
@@ -129,7 +131,7 @@ export function evaluateCampaignActs(
     {
       act: 3,
       title: "Pinecone Pass & Woods",
-      region: "Pass, Cavern, Springs & Woods",
+      region: "Pass, Cavern, Hollow & Woods",
       accent: "#f4c96b",
       castIds: ["fae", "maddie", "sue", "jordan"],
       beats: [
@@ -141,14 +143,16 @@ export function evaluateCampaignActs(
         },
         {
           id: "act3-cavern",
-          label: "Explore Crystal Cavern's glowing mural",
-          done: isSet("cavern_bridge_lit") || isSet("cavern_spring_found") ||
-            isSet("cavern_deep_cleared") || isSet("found_old_trail"),
+          label: "Clear Crystal Cavern & Quartz Guardian Stag",
+          done: isSet("found_old_trail") ||
+            (isSet("cavern_bridge_lit") &&
+              (isCalmed("quartz-guardian") || isSet("cavern_deep_cleared"))),
         },
         {
           id: "act3-starey-owl",
-          label: "Calm Starey Owl in Whispering Woods",
-          done: isCalmed("moon-owl", "starry-owl") || isSet("found_mist_way"),
+          label: "Calm Starey Owl & awaken Ancient Hollow Crest",
+          done: isSet("found_mist_way") ||
+            (isCalmed("moon-owl", "starry-owl") && isSet("hollow_crest_awakened")),
         },
         {
           id: "act3-clubhouse-fixup",
@@ -166,8 +170,8 @@ export function evaluateCampaignActs(
       beats: [
         {
           id: "act4-forest-seal",
-          label: "Unseal Misty Path's 3-Tool Forest Gate",
-          done: isSet("seal_open") || isSet("starlight_nexus_cleared") ||
+          label: "Unseal Misty Path & calm Dreamweaver Stag",
+          done: isSet("starlight_nexus_cleared") || isCalmed("dream-stag") ||
             revealed || isSet("festival_toast_done"),
         },
         {

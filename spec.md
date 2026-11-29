@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 415 + Phase D + PR #80 Complete: e2-sprite-poses Post-PR #80 Full-Party Restoration, 100% Static+Dynamic W3C ARIA 1.2 role="progressbar" Gate across All 11 UI Progressbars, 100% Global <=445-Line src/ Architecture Gate across All Non-types.ts Modules, Backpack Charm Pins L/S/C Smart Loadout Hotkeys & Valley Sky Almanac 11-of-11 True 2D Grid Nav + workbench-chrome/qa-cheats-tab Splits, Living-World Affection & Interaction Watercolor VFX & Valley Chronicle 4-Act Story Grand Campaign Progress Ribbon, 100% Post-PR #80 E2E Restoration & Baseline Sync, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 416 + Phase D + PR #80/#81 Complete: Bespoke 18-Boss Phase-2 Battle Stage Watercolor Aura Choreography & Painted Determined Boss Medallion, Fullscreen Pannable/Zoomable Interactive Valley Map, 100% ARIA 1.2 Progressbar Gate & 100% Global <=445-Line src/ Gate, Backpack Charm Pins L/S/C Hotkeys & Sky Almanac 11-of-11 2D Grid Nav, Living-World Affection VFX & Valley Chronicle Campaign Ribbon, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6905,6 +6905,25 @@ trunks keep its two exits.
       `offsetY -72..-24`), fading smoothly over ticks `16..23`, emitting zero
       particles on all non-miss frames, and enforcing `rotation: 0` with
       tick-invariant placement under `reducedMotion`.
+    - **Bespoke 18-Boss Phase-2 Battle Stage Watercolor Aura Choreography**
+      (`src/render/battle-vfx-boss-phase2.ts`, hooked in
+      `src/render/battle-choreography.ts`, Milestone 414): pure zero-Pixi/zero-DOM
+      `bossPhase2AuraStyle(bossId)` classifies all 18 bosses in
+      `BOSS_PHASE2_PROFILES` across 6 signature aura styles (`"starlight"` for
+      `dream-stag`/`quartz-guardian`/`moon-owl`, `"tidal"` for
+      `lifeguard`/`harbor-master`/`glass-sculptor`/`gull`, `"blizzard"` for
+      `lodge-keeper`/`ski-captain`, `"fiesta"` for
+      `arcade-keeper`/`taco-chef`/`gym-pup`/`coach`, `"studio"` for
+      `art-teacher`/`principal`/`custodian`/`mill-keeper`, and `"mystery"` for
+      `hooded-kid`, defaulting to `"starlight"`). `emitBossPhase2AuraVfx` no-ops
+      outside active Boss Phase 2 (emitting `0` particles in Phase 1, non-boss
+      encounters, and `"soothed"`/`"reward"`/`"rest"`/`"run"` phases) and emits
+      `6–7` watercolor particles around `anchor: "critter"` tinted from
+      `view.bossPhase2` (`waveATint`, `waveBTint`, `spotlightTint`) — crown
+      `softGlow`, stage-floor `energyRing` halo or twin `mistWisp` ribbons, and
+      outer-perimeter `sparkle` shards keeping the boss's face unobstructed —
+      with strict `rotation: 0` and tick-invariant coordinates under
+      `reducedMotion`.
 - The kid's reveal plays `milo_calm`, clears `forest_fizzy` through `on_calm`,
   and leaves Milo calm under the tree. The sticker catalogue has 24 slots,
   including Milo, Cozy Bat, Gem Mole, Starry Owl, and Chef Mateo. The front-view NPC art is no longer
@@ -7089,19 +7108,30 @@ trunks keep its two exits.
     stickers, and species calms.
   - **Telegraphed Enemy Intent & 50% Calm Boss Phase-2 AI
     (`src/core/boss-ai.ts`, `src/ui/battle-foes.ts`,
-    `src/render/battle-stage-render.ts`, `src/ui/battle-popups.ts`):**
+    `src/ui/battle-phase2-banner.{ts,css}`,
+    `src/render/battle-stage-render.ts`, `src/render/battle-vfx-boss-phase2.ts`,
+    `src/ui/battle-popups.ts`):**
     `resolveEnemyIntent` projects die-cut intent stickers (`Puffing Up`,
     `Calling Cheer`, `Swirling Scribbles`, `Sharing Fizz`) with Art Wave B3
     emblems (`intent-puffing`, `intent-cheer`, `intent-scribbles`,
     `intent-fizz`) onto every multi-foe plate and onto single-foe mini-boss
-    plates during Phase 2. Every mini-boss (`gull`, `arcade-keeper`,
-    `gym-pup` / `coach`, `art-teacher`, `lodge-keeper`, `lifeguard`,
-    `principal`, `taco-chef`, `hooded-kid`, and `moon-owl`) shifts into
-    **Phase 2** deterministically at `>= 50%` Calm (outside Talk/end phases),
-    applying per-boss custom watercolor stage mood lighting tints, rendering the
-    die-cut `.battle-phase2-banner` crest and signature line, firing a
-    `PHASE 2! ⚡` (`.battle-popup-peek`) popup on transition (Milestone 200 /
-    Track E19B), and tightening burst check rhythm via
+    plates during Phase 2. Every mini-boss across all 18 entries in
+    `BOSS_PHASE2_PROFILES` (`gull`, `arcade-keeper`, `gym-pup` / `coach`,
+    `art-teacher`, `lodge-keeper`, `lifeguard`, `principal`, `taco-chef`,
+    `hooded-kid`, `moon-owl`, `dream-stag`, `custodian`, `mill-keeper`,
+    `quartz-guardian`, `ski-captain`, `harbor-master`, `glass-sculptor`) shifts
+    into **Phase 2** deterministically at `>= 50%` Calm (outside Talk/end
+    phases), applying per-boss custom watercolor stage mood lighting tints,
+    emitting its bespoke 6-style Phase-2 watercolor aura via
+    `emitBossPhase2AuraVfx` (Milestone 414), rendering the die-cut
+    `.battle-phase2-banner` crest and signature line (`createPhase2Banner` in
+    `src/ui/battle-phase2-banner.ts`, re-exported identically `===` from
+    `src/ui/battle-foes.ts`, framing portrait-backed bosses with a cached
+    `34 px` / `26 px` phone circular `"determined"` watercolor medallion via
+    `encoreBossPortraitCast(view.bossId, false)` while keeping non-portrait
+    critters and pre-reveal `"hooded-kid"` portrait-free for strict §1.2
+    secrecy), firing a `PHASE 2! ⚡` (`.battle-popup-peek`) popup on transition
+    (Milestone 200 / Track E19B), and tightening burst check rhythm via
     `upgradeBossPhase2Check` (while keeping PRNG draws and legacy single-foe
     replay timings intact).
   - **Dual-Friend Synergy Combos (`src/core/combos.ts`,

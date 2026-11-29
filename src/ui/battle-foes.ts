@@ -7,6 +7,7 @@ import {
   preloadPortraitMedallions,
 } from "./portrait-medallion";
 import type { EnemyIntentKind } from "../core";
+export { createPhase2Banner, type BossPhase2BannerView } from "./battle-phase2-banner";
 
 export type BattleIntentItem = {
   kind: EnemyIntentKind;
@@ -25,15 +26,6 @@ export type BattleFoePlateItem = {
   targeted: boolean;
   intent: BattleIntentItem | null;
 };
-
-export type BossPhase2BannerView = {
-  bossId: string;
-  bossName: string;
-  phaseTitle: string;
-  signatureLine: string;
-  accentHex: string;
-  rhythmLabel: string;
-} | null;
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -170,34 +162,6 @@ export function createFoeFormationHud(hud: HTMLElement): {
         plate.fill.style.width = `${remaining * 100}%`;
         syncIntentSticker(plate.intent, foe.soothed ? null : foe.intent);
       });
-    },
-  };
-}
-
-/**
- * Die-cut top-center Boss Phase-2 callout ribbon. Hidden unless `bossPhase2 !== null`
- * so single-foe Turn 1 baselines remain 100% pixel-identical.
- */
-export function createPhase2Banner(hud: HTMLElement): {
-  render: (banner: BossPhase2BannerView) => void;
-} {
-  const banner = element("div", "battle-phase2-banner");
-  banner.setAttribute("role", "status");
-  banner.setAttribute("aria-live", "polite");
-  banner.setAttribute("aria-atomic", "true");
-  banner.hidden = true;
-  const crest = element("div", "battle-phase2-crest");
-  const line = element("div", "battle-phase2-line");
-  banner.append(crest, line);
-  hud.append(banner);
-  return {
-    render: (view) => {
-      banner.hidden = view === null;
-      if (view === null) return;
-      setAttribute(banner, "data-boss", view.bossId);
-      banner.style.setProperty("--phase2-accent", view.accentHex);
-      setText(crest, `PHASE 2 · ${view.phaseTitle}`);
-      setText(line, view.signatureLine);
     },
   };
 }

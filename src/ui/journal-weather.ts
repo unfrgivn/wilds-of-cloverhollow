@@ -2,8 +2,9 @@ import "./journal-weather.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
-import { COZY_WEATHER_MODES, weatherEffects, weatherModeLabel } from "../core/weather";
-import type { CozyWeatherMode } from "../core/weather";
+import {
+  COZY_WEATHER_MODES, weatherEffects, weatherModeLabel, type CozyWeatherMode,
+} from "../core/weather";
 import { battleWeatherResonance } from "../core/weather-effects";
 import {
   getCozyWeatherMode, setCozyWeatherMode, subscribeCozyWeather,
@@ -14,7 +15,8 @@ export type JournalWeatherAlmanac = {
   overlay: HTMLDivElement; treasuresBtn: HTMLButtonElement;
   open: (returnTarget?: HTMLElement | null) => void;
   sync: () => void; close: () => void; clear: () => void;
-  isOpen: () => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
+  isOpen: () => boolean; stepTab: (delta: -1 | 1) => boolean;
+  handleKeydown: (event: KeyboardEvent) => boolean;
 };
 const MODE_META: Readonly<Record<CozyWeatherMode, { sub: string; accent: string }>> = {
   clear: { sub: "Sunny & calm", accent: "#f3c95b" },
@@ -79,7 +81,6 @@ const EMBLEM_MARKUP: Readonly<Record<CozyWeatherMode, string>> = {
 };
 
 const cap = (word: string): string => word.slice(0, 1).toUpperCase() + word.slice(1);
-
 /** Live Track E22 Battle Mood Resonance forecast derived from `battleWeatherResonance`. */
 export function weatherBattleForecastNote(mode: CozyWeatherMode): string {
   if (mode === "auto") return "Matching a biome sky's resonant feeling adds bonus Calm in battle!";
@@ -88,25 +89,20 @@ export function weatherBattleForecastNote(mode: CozyWeatherMode): string {
     const sample = battleWeatherResonance("plaza", 0, "sunshower").feelingBonus;
     return `Steady cozy battles (active skies add +${sample} Calm on resonant feelings).`;
   }
-  const bonus = base.feelingBonus > 0
-    ? base.feelingBonus
+  const bonus = base.feelingBonus > 0 ? base.feelingBonus
     : battleWeatherResonance("plaza", 0, mode, base.resonantFeelings[0]).feelingBonus;
   const feelings = base.resonantFeelings.map(cap).join(" or ");
   return `+${bonus} bonus Calm when matching ${feelings} feelings under ${base.label}!`;
 }
-
 /** Pure inner SVG markup for a hand-inked Cloverhollow weather emblem (zero `<text>` nodes). */
 export const weatherEmblemMarkup = (mode: CozyWeatherMode): string => EMBLEM_MARKUP[mode];
-
 /** Builds a hand-inked inline SVG weather emblem (zero `<text>` nodes). */
 export function createWeatherEmblem(
   mode: CozyWeatherMode, className = "journal-weather-emblem",
 ): SVGSVGElement {
   const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("class", className);
-  svg.setAttribute("viewBox", "0 0 32 32");
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = EMBLEM_MARKUP[mode];
+  svg.setAttribute("class", className); svg.setAttribute("viewBox", "0 0 32 32");
+  svg.setAttribute("aria-hidden", "true"); svg.innerHTML = EMBLEM_MARKUP[mode];
   return svg;
 }
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
@@ -117,8 +113,7 @@ function makeEffectRow(parent: Element, keyLabel: string): HTMLSpanElement {
   return element("span", "journal-weather-effect-val", row);
 }
 function makeButton(className: string, ariaLabel?: string, text = ""): HTMLButtonElement {
-  const btn = element("button", className);
-  btn.type = "button";
+  const btn = element("button", className); btn.type = "button";
   if (ariaLabel !== undefined) btn.setAttribute("aria-label", ariaLabel);
   if (text !== "") btn.textContent = text;
   return btn;
@@ -128,17 +123,13 @@ export function createJournalWeatherAlmanac(options?: {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
   onClose?: () => void; onSelectMode?: (mode: CozyWeatherMode) => void;
 }): JournalWeatherAlmanac {
-  const overlay = element("div", "journal-weather-overlay");
-  overlay.hidden = true;
-  const card = element("article", "journal-weather-card", overlay);
-  card.tabIndex = -1;
-  setAttribute(card, "role", "dialog");
-  setAttribute(card, "aria-modal", "true");
+  const overlay = element("div", "journal-weather-overlay"); overlay.hidden = true;
+  const card = element("article", "journal-weather-card", overlay); card.tabIndex = -1;
+  setAttribute(card, "role", "dialog"); setAttribute(card, "aria-modal", "true");
   setAttribute(card, "aria-label", "Valley Sky Almanac");
   const head = element("div", "journal-weather-head", card);
   const titleWrap = element("div", "journal-weather-title-wrap", head);
-  const title = element("h3", "journal-weather-title");
-  title.textContent = "VALLEY SKY ALMANAC";
+  const title = element("h3", "journal-weather-title"); title.textContent = "VALLEY SKY ALMANAC";
   const activePill = element("span", "journal-weather-pill");
   const curator = createPortraitMedallion("fern", "happy", {
     size: 34, className: "journal-weather-curator",
@@ -147,21 +138,15 @@ export function createJournalWeatherAlmanac(options?: {
   head.append(makeButton("journal-weather-close", "Close Valley Sky Almanac", "×"));
   const closeBtn = head.lastElementChild;
   const grid = element("div", "journal-weather-grid", card);
-  setAttribute(grid, "role", "group");
-  setAttribute(grid, "aria-label", "Valley sky mode");
+  setAttribute(grid, "role", "group"); setAttribute(grid, "aria-label", "Valley sky mode");
   const modeButtons = COZY_WEATHER_MODES.map((mode): [CozyWeatherMode, HTMLButtonElement] => {
     const btn = makeButton("journal-weather-option");
-    setAttribute(btn, "data-weather-mode", mode);
-    setAttribute(btn, "aria-pressed", "false");
+    setAttribute(btn, "data-weather-mode", mode); setAttribute(btn, "aria-pressed", "false");
     const copy = element("span", "journal-weather-option-copy");
     element("span", "journal-weather-option-label", copy).textContent = weatherModeLabel(mode);
     element("span", "journal-weather-option-sub", copy).textContent = MODE_META[mode].sub;
     btn.append(createWeatherEmblem(mode, "journal-weather-option-svg"), copy);
-    btn.addEventListener("click", () => {
-      if (getCozyWeatherMode() === mode) return;
-      setCozyWeatherMode(mode);
-      options?.onSelectMode?.(mode);
-    });
+    btn.addEventListener("click", () => selectMode(mode));
     grid.append(btn);
     return [mode, btn];
   });
@@ -179,12 +164,22 @@ export function createJournalWeatherAlmanac(options?: {
   const treasuresBtn = makeButton(
     "journal-weather-btn", "Open Valley Sky Almanac", "☀ Sky Almanac",
   );
-  let openState = false;
-  let returnFocusEl: HTMLElement | null = null;
+  let openState = false; let returnFocusEl: HTMLElement | null = null;
+  const selectMode = (mode: CozyWeatherMode): void => {
+    if (getCozyWeatherMode() !== mode) { setCozyWeatherMode(mode); options?.onSelectMode?.(mode); }
+    modeButtons[COZY_WEATHER_MODES.indexOf(mode)]?.[1].focus({ preventScroll: true });
+  };
+  const stepTab = (delta: -1 | 1): boolean => {
+    if (!openState) return false;
+    const len = COZY_WEATHER_MODES.length;
+    const cur = Math.max(0, COZY_WEATHER_MODES.indexOf(getCozyWeatherMode()));
+    const nextMode = COZY_WEATHER_MODES[(cur + delta + len) % len];
+    if (nextMode === undefined) return false;
+    selectMode(nextMode); return true;
+  };
   const sync = (): void => {
     const active = getCozyWeatherMode();
-    setText(activePill, weatherModeLabel(active));
-    setAttribute(card, "data-weather-mode", active);
+    setText(activePill, weatherModeLabel(active)); setAttribute(card, "data-weather-mode", active);
     for (const [m, b] of modeButtons) setAttribute(b, "aria-pressed", String(m === active));
     effectsCard.style.borderLeftColor = MODE_META[active].accent;
     setText(battleVal, weatherBattleForecastNote(active));
@@ -209,50 +204,51 @@ export function createJournalWeatherAlmanac(options?: {
   };
   const close = (): void => {
     if (!openState && overlay.hidden) return;
-    const target = returnFocusEl;
-    clear();
-    options?.onClose?.();
-    options?.onVisibilityChange?.(false);
+    const target = returnFocusEl; clear();
+    options?.onClose?.(); options?.onVisibilityChange?.(false);
     if (isFocusable(target)) target.focus({ preventScroll: true });
   };
   closeBtn?.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
-  subscribeCozyWeather(sync);
-  sync();
+  subscribeCozyWeather(sync); sync();
   const open = (returnTarget?: HTMLElement | null): void => {
-    const wasOpen = openState;
-    options?.onBeforeOpen?.();
-    void preloadPortraitMedallions();
+    const wasOpen = openState; options?.onBeforeOpen?.(); void preloadPortraitMedallions();
     if (!openState) {
       returnFocusEl = returnTarget ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     }
-    openState = true;
-    overlay.hidden = false;
-    sync();
-    card.focus({ preventScroll: true });
+    openState = true; overlay.hidden = false; sync(); card.focus({ preventScroll: true });
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-    if (["Escape", "x", "X", "b", "B"].includes(event.key)) { stop(); close(); return true; }
-    if ((event.key === "Enter" || event.key === " ") &&
+    const { key, code } = event;
+    if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
+    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (noMod && (key === "[" || code === "BracketLeft")) { stop(); stepTab(-1); return true; }
+    if (noMod && (key === "]" || code === "BracketRight")) { stop(); stepTab(1); return true; }
+    if (noMod && !event.shiftKey) {
+      const idx = code.startsWith("Digit") ? Number(code.slice(5)) - 1
+        : /^[1-6]$/.test(key) ? Number(key) - 1 : -1;
+      const target = idx >= 0 ? COZY_WEATHER_MODES[idx] : undefined;
+      if (target !== undefined) { stop(); selectMode(target); return true; }
+    }
+    if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }
-    const fwd = event.key === "ArrowRight" || event.key === "ArrowDown";
-    const back = event.key === "ArrowLeft" || event.key === "ArrowUp";
-    if (fwd || back || event.key === "Home" || event.key === "End") {
+    const fwd = key === "ArrowRight" || key === "ArrowDown";
+    const back = key === "ArrowLeft" || key === "ArrowUp";
+    if (fwd || back || key === "Home" || key === "End") {
       stop();
       const idx = modeButtons.findIndex(([, btn]) => btn === document.activeElement);
       const len = modeButtons.length;
-      const next = event.key === "Home" ? 0 : event.key === "End" ? len - 1
+      const next = key === "Home" ? 0 : key === "End" ? len - 1
         : idx === -1 ? (fwd ? 0 : len - 1) : (idx + (fwd ? 1 : -1) + len) % len;
       modeButtons[next]?.[1].focus({ preventScroll: true });
     }
     return true;
   };
-  return {
-    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, handleKeydown,
-  };
+  const isOpen = (): boolean => openState;
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, stepTab, handleKeydown };
 }

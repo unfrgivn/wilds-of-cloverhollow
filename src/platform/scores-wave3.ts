@@ -121,9 +121,7 @@ const morningHomeScore: Score = {
 
 // 38. Meadow Park: "Clover & Swings" — 112 BPM, 4/4 C major playful playground stroll (16 bars)
 const meadowParkScore: Score = {
-  bpm: 112,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 112, stepsPerBar: 16, bars: 16,
   tracks: [
     {
       voice: "harp",
@@ -218,9 +216,7 @@ const meadowParkScore: Score = {
 
 // 39. Coastal Trail: "Sea-Glass Breeze" — 102 BPM, 4/4 D major breezy boardwalk kalimba (16 bars)
 const coastalTrailScore: Score = {
-  bpm: 102,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 102, stepsPerBar: 16, bars: 16,
   tracks: [
     {
       voice: "harp",
@@ -321,9 +317,7 @@ const coastalTrailScore: Score = {
 
 // 40. Misty Path: "Lantern in the Mist" — 82 BPM, 3/4 A Dorian hushed woodland waltz (16 bars)
 const mistyPathScore: Score = {
-  bpm: 82,
-  stepsPerBar: 12,
-  bars: 16,
+  bpm: 82, stepsPerBar: 12, bars: 16,
   tracks: [
     {
       voice: "harp",

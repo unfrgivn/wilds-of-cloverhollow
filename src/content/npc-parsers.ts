@@ -1,24 +1,7 @@
 import type {
-  Area,
-  CharacterContent,
-  Critter,
-  NpcAmbientRule,
-  NpcBanterPair,
-  NpcChatterTone,
-  NpcCondition,
-  NpcDialogueTurn,
-  NpcEmoteKind,
-  NpcPartyBanter,
-  NpcPersonality,
-  NpcProfile,
-  NpcProfilesContent,
-  NpcStoryStage,
-  NpcStroll,
-  NpcToolEvent,
-  NpcToolEventTone,
-  NpcToolTrigger,
-  PartyContent,
-  Point,
+  Area, CharacterContent, Critter, NpcAmbientRule, NpcBanterPair, NpcChatterTone, NpcCondition,
+  NpcDialogueTurn, NpcEmoteKind, NpcPartyBanter, NpcPersonality, NpcProfile, NpcProfilesContent,
+  NpcStoryStage, NpcStroll, NpcToolEvent, NpcToolEventTone, NpcToolTrigger, PartyContent, Point,
 } from "../core";
 import { field, record, strings } from "./parsers";
 

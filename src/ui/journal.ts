@@ -158,8 +158,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     onBeforeOpen: () => { fieldOverlays.closeAll(); fullscreenMap.close(); },
     onVisibilityChange: (open) =>
       onOverlayChange(open || fieldOverlays.hasOpen() || fullscreenMap.isOpen()),
-    onStep: () => onOverlayStep(),
-    onFilterChange: () => onOverlayStep(),
+    onStep: () => onOverlayStep(), onFilterChange: () => onOverlayStep(),
   });
   const fieldOverlays = createJournalFieldOverlays({
     focusRoot: book,
@@ -167,13 +166,10 @@ export function createJournal(root: HTMLElement): JournalControl {
       if (open) { bestiary.clear(); fullscreenMap.close(); }
       onOverlayChange(open || bestiary.isOpen() || fullscreenMap.isOpen());
     },
-    onStep: () => onOverlayStep(),
-    onWeatherSelect: (mode) => onWeatherSelect(mode),
+    onStep: () => onOverlayStep(), onWeatherSelect: (mode) => onWeatherSelect(mode),
     onSelectTrack: optionsPage.selectTrack, onResetTrack: optionsPage.resetJukebox,
-    onJukeboxFilter: () => onJukeboxFilter(),
-    onBadgesFilter: () => onBadgesFilter(),
-    onToggleBadge: (id) => onToggleBadge(id),
-    onBuyBadge: (id) => onBuyBadge(id),
+    onJukeboxFilter: () => onJukeboxFilter(), onBadgesFilter: () => onBadgesFilter(),
+    onToggleBadge: (id) => onToggleBadge(id), onBuyBadge: (id) => onBuyBadge(id),
   });
   const fullscreenMap = createFullscreenMapOverlay({
     onVisibilityChange: (open) =>
@@ -364,12 +360,9 @@ export function createJournal(root: HTMLElement): JournalControl {
         const skillsRow = element("div", "journal-member-skills");
         skillsRow.hidden = true;
         card.append(
-          element("h3", "journal-member-name"),
-          element("div", "journal-member-level"),
-          element("div", "journal-xp"),
-          element("div", "journal-member-vitals"),
-          element("div", "journal-member-stats"),
-          skillsRow,
+          element("h3", "journal-member-name"), element("div", "journal-member-level"),
+          element("div", "journal-xp"), element("div", "journal-member-vitals"),
+          element("div", "journal-member-stats"), skillsRow,
         );
         members.append(card);
       }

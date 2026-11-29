@@ -160,19 +160,13 @@ function stepTick(
     if (storyHasKnot(world.story, FLUTE_KNOT))
       return { state: openTalk(world, state, input, FLUTE_KNOT), events: [] };
   }
-  if (menuEdge && state.transition === null) {
-    return {
-      state: {
-        ...state,
-        tick: state.tick + 1,
-        journalOpen: true,
-        previousInput: { ...input },
-        motion: { ...state.motion, moving: false },
-        party: restingParty(state.party),
-      },
-      events: [],
-    };
-  }
+  if (menuEdge && state.transition === null) return {
+    state: {
+      ...state, tick: state.tick + 1, journalOpen: true, previousInput: { ...input },
+      motion: { ...state.motion, moving: false }, party: restingParty(state.party),
+    },
+    events: [],
+  };
   if (state.transition !== null) {
     const transition = state.transition;
     const elapsed = transition.elapsed + 1;
@@ -209,14 +203,10 @@ function stepTick(
     }
     return {
       state: {
-        ...state,
-        tick: state.tick + 1,
-        previousInput: { ...input },
+        ...state, tick: state.tick + 1, previousInput: { ...input },
         motion: { ...state.motion, moving: false },
-        transition:
-          transition.phase === "in" && elapsed >= limit
-            ? null
-            : { ...transition, elapsed },
+        transition: transition.phase === "in" && elapsed >= limit
+          ? null : { ...transition, elapsed },
         backLink: state.backLink?.direction === held ? state.backLink : undefined,
       },
       events: [],

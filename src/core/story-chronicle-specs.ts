@@ -1,19 +1,9 @@
 export type TownQuestId =
-  | "star-chart"
-  | "kite-chain"
-  | "lullaby"
-  | "valley-spice"
-  | "brass-locket"
-  | "town-sprout"
-  | "plaza-bulletin"
-  | "catch-of-the-tide";
+  | "star-chart" | "kite-chain" | "lullaby" | "valley-spice"
+  | "brass-locket" | "town-sprout" | "plaza-bulletin" | "catch-of-the-tide";
 
 export type MysteryClueId =
-  | "school-sketch"
-  | "plaza-note"
-  | "bay-wrapper"
-  | "pass-melody"
-  | "loft-sketch";
+  | "school-sketch" | "plaza-note" | "bay-wrapper" | "pass-melody" | "loft-sketch";
 
 export type QuestSpec = {
   id: TownQuestId;

@@ -231,11 +231,7 @@ const clubhouseScore: Score = {
     {
       voice: "woodblock",
       gain: 0.24,
-      notes: pulseBars(16, 16, [
-        [4, 76, 1, 0.42],
-        [12, 76, 1, 0.44],
-        [14, 81, 1, 0.28],
-      ]),
+      notes: pulseBars(16, 16, [[4, 76, 1, 0.42], [12, 76, 1, 0.44], [14, 81, 1, 0.28]]),
     },
   ],
 };

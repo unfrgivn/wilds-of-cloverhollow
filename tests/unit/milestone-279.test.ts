@@ -47,9 +47,9 @@ function assertPortraitFrames(
 }
 
 describe("Milestone 277: Portrait Medallions in Shrine, Workbench & Decor Picker", () => {
-  it("maps all 7 portrait bosses in encore.json and returns null for gull & moon-owl", () => {
+  it("maps all 7 portrait bosses in encore.json and returns null for crest bosses", () => {
     const bosses = world.encore?.bosses ?? [];
-    expect(bosses).toHaveLength(9);
+    expect(bosses).toHaveLength(16);
 
     const expected: Record<string, ExpressionCastId | null> = {
       gull: null,
@@ -60,6 +60,13 @@ describe("Milestone 277: Portrait Medallions in Shrine, Workbench & Decor Picker
       principal: "principal",
       "moon-owl": null,
       "taco-chef": "taco-chef",
+      custodian: null,
+      "mill-keeper": null,
+      "harbor-master": null,
+      "glass-sculptor": null,
+      "quartz-guardian": null,
+      "ski-captain": null,
+      "dream-stag": null,
       "hooded-kid": "milo",
     };
 
@@ -77,7 +84,7 @@ describe("Milestone 277: Portrait Medallions in Shrine, Workbench & Decor Picker
     }
 
     expect(portraitCount).toBe(7);
-    expect(crestCount).toBe(2);
+    expect(crestCount).toBe(9);
     expect(encoreBossPortraitCast("gull", true)).toBeNull();
     expect(encoreBossPortraitCast("moon-owl", true)).toBeNull();
     assertPortraitFrames("fae", ["happy"]);

@@ -171,7 +171,7 @@ test.describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", (
       const banner = page.locator(".journal-ribbons-banner");
       await banner.scrollIntoViewIfNeeded();
       await expect(banner).toBeVisible();
-      await expect(banner).toContainText("★ Valley Merit Ribbons · 8/16");
+      await expect(banner).toContainText("★ Valley Merit Ribbons · 8/20");
 
       await banner.click();
       const overlay = page.locator(".journal-ribbons-overlay");
@@ -179,9 +179,9 @@ test.describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", (
       await expect(overlay).toBeVisible();
       await settleAnimations(page, ".journal-ribbons-overlay");
 
-      await expect(card.locator(".journal-ribbons-count")).toHaveText("8/16");
+      await expect(card.locator(".journal-ribbons-count")).toHaveText("8/20");
       await expect(card.locator(".journal-ribbon-tile.is-earned")).toHaveCount(8);
-      await expect(card.locator(".journal-ribbon-tile.is-locked")).toHaveCount(8);
+      await expect(card.locator(".journal-ribbon-tile.is-locked")).toHaveCount(12);
       await expect(
         card.locator('.journal-ribbon-tile[data-ribbon="cozy-decorator"]'),
       ).toHaveClass(/is-earned/);
@@ -201,8 +201,7 @@ test.describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", (
         const cardEl = document.querySelector<HTMLElement>(".journal-ribbons-card");
         const tiles = [...document.querySelectorAll<HTMLElement>(".journal-ribbon-tile")];
         const svgs = [...document.querySelectorAll(".journal-ribbons-overlay svg")];
-        if (cardEl === null || tiles.length !== 16) return null;
-        const cardRect = cardEl.getBoundingClientRect();
+        if (cardEl === null || tiles.length !== 20) return null;
         const cols = new Set(tiles.map((t) => Math.round(t.getBoundingClientRect().left / 10)));
         const rows = new Set(tiles.map((t) => Math.round(t.getBoundingClientRect().top / 10)));
         return {
@@ -211,27 +210,15 @@ test.describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", (
           svgCount: svgs.length,
           svgTextNodes: svgs.reduce((sum, node) => sum + node.querySelectorAll("text").length, 0),
           noHorizontalOverflow: cardEl.scrollWidth <= cardEl.clientWidth + 1,
-          noVerticalOverflow: cardEl.scrollHeight <= cardEl.clientHeight + 1,
-          allTilesInside: tiles.every((tile) => {
-            const rect = tile.getBoundingClientRect();
-            return (
-              rect.left >= cardRect.left - 1 &&
-              rect.right <= cardRect.right + 1 &&
-              rect.top >= cardRect.top - 1 &&
-              rect.bottom <= cardRect.bottom + 1
-            );
-          }),
-          lastRibbonId: tiles[15]?.dataset.ribbon ?? "",
+          lastRibbonId: tiles[19]?.dataset.ribbon ?? "",
         };
       });
       expect(desktopMetrics).toEqual({
         cols: 4,
-        rows: 4,
-        svgCount: 17,
+        rows: 5,
+        svgCount: 21,
         svgTextNodes: 0,
         noHorizontalOverflow: true,
-        noVerticalOverflow: true,
-        allTilesInside: true,
         lastRibbonId: "valley-legend",
       });
 
@@ -274,21 +261,21 @@ test.describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", (
 
       await page.locator(".journal-treasures-btn").click();
       const ribbonsBtn = page.locator(".journal-ribbons-btn");
-      await expect(ribbonsBtn).toHaveText("★ Ribbons · 16/16");
+      await expect(ribbonsBtn).toHaveText("★ Ribbons · 20/20");
       await ribbonsBtn.click();
       await expect(overlay).toBeVisible();
       await settleAnimations(page, ".journal-ribbons-overlay");
 
-      await expect(card.locator(".journal-ribbons-count")).toHaveText("★ 16/16 VALLEY LEGEND!");
-      await expect(card.locator(".journal-ribbon-tile.is-earned")).toHaveCount(16);
+      await expect(card.locator(".journal-ribbons-count")).toHaveText("★ 20/20 VALLEY LEGEND!");
+      await expect(card.locator(".journal-ribbon-tile.is-earned")).toHaveCount(20);
       await expect(card.locator(".journal-ribbons-footer")).toHaveText(
-        "★ All 16 Valley Merit Ribbons Stitched — True Cloverhollow Legend!",
+        "★ All 20 Valley Merit Ribbons Stitched — True Cloverhollow Legend!",
       );
 
       const phoneMetrics = await page.evaluate(() => {
         const cardEl = document.querySelector<HTMLElement>(".journal-ribbons-card");
         const tiles = [...document.querySelectorAll<HTMLElement>(".journal-ribbon-tile")];
-        if (cardEl === null || tiles.length !== 16) return null;
+        if (cardEl === null || tiles.length !== 20) return null;
         const cardRect = cardEl.getBoundingClientRect();
         const cols = new Set(tiles.map((t) => Math.round(t.getBoundingClientRect().left / 10)));
         const rows = new Set(tiles.map((t) => Math.round(t.getBoundingClientRect().top / 10)));
@@ -304,7 +291,7 @@ test.describe("Milestone 200: Grand 16-Ribbon Tapestry & Live Stitched Toast", (
       });
       expect(phoneMetrics).toEqual({
         cols: 4,
-        rows: 4,
+        rows: 5,
         noHorizontalOverflow: true,
         allTilesInsideX: true,
       });

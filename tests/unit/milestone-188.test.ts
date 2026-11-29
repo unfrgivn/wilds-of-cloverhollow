@@ -233,11 +233,11 @@ describe("Milestone 188: Track E16 Overworld Micro-Delights & Modular Relief", (
     },
   );
 
-  it("gives all 17 calm Sanctuary critters distinct hop poses and respects reducedMotion", () => {
+  it("gives all 22 calm Sanctuary critters distinct hop poses and respects reducedMotion", () => {
     const sanctuary = world.areas.sanctuary;
     if (sanctuary === undefined) throw new Error("Missing sanctuary area");
     const sanctuaryCritterNpcs = sanctuary.npcs.filter((npc) => npc.id.startsWith("sanctuary-"));
-    expect(sanctuaryCritterNpcs).toHaveLength(17);
+    expect(sanctuaryCritterNpcs).toHaveLength(22);
 
     const styleSet = new Set<string>();
     for (const npc of sanctuaryCritterNpcs) {

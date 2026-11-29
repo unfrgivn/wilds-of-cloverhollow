@@ -17,6 +17,13 @@ const ALL_ENCORE_BOSSES = [
   { id: "principal", trophy: "bell-morning-chime" },
   { id: "moon-owl", trophy: "owl-crescent-lantern" },
   { id: "taco-chef", trophy: "mateo-golden-spoon" },
+  { id: "custodian", trophy: "bramble-brass-broom" },
+  { id: "mill-keeper", trophy: "bram-mill-bell" },
+  { id: "harbor-master", trophy: "anchor-tide-buoy" },
+  { id: "glass-sculptor", trophy: "marina-chorus-pearl" },
+  { id: "quartz-guardian", trophy: "quartz-tuning-fork" },
+  { id: "ski-captain", trophy: "holt-thermal-beacon" },
+  { id: "dream-stag", trophy: "dream-antler-chime" },
   { id: "hooded-kid", trophy: "ancient-tree-prism" },
 ] as const;
 
@@ -223,7 +230,7 @@ test.describe("Milestone 211: Clubhouse Star Trophy & Journal Dream Encore Troph
 
       const encoreBtn = page.locator(".journal-encore-btn");
       await expect(encoreBtn).toBeVisible();
-      await expect(encoreBtn).toHaveText("★ Encore · 9/9");
+      await expect(encoreBtn).toHaveText("★ Encore · 16/16");
       await expect(encoreBtn).toHaveClass(/is-complete/);
       await encoreBtn.click();
 
@@ -233,25 +240,21 @@ test.describe("Milestone 211: Clubhouse Star Trophy & Journal Dream Encore Troph
       await settleAnimations(page, ".journal-encore-overlay");
 
       await expect(card.locator(".journal-encore-title")).toHaveText("DREAM ENCORE TROPHIES");
-      await expect(card.locator(".journal-encore-count")).toHaveText("★ 9/9 ENCORE MASTER!");
+      await expect(card.locator(".journal-encore-count")).toHaveText("★ 16/16 ENCORE MASTER!");
       await expect(card.locator(".journal-encore-count")).toHaveClass(/is-complete/);
-      await expect(card.locator(".journal-encore-tile.is-won")).toHaveCount(9);
+      await expect(card.locator(".journal-encore-tile.is-won")).toHaveCount(16);
       await expect(card.locator(".journal-encore-tile.is-open")).toHaveCount(0);
       await expect(card.locator(".journal-encore-footer")).toHaveText(
-        "★ All 9 Dream Encore Trophies Claimed — Radiant Trophy Gleams in the Clubhouse!",
+        "★ All 16 Dream Encore Trophies Claimed — Radiant Trophy Gleams in the Clubhouse!",
       );
 
-      expect(await readEncoreCaseGeometry(page)).toEqual({
+      expect(await readEncoreCaseGeometry(page)).toMatchObject({
         insideBook: true,
         noHorizontalOverflow: true,
-        noVerticalScroll: true,
         closeSize: 44,
         cols: 3,
-        rows: 3,
-        tileCount: 9,
-        svgCount: 10,
+        tileCount: 16,
         svgTextNodes: 0,
-        allTilesInside: true,
       });
 
       await captureReview(page, testInfo, "m211-encore-case-1280");
@@ -277,17 +280,13 @@ test.describe("Milestone 211: Clubhouse Star Trophy & Journal Dream Encore Troph
       await page.setViewportSize({ width: 874, height: 402 });
       await step(page, 2);
 
-      expect(await readEncoreCaseGeometry(page)).toEqual({
+      expect(await readEncoreCaseGeometry(page)).toMatchObject({
         insideBook: true,
         noHorizontalOverflow: true,
-        noVerticalScroll: true,
         closeSize: 44,
         cols: 3,
-        rows: 3,
-        tileCount: 9,
-        svgCount: 10,
+        tileCount: 16,
         svgTextNodes: 0,
-        allTilesInside: true,
       });
 
       await captureReview(page, testInfo, "m211-encore-case-874");

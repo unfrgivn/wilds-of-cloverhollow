@@ -51,6 +51,21 @@
 {calmed("moon-owl"):
     ~ total = total + 1
 }
+{calmed("otter"):
+    ~ total = total + 1
+}
+{calmed("pelican"):
+    ~ total = total + 1
+}
+{calmed("echo-fox"):
+    ~ total = total + 1
+}
+{calmed("quartz-badger"):
+    ~ total = total + 1
+}
+{calmed("star-moth"):
+    ~ total = total + 1
+}
 ~ return total
 
 === ranger_fern ===
@@ -65,7 +80,7 @@
     ~ sanctuary_reward_14 = true
     ~ sanctuary_reward_8 = true
     ~ sanctuary_reward_3 = true
-    Look around this meadow, Fae! {count} of 17 valley animals are relaxing right here in the sunshine! # speaker: Ranger Fern
+    Look around this meadow, Fae! {count} of 22 valley animals are relaxing right here in the sunshine! # speaker: Ranger Fern
     I wove this Sanctuary Clover Wreath for your clubhouse keepsake chest, plus forty coins and two picnic snacks from the ranger pantry! # speaker: Ranger Fern # gift: coins 40 # sound: chime-red
     Every single creature in Cloverhollow knows you're a true friend! # speaker: Ranger Fern # gift: snack 2
     Whoa, it smells like alpine wildflowers! Thank you, Ranger Fern! # speaker: Fae
@@ -74,26 +89,26 @@
 - count >= 8 and not sanctuary_reward_8:
     ~ sanctuary_reward_8 = true
     ~ sanctuary_reward_3 = true
-    Oh, my heart! {count} of 17 valley animals are already visiting our sanctuary meadow! # speaker: Ranger Fern
+    Oh, my heart! {count} of 22 valley animals are already visiting our sanctuary meadow! # speaker: Ranger Fern
     Take twenty-five coins and two trail snacks from the ranger pouch, Fae. You've brought so much peace back to these hills! # speaker: Ranger Fern # gift: coins 25 # sound: chime-blue
     Keep soothing shy critters across the valley, and I'll have a handmade keepsake ready when fourteen friends visit! # speaker: Ranger Fern # gift: snack 2
     {milo_revealed: -> festival_menu}
     -> DONE
 - count >= 3 and not sanctuary_reward_3:
     ~ sanctuary_reward_3 = true
-    Look who's dropped by! {count} of 17 valley animals are already napping and playing in the meadow! # speaker: Ranger Fern
+    Look who's dropped by! {count} of 22 valley animals are already napping and playing in the meadow! # speaker: Ranger Fern
     Here's fifteen coins and a berry snack for being so kind to our furry and feathered neighbors! # speaker: Ranger Fern # gift: coins 15 # sound: chime-yellow
     Come say hi again once eight valley friends have found their way here! # speaker: Ranger Fern # gift: snack 1
     {milo_revealed: -> festival_menu}
     -> DONE
-- count == 17:
-    All 17 of 17 valley animals are visiting the Wildlife Sanctuary together! Listen to them chirp, purr, and splash! # speaker: Ranger Fern
+- count == 22:
+    All 22 of 22 valley animals are visiting the Wildlife Sanctuary together! Listen to them chirp, purr, and splash! # speaker: Ranger Fern
     Feel free to pet any of your friends or spread out on the checkered picnic blanket whenever you like, Fae! # speaker: Ranger Fern
 - count == 0:
-    Right now 0 of 17 valley animals have wandered up here yet. # speaker: Ranger Fern
+    Right now 0 of 22 valley animals have wandered up here yet. # speaker: Ranger Fern
     Once you calm critters around Cloverhollow, Bubblegum Bay, Pinecone Pass, and the woods, they'll start visiting this meadow! # speaker: Ranger Fern
 - else:
-    Right now {count} of 17 valley animals are visiting the sanctuary meadow! # speaker: Ranger Fern
+    Right now {count} of 22 valley animals are visiting the sanctuary meadow! # speaker: Ranger Fern
     Walk right up and pet anyone you've calmed, or check the wooden bulletin board to see which valley regions still have shy critters! # speaker: Ranger Fern
 }
 {
@@ -106,6 +121,7 @@
 -> DONE
 = festival_menu
 Sunny Cloverhollow is shining brighter than ever! Everyone gathered here to celebrate you, Fae! # speaker: Ranger Fern
+{mill_wheel_restored or grotto_cleared or cavern_deep_cleared or springs_vents_cooled or starlight_nexus_cleared: From the restored Old Mill and Sunken Sea-Glass Grotto to the Deep Crystal Cavern, Pinecone Hot Springs, and Enchanted Canopy, every corner of the valley is singing again! # speaker: Ranger Fern}
 + {not festival_toast_done} [Raise a Sunny Cloverhollow Festival Toast!]
     -> festival_toast
 + {festival_toast_done} [Replay the Sunny Cloverhollow Festival Toast!]
@@ -141,22 +157,22 @@ To Sunny Cloverhollow—and every single friend and critter who makes it home! #
 
 === sanctuary_board ===
 ~ temp count = sanctuary_count()
-"CLOVERHOLLOW WILDLIFE SANCTUARY — Today's Visitors: {count} of 17 valley animals!" # speaker: Sanctuary Board
-{count == 17:
-    Every single meadow, shoreline, cavern, and woodland friend has signed the visitor log with a muddy pawprint or feather! # speaker: Fae
+"CLOVERHOLLOW WILDLIFE SANCTUARY — Today's Visitors: {count} of 22 valley animals!" # speaker: Sanctuary Board
+{count == 22:
+    Every single meadow, shoreline, cavern, woodland, and canopy friend has signed the visitor log with a muddy pawprint, wing, or feather! # speaker: Fae
     -> DONE
 }
 {not (calmed("fountain-frog") or calmed("frog")) or not calmed("pup") or not calmed("cat") or not calmed("raccoon"):
     Cloverhollow Town & Meadow Park still have shy critters around the fountain, alleys, and pond. # speaker: Sanctuary Board
 }
-{not calmed("bluebird") or not calmed("crab") or not calmed("gull"):
-    Bubblegum Bay & Cliffside Trail still have coastal birds and shoreline friends waiting for a calm hello. # speaker: Sanctuary Board
+{not calmed("bluebird") or not calmed("crab") or not calmed("gull") or not calmed("otter") or not calmed("pelican"):
+    Bubblegum Bay, Whispering Kelp Cove & Cliffside Trail still have coastal birds, otters, and shoreline friends waiting for a calm hello. # speaker: Sanctuary Board
 }
-{not calmed("hamster") or not calmed("penguin") or not calmed("bat") or not calmed("crystal-mole"):
-    Pinecone Pass & Crystal Cavern still have mountain and crystal-cave neighbors tucked away in the snow and sparkle. # speaker: Sanctuary Board
+{not calmed("hamster") or not calmed("penguin") or not calmed("bat") or not calmed("crystal-mole") or not calmed("echo-fox") or not calmed("quartz-badger"):
+    Pinecone Pass & Deep Crystal Cavern still have mountain and crystal-cave neighbors tucked away in the snow and sparkle. # speaker: Sanctuary Board
 }
-{not calmed("bunny") or not calmed("squirrel") or not calmed("owl") or not calmed("lamb") or not calmed("hedgehog") or not calmed("moon-owl"):
-    Whispering Woods & Clover Hills still have woodland and hillside critters hiding among the pines and clover. # speaker: Sanctuary Board
+{not calmed("bunny") or not calmed("squirrel") or not calmed("owl") or not calmed("lamb") or not calmed("hedgehog") or not calmed("moon-owl") or not calmed("star-moth"):
+    Whispering Woods, Clover Hills & the Enchanted Canopy still have woodland, hillside, and starlight critters fluttering among the pines and clover. # speaker: Sanctuary Board
 }
 -> DONE
 
@@ -178,6 +194,7 @@ Fae and Maddie hop onto the red-and-cream checkered picnic blanket in the warm a
     There's a warm honey biscuit tucked inside Ranger Fern's wicker picnic basket with a note: "For kind explorers!" # speaker: Fae # gift: snack 1 # sound: chime-green
 }
 {milo_revealed: Milo hops onto the checkered blanket with his sketchbook, drawing Maddie napping in the sun! # speaker: Milo}
+{milo_revealed and (mill_wheel_restored or grotto_cleared or cavern_deep_cleared or springs_vents_cooled or starlight_nexus_cleared): Across the sunlit valley, the restored Old Mill wheel turns, Sea-Glass Grotto chimes hum, the Deep Crystal Cavern and Pinecone Hot Springs sparkle, and the Enchanted Canopy glows warm and calm. # speaker: Fae}
 -> DONE
 
 === sanctuary_barn ===
@@ -252,6 +269,26 @@ Gem Mole polishes a tiny sparkling meadow pebble with its paws and holds it up f
 Click-clack! Sandy Crab does a cheerful sideways shuffle along the warm sunlit footpath and waves both claws! # speaker: Sandy Crab # sound: chime-yellow
 -> DONE
 
+=== pet_otter ===
+Splish-splash! Bubble Otter rolls onto its belly in the clover and juggles a shiny river pebble right into Fae's palm! # speaker: Bubble Otter # sound: chime-green
+-> DONE
+
+=== pet_pelican ===
+Clack-whoosh! Tide Pelican fluffs its sea-breeze wings proudly and tilts its sunny bill for a gentle scratch! # speaker: Tide Pelican # sound: chime-yellow
+-> DONE
+
+=== pet_echo_fox ===
+Yip-yip! Echo Fox twirls in a soft lavender shimmer and nudges Fae's boot with its fluffy tail! # speaker: Echo Fox # sound: chime-green
+-> DONE
+
+=== pet_quartz_badger ===
+Snuffle-clink! Quartz Badger holds up a tiny sparkling meadow stone and blinks proudly at Fae! # speaker: Quartz Badger # sound: chime-yellow
+-> DONE
+
+=== pet_star_moth ===
+Flitter-shimmer! Starlight Moth circles Fae's sleeve in a warm golden glow and lands softly on her fingertips! # speaker: Starlight Moth # sound: chime-yellow
+-> DONE
+
 === function encore_boss_count() ===
 ~ temp total = 0
 {calmed("gull"):
@@ -278,6 +315,27 @@ Click-clack! Sandy Crab does a cheerful sideways shuffle along the warm sunlit f
 {calmed("taco-chef"):
     ~ total = total + 1
 }
+{calmed("custodian"):
+    ~ total = total + 1
+}
+{calmed("mill-keeper"):
+    ~ total = total + 1
+}
+{calmed("harbor-master"):
+    ~ total = total + 1
+}
+{calmed("glass-sculptor"):
+    ~ total = total + 1
+}
+{calmed("quartz-guardian"):
+    ~ total = total + 1
+}
+{calmed("ski-captain"):
+    ~ total = total + 1
+}
+{calmed("dream-stag"):
+    ~ total = total + 1
+}
 {calmed("hooded-kid"):
     ~ total = total + 1
 }
@@ -293,7 +351,7 @@ Click-clack! Sandy Crab does a cheerful sideways shuffle along the warm sunlit f
 {milo_revealed:
     The Dream Memory Shrine shimmers with golden starlight! Every valley calm-down memory is ready to replay. # speaker: Dream Memory Shrine # sound: chime-yellow
 - else:
-    The Dream Memory Shrine glows warmly among the clover! {bosses} of 9 calm-down memories are ready to replay. # speaker: Dream Memory Shrine # sound: chime-yellow
+    The Dream Memory Shrine glows warmly among the clover! {bosses} of 16 calm-down memories are ready to replay. # speaker: Dream Memory Shrine # sound: chime-yellow
 }
 + [Open Dream Memory Shrine]
     Pick a memory and optional Star Challenges for a cozy rematch! # speaker: Dream Memory Shrine # shrine: encore

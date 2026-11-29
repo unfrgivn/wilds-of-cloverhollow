@@ -271,7 +271,7 @@ test.describe(
           const titleScreen = page.locator(".title-screen");
           await expect(titleScreen).toBeVisible();
           const detail = page.locator(".title-option-detail").first();
-          await expect(detail).toHaveText("Clubhouse · ★ 16/16 Valley Legend");
+          await expect(detail).toHaveText("Clubhouse · ★ 20/20 Valley Legend");
 
           const metrics = await page.evaluate(() => {
             const channel = (value: number): number => {

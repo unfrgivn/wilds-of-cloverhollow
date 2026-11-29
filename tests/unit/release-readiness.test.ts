@@ -29,11 +29,11 @@ function withTempDir(run: (dir: string) => void): void {
 describe("Elevation Track E19: Full-Game Release Readiness Audit", () => {
   const { world } = loadContent();
 
-  it("keeps all 29 critters, mini-bosses, finale, 8 formations, and Levels 1-15 balanced", () => {
+  it("keeps all 41 critters, mini-bosses, finale, 30 formations, and Levels 1-15 balanced", () => {
     const report = auditBattleEnvelopes(world);
     expect(report.errors).toEqual([]);
-    expect(report.encounters.length).toBeGreaterThanOrEqual(29);
-    expect(report.formations.length).toBeGreaterThanOrEqual(8);
+    expect(report.encounters.length).toBeGreaterThanOrEqual(41);
+    expect(report.formations.length).toBeGreaterThanOrEqual(30);
     expect(report.levelScaling).toHaveLength(15);
 
     for (const encounter of report.encounters) {
@@ -153,9 +153,9 @@ describe("Elevation Track E19: Full-Game Release Readiness Audit", () => {
     () => {
       const report = auditStoryAndWorld(world);
       expect(report.errors).toEqual([]);
-      expect(report.playableAreas).toBeGreaterThanOrEqual(36);
-      expect(report.dialogueKnotsChecked).toBeGreaterThanOrEqual(300);
-      expect(report.qaPacksVerified).toBeGreaterThanOrEqual(23);
+      expect(report.playableAreas).toBeGreaterThanOrEqual(54);
+      expect(report.dialogueKnotsChecked).toBeGreaterThanOrEqual(400);
+      expect(report.qaPacksVerified).toBeGreaterThanOrEqual(24);
     },
     120_000,
   );

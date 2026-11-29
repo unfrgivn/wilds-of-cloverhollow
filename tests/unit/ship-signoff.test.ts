@@ -155,22 +155,24 @@ describe("Elevation Track E29: Final Ship Sign-Off & Cross-Track Audit", () => {
     expect(report.ostTracksVerified).toBe(40);
     expect(report.stingersVerified).toBe(5);
     expect(report.footstepSurfacesVerified).toBe(7);
-    expect(report.bossPhase2Verified).toBeGreaterThanOrEqual(10);
+    expect(report.bossPhase2Verified).toBeGreaterThanOrEqual(17);
+    expect(report.encoreBossesVerified).toBe(16);
+    expect(report.spatialPuzzlesVerified).toBeGreaterThanOrEqual(37);
     expect(report.expressionPortraitsVerified).toBe(110);
     expect(report.miloPosesVerified).toBe(6);
     expect(report.playgroundAreasVerified).toBe(3);
     expect(report.eastRoadPuzzlesVerified).toBe(3);
     expect(report.discoveriesVerified).toBe(7);
     expect(report.wayfinderStagesVerified).toBe(4);
-    expect(report.formationsVerified).toBeGreaterThanOrEqual(25);
+    expect(report.formationsVerified).toBeGreaterThanOrEqual(30);
     expect(report.cutscenesVerified).toBeGreaterThanOrEqual(23);
     expect(report.weatherSynergiesVerified).toEqual(["fishing", "garden", "battle"]);
     expect(report.srcFilesChecked).toBeGreaterThan(100);
   });
 
-  it("verifies all 35+ playable areas pass connection, nav, prop-blocker, and §1.2 checks", () => {
+  it("verifies all 54 playable areas pass connection, nav, prop-blocker, and §1.2 checks", () => {
     const playable = Object.values(world.areas).filter((area) => area.id !== "harness");
-    expect(playable.length).toBeGreaterThanOrEqual(35);
+    expect(playable.length).toBeGreaterThanOrEqual(54);
     for (const area of playable) {
       expect(propBlockerErrors(area), `area:${area.id} prop blockers`).toEqual([]);
       expect(propDrawingErrors(area), `area:${area.id} prop drawing`).toEqual([]);

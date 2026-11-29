@@ -392,7 +392,7 @@ export function creditsSummary(
     const encoreTotal =
       world.encore !== undefined && world.encore.bosses.length > 0
         ? world.encore.bosses.length
-        : 9;
+        : 16;
     pills.push(`${encoreTrophies}/${encoreTotal} Encore`);
   }
   if (

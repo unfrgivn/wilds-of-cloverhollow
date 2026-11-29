@@ -130,13 +130,13 @@ describe("Milestone 204: Enriched Ending Credits Journey Summary", () => {
     expect(creditsSummary(world, partialElevation)).toEqual([
       `1/${progress.stickers.total} Stickers`,
       "2/6 Hearts",
-      "2/9 Encore",
+      "2/16 Encore",
     ]);
 
     const complete = fullPostElevationState();
     const summary = creditsSummary(world, complete, {
-      ribbonsEarned: 16,
-      ribbonsTotal: 16,
+      ribbonsEarned: 20,
+      ribbonsTotal: 20,
     });
     expect(summary).toEqual([
       "★ 100% Valley Explorer!",
@@ -146,8 +146,8 @@ describe("Milestone 204: Enriched Ending Credits Journey Summary", () => {
       "13/13 Keepsakes",
       `${world.arcade.prizes.length}/${world.arcade.prizes.length} Prizes`,
       "6/6 Hearts",
-      "9/9 Encore",
-      "★ 16/16 Ribbons!",
+      "16/16 Encore",
+      "★ 20/20 Ribbons!",
     ]);
   });
 
@@ -174,11 +174,11 @@ describe("Milestone 204: Enriched Ending Credits Journey Summary", () => {
     expect(freshView.visible).toBe(true);
     expect(freshView.summary).toEqual([]);
 
-    // Without Taco record, 15/16 ribbons are earned so Hearts + Encore show, not Ribbons.
+    // Without Taco record, 19/20 ribbons are earned so Hearts + Encore show, not Ribbons.
     const withoutTacoView = buildCreditsView(world, complete, emptyAtlasResolver);
     expect(withoutTacoView.summary).toContain("6/6 Hearts");
-    expect(withoutTacoView.summary).toContain("9/9 Encore");
-    expect(withoutTacoView.summary).not.toContain("★ 16/16 Ribbons!");
+    expect(withoutTacoView.summary).toContain("16/16 Encore");
+    expect(withoutTacoView.summary).not.toContain("★ 20/20 Ribbons!");
 
     // With full post-Elevation save + Taco record, all 3 celebration pills appear!
     const fullView = buildCreditsView(world, complete, emptyAtlasResolver, fullRecords);
@@ -191,8 +191,8 @@ describe("Milestone 204: Enriched Ending Credits Journey Summary", () => {
       "13/13 Keepsakes",
       `${world.arcade.prizes.length}/${world.arcade.prizes.length} Prizes`,
       "6/6 Hearts",
-      "9/9 Encore",
-      "★ 16/16 Ribbons!",
+      "16/16 Encore",
+      "★ 20/20 Ribbons!",
     ]);
   });
 });

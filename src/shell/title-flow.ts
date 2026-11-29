@@ -107,13 +107,16 @@ export function titleFlow(
 
 // The line under Continue: where Fae is, sticker count, and up to two highlights,
 // the 100% Valley Explorer crown once every valley collectible is complete,
-// or the 16/16 Valley Legend crown once all 16 Valley Merit Ribbons are stitched.
+// or the Valley Legend crown once all Valley Merit Ribbons are stitched.
 export function continueDetail(world: World, state: State, records?: MinigameRecords): string {
   const area = world.areas[state.area]?.name ?? state.area;
   const progress = journalProgress(world, state);
   if (valleyCompletion(progress).complete) {
-    if (records !== undefined && evaluateMeritRibbons(world, state, records).complete) {
-      return `${area} · ★ 16/16 Valley Legend`;
+    if (records !== undefined) {
+      const ribbons = evaluateMeritRibbons(world, state, records);
+      if (ribbons.complete) {
+        return `${area} · ★ ${ribbons.total}/${ribbons.total} Valley Legend`;
+      }
     }
     return `${area} · ★ 100% Valley Explorer`;
   }

@@ -77,6 +77,13 @@ export const BOSS_SET_PIECES = [
   "taco-chef",
   "moon-owl",
   "gull",
+  "custodian",
+  "mill-keeper",
+  "harbor-master",
+  "glass-sculptor",
+  "quartz-guardian",
+  "ski-captain",
+  "dream-stag",
   "hooded-kid",
 ] as const;
 

@@ -3,6 +3,8 @@ import {
   ATLAS_FILTER_SPECS, STORY_OBJECTIVE_PREFIX, SVG_NAMESPACE, atlasFilterIcon,
   buildFilterObjectives, classifyObjective, type InspectorObjective, type JournalMapView,
 } from "./journal-map-helpers";
+import { formatLandmarkPosition } from "./map-fullscreen-polish";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 import type { MapLandmark, MapLandmarkKind } from "../core/map-landmarks";
 
@@ -14,6 +16,7 @@ export type FullscreenSelection =
 export type FullscreenHudHandlers = {
   onSelectFilter: (filter: AtlasFilter) => void;
   onToggleLandmarks: () => void;
+  onStepLandmark: (delta: -1 | 1) => void;
   onClose: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -108,9 +111,12 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   storyPill.setAttribute("role", "region");
   storyPill.setAttribute("aria-label", "Story objective");
   storyPill.hidden = true;
+  const storyMaddie = createPortraitMedallion("maddie", "happy", {
+    size: 26, className: "map-fs-story-maddie",
+  });
   const storyChapter = element("span", "map-fs-story-chapter");
   const storyGoal = element("span", "map-fs-story-goal");
-  storyPill.append(storyChapter, storyGoal);
+  storyPill.append(storyMaddie, storyChapter, storyGoal);
 
   const toolbar = element("div", "map-fs-toolbar");
   const filterGroup = element("div", "map-fs-filters");
@@ -142,17 +148,22 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
     filterButtons.set(spec.id, { btn, count, title: spec.title });
   });
 
+  const toolbarDivider = element("span", "map-fs-divider");
+  setAttribute(toolbarDivider, "aria-hidden", "true");
+
   const landmarksBtn = element("button", "map-fs-pill-btn map-fs-landmarks-btn");
   landmarksBtn.type = "button";
   setAttribute(landmarksBtn, "aria-pressed", "false");
   const landmarksLbl = element("span", "map-fs-pill-label");
   landmarksLbl.textContent = "Landmarks";
+  const landmarksCount = element("span", "map-fs-pill-count map-fs-landmarks-count");
+  landmarksCount.textContent = "0";
   const landmarksKey = element("span", "map-fs-kbd");
   landmarksKey.textContent = "L";
-  landmarksBtn.append(pinToggleIcon(), landmarksLbl, landmarksKey);
+  landmarksBtn.append(pinToggleIcon(), landmarksLbl, landmarksCount, landmarksKey);
   landmarksBtn.addEventListener("click", handlers.onToggleLandmarks);
 
-  toolbar.append(filterGroup, landmarksBtn);
+  toolbar.append(filterGroup, toolbarDivider, landmarksBtn);
   topLeft.append(storyPill, toolbar);
 
   const topRight = element("div", "map-fs-hud map-fs-top-right");
@@ -174,12 +185,30 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   const eyebrowNode = element("span", "map-fs-eyebrow");
   const titleNode = element("span", "map-fs-inspector-title");
   const statNode = element("span", "map-fs-inspector-stat");
+  const tourGroup = element("div", "map-fs-tour");
+  tourGroup.setAttribute("role", "group");
+  tourGroup.setAttribute("aria-label", "Tour revealed landmarks");
+  const tourPrevBtn = element("button", "map-fs-tour-btn map-fs-tour-prev");
+  tourPrevBtn.type = "button";
+  tourPrevBtn.textContent = "‹";
+  setAttribute(tourPrevBtn, "aria-label", "Previous revealed landmark (Shift+P)");
+  tourPrevBtn.addEventListener("click", () => handlers.onStepLandmark(-1));
+  const tourPosNode = element("span", "map-fs-tour-pos");
+  setAttribute(tourPosNode, "aria-live", "polite");
+  setAttribute(tourPosNode, "aria-atomic", "true");
+  tourPosNode.textContent = "0/0";
+  const tourNextBtn = element("button", "map-fs-tour-btn map-fs-tour-next");
+  tourNextBtn.type = "button";
+  tourNextBtn.textContent = "›";
+  setAttribute(tourNextBtn, "aria-label", "Next revealed landmark (P)");
+  tourNextBtn.addEventListener("click", () => handlers.onStepLandmark(1));
+  tourGroup.append(tourPrevBtn, tourPosNode, tourNextBtn);
   const inspectorToggleBtn = element("button", "map-fs-inspector-toggle");
   inspectorToggleBtn.type = "button";
   inspectorToggleBtn.textContent = "▾";
   setAttribute(inspectorToggleBtn, "aria-expanded", "true");
   setAttribute(inspectorToggleBtn, "aria-label", "Collapse map inspector");
-  inspectorHead.append(eyebrowNode, statNode, inspectorToggleBtn, titleNode);
+  inspectorHead.append(eyebrowNode, statNode, tourGroup, inspectorToggleBtn, titleNode);
 
   const inspectorBody = element("div", "map-fs-inspector-body");
   inspectorBody.setAttribute("aria-live", "polite");
@@ -229,8 +258,11 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
 
   const centerMeBtn = element("button", "map-fs-ctrl-btn map-fs-center-me");
   centerMeBtn.type = "button";
-  centerMeBtn.textContent = "★ Me";
   setAttribute(centerMeBtn, "aria-label", "Center map on Fae");
+  const meFae = createPortraitMedallion("fae", "happy", { size: 20, className: "map-fs-me-fae" });
+  const meLbl = element("span", "map-fs-pill-label");
+  meLbl.textContent = "Me";
+  centerMeBtn.append(meFae, meLbl);
   centerMeBtn.addEventListener("click", handlers.onCenterMe);
 
   const centerGoalBtn = element("button", "map-fs-ctrl-btn map-fs-center-goal");
@@ -244,12 +276,17 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   controls.append(zoomOutBtn, zoomPctBtn, zoomInBtn, centerMeBtn, centerGoalBtn);
 
   let listSig = "";
+  let portraitsPreloaded = false;
 
   return {
     topLeft, topRight, inspectorWrap, controls, closeBtn, landmarksBtn,
     zoomPctBtn, zoomInBtn, zoomOutBtn, centerMeBtn, centerGoalBtn, inspectorToggleBtn,
     setCollapsed,
     syncTop: ({ view, pins, activeFilter, landmarksVisible, revealedLandmarks }) => {
+      if (!portraitsPreloaded) {
+        portraitsPreloaded = true;
+        void preloadPortraitMedallions();
+      }
       if (view.storySoFar !== undefined) {
         storyPill.hidden = false;
         setText(storyChapter, view.storySoFar.chapter);
@@ -269,6 +306,7 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
           setAttribute(entry.btn, "aria-label", entry.title);
         }
       }
+      setText(landmarksCount, String(revealedLandmarks));
       landmarksBtn.classList.toggle("is-active", landmarksVisible);
       setAttribute(landmarksBtn, "aria-pressed", String(landmarksVisible));
       setAttribute(
@@ -295,6 +333,10 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
       const pickedLandmark = selection?.kind === "landmark"
         ? landmarks.find((lm) => lm.id === selection.id && lm.revealed)
         : undefined;
+      const hasRevealed = landmarks.some((lm) => lm.revealed);
+      tourPrevBtn.disabled = !hasRevealed;
+      tourNextBtn.disabled = !hasRevealed;
+      setText(tourPosNode, formatLandmarkPosition(landmarks, pickedLandmark?.id ?? null));
       const pickedLand = selection?.kind === "land" ? pins.get(selection.id) : undefined;
       const activeLand = pickedLand?.revealed === true ? pickedLand : undefined;
       const currentPin = view.currentLand === null ? undefined : pins.get(view.currentLand);

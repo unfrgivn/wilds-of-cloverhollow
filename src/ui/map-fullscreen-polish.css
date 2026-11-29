@@ -1,0 +1,104 @@
+/* Fullscreen Valley Map JRPG Craft Polish (Milestone 417). */
+.map-fs-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  box-shadow: inset 0 0 56px rgba(71, 50, 31, 0.28), inset 0 0 18px rgba(71, 50, 31, 0.16);
+}
+.map-fs-story { padding-left: 5px; }
+.portrait-medallion.map-fs-story-maddie { width: 26px; height: 26px; flex-shrink: 0; }
+.map-fs-center-me { padding-left: 6px; }
+.portrait-medallion.map-fs-me-fae { width: 20px; height: 20px; flex-shrink: 0; }
+.map-fs-divider {
+  width: 2px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(71, 50, 31, 0.28);
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+.map-fs-landmarks-count { background: #e6f4dc; color: #2f4f22; }
+.map-fs-landmarks-btn.is-active .map-fs-landmarks-count { background: #fffaf2; }
+.map-fs-kbd { border-radius: 5px; box-shadow: inset 0 -1.5px 0 #47321f2e; }
+.map-fs-tour {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.map-fs-inspector-head .map-fs-inspector-toggle { margin-left: 0; }
+.map-fs-tour-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 5px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fbf3df;
+  box-shadow: 0 1.5px 0 #47321f28;
+  color: var(--sticker-ink);
+  font: 900 13px/1 var(--sticker-font);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+.map-fs-tour-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.map-fs-tour-btn:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+.map-fs-tour-pos {
+  min-width: 26px;
+  text-align: center;
+  color: #5a4028;
+  font-size: 10px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.map-fs-landmark.is-selected {
+  z-index: 2;
+  box-shadow: 0 0 0 3px #fffaf2, 0 0 0 6px #6b9e56, 0 4px 10px #47321f44;
+  animation: map-fs-selected-pulse 1.8s ease-in-out infinite;
+}
+@keyframes map-fs-selected-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px #fffaf2, 0 0 0 6px #6b9e56, 0 4px 10px #47321f44; }
+  50% { box-shadow: 0 0 0 3px #fffaf2, 0 0 0 8px #6b9e56bb, 0 4px 12px #47321f44; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .map-fs-tour-btn:not(:disabled):hover {
+    background: #ffe68a;
+    transform: translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-fs-landmark.is-selected { animation: none; }
+  .map-fs-tour-btn { transition: none; }
+  .map-fs-tour-btn:not(:disabled):hover { transform: none; }
+}
+:root[data-reduced-motion="on"] .map-fs-landmark.is-selected { animation: none; }
+:root[data-reduced-motion="on"] .map-fs-tour-btn { transition: none; }
+:root[data-reduced-motion="on"] .map-fs-tour-btn:not(:disabled):hover { transform: none; }
+@media (max-height: 500px) {
+  .portrait-medallion.map-fs-story-maddie { width: 22px; height: 22px; }
+  .portrait-medallion.map-fs-me-fae { width: 18px; height: 18px; }
+  .map-fs-divider { height: 18px; }
+  .map-fs-inspector-wrap {
+    width: min(312px, calc(100vw - 336px - var(--safe-left) - var(--safe-right)));
+  }
+  .map-fs-tour-btn { min-width: 22px; min-height: 22px; font-size: 12px; }
+  .map-fs-tour-pos { min-width: 24px; font-size: 9.5px; }
+}
+:root[data-touch="on"] .map-fs-kbd { display: none; }
+:root[data-touch="on"] .map-fs-tour-btn {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 16px;
+}

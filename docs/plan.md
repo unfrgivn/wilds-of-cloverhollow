@@ -12277,6 +12277,13 @@ every remaining dimension to ship-ready storybook craft:
   PASSED`), 14/14 Chromium & WebKit Chronicle e2e, and 99/99 Chromium
   `ui-gallery` tests.
 
+## Milestone 307: Pure `src/core/puzzles-lasso.ts` & Modular `src/shell/audio-sync.ts` Global `<= 800`-Line `src/` Architecture Gate (Elevation Track E19BC) **Status:** ✅ Completed (2026-11-28)
+- Extracts the Rainbow Lasso swing/grapple engine out of `src/core/puzzles.ts` and the step audio-cue/haptic/soundtrack sync out of `src/main.ts` to tighten the global `src/` architecture gate to `<= 800` lines across every non-`types.ts` module — zero behavioral changes, zero save-version bumps, zero replay-hash shifts across all 78 recorded + 10 headless sims, and zero resting visual pixel changes:
+  - **Pure `src/core/puzzles-lasso.ts` Extraction (`src/core/puzzles.ts` `805 -> 449` Lines):** Extracts the Rainbow Lasso swing & grapple engine (`pickNearestLassoTarget`, `makeLassoArc`, `triggerLasso`, `stepLassoSwing`) into 100% pure, zero-cycle `src/core/puzzles-lasso.ts` (`294` lines) with reference-identical (`===`) re-exports from `src/core/puzzles.ts` (`449` lines, `< 560`).
+  - **Modular `src/shell/audio-sync.ts` Extraction (`src/main.ts` `822 -> < 785` Lines):** Extracts step sound-cue emission, soundtrack/mix/weather projection, tool-event chime sync, shop/arcade door bells, and tick haptics into zero-cycle `src/shell/audio-sync.ts` (`99` lines), bringing every non-`types.ts` `.ts` file across all of `src/` strictly `<= 800` lines.
+- Evidence: `tests/unit/milestone-307.test.ts` (reference-identical `===` re-exports, zero-cycle purity, and global `<= 800`-line `src/` gate).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-307`, `306`, `305`, `304`, `303`, `302`, `298`, `285`, `188`, `puzzles`, `ship-signoff`), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (max app chunk `< 500 kB`), and `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

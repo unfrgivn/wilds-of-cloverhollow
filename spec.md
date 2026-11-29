@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 306)
+Last updated: 2026-11-28 (Milestone 307)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7201,7 +7201,7 @@ trunks keep its two exits.
   `auditionStinger` (logged through `sound.log()` and keeping `↻ Shuffle`,
   `♡ Favorite`, and `☆ Home Record` seamlessly controlling the background OST).
 - **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues &
-  Story Scenes)** (Milestones 243 & 301 / Track E19AY): pure zero-DOM/Pixi/I/O
+  Story Scenes)** (Milestones 243, 301 / Track E19AY & 306): pure zero-DOM/Pixi/I/O
   `evaluateStoryChronicle` (`src/core/story-chronicle.ts`) evaluates all 5
   multi-step Town Quests (`star-chart` Grandpa Barnaby's Star Chart Expedition,
   `kite-chain` Rosie's Four-Tail Kite Chain, `lullaby` Toby's Three-Note Valley
@@ -7219,14 +7219,18 @@ trunks keep its two exits.
   in the serialized summary or DOM while `milo_revealed === false`, masking
   `milo-hood-drop` as `"finale-hood-drop"`, keeping `"High on the Playground
   Swings"` spoiler-free, and masking the loft clue as `"Neighborhood Sketch
-  Loft"` / `"A Rocket Sketch Margin"` until revealed).
+  Loft"` / `"A Rocket Sketch Margin"` until revealed), plus read-only optional
+  `storyHint: resolveStoryHint(world, state)` via `evaluateStoryChronicleWithHint`
+  (Milestone 306).
   Rendered by the hand-inked storybook **Valley Chronicle** modal
-  (`src/ui/journal-chronicle.{ts,css}`, composed into `src/ui/journal-field-note.ts`
+  (`src/ui/journal-chronicle.{ts,css}`, `src/ui/journal-chronicle-story.ts`, composed into `src/ui/journal-field-note.ts`
   and `src/shell/view-models.ts`), launched from `.journal-chronicle-btn`
   (`"📖 Quests"` / `"📖 Quests · N/5"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
   SVG header emblem (zero `<text>` nodes), 3 `aria-pressed` category tabs
-  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `>= 44 px` on touch), 2-column
+  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `>= 44 px` on touch), a pinned
+  **Current Chapter** guidance banner (Milestone 306) right above `.journal-chronicle-grid`,
+  guidance mirroring PR `#57`'s Ask Maddie bubble 1-to-1 at `>= 7:1` ink contrast, 2-column
   Town Quest cards (5th odd card spanning full width cleanly) with live step checklist badges (paired with `34 px` /
   `28 px`-phone watercolor quest-giver medallions via
   `chronicleQuestPortraitCast` in `src/ui/portrait-medallion.{ts,css}`: Grandpa
@@ -8172,8 +8176,13 @@ trunks keep its two exits.
 - The QA console (Milestone 67, upgraded to a unified tabbed storybook GUI;
   QA packs, save slots, menu, badge, touch trigger, and error UI extracted into
   `src/dev/qa-packs.ts` `< 265` lines and re-exported identically from
-  `src/dev/qa.ts` `< 640` lines in Milestone 303 / Track E19BA, enforcing the
-  global `<= 825`-line ceiling across every non-`types.ts` module in `src/`),
+  `src/dev/qa.ts` `< 640` lines in Milestone 303 / Track E19BA; further tightened
+  in Milestone 307 / Track E19BC by extracting pure zero-cycle
+  `src/core/puzzles-lasso.ts` (`< 310` lines, re-exporting `triggerLasso` &
+  `stepLassoSwing` identically from `src/core/puzzles.ts` `< 560` lines) and
+  modular `src/shell/audio-sync.ts` (`< 100` lines, slimming `src/main.ts`
+  `< 775` lines), enforcing a global `<= 800`-line architecture ceiling across
+  every non-`types.ts` module in `src/`),
   dev and harness builds only: built lazily on first open so its DOM never sits
   on the page while unused. Backquote (`` ` ``) toggles it during gameplay
   (normal or QA mode); holding `Q` (`KeyQ`) for `500 ms` opens it from anywhere

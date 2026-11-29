@@ -7,6 +7,7 @@ import {
   resolveMove,
   validResolved,
 } from "./geometry";
+import { setInkVariables } from "./ink";
 import { fluteTierBonuses, lanternTierBonuses } from "./workbench";
 
 export const DEFAULT_PUSHABLE_RADIUS = 20;
@@ -705,4 +706,77 @@ export function nudgeOutOfUnlitGaps(
     return { ...member, x: nudged.x, y: nudged.y, trail: [nudged, player] };
   });
   return movedAny ? { ...state, player, party } : state;
+}
+
+export function pruneAreaState(areaState: AreaPuzzleState): AreaPuzzleState | undefined {
+  return Object.keys(areaState).length === 0 ? undefined : areaState;
+}
+
+export function evaluatePuzzleGoals(world: World, area: Area, state: State): State {
+  const goals = area.puzzles?.goals;
+  if (goals === undefined || goals.length === 0) return state;
+
+  let next = state;
+  const beams =
+    (area.puzzles?.receivers?.length ?? 0) > 0
+      ? tracePrismBeams(area, next)
+      : { segments: [], energizedReceivers: [], activeEmitters: [] };
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const goal of goals) {
+      if (next.puzzles?.[goal.id] === true) continue;
+      const reqPlates = goal.requirePlates ?? [];
+      const reqReceivers = goal.requireReceivers ?? [];
+      const reqBells = goal.requireBells ?? [];
+      const reqLevers = goal.requireLevers ?? [];
+      const reqStepping = goal.requireSteppingStones ?? [];
+      const reqPuzzles = goal.requirePuzzles ?? [];
+      const totalReqs =
+        reqPlates.length + reqReceivers.length + reqBells.length +
+        reqLevers.length + reqStepping.length + reqPuzzles.length;
+      if (totalReqs === 0) continue;
+      if (totalReqs === reqPuzzles.length &&
+          !reqPuzzles.some((id) => next.puzzles?.[id] === true)) continue;
+
+      const platesOk = reqPlates.every((id) => {
+        const plate = area.puzzles?.plates?.find((item) => item.id === id);
+        return plate !== undefined && isPressurePlateActive(area, next, plate);
+      });
+      if (!platesOk) continue;
+      if (!reqReceivers.every((id) => beams.energizedReceivers.includes(id))) continue;
+      const solvedBells = next.puzzleArea?.solvedBells ?? [];
+      if (!reqBells.every((id) => solvedBells.includes(id))) continue;
+      const pulledLevers = next.puzzleArea?.pulledLevers ?? [];
+      if (!reqLevers.every((id) => pulledLevers.includes(id))) continue;
+      const steppedGroups = next.puzzleArea?.steppedGroups ?? [];
+      if (!reqStepping.every((id) => steppedGroups.includes(id))) continue;
+      if (!reqPuzzles.every((id) => isPuzzleSolved(world, next, id))) continue;
+
+      const alreadyInInk =
+        goal.inkVariable !== undefined &&
+        world.storyVariable(next.ink, goal.inkVariable) === true;
+      const ink =
+        goal.inkVariable !== undefined && !alreadyInInk
+          ? setInkVariables(next.ink, { [goal.inkVariable]: true })
+          : next.ink;
+      const reward =
+        goal.rewardCoins !== undefined && goal.rewardCoins > 0 && !alreadyInInk
+          ? goal.rewardCoins
+          : 0;
+      next = {
+        ...next,
+        ink,
+        coins: next.coins + reward,
+        puzzles: { ...(next.puzzles ?? {}), [goal.id]: true },
+        puzzleArea: {
+          ...(next.puzzleArea ?? {}),
+          lastSolved: { id: goal.id, tick: next.tick },
+        },
+      };
+      changed = true;
+    }
+  }
+  return next;
 }

@@ -76,6 +76,7 @@ describe("Milestone 303: 100% WCAG :focus-visible, aria-atomic & <=825-Line src/
       "claw.css",
       "comet.css",
       "cook.css",
+      "exit-markers.css",
       "fish.css",
       "journal-blessings.css",
       "maddie-hint.css",

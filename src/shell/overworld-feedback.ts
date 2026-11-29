@@ -13,6 +13,7 @@ import {
   findNearbySanctuaryCritter, findPebbleSkipSpot, type PebbleSkipSpot,
 } from "../render/micro-delights";
 import { areaBannerInfo, type AreaBannerContext, type AreaBannerView } from "../ui/area-banner";
+import { areaBannerTheme } from "../ui/area-banner-theme";
 import { createNpcChatter, type NpcChatterView } from "../ui/npc-chatter";
 import {
   composePostcardFrame, createPostcardAlbumCopy, deliverPostcard, postcardMetadata,
@@ -131,12 +132,14 @@ export function createAreaBannerTracker(duration = 150): AreaBannerTracker {
         state.area !== "harness" && state.dialogue === null && state.battle === null &&
         state.arcade === null && !state.journalOpen &&
         state.finale === null && state.transition === null;
+      const theme = visible ? areaBannerTheme(world, state, state.area) : null;
       return {
         visible,
         title: info?.title ?? "",
         region: info?.region ?? null,
         progress: visible ? (elapsed + 1) / (duration + 1) : 0,
         qaOffset,
+        ...(theme !== null ? { biome: theme.biome, tags: theme.tags } : {}),
       };
     },
   };

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 432 + Phase D + PR #80/#81 Complete: 100% Repeat-Safe Digit1-Digit9 Quick-Picks (modalDigitIndex) & Music Box ,/. / Media-Key Stepping (optionsTrackStep + journal-jukebox.ts) Completing Full Universal Repeat-Safe Keyboard Ergonomics + battle-vfx-rhythm/shell-journal-bindings Splits, 100% Repeat-Safe [/] Tab/Filter Stepping Across All 14 Journal Modals & Dream Memory Shrine via Shared modalBracketDelta, Battle Painted Watercolor Portrait Cut-In Callout Ribbon for All 4 Friendship Synergy Combos & All 4 Lv 9-12 Tier-3 Signature Ultimates, Postcard Scrapbook F/Shift+F Filter Cycling & Historic 100% Global <=430-Line src/ Gate, 100% Universal Held-Backspace Browser-Back Protection & iOS Device Build, Postcard Scrapbook Album Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 433 + Phase D + PR #80/#81 Complete: Biome-Themed Illustrated Area Arrival Banners Across 6 Pastel Biome Palettes & Live Rest/Bus/Puzzle Micro-Chips, 100% Repeat-Safe Digit1-9 Quick-Picks & Music Box Stepping, 100% Repeat-Safe [/] Tab/Filter Stepping via Shared modalBracketDelta, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook F/Shift+F Filter Cycling & Historic 100% Global <=430-Line src/ Gate, 100% Universal Held-Backspace Browser-Back Protection, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2920,7 +2920,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   target's art is prefetched as the fade-out begins and its tiles and prop
   atlases load concurrently, so the fade covers the load.
 - Storybook area arrival banner (`src/ui/area-banner.ts`, `area-banner.css`,
-  Milestones 85 & 229, render/UI-only): on genuine area arrivals (never on initial
+  `src/ui/area-banner-theme.{ts,css}`, Milestones 85, 229 & 431, render/UI-only):
+  on genuine area arrivals (never on initial
   boot, fixture resets, QA loads, or `harness`), once the door transition
   finishes, a die-cut parchment ribbon (`z-index: var(--z-hud)`,
   `pointer-events: none`, high-contrast `#47321f`/`#543d2a` on `#f7f2e3`,
@@ -2932,7 +2933,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   deleting the flag immediately on hide (Milestone 244 / Track E19Y),
   reduced-motion guarded) glides in over 150 ticks (~2.5 s)
   showing the area's display title (`areaBannerInfo`) and its land region
-  eyebrow (omitted when the land name matches the area name). When an optional
+  eyebrow (omitted when the land name matches the area name). Milestone 431
+  layers pure zero-DOM `areaBannerTheme` (`src/ui/area-banner-theme.{ts,css}`,
+  wired through `createAreaBannerTracker` in `src/shell/overworld-feedback.ts`)
+  onto `.area-banner` via `data-biome` across all 6 canonical `WeatherBiome`
+  palettes (`town` Meadow `#6b9e56`, `coast` Coast `#49a8c9`, `alpine` Alpine
+  `#6c9ed4`, `woods` Woodland `#4f9460`, `enchanted` Enchanted `#9b78d6`,
+  `indoor` Cozy Interior `#d49452`) — tinting the watercolor wash, inset border,
+  dashed stitch, and botanical leaf/star sprigs while preserving high-contrast
+  `background-color` (`>= 8.5:1`) — plus a cached single-row `.area-banner-tags`
+  (`role="list"`, `aria-label="Area features"`, hidden when empty) surfacing up
+  to 3 live micro-chips (`☕ Rest`, `🚌 Bus`, `🧩 N/M` / golden-mint
+  `✓ N/N Puzzles`) that stay ultra-compact under `@media (max-height: 500px)`
+  to preserve phone HUD clearance. When an optional
   `AreaBannerContext` (`{ weather?, homeRecord? }`) is supplied by the shell
   (`src/shell/overworld-feedback.ts`, `src/main.ts`), the eyebrow weaves in a
   non-default suffix separated by ` · ` (or standing alone when the land matches

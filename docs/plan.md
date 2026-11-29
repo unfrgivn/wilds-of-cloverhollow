@@ -15279,5 +15279,37 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-432.test.ts` and `tests/e2e/milestone-432.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: full `just check` (`511/511` unit files / `3,100/3,100` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `166.40 kB`, `render-engine` `403.24 kB`, max app chunk `core-engine` `409.59 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `79` CSS files guarded), 12/12 Chromium & WebKit (`milestone-432`, `424`, `419`, `358`), and 8/8 Chromium (`battle-scene`, `soundtrack`, `0` snapshot diffs).
 
+## Milestone 433: Biome-Themed Illustrated Area Arrival Banners & Live Landmark Micro-Chips (`☕ Rest`, `🚌 Bus`, `🧩 N/M`) Across All 54 Playable Areas (`src/ui/area-banner-theme.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Elevates Cloverhollow's Area Arrival Banner across all **54 playable areas**
+  with 6 distinct pastel biome palettes (`town` Meadow `#6b9e56`, `coast` Coast
+  `#49a8c9`, `alpine` Alpine `#6c9ed4`, `woods` Woodland `#4f9460`, `enchanted`
+  Enchanted `#9b78d6`, `indoor` Cozy Interior `#d49452`) + tinted inner stitch
+  & botanical sprigs + up to 3 live landmark micro-chips (`☕ Rest`, `🚌 Bus`,
+  `🧩 N/M` / golden-mint `✓ N/N Puzzles`) — preserving `areaBannerInfo`'s exact
+  `{ title, region }` return shape and `>= 8.5:1` computed background contrast,
+  with zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/render/`, `src/ui/area-banner.css`, or `content/` edits, zero
+  save-version bumps, zero replay hash drift across all 78 sims, and 99/99
+  `ui-gallery` green.
+- Pure Theme & Landmark Micro-Chips (`src/ui/area-banner-theme.ts` `90 < 115`,
+  `src/ui/area-banner-theme.css` `91 < 105`, `src/ui/area-banner.ts` `199`,
+  `src/shell/overworld-feedback.ts` `406 <= 430`):
+  - Exported `AREA_BANNER_BIOME_ACCENTS`, `areaBannerTheme(world, state, areaId)`,
+    and `areaBannerThemeKey`, routed cleanly into `ui-overlays` with zero cycles,
+    0-churn DOM caching, `role="list"` / `role="listitem"` ARIA 1.2, `#6b9e56`
+    `:focus-visible`, dual Reduced Motion, `-webkit-touch-callout: none`, and
+    compact `874×402` phone clearance from vitals & `.touch-menu`.
+- Evidence: `tests/unit/milestone-433.test.ts`,
+  `tests/e2e/milestone-433.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m431-area-banner-coast-1280.jpg`,
+  `m431-area-banner-coast-874.jpg`, and `m431-area-banner-enchanted-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**510/510 unit files / 3,097 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `166.25 kB`, max
+  non-vendor `409.60 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `80` CSS files guarded), 8/8
+  Chromium & WebKit Banner e2e, and 109/109 Chromium `immersion` + `vitals` +
+  `ui-gallery` tests.
+
 
 

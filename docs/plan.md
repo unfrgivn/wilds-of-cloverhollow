@@ -12836,6 +12836,41 @@ every remaining dimension to ship-ready storybook craft:
   - **Verification:** `tests/unit/milestone-337.test.ts` verifies Gamepad `L3` Journal MAP vs overworld Ask Maddie routing, reference-identical re-exports with zero circular imports, `audio-scores`/`core-engine` chunk routing, and the 100% global `< 560`-line `src/` architecture gate; `tests/e2e/milestone-335.spec.ts` (`@smoke`, Chromium & WebKit) verifies live synthetic Gamepad `L3` (`button 10`) map objective jumping with `"atlas-pin"` foley.
 - Gates: full `just check` (all unit files, all recorded + headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (max app chunk `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `56` CSS files guarded), and Chromium & WebKit e2e (`milestone-335`, `333`, `e28-wayfinder`, `skills`).
 
+## Milestone 338: Interactive 4-Act Campaign Chapter Tracker Tab inside Fae's Valley Chronicle (`src/core/campaign-acts.ts`, `src/ui/journal-chronicle-acts.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Gives players a dedicated **4-Act Story** tab inside Fae's Valley Chronicle
+  tracking all 16 critical-path beats across PR `#68`'s woven 4-Act JRPG
+  campaign (all 9 canonical bosses, Rainbow Lasso & Harmony Flute, East Road,
+  Coastal Treasure Hunt & Starlight Island, Crystal Cavern, Clubhouse Fix-Up,
+  Misty Path 3-Tool Seal, Ancient Tree Finale, Sanctuary Jubilee, and 7 Star
+  Gems) with strict `spec.md` §1.2 Milo secrecy — zero `src/main.ts`,
+  `src/render/`, `src/core/sim.ts`, `src/ui/journal.css`, or `content/` edits,
+  zero save-version bumps, zero replay hash drift across all 78 sims, and zero
+  `ui-gallery` baseline diffs (99/99).
+- Pure zero-DOM 4-Act Campaign evaluator (`src/core/campaign-acts.ts`, 243
+  lines; wired into `src/core/story-chronicle.ts` & `src/core/index.ts`):
+  - Evaluates all 4 Acts (`Act 1 · Cloverhollow`, `Act 2 · Bubblegum Bay`,
+    `Act 3 · Pinecone Pass & Woods`, `Act 4 · Enchanted Forest`, 16 beats) with
+    live status (`done` / `active` / `upcoming`), `currentAct`, party medallion
+    stacks (`2/3/4/4`), and zero `/milo/i` strings pre-reveal.
+- Storybook 4-Act Story UI (`src/ui/journal-chronicle-acts.{ts,css}`,
+  `src/ui/journal-chronicle.ts` slimmed `337 -> 318 < 340` lines):
+  - Appended `4-Act Story · N/16` as the 4th tab (preserving default `quests`
+    tab & `quests -> clues -> scenes` cycling), rendered a no-scroll 2×2 Act
+    card grid with `role="progressbar"` bars, party watercolor medallion stacks,
+    4-beat checklists, 100% `@media (hover: hover)`, `#6b9e56` `:focus-visible`,
+    valid W3C ARIA 1.2 roles/attributes, Zero-`any`/Zero-`as`, Reduced Motion &
+    `>= 44 px` touch parity across `1280×720` and `874×402`.
+- Evidence: `tests/unit/milestone-338.test.ts`,
+  `tests/e2e/milestone-338.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `tests/e2e/milestone-306.spec.ts`, and review captures
+  `art/review/m337-chronicle-4acts-1280.jpg` and
+  `m337-chronicle-4acts-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**412/412 unit files / 2,753 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `155.19 kB`, max
+  non-vendor `384.68 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `57` CSS files guarded), 18/18
+  Chromium & WebKit Chronicle e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

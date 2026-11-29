@@ -1,7 +1,7 @@
 import "./journal-jukebox.css";
 import { element, setAttribute, setText } from "./dom";
 import {
-  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
 import type { JukeboxMeta } from "./journal-options";
 import {
@@ -152,8 +152,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   const stepPlaylist = (delta: -1 | 1): void => {
     const next = stepAlbumPlaylist(activeTrackPool(), activeTrack, delta);
     if (next === null) return;
-    options?.onSelectTrack?.(next);
-    scrollTrackCard(trackRefs, next);
+    options?.onSelectTrack?.(next); scrollTrackCard(trackRefs, next);
   };
 
   const applyFilter = (next: AlbumFilter, notify = true): void => {
@@ -183,16 +182,13 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
           ? jukeboxTracks
           : trackRefs.filter((ref) => !ref.btn.hidden).map((ref) => ref.meta.track);
     const picked = pickShuffleTrack(pool, activeTrack, shuffleStep);
-    shuffleStep += 1;
-    if (picked === null) return;
-    options?.onSelectTrack?.(picked);
-    scrollTrackCard(trackRefs, picked);
+    shuffleStep += 1; if (picked === null) return;
+    options?.onSelectTrack?.(picked); scrollTrackCard(trackRefs, picked);
   });
   homeRecordBtn.addEventListener("click", () => {
     if (activeTrack === null) return;
     const next: JukeboxTrack | null = getHomeRecordTrack() === activeTrack ? null : activeTrack;
-    setHomeRecordTrack(next);
-    options?.onHomeRecordChange?.(next);
+    setHomeRecordTrack(next); options?.onHomeRecordChange?.(next);
     if (openState) sync(latestSnapshot);
   });
 
@@ -305,25 +301,29 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
       stop();
       (key === "," || key === "MediaTrackPrevious" ? prevBtn : nextBtn).click(); return true;
     }
-    if ((key === "s" || key === "S") && noMod) { stop(); shuffleBtn.click(); return true; }
+    if ((key === "s" || key === "S") && noMod) {
+      stop(); if (!event.repeat) shuffleBtn.click(); return true;
+    }
     if ((key === "f" || key === "F") && noMod) {
-      stop(); if (activeTrack !== null) favBtn.click(); return true;
+      stop(); if (!event.repeat && activeTrack !== null) favBtn.click(); return true;
     }
     if ((key === "p" || key === "P") && noMod) {
+      if (event.repeat) { stop(); return true; }
       stop(); if (activeTrack !== null) homeRecordBtn.click(); return true;
     }
     if ((event.code === "KeyR" || key === "r" || key === "R") && noMod && !event.repeat) {
       if (getHomeRecordTrack() !== null) { stop(); nowEnhancer.jumpBtn.click(); }
       return true;
     }
-    if ((key === "Enter" || key === " ") &&
+    if (isModalActivateKey(event) &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
     const barBtns = [
-      ...filterBtns.map((item) => item.btn), prevBtn, nextBtn, favBtn, shuffleBtn, homeRecordBtn,
+      ...filterBtns.map((item) => item.btn),
+      prevBtn, nextBtn, favBtn, shuffleBtn, homeRecordBtn, nowEnhancer.jumpBtn,
     ].filter((btn) => !btn.disabled && !btn.hidden);
     const barIdx = barBtns.findIndex((btn) => btn === document.activeElement);
     if (barIdx !== -1 && (
@@ -339,15 +339,12 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const visible = activeFilter === "stingers"
       ? stingerDeck.buttons
       : trackRefs.filter((ref) => !ref.btn.hidden).map((ref) => ref.btn);
-    const len = visible.length;
-    if (len === 0) return true;
+    const len = visible.length; if (len === 0) return true;
     const idx = visible.findIndex((btn) => btn === document.activeElement);
     const next = stepGridCardIndex(idx, len, key, 2);
     if (next !== null) {
-      stop();
-      const target = visible[next];
-      target?.focus({ preventScroll: true });
-      target?.scrollIntoView?.({ block: "nearest" });
+      stop(); const target = visible[next];
+      target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });
       if (key === "Home" || key === "End") applyModalScrollKey([grid, card], key);
     }
     return true;

@@ -2,7 +2,7 @@ import "./journal-postcards.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
 import {
-  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { deliverPostcard } from "./postcard";
@@ -300,7 +300,7 @@ export function createJournalPostcardsAlbum(
       stop(); stepPostcardStamp(event.shiftKey ? -1 : 1); options?.onAction?.(); return true;
     }
     const activeEl = document.activeElement;
-    if ((key === "Enter" || key === " ") && activeEl instanceof HTMLButtonElement &&
+    if (isModalActivateKey(event) && activeEl instanceof HTMLButtonElement &&
       card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     if (selectedId !== null) {
       if (noMod && key === "Backspace") { stop(); backToGrid(); return true; }

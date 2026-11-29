@@ -6,7 +6,7 @@ import {
   type EncoreCaseFilter,
 } from "./journal-encore-art";
 import {
-  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
 import {
   createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
@@ -214,7 +214,7 @@ export function createJournalEncoreCase(options?: {
     const key = event.key;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
-    if ((key === "Enter" || key === " ") && document.activeElement === closeBtn) {
+    if (isModalActivateKey(event) && document.activeElement === closeBtn) {
       stop(); close(); return true;
     }
     if (noMod && (event.code === "BracketLeft" || event.code === "BracketRight" ||

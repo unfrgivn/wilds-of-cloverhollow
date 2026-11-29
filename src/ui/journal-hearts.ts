@@ -7,7 +7,7 @@ import {
   type HeartAlbumFilter, type HeartEmblemState, type HeartMemoryKeepsake,
 } from "./journal-hearts-art";
 import {
-  applyModalScrollKey, cycleIndex, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, cycleIndex, isModalActivateKey, modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type {
@@ -209,10 +209,10 @@ export function createJournalHeartsAlbum(options?: {
     const isDismiss = key === "Escape" || (noMod && ["x", "X", "b", "B"].includes(key));
     const bDelta = bracketDelta(event);
     const active = document.activeElement;
-    if ((key === "Enter" || key === " ") && active === closeBtn) { stop(); close(); return true; }
+    if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
     if (spotlightId !== null) {
       if (isDismiss || (key === "Backspace" && noMod)) { stop(); closeSpotlight(); return true; }
-      if ((key === "Enter" || key === " ") && active instanceof HTMLButtonElement &&
+      if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
         spotSlot.contains(active)) { stop(); active.click(); return true; }
       const stepD = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : bDelta;
       if (stepD !== null) { stop(); stepSpotlight(stepD); return true; }
@@ -223,7 +223,7 @@ export function createJournalHeartsAlbum(options?: {
       return true;
     }
     if (isDismiss || (key === "Backspace" && noMod)) { stop(); close(); return true; }
-    if ((key === "Enter" || key === " ") && active instanceof HTMLElement) {
+    if (isModalActivateKey(event) && active instanceof HTMLElement) {
       if (filterBar.contains(active)) { stop(); active.click(); return true; }
       const entry = latestSummary?.entries.find((e) =>
         e.id === active.getAttribute("data-heart") && e.completed);

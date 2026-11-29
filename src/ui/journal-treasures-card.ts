@@ -1,15 +1,14 @@
 import { element, setAttribute, setText } from "./dom";
 import { createTreasuresBlessingsStrip } from "./journal-blessings";
 import { treasuresSignature, type JournalFieldNoteSource } from "./journal-field-note-data";
-import { applyModalScrollKey, cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalDigitIndex,
+} from "./journal-nav";
 import { createTreasuresMasteryBar } from "./journal-treasures-mastery";
 import "./journal-treasures-shelf.css";
 import { isKeepsakeId } from "../core/blessings";
 
-export type JournalTreasuresCardOptions = {
-  onVisibilityChange?: () => void;
-  onStep?: () => void;
-};
+export type JournalTreasuresCardOptions = { onVisibilityChange?: () => void; onStep?: () => void };
 
 export type JournalTreasuresCard = {
   backdrop: HTMLDivElement;
@@ -241,7 +240,7 @@ export function createJournalTreasuresCard(
         stop(); target.click(); return true;
       }
     } else if (
-      (key === "Enter" || key === " ") && active instanceof HTMLButtonElement &&
+      isModalActivateKey(event) && active instanceof HTMLButtonElement &&
       card.contains(active) && !active.hidden && !active.disabled
     ) {
       stop(); active.click();

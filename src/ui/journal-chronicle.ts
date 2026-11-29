@@ -10,7 +10,7 @@ import {
 } from "./journal-chronicle-puzzles";
 import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
 import {
-  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
 import {
   chronicleQuestPortraitCast, createPortraitMedallion, preloadPortraitMedallions,
@@ -278,7 +278,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key; const activeEl = document.activeElement;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
-    if ((key === "Enter" || key === " ") && activeEl instanceof HTMLButtonElement &&
+    if (isModalActivateKey(event) && activeEl instanceof HTMLButtonElement &&
       card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
       : key === "]" || event.code === "BracketRight" ? 1 : 0;

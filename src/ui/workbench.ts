@@ -431,6 +431,7 @@ export function mountClubhouseHub(
     close: () => (workbench.isOpen() ? workbench.close(false) : decorPicker.close(false)),
     stepTab: (delta) => {
       if (workbench.isOpen()) workbench.stepTab(delta);
+      else if (decorPicker.isOpen()) decorPicker.stepRecord(delta);
     },
     stepFocus: (delta) =>
       workbench.isOpen() ? workbench.stepFocus(delta) : decorPicker.stepFocus(delta),

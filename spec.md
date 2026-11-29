@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 354 + All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 355 + All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3636,7 +3636,15 @@ ios/            Capacitor iOS project (from Milestone 4).
       chamber ensemble voices, and `‹` / `›` / `Default` turntable controls
       (`>= 44 px` touch targets under `:root[data-touch="on"]`, `#6b9e56`
       `:focus-visible`, and 100% `@media (hover: hover) and (pointer: fine)`
-      zero-sticky-hover hygiene).
+      zero-sticky-hover hygiene). **Turntable Transport & Gamepad Bumper
+      Shortcuts (Milestone 355 / Track E19CE):** `DecorPickerController.stepRecord`
+      (`src/ui/decor-picker.ts`) spins the live Home Record Player turntable on
+      unmodified `,`/`.` (`Comma`/`Period`), `[`/`]` (`BracketLeft`/`BracketRight`),
+      and hardware `MediaTrackPrevious`/`MediaTrackNext` keys (while preserving
+      current button focus across re-renders), and `mountClubhouseHub`
+      (`src/ui/workbench.ts`) routes `shortcuts.stepTab(delta)` to
+      `decorPicker.stepRecord(delta)` so Steam Deck / Gamepad `LB`/`RB` bumpers
+      spin records live whenever Room Decor Picker is open.
     - **Coin, Ticket & Fish Economy Rebalance (`content/arcade.json`,
       `content/treats.json`, `content/tunables.json`, `content/story/town/shops.ink`,
       `content/story/chapters/act2_bay.ink`, `content/story/systems/arcade.ink`):**
@@ -8349,9 +8357,13 @@ trunks keep its two exits.
     **Postcard Scrapbook** (`Digit1`–`Digit4` -> `POSTCARD_FRAME_IDS[idx]` via
     `setPostcardFrame`, firing `onAction` in both grid and lightbox modes),
     **Soundtrack Album** (`Digit1`–`Digit8` -> all 8 `FILTER_DEFS` pills from
-    `All` through `✦ Stingers`, firing `onFilterChange`), and **Clubhouse
+    `All` through `✦ Stingers`, firing `onFilterChange`), **Clubhouse
     Workbench** (`Digit1`–`Digit3` -> `garden`, `snacks`, `upgrades`, updating
-    focus and firing `onFeedback("tab")`).
+    focus and firing `onFeedback("tab")`), and **Strategy Bestiary**
+    (`Digit1`–`Digit4` -> `all`, `calmed`, `uncalmed`, `bosses` via
+    `modalDigitIndex` in `src/ui/journal-bestiary.ts`, focusing the selected
+    filter pill and completing 100% filtered-modal `Digit1`–`N` parity across
+    all 12 Journal modals, Milestone 355 / Track E19CE).
 - **Interactive Field Treasures Card** (`treasuresSummary` in
   `src/core/treasures.ts`, `src/ui/journal-field-note.ts` mounted by
   `src/ui/journal.ts`): summarizes Fae's Star-Line
@@ -8571,7 +8583,9 @@ trunks keep its two exits.
     sprites.
   - Supports 4 filter pills (`All`, `Calmed`, `Mystery`, `Mini-Bosses`), full
     keyboard (`Escape`, unmodified `X`/`B`, `ArrowLeft`/`ArrowRight`, `[`/`]`,
-    scroll keys, Milestone 267 / Track E19AH) and gamepad navigation,
+    unmodified `Digit1`–`Digit4` instant filter switching via `modalDigitIndex`
+    in Milestone 355 / Track E19CE, scroll keys, Milestone 267 / Track E19AH)
+    and gamepad navigation,
     `aria-live="polite"` + `aria-atomic="true"` on `.journal-bestiary-counter`
     so entry stepping and filter switching announce live counts cleanly, focus
     restoration to the triggering sticker slot, reduced-motion parity,

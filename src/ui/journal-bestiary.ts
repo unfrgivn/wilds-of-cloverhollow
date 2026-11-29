@@ -2,7 +2,7 @@ import "./journal-bestiary.css";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import { feelingMarkup, heartMarkup, icon } from "./icons";
-import { applyModalScrollKey, cycleIndex } from "./journal-nav";
+import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
 import {
   createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
 } from "./portrait-medallion";
@@ -252,8 +252,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   titleWrap.append(makeSvg("journal-bestiary-emblem", "0 0 28 28", EMBLEM_MARKUP));
   textEl("h3", "journal-bestiary-title", "STRATEGY BESTIARY", titleWrap);
   const countPill = element("span", "journal-bestiary-count", titleWrap);
-  setAttribute(countPill, "aria-live", "polite");
-  setAttribute(countPill, "aria-atomic", "true");
+  setAttrs(countPill, { "aria-live": "polite", "aria-atomic": "true" });
   const closeBtn = makeButton("journal-bestiary-close", "Close Strategy Bestiary", "×");
   head.append(closeBtn);
 
@@ -270,8 +269,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   const roster = element("div", "journal-bestiary-roster", body);
   setAttrs(roster, { role: "list", "aria-label": "Bestiary roster" });
   const detail = element("section", "journal-bestiary-detail", body);
-  setAttribute(detail, "aria-live", "polite");
-  setAttribute(detail, "aria-atomic", "true");
+  setAttrs(detail, { "aria-live": "polite", "aria-atomic": "true" });
 
   const footer = element("div", "journal-bestiary-footer", card);
   const pager = element("div", "journal-bestiary-pager", footer);
@@ -334,8 +332,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       uncalmed: Math.max(0, view.totalCount - view.calmedCount), bosses: view.bossesTotal,
     };
     for (const item of FILTER_META) {
-      const btn = filterButtons.get(item.id);
-      if (btn === undefined) continue;
+      const btn = filterButtons.get(item.id); if (btn === undefined) continue;
       setText(btn, `${item.label} (${counts[item.id]})`);
       const selected = activeFilter === item.id;
       setAttribute(btn, "aria-pressed", String(selected));
@@ -444,23 +441,27 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     renderModal(view);
   };
 
-  const prevNav = (): void => { stepEntry(-1); };
-  const nextNav = (): void => { stepEntry(1); };
   for (const [id, btn] of filterButtons) btn.addEventListener("click", () => setFilter(id));
-  prevBtn.addEventListener("click", prevNav); nextBtn.addEventListener("click", nextNav);
+  prevBtn.addEventListener("click", () => { stepEntry(-1); });
+  nextBtn.addEventListener("click", () => { stepEntry(1); });
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
-  banner.addEventListener("click", () => {
-    open(latestView, latestView?.entries.find((e) => e.calmed)?.stickerId, banner);
-  });
+  banner.addEventListener("click", () =>
+    open(latestView, latestView?.entries.find((e) => e.calmed)?.stickerId, banner));
   return {
     overlay, banner, open, sync, close, clear, isOpen: () => openState, stepEntry,
     handleKeydown: (event) => {
       if (!openState) return false;
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-      const key = event.key;
-      const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+      const { key } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
       const closeKey = key === "x" || key === "X" || key === "b" || key === "B";
+      const digitIdx = modalDigitIndex(event, BESTIARY_FILTERS.length);
+      if (digitIdx !== -1) {
+        const f = BESTIARY_FILTERS[digitIdx];
+        if (f !== undefined) {
+          stop(); setFilter(f); filterButtons.get(f)?.focus({ preventScroll: true }); return true;
+        }
+      }
       if (key === "Escape" || (noMod && closeKey)) { stop(); close(); }
       else if (key === "ArrowLeft" || key === "ArrowRight") {
         stop(); stepEntry(key === "ArrowRight" ? 1 : -1);

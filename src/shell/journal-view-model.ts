@@ -50,6 +50,7 @@ import type { AtlasFrame, AtlasImage } from "../ui/atlas";
 import { DEFAULT_ENDING_POSTCARD, type CreditsView } from "../ui/credits";
 import type { JournalInputMode, JournalView, JukeboxMeta } from "../ui/journal";
 import type { JournalBestiaryEntry, JournalBestiaryRenderView } from "../ui/journal-bestiary";
+import { cropPortraitFrame, expressionPortraitSource } from "../ui/portraits";
 import { buildJournalVitalsView } from "./vitals-flow";
 
 export type { JournalBestiaryEntry, JournalBestiaryRenderView as JournalBestiaryView };
@@ -311,6 +312,35 @@ export function buildJournalView(
   };
 }
 
+function normalizeCreditPortraitName(name: string): string {
+  const trimmed = name.trim();
+  const lower = trimmed.toLowerCase();
+  if (lower === "hooded kid") return "milo";
+  if (lower.startsWith("calm ")) return trimmed.slice(5).trim();
+  if (lower.startsWith("fizzy ")) return trimmed.slice(6).trim();
+  return trimmed;
+}
+
+/**
+ * Resolves a hand-painted `"happy"` watercolor bust portrait for cast members
+ * in Ending Credits, falling back cleanly to the entry's cropped sticker/sprite
+ * art for wild critters or when portrait atlases are unavailable.
+ */
+export function resolveCreditPortrait(
+  entry: { name: string; image: { atlas: string; frame: string } },
+  art: AtlasFrameResolver,
+): AtlasImage | null {
+  const source = expressionPortraitSource(normalizeCreditPortraitName(entry.name), "happy");
+  if (source !== null) {
+    const portrait = art.atlasFrame(source.atlas, source.frame);
+    if (portrait !== null) {
+      return { ...portrait, frame: cropPortraitFrame(portrait.frame, "bust") };
+    }
+  }
+  const fallback = art.atlasFrame(entry.image.atlas, entry.image.frame);
+  return fallback === null ? null : { ...fallback, frame: cropCreditFrame(fallback.frame) };
+}
+
 /** Projects the credits finale state and cropped character frames onto CreditsView. */
 export function buildCreditsView(
   world: World,
@@ -323,13 +353,10 @@ export function buildCreditsView(
   return {
     visible,
     entries: visible
-      ? creditEntries(world, state).map((entry) => {
-          const image = art.atlasFrame(entry.image.atlas, entry.image.frame);
-          return {
-            ...entry,
-            image: image === null ? null : { ...image, frame: cropCreditFrame(image.frame) },
-          };
-        })
+      ? creditEntries(world, state).map((entry) => ({
+          ...entry,
+          image: resolveCreditPortrait(entry, art),
+        }))
       : [],
     summary: visible
       ? creditsSummary(world, state, {

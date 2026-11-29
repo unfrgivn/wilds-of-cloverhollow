@@ -12524,6 +12524,38 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-320.test.ts` and `tests/e2e/milestone-320.spec.ts` (`@smoke` Chromium & WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-320`, `319`, `318`, `317`, `312`, `303`, `298`, `285`, `283`, `e27-living-title-discoveries`, `party`, `encore`, `ship-signoff`), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `150.43 kB`, max app chunk `render-engine` `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), 17/17 Chromium & WebKit (`milestone-320`, `e27`, `milestone-283`), and 1/1 Chromium (`encore-shrine`).
 
+## Milestone 321: Hand-Painted `"happy"` Watercolor Cast Portraits in Ending Credits (`resolveCreditPortrait`) & Final Post-PR-#60 Journal `OPTIONS` Gentle Timing Copy Modernization **Status:** ✅ Completed (2026-11-28)
+- Upgrades the Ending Credits roll so reunited friends (`Maddie`, `Sue`,
+  `Jordan`, `Milo`) and calmed Valley Leaders (`Mr. Pip`, `Ms. Coral`, `Mrs.
+  Flurry`, `Ms. Rowan`, `Mr. Bell`, `Chef Mateo`) beam inside crisp 1:1
+  circular `"happy"` watercolor bust medallions (keeping all 17 wild critters
+  as crisp die-cut stickers!) and modernizes the final pre-PR-#60 `"Wider
+  windows in calm-downs"` subtitle in Journal `OPTIONS` to `"Luckier Great &
+  dodge odds in battles"` — zero `src/main.ts`, `src/render/`, `src/core/sim.ts`,
+  or `content/` edits, zero save-version bumps, and zero replay hash drift
+  across all 78 sims.
+- Beaming Ending Credits cast portraits (`src/shell/journal-view-model.ts`,
+  `src/shell/view-models.ts`, `src/shell/assets.ts`, `src/ui/credits.{ts,css}`):
+  - Exported pure `resolveCreditPortrait(entry, art)` resolving `"happy"` bust
+    crops across `portraits.json` & `portraits-cast.json` with clean
+    `cropCreditFrame` fallback for wild critters and portrait-free stubs.
+  - Added circular `.credits-entry-portrait` (`44×44 px` desktop, `76×76 px`
+    phone, cream mat + `2px` ink rim + golden inner highlight) leaving wild
+    critter `.die-cut` stickers untouched.
+- Journal `OPTIONS` Gentle Timing copy (`src/ui/journal-options.ts:362`):
+  - Replaced `"Wider windows in calm-downs"` with `"Luckier Great & dodge odds
+    in battles"` (0 remaining occurrences anywhere in `src/` or `tests/`).
+- Evidence: `tests/unit/milestone-321.test.ts`, 6 `vision`-audited refreshed
+  Chromium & WebKit baselines (`ending-credits-{1280,874}`,
+  `journal-options-1280`), and review captures
+  `art/review/m320-credits-portraits-1280.jpg` and
+  `m320-options-gentle-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (393/393 unit files / 2,668 tests, all 78 sims + 10
+  scripts, 24 QA packs, purity, lint), `just build` (`index` `150.43 kB`, max
+  non-vendor `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 20/20 Chromium & WebKit
+  `ending`/`soundtrack`/`236`/`304`, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -122,6 +122,7 @@ describe(
             navigateFocus: () => false,
             activateFocused: () => false,
             focusStoryObjectiveLand: () => {
+              if (overlayOpen) return false;
               mapJumpCalls += 1;
               return mapJumpResult;
             },

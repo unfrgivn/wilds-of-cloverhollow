@@ -81,6 +81,7 @@ test.describe("Milestone 322: Ending Credits Gamepad LB/RB Stationery Frame Cycl
       const credits = page.locator(".credits-screen");
       const frame = page.locator(".credits-postcard-frame");
       const figure = page.locator("figure.credits-postcard");
+      const frameLive = page.locator(".credits-frame-live");
 
       await expect(credits).toBeVisible();
       expect((await readState(page)).finale).toBe("credits");
@@ -89,6 +90,10 @@ test.describe("Milestone 322: Ending Credits Gamepad LB/RB Stationery Frame Cycl
         "aria-label",
         "Save commemorative ending postcard (Classic Cream frame)",
       );
+      await expect(frameLive).toHaveAttribute("role", "status");
+      await expect(frameLive).toHaveAttribute("aria-live", "polite");
+      await expect(frameLive).toHaveAttribute("aria-atomic", "true");
+      await expect(frameLive).toHaveText("");
 
       // Gamepad RB (button 5): classic -> meadow live.
       await pressPad(page, 5);
@@ -97,6 +102,7 @@ test.describe("Milestone 322: Ending Credits Gamepad LB/RB Stationery Frame Cycl
         "aria-label",
         "Save commemorative ending postcard (Clover Meadow frame)",
       );
+      await expect(frameLive).toHaveText("Postcard frame: Clover Meadow");
       expect(
         await page.evaluate(() => localStorage.getItem("cloverhollow-postcard-frame")),
       ).toBe("meadow");
@@ -108,6 +114,7 @@ test.describe("Milestone 322: Ending Credits Gamepad LB/RB Stationery Frame Cycl
         "aria-label",
         "Save commemorative ending postcard (Starlight Night frame)",
       );
+      await expect(frameLive).toHaveText("Postcard frame: Starlight Night");
       expect(
         await page.evaluate(() => localStorage.getItem("cloverhollow-postcard-frame")),
       ).toBe("starlight");
@@ -119,6 +126,7 @@ test.describe("Milestone 322: Ending Credits Gamepad LB/RB Stationery Frame Cycl
         "aria-label",
         "Save commemorative ending postcard (Clover Meadow frame)",
       );
+      await expect(frameLive).toHaveText("Postcard frame: Clover Meadow");
       expect(
         await page.evaluate(() => localStorage.getItem("cloverhollow-postcard-frame")),
       ).toBe("meadow");
@@ -129,6 +137,7 @@ test.describe("Milestone 322: Ending Credits Gamepad LB/RB Stationery Frame Cycl
         "aria-label",
         "Save commemorative ending postcard (Classic Cream frame)",
       );
+      await expect(frameLive).toHaveText("Postcard frame: Classic Cream");
       expect(
         await page.evaluate(() => localStorage.getItem("cloverhollow-postcard-frame")),
       ).toBe("classic");

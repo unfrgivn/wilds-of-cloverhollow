@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 324)
+Last updated: 2026-11-28 (Milestone 325)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4499,11 +4499,19 @@ trunks keep its two exits.
   announcing `"Keepsake postcard saved!"` in `.photo-toast`. While Credits is open,
   pressing unmodified `F` (`+1`, or `Shift+F` `-1`), `[` (`-1`), or `]` (`+1`)
   cycles all 4 Storybook Postcard Stationery Frames live via `stepPostcardFrame`
-  before saving (`src/ui/credits.ts`, Milestone 304 / Track E19BB), and pressing
+  before saving (`src/ui/credits.ts`, Milestone 304 / Track E19BB), invoking
+  `createCredits` `onFrameStep` for `"paper-flip"` foley + light haptic
+  (`src/shell/shell-bindings.ts`, Milestone 325 / Track E19BN), and pressing
   Steam Deck / Gamepad `LB` (`-1`) or `RB` (`+1`) while `state.finale === "credits"`
   (and no title/QA overlay is open) likewise cycles all 4 Stationery Frames live
   via `stepPostcardFrame(bumperStep)` with choice-move foley and shell
   invalidation (`src/shell/input-shortcuts.ts`, Milestone 322 / Track E19BL).
+  Whenever `subscribePostcardFrame` fires while Credits is visible (from either
+  keyboard `F`/`[`/`]` or Gamepad `LB`/`RB`), a visually hidden offscreen status
+  region `.credits-frame-live` (`role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`) announces `Postcard frame: <Frame Label>` for VoiceOver
+  / screen readers with zero visual pixel change and clears its text on Credits
+  hide (`src/ui/credits.{ts,css}`, Milestone 325 / Track E19BN).
 - The shell steps the core on every credits tick, and the core holds the
   world still (only the tick, the previous input, and the resting pose
   change), so the ticks and their input stay a replay's.
@@ -7819,9 +7827,14 @@ trunks keep its two exits.
   Both hide automatically when Key Hints is off or during touch mode,
   title, dialogue, arcade, journal, credits, or QA overlays.
 - **"Ask Maddie" & Guiding Golden Butterfly Gentle Wayfinder** (`src/core/wayfinder.ts`,
-  `src/core/story-hint.ts`, `src/render/guiding-butterfly.ts`,
-  `src/platform/wayfinder-pref.ts`, `src/ui/maddie-hint.ts`, `src/ui/maddie-hint.css`,
-  Milestone 278 / Track E28):
+  `src/core/wayfinder-graph.ts`, `src/core/story-hint.ts`,
+  `src/render/guiding-butterfly.ts`, `src/platform/wayfinder-pref.ts`,
+  `src/ui/maddie-hint.ts`, `src/ui/maddie-hint.css`, Milestone 278 / Track E28;
+  pure zero-cycle `src/core/wayfinder-graph.ts` extracted in Milestone 325 / Track
+  E19BN for area-graph types, `STAR_GEM_ANCHORS`, anchor lookups, `polygonCentroid`,
+  `areaWayfinderEdges`, and `findAreaRoute`, re-exported identically from
+  `src/core/wayfinder.ts` so `wayfinder.ts` stays `< 450` lines and
+  `wayfinder-graph.ts` stays `< 275` lines):
   a pure, hash-safe, save-safe, toggleable wayfinder (default `"on"`, persisted
   in `cloverhollow-wayfinder`, synced to `data-wayfinder="on"|"off"`).
   - Pure Objective Resolver & BFS Pathfinder (`src/core/wayfinder.ts`):
@@ -8156,7 +8169,12 @@ trunks keep its two exits.
 
 ## 10. Save and load
 - **3 Illustrated Storybook Save Bookmarks (`src/shell/save-slots.ts`,
-  `src/shell/save-storage.ts`, Milestone 264 / Track E24):** Three isolated
+  `src/shell/save-slots-summary.ts`, `src/shell/save-storage.ts`, Milestone 264 /
+  Track E24; pure zero-I/O, zero-cycle `src/shell/save-slots-summary.ts` extracted
+  in Milestone 325 / Track E19BN for slot keys, `SLOT_THEMES`, `landAccentColor`,
+  `formatSavedTimestamp`, `partyIdsForSlot`, `summarizeSlot`, and `rawDigest`,
+  re-exported identically from `src/shell/save-slots.ts` so `save-slots.ts` stays
+  `< 430` lines and `save-slots-summary.ts` stays `< 290` lines):** Three isolated
   save slots (`SlotIndex = 1 | 2 | 3`, keys `cloverhollow-save-slot-1`,
   `cloverhollow-save-slot-2`, `cloverhollow-save-slot-3`) plus active bookmark
   pointer (`cloverhollow-active-slot`) and slot timestamp/mirror metadata

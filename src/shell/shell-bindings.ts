@@ -56,6 +56,7 @@ export type ShellUiTargets = {
   credits: {
     onClose: (handler: () => void) => void;
     onSavePostcard: (handler: (payload: CreditsSavePostcardPayload) => void) => void;
+    onFrameStep?: (handler: () => void) => void;
   };
   hudHints: { onAction: (handler: (action: HudHintAction) => void) => void };
   photoToast: { show: (message: string) => void; hide: () => void };
@@ -219,6 +220,10 @@ export function bindShellUiControls(deps: ShellUiBindingDeps): void {
   ui.credits.onClose(() => {
     ui.photoToast.hide();
     ui.touch.tapButton("confirm");
+  });
+  ui.credits.onFrameStep?.(() => {
+    sound.playEffect("paper-flip");
+    lightHaptic();
   });
   ui.credits.onSavePostcard(({ image, summary }) => {
     const caption = "Wilds of Cloverhollow";

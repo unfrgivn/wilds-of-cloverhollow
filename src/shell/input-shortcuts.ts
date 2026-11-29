@@ -219,7 +219,7 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
         const delta: -1 | 1 = event.shiftKey === true ? -1 : 1;
         if (deps.onCyclePhotoStamp !== undefined) deps.onCyclePhotoStamp(delta);
         else stepPostcardStamp(delta);
-        deps.invalidate(); return;
+        deps.playChoiceMove(); deps.invalidate(); return;
       }
       const frameIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);
       const frameId = frameIdx === -1 ? undefined : POSTCARD_FRAME_IDS[frameIdx];
@@ -236,7 +236,8 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       }
     }
     if (photoAction === "exit" && ctx.photoMode) {
-      event.preventDefault(); deps.setPhotoMode(false);
+      event.preventDefault(); event.stopPropagation();
+      deps.setPhotoMode(false); deps.swallow("cancel"); deps.clearKeyboardTaps();
     }
   };
 

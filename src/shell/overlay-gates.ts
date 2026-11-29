@@ -49,7 +49,9 @@ export function photoKeyAction(code: string): PhotoKeyAction | null {
   if (code === "KeyG") return "grid";
   if (code === "KeyF") return "frame";
   if (code === "KeyT") return "stamp";
-  if (code === "Escape" || code === "KeyB" || code === "Backspace") return "exit";
+  if (code === "Escape" || code === "KeyB" || code === "KeyX" || code === "Backspace") {
+    return "exit";
+  }
   return null;
 }
 

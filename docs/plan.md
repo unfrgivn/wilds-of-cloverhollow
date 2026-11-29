@@ -15651,5 +15651,17 @@ Sound follow-ups from Milestone 37:
   Playground/Rest e2e, and 109/109 Chromium `vitals` + `plaza` + `336` +
   `ui-gallery` tests.
 
+## Milestone 449: Photo Mode Universal `KeyX` Exit Parity, Cancel-Edge Swallow & `KeyT` Stamp Audio Parity (`overlay-gates.ts`, `input-shortcuts.ts`) + Zero-Cycle `src/shell/save-slots-storage.ts` & `src/render/playground-props.ts` Headroom Splits (Track E19EK) **Status:** ✅ Completed (2026-11-29)
+- **Photo Mode Universal `KeyX` Exit, Cancel-Edge Swallow & `KeyT` Stamp Audio Feedback (`src/shell/overlay-gates.ts` `216 < 220` lines, `src/shell/input-shortcuts.ts` `336 <= 340` lines):**
+  - Adds `code === "KeyX"` alongside `"Escape"`, `"KeyB"`, and `"Backspace"` in `photoKeyAction`, completing 100% `Escape`/`Backspace`/`KeyB`/`KeyX` cancel parity across every single overlay in Cloverhollow.
+  - Adds `deps.playChoiceMove()` right before `deps.invalidate()` on `photoAction === "stamp"` (`KeyT`/`Shift+KeyT`), matching `photoAction === "frame"` and Gamepad stamp cycling.
+  - Adds `event.stopPropagation(); deps.swallow("cancel"); deps.clearKeyboardTaps();` on `photoAction === "exit"` so exiting Photo Mode via `Escape`/`Backspace`/`KeyB`/`KeyX` never leaks a cancel edge into the next overworld tick.
+- **Zero-Cycle `src/shell/save-slots-storage.ts` Headroom Split (`src/shell/save-slots.ts` `415 -> 248 < 285` lines):**
+  - Extracts storage key/metadata serialization (`SlotKey`, `StoredSlotMeta`, `slotKeyOf`, `emptyStoredMeta`, `parseSlotMeta`, `formatSlotMeta`), boot/payload storage helpers, active-slot persistence, and legacy Slot 1 migration (`resolveLegacySlot1Migration`) into zero-cycle `src/shell/save-slots-storage.ts` (`152 < 160` lines, zero imports from `./save-slots`) while keeping `SaveSlotManager` & `restoreBootSlot` 100% identical.
+- **Zero-Cycle `src/render/playground-props.ts` Headroom Split (`src/render/playground-render.ts` `414 -> 263 < 285` lines):**
+  - Extracts playground/coastal/pass prop sprite mounting (`mountPlaygroundProp`) and per-tick texture/shadow/secondary/glint/flutter pose updates (`updateMountedPlaygroundProp`) into zero-cycle `src/render/playground-props.ts` (`163 < 165` lines, routed into `render-engine`, zero imports from `./playground-render`, re-exported `===` from `src/render/playground-render.ts`) with zero visual or API changes.
+- Evidence: `tests/unit/milestone-449.test.ts` and `tests/e2e/milestone-449.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-449`, `448`, `445`, `434`, `392`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `render-engine` `< 500 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `86` CSS files guarded), and Chromium & WebKit e2e (`milestone-449`, `448`, `378`, `392`, `390`, `e26-playground-puzzles`, `0` snapshot diffs).
+
 
 

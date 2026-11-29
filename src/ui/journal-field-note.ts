@@ -22,7 +22,7 @@ import {
 } from "./journal-overlay-nav";
 import { createJournalRibbonsShowcase } from "./journal-ribbons";
 import { createJournalSkillBook } from "./journal-skill-book";
-import { createJournalTreasuresCard } from "./journal-treasures-card";
+import { createJournalTreasuresCard, isTreasuresDismissKey } from "./journal-treasures-card";
 import { createJournalWeatherAlmanac } from "./journal-weather";
 import type { JukeboxTrack } from "../core/music";
 import { evaluateMeritRibbonsFromJournal } from "../core/ribbons";
@@ -326,24 +326,20 @@ export function createJournalFieldOverlays(options?: {
     returnToTreasures[key] = fromTreasures;
     if (fromTreasures) treasures.setCovered(true); else treasures.clear();
   };
-  const openRibbons = (
-    view: JournalFieldNoteSource | null, returnTarget?: HTMLElement | null,
-  ): void => {
+  const openRibbons = (view: JournalFieldNoteSource | null, target?: HTMLElement | null): void => {
     const source = view ?? latestView;
     if (source === null) return;
-    prepareTreasuresReturn("ribbons", returnTarget, ribbonsShowcase.treasuresBtn);
-    ribbonsShowcase.open(evaluateMeritRibbonsFromJournal(source), returnTarget);
+    prepareTreasuresReturn("ribbons", target, ribbonsShowcase.treasuresBtn);
+    ribbonsShowcase.open(evaluateMeritRibbonsFromJournal(source), target);
   };
   const syncPins = (view: JournalFieldNoteSource, anchor?: Element): void =>
     badgesShowcase.syncTriggers(view.badges, anchor);
-  const openPins = (
-    view: JournalFieldNoteSource | null, returnTarget?: HTMLElement | null,
-  ): void => {
+  const openPins = (view: JournalFieldNoteSource | null, target?: HTMLElement | null): void => {
     const source = view ?? latestView;
     if (source?.badges === undefined) return;
     attachOverlay(badgesShowcase.overlay);
-    prepareTreasuresReturn("pins", returnTarget, badgesShowcase.treasuresBtn);
-    badgesShowcase.open(source.badges, returnTarget);
+    prepareTreasuresReturn("pins", target, badgesShowcase.treasuresBtn);
+    badgesShowcase.open(source.badges, target);
   };
 
   fieldPrev.addEventListener("click", () => { stepFieldNote(-1); });
@@ -386,8 +382,7 @@ export function createJournalFieldOverlays(options?: {
     return false;
   };
   const focusFieldAndSync = (): void => {
-    if (!fieldBackdrop.hidden) fieldCard.focus({ preventScroll: true });
-    syncVisibility();
+    if (!fieldBackdrop.hidden) fieldCard.focus({ preventScroll: true }); syncVisibility();
   };
 
   return {
@@ -437,11 +432,15 @@ export function createJournalFieldOverlays(options?: {
       if (childModals.some((modal) => modal.handleKeydown(event))) return true;
       if (treasures.handleKeydown(event)) return true;
       if (inspectedItem === null) return false;
-      const lr = event.key === "ArrowLeft" || event.key === "ArrowRight";
-      if (event.key === "Escape") {
+      const unmod = !event.ctrlKey && !event.metaKey && !event.altKey;
+      const { key, code } = event;
+      const delta: -1 | 1 | 0 =
+        key === "ArrowLeft" || (unmod && (key === "[" || code === "BracketLeft")) ? -1
+        : key === "ArrowRight" || (unmod && (key === "]" || code === "BracketRight")) ? 1 : 0;
+      if (isTreasuresDismissKey(event)) {
         event.preventDefault(); event.stopPropagation(); closeFieldNote();
-      } else if (!fieldBackdrop.hidden && lr) {
-        event.preventDefault(); stepFieldNote(event.key === "ArrowRight" ? 1 : -1);
+      } else if (!fieldBackdrop.hidden && delta !== 0) {
+        event.preventDefault(); event.stopPropagation(); stepFieldNote(delta);
       }
       return true;
     },

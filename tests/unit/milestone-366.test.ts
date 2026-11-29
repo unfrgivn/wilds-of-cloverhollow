@@ -91,7 +91,9 @@ describe(
       const creditsSrc = readFileSync("src/ui/credits.ts", "utf8");
       expect(creditsSrc).toContain("POSTCARD_FRAME_IDS");
       expect(creditsSrc).toContain("setPostcardFrame");
-      expect(creditsSrc).toContain('import { modalDigitIndex } from "./journal-nav";');
+      expect(creditsSrc).toMatch(
+        /import \{[^}]*\bmodalDigitIndex\b[^}]*\} from "\.\/journal-nav";/,
+      );
       expect(creditsSrc).toContain('event.key === "s" || event.key === "S"');
       expect(creditsSrc).toContain("modalDigitIndex(event, POSTCARD_FRAME_IDS.length)");
       expect(creditsSrc).toContain("setPostcardFrame(targetFrame);");

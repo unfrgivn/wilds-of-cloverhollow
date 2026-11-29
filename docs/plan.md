@@ -13205,6 +13205,40 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-355.test.ts`, `tests/e2e/milestone-355.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`18` files / `64` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `158.79 kB`, max app chunk `render-engine` `391.14 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `60` CSS files guarded), and 10/10 Chromium & WebKit e2e (`milestone-355`, `353`, `e23-battle-mastery-bestiary`).
 
+## Milestone 356: Clubhouse Magical Garden One-Tap `💧 Water All` / `🌸 Harvest All` Quick-Care Bar & Live Workbench Tab Readiness Badges (`src/ui/workbench-actions.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Brings one-tap Stardew-style garden care and live tab readiness visibility
+  to Fae's Living Clubhouse Magical Garden & Inventor Workbench, letting
+  players water every thirsty bed (preserving Rainbow Sunshower `+1 Dew`
+  bonuses) or harvest every ready bloom in one click while surfacing live
+  actionable badges on all 3 Workbench tabs (`Magical Garden`, `Craft Snacks`,
+  `Tool Upgrades`) — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform`, `src/render`, `src/shell`, `src/ui/workbench.css`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Pure Batch Actions & Readiness Badges (`src/ui/workbench-actions.ts` `164 <
+  170`, `src/ui/workbench-actions.css` `61 < 110`, `src/ui/workbench.ts` `457 <
+  460`, `src/ui/workbench-panels.ts` `479 <= 520`):
+  - Exported pure `waterAllBeds`, `harvestAllBeds`, `workbenchTabReadiness`,
+    `workbenchTabBadgeSpec`, `buildGardenQuickBar`, and
+    `applyWorkbenchTabBadge` (routed cleanly into `ui-overlays` with zero
+    circular imports).
+  - Rendered dashed `.workbench-quickbar` (`role="group"`) with `💧 Water All
+    (N)` (`garden-water` foley) and `🌸 Harvest All (N)` (`tool-sparkle` foley),
+    enriched tab `aria-label`s alongside visual `.workbench-tab-badge` pills,
+    added `wbQuick` focus preservation, and enforced 100% zero-sticky-hover,
+    `#6b9e56` `:focus-visible`, dual Reduced Motion, and `>= 44 px` touch
+    targets.
+- Evidence: `tests/unit/milestone-356.test.ts`,
+  `tests/e2e/milestone-356.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m354-workbench-quickcare-1280.jpg` and
+  `m354-workbench-quickcare-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**434/434 unit files / 2,850 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `158.79 kB`, max
+  non-vendor `391.05 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `61` CSS files guarded), and
+  9/9 Chromium & WebKit `milestone-356`/`341`/`279`/`248`/`e8-garden-workbench`
+  e2e tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

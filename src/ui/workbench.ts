@@ -11,6 +11,7 @@ import {
 } from "./decor-picker";
 import { modalDigitIndex } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
+import { applyWorkbenchTabBadge, workbenchTabReadiness } from "./workbench-actions";
 import {
   buildBloomBar, buildGardenPanel, buildSnacksPanel, buildUpgradesPanel,
   el, mkBtn, type WorkbenchFeedback, type WorkbenchTab,
@@ -85,9 +86,9 @@ function renderSignature(state: State, tab: WorkbenchTab, toast: string): string
 
 function focusKeyOf(btn: HTMLButtonElement): string | null {
   return (
-    btn.dataset.wbAction ?? btn.dataset.wbTab ?? btn.dataset.wbUpgrade ??
-    btn.dataset.wbCraft ?? btn.dataset.wbHarvest ?? btn.dataset.wbWater ??
-    btn.dataset.wbBuySeed ?? btn.dataset.wbPlant ?? null
+    btn.dataset.wbAction ?? btn.dataset.wbTab ?? btn.dataset.wbQuick ??
+    btn.dataset.wbUpgrade ?? btn.dataset.wbCraft ?? btn.dataset.wbHarvest ??
+    btn.dataset.wbWater ?? btn.dataset.wbBuySeed ?? btn.dataset.wbPlant ?? null
   );
 }
 
@@ -225,6 +226,7 @@ export function createWorkbench(
     const bar = el("div", "workbench-toolbar");
     const tabs = el("div", "workbench-tabs");
     tabs.setAttribute("role", "tablist");
+    const readiness = workbenchTabReadiness(deps.world, state, getCozyWeatherMode());
     const tabSpecs: readonly { id: WorkbenchTab; label: string }[] = [
       { id: "garden", label: "Magical Garden" },
       { id: "snacks", label: "Craft Snacks" },
@@ -233,12 +235,10 @@ export function createWorkbench(
     for (const spec of tabSpecs) {
       const btn = mkBtn("workbench-tab", spec.label, () => {
         if (currentTab === spec.id) return;
-        currentTab = spec.id;
-        toastMessage = "";
-        restoreFocus = true;
-        deps.onFeedback?.("tab");
-        draw();
+        currentTab = spec.id; toastMessage = ""; restoreFocus = true;
+        deps.onFeedback?.("tab"); draw();
       });
+      applyWorkbenchTabBadge(btn, spec.label, spec.id, readiness);
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", String(currentTab === spec.id));
       btn.dataset.wbTab = spec.id;

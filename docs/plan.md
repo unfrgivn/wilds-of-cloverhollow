@@ -15612,5 +15612,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-447.test.ts` plus Chromium & WebKit e2e (`milestone-447`, `446`, `381`, `382`, `ending`, `plaza`).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-447`, `446`, `445`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `render-engine` `< 500 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `85` CSS files guarded), and Chromium & WebKit e2e (`milestone-447`, `446`, `381`, `382`, `ending`, `plaza`, `0` snapshot diffs).
 
+## Milestone 448: Cloverhollow Playground Living Joy — Ride-Momentum Pastel Watercolor Sparkles (`src/render/overworld-playground-vfx.ts`), Storybook Playground Activity Plaque with Fae & Partner Medallions (`src/ui/playground-plaque.{ts,css}`) & Smiling Fae Medallion on Overworld Heal Toast (`src/ui/overworld-vitals.ts`) **Status:** ✅ Completed (2026-11-29)
+- Celebrates every Cloverhollow Playground activity (`Meadow Swings`, `Clover
+  Seesaw` with Maddie/Sue/Jordan, `Twist Slide`, `Sunny Sandbox`, and `Scenic
+  Lookout` binoculars) with dynamic momentum-scaled pastel watercolor joy
+  sparkles & hearts (reusing the pre-allocated 32-sprite `overworld:heal-burst`
+  pool with zero extra Pixi containers or idle draw calls!), a serene
+  bottom-center **Storybook Playground Plaque** showing Fae & her seesaw
+  partner's smiling circular watercolor medallions, live pump/bounce/find badge,
+  and touch-aware controls hint, PLUS frames `.overworld-heal-toast` with Fae's
+  smiling `22 px` watercolor medallion — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/ui/battle*`, `src/ui/journal*`,
+  `src/ui/overworld-vitals.css`, or `content/` edits, zero save-version bumps,
+  zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Pure Zero-Pixi Playground Joy VFX (`src/render/overworld-playground-vfx.ts`
+  `113 < 115`, `src/render/overworld-effects.ts` `410 <= 415`,
+  `src/render/view.ts` `409 <= 415`):
+  - Exported `PLAYGROUND_VFX_TINTS` and `computePlaygroundJoyMotes` (`5..8`
+    momentum-scaled pastel sprites, `[]` on binoculars for serene lookout view,
+    strict `rotation: 0` static Reduced-Motion parity).
+- Storybook Playground Plaque & Heal-Toast Medallion
+  (`src/ui/playground-plaque.ts` `123 < 130`, `src/ui/playground-plaque.css`
+  `93 < 95`, `src/shell/vitals-flow.ts` `323`, `src/ui/overworld-vitals.ts`
+  `207`):
+  - Exported pure `describePlaygroundActivity` and `createPlaygroundPlaque`
+    (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`, non-shrinking
+    entrance, 100% zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced
+    Motion, `-webkit-touch-callout: none`, and clean `874×402` phone clearance
+    from `.touch-ride-bar`).
+- Evidence: `tests/unit/milestone-448.test.ts`,
+  `tests/e2e/milestone-448.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m447-playground-swings-1280.jpg` and
+  `m447-playground-seesaw-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**526/526 unit files / 3,141 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `167.65 kB`, max
+  non-vendor `409.97 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 16/16 Chromium & WebKit
+  Playground/Rest e2e, and 109/109 Chromium `vitals` + `plaza` + `336` +
+  `ui-gallery` tests.
+
 
 

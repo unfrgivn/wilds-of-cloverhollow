@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite } from "pixi.js";
-import type { Area, NpcLifeSnapshot, Point, State, World } from "../core";
+import type { Area, NpcLifeSnapshot, PlaygroundActivity, Point, State, World } from "../core";
 import type { WeatherBiome } from "../core/weather";
 import {
   CLUBHOUSE_PRIZES_ALIAS,
@@ -31,6 +31,7 @@ import {
   type HealBurstParticle,
   type HealBurstRenderInfo,
 } from "./overworld-heal-vfx";
+import { computePlaygroundJoyMotes } from "./overworld-playground-vfx";
 import { computeRestingAmbientMotes } from "./overworld-rest-vfx";
 import {
   computeLanternMote,
@@ -209,6 +210,7 @@ export class OverworldEffectsController {
     playerPos: Point,
     reducedMotion: boolean,
     restingAnchor: { point: Point; biome: WeatherBiome } | null = null,
+    playgroundAnchor: { point: Point; activity: PlaygroundActivity } | null = null,
   ): void {
     if (state.area === "harness" || state.battle !== null || state.arcade !== null) {
       this.clearHealBurst(); return;
@@ -241,6 +243,10 @@ export class OverworldEffectsController {
       particles = computeRestingAmbientMotes(
         restingAnchor.point, restingAnchor.biome, state.tick, reducedMotion,
       );
+    } else if (!isBurst && playgroundAnchor !== null) {
+      particles = computePlaygroundJoyMotes(
+        playgroundAnchor.point, playgroundAnchor.activity, state.tick, reducedMotion,
+      );
     }
     if (particles.length === 0) {
       this.healBurstActiveCount = 0; this.restingMoteActiveCount = 0;
@@ -268,7 +274,7 @@ export class OverworldEffectsController {
       visibleCount += 1;
     }
     this.healBurstActiveCount = isBurst ? visibleCount : 0;
-    this.restingMoteActiveCount = isBurst ? 0 : visibleCount;
+    this.restingMoteActiveCount = !isBurst && restingAnchor !== null ? visibleCount : 0;
     this.healBurstLayer.visible = visibleCount > 0;
   }
 

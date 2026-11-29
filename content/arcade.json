@@ -20,35 +20,40 @@
         "x": 420,
         "z": 190,
         "level": 0,
-        "on": []
+        "on": [],
+        "tilt": -4
       },
       {
         "prize": "cat-plush",
         "x": 560,
         "z": 170,
         "level": 0,
-        "on": []
+        "on": [],
+        "tilt": 3
       },
       {
         "prize": "hamster-plush",
         "x": 720,
         "z": 190,
         "level": 0,
-        "on": []
+        "on": [],
+        "tilt": -3
       },
       {
         "prize": "owl-plush",
         "x": 330,
         "z": 330,
         "level": 0,
-        "on": []
+        "on": [],
+        "tilt": 5
       },
       {
         "prize": "raccoon-plush",
         "x": 640,
         "z": 370,
         "level": 0,
-        "on": []
+        "on": [],
+        "tilt": -5
       },
       {
         "prize": "bunny-plush",
@@ -58,7 +63,8 @@
         "on": [
           "frog-plush",
           "owl-plush"
-        ]
+        ],
+        "tilt": 4
       },
       {
         "prize": "squirrel-plush",
@@ -67,7 +73,8 @@
         "level": 1,
         "on": [
           "raccoon-plush"
-        ]
+        ],
+        "tilt": -4
       },
       {
         "prize": "bluebird-plush",
@@ -77,7 +84,8 @@
         "on": [
           "hamster-plush",
           "raccoon-plush"
-        ]
+        ],
+        "tilt": 5
       },
       {
         "prize": "pup-plush",
@@ -87,7 +95,307 @@
         "on": [
           "bunny-plush",
           "squirrel-plush"
-        ]
+        ],
+        "tilt": -2
+      }
+    ],
+    "crowd": [
+      {
+        "id": "crowd-01",
+        "prize": "hamster-plush",
+        "x": 175,
+        "z": 418,
+        "level": 0,
+        "tilt": -13,
+        "flip": false
+      },
+      {
+        "id": "crowd-02",
+        "prize": "bunny-plush",
+        "x": 275,
+        "z": 422,
+        "level": 0,
+        "tilt": 11,
+        "flip": true
+      },
+      {
+        "id": "crowd-03",
+        "prize": "squirrel-plush",
+        "x": 395,
+        "z": 416,
+        "level": 0,
+        "tilt": -10,
+        "flip": false
+      },
+      {
+        "id": "crowd-04",
+        "prize": "bluebird-plush",
+        "x": 520,
+        "z": 422,
+        "level": 0,
+        "tilt": 12,
+        "flip": true
+      },
+      {
+        "id": "crowd-05",
+        "prize": "pup-plush",
+        "x": 745,
+        "z": 418,
+        "level": 0,
+        "tilt": -11,
+        "flip": false
+      },
+      {
+        "id": "crowd-06",
+        "prize": "hamster-plush",
+        "x": 880,
+        "z": 405,
+        "level": 0,
+        "tilt": 14,
+        "flip": true
+      },
+      {
+        "id": "crowd-07",
+        "prize": "squirrel-plush",
+        "x": 195,
+        "z": 335,
+        "level": 0,
+        "tilt": 13,
+        "flip": true
+      },
+      {
+        "id": "crowd-08",
+        "prize": "pup-plush",
+        "x": 245,
+        "z": 350,
+        "level": 0,
+        "tilt": -12,
+        "flip": true
+      },
+      {
+        "id": "crowd-09",
+        "prize": "cat-plush",
+        "x": 465,
+        "z": 360,
+        "level": 0,
+        "tilt": 9,
+        "flip": true
+      },
+      {
+        "id": "crowd-10",
+        "prize": "squirrel-plush",
+        "x": 885,
+        "z": 325,
+        "level": 0,
+        "tilt": -13,
+        "flip": false
+      },
+      {
+        "id": "crowd-11",
+        "prize": "hamster-plush",
+        "x": 345,
+        "z": 280,
+        "level": 0,
+        "tilt": 14,
+        "flip": true
+      },
+      {
+        "id": "crowd-12",
+        "prize": "bluebird-plush",
+        "x": 492,
+        "z": 222,
+        "level": 0,
+        "tilt": 11,
+        "flip": false
+      },
+      {
+        "id": "crowd-13",
+        "prize": "bunny-plush",
+        "x": 642,
+        "z": 215,
+        "level": 0,
+        "tilt": -12,
+        "flip": true
+      },
+      {
+        "id": "crowd-14",
+        "prize": "frog-plush",
+        "x": 808,
+        "z": 235,
+        "level": 0,
+        "tilt": 13,
+        "flip": false
+      },
+      {
+        "id": "crowd-15",
+        "prize": "owl-plush",
+        "x": 642,
+        "z": 165,
+        "level": 0,
+        "tilt": -10,
+        "flip": true
+      },
+      {
+        "id": "crowd-16",
+        "prize": "pup-plush",
+        "x": 805,
+        "z": 168,
+        "level": 0,
+        "tilt": 12,
+        "flip": false
+      },
+      {
+        "id": "crowd-17",
+        "prize": "owl-plush",
+        "x": 886,
+        "z": 176,
+        "level": 0,
+        "tilt": -14,
+        "flip": true
+      },
+      {
+        "id": "crowd-18",
+        "prize": "cat-plush",
+        "x": 195,
+        "z": 382,
+        "level": 1,
+        "tilt": -14,
+        "flip": true
+      },
+      {
+        "id": "crowd-19",
+        "prize": "frog-plush",
+        "x": 295,
+        "z": 386,
+        "level": 1,
+        "tilt": 12,
+        "flip": false
+      },
+      {
+        "id": "crowd-20",
+        "prize": "raccoon-plush",
+        "x": 425,
+        "z": 380,
+        "level": 1,
+        "tilt": -11,
+        "flip": true
+      },
+      {
+        "id": "crowd-21",
+        "prize": "hamster-plush",
+        "x": 558,
+        "z": 392,
+        "level": 1,
+        "tilt": 13,
+        "flip": false
+      },
+      {
+        "id": "crowd-22",
+        "prize": "owl-plush",
+        "x": 700,
+        "z": 388,
+        "level": 1,
+        "tilt": -12,
+        "flip": false
+      },
+      {
+        "id": "crowd-23",
+        "prize": "bunny-plush",
+        "x": 858,
+        "z": 374,
+        "level": 1,
+        "tilt": 11,
+        "flip": true
+      },
+      {
+        "id": "crowd-24",
+        "prize": "raccoon-plush",
+        "x": 250,
+        "z": 312,
+        "level": 1,
+        "tilt": -13,
+        "flip": true
+      },
+      {
+        "id": "crowd-25",
+        "prize": "raccoon-plush",
+        "x": 825,
+        "z": 248,
+        "level": 1,
+        "tilt": -14,
+        "flip": false
+      },
+      {
+        "id": "crowd-26",
+        "prize": "bluebird-plush",
+        "x": 240,
+        "z": 372,
+        "level": 2,
+        "tilt": 13,
+        "flip": true
+      },
+      {
+        "id": "crowd-27",
+        "prize": "frog-plush",
+        "x": 615,
+        "z": 385,
+        "level": 2,
+        "tilt": 10,
+        "flip": false
+      },
+      {
+        "id": "crowd-28",
+        "prize": "cat-plush",
+        "x": 768,
+        "z": 342,
+        "level": 2,
+        "tilt": -13,
+        "flip": false
+      },
+      {
+        "id": "crowd-29",
+        "prize": "squirrel-plush",
+        "x": 455,
+        "z": 92,
+        "level": 0,
+        "tilt": -12,
+        "flip": true
+      },
+      {
+        "id": "crowd-30",
+        "prize": "bunny-plush",
+        "x": 575,
+        "z": 84,
+        "level": 0,
+        "tilt": 11,
+        "flip": false
+      },
+      {
+        "id": "crowd-31",
+        "prize": "bluebird-plush",
+        "x": 695,
+        "z": 88,
+        "level": 0,
+        "tilt": -10,
+        "flip": true
+      },
+      {
+        "id": "crowd-32",
+        "prize": "cat-plush",
+        "x": 815,
+        "z": 82,
+        "level": 0,
+        "tilt": 13,
+        "flip": true
+      },
+      {
+        "id": "crowd-33",
+        "prize": "hamster-plush",
+        "x": 906,
+        "z": 108,
+        "level": 0,
+        "tilt": -14,
+        "flip": true
       }
     ],
     "lines": {

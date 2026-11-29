@@ -11,11 +11,10 @@ import {
   integerIn,
   isFiniteNumber,
   isPositive,
-  pointTuple,
   record,
-  strings,
   type Box,
 } from "./parsers";
+import { parseClaw, parseClawCalibration } from "./claw-parser";
 import {
   parseCook,
   parseCookCalibration,
@@ -26,7 +25,6 @@ import {
 } from "./minigame-parsers";
 import type {
   ArcadeContent,
-  ClawCalibration,
   CometCalibration,
   CometContent,
   CounterContent,
@@ -38,6 +36,7 @@ import type {
 } from "../core";
 
 export {
+  parseClawCalibration,
   parseCook,
   parseCookCalibration,
   parseFish,
@@ -61,90 +60,25 @@ function parsePrizes(value: unknown): ArcadeContent["prizes"] {
   return prizes;
 }
 
-// The claw machine (content/arcade.json, spec 8.2): the box, the claw's
-// travel, its numbers, the heap, and the lines.
+// The arcade games (content/arcade.json, spec 8.2): claw, skee-ball, mole,
+// comet, microwave cooking, fishing, taco truck, and the ticket counter.
 export function parseArcade(value: unknown, prizesValue: unknown): ArcadeContent {
   const file = "content/arcade.json";
   field(record(prizesValue) && typeof prizesValue.atlas === "string",
     "content/prizes.json", "atlas");
   const prizes = parsePrizes(prizesValue);
-  field(record(value) && record(value.claw), file, "claw");
-  const claw = value.claw;
-  const intField = (
-    source: Record<string, unknown>,
-    name: string,
-    minimum: number,
-    label = `claw.${name}`,
-  ): number => integerIn(source, name, minimum, file, label);
-  field(record(claw.box), file, "claw.box");
-  const clawBox = {
-    width: intField(claw.box, "width", 1, "claw.box.width"),
-    depth: intField(claw.box, "depth", 1, "claw.box.depth"),
-  };
-  const railLeft = intField(claw, "railLeft", 0);
-  const railRight = intField(claw, "railRight", 0);
-  field(railLeft < railRight && railRight <= clawBox.width, file, "claw rail");
-  const depthFront = intField(claw, "depthFront", 0);
-  const depthBack = intField(claw, "depthBack", 0);
-  field(depthFront < depthBack && depthBack <= clawBox.depth, file, "claw depth");
-  const reach = intField(claw, "reach", 1);
-  field(array(claw.heap) && claw.heap.length > 0, file, "claw.heap");
-  const heap: HeapPlush[] = claw.heap.map((item, index) => {
-    const label = `claw.heap[${index}]`;
-    field(record(item) && typeof item.prize === "string" && strings(item.on), file, label);
-    field(prizes.some((prize) => prize.id === item.prize), file, `${label}.prize`);
-    const x = intField(item, "x", railLeft, `${label}.x`);
-    const z = intField(item, "z", depthFront, `${label}.z`);
-    field(x <= railRight && z <= depthBack, file, `${label} position`);
-    const level = intField(item, "level", 0, `${label}.level`);
-    return { prize: item.prize, x, z, level, on: item.on };
-  });
-  heap.forEach((plush, index) => {
-    const label = `claw.heap[${index}]`;
-    field(heap.findIndex((other) => other.prize === plush.prize) === index, file,
-      `${label}: duplicate prize`);
-    field(plush.level === 0 ? plush.on.length === 0 : plush.on.length > 0, file,
-      `${label}.on: a plush on the floor rests on nothing, one above on something`);
-    for (const id of plush.on) {
-      const under = heap.find((other) => other.prize === id);
-      const near = under !== undefined &&
-        (plush.x - under.x) * (plush.x - under.x) + (plush.z - under.z) * (plush.z - under.z) <=
-          9 * reach * reach;
-      field(under !== undefined && under.level === plush.level - 1 && near, file,
-        `${label}.on: ${id} is not one level down within three reaches`);
-    }
-    // The claw rests over the chute; nothing in the heap may be in reach there.
-    field((railLeft - plush.x) * (railLeft - plush.x) +
-      (depthFront - plush.z) * (depthFront - plush.z) > reach * reach, file,
-      `${label}: in reach of the chute`);
-  });
-  const lines = claw.lines;
-  field(record(lines) && typeof lines.slide === "string" && typeof lines.push === "string" &&
-    typeof lines.won === "string" && lines.won.includes("{prize}") &&
-    typeof lines.missed === "string" && typeof lines.stuck === "string" &&
-    typeof lines.prizeTitle === "string", file, "claw.lines");
+  field(record(value), file, "arcade");
+  const claw = parseClaw(value.claw, file, prizes);
   return {
     atlas: prizesValue.atlas,
-    claw: {
-      box: clawBox, railLeft, railRight, depthFront, depthBack, reach,
-      speed: intField(claw, "speed", 1),
-      dropTicks: intField(claw, "dropTicks", 1),
-      grabTicks: intField(claw, "grabTicks", 1),
-      liftTicks: intField(claw, "liftTicks", 1),
-      releaseTicks: intField(claw, "releaseTicks", 1),
-      heap,
-      lines: {
-        slide: lines.slide, push: lines.push, won: lines.won, missed: lines.missed,
-        stuck: lines.stuck, prizeTitle: lines.prizeTitle,
-      },
-    },
+    claw,
     skee: parseSkee(value.skee, file),
     mole: parseMole(value.mole, file),
     comet: parseComet(value.comet, file),
     cook: parseCook(value.cook, file),
     fish: parseFish(value.fish, file),
     taco: parseTaco(value.taco, file),
-    counter: parseCounter(value.counter, file, prizes, heap),
+    counter: parseCounter(value.counter, file, prizes, claw.heap),
     prizes,
   };
 }
@@ -299,38 +233,6 @@ function parseCounter(
     field(items.findIndex((other) => other.prize === item.prize) === index, file,
       `counter.prizes[${index}] (a duplicate prize)`));
   return { prizes: items };
-}
-
-// The claw machine painting's calibration (spec 8.2): every number finite,
-// the window and the plate inside the image, the floor's back edge above and
-// narrower than its front, the ceiling meeting the glass above the back wall,
-// and the chute's mouth four points on the floor.
-export function parseClawCalibration(value: unknown, file: string): ClawCalibration {
-  const { raw, image, size, bounds } = calibrationHeader(value, file);
-  const level = (item: unknown): item is { y: number } => record(item) && isFiniteNumber(item.y);
-  const rounded = (item: unknown): item is Box & { radius: number } =>
-    record(item) && isFiniteNumber(item.radius) && item.radius >= 0 && box(item);
-  field(rounded(raw.glass) && insideBox(raw.glass, bounds), file, "glass");
-  field(box(raw.plate) && insideBox(raw.plate, bounds), file, "plate");
-  field(record(raw.floor) && edge(raw.floor.front) && edge(raw.floor.back) &&
-    raw.floor.back.y < raw.floor.front.y &&
-    raw.floor.back.right - raw.floor.back.left <
-      raw.floor.front.right - raw.floor.front.left, file, "floor");
-  field(record(raw.ceiling) && level(raw.ceiling.front) && level(raw.ceiling.back) &&
-    raw.ceiling.front.y < raw.ceiling.back.y &&
-    raw.ceiling.back.y < raw.floor.back.y, file, "ceiling");
-  field(record(raw.chute) && array(raw.chute.mouth) && raw.chute.mouth.length === 4 &&
-    raw.chute.mouth.every(pointTuple), file, "chute.mouth");
-  const { glass, plate } = raw;
-  return {
-    image,
-    size,
-    glass: { x: glass.x, y: glass.y, w: glass.w, h: glass.h, radius: glass.radius },
-    floor: { front: { ...raw.floor.front }, back: { ...raw.floor.back } },
-    ceiling: { front: { y: raw.ceiling.front.y }, back: { y: raw.ceiling.back.y } },
-    chute: { mouth: raw.chute.mouth.map(([x, y]) => [x, y]) },
-    plate: { x: plate.x, y: plate.y, w: plate.w, h: plate.h },
-  };
 }
 
 // The Boop-a-Mole painting's calibration (spec 8.2): every number finite, the

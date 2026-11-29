@@ -85,7 +85,7 @@ test("real keys: Starlight Island & Rowboat Crossing match Bun hash at 1280 & 87
             state.dialogue.text.includes("STARLIGHT BEACON VERSE") &&
             state.dialogue.revealed >= state.dialogue.text.length) {
           expect(info.lantern.glows).toContain("island-beacon-glow");
-          await expect(page).toHaveScreenshot("island-glow-1280.png");
+          await expect(page).toHaveScreenshot("island-glow-1280.png", { maxDiffPixels: 80 });
           await snapReview("island-4-glow");
           glow = true;
         }

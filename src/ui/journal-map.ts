@@ -114,6 +114,7 @@ export function createJournalMapPage(
 
   const inspector = element("div", "journal-atlas-inspector");
   inspector.setAttribute("aria-live", "polite");
+  inspector.setAttribute("aria-atomic", "true");
   const inspectorHead = element("div", "journal-atlas-inspector-head");
   const inspectorEyebrow = element("span", "journal-atlas-eyebrow");
   const inspectorTitle = element("span", "journal-atlas-inspector-title");

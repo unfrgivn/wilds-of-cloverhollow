@@ -252,6 +252,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   textEl("h3", "journal-bestiary-title", "STRATEGY BESTIARY", titleWrap);
   const countPill = element("span", "journal-bestiary-count", titleWrap);
   setAttribute(countPill, "aria-live", "polite");
+  setAttribute(countPill, "aria-atomic", "true");
   const closeBtn = makeButton("journal-bestiary-close", "Close Strategy Bestiary", "×");
   head.append(closeBtn);
 
@@ -269,6 +270,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   setAttrs(roster, { role: "list", "aria-label": "Bestiary roster" });
   const detail = element("section", "journal-bestiary-detail", body);
   setAttribute(detail, "aria-live", "polite");
+  setAttribute(detail, "aria-atomic", "true");
 
   const footer = element("div", "journal-bestiary-footer", card);
   const pager = element("div", "journal-bestiary-pager", footer);

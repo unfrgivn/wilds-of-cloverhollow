@@ -109,6 +109,7 @@ export function createWorkbench(
   const statusEl = el("div", "workbench-status");
   statusEl.setAttribute("role", "status");
   statusEl.setAttribute("aria-live", "polite");
+  statusEl.setAttribute("aria-atomic", "true");
   backdrop.append(modal, statusEl);
   root.append(backdrop);
 

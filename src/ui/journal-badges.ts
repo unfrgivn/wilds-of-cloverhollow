@@ -65,6 +65,7 @@ export function createJournalBadgesShowcase(options?: {
   const metaWrap = element("div", "journal-pins-meta");
   const ppPill = element("div", "journal-pins-pp");
   ppPill.setAttribute("aria-live", "polite");
+  ppPill.setAttribute("aria-atomic", "true");
   const ppText = element("span", "journal-pins-pp-text");
   const ppDots = element("span", "journal-pins-pp-dots");
   ppDots.setAttribute("aria-hidden", "true");
@@ -72,6 +73,7 @@ export function createJournalBadgesShowcase(options?: {
   const coinsPill = element("span", "journal-pins-coins");
   const countPill = element("span", "journal-pins-count");
   countPill.setAttribute("aria-live", "polite");
+  countPill.setAttribute("aria-atomic", "true");
   metaWrap.append(ppPill, coinsPill, countPill);
   titleWrap.append(createPinEmblem("journal-pins-emblem"), title, metaWrap);
   const closeBtn = makeButton("journal-pins-close", "Close Backpack Charm Pins", "×");

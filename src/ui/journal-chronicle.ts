@@ -155,6 +155,7 @@ export function createJournalChronicle(
   const title = element("h3", "journal-chronicle-title"); title.textContent = "VALLEY CHRONICLE";
   const countPill = element("span", "journal-chronicle-count");
   countPill.setAttribute("aria-live", "polite");
+  countPill.setAttribute("aria-atomic", "true");
   titleWrap.append(makeSvg("journal-chronicle-emblem", HEADER_CHRONICLE_MARKUP), title, countPill);
   const closeBtn = makeButton("journal-chronicle-close", "Close Valley Chronicle", "×");
   head.append(closeBtn);

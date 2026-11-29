@@ -62,6 +62,7 @@ export function createRewardSticker(root: HTMLElement): {
   const card = element("section", "battle-reward");
   card.setAttribute("role", "status");
   card.setAttribute("aria-live", "polite");
+  card.setAttribute("aria-atomic", "true");
   const title = element("div", "battle-reward-title");
   const image = element("div", "battle-reward-image die-cut");
   image.setAttribute("role", "img");
@@ -98,6 +99,7 @@ export function createStatusPills(
   const row = element("div", `battle-status-row is-${side}`);
   row.setAttribute("role", "status");
   row.setAttribute("aria-live", "polite");
+  row.setAttribute("aria-atomic", "true");
   row.hidden = true;
   root.append(row);
   let lastSig = "";

@@ -320,6 +320,11 @@
   cursor: default;
   opacity: 0.92;
 }
+.taco-bowl:focus-visible,
+.taco-escape:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
 .taco-bowl-sprite {
   flex: 1;
   width: 78%;

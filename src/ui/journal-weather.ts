@@ -165,6 +165,7 @@ export function createJournalWeatherAlmanac(options?: {
 
   const effectsCard = element("section", "journal-weather-effects", card);
   setAttribute(effectsCard, "aria-live", "polite");
+  setAttribute(effectsCard, "aria-atomic", "true");
   const effectsHead = element("div", "journal-weather-effects-head", effectsCard);
   const effectsEyebrow = element("span", "journal-weather-effects-eyebrow", effectsHead);
   const noteEl = element("span", "journal-weather-effects-note", effectsHead);

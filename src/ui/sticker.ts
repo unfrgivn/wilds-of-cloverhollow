@@ -104,9 +104,11 @@ export function createDialogueBox(root: HTMLElement): {
   const live = document.createElement("div");
   live.className = "sticker-live";
   live.setAttribute("aria-live", "polite");
+  live.setAttribute("aria-atomic", "true");
   const choiceLive = document.createElement("div");
   choiceLive.className = "sticker-live";
   choiceLive.setAttribute("aria-live", "polite");
+  choiceLive.setAttribute("aria-atomic", "true");
   const advance = document.createElement("span");
   advance.className = "sticker-advance";
   advance.setAttribute("aria-label", "Ready to advance");

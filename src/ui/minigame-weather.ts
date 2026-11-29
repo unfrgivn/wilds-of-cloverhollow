@@ -110,6 +110,7 @@ export function createMinigameWeatherLayer(
   fx.hidden = true;
   const pill = element("div", `minigame-weather-pill is-${variant}`, host);
   pill.setAttribute("aria-live", "polite");
+  pill.setAttribute("aria-atomic", "true");
   pill.hidden = true;
   const iconSlot = element("span", "minigame-weather-icon", pill);
   iconSlot.setAttribute("aria-hidden", "true");

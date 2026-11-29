@@ -20,6 +20,7 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
   const toast = element("div", "sticker-ui ribbon-toast", root);
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
+  toast.setAttribute("aria-atomic", "true");
   toast.hidden = true;
 
   const emblemWrap = element("span", "ribbon-toast-emblem", toast);

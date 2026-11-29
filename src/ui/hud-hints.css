@@ -193,6 +193,13 @@
   transform: scale(0.95);
 }
 
+.hud-hint:focus-visible,
+.hud-battle-hint:focus-visible,
+.hud-wayfinder-touch:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
 :root[data-touch="on"] .hud-wayfinder-touch:not([hidden]) {
   display: inline-flex;
 }

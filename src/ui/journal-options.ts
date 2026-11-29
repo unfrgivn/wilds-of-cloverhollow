@@ -300,6 +300,7 @@ export function createJournalOptionsPage(options: {
   const nowPlaying = element("button", "journal-now-playing");
   nowPlaying.type = "button";
   nowPlaying.setAttribute("aria-live", "polite");
+  nowPlaying.setAttribute("aria-atomic", "true");
   const nextTrack = makeJournalButton(
     "journal-jukebox-btn journal-jukebox-next",
     "Next track",

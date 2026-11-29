@@ -109,6 +109,7 @@ export function createAreaBanner(root: HTMLElement): {
 } {
   const banner = element("aside", "sticker-ui area-banner", root);
   banner.setAttribute("aria-live", "polite");
+  banner.setAttribute("aria-atomic", "true");
   banner.hidden = true;
 
   const eyebrow = element("div", "area-banner-eyebrow", banner);

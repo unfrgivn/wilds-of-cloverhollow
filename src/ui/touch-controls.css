@@ -475,6 +475,11 @@
     0 4px 0 #47321f28,
     0 6px 12px #47321f24;
 }
+.touch-button:focus-visible,
+.photo-touch-btn:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
   .touch-button,
   .photo-touch-frame,

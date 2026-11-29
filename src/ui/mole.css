@@ -84,6 +84,10 @@
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
+.mole-hit:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
 
 /* The squeaky hammer, turning about its head's centre as it lifts away. */
 .mole-hammer {

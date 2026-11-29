@@ -52,7 +52,9 @@ async function selectCommandSlot(page: Page, target: number): Promise<void> {
 }
 
 async function captureReview(page: Page, testInfo: TestInfo, filename: string): Promise<void> {
-  if (testInfo.project.name !== "chromium") return;
+  if (process.env.CLOVERHOLLOW_REVIEW_SHOTS !== "1" || testInfo.project.name !== "chromium") {
+    return;
+  }
   await page.screenshot({
     path: `art/review/${filename}`,
     type: "jpeg",
@@ -95,35 +97,35 @@ test.describe("Milestone 289: Party Skill Book Modal & Battle Skill Tray Polish"
 
       const skillBookBtn = page.locator(".journal-skill-book-btn");
       await expect(skillBookBtn).toBeVisible();
-      await expect(skillBookBtn).toHaveText("✨ Skills · 9/16");
+      await expect(skillBookBtn).toHaveText("✨ Skills · 9/20");
       await skillBookBtn.click();
 
       const modal = page.locator(".journal-skill-book-card");
       await expect(modal).toBeVisible();
       await expect(modal).toHaveAttribute("data-skill-actor", "fae");
-      await expect(modal.locator(".journal-skill-book-count")).toHaveText("9/16 Learned");
+      await expect(modal.locator(".journal-skill-book-count")).toHaveText("9/20 Learned");
 
       // Wait for watercolor portrait medallions on all 4 character tabs to finish loading.
       await expect(modal.locator('.journal-skill-tab-medallion[data-portrait-loaded="true"]'))
         .toHaveCount(4);
       await settleAnimations(page, ".journal-skill-book-overlay");
 
-      // Verify Fae's 4 cards: 3 learned + 1 upcoming Lv 9 Starlight Chorus.
-      await expect(modal.locator(".journal-skill-card")).toHaveCount(4);
+      // Verify Fae's 5 cards: 3 learned + 2 upcoming Lv 9 moves (Starlight Chorus & Prism Lullaby).
+      await expect(modal.locator(".journal-skill-card")).toHaveCount(5);
       await expect(modal.locator(".journal-skill-card.is-learned")).toHaveCount(3);
-      await expect(modal.locator(".journal-skill-card.is-locked")).toHaveCount(1);
+      await expect(modal.locator(".journal-skill-card.is-locked")).toHaveCount(2);
       await expect(modal.locator('.journal-skill-card[data-skill="skill:starlight-chorus"]'))
         .toContainText("Unlocks at Lv 9");
 
-      // Press ] to switch to Maddie (Lv 7 · 2/4) and verify 2 learned + 2 upcoming.
+      // Press ] to switch to Maddie (Lv 7 · 2/5) and verify 2 learned + 3 upcoming.
       await page.keyboard.press("]");
       await expect(modal).toHaveAttribute("data-skill-actor", "maddie");
       await expect(modal.locator('.journal-skill-book-tab[data-actor="maddie"]'))
         .toHaveAttribute("aria-pressed", "true");
       await expect(modal.locator('.journal-skill-book-tab[data-actor="maddie"]'))
-        .toContainText("Lv 7 · 2/4");
+        .toContainText("Lv 7 · 2/5");
       await expect(modal.locator(".journal-skill-card.is-learned")).toHaveCount(2);
-      await expect(modal.locator(".journal-skill-card.is-locked")).toHaveCount(2);
+      await expect(modal.locator(".journal-skill-card.is-locked")).toHaveCount(3);
 
       // Switch back to Fae with [ for the crisp desktop review capture.
       await page.keyboard.press("[");

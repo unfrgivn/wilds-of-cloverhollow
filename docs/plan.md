@@ -12931,6 +12931,37 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-341.test.ts` and `tests/e2e/milestone-341.spec.ts` (`@smoke`, Chromium & WebKit live gameplay `Digit` presses across Valley Chronicle, Party Skill Book, Soundtrack Album, and Clubhouse Workbench).
 - Gates: full `just check` (all unit files including PR `#69` `exp-core-skills`, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `57` CSS files guarded), and Chromium & WebKit e2e (`milestone-341`, `milestone-340`).
 
+## Milestone 342: Party Skill Book 20-Skill `★ Tier-3` Signature Showcase Card (`grid-column: 1 / -1`) & PR `#69` `milestone-292` / `skills` E2E Restoration **Status:** ✅ Completed (2026-11-29)
+- Upgrades Fae's Party Skill Book for PR `#69`'s 4 new Lv 9–12 Tier-3 Signature
+  Skills (`Prism Lullaby`, `Sunbeam Nap`, `Bubble Reef Chorus`, `Trailblazer
+  Campfire`, 5 per fighter / 20 total) so the 5th Tier-3 Signature skill spans
+  full grid width as a warm-gold `★ Tier-3` finale showcase card (eliminating
+  the 5th-card orphan column) and restores `milestone-292.spec.ts` &
+  `skills.spec.ts` to 100% GREEN across Chromium & WebKit — zero `src/core`,
+  `src/render`, `src/main.ts`, `src/shell`, `src/ui/journal.css`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 78 sims,
+  and zero `ui-gallery` baseline diffs (99/99).
+- Tier-3 Signature Showcase Card (`src/ui/journal-skill-book.ts` `329 < 340`,
+  `src/ui/journal-skill-book.css` `538`):
+  - Exported pure `isTier3SignatureSkill(index, total)` tagging index 4 of 5
+    with `.is-signature`, `data-tier="3"`, warm-gold `★ Tier-3` badge, full-width
+    `grid-column: 1 / -1` two-row layout fitting all 5 cards + footer without
+    scrolling across `1280×720` and `874×402`, and dynamic `summary.totalSkills`
+    mastery copy (`★ All 20 Party Skills Mastered!`).
+- PR `#69` E2E Restoration (`tests/e2e/milestone-292.spec.ts`,
+  `tests/e2e/skills.spec.ts`):
+  - Aligned `milestone-292.spec.ts` (`9/20`, `3/5`, `2/5`, 5 cards) and
+    `skills.spec.ts` Lv 11 lists with PR `#69`'s 20-skill roster.
+- Evidence: `tests/unit/milestone-342.test.ts`,
+  `tests/e2e/milestone-342.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m341-skill-book-tier3-1280.jpg` and
+  `m341-skill-book-tier3-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**416/416 unit files / 2,767 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `155.89 kB`, max
+  non-vendor `384.87 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 9/9 Chromium & WebKit
+  `milestone-342`/`292`/`318`/`skills`, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

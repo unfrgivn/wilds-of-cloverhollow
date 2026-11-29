@@ -218,7 +218,7 @@ test.describe("Character skill progression", () => {
         "Choose a learned attack or spell.",
       );
 
-      // Press Enter to open Skill Tray and inspect Fae's 4 skills + Back.
+      // Press Enter to open Skill Tray and inspect Fae's 5 skills + Back.
       await press(page, "Enter");
       const tray = page.locator(".battle-skill-tray");
       await expect(tray).toBeVisible();
@@ -227,11 +227,13 @@ test.describe("Character skill progression", () => {
         "Brush Flurry",
         "Clover Shield",
         "Starlight Chorus",
+        "Prism Lullaby",
         "Back",
       ]);
       await expect(tray.locator(".battle-skill-kind:not([hidden])")).toHaveText([
         "Spell",
         "Attack",
+        "Spell",
         "Spell",
         "Spell",
       ]);
@@ -284,6 +286,7 @@ test.describe("Character skill progression", () => {
         "Skip Stone",
         "Tide Wave",
         "Rainbow Net",
+        "Bubble Reef Chorus",
         "Back",
       ]);
 
@@ -395,12 +398,14 @@ test.describe("Character skill progression", () => {
         "Brush Flurry",
         "Clover Shield · 3 MP",
         "Starlight Chorus · 4 MP",
+        "Prism Lullaby · 3 MP",
       ]);
       await expect(cards.nth(1).locator(".journal-skill-chip")).toHaveText([
         "Bubble Dome · 2 MP",
         "Skip Stone",
         "Tide Wave · 3 MP",
         "Rainbow Net",
+        "Bubble Reef Chorus · 3 MP",
       ]);
       await expect(cards.nth(2).locator(".journal-skill-chip")).toHaveText([
         "Acorn Lob",
@@ -413,6 +418,7 @@ test.describe("Character skill progression", () => {
         "Cozy Purr · 2 MP",
         "Yarn Whirl",
         "Moonbeam Nap · 3 MP",
+        "Sunbeam Nap · 3 MP",
       ]);
       if (testInfo.project.name === "chromium") {
         await page.screenshot({

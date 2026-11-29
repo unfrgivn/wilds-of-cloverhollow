@@ -1,5 +1,7 @@
 import type { GamepadInput } from "../platform/gamepad";
-import { stepPostcardFrame } from "../platform/postcard-album";
+import {
+  POSTCARD_FRAME_IDS, setPostcardFrame, stepPostcardFrame, type PostcardFrameId,
+} from "../platform/postcard-album";
 import type { HudInputMode } from "../ui/hud-hints";
 import {
   JOURNAL_NOTES_HORIZONTAL_SELECTOR, computeJournalScrollDelta, modalDigitIndex,
@@ -77,6 +79,7 @@ export type InputShortcutsDeps = {
   snapPostcard: () => void;
   onCyclePhotoWeather?: (delta?: -1 | 1) => void;
   onCyclePhotoFrame?: (delta?: -1 | 1) => void;
+  onSelectPhotoFrame?: (frame: PostcardFrameId) => void;
   onTogglePhotoGrid?: () => void;
   journal: ShortcutJournalControl;
   encoreShrine?: ShortcutEncoreControl;
@@ -255,6 +258,21 @@ export function createInputShortcuts(
         if (deps.onCyclePhotoFrame !== undefined) deps.onCyclePhotoFrame(delta);
         else stepPostcardFrame(delta);
         deps.playChoiceMove(); deps.invalidate(); return;
+      }
+      const frameIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);
+      const frameId = frameIdx === -1 ? undefined : POSTCARD_FRAME_IDS[frameIdx];
+      if (frameId !== undefined) {
+        event.preventDefault(); deps.clearKeyboardTaps();
+        if (deps.onSelectPhotoFrame !== undefined) deps.onSelectPhotoFrame(frameId);
+        else setPostcardFrame(frameId);
+        deps.playChoiceMove(); deps.invalidate(); return;
+      }
+      if (
+        !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
+        (event.code === "BracketLeft" || event.code === "BracketRight")
+      ) {
+        event.preventDefault(); deps.clearKeyboardTaps();
+        deps.onCyclePhotoWeather?.(event.code === "BracketLeft" ? -1 : 1); return;
       }
     }
     if (photoAction === "exit" && ctx.photoMode) {
@@ -446,33 +464,20 @@ export function createInputShortcuts(
   const handleCancelEdge: InputShortcutsController["handleCancelEdge"] = (cancelSwallowed) => {
     if (cancelSwallowed) return "none";
     if (deps.encoreShrine?.isOpen() === true) {
-      deps.encoreShrine.close();
-      deps.swallow("cancel");
-      deps.invalidate();
-      return "consume-tick";
+      deps.encoreShrine.close(); deps.swallow("cancel"); deps.invalidate(); return "consume-tick";
     }
     const ctx = deps.getContext();
     if (deps.decorPicker?.isOpen() === true) {
-      deps.decorPicker.close();
-      deps.swallow("cancel");
-      deps.invalidate();
-      return "consume-tick";
+      deps.decorPicker.close(); deps.swallow("cancel"); deps.invalidate(); return "consume-tick";
     }
     if (ctx.state.journalOpen && deps.journal.hasOpenOverlay()) {
-      deps.journal.dismissOverlay();
-      deps.swallow("cancel");
-      deps.invalidate();
-      return "swallow";
+      deps.journal.dismissOverlay(); deps.swallow("cancel"); deps.invalidate(); return "swallow";
     }
     if (
-      deps.getBattlePeekOpen() &&
-      ctx.titleMode === null &&
-      !ctx.qaMenuOpen &&
-      !ctx.qaConsoleOpen
+      deps.getBattlePeekOpen() && ctx.titleMode === null &&
+      !ctx.qaMenuOpen && !ctx.qaConsoleOpen
     ) {
-      deps.setBattlePeek(false);
-      deps.swallow("cancel");
-      return "consume-tick";
+      deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick";
     }
     return "none";
   };
@@ -491,15 +496,8 @@ export function createInputShortcuts(
 
   return {
     inputMode: () => lastInputMode,
-    resetInputMode: () => {
-      lastInputMode = "keyboard";
-    },
-    handleKeydown,
-    handleQaKeydown,
-    handleQaKeyup,
-    handleQaBlur,
-    handleCancelEdge,
-    pollGamepad,
-    bind,
+    resetInputMode: () => { lastInputMode = "keyboard"; },
+    handleKeydown, handleQaKeydown, handleQaKeyup, handleQaBlur,
+    handleCancelEdge, pollGamepad, bind,
   };
 }

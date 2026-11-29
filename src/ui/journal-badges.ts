@@ -35,6 +35,7 @@ export type JournalBadgesShowcase = {
   close: () => void;
   clear: () => void;
   isOpen: () => boolean;
+  stepTab: (delta: -1 | 1) => boolean;
   handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
@@ -262,6 +263,11 @@ export function createJournalBadgesShowcase(options?: {
     const target = next === "all" ? filterAll : next === "owned" ? filterOwned : filterShop;
     target.focus({ preventScroll: true });
   };
+  const stepTab = (delta: -1 | 1): boolean => {
+    if (!openState) return false;
+    stepFilter(delta);
+    return true;
+  };
 
   const syncTriggers = (
     view: JournalBadgesRenderView | undefined,
@@ -309,34 +315,17 @@ export function createJournalBadgesShowcase(options?: {
       if (!overlay.hidden) card.focus({ preventScroll: true });
       if (!wasOpen) options?.onVisibilityChange?.(true);
     },
-    sync,
-    syncTriggers,
-    close,
-    clear,
-    isOpen: () => openState,
+    sync, syncTriggers, close, clear, isOpen: () => openState, stepTab,
     handleKeydown: (event) => {
       if (!openState) return false;
-      const stop = (): void => {
-        event.preventDefault();
-        event.stopPropagation();
-      };
+      const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const key = event.key;
       const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
       if (key === "Escape" || (noMod && ["x", "X", "b", "B"].includes(key))) {
-        stop();
-        close();
-        return true;
+        stop(); close(); return true;
       }
-      if (event.code === "BracketLeft" || key === "[") {
-        stop();
-        stepFilter(-1);
-        return true;
-      }
-      if (event.code === "BracketRight" || key === "]") {
-        stop();
-        stepFilter(1);
-        return true;
-      }
+      if (event.code === "BracketLeft" || key === "[") { stop(); stepFilter(-1); return true; }
+      if (event.code === "BracketRight" || key === "]") { stop(); stepFilter(1); return true; }
       if (key === "PageDown" || key === "PageUp") {
         stop();
         applyModalScrollKey([albumList, equippedCol, card], key);

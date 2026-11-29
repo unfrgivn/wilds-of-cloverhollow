@@ -22,7 +22,7 @@ export type JournalChronicleModal = {
   open: (summary: StoryChronicleSummary | undefined, returnTarget?: HTMLElement | null) => void;
   sync: (summary: StoryChronicleSummary | undefined) => void;
   close: () => void; clear: () => void; isOpen: () => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
 /** Pure inner SVG markup for the hand-inked quill-and-notebook header emblem (no SVG text). */
@@ -262,6 +262,13 @@ export function createJournalChronicle(
     if (openState && latestSummary !== undefined) sync(latestSummary);
     grid.scrollTop = 0; if (notify && changed) options?.onTabChange?.();
   };
+  const stepTab = (delta: -1 | 1): boolean => {
+    if (!openState) return false;
+    const cur = tabBtns.findIndex((item) => item.id === activeTab);
+    const target = tabBtns[(cur + delta + tabBtns.length) % tabBtns.length];
+    if (target === undefined) return false;
+    selectTab(target.id); target.btn.focus({ preventScroll: true }); return true;
+  };
   for (const item of tabBtns) item.btn.addEventListener("click", () => selectTab(item.id));
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
@@ -290,15 +297,7 @@ export function createJournalChronicle(
     ) { stop(); document.activeElement.click(); return true; }
     const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
       : key === "]" || event.code === "BracketRight" ? 1 : 0;
-    if (tabDelta !== 0) {
-      stop();
-      const cur = tabBtns.findIndex((item) => item.id === activeTab);
-      const target = tabBtns[(cur + tabDelta + tabBtns.length) % tabBtns.length];
-      if (target !== undefined) {
-        selectTab(target.id); target.btn.focus({ preventScroll: true });
-      }
-      return true;
-    }
+    if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
@@ -333,7 +332,6 @@ export function createJournalChronicle(
     return true;
   };
 
-  return {
-    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, handleKeydown,
-  };
+  const isOpen = (): boolean => openState;
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, stepTab, handleKeydown };
 }

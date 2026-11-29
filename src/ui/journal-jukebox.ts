@@ -30,7 +30,8 @@ export type JournalJukeboxAlbum = {
   overlay: HTMLDivElement; treasuresBtn: HTMLButtonElement;
   open: (snapshot: JournalJukeboxSnapshot | null, returnTarget?: HTMLElement | null) => void;
   sync: (snapshot: JournalJukeboxSnapshot) => void; close: () => void; clear: () => void;
-  isOpen: () => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
+  isOpen: () => boolean; stepTab: (delta: -1 | 1) => boolean;
+  handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
 const FILTER_DEFS: readonly { id: AlbumFilter; label: string }[] = [
@@ -58,10 +59,8 @@ function resolveActiveTrack(snapshot: JournalJukeboxSnapshot): JukeboxTrack | nu
 
 /** Creates the interactive 40-track Storybook Soundtrack Album modal for Fae's Journal. */
 export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): JournalJukeboxAlbum {
-  const overlay = element("div", "journal-jukebox-overlay");
-  overlay.hidden = true;
-  const card = element("article", "journal-jukebox-card", overlay);
-  card.tabIndex = -1;
+  const overlay = element("div", "journal-jukebox-overlay"); overlay.hidden = true;
+  const card = element("article", "journal-jukebox-card", overlay); card.tabIndex = -1;
   setAttribute(card, "role", "dialog"); setAttribute(card, "aria-modal", "true");
   setAttribute(card, "aria-label", "Soundtrack Album");
   setAttribute(card, "data-album-filter", "all");
@@ -288,6 +287,15 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     activeRef?.btn.scrollIntoView?.({ block: "nearest" });
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };
+  const stepTab = (delta: -1 | 1): boolean => {
+    if (!openState) return false;
+    const cur = Math.max(0, filterBtns.findIndex((item) => item.id === activeFilter));
+    const target = filterBtns[(cur + delta + filterBtns.length) % filterBtns.length];
+    if (target === undefined) return false;
+    applyFilter(target.id, true);
+    target.btn.focus({ preventScroll: true });
+    return true;
+  };
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
@@ -296,16 +304,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     const filterDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
-    if (filterDelta !== 0) {
-      stop();
-      const cur = Math.max(0, filterBtns.findIndex((item) => item.id === activeFilter));
-      const target = filterBtns[(cur + filterDelta + filterBtns.length) % filterBtns.length];
-      if (target !== undefined) {
-        applyFilter(target.id, true);
-        target.btn.focus({ preventScroll: true });
-      }
-      return true;
-    }
+    if (filterDelta !== 0) { stop(); stepTab(filterDelta); return true; }
     if ((key === "s" || key === "S") && noMod) { stop(); shuffleBtn.click(); return true; }
     if ((key === "f" || key === "F") && noMod) {
       stop();
@@ -352,7 +351,6 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     }
     return true;
   };
-  return {
-    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, handleKeydown,
-  };
+  const isOpen = (): boolean => openState;
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, stepTab, handleKeydown };
 }

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 317)
+Last updated: 2026-11-28 (Milestone 318)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4818,12 +4818,15 @@ trunks keep its two exits.
     `phase: "burstResult"` spawns `DODGED! ★` (`kind: "assist"`, over Fae, when
     `lastGrade === "great"`) or `BIG HIT!` (`kind: "pop"`, over Fae, when
     `lastGrade === "miss"`).
-- Legacy interactive check primitives (`src/core/checks.ts`, Milestone 40): the
-  pure check specs and `stepCheck` state machines (`ring`, `charge`, `chain`,
-  `catch`, `trace`, `lean`, `echo`, `peekaboo`, `which-one`, `whack`,
-  `spin-snag`) remain in `src/core/checks.ts` for content schema validation,
-  bestiary flavor metadata, and direct check unit tests, though live battle
-  commands and bursts no longer enter `phase: "check"`:
+- Legacy interactive check primitives (`src/core/checks.ts`, Milestone 40; pure
+  zero-cycle view projection, hint, and input/draw helper module
+  `src/core/checks-view.ts` extracted in Milestone 318 / Track E19BJ to slim
+  `src/core/checks.ts` `< 560` lines and `src/core/checks-view.ts` `< 250` lines
+  with reference-identical re-exports): the pure check specs and `stepCheck`
+  state machines (`ring`, `charge`, `chain`, `catch`, `trace`, `lean`, `echo`,
+  `peekaboo`, `which-one`, `whack`, `spin-snag`) remain in `src/core/checks.ts`
+  for content schema validation, bestiary flavor metadata, and direct check unit
+  tests, though live battle commands and bursts no longer enter `phase: "check"`:
   - `ring` (`ticks`, `targetTick`, `greatWindow`, `goodWindow`): the first
     confirm edge is graded by its distance in ticks from the target (great
     window, then good); no press by `ticks` is a miss.
@@ -7643,6 +7646,20 @@ trunks keep its two exits.
     drives `journal.activateOverlay` (`activateOverlayButton`, clicking a
     focused button or focusing the first primary button without accidentally
     clicking `×`, while swallowing `confirm` and clearing gamepad taps).
+    **Milestone 318 (Track E19BJ) — 100% Steam Deck / Gamepad `LB`/`RB` Bumper
+    Parity Across All 8 Journal Overlays:** inside `if (overlayOpen)` in
+    `src/shell/input-shortcuts.ts`, `LB`/`RB` (`bumperStep !== 0`) dispatches
+    into `deps.journal.stepOverlay(bumperStep)` (clearing taps and invalidating
+    when handled, never flipping the underlying Journal page). `stepOverlay`
+    steps Strategy Bestiary entries (`bestiary.stepEntry`), steps Field Notes
+    (`stepFieldNote`), and routes through `childModals[i].stepTab?.(delta)` in
+    `src/ui/journal-field-note.ts` across all 6 tabbed/filtered modals with
+    wrap-around and foley: **Cast Yearbook** (`src/ui/journal-cast.ts` filter
+    pills), **Valley Chronicle** (`src/ui/journal-chronicle.ts` tabs), **Party
+    Skill Book** (`src/ui/journal-skill-book.ts` actor tabs), **Backpack Charm
+    Pins** (`src/ui/journal-badges.ts` filter pills), **Soundtrack Album**
+    (`src/ui/journal-jukebox.ts` category filters), and **Postcard Scrapbook**
+    (`src/ui/journal-postcards.ts` stationery frames).
 - **Interactive Field Treasures Card** (`treasuresSummary` in
   `src/core/treasures.ts`, `src/ui/journal-field-note.ts` mounted by
   `src/ui/journal.ts`): summarizes Fae's Star-Line

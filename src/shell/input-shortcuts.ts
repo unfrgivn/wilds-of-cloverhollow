@@ -399,6 +399,9 @@ export function createInputShortcuts(
       deps.invalidate();
     }
     if (overlayOpen) {
+      if (bumperStep !== 0 && deps.journal.stepOverlay(bumperStep)) {
+        deps.gamepad.clearTaps(); deps.invalidate();
+      }
       const scrollDelta = computeJournalScrollDelta(deps.gamepad.rightStickY());
       if (scrollDelta !== 0 && deps.journal.scrollOverlay?.(scrollDelta) === true) {
         deps.invalidate();

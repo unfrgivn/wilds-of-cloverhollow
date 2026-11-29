@@ -25,7 +25,7 @@ export type JournalSkillBookModal = {
   open: (summary: PartySkillBookSummary | undefined, returnTarget?: HTMLElement | null) => void;
   sync: (summary: PartySkillBookSummary | undefined) => void;
   close: () => void; clear: () => void; isOpen: () => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
 /** Pure inner SVG markup for the hand-inked star-spellbook header emblem (no SVG text). */
@@ -236,6 +236,13 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     if (openState && latestSummary !== undefined) sync(latestSummary);
     grid.scrollTop = 0; if (notify && changed) options?.onStep?.();
   };
+  const stepTab = (delta: -1 | 1): boolean => {
+    if (!openState) return false;
+    const cur = tabs.findIndex((item) => item.id === activeActor);
+    const target = tabs[(cur + delta + tabs.length) % tabs.length];
+    if (target === undefined) return false;
+    selectActor(target.id); target.btn.focus({ preventScroll: true }); return true;
+  };
   for (const tab of tabs) tab.btn.addEventListener("click", () => selectActor(tab.id));
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
@@ -265,15 +272,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     ) { stop(); document.activeElement.click(); return true; }
     const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
       : key === "]" || event.code === "BracketRight" ? 1 : 0;
-    if (tabDelta !== 0) {
-      stop();
-      const cur = tabs.findIndex((item) => item.id === activeActor);
-      const target = tabs[(cur + tabDelta + tabs.length) % tabs.length];
-      if (target !== undefined) {
-        selectActor(target.id); target.btn.focus({ preventScroll: true });
-      }
-      return true;
-    }
+    if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }
@@ -306,7 +305,6 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     return true;
   };
 
-  return {
-    overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, handleKeydown,
-  };
+  const isOpen = (): boolean => openState;
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, stepTab, handleKeydown };
 }

@@ -18,7 +18,7 @@ export type JournalPostcardsAlbum = {
   overlay: HTMLDivElement; treasuresBtn: HTMLButtonElement;
   open: (returnTarget?: HTMLElement | null) => void; sync: () => void;
   close: () => void; clear: () => void; isOpen: () => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
 /** Pure inner SVG markup for the hand-inked camera-album header emblem (no SVG text nodes). */
@@ -282,6 +282,18 @@ export function createJournalPostcardsAlbum(
     entries = getPostcardAlbum(); lastGridSig = ""; renderState(true);
     card.focus({ preventScroll: true }); if (!wasOpen) options?.onVisibilityChange?.(true);
   };
+  const stepTab = (frameDelta: -1 | 1): boolean => {
+    if (!openState) return false;
+    const nextFrame = stepPostcardFrame(frameDelta);
+    options?.onAction?.();
+    if (selectedId === null) {
+      const pill = frameBar.element.querySelector<HTMLButtonElement>(
+        `.journal-frame-btn[data-frame-id="${nextFrame}"]`,
+      );
+      pill?.focus({ preventScroll: true });
+    }
+    return true;
+  };
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
@@ -290,18 +302,7 @@ export function createJournalPostcardsAlbum(
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     const frameDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
-    if (frameDelta !== 0) {
-      stop();
-      const nextFrame = stepPostcardFrame(frameDelta);
-      options?.onAction?.();
-      if (selectedId === null) {
-        const pill = frameBar.element.querySelector<HTMLButtonElement>(
-          `.journal-frame-btn[data-frame-id="${nextFrame}"]`,
-        );
-        pill?.focus({ preventScroll: true });
-      }
-      return true;
-    }
+    if (frameDelta !== 0) { stop(); stepTab(frameDelta); return true; }
     if ((key === "Enter" || key === " ") && document.activeElement instanceof HTMLButtonElement &&
       card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }
@@ -339,5 +340,5 @@ export function createJournalPostcardsAlbum(
     return true;
   };
   const isOpen = (): boolean => openState;
-  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, handleKeydown };
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, stepTab, handleKeydown };
 }

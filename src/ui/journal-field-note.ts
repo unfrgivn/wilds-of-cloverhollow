@@ -224,10 +224,14 @@ export function createJournalFieldOverlays(options?: {
   const gemsLedger = createJournalGemsLedger({
     onBeforeOpen: () => clearPeers("gems"), onVisibilityChange: () => syncVisibility(),
   });
-  const childModals = [
+  type ChildModal = {
+    overlay: HTMLElement; isOpen: () => boolean; close: () => void;
+    handleKeydown: (event: KeyboardEvent) => boolean; stepTab?: (delta: -1 | 1) => boolean;
+  };
+  const childModals: readonly ChildModal[] = [
     chronicle, skillBook, arcade, cast, badgesShowcase, postcardsAlbum, jukeboxAlbum,
     encoreCase, heartsAlbum, weatherAlmanac, ribbonsShowcase, gemsLedger,
-  ] as const;
+  ];
   const hasOpen = (): boolean =>
     treasures.isOpen() || inspectedItem !== null || childModals.some((modal) => modal.isOpen());
   const isTreasuresCovered = (): boolean =>
@@ -303,6 +307,7 @@ export function createJournalFieldOverlays(options?: {
     applyFieldNote(data, view);
   };
   const stepFieldNote = (delta: -1 | 1): boolean => {
+    for (const modal of childModals) if (modal.isOpen()) return modal.stepTab?.(delta) ?? false;
     if (fieldBackdrop.hidden || inspectedItem === null || latestView === null) return false;
     const stepped = stepInspectedItem(latestView, inspectedItem, delta);
     if (stepped === null) return false;

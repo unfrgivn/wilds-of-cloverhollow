@@ -1,6 +1,8 @@
 import "./journal-ribbons.css";
+import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import { applyModalScrollKey } from "./journal-nav";
+import { createPortraitMedallionStack, preloadPortraitMedallions } from "./portrait-medallion";
 import type { MeritRibbonEntry, MeritRibbonSummary } from "../core/ribbons";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
@@ -8,16 +10,12 @@ const svgNamespace = "http://www.w3.org/2000/svg";
 type RibbonMotif = "heart" | "star" | "gem" | "wave" | "crown";
 
 export type JournalRibbonsShowcase = {
-  overlay: HTMLDivElement;
-  banner: HTMLButtonElement;
-  treasuresBtn: HTMLButtonElement;
+  overlay: HTMLDivElement; banner: HTMLButtonElement; treasuresBtn: HTMLButtonElement;
   open: (summary: MeritRibbonSummary, returnTarget?: HTMLElement | null) => void;
   sync: (summary: MeritRibbonSummary) => void;
   syncTriggers: (summary: MeritRibbonSummary, showBanner: boolean, anchor?: Element) => void;
-  close: () => void;
-  clear: () => void;
-  isOpen: () => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  close: () => void; clear: () => void;
+  isOpen: () => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
 const ROSETTE_PATH =
@@ -189,13 +187,15 @@ export function createJournalRibbonsShowcase(options?: {
   const count = element("span", "journal-ribbons-count");
   setAttribute(count, "aria-live", "polite");
   setAttribute(count, "aria-atomic", "true");
-  titleWrap.append(createHeaderRibbonEmblem("journal-ribbons-emblem"), title, count);
+  const curators = createPortraitMedallionStack(["fae", "maddie"], "happy", {
+    size: 30, className: "journal-ribbons-curators",
+  });
+  titleWrap.append(curators, createHeaderRibbonEmblem("journal-ribbons-emblem"), title, count);
   const closeBtn = makeRibbonButton("journal-ribbons-close", "Close Valley Merit Ribbons", "×");
   head.append(closeBtn);
   const grid = element("div", "journal-ribbons-grid", card);
   setAttribute(grid, "role", "list");
   const footer = element("p", "journal-ribbons-footer", card);
-
   const treasuresBtn = makeRibbonButton(
     "journal-ribbons-btn", "Inspect Valley Merit Ribbons", "★ Ribbons · 0/16",
   );
@@ -205,12 +205,10 @@ export function createJournalRibbonsShowcase(options?: {
   const bannerLabel = element("span", "journal-ribbons-banner-label");
   bannerMain.append(createHeaderRibbonEmblem("journal-ribbons-banner-emblem"), bannerLabel);
   element("span", "journal-ribbons-banner-cta", banner).textContent = "View ›";
-
   let openState = false;
   let signature = "";
   let tiles: HTMLDivElement[] = [];
   let returnFocusEl: HTMLElement | null = null;
-
   const clear = (): void => {
     returnFocusEl = null;
     if (!openState && overlay.hidden) return;
@@ -259,15 +257,14 @@ export function createJournalRibbonsShowcase(options?: {
     }
     sync(summary);
   };
-
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
-
   return {
     overlay, banner, treasuresBtn,
     open: (summary, returnTarget) => {
       const wasOpen = openState;
       options?.onBeforeOpen?.();
+      void preloadPortraitMedallions();
       if (!openState) {
         returnFocusEl = returnTarget ??
           (document.activeElement instanceof HTMLElement ? document.activeElement : null);

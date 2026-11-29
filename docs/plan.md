@@ -12573,6 +12573,40 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-323.test.ts` and `tests/e2e/milestone-323.spec.ts` (`@smoke`, Chromium & WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`18` files / `126` tests), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `152.21 kB`, max app chunk `render-engine` `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), and 15/15 Chromium & WebKit e2e (`milestone-323`, `319`, `save-bookmarks`).
 
+## Milestone 324: Complete 11-of-11 Journal Showcase Painted Watercolor Curator Medallions (Grandpa Barnaby, Ranger Fern, Fae & Maddie) + Live Track E22 Battle Calm Forecast in Valley Sky Almanac **Status:** ✅ Completed (2026-11-28)
+- Completes 100% (11-of-11) painted watercolor character identity across every
+  Journal showcase modal (`src/ui/journal-curator-medallions.css`) and surfaces
+  PR `#39` (Track E22)'s live Weather Battle Mood Resonance directly inside the
+  Valley Sky Almanac forecast card — zero `src/core`, `src/render`, `src/main.ts`,
+  `src/shell`, `src/ui/journal.css`, or `content/` edits, zero save-version
+  bumps, zero replay hash drift across all 78 sims, and zero visual baseline
+  diffs across all 99 `ui-gallery` baselines.
+- Valley Sky Almanac (`src/ui/journal-weather.ts`, `258 < 260` lines):
+  - Exported pure `weatherBattleForecastNote(mode)` deriving live `+2` bonus
+    Calm & resonant feelings directly from `battleWeatherResonance`
+    (`src/core/weather-effects.ts`), added 4th `Battle Calm` Sky Forecast row,
+    and mounted smiling **Ranger Fern** watercolor medallion (`34 px` / `26 px`
+    phone).
+- Final 3 Journal Showcase Curator Medallions (`src/ui/journal-gems-ledger.ts`,
+  `src/ui/journal-badges.ts`, `src/ui/journal-ribbons.ts`,
+  `src/ui/journal-curator-medallions.css`):
+  - Mounted smiling **Grandpa Barnaby** (`36 px` / `28 px` phone) in Star Gem
+    Field Ledger (`276` lines), smiling **Fae** (`34 px` / `26 px` phone) in
+    Backpack Charm Pins (`363 < 370` lines), and overlapping **Fae + Maddie**
+    twin stack (`30 px` / `24 px` phone) in Valley Merit Ribbons (`315 < 320`
+    lines), sharing DRY 49-line `journal-curator-medallions.css` with zero
+    sticky hover, `#6b9e56` `:focus-visible`, Reduced Motion, and Safari/iOS
+    hygiene.
+- Evidence: `tests/unit/milestone-324.test.ts`,
+  `tests/e2e/milestone-324.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m322-weather-almanac-fern-1280.jpg` and
+  `m322-gems-ledger-barnaby-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (395/395 unit files / 2,676 tests, all 78 sims + 10
+  scripts, 24 QA packs, purity, lint), `just build` (`index` `150.75 kB`, max
+  non-vendor `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `53` CSS files guarded), 21/21
+  Chromium & WebKit modal e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -1,0 +1,49 @@
+.portrait-medallion.journal-weather-curator,
+.portrait-medallion.journal-gems-curator,
+.portrait-medallion.journal-badges-curator,
+.portrait-medallion-stack.journal-ribbons-curators {
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.journal-gems-close:focus-visible,
+.journal-gem-tile:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-medallion.journal-weather-curator,
+  .portrait-medallion.journal-gems-curator,
+  .portrait-medallion.journal-badges-curator,
+  .portrait-medallion-stack.journal-ribbons-curators {
+    transition: none;
+    animation: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .portrait-medallion.journal-weather-curator,
+:root[data-reduced-motion="on"] .portrait-medallion.journal-gems-curator,
+:root[data-reduced-motion="on"] .portrait-medallion.journal-badges-curator,
+:root[data-reduced-motion="on"] .portrait-medallion-stack.journal-ribbons-curators {
+  transition: none;
+  animation: none;
+}
+
+@media (max-height: 500px) {
+  .portrait-medallion.journal-weather-curator,
+  .portrait-medallion.journal-badges-curator {
+    width: 26px;
+    height: 26px;
+  }
+  .portrait-medallion.journal-gems-curator {
+    width: 28px;
+    height: 28px;
+  }
+  .portrait-medallion-stack.journal-ribbons-curators .portrait-medallion {
+    width: 24px;
+    height: 24px;
+  }
+}

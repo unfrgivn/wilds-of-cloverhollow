@@ -1,5 +1,7 @@
 import "./journal-badges.css";
+import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
   buildEquippedChip,
   buildPinCard,
@@ -76,7 +78,10 @@ export function createJournalBadgesShowcase(options?: {
   countPill.setAttribute("aria-live", "polite");
   countPill.setAttribute("aria-atomic", "true");
   metaWrap.append(ppPill, coinsPill, countPill);
-  titleWrap.append(createPinEmblem("journal-pins-emblem"), title, metaWrap);
+  const curator = createPortraitMedallion("fae", "happy", {
+    size: 34, className: "journal-badges-curator",
+  });
+  titleWrap.append(curator, createPinEmblem("journal-pins-emblem"), title, metaWrap);
   const closeBtn = makeButton("journal-pins-close", "Close Backpack Charm Pins", "×");
   head.append(titleWrap, closeBtn);
 
@@ -306,6 +311,7 @@ export function createJournalBadgesShowcase(options?: {
       if (view === undefined) return;
       const wasOpen = openState;
       options?.onBeforeOpen?.();
+      void preloadPortraitMedallions();
       if (!openState) {
         returnFocusEl = returnTarget ??
           (document.activeElement instanceof HTMLElement ? document.activeElement : null);

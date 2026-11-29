@@ -1,25 +1,21 @@
 import "./journal-weather.css";
+import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
-import {
-  COZY_WEATHER_MODES, weatherEffects, weatherModeLabel, type CozyWeatherMode,
-} from "../core/weather";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
+import { COZY_WEATHER_MODES, weatherEffects, weatherModeLabel } from "../core/weather";
+import type { CozyWeatherMode } from "../core/weather";
+import { battleWeatherResonance } from "../core/weather-effects";
 import {
   getCozyWeatherMode, setCozyWeatherMode, subscribeCozyWeather,
 } from "../platform/weather-prefs";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
-
 export type JournalWeatherAlmanac = {
-  overlay: HTMLDivElement;
-  treasuresBtn: HTMLButtonElement;
+  overlay: HTMLDivElement; treasuresBtn: HTMLButtonElement;
   open: (returnTarget?: HTMLElement | null) => void;
-  sync: () => void;
-  close: () => void;
-  clear: () => void;
-  isOpen: () => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  sync: () => void; close: () => void; clear: () => void;
+  isOpen: () => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
 const MODE_META: Readonly<Record<CozyWeatherMode, { sub: string; accent: string }>> = {
   clear: { sub: "Sunny & calm", accent: "#f3c95b" },
   auto: { sub: "Biome schedule", accent: "#8cc59e" },
@@ -28,7 +24,6 @@ const MODE_META: Readonly<Record<CozyWeatherMode, { sub: string; accent: string 
   "snow-flurry": { sub: "Alpine flakes", accent: "#9dd6f5" },
   "twilight-fireflies": { sub: "Glowing dusk", accent: "#d9d25c" },
 };
-
 const EMBLEM_MARKUP: Readonly<Record<CozyWeatherMode, string>> = {
   clear:
     '<circle cx="16" cy="16" r="6.4" fill="#ffe175" stroke="#47321f" stroke-width="1.7"/>' +
@@ -83,15 +78,29 @@ const EMBLEM_MARKUP: Readonly<Record<CozyWeatherMode, string>> = {
     '<circle cx="16" cy="7.2" r="3" fill="#ffe175" stroke="#47321f" stroke-width="1.45"/>',
 };
 
-/** Pure inner SVG markup for a hand-inked Cloverhollow weather emblem (zero `<text>` nodes). */
-export function weatherEmblemMarkup(mode: CozyWeatherMode): string {
-  return EMBLEM_MARKUP[mode];
+const cap = (word: string): string => word.slice(0, 1).toUpperCase() + word.slice(1);
+
+/** Live Track E22 Battle Mood Resonance forecast derived from `battleWeatherResonance`. */
+export function weatherBattleForecastNote(mode: CozyWeatherMode): string {
+  if (mode === "auto") return "Matching a biome sky's resonant feeling adds bonus Calm in battle!";
+  const base = battleWeatherResonance("plaza", 0, mode);
+  if (!base.active || base.resonantFeelings.length === 0) {
+    const sample = battleWeatherResonance("plaza", 0, "sunshower").feelingBonus;
+    return `Steady cozy battles (active skies add +${sample} Calm on resonant feelings).`;
+  }
+  const bonus = base.feelingBonus > 0
+    ? base.feelingBonus
+    : battleWeatherResonance("plaza", 0, mode, base.resonantFeelings[0]).feelingBonus;
+  const feelings = base.resonantFeelings.map(cap).join(" or ");
+  return `+${bonus} bonus Calm when matching ${feelings} feelings under ${base.label}!`;
 }
+
+/** Pure inner SVG markup for a hand-inked Cloverhollow weather emblem (zero `<text>` nodes). */
+export const weatherEmblemMarkup = (mode: CozyWeatherMode): string => EMBLEM_MARKUP[mode];
 
 /** Builds a hand-inked inline SVG weather emblem (zero `<text>` nodes). */
 export function createWeatherEmblem(
-  mode: CozyWeatherMode,
-  className = "journal-weather-emblem",
+  mode: CozyWeatherMode, className = "journal-weather-emblem",
 ): SVGSVGElement {
   const svg = document.createElementNS(svgNamespace, "svg");
   svg.setAttribute("class", className);
@@ -100,17 +109,13 @@ export function createWeatherEmblem(
   svg.innerHTML = EMBLEM_MARKUP[mode];
   return svg;
 }
-
-function isFocusable(node: HTMLElement | null): node is HTMLElement {
-  return node !== null && node.isConnected && node.closest("[hidden]") === null;
-}
-
+const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
+  node !== null && node.isConnected && node.closest("[hidden]") === null;
 function makeEffectRow(parent: Element, keyLabel: string): HTMLSpanElement {
   const row = element("div", "journal-weather-effect-row", parent);
   element("span", "journal-weather-effect-key", row).textContent = keyLabel;
   return element("span", "journal-weather-effect-val", row);
 }
-
 function makeButton(className: string, ariaLabel?: string, text = ""): HTMLButtonElement {
   const btn = element("button", className);
   btn.type = "button";
@@ -118,13 +123,10 @@ function makeButton(className: string, ariaLabel?: string, text = ""): HTMLButto
   if (text !== "") btn.textContent = text;
   return btn;
 }
-
 /** Creates the storybook Valley Sky Almanac modal for Fae's Journal. */
 export function createJournalWeatherAlmanac(options?: {
-  onBeforeOpen?: () => void;
-  onVisibilityChange?: (open: boolean) => void;
-  onClose?: () => void;
-  onSelectMode?: (mode: CozyWeatherMode) => void;
+  onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
+  onClose?: () => void; onSelectMode?: (mode: CozyWeatherMode) => void;
 }): JournalWeatherAlmanac {
   const overlay = element("div", "journal-weather-overlay");
   overlay.hidden = true;
@@ -133,16 +135,17 @@ export function createJournalWeatherAlmanac(options?: {
   setAttribute(card, "role", "dialog");
   setAttribute(card, "aria-modal", "true");
   setAttribute(card, "aria-label", "Valley Sky Almanac");
-
   const head = element("div", "journal-weather-head", card);
   const titleWrap = element("div", "journal-weather-title-wrap", head);
   const title = element("h3", "journal-weather-title");
   title.textContent = "VALLEY SKY ALMANAC";
   const activePill = element("span", "journal-weather-pill");
-  titleWrap.append(createWeatherEmblem("auto"), title, activePill);
-  const closeBtn = makeButton("journal-weather-close", "Close Valley Sky Almanac", "×");
-  head.append(closeBtn);
-
+  const curator = createPortraitMedallion("fern", "happy", {
+    size: 34, className: "journal-weather-curator",
+  });
+  titleWrap.append(curator, createWeatherEmblem("auto"), title, activePill);
+  head.append(makeButton("journal-weather-close", "Close Valley Sky Almanac", "×"));
+  const closeBtn = head.lastElementChild;
   const grid = element("div", "journal-weather-grid", card);
   setAttribute(grid, "role", "group");
   setAttribute(grid, "aria-label", "Valley sky mode");
@@ -162,21 +165,20 @@ export function createJournalWeatherAlmanac(options?: {
     grid.append(btn);
     return [mode, btn];
   });
-
   const effectsCard = element("section", "journal-weather-effects", card);
   setAttribute(effectsCard, "aria-live", "polite");
   setAttribute(effectsCard, "aria-atomic", "true");
   const effectsHead = element("div", "journal-weather-effects-head", effectsCard);
   const effectsEyebrow = element("span", "journal-weather-effects-eyebrow", effectsHead);
-  const noteEl = element("span", "journal-weather-effects-note", effectsHead);
-  noteEl.textContent = "Indoors stays sheltered & cozy";
+  element("span", "journal-weather-effects-note", effectsHead).textContent =
+    "Indoors stays sheltered & cozy";
   const fishVal = makeEffectRow(effectsCard, "Fish Forecast");
   const gardenVal = makeEffectRow(effectsCard, "Garden Dew");
   const moodVal = makeEffectRow(effectsCard, "Valley Mood");
+  const battleVal = makeEffectRow(effectsCard, "Battle Calm");
   const treasuresBtn = makeButton(
     "journal-weather-btn", "Open Valley Sky Almanac", "☀ Sky Almanac",
   );
-
   let openState = false;
   let returnFocusEl: HTMLElement | null = null;
   const sync = (): void => {
@@ -185,6 +187,7 @@ export function createJournalWeatherAlmanac(options?: {
     setAttribute(card, "data-weather-mode", active);
     for (const [m, b] of modeButtons) setAttribute(b, "aria-pressed", String(m === active));
     effectsCard.style.borderLeftColor = MODE_META[active].accent;
+    setText(battleVal, weatherBattleForecastNote(active));
     if (active === "auto") {
       setText(effectsEyebrow, "SKY FORECAST · AUTO BIOME CYCLE");
       setText(fishVal, "Rotates every 60s across Town, Woods, Coast, Alpine & Enchanted.");
@@ -202,9 +205,7 @@ export function createJournalWeatherAlmanac(options?: {
   };
   const clear = (): void => {
     returnFocusEl = null;
-    if (!openState && overlay.hidden) return;
-    openState = false;
-    overlay.hidden = true;
+    if (openState || !overlay.hidden) { openState = false; overlay.hidden = true; }
   };
   const close = (): void => {
     if (!openState && overlay.hidden) return;
@@ -214,13 +215,14 @@ export function createJournalWeatherAlmanac(options?: {
     options?.onVisibilityChange?.(false);
     if (isFocusable(target)) target.focus({ preventScroll: true });
   };
-  closeBtn.addEventListener("click", close);
+  closeBtn?.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
   subscribeCozyWeather(sync);
   sync();
   const open = (returnTarget?: HTMLElement | null): void => {
     const wasOpen = openState;
     options?.onBeforeOpen?.();
+    void preloadPortraitMedallions();
     if (!openState) {
       returnFocusEl = returnTarget ??
         (document.activeElement instanceof HTMLElement ? document.activeElement : null);

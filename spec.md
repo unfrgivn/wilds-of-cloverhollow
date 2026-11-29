@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 322)
+Last updated: 2026-11-28 (Milestone 324)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7130,7 +7130,11 @@ trunks keep its two exits.
   `Amber`, `Clover`) in canonical `STAR_GEM_VARIABLES` order with faceted
   jewel-tinted SVG icons (zero `<text>` nodes), found locations/notes for
   collected gems, Grandpa Barnaby's gentle italic field hints for undiscovered
-  gems, a `N/7` or golden `★ 7/7 COMPLETE!` header badge, full keyboard 2D
+  gems, a `N/7` or golden `★ 7/7 COMPLETE!` header badge alongside a `36 px`
+  (`28 px` phone) circular smiling **Grandpa Barnaby** watercolor bust curator
+  medallion (`.journal-gems-curator`, `createPortraitMedallion("barnaby", "happy")`,
+  shared responsive/reduced-motion/focus-visible `src/ui/journal-curator-medallions.css`,
+  preloaded via `preloadPortraitMedallions()` on open, Milestone 322), full keyboard 2D
   tile focus & scrolling parity (`role="list"` on `.journal-gems-grid`,
   `tabIndex = 0` + `role="listitem"` + descriptive `aria-label` + WCAG
   `:focus-visible` outline ring on every `.journal-gem-tile`, 2D
@@ -7162,7 +7166,11 @@ trunks keep its two exits.
   `src/ui/journal-field-note.ts` and mounted in `src/ui/journal.ts`) featuring
   hand-inked stitched rosette medallions (`createMeritRibbonEmblem` /
   `meritRibbonEmblemMarkup`, twin notched tails, dashed needlework ring,
-  `heart`/`star`/`gem`/`wave`/`crown` motifs, zero `<text>` SVG nodes), a
+  `heart`/`star`/`gem`/`wave`/`crown` motifs, zero `<text>` SVG nodes), an
+  overlapping `30 px` (`24 px` phone) **Fae + Maddie** twin watercolor bust
+  curator medallion stack (`.journal-ribbons-curators`,
+  `createPortraitMedallionStack(["fae", "maddie"], "happy")` via
+  `src/ui/journal-curator-medallions.css`, preloaded on open, Milestone 322), a
   balanced **4-column × 4-row** grand tapestry at both `1280×720` desktop and
   `874×402` phone (2-column scrollable on narrow `< 680 px` viewports) with
   progress pills on locked ribbons and golden `★ 16/16 VALLEY LEGEND!`
@@ -7207,11 +7215,18 @@ trunks keep its two exits.
   `src/ui/journal-field-note.ts` with a compact `.journal-weather-btn`
   (`"☀ Sky Almanac"`) beside `.journal-ribbons-btn` in the `FIELD TREASURES`
   modal header, zero `ui-gallery` or Journal baseline diffs). Displays
-  hand-inked `#47321f` inline SVG weather emblems (zero `<text>` nodes), 6
+  hand-inked `#47321f` inline SVG weather emblems (zero `<text>` nodes), a
+  `34 px` (`26 px` phone) circular smiling **Ranger Fern** watercolor bust
+  curator medallion (`.journal-weather-curator`,
+  `createPortraitMedallion("fern", "happy")` via
+  `src/ui/journal-curator-medallions.css`, preloaded on open, Milestone 322), 6
   tactile `>= 44 px` mode selector buttons (`Clear Skies`, `Auto Cycle`,
   `Rainbow Sunshower`, `Blossom Breeze`, `Snow Flurry`, `Twilight Fireflies`)
   with `aria-pressed` and WCAG `:focus-visible`, a live `aria-live="polite"`
-  Sky Effects Card (Fish Forecast, Garden Dew, Valley Mood), full 2D keyboard
+  `aria-atomic="true"` Sky Effects Card (Fish Forecast, Garden Dew, Valley Mood,
+  and live Track E22 **Battle Calm** resonance forecast derived directly from
+  `battleWeatherResonance` via exported `weatherBattleForecastNote(mode)`,
+  Milestone 322), full 2D keyboard
   navigation across `.journal-weather-grid` while open (`ArrowRight`/`ArrowDown`
   forward with wrap, `ArrowLeft`/`ArrowUp` backward with wrap, `Home`/`End`
   first/last), tactile selection foley via `onWeatherSelect` (`"tool-sparkle"`
@@ -8095,7 +8110,10 @@ trunks keep its two exits.
       replays. `# buy-badge: <id> <price>` and `# gift: badge <id>` story tags
       are supported in `applyItemTags` and validated in `storyTagErrors`.
     - Surfaced in the Journal via a two-column **BACKPACK CHARM PINS** dialog
-      (`src/ui/journal-badges.{ts,css}`, opened from `.journal-pins-banner`
+      (`src/ui/journal-badges.{ts,css}`, with a `34 px` / `26 px`-phone circular
+      smiling **Fae** watercolor bust curator medallion `.journal-badges-curator`
+      via `src/ui/journal-curator-medallions.css` completing 11-of-11 Journal
+      showcase curator medallions in Milestone 322, opened from `.journal-pins-banner`
       below `PRIZES`/`KEEPSAKES` on `NOTES`, `.journal-pins-treasures-btn` in
       `FIELD TREASURES`, or unmodified non-repeat `KeyB` while the Journal is
       open with no other Journal overlay active — `handleKeydown` in

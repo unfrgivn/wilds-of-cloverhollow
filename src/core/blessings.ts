@@ -108,8 +108,8 @@ export const KEEPSAKE_BLESSINGS: Readonly<Record<KeepsakeId, KeepsakeBlessingSpe
     title: "Quiet Footsteps",
     category: "battle",
     accent: "#9ea8e8",
-    summary: "Owl-feather hush steadies sneaky Peekaboo steps.",
-    effectNote: "+15% Peekaboo grace",
+    summary: "Owl-feather hush wraps twilight trails in quiet calm.",
+    effectNote: "Quiet twilight feather charm",
   },
   "taco-badge": {
     id: "taco-badge",
@@ -156,8 +156,8 @@ export const KEEPSAKE_BLESSINGS: Readonly<Record<KeepsakeId, KeepsakeBlessingSpe
     title: "Steady Watercolor",
     category: "craft",
     accent: "#f09bb4",
-    summary: "Milo's lines and Rosie's palette steady every stroke.",
-    effectNote: "Smoother brush trace",
+    summary: "Milo's lines and Rosie's palette brighten every page.",
+    effectNote: "Warm sketchbook inspiration",
   },
   "aurora-rubbing": {
     id: "aurora-rubbing",
@@ -173,7 +173,7 @@ export const KEEPSAKE_BLESSINGS: Readonly<Record<KeepsakeId, KeepsakeBlessingSpe
     category: "craft",
     accent: "#6fd6c4",
     summary: "Tide-pool shells hum in tune with the sea breeze.",
-    effectNote: "Clearer harmonic echoes",
+    effectNote: "+4% Great/Dodge & +4 Flute Calm",
   },
   "festival-ribbon": {
     id: "festival-ribbon",

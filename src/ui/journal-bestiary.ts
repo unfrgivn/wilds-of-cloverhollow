@@ -164,7 +164,8 @@ function buildTacticalDetail(entry: JournalBestiaryEntry): DocumentFragment {
   if (entry.oldFriend) {
     textEl("span", "journal-bestiary-pill is-old-friend", "★ Old Friend", titleRow);
   }
-  const sub = `Lv ${entry.level ?? 1} · ${entry.chaosName ?? entry.displayName}`;
+  const dodge = entry.baseDodgePct !== null ? ` · Base Dodge ${entry.baseDodgePct}%` : "";
+  const sub = `Lv ${entry.level ?? 1} · ${entry.chaosName ?? entry.displayName}${dodge}`;
   textEl("div", "journal-bestiary-sub", sub, copy);
   const knownLands = entry.lands.filter((land) => land !== "???");
   const foundText = knownLands.length > 0 ? ` · ${knownLands.join(", ")}` : "";
@@ -326,11 +327,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     signature = nextSig;
 
     const savedRosterScroll = roster.scrollTop;
-    setText(
-      countPill,
-      `${view.calmedCount}/${view.totalCount} Calmed · ` +
-        `${view.bossesCalmed}/${view.bossesTotal} Bosses`,
-    );
+    const tally = `${view.calmedCount}/${view.totalCount} Calmed`;
+    setText(countPill, `${tally} · ${view.bossesCalmed}/${view.bossesTotal} Bosses`);
     const counts: Record<BestiaryFilter, number> = {
       all: view.totalCount, calmed: view.calmedCount,
       uncalmed: Math.max(0, view.totalCount - view.calmedCount), bosses: view.bossesTotal,

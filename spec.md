@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 312)
+Last updated: 2026-11-28 (Milestone 313)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5686,10 +5686,13 @@ trunks keep its two exits.
   known feelings
   (revealed after calming once or carrying the lantern, else a gentle hint),
   discovered favourite treats (revealed only after calming once so undiscovered
-  favourites are never spoiled), and a concise `<= 72`-char tactical tip
-  tailored to Talk, Peekaboo, Echo Chimes, wind-ups, or burst check kind and
-  adapted for Steam Deck / Gamepad via `adaptHintForInputMode` (`"confirm"` ->
-  `"A"` on gamepad while keeping keyboard byte-identical). Pressing `Escape`,
+  favourites are never spoiled), and a concise `<= 72`-char post-PR-#60
+  seeded-RNG tactical tip (Milestone 312) tailored to Talk, wind-ups, or burst
+  style (highlighting Feelings matching, Favourite Treats, Tangled/Distracted/Sleepy
+  statuses, Charm Pins, Flute Friends, and `Together!` sparkle with zero legacy
+  timing-mini-game button prompts) and adapted for Steam Deck / Gamepad via
+  `adaptHintForInputMode` (`"confirm"` -> `"A"` on gamepad while keeping keyboard
+  byte-identical). Pressing `Escape`,
   `X` (`KeyX`), touch `×`, or gamepad B (button 1)
   dismisses only the peek card (swallowing `cancel` and returning early from
   `tick` in `src/main.ts` so `stepBattle` never receives a leaked `cancel` press
@@ -7764,13 +7767,18 @@ trunks keep its two exits.
     Milo spoilers).
   - **Calmed Tactical Field Cards**: clicking the Stickers-page
     `.journal-bestiary-banner` (shown once `calmedCount > 0`) or stepping to any
-    calmed entry displays its die-cut portrait, `Lv N · <chaosName>`, calm count
+    calmed entry displays its die-cut portrait, `Lv N · <chaosName> · Base Dodge N%`
+    (Milestone 312: pure `baseCritterDodgePct(world, level)` in `src/core/bestiary.ts`
+    attached as `BestiaryEntry.baseDodgePct`, `null` for uncalmed silhouettes,
+    matching `burstDefenseOdds`'s level curve 1-to-1), calm count
     & revealed lands, primary **Feelings & Counters** pills (`Zoomy → Play`,
     `Hungry → Snack`, `Grumpy → Soothe`, `Curious → Cast`, `Bored → Juggle`),
-    **Favorite Treats**, **Battle Check** style & tip (`CHECK_STYLE_LABELS`
-    across all 11 check kinds), **Battle Tell** (wind-up bubble cadence &
-    Rainbow Lasso tip or Old Friend habit), **Phase-2 Signature Tell** card for
-    mini-bosses (`BOSS_PHASE2_TIPS`), and wild **Formations** chips.
+    **Favorite Treats**, **Battle Check** style label & post-PR-#60 seeded-RNG
+    tactical tip (`CHECK_STYLE_LABELS` across all 11 check kinds, Milestone 312),
+    **Battle Tell** (wind-up bubble cadence & Rainbow Lasso tip or Old Friend habit),
+    **Phase-2 Signature Tell** card for mini-bosses (`BOSS_PHASE2_TIPS`, updated
+    for post-PR-#60 seeded-RNG tactics in Milestone 312), and wild **Formations**
+    chips.
     **Boss Watercolor Portrait Medallions (Milestone 281 / Track E19AN):**
     opening the Bestiary calls `preloadPortraitMedallions()` and replaces the
     cropped walking sprite inside `.journal-bestiary-medallion.is-portrait` with
@@ -7887,8 +7895,10 @@ trunks keep its two exits.
       glow/glint boost), `alpine-clover` (+1 steer & spring on Lean checks),
       `star-whistle` (+8% overworld walk speed), `loft-sketch` (+15% reach &
       dry-time grace on Trace checks), `aurora-rubbing` (+25% glow/Star Gem
-      visibility & +15% wild notice stealth grace), `shell-shard` (+1 tick
-      harmonic Ring/Charge/Chain window & +4 Flute Friends battle assist calm),
+      visibility & +15% wild notice stealth grace), `shell-shard` (+4% Great/Dodge
+      & +4 Flute Friends battle assist calm, `effectNote: "+4% Great/Dodge & +4
+      Flute Calm"` alongside updated honest `moon-feather` & `loft-sketch` prose
+      in Milestone 312),
       and `festival-ribbon` (+1 Clubhouse garden bloom step & +1 jubilee coin on
       battle calm rewards).
     - **Interactive Scrapbook Specimen Browser** (Milestone 146; pure DOM-free

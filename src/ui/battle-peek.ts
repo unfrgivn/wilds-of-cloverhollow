@@ -126,33 +126,33 @@ function peekTip(critter: Critter): string {
   }
   const kind = critter.burst.check.kind;
   if (kind === "peekaboo") {
-    return "Hold confirm while it looks away; freeze still when it watches!";
+    return "Sneaky bursts: Tangled or Steady Star lifts your dodge!";
   }
   if (kind === "echo") {
-    return "Listen to the glowing chime order, then echo each note back.";
+    return "Soft chime bursts: toss a Favourite Treat or call Flute!";
   }
   if (critter.windUp !== null) {
     return "Pop every wind-up bubble with matching moves or Coach Ash's lasso.";
   }
   switch (kind) {
     case "trace":
-      return "Trace every glowing dot cleanly before the chaos paint dries.";
+      return "Wild bursts: stack Distracted & Treats to raise dodge!";
     case "lean":
-      return "Lean into each gust to keep the star centered on the green bar.";
+      return "Breezy bursts: call Flute Friends or Tangled to soften!";
     case "catch":
-      return "Slide up or down between lanes to catch every tossed toy.";
+      return "Lively flurries: Tangled or Distracted lifts dodge odds!";
     case "chain":
-      return "Tap confirm right as each bouncing beat lands in the ring.";
+      return "Match feelings & press confirm for big Calm + Great odds!";
     case "charge":
-      return "Hold confirm to charge, then release inside the green band.";
+      return "Use Favourite Treats & Dual Combos for Together! stars.";
     case "ring":
-      return "Press confirm right as the shrinking ring meets the dashed circle.";
+      return "Wear Steady Star or Lucky Clover for higher Great odds.";
     case "which-one":
-      return "Keep your eyes on the hiding cup as they shuffle, then pick it!";
+      return "Tricky bursts: Distracted & Sleepy keep calm-downs cozy.";
     case "whack":
-      return "Tap the matching direction as each ticket pops (confirm for middle).";
+      return "Fast bursts: keep Snacks handy & save Together! sparkle.";
     case "spin-snag":
-      return "Circle directions to spin the lasso, then confirm on the star!";
+      return "Rowdy bursts: wear Lucky Clover & fire Together! stars.";
   }
 }
 

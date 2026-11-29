@@ -45,7 +45,7 @@ describe("Milestone 302: PR #55 Touch Hygiene, Prompt ARIA/Press & photo-flow Ex
 
   it("syncs .sticker-prompt aria-label and provides reduced-motion-safe touch :active feedback",
     () => {
-      const stickerTs = readFileSync("src/ui/sticker.ts", "utf8");
+      const stickerTs = readFileSync("src/ui/sticker-prompts.ts", "utf8");
       expect(stickerTs).toContain('prompt.setAttribute("role", "button")');
       expect(stickerTs).toContain('prompt.setAttribute("aria-label", view.label)');
       expect(stickerTs).toContain('prompt.removeAttribute("aria-label")');

@@ -6,7 +6,7 @@ import {
 } from "./journal-arcade-helpers";
 import type { JournalFieldNoteSource } from "./journal-field-note-data";
 import {
-  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
@@ -253,8 +253,8 @@ export function createJournalArcadeLedger(
     const key = event.key;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
     const active = document.activeElement;
-    if ((key === "Enter" || key === " ") && active === closeBtn) { stop(); close(); return true; }
-    if ((key === "Enter" || key === " ") && active instanceof HTMLButtonElement &&
+    if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
+    if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
       filterGroup.contains(active)) { stop(); active.click(); return true; }
     const bDelta = bracketDelta(event);
     if (bDelta !== null) {

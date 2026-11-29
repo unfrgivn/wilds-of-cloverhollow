@@ -14959,5 +14959,43 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-415.test.ts`, `art/review/m415-qa-console-audit.jpg` (`vision`-audited post-PR `#80` `qa-console*.png` baselines), Chromium + WebKit `e2-sprite-poses.spec.ts` (2/2) & `qa.spec.ts` (36/36), and Chromium `battle-scene.spec.ts` (2/2, 0 diffs).
 - Gates: full `just check` (`493/493` unit files / `3,039/3,039` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `163.04 kB`, max app chunk `core-engine` `402.59 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `72` CSS files guarded), and 40/40 Chromium & WebKit e2e (`e2-sprite-poses`, `qa`, `battle-scene`, `0` snapshot diffs).
 
+## Milestone 416: Bespoke 18-Boss Phase-2 Battle Stage Watercolor Aura Choreography (`src/render/battle-vfx-boss-phase2.ts`) & Phase-2 Callout Ribbon Painted `"determined"` Boss Medallion (`src/ui/battle-phase2-banner.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Elevates every Phase-2 boss climax across all **18 Bosses** (11 classic + 7
+  expansion dungeon bosses) with bespoke signature watercolor stage aura VFX
+  framing the enraged boss silhouette AND adds a crisp circular `"determined"`
+  painted watercolor bust medallion to `.battle-phase2-banner` for all
+  portrait-backed bosses (strictly preserving `spec.md` §1.2 secrecy for
+  `hooded-kid` and clean portrait-free ribbons for critter bosses like
+  `Dreamweaver Stag`) — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/shell/`, `src/ui/battle.css`, `src/ui/journal*`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and 99/99 `ui-gallery` green.
+- Pure Zero-Pixi 18-Boss Phase-2 Aura (`src/render/battle-vfx-boss-phase2.ts`
+  `162 < 165`, `src/render/battle-choreography.ts` `444 <= 448`):
+  - Exported `bossPhase2AuraStyle(bossId)` mapping all 18 `BOSS_PHASE2_PROFILES`
+    across 6 signature styles (`starlight`, `tidal`, `blizzard`, `fiesta`,
+    `studio`, `mystery`) tinted strictly from `view.bossPhase2` (`waveATint`,
+    `waveBTint`, `spotlightTint`), emitting `0` particles in Phase 1 / non-boss
+    / end phases and enforcing `rotation: 0` static Reduced-Motion parity.
+- Painted Boss Medallion Phase-2 Ribbon (`src/ui/battle-phase2-banner.ts`
+  `73 < 75`, `src/ui/battle-phase2-banner.css` `53 < 60`, `src/ui/battle-foes.ts`
+  `404 < 450`):
+  - Re-exported `createPhase2Banner` reference-identically (`===`), mounting
+    cached `34 px` (`26 px` phone) circular `"determined"` bust medallions via
+    `encoreBossPortraitCast(view.bossId, false)` with 100% ARIA 1.2, `#6b9e56`
+    `:focus-visible`, dual Reduced Motion, and `-webkit-touch-callout: none`
+    parity.
+- Evidence: `tests/unit/milestone-416.test.ts`,
+  `tests/e2e/milestone-416.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `tests/unit/milestone-227.test.ts` source path check, and review captures
+  `art/review/m414-boss-phase2-pip-1280.jpg`, `m414-boss-phase2-pip-874.jpg`,
+  and `m414-boss-phase2-stag-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**492/492 unit files / 3,037 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `163.04 kB`, max
+  non-vendor `402.59 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `73` CSS files guarded), 11/11
+  Chromium & WebKit Battle e2e, and 106/106 Chromium `e23`/`e7`/`battle-scene`/
+  `ui-gallery` tests.
+
 
 

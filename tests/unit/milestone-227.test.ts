@@ -33,10 +33,10 @@ describe("Milestone 227: Battle & Title WCAG 4.1.3 Parity + Modular Splits (Trac
     expect(commandMenu).toContain('turnHeader.setAttribute("aria-live", "polite")');
     expect(commandMenu).toContain('turnHeader.setAttribute("aria-atomic", "true")');
 
-    const foes = readFileSync("src/ui/battle-foes.ts", "utf8");
-    expect(foes).toContain('banner.setAttribute("role", "status")');
-    expect(foes).toContain('banner.setAttribute("aria-live", "polite")');
-    expect(foes).toContain('banner.setAttribute("aria-atomic", "true")');
+    const phase2Banner = readFileSync("src/ui/battle-phase2-banner.ts", "utf8");
+    expect(phase2Banner).toContain('banner.setAttribute("role", "status")');
+    expect(phase2Banner).toContain('banner.setAttribute("aria-live", "polite")');
+    expect(phase2Banner).toContain('banner.setAttribute("aria-atomic", "true")');
 
     const title = readFileSync("src/ui/title.ts", "utf8");
     expect(title).toContain('confirm.setAttribute("role", "alertdialog")');

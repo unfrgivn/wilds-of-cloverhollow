@@ -32,6 +32,48 @@ async function openQaPaused(page: Page, pack: string): Promise<void> {
   await step(page, 2);
 }
 
+// Loads the post-PR #80 full-party + Blacklight Lantern + Harmony Flute QA save
+// (`woods`) and warps cleanly into Meadow Park at the classic pond-side arrival point.
+async function openWoodsInPark(page: Page): Promise<void> {
+  await openQaPaused(page, "woods");
+  const parkBackup = await page.evaluate(() => {
+    const raw = window.__cloverhollow?.save.exportBackup?.();
+    if (raw === undefined) return null;
+    const isObj = (v: unknown): v is Record<string, unknown> =>
+      typeof v === "object" && v !== null && !Array.isArray(v);
+    const env: unknown = JSON.parse(raw);
+    if (!isObj(env) || typeof env.save !== "string") return null;
+    const payload: unknown = JSON.parse(env.save);
+    if (!isObj(payload) || !isObj(payload.state)) return null;
+    const st = payload.state;
+    st.area = "park";
+    st.player = { x: 360, y: 850 };
+    st.facing = "down";
+    st.lantern = false;
+    st.wild = [];
+    delete st.puzzleArea;
+    if (Array.isArray(st.party)) {
+      for (const member of st.party) {
+        if (!isObj(member)) continue;
+        member.x = 360;
+        member.y = 850;
+        member.trail = [{ x: 360, y: 850 }];
+      }
+    }
+    return JSON.stringify(payload);
+  });
+  expect(parkBackup).not.toBeNull();
+  await openHarness(page);
+  const imported = await page.evaluate(async (saveJson) => {
+    const hook = window.__cloverhollow;
+    if (hook?.save.importBackup === undefined || saveJson === null) return false;
+    hook.pause();
+    return hook.save.importBackup(saveJson);
+  }, parkBackup);
+  expect(imported).toBe(true);
+  await step(page, 2);
+}
+
 async function assertChatterContrast(page: Page): Promise<void> {
   const chatter = page.locator(".npc-chatter");
   await expect(chatter).toBeVisible();
@@ -257,8 +299,8 @@ test(
 
     const end = await readState(page);
     expect(end.area).toBe("park");
-    expect(end.coins).toBe(226);
-    expect(end.snacks).toBe(10);
+    expect(end.coins).toBe(512);
+    expect(end.snacks).toBe(18);
     expect(await readHash(page)).toBe(await expectedHash);
     expect(errors).toEqual([]);
   },
@@ -280,7 +322,7 @@ test(
     expect(plazaBeforeIds).toEqual(expect.arrayContaining(["flora", "gus", "sammy"]));
 
     // 2. Chatter bubble, neighbor banter, >= 8.5:1 contrast, safe-area clamping & journal hiding.
-    await openQaPaused(page, "flute");
+    await openWoodsInPark(page);
     expect((await readState(page)).area).toBe("park");
     await walk(page, "y", 620);
     await walk(page, "x", 1040);
@@ -702,8 +744,8 @@ test(
     await page.setViewportSize({ width: 1280, height: 720 });
     await step(page, 2);
 
-    // 2. Meadow Park Flute Concert micro-event (?qa=flute -> F -> "Just play").
-    await openQaPaused(page, "flute");
+    // 2. Meadow Park Flute Concert micro-event (?qa=woods warped to park -> F -> "Just play").
+    await openWoodsInPark(page);
     expect((await readState(page)).area).toBe("park");
     await walk(page, "x", 1270);
     await walk(page, "y", 445);

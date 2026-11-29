@@ -114,7 +114,7 @@ async function boot(): Promise<void> {
     store: saveStore, world: content.world, fresh, getState, isTitleOpen,
     isDocumentHidden: () => document.hidden, isPaused: () => paused,
     isHarnessStepping: () => harnessStepping, isPhotoMode: photo.isActive, isQaRestricted,
-    isQaOverlayOpen: isQaOpen, showSaveToast: () => saveToast.show(),
+    isQaOverlayOpen: isQaOpen, showSaveToast: () => saveToast.show(slotManager.activeSlot()),
   });
   const resetTransient = (reloadArea = true, keepDarkReveal = false): void =>
     shellReset.resetTransient(reloadArea, keepDarkReveal);

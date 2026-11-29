@@ -15565,5 +15565,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-445.test.ts` plus Chromium & WebKit e2e (`milestone-441`, `milestone-430`, `milestone-416`, `plaza`, `battle-scene`).
 - Gates: full `just check` (`524/524` unit files / `3,135/3,135` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `167.51 kB`, max app chunk `core-engine` `409.29 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `85` CSS files guarded), 10/10 Chromium & WebKit (`milestone-441`, `430`, `416`), and 5/5 Chromium (`plaza`, `battle-scene`, `0` snapshot diffs).
 
+## Milestone 446: 3-Slot Ribbon-Coded Autosave Toast Badge (`Saved · Slot 1/2/3`), Illustrated Travel Vignette W3C ARIA 1.2 Progressbar & Held-`Backspace` Guard, & Full Post-PR `#80` `living-npcs.spec.ts` Restoration (12/12) **Status:** ✅ Completed (2026-11-29)
+- Shows families exactly which Storybook Save Bookmark slot just autosaved via
+  a crisp ribbon-coded mini-pill (`Slot 1` sage, `Slot 2` blush-rose, `Slot 3`
+  butter-gold) right beside the strictly preserved `"Saved"` label, upgrades
+  Illustrated Travel Vignettes with full W3C ARIA 1.2 `role="progressbar"`
+  semantics on `.travel-track` plus held-`Backspace` browser-Back absorption,
+  and restores all **12/12** Chromium & WebKit `tests/e2e/living-npcs.spec.ts`
+  tests after PR `#80` — zero `src/core`, `src/content`, `src/platform/`,
+  `src/render/`, `src/ui/battle*`, `src/ui/journal*`, or `content/` edits, zero
+  save-version bumps, zero replay hash drift across all 78 sims, and 99/99
+  `ui-gallery` green.
+- Ribbon-Coded Autosave Toast (`src/ui/save-toast.ts` `85`,
+  `src/ui/save-toast.css` `146`, `src/main.ts` `415 <= 420`):
+  - Exported `SaveToastSlot` and pure `formatSaveToastSlot`, extended
+    `SaveToast.show(slot?)` backwards-compatibly, and wired `slotManager.activeSlot()`
+    in `src/main.ts:117` while preserving all overlay-suppression & a11y rules.
+- Travel Vignette ARIA Progressbar & Held-`Backspace` Guard
+  (`src/ui/travel-overlay.ts` `347 < 350`):
+  - Exported pure `isTravelRepeatAbsorbKey`, absorbed held unmodified
+    `Backspace` before `event.repeat`, and upgraded `.travel-track` to live
+    `role="progressbar"` (`aria-valuemin="0"`, `aria-valuemax="100"`,
+    `aria-valuenow`, descriptive origin/destination `aria-label`).
+- Post-PR `#80` E2E Restoration (`tests/e2e/living-npcs.spec.ts`): updated
+  replayed `end.coins` (`512`) / `end.snacks` (`18`) and `?qa=woods` full-party
+  Meadow Park setup, restoring **12/12** Chromium & WebKit pass.
+- Evidence: `tests/unit/milestone-446.test.ts`,
+  `tests/e2e/milestone-446.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m444-save-toast-slot-1280.jpg` and
+  `m444-travel-vignette-aria-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**523/523 unit files / 3,133 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `167.52 kB`, max
+  non-vendor `409.42 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 25/25 Chromium & WebKit
+  `milestone-446`/`living-npcs`/`travel-vignette`/`327`, and 103/103 Chromium
+  `immersion` + `ui-gallery` tests.
+
 
 

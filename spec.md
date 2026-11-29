@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 357 + Phase D Complete: 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 358 + Phase D Complete: 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5834,7 +5834,19 @@ trunks keep its two exits.
     `Digit1`–`Digit3` toggling uses `modalDigitIndex` (ignoring modified
     `Ctrl`/`Meta`/`Alt`/`Shift` combos) paired with crisp `.encore-mod-key`
     `1`/`2`/`3` keycaps (`aria-hidden="true"`, hidden under
-    `:root[data-touch="on"]`).
+    `:root[data-touch="on"]`). **16-Boss Roster `Home`/`End`/`PageUp`/`PageDown`
+    Navigation & Slimming (Milestone 358 / Track E19CG):** following PR `#79`'s
+    expansion from 9 to 16 bosses (6 scrollable rows in the 3-column roster),
+    `src/ui/encore-shrine.ts` exports pure `encoreBossJumpIndex` (`Home -> 0`,
+    `End -> bossCount - 1`, `PageDown -> min(bossCount - 1, idx + 6)`,
+    `PageUp -> max(0, idx - 6)` stepping 2 full rows of 3 bosses, ignoring
+    `Ctrl`/`Meta`/`Alt` combos) and routes both `stepNav` (via `NAV_DIRS`) and
+    jump keys through `selectBossIndex(nextIndex)`, which clamps into
+    `[0, bosses.length - 1]`, updates selection + spotlight + live Rematch Odds,
+    fires `onSelect` when changed, focuses `[data-encore-boss="<id>"]` with
+    `{ preventScroll: true }`, resets `rosterPane.scrollTop = 0` at index `0`,
+    and calls `scrollIntoView({ block: "nearest" })` while slimming
+    `src/ui/encore-shrine.ts` strictly below `500` lines (`515 -> 484` lines).
   - **Journal Dream Encore Trophy Case (Milestone 211):** Pure
     `encoreJournalSummary` (`src/core/encore.ts`, projected onto
     `JournalView.encoreSummary` in `src/shell/view-models.ts` and

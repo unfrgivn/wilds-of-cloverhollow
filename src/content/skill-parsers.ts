@@ -239,7 +239,7 @@ export function parseSkills(
     const validActor = actorId === "fae" || (party[actorId]?.command ?? null) !== null;
     field(validActor, file, `${label}.actorId (unknown actor ${actorId})`);
     const displayLabel = nonEmptyString(item, "label", file, `${label}.label`);
-    field(displayLabel.length <= 18, file, `${label}.label`);
+    field(displayLabel.length <= 24, file, `${label}.label`);
     const kind = item.kind;
     field(isSkillKind(kind), file, `${label}.kind`);
     const unlockLevel = integerIn(item, "unlockLevel", 2, file, `${label}.unlockLevel`);

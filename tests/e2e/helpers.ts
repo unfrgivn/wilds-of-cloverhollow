@@ -651,6 +651,7 @@ export function bunCometLayout(state: string, scale: number): ExpectedComet {
 
 export type ReplayTickQuery =
   | "owl-peek"
+  | "gull-windup"
   | "flute-command"
   | "lasso-steady-command"
   | "kid-lasso-windup"

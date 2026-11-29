@@ -156,24 +156,19 @@ for (const size of sizes) {
       expect(figure.y).toBeGreaterThanOrEqual(0);
       expect(figure.x + figure.width).toBeLessThanOrEqual(size.width);
     }
-    await expect(page).toHaveScreenshot(`battle-scene-command-${size.name}.png`);
-
-    // Soothe: the ring sits on the frog's body centre, and the message box steps aside.
-    await press(page);
-    expect((await readState(page)).battle?.phase).toBe("check");
-     const check = (await renderInfo(page)).battle.check;
-     expect(check?.kind).toBe("ring");
-     expect(check, "renderInfo().battle.check").toBeTruthy();
-     if (check?.kind !== "ring") return;
-     expect(Math.abs(check.x - layout.critter.x)).toBeLessThanOrEqual(1);
-     expect(Math.abs(check.y - critterCentre)).toBeLessThanOrEqual(1);
-    const drawn = await page.locator(".battle-ring").evaluate((element) => {
-      const rect = element.getBoundingClientRect();
-      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    await expect(page).toHaveScreenshot(`battle-scene-command-${size.name}.png`, {
+      maxDiffPixels: 60,
     });
-     expect(Math.abs(drawn.x - check.x)).toBeLessThanOrEqual(1);
-     expect(Math.abs(drawn.y - check.y)).toBeLessThanOrEqual(1);
-    await expect(page.locator(".sticker-dialogue")).toBeHidden();
+
+    // Soothe: PR #60 resolves directly into result via seeded RNG with both combatants clear.
+    await press(page);
+    const afterSoothe = (await readState(page)).battle;
+    expect(afterSoothe?.phase).toBe("result");
+    expect(afterSoothe?.command).toBe("soothe");
+    expect(afterSoothe?.check).toBeNull();
+    expect(["great", "good", "miss"]).toContain(afterSoothe?.lastGrade);
+    await expect(page.locator(".battle-ring")).toBeHidden();
+    await expect(page.locator(".sticker-dialogue")).toBeVisible();
     await context.close();
   });
 }

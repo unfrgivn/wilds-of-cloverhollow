@@ -99,6 +99,7 @@ export function createClaw(
   const popups = createArcadePopupLayer(overlay);
   const tries = element("div", "arcade-tries", overlay);
   tries.setAttribute("aria-live", "polite");
+  tries.setAttribute("aria-atomic", "true");
   const triesLabel = element("span", "arcade-tries-label", tries);
   setText(triesLabel, "TRIES");
   const triesDots = element("span", "arcade-tries-dots", tries);

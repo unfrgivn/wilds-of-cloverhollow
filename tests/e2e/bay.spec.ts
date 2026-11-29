@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { parseScript } from "../../src/content/script";
 import {
-  bunHash, longFlowTimeout, openHarness, playAfter, playBattleCheck, queueScript, readBattle,
-  readHash, readState, renderInfo, resetPaused, step, walk,
+  bunHash, longFlowTimeout, openHarness, playAfter, readBattle, readHash, readState, renderInfo,
+  resetPaused, step, walk,
 } from "./helpers";
+
+const VALID_GRADES = ["great", "good", "miss"] as const;
 
 // Milestone 19 contract: Bubblegum Bay. The plaza's east road stays closed
 // until the tree house club is open; then it leads to the bay (spawn
@@ -143,8 +143,8 @@ test("real keys: down the dock to Sue, she joins, and casts at the bluebird", as
       for (let stepIdx = 0; stepIdx < 40; stepIdx += 1) {
         const cur = await readBattle(page);
         if (cur === null) break;
-        if (cur.phase === "check" && cur.check !== null) await playBattleCheck(page);
-        else if (cur.phase === "command" && cur.revealed >= cur.message.length) {
+        expect(cur.phase).not.toBe("check");
+        if (cur.phase === "command" && cur.revealed >= cur.message.length) {
           await hold(page, "ArrowUp", 1);
           await step(page, 1);
           await press(page);
@@ -179,27 +179,26 @@ test("real keys: down the dock to Sue, she joins, and casts at the bluebird", as
   if ((await readBattle(page))?.allyTarget !== undefined) await press(page);
   for (let count = 0; count < 40; count += 1) {
     const battle = await readBattle(page);
+    expect(battle?.phase).not.toBe("check");
     if (
       battle?.phase === "command" &&
       battle.allyTarget === undefined &&
       battle.revealed >= battle.message.length
     ) break;
-    if (battle?.phase === "check" && battle.check !== null) await playBattleCheck(page);
-    else await press(page);
+    await press(page);
   }
 
-  // Turn 2 is Sue's turn, with Cast at index 0.
+  // Turn 2 is Sue's turn, with Cast at index 0; confirming resolves directly via RNG.
   await expect(page.locator(".battle-command-label"))
     .toHaveText(["Cast", "Recover", "Snack", "Run"]);
   expect((await readBattle(page))?.selected).toBe(0);
   await press(page);
-  const check = await readBattle(page);
-  expect(check?.phase).toBe("check");
-  expect(check?.command).toBe("cast");
-  expect(check?.check?.kind).toBe("charge");
-  // Sue winds up on a held key and lets go in the green.
-  await playBattleCheck(page);
-  await press(page);
-  await expect(text(page)).toHaveText(
-    "Sue casts her ribbon bobber. The bluebird follows its bright wiggle!");
+  const castResult = await readBattle(page);
+  expect(castResult?.phase).toBe("result");
+  expect(castResult?.command).toBe("cast");
+  expect(castResult?.check).toBeNull();
+  expect(VALID_GRADES).toContain(castResult?.lastGrade);
+  expect(castResult?.rest.cast).toBeGreaterThan(0);
+  await step(page, 80);
+  await expect(text(page)).toHaveText(/Sue's bobber|Sue casts her ribbon bobber|Sue's ribbon/);
 });

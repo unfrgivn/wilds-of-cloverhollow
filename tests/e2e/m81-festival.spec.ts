@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { peekabooStatus } from "../../src/core";
 import {
   bunHash,
   longFlowTimeout,
@@ -10,12 +9,11 @@ import {
   resetPaused,
 } from "./helpers";
 
-// Milestone 81 (Peekaboo check, Starry Owl & Chef Mateo Taco Truck Talk
-// mini-boss), played with real keys on from golden-clubhouse.json: Starey Owl
-// summoned at moon-perch in Whispering Woods, Peekaboo burst captured in both
-// safe and watching phases, Starry Owl calmed, then Clover Hills taco-flyer ->
-// Chef Mateo battle + 3 graded Talk knots + taco snack shop at 1280x720 and
-// 874x402, matching Bun's exact deterministic state hash.
+// Milestone 81 (Starry Owl RNG battle & Chef Mateo Taco Truck Talk mini-boss),
+// played with real keys on from golden-clubhouse.json: Starry Owl summoned at
+// moon-perch in Whispering Woods and calmed via RNG battle, then Clover Hills
+// taco-flyer -> Chef Mateo battle + 3 graded Talk knots + taco snack shop at
+// 1280x720 and 874x402, matching Bun's exact deterministic state hash.
 test.describe.configure({ timeout: longFlowTimeout });
 
 async function shoot(page: Page, name: string): Promise<void> {
@@ -25,33 +23,7 @@ async function shoot(page: Page, name: string): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
-async function assertPeekabooClearOfHud(page: Page): Promise<void> {
-  for (const size of [{ width: 1280, height: 720 }, { width: 874, height: 402 }]) {
-    await page.setViewportSize(size);
-    const ok = await page.evaluate(() => {
-      const badge = document.querySelector<HTMLElement>(".battle-peekaboo-badge");
-      const track = document.querySelector<HTMLElement>(".battle-peekaboo-track");
-      const meters = [...document.querySelectorAll<HTMLElement>(".battle-meter")]
-        .filter((item) => item.getClientRects().length > 0);
-      if (badge === null || track === null) return false;
-      const intersects = (a: DOMRect, b: DOMRect): boolean =>
-        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-      const b = badge.getBoundingClientRect();
-      const t = track.getBoundingClientRect();
-      const onScreen = (r: DOMRect): boolean =>
-        r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
-      return b.width > 0 && t.width > 0 && onScreen(b) && onScreen(t) &&
-        !meters.some((meter) => {
-          const m = meter.getBoundingClientRect();
-          return intersects(b, m) || intersects(t, m);
-        });
-    });
-    expect(ok, `peekaboo clear of HUD at ${size.width}x${size.height}`).toBe(true);
-  }
-  await page.setViewportSize({ width: 1280, height: 720 });
-}
-
-test("real keys: Starry Owl Peekaboo (safe + watching) & Chef Mateo Talk", async ({
+test("real keys: Starry Owl RNG battle & Chef Mateo Talk", async ({
   page,
 }) => {
   const path = "tests/sim/scripts/new-game/m81-festival.json";
@@ -61,6 +33,7 @@ test("real keys: Starry Owl Peekaboo (safe + watching) & Chef Mateo Talk", async
   await resetPaused(page, "new-game");
 
   const shot = new Set<string>();
+  const owlPhases = new Set<string>();
 
   await playAfter(
     page,
@@ -69,26 +42,10 @@ test("real keys: Starry Owl Peekaboo (safe + watching) & Chef Mateo Talk", async
     async () => {
       const state = await readState(page);
       const battle = state.battle;
-      if (battle !== null && battle.phase === "check" && battle.check?.kind === "peekaboo") {
-        const status = peekabooStatus(battle.check);
-        if (!shot.has("peekaboo-safe") && status === "safe" && battle.check.progress >= 10) {
-          shot.add("peekaboo-safe");
-          await expect(page.locator(".battle-peekaboo-badge")).toHaveAttribute(
-            "data-status",
-            "safe",
-          );
-          await assertPeekabooClearOfHud(page);
-          await shoot(page, "m81-peekaboo-safe");
-        }
-        if (!shot.has("peekaboo-watching") && status === "watching") {
-          shot.add("peekaboo-watching");
-          await expect(page.locator(".battle-peekaboo-badge")).toHaveAttribute(
-            "data-status",
-            "watching",
-          );
-          await assertPeekabooClearOfHud(page);
-          await shoot(page, "m81-peekaboo-watching");
-        }
+      if (battle !== null) {
+        expect(battle.phase).not.toBe("check");
+        expect(battle.check).toBeNull();
+        if (battle.critterId === "moon-owl") owlPhases.add(battle.phase);
       }
       if (
         !shot.has("mateo-talk") &&
@@ -107,7 +64,10 @@ test("real keys: Starry Owl Peekaboo (safe + watching) & Chef Mateo Talk", async
     },
   );
 
-  expect([...shot]).toEqual(["peekaboo-safe", "peekaboo-watching", "mateo-talk"]);
+  expect([...shot]).toEqual(["mateo-talk"]);
+  expect(owlPhases.has("result")).toBe(true);
+  expect(owlPhases.has("burstResult")).toBe(true);
+  expect(owlPhases.has("soothed")).toBe(true);
 
   const end = await readState(page);
   expect(end.area).toBe("hills");

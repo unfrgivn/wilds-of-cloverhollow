@@ -13,6 +13,7 @@ import {
 
 export type ReplayTickQuery =
   | "owl-peek"
+  | "gull-windup"
   | "flute-command"
   | "lasso-steady-command"
   | "kid-lasso-windup"
@@ -26,6 +27,7 @@ export type ReplayTickQuery =
 function isReplayTickQuery(value: string): value is ReplayTickQuery {
   return (
     value === "owl-peek" ||
+    value === "gull-windup" ||
     value === "flute-command" ||
     value === "lasso-steady-command" ||
     value === "kid-lasso-windup" ||
@@ -72,6 +74,14 @@ function matches(
         battle.critterId === "owl" &&
         battle.phase === "command" &&
         !battle.lanternPeek &&
+        battle.revealed >= battle.message.length
+      );
+    case "gull-windup":
+      return (
+        battle.critterId === "gull" &&
+        battle.phase === "command" &&
+        battle.turn === 2 &&
+        battle.windUp !== null &&
         battle.revealed >= battle.message.length
       );
     case "flute-command":

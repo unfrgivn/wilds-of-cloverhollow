@@ -152,6 +152,10 @@
   outline: 3px solid #6b9e56;
   outline-offset: 2px;
 }
+:root[data-touch="on"] .fish-escape {
+  min-height: 44px;
+  padding: 6px 14px;
+}
 .fish-escape-text {
   font-weight: 800;
   color: #5c3d2e;

@@ -149,7 +149,7 @@ test.describe("Milestone 110: Battle Field Guide Peek & Interactive Map Land Gui
       await expect(peekCard.locator(".battle-peek-badge.is-check")).toHaveText("Rhythm Chain");
       await expect(peekCard).toContainText("Calm once or carry the lantern to spot feelings.");
       await expect(peekCard).toContainText("Try treats in battle to discover favourites!");
-      await expect(peekCard.locator(".battle-peek-tip")).toContainText("beat");
+      await expect(peekCard.locator(".battle-peek-tip")).toContainText("Great odds");
 
       await assertPeekGeometry(page, 1280, 720);
       await captureReview(page, testInfo, "m110-battle-peek-1280");

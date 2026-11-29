@@ -131,7 +131,7 @@ test.describe("Milestone 232: Target-Aware & Gamepad-Adapted Battle Field Guide 
       await resetPaused(page, "bay-duo");
       await advanceUntilCommand(page);
 
-      // Switch target to foe 1 (Snappy Crab), whose Rhythm Chain tip says "Tap confirm...".
+      // Switch target to foe 1 (Snappy Crab), whose Rhythm Chain tip says "press confirm...".
       await page.locator(".battle-foe-plate").nth(1).click();
       await step(page, 1);
       expect((await readBattle(page))?.targetIndex).toBe(1);
@@ -149,7 +149,7 @@ test.describe("Milestone 232: Target-Aware & Gamepad-Adapted Battle Field Guide 
       await expect(peekCard).toBeVisible();
       await expect(peekCard.locator(".battle-peek-name")).toHaveText("Snappy Crab");
       await expect(peekCard.locator(".battle-peek-tip")).not.toContainText("confirm");
-      await expect(peekCard.locator(".battle-peek-tip")).toContainText("Tap A right as");
+      await expect(peekCard.locator(".battle-peek-tip")).toContainText("press A for big Calm");
 
       expect(errors).toEqual([]);
     },

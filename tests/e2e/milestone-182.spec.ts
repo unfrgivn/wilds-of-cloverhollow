@@ -151,7 +151,7 @@ test.describe("Milestone 179: Keepsake Dream Blessings (Track E9A)", () => {
       await expect(plaque).toHaveAttribute("data-blessing", "shell-shard");
       await expect(plaque.locator(".journal-blessing-title")).toHaveText("Coastal Harmony");
       await expect(plaque.locator(".journal-blessing-effect")).toHaveText(
-        "Clearer harmonic echoes",
+        "+4% Great/Dodge & +4 Flute Calm",
       );
       await captureReview(page, testInfo, "m179-keepsake-blessing-1280");
 

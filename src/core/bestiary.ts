@@ -36,6 +36,7 @@ export type BestiaryEntry = {
   displayName: string;
   chaosName: string | null;
   level: number | null;
+  baseDodgePct: number | null;
   regionHint: string;
   lands: string[];
   calms: number;
@@ -68,47 +69,47 @@ export const CHECK_STYLE_LABELS: Readonly<
 > = {
   ring: {
     label: "Pulse Ring",
-    tip: "Press confirm right as the shrinking ring meets the golden band.",
+    tip: "Match feelings and wear Steady Star or Lucky Clover for higher Great odds.",
   },
   charge: {
     label: "Ribbon Charge",
-    tip: "Hold confirm until the gauge fills the green sweet spot, then release.",
+    tip: "Pair Favourite Treats with Sue's Cast or Dual Combos for Together! stars.",
   },
   chain: {
     label: "Rhythm Chain",
-    tip: "Tap confirm in beat as each incoming spark reaches Fae.",
+    tip: "Match feelings to charge Together! fast; Distracted boosts Great & dodge.",
   },
   catch: {
     label: "Lane Catch",
-    tip: "Hold up, middle, or down to intercept every flying toy in its lane.",
+    tip: "Lively bursts: apply Tangled or Distracted to soften hits & boost dodge.",
   },
   lean: {
     label: "Gust Balance",
-    tip: "Lean right into each gust and ease back to center between puffs.",
+    tip: "Breezy bursts: call Flute Friends or apply Tangled to soften every gust.",
   },
   trace: {
     label: "Brush Trace",
-    tip: "Sweep smoothly through every glowing dot before the paint dries.",
+    tip: "Wild bursts hit hard: layer Distracted, Treats, and Recover for Phase 2.",
   },
   peekaboo: {
     label: "Peekaboo Tiptoe",
-    tip: "Hold confirm while it looks away, and freeze the moment it watches.",
+    tip: "Sneaky bursts: wear Steady Star or apply Tangled for clean dodge odds.",
   },
   echo: {
     label: "Chime Echo",
-    tip: "Listen to the directional chimes, then replay each note in order.",
+    tip: "Melodic bursts: match feelings, share Favourite Treats, and call Flute.",
   },
   "which-one": {
     label: "Shell Shuffle",
-    tip: "Follow the hiding cup through every swap, then pick where it lands.",
+    tip: "Trickster bursts: keep Tangled or Distracted up to boost dodge odds.",
   },
   whack: {
     label: "Pop-Up Whack",
-    tip: "Press each popping target's direction (or confirm for the center slot).",
+    tip: "Fast bursts drain leaves: pop bubbles with [R] Lasso & keep Snacks ready.",
   },
   "spin-snag": {
     label: "Lasso Spin-Snag",
-    tip: "Circle directions to wind up the lasso, then press confirm to snag.",
+    tip: "Rowdy boss bursts: pop bubbles with [R] Lasso and save Together! stars.",
   },
 };
 
@@ -141,28 +142,38 @@ export const CRITTER_REGION_HINTS: Readonly<Record<string, string>> = {
 
 export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
   gull:
-    "At half calm, Picnic Snag Lasso demands a quick spin-up and a crisp confirm snag!",
+    "At half calm, Gale-Force Encore amps bursts; pop bubbles with [R] Lasso & Tangled!",
   "arcade-keeper":
-    "At half calm, Jackpot Fever pops 5 rapid ticket slots: tap each direction cleanly!",
+    "At half calm, Jackpot Fever amps ticket bursts; pop bubbles with [R] Lasso!",
   "taco-chef":
-    "At half calm, Cloche Shell Shuffle swaps 3 taco cloches before Talk opens!",
+    "At half calm, Sizzling Fiesta heats up bursts before Talk; listen for town clues!",
   principal:
-    "At half calm, Hall-Pass Lasso Snag asks for 7 swift spins before a tight snag!",
+    "At half calm, Pop-Quiz Overtime amps bursts; clear bubbles with [R] Lasso!",
   "lodge-keeper":
-    "At half calm, Blizzard Swirl Flurry sends 3 brisk gusts: lean right into every puff!",
+    "At half calm, Blizzard Cocoa Rush powers flurries; layer Tangled & Treats!",
   lifeguard:
-    "At half calm, High-Tide Surf Volley fires 5 fast beach balls across all three lanes!",
+    "At half calm, High-Tide Whistle amps beach bursts; pop bubbles with [R] Lasso!",
   "art-teacher":
-    "At half calm, Masterpiece Swirl traces quick-dry marigold stars and palette swirls!",
+    "At half calm, Masterpiece Swirl amps paint bursts; stack Distracted & Combos!",
   "gym-pup":
-    "At half calm, Championship Rally volleys 5 fast tennis balls across all three lanes!",
+    "At half calm, Championship Rally pushes bursts; match feelings & keep Recover!",
   coach:
-    "At half calm, Championship Rally volleys 5 fast tennis balls across all three lanes!",
+    "At half calm, Championship Rally pushes bursts; match feelings & keep Recover!",
   "moon-owl":
-    "At half calm, Midnight Spotlight adds a third brisk peekaboo watch: freeze fast!",
+    "At half calm, Midnight Spotlight sharpens bursts; pop bubbles & boost dodge!",
   "hooded-kid":
-    "At half calm, Swirling Sketchstorm draws swift star and spiral traces before Talk!",
+    "At half calm, Swirling Sketchstorm amps bursts before Talk; watch the clues!",
 };
+
+/** Computes a critter's base burst-dodge percentage from level before pins/statuses/Gentle. */
+export function baseCritterDodgePct(world: Pick<World, "battle">, level: number): number {
+  const burst = world.battle.rng.burst;
+  const clamped = Math.max(
+    burst.minMiss,
+    Math.min(0.75, burst.baseMiss - (Math.max(1, level) - 1) * burst.missPerLevel),
+  );
+  return Math.round(clamped * 100);
+}
 
 export function checkStyleInfo(kind: CheckSpec["kind"]): BestiaryCheckStyle {
   const entry = CHECK_STYLE_LABELS[kind];
@@ -255,6 +266,7 @@ export function buildBestiaryEntry(
       displayName: "???",
       chaosName: null,
       level: null,
+      baseDodgePct: null,
       regionHint,
       lands: [],
       calms: 0,
@@ -315,6 +327,7 @@ export function buildBestiaryEntry(
     displayName: entry.name,
     chaosName: critter.name,
     level: critter.level,
+    baseDodgePct: baseCritterDodgePct(world, critter.level),
     regionHint,
     lands,
     calms,

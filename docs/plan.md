@@ -12381,6 +12381,40 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-312.test.ts` and Chromium + WebKit verification across all 5 restored modern `@smoke` specs + `claw.spec.ts` (`0` snapshot diffs).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-312`, `311`, `309`, `307`, `303`, `298`, `285`, `141`, `140`, `198`, `claw`, `living-npcs`, `ship-signoff`), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (max app chunk `< 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), 30/30 Chromium & WebKit (`e27`, `milestone-254`, `259`, `288`, `304`, `claw`), and 40/40 Chromium & WebKit `ui-gallery` `arcade-` (`0` snapshot diffs).
 
+## Milestone 313: Complete Seeded-RNG Tactical Strategy Modernization Across Battle Peek, Strategy Bestiary (`+ Base Dodge %`) & Dream Blessings **Status:** ✅ Completed (2026-11-28)
+- Eliminates all 33 remaining stale pre-PR-#60 timing-mini-game instructions
+  across Battle Field Guide Peek, Strategy Bestiary (`CHECK_STYLE_LABELS` +
+  `BOSS_PHASE2_TIPS`), and Keepsake Dream Blessings, replacing them with real,
+  actionable PR `#60` seeded-RNG JRPG tactics plus each critter's real
+  `Base Dodge %` readout in Strategy Bestiary — zero replay hash drift across
+  all 78 sims, zero save-version bumps, and zero visual baseline diffs across
+  all 99 `ui-gallery` baselines.
+- Strategy Bestiary (`src/core/bestiary.ts`, `src/ui/journal-bestiary.ts`):
+  - Exported pure `baseCritterDodgePct(world, level)` (matching
+    `burstDefenseOdds` 1-to-1) and populated `BestiaryEntry.baseDodgePct` on
+    calmed critters (`Lv N · <Chaos Name> · Base Dodge M%` in
+    `journal-bestiary.ts`, `477 < 480` lines).
+  - Kept all 11 `CHECK_STYLE_LABELS` style names intact while rewriting all 11
+    style tips and all 11 `BOSS_PHASE2_TIPS` to real PR `#60` tactics (100%
+    §1.2 Milo-free).
+- Battle Field Guide Peek & Dream Blessings (`src/ui/battle-peek.ts`,
+  `src/core/blessings.ts`):
+  - Modernized all `peekTip` branches (keeping single-line `<= 72`-char phone
+    safety and `"press confirm"` -> `"press A"` gamepad adaptation on `chain`).
+  - Updated `shell-shard` (`Coastal Harmony`) `effectNote` to `"+4% Great/Dodge
+    & +4 Flute Calm"` and removed stale timing promises from `moon-feather` &
+    `loft-sketch`.
+- Evidence: `tests/unit/milestone-313.test.ts`,
+  `tests/e2e/milestone-313.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `milestone-113`/`182`/`232` tip assertions, and review captures
+  `art/review/m312-bestiary-tactics-1280.jpg` and
+  `m312-battle-peek-tactics-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (385/385 unit files / 2,641 tests, all 78 sims + 10
+  scripts, 24 QA packs, purity, lint), `just build` (`index` `150.00 kB`, max
+  non-vendor `375.80 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 19/19 Chromium & WebKit
+  tactics/bestiary/blessing e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

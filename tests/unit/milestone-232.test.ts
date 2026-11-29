@@ -101,7 +101,7 @@ describe("Milestone 232: Target-Aware Battle Peek & atmosphere-rooms.ts Split (T
       expect(keyboardPeek.tip).toBe(defaultPeek.tip);
       expect(keyboardPeek.tip).toContain("confirm");
       expect(gamepadPeek.tip).not.toContain("confirm");
-      expect(gamepadPeek.tip).toContain("Tap A right as each bouncing beat");
+      expect(gamepadPeek.tip).toContain("press A for big Calm");
       expect(gamepadPeek.intentNote).toBe("Calling Cheer — Cheering on its teammate!");
       expect(gamepadPeek.phase2Note).toBe("Phase 2 · Encore Finale (Double Time)");
 
@@ -157,7 +157,7 @@ describe("Milestone 232: Target-Aware Battle Peek & atmosphere-rooms.ts Split (T
     expect(duoHud.peek?.name).toBe("Snappy Crab");
     expect(duoHud.peek?.intentNote).toBe("Calling Cheer — Cheering on its teammate!");
     expect(duoHud.peek?.phase2Note).toBeNull();
-    expect(duoHud.peek?.tip).toContain("Tap A right as each bouncing beat");
+    expect(duoHud.peek?.tip).toContain("press A for big Calm");
   });
 
   it("keeps atmosphere-rooms.ts and battle-peek.ts Pixi/DOM-free and within line budgets", () => {

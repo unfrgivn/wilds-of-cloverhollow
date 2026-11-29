@@ -142,7 +142,7 @@ describe("Milestone 110: Battle Field Guide Peek & Interactive Map Land Guide", 
 
     const owlPeek = battlePeekData(world, battleStateFor("moon-owl"));
     expect(owlPeek?.checkLabel).toBe("Peekaboo Freeze");
-    expect(owlPeek?.tip).toContain("freeze");
+    expect(owlPeek?.tip).toContain("dodge");
 
     for (const critter of Object.values(world.critters)) {
       const peek = battlePeekData(world, battleStateFor(critter.id));

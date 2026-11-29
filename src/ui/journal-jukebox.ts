@@ -299,7 +299,8 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     if (noMod && (key === "," || key === "." ||
       key === "MediaTrackPrevious" || key === "MediaTrackNext")) {
       stop();
-      (key === "," || key === "MediaTrackPrevious" ? prevBtn : nextBtn).click(); return true;
+      if (!event.repeat) (key === "," || key === "MediaTrackPrevious" ? prevBtn : nextBtn).click();
+      return true;
     }
     if ((key === "s" || key === "S") && noMod) {
       stop(); if (!event.repeat) shuffleBtn.click(); return true;

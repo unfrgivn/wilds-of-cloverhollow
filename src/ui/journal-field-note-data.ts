@@ -377,8 +377,7 @@ export function keepsakeFieldNote(keepsake: JournalKeepsake): FieldNoteData {
 
 /** Resolves the active inspected Journal item against a snapshot, or null if no longer owned. */
 export function resolveFieldNote(
-  view: JournalFieldNoteSource,
-  item: InspectedJournalItem,
+  view: JournalFieldNoteSource, item: InspectedJournalItem,
 ): FieldNoteData | null {
   if (item.kind === "sticker") {
     const sticker = view.stickers.find(
@@ -406,11 +405,9 @@ export function resolveFieldNote(
 
 /** Deterministic change-detection signature for the Field Treasures summary modal. */
 export function treasuresSignature(summary: TreasuresSummary): string {
+  const { started, bay, pass, complete } = summary.stamps;
   return [
-    summary.stamps.started,
-    summary.stamps.bay,
-    summary.stamps.pass,
-    summary.stamps.complete,
+    started, bay, pass, complete,
     summary.keepsakes.map((item) => `${item.id}:${item.unlocked}`).join(","),
     summary.catches.map((item) => `${item.id}:${item.caught}`).join(","),
   ].join("|");

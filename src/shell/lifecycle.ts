@@ -1,10 +1,14 @@
 import type { Application } from "pixi.js";
 import { drainTicks, type ActionFrame } from "../core";
 import { createGameSettings, type GameSettingsController } from "../platform/game-settings";
+import type { AudioSyncDeps } from "./audio-sync";
+import { mountBootInputs } from "./shell-boot";
 
 export {
   createBattlePeekController,
+  createBootPlatform,
   createShellResetController,
+  mountBootInputs,
   mountOverworldInput,
   type BattlePeekController,
   type OverworldInputDeps,
@@ -33,6 +37,14 @@ export function createButtonSwallowTracker() {
     }
   };
   return { swallowed, swallow, swallowFromFrame };
+}
+
+/** Composes boot inputs/sync with synced game settings and button swallow tracking. */
+export function mountBootServices(deps: AudioSyncDeps) {
+  const boot = mountBootInputs(deps);
+  const gameSettings = createSyncedGameSettings(deps.invalidate);
+  const { swallowed, swallow: swallowButton, swallowFromFrame } = createButtonSwallowTracker();
+  return { ...boot, gameSettings, swallowed, swallowButton, swallowFromFrame };
 }
 
 export type LifecycleContext = {

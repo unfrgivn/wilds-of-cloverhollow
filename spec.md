@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 387 + Phase D Complete: Field Treasures Live "Valley Completion Passport" Mastery Bar (0%..100% Progress Bar, Fae Medallion & 6 Live Pillars), 100% WCAG 2.1.1 Battle Check Button Parity & <=475-Line UI Gate, Dream Memory Shrine Live Boss Tactical Scout Strip, Heart Spotlight & Field Note Home/End Jump, 12-of-12 Journal Modal Mastery, Ending Credits Gamepad D-Pad Corner Stamp Cycling, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 388 + Phase D Complete: W3C ARIA 1.2 Slider PageUp/PageDown & Bubble-Isolation Fix + Historic 100% Global <=475-Line src/ Architecture Gate Across All 460+ Non-types.ts Modules, Field Treasures Live "Valley Completion Passport" Mastery Bar, 100% WCAG 2.1.1 Battle Check Button Parity, Dream Memory Shrine Live Boss Tactical Scout Strip, Heart Spotlight & Field Note Home/End Jump, 12-of-12 Journal Modal Mastery, Ending Credits Gamepad D-Pad Corner Stamp Cycling, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -538,6 +538,18 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/ui/battle-command-icons.ts` (`< 190` lines, routed into `ui-overlays`, re-exported
   reference-identically `===` from `src/ui/battle-command-menu.ts` `477 -> < 350` lines)
   enforcing a permanent `<= 475`-line `src/ui/` architecture gate across every UI module,
+  and Milestone 388 / Track E19CZ completing W3C ARIA 1.2 APG Slider `PageUp`/`PageDown`
+  support, `event.stopPropagation()` bubble isolation (preventing slider arrow/`Home`/`End`/
+  `PageUp`/`PageDown` keys from bubbling to `window` and flipping the Journal page away from
+  `NOTES`/`OPTIONS`), and OS-modifier (`Ctrl`/`Meta`/`Alt`) chord safety in `wireSlider`
+  (`src/ui/journal-options-controls.ts` `< 270` lines, with structural `SliderControlTarget` /
+  `SliderValueTarget` / `SliderKeyEvent` contracts), plus the final two modular trims — compacting
+  score headers in `src/platform/scores-town.ts` (`479 -> <= 470` lines, bit-for-bit identical
+  musical data) and delegating boot platform/service wiring (`createBootPlatform`, `mountBootInputs`,
+  `mountBootServices`) into `src/shell/shell-boot.ts` (`< 195` lines) and `src/shell/lifecycle.ts`
+  (`< 360` lines) so `src/main.ts` drops to `<= 470` lines — enforcing a historic 100% global
+  `<= 475`-line architecture gate across ALL 460+ non-`types.ts` `.ts` modules in `src/`
+  (including `src/main.ts`!),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,

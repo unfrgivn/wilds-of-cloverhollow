@@ -1,0 +1,49 @@
+.npc-chatter-portrait[hidden] { display: none; }
+
+.npc-chatter-portrait {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.npc-chatter-portrait:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.npc-chatter.has-portrait .npc-chatter-header { gap: 5px; }
+
+.npc-chatter-portrait .npc-chatter-medallion {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--chatter-border, #5b3530);
+  box-shadow: inset 0 0 0 1px #fffaf0, 0 1px 0 #47321f28;
+  transition: border-color 90ms ease-out, box-shadow 90ms ease-out;
+}
+
+.npc-chatter-portrait .npc-chatter-medallion[data-expression="worried"] {
+  background-color: #edf3fc;
+}
+
+.npc-chatter-portrait .npc-chatter-medallion[data-expression="surprised"] {
+  background-color: #f5effe;
+  box-shadow: inset 0 0 0 1px #fffaf0, 0 0 0 1px #9d7fe866, 0 1px 0 #47321f28;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .npc-chatter:hover .npc-chatter-medallion { border-color: var(--chatter-border, #5b3530); }
+}
+
+@media (max-height: 500px) {
+  .npc-chatter-portrait .npc-chatter-medallion { width: 18px; height: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .npc-chatter-portrait .npc-chatter-medallion { transition: none; }
+}
+:root[data-reduced-motion="on"] .npc-chatter-portrait .npc-chatter-medallion { transition: none; }

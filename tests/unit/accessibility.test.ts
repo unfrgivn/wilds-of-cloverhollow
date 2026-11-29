@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../../src/content/load";
 import {
+  attackGradeOdds,
   blankInput,
   createCheck,
   createState,
   gentleCheckSpec,
   landStickerProgress,
   mapBusRoutes,
+  rollAttackGrade,
   stableHash,
   step,
   type CheckSpec,
@@ -34,7 +36,7 @@ function allWorldSpecs(world: World): { label: string; spec: CheckSpec }[] {
   return specs;
 }
 
-function enterFrogSootheCheck(
+function enterFrogBattleCommand(
   world: World,
   start: State,
   gentleTiming: boolean,
@@ -52,11 +54,17 @@ function enterFrogSootheCheck(
   run({ x: -1, y: 0 }, false, 35);
   expect(state.battle).not.toBeNull();
   for (let attempt = 0; attempt < 200; attempt += 1) {
-    if (state.battle?.phase === "check") return state;
+    if (
+      state.battle?.phase === "command" &&
+      state.battle.revealed >= state.battle.message.length &&
+      !state.previousInput.confirm
+    ) {
+      return state;
+    }
     run({ x: 0, y: 0 }, true, 1);
     run({ x: 0, y: 0 }, false, 1);
   }
-  throw new Error("Never reached soothe check against fountain-frog");
+  throw new Error("Never reached command menu against fountain-frog");
 }
 
 describe("gentleCheckSpec", () => {
@@ -141,33 +149,43 @@ describe("gentleCheckSpec", () => {
 });
 
 describe("step with gentleTiming", () => {
-  it("grades an off-center soothe press as good under gentleTiming and miss normally", () => {
+  it("boosts RNG great odds and cuts miss odds under gentleTiming during Soothe", () => {
     const { world, fixtures } = loadContent();
     const plaza = fixtures.plaza;
     if (plaza === undefined) throw new Error("Missing plaza fixture");
 
     const base = createState(world, plaza, 1);
-    const normalAtCheck = enterFrogSootheCheck(world, base, false);
-    const gentleAtCheck = enterFrogSootheCheck(world, base, true);
-    const check = normalAtCheck.battle?.check;
-    expect(check?.kind).toBe("ring");
-    if (check?.kind !== "ring") throw new Error("Expected ring check");
+    const atCommand = enterFrogBattleCommand(world, base, false);
+    const battle = atCommand.battle;
+    if (battle === null) throw new Error("Expected battle state");
 
-    // 14 ticks past targetTick (39 + 14 = 53): outside standard goodWindow (11),
-    // inside gentle goodWindow (17).
-    const pressTick = check.spec.targetTick + 14;
-    const resolveAt = (start: State, gentleTiming: boolean): State => {
-      let current = start;
-      const options = gentleTiming ? { gentleTiming: true } : undefined;
-      for (let tick = 1; tick < pressTick; tick += 1)
-        current = step(world, current, blankInput(), options).state;
-      return step(world, current, { ...blankInput(), confirm: true }, options).state;
-    };
+    const normalOdds = attackGradeOdds(world, atCommand, battle, false);
+    const gentleOdds = attackGradeOdds(world, atCommand, battle, true);
+    expect(gentleOdds.great).toBeGreaterThan(normalOdds.great);
+    expect(gentleOdds.miss).toBeLessThan(normalOdds.miss);
 
-    const normalResult = resolveAt(normalAtCheck, false);
-    const gentleResult = resolveAt(gentleAtCheck, true);
+    // Find a seed where standard RNG rolls miss and Gentle Timing upgrades it to great.
+    let seed = -1;
+    for (let candidate = 1; candidate < 5000; candidate += 1) {
+      const s = { ...atCommand, rng: candidate };
+      const [stdGrade] = rollAttackGrade(world, s, battle, false);
+      const [genGrade] = rollAttackGrade(world, s, battle, true);
+      if (stdGrade === "miss" && genGrade === "great") {
+        seed = candidate;
+        break;
+      }
+    }
+    expect(seed).toBeGreaterThan(0);
+
+    const seeded = { ...atCommand, rng: seed };
+    const normalResult = step(world, seeded, { ...blankInput(), confirm: true }).state;
+    const gentleResult = step(
+      world, seeded, { ...blankInput(), confirm: true }, { gentleTiming: true },
+    ).state;
+    expect(normalResult.battle?.phase).toBe("result");
+    expect(gentleResult.battle?.phase).toBe("result");
     expect(normalResult.battle?.lastGrade).toBe("miss");
-    expect(gentleResult.battle?.lastGrade).toBe("good");
+    expect(gentleResult.battle?.lastGrade).toBe("great");
   });
 
   it("keeps hashes identical when gentleTiming is omitted or false", () => {

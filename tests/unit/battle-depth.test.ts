@@ -1,12 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  attackGradeOdds,
   battleView,
   blankInput,
   calmExperience,
-  createCheck,
   createState,
   levelForXp,
+  nextRandom,
+  rollAttackGrade,
+  rollBurstDefenseGrade,
   setInkVariables,
   soundCues,
   statsForCommand,
@@ -67,36 +70,47 @@ function commandBattle(
   };
 }
 
-function finishRing(state: State, target: "great" | "good" | "miss"): State {
-  let current = state;
-  const spec = current.battle?.check;
-  if (spec === null || spec === undefined || spec.kind !== "ring")
-    throw new Error("expected ring check");
-  const hitTick = target === "great"
-    ? spec.spec.targetTick
-    : target === "good"
-      ? spec.spec.targetTick + spec.spec.goodWindow
-      : -1;
-  while (current.battle?.phase === "check") {
-    const nextTick = (current.battle.check?.tick ?? 0) + 1;
-    const press = nextTick === hitTick;
-    current = step(world, current, { ...blankInput(), confirm: press }).state;
+function findAttackSeed(state: State, target: Grade, gentleTiming = false): number {
+  const battle = state.battle;
+  if (battle === null) throw new Error("expected battle");
+  for (let seed = 1; seed < 5000; seed += 1) {
+    const [grade] = rollAttackGrade(world, { ...state, rng: seed }, battle, gentleTiming);
+    if (grade === target) return seed;
   }
-  return current;
+  throw new Error(`no attack seed for ${target}`);
 }
 
-function finishChain(state: State, hits: number): State {
-  let current = state;
-  const check = current.battle?.check;
-  if (check === null || check === undefined || check.kind !== "chain")
-    throw new Error("expected chain check");
-  const targets = new Set(check.spec.arrivals.slice(0, hits));
-  while (current.battle?.phase === "check") {
-    const nextTick = (current.battle.check?.tick ?? 0) + 1;
-    const press = targets.has(nextTick);
-    current = step(world, current, { ...blankInput(), confirm: press }).state;
+function findBurstSeed(
+  state: State,
+  critterId: string,
+  target: Grade,
+  wantBig?: boolean,
+): number {
+  const critter = world.critters[critterId];
+  const battle = state.battle;
+  if (critter === undefined || battle === null) throw new Error("expected battle and critter");
+  for (let seed = 1; seed < 5000; seed += 1) {
+    const [bigRoll, afterBig] = nextRandom({ ...state, rng: seed });
+    if (wantBig !== undefined && (bigRoll < critter.burst.bigChance) !== wantBig) continue;
+    const [grade] = rollBurstDefenseGrade(world, afterBig, battle, critter, false);
+    if (grade === target) return seed;
   }
-  return current;
+  throw new Error(`no burst seed for ${critterId} ${target}`);
+}
+
+function chooseWithGrade(state: State, index: number, target: Grade): State {
+  const seed = findAttackSeed(state, target);
+  return step(world, { ...state, rng: seed }, { ...blankInput(), choose: index }).state;
+}
+
+function togetherWithGrade(state: State, target: Grade, gentleTiming = false): State {
+  const seed = findAttackSeed(state, target, gentleTiming);
+  return step(
+    world,
+    { ...state, rng: seed },
+    { ...blankInput(), cancel: true },
+    gentleTiming ? { gentleTiming: true } : undefined,
+  ).state;
 }
 
 describe("battle depth content validation", () => {
@@ -163,18 +177,16 @@ describe("sparkle charge meter", () => {
   it("stays off with Maddie alone (even with Pond Pup along)", () => {
     const solo = commandBattle("plaza");
     expect(battleView(world, solo)?.sparkle).toBeNull();
-    const chosen = step(world, solo, { ...blankInput(), choose: 0 }).state;
-    const ended = finishRing(chosen, "great");
+    const ended = chooseWithGrade(solo, 0, "great");
+    expect(ended.battle?.lastGrade).toBe("great");
     expect(ended.battle?.sparkle).toBeUndefined();
 
     const first = solo.party[0];
     if (first === undefined) throw new Error("maddie missing");
     const withPup: State = { ...solo, party: [first, { ...first, id: "pond-pup" }] };
     expect(battleView(world, withPup)?.sparkle).toBeNull();
-    const endedPup = finishRing(
-      step(world, withPup, { ...blankInput(), choose: 0 }).state,
-      "great",
-    );
+    const endedPup = chooseWithGrade(withPup, 0, "great");
+    expect(endedPup.battle?.lastGrade).toBe("great");
     expect(endedPup.battle?.sparkle).toBeUndefined();
   });
 
@@ -183,39 +195,39 @@ describe("sparkle charge meter", () => {
     expect(battleView(world, start)?.sparkle).toEqual({ count: 0, max: 3, ready: false });
 
     // GOOD and MISS do not charge.
-    const goodEnd = finishRing(step(world, start, { ...blankInput(), choose: 0 }).state, "good");
+    const goodEnd = chooseWithGrade(start, 0, "good");
+    expect(goodEnd.battle?.lastGrade).toBe("good");
     expect(goodEnd.battle?.sparkle).toBeUndefined();
-    const missEnd = finishRing(step(world, start, { ...blankInput(), choose: 0 }).state, "miss");
+    const missEnd = chooseWithGrade(start, 0, "miss");
+    expect(missEnd.battle?.lastGrade).toBe("miss");
     expect(missEnd.battle?.sparkle).toBeUndefined();
 
     // GREAT command charges 0 -> 1.
-    const one = finishRing(step(world, start, { ...blankInput(), choose: 0 }).state, "great");
+    const one = chooseWithGrade(start, 0, "great");
+    expect(one.battle?.lastGrade).toBe("great");
     expect(one.battle?.sparkle).toBe(1);
 
     // GREAT enemy burst charges 1 -> 2.
-    const frog = world.critters["fountain-frog"];
-    if (frog === undefined || frog.burst.check.kind !== "chain")
-      throw new Error("frog chain burst missing");
-    const burstState: State = {
+    const burstBase: State = {
       ...one,
-      battle: {
-        ...one.battle!,
-        phase: "check",
-        check: createCheck(frog.burst.check, "fae"),
-      },
+      previousInput: blankInput(),
+      battle: { ...one.battle!, phase: "burst", message: "", revealed: 0 },
     };
-    const two = finishChain(burstState, frog.burst.check.arrivals.length);
+    const burstSeed = findBurstSeed(burstBase, "fountain-frog", "great");
+    const two = step(world, { ...burstBase, rng: burstSeed }, { ...blankInput(), confirm: true })
+      .state;
+    expect(two.battle?.phase).toBe("burstResult");
     expect(two.battle?.lastGrade).toBe("great");
     expect(two.battle?.sparkle).toBe(2);
 
     // GREAT command at 2 -> 3 (ready), and at 3 stays capped at 3.
     const atTwo = commandBattle("plaza-party", "fountain-frog", { sparkle: 2 });
-    const three = finishRing(step(world, atTwo, { ...blankInput(), choose: 0 }).state, "great");
+    const three = chooseWithGrade(atTwo, 0, "great");
     expect(three.battle?.sparkle).toBe(3);
 
     const ready = commandBattle("plaza-party", "fountain-frog", { sparkle: 3 });
     expect(battleView(world, ready)?.sparkle).toEqual({ count: 3, max: 3, ready: true });
-    const capped = finishRing(step(world, ready, { ...blankInput(), choose: 0 }).state, "great");
+    const capped = chooseWithGrade(ready, 0, "great");
     expect(capped.battle?.sparkle).toBe(3);
   });
 });
@@ -227,36 +239,28 @@ describe("Together! party finisher", () => {
       rest: { play: 2, cast: 1 },
       windUp: { feelings: ["grumpy", "hungry"], popped: [false, false], left: 1 },
     });
-    const launched = step(world, start, { ...blankInput(), cancel: true }).state;
-    expect(launched.battle?.phase).toBe("check");
+    const launched = togetherWithGrade(start, "great");
+    expect(launched.battle?.phase).toBe("result");
     expect(launched.battle?.command).toBe("together");
+    expect(launched.battle?.check).toBeNull();
+    expect(launched.battle?.lastGrade).toBe("great");
     expect(launched.battle?.sparkle).toBeUndefined();
     expect(launched.battle?.answered).toBe(true);
     expect(launched.battle?.rest).toEqual({ play: 1 });
     expect(launched.battle?.windUp?.popped).toEqual([true, true]);
-    expect(launched.battle?.check).toMatchObject({
-      kind: "chain",
-      side: "critter",
-      spec: world.battle.together.check,
-    });
-    expect(battleView(world, launched)?.hint).toBe(world.battle.together.hint);
     expect(soundCues(start, launched, world)).toContain("battle-together");
     expect(soundCues(start, launched, world)).not.toContain("battle-command");
 
-    // Gentle timing widens Together! check window.
-    const gentle = step(world, start, { ...blankInput(), cancel: true }, {
-      gentleTiming: true,
-    }).state;
-    expect(gentle.battle?.check?.kind === "chain" ? gentle.battle.check.spec.hitWindow : 0)
-      .toBeGreaterThan(world.battle.together.check.hitWindow);
+    // Gentle timing boosts Together! RNG great odds and lowers miss odds.
+    const stdOdds = attackGradeOdds(world, start, start.battle!, false);
+    const gentleOdds = attackGradeOdds(world, start, start.battle!, true);
+    expect(gentleOdds.great).toBeGreaterThan(stdOdds.great);
+    expect(gentleOdds.miss).toBeLessThan(stdOdds.miss);
 
     // Completing Together! on the last wind-up turn fizzles the mini-boss (no burst).
-    const afterCheck = finishChain(launched, 3);
-    expect(afterCheck.battle?.phase).toBe("result");
-    expect(afterCheck.battle?.sparkle).toBeUndefined();
     const revealed: State = {
-      ...afterCheck,
-      battle: { ...afterCheck.battle!, revealed: afterCheck.battle!.message.length },
+      ...launched,
+      battle: { ...launched.battle!, revealed: launched.battle!.message.length },
       previousInput: blankInput(),
     };
     const afterResult = step(world, revealed, { ...blankInput(), confirm: true }).state;
@@ -272,14 +276,14 @@ describe("Together! party finisher", () => {
       statsForCommand(world.levels, "cast", levelForXp(world.levels, base.party[1]?.xp ?? 0))
         .power;
 
-    const cases: { grade: Grade; hits: number; expected: number }[] = [
-      { grade: "great", hits: 3, expected: teamPower + world.battle.feelingBonus },
-      { grade: "good", hits: 2, expected: Math.round(teamPower * 0.75) },
-      { grade: "miss", hits: 0, expected: Math.round(teamPower * 0.5) },
+    const cases: { grade: Grade; expected: number }[] = [
+      { grade: "great", expected: teamPower + world.battle.feelingBonus },
+      { grade: "good", expected: Math.round(teamPower * 0.75) },
+      { grade: "miss", expected: Math.round(teamPower * 0.5) },
     ];
     for (const item of cases) {
-      const launched = step(world, base, { ...blankInput(), cancel: true }).state;
-      const done = finishChain(launched, item.hits);
+      const done = togetherWithGrade(base, item.grade);
+      expect(done.battle?.phase).toBe("result");
       expect(done.battle?.lastGrade).toBe(item.grade);
       expect(done.battle?.calm).toBe(item.expected);
       expect(done.battle?.message).toBe(world.battle.together.lines[item.grade]);
@@ -301,10 +305,7 @@ describe("Together! party finisher", () => {
       sparkle: 3,
       calm: kid.talk.talkAt - 1,
     });
-    const kidBig = finishChain(
-      step(world, beforeTalkAt, { ...blankInput(), cancel: true }).state,
-      3,
-    );
+    const kidBig = togetherWithGrade(beforeTalkAt, "great");
     expect(kidBig.battle?.calm).toBeLessThanOrEqual(kid.calmMax - 1);
   });
 
@@ -413,37 +414,32 @@ describe("Flute Friends in battle", () => {
     expect(battleView(world, called)?.burstSoften).toBe(1);
 
     // GREAT burst deals 0 damage and keeps burstSoften active.
-    const frog = world.critters["fountain-frog"];
-    if (frog === undefined || frog.burst.check.kind !== "chain")
-      throw new Error("frog chain burst missing");
-    const greatBurst = finishChain(
-      {
-        ...called,
-        battle: {
-          ...called.battle!,
-          phase: "check",
-          check: createCheck(frog.burst.check, "fae", false),
-        },
-      },
-      frog.burst.check.arrivals.length,
-    );
+    const greatBase: State = {
+      ...called,
+      previousInput: blankInput(),
+      battle: { ...called.battle!, phase: "burst", message: "", revealed: 0 },
+    };
+    const greatSeed = findBurstSeed(greatBase, "fountain-frog", "great", false);
+    const greatBurst = step(
+      world, { ...greatBase, rng: greatSeed }, { ...blankInput(), confirm: true },
+    ).state;
+    expect(greatBurst.battle?.phase).toBe("burstResult");
+    expect(greatBurst.battle?.lastGrade).toBe("great");
     expect(greatBurst.battle?.energy).toBe(4);
     expect(greatBurst.battle?.burstSoften).toBe(1);
 
     // Missed big burst (raw 2 damage) is softened to 1 damage and clears burstSoften.
-    const bigSpec = frog.burst.big;
-    if (bigSpec === undefined || bigSpec.kind !== "chain") throw new Error("frog big burst");
-    const missBurst = finishChain(
-      {
-        ...greatBurst,
-        battle: {
-          ...greatBurst.battle!,
-          phase: "check",
-          check: createCheck(bigSpec, "fae", true),
-        },
-      },
-      0,
-    );
+    const missBase: State = {
+      ...greatBurst,
+      previousInput: blankInput(),
+      battle: { ...greatBurst.battle!, phase: "burst", message: "", revealed: 0 },
+    };
+    const missSeed = findBurstSeed(missBase, "fountain-frog", "miss", true);
+    const missBurst = step(
+      world, { ...missBase, rng: missSeed }, { ...blankInput(), confirm: true },
+    ).state;
+    expect(missBurst.battle?.phase).toBe("burstResult");
+    expect(missBurst.battle?.lastGrade).toBe("miss");
     expect(missBurst.battle?.energy).toBe(3);
     expect(missBurst.battle?.burstSoften).toBeUndefined();
   });

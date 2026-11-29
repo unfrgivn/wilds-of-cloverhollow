@@ -20,6 +20,7 @@ import {
   memberSkillsInfo,
   newlyLearnedSkills,
   nextSkillForActor,
+  rollAttackGrade,
   SKILL_VFX_STYLES,
   skillById,
   skillsForActor,
@@ -27,8 +28,8 @@ import {
   startFormationBattle,
   step,
   type Battle,
-  type CheckState,
   type Event,
+  type Grade,
   type State,
 } from "../../src/core";
 import { loadContent, parseSkills } from "../../src/content/load";
@@ -169,83 +170,22 @@ function pickSkillInTray(state: State, skillId: string): State {
   return next;
 }
 
-function finishCheck(state: State, grade: "great" | "good" | "miss"): State {
-  let current = state;
-  const check = (): CheckState | null => current.battle?.check ?? null;
-  const first = check();
-  if (first === null) return current;
-  if (first.kind === "ring") {
-    const target = grade === "great"
-      ? first.spec.targetTick
-      : grade === "good"
-        ? first.spec.targetTick + first.spec.greatWindow + 2
-        : first.spec.ticks + 1;
-    while (current.battle?.phase === "check") {
-      const c = check();
-      if (c === null) break;
-      const shouldPress = grade !== "miss" && c.tick + 1 === target;
-      current = tick(current, { confirm: shouldPress });
-    }
-    return current;
+function findSkillAttackSeed(state: State, target: Grade): number {
+  const battle = state.battle;
+  if (battle === null) throw new Error("expected battle");
+  for (let seed = 1; seed < 5000; seed += 1) {
+    const [grade] = rollAttackGrade(world, { ...state, rng: seed }, battle, false);
+    if (grade === target) return seed;
   }
-  if (first.kind === "charge") {
-    if (grade === "miss") {
-      while (current.battle?.phase === "check") current = tick(current);
-      return current;
-    }
-    const holdTicks = grade === "great"
-      ? first.spec.targetTick
-      : first.spec.targetTick + first.spec.greatWindow + 2;
-    for (let i = 0; i < holdTicks; i += 1) {
-      current = tick(current, { confirm: true });
-    }
-    current = tick(current, { confirm: false });
-    return current;
-  }
-  if (first.kind === "chain") {
-    const hitCount = grade === "great"
-      ? first.spec.arrivals.length
-      : grade === "good"
-        ? Math.max(1, first.spec.arrivals.length - 1)
-        : 0;
-    const hitSet = new Set(first.spec.arrivals.slice(0, hitCount));
-    while (current.battle?.phase === "check") {
-      const c = check();
-      if (c === null) break;
-      const shouldPress = hitSet.has(c.tick + 1);
-      current = tick(current, { confirm: shouldPress });
-    }
-    return current;
-  }
-  if (first.kind === "spin-snag") {
-    if (grade === "miss") {
-      while (current.battle?.phase === "check") current = tick(current);
-      return current;
-    }
-    const dirs = [
-      { x: 0, y: -1 },
-      { x: 1, y: 0 },
-      { x: 0, y: 1 },
-      { x: -1, y: 0 },
-    ];
-    let dirIdx = 0;
-    const snagGoal = grade === "great"
-      ? first.spec.targetTick
-      : first.spec.targetTick + first.spec.greatWindow + 2;
-    while (current.battle?.phase === "check") {
-      const c = check();
-      if (c === null || c.kind !== "spin-snag") break;
-      if (c.turns < c.spec.spinsNeeded) {
-        current = tick(current, { move: dirs[dirIdx % 4] });
-        dirIdx += 1;
-      } else {
-        const shouldPress = c.snagTick + 1 === snagGoal;
-        current = tick(current, { confirm: shouldPress });
-      }
-    }
-    return current;
-  }
-  return current;
+  throw new Error(`no attack seed for ${target}`);
+}
+
+function pickSkillWithGrade(state: State, skillId: string, grade: Grade): State {
+  const view = battleView(world, state);
+  const idx = view?.skillTray?.items.findIndex((item) => item.id === skillId) ?? -1;
+  expect(idx).toBeGreaterThanOrEqual(0);
+  const seed = findSkillAttackSeed(state, grade);
+  return tick({ ...state, rng: seed }, { choose: idx });
 }
 
 describe("Character progression skills (Milestone 1)", () => {
@@ -490,40 +430,28 @@ describe("Character progression skills (Milestone 1)", () => {
     expect(answers(world, "grumpy", "skill:lullaby-glow")).toBe(true);
     expect(answers(world, "zoomy", "skill:lullaby-glow")).toBe(false);
 
-    let state = openSkillsTray(start);
-    state = pickSkillInTray(state, "skill:lullaby-glow");
-    expect(currentMagic(world, state)).toBe(2);
-    expect(state.battle?.phase).toBe("check");
-    const checkView = battleView(world, state);
-    expect(checkView?.activeSkill).toEqual({
+    const tray = openSkillsTray(start);
+    const hit = pickSkillWithGrade(tray, "skill:lullaby-glow", "great");
+    expect(currentMagic(world, hit)).toBe(2);
+    expect(hit.battle?.phase).toBe("result");
+    expect(hit.battle?.check).toBeNull();
+    expect(hit.battle?.lastGrade).toBe("great");
+    expect(hit.battle?.answered).toBe(true);
+    expect(hit.battle?.statuses?.sleepy).toBe(2);
+    expect(hit.battle?.calm).toBeGreaterThan(0);
+    const resultView = battleView(world, hit);
+    expect(resultView?.activeSkill).toEqual({
       id: "skill:lullaby-glow",
       actorId: "fae",
       kind: "spell",
       role: "offense",
       vfxStyle: "lullaby",
     });
-    expect(checkView?.hint).toContain("lullaby");
-
-    const beforeHit = state;
-    const hit = finishCheck(state, "great");
-    expect(hit.battle?.phase).toBe("result");
-    expect(hit.battle?.lastGrade).toBe("great");
-    expect(hit.battle?.answered).toBe(true);
-    expect(hit.battle?.statuses?.sleepy).toBe(2);
-    expect(hit.battle?.calm).toBeGreaterThan(0);
     // Sound cue on offensive skill result is battle-hit.
-    let prevForSound = beforeHit;
-    let cur = beforeHit;
-    while (cur.battle?.phase === "check") {
-      prevForSound = cur;
-      const c = cur.battle.check;
-      const press = c !== null && c.kind === "ring" && c.tick + 1 === c.spec.targetTick;
-      cur = tick(cur, { confirm: press });
-    }
-    expect(soundCues(prevForSound, cur, world)).toContain("battle-hit");
+    expect(soundCues(tray, hit, world)).toContain("battle-hit");
 
     // Miss refunds floor(2 / 2) = 1 MP, deals 0 calm, no status.
-    const missed = finishCheck(state, "miss");
+    const missed = pickSkillWithGrade(tray, "skill:lullaby-glow", "miss");
     expect(missed.battle?.phase).toBe("result");
     expect(missed.battle?.lastGrade).toBe("miss");
     expect(missed.battle?.calm).toBe(0);
@@ -617,15 +545,14 @@ describe("Character progression skills (Milestone 1)", () => {
       foes: ["pup", "crab", "bluebird"],
       windUp: { feelings: ["zoomy", "curious"], popped: [false, false], left: 2 },
     });
-    let state = openSkillsTray(multi);
-    state = pickSkillInTray(state, "skill:starlight-chorus");
-    expect(currentMagic(world, state)).toBe(2);
-    const great = finishCheck(state, "great");
+    const chorusTray = openSkillsTray(multi);
+    const great = pickSkillWithGrade(chorusTray, "skill:starlight-chorus", "great");
+    expect(currentMagic(world, great)).toBe(2);
     expect(great.battle?.foes?.every((foe) => foe.calm > 0)).toBe(true);
     expect(great.battle?.foes?.[0]?.windUp?.popped).toEqual([true, false]);
     expect(great.battle?.sparkle).toBe(2); // +1 from GREAT +1 from sparkleOnGreat
 
-    const missed = finishCheck(state, "miss");
+    const missed = pickSkillWithGrade(chorusTray, "skill:starlight-chorus", "miss");
     expect(currentMagic(world, missed)).toBe(4); // 6 - 4 + floor(4/2)
 
     // Yarn Whirl: GREAT -> tangled (2t), GOOD -> tangled (1t), sets rest 2
@@ -636,13 +563,12 @@ describe("Character progression skills (Milestone 1)", () => {
       actorIndex: 2,
       foes: ["pup", "crab", "bluebird"],
     });
-    let yState = openSkillsTray(maddieMulti);
-    yState = pickSkillInTray(yState, "skill:yarn-whirl");
-    expect(yState.battle?.rest["skill:yarn-whirl"]).toBe(2);
-    const yGreat = finishCheck(yState, "great");
+    const yTray = openSkillsTray(maddieMulti);
+    const yGreat = pickSkillWithGrade(yTray, "skill:yarn-whirl", "great");
+    expect(yGreat.battle?.rest["skill:yarn-whirl"]).toBe(2);
     expect(yGreat.battle?.statuses?.tangled).toBe(2);
     expect((yGreat.battle?.foes?.[1]?.calm ?? 0)).toBeGreaterThan(0);
-    const yGood = finishCheck(yState, "good");
+    const yGood = pickSkillWithGrade(yTray, "skill:yarn-whirl", "good");
     expect(yGood.battle?.statuses?.tangled).toBe(1);
 
     // Recover clears ALL own skill rest keys for the active actor!
@@ -665,11 +591,10 @@ describe("Character progression skills (Milestone 1)", () => {
       windUp: { feelings: ["grumpy", "curious"], popped: [false, false], left: 2 },
     });
     expect(battleView(world, jordanBase)?.activeActor.id).toBe("jordan");
-    let cState = openSkillsTray(jordanBase);
-    cState = pickSkillInTray(cState, "skill:comet-toss");
-    const cGood = finishCheck(cState, "good");
+    const cTray = openSkillsTray(jordanBase);
+    const cGood = pickSkillWithGrade(cTray, "skill:comet-toss", "good");
     expect(cGood.battle?.windUp?.popped).toEqual([false, false]);
-    const cGreat = finishCheck(cState, "great");
+    const cGreat = pickSkillWithGrade(cTray, "skill:comet-toss", "great");
     expect(cGreat.battle?.windUp?.popped).toEqual([true, false]);
 
     // creditBattlePartyXp credits the party actor who used a skill, not others.
@@ -684,21 +609,22 @@ describe("Character progression skills (Milestone 1)", () => {
   });
 
   it("covers Double Pounce view, Rainbow Net status, Pine Breeze soften, and splash", () => {
-    // Double Pounce: Maddie actor index in viewCheck, GREAT distracted (2t), GOOD no status
+    // Double Pounce: Maddie actor in activeSkill, GREAT distracted (2t), GOOD no status
     const maddieSingle = makeBattleState({ party: ["maddie", "sue"], actorIndex: 2 });
-    let dp = openSkillsTray(maddieSingle);
-    dp = pickSkillInTray(dp, "skill:double-pounce");
-    const dpCheck = battleView(world, dp)?.check;
-    expect(dpCheck?.kind === "chain" ? dpCheck.actor : -1).toBe(1); // sue=0, maddie=1
-    expect(finishCheck(dp, "great").battle?.statuses?.distracted).toBe(2);
-    expect(finishCheck(dp, "good").battle?.statuses?.distracted).toBeUndefined();
+    const dpTray = openSkillsTray(maddieSingle);
+    const dpGreat = pickSkillWithGrade(dpTray, "skill:double-pounce", "great");
+    expect(battleView(world, dpGreat)?.activeSkill?.actorId).toBe("maddie");
+    expect(dpGreat.battle?.statuses?.distracted).toBe(2);
+    expect(pickSkillWithGrade(dpTray, "skill:double-pounce", "good").battle?.statuses?.distracted)
+      .toBeUndefined();
 
     // Rainbow Net: GREAT tangled (2t), GOOD distracted (2t)
     const sueSingle = makeBattleState({ party: ["maddie", "sue"], actorIndex: 1 });
-    let rn = openSkillsTray(sueSingle);
-    rn = pickSkillInTray(rn, "skill:rainbow-net");
-    expect(finishCheck(rn, "great").battle?.statuses?.tangled).toBe(2);
-    expect(finishCheck(rn, "good").battle?.statuses?.distracted).toBe(2);
+    const rnTray = openSkillsTray(sueSingle);
+    expect(pickSkillWithGrade(rnTray, "skill:rainbow-net", "great").battle?.statuses?.tangled)
+      .toBe(2);
+    expect(pickSkillWithGrade(rnTray, "skill:rainbow-net", "good").battle?.statuses?.distracted)
+      .toBe(2);
 
     // Pine Breeze: burstSoften +1 on hit, 1 MP refund on miss
     const jordanSingle = makeBattleState({
@@ -706,13 +632,15 @@ describe("Character progression skills (Milestone 1)", () => {
       actorIndex: 2,
       magic: 4,
     });
-    let pb = openSkillsTray(jordanSingle);
-    pb = pickSkillInTray(pb, "skill:pine-breeze");
+    const pbTray = openSkillsTray(jordanSingle);
+    const pbGood = pickSkillWithGrade(pbTray, "skill:pine-breeze", "good");
     expect(
-      pb.battle !== null ? battleMemberVitals(world, pb, pb.battle, "jordan").magic : -1,
+      pbGood.battle === null
+        ? -1
+        : battleMemberVitals(world, pbGood, pbGood.battle, "jordan").magic,
     ).toBe(2);
-    expect(finishCheck(pb, "good").battle?.burstSoften).toBe(1);
-    const pbMiss = finishCheck(pb, "miss");
+    expect(pbGood.battle?.burstSoften).toBe(1);
+    const pbMiss = pickSkillWithGrade(pbTray, "skill:pine-breeze", "miss");
     expect(
       pbMiss.battle === null
         ? -1
@@ -721,9 +649,8 @@ describe("Character progression skills (Milestone 1)", () => {
 
     // Brush Flurry: splash hits target + adjacent foe (index 0 & 1), not index 2
     const faeTrio = makeBattleState({ faeLevel: 5, foes: ["pup", "crab", "bluebird"] });
-    let bf = openSkillsTray(faeTrio);
-    bf = pickSkillInTray(bf, "skill:brush-flurry");
-    const bfRes = finishCheck(bf, "great");
+    const bfTray = openSkillsTray(faeTrio);
+    const bfRes = pickSkillWithGrade(bfTray, "skill:brush-flurry", "great");
     expect((bfRes.battle?.foes?.[0]?.calm ?? 0)).toBeGreaterThan(0);
     expect((bfRes.battle?.foes?.[1]?.calm ?? 0)).toBeGreaterThan(0);
     expect(bfRes.battle?.foes?.[2]?.calm).toBe(0);
@@ -797,14 +724,18 @@ describe("Character progression skills UI, VFX, Popups & Journal (Milestone 2)",
       "Return to the main battle menu.",
     );
 
-    // Maddie's Yarn Whirl and Sue's Rainbow Net show their bespoke spin-snag hints.
+    // Maddie's Yarn Whirl and Sue's Rainbow Net carry bespoke hints and activeSkill views.
     const maddieStart = makeBattleState({ party: ["maddie", "sue"], actorIndex: 2 });
-    const yarnState = pickSkillInTray(openSkillsTray(maddieStart), "skill:yarn-whirl");
-    expect(battleView(world, yarnState)?.hint).toContain("yarn");
+    const yarnState = pickSkillWithGrade(openSkillsTray(maddieStart), "skill:yarn-whirl", "great");
+    expect(battleView(world, yarnState)?.activeSkill?.id).toBe("skill:yarn-whirl");
+    const yarnSkill = skillById(world, "skill:yarn-whirl");
+    expect(yarnSkill?.role === "offense" ? yarnSkill.hint : "").toContain("yarn");
 
     const sueStart = makeBattleState({ party: ["maddie", "sue"], actorIndex: 1 });
-    const netState = pickSkillInTray(openSkillsTray(sueStart), "skill:rainbow-net");
-    expect(battleView(world, netState)?.hint).toContain("rainbow net");
+    const netState = pickSkillWithGrade(openSkillsTray(sueStart), "skill:rainbow-net", "great");
+    expect(battleView(world, netState)?.activeSkill?.id).toBe("skill:rainbow-net");
+    const netSkill = skillById(world, "skill:rainbow-net");
+    expect(netSkill?.role === "offense" ? netSkill.hint : "").toContain("rainbow net");
   });
 
   it("collectLevelUpNotices announces newly learned skills on single and multi-level gains", () => {
@@ -853,32 +784,31 @@ describe("Character progression skills UI, VFX, Popups & Journal (Milestone 2)",
       expect(SKILL_VFX_PALETTES[style].length).toBeGreaterThanOrEqual(4);
     }
 
-    // Jordan Acorn Lob (charge attack): Jordan leans back, Sue stays idle, not cast!
+    // Jordan Acorn Lob (offensive attack result): Jordan lunges forward, Sue stays idle.
     const jordanStart = makeBattleState({
       party: ["maddie", "sue", "jordan"],
       actorIndex: 2,
     });
     expect(battleView(world, jordanStart)?.activeActor.id).toBe("jordan");
-    let lobCheck = pickSkillInTray(openSkillsTray(jordanStart), "skill:acorn-lob");
-    lobCheck = tick(lobCheck, { confirm: true });
-    lobCheck = tick(lobCheck, { confirm: true });
-    const lobView = battleView(world, lobCheck);
+    const lobResult = pickSkillWithGrade(openSkillsTray(jordanStart), "skill:acorn-lob", "great");
+    const lobView = battleView(world, lobResult);
     const lobMotion = computeBattleChoreography(
-      lobCheck.battle!,
+      { ...lobResult.battle!, phaseTicks: 6 },
       lobView,
       12,
       ["sue", "jordan", "maddie"],
       partyCommands,
       false,
     );
-    expect(lobMotion.party.jordan?.offsetX).toBeLessThan(0);
+    expect(lobMotion.party.jordan?.offsetX).toBeGreaterThan(0);
     expect(lobMotion.party.sue?.offsetX).toBe(0);
-    expect(lobMotion.vfx.some((p) => p.anchor === "party" && p.actorId === "jordan")).toBe(true);
+    expect(lobMotion.vfx.some((p) => p.anchor === "between" || p.anchor === "critter")).toBe(true);
 
     // Offensive spell result (Fae Lullaby Glow GREAT): emits between + critter VFX.
     const faeStart = makeBattleState({ faeLevel: 3, magic: 4 });
-    const lullabyCheck = pickSkillInTray(openSkillsTray(faeStart), "skill:lullaby-glow");
-    const lullabyResult = finishCheck(lullabyCheck, "great");
+    const lullabyResult = pickSkillWithGrade(
+      openSkillsTray(faeStart), "skill:lullaby-glow", "great",
+    );
     const lullabyView = battleView(world, lullabyResult);
     expect(classifySnackTheater(lullabyResult.battle!)).toBe("none");
     const lullabyMotion = computeBattleChoreography(

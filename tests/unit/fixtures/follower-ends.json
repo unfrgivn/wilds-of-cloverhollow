@@ -54,7 +54,7 @@
     }
   },
   "new-game/chapter-one.json": {
-    "tick": 4111,
+    "tick": 2423,
     "area": "park",
     "player": {
       "x": 733.7544007200531,
@@ -108,7 +108,7 @@
     }
   },
   "park/pup-win.json": {
-    "tick": 848,
+    "tick": 317,
     "area": "park",
     "player": {
       "x": 1236.1108885019487,
@@ -121,7 +121,7 @@
       "facing": "right",
       "moving": false,
       "distance": 955.559214880164,
-      "stillTicks": 598,
+      "stillTicks": 67,
       "trail": 8
     }
   },
@@ -144,7 +144,7 @@
     }
   },
   "plaza/frog-rest.json": {
-    "tick": 1775,
+    "tick": 403,
     "area": "plaza",
     "player": {
       "x": 1200,
@@ -180,7 +180,7 @@
     }
   },
   "plaza/frog-win.json": {
-    "tick": 618,
+    "tick": 154,
     "area": "plaza",
     "player": {
       "x": 1037.6286299012095,
@@ -193,7 +193,7 @@
       "facing": "left",
       "moving": false,
       "distance": 239.52080871729135,
-      "stillTicks": 547,
+      "stillTicks": 83,
       "trail": 10
     }
   },
@@ -234,7 +234,7 @@
     }
   },
   "school/raccoon.json": {
-    "tick": 1241,
+    "tick": 698,
     "area": "plaza",
     "player": {
       "x": 395.0538238691629,

@@ -1,9 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { whichOneTargetSlot } from "../../src/core/checks-v2";
 import {
   longFlowTimeout,
   openHarness,
-  playBattleCheck,
   readBattle,
   readState,
   resetPaused,
@@ -11,6 +9,8 @@ import {
 } from "./helpers";
 
 test.describe.configure({ timeout: longFlowTimeout });
+
+const VALID_GRADES = ["great", "good", "miss"] as const;
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -30,7 +30,7 @@ async function advanceUntil(
   page: Page,
   predicate: (battle: Awaited<ReturnType<typeof readBattle>>) => boolean,
 ): Promise<void> {
-  for (let count = 0; count < 60; count += 1) {
+  for (let count = 0; count < 80; count += 1) {
     const battle = await readBattle(page);
     if (predicate(battle)) return;
     await tapKey(page, "Enter");
@@ -48,26 +48,25 @@ async function captureReviewJpeg(page: Page, info: TestInfo, filename: string): 
 }
 
 async function clearRemainingBattle(page: Page): Promise<void> {
-  for (let count = 0; count < 120; count += 1) {
+  for (let count = 0; count < 180; count += 1) {
     const battle = await readBattle(page);
     if (battle === null) return;
-    if (battle.phase === "check") {
-      await playBattleCheck(page);
-      continue;
-    }
+    expect(battle.phase).not.toBe("check");
+    expect(battle.check).toBeNull();
     await tapKey(page, "Enter");
   }
   const stuck = await readBattle(page);
-  throw new Error(`battle did not clear within 120 steps (phase=${stuck?.phase ?? "null"})`);
+  throw new Error(`battle did not clear within 180 steps (phase=${stuck?.phase ?? "null"})`);
 }
 
 test(
-  "desktop 1280x720 bay-duo: formation targeting, Dual Combo spin-snag, Flute Chorus, clear",
+  "desktop 1280x720 bay-duo: formation targeting, Dual Combo RNG result, Flute Chorus, clear",
   { tag: "@smoke" },
   async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await openHarness(page);
-    await resetPaused(page, "bay-duo");
+    // Seed 25 deterministically rolls great on Turn 1 Soothe + Burst (sparkle 2) and Dual Combo.
+    await resetPaused(page, "bay-duo", 25);
 
     await advanceUntil(
       page,
@@ -97,13 +96,24 @@ test(
     expect(afterLeft?.targetIndex).toBe(0);
     expect(afterLeft?.critterId).toBe("pup");
 
-    // Turn 1: Fae Soothe GREAT -> sparkle 1, enemy burst GREAT -> sparkle 2 -> Turn 2 (Sue).
+    // Turn 1: Fae Soothe resolves straight to result (check === null) -> sparkle 1,
+    // enemy burst resolves straight to burstResult -> sparkle 2 -> Turn 2 (Sue).
     await tapKey(page, "Enter");
-    await playBattleCheck(page);
-    expect((await readBattle(page))?.sparkle).toBe(1);
-    await advanceUntil(page, (battle) => battle?.phase === "check");
-    await playBattleCheck(page);
-    expect((await readBattle(page))?.sparkle).toBe(2);
+    const afterSoothe = await readBattle(page);
+    expect(afterSoothe?.phase).toBe("result");
+    expect(afterSoothe?.check).toBeNull();
+    expect(afterSoothe?.lastGrade).toBe("great");
+    expect(afterSoothe?.sparkle).toBe(1);
+
+    await advanceUntil(
+      page,
+      (battle) => battle?.phase === "burstResult",
+    );
+    const afterBurst = await readBattle(page);
+    expect(afterBurst?.check).toBeNull();
+    expect(afterBurst?.lastGrade).toBe("great");
+    expect(afterBurst?.sparkle).toBe(2);
+
     await advanceUntil(
       page,
       (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
@@ -128,71 +138,25 @@ test(
     const pupCalmBefore = beforeComboState.battle?.foes?.[0]?.calm ?? 0;
     const crabCalmBefore = beforeComboState.battle?.foes?.[1]?.calm ?? 0;
 
+    // Dual Combo resolves directly command -> result with check === null (no spin-snag overlay).
     await tapKey(page, "Enter");
-    const spinStart = await readBattle(page);
-    expect(spinStart?.phase).toBe("check");
-    expect(spinStart?.command).toBe("combo:bubblegum-lasso-spin");
-    expect(spinStart?.check?.kind).toBe("spin-snag");
-    await expect(page.locator(".battle-spin-snag")).toBeVisible();
-
-    // Spin lasso with real arrow keys into "snag" phase.
-    for (const key of [
-      "ArrowUp",
-      "ArrowRight",
-      "ArrowDown",
-      "ArrowLeft",
-      "ArrowUp",
-      "ArrowRight",
-    ]) {
-      await page.keyboard.down(key);
-      await step(page, 1);
-      await page.keyboard.up(key);
-    }
-
-    const inSnag = await readBattle(page);
-    expect(inSnag?.check?.kind).toBe("spin-snag");
-    if (inSnag?.check?.kind !== "spin-snag") throw new Error("expected spin-snag");
-    expect(inSnag.check.turns).toBeGreaterThanOrEqual(inSnag.check.spec.spinsNeeded);
-    await expect(page.locator(".battle-spin-snag")).toHaveAttribute("data-phase", "snag");
-    await expect(page.locator(".battle-spin-snag-btn")).toBeVisible();
-
-    // Step partway into the closing snag ring so the review screenshot shows it clearly.
-    await step(page, 10);
-    await captureReviewJpeg(page, testInfo, "e7-spin-snag-check.jpg");
-
-    // Press Enter right on target tick -> GREAT!
-    const preSnag = (await readBattle(page))?.check;
-    if (preSnag?.kind !== "spin-snag") throw new Error("expected spin-snag");
-    const wait = preSnag.spec.targetTick - 1 - preSnag.snagTick;
-    if (wait > 0) await step(page, wait);
-    await page.keyboard.down("Enter");
-    await step(page, 1);
-    await page.keyboard.up("Enter");
-
     const afterComboState = await readState(page);
     expect(afterComboState.battle?.phase).toBe("result");
+    expect(afterComboState.battle?.check).toBeNull();
+    expect(afterComboState.battle?.command).toBe("combo:bubblegum-lasso-spin");
     expect(afterComboState.battle?.lastGrade).toBe("great");
     expect(afterComboState.coins - coinsBeforeCombo).toBe(4);
     expect(afterComboState.battle?.foes?.[0]?.calm ?? 0).toBeGreaterThan(pupCalmBefore);
     expect(afterComboState.battle?.foes?.[1]?.calm ?? 0).toBeGreaterThan(crabCalmBefore);
+    await expect(page.locator(".battle-spin-snag")).toBeHidden();
 
     // Advance to next command turn, trigger Flute Chorus via F key, and finish the formation.
     await advanceUntil(
       page,
       (battle) =>
         battle === null ||
-        battle.phase === "check" ||
         (battle.phase === "command" && battle.revealed >= battle.message.length),
     );
-    if ((await readBattle(page))?.phase === "check") {
-      await playBattleCheck(page);
-      await advanceUntil(
-        page,
-        (battle) =>
-          battle === null ||
-          (battle.phase === "command" && battle.revealed >= battle.message.length),
-      );
-    }
     const preFlute = await readBattle(page);
     if (preFlute !== null && preFlute.phase === "command") {
       await tapKey(page, "f");
@@ -209,7 +173,7 @@ test(
 );
 
 test(
-  "phone 874x402 touch woods-duo: non-overlapping foe plates, tap target, which-one cups, clear",
+  "phone 874x402 touch woods-duo: non-overlapping foe plates, tap target, RNG burst, clear",
   { tag: "@smoke" },
   async ({ browser }, testInfo) => {
     const context = await browser.newContext({
@@ -257,44 +221,23 @@ test(
       expect(targeted?.targetIndex).toBe(1);
       expect(targeted?.critterId).toBe("squirrel");
 
-      // Execute Turn 1 command -> triggers which-one 3-Cup Shuffle burst.
+      // Execute Turn 1 command -> direct result (check === null), then burst -> burstResult.
       await tapKey(page, "Enter");
-      await playBattleCheck(page);
-      await advanceUntil(page, (battle) => battle?.phase === "check");
+      const afterTurn1 = await readBattle(page);
+      expect(afterTurn1?.phase).toBe("result");
+      expect(afterTurn1?.check).toBeNull();
+      expect(VALID_GRADES).toContain(afterTurn1?.lastGrade);
 
-      const whichStart = await readBattle(page);
-      expect(whichStart?.check?.kind).toBe("which-one");
-      if (whichStart?.check?.kind !== "which-one") throw new Error("expected which-one");
-      const energyBefore = whichStart.energy;
-
-      await expect(page.locator(".battle-which-one")).toBeVisible();
-      await expect(page.locator(".battle-which-one-cup")).toHaveCount(3);
-
-      // Step to mid-"show" phase so the hiding cup lifts and reveals the golden star clearly.
-      await step(page, Math.floor(whichStart.check.spec.showTicks / 2));
-      await expect(page.locator(".battle-which-one")).toHaveAttribute("data-phase", "show");
-      await captureReviewJpeg(page, testInfo, "e7-which-one-cups.jpg");
-
-      // Step into "pick" phase and click the winning cup directly.
-      const midCheck = (await readBattle(page))?.check;
-      if (midCheck?.kind !== "which-one") throw new Error("expected which-one");
-      const shuffleEnd =
-        midCheck.spec.showTicks + midCheck.spec.shuffles * midCheck.spec.swapTicks;
-      await step(page, shuffleEnd - midCheck.tick + 1);
-      await expect(page.locator(".battle-which-one")).toHaveAttribute("data-phase", "pick");
-
-      const targetSlot = whichOneTargetSlot(midCheck.hidingCup, midCheck.swaps);
-      const winningCup = page.locator(
-        `.battle-which-one-cup[aria-label="Pick cup ${targetSlot + 1}"]`,
+      await advanceUntil(
+        page,
+        (battle) => battle?.phase === "burst" && battle.revealed >= battle.message.length,
       );
-      await expect(winningCup).toBeVisible();
-      await winningCup.click();
-      await step(page, 1);
-
-      const afterPick = await readBattle(page);
-      expect(afterPick?.phase).toBe("burstResult");
-      expect(afterPick?.lastGrade).toBe("great");
-      expect(afterPick?.energy).toBe(energyBefore);
+      await tapKey(page, "Enter");
+      const afterBurst = await readBattle(page);
+      expect(afterBurst?.phase).toBe("burstResult");
+      expect(afterBurst?.check).toBeNull();
+      expect(VALID_GRADES).toContain(afterBurst?.lastGrade);
+      await expect(page.locator(".battle-which-one")).toBeHidden();
 
       // Finish calming both woodland foes.
       await clearRemainingBattle(page);
@@ -309,7 +252,7 @@ test(
 );
 
 test(
-  "desktop 1280x720 arcade-encore: whack 5-slot popping tickets and Mr. Pip Boss Phase-2 shift",
+  "desktop 1280x720 arcade-encore: RNG burst defense and Mr. Pip Boss Phase-2 shift",
   { tag: "@smoke" },
   async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -320,36 +263,30 @@ test(
       (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
     );
 
-    // Complete Turn 1 command -> triggers whack Popping Ticket Slots burst.
+    // Complete Turn 1 command -> direct result, then burst -> burstResult (no whack overlay).
     await tapKey(page, "Enter");
-    await playBattleCheck(page);
-    await advanceUntil(page, (battle) => battle?.phase === "check");
+    const afterTurn1 = await readBattle(page);
+    expect(afterTurn1?.phase).toBe("result");
+    expect(afterTurn1?.check).toBeNull();
+    expect(VALID_GRADES).toContain(afterTurn1?.lastGrade);
 
-    const whackStart = await readBattle(page);
-    expect(whackStart?.check?.kind).toBe("whack");
-    const energyBefore = whackStart?.energy ?? 0;
-
-    // Step a few ticks so slot #1 visibly pops up.
-    await step(page, 4);
-    await expect(page.locator(".battle-whack")).toBeVisible();
-    await expect(page.locator(".battle-whack-slot")).toHaveCount(5);
-    await expect(page.locator(".battle-whack-slot.is-active")).toHaveCount(1);
-    await captureReviewJpeg(page, testInfo, "e7-whack-tickets.jpg");
-
-    // Play all 5 popping tickets with real key presses -> GREAT and 0 energy lost.
-    await playBattleCheck(page);
-    const afterWhack = await readBattle(page);
-    expect(afterWhack?.phase).toBe("burstResult");
-    expect(afterWhack?.lastGrade).toBe("great");
-    expect(afterWhack?.energy).toBe(energyBefore);
+    await advanceUntil(
+      page,
+      (battle) => battle?.phase === "burst" && battle.revealed >= battle.message.length,
+    );
+    await tapKey(page, "Enter");
+    const afterBurst = await readBattle(page);
+    expect(afterBurst?.phase).toBe("burstResult");
+    expect(afterBurst?.check).toBeNull();
+    expect(VALID_GRADES).toContain(afterBurst?.lastGrade);
+    await expect(page.locator(".battle-whack")).toBeHidden();
 
     // Continue calming Mr. Pip until calm >= 80 (>= 50% of 160) -> Boss Phase-2 activates!
-    for (let round = 0; round < 6; round += 1) {
+    for (let round = 0; round < 10; round += 1) {
       await advanceUntil(
         page,
         (battle) =>
           battle === null ||
-          battle.phase === "check" ||
           (battle.phase === "command" && battle.revealed >= battle.message.length),
       );
       const cur = await readBattle(page);
@@ -358,11 +295,8 @@ test(
       if (cur.phase === "command" && cur.targetIndex === 0 && pipCalm >= 80 && pipCalm < 160) {
         break;
       }
-      if (cur.phase === "check") {
-        await playBattleCheck(page);
-      } else if (cur.phase === "command") {
+      if (cur.phase === "command") {
         await tapKey(page, "Enter");
-        await playBattleCheck(page);
       }
     }
 

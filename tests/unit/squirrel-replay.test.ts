@@ -46,6 +46,10 @@ describe("squirrel replay", () => {
       "pass",
       "trail",
       "pass",
+      "trail",
+      "pass",
+      "trail",
+      "pass",
       "woods",
     ]);
     expect(battles).toEqual(["squirrel"]);

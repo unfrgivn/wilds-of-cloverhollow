@@ -16,12 +16,16 @@ export async function openHarness(page: Page): Promise<void> {
 export async function resetPaused(
   page: Page,
   fixture = "harness",
+  seed = 1,
 ): Promise<void> {
-  await page.evaluate(async (name) => {
-    const hook = window.__cloverhollow;
-    if (hook === undefined) throw new Error("hook unavailable");
-    await hook.reset({ seed: 1, fixture: name });
-  }, fixture);
+  await page.evaluate(
+    async ({ name, seedValue }) => {
+      const hook = window.__cloverhollow;
+      if (hook === undefined) throw new Error("hook unavailable");
+      await hook.reset({ seed: seedValue, fixture: name });
+    },
+    { name: fixture, seedValue: seed },
+  );
 }
 
 export async function resume(page: Page): Promise<void> {
@@ -93,12 +97,12 @@ export async function readBattle(page: Page): Promise<State["battle"]> {
 }
 
 // Play the active battle check with a fresh Enter edge and the timing a careful
-// player would use. The check's tick is read after every step so this also
-// works when a screenshot or assertion has paused partway through a check.
+// player would use. Safe no-op when no interactive battle check is active
+// (RNG battles resolve directly without entering phase === "check").
 export async function playBattleCheck(page: Page): Promise<void> {
   const battle = await readBattle(page);
-  const check = battle?.check;
-  if (check === null || check === undefined) throw new Error("no battle check to play");
+  if (battle === null || battle.phase !== "check" || battle.check === null) return;
+  const check = battle.check;
   if (check.kind === "ring") {
     await step(page, check.spec.targetTick - check.tick - 1);
     await page.keyboard.down("Enter");

@@ -33,6 +33,7 @@ import {
   purchaseTreatBasket,
   resetBedroomShelfPrizes,
   resolvedBedroomShelfPrizes,
+  rollAttackGrade,
   serializeSave,
   setInkVariables,
   stableHash,
@@ -311,19 +312,24 @@ describe("Track E9B (Step 1): All 13 Active Keepsake Dream Blessings", () => {
     ).state;
     expect(fluteBlessed.battle?.calm).toBe((fluteNormal.battle?.calm ?? 0) + 4);
 
-    // 3. Star Geode (+5% calm sparkle on landed Soothe check).
+    // 3. Star Geode (+5% calm sparkle on landed Soothe roll).
     const runSootheGreat = (geode: boolean): number => {
-      let state = withVars(
+      const base = withVars(
         makeBattleState("fountain-frog", {}, { selected: 0, calm: 0 }),
         geode ? { gem_reward_all: true } : {},
       );
-      state = press(state);
-      const spec = state.battle?.check?.kind === "ring" ? state.battle.check.spec : null;
-      if (spec === null) throw new Error("expected ring check");
-      for (let tick = 1; tick < spec.targetTick; tick += 1) {
-        state = step(world, state, none).state;
+      let greatSeed = -1;
+      for (let seed = 1; seed < 5000; seed += 1) {
+        const [grade] = rollAttackGrade(world, { ...base, rng: seed }, base.battle!, false);
+        if (grade === "great") {
+          greatSeed = seed;
+          break;
+        }
       }
-      state = step(world, state, confirmFrame).state;
+      expect(greatSeed).toBeGreaterThan(0);
+      const state = press({ ...base, rng: greatSeed });
+      expect(state.battle?.phase).toBe("result");
+      expect(state.battle?.lastGrade).toBe("great");
       return state.battle?.calm ?? 0;
     };
     expect(runSootheGreat(true)).toBeGreaterThan(runSootheGreat(false));

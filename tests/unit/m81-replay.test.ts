@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   createState,
   journalNotes,
-  peekabooStatus,
   step,
   type State,
 } from "../../src/core";
@@ -12,29 +11,29 @@ import { parseScript } from "../../src/content/script";
 
 // Deterministic Milestone 81 playthrough (tools/sim/record-m81.ts):
 // chains from golden-clubhouse.json, summons and calms Starey Owl in Whispering
-// Woods via Peekaboo bursts, walks south into Clover Hills, summons and calms
-// Chef Mateo through Part 1 + all 3 Talk knots, collects his taco snacks and
-// buys a 4-coin crispy taco, and verifies both stickers and journal notes.
+// Woods, walks south into Clover Hills, summons and calms Chef Mateo through
+// Part 1 + all 3 Talk knots, collects his taco snacks and buys a 4-coin crispy
+// taco, and verifies both stickers and journal notes.
 
 const { world, fixtures } = loadContent();
 
 describe("the Milestone 81 Peekaboo & Taco Truck recording", () => {
-  it("calms Starry Owl via Peekaboo and Chef Mateo via Talk, collecting both stickers", () => {
+  it("calms Starry Owl and Chef Mateo via Talk, collecting both stickers", () => {
     const fixture = fixtures["new-game"];
     if (fixture === undefined) throw new Error("new-game fixture missing");
     let state: State = createState(world, fixture);
     const path = "tests/sim/scripts/new-game/m81-festival.json";
-    let sawPeekabooSafe = false;
-    let sawPeekabooWatching = false;
+    let sawMoonOwlBurst = false;
     let sawMateoTalk = false;
     for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path)) {
       for (let tick = 0; tick < segment.ticks; tick += 1) {
         state = step(world, state, segment.frame).state;
-        const check = state.battle?.check;
-        if (check?.kind === "peekaboo") {
-          const status = peekabooStatus(check);
-          if (status === "safe" && check.progress > 0) sawPeekabooSafe = true;
-          if (status === "watching") sawPeekabooWatching = true;
+        if (
+          state.battle?.critterId === "moon-owl" &&
+          state.battle.phase === "burstResult" &&
+          state.battle.lastGrade !== null
+        ) {
+          sawMoonOwlBurst = true;
         }
         if (
           state.battle?.critterId === "taco-chef" &&
@@ -45,10 +44,9 @@ describe("the Milestone 81 Peekaboo & Taco Truck recording", () => {
         }
       }
     }
-    expect(state.tick).toBe(15484);
+    expect(state.tick).toBe(10477);
     expect(state.area).toBe("hills");
-    expect(sawPeekabooSafe).toBe(true);
-    expect(sawPeekabooWatching).toBe(true);
+    expect(sawMoonOwlBurst).toBe(true);
     expect(sawMateoTalk).toBe(true);
     expect(state.stickers).toContain("starry-owl");
     expect(state.stickers).toContain("taco-chef");

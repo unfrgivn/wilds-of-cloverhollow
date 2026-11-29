@@ -23,6 +23,7 @@ import {
   pickFromDraw,
   resolveBiomeFormation,
   resolveEnemyIntent,
+  rollAttackGrade,
   soundCues,
   spinSectorFromInput,
   startBattle,
@@ -74,45 +75,19 @@ function stepInstant(state: State, input = blankInput()): State {
   return step(world, state, input, { textSpeed: "instant" }).state;
 }
 
-function playActiveCheckToGreat(initial: State): State {
-  let cur = initial;
-  for (let guard = 0; guard < 320 && cur.battle?.phase === "check"; guard += 1) {
-    const check = cur.battle.check;
-    if (check === null) break;
-    if (check.kind === "ring") {
-      const press = check.tick + 1 === check.spec.targetTick;
-      cur = stepInstant(cur, { ...blankInput(), confirm: press });
-      continue;
-    }
-    if (check.kind === "charge") {
-      const hold = check.held < check.spec.targetTick;
-      cur = stepInstant(cur, { ...blankInput(), confirm: hold });
-      continue;
-    }
-    if (check.kind === "chain") {
-      const press = check.spec.arrivals.includes(check.tick + 1);
-      cur = stepInstant(cur, { ...blankInput(), confirm: press });
-      continue;
-    }
-    if (check.kind === "spin-snag") {
-      if (check.turns < check.spec.spinsNeeded) {
-        const nextSector = check.lastSector < 0 ? 0 : (check.lastSector + 1) % 4;
-        const dirs = [
-          { x: 0, y: -1 },
-          { x: 1, y: 0 },
-          { x: 0, y: 1 },
-          { x: -1, y: 0 },
-        ];
-        cur = stepInstant(cur, { ...blankInput(), move: dirs[nextSector] ?? { x: 0, y: -1 } });
-      } else {
-        const press = check.snagTick + 1 === check.spec.targetTick;
-        cur = stepInstant(cur, { ...blankInput(), confirm: press });
-      }
-      continue;
-    }
-    cur = stepInstant(cur);
+function findAttackSeed(state: State, target: Grade): number {
+  const battle = state.battle;
+  if (battle === null) throw new Error("expected battle");
+  for (let seed = 1; seed < 5000; seed += 1) {
+    const [grade] = rollAttackGrade(world, { ...state, rng: seed }, battle, false);
+    if (grade === target) return seed;
   }
-  return cur;
+  throw new Error(`no attack seed for ${target}`);
+}
+
+function chooseWithGreat(state: State, index: number): State {
+  const seed = findAttackSeed(state, "great");
+  return stepInstant({ ...state, rng: seed }, { ...blankInput(), choose: index });
 }
 
 function whackSwingInput(slot: WhackSlot): CheckInput {
@@ -534,10 +509,10 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
         foes: almostFoe1,
       },
     };
-    const castLaunched = stepInstant(sueTurn, { ...blankInput(), choose: 0 });
-    expect(castLaunched.battle?.command).toBe("cast");
-    const castDone = playActiveCheckToGreat(castLaunched);
+    const castDone = chooseWithGreat(sueTurn, 0);
+    expect(castDone.battle?.command).toBe("cast");
     expect(castDone.battle?.phase).toBe("result");
+    expect(castDone.battle?.lastGrade).toBe("great");
     // Crab (idx 1) is now soothed; adjacent pup (0) and bluebird (2) gained splash calm!
     expect(castDone.battle?.foes?.[1]?.soothed).toBe(true);
     expect(castDone.battle?.foes?.[0]?.calm).toBeGreaterThan(25);
@@ -561,8 +536,7 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
     expect(state.battle?.foes).toBeUndefined();
     // Run Soothe to calm pup cleanly in single-foe mode.
     state = { ...state, battle: { ...state.battle!, calm: pup.calmMax - 10 } };
-    state = stepInstant(state, { ...blankInput(), choose: 0 });
-    state = playActiveCheckToGreat(state);
+    state = chooseWithGreat(state, 0);
     expect(state.battle?.foes).toBeUndefined();
     expect(state.battle?.calm).toBe(pup.calmMax);
     state = advanceConfirm(state);
@@ -784,10 +758,9 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
       (c) => c.id === "combo:yarn-ball-lullaby",
     );
     expect(lullabyIdx).toBeGreaterThanOrEqual(4);
-    let lullaby = stepInstant(lullabyReady, { ...blankInput(), choose: lullabyIdx });
+    const lullaby = chooseWithGreat(lullabyReady, lullabyIdx);
     expect(lullaby.battle?.sparkle).toBeUndefined();
-    expect(lullaby.battle?.check?.kind).toBe("ring");
-    lullaby = playActiveCheckToGreat(lullaby);
+    expect(lullaby.battle?.check).toBeNull();
     expect(lullaby.battle?.phase).toBe("result");
     expect(lullaby.battle?.lastGrade).toBe("great");
     expect(lullaby.battle?.energy).toBe(4);
@@ -796,7 +769,7 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
     expect(lullaby.battle?.foes?.[0]?.calm).toBeGreaterThan(0);
     expect(lullaby.battle?.foes?.[1]?.calm).toBe(0); // single-target scope!
 
-    // 2. Bubblegum Lasso Spin (Fae + Sue, cost 2, spin-snag, all foes, pops 1 bubble, +4 coins).
+    // 2. Bubblegum Lasso Spin (Fae + Sue, cost 2, all foes, pops 1 bubble, +4 coins).
     const lassoReady: State = {
       ...base,
       coins: 10,
@@ -810,13 +783,10 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
     const lassoIdx = battleCommands(world, lassoReady).findIndex(
       (c) => c.id === "combo:bubblegum-lasso-spin",
     );
-    let lasso = stepInstant(lassoReady, { ...blankInput(), choose: lassoIdx });
+    const lasso = chooseWithGreat(lassoReady, lassoIdx);
     expect(lasso.battle?.sparkle).toBe(1);
-    expect(lasso.battle?.check?.kind).toBe("spin-snag");
+    expect(lasso.battle?.check).toBeNull();
     expect(soundCues(lassoReady, lasso, world)).toContain("battle-together");
-    const spunOnce = stepInstant(lasso, { ...blankInput(), move: { x: 0, y: -1 } });
-    expect(soundCues(lasso, spunOnce, world)).toContain("battle-beat");
-    lasso = playActiveCheckToGreat(lasso);
     expect(lasso.battle?.phase).toBe("result");
     expect(lasso.battle?.lastGrade).toBe("great");
     expect(lasso.coins).toBe(14); // +4 bonus coins on GREAT!
@@ -824,7 +794,7 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
     expect(lasso.battle?.foes?.[1]?.calm).toBeGreaterThan(0);
     expect(lasso.battle?.foes?.[0]?.windUp?.popped).toEqual([true, false]);
 
-    // 3. Rainbow Splash-Juggle (Sue + Jordan, cost 2, chain, all foes, pops 2 bubbles).
+    // 3. Rainbow Splash-Juggle (Sue + Jordan, cost 2, all foes, pops 2 bubbles).
     const juggleReady: State = {
       ...base,
       battle: {
@@ -839,17 +809,16 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
       (c) => c.id === "combo:rainbow-splash-juggle",
     );
     expect(juggleIdx).toBeGreaterThanOrEqual(4);
-    let juggle = stepInstant(juggleReady, { ...blankInput(), choose: juggleIdx });
+    const juggle = chooseWithGreat(juggleReady, juggleIdx);
     expect(juggle.battle?.sparkle).toBeUndefined();
-    expect(juggle.battle?.check?.kind).toBe("chain");
-    juggle = playActiveCheckToGreat(juggle);
+    expect(juggle.battle?.check).toBeNull();
     expect(juggle.battle?.phase).toBe("result");
     expect(juggle.battle?.lastGrade).toBe("great");
     expect(juggle.battle?.foes?.[0]?.calm).toBeGreaterThan(0);
     expect(juggle.battle?.foes?.[1]?.calm).toBeGreaterThan(0);
     expect(juggle.battle?.foes?.[0]?.windUp?.popped).toEqual([true, true]);
 
-    // 4. Cloverhollow Harmony (all 4, cost 3, chain, all foes, +1 leaf, pops all bubbles).
+    // 4. Cloverhollow Harmony (all 4, cost 3, all foes, +1 leaf, pops all bubbles).
     const almostCalmFoes = base.battle!.foes!.map((foe) => ({
       ...foe,
       calm: foe.calmMax - 15,
@@ -874,10 +843,9 @@ describe("Track E7 Core: multi-critter formations, Boss Phase-2, and Dual Combos
       (c) => c.id === "combo:cloverhollow-harmony",
     );
     expect(harmonyIdx).toBeGreaterThanOrEqual(4);
-    harmony = stepInstant(harmony, { ...blankInput(), choose: harmonyIdx });
+    harmony = chooseWithGreat(harmony, harmonyIdx);
     expect(harmony.battle?.sparkle).toBeUndefined();
-    expect(harmony.battle?.check?.kind).toBe("chain");
-    harmony = playActiveCheckToGreat(harmony);
+    expect(harmony.battle?.check).toBeNull();
     expect(harmony.battle?.phase).toBe("result");
     expect(harmony.battle?.energy).toBe(3); // +1 leaf restored!
     expect(harmony.battle?.foes?.every((f) => f.soothed)).toBe(true);

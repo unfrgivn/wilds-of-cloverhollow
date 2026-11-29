@@ -5,8 +5,11 @@ import {
   battleView,
   blankInput,
   createState,
+  rollAttackGrade,
+  rollBurstDefenseGrade,
   step,
   type Battle,
+  type Grade,
   type State,
 } from "../../src/core";
 import { windUpStarts } from "../../src/core/feelings";
@@ -161,27 +164,50 @@ describe("wind-up commands and burst rules", () => {
     });
   }
 
-  it("pops the first matching bubble and adds the feeling bonus when the check lands", () => {
-    const selected = step(content.world, activeWindUp(), { ...blankInput(), choose: 0 }).state;
-    expect(selected.battle?.answered).toBe(false);
-    expect(selected.battle?.windUp?.popped).toEqual([false, false]);
-    const check = selected.battle?.check;
-    if (check?.kind !== "ring") throw new Error("expected ring check");
-    let current = selected;
-    for (let i = 0; i < check.spec.targetTick - 1; i += 1)
-      current = step(content.world, current, blankInput()).state;
-    const after = step(content.world, current, { ...blankInput(), confirm: true }).state;
+  function findAttackSeed(state: State, target: Grade): number {
+    for (let seed = 1; seed < 5000; seed += 1) {
+      const [grade] = rollAttackGrade(content.world, { ...state, rng: seed }, state.battle!, false);
+      if (grade === target) return seed;
+    }
+    throw new Error(`no attack seed for ${target}`);
+  }
 
+  function findWindUpBurstSeed(state: State, target: Grade): number {
+    const gull = content.world.critters.gull;
+    if (gull === undefined) throw new Error("gull missing");
+    for (let seed = 1; seed < 5000; seed += 1) {
+      const [grade] = rollBurstDefenseGrade(
+        content.world, { ...state, rng: seed }, state.battle!, gull, false,
+      );
+      if (grade === target) return seed;
+    }
+    throw new Error(`no wind-up burst seed for ${target}`);
+  }
+
+  it("pops the first matching bubble and adds the feeling bonus when the roll lands", () => {
+    const start = activeWindUp();
+    const after = step(
+      content.world,
+      { ...start, rng: findAttackSeed(start, "great") },
+      { ...blankInput(), choose: 0 },
+    ).state;
+
+    expect(after.battle?.phase).toBe("result");
     expect(after.battle?.lastGrade).toBe("great");
     expect(after.battle?.answered).toBe(true);
     expect(after.battle?.windUp?.popped).toEqual([true, false]);
     expect(after.battle?.calm).toBe(20 + 1 + content.world.battle.feelingBonus);
   });
 
-  it("deals 0 calm and leaves wind-up bubbles unpopped when a Soothe check misses", () => {
-    const selected = step(content.world, activeWindUp(), { ...blankInput(), choose: 0 }).state;
-    const after = step(content.world, selected, { ...blankInput(), confirm: true }).state;
+  it("deals 0 calm and leaves wind-up bubbles unpopped when a Soothe roll misses", () => {
+    const start = activeWindUp();
+    const after = step(
+      content.world,
+      { ...start, rng: findAttackSeed(start, "miss") },
+      { ...blankInput(), choose: 0 },
+    ).state;
 
+    expect(after.battle?.phase).toBe("result");
     expect(after.battle?.lastGrade).toBe("miss");
     expect(after.battle?.answered).toBe(false);
     expect(after.battle?.windUp?.popped).toEqual([false, false]);
@@ -267,8 +293,8 @@ describe("wind-up commands and burst rules", () => {
       windUp: { feelings: ["grumpy", "hungry"], popped: [true, false], left: 1 },
     });
     const burst = confirmMessage(before);
-    const rngBeforeCheck = burst.rng;
-    const check = confirmMessage(burst);
+    const missSeed = findWindUpBurstSeed(burst, "miss");
+    const resolved = confirmMessage({ ...burst, rng: missSeed });
 
     expect(burst.battle).toMatchObject({
       phase: "burst",
@@ -277,27 +303,41 @@ describe("wind-up commands and burst rules", () => {
       check: null,
       lastGrade: null,
     });
-    // Small, and no big roll: just the two puffs' forces are drawn.
-    expect(check.battle?.check).toMatchObject({ kind: "lean", big: false });
-    expect(check.battle?.windUp).toBe(null);
-    expect(check.rng).toBe(nextRng(nextRng(rngBeforeCheck)));
+    // Small, and no big roll: only the 1 defense grade draw is consumed.
+    expect(resolved.battle?.phase).toBe("burstResult");
+    expect(resolved.battle?.check).toBeNull();
+    expect(resolved.battle?.windUp).toBe(null);
+    expect(resolved.battle?.lastGrade).toBe("miss");
+    expect(resolved.rng).toBe(nextRng(missSeed));
+    expect(resolved.battle?.energy).toBe(3);
   });
 
   it("lets go with a big burst when nothing was popped", () => {
-    const gull = content.world.critters.gull;
-    if (gull?.burst.big?.kind !== "lean") throw new Error("the gull's big lean is missing");
-    const before = activeWindUp({
+    const beforeSmall = activeWindUp({
+      phase: "result",
+      message: "result",
+      revealed: 6,
+      windUp: { feelings: ["grumpy", "hungry"], popped: [true, false], left: 1 },
+    });
+    const beforeBig = activeWindUp({
       phase: "result",
       message: "result",
       revealed: 6,
       windUp: { feelings: ["grumpy", "hungry"], popped: [false, false], left: 1 },
     });
-    const burst = confirmMessage(before);
-    const check = confirmMessage(burst);
+    const smallBurst = confirmMessage(beforeSmall);
+    const bigBurst = confirmMessage(beforeBig);
+    const missSeed = findWindUpBurstSeed(bigBurst, "miss");
+    const smallResolved = confirmMessage({ ...smallBurst, rng: missSeed });
+    const bigResolved = confirmMessage({ ...bigBurst, rng: missSeed });
 
-    // Big without a roll: only the big lean's three puffs are drawn.
-    expect(check.battle?.check).toMatchObject({ kind: "lean", big: true, spec: gull.burst.big });
-    expect(check.rng).toBe(nextRng(nextRng(nextRng(burst.rng))));
+    // Big without a big-roll draw: only 1 defense grade draw, and strictly harder hit than small.
+    expect(bigResolved.battle?.phase).toBe("burstResult");
+    expect(bigResolved.battle?.check).toBeNull();
+    expect(bigResolved.battle?.windUp).toBe(null);
+    expect(bigResolved.battle?.lastGrade).toBe("miss");
+    expect(bigResolved.rng).toBe(nextRng(missSeed));
+    expect(bigResolved.battle!.energy).toBeLessThan(smallResolved.battle!.energy);
   });
 });
 

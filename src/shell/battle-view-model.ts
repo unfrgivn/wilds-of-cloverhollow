@@ -206,18 +206,21 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     : [];
   const poppedCount = battle?.windUp?.bubbles.filter((item) => item.popped).length ?? 0;
   const bossPhase2 = battle?.bossPhase2 ?? null;
-  const checkCritter = raw?.phase === "check" && raw.check?.side === "critter";
+  const critterActionActive =
+    (raw?.phase === "check" && raw.check?.side === "critter") || raw?.phase === "result";
   const popupSnapshot = inPlay ? {
     battleKey: raw.critterId, calm: battle.calm, energy: battle.energy, magic: battle.magic,
     poppedCount, message: battle.message, tick: state.tick, paused,
     fluteUsed: raw.fluteUsed === true, lassoUsed: raw.lassoUsed === true,
     lanternPeek: raw.lanternPeek === true,
-    togetherActive: raw.command === "together" && checkCritter,
-    comboActive: raw.command !== null && raw.command.startsWith("combo:") && checkCritter,
+    togetherActive: raw.command === "together" && critterActionActive,
+    comboActive: raw.command !== null && raw.command.startsWith("combo:") && critterActionActive,
     recovered: raw.phase === "result" && raw.command === "recover",
     burstSoften: battle.burstSoften, sparkle: battle.sparkle?.count ?? 0,
     bossPhase2: bossPhase2 !== null, firstStrike: raw.firstStrike ?? null,
     statusIds: (battle.statuses ?? []).map((status) => status.id),
+    phase: raw.phase,
+    lastGrade: raw.lastGrade,
   } : null;
   const critter = world.critters[raw?.critterId ?? ""];
   const multiFoes: BattleFoePlateItem[] | undefined =

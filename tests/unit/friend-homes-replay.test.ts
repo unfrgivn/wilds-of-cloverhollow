@@ -29,7 +29,7 @@ function replay(path: string): State {
 describe("the Other Kids' Houses recording", () => {
   it("visits Jordan's Mountain Cabin and Sue's Beach Cottage with blacklight secrets", () => {
     const state = replay("tests/sim/scripts/new-game/friend-homes.json");
-    expect(state.tick).toBe(10947);
+    expect(state.tick).toBe(8279);
     expect(state.area).toBe("bay");
     expect(state.coins).toBe(78);
     expect(state.snacks).toBe(5);

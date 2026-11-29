@@ -4,9 +4,11 @@ import {
   battleView,
   blankInput,
   createState,
+  rollAttackGrade,
   step,
   soundCues,
   type Battle,
+  type Grade,
   type State,
 } from "../../src/core";
 import { feelingFromDraw, feelingsOn } from "../../src/core/feelings";
@@ -134,27 +136,31 @@ describe("battle feelings", () => {
     expect(after.battle?.calm).toBe(content.world.critters["fountain-frog"]?.calmMax ?? 100);
   });
 
-  it("deals 0 calm on a missed Soothe check and adds power + magic + feelingBonus on a hit",
+  it("deals 0 calm on a missed Soothe roll and adds power + magic + feelingBonus on a hit",
     () => {
       const state = commandState("plaza-party", ["grumpy", null, null], 0);
-      const selected = step(content.world, state, { ...blankInput(), choose: 0 }).state;
-      expect(selected.battle?.answered).toBe(false);
-      let missed = selected;
-      while (missed.battle?.phase === "check")
-        missed = step(content.world, missed, blankInput()).state;
+      const findSeed = (target: Grade): number => {
+        for (let seed = 1; seed < 5000; seed += 1) {
+          const [grade] = rollAttackGrade(
+            content.world, { ...state, rng: seed }, state.battle!, false,
+          );
+          if (grade === target) return seed;
+        }
+        throw new Error(`no seed for ${target}`);
+      };
 
+      const missed = step(
+        content.world, { ...state, rng: findSeed("miss") }, { ...blankInput(), choose: 0 },
+      ).state;
+      expect(missed.battle?.phase).toBe("result");
       expect(missed.battle?.lastGrade).toBe("miss");
       expect(missed.battle?.answered).toBe(false);
       expect(missed.battle?.calm).toBe(0);
 
-      // Step to the Soothe ring's target tick and land a GREAT hit.
-      let landed = selected;
-      const check = landed.battle?.check;
-      if (check?.kind !== "ring") throw new Error("expected ring check");
-      for (let i = 0; i < check.spec.targetTick - 1; i += 1)
-        landed = step(content.world, landed, blankInput()).state;
-      landed = step(content.world, landed, { ...blankInput(), confirm: true }).state;
-
+      const landed = step(
+        content.world, { ...state, rng: findSeed("great") }, { ...blankInput(), choose: 0 },
+      ).state;
+      expect(landed.battle?.phase).toBe("result");
       expect(landed.battle?.lastGrade).toBe("great");
       expect(landed.battle?.answered).toBe(true);
       expect(landed.battle?.calm).toBe(20 + 1 + content.world.battle.feelingBonus);

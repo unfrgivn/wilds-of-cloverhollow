@@ -3,11 +3,13 @@ import {
   array, checkSpec, faeSideCheck, field, gradeMap, integer, integerIn, isPositive,
   nonEmptyString, nonNegative, optionalString, pointField, positive, record, string, strings,
 } from "./parsers";
+import { parseBattleRng } from "./battle-rng-parser";
 import type {
-  Area, BattleContent, Critter, Den, FeelingId, FriendCommand, Grade, PartyContent,
-  Recurring, SharedCommandId, StickerCatalogue, WindUp,
+  Area, BattleContent, Critter, Den, FeelingId, FriendCommand, Grade,
+  PartyContent, Recurring, SharedCommandId, StickerCatalogue, WindUp,
 } from "../core";
 export { parseBadges } from "./badge-parsers";
+export { parseBattleRng };
 export {
   parseEncoreContent, parseLevels, parsePartyMember, parseStickers,
   parseTreatBaskets, parseTreats, partyErrors, partyJoinErrors,
@@ -404,6 +406,7 @@ export function parseBattleContent(
         snag: nonEmpty(lassoRaw.lines.snag, "lassoAssist.lines.snag"),
       },
     },
+    rng: parseBattleRng(value.rng, file),
   };
 }
 

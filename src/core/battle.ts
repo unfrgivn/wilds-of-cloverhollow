@@ -1,6 +1,4 @@
-import type {
-  ActionFrame, Battle, CheckSide, CheckSpec, Critter, FeelingId, State, World,
-} from "./types";
+import type { ActionFrame, Battle, Critter, FeelingId, State, World } from "./types";
 import {
   addTreat, applyPlainSnack, battleMessage, consumeTreat, moveOn, purchaseTreat, restTurn,
   stepAllyTarget, stepFluteAssist, stepLassoAssist, stepRecoverCommand, stepTalkPhase,
@@ -15,17 +13,18 @@ import {
   resolveRunPhase, resolveSoothedPhase, startBattle, startFirstStrike, startFormationBattle,
   tryToolFirstStrike,
 } from "./battle-resolve";
+import {
+  attackGradeOdds, burstDefenseOdds, rollAttackGrade, rollBurstDefenseGrade, rollGradeFromDraw,
+  type GradeOdds,
+} from "./battle-rng";
 import { firstEnabledSkillIndex, skillTrayItems, stepSkillMenu } from "./battle-skills";
 import {
   activeBattleActor, answerFeeling, battleCommands, battleTurnRoster, battleView,
   defaultAllyTargetIndex, inTalkMode, nextCommand, resolveCritterCheck,
-  revealCharacters, talkContent, talkLine, totalTreatCount, widenBattleCheck, type TextSpeed,
+  revealCharacters, talkContent, talkLine, totalTreatCount, type TextSpeed,
 } from "./battle-view";
 import { allBattlePartyResting, nextStandingActorIndex } from "./battle-vitals";
-import { isBossPhase2, resolveBossPhase2Check } from "./boss-ai";
-import {
-  checkDraws, createCheck, echoNoteFromEdge, laneFromStick, leanFromStick, pickFromDraw, stepCheck,
-} from "./checks";
+import { echoNoteFromEdge, laneFromStick, leanFromStick, stepCheck } from "./checks";
 import { dualComboById, isDualComboCommand } from "./combos";
 import { encoreWindUpSpec, hasEncoreModifier, withEncoreTalkInk } from "./encore";
 import {
@@ -42,10 +41,11 @@ import { battleRosterIds } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
 
 export {
-  activeBattleActor, addTreat, afterCalm, battleCommands, battleTurnRoster, battleView, CALM_HOOK,
-  consumeTreat, purchaseTreat, resolveBurstCheckDefense, resolveRestPhase, resolveRewardPhase,
-  resolveRunPhase, resolveSoothedPhase, revealCharacters, startBattle, startFirstStrike,
-  startFormationBattle, totalTreatCount, tryToolFirstStrike, type TextSpeed,
+  activeBattleActor, addTreat, afterCalm, attackGradeOdds, battleCommands, battleTurnRoster,
+  battleView, burstDefenseOdds, CALM_HOOK, consumeTreat, purchaseTreat, resolveBurstCheckDefense,
+  resolveRestPhase, resolveRewardPhase, resolveRunPhase, resolveSoothedPhase, revealCharacters,
+  rollAttackGrade, rollBurstDefenseGrade, rollGradeFromDraw, startBattle, startFirstStrike,
+  startFormationBattle, totalTreatCount, tryToolFirstStrike, type GradeOdds, type TextSpeed,
 };
 
 const ADVANCE_PHASES = new Set<Battle["phase"]>([
@@ -175,24 +175,6 @@ function nextTurn(world: World, state: State, battle: Battle, critter: Critter):
   };
 }
 
-function startCheck(
-  battle: Battle,
-  side: CheckSide,
-  spec: CheckSpec,
-  big = false,
-  picks: number[] = [],
-): Battle {
-  return {
-    ...battle,
-    phase: "check",
-    check: createCheck(spec, side, big, picks),
-    phaseTicks: 0,
-    lastGrade: null,
-    message: "",
-    revealed: 0,
-  };
-}
-
 function revealBattleInstant(state: State, instant: boolean): State {
   if (!instant || state.battle === null) return state;
   const battle = state.battle;
@@ -211,17 +193,15 @@ function revealBattleInstant(state: State, instant: boolean): State {
 
 export function stepBattle(
   world: World, state: State, input: ActionFrame, gentleTiming = false,
-  textSpeed?: TextSpeed, weatherMode: CozyWeatherMode = "clear", bossSignatureChecks = false,
+  textSpeed?: TextSpeed, weatherMode: CozyWeatherMode = "clear", _bossSignatureChecks = false,
 ): State {
-  const next = stepBattleInner(
-    world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
-  );
+  const next = stepBattleInner(world, state, input, gentleTiming, textSpeed, weatherMode);
   return revealBattleInstant(next, textSpeed === "instant");
 }
 
 function stepBattleInner(
   world: World, state: State, input: ActionFrame, gentleTiming: boolean,
-  textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
+  textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode,
 ): State {
   const battle = state.battle;
   if (battle === null) return state;
@@ -358,38 +338,24 @@ function stepBattleInner(
         : letGo.popped.every((popped) => !popped);
       const steady = next.lassoSteady === true;
       const big = steady || hasBattleStatus(next.statuses, "tangled") ? false : rolledBig;
-      const regularBurst = next.signatureBurst ?? critter.burst.check;
-      const bigBurst = next.bigSignatureBurst ?? next.signatureBurst ??
-        critter.burst.big ?? critter.burst.check;
-      const rawSpec = big ? bigBurst : regularBurst;
-      const useSignature =
-        bossSignatureChecks ||
-        next.encore !== undefined ||
-        (next.foes !== undefined && next.signatureBurst === undefined);
-      const talkActive = useSignature ? next.talkMode === true : inTalkMode(next, critter);
-      const phasedSpec = isBossPhase2(critter, next.calm, next.phase, talkActive)
-        ? resolveBossPhase2Check(rawSpec, critter.id, useSignature, big)
-        : rawSpec;
-      const spec = widenBattleCheck(world, state, next, phasedSpec, gentleTiming, true);
-      let rolled = afterRoll;
-      const picks: number[] = [];
-      for (let item = 0; item < checkDraws(spec); item += 1) {
-        const [value, after] = nextRandom(rolled);
-        picks.push(pickFromDraw(spec, value));
-        rolled = after;
-      }
       const { lassoSteady: _lassoSteady, ...withoutSteady } = next;
       const cleared = steady ? withoutSteady : next;
       const withClearedWindUp = cleared.foes === undefined
         ? cleared
         : updateTargetFoe(cleared, { windUp: null });
-      return {
-        ...rolled,
-        battle: {
-          ...startCheck(withClearedWindUp, "fae", spec, big, picks),
-          windUp: null,
-        },
-      };
+      const [grade, rolled] = rollBurstDefenseGrade(
+        world, afterRoll, withClearedWindUp, critter, gentleTiming,
+      );
+      return resolveBurstCheckDefense(
+        world,
+        state,
+        rolled,
+        withClearedWindUp,
+        { ...withClearedWindUp, check: null, windUp: null },
+        critter,
+        big,
+        grade,
+      );
     } else if (next.phase === "burstResult" && allBattlePartyResting(world, state, next))
       next = moveOn(next, critter.lines.rest, "rest");
     else if (
@@ -417,7 +383,9 @@ function stepBattleInner(
       return stepTreatMenu(world, state, nextBase, next, critter, input, confirm, weatherMode);
     }
     if (next.skillMenu === true) {
-      return stepSkillMenu(world, state, nextBase, next, critter, input, confirm, gentleTiming);
+      return stepSkillMenu(
+        world, state, nextBase, next, critter, input, confirm, gentleTiming, weatherMode,
+      );
     }
     const lanternEdge = input.lantern === true && state.previousInput.lantern !== true;
     if (lanternEdge && !next.lanternPeek && next.feelings.length > 0 && next.windUp === null &&
@@ -461,24 +429,26 @@ function stepBattleInner(
           ? foe
           : { ...foe, windUp: { ...foe.windUp, popped: foe.windUp.popped.map(() => true) } },
       );
-      const baseSpec = world.battle.together.check;
-      const spec = widenBattleCheck(world, state, next, baseSpec, gentleTiming, false);
       const { sparkle: _sparkle, ...withoutSparkle } = next;
-      return {
-        ...nextBase,
-        battle: startCheck(
-          {
-            ...withoutSparkle,
-            ...(poppedFoes === undefined ? {} : { foes: poppedFoes }),
-            command: "together",
-            answered: true,
-            windUp,
-            rest: restTurn(next.rest),
-          },
-          "critter",
-          spec,
-        ),
+      const preparedBattle: Battle = {
+        ...withoutSparkle,
+        ...(poppedFoes === undefined ? {} : { foes: poppedFoes }),
+        command: "together",
+        answered: true,
+        windUp,
+        rest: restTurn(next.rest),
       };
+      const [grade, rolled] = rollAttackGrade(world, nextBase, preparedBattle, gentleTiming);
+      return resolveCritterCheck(
+        world,
+        state,
+        rolled,
+        preparedBattle,
+        { ...preparedBattle, check: null },
+        critter,
+        grade,
+        weatherMode,
+      );
     }
     const commands = battleCommands(world, { ...state, battle: next });
     if (input.choose !== undefined) {
@@ -563,41 +533,42 @@ function stepBattleInner(
       if (combo !== null) {
         const remainingSparkle = Math.max(0, (next.sparkle ?? 0) - combo.cost);
         const { sparkle: _sparkle, ...withoutSparkle } = next;
-        const spec = widenBattleCheck(world, state, next, combo.check, gentleTiming, false);
-        return {
-          ...nextBase,
-          battle: startCheck(
-            {
-              ...withoutSparkle,
-              ...(remainingSparkle > 0 ? { sparkle: remainingSparkle } : {}),
-              command: combo.id,
-              answered: false,
-              rest: restTurn(next.rest),
-            },
-            "critter",
-            spec,
-          ),
+        const preparedBattle: Battle = {
+          ...withoutSparkle,
+          ...(remainingSparkle > 0 ? { sparkle: remainingSparkle } : {}),
+          command: combo.id,
+          answered: false,
+          rest: restTurn(next.rest),
         };
+        const [grade, rolled] = rollAttackGrade(world, nextBase, preparedBattle, gentleTiming);
+        return resolveCritterCheck(
+          world,
+          state,
+          rolled,
+          preparedBattle,
+          { ...preparedBattle, check: null },
+          critter,
+          grade,
+          weatherMode,
+        );
       }
     }
     const friend = critter.commands.friends[chosen.id];
-    const partyOwner = state.party.find(
-      (member) => world.party[member.id]?.command?.id === chosen.id,
-    );
-    const friendContent = partyOwner === undefined ? undefined : world.party[partyOwner.id];
-    const baseSpec = friendContent?.command?.check ?? world.battle.commands.soothe.check;
-    const spec = widenBattleCheck(world, state, next, baseSpec, gentleTiming, false);
     const rest = friend === undefined
       ? restTurn(next.rest)
       : { ...restTurn(next.rest), [chosen.id]: friend.rest };
-    return {
-      ...nextBase,
-      battle: startCheck(
-        { ...next, command: chosen.id, answered: false, rest },
-        "critter",
-        spec,
-      ),
-    };
+    const preparedBattle: Battle = { ...next, command: chosen.id, answered: false, rest };
+    const [grade, rolled] = rollAttackGrade(world, nextBase, preparedBattle, gentleTiming);
+    return resolveCritterCheck(
+      world,
+      state,
+      rolled,
+      preparedBattle,
+      { ...preparedBattle, check: null },
+      critter,
+      grade,
+      weatherMode,
+    );
   }
   if (next.phase === "check" && next.check !== null) {
     const check = next.check;

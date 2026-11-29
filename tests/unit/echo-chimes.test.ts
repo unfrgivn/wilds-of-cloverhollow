@@ -83,23 +83,23 @@ function startLambBattle(): State {
   return state;
 }
 
-function advanceToBurstCheck(start: State): State {
-  let state = start;
-  const press = { ...blankInput(), confirm: true };
-  const idle = blankInput();
-  for (let i = 0; i < 400; i += 1) {
-    const battle = state.battle;
-    if (battle === null) throw new Error("battle ended unexpectedly");
-    if (battle.phase === "check" && battle.check?.side === "fae") return state;
-    if (battle.phase === "check" && battle.check?.side === "critter") {
-      state = step(world, state, idle).state;
-      continue;
-    }
-    state = step(world, state, press).state;
-    if (state.battle?.phase === "check" && state.battle.check?.side === "fae") return state;
-    state = step(world, state, idle).state;
+function enterLambEchoCheck(start: State): State {
+  const lamb = world.critters.lamb;
+  if (lamb === undefined || lamb.burst.check.kind !== "echo" || start.battle === null) {
+    throw new Error("lamb echo check missing");
   }
-  throw new Error("did not reach burst check");
+  const draws = Array.from({ length: lamb.burst.check.notes }, (_, i) => i % 4);
+  return {
+    ...start,
+    previousInput: blankInput(),
+    battle: {
+      ...start.battle,
+      phase: "check",
+      message: "",
+      revealed: 0,
+      check: createCheck(lamb.burst.check, "fae", false, draws),
+    },
+  };
 }
 
 describe("Echo Chimes battle check", () => {
@@ -209,7 +209,8 @@ describe("Echo Chimes battle check", () => {
   });
 
   it("plays end-to-end against Bouncy Lamb and emits exact chime cues without decay echoes", () => {
-    let state = advanceToBurstCheck(startLambBattle());
+    const lambBattle = startLambBattle();
+    let state = enterLambEchoCheck(lambBattle);
     const check = state.battle?.check;
     expect(check?.kind).toBe("echo");
     if (check?.kind !== "echo") return;
@@ -258,5 +259,16 @@ describe("Echo Chimes battle check", () => {
     expect(state.battle?.phase).toBe("burstResult");
     expect(state.battle?.lastGrade).toBe("great");
     expect(state.battle?.energy).toBe(startEnergy);
+
+    // Live Bouncy Lamb bursts resolve directly via seeded RNG from burst -> burstResult.
+    const burstState: State = {
+      ...lambBattle,
+      previousInput: blankInput(),
+      battle: { ...lambBattle.battle!, phase: "burst", message: "", revealed: 0, check: null },
+    };
+    const rngBurst = step(world, burstState, { ...blankInput(), confirm: true }).state;
+    expect(rngBurst.battle?.phase).toBe("burstResult");
+    expect(rngBurst.battle?.check).toBeNull();
+    expect(["great", "good", "miss"]).toContain(rngBurst.battle?.lastGrade);
   });
 });

@@ -6,10 +6,12 @@ import {
   activeBattleStatuses,
   addTreat,
   applyBattleStatus,
+  attackGradeOdds,
   badgeModifiers,
   battleTurnRoster,
   battleView,
   blankInput,
+  burstDefenseOdds,
   canEquipBadge,
   createState,
   decayBattleStatuses,
@@ -21,11 +23,14 @@ import {
   isBattleStatusId,
   journalBadges,
   maxPinPoints,
+  nextRandom,
   ownedBadgeIds,
   parseSave,
   purchaseBadge,
   remainingPinPoints,
   removeBattleStatus,
+  rollAttackGrade,
+  rollBurstDefenseGrade,
   serializeSave,
   soundCues,
   stableHash,
@@ -41,6 +46,7 @@ import {
   type CheckSpec,
   type Critter,
   type Fixture,
+  type Grade,
   type State,
   type Wild,
 } from "../../src/core";
@@ -81,54 +87,53 @@ function confirmBattle(state: State): State {
   return current;
 }
 
-function landRing(state: State, offset: number): State {
-  let current = state;
-  for (let i = 0; i < 120 && current.battle?.phase === "check"; i += 1) {
-    const check = current.battle.check;
-    if (check === null || check.kind !== "ring") break;
-    const press = check.tick + 1 === check.spec.targetTick + offset;
-    current = stepBattle(world, current, { ...blankInput(), confirm: press }, false, "instant");
-  }
-  return current;
-}
-
-function landCharge(state: State, offset: number): State {
-  let current = state;
-  for (let i = 0; i < 160 && current.battle?.phase === "check"; i += 1) {
-    const check = current.battle.check;
-    if (check === null || check.kind !== "charge") break;
-    const hold = check.held < check.spec.targetTick + offset;
-    current = stepBattle(world, current, { ...blankInput(), confirm: hold }, false, "instant");
-  }
-  return current;
-}
-
-function landChain(state: State, hitCount: number): State {
-  let current = state;
-  for (let i = 0; i < 200 && current.battle?.phase === "check"; i += 1) {
-    const check = current.battle.check;
-    if (check === null || check.kind !== "chain") break;
-    const nextTick = check.tick + 1;
-    const press = check.spec.arrivals.some(
-      (arrival, index) => index < hitCount && arrival === nextTick,
-    );
-    current = stepBattle(world, current, { ...blankInput(), confirm: press }, false, "instant");
-  }
-  return current;
-}
-
 function actorIndexFor(state: State, id: string): number {
   const index = battleTurnRoster(world, state).findIndex((actor) => actor.id === id);
   if (index < 0) throw new Error(`actor ${id} not in battle roster`);
   return index;
 }
 
-function landBurstGreat(state: State): State {
-  const check = state.battle?.check;
-  if (check === null || check === undefined) return state;
-  if (check.kind === "ring") return landRing(state, 0);
-  if (check.kind === "chain") return landChain(state, check.spec.arrivals.length);
-  throw new Error(`unexpected burst check kind ${check.kind}`);
+function findAttackSeed(state: State, target: Grade, startSeed = 1): number {
+  const battle = state.battle;
+  if (battle === null) throw new Error("expected battle");
+  for (let seed = startSeed; seed < startSeed + 5000; seed += 1) {
+    const [grade] = rollAttackGrade(world, { ...state, rng: seed }, battle, false);
+    if (grade === target) return seed;
+  }
+  throw new Error(`no attack seed for ${target}`);
+}
+
+function findBurstSeed(
+  state: State,
+  critter: Critter,
+  target: Grade,
+  wantBig?: boolean,
+  worldOverride = world,
+): number {
+  const battle = state.battle;
+  if (battle === null) throw new Error("expected battle");
+  for (let seed = 1; seed < 5000; seed += 1) {
+    const [bigRoll, afterBig] = nextRandom({ ...state, rng: seed });
+    if (wantBig !== undefined && (bigRoll < critter.burst.bigChance) !== wantBig) continue;
+    const [grade] = rollBurstDefenseGrade(worldOverride, afterBig, battle, critter, false);
+    if (grade === target) return seed;
+  }
+  throw new Error(`no burst seed for ${critter.id} ${target}`);
+}
+
+function chooseCommandWithGrade(state: State, commandId: string, target: Grade): State {
+  const seed = findAttackSeed(state, target);
+  return chooseCommand({ ...state, rng: seed }, commandId);
+}
+
+function resolveBurstWithGrade(
+  state: State,
+  critter: Critter,
+  target: Grade,
+  wantBig?: boolean,
+): State {
+  const seed = findBurstSeed(state, critter, target, wantBig);
+  return confirmBattle({ ...state, rng: seed });
 }
 function chooseCommand(state: State, commandId: string): State {
   const view = battleView(world, state);
@@ -460,22 +465,22 @@ describe("E6 cozy battle statuses & widenCheckSpec", () => {
       // Sleepy reduces burst damage by 1 leaf; Bubbled absorbs 1 leaf and pops.
       const frog = critterById("fountain-frog");
       const base = battleState("fountain-frog", {
+        xp: 0,
         battlePatch: { phase: "burst", message: frog.lines.burst, revealed: 999 },
       });
+      const bigMissSeed = findBurstSeed(base, frog, "miss", true);
       const runBurstMiss = (statuses: Battle["statuses"]): State => {
-        let s: State = {
+        const s: State = {
           ...base,
+          rng: bigMissSeed,
           battle: { ...base.battle!, ...(statuses === undefined ? {} : { statuses }) },
         };
-        s = confirmBattle(s);
-        while (s.battle?.phase === "check") {
-          s = stepBattle(world, s, blankInput(), false, "instant");
-        }
-        return s;
+        return confirmBattle(s);
       };
       const plainMiss = runBurstMiss(undefined);
+      expect(plainMiss.battle?.lastGrade).toBe("miss");
       const plainDmg = base.battle!.energy - plainMiss.battle!.energy;
-      expect(plainDmg).toBeGreaterThanOrEqual(1);
+      expect(plainDmg).toBeGreaterThanOrEqual(2);
 
       const sleepyMiss = runBurstMiss({ sleepy: 2 });
       expect(base.battle!.energy - sleepyMiss.battle!.energy).toBe(Math.max(0, plainDmg - 1));
@@ -502,26 +507,44 @@ describe("E6 cozy battle statuses & widenCheckSpec", () => {
       expect(nextTurnState.battle?.phase).toBe("command");
       expect(nextTurnState.battle?.statuses).toEqual({ tangled: 1 });
 
-      // Tangled at 1 prevents big burst even if bigChance === 1 and widens defense check.
+      // Tangled at 1 prevents big burst even if bigChance === 1 and boosts defense odds.
+      const bigFrogCritter = { ...frog, burst: { ...frog.burst, bigChance: 1 } };
       const bigFrog = {
         ...world,
         critters: {
           ...world.critters,
-          "fountain-frog": { ...frog, burst: { ...frog.burst, bigChance: 1 } },
+          "fountain-frog": bigFrogCritter,
         },
       };
       const oneTurnTangled = {
         ...base,
         battle: { ...base.battle!, statuses: { tangled: 1 } },
       };
-      const afterBurstStart = stepBattle(
+      const plainBigMissSeed = findBurstSeed(base, bigFrogCritter, "miss", true, bigFrog);
+      const tangledMissSeed = findBurstSeed(oneTurnTangled, bigFrogCritter, "miss", true, bigFrog);
+      const afterPlainBig = stepBattle(
         bigFrog,
-        oneTurnTangled,
+        { ...base, rng: plainBigMissSeed },
         { ...blankInput(), confirm: true },
         false,
         "instant",
       );
-      expect(afterBurstStart.battle?.check?.big).toBe(false);
+      const afterTangledBurst = stepBattle(
+        bigFrog,
+        { ...oneTurnTangled, rng: tangledMissSeed },
+        { ...blankInput(), confirm: true },
+        false,
+        "instant",
+      );
+      expect(afterPlainBig.battle?.lastGrade).toBe("miss");
+      expect(afterTangledBurst.battle?.lastGrade).toBe("miss");
+      expect(afterTangledBurst.battle!.energy).toBeGreaterThan(afterPlainBig.battle!.energy);
+      const plainBurstOdds = burstDefenseOdds(world, base, base.battle!, frog, false);
+      const tangledBurstOdds = burstDefenseOdds(
+        world, oneTurnTangled, oneTurnTangled.battle!, frog, false,
+      );
+      expect(tangledBurstOdds.great).toBeGreaterThan(plainBurstOdds.great);
+      expect(tangledBurstOdds.miss).toBeLessThan(plainBurstOdds.miss);
 
       // Giddy doubles feelingBonus on feeling-matched command.
       const giddyBattle = battleState("fountain-frog", {
@@ -530,43 +553,37 @@ describe("E6 cozy battle statuses & widenCheckSpec", () => {
       const normalBattle = battleState("fountain-frog", {
         battlePatch: { feelings: ["grumpy", "zoomy", "curious"] },
       });
-      const giddyAfter = landRing(chooseCommand(giddyBattle, "soothe"), 0);
-      const normalAfter = landRing(chooseCommand(normalBattle, "soothe"), 0);
+      const giddyAfter = chooseCommandWithGrade(giddyBattle, "soothe", "great");
+      const normalAfter = chooseCommandWithGrade(normalBattle, "soothe", "great");
       expect(giddyAfter.battle!.calm - normalAfter.battle!.calm).toBe(world.battle.feelingBonus);
 
-      // Distracted widens check spec on Fae's command.
+      // Distracted boosts RNG great odds and lowers miss odds on Fae's command.
       const distractedBattle = battleState("fountain-frog", {
         battlePatch: { statuses: { distracted: 1 } },
       });
-      const startedCheck = chooseCommand(distractedBattle, "soothe");
-      expect(startedCheck.battle?.check?.kind).toBe("ring");
-      if (startedCheck.battle?.check?.kind === "ring" &&
-          world.battle.commands.soothe.check.kind === "ring") {
-        expect(startedCheck.battle.check.spec.greatWindow)
-          .toBeGreaterThan(world.battle.commands.soothe.check.greatWindow);
-      }
+      const baseAtkOdds = attackGradeOdds(world, normalBattle, normalBattle.battle!, false);
+      const distractedAtkOdds = attackGradeOdds(
+        world, distractedBattle, distractedBattle.battle!, false,
+      );
+      expect(distractedAtkOdds.great).toBeGreaterThan(baseAtkOdds.great);
+      expect(distractedAtkOdds.miss).toBeLessThan(baseAtkOdds.miss);
     },
   );
 });
 
 describe("E6 all 14 Charm Pins verified individually", () => {
-  it("1-2. Steady Star & Lucky Clover widen timing windows individually and stacked", () => {
-    const baseSpec = world.battle.commands.soothe.check;
-    if (baseSpec.kind !== "ring") throw new Error("expected ring");
-    const run = (pins: string[]): { great: number; good: number } => {
-      const s = chooseCommand(
-        battleState("fountain-frog", { badges: pins, equippedBadges: pins }),
-        "soothe",
-      );
-      if (s.battle?.check?.kind !== "ring") throw new Error("expected ring check");
-      return { great: s.battle.check.spec.greatWindow, good: s.battle.check.spec.goodWindow };
+  it("1-2. Steady Star & Lucky Clover boost RNG luck odds individually and stacked", () => {
+    const oddsFor = (pins: string[]) => {
+      const s = battleState("fountain-frog", { badges: pins, equippedBadges: pins });
+      return attackGradeOdds(world, s, s.battle!, false);
     };
-    const steady = run(["steady-star"]);
-    const clover = run(["lucky-clover"]);
-    const both = run(["steady-star", "lucky-clover"]);
-    expect(steady.great).toBeGreaterThan(baseSpec.greatWindow);
-    expect(steady.good).toBeGreaterThan(baseSpec.goodWindow);
-    expect(clover.great).toBeGreaterThan(baseSpec.greatWindow);
+    const base = oddsFor([]);
+    const steady = oddsFor(["steady-star"]);
+    const clover = oddsFor(["lucky-clover"]);
+    const both = oddsFor(["steady-star", "lucky-clover"]);
+    expect(steady.great).toBeGreaterThan(base.great);
+    expect(steady.miss).toBeLessThan(base.miss);
+    expect(clover.great).toBeGreaterThan(base.great);
     expect(both.great).toBeGreaterThan(steady.great);
   });
 
@@ -637,8 +654,7 @@ describe("E6 all 14 Charm Pins verified individually", () => {
         statuses: undefined,
       },
     };
-    const casting = chooseCommand(sueTurn, "cast");
-    const landed = landCharge(casting, 0);
+    const landed = chooseCommandWithGrade(sueTurn, "cast", "great");
     expect(statusTurns(landed.battle?.statuses, "bubbled")).toBe(2);
   });
 
@@ -664,8 +680,7 @@ describe("E6 all 14 Charm Pins verified individually", () => {
         calm: frog.calmMax - 5,
       },
     });
-    const inCheck = confirmBattle(s);
-    const defended = landBurstGreat(inCheck);
+    const defended = resolveBurstWithGrade(s, frog, "great");
     expect(defended.battle?.phase).toBe("burstResult");
     expect(defended.battle?.lastGrade).toBe("great");
     expect(defended.battle?.calm).toBe(frog.calmMax);
@@ -706,8 +721,8 @@ describe("E6 all 14 Charm Pins verified individually", () => {
         equippedBadges: ["buddy-beat"],
         battlePatch: { actorIndex: maddieIdx, feelings: ["grumpy", "grumpy", "grumpy"] },
       });
-      const rPlain = landRing(chooseCommand(plainMaddie, "play"), 0);
-      const rBeat = landRing(chooseCommand(beatMaddie, "play"), 0);
+      const rPlain = chooseCommandWithGrade(plainMaddie, "play", "great");
+      const rBeat = chooseCommandWithGrade(beatMaddie, "play", "great");
       expect(rBeat.battle!.calm - rPlain.battle!.calm).toBe(6);
       expect(statusTurns(rBeat.battle?.statuses, "giddy")).toBe(2);
 
@@ -717,7 +732,7 @@ describe("E6 all 14 Charm Pins verified individually", () => {
         equippedBadges: ["buddy-beat"],
         battlePatch: { actorIndex: sueIdx },
       });
-      const rSue = landCharge(chooseCommand(beatSue, "cast"), 0);
+      const rSue = chooseCommandWithGrade(beatSue, "cast", "great");
       expect(statusTurns(rSue.battle?.statuses, "bubbled")).toBe(2);
 
       // Jordan Juggle -> Distracted 2 on GREAT.
@@ -726,7 +741,7 @@ describe("E6 all 14 Charm Pins verified individually", () => {
         equippedBadges: ["buddy-beat"],
         battlePatch: { actorIndex: jordanIdx },
       });
-      const rJordan = landChain(chooseCommand(beatJordan, "juggle"), 4);
+      const rJordan = chooseCommandWithGrade(beatJordan, "juggle", "great");
       expect(rJordan.battle?.lastGrade).toBe("great");
       expect(statusTurns(rJordan.battle?.statuses, "distracted")).toBe(2);
     },
@@ -779,38 +794,40 @@ describe("E6 all 14 Charm Pins verified individually", () => {
       badges: ["lullaby-bell"],
       equippedBadges: ["lullaby-bell"],
     });
-    const afterGreat = landRing(chooseCommand(greatBattle, "soothe"), 0);
+    const afterGreat = chooseCommandWithGrade(greatBattle, "soothe", "great");
     expect(afterGreat.battle?.lastGrade).toBe("great");
     expect(statusTurns(afterGreat.battle?.statuses, "sleepy")).toBe(2);
 
     let slept = 0;
     let awake = 0;
-    for (let seed = 1; seed <= 25; seed += 1) {
+    let goodCount = 0;
+    for (let seed = 1; seed <= 400 && goodCount < 25; seed += 1) {
       const goodBattle = battleState("fountain-frog", {
         seed,
         badges: ["lullaby-bell"],
         equippedBadges: ["lullaby-bell"],
       });
-      const inCheck = chooseCommand(goodBattle, "soothe");
-      const ring = inCheck.battle?.check;
-      if (ring?.kind !== "ring") throw new Error("expected ring");
-      const afterGood = landRing(inCheck, ring.spec.greatWindow + 1);
+      const [rolled] = rollAttackGrade(world, goodBattle, goodBattle.battle!, false);
+      if (rolled !== "good") continue;
+      goodCount += 1;
+      const afterGood = chooseCommand(goodBattle, "soothe");
       expect(afterGood.battle?.lastGrade).toBe("good");
       if (hasBattleStatus(afterGood.battle?.statuses, "sleepy")) slept += 1;
       else awake += 1;
     }
+    expect(goodCount).toBe(25);
     expect(slept).toBeGreaterThan(0);
     expect(awake).toBeGreaterThan(0);
   });
 
-  it("13. Encore Ribbon grants +1 bonus sparkle star on 2 GREAT checks in a row", () => {
+  it("13. Encore Ribbon grants +1 bonus sparkle star on 2 GREAT rolls in a row", () => {
     const frog = critterById("fountain-frog");
     const s = battleState("fountain-frog", {
       badges: ["encore-ribbon"],
       equippedBadges: ["encore-ribbon"],
     });
     // 1st GREAT: Fae Soothe -> sparkle 1, greatStreak 1.
-    const afterFirst = landRing(chooseCommand(s, "soothe"), 0);
+    const afterFirst = chooseCommandWithGrade(s, "soothe", "great");
     expect(afterFirst.battle?.sparkle).toBe(1);
     expect(afterFirst.battle?.greatStreak).toBe(1);
     // 2nd GREAT: burst defense -> normal +1 plus Encore +1 = 3, streak resets (omitted).
@@ -818,7 +835,7 @@ describe("E6 all 14 Charm Pins verified individually", () => {
       ...afterFirst,
       battle: { ...afterFirst.battle!, phase: "burst", message: frog.lines.burst, revealed: 999 },
     };
-    const afterSecond = landBurstGreat(confirmBattle(toBurst));
+    const afterSecond = resolveBurstWithGrade(toBurst, frog, "great");
     expect(afterSecond.battle?.lastGrade).toBe("great");
     expect(afterSecond.battle?.sparkle).toBe(3);
     expect(afterSecond.battle?.greatStreak).toBeUndefined();
@@ -828,10 +845,7 @@ describe("E6 all 14 Charm Pins verified individually", () => {
       ...afterFirst,
       battle: { ...afterFirst.battle!, phase: "command", check: null },
     };
-    const checkState = chooseCommand(backToCmd, "soothe");
-    const ring = checkState.battle?.check;
-    if (ring?.kind !== "ring") throw new Error("expected ring");
-    const afterGood = landRing(checkState, ring.spec.greatWindow + 1);
+    const afterGood = chooseCommandWithGrade(backToCmd, "soothe", "good");
     expect(afterGood.battle?.lastGrade).toBe("good");
     expect(afterGood.battle?.greatStreak).toBeUndefined();
   });
@@ -849,11 +863,15 @@ describe("E6 all 14 Charm Pins verified individually", () => {
         battlePatch: { sparkle: world.battle.together.chargeMax },
       });
       const runTogether = (s: State): State => {
-        const started = stepBattle(world, s, { ...blankInput(), cancel: true }, false, "instant");
-        return landChain(started, 3);
+        const seed = findAttackSeed(s, "great");
+        return stepBattle(
+          world, { ...s, rng: seed }, { ...blankInput(), cancel: true }, false, "instant",
+        );
       };
       const rPlain = runTogether(plain);
       const rRibbon = runTogether(ribbon);
+      expect(rPlain.battle?.lastGrade).toBe("great");
+      expect(rRibbon.battle?.lastGrade).toBe("great");
       expect(rRibbon.battle!.calm).toBeGreaterThan(rPlain.battle!.calm);
       expect(statusTurns(rRibbon.battle?.statuses, "giddy")).toBe(2);
 
@@ -863,7 +881,7 @@ describe("E6 all 14 Charm Pins verified individually", () => {
         equippedBadges: ["friendship-ribbon"],
         battlePatch: { feelings: ["grumpy", "zoomy", "curious"] },
       });
-      const afterMatch = landRing(chooseCommand(feelingState, "soothe"), 0);
+      const afterMatch = chooseCommandWithGrade(feelingState, "soothe", "great");
       expect(afterMatch.battle?.answered).toBe(true);
       expect(statusTurns(afterMatch.battle?.statuses, "giddy")).toBe(2);
     },
@@ -938,14 +956,11 @@ describe("E6 Overworld Tool First-Strikes, sound cues, and zero-drift determinis
         s = step(world, s, { ...blankInput(), lasso: true }).state;
         s = confirmBattle(s);
         // Keep soothing until calmed!
-        for (let turn = 0; turn < 12 && s.battle !== null; turn += 1) {
+        for (let turn = 0; turn < 20 && s.battle !== null; turn += 1) {
           if (s.battle.phase === "command") {
             const view = battleView(world, s);
             const activeCmd = view?.commands[0]?.id ?? "soothe";
             s = chooseCommand(s, activeCmd);
-            if (s.battle?.check?.kind === "ring") s = landRing(s, 0);
-            else if (s.battle?.check?.kind === "charge") s = landCharge(s, 0);
-            else if (s.battle?.check?.kind === "chain") s = landChain(s, 3);
           } else {
             s = confirmBattle(s);
           }
@@ -962,7 +977,7 @@ describe("E6 Overworld Tool First-Strikes, sound cues, and zero-drift determinis
     },
   );
 
-  it("keeps zero hash drift on living-npcs.json replay (ceb5bfea)", () => {
+  it("keeps zero hash drift on living-npcs.json replay (5c3c4c3f)", () => {
     const path = "tests/sim/scripts/new-game/living-npcs.json";
     let state = createState(world, fixture("new-game"));
     for (const segment of parseScript(JSON.parse(readFileSync(path, "utf8")), path)) {
@@ -970,6 +985,6 @@ describe("E6 Overworld Tool First-Strikes, sound cues, and zero-drift determinis
         state = step(world, state, segment.frame).state;
       }
     }
-    expect(stableHash(state)).toBe("ceb5bfea");
+    expect(stableHash(state)).toBe("5c3c4c3f");
   });
 });

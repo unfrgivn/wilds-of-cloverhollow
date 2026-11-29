@@ -1,136 +1,113 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
-  bunFindReplayTick, longFlowTimeout, openHarness, playBattleCheck, queueScript, readBattle,
-  recording, renderInfo, resetPaused, step,
+  longFlowTimeout,
+  openHarness,
+  playWithKeys,
+  readBattle,
+  recording,
+  resetPaused,
+  step,
 } from "./helpers";
 
-// Milestone 41: the Zoomie Pup's burst is a catch. The park's recorded pup
-// battle (tools/sim/record-pup.ts) is replayed to the tick its 3-lane catch
-// starts, then played with real arrow keys, or on touch with the arrow stickers.
-const path = "tests/sim/scripts/park/pup-win.json";
-const caught = bunFindReplayTick(path, "park", "catch-all-lanes-check");
+// Meadow Park Zoomie Pup encounter under RNG battles: walk into the pup with real
+// arrow keys, execute commands, and verify burst -> burstResult resolves directly
+// without interactive catch overlays.
+const pupWalkSegments = recording("tests/sim/scripts/park/pup-win.json").slice(0, 9);
+const VALID_GRADES = ["great", "good", "miss"] as const;
 
 test.describe.configure({ timeout: longFlowTimeout });
 
-async function toTheCatch(page: Page): Promise<void> {
-  const upTo: ReturnType<typeof recording> = [];
-  let ticks = 0;
-  for (const segment of recording(path)) {
-    if (ticks >= caught) break;
-    const take = Math.min(segment.ticks, caught - ticks);
-    upTo.push({ frame: segment.frame, ticks: take });
-    ticks += take;
-  }
+async function pressEnter(page: Page): Promise<void> {
+  await page.keyboard.down("Enter");
+  await step(page, 1);
+  await page.keyboard.up("Enter");
+  await step(page, 1);
+}
+
+async function enterParkPupBattle(page: Page): Promise<void> {
   await resetPaused(page, "park");
-  await queueScript(page, upTo);
-  await step(page, caught);
+  await playWithKeys(page, pupWalkSegments, 10, async () => {
+    // Stop advancing once the Zoomie Pup touch circle opens battle.
+  });
   const battle = await readBattle(page);
-  expect(battle?.phase).toBe("check");
-  const check = battle?.check;
-  if (check?.kind !== "catch") throw new Error("no catch");
-  expect(check.tick).toBe(0);
-  // Covers all three lanes (high, middle, low).
-  expect(check.spec.arrivals.length).toBeGreaterThanOrEqual(4);
-  expect(new Set(check.lanes)).toEqual(new Set([0, 1, 2]));
+  expect(battle).not.toBeNull();
+  expect(battle?.critterId).toBe("pup");
+  await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
 }
 
-// The arrow sticker for a lane, or null for the middle (nothing held).
-function reach(lane: number): string | null {
-  return lane === 0 ? ".touch-reach-up" : lane === 2 ? ".touch-reach-down" : null;
-}
-
-async function overlaps(a: Locator, b: Locator): Promise<boolean> {
-  const first = await a.boundingBox();
-  const second = await b.boundingBox();
-  if (first === null || second === null) throw new Error("not on screen");
-  return first.x < second.x + second.width && second.x < first.x + first.width &&
-    first.y < second.y + second.height && second.y < first.y + first.height;
-}
-
-test("real keys: Fae catches every tennis ball on the arrows", { tag: "@smoke" },
+test(
+  "real keys: Meadow Park pup encounter resolves attack and burst via RNG",
+  { tag: "@smoke" },
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await openHarness(page);
-    await toTheCatch(page);
-    const start = await readBattle(page);
-    const check = start?.check;
-    if (start === null || check?.kind !== "catch") throw new Error("no catch");
-    await expect(page.locator(".battle-check-hint"))
-      .toHaveText("Hold up or down to catch each one!");
+    await enterParkPupBattle(page);
 
-    // Three lanes around Fae, high to low, and the catch in front of her,
-    // in the middle until an arrow moves it.
-    const info = (await renderInfo(page)).battle;
-    const layout = info.layout;
-    if (info.check?.kind !== "catch" || layout === null) throw new Error("no catch geometry");
-    const [high, middle, low] = info.check.lanes;
-    expect(high).toBeLessThan(middle);
-    expect(middle).toBeLessThan(low);
-    expect(info.check.catcherX).toBeGreaterThan(layout.fae.x);
-    expect(info.check.catcherX).toBeLessThan(layout.critter.x);
-    expect(info.check.y).toBe(middle);
+    // Advance intro -> command with real Enter presses.
+    for (let count = 0; count < 20; count += 1) {
+      const battle = await readBattle(page);
+      if (battle?.phase === "command" && battle.revealed >= battle.message.length) break;
+      expect(battle?.phase).not.toBe("check");
+      await pressEnter(page);
+    }
+    const atCommand = await readBattle(page);
+    expect(atCommand?.phase).toBe("command");
 
-    // Hold the first toy's lane on a real arrow until the next toy is in the
-    // air, and look.
-    const first = check.lanes[0] ?? 1;
-    const key = first === 0 ? "ArrowUp" : first === 2 ? "ArrowDown" : null;
-    if (key !== null) await page.keyboard.down(key);
-    await step(page, (check.spec.arrivals[0] ?? 0) + 12);
-    if (key !== null) await page.keyboard.up(key);
-    const mid = await readBattle(page);
-    expect(mid?.check?.kind === "catch" ? mid.check.results[0] : null).toBe("hit");
-    await expect(page).toHaveScreenshot("catch-mid.png");
+    // Confirm Soothe -> direct command -> result with check === null and valid lastGrade.
+    await pressEnter(page);
+    const afterAttack = await readBattle(page);
+    expect(afterAttack?.phase).toBe("result");
+    expect(afterAttack?.check).toBeNull();
+    expect(VALID_GRADES).toContain(afterAttack?.lastGrade);
 
-    await playBattleCheck(page);
-    const done = await readBattle(page);
-    expect(done?.phase).toBe("burstResult");
-    expect(done?.lastGrade).toBe("great");
-    expect(done?.energy).toBe(start.energy);
-    await expect(page.locator(".battle-grade")).toHaveText("GREAT!");
-    await step(page, 80);
-    await expect(page.locator(".sticker-text-revealed"))
-      .toHaveText("Boing, boing! Fae catches every single ball!");
-  });
+    // Advance to Zoomie Pup burst -> confirm -> direct burst -> burstResult with check === null.
+    for (let count = 0; count < 20; count += 1) {
+      const battle = await readBattle(page);
+      if (battle?.phase === "burst" && battle.revealed >= battle.message.length) break;
+      expect(battle?.phase).not.toBe("check");
+      await pressEnter(page);
+    }
+    expect((await readBattle(page))?.phase).toBe("burst");
+    await pressEnter(page);
 
-test("touch: the arrow stickers hold the catch high and low", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 874, height: 402 },
-    hasTouch: true });
-  const page = await context.newPage();
-  await page.goto("./?touch=1");
-  await page.waitForFunction(() => Boolean(window.__cloverhollow));
-  // A notched iPhone in landscape (the UI gallery's insets): the arrows stand
-  // past the notch, where the hint must still clear them.
-  await page.evaluate(() => {
-    for (const [side, size] of [["left", 59], ["right", 59], ["bottom", 21]] as const)
-      document.documentElement.style.setProperty(`--safe-${side}`, `${size}px`);
-  });
-  await toTheCatch(page);
-  await expect(page.locator(".touch-reach")).toBeVisible();
-  await expect(page.locator(".touch-stick")).toBeHidden();
-  await expect(page.locator(".touch-confirm")).toBeHidden();
-  await expect(page.locator(".touch-cancel")).toBeHidden();
-  const hint = page.locator(".battle-check-hint");
-  await expect(hint).toBeVisible();
-  for (const arrow of [".touch-reach-up", ".touch-reach-down"]) {
-    expect(await overlaps(hint, page.locator(arrow)), `the hint clears ${arrow}`).toBe(false);
-  }
-  await expect(page).toHaveScreenshot("catch-touch-hint-874.png");
-  const check = (await readBattle(page))?.check;
-  if (check?.kind !== "catch") throw new Error("no catch");
-  // Each toy: hold its lane's sticker (nothing for the middle) as it lands.
-  for (const [index, arrival] of check.spec.arrivals.entries()) {
-    const sticker = reach(check.lanes[index] ?? 1);
-    const pointer = { pointerId: 1, pointerType: "touch", isPrimary: true };
-    if (sticker !== null) await page.locator(sticker).dispatchEvent("pointerdown", pointer);
-    const active = (await readBattle(page))?.check;
-    await step(page, arrival - (active?.tick ?? arrival));
-    if (sticker !== null) await page.locator(sticker).dispatchEvent("pointerup", pointer);
-    if (index === 0) await expect(page).toHaveScreenshot("catch-touch-874.png");
-  }
-  const done = await readBattle(page);
-  expect(done?.lastGrade).toBe("great");
-  // The catch is over: its stickers step aside.
-  await step(page, 1);
-  await expect(page.locator(".touch-reach")).toBeHidden();
-  await context.close();
-});
+    const afterBurst = await readBattle(page);
+    expect(afterBurst?.phase).toBe("burstResult");
+    expect(afterBurst?.check).toBeNull();
+    expect(VALID_GRADES).toContain(afterBurst?.lastGrade);
+    await expect(page.locator(".battle-catch")).toBeHidden();
+    await expect(page.locator(".battle-check-hint")).toBeHidden();
+  },
+);
+
+test(
+  "touch: Meadow Park pup RNG burst shows no interactive catch reach controls",
+  async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 874, height: 402 },
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto("./?touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await enterParkPupBattle(page);
+
+      for (let count = 0; count < 40; count += 1) {
+        const battle = await readBattle(page);
+        expect(battle?.phase).not.toBe("check");
+        expect(battle?.check).toBeNull();
+        if (battle?.phase === "burstResult") break;
+        await pressEnter(page);
+      }
+
+      const afterBurst = await readBattle(page);
+      expect(afterBurst?.phase).toBe("burstResult");
+      expect(afterBurst?.check).toBeNull();
+      expect(VALID_GRADES).toContain(afterBurst?.lastGrade);
+      await expect(page.locator(".touch-reach")).toBeHidden();
+      await expect(page.locator(".battle-check-hint")).toBeHidden();
+    } finally {
+      await context.close();
+    }
+  },
+);

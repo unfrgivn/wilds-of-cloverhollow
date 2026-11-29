@@ -1,4 +1,4 @@
-import type { BattleStatusId, FirstStrikeTool } from "../core";
+import type { BattlePhase, BattleStatusId, FirstStrikeTool, Grade } from "../core";
 
 export type BattlePopupKind =
   | "normal"
@@ -39,6 +39,8 @@ export type BattlePopupSnapshot = {
   bossPhase2?: boolean;
   firstStrike?: FirstStrikeTool | null;
   statusIds?: readonly BattleStatusId[];
+  phase?: BattlePhase;
+  lastGrade?: Grade | null;
 };
 
 const FIRST_STRIKE_POPUPS: Readonly<Record<FirstStrikeTool, BattlePopupSpec>> = {
@@ -83,6 +85,22 @@ export function classifyBattlePopup(
       popups.push({ kind: "big", text: `+${deltaCalm} ★`, side: "critter" });
     } else {
       popups.push({ kind: "normal", text: `+${deltaCalm}`, side: "critter" });
+    }
+  }
+
+  if (prev.phase !== "result" && next.phase === "result") {
+    if (next.lastGrade === "great" && deltaCalm > 0) {
+      popups.push({ kind: "big", text: "GREAT! ★", side: "critter" });
+    } else if (next.lastGrade === "miss") {
+      popups.push({ kind: "normal", text: "MISS!", side: "critter" });
+    }
+  }
+
+  if (prev.phase !== "burstResult" && next.phase === "burstResult") {
+    if (next.lastGrade === "great") {
+      popups.push({ kind: "assist", text: "DODGED! ★", side: "fae" });
+    } else if (next.lastGrade === "miss") {
+      popups.push({ kind: "pop", text: "BIG HIT!", side: "fae" });
     }
   }
 

@@ -2,7 +2,6 @@ import type {
   ActionFrame,
   Battle,
   BattleView,
-  CheckSpec,
   CheckState,
   Critter,
   FeelingId,
@@ -19,14 +18,11 @@ import {
   syncBattleTarget,
   updateTargetFoe,
 } from "./battle-formations";
-import {
-  activeBlessingEffects,
-  applyBlessingCheckSpec,
-  applyCalmSparkleBonus,
-} from "./blessings";
-import { checkHint, createCheck } from "./checks";
+import { rollAttackGrade } from "./battle-rng";
+import { activeBlessingEffects, applyCalmSparkleBonus } from "./blessings";
+import { checkHint } from "./checks";
 import { popWindUpBubbles } from "./combos";
-import { applyEncoreCheckSpec, encoreFeelingBonus } from "./encore";
+import { encoreFeelingBonus } from "./encore";
 import { answers, bubbleAnswered } from "./feelings";
 import { statsForCommand } from "./levels";
 import { battleParty } from "./party";
@@ -48,12 +44,7 @@ import {
   battleMemberVitals,
   resolveBattlePartyVitals,
 } from "./battle-vitals";
-import {
-  DISTRACTED_WINDOW_BONUS,
-  applyBattleStatus,
-  hasBattleStatus,
-  widenCheckSpec,
-} from "./statuses";
+import { applyBattleStatus, hasBattleStatus } from "./statuses";
 import { battleRosterIds } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
 import { battleWeatherResonance } from "./weather-effects";
@@ -98,18 +89,6 @@ function moveOnSkill(battle: Battle, text: string, phase: Battle["phase"]): Batt
   return { ...skillBattleMessage(battle, text, phase), check: null, lastGrade: null };
 }
 
-function startSkillCheck(battle: Battle, spec: CheckSpec): Battle {
-  return {
-    ...battle,
-    phase: "check",
-    check: createCheck(spec, "critter", false, []),
-    phaseTicks: 0,
-    lastGrade: null,
-    message: "",
-    revealed: 0,
-  };
-}
-
 function answerSkillFeeling(
   world: World,
   battle: Battle,
@@ -127,26 +106,6 @@ function answerSkillFeeling(
     ? going
     : { ...going, popped: going.popped.map((popped, index) => popped || index === pop) };
   return { answered, windUp, feelingId };
-}
-
-function widenSkillCheck(
-  world: World,
-  state: State,
-  battle: Battle,
-  baseSpec: CheckSpec,
-  gentleTiming: boolean,
-): CheckSpec {
-  const encoreSpec = applyEncoreCheckSpec(baseSpec, battle.encore?.modifiers ?? [], gentleTiming);
-  const blessed = applyBlessingCheckSpec(encoreSpec, activeBlessingEffects(world, state));
-  const mods = badgeModifiers(world, state);
-  const distracted = hasBattleStatus(battle.statuses, "distracted")
-    ? DISTRACTED_WINDOW_BONUS
-    : 0;
-  const greatBonus = mods.greatWindowBonus + distracted;
-  const goodBonus = mods.goodWindowBonus + distracted;
-  return greatBonus > 0 || goodBonus > 0
-    ? widenCheckSpec(blessed, greatBonus, goodBonus)
-    : blessed;
 }
 
 function resolveSkillEncoreSparkle(
@@ -408,6 +367,7 @@ export function stepSkillMenu(
   input: ActionFrame,
   confirm: boolean,
   gentleTiming: boolean,
+  weatherMode: CozyWeatherMode = "clear",
 ): State {
   const items = skillTrayItems(world, state, next, critter);
   const currentSelected = Math.max(0, Math.min(items.length - 1, next.skillSelected ?? 0));
@@ -442,14 +402,24 @@ export function stepSkillMenu(
   if (skill.role === "support") {
     return applySupportSkill(world, state, spent.state, spent.battle, critter, skill, nextRest);
   }
-  const spec = widenSkillCheck(world, state, spent.battle, skill.check, gentleTiming);
-  return {
-    ...spent.state,
-    battle: startSkillCheck(
-      { ...spent.battle, command: skill.id, answered: false, rest: nextRest },
-      spec,
-    ),
+  const preparedBattle: Battle = {
+    ...spent.battle,
+    command: skill.id,
+    answered: false,
+    rest: nextRest,
   };
+  const [grade, rolled] = rollAttackGrade(world, spent.state, preparedBattle, gentleTiming);
+  return resolveSkillCheck(
+    world,
+    state,
+    rolled,
+    preparedBattle,
+    { ...preparedBattle, check: null },
+    critter,
+    skill,
+    grade,
+    weatherMode,
+  );
 }
 
 export function resolveSkillCheck(

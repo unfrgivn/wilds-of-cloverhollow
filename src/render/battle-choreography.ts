@@ -1,6 +1,10 @@
 import { isDualComboCommand, type Battle, type BattleView } from "../core";
 import { composePose, idleBreathing, NEUTRAL_POSE, type MotionPose } from "./motion";
 import {
+  applyCommandStepForward, applyCritterBurstLunge, applyFaeBurstReaction,
+  applyLassoThrowChoreography, battleStageMood, puffLevel,
+} from "./battle-choreography-actors";
+import {
   applyInteractiveCheckChoreography,
   applyPartySkillChoreography,
 } from "./battle-check-choreography";
@@ -9,11 +13,15 @@ import {
   applyDualComboTheater, applyRecoverTheater, applySnackTheater,
   applySoothedAndReward, applyTalkTheater, applyTogetherActive, applyTogetherReady,
   applyWindUpAndFizzle, clamp01, classifySnackTheater, emitAmbushVfx, emitBattleMissVfx,
-  emitBattleStatusVfx, emitFirstStrikeVfx, emitRainbowLassoVfx, emitSoothedConfettiVfx,
-  isDualComboActive, isLassoActionActive, isRecoverTheater, isTalkTheater, LASSO_ARC_DURATION,
+  emitBattleStatusVfx, emitFirstStrikeVfx, emitSoothedConfettiVfx,
+  isDualComboActive, isRecoverTheater, isTalkTheater,
   radialBurst, type BattleStageMood, type BattleVfxParticle,
 } from "./battle-vfx";
 
+export {
+  applyCommandStepForward, applyCritterBurstLunge, applyFaeBurstReaction,
+  applyLassoThrowChoreography, battleStageMood, puffLevel,
+} from "./battle-choreography-actors";
 export {
   AMBUSH_VFX_TINTS, applyDualComboTheater, classifySnackTheater, DUAL_COMBO_PALETTES,
   ECHO_CHIME_COLORS, echoNoteColor, emitAmbushVfx, emitBattleMissVfx, emitBattleStatusVfx,
@@ -44,39 +52,6 @@ export type BattleChoreography = {
   stageMood: BattleStageMood;
   vfx: BattleVfxParticle[];
 };
-
-function actorForCommand(
-  partyIds: readonly string[],
-  partyCommands: Readonly<Record<string, string | null>>,
-  commandId: string | null,
-): string | null {
-  if (commandId === null) return null;
-  for (const id of partyIds) {
-    if (partyCommands[id] === commandId) return id;
-  }
-  return null;
-}
-
-function puffLevel(battle: Battle, view: BattleView | null): number {
-  if (view !== null) return view.puff;
-  if (battle.windUp === null) return 0;
-  return Math.max(1, battle.windUp.feelings.length - battle.windUp.left + 1);
-}
-
-export function battleStageMood(battle: Battle, view: BattleView | null): BattleStageMood {
-  if (battle.phase === "rest") return "rest";
-  if (battle.phase === "soothed" || battle.phase === "reward") return "soothed";
-  if (
-    (battle.command === "together" || battle.command === "combo:cloverhollow-harmony") &&
-    (battle.phase === "check" || (battle.phase === "result" && battle.lastGrade !== null))
-  ) {
-    return "together-active";
-  }
-  if (isDualComboActive(battle)) return "together-ready";
-  if (view?.sparkle?.ready === true) return "together-ready";
-  if (puffLevel(battle, view) >= 2) return "windup";
-  return "calm-normal";
-}
 
 export function computeBattleChoreography(
   battle: Battle,
@@ -138,69 +113,12 @@ export function computeBattleChoreography(
   };
 
   // 1. Command menu: active actor steps eagerly forward toward the critter.
-  if (battle.phase === "command") {
-    const activeId = view?.activeActor?.id ?? null;
-    if (activeId === "fae") {
-      fae = composePose(fae, { offsetX: 16, offsetY: 0, scaleX: 1, scaleY: 1.02, rotation: 0 });
-    } else if (activeId !== null) {
-      applyParty(activeId, { offsetX: 16, offsetY: 0, scaleX: 1, scaleY: 1.02, rotation: 0 });
-    } else {
-      const selectedId = view?.commands[battle.selected]?.id ?? null;
-      if (selectedId === "soothe" || selectedId === "snack" || selectedId === "talk" ||
-          selectedId === "recover") {
-        fae = composePose(fae, { offsetX: 16, offsetY: 0, scaleX: 1, scaleY: 1.02, rotation: 0 });
-      } else if (selectedId !== null && selectedId !== "run") {
-        const actor = actorForCommand(partyIds, partyCommands, selectedId);
-        applyParty(actor, { offsetX: 16, offsetY: 0, scaleX: 1, scaleY: 1.02, rotation: 0 });
-      }
-    }
-  }
+  fae = applyCommandStepForward(battle, view, partyIds, partyCommands, fae, applyParty);
 
   // 1b. Rainbow Lasso throw choreography: forward lean + pastel rainbow arc & loop.
-  if (isLassoActionActive(battle)) {
-    const p = battle.phaseTicks;
-    const throwCurve =
-      p <= 10
-        ? Math.sin(((p + 1) / 11) * Math.PI * 0.5)
-        : 0.5 * (1 + Math.cos(((p - 10) / (LASSO_ARC_DURATION - 10)) * Math.PI));
-    const stretch = Math.sin(clamp01(p / 16) * Math.PI);
-    fae = composePose(
-      fae,
-      reducedMotion
-        ? { offsetX: 8 * throwCurve, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0 }
-        : {
-            offsetX: 18 * throwCurve,
-            offsetY: -7 * stretch,
-            scaleX: 1 + 0.05 * stretch,
-            scaleY: 1 - 0.04 * stretch,
-            rotation: 0.08 * throwCurve,
-          },
-    );
-    if (p >= 7) {
-      const catchU = clamp01((p - 7) / 22);
-      const hopEnv = Math.sin(catchU * Math.PI);
-      const wiggle = Math.sin((p - 7) * 0.9) * hopEnv;
-      critter = composePose(
-        critter,
-        reducedMotion
-          ? {
-              offsetX: 0,
-              offsetY: 0,
-              scaleX: 1 + 0.02 * hopEnv,
-              scaleY: 1 - 0.02 * hopEnv,
-              rotation: 0,
-            }
-          : {
-              offsetX: wiggle * 4,
-              offsetY: -10 * Math.abs(Math.sin(catchU * Math.PI * 1.5)) * hopEnv,
-              scaleX: 1 - 0.05 * hopEnv,
-              scaleY: 1 + 0.06 * hopEnv,
-              rotation: wiggle * 0.09,
-            },
-      );
-    }
-    emitRainbowLassoVfx(vfx, battle, reducedMotion);
-  }
+  const lassoed = applyLassoThrowChoreography(battle, reducedMotion, fae, critter, vfx);
+  fae = lassoed.fae;
+  critter = lassoed.critter;
 
   // 2–5. Soothe, Maddie Play, Sue Cast, Jordan Juggle, and learned skill choreography.
   fae = applyPartySkillChoreography({
@@ -232,39 +150,7 @@ export function computeBattleChoreography(
   critter = checked.critter;
 
   // 9. Critter burst anticipation crouch -> snappy forward lunge.
-  if (battle.phase === "burst") {
-    if (battle.phaseTicks < 10) {
-      const u = Math.sin((battle.phaseTicks / 10) * Math.PI * 0.5);
-      critter = composePose(critter, {
-        offsetX: 12 * u,
-        offsetY: 0,
-        scaleX: 1 + 0.07 * u,
-        scaleY: 1 - 0.07 * u,
-        rotation: 0,
-      });
-    } else {
-      const u = clamp01((battle.phaseTicks - 10) / 8);
-      critter = composePose(critter, {
-        offsetX: -20 * u,
-        offsetY: 0,
-        scaleX: 1 - 0.05 * u,
-        scaleY: 1 + 0.05 * u,
-        rotation: 0,
-      });
-    }
-  } else if (
-    battle.phase === "check" &&
-    battle.check?.side === "fae" &&
-    battle.check.kind !== "peekaboo"
-  ) {
-    critter = composePose(critter, {
-      offsetX: -20,
-      offsetY: 0,
-      scaleX: 0.95,
-      scaleY: 1.05,
-      rotation: 0,
-    });
-  }
+  critter = applyCritterBurstLunge(battle, critter);
 
   // 10. Critter result reaction, 3-tick impact hit-stop, & rainbow bursts
   // (skipped for Recover and support spells so stale grades never shake/recoil the critter).
@@ -378,37 +264,10 @@ export function computeBattleChoreography(
   }
 
   // 11. Fae burstResult reaction + subtle stage shake on spent energy.
-  if (battle.phase === "burstResult") {
-    if (battle.lastGrade !== "great") {
-      const decay = Math.max(0, 1 - battle.phaseTicks / 20);
-      fae = composePose(fae, {
-        offsetX: -14 * decay,
-        offsetY: 0,
-        scaleX: 1 + 0.03 * decay,
-        scaleY: 1 - 0.03 * decay,
-        rotation: reducedMotion ? 0 : Math.sin(battle.phaseTicks * 0.75) * 0.09 * decay,
-      });
-      tintFlash = Math.max(0, 1 - battle.phaseTicks / 12) * 0.65;
-      if (!reducedMotion && battle.phaseTicks < 14) {
-        const amp = (1 - battle.phaseTicks / 14) * 3;
-        stageShake = {
-          x: Math.sin(battle.phaseTicks * 2.1) * amp,
-          y: Math.cos(battle.phaseTicks * 2.7) * amp * 0.65,
-        };
-      }
-    } else {
-      const u = clamp01(battle.phaseTicks / 16);
-      const arc = Math.sin(u * Math.PI);
-      fae = composePose(fae, {
-        offsetX: 0,
-        offsetY: -6 * arc,
-        scaleX: 1 - 0.03 * arc,
-        scaleY: 1 + 0.04 * arc,
-        rotation: 0,
-      });
-      radialBurst(vfx, "fae", battle.phaseTicks, 0, 4, 48, 22);
-    }
-  }
+  const burst = applyFaeBurstReaction(battle, reducedMotion, fae, stageShake, vfx);
+  fae = burst.fae;
+  tintFlash = burst.tintFlash;
+  stageShake = burst.stageShake;
 
   // 12. Wind-up micro-tremble + rising fizz bubbles; fizzle wide squash-deflate + puffs.
   critter = applyWindUpAndFizzle(

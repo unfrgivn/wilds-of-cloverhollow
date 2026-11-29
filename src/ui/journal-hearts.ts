@@ -203,7 +203,7 @@ export function createJournalHeartsAlbum(options?: {
     const active = document.activeElement;
     if ((key === "Enter" || key === " ") && active === closeBtn) { stop(); close(); return true; }
     if (spotlightId !== null) {
-      if (isDismiss) { stop(); closeSpotlight(); return true; }
+      if (isDismiss || (key === "Backspace" && noMod)) { stop(); closeSpotlight(); return true; }
       if ((key === "Enter" || key === " ") && active instanceof HTMLButtonElement &&
         spotSlot.contains(active)) { stop(); active.click(); return true; }
       const stepD = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : bDelta;

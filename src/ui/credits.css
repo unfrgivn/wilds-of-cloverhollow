@@ -92,6 +92,21 @@
   border-radius: 10px;
   background: #f4ebd4;
 }
+.credits-postcard-frame[data-frame="meadow"] {
+  border-color: #557a49;
+  background: #d7eed2;
+  box-shadow: 0 0 0 2px #557a4933;
+}
+.credits-postcard-frame[data-frame="starlight"] {
+  border-color: #f5cb5c;
+  background: #2c2748;
+  box-shadow: 0 0 10px #f5cb5c44;
+}
+.credits-postcard-frame[data-frame="seaside"] {
+  border-color: #3d8499;
+  background: #d8f0f6;
+  box-shadow: 0 0 0 2px #3d849933;
+}
 .credits-postcard-img {
   display: block;
   width: 100%;

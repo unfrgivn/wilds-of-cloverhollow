@@ -36,6 +36,19 @@
   outline: none;
 }
 
+.battle-defeat-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.battle-defeat-header .battle-defeat-portrait {
+  flex: 0 0 auto;
+  box-shadow: 0 3px 12px #05040a99;
+}
+
 .battle-defeat-message {
   margin: 0;
   color: #fff8e8;
@@ -122,6 +135,13 @@
   color: #362313;
   font-size: 12.5px;
   font-weight: 700;
+}
+
+@media (max-height: 500px) {
+  .battle-defeat-header .battle-defeat-portrait {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 @media (max-height: 460px) {

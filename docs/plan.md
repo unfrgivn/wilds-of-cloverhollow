@@ -14627,5 +14627,13 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Wayfinder/Story-Hint e2e, and 99/99 Chromium `ui-gallery`
   tests.
 
+## Milestone 399: 100% Universal Journal Overlay OS/Browser Chord Passthrough (`journal-field-note.ts` & `journal-nav.ts`) + Final 4 Tiny Trims (`main.ts`, `battle-formations-data.ts`, `title-flow.ts`, `scores-expansion.ts`) Enforcing a 100% Global `<= 460`-Line `src/` Architecture Gate (Track E19DG) **Status:** ✅ Completed (2026-11-29)
+- **100% Universal Journal Overlay & Spread OS/Browser Chord Passthrough (`src/ui/journal-field-note.ts` `< 450` lines, `src/ui/journal-nav.ts` `<= 460` lines):**
+  - Guards the top of `handleKeydown` in `src/ui/journal-field-note.ts` (`if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;`) and guards `src/ui/journal-nav.ts` (`if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return;`) right before `host.handleOverlayKeydown(event)` so OS/browser chords (`Ctrl+PageUp`/`PageDown`, `Cmd+ArrowLeft`/`ArrowRight`, `Ctrl+ArrowDown`, `Cmd+R`/`T`/`W`/`C`) pass cleanly through without calling `preventDefault()` across all 14 Journal child modals (including Bestiary), Field Treasures Hub, Field Note inspection, and Journal spreads while `Escape` and all unmodified navigation/scroll/dismiss keys continue working cleanly.
+- **Final 4 Tiny Trims Enforcing a Permanent 100% Global `<= 460`-Line `src/` Architecture Gate:**
+  - Trims `src/main.ts` (`466 -> 456 <= 458`), `src/core/battle-formations-data.ts` (`466 -> 456 <= 458`, 100% pure, zero formation/balance/hash changes), `src/shell/title-flow.ts` (`464 -> 457 <= 458`, zero behavioral changes), and `src/platform/scores-expansion.ts` (`463 -> 457 <= 458`, zero note/rhythm/BPM/voice changes) so EVERY SINGLE non-`types.ts` `.ts` module across ALL of `src/` (including `src/main.ts`) is strictly `<= 460` lines (global max `459` lines).
+- Evidence: `tests/unit/milestone-399.test.ts` and `tests/e2e/milestone-399.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-399`, `398`, `397`, `396`, `394`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `68` CSS files guarded), and Chromium & WebKit e2e (`milestone-399`, `398`, `383`, `362`, `379`).
+
 
 

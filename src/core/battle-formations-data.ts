@@ -33,14 +33,10 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
     },
   },
   { id: "pass-pair", area: "pass", title: "Snowdrift Duo", critterIds: ["penguin", "hamster"] },
-  {
-    id: "cavern-pair", area: "cavern", title: "Crystal Echo Duo",
-    critterIds: ["bat", "crystal-mole"],
-  },
-  {
-    id: "bay-trio", area: "bay", title: "Bubblegum Beach Jam",
-    critterIds: ["pup", "crab", "bluebird"],
-  },
+  { id: "cavern-pair", area: "cavern", title: "Crystal Echo Duo",
+    critterIds: ["bat", "crystal-mole"] },
+  { id: "bay-trio", area: "bay", title: "Bubblegum Beach Jam",
+    critterIds: ["pup", "crab", "bluebird"] },
   {
     id: "woods-trio",
     area: "woods",
@@ -53,10 +49,8 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
       kind: "which-one", showTicks: 26, shuffles: 5, swapTicks: 17, pickTicks: 110,
     },
   },
-  {
-    id: "pass-trio", area: "pass", title: "Pinecone Avalanche Trio",
-    critterIds: ["penguin", "hamster", "bluebird"],
-  },
+  { id: "pass-trio", area: "pass", title: "Pinecone Avalanche Trio",
+    critterIds: ["penguin", "hamster", "bluebird"] },
   {
     id: "arcade-encore",
     area: "arcade",
@@ -66,15 +60,11 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
     bigSignatureBurst: { kind: "whack", pops: 6, stayTicks: 24, gapTicks: 7 },
   },
   { id: "park-pair", area: "park", title: "Meadow Bounce Duo", critterIds: ["pup", "lamb"] },
-  {
-    id: "park-trio", area: "park", title: "Meadow Pond Jamboree",
-    critterIds: ["pup", "lamb", "fountain-frog"],
-  },
+  { id: "park-trio", area: "park", title: "Meadow Pond Jamboree",
+    critterIds: ["pup", "lamb", "fountain-frog"] },
   { id: "hills-pair", area: "hills", title: "Clover Hills Duo", critterIds: ["lamb", "hedgehog"] },
-  {
-    id: "hills-trio", area: "hills", title: "Starlight Hills Trio",
-    critterIds: ["lamb", "hedgehog", "moon-owl"],
-  },
+  { id: "hills-trio", area: "hills", title: "Starlight Hills Trio",
+    critterIds: ["lamb", "hedgehog", "moon-owl"] },
   {
     id: "field-pair", area: "field", title: "Recess Rally Duo",
     critterIds: ["gym-pup", "oak-squirrel"],

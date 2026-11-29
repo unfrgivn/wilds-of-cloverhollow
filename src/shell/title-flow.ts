@@ -136,27 +136,20 @@ export function titleInputFromFrames(frame: ActionFrame, previous: ActionFrame):
 }
 
 export type TitleSlotControllerDeps = {
-  world: World;
-  uiRoot: HTMLElement;
+  world: World; uiRoot: HTMLElement;
   title: ReturnType<typeof createTitleScreen>;
   slotManager: SaveSlotManager;
   initialMode: TitleMode | null;
-  getState: () => State;
-  createFreshState: () => State;
-  applyState: (next: State) => void;
-  onStartNewGame: (clearActiveSlot?: boolean) => void;
-  onPlaySlot: (loaded: State) => void;
+  getState: () => State; createFreshState: () => State; applyState: (next: State) => void;
+  onStartNewGame: (clearActiveSlot?: boolean) => void; onPlaySlot: (loaded: State) => void;
   onPreviewAreaChanged: () => void;
   minigameRecords: () => MinigameRecords;
   speakerPortrait: (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
   warmPortraits: () => void;
-  isQaOpen: () => boolean;
-  isQaRestricted: () => boolean;
-  playEffect: (effect: CompanionAudioEffect) => void;
-  lightHaptic: () => void;
-  clearKeyboardTaps: () => void;
+  isQaOpen: () => boolean; isQaRestricted: () => boolean;
+  playEffect: (effect: CompanionAudioEffect) => void; lightHaptic: () => void;
+  clearKeyboardTaps: () => void; invalidate: () => void;
   swallow: (button: "confirm" | "cancel" | "menu") => void;
-  invalidate: () => void;
 };
 
 export type TitleSlotController = {

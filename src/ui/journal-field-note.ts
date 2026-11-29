@@ -422,6 +422,7 @@ export function createJournalFieldOverlays(options?: {
     closeGems: () => gemsLedger.close(), closeRibbons: () => ribbonsShowcase.close(),
     closePins: () => badgesShowcase.close(), isPinsOpen: () => badgesShowcase.isOpen(),
     handleKeydown: (event) => {
+      if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
       if (childModals.some((modal) => modal.handleKeydown(event))) return true;
       if (treasures.handleKeydown(event)) return true;
       if (inspectedItem === null) return false;

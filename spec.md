@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 381 + Phase D Complete: Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan) & Pure Credits Stamp Key Helper, Gamepad Photo Corner Stamps & Album/Credits Stamp Cycling + motion-npc <=475-Line Render Gate, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 382 + Phase D Complete: Ending Credits Gamepad D-Pad Left/Right Corner Stamp Cycling, Postcard Scrapbook Lightbox Home/End Jump & encore-shrine-detail/workbench-garden <=480-Line UI Gate, Living-World Weather-Reactive Companion Sky Play (Maddie/Sue/Jordan), Gamepad Photo Corner Stamps & Album/Credits Stamp Cycling + motion-npc <=475-Line Render Gate, Universal Journal Backspace & OS-Modifier Safety, Photo Mode Postcard Corner Stamps, WCAG AAA Forced-Colors Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -497,6 +497,18 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`< 230` lines, routed automatically into `render-engine`, re-exported reference-identically
   from `src/render/motion.ts` `484 -> < 275` lines) enforcing a permanent `<= 475`-line
   `src/render/` architecture gate across every renderer module,
+  and Milestone 382 / Track E19CW extending Steam Deck / Gamepad `D-Pad Left`/`Right` Postcard
+  Corner Stamp cycling (`stepPostcardStamp(±1)` in `src/shell/input-gamepad.ts` `< 190` lines)
+  to Ending Credits with live `.credits-frame-live` `subscribePostcardStamp` announcements in
+  `src/ui/credits.ts` (`< 330` lines, zero double announcements on keyboard `T`/`Shift+T`, while
+  `LB`/`RB` retains stationery frame cycling and `D-Pad Up`/`Down` scrolls the cast roll),
+  adding Postcard Scrapbook Album Lightbox unmodified `Home`/`End` first/last postcard jumps in
+  `src/ui/journal-postcards.ts` (`< 345` lines, preserving action-bar focus parity), and
+  extracting zero-cycle `src/ui/encore-shrine-detail.ts` (`< 160` lines, re-exported
+  reference-identically `===` from `src/ui/encore-shrine.ts` `482 -> < 350` lines) and zero-cycle
+  `src/ui/workbench-garden.ts` (`< 180` lines, re-exported reference-identically `===` from
+  `src/ui/workbench-panels.ts` `479 -> < 330` lines, both routed cleanly into `ui-overlays`)
+  enforcing a permanent `<= 480`-line `src/ui/` architecture gate across every UI module,
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,

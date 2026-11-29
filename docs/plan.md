@@ -14277,5 +14277,18 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 22/22 Chromium & WebKit
   Credits/Sky-Play e2e, and 104/104 Chromium `plaza`/`park`/`ui-gallery` tests.
 
+## Milestone 382: Ending Credits Steam Deck / Gamepad `D-Pad Left`/`Right` Corner Stamp Cycling, Postcard Scrapbook Lightbox `Home`/`End` First/Last Jump, & Zero-Cycle `src/ui/encore-shrine-detail.ts` + `src/ui/workbench-garden.ts` Splits Enforcing a `<= 480`-Line `src/ui/` Gate (Track E19CW) **Status:** ✅ Completed (2026-11-29)
+- **Ending Credits Gamepad `D-Pad Left`/`Right` Corner Stamp Cycling (`src/shell/input-gamepad.ts` `< 190` lines, `src/ui/credits.ts` `< 330` lines):**
+  - Maps Gamepad `D-Pad Left` (`-1`) / `D-Pad Right` (`+1`) while `finale === "credits"` to call `stepPostcardStamp(±1)` with tap clearing, choice-move foley, and invalidation while retaining `LB`/`RB` stationery frame cycling and `D-Pad Up`/`Down` cast-roll scrolling.
+  - Subscribes to `subscribePostcardStamp` in `src/ui/credits.ts` so `.credits-frame-live` announces `"Postcard stamp: <Label>"` whenever the active corner stamp changes while Ending Credits is visible, without double-announcing on keyboard `T`/`Shift+T`.
+- **Postcard Scrapbook Album Lightbox `Home`/`End` First/Last Postcard Jump (`src/ui/journal-postcards.ts` `< 345` lines):**
+  - Unmodified `Home` and `End` in Lightbox mode jump directly to the first (`entries[0]`) and last (`entries[entries.length - 1]`) saved postcards when `entries.length > 1` (triggering `options?.onStep?.()` only when switching postcards), while preserving action-bar focus parity.
+- **Zero-Cycle `src/ui/encore-shrine-detail.ts` & `src/ui/workbench-garden.ts` Splits Enforcing a Permanent `<= 480`-Line `src/ui/` Gate:**
+  - Extracts cohesive Dream Memory Shrine spotlight, shelf pip, boss card shell, modifier pill, render key, and launch summary builders into zero-cycle `src/ui/encore-shrine-detail.ts` (`< 160` lines, routed into `ui-overlays`, re-exported reference-identically `===` from `src/ui/encore-shrine.ts` `482 -> < 350` lines).
+  - Extracts Magical Garden panel renderer, planter bed cards, dew-drop icon, atlas cropping, and shared workbench DOM helpers into zero-cycle `src/ui/workbench-garden.ts` (`< 180` lines, routed into `ui-overlays`, re-exported reference-identically `===` from `src/ui/workbench-panels.ts` `479 -> < 330` lines).
+  - Enforces a permanent `<= 480`-line architecture gate across 100% of `src/ui/*.ts` with zero `src/core` edits, zero save-version bumps, zero replay hash shifts, and zero resting visual diffs.
+- Evidence: `tests/unit/milestone-382.test.ts` and `tests/e2e/milestone-382.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-382`, `381`, `380`, `379`, `377`, `363`, `358`, `356`, `351`, `341`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-overlays` `< 300 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `63` CSS files guarded), and Chromium & WebKit e2e (`milestone-382`, `381`, `380`, `378`, `358`, `356`, `351`, `284`, `238`).
+
 
 

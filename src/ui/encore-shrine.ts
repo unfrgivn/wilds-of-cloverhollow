@@ -1,25 +1,32 @@
 import "./encore-shrine.css";
-import { applyAtlasCrop, type AtlasImage } from "./atlas";
+import type { AtlasImage } from "./atlas";
 import { element, setAttribute, setText } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import {
-  computeEncoreCoins, ENCORE_MODIFIER_IDS,
+  ENCORE_MODIFIER_IDS,
   type EncoreBossView, type EncoreModifierId, type EncoreShrineView,
 } from "../core";
 import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
-import {
-  createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
-} from "./portrait-medallion";
+import { preloadPortraitMedallions } from "./portrait-medallion";
 import { modalDigitIndex } from "./journal-nav";
+import { createEncoreOddsStrip, type EncoreRematchOddsSummary } from "./encore-shrine-odds";
 import {
-  createEncoreOddsStrip, WON_CORNER_STAR_MARKUP, type EncoreRematchOddsSummary,
-} from "./encore-shrine-odds";
+  buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPill,
+  createEncoreSpotlightPanel, renderEncoreShelfPips, syncEncoreLaunchSummary,
+  type EncoreDetailIcons, type EncoreSpotlightPanel, type EncoreStickerArt,
+} from "./encore-shrine-detail";
 import {
   bossCrestSvg, encoreFooterHint, makeEncoreSvg, makeTrophyImg,
   MODIFIER_SHORT_NAMES, mountEncoreShrineSession, starSvg, type EncoreShrineSession,
 } from "./encore-shrine-session";
 
-export { encoreFooterHint, mountEncoreShrineSession, type EncoreShrineSession };
+export {
+  buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPill,
+  createEncoreSpotlightPanel, encoreFooterHint, mountEncoreShrineSession,
+  renderEncoreShelfPips, syncEncoreLaunchSummary,
+  type EncoreDetailIcons, type EncoreShrineSession, type EncoreSpotlightPanel,
+  type EncoreStickerArt,
+};
 
 export type EncoreShrineRenderParams = {
   view: EncoreShrineView;
@@ -49,28 +56,19 @@ export function encoreBossJumpIndex(
   return null;
 }
 
-export type EncoreBattleBannerView = {
-  visible: boolean;
-  modifiers: readonly EncoreModifierId[];
-};
+export type EncoreBattleBannerView = { visible: boolean; modifiers: readonly EncoreModifierId[] };
 
 export type EncoreShrineOverlay = {
-  root: HTMLDivElement;
-  battleBanner: HTMLDivElement;
-  isOpen: () => boolean;
+  root: HTMLDivElement; battleBanner: HTMLDivElement; isOpen: () => boolean;
   open: (params: EncoreShrineRenderParams) => void;
   sync: (params: EncoreShrineRenderParams) => void;
-  close: () => void;
-  renderBattleBanner: (banner: EncoreBattleBannerView) => void;
-  selectedBossId: () => string;
-  selectedModifiers: () => EncoreModifierId[];
+  close: () => void; renderBattleBanner: (banner: EncoreBattleBannerView) => void;
+  selectedBossId: () => string; selectedModifiers: () => EncoreModifierId[];
   stepNav: (dx: number, dy: number) => void;
   toggleModifier: (id: EncoreModifierId) => void;
-  cycleModifier: (delta: -1 | 1) => void;
-  activateLaunch: () => void;
+  cycleModifier: (delta: -1 | 1) => void; activateLaunch: () => void;
   onLaunch: (handler: (bossId: string, modifiers: EncoreModifierId[]) => void) => void;
-  onClose: (handler: () => void) => void;
-  onSelect: (handler: () => void) => void;
+  onClose: (handler: () => void) => void; onSelect: (handler: () => void) => void;
   onToggle: (handler: (active: boolean) => void) => void;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
@@ -81,16 +79,13 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   root.hidden = true;
 
   const card = element("section", "encore-card", root);
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-modal", "true");
-  card.setAttribute("aria-label", "Dream Memory Shrine");
-  card.tabIndex = -1;
+  card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
+  card.setAttribute("aria-label", "Dream Memory Shrine"); card.tabIndex = -1;
 
   const head = element("header", "encore-head", card);
   const titleWrap = element("div", "encore-title-wrap", head);
   titleWrap.append(makeTrophyImg("encore-trophy-icon"));
-  const title = element("h2", "encore-title", titleWrap);
-  title.textContent = "DREAM MEMORY SHRINE";
+  element("h2", "encore-title", titleWrap).textContent = "DREAM MEMORY SHRINE";
   const stats = element("div", "encore-stats", titleWrap);
   const trophyPill = element("span", "encore-stat-pill", stats);
   trophyPill.setAttribute("data-encore-trophies", "0");
@@ -98,8 +93,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   starsPill.setAttribute("data-encore-stars", "0");
 
   const closeBtn = element("button", "encore-close", head);
-  closeBtn.type = "button";
-  closeBtn.textContent = "×";
+  closeBtn.type = "button"; closeBtn.textContent = "×";
   closeBtn.setAttribute("aria-label", "Close Dream Memory Shrine");
 
   const body = element("div", "encore-body", card);
@@ -112,22 +106,11 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const shelfPips = element("div", "encore-shelf-pips", shelfBar);
 
   const detailPane = element("aside", "encore-detail-pane", body);
-  const spotlight = element("div", "encore-spotlight", detailPane);
-  const spotlightArt = element("div", "encore-spotlight-art", spotlight);
-  const spotlightCopy = element("div", "encore-spotlight-copy", spotlight);
-  const spotlightTitle = element("h3", "encore-spotlight-title", spotlightCopy);
-  const spotlightRegion = element("span", "encore-spotlight-region", spotlightCopy);
-  const spotlightBlurb = element("p", "encore-spotlight-blurb", spotlightCopy);
-
-  const trophyStrip = element("div", "encore-trophy-strip", detailPane);
-  trophyStrip.append(makeTrophyImg("encore-trophy-mini"));
-  const trophyLabel = element("span", "encore-trophy-label", trophyStrip);
+  const spotlightPanel = createEncoreSpotlightPanel(detailPane, makeTrophyImg);
 
   const modBox = element("div", "encore-modifiers", detailPane);
-  const modHeading = element("p", "encore-section-label", modBox);
-  modHeading.textContent = "Star Challenge Modifiers";
+  element("p", "encore-section-label", modBox).textContent = "Star Challenge Modifiers";
   const modList = element("div", "encore-mod-list", modBox);
-
   const oddsStrip = createEncoreOddsStrip(detailPane);
 
   const launchBox = element("div", "encore-launch-box", detailPane);
@@ -137,8 +120,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const rewardCoins = element("span", "encore-reward-coins", rewardPreview);
   const rewardStars = element("span", "encore-reward-stars", rewardPreview);
   const launchBtn = element("button", "encore-launch", launchBox);
-  launchBtn.type = "button";
-  launchBtn.textContent = "Replay Calm-Down!";
+  launchBtn.type = "button"; launchBtn.textContent = "Replay Calm-Down!";
 
   const footHint = element("p", "encore-foot-hint", card);
   footHint.textContent = encoreFooterHint();
@@ -148,10 +130,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   battleBanner.setAttribute("aria-live", "polite");
   battleBanner.setAttribute("aria-atomic", "true");
 
-  let openState = false;
-  let currentParams: EncoreShrineRenderParams | null = null;
-  let selectedId = "";
-  let lastRenderKey = "";
+  let openState = false; let currentParams: EncoreShrineRenderParams | null = null;
+  let selectedId = ""; let lastRenderKey = "";
   const activeModifiers = new Set<EncoreModifierId>();
   let launchHandler: ((bossId: string, modifiers: EncoreModifierId[]) => void) | null = null;
   let closeHandler: (() => void) | null = null;
@@ -181,18 +161,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     oddsStrip.sync(
       boss !== undefined ? (currentParams.oddsFor?.(boss.critterId, mods) ?? null) : null,
     );
-    const key = [
-      selectedId,
-      mods.join(","),
-      view.trophiesEarned,
-      view.starsEarned,
-      ...view.bosses.map(
-        (b) =>
-          `${b.critterId}:${b.unlocked ? 1 : 0}:${b.stars}:${b.trophyEarned ? 1 : 0}:` +
-          `${b.clears}:${b.modifiersCleared.join(".")}:` +
-          `${b.unlocked ? (stickerArt(b.critterId, b.stickerFrame)?.src ?? "") : ""}`,
-      ),
-    ].join("|");
+    const key = buildEncoreRenderKey(selectedId, mods, view, stickerArt);
     if (key === lastRenderKey) return;
     lastRenderKey = key;
     setText(trophyPill, `Trophies ${view.trophiesEarned}/${view.trophiesTotal}`);
@@ -201,130 +170,45 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     setAttribute(starsPill, "data-encore-stars", String(view.starsEarned));
 
     rosterGrid.innerHTML = "";
-    for (const boss of view.bosses) {
-      const selected = boss.critterId === selectedId;
-      const won = boss.trophyEarned;
-      const classes = [
-        "encore-boss-card", selected ? "is-selected" : "",
-        boss.unlocked ? "is-unlocked" : "is-locked", won ? "is-won" : "is-open",
-        boss.isFinale ? "is-finale" : "",
-      ].filter(Boolean).join(" ");
-      const btn = element("button", classes, rosterGrid);
-      btn.type = "button";
-      btn.setAttribute("role", "option");
-      btn.setAttribute("aria-selected", String(selected));
-      btn.setAttribute("data-encore-boss", boss.critterId);
-      btn.setAttribute("data-unlocked", String(boss.unlocked));
-      btn.setAttribute("data-stars", String(boss.stars));
-
-      const medallionWrap = element("div", "encore-boss-medallion-wrap", btn);
-      const castId = encoreBossPortraitCast(boss.critterId, true);
-      if (castId !== null) {
-        medallionWrap.append(createPortraitMedallion(castId, won ? "happy" : "determined", {
-          size: 40, className: "encore-boss-medallion",
-        }));
-        if (won) {
-          medallionWrap.append(
-            makeEncoreSvg("encore-boss-corner-badge", "0 0 32 32", WON_CORNER_STAR_MARKUP),
-          );
-        }
-      } else {
-        medallionWrap.append(bossCrestSvg(won));
-      }
-
-      const copy = element("div", "encore-boss-copy", btn);
-      const name = element("span", "encore-boss-name", copy);
-      name.textContent = boss.title;
-      const region = element("span", "encore-boss-region", copy);
-      region.textContent = boss.region;
+    for (const item of view.bosses) {
+      const { copy } = createEncoreBossCardShell(
+        rosterGrid, item, item.critterId === selectedId, { makeEncoreSvg, bossCrestSvg },
+        () => {
+          if (selectedId === item.critterId) return;
+          selectedId = item.critterId; selectHandler?.(); renderAll();
+        },
+      );
       const starsRow = element("span", "encore-boss-stars", copy);
       starsRow.setAttribute("role", "img");
-      starsRow.setAttribute("aria-label", `${boss.stars} of 3 stars`);
-      for (let index = 0; index < ENCORE_MODIFIER_IDS.length; index += 1) {
-        starsRow.append(starSvg(index < boss.stars));
+      starsRow.setAttribute("aria-label", `${item.stars} of 3 stars`);
+      for (let i = 0; i < ENCORE_MODIFIER_IDS.length; i += 1) {
+        starsRow.append(starSvg(i < item.stars));
       }
-      btn.addEventListener("click", () => {
-        if (selectedId !== boss.critterId) {
-          selectedId = boss.critterId;
-          selectHandler?.();
-          renderAll();
-        }
-      });
     }
 
-    setText(shelfLabel, `Clubhouse Shelf · ${view.trophiesEarned}/${view.trophiesTotal} Trophies`);
-    shelfPips.innerHTML = "";
-    for (const boss of view.bosses) {
-      const pip = element(
-        "span", `encore-shelf-pip${boss.trophyEarned ? " is-earned" : ""}`, shelfPips,
-      );
-      if (boss.trophyEarned) pip.append(makeTrophyImg("encore-shelf-pip-img"));
-    }
-
-    spotlightArt.innerHTML = "";
-    if (boss !== undefined) {
-      const heroArt = boss.unlocked ? stickerArt(boss.critterId, boss.stickerFrame) : null;
-      if (boss.unlocked && heroArt !== null) {
-        const sprite = element("div", "encore-spotlight-sprite", spotlightArt);
-        applyAtlasCrop(sprite, heroArt);
-      } else {
-        const mark = element("span", "encore-boss-lock", spotlightArt);
-        mark.textContent = boss.unlocked ? "★" : "?";
-      }
-      setText(spotlightTitle, boss.title);
-      setText(
-        spotlightRegion,
-        boss.clears > 0 ? `${boss.region} · Cleared ${boss.clears}×` : boss.region,
-      );
-      setText(spotlightBlurb, boss.blurb);
-      trophyStrip.classList.toggle("is-earned", boss.trophyEarned);
-      setText(
-        trophyLabel,
-        boss.trophyEarned
-          ? `Clubhouse Trophy Earned: ${boss.trophyName}`
-          : `Win with 1+ ★ to earn: ${boss.trophyName}`,
-      );
-    }
+    renderEncoreShelfPips(shelfLabel, shelfPips, view, makeTrophyImg);
+    spotlightPanel.sync(boss, stickerArt);
 
     modList.innerHTML = "";
     const clearedSet = new Set<EncoreModifierId>(boss?.modifiersCleared ?? []);
     view.modifiers.forEach((mod, index) => {
-      const active = activeModifiers.has(mod.id);
-      const pill = element("button", `encore-mod-pill${active ? " is-active" : ""}`, modList);
-      pill.type = "button";
-      pill.setAttribute("role", "switch");
-      pill.setAttribute("aria-checked", String(active));
-      pill.setAttribute("data-encore-modifier", mod.id);
-      const check = element("span", "encore-mod-check", pill);
-      check.append(starSvg(active));
-      const copy = element("div", "encore-mod-copy", pill);
-      const top = element("div", "encore-mod-head", copy);
-      const modName = element("span", "encore-mod-name", top);
-      const modKey = element("span", "encore-mod-key", modName);
+      const modKey = element("span", "encore-mod-key");
       modKey.setAttribute("aria-hidden", "true");
       modKey.textContent = String(index + 1);
-      modName.append(mod.name);
-      const modTag = element("span", "encore-mod-tag", top);
-      modTag.textContent = clearedSet.has(mod.id) ? "★ Cleared" : active ? "Active" : "Off";
-      const desc = element("span", "encore-mod-desc", copy);
-      desc.textContent = mod.description;
-      pill.addEventListener("click", () => toggleModifier(mod.id));
+      createEncoreModifierPill(
+        modList, mod, modKey, activeModifiers.has(mod.id), clearedSet.has(mod.id),
+        starSvg, () => toggleModifier(mod.id),
+      );
     });
 
-    const coins = computeEncoreCoins(view, mods);
-    setText(rewardCoins, `Reward: +${coins} coins`);
-    setText(rewardStars, mods.length > 0 ? `★ ${mods.length}-Star Challenge` : "Cozy Rematch");
-    const canLaunch = boss !== undefined && boss.unlocked;
-    launchBtn.disabled = !canLaunch;
-    setText(launchBtn, canLaunch ? "Replay Calm-Down!" : "Calm in Story to Unlock");
+    syncEncoreLaunchSummary(rewardCoins, rewardStars, launchBtn, view, mods, boss);
   };
 
   let modifierCursor = 0;
   const toggleModifier = (id: EncoreModifierId): void => {
     if (activeModifiers.has(id)) activeModifiers.delete(id);
     else activeModifiers.add(id);
-    toggleHandler?.(activeModifiers.has(id));
-    renderAll();
+    toggleHandler?.(activeModifiers.has(id)); renderAll();
   };
 
   const cycleModifier = (delta: -1 | 1): void => {
@@ -371,36 +255,25 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
 
   const close = (): void => {
     if (!openState) return;
-    openState = false;
-    lastRenderKey = "";
-    root.hidden = true;
-    delete document.documentElement.dataset.encoreShrine;
-    closeHandler?.();
+    openState = false; lastRenderKey = ""; root.hidden = true;
+    delete document.documentElement.dataset.encoreShrine; closeHandler?.();
   };
 
   const syncFooterHint = (params: EncoreShrineRenderParams): void => {
-    const hint = encoreFooterHint(params.inputMode ?? "keyboard", params.touchActive ?? false);
-    setText(footHint, hint);
+    const mode = params.inputMode ?? "keyboard";
+    setText(footHint, encoreFooterHint(mode, params.touchActive ?? false));
   };
 
   const open = (params: EncoreShrineRenderParams): void => {
-    currentParams = params;
-    openState = true;
-    lastRenderKey = "";
-    root.hidden = false;
+    currentParams = params; openState = true; lastRenderKey = ""; root.hidden = false;
     document.documentElement.dataset.encoreShrine = "open";
-    void preloadPortraitMedallions();
-    syncFooterHint(params);
-    renderAll();
+    void preloadPortraitMedallions(); syncFooterHint(params); renderAll();
     card.focus({ preventScroll: true });
   };
 
   const sync = (params: EncoreShrineRenderParams): void => {
     currentParams = params;
-    if (openState) {
-      syncFooterHint(params);
-      renderAll();
-    }
+    if (openState) { syncFooterHint(params); renderAll(); }
   };
 
   const renderBattleBanner = (banner: EncoreBattleBannerView): void => {
@@ -416,10 +289,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   root.addEventListener("click", (event) => { if (event.target === root) close(); });
 
   const consume = (event: ShortcutKeyEvent, run: () => void): true => {
-    event.preventDefault();
-    event.stopPropagation();
-    run();
-    return true;
+    event.preventDefault(); event.stopPropagation(); run(); return true;
   };
 
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
@@ -460,19 +330,9 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   };
 
   return {
-    root,
-    battleBanner,
-    isOpen: () => openState,
-    open,
-    sync,
-    close,
-    renderBattleBanner,
-    selectedBossId: () => selectedId,
-    selectedModifiers: orderedModifiers,
-    stepNav,
-    toggleModifier,
-    cycleModifier,
-    activateLaunch,
+    root, battleBanner, isOpen: () => openState, open, sync, close, renderBattleBanner,
+    selectedBossId: () => selectedId, selectedModifiers: orderedModifiers,
+    stepNav, toggleModifier, cycleModifier, activateLaunch,
     onLaunch: (handler) => { launchHandler = handler; },
     onClose: (handler) => { closeHandler = handler; },
     onSelect: (handler) => { selectHandler = handler; },

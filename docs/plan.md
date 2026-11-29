@@ -12658,6 +12658,41 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `art/review/m328-post-pr67-battle-party-hud-audit.jpg`, full `just check`, and unflagged Chromium & WebKit e2e verification.
 - Gates: `just check` (all unit files, all 78 recorded + 11 headless sims, 24 QA packs, purity, lint), `just build` (max app chunk `render-engine` `380.17 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), `just ios-device-build` (unsigned arm64 `Release-iphoneos/App.app`), and 33/33 unflagged Chromium & WebKit verification (`vitals`, `party`, `festival`, `sue`, `battle`, `battle-depth`, `battle-scene`, `sneak-ambush`, `0` snapshot diffs).
 
+## Milestone 329: Per-Character Health-Reactive Battle Party Portraits (All 5-of-5 Expressions Including `"surprised"` on Enemy Ambush) + Dodge/Surprise-Hit Cheers & PR `#66` Sneak-Up / Ambush Haptics **Status:** ✅ Completed (2026-11-28)
+- Upgrades PR `#67`'s top-HUD RPG party status cards so every party member's
+  portrait reacts independently to their own live HP/Resting state, unlocks the
+  5th `"surprised"` watercolor expression (`"startled"` mood) on PR `#66` Enemy
+  Ambushes, cheers `"happy"` on Surprise Hits and lucky burst dodges, wires
+  PR `#66` Sneak-Up (`"celebrate"`) and Enemy Ambush (`"medium"`) haptics, and
+  fixes PR `#66`'s `battle-view-model.ts` `270 -> 269 < 270` line-budget
+  regression — zero `src/core`, `src/render`, `src/main.ts`, or `content/`
+  edits, zero save-version bumps, zero replay hash drift across all 78 sims, and
+  zero `ui-gallery` baseline diffs (99/99).
+- Per-character health & 5-of-5 expression Battle HUD (`src/ui/battle-portraits.ts`,
+  `src/ui/battle-meters.ts`, `src/ui/battle-party-hud.css`):
+  - Added `"startled"` mood -> `"surprised"` expression (`portraitBadgeIcon`
+    zero-`<text>` `!` corner badge, warm coral-magenta startled ring with full
+    Reduced Motion & zero-hover parity, `"surprised"` VoiceOver ARIA label).
+  - Updated `evaluateBattlePortraits` to evaluate per-member `view?.partyVitals`
+    (`0 HP` Resting always `"flustered"`/`"worried"`, Enemy Ambush intro ->
+    `"startled"`/`"surprised"`, Surprise Hit & lucky burst dodge ->
+    `"cheering"`/`"happy"`, individual `life <= 1` -> `"flustered"`/`"worried"`
+    while healthy teammates stay `"eager"`/`"cozy"`).
+- PR `#66` Sneak-Up / Ambush haptics & budget fix (`src/shell/feedback.ts`
+  `515 < 520`, `src/shell/battle-view-model.ts` `269 < 270`):
+  - Added `"celebrate"` on `ambush === "player"` entry and `"medium"` on
+    `ambush === "enemy"` entry inside `hapticForTick`.
+- Evidence: `tests/unit/milestone-329.test.ts`,
+  `tests/e2e/milestone-329.spec.ts` (`@smoke` Chromium + WebKit), updated
+  `milestone-90`/`288` tests, and review captures
+  `art/review/m328-per-member-portrait-moods-1280.jpg` and
+  `m328-enemy-ambush-surprised-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**403/403 unit files / 2,718 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `152.27 kB`, max
+  non-vendor `380.17 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 8/8 Chromium & WebKit
+  `milestone-329`/`288`/`sneak-ambush`, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

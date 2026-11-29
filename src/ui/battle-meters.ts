@@ -72,7 +72,12 @@ function portraitBadgeIcon(): SVGSVGElement {
     d: "M9 1.8 L11.1 6.7 L16.4 7.2 L12.3 10.6 L13.6 15.8 L9 13 " +
       "L4.4 15.8 L5.7 10.6 L1.6 7.2 L6.9 6.7 Z",
   });
-  svg.append(eager, cheering, flustered, radiant);
+  const startled = svgElement("g", "battle-portrait-icon-startled");
+  add(startled, "path", "battle-portrait-badge-shape", {
+    d: "M7.5 2.4 H10.5 L9.9 10.6 H8.1 Z",
+  });
+  add(startled, "circle", "battle-portrait-badge-shape", { cx: "9", cy: "13.9", r: "1.6" });
+  svg.append(eager, cheering, flustered, radiant, startled);
   return svg;
 }
 
@@ -287,6 +292,7 @@ export function describeBattlePartyCard(
   item: Pick<BattlePortraitItem, "name" | "mood">,
   member?: BattleMemberVitalsView,
 ): BattlePartyCardView {
+  const moodLabel = item.mood === "startled" ? "surprised" : item.mood;
   if (member === undefined) {
     return {
       name: item.name,
@@ -299,7 +305,7 @@ export function describeBattlePartyCard(
       hpWidth: "0%",
       mpWidth: "0%",
       mpEmpty: true,
-      ariaLabel: `${item.name}: ${item.mood}`,
+      ariaLabel: `${item.name}: ${moodLabel}`,
     };
   }
   const healthState: BattleHealthState = member.resting
@@ -312,8 +318,8 @@ export function describeBattlePartyCard(
   const stateCue = resting
     ? "Resting"
     : healthState === "danger"
-      ? `${item.mood}, low HP`
-      : item.mood;
+      ? `${moodLabel}, low HP`
+      : moodLabel;
   return {
     name: item.name,
     healthState,

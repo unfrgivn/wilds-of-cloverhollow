@@ -7,7 +7,8 @@ export type BattlePortraitMood =
   | "eager"
   | "cheering"
   | "flustered"
-  | "radiant";
+  | "radiant"
+  | "startled";
 
 /**
  * Maps a live battle party mood onto its canonical 5-expression watercolor
@@ -24,6 +25,8 @@ export function battleMoodToExpression(mood: BattlePortraitMood): PortraitExpres
       return "happy";
     case "flustered":
       return "worried";
+    case "startled":
+      return "surprised";
   }
 }
 
@@ -95,26 +98,38 @@ export function evaluateBattlePortraits(input: {
     }
   }
 
+  const vitalsById = new Map((view?.partyVitals ?? []).map((member) => [member.id, member]));
+  const isVictory = battle.phase === "soothed" || battle.phase === "reward";
   const togetherActive =
     battle.command === "together" &&
     (battle.phase === "check" || battle.phase === "result");
+  const isEnemyAmbush = battle.phase === "intro" && battle.ambush === "enemy";
   const isRadiant = view?.sparkle?.ready === true || togetherActive;
   const isCheering =
-    battle.phase === "soothed" ||
-    battle.phase === "reward" ||
-    (battle.phase === "result" && battle.lastGrade === "great");
-  const isFlustered =
-    (battle.phase === "burstResult" && battle.lastGrade !== "great") ||
-    (energy <= 1 && battle.phase !== "soothed" && battle.phase !== "reward");
+    isVictory ||
+    (battle.phase === "intro" && battle.ambush === "player") ||
+    (battle.phase === "result" && battle.lastGrade === "great") ||
+    (battle.phase === "burstResult" && battle.lastGrade === "great");
+  const isBurstHit =
+    battle.phase === "burstResult" &&
+    battle.lastGrade !== "great" &&
+    battle.lastGrade !== null;
 
   return members.map((id) => {
+    const memberVitals = vitalsById.get(id);
+    const memberResting = memberVitals?.resting === true;
+    const memberLowLife = memberVitals !== undefined ? memberVitals.life <= 1 : energy <= 1;
     const active = togetherActive || id === selectedActorId;
     let mood: BattlePortraitMood;
-    if (isRadiant) {
+    if (memberResting && !isVictory) {
+      mood = "flustered";
+    } else if (isEnemyAmbush) {
+      mood = "startled";
+    } else if (isRadiant) {
       mood = "radiant";
     } else if (isCheering) {
       mood = "cheering";
-    } else if (isFlustered) {
+    } else if (isBurstHit || (memberLowLife && !isVictory)) {
       mood = "flustered";
     } else if (
       id === selectedActorId &&

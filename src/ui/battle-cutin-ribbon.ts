@@ -8,10 +8,10 @@ import {
 
 /**
  * Painted watercolor portrait cut-in callout ribbon mounted at top-center of
- * the battle stage during Friendship Synergy Combos & Lv 9-12 Tier-3 Ultimates.
- * Strictly hidden during normal turns & command selection so all resting battle
- * visual baselines remain 100% pixel-identical, with signature caching for
- * zero-churn 60fps battle ticks.
+ * the battle stage for First-Strike / Sneak-Up / Ambush intros, Friendship
+ * Synergy Combos & Lv 9-12 Tier-3 Ultimates. Strictly hidden during normal
+ * intros, turns & command selection so all resting battle baselines stay 100%
+ * pixel-identical, with signature caching for zero-churn 60fps battle ticks.
  */
 export function createBattleCutinRibbon(hud: HTMLElement): {
   root: HTMLDivElement;

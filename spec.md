@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 454 + Phase D + PR #80/#81 Complete: 100% Universal OS-Modifier & Repeat-Safe keydown Closure Across All 22 src/ui/ Component Listeners + Zero-Cycle cutscene-fastforward/overworld-postcards Splits, Journal MAP Filter Bar OS-Modifier Guard, Ask Maddie Editable-Input & Held-Backspace Guard, Title Screen Held-Backspace Browser-Back Guard + area-prop-checks/overworld-effects-pools Splits, Photo Mode Live Viewfinder Corner Stamp Preview & Overworld Rainbow Lasso Snap Watercolor Burst VFX Completing 3-of-3 Explorer Tools, Live Battle Sky Resonance Tactical Pill & Overworld Blacklight Lantern / Harmony Flute Activation Watercolor Bursts, Landmark 450-Milestone Ship Certification — 26/26 Non-Shrinking UI Entrances, 88/88 CSS A11y & Historic 100% Global <=410-Line src/ Gate, Photo Mode KeyX Exit & Stamp Audio Parity, Cloverhollow Playground Living Joy, Ending Credits Live Frame+Stamp ARIA/Tooltip Parity, 3-Slot Ribbon-Coded Autosave Toast Badge, Illustrated Travel Vignette ARIA Progressbar & Living-NPCs 12/12 Restoration, Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Step Progress Bar, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 455 + Phase D + PR #80/#81/#82 Complete: Battle Opening Painted Portrait Cut-In Ribbons for All 3 Explorer-Tool First-Strikes & Sneak-Up / Enemy Ambush + Live Encore Ribbon ★ Great Streak Badge & ENCORE SPARKLE! ✦ Popup, 100% Universal OS-Modifier & Repeat-Safe keydown Closure Across All 22 src/ui/ Listeners, Post-Sprint Reconciliation, Photo Mode Live Viewfinder Corner Stamp Preview & Overworld Rainbow Lasso Snap Burst VFX, Live Battle Sky Resonance Tactical Pill & Lantern/Flute Activation Bursts, Landmark 450-Milestone Ship Certification & Historic 100% Global <=410-Line src/ Gate, Cloverhollow Playground Living Joy, 3-Slot Ribbon-Coded Autosave Toast Badge, Living-World Ambient NPC Chatter Portraits, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners, Battle Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Filters & Capacity Meter, Live Active Charm Pins Battle HUD Strip, Soundtrack Album BPM Waveform Visualizer, Fullscreen Valley Map Polish, Bespoke 18-Boss Phase-2 Aura & Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6809,7 +6809,14 @@ trunks keep its two exits.
   cached for zero 60fps churn, shifting cleanly below `.battle-actions-left` on
   desktop and tucking beside `.battle-energy` on `874×402` phone touch, and
   strictly `hidden` whenever `0` pins are equipped so all empty-build battle
-  baselines remain 100% pixel-identical; plus Milestone 449's Live Battle Sky
+  baselines remain 100% pixel-identical; plus Milestone 453's live Encore Ribbon
+  `★ Great Streak` badge (`BattleLoadoutPin.badge` from `projectBattlePins(world, state, greatStreak)`
+  in `src/shell/battle-loadout.ts`, wired via `src/shell/battle-view-model.ts`
+  into `.battle-pin-pill.has-streak` + golden `.battle-pin-badge` reading
+  `★ 1/2` in `src/ui/battle-loadout-strip.{ts,css}`, paired with
+  `BattlePopupSnapshot.greatStreak` emitting `ENCORE SPARKLE! ✦` in
+  `src/ui/battle-popups.ts` when a `greatStreak` cashes in for bonus Sparkle on
+  a `great` grade); plus Milestone 449's Live Battle Sky
   Resonance tactical pill in `src/shell/battle-loadout.ts` (`BattleWeatherPillView`,
   `projectBattleWeather`), `src/shell/battle-view-model.ts`, `src/ui/battle-weather-pill.{ts,css}`,
   and `src/ui/battle.ts`, anchored right-aligned beneath `.battle-calm` / `.battle-foes`
@@ -7350,8 +7357,8 @@ trunks keep its two exits.
     `src/render/battle-vfx-combos.ts` (re-exported through
     `src/render/battle-vfx-stage.ts`, `src/render/battle-vfx.ts`, and
     `src/render/battle-choreography.ts`) with full `reducedMotion` parity.
-  - **Battle Painted Watercolor Portrait Cut-In Callout Ribbon (Milestone 428 —
-    `src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`,
+  - **Battle Painted Watercolor Portrait Cut-In Callout Ribbon (Milestones 428 &
+    453 — `src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`,
     `src/shell/battle-view-model.ts`, `src/ui/battle.ts`):** whenever Fae & her
     friends execute any of the 4 Friendship Synergy Combos (`combo:yarn-ball-lullaby`
     -> `dual-combo` `★ DUAL COMBO`, `combo:bubblegum-lasso-spin` -> `dual-combo`,
@@ -7359,17 +7366,29 @@ trunks keep its two exits.
     `harmony-combo` `✦ QUAD HARMONY`) or any of the 4 Lv 9–12 Tier-3 Signature
     Ultimates (`skill:prism-lullaby`, `skill:sunbeam-nap`, `skill:bubble-reef-chorus`,
     `skill:trailblazer-campfire` -> `tier3-ultimate` `★ TIER-3 ULTIMATE`) during
-    Fae-side `"check"` or `"result"` phases, pure zero-DOM `projectBattleCutin`
+    Fae-side `"check"` or `"result"` phases, OR whenever a battle opens in
+    `phase === "intro"` with an Explorer-Tool First-Strike (`firstStrike`:
+    `"lasso"` -> `opening:lasso` `➰ FIRST-STRIKE!` `"Rainbow Lasso Snag!"`,
+    `"lantern"` -> `opening:lantern` `✦ FIRST-STRIKE!` `"Blacklight Flash!"`,
+    `"flute"` -> `opening:flute` `♪ FIRST-STRIKE!` `"Harmony Chime!"`, all
+    `kind: "first-strike"` with emerald-gold rim glow, taking precedence over
+    `ambush`) or a PR `#66` directional encounter (`ambush === "player"` ->
+    `opening:sneak` `★ SNEAK-UP!` `"Surprise Hit!"` `kind: "first-strike"`;
+    `ambush === "enemy"` -> `opening:ambush` `! WATCH OUT` `"Critter Ambush!"`
+    `kind: "ambush"` with Fae's `"surprised"` medallion and coral-rose `#d95b72`
+    / `#fff2f4` alert wash), pure zero-DOM `projectBattleCutin`
     projects a `BattleCutinView` onto `BattleHudView.cutin` and mounts a
     die-cut top-center `.battle-cutin-ribbon` (`role="status"`,
     `aria-live="polite"`, `aria-atomic="true"`, signature-cached for 0-churn 60fps
     ticks, auto-shifting cleanly beneath `.battle-phase2-banner` when active,
-    rainbow-gold shimmer rim for `harmony-combo` and sunlit gold rim for
-    `tier3-ultimate`, high-contrast dark-ink eyebrow pills, circular watercolor
+    rainbow-gold shimmer rim for `harmony-combo`, sunlit gold rim for
+    `tier3-ultimate`, emerald-gold rim for `first-strike`, coral-rose alert rim
+    for `ambush`, high-contrast dark-ink eyebrow pills, circular watercolor
     medallion stacks via `createPortraitMedallionStack` with
     `preloadPortraitMedallions()`, dual Reduced-Motion parity, `#6b9e56`
     `:focus-visible`, zero sticky hover, and compact `874×402` phone placement).
-    Strictly `null` / `hidden` during `"command"`, `"intro"`, `"talk"`, `"burst"`,
+    Strictly `null` / `hidden` during normal `"intro"` (without `firstStrike` or
+    `ambush`), `"command"`, `"talk"`, `"burst"`,
     `"burstResult"`, `"fizzle"`, `"soothed"`, `"reward"`, `"rest"`, `"run"`,
     critter-side checks, and all normal / Tier-1–2 commands so all resting battle
     and `ui-gallery` visual baselines remain 100% pixel-identical.

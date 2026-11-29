@@ -15780,5 +15780,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-454.test.ts` (universal 22/22 `src/ui/` `keydown` OS-modifier scanner, live `bindAccessibleActionButton` modifier/repeat tests, reference-identical re-exports, zero-cycle & purity checks, and global `<= 410`-line gate).
 - Gates: full `just check` (`533/533` unit files / `3,163/3,163` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `169.35 kB`, max app chunk `render-engine` `412.58 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `88` CSS files guarded), 10/10 Chromium & WebKit (`milestone-386`, `394`, `433`, `452`), and 5/5 Chromium (`e20-cutscene-direction`, `fish`, `0` snapshot diffs).
 
+## Milestone 455: Battle Opening Painted Portrait Cut-In Ribbons for All 3 Explorer-Tool First-Strikes & Sneak-Up / Enemy Ambush (`src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`) + Live Encore Ribbon `★ 1/2` Great-Streak Badge & `ENCORE SPARKLE! ✦` Popup **Status:** ✅ Completed (2026-11-29)
+- Elevates every tactical battle opening with a dramatic Persona/Paper-Mario
+  painted watercolor portrait cut-in banner across all **3 Explorer-Tool
+  First-Strikes** (`➰ Rainbow Lasso Snag!`, `✦ Blacklight Flash!`, `♪ Harmony
+  Chime!`) AND PR `#66`'s **Sneak-Up Surprise Hit (`★ SNEAK-UP!`)** & **Critter
+  Ambush (`! WATCH OUT`, surprised Fae medallion & coral-rose alert rim)** —
+  returning strictly `null` on normal `"intro"` battles so `battle-intro.png` &
+  all 99/99 `ui-gallery` baselines remain 100.000% pixel-identical — while
+  surfacing Fae's live Encore Ribbon `greatStreak` (`★ 1/2`) directly on her
+  equipped `Encore Ribbon` battle HUD pin pill (plus a celebratory `ENCORE
+  SPARKLE! ✦` popup on streak cash-in) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/render/`, `src/ui/battle.css`,
+  `src/ui/journal*`, or `content/` edits, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Opening Cut-In Ribbons (`src/shell/battle-cutin.ts` `103 < 105`,
+  `src/ui/battle-cutin-ribbon.ts` `65`, `src/ui/battle-cutin-ribbon.css` `88 <
+  130`):
+  - Extended `BattleCutinKind` with `| "first-strike" | "ambush"` and
+    `expression` with `| "surprised"`, projecting strictly during `phase ===
+    "intro"` (`firstStrike` prioritized over `ambush`) with non-shrinking
+    `translateY` entrance, `#6b9e56` `:focus-visible`, zero bare `:hover`, dual
+    Reduced Motion, and `-webkit-touch-callout: none`.
+- Encore Ribbon Live Streak Badge & Popup (`src/shell/battle-loadout.ts` `70`,
+  `src/shell/battle-view-model.ts` `267 < 270`, `src/ui/battle-loadout-strip.ts`
+  `73`, `src/ui/battle-loadout-strip.css` `75`, `src/ui/battle-popups.ts` `305`):
+  - Extended `projectBattlePins(world, state, greatStreak?)` to attach golden
+    `★ N/2` badge + `.has-streak` glow on `encore-ribbon` when `greatStreak > 0`
+    and emitted `ENCORE SPARKLE! ✦` in `classifyBattlePopup` on streak cash-in.
+- Evidence: `tests/unit/milestone-455.test.ts`,
+  `tests/e2e/milestone-455.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m453-first-strike-cutin-1280.jpg`,
+  `m453-ambush-cutin-1280.jpg`, and `m453-encore-streak-pin-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (all unit files, all 78 sims + 11 audits, 24 QA packs,
+  purity, lint), `just build` (`< 500 kB` non-vendor chunks, zero circular
+  imports), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL SHIP-READINESS
+  GATES PASSED`), Chromium & WebKit Battle/Cut-In/Streak e2e, and 99/99 Chromium
+  `ui-gallery` tests.
+
 
 

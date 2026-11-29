@@ -2,15 +2,7 @@ import type { BattleAmbush, BattlePhase, BattleStatusId, FirstStrikeTool, Grade 
 import { element, setText } from "./dom";
 
 export type BattlePopupKind =
-  | "normal"
-  | "big"
-  | "fav"
-  | "pop"
-  | "energy"
-  | "magic"
-  | "assist"
-  | "steady"
-  | "peek";
+  | "normal" | "big" | "fav" | "pop" | "energy" | "magic" | "assist" | "steady" | "peek";
 
 export type BattlePopupSide = "critter" | "fae";
 
@@ -43,6 +35,7 @@ export type BattlePopupSnapshot = {
   statusIds?: readonly BattleStatusId[];
   phase?: BattlePhase;
   lastGrade?: Grade | null;
+  greatStreak?: number;
 };
 
 const FIRST_STRIKE_POPUPS: Readonly<Record<FirstStrikeTool, BattlePopupSpec>> = {
@@ -180,7 +173,14 @@ export function classifyBattlePopup(
   }
 
   const deltaSparkle = (next.sparkle ?? 0) - (prev.sparkle ?? 0);
-  if (
+  const encoreSparkle =
+    (prev.greatStreak ?? 0) >= 1 &&
+    (next.greatStreak ?? 0) === 0 &&
+    next.lastGrade === "great" &&
+    deltaSparkle > 0;
+  if (encoreSparkle) {
+    popups.push({ kind: "fav", text: "ENCORE SPARKLE! ✦", side: "fae" });
+  } else if (
     deltaSparkle > 0 &&
     next.recovered !== true &&
     deltaCalm <= 0 &&

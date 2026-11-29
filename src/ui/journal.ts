@@ -268,6 +268,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     openFullscreenMap,
     selectMapFilterByIndex: mapPage.selectAtlasFilterByIndex,
     stepTrack: (delta) => optionsPage.stepTrack(delta),
+    resetJukebox: optionsPage.resetJukeboxIfBrowsing,
     togglePins: () => {
       if (fieldOverlays.isPinsOpen()) { fieldOverlays.closePins(); return true; }
       if (hasOpenOverlay() || latestView?.badges === undefined) return false;

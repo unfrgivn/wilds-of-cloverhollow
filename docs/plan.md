@@ -15353,5 +15353,16 @@ Sound follow-ups from Milestone 37:
   e2e, and 105/105 Chromium `battle-scene` + `ui-gallery` + `e6`/`425`/`430`
   tests.
 
+## Milestone 436: Journal `OPTIONS` Music Box Repeat-Safe `ArrowLeft`/`ArrowRight` & Instant `R` Reset-to-Area-Music Shortcut (`journal-options.ts`, `journal-nav.ts`, `journal.ts`) + Pure Zero-Cycle `src/render/battle-vfx-together.ts` & `src/core/battle-vitals-view.ts` Headroom Splits (Track E19ED) **Status:** ✅ Completed (2026-11-29)
+- **Journal `OPTIONS` Music Box Repeat-Safe `ArrowLeft`/`ArrowRight` & Instant `R` Reset (`src/ui/journal-options.ts`, `src/ui/journal-nav.ts`, `src/ui/journal.ts`):**
+  - Upgrades `.journal-jukebox` `keydown` handling in `src/ui/journal-options.ts` (`< 260` lines) so `ArrowLeft`/`ArrowRight` always call `preventDefault()` + `stopPropagation()` (absorbing held repeats cleanly without bubbling) while invoking `onStepTrack(±1)` strictly when `!event.repeat`.
+  - Exposes `resetJukeboxIfBrowsing(): boolean` from `createJournalOptionsPage` and wires `resetJukebox?: () => boolean` into `createJournalNavController` (`src/ui/journal-nav.ts` & `src/ui/journal.ts` `<= 423` lines), binding unmodified, non-repeating `KeyR` (`r`/`R`, rejecting `Ctrl`/`Meta`/`Alt`/`Shift`) on `page === "options"` to reset a browsed Music Box track directly back to Area Auto-Music.
+- **Pure Zero-Cycle `src/render/battle-vfx-together.ts` Headroom Split (`src/render/battle-vfx.ts` `425 -> 173` lines):**
+  - Extracts the Pixi-free, DOM-free `Together!` combo finisher VFX choreography (`applyTogetherReady`, `applyTogetherActive`, and the `BattleVfx*` types) into zero-cycle `src/render/battle-vfx-together.ts` (`< 245` lines, routed into `render-engine`, zero imports from `./battle-vfx`), re-exporting them reference-identically (`===`) from `src/render/battle-vfx.ts`.
+- **Pure Zero-Cycle `src/core/battle-vitals-view.ts` Headroom Split (`src/core/battle-vitals.ts` `424 -> 138` lines):**
+  - Extracts the 100% pure battle vitals resolution & UI/turn-roster/target-tray selectors (`resolveBattlePartyVitals`, `recoverMessage`, `recoverAllyMessage`, `recoverAllMessage`, `breatheMessage`, `inTalkMode`, `battleTurnRoster`, `activeBattleActor`, `defaultAllyTargetIndex`, `allyTargetItems`, `battlePartyVitalsView`, `burstTargetInfo`) into zero-cycle `src/core/battle-vitals-view.ts` (`< 245` lines, routed into `core-engine`, zero imports from `./battle-vitals`), re-exporting every extracted public symbol reference-identically (`===`) from `src/core/battle-vitals.ts`.
+- Evidence: `tests/unit/milestone-436.test.ts` and `tests/e2e/milestone-436.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-436`, `435`, `434`, `432`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `80` CSS files guarded), and Chromium & WebKit e2e (`milestone-436`, `435`, `soundtrack`, `battle-depth`, `battle-scene`, `0` snapshot diffs).
+
 
 

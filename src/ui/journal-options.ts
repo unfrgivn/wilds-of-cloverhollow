@@ -29,6 +29,7 @@ export type JournalOptionsPage = {
   stepTrack: (delta: -1 | 1) => void;
   selectTrack: (track: JukeboxTrack) => void;
   resetJukebox: () => void;
+  resetJukeboxIfBrowsing: () => boolean;
   render: (view: JournalOptionsView) => void;
 };
 
@@ -177,14 +178,10 @@ export function createJournalOptionsPage(options: {
   });
   jukebox.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === "ArrowLeft") {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       event.stopPropagation();
-      callbacks.onStepTrack(-1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      event.stopPropagation();
-      callbacks.onStepTrack(1);
+      if (!event.repeat) callbacks.onStepTrack(event.key === "ArrowLeft" ? -1 : 1);
     }
   });
   optGentle.addEventListener("click", () => callbacks.onToggleGentleTiming());
@@ -220,6 +217,11 @@ export function createJournalOptionsPage(options: {
     stepTrack: (delta) => callbacks.onStepTrack(delta),
     selectTrack: (track) => callbacks.onSelectJukeboxTrack(track),
     resetJukebox: () => callbacks.onResetJukebox(),
+    resetJukeboxIfBrowsing: () => {
+      if (!jukeboxBrowsing) return false;
+      callbacks.onResetJukebox();
+      return true;
+    },
     render: (view) => {
       setText(nowPlaying, `♫ ${view.nowPlaying}`);
       jukeboxBrowsing = view.jukebox?.active === true;

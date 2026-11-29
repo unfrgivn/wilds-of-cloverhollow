@@ -117,13 +117,16 @@ test(
 
     await page.keyboard.press("i");
     await expect(peekCard).toBeVisible();
-    await expect(peekCard.locator(".battle-peek-tip")).toContainText("confirm");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText(
+      "Tangled or Distracted lifts dodge odds",
+    );
 
     await setPad(page, { axes: [0, 0, 0, 0.8] });
     await expect(fluteKey).toHaveText("RB");
     await expect(lassoKey).toHaveText("LB");
-    await expect(peekCard.locator(".battle-peek-tip")).not.toContainText("confirm");
-    await expect(peekCard.locator(".battle-peek-tip")).toContainText("Press A on matching moves");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText(
+      "Tangled or Distracted lifts dodge odds",
+    );
     await setPad(page, {});
 
     await page.keyboard.press("Shift");
@@ -135,7 +138,9 @@ test(
     );
     await expect(fluteKey).toHaveText("F");
     await expect(lassoKey).toHaveText("R");
-    await expect(peekCard.locator(".battle-peek-tip")).toContainText("confirm");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText(
+      "Tangled or Distracted lifts dodge odds",
+    );
 
     await page.keyboard.press("Escape");
     await expect(peekCard).toBeHidden();
@@ -220,20 +225,23 @@ test(
 
     await page.keyboard.press("i");
     await expect(peekCard).toBeVisible();
-    // Flip to foe 2 inside Peek so the tactical tip displays "confirm" -> "A".
+    // Flip to foe 2 (Pup) inside Peek to inspect its modernized PR #60 tactical tip.
     await page.keyboard.press("ArrowRight");
     await step(page, 1);
-    await expect(peekCard.locator(".battle-peek-tip")).toContainText("confirm");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText(
+      "Tangled or Distracted lifts dodge odds",
+    );
 
-    // Activate gamepad right stick -> Battle HUD keycaps & Peek tip adapt live to RB / LB / A.
+    // Activate gamepad right stick -> Battle HUD keycaps adapt live to RB / LB.
     await setPad(page, { axes: [0, 0, 0, 0.8] });
     await expect(fluteKey).toHaveText("RB");
     await expect(lassoKey).toHaveText("LB");
-    await expect(peekCard.locator(".battle-peek-tip")).not.toContainText("confirm");
-    await expect(peekCard.locator(".battle-peek-tip")).toContainText("Press A on matching moves");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText(
+      "Tangled or Distracted lifts dodge odds",
+    );
     await setPad(page, {});
 
-    // Keyboard input restores Battle HUD keycaps & Peek tip back to F / R / confirm.
+    // Keyboard input restores Battle HUD keycaps back to F / R.
     await page.keyboard.press("Shift");
     await page.evaluate(
       () =>
@@ -243,7 +251,9 @@ test(
     );
     await expect(fluteKey).toHaveText("F");
     await expect(lassoKey).toHaveText("R");
-    await expect(peekCard.locator(".battle-peek-tip")).toContainText("confirm");
+    await expect(peekCard.locator(".battle-peek-tip")).toContainText(
+      "Tangled or Distracted lifts dodge odds",
+    );
     await page.keyboard.press("Escape");
     await expect(peekCard).toBeHidden();
 

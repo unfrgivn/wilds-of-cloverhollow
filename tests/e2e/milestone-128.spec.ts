@@ -6,7 +6,6 @@ import {
   readBattle,
   readState,
   recording,
-  renderInfo,
   resetPaused,
   step,
 } from "./helpers";
@@ -172,7 +171,7 @@ test.describe("Milestone 128: Complete Mouse & Touch Pointer Play", () => {
   );
 
   test(
-    "holds Wind-Gust Lean directly with mouse press on the battle stage (zero keyboard)",
+    "plays Bubblegum Bay Bluebird battle turn with mouse clicks only under PR #60 RNG",
     { tag: "@smoke" },
     async ({ page }) => {
       const errors: string[] = [];
@@ -180,44 +179,48 @@ test.describe("Milestone 128: Complete Mouse & Touch Pointer Play", () => {
 
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
-      await replayTicks(page, "tests/sim/scripts/bay/bay.json", "bay", 1024);
+      await replayTicks(page, "tests/sim/scripts/bay/bay.json", "bay", 728);
 
+      const start = await readBattle(page);
+      expect(start?.critterId).toBe("bluebird");
+      expect(start?.phase).toBe("command");
+
+      const dialogue = page.locator(".sticker-dialogue");
       const tapStage = page.locator(".battle-check-tap");
-      await expect(tapStage).toBeVisible();
+      await expect(tapStage).toBeHidden();
 
-      const info = (await renderInfo(page)).battle;
-      if (info.check?.kind !== "lean") throw new Error("Expected active lean check");
-      const { track } = info.check;
+      // Zero keyboard presses: click Soothe -> direct PR #60 RNG result -> burstResult -> command.
+      await page.locator(".battle-command").first().click();
+      await step(page, 2);
+      const afterCommand = await readBattle(page);
+      expect(afterCommand?.phase).toBe("result");
+      expect(afterCommand?.check).toBeNull();
+      expect(["great", "good", "miss"]).toContain(afterCommand?.lastGrade);
+      await expect(tapStage).toBeHidden();
 
-      // Let the first puff push Fae backward before bracing with the mouse.
-      await step(page, 60);
-      const before = (await readBattle(page))?.check;
-      if (before?.kind !== "lean") throw new Error("Expected lean check mid-puff");
-      expect(before.balance).toBeLessThan(0);
-
-      // Hold mouse to the right of the track centre to lean forward into the gust.
-      await page.mouse.move(track.x + 120, track.y + 80);
-      await page.mouse.down();
-      await step(page, 12);
-      const afterRight = (await readBattle(page))?.check;
-      if (afterRight?.kind !== "lean") throw new Error("Expected lean check while holding right");
-      expect(afterRight.balance).toBeGreaterThan(before.balance + 20);
-
-      // Drag left of track centre while still held: Fae leans back left cleanly.
-      const peak = afterRight.balance;
-      await page.mouse.move(Math.max(20, track.x - 120), track.y + 80);
-      await step(page, 6);
-      const afterLeft = (await readBattle(page))?.check;
-      if (afterLeft?.kind !== "lean") throw new Error("Expected lean check while dragging left");
-      expect(afterLeft.balance).toBeLessThan(peak - 20);
-
-      await page.mouse.up();
+      let sawBurstResult = false;
+      for (let clicks = 0; clicks < 24; clicks += 1) {
+        const cur = await readBattle(page);
+        if (cur === null || cur.phase === "soothed" || cur.phase === "reward") break;
+        if (cur.phase === "burstResult") {
+          sawBurstResult = true;
+          expect(cur.check).toBeNull();
+          expect(["great", "good", "miss"]).toContain(cur.lastGrade);
+          await expect(tapStage).toBeHidden();
+        }
+        if (sawBurstResult && cur.phase === "command") break;
+        await dialogue.click();
+        await step(page, 4);
+      }
+      expect(sawBurstResult).toBe(true);
+      expect((await readBattle(page))?.phase).toBe("command");
+      await expect(tapStage).toBeHidden();
       expect(errors).toEqual([]);
     },
   );
 
   test(
-    "moves Toy Catch across high, middle, and low lanes with mouse press-and-drag (zero keyboard)",
+    "plays Meadow Park Pup battle turn with mouse clicks only under PR #60 RNG",
     { tag: "@smoke" },
     async ({ page }) => {
       const errors: string[] = [];
@@ -225,38 +228,42 @@ test.describe("Milestone 128: Complete Mouse & Touch Pointer Play", () => {
 
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
-      await replayTicks(page, "tests/sim/scripts/park/pup-win.json", "park", 488);
+      await replayTicks(page, "tests/sim/scripts/park/pup-win.json", "park", 254);
 
+      const start = await readBattle(page);
+      expect(start?.critterId).toBe("pup");
+      expect(start?.phase).toBe("command");
+
+      const dialogue = page.locator(".sticker-dialogue");
       const tapStage = page.locator(".battle-check-tap");
-      await expect(tapStage).toBeVisible();
+      await expect(tapStage).toBeHidden();
 
-      const info = (await renderInfo(page)).battle;
-      if (info.check?.kind !== "catch") throw new Error("Expected active catch check");
-      const [highY, midY, lowY] = info.check.lanes;
-      const x = info.check.catcherX;
-
-      // Hold mouse on high lane for multiple ticks: stays locked on lane 0 without oscillating.
-      await page.mouse.move(x, highY);
-      await page.mouse.down();
-      await step(page, 1);
-      expect((await readBattle(page))?.check).toMatchObject({ kind: "catch", catcher: 0 });
-      await step(page, 4);
-      expect((await readBattle(page))?.check).toMatchObject({ kind: "catch", catcher: 0 });
-
-      // Drag to middle lane: moves cleanly to lane 1.
-      await page.mouse.move(x, midY);
+      // Zero keyboard presses: click Soothe -> direct PR #60 RNG result -> burstResult -> command.
+      await page.locator(".battle-command").first().click();
       await step(page, 2);
-      expect((await readBattle(page))?.check).toMatchObject({ kind: "catch", catcher: 1 });
+      const afterCommand = await readBattle(page);
+      expect(afterCommand?.phase).toBe("result");
+      expect(afterCommand?.check).toBeNull();
+      expect(["great", "good", "miss"]).toContain(afterCommand?.lastGrade);
+      await expect(tapStage).toBeHidden();
 
-      // Drag to low lane: moves cleanly to lane 2 and stays locked.
-      await page.mouse.move(x, lowY);
-      await step(page, 4);
-      expect((await readBattle(page))?.check).toMatchObject({ kind: "catch", catcher: 2 });
-
-      // Release mouse: returns cleanly to resting middle lane 1.
-      await page.mouse.up();
-      await step(page, 2);
-      expect((await readBattle(page))?.check).toMatchObject({ kind: "catch", catcher: 1 });
+      let sawBurstResult = false;
+      for (let clicks = 0; clicks < 24; clicks += 1) {
+        const cur = await readBattle(page);
+        if (cur === null || cur.phase === "soothed" || cur.phase === "reward") break;
+        if (cur.phase === "burstResult") {
+          sawBurstResult = true;
+          expect(cur.check).toBeNull();
+          expect(["great", "good", "miss"]).toContain(cur.lastGrade);
+          await expect(tapStage).toBeHidden();
+        }
+        if (sawBurstResult && cur.phase === "command") break;
+        await dialogue.click();
+        await step(page, 4);
+      }
+      expect(sawBurstResult).toBe(true);
+      expect((await readBattle(page))?.phase).toBe("command");
+      await expect(tapStage).toBeHidden();
       expect(errors).toEqual([]);
     },
   );

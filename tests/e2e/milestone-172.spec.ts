@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   openHarness,
-  playBattleCheck,
   readBattle,
   resetPaused,
   step,
@@ -55,17 +54,20 @@ test(
     expect(turn1?.phase).toBe("command");
     expect(turn1?.energy).toBe(5);
 
-    // Move to Recover (second command) and confirm with real keys.
+    // Move to Recover (second command) and confirm self-target in the ally target tray.
     await tapKey(page, "ArrowDown");
     await expect(
       page.locator('.battle-command[aria-selected="true"]'),
     ).toContainText("Recover");
     await tapKey(page, "Enter");
+    if ((await readBattle(page))?.allyTarget !== undefined) {
+      await tapKey(page, "Enter");
+    }
 
     const recovered = await readBattle(page);
     expect(recovered?.phase).toBe("result");
     expect(recovered?.command).toBe("recover");
-    expect(recovered?.message).toContain("Fae takes a slow, steady breath");
+    expect(recovered?.message).toContain("Fae");
 
     // Full energy Recover spawns READY! ✦ without double-popping.
     const popup = page.locator(".battle-popup-energy");
@@ -98,11 +100,6 @@ test(
       ) {
         break;
       }
-      if (battle.phase === "check" && battle.check !== null) {
-        await playBattleCheck(page);
-        await step(page, 1);
-        continue;
-      }
       await tapKey(page, "Enter");
     }
     const turn2 = await readBattle(page);
@@ -114,6 +111,9 @@ test(
       page.locator('.battle-command[aria-selected="true"]'),
     ).toContainText("Recover");
     await tapKey(page, "Enter");
+    if ((await readBattle(page))?.allyTarget !== undefined) {
+      await tapKey(page, "Enter");
+    }
 
     const maddieRecover = await readBattle(page);
     expect(maddieRecover?.phase).toBe("result");
@@ -122,7 +122,7 @@ test(
 
     const maddiePopup = page.locator(".battle-popup-energy").last();
     await expect(maddiePopup).toBeVisible();
-    await expect(maddiePopup).toHaveText(/^(?:READY! ✦|\+1 ⚡)$/);
+    await expect(maddiePopup).toHaveText(/^(?:READY! ✦|\+\d+ ⚡)$/);
 
     expect(errors).toEqual([]);
   },

@@ -187,20 +187,12 @@ async function meetWildKind(page: Page, kinds: ReadonlySet<string>): Promise<voi
     }
     const state = await readState(page);
     const target = state.wild.find((c) => kinds.has(c.kind) && c.mood === "chaos");
-    if (target === undefined) throw new Error("no Fish Cracker chaos critter in plaza");
+    if (target === undefined) throw new Error(`no Fish Cracker chaos critter in ${state.area}`);
     if (target.cooldownTicks > 0) await step(page, target.cooldownTicks + 2);
-    // Detour along clear north/south/east/west corridors when the central fountain sits between.
-    if (tries % 2 === 1) {
-      const corridorY = target.y < 560 ? 395 : 810;
-      const corridorX = target.x < 740 ? 540 : 960;
-      if (Math.abs(state.player.y - corridorY) > 60) {
-        await walk(page, "x", corridorX);
-        if ((await readBattle(page)) !== null) continue;
-        await walk(page, "y", corridorY);
-        if ((await readBattle(page)) !== null) continue;
-      }
+    if (tries % 2 === 0) {
       await walk(page, "x", target.x);
-      if ((await readBattle(page)) !== null) continue;
+      const engaged = await readBattle(page);
+      if (engaged !== null && kinds.has(engaged.critterId)) return;
       await walk(page, "y", target.y);
     } else {
       await walk(page, "y", target.y);
@@ -246,8 +238,18 @@ test(
     await finishDialogue(page, 1);
     expect((await readState(page)).treats).toEqual({ "fish-cracker": 1 });
 
-    // Enter a wild Plaza critter battle (Raccoon, Pup, or Cat) and advance to command phase.
-    await walkSafe(page, "x", 560);
+    // Walk east out of cleared safe Plaza into open-world Sunberry Lane to meet a wild Pup.
+    await walkSafe(page, "y", 450);
+    await walkSafe(page, "x", 1500);
+    await walkSafe(page, "y", 555);
+    await walkSafe(page, "x", 1620);
+    for (let wait = 0; wait < 25; wait += 1) {
+      if ((await readState(page)).transition === null && (await readState(page)).area === "lane") {
+        break;
+      }
+      await step(page, 4);
+    }
+    expect((await readState(page)).area).toBe("lane");
     await meetWildKind(page, FISH_CRACKER_FAVOURITES);
     await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
     const critterId = (await readBattle(page))?.critterId ?? "";
@@ -271,6 +273,10 @@ test(
     const fishItem = page.locator('.battle-treat-item[data-treat="fish-cracker"]');
     await expect(fishItem).toBeVisible();
     await fishItem.click();
+    await step(page, 2);
+    if ((await readBattle(page))?.allyTarget !== undefined) {
+      await press(page, "Enter");
+    }
     await step(page, 12);
 
     const afterTreat = await readBattle(page);

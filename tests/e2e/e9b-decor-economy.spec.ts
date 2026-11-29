@@ -314,7 +314,7 @@ test.describe("Track E9B: Keepsake Blessings, Bedroom & Clubhouse Decor, Economy
         coins: 5,
         tickets: 10,
         caughtFish: { minnow: 1, starfish: 1 },
-        player: { x: 785, y: 495 },
+        player: { x: 760, y: 315 },
         facing: "up",
       }));
 

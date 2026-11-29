@@ -301,7 +301,21 @@ describe("Milestone 90: evaluateBattlePortraits", () => {
       energy: 1,
       resolveImage: stubImage,
     });
-    expect(lowItems.every((item) => item.mood === "flustered")).toBe(true);
+    expect(lowItems.map((item) => `${item.id}:${item.mood}`)).toEqual([
+      "fae:flustered",
+      "maddie:cozy",
+      "sue:cozy",
+    ]);
+
+    const legacyLowItems = evaluateBattlePortraits({
+      battle: lowEnergy,
+      view: null,
+      partyIds: ["maddie", "sue"],
+      partyCommands,
+      energy: 1,
+      resolveImage: stubImage,
+    });
+    expect(legacyLowItems.every((item) => item.mood === "flustered")).toBe(true);
   });
 
   it("switches to radiant when Together! is ready or actively unleashing", () => {

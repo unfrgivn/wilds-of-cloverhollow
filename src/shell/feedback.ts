@@ -223,8 +223,10 @@ export function hapticForTick(
   const encoreTrophyEarned =
     (next.encore?.trophies.length ?? 0) > (previous.encore?.trophies.length ?? 0);
   const soothedNow = previous.battle?.phase !== "soothed" && next.battle?.phase === "soothed";
-  const firstStrikeStarted =
-    previous.battle === null && next.battle !== null && next.battle.firstStrike !== undefined;
+  const enteredBattle = previous.battle === null ? next.battle : null;
+  const firstStrikeStarted = enteredBattle?.firstStrike !== undefined;
+  const ambushPlayerStarted = enteredBattle?.ambush === "player";
+  const ambushEnemyStarted = enteredBattle?.ambush === "enemy";
   const dualComboStarted =
     isDualComboCommand(next.battle?.command) &&
     (previous.battle?.command !== next.battle?.command ||
@@ -243,13 +245,15 @@ export function hapticForTick(
     cutsceneSfxStep && nextCutscene.tickSfx.some((cue) => CUTSCENE_CELEBRATE_CUES.has(cue));
   const pgHaptic = sameArea ? playgroundHaptic(previous, next) : null;
   if (
-    options?.goldenCooked === true || soothedNow || firstStrikeStarted || dualComboStarted ||
-    bossPhase2Started || puzzleSolvedNow || encoreTrophyEarned || pgHaptic === "celebrate" ||
-    cues.some((cue) => CELEBRATE_HAPTIC_CUES.has(cue)) || cutsceneCelebrate
+    options?.goldenCooked === true || soothedNow || firstStrikeStarted || ambushPlayerStarted ||
+    dualComboStarted || bossPhase2Started || puzzleSolvedNow || encoreTrophyEarned ||
+    pgHaptic === "celebrate" || cues.some((cue) => CELEBRATE_HAPTIC_CUES.has(cue)) ||
+    cutsceneCelebrate
   ) {
     return "celebrate";
   }
   if (
+    ambushEnemyStarted ||
     (cues.includes("battle-hit") && next.battle?.lastGrade === "great") ||
     cues.some((cue) => MEDIUM_HAPTIC_CUES.has(cue))
   ) {
@@ -431,17 +435,9 @@ export function shouldClearRest(
   next: State,
 ): boolean {
   return (
-    input.move.x !== 0 ||
-    input.move.y !== 0 ||
-    input.cancel ||
-    input.menu ||
-    previous.area !== next.area ||
-    next.dialogue !== null ||
-    next.battle !== null ||
-    next.arcade !== null ||
-    next.journalOpen ||
-    next.transition !== null ||
-    next.finale !== null
+    input.move.x !== 0 || input.move.y !== 0 || input.cancel || input.menu ||
+    previous.area !== next.area || next.dialogue !== null || next.battle !== null ||
+    next.arcade !== null || next.journalOpen || next.transition !== null || next.finale !== null
   );
 }
 

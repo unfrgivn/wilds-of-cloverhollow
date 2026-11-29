@@ -112,13 +112,14 @@ function resolveRealPortrait(
 }
 
 describe("Milestone 283: Live 5-Expression Battle Party Portraits & Crowned Bookmarks", () => {
-  it("maps all 5 BattlePortraitMood values exhaustively to valid portraits.json frames", () => {
+  it("maps all 6 BattlePortraitMood values exhaustively to valid portraits.json frames", () => {
     const expected: Record<BattlePortraitMood, PortraitExpression> = {
       cozy: "neutral",
       eager: "determined",
       cheering: "happy",
       radiant: "happy",
       flustered: "worried",
+      startled: "surprised",
     };
 
     const allMoods: readonly BattlePortraitMood[] = [
@@ -127,6 +128,7 @@ describe("Milestone 283: Live 5-Expression Battle Party Portraits & Crowned Book
       "cheering",
       "radiant",
       "flustered",
+      "startled",
     ];
 
     for (const mood of allMoods) {
@@ -207,14 +209,35 @@ describe("Milestone 283: Live 5-Expression Battle Party Portraits & Crowned Book
     expect(togetherReady.items.every((item) => item.mood === "radiant")).toBe(true);
     expect(togetherReady.calls.every((call) => call.expression === "happy")).toBe(true);
 
-    // 5. Burst damage (non-great) and low life (energy <= 1): worried across whole party.
+    // 5. Burst damage (non-great) worries the whole party; low life reacts per character
+    // (falling back to shared `energy <= 1` when `view` omits `partyVitals`).
     const burst = capture(makeBattle({ phase: "burstResult", lastGrade: "miss", energy: 4 }));
     expect(burst.items.every((item) => item.mood === "flustered")).toBe(true);
     expect(burst.calls.every((call) => call.expression === "worried")).toBe(true);
 
     const lowLife = capture(makeBattle({ phase: "command", energy: 1 }), 1);
-    expect(lowLife.items.every((item) => item.mood === "flustered")).toBe(true);
-    expect(lowLife.calls.every((call) => call.expression === "worried")).toBe(true);
+    expect(lowLife.items.map((item) => `${item.id}:${item.mood}`)).toEqual([
+      "fae:flustered",
+      "maddie:cozy",
+      "sue:cozy",
+      "jordan:cozy",
+    ]);
+    expect(lowLife.calls).toEqual([
+      { id: "fae", expression: "worried" },
+      { id: "maddie", expression: "neutral" },
+      { id: "sue", expression: "neutral" },
+      { id: "jordan", expression: "neutral" },
+    ]);
+
+    const legacyLowLife = evaluateBattlePortraits({
+      battle: makeBattle({ phase: "command", energy: 1 }),
+      view: null,
+      partyIds: ["maddie", "sue", "jordan"],
+      partyCommands,
+      energy: 1,
+      resolveImage: resolveRealPortrait,
+    });
+    expect(legacyLowLife.every((item) => item.mood === "flustered")).toBe(true);
 
     // 6. Backwards-compatible 1-arg resolveImage callers remain valid.
     const legacyItems = evaluateBattlePortraits({

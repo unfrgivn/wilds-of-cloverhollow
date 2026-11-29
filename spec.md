@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 328)
+Last updated: 2026-11-28 (Milestone 329)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -587,6 +587,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   `"celebrate"` on Golden Chef (`goldenCooked`), `soothed` transition,
   Overworld Tool First-Strike battle entry (`previous.battle === null` into
   `next.battle.firstStrike !== undefined`),
+  directional Sneak-Up Surprise Hit battle entry (`previous.battle === null` into
+  `next.battle.ambush === "player"`, Milestone 328),
   Dual-Friend Synergy Combo start (`isDualComboCommand`), Boss Phase-2 shift
   (crossing 50% calm on single-foe or multi-foe mini-bosses), Spatial
   Puzzle solve (`puzzleArea.lastSolved` transition), new Boss Encore Star Trophy
@@ -596,7 +598,8 @@ ios/            Capacitor iOS project (from Milestone 4).
   `fish-catch`, `level-up`, `sticker`, `skee-hundred`, `taco-order`, and
   choreographed cutscene SFX steps emitting `chime-blue`, `sticker`, or
   `prize-won` (`cutscene.tickSfx` on advancing `cutscene.tick`);
-  `"medium"` on `GREAT!` `battle-hit`, Coral Slide landing
+  `"medium"` on Enemy Ambush battle entry (`previous.battle === null` into
+  `next.battle.ambush === "enemy"`, Milestone 328), `GREAT!` `battle-hit`, Coral Slide landing
   (`playground.active.kind === "slide"` crossing `Math.floor(duration * 0.84)`),
   `comet-bump`, `lasso-twirl`, `cook-ding`,
   `taco-oops`, and `battle-faint`; and `"light"` on newly applied Cozy Battle
@@ -5663,12 +5666,26 @@ trunks keep its two exits.
   each active fighting party member (excluding flute friends). Each
   `.battle-portrait` card combines a 34 px circular die-cut watercolor bust
   medallion (mapped through `evaluateBattlePortraits` and
-  `battleMoodToExpression(mood)` for `cozy`, `eager`, `cheering`, `flustered`,
-  and `radiant` moods plus zero-text inline SVG corner badges), bold character
+  `battleMoodToExpression(mood)` across all 6 moods and all 5 hand-painted
+  `PortraitExpression`s — `cozy -> neutral`, `eager -> determined`,
+  `cheering`/`radiant -> happy`, `flustered -> worried`, and
+  `startled -> surprised` — plus zero-text inline SVG corner badges including
+  the coral-magenta `"!"` pip `.battle-portrait-icon-startled` and `"surprised"`
+  ARIA label, Milestone 328), bold character
   name (`.battle-portrait-name`), compact `EN` pill (`.battle-portrait-stat.is-en`),
   and visual `HP` / `MP` progress bars (`.battle-party-bar.is-hp` and
   `.battle-party-bar.is-mp` with numeric `HP <cur>/<max>` and `MP <cur>/<max>`
-  readouts inside `.battle-portrait-vitals`). Pure
+  readouts inside `.battle-portrait-vitals`). `evaluateBattlePortraits` reacts
+  independently to each character's own `view?.partyVitals` entry (falling back
+  to shared `energy <= 1` when `partyVitals` is omitted): resting (`0 HP`)
+  members stay `"flustered"` (`"worried"`) outside victory (`soothed`/`reward`),
+  standing members gasp `"startled"` (`"surprised"`) on Enemy Ambush intros
+  (`phase === "intro" && ambush === "enemy"`), beam `"radiant"` (`"happy"`) when
+  `Together!` is ready or active, cheer `"cheering"` (`"happy"`) on victory,
+  `GREAT!` attacks, Sneak-Up Surprise Hit intros (`ambush === "player"`), and
+  lucky burst dodges (`burstResult && lastGrade === "great"`), look `"flustered"`
+  (`"worried"`) individually when `life <= 1` or on non-dodged burst hits, and
+  show `"eager"` (`"determined"`) on their own active turn. Pure
   `classifyBattleHealthState(life, lifeMax)` sets `data-health-state` to
   `"ok"` (clover green), `"caution"` (`<= 50%`, warm amber), `"danger"`
   (`life <= 1 || life / lifeMax <= 0.35`, coral-red outline glow, pulsing

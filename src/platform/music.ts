@@ -1,19 +1,11 @@
 import type { MusicTrack } from "../core";
 import {
-  battleTensionNotes,
-  JOURNAL_DUCK_GAIN,
-  JOURNAL_FILTER_HZ,
-  lanternShimmerNote,
-  nextBarAdaptiveState,
-  TENSION_PERCUSSION_BOOST,
+  battleTensionNotes, JOURNAL_DUCK_GAIN, JOURNAL_FILTER_HZ,
+  lanternShimmerNote, nextBarAdaptiveState, TENSION_PERCUSSION_BOOST,
 } from "./music-mix";
 import {
-  phraseDynamics,
-  rampParam,
-  scheduleInstrumentNote,
-  VOICE_PAN,
-  type PhraseDynamics,
-  type ScheduledNote,
+  phraseDynamics, rampParam, scheduleInstrumentNote, VOICE_PAN,
+  type PhraseDynamics, type ScheduledNote,
 } from "./music-synth";
 import { scores, type InstrumentVoice, type PlayableTrack, type Score } from "./scores";
 

@@ -14783,5 +14783,13 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 8/8 Chromium & WebKit Skill
   Book e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 407: 100% 10-of-10 Journal 2D Grid Euclidean-Modulo `ArrowUp` Closure (`journal-postcards.ts`, `journal-jukebox.ts`, `journal-skill-book.ts` via shared `stepGridCardIndex`) & Final 3 Tiny Trims Enforcing a Historic 100% Global `<= 450`-Line `src/` Architecture Gate (Track E19DL) **Status:** ✅ Completed (2026-11-29)
+- **100% 10-of-10 Journal 2D Grid Unification (`src/ui/journal-postcards.ts` `< 345`, `src/ui/journal-jukebox.ts` `< 360`, `src/ui/journal-skill-book.ts` `< 340`):**
+  - Replaces the final 3 duplicated inline `(idx - cols + len) % len` ternaries with shared Euclidean-modulo `stepGridCardIndex(idx, len, key, cols)` from `src/ui/journal-nav.ts`, eliminating negative-index `ArrowUp` breakage on 1–2-card Postcard Scrapbook 3-column desktop grids and 1-track `♥ Favorites` 2-column Soundtrack Album grids so 100% (10 of 10) of ALL 2D card-grid modals (`chronicle`, `encore`, `ribbons`, `hearts`, `gems-ledger`, `arcade`, `world-atlas`, `postcards`, `jukebox`, `skill-book`) share `stepGridCardIndex`.
+- **Final 3 Tiny Trims Enforcing a Historic 100% Global `<= 450`-Line `src/` Architecture Gate:**
+  - Cleanly compacts `src/render/battle-choreography.ts` (`453 -> 442 <= 448`), `src/platform/music.ts` (`451 -> 443 <= 448`), and `src/render/npc-life.ts` (`451 -> 441 <= 448`) with zero behavioral, visual, audio, or replay-hash changes, bringing 100% of all non-`types.ts` `.ts` modules across all of `src/` (including `src/main.ts` at `448`) strictly to `<= 450` lines.
+- Evidence: `tests/unit/milestone-407.test.ts` and `tests/e2e/milestone-407.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-407`, `406`, `405`, `404`, `401`, `399`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `70` CSS files guarded), and Chromium & WebKit e2e (`milestone-407`, `406`, `382`, `331`, `342`, `battle-scene`, `plaza`, `0` snapshot diffs).
+
 
 

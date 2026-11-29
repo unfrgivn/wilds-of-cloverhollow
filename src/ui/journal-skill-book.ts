@@ -1,6 +1,8 @@
 import "./journal-skill-book.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+} from "./journal-nav";
 import {
   createSkillBookStatusStrip,
   HEADER_SKILL_BOOK_MARKUP,
@@ -300,11 +302,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     const len = cards.length;
     if (len === 0) return true;
     const idx = cards.findIndex((node) => node === document.activeElement);
-    const next = key === "Home" ? 0 : key === "End" ? len - 1
-      : key === "ArrowRight" ? (idx === -1 ? 0 : (idx + 1) % len)
-      : key === "ArrowLeft" ? (idx === -1 ? len - 1 : (idx - 1 + len) % len)
-      : key === "ArrowDown" ? (idx === -1 ? 0 : (idx + 2) % len)
-      : key === "ArrowUp" ? (idx === -1 ? len - 1 : (idx - 2 + len) % len) : null;
+    const next = stepGridCardIndex(idx, len, key, 2);
     if (next !== null) {
       stop();
       const target = cards[next];

@@ -1,7 +1,9 @@
 import "./journal-postcards.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+} from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { deliverPostcard } from "./postcard";
 import { createPostcardFrameBar } from "./postcard-frame-bar";
@@ -328,11 +330,7 @@ export function createJournalPostcardsAlbum(
     if (len === 0) return true;
     const idx = tileButtons.findIndex((btn) => btn === document.activeElement);
     const cols = window.innerWidth <= 900 || window.innerHeight <= 500 ? 2 : 3;
-    const next = key === "Home" ? 0 : key === "End" ? len - 1
-      : key === "ArrowRight" ? (idx === -1 ? 0 : (idx + 1) % len)
-      : key === "ArrowLeft" ? (idx === -1 ? len - 1 : (idx - 1 + len) % len)
-      : key === "ArrowDown" ? (idx === -1 ? 0 : (idx + cols) % len)
-      : key === "ArrowUp" ? (idx === -1 ? len - 1 : (idx - cols + len) % len) : null;
+    const next = stepGridCardIndex(idx, len, key, cols);
     if (next !== null) {
       stop(); const target = tileButtons[next];
       target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });

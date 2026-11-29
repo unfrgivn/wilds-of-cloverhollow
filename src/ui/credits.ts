@@ -22,10 +22,7 @@ export const DEFAULT_ENDING_POSTCARD: CreditsPostcardView = {
   caption: "Morning walk to school · Cloverhollow",
 };
 
-export type CreditsSavePostcardPayload = {
-  image: HTMLImageElement;
-  summary: readonly string[];
-};
+export type CreditsSavePostcardPayload = { image: HTMLImageElement; summary: readonly string[] };
 
 export type CreditsView = {
   visible: boolean;
@@ -90,6 +87,9 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     ) {
       event.preventDefault(); event.stopPropagation();
       applyModalScrollKey([screen], event.key); return;
+    }
+    if (event.repeat && unmodified && event.key === "Backspace") {
+      event.preventDefault(); event.stopPropagation(); return;
     }
     if (event.repeat) return;
     if (

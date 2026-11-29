@@ -231,11 +231,16 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
   window.addEventListener(
     "keydown",
     (event) => {
-      if (panel.hidden || event.repeat) return;
+      if (panel.hidden) return;
       if (
         event.target instanceof HTMLElement &&
         event.target.closest("input, textarea, select") !== null
-      ) {
+      ) return;
+      if (event.repeat) {
+        if (
+          !event.ctrlKey && !event.metaKey && !event.altKey &&
+          (event.code === "Backspace" || event.key === "Backspace")
+        ) { event.preventDefault(); event.stopPropagation(); }
         return;
       }
       const action = fluteWheelShortcutAction(event);

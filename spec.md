@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 442 + Phase D + PR #80/#81 Complete: New Discovery! Walkthrough Shell-Level Home/End & Shift-Safe modalDigitIndex Parity + sound-cues/map-fullscreen-icons Splits, Battle Recovery Maddie's Cozy Coach Tip & Desktop 1/2 Keycaps + Valley Merit Ribbon Toast Live N/20 Progress Pill & Tap-to-Dismiss, Docked Journal MAP Home/End & N/Shift+N/,/. Full Keyboard Parity, Seated Touch SIT Prompt Clean Suppression & New Discovery! Walkthrough Step Progress Bar + Universal Keyboard Parity, Docked Journal MAP KeyC Focus-Current-Land Parity & Historic 100% Global <=420-Line src/ Gate, Cozy Rest-Spot Living Serenity, Journal OPTIONS Music Box Repeat-Safe Arrows & KeyR Reset, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Save Bookmarks Anti-Double-Confirm & Unified 84-CSS A11y Gate, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 443 + Phase D + PR #80/#81 Complete: Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Walkthrough Shell Home/End & Shift-Safe modalDigitIndex Parity, Battle Recovery Maddie's Cozy Coach Tip & Desktop 1/2 Keycaps + Valley Merit Ribbon Toast Live N/20 Progress Pill & Tap-to-Dismiss, Docked Journal MAP Home/End & N/Shift+N/,/. Full Keyboard Parity, Seated Touch SIT Prompt Clean Suppression & New Discovery! Step Progress Bar, Historic 100% Global <=420-Line src/ Gate, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2500,7 +2500,19 @@ ios/            Capacitor iOS project (from Milestone 4).
     defensive CSS hiding across all root overlay flags `data-photo="on"`,
     `data-battle="open"`, `data-journal="open"`, `data-title="open"`,
     `data-credits="open"`, and `data-arcade="open"` plus `harness`, Milestone
-    148).
+    148). In Milestone 442, pure zero-cycle `src/ui/npc-chatter-portrait.{ts,css}`
+    (routed into `ui-overlays`, leaving `src/ui/npc-chatter.css` untouched) wires
+    `createChatterPortraitSlot()` into `src/ui/npc-chatter.ts` at the start of
+    `.npc-chatter-header` (`npcChatterPortraitCast` across all 22
+    `ExpressionCastId`s with strict §1.2 Milo secrecy — never mapping
+    `"hooded-kid"`, `"stranger"`, or `"???"` to `"milo"` — and
+    `npcChatterExpression`: `worry -> worried`, `lantern -> surprised`,
+    `warm`/`music`/`banter -> happy`, `normal -> neutral`) to display a 0-churn
+    cached, lazily preloaded `22 px` (`18 px` compact `@media (max-height: 500px)`
+    phone) circular watercolor bust medallion (`.npc-chatter-medallion`,
+    `aria-hidden="true"`, toggling `.npc-chatter.has-portrait` before
+    `clampChatterPosition` measurement so viewport bounds remain unclipped) while
+    keeping `.npc-chatter-portrait` strictly `hidden` on non-portrait townsfolk.
     `renderInfo().npcLife` exposes read-only
     `{ stage, activeToolEventId, npcs, party, chatter }` (with each `npcs` entry
     including live `{ id, x, y, moving, attention, facing, emote }`).

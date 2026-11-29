@@ -15511,5 +15511,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-442.test.ts` plus Chromium & WebKit e2e (`milestone-439`, `e27-living-title-discoveries`, `milestone-420`, `map-fullscreen`, `sound`).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-442`, `441`, `438`, `434`, `377`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `84` CSS files guarded), and Chromium & WebKit e2e (`milestone-441`, `439`, `420`, `map-fullscreen`, `e27-living-title-discoveries`, `sound`, `0` snapshot diffs).
 
+## Milestone 443: Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions (`src/ui/npc-chatter-portrait.{ts,css}`, `src/ui/npc-chatter.ts`) **Status:** ✅ Completed (2026-11-29)
+- Brings Cloverhollow's living-world overhead ambient NPC chatter bubbles alive
+  with crisp `22 px` (`18 px` phone) circular painted watercolor bust medallions
+  for all **22 cast-atlas characters** (`Grandpa Barnaby`, `Chef Bea`, `Ranger
+  Fern`, `Ms. Maple`, `Coach Ash`, `Mr. Pip`, `Ms. Coral`, `Mrs. Flurry`, `Ms.
+  Rowan`, `Chef Mateo`, `Principal Mr. Bell`, `Mom`, `Dad`, `Oliver`, `Sue`,
+  `Jordan`, `Maddie`, `Mayor Clover`, `Rosie`, `Buster`, `Fae`, plus post-reveal
+  `Milo`), shifting expressions dynamically with chatter tone (`worry ->
+  worried`, `lantern -> surprised`, `warm`/`music`/`banter -> happy`, `normal
+  -> neutral`), cleanly hiding the slot on non-portrait townsfolk (`Gus`,
+  `Flora`, `Sammy`, `Pippa`), and strictly enforcing `spec.md` §1.2 secrecy —
+  zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/npc-chatter.css`, or `content/` edits, zero save-version
+  bumps, zero replay hash drift across all 78 sims, and 0 visual diffs across
+  all 6 area baseline specs & 99/99 `ui-gallery`.
+- Pure Tone-to-Expression & Medallion Slot (`src/ui/npc-chatter-portrait.ts`
+  `102 < 105`, `src/ui/npc-chatter-portrait.css` `49 < 55`,
+  `src/ui/npc-chatter.ts` `289 <= 420`):
+  - Exported pure `npcChatterExpression(tone)`, `npcChatterPortraitCast(npcId,
+    speakerName)`, and `createChatterPortraitSlot()` (routed cleanly into
+    `ui-overlays`, zero cycles, `lastKey` 0-churn caching, synced before
+    `clampChatterPosition` measurement, `#6b9e56` `:focus-visible`, zero bare
+    `:hover`, dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Evidence: `tests/unit/milestone-443.test.ts`,
+  `tests/e2e/milestone-443.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m442-chatter-portrait-1280.jpg` and
+  `m442-chatter-portrait-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**521/521 unit files / 3,128 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `167.41 kB`, max
+  non-vendor `409.42 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `85` CSS files guarded), 19/19
+  Chromium & WebKit Chatter e2e, and 110/110 Chromium `cafe`/`plaza`/`school`/
+  `sanctuary`/`lodge`/`bay`/`ui-gallery` tests.
+
 
 

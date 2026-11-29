@@ -1,5 +1,6 @@
 import "./npc-chatter.css";
 import { element, setAttribute, setStyle, setText, svgElement } from "./dom";
+import { createChatterPortraitSlot } from "./npc-chatter-portrait";
 import type { Insets } from "./sticker";
 
 export type NpcChatterTone =
@@ -193,9 +194,10 @@ export function createNpcChatter(root: HTMLElement): {
   bubble.hidden = true;
 
   const header = element("div", "npc-chatter-header", bubble);
+  const portraitSlot = createChatterPortraitSlot();
   const icon = buildToneIcon();
-  header.append(icon.svg);
-  const speaker = element("span", "npc-chatter-speaker", header);
+  const speaker = element("span", "npc-chatter-speaker");
+  header.append(portraitSlot.root, icon.svg, speaker);
   const text = element("div", "npc-chatter-text", bubble);
   bubble.append(buildTail());
 
@@ -227,6 +229,8 @@ export function createNpcChatter(root: HTMLElement): {
     if (!shown) return;
     setAttribute(bubble, "data-tone", view.tone);
     setAttribute(bubble, "data-npc", view.npcId);
+    const hasPortrait = portraitSlot.sync(view.npcId, view.speakerName, view.tone);
+    bubble.classList.toggle("has-portrait", hasPortrait);
     icon.setTone(view.tone);
     setText(speaker, view.speakerName);
     setText(text, view.text);

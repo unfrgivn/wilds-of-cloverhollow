@@ -14748,5 +14748,40 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-405.test.ts` and `tests/e2e/milestone-405.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: full `just check` (`484/484` unit files / `3,010/3,010` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `158.6 kB`, max app chunk `render-engine` `386.4 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `69` CSS files guarded), and Chromium & WebKit e2e (`milestone-405`, `403`, `359`, `362`, `383`).
 
+## Milestone 406: Party Skill Book Live Character Status Sheet & XP-to-Next-Level Progress Bar (`src/core/levels.ts`, `src/core/skills.ts`, `src/ui/journal-skill-book-status.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Turns Fae's Party Skill Book into a complete classic JRPG Character Status &
+  Progression sheet for Fae, Maddie, Sue & Jordan — displaying each joined
+  fighter's exact live `Lv N`, emerald-to-gold `role="progressbar"` XP bar
+  (`141/223 XP · 82 to Lv 6` or golden `★ MAX LEVEL`), and 5 live battle stat
+  chips (`♥ Life`, `⚡ En`, `✦ MP`, `★ Pwr`, `🛡 Grd`) on a single crisp row
+  (plus a cozy dashed preview strip for unjoined friends) — zero
+  `src/core/sim.ts`, `src/core/save.ts`, `src/main.ts`, `src/render/`,
+  `src/shell/`, `src/ui/journal-skill-book.css`, or `content/` edits, zero
+  save-version bumps, zero replay hash drift across all 78 sims, and 99/99
+  `ui-gallery` green.
+- Pure XP Progress & Fighter Stat Projection (`src/core/levels.ts` `176`,
+  `src/core/skills.ts` `372 < 385`):
+  - Exported pure `XpLevelProgress`, `xpProgressForXp(table, xp)`, and
+    `SkillBookActorStats` (via `vitalCapsForMember` + `statsForCommand`),
+    projecting live `xpProgress` & `stats` for joined actors and omitting both
+    cleanly for unjoined companions.
+- Zero-Cycle Status Sheet Strip (`src/ui/journal-skill-book-status.ts` `145 <
+  170`, `src/ui/journal-skill-book-status.css` `102 < 115`,
+  `src/ui/journal-skill-book.ts` `319 < 340`):
+  - Routed cleanly into `ui-journal-modals` with zero circular imports,
+    reference-identical `HEADER_SKILL_BOOK_MARKUP` re-export, polite atomic XP
+    readout, `role="progressbar"` + `role="list"`/`listitem` ARIA 1.2 parity,
+    100% zero-sticky-hover, `#6b9e56` `:focus-visible`, dual Reduced Motion,
+    and single-row clarity across `1280×720` and `874×402`.
+- Evidence: `tests/unit/milestone-406.test.ts`,
+  `tests/e2e/milestone-406.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m404-skill-book-status-1280.jpg` and
+  `m404-skill-book-status-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**483/483 unit files / 3,006 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `162.41 kB`, max
+  non-vendor `395.69 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 8/8 Chromium & WebKit Skill
+  Book e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

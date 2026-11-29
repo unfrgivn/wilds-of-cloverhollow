@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 405: First-Principles Fix for Filtered-Grid Negative-Modulo ArrowUp Across All 7 Journal 2D Grid Modals via Shared stepGridCardIndex + Zero-Cycle roam-interact.ts Split & Permanent <=450-Line src/core/ & src/ui/ Architecture Gates, World Explorer Atlas 2D Grid Keyboard Navigation & 100% Global <=455-Line src/ Architecture Gate Across All 480+ Non-types.ts Modules, Valley Chronicle Multi-Step ROUTE Breadcrumb Trail & 37-Puzzle Tool/Status Filter Bar, World Explorer Atlas Area Spotlight L Live OST Preview & <=455-Line Render Gate, 400+ Milestone Ship Certification & <=455-Line UI Gate, World Explorer Atlas Interactive Area Field Spotlight Cards, 100% Universal Journal OS-Chord Passthrough, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 406 + Phase D Complete: Party Skill Book Live Character Status Sheet & XP-to-Next-Level Progress Bar, Filtered-Grid Negative-Modulo ArrowUp Fix & <=450-Line Core/UI Gates, World Explorer Atlas 2D Grid Keyboard Navigation, Valley Chronicle Multi-Step ROUTE Breadcrumb Trail & 37-Puzzle Tool/Status Filter Bar, World Explorer Atlas Area Spotlight L Live OST Preview, 400+ Milestone Ship Certification, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8540,29 +8540,45 @@ trunks keep its two exits.
   plate), and `island-starlight-beacon` (sunlight prism + Sue plate + Lasso
   lever).
 - **Interactive Party Skill Book Modal** (Milestone 289; updated Milestone 342
-  for PR `#69`'s 20-skill Tier-3 Signature roster): pure zero-DOM/Pixi/I/O
-  `evaluatePartySkillBook(world, state)` (`src/core/skills.ts`) projects all 20
+  for PR `#69`'s 20-skill Tier-3 Signature roster; updated Milestone 404 with
+  Live Character Status Sheet & XP-to-Next-Level Progress Bar): pure
+  zero-DOM/Pixi/I/O `xpProgressForXp(table, xp)` (`XpLevelProgress`,
+  `src/core/levels.ts`, re-exported via `src/core/index.ts`) and
+  `evaluatePartySkillBook(world, state)` (`src/core/skills.ts`) project all 20
   staggered learnable Attacks & Spells across the 4 canonical fighters (`fae`,
   `maddie`, `sue`, `jordan`, 5 skills each, levels 3–12 including Lv 9–12 Tier-3
   Signature moves `Prism Lullaby`, `Sunbeam Nap`, `Bubble Reef Chorus`, and
   `Trailblazer Campfire`; `SkillBookEntry`, `SkillBookActor`,
-  `PartySkillBookSummary`), tracking `joined`, current `level`, `learnedCount`,
-  `totalCount`, per-skill `learned` (`joined && level >= unlockLevel`), `mpCost`,
-  `scope`, `checkKind`, and `summary`, wired lazily inside `buildJournalView`
+  `SkillBookActorStats`, `PartySkillBookSummary`), tracking `joined`, current
+  `level`, optional joined-only `xpProgress` (`level`, `xp`, `currentFloor`,
+  `nextThreshold`, `xpIntoLevel`, `xpSpan`, `xpToNext`, `percent`,
+  `isMaxLevel`) and live RPG `stats` (`lifeMax`, `energyMax`, `magicMax` via
+  `vitalCapsForMember`, plus `power`, `magic`, `guard` via `statsForCommand` on
+  `soothe`/`play`/`cast`/`juggle`), `learnedCount`, `totalCount`, per-skill
+  `learned` (`joined && level >= unlockLevel`), `mpCost`, `scope`, `checkKind`,
+  and `summary`, wired lazily inside `buildJournalView`
   (`src/shell/journal-view-model.ts`) onto `JournalFieldNoteSource.skillBook`
   (`src/ui/journal-field-note-data.ts`). Rendered by the hand-inked storybook
-  **Party Skill Book** modal (`src/ui/journal-skill-book.{ts,css}`, composed into
-  `src/ui/journal-field-note.ts`), launched from `.journal-skill-book-btn`
-  (`"✨ Skills"` / `"✨ Skills · N/20"`, `:root[data-touch="on"] min-height: 44px`)
-  in the Field Treasures Collections Hub Shelf; features a hand-inked `#47321f`
-  star-spellbook SVG header emblem (zero `<text>` nodes), `N/20 Learned` / golden
-  `★ 20/20 MASTERED!` count pill (`aria-live="polite"`, `aria-atomic="true"`),
-  4 character tabs with capitalized initial `aria-label`s (`Show Fae's skills`,
-  `Show Maddie's skills`, `Show Sue's skills`, `Show Jordan's skills`,
-  Milestone 295 / Track E19AU) and
+  **Party Skill Book** modal (`src/ui/journal-skill-book.{ts,css}` + zero-cycle
+  `src/ui/journal-skill-book-status.{ts,css}` routed into `ui-journal-modals`,
+  composed into `src/ui/journal-field-note.ts`), launched from
+  `.journal-skill-book-btn` (`"✨ Skills"` / `"✨ Skills · N/20"`,
+  `:root[data-touch="on"] min-height: 44px`) in the Field Treasures Collections
+  Hub Shelf; features a hand-inked `#47321f` star-spellbook SVG header emblem
+  (zero `<text>` nodes), `N/20 Learned` / golden `★ 20/20 MASTERED!` count pill
+  (`aria-live="polite"`, `aria-atomic="true"`), 4 character tabs with
+  capitalized initial `aria-label`s (`Show Fae's skills`, `Show Maddie's skills`,
+  `Show Sue's skills`, `Show Jordan's skills`, Milestone 295 / Track E19AU) and
   `26 px` (`22 px` phone) circular painted watercolor portrait medallions
   (`createPortraitMedallion`, `happy` when joined / `neutral` when unjoined,
   `Lv N · K/5` or `"Not joined"`, `aria-pressed`, `>= 44 px` touch parity), a
+  compact live Character Status & XP strip (`<section class="journal-skill-status">`
+  mounted between the actor tabs and skill grid: warm butter-sage gradient border
+  shifting golden at max level or dashed parchment for unjoined companions, bold
+  `Lv N` pill, emerald-to-gold `role="progressbar"` `.journal-skill-xp-track` +
+  polite atomic `formatXpProgressReadout` `"xpIntoLevel/xpSpan XP · N to Lv M"` /
+  `"★ MAX LEVEL"`, and 5 pastel `role="list"`/`role="listitem"` battle stat chips
+  `♥ Life`, `⚡ En`, `✦ MP`, `★ Pwr`, `🛡 Grd`), a
   `2×2 + full-width ★ Tier-3 Signature` skill cards grid
   (`role="list"`/`role="listitem"`) separating learned moves (warm cream/sky felt
   with `#f2b35e` Attack / `#8cb8f5` Spell left stripe, `★`, `Lv N`,

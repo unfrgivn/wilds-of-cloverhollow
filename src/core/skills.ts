@@ -9,7 +9,13 @@ import type {
   State,
   World,
 } from "./types";
-import { levelForXp } from "./levels";
+import {
+  levelForXp,
+  statsForCommand,
+  vitalCapsForMember,
+  xpProgressForXp,
+  type XpLevelProgress,
+} from "./levels";
 import type { BattleStatusId } from "./statuses";
 
 export type SkillId = `skill:${string}`;
@@ -283,6 +289,11 @@ export type SkillBookEntry = {
   rest?: number;
 };
 
+export type SkillBookActorStats = {
+  lifeMax: number; energyMax: number; magicMax: number;
+  power: number; magic: number; guard: number;
+};
+
 export type SkillBookActor = {
   id: SkillBookActorId;
   name: string;
@@ -291,6 +302,8 @@ export type SkillBookActor = {
   learnedCount: number;
   totalCount: number;
   skills: readonly SkillBookEntry[];
+  xpProgress?: XpLevelProgress;
+  stats?: SkillBookActorStats;
 };
 
 export type PartySkillBookSummary = {
@@ -299,12 +312,29 @@ export type PartySkillBookSummary = {
   actors: readonly SkillBookActor[];
 };
 
-const SKILL_BOOK_ACTORS: readonly { id: SkillBookActorId; fallbackName: string }[] = [
-  { id: "fae", fallbackName: "Fae" },
-  { id: "maddie", fallbackName: "Maddie" },
-  { id: "sue", fallbackName: "Sue" },
-  { id: "jordan", fallbackName: "Jordan" },
+const SKILL_BOOK_ACTORS: readonly {
+  id: SkillBookActorId; fallbackName: string; primaryCommand: SkillAnswersCommand;
+}[] = [
+  { id: "fae", fallbackName: "Fae", primaryCommand: "soothe" },
+  { id: "maddie", fallbackName: "Maddie", primaryCommand: "play" },
+  { id: "sue", fallbackName: "Sue", primaryCommand: "cast" },
+  { id: "jordan", fallbackName: "Jordan", primaryCommand: "juggle" },
 ];
+
+function actorBattleStats(
+  levels: World["levels"],
+  id: SkillBookActorId,
+  primaryCommand: SkillAnswersCommand,
+  level: number,
+): SkillBookActorStats | undefined {
+  if (levels.stats?.commands === undefined) return undefined;
+  const caps = vitalCapsForMember(levels, id, level);
+  const cmd = statsForCommand(levels, primaryCommand, level);
+  return {
+    lifeMax: caps.lifeMax, energyMax: caps.energyMax, magicMax: caps.magicMax,
+    power: cmd.power, magic: cmd.magic, guard: cmd.guard,
+  };
+}
 
 /** Evaluates all 20 staggered learnable party skills across Fae, Maddie, Sue, and Jordan. */
 export function evaluatePartySkillBook(
@@ -313,27 +343,30 @@ export function evaluatePartySkillBook(
 ): PartySkillBookSummary {
   let learnedTotal = 0;
   let totalSkills = 0;
-  const actors: SkillBookActor[] = SKILL_BOOK_ACTORS.map(({ id, fallbackName }) => {
-    const joined = id === "fae" || state.party.some((member) => member.id === id);
-    const level = actorLevelInState(world, state, id);
-    const name = id === "fae" ? fallbackName : (world.party[id]?.name ?? fallbackName);
-    const skills: SkillBookEntry[] = skillsForActor(world, id).map((skill) => ({
-      id: skill.id,
-      label: skill.label,
-      kind: skill.kind,
-      role: skill.role,
-      unlockLevel: skill.unlockLevel,
-      mpCost: skill.mpCost,
-      scope: skill.targetScope,
-      summary: skill.summary,
-      learned: joined && level >= skill.unlockLevel,
-      checkKind: skill.check?.kind ?? null,
-      rest: skill.rest,
-    }));
-    const learnedCount = skills.filter((entry) => entry.learned).length;
-    learnedTotal += learnedCount;
-    totalSkills += skills.length;
-    return { id, name, joined, level, learnedCount, totalCount: skills.length, skills };
-  });
+  const actors: SkillBookActor[] = SKILL_BOOK_ACTORS.map(
+    ({ id, fallbackName, primaryCommand }) => {
+      const member = id === "fae" ? undefined : state.party.find((entry) => entry.id === id);
+      const joined = id === "fae" || member !== undefined;
+      const rawXp = id === "fae" ? state.xp : (member?.xp ?? 0);
+      const xpProgress = joined ? xpProgressForXp(world.levels, rawXp) : undefined;
+      const level = xpProgress?.level ?? actorLevelInState(world, state, id);
+      const name = id === "fae" ? fallbackName : (world.party[id]?.name ?? fallbackName);
+      const stats = joined ? actorBattleStats(world.levels, id, primaryCommand, level) : undefined;
+      const skills: SkillBookEntry[] = skillsForActor(world, id).map((skill) => ({
+        id: skill.id, label: skill.label, kind: skill.kind, role: skill.role,
+        unlockLevel: skill.unlockLevel, mpCost: skill.mpCost, scope: skill.targetScope,
+        summary: skill.summary, learned: joined && level >= skill.unlockLevel,
+        checkKind: skill.check?.kind ?? null, rest: skill.rest,
+      }));
+      const learnedCount = skills.filter((entry) => entry.learned).length;
+      learnedTotal += learnedCount;
+      totalSkills += skills.length;
+      return {
+        id, name, joined, level, learnedCount, totalCount: skills.length, skills,
+        ...(xpProgress !== undefined ? { xpProgress } : {}),
+        ...(stats !== undefined ? { stats } : {}),
+      };
+    },
+  );
   return { learnedTotal, totalSkills, actors };
 }

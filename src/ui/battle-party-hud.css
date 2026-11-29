@@ -10,6 +10,15 @@
 .battle-portraits[hidden] {
   display: none;
 }
+.battle-party-alert-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
 @media (max-width: 959px) {
   .battle-portraits {
     display: none;

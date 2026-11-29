@@ -1,89 +1,36 @@
 import "../ui/qa.css";
-import type { State, TextSpeed } from "../core";
 import {
   readQaCheatSnapshot,
   thresholdForLevel,
-  type ConsoleContext,
   type ConsoleOutcome,
   type ToolName,
 } from "./console";
-import { qaEl as el, type PackState, type QaPack } from "./qa-packs";
+import {
+  buildSavesTab,
+  buildSettingsTab,
+  type QaConsoleHandlers,
+  type QaConsoleSnapshot,
+  type QaTabId,
+} from "./qa-console-ui";
+import { qaEl as el } from "./qa-packs";
 
 export { levelForThresholds, runConsoleCommand, thresholdForLevel } from "./console";
 export type { ConsoleContext, ConsoleOutcome } from "./console";
+export {
+  QA_SETTING_TOGGLES,
+  buildSavesTab,
+  buildSettingsTab,
+  qaSettingPressed,
+  type QaConsoleHandlers,
+  type QaConsoleSnapshot,
+  type QaSettingToggleId,
+  type QaSettingsSnapshot,
+} from "./qa-console-ui";
 export {
   createQaBadge, createQaError, createQaMenu, createQaTouchTrigger, createSandboxPack,
   ensureSandboxPack, loadQaPacks, loadQaSlots, qaPackFromUrl, saveQaSlot, shouldShowQaTouchTrigger,
 } from "./qa-packs";
 export type { PackState, QaPack, QaSlotMeta } from "./qa-packs";
-
-export type QaSettingToggleId =
-  | "gentleTiming"
-  | "keyHints"
-  | "reducedMotion"
-  | "muted"
-  | "photoMode"
-  | "navOverlay";
-
-export const QA_SETTING_TOGGLES: readonly { id: QaSettingToggleId; label: string }[] = [
-  { id: "gentleTiming", label: "Gentle Timing" },
-  { id: "keyHints", label: "Key Hints" },
-  { id: "reducedMotion", label: "Reduced Motion" },
-  { id: "muted", label: "Mute Audio" },
-  { id: "photoMode", label: "Photo Mode" },
-  { id: "navOverlay", label: "Nav Heatmap" },
-];
-
-export function qaSettingPressed(
-  settings: QaSettingsSnapshot,
-  id: QaSettingToggleId,
-): "true" | "false" {
-  return settings[id] === true ? "true" : "false";
-}
-
-export type QaSettingsSnapshot = {
-  gentleTiming: boolean;
-  keyHints: boolean;
-  reducedMotion: boolean;
-  muted: boolean;
-  textSpeed: TextSpeed;
-  photoMode: boolean;
-  canPhotoMode: boolean;
-  navOverlay?: boolean;
-};
-
-export type QaConsoleSnapshot = {
-  open: boolean;
-  focusInput: boolean;
-  activePack: QaPack | null;
-  entries: readonly PackState[];
-  state: State;
-  context: ConsoleContext;
-  partyNames: Readonly<Record<string, string>>;
-  settings: QaSettingsSnapshot;
-};
-
-// The QA console (Milestone 67, spec 11): a tabbed GUI + command line over
-// runConsoleCommand. The shell owns state, save slots, and settings; this DOM
-// panel stays lazy until first open so unused controls never enter the page.
-export type QaConsoleHandlers = {
-  getSnapshot: () => QaConsoleSnapshot;
-  run: (line: string) => ConsoleOutcome;
-  saveSlot: (name: string) => Promise<string>;
-  saveFile: () => string;
-  loadPack: (pack: PackState) => void;
-  resetGame: () => void;
-  close: () => void;
-  toggleGentleTiming: () => void;
-  toggleKeyHints: () => void;
-  toggleReducedMotion: () => void;
-  toggleMute: () => void;
-  setTextSpeed: (speed: TextSpeed) => void;
-  togglePhotoMode: () => void;
-  toggleNavOverlay?: () => void;
-};
-
-type QaTabId = "cheats" | "saves" | "settings";
 
 const TOOL_BUTTONS: readonly { id: ToolName; label: string }[] = [
   { id: "lantern", label: "Lantern" },
@@ -92,18 +39,15 @@ const TOOL_BUTTONS: readonly { id: ToolName; label: string }[] = [
   { id: "map", label: "Map" },
 ];
 
-const TEXT_SPEED_OPTIONS: readonly { id: TextSpeed; label: string }[] = [
-  { id: "cozy", label: "Cozy" },
-  { id: "brisk", label: "Brisk" },
-  { id: "instant", label: "Instant" },
+const SUPPLY_SLIDERS: readonly {
+  id: "coins" | "snacks" | "tickets";
+  label: string;
+  max: number;
+}[] = [
+  { id: "coins", label: "Coins", max: 999 },
+  { id: "snacks", label: "Snacks", max: 99 },
+  { id: "tickets", label: "Tickets", max: 999 },
 ];
-
-const SUPPLY_SLIDERS: readonly { id: "coins" | "snacks" | "tickets"; label: string; max: number }[]
-  = [
-    { id: "coins", label: "Coins", max: 999 },
-    { id: "snacks", label: "Snacks", max: 99 },
-    { id: "tickets", label: "Tickets", max: 999 },
-  ];
 
 const ACTION_BUTTONS: readonly { id: string; label: string; command: string }[] = [
   { id: "stickers-all", label: "All Stickers", command: "stickers all" },
@@ -112,6 +56,9 @@ const ACTION_BUTTONS: readonly { id: string; label: string; command: string }[] 
   { id: "garden-ripe", label: "Ripen Garden", command: "garden ripe" },
 ];
 
+// The QA console (Milestone 67, spec 11): a tabbed GUI + command line over
+// runConsoleCommand. The shell owns state, save slots, and settings; this DOM
+// panel stays lazy until first open so unused controls never enter the page.
 export function createQaConsole(root: HTMLElement, handlers: QaConsoleHandlers): {
   render: (snapshot: QaConsoleSnapshot) => void;
 } {
@@ -129,7 +76,6 @@ export function createQaConsole(root: HTMLElement, handlers: QaConsoleHandlers):
     let draggingSlider: HTMLInputElement | null = null;
     let lastSnapshot = handlers.getSnapshot();
     let lastMembersKey = "";
-    let lastPacksKey = "";
 
     const madePanel = el("main", "qa-console");
     madePanel.hidden = true;
@@ -408,111 +354,21 @@ export function createQaConsole(root: HTMLElement, handlers: QaConsoleHandlers):
     storySection.append(storyTitle, storyGrid);
     cheatsPanel.append(suppliesSection, levelSection, toolsSection, storySection);
 
-    // Tab 2: Saves
-    const savesPanel = el("section", "qa-console-panel qa-saves-panel");
-    savesPanel.setAttribute("role", "tabpanel");
-    savesPanel.dataset.qaPanel = "saves";
-    tabPanels.set("saves", savesPanel);
-
-    const slotBar = el("div", "qa-slot-bar");
-    const slotInput = document.createElement("input");
-    slotInput.type = "text";
-    slotInput.className = "qa-slot-input";
-    slotInput.dataset.qaSlotInput = "";
-    slotInput.autocomplete = "off";
-    slotInput.spellcheck = false;
-    slotInput.placeholder = "slot-name";
-    slotInput.setAttribute("aria-label", "QA slot name");
-    const saveSlotButton = el("button", "qa-action qa-slot-save");
-    saveSlotButton.type = "button";
-    saveSlotButton.dataset.qaSlotSave = "";
-    saveSlotButton.textContent = "Save Slot";
-    const submitSlot = async (): Promise<void> => {
-      const name = slotInput.value.trim();
-      const outcome = await executeCommand(`save ${name}`);
-      if (outcome?.kind === "save") slotInput.value = "";
-    };
-    saveSlotButton.addEventListener("click", () => { void submitSlot(); });
-    slotInput.addEventListener("keydown", (event) => {
-      if (event.code === "Enter") {
-        event.preventDefault();
-        void submitSlot();
-      }
+    // Tab 2: Saves & Tab 3: Settings
+    const savesTab = buildSavesTab({
+      executeCommand,
+      onReset: () => {
+        madeLog.replaceChildren();
+        handlers.resetGame();
+      },
+      onLoadPack: (pack) => handlers.loadPack(pack),
     });
-    const exportButton = el("button", "qa-action qa-slot-export");
-    exportButton.type = "button";
-    exportButton.dataset.qaSlotExport = "";
-    exportButton.textContent = "Export Save";
-    exportButton.addEventListener("click", () => { void executeCommand("export"); });
-    const resetButton = el("button", "qa-reset-btn");
-    resetButton.type = "button";
-    resetButton.dataset.qaReset = "";
-    resetButton.textContent = "New Game (Clean Reset)";
-    resetButton.addEventListener("click", () => {
-      madeLog.replaceChildren();
-      handlers.resetGame();
-    });
-    slotBar.append(slotInput, saveSlotButton, exportButton, resetButton);
+    tabPanels.set("saves", savesTab.panel);
 
-    const packsList = el("div", "qa-console-packs");
-    packsList.setAttribute("role", "list");
-    packsList.setAttribute("aria-label", "QA saves");
-    savesPanel.append(slotBar, packsList);
+    const settingsTab = buildSettingsTab(handlers, () => syncView(handlers.getSnapshot()));
+    tabPanels.set("settings", settingsTab.panel);
 
-    // Tab 3: Settings
-    const settingsPanel = el("section", "qa-console-panel qa-settings-panel");
-    settingsPanel.setAttribute("role", "tabpanel");
-    settingsPanel.dataset.qaPanel = "settings";
-    tabPanels.set("settings", settingsPanel);
-
-    const togglesGrid = el("div", "qa-chip-grid");
-    const settingActions: Record<QaSettingToggleId, () => void> = {
-      gentleTiming: handlers.toggleGentleTiming,
-      keyHints: handlers.toggleKeyHints,
-      reducedMotion: handlers.toggleReducedMotion,
-      muted: handlers.toggleMute,
-      photoMode: handlers.togglePhotoMode,
-      navOverlay: () => { handlers.toggleNavOverlay?.(); },
-    };
-    const settingButtons = new Map<QaSettingToggleId, HTMLButtonElement>();
-    for (const spec of QA_SETTING_TOGGLES) {
-      const button = el("button", "qa-toggle");
-      button.type = "button";
-      button.dataset.qaSetting = spec.id;
-      button.setAttribute("aria-pressed", "false");
-      button.textContent = spec.label;
-      button.addEventListener("click", () => {
-        settingActions[spec.id]();
-        syncView(handlers.getSnapshot());
-      });
-      settingButtons.set(spec.id, button);
-      togglesGrid.append(button);
-    }
-
-    const speedRow = el("div", "qa-speed-row");
-    const speedLabel = el("span", "qa-section-title");
-    speedLabel.textContent = "Text Speed";
-    const speedGroup = el("div", "qa-segmented");
-    speedGroup.setAttribute("role", "group");
-    speedGroup.setAttribute("aria-label", "Text speed");
-    const speedButtons = new Map<TextSpeed, HTMLButtonElement>();
-    for (const spec of TEXT_SPEED_OPTIONS) {
-      const button = el("button", "qa-seg-btn");
-      button.type = "button";
-      button.dataset.qaTextSpeed = spec.id;
-      button.setAttribute("aria-pressed", "false");
-      button.textContent = spec.label;
-      button.addEventListener("click", () => {
-        handlers.setTextSpeed(spec.id);
-        syncView(handlers.getSnapshot());
-      });
-      speedButtons.set(spec.id, button);
-      speedGroup.append(button);
-    }
-    speedRow.append(speedLabel, speedGroup);
-    settingsPanel.append(togglesGrid, speedRow);
-
-    body.append(cheatsPanel, savesPanel, settingsPanel);
+    body.append(cheatsPanel, savesTab.panel, settingsTab.panel);
     card.append(header, body, footer);
     madePanel.append(card);
     root.append(madePanel);
@@ -526,7 +382,6 @@ export function createQaConsole(root: HTMLElement, handlers: QaConsoleHandlers):
           : snapshot.activePack.label;
       modeBadge.classList.toggle("is-qa", snapshot.activePack !== null);
 
-      // Sync Cheats tab.
       const cheats = readQaCheatSnapshot(snapshot.context, snapshot.state, snapshot.partyNames);
       const supplyValues: Record<"coins" | "snacks" | "tickets", number> = {
         coins: cheats.coins,
@@ -566,44 +421,8 @@ export function createQaConsole(root: HTMLElement, handlers: QaConsoleHandlers):
       gemsButton.setAttribute("aria-pressed", String(cheats.gemsAll));
       fishButton.setAttribute("aria-pressed", String(cheats.fishAll));
 
-      // Sync Saves tab list only when entries or active pack id changed.
-      const activeId = snapshot.activePack?.id ?? "";
-      const packsKey = `${activeId}::${snapshot.entries
-        .map((item) => `${item.pack.id}:${item.pack.label}:${item.pack.tick}`)
-        .join("|")}`;
-      if (packsKey !== lastPacksKey) {
-        lastPacksKey = packsKey;
-        packsList.replaceChildren();
-        for (const item of snapshot.entries) {
-          const button = el("button", "qa-console-pack");
-          button.type = "button";
-          button.dataset.id = item.pack.id;
-          if (item.pack.id === activeId) button.setAttribute("aria-current", "true");
-          const label = el("strong", "qa-console-pack-label");
-          label.textContent = item.pack.label;
-          const note = el("small", "qa-console-pack-note");
-          note.textContent = item.pack.note;
-          button.append(label, note);
-          button.addEventListener("click", () => handlers.loadPack(item));
-          packsList.append(button);
-        }
-      }
-
-      // Sync Settings tab.
-      for (const spec of QA_SETTING_TOGGLES) {
-        settingButtons
-          .get(spec.id)
-          ?.setAttribute("aria-pressed", qaSettingPressed(snapshot.settings, spec.id));
-      }
-      const photoToggle = settingButtons.get("photoMode");
-      if (photoToggle !== undefined) {
-        photoToggle.disabled = !snapshot.settings.photoMode && !snapshot.settings.canPhotoMode;
-      }
-      for (const spec of TEXT_SPEED_OPTIONS) {
-        speedButtons
-          .get(spec.id)
-          ?.setAttribute("aria-pressed", String(snapshot.settings.textSpeed === spec.id));
-      }
+      savesTab.sync(snapshot);
+      settingsTab.sync(snapshot);
     };
 
     panel = madePanel;

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 329)
+Last updated: 2026-11-28 (Milestone 330)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -229,14 +229,25 @@ ios/            Capacitor iOS project (from Milestone 4).
   and pure zero-cycle `src/core/playground-types.ts` (`< 180` lines, extracted
   in Milestone 322 / Track E19BL for declarative playground types, tuning
   constants, `SANDBOX_TREASURES`, `isInteractivePlaygroundKind`, and
-  `playgroundPromptLabel`, re-exported identically via `src/core/playground.ts`
-  to keep `src/core/playground.ts` `< 620` lines), alongside modular
-  `src/shell/chrome-mount.ts` (`< 110` lines, mounting persistent UI overlay
-  singletons, touch tool buttons, and battle/dialogue chrome rendering so
-  `src/main.ts` stays `<= 695` lines and every single non-`types.ts` `.ts` file
-  across all of `src/` enforces a global `<= 700`-line ceiling), all re-exported
-  through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125,
-  186, 247 & 321).
+  `playgroundPromptLabel`), pure zero-cycle `src/core/playground-poses.ts`
+  (`< 220` lines, extracted in Milestone 330 / Track E19BQ for `smoothWave`,
+  `swingSeatPose`, `swingCheerSlots`, `slideRiderPose`, `pickSeesawPartner`,
+  `seesawPose`, `sandboxTreasureRoll`, and `binocularsVistaCamera`, re-exported
+  identically via `src/core/playground.ts` `< 460` lines), pure zero-cycle
+  `src/core/npc-conditions.ts` and `src/core/npc-party.ts` (`< 210` lines,
+  extracted in Milestone 330 / Track E19BQ for `PartyAttention`,
+  `PartyLifeEntry`, `PartyBanterOutcome`, `makePartyBubble`,
+  `evaluatePartyBanter`, and `evaluatePartyLife`, re-exported identically via
+  `src/core/npc-events.ts` `< 450` lines), and `src/core/battle.ts` (`<= 600`
+  lines), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
+  mounting persistent UI overlay singletons, touch tool buttons, and
+  battle/dialogue chrome rendering so `src/main.ts` stays `<= 695` lines, every
+  non-`types.ts` `.ts` file across all of `src/` stays `<= 700` lines, and every
+  single non-`types.ts` / non-`main.ts` `.ts` file across all of `src/` —
+  including 100% of `src/core/` — enforces a global `<= 600`-line architecture
+  ceiling in Milestone 330 / Track E19BQ), all re-exported through
+  `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186, 247,
+  321 & 329).
 - **Deterministic Cutscene & Stage Choreography Engine** (`src/core/cutscene.ts`,
   `src/content/cutscene-parsers.ts`, `content/cutscenes/*.json`,
   `src/render/cutscene-render.ts` with Pixi-free pure cutscene geometry/burst/emote
@@ -5692,6 +5703,16 @@ trunks keep its two exits.
   `"LOW!"` badge `.battle-portrait-alert`), or `"resting"` (`life <= 0`, muted
   card tint and `"Resting"` pill), with reduced-motion guards under both
   `@media (prefers-reduced-motion: reduce)` and `:root[data-reduced-motion="on"]`.
+  To give VoiceOver players parity with those visual trouble and resting cues
+  without altering any pixels, `createBattlePortraitStrip()` mounts a visually
+  hidden offscreen status region `.battle-party-alert-live` (`role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"`, styled offscreen in
+  `src/ui/battle-party-hud.css`) driven by pure `battlePartyHealthAlert`
+  (`src/ui/battle-meters.ts`, Milestone 330 / Track E19BQ): silent on initial
+  battle open, announcing `"<Name> is low on health!"` on transitions into
+  `"danger"`, `"<Name> is resting!"` on transitions into `"resting"`, and
+  `"<Name> is back up!"` when a resting member recovers, and clearing cleanly
+  when portraits hide.
   On the Pixi battle stage, `partyFormationSlots(width, height, scale, total)`
   in `src/render/battle-layout.ts` spreads the fighting team vertically across
   the battlefield: solo Fae (`total === 1`) remains at `(0.27*w, 0.59*h)`,
@@ -8499,8 +8520,14 @@ trunks keep its two exits.
 - The QA console (Milestone 67, upgraded to a unified tabbed storybook GUI;
   QA packs, save slots, menu, badge, touch trigger, and error UI extracted into
   `src/dev/qa-packs.ts` `< 265` lines and re-exported identically from
-  `src/dev/qa.ts` `< 640` lines in Milestone 303 / Track E19BA; further tightened
-  in Milestone 307 / Track E19BC by extracting pure zero-cycle
+  `src/dev/qa.ts` `< 640` lines in Milestone 303 / Track E19BA; further split in
+  Milestone 330 / Track E19BQ by extracting zero-cycle `src/dev/qa-console-ui.ts`
+  (`< 220` lines for `QaSettingToggleId`, `QA_SETTING_TOGGLES`,
+  `qaSettingPressed`, `QaSettingsSnapshot`, `QaConsoleSnapshot`,
+  `QaConsoleHandlers`, `buildSavesTab`, and `buildSettingsTab`, re-exported
+  identically from `src/dev/qa.ts` `< 480` lines) to enforce a global `<= 600`-line
+  ceiling across every non-`types.ts` / non-`main.ts` file in `src/`; further
+  tightened in Milestone 307 / Track E19BC by extracting pure zero-cycle
   `src/core/puzzles-lasso.ts` (`< 310` lines, re-exporting `triggerLasso` &
   `stepLassoSwing` identically from `src/core/puzzles.ts` `< 560` lines) and
   modular `src/shell/audio-sync.ts` (`< 100` lines, slimming `src/main.ts`

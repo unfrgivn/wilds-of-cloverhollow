@@ -147,8 +147,7 @@ async function boot(): Promise<void> {
       canPhotoMode: () => canPhotoMode({ ...overlayContext(), qaConsoleOpen: false }),
       setPhotoMode: photo.setMode, isNavOverlayVisible: () => view.isNavHeatmapVisible(),
       setNavOverlayVisible: (on) => view.setNavHeatmap(on),
-    }),
-  });
+    }), });
   if (qa !== null) title.onQa(qa.openMenu);
   const assets = createShellAssets({
     world: content.world, uiRoot, invalidate, onHole: createMoleHoleHandler(touch),
@@ -171,8 +170,7 @@ async function boot(): Promise<void> {
     discoveryOpen: discoveries.isOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false,
     qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false,
     loading: areaLoader.isLoading(),
-  });
-  journal.onEnterPhotoMode(photo.enterFromJournal);
+  }); journal.onEnterPhotoMode(photo.enterFromJournal);
   const battlePeek = createBattlePeekController({ inBattle: () => state.battle !== null,
     canPeek: () => canBattlePeek(overlayContext()), playEffect: sound.playEffect,
     lightHaptic, invalidate });
@@ -250,10 +248,9 @@ async function boot(): Promise<void> {
     if (!state.journalOpen || titleMode !== null || qaMenuOpen) jukeboxTrack = null;
     const titleOrQaOpen = titleMode !== null || qaMenuOpen;
     const { soundtrack, jukebox } = audioSync.syncSoundtrack(state, jukeboxTrack, titleOrQaOpen);
-    devLog?.logMusic(soundtrack);
+    devLog?.logMusic(soundtrack); const inputMode = inputShortcuts.inputMode();
     const arcadeState = arcadeView(
       content.world, state, gameSettings.gentleTiming(), getCozyWeatherMode());
-    const inputMode = inputShortcuts.inputMode();
     assets.renderOverlays(arcadeState, tickEffects.activeArcadeRecord(), inputMode);
     assets.warmJournalOnRender(state, wasJournalOpen, () => state.journalOpen);
     wasJournalOpen = state.journalOpen;
@@ -345,8 +342,7 @@ async function boot(): Promise<void> {
       titleCtrl.openFromOverlay("continue", frame); return; }
     const previous = state, stepped = step(content.world, state, input, {
       ...baseStepOpts, bossSignatureChecks: !paused && !harnessStepping,
-      cutscenes: !paused && !harnessStepping,
-    });
+      cutscenes: !paused && !harnessStepping });
     state = stepped.state; previousState = state.area === previous.area ? previous : state;
     tickEffects.afterStep({ previous, state, input, events: stepped.events, confirmEdge,
       dismissedLevelUp, paused, harnessStepping });
@@ -385,8 +381,7 @@ async function boot(): Promise<void> {
     saveSession, bannerTracker, saveToast, areaLoader, assets, view, tickEffects, audioSync, sound,
     ribbonSync, discoveries, defeat, vitals, clubhouseHub, photo, maddieWayfinder, inputShortcuts,
     closeEncoreShrine: () => encoreShrine?.closeSilent(), resetQa: () => qa?.reset(),
-    renderNow: () => render(), invalidate,
-  });
+    renderNow: () => render(), invalidate });
   render(); app.render(); uiRoot.hidden = false; dismissBootLoader(document); inputShortcuts.bind();
   if (qaEnabled) { const { installShellHook } = await import("./dev/hook");
     installShellHook({

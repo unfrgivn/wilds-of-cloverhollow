@@ -60,25 +60,12 @@ export type JournalFieldNoteSource = {
 };
 
 export type FieldNoteData = {
-  kind: InspectedJournalItem["kind"];
-  signature: string;
-  ariaLabel: string;
-  rare: boolean;
-  portraitHidden: boolean;
-  portraitImage: AtlasImage | null;
-  portraitAriaLabel: string | null;
-  charmId: KeepsakeId | null;
-  name: string;
-  subtitle: string;
-  oldFriend: boolean;
-  foundKey: string;
-  foundValue: string;
-  detailKey: string;
-  detailValue: string;
+  kind: InspectedJournalItem["kind"]; signature: string; ariaLabel: string; rare: boolean;
+  portraitHidden: boolean; portraitImage: AtlasImage | null; portraitAriaLabel: string | null;
+  charmId: KeepsakeId | null; name: string; subtitle: string; oldFriend: boolean;
+  foundKey: string; foundValue: string; detailKey: string; detailValue: string;
   feelings: readonly CritterFieldNote["feelings"][number][] | null;
-  favouriteTreats: readonly string[] | null;
-  blurb: string;
-  blessingId: KeepsakeId | null;
+  favouriteTreats: readonly string[] | null; blurb: string; blessingId: KeepsakeId | null;
 };
 
 /** CSS selector for the Journal collection slot matching an inspected item. */

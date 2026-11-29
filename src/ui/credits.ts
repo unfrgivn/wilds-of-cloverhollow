@@ -149,7 +149,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     if (screen.hidden) return;
     if (
       event.target instanceof HTMLElement &&
-      (screen.contains(event.target) || event.target.closest("input, textarea") !== null)
+      (screen.contains(event.target) || event.target.closest("input, textarea, select") !== null)
     ) {
       return;
     }

@@ -311,17 +311,11 @@ export function createAudio(
   window.addEventListener("keydown", (event) => {
     unlockFromGesture();
     if (
-      !event.repeat &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey &&
-      event.code === "KeyM" &&
-      !(
-        event.target instanceof HTMLElement &&
-        event.target.closest("input, textarea") !== null
-      )
-    )
-      toggle();
+      !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      event.code === "KeyM" && !event.shiftKey &&
+      !(event.target instanceof HTMLElement &&
+        event.target.closest("input, textarea, select") !== null)
+    ) toggle();
   });
   document.addEventListener("visibilitychange", handleVisible);
   window.addEventListener("pageshow", handleVisible);

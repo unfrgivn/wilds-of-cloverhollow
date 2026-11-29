@@ -1,18 +1,13 @@
-import {
-  surfaceAt,
-  type Area, type Direction, type Point, type State, type Surface, type SurfaceMap,
-} from "../core";
+import { surfaceAt, type Area, type Direction, type Point, type State, type Surface,
+  type SurfaceMap } from "../core";
 
 export const FOOTSTEP_POOL_SIZE = 32;
 export const GRASS_TUFT_POOL_SIZE = 28;
 export const GRASS_RADIUS_DEFAULT = 165;
 export const GRASS_MOVER_SLOTS = 6;
 
-const GRASS_CELL_W = 68;
-const GRASS_CELL_H = 54;
-const GRASS_FADE_INNER = 110;
-const GRASS_BEND_RADIUS = 46;
-const GRASS_MAX_BEND = 0.58;
+const GRASS_CELL_W = 68; const GRASS_CELL_H = 54; const GRASS_FADE_INNER = 110;
+const GRASS_BEND_RADIUS = 46; const GRASS_MAX_BEND = 0.58;
 
 const SNOW_SPARKLE_TINTS: readonly number[] = [0x58aef0, 0x8c96f8, 0x64cce6];
 const FLOWER_TINTS: readonly number[] = [0xfff8e6, 0xffeef4, 0xf2faff, 0xfff5d6, 0xf6f0ff];

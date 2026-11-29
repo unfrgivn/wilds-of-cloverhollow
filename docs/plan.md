@@ -15075,5 +15075,38 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-421.test.ts` and `tests/e2e/milestone-421.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-421`, `420`, `419`, `416`, `415`, `377`, `355`, `353`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `core-engine` `< 500 kB`, `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `75` CSS files guarded), and Chromium & WebKit e2e (`milestone-421`, `420`, `355`, `e9b-decor-economy`, `milestone-416`, `battle-scene`, `0` snapshot diffs).
 
+## Milestone 422: Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Quick `♪ Room Record` Jump Chip (`R`) & Live BPM Tempo Readout (`src/ui/journal-jukebox-visualizer.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Brings Fae's 40-Track Composed Stereo Soundtrack Album alive with a delicate
+  9-bar pastel gold-to-mint waveform visualizer pulsing in exact sync with each
+  track's real composed BPM (`--jukebox-beat-ms` from `scoreLinerNote(track)`),
+  a live `<bpm> BPM` + `<bars> Bars · <Voices>` studio strip, and a conditional
+  golden **`♪ Room: <Title>`** quick-jump pill (activated via click or
+  unmodified non-repeating `R`, ignoring `Ctrl+R`/`Cmd+R`!) — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/journal-jukebox.css`, `src/ui/journal-jukebox-liner.css`,
+  `src/ui/journal-jukebox-card.ts`, or `content/` edits, zero save-version
+  bumps, zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- BPM Visualizer & Room-Record Jump (`src/ui/journal-jukebox-visualizer.ts`
+  `119 < 125`, `src/ui/journal-jukebox-visualizer.css` `100 < 110`,
+  `src/ui/journal-jukebox.ts` `357 < 360`):
+  - Exported pure `JUKEBOX_VIZ_BAR_COUNT`, `jukeboxBeatDurationMs(bpm)`,
+    `jukeboxVizProfile(track)`, and `createJukeboxNowEnhancer` (routed cleanly
+    into `ui-journal-modals`, zero cycles, dual Reduced-Motion sculpted static
+    peaks, 100% zero-sticky-hover, `#6b9e56` `:focus-visible`, ARIA 1.2, and
+    `>= 44 px` touch height on `874×402`).
+- Bonus CI green fix (`tests/unit/milestone-337.test.ts:124`): aligned L3
+  gamepad stub with Milestone 417's `journal.ts:312` Fullscreen-Map-aware
+  `focusStoryObjectiveLand`, restoring **500/500** unit files (3,069/3,069
+  tests) 100% green.
+- Evidence: `tests/unit/milestone-422.test.ts`,
+  `tests/e2e/milestone-422.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m421-jukebox-visualizer-1280.jpg` and
+  `m421-jukebox-visualizer-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**500/500 unit files / 3,069 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `163.09 kB`, max
+  non-vendor `410.46 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `76` CSS files guarded), 16/16
+  Chromium & WebKit Jukebox e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

@@ -11,6 +11,7 @@ import {
   syncTrackCardState,
 } from "./journal-jukebox-card";
 import { createStingerDeck, STINGER_FILTER_LABEL } from "./journal-jukebox-stingers";
+import { createJukeboxNowEnhancer } from "./journal-jukebox-visualizer";
 import {
   JUKEBOX_ALBUM, jukeboxTracks, pickShuffleTrack, trackAlbumEntry,
   type JukeboxTrack, type TrackCategory,
@@ -57,13 +58,11 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
 
   const head = element("div", "journal-jukebox-head", card);
   const titleWrap = element("div", "journal-jukebox-title-wrap", head);
-  const title = element("h3", "journal-jukebox-title");
-  title.textContent = "SOUNDTRACK ALBUM";
+  const title = element("h3", "journal-jukebox-title"); title.textContent = "SOUNDTRACK ALBUM";
   const countPill = element("span", "journal-jukebox-count journal-jukebox-now");
   countPill.setAttribute("aria-live", "polite");
   countPill.setAttribute("aria-atomic", "true");
-  const nowEq = makeEqualizer();
-  nowEq.hidden = true;
+  const nowEq = makeEqualizer(); nowEq.hidden = true;
   const countText = element("span", "journal-jukebox-count-text");
   countText.textContent = `${JUKEBOX_ALBUM.length} Themes`;
   countPill.append(nowEq, countText);
@@ -77,6 +76,13 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   resetBtn.hidden = true;
   const closeBtn = makeButton("journal-jukebox-close", "Close Soundtrack Album", "×");
   headActions.append(resetBtn, closeBtn);
+
+  const nowEnhancer = createJukeboxNowEnhancer(card, (track) => {
+    if (trackRefs.find((ref) => ref.meta.track === track)?.btn.hidden === true) {
+      applyFilter("all", false);
+    }
+    options?.onSelectTrack?.(track); scrollTrackCard(trackRefs, track);
+  });
 
   const filterBar = element("div", "journal-album-filters", card);
   setAttribute(filterBar, "role", "group");
@@ -109,8 +115,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   const grid = element("div", "journal-album-grid", card);
   grid.setAttribute("role", "list");
   const emptyState = element("div", "journal-jukebox-empty", grid);
-  emptyState.textContent = EMPTY_FAVORITES_COPY;
-  emptyState.hidden = true;
+  emptyState.textContent = EMPTY_FAVORITES_COPY; emptyState.hidden = true;
   const trackRefs = JUKEBOX_ALBUM.map((meta) =>
     buildTrackCard(meta, (track) => { options?.onSelectTrack?.(track); }),
   );
@@ -122,13 +127,9 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     `♫ OST · ${JUKEBOX_ALBUM.length}`,
   );
 
-  let openState = false;
-  let lastSig = "";
-  let activeFilter: AlbumFilter = "all";
-  let activeTrack: JukeboxTrack | null = null;
-  let shuffleStep = 0;
-  let latestSnapshot: JournalJukeboxSnapshot = {};
-  let returnFocusEl: HTMLElement | null = null;
+  let openState = false; let lastSig = ""; let activeFilter: AlbumFilter = "all";
+  let activeTrack: JukeboxTrack | null = null; let shuffleStep = 0;
+  let latestSnapshot: JournalJukeboxSnapshot = {}; let returnFocusEl: HTMLElement | null = null;
 
   const syncTrackVisibility = (favSet: ReadonlySet<JukeboxTrack>): void => {
     const isStingers = activeFilter === "stingers";
@@ -144,8 +145,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     }
     const empty = visibleCount === 0;
     emptyState.hidden = !(activeFilter === "favorites" && empty);
-    prevBtn.disabled = empty;
-    nextBtn.disabled = empty;
+    prevBtn.disabled = empty; nextBtn.disabled = empty;
   };
   const activeTrackPool = (): readonly JukeboxTrack[] =>
     trackRefs.filter((ref) => !ref.btn.hidden).map((ref) => ref.meta.track);
@@ -190,8 +190,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   });
   homeRecordBtn.addEventListener("click", () => {
     if (activeTrack === null) return;
-    const isPinned = getHomeRecordTrack() === activeTrack;
-    const next: JukeboxTrack | null = isPinned ? null : activeTrack;
+    const next: JukeboxTrack | null = getHomeRecordTrack() === activeTrack ? null : activeTrack;
     setHomeRecordTrack(next);
     options?.onHomeRecordChange?.(next);
     if (openState) sync(latestSnapshot);
@@ -249,6 +248,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     homeRecordBtn.classList.toggle("is-pinned", homePinned);
     setAttribute(homeRecordBtn, "aria-pressed", String(homePinned));
     setText(homeRecordBtn, homePinned ? "★ Home Record" : "☆ Home Record");
+    nowEnhancer.sync(activeTrack, homeTrack);
     syncTrackVisibility(favSet);
     for (const ref of trackRefs) syncTrackCardState(ref, activeTrack, homeTrack, favSet);
   };
@@ -311,6 +311,10 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     }
     if ((key === "p" || key === "P") && noMod) {
       stop(); if (activeTrack !== null) homeRecordBtn.click(); return true;
+    }
+    if ((event.code === "KeyR" || key === "r" || key === "R") && noMod && !event.repeat) {
+      if (getHomeRecordTrack() !== null) { stop(); nowEnhancer.jumpBtn.click(); }
+      return true;
     }
     if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 421 + Phase D + PR #80/#81 Complete: Room Decor Picker Digit1-5 Instant Section Jump & PageUp/PageDown Scrolling + garden-normalize/battle-choreography-actors Splits, Fullscreen Valley Map JRPG Craft Polish (Maddie/Fae Medallions, Landmark Tour Pager ‹/› & P/Shift+P, Landmarks Count Badge & Cartographer's Vignette), Dream Memory Shrine 1-Key Star Challenge Presets & Fullscreen Map KeyI Inspector Toggle, Fullscreen Valley Map Keyboard Land Stepper N/Shift+N & ,/. + Forced-Colors Pin Contrast, Fullscreen Valley Map Gamepad Parity, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 100% Global <=445-Line src/ Gate, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 422 + Phase D + PR #80/#81 Complete: Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Live BPM/Meter Studio Readout & Quick ♪ Room Record Jump Chip (R), Room Decor Picker Digit1-5 Section Jump & PageUp/PageDown Scroll + garden-normalize/battle-choreography-actors Splits, Fullscreen Valley Map JRPG Craft Polish, Dream Memory Shrine 1-Key Star Challenge Presets & Fullscreen Map KeyI Inspector Toggle, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 100% Global <=445-Line src/ Gate, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8354,8 +8354,8 @@ trunks keep its two exits.
   -> `translateY(0)` + `opacity: 1`, zero `scale(...)`) so Apple HIG `>= 44 px`
   touch buttons measure `>= 44 px` from Frame 1 (Milestone 374 / Track E19CR).
 - **Interactive 40-Track Soundtrack Album & Direct Music Box Player**
-  (Milestones 213, 225, 228, 230, 242, 258, 293, 295 & 330 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
-  (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox-card.ts` + `src/ui/journal-jukebox-liner.css` + `src/ui/journal-jukebox-stingers.{ts,css}` + `src/ui/journal-jukebox.css`, composed into
+  (Milestones 213, 225, 228, 230, 242, 258, 293, 295, 330 & 421 / Tracks E19R & E25): hand-inked storybook Soundtrack Album modal
+  (`src/ui/journal-jukebox.ts` + `src/ui/journal-jukebox-card.ts` + `src/ui/journal-jukebox-visualizer.{ts,css}` + `src/ui/journal-jukebox-liner.css` + `src/ui/journal-jukebox-stingers.{ts,css}` + `src/ui/journal-jukebox.css`, composed into
   `createJournalFieldOverlays` in `src/ui/journal-field-note.ts` and wired to
   `onSelectJukeboxTrack` / `onResetJukebox` through `src/ui/journal-options.ts`,
   `src/ui/journal.ts`, and `src/shell/shell-bindings.ts`, backed by pure
@@ -8380,7 +8380,19 @@ trunks keep its two exits.
   cleanly to static staggered warm-gold bars under both
   `@media (prefers-reduced-motion: reduce)` and `:root[data-reduced-motion="on"]`),
   conditional `"Area Theme"` reset button (`.journal-album-reset`, shown while
-  Jukebox override is active), circular 44×44 `×` close button, 8 category
+  Jukebox override is active), circular 44×44 `×` close button, a compact recessed
+  Now-Playing studio bar (`.journal-jukebox-studio`, Milestone 421, `src/ui/journal-jukebox-visualizer.{ts,css}`
+  routed into `ui-journal-modals`) pairing a **9-bar BPM-synced pastel gold-to-mint waveform visualizer**
+  (`.journal-jukebox-viz`, `aria-hidden="true"`, `data-bpm`, `data-active`, 9 `.journal-jukebox-viz-bar`
+  bars driven by pure `jukeboxBeatDurationMs` -> `--jukebox-beat-ms` and deterministic `jukeboxVizProfile`
+  tempo/voice heights, settling cleanly to static sculpted heights under both
+  `@media (prefers-reduced-motion: reduce)` and `:root[data-reduced-motion="on"]`), a live
+  **BPM & meter/ensemble readout** (`.journal-jukebox-bpm` `<bpm> BPM` + `.journal-jukebox-meter`
+  `<bars> Bars · <Voices>`), and a conditional **`♪ Room Record` quick-jump pill**
+  (`.journal-jukebox-room-jump`, hidden when no Home Record is pinned, displaying `♪ Room: <Title>`
+  with `aria-label="Play pinned room record: <Title> (R)"`, `.is-current` golden glow when active,
+  `min-height: 44px` under `:root[data-touch="on"]`, and unmodified `R`/`KeyR` instant play + scroll
+  ignoring `Ctrl+R`/`Cmd+R`/`repeat`), 8 category
   filter pills (`All · 40`, dynamic `♥ Favorites` / `♥ Favorites · N` showing a
   cozy dashed parchment empty-state card `.journal-jukebox-empty` when empty,
   `Town`, `Homes & Shops`, `Wilds`, `Festive`, `Story & Battle`, and

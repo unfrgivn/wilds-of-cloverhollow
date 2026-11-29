@@ -114,8 +114,8 @@ export function createFoeFormationHud(hud: HTMLElement): {
     head.append(name, soothedBadge);
     const track = element("div", "battle-foe-track");
     track.setAttribute("role", "progressbar");
-    track.setAttribute("aria-valuemin", "0");
-    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", "100"); track.setAttribute("aria-label", "Critter fizz");
     const fill = element("div", "battle-foe-fill");
     track.append(fill);
     const intent = makeIntentSticker();

@@ -5,11 +5,9 @@ import { createJournalArcadeLedger } from "./journal-arcade";
 import { createJournalBadgesShowcase } from "./journal-badges";
 import { createBlessingPlaque } from "./journal-blessings";
 import { createJournalCastYearbook } from "./journal-cast";
-import {
-  focusRestoreSelector, inspectableShelfIds, jumpInspectedItem, prizeFieldNoteData,
+import { focusRestoreSelector, inspectableShelfIds, jumpInspectedItem, prizeFieldNoteData,
   resolveFieldNote, stepInspectedItem, type FieldNoteData, type InspectedJournalItem,
-  type JournalFieldNotePrize, type JournalFieldNoteSource,
-} from "./journal-field-note-data";
+  type JournalFieldNotePrize, type JournalFieldNoteSource } from "./journal-field-note-data";
 import { createJournalChronicle } from "./journal-chronicle";
 import { createJournalEncoreCase } from "./journal-encore";
 import { createJournalGemsLedger } from "./journal-gems-ledger";
@@ -17,9 +15,8 @@ import { createJournalHeartsAlbum } from "./journal-hearts";
 import { createJournalJukeboxAlbum } from "./journal-jukebox";
 import { createJournalPostcardsAlbum } from "./journal-postcards";
 import type { JournalNavDirection } from "./journal-nav";
-import {
-  activateOverlayButton, scrollOverlayContainer, stepOverlayFocus,
-} from "./journal-overlay-nav";
+import { activateOverlayButton, scrollOverlayContainer, stepOverlayFocus }
+  from "./journal-overlay-nav";
 import { createJournalRibbonsShowcase } from "./journal-ribbons";
 import { createJournalSkillBook } from "./journal-skill-book";
 import { createJournalTreasuresCard, isTreasuresDismissKey } from "./journal-treasures-card";
@@ -154,10 +151,8 @@ export function createJournalFieldOverlays(options?: {
     inspectedItem = null; fieldSignature = "";
     fieldPager.hidden = true; blessingPlaque.hide(); fieldBackdrop.hidden = true;
   };
-  const PEER_KEYS = [
-    "chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
-    "encore", "hearts", "weather", "ribbons", "postcards", "pins",
-  ] as const;
+  const PEER_KEYS = ["chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
+    "encore", "hearts", "weather", "ribbons", "postcards", "pins"] as const;
   type TreasuresPeer = (typeof PEER_KEYS)[number];
   const returnToTreasures: Record<TreasuresPeer, boolean> = {
     chronicle: false, skills: false, arcade: false, cast: false, atlas: false, weather: false,

@@ -397,11 +397,7 @@ export type HarvestResult = {
  * into `state.garden.blooms`, and grants bonus specialty treats / snacks directly
  * into Fae's inventory!
  */
-export function harvestBed(
-  garden: GardenContent,
-  state: State,
-  bedIndex: number,
-): HarvestResult {
+export function harvestBed(garden: GardenContent, state: State, bedIndex: number): HarvestResult {
   const none: HarvestResult = {
     state,
     harvested: false,

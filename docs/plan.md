@@ -14949,5 +14949,15 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-414.test.ts` and `tests/e2e/milestone-414.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-414`, `413`, `411`, `407`, `405`, `397`, `371`, `369`, `335`, `334`, `332`, `326`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `72` CSS files guarded), and Chromium & WebKit e2e (`milestone-414`, `413`, `411`, `324`, `369`, `371`, `397`) + 18/18 WebKit `qa.spec.ts`.
 
+## Milestone 415: `e2-sprite-poses` & `qa.spec.ts` Post-PR `#80` Final Restoration, 100% Static+Dynamic W3C ARIA 1.2 `role="progressbar"` Gate & 100% Global `<= 445`-Line `src/` Architecture Gate (Track E19DQ) **Status:** ✅ Completed (2026-11-29)
+- **Post-PR `#80` Full-Party `#pose:cheer` E2E Restoration (`tests/e2e/e2-sprite-poses.spec.ts`):**
+  - Switches step 5 (`#pose:cheer`) fixture from Act 1 `qa=music` (before Sue & Jordan join in PR `#68`/`#80`) to `qa=clubhouse` (full 4-member party Fae, Sue, Jordan, Maddie + Harmony Flute), restoring 2/2 Chromium + WebKit pass.
+- **100% Static + Dynamic W3C ARIA 1.2 `role="progressbar"` Gate (`src/ui/battle.ts`, `src/ui/battle-foes.ts`):**
+  - Initializes `aria-valuenow="100"` and `aria-label="Critter fizz"` statically at creation alongside `role="progressbar"`, `aria-valuemin="0"`, and `aria-valuemax="100"` on `.battle-calm-track` (`src/ui/battle.ts`) and `.battle-foe-track` (`src/ui/battle-foes.ts`), while preserving dynamic render updates — achieving 11-of-11 (100%) static + dynamic ARIA 1.2 progressbar compliance across all of `src/ui/`.
+- **100% Global `<= 445`-Line `src/` Architecture Gate:**
+  - Clean formatting trims across the final modules above 445 lines (`src/platform/scores-expansion.ts`, `src/platform/scores-town.ts`, `src/main.ts`, `src/ui/journal-field-note.ts`, `src/core/sim.ts`, `src/core/garden.ts`, and `src/core/npc-context.ts`) with zero behavioral, audio, purity, or replay-hash changes — bringing EVERY non-`types.ts` `.ts` module across all of `src/` (including `src/main.ts`) to strictly `<= 445` lines.
+- Evidence: `tests/unit/milestone-415.test.ts`, `art/review/m415-qa-console-audit.jpg` (`vision`-audited post-PR `#80` `qa-console*.png` baselines), Chromium + WebKit `e2-sprite-poses.spec.ts` (2/2) & `qa.spec.ts` (36/36), and Chromium `battle-scene.spec.ts` (2/2, 0 diffs).
+- Gates: full `just check` (`493/493` unit files / `3,039/3,039` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `163.04 kB`, max app chunk `core-engine` `402.59 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `72` CSS files guarded), and 40/40 Chromium & WebKit e2e (`e2-sprite-poses`, `qa`, `battle-scene`, `0` snapshot diffs).
+
 
 

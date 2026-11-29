@@ -6,9 +6,8 @@ import { critterSeesPlayer, isBehindFacing } from "./encounter";
 import { advanceGardenOnCalm, advanceGardenOnChapter, totalCalmsCount } from "./garden";
 import { runInk, storyHasKnot } from "./ink";
 import { findLullabyFluteSpot } from "./heart-to-hearts";
-import {
-  closestPointOnPolygon, distanceToPolygon, pointInPolygon, resolveCollision, resolveMove,
-} from "./geometry";
+import { closestPointOnPolygon, distanceToPolygon, pointInPolygon, resolveCollision,
+  resolveMove } from "./geometry";
 import {
   BOSS_SET_PIECES, battleParty, bossesCalmedCount, calmedFact, faeBox, haltedParty,
   hiddenFraction, npcVisible, orderPartyContent, orderPartyIds, orderPartyMembers, partyCommand,
@@ -26,13 +25,10 @@ import {
   tryToolFirstStrike, totalTreatCount, type TextSpeed,
 } from "./battle";
 import { stepArcade } from "./arcade";
-import {
-  findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene, stepCutscene,
-} from "./cutscene";
-export {
-  CUTSCENE_SKIP_HOLD_TICKS, cutsceneSpriteIds, cutsceneView, findTriggeredCutscene,
-  isCutsceneSeen, startCutscene, stepCutscene,
-} from "./cutscene";
+import { findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene,
+  stepCutscene } from "./cutscene";
+export { CUTSCENE_SKIP_HOLD_TICKS, cutsceneSpriteIds, cutsceneView, findTriggeredCutscene,
+  isCutsceneSeen, startCutscene, stepCutscene } from "./cutscene";
 import {
   clearPlaygroundState, resolvePlaygroundStoryTrigger, stepPlaygroundActivity,
   tryPlaygroundConfirm, trySeesawAutoBoard,

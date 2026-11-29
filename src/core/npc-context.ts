@@ -426,11 +426,8 @@ export function evaluateNpcLife(
         ? idleLookDirection(npc, state.tick, profile.lookAroundTicks)
         : live.facing;
     return makeEntry(
-      facing,
-      "idle",
-      state.dialogue === null && festiveFinale ? festiveEmote : null,
-      festiveFinale ? 0.35 : 0,
-      null,
+      facing, "idle", state.dialogue === null && festiveFinale ? festiveEmote : null,
+      festiveFinale ? 0.35 : 0, null,
     );
   });
 

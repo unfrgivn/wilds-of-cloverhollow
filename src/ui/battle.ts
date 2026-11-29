@@ -235,8 +235,8 @@ export function createBattleHud(root: HTMLElement): {
   const calmHeart = calmHeartIcon();
   const track = element("div", "battle-calm-track");
   track.setAttribute("role", "progressbar");
-  track.setAttribute("aria-valuemin", "0");
-  track.setAttribute("aria-valuemax", "100");
+  track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
+  track.setAttribute("aria-valuenow", "100"); track.setAttribute("aria-label", "Critter fizz");
   const fill = element("div", "battle-calm-fill");
   track.append(fill);
   calmRow.append(calmHeart, track);

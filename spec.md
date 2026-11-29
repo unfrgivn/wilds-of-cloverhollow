@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 325)
+Last updated: 2026-11-28 (Milestone 327)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1477,11 +1477,18 @@ ios/            Capacitor iOS project (from Milestone 4).
   baseline drift; on active outdoor skies mounts `.travel-weather-fx` watercolor wash/accents
   frozen under Reduced Motion and an upper-right `.travel-weather-pill` with zero-`<text>`
   `minigameWeatherIcon` + `weatherLabel(weather)` resolved via
-  `weatherForArea(state.area, state.tick, getCozyWeatherMode()).kind`), and animated
-  origin-to-destination progress strip while the target area warms in parallel behind the paper
-  fade.
+  `weatherForArea(state.area, state.tick, getCozyWeatherMode()).kind`), a bottom-left
+  **Travelling Party Watercolor Portrait Parade** (`.travel-party-strip`, `role="img"`,
+  `aria-label={formatTravelPartyLabel(castIds)}`, Milestone 325: `travelPartyCastIds(view.partyIds)`
+  projects `state.party` into canonical `["fae", "maddie", "sue", "jordan"]` order, always leading
+  with Fae and filtering out non-portrait flute friends, rendered via `createPortraitMedallionStack`
+  with `"happy"` circular watercolor bust medallions at `30 px` desktop / `24 px` phone under
+  `@media (max-height: 500px)` inside a warm cream halo pill cached by `partyKey` with zero DOM
+  thrashing across 60 Hz animation frames), `aria-live="polite"` + `aria-atomic="true"` route
+  caption announcements, and an animated origin-to-destination progress strip while the target area
+  warms in parallel behind the paper fade.
   Tapping/clicking the overlay, pressing Confirm/Cancel (`Z`, `Space`, `Enter`,
-  `X`, `Escape`), or pressing a fresh Gamepad A/B edge skips the scenic hold
+  `X`, `B`, `Escape`), or pressing a fresh Gamepad A/B edge skips the scenic hold
   immediately (swallowing confirm/cancel so arrival never re-triggers the travel
   interactable and playing `"card-close"` while still awaiting any in-flight
   `setArea`), and `travelSkipButtonLabel` (`src/ui/travel-overlay.ts`, Milestone

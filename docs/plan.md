@@ -12623,6 +12623,33 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-326.test.ts` and `tests/e2e/milestone-326.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`16` files / `90` tests), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `152.15 kB`, max app chunk `render-engine` `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), and 6/6 Chromium & WebKit e2e (`milestone-326`, `324`, `318`).
 
+## Milestone 327: Travelling Party Watercolor Portrait Parade on Illustrated Transit Vignettes, Universal `KeyB` Transit Skip Parity & Atomic Route ARIA **Status:** ✅ Completed (2026-11-28)
+- Brings Fae and her recruited companions (`Maddie`, `Sue`, `Jordan`) right into
+  Illustrated Transit Vignettes (Star-Line Bus, Bubblegum Bay Rowboat, Pinecone
+  Pass Ski Lift) via a beaming `"happy"` watercolor bust medallion parade pill,
+  extends transit skipping with universal `KeyB` parity, and adds `aria-live` +
+  `aria-atomic="true"` on route captions — zero `src/core` or `content/` edits,
+  zero save-version bumps, zero replay hash drift across all 78 sims, and zero
+  visual baseline diffs across all 99 `ui-gallery` baselines.
+- Travelling Party Parade & `KeyB` skip (`src/ui/travel-overlay.{ts,css}`,
+  `src/main.ts`):
+  - Exported pure `travelPartyCastIds(partyIds?)` (canonical deduped order,
+    filtering flute pets cleanly) and `formatTravelPartyLabel(castIds)`, added
+    `"KeyB"` to `isTravelSkipKey(code)`, mounted `.travel-party-strip` (`30 px`
+    desktop / `24 px` phone, cached by `partyKey` for zero 60 Hz DOM churn),
+    added `aria-live="polite"` + `aria-atomic="true"` on `.travel-caption`, and
+    passed `partyIds: state.party.map((m) => m.id)` in `src/main.ts` (`691 <=
+    700` lines; `travel-overlay.ts` `341 < 350`).
+- Evidence: `tests/unit/milestone-327.test.ts`,
+  `tests/e2e/milestone-327.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m325-travel-party-parade-1280.jpg` and
+  `m325-travel-party-parade-874.jpg` independently verified via `vision`.
+- Gates: `just check` (398/398 unit files / 2,687 tests, all 78 sims + 10
+  scripts, 24 QA packs, purity, lint), `just build` (`index` `152.22 kB`, max
+  non-vendor `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 19/19 Chromium & WebKit
+  transit e2e, and 100/100 Chromium `bus-line` + `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

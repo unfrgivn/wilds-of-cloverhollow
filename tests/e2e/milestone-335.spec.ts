@@ -4,6 +4,55 @@ import type { MusicDebugInfo } from "../../src/platform/audio";
 import { stepAlbumPlaylist } from "../../src/platform/score-liner-notes";
 import { longFlowTimeout, openHarness, openMap, resetPaused, step } from "./helpers";
 
+declare global {
+  interface Window {
+    __gamepadState?: { buttons: boolean[]; axes: number[] };
+  }
+}
+
+async function installGamepad(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const state = { buttons: Array.from({ length: 16 }, () => false), axes: [0, 0, 0, 0] };
+    Object.defineProperty(window, "__gamepadState", { value: state });
+    Object.defineProperty(navigator, "getGamepads", {
+      configurable: true,
+      value: () => [
+        {
+          mapping: "standard",
+          buttons: state.buttons.map((pressed) => ({ pressed, value: pressed ? 1 : 0 })),
+          axes: state.axes,
+        },
+      ],
+    });
+  });
+}
+
+async function pressGamepadButton(page: Page, button: number): Promise<void> {
+  const waitFrames = async (): Promise<void> => {
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+        ),
+    );
+  };
+  await page.evaluate((idx) => {
+    const state = window.__gamepadState;
+    if (state === undefined) throw new Error("gamepad unavailable");
+    state.buttons.fill(false);
+    state.buttons[idx] = true;
+  }, button);
+  await waitFrames();
+  await page.evaluate(() => {
+    const state = window.__gamepadState;
+    if (state === undefined) throw new Error("gamepad unavailable");
+    state.buttons.fill(false);
+  });
+  await waitFrames();
+}
+
 async function tapKey(page: Page, key: string): Promise<void> {
   await page.keyboard.down(key);
   await step(page, 1);
@@ -116,6 +165,70 @@ test.describe("Milestone 335: Valley Map KeyH Objective Jump & OST Media Keys (E
       expect((await recordedEffects(page)).slice(beforeNoop)).not.toContain("atlas-pin");
 
       // Restore Guiding Butterfly to ON so persisted setting stays clean.
+      await page.locator(".journal-options-tab").click();
+      await wayfinderBtn.click();
+      await expect(wayfinderBtn).toHaveText("on");
+      await step(page, 1);
+
+      expect(pageErrors).toEqual([]);
+    },
+  );
+
+  test(
+    "Gamepad L3 (button 10) on Journal MAP jumps focus & selection to story objective land",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const pageErrors: string[] = [];
+      page.on("pageerror", (error) => pageErrors.push(error.message));
+
+      await installGamepad(page);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+
+      await tapKey(page, "ArrowRight");
+      await expect
+        .poll(() => page.evaluate(() => window.__cloverhollow?.sound.state()))
+        .toBe("running");
+
+      await openMap(page);
+      await expect(page.locator(".journal-book")).toHaveAttribute("data-journal-page", "map");
+
+      const townPin = page.locator('.journal-map-land.is-revealed[data-land="cloverhollow"]');
+      await expect(townPin).toBeVisible();
+      await expect(townPin).not.toHaveClass(/is-selected/);
+
+      const gemsFilter = page.locator('.journal-atlas-filter[data-filter="gems"]');
+      await gemsFilter.click();
+      await gemsFilter.focus();
+      await expect(gemsFilter).toBeFocused();
+
+      // Press synthetic Steam Deck / Gamepad L3 (button 10) -> jumps straight to Cloverhollow!
+      const beforeJump = (await recordedEffects(page)).length;
+      await pressGamepadButton(page, 10);
+      await step(page, 1);
+
+      await expect(townPin).toHaveClass(/is-selected/);
+      await expect(townPin).toBeFocused();
+      const storyRow = page.locator(".journal-atlas-objective.is-story-objective");
+      await expect(storyRow).toHaveCount(1);
+      await expect(storyRow).toContainText("★ Next Story:");
+      expect((await recordedEffects(page)).slice(beforeJump)).toContain("atlas-pin");
+
+      // Turning Guiding Butterfly OFF suppresses Gamepad L3 objective jump cleanly.
+      await page.locator(".journal-options-tab").click();
+      const wayfinderBtn = page.locator(".journal-option-wayfinder");
+      await wayfinderBtn.click();
+      await expect(wayfinderBtn).toHaveText("off");
+      await step(page, 1);
+
+      await page.locator(".journal-map-tab").click();
+      const beforeNoop = (await recordedEffects(page)).length;
+      await pressGamepadButton(page, 10);
+      await step(page, 1);
+      expect((await recordedEffects(page)).slice(beforeNoop)).not.toContain("atlas-pin");
+
+      // Restore Guiding Butterfly to ON.
       await page.locator(".journal-options-tab").click();
       await wayfinderBtn.click();
       await expect(wayfinderBtn).toHaveText("on");

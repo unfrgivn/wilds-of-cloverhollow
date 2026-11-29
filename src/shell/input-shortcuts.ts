@@ -28,6 +28,7 @@ export type ShortcutJournalControl = {
   scrollActivePage: (deltaY: number) => boolean;
   navigateFocus: (direction: JournalNavDirection) => boolean;
   activateFocused: () => boolean;
+  focusStoryObjectiveLand?: () => boolean;
 };
 
 export type ShortcutGamepadSource = Pick<
@@ -337,7 +338,8 @@ export function createInputShortcuts(
       ctx.discoveryOpen === true || ctx.titleMode !== null ? 0 : deps.gamepad.consumeBumperStep();
     const navStep = deps.gamepad.consumeNavStep();
     const journalConfirmEdge = deps.gamepad.consumeConfirmEdge();
-    if (deps.gamepad.consumeWayfinderEdge?.() === true && canAskMaddie(ctx)) {
+    const wayfinderEdge = deps.gamepad.consumeWayfinderEdge?.() === true;
+    if (wayfinderEdge && canAskMaddie(ctx)) {
       deps.gamepad.clearTaps(); deps.onAskMaddie?.(); deps.invalidate(); return;
     }
     if (ctx.state.finale === "credits" && bumperStep !== 0 &&
@@ -401,8 +403,7 @@ export function createInputShortcuts(
     const journalActive = isJournalShortcutActive(ctx);
     const overlayOpen = journalActive && deps.journal.hasOpenOverlay();
     if (bumperStep !== 0 && journalActive && !overlayOpen) {
-      deps.journal.stepPage(bumperStep);
-      deps.invalidate();
+      deps.journal.stepPage(bumperStep); deps.invalidate();
     }
     if (overlayOpen) {
       if (bumperStep !== 0 && deps.journal.stepOverlay(bumperStep)) {
@@ -415,8 +416,7 @@ export function createInputShortcuts(
       if (navStep !== null) {
         if (deps.journal.navigateOverlay !== undefined) {
           if (deps.journal.navigateOverlay(navStep)) {
-            deps.playChoiceMove();
-            deps.invalidate();
+            deps.playChoiceMove(); deps.invalidate();
           }
         } else if (
           (navStep === "left" || navStep === "right") &&
@@ -426,22 +426,19 @@ export function createInputShortcuts(
         }
       }
       if (journalConfirmEdge && deps.journal.activateOverlay?.() === true) {
-        deps.swallow("confirm");
-        deps.gamepad.clearTaps();
-        deps.invalidate();
+        swallowPad("confirm"); deps.invalidate();
       }
     } else if (journalActive) {
-      const scrollDelta = computeJournalScrollDelta(deps.gamepad.rightStickY());
-      if (scrollDelta !== 0 && deps.journal.scrollActivePage(scrollDelta)) {
-        deps.invalidate();
+      if (wayfinderEdge && deps.journal.focusStoryObjectiveLand?.() === true) {
+        deps.gamepad.clearTaps(); deps.invalidate(); return;
       }
+      const scrollDelta = computeJournalScrollDelta(deps.gamepad.rightStickY());
+      if (scrollDelta !== 0 && deps.journal.scrollActivePage(scrollDelta)) deps.invalidate();
       if (navStep !== null && deps.journal.navigateFocus(navStep)) {
-        deps.playChoiceMove();
-        deps.invalidate();
+        deps.playChoiceMove(); deps.invalidate();
       }
       if (journalConfirmEdge && deps.journal.activateFocused()) {
-        deps.playChoiceMove();
-        deps.invalidate();
+        deps.playChoiceMove(); deps.invalidate();
       }
     }
   };

@@ -90,9 +90,17 @@ export function mountGameChrome(
     if (dv === null) dialogueBox.hide(); else dialogueBox.render(dv);
     syncOpenFlag("dialogue", dv !== null);
   };
+  const renderOverworldPrompts = (
+    view: GameView, state: State, touchActive: boolean, visible: boolean,
+  ): void => {
+    prompt.render(visible ? view.promptView(state, touchActive)
+      : { visible: false, label: "", x: 0, y: 0 });
+    noticeMarks.render(view.noticeMarks(state));
+  };
   return {
     dialogueBox, prompt, noticeMarks, fluteWheel, battleHud, commandMenu, battleCheck,
     rewardSticker, hudHints, saveToast, areaBanner, travelOverlay, journal, title, credits,
-    rideExitButton, handleConfirmHold, stepBattleTarget, syncToolButtons, renderBattleAndDialogue,
+    rideExitButton, handleConfirmHold, stepBattleTarget, syncToolButtons,
+    renderOverworldPrompts, renderBattleAndDialogue,
   };
 }

@@ -122,6 +122,7 @@ export type JournalControl = JournalOptionsHandlers &
   scrollActivePage: (deltaY: number) => boolean;
   navigateFocus: (direction: JournalNavDirection) => boolean;
   activateFocused: () => boolean;
+  focusStoryObjectiveLand: () => boolean;
   hasOpenOverlay: () => boolean;
   dismissOverlay: () => boolean;
   stepOverlay: (delta: -1 | 1) => boolean;
@@ -308,13 +309,11 @@ export function createJournal(root: HTMLElement): JournalControl {
 
   close.addEventListener("click", () => onClose());
   gems.root.addEventListener("click", () => {
-    bestiary.clear();
-    fieldOverlays.openGems(latestView, gems.root);
+    bestiary.clear(); fieldOverlays.openGems(latestView, gems.root);
   });
   audio.addEventListener("click", () => optionsPage.toggleAudio());
   sliderSteppers.set(
-    volume.button,
-    wireSlider(volume.button, volume.value, () => optionsPage.setAudioLevel),
+    volume.button, wireSlider(volume.button, volume.value, () => optionsPage.setAudioLevel),
   );
 
   return {
@@ -322,6 +321,8 @@ export function createJournal(root: HTMLElement): JournalControl {
     scrollActivePage: nav.scrollActivePage,
     navigateFocus: nav.navigateFocus,
     activateFocused: nav.activateFocused,
+    focusStoryObjectiveLand: () =>
+      page === "map" && !hasOpenOverlay() && mapPage.focusStoryObjectiveLand(),
     hasOpenOverlay,
     dismissOverlay: () => {
       if (bestiary.isOpen()) { bestiary.close(); return true; }
@@ -337,18 +338,14 @@ export function createJournal(root: HTMLElement): JournalControl {
       return fieldOverlays.navigateOverlay(dir);
     },
     activateOverlay: () =>
-      bestiary.isOpen()
-        ? activateOverlayButton(bestiary.overlay)
-        : fieldOverlays.activateOverlay(),
+      bestiary.isOpen() ? activateOverlayButton(bestiary.overlay) : fieldOverlays.activateOverlay(),
     scrollOverlay: (dy) =>
       bestiary.isOpen()
         ? scrollOverlayContainer(bestiary.overlay, dy)
         : fieldOverlays.scrollOverlay(dy),
     openPins: () => { bestiary.clear(); fieldOverlays.openPins(latestView); },
-    onPageChange: (cb) => { onPageChange = cb; },
-    onMapSelect: (cb) => { onMapSelect = cb; },
-    onMapFilter: (cb) => { onMapFilter = cb; },
-    onOverlayChange: (cb) => { onOverlayChange = cb; },
+    onPageChange: (cb) => { onPageChange = cb; }, onMapSelect: (cb) => { onMapSelect = cb; },
+    onMapFilter: (cb) => { onMapFilter = cb; }, onOverlayChange: (cb) => { onOverlayChange = cb; },
     onOverlayStep: (cb) => { onOverlayStep = cb; },
     onWeatherSelect: (cb) => { onWeatherSelect = cb; },
     onJukeboxFilter: (cb) => { onJukeboxFilter = cb; },
@@ -356,9 +353,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     onToggleBadge: (cb) => { onToggleBadge = cb; },
     onBuyBadge: (cb) => { onBuyBadge = cb; },
     onClose: (cb) => { onClose = cb; },
-    onCastRecover: camp.onCastRecover,
-    onUseSnack: camp.onUseSnack,
-    onUseTreat: camp.onUseTreat,
+    onCastRecover: camp.onCastRecover, onUseSnack: camp.onUseSnack, onUseTreat: camp.onUseTreat,
     ...optionsPage.handlers,
     render: (view) => {
       latestView = view;

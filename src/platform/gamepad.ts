@@ -140,11 +140,11 @@ export function gamepadSelectPressed(pads: readonly StandardGamepad[]): boolean 
 
 export type GamepadPhotoAction = "toggle" | "snap" | "grid" | "frame" | "exit";
 
-/** True on any standard pad pressing R3 (button 11) or the LB+Y chord (buttons 4+3). */
+/** True on any standard pad pressing L3 (10), R3 (11), or the LB+Y chord (4+3). */
 export function gamepadWayfinderPressed(pads: readonly StandardGamepad[]): boolean {
   for (const pad of pads) {
     if (pad.mapping !== "standard") continue;
-    if (pressed(pad, 11) || (pressed(pad, 4) && pressed(pad, 3))) return true;
+    if (pressed(pad, 10) || pressed(pad, 11) || (pressed(pad, 4) && pressed(pad, 3))) return true;
   }
   return false;
 }

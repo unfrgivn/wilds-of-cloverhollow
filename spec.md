@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 336)
+Last updated: 2026-11-28 (Milestone 337)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -278,19 +278,32 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`< 210` lines, extracted in Milestone 335 / Track E19BT for cutscene timing constants,
   `OpenCutsceneKnot`, `StepResult`, `stepDone`, `FastForwardResult`, `ffDone`, `isCutsceneSeen`,
   `completeWaitingDialogue`, `findTriggeredCutscene`, and `cutsceneView`, re-exported identically
-  via `src/core/cutscene.ts` `< 440` lines and `src/core/cutscene-actors.ts`), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
-  mounting persistent UI overlay singletons, touch tool buttons, and
-  battle/dialogue chrome rendering), modular zero-cycle `src/shell/tick-effects.ts`
+  via `src/core/cutscene.ts` `< 440` lines and `src/core/cutscene-actors.ts`), pure zero-cycle
+  `src/core/battle-skills-view.ts` (`< 160` lines, extracted in Milestone 337 / Track E19BU for
+  `skillTrayItems`, `firstEnabledSkillIndex`, `usableSkillFeeling`, `skillsCommandSlot`,
+  `skillTrayViewForBattle`, `activeSkillViewForBattle`, and `skillCheckHint`, re-exported
+  identically via `src/core/battle-skills.ts` `< 440` lines), pure zero-cycle
+  `src/core/journal-atlas.ts` (`< 210` lines, extracted in Milestone 337 / Track E19BU for
+  `AtlasBusStatus`, `AtlasFilter`, `AtlasBossRef`, `AtlasPinSummary`, `mapLandName`,
+  `landStickerProgress`, `landAtlasSummaries`, and `matchesAtlasFilter`, re-exported identically
+  via `src/core/journal.ts` `< 390` lines), pure zero-cycle `src/platform/scores-scales.ts`
+  (`< 70` lines, extracted in Milestone 337 / Track E19BU for musical scale tables and
+  `TRACK_SCALES`, routed into `audio-scores` via `scores(-[a-z0-9]+)?` and re-exported identically
+  via `src/platform/voice-catalog.ts` `< 510` lines and `src/platform/voices.ts`), alongside modular `src/shell/chrome-mount.ts` (`< 110` lines,
+  mounting persistent UI overlay singletons, touch tool buttons, overworld prompt/marks, and
+  battle/dialogue chrome rendering), modular zero-cycle `src/shell/lifecycle.ts` (`mountPixiSurface`,
+  `startLiveLoop`, `createButtonSwallowTracker`, `createSyncedGameSettings`, `reportBootFailure`,
+  Milestone 337 / Track E19BU), and modular zero-cycle `src/shell/tick-effects.ts`
   (`< 160` lines, extracted in Milestone 332 / Track E19BR for shell tick gating,
   credits return, level-up queue, arcade record/streak tracking, and post-step
   side effects) paired with `syncOverlayDomFlags` in `src/shell/shell-bindings.ts`
-  so `src/main.ts` stays `<= 590` lines, 100% of non-`types.ts` `.ts` files
+  so `src/main.ts` stays `< 550` lines, 100% of non-`types.ts` `.ts` files
   across all of `src/` (including `src/main.ts` and 100% of `src/core/`) enforce
-  a global `<= 600`-line architecture ceiling (tightened from Milestone 330 /
-  Track E19BQ's non-`main.ts` gate), and a permanent Zero-`any` / Zero-Non-`const`-`as`
+  a global `< 560`-line architecture ceiling (tightened in Milestone 337 / Track E19BU from
+  Milestone 332's `<= 600`-line gate), and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
-  247, 321, 329, 331 & 335).
+  247, 321, 329, 331, 335 & 336).
 - **Deterministic Cutscene & Stage Choreography Engine** (`src/core/cutscene.ts`,
   `src/content/cutscene-parsers.ts`, `content/cutscenes/*.json`,
   `src/render/cutscene-render.ts` with Pixi-free pure cutscene geometry/burst/emote
@@ -7834,7 +7847,12 @@ trunks keep its two exits.
   focus straight to that revealed story objective land's pin with tactile
   `"atlas-pin"` foley and the golden `★ Next Story:` Atlas Inspector callout
   (quietly no-oping when Guiding Butterfly is off, the story is complete, or the
-  target land is still unrevealed under fog-of-war).
+  target land is still unrevealed under fog-of-war). In Milestone 337 (Track E19BU),
+  Steam Deck / Gamepad wayfinder input (`L3` button 10, `R3` button 11, or `LB+Y`
+  chord via `consumeWayfinderEdge` in `src/platform/gamepad.ts` and
+  `src/shell/input-shortcuts.ts`, calling `JournalControl.focusStoryObjectiveLand`
+  in `src/ui/journal.ts` when `page === "map"` and no overlay is open) mirrors
+  `KeyH` directly on the Journal MAP spread without interfering with overworld Ask Maddie.
 - The OPTIONS spread (extracted into `src/ui/journal-options.ts` via
   `createJournalOptionsPage`, with `journalControlsLines`, `formatJukeboxLabel`,
   `JournalControlsTools`, `JournalControlsLines`, `JournalInputMode`, and

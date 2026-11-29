@@ -8,8 +8,8 @@ import {
   type JournalNavDirection,
 } from "../ui/journal-nav";
 import {
-  QA_HOLD_MS, canBattleDigitPick, canBattlePeek, canPhotoMode, isJournalShortcutActive,
-  isOverworldFree, matchesClosest, photoKeyAction,
+  QA_HOLD_MS, canBattleDigitPick, canBattlePeek, canDialogueDigitPick, canPhotoMode,
+  isJournalShortcutActive, isOverworldFree, matchesClosest, photoKeyAction,
   type OverlayGateContext, type ShortcutKeyEvent,
 } from "./overlay-gates";
 
@@ -75,6 +75,7 @@ export type InputShortcutsDeps = {
   setBattlePeek: (open: boolean) => void;
   stepBattleTarget?: (delta: -1 | 1) => boolean;
   pickBattleMenuByIndex?: (index: number) => boolean;
+  pickDialogueChoiceByIndex?: (index: number) => boolean;
   setPhotoMode: (open: boolean) => void;
   snapPostcard: () => void;
   onCyclePhotoWeather?: (delta?: -1 | 1) => void;
@@ -119,9 +120,7 @@ export type InputShortcutsController = {
  * Orchestrates shell keyboard shortcuts, optional QA shortcuts, and per-frame
  * gamepad overlay/journal shortcuts alongside active keyboard/gamepad HUD mode.
  */
-export function createInputShortcuts(
-  deps: InputShortcutsDeps,
-): InputShortcutsController {
+export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsController {
   let lastInputMode: HudInputMode = "keyboard";
   const timer: ShortcutTimer = deps.qaTimer ?? {
     now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
@@ -219,12 +218,14 @@ export function createInputShortcuts(
         return;
       }
     }
-    if (
-      deps.pickBattleMenuByIndex !== undefined &&
-      canBattleDigitPick(ctx, deps.getBattlePeekOpen())
-    ) {
+    const peek = deps.getBattlePeekOpen();
+    const pick = deps.pickBattleMenuByIndex !== undefined && canBattleDigitPick(ctx, peek)
+      ? deps.pickBattleMenuByIndex
+      : deps.pickDialogueChoiceByIndex !== undefined && canDialogueDigitPick(ctx, peek)
+        ? deps.pickDialogueChoiceByIndex : null;
+    if (pick !== null) {
       const idx = modalDigitIndex(event, 6);
-      if (idx !== -1 && deps.pickBattleMenuByIndex(idx)) {
+      if (idx !== -1 && pick(idx)) {
         event.preventDefault(); event.stopPropagation(); deps.invalidate(); return;
       }
     }

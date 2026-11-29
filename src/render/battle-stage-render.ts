@@ -12,59 +12,16 @@ import {
 } from "./battle-stage";
 import { computeBackdropTransform } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
+import {
+  applyFoeShadowSprite, applyMoodSprite, hideTail, initBattleStageIndicators, makeShadowSprite,
+  makeSpritePool, makeUnderlaySprite, paintPooledSprite, updateStageIndicator,
+  type BattleBackdropBounds,
+} from "./battle-stage-helpers";
+
+export { makeShadowSprite, type BattleBackdropBounds } from "./battle-stage-helpers";
 
 const BATTLE_VFX_POOL_SIZE = 80;
 const BATTLE_WEATHER_POOL_SIZE = 32;
-
-export type BattleBackdropBounds = { x: number; y: number; width: number; height: number };
-
-export function makeShadowSprite(texture: Texture, label: string): Sprite {
-  const sprite = new Sprite(texture);
-  sprite.label = label;
-  sprite.anchor.set(0.5);
-  return sprite;
-}
-
-function makeSpritePool(
-  layer: Container, texture: Texture, prefix: string, count: number,
-): Sprite[] {
-  return Array.from({ length: count }, (_, i) => {
-    const sprite = makeShadowSprite(texture, `${prefix}:${i}`);
-    sprite.visible = false;
-    layer.addChild(sprite);
-    return sprite;
-  });
-}
-
-function makeUnderlaySprite(
-  texture: Texture, label: string, alpha: number, tint?: number, blendMode?: "normal" | "screen",
-): Sprite {
-  const sprite = makeShadowSprite(texture, label);
-  if (tint !== undefined) sprite.tint = tint;
-  if (blendMode !== undefined) sprite.blendMode = blendMode;
-  sprite.alpha = alpha;
-  return sprite;
-}
-
-function applyMoodSprite(
-  sprite: Sprite,
-  box: { x: number; y: number; width: number; height: number; tint: number; alpha: number },
-  tint: number,
-  alpha: number,
-): void {
-  sprite.position.set(box.x, box.y);
-  sprite.width = box.width;
-  sprite.height = box.height;
-  sprite.tint = tint;
-  sprite.alpha = alpha;
-}
-
-function hideTail(pool: readonly Sprite[], start: number): void {
-  for (let i = start; i < pool.length; i += 1) {
-    const sprite = pool[i];
-    if (sprite !== undefined) sprite.visible = false;
-  }
-}
 
 /**
  * Owns the battle/arcade blurred backdrop texture cache, wash scrim, painted
@@ -112,21 +69,7 @@ export class BattleStageRenderer {
   ) {
     this.weatherLayer.label = "battle:weather";
     this.vfxLayer.label = "battle:vfx";
-    this.turnIndicator.label = "battle:turn-indicator";
-    this.turnIndicator.visible = false;
-    // Floating die-cut golden/cream chevron pointing down at the active actor.
-    this.turnIndicator
-      .poly([-13, -18, 13, -18, 0, 2]).fill({ color: 0x47321f })
-      .poly([-10.5, -16, 10.5, -16, 0, -0.5]).fill({ color: 0xfffdf7 })
-      .poly([-7.5, -14, 7.5, -14, 0, -3.5]).fill({ color: 0xffe27a });
-    // Floating coral-gold chevron above the targeted foe in multi-foe formations.
-    this.targetIndicator.label = "battle:target-indicator";
-    this.targetIndicator.visible = false;
-    this.targetIndicator
-      .poly([-14, -20, 14, -20, 0, 2]).fill({ color: 0x47321f })
-      .poly([-11, -18, 11, -18, 0, -0.5]).fill({ color: 0xfffdf7 })
-      .poly([-8, -16, 8, -16, 0, -3.5]).fill({ color: 0xff8b6b })
-      .poly([-4.5, -14.5, 4.5, -14.5, 0, -7]).fill({ color: 0xffe27a });
+    initBattleStageIndicators(this.turnIndicator, this.targetIndicator);
     this.weatherSprites = makeSpritePool(
       this.weatherLayer, this.vfx.softGlow, "battle:weather", BATTLE_WEATHER_POOL_SIZE,
     );
@@ -310,7 +253,7 @@ export class BattleStageRenderer {
   updateCritterShadow(
     x: number, y: number, battleHeight: number, swell: number, lift: number,
   ): void {
-    this.applyFoeShadow(this.critterShadow, x, y, battleHeight, swell, lift);
+    applyFoeShadowSprite(this.critterShadow, x, y, battleHeight, swell, lift);
   }
 
   updateExtraFoeShadow(
@@ -319,18 +262,7 @@ export class BattleStageRenderer {
   ): void {
     const shadow = slot === 1 ? this.extraFoeShadows[0] : this.extraFoeShadows[1];
     shadow.visible = visible;
-    if (visible) this.applyFoeShadow(shadow, x, y, battleHeight, swell, lift);
-  }
-
-  private applyFoeShadow(
-    shadow: Sprite, x: number, y: number, battleHeight: number, swell: number, lift: number,
-  ): void {
-    const base = Math.min(190, Math.max(92, battleHeight * 0.58));
-    const shadowScale = (1 + (swell - 1) * 0.65) * lift;
-    shadow.position.set(x, y);
-    shadow.width = base * shadowScale;
-    shadow.height = base * 0.32 * (1 + (swell - 1) * 0.5) * lift;
-    shadow.alpha = 0.34 * lift;
+    if (visible) applyFoeShadowSprite(shadow, x, y, battleHeight, swell, lift);
   }
 
   updateFaeShadow(x: number, y: number, lift: number): void {
@@ -361,25 +293,12 @@ export class BattleStageRenderer {
     shadow.alpha = 0.32 * lift;
   }
 
-  private updateIndicator(
-    indicator: Graphics, head: Point | undefined, tick: number,
-    reducedMotion: boolean, yOffset: number, period: number,
-  ): void {
-    if (head === undefined) {
-      indicator.visible = false;
-      return;
-    }
-    const bob = reducedMotion ? 0 : Math.sin(tick / period) * 5;
-    indicator.visible = true;
-    indicator.position.set(head.x, head.y + yOffset + bob);
-  }
-
   updateTurnIndicator(head: Point | undefined, tick: number, reducedMotion: boolean): void {
-    this.updateIndicator(this.turnIndicator, head, tick, reducedMotion, 0, 10);
+    updateStageIndicator(this.turnIndicator, head, tick, reducedMotion, 0, 10);
   }
 
   updateTargetIndicator(head: Point | undefined, tick: number, reducedMotion: boolean): void {
-    this.updateIndicator(this.targetIndicator, head, tick, reducedMotion, -8, 8);
+    updateStageIndicator(this.targetIndicator, head, tick, reducedMotion, -8, 8);
   }
 
   /** Renders Flute Friend on-stage cameo sprites + shadows and returns cameo sparkle particles. */
@@ -434,20 +353,6 @@ export class BattleStageRenderer {
     return cameo.sparkles;
   }
 
-  private paintPooledSprite(
-    sprite: Sprite, texture: Texture, blend: "normal" | "add", tint: number, alpha: number,
-    scaleX: number, scaleY: number, rotation: number, x: number, y: number,
-  ): void {
-    sprite.visible = true;
-    sprite.texture = texture;
-    sprite.blendMode = blend;
-    sprite.tint = tint;
-    sprite.alpha = alpha;
-    sprite.scale.set(scaleX, scaleY);
-    sprite.rotation = rotation;
-    sprite.position.set(x, y);
-  }
-
   /** Updates pooled outdoor cozy weather sprites behind combatants (zero allocations). */
   renderWeather(particles: readonly BattleWeatherParticle[]): void {
     let slot = 0;
@@ -456,7 +361,7 @@ export class BattleStageRenderer {
       if (sprite === undefined) break;
       if (p.alpha <= 0.01) continue;
       slot += 1;
-      this.paintPooledSprite(
+      paintPooledSprite(
         sprite, this.vfx[p.texture], p.blend, p.tint, p.alpha, p.scaleX, p.scaleY, p.rotation,
         p.x, p.y,
       );
@@ -477,7 +382,7 @@ export class BattleStageRenderer {
       if (p.alpha <= 0.01) continue;
       slot += 1;
       const pos = resolveBattleVfxPosition(p, anchors);
-      this.paintPooledSprite(
+      paintPooledSprite(
         sprite, this.vfx[p.texture], p.blend, p.tint, p.alpha, p.scaleX, p.scaleY, p.rotation,
         pos.x, pos.y,
       );
@@ -486,7 +391,7 @@ export class BattleStageRenderer {
       const sprite = this.vfxSprites[slot];
       if (sprite === undefined) break;
       slot += 1;
-      this.paintPooledSprite(
+      paintPooledSprite(
         sprite, this.vfx.sparkle, "normal", s.tint, s.alpha, s.scale, s.scale, s.rotation,
         s.x, s.y,
       );

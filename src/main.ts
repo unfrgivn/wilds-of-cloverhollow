@@ -271,6 +271,7 @@ async function boot(): Promise<void> {
   const inputShortcuts = createInputShortcuts({
     getContext: overlayContext, getBattlePeekOpen: battlePeek.isOpen, setBattlePeek: battlePeek.set,
     stepBattleTarget, pickBattleMenuByIndex: commandMenu.pickByIndex,
+    pickDialogueChoiceByIndex: dialogueBox.pickChoiceByIndex,
     setPhotoMode: photo.setMode, onCyclePhotoWeather: photo.cycleWeather,
     onTogglePhotoGrid: photo.toggleGrid, onAskMaddie: maddieWayfinder.summon,
     snapPostcard: photo.snapDownload, journal, encoreShrine: encoreShrine.shortcuts(),

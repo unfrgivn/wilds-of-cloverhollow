@@ -65,6 +65,7 @@ export function createDialogueBox(root: HTMLElement): {
   render: (view: DialogueView) => void;
   onChoose: (callback: ChoiceCallback) => void;
   onAdvance: (callback: () => void) => void;
+  pickChoiceByIndex: (index: number) => boolean;
   hide: () => void;
 } {
   const advanceTap = document.createElement("button");
@@ -117,6 +118,7 @@ export function createDialogueBox(root: HTMLElement): {
   choices.className = "sticker-choices";
   choices.setAttribute("role", "listbox");
   choices.setAttribute("aria-label", "Choices");
+  choices.hidden = true;
   box.append(tail, portrait, speaker, text, subtitle, live, choiceLive, advance, choices);
   root.append(advanceTap, box);
   let choose: ChoiceCallback = () => undefined;
@@ -226,6 +228,7 @@ export function createDialogueBox(root: HTMLElement): {
       announcedLine = line;
     }
     advance.classList.toggle("is-visible", view.canAdvance && progress.complete);
+    choices.hidden = view.choices.length === 0;
     while (choices.children.length > view.choices.length) {
       choices.lastElementChild?.remove();
     }
@@ -259,8 +262,18 @@ export function createDialogueBox(root: HTMLElement): {
     render,
     onChoose,
     onAdvance,
+    pickChoiceByIndex: (index: number): boolean => {
+      if (box.hidden || choices.hidden || index < 0 || index >= choices.children.length) {
+        return false;
+      }
+      const btn = choices.children.item(index);
+      if (!(btn instanceof HTMLButtonElement) || btn.hidden || btn.disabled) return false;
+      choose(index);
+      return true;
+    },
     hide: () => {
       box.hidden = true;
+      choices.hidden = true;
       advanceTap.hidden = true;
       if (canClickAdvance) {
         canClickAdvance = false;

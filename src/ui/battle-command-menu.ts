@@ -184,10 +184,13 @@ type AllyTargetButton = {
   detail: HTMLElement;
 };
 
-export function createCommandMenu(root: HTMLElement): {
+export type BattleCommandMenu = {
   render: (view: CommandMenuView) => void;
   onChoose: (callback: (index: number) => void) => void;
-} {
+  pickByIndex: (index: number) => boolean;
+};
+
+export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
   const menu = element("div", "battle-commands");
   menu.setAttribute("role", "listbox");
   menu.setAttribute("aria-label", "Battle commands");
@@ -292,10 +295,22 @@ export function createCommandMenu(root: HTMLElement): {
     return { button, avatar, avatarKey: "", name, detail };
   };
 
+  const pickFrom = (list: readonly { button: HTMLButtonElement }[], index: number): boolean => {
+    const btn = list[index]?.button;
+    if (btn === undefined || btn.hidden || btn.disabled) return false;
+    choose(index);
+    return true;
+  };
+
   return {
-    onChoose: (callback) => {
-      choose = callback;
-    },
+    onChoose: (callback) => { choose = callback; },
+    pickByIndex: (index) =>
+      index < 0 ? false
+      : !allyTray.hidden ? pickFrom(allyButtons, index)
+      : skillTray.pickByIndex(index) ? true
+      : !tray.hidden ? pickFrom(treatButtons, index)
+      : !menu.hidden ? pickFrom(buttons, index)
+      : false,
     render: (view) => {
       const allyView = view.visible ? (view.allyTargetTray ?? null) : null;
       const showAlly = allyView !== null && allyView.length > 0;
@@ -425,27 +440,22 @@ export function createCommandMenu(root: HTMLElement): {
         return;
       }
 
-      while (buttons.length < view.commands.length)
-        buttons.push(addButton(buttons.length));
-      while (buttons.length > view.commands.length)
-        buttons.pop()?.button.remove();
+      while (buttons.length < view.commands.length) buttons.push(addButton(buttons.length));
+      while (buttons.length > view.commands.length) buttons.pop()?.button.remove();
       view.commands.forEach((command, index) => {
         const item = buttons[index];
         if (item === undefined) return;
         const isCombo = command.combo === true;
         const comboArt = isCombo ? (command.comboArt ?? null) : null;
-        const iconKey =
-          comboArt !== null
-            ? `${command.id}|${comboArt.src}:${comboArt.frame.x},${comboArt.frame.y}`
-            : command.id;
+        const iconKey = comboArt !== null
+          ? `${command.id}|${comboArt.src}:${comboArt.frame.x},${comboArt.frame.y}`
+          : command.id;
         if (item.icon.id !== iconKey) {
           if (comboArt !== null) {
             const artNode = element("span", "battle-command-combo-art");
             applyAtlasCrop(artNode, comboArt);
             item.icon.node.replaceChildren(artNode);
-          } else {
-            item.icon.node.replaceChildren(commandIcon(command.id));
-          }
+          } else item.icon.node.replaceChildren(commandIcon(command.id));
           item.icon.id = iconKey;
         }
         setText(item.label, command.label);

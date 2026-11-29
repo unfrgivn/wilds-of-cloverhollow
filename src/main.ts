@@ -311,7 +311,8 @@ async function boot(): Promise<void> {
   });
   const inputShortcuts = createInputShortcuts({
     getContext: overlayContext, getBattlePeekOpen: () => battlePeekOpen, setBattlePeek,
-    stepBattleTarget, setPhotoMode: photo.setMode, onCyclePhotoWeather: photo.cycleWeather,
+    stepBattleTarget, pickBattleMenuByIndex: commandMenu.pickByIndex,
+    setPhotoMode: photo.setMode, onCyclePhotoWeather: photo.cycleWeather,
     onTogglePhotoGrid: photo.toggleGrid, onAskMaddie: maddieWayfinder.summon,
     snapPostcard: photo.snapDownload, journal, encoreShrine: encoreShrine.shortcuts(),
     decorPicker: clubhouseHub.shortcuts, gamepad, clearKeyboardTaps: () => keyboard.clearTaps(),

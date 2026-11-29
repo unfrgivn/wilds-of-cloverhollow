@@ -1,0 +1,113 @@
+.journal-postcards-toolbar[hidden] { display: none; }
+
+.journal-postcards-card { gap: 5px; padding: 7px 13px 8px; }
+.journal-postcards-card .journal-frame-bar { padding: 3px 9px; }
+.journal-postcards-grid { padding: 9px 10px 8px; gap: 10px; }
+.journal-postcard-tile { gap: 4px; padding: 5px 6px 6px; }
+.journal-postcard-thumb { aspect-ratio: 16 / 9; }
+
+.journal-postcards-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 5px 8px; flex: 0 0 auto;
+  padding: 3px 7px; border: 1.5px dashed #47321f38; border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f6ecd7 100%);
+  animation: postcards-album-pop 170ms cubic-bezier(0.22, 1.3, 0.36, 1);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+
+.journal-postcards-filters {
+  display: inline-flex; align-items: center; flex-wrap: wrap;
+  gap: 5px; min-width: 0; flex: 1 1 auto;
+}
+
+.journal-postcards-filter {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 24px; padding: 1.5px 9px; box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  background: #fffaf0; box-shadow: 0 1.5px 0 #47321f22;
+  color: var(--sticker-ink); font: 900 10.5px/1.15 var(--sticker-font);
+  font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out,
+    box-shadow 110ms ease-out;
+}
+
+.journal-postcards-filter.is-pinned-chip {
+  background: linear-gradient(180deg, #fffdf6 0%, #faeac4 100%);
+}
+.journal-postcards-filter[aria-pressed="true"] {
+  background: linear-gradient(180deg, #fff6c2 0%, #f7d665 100%);
+  box-shadow: inset 0 0 0 1.5px #c98f22, 0 1.5px 0 #47321f33;
+}
+.journal-postcards-filter.is-pinned-chip[aria-pressed="true"] {
+  background: linear-gradient(180deg, #fff5b8 0%, #f5cb4d 100%);
+}
+.journal-postcards-filter:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.journal-postcards-meter {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  padding: 2.5px 9px; border: 1.5px solid #47321f55; border-radius: 999px;
+  background: #fffdf6; box-shadow: inset 0 0 0 1px #fffdf9;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+
+.journal-postcards-meter.is-full {
+  border-color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
+  box-shadow: inset 0 0 0 1px #c98f22;
+}
+
+.journal-postcards-meter-track {
+  position: relative; display: block; width: 64px; height: 9px; overflow: hidden;
+  box-sizing: border-box; border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  background: #f3e8d0; box-shadow: inset 0 1px 2px rgb(71 50 31 / 0.14);
+}
+
+.journal-postcards-meter-fill {
+  display: block; height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #68b057 0%, #9fcb53 56%, #f0c243 100%);
+  transition: width 220ms ease-out;
+}
+
+.journal-postcards-meter.is-full .journal-postcards-meter-fill {
+  background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);
+}
+
+.journal-postcards-meter-label {
+  color: var(--sticker-ink); font: 900 10.6px/1 var(--sticker-font);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-postcards-filter:hover { background: #fff3d2; transform: translateY(-1px); }
+  .journal-postcards-filter[aria-pressed="true"]:hover {
+    background: linear-gradient(180deg, #fff8cc 0%, #f2c849 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-postcards-toolbar { animation: none; }
+  .journal-postcards-filter, .journal-postcards-meter-fill { transition: none; }
+  .journal-postcards-filter:hover { transform: none; }
+}
+
+:root[data-reduced-motion="on"] .journal-postcards-toolbar { animation: none; }
+:root[data-reduced-motion="on"] .journal-postcards-filter,
+:root[data-reduced-motion="on"] .journal-postcards-meter-fill { transition: none; }
+:root[data-reduced-motion="on"] .journal-postcards-filter:hover { transform: none; }
+
+@media (max-height: 500px) {
+  .journal-postcards-card { gap: 4px; padding: 5px 9px 6px; }
+  .journal-postcards-grid { padding: 7px 8px 6px; gap: 7px; }
+  .journal-postcards-toolbar { gap: 4px 6px; padding: 2px 6px; }
+  .journal-postcards-filters { gap: 4px; }
+  .journal-postcards-filter { min-height: 22px; padding: 1px 8px; font-size: 9.6px; }
+  .journal-postcards-meter { gap: 5px; padding: 2px 7px; }
+  .journal-postcards-meter-track { width: 52px; height: 8px; }
+  .journal-postcards-meter-label { font-size: 9.8px; }
+}
+
+:root[data-touch="on"] .journal-postcards-filter {
+  min-width: 44px; min-height: 44px; padding: 6px 12px; font-size: 11px;
+}

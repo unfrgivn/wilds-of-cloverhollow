@@ -15173,5 +15173,34 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-426.test.ts` and `tests/e2e/milestone-426.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-426`, `425`, `424`, `423`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `77` CSS files guarded), and Chromium & WebKit e2e (`milestone-426`, `425`, `423`, `400`, `390`, `379`, `377`).
 
+## Milestone 427: Postcard Scrapbook Album Dynamic Area & Pinned Filter Bar + Live `N/6` Scrapbook Capacity Progress Meter (`src/ui/journal-postcards-filters.{ts,css}`) **Status:** ✅ Completed (2026-11-29)
+- Completes the final Journal showcase album with a dynamic filter bar (`All ·
+  N`, `★ In Room · 1` when pinned, plus one chip per photographed Cloverhollow
+  area) and a live `role="progressbar"` Scrapbook Capacity Meter (`N/6`,
+  emerald-to-gold fill turning warm gold `.is-full` at capacity), keeping
+  filtered grid & Lightbox `‹`/`›` stepping seamless — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/journal-postcards.css`, or `content/` edits, zero save-version bumps,
+  zero replay hash drift across all 78 sims, and 99/99 `ui-gallery` green.
+- Pure Postcard Filters & Art Split (`src/ui/journal-postcards-filters.ts`
+  `210 < 215`, `src/ui/journal-postcards-filters.css` `113 < 115`,
+  `src/ui/journal-postcards.ts` `325 < 345`):
+  - Exported pure `postcardAreaLabel`, `buildPostcardFilterChips`,
+    `filterSavedPostcards`, `resolveActivePostcardFilter`, and
+    `createPostcardsFilterToolbar`, re-exporting `HEADER_POSTCARD_ALBUM_MARKUP`
+    and `EMPTY_ALBUM_MARKUP` reference-identically (`===`), routed cleanly into
+    `ui-journal-modals` with zero cycles, 100% zero-sticky-hover, `#6b9e56`
+    `:focus-visible`, ARIA 1.2, dual Reduced Motion, `-webkit-touch-callout:
+    none`, and `>= 44 px` touch pills on `874×402`.
+- Evidence: `tests/unit/milestone-427.test.ts`,
+  `tests/e2e/milestone-427.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m426-postcards-filters-1280.jpg` and
+  `m426-postcards-filters-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**505/505 unit files / 3,084 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `164.06 kB`, max
+  non-vendor `409.82 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `78` CSS files guarded), 20/20
+  Chromium & WebKit Postcard e2e, and 99/99 Chromium `ui-gallery` tests.
+
 
 

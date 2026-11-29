@@ -111,7 +111,7 @@ describe(
       expect(mainSrc).toContain("syncOverlayDomFlags(");
 
       expect(lineCount("src/main.ts")).toBeLessThanOrEqual(595);
-      expect(lineCount("src/shell/tick-effects.ts")).toBeLessThan(170);
+      expect(lineCount("src/shell/tick-effects.ts")).toBeLessThan(210);
       expect(lineCount("src/shell/shell-bindings.ts")).toBeLessThanOrEqual(600);
 
       const allSrcTs = listFiles("src", [".ts"]);

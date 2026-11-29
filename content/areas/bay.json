@@ -186,6 +186,60 @@
         "variable": "sue_joined",
         "knot": "sue_cottage_locked"
       }
+    },
+    {
+      "id": "tidal-market",
+      "polygon": [
+        [
+          1710,
+          730
+        ],
+        [
+          1750,
+          730
+        ],
+        [
+          1750,
+          825
+        ],
+        [
+          1710,
+          825
+        ]
+      ],
+      "target": {
+        "area": "tidal-market",
+        "spawn": "bay"
+      }
+    },
+    {
+      "id": "kelp-cove",
+      "polygon": [
+        [
+          1710,
+          910
+        ],
+        [
+          1750,
+          910
+        ],
+        [
+          1750,
+          1005
+        ],
+        [
+          1710,
+          1005
+        ]
+      ],
+      "target": {
+        "area": "kelp-cove",
+        "spawn": "bay"
+      },
+      "requires": {
+        "variable": "sue_joined",
+        "knot": "kelp_cove_locked"
+      }
     }
   ],
   "interactables": [
@@ -532,6 +586,16 @@
     "boats": {
       "x": 1450,
       "y": 685,
+      "facing": "left"
+    },
+    "tidal-market": {
+      "x": 1620,
+      "y": 785,
+      "facing": "left"
+    },
+    "kelp-cove": {
+      "x": 1620,
+      "y": 955,
       "facing": "left"
     }
   },

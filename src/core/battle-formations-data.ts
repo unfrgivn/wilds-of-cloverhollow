@@ -155,28 +155,28 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
     critterIds: ["bunny", "frog", "pup"],
   },
   {
-    id: "crossing-pair",
-    area: "crossing",
-    title: "Willowbrook Dash Duo",
+    id: "crossing-pair", area: "crossing", title: "Willowbrook Dash Duo",
     critterIds: ["frog", "squirrel"],
   },
   {
-    id: "crossing-trio",
-    area: "crossing",
-    title: "Willowbrook Crossing Crew",
+    id: "crossing-trio", area: "crossing", title: "Willowbrook Crossing Crew",
     critterIds: ["frog", "squirrel", "bunny"],
   },
   {
-    id: "boardwalk-pair",
-    area: "boardwalk",
-    title: "Salt-Marsh Breeze Duo",
+    id: "boardwalk-pair", area: "boardwalk", title: "Salt-Marsh Breeze Duo",
     critterIds: ["bluebird", "crab"],
   },
   {
-    id: "boardwalk-trio",
-    area: "boardwalk",
-    title: "Salt-Marsh Boardwalk Bash",
+    id: "boardwalk-trio", area: "boardwalk", title: "Salt-Marsh Boardwalk Bash",
     critterIds: ["bluebird", "crab", "bunny"],
+  },
+  {
+    id: "kelp-cove-pair", area: "kelp-cove", title: "Kelp Tide Splash Duo",
+    critterIds: ["otter", "pelican"],
+  },
+  {
+    id: "kelp-cove-trio", area: "kelp-cove", title: "Whispering Kelp Trio",
+    critterIds: ["otter", "pelican", "crab"],
   },
 ];
 

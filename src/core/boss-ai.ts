@@ -268,6 +268,43 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
       ],
     },
   },
+  "harbor-master": {
+    id: "harbor-master",
+    bossName: "Captain Anchor",
+    phaseTitle: "High-Tide Harbor Rush!",
+    signatureLine: "Captain Anchor rings his brass tide bell! Harbor buoys volley across the cove!",
+    moodTint: 0x3b728e,
+    waveATint: 0x5ca1bd,
+    waveBTint: 0xe6b55a,
+    spotlightTint: 0xffe8b6,
+    accentHex: "#3b728e",
+    rhythmLabel: "Buoy Toss Volley",
+    signatureCheck: {
+      kind: "catch",
+      travelTicks: 36,
+      arrivals: [42, 64, 86, 108, 130],
+      toys: ["beach-ball-01", "beach-ball-02", "beach-ball-03"],
+    },
+  },
+  "glass-sculptor": {
+    id: "glass-sculptor",
+    bossName: "Sculptor Marina",
+    phaseTitle: "Sea-Glass Prism Chorus!",
+    signatureLine: "Sculptor Marina spins three glowing sea-glass shells in a dazzling shuffle!",
+    moodTint: 0x458b94,
+    waveATint: 0x73c2c9,
+    waveBTint: 0xf0a8c8,
+    spotlightTint: 0xdff8ff,
+    accentHex: "#458b94",
+    rhythmLabel: "Shatter-Prism Shell Shuffle",
+    signatureCheck: {
+      kind: "which-one",
+      showTicks: 30,
+      shuffles: 4,
+      swapTicks: 18,
+      pickTicks: 120,
+    },
+  },
 };
 
 export function bossPhase2Profile(critterId: string): BossPhase2Profile | null {

@@ -475,8 +475,8 @@ describe("Milestone 81: Starry Owl & Chef Mateo story, battles, keepsakes & 24 s
   });
 
   it("expands the sticker album to 24 slots, wires favourite treats, and never names Milo", () => {
-    expect(world.stickers.slots).toBe(24);
-    expect(world.stickers.catalogue).toHaveLength(24);
+    expect(world.stickers.slots).toBe(28);
+    expect(world.stickers.catalogue).toHaveLength(28);
     expect(world.stickers.catalogue.map((entry) => entry.id)).toEqual(
       expect.arrayContaining(["starry-owl", "taco-chef"]),
     );

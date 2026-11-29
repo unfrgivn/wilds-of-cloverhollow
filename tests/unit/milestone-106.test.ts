@@ -114,7 +114,7 @@ describe("Milestone 106: Wildlife Flyers, Credits Scaling, Shop Voices & 14-Area
 
   it("validates all 32 resting areas strictly inside walkable floor and clear of obstacles", () => {
     const areas = new Set(REST_SPOTS.map((spot) => spot.area));
-    expect(areas.size).toBe(36);
+    expect(areas.size).toBe(41);
     expect([...areas].sort()).toEqual([
       "arcade",
       "art-room",
@@ -129,10 +129,14 @@ describe("Milestone 106: Wildlife Flyers, Credits Scaling, Shop Voices & 14-Area
       "east-hall",
       "enchanted",
       "field",
+      "grotto-entry",
+      "grotto-heart",
+      "grotto-vault",
       "gym",
       "hills",
       "island",
       "jordan-cabin",
+      "kelp-cove",
       "kitchen",
       "lane",
       "lodge",
@@ -150,6 +154,7 @@ describe("Milestone 106: Wildlife Flyers, Credits Scaling, Shop Voices & 14-Area
       "school",
       "sue-cottage",
       "summit",
+      "tidal-market",
       "trail",
       "woods",
     ]);

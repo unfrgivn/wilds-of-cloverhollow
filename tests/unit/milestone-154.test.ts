@@ -317,7 +317,7 @@ describe("Milestone 154: Pure src/content/area-parsers.ts Modular Extraction", (
     const parsedLands = areaParsers.parseLands(rawLands, "content/lands.json");
     const { world } = contentLoad.loadContent();
     expect(parsedLands).toEqual(world.lands);
-    expect(Object.keys(world.areas)).toHaveLength(37);
+    expect(Object.keys(world.areas)).toHaveLength(42);
     for (const id of [
       "playground", "milo-house", "rosie-cottage", "summit", "island", "market", "parlor",
       "lane", "crossing", "boardwalk",

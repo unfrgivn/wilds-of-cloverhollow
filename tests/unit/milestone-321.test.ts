@@ -178,7 +178,7 @@ describe("Milestone 320: Hand-Painted Happy Watercolor Portraits in Ending Credi
     ]);
 
     const wildStickers = world.stickers.catalogue.filter((s) => !humanStickerIds.has(s.id));
-    expect(wildStickers.length).toBe(17);
+    expect(wildStickers.length).toBe(21);
 
     for (const sticker of wildStickers) {
       const critter = world.critters[sticker.critter];

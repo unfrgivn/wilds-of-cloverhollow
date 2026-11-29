@@ -92,8 +92,8 @@ describe("diegetic outdoor pathway trails & signposts", () => {
 
     expect(pathwayAreas).toBe(15);
     expect(pathwayCount).toBe(31);
-    expect(doorCount).toBe(37);
-    expect(pathwayCount + doorCount).toBe(68);
+    expect(doorCount).toBe(47);
+    expect(pathwayCount + doorCount).toBe(78);
 
     // Explicit exclusion spot-checks for buildings, cottages, cabins, ladders, and indoors.
     expect(isPathwayExit("woods", "clubhouse")).toBe(false);

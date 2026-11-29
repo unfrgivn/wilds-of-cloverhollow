@@ -111,7 +111,7 @@ describe("Milestone 164: Complete 13-Keepsake Showcase & 26-Item Living Clubhous
       stateIn("plaza", { stickers: ["starry-owl", "taco-chef"] }, ALL_KEEPSAKE_VARS),
     );
     expect(fullProgress.keepsakes).toEqual({ owned: 13, total: 13 });
-    expect(valleyCompletion(fullProgress).total).toBe(63);
+    expect(valleyCompletion(fullProgress).total).toBe(67);
   });
 
   it("gates loft-sketch on BOTH milo_loft_visited and rosie_cottage_visited", () => {

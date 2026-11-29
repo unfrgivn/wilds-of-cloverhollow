@@ -248,7 +248,7 @@ describe("world map land progress and bus routes", () => {
 
     expect(Object.keys(initial)).toEqual(world.lands.map((land) => land.id));
     expect(initial.cloverhollow).toEqual({ owned: 0, total: 10 });
-    expect(initial.bay).toEqual({ owned: 0, total: 3 });
+    expect(initial.bay).toEqual({ owned: 0, total: 8 });
     expect(initial.pass).toEqual({ owned: 0, total: 4 });
     expect(initial.trail).toEqual({ owned: 0, total: 7 });
     expect(initial.forest).toEqual({ owned: 0, total: 3 });
@@ -259,7 +259,7 @@ describe("world map land progress and bus routes", () => {
       stickers: ["fountain-frog", "hooded-kid"],
     });
     expect(withFrogAndKid.cloverhollow).toEqual({ owned: 1, total: 10 });
-    expect(withFrogAndKid.bay).toEqual({ owned: 1, total: 3 });
+    expect(withFrogAndKid.bay).toEqual({ owned: 1, total: 8 });
     expect(withFrogAndKid.enchanted).toEqual({ owned: 1, total: 1 });
   });
 

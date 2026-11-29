@@ -1,0 +1,129 @@
+{
+  "id": "glass-sculptor",
+  "species": "glass-sculptor",
+  "name": "Fizzy Sculptor Marina",
+  "calmName": "Sculptor Marina",
+  "atlas": "assets/critters/glass-sculptor/glass-sculptor.json",
+  "auraCentre": {
+    "x": 256,
+    "y": 256
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 298
+  },
+  "figureHeight": 385,
+  "overworldHeight": 134,
+  "battleHeight": 280,
+  "touchRadius": 85,
+  "calmMax": 200,
+  "energyMax": 6,
+  "sticker": {
+    "id": "glass-sculptor",
+    "name": "Sculptor Marina",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "glass_sculptor_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "curious",
+    "zoomy",
+    "bored"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.45,
+    "check": {
+      "kind": "echo",
+      "notes": 3,
+      "demoTicks": 19,
+      "gapTicks": 6,
+      "inputTicks": 98
+    },
+    "big": {
+      "kind": "echo",
+      "notes": 4,
+      "demoTicks": 17,
+      "gapTicks": 5,
+      "inputTicks": 86
+    }
+  },
+  "windUp": {
+    "start": 2,
+    "every": 3,
+    "bubbles": 2,
+    "lines": {
+      "start": "Sculptor Marina spins a ring of frosted sea-glass prisms that chime faster and faster!",
+      "puffing": "Rainbow reflections whirl across the pearl sanctuary walls!",
+      "fizzle": "Tinkle! Every spinning prism slows to a soft sea-glass lullaby."
+    }
+  },
+  "lines": {
+    "intro": "Sculptor Marina whirls beside the pearl pedestal with wide swirly eyes! \"EVERY SHARD MUST SHIMMER AT ONCE!\"",
+    "command": "How can Fae calm Sculptor Marina?",
+    "soothe": {
+      "great": "Fae sings a clear echoing note that harmonizes with the sea-glass chimes! Marina's shoulders relax!",
+      "good": "Fae hums softly into the grotto acoustics. Marina pauses to listen.",
+      "miss": "A flurry of sparkling glass chimes drowns out Fae's humming."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie chases a dancing rainbow prism across the sand! Marina gasps with delight!",
+        "good": "Maddie taps a smooth sea-glass pebble gently. Marina smiles.",
+        "miss": "Maddie sneezes at a shimmer of pearl dust. Marina frets over her display."
+      },
+      "cast": {
+        "great": "Sue weaves her ribbon through the grotto light beams like stained glass! Marina applauds!",
+        "good": "Sue dips her bright bobber past the glowing pool. Marina follows its reflection.",
+        "miss": "Sue's ribbon brushes a damp stone. Marina frowns at the ripples."
+      },
+      "juggle": {
+        "great": "Jordan juggles three smooth sea-glass orbs in a luminous prism halo! \"Magnificent!\" Marina beams!",
+        "good": "Jordan arcs a glowing pebble cleanly through the air. Marina tracks every glint.",
+        "miss": "Jordan's pebble skids across the sanctuary sand. Marina sighs."
+      }
+    },
+    "snack": "Fae shares a crisp seaside biscuit. Marina takes a grateful bite and slows her breath.",
+    "burst": "Sculptor Marina rings a bright melody across her sea-glass prisms! Echo the notes back!",
+    "burstResult": {
+      "great": "Fae echoes every crystal chime in spotless grotto harmony!",
+      "good": "Fae catches almost every sea-glass note cleanly!",
+      "miss": "Ting-tang! Dazzling chime ripples bounce off the cavern walls."
+    },
+    "soothed": "Sculptor Marina blinks away the purple swirls and sets her carving mallet down with a gentle smile.",
+    "rest": "Fae's eyes are dazzled by all the shimmering sea-glass. Time for a short rest.",
+    "run": "Fae backs politely across the sanctuary sand while Marina rearranges her prisms."
+  },
+  "coins": 32,
+  "level": 7
+}

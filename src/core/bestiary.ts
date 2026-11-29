@@ -138,6 +138,10 @@ export const CRITTER_REGION_HINTS: Readonly<Record<string, string>> = {
   "gem-mole": "Burrowing beside sparkling crystals inside Pinecone Cavern.",
   "starry-owl": "Gazing from moonlit Whispering Woods clearings after the valley festival.",
   "taco-chef": "Stirring sizzling spice clouds beside the Clover Hills taco truck.",
+  "harbor-master": "Ringing his brass tide bell beside the shipwreck in Whispering Kelp Cove.",
+  "glass-sculptor": "Carving luminous prisms deep inside Pearl Chorus Sanctuary.",
+  "bubble-otter": "Belly-sliding through foamy kelp ribbons in Whispering Kelp Cove.",
+  "tide-pelican": "Gliding over sandy tide flats in Whispering Kelp Cove.",
 };
 
 export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
@@ -163,6 +167,10 @@ export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
     "At half calm, Midnight Spotlight sharpens bursts; pop bubbles & boost dodge!",
   "hooded-kid":
     "At half calm, Swirling Sketchstorm amps bursts before Talk; watch the clues!",
+  "harbor-master":
+    "At half calm, High-Tide Harbor Rush speeds buoy volleys; pop bubbles with [R] Lasso!",
+  "glass-sculptor":
+    "At half calm, Sea-Glass Prism Chorus shuffles shells; keep Tangled or Distracted up!",
 };
 
 /** Computes a critter's base burst-dodge percentage from level before pins/statuses/Gentle. */

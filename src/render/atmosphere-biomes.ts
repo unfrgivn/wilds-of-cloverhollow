@@ -24,11 +24,7 @@ import {
 } from "./atmosphere-shared";
 
 export const WILDS_BIOME_AREAS: ReadonlySet<string> = new Set([
-  "pass",
-  "summit",
-  "mist",
-  "enchanted",
-  "cavern",
+  "pass", "summit", "mist", "enchanted", "cavern", "grotto-entry", "grotto-vault", "grotto-heart",
 ]);
 
 function addChimneyWisps(
@@ -323,16 +319,9 @@ export function evaluateWildsBiomeAtmosphere(
       const shimmer = Math.sin(tick * 0.05 + i * 2.1);
       const scale = 0.5 + 0.18 * shimmer;
       out.push({
-        layer: "over",
-        texture: "waterGlint",
-        blend: "add",
-        x: rx + Math.sin(tick * 0.025 + i) * 4,
-        y: ry,
-        scaleX: scale,
-        scaleY: scale * 0.72,
-        rotation: 0,
-        alpha: clamp01(0.18 + shimmer * shimmer * 0.36),
-        tint: 0xaef2e8,
+        layer: "over", texture: "waterGlint", blend: "add",
+        x: rx + Math.sin(tick * 0.025 + i) * 4, y: ry, scaleX: scale, scaleY: scale * 0.72,
+        rotation: 0, alpha: clamp01(0.18 + shimmer * shimmer * 0.36), tint: 0xaef2e8,
       });
     });
     // 10 shimmering aqua water glints along the underground stream and glowing crystal pool.
@@ -346,46 +335,54 @@ export function evaluateWildsBiomeAtmosphere(
       const shimmer = Math.sin(tick * (0.055 + h2 * 0.04) + i * 1.6);
       const scale = 0.42 + h2 * 0.36;
       out.push({
-        layer: "over",
-        texture: "waterGlint",
-        blend: "add",
-        x: x + Math.sin(tick * 0.02 + i) * 4,
-        y,
-        scaleX: scale,
-        scaleY: scale * 0.85,
-        rotation: 0,
-        alpha: clamp01(0.16 + shimmer * shimmer * 0.42),
-        tint: pickTint(WATER_TINTS, i),
+        layer: "over", texture: "waterGlint", blend: "add", rotation: 0,
+        x: x + Math.sin(tick * 0.02 + i) * 4, y, scaleX: scale, scaleY: scale * 0.85,
+        alpha: clamp01(0.16 + shimmer * shimmer * 0.42), tint: pickTint(WATER_TINTS, i),
       });
     }
     // 14 gentle floating amethyst, aqua, and honey-gold crystal sparkle motes.
     addFloatingMotes(out, seed + 800, width, height, tick, 14, CAVERN_MOTE_TINTS, {
-      marginX: 160,
-      marginY: 160,
-      driftX: 0.1,
-      driftY: -0.09,
-      minScale: 0.2,
-      maxScale: 0.4,
-      minAlpha: 0.2,
-      maxAlpha: 0.52,
+      marginX: 160, marginY: 160, driftX: 0.1, driftY: -0.09,
+      minScale: 0.2, maxScale: 0.4, minAlpha: 0.2, maxAlpha: 0.52,
     });
     if (options?.cavernChimeShimmer === true) {
       // 6 soft prismatic crystal starlight sparkles drifting over the crystal cavern waters.
       addBoundedSparkles(out, seed, tick, options.reducedMotion === true, {
-        count: 6,
-        tints: CAVERN_CHIME_TINTS,
-        blend: "add",
-        minX: 580,
-        spanX: 600,
-        minY: 360,
-        spanY: 300,
-        minAlpha: 0.24,
-        alphaSpan: 0.2,
-        minScale: 0.34,
-        scaleSpan: 0.22,
+        count: 6, tints: CAVERN_CHIME_TINTS, blend: "add", minX: 580, spanX: 600,
+        minY: 360, spanY: 300, minAlpha: 0.24, alphaSpan: 0.2, minScale: 0.34, scaleSpan: 0.22,
         stride: 73,
       });
     }
+    return out;
+  }
+
+  if (areaId === "grotto-entry" || areaId === "grotto-vault" || areaId === "grotto-heart") {
+    const glows: readonly [number, number, number][] = [
+      [width * 0.25, height * 0.35, 0x7ae2dc],
+      [width * 0.5, height * 0.45, 0xc9b4ff],
+      [width * 0.75, height * 0.35, 0x8ef0df],
+    ];
+    glows.forEach(([gx, gy, tint], i) => {
+      const p = Math.sin(tick * 0.036 + i * 1.9);
+      out.push({
+        layer: "emissive", texture: "softGlow", blend: "add", x: gx, y: gy, rotation: 0,
+        scaleX: 1.85 + 0.12 * p, scaleY: 1.65 + 0.1 * p, alpha: clamp01(0.24 + 0.04 * p), tint,
+      });
+    });
+    for (let i = 0; i < 8; i += 1) {
+      const s = Math.sin(tick * 0.048 + i * 1.6);
+      out.push({
+        layer: "over", texture: "waterGlint", blend: "add", rotation: 0,
+        x: 240 + hash01(seed + i * 29 + 1) * (width - 480) + Math.sin(tick * 0.02 + i) * 5,
+        y: 440 + hash01(seed + i * 29 + 2) * (height - 540), scaleX: 0.45 + 0.16 * s,
+        scaleY: 0.38 + 0.12 * s,
+        alpha: clamp01(0.14 + s * s * 0.36), tint: pickTint(WATER_TINTS, i),
+      });
+    }
+    addFloatingMotes(out, seed + 610, width, height, tick, 10, CAVERN_MOTE_TINTS, {
+      marginX: 200, marginY: 180, driftX: 0.08, driftY: -0.1,
+      minScale: 0.18, maxScale: 0.34, minAlpha: 0.16, maxAlpha: 0.4,
+    });
     return out;
   }
 

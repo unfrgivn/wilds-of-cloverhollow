@@ -304,3 +304,13 @@ VAR errand_fish_done_once = false
 
 VAR echo_sprout_song_seen = false
 VAR echo_park_ribbon_seen = false
+
+// Act 2 Expansion: Coral Pier Market, Whispering Kelp Cove, & Sunken Sea-Glass Grotto.
+VAR kelp_tide_solved = false
+VAR grotto_entry_solved = false
+VAR grotto_vault_solved = false
+VAR grotto_cleared = false
+VAR sea_glass_pearl = false
+VAR tackle_charm_earned = false
+VAR vignette_harbor_master_seen = false
+VAR vignette_glass_sculptor_seen = false

@@ -372,6 +372,34 @@
       "burst": 2,
       "bigBurst": 3,
       "xp": 70
+    },
+    "harbor-master": {
+      "level": 6,
+      "calmMax": 185,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 75
+    },
+    "glass-sculptor": {
+      "level": 7,
+      "calmMax": 200,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 85
+    },
+    "otter": {
+      "level": 6,
+      "calmMax": 100,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 50
+    },
+    "pelican": {
+      "level": 6,
+      "calmMax": 100,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 50
     }
   }
 }

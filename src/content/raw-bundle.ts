@@ -35,6 +35,11 @@ import laneData from "../../content/areas/lane.json";
 import crossingData from "../../content/areas/crossing.json";
 import boardwalkData from "../../content/areas/boardwalk.json";
 import artRoomData from "../../content/areas/art-room.json";
+import tidalMarketData from "../../content/areas/tidal-market.json";
+import kelpCoveData from "../../content/areas/kelp-cove.json";
+import grottoEntryData from "../../content/areas/grotto-entry.json";
+import grottoVaultData from "../../content/areas/grotto-vault.json";
+import grottoHeartData from "../../content/areas/grotto-heart.json";
 import bedroomPropsData from "../../content/props/bedroom.json";
 import plazaPropsData from "../../content/props/plaza.json";
 import kitchenPropsData from "../../content/props/kitchen.json";
@@ -108,6 +113,11 @@ import islandSurfaceData from "../../content/surfaces/island.json";
 import laneSurfaceData from "../../content/surfaces/lane.json";
 import crossingSurfaceData from "../../content/surfaces/crossing.json";
 import boardwalkSurfaceData from "../../content/surfaces/boardwalk.json";
+import tidalMarketSurfaceData from "../../content/surfaces/tidal-market.json";
+import kelpCoveSurfaceData from "../../content/surfaces/kelp-cove.json";
+import grottoEntrySurfaceData from "../../content/surfaces/grotto-entry.json";
+import grottoVaultSurfaceData from "../../content/surfaces/grotto-vault.json";
+import grottoHeartSurfaceData from "../../content/surfaces/grotto-heart.json";
 import fixtureData from "../../content/fixtures/new-game.json";
 import harnessFixtureData from "../../content/fixtures/harness.json";
 import plazaFixtureData from "../../content/fixtures/plaza.json";
@@ -157,7 +167,7 @@ export type RawAreaBundleEntry = {
   surface: unknown;
 };
 
-/** Declarative static JSON table for all 37 world areas, prop catalogues, and surface maps. */
+/** Declarative static JSON table for all 42 world areas, prop catalogues, and surface maps. */
 export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
   [
     ["harness", areaData, undefined, harnessSurfaceData],
@@ -197,6 +207,11 @@ export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
     ["lane", laneData, lanePropsData, laneSurfaceData],
     ["crossing", crossingData, crossingPropsData, crossingSurfaceData],
     ["boardwalk", boardwalkData, boardwalkPropsData, boardwalkSurfaceData],
+    ["tidal-market", tidalMarketData, undefined, tidalMarketSurfaceData],
+    ["kelp-cove", kelpCoveData, undefined, kelpCoveSurfaceData],
+    ["grotto-entry", grottoEntryData, undefined, grottoEntrySurfaceData],
+    ["grotto-vault", grottoVaultData, undefined, grottoVaultSurfaceData],
+    ["grotto-heart", grottoHeartData, undefined, grottoHeartSurfaceData],
   ] as const
 ).map(([id, area, props, surface]) => ({ id, area, props, surface }));
 

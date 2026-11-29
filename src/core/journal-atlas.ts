@@ -103,6 +103,9 @@ export function landAtlasSummaries(
   for (const area of Object.values(world.areas)) {
     if (area.land === undefined) continue;
     if (area.id === "arcade" && !(isSet("club_open") || state.area === "arcade")) continue;
+    if (area.id === "kelp-cove" && !(isSet("sue_joined") || state.area === "kelp-cove")) continue;
+    const grottoHeartOpen = isSet("grotto_vault_solved") || state.area === "grotto-heart";
+    if (area.id === "grotto-heart" && !grottoHeartOpen) continue;
     for (const piece of area.critters) {
       const critter = world.critters[piece.id];
       if (critter === undefined) continue;

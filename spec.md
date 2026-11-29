@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 341 + Phase A: Town-Life Errands & Bonus Biome Puzzles)
+Last updated: 2026-11-29 (Act 2 Expansion: Coral Pier Market, Whispering Kelp Cove & Sunken Sea-Glass Grotto)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -33,12 +33,26 @@ reference material only.
     `bay_road_open`. East Road (`bay-road`) stays locked (`bay_road_closed`)
     until `bay_road_open`, and Clover Hills' north path to Whispering Woods
     stays locked (`hills_woods_closed`) until Act 3's `found_old_trail`.
-  - **Act 2 (East Road, Bubblegum Bay, Starlight Island & Cliffside Trail: Fae +
-    Maddie + Sue)**: East Road -> Bubblegum Bay (Sue joins, Bay Bluebird,
-    Lifeguard Ms. Coral, Coastal Pirate Treasure Hunt via dock bottle -> palms
-    dig setting `treasure_found`, and Starlight Island 4-Note Seashell Harmony
-    setting `island_shells_solved`, which together set `bay_trail_open` in any
-    order) -> Cliffside Trail (Lookout Gull setting `gull_calmed` to unblock
+  - **Act 2 (East Road, Bubblegum Bay, Coral Pier Market, Whispering Kelp Cove,
+    Starlight Island, Sunken Sea-Glass Grotto & Cliffside Trail: Fae + Maddie +
+    Sue)**: East Road -> Bubblegum Bay (Sue joins, Bay Bluebird, Lifeguard Ms.
+    Coral, Coastal Pirate Treasure Hunt via dock bottle -> palms dig setting
+    `treasure_found`, and Starlight Island 4-Note Seashell Harmony setting
+    `island_shells_solved`, which together set `bay_trail_open` in any order),
+    plus Coral Pier Market (`tidal-market`, Catch-of-the-Tide fish board &
+    Lucky Tackle Charm stand setting `tackle_charm_earned`), Whispering Kelp
+    Cove (`kelp-cove`, gated on `sue_joined`, 3-mirror sunlight tide-lock
+    setting `kelp_tide_solved`, roaming Bubble Otter `otter` & Tide Pelican
+    `pelican`, and Captain Anchor `harbor-master` mini-boss), and the 3-room
+    Sunken Sea-Glass Grotto off Starlight Island (`grotto-entry` gated on
+    `island_shells_solved` with 2-mirror sunlight beam, lasso swing &
+    `requiredCompanion` Sue/Maddie twin plates setting `grotto_entry_solved` ->
+    `grotto-vault` sliding pearl boulders, lassoable driftwood crate & 4-note
+    seashell bell setting `grotto_vault_solved` -> `grotto-heart` 3-plate Tide
+    Lock, Sculptor Marina `glass-sculptor` mini-boss & Sea-Glass Chorus Pearl
+    keepsake setting `sea_glass_pearl` and `grotto_cleared`, all in
+    `content/story/chapters/exp_act2.ink` with strict section 1.2 secrecy) ->
+    Cliffside Trail (Lookout Gull setting `gull_calmed` to unblock
     `trail -> pass`).
   - **Act 3 (Pinecone Pass, Mountain Lodge, Crystal Cavern & Whispering Woods:
     Full Party Fae + Maddie + Sue + Jordan)**: Pinecone Pass (Jordan joins,
@@ -131,7 +145,7 @@ reference material only.
   500 kB by `tools/check-dist.ts` via `just build` and audited alongside total
   `public/assets/` weight, per-area decoded RGBA GPU texture footprints (every
   spritesheet atlas strictly `<= 2048x2048` and `index-*.js` strictly `< 360 kB`),
-  zero dev-hook leaks, 29-critter + 25-formation + Levels 1–10 Standard/Gentle
+  zero dev-hook leaks, 33-critter (28 stickers) + 27-formation + Levels 1–15 Standard/Gentle
   battle envelopes (`tools/sim/balance.ts`), Reduced Motion / `TextSpeed` / Gentle
   Timing contracts, Ink knot resolution, QA saves, section 1.2 Milo secrecy, and
   full Wave 3 & Phase 8 cross-track cohesion (40 OST tracks, 5 cutscene stingers
@@ -3296,6 +3310,30 @@ ios/            Capacitor iOS project (from Milestone 4).
   bay/tide-pool `waterGlint`s, and 10 drifting sea-breeze sparkle motes; its
   soundtrack plays `"island"` ("Starlight Beacon") with `"ocean"` ambience; its rest spot `island-mat`
   sits at (1150, 796) on the SE woven beach mat.
+- Act 2 Expansion (Coral Pier Market, Whispering Kelp Cove, & 3-Room Sunken Sea-Glass Grotto):
+  expands the `bay` land with 5 new areas (bringing the world to 42 areas / 41 playable areas,
+  all with matching surfaces, Cozy Rest spots, coastal/grotto atmosphere particles, and
+  soundtracks/ambience) while leaving existing `bay_trail_open` and golden paths untouched:
+  `tidal-market` ("Coral Pier Market", 1650x1050, east of `bay`, wooden promenade featuring
+  `catch_of_the_tide` fish orders, `tackle_charm_stand` setting `tackle_charm_earned`, boatwright
+  bench, and shell chimes), `kelp-cove` ("Whispering Kelp Cove", 1650x1100, east of `bay` gated
+  on `sue_joined`, with a 3-mirror sunlight prism puzzle `kelp-tide-lock` setting
+  `kelp_tide_solved` without lantern, mini-boss `harbor-master` Captain Anchor Lv 6 `calmMax: 185`
+  with Phase-2 `catch` "Buoy Toss Volley" and pre-battle log `vignette_harbor_master_seen`, plus
+  recurring `otter` Bubble Otter and `pelican` Tide Pelican dens and `kelp-cove-pair`/`kelp-cove-trio`
+  formations), and a 3-room Sunken Sea-Glass Grotto descended from NW `island` once
+  `island_shells_solved` holds: `grotto-entry` ("Sea-Glass Descent", 1500x1000, Rainbow Lasso
+  swing, 2-mirror sunlight prism, and strict `requiredCompanion: "sue"` & `"maddie"` twin-plate
+  gate setting `grotto_entry_solved`), `grotto-vault` ("Echo Tide Vault", 1500x1000, lassoable
+  driftwood crate, sliding pearl-shell boulders onto plates, and 4-note `seashell` Harmony Flute
+  bell setting `grotto_vault_solved`), and `grotto-heart` ("Pearl Chorus Sanctuary", 1300x900,
+  3-plate Sue + Maddie + Fae Tide Lock, mini-boss `glass-sculptor` Sculptor Marina Lv 7
+  `calmMax: 200` with Phase-2 `which-one` "Shatter-Prism Shell Shuffle" and
+  `vignette_glass_sculptor_seen`, and the `sea_glass_chorus_pearl` keepsake setting
+  `sea_glass_pearl` and `grotto_cleared`). Sticker album expands to 28 slots (67 valley
+  collectibles total), with all 4 species registered in `content/levels.json`, `content/treats.json`,
+  `src/core/bestiary.ts`, `src/platform/voice-catalog.ts`, `src/ui/portraits-data.ts`, and
+  modular Ink chapter `content/story/chapters/exp_act2.ink` obeying strict §1.2 Milo secrecy.
 - The lifeguard (Milestone 64): once Sue has joined (`sue_joined`), the bay's
   picnic leads on (`bay_picnic.back`): a whistle blasts, and the picnic's
   owner, Ms. Coral, the bay's lifeguard, is back and fizzy (`lifeguard_back`),

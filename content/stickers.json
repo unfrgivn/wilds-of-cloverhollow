@@ -1,5 +1,5 @@
 {
-  "slots": 24,
+  "slots": 28,
   "catalogue": [
     {
       "id": "hooded-kid",
@@ -143,6 +143,30 @@
       "id": "taco-chef",
       "name": "Chef Mateo",
       "critter": "taco-chef",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "harbor-master",
+      "name": "Captain Anchor",
+      "critter": "harbor-master",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "glass-sculptor",
+      "name": "Sculptor Marina",
+      "critter": "glass-sculptor",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "bubble-otter",
+      "name": "Bubble Otter",
+      "critter": "otter",
+      "frame": "calm_idle_01"
+    },
+    {
+      "id": "tide-pelican",
+      "name": "Tide Pelican",
+      "critter": "pelican",
       "frame": "calm_idle_01"
     }
   ]

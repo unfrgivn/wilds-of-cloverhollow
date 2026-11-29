@@ -397,6 +397,26 @@ export const REST_SPOTS: readonly RestSpot[] = [
     seatY: 631,
     facing: "down",
   },
+  {
+    id: "tidal-market-promenade", area: "tidal-market",
+    x: 825, y: 930, radius: 64, seatX: 825, seatY: 926, facing: "down",
+  },
+  {
+    id: "kelp-cove-driftwood", area: "kelp-cove",
+    x: 460, y: 920, radius: 60, seatX: 460, seatY: 916, facing: "down",
+  },
+  {
+    id: "grotto-entry-ledge", area: "grotto-entry",
+    x: 600, y: 840, radius: 54, seatX: 600, seatY: 836, facing: "right",
+  },
+  {
+    id: "grotto-vault-alcove", area: "grotto-vault",
+    x: 300, y: 810, radius: 60, seatX: 300, seatY: 806, facing: "right",
+  },
+  {
+    id: "grotto-heart-sanctuary-sand", area: "grotto-heart",
+    x: 1030, y: 600, radius: 60, seatX: 1030, seatY: 596, facing: "left",
+  },
 ];
 
 const FACING_VECTORS: Readonly<Record<Direction, Point>> = {

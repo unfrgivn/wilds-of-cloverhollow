@@ -297,7 +297,13 @@ export function evaluateOutdoorAtmosphere(
     return out;
   }
 
-  if (areaId === "bay" || areaId === "trail" || areaId === "boardwalk") {
+  if (
+    areaId === "bay" ||
+    areaId === "trail" ||
+    areaId === "boardwalk" ||
+    areaId === "tidal-market" ||
+    areaId === "kelp-cove"
+  ) {
     // 14 shimmering aqua/warm-white water glints dancing across the sea areas.
     for (let i = 0; i < 14; i += 1) {
       const h0 = hash01(seed + i * 23 + 1);
@@ -313,6 +319,9 @@ export function evaluateOutdoorAtmosphere(
           x = 1160 + h0 * 550;
           y = 250 + h1 * 340;
         }
+      } else if (areaId === "tidal-market" || areaId === "kelp-cove") {
+        x = 180 + h0 * (width - 360);
+        y = 110 + h1 * 240;
       } else if (areaId === "boardwalk") {
         if (i < 5) {
           x = 760 + h0 * 440;

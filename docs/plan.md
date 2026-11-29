@@ -12468,6 +12468,13 @@ every remaining dimension to ship-ready storybook craft:
   Chromium & WebKit `milestone-316`/`298`/`241`/`238`/`100`/`164` e2e, and
   99/99 Chromium `ui-gallery` tests.
 
+## Milestone 317: 100% W3C ARIA 1.2 Valid-Role Closure Across All `src/ui/*.ts` & Pure `src/core/puzzles-prism.ts` Modular Split (Elevation Track E19BI) **Status:** ✅ Completed (2026-11-28)
+- Closes 100% W3C ARIA 1.2 valid-role compliance across every generic `<div>`/`<span>` element carrying `aria-label` in `src/ui/*.ts` (zero visual changes) and extracts pure zero-cycle `src/core/puzzles-prism.ts` (`328` lines) from `src/core/puzzles-queries.ts` (`777 -> 414` lines) with zero behavioral changes and zero replay-hash shifts across all 78 recorded + 10 headless sims:
+  - **100% W3C ARIA 1.2 Valid-Role Closure (`src/ui/*.ts`):** Adds explicit ARIA roles (`role="group"`, `role="status"`, or `role="img"`) across all generic `<div>`/`<span>` elements with `aria-label` in `src/ui/*.ts`, enforced permanently by `tests/unit/milestone-317.test.ts`.
+  - **Pure Zero-Cycle `src/core/puzzles-prism.ts` Split (`src/core/puzzles-queries.ts` `777 -> 414` lines, `src/core/puzzles-prism.ts` `328` lines):** Extracts all puzzle type definitions, prism constants, direction/mirror helpers, `pushablePosition`, and the prism beam raycast engine (`rayPolygonHits`, `rayWallDistance`, `tracePrismBeams`) into 100% pure zero-cycle `src/core/puzzles-prism.ts` and re-exports every public type and function identically (`===`) from `src/core/puzzles-queries.ts`.
+- Evidence: `tests/unit/milestone-317.test.ts` and Chromium + WebKit e2e verification (`milestone-305`, `milestone-254`, `milestone-294`, `milestone-298`, and `ui-gallery` zero snapshot diffs).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-317`, `316`, `315`, `314`, `312`, `305`, `303`, `298`, `285`, `254`, `140`, `198`, `puzzles`, `ship-signoff`), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (max app chunk `< 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), 10/10 Chromium & WebKit (`milestone-305`, `254`, `294`, `298`), and 8/8 Chromium `ui-gallery` (`0` snapshot diffs).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

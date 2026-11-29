@@ -247,12 +247,14 @@ export type BattlePortraitStrip = {
 /** Builds the expressive party portrait medallions with compact per-member HP/EN/MP badges. */
 export function createBattlePortraitStrip(): BattlePortraitStrip {
   const portraits = element("div", "battle-portraits");
+  setAttribute(portraits, "role", "group");
   portraits.setAttribute("aria-label", "Party vitals and mood");
   portraits.hidden = true;
   const slots: PortraitSlot[] = [];
 
   const addSlot = (): PortraitSlot => {
     const card = element("div", "battle-portrait");
+    setAttribute(card, "role", "group");
     const ring = element("div", "battle-portrait-ring");
     const clip = element("span", "battle-portrait-clip");
     const img = element("span", "battle-portrait-img");

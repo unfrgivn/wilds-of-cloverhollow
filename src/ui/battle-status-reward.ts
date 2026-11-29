@@ -123,6 +123,7 @@ export function createStatusPills(
           const pill = element("span", "battle-status-pill");
           const aria = `${item.label}, ${item.turns} ${item.turns === 1 ? "turn" : "turns"}: ` +
             item.description;
+          pill.setAttribute("role", "status");
           setAttribute(pill, "data-status", item.id);
           setAttribute(pill, "data-turns", String(item.turns));
           setAttribute(pill, "title", item.description);

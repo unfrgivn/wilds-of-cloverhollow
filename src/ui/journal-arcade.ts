@@ -98,6 +98,7 @@ function buildGameCard(entry: ValleyGameEntry): HTMLElement {
 
   const bottom = element("div", "journal-arcade-row-bottom", body);
   const stars = element("span", "journal-arcade-stars", bottom);
+  setAttribute(stars, "role", "img");
   setAttribute(stars, "aria-label", `${entry.stars} of 3 stars`);
   for (let i = 0; i < 3; i += 1) {
     const pip = element("span", i < entry.stars ? "is-filled" : "is-empty", stars);

@@ -169,6 +169,7 @@ export function mountTouchControls(): TouchInput {
   const root = document.createElement("div");
   root.className = "touch-controls";
   root.style.setProperty("--stick-radius", `${STICK_RADIUS}px`);
+  root.setAttribute("role", "group");
   root.setAttribute("aria-label", "Touch controls");
   const surface = document.createElement("div");
   surface.className = "touch-stick-surface";

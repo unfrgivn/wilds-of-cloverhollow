@@ -151,6 +151,7 @@ export function createClaw(
     const existing = plushes.get(id);
     if (existing !== undefined) return existing;
     const box = element("div", "arcade-plush", scene);
+    box.setAttribute("role", "img");
     box.dataset.id = id;
     const image = element("div", "arcade-plush-image", box);
     const crop = art(frame);

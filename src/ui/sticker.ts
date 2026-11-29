@@ -111,6 +111,7 @@ export function createDialogueBox(root: HTMLElement): {
   choiceLive.setAttribute("aria-atomic", "true");
   const advance = document.createElement("span");
   advance.className = "sticker-advance";
+  advance.setAttribute("role", "img");
   advance.setAttribute("aria-label", "Ready to advance");
   const choices = document.createElement("div");
   choices.className = "sticker-choices";

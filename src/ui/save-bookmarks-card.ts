@@ -154,9 +154,11 @@ export function buildCardNodes(
   const meta = element("div", "save-bookmark-meta", locCopy);
 
   const party = element("div", "save-bookmark-party", occupied);
+  setAttribute(party, "role", "group");
   party.setAttribute("aria-label", "Party");
   const portraits: PortraitNodes[] = Array.from({ length: 4 }, () => {
     const wrap = hiddenEl("span", "save-bookmark-portrait", party);
+    setAttribute(wrap, "role", "img");
     return {
       wrap,
       img: hiddenEl("span", "save-bookmark-portrait-img", wrap),

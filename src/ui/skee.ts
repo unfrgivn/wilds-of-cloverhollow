@@ -86,6 +86,7 @@ export function createSkee(
   bestBadge.hidden = true;
   const score = element("span", "skee-score", hud);
   const balls = element("span", "skee-balls", hud);
+  balls.setAttribute("role", "img");
   balls.setAttribute("aria-label", "balls left");
   const meter = element("div", "skee-meter", machine);
   meter.setAttribute("role", "progressbar");

@@ -27,6 +27,7 @@ import {
 } from "./guiding-butterfly";
 import { NpcLifeController, type NpcLifeRenderInfo } from "./npc-life";
 import { NavOverlayController } from "./nav-overlay";
+import { resolveExitMarkersScreen, type ExitMarkerScreen, type ScreenInsets } from "./exit-markers";
 import { OverworldEffectsController } from "./overworld-effects";
 import type { NavPathSnapshot } from "../shell/nav-steer";
 import type { NpcChatterView } from "../ui/npc-chatter";
@@ -242,10 +243,8 @@ export class GameView {
       const { x, y, width: viewW, height: viewH } = this.viewportRect;
       this.fade.clear().rect(x, y, viewW, viewH).fill(color);
     }
-    this.staticFadeColor = color;
-    this.staticFadeFull = dark;
+    this.staticFadeColor = color; this.staticFadeFull = dark;
   }
-
   private syncFadeGraphics(
     width: number, height: number, paper: number, dark: boolean, darkColor = 0x0f0b18,
   ): void {
@@ -254,22 +253,18 @@ export class GameView {
         color === this.staticFadeColor && dark === this.staticFadeFull) return;
     this.fillFade(width, height, color, dark);
   }
-
   private drawStatic(
     width: number, height: number, paper: number, dark: boolean, darkColor = 0x0f0b18,
   ): void {
     const rect = computeViewportRect(width, height, this.viewWidth, this.viewHeight);
-    this.viewportRect = rect;
-    this.effects.invalidateTimeOfDay();
+    this.viewportRect = rect; this.effects.invalidateTimeOfDay();
     this.background.clear().rect(0, 0, width, height).fill(0xf8edcf);
     this.paper.clear().rect(rect.x, rect.y, rect.width, rect.height).fill(paper);
     this.viewportMask.clear().rect(rect.x, rect.y, rect.width, rect.height).fill(0xffffff);
     this.lantern.drawBackdrop(rect);
     this.fillFade(width, height, dark ? darkColor : paper, dark);
-    this.fade.alpha = 0;
-    this.staticWidth = width;
-    this.staticHeight = height;
-    this.staticPaper = paper;
+    this.fade.alpha = 0; this.staticWidth = width;
+    this.staticHeight = height; this.staticPaper = paper;
   }
 
   render(
@@ -387,7 +382,7 @@ export class GameView {
     );
     loaded.update(this.world, state.ink, state.player, state.tick, this.entities.figures());
     this.navOverlay.render(
-      area, state, this.navField, this.navSnapshot, this.photoMode, reducedMotion,
+      this.world, area, state, this.navField, this.navSnapshot, this.photoMode, reducedMotion,
     );
     const overworldVisible = this.battleView.render({
       state, areaView: loaded, width, height,
@@ -435,7 +430,6 @@ export class GameView {
       window.innerWidth, window.innerHeight, this.cameraDirector.zoom,
     );
   }
-
   /** Converts a CSS-pixel viewport point to world coordinates, or null before first render. */
   screenToWorldPoint(client: Point): Point | null {
     const cam = this.cameraDirector.camera;
@@ -444,7 +438,6 @@ export class GameView {
       window.innerWidth, window.innerHeight, this.cameraDirector.zoom,
     );
   }
-
   setNavHeatmap(visible?: boolean): boolean {
     return this.navOverlay.setHeatmapVisible(visible ?? !this.navOverlay.isHeatmapVisible());
   }
@@ -452,18 +445,15 @@ export class GameView {
   setNavOverlayData(field: NavField | null, snapshot: NavPathSnapshot | null): void {
     this.navField = field; this.navSnapshot = snapshot;
   }
-
   promptView(state: State): PromptScreenView {
     return computePromptScreenView(
       this.world, state, this.cameraDirector.camera, this.viewWidth, this.viewHeight,
       window.innerWidth, window.innerHeight,
     );
   }
-
   npcLifeInfo(): NpcLifeRenderInfo | null {
     return this.npcLife.latest === null ? null : this.npcLife.renderInfo();
   }
-
   npcChatterScreen(
     state: State, viewportWidth: number, viewportHeight: number, suppressNpcId: string | null,
   ): NpcChatterView | null {
@@ -474,18 +464,25 @@ export class GameView {
       viewportWidth, viewportHeight, zoom: this.cameraDirector.zoom,
     });
   }
-
+  /** Projects all visible exit markers into clamped, non-overlapping CSS px. */
+  exitMarkersScreen(
+    state: State, viewportWidth: number, viewportHeight: number, insets?: ScreenInsets,
+  ): ExitMarkerScreen[] {
+    return resolveExitMarkersScreen({
+      world: this.world, state, loadedAreaId: this.loadedAreaId(), photoMode: this.photoMode,
+      camera: this.cameraDirector.camera, viewWidth: this.viewWidth, viewHeight: this.viewHeight,
+      viewportWidth, viewportHeight, zoom: this.cameraDirector.zoom, insets,
+    });
+  }
   noticeMarks(state: State): NoticeMarkView[] {
     return computeNoticeMarkViews(
       this.world, state, this.cameraDirector.camera, this.viewWidth, this.viewHeight,
       window.innerWidth, window.innerHeight,
     );
   }
-
   battleCheckGeometry(state: State, w: number, h: number): BattleCheckGeometry | null {
     return this.battleView.battleCheckGeometry(state, w, h, this.viewWidth, this.viewHeight);
   }
-
   battleFeelingAnchor(state: State, w: number, h: number): Point | null {
     return this.battleView.battleFeelingAnchor(state, w, h, this.viewWidth, this.viewHeight);
   }

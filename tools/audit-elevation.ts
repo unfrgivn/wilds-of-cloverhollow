@@ -1233,6 +1233,7 @@ const ALLOWED_MILO_KNOTS = new Set<string>([
   // Ordinary unspoiled classmate appearances (§1.2 explicitly permits meeting Milo before reveal)
   "milo",
   "milo_loft_door",
+  "park_sign",
   "milo_foreshadow_plaza",
   "milo_foreshadow_school",
   // Finale reveal & post-finale knots (strictly gated by milo_revealed or finale ending)

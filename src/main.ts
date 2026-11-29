@@ -39,6 +39,7 @@ import {
   performOverworldConfirm, resolveArcadeOutcome, resolveAreaBannerContext, resolveSoundtrack,
   shouldClearRest,
 } from "./shell/feedback";
+import { createExitMarkersSync } from "./ui/exit-markers";
 import { buildSpeciesXp, createSaveSession } from "./shell/save-storage";
 import { createSaveSlotManager } from "./shell/save-slots";
 import { createAudio, projectMusicMix, resolveSoundtrackWeather } from "./platform/audio";
@@ -108,9 +109,8 @@ async function boot(): Promise<void> {
   app.ticker.remove(app.render, app);
   const root = document.querySelector("#app");
   if (root === null) throw new Error("Missing #app root");
-  root.appendChild(app.canvas);
+  root.appendChild(app.canvas); const touch = mountTouchControls();
   const keyboard = new Keyboard(); const gamepad = new GamepadInput();
-  const touch = mountTouchControls();
   const lanternButton = document.querySelector<HTMLButtonElement>(".touch-lantern");
   const fluteButton = document.querySelector<HTMLButtonElement>(".touch-flute");
   const lassoButton = document.querySelector<HTMLButtonElement>(".touch-lasso");
@@ -133,11 +133,10 @@ async function boot(): Promise<void> {
   const gameSettings = createGameSettings(withInvalidate(syncReducedMotion));
   const minigameRecords = createMinigameRecords(invalidate);
   let activeArcadeRecord: ArcadeRecordBadge | null = null; let fishStreak = 0;
-  syncReducedMotion(); subscribeCozyWeather(invalidate);
+  syncReducedMotion(); subscribeCozyWeather(invalidate); let harnessStepping = false;
   const hudHints = createHudHints(uiRoot); const saveToast = createSaveToast(uiRoot);
   const areaBanner = createAreaBanner(uiRoot); const travelOverlay = createTravelOverlay(uiRoot);
   const bannerTracker = createAreaBannerTracker();
-  let harnessStepping = false;
   const lightHaptic = (): void => { if (!harnessStepping) haptics.trigger("light"); };
   const celebrateHaptic = (): void => { if (!harnessStepping) haptics.trigger("celebrate"); };
   const playToggleFeedback = (on: boolean): void => {
@@ -158,11 +157,11 @@ async function boot(): Promise<void> {
   const view = new GameView(content.world, {
     debugLabel: qaEnabled, renderer: app.renderer, onAssetReady: invalidate,
   });
-  app.stage.addChild(view.root);
-  const navFollower = createNavPathFollower(content.world);
+  app.stage.addChild(view.root); const navFollower = createNavPathFollower(content.world);
   const syncNpcChatter = createNpcChatterSync(
     content.world, uiRoot, view.npcChatterScreen.bind(view), sound.playAmbientChatter,
   );
+  const syncExitMarkers = createExitMarkersSync(uiRoot, view.exitMarkersScreen.bind(view));
   const toolEventChime = createToolEventChimeSync(() => {
     sound.playEffect("tool-sparkle"); lightHaptic();
   });
@@ -502,7 +501,8 @@ async function boot(): Promise<void> {
       state.transition === null, !paused && !harnessStepping,
       view.npcLifeInfo()?.activeToolEventId ?? null);
     const freeHud = overworldFree && !areaLoader.isTravelVignetteActive();
-    maddieWayfinder.sync(freeHud, photoActive, state.area); vitals.render(freeHud, photoActive);
+    syncExitMarkers(state, freeHud, photoActive); vitals.render(freeHud, photoActive);
+    maddieWayfinder.sync(freeHud, photoActive, state.area);
     hudHints.render({ ...buildHudHintsView({
       world: content.world, state, keyHints: gameSettings.keyHints(), touchActive, overworldFree,
       isResting: view.isResting(), hasLantern, hasFlute, muted: sound.muted(),

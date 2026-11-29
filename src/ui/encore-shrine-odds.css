@@ -1,0 +1,81 @@
+.encore-odds-strip[hidden],
+.encore-odds-rules[hidden] { display: none; }
+
+.encore-odds-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 5px 9px;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ecf8de 0%, #fbf1c9 100%);
+  box-shadow: inset 0 0 0 1.5px #fffdf8;
+  color: var(--sticker-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background 110ms ease-out;
+}
+.encore-odds-strip[data-brisk="on"] {
+  background: linear-gradient(180deg, #fef4d8 0%, #f9dfba 100%);
+}
+.encore-odds-strip:focus-visible,
+.encore-mod-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.encore-odds-main { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.encore-odds-label {
+  flex: 0 0 auto;
+  color: #4f6a34;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+.encore-odds-value { font-size: 11.5px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+.encore-odds-rules { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.encore-odds-rule {
+  padding: 1px 6px;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: #fffdf6;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.encore-mod-name { display: inline-flex; align-items: center; gap: 5px; }
+.encore-mod-key {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink);
+  border-radius: 5px;
+  background: #fffdf6;
+  box-shadow: 0 1px 0 #47321f33;
+  color: #3a2314;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+:root[data-touch="on"] .encore-mod-key { display: none; }
+
+@media (max-height: 500px), (max-width: 900px) {
+  .encore-odds-strip { padding: 3px 7px; gap: 3px 6px; border-radius: 10px; }
+  .encore-odds-label { font-size: 9px; }
+  .encore-odds-value { font-size: 10.5px; }
+  .encore-odds-rule { padding: 1px 5px; font-size: 9px; }
+  .encore-mod-key { min-width: 14px; height: 14px; font-size: 9px; border-radius: 4px; }
+}
+
+:root[data-reduced-motion="on"] .encore-odds-strip { transition: none; }
+@media (prefers-reduced-motion: reduce) { .encore-odds-strip { transition: none; } }

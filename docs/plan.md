@@ -13115,6 +13115,39 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-350.test.ts` (enforcing the 100% global `<= 520`-line `src/` architecture gate across every non-`types.ts` `.ts` module), Chromium & WebKit e2e (`ending`, `e23-battle-mastery-bestiary`, `save-bookmarks`, `milestone-349`, Chromium `plaza`), and `vision` verification of updated credits snapshots.
 - Gates: full `just check` (all unit files including PR `#76` Act 1 School Basement / Old Greenhouse / Old Mill + Milestone 349 Flute Wheel, all recorded + headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `58` CSS files guarded), and Chromium & WebKit e2e (`ending`, `e23-battle-mastery-bestiary`, `save-bookmarks`, `plaza`).
 
+## Milestone 351: Live Seeded-RNG Rematch Odds Preview (`Great % · Miss % · Dodge %`) & Unmodified `Digit1`–`Digit3` Star-Challenge Toggles in Dream Memory Shrine **Status:** ✅ Completed (2026-11-29)
+- Brings live Seeded-RNG battle odds transparency (`attackGradeOdds` &
+  `burstDefenseOdds`) directly into Wildlife Sanctuary's Dream Memory Shrine
+  so players watch `Great %`, `Miss %`, `Dodge %`, and active Star Challenge
+  rule chips shift instantaneously as they browse the 9 bosses or toggle
+  `Brisk Breeze` (`1`), `Wind-Up Surge` (`2`), and `Pure Heart` (`3`) — zero
+  `src/core`, `src/content`, `src/main.ts`, `src/shell`, `src/render`,
+  `src/ui/encore-shrine.css`, or `content/` edits, zero save-version bumps,
+  and zero replay hash drift across all 78 sims.
+- Pure Rematch Odds Preview & Strip (`src/ui/encore-shrine-odds.ts` `130 < 140`,
+  `src/ui/encore-shrine-odds.css` `81 < 90`, `src/ui/encore-shrine.ts` `513 <
+  520`, `src/ui/encore-shrine-session.ts` `245 < 260`):
+  - Exported pure `previewEncoreRematchOdds(world, state, bossId, modifiers,
+    gentleTiming)` projecting boss level, Charm Pins, Keepsake blessings,
+    Star Challenges, and live `getGentleTiming()` into `.encore-odds-strip`
+    (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`, warm peach
+    `data-brisk="on"` tint) + rule pills (`Brisk Odds`, `+1 Wind-Up`, `No Treats
+    · +10 Calm`, `Gentle Timing`).
+  - Wired unmodified `Digit1`–`Digit3` via `modalDigitIndex` (ignoring
+    `Ctrl`/`Meta`/`Alt`/`Shift`), added desktop `1`/`2`/`3` keycaps hidden on
+    `:root[data-touch="on"]`, and preserved 100% zero-sticky-hover, `#6b9e56`
+    `:focus-visible`, ARIA 1.2, and Reduced Motion parity.
+- Evidence: `tests/unit/milestone-351.test.ts`,
+  `tests/e2e/milestone-351.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m350-encore-shrine-odds-1280.jpg` and
+  `m350-encore-shrine-odds-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**428/428 unit files / 2,820 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `156.43 kB`, max
+  non-vendor `388.42 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `59` CSS files guarded), and
+  14/14 Chromium & WebKit `milestone-351`/`encore-shrine`/`298`/`279`/`234`/`225`
+  e2e tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

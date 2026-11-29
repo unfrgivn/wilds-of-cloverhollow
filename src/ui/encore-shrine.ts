@@ -15,28 +15,24 @@ import {
   encoreBossPortraitCast,
   preloadPortraitMedallions,
 } from "./portrait-medallion";
+import { modalDigitIndex } from "./journal-nav";
 import {
-  bossCrestSvg,
-  encoreFooterHint,
-  makeEncoreSvg,
-  makeTrophyImg,
-  MODIFIER_SHORT_NAMES,
-  mountEncoreShrineSession,
-  starSvg,
-  type EncoreShrineSession,
+  createEncoreOddsStrip, WON_CORNER_STAR_MARKUP, type EncoreRematchOddsSummary,
+} from "./encore-shrine-odds";
+import {
+  bossCrestSvg, encoreFooterHint, makeEncoreSvg, makeTrophyImg,
+  MODIFIER_SHORT_NAMES, mountEncoreShrineSession, starSvg, type EncoreShrineSession,
 } from "./encore-shrine-session";
-
-const WON_CORNER_STAR_MARKUP =
-  '<circle cx="16" cy="16" r="13.2" fill="#ffd966" stroke="#47321f" stroke-width="2.2"/>' +
-  '<path d="M 16 7.4 L 18.4 13.1 L 24.4 13.8 L 19.8 17.8 L 21.2 23.8 L 16 20.6 ' +
-  'L 10.8 23.8 L 12.2 17.8 L 7.6 13.8 L 13.6 13.1 Z" fill="#fff8d6" stroke="#47321f" ' +
-  'stroke-width="1.5" stroke-linejoin="round"/>';
 
 export { encoreFooterHint, mountEncoreShrineSession, type EncoreShrineSession };
 
 export type EncoreShrineRenderParams = {
   view: EncoreShrineView;
   stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
+  oddsFor?: (
+    bossId: string,
+    modifiers: readonly EncoreModifierId[],
+  ) => EncoreRematchOddsSummary | null;
   inputMode?: HudInputMode;
   touchActive?: boolean;
 };
@@ -120,6 +116,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   modHeading.textContent = "Star Challenge Modifiers";
   const modList = element("div", "encore-mod-list", modBox);
 
+  const oddsStrip = createEncoreOddsStrip(detailPane);
+
   const launchBox = element("div", "encore-launch-box", detailPane);
   const rewardPreview = element("div", "encore-reward-preview", launchBox);
   rewardPreview.setAttribute("aria-live", "polite");
@@ -166,9 +164,14 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     if (currentParams === null) return;
     const { view, stickerArt } = currentParams;
     selectedId = pickDefaultBoss(view);
+    const mods = orderedModifiers();
+    const boss = currentBoss();
+    oddsStrip.sync(
+      boss !== undefined ? (currentParams.oddsFor?.(boss.critterId, mods) ?? null) : null,
+    );
     const key = [
       selectedId,
-      orderedModifiers().join(","),
+      mods.join(","),
       view.trophiesEarned,
       view.starsEarned,
       ...view.bosses.map(
@@ -253,7 +256,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       if (boss.trophyEarned) pip.append(makeTrophyImg("encore-shelf-pip-img"));
     }
 
-    const boss = currentBoss();
     spotlightArt.innerHTML = "";
     if (boss !== undefined) {
       const heroArt = boss.unlocked ? stickerArt(boss.critterId, boss.stickerFrame) : null;
@@ -299,7 +301,10 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       const copy = element("div", "encore-mod-copy", pill);
       const top = element("div", "encore-mod-head", copy);
       const modName = element("span", "encore-mod-name", top);
-      modName.textContent = `[${index + 1}] ${mod.name}`;
+      const modKey = element("span", "encore-mod-key", modName);
+      modKey.setAttribute("aria-hidden", "true");
+      modKey.textContent = String(index + 1);
+      modName.append(mod.name);
       const modTag = element("span", "encore-mod-tag", top);
       modTag.textContent = clearedSet.has(mod.id) ? "★ Cleared" : active ? "Active" : "Off";
       const desc = element("span", "encore-mod-desc", copy);
@@ -309,7 +314,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       });
     });
 
-    const mods = orderedModifiers();
     const coins = computeEncoreCoins(view, mods);
     setText(rewardCoins, `Reward: +${coins} coins`);
     setText(
@@ -421,11 +425,11 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       close();
       return true;
     }
-    if (code === "Digit1" || code === "Digit2" || code === "Digit3") {
+    const digitIdx = modalDigitIndex(event, ENCORE_MODIFIER_IDS.length);
+    if (digitIdx !== -1) {
       event.preventDefault();
       event.stopPropagation();
-      const idx = code === "Digit1" ? 0 : code === "Digit2" ? 1 : 2;
-      const modId = ENCORE_MODIFIER_IDS[idx];
+      const modId = ENCORE_MODIFIER_IDS[digitIdx];
       if (modId !== undefined) toggleModifier(modId);
       return true;
     }

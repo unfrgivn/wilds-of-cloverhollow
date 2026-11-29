@@ -13072,6 +13072,38 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-348.test.ts` and `tests/e2e/milestone-348.spec.ts` (`@smoke`, Chromium & WebKit).
 - Gates: full `just check` (all unit files including PR `#75` Act 4 Root Labyrinth & Enchanted Canopy + Milestone 347 Tier-3 VFX, all recorded + headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `58` CSS files guarded), and Chromium & WebKit e2e (`milestone-348`, `milestone-347`).
 
+## Milestone 349: WCAG 1.4.1 Colorblind-Accessible Harmony Flute Shrine Wheel (Directional Glyphs + Active Step Halo), Expression-Reactive Fae Medallion, Live VoiceOver Status & `Digit1`–`4` / `KeyB` Shortcuts **Status:** ✅ Completed (2026-11-29)
+- Elevates the Harmony Flute Shrine Bell Wheel used across Crystal Cavern,
+  Pinecone Pass, Misty Path, Starlight Island, Root Labyrinth, and Enchanted
+  Canopy with WCAG 1.4.1 colorblind-safe directional glyphs, active step halo,
+  expression-reactive Fae watercolor medallion, live VoiceOver status pill, and
+  `Digit1`–`4` / `KeyB` shortcuts — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/shell`, `src/render`, or `content/` edits, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Harmony Flute Shrine Wheel (`src/ui/flute-wheel.ts` `355 < 380`,
+  `src/ui/flute-wheel.css` `470`):
+  - Exported pure `fluteWheelPortraitExpression` (`listening -> determined`,
+    `matched -> happy`, `wrong -> worried`), `fluteNoteGlyph` (`▲`/`▶︎`/`▼`/`◀︎`),
+    `fluteWheelStatusText`, and `fluteWheelShortcutAction` (`Digit1`–`4`,
+    `KeyB`, ignoring modified keys & repeat events).
+  - Mounted cached Fae `.flute-wheel-portrait` (`32 px` / `26 px` phone),
+    high-contrast directional glyphs inside `.flute-wheel-clue-dot` (`.is-done`
+    + pulsing golden `.is-next` step halo) and `.flute-wheel-orb.is-filled`,
+    visible `.flute-wheel-status` (`role="status"`, `aria-live="polite"`,
+    `aria-atomic="true"`), desktop `1`–`4` rim keycaps (hidden on touch),
+    `>= 44 px` touch parity, 100% `@media (hover: hover)` zero-sticky-hover,
+    `#6b9e56` `:focus-visible`, and dual Reduced Motion parity.
+- Evidence: `tests/unit/milestone-349.test.ts`,
+  `tests/e2e/milestone-349.spec.ts` (`@smoke` Chromium + WebKit), and all 3
+  review captures (`art/review/m348-flute-wheel-active-1280.jpg`,
+  `m348-flute-wheel-matched-1280.jpg`, `m348-flute-wheel-874.jpg`)
+  independently verified via `vision`.
+- Gates: `just check` (**425/425 unit files / 2,806 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `155.89 kB`, max
+  non-vendor `388.27 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `58` CSS files guarded), and
+  20/20 Chromium & WebKit `milestone-349`/`206`/`213`/`274`/`flute` e2e tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 348 + Act 4 & Act 1 Expansions)
+Last updated: 2026-11-29 (Milestone 349 + Act 4 & Act 1 Expansions)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2432,7 +2432,25 @@ ios/            Capacitor iOS project (from Milestone 4).
       `:root[data-reduced-motion="on"]` (Milestone 206 / Track E19E), accepting
       directional edges (`Up` Red / `Right` Yellow / `Down` Green / `Left` Blue)
       or direct taps (`input.choose` `0..3`) to match 3-note melodies, bloom
-      vine bridges, harmonize seashells, or unseal shrines.
+      vine bridges, harmonize seashells, or unseal shrines. **Milestone 348**
+      elevates `src/ui/flute-wheel.{ts,css}` for full WCAG 1.4.1 non-color-only
+      accessibility & polish: every `.flute-wheel-clue-dot` and filled
+      `.flute-wheel-orb` renders its high-contrast directional triangle glyph
+      (`fluteNoteGlyph`: `▲`, `▶︎`, `▼`, `◀︎`), completed clue steps dim via
+      `.is-done` while the active next step shines with a golden `.is-next`
+      pulse halo (flattened under both Reduced Motion guards); Fae's cached
+      circular watercolor bust medallion (`.flute-wheel-portrait`, `32 px`
+      desktop / `26 px` compact phone, `preloadPortraitMedallions()` on open)
+      reacts live via `fluteWheelPortraitExpression` (`listening` ->
+      `determined`, `matched` -> `happy`, `wrong` -> `worried`) beside the
+      header title; a visible polite live status pill (`.flute-wheel-status`,
+      `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, formatted by
+      `fluteWheelStatusText`) announces melody length, played note progress,
+      gentle retries, and shrine awakenings; and unmodified `Digit1`–`Digit4`
+      (surfaced via subtle `.flute-wheel-key` rim badges hidden under
+      `:root[data-touch="on"]`) and `KeyB` dismiss shortcuts route cleanly via
+      `fluteWheelShortcutAction` while keeping `>= 44 px` touch targets across
+      all 4 compass petals and `.flute-wheel-close` on `874×402` phones.
   - **Pushables, Sliding Snowballs & Companion Hold-Switches:** pushable crates
     and rocks move cleanly clamped to walkable/solid polygons; `slides: true`
     snowballs glide smoothly until hitting a solid or snapping onto an open

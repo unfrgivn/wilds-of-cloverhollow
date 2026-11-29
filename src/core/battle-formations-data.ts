@@ -166,18 +166,12 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
     title: "Willowbrook Crossing Crew",
     critterIds: ["frog", "squirrel", "bunny"],
   },
-  {
-    id: "boardwalk-pair",
-    area: "boardwalk",
-    title: "Salt-Marsh Breeze Duo",
-    critterIds: ["bluebird", "crab"],
-  },
-  {
-    id: "boardwalk-trio",
-    area: "boardwalk",
-    title: "Salt-Marsh Boardwalk Bash",
-    critterIds: ["bluebird", "crab", "bunny"],
-  },
+  { id: "boardwalk-pair", area: "boardwalk", title: "Salt-Marsh Breeze Duo",
+    critterIds: ["bluebird", "crab"] },
+  { id: "boardwalk-trio", area: "boardwalk", title: "Salt-Marsh Boardwalk Bash",
+    critterIds: ["bluebird", "crab", "bunny"] },
+  { id: "enchanted-canopy", area: "canopy-bridges", title: "Starlight Canopy Flutter",
+    critterIds: ["star-moth", "moon-owl", "raccoon"] },
 ];
 
 export function formationById(id: string): BiomeFormation | null {

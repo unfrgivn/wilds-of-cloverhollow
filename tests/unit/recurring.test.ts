@@ -195,6 +195,7 @@ describe("the arrival roll", () => {
     expect(recurringIds).toEqual([
       "bay",
       "boardwalk",
+      "canopy-bridges",
       "cavern",
       "crossing",
       "hills",
@@ -456,6 +457,7 @@ describe("the arrival roll", () => {
       "hills",
       "woods",
       "cavern",
+      "canopy-bridges",
     ]);
     const allRecurringKinds = new Set<string>();
     const openWorldKinds = new Set<string>();

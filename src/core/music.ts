@@ -338,6 +338,9 @@ const areaTracks: Record<string, MusicTrack> = {
   clubhouse: "clubhouse",
   arcade: "arcade",
   mist: "misty-path",
+  "root-entry": "enchanted",
+  "canopy-bridges": "enchanted",
+  "starlight-nexus": "enchanted",
 };
 
 const landTracks: Record<string, MusicTrack> = {
@@ -374,6 +377,9 @@ const areaAmbience: Record<string, AmbienceBed> = {
   cavern: "cavern-drips",
   woods: "forest",
   mist: "enchanted-shimmer",
+  "root-entry": "enchanted-shimmer",
+  "canopy-bridges": "enchanted-shimmer",
+  "starlight-nexus": "enchanted-shimmer",
   enchanted: "enchanted-shimmer",
   arcade: "arcade-hum",
 };

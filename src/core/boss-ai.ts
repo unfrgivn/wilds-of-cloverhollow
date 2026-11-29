@@ -268,6 +268,19 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
       ],
     },
   },
+  "dream-stag": {
+    id: "dream-stag",
+    bossName: "Dreamweaver Stag",
+    phaseTitle: "Starlight Antler Symphony!",
+    signatureLine: "Starlight chimes ring from the stag's antlers! Echo its woodland melody!",
+    moodTint: 0x614c99,
+    waveATint: 0x9b82db,
+    waveBTint: 0xf6d878,
+    spotlightTint: 0xf2e4ff,
+    accentHex: "#7b63bd",
+    rhythmLabel: "Starlight Chime Echo",
+    signatureCheck: { kind: "echo", notes: 4, demoTicks: 18, gapTicks: 7, inputTicks: 130 },
+  },
 };
 
 export function bossPhase2Profile(critterId: string): BossPhase2Profile | null {

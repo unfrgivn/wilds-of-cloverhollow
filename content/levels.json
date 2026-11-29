@@ -372,6 +372,20 @@
       "burst": 2,
       "bigBurst": 3,
       "xp": 70
+    },
+    "dream-stag": {
+      "level": 10,
+      "calmMax": 240,
+      "burst": 3,
+      "bigBurst": 4,
+      "xp": 110
+    },
+    "star-moth": {
+      "level": 10,
+      "calmMax": 100,
+      "burst": 2,
+      "bigBurst": 3,
+      "xp": 85
     }
   }
 }

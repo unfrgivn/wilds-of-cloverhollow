@@ -14470,5 +14470,15 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `66` CSS files guarded), 21/21
   Chromium & WebKit Save Bookmarks e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 391: Field Treasures Hub `Digit1`–`Digit9` Instant Shelf Album Launch & OS-Modifier `[`/`]` Safety (`journal-treasures-card.ts`) + Pure Zero-Cycle `src/ui/rich-text-parser.ts` & `src/core/puzzles-goals.ts` Headroom Splits (Track E19DB) **Status:** ✅ Completed (2026-11-29)
+- **Field Treasures Hub Instant `Digit1`–`Digit9` Launch & OS-Modifier `[`/`]` Safety (`src/ui/journal-treasures-card.ts` `< 270` lines):**
+  - Imports `modalDigitIndex` from `./journal-nav`, guards `[`/`]` (`BracketLeft`/`BracketRight`) with `noMod = !event.ctrlKey && !event.metaKey && !event.altKey` so `Cmd+[` / `Cmd+]` browser back/forward chords never hijack the shelf, and maps unmodified `Digit1`–`Digit9` directly onto the 1st–9th visible enabled shelf album launcher (`stop(); target.click(); return true;`).
+- **Pure Zero-DOM Zero-Cycle `src/ui/rich-text-parser.ts` Headroom Split (`src/ui/rich-text.ts` `472 -> 190 < 205` lines):**
+  - Extracts the DOM-free rich-text markup parser, types, and typewriter progress math (`RichTextColor`, `RichTextEffect`, `RichTextStyle`, `RichTextSpan`, `RichTextPause`, `ParsedRichText`, `RichTextProgress`, `MAX_PAUSE_BEATS`, `isRichTextColor`, `parseRichText`, `stripRichText`, `resolveRichTextProgress`) into zero-cycle `src/ui/rich-text-parser.ts` (`301 < 315` lines, routed into `ui-overlays`) and re-exports every public symbol reference-identically (`===`) from `src/ui/rich-text.ts`.
+- **Pure Zero-Cycle `src/core/puzzles-goals.ts` Headroom Split (`src/core/puzzles-queries.ts` `473 -> 293 < 340` lines):**
+  - Extracts pure puzzle goal evaluation, pressure-plate activation, solved lookup, and area-state helpers (`DEFAULT_PLATE_RADIUS`, `isPuzzleSolved`, `isPressurePlateActive`, `clearPuzzleArea`, `resolveOverworldMove`, `pruneAreaState`, `evaluatePuzzleGoals`) into 100% pure zero-cycle `src/core/puzzles-goals.ts` (`190 < 210` lines, routed into `core-engine`) and re-exports every public symbol reference-identically (`===`) from `src/core/puzzles-queries.ts` (zero behavioral changes, zero save-version bumps, zero replay hash shifts across all 77 recorded + 11 headless sims).
+- Evidence: `tests/unit/milestone-391.test.ts` and `tests/e2e/milestone-391.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-391`, `390`, `388`, `387`, `386`, `384`, `379`, `335`, `334`, `332`, `319`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-overlays` `< 300 kB`, `core-engine` `< 400 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `66` CSS files guarded), and Chromium & WebKit e2e (`milestone-391`, `390`, `387`, `319`, `dialogue`, `0` snapshot diffs).
+
 
 

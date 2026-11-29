@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 318)
+Last updated: 2026-11-28 (Milestone 319)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7673,13 +7673,29 @@ trunks keep its two exits.
   (`.journal-treasures-btn`) appears in the MAP page footer beside Stickers and
   Prizes (hidden when `hasAny` is false so early-game MAP baselines stay
   untouched). Clicking it opens the Field Treasures Card modal
-  (`.journal-treasures-card`) inside `.journal-book`; clicking its 44 px `×`
-  button, clicking the backdrop, pressing Escape (which stops propagation so the
-  Journal stays open), pressing `cancel` (`X`, gamepad `B`, or touch `×`, which
-  dismisses the open overlay via `journal.dismissOverlay()`, swallows `cancel`
-  for that tick, plays `choice-move`, and keeps the Journal open until the next
-  `cancel` press, Milestone 117), switching tabs, or closing the Journal
-  dismisses it.
+  (`.journal-treasures-card`, `src/ui/journal-treasures-card.ts` &
+  `src/ui/journal-treasures-shelf.css`) inside `.journal-book`. Its top header
+  (`.journal-treasures-head`) stays uncluttered on a single row with `"FIELD
+  TREASURES"`, a live `.journal-treasures-hub-count` pill (`"11 Albums & Guides"` /
+  `"N Albums & Guides"`, hidden when 0), and the isolated 44×44 `×` close button on
+  the right; directly below sits a dedicated warm cream-dotted **Collections Hub
+  Shelf** (`<nav class="journal-treasures-shelf" role="toolbar" aria-label="Valley
+  collections and guides">`, Milestone 317) grouping all 11 showcase album & guide
+  launchers (`Quests`, `Skills`, `Cast`, `Hearts`, `Pins`, `Ribbons`, `Encore`,
+  `Games`, `OST`, `Photos`, `Sky Almanac`) in two balanced rows on desktop and
+  touch-safe `>= 44 px` height under `:root[data-touch="on"]` with 100%
+  `@media (hover: hover) and (pointer: fine)` zero-sticky-hover, `#6b9e56`
+  `:focus-visible`, Reduced Motion, and `-webkit-touch-callout: none` parity.
+  `ArrowLeft`/`ArrowRight`/`Home`/`End` cycle keyboard focus across visible enabled
+  shelf launchers with M133 paper foley (`Home` also resets `card.scrollTop = 0`),
+  `Enter`/`Space` activates the focused button, `ArrowUp`/`ArrowDown`/`PageUp`/
+  `PageDown` scroll the card cleanly, and clicking its 44 px `×` button, clicking
+  the backdrop, pressing Escape or unmodified `X`/`B` (ignoring `Ctrl`/`Meta`/`Alt`
+  shortcuts, stopping propagation so the Journal stays open), pressing `cancel`
+  (`X`, gamepad `B`, or touch `×`, which dismisses the open overlay via
+  `journal.dismissOverlay()`, swallows `cancel` for that tick, plays `choice-move`,
+  and keeps the Journal open until the next `cancel` press, Milestone 117),
+  switching tabs, or closing the Journal dismisses it.
 - Optional desktop Key Hints ribbon (`src/ui/hud-hints.ts`): when Key Hints is
   enabled on non-touch desktop/gamepad setups, a cream die-cut ribbon anchored
   in the bottom-left safe area (`--z-hud`) shows keycap pills for Journal

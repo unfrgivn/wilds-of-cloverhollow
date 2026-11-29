@@ -1,17 +1,20 @@
 import { element, setAttribute, setText } from "./dom";
 import { createTreasuresBlessingsStrip } from "./journal-blessings";
 import { treasuresSignature, type JournalFieldNoteSource } from "./journal-field-note-data";
-import { applyModalScrollKey } from "./journal-nav";
+import { applyModalScrollKey, cycleIndex } from "./journal-nav";
+import "./journal-treasures-shelf.css";
 import { isKeepsakeId } from "../core/blessings";
 
 export type JournalTreasuresCardOptions = {
   onVisibilityChange?: () => void;
+  onStep?: () => void;
 };
 
 export type JournalTreasuresCard = {
   backdrop: HTMLDivElement;
   card: HTMLElement;
   titleWrap: HTMLDivElement;
+  shelf: HTMLElement;
   sync: (view: JournalFieldNoteSource) => void;
   open: (view: JournalFieldNoteSource | null) => void;
   close: () => void;
@@ -23,9 +26,7 @@ export type JournalTreasuresCard = {
 };
 
 function makeTreasuresSection(titleText: string, bodyClass: string): {
-  section: HTMLElement;
-  count: HTMLSpanElement;
-  body: HTMLDivElement;
+  section: HTMLElement; count: HTMLSpanElement; body: HTMLDivElement;
 } {
   const section = element("section", "journal-treasures-section");
   const head = element("div", "journal-treasures-section-head");
@@ -42,15 +43,48 @@ function makeStampPill(label: string, stamped: boolean): HTMLSpanElement {
   return pill;
 }
 
-function activeFocusElement(): HTMLElement | null {
-  return document.activeElement instanceof HTMLElement ? document.activeElement : null;
+const activeFocusElement = (): HTMLElement | null =>
+  document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+const isFocusableTarget = (node: HTMLElement | null): node is HTMLElement =>
+  node !== null && node.isConnected && node.closest("[hidden]") === null;
+
+export const formatTreasuresHubCount = (count: number): string =>
+  count <= 0 ? "" : count === 1 ? "1 Album & Guide" : `${count} Albums & Guides`;
+
+export function isTreasuresDismissKey(
+  event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey">,
+): boolean {
+  if (event.key === "Escape") return true;
+  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  return event.key === "x" || event.key === "X" || event.key === "b" || event.key === "B";
 }
 
-function isFocusableTarget(node: HTMLElement | null): node is HTMLElement {
-  return node !== null && node.isConnected && node.closest("[hidden]") === null;
+export function stepTreasuresShelfIndex(
+  current: number,
+  count: number,
+  key: "ArrowLeft" | "ArrowRight" | "Home" | "End",
+): number {
+  if (count <= 0) return -1;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return cycleIndex(current, count, key === "ArrowRight" ? 1 : -1);
 }
 
-/** Creates the Field Treasures modal card (stamps, blessings, keepsakes, and catch book). */
+function isLauncherReady(shelf: HTMLElement, btn: HTMLButtonElement): boolean {
+  if (btn.hidden || btn.disabled || btn.getAttribute("aria-disabled") === "true") return false;
+  for (let p = btn.parentElement; p !== null && p !== shelf; p = p.parentElement) {
+    if (p.hidden) return false;
+  }
+  return true;
+}
+
+const shelfLaunchers = (shelf: HTMLElement): HTMLButtonElement[] =>
+  [...shelf.querySelectorAll<HTMLButtonElement>("button")].filter((btn) =>
+    isLauncherReady(shelf, btn),
+  );
+
+/** Creates the Field Treasures modal card (Collections Hub, stamps, blessings, keepsakes). */
 export function createJournalTreasuresCard(
   options?: JournalTreasuresCardOptions,
 ): JournalTreasuresCard {
@@ -58,57 +92,57 @@ export function createJournalTreasuresCard(
   backdrop.hidden = true;
   const card = element("article", "journal-treasures-card");
   card.tabIndex = -1;
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-modal", "true");
+  card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-label", "Field treasures");
 
   const closeBtn = element("button", "journal-treasures-close");
-  closeBtn.type = "button";
+  closeBtn.type = "button"; closeBtn.textContent = "×";
   closeBtn.setAttribute("aria-label", "Close field treasures");
-  closeBtn.textContent = "×";
 
   const head = element("div", "journal-treasures-head");
   const titleWrap = element("div", "journal-treasures-title-wrap");
   const title = element("h3", "journal-treasures-title");
   title.textContent = "FIELD TREASURES";
-  titleWrap.append(title);
+  const hubCount = element("span", "journal-treasures-hub-count");
+  hubCount.hidden = true;
+  titleWrap.append(title, hubCount);
   head.append(titleWrap, closeBtn);
+
+  const shelf = element("nav", "journal-treasures-shelf");
+  shelf.setAttribute("role", "toolbar");
+  shelf.setAttribute("aria-label", "Valley collections and guides");
+  shelf.hidden = true;
 
   const stamps = element("div", "journal-treasures-stamps");
   stamps.hidden = true;
   const blessings = createTreasuresBlessingsStrip();
   const keepsakesSec = makeTreasuresSection("CLUBHOUSE KEEPSAKES", "journal-keepsakes-grid");
   const catchSec = makeTreasuresSection("BUBBLEGUM BAY CATCH BOOK", "journal-catch-row");
-  card.append(head, stamps, blessings.root, keepsakesSec.section, catchSec.section);
+  card.append(head, shelf, stamps, blessings.root, keepsakesSec.section, catchSec.section);
   backdrop.append(card);
 
-  let openState = false;
-  let covered = false;
-  let lastSignature = "";
-  let returnFocusEl: HTMLElement | null = null;
-
-  const focusCard = (): void => {
-    card.focus({ preventScroll: true });
-  };
+  let openState = false; let covered = false;
+  let lastSignature = ""; let returnFocusEl: HTMLElement | null = null;
+  const focusCard = (): void => { card.focus({ preventScroll: true }); };
 
   const clear = (): void => {
-    returnFocusEl = null;
-    covered = false;
+    returnFocusEl = null; covered = false;
     if (!openState && backdrop.hidden) return;
-    openState = false;
-    backdrop.hidden = true;
+    openState = false; backdrop.hidden = true;
   };
-
   const close = (): void => {
     const returnTarget = returnFocusEl;
-    clear();
-    options?.onVisibilityChange?.();
+    clear(); options?.onVisibilityChange?.();
     if (isFocusableTarget(returnTarget)) returnTarget.focus({ preventScroll: true });
   };
-
   const setCovered = (nextCovered: boolean): void => {
     covered = nextCovered;
     if (openState) backdrop.hidden = covered;
+  };
+  const syncShelfMeta = (): void => {
+    const count = shelfLaunchers(shelf).length;
+    shelf.hidden = count === 0; hubCount.hidden = count === 0;
+    if (count > 0) setText(hubCount, formatTreasuresHubCount(count));
   };
 
   const sync = (view: JournalFieldNoteSource): void => {
@@ -118,6 +152,7 @@ export function createJournalTreasuresCard(
       return;
     }
     backdrop.hidden = covered;
+    syncShelfMeta();
     const signature = treasuresSignature(summary);
     if (signature === lastSignature) return;
     lastSignature = signature;
@@ -127,8 +162,7 @@ export function createJournalTreasuresCard(
       const stripLabel = element("span", "journal-stamps-label");
       stripLabel.textContent = "STAR-LINE STAMP CARD";
       const nodes: HTMLElement[] = [
-        stripLabel,
-        makeStampPill("Bay Wave Stamp", summary.stamps.bay),
+        stripLabel, makeStampPill("Bay Wave Stamp", summary.stamps.bay),
         makeStampPill("Pass Pine Stamp", summary.stamps.pass),
       ];
       if (summary.stamps.complete) {
@@ -137,24 +171,16 @@ export function createJournalTreasuresCard(
         nodes.push(badge);
       }
       stamps.replaceChildren(...nodes);
-    } else {
-      stamps.replaceChildren();
-    }
+    } else stamps.replaceChildren();
 
     setText(keepsakesSec.count, `${summary.unlockedKeepsakes}/${summary.totalKeepsakes}`);
     blessings.update(
-      summary.keepsakes
-        .filter((item) => item.unlocked)
-        .map((item) => item.id)
-        .filter(isKeepsakeId),
+      summary.keepsakes.filter((item) => item.unlocked).map((item) => item.id).filter(isKeepsakeId),
     );
     keepsakesSec.body.replaceChildren(
       ...summary.keepsakes.map((item) => {
         const itemCard = element(
-          "div",
-          item.unlocked
-            ? "journal-keepsake-item is-unlocked"
-            : "journal-keepsake-item is-locked",
+          "div", `journal-keepsake-item ${item.unlocked ? "is-unlocked" : "is-locked"}`,
         );
         setAttribute(itemCard, "data-keepsake", item.id);
         const itemTitle = element("div", "journal-keepsake-name");
@@ -169,12 +195,9 @@ export function createJournalTreasuresCard(
     setText(catchSec.count, `${summary.caughtFish}/${summary.totalFish}`);
     catchSec.body.replaceChildren(
       ...summary.catches.map((entry) => {
-        const classes = entry.caught
-          ? entry.rare
-            ? "journal-catch-pill is-caught is-rare"
-            : "journal-catch-pill is-caught"
-          : "journal-catch-pill is-uncaught";
-        const pill = element("span", classes);
+        const cls = !entry.caught ? "journal-catch-pill is-uncaught"
+          : entry.rare ? "journal-catch-pill is-caught is-rare" : "journal-catch-pill is-caught";
+        const pill = element("span", cls);
         setAttribute(pill, "data-fish", entry.id);
         pill.textContent = entry.caught ? `${entry.rare ? "★ " : ""}${entry.name}` : "???";
         return pill;
@@ -191,35 +214,49 @@ export function createJournalTreasuresCard(
     options?.onVisibilityChange?.();
   };
 
+  const stepShelfFocus = (key: "ArrowLeft" | "ArrowRight" | "Home" | "End"): boolean => {
+    const launchers = shelfLaunchers(shelf);
+    const active = activeFocusElement();
+    const cur = active instanceof HTMLButtonElement ? launchers.indexOf(active) : -1;
+    const target = launchers[stepTreasuresShelfIndex(cur, launchers.length, key)];
+    if (target === undefined) return false;
+    target.focus({ preventScroll: true });
+    if (key === "Home") card.scrollTop = 0;
+    else target.scrollIntoView?.({ block: "nearest" });
+    if (target !== active) options?.onStep?.();
+    return true;
+  };
+
   const handleKeydown = (event: KeyboardEvent): boolean => {
-    if (!openState) return false;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    } else if (applyModalScrollKey([card], event.key)) {
-      event.preventDefault();
-      event.stopPropagation();
+    if (!openState || covered) return false;
+    const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
+    const { key } = event;
+    const active = activeFocusElement();
+    if (isTreasuresDismissKey(event)) {
+      stop(); close();
+    } else if (
+      (key === "Enter" || key === " ") &&
+      active instanceof HTMLButtonElement &&
+      card.contains(active) &&
+      !active.hidden &&
+      !active.disabled
+    ) {
+      stop(); active.click();
+    } else if (key === "ArrowLeft" || key === "ArrowRight") {
+      if (stepShelfFocus(key)) stop();
+    } else if (key === "Home" || key === "End") {
+      if (stepShelfFocus(key) || applyModalScrollKey([card], key)) stop();
+    } else if (applyModalScrollKey([card], key)) {
+      stop();
     }
     return true;
   };
 
   closeBtn.addEventListener("click", close);
-  backdrop.addEventListener("click", (event) => {
-    if (event.target === backdrop) close();
-  });
+  backdrop.addEventListener("click", (event) => { if (event.target === backdrop) close(); });
 
   return {
-    backdrop,
-    card,
-    titleWrap,
-    sync,
-    open,
-    close,
-    clear,
-    setCovered,
-    isOpen: () => openState,
-    handleKeydown,
-    focusCard,
+    backdrop, card, titleWrap, shelf, sync, open, close, clear, setCovered,
+    isOpen: () => openState, handleKeydown, focusCard,
   };
 }

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 407 + Phase D Complete: 100% 10-of-10 Journal 2D Grid Euclidean-Modulo ArrowUp Closure & Historic 100% Global <=450-Line src/ Gate Across All 482 Non-types.ts Modules, Party Skill Book Live Character Status Sheet & XP-to-Next-Level Progress Bar, World Explorer Atlas 2D Grid Keyboard Navigation, Valley Chronicle Multi-Step ROUTE Breadcrumb Trail & 37-Puzzle Tool/Status Filter Bar, World Explorer Atlas Area Spotlight L Live OST Preview, 400+ Milestone Ship Certification, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 408 + Phase D Complete: Cast Yearbook Live Expression-Prosody Voice Audition & Musical Voice Timbre Profiles, 100% 10-of-10 Journal 2D Grid Euclidean-Modulo ArrowUp Closure & Historic 100% Global <=450-Line src/ Gate, Party Skill Book Live Character Status Sheet & XP-to-Next-Level Progress Bar, World Explorer Atlas 2D Grid Keyboard Navigation, Valley Chronicle Multi-Step ROUTE Breadcrumb Trail & 37-Puzzle Tool/Status Filter Bar, World Explorer Atlas Area Spotlight L Live OST Preview, 400+ Milestone Ship Certification, Ask Maddie Interactive Wayfinder Bubble, Inventor Workbench Tactical Crafting Guide, 100% W3C ARIA 1.2 role="button" Bubble-Isolation, Fae & Jordan's 54-Area Illustrated World Explorer Atlas Modal & Symmetrical 6+6 12-Album Field Treasures Hub, 3-Slot Save Bookmarks Live Valley Mastery Progress Bar & Party Level Pill, Field Treasures Valley Completion Passport, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8652,6 +8652,28 @@ trunks keep its two exits.
   dismiss restoring Field Treasures & focus directly to `.journal-cast-btn`, M133 paper foley,
   100% `@media (hover: hover) and (pointer: fine)` zero-sticky-hover CSS, `:focus-visible` &
   `aria-atomic="true"` parity, Reduced Motion, and Safari/iOS `-webkit-touch-callout: none` parity.
+  Milestone 407 adds **Live Expression-Prosody Voice Audition & Musical Voice Timbre Profiles**:
+  pure zero-cycle `src/platform/voice-audition.ts` (routed cleanly into `audio-scores` in
+  `vite.config.ts`) exports `describeVoiceTimbre(speaker)` (acoustically deriving `waveLabel`,
+  `registerLabel`, `medianHz`, and musical `badge` such as `"Bright Flute-Chime"`,
+  `"Sweet Purr-Chime"`, `"Deep Warm Bassoon"`, `"Bright Alto Flute"`, `"Warm Clarinet"`, and
+  `"Sparkly Piccolo"` from each character's `VoiceProfile` with zero hardcoded lookup map),
+  `buildVoiceGreetingCadence(speaker, expression)` (4-syllable `"H"`, `"e"`, `"l"`, `"o"` greeting
+  cadence via `blipFrequency` + `applyExpressionProsody` / `expressionVoiceModifier` with
+  expression-scaled tempo & pitch), and `registerVoiceAudition` / `auditionCharacterVoice` wired
+  into `createAudio` (`src/platform/audio.ts`, gated on `!muted && gainForAudioLevel(level) > 0`,
+  unregistered on `dispose()`). Inside `src/ui/journal-cast-voice.{ts,css}` (routed into
+  `ui-journal-modals`, zero edits to `journal-cast.css`, reference-identical `===` re-exports in
+  `src/ui/journal-cast.ts`), met characters display a butter-cream `.journal-cast-voice-row`
+  (`role="group"`) between `.journal-cast-expr-section` and `.journal-cast-bio-box` (compactly
+  paired beside `.journal-cast-detail-head` in a 2-col grid on `@media (max-height: 500px)` phones
+  so `.journal-cast-bio-box` remains unclipped) featuring `♪ <badge>` (`.journal-cast-timbre`,
+  `data-cast-timbre`), polite atomic `.journal-cast-voice-status` (`role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"`, announcing `"♪ <Name> says hello! (<Mood>)"`), and a
+  tactile `Say Hello!` button (`.journal-cast-voice-btn`, `data-cast-voice`, 3-bar golden
+  `.journal-cast-wave` flattened under dual Reduced Motion, `>= 44 px` touch height under
+  `:root[data-touch="on"]`, triggered by click or unmodified non-repeat `KeyV`, strictly hidden on
+  unmet/pre-reveal mystery cards for section 1.2 secrecy).
 - A chunky four-step sound volume slider sits beside the `♪ on/off` pill and
   fits the heading row at 874x402, including with `♪ off` and 999 coins. At
   narrow widths, the supplies wrap beneath NOTES so every control remains

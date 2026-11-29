@@ -126,10 +126,12 @@
 
 @keyframes bestiary-pop {
   from {
-    transform: translateY(5px) scale(0.97);
+    transform: translateY(5px);
+    opacity: 0.01;
   }
   to {
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 

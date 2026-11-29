@@ -55,8 +55,8 @@
 }
 
 @keyframes postcards-album-pop {
-  from { transform: translateY(5px) scale(0.97); }
-  to { transform: translateY(0) scale(1); }
+  from { transform: translateY(5px); opacity: 0.01; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .journal-postcards-head {

@@ -565,8 +565,8 @@
 
 @keyframes discovery-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes discovery-card-pop {
-  from { opacity: 0; transform: translateY(12px) scale(0.94); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0.01; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes discovery-medallion-float {
   0%, 100% { transform: translateY(0); }

@@ -38,8 +38,8 @@
 .journal-world-atlas-card:focus,
 .journal-world-atlas-card:focus-visible { outline: 2px solid var(--sticker-ink); }
 @keyframes world-atlas-pop {
-  from { transform: translateY(5px) scale(0.97); }
-  to { transform: translateY(0) scale(1); }
+  from { transform: translateY(5px); opacity: 0.01; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .journal-world-atlas-head {

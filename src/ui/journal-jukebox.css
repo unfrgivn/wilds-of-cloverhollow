@@ -96,8 +96,8 @@
 .journal-album-grid { animation: jukebox-album-pop 170ms cubic-bezier(0.22, 1.3, 0.36, 1); }
 
 @keyframes jukebox-album-pop {
-  from { transform: translateY(5px) scale(0.97); }
-  to { transform: translateY(0) scale(1); }
+  from { transform: translateY(5px); opacity: 0.01; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .journal-jukebox-head {

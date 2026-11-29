@@ -15545,5 +15545,15 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Chatter e2e, and 110/110 Chromium `cafe`/`plaza`/`school`/
   `sanctuary`/`lodge`/`bay`/`ui-gallery` tests.
 
+## Milestone 444: 100% Frame-1 Apple HIG `>= 44 px` Non-Shrinking Modal Entrance Guarantee Across All 20 Interactive `@keyframes` + Pure Zero-Cycle `src/core/wayfinder-acts.ts` & `src/ui/journal-map-routes.ts` Headroom Splits (Track E19EH) **Status:** ✅ Completed (2026-11-29)
+- **100% Frame-1 Apple HIG `>= 44 px` Non-Shrinking Modal/Dialog Entrances (19 CSS Files + `hearts-album-pop` = 20/20):**
+  - Replaces entrance `scale(0.9x)` with crisp non-shrinking `translateY(...)` + `opacity` fade (`0.01 -> 1`, preserving `translateX(-50%)` where used and leaving tactile `:active` feedback & decorative popups untouched) across `discovery-card-pop`, `decor-picker-pop`, `flute-wheel-in`, `arcade-ledger-pop`, `pins-pop`, `bestiary-pop`, `cast-yearbook-pop`, `chronicle-pop` (already non-shrinking), `encore-case-pop`, `jukebox-album-pop`, `postcards-album-pop`, `ribbons-pop`, `skill-book-pop`, `weather-almanac-pop`, `world-atlas-pop`, `field-note-pop`, `maddie-hint-pop`, `bookmarks-card-in`, and `workbench-pop`, fixing `e27-living-title-discoveries.spec.ts` entrance-scale touch flakes at the root.
+- **Pure Zero-Cycle `src/core/wayfinder-acts.ts` Headroom Split (`src/core/wayfinder.ts` `417 -> 228 < 235` lines):**
+  - Extracts `resolvePostFinaleGem`, `resolveAct2Objective`, and `resolveAct1Objective` into 100% pure zero-cycle `src/core/wayfinder-acts.ts` (`193 < 210` lines, routed into `core-engine`, zero imports from `./wayfinder`, zero behavioral or replay-hash changes).
+- **Zero-Cycle `src/ui/journal-map-routes.ts` Headroom Split (`src/ui/journal-map.ts` `418 -> 308 < 310` lines):**
+  - Extracts the docked Journal MAP SVG bus-route layer, atlas badge-tray layer, and footer bar DOM builders (`createMapRoutesLayer`, `createMapBadgesLayer`, `createMapFooterBar` with `type="button"`, `aria-hidden="true"`, and zero `<text>`) into zero-cycle `src/ui/journal-map-routes.ts` (`148 < 150` lines, routed into `ui-journal-modals`, zero imports from `./journal-map`) while preserving every existing `journal-map.ts` DOM/ARIA/keyboard invariant.
+- Evidence: `tests/unit/milestone-444.test.ts` plus Chromium & WebKit e2e (`e27-living-title-discoveries` with `--repeat-each=2`, `milestone-443`, `milestone-440`, `milestone-438`, `map`, `accessibility -g "Journal MAP"`, `e28-wayfinder`).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-444`, `443`, `438`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `85` CSS files guarded), and Chromium & WebKit e2e (`milestone-443`, `e27-living-title-discoveries` 12/12 `--repeat-each=2` + 5/5 WebKit, `milestone-440`, `438`, `map`, `e28-wayfinder`, `accessibility`, `0` snapshot diffs).
+
 
 

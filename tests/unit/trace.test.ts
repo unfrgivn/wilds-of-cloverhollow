@@ -6,7 +6,9 @@ import type { CheckState, TracePoint, TraceSpec } from "../../src/core";
 import { isActionFrame, parseScript } from "../../src/content/script";
 import { loadContent } from "../../src/content/load";
 import { createRecorder } from "../../tools/sim/recorder";
-import { createState, nextRandom, step, type Battle, type State } from "../../src/core";
+import {
+  blankInput, createState, nextRandom, rollBurstDefenseGrade, step, type Battle, type State,
+} from "../../src/core";
 
 const spec: TraceSpec = {
   kind: "trace", dryTicks: 20, brushSpeed: 10, reachRadius: 5,
@@ -148,7 +150,7 @@ describe("trace check", () => {
     expect(isActionFrame({ ...frame, pointer: { x: 1.5, y: 0 } })).toBe(false);
   });
 
-  it("uses the recorder's arrow player to finish a real Trace burst greatly", () => {
+  it("uses the recorder's arrow player on a Trace check and resolves live bursts via RNG", () => {
     const content = loadContent();
     const original = content.world.critters["fountain-frog"];
     const fixture = content.fixtures.plaza;
@@ -172,19 +174,19 @@ describe("trace check", () => {
       },
     };
     const base = createState(world, fixture);
+    const first = nextRandom({ ...base, rng: 1 })[1];
+    const expectedPath = Math.min(1, Math.floor(nextRandom(first)[0] * 2));
+    const traceCheck = createCheck(big, "fae", true, [expectedPath]);
     const battle: Battle = {
-      critterId: original.id, den: null, entry: base.player, phase: "burst",
+      critterId: original.id, den: null, entry: base.player, phase: "check",
       message: "", revealed: 0, selected: 0, command: null, energy: 5, calm: 0,
-      rest: {}, check: null, lastGrade: null, feelings: [], answered: false,
+      rest: {}, check: traceCheck, lastGrade: null, feelings: [], answered: false,
       lanternPeek: false, turn: 1, windUp: null, rewardSticker: null, phaseTicks: 0,
     };
     const initial: State = { ...base, battle, rng: 1 };
     const recorder = createRecorder(world, initial);
     recorder.battle([]);
     let replay = initial;
-    const first = nextRandom(initial)[1];
-    const expectedPath = Math.min(1, Math.floor(nextRandom(first)[0] * 2));
-    // The seeded burst roll is consumed before the path draw.
     let sawGreat = false;
     for (const segment of recorder.script) {
       for (let count = 0; count < segment.ticks; count += 1) {
@@ -200,6 +202,30 @@ describe("trace check", () => {
       }
     }
     expect(sawGreat).toBe(true);
+
+    // Live battle bursts resolve directly from burst -> burstResult via seeded RNG.
+    const critter = world.critters[original.id];
+    if (critter === undefined) throw new Error("Trace critter missing");
+    const burstBattle: Battle = { ...battle, phase: "burst", check: null };
+    let greatSeed = -1;
+    for (let seed = 1; seed < 5000; seed += 1) {
+      const [, afterBig] = nextRandom({ ...base, rng: seed });
+      const [grade] = rollBurstDefenseGrade(world, afterBig, burstBattle, critter, false);
+      if (grade === "great") {
+        greatSeed = seed;
+        break;
+      }
+    }
+    expect(greatSeed).toBeGreaterThan(0);
+    const live = step(
+      world,
+      { ...base, battle: burstBattle, rng: greatSeed },
+      { ...blankInput(), confirm: true },
+    ).state;
+    expect(live.battle?.phase).toBe("burstResult");
+    expect(live.battle?.check).toBeNull();
+    expect(live.battle?.lastGrade).toBe("great");
+    expect(live.battle?.energy).toBe(5);
   });
 
   it("makes every hooded-kid scribble a careful great", () => {

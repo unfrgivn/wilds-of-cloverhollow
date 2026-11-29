@@ -19,7 +19,7 @@ async function hold(page: Page, key: string, ticks: number): Promise<void> {
   await page.keyboard.up(key);
 }
 
-async function enterFrogSootheCheck(page: Page): Promise<{ targetTick: number; tick: number }> {
+async function enterFrogBattleCommand(page: Page): Promise<void> {
   for (const [key, ticks] of [
     ["ArrowDown", 25],
     ["ArrowLeft", 15],
@@ -31,15 +31,15 @@ async function enterFrogSootheCheck(page: Page): Promise<{ targetTick: number; t
   expect(await readBattle(page)).not.toBeNull();
   for (let attempt = 0; attempt < 200; attempt += 1) {
     const battle = await readBattle(page);
-    if (battle?.phase === "check" && battle.check?.kind === "ring") {
-      return { targetTick: battle.check.spec.targetTick, tick: battle.check.tick };
+    if (battle?.phase === "command" && battle.revealed >= battle.message.length) {
+      return;
     }
     await page.keyboard.down("Enter");
     await step(page, 1);
     await page.keyboard.up("Enter");
     await step(page, 1);
   }
-  throw new Error("Never reached soothe ring check against fountain-frog");
+  throw new Error("Never reached command phase against fountain-frog");
 }
 
 test(
@@ -162,7 +162,7 @@ test(
     // Verify ribbon also hides during a real battle.
     await resetPaused(page, "plaza");
     await expect(ribbon).toBeVisible();
-    await enterFrogSootheCheck(page);
+    await enterFrogBattleCommand(page);
     await expect(ribbon).toBeHidden();
 
     // Reset key hints off so subsequent tests stay clean.
@@ -171,34 +171,50 @@ test(
 );
 
 test(
-  "Gentle Timing turns an off-center ring press from miss into good in real battle",
+  "Gentle Timing upgrades a seeded Soothe RNG miss into great in real battle",
   { tag: "@smoke" },
   async ({ page }) => {
     test.setTimeout(longFlowTimeout);
     await page.setViewportSize({ width: 1280, height: 720 });
     await openHarness(page);
 
-    // 1) Standard timing: press 14 ticks after targetTick -> miss.
+    // 1) Standard Timing: seed=1 rolls "miss" on Turn 1 Soothe (0 calm).
     await page.evaluate(() => window.__cloverhollow?.settings.setGentleTiming(false));
-    await resetPaused(page, "plaza");
-    const normal = await enterFrogSootheCheck(page);
-    await step(page, normal.targetTick + 14 - normal.tick - 1);
+    await resetPaused(page, "plaza", 1);
+    await enterFrogBattleCommand(page);
     await page.keyboard.down("Enter");
     await step(page, 1);
     await page.keyboard.up("Enter");
     const normalBattle = await readBattle(page);
+    expect(normalBattle?.phase).toBe("result");
+    expect(normalBattle?.check).toBeNull();
     expect(normalBattle?.lastGrade).toBe("miss");
+    expect(normalBattle?.calm).toBe(0);
 
-    // 2) Gentle Timing ON: exact same press 14 ticks after targetTick -> good!
-    await page.evaluate(() => window.__cloverhollow?.settings.setGentleTiming(true));
-    await resetPaused(page, "plaza");
-    const gentle = await enterFrogSootheCheck(page);
-    await step(page, gentle.targetTick + 14 - gentle.tick - 1);
+    // 2) Toggle Gentle Timing ON in Journal OPTIONS with the exact same seed=1 -> "great" + calm!
+    await resetPaused(page, "plaza", 1);
+    await page.keyboard.press("j");
+    await step(page, 2);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".journal-book")).toHaveAttribute("data-journal-page", "options");
+    const gentleToggle = page.locator(".journal-opt-gentle");
+    await expect(gentleToggle).toHaveText("off");
+    await gentleToggle.click();
+    await expect(gentleToggle).toHaveText("on");
+    await page.keyboard.press("Escape");
+    await step(page, 2);
+
+    await enterFrogBattleCommand(page);
     await page.keyboard.down("Enter");
     await step(page, 1);
     await page.keyboard.up("Enter");
     const gentleBattle = await readBattle(page);
-    expect(gentleBattle?.lastGrade).toBe("good");
+    expect(gentleBattle?.phase).toBe("result");
+    expect(gentleBattle?.check).toBeNull();
+    expect(["great", "good"]).toContain(gentleBattle?.lastGrade);
+    expect(gentleBattle?.lastGrade).toBe("great");
+    expect(gentleBattle?.calm).toBeGreaterThan(0);
 
     await page.evaluate(() => window.__cloverhollow?.settings.setGentleTiming(false));
   },

@@ -1,13 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   longFlowTimeout,
-  playBattleCheck,
   readBattle,
   readState,
   renderInfo,
   resetPaused,
   step,
 } from "./helpers";
+
+const VALID_GRADES = ["great", "good", "miss"] as const;
 
 async function pressKey(page: Page, key: string): Promise<void> {
   await page.keyboard.down(key);
@@ -16,24 +17,55 @@ async function pressKey(page: Page, key: string): Promise<void> {
   await step(page, 1);
 }
 
-async function missActiveCheck(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    const hook = window.__cloverhollow;
-    if (hook === undefined) return;
-    for (let tick = 0; tick < 200; tick += 1) {
-      if (hook.getState().battle?.phase !== "check") return;
-      await hook.step(1);
-    }
-  });
-}
+type RestAction = "attack" | "recover-fae" | "recover-mad" | "snack-fae" | "snack-mad";
 
-async function loseFrogBattle(page: Page): Promise<void> {
-  for (let action = 0; action < 180; action += 1) {
+// Deterministic stall plans for losing the plaza Fountain Frog battle under RNG
+// (matching tools/sim/record-frog.ts for fresh seed=1 and after Turn 1 Soothe miss).
+const FRESH_REST_PLAN: readonly RestAction[] = [
+  "snack-fae", "recover-mad", "recover-mad", "recover-fae", "recover-mad",
+  "recover-fae", "snack-mad", "recover-mad", "recover-fae", "recover-fae",
+  "recover-fae", "recover-fae", "attack", "attack", "attack",
+];
+
+const AFTER_MISS_REST_PLAN: readonly RestAction[] = [
+  "attack", "recover-fae", "recover-fae", "recover-fae", "recover-fae",
+  "recover-fae", "recover-fae", "recover-fae", "recover-fae", "recover-fae",
+  "recover-fae", "recover-fae", "recover-fae", "attack",
+];
+
+async function loseFrogBattle(
+  page: Page,
+  plan: readonly RestAction[] = FRESH_REST_PLAN,
+): Promise<void> {
+  let stepIndex = 0;
+  let pendingTarget = 0;
+  for (let action = 0; action < 320; action += 1) {
     const battle = await readBattle(page);
     if (battle === null || battle.phase === "rest") break;
-    if (battle.phase === "check") {
-      await missActiveCheck(page);
-      continue;
+    if (battle.phase === "command" && (await shown(page))) {
+      if (battle.allyTarget !== undefined) {
+        if (battle.allyTarget.selected !== pendingTarget) {
+          await hold(page, "ArrowDown", 1);
+          await step(page, 1);
+          continue;
+        }
+        await press(page);
+        continue;
+      }
+      const act = plan[stepIndex] ?? "attack";
+      pendingTarget = act.endsWith("-mad") ? 1 : 0;
+      const playResting = (battle.actorIndex ?? 0) === 1 && (battle.rest.play ?? 0) > 0;
+      const wantIdx = act === "attack"
+        ? (playResting ? 1 : 0)
+        : act.startsWith("snack")
+          ? 2
+          : 1;
+      if (battle.selected !== wantIdx) {
+        await hold(page, "ArrowDown", 1);
+        await step(page, 1);
+        continue;
+      }
+      stepIndex += 1;
     }
     await press(page);
   }
@@ -115,50 +147,26 @@ test.describe("frog battle", () => {
           "A fizzy frog hops out of the fountain, puffing pink bubbles!");
         await expect(page).toHaveScreenshot("battle-intro.png");
       }
-      if (battle.phase === "check" && battle.check !== null) {
-        const side = battle.check?.side;
-        if (side === "fae" && !seen.has("burst")) {
-          seen.add("burst");
-          await step(page, 20);
-           const check = (await renderInfo(page)).battle.check;
-           const layout = (await renderInfo(page)).battle.layout;
-           expect(check?.kind).toBe("chain");
-           expect(check?.side).toBe("fae");
-           expect(check && layout, "a chain and a layout during the burst").toBeTruthy();
-           if (check?.kind === "chain" && layout) {
-             expect(Math.abs(check.to.x - layout.fae.x)).toBeLessThanOrEqual(1);
-             expect(Math.abs(check.to.y - (layout.fae.baseline - layout.fae.height / 2)))
-               .toBeLessThanOrEqual(1);
-             expect(check.from.x).toBeCloseTo(layout.critter.x, 0);
-             expect(check.from.y).toBeCloseTo(
-               layout.critter.baseline - layout.critter.height / 2, 0);
-           }
-           await expect(page).toHaveScreenshot("battle-burst.png");
-        }
-        // Press exactly on the target tick: GREAT every time.
-         await playBattleCheck(page);
-        await expect(page.locator(".battle-grade")).toHaveText("GREAT!");
-        if (side === "critter") {
-          const hit = await readBattle(page);
-          const expectedPct = Math.round((1 - (hit?.calm ?? 0) / 100) * 100);
-          await expect(track).toHaveAttribute("aria-valuenow", String(expectedPct));
-          expect(expectedPct).toBeLessThan(meterValues.at(-1) ?? 101);
-          meterValues.push(expectedPct);
-        }
-        if (side === "critter" && !seen.has("great")) {
-          seen.add("great");
-          // Let the result line start typing before the picture.
-          await step(page, 40);
-          await expect(page.locator(".battle-grade")).toHaveText("GREAT!");
-           await expect(page).toHaveScreenshot("battle-check.png");
-        }
-        await step(page, 1);
-        continue;
+      expect(battle.phase).not.toBe("check");
+      expect(battle.check).toBeNull();
+      if (battle.phase === "result") {
+        seen.add("result");
+        expect(VALID_GRADES).toContain(battle.lastGrade);
+        const expectedPct = Math.round((1 - battle.calm / 100) * 100);
+        await expect(track).toHaveAttribute("aria-valuenow", String(expectedPct));
+        const last = meterValues.at(-1) ?? 101;
+        expect(expectedPct).toBeLessThanOrEqual(last);
+        if (expectedPct < last) meterValues.push(expectedPct);
+      }
+      if (battle.phase === "burstResult") {
+        seen.add("burstResult");
+        expect(VALID_GRADES).toContain(battle.lastGrade);
       }
       if (battle.phase === "soothed" && !seen.has("soothed")) {
         seen.add("soothed");
         await expect(track).toHaveAttribute("aria-valuenow", "0");
         expect(await fill.evaluate((node) => node.getAttribute("style"))).toContain("width: 0%");
+        if (meterValues.at(-1) !== 0) meterValues.push(0);
       }
       if (battle.phase === "reward" && await shown(page)) {
         await expect(page.locator(".battle-reward")).toBeVisible();
@@ -178,7 +186,7 @@ test.describe("frog battle", () => {
     expect(meterValues[0]).toBe(100);
     expect(meterValues.at(-1)).toBe(0);
     expect(meterValues.length).toBeGreaterThanOrEqual(3);
-    expect([...seen].sort()).toEqual(["burst", "great", "intro", "soothed"]);
+    expect([...seen].sort()).toEqual(["burstResult", "intro", "result", "soothed"]);
     await step(page, 2);
     // Dismiss any post-battle level-up notices (e.g. Maddie leveling up after Play).
     for (let notices = 0; notices < 6; notices += 1) {
@@ -315,21 +323,21 @@ test.describe("frog battle", () => {
 
     const meterValues: number[] = [100];
     let sawSoothedZero = false;
-    for (let action = 0; action < 120; action += 1) {
+    for (let action = 0; action < 140; action += 1) {
       const battle = await readBattle(page);
       if (battle === null) break;
-      if (battle.phase === "check" && battle.check !== null) {
-        const side = battle.check.side;
-        await playBattleCheck(page);
-        if (side === "critter") {
-          const hit = await readBattle(page);
-          const expectedPct = Math.round((1 - (hit?.calm ?? 0) / 100) * 100);
-          await expect(track).toHaveAttribute("aria-valuenow", String(expectedPct));
-          expect(expectedPct).toBeLessThan(meterValues.at(-1) ?? 101);
-          meterValues.push(expectedPct);
-        }
-        await step(page, 1);
-        continue;
+      expect(battle.phase).not.toBe("check");
+      if (
+        battle.phase === "command" ||
+        battle.phase === "result" ||
+        battle.phase === "burstResult" ||
+        battle.phase === "soothed"
+      ) {
+        const expectedPct = Math.round((1 - battle.calm / 100) * 100);
+        await expect(track).toHaveAttribute("aria-valuenow", String(expectedPct));
+        const last = meterValues.at(-1) ?? 101;
+        expect(expectedPct).toBeLessThanOrEqual(last);
+        if (expectedPct < last) meterValues.push(expectedPct);
       }
       if (battle.phase === "soothed" && !sawSoothedZero) {
         sawSoothedZero = true;
@@ -367,29 +375,24 @@ test.describe("frog battle", () => {
       const track = page.locator(".battle-calm-track");
       const fill = page.locator(".battle-calm-fill");
 
-      // Advance through intro to command, pick Soothe, and let the ring time out to MISS.
+      // Advance through intro to command, pick Soothe; on seed=1 RNG rolls MISS directly.
       for (let i = 0; i < 20; i += 1) {
         const battle = await readBattle(page);
         if (battle?.phase === "command" && await shown(page)) break;
         await press(page);
       }
       await press(page);
-      expect((await readBattle(page))?.phase).toBe("check");
-      for (let i = 0; i < 90; i += 1) {
-        if ((await readBattle(page))?.phase === "result") break;
-        await step(page, 1);
-      }
       const missed = await readBattle(page);
       expect(missed?.phase).toBe("result");
+      expect(missed?.check).toBeNull();
       expect(missed?.lastGrade).toBe("miss");
       expect(missed?.calm).toBe(0);
-      await expect(page.locator(".battle-grade")).toHaveText("MISS");
+      await expect(page.locator(".battle-popup")).toContainText(["MISS!"]);
       await expect(track).toHaveAttribute("aria-valuenow", "100");
       expect(await fill.evaluate((node) => node.getAttribute("style"))).toContain("width: 100%");
-      await expect(page.locator(".battle-popup")).toHaveCount(0);
 
-      // Keep missing until every party member reaches 0 HP -> phase === "rest".
-      await loseFrogBattle(page);
+      // Stall until every party member reaches 0 HP -> phase === "rest".
+      await loseFrogBattle(page, AFTER_MISS_REST_PLAN);
       const resting = await readBattle(page);
       expect(resting?.phase).toBe("rest");
       expect(resting?.energy).toBeLessThanOrEqual(0);
@@ -490,21 +493,40 @@ test.describe("frog battle", () => {
       await hold(page, "ArrowLeft", 35);
       await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
 
-      // Miss checks and frog bursts until Fae's turn arrives with energy <= 2 leaves.
-      for (let action = 0; action < 140; action += 1) {
+      // Take burst damage without spending Fae's MP until Fae's turn arrives with energy <= 2
+      // leaves.
+      for (let action = 0; action < 200; action += 1) {
         const battle = await readBattle(page);
         if (battle === null) throw new Error("battle ended unexpectedly");
         if (
           battle.phase === "command" &&
           (await shown(page)) &&
+          battle.allyTarget === undefined &&
           (battle.actorIndex ?? 0) === 0 &&
           battle.energy <= 2
         ) {
           break;
         }
-        if (battle.phase === "check") {
-          await missActiveCheck(page);
-          continue;
+        if (battle.phase === "command" && (await shown(page))) {
+          if (battle.allyTarget !== undefined) {
+            if (battle.allyTarget.selected !== 1) {
+              await hold(page, "ArrowDown", 1);
+              await step(page, 1);
+              continue;
+            }
+            await press(page);
+            continue;
+          }
+          const snacks = (await readState(page)).snacks;
+          // Maddie uses Recover on Maddie (0 calm); Fae uses Snack on Maddie while snacks remain
+          // (0 MP spent, heals Maddie not Fae), then Soothe (0 MP spent) until burst drops
+          // Fae <= 2.
+          const wantIdx = (battle.actorIndex ?? 0) === 1 ? 1 : (snacks > 0 ? 2 : 0);
+          if (battle.selected !== wantIdx) {
+            await hold(page, "ArrowDown", 1);
+            await step(page, 1);
+            continue;
+          }
         }
         await press(page);
       }

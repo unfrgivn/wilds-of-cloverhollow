@@ -13,6 +13,7 @@ import {
   buildBestiaryEntry,
   buildBestiarySummary,
   blankInput,
+  burstDefenseOdds,
   checkDraws,
   checkStyleInfo,
   createState,
@@ -68,7 +69,7 @@ function triggerPhase2Burst(
   base: State,
   bossId: string,
   options: { bossSignatureChecks: boolean; gentleTiming?: boolean; encore?: boolean },
-): CheckSpec {
+): State {
   const critter = world.critters[bossId];
   if (critter === undefined) throw new Error(`Unknown boss: ${bossId}`);
   const halfCalm = Math.ceil(critter.calmMax * 0.5);
@@ -92,7 +93,7 @@ function triggerPhase2Burst(
       battle: { ...battle, phase: "burst", calm: halfCalm, revealed: battle.message.length },
     };
   }
-  const stepped = step(
+  return step(
     world,
     state,
     { ...blankInput(), confirm: true },
@@ -102,10 +103,6 @@ function triggerPhase2Burst(
       bossSignatureChecks: options.bossSignatureChecks,
     },
   ).state;
-  if (stepped.battle?.check === null || stepped.battle?.check === undefined) {
-    throw new Error(`Expected active burst check for ${bossId}`);
-  }
-  return stepped.battle.check.spec;
 }
 
 describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy Bestiary", () => {
@@ -393,8 +390,9 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
         }
       }
 
-      // 1. Live step with bossSignatureChecks: true triggers the bespoke signatureCheck.
-      const standardSpec = triggerPhase2Burst(cleanBase, boss.id, { bossSignatureChecks: true });
+      // 1. resolveBossPhase2Check returns the bespoke signatureCheck and Gentle Timing widens it.
+      const origBurst = world.critters[boss.id]!.burst.check;
+      const standardSpec = resolveBossPhase2Check(origBurst, boss.id, true, false);
       expect(standardSpec.kind).toBe(boss.kind);
       if (boss.id === "art-teacher" && standardSpec.kind === "trace") {
         expect(standardSpec.paths.map((p) => p.id)).toEqual(["marigold-star", "palette-swirl"]);
@@ -406,34 +404,44 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
         ]);
       }
 
-      // 2. Gentle Timing widens every signatureCheck cleanly without altering its kind.
-      const gentleSpec = triggerPhase2Burst(cleanBase, boss.id, {
+      const gentleSpec = gentleCheckSpec(standardSpec);
+      expect(gentleSpec.kind).toBe(boss.kind);
+
+      // 2. Live Phase-2 bursts resolve directly via seeded RNG (Standard, Gentle, and Encore).
+      const liveStd = triggerPhase2Burst(cleanBase, boss.id, { bossSignatureChecks: true });
+      expect(liveStd.battle?.phase).toBe("burstResult");
+      expect(liveStd.battle?.check).toBeNull();
+      expect(["great", "good", "miss"]).toContain(liveStd.battle?.lastGrade);
+
+      const liveGentle = triggerPhase2Burst(cleanBase, boss.id, {
         bossSignatureChecks: true,
         gentleTiming: true,
       });
-      expect(gentleSpec.kind).toBe(boss.kind);
-      const expectedGentle = gentleCheckSpec(standardSpec);
-      expect(gentleSpec).toEqual(expectedGentle);
+      expect(liveGentle.battle?.phase).toBe("burstResult");
+      expect(liveGentle.battle?.check).toBeNull();
+      expect(["great", "good", "miss"]).toContain(liveGentle.battle?.lastGrade);
 
-      // 3. Legacy replay (bossSignatureChecks: false) preserves original burst check kind.
-      const legacySpec = triggerPhase2Burst(cleanBase, boss.id, { bossSignatureChecks: false });
-      const origBurst = world.critters[boss.id]!.burst.check;
-      expect(legacySpec.kind).toBe(origBurst.kind);
+      const critter = world.critters[boss.id]!;
+      const stdOdds = burstDefenseOdds(world, cleanBase, liveStd.battle!, critter, false);
+      const genOdds = burstDefenseOdds(world, cleanBase, liveStd.battle!, critter, true);
+      expect(genOdds.great).toBeGreaterThan(stdOdds.great);
+      expect(genOdds.miss).toBeLessThan(stdOdds.miss);
 
-      // 4. Encore Shrine auto-activates bespoke signatureChecks even when flag is false.
       if (boss.encoreBoss) {
-        const encoreSpec = triggerPhase2Burst(festival, boss.id, {
+        const liveEncore = triggerPhase2Burst(festival, boss.id, {
           bossSignatureChecks: false,
           encore: true,
         });
-        expect(encoreSpec.kind).toBe(boss.kind);
+        expect(liveEncore.battle?.phase).toBe("burstResult");
+        expect(liveEncore.battle?.check).toBeNull();
+        expect(["great", "good", "miss"]).toContain(liveEncore.battle?.lastGrade);
       }
     }
 
     // Verify coach alias shares GYM_PUP_PROFILE signatureCheck.
     expect(BOSS_PHASE2_PROFILES.coach?.signatureCheck?.kind).toBe("catch");
 
-    // Verify direct stepBattle bossSignatureChecks parameter & resolveBossPhase2Check tightening.
+    // Verify direct stepBattle resolves Phase-2 burst via RNG and resolveBossPhase2Check tightens.
     const gull = world.critters.gull!;
     const gullBattle = startBattle(world, cleanBase, gull, undefined, cleanBase.player, "instant");
     const directState: State = {
@@ -449,7 +457,9 @@ describe("Track E23 Core: Full-World Formations, Boss Phase-2 Checks & Strategy 
       "clear",
       true,
     );
-    expect(directSig.battle?.check?.kind).toBe("spin-snag");
+    expect(directSig.battle?.phase).toBe("burstResult");
+    expect(directSig.battle?.check).toBeNull();
+    expect(["great", "good", "miss"]).toContain(directSig.battle?.lastGrade);
 
     const sigNormal = resolveBossPhase2Check(gull.burst.check, "gull", true, false);
     const sigBig = resolveBossPhase2Check(gull.burst.check, "gull", true, true);

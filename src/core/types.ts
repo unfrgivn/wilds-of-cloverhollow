@@ -888,6 +888,36 @@ export type StickerCatalogue = {
   slots: number;
   catalogue: { id: string; name: string; critter: string; frame: string }[];
 };
+export type BattleRngConfig = {
+  attack: {
+    great: number;
+    miss: number;
+  };
+  burst: {
+    baseMiss: number;
+    missPerLevel: number;
+    minMiss: number;
+    baseGreat: number;
+    greatPerLevel: number;
+    maxGreat: number;
+  };
+  gentleBonus: {
+    great: number;
+    missReduction: number;
+  };
+  distractedBonus: {
+    great: number;
+    missReduction: number;
+  };
+  tangledBonus: {
+    enemyMissBonus: number;
+    enemyGreatReduction: number;
+  };
+  encoreBriskPenalty: {
+    greatReduction: number;
+    missIncrease: number;
+  };
+};
 export type BattleContent = {
   // The sprite atlas of the toys a catch throws (Milestone 41).
   toyAtlas: string;
@@ -953,6 +983,8 @@ export type BattleContent = {
       snag: string;
     };
   };
+  // Deterministic seeded RNG odds for battle attacks and critter bursts.
+  rng: BattleRngConfig;
 };
 export type FluteAssistKind =
   | "pup"

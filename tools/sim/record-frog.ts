@@ -1,13 +1,12 @@
 #!/usr/bin/env bun
 // Records the fountain frog's two battle outcomes from the plaza fixture
-// (Milestone 9, re-recorded for Milestone 40's checks). Fae walks into the
-// frog, then either calms him, every check GREAT (`win`), or reads every
-// line and picks Soothe but never presses in a check, so every check misses,
-// until she's tuckered out and rests (`rest`).
+// (Milestone 9, re-recorded for RNG battles). Fae walks into the frog, then
+// either calms him (`win`), or stalls with snacks/breaths/off-target recovers
+// until both Fae and Maddie are tuckered out and rest (`rest`).
 //
 //   bun tools/sim/record-frog.ts win > tests/sim/scripts/plaza/frog-win.json
 //   bun tools/sim/record-frog.ts rest > tests/sim/scripts/plaza/frog-rest.json
-import { createState } from "../../src/core";
+import { battleCommands, createState } from "../../src/core";
 import { loadContent } from "../../src/content/load";
 import { createRecorder } from "./recorder";
 
@@ -20,9 +19,44 @@ const play = createRecorder(world, createState(world, fixture));
 play.meet("fountain-frog");
 if (outcome === "win") play.battle([]);
 else {
+  type RestAction = "attack" | "recover-fae" | "recover-mad" | "snack-fae" | "snack-mad";
+  const restPlan: readonly RestAction[] = [
+    "snack-fae", "recover-mad", "recover-mad", "recover-fae", "recover-mad",
+    "recover-fae", "snack-mad", "recover-mad", "recover-fae", "recover-fae",
+    "recover-fae", "recover-fae", "attack", "attack", "attack",
+  ];
+  let stepIndex = 0;
+  let pendingTarget = 0;
   for (let count = 0; count < 4000 && play.state().battle !== null; count += 1) {
-    if (play.state().battle?.phase === "check") play.idle(1);
-    else play.press();
+    const battle = play.state().battle;
+    if (battle !== null && battle.phase === "command" && battle.revealed >= battle.message.length) {
+      if (battle.allyTarget !== undefined) {
+        if (battle.allyTarget.selected !== pendingTarget) {
+          play.face("down");
+          continue;
+        }
+        play.press();
+        continue;
+      }
+      const act = restPlan[stepIndex] ?? "attack";
+      const cmds = battleCommands(world, play.state());
+      const wantId = act === "attack"
+        ? (cmds.find((c) => (c.id === "soothe" || c.id === "play") && !c.disabled)?.id ?? "recover")
+        : act.startsWith("snack")
+          ? "snack"
+          : "recover";
+      pendingTarget = act.endsWith("-mad") ? 1 : 0;
+      const pick = cmds.findIndex((c) => c.id === wantId && !c.disabled);
+      if (pick < 0) throw new Error(`frog-rest: missing command ${wantId}`);
+      if (battle.selected !== pick) {
+        play.face("down");
+        continue;
+      }
+      stepIndex += 1;
+      play.press();
+    } else {
+      play.press();
+    }
   }
   while (play.state().transition !== null) play.idle(1);
 }

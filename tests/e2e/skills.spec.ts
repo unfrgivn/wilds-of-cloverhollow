@@ -256,7 +256,7 @@ test.describe("Character skill progression", () => {
       expect(afterEscape?.turn).toBe(1);
       expect(afterEscape?.skillMenu).not.toBe(true);
 
-      // Re-open Skill Tray, select Lullaby Glow with real keys -> -2 MP, ring check GREAT, Sleepy.
+      // Re-open Skill Tray, select Lullaby Glow with real keys -> -2 MP, direct RNG result, Sleepy.
       await press(page, "Enter");
       await expect(tray).toBeVisible();
       await selectSkillSlot(page, 0);
@@ -264,11 +264,11 @@ test.describe("Character skill progression", () => {
       await expect(magicRow).toHaveAttribute("data-magic", "9/9");
       await press(page, "Enter");
       await expect(magicRow).toHaveAttribute("data-magic", "7/9");
-      expect((await readBattle(page))?.check?.kind).toBe("ring");
-      await playBattleCheck(page);
-      await step(page, 1);
-      expect((await readBattle(page))?.lastGrade).toBe("great");
-      const pupAfterLullaby = (await readBattle(page))?.foes?.[0]?.calm ?? 0;
+      const afterLullaby = await readBattle(page);
+      expect(afterLullaby?.phase).toBe("result");
+      expect(afterLullaby?.check).toBeNull();
+      expect(["great", "good", "miss"]).toContain(afterLullaby?.lastGrade);
+      const pupAfterLullaby = afterLullaby?.foes?.[0]?.calm ?? 0;
       expect(pupAfterLullaby).toBeGreaterThan(0);
       await expect(page.locator('.battle-status-pill[data-status="sleepy"]')).toBeVisible();
 
@@ -292,6 +292,7 @@ test.describe("Character skill progression", () => {
       await step(page, 2);
       const afterBubble = await readBattle(page);
       expect(afterBubble?.phase).toBe("result");
+      expect(afterBubble?.check).toBeNull();
       expect(afterBubble?.foes?.[0]?.calm ?? 0).toBeGreaterThan(pupAfterLullaby);
       await expect(magicRow).toHaveAttribute("data-magic", "8/10");
       await expect(page.locator('.battle-status-pill[data-status="bubbled"]')).toBeVisible();
@@ -308,9 +309,11 @@ test.describe("Character skill progression", () => {
       await selectCommandSlot(page, 4);
       await press(page, "Enter");
       await tray.locator('.battle-skill-item[data-skill="skill:double-pounce"]').click();
-      await step(page, 1);
-      await playBattleCheck(page);
-      await step(page, 1);
+      await step(page, 2);
+      const afterPounce = await readBattle(page);
+      expect(afterPounce?.phase).toBe("result");
+      expect(afterPounce?.check).toBeNull();
+      expect(["great", "good", "miss"]).toContain(afterPounce?.lastGrade);
 
       // Turn 5 (Fae: 7/9 MP): cast Clover Shield (3 MP -> 4/9), then Turn 9 Recover (2 MP -> 2/9)
       // so Fae arrives with 2/9 MP and Starlight Chorus (4 MP) is disabled!

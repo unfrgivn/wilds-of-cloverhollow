@@ -88,7 +88,8 @@ test("real keys: Maddie walks the plaza as the party, and brings Play to the fro
   ]);
   await press(page);
   const aiming = await readBattle(page);
-  expect(aiming?.phase).toBe("check");
+  expect(aiming?.phase).toBe("result");
+  expect(aiming?.check).toBeNull();
   expect(aiming?.command).toBe("play");
   expect(aiming?.rest).toEqual({ play: 1 });
 });

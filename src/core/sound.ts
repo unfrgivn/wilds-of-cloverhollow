@@ -177,7 +177,8 @@ export function soundCues(
     const startedTogether = isTeamMove(next.battle.command) &&
       (previous.battle.command !== next.battle.command ||
         (previous.battle.phase !== "check" && next.battle.phase === "check" &&
-          next.battle.check?.side === "critter"));
+          next.battle.check?.side === "critter") ||
+        (previous.battle.phase === "command" && next.battle.phase === "result"));
     if (startedTogether) cues.push("battle-together");
     else if (previous.battle.command !== next.battle.command && next.battle.command !== null)
       cues.push("battle-command");

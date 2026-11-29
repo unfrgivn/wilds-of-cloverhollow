@@ -177,7 +177,9 @@ describe("calm-down battle core", () => {
     let state = battleState();
     state = { ...state, battle: { ...state.battle!, actorIndex: 1 } };
     state = step(content.world, state, { ...none, choose: 0 }).state;
-    expect(state.battle?.phase).toBe("check");
+    expect(state.battle?.phase).toBe("result");
+    expect(state.battle?.check).toBeNull();
+    expect(["great", "good", "miss"]).toContain(state.battle?.lastGrade);
     state = {
       ...battleState(),
       battle: { ...battleState().battle!, actorIndex: 1, rest: { play: 1 } },
@@ -292,7 +294,7 @@ describe("calm-down battle core", () => {
     expect(state.battle?.rest).toEqual({});
   });
 
-  it("shows the burst warning before entering the Fae aim", () => {
+  it("shows the burst warning before resolving the RNG burst defense", () => {
     let state = battleState();
     state = {
       ...state,
@@ -311,8 +313,9 @@ describe("calm-down battle core", () => {
     );
     state = press(state);
     state = press(state);
-    expect(state.battle?.phase).toBe("check");
-    expect(state.battle?.check?.side).toBe("fae");
+    expect(state.battle?.phase).toBe("burstResult");
+    expect(state.battle?.check).toBeNull();
+    expect(["great", "good", "miss"]).toContain(state.battle?.lastGrade);
   });
 
   it("increments Maddie's settling time while Fae is frozen", () => {
@@ -321,12 +324,14 @@ describe("calm-down battle core", () => {
     expect(next.party[0]?.stillTicks).toBe((state.party[0]?.stillTicks ?? NaN) + 1);
   });
 
-  it("returns a UI-shaped derived aim and nullable details", () => {
+  it("returns a UI-shaped derived battle view and nullable details", () => {
     let state = battleState();
     state = press(state);
     const view = battleView(content.world, state);
     expect(view?.commands[0]?.detail).toBeNull();
-    expect(view?.check?.kind === "ring" ? view.check.side : null).toBe("critter");
+    expect(view?.phase).toBe("result");
+    expect(view?.check).toBeNull();
+    expect(["great", "good", "miss"]).toContain(view?.lastGrade);
   });
 
   it("validates battle content and critter content", () => {

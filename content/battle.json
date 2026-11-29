@@ -120,5 +120,35 @@
       "windUp": "Fae twirls her rainbow lasso and pops a fizzy wind-up bubble!",
       "snag": "Fae twirls her rainbow lasso! Snagged +4 coins and steadied the next burst!"
     }
+  },
+  "rng": {
+    "attack": {
+      "great": 0.2,
+      "miss": 0.05
+    },
+    "burst": {
+      "baseMiss": 0.3,
+      "missPerLevel": 0.015,
+      "minMiss": 0.12,
+      "baseGreat": 0.05,
+      "greatPerLevel": 0.01,
+      "maxGreat": 0.14
+    },
+    "gentleBonus": {
+      "great": 0.1,
+      "missReduction": 0.03
+    },
+    "distractedBonus": {
+      "great": 0.08,
+      "missReduction": 0.03
+    },
+    "tangledBonus": {
+      "enemyMissBonus": 0.1,
+      "enemyGreatReduction": 0.05
+    },
+    "encoreBriskPenalty": {
+      "greatReduction": 0.05,
+      "missIncrease": 0.03
+    }
   }
 }

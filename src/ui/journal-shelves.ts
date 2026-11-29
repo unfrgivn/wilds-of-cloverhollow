@@ -50,6 +50,7 @@ function createSlotShell(
   root.append(media, unknown, name);
   root.addEventListener("click", () => onInspect());
   root.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault(); event.stopPropagation(); onInspect();
     }

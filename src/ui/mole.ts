@@ -105,6 +105,7 @@ export function createMole(
       if (event.detail === 0) tapHole();
     });
     hit.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       event.stopPropagation();

@@ -180,6 +180,7 @@ function makeHintPill(
     if (!root.hidden) onActivate(action);
   });
   root.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
     event.stopPropagation();

@@ -12482,6 +12482,40 @@ every remaining dimension to ship-ready storybook craft:
 - Evidence: `tests/unit/milestone-318.test.ts` and `tests/e2e/milestone-318.spec.ts` (`@smoke` Chromium & WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`20` files / `137` tests), `bun run sim` (all 78 recorded + 10 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `150.11 kB`, max app chunk `render-engine` `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), and 12/12 Chromium & WebKit e2e (`milestone-318`, `316`, `296`, `292`, `249`).
 
+## Milestone 319: Field Treasures Dedicated Storybook Collections Hub Shelf (`11` Albums & Guides), `ArrowLeft`/`ArrowRight`/`Home`/`End` Launcher Nav & `X`/`B` Dismiss Parity **Status:** ✅ Completed (2026-11-28)
+- Upgrades Fae's Field Treasures modal from a crowded title row into a serene
+  **Valley Collections Hub** with a single-line `FIELD TREASURES` + `11 Albums
+  & Guides` + `×` header above a dedicated warm cream-dotted 2-row
+  `.journal-treasures-shelf` toolbar holding all 11 showcase albums & guides in
+  logical storybook order, complete with keyboard launcher navigation and
+  universal `Escape`/`X`/`B` dismissal — zero `src/core`, `src/render`,
+  `src/main.ts`, `src/shell`, `src/ui/journal.css`, or `content/` edits, zero
+  save-version bumps, zero replay hash drift across all 78 sims, and zero visual
+  baseline diffs across all 99 `ui-gallery` baselines.
+- Dedicated Collections Hub Shelf & keyboard ergonomics
+  (`src/ui/journal-treasures-card.ts`, `src/ui/journal-treasures-shelf.css`,
+  `src/ui/journal-field-note.ts`):
+  - Extracted pure `formatTreasuresHubCount`, `isTreasuresDismissKey`, and
+    `stepTreasuresShelfIndex`, exposed `shelf` (`role="toolbar"`) below `head`,
+    ordered all 11 launchers into Adventures & Party (`Quests`, `Skills`,
+    `Cast`, `Hearts`, `Pins`), Challenges & Trophies (`Ribbons`, `Encore`,
+    `Games`), and Cozy World (`OST`, `Photos`, `Sky`), added
+    `ArrowLeft`/`ArrowRight`/`Home`/`End`/`Enter`/`Space` shelf navigation with
+    M133 paper foley and `X`/`B` dismissal (`journal-treasures-card.ts` `262 <
+    270`, `journal-field-note.ts` `445 < 450`).
+  - Added 100% `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
+    `#6b9e56` `:focus-visible`, Reduced Motion, `-webkit-touch-callout: none`,
+    and `:root[data-touch="on"] min-height: 44px` parity across all 11 pills.
+- Evidence: `tests/unit/milestone-319.test.ts`,
+  `tests/e2e/milestone-319.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m317-treasures-hub-1280.jpg` and
+  `m317-treasures-hub-874.jpg` independently verified via `vision`.
+- Gates: `just check` (390/390 unit files / 2,655 tests, all 78 sims + 10
+  scripts, 24 QA packs, purity, lint), `just build` (`index` `150.04 kB`, max
+  non-vendor `375.81 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `52` CSS files guarded), 18/18
+  Chromium & WebKit hub/album e2e, and 99/99 Chromium `ui-gallery` tests.
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

@@ -1,0 +1,110 @@
+.journal-treasures-shelf[hidden],
+.journal-treasures-hub-count[hidden] {
+  display: none;
+}
+
+.journal-treasures-card {
+  width: min(710px, calc(100% - 24px));
+}
+
+.journal-treasures-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.journal-treasures-hub-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1.5px solid #c9b28d;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #6b5239;
+  font: 800 10.5px/1.2 var(--sticker-font);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.journal-treasures-close {
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
+}
+
+.journal-treasures-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 8px;
+  margin-top: 2px;
+  padding: 8px 10px;
+  border: 2px dashed #d6c3a1;
+  border-radius: 14px;
+  background: #fffbf0;
+  box-shadow: inset 0 1px 0 #fffdf7;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.journal-treasures-shelf > button {
+  gap: 4px;
+  min-height: 29px;
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+.journal-treasures-close:focus-visible,
+.journal-treasures-shelf > button:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .journal-treasures-close:hover {
+    background: #fffdf5;
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-treasures-close,
+  .journal-treasures-close:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .journal-treasures-close,
+:root[data-reduced-motion="on"] .journal-treasures-close:hover {
+  transition: none;
+  transform: none;
+}
+
+@media (max-height: 500px) {
+  .journal-treasures-hub-count {
+    padding: 1px 7px;
+    font-size: 9.5px;
+  }
+  .journal-treasures-shelf {
+    gap: 5px 6px;
+    padding: 6px 8px;
+    border-radius: 12px;
+  }
+}
+
+:root[data-touch="on"] .journal-treasures-shelf {
+  gap: 6px 7px;
+  padding: 7px 8px;
+}
+
+:root[data-touch="on"] .journal-treasures-shelf > button {
+  min-height: 44px;
+  padding: 6px 11px;
+  font-size: 11px;
+}

@@ -164,7 +164,8 @@ export function createJournalFieldOverlays(options?: {
     chronicle: false, skills: false, arcade: false, cast: false, weather: false,
     ribbons: false, hearts: false, encore: false, jukebox: false, postcards: false, pins: false,
   };
-  const treasures = createJournalTreasuresCard({ onVisibilityChange: () => syncVisibility() });
+  const treasures = createJournalTreasuresCard({ onVisibilityChange: () => syncVisibility(),
+    onStep: options?.onStep });
   const attachOverlay = (overlay: HTMLElement): void => {
     const host = options?.focusRoot ?? treasures.backdrop.parentElement;
     if (host !== null && overlay.parentElement !== host) host.append(overlay);
@@ -184,9 +185,8 @@ export function createJournalFieldOverlays(options?: {
     },
     onVisibilityChange: () => syncVisibility(),
   });
-  const weatherAlmanac = createJournalWeatherAlmanac({
-    ...peerHooks("weather"), onSelectMode: options?.onWeatherSelect,
-  });
+  const weatherAlmanac = createJournalWeatherAlmanac({ ...peerHooks("weather"),
+    onSelectMode: options?.onWeatherSelect });
   const ribbonsShowcase = createJournalRibbonsShowcase(peerHooks("ribbons"));
   const heartsAlbum = createJournalHeartsAlbum(peerHooks("hearts"));
   const encoreCase = createJournalEncoreCase(peerHooks("encore"));
@@ -215,11 +215,11 @@ export function createJournalFieldOverlays(options?: {
     ribbons: ribbonsShowcase, hearts: heartsAlbum, encore: encoreCase,
     jukebox: jukeboxAlbum, postcards: postcardsAlbum, pins: badgesShowcase,
   };
-  treasures.titleWrap.append(
-    ribbonsShowcase.treasuresBtn, weatherAlmanac.treasuresBtn, heartsAlbum.treasuresBtn,
-    encoreCase.treasuresBtn, jukeboxAlbum.treasuresBtn, postcardsAlbum.treasuresBtn,
-    chronicle.treasuresBtn, skillBook.treasuresBtn, arcade.treasuresBtn,
-    cast.treasuresBtn, badgesShowcase.treasuresBtn,
+  treasures.shelf.append(
+    chronicle.treasuresBtn, skillBook.treasuresBtn, cast.treasuresBtn,
+    heartsAlbum.treasuresBtn, badgesShowcase.treasuresBtn, ribbonsShowcase.treasuresBtn,
+    encoreCase.treasuresBtn, arcade.treasuresBtn, jukeboxAlbum.treasuresBtn,
+    postcardsAlbum.treasuresBtn, weatherAlmanac.treasuresBtn,
   );
   const gemsLedger = createJournalGemsLedger({
     onBeforeOpen: () => clearPeers("gems"), onVisibilityChange: () => syncVisibility(),
@@ -413,12 +413,13 @@ export function createJournalFieldOverlays(options?: {
     openRibbons, openPins, syncFieldNote, syncTreasures,
     syncGems: (view) => gemsLedger.sync(view.starGems), syncRibbons, syncPins,
     syncAll: (view, ribbonsAnchor) => {
-      syncFieldNote(view); syncTreasures(view); gemsLedger.sync(view.starGems);
+      syncFieldNote(view); gemsLedger.sync(view.starGems);
       syncRibbons(view, ribbonsAnchor); heartsAlbum.sync(view.heartToHearts);
       encoreCase.sync(view.encoreSummary); jukeboxAlbum.sync(view); postcardsAlbum.sync();
       chronicle.sync(view.chronicle); skillBook.sync(view.skillBook); arcade.sync(view);
       cast.sync(view.castDirectory);
       syncPins(view, ribbonsShowcase.banner.isConnected ? ribbonsShowcase.banner : ribbonsAnchor);
+      syncTreasures(view);
     },
     stepFieldNote,
     navigateOverlay: (dir) => {

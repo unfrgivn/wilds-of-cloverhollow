@@ -1,6 +1,6 @@
 import {
-  cycleIndex, isElementVisible, isModalActivateKey, modalDigitIndex, optionsTrackStep,
-  pickNotesScrollTarget, type JournalNavDirection, type JournalNavPage,
+  cycleIndex, isElementVisible, isModalActivateKey, isModalDismissKey, modalDigitIndex,
+  optionsTrackStep, pickNotesScrollTarget, type JournalNavDirection, type JournalNavPage,
 } from "./journal-nav-keys";
 
 export {
@@ -184,6 +184,9 @@ export function createJournalNavController(host: JournalNavHost): {
       event.target.closest("input, textarea") !== null
     ) return;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return;
+    if (event.repeat && isModalDismissKey(event)) {
+      event.preventDefault(); event.stopPropagation(); return;
+    }
     if (host.handleOverlayKeydown(event)) return;
     if (
       !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&

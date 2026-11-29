@@ -17,25 +17,11 @@ export type NpcLifeRenderInfo = {
   stage: NpcStoryStage;
   activeToolEventId: string | null;
   npcs: {
-    id: string;
-    x: number;
-    y: number;
-    moving: boolean;
-    attention: NpcAttention;
-    facing: Direction;
-    emote: NpcEmoteKind | null;
+    id: string; x: number; y: number; moving: boolean; attention: NpcAttention;
+    facing: Direction; emote: NpcEmoteKind | null;
   }[];
-  party: {
-    id: string;
-    attention: PartyAttention;
-    emote: NpcEmoteKind | null;
-  }[];
-  chatter: {
-    npcId: string;
-    speakerName: string;
-    text: string;
-    tone: string;
-  } | null;
+  party: { id: string; attention: PartyAttention; emote: NpcEmoteKind | null }[];
+  chatter: { npcId: string; speakerName: string; text: string; tone: string } | null;
 };
 
 const NPC_REACTION_POOL_SIZE = 18;

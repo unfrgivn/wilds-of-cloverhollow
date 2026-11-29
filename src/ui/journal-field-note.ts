@@ -92,10 +92,9 @@ export function createJournalFieldOverlays(options?: {
   const fieldLeft = element("div", "journal-field-left");
   const fieldSpecimen = element("div", "journal-field-specimen");
   const fieldPortrait = element("div", "journal-field-portrait die-cut");
-  fieldPortrait.setAttribute("role", "img");
   const fieldCharm = element("div", "journal-field-charm");
-  fieldCharm.setAttribute("role", "img"); fieldCharm.hidden = true;
-  fieldSpecimen.append(fieldPortrait, fieldCharm);
+  fieldPortrait.setAttribute("role", "img"); fieldCharm.setAttribute("role", "img");
+  fieldCharm.hidden = true; fieldSpecimen.append(fieldPortrait, fieldCharm);
   const fieldOldFriend = element("span", "journal-field-old-friend");
   fieldOldFriend.textContent = "★ Old Friend"; fieldOldFriend.hidden = true;
   const fieldPager = element("div", "journal-field-pager"); fieldPager.hidden = true;
@@ -130,9 +129,7 @@ export function createJournalFieldOverlays(options?: {
   let fieldReturnFocusEl: HTMLElement | null = null; let lastNotifiedOpen = false;
   const onVisibilityChange = options?.onVisibilityChange; const onStep = options?.onStep;
 
-  const restoreFieldFocus = (
-    item: InspectedJournalItem | null, fallback: HTMLElement | null,
-  ): void => {
+  const restoreFieldFocus = (item: InspectedJournalItem | null, fallback: HTMLElement | null) => {
     const s = focusRestoreSelector(item), root = options?.focusRoot ?? fieldBackdrop.parentElement;
     if (s !== null && root !== null) {
       const slot = root.querySelector(s);
@@ -283,9 +280,7 @@ export function createJournalFieldOverlays(options?: {
 
   const syncFieldNote = (view: JournalFieldNoteSource): void => {
     latestView = view;
-    if (inspectedItem === null) {
-      fieldPager.hidden = true; if (!fieldBackdrop.hidden) fieldBackdrop.hidden = true; return;
-    }
+    if (inspectedItem === null) { fieldPager.hidden = true; fieldBackdrop.hidden = true; return; }
     const data = resolveFieldNote(view, inspectedItem);
     if (data === null) { clearFieldNote(); return; }
     applyFieldNote(data, view);
@@ -372,9 +367,8 @@ export function createJournalFieldOverlays(options?: {
   };
 
   return {
-    fieldBackdrop, treasuresBackdrop: treasures.backdrop,
-    gemsOverlay: gemsLedger.overlay, ribbonsOverlay: ribbonsShowcase.overlay,
-    ribbonsBanner: ribbonsShowcase.banner,
+    fieldBackdrop, treasuresBackdrop: treasures.backdrop, gemsOverlay: gemsLedger.overlay,
+    ribbonsOverlay: ribbonsShowcase.overlay, ribbonsBanner: ribbonsShowcase.banner,
     pinsOverlay: badgesShowcase.overlay, pinsBanner: badgesShowcase.banner,
     inspect: (item, view) => {
       if (inspectedItem === null) fieldReturnFocusEl = activeFocusElement();

@@ -210,7 +210,8 @@ export function createWorkbench(
     if (!noMod && code !== "Escape") return false;
     const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
     if (code === "Escape" || code === "Backspace" || code === "KeyX" || code === "KeyB") {
-      close(false); return stop();
+      if (event.repeat !== true) close(false);
+      return stop();
     }
     if (code === "BracketLeft" || code === "PageUp") {
       if (event.repeat !== true) stepTab(-1);

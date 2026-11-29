@@ -86,6 +86,8 @@ describe("touch tool SVG icons", () => {
     const touchTs = readFileSync("src/ui/touch-controls.ts", "utf8");
     const touchCss = readFileSync("src/ui/touch-controls.css", "utf8");
     const cardTs = readFileSync("src/ui/discovery-card.ts", "utf8");
+    const cardArtTs = readFileSync("src/ui/discovery-card-art.ts", "utf8");
+    const cardIconSource = `${cardTs}\n${cardArtTs}`;
     const battleTs = readFileSync("src/ui/battle.ts", "utf8");
     const battleMetersTs = readFileSync("src/ui/battle-meters.ts", "utf8");
     const battleMeterIconsTs = readFileSync("src/ui/battle-meter-icons.ts", "utf8");
@@ -103,11 +105,11 @@ describe("touch tool SVG icons", () => {
     }
     expect(touchCss).toMatch(/\.touch-lasso svg\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;/);
 
-    expect(cardTs).not.toContain("<text");
-    expect(cardTs).toContain("#ef7e9d");
-    expect(cardTs).toContain("#6cc98a");
-    expect(cardTs).toContain("#b48be8");
-    expect(cardTs).toContain("#f5cb5c");
+    expect(cardIconSource).not.toContain("<text");
+    expect(cardIconSource).toContain("#ef7e9d");
+    expect(cardIconSource).toContain("#6cc98a");
+    expect(cardIconSource).toContain("#b48be8");
+    expect(cardIconSource).toContain("#f5cb5c");
 
     expect(battleIconSource).not.toContain("<text");
     expect(battleTs).toContain("battleLassoIcon()");

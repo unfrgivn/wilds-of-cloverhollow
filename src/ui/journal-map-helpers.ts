@@ -6,6 +6,7 @@ import {
 import type {
   AtlasFilter, AtlasPinSummary, BusRoute, LandProgress, StorySoFar,
 } from "../core/journal";
+import type { MapLandmark } from "../core/map-landmarks";
 import type { TreasuresSummary } from "../core/treasures";
 
 export {
@@ -26,6 +27,7 @@ export type JournalMapView = {
   storySoFar?: StorySoFar;
   storyObjective?: MapStoryObjective | null;
   atlasPins?: readonly AtlasPinSummary[];
+  landmarks?: readonly MapLandmark[];
   stickersOwned: number;
   stickersTotal: number;
   prizesOwned: number;

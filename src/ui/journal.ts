@@ -9,6 +9,7 @@ import {
 } from "./journal-camp";
 import { createJournalFieldOverlays, type JournalFieldNoteFish } from "./journal-field-note";
 import { createJournalMapPage, type JournalMapView } from "./journal-map";
+import { createFullscreenMapOverlay } from "./map-fullscreen";
 import { createJournalNavController, cycleIndex, type JournalNavDirection } from "./journal-nav";
 import {
   activateOverlayButton, scrollOverlayContainer, stepOverlayFocus,
@@ -178,16 +179,17 @@ export function createJournal(root: HTMLElement): JournalControl {
     onMirrorAudioLevel: (next) => syncSlider(volume.button, volume.value, next),
   });
   const bestiary = createJournalBestiary({
-    onBeforeOpen: () => fieldOverlays.closeAll(),
-    onVisibilityChange: (open) => onOverlayChange(open || fieldOverlays.hasOpen()),
+    onBeforeOpen: () => { fieldOverlays.closeAll(); fullscreenMap.close(); },
+    onVisibilityChange: (open) =>
+      onOverlayChange(open || fieldOverlays.hasOpen() || fullscreenMap.isOpen()),
     onStep: () => onOverlayStep(),
     onFilterChange: () => onOverlayStep(),
   });
   const fieldOverlays = createJournalFieldOverlays({
     focusRoot: book,
     onVisibilityChange: (open) => {
-      if (open) bestiary.clear();
-      onOverlayChange(open || bestiary.isOpen());
+      if (open) { bestiary.clear(); fullscreenMap.close(); }
+      onOverlayChange(open || bestiary.isOpen() || fullscreenMap.isOpen());
     },
     onStep: () => onOverlayStep(),
     onWeatherSelect: (mode) => onWeatherSelect(mode),
@@ -197,6 +199,18 @@ export function createJournal(root: HTMLElement): JournalControl {
     onToggleBadge: (id) => onToggleBadge(id),
     onBuyBadge: (id) => onBuyBadge(id),
   });
+  const fullscreenMap = createFullscreenMapOverlay({
+    onVisibilityChange: (open) =>
+      onOverlayChange(open || bestiary.isOpen() || fieldOverlays.hasOpen()),
+    onSelectLand: (landId) => onMapSelect(landId !== null),
+    onFilterChange: (filter) => onMapFilter(filter),
+  });
+  const openFullscreenMap = (trigger?: HTMLElement | null): boolean => {
+    if (latestView === null) return false;
+    bestiary.clear(); fieldOverlays.closeAll();
+    fullscreenMap.open(latestView, trigger);
+    return true;
+  };
   const inspectField = (kind: "sticker" | "fish" | "keepsake", id: string): void => {
     bestiary.clear();
     fieldOverlays.inspect({ kind, id }, latestView);
@@ -213,11 +227,11 @@ export function createJournal(root: HTMLElement): JournalControl {
     onInspectKeepsake: (id) => inspectField("keepsake", id),
   });
   const mapPage = createJournalMapPage(() => {
-    bestiary.clear();
-    fieldOverlays.openTreasures(latestView);
+    bestiary.clear(); fieldOverlays.openTreasures(latestView);
   }, {
     onSelectLand: (landId) => onMapSelect(landId !== null),
     onFilterChange: (filter) => onMapFilter(filter),
+    onOpenFullscreen: (trigger) => { openFullscreenMap(trigger); },
   });
 
   const tabs = element("div", "journal-tabs");
@@ -234,14 +248,13 @@ export function createJournal(root: HTMLElement): JournalControl {
     fieldOverlays.gemsOverlay, fieldOverlays.ribbonsOverlay, fieldOverlays.pinsOverlay,
     bestiary.overlay,
   );
-  root.append(book);
+  root.append(book, fullscreenMap.root);
 
   let page: JournalPage = "notes";
   let wasVisible = false;
 
   const applyPage = (next: JournalPage, notify: boolean): void => {
-    bestiary.clear();
-    fieldOverlays.closeAll();
+    bestiary.clear(); fieldOverlays.closeAll(); fullscreenMap.close();
     const changed = page !== next;
     if (!changed && book.getAttribute("data-journal-page") === next) return;
     page = next;
@@ -249,10 +262,8 @@ export function createJournal(root: HTMLElement): JournalControl {
     setAttribute(notesTab, "aria-selected", String(page === "notes"));
     setAttribute(mapTab, "aria-selected", String(page === "map"));
     setAttribute(optionsTab, "aria-selected", String(page === "options"));
-    notesPage.hidden = page !== "notes";
-    shelves.root.hidden = page !== "notes";
-    mapPage.root.hidden = page !== "map";
-    optionsPage.root.hidden = page !== "options";
+    notesPage.hidden = page !== "notes"; shelves.root.hidden = page !== "notes";
+    mapPage.root.hidden = page !== "map"; optionsPage.root.hidden = page !== "options";
     if (notify && changed) onPageChange(page);
   };
 
@@ -263,19 +274,19 @@ export function createJournal(root: HTMLElement): JournalControl {
   mapTab.addEventListener("click", () => setPage("map"));
   optionsTab.addEventListener("click", () => setPage("options"));
 
-  const hasOpenOverlay = (): boolean => bestiary.isOpen() || fieldOverlays.hasOpen();
+  const hasOpenOverlay = (): boolean =>
+    fullscreenMap.isOpen() || bestiary.isOpen() || fieldOverlays.hasOpen();
   const nav = createJournalNavController({
-    book, notesPage, stickersPage: shelves.root,
-    optionsPage: optionsPage.root,
-    soundPage: optionsPage.soundPage,
-    playPage: optionsPage.playPage,
-    jukebox: optionsPage.jukebox,
-    mapRoot: mapPage.root, sliderSteppers, getPage: () => page, setPage,
-    hasOpenOverlay,
+    book, notesPage, stickersPage: shelves.root, optionsPage: optionsPage.root,
+    soundPage: optionsPage.soundPage, playPage: optionsPage.playPage,
+    jukebox: optionsPage.jukebox, mapRoot: mapPage.root, sliderSteppers,
+    getPage: () => page, setPage, hasOpenOverlay,
     handleOverlayKeydown: (event) =>
-      bestiary.handleKeydown(event) || fieldOverlays.handleKeydown(event),
+      fullscreenMap.handleKeydown(event) || bestiary.handleKeydown(event) ||
+      fieldOverlays.handleKeydown(event),
     stepMapLandFocus: (delta) => mapPage.stepLandFocus(delta),
     focusStoryObjectiveLand: mapPage.focusStoryObjectiveLand,
+    openFullscreenMap,
     selectMapFilterByIndex: mapPage.selectAtlasFilterByIndex,
     stepTrack: (delta) => optionsPage.stepTrack(delta),
     togglePins: () => {
@@ -306,6 +317,7 @@ export function createJournal(root: HTMLElement): JournalControl {
       page === "map" && !hasOpenOverlay() && mapPage.focusStoryObjectiveLand(),
     hasOpenOverlay,
     dismissOverlay: () => {
+      if (fullscreenMap.isOpen()) { fullscreenMap.close(); return true; }
       if (bestiary.isOpen()) { bestiary.close(); return true; }
       return fieldOverlays.dismiss();
     },
@@ -340,11 +352,8 @@ export function createJournal(root: HTMLElement): JournalControl {
       latestView = view;
       book.hidden = !view.visible;
       if (!view.visible && wasVisible) {
-        bestiary.clear();
-        fieldOverlays.closeAll();
-        applyPage("notes", false);
-        mapPage.resetSelection();
-        camp.clearStatus();
+        bestiary.clear(); fieldOverlays.closeAll(); fullscreenMap.close();
+        applyPage("notes", false); mapPage.resetSelection(); camp.clearStatus();
       }
       wasVisible = view.visible;
       if (!view.visible) return;
@@ -425,11 +434,10 @@ export function createJournal(root: HTMLElement): JournalControl {
         bestiary.banner.isConnected ? bestiary.banner : shelvesResult.lastAnchor,
       );
       mapPage.render(view, {
-        fishOwned: shelvesResult.fishOwned,
-        fishTotal: shelvesResult.fishTotal,
-        keepsakesOwned: shelvesResult.keepsakesOwned,
-        keepsakesTotal: shelvesResult.keepsakesTotal,
+        fishOwned: shelvesResult.fishOwned, fishTotal: shelvesResult.fishTotal,
+        keepsakesOwned: shelvesResult.keepsakesOwned, keepsakesTotal: shelvesResult.keepsakesTotal,
       });
+      fullscreenMap.sync(view);
     },
   };
 }

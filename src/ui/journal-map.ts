@@ -30,6 +30,7 @@ export type JournalMapPage = {
 export type JournalMapOptions = {
   onSelectLand?: (landId: string | null) => void;
   onFilterChange?: (filter: AtlasFilter) => void;
+  onOpenFullscreen?: (trigger?: HTMLElement | null) => void;
 };
 
 export function createJournalMapPage(
@@ -72,7 +73,16 @@ export function createJournalMapPage(
   star.textContent = "★"; star.setAttribute("role", "img");
   star.setAttribute("aria-label", "You are here");
   const storyBeacon = createMapStoryBeacon();
-  map.append(mapRoutes, mapLabels, mapBadges, star, storyBeacon.root);
+  const expandBtn = element("button", "journal-map-expand-btn");
+  expandBtn.type = "button";
+  expandBtn.textContent = "⤢ Full Map";
+  expandBtn.setAttribute("aria-label", "Open fullscreen valley map");
+  expandBtn.addEventListener("click", () => options?.onOpenFullscreen?.(expandBtn));
+  map.addEventListener("dblclick", (event) => {
+    if (event.target instanceof HTMLElement && event.target.closest("button") !== null) return;
+    options?.onOpenFullscreen?.(expandBtn);
+  });
+  map.append(mapRoutes, mapLabels, mapBadges, star, storyBeacon.root, expandBtn);
   mapCanvasWrap.append(map);
   mapStage.append(atlasRail, mapCanvasWrap);
 
@@ -200,6 +210,7 @@ export function createJournalMapPage(
 
   const stepLandFocus = (delta: -1 | 1): boolean => {
     const items = visibleLandPins();
+    if (isElementVisible(expandBtn)) items.push(expandBtn);
     if (isElementVisible(mapTreasuresBtn)) items.push(mapTreasuresBtn);
     for (const entry of filterBar.buttons.values()) {
       if (isElementVisible(entry.button)) items.push(entry.button);

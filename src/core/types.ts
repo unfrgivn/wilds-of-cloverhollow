@@ -653,6 +653,7 @@ export type CounterContent = { prizes: { prize: string; price: number }[] };
 // The claw machine (spec 8.2), in floor units: x runs left to right across the
 // box, z from the front glass to the back wall.
 export type ClawContent = {
+  tries: number;
   box: { width: number; depth: number };
   railLeft: number;
   railRight: number;

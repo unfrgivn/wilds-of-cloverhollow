@@ -1,12 +1,13 @@
 {
   "claw": {
+    "tries": 3,
     "box": {
       "width": 1000,
       "depth": 460
     },
     "railLeft": 185,
     "railRight": 940,
-    "depthFront": 140,
+    "depthFront": 72,
     "depthBack": 420,
     "speed": 4,
     "reach": 48,

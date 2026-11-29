@@ -14574,5 +14574,15 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Workbench e2e, and 100/100 Chromium `e8-garden-workbench` +
   `ui-gallery` tests.
 
+## Milestone 396: World Explorer Atlas `KeyH` Jump-to-Current-Land & OS-Modifier Scroll Safety (`journal-world-atlas.ts`) + Zero-Cycle `taco-stage.ts`, `ground-reactivity-pools.ts` & `battle-popups.ts` Headroom Splits Enforcing Permanent `<= 465`-Line `src/ui/` & `src/render/` Gates (Track E19DE) **Status:** ✅ Completed (2026-11-29)
+- **World Explorer Atlas `KeyH` Jump-to-Current-Land & OS-Modifier Scroll Safety (`src/ui/journal-world-atlas.ts` `< 320` lines):**
+  - Guards `handleKeydown` with `const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;` so unmodified `KeyH` snaps directly to Fae's current Land filter and scrolls `.journal-world-atlas-item.is-current` (`★ Here`) into view, while `Ctrl`/`Meta`/`Alt` chords never hijack `KeyH` or scroll keys (`ArrowUp`/`ArrowDown`/`PageUp`/`PageDown`/`Home`/`End`).
+- **Three Zero-Cycle Headroom Splits Enforcing Permanent `<= 465`-Line `src/ui/` & `src/render/` Gates:**
+  - Extracts Chef Mateo's Taco Truck stage sub-renderers (`createTacoFrameCache`, `createTacoTicket`, `renderTacoTicket`, `createTacoHud`, `renderTacoHud`, `createTacoOrderBanner`, `renderTacoOrderBanner`, `renderTacoAssembly`) into zero-cycle `src/ui/taco-stage.ts` (`< 175` lines, automatically routed into `ui-minigames`), slimming `src/ui/taco.ts` from `470 -> 309 < 340` lines while keeping all WCAG 2.1.1 button listeners intact.
+  - Extracts procedural grass/flower/snow-crystal textures and sprite pool allocation (`getGroundTextures`, `createGrassTuftPool`, `createFootstepPool`) into zero-cycle `src/render/ground-reactivity-pools.ts` (`< 170` lines, routed into `render-engine`), slimming `src/render/ground-reactivity.ts` from `470 -> 330 < 340` lines.
+  - Extracts the floating Paper-Mario battle popups DOM controller (`createBattlePopupsLayer`) into zero-cycle `src/ui/battle-popups.ts` (routed into `ui-overlays`, zero imports from `./battle`), slimming `src/ui/battle.ts` from `469 -> 362 < 365` lines while preserving `.battle-calm` `role="button"` `Enter`/`Space` isolation.
+- Evidence: `tests/unit/milestone-396.test.ts` and `tests/e2e/milestone-396.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-396`, `395`, `394`, `393`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-minigames` `< 100 kB`, `ui-overlays` `< 300 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `68` CSS files guarded), and Chromium & WebKit e2e (`milestone-396`, `395`, `393`, `taco`, `battle-scene`, `plaza`, `0` snapshot diffs).
+
 
 

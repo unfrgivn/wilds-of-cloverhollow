@@ -15,8 +15,8 @@ import {
 } from "./battle-meters";
 import type { BattlePortraitItem } from "./battle-portraits";
 import {
-  classifyBattlePopup, type BattlePopupKind, type BattlePopupSide, type BattlePopupSnapshot,
-  type BattlePopupSpec,
+  classifyBattlePopup, createBattlePopupsLayer, type BattlePopupKind, type BattlePopupSide,
+  type BattlePopupSnapshot, type BattlePopupSpec,
 } from "./battle-popups";
 import {
   battlePeekData, checkMechanicLabel, formatPeekOddsNote, formatPeekStatusNote,
@@ -116,18 +116,39 @@ export function battleMeterRemaining(calm: number): number {
   return 1 - clamp01(calm);
 }
 
-function sparkleStarIcon(filled = false): SVGSVGElement {
-  const svg = svgElement("svg", filled ? "battle-sparkle-star is-full" : "battle-sparkle-star");
-  svg.setAttribute("viewBox", "0 0 24 24");
+function battlePathIcon(
+  svgClass: string, viewBox: string, pathClass: string, d: string,
+): SVGSVGElement {
+  const svg = svgElement("svg", svgClass);
+  svg.setAttribute("viewBox", viewBox);
   svg.setAttribute("aria-hidden", "true");
-  const path = svgElement("path", "battle-sparkle-star-path");
-  path.setAttribute(
-    "d",
-    "M12 2.2 L14.9 8.7 L22 9.4 L16.6 14 L18.3 21 L12 17.2 L5.7 21 L7.4 14 L2 9.4 L9.1 8.7 Z",
-  );
+  const path = svgElement("path", pathClass);
+  path.setAttribute("d", d);
   svg.append(path);
   return svg;
 }
+
+const SPARKLE_STAR_D =
+  "M12 2.2 L14.9 8.7 L22 9.4 L16.6 14 L18.3 21 L12 17.2 L5.7 21 L7.4 14 L2 9.4 L9.1 8.7 Z";
+const SOFTEN_SPARKLE_D =
+  "M12 2 L14.8 9.2 L22 12 L14.8 14.8 L12 22 L9.2 14.8 L2 12 L9.2 9.2 Z";
+const CALM_HEART_D =
+  "M10 17.2 C3.6 12.6 1.8 9.6 2.6 6.6 C3.6 3.4 7.6 2.8 10 6 " +
+  "C12.4 2.8 16.4 3.4 17.4 6.6 C18.2 9.6 16.4 12.6 10 17.2 Z";
+
+const sparkleStarIcon = (filled = false): SVGSVGElement =>
+  battlePathIcon(
+    filled ? "battle-sparkle-star is-full" : "battle-sparkle-star",
+    "0 0 24 24",
+    "battle-sparkle-star-path",
+    SPARKLE_STAR_D,
+  );
+
+const softenSparkleIcon = (): SVGSVGElement =>
+  battlePathIcon("battle-soften-icon", "0 0 24 24", "battle-soften-icon-path", SOFTEN_SPARKLE_D);
+
+const calmHeartIcon = (): SVGSVGElement =>
+  battlePathIcon("battle-calm-heart", "0 0 20 20", "battle-calm-heart-path", CALM_HEART_D);
 
 function fluteNoteIcon(): SVGSVGElement {
   const svg = svgElement("svg", "battle-flute-icon");
@@ -136,40 +157,12 @@ function fluteNoteIcon(): SVGSVGElement {
   const path = svgElement("path", "battle-flute-icon-path");
   path.setAttribute("d", "M9 18 V6 L19 4 V16");
   const headA = svgElement("ellipse", "battle-flute-icon-head");
-  headA.setAttribute("cx", "6.5");
-  headA.setAttribute("cy", "18");
-  headA.setAttribute("rx", "3");
-  headA.setAttribute("ry", "2.2");
   const headB = svgElement("ellipse", "battle-flute-icon-head");
-  headB.setAttribute("cx", "16.5");
-  headB.setAttribute("cy", "16");
-  headB.setAttribute("rx", "3");
-  headB.setAttribute("ry", "2.2");
+  for (const [node, cx, cy] of [[headA, "6.5", "18"], [headB, "16.5", "16"]] as const) {
+    node.setAttribute("cx", cx); node.setAttribute("cy", cy);
+    node.setAttribute("rx", "3"); node.setAttribute("ry", "2.2");
+  }
   svg.append(path, headA, headB);
-  return svg;
-}
-
-function softenSparkleIcon(): SVGSVGElement {
-  const svg = svgElement("svg", "battle-soften-icon");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = svgElement("path", "battle-soften-icon-path");
-  path.setAttribute("d", "M12 2 L14.8 9.2 L22 12 L14.8 14.8 L12 22 L9.2 14.8 L2 12 L9.2 9.2 Z");
-  svg.append(path);
-  return svg;
-}
-
-function calmHeartIcon(): SVGSVGElement {
-  const svg = svgElement("svg", "battle-calm-heart");
-  svg.setAttribute("viewBox", "0 0 20 20");
-  svg.setAttribute("aria-hidden", "true");
-  const path = svgElement("path", "battle-calm-heart-path");
-  path.setAttribute(
-    "d",
-    "M10 17.2 C3.6 12.6 1.8 9.6 2.6 6.6 C3.6 3.4 7.6 2.8 10 6 " +
-      "C12.4 2.8 16.4 3.4 17.4 6.6 C18.2 9.6 16.4 12.6 10 17.2 Z",
-  );
-  svg.append(path);
   return svg;
 }
 
@@ -198,39 +191,36 @@ export function createBattleHud(root: HTMLElement): {
   const sparklePill = element("div", "battle-sparkle-pill");
   sparklePill.setAttribute("role", "status");
   sparklePill.hidden = true;
-  const togetherBtn = element("button", "battle-together-btn");
-  togetherBtn.type = "button";
-  togetherBtn.hidden = true;
-  const togetherLabel = element("span", "battle-action-label");
-  togetherLabel.textContent = "Together!";
-  const togetherKey = element("span", "battle-action-key");
-  togetherKey.setAttribute("aria-hidden", "true");
-  togetherKey.textContent = "X";
-  togetherBtn.append(sparkleStarIcon(true), togetherLabel, togetherKey);
-  togetherBtn.addEventListener("click", () => togetherHandler());
-  const fluteBtn = element("button", "battle-flute-btn");
-  fluteBtn.type = "button";
-  fluteBtn.hidden = true;
-  const fluteLabel = element("span", "battle-action-label");
-  const fluteKey = element("span", "battle-action-key");
-  fluteKey.setAttribute("aria-hidden", "true");
-  fluteKey.textContent = "F";
-  fluteBtn.append(fluteNoteIcon(), fluteLabel, fluteKey);
-  fluteBtn.addEventListener("click", () => fluteHandler());
+  const makeActionBtn = (
+    className: string, icon: SVGSVGElement, keyText: string,
+    onClick: () => void, labelText?: string,
+  ): { btn: HTMLButtonElement; label: HTMLSpanElement; key: HTMLSpanElement } => {
+    const btn = element("button", className);
+    btn.type = "button";
+    btn.hidden = true;
+    const label = element("span", "battle-action-label");
+    if (labelText !== undefined) label.textContent = labelText;
+    const key = element("span", "battle-action-key");
+    key.setAttribute("aria-hidden", "true");
+    key.textContent = keyText;
+    btn.append(icon, label, key);
+    btn.addEventListener("click", onClick);
+    return { btn, label, key };
+  };
+  const { btn: togetherBtn, key: togetherKey } = makeActionBtn(
+    "battle-together-btn", sparkleStarIcon(true), "X", () => togetherHandler(), "Together!",
+  );
+  const { btn: fluteBtn, label: fluteLabel, key: fluteKey } = makeActionBtn(
+    "battle-flute-btn", fluteNoteIcon(), "F", () => fluteHandler(),
+  );
   const softenPill = element("div", "battle-soften-pill");
   softenPill.hidden = true;
   const softenLabel = element("span", "battle-action-label");
   softenLabel.textContent = "Softened";
   softenPill.append(softenSparkleIcon(), softenLabel);
-  const lassoBtn = element("button", "battle-lasso-btn");
-  lassoBtn.type = "button";
-  lassoBtn.hidden = true;
-  const lassoLabel = element("span", "battle-action-label");
-  const lassoKey = element("span", "battle-action-key");
-  lassoKey.setAttribute("aria-hidden", "true");
-  lassoKey.textContent = "R";
-  lassoBtn.append(battleLassoIcon(), lassoLabel, lassoKey);
-  lassoBtn.addEventListener("click", () => lassoHandler());
+  const { btn: lassoBtn, label: lassoLabel, key: lassoKey } = makeActionBtn(
+    "battle-lasso-btn", battleLassoIcon(), "R", () => lassoHandler(),
+  );
   const steadyPill = element("div", "battle-steady-pill");
   steadyPill.setAttribute("role", "status");
   steadyPill.hidden = true;
@@ -268,80 +258,15 @@ export function createBattleHud(root: HTMLElement): {
   hud.hidden = true;
   root.append(hud);
   const peekCard = createBattlePeekCard(root);
-  const popupsLayer = element("div", "battle-popups");
-  popupsLayer.setAttribute("aria-live", "polite");
-  popupsLayer.setAttribute("aria-atomic", "false");
-  root.append(popupsLayer);
-  type ActivePopup = {
-    node: HTMLElement;
-    spawnedAtTick: number | null;
-    timer: number;
-  };
-  const activePopups = new Set<ActivePopup>();
-  let prevPopupSnapshot: BattlePopupSnapshot | null = null;
-  let popupSequence = 0;
-  const popupMaxPausedTicks = 36;
-  const clearPopups = (): void => {
-    for (const entry of activePopups) {
-      window.clearTimeout(entry.timer);
-      entry.node.remove();
-    }
-    activePopups.clear();
-  };
-  const isReducedMotion = (): boolean =>
-    document.documentElement.dataset.reducedMotion === "on" ||
-    (typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const spawnPopup = (
-    spec: BattlePopupSpec,
-    indexInBurst: number,
-    spawnedAtTick: number | null,
-  ): void => {
-    const classes = ["battle-popup", `is-${spec.side}`];
-    if (spec.kind !== "normal") classes.push(`is-${spec.kind}`, `battle-popup-${spec.kind}`);
-    const node = element("div", classes.join(" "));
-    node.dataset.popupKind = spec.kind;
-    setText(node, spec.text);
-    const jitterSlot = (popupSequence + indexInBurst) % 3;
-    popupSequence += 1;
-    const dx = (jitterSlot - 1) * 18;
-    const dy = indexInBurst * -30 + (jitterSlot === 1 ? -6 : 0);
-    node.style.setProperty("--popup-dx", `${dx}px`);
-    node.style.setProperty("--popup-dy", `${dy}px`);
-    popupsLayer.append(node);
-    const entry: ActivePopup = { node, spawnedAtTick, timer: 0 };
-    const remove = (): void => {
-      if (!activePopups.has(entry)) return;
-      activePopups.delete(entry);
-      window.clearTimeout(entry.timer);
-      node.remove();
-    };
-    node.addEventListener("animationend", remove, { once: true });
-    entry.timer = window.setTimeout(remove, isReducedMotion() ? 520 : 920);
-    activePopups.add(entry);
-  };
+  const popups = createBattlePopupsLayer(root);
   return {
-    onTogether: (callback) => {
-      togetherHandler = callback;
-    },
-    onFlute: (callback) => {
-      fluteHandler = callback;
-    },
-    onLasso: (callback) => {
-      lassoHandler = callback;
-    },
-    onPeekToggle: (callback) => {
-      peekToggleHandler = callback;
-    },
-    onPeekClose: (callback) => {
-      peekCard.onClose(callback);
-    },
-    onPeekStepTarget: (callback) => {
-      peekCard.onStepTarget(callback);
-    },
-    onSelectTarget: (callback) => {
-      foeHud.onSelectTarget(callback);
-    },
+    onTogether: (callback) => { togetherHandler = callback; },
+    onFlute: (callback) => { fluteHandler = callback; },
+    onLasso: (callback) => { lassoHandler = callback; },
+    onPeekToggle: (callback) => { peekToggleHandler = callback; },
+    onPeekClose: (callback) => { peekCard.onClose(callback); },
+    onPeekStepTarget: (callback) => { peekCard.onStepTarget(callback); },
+    onSelectTarget: (callback) => { foeHud.onSelectTarget(callback); },
     render: (view) => {
       hud.hidden = !view.visible;
       const keys = battleActionKeys(view.inputMode ?? "keyboard");
@@ -360,8 +285,7 @@ export function createBattleHud(root: HTMLElement): {
         magic: activeVitals?.magic ?? view.magic,
         magicMax: activeVitals?.magicMax ?? view.magicMax,
       });
-      const portraitItems = view.visible ? (view.portraits ?? []) : [];
-      portraitStrip.render(portraitItems, view.partyVitals);
+      portraitStrip.render(view.visible ? (view.portraits ?? []) : [], view.partyVitals);
       const showSparkle = view.visible && view.sparkle !== null &&
         view.sparkle.count > 0 && !view.sparkle.ready;
       sparklePill.hidden = !showSparkle;
@@ -387,12 +311,9 @@ export function createBattleHud(root: HTMLElement): {
       const showLasso = view.visible && view.lassoAssist?.available === true;
       lassoBtn.hidden = !showLasso;
       if (view.lassoAssist !== null) {
-        const text = view.lassoAssist.windUp ? "Pop Bubble!" : "Lasso";
-        setText(lassoLabel, text);
+        setText(lassoLabel, view.lassoAssist.windUp ? "Pop Bubble!" : "Lasso");
         setAttribute(
-          lassoBtn,
-          "aria-label",
-          view.lassoAssist.windUp ? "Lasso: Pop Bubble!" : "Lasso",
+          lassoBtn, "aria-label", view.lassoAssist.windUp ? "Lasso: Pop Bubble!" : "Lasso",
         );
       }
       const showSteady = view.visible && view.lassoSteady;
@@ -435,35 +356,7 @@ export function createBattleHud(root: HTMLElement): {
       }
       const peek = view.visible && view.peekOpen === true ? (view.peek ?? null) : null;
       peekCard.render(peek, view.visible);
-      const rawPopup = view.popupSnapshot ?? null;
-      const nextPopup = rawPopup === null
-        ? null
-        : rawPopup.ambush !== undefined || view.ambush === undefined
-          ? rawPopup
-          : { ...rawPopup, ambush: view.ambush };
-      const battleReset =
-        nextPopup === null ||
-        (prevPopupSnapshot !== null && prevPopupSnapshot.battleKey !== nextPopup.battleKey) ||
-        (prevPopupSnapshot?.tick !== undefined &&
-          nextPopup.tick !== undefined &&
-          nextPopup.tick < prevPopupSnapshot.tick);
-      if (battleReset) {
-        clearPopups();
-      } else if (nextPopup.paused === true && nextPopup.tick !== undefined) {
-        for (const entry of activePopups) {
-          if (
-            entry.spawnedAtTick !== null &&
-            nextPopup.tick - entry.spawnedAtTick >= popupMaxPausedTicks
-          ) {
-            window.clearTimeout(entry.timer);
-            entry.node.remove();
-            activePopups.delete(entry);
-          }
-        }
-      }
-      const spawned = classifyBattlePopup(prevPopupSnapshot, nextPopup);
-      spawned.forEach((spec, index) => spawnPopup(spec, index, nextPopup?.tick ?? null));
-      prevPopupSnapshot = nextPopup;
+      popups.sync(view.popupSnapshot ?? null, view.ambush);
     },
   };
 }

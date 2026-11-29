@@ -13,6 +13,17 @@ import { createMinigameWeatherLayer } from "./minigame-weather";
 import { bindPointerHold } from "./pointer-hold";
 import { layoutTaco, type TacoLayout } from "./taco-layout";
 import {
+  createTacoFrameCache,
+  createTacoHud,
+  createTacoOrderBanner,
+  createTacoTicket,
+  renderTacoAssembly,
+  renderTacoHud,
+  renderTacoOrderBanner,
+  renderTacoTicket,
+  type TacoLayerNode,
+} from "./taco-stage";
+import {
   tacoToppings,
   type TacoCalibration,
   type TacoPhase,
@@ -76,35 +87,8 @@ export function createTaco(
     () => !overlay.hidden && (lastView?.phase === "ready" || lastView?.phase === "result"),
   );
 
-  // Hanging customer order ticket (top-left inside sunny serving window).
-  const ticket = element("div", "taco-ticket", stage);
-  const ticketHead = element("div", "taco-ticket-head", ticket);
-  const ticketOrder = element("span", "taco-ticket-order", ticketHead);
-  const ticketSteps = element("div", "taco-ticket-steps", ticket);
-  type StepNode = {
-    wrap: HTMLDivElement;
-    sprite: HTMLDivElement;
-    check: HTMLSpanElement;
-    frame: string;
-  };
-  const stepNodes: StepNode[] = [];
-
-  // Top-right shift timer & orders/score pill.
-  const hud = element("div", "taco-hud", stage);
-  const timerCell = element("div", "taco-hud-cell", hud);
-  const timerLabel = element("span", "taco-hud-label", timerCell);
-  setText(timerLabel, "TIME");
-  const timerValue = element("span", "taco-hud-value is-timer", timerCell);
-  element("div", "taco-hud-divider", hud);
-  const ordersCell = element("div", "taco-hud-cell", hud);
-  const ordersLabel = element("span", "taco-hud-label", ordersCell);
-  setText(ordersLabel, "ORDERS");
-  const ordersValue = element("span", "taco-hud-value", ordersCell);
-  element("div", "taco-hud-divider", hud);
-  const scoreCell = element("div", "taco-hud-cell", hud);
-  const scoreLabel = element("span", "taco-hud-label", scoreCell);
-  setText(scoreLabel, "SCORE");
-  const scoreValue = element("span", "taco-hud-value", scoreCell);
+  const ticket = createTacoTicket(stage);
+  const hud = createTacoHud(stage);
 
   // Touch-aware leave pill during ready.
   const escape = element("button", "taco-escape", stage);
@@ -126,27 +110,19 @@ export function createTaco(
     if (!event.repeat && lastView?.phase === "ready") onCancel();
   });
 
-  // Celebratory ORDER UP! ribbon.
-  const orderBanner = element("div", "taco-order-banner", stage);
-  const orderBannerText = element("span", "taco-order-banner-text", orderBanner);
-
-  // Personal Best result badge centered on the striped awning header.
+  const orderBanner = createTacoOrderBanner(stage);
   const bestBadge = element("div", "arcade-best-badge taco-best-badge", stage);
   bestBadge.hidden = true;
 
   // Center live taco shell + stacked topping layers on the woven placemat.
   const shell = element("div", "taco-shell", stage);
   let shellLoaded = false;
-  const layerNodes: { node: HTMLDivElement; frame: string }[] = [];
+  const layerNodes: TacoLayerNode[] = [];
 
   // Four direct-click / direct-tap painted topping bowls.
   type BowlNodes = {
-    topping: TacoTopping;
-    button: HTMLButtonElement;
-    key: HTMLSpanElement;
-    sprite: HTMLDivElement;
-    label: HTMLSpanElement;
-    loaded: boolean;
+    topping: TacoTopping; button: HTMLButtonElement; key: HTMLSpanElement;
+    sprite: HTMLDivElement; label: HTMLSpanElement; loaded: boolean;
   };
   const bowlNodes: BowlNodes[] = tacoToppings.map((topping) => {
     const button = element("button", "taco-bowl", stage);
@@ -182,14 +158,7 @@ export function createTaco(
   frontText.setAttribute("aria-live", "polite");
   frontText.setAttribute("aria-atomic", "true");
 
-  const frames = new Map<string, AtlasImage | null>();
-  const frameArt = (name: string): AtlasImage | null => {
-    const cached = frames.get(name);
-    if (cached !== undefined && cached !== null) return cached;
-    const loaded = art(name);
-    if (loaded !== null) frames.set(name, loaded);
-    return loaded;
-  };
+  const frameArt = createTacoFrameCache(art);
 
   let lastKey = "";
   let lastFrontKey = "";
@@ -210,80 +179,8 @@ export function createTaco(
     stage.dataset.scale = String(layout.scale);
     stage.dataset.phase = view.phase;
 
-    // Hanging customer order ticket.
-    place(ticket, layout.ticket);
-    const tPadX = Math.max(8, Math.round(layout.scale * 24));
-    const tPadY = Math.max(5, Math.round(layout.scale * 16));
-    setStyle(ticket, "padding", `${tPadY}px ${tPadX}px`);
-    setStyle(ticket, "gap", `${Math.max(4, Math.round(layout.scale * 12))}px`);
-    setStyle(ticket, "border-radius", `${Math.max(10, Math.round(layout.scale * 20))}px`);
-    ticket.classList.toggle("is-oops", view.oopsTicks > 0);
-    const orderNum = Math.min(view.orderIndex + 1, view.totalOrders);
-    const customer = view.currentOrder?.customer ?? "Cloverhollow";
-    setText(ticketOrder, `ORDER ${orderNum}/${view.totalOrders} · ${customer.toUpperCase()}`);
-    const headFont = Math.max(9, Math.round(layout.ticket.height * 0.165));
-    setStyle(ticketOrder, "font-size", `${headFont}px`);
-
-    const recipe = view.currentOrder?.recipe ?? [];
-    const stepGap = Math.max(4, Math.round(layout.scale * 16));
-    setStyle(ticketSteps, "gap", `${stepGap}px`);
-    const maxSlot = Math.floor(
-      (layout.ticket.width - 2 * tPadX - Math.max(0, recipe.length - 1) * stepGap) /
-        Math.max(1, recipe.length),
-    );
-    const stepSize = Math.max(22, Math.min(maxSlot, Math.round(layout.ticket.height * 0.56)));
-    while (stepNodes.length < recipe.length) {
-      const wrap = element("div", "taco-step", ticketSteps);
-      const sprite = element("div", "taco-step-sprite", wrap);
-      const check = element("span", "taco-step-check", wrap);
-      setText(check, "✓");
-      stepNodes.push({ wrap, sprite, check, frame: "" });
-    }
-    stepNodes.forEach((slot, index) => {
-      const topping = recipe[index];
-      if (topping === undefined) {
-        slot.wrap.hidden = true;
-        return;
-      }
-      slot.wrap.hidden = false;
-      setStyle(slot.wrap, "width", `${stepSize}px`);
-      setStyle(slot.wrap, "height", `${stepSize}px`);
-      const done = view.phase === "order-clear" ||
-        (view.phase === "result" && view.served > 0) ||
-        index < view.stepIndex;
-      const active = view.phase === "serving" && index === view.stepIndex;
-      slot.wrap.classList.toggle("is-done", done);
-      slot.wrap.classList.toggle("is-active", active);
-      slot.wrap.classList.toggle("is-oops", active && view.oopsTicks > 0);
-      slot.wrap.dataset.topping = topping;
-      slot.check.hidden = !done;
-      setStyle(slot.check, "font-size", `${Math.max(8, Math.round(stepSize * 0.3))}px`);
-      if (slot.frame !== topping) {
-        const crop = frameArt(topping);
-        if (crop !== null) {
-          applyAtlasCrop(slot.sprite, crop);
-          slot.frame = topping;
-        }
-      }
-    });
-
-    // Top-right shift timer & score pill.
-    place(hud, layout.hud);
-    const hudPadX = Math.max(10, Math.round(layout.scale * 30));
-    setStyle(hud, "padding", `2px ${hudPadX}px`);
-    const labelFont = Math.max(8, Math.round(layout.hud.height * 0.21));
-    const valueFont = Math.max(11, Math.round(layout.hud.height * 0.36));
-    for (const node of [timerLabel, ordersLabel, scoreLabel]) {
-      setStyle(node, "font-size", `${labelFont}px`);
-    }
-    for (const node of [timerValue, ordersValue, scoreValue]) {
-      setStyle(node, "font-size", `${valueFont}px`);
-    }
-    const seconds = Math.ceil(view.timeLeft / 60);
-    setText(timerValue, `${seconds}s`);
-    timerValue.classList.toggle("is-low", view.phase === "serving" && seconds <= 5);
-    setText(ordersValue, `${view.served}/${view.totalOrders}`);
-    setText(scoreValue, `★ ${view.score}`);
+    renderTacoTicket(ticket, view, layout, frameArt);
+    renderTacoHud(hud, view, layout);
 
     // Touch- and gamepad-aware leave pill during ready.
     escape.hidden = !view.canCancel;
@@ -295,68 +192,13 @@ export function createTaco(
     );
     setStyle(escapeText, "font-size", `${Math.max(9, Math.round(layout.escape.height * 0.42))}px`);
 
-    // Celebratory ORDER UP! / shift summary ribbon.
-    const showBanner = view.phase === "order-clear" || view.phase === "result";
-    orderBanner.hidden = !showBanner;
-    if (showBanner) {
-      place(orderBanner, layout.orderBanner);
-      const spotless = view.served >= view.totalOrders && view.mistakes === 0;
-      const bannerLabel = view.phase === "order-clear"
-        ? "ORDER UP! ★"
-        : spotless
-          ? "SPOTLESS SHIFT! ★"
-          : view.served > 0
-            ? `${view.served}/${view.totalOrders} SERVED! ★`
-            : "LUNCH BELL!";
-      setText(orderBannerText, bannerLabel);
-      setStyle(
-        orderBannerText,
-        "font-size",
-        `${Math.max(12, Math.round(layout.orderBanner.height * 0.48))}px`,
-      );
-    }
+    renderTacoOrderBanner(orderBanner, view, layout);
+    shellLoaded = renderTacoAssembly(stage, shell, shellLoaded, layerNodes, layout, frameArt);
 
-    // Center live taco shell + stacked toppings on woven placemat.
-    place(shell, layout.shell);
-    if (!shellLoaded) {
-      const crop = frameArt("shell");
-      if (crop !== null) {
-        applyAtlasCrop(shell, crop);
-        shellLoaded = true;
-      }
-    }
-    while (layerNodes.length < layout.layers.length) {
-      const node = element("div", "taco-layer", stage);
-      layerNodes.push({ node, frame: "" });
-    }
-    layerNodes.forEach((entry, index) => {
-      const spec = layout.layers[index];
-      if (spec === undefined) {
-        entry.node.hidden = true;
-        return;
-      }
-      entry.node.hidden = false;
-      place(entry.node, spec.box);
-      setStyle(entry.node, "z-index", String(spec.zIndex));
-      entry.node.dataset.frame = spec.frame;
-      if (entry.frame !== spec.frame) {
-        const crop = frameArt(spec.frame);
-        if (crop !== null) {
-          applyAtlasCrop(entry.node, crop);
-          entry.frame = spec.frame;
-        }
-      }
-    });
-
-    // Four painted topping bowls flanking the placemat (hidden during result so
-    // dialogue stays completely unobstructed).
     const hideBowls = view.phase === "result";
     bowlNodes.forEach((nodes) => {
       const spec = layout.bowls.find((item) => item.topping === nodes.topping);
-      if (spec === undefined || hideBowls) {
-        nodes.button.hidden = true;
-        return;
-      }
+      if (spec === undefined || hideBowls) { nodes.button.hidden = true; return; }
       nodes.button.hidden = false;
       nodes.button.disabled = view.phase !== "serving";
       place(nodes.button, spec.box);
@@ -370,10 +212,7 @@ export function createTaco(
       setStyle(nodes.label, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.185))}px`);
       if (!nodes.loaded) {
         const crop = frameArt(nodes.topping);
-        if (crop !== null) {
-          applyAtlasCrop(nodes.sprite, crop);
-          nodes.loaded = true;
-        }
+        if (crop !== null) { applyAtlasCrop(nodes.sprite, crop); nodes.loaded = true; }
       }
     });
 
@@ -450,13 +289,13 @@ export function createTaco(
         game: "taco",
         phase: lastView.phase,
         stage: measure(stage),
-        ticket: measure(ticket),
-        hud: measure(hud),
+        ticket: measure(ticket.root),
+        hud: measure(hud.root),
         shell: measure(shell),
         bowls: bowlNodes
           .filter((item) => !item.button.hidden)
           .map((item) => ({ topping: item.topping, box: measure(item.button) })),
-        orderBanner: orderBanner.hidden ? null : measure(orderBanner),
+        orderBanner: orderBanner.root.hidden ? null : measure(orderBanner.root),
         served: lastView.served,
         totalOrders: lastView.totalOrders,
         orderIndex: lastView.orderIndex,

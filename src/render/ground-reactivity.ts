@@ -1,4 +1,4 @@
-import { CanvasSource, Container, Sprite, Texture } from "pixi.js";
+import { Container, type Sprite } from "pixi.js";
 import {
   npcLivePoint,
   npcVisible,
@@ -12,12 +12,10 @@ import {
   classifyFootstepEffect,
   collectGrassMovers,
   computeGrassTuftSway,
-  createEmptyFootstepSlot,
   emitFootstepParticles,
   FOOTSTEP_POOL_SIZE,
   FOOTSTEP_VFX_STYLES,
   forEachNearbyGrassCell,
-  GRASS_MOVER_SLOTS,
   GRASS_RADIUS_DEFAULT,
   GRASS_TUFT_POOL_SIZE,
   isNearWaterShore,
@@ -31,6 +29,12 @@ import {
   type GrassSwayResult,
   type GrassTuftPlacement,
 } from "./ground-reactivity-math";
+import {
+  createFootstepPool,
+  createGrassTuftPool,
+  getGroundTextures,
+  type GroundTextureSet,
+} from "./ground-reactivity-pools";
 import type { VfxTextures } from "./vfx-textures";
 
 export {
@@ -48,132 +52,6 @@ export {
   type GrassTuftPlacement,
 };
 
-type GroundTextureSet = { tuft: Texture; flower: Texture; snowCrystal: Texture };
-let cachedGroundTextures: GroundTextureSet | null = null;
-
-function drawGrassBlades(ctx: CanvasRenderingContext2D, baseY: number): void {
-  const cx = 24;
-  const blades: readonly [number, number, number, number, string][] = [
-    [-12, -16, -5.5, -8, "#477d3b"],
-    [-4.5, -24, -1.5, -12, "#5c9949"],
-    [4.5, -22, 2.0, -11, "#79b85c"],
-    [12.5, -15, 6.2, -7.5, "#4e8740"],
-  ];
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.fillStyle = "rgba(63, 94, 52, 0.36)";
-  ctx.beginPath();
-  ctx.ellipse(cx, baseY, 11, 3.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(71, 50, 31, 0.68)";
-  ctx.lineWidth = 1.3;
-  for (const [tipX, tipY, ctrlX, ctrlY, fill] of blades) {
-    ctx.beginPath();
-    ctx.moveTo(cx + ctrlX * 0.4 - 2.4, baseY);
-    ctx.quadraticCurveTo(cx + ctrlX - 0.8, baseY + ctrlY, cx + tipX, baseY + tipY);
-    ctx.quadraticCurveTo(cx + ctrlX + 2.4, baseY + ctrlY + 1.5, cx + ctrlX * 0.4 + 2.4, baseY);
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function canvasTexture(canvas: HTMLCanvasElement): Texture {
-  return new Texture({
-    source: new CanvasSource({
-      resource: canvas,
-      addressMode: "clamp-to-edge",
-      scaleMode: "linear",
-    }),
-  });
-}
-
-function buildGrassTuftTexture(): Texture {
-  if (typeof document === "undefined") return Texture.EMPTY;
-  const canvas = document.createElement("canvas");
-  canvas.width = 48;
-  canvas.height = 36;
-  const ctx = canvas.getContext("2d");
-  if (ctx === null) return Texture.EMPTY;
-  drawGrassBlades(ctx, 32);
-  return canvasTexture(canvas);
-}
-
-function buildMeadowFlowerTexture(): Texture {
-  if (typeof document === "undefined") return Texture.EMPTY;
-  const canvas = document.createElement("canvas");
-  canvas.width = 48;
-  canvas.height = 40;
-  const ctx = canvas.getContext("2d");
-  if (ctx === null) return Texture.EMPTY;
-  drawGrassBlades(ctx, 36);
-  ctx.save();
-  ctx.translate(24.5, 13.5);
-  ctx.fillStyle = "#fffdf4";
-  ctx.strokeStyle = "rgba(71, 50, 31, 0.72)";
-  ctx.lineWidth = 1.2;
-  for (let i = 0; i < 5; i += 1) {
-    const angle = (i * Math.PI * 2) / 5 - Math.PI / 2;
-    ctx.beginPath();
-    ctx.arc(Math.cos(angle) * 4.8, Math.sin(angle) * 4.4, 3.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.fillStyle = "#f4be3a";
-  ctx.beginPath();
-  ctx.arc(0, 0, 2.9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-  return canvasTexture(canvas);
-}
-
-function buildSnowCrystalTexture(): Texture {
-  if (typeof document === "undefined") return Texture.EMPTY;
-  const canvas = document.createElement("canvas");
-  canvas.width = 32;
-  canvas.height = 32;
-  const ctx = canvas.getContext("2d");
-  if (ctx === null) return Texture.EMPTY;
-  ctx.save();
-  ctx.translate(16, 16);
-  ctx.beginPath();
-  for (let i = 0; i < 8; i += 1) {
-    const angle = (i * Math.PI) / 4 - Math.PI / 2;
-    const r = i % 2 === 0 ? 11.5 : 3.4;
-    const px = Math.cos(angle) * r;
-    const py = Math.sin(angle) * r;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-  const fill = ctx.createRadialGradient(0, 0, 1, 0, 0, 11.5);
-  fill.addColorStop(0, "#ffffff");
-  fill.addColorStop(0.55, "#c6ecff");
-  fill.addColorStop(1, "#8cc8f5");
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.lineWidth = 1.4;
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = "rgba(74, 114, 164, 0.82)";
-  ctx.stroke();
-  ctx.restore();
-  return canvasTexture(canvas);
-}
-
-function getGroundTextures(): GroundTextureSet {
-  if (cachedGroundTextures !== null) return cachedGroundTextures;
-  cachedGroundTextures = {
-    tuft: buildGrassTuftTexture(),
-    flower: buildMeadowFlowerTexture(),
-    snowCrystal: buildSnowCrystalTexture(),
-  };
-  return cachedGroundTextures;
-}
-
 /**
  * Owns zero-allocation pooled living ground reactivity: surface- and shore-aware
  * footstep particles (32-slot circular pool) plus swaying grass tufts and meadow
@@ -184,8 +62,8 @@ export class GroundReactivityController {
   readonly footstepLayer = new Container();
 
   private readonly textures: GroundTextureSet;
-  private readonly grassTuftSprites: Sprite[] = [];
-  private readonly grassMovers: GrassMover[] = [];
+  private readonly grassTuftSprites: Sprite[];
+  private readonly grassMovers: GrassMover[];
   private readonly grassPointScratch: Point = { x: 0, y: 0 };
   private readonly grassSwayScratch: GrassSwayResult = {
     rotation: 0,
@@ -195,8 +73,8 @@ export class GroundReactivityController {
   };
   private activeGrassTufts = 0;
 
-  private readonly footstepSlots: FootstepSlot[] = [];
-  private readonly footstepSprites: Sprite[] = [];
+  private readonly footstepSlots: FootstepSlot[];
+  private readonly footstepSprites: Sprite[];
   private footstepCursor = 0;
   private activeFootstepCount = 0;
   private _lastFootstepKind: FootstepVfxKind | null = null;
@@ -211,30 +89,12 @@ export class GroundReactivityController {
     private readonly vfx: VfxTextures,
   ) {
     this.textures = getGroundTextures();
-    this.grassLayer.label = "grass-tufts";
-    this.grassLayer.visible = false;
-    for (let i = 0; i < GRASS_TUFT_POOL_SIZE; i += 1) {
-      const tuft = new Sprite(this.textures.tuft);
-      tuft.label = `grass:tuft:${i}`;
-      tuft.anchor.set(0.5, 0.92);
-      tuft.visible = false;
-      this.grassTuftSprites.push(tuft);
-      this.grassLayer.addChild(tuft);
-    }
-    for (let i = 0; i < GRASS_MOVER_SLOTS; i += 1) {
-      this.grassMovers.push({ x: 0, y: 0, moving: false });
-    }
-
-    this.footstepLayer.label = "footsteps";
-    for (let i = 0; i < FOOTSTEP_POOL_SIZE; i += 1) {
-      this.footstepSlots.push(createEmptyFootstepSlot());
-      const puff = new Sprite(this.vfx.puff);
-      puff.label = `footstep:${i}`;
-      puff.anchor.set(0.5);
-      puff.visible = false;
-      this.footstepSprites.push(puff);
-      this.footstepLayer.addChild(puff);
-    }
+    const grassPool = createGrassTuftPool(this.grassLayer, this.textures.tuft);
+    this.grassTuftSprites = grassPool.sprites;
+    this.grassMovers = grassPool.movers;
+    const footstepPool = createFootstepPool(this.footstepLayer, this.vfx.puff);
+    this.footstepSlots = footstepPool.slots;
+    this.footstepSprites = footstepPool.sprites;
   }
 
   get footstepPuffCount(): number {

@@ -15064,5 +15064,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Fullscreen Map e2e, and 101/101 Chromium `map` +
   `ui-gallery` tests.
 
+## Milestone 421: Room Decor Picker `Digit1`–`Digit5` Instant Section Jump & `PageUp`/`PageDown` Card Scrolling (`decor-picker.ts`) + Pure Zero-Cycle `src/core/garden-normalize.ts` & `src/render/battle-choreography-actors.ts` Headroom Splits (Track E19DU) **Status:** ✅ Completed (2026-11-29)
+- **Room Decor Picker `Digit1`–`Digit5` Section Jump & `PageUp`/`PageDown` Scrolling (`src/ui/decor-picker.ts`):**
+  - Imports `applyModalScrollKey` and `modalDigitIndex` from `./journal-nav`.
+  - Adds `focusSection(index: number): boolean` jumping directly to the first visible enabled `<button>` inside the `index`-th visible `.decor-section` (focusing with `{ preventScroll: true }` + `scrollIntoView({ block: "nearest" })`, or scrolling the section itself when buttonless).
+  - Wires `PageUp`/`PageDown` via `applyModalScrollKey([bodyEl, modal], ...)` and unmodified, non-repeating `Digit1`–`Digit5` via `modalDigitIndex(event, 5)` inside `handleKeydown` while keeping `src/ui/decor-picker.ts <= 378 < 380` lines.
+- **Pure Zero-Cycle `src/core/garden-normalize.ts` & `src/render/battle-choreography-actors.ts` Headroom Splits:**
+  - Extracts 100% pure garden save normalization & validation (`normalizeSeedPouch`, `withSeedPouch`, `normalizeGarden`, `withGarden`, `validSeedPouch`, `validGardenState`) into zero-cycle `src/core/garden-normalize.ts` (`< 235` lines, routed into `core-engine`, zero imports from `./garden`) and re-exports every function `===` from `src/core/garden.ts` (`442 -> < 225` lines).
+  - Extracts Pixi-free actor mood, command step-forward, Rainbow Lasso throw, critter burst lunge, and Fae burst reaction choreography (`puffLevel`, `battleStageMood`, `applyCommandStepForward`, `applyLassoThrowChoreography`, `applyCritterBurstLunge`, `applyFaeBurstReaction`) into zero-cycle `src/render/battle-choreography-actors.ts` (`< 165` lines, routed into `render-engine`, zero Pixi/DOM imports, zero imports from `./battle-choreography`) and re-exports every symbol `===` from `src/render/battle-choreography.ts` (`444 -> < 315` lines).
+- Evidence: `tests/unit/milestone-421.test.ts` and `tests/e2e/milestone-421.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-421`, `420`, `419`, `416`, `415`, `377`, `355`, `353`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `core-engine` `< 500 kB`, `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `75` CSS files guarded), and Chromium & WebKit e2e (`milestone-421`, `420`, `355`, `e9b-decor-economy`, `milestone-416`, `battle-scene`, `0` snapshot diffs).
+
 
 

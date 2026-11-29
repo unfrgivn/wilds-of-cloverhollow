@@ -1,21 +1,14 @@
 import "./decor-picker.css";
 import {
-  activeClubhouseVisitor,
-  eligibleClubhouseVisitors,
-  type State,
-  type World,
+  activeClubhouseVisitor, eligibleClubhouseVisitors, type State, type World,
 } from "../core";
 import type { CompanionAudioEffect } from "../platform/audio-effects";
 import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
+import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import {
-  buildDecorHeader,
-  buildPedestalsSection,
-  buildShelfSection,
-  buildSwatchesSection,
-  buildVisitorsSection,
-  el,
-  type DecorSectionContext,
+  buildDecorHeader, buildPedestalsSection, buildShelfSection, buildSwatchesSection,
+  buildVisitorsSection, el, type DecorSectionContext,
 } from "./decor-picker-sections";
 import { buildAmbianceSection, decorAmbianceSignature } from "./decor-picker-ambiance";
 
@@ -96,6 +89,7 @@ export function createDecorPicker(
   root.append(backdrop);
 
   let activeRoom: DecorPickerRoom | null = null;
+  let bodyEl: HTMLElement | null = null;
   let lastRenderedKey = "";
   let returnFocusEl: HTMLElement | null = null;
   let restoreButtonAfterRender = false;
@@ -163,6 +157,7 @@ export function createDecorPicker(
     const focusTarget = returnFocusEl;
     returnFocusEl = null;
     activeRoom = null;
+    bodyEl = null;
     lastRenderedKey = "";
     statusEl.textContent = "";
     backdrop.hidden = true;
@@ -225,13 +220,11 @@ export function createDecorPicker(
       render(true);
     });
     const visitors = buildVisitorsSection(sectionCtx, state, activeRoom);
-    if (activeRoom === "bedroom") {
-      body.append(shelf, pedestals, swatches, ambiance);
-    } else {
-      body.append(swatches, pedestals, shelf, ambiance);
-    }
+    if (activeRoom === "bedroom") body.append(shelf, pedestals, swatches, ambiance);
+    else body.append(swatches, pedestals, shelf, ambiance);
     if (visitors !== null) body.append(visitors);
 
+    bodyEl = body;
     modal.replaceChildren(header, body);
 
     if (restoreButtonAfterRender) {
@@ -300,6 +293,19 @@ export function createDecorPicker(
     if (target !== undefined) focusButton(target);
   };
 
+  const focusSection = (index: number): boolean => {
+    if (bodyEl === null) return false;
+    const sections = [...bodyEl.children].filter(
+      (child): child is HTMLElement => child instanceof HTMLElement && !child.hidden,
+    );
+    const sec = sections[index];
+    if (sec === undefined) return false;
+    const btn = sec.querySelector<HTMLButtonElement>("button:not([disabled]):not([hidden])");
+    if (btn !== null) focusButton(btn);
+    else if (typeof sec.scrollIntoView === "function") sec.scrollIntoView({ block: "nearest" });
+    return true;
+  };
+
   const clickFocusedButton = (button: HTMLButtonElement): void => {
     restoreButtonAfterRender = true;
     try {
@@ -351,6 +357,12 @@ export function createDecorPicker(
     }
     if (!event.repeat && code === "Home") { focusEdge("first"); return consume(); }
     if (!event.repeat && code === "End") { focusEdge("last"); return consume(); }
+    if (code === "PageUp" || code === "PageDown" || key === "PageUp" || key === "PageDown") {
+      applyModalScrollKey([bodyEl, modal], key === "PageUp" || key === "PageDown" ? key : code);
+      return consume();
+    }
+    const digitIdx = !event.repeat ? modalDigitIndex(event, 5) : -1;
+    if (digitIdx !== -1 && focusSection(digitIdx)) return consume();
     if (!event.repeat && (code === "Enter" || code === "Space" || code === "KeyZ")) {
       const activeButton = findFocusedButton();
       if (activeButton !== null) { clickFocusedButton(activeButton); return consume(); }
@@ -359,14 +371,7 @@ export function createDecorPicker(
   };
 
   return {
-    open,
-    openForArea,
-    close,
-    isOpen: () => activeRoom !== null,
-    render,
-    stepFocus,
-    stepRecord,
-    activateFocused,
-    handleKeydown,
+    open, openForArea, close, isOpen: () => activeRoom !== null,
+    render, stepFocus, stepRecord, activateFocused, handleKeydown,
   };
 }

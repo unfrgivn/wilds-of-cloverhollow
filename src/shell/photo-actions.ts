@@ -8,6 +8,7 @@ import {
   type CozyWeatherKind,
 } from "../core/weather";
 import type { AudioController } from "../platform/audio";
+import { stepPostcardStamp } from "../platform/postcard-stamps";
 import { getCozyWeatherMode, setCozyWeatherMode } from "../platform/weather-prefs";
 import { postcardToastMessage, type PostcardCapture } from "../ui/postcard";
 import { deliverAreaPostcard } from "./feedback";
@@ -35,6 +36,16 @@ export function createPhotoWeatherCycler(deps: {
     deps.sound.playEffect(next === "clear" ? "toggle-off" : "toggle-on");
     deps.lightHaptic();
     deps.photoToast.show(`Sky · ${weatherLabel(next)}`);
+    deps.invalidate();
+  };
+}
+
+/** Builds the Photo Mode corner stamp cycler callback (`T`/`Shift+T`, stationery pill, touch). */
+export function createPhotoStampCycler(deps: {
+  invalidate: () => void;
+}): (delta?: -1 | 1) => void {
+  return (delta: -1 | 1 = 1) => {
+    stepPostcardStamp(delta);
     deps.invalidate();
   };
 }

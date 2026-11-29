@@ -1,40 +1,36 @@
 import type { Application } from "pixi.js";
 import type { State, World } from "../core";
 import type { AudioController } from "../platform/audio";
-import { getPinnedPostcardId, subscribePostcardAlbum } from "../platform/postcard-album";
+import {
+  getPinnedPostcardId, setPostcardFrame, subscribePostcardAlbum,
+} from "../platform/postcard-album";
+import { subscribePostcardStamp } from "../platform/postcard-stamps";
 import { createPhotoGrid } from "../ui/photo-grid";
 import {
   createPhotoToast, createPhotoTouchBar, createShutterFlash, type PostcardCapture,
 } from "../ui/postcard";
+import { createPhotoStationeryBar } from "../ui/postcard-frame-bar";
 import { canPhotoFromJournal, canPhotoMode, type OverlayGateContext } from "./input-shortcuts";
 import {
-  canCyclePhotoWeather, createPhotoGridToggler, createPhotoWeatherCycler, createPostcardSnapper,
+  canCyclePhotoWeather, createPhotoGridToggler, createPhotoStampCycler,
+  createPhotoWeatherCycler, createPostcardSnapper,
 } from "./photo-actions";
 
 export type PhotoModeControllerDeps = {
-  app: Application;
-  world: World;
-  uiRoot: HTMLElement;
+  app: Application; world: World; uiRoot: HTMLElement;
   view: { setPhotoMode: (on: boolean) => void };
-  sound: AudioController;
-  saveToast: { hide: () => void };
-  getState: () => State;
-  applyState: (next: State) => void;
-  getOverlayContext: () => OverlayGateContext;
-  isTitleOpen: () => boolean;
-  releasePointer: () => void;
-  lightHaptic: () => void;
+  sound: AudioController; saveToast: { hide: () => void };
+  getState: () => State; applyState: (next: State) => void;
+  getOverlayContext: () => OverlayGateContext; isTitleOpen: () => boolean;
+  releasePointer: () => void; lightHaptic: () => void;
   playToggleFeedback: (on: boolean) => void;
-  renderNow: () => void;
-  invalidate: () => void;
+  renderNow: () => void; invalidate: () => void;
 };
 
 export type PhotoModeController = {
-  isActive: () => boolean;
-  setMode: (on: boolean, silent?: boolean) => void;
-  enterFromJournal: () => void;
-  cycleWeather: (delta?: -1 | 1) => void;
-  toggleGrid: () => void;
+  isActive: () => boolean; setMode: (on: boolean, silent?: boolean) => void;
+  enterFromJournal: () => void; cycleWeather: (delta?: -1 | 1) => void;
+  cycleStamp: (delta?: -1 | 1) => void; toggleGrid: () => void;
   snap: (options?: { download?: boolean }) => Promise<PostcardCapture | null>;
   snapDownload: () => void;
   syncRender: (gate: OverlayGateContext, areaId: string) => boolean;
@@ -67,7 +63,9 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
     photoMode = next;
     document.documentElement.dataset.photo = next ? "on" : "off";
     deps.view.setPhotoMode(next);
-    if (next) { deps.releasePointer(); deps.saveToast.hide(); } else hidePhotoUi();
+    if (next) {
+      deps.releasePointer(); deps.saveToast.hide(); stationeryBar.sync();
+    } else hidePhotoUi();
     if (changed && !silent && !deps.isTitleOpen() && deps.getState().battle === null) {
       deps.sound.playEffect(next ? "toggle-on" : "toggle-off");
       if (next) deps.lightHaptic();
@@ -78,13 +76,17 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
   const enterFromJournal = (): void => {
     const current = deps.getState();
     if (!current.journalOpen || !canPhotoFromJournal(deps.getOverlayContext())) return;
-    deps.applyState({ ...current, journalOpen: false });
-    setMode(true);
+    deps.applyState({ ...current, journalOpen: false }); setMode(true);
   };
 
   const cycleWeather = createPhotoWeatherCycler({
     getArea: () => deps.getState().area, sound: deps.sound, lightHaptic: deps.lightHaptic,
     photoToast, invalidate: deps.invalidate,
+  });
+  const cycleStamp = createPhotoStampCycler({ invalidate: deps.invalidate });
+  subscribePostcardStamp(() => {
+    if (!photoMode) return;
+    deps.sound.playEffect("sticker-peel"); deps.lightHaptic(); deps.invalidate();
   });
   const toggleGrid = createPhotoGridToggler({
     photoGrid, playToggleFeedback: deps.playToggleFeedback, photoToast,
@@ -96,8 +98,15 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
     lightHaptic: deps.lightHaptic, shutterFlash, photoToast, renderNow: deps.renderNow,
   });
   const snapDownload = (): void => { void snap({ download: true }); };
+  const stationeryBar = createPhotoStationeryBar(deps.uiRoot, {
+    onSelectFrame: (f) => {
+      setPostcardFrame(f); deps.sound.playEffect("title-move"); deps.invalidate();
+    },
+    onCycleStamp: () => cycleStamp(1),
+  });
   const photoBar = createPhotoTouchBar(deps.uiRoot, {
-    onSnap: snapDownload, onClose: () => setMode(false), onCycleWeather: cycleWeather,
+    onSnap: snapDownload, onClose: () => setMode(false),
+    onCycleWeather: cycleWeather, onCycleStamp: () => cycleStamp(1),
   });
   photoBar.onGrid(toggleGrid);
 
@@ -112,7 +121,7 @@ export function createPhotoModeController(deps: PhotoModeControllerDeps): PhotoM
   };
 
   return {
-    isActive: () => photoMode, setMode, enterFromJournal, cycleWeather, toggleGrid,
+    isActive: () => photoMode, setMode, enterFromJournal, cycleWeather, cycleStamp, toggleGrid,
     snap, snapDownload, syncRender, toast: photoToast,
   };
 }

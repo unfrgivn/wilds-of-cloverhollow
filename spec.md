@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 377 + Phase D Complete: 100% Universal OS-Modifier Safety & Backspace Dismiss Parity Across All Overlays + discoveries-detect & story-hint-format <=480-Line Core Gate, System High-Contrast & Forced-Colors Accessibility Layer, Nested Sub-View Backspace Parity & journal-options-controls <=485-Line UI Gate, Strategy Bestiary Live Pin-Adjusted Matchup Odds & Encore Trophy Mastery Badges, Heart-to-Heart Spotlight HIG Fix & Core Headroom Splits, Overworld Dialogue & Battle Talk Digit1-6 Choice Picking, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Battle Peek KeyB/[/] & Charm Pins U Unpin All, Gamepad Ending Credits Scroll, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 378 + Phase D Complete: Photo Mode Hand-Inked Storybook Postcard Corner Stamps (`No Stamp`, `Clover Seal`, `Maddie Paw`, `Star Gem`, `Melody Note`), Universal OS-Modifier Safety & Backspace Dismiss Parity, System High-Contrast & Forced-Colors WCAG AAA Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -1934,7 +1934,32 @@ ios/            Capacitor iOS project (from Milestone 4).
   unmodified `P` / `S` shortcuts in Lightbox mode immediately trigger Pin to
   Room (`lbPin.click()`) and Save PNG (`lbSave.click()`), Milestone 339, while unmodified
   `Backspace` in Lightbox mode returns cleanly to the Postcard Grid without closing the Album,
-  Milestone 376 / Track E19CS). While Photo
+  Milestone 376 / Track E19CS). Additionally, **Hand-Inked Storybook Postcard Corner Stamps**
+  (Milestone 378, `src/platform/postcard-stamps.ts` routed into `ui-overlays`, persisted in
+  `localStorage["cloverhollow-postcard-stamp"]` via `POSTCARD_STAMP_KEY`,
+  default `"none"` so all existing Photo Mode and postcard visual baselines stay
+  100% pixel-identical) let players stamp a tilted perforated postage stamp +
+  3 wavy airmail cancellation lines onto the lower-right corner of every
+  composed postcard (`drawPostcardCornerStamp` & `postcardStampReserve` in
+  `src/ui/postcard-stamp-paint.ts`, wired into `renderPostcardCanvas` in
+  `src/ui/postcard-canvas.ts`, flowing automatically into PNG downloads,
+  Postcard Scrapbook Album copies, Pinned Bedroom/Clubhouse Wall Postcards, and
+  Ending Credits Commemorative Postcards): `"none"` (**No Stamp**), `"clover"`
+  (**Clover Seal**, 4-leaf clover + sparkle), `"paw"` (**Maddie Paw**, warm
+  apricot paw pad + 4 toe beans), `"star"` (**Star Gem**, radiant golden 5-point
+  star), and `"music"` (**Melody Note**, lavender beamed eighth notes). Players
+  cycle stamps with `T` / `Shift+T` (`KeyT` -> `"stamp"` in `photoKeyAction`,
+  `onCyclePhotoStamp` / `stepPostcardStamp` in `src/shell/input-shortcuts.ts`),
+  the `.photo-stamp-chip` pill inside the desktop Photo Mode floating
+  `.photo-frame-bar` (`createPhotoStationeryBar` in
+  `src/ui/postcard-frame-bar.{ts,css}`, visible strictly on
+  `:root[data-photo="on"]:not([data-touch="on"])`, excluded from Pixi WebGL
+  captures, paired with 4 `.photo-frame-chip` swatches and `.journal-stamp-btn`
+  inside `.journal-frame-bar`), or the `>= 44×44 px` `.photo-touch-stamp` button
+  (`photoStampIcon()` zero-`<text>` SVG in `src/ui/photo-icons.ts`, tinted per
+  stamp in `src/ui/touch-controls.css`) inside `.photo-touch-bar`, playing
+  `"sticker-peel"` foley + `lightHaptic()` and announcing `"Stamp: None"` or
+  `"Stamp: <Label>"` in `.photo-toast`. While Photo
   Mode is active, pressing `Enter`, `Space`, gamepad A (button 0), or
   left-clicking
   the canvas on desktop (via pure `photoModePointerAction` in

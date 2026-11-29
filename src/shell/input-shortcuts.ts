@@ -2,6 +2,7 @@ import type { GamepadInput } from "../platform/gamepad";
 import {
   POSTCARD_FRAME_IDS, setPostcardFrame, stepPostcardFrame, type PostcardFrameId,
 } from "../platform/postcard-album";
+import { stepPostcardStamp } from "../platform/postcard-stamps";
 import type { HudInputMode } from "../ui/hud-hints";
 import {
   JOURNAL_NOTES_HORIZONTAL_SELECTOR, computeJournalScrollDelta, modalDigitIndex,
@@ -80,6 +81,7 @@ export type InputShortcutsDeps = {
   snapPostcard: () => void;
   onCyclePhotoWeather?: (delta?: -1 | 1) => void;
   onCyclePhotoFrame?: (delta?: -1 | 1) => void;
+  onCyclePhotoStamp?: (delta?: -1 | 1) => void;
   onSelectPhotoFrame?: (frame: PostcardFrameId) => void;
   onTogglePhotoGrid?: () => void;
   journal: ShortcutJournalControl;
@@ -253,6 +255,13 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
         else stepPostcardFrame(delta);
         deps.playChoiceMove(); deps.invalidate(); return;
       }
+      if (photoAction === "stamp") {
+        event.preventDefault(); deps.clearKeyboardTaps();
+        const delta: -1 | 1 = event.shiftKey === true ? -1 : 1;
+        if (deps.onCyclePhotoStamp !== undefined) deps.onCyclePhotoStamp(delta);
+        else stepPostcardStamp(delta);
+        deps.invalidate(); return;
+      }
       const frameIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);
       const frameId = frameIdx === -1 ? undefined : POSTCARD_FRAME_IDS[frameIdx];
       if (frameId !== undefined) {
@@ -261,12 +270,10 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
         else setPostcardFrame(frameId);
         deps.playChoiceMove(); deps.invalidate(); return;
       }
-      if (
-        noMod && !event.shiftKey &&
-        (event.code === "BracketLeft" || event.code === "BracketRight")
-      ) {
+      const bracket = event.code === "BracketLeft" ? -1 : event.code === "BracketRight" ? 1 : 0;
+      if (noMod && !event.shiftKey && bracket !== 0) {
         event.preventDefault(); deps.clearKeyboardTaps();
-        deps.onCyclePhotoWeather?.(event.code === "BracketLeft" ? -1 : 1); return;
+        deps.onCyclePhotoWeather?.(bracket); return;
       }
     }
     if (photoAction === "exit" && ctx.photoMode) {
@@ -293,18 +300,12 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       return;
     }
     if (event.code === "Backquote") {
-      cancelQHold();
-      event.preventDefault();
-      if (qa.isConsoleOpen()) qa.setConsoleOpen(false);
-      else qa.openConsole();
-      deps.invalidate();
-      return;
+      cancelQHold(); event.preventDefault();
+      if (qa.isConsoleOpen()) qa.setConsoleOpen(false); else qa.openConsole();
+      deps.invalidate(); return;
     }
     if (event.code === "Escape" && qa.isConsoleOpen()) {
-      cancelQHold();
-      event.preventDefault();
-      qa.setConsoleOpen(false);
-      deps.invalidate();
+      cancelQHold(); event.preventDefault(); qa.setConsoleOpen(false); deps.invalidate();
     }
   };
 
@@ -314,8 +315,7 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     const elapsed = (event.timeStamp ?? timer.now()) - qHold.startedAt;
     cancelQHold();
     if (elapsed >= QA_HOLD_MS && !qa.isConsoleOpen()) {
-      qa.openConsole({ allowFromMenu: true });
-      deps.invalidate();
+      qa.openConsole({ allowFromMenu: true }); deps.invalidate();
     }
   };
 

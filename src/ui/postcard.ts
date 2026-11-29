@@ -6,10 +6,17 @@ import {
   subscribePostcardFrame,
   type PostcardFrameId,
 } from "../platform/postcard-album";
+import {
+  getPostcardStamp,
+  POSTCARD_STAMP_META,
+  stepPostcardStamp,
+  subscribePostcardStamp,
+  type PostcardStampId,
+} from "../platform/postcard-stamps";
 import { element, svgElement } from "./dom";
-import { photoFrameIcon } from "./photo-icons";
+import { photoFrameIcon, photoStampIcon } from "./photo-icons";
 import type { PostcardDeliveryResult } from "./postcard-delivery";
-export { photoFrameIcon } from "./photo-icons";
+export { photoFrameIcon, photoStampIcon } from "./photo-icons";
 export {
   composePostcard,
   composePostcardFrame,
@@ -169,6 +176,11 @@ export function createPhotoToast(root: HTMLElement): {
       show(`Frame · ${postcardFrameSpec(frame).label}`);
     }
   });
+  subscribePostcardStamp((stamp) => {
+    if (document.documentElement.dataset.photo === "on") {
+      show(stamp === "none" ? "Stamp: None" : `Stamp: ${POSTCARD_STAMP_META[stamp].label}`);
+    }
+  });
 
   return { show, hide };
 }
@@ -280,7 +292,8 @@ export function createPhotoTouchBar(
   root: HTMLElement,
   handlers: {
     onSnap: () => void; onClose: () => void;
-    onCycleWeather?: () => void; onGrid?: () => void; onCycleFrame?: () => void;
+    onCycleWeather?: () => void; onGrid?: () => void;
+    onCycleFrame?: () => void; onCycleStamp?: () => void;
   },
 ): {
   element: HTMLDivElement;
@@ -289,6 +302,7 @@ export function createPhotoTouchBar(
   onGrid: (handler: () => void) => void;
   setGridActive: (active: boolean) => void;
   onCycleFrame: (handler: () => void) => void;
+  onCycleStamp: (handler: () => void) => void;
 } {
   const bar = element("div", "photo-touch-bar", root);
   bar.setAttribute("role", "group");
@@ -308,6 +322,22 @@ export function createPhotoTouchBar(
   frame.addEventListener("click", () => {
     if (cycleFrameHandler !== undefined) cycleFrameHandler();
     else stepPostcardFrame(1);
+  });
+
+  let cycleStampHandler: (() => void) | undefined = handlers.onCycleStamp;
+  const stamp = element("button", "photo-touch-btn photo-touch-stamp", bar);
+  stamp.type = "button"; stamp.title = "Cycle Postcard Corner Stamp";
+  const syncStamp = (id: PostcardStampId): void => {
+    stamp.dataset.stamp = id;
+    const label = POSTCARD_STAMP_META[id].label;
+    stamp.setAttribute("aria-label", `Postcard stamp: ${label} — tap to switch`);
+  };
+  syncStamp(getPostcardStamp());
+  subscribePostcardStamp(syncStamp);
+  stamp.append(photoStampIcon());
+  stamp.addEventListener("click", () => {
+    if (cycleStampHandler !== undefined) cycleStampHandler();
+    else stepPostcardStamp(1);
   });
 
   let gridHandler: () => void = handlers.onGrid ?? (() => undefined);
@@ -345,5 +375,6 @@ export function createPhotoTouchBar(
       grid.classList.toggle("is-on", active);
     },
     onCycleFrame: (handler) => { cycleFrameHandler = handler; },
+    onCycleStamp: (handler) => { cycleStampHandler = handler; },
   };
 }

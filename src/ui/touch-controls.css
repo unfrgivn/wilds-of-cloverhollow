@@ -458,6 +458,7 @@
   stroke-linejoin: round;
 }
 .photo-touch-frame,
+.photo-touch-stamp,
 .photo-touch-weather,
 .photo-touch-grid {
   min-width: 44px;
@@ -471,6 +472,7 @@
   display: none;
 }
 .photo-touch-frame svg,
+.photo-touch-stamp svg,
 .photo-touch-weather svg,
 .photo-touch-grid svg {
   display: block;
@@ -549,6 +551,68 @@
 .photo-touch-frame[data-frame="seaside"] .photo-frame-icon-star {
   fill: #e89886;
 }
+.photo-stamp-icon-edge {
+  fill: #fffdf7;
+  stroke: #47321f;
+  stroke-width: 1.8;
+  stroke-dasharray: 2.3 1.4;
+  stroke-linejoin: round;
+}
+.photo-stamp-icon-inner {
+  fill: #fbf6ea;
+  stroke: #c9baa0;
+  stroke-width: 1.25;
+}
+.photo-stamp-icon-emblem {
+  fill: #c9baa0;
+  stroke: #47321f;
+  stroke-width: 1.05;
+  stroke-linejoin: round;
+}
+.photo-touch-stamp[data-stamp="clover"] {
+  background: #e3f4db;
+  box-shadow: inset 0 0 0 2px #6b9e56, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
+}
+.photo-touch-stamp[data-stamp="clover"] .photo-stamp-icon-inner {
+  fill: #e3f4db;
+  stroke: #6b9e56;
+}
+.photo-touch-stamp[data-stamp="clover"] .photo-stamp-icon-emblem {
+  fill: #6b9e56;
+}
+.photo-touch-stamp[data-stamp="paw"] {
+  background: #ffeadc;
+  box-shadow: inset 0 0 0 2px #e58963, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
+}
+.photo-touch-stamp[data-stamp="paw"] .photo-stamp-icon-inner {
+  fill: #ffeadc;
+  stroke: #e58963;
+}
+.photo-touch-stamp[data-stamp="paw"] .photo-stamp-icon-emblem {
+  fill: #e58963;
+}
+.photo-touch-stamp[data-stamp="star"] {
+  background: #fff3c4;
+  box-shadow: inset 0 0 0 2px #e2b23b, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
+}
+.photo-touch-stamp[data-stamp="star"] .photo-stamp-icon-inner {
+  fill: #fff3c4;
+  stroke: #e2b23b;
+}
+.photo-touch-stamp[data-stamp="star"] .photo-stamp-icon-emblem {
+  fill: #e2b23b;
+}
+.photo-touch-stamp[data-stamp="music"] {
+  background: #efe8ff;
+  box-shadow: inset 0 0 0 2px #8f75d1, 0 4px 0 #47321f28, 0 6px 12px #47321f24;
+}
+.photo-touch-stamp[data-stamp="music"] .photo-stamp-icon-inner {
+  fill: #efe8ff;
+  stroke: #8f75d1;
+}
+.photo-touch-stamp[data-stamp="music"] .photo-stamp-icon-emblem {
+  fill: #8f75d1;
+}
 .photo-grid-icon-frame {
   fill: #fffdf7;
   stroke: #47321f;
@@ -602,6 +666,7 @@
   .touch-button,
   .touch-pill,
   .photo-touch-frame,
+  .photo-touch-stamp,
   .photo-touch-weather,
   .photo-touch-grid {
     transition: none;
@@ -609,6 +674,7 @@
   .touch-button:active,
   .touch-pill:active,
   .photo-touch-frame:active,
+  .photo-touch-stamp:active,
   .photo-touch-weather:active,
   .photo-touch-grid:active {
     transform: none;
@@ -617,6 +683,7 @@
 :root[data-reduced-motion="on"] .touch-button,
 :root[data-reduced-motion="on"] .touch-pill,
 :root[data-reduced-motion="on"] .photo-touch-frame,
+:root[data-reduced-motion="on"] .photo-touch-stamp,
 :root[data-reduced-motion="on"] .photo-touch-weather,
 :root[data-reduced-motion="on"] .photo-touch-grid {
   transition: none;
@@ -624,6 +691,7 @@
 :root[data-reduced-motion="on"] .touch-button:active,
 :root[data-reduced-motion="on"] .touch-pill:active,
 :root[data-reduced-motion="on"] .photo-touch-frame:active,
+:root[data-reduced-motion="on"] .photo-touch-stamp:active,
 :root[data-reduced-motion="on"] .photo-touch-weather:active,
 :root[data-reduced-motion="on"] .photo-touch-grid:active {
   transform: none;

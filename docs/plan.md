@@ -13973,3 +13973,26 @@ Sound follow-ups from Milestone 37:
   drift on all other 72+ sims, and verified all 4 review captures
   (`art/review/m289-*.jpg`) and affected visual baselines via `vision`.
 
+## Milestone 366: Title Screen Confirm KeyB & Digit1/Digit2 Quick-Pick, Credits Digit1–Digit4 & S Save PNG, & Zero-Cycle Headroom Splits (Track E19CL) **Status:** ✅ Completed (2026-11-29)
+- `src/shell/title-flow.ts` (`<= 496` lines): unmodified `KeyB` cancels Title
+  Screen's `"Start a new game?"` confirm modal back to `continue` (keeping
+  `KeyB` -> Save Bookmarks in `continue`/`fresh` modes), and unmodified
+  `Digit1`/`Digit2` via `modalDigitIndex` quick-pick `Continue` / `New game`
+  (and `Digit1` -> `New game` in `fresh` mode).
+- `src/ui/credits.ts` (`< 330` lines): unmodified `S` joins `P` to save the
+  commemorative ending postcard PNG (matching Postcard Album Lightbox), and
+  unmodified `Digit1`–`Digit4` via `modalDigitIndex` jump directly to any of the
+  4 stationery frames (`classic`, `meadow`, `starlight`, `seaside`) via
+  `setPostcardFrame` + `frameStepHandler()` (firing `"paper-flip"` foley,
+  haptic, `[data-frame]`/`aria-label` sync, and `.credits-frame-live` status).
+- Zero-cycle headroom splits for both `500`-line ceiling modules:
+  `src/ui/journal-camp-format.ts` (`< 160` lines, routed into
+  `ui-journal-modals`, re-exported identically from `src/ui/journal-camp.ts`
+  `< 370` lines) and `src/shell/shell-boot.ts` (`< 195` lines, re-exported
+  identically from `src/shell/lifecycle.ts` `< 340` lines).
+- Zero `src/core/` changes, zero save-version bumps, zero replay hash shifts,
+  zero resting visual pixel changes.
+- Evidence: `tests/unit/milestone-366.test.ts` and `tests/e2e/milestone-366.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`22` files / `77` tests), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `159.36 kB`, max app chunk `core-engine` `392.33 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `61` CSS files guarded), and 20/20 Chromium & WebKit e2e (`milestone-365`, `322`, `304`, `save-bookmarks`, `ending`, `0` snapshot diffs).
+
+

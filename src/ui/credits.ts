@@ -1,25 +1,16 @@
 import "./credits.css";
 import {
-  getPostcardFrame,
-  postcardFrameSpec,
-  stepPostcardFrame,
-  subscribePostcardFrame,
-  type PostcardFrameId,
+  getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFrame, stepPostcardFrame,
+  subscribePostcardFrame, type PostcardFrameId,
 } from "../platform/postcard-frames";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, svgElement } from "./dom";
+import { modalDigitIndex } from "./journal-nav";
 
 export type CreditsEntryView = {
-  section: "friends" | "met";
-  name: string;
-  image: AtlasImage | null;
+  section: "friends" | "met"; name: string; image: AtlasImage | null;
 };
-
-export type CreditsPostcardView = {
-  src: string;
-  alt: string;
-  caption: string;
-};
+export type CreditsPostcardView = { src: string; alt: string; caption: string };
 
 export const DEFAULT_ENDING_POSTCARD: CreditsPostcardView = {
   src: "assets/ending/morning-postcard.webp",
@@ -102,10 +93,24 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   };
   const handleCreditsKey = (event: KeyboardEvent): void => {
     const unmodified = !event.ctrlKey && !event.metaKey && !event.altKey;
-    if ((event.key === "p" || event.key === "P") && unmodified) {
+    if (
+      unmodified &&
+      (event.key === "p" || event.key === "P" || event.key === "s" || event.key === "S")
+    ) {
       event.preventDefault();
       event.stopPropagation();
       triggerSavePostcard();
+      return;
+    }
+    const digitIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);
+    if (digitIdx !== -1) {
+      const targetFrame = POSTCARD_FRAME_IDS[digitIdx];
+      if (targetFrame !== undefined) {
+        event.preventDefault();
+        event.stopPropagation();
+        setPostcardFrame(targetFrame);
+        frameStepHandler();
+      }
       return;
     }
     const frameDelta: -1 | 1 | null = !unmodified

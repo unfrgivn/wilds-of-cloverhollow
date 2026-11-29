@@ -1,7 +1,7 @@
 import "./journal-postcards.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
+import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { deliverPostcard } from "./postcard";
 import { createPostcardFrameBar } from "./postcard-frame-bar";
@@ -290,9 +290,8 @@ export function createJournalPostcardsAlbum(
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-    const key = event.key;
-    if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
-    const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const { key } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (key !== "Backspace" && isModalDismissKey(event)) { stop(); close(); return true; }
     const frameDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
     if (frameDelta !== 0) { stop(); stepTab(frameDelta); return true; }
@@ -320,6 +319,7 @@ export function createJournalPostcardsAlbum(
       }
       return true;
     }
+    if (noMod && key === "Backspace") { stop(); close(); return true; }
     if (key === "PageDown" || key === "PageUp") {
       stop(); applyModalScrollKey([grid, card], key); return true;
     }

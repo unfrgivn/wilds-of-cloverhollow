@@ -58,6 +58,7 @@ export class Keyboard {
       if (event.target instanceof HTMLElement &&
           event.target.closest("input, textarea, select") !== null)
         return;
+      if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
       this.held.add(event.code);
       this.tapped.add(event.code);
       if (GAME_KEYS.has(event.code)) event.preventDefault();

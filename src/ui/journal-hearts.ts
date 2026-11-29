@@ -211,7 +211,7 @@ export function createJournalHeartsAlbum(options?: {
       if (key === "PageDown" || key === "PageUp") { stop(); applyModalScrollKey([card], key); }
       return true;
     }
-    if (isDismiss) { stop(); close(); return true; }
+    if (isDismiss || (key === "Backspace" && noMod)) { stop(); close(); return true; }
     if ((key === "Enter" || key === " ") && active instanceof HTMLElement) {
       if (filterBar.contains(active)) { stop(); active.click(); return true; }
       const entry = latestSummary?.entries.find(

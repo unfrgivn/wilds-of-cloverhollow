@@ -1,6 +1,6 @@
 import "./journal-skill-book.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
+import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type {
   PartySkillBookSummary, SkillBookActor, SkillBookActorId, SkillBookEntry, SkillScope,
@@ -285,7 +285,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key;
-    if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
+    if (isModalDismissKey(event)) { stop(); close(); return true; }
     if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }

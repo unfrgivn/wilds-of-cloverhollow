@@ -1,13 +1,18 @@
-import type { GamepadInput } from "../platform/gamepad";
 import {
   POSTCARD_FRAME_IDS, setPostcardFrame, stepPostcardFrame, type PostcardFrameId,
 } from "../platform/postcard-album";
 import { stepPostcardStamp } from "../platform/postcard-stamps";
 import type { HudInputMode } from "../ui/hud-hints";
+import { JOURNAL_NOTES_HORIZONTAL_SELECTOR, modalDigitIndex } from "../ui/journal-nav";
 import {
-  JOURNAL_NOTES_HORIZONTAL_SELECTOR, computeJournalScrollDelta, modalDigitIndex,
-  type JournalNavDirection,
-} from "../ui/journal-nav";
+  createGamepadShortcutsPoller,
+  type GamepadShortcutsDeps,
+  type GamepadShortcutsOptions,
+  type ShortcutDecorControl,
+  type ShortcutEncoreControl,
+  type ShortcutGamepadSource,
+  type ShortcutJournalControl,
+} from "./input-gamepad";
 import {
   QA_HOLD_MS, canBattleDigitPick, canBattlePeek, canDialogueDigitPick, canPhotoMode,
   isJournalShortcutActive, isOverworldFree, matchesClosest, photoKeyAction,
@@ -15,33 +20,20 @@ import {
 } from "./overlay-gates";
 
 export * from "./overlay-gates";
+export {
+  createGamepadShortcutsPoller,
+  type GamepadShortcutsDeps,
+  type GamepadShortcutsOptions,
+  type ShortcutDecorControl,
+  type ShortcutEncoreControl,
+  type ShortcutGamepadSource,
+  type ShortcutJournalControl,
+};
 
 export type ShortcutTimer = {
   now: () => number;
   set: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>;
   clear: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
-};
-
-export type ShortcutJournalControl = {
-  hasOpenOverlay: () => boolean;
-  dismissOverlay: () => boolean;
-  stepOverlay: (delta: -1 | 1) => boolean;
-  navigateOverlay?: (direction: JournalNavDirection) => boolean;
-  activateOverlay?: () => boolean;
-  scrollOverlay?: (deltaY: number) => boolean;
-  stepPage: (delta: -1 | 1) => void;
-  scrollActivePage: (deltaY: number) => boolean;
-  navigateFocus: (direction: JournalNavDirection) => boolean;
-  activateFocused: () => boolean;
-  focusStoryObjectiveLand?: () => boolean;
-};
-
-export type ShortcutGamepadSource = Pick<
-  GamepadInput,
-  | "poll" | "consumeActivity" | "consumePhotoAction" | "consumeBumperStep"
-  | "consumeNavStep" | "consumeConfirmEdge" | "rightStickY" | "clearTaps"
-> & {
-  consumeWayfinderEdge?: () => boolean;
 };
 
 export type ShortcutQaControl = {
@@ -51,50 +43,13 @@ export type ShortcutQaControl = {
   openConsole: (options?: { allowFromMenu?: boolean }) => void;
 };
 
-export type ShortcutEncoreControl = {
-  isOpen: () => boolean;
-  close: () => void;
-  stepNav: (dx: number, dy: number) => void;
-  cycleModifier: (delta: -1 | 1) => void;
-  activateLaunch: () => void;
-  handleKeydown: (event: ShortcutKeyEvent) => boolean;
-};
-
-export type ShortcutDecorControl = {
-  isOpen: () => boolean;
-  openForArea: (area: string) => boolean;
-  close: () => void;
-  stepTab?: (delta: -1 | 1) => void;
-  stepFocus?: (delta: -1 | 1) => void;
-  activateFocused?: () => void;
-  handleKeydown: (event: ShortcutKeyEvent) => boolean;
-};
-
-export type InputShortcutsDeps = {
-  getContext: () => OverlayGateContext;
-  getBattlePeekOpen: () => boolean;
-  setBattlePeek: (open: boolean) => void;
-  stepBattleTarget?: (delta: -1 | 1) => boolean;
+export type InputShortcutsDeps = GamepadShortcutsDeps & {
   pickBattleMenuByIndex?: (index: number) => boolean;
   pickDialogueChoiceByIndex?: (index: number) => boolean;
-  setPhotoMode: (open: boolean) => void;
-  snapPostcard: () => void;
-  onCyclePhotoWeather?: (delta?: -1 | 1) => void;
-  onCyclePhotoFrame?: (delta?: -1 | 1) => void;
   onCyclePhotoStamp?: (delta?: -1 | 1) => void;
   onSelectPhotoFrame?: (frame: PostcardFrameId) => void;
-  onTogglePhotoGrid?: () => void;
-  journal: ShortcutJournalControl;
-  encoreShrine?: ShortcutEncoreControl;
-  gamepad: ShortcutGamepadSource;
   clearKeyboardTaps: () => void;
-  swallow: (button: "confirm" | "cancel" | "menu") => void;
-  playChoiceMove: () => void;
-  invalidate: () => void;
-  decorPicker?: ShortcutDecorControl;
-  scrollCredits?: (delta: -1 | 1) => void;
   onToggleMute?: () => void;
-  onAskMaddie?: () => void;
   qa?: ShortcutQaControl;
   qaTimer?: ShortcutTimer;
 };
@@ -321,137 +276,18 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
 
   const handleQaBlur = (): void => { cancelQHold(); };
 
-  const pollGamepad = (): void => {
-    deps.gamepad.poll();
-    if (deps.gamepad.consumeActivity() && lastInputMode !== "gamepad") {
-      lastInputMode = "gamepad"; deps.invalidate();
-    }
-    const ctx = deps.getContext();
-    const swallowPad = (button: "confirm" | "cancel" | "menu"): void => {
-      deps.swallow(button); deps.gamepad.clearTaps();
-    };
-    const photoAction = deps.gamepad.consumePhotoAction();
-    if (photoAction === "toggle") {
-      if (canBattlePeek(ctx)) deps.setBattlePeek(!deps.getBattlePeekOpen());
-      else if (canPhotoMode(ctx) && ctx.state.transition === null) {
-        deps.setPhotoMode(!ctx.photoMode);
-      }
-    } else if (photoAction === "snap" && ctx.photoMode && canPhotoMode(ctx)) {
-      swallowPad("confirm"); deps.snapPostcard();
-    } else if (photoAction === "grid" && ctx.photoMode && canPhotoMode(ctx)) {
-      deps.gamepad.clearTaps(); deps.onTogglePhotoGrid?.();
-    } else if (photoAction === "frame" && ctx.photoMode && canPhotoMode(ctx)) {
-      swallowPad("menu");
-      if (deps.onCyclePhotoFrame !== undefined) deps.onCyclePhotoFrame(1);
-      else stepPostcardFrame(1);
-      deps.playChoiceMove(); deps.invalidate();
-    } else if (photoAction === "exit") {
-      if (ctx.photoMode) { deps.setPhotoMode(false); swallowPad("cancel"); }
-      else if (deps.getBattlePeekOpen()) { deps.setBattlePeek(false); swallowPad("cancel"); }
-    }
-
-    const bumperStep =
-      ctx.discoveryOpen === true || ctx.titleMode !== null ? 0 : deps.gamepad.consumeBumperStep();
-    const navStep = deps.gamepad.consumeNavStep();
-    const journalConfirmEdge = deps.gamepad.consumeConfirmEdge();
-    const wayfinderEdge = deps.gamepad.consumeWayfinderEdge?.() === true;
-    if (wayfinderEdge && canAskMaddie(ctx)) {
-      deps.gamepad.clearTaps(); deps.onAskMaddie?.(); deps.invalidate(); return;
-    }
-    if (ctx.state.finale === "credits" && ctx.titleMode === null &&
-        !ctx.qaMenuOpen && !ctx.qaConsoleOpen) {
-      if (bumperStep !== 0) {
-        stepPostcardFrame(bumperStep); deps.gamepad.clearTaps();
-        deps.playChoiceMove(); deps.invalidate(); return;
-      }
-      if ((navStep === "up" || navStep === "down") && deps.scrollCredits !== undefined) {
-        deps.scrollCredits(navStep === "down" ? 1 : -1); deps.invalidate(); return;
-      }
-    }
-    if (ctx.photoMode && canPhotoMode(ctx) && bumperStep !== 0) {
-      deps.gamepad.clearTaps(); deps.onCyclePhotoWeather?.(bumperStep); return;
-    }
-    if (deps.getBattlePeekOpen() && canBattlePeek(ctx)) {
-      const peekDelta: -1 | 0 | 1 =
-        bumperStep !== 0 ? bumperStep : navStep === "right" ? 1 : navStep === "left" ? -1 : 0;
-      if (peekDelta !== 0) {
-        deps.stepBattleTarget?.(peekDelta); deps.gamepad.clearTaps(); deps.invalidate(); return;
-      }
-    }
-    if (deps.encoreShrine?.isOpen() === true) {
-      if (photoAction === "exit") {
-        deps.encoreShrine.close(); swallowPad("cancel"); deps.invalidate(); return;
-      }
-      if (bumperStep !== 0) { deps.encoreShrine.cycleModifier(bumperStep); deps.invalidate(); }
-      if (navStep !== null) {
-        const dx = navStep === "left" ? -1 : navStep === "right" ? 1 : 0;
-        const dy = navStep === "up" ? -1 : navStep === "down" ? 1 : 0;
-        deps.encoreShrine.stepNav(dx, dy); deps.invalidate();
-      }
-      if (journalConfirmEdge) {
-        swallowPad("confirm"); deps.encoreShrine.activateLaunch(); deps.invalidate();
-      }
-      return;
-    }
-    if (ctx.decorPickerOpen === true || deps.decorPicker?.isOpen() === true) {
-      if (photoAction === "exit") {
-        deps.decorPicker?.close(); swallowPad("cancel"); deps.invalidate(); return;
-      }
-      if (bumperStep !== 0 && deps.decorPicker?.stepTab !== undefined) {
-        deps.decorPicker.stepTab(bumperStep);
-        deps.gamepad.clearTaps(); deps.invalidate(); return;
-      }
-      if (navStep !== null) {
-        const delta: -1 | 1 = navStep === "left" || navStep === "up" ? -1 : 1;
-        deps.decorPicker?.stepFocus?.(delta); deps.playChoiceMove(); deps.invalidate();
-      }
-      if (journalConfirmEdge) {
-        swallowPad("confirm"); deps.decorPicker?.activateFocused?.(); deps.invalidate();
-      }
-      return;
-    }
-    const journalActive = isJournalShortcutActive(ctx);
-    const overlayOpen = journalActive && deps.journal.hasOpenOverlay();
-    if (bumperStep !== 0 && journalActive && !overlayOpen) {
-      deps.journal.stepPage(bumperStep); deps.invalidate();
-    }
-    if (overlayOpen) {
-      if (bumperStep !== 0 && deps.journal.stepOverlay(bumperStep)) {
-        deps.gamepad.clearTaps(); deps.invalidate();
-      }
-      const scrollDelta = computeJournalScrollDelta(deps.gamepad.rightStickY());
-      if (scrollDelta !== 0 && deps.journal.scrollOverlay?.(scrollDelta) === true) {
-        deps.invalidate();
-      }
-      if (navStep !== null) {
-        if (deps.journal.navigateOverlay !== undefined) {
-          if (deps.journal.navigateOverlay(navStep)) {
-            deps.playChoiceMove(); deps.invalidate();
-          }
-        } else if (
-          (navStep === "left" || navStep === "right") &&
-          deps.journal.stepOverlay(navStep === "right" ? 1 : -1)
-        ) {
-          deps.invalidate();
-        }
-      }
-      if (journalConfirmEdge && deps.journal.activateOverlay?.() === true) {
-        swallowPad("confirm"); deps.invalidate();
-      }
-    } else if (journalActive) {
-      if (wayfinderEdge && deps.journal.focusStoryObjectiveLand?.() === true) {
-        deps.gamepad.clearTaps(); deps.invalidate(); return;
-      }
-      const scrollDelta = computeJournalScrollDelta(deps.gamepad.rightStickY());
-      if (scrollDelta !== 0 && deps.journal.scrollActivePage(scrollDelta)) deps.invalidate();
-      if (navStep !== null && deps.journal.navigateFocus(navStep)) {
-        deps.playChoiceMove(); deps.invalidate();
-      }
-      if (journalConfirmEdge && deps.journal.activateFocused()) {
-        deps.playChoiceMove(); deps.invalidate();
-      }
-    }
-  };
+  const pollGamepad = createGamepadShortcutsPoller({
+    deps,
+    canAskMaddie,
+    onGamepadActivity: () => {
+      if (lastInputMode !== "gamepad") { lastInputMode = "gamepad"; deps.invalidate(); }
+    },
+    stepDecorTab: (bumperStep) => {
+      if (deps.decorPicker?.stepTab === undefined) return false;
+      deps.decorPicker.stepTab(bumperStep);
+      return true;
+    },
+  });
 
   const handleCancelEdge: InputShortcutsController["handleCancelEdge"] = (cancelSwallowed) => {
     if (cancelSwallowed) return "none";

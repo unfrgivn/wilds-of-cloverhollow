@@ -311,7 +311,7 @@ export function createJournalBadgesShowcase(options?: {
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const key = event.key;
       const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-      if (key === "Escape" || (noMod && ["x", "X", "b", "B"].includes(key))) {
+      if (key === "Escape" || (noMod && ["Backspace", "x", "X", "b", "B"].includes(key))) {
         stop(); close(); return true;
       }
       if (event.code === "BracketLeft" || key === "[") { stop(); stepFilter(-1); return true; }

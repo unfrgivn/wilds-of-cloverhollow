@@ -5,7 +5,7 @@ import {
 } from "./journal-chronicle-acts";
 import { buildPuzzleCard, puzzlesSignature } from "./journal-chronicle-puzzles";
 import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
-import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
+import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import {
   chronicleQuestPortraitCast, createPortraitMedallion, preloadPortraitMedallions,
 } from "./portrait-medallion";
@@ -276,7 +276,7 @@ export function createJournalChronicle(
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key;
-    if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
+    if (isModalDismissKey(event)) { stop(); close(); return true; }
     if ((key === "Enter" || key === " ") &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }

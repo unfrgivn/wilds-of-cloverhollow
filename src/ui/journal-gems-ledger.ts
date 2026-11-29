@@ -1,7 +1,7 @@
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
 import { gemMarkup } from "./icons";
-import { applyModalScrollKey } from "./journal-nav";
+import { applyModalScrollKey, isModalDismissKey } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { StarGemEntry } from "../core/journal";
 
@@ -231,7 +231,7 @@ export function createJournalGemsLedger(options?: {
         event.stopPropagation();
       };
       const key = event.key;
-      if (["Escape", "x", "X", "b", "B"].includes(key)) {
+      if (isModalDismissKey(event)) {
         stop();
         close();
         return true;

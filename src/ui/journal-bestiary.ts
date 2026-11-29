@@ -334,7 +334,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       if (!openState) return false;
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const { key } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-      const closeKey = key === "x" || key === "X" || key === "b" || key === "B";
+      const closeKey = key === "b" || key === "B" || ["Backspace", "x", "X"].includes(key);
       const digitIdx = modalDigitIndex(event, BESTIARY_FILTERS.length);
       if (digitIdx !== -1) {
         const f = BESTIARY_FILTERS[digitIdx];

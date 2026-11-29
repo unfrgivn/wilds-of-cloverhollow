@@ -1,6 +1,6 @@
 import "./journal-jukebox.css";
 import { element, setAttribute, setText } from "./dom";
-import { applyModalScrollKey, modalDigitIndex } from "./journal-nav";
+import { applyModalScrollKey, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import type { JukeboxMeta } from "./journal-options";
 import {
   buildTrackCard, createAlbumTransportButtons, createCuratorMedallion, EMPTY_FAVORITES_COPY,
@@ -287,7 +287,7 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key;
-    if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
+    if (isModalDismissKey(event)) { stop(); close(); return true; }
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     const filterDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;

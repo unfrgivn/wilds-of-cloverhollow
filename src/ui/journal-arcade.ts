@@ -1,7 +1,7 @@
 import "./journal-arcade.css";
 import { element, setAttribute, setText } from "./dom";
 import type { JournalFieldNoteSource } from "./journal-field-note-data";
-import { applyModalScrollKey } from "./journal-nav";
+import { applyModalScrollKey, isModalDismissKey } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
   evaluateMinigameLedger, gameHostExpression,
@@ -211,7 +211,7 @@ export function createJournalArcadeLedger(
     if (!openState) return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key;
-    if (["Escape", "x", "X", "b", "B"].includes(key)) { stop(); close(); return true; }
+    if (isModalDismissKey(event)) { stop(); close(); return true; }
     if ((key === "Enter" || key === " ") && document.activeElement === closeBtn) {
       stop(); close(); return true;
     }

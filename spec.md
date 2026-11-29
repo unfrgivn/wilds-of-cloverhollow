@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 378 + Phase D Complete: Photo Mode Hand-Inked Storybook Postcard Corner Stamps (`No Stamp`, `Clover Seal`, `Maddie Paw`, `Star Gem`, `Melody Note`), Universal OS-Modifier Safety & Backspace Dismiss Parity, System High-Contrast & Forced-Colors WCAG AAA Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 379 + Phase D Complete: 100% Universal Journal Modal Backspace Back-Navigation & OS-Modifier Safety + input-gamepad/vfx-textures-shapes Splits, Photo Mode Hand-Inked Storybook Postcard Corner Stamps, Universal OS-Modifier & Backspace Overlay Parity, System High-Contrast & Forced-Colors WCAG AAA Layer, Strategy Bestiary Live Matchup Odds & Encore Mastery Badges, Heart-to-Heart Campfire Album Filter Pills & Keepsake Spotlight, Backpack Charm Pins Odds & Smart Loadouts, 36-Sticker 6×6 Ending Credits Wall, Overworld Celebration Burst VFX, 20-Ribbon 5×4 Tapestry, 16-Boss 4×4 Encore Trophy Gallery, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -467,6 +467,25 @@ ios/            Capacitor iOS project (from Milestone 4).
   `formatWhereNext`) into `src/core/story-hint-format.ts` (`< 115` lines, routed into
   `core-engine`, re-exported identically from `src/core/story-hint.ts` `486 -> < 395` lines,
   bringing every non-`types.ts` module in `src/core/` strictly `<= 480` lines),
+  and Milestone 379 / Track E19CU adding shared `isModalDismissKey` in `src/ui/journal-nav.ts`
+  for 100% universal unmodified `Backspace` back-navigation and `Cmd`/`Ctrl`/`Alt` OS-modifier
+  safety across all 13 Journal child modals (`journal-chronicle`, `journal-bestiary`,
+  `journal-cast`, `journal-jukebox`, `journal-skill-book`, `journal-badges`,
+  `journal-postcards` grid & lightbox, `journal-weather`, `journal-encore`, `journal-ribbons`,
+  `journal-hearts` grid & spotlight, `journal-arcade`, `journal-gems-ledger`) plus Field
+  Treasures Hub (`isTreasuresDismissKey` in `src/ui/journal-treasures-card.ts`) and platform
+  `Keyboard` OS-modifier chord protection (`src/platform/keyboard.ts` ignoring non-`Escape`
+  `Ctrl`/`Meta`/`Alt` chords so `Ctrl+X`/`Cmd+R` never leak into `cancel`/action edges), while
+  extracting the self-contained Gamepad polling loop (`createGamepadShortcutsPoller` and
+  `ShortcutJournalControl` / `ShortcutGamepadSource` / `ShortcutEncoreControl` /
+  `ShortcutDecorControl` / `GamepadShortcutsDeps` / `GamepadShortcutsOptions`) into zero-cycle
+  `src/shell/input-gamepad.ts` (`< 190` lines, re-exported identically from
+  `src/shell/input-shortcuts.ts` `495 -> < 370` lines) and procedural Canvas2D VFX texture shape
+  builders (`STAR_GEM_CHARM_SPEC`, `makeCanvas`, `toTexture`, `buildContactShadow`,
+  `buildSoftGlow`, `buildSparkle`, `buildStarGemCharm`, `buildPetal`, `buildWaterGlint`,
+  `buildMistWisp`) into zero-cycle `src/render/vfx-textures-shapes.ts` (`< 235` lines, routed
+  automatically into `render-engine`, re-exported identically from `src/render/vfx-textures.ts`
+  `485 -> < 290` lines),
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,

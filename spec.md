@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 349 + Act 4, Act 1, & Act 3 Expansions)
+Last updated: 2026-11-29 (Milestone 350 + Act 4, Act 1, & Act 3 Expansions)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -361,11 +361,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   mounting persistent UI overlay singletons, touch tool buttons, overworld prompt/marks, and
   battle/dialogue chrome rendering), modular zero-cycle `src/shell/lifecycle.ts` (`mountPixiSurface`,
   `startLiveLoop`, `createButtonSwallowTracker`, `createSyncedGameSettings`, `reportBootFailure`,
-  Milestone 337 / Track E19BU), and modular zero-cycle `src/shell/tick-effects.ts`
+  `mountOverworldInput`, `createBattlePeekController`, `createShellResetController`,
+  Milestones 337 & 350 / Tracks E19BU & E19CB), and modular zero-cycle `src/shell/tick-effects.ts`
   (`< 160` lines, extracted in Milestone 332 / Track E19BR for shell tick gating,
   credits return, level-up queue, arcade record/streak tracking, and post-step
   side effects) paired with `syncOverlayDomFlags` in `src/shell/shell-bindings.ts`
-  so `src/main.ts` stays `< 550` lines, zero-cycle `src/ui/journal-map-inspector.ts` (`< 190`
+  so `src/main.ts` stays `<= 520` lines, zero-cycle `src/ui/journal-map-inspector.ts` (`< 190`
   lines, extracted in Milestone 346 / Track E19BZ for the Valley Atlas filter bar, inspector card,
   and footer detail renderer, slimming `src/ui/journal-map.ts` `< 420` lines) and zero-cycle
   `src/ui/battle-meter-icons.ts` (`< 175` lines, extracted in Milestone 346 / Track E19BZ for
@@ -376,13 +377,20 @@ ios/            Capacitor iOS project (from Milestone 4).
   Milestone 348 / Track E19CA for `BackdropTransform`, `StarGemGlint`, `computeBackdropTransform`,
   `computeLanternBlend`, `computeGlowTransform`, `evaluateStarGemGlints`, and
   `computeOverworldEmoteInputs`, re-exported identically via `src/render/overworld-vfx-math.ts`
-  `< 340` lines) and zero-cycle `src/render/nav-signposts.ts` (`< 270` lines, extracted in
+  `< 340` lines), zero-cycle `src/render/nav-signposts.ts` (`< 270` lines, extracted in
   Milestone 348 / Track E19CA for `drawPathwayGround`, `arrowBoardPoints`, `buildSignpost`, and
-  `pathwaySignature`, slimming `src/render/nav-overlay.ts` `< 310` lines) modularize the top
-  `src/render/` hotspots, 100% of non-`types.ts` `.ts` files
-  across all of `src/` (including `src/main.ts` and 100% of `src/core/`) enforce
-  a global `< 560`-line architecture ceiling (tightened in Milestone 337 / Track E19BU from
-  Milestone 332's `<= 600`-line gate), and a permanent Zero-`any` / Zero-Non-`const`-`as`
+  `pathwaySignature`, slimming `src/render/nav-overlay.ts` `< 310` lines), zero-cycle Pixi-free
+  `src/render/overworld-scenery.ts` (`< 200` lines, extracted in Milestone 350 / Track E19CB for
+  `INDOOR_AREAS`, `ADULT_NPCS`, `EntityAtlas`, `ShadowTransform`, `FlyerGlowTransform`,
+  `FlyerVisual`, `computeFlyerVisual`, `liftShadowScale`, `warmFlashTint`, and `areaEntityAtlases`,
+  re-exported identically via `src/render/overworld-render.ts` `< 420` lines), and zero-cycle
+  `src/platform/scores-stingers.ts` (`< 295` lines, routed automatically into `audio-scores` via
+  `scores(-[a-z0-9]+)?`, extracted in Milestone 350 / Track E19CB for `StingerId`, `STINGER_IDS`,
+  `StingerNote`, `StingerArrangement`, and `STINGER_ARRANGEMENTS`, re-exported identically via
+  `src/platform/stingers.ts` `< 270` lines) modularize the final hotspots so 100% of non-`types.ts`
+  `.ts` files across all of `src/` (including `src/main.ts` and 100% of `src/core/`) enforce
+  a global `<= 520`-line architecture ceiling (tightened in Milestone 350 / Track E19CB from
+  Milestone 337's `< 560`-line gate), and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
   247, 321, 329, 331, 335 & 336).

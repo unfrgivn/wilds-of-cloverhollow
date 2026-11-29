@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import {
   longFlowTimeout,
@@ -8,6 +9,14 @@ import {
   resetPaused,
   step,
 } from "./helpers";
+
+function stickerCatalogueTotal(): number {
+  const parsed: unknown = JSON.parse(readFileSync("content/stickers.json", "utf8"));
+  if (typeof parsed !== "object" || parsed === null || !("catalogue" in parsed)) return 0;
+  return Array.isArray(parsed.catalogue) ? parsed.catalogue.length : 0;
+}
+
+const TOTAL_STICKERS = stickerCatalogueTotal();
 
 async function tapKey(page: Page, key: string): Promise<void> {
   await page.keyboard.down(key);
@@ -86,7 +95,7 @@ test.describe("Track E23: Tactical Strategy Bestiary & Phase-2 Signature Checks"
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 
-      // 1. Boot with 1 calmed sticker (Fountain Frog) and 23 mystery silhouettes.
+      // 1. Boot with 1 calmed sticker (Fountain Frog) and 25 mystery silhouettes.
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.goto("./?qa=fountain-frog");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
@@ -153,7 +162,7 @@ test.describe("Track E23: Tactical Strategy Bestiary & Phase-2 Signature Checks"
 
       const banner = page.locator(".journal-bestiary-banner");
       await expect(banner).toBeVisible();
-      await expect(banner).toContainText("24/24");
+      await expect(banner).toContainText(`${TOTAL_STICKERS}/${TOTAL_STICKERS}`);
       await banner.click();
       await expect(overlay).toBeVisible();
       await expect(detail).toHaveAttribute("data-bestiary-mode", "tactical");

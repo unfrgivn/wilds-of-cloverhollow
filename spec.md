@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 352 + All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 353 + All 4 Act Expansions: 54 Playable Areas, 41 Critters, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3614,6 +3614,29 @@ ios/            Capacitor iOS project (from Milestone 4).
       (`createPortraitMedallionStack(["fae", "maddie"], "happy", { size: 32,
       className: "decor-header-medallions" })`, compact `26 px` on `<= 500 px`
       phone height) cleanly to the left of the Room Decor Picker title.
+      **Room Keepsakes & Music Ambiance Studio (Milestone 352):**
+      `src/ui/decor-picker-ambiance.ts` & `src/ui/decor-picker-ambiance.css`
+      (routed cleanly into `ui-overlays`, wired into `src/ui/decor-picker.ts`
+      with live `decorAmbianceSignature()` and `data-decor-ambiance` keyboard
+      focus identity preservation) mount a two-card **`Room Keepsakes & Music`**
+      studio section inside the Room Decor Picker for both `clubhouse` and
+      `bedroom`: (1) **Wall Postcard Card** (`.decor-ambiance-card.is-photo`)
+      with live golden `Pinned ★` / `Unpinned` / `No Photos Yet` status badge,
+      framed `48×30 px` miniature `.decor-wall-thumb` preview (`alt=""`),
+      postcard title & subcaption, and tactile `‹` / `›` / `Unpin` buttons
+      (`stepPinnedPostcardId` -> `setPinnedPostcardId`) that immediately update
+      the room's framed wall memory photo; and (2) **Room Record Player Card**
+      (`.decor-ambiance-card.is-record`) automatically cycling the player's
+      Soundtrack Album `♥ Favorites` playlist (blush-rose badge) when non-empty
+      or `CURATED_ROOM_RECORDS` (`Cozy Vinyl` cream badge) via
+      `decorRecordPlaylist` & `stepAlbumPlaylist` -> `setHomeRecordTrack`,
+      displaying the active track title, 3-bar warm-gold `.decor-record-eq`
+      equalizer (flattened cleanly under both `prefers-reduced-motion: reduce`
+      and `:root[data-reduced-motion="on"]`), real `scoreLinerNote` BPM &
+      chamber ensemble voices, and `‹` / `›` / `Default` turntable controls
+      (`>= 44 px` touch targets under `:root[data-touch="on"]`, `#6b9e56`
+      `:focus-visible`, and 100% `@media (hover: hover) and (pointer: fine)`
+      zero-sticky-hover hygiene).
     - **Coin, Ticket & Fish Economy Rebalance (`content/arcade.json`,
       `content/treats.json`, `content/tunables.json`, `content/story/town/shops.ink`,
       `content/story/chapters/act2_bay.ink`, `content/story/systems/arcade.ink`):**

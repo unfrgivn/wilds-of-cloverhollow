@@ -56,6 +56,7 @@ export type PuzzleGoalDef = {
   requireLevers?: string[]; requireSteppingStones?: string[]; requirePuzzles?: string[];
   minPartySize?: number;
   inkVariable?: string; rewardCoins?: number;
+  rewardSnacks?: number; rewardScraps?: number;
 };
 
 export type AreaPuzzles = {

@@ -283,3 +283,24 @@ VAR playground_locket_quest = false
 VAR playground_locket_found = false
 VAR playground_locket_returned = false
 VAR playground_swing_memory_seen = false
+
+// Town-life errand loops & harbor fish orders (repeatable, §1.2-safe).
+VAR errand_sprout_active = false
+VAR errand_sprout_market = false
+VAR errand_sprout_cafe = false
+VAR errand_sprout_park = false
+VAR errand_sprout_playground = false
+VAR errand_sprout_completions = 0
+VAR errand_sprout_done_once = false
+
+VAR errand_bulletin_active = false
+VAR errand_bulletin_park = false
+VAR errand_bulletin_completions = 0
+VAR errand_bulletin_done_once = false
+
+VAR errand_fish_orders_started = false
+VAR errand_fish_orders = 0
+VAR errand_fish_done_once = false
+
+VAR echo_sprout_song_seen = false
+VAR echo_park_ribbon_seen = false

@@ -15,3 +15,4 @@ INCLUDE town/shops.ink
 INCLUDE town/sanctuary.ink
 INCLUDE town/living_npcs_valley.ink
 INCLUDE town/living_npcs_wilds.ink
+INCLUDE town/errands.ink

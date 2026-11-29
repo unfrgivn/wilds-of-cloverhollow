@@ -260,6 +260,15 @@
         "y": 960
       },
       "prompt": "Look"
+    },
+    {
+      "id": "coral-pier-board",
+      "knot": "catch_of_the_tide",
+      "point": {
+        "x": 1055,
+        "y": 825
+      },
+      "prompt": "Look"
     }
   ],
   "critters": [
@@ -677,5 +686,62 @@
       },
       "vistaLabel": "Bubblegum Bay Pier & Sparkling Cove"
     }
-  ]
+  ],
+  "puzzles": {
+    "emitters": [
+      {
+        "id": "bay-solar-emitter",
+        "x": 200,
+        "y": 700,
+        "direction": "right",
+        "requiresLantern": false
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "bay-solar-mirror-1",
+        "x": 330,
+        "y": 700,
+        "orientation": "nw"
+      },
+      {
+        "id": "bay-solar-mirror-2",
+        "x": 330,
+        "y": 810,
+        "orientation": "se"
+      }
+    ],
+    "receivers": [
+      {
+        "id": "bay-solar-receiver",
+        "x": 435,
+        "y": 810,
+        "radius": 28
+      }
+    ],
+    "plates": [
+      {
+        "id": "bay-tide-plate",
+        "x": 225,
+        "y": 810,
+        "radius": 28,
+        "companionHold": true,
+        "preferredCompanion": "sue"
+      }
+    ],
+    "goals": [
+      {
+        "id": "bay-solar-cache",
+        "requireReceivers": [
+          "bay-solar-receiver"
+        ],
+        "requirePlates": [
+          "bay-tide-plate"
+        ],
+        "rewardCoins": 15,
+        "rewardSnacks": 1,
+        "rewardScraps": 2
+      }
+    ]
+  }
 }

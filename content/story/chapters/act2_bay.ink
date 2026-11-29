@@ -126,6 +126,7 @@ Ms. Coral smiles and checks the beach. "All clear, kiddos!" # speaker: Ms. Coral
     A fresh bay treasure! Here are fourteen shiny coins for your purse! # speaker: Bay keeper # trade-fish: coins 14 # sound: chime-yellow
 + [Not now]
     Enjoy the ocean breeze, Fae! Stop by anytime! # speaker: Bay keeper
++ {ready_fish > 0} [Coral Pier Catch-of-the-Tide orders] -> catch_of_the_tide
 - -> DONE
 
 === bay_boats ===

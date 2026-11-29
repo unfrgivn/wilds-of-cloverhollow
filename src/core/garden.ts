@@ -13,6 +13,7 @@ const GARDEN_KEYS: ReadonlySet<string> = new Set([
   "blooms",
   "totalHarvests",
   "scrapsSpent",
+  "scrapsBonus",
   "chaptersSeen",
   "starterClaimed",
 ]);
@@ -92,6 +93,12 @@ export function normalizeGarden(
     garden.scrapsSpent > 0
       ? garden.scrapsSpent
       : undefined;
+  const scrapsBonus =
+    typeof garden.scrapsBonus === "number" &&
+    Number.isInteger(garden.scrapsBonus) &&
+    garden.scrapsBonus > 0
+      ? garden.scrapsBonus
+      : undefined;
   const chaptersSeen =
     typeof garden.chaptersSeen === "number" &&
     Number.isInteger(garden.chaptersSeen) &&
@@ -104,6 +111,7 @@ export function normalizeGarden(
     blooms === undefined &&
     totalHarvests === undefined &&
     scrapsSpent === undefined &&
+    scrapsBonus === undefined &&
     chaptersSeen === undefined &&
     starterClaimed === undefined
   ) {
@@ -114,6 +122,7 @@ export function normalizeGarden(
     ...(blooms === undefined ? {} : { blooms }),
     ...(totalHarvests === undefined ? {} : { totalHarvests }),
     ...(scrapsSpent === undefined ? {} : { scrapsSpent }),
+    ...(scrapsBonus === undefined ? {} : { scrapsBonus }),
     ...(chaptersSeen === undefined ? {} : { chaptersSeen }),
     ...(starterClaimed === undefined ? {} : { starterClaimed }),
   };
@@ -197,6 +206,15 @@ export function validGardenState(value: unknown): boolean {
       !Number.isInteger(value.scrapsSpent) ||
       value.scrapsSpent < 0 ||
       value.scrapsSpent > 99999)
+  ) {
+    return false;
+  }
+  if (
+    value.scrapsBonus !== undefined &&
+    (typeof value.scrapsBonus !== "number" ||
+      !Number.isInteger(value.scrapsBonus) ||
+      value.scrapsBonus < 0 ||
+      value.scrapsBonus > 99999)
   ) {
     return false;
   }

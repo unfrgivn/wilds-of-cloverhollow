@@ -138,6 +138,8 @@ Whoa, it smells like warm cinnamon! I'll keep it in our clubhouse chest! # speak
 + [Just saying hi!]
     Always a treat to see your smiling face, Fae! Come back anytime. # speaker: Chef Bea
     -> DONE
++ {errand_sprout_market and not errand_sprout_cafe} [Deliver Town Sprout to cafe]
+    -> town_sprout_cafe
 
 === park_spice_tin ===
 {spice_found: -> after}
@@ -353,7 +355,7 @@ Need any critter treats or trail snacks for your backpack today? # speaker: Groc
 }
 -> market_shop
 = market_shop
-{coins() < 5:
+{coins() < 5 and not (errand_sprout_active and not errand_sprout_market):
     Trail Snacks are 5 coins and critter treats are 8 coins apiece. Stop back in anytime your pockets jingle! # speaker: Grocer Pippin
     -> DONE
 }
@@ -374,6 +376,8 @@ Need any critter treats or trail snacks for your backpack today? # speaker: Groc
 + [Just browsing!]
     Take your time! The jam shelves smell especially cozy today. # speaker: Grocer Pippin
     -> DONE
++ {errand_sprout_active and not errand_sprout_market} [Pick up Town Sprout parcel]
+    -> town_sprout_market
 
 === garden_seed_stall ===
 Fresh biome seed packets for your Clubhouse planter beds! Every critter you calm helps them bloom. # speaker: Grocer Pippin

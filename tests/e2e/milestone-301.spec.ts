@@ -78,7 +78,7 @@ test.describe("Milestone 301: Playground Valley Chronicle & Boot Reduced-Motion 
       const card = page.locator(".journal-chronicle-card");
       const questsTab = card.locator('.journal-chronicle-tab[data-chronicle-tab="quests"]');
       const scenesTab = card.locator('.journal-chronicle-tab[data-chronicle-tab="scenes"]');
-      await expect(questsTab).toHaveText("Town Quests · 0/5");
+      await expect(questsTab).toHaveText("Town Quests · 0/8");
 
       const locketCard = card.locator('.journal-quest-card[data-quest="brass-locket"]');
       await expect(locketCard).toBeVisible();
@@ -119,7 +119,7 @@ test.describe("Milestone 301: Playground Valley Chronicle & Boot Reduced-Motion 
         milo_revealed: false,
       });
       await openChronicle(page);
-      await expect(questsTab).toHaveText("Town Quests · 1/5");
+      await expect(questsTab).toHaveText("Town Quests · 1/8");
       await expect(locketCard).toHaveAttribute("data-quest-status", "done");
       await expect(locketCard).toContainText("✓ Completed");
       await expect(locketCard).toContainText("✓ Playground Sandbox");

@@ -25,6 +25,7 @@ export type GardenState = {
   blooms?: Record<string, number>;
   totalHarvests?: number;
   scrapsSpent?: number;
+  scrapsBonus?: number;
   chaptersSeen?: number;
   starterClaimed?: boolean;
 };
@@ -194,7 +195,8 @@ export function availableStarScraps(
   const earned =
     totalCalmsCount(state) + totalCaughtFish(state) + state.stickers.length;
   const spent = state.garden?.scrapsSpent ?? 0;
-  return Math.max(0, earned - spent);
+  const bonus = state.garden?.scrapsBonus ?? 0;
+  return Math.max(0, earned + bonus - spent);
 }
 
 export function storyChapterCount(world: World, state: Pick<State, "ink">): number {

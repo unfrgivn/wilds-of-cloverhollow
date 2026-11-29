@@ -536,6 +536,15 @@
         "y": 775
       },
       "prompt": "Look"
+    },
+    {
+      "id": "park-errand-post",
+      "knot": "park_errand_post",
+      "point": {
+        "x": 660,
+        "y": 640
+      },
+      "prompt": "Look"
     }
   ],
   "spawns": {

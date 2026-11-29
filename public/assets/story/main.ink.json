@@ -19,6 +19,7 @@
       "\n",
       "\n",
       "\n",
+      "\n",
       [
         "done",
         {
@@ -18120,6 +18121,20 @@
             "*": ".^.c-3",
             "flg": 4
           },
+          "ev",
+          "str",
+          "^Coral Pier Catch-of-the-Tide orders",
+          "/str",
+          {
+            "VAR?": "ready_fish"
+          },
+          0,
+          ">",
+          "/ev",
+          {
+            "*": ".^.c-4",
+            "flg": 5
+          },
           {
             "c-0": [
               "\n",
@@ -18178,6 +18193,17 @@
               "#",
               "^speaker: Bay keeper",
               "/#",
+              "\n",
+              {
+                "->": ".^.^.g-0"
+              },
+              null
+            ],
+            "c-4": [
+              "^ ",
+              {
+                "->": "catch_of_the_tide"
+              },
               "\n",
               {
                 "->": ".^.^.g-0"
@@ -35354,6 +35380,23 @@
                 "*": ".^.c-4",
                 "flg": 4
               },
+              "ev",
+              "str",
+              "^Deliver Town Sprout to cafe",
+              "/str",
+              {
+                "VAR?": "errand_sprout_market"
+              },
+              {
+                "VAR?": "errand_sprout_cafe"
+              },
+              "!",
+              "&&",
+              "/ev",
+              {
+                "*": ".^.c-5",
+                "flg": 5
+              },
               {
                 "c-0": [
                   "\n",
@@ -35415,6 +35458,13 @@
                   "/#",
                   "\n",
                   "done",
+                  null
+                ],
+                "c-5": [
+                  "\n",
+                  {
+                    "->": "town_sprout_cafe"
+                  },
                   null
                 ]
               }
@@ -37480,6 +37530,16 @@
               },
               5,
               "<",
+              {
+                "VAR?": "errand_sprout_active"
+              },
+              {
+                "VAR?": "errand_sprout_market"
+              },
+              "!",
+              "&&",
+              "!",
+              "&&",
               "/ev",
               [
                 {
@@ -37496,7 +37556,7 @@
                     "\n",
                     "done",
                     {
-                      "->": ".^.^.^.6"
+                      "->": ".^.^.^.12"
                     },
                     null
                   ]
@@ -37581,6 +37641,23 @@
                 "*": ".^.c-5",
                 "flg": 4
               },
+              "ev",
+              "str",
+              "^Pick up Town Sprout parcel",
+              "/str",
+              {
+                "VAR?": "errand_sprout_active"
+              },
+              {
+                "VAR?": "errand_sprout_market"
+              },
+              "!",
+              "&&",
+              "/ev",
+              {
+                "*": ".^.c-6",
+                "flg": 5
+              },
               {
                 "c-0": [
                   "\n",
@@ -37652,6 +37729,13 @@
                   "/#",
                   "\n",
                   "done",
+                  null
+                ],
+                "c-6": [
+                  "\n",
+                  {
+                    "->": "town_sprout_market"
+                  },
                   null
                 ]
               }
@@ -58788,6 +58872,1713 @@
           ]
         }
       ],
+      "town_errand_board": [
+        [
+          "^Cloverhollow Plaza's errand post! Flora's sprout notes and Gus's yellow ribbons flutter in the breeze. ",
+          "#",
+          "^speaker: Notice board",
+          "/#",
+          "\n",
+          "ev",
+          "str",
+          "^Help with the Town Sprout relay",
+          "/str",
+          {
+            "VAR?": "errand_sprout_active"
+          },
+          "!",
+          "/ev",
+          {
+            "*": ".^.c-0",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Finish the Town Sprout relay",
+          "/str",
+          {
+            "VAR?": "errand_sprout_active"
+          },
+          {
+            "VAR?": "errand_sprout_playground"
+          },
+          "&&",
+          "/ev",
+          {
+            "*": ".^.c-1",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Check Town Sprout relay stops",
+          "/str",
+          {
+            "VAR?": "errand_sprout_active"
+          },
+          {
+            "VAR?": "errand_sprout_playground"
+          },
+          "!",
+          "&&",
+          "/ev",
+          {
+            "*": ".^.c-2",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Take a Plaza Bulletin errand",
+          "/str",
+          {
+            "VAR?": "errand_bulletin_active"
+          },
+          "!",
+          "/ev",
+          {
+            "*": ".^.c-3",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Return the Plaza Bulletin slip",
+          "/str",
+          {
+            "VAR?": "errand_bulletin_active"
+          },
+          {
+            "VAR?": "errand_bulletin_park"
+          },
+          "&&",
+          "/ev",
+          {
+            "*": ".^.c-4",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Check Plaza Bulletin stop",
+          "/str",
+          {
+            "VAR?": "errand_bulletin_active"
+          },
+          {
+            "VAR?": "errand_bulletin_park"
+          },
+          "!",
+          "&&",
+          "/ev",
+          {
+            "*": ".^.c-5",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Listen for the four-note morning hum",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-6",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Step back",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-7",
+            "flg": 4
+          },
+          {
+            "c-0": [
+              "\n",
+              {
+                "->": "town_sprout"
+              },
+              null
+            ],
+            "c-1": [
+              "\n",
+              {
+                "->": "town_sprout"
+              },
+              null
+            ],
+            "c-2": [
+              "\n",
+              {
+                "->": "town_sprout"
+              },
+              null
+            ],
+            "c-3": [
+              "\n",
+              {
+                "->": "plaza_bulletin"
+              },
+              null
+            ],
+            "c-4": [
+              "\n",
+              {
+                "->": "plaza_bulletin"
+              },
+              null
+            ],
+            "c-5": [
+              "\n",
+              {
+                "->": "plaza_bulletin"
+              },
+              null
+            ],
+            "c-6": [
+              "\n",
+              {
+                "->": "echo_sprout_song"
+              },
+              null
+            ],
+            "c-7": [
+              "\n",
+              "^Plenty of sunny town errands pinned for later! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              null
+            ]
+          }
+        ],
+        null
+      ],
+      "park_errand_post": [
+        [
+          "^A cozy clover post by Meadow Park's walkway for town deliveries and picnic notes. ",
+          "#",
+          "^speaker: Notice board",
+          "/#",
+          "\n",
+          "ev",
+          "str",
+          "^Share a Town Sprout at Meadow Park",
+          "/str",
+          {
+            "VAR?": "errand_sprout_cafe"
+          },
+          {
+            "VAR?": "errand_sprout_park"
+          },
+          "!",
+          "&&",
+          "/ev",
+          {
+            "*": ".^.c-0",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Deliver the Plaza Bulletin slip",
+          "/str",
+          {
+            "VAR?": "errand_bulletin_active"
+          },
+          {
+            "VAR?": "errand_bulletin_park"
+          },
+          "!",
+          "&&",
+          "/ev",
+          {
+            "*": ".^.c-1",
+            "flg": 5
+          },
+          "ev",
+          "str",
+          "^Inspect the sunny ribbon by the meadow",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-2",
+            "flg": 4
+          },
+          "ev",
+          "str",
+          "^Step back",
+          "/str",
+          "/ev",
+          {
+            "*": ".^.c-3",
+            "flg": 4
+          },
+          {
+            "c-0": [
+              "\n",
+              {
+                "->": "town_sprout_park"
+              },
+              null
+            ],
+            "c-1": [
+              "\n",
+              {
+                "->": "plaza_bulletin_park"
+              },
+              null
+            ],
+            "c-2": [
+              "\n",
+              {
+                "->": "echo_park_ribbon"
+              },
+              null
+            ],
+            "c-3": [
+              "\n",
+              "^The meadow clover smells extra sweet today! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              null
+            ]
+          }
+        ],
+        null
+      ],
+      "town_sprout": [
+        "ev",
+        {
+          "VAR?": "errand_sprout_active"
+        },
+        "!",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^\"Town Sprout Relay! Pick up Pippin's parcel at the market, share sprouts at the cafe, park, and playground, then return here!\" ",
+              "#",
+              "^speaker: Flora ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Take the Town Sprout relay",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Maybe later",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.5"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_active",
+                    "re": true
+                  },
+                  "^First stop: Grocer Pippin at Cloverhollow Market! ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^sound: chime-green",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"No hurry, dear! The sprouts will stay cozy and fresh.\" ",
+                  "#",
+                  "^speaker: Flora ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        {
+          "VAR?": "errand_sprout_active"
+        },
+        {
+          "VAR?": "errand_sprout_playground"
+        },
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Flora claps her gardening gloves together. \"Every corner of Cloverhollow has a sunny sprout now! What a wonderful relay, Fae!\" ",
+              "#",
+              "^speaker: Flora ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Finish Town Sprout relay",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Keep it for later",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.13"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "^\"Here are twelve coins, a warm biscuit snack, and a Sunberry Seed packet for your own garden!\" ",
+                  "#",
+                  "^speaker: Flora ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^gift: coins 12 ",
+                  "/#",
+                  "#",
+                  "^gift: snack 1 ",
+                  "/#",
+                  "#",
+                  "^gift: seed sunberry 1 ",
+                  "/#",
+                  "#",
+                  "^sound: chime-yellow",
+                  "/#",
+                  "\n",
+                  "ev",
+                  false,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_active",
+                    "re": true
+                  },
+                  "ev",
+                  false,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_market",
+                    "re": true
+                  },
+                  "ev",
+                  false,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_cafe",
+                    "re": true
+                  },
+                  "ev",
+                  false,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_park",
+                    "re": true
+                  },
+                  "ev",
+                  false,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_playground",
+                    "re": true
+                  },
+                  "ev",
+                  {
+                    "VAR?": "errand_sprout_completions"
+                  },
+                  1,
+                  "+",
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_completions",
+                    "re": true
+                  },
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_done_once",
+                    "re": true
+                  },
+                  "ev",
+                  {
+                    "VAR?": "errand_sprout_completions"
+                  },
+                  2,
+                  ">=",
+                  "/ev",
+                  [
+                    {
+                      "->": ".^.b",
+                      "c": true
+                    },
+                    {
+                      "b": [
+                        "\n",
+                        "^\"And a bonus crisp Orchard Apple and six extra coins for Cloverhollow's star courier!\" ",
+                        "#",
+                        "^speaker: Flora ",
+                        "/#",
+                        "#",
+                        "^expr: happy ",
+                        "/#",
+                        "#",
+                        "^gift: coins 6 ",
+                        "/#",
+                        "#",
+                        "^gift: treat orchard-apple 1",
+                        "/#",
+                        "\n",
+                        {
+                          "->": ".^.^.^.57"
+                        },
+                        null
+                      ]
+                    }
+                  ],
+                  "nop",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"Whenever you're ready to wrap up the relay, dear!\" ",
+                  "#",
+                  "^speaker: Flora ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        {
+          "VAR?": "errand_sprout_active"
+        },
+        {
+          "VAR?": "errand_sprout_playground"
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              [
+                "ev",
+                {
+                  "VAR?": "errand_sprout_market"
+                },
+                "!",
+                "/ev",
+                {
+                  "->": ".^.b",
+                  "c": true
+                },
+                {
+                  "b": [
+                    "\n",
+                    "^\"First stop: Grocer Pippin at Cloverhollow Market has the sunny sprout parcel waiting!\" ",
+                    "#",
+                    "^speaker: Flora ",
+                    "/#",
+                    "#",
+                    "^expr: happy",
+                    "/#",
+                    "\n",
+                    {
+                      "->": ".^.^.^.5"
+                    },
+                    null
+                  ]
+                }
+              ],
+              [
+                "ev",
+                {
+                  "VAR?": "errand_sprout_market"
+                },
+                {
+                  "VAR?": "errand_sprout_cafe"
+                },
+                "!",
+                "&&",
+                "/ev",
+                {
+                  "->": ".^.b",
+                  "c": true
+                },
+                {
+                  "b": [
+                    "\n",
+                    "^\"Next stop: Chef Bea at Bon Appetit Cafe would love a fresh sprout for her sunny salad tray!\" ",
+                    "#",
+                    "^speaker: Flora ",
+                    "/#",
+                    "#",
+                    "^expr: happy",
+                    "/#",
+                    "\n",
+                    {
+                      "->": ".^.^.^.5"
+                    },
+                    null
+                  ]
+                }
+              ],
+              [
+                "ev",
+                {
+                  "VAR?": "errand_sprout_cafe"
+                },
+                {
+                  "VAR?": "errand_sprout_park"
+                },
+                "!",
+                "&&",
+                "/ev",
+                {
+                  "->": ".^.b",
+                  "c": true
+                },
+                {
+                  "b": [
+                    "\n",
+                    "^\"Next stop: share a sprout with Grandma Hazel over in Meadow Park!\" ",
+                    "#",
+                    "^speaker: Flora ",
+                    "/#",
+                    "#",
+                    "^expr: happy",
+                    "/#",
+                    "\n",
+                    {
+                      "->": ".^.^.^.5"
+                    },
+                    null
+                  ]
+                }
+              ],
+              [
+                {
+                  "->": ".^.b"
+                },
+                {
+                  "b": [
+                    "\n",
+                    "^\"Last stop: tuck the final sunny sprout beside the Cloverhollow Playground sandbox, then come right back!\" ",
+                    "#",
+                    "^speaker: Flora ",
+                    "/#",
+                    "#",
+                    "^expr: happy",
+                    "/#",
+                    "\n",
+                    {
+                      "->": ".^.^.^.5"
+                    },
+                    null
+                  ]
+                }
+              ],
+              "nop",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.22"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "done",
+        null
+      ],
+      "town_sprout_market": [
+        "ev",
+        {
+          "VAR?": "errand_sprout_active"
+        },
+        {
+          "VAR?": "errand_sprout_market"
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^\"A fresh Town Sprout parcel for Flora's relay? Right here in the front crate, wrapped in damp moss!\" ",
+              "#",
+              "^speaker: Grocer Pippin ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Pick up the sprout parcel",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Not yet",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.7"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_market",
+                    "re": true
+                  },
+                  "^Fae slips the sunny sprout parcel into her pouch. Onward to Chef Bea at Bon Appetit Cafe! ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^sound: chime-green",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"I'll keep the sprouts cool and misted right here for you, Fae!\" ",
+                  "#",
+                  "^speaker: Grocer Pippin ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "done",
+        null
+      ],
+      "town_sprout_cafe": [
+        "ev",
+        {
+          "VAR?": "errand_sprout_market"
+        },
+        {
+          "VAR?": "errand_sprout_cafe"
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^\"Ooh, a Town Sprout delivery straight from Pippin's crate? My sunny salad tray is going to sparkle!\" ",
+              "#",
+              "^speaker: Chef Bea ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Hand over a sprout",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Keep it safe",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.7"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_cafe",
+                    "re": true
+                  },
+                  "^Chef Bea tucks the crisp sprout into a ribboned bowl. Next stop: Grandma Hazel in Meadow Park! ",
+                  "#",
+                  "^speaker: Chef Bea ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^sound: chime-green",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"No rush, sweetie! My kitchen door is always open.\" ",
+                  "#",
+                  "^speaker: Chef Bea ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "done",
+        null
+      ],
+      "town_sprout_park": [
+        "ev",
+        {
+          "VAR?": "errand_sprout_cafe"
+        },
+        {
+          "VAR?": "errand_sprout_park"
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Grandma Hazel smiles warmly. \"Is that one of Flora's sunny Town Sprouts for the Meadow Park flower border?\" ",
+              "#",
+              "^speaker: Grandma Hazel ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Share the sprout with Grandma Hazel",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Not now",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.7"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_park",
+                    "re": true
+                  },
+                  "^\"Oh, how lovely! Now tuck that last sprout by the Playground sandbox and hurry back to Flora!\" ",
+                  "#",
+                  "^speaker: Grandma Hazel ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^sound: chime-green",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"Whenever you have a spare moment, dearie.\" ",
+                  "#",
+                  "^speaker: Grandma Hazel ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "done",
+        null
+      ],
+      "town_sprout_playground": [
+        "ev",
+        {
+          "VAR?": "errand_sprout_park"
+        },
+        {
+          "VAR?": "errand_sprout_playground"
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^A sunny corner beside the Cloverhollow Playground sandbox is freshly pattered and ready for Flora's final relay sprout! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Plant a sprout beside the sandbox",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Not now",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.7"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_sprout_playground",
+                    "re": true
+                  },
+                  "^Fae tucks the sunny sprout neatly by the pink sand. Time to head back to Flora in Town Plaza! ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^sound: chime-green",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^Fae keeps the little sprout safe in her pouch for now. ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: neutral",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "^A tidy patch of warm pink sand beside the swings. Plenty of room for a sunny Town Sprout if Flora starts a relay! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "plaza_bulletin": [
+        "ev",
+        {
+          "VAR?": "errand_bulletin_active"
+        },
+        "!",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Mailman Gus taps a crisp yellow ribbon slip. \"Say, Fae! Could you carry today's sunny Plaza Bulletin over to Grandma Hazel in Meadow Park and bring back her RSVP?\" ",
+              "#",
+              "^speaker: Mailman Gus ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Take the Plaza Bulletin errand",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Maybe later",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.5"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_bulletin_active",
+                    "re": true
+                  },
+                  "^Fae clips the bulletin slip to her journal. Off to Grandma Hazel in Meadow Park! ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^sound: chime-green",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"No trouble at all, junior carrier! My satchel stays right here.\" ",
+                  "#",
+                  "^speaker: Mailman Gus ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        {
+          "VAR?": "errand_bulletin_active"
+        },
+        {
+          "VAR?": "errand_bulletin_park"
+        },
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^\"Grandma Hazel's cheerful RSVP slip, signed with a little clover doodle! Express delivery as always, Fae!\" ",
+              "#",
+              "^speaker: Mailman Gus ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Return the bulletin slip",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Keep it for later",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.13"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "^\"Take eight shiny coins, a mail-route snack, and a sweet Berry Swirl Cone for your speedy boots!\" ",
+                  "#",
+                  "^speaker: Mailman Gus ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^gift: coins 8 ",
+                  "/#",
+                  "#",
+                  "^gift: snack 1 ",
+                  "/#",
+                  "#",
+                  "^gift: treat berry-cone 1 ",
+                  "/#",
+                  "#",
+                  "^sound: chime-yellow",
+                  "/#",
+                  "\n",
+                  "ev",
+                  false,
+                  "/ev",
+                  {
+                    "VAR=": "errand_bulletin_active",
+                    "re": true
+                  },
+                  "ev",
+                  false,
+                  "/ev",
+                  {
+                    "VAR=": "errand_bulletin_park",
+                    "re": true
+                  },
+                  "ev",
+                  {
+                    "VAR?": "errand_bulletin_completions"
+                  },
+                  1,
+                  "+",
+                  "/ev",
+                  {
+                    "VAR=": "errand_bulletin_completions",
+                    "re": true
+                  },
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_bulletin_done_once",
+                    "re": true
+                  },
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"I'll be right here on the cobblestones when you're ready to log it!\" ",
+                  "#",
+                  "^speaker: Mailman Gus ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        {
+          "VAR?": "errand_bulletin_active"
+        },
+        {
+          "VAR?": "errand_bulletin_park"
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^\"Carry that sunny Plaza Bulletin over to Grandma Hazel in Meadow Park, then bring her RSVP slip right back here!\" ",
+              "#",
+              "^speaker: Mailman Gus ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.22"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "done",
+        null
+      ],
+      "plaza_bulletin_park": [
+        "ev",
+        {
+          "VAR?": "errand_bulletin_active"
+        },
+        {
+          "VAR?": "errand_bulletin_park"
+        },
+        "!",
+        "&&",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^\"Why, is that Mailman Gus's sunny Plaza Bulletin for the neighborhood picnic? Let me jot a cheerful clover note right on the RSVP slip!\" ",
+              "#",
+              "^speaker: Grandma Hazel ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Collect Grandma Hazel's RSVP slip",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Not now",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.7"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_bulletin_park",
+                    "re": true
+                  },
+                  "^Grandma Hazel hands back the folded slip with a smile. Back to Mailman Gus in Town Plaza! ",
+                  "#",
+                  "^speaker: Fae ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^sound: chime-green",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"I'll keep my pencil handy on the bench, dearie.\" ",
+                  "#",
+                  "^speaker: Grandma Hazel ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "done",
+        null
+      ],
+      "catch_of_the_tide": [
+        "ev",
+        {
+          "VAR?": "errand_fish_orders_started"
+        },
+        "!",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "ev",
+              true,
+              "/ev",
+              {
+                "VAR=": "errand_fish_orders_started",
+                "re": true
+              },
+              "^Coral Pier Board: \"CATCH-OF-THE-TIDE ORDERS! Trade any fresh Bubblegum Bay catch for harbor coins and chewy Sea-Salt Taffy!\" ",
+              "#",
+              "^speaker: Bay keeper ",
+              "/#",
+              "#",
+              "^expr: happy ",
+              "/#",
+              "#",
+              "^sound: chime-blue",
+              "/#",
+              "\n",
+              {
+                "->": ".^.^.^.5"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        "ev",
+        {
+          "x()": "fishCount"
+        },
+        1,
+        ">=",
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^\"Fresh sea air and a sparkling catch in your bucket! Ready to fill today's Catch-of-the-Tide order, Fae?\" ",
+              "#",
+              "^speaker: Bay keeper ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "ev",
+              "str",
+              "^Deliver a caught fish for the Catch-of-the-Tide order",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-0",
+                "flg": 4
+              },
+              "ev",
+              "str",
+              "^Not now",
+              "/str",
+              "/ev",
+              {
+                "*": ".^.c-1",
+                "flg": 4
+              },
+              {
+                "->": ".^.^.^.14"
+              },
+              {
+                "c-0": [
+                  "\n",
+                  "^\"Ooh, what a gleaming bay catch! Ten harbor coins and a bag of chewy Sea-Salt Taffy, fresh off the pier!\" ",
+                  "#",
+                  "^speaker: Bay keeper ",
+                  "/#",
+                  "#",
+                  "^expr: happy ",
+                  "/#",
+                  "#",
+                  "^trade-fish: coins 10 ",
+                  "/#",
+                  "#",
+                  "^gift: treat sea-salt-taffy 1 ",
+                  "/#",
+                  "#",
+                  "^sound: chime-yellow",
+                  "/#",
+                  "\n",
+                  "ev",
+                  {
+                    "VAR?": "errand_fish_orders"
+                  },
+                  1,
+                  "+",
+                  "/ev",
+                  {
+                    "VAR=": "errand_fish_orders",
+                    "re": true
+                  },
+                  "ev",
+                  true,
+                  "/ev",
+                  {
+                    "VAR=": "errand_fish_done_once",
+                    "re": true
+                  },
+                  "ev",
+                  {
+                    "VAR?": "errand_fish_orders"
+                  },
+                  3,
+                  ">=",
+                  "/ev",
+                  [
+                    {
+                      "->": ".^.b",
+                      "c": true
+                    },
+                    {
+                      "b": [
+                        "\n",
+                        "^\"Three tide orders filled! The whole pier cheers for Cloverhollow's favorite angler! Here's a bonus snack and five extra coins!\" ",
+                        "#",
+                        "^speaker: Bay keeper ",
+                        "/#",
+                        "#",
+                        "^expr: happy ",
+                        "/#",
+                        "#",
+                        "^gift: snack 1 ",
+                        "/#",
+                        "#",
+                        "^gift: coins 5",
+                        "/#",
+                        "\n",
+                        {
+                          "->": ".^.^.^.34"
+                        },
+                        null
+                      ]
+                    }
+                  ],
+                  "nop",
+                  "\n",
+                  "done",
+                  null
+                ],
+                "c-1": [
+                  "\n",
+                  "^\"Your catch stays safe in your bucket; the Coral Pier board is always open!\" ",
+                  "#",
+                  "^speaker: Bay keeper ",
+                  "/#",
+                  "#",
+                  "^expr: happy",
+                  "/#",
+                  "\n",
+                  "done",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "->": ".^.b"
+          },
+          {
+            "b": [
+              "\n",
+              "^\"Cast a line off Bubblegum Bay's pier and catch a fish first, then bring it right back for a Catch-of-the-Tide order!\" ",
+              "#",
+              "^speaker: Bay keeper ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.14"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
+        null
+      ],
+      "echo_sprout_song": [
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "echo_sprout_song_seen",
+          "re": true
+        },
+        "^Flora lowers her watering can and smiles. \"Earlier this morning, a quiet classmate lingered by my marigolds humming a gentle four-note countdown tune.\" ",
+        "#",
+        "^speaker: Flora ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^\"They left a tiny crayon star beside the watering spout and whispered, 'Save a sunny sprout for the relay,' before hurrying off toward the market lane.\" ",
+        "#",
+        "^speaker: Flora ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^A soft four-note melody and a shy crayon star... whoever stopped by really loves Cloverhollow's little traditions! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "echo_park_ribbon": [
+        "ev",
+        true,
+        "/ev",
+        {
+          "VAR=": "echo_park_ribbon_seen",
+          "re": true
+        },
+        "^Grandma Hazel holds up a neat yellow ribbon looped around a jump rope. \"A shy neighbor kid tied this sunny ribbon by the meadow border before breakfast.\" ",
+        "#",
+        "^speaker: Grandma Hazel ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^\"Pinned inside was a tidy scrap of notebook paper saying, 'For tomorrow's playground relay, hope someone saves a turn for player two!'\" ",
+        "#",
+        "^speaker: Grandma Hazel ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "^Fae tucks the warm thought into her journal. Next time everyone gathers by the swings, we'll make sure nobody gets left out! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
       "global decl": [
         "ev",
         "str",
@@ -59615,6 +61406,70 @@
         false,
         {
           "VAR=": "playground_swing_memory_seen"
+        },
+        false,
+        {
+          "VAR=": "errand_sprout_active"
+        },
+        false,
+        {
+          "VAR=": "errand_sprout_market"
+        },
+        false,
+        {
+          "VAR=": "errand_sprout_cafe"
+        },
+        false,
+        {
+          "VAR=": "errand_sprout_park"
+        },
+        false,
+        {
+          "VAR=": "errand_sprout_playground"
+        },
+        0,
+        {
+          "VAR=": "errand_sprout_completions"
+        },
+        false,
+        {
+          "VAR=": "errand_sprout_done_once"
+        },
+        false,
+        {
+          "VAR=": "errand_bulletin_active"
+        },
+        false,
+        {
+          "VAR=": "errand_bulletin_park"
+        },
+        0,
+        {
+          "VAR=": "errand_bulletin_completions"
+        },
+        false,
+        {
+          "VAR=": "errand_bulletin_done_once"
+        },
+        false,
+        {
+          "VAR=": "errand_fish_orders_started"
+        },
+        0,
+        {
+          "VAR=": "errand_fish_orders"
+        },
+        false,
+        {
+          "VAR=": "errand_fish_done_once"
+        },
+        false,
+        {
+          "VAR=": "echo_sprout_song_seen"
+        },
+        false,
+        {
+          "VAR=": "echo_park_ribbon_seen"
         },
         "/ev",
         "end",

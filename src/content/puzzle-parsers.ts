@@ -2,56 +2,39 @@ import type {
   AreaPuzzles,
   Direction,
   GrapplePostDef,
-  GrapplePostKind,
-  PressurePlateDef,
-  PrismEmitterDef,
-  PrismMirrorDef,
-  PrismOrientation,
-  PrismReceiverDef,
-  PushableDef,
-  PushableKind,
   PuzzleGoalDef,
   ResonanceBellDef,
-  ResonanceBellStyle,
   SteppingStoneGroupDef,
   VineBridgeDef,
-  VineBridgeStyle,
 } from "../core";
 import {
   array,
   direction,
   field,
   isInteger,
-  isPositive,
   nonEmptyString,
   number,
   point,
   polygon,
   record,
-  strings,
 } from "./parsers";
+import {
+  isBellStyle,
+  isBridgeStyle,
+  isGrappleKind,
+  optionalBoolean,
+  optionalNonEmptyString,
+  optionalPositive,
+  optionalStringList,
+  parseEmitters,
+  parseMirrors,
+  parsePlates,
+  parsePushables,
+  parseReceivers,
+  parseUniqueIds,
+} from "./puzzle-element-parsers";
 
-function isPushableKind(value: unknown): value is PushableKind {
-  return value === "rock" || value === "crate" || value === "snowball";
-}
-
-function isPrismOrientation(value: unknown): value is PrismOrientation {
-  return value === "ne" || value === "se" || value === "sw" || value === "nw";
-}
-
-function isBellStyle(value: unknown): value is ResonanceBellStyle {
-  return value === "bell" || value === "seashell" || value === "shrine";
-}
-
-function isGrappleKind(value: unknown): value is GrapplePostKind {
-  return value === "post" || value === "lever" || value === "swing";
-}
-
-function isBridgeStyle(value: unknown): value is VineBridgeStyle {
-  return value === "vine" || value === "barrier";
-}
-
-function optionalPositive(
+function optionalNonNegativeInt(
   source: Record<string, unknown>,
   key: string,
   file: string,
@@ -59,174 +42,8 @@ function optionalPositive(
 ): number | undefined {
   const item = source[key];
   if (item === undefined) return undefined;
-  field(isPositive(item), file, label);
+  field(isInteger(item) && item >= 0, file, label);
   return item;
-}
-
-function optionalBoolean(
-  source: Record<string, unknown>,
-  key: string,
-  file: string,
-  label: string,
-): boolean | undefined {
-  const item = source[key];
-  if (item === undefined) return undefined;
-  field(typeof item === "boolean", file, label);
-  return item;
-}
-
-function optionalNonEmptyString(
-  source: Record<string, unknown>,
-  key: string,
-  file: string,
-  label: string,
-): string | undefined {
-  const item = source[key];
-  if (item === undefined) return undefined;
-  field(typeof item === "string" && item.trim().length > 0, file, label);
-  return item;
-}
-
-function optionalStringList(
-  source: Record<string, unknown>,
-  key: string,
-  file: string,
-  label: string,
-): string[] | undefined {
-  const item = source[key];
-  if (item === undefined) return undefined;
-  field(strings(item) && item.every((entry) => entry.trim().length > 0), file, label);
-  return [...item];
-}
-
-function parseUniqueIds(ids: string[], file: string, section: string): Set<string> {
-  const seen = new Set<string>();
-  for (const id of ids) {
-    field(!seen.has(id), file, `${section}.${id} (duplicate id)`);
-    seen.add(id);
-  }
-  return seen;
-}
-
-function parsePushables(value: unknown, file: string): PushableDef[] | undefined {
-  if (value === undefined) return undefined;
-  field(array(value), file, "puzzles.pushables");
-  return value.map((item, index) => {
-    const label = `puzzles.pushables[${index}]`;
-    field(record(item), file, label);
-    const id = nonEmptyString(item, "id", file, `${label}.id`);
-    field(isPushableKind(item.kind), file, `${label}.kind`);
-    const x = number(item, "x", file, `${label}.x`);
-    const y = number(item, "y", file, `${label}.y`);
-    const radius = optionalPositive(item, "radius", file, `${label}.radius`);
-    const slides = optionalBoolean(item, "slides", file, `${label}.slides`);
-    const lassoable = optionalBoolean(item, "lassoable", file, `${label}.lassoable`);
-    return {
-      id,
-      kind: item.kind,
-      x,
-      y,
-      ...(radius === undefined ? {} : { radius }),
-      ...(slides === undefined ? {} : { slides }),
-      ...(lassoable === undefined ? {} : { lassoable }),
-    };
-  });
-}
-
-function parsePlates(value: unknown, file: string): PressurePlateDef[] | undefined {
-  if (value === undefined) return undefined;
-  field(array(value), file, "puzzles.plates");
-  return value.map((item, index) => {
-    const label = `puzzles.plates[${index}]`;
-    field(record(item), file, label);
-    const id = nonEmptyString(item, "id", file, `${label}.id`);
-    const x = number(item, "x", file, `${label}.x`);
-    const y = number(item, "y", file, `${label}.y`);
-    const radius = optionalPositive(item, "radius", file, `${label}.radius`);
-    const companionHold = optionalBoolean(item, "companionHold", file, `${label}.companionHold`);
-    const preferredCompanion = optionalNonEmptyString(
-      item,
-      "preferredCompanion",
-      file,
-      `${label}.preferredCompanion`,
-    );
-    const requiredCompanion = optionalNonEmptyString(
-      item,
-      "requiredCompanion",
-      file,
-      `${label}.requiredCompanion`,
-    );
-    return {
-      id,
-      x,
-      y,
-      ...(radius === undefined ? {} : { radius }),
-      ...(companionHold === undefined ? {} : { companionHold }),
-      ...(preferredCompanion === undefined ? {} : { preferredCompanion }),
-      ...(requiredCompanion === undefined ? {} : { requiredCompanion }),
-    };
-  });
-}
-
-function parseEmitters(value: unknown, file: string): PrismEmitterDef[] | undefined {
-  if (value === undefined) return undefined;
-  field(array(value), file, "puzzles.emitters");
-  return value.map((item, index) => {
-    const label = `puzzles.emitters[${index}]`;
-    field(record(item), file, label);
-    const id = nonEmptyString(item, "id", file, `${label}.id`);
-    const x = number(item, "x", file, `${label}.x`);
-    const y = number(item, "y", file, `${label}.y`);
-    field(direction(item.direction), file, `${label}.direction`);
-    const requiresLantern = optionalBoolean(
-      item,
-      "requiresLantern",
-      file,
-      `${label}.requiresLantern`,
-    );
-    const lanternRange = optionalPositive(item, "lanternRange", file, `${label}.lanternRange`);
-    return {
-      id,
-      x,
-      y,
-      direction: item.direction,
-      ...(requiresLantern === undefined ? {} : { requiresLantern }),
-      ...(lanternRange === undefined ? {} : { lanternRange }),
-    };
-  });
-}
-
-function parseMirrors(value: unknown, file: string): PrismMirrorDef[] | undefined {
-  if (value === undefined) return undefined;
-  field(array(value), file, "puzzles.mirrors");
-  return value.map((item, index) => {
-    const label = `puzzles.mirrors[${index}]`;
-    field(record(item), file, label);
-    const id = nonEmptyString(item, "id", file, `${label}.id`);
-    const x = number(item, "x", file, `${label}.x`);
-    const y = number(item, "y", file, `${label}.y`);
-    field(isPrismOrientation(item.orientation), file, `${label}.orientation`);
-    return { id, x, y, orientation: item.orientation };
-  });
-}
-
-function parseReceivers(value: unknown, file: string): PrismReceiverDef[] | undefined {
-  if (value === undefined) return undefined;
-  field(array(value), file, "puzzles.receivers");
-  return value.map((item, index) => {
-    const label = `puzzles.receivers[${index}]`;
-    field(record(item), file, label);
-    const id = nonEmptyString(item, "id", file, `${label}.id`);
-    const x = number(item, "x", file, `${label}.x`);
-    const y = number(item, "y", file, `${label}.y`);
-    const radius = optionalPositive(item, "radius", file, `${label}.radius`);
-    return {
-      id,
-      x,
-      y,
-      ...(radius === undefined ? {} : { radius }),
-    };
-  });
 }
 
 function parseBells(value: unknown, file: string): ResonanceBellDef[] | undefined {
@@ -365,37 +182,13 @@ function parseGoals(value: unknown, file: string): PuzzleGoalDef[] | undefined {
     const label = `puzzles.goals[${index}]`;
     field(record(item), file, label);
     const id = nonEmptyString(item, "id", file, `${label}.id`);
-    const requirePlates = optionalStringList(
-      item,
-      "requirePlates",
-      file,
-      `${label}.requirePlates`,
-    );
-    const requireReceivers = optionalStringList(
-      item,
-      "requireReceivers",
-      file,
-      `${label}.requireReceivers`,
-    );
-    const requireBells = optionalStringList(item, "requireBells", file, `${label}.requireBells`);
-    const requireLevers = optionalStringList(
-      item,
-      "requireLevers",
-      file,
-      `${label}.requireLevers`,
-    );
-    const requireSteppingStones = optionalStringList(
-      item,
-      "requireSteppingStones",
-      file,
-      `${label}.requireSteppingStones`,
-    );
-    const requirePuzzles = optionalStringList(
-      item,
-      "requirePuzzles",
-      file,
-      `${label}.requirePuzzles`,
-    );
+    const list = (key: string) => optionalStringList(item, key, file, `${label}.${key}`);
+    const requirePlates = list("requirePlates");
+    const requireReceivers = list("requireReceivers");
+    const requireBells = list("requireBells");
+    const requireLevers = list("requireLevers");
+    const requireSteppingStones = list("requireSteppingStones");
+    const requirePuzzles = list("requirePuzzles");
     const totalReqs =
       (requirePlates?.length ?? 0) +
       (requireReceivers?.length ?? 0) +
@@ -409,32 +202,18 @@ function parseGoals(value: unknown, file: string): PuzzleGoalDef[] | undefined {
       file,
       `${label}.minPartySize`,
     );
-    field(
-      totalReqs > 0 || minPartySize !== undefined,
-      file,
-      `${label} (at least one requirement)`,
-    );
-    const inkVariable = optionalNonEmptyString(
+    field(totalReqs > 0 || minPartySize !== undefined, file, `${label} (at least one requirement)`);
+    const inkVariable = optionalNonEmptyString(item, "inkVariable", file, `${label}.inkVariable`);
+    const rewardCoins = optionalNonNegativeInt(item, "rewardCoins", file, `${label}.rewardCoins`);
+    const rewardSnacks = optionalNonNegativeInt(
       item,
-      "inkVariable",
-      file,
-      `${label}.inkVariable`,
-    );
-    const rawReward = item.rewardCoins;
-    field(
-      rawReward === undefined || (isInteger(rawReward) && rawReward >= 0),
-      file,
-      `${label}.rewardCoins`,
-    );
-    const rawRewardSnacks = item.rewardSnacks;
-    field(
-      rawRewardSnacks === undefined || (isInteger(rawRewardSnacks) && rawRewardSnacks >= 0),
+      "rewardSnacks",
       file,
       `${label}.rewardSnacks`,
     );
-    const rawRewardScraps = item.rewardScraps;
-    field(
-      rawRewardScraps === undefined || (isInteger(rawRewardScraps) && rawRewardScraps >= 0),
+    const rewardScraps = optionalNonNegativeInt(
+      item,
+      "rewardScraps",
       file,
       `${label}.rewardScraps`,
     );
@@ -448,9 +227,9 @@ function parseGoals(value: unknown, file: string): PuzzleGoalDef[] | undefined {
       ...(requirePuzzles === undefined ? {} : { requirePuzzles }),
       ...(minPartySize === undefined ? {} : { minPartySize }),
       ...(inkVariable === undefined ? {} : { inkVariable }),
-      ...(rawReward === undefined ? {} : { rewardCoins: rawReward }),
-      ...(rawRewardSnacks === undefined ? {} : { rewardSnacks: rawRewardSnacks }),
-      ...(rawRewardScraps === undefined ? {} : { rewardScraps: rawRewardScraps }),
+      ...(rewardCoins === undefined ? {} : { rewardCoins }),
+      ...(rewardSnacks === undefined ? {} : { rewardSnacks }),
+      ...(rewardScraps === undefined ? {} : { rewardScraps }),
     };
   });
 }
@@ -474,28 +253,18 @@ export function parseAreaPuzzles(
   const steppingStones = parseSteppingStones(value.steppingStones, file);
   const goals = parseGoals(value.goals, file);
 
-  parseUniqueIds((pushables ?? []).map((item) => item.id), file, "puzzles.pushables");
-  const plateIds = parseUniqueIds((plates ?? []).map((item) => item.id), file, "puzzles.plates");
-  parseUniqueIds((emitters ?? []).map((item) => item.id), file, "puzzles.emitters");
-  parseUniqueIds((mirrors ?? []).map((item) => item.id), file, "puzzles.mirrors");
-  const receiverIds = parseUniqueIds(
-    (receivers ?? []).map((item) => item.id),
-    file,
-    "puzzles.receivers",
-  );
-  const bellIds = parseUniqueIds((bells ?? []).map((item) => item.id), file, "puzzles.bells");
-  const grappleIds = parseUniqueIds(
-    (grapples ?? []).map((item) => item.id),
-    file,
-    "puzzles.grapples",
-  );
-  parseUniqueIds((bridges ?? []).map((item) => item.id), file, "puzzles.bridges");
-  const steppingIds = parseUniqueIds(
-    (steppingStones ?? []).map((item) => item.id),
-    file,
-    "puzzles.steppingStones",
-  );
-  const goalIds = parseUniqueIds((goals ?? []).map((item) => item.id), file, "puzzles.goals");
+  const ids = (list: readonly { id: string }[] | undefined, section: string): Set<string> =>
+    parseUniqueIds((list ?? []).map((item) => item.id), file, section);
+  ids(pushables, "puzzles.pushables");
+  const plateIds = ids(plates, "puzzles.plates");
+  ids(emitters, "puzzles.emitters");
+  ids(mirrors, "puzzles.mirrors");
+  const receiverIds = ids(receivers, "puzzles.receivers");
+  const bellIds = ids(bells, "puzzles.bells");
+  const grappleIds = ids(grapples, "puzzles.grapples");
+  ids(bridges, "puzzles.bridges");
+  const steppingIds = ids(steppingStones, "puzzles.steppingStones");
+  const goalIds = ids(goals, "puzzles.goals");
 
   for (const bridge of bridges ?? []) {
     field(goalIds.has(bridge.opensOn), file, `puzzles.bridges.${bridge.id}.opensOn`);
@@ -517,21 +286,16 @@ export function parseAreaPuzzles(
     }
   }
   for (const goal of goals ?? []) {
-    for (const id of goal.requirePlates ?? []) {
-      field(plateIds.has(id), file, `puzzles.goals.${goal.id}.requirePlates (${id})`);
-    }
-    for (const id of goal.requireReceivers ?? []) {
-      field(receiverIds.has(id), file, `puzzles.goals.${goal.id}.requireReceivers (${id})`);
-    }
-    for (const id of goal.requireBells ?? []) {
-      field(bellIds.has(id), file, `puzzles.goals.${goal.id}.requireBells (${id})`);
-    }
-    for (const id of goal.requireLevers ?? []) {
-      field(grappleIds.has(id), file, `puzzles.goals.${goal.id}.requireLevers (${id})`);
-    }
-    for (const id of goal.requireSteppingStones ?? []) {
-      field(steppingIds.has(id), file, `puzzles.goals.${goal.id}.requireSteppingStones (${id})`);
-    }
+    const checkRefs = (refs: readonly string[] | undefined, known: Set<string>, key: string) => {
+      for (const id of refs ?? []) {
+        field(known.has(id), file, `puzzles.goals.${goal.id}.${key} (${id})`);
+      }
+    };
+    checkRefs(goal.requirePlates, plateIds, "requirePlates");
+    checkRefs(goal.requireReceivers, receiverIds, "requireReceivers");
+    checkRefs(goal.requireBells, bellIds, "requireBells");
+    checkRefs(goal.requireLevers, grappleIds, "requireLevers");
+    checkRefs(goal.requireSteppingStones, steppingIds, "requireSteppingStones");
     for (const id of goal.requirePuzzles ?? []) {
       field(
         id !== goal.id && goalIds.has(id),

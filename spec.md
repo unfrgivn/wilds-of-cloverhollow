@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 343)
+Last updated: 2026-11-29 (Milestone 344)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2338,7 +2338,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   `src/core/puzzles-queries.ts`, and pure zero-cycle prism/types module
   `src/core/puzzles-prism.ts` extracted in Milestone 317 / Track E19BI to keep
   `src/core/puzzles-queries.ts` `< 510` lines and `src/core/puzzles-prism.ts`
-  `< 360` lines with identical re-exports, strict validator `src/content/puzzle-parsers.ts`,
+  `< 360` lines with identical re-exports, strict validator `src/content/puzzle-parsers.ts`
+  and zero-cycle primitive/element parser module `src/content/puzzle-element-parsers.ts`
+  extracted in Milestone 344 / Track E19BY so `src/content/puzzle-parsers.ts` stays
+  `< 350` lines (and `src/content/puzzle-element-parsers.ts` `< 245` lines) with headroom
+  for expansion puzzles,
   Pixi renderer `src/render/puzzles-render.ts` with modular puzzle FX &
   geometry helpers extracted into `src/render/puzzles-render-fx.ts` (Milestone
   230 / Track E19R), Harmony Flute Wheel dialog
@@ -7718,7 +7722,8 @@ trunks keep its two exits.
     Reduced Motion parity.
 - **Bonus Biome Multi-Step Puzzles & Extended Goal Rewards (Phase A)**:
   `PuzzleGoalDef` (`src/core/puzzles-prism.ts`, `src/content/puzzle-parsers.ts`,
-  `src/core/puzzles-queries.ts`) supports optional `rewardSnacks` and
+  `src/content/puzzle-element-parsers.ts`, `src/core/puzzles-queries.ts`) supports optional
+  `rewardSnacks` and
   `rewardScraps` (persisted via `GardenState.scrapsBonus` in `src/core/garden.ts`
   and folded into `availableStarScraps` in `src/core/garden-catalog.ts`) alongside
   `rewardCoins`. Six zero-art optional multi-step biome puzzles reuse

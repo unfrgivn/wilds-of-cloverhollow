@@ -3,7 +3,6 @@ import type { State } from "../../src/core";
 import {
   longFlowTimeout,
   openHarness,
-  playBattleCheck,
   readBattle,
   readState,
   resetPaused,
@@ -104,10 +103,11 @@ test(
     await openHarness(page);
 
     // 1. Live Plaza Fountain Frog battle with sleepy + tangled (critter) & bubbled + giddy (party).
+    // Seed 10 deterministically rolls GREAT on Fae's Soothe (sleepy) and Sue's Cast (giddy).
     await page.evaluate(async () => {
       const hook = window.__cloverhollow;
       if (hook === undefined) throw new Error("hook unavailable");
-      await hook.reset({ seed: 2, fixture: "plaza" });
+      await hook.reset({ seed: 10, fixture: "plaza" });
     });
     await patchState(
       page,
@@ -157,8 +157,10 @@ test(
     expect((await readBattle(page))?.statuses?.tangled).toBeGreaterThanOrEqual(1);
     await tapKey(page, "Enter");
     await tapKey(page, "Enter");
-    expect((await readBattle(page))?.phase).toBe("check");
-    await playBattleCheck(page);
+    const afterSoothe = await readBattle(page);
+    expect(afterSoothe?.phase).toBe("result");
+    expect(afterSoothe?.check).toBeNull();
+    expect(afterSoothe?.lastGrade).toBe("great");
     await step(page, 1);
 
     // Advance through Fae's Soothe result + Tangled fizzle into Sue's Turn 2 command menu.
@@ -171,14 +173,12 @@ test(
     expect((await readBattle(page))?.statuses?.tangled).toBeGreaterThanOrEqual(1);
     expect((await readBattle(page))?.statuses?.bubbled).toBeGreaterThanOrEqual(1);
 
-    // Sue's GREAT Cast answers Curious (applies giddy + refreshes bubbled) with slim side meter!
+    // Sue's GREAT Cast answers Curious (applies giddy + refreshes bubbled) via PR #60 seeded RNG.
     await tapKey(page, "Enter");
-    expect((await readBattle(page))?.phase).toBe("check");
-    await playBattleCheck(page);
-    await step(page, 1);
-
     const statusBattle = await readBattle(page);
     expect(statusBattle?.phase).toBe("result");
+    expect(statusBattle?.check).toBeNull();
+    expect(statusBattle?.lastGrade).toBe("great");
     expect(statusBattle?.statuses?.sleepy).toBeGreaterThanOrEqual(1);
     expect(statusBattle?.statuses?.tangled).toBeGreaterThanOrEqual(1);
     expect(statusBattle?.statuses?.bubbled).toBeGreaterThanOrEqual(1);

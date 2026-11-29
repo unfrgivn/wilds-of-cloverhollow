@@ -2,7 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   longFlowTimeout,
   openHarness,
-  playBattleCheck,
   readBattle,
   readState,
   renderInfo,
@@ -94,7 +93,8 @@ test(
   async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await openHarness(page);
-    await resetPaused(page, "plaza-party");
+    // Seed 10 deterministically rolls GREAT on Turn 1 Soothe and charges 3 Together! stars.
+    await resetPaused(page, "plaza-party", 10);
     await walkToFrogCommand(page);
 
     const portraits = page.locator(".battle-portraits");
@@ -139,17 +139,16 @@ test(
     await tapKey(page, "ArrowUp");
     expect(await portraitMoods(page)).toEqual({ fae: "eager", sue: "cozy", maddie: "cozy" });
 
-    // Charge 3 GREAT checks to make Together! ready -> all medallions turn radiant,
+    // Charge 3 GREAT RNG rolls to make Together! ready -> all medallions turn radiant,
     // while Turn 2 hands the eager/active medallion to Sue and Turn 3 to Maddie.
     await tapKey(page, "Enter");
-    await playBattleCheck(page);
+    expect((await readBattle(page))?.phase).toBe("result");
+    expect((await readBattle(page))?.lastGrade).toBe("great");
     expect(await portraitMoods(page)).toEqual({
       fae: "cheering",
       sue: "cheering",
       maddie: "cheering",
     });
-    await advanceUntil(page, (battle) => battle?.phase === "check");
-    await playBattleCheck(page);
     await advanceUntil(
       page,
       (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
@@ -160,9 +159,6 @@ test(
     expect(await activeMembers()).toEqual(["sue"]);
 
     await tapKey(page, "Enter");
-    await playBattleCheck(page);
-    await advanceUntil(page, (battle) => battle?.phase === "check");
-    await playBattleCheck(page);
     await advanceUntil(
       page,
       (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
@@ -201,31 +197,32 @@ test(
     await page.setViewportSize({ width: 874, height: 402 });
     await expect(portraits).toBeHidden();
 
-    // Verify flustered state at 1 energy in a fresh battle (miss enemy bursts).
+    // Verify flustered state at 1 energy in a fresh battle (seed 9 takes a Turn 1 burst hit).
     await page.setViewportSize({ width: 1280, height: 720 });
-    await resetPaused(page, "plaza");
+    await resetPaused(page, "plaza", 9);
+    const baseState = await readState(page);
+    const lowParty = baseState.party.map((member) => ({ ...member, life: 1 }));
+    const patchedRaw = JSON.stringify({
+      version: 11,
+      state: { ...baseState, life: 2, party: lowParty },
+    });
+    const imported = await page.evaluate(
+      (payload) => window.__cloverhollow?.save.importBackup?.(payload) ?? false,
+      patchedRaw,
+    );
+    expect(imported).toBe(true);
+    await step(page, 2);
     await walkToFrogCommand(page);
-    for (let turn = 0; turn < 6; turn += 1) {
-      const battle = await readBattle(page);
-      if (battle !== null && battle.phase === "command" && battle.energy <= 1) break;
-      // Pick Soothe and let its check miss so calm stays low.
-      await tapKey(page, "Enter");
-      await step(page, 180);
-      await advanceUntil(page, (state) => state?.phase === "check");
-      // Let the frog's burst miss so energy drops.
-      await step(page, 220);
-      const afterBurst = await readBattle(page);
-      if (afterBurst?.phase === "burstResult" && afterBurst.lastGrade !== "great") {
-        expect((await portraitMoods(page)).fae).toBe("flustered");
-      }
-      await advanceUntil(
-        page,
-        (state) =>
-          state === null ||
-          state.phase === "rest" ||
-          (state.phase === "command" && state.revealed >= state.message.length),
-      );
-    }
+    await tapKey(page, "Enter");
+    await advanceUntil(page, (state) => state?.phase === "burstResult");
+    const afterBurst = await readBattle(page);
+    expect(afterBurst?.phase).toBe("burstResult");
+    expect(afterBurst?.lastGrade).not.toBe("great");
+    expect((await portraitMoods(page)).fae).toBe("flustered");
+    await advanceUntil(
+      page,
+      (state) => state?.phase === "command" && state.revealed >= state.message.length,
+    );
     const lowBattle = await readBattle(page);
     expect(lowBattle?.phase).toBe("command");
     expect(lowBattle?.energy).toBe(1);

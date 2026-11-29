@@ -27,7 +27,7 @@ test.describe("Milestone 127: Direct Mouse & Touch Pointer Play", () => {
   test.setTimeout(longFlowTimeout);
 
   test(
-    "plays a Fountain Frog ring timing check with mouse clicks only (zero keyboard presses)",
+    "plays a Fountain Frog battle turn with mouse clicks only under PR #60 RNG (zero keyboard)",
     { tag: "@smoke" },
     async ({ page }) => {
       const errors: string[] = [];
@@ -60,34 +60,33 @@ test.describe("Milestone 127: Direct Mouse & Touch Pointer Play", () => {
       await step(page, 60);
       expect((await readBattle(page))?.phase).toBe("command");
 
-      // Click the Soothe command button with the mouse to start the ring timing check.
-      const calmBefore = (await readBattle(page))?.calm ?? 0;
+      // Click Soothe with the mouse -> direct PR #60 seeded-RNG resolution into result phase.
       await page.locator(".battle-command").first().click();
       await step(page, 2);
 
-      const started = await readBattle(page);
-      expect(started?.phase).toBe("check");
-      expect(started?.check?.kind).toBe("ring");
-      await expect(tapStage).toBeVisible();
-
-      if (started?.check?.kind !== "ring") throw new Error("Expected active ring check");
-      const waitTicks = Math.max(0, started.check.spec.targetTick - started.check.tick - 1);
-      if (waitTicks > 0) await step(page, waitTicks);
-
-      // Click directly on the battle stage (.battle-check-tap) with real mouse pointerdown/up.
-      const point = await centerOf(page, ".battle-check-tap");
-      await page.mouse.move(point.x, point.y);
-      await page.mouse.down();
-      await step(page, 1);
-      await page.mouse.up();
-      await step(page, 1);
-
       const graded = await readBattle(page);
       expect(graded?.phase).toBe("result");
-      expect(graded?.lastGrade).toBe("great");
-      expect(graded?.calm ?? 0).toBeGreaterThan(calmBefore);
-      await expect(page.locator(".battle-grade")).toHaveText("GREAT!");
-      // Tap stage hides immediately once graded so confirm never sticks into result phase.
+      expect(graded?.command).toBe("soothe");
+      expect(graded?.check).toBeNull();
+      expect(["great", "good", "miss"]).toContain(graded?.lastGrade);
+      await expect(tapStage).toBeHidden();
+
+      // Advance result -> enemy burst -> burstResult -> next command with mouse clicks only.
+      let sawBurstResult = false;
+      for (let clicks = 0; clicks < 24; clicks += 1) {
+        const cur = await readBattle(page);
+        if (cur?.phase === "burstResult") {
+          sawBurstResult = true;
+          expect(cur.check).toBeNull();
+          expect(["great", "good", "miss"]).toContain(cur.lastGrade);
+          await expect(tapStage).toBeHidden();
+        }
+        if (sawBurstResult && cur?.phase === "command") break;
+        await dialogue.click();
+        await step(page, 4);
+      }
+      expect(sawBurstResult).toBe(true);
+      expect((await readBattle(page))?.phase).toBe("command");
       await expect(tapStage).toBeHidden();
       expect(errors).toEqual([]);
     },

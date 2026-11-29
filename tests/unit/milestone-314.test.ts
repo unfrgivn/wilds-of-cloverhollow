@@ -8,7 +8,7 @@ function lineCount(filePath: string): number {
 }
 
 describe("Milestone 314: Compact 667x375 Battle Peek & Pure battle-items.ts Split", () => {
-  it("re-exports all 14 battle-items symbols identically from battle-assists with zero cycle", () => {
+  it("re-exports all 14 battle-items symbols identically from battle-assists", () => {
     expect(battleAssists.addTreat).toBe(battleItems.addTreat);
     expect(battleAssists.consumeTreat).toBe(battleItems.consumeTreat);
     expect(battleAssists.purchaseTreat).toBe(battleItems.purchaseTreat);

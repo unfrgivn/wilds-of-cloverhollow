@@ -3,7 +3,6 @@ import {
   longFlowTimeout,
   openHarness,
   openMap,
-  playBattleCheck,
   readBattle,
   resetPaused,
   step,
@@ -194,27 +193,20 @@ test.describe("Milestone 110: Battle Field Guide Peek & Interactive Map Land Gui
 
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
-      await resetPaused(page, "plaza-party");
+      // Seed 10 deterministically charges 3 Together! stars in 2 turns under PR #60 RNG.
+      await resetPaused(page, "plaza-party", 10);
       await walkToFrogCommand(page);
 
-      // Charge 3 GREAT checks so Together! is armed and listening on cancel (KeyX).
-      await tapKey(page, "Enter");
-      await playBattleCheck(page);
-      await advanceUntil(page, (battle) => battle?.phase === "check");
-      await playBattleCheck(page);
-      await advanceUntil(
-        page,
-        (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
-      );
-      await tapKey(page, "Enter");
-      await playBattleCheck(page);
-      await advanceUntil(page, (battle) => battle?.phase === "check");
-      await playBattleCheck(page);
-      await advanceUntil(
-        page,
-        (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
-      );
+      for (let turn = 0; turn < 3; turn += 1) {
+        if ((await readBattle(page))?.sparkle === 3) break;
+        await tapKey(page, "Enter");
+        await advanceUntil(
+          page,
+          (battle) => battle?.phase === "command" && battle.revealed >= battle.message.length,
+        );
+      }
 
+      expect((await readBattle(page))?.phase).toBe("command");
       expect((await readBattle(page))?.sparkle).toBe(3);
       await expect(page.locator(".battle-together-btn")).toBeVisible();
 
@@ -227,15 +219,18 @@ test.describe("Milestone 110: Battle Field Guide Peek & Interactive Map Land Gui
       await expect(peekCard).toBeHidden();
       const afterClose = await readBattle(page);
       expect(afterClose?.phase).toBe("command");
+      expect(afterClose?.command).not.toBe("together");
       expect(afterClose?.sparkle).toBe(3);
       await expect(page.locator(".battle-together-btn")).toBeVisible();
 
-      // A second real KeyX now that Peek is closed launches Together! normally.
+      // A second real KeyX now that Peek is closed launches Together! via direct PR #60 RNG.
       await tapKey(page, "x");
       const launched = await readBattle(page);
-      expect(launched?.phase).toBe("check");
+      expect(launched?.phase).toBe("result");
+      expect(launched?.check).toBeNull();
       expect(launched?.command).toBe("together");
       expect(launched?.sparkle).toBeUndefined();
+      expect(["great", "good", "miss"]).toContain(launched?.lastGrade);
 
       expect(errors).toEqual([]);
     },

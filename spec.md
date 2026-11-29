@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-28 (Milestone 314)
+Last updated: 2026-11-28 (Milestone 315)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -931,7 +931,11 @@ ios/            Capacitor iOS project (from Milestone 4).
   multi-voice scores split across `src/platform/scores-helpers.ts`,
   `src/platform/scores-town.ts`, `src/platform/scores-village.ts` (Milestone 295
   / Track E19AU headroom split re-exported identically from `scores-town.ts`),
-  `src/platform/scores-wilds.ts`,
+  `src/platform/scores-wilds.ts` (slimmed to `< 420` lines in Milestone 315 /
+  Track E19BH by extracting `bay`, `pass`, `cavern`, `hills`, and `sanctuary`
+  as `frontierScores` into zero-cycle `src/platform/scores-frontier.ts` (`< 410`
+  lines), re-exported identically (`===`) from `scores-wilds.ts` and routed
+  automatically into `audio-scores`),
   `src/platform/scores-interiors.ts`, `src/platform/scores-rooms.ts` (Milestone
   304 / Track E19BB headroom split extracting `cabin`, `hearts`, and `encore`
   as `roomScores` and re-exporting them identically from `scores-interiors.ts`,

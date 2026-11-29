@@ -1,9 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  longFlowTimeout, openHarness, playBattleCheck, readBattle, readState, renderInfo, step, walk,
+  longFlowTimeout,
+  openHarness,
+  readBattle,
+  readState,
+  step,
+  walk,
 } from "./helpers";
 
 test.describe.configure({ timeout: longFlowTimeout });
+
+const VALID_GRADES = ["great", "good", "miss"] as const;
 
 async function resetHills(page: Page, seed: number): Promise<void> {
   await page.evaluate(async (nextSeed) => {
@@ -13,7 +20,7 @@ async function resetHills(page: Page, seed: number): Promise<void> {
   }, seed);
 }
 
-async function enterLambBurst(page: Page, seed: number): Promise<void> {
+async function enterLambBattle(page: Page, seed: number): Promise<void> {
   await resetHills(page, seed);
   for (let tries = 0; tries < 5 && (await readBattle(page)) === null; tries += 1) {
     const lamb = (await readState(page)).wild.find((critter) => critter.kind === "lamb");
@@ -23,127 +30,84 @@ async function enterLambBurst(page: Page, seed: number): Promise<void> {
     await walk(page, "x", lamb.x);
   }
   await expect.poll(async () => (await readBattle(page))?.critterId).toBe("lamb");
+}
+
+async function advanceToLambBurstResult(page: Page): Promise<void> {
   for (let i = 0; i < 60; i += 1) {
     const battle = await readBattle(page);
-    if (battle?.phase === "check" && battle.check?.side === "fae") return;
-    if (battle?.phase === "check" && battle.check?.side === "critter") {
-      await playBattleCheck(page);
-      continue;
-    }
+    expect(battle?.phase).not.toBe("check");
+    if (battle?.phase === "burstResult") return;
     await page.keyboard.down("Enter");
     await step(page, 1);
     await page.keyboard.up("Enter");
-    const afterPress = await readBattle(page);
-    if (afterPress?.phase === "check" && afterPress.check?.side === "fae") return;
     await step(page, 1);
   }
-  throw new Error("did not reach lamb burst check");
+  throw new Error("did not reach lamb burstResult");
 }
 
-test("real keys: Echo Chimes burst against Bouncy Lamb plays chimes and achieves GREAT!", {
-  tag: "@smoke",
-}, async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await openHarness(page);
-  await enterLambBurst(page, 8);
+test(
+  "real keys: Bouncy Lamb burst resolves directly via PR #60 RNG without Echo Chimes overlay",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await enterLambBattle(page, 8);
+    await advanceToLambBurstResult(page);
 
-  const startBattle = await readBattle(page);
-  expect(startBattle?.check?.kind).toBe("echo");
-  if (startBattle?.check?.kind !== "echo") return;
-  const startEnergy = startBattle.energy;
-  const sequence = startBattle.check.sequence;
-  const info = await renderInfo(page);
-  expect(info.battle.check?.kind).toBe("echo");
+    const done = await readBattle(page);
+    expect(done?.phase).toBe("burstResult");
+    expect(done?.check).toBeNull();
+    expect(VALID_GRADES).toContain(done?.lastGrade);
+    await expect(page.locator(".battle-echo")).toBeHidden();
+    await expect(page.locator(".battle-check-hint")).toBeHidden();
+  },
+);
 
-  const beforeSoundCount = await page.evaluate(
-    () => window.__cloverhollow?.sound.log().length ?? 0,
-  );
-  await expect(page.locator(".battle-echo")).toBeVisible();
-  await expect(page.locator(".battle-echo-phase")).toHaveText("LISTEN...");
+test(
+  "phone touch: Bouncy Lamb battle resolves via direct command tap & PR #60 RNG",
+  async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 874, height: 402 },
+      deviceScaleFactor: 2,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.goto("./?touch=1");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await enterLambBattle(page, 8);
 
-  const { demoTicks, gapTicks, notes } = startBattle.check.spec;
-  const demoEnd = notes * (demoTicks + gapTicks);
-  await step(page, demoEnd + 1);
+    await expect(page.locator(".touch-stick")).toBeHidden();
+    await expect(page.locator(".touch-confirm")).toHaveCount(0);
 
-  const chimeNames: readonly string[] = [
-    "chime-red", "chime-yellow", "chime-green", "chime-blue",
-  ];
-  const expectedChimes = sequence.map((note) => chimeNames[note]);
-  const demoLog = await page.evaluate(
-    (offset) => (window.__cloverhollow?.sound.log() ?? []).slice(offset).map((item) => item.cue),
-    beforeSoundCount,
-  );
-  expect(demoLog.filter((cue) => cue.startsWith("chime-"))).toEqual(expectedChimes);
+    // Advance intro with direct dialogue taps to command phase, then tap Soothe.
+    const dialogue = page.locator(".sticker-dialogue");
+    for (let i = 0; i < 16; i += 1) {
+      const cur = await readBattle(page);
+      if (cur?.phase === "command" && cur.revealed >= cur.message.length) break;
+      await dialogue.tap();
+      await step(page, 4);
+    }
+    expect((await readBattle(page))?.phase).toBe("command");
 
-  await expect(page.locator(".battle-echo")).toHaveAttribute("data-phase", "input");
-  await expect(page.locator(".battle-echo-phase")).toHaveText("YOUR TURN!");
+    await page.locator(".battle-command").first().tap();
+    await step(page, 2);
+    const afterCmd = await readBattle(page);
+    expect(afterCmd?.phase).toBe("result");
+    expect(afterCmd?.check).toBeNull();
+    expect(VALID_GRADES).toContain(afterCmd?.lastGrade);
 
-  const keys: readonly string[] = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"];
-  const beforeEchoCount = await page.evaluate(
-    () => window.__cloverhollow?.sound.log().length ?? 0,
-  );
-  for (const note of sequence) {
-    const key = keys[note];
-    if (key === undefined) continue;
-    await page.keyboard.down(key);
-    await step(page, 1);
-    await page.keyboard.up(key);
-    const current = await readBattle(page);
-    if (current?.phase !== "check") break;
-    await step(page, 1);
-  }
-
-  const echoLog = await page.evaluate(
-    (offset) => (window.__cloverhollow?.sound.log() ?? []).slice(offset).map((item) => item.cue),
-    beforeEchoCount,
-  );
-  expect(echoLog.filter((cue) => cue.startsWith("chime-"))).toEqual(expectedChimes);
-
-  const done = await readBattle(page);
-  expect(done?.phase).toBe("burstResult");
-  expect(done?.lastGrade).toBe("great");
-  expect(done?.energy).toBe(startEnergy);
-  await expect(page.locator(".battle-grade")).toHaveText("GREAT!");
-});
-
-test("touch chime stickers play Echo Chimes burst on phone", async ({ browser }) => {
-  const context = await browser.newContext({
-    viewport: { width: 874, height: 402 },
-    deviceScaleFactor: 2,
-    hasTouch: true,
-  });
-  const page = await context.newPage();
-  await page.goto("./?touch=1");
-  await page.waitForFunction(() => Boolean(window.__cloverhollow));
-  await enterLambBurst(page, 8);
-
-  const startBattle = await readBattle(page);
-  expect(startBattle?.check?.kind).toBe("echo");
-  if (startBattle?.check?.kind !== "echo") return;
-  const startEnergy = startBattle.energy;
-  const sequence = startBattle.check.sequence;
-
-  await expect(page.locator(".touch-stick")).toBeHidden();
-  const { demoTicks, gapTicks, notes } = startBattle.check.spec;
-  await step(page, notes * (demoTicks + gapTicks) + 1);
-  await expect(page.locator(".battle-echo")).toHaveAttribute("data-phase", "input");
-
-  for (const note of sequence) {
-    const chime = page.locator(`.battle-echo-chime[data-note="${note}"]`);
-    const box = await chime.boundingBox();
-    if (box === null) throw new Error(`missing chime ${note}`);
-    expect(box.width).toBeGreaterThanOrEqual(44);
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await step(page, 1);
-    const current = await readBattle(page);
-    if (current?.phase !== "check") break;
-    await step(page, 1);
-  }
-
-  const done = await readBattle(page);
-  expect(done?.phase).toBe("burstResult");
-  expect(done?.lastGrade).toBe("great");
-  expect(done?.energy).toBe(startEnergy);
-  await context.close();
-});
+    for (let i = 0; i < 20; i += 1) {
+      const cur = await readBattle(page);
+      expect(cur?.phase).not.toBe("check");
+      if (cur?.phase === "burstResult") break;
+      await dialogue.tap();
+      await step(page, 4);
+    }
+    const done = await readBattle(page);
+    expect(done?.phase).toBe("burstResult");
+    expect(done?.check).toBeNull();
+    expect(VALID_GRADES).toContain(done?.lastGrade);
+    await expect(page.locator(".battle-echo")).toBeHidden();
+    await context.close();
+  },
+);

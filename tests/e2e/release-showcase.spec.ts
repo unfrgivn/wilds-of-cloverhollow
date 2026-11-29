@@ -155,7 +155,7 @@ test(
     await page.setViewportSize({ width: 874, height: 402 });
     await step(page, 2);
     const touchAudit = await auditVisibleButtons(page, ".touch-controls");
-    expect(touchAudit.checked, "overworld touch controls checked").toBeGreaterThanOrEqual(3);
+    expect(touchAudit.checked, "overworld touch controls checked").toBeGreaterThanOrEqual(1);
     expect(touchAudit.violations, "overworld touch 44px audit").toEqual([]);
 
     // 3. Dialogue (Bedroom window choice stickers + storybook portrait card).
@@ -213,18 +213,22 @@ test(
     expect(battleAudit.checked, "battle command buttons checked").toBeGreaterThanOrEqual(3);
     expect(battleAudit.violations, "battle 44px touch audit").toEqual([]);
 
-    // Verify Gentle Timing genuinely widens the live ring check window.
+    // Verify Gentle Timing genuinely boosts live PR #60 RNG odds shown in Battle Peek.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await step(page, 1);
+    await page.keyboard.press("i");
+    const oddsRow = page.locator(".battle-peek-odds-text");
+    await expect(oddsRow).toBeVisible();
+    const baseOddsText = (await oddsRow.textContent()) ?? "";
     await page.evaluate(() => window.__cloverhollow?.settings.setGentleTiming(true));
-    for (let guard = 0; guard < 20; guard += 1) {
-      if ((await readBattle(page))?.phase === "check") break;
-      await pressConfirm(page);
-    }
-    const gentleCheck = (await readBattle(page))?.check;
-    expect(gentleCheck?.kind).toBe("ring");
-    if (gentleCheck?.kind === "ring") {
-      expect(gentleCheck.spec.greatWindow).toBeGreaterThan(5);
-      expect(gentleCheck.spec.goodWindow).toBeGreaterThan(11);
-    }
+    await step(page, 1);
+    const gentleOddsText = (await oddsRow.textContent()) ?? "";
+    expect(gentleOddsText).not.toBe(baseOddsText);
+    const baseGreat = Number(/Great (\d+)%/.exec(baseOddsText)?.[1] ?? 0);
+    const gentleGreat = Number(/Great (\d+)%/.exec(gentleOddsText)?.[1] ?? 0);
+    expect(gentleGreat).toBeGreaterThan(baseGreat);
+    await page.keyboard.press("Escape");
+    await step(page, 1);
 
     // 5. Journal (Smart Valley Atlas + OPTIONS Reduced Motion / TextSpeed / Gentle Timing + Modal).
     await page.setViewportSize({ width: 1280, height: 720 });

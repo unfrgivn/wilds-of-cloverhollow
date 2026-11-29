@@ -12736,6 +12736,13 @@ every remaining dimension to ship-ready storybook craft:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `55` CSS files guarded), 16/16
   Chromium & WebKit album e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 332: 100% W3C ARIA 1.2 Valid-Attribute Closure Across All `src/` & `index.html` (`journal-options.ts`) + Modular `src/shell/tick-effects.ts` Split Enforcing a 100% Global `<= 600`-Line `src/` Architecture Gate Including `src/main.ts` (Elevation Track E19BR) **Status:** ✅ Completed (2026-11-28)
+- Closes the final non-standard ARIA attribute anywhere in `src/` or `index.html` and brings the final non-`types.ts` file over `600` lines (`src/main.ts`) cleanly under the global `<= 600`-line architecture ceiling with zero core changes, zero replay hash shifts, and zero visual pixel changes:
+  - **100% W3C ARIA 1.2 Valid-Attribute Closure (`src/ui/journal-options.ts`):** Replaced the single remaining non-standard ARIA attribute (`aria-valuestep="25"`) in `makeSliderButton` with valid W3C ARIA 1.2 `aria-orientation="horizontal"`, achieving 100% valid W3C ARIA 1.2 attribute compliance across all `src/` files and `index.html`.
+  - **Modular Zero-Cycle `src/shell/tick-effects.ts` Split (`src/main.ts` `691 -> 583` lines):** Extracted shell tick gating (`filterFrame`), credits return (`stepCredits`), level-up notice queue, arcade record/fish-streak tracking, and post-step side effects (`afterStep`) into zero-cycle `src/shell/tick-effects.ts` (`158` lines), paired with `syncOverlayDomFlags` in `src/shell/shell-bindings.ts` (`519` lines), bringing 100% of non-`types.ts` `.ts` files across all of `src/` (including `src/main.ts`) strictly `<= 600` lines while preserving `qaEnabled` tree-shaking intact.
+  - **Verification:** `tests/unit/milestone-332.test.ts` enforces 100% W3C ARIA 1.2 valid attributes across all `src/` + `index.html` and the 100% global `<= 600`-line `src/` architecture gate (excluding only `src/core/types.ts`).
+- Gates: full `just check` (`406/406` unit files / `2,727+` tests, all 78 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`production hook leak check: passed`, max app chunk `render-engine` `380.17 kB < 500 kB`), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `55` CSS files guarded), and 26/26 Chromium & WebKit e2e (`sound`, `soundtrack`, `milestone-302`, `milestone-327`, `0` snapshot diffs).
+
 ## Roadmap after Milestone 19
 Chapter one ends with the purple hood's Cloverhollow School name tag.
 - Who the kid in the hood is, and how Fae finds out: Milo, unmasked when the

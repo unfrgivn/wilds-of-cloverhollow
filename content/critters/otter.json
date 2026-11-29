@@ -1,0 +1,129 @@
+{
+  "id": "otter",
+  "species": "otter",
+  "name": "Fizzy Bubble Otter",
+  "calmName": "Bubble Otter",
+  "atlas": "assets/critters/otter/otter.json",
+  "auraCentre": {
+    "x": 256,
+    "y": 256
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 325
+  },
+  "figureHeight": 380,
+  "overworldHeight": 76,
+  "battleHeight": 156,
+  "touchRadius": 70,
+  "calmMax": 100,
+  "energyMax": 5,
+  "sticker": {
+    "id": "bubble-otter",
+    "name": "Bubble Otter",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "otter_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "zoomy",
+    "curious",
+    "hungry"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.3,
+    "check": {
+      "kind": "chain",
+      "travelTicks": 30,
+      "hitWindow": 8,
+      "arrivals": [
+        40,
+        66,
+        92
+      ],
+      "look": "dust"
+    },
+    "big": {
+      "kind": "chain",
+      "travelTicks": 30,
+      "hitWindow": 8,
+      "arrivals": [
+        40,
+        62,
+        84,
+        106,
+        128
+      ],
+      "look": "dust"
+    }
+  },
+  "lines": {
+    "intro": "A fizzy bubble otter belly-slides out of the kelp ribbons, juggling shimmering foam!",
+    "command": "How can Fae calm the Bubble Otter?",
+    "soothe": {
+      "great": "Fae hums a gentle tide lullaby. The otter floats happily on its back, whiskers relaxed!",
+      "good": "Fae hums softly. The otter pauses its splashy spinning to listen.",
+      "miss": "The otter squeaks joyfully right over Fae's humming."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie slides across a smooth patch of sand, and the otter copies her with a happy chirp!",
+        "good": "Maddie wiggles a bright kelp frond. The otter claps its little paws.",
+        "miss": "Maddie pounces at a popped sea bubble and lands on her nose."
+      },
+      "cast": {
+        "great": "Sue skips her pastel bobber across the shallow tide! The otter tumbles after every ripple!",
+        "good": "Sue twirls her bright bobber nearby. The otter's whiskers twitch with curiosity.",
+        "miss": "Sue's bobber lands in soft dry sand. The otter blinks and rolls over."
+      },
+      "juggle": {
+        "great": "Jordan juggles three smooth cove pebbles! The otter claps both paws on its tummy!",
+        "good": "Jordan tosses a shiny pebble high. The otter reaches up eagerly!",
+        "miss": "Jordan's pebble rolls into the tide foam. The otter splashes after it."
+      }
+    },
+    "snack": "Fae shares a crunchy seaside bite. The otter rests it neatly on its tummy and nibbles!",
+    "burst": "The Bubble Otter spins in a giggly spiral, tossing a trail of fizzy tide bubbles!",
+    "burstResult": {
+      "great": "Fae hops past every single floating bubble without a splash!",
+      "good": "Fae ducks neatly past most of the fizzy sea foam!",
+      "miss": "POP-SPLASH! A big soapy tide bubble bursts right by Fae's nose!"
+    },
+    "soothed": "The Bubble Otter lets out a cozy squeak and curls up on a warm sun-baked pebble.",
+    "rest": "Fae is all splashed and sleepy. Time for a quick rest.",
+    "run": "Fae tiptoes back along the cove while the otter juggles sea foam."
+  },
+  "coins": 9,
+  "level": 6
+}

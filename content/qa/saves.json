@@ -7,7 +7,7 @@
     "run": "new-game/chapter-one.json",
     "tick": 188,
     "interim": false,
-    "hash": "d61c2462"
+    "hash": "4c85346c"
   },
   {
     "id": "fountain-frog",
@@ -17,7 +17,7 @@
     "run": "new-game/chapter-one.json",
     "tick": 574,
     "interim": false,
-    "hash": "3dad9729"
+    "hash": "bb1649e5"
   },
   {
     "id": "tree-house",
@@ -27,7 +27,7 @@
     "run": "new-game/chapter-one.json",
     "tick": 2430,
     "interim": false,
-    "hash": "facd6b1c"
+    "hash": "6da87cb2"
   },
   {
     "id": "arcade",
@@ -37,7 +37,7 @@
     "run": "new-game/golden-arcade.json",
     "tick": 2838,
     "interim": false,
-    "hash": "aad6e153"
+    "hash": "59811ad9"
   },
   {
     "id": "arcade-open",
@@ -47,7 +47,7 @@
     "run": "new-game/golden-arcade.json",
     "tick": 3053,
     "interim": false,
-    "hash": "e149513f"
+    "hash": "31fe6d2d"
   },
   {
     "id": "school",
@@ -57,7 +57,7 @@
     "run": "new-game/golden-school.json",
     "tick": 4879,
     "interim": false,
-    "hash": "5a3c0fff"
+    "hash": "678250a3"
   },
   {
     "id": "gym",
@@ -67,7 +67,7 @@
     "run": "new-game/golden-gym.json",
     "tick": 6451,
     "interim": false,
-    "hash": "8b73641f"
+    "hash": "c738b677"
   },
   {
     "id": "music",
@@ -77,7 +77,7 @@
     "run": "new-game/golden-music.json",
     "tick": 7724,
     "interim": false,
-    "hash": "41c7448b"
+    "hash": "2ebcc541"
   },
   {
     "id": "field",
@@ -87,7 +87,7 @@
     "run": "new-game/golden-field.json",
     "tick": 8305,
     "interim": false,
-    "hash": "49df4427"
+    "hash": "cb38ac5d"
   },
   {
     "id": "bubblegum-bay",
@@ -97,7 +97,7 @@
     "run": "new-game/east-road.json",
     "tick": 15659,
     "interim": false,
-    "hash": "f4ccbd53"
+    "hash": "855e8381"
   },
   {
     "id": "bay-bluebird",
@@ -107,7 +107,7 @@
     "run": "new-game/golden-bay.json",
     "tick": 16287,
     "interim": false,
-    "hash": "7944fab2"
+    "hash": "0bb9de70"
   },
   {
     "id": "jordan",
@@ -117,7 +117,7 @@
     "run": "new-game/golden-jordan.json",
     "tick": 19383,
     "interim": false,
-    "hash": "f8bcc438"
+    "hash": "968b7808"
   },
   {
     "id": "lantern",
@@ -127,7 +127,7 @@
     "run": "new-game/golden-lantern.json",
     "tick": 19563,
     "interim": false,
-    "hash": "1bfabb77"
+    "hash": "f4e1a9cf"
   },
   {
     "id": "woods",
@@ -137,7 +137,7 @@
     "run": "new-game/golden-woods.json",
     "tick": 22129,
     "interim": false,
-    "hash": "0bf81d23"
+    "hash": "ce69a9b5"
   },
   {
     "id": "lodge",
@@ -147,7 +147,7 @@
     "run": "new-game/golden-lodge.json",
     "tick": 19955,
     "interim": false,
-    "hash": "2a945538"
+    "hash": "7f58a2b6"
   },
   {
     "id": "clubhouse",
@@ -157,7 +157,7 @@
     "run": "new-game/golden-clubhouse.json",
     "tick": 23224,
     "interim": false,
-    "hash": "6c17b804"
+    "hash": "5af81e7e"
   },
   {
     "id": "flute",
@@ -167,7 +167,7 @@
     "run": "new-game/golden-flute.json",
     "tick": 11783,
     "interim": false,
-    "hash": "9af576ce"
+    "hash": "43cae296"
   },
   {
     "id": "lasso",
@@ -177,7 +177,7 @@
     "run": "new-game/golden-lasso.json",
     "tick": 30575,
     "interim": false,
-    "hash": "3857d989"
+    "hash": "8c9322b3"
   },
   {
     "id": "kitchen",
@@ -187,7 +187,7 @@
     "run": "new-game/golden-kitchen.json",
     "tick": 32361,
     "interim": false,
-    "hash": "63290130"
+    "hash": "62cc25a8"
   },
   {
     "id": "squirrel",
@@ -197,7 +197,7 @@
     "run": "new-game/golden-squirrel.json",
     "tick": 33773,
     "interim": false,
-    "hash": "c5d3a55c"
+    "hash": "e9474eac"
   },
   {
     "id": "mist",
@@ -207,7 +207,7 @@
     "run": "new-game/golden-mist.json",
     "tick": 26763,
     "interim": false,
-    "hash": "4e8fc416"
+    "hash": "a1ed07ae"
   },
   {
     "id": "forest",
@@ -217,7 +217,7 @@
     "run": "new-game/golden-forest.json",
     "tick": 27480,
     "interim": false,
-    "hash": "f9ce00c3"
+    "hash": "15f4d06b"
   },
   {
     "id": "kid",
@@ -227,7 +227,7 @@
     "run": "new-game/golden-kid.json",
     "tick": 28023,
     "interim": false,
-    "hash": "5b34cb94"
+    "hash": "775b48ac"
   },
   {
     "id": "hills-lookout",
@@ -237,6 +237,6 @@
     "run": "hills/hills-lookout.json",
     "tick": 0,
     "interim": true,
-    "hash": "5f60a82a"
+    "hash": "16fd1168"
   }
 ]

@@ -124,7 +124,8 @@ export const TOWN_SPEAKERS = new Set([
   "hiker lark", "lark", "mina", "otis", "professor pebble", "pebble", "ranger moss", "moss",
   "mailman gus", "gus", "grandma hazel", "hazel", "bram", "star-watcher sage", "sage", "clara",
   "bramble", "mrs. marigold", "marigold", "millkeeper bram", "fizzy millkeeper bram",
-  "captain holt", "fizzy captain holt",
+  "captain holt", "fizzy captain holt", "captain anchor", "fizzy captain anchor",
+  "sculptor marina", "fizzy sculptor marina",
 ]);
 
 export const FAIRY_SPEAKERS = new Set([
@@ -142,7 +143,7 @@ export const SIGN_SPEAKERS = new Set([
 export const CRITTER_KEYWORDS = [
   "frog", "pup", "cat", "bird", "squirrel", "hamster", "gull", "raccoon",
   "owl", "bunny", "lamb", "hedgehog", "crab", "penguin", "bat", "mole", "fox", "badger", "stag",
-  "moth",
+  "moth", "otter", "pelican",
 ] as const;
 
 export const CHARACTER_MAP: Record<string, readonly [string, PortraitCropMode]> = {
@@ -251,4 +252,8 @@ export const CRITTER_PERSON_MAP: Record<string, string> = {
   "fizzy chef mateo": "taco-chef",
   "captain holt": "ski-captain",
   "fizzy captain holt": "ski-captain",
+  "captain anchor": "harbor-master",
+  "fizzy captain anchor": "harbor-master",
+  "sculptor marina": "glass-sculptor",
+  "fizzy sculptor marina": "glass-sculptor",
 };

@@ -46,6 +46,8 @@ describe("chapter one", () => {
       "mill-keeper": "chaos",
       "quartz-guardian": "chaos",
       "ski-captain": "chaos",
+      "harbor-master": "chaos",
+      "glass-sculptor": "chaos",
     });
     // And on the way: a park pup once the park's critters were out. Every calm
     // paid 8 coins and counts for its species.

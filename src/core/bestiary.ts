@@ -146,6 +146,10 @@ export const CRITTER_REGION_HINTS: Readonly<Record<string, string>> = {
   "ski-captain": "Patrolling the steaming cedar decks of Pinecone Hot Springs.",
   "echo-fox": "Dashing between violet prism beams in Crystal Cavern's Hall of UV Prisms.",
   "quartz-badger": "Sorting rose-quartz pebbles along the floor of the Hall of UV Prisms.",
+  "harbor-master": "Ringing his brass tide bell beside the shipwreck in Whispering Kelp Cove.",
+  "glass-sculptor": "Carving luminous prisms deep inside Pearl Chorus Sanctuary.",
+  "bubble-otter": "Belly-sliding through foamy kelp ribbons in Whispering Kelp Cove.",
+  "tide-pelican": "Gliding over sandy tide flats in Whispering Kelp Cove.",
 };
 
 export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
@@ -181,6 +185,10 @@ export const BOSS_PHASE2_TIPS: Readonly<Record<string, string>> = {
     "At half calm, Prismatic Antler Resonance amps bursts; stack Distracted & Treats!",
   "ski-captain":
     "At half calm, Avalanche Beacon Volley amps snowballs; pop bubbles with [R] Lasso!",
+  "harbor-master":
+    "At half calm, High-Tide Harbor Rush speeds buoy volleys; pop bubbles with [R] Lasso!",
+  "glass-sculptor":
+    "At half calm, Sea-Glass Prism Chorus shuffles shells; keep Tangled or Distracted up!",
 };
 
 /** Computes a critter's base burst-dodge percentage from level before pins/statuses/Gentle. */

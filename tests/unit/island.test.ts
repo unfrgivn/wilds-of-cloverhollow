@@ -104,7 +104,7 @@ describe("Starlight Island & Bubblegum Bay Rowboat Crossing", () => {
     expect(island.land).toBe("bay");
     expect(island.width).toBe(1650);
     expect(island.height).toBe(1100);
-    expect(island.triggers).toEqual([]);
+    expect(island.triggers.map((trigger) => trigger.id)).toEqual(["grotto-entry"]);
     expect(island.interactables.map((item) => item.id)).toEqual([
       "island-boat",
       "island-shells",

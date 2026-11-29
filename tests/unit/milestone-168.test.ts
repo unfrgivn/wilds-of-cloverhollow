@@ -61,15 +61,15 @@ describe("Milestone 166: Title Screen 100% Valley Explorer Crown", () => {
     const complete = fullValleyState("clubhouse");
     const progress = journalProgress(world, complete);
     expect(progress).toEqual({
-      stickers: { owned: 32, total: 32 },
+      stickers: { owned: 36, total: 36 },
       prizes: { owned: 13, total: 13 },
       fish: { owned: 6, total: 6 },
       keepsakes: { owned: 13, total: 13 },
       gems: { owned: 7, total: 7 },
     });
     expect(valleyCompletion(progress)).toEqual({
-      owned: 71,
-      total: 71,
+      owned: 75,
+      total: 75,
       percent: 100,
       complete: true,
     });
@@ -87,7 +87,7 @@ describe("Milestone 166: Title Screen 100% Valley Explorer Crown", () => {
       stickers: complete.stickers.filter((id) => id !== "fountain-frog"),
     };
     expect(continueDetail(world, missingOneSticker)).toBe(
-      "Clubhouse · 31 stickers · 7/7 gems · 13 keepsakes",
+      "Clubhouse · 35 stickers · 7/7 gems · 13 keepsakes",
     );
 
     const missingOnePrize: State = {
@@ -95,7 +95,7 @@ describe("Milestone 166: Title Screen 100% Valley Explorer Crown", () => {
       prizes: complete.prizes.slice(1),
     };
     expect(continueDetail(world, missingOnePrize)).toBe(
-      "Clubhouse · 32 stickers · 7/7 gems · 13 keepsakes",
+      "Clubhouse · 36 stickers · 7/7 gems · 13 keepsakes",
     );
 
     const missingOneFish: State = {
@@ -103,7 +103,7 @@ describe("Milestone 166: Title Screen 100% Valley Explorer Crown", () => {
       caughtFish: { ...complete.caughtFish, starfish: 0 },
     };
     expect(continueDetail(world, missingOneFish)).toBe(
-      "Clubhouse · 32 stickers · 7/7 gems · 13 keepsakes",
+      "Clubhouse · 36 stickers · 7/7 gems · 13 keepsakes",
     );
 
     const missingOneKeepsake: State = {
@@ -111,7 +111,7 @@ describe("Milestone 166: Title Screen 100% Valley Explorer Crown", () => {
       ink: setInkVariables(complete.ink, { festival_toast_done: false }),
     };
     expect(continueDetail(world, missingOneKeepsake)).toBe(
-      "Clubhouse · 32 stickers · 7/7 gems · 12 keepsakes",
+      "Clubhouse · 36 stickers · 7/7 gems · 12 keepsakes",
     );
 
     const missingOneGem: State = {
@@ -119,7 +119,7 @@ describe("Milestone 166: Title Screen 100% Valley Explorer Crown", () => {
       ink: setInkVariables(complete.ink, { gem_hills: false }),
     };
     expect(continueDetail(world, missingOneGem)).toBe(
-      "Clubhouse · 32 stickers · 6/7 gems · 13 keepsakes",
+      "Clubhouse · 36 stickers · 6/7 gems · 13 keepsakes",
     );
   });
 });

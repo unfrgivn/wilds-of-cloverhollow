@@ -73,6 +73,8 @@ const COAST_AREAS: ReadonlySet<string> = new Set([
   "trail",
   "boardwalk",
   "island",
+  "tidal-market",
+  "kelp-cove",
 ]);
 
 const ALPINE_AREAS: ReadonlySet<string> = new Set(["pass", "summit", "hot-springs"]);

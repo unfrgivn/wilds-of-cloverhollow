@@ -1,0 +1,342 @@
+{
+  "id": "kelp-cove",
+  "name": "Whispering Kelp Cove",
+  "land": "bay",
+  "width": 1650,
+  "height": 1100,
+  "ground": "kelp-cove",
+  "ambient": [
+    {
+      "id": "kelp-cove-blue-islets",
+      "animation": "butterfly_blue",
+      "path": [
+        [
+          520,
+          440
+        ],
+        [
+          810,
+          420
+        ],
+        [
+          850,
+          540
+        ],
+        [
+          555,
+          560
+        ]
+      ],
+      "loopTicks": 470,
+      "phase": 95,
+      "frameTicks": 10,
+      "size": 19
+    },
+    {
+      "id": "kelp-cove-pink-beach",
+      "animation": "butterfly_pink",
+      "path": [
+        [
+          680,
+          825
+        ],
+        [
+          980,
+          805
+        ],
+        [
+          1020,
+          930
+        ],
+        [
+          720,
+          955
+        ]
+      ],
+      "loopTicks": 510,
+      "phase": 240,
+      "frameTicks": 9,
+      "size": 18
+    }
+  ],
+  "walkable": [
+    [
+      185,
+      315
+    ],
+    [
+      440,
+      315
+    ],
+    [
+      520,
+      405
+    ],
+    [
+      760,
+      385
+    ],
+    [
+      880,
+      315
+    ],
+    [
+      1045,
+      315
+    ],
+    [
+      1045,
+      445
+    ],
+    [
+      1225,
+      445
+    ],
+    [
+      1225,
+      225
+    ],
+    [
+      1440,
+      225
+    ],
+    [
+      1440,
+      480
+    ],
+    [
+      1535,
+      550
+    ],
+    [
+      1535,
+      980
+    ],
+    [
+      1420,
+      1025
+    ],
+    [
+      1120,
+      1025
+    ],
+    [
+      1060,
+      1085
+    ],
+    [
+      220,
+      1085
+    ],
+    [
+      120,
+      1015
+    ],
+    [
+      120,
+      775
+    ],
+    [
+      465,
+      750
+    ],
+    [
+      465,
+      535
+    ],
+    [
+      185,
+      495
+    ]
+  ],
+  "blockers": [
+    [
+      [
+        1065,
+        535
+      ],
+      [
+        1365,
+        535
+      ],
+      [
+        1365,
+        745
+      ],
+      [
+        1065,
+        745
+      ]
+    ],
+    [
+      [
+        620,
+        580
+      ],
+      [
+        775,
+        580
+      ],
+      [
+        775,
+        725
+      ],
+      [
+        620,
+        725
+      ]
+    ]
+  ],
+  "triggers": [
+    {
+      "id": "bay",
+      "polygon": [
+        [
+          480,
+          1055
+        ],
+        [
+          640,
+          1055
+        ],
+        [
+          640,
+          1085
+        ],
+        [
+          480,
+          1085
+        ]
+      ],
+      "target": {
+        "area": "bay",
+        "spawn": "kelp-cove"
+      }
+    }
+  ],
+  "interactables": [
+    {
+      "id": "kelp-cove-sign",
+      "knot": "kelp_cove_sign",
+      "point": {
+        "x": 220,
+        "y": 930
+      },
+      "prompt": "Look"
+    },
+    {
+      "id": "kelp-cove-wreck",
+      "knot": "kelp_cove_wreck",
+      "point": {
+        "x": 1140,
+        "y": 765
+      },
+      "prompt": "Look"
+    },
+    {
+      "id": "harbor-master-logbook",
+      "knot": "harbor_master_vignette",
+      "point": {
+        "x": 1240,
+        "y": 765
+      },
+      "prompt": "Look"
+    }
+  ],
+  "spawns": {
+    "bay": {
+      "x": 560,
+      "y": 1005,
+      "facing": "up"
+    }
+  },
+  "critters": [
+    {
+      "id": "harbor-master",
+      "point": {
+        "x": 1330,
+        "y": 310
+      }
+    }
+  ],
+  "recurring": {
+    "dens": [
+      {
+        "point": {
+          "x": 310,
+          "y": 405
+        },
+        "radius": 75,
+        "kinds": [
+          "otter"
+        ],
+        "chance": 1
+      },
+      {
+        "point": {
+          "x": 1445,
+          "y": 845
+        },
+        "radius": 75,
+        "kinds": [
+          "pelican",
+          "crab"
+        ],
+        "chance": 1
+      }
+    ]
+  },
+  "npcs": [],
+  "props": [],
+  "puzzles": {
+    "emitters": [
+      {
+        "id": "kelp-solar-emitter",
+        "x": 240,
+        "y": 840,
+        "direction": "right",
+        "requiresLantern": false
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "kelp-mirror-1",
+        "x": 360,
+        "y": 840,
+        "orientation": "se"
+      },
+      {
+        "id": "kelp-mirror-2",
+        "x": 360,
+        "y": 970,
+        "orientation": "nw"
+      },
+      {
+        "id": "kelp-mirror-3",
+        "x": 860,
+        "y": 970,
+        "orientation": "sw"
+      }
+    ],
+    "receivers": [
+      {
+        "id": "kelp-tide-receiver",
+        "x": 860,
+        "y": 820,
+        "radius": 28
+      }
+    ],
+    "goals": [
+      {
+        "id": "kelp-tide-lock",
+        "requireReceivers": [
+          "kelp-tide-receiver"
+        ],
+        "inkVariable": "kelp_tide_solved",
+        "rewardCoins": 20,
+        "rewardSnacks": 1,
+        "rewardScraps": 2
+      }
+    ]
+  }
+}

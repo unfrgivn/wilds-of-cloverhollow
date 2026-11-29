@@ -64,6 +64,10 @@ const PUZZLE_TITLES: Readonly<Record<string, string>> = {
   "cavern-resonance-vault": "Resonance Shrine Vault",
   "springs-cool-vents": "Hot Springs Steam Vents",
   "hollow-heartwood-crest": "Ancient Hollow Heartwood Crest",
+  "kelp-tide-lock": "Kelp Cove Tide-Lock Prisms",
+  "grotto-entry-gate": "Sea-Glass Grotto Entry Gate",
+  "grotto-vault-whirlpool": "Tidal Vault Whirlpool Chime",
+  "grotto-heart-tide-lock": "Pearl Chorus Tide-Lock Plates",
 };
 
 function titleCaseId(id: string): string {

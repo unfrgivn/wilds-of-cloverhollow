@@ -1,0 +1,204 @@
+{
+  "id": "grotto-heart",
+  "name": "Pearl Chorus Sanctuary",
+  "land": "bay",
+  "width": 1300,
+  "height": 900,
+  "ground": "grotto-heart",
+  "ambient": [
+    {
+      "id": "grotto-heart-light-basin",
+      "animation": "fairy_light",
+      "path": [
+        [
+          450,
+          490
+        ],
+        [
+          670,
+          480
+        ],
+        [
+          700,
+          620
+        ],
+        [
+          475,
+          635
+        ]
+      ],
+      "loopTicks": 430,
+      "phase": 45,
+      "frameTicks": 16,
+      "size": 30
+    },
+    {
+      "id": "grotto-heart-light-east",
+      "animation": "fairy_light",
+      "path": [
+        [
+          770,
+          560
+        ],
+        [
+          960,
+          550
+        ],
+        [
+          985,
+          690
+        ],
+        [
+          795,
+          705
+        ]
+      ],
+      "loopTicks": 470,
+      "phase": 210,
+      "frameTicks": 15,
+      "size": 28
+    }
+  ],
+  "walkable": [
+    [
+      280,
+      460
+    ],
+    [
+      1045,
+      460
+    ],
+    [
+      1135,
+      790
+    ],
+    [
+      200,
+      790
+    ]
+  ],
+  "blockers": [
+    [
+      [
+        440,
+        540
+      ],
+      [
+        680,
+        540
+      ],
+      [
+        680,
+        655
+      ],
+      [
+        440,
+        655
+      ]
+    ]
+  ],
+  "triggers": [
+    {
+      "id": "grotto-vault",
+      "polygon": [
+        [
+          810,
+          460
+        ],
+        [
+          925,
+          460
+        ],
+        [
+          925,
+          495
+        ],
+        [
+          810,
+          495
+        ]
+      ],
+      "target": {
+        "area": "grotto-vault",
+        "spawn": "grotto-heart"
+      }
+    }
+  ],
+  "interactables": [
+    {
+      "id": "sea-glass-chorus-pearl",
+      "knot": "sea_glass_chorus_pearl",
+      "point": {
+        "x": 560,
+        "y": 675
+      },
+      "prompt": "Look"
+    },
+    {
+      "id": "glass-sculptor-roll",
+      "knot": "glass_sculptor_vignette",
+      "point": {
+        "x": 420,
+        "y": 710
+      },
+      "prompt": "Look"
+    }
+  ],
+  "spawns": {
+    "grotto-vault": {
+      "x": 868,
+      "y": 550,
+      "facing": "down"
+    }
+  },
+  "critters": [
+    {
+      "id": "glass-sculptor",
+      "point": {
+        "x": 345,
+        "y": 615
+      }
+    }
+  ],
+  "npcs": [],
+  "props": [],
+  "puzzles": {
+    "plates": [
+      {
+        "id": "grotto-heart-sue-plate",
+        "x": 735,
+        "y": 685,
+        "radius": 28,
+        "companionHold": true,
+        "requiredCompanion": "sue"
+      },
+      {
+        "id": "grotto-heart-maddie-plate",
+        "x": 825,
+        "y": 685,
+        "radius": 28,
+        "companionHold": true,
+        "requiredCompanion": "maddie"
+      },
+      {
+        "id": "grotto-heart-fae-plate",
+        "x": 915,
+        "y": 685,
+        "radius": 28
+      }
+    ],
+    "goals": [
+      {
+        "id": "grotto-heart-tide-lock",
+        "requirePlates": [
+          "grotto-heart-sue-plate",
+          "grotto-heart-maddie-plate",
+          "grotto-heart-fae-plate"
+        ],
+        "rewardCoins": 30,
+        "rewardSnacks": 2,
+        "rewardScraps": 3
+      }
+    ]
+  }
+}

@@ -36,15 +36,15 @@ function routeModule(modulePath: string): string | null {
 }
 
 describe("Milestone 343: Dynamic Valley Spatial Puzzles Ledger Tab in Valley Chronicle", () => {
-  it("dynamically discovers all 33 spatial puzzles across 22 areas with tags & rewards", () => {
+  it("dynamically discovers all 37 spatial puzzles across 26 areas with tags & rewards", () => {
     const empty = evaluatePuzzleLedger(world, {});
-    expect(empty.totalCount).toBe(33);
+    expect(empty.totalCount).toBe(37);
     expect(empty.solvedCount).toBe(0);
     expect(empty.complete).toBe(false);
-    expect(empty.entries).toHaveLength(33);
+    expect(empty.entries).toHaveLength(37);
 
     const areas = new Set(empty.entries.map((entry) => entry.areaId));
-    expect(areas.size).toBe(22);
+    expect(areas.size).toBe(26);
     expect(areas.has("harness")).toBe(false);
 
     // Every entry carries non-empty derived mechanics, areaName, accent, rewardLabel, zero Milo.
@@ -108,7 +108,7 @@ describe("Milestone 343: Dynamic Valley Spatial Puzzles Ledger Tab in Valley Chr
     expect(seal?.mechanics).toEqual(["UV Lantern", "Rainbow Lasso", "Harmony Flute"]);
     expect(seal?.rewardLabel).toBe("Story Milestone");
 
-    // Partial solved (4/33) & Full completion (33/33).
+    // Partial solved (4/37) & Full completion (37/37).
     const partial = evaluatePuzzleLedger(world, {
       puzzles: {
         "gym-supply-puzzle": true,
@@ -118,7 +118,7 @@ describe("Milestone 343: Dynamic Valley Spatial Puzzles Ledger Tab in Valley Chr
       },
     });
     expect(partial.solvedCount).toBe(4);
-    expect(partial.totalCount).toBe(33);
+    expect(partial.totalCount).toBe(37);
     expect(partial.complete).toBe(false);
     expect(puzzlesSignature(partial)).not.toBe(puzzlesSignature(empty));
 
@@ -126,10 +126,10 @@ describe("Milestone 343: Dynamic Valley Spatial Puzzles Ledger Tab in Valley Chr
       empty.entries.map((entry) => [entry.id, true]),
     );
     const full = evaluatePuzzleLedger(world, { puzzles: allSolvedFlags });
-    expect(full.solvedCount).toBe(33);
-    expect(full.totalCount).toBe(33);
+    expect(full.solvedCount).toBe(37);
+    expect(full.totalCount).toBe(37);
     expect(full.complete).toBe(true);
-    expect(describePuzzlesTab(full).countText).toBe("★ 33/33 Solved!");
+    expect(describePuzzlesTab(full).countText).toBe("★ 37/37 Solved!");
 
     // Future expansion puzzle auto-discovered with automatic Title-Case fallback (no hardcoding).
     const baseGym = world.areas.gym;
@@ -153,7 +153,7 @@ describe("Milestone 343: Dynamic Valley Spatial Puzzles Ledger Tab in Valley Chr
         },
         {},
       );
-      expect(expanded.totalCount).toBe(34);
+      expect(expanded.totalCount).toBe(38);
       const custom = expanded.entries.find((e) => e.id === "star-vault-crystal-lock");
       expect(custom?.title).toBe("Star Vault Crystal Lock");
       expect(custom?.mechanics).toEqual(["Harmony Flute"]);
@@ -182,13 +182,13 @@ describe("Milestone 343: Dynamic Valley Spatial Puzzles Ledger Tab in Valley Chr
       };
       const chronicle = evaluateStoryChronicleWithHint(world, seeded);
       expect(chronicle.puzzles?.solvedCount).toBe(4);
-      expect(chronicle.puzzles?.totalCount).toBe(33);
+      expect(chronicle.puzzles?.totalCount).toBe(37);
       expect(CHRONICLE_TABS).toEqual(["quests", "clues", "scenes", "campaign", "puzzles"]);
 
       const copy = describeChronicleTab("puzzles", chronicle);
-      expect(copy.tabLabels.puzzles).toBe("Puzzles · 4/33");
+      expect(copy.tabLabels.puzzles).toBe("Puzzles · 4/37");
       expect(copy.gridLabel).toBe("Valley spatial puzzles");
-      expect(copy.countText).toBe("4/33 Solved");
+      expect(copy.countText).toBe("4/37 Solved");
       expect(copy.complete).toBe(false);
       expect(copy.footerText).toContain("Lantern, Lasso, Flute");
       expect(JSON.stringify(copy)).not.toMatch(/milo/i);

@@ -361,7 +361,37 @@
       ]
     ]
   ],
-  "triggers": [],
+  "triggers": [
+    {
+      "id": "grotto-entry",
+      "polygon": [
+        [
+          225,
+          370
+        ],
+        [
+          285,
+          370
+        ],
+        [
+          285,
+          430
+        ],
+        [
+          225,
+          430
+        ]
+      ],
+      "target": {
+        "area": "grotto-entry",
+        "spawn": "island"
+      },
+      "requires": {
+        "variable": "island_shells_solved",
+        "knot": "grotto_entry_locked"
+      }
+    }
+  ],
   "interactables": [
     {
       "id": "island-boat",
@@ -433,6 +463,11 @@
       "x": 560,
       "y": 700,
       "facing": "right"
+    },
+    "grotto-entry": {
+      "x": 350,
+      "y": 495,
+      "facing": "down"
     }
   },
   "critters": [],

@@ -44,7 +44,10 @@
         "penguin",
         "bluebird",
         "gull",
-        "taco-chef"
+        "taco-chef",
+        "harbor-master",
+        "otter",
+        "pelican"
       ],
       "description": "Savoury little fish-shaped crackers from Cloverhollow Market.",
       "useLine": "Fae shares a crunchy Fish Cracker. Tasty and salty!",
@@ -70,7 +73,8 @@
         "bat",
         "taco-chef",
         "star-moth",
-        "mill-keeper"
+        "mill-keeper",
+        "glass-sculptor"
       ],
       "description": "Double-scoop bubblegum-berry cone from the Ice Cream Shop.",
       "useLine": "Fae shares a chilly Berry Swirl Cone. Sweet and refreshing!",
@@ -118,7 +122,11 @@
         "gull",
         "lifeguard",
         "penguin",
-        "bat"
+        "bat",
+        "harbor-master",
+        "glass-sculptor",
+        "otter",
+        "pelican"
       ],
       "description": "Chewy pastel saltwater taffy from Bubblegum Bay.",
       "useLine": "Fae shares sweet Sea-Salt Taffy. Chewy and breezy!",

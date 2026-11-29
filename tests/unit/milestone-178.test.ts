@@ -139,7 +139,7 @@ describe("Milestone 176: Valley Merit Ribbons (Track E18B)", () => {
     expect(byId.get("gem-scholar")?.progressText).toBe("3/7");
     expect(byId.get("master-angler")?.progressText).toBe("2/6");
     expect(byId.get("arcade-champion")?.progressText).toBe("4/13");
-    expect(byId.get("valley-legend")?.progressText).toBe("14/71");
+    expect(byId.get("valley-legend")?.progressText).toBe("14/75");
 
     // 3. Complete 100% Valley Legend: 16/16
     const fullState: State = withVars(
@@ -292,7 +292,7 @@ describe("Milestone 176: Valley Merit Ribbons (Track E18B)", () => {
     );
     expect(pick(almostFull, "valley-legend")).toMatchObject({
       earned: false,
-      progressText: "70/71",
+      progressText: "74/75",
     });
     const full = withVars(almostFull, { gem_hills: true });
     expect(pick(full, "valley-legend")).toMatchObject({

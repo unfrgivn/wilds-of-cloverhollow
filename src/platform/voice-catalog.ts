@@ -445,6 +445,10 @@ export const NAMED_VOICES: Readonly<Record<string, VoiceProfile>> = {
     gain: 0.05,
     glide: 1.06,
   },
+  "captain anchor": { wave: "triangle", notes: [196, 233, 262, 220], duration: 0.056, gain: 0.056 },
+  "sculptor marina": {
+    wave: "sine", notes: [415, 494, 587, 523], duration: 0.048, gain: 0.05, harmonic: 1.5,
+  },
   "hooded kid": MYSTERY_VOICE,
   "fizzy kid": MYSTERY_VOICE,
   kid: MYSTERY_VOICE,
@@ -495,8 +499,8 @@ export const VOICE_ALIASES: Readonly<Record<string, string>> = {
   "ski captain": "captain holt",
 };
 
-export const BIRD_KEYWORDS = ["bird", "gull", "owl", "penguin", "bat", "moth"] as const;
+export const BIRD_KEYWORDS = ["bird", "gull", "owl", "penguin", "bat", "moth", "pelican"] as const;
 export const BOOPY_KEYWORDS = ["frog", "mole", "raccoon", "crab", "badger", "stag"] as const;
 export const BOUNCY_KEYWORDS = [
-  "pup", "cat", "squirrel", "hamster", "bunny", "lamb", "hedgehog", "fox",
+  "pup", "cat", "squirrel", "hamster", "bunny", "lamb", "hedgehog", "fox", "otter",
 ] as const;

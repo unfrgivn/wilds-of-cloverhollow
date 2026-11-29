@@ -474,9 +474,9 @@ describe("Milestone 81: Starry Owl & Chef Mateo story, battles, keepsakes & 24 s
     expect(chest.lines.join(" ")).toContain("Golden Taco Badge");
   });
 
-  it("expands the sticker album to 32 slots, wires favourite treats, and never names Milo", () => {
-    expect(world.stickers.slots).toBe(32);
-    expect(world.stickers.catalogue).toHaveLength(32);
+  it("expands the sticker album to 36 slots, wires favourite treats, and never names Milo", () => {
+    expect(world.stickers.slots).toBe(36);
+    expect(world.stickers.catalogue).toHaveLength(36);
     expect(world.stickers.catalogue.map((entry) => entry.id)).toEqual(
       expect.arrayContaining(["starry-owl", "taco-chef"]),
     );

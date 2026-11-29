@@ -1,0 +1,133 @@
+{
+  "id": "pelican",
+  "species": "pelican",
+  "name": "Flustered Tide Pelican",
+  "calmName": "Tide Pelican",
+  "atlas": "assets/critters/pelican/pelican.json",
+  "auraCentre": {
+    "x": 256,
+    "y": 256
+  },
+  "bodyCentre": {
+    "x": 256,
+    "y": 318
+  },
+  "figureHeight": 380,
+  "overworldHeight": 82,
+  "battleHeight": 168,
+  "touchRadius": 70,
+  "calmMax": 100,
+  "energyMax": 5,
+  "sticker": {
+    "id": "tide-pelican",
+    "name": "Tide Pelican",
+    "frame": "calm_idle_01"
+  },
+  "calmKnot": "pelican_calm",
+  "calmPrompt": "Talk",
+  "feelings": [
+    "grumpy",
+    "hungry",
+    "zoomy"
+  ],
+  "commands": {
+    "soothe": {
+      "calm": 20,
+      "great": 10,
+      "good": 5
+    },
+    "snack": {
+      "calm": 5,
+      "energy": 2
+    },
+    "friends": {
+      "play": {
+        "calm": 30,
+        "great": 10,
+        "good": 5,
+        "rest": 1
+      },
+      "cast": {
+        "calm": 35,
+        "great": 10,
+        "good": 5,
+        "rest": 2
+      },
+      "juggle": {
+        "calm": 30,
+        "great": 15,
+        "good": 5,
+        "rest": 2
+      }
+    }
+  },
+  "burst": {
+    "bigChance": 0.3,
+    "check": {
+      "kind": "lean",
+      "puffTicks": 52,
+      "starts": [
+        42,
+        112
+      ],
+      "forces": [
+        2,
+        3
+      ],
+      "steer": 5,
+      "spring": 3
+    },
+    "big": {
+      "kind": "lean",
+      "puffTicks": 36,
+      "starts": [
+        42,
+        92,
+        142
+      ],
+      "forces": [
+        3
+      ],
+      "steer": 5,
+      "spring": 3
+    }
+  },
+  "lines": {
+    "intro": "A fizzy tide pelican flaps across the cove, pouch brimming with clacking seashells!",
+    "command": "How can Fae calm the Tide Pelican?",
+    "soothe": {
+      "great": "Fae whistles a steady ocean breeze tune. The pelican folds its wide wings peacefully!",
+      "good": "Fae hums calmly. The pelican lowers its bill and sways with the surf.",
+      "miss": "The pelican flaps a breezy gust right past Fae's tune."
+    },
+    "friends": {
+      "play": {
+        "great": "Maddie leaps after a floating white feather! The pelican clacks its bill in a hearty laugh!",
+        "good": "Maddie tilts her ears at the pelican's pouch. The pelican looks proud.",
+        "miss": "Maddie slips on wet kelp. The pelican puffs its feathers high."
+      },
+      "cast": {
+        "great": "Sue's ribbon bobber glints like a silver sardine! The pelican swoops playfully in rhythm!",
+        "good": "Sue dances her bright bobber above the sand. The pelican leans forward, fascinated.",
+        "miss": "Sue's ribbon tangles on driftwood. The pelican gives a loud squawk."
+      },
+      "juggle": {
+        "great": "Jordan tosses three shells in a crisp sea-breeze arc! The pelican catches the beat with its wings!",
+        "good": "Jordan spins a shell skyward. The pelican cranes its neck to watch.",
+        "miss": "Jordan's shell plops in the sand. The pelican ruffles its crest."
+      }
+    },
+    "snack": "Fae tosses a savoury biscuit straight into the pelican's pouch. Gulp! Instant grin!",
+    "burst": "The Tide Pelican spreads its wide wings and kicks up a fizzy cove wind!",
+    "burstResult": {
+      "great": "Fae leans smoothly into the ocean gust and holds steady!",
+      "good": "Fae wobbles slightly in the sea breeze but keeps her footing!",
+      "miss": "WHOOSH! A gust of sandy cove air sends Fae's ribbon fluttering!"
+    },
+    "soothed": "The Tide Pelican tucks its wings neatly and settles onto a weathered pier post.",
+    "rest": "Fae catches her breath from the breezy gusts. Time for a quick rest.",
+    "run": "Fae steps back down the cove while the pelican preens its wings."
+  },
+  "coins": 9,
+  "level": 6
+}

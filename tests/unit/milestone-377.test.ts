@@ -105,10 +105,7 @@ describe(
       expect(discSrc).toContain(
         '(noMod && (event.code === "Backspace" || event.code === "KeyX" || event.code === "KeyB"))',
       );
-      expect(discSrc).toContain(
-        'if (noMod && (event.code === "Digit1" || ' +
-          'event.code === "Digit2" || event.code === "Digit3"))',
-      );
+      expect(discSrc).toContain("modalDigitIndex(event, 9)");
 
       // Runtime check on real DiscoveryController: modified keys never hijack steps or dismiss.
       const { world, fixtures } = loadContent();

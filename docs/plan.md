@@ -14669,5 +14669,16 @@ Sound follow-ups from Milestone 37:
   (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `69` CSS files guarded), 8/8
   Chromium & WebKit Atlas e2e, and 99/99 Chromium `ui-gallery` tests.
 
+## Milestone 401: Ask Maddie Wayfinder Bubble `Backspace` Dismiss Parity, Zero-Cycle `maddie-hint-icons.ts` & `battle-formations-rules.ts` Splits (`<= 455`-Line `src/ui/` Gate), & 400+ Milestone Full-Repo Ship-Readiness Certification Gate (Track E19DH) **Status:** ✅ Completed (2026-11-29)
+- **Ask Maddie Wayfinder Bubble Unmodified `Backspace` Dismiss Parity & Zero-Cycle `src/ui/maddie-hint-icons.ts` Split (`src/ui/maddie-hint.ts` `459 -> 323` lines):**
+  - Extracts `MaddieHintDismissKeyEvent`, `formatMaddieRouteBreadcrumbs`, `isMaddieHintDismissKey`, `pawCompassIcon`, and `butterflyBadgeIcon` (every `<svg>` carrying `aria-hidden="true"` and zero `<text>` nodes) into zero-cycle `src/ui/maddie-hint-icons.ts` (`153 < 175` lines, routed into `ui-overlays`, zero imports from `./maddie-hint`), re-exported reference-identically (`===`) from `src/ui/maddie-hint.ts`.
+  - Updates `isMaddieHintDismissKey(event)` to dismiss on unmodified, non-repeating `Escape` OR `Backspace` (calling `event.preventDefault()` on `Backspace` to prevent WebKit/Safari Back navigation) while ignoring `Ctrl`/`Meta`/`Alt` chords and key repeats.
+- **Pure Zero-Cycle `src/core/battle-formations-rules.ts` Split (`src/core/battle-formations.ts` `459 -> 286` lines):**
+  - Extracts pure formation target synchronization, multi-foe status routing, and battle-opening Charm Pin badge helpers (`syncBattleTarget`, `updateTargetFoe`, `applyMultiFoeStatuses`, `applyFormationStartBadges`) into zero-cycle `src/core/battle-formations-rules.ts` (`151 < 180` lines, routed into `core-engine`, zero imports from `./battle-formations`), re-exported reference-identically (`===`) from `src/core/battle-formations.ts` with zero behavioral or replay-hash changes.
+- **Permanent `<= 455`-Line `src/ui/` Gate & 400+ Milestone Full-Repo Ship-Readiness Certification Gate:**
+  - Enforces 100% of `src/ui/*.ts <= 455` lines and 100% of non-`types.ts` `src/**/*.ts <= 460` lines, plus full-world completeness across 54+ playable areas, 41+ critters/bosses, 36+ stickers, 16+ Encore bosses, 20+ Party Skills, 37+ Spatial Puzzles, 40+ OST tracks, 5 stingers, and 0 Milo §1.2 secrecy leaks.
+- Evidence: `tests/unit/milestone-401.test.ts`, `tests/e2e/milestone-401.spec.ts` (`@smoke`, Chromium + WebKit), and unsigned arm64 `just ios-device-build`.
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-401`, `400`, `399`, `398`, `397`, `394`, `388`, `379`, `335`, `334`, `332`, `317`, `303`, `298`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `ui-overlays` `< 300 kB`, `core-engine` `< 400 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `69` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and Chromium & WebKit e2e (`milestone-401`, `400`, `398`, `e28-wayfinder`, `ship-signoff`).
+
 
 

@@ -143,7 +143,7 @@ for (const size of sizes) {
     const hud = await rects(page, ".battle-meter");
     const commands = await rects(page, ".battle-commands");
     const message = await rects(page, ".sticker-dialogue");
-    const buttons = await rects(page, ".touch-confirm, .touch-cancel, .touch-menu");
+    const buttons = await rects(page, ".touch-menu");
     expect(hud.length).toBe(2);
     expect(commands.length).toBe(1);
     expect(message.length).toBe(1);

@@ -29,8 +29,6 @@ test.describe("sticker gallery", () => {
           if (screen === null) throw new Error("credits screen missing");
           const rect = screen.getBoundingClientRect();
           const elements = [...screen.querySelectorAll<HTMLElement>("h1, .credits-entry, p")];
-          const stickers = [...screen.querySelectorAll<HTMLElement>(".credits-entry")];
-          const confirmButton = document.querySelector<HTMLElement>(".touch-confirm");
           return {
             visible: !screen.hidden,
             scrolls: screen.scrollHeight > screen.clientHeight,
@@ -42,22 +40,8 @@ test.describe("sticker gallery", () => {
             bodySize: Math.min(...[...screen.querySelectorAll<HTMLElement>(
               ".credits-entry-name, p")]
               .map((item) => Number.parseFloat(getComputedStyle(item).fontSize))),
-            confirm: (() => {
-              const button = confirmButton;
-              if (button === null) return null;
-              const box = button.getBoundingClientRect();
-              return {
-                visible: box.width > 0 && box.height > 0,
-                size: Math.min(box.width, box.height),
-              };
-            })(),
-            clear: confirmButton === null || stickers.every((item) => {
-              const a = item.getBoundingClientRect();
-              const b = confirmButton.getBoundingClientRect();
-              return a.right <= b.left || a.left >= b.right ||
-                a.bottom <= b.top || a.top >= b.bottom;
-            }),
-            controlsHidden: [".touch-stick", ".touch-menu", ".touch-cancel"]
+            legacyButtons: document.querySelectorAll(".touch-confirm, .touch-cancel").length,
+            controlsHidden: [".touch-stick", ".touch-menu"]
               .every((selector) =>
                 document.querySelector<HTMLElement>(selector)?.getClientRects().length === 0),
             thanks: (() => {
@@ -80,9 +64,7 @@ test.describe("sticker gallery", () => {
         expect(metrics.visible).toBe(true);
         expect(metrics.inside || metrics.scrolls).toBe(true);
         expect(metrics.bodySize).toBeGreaterThanOrEqual(18);
-        expect(metrics.confirm?.visible).toBe(true);
-        expect(metrics.confirm?.size).toBeGreaterThanOrEqual(44);
-        expect(metrics.clear).toBe(true);
+        expect(metrics.legacyButtons).toBe(0);
         expect(metrics.controlsHidden).toBe(true);
         expect(metrics.thanks).not.toBeNull();
         expect(metrics.sections.lastFriend).not.toBeNull();

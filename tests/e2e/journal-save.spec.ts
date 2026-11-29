@@ -102,7 +102,8 @@ test("touch: the journal button opens the book and its close button shuts it", a
   await expect(page.locator(".touch-controls")).toBeHidden();
   await tap(".journal-close");
   await expect(page.locator(".journal-book")).toBeHidden();
-  await expect(page.locator(".touch-confirm")).toBeVisible();
+  await expect(page.locator(".touch-menu")).toBeVisible();
+  await expect(page.locator(".touch-stick")).toBeVisible();
   await context.close();
 });
 

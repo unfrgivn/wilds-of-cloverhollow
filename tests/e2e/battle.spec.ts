@@ -236,8 +236,8 @@ test.describe("frog battle", () => {
     await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
     await expect(page.locator("html")).not.toHaveAttribute("data-battle-commands", "open");
     await expect(page.locator(".touch-stick")).toBeHidden();
-    await expect(page.locator(".touch-confirm")).toBeHidden();
-    await expect(page.locator(".touch-cancel")).toBeHidden();
+    await expect(page.locator(".touch-confirm")).toHaveCount(0);
+    await expect(page.locator(".touch-cancel")).toHaveCount(0);
     await expect(page.locator(".touch-menu")).toBeHidden();
     const entry = (await readState(page)).player;
     const tap = async (selector: string): Promise<void> => {

@@ -109,16 +109,18 @@ test("real keys: the window, a choice, the journal, and the window again", {
   await expect(box).toBeHidden();
 });
 
-test("touch: confirm taps open the window and a choice sticker picks its branch", async ({
+test("touch: prompt and dialogue taps open the window and pick a choice", async ({
   browser,
 }) => {
   const context = await browser.newContext({ viewport: { width: 874, height: 402 },
     hasTouch: true });
   const page = await context.newPage();
-  const { box, text, choices } = parts(page);
+  const { box, text, choices, prompt } = parts(page);
   await page.goto("./?touch=1");
   await page.waitForFunction(() => Boolean(window.__cloverhollow));
   await resetPaused(page, "new-game");
+  await expect(page.locator(".touch-confirm")).toHaveCount(0);
+  await expect(page.locator(".touch-cancel")).toHaveCount(0);
   await walkToWindow(page);
   const tap = async (target: Locator): Promise<void> => {
     const bounds = await target.boundingBox();
@@ -126,12 +128,11 @@ test("touch: confirm taps open the window and a choice sticker picks its branch"
     await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
     await step(page, 2);
   };
-  const confirm = page.locator(".touch-confirm");
-  await tap(confirm);
+  await tap(prompt);
   await expect(box).toBeVisible();
-  await tap(confirm);
+  await tap(box);
   await expect(text).toHaveText(firstLine);
-  await tap(confirm);
+  await tap(box);
   await step(page, 10);
   await expect(choices, "no choice stickers to tap while the line types").toHaveCount(0);
   await step(page, 100);

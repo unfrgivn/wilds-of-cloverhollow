@@ -1,13 +1,10 @@
-import { applyAtlasCrop } from "./atlas";
-import { element, setAttribute, setText } from "./dom";
-import { feelingMarkup, heartMarkup, icon, keepsakeIcon } from "./icons";
 import { createJournalArcadeLedger } from "./journal-arcade";
 import { createJournalBadgesShowcase } from "./journal-badges";
-import { createBlessingPlaque } from "./journal-blessings";
 import { createJournalCastYearbook } from "./journal-cast";
-import { focusRestoreSelector, inspectableShelfIds, jumpInspectedItem, prizeFieldNoteData,
-  resolveFieldNote, stepInspectedItem, type FieldNoteData, type InspectedJournalItem,
-  type JournalFieldNotePrize, type JournalFieldNoteSource } from "./journal-field-note-data";
+import { jumpInspectedItem, prizeFieldNoteData, resolveFieldNote, stepInspectedItem,
+  type InspectedJournalItem, type JournalFieldNotePrize, type JournalFieldNoteSource }
+  from "./journal-field-note-data";
+import { activeFocusElement, createFieldNoteDialog } from "./journal-field-note-dialog";
 import { createJournalChronicle } from "./journal-chronicle";
 import { createJournalEncoreCase } from "./journal-encore";
 import { createJournalGemsLedger } from "./journal-gems-ledger";
@@ -58,20 +55,6 @@ export type JournalFieldOverlays = {
   hasOpen: () => boolean; dismiss: () => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
-function makeOverlayButton(cls: string, label: string, text: string): HTMLButtonElement {
-  const btn = element("button", cls);
-  btn.type = "button"; btn.setAttribute("aria-label", label); btn.textContent = text; return btn;
-}
-function makeFieldRow(keyText: string, valueNode: HTMLElement, pills = false) {
-  const row = element("div", pills ? "journal-field-row is-pills" : "journal-field-row");
-  const key = element("span", "journal-field-key");
-  key.textContent = keyText; row.append(key, valueNode); return { row, key };
-}
-const activeFocusElement = (): HTMLElement | null =>
-  document.activeElement instanceof HTMLElement ? document.activeElement : null;
-const isFocusableTarget = (node: HTMLElement | null): node is HTMLElement =>
-  node !== null && node.isConnected && node.closest("[hidden]") === null;
-
 export function createJournalFieldOverlays(options?: {
   focusRoot?: HTMLElement; onVisibilityChange?: (open: boolean) => void; onStep?: () => void;
   onWeatherSelect?: (mode: CozyWeatherMode) => void;
@@ -80,66 +63,18 @@ export function createJournalFieldOverlays(options?: {
   onPostcardPinChange?: (pinned: boolean) => void;
   onToggleBadge?: (id: string) => void; onBuyBadge?: (id: string) => void;
 }): JournalFieldOverlays {
-  const fieldBackdrop = element("div", "journal-field-backdrop"); fieldBackdrop.hidden = true;
-  const fieldCard = element("article", "journal-field-note"); fieldCard.tabIndex = -1;
-  fieldCard.setAttribute("role", "dialog"); fieldCard.setAttribute("aria-modal", "true");
-  fieldCard.setAttribute("aria-label", "Critter field note");
-  const fieldClose = makeOverlayButton("journal-field-close", "Close field note", "×");
-  const fieldLeft = element("div", "journal-field-left");
-  const fieldSpecimen = element("div", "journal-field-specimen");
-  const fieldPortrait = element("div", "journal-field-portrait die-cut");
-  const fieldCharm = element("div", "journal-field-charm");
-  fieldPortrait.setAttribute("role", "img"); fieldCharm.setAttribute("role", "img");
-  fieldCharm.hidden = true; fieldSpecimen.append(fieldPortrait, fieldCharm);
-  const fieldOldFriend = element("span", "journal-field-old-friend");
-  fieldOldFriend.textContent = "★ Old Friend"; fieldOldFriend.hidden = true;
-  const fieldPager = element("div", "journal-field-pager"); fieldPager.hidden = true;
-  const fieldPrev = makeOverlayButton(
-    "journal-field-nav journal-field-prev", "Previous entry", "‹",
-  );
-  const fieldCounter = element("span", "journal-field-counter");
-  fieldCounter.setAttribute("aria-live", "polite");
-  fieldCounter.setAttribute("aria-atomic", "true");
-  const fieldNext = makeOverlayButton("journal-field-nav journal-field-next", "Next entry", "›");
-  fieldPager.append(fieldPrev, fieldCounter, fieldNext);
-  fieldLeft.append(fieldSpecimen, fieldOldFriend, fieldPager);
-  const fieldBody = element("div", "journal-field-body"),
-    fieldName = element("h3", "journal-field-name"), fieldSub = element("div", "journal-field-sub"),
-    fieldMeta = element("div", "journal-field-meta"),
-    fieldLands = element("span", "journal-field-val journal-field-lands"),
-    fieldCalms = element("span", "journal-field-val journal-field-calms"),
-    fieldFeelings = element("div", "journal-field-feelings"),
-    fieldLoves = element("div", "journal-field-loves"),
-    fieldBlurb = element("p", "journal-field-blurb");
-  const fieldFoundRow = makeFieldRow("Found in", fieldLands),
-    fieldDetailRow = makeFieldRow("Calmed", fieldCalms),
-    fieldFeelingsRow = makeFieldRow("Feelings", fieldFeelings, true),
-    fieldLovesRow = makeFieldRow("Loves", fieldLoves, true);
-  fieldMeta.append(fieldFoundRow.row, fieldDetailRow.row, fieldFeelingsRow.row, fieldLovesRow.row);
-  const blessingPlaque = createBlessingPlaque();
-  fieldBody.append(fieldName, fieldSub, fieldMeta, fieldBlurb, blessingPlaque.root);
-  fieldCard.append(fieldClose, fieldLeft, fieldBody); fieldBackdrop.append(fieldCard);
-
-  let fieldSignature = ""; let inspectedItem: InspectedJournalItem | null = null;
+  const fieldDialog = createFieldNoteDialog({
+    onPrev: () => { stepFieldNote(-1); }, onNext: () => { stepFieldNote(1); },
+    onClose: () => { closeFieldNote(); },
+  });
+  const fieldBackdrop = fieldDialog.backdrop;
+  let inspectedItem: InspectedJournalItem | null = null;
   let latestView: JournalFieldNoteSource | null = null;
   let fieldReturnFocusEl: HTMLElement | null = null; let lastNotifiedOpen = false;
   const onVisibilityChange = options?.onVisibilityChange; const onStep = options?.onStep;
-
-  const restoreFieldFocus = (item: InspectedJournalItem | null, fallback: HTMLElement | null) => {
-    const s = focusRestoreSelector(item), root = options?.focusRoot ?? fieldBackdrop.parentElement;
-    if (s !== null && root !== null) {
-      const slot = root.querySelector(s);
-      if (slot instanceof HTMLElement && slot.tabIndex >= 0 && isFocusableTarget(slot)) {
-        slot.focus({ preventScroll: true }); return;
-      }
-    }
-    if (isFocusableTarget(fallback)) fallback.focus({ preventScroll: true });
-  };
-
   const clearFieldNote = (): void => {
     fieldReturnFocusEl = null; if (inspectedItem === null && fieldBackdrop.hidden) return;
-    inspectedItem = null; fieldSignature = ""; fieldPager.hidden = true;
-    blessingPlaque.hide(); fieldBackdrop.hidden = true;
+    inspectedItem = null; fieldDialog.hide();
   };
   const PEER_KEYS = ["chronicle", "skills", "arcade", "cast", "atlas", "jukebox",
     "encore", "hearts", "weather", "ribbons", "postcards", "pins"] as const;
@@ -148,8 +83,9 @@ export function createJournalFieldOverlays(options?: {
     chronicle: false, skills: false, arcade: false, cast: false, atlas: false, weather: false,
     ribbons: false, hearts: false, encore: false, jukebox: false, postcards: false, pins: false,
   };
-  const treasures = createJournalTreasuresCard({ onVisibilityChange: () => syncVisibility(),
-    onStep: options?.onStep });
+  const treasures = createJournalTreasuresCard({
+    onVisibilityChange: () => syncVisibility(), onStep: options?.onStep,
+  });
   const attachOverlay = (overlay: HTMLElement): void => {
     const host = options?.focusRoot ?? treasures.backdrop.parentElement;
     if (host !== null && overlay.parentElement !== host) host.append(overlay);
@@ -218,61 +154,20 @@ export function createJournalFieldOverlays(options?: {
     const nowOpen = hasOpen();
     if (nowOpen !== lastNotifiedOpen) { lastNotifiedOpen = nowOpen; onVisibilityChange?.(nowOpen); }
   };
-  const syncPager = (view: JournalFieldNoteSource | null): void => {
-    if (inspectedItem === null || view === null) { fieldPager.hidden = true; return; }
-    const ids = inspectableShelfIds(view, inspectedItem.kind);
-    const index = ids.indexOf(inspectedItem.id);
-    if (ids.length < 2 || index === -1) { fieldPager.hidden = true; return; }
-    fieldPager.hidden = false; setText(fieldCounter, `${index + 1} / ${ids.length}`);
-  };
   const closeFieldNote = (): void => {
     const closingItem = inspectedItem; const returnTarget = fieldReturnFocusEl;
-    clearFieldNote(); syncVisibility(); restoreFieldFocus(closingItem, returnTarget);
+    clearFieldNote(); syncVisibility();
+    fieldDialog.restoreFocus(closingItem, returnTarget, options?.focusRoot);
   };
-  const closeTreasures = (): void => treasures.close();
   const syncTreasures = (view: JournalFieldNoteSource): void => {
     treasures.setCovered(isTreasuresCovered()); treasures.sync(view);
   };
-
-  const applyFieldNote = (data: FieldNoteData, view: JournalFieldNoteSource | null): void => {
-    fieldBackdrop.hidden = false; syncPager(view);
-    if (data.signature === fieldSignature) return;
-    fieldSignature = data.signature;
-    setAttribute(fieldCard, "aria-label", data.ariaLabel);
-    setAttribute(fieldCard, "data-field-kind", data.kind);
-    fieldSpecimen.classList.toggle("is-rare", data.rare);
-    fieldPortrait.hidden = data.portraitHidden; fieldCharm.hidden = data.charmId === null;
-    if (data.portraitImage !== null) applyAtlasCrop(fieldPortrait, data.portraitImage);
-    if (data.portraitAriaLabel !== null)
-      setAttribute(fieldPortrait, "aria-label", data.portraitAriaLabel);
-    if (data.charmId !== null) { fieldCharm.replaceChildren(keepsakeIcon(data.charmId));
-      setAttribute(fieldCharm, "aria-label", data.name); }
-    setText(fieldName, data.name); setText(fieldSub, data.subtitle);
-    fieldOldFriend.hidden = !data.oldFriend;
-    setText(fieldFoundRow.key, data.foundKey); setText(fieldLands, data.foundValue);
-    setText(fieldDetailRow.key, data.detailKey); setText(fieldCalms, data.detailValue);
-    fieldFeelingsRow.row.hidden = data.feelings === null;
-    fieldLovesRow.row.hidden = data.favouriteTreats === null;
-    if (data.feelings !== null) fieldFeelings.replaceChildren(...data.feelings.map((f) => {
-      const pill = element("span", "journal-field-feeling");
-      pill.append(icon(feelingMarkup[f.id], "journal-field-feeling-icon"), f.label); return pill;
-    }));
-    const loves = data.favouriteTreats;
-    if (loves !== null) fieldLoves.replaceChildren(...loves.map((t) => {
-      const pill = element("span", "journal-field-love-pill");
-      pill.append(icon(heartMarkup, "journal-field-heart"), t); return pill;
-    }));
-    setText(fieldBlurb, data.blurb);
-    if (data.blessingId !== null) blessingPlaque.update(data.blessingId);
-    else blessingPlaque.hide();
-  };
-
   const syncFieldNote = (view: JournalFieldNoteSource): void => {
     latestView = view;
-    if (inspectedItem === null) { fieldPager.hidden = true; fieldBackdrop.hidden = true; return; }
+    if (inspectedItem === null) { fieldDialog.hidePager(); fieldBackdrop.hidden = true; return; }
     const data = resolveFieldNote(view, inspectedItem);
     if (data === null) { clearFieldNote(); return; }
-    applyFieldNote(data, view);
+    fieldDialog.applyData(data, view, inspectedItem);
   };
   const stepFieldNote = (delta: -1 | 1): boolean => {
     for (const modal of childModals) if (modal.isOpen()) return modal.stepTab?.(delta) ?? false;
@@ -288,9 +183,10 @@ export function createJournalFieldOverlays(options?: {
     if (jumped !== null) { inspectedItem = jumped.next; syncFieldNote(latestView); onStep?.(); }
   };
   const syncRibbons = (view: JournalFieldNoteSource, anchor?: Element): void => {
-    const summary = evaluateMeritRibbonsFromJournal(view);
-    const hasProgress = (view.stickersOwned ?? 0) > 0 || summary.earned > 0;
-    ribbonsShowcase.syncTriggers(summary, view.keepsakes !== undefined && hasProgress, anchor);
+    const s = evaluateMeritRibbonsFromJournal(view);
+    ribbonsShowcase.syncTriggers(
+      s, view.keepsakes !== undefined && ((view.stickersOwned ?? 0) > 0 || s.earned > 0), anchor,
+    );
   };
   const prepareTreasuresReturn = (
     key: TreasuresPeer, returnTarget: HTMLElement | null | undefined, btn: HTMLButtonElement,
@@ -311,12 +207,6 @@ export function createJournalFieldOverlays(options?: {
     prepareTreasuresReturn("pins", target, badgesShowcase.treasuresBtn);
     badgesShowcase.open(source.badges, target);
   };
-  fieldPrev.addEventListener("click", () => { stepFieldNote(-1); });
-  fieldNext.addEventListener("click", () => { stepFieldNote(1); });
-  fieldClose.addEventListener("click", closeFieldNote);
-  fieldBackdrop.addEventListener("click", (e) => {
-    if (e.target === fieldBackdrop) closeFieldNote();
-  });
   for (const [p, open] of [[ribbonsShowcase, openRibbons], [badgesShowcase, openPins]] as const) {
     p.treasuresBtn.addEventListener("click", () => open(latestView, p.treasuresBtn));
     p.banner.addEventListener("click", () => open(latestView, p.banner));
@@ -347,14 +237,11 @@ export function createJournalFieldOverlays(options?: {
     (treasures.isOpen() ? treasures.backdrop : inspectedItem !== null ? fieldBackdrop : null);
   const dismiss = (): boolean => {
     for (const modal of childModals) { if (modal.isOpen()) { modal.close(); return true; } }
-    if (treasures.isOpen()) { closeTreasures(); return true; }
+    if (treasures.isOpen()) { treasures.close(); return true; }
     if (inspectedItem !== null) { closeFieldNote(); return true; }
     return false;
   };
-  const focusFieldAndSync = (): void => {
-    if (!fieldBackdrop.hidden) fieldCard.focus({ preventScroll: true }); syncVisibility();
-  };
-
+  const focusFieldAndSync = (): void => { fieldDialog.focusCard(); syncVisibility(); };
   return {
     fieldBackdrop, treasuresBackdrop: treasures.backdrop, gemsOverlay: gemsLedger.overlay,
     ribbonsOverlay: ribbonsShowcase.overlay, ribbonsBanner: ribbonsShowcase.banner,
@@ -368,7 +255,8 @@ export function createJournalFieldOverlays(options?: {
       if (inspectedItem === null) fieldReturnFocusEl = activeFocusElement();
       inspectedItem = { kind: "prize", id: prize.id };
       if (view !== undefined && view !== null) syncFieldNote(view);
-      else applyFieldNote(prizeFieldNoteData(prize), null); focusFieldAndSync();
+      else fieldDialog.applyData(prizeFieldNoteData(prize), null, inspectedItem);
+      focusFieldAndSync();
     },
     openTreasures: (view) => { treasures.setCovered(isTreasuresCovered()); treasures.open(view); },
     openGems: (view, returnTarget) => { gemsLedger.open(view?.starGems, returnTarget); },
@@ -391,7 +279,7 @@ export function createJournalFieldOverlays(options?: {
     },
     activateOverlay: () => { const r = topOverlay(); return !!r && activateOverlayButton(r); },
     scrollOverlay: (dy) => { const r = topOverlay(); return !!r && scrollOverlayContainer(r, dy); },
-    closeFieldNote, closeTreasures, closeAll, hasOpen, dismiss,
+    closeFieldNote, closeTreasures: () => treasures.close(), closeAll, hasOpen, dismiss,
     closeGems: () => gemsLedger.close(), closeRibbons: () => ribbonsShowcase.close(),
     closePins: () => badgesShowcase.close(), isPinsOpen: () => badgesShowcase.isOpen(),
     handleKeydown: (event) => {

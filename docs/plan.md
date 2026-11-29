@@ -15453,5 +15453,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Rest/Discovery e2e, and 105/105 Chromium `e27` +
   `ui-gallery` tests.
 
+## Milestone 440: Docked Journal `MAP` `Home`/`End` & `N`/`Shift+N` / `,`/`.` Full Keyboard Parity with PR `#81` Fullscreen Valley Map (`journal-nav.ts`, `journal-nav-keys.ts`) + Zero-Cycle `src/ui/journal-field-note-dialog.ts` & `src/render/cutscene-render-fx.ts` Headroom Splits (Track E19EF) **Status:** ✅ Completed (2026-11-29)
+- **Docked Journal `MAP` `Home`/`End` & `N`/`Shift+N` / `,`/`.` Full Keyboard Parity (`src/ui/journal-nav.ts`, `src/ui/journal-nav-keys.ts`):**
+  - Adds pure `mapLandStepDelta(event)` to `src/ui/journal-nav-keys.ts` (`192 < 195` lines, re-exported `===` from `src/ui/journal-nav.ts`) mapping non-repeating `KeyN` (`+1`) / `Shift+KeyN` (`-1`) and unmodified `,` (`-1`) / `.` (`+1`) while rejecting `repeat`/`ctrlKey`/`metaKey`/`altKey`.
+  - Extends `src/ui/journal-nav.ts` (`275 < 280` lines) on `page === "map" && !host.hasOpenOverlay()` so unmodified non-repeating `Home` calls `host.focusCurrentLand?.()`, `End` calls `host.focusStoryObjectiveLand?.()`, and `mapLandStepDelta(event) !== 0` calls `host.stepMapLandFocus(delta)` with `preventDefault()` + `stopPropagation()`, preserving all Milestone 438 invariants and pin/filter-pill-level `Home`/`End` behavior.
+- **Zero-Cycle `src/ui/journal-field-note-dialog.ts` Headroom Split (`src/ui/journal-field-note.ts` `420 -> 308 < 310` lines):**
+  - Extracts the Field Note inspection dialog DOM builder, sync, pager, and focus-restoration helpers (`createFieldNoteDialog`, `makeOverlayButton`, `makeFieldRow`, `activeFocusElement`) into zero-cycle `src/ui/journal-field-note-dialog.ts` (`162 < 165` lines, routed into `ui-journal-modals`, zero imports from `./journal-field-note`, full WCAG 1.1.1 / W3C ARIA 1.2 parity).
+- **Zero-Cycle `src/render/cutscene-render-fx.ts` Headroom Split (`src/render/cutscene-render.ts` `418 -> 237 < 295` lines):**
+  - Extracts pooled cutscene burst-particle and cinema letterbox/skip-pill rendering (`CutsceneFxRenderer`, `buildCutsceneSpritePool`, `hideCutsceneLayerPool`, `CUTSCENE_PARTICLE_POOL_SIZE`) into zero-cycle `src/render/cutscene-render-fx.ts` (`128 < 155` lines, routed into `render-engine`, zero imports from `./cutscene-render`), keeping `CutsceneRenderController`'s API, Pixi scene graph, labels, and pixels 100% identical.
+- Evidence: `tests/unit/milestone-440.test.ts` and `tests/e2e/milestone-440.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-440`, `439`, `438`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, `render-engine` `< 500 kB`, max app chunk `core-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `82` CSS files guarded), and Chromium & WebKit e2e (`milestone-440`, `439`, `438`, `384`, `367`, `220`, `e20-cutscene-direction`, `e12-finale`, `0` snapshot diffs).
+
 
 

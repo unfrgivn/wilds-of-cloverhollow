@@ -1,13 +1,14 @@
 import {
-  cycleIndex, isElementVisible, isModalActivateKey, isModalDismissKey, modalDigitIndex,
-  optionsTrackStep, pickNotesScrollTarget, type JournalNavDirection, type JournalNavPage,
+  cycleIndex, isElementVisible, isModalActivateKey, isModalDismissKey, mapLandStepDelta,
+  modalDigitIndex, optionsTrackStep, pickNotesScrollTarget,
+  type JournalNavDirection, type JournalNavPage,
 } from "./journal-nav-keys";
 
 export {
   applyModalScrollKey, computeJournalScrollDelta, cycleIndex, isElementVisible, isModalActivateKey,
-  isModalDismissKey, modalBracketDelta, modalDigitIndex, modalScrollDelta, optionsTrackStep,
-  pickNotesScrollTarget, stepGridCardIndex, type JournalNavDirection, type JournalNavPage,
-  type ModalDigitKeyEvent, type ModalScrollAction,
+  isModalDismissKey, mapLandStepDelta, modalBracketDelta, modalDigitIndex, modalScrollDelta,
+  optionsTrackStep, pickNotesScrollTarget, stepGridCardIndex, type JournalNavDirection,
+  type JournalNavPage, type ModalDigitKeyEvent, type ModalScrollAction,
 } from "./journal-nav-keys";
 
 export type JournalNavHost = {
@@ -216,20 +217,19 @@ export function createJournalNavController(host: JournalNavHost): {
       !event.ctrlKey && !event.metaKey && !event.altKey
     ) {
       const freshUnshifted = !event.repeat && !event.shiftKey;
-      if (freshUnshifted && event.code === "KeyH" && host.focusStoryObjectiveLand?.() === true) {
-        event.preventDefault(); event.stopPropagation(); return;
-      }
-      if (freshUnshifted && event.code === "KeyC" && host.focusCurrentLand?.() === true) {
-        event.preventDefault(); event.stopPropagation(); return;
-      }
-      if (!event.repeat && event.code === "KeyF" && host.openFullscreenMap?.() === true) {
-        event.preventDefault(); event.stopPropagation(); return;
-      }
-    }
-    if (page === "map" && !host.hasOpenOverlay()) {
+      const stopMap = (): void => { event.preventDefault(); event.stopPropagation(); };
+      if (
+        (freshUnshifted && event.code === "KeyH" && host.focusStoryObjectiveLand?.() === true) ||
+        (freshUnshifted && event.code === "End" && host.focusStoryObjectiveLand?.() === true) ||
+        (freshUnshifted && event.code === "KeyC" && host.focusCurrentLand?.() === true) ||
+        (freshUnshifted && event.code === "Home" && host.focusCurrentLand?.() === true) ||
+        (!event.repeat && event.code === "KeyF" && host.openFullscreenMap?.() === true)
+      ) { stopMap(); return; }
+      const landDelta = mapLandStepDelta(event);
+      if (landDelta !== 0 && host.stepMapLandFocus(landDelta)) { stopMap(); return; }
       const digitIdx = modalDigitIndex(event, 4);
       if (digitIdx !== -1 && host.selectMapFilterByIndex?.(digitIdx) === true) {
-        event.preventDefault(); event.stopPropagation(); return;
+        stopMap(); return;
       }
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;

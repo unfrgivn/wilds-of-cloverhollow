@@ -16334,5 +16334,18 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `battle-systems`, and 10/10 Chromium `overworld-traversal`
   + `accessibility-ui` (`0` snapshot diffs).
 
+## Milestone 478: Full Windows High-Contrast Mode (`@media (forced-colors: active)`) Upgrade for All Progressbars, Sliders, Radios & Status Banners (`src/ui/sticker.css`) + Pure Zero-Cycle `src/render/exit-markers-catalog.ts` & `src/render/overworld-render-npc.ts` Headroom Splits (Track E19FB) **Status:** ✅ Completed (2026-11-29)
+- **Full Windows High-Contrast Mode (`@media (forced-colors: active)`) & High-Contrast Focus Layer (`src/ui/sticker.css`):**
+  - Added `[role="radio"]:focus-visible` and `[role="slider"]:focus-visible` to both `@media (prefers-contrast: more)` and `@media (forced-colors: active)` focus outlines.
+  - Added `[role="radio"][aria-checked="true"]` alongside active tabs/options/pressed buttons under `@media (forced-colors: active)`.
+  - Added Forced-Colors progressbar, slider, and status-banner rules (`[role="progressbar"], [role="slider"]` `2px solid CanvasText`, `[role="progressbar"] > *` `Highlight` with `forced-color-adjust: none`, and `[role="status"]:not([hidden])` `CanvasText` border) with zero standard-mode pixel change.
+- **Two Pure Zero-Cycle Render Headroom Splits:**
+  - `src/render/exit-markers-catalog.ts` (`131 < 150` lines): extracted Pixi-free, DOM-free pathway/exit types, constants, lookup tables, and biome/label formatters (`AreaTrigger`, `PathwayBiome`, `SteppingStone`, `PathwayVisual`, `DoorApproachCue`, `EXIT_DOOR_CUE_RANGE`, `OUTDOOR_PATHWAY_TRIGGERS`, `COAST_PATHWAY_AREAS`, `MOUNTAIN_PATHWAY_AREAS`, `AREA_EXIT_LABELS`, `SIGN_POS_OVERRIDES`, `isPathwayExit`, `pathwayBiomeForArea`, `formatExitLabel`, auto-routed into `render-engine`, zero imports from `./exit-markers`), re-exported reference-identically (`===`) from `src/render/exit-markers.ts` (`380 -> 240 < 245` lines).
+  - `src/render/overworld-render-npc.ts` (`158 < 175` lines): extracted Pixi-free, DOM-free NPC & wild roamer pose/frame/shadow helpers (`resolveNpcTextureFrame`, `resolveNpcWalkOrIdleFrame`, `computeNpcOverworldHeight`, `computeNpcPose`, `computeNpcShadow`, `computeRoamerBobAndFacing`, `computeCritterShadow`, auto-routed into `render-engine`, zero imports from `./overworld-render`), re-exported reference-identically (`===`) from `src/render/overworld-render.ts` (`379 -> 194 < 235` lines).
+- **Domain Tests:** folded Forced-Colors assertions into `tests/unit/platform/input-accessibility.test.ts` and reference-identical (`===`) re-export assertions into `tests/unit/platform/render-camera.test.ts`.
+- **Zero Core/Visual/Save Regression:** `src/core` untouched, zero save-version bumps, zero resting visual diffs, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/render-camera.test.ts`, plus Chromium & WebKit domain e2e (`overworld-traversal`, `accessibility-ui`, `dialogue-cutscenes`).
+- Gates: full `just check` (`24/24` domain unit files / `317/317` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `96` CSS files guarded), and 26/26 Chromium & WebKit (`overworld-traversal`, `accessibility-ui`, `dialogue-cutscenes`, `0` snapshot diffs).
+
 
 

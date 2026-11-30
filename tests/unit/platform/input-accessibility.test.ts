@@ -101,6 +101,16 @@ import {
   mapZoomDeltaForKey,
 } from "../../../src/ui/map-fullscreen-input";
 import {
+  cameraIcon,
+  gridIcon,
+  weatherSkyIcon,
+} from "../../../src/ui/postcard";
+import {
+  cameraIcon as cameraIconDirect,
+  gridIcon as gridIconDirect,
+  weatherSkyIcon as weatherSkyIconDirect,
+} from "../../../src/ui/postcard-icons";
+import {
   fluteIcon,
   journalIcon,
   lanternIcon,
@@ -112,6 +122,7 @@ import {
   lanternIcon as lanternIconDirect,
   lassoIcon as lassoIconDirect,
 } from "../../../src/ui/touch-icons";
+import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 const none = blankInput();
@@ -876,7 +887,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(102);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(103);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -953,8 +964,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ["skill-toast.css", "skill-toast-in"], ["skill-toast.css", "skill-toast-touch-in"],
       ["battle-encore-pill.css", "battle-encore-in"],
       ["battle-encore-pill.css", "battle-encore-side-in"],
+      ["photo-frame-preview.css", "photo-frame-preview-in"],
     ];
-    expect(entrances).toHaveLength(44);
+    expect(entrances).toHaveLength(45);
     for (const [file, name] of entrances) {
       const css = readFileSync(join("src/ui", file), "utf8");
       const m = new RegExp(`@keyframes\\s+${name}\\s*\\{`).exec(css);
@@ -1499,6 +1511,32 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(readFileSync("src/ui/journal-chronicle-quests.ts", "utf8")).toContain(
       "btn.title = `Filter ${def.label} ${cfg.subjectPlural} (F / Shift+F)`;",
     );
+
+    expect(cameraIcon).toBe(cameraIconDirect);
+    expect(weatherSkyIcon).toBe(weatherSkyIconDirect);
+    expect(gridIcon).toBe(gridIconDirect);
+    const postcardSrc = readFileSync("src/ui/postcard.ts", "utf8");
+    const postcardIconsSrc = readFileSync("src/ui/postcard-icons.ts", "utf8");
+    expect(postcardSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(postcardIconsSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(postcardIconsSrc).not.toMatch(/from\s+["']\.\/postcard["']/);
+    expect(postcardIconsSrc).toContain('setAttribute("aria-hidden", "true")');
+    expect(stripComments(postcardIconsSrc)).not.toContain("<text");
+    expect(stripComments(postcardIconsSrc)).not.toMatch(/svgElement\(\s*["']text["']/);
+    for (const tooltip of [
+      'frame.title = "Cycle Postcard Stationery Frame (F)";',
+      'stamp.title = "Cycle Postcard Corner Stamp (T)";',
+      'grid.title = "Toggle framing grid (G)";',
+      'weather.title = "Cycle sky weather (W)";',
+      'snap.title = "Snap postcard (Space / Enter / Z)";',
+      'close.title = "Exit photo mode (Esc / P / X)";',
+    ]) {
+      expect(postcardSrc, tooltip).toContain(tooltip);
+    }
+    const matchedPostcardIcons = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/postcard-icons.ts"));
+    expect(matchedPostcardIcons?.name).toBe("ui-overlays");
 
     expect(violations).toEqual([]);
   });

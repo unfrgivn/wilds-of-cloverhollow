@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { stripComments } from "../../../tools/purity";
 import { decorFeedbackEffect } from "../../../src/ui/decor-picker";
 import {
   decorFeedbackEffect as decorFeedbackEffectDirect,
@@ -87,6 +88,14 @@ import {
   setInkVariables,
   type InkFacts,
 } from "../../../src/core/ink";
+import {
+  evaluateRoomPostcardPerch,
+  ROOM_POSTCARD_PERCHES,
+} from "../../../src/render/clubhouse-display";
+import {
+  evaluateRoomPostcardPerch as evaluateRoomPostcardPerchDirect,
+  ROOM_POSTCARD_PERCHES as ROOM_POSTCARD_PERCHES_DIRECT,
+} from "../../../src/render/clubhouse-display-perches";
 import {
   computeOverworldHealBurst,
   HEAL_BURST_TINTS,
@@ -1209,5 +1218,19 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/clubhouse-hub.ts"));
     expect(matchedHub?.name).toBe("ui-overlays");
+
+    expect(ROOM_POSTCARD_PERCHES).toBe(ROOM_POSTCARD_PERCHES_DIRECT);
+    expect(evaluateRoomPostcardPerch).toBe(evaluateRoomPostcardPerchDirect);
+    const displaySrc = readFileSync("src/render/clubhouse-display.ts", "utf8");
+    const perchesSrc = readFileSync("src/render/clubhouse-display-perches.ts", "utf8");
+    expect(displaySrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(perchesSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(perchesSrc).not.toMatch(/from\s+["']\.\/clubhouse-display["']/);
+    expect(perchesSrc).not.toContain("pixi.js");
+    expect(stripComments(perchesSrc)).not.toMatch(/\b(?:document|window)\b/);
+    const matchedPerches = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/clubhouse-display-perches.ts"));
+    expect(matchedPerches?.name).toBe("render-engine");
   });
 });

@@ -86,16 +86,19 @@ export function createJournalOptionsPage(options: {
 
   const soundList = element("div", "journal-options-list");
   const optSfx = makeJournalButton("journal-opt-toggle journal-opt-sfx", "Toggle sound effects");
+  optSfx.title = "Toggle sound effects (M)";
   const optSfxSlider = makeSliderButton(
     "journal-opt-slider journal-opt-sfx-slider",
     "Sound effects volume",
   );
   const optMusic = makeJournalButton("journal-opt-toggle journal-opt-music", "Toggle music");
+  optMusic.title = "Toggle music";
   const musicSlider = makeSliderButton("journal-opt-slider journal-music-slider", "Music volume");
   const optAmbience = makeJournalButton(
     "journal-opt-toggle journal-opt-ambience",
     "Toggle ambience",
   );
+  optAmbience.title = "Toggle world ambience";
   soundList.append(
     makeOptionRow("Sound Effects", null, [optSfx, optSfxSlider.button]),
     makeOptionRow("Music", null, [optMusic, musicSlider.button]),
@@ -114,19 +117,24 @@ export function createJournalOptionsPage(options: {
     "journal-opt-toggle journal-opt-gentle",
     "Toggle gentle timing",
   );
+  optGentle.title = "Toggle Gentle Timing (luckier battle checks)";
   const optHints = makeJournalButton("journal-opt-toggle journal-opt-hints", "Toggle key hints");
+  optHints.title = "Toggle overworld Key Hints";
   const optWayfinder = makeJournalButton(
     "journal-opt-toggle journal-option-wayfinder",
     "Toggle guiding butterfly",
   );
+  optWayfinder.title = "Toggle Guiding Butterfly & Maddie hints (H)";
   const optTextSpeed = makeJournalButton(
     "journal-opt-toggle journal-option-text-speed",
     "Cycle text speed",
   );
+  optTextSpeed.title = "Cycle text speed (Cozy / Brisk / Instant)";
   const optReducedMotion = makeJournalButton(
     "journal-opt-toggle journal-option-reduced-motion",
     "Toggle reduced motion",
   );
+  optReducedMotion.title = "Toggle Reduced Motion";
   const wayfinderRow = makeOptionRow(
     "Guiding Butterfly",
     "Golden butterfly & Maddie hints",
@@ -153,6 +161,7 @@ export function createJournalOptionsPage(options: {
   const controlsTools = element("div", "journal-controls-line journal-controls-tools");
   controlsTools.hidden = true;
   const photoBtn = makeJournalButton("journal-photo-btn", "Enter Photo Mode");
+  photoBtn.title = "Enter Photo Mode (P)";
   photoBtn.hidden = true;
   const photoLabel = element("span", "journal-photo-btn-label");
   photoLabel.textContent = "Photo Mode";

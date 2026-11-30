@@ -1,6 +1,17 @@
 import { activeBlessingEffects } from "./blessings";
 import { nextRandom } from "./random";
+import {
+  GENTLE_TACO_MAX_SIZE, GENTLE_TACO_TIME_SCALE, tacoDirectionTopping, tacoOrderSize,
+  tacoShiftTicks, tacoToppings, tacoView,
+  type TacoGame, type TacoOrder, type TacoPhase, type TacoTopping, type TacoView,
+} from "./taco-view";
 import type { ActionFrame, ArcadeStep, State, TacoContent, World } from "./types";
+
+export {
+  GENTLE_TACO_MAX_SIZE, GENTLE_TACO_TIME_SCALE, tacoDirectionTopping, tacoOrderSize,
+  tacoShiftTicks, tacoToppings, tacoView,
+  type TacoGame, type TacoOrder, type TacoPhase, type TacoTopping, type TacoView,
+};
 
 // Chef Mateo's Taco Truck Kitchen (spec 8.2): a cozy 3-order lunch shift in
 // Clover Hills. Match each hanging order ticket's toppings in order using the
@@ -11,44 +22,6 @@ import type { ActionFrame, ArcadeStep, State, TacoContent, World } from "./types
 //   ready ──confirm──▶ serving ──last topping──▶ order-clear ──clearTicks──▶ next / result
 //   ready ──cancel───▶ closed
 //   serving ──timeLeft=0──▶ result ──press, press──▶ closed
-export const tacoToppings = ["beans", "cheese", "salsa", "avocado"] as const;
-export type TacoTopping = (typeof tacoToppings)[number];
-export type TacoPhase = "ready" | "serving" | "order-clear" | "result";
-
-export type TacoOrder = { customer: string; recipe: TacoTopping[] };
-
-export type TacoGame = {
-  game: "taco"; phase: TacoPhase; phaseTicks: number; timeLeft: number;
-  orders: TacoOrder[]; orderIndex: number; stepIndex: number; served: number;
-  mistakes: number; oopsTicks: number; lastTopping: TacoTopping | null;
-  score: number; message: string; revealed: number;
-};
-
-export type TacoView = {
-  game: "taco"; phase: TacoPhase; phaseTicks: number; timeLeft: number; timeMax: number;
-  orders: TacoOrder[]; orderIndex: number; currentOrder: TacoOrder | null; stepIndex: number;
-  served: number; totalOrders: number; mistakes: number; oopsTicks: number;
-  lastTopping: TacoTopping | null; score: number; toppings: Record<TacoTopping, string>;
-  hint: string; canCancel: boolean; message: string; revealed: number;
-};
-
-export const GENTLE_TACO_TIME_SCALE = 1.5;
-export const GENTLE_TACO_MAX_SIZE = 4;
-export function tacoShiftTicks(taco: TacoContent, gentleTiming = false): number {
-  return gentleTiming ? Math.round(taco.shiftTicks * GENTLE_TACO_TIME_SCALE) : taco.shiftTicks;
-}
-export function tacoOrderSize(taco: TacoContent, index: number, gentleTiming = false): number {
-  const base = taco.orderSizes[index] ?? taco.orderSizes.at(-1) ?? 3;
-  return gentleTiming ? Math.min(GENTLE_TACO_MAX_SIZE, base) : base;
-}
-// Fresh directional edges map directly to painted topping bowls (holding a key never double-fires).
-export function tacoDirectionTopping(input: ActionFrame, prev: ActionFrame): TacoTopping | null {
-  if (input.move.y < 0 && !(prev.move.y < 0)) return "beans";
-  if (input.move.x > 0 && !(prev.move.x > 0)) return "cheese";
-  if (input.move.y > 0 && !(prev.move.y > 0)) return "salsa";
-  if (input.move.x < 0 && !(prev.move.x < 0)) return "avocado";
-  return null;
-}
 
 // Draws 3 distinct customers and deterministic recipes (never 3 identical toppings in a row).
 export function newTaco(taco: TacoContent, state: State, gentleTiming = false): [TacoGame, State] {
@@ -80,20 +53,9 @@ export function newTaco(taco: TacoContent, state: State, gentleTiming = false): 
     orders.push({ customer, recipe });
   }
   return [{
-    game: "taco",
-    phase: "ready",
-    phaseTicks: 0,
-    timeLeft: tacoShiftTicks(taco, gentleTiming),
-    orders,
-    orderIndex: 0,
-    stepIndex: 0,
-    served: 0,
-    mistakes: 0,
-    oopsTicks: 0,
-    lastTopping: null,
-    score: 0,
-    message: "",
-    revealed: 0,
+    game: "taco", phase: "ready", phaseTicks: 0, timeLeft: tacoShiftTicks(taco, gentleTiming),
+    orders, orderIndex: 0, stepIndex: 0, served: 0, mistakes: 0, oopsTicks: 0,
+    lastTopping: null, score: 0, message: "", revealed: 0,
   }, current];
 }
 
@@ -122,14 +84,7 @@ function finishShift(world: World, state: State, game: TacoGame): ArcadeStep {
           .replace("{coins}", String(coinsEarned))
         : taco.lines.timeUp;
   return {
-    arcade: {
-      ...game,
-      phase: "result",
-      phaseTicks: 0,
-      oopsTicks: 0,
-      message,
-      revealed: 0,
-    },
+    arcade: { ...game, phase: "result", phaseTicks: 0, oopsTicks: 0, message, revealed: 0 },
     prizes: state.prizes,
     tickets: state.tickets,
     snacks: state.snacks + snacksEarned,
@@ -163,13 +118,7 @@ export function stepTaco(
           ? Math.max(game.timeLeft, tacoShiftTicks(taco, true))
           : game.timeLeft;
         return {
-          arcade: {
-            ...game,
-            orders,
-            timeLeft,
-            phase: "serving",
-            phaseTicks: 0,
-          },
+          arcade: { ...game, orders, timeLeft, phase: "serving", phaseTicks: 0 },
           ...kept,
         };
       }
@@ -187,38 +136,24 @@ export function stepTaco(
           if (nextStep >= order.recipe.length) {
             return {
               arcade: {
-                ...game,
-                phase: "order-clear",
-                phaseTicks: 0,
-                timeLeft: nextTime,
-                stepIndex: nextStep,
-                served: game.served + 1,
-                oopsTicks: 0,
-                lastTopping: picked,
-                score: game.score + 35,
+                ...game, phase: "order-clear", phaseTicks: 0, timeLeft: nextTime,
+                stepIndex: nextStep, served: game.served + 1, oopsTicks: 0,
+                lastTopping: picked, score: game.score + 35,
               },
               ...kept,
             };
           }
           const stacked: TacoGame = {
-            ...game,
-            phaseTicks: game.phaseTicks + 1,
-            timeLeft: nextTime,
-            stepIndex: nextStep,
-            oopsTicks: 0,
-            lastTopping: picked,
-            score: game.score + 10,
+            ...game, phaseTicks: game.phaseTicks + 1, timeLeft: nextTime,
+            stepIndex: nextStep, oopsTicks: 0, lastTopping: picked, score: game.score + 10,
           };
           return nextTime <= 0
             ? finishShift(world, state, stacked)
             : { arcade: stacked, ...kept };
         }
         const missed: TacoGame = {
-          ...game,
-          phaseTicks: game.phaseTicks + 1,
-          timeLeft: nextTime,
-          mistakes: game.mistakes + 1,
-          oopsTicks: taco.oopsTicks,
+          ...game, phaseTicks: game.phaseTicks + 1, timeLeft: nextTime,
+          mistakes: game.mistakes + 1, oopsTicks: taco.oopsTicks,
         };
         return nextTime <= 0
           ? finishShift(world, state, missed)
@@ -229,10 +164,7 @@ export function stepTaco(
       }
       return {
         arcade: {
-          ...game,
-          phaseTicks: game.phaseTicks + 1,
-          timeLeft: nextTime,
-          oopsTicks: nextOops,
+          ...game, phaseTicks: game.phaseTicks + 1, timeLeft: nextTime, oopsTicks: nextOops,
         },
         ...kept,
       };
@@ -244,13 +176,8 @@ export function stepTaco(
           if (game.timeLeft <= 0) return finishShift(world, state, game);
           return {
             arcade: {
-              ...game,
-              phase: "serving",
-              phaseTicks: 0,
-              orderIndex: game.orderIndex + 1,
-              stepIndex: 0,
-              oopsTicks: 0,
-              lastTopping: null,
+              ...game, phase: "serving", phaseTicks: 0, orderIndex: game.orderIndex + 1,
+              stepIndex: 0, oopsTicks: 0, lastTopping: null,
             },
             ...kept,
           };
@@ -270,30 +197,4 @@ export function stepTaco(
       return { arcade: dismiss ? null : game, ...kept };
     }
   }
-}
-
-export function tacoView(
-  world: World,
-  game: TacoGame,
-  gentleTiming = false,
-): TacoView {
-  const taco = world.arcade.taco;
-  const currentOrder = game.orders[game.orderIndex] ?? null;
-  const customer = currentOrder?.customer ?? "";
-  const hint = game.phase === "ready"
-    ? taco.lines.ready
-    : game.phase === "serving"
-      ? (game.oopsTicks > 0 ? taco.lines.oops : taco.lines.serving)
-      : game.phase === "order-clear"
-        ? taco.lines.orderUp.replace("{customer}", customer)
-        : "";
-  return {
-    game: "taco", phase: game.phase, phaseTicks: game.phaseTicks, timeLeft: game.timeLeft,
-    timeMax: Math.max(game.timeLeft, tacoShiftTicks(taco, gentleTiming)),
-    orders: game.orders, orderIndex: game.orderIndex, currentOrder, stepIndex: game.stepIndex,
-    served: game.served, totalOrders: game.orders.length, mistakes: game.mistakes,
-    oopsTicks: game.oopsTicks, lastTopping: game.lastTopping, score: game.score,
-    toppings: taco.toppings, hint, canCancel: game.phase === "ready",
-    message: game.message, revealed: game.revealed,
-  };
 }

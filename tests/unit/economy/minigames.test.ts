@@ -92,6 +92,8 @@ import {
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
 import * as clawCore from "../../../src/core/claw";
 import * as clawViewCore from "../../../src/core/claw-view";
+import * as tacoCore from "../../../src/core/taco";
+import * as tacoViewCore from "../../../src/core/taco-view";
 import { clawGalleryStates, clawGalleryView } from "../../../src/dev/claw-gallery";
 import { moleGalleryStates, moleGalleryView } from "../../../src/dev/mole-gallery";
 import { skeeGalleryStates, skeeGalleryView } from "../../../src/dev/skee-gallery";
@@ -1801,6 +1803,27 @@ describe("minigame records, popups, and trophy ledger", () => {
     const matched = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/claw-view.ts"));
+    expect(matched?.name).toBe("core-engine");
+  });
+
+  it("re-exports taco-view pure logic reference-identically with zero cycles and headroom", () => {
+    expect(tacoCore.tacoToppings).toBe(tacoViewCore.tacoToppings);
+    expect(tacoCore.GENTLE_TACO_TIME_SCALE).toBe(tacoViewCore.GENTLE_TACO_TIME_SCALE);
+    expect(tacoCore.GENTLE_TACO_MAX_SIZE).toBe(tacoViewCore.GENTLE_TACO_MAX_SIZE);
+    expect(tacoCore.tacoShiftTicks).toBe(tacoViewCore.tacoShiftTicks);
+    expect(tacoCore.tacoOrderSize).toBe(tacoViewCore.tacoOrderSize);
+    expect(tacoCore.tacoDirectionTopping).toBe(tacoViewCore.tacoDirectionTopping);
+    expect(tacoCore.tacoView).toBe(tacoViewCore.tacoView);
+
+    const tacoSrc = readFileSync("src/core/taco.ts", "utf8");
+    const tacoViewSrc = readFileSync("src/core/taco-view.ts", "utf8");
+    expect(tacoSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(tacoViewSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(tacoViewSrc).not.toMatch(/from\s+["']\.\/taco["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/taco-view.ts"));
     expect(matched?.name).toBe("core-engine");
   });
 });

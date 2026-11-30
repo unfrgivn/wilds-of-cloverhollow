@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 533 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Photo Mode 6-Control Keyboard Shortcut Tooltips + 45/45 Non-Shrinking UI Entrances & 103-CSS Permanent A11y Floor Certification + Three Pure Zero-Cycle Headroom Splits (`postcard-icons.ts`, `battle-checks-icons.ts`, `clubhouse-display-perches.ts`), Chef Mateo's Taco Truck Expression-Reactive Customer Watercolor Medallions on Order Ticket & `ORDER UP!` Banner (`src/ui/taco-stage.ts`, `src/ui/taco.css`) + Bubblegum Bay Fishing Catch Book W3C ARIA 1.2 `role="progressbar"` & Species Hover Tooltips (`src/ui/fish-stage.ts`), 4-of-4 Valley Chronicle Filter Bar `(F / Shift+F)` Shortcut Tooltip Parity + clubhouse-hub/ground-reactivity-tufts/battle-checks-v2-render Splits + iOS Device Build, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip (`103` CSS files guarded), 15-of-15 (100%) Journal Modal + Field Treasures Hub Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Shared W3C ARIA 1.2 Mastery Progressbars, Historic 100% Global `<= 330`-Line `src/` Architecture Gate Across All 637 Non-`types.ts` Modules, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 534 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Clubhouse Microwave Fae Expression-Reactive Taste-Tester Medallion (`src/ui/cook.{ts,css}`) + Bubblegum Bay Fishing Cast Power & Reel-In W3C ARIA 1.2 `role="progressbar"` Meters & Catch Reveal Card Beaming Fae Medallion (`src/ui/fish-stage.ts`, `src/ui/fish.css`), Photo Mode 6-Control Keyboard Shortcut Tooltips + 45/45 Non-Shrinking Entrances & 103-CSS Permanent A11y Floor + postcard-icons/battle-checks-icons/clubhouse-display-perches Splits, Chef Mateo's Taco Truck Expression-Reactive Customer Watercolor Medallions & Bubblegum Bay Catch Book ARIA Progressbar, 4-of-4 Valley Chronicle Filter Bar `(F / Shift+F)` Tooltips + iOS Device Build, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip, 15-of-15 (100%) Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Mastery Progressbars, Historic 100% Global `<= 330`-Line `src/` Architecture Gate Across All 637 Non-`types.ts` Modules, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8233,10 +8233,17 @@ trunks keep its two exits.
   it (brightness 1 - 0.62d, sepia 0.35d); the inside is dim with the light off
   and glows warm while it cooks; four puffs rise from it by the ticks cooked
   (steam, or smoke once burnt), never by a clock; and a sheen crosses the
-  glass. The timer shows in green LCD digits, the button is pressed in while
+  glass. The timer shows in green LCD digits (`role="status"`,
+  `aria-label="Microwave timer: <display>"`), the button is pressed in while
   held, and the fridge's front is lettered with the hint, or the box and its
-  time ("Dino nuggets · Heat 1:00"); in the result the line shows in the
-  dialogue box instead.
+  time ("Dino nuggets · Heat 1:00"), paired with Fae's zero-churn
+  expression-reactive watercolor taste-tester medallion (`.cook-fae-avatar` /
+  `.cook-fae-medallion`, `aria-hidden="true"`, pure `cookFaeExpression` shifting
+  live across `"neutral"` on ready/paused, `"determined"` while cooking cold,
+  `"happy"` inside the golden sweet spot or golden ding, `"worried"` when
+  smoky/overheating, and `"surprised"` on burnt/underdone result, reserving
+  horizontal space so `.cook-front-text` never clips on desktop or phone touch,
+  Milestone 533); in the result the line shows in the dialogue box instead.
 - Its gallery states (`src/dev/cook-gallery.ts`), each a real game state the
   core cooked: `cook-ready`, `cook-golden` (cooking at the box's minute),
   `cook-frozen`, `cook-result` (mac n cheese, golden), and `cook-burnt`.
@@ -8278,8 +8285,17 @@ trunks keep its two exits.
   `event.detail === 0`, and focused `Enter`/`Space` `keydown` with
   `preventDefault` + `stopPropagation`, completing 100% minigame `<button>`
   WCAG 2.1.1 keyboard activation parity alongside `src/ui/taco.ts` and
-  `src/ui/mole.ts`, Milestone 363 / Track E19CJ), Cast Power Gauge, Watercolor Reel-In Meter,
-  `! BITE !` sticker, and 2-column Catch Reveal card; its bottom caption bar
+  `src/ui/mole.ts`, Milestone 363 / Track E19CJ), Cast Power Gauge
+  (`.fish-power-track`, W3C ARIA 1.2 `role="progressbar"`, `0..100`, live
+  zero-churn `aria-valuenow`, `aria-label="Cast power"`), Watercolor Reel-In
+  Meter (`.fish-reel-progress-track`, W3C ARIA 1.2 `role="progressbar"`,
+  `0..100`, live zero-churn `aria-valuenow`, `aria-label="Reel-in catch
+  progress"`), `! BITE !` sticker, and 2-column Catch Reveal card (enriched
+  with Fae's beaming `"happy"` circular watercolor medallion `.fish-catch-fae` /
+  `.fish-catch-fae-medallion` pinned cleanly in the upper-right corner clear of
+  the fish medallion, species name, and reward pills across desktop and phone
+  touch, toggling a warm golden `.is-rare` halo on rare or newly discovered
+  catches, Milestone 533); its bottom caption bar
   accepts `inputMode` (`render(view, record, inputMode)`) and formats via
   `adaptHintForInputMode` so Steam Deck / Gamepad shows `"Press A"` / `"Hold or
   tap A"` live while leaving keyboard/touch copy untouched (Milestone 218 /

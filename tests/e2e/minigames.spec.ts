@@ -886,4 +886,318 @@ test.describe("Arcade and Valley Minigames", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Clubhouse Microwave displays expression-reactive Fae taste-tester medallion without clipping",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const openMicrowave = async (target: Page): Promise<void> => {
+        await resetPaused(target, "clubhouse");
+        await patchState(target, (state) => state, {
+          clubhouse_claimed: true,
+          fridge_fixed: true,
+          has_microwave: true,
+          has_nuggets: true,
+        });
+        await walk(target, "y", 415);
+        await walk(target, "x", 585);
+        await tapKey(target, "ArrowUp", 1);
+        await openMinigameDialogue(target, "cook", (choice) => choice.includes("dino nuggets"));
+        await expect(target.locator(".cook-overlay")).toBeVisible();
+      };
+
+      const checkFrontFit = (target: Page) =>
+        target.evaluate(() => {
+          const box = (sel: string): DOMRect | null =>
+            document.querySelector<HTMLElement>(sel)?.getBoundingClientRect() ?? null;
+          const front = box(".cook-front");
+          const avatar = box(".cook-fae-avatar");
+          const text = box(".cook-front-text");
+          if (front === null || avatar === null || text === null) return null;
+          const inside = (inner: DOMRect): boolean =>
+            inner.left >= front.left - 1 &&
+            inner.top >= front.top - 1 &&
+            inner.right <= front.right + 1 &&
+            inner.bottom <= front.bottom + 1;
+          const overlaps =
+            avatar.left < text.right &&
+            avatar.right > text.left &&
+            avatar.top < text.bottom &&
+            avatar.bottom > text.top;
+          return {
+            avatarInside: inside(avatar),
+            textInside: inside(text),
+            overlaps,
+          };
+        });
+
+      // Desktop 1280x720: neutral -> determined -> happy golden sweet spot!
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await openMicrowave(page);
+
+      const display = page.locator(".cook-display");
+      await expect(display).toHaveAttribute("role", "status");
+      await expect(display).toHaveAttribute("aria-label", "Microwave timer: 0:00");
+
+      const faeMed = page.locator(".cook-fae-avatar .cook-fae-medallion");
+      await expect(faeMed).toHaveAttribute("data-cast", "fae");
+      await expect(faeMed).toHaveAttribute("data-expression", "neutral");
+      await expect(faeMed).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(faeMed).toHaveAttribute("aria-hidden", "true");
+      expect(await checkFrontFit(page)).toEqual({
+        avatarInside: true,
+        textInside: true,
+        overlaps: false,
+      });
+
+      await page.keyboard.down("z");
+      await step(page, 40);
+      await expect(faeMed).toHaveAttribute("data-expression", "determined");
+      await expect(display).toHaveAttribute("aria-label", "Microwave timer: 0:20");
+
+      await step(page, 80);
+      await expect(faeMed).toHaveAttribute("data-expression", "happy");
+      await expect(faeMed).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(display).toHaveAttribute("aria-label", "Microwave timer: 1:00");
+      expect(await checkFrontFit(page)).toEqual({
+        avatarInside: true,
+        textInside: true,
+        overlaps: false,
+      });
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m533-cook-fae-medallion-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      await page.keyboard.up("z");
+      for (let i = 0; i < 20; i += 1) {
+        if ((await readState(page)).arcade?.phase === "result") break;
+        await step(page, 5);
+      }
+      expect((await readState(page)).arcade?.message).toContain("DING! Golden and perfect!");
+      await dismissArcadeResult(page);
+      await expect(page.locator(".cook-overlay")).toBeHidden();
+
+      // Phone touch 874x402: verify beaming golden Fae medallion fits cleanly inside fridge front!
+      const touchCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const touchPage = await touchCtx.newPage();
+      try {
+        await touchPage.goto("./?touch=1");
+        await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await openMicrowave(touchPage);
+        await touchPage.keyboard.down("z");
+        await step(touchPage, 120);
+        const touchMed = touchPage.locator(".cook-fae-avatar .cook-fae-medallion");
+        await expect(touchMed).toHaveAttribute("data-cast", "fae");
+        await expect(touchMed).toHaveAttribute("data-expression", "happy");
+        await expect(touchMed).toHaveAttribute("data-portrait-loaded", "true");
+        expect(await checkFrontFit(touchPage)).toEqual({
+          avatarInside: true,
+          textInside: true,
+          overlaps: false,
+        });
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await touchPage.screenshot({
+            path: "art/review/m533-cook-fae-medallion-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+        await touchPage.keyboard.up("z");
+      } finally {
+        await touchCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "Bubblegum Bay Fishing exposes ARIA progressbar meters and beaming Fae catch medallion",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const setupDock = async (target: Page): Promise<void> => {
+        await resetPaused(target, "bay");
+        await patchState(
+          target,
+          (state) => ({
+            ...state,
+            player: { x: 1520, y: 280 },
+            facing: "down",
+            wild: [],
+          }),
+          { visited_bay: true, sue_joined: true, has_map: true },
+        );
+      };
+
+      const checkCatchFaeFit = (target: Page) =>
+        target.evaluate(() => {
+          const box = (sel: string): DOMRect | null => {
+            const el = document.querySelector<HTMLElement>(sel);
+            if (el === null || el.hidden) return null;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 ? r : null;
+          };
+          const hits = (a: DOMRect, b: DOMRect | null): boolean =>
+            b !== null &&
+            a.left < b.right &&
+            a.right > b.left &&
+            a.top < b.bottom &&
+            a.bottom > b.top;
+          const card = box(".fish-catch-card");
+          const fae = box(".fish-catch-fae");
+          if (card === null || fae === null) return null;
+          return {
+            insideCard:
+              fae.left >= card.left - 1 &&
+              fae.top >= card.top - 1 &&
+              fae.right <= card.right + 1 &&
+              fae.bottom <= card.bottom + 1,
+            hitsMedallion: hits(fae, box(".fish-catch-medallion")),
+            hitsNew: hits(fae, box(".fish-catch-new")),
+            hitsName: hits(fae, box(".fish-catch-name")),
+            hitsPills: hits(fae, box(".fish-catch-pills")),
+          };
+        });
+
+      const catchOneFish = async (target: Page, assertMeters: boolean): Promise<void> => {
+        await openMinigameDialogue(target, "fish");
+        await expect(target.locator(".fish-overlay")).toBeVisible();
+        const powerTrack = target.locator(".fish-power-track");
+        if (assertMeters) {
+          await expect(powerTrack).toHaveAttribute("role", "progressbar");
+          await expect(powerTrack).toHaveAttribute("aria-valuemin", "0");
+          await expect(powerTrack).toHaveAttribute("aria-valuemax", "100");
+          await expect(powerTrack).toHaveAttribute("aria-label", "Cast power");
+        }
+        for (let i = 0; i < 120; i += 1) {
+          const cur = (await readState(target)).arcade;
+          if (cur?.game === "fish" && cur.phase === "aim" && cur.power >= 0.65) break;
+          await step(target, 2);
+        }
+        if (assertMeters) {
+          const powerNow = Number(await powerTrack.getAttribute("aria-valuenow"));
+          expect(powerNow).toBeGreaterThanOrEqual(65);
+        }
+        await tapKey(target, "z", 1);
+
+        for (let i = 0; i < 400; i += 1) {
+          const cur = (await readState(target)).arcade;
+          if (cur?.game === "fish" && cur.phase === "bite") break;
+          await step(target, 2);
+        }
+        await tapKey(target, "z", 1);
+        const reelTrack = target.locator(".fish-reel-progress-track");
+        if (assertMeters) {
+          await expect(reelTrack).toHaveAttribute("role", "progressbar");
+          await expect(reelTrack).toHaveAttribute("aria-valuemin", "0");
+          await expect(reelTrack).toHaveAttribute("aria-valuemax", "100");
+          await expect(reelTrack).toHaveAttribute("aria-label", "Reel-in catch progress");
+          const reelStart = Number(await reelTrack.getAttribute("aria-valuenow"));
+          expect(reelStart).toBeGreaterThan(0);
+          expect(reelStart).toBeLessThan(100);
+        }
+
+        let holding = false;
+        for (let i = 0; i < 520; i += 1) {
+          const cur = (await readState(target)).arcade;
+          if (cur?.game !== "fish" || cur.phase !== "reeling") break;
+          const wantHold = cur.hookPos < cur.fishPos - 0.02;
+          if (wantHold !== holding) {
+            if (wantHold) await target.keyboard.down("z");
+            else await target.keyboard.up("z");
+            holding = wantHold;
+          }
+          await step(target, 2);
+        }
+        if (holding) await target.keyboard.up("z");
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await setupDock(page);
+      await catchOneFish(page, true);
+
+      const faeWrap = page.locator(".fish-catch-card .fish-catch-fae");
+      const faeMed = page.locator(".fish-catch-card .fish-catch-fae-medallion");
+      await expect(page.locator(".fish-catch-card")).toBeVisible();
+      await expect(faeWrap).toHaveAttribute("aria-hidden", "true");
+      await expect(faeWrap).toHaveClass(/is-rare/);
+      await expect(faeMed).toHaveAttribute("data-cast", "fae");
+      await expect(faeMed).toHaveAttribute("data-expression", "happy");
+      await expect(faeMed).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(faeMed).toHaveAttribute("aria-hidden", "true");
+      expect(await checkCatchFaeFit(page)).toEqual({
+        insideCard: true,
+        hitsMedallion: false,
+        hitsNew: false,
+        hitsName: false,
+        hitsPills: false,
+      });
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m533-fish-catch-fae-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      await dismissArcadeResult(page);
+      await expect(page.locator(".fish-overlay")).toBeHidden();
+
+      // Phone touch 874x402: verify beaming Fae medallion stays clear of catch card elements!
+      const touchCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const touchPage = await touchCtx.newPage();
+      try {
+        await touchPage.goto("./?touch=1");
+        await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await setupDock(touchPage);
+        await catchOneFish(touchPage, false);
+        const touchMed = touchPage.locator(".fish-catch-card .fish-catch-fae-medallion");
+        await expect(touchMed).toHaveAttribute("data-cast", "fae");
+        await expect(touchMed).toHaveAttribute("data-expression", "happy");
+        await expect(touchMed).toHaveAttribute("data-portrait-loaded", "true");
+        expect(await checkCatchFaeFit(touchPage)).toEqual({
+          insideCard: true,
+          hitsMedallion: false,
+          hitsNew: false,
+          hitsName: false,
+          hitsPills: false,
+        });
+      } finally {
+        await touchCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

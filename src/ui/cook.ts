@@ -1,34 +1,53 @@
 import "./cook.css";
 import {
-  classifyCookPopup,
-  createArcadePopupLayer,
-  updateArcadeBestBadge,
-  type ArcadeRecordBadge,
+  classifyCookPopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setStyle, setText, type Box } from "./dom";
+import {
+  element, measure, pixels, place, setAttribute, setStyle, setText, type Box,
+} from "./dom";
 import { cookFront, layoutCook, type CookLayout } from "./cook-layout";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold } from "./pointer-hold";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
+import type { PortraitExpression } from "./portraits";
 import type { CookCalibration, CookView } from "../core";
+
+export type CookFaeExpressionView = Pick<
+  CookView, "phase" | "cooking" | "zone" | "smoke" | "darkness"
+> & Partial<Pick<CookView, "display" | "boxTime" | "goldenWindow">>;
+
+function parseCookSeconds(text: string): number | null {
+  const [m, s, extra] = text.split(":");
+  if (extra !== undefined || m === undefined || s === undefined) return null;
+  const mins = Number(m), secs = Number(s);
+  return Number.isFinite(mins) && Number.isFinite(secs) ? mins * 60 + secs : null;
+}
+
+function isCookingInGolden(view: CookFaeExpressionView): boolean {
+  if (!view.cooking || view.goldenWindow === undefined) return false;
+  if (view.display === undefined || view.boxTime === undefined) return false;
+  const sec = parseCookSeconds(view.display), boxSec = parseCookSeconds(view.boxTime);
+  const mid = (view.goldenWindow.start + view.goldenWindow.end) / 2;
+  if (sec === null || boxSec === null || boxSec <= 0 || mid <= 0) return false;
+  const ratio = (sec * mid) / boxSec;
+  return ratio >= view.goldenWindow.start - 1e-9 && ratio <= view.goldenWindow.end + 1e-9;
+}
+
+/** Resolves Fae's live taste-tester medallion expression for the clubhouse microwave. */
+export function cookFaeExpression(view: CookFaeExpressionView): PortraitExpression {
+  if (view.smoke || view.darkness >= 0.45) return view.phase === "result" ? "surprised" : "worried";
+  if (view.zone === "golden" || isCookingInGolden(view)) return "happy";
+  if (view.cooking) return "determined";
+  return view.phase === "result" ? "surprised" : "neutral";
+}
 
 // The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
 export type CookInfo = {
-  game: "cook";
-  phase: string;
-  machine: Box;
-  glass: Box;
-  food: Box;
-  display: string;
-  front: string;
-  // How the food is drawn: its frost's opacity, how dark it is, the light in
-  // the door, and how many puffs (smoke, once it's burnt) rise from it.
-  frost: number;
-  darkness: number;
-  light: boolean;
-  wisps: number;
-  smoke: boolean;
+  game: "cook"; phase: string; machine: Box; glass: Box; food: Box;
+  display: string; front: string; frost: number; darkness: number;
+  light: boolean; wisps: number; smoke: boolean;
 };
 
 // The clubhouse microwave's close-up (spec 8.2): the painted microwave on the
@@ -69,15 +88,20 @@ export function createCook(
   const wisps: HTMLDivElement[] = [];
   element("div", "cook-sheen", glass);
   const display = element("div", "cook-display", machine);
+  setAttribute(display, "role", "status");
   const button = element("div", "cook-button", machine);
   const bestBadge = element("div", "arcade-best-badge cook-best-badge", machine);
   bestBadge.hidden = true;
   const front = element("div", "cook-front", machine);
+  const faeAvatar = element("span", "cook-fae-avatar", front);
+  setAttribute(faeAvatar, "aria-hidden", "true");
   const frontText = element("span", "cook-front-text", front);
   frontText.setAttribute("aria-live", "polite");
   frontText.setAttribute("aria-atomic", "true");
   let lastKey = "";
   let lastFrontKey = "";
+  let lastFaeExpr: PortraitExpression | null = null;
+  let faePreloaded = false;
   let lastView: CookView | null = null;
   let lastLayout: CookLayout | null = null;
   let lastRecord: ArcadeRecordBadge | null = null;
@@ -132,24 +156,38 @@ export function createCook(
     place(display, layout.display);
     setStyle(display, "font-size", `${Math.max(10, Math.round(layout.display.height * 0.62))}px`);
     setText(display, view.display);
+    setAttribute(display, "aria-label", `Microwave timer: ${view.display}`);
     const size = layout.button.radius * 2;
     place(button, { x: layout.button.x - layout.button.radius,
       y: layout.button.y - layout.button.radius, width: size, height: size });
     button.classList.toggle("is-held", view.cooking);
-    // The hint as large as fits the fridge's front: sized from its height, then
-    // measured once and shrunk if it runs over.
+    // The hint + Fae taste-tester medallion sized cleanly to the fridge's front.
     place(front, layout.front);
+    front.hidden = view.phase === "result";
+    const avatarPx = Math.max(18, Math.round(layout.front.height * 0.54));
+    setStyle(faeAvatar, "--cook-avatar-size", `${avatarPx}px`);
+    const faeExpr = cookFaeExpression(view);
+    if (faeExpr !== lastFaeExpr) {
+      lastFaeExpr = faeExpr;
+      if (!faePreloaded) { faePreloaded = true; void preloadPortraitMedallions(); }
+      const medallion = createPortraitMedallion("fae", faeExpr, {
+        size: avatarPx,
+        className: "cook-fae-medallion",
+      });
+      setAttribute(medallion, "aria-hidden", "true");
+      faeAvatar.replaceChildren(medallion);
+    }
     const text = adaptHintForInputMode(cookFront(view), inputMode);
     setText(frontText, text);
-    const frontKey = `${text}|${layout.front.width}|${layout.front.height}`;
-    if (frontKey !== lastFrontKey) {
+    const frontKey = `${text}|${layout.front.width}|${layout.front.height}|${avatarPx}`;
+    if (!front.hidden && frontKey !== lastFrontKey) {
       lastFrontKey = frontKey;
       const tall = Math.max(10, Math.floor(layout.front.height * 0.42));
       setStyle(frontText, "font-size", `${tall}px`);
-      const room = (front.clientWidth * 0.94) / Math.max(1, frontText.scrollWidth);
+      const avail = Math.max(1, front.clientWidth * 0.94 - avatarPx - 12);
+      const room = avail / Math.max(1, frontText.scrollWidth);
       if (room < 1) setStyle(frontText, "font-size", `${Math.max(9, Math.floor(tall * room))}px`);
     }
-    front.hidden = view.phase === "result";
     setStyle(bestBadge, "left", `${Math.round(layout.glass.x + layout.glass.width / 2)}px`);
     setStyle(bestBadge, "top", `${Math.max(6, Math.round(layout.glass.y * 0.5))}px`);
     setStyle(bestBadge, "font-size", `${Math.max(10, Math.round(layout.scale * 26))}px`);

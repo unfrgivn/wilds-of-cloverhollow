@@ -112,14 +112,47 @@
   box-shadow: inset 0 3px 6px rgb(40 30 20 / 45%);
 }
 
-/* The hint, lettered on the fridge's front in cream sticker ink. */
+/* The hint, lettered on the fridge's front in cream sticker ink alongside Fae. */
 .cook-front {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  box-sizing: border-box;
 }
 .cook-front[hidden] {
   display: none;
+}
+.cook-fae-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--cook-avatar-size, 32px);
+  height: var(--cook-avatar-size, 32px);
+}
+.cook-fae-avatar[hidden] {
+  display: none;
+}
+.cook-fae-avatar .cook-fae-medallion {
+  width: 100%;
+  height: 100%;
+  border-width: 2px;
+  border-color: #fff6dc;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 2px 5px rgb(20 24 50 / 55%);
+}
+.cook-fae-avatar .cook-fae-medallion[data-expression="happy"] {
+  border-color: #ffe277;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 0 0 2px rgb(255 226 119 / 55%),
+    0 2px 6px rgb(20 24 50 / 55%);
+}
+.cook-fae-avatar .cook-fae-medallion[data-expression="worried"] {
+  border-color: #f4a460;
 }
 .cook-front-text {
   white-space: nowrap;
@@ -129,6 +162,11 @@
 }
 .cook-best-badge {
   transform: translateX(-50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cook-machine:hover .cook-button:not(.is-held) {
+    background: radial-gradient(circle at 50% 50%, rgb(255 246 220 / 22%), transparent 72%);
+  }
 }
 @keyframes cook-ding-pop {
   0% { transform: scale(1); }
@@ -150,4 +188,23 @@
 :root[data-reduced-motion="on"] .cook-machine[data-phase="ding"] .cook-food,
 :root[data-reduced-motion="on"] .cook-machine[data-phase="ding"] .cook-frost {
   animation: none;
+}
+@media (max-height: 500px) {
+  .cook-front {
+    gap: 5px;
+    padding: 0 5px;
+  }
+  .cook-fae-avatar .cook-fae-medallion {
+    border-width: 1.5px;
+  }
+}
+@media (forced-colors: active) {
+  .cook-display,
+  .cook-fae-avatar .cook-fae-medallion {
+    border-color: CanvasText;
+  }
+  .cook-machine:focus-visible,
+  .cook-button:focus-visible {
+    outline-color: Highlight;
+  }
 }

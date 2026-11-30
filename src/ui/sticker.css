@@ -1100,7 +1100,9 @@ button,
   button:focus-visible,
   [role="button"]:focus-visible,
   [role="tab"]:focus-visible,
-  [role="option"]:focus-visible {
+  [role="option"]:focus-visible,
+  [role="radio"]:focus-visible,
+  [role="slider"]:focus-visible {
     outline-width: 3px;
   }
 }
@@ -1110,16 +1112,30 @@ button,
   [role="button"]:focus-visible,
   [role="tab"]:focus-visible,
   [role="option"]:focus-visible,
+  [role="radio"]:focus-visible,
+  [role="slider"]:focus-visible,
   [tabindex]:focus-visible {
     outline: 3px solid Highlight;
     outline-offset: 2px;
   }
   [role="tab"][aria-selected="true"],
   [role="option"][aria-selected="true"],
+  [role="radio"][aria-checked="true"],
   button[aria-pressed="true"] {
     border-color: Highlight;
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+  [role="progressbar"],
+  [role="slider"] {
+    border: 2px solid CanvasText;
+  }
+  [role="progressbar"] > * {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+  [role="status"]:not([hidden]) {
+    border-color: CanvasText;
   }
   [aria-disabled="true"],
   button:disabled {

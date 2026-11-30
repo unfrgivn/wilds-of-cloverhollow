@@ -1026,6 +1026,21 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         'setAttribute(toast, "title", "Click or press Enter to dismiss")',
       );
     }
+    const stickerCss = readFileSync("src/ui/sticker.css", "utf8");
+    const forcedIdx = stickerCss.indexOf("@media (forced-colors: active)");
+    expect(forcedIdx).toBeGreaterThan(-1);
+    const forcedBlock = stickerCss.slice(forcedIdx);
+    for (const sel of [
+      '[role="radio"]:focus-visible', '[role="slider"]:focus-visible',
+      '[role="radio"][aria-checked="true"]', '[role="progressbar"]', '[role="slider"]',
+      '[role="progressbar"] > *', '[role="status"]',
+    ]) {
+      expect(forcedBlock, `forced-colors ${sel}`).toContain(sel);
+    }
+    const moreContrastIdx = stickerCss.indexOf("@media (prefers-contrast: more)");
+    const moreContrastBlock = stickerCss.slice(moreContrastIdx, forcedIdx);
+    expect(moreContrastBlock).toContain('[role="radio"]:focus-visible');
+    expect(moreContrastBlock).toContain('[role="slider"]:focus-visible');
     expect(violations).toEqual([]);
   });
 });

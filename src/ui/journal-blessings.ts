@@ -198,6 +198,7 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
             setAttribute(chip, "data-blessing", blessing.id);
             setAttribute(chip, "aria-pressed", String(selectedId === blessing.id));
             setAttribute(chip, "aria-label", `Inspect ${blessing.title}: ${blessing.effectNote}`);
+            chip.title = `${blessing.title} — ${blessing.effectNote}`;
             chip.style.setProperty("--blessing-accent", blessing.accent);
             const dot = element("span", "journal-blessing-dot");
             dot.setAttribute("aria-hidden", "true");

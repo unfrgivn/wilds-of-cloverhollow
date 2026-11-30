@@ -229,17 +229,11 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
     zoomPctBtn, zoomInBtn, zoomOutBtn, centerMeBtn, centerGoalBtn, inspectorToggleBtn,
     setCollapsed,
     syncTop: ({ view, pins, activeFilter, landmarksVisible, revealedLandmarks }) => {
-      if (!portraitsPreloaded) {
-        portraitsPreloaded = true;
-        void preloadPortraitMedallions();
-      }
+      if (!portraitsPreloaded) { portraitsPreloaded = true; void preloadPortraitMedallions(); }
       if (view.storySoFar !== undefined) {
         storyPill.hidden = false;
-        setText(storyChapter, view.storySoFar.chapter);
-        setText(storyGoal, view.storySoFar.goal);
-      } else {
-        storyPill.hidden = true;
-      }
+        setText(storyChapter, view.storySoFar.chapter); setText(storyGoal, view.storySoFar.goal);
+      } else storyPill.hidden = true;
       for (const [id, entry] of filterButtons) {
         const active = activeFilter === id;
         entry.btn.classList.toggle("is-active", active);
@@ -248,24 +242,19 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
           const n = pins.filter((pin) => matchesAtlasFilter(pin, id)).length;
           setText(entry.count, String(n));
           setAttribute(entry.btn, "aria-label", `${entry.title} (${n})`);
-        } else {
-          setAttribute(entry.btn, "aria-label", entry.title);
-        }
+        } else setAttribute(entry.btn, "aria-label", entry.title);
       }
       setText(landmarksCount, String(revealedLandmarks));
       landmarksBtn.classList.toggle("is-active", landmarksVisible);
       setAttribute(landmarksBtn, "aria-pressed", String(landmarksVisible));
-      setAttribute(
-        landmarksBtn, "aria-label",
-        `Toggle valley landmarks (${revealedLandmarks} revealed)`,
-      );
+      setAttribute(landmarksBtn, "aria-label",
+        `Toggle valley landmarks (${revealedLandmarks} revealed)`);
       const { currentArea, totalAreas } = readExploredContext(view);
       const exp = formatFullscreenExploredChip(getVisitedAreas(), currentArea, totalAreas);
       setText(exploredPill, exp.text);
       setAttribute(exploredPill, "data-explored", String(exp.count));
-      setAttribute(
-        exploredPill, "aria-label", `${exp.count} of ${exp.total} valley areas explored`,
-      );
+      setAttribute(exploredPill, "aria-label",
+        `${exp.count} of ${exp.total} valley areas explored`);
       exploredPill.classList.toggle("is-complete", exp.complete);
     },
     syncZoom: (zoom, minZoom, maxZoom, hasGoal) => {

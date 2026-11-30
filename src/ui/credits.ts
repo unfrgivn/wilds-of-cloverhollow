@@ -25,17 +25,13 @@ export const DEFAULT_ENDING_POSTCARD: CreditsPostcardView = {
 export type CreditsSavePostcardPayload = { image: HTMLImageElement; summary: readonly string[] };
 
 export type CreditsView = {
-  visible: boolean;
-  entries: CreditsEntryView[];
-  summary?: readonly string[];
-  postcard?: CreditsPostcardView | null;
+  visible: boolean; entries: CreditsEntryView[];
+  summary?: readonly string[]; postcard?: CreditsPostcardView | null;
 };
 
 const CREDIT_PORTRAIT_SRC_RE = /(?:^|\/)portraits(?:-cast)?\.webp(?:[?#]|$)/;
-
-function isCreditPortraitImage(image: AtlasImage | null): boolean {
-  return image !== null && CREDIT_PORTRAIT_SRC_RE.test(image.src);
-}
+const isCreditPortraitImage = (image: AtlasImage | null): boolean =>
+  image !== null && CREDIT_PORTRAIT_SRC_RE.test(image.src);
 
 function cloverStampSvg(): SVGSVGElement {
   const svg = svgElement("svg", "credits-postcard-stamp-svg");
@@ -296,23 +292,19 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
         return item;
       };
       friendsList.replaceChildren(
-        ...view.entries.filter((entry) => entry.section === "friends").map(renderEntry),
-      );
+        ...view.entries.filter((entry) => entry.section === "friends").map(renderEntry));
       metList.replaceChildren(
-        ...view.entries.filter((entry) => entry.section === "met").map(renderEntry),
-      );
+        ...view.entries.filter((entry) => entry.section === "met").map(renderEntry));
       // The stickers and ending postcard show once their images are decoded.
       // A new layer's first paint in WebKit decodes a large image at draw size
       // unless a whole decode is ready, which pops in when it finishes.
       const sources = new Set(
-        view.entries.flatMap((entry) => (entry.image === null ? [] : [entry.image.src])),
-      );
+        view.entries.flatMap((entry) => (entry.image === null ? [] : [entry.image.src])));
       if (postcard !== null) sources.add(postcard.src);
       const decoding = [...sources].map((src) => {
         const image = new Image(); image.src = src; return image;
       });
-      atlases = decoding;
-      screen.dataset.stickers = "decoding";
+      atlases = decoding; screen.dataset.stickers = "decoding";
       const pending = decoding.map((image) => image.decode());
       if (postcard !== null) pending.push(postcardImg.decode());
       void Promise.allSettled(pending).then(() => {

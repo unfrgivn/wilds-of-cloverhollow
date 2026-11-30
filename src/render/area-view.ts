@@ -117,16 +117,8 @@ export class AreaView {
   private readonly props: PropView[] = [];
   private canopyTick: number | undefined;
 
-  private constructor(
-    readonly area: Area,
-    paper: number,
-  ) {
-    this.paper = paper;
-  }
-
-  get textureUrls(): readonly string[] {
-    return this.textures;
-  }
+  private constructor(readonly area: Area, paper: number) { this.paper = paper; }
+  get textureUrls(): readonly string[] { return this.textures; }
 
   static async load(area: Area, depth: Container): Promise<AreaView> {
     if (area.ground === undefined) {

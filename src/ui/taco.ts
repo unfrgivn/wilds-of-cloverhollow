@@ -1,43 +1,20 @@
 import "./taco.css";
 import {
-  classifyTacoPopup,
-  createArcadePopupLayer,
-  updateArcadeBestBadge,
-  type ArcadeRecordBadge,
+  classifyTacoPopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import {
-  element,
-  measure,
-  pixels,
-  place,
-  setAttribute,
-  setStyle,
-  setText,
-  type Box,
-} from "./dom";
+import { element, measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { createMinigameWeatherLayer } from "./minigame-weather";
 import { bindPointerHold } from "./pointer-hold";
 import { layoutTaco, type TacoLayout } from "./taco-layout";
 import {
-  createTacoFrameCache,
-  createTacoHud,
-  createTacoOrderBanner,
-  createTacoTicket,
-  renderTacoAssembly,
-  renderTacoHud,
-  renderTacoOrderBanner,
-  renderTacoTicket,
-  type TacoLayerNode,
+  createTacoFrameCache, createTacoHud, createTacoOrderBanner, createTacoTicket,
+  renderTacoAssembly, renderTacoHud, renderTacoOrderBanner, renderTacoTicket, type TacoLayerNode,
 } from "./taco-stage";
 import {
-  tacoToppings,
-  type TacoCalibration,
-  type TacoPhase,
-  type TacoTopping,
-  type TacoView,
+  tacoToppings, type TacoCalibration, type TacoPhase, type TacoTopping, type TacoView,
 } from "../core";
 
 export type TacoInfo = {

@@ -287,20 +287,14 @@ function renderGalleryState(): void {
   else if (battleState) dialogue.render(galleryBattleDialogue(state, galleryTalk));
   else if (gameView !== null) {
     dialogue.render({
-      speaker: null,
-      text: gameView.message,
-      revealed: gameView.revealed,
-      choices: [],
-      selected: -1,
-      canAdvance: true,
+      speaker: null, text: gameView.message, revealed: gameView.revealed,
+      choices: [], selected: -1, canAdvance: true,
     });
   } else dialogue.render(GALLERY_DIALOGUE_VIEWS[state] ?? GALLERY_DEFAULT_DIALOGUE);
 }
 window.__stickerGallery = {
-  render: (view) => dialogue.render(view),
-  renderPrompt: (view) => prompt.render(view),
-  renderCheck: (view) => check.render(view),
-  renderState: renderGalleryState,
+  render: (view) => dialogue.render(view), renderPrompt: (view) => prompt.render(view),
+  renderCheck: (view) => check.render(view), renderState: renderGalleryState,
 };
 renderGalleryState();
 window.addEventListener("resize", renderGalleryState);

@@ -57,9 +57,8 @@ export function createJournalBadgesShowcase(options?: {
   metaWrap.append(ppPill, coinsPill, countPill);
   const meter = createJournalMeterBar(metaWrap, "rose", "Backpack Charm Pins collected");
   meter.root.classList.add("is-inline");
-  const curator = createPortraitMedallion(
-    "fae", "happy", { size: 34, className: "journal-badges-curator" },
-  );
+  const curator = createPortraitMedallion("fae", "happy",
+    { size: 34, className: "journal-badges-curator" });
   titleWrap.append(curator, createPinEmblem("journal-pins-emblem"), title, metaWrap);
   const closeBtn = makeButton("journal-pins-close", "Close Backpack Charm Pins", "×");
   head.append(titleWrap, closeBtn);
@@ -72,9 +71,8 @@ export function createJournalBadgesShowcase(options?: {
   const equippedList = element("div", "journal-pins-equipped-list");
   const emptyNote = element("p", "journal-pins-empty");
   emptyNote.textContent = "No pins equipped yet. Pick a Charm Pin to boost Fae & friends!";
-  const loadout = createBadgesLoadoutPanel(
-    { onToggle, onFeedback: () => options?.onFilterChange?.() },
-  );
+  const loadout = createBadgesLoadoutPanel({ onToggle,
+    onFeedback: () => options?.onFilterChange?.() });
   const { effectsBox, effectsList } = createEquippedEffectsBox();
   equippedCol.append(equippedHead, equippedList, emptyNote, loadout.root, effectsBox);
   const albumCol = element("section", "journal-pins-album-col");
@@ -162,11 +160,8 @@ export function createJournalBadgesShowcase(options?: {
       .filter((item): item is JournalBadgeRenderEntry => item !== undefined);
     emptyNote.hidden = equippedEntries.length > 0;
     equippedList.replaceChildren(
-      ...equippedEntries.map((item) => buildEquippedChip(item, onToggle)),
-    );
-
+      ...equippedEntries.map((item) => buildEquippedChip(item, onToggle)));
     syncEquippedEffects(effectsBox, effectsList, view.activeEffects);
-
     syncFilterButtons(view);
     const filtered = view.entries.filter((item) => {
       if (activeFilter === "owned") return item.owned;
@@ -174,8 +169,7 @@ export function createJournalBadgesShowcase(options?: {
       return true;
     });
     albumList.replaceChildren(
-      ...filtered.map((item) => buildPinCard(item, view.coins, onToggle, onBuy)),
-    );
+      ...filtered.map((item) => buildPinCard(item, view.coins, onToggle, onBuy)));
 
     albumList.scrollTop = savedAlbumScroll;
     equippedCol.scrollTop = savedEquippedScroll;

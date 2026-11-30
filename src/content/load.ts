@@ -107,17 +107,11 @@ export type StoryFetcher = (input: string) => Promise<Response>;
 
 export function storyAssetUrl(baseUrl?: string): string {
   const envBase: unknown = import.meta.env?.BASE_URL;
-  const raw = baseUrl !== undefined
-    ? baseUrl
-    : typeof envBase === "string" && envBase.trim().length > 0
-      ? envBase
-      : "./";
+  const raw = baseUrl !== undefined ? baseUrl
+    : typeof envBase === "string" && envBase.trim().length > 0 ? envBase : "./";
   const trimmed = raw.trim();
-  if (trimmed === "" || trimmed === "." || trimmed === "./") {
-    return `./${STORY_ASSET_PATH}`;
-  }
-  const prefix = trimmed.endsWith("/") ? trimmed : `${trimmed}/`;
-  return `${prefix}${STORY_ASSET_PATH}`;
+  if (trimmed === "" || trimmed === "." || trimmed === "./") return `./${STORY_ASSET_PATH}`;
+  return `${trimmed.endsWith("/") ? trimmed : `${trimmed}/`}${STORY_ASSET_PATH}`;
 }
 
 export async function fetchStoryJson(
@@ -313,9 +307,7 @@ export function loadContent(
       npcBanter: parsedProfiles.banter, partyBanter: parsedProfiles.partyBanter ?? [],
       toolEvents: parsedProfiles.toolEvents ?? [], cutscenes,
       encore: parseEncoreContent(encoreData, "content/encore.json", critters),
-      garden,
-      badges,
-      skills,
+      garden, badges, skills,
     },
     fixtures,
   };

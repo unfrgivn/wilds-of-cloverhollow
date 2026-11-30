@@ -249,10 +249,8 @@ function resolveStoryGuidance(
   }
 
   // 18. Act 1: Classroom Story Time
-  if (isSet("story_time")) {
+  if (isSet("story_time"))
     return guide("Act 1", "Talk to Ms. Maple in the classroom to join story time.");
-  }
-
   // 19. Act 1: Principal Mr. Bell & Back to School after Arcade
   if (calmed("arcade-keeper")) {
     if (!calmed("principal")) {
@@ -265,31 +263,21 @@ function resolveStoryGuidance(
     }
     return guide("Act 1", "Return to Cloverhollow School and talk to Ms. Maple for story time.");
   }
-
   // 20. Act 1: Cloverhollow Arcade / Mr. Pip
-  if (isSet("club_open")) {
+  if (isSet("club_open"))
     return guide("Act 1", "Step inside Cloverhollow Arcade and calm the fizzy Arcade Keeper.");
-  }
-
   // 21. Act 1: Tree House Password
-  if (isSet("knows_password")) {
+  if (isSet("knows_password"))
     return guide("Act 1", "Inspect the tree house in Meadow Park and share the secret password.");
-  }
-
   // 22. Act 1: Hall Pass -> Plaza Raccoon
-  if (isSet("hall_pass")) {
+  if (isSet("hall_pass"))
     return guide("Act 1", "Approach and calm the chattering raccoon outside school in Town Plaza.");
-  }
-
   // 23. Act 1: School Hallway after Fountain Frog
-  if (calmed("fountain-frog")) {
+  if (calmed("fountain-frog"))
     return guide("Act 1", "Head inside Cloverhollow School and talk to the nurse in the hallway.");
-  }
-
   // 24. Act 1: Plaza Fountain
-  if (isSet("ate_breakfast") || (state.area !== "bedroom" && state.area !== "kitchen")) {
+  if (isSet("ate_breakfast") || (state.area !== "bedroom" && state.area !== "kitchen"))
     return guide("Act 1", "Approach the fizzing pink fountain and calm the Chaos Frog.");
-  }
 
   // 25. Act 1: Morning Bedroom / Kitchen Breakfast
   return guide(

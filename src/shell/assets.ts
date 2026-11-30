@@ -268,41 +268,20 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       else if (arcadeState.game === "taco" && tacoOverlay.get() === null)
         void ensureTacoOverlay().then(invalidate);
     }
-    clawOverlay.get()?.render(
-      arcadeState?.game === "claw" ? arcadeState : null,
-      arcadeState?.game === "claw" ? record : null,
-      inputMode,
-    );
-    skeeOverlay.get()?.render(
-      arcadeState?.game === "skee" ? arcadeState : null,
-      arcadeState?.game === "skee" ? record : null,
-      inputMode,
-    );
-    moleOverlay.get()?.render(
-      arcadeState?.game === "mole" ? arcadeState : null,
-      arcadeState?.game === "mole" ? record : null,
-      inputMode,
-    );
-    cometOverlay.get()?.render(
-      arcadeState?.game === "comet" ? arcadeState : null,
-      arcadeState?.game === "comet" ? record : null,
-      inputMode,
-    );
-    cookOverlay.get()?.render(
-      arcadeState?.game === "cook" ? arcadeState : null,
-      arcadeState?.game === "cook" ? record : null,
-      inputMode,
-    );
-    fishOverlay.get()?.render(
-      arcadeState?.game === "fish" ? arcadeState : null,
-      arcadeState?.game === "fish" ? record : null,
-      inputMode,
-    );
-    tacoOverlay.get()?.render(
-      arcadeState?.game === "taco" ? arcadeState : null,
-      arcadeState?.game === "taco" ? record : null,
-      inputMode,
-    );
+    clawOverlay.get()?.render(arcadeState?.game === "claw" ? arcadeState : null,
+      arcadeState?.game === "claw" ? record : null, inputMode);
+    skeeOverlay.get()?.render(arcadeState?.game === "skee" ? arcadeState : null,
+      arcadeState?.game === "skee" ? record : null, inputMode);
+    moleOverlay.get()?.render(arcadeState?.game === "mole" ? arcadeState : null,
+      arcadeState?.game === "mole" ? record : null, inputMode);
+    cometOverlay.get()?.render(arcadeState?.game === "comet" ? arcadeState : null,
+      arcadeState?.game === "comet" ? record : null, inputMode);
+    cookOverlay.get()?.render(arcadeState?.game === "cook" ? arcadeState : null,
+      arcadeState?.game === "cook" ? record : null, inputMode);
+    fishOverlay.get()?.render(arcadeState?.game === "fish" ? arcadeState : null,
+      arcadeState?.game === "fish" ? record : null, inputMode);
+    tacoOverlay.get()?.render(arcadeState?.game === "taco" ? arcadeState : null,
+      arcadeState?.game === "taco" ? record : null, inputMode);
   };
 
   const overlayInfo = (): ArcadeInfo | null =>

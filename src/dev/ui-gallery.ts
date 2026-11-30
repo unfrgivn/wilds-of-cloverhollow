@@ -1,21 +1,19 @@
 import "../ui/sticker.css";
 import { createDialogueBox, createPrompt, type DialogueView, type PromptView } from "../ui/sticker";
 import { mountTouchControls } from "../ui/touch-controls";
-import type { AtlasImage } from "../ui/atlas";
+import { atlasImage, atlasImagePath, type AtlasImage, type AtlasJson } from "../ui/atlas";
 import {
   createBattleHud, createCommandMenu, createRewardSticker, createBattleCheck,
-  createFeelingBubble, createWindUpBubbles, type BattleCheckView,
-} from "../ui/battle";
+  createFeelingBubble, createWindUpBubbles, type BattleCheckView } from "../ui/battle";
 import { createJournal } from "../ui/journal";
 import { createArcade } from "../ui/arcade";
 import { createTitleScreen } from "../ui/title";
 import { createCredits } from "../ui/credits";
 import {
   loadBrowserContent, parseClawCalibration, parseCookCalibration, parseFishCalibration,
-  parseMoleCalibration, parseCometCalibration, parseSkeeCalibration, parseTacoCalibration,
-} from "../content/load";
+  parseMoleCalibration, parseCometCalibration, parseSkeeCalibration,
+  parseTacoCalibration } from "../content/load";
 import { createState } from "../core";
-import { atlasImage, atlasImagePath, type AtlasJson } from "../ui/atlas";
 import { cropCreditFrame } from "../shell/assets";
 import { clawGalleryView } from "./claw-gallery";
 import { cookGalleryView } from "./cook-gallery";
@@ -73,10 +71,8 @@ const prompt = createPrompt(stage);
 declare global {
   interface Window {
     __stickerGallery: {
-      render: (view: DialogueView) => void;
-      renderPrompt: (view: PromptView) => void;
-      renderCheck: (view: BattleCheckView | null) => void;
-      renderState: () => void;
+      render: (view: DialogueView) => void; renderPrompt: (view: PromptView) => void;
+      renderCheck: (view: BattleCheckView | null) => void; renderState: () => void;
     };
   }
 }
@@ -89,8 +85,7 @@ const atlasFiles = {
   ...import.meta.glob<AtlasJson>("../../public/assets/characters/*/*.json",
     { eager: true, import: "default" }),
   ...import.meta.glob<AtlasJson>("../../public/assets/critters/*/*.json",
-    { eager: true, import: "default" }),
-};
+    { eager: true, import: "default" }) };
 const creditsEntries = buildGalleryCreditsEntries(state, content.world, creditsBase);
 const creditImage = (image: { atlas: string; frame: string }) => {
   const key = Object.keys(atlasFiles).find((path) => path.endsWith(image.atlas));

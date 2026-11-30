@@ -29,9 +29,7 @@ export type ShortcutTimer = {
 };
 
 export type ShortcutQaControl = {
-  openMenu: () => void;
-  isConsoleOpen: () => boolean;
-  setConsoleOpen: (open: boolean) => void;
+  openMenu: () => void; isConsoleOpen: () => boolean; setConsoleOpen: (open: boolean) => void;
   openConsole: (options?: { allowFromMenu?: boolean }) => void;
 };
 
@@ -39,10 +37,8 @@ export type InputShortcutsDeps = GamepadShortcutsDeps & {
   pickBattleMenuByIndex?: (index: number) => boolean;
   pickDialogueChoiceByIndex?: (index: number) => boolean;
   onSelectPhotoFrame?: (frame: PostcardFrameId) => void;
-  clearKeyboardTaps: () => void;
-  onToggleMute?: () => void;
-  qa?: ShortcutQaControl;
-  qaTimer?: ShortcutTimer;
+  clearKeyboardTaps: () => void; onToggleMute?: () => void;
+  qa?: ShortcutQaControl; qaTimer?: ShortcutTimer;
 };
 
 export type ShortcutBindTarget = {
@@ -53,15 +49,12 @@ export type ShortcutBindTarget = {
 };
 
 export type InputShortcutsController = {
-  inputMode: () => HudInputMode;
-  resetInputMode: () => void;
+  inputMode: () => HudInputMode; resetInputMode: () => void;
   handleKeydown: (event: ShortcutKeyEvent) => void;
   handleQaKeydown: (event: ShortcutKeyEvent) => void;
-  handleQaKeyup: (event: ShortcutKeyEvent) => void;
-  handleQaBlur: () => void;
+  handleQaKeyup: (event: ShortcutKeyEvent) => void; handleQaBlur: () => void;
   handleCancelEdge: (cancelSwallowed: boolean) => "none" | "swallow" | "consume-tick";
-  pollGamepad: () => void;
-  bind: (target?: ShortcutBindTarget) => void;
+  pollGamepad: () => void; bind: (target?: ShortcutBindTarget) => void;
 };
 
 /**

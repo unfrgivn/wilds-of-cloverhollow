@@ -71,29 +71,23 @@ export class BattleViewController {
     this.extraFoes = [mkExtra(1), mkExtra(2)];
 
     this.partyLayer.addChild(
-      ...this.battlePartySprites.values(),
-      this.defeat.curtain, this.defeat.spotlight, this.defeat.shadow,
-      this.battleFae,
+      ...this.battlePartySprites.values(), this.defeat.curtain, this.defeat.spotlight,
+      this.defeat.shadow, this.battleFae,
     );
     this.battleLayer.addChild(
       ...this.stage.underlaySprites, this.stage.weatherLayer, ...this.stage.shadowSprites,
-      this.battleCritterAura, this.battleCritter,
-      this.extraFoes[0].aura, this.extraFoes[0].body,
-      this.extraFoes[1].aura, this.extraFoes[1].body,
-      this.partyLayer, this.vitalsBars.root,
+      this.battleCritterAura, this.battleCritter, this.extraFoes[0].aura, this.extraFoes[0].body,
+      this.extraFoes[1].aura, this.extraFoes[1].body, this.partyLayer, this.vitalsBars.root,
       this.stage.turnIndicator, this.stage.targetIndicator, this.stage.vfxLayer,
     );
     this.root.addChild(this.stage.backdropSprite, this.stage.wash, this.battleLayer);
   }
-
   /** Destroys the cached blurred backdrop texture so a restored GPU context rebuilds it. */
   invalidateBackdrop(): void { this.stage.invalidateBackdrop(); }
-
   /** Renders battle/arcade backdrop and stage; returns true if the overworld stays visible. */
   render(context: BattleRenderContext): boolean {
     const { state, areaView, width, height, viewWidth, viewHeight, reducedMotion } = context;
-    const battle = state.battle;
-    const arcade = state.arcade;
+    const { battle, arcade } = state;
     if (battle === null && arcade === null) {
       if (state.transition?.tone === "dark" && state.transition.phase === "out" &&
         this.hasRenderedBattle) return false;

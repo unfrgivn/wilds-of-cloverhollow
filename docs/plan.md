@@ -17660,5 +17660,15 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `minigames`, and 5/5 Chromium `accessibility-ui` (`0`
   snapshot diffs, `0` dirtied review shots).
 
+## Milestone 535: Taco Truck Topping Bowls & Boop-a-Mole Hole Buttons Zero-Churn Shortcut Tooltips (`src/ui/taco.ts`, `src/ui/mole.ts`) + Final 36 Tiny Trims Enforcing a Historic 100% Global `<= 325`-Line `src/` Architecture Gate Across All 637 Non-`types.ts` Modules (Elevation Track E19GK) **Status:** ✅ Completed (2026-11-30)
+- **Taco Truck Topping Bowls & Boop-a-Mole Hole Buttons Zero-Churn Shortcut Tooltips:**
+  - `src/ui/taco.ts` (`322 <= 325` lines): added zero-churn `setAttribute(nodes.button, "title", \`Add ${spec.label} (${spec.arrow})\`);` inside `draw(...)` for all 4 topping bowls (matching rendered bowl label and input-mode key arrow with zero DOM churn).
+  - `src/ui/mole.ts` (`287 <= 325` lines): added zero-churn `setAttribute(nodes.hit, "title", \`Boop ${nodes.hole} hole (${at.key.label})\`);` inside `draw(...)` beside `setText(nodes.key, at.key.label);` for all 5 hole buttons.
+- **Final 36 Zero-Behavior Formatting Trims & Historic 100% Global `<= 325`-Line `src/` Architecture Gate:**
+  - Trimmed all 36 remaining non-`types.ts` `.ts` modules over `325` lines across `src/` (including `src/main.ts` `328 -> 324` and `src/core/sim.ts` `330 -> 324`) strictly to `<= 324` lines with zero behavioral, visual, audio, musical, save-version, or replay-hash shifts, lowering the global max across all 637 non-`types.ts` modules to `325`.
+  - Tightened permanent domain gates in `tests/unit/tooling/purity.test.ts` (global `<= 325`-line ceiling across all non-`types.ts` `src/` modules, file floor `>= 635`) and `tests/unit/platform/input-accessibility.test.ts` (`taco.ts` & `mole.ts` zero-churn shortcut tooltips plus `<= 325`-line caps on `map-fullscreen.ts`, `encore-shrine.ts`, `save-bookmarks.ts`, `travel-overlay.ts`, `battle-command-menu.ts`, `battle-skills.ts`, `sticker.ts`, and all 15 self-defending modals).
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`minigames`, `puzzles-playground`, `battle-core`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `365/365` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `176.8 kB < 360 kB`, max app chunk `render-engine` `417.1 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `103` CSS files guarded), and 37/37 Chromium & WebKit (`minigames`, `puzzles-playground`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

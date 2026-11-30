@@ -43,17 +43,10 @@ export function mountBootServices(deps: AudioSyncDeps) {
 }
 
 export type LifecycleContext = {
-  documentHidden: boolean;
-  paused: boolean;
-  areaLoading: boolean;
-  contextLost?: boolean;
+  documentHidden: boolean; paused: boolean; areaLoading: boolean; contextLost?: boolean;
 };
 
-/**
- * Freezes live fixed-timestep ticking and resets elapsed accumulator time while
- * an area is loading, WebGL context is lost, or the tab/iOS app is hidden
- * during unpaused play, without interfering with paused harness stepping.
- */
+/** Freezes live fixed-timestep ticking when loading, context-lost, or hidden during live play. */
 export function shouldFreezeLiveLoop(ctx: LifecycleContext): boolean {
   return ctx.areaLoading || ctx.contextLost === true || (!ctx.paused && ctx.documentHidden);
 }
@@ -63,25 +56,16 @@ export type SaveFlushContext = {
   inBattle: boolean; inArcade: boolean; autosaveNeeded: boolean;
 };
 
-/**
- * Returns true when hiding or unloading the page should flush an immediate
- * quiet autosave, guarding QA mode, title, harness, finale/credits, and
- * mid-battle or mid-arcade states.
- */
+/** Returns true when hiding/unloading should flush an immediate quiet autosave. */
 export function shouldFlushSaveOnHide(ctx: SaveFlushContext): boolean {
   return !ctx.qaActive && !ctx.titleOpen && ctx.area !== "harness" &&
     !ctx.inFinale && !ctx.inBattle && !ctx.inArcade && ctx.autosaveNeeded;
 }
 
 export type WebGlRecoveryTarget = Pick<
-  HTMLCanvasElement,
-  "addEventListener" | "removeEventListener"
+  HTMLCanvasElement, "addEventListener" | "removeEventListener"
 >;
-
-export type WebGlRecoveryCallbacks = {
-  onLost: () => void;
-  onRestored: () => void;
-};
+export type WebGlRecoveryCallbacks = { onLost: () => void; onRestored: () => void };
 
 /**
  * Listens for WebGL context loss/restoration on the game canvas, calling

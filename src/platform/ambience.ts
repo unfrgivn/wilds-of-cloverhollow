@@ -6,21 +6,15 @@ import {
 import { createWeatherAmbienceLayer, type ActiveWeatherKind } from "./weather-ambience";
 
 export type AmbiencePlayer = {
-  setBed: (bed: AmbienceBed) => void;
-  setWeather: (weather: ActiveWeatherKind) => void;
+  setBed: (bed: AmbienceBed) => void; setWeather: (weather: ActiveWeatherKind) => void;
   setMix: (next: { active: boolean; gain: number }) => void;
-  setWarmFilter: (warm: boolean) => void;
-  sync: () => void;
+  setWarmFilter: (warm: boolean) => void; sync: () => void;
 };
 
 type ActiveBed = {
-  bed: Exclude<AmbienceBed, "none">;
-  gain: GainNode;
-  sources: AudioScheduledSourceNode[];
-  nodes: AudioNode[];
-  timer: ReturnType<typeof setTimeout> | null;
-  accentSeed: number;
-  stopped: boolean;
+  bed: Exclude<AmbienceBed, "none">; gain: GainNode; sources: AudioScheduledSourceNode[];
+  nodes: AudioNode[]; timer: ReturnType<typeof setTimeout> | null;
+  accentSeed: number; stopped: boolean;
 };
 
 const FADE_SEC = 0.7;

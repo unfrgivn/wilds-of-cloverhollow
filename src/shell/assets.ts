@@ -81,21 +81,14 @@ export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
   overlayInfo: () => ArcadeInfo | null;
 };
 
-/**
- * Owns lazy DOM atlas metadata caching, single-decode image warming, frame crop
- * resolvers, and per-area close-up overlays so `src/main.ts` stays focused on
- * composition and lifecycle.
- */
+/** Owns lazy DOM atlas caching, single-decode warming, frame resolvers, and close-up overlays. */
 export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
-  const {
-    world, uiRoot, invalidate, onHole, onConfirmHold, onLaneStep, onPickTopping, onCancel,
-  } = options;
+  const { world, uiRoot, invalidate, onHole, onConfirmHold, onLaneStep, onPickTopping,
+    onCancel } = options;
   const store = createAtlasPortraitStore({ world, invalidate });
-  const {
-    decodeOnce, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
+  const { decodeOnce, ensureAtlasMeta, hasAtlasMeta, domAtlas, decodeAtlasImage, atlasFrame,
     stickerArt, prizeArt, speakerPortrait, fishArt, badgeArt, toyArt, checkV2Art, seedCoreSheets,
-    cacheAreaNpcPortraits, preloadCoreAtlasMeta, warmBootBattleAtlases,
-  } = store;
+    cacheAreaNpcPortraits, preloadCoreAtlasMeta, warmBootBattleAtlases } = store;
 
   const loadMapCentres = async (): Promise<Record<string, Point>> => {
     const mapFile = "assets/ui/map/world-map.json";

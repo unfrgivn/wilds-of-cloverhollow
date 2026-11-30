@@ -9,19 +9,15 @@ import {
 } from "./journal-badges-card";
 import {
   applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex,
-} from "./journal-nav";
+  modalDigitIndex } from "./journal-nav";
 import {
-  createBadgesLoadoutPanel, createEquippedEffectsBox, syncEquippedEffects,
-} from "./journal-badges-loadout";
+  createBadgesLoadoutPanel, createEquippedEffectsBox,
+  syncEquippedEffects } from "./journal-badges-loadout";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import { focusableOverlayButtons } from "./journal-overlay-nav";
-
 export {
   pinEmblemMarkup, type JournalBadgeRenderEntry, type JournalBadgesFilter,
-  type JournalBadgesRenderView,
-};
-
+  type JournalBadgesRenderView };
 const FILTER_ORDER: readonly JournalBadgesFilter[] = ["all", "owned", "shop"];
 
 export type JournalBadgesShowcase = {
@@ -61,13 +57,12 @@ export function createJournalBadgesShowcase(options?: {
   metaWrap.append(ppPill, coinsPill, countPill);
   const meter = createJournalMeterBar(metaWrap, "rose", "Backpack Charm Pins collected");
   meter.root.classList.add("is-inline");
-  const curator = createPortraitMedallion("fae", "happy", {
-    size: 34, className: "journal-badges-curator",
-  });
+  const curator = createPortraitMedallion(
+    "fae", "happy", { size: 34, className: "journal-badges-curator" },
+  );
   titleWrap.append(curator, createPinEmblem("journal-pins-emblem"), title, metaWrap);
   const closeBtn = makeButton("journal-pins-close", "Close Backpack Charm Pins", "×");
   head.append(titleWrap, closeBtn);
-
   const body = element("div", "journal-pins-body");
   const equippedCol = element("section", "journal-pins-equipped-col");
   equippedCol.setAttribute("aria-label", "Equipped Charm Pins");
@@ -77,12 +72,11 @@ export function createJournalBadgesShowcase(options?: {
   const equippedList = element("div", "journal-pins-equipped-list");
   const emptyNote = element("p", "journal-pins-empty");
   emptyNote.textContent = "No pins equipped yet. Pick a Charm Pin to boost Fae & friends!";
-  const loadout = createBadgesLoadoutPanel({
-    onToggle, onFeedback: () => options?.onFilterChange?.(),
-  });
+  const loadout = createBadgesLoadoutPanel(
+    { onToggle, onFeedback: () => options?.onFilterChange?.() },
+  );
   const { effectsBox, effectsList } = createEquippedEffectsBox();
   equippedCol.append(equippedHead, equippedList, emptyNote, loadout.root, effectsBox);
-
   const albumCol = element("section", "journal-pins-album-col");
   albumCol.setAttribute("aria-label", "Charm Pin Album");
   const albumHead = element("div", "journal-pins-album-head");

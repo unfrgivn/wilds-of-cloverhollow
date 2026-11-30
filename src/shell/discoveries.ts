@@ -38,27 +38,16 @@ export type DiscoveryShortcutsAdapter = {
 };
 
 export type DiscoveryController = {
-  isOpen: () => boolean;
-  activeId: () => DiscoveryId | null;
-  activeTitle: () => string | null;
-  activeStepIndex: () => number;
-  activeStepCount: () => number;
-  nextStep: () => boolean;
-  prevStep: () => boolean;
-  selectStep: (index: number) => boolean;
-  observe: (state: State, live: boolean) => void;
-  syncBaseline: (state: State) => void;
+  isOpen: () => boolean; activeId: () => DiscoveryId | null; activeTitle: () => string | null;
+  activeStepIndex: () => number; activeStepCount: () => number;
+  nextStep: () => boolean; prevStep: () => boolean; selectStep: (index: number) => boolean;
+  observe: (state: State, live: boolean) => void; syncBaseline: (state: State) => void;
   syncPresentation: (params: {
-    canShow: boolean;
-    inputMode: "keyboard" | "gamepad";
-    touchActive: boolean;
-    tick: number;
+    canShow: boolean; inputMode: "keyboard" | "gamepad"; touchActive: boolean; tick: number;
   }) => void;
   stepTick: (frame: ActionFrame) => boolean;
   pollGamepad: (padFrame: ActionFrame, bumperStep?: -1 | 0 | 1) => void;
-  bindKeyboard: () => void;
-  dismiss: () => boolean;
-  shortcuts: () => DiscoveryShortcutsAdapter;
+  bindKeyboard: () => void; dismiss: () => boolean; shortcuts: () => DiscoveryShortcutsAdapter;
 };
 
 type StepSource = "ui" | "tick" | "pad";

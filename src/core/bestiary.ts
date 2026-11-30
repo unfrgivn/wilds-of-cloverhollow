@@ -37,50 +37,28 @@ export type BestiaryState = Pick<State, "area" | "calms" | "critters" | "ink" | 
 export const CHECK_STYLE_LABELS: Readonly<
   Record<CheckSpec["kind"], { label: string; tip: string }>
 > = {
-  ring: {
-    label: "Pulse Ring",
-    tip: "Match feelings and wear Steady Star or Lucky Clover for higher Great odds.",
-  },
-  charge: {
-    label: "Ribbon Charge",
-    tip: "Pair Favourite Treats with Sue's Cast or Dual Combos for Together! stars.",
-  },
-  chain: {
-    label: "Rhythm Chain",
-    tip: "Match feelings to charge Together! fast; Distracted boosts Great & dodge.",
-  },
-  catch: {
-    label: "Lane Catch",
-    tip: "Lively bursts: apply Tangled or Distracted to soften hits & boost dodge.",
-  },
-  lean: {
-    label: "Gust Balance",
-    tip: "Breezy bursts: call Flute Friends or apply Tangled to soften every gust.",
-  },
-  trace: {
-    label: "Brush Trace",
-    tip: "Wild bursts hit hard: layer Distracted, Treats, and Recover for Phase 2.",
-  },
-  peekaboo: {
-    label: "Peekaboo Tiptoe",
-    tip: "Sneaky bursts: wear Steady Star or apply Tangled for clean dodge odds.",
-  },
-  echo: {
-    label: "Chime Echo",
-    tip: "Melodic bursts: match feelings, share Favourite Treats, and call Flute.",
-  },
-  "which-one": {
-    label: "Shell Shuffle",
-    tip: "Trickster bursts: keep Tangled or Distracted up to boost dodge odds.",
-  },
-  whack: {
-    label: "Pop-Up Whack",
-    tip: "Fast bursts drain leaves: pop bubbles with [R] Lasso & keep Snacks ready.",
-  },
-  "spin-snag": {
-    label: "Lasso Spin-Snag",
-    tip: "Rowdy boss bursts: pop bubbles with [R] Lasso and save Together! stars.",
-  },
+  ring: { label: "Pulse Ring",
+    tip: "Match feelings and wear Steady Star or Lucky Clover for higher Great odds." },
+  charge: { label: "Ribbon Charge",
+    tip: "Pair Favourite Treats with Sue's Cast or Dual Combos for Together! stars." },
+  chain: { label: "Rhythm Chain",
+    tip: "Match feelings to charge Together! fast; Distracted boosts Great & dodge." },
+  catch: { label: "Lane Catch",
+    tip: "Lively bursts: apply Tangled or Distracted to soften hits & boost dodge." },
+  lean: { label: "Gust Balance",
+    tip: "Breezy bursts: call Flute Friends or apply Tangled to soften every gust." },
+  trace: { label: "Brush Trace",
+    tip: "Wild bursts hit hard: layer Distracted, Treats, and Recover for Phase 2." },
+  peekaboo: { label: "Peekaboo Tiptoe",
+    tip: "Sneaky bursts: wear Steady Star or apply Tangled for clean dodge odds." },
+  echo: { label: "Chime Echo",
+    tip: "Melodic bursts: match feelings, share Favourite Treats, and call Flute." },
+  "which-one": { label: "Shell Shuffle",
+    tip: "Trickster bursts: keep Tangled or Distracted up to boost dodge odds." },
+  whack: { label: "Pop-Up Whack",
+    tip: "Fast bursts drain leaves: pop bubbles with [R] Lasso & keep Snacks ready." },
+  "spin-snag": { label: "Lasso Spin-Snag",
+    tip: "Rowdy boss bursts: pop bubbles with [R] Lasso and save Together! stars." },
 };
 
 export const CRITTER_REGION_HINTS: Readonly<Record<string, string>> = {

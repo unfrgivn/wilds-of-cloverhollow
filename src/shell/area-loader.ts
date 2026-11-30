@@ -9,30 +9,20 @@ import type { TravelOverlayView } from "../ui/travel-overlay";
 import type { createShellAssets } from "./assets";
 
 export type TravelVignetteDeps = {
-  isPaused: () => boolean;
-  isReducedMotion: () => boolean;
-  preload: (assetUrl: string) => void;
-  render: (view: TravelOverlayView) => void;
-  hide: () => void;
-  onStart?: (spec: TravelVignetteSpec) => void;
-  now?: () => number;
+  isPaused: () => boolean; isReducedMotion: () => boolean; preload: (assetUrl: string) => void;
+  render: (view: TravelOverlayView) => void; hide: () => void;
+  onStart?: (spec: TravelVignetteSpec) => void; now?: () => number;
   setTimer?: (callback: () => void, ms: number) => ReturnType<typeof globalThis.setTimeout>;
   clearTimer?: (handle: ReturnType<typeof globalThis.setTimeout>) => void;
 };
 
 export type AreaLoaderDeps<TState extends Pick<State, "area" | "battle">> = {
-  getArea: (areaId: string) => Area | undefined;
-  getState: () => TState;
-  loadedAreaId: () => string | null;
-  setArea: (area: Area) => Promise<void>;
-  prefetchArea: (area: Area) => void;
-  warmAreaOverlays: (areaId: string) => Promise<void>;
-  cacheAreaNpcPortraits: (area: Area) => void;
-  warmAreaMedia: (area: Area) => Promise<void>;
-  warmBattlePortraits: (state: TState) => Promise<void>;
-  onLoaded: (state: TState) => void;
-  invalidate: () => void;
-  travelVignette?: TravelVignetteDeps;
+  getArea: (areaId: string) => Area | undefined; getState: () => TState;
+  loadedAreaId: () => string | null; setArea: (area: Area) => Promise<void>;
+  prefetchArea: (area: Area) => void; warmAreaOverlays: (areaId: string) => Promise<void>;
+  cacheAreaNpcPortraits: (area: Area) => void; warmAreaMedia: (area: Area) => Promise<void>;
+  warmBattlePortraits: (state: TState) => Promise<void>; onLoaded: (state: TState) => void;
+  invalidate: () => void; travelVignette?: TravelVignetteDeps;
 };
 
 export type AreaLoader = {

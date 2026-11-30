@@ -17,22 +17,16 @@ function attributes(node: Element, values: Record<string, string | number>): voi
 
 // The close-up as drawn (spec 11, renderInfo().arcade), in CSS px.
 export type SkeeInfo = {
-  game: "skee";
-  phase: string;
-  machine: Box;
+  game: "skee"; phase: string; machine: Box;
   // The part of the painting shown.
-  frame: Box;
-  board: Box;
-  plate: Box;
-  hud: Box;
+  frame: Box; board: Box; plate: Box; hud: Box;
   meter: { box: Box; fill: number; over: boolean } | null;
   arrow: { x: number; y: number; set: boolean } | null;
   ghost: { x: number; y: number; over: boolean } | null;
   ball: { x: number; y: number; radius: number } | null;
   // The target lit by a ball in its hole: its points, and which corner.
   lit: { points: number; side: -1 | 0 | 1 } | null;
-  pop: { x: number; y: number; text: string } | null;
-  score: string;
+  pop: { x: number; y: number; text: string } | null; score: string;
 };
 
 // One drawn target: its collar and, for the holes, the dark mouth inside.

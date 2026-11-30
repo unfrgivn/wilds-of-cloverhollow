@@ -35,55 +35,26 @@ type SkillBase = {
 };
 
 export type OffensiveCharacterSkill = SkillBase & {
-  role: "offense";
-  targetScope: CommandTargetScope;
-  answersCommand?: SkillAnswersCommand;
-  check: SkillCheckSpec;
-  hint: string;
-  powerScale: number;
-  magicScale: number;
-  popBubbles?: number;
-  popBubblesOnGreatOnly?: boolean;
-  burstSoften?: number;
-  sparkleOnGreat?: number;
-  status?: SkillStatusRider;
-  goodStatus?: SkillGoodStatusRider;
+  role: "offense"; targetScope: CommandTargetScope; answersCommand?: SkillAnswersCommand;
+  check: SkillCheckSpec; hint: string; powerScale: number; magicScale: number;
+  popBubbles?: number; popBubblesOnGreatOnly?: boolean; burstSoften?: number;
+  sparkleOnGreat?: number; status?: SkillStatusRider; goodStatus?: SkillGoodStatusRider;
   lines: Record<Grade, string>;
 };
 
 export type SupportCharacterSkill = SkillBase & {
-  role: "support";
-  targetScope: "party";
-  check: null;
-  healEnergy?: number;
-  calmBase?: number;
-  calmMagicScale?: number;
-  partyStatus?: PartySupportStatus;
-  burstSoften?: number;
-  sparkleGain?: number;
-  clearOwnRest?: boolean;
-  lines: { cast: string };
+  role: "support"; targetScope: "party"; check: null; healEnergy?: number; calmBase?: number;
+  calmMagicScale?: number; partyStatus?: PartySupportStatus; burstSoften?: number;
+  sparkleGain?: number; clearOwnRest?: boolean; lines: { cast: string };
 };
 
 export type CharacterSkill = OffensiveCharacterSkill | SupportCharacterSkill;
-
-export type SkillsCatalogue = {
-  skills: CharacterSkill[];
-};
+export type SkillsCatalogue = { skills: CharacterSkill[] };
 
 export type SkillTrayItem = {
-  id: string;
-  label: string;
-  kind: SkillKind | null;
-  role: SkillRole | null;
-  mpCost: number;
-  restTurns: number;
-  targetScope: SkillScope;
-  disabled: boolean;
-  disabledReason: string | null;
-  detail: string;
-  feeling: FeelingId | null;
-  description: string;
+  id: string; label: string; kind: SkillKind | null; role: SkillRole | null; mpCost: number;
+  restTurns: number; targetScope: SkillScope; disabled: boolean; disabledReason: string | null;
+  detail: string; feeling: FeelingId | null; description: string;
 };
 
 export type SkillTrayView = {

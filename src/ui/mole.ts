@@ -7,7 +7,16 @@ import {
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setStyle, setText, type Box } from "./dom";
+import {
+  element,
+  measure,
+  pixels,
+  place,
+  setAttribute,
+  setStyle,
+  setText,
+  type Box,
+} from "./dom";
 import { layoutMole, moleFrame, type MoleInputMode, type MoleLayout } from "./mole-layout";
 import type { MoleCalibration, MoleHole, MoleView } from "../core";
 
@@ -184,6 +193,7 @@ export function createMole(
       setStyle(nodes.key, "left", `${at.key.x}px`);
       setStyle(nodes.key, "top", `${at.key.y}px`);
       setText(nodes.key, at.key.label);
+      setAttribute(nodes.hit, "title", `Boop ${nodes.hole} hole (${at.key.label})`);
       nodes.sprite.hidden = at.mole === null;
       if (at.mole === null) continue;
       if (nodes.face !== at.mole.face) {

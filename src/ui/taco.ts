@@ -7,7 +7,16 @@ import {
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setStyle, setText, type Box } from "./dom";
+import {
+  element,
+  measure,
+  pixels,
+  place,
+  setAttribute,
+  setStyle,
+  setText,
+  type Box,
+} from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { createMinigameWeatherLayer } from "./minigame-weather";
 import { bindPointerHold } from "./pointer-hold";
@@ -213,6 +222,7 @@ export function createTaco(
       setStyle(nodes.key, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.17))}px`);
       setText(nodes.label, spec.label);
       setStyle(nodes.label, "font-size", `${Math.max(9, Math.round(spec.box.height * 0.185))}px`);
+      setAttribute(nodes.button, "title", `Add ${spec.label} (${spec.arrow})`);
       if (!nodes.loaded) {
         const crop = frameArt(nodes.topping);
         if (crop !== null) { applyAtlasCrop(nodes.sprite, crop); nodes.loaded = true; }

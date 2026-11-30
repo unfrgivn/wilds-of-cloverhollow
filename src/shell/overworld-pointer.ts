@@ -37,11 +37,7 @@ export type PhotoModePointerActionOptions = {
 
 export type PhotoModePointerAction = "snap" | "exit" | null;
 
-/**
- * Classifies desktop canvas pointer gestures while Photo Mode is active: primary
- * mouse/pen clicks snap a postcard and right-click contextmenu exits Photo Mode.
- * Touch UI and touch pointers always return null (handled by .photo-touch-bar).
- */
+/** Classifies desktop canvas pointer gestures in Photo Mode (click snaps, contextmenu exits). */
 export function photoModePointerAction(
   options: PhotoModePointerActionOptions,
 ): PhotoModePointerAction {
@@ -55,21 +51,13 @@ export type OverworldPointerSteer = {
   sync: () => void; release: () => void; isActive: () => boolean;
 };
 
-/**
- * Maps a screen-space pointer and player position into a smooth overworld move
- * vector: zero inside `deadRadius` so Fae stops cleanly beside the cursor, and
- * linearly ramped along the unit direction up to full stride at `rampRadius`.
- */
+/** Maps pointer and player screen positions into a ramped overworld steering vector. */
 export function computeOverworldSteer(
   pointer: Point, player: Point,
   deadRadius = DEFAULT_OVERWORLD_DEAD_RADIUS, rampRadius = DEFAULT_OVERWORLD_RAMP_RADIUS,
 ): Point {
-  const dx = pointer.x - player.x;
-  const dy = pointer.y - player.y;
-  const distance = Math.hypot(dx, dy);
-  if (!Number.isFinite(distance) || distance <= deadRadius || distance === 0) {
-    return { x: 0, y: 0 };
-  }
+  const dx = pointer.x - player.x, dy = pointer.y - player.y, distance = Math.hypot(dx, dy);
+  if (!Number.isFinite(distance) || distance <= deadRadius || distance === 0) return { x: 0, y: 0 };
   const span = Math.max(1, rampRadius - deadRadius);
   const magnitude = Math.min(1, (distance - deadRadius) / span);
   return { x: (dx / distance) * magnitude, y: (dy / distance) * magnitude };

@@ -25,38 +25,26 @@ export type BattleEnergyMeter = {
 /** Builds the top-left battle actor Health + Energy (EN) + Magic (MP) sticker meter. */
 export function createBattleEnergyMeter(): BattleEnergyMeter {
   const energy = element("section", "battle-meter battle-energy");
-  const energyLabel = element("span", "battle-meter-label");
-  energyLabel.textContent = "ENERGY";
+  const energyLabel = element("span", "battle-meter-label"); energyLabel.textContent = "ENERGY";
   const energyRow = element("div", "battle-energy-row");
-  energyRow.setAttribute("role", "meter");
-  energyRow.setAttribute("aria-valuemin", "0");
+  energyRow.setAttribute("role", "meter"); energyRow.setAttribute("aria-valuemin", "0");
   const leaves = element("div", "battle-leaves");
-  const count = element("span", "battle-leaf-count");
-  count.hidden = true;
+  const count = element("span", "battle-leaf-count"); count.hidden = true;
   energyRow.append(leaves, count);
-
   const staminaRow = element("div", "battle-stamina-row");
-  staminaRow.setAttribute("role", "meter");
-  staminaRow.setAttribute("aria-valuemin", "0");
+  staminaRow.setAttribute("role", "meter"); staminaRow.setAttribute("aria-valuemin", "0");
   staminaRow.hidden = true;
-  const staminaLabel = element("span", "battle-stamina-label");
-  staminaLabel.textContent = "EN";
+  const staminaLabel = element("span", "battle-stamina-label"); staminaLabel.textContent = "EN";
   const staminaBolts = element("div", "battle-stamina-bolts");
-  const staminaCount = element("span", "battle-stamina-count");
-  staminaCount.hidden = true;
+  const staminaCount = element("span", "battle-stamina-count"); staminaCount.hidden = true;
   staminaRow.append(staminaLabel, staminaBolts, staminaCount);
-
   const magicRow = element("div", "battle-magic-row");
-  magicRow.setAttribute("role", "meter");
-  magicRow.setAttribute("aria-valuemin", "0");
+  magicRow.setAttribute("role", "meter"); magicRow.setAttribute("aria-valuemin", "0");
   magicRow.hidden = true;
-  const magicLabel = element("span", "battle-magic-label");
-  magicLabel.textContent = "MP";
+  const magicLabel = element("span", "battle-magic-label"); magicLabel.textContent = "MP";
   const magicStars = element("div", "battle-magic-stars");
-  const magicCount = element("span", "battle-magic-count");
-  magicCount.hidden = true;
+  const magicCount = element("span", "battle-magic-count"); magicCount.hidden = true;
   magicRow.append(magicLabel, magicStars, magicCount);
-
   energy.append(energyLabel, energyRow, staminaRow, magicRow);
 
   return {

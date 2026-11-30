@@ -31,20 +31,16 @@ export { CUTSCENE_SKIP_HOLD_TICKS, cutsceneSpriteIds, cutsceneView, findTriggere
   isCutsceneSeen, startCutscene, stepCutscene } from "./cutscene";
 import {
   clearPlaygroundState, resolvePlaygroundStoryTrigger, stepPlaygroundActivity,
-  tryPlaygroundConfirm, trySeesawAutoBoard,
-} from "./playground";
+  tryPlaygroundConfirm, trySeesawAutoBoard } from "./playground";
 import {
   clearPuzzleArea, resolveOverworldMove, stepPuzzleIntercept, stepPuzzles, triggerLasso,
-  tryPuzzleConfirm,
-} from "./puzzles";
+  tryPuzzleConfirm } from "./puzzles";
 import {
   FLUTE_KNOT, afterArrival, dialogueState, dialogueStep, openTalk, openTalkForCutscene,
-  respawnAtSafeSpot, startDialogue,
-} from "./sim-dialogue";
+  respawnAtSafeSpot, startDialogue } from "./sim-dialogue";
 import {
   blankInput, createState, levelUpEvents, moveDirection, npcFacing, solidArea, stableHash,
-  triggerLock,
-} from "./sim-state";
+  triggerLock } from "./sim-state";
 import type { CozyWeatherMode } from "./weather";
 import { gardenDewBonusForWeather } from "./weather-effects";
 
@@ -57,8 +53,7 @@ export {
   pointInPolygon, presentCritters, purchaseSnack, purchaseTreat, resolveCollision, resolveMove,
   respawnAtSafeSpot, revealCharacters, rollWild, stableHash, startBattle, startDialogue,
   startFormationBattle, stepBattle, stepParty, stepWild, syncParty, targetInteractable,
-  totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed,
-};
+  totalTreatCount, touchingCritter, visibleFollowerSlot, type TextSpeed };
 export type StepOptions = {
   gentleTiming?: boolean; textSpeed?: TextSpeed; cutscenes?: boolean;
   weatherMode?: CozyWeatherMode; bossSignatureChecks?: boolean;
@@ -70,8 +65,7 @@ function stepTick(
 ): { state: State; events: Event[] } {
   if (state.finale === "credits") return {
     state: { ...state, tick: state.tick + 1, previousInput: { ...input },
-      motion: { ...state.motion, moving: false }, party: restingParty(state.party) }, events: [],
-  };
+      motion: { ...state.motion, moving: false }, party: restingParty(state.party) }, events: [] };
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
   if (state.battle !== null) return { state: stepBattle(

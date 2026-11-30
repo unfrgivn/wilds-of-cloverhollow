@@ -298,13 +298,7 @@ export function fishFieldNote(fish: JournalFieldNoteFish): FieldNoteData {
   return {
     kind: "fish",
     signature: [
-      "fish",
-      fish.id,
-      fish.rare,
-      fish.coins,
-      fish.snacks,
-      fish.blurb,
-      fish.image !== null,
+      "fish", fish.id, fish.rare, fish.coins, fish.snacks, fish.blurb, fish.image !== null,
     ].join("|"),
     ariaLabel: "Fish catch note",
     rare: fish.rare,

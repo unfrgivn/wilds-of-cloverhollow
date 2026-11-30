@@ -89,7 +89,7 @@ export function createMole(
     hit.setAttribute("aria-label", `boop the ${hole} hole`);
     hit.addEventListener("pointerdown", (event) => {
       event.preventDefault();
-      hit.setPointerCapture(event.pointerId);
+      try { hit.setPointerCapture(event.pointerId); } catch { /* ignore */ }
       onHole(hole, true);
     });
     const release = (): void => onHole(hole, false);

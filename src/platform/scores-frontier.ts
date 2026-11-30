@@ -207,9 +207,7 @@ const cavernScore: Score = {
 
 // 16. Hills: "Clover Meadow" — 110 BPM, 4/4 A major sunlit breezy hills (8 bars)
 const hillsScore: Score = {
-  bpm: 110,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 110, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "harp",
@@ -389,9 +387,6 @@ const sanctuaryScore: Score = {
 };
 
 export const frontierScores = {
-  hills: hillsScore,
-  sanctuary: sanctuaryScore,
-  bay: bayScore,
-  pass: passScore,
-  cavern: cavernScore,
+  hills: hillsScore, sanctuary: sanctuaryScore, bay: bayScore,
+  pass: passScore, cavern: cavernScore,
 };

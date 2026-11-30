@@ -230,10 +230,8 @@ function stepTick(
         const totals = partyRestHealTotals(world, state);
         if (totals.needsHeal) {
           restHealEvent = {
-            type: "rest-heal",
-            spotId: restSpot.id,
-            restoredLife: totals.restoredLife,
-            restoredMagic: totals.restoredMagic,
+            type: "rest-heal", spotId: restSpot.id,
+            restoredLife: totals.restoredLife, restoredMagic: totals.restoredMagic,
           };
         }
       }
@@ -243,8 +241,7 @@ function stepTick(
   const solid = solidArea(world, state, area);
   const speedBonus = activeBlessingEffects(world, state).overworldSpeedBonus;
   const badgeSpeed = hasEquippedBadge(state, "swift-sneakers")
-    ? badgeModifiers(world, state).walkSpeedMultiplier
-    : 1;
+    ? badgeModifiers(world, state).walkSpeedMultiplier : 1;
   const walkPerTick =
     (effectiveWalkSpeed(world.tunables.walkSpeed, speedBonus) * badgeSpeed) / 60;
   const player = resolveOverworldMove(
@@ -268,8 +265,7 @@ function stepTick(
   // straight back to where she came from stays shut while she keeps holding
   // the direction she arrived holding; letting go or turning opens it again.
   const backLink = state.backLink?.direction === moveDirection(input.move)
-    ? state.backLink
-    : undefined;
+    ? state.backLink : undefined;
   const trigger = area.triggers.find(
     (item) =>
       !pointInPolygon(state.player, item.polygon) &&

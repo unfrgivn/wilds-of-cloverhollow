@@ -147,8 +147,7 @@ async function boot(): Promise<void> {
   const assets = createShellAssets({
     world: content.world, uiRoot, invalidate, onHole: createMoleHoleHandler(touch),
     onConfirmHold: handleConfirmHold, onLaneStep: (delta) => touch.tapArrow({ x: delta, y: 0 }),
-    onPickTopping: createTacoToppingHandler(touch), onCancel: () => touch.tapButton("cancel"),
-  });
+    onPickTopping: createTacoToppingHandler(touch), onCancel: () => touch.tapButton("cancel") });
   const { mapCentres, partyCommands } = await warmInitialArea(content.world, state, view, assets);
   const devLog = qaEnabled
     ? (await import("./dev/state-log")).createDevLoggers(content.world, uiRoot, state) : null;
@@ -157,8 +156,7 @@ async function boot(): Promise<void> {
     world: content.world, getState, playEffect, lightHaptic, celebrateHaptic,
     applyState: (next) => { applyState(next); saveSession.markDirty();
       if (!(qa?.isRestricted() ?? false)) void saveSession.save(); invalidate(); },
-    onClose: () => { swallowed.add("cancel"); invalidate(); },
-  });
+    onClose: () => { swallowed.add("cancel"); invalidate(); } });
   const overlayContext = (): OverlayGateContext => ({
     state, titleMode: titleCtrl.mode(), photoMode: photo.isActive(),
     shrineOpen: encoreShrine?.isOpen() ?? false, decorPickerOpen: clubhouseHub.isAnyOpen(),
@@ -185,15 +183,13 @@ async function boot(): Promise<void> {
   const { overworldPointer, releasePointer, input } = mountOverworldInput({
     canvas: app.canvas, world: content.world, view, keyboard, touch, gamepad, navFollower,
     getState, canSteer: () => canOverworldSteer(overlayContext()), isPhotoMode: photo.isActive,
-    onPhotoSnap: photo.snapDownload, onPhotoExit: () => photo.setMode(false), invalidate,
-  });
+    onPhotoSnap: photo.snapDownload, onPhotoExit: () => photo.setMode(false), invalidate });
   encoreShrine = mountEncoreShrineSession({
     uiRoot, world: content.world, getState, setState: applyState,
     stickerArt: assets.stickerArt, warmEncoreArt: assets.warmEncoreArt,
     warmBattlePortraits: assets.warmBattlePortraits, textSpeed: gameSettings.textSpeed,
     ensureCritterAtlas: (id) => view.ensureCritterAtlas(id), playEffect, playCue, lightHaptic,
-    swallow: swallowButton, clearTaps: clearAllTaps, releasePointer, invalidate,
-  });
+    swallow: swallowButton, clearTaps: clearAllTaps, releasePointer, invalidate });
   const inputShortcuts = createInputShortcuts({
     getContext: overlayContext, getBattlePeekOpen: battlePeek.isOpen, setBattlePeek: battlePeek.set,
     stepBattleTarget, pickBattleMenuByIndex: commandMenu.pickByIndex,

@@ -149,13 +149,13 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
 
       if (showAlly && allyView !== null) {
         syncAllyTargetRows(allyList, allyButtons, emitChoose, allyView);
-        allyPolish.sync(view.activeActor, allyView.find((item) => item.selected));
+        allyPolish.sync(view.activeActor, allyView.find((item) => item.selected), allyView);
         return;
       }
 
       if (showTray) {
         syncTreatTrayRows(trayList, treatButtons, emitChoose, trayView);
-        treatPolish.sync(view.activeActor, trayView.items[trayView.selected]);
+        treatPolish.sync(view.activeActor, trayView.items[trayView.selected], trayView.items);
         return;
       }
 

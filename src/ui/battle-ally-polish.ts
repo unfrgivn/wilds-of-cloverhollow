@@ -7,12 +7,17 @@ export type AllyDetailTagKind = "revive" | "all" | "low" | "ready";
 export type AllyDetailView = {
   visible: boolean; tag: string | null; tagKind: AllyDetailTagKind | null; text: string;
 };
+export type AllyHpProgress = { life: number; max: number; percent: number; low: boolean };
+export type AllyTriageKind = "revive" | "hurt" | "full";
+export type AllyTriageSummary = { label: string; kind: AllyTriageKind; ariaLabel: string };
 export type AllyTrayActor = { id: string; name: string };
 export type BattleAllyTrayPolish = {
-  sync: (actor: AllyTrayActor | undefined, selected: BattleAllyTargetItem | undefined) => void;
+  sync: (actor: AllyTrayActor | undefined, selected: BattleAllyTargetItem | undefined,
+    items?: readonly BattleAllyTargetItem[]) => void;
 };
 
 const ALLY_TAG_KINDS: readonly AllyDetailTagKind[] = ["revive", "all", "low", "ready"];
+const ALLY_TRIAGE_KINDS: readonly AllyTriageKind[] = ["revive", "hurt", "full"];
 
 function resolveAllyActorCast(actor?: AllyTrayActor): PartyCastId | null {
   if (actor === undefined) return null;
@@ -23,11 +28,39 @@ function resolveAllyActorCast(actor?: AllyTrayActor): PartyCastId | null {
   return null;
 }
 
-function isLowHpDetail(detail: string): boolean {
+/** Parses an Ally Target row's HP detail into inline progressbar bounds (`null` for All/Back). */
+export function parseAllyHpProgress(detail: string, resting?: boolean): AllyHpProgress | null {
   const m = /\bHP\s+(\d+)\s*\/\s*(\d+)\b/i.exec(detail);
-  if (m?.[1] === undefined || m[2] === undefined) return false;
-  const life = Number(m[1]); const max = Number(m[2]);
-  return max > 0 && life > 0 && (life <= 1 || life * 2 <= max);
+  if (resting === true) {
+    return { life: 0, max: m?.[2] !== undefined ? Math.max(1, Number(m[2])) : 1, percent: 0,
+      low: true };
+  }
+  if (m?.[1] === undefined || m[2] === undefined) return null;
+  const max = Number(m[2]);
+  if (max <= 0) return null;
+  const life = Math.max(0, Math.min(max, Number(m[1])));
+  return { life, max, percent: Math.round((life / max) * 100), low: life <= 1 || life * 2 <= max };
+}
+
+/** Summarizes resting/hurt party triage status across individual Ally Target rows. */
+export function summarizeAllyTriage(
+  items: readonly BattleAllyTargetItem[] | undefined,
+): AllyTriageSummary | null {
+  if (items === undefined) return null;
+  let allies = 0; let resting = 0; let hurt = 0;
+  for (const item of items) {
+    if (item.id === "all" || item.id === "back") continue;
+    allies += 1;
+    if (item.resting === true) { resting += 1; continue; }
+    const hp = parseAllyHpProgress(item.detail, false);
+    if (hp !== null && hp.life < hp.max) hurt += 1;
+  }
+  if (allies === 0) return null;
+  if (resting > 0) return { label: `☕ ${resting} Resting`, kind: "revive",
+    ariaLabel: `${resting} resting friend${resting === 1 ? "" : "s"} need revival` };
+  if (hurt > 0) return { label: `♥ ${hurt} Hurt`, kind: "hurt",
+    ariaLabel: `${hurt} injured friend${hurt === 1 ? "" : "s"}` };
+  return { label: "✓ All Full", kind: "full", ariaLabel: "All active friends at full HP" };
 }
 
 /** Projects the live Target Readiness Detail Footer view for the highlighted Ally Target row. */
@@ -45,7 +78,8 @@ export function describeSelectedAllyTarget(item: BattleAllyTargetItem | undefine
       text: d !== "" ? `Shares care with all active friends (${d}).`
         : "Shares care with every active friend!" };
   }
-  if (isLowHpDetail(d)) {
+  const hp = parseAllyHpProgress(d);
+  if (hp !== null && hp.life > 0 && hp.low) {
     return { visible: true, tag: "! Low HP", tagKind: "low",
       text: `${item.label} needs a boost (${d}).` };
   }
@@ -61,7 +95,9 @@ export function createAllyTrayPolish(
   setAttribute(actorSlot, "aria-hidden", "true"); actorSlot.hidden = true;
   const titleText = element("span", "battle-ally-title-text");
   titleText.textContent = "TARGET";
-  allyTitle.replaceChildren(actorSlot, titleText);
+  const triagePill = element("span", "battle-ally-triage-pill");
+  setAttribute(triagePill, "role", "status"); triagePill.hidden = true;
+  allyTitle.replaceChildren(actorSlot, titleText, triagePill);
 
   const detail = element("div", "battle-ally-detail");
   setAttribute(detail, "id", "battle-ally-detail"); setAttribute(detail, "role", "status");
@@ -71,9 +107,9 @@ export function createAllyTrayPolish(
   const detailText = element("span", "battle-ally-detail-text");
   detail.append(detailTag, detailText); allyTray.append(detail);
 
-  let preloaded = false; let lastActorKey = ""; let lastDetailKey = "";
+  let preloaded = false; let lastActorKey = ""; let lastTriageKey = "-"; let lastDetailKey = "";
   return {
-    sync: (actor, selected) => {
+    sync: (actor, selected, items) => {
       if (!preloaded) { preloaded = true; void preloadPortraitMedallions(); }
       const castId = resolveAllyActorCast(actor);
       const name = actor?.name.trim() ?? "";
@@ -89,6 +125,20 @@ export function createAllyTrayPolish(
         setText(titleText, name.length > 0 ? `${name.toUpperCase()} · PICK ALLY` : "TARGET");
         setAttribute(allyTray, "aria-label",
           name.length > 0 ? `${name}: choose party target` : "Choose party target");
+      }
+      const triage = summarizeAllyTriage(items);
+      const triageKey = triage === null ? "" : `${triage.kind}|${triage.label}|${triage.ariaLabel}`;
+      if (triageKey !== lastTriageKey) {
+        lastTriageKey = triageKey;
+        if (triage !== null) {
+          triagePill.hidden = false;
+          setText(triagePill, triage.label);
+          setAttribute(triagePill, "aria-label", triage.ariaLabel);
+          setAttribute(triagePill, "title", triage.ariaLabel);
+          for (const k of ALLY_TRIAGE_KINDS) {
+            triagePill.classList.toggle(`is-${k}`, triage.kind === k);
+          }
+        } else { triagePill.hidden = true; }
       }
       const view = describeSelectedAllyTarget(selected);
       const key = `${view.visible ? 1 : 0}|${view.tagKind ?? ""}|${view.tag ?? ""}|${view.text}`;

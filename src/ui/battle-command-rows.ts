@@ -1,8 +1,9 @@
+import { parseAllyHpProgress } from "./battle-ally-polish";
 import {
   allyTargetPortraitExpression, formatAllyTargetLabel, isPartyCastId,
   type BattleAllyTargetItem, type BattleTreatItem,
 } from "./battle-command-icons";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { heartMarkup, icon } from "./icons";
 import { createPortraitMedallion, createPortraitMedallionStack } from "./portrait-medallion";
 import type { ExpressionCastId } from "./portraits";
@@ -13,6 +14,7 @@ export type TreatButton = {
 export type AllyTargetButton = {
   button: HTMLButtonElement; avatar: HTMLSpanElement; avatarKey: string;
   name: HTMLSpanElement; detail: HTMLElement;
+  hpBar: HTMLSpanElement; hpFill: HTMLSpanElement;
 };
 export type BattleTreatTrayView = { items: BattleTreatItem[]; selected: number };
 
@@ -48,11 +50,18 @@ function addAllyButton(
   const copy = element("span", "battle-ally-target-copy");
   const name = element("span", "battle-treat-name");
   const detail = element("small", "battle-ally-target-detail");
-  copy.append(name, detail);
+  const hpBar = element("span", "battle-ally-hp-bar");
+  setAttribute(hpBar, "role", "progressbar");
+  setAttribute(hpBar, "aria-valuemin", "0");
+  hpBar.hidden = true;
+  const hpFill = element("span", "battle-ally-hp-fill");
+  setAttribute(hpFill, "aria-hidden", "true");
+  hpBar.append(hpFill);
+  copy.append(name, detail, hpBar);
   button.append(avatar, copy);
   button.addEventListener("click", () => { if (!button.disabled) choose(index); });
   allyList.append(button);
-  return { button, avatar, avatarKey: "", name, detail };
+  return { button, avatar, avatarKey: "", name, detail, hpBar, hpFill };
 }
 
 export function syncTreatTrayRows(
@@ -128,6 +137,19 @@ export function syncAllyTargetRows(
     setText(entry.name, item.label);
     setText(entry.detail, item.detail);
     entry.detail.hidden = item.detail === "";
+    const hp = parseAllyHpProgress(item.detail, item.resting);
+    if (hp !== null) {
+      entry.hpBar.hidden = false;
+      entry.hpBar.classList.toggle("is-low", hp.low);
+      entry.hpBar.classList.toggle("is-resting", item.resting === true);
+      setAttribute(entry.hpBar, "aria-valuemax", String(hp.max));
+      setAttribute(entry.hpBar, "aria-valuenow", String(hp.life));
+      setAttribute(entry.hpBar, "aria-valuetext", `${hp.life}/${hp.max} HP`);
+      setAttribute(entry.hpBar, "aria-label", `${item.label} HP: ${hp.life} of ${hp.max}`);
+      setStyle(entry.hpFill, "width", `${hp.percent}%`);
+    } else {
+      entry.hpBar.hidden = true;
+    }
     entry.button.disabled = item.disabled;
     entry.button.classList.toggle("is-selected", item.selected);
     entry.button.classList.toggle("is-back", isBack);

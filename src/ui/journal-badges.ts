@@ -14,6 +14,7 @@ import {
 import {
   createBadgesLoadoutPanel, createEquippedEffectsBox, syncEquippedEffects,
 } from "./journal-badges-loadout";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import { focusableOverlayButtons } from "./journal-overlay-nav";
 
 export {
@@ -58,6 +59,8 @@ export function createJournalBadgesShowcase(options?: {
   const countPill = element("span", "journal-pins-count");
   countPill.setAttribute("aria-live", "polite"); countPill.setAttribute("aria-atomic", "true");
   metaWrap.append(ppPill, coinsPill, countPill);
+  const meter = createJournalMeterBar(metaWrap, "rose", "Backpack Charm Pins collected");
+  meter.root.classList.add("is-inline");
   const curator = createPortraitMedallion("fae", "happy", {
     size: 34, className: "journal-badges-curator",
   });
@@ -85,27 +88,21 @@ export function createJournalBadgesShowcase(options?: {
   const albumHead = element("div", "journal-pins-album-head");
   element("h4", "journal-pins-col-title", albumHead).textContent = "CHARM PIN ALBUM";
   const filters = element("div", "journal-pins-filters");
-  filters.setAttribute("role", "group");
-  filters.setAttribute("aria-label", "Filter Charm Pins");
+  filters.setAttribute("role", "group"); filters.setAttribute("aria-label", "Filter Charm Pins");
   const filterAll = makeButton("journal-pins-filter", "Show all Charm Pins");
   const filterOwned = makeButton("journal-pins-filter", "Show owned Charm Pins");
   const filterShop = makeButton("journal-pins-filter", "Show shop Charm Pins");
   setAttribute(filterAll, "data-pins-filter", "all");
   setAttribute(filterOwned, "data-pins-filter", "owned");
   setAttribute(filterShop, "data-pins-filter", "shop");
-  filters.append(filterAll, filterOwned, filterShop);
-  albumHead.append(filters);
-  const albumList = element("div", "journal-pins-list");
-  albumCol.append(albumHead, albumList);
+  filters.append(filterAll, filterOwned, filterShop); albumHead.append(filters);
+  const albumList = element("div", "journal-pins-list"); albumCol.append(albumHead, albumList);
 
-  body.append(equippedCol, albumCol);
-  card.append(head, body);
-  overlay.append(card);
+  body.append(equippedCol, albumCol); card.append(head, body); overlay.append(card);
 
   const { treasuresBtn, banner, bannerLabel, bannerPp } = buildPinTriggers();
-  let openState = false; let activeFilter: JournalBadgesFilter = "all";
-  let signature = ""; let latestView: JournalBadgesRenderView | undefined;
-  let returnFocusEl: HTMLElement | null = null;
+  let openState = false; let activeFilter: JournalBadgesFilter = "all"; let signature = "";
+  let latestView: JournalBadgesRenderView | undefined; let returnFocusEl: HTMLElement | null = null;
   const clear = (): void => {
     returnFocusEl = null;
     if (!openState && overlay.hidden) return;
@@ -163,6 +160,7 @@ export function createJournalBadgesShowcase(options?: {
     );
     setText(coinsPill, `${view.coins} coins`);
     setText(countPill, `${view.ownedCount}/${view.totalCount}`);
+    meter.update(view.ownedCount, view.totalCount, `${view.ownedCount}/${view.totalCount}`);
     setText(equippedPp, `${view.usedPp} / ${view.maxPp} PP`);
 
     const equippedEntries = view.equippedIds

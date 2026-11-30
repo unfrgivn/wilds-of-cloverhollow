@@ -17299,5 +17299,39 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium & WebKit domain e2e (`battle-systems`, `economy-clubhouse`, `battle-core`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `358/358` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.3 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `101` CSS files guarded), and 49/49 Chromium & WebKit (`battle-systems`, `economy-clubhouse`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 520: 100% (10-of-10) Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure — Strategy Bestiary (`0..36`), Backpack Charm Pins (`0..14`), & World Explorer Atlas (`0..54`) + WebKit `45px` Touch Subpixel Hardening **Status:** ✅ Completed (2026-11-30)
+- Completes **10-of-10 (100%) W3C ARIA 1.2 `role="progressbar"` Mastery Meter
+  Closure** across every RPG completion album inside Field Treasures (`Arcade
+  Ledger`, `Star Gem Ledger`, `Valley Merit Ribbons`, `Heart-to-Hearts`, `Dream
+  Encore Trophy Case`, `Cast Yearbook`, `Party Skill Book`, `Strategy Bestiary`,
+  `Backpack Charm Pins`, and `World Explorer Atlas`) using the single shared
+  `src/ui/journal-meter-bar.{ts,css}`, PLUS eliminates the `0.000004px` WebKit
+  subpixel rounding flake (`43.999996px`) on `.journal-world-atlas-unvisited-btn`
+  via `min-height: 45px` under `:root[data-touch="on"]` — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Final 3 Completion Album Progressbars (`src/ui/journal-bestiary-card.ts` `165`,
+  `src/ui/journal-bestiary.ts` `223`, `src/ui/journal-badges.ts` `337 <= 345`,
+  `src/ui/journal-world-atlas-card.ts` `217`, `src/ui/journal-world-atlas.css`
+  `330`):
+  - Strategy Bestiary displays emerald-to-gold `N/36 Calmed` right-aligned on
+    `.journal-bestiary-filters`; Backpack Charm Pins displays inline rose-to-gold
+    `N/14 Owned` beside `countPill`; World Explorer Atlas displays inline
+    sky-to-gold `N/54 Explored` on a single unclipped header row across both
+    `1280×720` and `874×402`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m518-bestiary-meter-1280.jpg`, `m518-badges-meter-1280.jpg`, and
+  `m518-atlas-meter-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 358 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.54 kB`, max
+  non-vendor `426.93 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `101` CSS files guarded), 26/26
+  first-pass Chromium & WebKit `journal-map` (`0` WebKit flakes!), and 5/5
+  Chromium `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

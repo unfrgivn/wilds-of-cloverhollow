@@ -39,8 +39,8 @@ const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
 
 /** Creates Fae's Tactical Strategy Bestiary modal and Stickers-page banner trigger. */
 export function createJournalBestiary(options?: JournalBestiaryOptions): JournalBestiaryControl {
-  const { overlay, card, countPill, closeBtn, filterButtons, roster, detail, prevBtn, counter,
-    nextBtn, banner, bannerCount } = buildBestiaryShell();
+  const { overlay, card, countPill, closeBtn, filterButtons, meter, roster, detail, prevBtn,
+    counter, nextBtn, banner, bannerCount } = buildBestiaryShell();
   let openState = false; let activeFilter: BestiaryFilter = "all";
   let activeId: string | null = null; let signature = "";
   let latestView: JournalBestiaryRenderView | undefined;
@@ -72,6 +72,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     signature = nextSig; const savedRosterScroll = roster.scrollTop;
     const tally = `${view.calmedCount}/${view.totalCount} Calmed`;
     setText(countPill, `${tally} · ${view.bossesCalmed}/${view.bossesTotal} Bosses`);
+    meter.update(view.calmedCount, view.totalCount, `${view.calmedCount}/${view.totalCount}`);
     const counts: Record<BestiaryFilter, number> = {
       all: view.totalCount, calmed: view.calmedCount,
       uncalmed: Math.max(0, view.totalCount - view.calmedCount), bosses: view.bossesTotal,

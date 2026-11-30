@@ -36,6 +36,7 @@ export type BattlePopupSnapshot = {
   phase?: BattlePhase;
   lastGrade?: Grade | null;
   greatStreak?: number;
+  restingCount?: number;
 };
 
 const FIRST_STRIKE_POPUPS: Readonly<Record<FirstStrikeTool, BattlePopupSpec>> = {
@@ -192,6 +193,14 @@ export function classifyBattlePopup(
 
   if (!prev.bossPhase2 && next.bossPhase2 === true) {
     popups.push({ kind: "peek", text: "PHASE 2! ⚡", side: "critter" });
+  }
+
+  if (prev.restingCount !== undefined && next.restingCount !== undefined) {
+    if (next.restingCount < prev.restingCount) {
+      popups.push({ kind: "fav", text: "REVIVED! ★", side: "fae" });
+    } else if (next.restingCount > prev.restingCount) {
+      popups.push({ kind: "pop", text: "TUCKERED OUT!", side: "fae" });
+    }
   }
 
   const prevStatuses = new Set(prev.statusIds ?? []);

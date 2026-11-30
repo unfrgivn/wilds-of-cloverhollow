@@ -16429,5 +16429,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/world/weather-wayfinder.test.ts`, `art/review/m482-journal-map-diff-audit.jpg`, plus Chromium & WebKit domain e2e (`journal-map`, `economy-clubhouse`, `battle-core`).
 - Gates: full `just check` (`25/25` domain unit files / `329/329` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `178.25 kB`, max app chunk `render-engine` `425.47 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `96` CSS files guarded), and 24/24 Chromium & WebKit (`journal-map`, `economy-clubhouse`, `battle-core`, `0` snapshot diffs).
 
+## Milestone 483: Clover Wake-Up Tea Battle Revival Stage Watercolor VFX (`"revive"`), Painted Revival Cut-In Ribbon & Die-Cut `REVIVED! ★` / `TUCKERED OUT!` Battle Popups **Status:** ✅ Completed (2026-11-29)
+- Crowns `11f7cf39`'s brand-new **Battle KO Fall-Down Poses & Clover Wake-Up
+  Tea Revival** system with radiant emerald-gold clover revival watercolor
+  particles on the Pixi battle stage, a painted emerald-gold **`☕ WAKE-UP
+  REVIVAL!`** cut-in banner with Fae's smiling circular watercolor medallion,
+  and instant die-cut **`REVIVED! ★`** & **`TUCKERED OUT!`** popups — strictly
+  hidden on all normal snacks & turns so all 99/99 `ui-gallery`, `battle-core`,
+  and `battle-ko-revive` baselines stay 100.000% pixel-identical — zero
+  `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/ui/battle.css`, `src/ui/journal*`, or `content/` edits, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Revival Stage VFX & Painted Cut-In (`src/render/battle-vfx-defense.ts` `191
+  <= 375`, `src/shell/battle-cutin.ts` `112 <= 375`,
+  `src/ui/battle-cutin-ribbon.css` `94`):
+  - Extended `BattleDefenseVfxKind` & `DEFENSE_VFX_TINTS` with `"revive"`
+    (9 emerald-gold sprites on `anchor: "fae"`, 8-tick tail fade, strict
+    `rotation: 0` static Reduced-Motion parity) and extended `projectBattleCutin`
+    with `revive:wake-up-tea` (`kind: "revive"`, non-shrinking `translateY`
+    entrance, `#6b9e56` `:focus-visible`, zero bare `:hover`, dual Reduced
+    Motion, `-webkit-touch-callout: none`).
+- Die-Cut Revival & KO Popups (`src/ui/battle-popups.ts` `314 <= 375`,
+  `src/shell/battle-view-model.ts` `268 < 270`):
+  - Added backwards-compatible optional `restingCount` on `BattlePopupSnapshot`
+    emitting `REVIVED! ★` on revival and `TUCKERED OUT!` on party KO.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`), plus review captures
+  `art/review/m481-wakeup-revival-1280.jpg` and
+  `m481-wakeup-revival-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 332 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `178.05 kB`, max
+  non-vendor `426.28 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 11/11 Chromium & WebKit
+  `battle-systems`, and 11/11 Chromium `battle-ko-revive` + `battle-core` +
+  `accessibility-ui` (`0` snapshot diffs).
+
 
 

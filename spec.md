@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 482 + Phase D + PR #80/#81/#82 Complete: World Explorer Atlas KeyU/Shift+U Jump-to-Next-Unvisited Area & KeyH Focus/Repeat Polish + Historic <=370-Line Global src/ Gate, Journal NOTES & OPTIONS Spread Home/End First/Last Control Jump & PageUp/PageDown Smooth Scrolling + music-scheduler/battle-check-choreography-skills Splits + iOS Device Build, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 483 + Phase D + PR #80/#81/#82 Complete: Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump & Historic <=370-Line Global src/ Gate, Journal NOTES/OPTIONS Home/End & PageUp/PageDown Navigation + iOS Device Build, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5841,7 +5841,13 @@ trunks keep its two exits.
     `lastGrade === "great"` and `/Counter Bell/i` matches `next.message`,
     Milestone 434), or `BIG HIT!` (`kind: "pop"`, over Fae, when
     `lastGrade === "miss"`), plus `BUBBLE BLOCK! ○` (`kind: "assist"`, over Fae,
-    when `"bubbled"` is consumed on `burstResult` entry, Milestone 434).
+    when `"bubbled"` is consumed on `burstResult` entry, Milestone 434);
+    tracking `restingCount` on `BattlePopupSnapshot` (projected from
+    `battle.partyVitals.filter((m) => m.resting).length` in
+    `src/shell/battle-view-model.ts`, Milestone 481) spawns `REVIVED! ★`
+    (`kind: "fav"`, over Fae) whenever `restingCount` drops and `TUCKERED OUT!`
+    (`kind: "pop"`, over Fae) whenever `restingCount` rises, with zero spurious
+    popups when unchanged or on battle open.
 - Legacy interactive check primitives (`src/core/checks.ts`, Milestone 40; pure
   zero-cycle view projection, hint, and input/draw helper module
   `src/core/checks-view.ts` extracted in Milestone 318 / Track E19BJ to slim
@@ -7256,7 +7262,12 @@ trunks keep its two exits.
       `anchor: "critter"`; and `"treat-saver"` when `/Treat Saver/i` matches
       `battle.message` on `result` emits a lucky-clover `softGlow`, 4 floating
       golden-mint `sparkle`s, and 1 celebratory pastel `heart` cleanly above Fae's
-      crown on `anchor: "fae"`, all enforcing strict `rotation: 0` and static
+      crown on `anchor: "fae"`; and `"revive"` (Milestone 481) when
+      `/Clover Wake-Up Tea/i` matches `battle.message` on `result` (coexisting
+      cleanly with `"treat-saver"`) emits an emerald `softGlow`, dual rising
+      concentric emerald/gold `energyRing`s, 4 ascending clover-gold `sparkle`s,
+      and 2 celebratory pastel `heart`s tinted from `DEFENSE_VFX_TINTS.revive`
+      on `anchor: "fae"`, all enforcing strict `rotation: 0` and static
       framing coordinates under `reducedMotion`.
 - The kid's reveal plays `milo_calm`, clears `forest_fizzy` through `on_calm`,
   and leaves Milo calm under the tree. The sticker catalogue has 24 slots,
@@ -7493,8 +7504,8 @@ trunks keep its two exits.
     `src/render/battle-vfx-combos.ts` (re-exported through
     `src/render/battle-vfx-stage.ts`, `src/render/battle-vfx.ts`, and
     `src/render/battle-choreography.ts`) with full `reducedMotion` parity.
-  - **Battle Painted Watercolor Portrait Cut-In Callout Ribbon (Milestones 428 &
-    453 — `src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`,
+  - **Battle Painted Watercolor Portrait Cut-In Callout Ribbon (Milestones 428,
+    453 & 481 — `src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`,
     `src/shell/battle-view-model.ts`, `src/ui/battle.ts`):** whenever Fae & her
     friends execute any of the 4 Friendship Synergy Combos (`combo:yarn-ball-lullaby`
     -> `dual-combo` `★ DUAL COMBO`, `combo:bubblegum-lasso-spin` -> `dual-combo`,
@@ -7502,7 +7513,12 @@ trunks keep its two exits.
     `harmony-combo` `✦ QUAD HARMONY`) or any of the 4 Lv 9–12 Tier-3 Signature
     Ultimates (`skill:prism-lullaby`, `skill:sunbeam-nap`, `skill:bubble-reef-chorus`,
     `skill:trailblazer-campfire` -> `tier3-ultimate` `★ TIER-3 ULTIMATE`) during
-    Fae-side `"check"` or `"result"` phases, OR whenever a battle opens in
+    Fae-side `"check"` or `"result"` phases, whenever a party member is revived
+    with Clover Wake-Up Tea during `phase === "result"` (`/Clover Wake-Up Tea/i`
+    -> `revive:wake-up-tea`, `kind: "revive"`, `☕ WAKE-UP REVIVAL!`,
+    `"Clover Wake-Up Tea!"`, `"Back in the fight!"`, Fae's `"happy"` medallion,
+    `accentHex: "#4f9e66"`, emerald-mint `#6ec485` border & mint-cream-to-gold
+    gradient wash, Milestone 481), OR whenever a battle opens in
     `phase === "intro"` with an Explorer-Tool First-Strike (`firstStrike`:
     `"lasso"` -> `opening:lasso` `➰ FIRST-STRIKE!` `"Rainbow Lasso Snag!"`,
     `"lantern"` -> `opening:lantern` `✦ FIRST-STRIKE!` `"Blacklight Flash!"`,

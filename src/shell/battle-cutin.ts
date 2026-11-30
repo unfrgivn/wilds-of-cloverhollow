@@ -1,7 +1,7 @@
 import type { Battle, BattleAmbush, FirstStrikeTool } from "../core";
 
 export type BattleCutinKind =
-  | "dual-combo" | "harmony-combo" | "tier3-ultimate" | "first-strike" | "ambush";
+  | "dual-combo" | "harmony-combo" | "tier3-ultimate" | "first-strike" | "ambush" | "revive";
 
 export type BattleCutinCastId = "fae" | "maddie" | "sue" | "jordan";
 
@@ -85,9 +85,17 @@ const BATTLE_CUTINS: Readonly<Record<string, BattleCutinView>> = {
   },
 };
 
+const REVIVE_TEA_RE = /Clover Wake-Up Tea/i;
+
+const REVIVE_CUTIN: BattleCutinView = {
+  id: "revive:wake-up-tea", kind: "revive", eyebrow: "☕ WAKE-UP REVIVAL!",
+  title: "Clover Wake-Up Tea!", subtitle: "Back in the fight!",
+  castIds: ["fae"], expression: "happy", accentHex: "#4f9e66",
+};
+
 /**
  * Pure zero-DOM projector mapping opening First-Strikes / Sneak-Up / Ambush
- * intros, Friendship Synergy Combos & Lv 9-12 Tier-3 Ultimates to cut-ins.
+ * intros, Wake-Up Tea revivals, Friendship Synergy Combos & Tier-3 Ultimates.
  */
 export function projectBattleCutin(battle: Battle | null): BattleCutinView | null {
   if (battle === null) return null;
@@ -96,6 +104,7 @@ export function projectBattleCutin(battle: Battle | null): BattleCutinView | nul
     if (battle.ambush !== undefined) return AMBUSH_CUTINS[battle.ambush];
     return null;
   }
+  if (battle.phase === "result" && REVIVE_TEA_RE.test(battle.message)) return REVIVE_CUTIN;
   if (battle.command === null) return null;
   if (battle.phase !== "check" && battle.phase !== "result") return null;
   if (battle.phase === "check" && battle.check?.side === "critter") return null;

@@ -182,7 +182,6 @@ export type BattleHudViewParams = {
   checkV2Art?: (frameName: string) => AtlasImage | null; inputMode?: HudInputMode;
   gentleTiming?: boolean;
 };
-
 function resolveBattleIntent(
   intent: NonNullable<BattleView["intent"]> | null | undefined,
   checkV2Art?: (frameName: string) => AtlasImage | null,
@@ -207,6 +206,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
         partyCommands, energy: battle.energy, resolveImage: speakerPortrait,
       }) : [];
   const poppedCount = battle?.windUp?.bubbles.filter((item) => item.popped).length ?? 0;
+  const restingCount = battle?.partyVitals?.filter((m) => m.resting).length ?? 0;
   const bossPhase2 = battle?.bossPhase2 ?? null;
   const critterActionActive =
     (raw?.phase === "check" && raw.check?.side === "critter") || raw?.phase === "result";
@@ -222,7 +222,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     bossPhase2: bossPhase2 !== null, firstStrike: raw.firstStrike ?? null,
     statusIds: (battle.statuses ?? []).map((status) => status.id),
     phase: raw.phase, lastGrade: raw.lastGrade, ambush: raw.ambush ?? null,
-    greatStreak: raw.greatStreak ?? 0,
+    greatStreak: raw.greatStreak ?? 0, restingCount,
   } : null;
   const critter = world.critters[raw?.critterId ?? ""];
   const multiFoes: BattleFoePlateItem[] | undefined =

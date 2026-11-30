@@ -103,8 +103,8 @@ async function boot(): Promise<void> {
     warmPortraits: () =>
       void Promise.all(PORTRAIT_ATLASES.map((a) => assets.decodeAtlasImage(a))).then(invalidate),
     isQaOpen, isQaRestricted, playEffect, lightHaptic,
-    clearKeyboardTaps: () => keyboard.clearTaps(), swallow: swallowButton, invalidate,
-  }); titleCtrl.bindKeyboard();
+    clearKeyboardTaps: () => keyboard.clearTaps(), swallow: swallowButton, invalidate });
+  titleCtrl.bindKeyboard();
   const saveSession = createSaveSession({
     store: saveStore, world: content.world, fresh, getState, isTitleOpen,
     isDocumentHidden: () => document.hidden, isPaused: () => paused,
@@ -161,8 +161,7 @@ async function boot(): Promise<void> {
     shrineOpen: encoreShrine?.isOpen() ?? false, decorPickerOpen: clubhouseHub.isAnyOpen(),
     discoveryOpen: discoveries.isOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false,
     qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false,
-    loading: areaLoader.isLoading(),
-  }); journal.onEnterPhotoMode(photo.enterFromJournal);
+    loading: areaLoader.isLoading() }); journal.onEnterPhotoMode(photo.enterFromJournal);
   const battlePeek = createBattlePeekController({ inBattle: () => state.battle !== null,
     canPeek: () => canBattlePeek(overlayContext()), playEffect: sound.playEffect,
     lightHaptic, invalidate });
@@ -177,8 +176,7 @@ async function boot(): Promise<void> {
     canBattlePeek: () => canBattlePeek(overlayContext()), onAskMaddie: maddieWayfinder.summon,
     getBattlePeekOpen: battlePeek.isOpen, setBattlePeek: battlePeek.set,
     onToggleWayfinder: bindToggle(maddieWayfinder.togglePref, maddieWayfinder.isEnabled),
-    lightHaptic, playToggleFeedback, bindToggle, invalidate, onConfirmHold: handleConfirmHold,
-  });
+    lightHaptic, playToggleFeedback, bindToggle, invalidate, onConfirmHold: handleConfirmHold });
   const { overworldPointer, releasePointer, input } = mountOverworldInput({
     canvas: app.canvas, world: content.world, view, keyboard, touch, gamepad, navFollower,
     getState, canSteer: () => canOverworldSteer(overlayContext()), isPhotoMode: photo.isActive,
@@ -199,8 +197,7 @@ async function boot(): Promise<void> {
     decorPicker: clubhouseHub.shortcuts, gamepad, clearKeyboardTaps: () => keyboard.clearTaps(),
     swallow: (button: SwallowButton) => swallowed.add(button), scrollCredits: credits.scrollStep,
     playChoiceMove: () => { sound.play("choice-move", state.tick); }, invalidate,
-    ...(qa !== null ? { qa: qa.shortcuts() } : {}),
-  });
+    ...(qa !== null ? { qa: qa.shortcuts() } : {}) });
   const areaLoader = createAreaLoader({
     getArea: (areaId) => content.world.areas[areaId], getState,
     loadedAreaId: () => view.loadedAreaId(), setArea: (area) => view.setArea(area),
@@ -215,8 +212,7 @@ async function boot(): Promise<void> {
       render: (v) => travelOverlay.render({ ...v, inputMode: inputShortcuts.inputMode(),
         touchActive: document.documentElement.dataset.touch === "on",
         weather: weatherForArea(state.area, state.tick, getCozyWeatherMode()).kind,
-        partyIds: state.party.map((m) => m.id) }),
-    }, });
+        partyIds: state.party.map((m) => m.id) }) } });
   const skipTravel = (): void => {
     if (!areaLoader.skipTravelVignette()) return; clearAllTaps();
     swallowed.add("confirm"); swallowed.add("cancel"); sound.playEffect("card-close");
@@ -349,16 +345,13 @@ async function boot(): Promise<void> {
     },
     onStepTitleClock: (dt, hidden) => titleClock.step(dt, { titleOpen: isTitleOpen(),
       paused, reducedMotion: isReducedMotionActive(), hidden }),
-    onTick: () => {
-      tick(input.next()); if (view.loadedAreaId() === state.area) return false;
-      void areaLoader.ensureArea(); return true;
-    },
+    onTick: () => { tick(input.next()); if (view.loadedAreaId() === state.area) return false;
+      void areaLoader.ensureArea(); return true; },
     onRender: render, onPageHide: saveSession.flushOnHide,
     onSuspend: () => { keyboard.clearAll(); gamepad.clearTaps(); releasePointer();
       touch.releaseArrows(); touch.resetStick(); saveSession.flushOnHide(); },
-    onContextRestored: () => {
-      view.invalidateBackdrop(); void areaLoader.ensureArea(true); invalidate();
-    },
+    onContextRestored: () => { view.invalidateBackdrop();
+      void areaLoader.ensureArea(true); invalidate(); },
   });
   const shellReset = createShellResetController({
     getState, applyState, clearJukeboxTrack: () => { jukeboxTrack = null; },

@@ -54,13 +54,8 @@ function syncIntentSticker(slot: IntentBadgeSlot, intent: BattleIntentItem | nul
 }
 
 type FoePlateNode = {
-  button: HTMLButtonElement;
-  name: HTMLSpanElement;
-  soothedBadge: HTMLSpanElement;
-  track: HTMLDivElement;
-  fill: HTMLDivElement;
-  intent: IntentBadgeSlot;
-  foeIndex: number;
+  button: HTMLButtonElement; name: HTMLSpanElement; soothedBadge: HTMLSpanElement;
+  track: HTMLDivElement; fill: HTMLDivElement; intent: IntentBadgeSlot; foeIndex: number;
 };
 
 /**
@@ -275,12 +270,8 @@ export function createBattlePeekCard(root: HTMLElement): {
   let peekReturnFocusEl: HTMLElement | null = null;
 
   return {
-    onClose: (callback) => {
-      closeHandler = callback;
-    },
-    onStepTarget: (callback) => {
-      stepTargetHandler = callback;
-    },
+    onClose: (callback) => { closeHandler = callback; },
+    onStepTarget: (callback) => { stepTargetHandler = callback; },
     render: (peek, battleVisible) => {
       const nextPeekOpen = peek !== null;
       peekCard.hidden = !nextPeekOpen;

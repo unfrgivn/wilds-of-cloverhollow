@@ -71,15 +71,9 @@ export type FieldNoteData = {
 /** CSS selector for the Journal collection slot matching an inspected item. */
 export function focusRestoreSelector(item: InspectedJournalItem | null): string | null {
   if (item === null) return null;
-  if (item.kind === "sticker") {
-    return `.journal-stickers .journal-slot[data-sticker="${item.id}"]`;
-  }
-  if (item.kind === "prize") {
-    return `.journal-prizes .journal-slot[data-prize="${item.id}"]`;
-  }
-  if (item.kind === "fish") {
-    return `.journal-fish .journal-slot[data-fish="${item.id}"]`;
-  }
+  if (item.kind === "sticker") return `.journal-stickers .journal-slot[data-sticker="${item.id}"]`;
+  if (item.kind === "prize") return `.journal-prizes .journal-slot[data-prize="${item.id}"]`;
+  if (item.kind === "fish") return `.journal-fish .journal-slot[data-fish="${item.id}"]`;
   return `.journal-keepsakes .journal-slot[data-keepsake="${item.id}"]`;
 }
 

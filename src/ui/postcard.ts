@@ -1,18 +1,8 @@
 import { weatherModeLabel, type CozyWeatherKind, type CozyWeatherMode } from "../core/weather";
-import {
-  getPostcardFrame,
-  postcardFrameSpec,
-  stepPostcardFrame,
-  subscribePostcardFrame,
-  type PostcardFrameId,
-} from "../platform/postcard-album";
-import {
-  getPostcardStamp,
-  POSTCARD_STAMP_META,
-  stepPostcardStamp,
-  subscribePostcardStamp,
-  type PostcardStampId,
-} from "../platform/postcard-stamps";
+import { getPostcardFrame, postcardFrameSpec, stepPostcardFrame, subscribePostcardFrame,
+  type PostcardFrameId } from "../platform/postcard-album";
+import { getPostcardStamp, POSTCARD_STAMP_META, stepPostcardStamp, subscribePostcardStamp,
+  type PostcardStampId } from "../platform/postcard-stamps";
 import { getCozyWeatherMode, subscribeCozyWeather } from "../platform/weather-prefs";
 import { element, svgElement } from "./dom";
 import { photoFrameIcon, photoStampIcon } from "./photo-icons";

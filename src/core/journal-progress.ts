@@ -33,19 +33,11 @@ export const STAR_GEM_VARIABLES = [
 export type StarGemId = (typeof STAR_GEM_VARIABLES)[number];
 
 export type StarGemEntry = {
-  id: StarGemId;
-  name: string;
-  areaName: string;
-  color: string;
-  hint: string;
-  foundNote: string;
-  found: boolean;
+  id: StarGemId; name: string; areaName: string; color: string;
+  hint: string; foundNote: string; found: boolean;
 };
 
-export type CreditsSummaryOptions = {
-  ribbonsEarned?: number;
-  ribbonsTotal?: number;
-};
+export type CreditsSummaryOptions = { ribbonsEarned?: number; ribbonsTotal?: number };
 
 const STAR_GEM_SPECS: Readonly<Record<StarGemId, Omit<StarGemEntry, "id" | "found">>> = {
   gem_park: {

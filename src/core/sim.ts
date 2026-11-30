@@ -276,18 +276,11 @@ function stepTick(
   // crossing in plays its knot instead of leaving until the variable is true.
   const locked = triggerLock(world, state, trigger);
   const door = locked === undefined ? trigger : undefined;
-  const knock =
-    locked === undefined
-      ? undefined
-      : {
-          knot: locked.knot,
-          result: runInk(
-            world.story,
-            state.ink,
-            { type: "start", knot: locked.knot },
-            inkFacts(world, state),
-          ),
-        };
+  const knock = locked === undefined ? undefined : {
+    knot: locked.knot,
+    result: runInk(world.story, state.ink, { type: "start", knot: locked.knot },
+      inkFacts(world, state)),
+  };
   const baseState = restHealEvent !== null ? restoreFullVitals(state) : state;
   const touched = touchingCritter(world, baseState, moved.wild, player);
   const wildTouch = touched?.wildTouch;
@@ -328,13 +321,7 @@ function stepTick(
   };
   const afterPuzzles =
     trigger === undefined && (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
-      ? stepPuzzles(
-          world,
-          area,
-          (excludeId) => solidArea(world, nextState, area, excludeId),
-          nextState,
-          input,
-        )
+      ? stepPuzzles(world, area, (id) => solidArea(world, nextState, area, id), nextState, input)
       : nextState;
   const resolvedState =
     trigger === undefined && knock === undefined && area.playground !== undefined

@@ -108,26 +108,14 @@ export class NpcLifeController {
     if (area === undefined) return;
     if (this.lastTick === state.tick && this.areaId === area.id) return;
     const calmCount = this.totalCalms(state);
-    if (
-      area.id !== this.areaId ||
-      this.lastTick === undefined ||
-      state.tick < this.lastTick
-    ) {
-      this.areaId = area.id;
-      this.areaStartTick = state.tick;
-      this.attentionState.clear();
-      this.facingState.clear();
-      this.lastCalmedTick = null;
-      this.lastCalmedCount = calmCount;
-      this.activeTalkNpcId = null;
-      this.lastTalkNpcId = null;
-      this.lastTalkTick = null;
-      this.lastFluteTick = null;
-      this.fluteDialogueActive = false;
-      this.lanternOnTick = null;
-      this.prevLanternOn = state.lantern;
-      this.prevToolEventId = null;
-      this.clearReactions();
+    if (area.id !== this.areaId || this.lastTick === undefined || state.tick < this.lastTick) {
+      this.areaId = area.id; this.areaStartTick = state.tick;
+      this.attentionState.clear(); this.facingState.clear();
+      this.lastCalmedTick = null; this.lastCalmedCount = calmCount;
+      this.activeTalkNpcId = null; this.lastTalkNpcId = null; this.lastTalkTick = null;
+      this.lastFluteTick = null; this.fluteDialogueActive = false;
+      this.lanternOnTick = null; this.prevLanternOn = state.lantern;
+      this.prevToolEventId = null; this.clearReactions();
     } else if (calmCount > this.lastCalmedCount) {
       this.lastCalmedTick = state.tick;
       this.lastCalmedCount = calmCount;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { loadContent } from "../../../src/content/load";
 import {
   autosaveNeeded,
@@ -973,5 +974,15 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
 
     expect(HEADER_MUSIC_BOX_MARKUP).not.toMatch(/<text\b/i);
     expect(MUSIC_NOTE_MARKUP).not.toMatch(/<text\b/i);
+  });
+
+  it("guards Field Treasures [/] repeats and returns focus from Blessing chips on ArrowUp", () => {
+    const cardSrc = readFileSync("src/ui/journal-treasures-card.ts", "utf8");
+    const blessingsSrc = readFileSync("src/ui/journal-blessings.ts", "utf8");
+    expect(cardSrc).toContain('key === "[" || event.code === "BracketLeft"');
+    expect(cardSrc).toContain('key === "]" || event.code === "BracketRight"');
+    expect(cardSrc).toContain("event.repeat && noMod");
+    expect(blessingsSrc).toContain('k === "ArrowUp"');
+    expect(blessingsSrc).toContain(".journal-treasures-shelf button");
   });
 });

@@ -244,6 +244,8 @@ export function createJournalTreasuresCard(
       card.contains(active) && !active.hidden && !active.disabled
     ) {
       stop(); active.click();
+    } else if (event.repeat && noMod && (key === "[" || key === "]" ||
+      event.code === "BracketLeft" || event.code === "BracketRight")) { stop();
     } else if (key === "ArrowLeft" || (noMod && (key === "[" || event.code === "BracketLeft"))) {
       if (stepShelfFocus("ArrowLeft")) stop();
     } else if (key === "ArrowRight" || (noMod && (key === "]" || event.code === "BracketRight"))) {

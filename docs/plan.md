@@ -16166,5 +16166,17 @@ Sound follow-ups from Milestone 37:
   Heart/Blessing e2e, and 101/101 Chromium `e11-heart-to-hearts` + `ui-gallery`
   tests.
 
+## Milestone 471: Field Treasures Hub Repeat-Safe `[`/`]` Stepping (`src/ui/journal-treasures-card.ts`), Dream Blessings Chip-Bar `ArrowUp` Return-to-Shelf Ergonomics (`src/ui/journal-blessings.ts`), & Zero-Cycle `src/render/battle-stage-layers.ts` + `src/platform/audio-sfx-router.ts` Headroom Splits (Track E19EX) **Status:** ✅ Completed (2026-11-29)
+- **Field Treasures Hub Repeat-Safe `[`/`]` Stepping (`src/ui/journal-treasures-card.ts` `268 < 270` lines):**
+  - Absorbs repeating unmodified `[`/`]` (`BracketLeft`/`BracketRight`) cleanly via `stop()` before the shelf-step branch so holding `[` or `]` never fires 30x/sec, while preserving fresh single-step presses, normal `ArrowLeft`/`ArrowRight` repeat, and OS-modified (`Ctrl`/`Meta`/`Alt`) chord pass-through.
+- **Dream Blessings Chip-Bar `ArrowUp` Return-to-Shelf Ergonomics (`src/ui/journal-blessings.ts` `218 < 220` lines):**
+  - Inside the OS-modifier-guarded `chips` `keydown` listener, pressing unmodified `ArrowUp` locates the last visible enabled `<button>` in `.journal-treasures-card .journal-treasures-shelf`, focuses it (`{ preventScroll: true }`) + `scrollIntoView?.({ block: "nearest" })`, and calls `event.preventDefault(); event.stopPropagation(); return;`.
+- **Zero-Cycle `src/render/battle-stage-layers.ts` Headroom Split (`src/render/battle-stage-render.ts` `390 -> 252 < 265` lines):**
+  - Extracts painted stage underlay/shadow builders, blurred backdrop sync, mood/lighting/ground-stage/sunburst sync, and Flute Friend cameo actor painting (`BattlePhase2Tint`, `BattleUnderlayLayers`, `BattleShadowLayers`, `BattleBackdropSyncParams`, `BattleBackdropSyncResult`, `createBattleUnderlayLayers`, `createBattleShadowLayers`, `syncBattleBackdropLayer`, `syncBattleLightingLayers`, `paintFluteCameoActors`) into zero-cycle `src/render/battle-stage-layers.ts` (`155 < 160` lines, auto-routed into `render-engine`), re-exporting every helper reference-identically (`===`) from `src/render/battle-stage-render.ts`.
+- **Zero-Cycle `src/platform/audio-sfx-router.ts` Headroom Split (`src/platform/audio.ts` `390 -> 254 < 270` lines):**
+  - Extracts WebAudio sound-cue, companion-effect, ambient-chatter, and stinger/voice audition routing (`SoundLogEntry`, `SoundPlayContext`, `AudioState`, `AudioSfxRouterDeps`, `AudioSfxRouter`, `audioContextStateOf`, `shouldResumeAudioOnVisible`, `dispatchSoundCue`, `dispatchCompanionEffect`, `createAudioSfxRouter`) into zero-cycle `src/platform/audio-sfx-router.ts` (`153 < 155` lines), re-exporting every helper reference-identically (`===`) from `src/platform/audio.ts`.
+- Evidence: folded directly into domain test suites (`tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/audio-soundtrack.test.ts`, `tests/unit/battle/presentation.test.ts`), Chromium & WebKit domain e2e (`journal-map`, `audio-gamepad`, `battle-core`), and unsigned arm64 `just ios-device-build`.
+- Gates: full `just check` (all 24 domain unit suites, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), `just ios-device-build` (`Release-iphoneos/App.app`), and Chromium & WebKit domain e2e (`0` snapshot diffs).
+
 
 

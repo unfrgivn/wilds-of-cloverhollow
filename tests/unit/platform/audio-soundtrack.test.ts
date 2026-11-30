@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import * as audio from "../../../src/platform/audio";
+import * as audioSfxRouter from "../../../src/platform/audio-sfx-router";
 import {
   loadContent,
   parseBattleContent,
@@ -878,4 +880,11 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       expect(reloaded.get()).toBe("melody");
     },
   );
+
+  it("re-exports zero-cycle audio-sfx-router helpers identically from audio.ts", () => {
+    expect(audio.shouldResumeAudioOnVisible).toBe(audioSfxRouter.shouldResumeAudioOnVisible);
+    expect(audio.shouldResumeAudioOnVisible(false, "suspended")).toBe(true);
+    expect(audio.shouldResumeAudioOnVisible(true, "suspended")).toBe(false);
+    expect(audio.shouldResumeAudioOnVisible(false, "running")).toBe(false);
+  });
 });

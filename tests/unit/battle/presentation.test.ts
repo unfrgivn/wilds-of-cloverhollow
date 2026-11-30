@@ -81,6 +81,14 @@ import {
 import { describeSelectedAllyTarget } from "../../../src/ui/battle-ally-polish";
 import { classifyBattleHealthState, describeBattlePartyCard } from "../../../src/ui/battle-meters";
 import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
+import { encoreBossJumpIndex } from "../../../src/ui/encore-shrine";
+import {
+  ENCORE_ROSTER_FILTERS,
+  encoreBossJumpIndex as encoreBossJumpIndexDirect,
+  encoreEmptyFilterMessage,
+  filterEncoreBosses,
+  stepEncoreRosterFilter,
+} from "../../../src/ui/encore-shrine-filters";
 import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
@@ -1279,5 +1287,94 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-hud-icons.ts"));
     expect(matched?.name).toBe("ui-overlays");
+  });
+});
+
+describe("Dream Memory Shrine 16-boss quick filter bar and live 0..48 star mastery meter", () => {
+  it("steps filters circularly, filters bosses by mastery, and gives empty-state copy", () => {
+    expect(ENCORE_ROSTER_FILTERS).toEqual([
+      { id: "all", label: "All" },
+      { id: "to-master", label: "To Master" },
+      { id: "mastered", label: "★★★" },
+    ]);
+
+    expect(stepEncoreRosterFilter("all", 1)).toBe("to-master");
+    expect(stepEncoreRosterFilter("to-master", 1)).toBe("mastered");
+    expect(stepEncoreRosterFilter("mastered", 1)).toBe("all");
+    expect(stepEncoreRosterFilter("all", -1)).toBe("mastered");
+    expect(stepEncoreRosterFilter("mastered", -1)).toBe("to-master");
+    expect(stepEncoreRosterFilter("to-master", -1)).toBe("all");
+
+    const sample = [
+      { id: "locked", unlocked: false, stars: 0 },
+      { id: "fresh", unlocked: true, stars: 0 },
+      { id: "two-star", unlocked: true, stars: 2 },
+      { id: "master", unlocked: true, stars: 3 },
+    ] as const;
+
+    expect(filterEncoreBosses(sample, "all").map((b) => b.id)).toEqual([
+      "locked",
+      "fresh",
+      "two-star",
+      "master",
+    ]);
+    expect(filterEncoreBosses(sample, "to-master").map((b) => b.id)).toEqual([
+      "fresh",
+      "two-star",
+    ]);
+    expect(filterEncoreBosses(sample, "mastered").map((b) => b.id)).toEqual(["master"]);
+
+    expect(encoreEmptyFilterMessage("to-master")).toBe(
+      "★ Every unlocked Shrine boss is already mastered at 3 stars!",
+    );
+    expect(encoreEmptyFilterMessage("mastered")).toBe(
+      "Clear a boss with all 3 Star Challenges to earn your first ★★★ mastery!",
+    );
+    expect(encoreEmptyFilterMessage("all")).toBe("No boss memories available yet.");
+
+    expect(encoreBossJumpIndex).toBe(encoreBossJumpIndexDirect);
+    expect(encoreBossJumpIndex("Home", 7, 16)).toBe(0);
+    expect(encoreBossJumpIndex("End", 2, 16)).toBe(15);
+    expect(encoreBossJumpIndex("PageDown", 2, 16)).toBe(8);
+    expect(encoreBossJumpIndex("PageUp", 2, 16)).toBe(0);
+    expect(encoreBossJumpIndex("Home", 0, 0)).toBeNull();
+  });
+
+  it("routes encore-shrine-filters into ui-overlays with zero cycles and a11y/line gates", () => {
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/encore-shrine-filters.ts"));
+    expect(matched?.name).toBe("ui-overlays");
+
+    const filtersTs = readFileSync("src/ui/encore-shrine-filters.ts", "utf8");
+    const filtersCss = readFileSync("src/ui/encore-shrine-filters.css", "utf8");
+    const shrineTs = readFileSync("src/ui/encore-shrine.ts", "utf8");
+
+    expect(filtersTs.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(filtersCss.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(shrineTs.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    expect(filtersTs).not.toMatch(/from\s+["']\.\/encore-shrine["']/);
+
+    expect(filtersTs).toContain('"role", "progressbar"');
+    expect(filtersTs).toContain('"aria-valuemin", "0"');
+    expect(filtersTs).toContain('"aria-valuemax"');
+    expect(filtersTs).toContain('"aria-valuenow"');
+    expect(filtersTs).toContain('"aria-label"');
+    expect(filtersTs).toContain('btn.type = "button"');
+    expect(shrineTs).toContain('code === "KeyF"');
+    expect(shrineTs).toContain('activeFilter = "all"');
+
+    expect(filtersCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(filtersCss).toContain(":focus-visible");
+    expect(filtersCss).toContain("#6b9e56");
+    expect(filtersCss).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(filtersCss).toContain(':root[data-reduced-motion="on"]');
+    expect(filtersCss).toContain("-webkit-touch-callout: none");
+    expect(filtersCss).not.toMatch(/\bscale\s*\(/i);
+
+    const compactIdx = filtersCss.indexOf("@media (max-height: 500px)");
+    const touchIdx = filtersCss.indexOf(':root[data-touch="on"] .encore-filter-pill');
+    expect(compactIdx).toBeGreaterThan(-1);
+    expect(touchIdx).toBeGreaterThan(compactIdx);
   });
 });

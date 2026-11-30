@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 494 + Phase D + PR #80/#81/#82 Complete: Valley Sky Almanac 14-of-14 Journal Modal Keyboard Ergonomics Closure (Home/End, PageUp/PageDown, KeyR Reset-to-Auto, modalBracketDelta & isModalActivateKey) + decor-picker-chrome/battle-hud-icons Splits, 100% 73-of-73 Critterpedia Field Note Plaque Closure (`is-critter` Wild Critter Field Scout & Bond Plaque) + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts (`workbench-craft`, `decor-style`), Critterpedia Field Note Modal Repeat-Safe [/]/Home/End/Backspace & Vertical Scroll Ergonomics + 98-CSS Floor, 3-of-3 Battle Sub-Tray ARIA aria-describedby Linking & Historic <=365-Line Global src/ Gate Across All 596 Modules + iOS Device Build, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 495 + Phase D + PR #80/#81/#82 Complete: Dream Memory Shrine 16-Boss Quick Filter Bar (`All`, `To Master`, `★★★` + `F`/`Shift+F` Cycling) & Live `0..48 ★` Star Mastery Progress Meter, Valley Sky Almanac 14-of-14 Journal Modal Keyboard Ergonomics Closure + decor-picker-chrome/battle-hud-icons Splits, 100% 73-of-73 Critterpedia Field Note Plaque Closure (`is-critter` Wild Critter Field Scout & Bond Plaque) + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts, Critterpedia Field Note Modal Repeat-Safe [/]/Home/End/Backspace & Vertical Scroll Ergonomics, 3-of-3 Battle Sub-Tray ARIA aria-describedby Linking & Historic <=365-Line Global src/ Gate + iOS Device Build, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6524,7 +6524,26 @@ trunks keep its two exits.
     all active Star Challenge modifiers back to Standard Practice (`0★`) and `KeyC` toggles all 3
     Star Challenges (`★★★` Max Challenge <-> `0★` Standard) via `setAllModifiers` in
     `src/ui/encore-shrine.ts` (`<= 360` lines), firing `onToggle` only on real state changes and
-    immediately syncing spotlight, Rematch Odds, and the live Boss Tactical Scout Strip.
+    immediately syncing spotlight, Rematch Odds, and the live Boss Tactical Scout Strip. **16-Boss
+    Quick Filter Bar & Live `0..48 ★` Star Mastery Meter (Milestone 494):** zero-cycle
+    `src/ui/encore-shrine-filters.{ts,css}` (`< 155` lines TS, `< 125` lines CSS, routed cleanly
+    into `ui-overlays` with zero edits to `src/ui/encore-shrine.css`, housing `encoreBossJumpIndex`
+    re-exported reference-identically `===` from `src/ui/encore-shrine.ts`) exports
+    `EncoreRosterFilter` (`"all" | "to-master" | "mastered"`), `ENCORE_ROSTER_FILTERS`,
+    `stepEncoreRosterFilter`, `filterEncoreBosses`, `encoreEmptyFilterMessage`,
+    `createEncoreRosterToolbar`, and `createEncoreRosterEmpty`; mounts `.encore-roster-toolbar`
+    cleanly above `.encore-roster-grid` pairing left `role="group"` `aria-pressed` filter pills
+    (`All · 16`, `To Master · N` for unlocked bosses with `< 3` stars, `★★★ · N` for 3-Star
+    mastered bosses, with horizontal `ArrowLeft`/`ArrowRight`/`Home`/`End` focus stepping using
+    `stopPropagation()` and `>= 44 px` touch height under `:root[data-touch="on"]` declared after
+    `@media (max-height: 500px)`) with a right-hand emerald-to-gold `role="progressbar"`
+    `.encore-mastery-meter` (`aria-valuemin="0"`, `aria-valuemax="48"`, `aria-valuenow`,
+    `aria-label="Dream Memory Shrine mastery: N of 48 stars earned"`, turning radiant gold
+    `.is-complete` at `48/48 ★`), renders a polite `.encore-roster-empty` card when a filter matches
+    `0` bosses, resets cleanly to `"all"` on every `open()` & `close()`, scopes `stepNav` &
+    `encoreBossJumpIndex` to the active visible roster, and binds unmodified non-repeating `KeyF`
+    (`F` forward / `Shift+F` backward, absorbing held `KeyF` repeat and ignoring `Ctrl`/`Meta`/`Alt`
+    combos) in `src/ui/encore-shrine.ts` (`<= 360 <= 365` lines).
   - **Dream Encore Victory Trophy Card (Milestone 459):** Pure zero-DOM
     `buildEncoreVictoryView` (`src/shell/view-models.ts`, re-exported via
     `src/shell/assets.ts`) projects active Dream Memory Shrine rematch clears

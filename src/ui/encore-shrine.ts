@@ -11,6 +11,11 @@ import { preloadPortraitMedallions } from "./portrait-medallion";
 import { modalDigitIndex } from "./journal-nav";
 import { createEncoreOddsStrip, type EncoreRematchOddsSummary } from "./encore-shrine-odds";
 import {
+  createEncoreRosterEmpty, createEncoreRosterToolbar, ENCORE_ROSTER_FILTERS, encoreBossJumpIndex,
+  encoreEmptyFilterMessage, filterEncoreBosses, stepEncoreRosterFilter,
+  type EncoreRosterFilter, type EncoreRosterToolbar,
+} from "./encore-shrine-filters";
+import {
   buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPill,
   createEncoreSpotlightPanel, renderEncoreShelfPips, syncEncoreLaunchSummary,
   type EncoreDetailIcons, type EncoreSpotlightPanel, type EncoreStickerArt,
@@ -22,10 +27,12 @@ import {
 
 export {
   buildEncoreRenderKey, createEncoreBossCardShell, createEncoreModifierPill,
-  createEncoreSpotlightPanel, encoreFooterHint, mountEncoreShrineSession,
-  renderEncoreShelfPips, syncEncoreLaunchSummary,
-  type EncoreDetailIcons, type EncoreShrineSession, type EncoreSpotlightPanel,
-  type EncoreStickerArt,
+  createEncoreRosterToolbar, createEncoreSpotlightPanel, ENCORE_ROSTER_FILTERS,
+  encoreBossJumpIndex, encoreEmptyFilterMessage, encoreFooterHint, filterEncoreBosses,
+  mountEncoreShrineSession, renderEncoreShelfPips, stepEncoreRosterFilter,
+  syncEncoreLaunchSummary,
+  type EncoreDetailIcons, type EncoreRosterFilter, type EncoreRosterToolbar,
+  type EncoreShrineSession, type EncoreSpotlightPanel, type EncoreStickerArt,
 };
 
 export type EncoreShrineRenderParams = {
@@ -41,20 +48,6 @@ const NAV_DIRS: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
   ArrowRight: [1, 0], KeyD: [1, 0], ArrowLeft: [-1, 0], KeyA: [-1, 0],
   ArrowDown: [0, 1], KeyS: [0, 1], ArrowUp: [0, -1], KeyW: [0, -1],
 };
-
-/** Computes the target boss roster index for Home/End/PageUp/PageDown (2 rows = 6 cards). */
-export function encoreBossJumpIndex(
-  code: string,
-  currentIndex: number,
-  bossCount: number,
-): number | null {
-  if (bossCount <= 0) return null;
-  if (code === "Home") return 0;
-  if (code === "End") return bossCount - 1;
-  if (code === "PageDown") return Math.min(bossCount - 1, currentIndex + 6);
-  if (code === "PageUp") return Math.max(0, currentIndex - 6);
-  return null;
-}
 
 export type EncoreBattleBannerView = { visible: boolean; modifiers: readonly EncoreModifierId[] };
 
@@ -98,25 +91,30 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
 
   const body = element("div", "encore-body", card);
   const rosterPane = element("div", "encore-roster-pane", body);
+  let activeFilter: EncoreRosterFilter = "all";
+  const setFilter = (next: EncoreRosterFilter): void => {
+    if (activeFilter === next) return;
+    activeFilter = next; selectHandler?.(); renderAll();
+  };
+  const rosterToolbar = createEncoreRosterToolbar(rosterPane, setFilter);
   const rosterGrid = element("div", "encore-roster-grid", rosterPane);
-  rosterGrid.setAttribute("role", "listbox");
-  rosterGrid.setAttribute("aria-label", "Replayable Boss Memories");
+  setAttribute(rosterGrid, "role", "listbox");
+  setAttribute(rosterGrid, "aria-label", "Replayable Boss Memories");
+  const rosterEmpty = createEncoreRosterEmpty(rosterPane);
   const shelfBar = element("div", "encore-shelf-bar", rosterPane);
   const shelfLabel = element("span", "encore-shelf-label", shelfBar);
   const shelfPips = element("div", "encore-shelf-pips", shelfBar);
 
   const detailPane = element("aside", "encore-detail-pane", body);
   const spotlightPanel = createEncoreSpotlightPanel(detailPane, makeTrophyImg);
-
   const modBox = element("div", "encore-modifiers", detailPane);
   element("p", "encore-section-label", modBox).textContent = "Star Challenge Modifiers";
   const modList = element("div", "encore-mod-list", modBox);
   const oddsStrip = createEncoreOddsStrip(detailPane);
-
   const launchBox = element("div", "encore-launch-box", detailPane);
   const rewardPreview = element("div", "encore-reward-preview", launchBox);
-  rewardPreview.setAttribute("aria-live", "polite");
-  rewardPreview.setAttribute("aria-atomic", "true");
+  setAttribute(rewardPreview, "aria-live", "polite");
+  setAttribute(rewardPreview, "aria-atomic", "true");
   const rewardCoins = element("span", "encore-reward-coins", rewardPreview);
   const rewardStars = element("span", "encore-reward-stars", rewardPreview);
   const launchBtn = element("button", "encore-launch", launchBox);
@@ -124,53 +122,58 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
 
   const footHint = element("p", "encore-foot-hint", card);
   footHint.textContent = encoreFooterHint();
-
   const battleBanner = element("div", "sticker-ui encore-battle-banner", parent);
   battleBanner.hidden = true;
-  battleBanner.setAttribute("aria-live", "polite");
-  battleBanner.setAttribute("aria-atomic", "true");
+  setAttribute(battleBanner, "aria-live", "polite");
+  setAttribute(battleBanner, "aria-atomic", "true");
 
   let openState = false; let currentParams: EncoreShrineRenderParams | null = null;
   let selectedId = ""; let lastRenderKey = "";
   const activeModifiers = new Set<EncoreModifierId>();
   let launchHandler: ((bossId: string, modifiers: EncoreModifierId[]) => void) | null = null;
-  let closeHandler: (() => void) | null = null;
-  let selectHandler: (() => void) | null = null;
+  let closeHandler: (() => void) | null = null; let selectHandler: (() => void) | null = null;
   let toggleHandler: ((active: boolean) => void) | null = null;
 
   const orderedModifiers = (): EncoreModifierId[] =>
     ENCORE_MODIFIER_IDS.filter((id) => activeModifiers.has(id));
+
+  const visibleBosses = (): EncoreBossView[] =>
+    currentParams === null ? [] : filterEncoreBosses(currentParams.view.bosses, activeFilter);
 
   const currentBoss = (): EncoreBossView | undefined => {
     const bosses = currentParams?.view.bosses ?? [];
     return bosses.find((item) => item.critterId === selectedId) ?? bosses[0];
   };
 
-  const pickDefaultBoss = (view: EncoreShrineView): string => {
-    if (view.bosses.some((item) => item.critterId === selectedId)) return selectedId;
-    const firstUnlocked = view.bosses.find((item) => item.unlocked);
-    return firstUnlocked?.critterId ?? view.bosses[0]?.critterId ?? "";
+  const pickDefaultBoss = (view: EncoreShrineView, visible: readonly EncoreBossView[]): string => {
+    const pool = visible.length > 0 ? visible : view.bosses;
+    if (pool.some((item) => item.critterId === selectedId)) return selectedId;
+    return pool.find((item) => item.unlocked)?.critterId ?? pool[0]?.critterId ?? "";
   };
 
   const renderAll = (): void => {
     if (currentParams === null) return;
     const { view, stickerArt } = currentParams;
-    selectedId = pickDefaultBoss(view);
+    const visible = filterEncoreBosses(view.bosses, activeFilter);
+    selectedId = pickDefaultBoss(view, visible);
     const mods = orderedModifiers();
     const boss = currentBoss();
     oddsStrip.sync(
       boss !== undefined ? (currentParams.oddsFor?.(boss.critterId, mods) ?? null) : null,
     );
-    const key = buildEncoreRenderKey(selectedId, mods, view, stickerArt);
+    const key = `${activeFilter}::${buildEncoreRenderKey(selectedId, mods, view, stickerArt)}`;
     if (key === lastRenderKey) return;
     lastRenderKey = key;
+    rosterToolbar.sync(view, activeFilter);
     setText(trophyPill, `Trophies ${view.trophiesEarned}/${view.trophiesTotal}`);
     setAttribute(trophyPill, "data-encore-trophies", String(view.trophiesEarned));
     setText(starsPill, `★ ${view.starsEarned}/${view.starsTotal}`);
     setAttribute(starsPill, "data-encore-stars", String(view.starsEarned));
 
-    rosterGrid.innerHTML = "";
-    for (const item of view.bosses) {
+    rosterGrid.innerHTML = ""; rosterGrid.hidden = visible.length === 0;
+    rosterEmpty.hidden = visible.length > 0;
+    if (visible.length === 0) setText(rosterEmpty, encoreEmptyFilterMessage(activeFilter));
+    for (const item of visible) {
       const { copy } = createEncoreBossCardShell(
         rosterGrid, item, item.critterId === selectedId, { makeEncoreSvg, bossCrestSvg },
         () => {
@@ -179,28 +182,22 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
         },
       );
       const starsRow = element("span", "encore-boss-stars", copy);
-      starsRow.setAttribute("role", "img");
-      starsRow.setAttribute("aria-label", `${item.stars} of 3 stars`);
-      for (let i = 0; i < ENCORE_MODIFIER_IDS.length; i += 1) {
-        starsRow.append(starSvg(i < item.stars));
-      }
+      setAttribute(starsRow, "role", "img");
+      setAttribute(starsRow, "aria-label", `${item.stars} of 3 stars`);
+      ENCORE_MODIFIER_IDS.forEach((_, i) => starsRow.append(starSvg(i < item.stars)));
     }
-
     renderEncoreShelfPips(shelfLabel, shelfPips, view, makeTrophyImg);
     spotlightPanel.sync(boss, stickerArt);
-
     modList.innerHTML = "";
     const clearedSet = new Set<EncoreModifierId>(boss?.modifiersCleared ?? []);
     view.modifiers.forEach((mod, index) => {
       const modKey = element("span", "encore-mod-key");
-      modKey.setAttribute("aria-hidden", "true");
-      modKey.textContent = String(index + 1);
+      setAttribute(modKey, "aria-hidden", "true"); modKey.textContent = String(index + 1);
       createEncoreModifierPill(
         modList, mod, modKey, activeModifiers.has(mod.id), clearedSet.has(mod.id),
         starSvg, () => toggleModifier(mod.id),
       );
     });
-
     syncEncoreLaunchSummary(rewardCoins, rewardStars, launchBtn, view, mods, boss);
   };
 
@@ -226,21 +223,17 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     if (modId !== undefined) toggleModifier(modId);
   };
 
-  const selectedIndex = (): number => {
-    const bosses = currentParams?.view.bosses ?? [];
-    return Math.max(0, bosses.findIndex((item) => item.critterId === selectedId));
-  };
+  const selectedIndex = (): number =>
+    Math.max(0, visibleBosses().findIndex((item) => item.critterId === selectedId));
 
   const selectBossIndex = (nextIndex: number): void => {
-    const bosses = currentParams?.view.bosses ?? [];
+    const bosses = visibleBosses();
     if (bosses.length === 0) return;
     const clamped = Math.max(0, Math.min(bosses.length - 1, nextIndex));
     const nextBoss = bosses[clamped];
     if (nextBoss === undefined) return;
     if (nextBoss.critterId !== selectedId) {
-      selectedId = nextBoss.critterId;
-      selectHandler?.();
-      renderAll();
+      selectedId = nextBoss.critterId; selectHandler?.(); renderAll();
     }
     const btn = rosterGrid.querySelector<HTMLElement>(`[data-encore-boss="${nextBoss.critterId}"]`);
     btn?.focus({ preventScroll: true });
@@ -249,7 +242,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   };
 
   const stepNav = (dx: number, dy: number): void => {
-    const len = currentParams?.view.bosses.length ?? 0;
+    const len = visibleBosses().length;
     if (len === 0) return;
     const delta = dx + dy * 3;
     selectBossIndex((((selectedIndex() + delta) % len) + len) % len);
@@ -263,7 +256,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
 
   const close = (): void => {
     if (!openState) return;
-    openState = false; lastRenderKey = ""; root.hidden = true;
+    openState = false; activeFilter = "all"; lastRenderKey = ""; root.hidden = true;
     delete document.documentElement.dataset.encoreShrine; closeHandler?.();
   };
 
@@ -273,8 +266,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   };
 
   const open = (params: EncoreShrineRenderParams): void => {
-    currentParams = params; openState = true; lastRenderKey = ""; root.hidden = false;
-    document.documentElement.dataset.encoreShrine = "open";
+    currentParams = params; openState = true; activeFilter = "all"; lastRenderKey = "";
+    root.hidden = false; document.documentElement.dataset.encoreShrine = "open";
     void preloadPortraitMedallions(); syncFooterHint(params); renderAll();
     card.focus({ preventScroll: true });
   };
@@ -305,11 +298,17 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     const { code } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (!noMod && code !== "Escape") return false;
-    if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB"].includes(code)) {
+    if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB", "KeyF"].includes(code)) {
       return consume(event, () => {});
     }
-    if (code === "Escape" || code === "KeyX" || code === "KeyB") return consume(event, close);
-    if (code === "Backspace") return consume(event, close);
+    if (code === "Escape" || code === "KeyX" || code === "KeyB" || code === "Backspace") {
+      return consume(event, close);
+    }
+    if (code === "KeyF") {
+      return consume(event, () =>
+        setFilter(stepEncoreRosterFilter(activeFilter, event.shiftKey ? -1 : 1)),
+      );
+    }
     const digitIdx = modalDigitIndex(event, ENCORE_MODIFIER_IDS.length);
     if (digitIdx !== -1) {
       return consume(event, () => {
@@ -321,9 +320,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
       return consume(event, () => setAllModifiers(false));
     }
     if (!event.repeat && code === "KeyC") {
-      return consume(event, () => {
-        setAllModifiers(activeModifiers.size < ENCORE_MODIFIER_IDS.length);
-      });
+      const allActive = activeModifiers.size >= ENCORE_MODIFIER_IDS.length;
+      return consume(event, () => setAllModifiers(!allActive));
     }
     if (code === "BracketLeft" || code === "BracketRight") {
       return consume(event, () => {
@@ -332,9 +330,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     }
     const dir = Object.hasOwn(NAV_DIRS, code) ? NAV_DIRS[code] : undefined;
     if (dir !== undefined) return consume(event, () => stepNav(dir[0], dir[1]));
-    const jumpIdx = encoreBossJumpIndex(
-      code, selectedIndex(), currentParams?.view.bosses.length ?? 0,
-    );
+    const jumpIdx = encoreBossJumpIndex(code, selectedIndex(), visibleBosses().length);
     if (jumpIdx !== null) return consume(event, () => selectBossIndex(jumpIdx));
     if (code === "KeyZ") return consume(event, activateLaunch);
     if (code === "Enter" || code === "Space") {

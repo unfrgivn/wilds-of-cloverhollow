@@ -16709,5 +16709,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/economy/garden-workbench.test.ts`, `tests/unit/battle/presentation.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `economy-clubhouse`, `battle-core`).
 - Gates: full `just check` (`25/25` domain unit files / `342/342` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `98` CSS files guarded), and 26/26 Chromium & WebKit (`journal-map`, `economy-clubhouse`, `battle-core`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 495: Dream Memory Shrine 16-Boss Quick Filter Bar (`All`, `To Master`, `★★★` + `F`/`Shift+F` Cycling) & Live `0..48 ★` Star Mastery Progress Meter (`src/ui/encore-shrine-filters.{ts,css}`, `src/ui/encore-shrine.ts`) **Status:** ✅ Completed (2026-11-29)
+- Empowers endgame trophy hunters inside Fae's **Dream Memory Shrine** with a
+  single-row dashed filter & mastery bar sitting directly above the 16-boss
+  roster: 3 tactile filter pills (`All · 16`, `To Master · N`, `★★★ · N`,
+  cycled via click/tap or unmodified non-repeating `F` / `Shift+F`, with
+  roving horizontal `ArrowLeft`/`ArrowRight`/`Home`/`End` focus and clean reset
+  to `"all"` on every open/close) paired with a live emerald-to-gold
+  `role="progressbar"` **`N/48 ★ · P%`** Star Mastery Progress Meter (radiant
+  gold `.is-complete` at `48/48 ★`) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/encore-shrine.css`, or `content/` edits, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Shrine Filters & Mastery Bar (`src/ui/encore-shrine-filters.ts` `153 < 155`,
+  `src/ui/encore-shrine-filters.css` `110 < 125`, `src/ui/encore-shrine.ts`
+  `359 <= 360`):
+  - Extracted `encoreBossJumpIndex` (re-exported `===` identically) and exported
+    pure `ENCORE_ROSTER_FILTERS`, `stepEncoreRosterFilter`, `filterEncoreBosses`,
+    `encoreEmptyFilterMessage`, `createEncoreRosterToolbar`, and
+    `createEncoreRosterEmpty` (routed cleanly into `ui-overlays`, zero cycles,
+    ARIA 1.2 `role="group"` / `aria-pressed` / `role="progressbar"`, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)`, dual Reduced
+    Motion, `-webkit-touch-callout: none`, and `>= 44 px` touch pills on
+    `874×402`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m494-encore-shrine-filters-1280.jpg` and
+  `m494-encore-shrine-filters-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 342 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.55 kB`, max
+  non-vendor `426.97 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `99` CSS files guarded), 17/17
+  Chromium & WebKit `battle-systems`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
+
 
 

@@ -1566,4 +1566,172 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Dream Memory Shrine quick filter bar (F/Shift+F) and live 0..48 star mastery meter",
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedShrineMastery = async (): Promise<void> => {
+        const base = await readState(page);
+        const patched = serializeSave({
+          ...base,
+          encore: {
+            bosses: {
+              "arcade-keeper": {
+                clears: 2,
+                bestStars: 3,
+                modifiersCleared: ["brisk-breeze", "windup-surge", "pure-heart"],
+              },
+              lifeguard: {
+                clears: 1,
+                bestStars: 2,
+                modifiersCleared: ["brisk-breeze", "pure-heart"],
+              },
+              gull: {
+                clears: 1,
+                bestStars: 1,
+                modifiersCleared: ["brisk-breeze"],
+              },
+            },
+            trophies: ["pip-star-token", "coral-shell-whistle", "gull-weathervane"],
+          },
+        });
+        const imported = await page.evaluate(async (saveJson) => {
+          const hook = window.__cloverhollow;
+          if (hook?.save.importBackup === undefined) return false;
+          return hook.save.importBackup(saveJson);
+        }, patched);
+        expect(imported).toBe(true);
+        await step(page, 2);
+      };
+
+      try {
+        // 1. Desktop 1280x720: filter pills, mastery progressbar, F/Shift+F/Ctrl+F, and click.
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await resetPaused(page, "festival");
+        await seedShrineMastery();
+        await walkToShrine(page);
+        await openShrineByDialogue(page);
+
+        const shrine = page.locator(".encore-shrine");
+        await expect(shrine).toBeVisible();
+        const toolbar = shrine.locator(".encore-roster-toolbar");
+        await expect(toolbar).toBeVisible();
+
+        const allPill = toolbar.locator('[data-encore-filter="all"]');
+        const toMasterPill = toolbar.locator('[data-encore-filter="to-master"]');
+        const masteredPill = toolbar.locator('[data-encore-filter="mastered"]');
+        const meter = toolbar.locator(".encore-mastery-meter");
+
+        await expect(allPill).toHaveText("All · 16");
+        await expect(allPill).toHaveAttribute("aria-pressed", "true");
+        await expect(toMasterPill).toHaveText("To Master · 15");
+        await expect(toMasterPill).toHaveAttribute("aria-pressed", "false");
+        await expect(masteredPill).toHaveText("★★★ · 1");
+        await expect(masteredPill).toHaveAttribute("aria-pressed", "false");
+        await expect(meter).toHaveAttribute("role", "progressbar");
+        await expect(meter).toHaveAttribute("aria-valuemin", "0");
+        await expect(meter).toHaveAttribute("aria-valuenow", "6");
+        await expect(meter).toHaveAttribute("aria-valuemax", "48");
+        await expect(meter).toHaveAttribute(
+          "aria-label",
+          "Dream Memory Shrine mastery: 6 of 48 stars earned",
+        );
+        await expect(meter.locator(".encore-mastery-label")).toHaveText("6/48 ★ · 13%");
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(16);
+
+        if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+          await page.waitForTimeout(180);
+          await page.screenshot({
+            path: "art/review/m494-encore-shrine-filters-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        // Press F -> To Master (excludes 3-star arcade-keeper).
+        await page.keyboard.press("KeyF");
+        await expect(toMasterPill).toHaveAttribute("aria-pressed", "true");
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(15);
+        await expect(shrine.locator('[data-encore-boss="arcade-keeper"]')).toHaveCount(0);
+
+        // Press F again -> ★★★ Mastered (strictly arcade-keeper).
+        await page.keyboard.press("KeyF");
+        await expect(masteredPill).toHaveAttribute("aria-pressed", "true");
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(1);
+        await expect(shrine.locator('[data-encore-boss="arcade-keeper"]')).toBeVisible();
+
+        // Press Shift+F -> steps back to To Master; Ctrl+F is ignored!
+        await page.keyboard.press("Shift+KeyF");
+        await expect(toMasterPill).toHaveAttribute("aria-pressed", "true");
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(15);
+
+        await page.keyboard.press("Control+KeyF");
+        await expect(toMasterPill).toHaveAttribute("aria-pressed", "true");
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(15);
+
+        // Click All · 16 -> restores all 16 bosses & verify roving ArrowRight inside filter group.
+        await allPill.click();
+        await expect(allPill).toHaveAttribute("aria-pressed", "true");
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(16);
+
+        await allPill.focus();
+        await page.keyboard.press("ArrowRight");
+        await expect(toMasterPill).toBeFocused();
+
+        await page.keyboard.press("Escape");
+        await expect(shrine).toBeHidden();
+
+        // 2. Phone touch 874x402: verify >= 44px touch filter pills & zero horizontal overflow.
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(page, "festival");
+        await seedShrineMastery();
+        await walkToShrine(page);
+        await openShrineByDialogue(page);
+
+        await expect(shrine).toBeVisible();
+        await expect(toolbar).toBeVisible();
+        for (const id of ["all", "to-master", "mastered"] as const) {
+          const box = await toolbar.locator(`[data-encore-filter="${id}"]`).boundingBox();
+          if (box === null) throw new Error(`Missing bounding box for filter ${id} at 874x402`);
+          expect(box.height, `touch height for ${id}`).toBeGreaterThanOrEqual(44);
+          expect(box.width, `touch width for ${id}`).toBeGreaterThanOrEqual(44);
+        }
+        const overflow = await page.evaluate(() => {
+          const pane = document.querySelector(".encore-roster-pane");
+          const bar = document.querySelector(".encore-roster-toolbar");
+          return {
+            docOverflow: document.documentElement.scrollWidth > 874,
+            paneOverflow:
+              pane instanceof HTMLElement ? pane.scrollWidth > pane.clientWidth + 1 : true,
+            barOverflow:
+              bar instanceof HTMLElement ? bar.scrollWidth > bar.clientWidth + 1 : true,
+          };
+        });
+        expect(overflow).toEqual({ docOverflow: false, paneOverflow: false, barOverflow: false });
+
+        if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+          await page.waitForTimeout(180);
+          await page.screenshot({
+            path: "art/review/m494-encore-shrine-filters-874.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        await toolbar.locator('[data-encore-filter="mastered"]').click();
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(1);
+        await expect(shrine.locator('[data-encore-boss="arcade-keeper"]')).toBeVisible();
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

@@ -337,10 +337,7 @@ export function buildBestiaryEntry(
   };
 }
 
-export function buildBestiarySummary(
-  world: BestiaryWorld,
-  state: BestiaryState,
-): BestiarySummary {
+export function buildBestiarySummary(world: BestiaryWorld, state: BestiaryState): BestiarySummary {
   const entries: BestiaryEntry[] = [];
   for (const item of world.stickers.catalogue) {
     const entry = buildBestiaryEntry(world, state, item.id);
@@ -356,13 +353,7 @@ export function buildBestiarySummary(
       if (entry.calmed) bossesCalmed += 1;
     }
   }
-  return {
-    calmedCount,
-    totalCount: entries.length,
-    bossesCalmed,
-    bossesTotal,
-    entries,
-  };
+  return { calmedCount, totalCount: entries.length, bossesCalmed, bossesTotal, entries };
 }
 
 export function filterBestiaryEntries(

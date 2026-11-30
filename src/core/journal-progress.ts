@@ -305,18 +305,10 @@ export function journalProgress(
 
 /** Overall valley completion tally across stickers, prizes, fish, keepsakes, and gems. */
 export function valleyCompletion(progress: JournalProgress): ValleyCompletion {
-  const owned =
-    progress.stickers.owned +
-    progress.prizes.owned +
-    progress.fish.owned +
-    progress.keepsakes.owned +
-    progress.gems.owned;
-  const total =
-    progress.stickers.total +
-    progress.prizes.total +
-    progress.fish.total +
-    progress.keepsakes.total +
-    progress.gems.total;
+  const owned = progress.stickers.owned + progress.prizes.owned +
+    progress.fish.owned + progress.keepsakes.owned + progress.gems.owned;
+  const total = progress.stickers.total + progress.prizes.total +
+    progress.fish.total + progress.keepsakes.total + progress.gems.total;
   const percent = total > 0 ? Math.floor((owned / total) * 100) : 0;
   const complete = total > 0 && owned >= total;
   return { owned, total, percent, complete };

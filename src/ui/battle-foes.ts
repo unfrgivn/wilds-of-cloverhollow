@@ -102,9 +102,7 @@ export function createFoeFormationHud(hud: HTMLElement): {
   };
 
   return {
-    onSelectTarget: (callback) => {
-      selectHandler = callback;
-    },
+    onSelectTarget: (callback) => { selectHandler = callback; },
     render: (foes) => {
       const show = foes.length > 1;
       container.hidden = !show;
@@ -145,9 +143,7 @@ export function createBossIntentSticker(calmSection: HTMLElement): {
 } {
   const slot = makeIntentSticker("battle-boss-intent");
   calmSection.append(slot.root);
-  return {
-    render: (intent) => syncIntentSticker(slot, intent),
-  };
+  return { render: (intent) => syncIntentSticker(slot, intent) };
 }
 
 /**
@@ -282,12 +278,8 @@ export function createBattlePeekCard(root: HTMLElement): {
       } else if (!nextPeekOpen && prevPeekOpen) {
         const returnTarget = peekReturnFocusEl;
         peekReturnFocusEl = null;
-        if (
-          battleVisible &&
-          returnTarget !== null &&
-          returnTarget.isConnected &&
-          returnTarget.closest("[hidden]") === null
-        ) {
+        if (battleVisible && returnTarget !== null && returnTarget.isConnected &&
+            returnTarget.closest("[hidden]") === null) {
           returnTarget.focus({ preventScroll: true });
         }
       }

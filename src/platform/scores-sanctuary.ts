@@ -122,20 +122,14 @@ const summitScore: Score = {
 const tacoScore: Score = {
   bpm: 120, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "harp",
-      gain: 0.46,
-      notes: fiestaStrum([
+    { voice: "harp", gain: 0.46, notes: fiestaStrum([
         [57, 61, 64], [62, 66, 69], [59, 64, 68], [57, 61, 64],
         [57, 61, 64], [54, 57, 61], [59, 62, 66], [59, 64, 68],
         [62, 66, 69], [59, 64, 68], [57, 61, 64], [54, 57, 61],
         [59, 62, 66], [62, 66, 69], [59, 64, 68], [57, 61, 64],
       ]),
     },
-    {
-      voice: "marimba",
-      gain: 0.5,
-      notes: [
+    { voice: "marimba", gain: 0.5, notes: [
         // Syncopated fiesta kitchen riff across all 16 bars
         ...arp(0, [69, 73, 76, 73, 76, 81], 2, 1.6, 0.56),
         ...arp(16, [74, 78, 81, 78, 76, 74], 2, 1.6, 0.56),
@@ -155,10 +149,7 @@ const tacoScore: Score = {
         ...arp(240, [69, 73, 76, 81, 85, 81], 2, 2.0, 0.6),
       ],
     },
-    {
-      voice: "flute",
-      gain: 0.6,
-      notes: [
+    { voice: "flute", gain: 0.6, notes: [
         // Section A: lunch bell rings, orders flying! (bars 0-3)
         ...phrase(0, [
           [0, 76, 2, 0.74], [2, 81, 2, 0.78], [4, 85, 3, 0.82], [7, 81, 3, 0.76],

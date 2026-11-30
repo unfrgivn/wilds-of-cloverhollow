@@ -16347,5 +16347,19 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/render-camera.test.ts`, plus Chromium & WebKit domain e2e (`overworld-traversal`, `accessibility-ui`, `dialogue-cutscenes`).
 - Gates: full `just check` (`24/24` domain unit files / `317/317` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `96` CSS files guarded), and 26/26 Chromium & WebKit (`overworld-traversal`, `accessibility-ui`, `dialogue-cutscenes`, `0` snapshot diffs).
 
+## Milestone 479: Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances + 96/96 CSS Certification, Battle Skill Tray Decorative Medallion `aria-hidden` Polish, & Historic 100% Global `<= 375`-Line `src/` Architecture Gate Across All 577 Non-`types.ts` Modules (Track E19FC) **Status:** ✅ Completed (2026-11-29)
+- **Battle Skill Tray Decorative Medallion `aria-hidden` Polish (`src/ui/battle-skills.ts`):**
+  - Added `medallionSlot.setAttribute("aria-hidden", "true")` inside `createSkillTray` so the polite live-region skill header (`title`, `aria-live="polite"`) announces `"<ACTOR>'S SKILLS"` cleanly without redundant decorative portrait nodes.
+- **Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances + 96/96 CSS Certification (`tests/unit/platform/input-accessibility.test.ts`):**
+  - Raised the CSS file floor from `>= 95` -> `>= 96`.
+  - Extended the permanent non-shrinking UI entrance `@keyframes` gate to `42/42` across all `96/96` `src/ui/*.css` files by adding `skill-toast.css:skill-toast-in` and `skill-toast.css:skill-toast-touch-in`.
+  - Added `"src/ui/skill-toast.ts"` to the permanent Celebration Toast dismiss-tooltip check (`6/6` toasts verified) and guarded `medallionSlot.setAttribute("aria-hidden", "true")` in `src/ui/battle-skills.ts`.
+- **Final 18 Zero-Behavior Formatting Trims & Historic `<= 375`-Line Global `src/` Architecture Gate:**
+  - Trimmed all 18 remaining non-`types.ts` files over 375 lines (`journal.ts` `370`, `scores-expansion.ts` `371`, `story-chronicle-specs.ts` `370`, `touch-controls.ts` `370`, `map-fullscreen.ts` `372`, `scores-village.ts` `369`, `journal-progress.ts` `370`, `progression-parsers.ts` `359`, `postcard.ts` `366`, `battle-foes.ts` `369`, `scores-wave3.ts` `371`, `scores-frontier.ts` `368`, `cutscene-actors.ts` `368`, `npc-life.ts` `368`, `scores-sanctuary.ts` `367`, `main.ts` `370`, `hook.ts` `363`, and `bestiary.ts` `367`), bringing 100% of all 577 non-`types.ts` `.ts` modules in `src/` (578 total `.ts` files, including `src/main.ts`) to `<= 375` lines (global max `375`).
+  - `tests/unit/tooling/purity.test.ts`: tightened the permanent global `src/` ceiling from `380` -> `375` lines across all non-`types.ts` modules (including `src/main.ts`).
+- **Zero Core/Visual/Save Regression:** `src/core` remains 100% pure, zero behavioral changes, zero save-version bumps, zero resting visual diffs, and zero replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, plus Chromium & WebKit domain e2e (`battle-systems`, `journal-map`, `accessibility-ui`).
+- Gates: full `just check` (`24/24` domain unit files / `317/317` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.58 kB`, max app chunk `render-engine` `422.96 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `96` CSS files guarded), and 27/27 Chromium & WebKit (`battle-systems`, `journal-map`, `accessibility-ui`, `0` snapshot diffs).
+
 
 

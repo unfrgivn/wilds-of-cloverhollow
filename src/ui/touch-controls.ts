@@ -13,9 +13,7 @@ type Arrow = { side: string; label: string; name: string; direction: Point };
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 function svgNode<K extends keyof SVGElementTagNameMap>(
-  tag: K,
-  className: string,
-  attrs: Readonly<Record<string, string>>,
+  tag: K, className: string, attrs: Readonly<Record<string, string>>,
 ): SVGElementTagNameMap[K] {
   const node = document.createElementNS(SVG_NS, tag);
   node.setAttribute("class", className);
@@ -37,8 +35,7 @@ const LANTERN_RAYS_PATH =
 // when off and a glowing inner halo, star core, and light rays when `.is-on`.
 export function lanternIcon(): SVGSVGElement {
   const icon = document.createElementNS(SVG_NS, "svg");
-  icon.setAttribute("class", "lantern-icon");
-  icon.setAttribute("viewBox", "0 0 32 32");
+  icon.setAttribute("class", "lantern-icon"); icon.setAttribute("viewBox", "0 0 32 32");
   icon.setAttribute("aria-hidden", "true");
   icon.append(
     svgNode("path", "lantern-icon-rays", { d: LANTERN_RAYS_PATH }),
@@ -65,8 +62,7 @@ export function lanternIcon(): SVGSVGElement {
 // four crisp finger holes.
 export function fluteIcon(): SVGSVGElement {
   const icon = document.createElementNS(SVG_NS, "svg");
-  icon.setAttribute("class", "flute-icon");
-  icon.setAttribute("viewBox", "0 0 32 32");
+  icon.setAttribute("class", "flute-icon"); icon.setAttribute("viewBox", "0 0 32 32");
   icon.setAttribute("aria-hidden", "true");
   const group = document.createElementNS(SVG_NS, "g");
   group.setAttribute("transform", "rotate(-42 16 16)");
@@ -123,8 +119,7 @@ const LASSO_STAR_PATH =
 // slip-knot, flowing S-curved tail, and golden wooden star handle.
 export function lassoIcon(): SVGSVGElement {
   const icon = document.createElementNS(SVG_NS, "svg");
-  icon.setAttribute("class", "lasso-icon");
-  icon.setAttribute("viewBox", "0 0 32 32");
+  icon.setAttribute("class", "lasso-icon"); icon.setAttribute("viewBox", "0 0 32 32");
   icon.setAttribute("aria-hidden", "true");
   icon.append(
     svgNode("path", "lasso-icon-loop", { d: LASSO_LOOP_PATH }),
@@ -228,11 +223,7 @@ export function mountTouchControls(): TouchInput {
   };
   for (const button of BUTTONS) createButton(button);
 
-  const bindPill = (
-    pill: HTMLButtonElement,
-    button: "confirm" | "cancel",
-    tap: boolean,
-  ): void => {
+  const bindPill = (pill: HTMLButtonElement, button: "confirm" | "cancel", tap: boolean): void => {
     pill.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       try { pill.setPointerCapture(event.pointerId); } catch { /* ignore */ }

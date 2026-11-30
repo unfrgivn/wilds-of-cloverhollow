@@ -172,10 +172,7 @@ const clubhouseScore: Score = {
         ...arp(228, [65, 69, 71], 2, 2.2, 0.46), ...arp(244, [64, 67, 72], 2, 2.8, 0.48),
       ],
     },
-    {
-      voice: "bass",
-      gain: 0.5,
-      notes: [
+    { voice: "bass", gain: 0.5, notes: [
         [0, 48, 4, 0.66], [8, 43, 4, 0.58], [12, 47, 3, 0.54],
         [16, 47, 4, 0.64], [24, 43, 4, 0.58], [28, 45, 3, 0.54],
         [32, 45, 4, 0.64], [40, 40, 4, 0.56], [44, 43, 3, 0.52],
@@ -194,11 +191,8 @@ const clubhouseScore: Score = {
         [240, 48, 6, 0.68], [248, 43, 4, 0.58], [252, 48, 3, 0.56],
       ],
     },
-    {
-      voice: "woodblock",
-      gain: 0.24,
-      notes: pulseBars(16, 16, [[4, 76, 1, 0.42], [12, 76, 1, 0.44], [14, 81, 1, 0.28]]),
-    },
+    { voice: "woodblock", gain: 0.24,
+      notes: pulseBars(16, 16, [[4, 76, 1, 0.42], [12, 76, 1, 0.44], [14, 81, 1, 0.28]]) },
   ],
 };
 
@@ -276,10 +270,7 @@ const fishingScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "celesta",
-      gain: 0.46,
-      notes: [
+    { voice: "celesta", gain: 0.46, notes: [
         // Sparkling water-drop bell countermelody
         ...phrase(0, [
           [6, 79, 3, 0.52], [12, 83, 3, 0.46],

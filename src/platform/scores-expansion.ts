@@ -191,10 +191,7 @@ const bloomScore: Score = {
 const islandScore: Score = {
   bpm: 86, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "harp",
-      gain: 0.52,
-      notes: [
+    { voice: "harp", gain: 0.52, notes: [
         ...arp(0, [50, 57, 61, 66, 69, 66, 61, 57], 2, 3.0, 0.48), // Dmaj7
         ...arp(16, [50, 56, 59, 64, 68, 64, 59, 56], 2, 3.0, 0.48), // E/D (Lydian shimmer)
         ...arp(32, [47, 54, 59, 62, 66, 62, 59, 54], 2, 3.0, 0.48), // Bm7
@@ -247,10 +244,7 @@ const islandScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "celesta",
-      gain: 0.46,
-      notes: [
+    { voice: "celesta", gain: 0.46, notes: [
         ...arp(10, [85, 81, 78], 2, 2.8, 0.44),
         ...arp(26, [88, 83, 80], 2, 2.8, 0.46),
         ...arp(42, [86, 83, 78], 2, 2.8, 0.44),
@@ -309,10 +303,7 @@ const roadScore: Score = {
         ] as const
       ).flatMap((bar, index) => arp(index * 16, bar, 2, 2.3, 0.46)),
     },
-    {
-      voice: "marimba",
-      gain: 0.46,
-      notes: (
+    { voice: "marimba", gain: 0.46, notes: (
         [
           [65, 69, 72, 69, 65, 60], [62, 65, 69, 65, 62, 60], [62, 65, 70, 65, 62, 58],
           [64, 67, 72, 70, 67, 64], [65, 69, 72, 77, 72, 69], [64, 69, 72, 69, 67, 64],

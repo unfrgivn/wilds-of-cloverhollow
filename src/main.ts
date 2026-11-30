@@ -205,8 +205,7 @@ async function boot(): Promise<void> {
     cacheAreaNpcPortraits: assets.cacheAreaNpcPortraits, warmAreaMedia: assets.warmAreaMedia,
     warmBattlePortraits: assets.warmBattlePortraits, invalidate,
     onLoaded: (s) => { view.resetCamera(); navFollower.clear(); previousState = s; },
-    travelVignette: {
-      isPaused: () => paused, isReducedMotion: () => isReducedMotionActive(),
+    travelVignette: { isPaused: () => paused, isReducedMotion: () => isReducedMotionActive(),
       preload: travelOverlay.preload, hide: travelOverlay.hide,
       onStart: (spec) => { sound.playEffect(travelEffectForMode(spec.mode)); lightHaptic(); },
       render: (v) => travelOverlay.render({ ...v, inputMode: inputShortcuts.inputMode(),
@@ -240,10 +239,9 @@ async function boot(): Promise<void> {
     wasJournalOpen = state.journalOpen;
     view.setNavOverlayData(
       view.isNavHeatmapVisible() ? navFollower.getField(state) : null, navFollower.snapshot());
-    view.render(state, window.innerWidth, window.innerHeight, app.renderer.resolution, {
-      paused, alpha: paused ? 1 : alpha, previousState,
-      titleClock: titleClock.effective(titleMode !== null, paused, isReducedMotionActive()),
-    });
+    view.render(state, window.innerWidth, window.innerHeight, app.renderer.resolution, { paused,
+      alpha: paused ? 1 : alpha, previousState,
+      titleClock: titleClock.effective(titleMode !== null, paused, isReducedMotionActive()) });
     const touchActive = document.documentElement.dataset.touch === "on";
     const hasLevelUpNotice = tickEffects.hasLevelUpNotice();
     discoveries.syncPresentation({ canShow: isOverworldFree(gate, hasLevelUpNotice) &&
@@ -264,12 +262,11 @@ async function boot(): Promise<void> {
     audioSync.syncToolChime(state, overworldFree, paused, view.npcLifeInfo()?.activeToolEventId);
     const freeHud = overworldFree && !areaLoader.isTravelVignetteActive();
     vitals.render(freeHud, photoActive); maddieWayfinder.sync(freeHud, photoActive, state.area);
-    hudHints.render({ ...buildHudHintsView({
-      world: content.world, state, keyHints: gameSettings.keyHints(), touchActive, overworldFree,
-      isResting: view.isResting(), hasLantern, hasFlute, muted: sound.muted(),
-      canPhoto: canPhotoMode(gate) && !photoActive, canBattlePeek: canBattlePeek(gate), inputMode,
-      wayfinderEnabled: maddieWayfinder.isEnabled(), wayfinderActive: maddieWayfinder.isActive(),
-    }), hasLasso });
+    hudHints.render({ ...buildHudHintsView({ world: content.world, state,
+      keyHints: gameSettings.keyHints(), touchActive, overworldFree, isResting: view.isResting(),
+      hasLantern, hasFlute, muted: sound.muted(), canPhoto: canPhotoMode(gate) && !photoActive,
+      canBattlePeek: canBattlePeek(gate), inputMode, wayfinderEnabled: maddieWayfinder.isEnabled(),
+      wayfinderActive: maddieWayfinder.isActive() }), hasLasso });
     areaBanner.render(bannerTracker.view(content.world, state,
       isBannerEligible(gate, hasLevelUpNotice), qa?.isActive() ?? false,
       resolveAreaBannerContext(state, getCozyWeatherMode(), audioSync.homeRecordTrack())));
@@ -295,17 +292,15 @@ async function boot(): Promise<void> {
     renderBattleAndDialogue({ world: content.world, state, battle, arcadeState, partyCommands,
       paused, canPeek: canBattlePeek(gate), peekOpen: battlePeek.isOpen(),
       levelUpNotice: tickEffects.currentLevelUpNotice(), inputMode, view, assets });
-    journal.render(buildJournalView({
-      world: content.world, state, notes: state.journalOpen ? notesNow(state) : [],
-      mapCentres, art: assets, muted: sound.muted(), level: sound.level(),
-      musicMuted: sound.musicMuted(), musicLevel: sound.musicLevel(),
-      ambienceMuted: sound.ambienceMuted(), nowPlaying: soundtrack.title, jukebox,
-      arcadeRecords: minigameRecords.records(), gentleTiming: gameSettings.gentleTiming(),
-      keyHints: gameSettings.keyHints(), textSpeed: gameSettings.textSpeed(),
-      reducedMotion: gameSettings.reducedMotion(), hasLantern, hasFlute, hasLasso,
-      inputMode, canPhoto: canPhotoFromJournal(gate), wayfinderEnabled: maddieWayfinder.isEnabled(),
-    }));
-  };
+    journal.render(buildJournalView({ world: content.world, state,
+      notes: state.journalOpen ? notesNow(state) : [], mapCentres, art: assets,
+      muted: sound.muted(), level: sound.level(), musicMuted: sound.musicMuted(),
+      musicLevel: sound.musicLevel(), ambienceMuted: sound.ambienceMuted(),
+      nowPlaying: soundtrack.title, jukebox, arcadeRecords: minigameRecords.records(),
+      gentleTiming: gameSettings.gentleTiming(), keyHints: gameSettings.keyHints(),
+      textSpeed: gameSettings.textSpeed(), reducedMotion: gameSettings.reducedMotion(),
+      hasLantern, hasFlute, hasLasso, inputMode, canPhoto: canPhotoFromJournal(gate),
+      wayfinderEnabled: maddieWayfinder.isEnabled() })); };
   const tick = (frame: ActionFrame): void => {
     const input = tickEffects.filterFrame(frame, battlePeek.isOpen()); if (input === null) return;
     const baseStepOpts = { gentleTiming: gameSettings.gentleTiming(),
@@ -328,8 +323,7 @@ async function boot(): Promise<void> {
       dismissedLevelUp, paused, harnessStepping });
     devLog?.logBattle(state); devLog?.afterTick(state);
   };
-  startLiveLoop({
-    app, isPaused: () => paused, isAreaLoading: () => areaLoader.isLoading(),
+  startLiveLoop({ app, isPaused: () => paused, isAreaLoading: () => areaLoader.isLoading(),
     isDrawPending: () => drawPending, clearDrawPending: () => { drawPending = false; }, invalidate,
     onPollFrame: () => { inputShortcuts.pollGamepad();
       if (titleCtrl.isBookmarksOpen())

@@ -186,6 +186,7 @@ export function createSkillTray(
   title.setAttribute("aria-live", "polite");
   title.setAttribute("aria-atomic", "true");
   const medallionSlot = element("span", "battle-skill-medallion-slot");
+  medallionSlot.setAttribute("aria-hidden", "true");
   medallionSlot.hidden = true;
   const titleText = element("span", "battle-skill-title-text");
   titleText.textContent = "SKILLS & SPELLS";

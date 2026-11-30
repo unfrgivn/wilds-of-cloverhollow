@@ -9,26 +9,15 @@ import { photoFrameIcon, photoStampIcon } from "./photo-icons";
 import type { PostcardDeliveryResult } from "./postcard-delivery";
 export { photoFrameIcon, photoStampIcon } from "./photo-icons";
 export {
-  composePostcard,
-  composePostcardFrame,
-  createPostcardAlbumCopy,
-  type ComposedPostcard,
-  type PostcardFrameId,
-  type PostcardImageSource,
+  composePostcard, composePostcardFrame, createPostcardAlbumCopy,
+  type ComposedPostcard, type PostcardFrameId, type PostcardImageSource,
 } from "./postcard-canvas";
 export {
-  dataUrlToPngFile,
-  deliverPostcard,
-  triggerPostcardDownload,
-  type PostcardDeliveryResult,
-  type PostcardShareApi,
+  dataUrlToPngFile, deliverPostcard, triggerPostcardDownload,
+  type PostcardDeliveryResult, type PostcardShareApi,
 } from "./postcard-delivery";
 
-export type PostcardMetadata = {
-  filename: string;
-  caption: string;
-  subcaption: string;
-};
+export type PostcardMetadata = { filename: string; caption: string; subcaption: string };
 
 export type PostcardCapture = {
   filename: string;

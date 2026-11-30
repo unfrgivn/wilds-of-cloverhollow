@@ -1,30 +1,11 @@
 import { isEncoreModifierId, ENCORE_MODIFIER_IDS } from "../core/encore";
 import {
-  array,
-  boolean,
-  faeSideCheck,
-  field,
-  integerIn,
-  isInteger,
-  isPositive,
-  nonEmptyString,
-  optionalString,
-  positive,
-  record,
-  strings,
+  array, boolean, faeSideCheck, field, integerIn, isInteger, isPositive,
+  nonEmptyString, optionalString, positive, record, strings,
 } from "./parsers";
 import type {
-  Critter,
-  EncoreBossSpec,
-  EncoreContent,
-  EncoreModifierSpec,
-  LevelContent,
-  MemberVitalCurve,
-  PartyContent,
-  SharedCommandId,
-  StickerCatalogue,
-  TreatBasket,
-  TreatItem,
+  Critter, EncoreBossSpec, EncoreContent, EncoreModifierSpec, LevelContent,
+  MemberVitalCurve, PartyContent, SharedCommandId, StickerCatalogue, TreatBasket, TreatItem,
 } from "../core";
 
 export function parsePartyMember(value: unknown, file: string): PartyContent {

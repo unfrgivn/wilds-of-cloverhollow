@@ -163,17 +163,11 @@ const meadowParkScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "woodblock",
-      gain: 0.24,
-      notes: pulseBars(16, 16, [
+    { voice: "woodblock", gain: 0.24, notes: pulseBars(16, 16, [
         [0, 74, 1, 0.38], [6, 79, 1, 0.42], [10, 74, 1, 0.34], [14, 81, 1, 0.4],
       ]),
     },
-    {
-      voice: "shaker",
-      gain: 0.18,
-      notes: pulseBars(16, 16, [
+    { voice: "shaker", gain: 0.18, notes: pulseBars(16, 16, [
         [2, 76, 1, 0.28], [6, 82, 1, 0.34], [10, 76, 1, 0.28], [14, 84, 1, 0.32],
       ]),
     },

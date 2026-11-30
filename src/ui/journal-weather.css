@@ -1,5 +1,6 @@
 .journal-weather-overlay[hidden],
-.journal-weather-btn[hidden] {
+.journal-weather-btn[hidden],
+.journal-weather-reset[hidden] {
   display: none;
 }
 
@@ -27,6 +28,7 @@
 }
 
 .journal-weather-btn:focus-visible,
+.journal-weather-reset:focus-visible,
 .journal-weather-option:focus-visible,
 .journal-weather-close:focus-visible {
   outline: 3px solid #6b9e56;
@@ -131,6 +133,30 @@
   font-weight: 900;
   line-height: 1.2;
   white-space: nowrap;
+}
+
+.journal-weather-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  padding: 2px 9px;
+  box-sizing: border-box;
+  border: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf6 0%, #e1f2dd 100%);
+  box-shadow:
+    inset 0 0 0 1px #fffdf7,
+    0 1.5px 0 #47321f28;
+  color: var(--sticker-ink);
+  font: 900 10.5px/1.2 var(--sticker-font);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 110ms ease-out, background-color 110ms ease-out;
 }
 
 .journal-weather-close {
@@ -309,6 +335,10 @@
     background: linear-gradient(180deg, #fffdf8 0%, #c8e7fc 100%);
     transform: translateY(-1px);
   }
+  .journal-weather-reset:hover {
+    background: linear-gradient(180deg, #fffef8 0%, #cde9c7 100%);
+    transform: translateY(-1px);
+  }
   .journal-weather-option:hover {
     background: linear-gradient(180deg, #fffef6 0%, #f9efcb 100%);
     transform: translateY(-1px);
@@ -324,11 +354,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .journal-weather-btn,
+  .journal-weather-reset,
   .journal-weather-option,
   .journal-weather-close {
     transition: none;
   }
   .journal-weather-btn:hover,
+  .journal-weather-reset:hover,
   .journal-weather-option:hover,
   .journal-weather-close:hover {
     transform: none;
@@ -341,12 +373,14 @@
 }
 
 :root[data-reduced-motion="on"] .journal-weather-btn,
+:root[data-reduced-motion="on"] .journal-weather-reset,
 :root[data-reduced-motion="on"] .journal-weather-option,
 :root[data-reduced-motion="on"] .journal-weather-close {
   transition: none;
 }
 
 :root[data-reduced-motion="on"] .journal-weather-btn:hover,
+:root[data-reduced-motion="on"] .journal-weather-reset:hover,
 :root[data-reduced-motion="on"] .journal-weather-option:hover,
 :root[data-reduced-motion="on"] .journal-weather-close:hover {
   transform: none;
@@ -384,6 +418,10 @@
   .journal-weather-pill {
     padding: 1px 8px;
     font-size: 10px;
+  }
+  .journal-weather-reset {
+    padding: 1px 8px;
+    font-size: 9.8px;
   }
   .journal-weather-grid {
     gap: 5px;
@@ -431,10 +469,26 @@
   }
 }
 
-:root[data-touch="on"] .journal-weather-btn {
-  min-height: 44px;
+:root[data-touch="on"] .journal-weather-btn,
+:root[data-touch="on"] .journal-weather-reset {
+  min-height: 45px;
+  padding: 4px 11px;
 }
 
 :root[data-touch="on"] .journal-weather-key {
   display: none;
+}
+
+@media (forced-colors: active) {
+  .journal-weather-reset,
+  .journal-weather-pill,
+  .journal-weather-option {
+    border-color: ButtonText;
+  }
+  .journal-weather-btn:focus-visible,
+  .journal-weather-reset:focus-visible,
+  .journal-weather-option:focus-visible,
+  .journal-weather-close:focus-visible {
+    outline: 3px solid Highlight;
+  }
 }

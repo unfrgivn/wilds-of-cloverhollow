@@ -19,20 +19,22 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .journal-stinger-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 1.5px;
   width: 100%;
   min-width: 0;
-  min-height: 54px;
+  min-height: 50px;
   box-sizing: border-box;
-  padding: 5px 9px;
+  padding: 4px 9px 7px;
   border: 1.5px solid var(--sticker-ink);
   border-left-width: 5px;
   border-radius: 13px;
@@ -49,7 +51,7 @@
   transition: transform 110ms ease-out, background-color 110ms ease-out, box-shadow 140ms ease-out;
 }
 
-.journal-stinger-card:last-child { grid-column: 1 / -1; min-height: 48px; }
+.journal-stinger-card:last-child { grid-column: 1 / -1; min-height: 44px; }
 .journal-stinger-card:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 
 .journal-stinger-card.is-auditioning {
@@ -159,6 +161,40 @@
   white-space: nowrap;
 }
 
+.journal-stinger-progress {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 2px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(71, 50, 31, 0.22);
+  box-shadow: inset 0 0 0 0.5px rgba(71, 50, 31, 0.28);
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.journal-stinger-card.is-auditioning .journal-stinger-progress { opacity: 1; }
+
+.journal-stinger-progress-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6b9e56 0%, #4d8a5e 55%, #b86814 100%);
+}
+
+.journal-stinger-card.is-auditioning .journal-stinger-progress-fill.is-sweeping {
+  animation: journal-stinger-sweep var(--stinger-duration, 1800ms) linear forwards;
+}
+
+@keyframes journal-stinger-sweep {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .journal-stinger-card:hover {
     background: linear-gradient(180deg, #fffef9 0%, #f8e9be 100%);
@@ -170,18 +206,30 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journal-stinger-card { transition: none; }
+  .journal-stinger-card,
+  .journal-stinger-progress { transition: none; }
   .journal-stinger-card:hover { transform: none; }
   .journal-stinger-card.is-auditioning { animation: none; }
+  .journal-stinger-card.is-auditioning .journal-stinger-progress-fill.is-sweeping {
+    animation: none;
+    width: 100%;
+  }
 }
 
-:root[data-reduced-motion="on"] .journal-stinger-card { transition: none; }
+:root[data-reduced-motion="on"] .journal-stinger-card,
+:root[data-reduced-motion="on"] .journal-stinger-progress { transition: none; }
 :root[data-reduced-motion="on"] .journal-stinger-card:hover { transform: none; }
 :root[data-reduced-motion="on"] .journal-stinger-card.is-auditioning { animation: none; }
+:root[data-reduced-motion="on"]
+  .journal-stinger-card.is-auditioning
+  .journal-stinger-progress-fill.is-sweeping {
+  animation: none;
+  width: 100%;
+}
 
 @media (max-height: 500px) {
   .journal-stinger-deck { gap: 4px; }
-  .journal-stinger-card { gap: 2px; min-height: 44px; padding: 4px 8px; }
+  .journal-stinger-card { gap: 2px; min-height: 44px; padding: 4px 8px 6px; }
   .journal-stinger-card:last-child { min-height: 44px; }
   .journal-stinger-badge { padding: 2px 4px; font-size: 8.4px; }
   .journal-stinger-title { font-size: 10px; }
@@ -193,3 +241,9 @@
 }
 
 :root[data-touch="on"] .journal-stinger-card { min-height: 44px; }
+
+@media (forced-colors: active) {
+  .journal-stinger-card:focus-visible { outline: 3px solid Highlight; }
+  .journal-stinger-progress { background: Canvas; border: 1px solid CanvasText; }
+  .journal-stinger-progress-fill { background: Highlight; }
+}

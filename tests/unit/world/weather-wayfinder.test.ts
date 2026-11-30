@@ -119,7 +119,13 @@ import { createAreaBannerTracker } from "../../../src/shell/overworld-postcards"
 import { formatAreaFirstVisitLabel } from "../../../src/ui/area-banner";
 import { hudHintKeys } from "../../../src/ui/hud-hints";
 import { fieldNoteBlurb } from "../../../src/ui/journal-field-note-data";
-import { weatherEmblemMarkup } from "../../../src/ui/journal-weather";
+import {
+  weatherEmblemMarkup,
+  weatherFishForecastNote,
+} from "../../../src/ui/journal-weather";
+import {
+  weatherFishForecastNote as weatherFishForecastNoteDirect,
+} from "../../../src/ui/journal-weather-art";
 import {
   WORLD_ATLAS_COMPASS_MARKUP,
   filterWorldAtlasEntries,
@@ -768,6 +774,45 @@ describe("cozy weather schedules, time-of-day lighting, and gameplay synergies",
     const sunNote = critterFieldNote(world, bState, "fountain-frog", "sunshower");
     expect(sunNote?.weatherHint).toContain("Rainbow Sunshower resonance: +2 Calm");
     if (sunNote) expect(fieldNoteBlurb(sunNote)).toContain("Rainbow Sunshower");
+
+    // Valley Sky Almanac signature fish catch boosts & one-tap ↺ Auto reset chip (Milestone 542)
+    expect(weatherFishForecastNote).toBe(weatherFishForecastNoteDirect);
+    expect(weatherFishForecastNote("auto")).toBe(
+      "Rotates every 60s across Town, Woods, Coast, Alpine & Enchanted " +
+        "(active skies boost rare Bay fish!).",
+    );
+    expect(weatherFishForecastNote("clear")).toBe(
+      "Calm sunny ripples bring steady bites along Bubblegum Bay dock.",
+    );
+    expect(weatherFishForecastNote("sunshower")).toContain(
+      "★ +50% Koi & Starfish in Bubblegum Bay!",
+    );
+    expect(weatherFishForecastNote("twilight-fireflies")).toContain(
+      "★ +55% Jelly & Starfish in Bubblegum Bay!",
+    );
+    expect(weatherFishForecastNote("breeze-petals")).toContain(
+      "★ +30% Koi & Shell in Bubblegum Bay!",
+    );
+    expect(weatherFishForecastNote("snow-flurry")).toContain(
+      "★ +25% Shell & Jelly in Bubblegum Bay!",
+    );
+    const weatherUiSrc = readFileSync("src/ui/journal-weather.ts", "utf8");
+    const weatherArtSrc = readFileSync("src/ui/journal-weather-art.ts", "utf8");
+    const weatherCss = readFileSync("src/ui/journal-weather.css", "utf8");
+    expect(weatherUiSrc.trimEnd().split("\n").length).toBeLessThan(260);
+    expect(weatherArtSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(weatherUiSrc).toContain('"journal-weather-reset"');
+    expect(weatherUiSrc).toContain('"↺ Auto"');
+    expect(weatherUiSrc).toContain('resetBtn.title = "Return to Auto Biome Cycle (R)"');
+    expect(weatherUiSrc).toContain('resetBtn.hidden = active === "auto"');
+    expect(weatherUiSrc).toContain("setText(fishVal, weatherFishForecastNote(active))");
+    expect(weatherCss).toContain(".journal-weather-reset");
+    expect(weatherCss).toContain(".journal-weather-reset:focus-visible");
+    expect(weatherCss).toContain("@media (forced-colors: active)");
+    expect(weatherCss).toContain(':root[data-touch="on"] .journal-weather-reset');
+    expect(weatherCss.indexOf(':root[data-touch="on"] .journal-weather-reset')).toBeGreaterThan(
+      weatherCss.indexOf("@media (max-height: 500px)"),
+    );
   });
 });
 

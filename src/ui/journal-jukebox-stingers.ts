@@ -1,5 +1,5 @@
 import "./journal-jukebox-stingers.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 import { makeButton, makeEqualizer } from "./journal-jukebox-card";
 import {
   auditionStinger, STINGER_ALBUM, type StingerAlbumMeta, type StingerId,
@@ -28,6 +28,11 @@ export function createStingerDeckState(liveNode: HTMLElement | null): StingerDec
     setAttribute(btn, "aria-pressed", String(playing));
     const pill = btn.querySelector<HTMLElement>(".journal-stinger-playing");
     if (pill !== null) pill.hidden = !playing;
+    if (!playing) {
+      btn.querySelector<HTMLElement>(".journal-stinger-progress-fill")?.classList.remove(
+        "is-sweeping",
+      );
+    }
   };
 
   const clearActive = (): void => {
@@ -45,16 +50,24 @@ export function createStingerDeckState(liveNode: HTMLElement | null): StingerDec
   const trigger = (meta: StingerAlbumMeta, btn: HTMLButtonElement): boolean => {
     clearActive();
     const played = auditionStinger(meta.id);
+    const durationMs = Math.max(200, Math.round(meta.durationSec * 1000));
     activeId = meta.id;
     activeBtn = btn;
+    setStyle(btn, "--stinger-duration", `${durationMs}ms`);
     setCardPlaying(btn, true);
+    const fill = btn.querySelector<HTMLElement>(".journal-stinger-progress-fill");
+    if (fill !== null) {
+      fill.classList.remove("is-sweeping");
+      void fill.offsetWidth;
+      fill.classList.add("is-sweeping");
+    }
     if (liveNode !== null) {
       setText(
         liveNode,
         `Playing stinger: ${meta.title} (${formatStingerDuration(meta.durationSec)})`,
       );
     }
-    timer = setTimeout(clearActive, Math.max(200, Math.round(meta.durationSec * 1000)));
+    timer = setTimeout(clearActive, durationMs);
     return played;
   };
 
@@ -77,6 +90,7 @@ export function buildStingerCard(
     "journal-stinger-card",
     `Play cutscene stinger ${numLabel}: ${meta.title}, ${meta.scene}, ${durationLabel}`,
   );
+  btn.title = `Play stinger ${numLabel}: ${meta.title} (${durationLabel})`;
   setAttribute(btn, "role", "listitem");
   setAttribute(btn, "data-stinger", meta.id);
   setAttribute(btn, "aria-pressed", "false");
@@ -99,6 +113,10 @@ export function buildStingerCard(
   const bottom = element("span", "journal-stinger-bottom", btn);
   element("span", "journal-stinger-mood", bottom).textContent = meta.mood;
   element("span", "journal-stinger-instruments", bottom).textContent = meta.instruments;
+
+  const progress = element("span", "journal-stinger-progress", btn);
+  setAttribute(progress, "aria-hidden", "true");
+  element("span", "journal-stinger-progress-fill", progress);
 
   btn.addEventListener("click", () => onAudition(meta, btn));
   return btn;

@@ -17832,5 +17832,43 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/render-camera.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `overworld-traversal`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `370/370` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.2 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `105` CSS files guarded), and Chromium & WebKit (`journal-map`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 543: Ranger Fern's Valley Sky Almanac Live Bubblegum Bay Signature Fish Catch Boosts & One-Tap `↺ Auto` Reset Pill (`R`) (`src/ui/journal-weather-art.ts`, `src/ui/journal-weather.{ts,css}`) + Soundtrack Album Cutscene Stingers Live Audition Progress Sweep & Hover Tooltips (`src/ui/journal-jukebox-stingers.{ts,css}`) **Status:** ✅ Completed (2026-11-30)
+- Unifies Bubblegum Bay's signature rare fish weather mechanics across **ALL 3
+  surfaces** (`Valley Sky Almanac` <-> `Critterpedia Fish Forecast` <-> `Live
+  Fishing Weather Pill`) via pure `weatherFishForecastNote(mode)` backed by
+  `fishWeatherBonus("bay", 0, mode)` (`★ +50% Koi & Starfish`, `★ +55% Jelly &
+  Starfish`, `★ +30% Koi & Shell`, `★ +25% Shell & Jelly in Bubblegum Bay!`)
+  while surfacing a one-tap explicit `type="button"` **`↺ Auto`** reset chip
+  (`hidden` on `"auto"`, `title="Return to Auto Biome Cycle (R)"`, `>= 45 px`
+  touch height on `874×402`) directly in the Almanac header, AND upgrades all 5
+  Soundtrack Album Cutscene Stinger cards with desktop hover tooltips + a
+  non-scaling `width: 0% -> 100%` bottom audition progress sweep (fitting all 5
+  cards cleanly unclipped at `1280×720`) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`, or `content/`
+  edits, zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Sky Almanac & Stingers Craft (`src/ui/journal-weather-art.ts` `136`,
+  `src/ui/journal-weather.ts` `198 < 200 < 260`, `src/ui/journal-weather.css`
+  `494`, `src/ui/journal-jukebox-stingers.ts` `159`,
+  `src/ui/journal-jukebox-stingers.css` `249`):
+  - Exported pure `weatherFishForecastNote` (re-exported `===` identically),
+    added non-scaling `@keyframes journal-stinger-sweep`, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/platform/audio-soundtrack.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m542-weather-almanac-fish-1280.jpg`,
+  `m542-weather-almanac-fish-874.jpg`, and `m542-stinger-sweep-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 370 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.46 kB`, max
+  non-vendor `427.30 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `105` CSS files guarded), 40/40
+  Chromium & WebKit `journal-map` + `audio-gamepad`, and 5/5 Chromium
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

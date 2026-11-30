@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 542 + Milestone 541 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Permanent 105-CSS Full-A11y Floor & 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Pause Gate + Two Pure Zero-Cycle Headroom Splits off Tied `#1` (`320`-Line) `src/` Modules (`emote-textures-bubble.ts`, `journal-skill-book-card.ts`), 6-of-6 Overworld Celebration Toast WCAG 2.2.1 Hover/Focus Auto-Dismiss Pause & Hairline Countdown Strip (`src/ui/toast-pause.{ts,css}`) + Harmony Flute Shrine Wheel W3C ARIA 1.2 `role="progressbar"` & Live `♪ N/M` Melody Progress Pill, Docked Journal `MAP` Full Map `(F)` & Dream Blessings Chip Hover Tooltips + Historic 100% Global `<= 320`-Line `src/` Architecture Gate Across All 647 Non-`types.ts` Modules + iOS Device Build, Ask Maddie Living Companion Polish — Golden Butterfly-Dust Summon Burst VFX (`"wayfinder-ping"`), Expression-Reactive Maddie Medallion, Live Route Distance Badge & WCAG 2.2.1 Hover/Focus Pause, 46/46 Non-Shrinking UI Entrances + Overworld Vitals Tooltip, Ending Credits OS-Modifier & Repeat-Scroll Hardening, Live Arcade Challenger Pace Pill Across All 4 Arcade Cabinets Completing 7-of-7 Valley Minigames Craft, Taco Truck & Boop-a-Mole Tooltips, Clubhouse Microwave Fae Taste-Tester Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Fae Medallion, Photo Mode 6-Control Shortcut Tooltips, Chef Mateo's Taco Truck Expression-Reactive Customer Medallions & Bubblegum Bay Catch Book ARIA Progressbar, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip, 15-of-15 (100%) Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Mastery Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 543 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Ranger Fern's Valley Sky Almanac Live Bubblegum Bay Signature Fish Catch Boosts (`weatherFishForecastNote`) & One-Tap `↺ Auto` Reset Pill (`R`) (`src/ui/journal-weather-art.ts`, `src/ui/journal-weather.{ts,css}`) + Soundtrack Album Cutscene Stingers Live Audition Progress Sweep & Hover Tooltips (`src/ui/journal-jukebox-stingers.{ts,css}`), Permanent 105-CSS Full-A11y Floor & 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Pause Gate + emote-textures-bubble/journal-skill-book-card Splits, 6-of-6 Overworld Celebration Toast WCAG 2.2.1 Hover/Focus Auto-Dismiss Pause & Hairline Countdown Strip + Harmony Flute Shrine Wheel W3C ARIA 1.2 `role="progressbar"` & Live `♪ N/M` Melody Progress Pill, Docked Journal `MAP` Full Map `(F)` & Dream Blessings Chip Hover Tooltips + Historic 100% Global `<= 320`-Line `src/` Architecture Gate Across All 647 Non-`types.ts` Modules + iOS Device Build, Ask Maddie Living Companion Polish — Golden Butterfly-Dust Summon Burst VFX (`"wayfinder-ping"`), Expression-Reactive Maddie Medallion, Live Route Distance Badge & WCAG 2.2.1 Hover/Focus Pause, 46/46 Non-Shrinking UI Entrances + Overworld Vitals Tooltip, Ending Credits OS-Modifier & Repeat-Scroll Hardening, Live Arcade Challenger Pace Pill Across All 4 Arcade Cabinets Completing 7-of-7 Valley Minigames Craft, Taco Truck & Boop-a-Mole Tooltips, Clubhouse Microwave Fae Taste-Tester Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Fae Medallion, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip, 15-of-15 (100%) Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Mastery Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -9079,7 +9079,7 @@ trunks keep its two exits.
   `-webkit-touch-callout: none`, and defensive hiding across all 13 full-screen
   overlays plus `:root[data-battle="open"]`.
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
-  §13; upgraded in Milestones 322, 326 & 409): storybook weather picker modal
+  §13; upgraded in Milestones 322, 326, 409 & 542): storybook weather picker modal
   (`src/ui/journal-weather.ts` + pure zero-cycle `src/ui/journal-weather-art.ts`
   + `src/ui/journal-weather.css`, routed cleanly into `ui-journal-modals` with
   reference-identical `===` re-exports, composed into `createJournalFieldOverlays`
@@ -9090,14 +9090,23 @@ trunks keep its two exits.
   `34 px` (`26 px` phone) circular smiling **Ranger Fern** watercolor bust
   curator medallion (`.journal-weather-curator`,
   `createPortraitMedallion("fern", "happy")` via
-  `src/ui/journal-curator-medallions.css`, preloaded on open, Milestone 322), 6
-  tactile `>= 44 px` mode selector buttons (`Clear Skies`, `Auto Cycle`,
-  `Rainbow Sunshower`, `Blossom Breeze`, `Snow Flurry`, `Twilight Fireflies`)
-  with subtle `aria-hidden="true"` desktop `1`–`6` keycaps
-  (`.journal-weather-key`, hidden cleanly under `:root[data-touch="on"]`,
-  Milestone 409), `aria-pressed`, and WCAG `:focus-visible`, a live
-  `aria-live="polite"` `aria-atomic="true"` Sky Effects Card (5 rows: Fish
-  Forecast, Garden Dew, Valley Mood, live Track E22 **Battle Calm** resonance
+  `src/ui/journal-curator-medallions.css`, preloaded on open, Milestone 322), a
+  one-tap explicit `type="button"` sage-cream **`↺ Auto`** reset chip
+  (`.journal-weather-reset`, `aria-label="Return to Auto Biome Cycle"`,
+  `title="Return to Auto Biome Cycle (R)"`, `hidden` when already on `"auto"`,
+  `>= 44 px` touch height under `:root[data-touch="on"]`, Milestone 542) beside
+  `.journal-weather-pill`, 6 tactile `>= 44 px` mode selector buttons
+  (`Clear Skies`, `Auto Cycle`, `Rainbow Sunshower`, `Blossom Breeze`,
+  `Snow Flurry`, `Twilight Fireflies`) with subtle `aria-hidden="true"` desktop
+  `1`–`6` keycaps (`.journal-weather-key`, hidden cleanly under
+  `:root[data-touch="on"]`, Milestone 409), `aria-pressed`, and WCAG
+  `:focus-visible` + `@media (forced-colors: active)`, a live
+  `aria-live="polite"` `aria-atomic="true"` Sky Effects Card (5 rows: live
+  **Fish Forecast** unified with Critterpedia & Bubblegum Bay Fishing via
+  exported `weatherFishForecastNote(mode)` querying `fishWeatherBonus("bay", 0, mode)`
+  for exact signature boosts `★ +50% Koi & Starfish`, `★ +55% Jelly & Starfish`,
+  `★ +30% Koi & Shell`, and `★ +25% Shell & Jelly in Bubblegum Bay!` in
+  Milestone 542, Garden Dew, Valley Mood, live Track E22 **Battle Calm** resonance
   forecast derived directly from `battleWeatherResonance` via exported
   `weatherBattleForecastNote(mode)` in Milestone 322, and live **Party Play**
   companion sky-play forecast via exported `weatherCompanionPlayNote(mode)` in
@@ -9282,14 +9291,19 @@ trunks keep its two exits.
   restoring Field Treasures and focus directly to `.journal-album-btn`.
   Switching to the **`✦ Stingers · 5`** filter pill opens the **Dramatic
   Cutscene Stingers Audition Deck** (`grid.dataset.view = "stingers"`,
-  `src/ui/journal-jukebox-stingers.{ts,css}`, Milestone 295), displaying all 5
+  `src/ui/journal-jukebox-stingers.{ts,css}`, Milestones 295 & 542), displaying all 5
   die-cut `>= 44 px` stinger cards (`Morning Bell Chime`, `Purple Shadow Sting`,
   `Friends Together!`, `Forest Seal Awakens`, and §1.2 spoiler-free `Behind the
-  Hood` with zero `"Milo"` copy anywhere) with sparkle badge `✦ 01`–`✦ 05`,
+  Hood` with zero `"Milo"` copy anywhere) with desktop hover tooltips
+  (`Play stinger 01..05: <Title> (<duration>)`), sparkle badge `✦ 01`–`✦ 05`,
   scene pill, duration pill (`1.6s`–`2.7s`), italic mood note, chamber voice tag
   from `stingerInstrumentLabel`, polite `.journal-stinger-live` announcements,
-  and a pulsing golden `.is-auditioning` playback ring + `♪ Playing` equalizer
-  chip across the stinger's exact duration while replaying live via
+  a pulsing golden `.is-auditioning` playback ring + `♪ Playing` equalizer
+  chip, and a non-scaling `width: 0% -> 100%` bottom audition progress sweep bar
+  (`.journal-stinger-progress` / `.journal-stinger-progress-fill`,
+  `@keyframes journal-stinger-sweep` driven by `--stinger-duration` with dual
+  Reduced Motion `animation: none; width: 100%;` and `@media (forced-colors: active)`
+  parity, Milestone 542) across the stinger's exact duration while replaying live via
   `auditionStinger` (logged through `sound.log()` and keeping `↻ Shuffle`,
   `♡ Favorite`, and `☆ Home Record` seamlessly controlling the background OST).
 - **Interactive Valley Chronicle (Town Quests, Purple-Hood Mystery Clues,

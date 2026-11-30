@@ -239,16 +239,10 @@ export function createSkee(
   return {
     render: (view, record = null, inputMode = "keyboard") => {
       overlay.hidden = view === null;
-      lastView = view;
-      lastRecord = record;
-      lastInputMode = inputMode;
+      lastView = view; lastRecord = record; lastInputMode = inputMode;
       if (view === null) {
-        pointerHold.release();
-        lastKey = "";
-        prevScore = null;
-        popups.clear();
-        bestBadge.hidden = true;
-        return;
+        pointerHold.release(); lastKey = ""; prevScore = null;
+        popups.clear(); bestBadge.hidden = true; return;
       }
       const popupSpec = classifySkeePopup(prevScore, view.score);
       prevScore = view.score;

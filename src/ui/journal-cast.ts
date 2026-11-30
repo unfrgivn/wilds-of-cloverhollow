@@ -117,8 +117,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     return true;
   };
   const clear = (): void => {
-    stopVoicePulse(true);
-    returnFocusEl = null;
+    stopVoicePulse(true); returnFocusEl = null;
     if (!openState && overlay.hidden) return;
     openState = false; lastSig = ""; overlay.hidden = true;
   };
@@ -132,12 +131,10 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     if (!openState || latestSummary === undefined) return;
     const cur = latestSummary.entries.find((e) => e.id === activeId);
     if (cur === undefined || !cur.met || nextExpr === activeExpr) return;
-    stopVoicePulse(true);
-    activeExpr = nextExpr; options?.onStep?.(); renderModal(latestSummary, false);
-    if (restoreExprFocus) {
-      detail.querySelector<HTMLButtonElement>(`[data-cast-expr="${nextExpr}"]`)
-        ?.focus({ preventScroll: true });
-    }
+    stopVoicePulse(true); activeExpr = nextExpr;
+    options?.onStep?.(); renderModal(latestSummary, false);
+    if (restoreExprFocus) detail.querySelector<HTMLButtonElement>(`[data-cast-expr="${nextExpr}"]`)
+      ?.focus({ preventScroll: true });
   };
   const renderModal = (summary: CastDirectorySummary, scrollActive = false): void => {
     overlay.hidden = false;
@@ -159,25 +156,21 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     }
     const buildRosterItem = (entry: CastYearbookEntry): HTMLButtonElement => {
       const sel = entry.id === activeId;
-      const btn = makeBtn(
-        `journal-cast-item${sel ? " is-active" : ""}`,
-        entry.met ? `${entry.displayName}, ${entry.statusLabel}` : "Unmet friend",
-      );
+      const btn = makeBtn(`journal-cast-item${sel ? " is-active" : ""}`,
+        entry.met ? `${entry.displayName}, ${entry.statusLabel}` : "Unmet friend");
       setAttrs(btn, {
         role: "listitem", "data-cast-id": entry.id, "data-met": String(entry.met),
         "data-cast-group": entry.group, "aria-current": String(sel),
       });
       if (entry.met && entry.portraitId !== null)
-        btn.append(createPortraitMedallion(entry.portraitId, "neutral", {
-          size: 26, className: "journal-cast-thumb", accent: entry.accent,
-        }));
+        btn.append(createPortraitMedallion(entry.portraitId, "neutral",
+          { size: 26, className: "journal-cast-thumb", accent: entry.accent }));
       else textEl("span", "journal-cast-thumb-mystery", "?", btn, true);
       textEl("span", "journal-cast-item-name", entry.displayName, btn);
       textEl("span", "journal-cast-mark", rosterMark(entry), btn, true);
       btn.addEventListener("click", () => {
         if (activeId === entry.id) return;
-        stopVoicePulse(true);
-        activeId = entry.id; detail.scrollTop = 0; options?.onStep?.();
+        stopVoicePulse(true); activeId = entry.id; detail.scrollTop = 0; options?.onStep?.();
         if (latestSummary !== undefined) renderModal(latestSummary, true);
       });
       return btn;

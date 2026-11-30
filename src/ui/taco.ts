@@ -18,21 +18,10 @@ import {
 } from "../core";
 
 export type TacoInfo = {
-  game: "taco";
-  phase: TacoPhase;
-  stage: Box;
-  ticket: Box;
-  hud: Box;
-  shell: Box;
-  bowls: { topping: TacoTopping; box: Box }[];
-  orderBanner: Box | null;
-  served: number;
-  totalOrders: number;
-  orderIndex: number;
-  stepIndex: number;
-  timeLeft: number;
-  score: number;
-  front: string;
+  game: "taco"; phase: TacoPhase; stage: Box; ticket: Box; hud: Box; shell: Box;
+  bowls: { topping: TacoTopping; box: Box }[]; orderBanner: Box | null;
+  served: number; totalOrders: number; orderIndex: number; stepIndex: number;
+  timeLeft: number; score: number; front: string;
 };
 
 // Chef Mateo's Taco Truck Kitchen close-up (spec 8.2): painted serving counter,

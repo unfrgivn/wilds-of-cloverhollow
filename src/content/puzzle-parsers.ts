@@ -1,21 +1,12 @@
-import type {
-  AreaPuzzles, Direction, GrapplePostDef, PuzzleGoalDef, ResonanceBellDef, SteppingStoneGroupDef,
-  VineBridgeDef,
-} from "../core";
-import {
-  array, direction, field, isInteger, nonEmptyString, number, point, polygon, record,
-} from "./parsers";
-import {
-  isBellStyle, isBridgeStyle, isGrappleKind, optionalBoolean, optionalNonEmptyString,
+import type { AreaPuzzles, Direction, GrapplePostDef, PuzzleGoalDef, ResonanceBellDef,
+  SteppingStoneGroupDef, VineBridgeDef } from "../core";
+import { array, direction, field, isInteger, nonEmptyString, number, point, polygon,
+  record } from "./parsers";
+import { isBellStyle, isBridgeStyle, isGrappleKind, optionalBoolean, optionalNonEmptyString,
   optionalPositive, optionalStringList, parseEmitters, parseMirrors, parsePlates, parsePushables,
-  parseReceivers, parseUniqueIds,
-} from "./puzzle-element-parsers";
-
+  parseReceivers, parseUniqueIds } from "./puzzle-element-parsers";
 function optionalNonNegativeInt(
-  source: Record<string, unknown>,
-  key: string,
-  file: string,
-  label: string,
+  source: Record<string, unknown>, key: string, file: string, label: string,
 ): number | undefined {
   const item = source[key];
   if (item === undefined) return undefined;

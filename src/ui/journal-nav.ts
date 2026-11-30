@@ -1,16 +1,11 @@
-import {
-  applyModalScrollKey, cycleIndex, isElementVisible, isModalActivateKey, isModalDismissKey,
+import { applyModalScrollKey, cycleIndex, isElementVisible, isModalActivateKey, isModalDismissKey,
   mapLandStepDelta, modalDigitIndex, optionsTrackStep, pickNotesScrollTarget,
-  type JournalNavDirection, type JournalNavPage,
-} from "./journal-nav-keys";
-
-export {
-  applyModalScrollKey, computeJournalScrollDelta, cycleIndex, isElementVisible, isModalActivateKey,
-  isModalDismissKey, mapLandStepDelta, modalBracketDelta, modalDigitIndex, modalScrollDelta,
-  optionsTrackStep, pickNotesScrollTarget, stepGridCardIndex, type JournalNavDirection,
-  type JournalNavPage, type ModalDigitKeyEvent, type ModalScrollAction,
-} from "./journal-nav-keys";
-
+  type JournalNavDirection, type JournalNavPage } from "./journal-nav-keys";
+export { applyModalScrollKey, computeJournalScrollDelta, cycleIndex, isElementVisible,
+  isModalActivateKey, isModalDismissKey, mapLandStepDelta, modalBracketDelta, modalDigitIndex,
+  modalScrollDelta, optionsTrackStep, pickNotesScrollTarget, stepGridCardIndex,
+  type JournalNavDirection, type JournalNavPage, type ModalDigitKeyEvent,
+  type ModalScrollAction } from "./journal-nav-keys";
 export type JournalNavHost = {
   book: HTMLElement; notesPage: HTMLElement; stickersPage: HTMLElement; optionsPage: HTMLElement;
   soundPage: HTMLElement; playPage: HTMLElement; jukebox: HTMLElement; mapRoot: HTMLElement;
@@ -22,15 +17,12 @@ export type JournalNavHost = {
   selectMapFilterByIndex?: (index: number) => boolean; stepTrack: (delta: -1 | 1) => void;
   resetJukebox?: () => boolean; togglePins?: () => boolean;
 };
-
 const navPages: readonly JournalNavPage[] = ["notes", "map", "options"];
-
 /** Interactive controls on the Journal NOTES spread owning horizontal Arrow focus stepping. */
 export const JOURNAL_NOTES_HORIZONTAL_SELECTOR =
   ".journal-slot.is-inspectable, .journal-camp-target, .journal-camp-btn, .journal-treat-pill, " +
   "button.journal-gems, button.journal-audio, button.journal-bestiary-banner, " +
   "button.journal-ribbons-banner, button.journal-pins-banner";
-
 function scrollPane(pane: HTMLElement, dy: number): boolean {
   if (pane.scrollHeight <= pane.clientHeight + 1) return false;
   const before = pane.scrollTop;
@@ -38,12 +30,9 @@ function scrollPane(pane: HTMLElement, dy: number): boolean {
   pane.scrollTop = Math.max(0, Math.min(maxScroll, before + dy));
   return pane.scrollTop !== before;
 }
-
 function focusControl(target: HTMLElement | undefined): boolean {
   if (target === undefined) return false;
-  target.focus();
-  target.scrollIntoView?.({ block: "nearest" });
-  return true;
+  target.focus(); target.scrollIntoView?.({ block: "nearest" }); return true;
 }
 
 /** Creates the keyboard and gamepad navigation controller for an open Journal book. */

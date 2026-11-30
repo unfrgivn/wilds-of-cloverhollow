@@ -1,21 +1,14 @@
 import { Assets, Container, Graphics, type Sprite, type Spritesheet } from "pixi.js";
-import {
-  isPressurePlateActive, isPuzzleSolved, isSteppingStoneGroupLit, mirrorOrientation,
-  pushablePosition, tracePrismBeams, type Area, type State, type World,
-} from "../core";
+import { isPressurePlateActive, isPuzzleSolved, isSteppingStoneGroupLit, mirrorOrientation,
+  pushablePosition, tracePrismBeams, type Area, type State, type World } from "../core";
 import { interpolatePoint } from "./camera";
-import {
-  BEAM_GLOW_POOL_SIZE, createFxSprite, drawPuzzleFx, placeShadow, pushableFrame,
-  SOLVE_SPARKLE_COUNT,
-} from "./puzzles-render-fx";
-import {
-  bellStyleTint, createEmptyPuzzleProps, mountAreaPuzzleProps, type MountedPuzzleProps,
-} from "./puzzles-render-props";
+import { BEAM_GLOW_POOL_SIZE, createFxSprite, drawPuzzleFx, placeShadow, pushableFrame,
+  SOLVE_SPARKLE_COUNT } from "./puzzles-render-fx";
+import { bellStyleTint, createEmptyPuzzleProps, mountAreaPuzzleProps,
+  type MountedPuzzleProps } from "./puzzles-render-props";
 import type { VfxTextures } from "./vfx-textures";
-
 export { LANTERN_BEAM_COLOR, SOLAR_BEAM_COLOR, prismBeamColor } from "./puzzles-render-fx";
 export { bellStyleTint, createEmptyPuzzleProps, mountAreaPuzzleProps };
-
 export const PUZZLE_ATLAS_ALIAS = "puzzle-props-sheet";
 export const PUZZLE_ATLAS_URL = "assets/puzzles/puzzles.json";
 

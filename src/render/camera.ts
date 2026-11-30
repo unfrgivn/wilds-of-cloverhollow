@@ -277,20 +277,9 @@ export class CameraDirector {
       : computeParallaxOffset(camera, area, effView, 0.025, 12, parallaxEnabled);
 
     return {
-      canInterpolate,
-      alpha,
-      playerPos,
-      camera,
-      zoom: this._zoom,
-      baseScale,
-      zoomScale,
-      zoomOffsetX,
-      zoomOffsetY,
-      shakeOffset: this._shakeOffset,
-      battleShake,
-      parallaxOver,
-      parallaxAmbient,
-      framing: this._framing,
+      canInterpolate, alpha, playerPos, camera, zoom: this._zoom, baseScale, zoomScale,
+      zoomOffsetX, zoomOffsetY, shakeOffset: this._shakeOffset, battleShake, parallaxOver,
+      parallaxAmbient, framing: this._framing,
     };
   }
 }

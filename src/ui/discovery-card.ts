@@ -140,14 +140,10 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   dismissBtn.title = "Next step or close (Enter / Space)";
   const dismissHint = element("span", "discovery-dismiss-hint", actions);
 
-  let openState = false;
-  let activeStep: DiscoveryCardStepView | null = null;
-  let lastIcon: DiscoveryIconKind | null = null;
-  let lastSig = "";
-  let dotButtons: HTMLButtonElement[] = [];
-  let previousFocus: HTMLElement | null = null;
-  let dismissHandler: () => void = () => undefined;
-  let primaryHandler: (() => void) | null = null;
+  let openState = false, activeStep: DiscoveryCardStepView | null = null;
+  let lastIcon: DiscoveryIconKind | null = null, lastSig = "";
+  let dotButtons: HTMLButtonElement[] = [], previousFocus: HTMLElement | null = null;
+  let dismissHandler: () => void = () => undefined, primaryHandler: (() => void) | null = null;
   let backHandler: () => void = () => undefined;
   let selectStepHandler: (index: number) => void = () => undefined;
 

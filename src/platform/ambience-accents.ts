@@ -285,13 +285,7 @@ export function createAmbienceAccents(
   };
 
   return {
-    playBirdChirp,
-    playWaveShimmer,
-    playHearthCrackle,
-    playEnchantedChime,
-    playCaveDrop,
-    playCafeClink,
-    playMountainGust,
-    playArcadeChime,
+    playBirdChirp, playWaveShimmer, playHearthCrackle, playEnchantedChime,
+    playCaveDrop, playCafeClink, playMountainGust, playArcadeChime,
   };
 }

@@ -3,21 +3,15 @@ import type { CompanionAudioEffect } from "../platform/audio";
 import { createPreferenceStore, type PreferenceAdapter } from "../platform/preference-store";
 import { createDiscoveryCard, type DiscoveryCardOverlay } from "../ui/discovery-card";
 import { modalDigitIndex } from "../ui/journal-nav";
-import {
-  captureSnapshot, detectUnlockedDiscoveries, diffNewDiscoveries, snapshotMatches,
-  type DiscoveryWorld, type ObserveSnapshot,
-} from "./discoveries-detect";
-import {
-  buildDiscoveryCardView, DISCOVERY_CATALOG, DISCOVERY_PREFS_KEY, parseSeenDiscoveries,
-  resolveDiscoverySteps, serializeSeenDiscoveries, type DiscoveryId, type DiscoveryInputContext,
-} from "./discovery-catalog";
+import { captureSnapshot, detectUnlockedDiscoveries, diffNewDiscoveries, snapshotMatches,
+  type DiscoveryWorld, type ObserveSnapshot } from "./discoveries-detect";
+import { buildDiscoveryCardView, DISCOVERY_CATALOG, DISCOVERY_PREFS_KEY, parseSeenDiscoveries,
+  resolveDiscoverySteps, serializeSeenDiscoveries, type DiscoveryId,
+  type DiscoveryInputContext } from "./discovery-catalog";
 import type { ShortcutKeyEvent } from "./overlay-gates";
-
 export * from "./discovery-catalog";
-export {
-  detectUnlockedDiscoveries, diffNewDiscoveries, type DiscoveryWorld,
-} from "./discoveries-detect";
-
+export { detectUnlockedDiscoveries, diffNewDiscoveries,
+  type DiscoveryWorld } from "./discoveries-detect";
 const NAV_AXIS_THRESHOLD = 0.5;
 
 export type DiscoveryControllerDeps = (

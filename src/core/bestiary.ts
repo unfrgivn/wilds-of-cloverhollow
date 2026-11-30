@@ -5,14 +5,12 @@ import type { CheckSpec, Critter, FeelingId, State, World } from "./types";
 
 export type BestiaryCategory = "wild" | "boss";
 export type BestiaryFilter = "all" | "calmed" | "uncalmed" | "bosses";
-
 export type BestiaryFeeling = { id: FeelingId; label: string; answerLabel: string };
 export type BestiaryCheckStyle = { kind: CheckSpec["kind"]; label: string; tip: string };
 export type BestiaryPhase2Tell = {
   phaseTitle: string; rhythmLabel: string; signatureCheckKind: CheckSpec["kind"];
   signatureCheckLabel: string; tip: string;
 };
-
 export type BestiaryEntry = {
   stickerId: string; critterId: string; species: string; frame: string;
   category: BestiaryCategory; calmed: boolean; displayName: string; chaosName: string | null;
@@ -21,17 +19,12 @@ export type BestiaryEntry = {
   checkStyle: BestiaryCheckStyle | null; windUpTell: string | null;
   phase2Tell: BestiaryPhase2Tell | null; formations: string[];
 };
-
 export type BestiarySummary = {
   calmedCount: number; totalCount: number; bossesCalmed: number; bossesTotal: number;
   entries: BestiaryEntry[];
 };
-
-export type BestiaryWorld = Pick<
-  World,
-  "areas" | "battle" | "critters" | "lands" | "party" | "stickers" | "storyVariable" | "treats"
->;
-
+export type BestiaryWorld = Pick<World,
+  "areas" | "battle" | "critters" | "lands" | "party" | "stickers" | "storyVariable" | "treats">;
 export type BestiaryState = Pick<State, "area" | "calms" | "critters" | "ink" | "stickers">;
 
 export const CHECK_STYLE_LABELS: Readonly<

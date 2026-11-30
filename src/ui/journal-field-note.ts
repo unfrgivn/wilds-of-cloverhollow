@@ -78,8 +78,7 @@ export function createJournalFieldOverlays(options?: {
     ribbons: false, hearts: false, encore: false, jukebox: false, postcards: false, pins: false,
   };
   const treasures = createJournalTreasuresCard(
-    { onVisibilityChange: () => syncVisibility(), onStep: options?.onStep },
-  );
+    { onVisibilityChange: () => syncVisibility(), onStep: options?.onStep });
   const attachOverlay = (overlay: HTMLElement): void => {
     const host = options?.focusRoot ?? treasures.backdrop.parentElement;
     if (host !== null && overlay.parentElement !== host) host.append(overlay);
@@ -96,8 +95,8 @@ export function createJournalFieldOverlays(options?: {
     onClose: () => { if (returnToTreasures[key] && treasures.isOpen()) treasures.setCovered(false);
       returnToTreasures[key] = false; },
   });
-  const weatherAlmanac = createJournalWeatherAlmanac({ ...peerHooks("weather"),
-    onSelectMode: options?.onWeatherSelect });
+  const weatherAlmanac = createJournalWeatherAlmanac(
+    { ...peerHooks("weather"), onSelectMode: options?.onWeatherSelect });
   const ribbonsShowcase = createJournalRibbonsShowcase(peerHooks("ribbons"));
   const heartsAlbum = createJournalHeartsAlbum(peerHooks("hearts"));
   const encoreCase = createJournalEncoreCase(peerHooks("encore"));
@@ -110,35 +109,30 @@ export function createJournalFieldOverlays(options?: {
   const badgesShowcase = createJournalBadgesShowcase({ ...peerHooks("pins"),
     onToggleBadge: (id) => options?.onToggleBadge?.(id),
     onBuyBadge: (id) => options?.onBuyBadge?.(id), onFilterChange: options?.onBadgesFilter });
-  const chronicle = createJournalChronicle({ ...peerHooks("chronicle"),
-    onTabChange: options?.onJukeboxFilter });
+  const chronicle = createJournalChronicle(
+    { ...peerHooks("chronicle"), onTabChange: options?.onJukeboxFilter });
   const skillBook = createJournalSkillBook({ ...peerHooks("skills"), onStep: options?.onStep });
   const arcade = createJournalArcadeLedger({ ...peerHooks("arcade"), onStep: options?.onStep });
-  const cast = createJournalCastYearbook({ ...peerHooks("cast"),
-    onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter });
+  const cast = createJournalCastYearbook(
+    { ...peerHooks("cast"), onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter });
   const worldAtlas = createJournalWorldAtlas({ ...peerHooks("atlas"), onStep: options?.onStep,
     onFilterChange: options?.onJukeboxFilter, onSelectTrack: options?.onSelectTrack });
-  const peerModals = {
-    chronicle, skills: skillBook, arcade, cast, atlas: worldAtlas, weather: weatherAlmanac,
-    ribbons: ribbonsShowcase, hearts: heartsAlbum, encore: encoreCase,
-    jukebox: jukeboxAlbum, postcards: postcardsAlbum, pins: badgesShowcase,
-  };
-  treasures.shelf.append(
-    chronicle.treasuresBtn, skillBook.treasuresBtn, cast.treasuresBtn,
+  const peerModals = { chronicle, skills: skillBook, arcade, cast, atlas: worldAtlas,
+    weather: weatherAlmanac, ribbons: ribbonsShowcase, hearts: heartsAlbum, encore: encoreCase,
+    jukebox: jukeboxAlbum, postcards: postcardsAlbum, pins: badgesShowcase };
+  treasures.shelf.append(chronicle.treasuresBtn, skillBook.treasuresBtn, cast.treasuresBtn,
     heartsAlbum.treasuresBtn, badgesShowcase.treasuresBtn, ribbonsShowcase.treasuresBtn,
     encoreCase.treasuresBtn, arcade.treasuresBtn, worldAtlas.treasuresBtn,
-    jukeboxAlbum.treasuresBtn, postcardsAlbum.treasuresBtn, weatherAlmanac.treasuresBtn,
-  );
-  const gemsLedger = createJournalGemsLedger({ onBeforeOpen: () => clearPeers("gems"),
-    onVisibilityChange: () => syncVisibility() });
+    jukeboxAlbum.treasuresBtn, postcardsAlbum.treasuresBtn, weatherAlmanac.treasuresBtn);
+  const gemsLedger = createJournalGemsLedger(
+    { onBeforeOpen: () => clearPeers("gems"), onVisibilityChange: () => syncVisibility() });
   type ChildModal = {
     overlay: HTMLElement; isOpen: () => boolean; close: () => void;
     handleKeydown: (event: KeyboardEvent) => boolean; stepTab?: (delta: -1 | 1) => boolean;
   };
   const childModals: readonly ChildModal[] = [
     chronicle, skillBook, arcade, cast, worldAtlas, badgesShowcase, postcardsAlbum, jukeboxAlbum,
-    encoreCase, heartsAlbum, weatherAlmanac, ribbonsShowcase, gemsLedger,
-  ];
+    encoreCase, heartsAlbum, weatherAlmanac, ribbonsShowcase, gemsLedger];
   const hasOpen = (): boolean =>
     treasures.isOpen() || inspectedItem !== null || childModals.some((modal) => modal.isOpen());
   const isTreasuresCovered = (): boolean =>
@@ -222,8 +216,7 @@ export function createJournalFieldOverlays(options?: {
     });
   }
   const closeAll = (): void => { clearPeers(); lastNotifiedOpen = false; };
-  const topOverlay = (): HTMLElement | null =>
-    childModals.find((modal) => modal.isOpen())?.overlay ??
+  const topOverlay = (): HTMLElement | null => childModals.find((m) => m.isOpen())?.overlay ??
     (treasures.isOpen() ? treasures.backdrop : inspectedItem !== null ? fieldBackdrop : null);
   const dismiss = (): boolean => {
     for (const modal of childModals) { if (modal.isOpen()) { modal.close(); return true; } }
@@ -276,8 +269,7 @@ export function createJournalFieldOverlays(options?: {
       if (childModals.some((modal) => modal.handleKeydown(event))) return true;
       if (treasures.handleKeydown(event)) return true;
       if (inspectedItem === null) return false;
-      const unmod = !event.ctrlKey && !event.metaKey && !event.altKey;
-      const { key, code } = event;
+      const unmod = !event.ctrlKey && !event.metaKey && !event.altKey, { key, code } = event;
       const swallow = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
       if (event.repeat && unmod && (key === "Backspace" || code === "Backspace" ||
         key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight" ||

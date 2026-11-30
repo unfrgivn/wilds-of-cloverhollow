@@ -2,21 +2,16 @@ import "./journal-badges.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
-import {
-  buildEquippedChip, buildPinCard, buildPinTriggers, createPinEmblem, isFocusableTarget,
-  makeButton, pinEmblemMarkup, viewSignature,
-  type JournalBadgeRenderEntry, type JournalBadgesFilter, type JournalBadgesRenderView,
-} from "./journal-badges-card";
-import {
-  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex } from "./journal-nav";
-import {
-  createBadgesLoadoutPanel, createEquippedEffectsBox,
+import { buildEquippedChip, buildPinCard, buildPinTriggers, createPinEmblem, isFocusableTarget,
+  makeButton, pinEmblemMarkup, viewSignature, type JournalBadgeRenderEntry,
+  type JournalBadgesFilter, type JournalBadgesRenderView } from "./journal-badges-card";
+import { applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey,
+  modalBracketDelta, modalDigitIndex } from "./journal-nav";
+import { createBadgesLoadoutPanel, createEquippedEffectsBox,
   syncEquippedEffects } from "./journal-badges-loadout";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import { focusableOverlayButtons } from "./journal-overlay-nav";
-export {
-  pinEmblemMarkup, type JournalBadgeRenderEntry, type JournalBadgesFilter,
+export { pinEmblemMarkup, type JournalBadgeRenderEntry, type JournalBadgesFilter,
   type JournalBadgesRenderView };
 const FILTER_ORDER: readonly JournalBadgesFilter[] = ["all", "owned", "shop"];
 

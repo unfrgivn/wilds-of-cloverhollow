@@ -137,10 +137,8 @@ function stepTick(
     events: [],
   };
   if (state.transition !== null) {
-    const transition = state.transition;
-    const elapsed = transition.elapsed + 1;
-    const held = moveDirection(input.move);
-    const limit = world.tunables.doorFadeTicks;
+    const transition = state.transition, elapsed = transition.elapsed + 1;
+    const held = moveDirection(input.move), limit = world.tunables.doorFadeTicks;
     if (transition.phase === "out" && elapsed >= limit) {
       const targetArea = world.areas[transition.target.area];
       if (targetArea === undefined) throw new Error("Unknown transition area");
@@ -153,8 +151,7 @@ function stepTick(
         transition: { target: transition.target, phase: "in", elapsed: 0,
           ...(transition.tone === undefined ? {} : { tone: transition.tone }) },
         party: spawnParty(
-          world, state.ink, targetArea, spawn, state.party.map((m) => m.id), state.party,
-        ),
+          world, state.ink, targetArea, spawn, state.party.map((m) => m.id), state.party),
         safeSpot: { area: targetArea.id, spawn: transition.target.spawn },
         backLink: held === undefined ? undefined : { area: state.area, direction: held },
       }));
@@ -177,17 +174,14 @@ function stepTick(
     const puzzleConfirm = tryPuzzleConfirm(world, area, state, input);
     if (puzzleConfirm !== undefined) return { state: puzzleConfirm, events: [] };
     const pgConfirm = tryPlaygroundConfirm(
-      world, area, solidArea(world, state, area), state, input,
-    );
+      world, area, solidArea(world, state, area), state, input);
     if (pgConfirm !== undefined) return { state: pgConfirm, events: [] };
     if (target === undefined) {
       const restSpot = findRestSpot(world, state);
       if (restSpot !== null) {
         const totals = partyRestHealTotals(world, state);
-        if (totals.needsHeal) restHealEvent = {
-          type: "rest-heal", spotId: restSpot.id,
-          restoredLife: totals.restoredLife, restoredMagic: totals.restoredMagic,
-        };
+        if (totals.needsHeal) restHealEvent = { type: "rest-heal", spotId: restSpot.id,
+          restoredLife: totals.restoredLife, restoredMagic: totals.restoredMagic };
       }
     }
   }

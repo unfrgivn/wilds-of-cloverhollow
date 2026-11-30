@@ -5,9 +5,7 @@ import {
   type PrismReceiverDef, type PushableDef, type ResonanceBellDef, type State, type World,
 } from "../core";
 
-export const BEAM_GLOW_POOL_SIZE = 20;
-export const SOLVE_SPARKLE_COUNT = 14;
-export const SOLVE_BURST_TICKS = 36;
+export const BEAM_GLOW_POOL_SIZE = 20, SOLVE_SPARKLE_COUNT = 14, SOLVE_BURST_TICKS = 36;
 export const LASSO_RAINBOW: readonly number[] = [
   0xf48fb1, 0xffcc80, 0xfff59d, 0xa5d6a7, 0x90caf9,
 ];
@@ -17,15 +15,11 @@ export const SPARKLE_TINTS: readonly number[] = [
 export const NOTE_COLORS: Readonly<Record<Direction, number>> = {
   up: 0xf27474, right: 0xf5cb5c, down: 0x6bc78b, left: 0x6cb5f5,
 };
-
 export type PrismBeamsSnapshot = {
   segments: { from: Point; to: Point; requiresLantern?: boolean }[];
-  activeEmitters: string[];
-  energizedReceivers: string[];
+  activeEmitters: string[]; energizedReceivers: string[];
 };
-
-export const SOLAR_BEAM_COLOR = 0xffd98a;
-export const LANTERN_BEAM_COLOR = 0xb98eff;
+export const SOLAR_BEAM_COLOR = 0xffd98a, LANTERN_BEAM_COLOR = 0xb98eff;
 
 /** Picks golden-amber solar tint vs. Blacklight Lantern tint for a prism beam. */
 export function prismBeamColor(

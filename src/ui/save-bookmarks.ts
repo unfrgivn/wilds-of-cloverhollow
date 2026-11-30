@@ -97,8 +97,8 @@ export function createSaveBookmarks(
       copyTargetBtns[0].hidden = true; copyTargetBtns[1].hidden = true; cancelCopyBtn.hidden = true;
       return;
     }
-    const fromSlot = prompt.from; setText(promptTitle, `Copy Bookmark ${fromSlot}`);
-    const fromLabel = cardForSlot(lastView, fromSlot).summary.areaLabel;
+    const fromSlot = prompt.from, fromLabel = cardForSlot(lastView, fromSlot).summary.areaLabel;
+    setText(promptTitle, `Copy Bookmark ${fromSlot}`);
     setText(promptBody, `Choose a bookmark page to copy ${fromLabel} onto:`);
     promptActions.classList.remove("is-row"); keepBtn.hidden = true; confirmEraseBtn.hidden = true;
     BOOKMARK_SLOTS.filter((s) => s !== fromSlot).forEach((targetSlot, idx) => {
@@ -106,8 +106,7 @@ export function createSaveBookmarks(
       if (btn === undefined || lastView === null) return;
       const target = cardForSlot(lastView, targetSlot).summary;
       btn.hidden = false; btn.dataset.target = String(targetSlot);
-      setText(btn, target.occupied
-        ? `Bookmark ${targetSlot} · Replace (${target.areaLabel})`
+      setText(btn, target.occupied ? `Bookmark ${targetSlot} · Replace (${target.areaLabel})`
         : `Bookmark ${targetSlot} · Empty page`);
     });
     cancelCopyBtn.hidden = false;
@@ -134,8 +133,7 @@ export function createSaveBookmarks(
   };
   const onCardSelect = (slot: SlotIndex): void => {
     const changed = openFlag && !needsInitialFocus && prompt === null && slot !== selectedSlot;
-    selectedSlot = slot; syncSelected();
-    if (changed) callbacks.onFeedback?.("select");
+    selectedSlot = slot; syncSelected(); if (changed) callbacks.onFeedback?.("select");
   };
   const cards: readonly [CardNodes, CardNodes, CardNodes] = [
     buildCardNodes(1, list, onCardSelect, onCardAction),
@@ -144,8 +142,7 @@ export function createSaveBookmarks(
   ];
   closeBtn.addEventListener("click", () => callbacks.onClose());
   overlay.addEventListener("click", (e) => {
-    if (e.target !== overlay) return;
-    if (prompt !== null) dismissPrompt(); else callbacks.onClose();
+    if (e.target === overlay) { if (prompt !== null) dismissPrompt(); else callbacks.onClose(); }
   });
   promptOverlay.addEventListener("click", (e) => {
     if (e.target === promptOverlay) dismissPrompt();
@@ -173,8 +170,7 @@ export function createSaveBookmarks(
     selectedSlot = s; syncSelected(); focusNode(cardPrimaryButton(selectedSlot));
   };
   const moveSlot = (delta: -1 | 1): void => {
-    nav(stepSlot(selectedSlot, delta));
-    callbacks.onFeedback?.("select"); callbacks.onNavigate?.();
+    nav(stepSlot(selectedSlot, delta)); callbacks.onFeedback?.("select"); callbacks.onNavigate?.();
   };
   const openCopyForSelected = (): boolean => {
     if (lastView === null || !cardForSlot(lastView, selectedSlot).summary.occupied) return false;
@@ -238,8 +234,7 @@ export function createSaveBookmarks(
       setText(countPill, `${view.slots.filter((e) => e.summary.occupied).length} / 3 Filled`);
       updateCardDom(cards[0], view.slots[0], selectedSlot);
       updateCardDom(cards[1], view.slots[1], selectedSlot);
-      updateCardDom(cards[2], view.slots[2], selectedSlot);
-      renderPrompt();
+      updateCardDom(cards[2], view.slots[2], selectedSlot); renderPrompt();
       const hint = saveBookmarksFooterHint(view.inputMode ?? "keyboard", view.touchActive ?? false);
       setText(statusEl, statusText); setText(hintEl, hint);
       if (needsInitialFocus) { needsInitialFocus = false; nav(view.activeSlot); }
@@ -285,14 +280,14 @@ export function createSaveBookmarks(
       if (!openFlag) return false;
       if (frame.cancel && !prev.cancel) { performNav("cancel"); return true; }
       if (bumperStep === 1 || (frame.move.y > 0.5 && prev.move.y <= 0.5))
-        { performNav("down"); return true; }
+        return (performNav("down"), true);
       if (bumperStep === -1 || (frame.move.y < -0.5 && prev.move.y >= -0.5))
-        { performNav("up"); return true; }
-      if (frame.move.x > 0.5 && prev.move.x <= 0.5) { performNav("right"); return true; }
-      if (frame.move.x < -0.5 && prev.move.x >= -0.5) { performNav("left"); return true; }
-      if (frame.confirm && !prev.confirm) { performNav("confirm"); return true; }
+        return (performNav("up"), true);
+      if (frame.move.x > 0.5 && prev.move.x <= 0.5) return (performNav("right"), true);
+      if (frame.move.x < -0.5 && prev.move.x >= -0.5) return (performNav("left"), true);
+      if (frame.confirm && !prev.confirm) return (performNav("confirm"), true);
       if (prompt === null && frame.menu && !prev.menu)
-        { if (!openCopyForSelected()) callbacks.onClose(); return true; }
+        return (openCopyForSelected() || callbacks.onClose(), true);
       return false;
     },
   };

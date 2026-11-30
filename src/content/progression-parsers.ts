@@ -87,30 +87,23 @@ export function partyErrors(
 }
 
 export function parseStickers(value: unknown, file: string): StickerCatalogue {
-  field(
-    record(value) && typeof value.slots === "number" && Array.isArray(value.catalogue),
-    file, "stickers",
-  );
+  field(record(value) && typeof value.slots === "number" && Array.isArray(value.catalogue),
+    file, "stickers");
   field(value.slots >= 0, file, "slots");
   const catalogue = value.catalogue.map((item, index) => {
-    field(
-      record(item) && typeof item.id === "string" && typeof item.name === "string" &&
-        typeof item.critter === "string" && typeof item.frame === "string",
-      file, `catalogue.${index}`,
-    );
+    field(record(item) && typeof item.id === "string" && typeof item.name === "string" &&
+      typeof item.critter === "string" && typeof item.frame === "string",
+      file, `catalogue.${index}`);
     return { id: item.id, name: item.name, critter: item.critter, frame: item.frame };
   });
   return { slots: value.slots, catalogue };
 }
-
 export function parseLevels(value: unknown, file: string): LevelContent {
   field(record(value), file, "object");
   const rawThresholds = value.thresholds;
-  field(
-    array(rawThresholds) && rawThresholds.length === 99 &&
-      rawThresholds.every((item): item is number => isInteger(item) && item >= 0),
-    file, "thresholds",
-  );
+  field(array(rawThresholds) && rawThresholds.length === 99 &&
+    rawThresholds.every((item): item is number => isInteger(item) && item >= 0),
+    file, "thresholds");
   const rawStats = value.stats;
   field(record(rawStats), file, "stats");
   const stat = (name: string): number => integerIn(rawStats, name, 0, file, `stats.${name}`);

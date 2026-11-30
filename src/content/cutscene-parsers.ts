@@ -23,22 +23,11 @@ const EMOTES: readonly CutsceneEmoteKind[] = [
 const EFFECTS: readonly CutsceneEffectKind[] = [
   "purple-fizz", "purple-puff", "sparkle-burst", "pinecone-burst",
 ];
-
-function isPose(value: unknown): value is CutscenePose {
-  return POSES.some((item) => item === value);
-}
-
-function isEmote(value: unknown): value is CutsceneEmoteKind {
-  return EMOTES.some((item) => item === value);
-}
-
-function isEffect(value: unknown): value is CutsceneEffectKind {
-  return EFFECTS.some((item) => item === value);
-}
-
-function isActorTarget(value: string): value is `actor:${string}` {
-  return value.startsWith("actor:") && value.slice("actor:".length).trim().length > 0;
-}
+const isPose = (v: unknown): v is CutscenePose => POSES.some((item) => item === v);
+const isEmote = (v: unknown): v is CutsceneEmoteKind => EMOTES.some((item) => item === v);
+const isEffect = (v: unknown): v is CutsceneEffectKind => EFFECTS.some((item) => item === v);
+const isActorTarget = (v: string): v is `actor:${string}` =>
+  v.startsWith("actor:") && v.slice("actor:".length).trim().length > 0;
 
 function parseCameraTarget(
   value: unknown,

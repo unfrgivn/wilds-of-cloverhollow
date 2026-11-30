@@ -3,20 +3,14 @@ import { distance, pointInPolygon, resolveCollision, validResolved } from "./geo
 import { fluteTierBonuses } from "./workbench";
 import { frozenBase, openFluteWheel, stepFluteWheel } from "./puzzles-flute";
 import { stepLassoSwing, triggerLasso } from "./puzzles-lasso";
-import {
-  DEFAULT_PLATE_RADIUS, DEFAULT_PUSHABLE_RADIUS, availableHoldCompanion, evaluatePuzzleGoals,
+import { DEFAULT_PLATE_RADIUS, DEFAULT_PUSHABLE_RADIUS, availableHoldCompanion, evaluatePuzzleGoals,
   facingBetween, isPuzzleSolved, isSteppingStoneGroupLit, mirrorOrientation, nearbyResonanceBell,
   nudgeOutOfUnlitGaps, pruneAreaState, pushablePosition, resetPushable, rotateOrientation,
   targetPuzzleAction, type AreaPuzzleState, type PressurePlateDef, type PushableLiveState,
-  type PuzzleActionTarget,
-} from "./puzzles-queries";
-
+  type PuzzleActionTarget } from "./puzzles-queries";
 export * from "./puzzles-queries";
 export { openFluteWheel, stepFluteWheel, stepLassoSwing, triggerLasso };
-
-const PUSH_WALK_SPEED = 2.4;
-const SNOWBALL_SLIDE_SPEED = 6.0;
-const SNOWBALL_PLATE_SNAP = 14;
+const PUSH_WALK_SPEED = 2.4, SNOWBALL_SLIDE_SPEED = 6.0, SNOWBALL_PLATE_SNAP = 14;
 
 export function applyPuzzleConfirm(
   world: World, area: Area, state: State, input: State["previousInput"], action: PuzzleActionTarget,

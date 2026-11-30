@@ -257,32 +257,23 @@ export function blipFrequency(
       frequency: baseFrequency,
       endFrequency:
         voice.glide === undefined ? undefined : Number((baseFrequency * voice.glide).toFixed(2)),
-      wave: voice.wave,
-      duration: voice.duration,
-      gain: voice.gain,
-      harmonic: voice.harmonic,
+      wave: voice.wave, duration: voice.duration, gain: voice.gain, harmonic: voice.harmonic,
     };
   }
   const upbeat = effective.upbeatStep === true && step % 2 === 1 ? 1.03 : 1;
   const frequency = Number((baseFrequency * effective.pitchScale * upbeat).toFixed(2));
   const gain = Number((voice.gain * effective.gainScale).toFixed(4));
-  const duration =
-    effective.durationScale === undefined
-      ? voice.duration
-      : Number((voice.duration * effective.durationScale).toFixed(4));
-  const baseGlide =
-    effective.steadyGlide === true && voice.glide !== undefined
-      ? 1 + (voice.glide - 1) * 0.45
-      : (voice.glide ?? 1);
+  const duration = effective.durationScale === undefined ? voice.duration
+    : Number((voice.duration * effective.durationScale).toFixed(4));
+  const baseGlide = effective.steadyGlide === true && voice.glide !== undefined
+    ? 1 + (voice.glide - 1) * 0.45 : (voice.glide ?? 1);
   const hasGlide = voice.glide !== undefined || effective.glideScale !== 1;
   const endFrequency = hasGlide
-    ? Number((frequency * baseGlide * effective.glideScale).toFixed(2))
-    : undefined;
+    ? Number((frequency * baseGlide * effective.glideScale).toFixed(2)) : undefined;
   return {
     frequency, endFrequency, wave: voice.wave, duration, gain, harmonic: voice.harmonic,
   };
 }
-
 export function trackScaleNotes(track: MusicTrack): readonly number[] {
   return TRACK_SCALES[track];
 }

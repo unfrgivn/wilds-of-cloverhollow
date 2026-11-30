@@ -777,6 +777,11 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       await expect(meter).toHaveAttribute("role", "progressbar");
       await expect(meter).toHaveAttribute("aria-valuemax", "7");
       await expect(meter).toHaveAttribute("aria-valuenow", "2");
+      await expect(meter).toHaveAttribute("aria-valuetext", "2/7 styled (29%)");
+      await expect(meter).toHaveAttribute(
+        "title",
+        "Cozy room style progress: 2 of 7 milestones completed (29%)",
+      );
       await expect(banner.locator(".decor-style-chip")).toHaveCount(4);
       await expect(banner.locator('[data-style-chip="swatches"]')).toHaveText("Swatches 2/4");
 
@@ -802,12 +807,26 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       // Buy Velvet Pedestals & verify progress bar increments live from 2/7 -> 3/7.
       await picker.locator("[data-pedestal-buy-coins]").click();
       await expect(meter).toHaveAttribute("aria-valuenow", "3");
+      await expect(meter).toHaveAttribute("aria-valuetext", "3/7 styled (43%)");
+      await expect(meter).toHaveAttribute(
+        "title",
+        "Cozy room style progress: 3 of 7 milestones completed (43%)",
+      );
       await expect(banner.locator('[data-style-chip="pedestals"]')).toHaveClass(/is-done/);
 
       // Inspect Visiting Friends section: active watercolor medallion, count pill, one-tap chips.
       const visitors = picker.locator('[data-decor-visitors="true"]');
       await visitors.scrollIntoViewIfNeeded();
       await expect(visitors.locator('[data-visitor-count="4"]')).toHaveText("4 Friends");
+      const cycleBtn = visitors.locator("[data-cycle-visitor]");
+      await expect(cycleBtn).toHaveAttribute(
+        "aria-label",
+        "Invite next visiting friend (4 friends available)",
+      );
+      await expect(cycleBtn).toHaveAttribute(
+        "title",
+        "Invite next visiting friend (4 friends available)",
+      );
       const medallion = visitors.locator(".decor-visitor-medallion");
       await expect(medallion).toBeVisible();
       await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
@@ -828,6 +847,13 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       await expect(medallion).toHaveAttribute("data-cast", "fern");
       await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
       await expect(fernChip).toHaveAttribute("aria-pressed", "true");
+      const fernLabel = (await fernChip.getAttribute("aria-label")) ?? "";
+      expect(fernLabel).toMatch(/^Ranger Fern — currently visiting: .+/);
+      await expect(fernChip).toHaveAttribute("title", fernLabel);
+      const rosieChip = visitors.locator('[data-invite-visitor="rosie"]');
+      const rosieLabel = (await rosieChip.getAttribute("aria-label")) ?? "";
+      expect(rosieLabel).toMatch(/^.+ — invite to Clubhouse: .+/);
+      await expect(rosieChip).toHaveAttribute("title", rosieLabel);
 
       if (
         process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&

@@ -82,12 +82,15 @@ export function buildDecorStyleBanner(state: State): HTMLDivElement {
   const top = element("div", "decor-style-top", banner);
   element("span", "decor-style-label", top).textContent = "COZY ROOM STYLE";
 
+  const styleLabel =
+    `Cozy room style progress: ${p.completed} of ${p.total} milestones completed`;
   const meter = element("div", "decor-style-meter", top);
   meter.setAttribute("role", "progressbar"); meter.setAttribute("aria-valuemin", "0");
   meter.setAttribute("aria-valuemax", String(p.total));
   meter.setAttribute("aria-valuenow", String(p.completed));
-  meter.setAttribute("aria-label",
-    `Cozy room style progress: ${p.completed} of ${p.total} milestones completed`);
+  meter.setAttribute("aria-valuetext", `${p.completed}/${p.total} styled (${p.percent}%)`);
+  meter.setAttribute("aria-label", styleLabel);
+  meter.setAttribute("title", `${styleLabel} (${p.percent}%)`);
   const fill = element("span", "decor-style-meter-fill", meter);
   fill.setAttribute("aria-hidden", "true"); fill.style.width = `${p.percent}%`;
 
@@ -149,6 +152,8 @@ export function buildVisitorsSection(
   if (eligible.length < 2) return section;
   const cycleBtn = element("button", "decor-btn is-equip", row);
   cycleBtn.type = "button"; cycleBtn.dataset.cycleVisitor = "true";
+  const cycleLabel = `Invite next visiting friend (${eligible.length} friends available)`;
+  cycleBtn.setAttribute("aria-label", cycleLabel); cycleBtn.title = cycleLabel;
   cycleBtn.textContent = "Invite Next Friend";
   cycleBtn.addEventListener("click", () => {
     const cur = ctx.getState();
@@ -166,6 +171,10 @@ export function buildVisitorsSection(
     const chip = element("button", `decor-visitor-chip${selected ? " is-active" : ""}`, chips);
     chip.type = "button"; chip.dataset.inviteVisitor = visitor.id;
     chip.setAttribute("aria-pressed", selected ? "true" : "false");
+    const chipLabel =
+      `${visitor.name} — ${selected ? "currently visiting" : "invite to Clubhouse"}: ` +
+      visitor.blurb;
+    chip.setAttribute("aria-label", chipLabel); chip.title = chipLabel;
     const castId = visitorPortraitCast(visitor.id, miloRevealed);
     if (castId !== null) chip.append(createPortraitMedallion(castId, "happy", {
       size: 20, className: "decor-visitor-chip-medallion",

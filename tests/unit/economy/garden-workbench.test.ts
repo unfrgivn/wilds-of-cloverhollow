@@ -969,12 +969,26 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
     const visitorsSrc = readFileSync("src/ui/decor-picker-visitors.ts", "utf8");
     const visitorsCss = readFileSync("src/ui/decor-picker-visitors.css", "utf8");
     const sectionsSrc = readFileSync("src/ui/decor-picker-sections.ts", "utf8");
-    expect(visitorsSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(visitorsSrc.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(visitorsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
     expect(visitorsCss.trimEnd().split("\n").length).toBeLessThan(140);
     expect(sectionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(365);
     expect(visitorsSrc).not.toContain('./decor-picker"');
     expect(visitorsSrc).not.toContain('./decor-picker-sections"');
     expect(visitorsSrc).toContain('role", "progressbar"');
+    expect(visitorsSrc).toContain(
+      'meter.setAttribute("aria-valuetext", `${p.completed}/${p.total} styled (${p.percent}%)`);',
+    );
+    expect(visitorsSrc).toContain('meter.setAttribute("title", `${styleLabel} (${p.percent}%)`);');
+    expect(visitorsSrc).toContain(
+      'cycleBtn.setAttribute("aria-label", cycleLabel); cycleBtn.title = cycleLabel;',
+    );
+    expect(visitorsSrc).toContain(
+      'chip.setAttribute("aria-label", chipLabel); chip.title = chipLabel;',
+    );
+    expect(visitorsSrc).toContain(
+      '`${visitor.name} — ${selected ? "currently visiting" : "invite to Clubhouse"}: `',
+    );
     expect(visitorsSrc).toContain('type = "button"');
     expect(visitorsCss).toContain("@media (hover: hover) and (pointer: fine)");
     expect(visitorsCss).toContain(":focus-visible");

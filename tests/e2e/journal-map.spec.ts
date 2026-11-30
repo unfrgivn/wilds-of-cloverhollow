@@ -908,6 +908,12 @@ test.describe("Journal, Collections, and Valley Map", () => {
         const visitBadge = inspector.locator(".map-fs-visit-badge");
 
         // Land mode (Cloverhollow): progressbar visible, landmark visit badge hidden.
+        const revealedLand = overlay.locator('.map-fs-land.is-revealed[data-land="cloverhollow"]');
+        await expect(revealedLand).toHaveAttribute(
+          "aria-label",
+          "Cloverhollow (Bus stop unlocked)",
+        );
+        await expect(revealedLand).toHaveAttribute("title", "Cloverhollow (Bus stop unlocked)");
         await expect(inspector.locator(".map-fs-inspector-title")).toHaveText("Cloverhollow");
         await expect(progress).toBeVisible();
         await expect(progress.locator(".map-fs-land-progress-text")).toHaveText(
@@ -917,9 +923,14 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(progressBar).toHaveAttribute("aria-valuemin", "0");
         await expect(progressBar).toHaveAttribute("aria-valuemax", "4");
         await expect(progressBar).toHaveAttribute("aria-valuenow", "2");
+        await expect(progressBar).toHaveAttribute("aria-valuetext", "2 of 4 (50%)");
         await expect(progressBar).toHaveAttribute(
           "aria-label",
           "Landmarks explored in this region: 2 of 4",
+        );
+        await expect(progressBar).toHaveAttribute(
+          "title",
+          "Landmarks explored in this region: 2 of 4 (50%)",
         );
         await expect(visitBadge).toBeHidden();
         await expect(overlay.locator(".map-fs-story-maddie")).toHaveAttribute(
@@ -945,6 +956,10 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(inspector.locator(".map-fs-inspector-title")).toHaveText("Cloverhollow Plaza");
         await expect(visitBadge).toBeVisible();
         await expect(visitBadge).toHaveAttribute("data-visit", "visited");
+        await expect(visitBadge).toHaveAttribute(
+          "title",
+          "Area explored & stamped in your Explorer Book",
+        );
         await expect(visitBadge).toHaveText("✓ Visited");
 
         await page.keyboard.press("KeyP");
@@ -952,11 +967,13 @@ test.describe("Journal, Collections, and Valley Map", () => {
           "Cloverhollow School",
         );
         await expect(visitBadge).toHaveAttribute("data-visit", "unvisited");
+        await expect(visitBadge).toHaveAttribute("title", "Not yet visited — explore to stamp!");
         await expect(visitBadge).toHaveText("◇ Unvisited");
 
         await page.keyboard.press("KeyP");
         await expect(inspector.locator(".map-fs-inspector-title")).toHaveText("Meadow Park");
         await expect(visitBadge).toHaveAttribute("data-visit", "here");
+        await expect(visitBadge).toHaveAttribute("title", "Fae is currently here");
         await expect(visitBadge).toHaveText("★ Here");
         await expect(progress).toBeHidden();
 
@@ -1092,12 +1109,14 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(plazaPin.locator(".map-fs-landmark-check")).toBeVisible();
         await expect(plazaPin.locator(".map-fs-landmark-check")).toHaveText("✓");
         await expect(plazaPin).toHaveAttribute("aria-label", /Cloverhollow Plaza \(Visited/);
+        await expect(plazaPin).toHaveAttribute("title", /Cloverhollow Plaza \(Visited/);
 
         const schoolPin = overlay.locator('.map-fs-landmark[data-landmark="school"]');
         await expect(schoolPin).toBeVisible();
         await expect(schoolPin).toHaveAttribute("data-visited", "false");
         await expect(schoolPin.locator(".map-fs-landmark-check")).toHaveCount(0);
         await expect(schoolPin).toHaveAttribute("aria-label", /Cloverhollow School \(Unvisited/);
+        await expect(schoolPin).toHaveAttribute("title", /Cloverhollow School \(Unvisited/);
 
         const parkPin = overlay.locator('.map-fs-landmark[data-landmark="park"]');
         await expect(parkPin).toBeVisible();
@@ -1105,6 +1124,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(parkPin).toHaveAttribute("data-visited", "true");
         await expect(parkPin.locator(".map-fs-landmark-check")).toHaveCount(0);
         await expect(parkPin).toHaveAttribute("aria-label", /Meadow Park \(Fae is here/);
+        await expect(parkPin).toHaveAttribute("title", /Meadow Park \(Fae is here/);
 
         await expect(overlay.locator(".map-fs-story-maddie")).toHaveAttribute(
           "data-portrait-loaded",
@@ -1131,6 +1151,12 @@ test.describe("Journal, Collections, and Valley Map", () => {
 
         const treasures = page.locator(".journal-treasures-card");
         await expect(treasures).toBeVisible();
+        const blessingsMeter = treasures.locator(".journal-blessings-meter");
+        await expect(blessingsMeter).toHaveAttribute("aria-valuetext", "11/13 (85%)");
+        await expect(blessingsMeter).toHaveAttribute(
+          "title",
+          "Dream Blessings progress: 11 of 13 active",
+        );
         const exploredChip = treasures.locator(
           ".journal-mastery-pillars .journal-mastery-explored",
         );
@@ -2562,9 +2588,40 @@ test.describe("Journal, Collections, and Valley Map", () => {
       // Tab 4: 4-Act Story hides filter bar cleanly while displaying Grand Campaign Ribbon
       await card.locator('[data-chronicle-tab="campaign"]').click();
       await expect(card.locator(".journal-puzzle-filters")).toHaveCount(0);
-      await expect(
-        card.locator('.journal-acts-ribbon [role="progressbar"]'),
-      ).toHaveAttribute("aria-valuemax", "16");
+      const campaignBar = card.locator('.journal-acts-ribbon-track[role="progressbar"]');
+      await expect(campaignBar).toHaveAttribute("aria-valuemax", "16");
+      await expect(campaignBar).toHaveAttribute("aria-valuetext", /^\d+\/16 beats \(\d+%\)$/);
+      await expect(campaignBar).toHaveAttribute(
+        "title",
+        /^4-Act Campaign progress: \d+ of 16 story beats completed \(\d+%\)$/,
+      );
+      const actCards = card.locator(".journal-act-card");
+      await expect(actCards).toHaveCount(4);
+      for (let i = 0; i < 4; i += 1) {
+        const actCard = actCards.nth(i);
+        const summary = (await actCard.getAttribute("aria-label")) ?? "";
+        expect(summary).toMatch(
+          /^Act [1-4]: .+ \(.+\) — (Complete|In Progress|Upcoming) · \d+\/\d+ milestones$/,
+        );
+        await expect(actCard).toHaveAttribute("title", summary);
+        const actBar = actCard.locator('.journal-act-bar[role="progressbar"]');
+        await expect(actBar).toHaveAttribute("aria-valuetext", /^\d+\/\d+ milestones \(\d+%\)$/);
+        await expect(actBar).toHaveAttribute(
+          "title",
+          /^Act [1-4] progress: \d+ of \d+ milestones \(\d+%\)$/,
+        );
+      }
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m571-chronicle-acts-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
 
       // 2. Phone touch 874x402
       const phoneCtx = await browser.newContext({

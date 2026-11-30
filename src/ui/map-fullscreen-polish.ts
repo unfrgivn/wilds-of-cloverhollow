@@ -100,6 +100,12 @@ export type InspectorExploreSyncParams = {
   visitedIds: readonly string[];
 };
 
+const VISIT_STATUS_TOOLTIPS: Readonly<Record<LandmarkVisitStatus["kind"], string>> = {
+  here: "Fae is currently here",
+  visited: "Area explored & stamped in your Explorer Book",
+  unvisited: "Not yet visited — explore to stamp!",
+};
+
 /** Builds and syncs the Fullscreen Map Inspector's landmark visit pill & land progress bar. */
 export function createInspectorExploreStatus(): {
   badge: HTMLSpanElement; bar: HTMLDivElement; sync: (params: InspectorExploreSyncParams) => void;
@@ -112,6 +118,7 @@ export function createInspectorExploreStatus(): {
   const track = element("div", "map-fs-land-progress-track", bar);
   setAttribute(track, "role", "progressbar"); setAttribute(track, "aria-valuemin", "0");
   setAttribute(track, "aria-valuemax", "0"); setAttribute(track, "aria-valuenow", "0");
+  setAttribute(track, "aria-valuetext", "0 of 0 (0%)");
   const fill = element("div", "map-fs-land-progress-fill", track);
   setAttribute(fill, "aria-hidden", "true");
   return {
@@ -121,6 +128,7 @@ export function createInspectorExploreStatus(): {
         const st = resolveLandmarkVisitStatus(landmark, visitedIds);
         badge.hidden = false; bar.hidden = true;
         setText(badge, st.label); setAttribute(badge, "data-visit", st.kind);
+        setAttribute(badge, "title", VISIT_STATUS_TOOLTIPS[st.kind]);
         badge.classList.toggle("is-here", st.kind === "here");
         badge.classList.toggle("is-visited", st.kind === "visited");
         badge.classList.toggle("is-unvisited", st.kind === "unvisited");
@@ -131,10 +139,12 @@ export function createInspectorExploreStatus(): {
       if (p === null) { bar.hidden = true; return; }
       bar.hidden = false; bar.classList.toggle("is-complete", p.complete);
       setText(textNode, p.text); setText(pctNode, `${p.percent}%`);
+      const progressLabel = `Landmarks explored in this region: ${p.visited} of ${p.total}`;
       setAttribute(track, "aria-valuemax", String(p.total));
       setAttribute(track, "aria-valuenow", String(p.visited));
-      setAttribute(track, "aria-label",
-        `Landmarks explored in this region: ${p.visited} of ${p.total}`);
+      setAttribute(track, "aria-valuetext", `${p.visited} of ${p.total} (${p.percent}%)`);
+      setAttribute(track, "aria-label", progressLabel);
+      setAttribute(track, "title", `${progressLabel} (${p.percent}%)`);
       const w = `${p.percent}%`; if (fill.style.width !== w) fill.style.width = w;
     },
   };

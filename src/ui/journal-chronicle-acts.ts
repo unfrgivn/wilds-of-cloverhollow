@@ -29,9 +29,15 @@ export function campaignSignature(campaign: CampaignActsSummary | undefined): st
 
 /** Builds a single hand-inked Storybook Act card for the 2x2 4-Act Story grid. */
 export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
+  const statusText = act.status === "done"
+    ? "Complete" : act.status === "active" ? "In Progress" : "Upcoming";
+  const cardSummary =
+    `Act ${act.act}: ${act.title} (${act.region}) — ${statusText} · ` +
+    `${act.doneCount}/${act.totalCount} milestones`;
   const card = element("article", `journal-act-card is-${act.status}`);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-act", String(act.act)); setAttribute(card, "data-status", act.status);
+  setAttribute(card, "aria-label", cardSummary); setAttribute(card, "title", cardSummary);
   card.style.setProperty("--act-accent", act.accent);
   const head = element("div", "journal-act-head", card);
   const heading = element("div", "journal-act-heading", head);
@@ -47,17 +53,19 @@ export function buildCampaignActCard(act: CampaignActEntry): HTMLElement {
   const statusCls = act.status === "done" ? "is-done"
     : act.status === "active" ? "is-active" : "is-muted";
   element("span", `journal-chronicle-pill ${statusCls}`, meta).textContent =
-    act.status === "done" ? "✓ Complete" : act.status === "active" ? "In Progress" : "Upcoming";
+    act.status === "done" ? "✓ Complete" : statusText;
   const progress = element("div", "journal-act-progress", card);
+  const pct = act.totalCount > 0 ? Math.round((act.doneCount / act.totalCount) * 100) : 0;
+  const barLabel = `Act ${act.act} progress: ${act.doneCount} of ${act.totalCount} milestones`;
   const bar = element("div", "journal-act-bar", progress);
   setAttribute(bar, "role", "progressbar");
   setAttribute(bar, "aria-valuemin", "0");
   setAttribute(bar, "aria-valuemax", String(act.totalCount));
   setAttribute(bar, "aria-valuenow", String(act.doneCount));
-  setAttribute(bar, "aria-label",
-    `Act ${act.act} progress: ${act.doneCount} of ${act.totalCount} milestones`);
+  setAttribute(bar, "aria-valuetext", `${act.doneCount}/${act.totalCount} milestones (${pct}%)`);
+  setAttribute(bar, "aria-label", barLabel);
+  setAttribute(bar, "title", `${barLabel} (${pct}%)`);
   const fill = element("span", "journal-act-bar-fill", bar);
-  const pct = act.totalCount > 0 ? Math.round((act.doneCount / act.totalCount) * 100) : 0;
   fill.style.width = `${pct}%`;
   element("span", "journal-act-count", progress).textContent = `${act.doneCount}/${act.totalCount}`;
   const beatsList = element("ul", "journal-act-beats", card);

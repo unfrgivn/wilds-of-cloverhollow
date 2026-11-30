@@ -2364,5 +2364,41 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(encoreTs).toContain('setAttribute(tile, "title", summary);');
     expect(encoreTs).toContain("Unchallenged · Visit Sanctuary Shrine");
     expect(encoreTs).not.toMatch(/milo/i);
+
+    // Milestone 571: Valley Chronicle 4-Act Story cards & Grand Campaign Ribbon +
+    // Field Treasures Dream Blessings ARIA 1.2 aria-valuetext & hover tooltips.
+    const chronicleActsTs = readFileSync("src/ui/journal-chronicle-acts.ts", "utf8");
+    const chronicleRibbonTs = readFileSync("src/ui/journal-chronicle-ribbon.ts", "utf8");
+    const blessingsTs = readFileSync("src/ui/journal-blessings.ts", "utf8");
+
+    expect(chronicleActsTs.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(chronicleActsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
+    expect(chronicleRibbonTs.trimEnd().split("\n").length).toBeLessThan(68);
+    expect(chronicleRibbonTs.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
+    expect(blessingsTs.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(blessingsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(295);
+
+    expect(chronicleActsTs).toContain('setAttribute(card, "aria-label", cardSummary);');
+    expect(chronicleActsTs).toContain('setAttribute(card, "title", cardSummary);');
+    expect(chronicleActsTs).toContain(
+      '`Act ${act.act}: ${act.title} (${act.region}) — ${statusText} · `',
+    );
+    expect(chronicleActsTs).toContain(
+      '"aria-valuetext", `${act.doneCount}/${act.totalCount} milestones (${pct}%)`',
+    );
+    expect(chronicleActsTs).toContain('setAttribute(bar, "title", `${barLabel} (${pct}%)`);');
+
+    expect(chronicleRibbonTs).toContain('"aria-valuetext"');
+    expect(chronicleRibbonTs).toContain(
+      '`${summary.beatsDone}/${summary.beatsTotal} beats (${pct}%)`',
+    );
+    expect(chronicleRibbonTs).toContain('setAttribute(track, "title", `${trackLabel} (${pct}%)`);');
+
+    expect(blessingsTs).toContain('meter.setAttribute("aria-valuetext", `0/${totalCount} (0%)`);');
+    expect(blessingsTs).toContain('meter.setAttribute("title", initialLabel);');
+    expect(blessingsTs).toContain(
+      '"aria-valuetext", `${summary.active}/${summary.total} (${pct}%)`',
+    );
+    expect(blessingsTs).toContain('setAttribute(meter, "title", progressLabel);');
   });
 });

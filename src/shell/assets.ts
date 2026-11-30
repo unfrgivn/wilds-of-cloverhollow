@@ -8,6 +8,7 @@ import {
 } from "../content/load";
 import { assetUrl } from "../platform/assets";
 import type { ArcadeInfo } from "../ui/arcade";
+import { createArcadeChallengerPill } from "../ui/arcade-challenger";
 import type { ArcadeRecordBadge } from "../ui/arcade-popups";
 import { createArcadeTrophyPill } from "../ui/arcade-trophy";
 import { createClaw, type ClawInfo } from "../ui/claw";
@@ -240,17 +241,17 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       ...battlePortraitAtlases(world, snapshot).map((atlas) => decodeAtlasImage(atlas)),
     ]);
   };
-
   const warmEncoreArt = async (bossIds: readonly string[]): Promise<void> => {
     await Promise.all(encoreBossAtlases(world, bossIds).map((atlas) => decodeAtlasImage(atlas)));
   };
-
   const trophyPill = createArcadeTrophyPill(uiRoot);
+  const challengerPill = createArcadeChallengerPill(uiRoot);
   const renderOverlays = (
     arcadeState: ArcadeView | null, record: ArcadeRecordBadge | null = null,
     inputMode: HudInputMode = "keyboard", prizesOwned?: number,
   ): void => {
     trophyPill.render(arcadeState, record, prizesOwned, world.arcade.prizes.length);
+    challengerPill.render(arcadeState, prizesOwned, world.arcade.prizes.length);
     if (arcadeState !== null) {
       if (arcadeState.game === "claw" && clawOverlay.get() === null)
         void ensureClawOverlay().then(invalidate);

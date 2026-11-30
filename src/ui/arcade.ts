@@ -1,3 +1,4 @@
+import { createArcadeChallengerPill } from "./arcade-challenger";
 import type { ArcadeRecordBadge } from "./arcade-popups";
 import { createArcadeTrophyPill } from "./arcade-trophy";
 import { createClaw, type ClawInfo } from "./claw";
@@ -91,9 +92,11 @@ export function createArcade(
         taco.onCancel,
       );
   const trophyPill = createArcadeTrophyPill(root);
+  const challengerPill = createArcadeChallengerPill(root);
   return {
     render: (view, record = null, inputMode = "keyboard", prizesOwned, prizesTotal) => {
       trophyPill.render(view, record, prizesOwned, prizesTotal);
+      challengerPill.render(view, prizesOwned, prizesTotal);
       clawUp.render(
         view?.game === "claw" ? view : null,
         view?.game === "claw" ? record : null,

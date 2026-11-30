@@ -914,10 +914,24 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
     const mapPolishSrc = readFileSync("src/ui/map-fullscreen-polish.ts", "utf8");
     const mapPolishCss = readFileSync("src/ui/map-fullscreen-polish.css", "utf8");
-    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(340);
+    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
     expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(75);
     expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(140);
     expect(mapHudSrc).toContain("map-fs-explored-pill");
+    for (const tooltip of [
+      'zoomOutBtn.title = "Zoom out (- / [)"',
+      'zoomPctBtn.title = "Fit entire valley map (0 / R)"',
+      'zoomInBtn.title = "Zoom in (+ / ])"',
+      'centerMeBtn.title = "Center map on Fae (C / Home)"',
+      'centerGoalBtn.title = "Center map on story objective (H / End)"',
+      'landmarksBtn.title = "Toggle landmark labels (L)"',
+      'closeBtn.title = "Close fullscreen map (Esc / M)"',
+    ]) {
+      expect(mapHudSrc).toContain(tooltip);
+    }
+    expect(mapHudSrc).toContain('setAttribute(key, "aria-hidden", "true")');
+    expect(mapHudSrc).toContain('setAttribute(landmarksKey, "aria-hidden", "true")');
+    expect(mapHudSrc).toContain('setAttribute(closeKey, "aria-hidden", "true")');
     expect(mapPolishCss).toContain(".map-fs-explored-pill");
     expect(mapPolishCss).toContain(".map-fs-explored-pill:focus-visible");
     expect(mapPolishCss).toContain("#6b9e56");

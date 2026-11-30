@@ -56,6 +56,7 @@ import {
   type Wild,
   type World,
 } from "../../../src/core";
+import * as battleCommandsMod from "../../../src/core/battle-commands";
 import * as battleItems from "../../../src/core/battle-items";
 import * as battleItemsInventory from "../../../src/core/battle-items-inventory";
 import * as battleOutcomes from "../../../src/core/battle-outcomes";
@@ -783,8 +784,16 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
 
     const itemsSrc = readFileSync("src/core/battle-items.ts", "utf8");
     const inventorySrc = readFileSync("src/core/battle-items-inventory.ts", "utf8");
+    const commandsSrc = readFileSync("src/core/battle-commands.ts", "utf8");
     expect(itemsSrc.trimEnd().split("\n").length).toBeLessThan(235);
     expect(inventorySrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(commandsSrc.trimEnd().split("\n").length).toBeLessThan(325);
     expect(inventorySrc).not.toMatch(/from\s+["']\.\/battle-items["']/);
+    expect(inventorySrc).not.toMatch(/from\s+["']\.\/battle-commands["']/);
+    expect(battleCommandsMod.addTreat).toBe(battleItems.addTreat);
+    expect(battleCommandsMod.consumeTreat).toBe(battleItems.consumeTreat);
+    expect(battleCommandsMod.purchaseTreat).toBe(battleItems.purchaseTreat);
+    expect(battleCommandsMod.restTurn).toBe(battleItems.restTurn);
+    expect(battleCommandsMod.battleMessage).toBe(battleItems.battleMessage);
   });
 });

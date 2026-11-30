@@ -5,15 +5,30 @@ import {
   updateArcadeBestBadge,
   type ArcadeRecordBadge,
 } from "./arcade-popups";
-import { applyAtlasCrop, type AtlasImage } from "./atlas";
+import type { AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
 import { element, measure, pixels, place, setStyle, setText, type Box } from "./dom";
-import { createFishRigSvg, createReelFishIcon, updateFishRigSvg } from "./fish-art";
+import { createFishRigSvg, updateFishRigSvg } from "./fish-art";
 import { layoutFish, type FishLayout } from "./fish-layout";
+import {
+  createFishCatchBook,
+  createFishStageHud,
+  type FishArtLookup,
+  type FishCatchBook,
+  type FishStageHud,
+} from "./fish-stage";
 import type { HudInputMode } from "./hud-hints";
 import { createMinigameWeatherLayer } from "./minigame-weather";
 import { bindPointerHold } from "./pointer-hold";
 import type { FishCalibration, FishPhase, FishView } from "../core";
+
+export {
+  createFishCatchBook,
+  createFishStageHud,
+  type FishArtLookup,
+  type FishCatchBook,
+  type FishStageHud,
+};
 
 export type FishInfo = {
   game: "fish";
@@ -67,13 +82,7 @@ export function createFish(
   const rig = createFishRigSvg(stage, calibration);
 
   // Top-left Bubblegum Bay Catch Book pill.
-  const book = element("div", "fish-book", stage);
-  const bookMeta = element("div", "fish-book-meta", book);
-  const bookTitle = element("span", "fish-book-title", bookMeta);
-  setText(bookTitle, "CATCH BOOK");
-  const bookCount = element("span", "fish-book-count", bookMeta);
-  const bookSlots = element("div", "fish-book-slots", book);
-  const slotNodes: { wrap: HTMLDivElement; sprite: HTMLDivElement; frame: string }[] = [];
+  const book = createFishCatchBook(stage);
 
   // Top-right escape pill and Personal Best result pill.
   const escape = element("button", "fish-escape", stage);
@@ -100,50 +109,8 @@ export function createFish(
   const bestBadge = element("div", "arcade-best-badge", stage);
   bestBadge.hidden = true;
 
-  // Left Cast Power Gauge (aim phase).
-  const powerGauge = element("div", "fish-power", stage);
-  const powerRare = element("span", "fish-power-label is-rare", powerGauge);
-  setText(powerRare, "RARE");
-  const powerTrack = element("div", "fish-power-track", powerGauge);
-  element("div", "fish-power-rare-line", powerTrack);
-  const powerPointer = element("div", "fish-power-pointer", powerTrack);
-  const powerFoot = element("span", "fish-power-label", powerGauge);
-  setText(powerFoot, "CAST");
-
-  // Right Watercolor Reel-In Meter (reeling phase).
-  const reelMeter = element("div", "fish-reel", stage);
-  const reelTitle = element("span", "fish-reel-title", reelMeter);
-  setText(reelTitle, "REEL!");
-  const reelBody = element("div", "fish-reel-body", reelMeter);
-  const reelColumn = element("div", "fish-reel-column", reelBody);
-  const reelZone = element("div", "fish-reel-zone", reelColumn);
-  const zoneBobber = element("span", "fish-reel-bobber", reelZone);
-  zoneBobber.setAttribute("aria-hidden", "true");
-  const reelFish = element("div", "fish-reel-fish", reelColumn);
-  reelFish.appendChild(createReelFishIcon());
-  const reelProgressCol = element("div", "fish-reel-progress-col", reelBody);
-  const reelStar = element("span", "fish-reel-star", reelProgressCol);
-  setText(reelStar, "★");
-  const reelProgressTrack = element("div", "fish-reel-progress-track", reelProgressCol);
-  const reelProgressFill = element("div", "fish-reel-progress-fill", reelProgressTrack);
-
-  // ! BITE ! pop sticker.
-  const biteBadge = element("div", "fish-bite-badge", stage);
-  const biteText = element("span", "fish-bite-text", biteBadge);
-  setText(biteText, "! BITE !");
-
-  // Watercolor Catch Reveal Medallion (result phase, when caught).
-  const catchCard = element("div", "fish-catch-card", stage);
-  const catchMedallion = element("div", "fish-catch-medallion", catchCard);
-  const catchSprite = element("div", "fish-catch-sprite", catchMedallion);
-  const catchInfo = element("div", "fish-catch-info", catchCard);
-  const catchNew = element("span", "fish-catch-new", catchInfo);
-  setText(catchNew, "NEW CATCH!");
-  const catchName = element("div", "fish-catch-name", catchInfo);
-  const catchPills = element("div", "fish-catch-pills", catchInfo);
-  const catchRarity = element("span", "fish-pill", catchPills);
-  const catchCoins = element("span", "fish-pill is-reward", catchPills);
-  const catchSnacks = element("span", "fish-pill is-reward", catchPills);
+  // Cast Power Gauge, Reel-In Meter, ! BITE ! sticker, and Catch Reveal Medallion.
+  const stageHud = createFishStageHud(stage);
 
   // Bottom wooden dock caption bar.
   const front = element("div", "fish-front", stage);
@@ -154,7 +121,6 @@ export function createFish(
 
   let lastKey = "";
   let lastFrontKey = "";
-  let lastCatchFrame = "";
   let lastView: FishView | null = null;
   let lastLayout: FishLayout | null = null;
   let lastRecord: ArcadeRecordBadge | null = null;
@@ -173,41 +139,7 @@ export function createFish(
     stage.dataset.phase = view.phase;
 
     updateFishRigSvg(rig, view, layout);
-
-    // Top-left Bubblegum Bay Catch Book pill.
-    place(book, layout.book);
-    const padX = Math.max(6, Math.round(layout.scale * 22));
-    const bookGap = Math.max(4, Math.round(layout.scale * 16));
-    const slotGap = Math.max(2, Math.round(layout.scale * 9));
-    setStyle(book, "padding", `2px ${padX}px`);
-    setStyle(book, "gap", `${bookGap}px`);
-    setStyle(bookSlots, "gap", `${slotGap}px`);
-    const bookFont = Math.max(8, Math.round(layout.book.height * 0.24));
-    setStyle(bookTitle, "font-size", `${Math.max(7, Math.round(bookFont * 0.85))}px`);
-    setStyle(bookCount, "font-size", `${Math.max(10, Math.round(bookFont * 1.18))}px`);
-    setText(bookCount, `${view.caughtSpecies} / ${view.totalSpecies}`);
-    const slotSize = Math.max(16, Math.round(layout.book.height * 0.68));
-    while (slotNodes.length < view.catalog.length) {
-      const wrap = element("div", "fish-book-slot", bookSlots);
-      const sprite = element("div", "fish-book-sprite", wrap);
-      slotNodes.push({ wrap, sprite, frame: "" });
-    }
-    view.catalog.forEach((entry, index) => {
-      const slot = slotNodes[index];
-      if (slot === undefined) return;
-      slot.wrap.hidden = false;
-      setStyle(slot.wrap, "width", `${slotSize}px`);
-      setStyle(slot.wrap, "height", `${slotSize}px`);
-      slot.wrap.classList.toggle("is-caught", entry.caught);
-      slot.wrap.dataset.id = entry.id;
-      if (slot.frame !== entry.frame) {
-        const crop = art(entry.frame);
-        if (crop !== null) {
-          applyAtlasCrop(slot.sprite, crop);
-          slot.frame = entry.frame;
-        }
-      }
-    });
+    book.sync(view, layout, art);
 
     // Top-right escape pill (touch- and gamepad-aware copy) and Personal Best result badge.
     escape.hidden = !view.canCancel;
@@ -223,83 +155,7 @@ export function createFish(
     setStyle(bestBadge, "font-size", `${Math.max(10, Math.round(layout.escape.height * 0.38))}px`);
     updateArcadeBestBadge(bestBadge, view.phase === "result", record);
 
-    // Left Cast Power Gauge (aim phase).
-    powerGauge.hidden = view.phase !== "aim";
-    if (!powerGauge.hidden) {
-      place(powerGauge, layout.powerGauge);
-      const gaugeFont = Math.max(8, Math.round(layout.powerGauge.width * 0.22));
-      setStyle(powerRare, "font-size", `${gaugeFont}px`);
-      setStyle(powerFoot, "font-size", `${gaugeFont}px`);
-      setStyle(powerPointer, "bottom", `${(view.power * 100).toFixed(2)}%`);
-      setStyle(powerPointer, "height", `${Math.max(7, Math.round(layout.scale * 20))}px`);
-    }
-
-    // Right Watercolor Reel-In Meter (reeling phase).
-    reelMeter.hidden = view.phase !== "reeling";
-    if (!reelMeter.hidden) {
-      place(reelMeter, layout.reelMeter);
-      const reelFont = Math.max(9, Math.round(layout.reelMeter.width * 0.19));
-      setStyle(reelTitle, "font-size", `${reelFont}px`);
-      const bottomPct = Math.max(0, (view.hookPos - view.zoneHalf) * 100);
-      const topPct = Math.min(100, (view.hookPos + view.zoneHalf) * 100);
-      setStyle(reelZone, "bottom", `${bottomPct.toFixed(2)}%`);
-      setStyle(reelZone, "height", `${Math.max(6, topPct - bottomPct).toFixed(2)}%`);
-      reelZone.classList.toggle("is-hot", view.inZone);
-      setStyle(reelFish, "bottom", `${(view.fishPos * 100).toFixed(2)}%`);
-      setStyle(reelProgressFill, "height", `${(view.reelProgress * 100).toFixed(2)}%`);
-    }
-
-    // ! BITE ! pop sticker.
-    biteBadge.hidden = view.phase !== "bite";
-    if (!biteBadge.hidden) {
-      place(biteBadge, layout.biteBadge);
-      const biteFont = Math.max(12, Math.round(layout.biteBadge.height * 0.52));
-      setStyle(biteText, "font-size", `${biteFont}px`);
-    }
-
-    // Watercolor Catch Reveal Medallion (result phase, when caught).
-    const caught = view.phase === "result" ? view.caught : null;
-    catchCard.hidden = caught === null;
-    if (caught !== null) {
-      place(catchCard, layout.catchCard);
-      const cardH = layout.catchCard.height;
-      const cardPad = Math.max(6, Math.round(layout.scale * 22));
-      setStyle(catchCard, "padding", `${cardPad}px ${Math.round(cardPad * 1.2)}px`);
-      setStyle(catchCard, "gap", `${Math.max(8, Math.round(layout.scale * 24))}px`);
-      setStyle(catchInfo, "gap", `${Math.max(3, Math.round(layout.scale * 12))}px`);
-      setStyle(catchPills, "gap", `${Math.max(3, Math.round(layout.scale * 10))}px`);
-      const medallionSize = Math.max(46, Math.round(cardH * 0.7));
-      setStyle(catchMedallion, "width", `${medallionSize}px`);
-      setStyle(catchMedallion, "height", `${medallionSize}px`);
-      if (lastCatchFrame !== caught.frame) {
-        const crop = art(caught.frame);
-        if (crop !== null) {
-          applyAtlasCrop(catchSprite, crop);
-          lastCatchFrame = caught.frame;
-        }
-      }
-      catchNew.hidden = !caught.isNew;
-      setStyle(catchNew, "font-size", `${Math.max(8, Math.round(cardH * 0.088))}px`);
-      setStyle(catchName, "font-size", `${Math.max(11, Math.round(cardH * 0.14))}px`);
-      setText(catchName, caught.name);
-      const pillFont = Math.max(8, Math.round(cardH * 0.082));
-      const pillPadX = Math.max(4, Math.round(layout.scale * 16));
-      const pillPad = `2px ${pillPadX}px`;
-      catchRarity.className = `fish-pill is-${caught.rarity}`;
-      setStyle(catchRarity, "font-size", `${pillFont}px`);
-      setStyle(catchRarity, "padding", pillPad);
-      setText(
-        catchRarity,
-        caught.rarity === "rare" ? "RARE!" : caught.rarity.toUpperCase(),
-      );
-      setStyle(catchCoins, "font-size", `${pillFont}px`);
-      setStyle(catchCoins, "padding", pillPad);
-      setText(catchCoins, `+${caught.coins} Coins`);
-      catchSnacks.hidden = caught.snacks <= 0;
-      setStyle(catchSnacks, "font-size", `${pillFont}px`);
-      setStyle(catchSnacks, "padding", pillPad);
-      setText(catchSnacks, `+${caught.snacks} Snack${caught.snacks === 1 ? "" : "s"}`);
-    }
+    stageHud.sync(view, layout, art);
 
     // Bottom wooden dock caption bar (hidden during result when dialogue takes over).
     const frontHint = adaptHintForInputMode(view.hint, inputMode);
@@ -385,7 +241,7 @@ export function createFish(
         reelProgress: lastView.reelProgress,
         inZone: lastView.inZone,
         caught: lastView.caught?.id ?? null,
-        catchCard: catchCard.hidden ? null : measure(catchCard),
+        catchCard: stageHud.catchCard.hidden ? null : measure(stageHud.catchCard),
         caughtSpecies: lastView.caughtSpecies,
         totalSpecies: lastView.totalSpecies,
         front: front.hidden ? "" : frontText.textContent ?? "",

@@ -16100,5 +16100,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Toast/Chest e2e, and 100/100 Chromium `boss-chests` +
   `ui-gallery` tests.
 
+## Milestone 468: Field Treasures Dream Blessings Chip-Bar Horizontal Keyboard Navigation + Pure Zero-Cycle `fish-stage.ts` & `ground-reactivity-footsteps.ts` Headroom Splits (Track E19EV) **Status:** ✅ Completed (2026-11-29)
+- **Field Treasures Dream Blessings Chip-Bar Keyboard Navigation (`src/ui/journal-blessings.ts` `209 < 220` lines):**
+  - Imports `cycleIndex` from `./journal-nav` (same `ui-journal-modals` chunk, zero cycles) and attaches an OS-modifier-safe `chips.addEventListener("keydown", ...)` handler for `ArrowLeft`, `ArrowRight`, `Home`, and `End`.
+  - Calls `event.preventDefault(); event.stopPropagation();` so keyboard stepping moves focus cleanly across visible, enabled `.journal-blessing-chip` buttons instead of bubbling to `journal-treasures-card.ts` and stealing focus back to the album shelf, while `Ctrl`/`Meta`/`Alt` chords pass through untouched and `Enter`/`Space` still toggles the Dream Blessing Perk Inspector.
+- **Zero-Cycle `src/ui/fish-stage.ts` Headroom Split (`src/ui/fish.ts` `395 -> 251 < 280` lines, `src/ui/fish-stage.ts` `153 < 155` lines):**
+  - Extracts Catch Book pill + Cast Power Gauge + Reel-In Meter + Bite sticker + Catch Reveal Card builders and sync helpers (`FishArtLookup`, `FishCatchBook`, `FishStageHud`, `createFishCatchBook`, `createFishStageHud`) into zero-cycle `src/ui/fish-stage.ts` (auto-routed into `ui-minigames` without `vite.config.ts` edits), keeping `escape` WCAG 2.1.1 listeners, `aria-live`, and `inputMode` in `src/ui/fish.ts` with reference-identical (`===`) re-exports and 0 DOM/pixel differences.
+- **Pure Zero-Cycle `src/render/ground-reactivity-footsteps.ts` Headroom Split (`src/render/ground-reactivity-math.ts` `395 -> 194 < 260` lines, `src/render/ground-reactivity-footsteps.ts` `164 < 165` lines):**
+  - Extracts 100% Pixi-free, DOM-free footstep surface classification, shore checks, VFX styles, pool-slot factory, and circular-pool particle emission (`FOOTSTEP_POOL_SIZE`, `FootstepVfxKind`, `FootstepTextureKey`, `FootstepVfxStyle`, `FOOTSTEP_VFX_STYLES`, `FootstepSlot`, `createEmptyFootstepSlot`, `isNearWaterShore`, `classifyFootstepEffect`, `emitFootstepParticles`) into zero-cycle `src/render/ground-reactivity-footsteps.ts` (auto-routed into `render-engine`), re-exporting every extracted public symbol reference-identically (`===`) from `src/render/ground-reactivity-math.ts`.
+- Evidence: `tests/unit/milestone-468.test.ts` and `tests/e2e/milestone-468.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-468`, `467`, `465`, `464`, `456`, `434`, `386`, `335`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `92` CSS files guarded), and Chromium & WebKit e2e (`milestone-468`, `467`, `465`, `fish`, `e1-camera-ground`, `0` snapshot diffs).
+
 
 

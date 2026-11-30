@@ -1,9 +1,8 @@
 import "./journal-blessings.css";
 import { element, setAttribute, setText } from "./dom";
+import { cycleIndex } from "./journal-nav";
 import {
-  evaluateKeepsakeBlessingsFromIds,
-  KEEPSAKE_BLESSING_IDS,
-  keepsakeBlessingFor,
+  evaluateKeepsakeBlessingsFromIds, KEEPSAKE_BLESSING_IDS, keepsakeBlessingFor,
   type KeepsakeBlessingEntry,
 } from "../core/blessings";
 import type { KeepsakeId } from "../core/journal";
@@ -75,9 +74,7 @@ export function createBlessingPlaque(): JournalBlessingPlaque {
       setText(effect, blessing.effectNote);
       setText(summary, blessing.summary);
     },
-    hide: () => {
-      root.hidden = true;
-    },
+    hide: () => { root.hidden = true; },
   };
 }
 
@@ -126,11 +123,7 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
     }
     const chosen =
       selectedId === null ? undefined : activeEntries.find((entry) => entry.id === selectedId);
-    if (chosen === undefined) {
-      selectedId = null;
-      inspector.hidden = true;
-      return;
-    }
+    if (chosen === undefined) { selectedId = null; inspector.hidden = true; return; }
     inspector.hidden = false;
     setAttribute(inspector, "data-blessing", chosen.id);
     setAttribute(inspector, "data-category", chosen.category);
@@ -141,6 +134,22 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
     setText(inspectorEffect, chosen.effectNote);
     setText(inspectorSummary, chosen.summary);
   };
+
+  chips.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const k = event.key;
+    if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home" && k !== "End") return;
+    const list = [...chipButtons.values()].filter((btn) => !btn.hidden && !btn.disabled);
+    if (list.length === 0) return;
+    const active = event.target instanceof HTMLElement
+      ? event.target.closest<HTMLButtonElement>(".journal-blessing-chip") : null;
+    const idx = active === null ? -1 : list.indexOf(active);
+    const target = k === "Home" ? list[0] : k === "End" ? list[list.length - 1]
+      : list[cycleIndex(idx, list.length, k === "ArrowRight" ? 1 : -1)];
+    if (target === undefined) return;
+    event.preventDefault(); event.stopPropagation();
+    target.focus({ preventScroll: true }); target.scrollIntoView?.({ block: "nearest" });
+  });
 
   return {
     root,
@@ -161,15 +170,12 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
       meter.classList.toggle("is-complete", summary.complete);
       setAttribute(meter, "aria-valuemax", String(summary.total));
       setAttribute(meter, "aria-valuenow", String(summary.active));
-      setAttribute(
-        meter,
-        "aria-label",
-        formatBlessingsProgressLabel(summary.active, summary.total),
-      );
+      const progressLabel = formatBlessingsProgressLabel(summary.active, summary.total);
+      setAttribute(meter, "aria-label", progressLabel);
       meterFill.style.width = `${pct}%`;
 
       activeEntries = activeBlessings;
-      if (selectedId !== null && !activeBlessings.some((entry) => entry.id === selectedId)) {
+      if (selectedId !== null && !activeBlessings.some((e) => e.id === selectedId)) {
         selectedId = null;
       }
       if (ownedKey !== lastOwnedKey) {
@@ -190,9 +196,7 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
             chip.addEventListener("click", () => {
               selectedId = selectedId === blessing.id ? null : blessing.id;
               syncInspector();
-              if (!inspector.hidden) {
-                inspector.scrollIntoView?.({ block: "nearest" });
-              }
+              if (!inspector.hidden) inspector.scrollIntoView?.({ block: "nearest" });
             });
             chipButtons.set(blessing.id, chip);
             return chip;

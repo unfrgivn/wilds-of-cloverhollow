@@ -134,6 +134,7 @@ export function buildSnackLoversStrip(scout: SnackFavouriteScout): HTMLElement {
   row.className = "workbench-lovers-row";
   row.classList.toggle("is-mystery", scout.knownNames.length === 0);
   row.dataset.knownCount = String(scout.knownNames.length);
+  row.title = scout.summary;
   const heart = span("workbench-lovers-heart", "♥");
   heart.setAttribute("aria-hidden", "true");
   row.append(heart, span("workbench-lovers-text", scout.summary));
@@ -150,10 +151,13 @@ export function buildToolPuzzleBar(mastery: ToolPuzzleMastery): HTMLElement {
   bar.setAttribute("aria-valuemin", "0");
   bar.setAttribute("aria-valuemax", String(mastery.total));
   bar.setAttribute("aria-valuenow", String(mastery.solved));
+  const solvedSummary = `${mastery.solved}/${mastery.total} solved (${mastery.percent}%)`;
+  bar.setAttribute("aria-valuetext", solvedSummary);
   bar.setAttribute(
     "aria-label",
     `${mastery.mechanicLabel}: ${mastery.solved} of ${mastery.total} solved`,
   );
+  bar.title = `${mastery.mechanicLabel}: ${solvedSummary}`;
 
   const head = document.createElement("div");
   head.className = "workbench-tool-puzzles-head";

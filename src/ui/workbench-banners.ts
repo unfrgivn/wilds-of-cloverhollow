@@ -75,10 +75,13 @@ export function buildExplorerGearBanner(world: World, state: State): HTMLElement
   meter.setAttribute("aria-valuemin", "0");
   meter.setAttribute("aria-valuemax", String(mastery.tiersTotal));
   meter.setAttribute("aria-valuenow", String(mastery.tiersEarned));
+  const gearSummary = `${mastery.tiersEarned}/${mastery.tiersTotal} tiers (${mastery.percent}%)`;
+  meter.setAttribute("aria-valuetext", gearSummary);
   meter.setAttribute(
     "aria-label",
     `Explorer gear upgrade progress: ${mastery.tiersEarned} of ${mastery.tiersTotal} tiers`,
   );
+  meter.title = `Explorer Gear Mastery: ${gearSummary}`;
   const fill = span("workbench-gear-fill");
   fill.setAttribute("aria-hidden", "true");
   fill.style.width = `${mastery.percent}%`;
@@ -140,11 +143,14 @@ export function buildSnackKitchenBanner(world: World, state: State): HTMLElement
   meter.setAttribute("aria-valuemin", "0");
   meter.setAttribute("aria-valuemax", String(kitchen.bloomKindsTotal));
   meter.setAttribute("aria-valuenow", String(kitchen.bloomKindsStocked));
+  const pantryRatio = `${kitchen.bloomKindsStocked}/${kitchen.bloomKindsTotal} bloom kinds`;
+  meter.setAttribute("aria-valuetext", `${pantryRatio} (${kitchen.percent}%)`);
   meter.setAttribute(
     "aria-label",
     `Bloom pantry readiness: ${kitchen.bloomKindsStocked} of ${kitchen.bloomKindsTotal}` +
       " bloom kinds stocked",
   );
+  meter.title = `Bloom Pantry: ${pantryRatio} stocked (${kitchen.percent}%)`;
   const fill = span("workbench-snack-fill");
   fill.setAttribute("aria-hidden", "true");
   fill.style.width = `${kitchen.percent}%`;

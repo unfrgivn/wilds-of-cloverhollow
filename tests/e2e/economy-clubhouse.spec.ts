@@ -804,8 +804,46 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
         expect(focusedSection).toBe(expectedSections[i]);
       }
 
+      // Milestone 581: Swatch Equip/Buy & Velvet Plush Pedestals ARIA labels + hover tooltips.
+      const equipStarlight = picker.locator('[data-swatch-equip="starlight-cozy"]');
+      await expect(equipStarlight).toHaveAttribute("aria-label", "Equip Starlight Cozy room style");
+      await expect(equipStarlight).toHaveAttribute("title", "Equip Starlight Cozy room style");
+      const buyBeachCoins = picker.locator('[data-swatch-buy-coins="bubblegum-beach"]');
+      await expect(buyBeachCoins).toHaveAttribute(
+        "aria-label",
+        /^Buy Bubblegum Beach for \d+ coins$/,
+      );
+      await expect(buyBeachCoins).toHaveAttribute("title", /^Buy Bubblegum Beach for \d+ coins$/);
+      const buyBeachTickets = picker.locator('[data-swatch-buy-tickets="bubblegum-beach"]');
+      await expect(buyBeachTickets).toHaveAttribute(
+        "aria-label",
+        /^Buy Bubblegum Beach for \d+ tickets$/,
+      );
+      await expect(buyBeachTickets).toHaveAttribute(
+        "title",
+        /^Buy Bubblegum Beach for \d+ tickets$/,
+      );
+      const pedestalCoinsBtn = picker.locator("[data-pedestal-buy-coins]");
+      await expect(pedestalCoinsBtn).toHaveAttribute(
+        "aria-label",
+        /^Buy Velvet Plush Pedestals for \d+ Coins$/,
+      );
+      await expect(pedestalCoinsBtn).toHaveAttribute(
+        "title",
+        /^Buy Velvet Plush Pedestals for \d+ Coins$/,
+      );
+      const pedestalTicketsBtn = picker.locator("[data-pedestal-buy-tickets]");
+      await expect(pedestalTicketsBtn).toHaveAttribute(
+        "aria-label",
+        /^Buy Velvet Plush Pedestals for \d+ Tickets$/,
+      );
+      await expect(pedestalTicketsBtn).toHaveAttribute(
+        "title",
+        /^Buy Velvet Plush Pedestals for \d+ Tickets$/,
+      );
+
       // Buy Velvet Pedestals & verify progress bar increments live from 2/7 -> 3/7.
-      await picker.locator("[data-pedestal-buy-coins]").click();
+      await pedestalCoinsBtn.click();
       await expect(meter).toHaveAttribute("aria-valuenow", "3");
       await expect(meter).toHaveAttribute("aria-valuetext", "3/7 styled (43%)");
       await expect(meter).toHaveAttribute(
@@ -1006,6 +1044,10 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       const plantAllBtn = wb.locator('.workbench-quick-btn.is-plant[data-wb-quick="plant-all"]');
       await expect(plantAllBtn).toBeVisible();
       await expect(plantAllBtn).toHaveText("🌱 Plant All (4)");
+      await expect(wb.locator('[data-wb-plant="0:sunberry"]')).toHaveAttribute(
+        "title",
+        "Plant Sunberry Seed in Bed 1 (2 calms to bloom)",
+      );
       await plantAllBtn.click();
 
       await expect(plantAllBtn).toHaveCount(0);
@@ -1017,14 +1059,29 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
         await expect(bar).toHaveAttribute("aria-valuemin", "0");
         await expect(bar).toHaveAttribute("aria-valuenow", "0");
         await expect(bar).toHaveAttribute("aria-valuemax", i < 2 ? "2" : "3");
+        await expect(bar).toHaveAttribute("aria-valuetext", i < 2 ? "0/2 calms" : "0/3 calms");
+        await expect(bar).toHaveAttribute("title", new RegExp(`^Bed ${i + 1} .+: 0/[23] calms$`));
+        await expect(bed.locator(`[data-wb-water="${i}"]`)).toHaveAttribute(
+          "title",
+          `Water Bed ${i + 1} (+1 growth)`,
+        );
       }
+
+      // Milestone 581: Affordable Seed Jar highlights & descriptive aria-label/title tooltips.
+      await expect(wb.locator('.workbench-seed-card.is-affordable[data-wb-affordable="true"]'))
+        .toHaveCount(4);
+      const buySunberryBtn = wb.locator('[data-wb-buy-seed="sunberry"]');
+      const expectedSunberryTip = "Buy Sunberry Seed for 6 coins (2 calms → Sunberry)";
+      await expect(buySunberryBtn).toHaveAttribute("aria-label", expectedSunberryTip);
+      await expect(buySunberryBtn).toHaveAttribute("title", expectedSunberryTip);
 
       if (
         process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
         testInfo.project.name === "chromium"
       ) {
+        await wb.locator(".workbench-seed-grid").scrollIntoViewIfNeeded();
         await page.screenshot({
-          path: "art/review/m497-garden-plant-all-1280.jpg",
+          path: "art/review/m581-garden-affordable-1280.jpg",
           type: "jpeg",
           quality: 90,
           animations: "disabled",
@@ -1048,6 +1105,15 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       await expect(gearMeter).toHaveAttribute("aria-valuemin", "0");
       await expect(gearMeter).toHaveAttribute("aria-valuemax", "9");
       await expect(gearMeter).toHaveAttribute("aria-valuenow", "4");
+      await expect(gearMeter).toHaveAttribute("aria-valuetext", "4/9 tiers (44%)");
+      await expect(gearMeter).toHaveAttribute("title", "Explorer Gear Mastery: 4/9 tiers (44%)");
+      const toolPuzzleBars = wb.locator('.workbench-tool-puzzles[role="progressbar"]');
+      await expect(toolPuzzleBars).toHaveCount(3);
+      for (let i = 0; i < 3; i += 1) {
+        const toolBar = toolPuzzleBars.nth(i);
+        await expect(toolBar).toHaveAttribute("aria-valuetext", /^\d+\/\d+ solved \(\d+%\)$/);
+        await expect(toolBar).toHaveAttribute("title", /^.+: \d+\/\d+ solved \(\d+%\)$/);
+      }
 
       if (
         process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
@@ -1075,6 +1141,7 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
           phonePage,
           (state) => ({
             ...state,
+            coins: 8,
             toolTiers: { lantern: 3, lasso: 3, flute: 3 },
           }),
           {
@@ -1095,6 +1162,40 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
         }
         const phoneWb = phonePage.locator('.workbench-backdrop[data-workbench="open"]');
         await expect(phoneWb).toBeVisible();
+        await expect(phoneWb.locator('[data-wb-action="claim-starter"]')).toHaveAttribute(
+          "title",
+          "Claim 2 free Sunberry Seeds from Jordan's seed jar",
+        );
+        await expect(phoneWb.locator(".workbench-seed-card.is-affordable")).toHaveCount(2);
+        await expect(phoneWb.locator('.workbench-seed-card[data-wb-affordable="false"]'))
+          .toHaveCount(2);
+        const unaffordableBtn = phoneWb.locator('[data-wb-buy-seed="starlight-berry"]');
+        await expect(unaffordableBtn).toBeDisabled();
+        await expect(unaffordableBtn).toHaveAttribute(
+          "aria-label",
+          "Need 2 more coins to buy Starlight Berry Seed",
+        );
+        await expect(unaffordableBtn).toHaveAttribute(
+          "title",
+          "Need 2 more coins to buy Starlight Berry Seed",
+        );
+        const phoneGardenOverflow = await phoneWb.evaluate((root) => {
+          const body = root.querySelector(".workbench-body");
+          return body !== null ? body.scrollWidth - body.clientWidth : 999;
+        });
+        expect(phoneGardenOverflow).toBeLessThanOrEqual(1);
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phoneWb.locator(".workbench-seed-grid").scrollIntoViewIfNeeded();
+          await phonePage.screenshot({
+            path: "art/review/m581-garden-affordable-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
         await phonePage.keyboard.press("Digit3");
         const phoneBanner = phoneWb.locator(".workbench-gear-banner.is-complete");
         await expect(phoneBanner).toBeVisible();
@@ -1199,6 +1300,9 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       await expect(meter).toHaveAttribute("aria-valuemin", "0");
       await expect(meter).toHaveAttribute("aria-valuemax", "4");
       await expect(meter).toHaveAttribute("aria-valuenow", "2");
+      await expect(meter).toHaveAttribute("aria-valuetext", "2/4 bloom kinds (50%)");
+      await expect(meter).toHaveAttribute("title", "Bloom Pantry: 2/4 bloom kinds stocked (50%)");
+      await expect(wb.locator(".workbench-lovers-row[title]")).toHaveCount(4);
 
       // Milestone 563: Craftable card highlights, action tooltips & pantry bloom chip tooltips.
       await expect(wb.locator(".workbench-card.is-craftable")).toHaveCount(2);

@@ -107,23 +107,25 @@ export function buildGardenPanel(
     titleRow.append(h, el("span", badgeCls, STAGE_LABEL[stage])); head.append(titleRow);
     if (spec !== undefined) {
       const clampedGrowth = Math.min(spec.calmsToBloom, bed.growth);
+      const statusText = stage === "blooming"
+        ? `Ready! Yields +${spec.harvestYield} ${spec.bloomName}`
+        : `${bed.growth}/${spec.calmsToBloom} calms${bed.watered ? " · Watered" : ""}`;
       const pips = el("div", "workbench-pips");
       pips.setAttribute("role", "progressbar");
       pips.setAttribute("aria-valuemin", "0");
       pips.setAttribute("aria-valuemax", String(spec.calmsToBloom));
       pips.setAttribute("aria-valuenow", String(clampedGrowth));
+      pips.setAttribute("aria-valuetext", `${clampedGrowth}/${spec.calmsToBloom} calms`);
       pips.setAttribute(
         "aria-label",
         `Bed ${i + 1} ${spec.bloomName} growth: ${clampedGrowth} of ${spec.calmsToBloom} calms`,
       );
+      pips.title = `Bed ${i + 1} ${spec.bloomName}: ${statusText}`;
       for (let step = 0; step < spec.calmsToBloom; step += 1) {
         const pip = el("span", "workbench-pip");
         pip.setAttribute("aria-hidden", "true");
         pip.classList.toggle("is-filled", step < bed.growth); pips.append(pip);
       }
-      const statusText = stage === "blooming"
-        ? `Ready! Yields +${spec.harvestYield} ${spec.bloomName}`
-        : `${bed.growth}/${spec.calmsToBloom} calms${bed.watered ? " · Watered" : ""}`;
       pips.append(el("span", "", statusText)); head.append(pips);
     } else {
       head.append(el("p", "workbench-card-desc",
@@ -140,18 +142,24 @@ export function buildGardenPanel(
           plantSeed(world, getState(), i, seed.id), "plant",
           `Planted ${seed.name} in Bed ${i + 1}!`,
         ));
-        btn.dataset.wbPlant = `${i}:${seed.id}`; actions.append(btn);
+        btn.dataset.wbPlant = `${i}:${seed.id}`;
+        btn.title = `Plant ${seed.name} in Bed ${i + 1} (${seed.calmsToBloom} calms to bloom)`;
+        actions.append(btn);
       }
       if (!plantedOption)
         actions.append(el("span", "workbench-card-desc", "Grab seeds from the Seed Jar below!"));
     } else if (stage === "blooming") {
+      const bloomName = spec?.bloomName ?? "Bloom";
+      const harvestYield = spec?.harvestYield ?? 2;
       const btn = mkBtn("workbench-btn workbench-btn--primary",
-        `Harvest +${spec?.harvestYield ?? 2} ${spec?.bloomName ?? "Bloom"}!`, () => {
+        `Harvest +${harvestYield} ${bloomName}!`, () => {
           const res = harvestBed(garden, getState(), i); if (!res.harvested) return;
           commit(res.state, "harvest",
-            `Harvested +${res.bloomYield} ${spec?.bloomName ?? "Bloom"} & bonus treat!`);
+            `Harvested +${res.bloomYield} ${bloomName} & bonus treat!`);
         });
-      btn.dataset.wbHarvest = String(i); actions.append(btn);
+      btn.dataset.wbHarvest = String(i);
+      btn.title = `Harvest Bed ${i + 1}: +${harvestYield} ${bloomName} & bonus treat!`;
+      actions.append(btn);
     } else {
       const waterLabel = bed.watered ? "Watered This Cycle ✓"
         : dewBonus > 0 ? `Water Bed (+${1 + dewBonus} Dew)` : "Water Bed (+1 Growth)";
@@ -159,7 +167,11 @@ export function buildGardenPanel(
         : `Watered Bed ${i + 1}! Sprouts perk right up!`;
       const btn = mkBtn("workbench-btn workbench-btn--water", waterLabel,
         () => commit(waterBed(garden, getState(), i, dewBonus), "water", waterToast), bed.watered);
-      btn.dataset.wbWater = String(i); actions.append(btn);
+      btn.dataset.wbWater = String(i);
+      btn.title = bed.watered
+        ? `Bed ${i + 1} already watered this cycle`
+        : `Water Bed ${i + 1} (+${1 + dewBonus} growth)`;
+      actions.append(btn);
     }
     card.append(actions); grid.append(card);
   }
@@ -171,18 +183,29 @@ export function buildGardenPanel(
     const claimBtn = mkBtn("workbench-btn workbench-btn--primary",
       "Claim Starter Seeds (+2 Sunberry)", () => commit(claimStarterSeeds(world, getState()),
         "buy", "Claimed 2 free Sunberry Seeds from Jordan's seed jar!"));
-    claimBtn.dataset.wbAction = "claim-starter"; sHead.append(claimBtn);
+    claimBtn.dataset.wbAction = "claim-starter";
+    claimBtn.title = "Claim 2 free Sunberry Seeds from Jordan's seed jar";
+    sHead.append(claimBtn);
   }
   const seedGrid = el("div", "workbench-seed-grid");
   for (const seed of garden.seeds) {
+    const canAfford = state.coins >= seed.price;
     const sc = el("div", "workbench-seed-card");
+    sc.classList.toggle("is-affordable", canAfford);
+    sc.dataset.wbAffordable = String(canAfford);
     const desc = `${seed.calmsToBloom} calms · Pouch: ${seedCount(state, seed.id)}`;
     sc.append(el("strong", "workbench-card-title", seed.name));
     sc.append(el("span", "workbench-card-desc", desc));
     const buyBtn = mkBtn("workbench-btn", `Buy (${seed.price}c)`,
       () => commit(purchaseSeed(garden, getState(), seed.id), "buy", `Bought ${seed.name}!`),
-      state.coins < seed.price);
-    buyBtn.dataset.wbBuySeed = seed.id; sc.append(buyBtn); seedGrid.append(sc);
+      !canAfford);
+    buyBtn.dataset.wbBuySeed = seed.id;
+    const buyTitle = canAfford
+      ? `Buy ${seed.name} for ${seed.price} coins (${seed.calmsToBloom} calms → ${seed.bloomName})`
+      : `Need ${seed.price - state.coins} more coins to buy ${seed.name}`;
+    buyBtn.title = buyTitle;
+    buyBtn.setAttribute("aria-label", buyTitle);
+    sc.append(buyBtn); seedGrid.append(sc);
   }
   seedSection.append(sHead, seedGrid); wrap.append(seedSection);
   return wrap;

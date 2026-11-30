@@ -59,11 +59,25 @@ import {
 import { hapticForTick } from "../../../src/shell/feedback";
 import type { AtlasImage } from "../../../src/ui/atlas";
 import {
+  battleActionKeys,
   battleCommandPreview,
+  battleMeterRemaining,
+  battlePathIcon,
+  battleTalkDialogueView,
   classifyBattlePopup,
+  fluteNoteIcon,
+  talkChoicesShown,
   type BattleCommand,
   type BattlePopupSnapshot,
 } from "../../../src/ui/battle";
+import {
+  battleActionKeys as battleActionKeysDirect,
+  battleMeterRemaining as battleMeterRemainingDirect,
+  battlePathIcon as battlePathIconDirect,
+  battleTalkDialogueView as battleTalkDialogueViewDirect,
+  fluteNoteIcon as fluteNoteIconDirect,
+  talkChoicesShown as talkChoicesShownDirect,
+} from "../../../src/ui/battle-hud-icons";
 import { describeSelectedAllyTarget } from "../../../src/ui/battle-ally-polish";
 import { classifyBattleHealthState, describeBattlePartyCard } from "../../../src/ui/battle-meters";
 import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
@@ -1242,5 +1256,28 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
     expect(cssSrc).toContain(':root[data-reduced-motion="on"]');
     expect(cssSrc).toContain("-webkit-touch-callout: none");
     expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
+  });
+
+  it("re-exports battle-hud-icons reference-identically with zero cycles and line headroom", () => {
+    expect(battleActionKeys).toBe(battleActionKeysDirect);
+    expect(battleTalkDialogueView).toBe(battleTalkDialogueViewDirect);
+    expect(talkChoicesShown).toBe(talkChoicesShownDirect);
+    expect(battleMeterRemaining).toBe(battleMeterRemainingDirect);
+    expect(battlePathIcon).toBe(battlePathIconDirect);
+    expect(fluteNoteIcon).toBe(fluteNoteIconDirect);
+
+    const battleSrc = readFileSync("src/ui/battle.ts", "utf8");
+    const iconsSrc = readFileSync("src/ui/battle-hud-icons.ts", "utf8");
+    expect(battleSrc.trimEnd().split("\n").length).toBeLessThan(280);
+    expect(iconsSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(iconsSrc).not.toContain('./battle"');
+    expect(iconsSrc).not.toContain("./battle'");
+    expect(iconsSrc).toContain('svg.setAttribute("aria-hidden", "true")');
+    expect(iconsSrc).not.toContain("<text");
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-hud-icons.ts"));
+    expect(matched?.name).toBe("ui-overlays");
   });
 });

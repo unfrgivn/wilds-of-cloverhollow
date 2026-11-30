@@ -1,7 +1,10 @@
 import "./journal-weather.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
-import { isModalDismissKey, modalDigitIndex, stepGridCardIndex } from "./journal-nav";
+import {
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex,
+} from "./journal-nav";
 import {
   createWeatherEmblem, MODE_META, weatherBattleForecastNote,
   weatherCompanionPlayNote, weatherEmblemMarkup,
@@ -154,23 +157,39 @@ export function createJournalWeatherAlmanac(options?: {
     const { key, code } = event;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (noMod && (key === "[" || code === "BracketLeft")) {
-      stop(); if (!event.repeat) stepTab(-1); return true;
-    }
-    if (noMod && (key === "]" || code === "BracketRight")) {
-      stop(); if (!event.repeat) stepTab(1); return true;
+    const bracket = modalBracketDelta(event);
+    if (bracket !== 0) { stop(); stepTab(bracket); return true; }
+    if (
+      event.repeat && noMod &&
+      (key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight")
+    ) { stop(); return true; }
+    if (!event.repeat && !event.shiftKey && noMod && code === "KeyR") {
+      stop(); selectMode("auto"); return true;
     }
     const digitIdx = modalDigitIndex(event, COZY_WEATHER_MODES.length);
     const target = digitIdx === -1 ? undefined : COZY_WEATHER_MODES[digitIdx];
-    if (target !== undefined) { stop(); if (!event.repeat) selectMode(target); return true; }
-    if (!event.repeat && (key === "Enter" || key === " ") &&
+    if (target !== undefined) { stop(); selectMode(target); return true; }
+    if (
+      isModalActivateKey(event) &&
       document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement)
     ) { stop(); document.activeElement.click(); return true; }
+    if (noMod && (key === "PageDown" || key === "PageUp")) {
+      stop(); applyModalScrollKey([card], key); return true;
+    }
+    if (noMod && !event.shiftKey && (key === "Home" || key === "End")) {
+      stop();
+      const edge = modeButtons[key === "Home" ? 0 : modeButtons.length - 1]?.[1];
+      edge?.focus({ preventScroll: true }); edge?.scrollIntoView?.({ block: "nearest" });
+      applyModalScrollKey([card], key); return true;
+    }
     if (noMod) {
       const idx = modeButtons.findIndex(([, btn]) => btn === document.activeElement);
       const cols = typeof window !== "undefined" && window.innerWidth <= 900 ? 2 : 3;
       const next = stepGridCardIndex(idx, modeButtons.length, key, cols);
-      if (next !== null) { stop(); modeButtons[next]?.[1].focus({ preventScroll: true }); }
+      if (next !== null) {
+        stop(); const btn = modeButtons[next]?.[1];
+        btn?.focus({ preventScroll: true }); btn?.scrollIntoView?.({ block: "nearest" });
+      }
     }
     return true;
   };

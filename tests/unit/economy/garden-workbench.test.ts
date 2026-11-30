@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { decorFeedbackEffect } from "../../../src/ui/decor-picker";
+import {
+  decorFeedbackEffect as decorFeedbackEffectDirect,
+} from "../../../src/ui/decor-picker-chrome";
+import { chunkGroups } from "../../../vite.config";
 import { areaConnectionErrors, hiddenPositions } from "../../../src/content/area-checks";
 import {
   loadContent,
@@ -823,5 +828,24 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
     expect(healVfxLines).toBeLessThan(265);
     expect(toolVfxLines).toBeLessThan(140);
     expect(tickLines).toBeLessThan(255);
+  });
+
+  it("keeps decor-picker and zero-cycle decor-picker-chrome within split budgets", () => {
+    expect(decorFeedbackEffect).toBe(decorFeedbackEffectDirect);
+    expect(decorFeedbackEffect("open")).toBe("card-open");
+    expect(decorFeedbackEffect("buy")).toBe("tool-sparkle");
+    expect(decorFeedbackEffect("toggle")).toBe("sticker-peel");
+
+    const pickerSrc = readFileSync("src/ui/decor-picker.ts", "utf8");
+    const chromeSrc = readFileSync("src/ui/decor-picker-chrome.ts", "utf8");
+    expect(pickerSrc.trimEnd().split("\n").length).toBeLessThan(260);
+    expect(chromeSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(chromeSrc).not.toContain("./decor-picker\"");
+    expect(chromeSrc).not.toContain("./decor-picker'");
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/decor-picker-chrome.ts"));
+    expect(matched?.name).toBe("ui-overlays");
   });
 });

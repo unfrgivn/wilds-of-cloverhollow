@@ -28,6 +28,8 @@ import * as battleCheckChoreography from "../../../src/render/battle-check-chore
 import * as battleCheckSkills from "../../../src/render/battle-check-choreography-skills";
 import * as battleDefeat from "../../../src/render/battle-defeat";
 import * as battleDefeatMath from "../../../src/render/battle-defeat-math";
+import * as battleSkillVfx from "../../../src/render/battle-skill-vfx";
+import * as battleSkillVfxEmit from "../../../src/render/battle-skill-vfx-emit";
 import * as battleStageLayers from "../../../src/render/battle-stage-layers";
 import * as battleStageRender from "../../../src/render/battle-stage-render";
 import {
@@ -799,6 +801,18 @@ describe("battle enemy facing", () => {
     expect(battleCheckChoreography.applyPartySkillChoreography).toBe(
       battleCheckSkills.applyPartySkillChoreography,
     );
+
+    expect(battleSkillVfx.SKILL_VFX_PALETTES).toBe(battleSkillVfxEmit.SKILL_VFX_PALETTES);
+    const skillVfxSrc = readFileSync("src/render/battle-skill-vfx.ts", "utf8");
+    const skillEmitSrc = readFileSync("src/render/battle-skill-vfx-emit.ts", "utf8");
+    expect(skillVfxSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(skillEmitSrc.trimEnd().split("\n").length).toBeLessThan(240);
+    expect(skillEmitSrc).not.toMatch(/from\s+["']\.\/battle-skill-vfx["']/);
+    expect(skillEmitSrc).not.toMatch(/pixi\.js/);
+    const matchedVfx = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/battle-skill-vfx-emit.ts"));
+    expect(matchedVfx?.name).toBe("render-engine");
   });
 });
 

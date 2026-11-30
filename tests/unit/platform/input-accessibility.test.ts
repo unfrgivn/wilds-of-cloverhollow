@@ -1474,6 +1474,25 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
     expect(stickerSrc).toContain("if (element.title !== nextTitle) element.title = nextTitle;");
 
+    const selfDefendingModals = [
+      "src/ui/journal-chronicle.ts", "src/ui/journal-ribbons.ts", "src/ui/journal-encore.ts",
+      "src/ui/journal-arcade.ts", "src/ui/journal-skill-book.ts", "src/ui/journal-gems-ledger.ts",
+      "src/ui/journal-weather.ts",
+    ];
+    const osGuard =
+      "if ((event.ctrlKey || event.metaKey || event.altKey) && " +
+      'event.key !== "Escape") return false;';
+    for (const file of selfDefendingModals) {
+      const src = readFileSync(file, "utf8");
+      expect(src.trimEnd().split("\n").length, `${file} line cap`).toBeLessThanOrEqual(330);
+      expect(src, `${file} self-defending OS-modifier guard`).toContain(osGuard);
+    }
+    const chronicleSrc = readFileSync("src/ui/journal-chronicle.ts", "utf8");
+    expect(chronicleSrc).toContain("modalBracketDelta(event)");
+    expect(readFileSync("src/ui/journal-chronicle-puzzles.ts", "utf8")).toContain(
+      "btn.title = `Filter ${def.label} spatial puzzles (F / Shift+F)`;",
+    );
+
     expect(violations).toEqual([]);
   });
 });

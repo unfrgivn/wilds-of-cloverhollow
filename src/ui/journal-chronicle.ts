@@ -10,7 +10,8 @@ import {
 } from "./journal-chronicle-puzzles";
 import { createChronicleStoryBanner, storyHintSignature } from "./journal-chronicle-story";
 import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepGridCardIndex,
 } from "./journal-nav";
 import {
   chronicleQuestPortraitCast, createPortraitMedallion, preloadPortraitMedallions,
@@ -268,14 +269,16 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
 
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
+    if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key; const activeEl = document.activeElement;
     if (isModalDismissKey(event)) { stop(); close(); return true; }
     if (isModalActivateKey(event) && activeEl instanceof HTMLButtonElement &&
       card.contains(activeEl)) { stop(); activeEl.click(); return true; }
-    const tabDelta = key === "[" || event.code === "BracketLeft" ? -1
-      : key === "]" || event.code === "BracketRight" ? 1 : 0;
-    if (tabDelta !== 0) { stop(); if (!event.repeat) stepTab(tabDelta); return true; }
+    const tabDelta = modalBracketDelta(event);
+    if (tabDelta !== 0) { stop(); stepTab(tabDelta); return true; }
+    if (event.repeat && !event.shiftKey && (key === "[" || key === "]" ||
+      event.code === "BracketLeft" || event.code === "BracketRight")) { stop(); return true; }
     const digitIdx = modalDigitIndex(event, tabBtns.length);
     const digitTab = digitIdx === -1 ? undefined : tabBtns[digitIdx];
     if (digitTab !== undefined) {
@@ -292,8 +295,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     const pLen = pBtns.length;
     if (pLen > 0) {
       const pIdx = pBtns.findIndex((b) => b.getAttribute("aria-pressed") === "true");
-      if ((key === "f" || key === "F") && !event.repeat && !event.ctrlKey && !event.metaKey &&
-        !event.altKey) {
+      if ((key === "f" || key === "F") && !event.repeat) {
         stop(); pBtns[(Math.max(0, pIdx) + (event.shiftKey ? -1 : 1) + pLen) % pLen]?.click();
         return true;
       }

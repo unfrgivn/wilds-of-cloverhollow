@@ -1708,7 +1708,9 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(chroniclePuzzlesTs).toContain(
       'createJournalMeterBar(root, "emerald", "Cloverhollow spatial puzzles solved")',
     );
-    expect(chroniclePuzzlesTs).toContain("btn.title = `Filter ${def.label} spatial puzzles`;");
+    expect(chroniclePuzzlesTs).toContain(
+      "btn.title = `Filter ${def.label} spatial puzzles (F / Shift+F)`;",
+    );
     expect(chroniclePuzzlesTs).toContain(
       "meter.update(solved, entries.length, `${solved}/${entries.length}`);",
     );

@@ -55,7 +55,7 @@ export function createPuzzleFilterBar(onChange: (filter: PuzzleFilterId) => void
   setAttribute(root, "role", "group"); setAttribute(root, "aria-label", "Filter spatial puzzles");
   const items = PUZZLE_FILTERS.map((def) => {
     const btn = element("button", "journal-puzzle-filter", root); btn.type = "button";
-    btn.title = `Filter ${def.label} spatial puzzles`;
+    btn.title = `Filter ${def.label} spatial puzzles (F / Shift+F)`;
     setAttribute(btn, "data-puzzle-filter", def.id);
     setAttribute(btn, "aria-pressed", String(def.id === "all"));
     btn.addEventListener("click", () => onChange(def.id));

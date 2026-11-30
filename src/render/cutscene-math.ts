@@ -38,15 +38,10 @@ const CUTSCENE_EMOTE_TEXTURES: Record<CutsceneEmoteKind, EmoteTextureKey> = {
 };
 
 export function computeLetterboxHeight(
-  view: CutsceneView | null,
-  viewportHeight: number,
-  reducedMotion: boolean,
+  view: CutsceneView | null, viewportHeight: number, reducedMotion: boolean,
 ): number {
   if (view === null) return 0;
-  const cap = Math.min(
-    CUTSCENE_LETTERBOX_MAX_PX,
-    Math.max(12, Math.round(viewportHeight * 0.06)),
-  );
+  const cap = Math.min(CUTSCENE_LETTERBOX_MAX_PX, Math.max(12, Math.round(viewportHeight * 0.06)));
   if (reducedMotion) return cap;
   return Math.round(cap * Math.max(0, Math.min(1, view.letterbox)));
 }

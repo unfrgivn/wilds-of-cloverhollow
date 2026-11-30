@@ -15,9 +15,7 @@ import type { ShortcutKeyEvent } from "./overlay-gates";
 
 export * from "./discovery-catalog";
 export {
-  detectUnlockedDiscoveries,
-  diffNewDiscoveries,
-  type DiscoveryWorld,
+  detectUnlockedDiscoveries, diffNewDiscoveries, type DiscoveryWorld,
 } from "./discoveries-detect";
 
 const NAV_AXIS_THRESHOLD = 0.5;
@@ -26,21 +24,16 @@ export type DiscoveryControllerDeps = (
   | { uiRoot: HTMLElement; card?: undefined }
   | { uiRoot?: HTMLElement; card: DiscoveryCardOverlay }
 ) & {
-  world: DiscoveryWorld;
-  initialState: State;
+  world: DiscoveryWorld; initialState: State;
   playCue: (cue: SoundCue, tick: number) => void;
   playEffect?: (effect: CompanionAudioEffect) => void;
-  lightHaptic: () => void;
-  swallow: (button: "confirm" | "cancel" | "menu") => void;
-  clearTaps: () => void;
-  invalidate: () => void;
-  preferenceAdapter?: PreferenceAdapter;
-  autoBindKeyboard?: boolean;
+  lightHaptic: () => void; swallow: (button: "confirm" | "cancel" | "menu") => void;
+  clearTaps: () => void; invalidate: () => void;
+  preferenceAdapter?: PreferenceAdapter; autoBindKeyboard?: boolean;
 };
 
 export type DiscoveryShortcutsAdapter = {
-  isOpen: () => boolean;
-  handleKeydown: (event: ShortcutKeyEvent) => boolean;
+  isOpen: () => boolean; handleKeydown: (event: ShortcutKeyEvent) => boolean;
   dismiss: () => boolean;
 };
 

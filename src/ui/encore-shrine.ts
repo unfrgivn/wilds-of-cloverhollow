@@ -136,15 +136,12 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
 
   const orderedModifiers = (): EncoreModifierId[] =>
     ENCORE_MODIFIER_IDS.filter((id) => activeModifiers.has(id));
-
   const visibleBosses = (): EncoreBossView[] =>
     currentParams === null ? [] : filterEncoreBosses(currentParams.view.bosses, activeFilter);
-
   const currentBoss = (): EncoreBossView | undefined => {
     const bosses = currentParams?.view.bosses ?? [];
     return bosses.find((item) => item.critterId === selectedId) ?? bosses[0];
   };
-
   const pickDefaultBoss = (view: EncoreShrineView, visible: readonly EncoreBossView[]): string => {
     const pool = visible.length > 0 ? visible : view.bosses;
     if (pool.some((item) => item.critterId === selectedId)) return selectedId;
@@ -207,7 +204,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     else activeModifiers.add(id);
     toggleHandler?.(activeModifiers.has(id)); renderAll();
   };
-
   const setAllModifiers = (enabled: boolean): void => {
     if (enabled && activeModifiers.size >= ENCORE_MODIFIER_IDS.length) return;
     if (!enabled && activeModifiers.size === 0) return;
@@ -215,7 +211,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     else activeModifiers.clear();
     toggleHandler?.(enabled); renderAll();
   };
-
   const cycleModifier = (delta: -1 | 1): void => {
     const count = ENCORE_MODIFIER_IDS.length;
     modifierCursor = (((modifierCursor + delta) % count) + count) % count;

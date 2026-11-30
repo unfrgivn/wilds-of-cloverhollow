@@ -124,16 +124,11 @@ export type CloverhollowHook = {
     state: AudioController["state"]; music: AudioController["music"];
   };
   settings: {
-    gentleTiming: () => boolean;
-    setGentleTiming: (on: boolean) => void;
-    keyHints: () => boolean;
-    setKeyHints: (on: boolean) => void;
-    textSpeed: () => TextSpeed;
-    setTextSpeed: (speed: TextSpeed) => void;
-    reducedMotion: () => boolean;
-    setReducedMotion: (on: boolean) => void;
-    photoMode: () => boolean;
-    setPhotoMode: (on: boolean) => void;
+    gentleTiming: () => boolean; setGentleTiming: (on: boolean) => void;
+    keyHints: () => boolean; setKeyHints: (on: boolean) => void;
+    textSpeed: () => TextSpeed; setTextSpeed: (speed: TextSpeed) => void;
+    reducedMotion: () => boolean; setReducedMotion: (on: boolean) => void;
+    photoMode: () => boolean; setPhotoMode: (on: boolean) => void;
     snapPostcard: (options?: { download?: boolean }) => Promise<PostcardCapture | null>;
     minigameRecords: () => MinigameRecords;
   };

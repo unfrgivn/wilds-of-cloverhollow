@@ -28,12 +28,9 @@ type IntentBadgeSlot = {
 
 function makeIntentSticker(extraClass = ""): IntentBadgeSlot {
   const cls = extraClass === "" ? "battle-intent-sticker" : `battle-intent-sticker ${extraClass}`;
-  const root = element("div", cls);
-  const art = element("span", "battle-intent-art");
-  art.setAttribute("aria-hidden", "true");
-  const label = element("span", "battle-intent-label");
-  root.append(art, label);
-  root.hidden = true;
+  const root = element("div", cls); root.hidden = true;
+  const art = element("span", "battle-intent-art"); art.setAttribute("aria-hidden", "true");
+  const label = element("span", "battle-intent-label"); root.append(art, label);
   return { root, art, label, artKey: "" };
 }
 

@@ -49,22 +49,14 @@ export {
 } from "./view-models";
 
 type InputModeOverlay<V, I> = {
-  render: (
-    view: V | null,
-    record?: ArcadeRecordBadge | null,
-    inputMode?: HudInputMode,
-  ) => void;
+  render: (view: V | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode) => void;
   info: () => I | null;
 };
 
 export type ShellAssetsOptions = {
-  world: World;
-  uiRoot: HTMLElement;
-  invalidate: () => void;
-  onHole: (hole: MoleHole, down: boolean) => void;
-  onConfirmHold?: (held: boolean) => void;
-  onLaneStep?: (delta: -1 | 1) => void;
-  onPickTopping?: (topping: TacoTopping) => void;
+  world: World; uiRoot: HTMLElement; invalidate: () => void;
+  onHole: (hole: MoleHole, down: boolean) => void; onConfirmHold?: (held: boolean) => void;
+  onLaneStep?: (delta: -1 | 1) => void; onPickTopping?: (topping: TacoTopping) => void;
   onCancel?: () => void;
 };
 

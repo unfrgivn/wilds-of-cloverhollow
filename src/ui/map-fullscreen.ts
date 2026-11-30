@@ -118,8 +118,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   };
 
   const applyViewport = (next: MapViewport, smooth: boolean): void => {
-    const { w, h } = viewSize();
-    vp = clampMapViewport(next, w, h);
+    const { w, h } = viewSize(); vp = clampMapViewport(next, w, h);
     world.classList.toggle("is-animating", smooth);
     world.style.transform = `translate3d(${vp.x}px, ${vp.y}px, 0) scale(${vp.zoom})`;
     const compactScale = h <= 460 ? 0.86 : 1;
@@ -130,7 +129,6 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     setAttribute(overlay, "data-pan-y", String(Math.round(vp.y)));
     syncHudState();
   };
-
   const gestures = bindMapFullscreenGestures({
     viewport, isOpen: () => !overlay.hidden, getViewport: () => vp, viewSize, applyViewport,
   });
@@ -196,14 +194,12 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     if (target !== null && target.isConnected) target.focus({ preventScroll: true });
     options?.onVisibilityChange?.(false);
   };
-
   const hud = createFullscreenHud({
     onSelectFilter: setFilter, onToggleLandmarks: toggleLandmarks,
     onStepLandmark: stepLandmark, onClose: close,
     onZoomIn: () => zoomCenter(MAP_ZOOM_STEP), onZoomOut: () => zoomCenter(-MAP_ZOOM_STEP),
     onFit: fitAll, onCenterMe: centerOnFae, onCenterGoal: centerOnGoal,
   });
-
   overlay.append(viewport, hud.topLeft, hud.topRight, hud.inspectorWrap, hud.controls);
 
   const renderWorld = (view: JournalMapView): void => {
@@ -338,8 +334,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
 
   const sync = (view: JournalMapView | null): void => {
     if (view === null) return;
-    latestView = view;
-    if (!overlay.hidden) renderWorld(view);
+    latestView = view; if (!overlay.hidden) renderWorld(view);
   };
   return {
     root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown, sync,

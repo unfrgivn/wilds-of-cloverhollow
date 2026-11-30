@@ -69,29 +69,18 @@ export function postcardWeatherLabel(weather?: CozyWeatherKind): string {
 
 /** Pure formatter for Photo Mode postcard filenames, captions, and region labels. */
 export function postcardMetadata(
-  areaId: string,
-  areaName: string,
-  landName: string,
-  partyNames?: readonly string[],
-  weather?: CozyWeatherKind,
+  areaId: string, areaName: string, landName: string,
+  partyNames?: readonly string[], weather?: CozyWeatherKind,
 ): PostcardMetadata {
   const slug = slugAreaId(areaId);
   const cleanArea = areaName.trim().length > 0 ? areaName.trim() : "Cloverhollow";
   const cleanLand = landName.trim();
   const companions = partyNames === undefined ? "" : formatPostcardCompanions(partyNames);
   const weatherLabel = postcardWeatherLabel(weather);
-  const baseSub =
-    cleanLand.length > 0 && companions.length > 0
-      ? `${cleanLand} · ${companions}`
-      : cleanLand.length > 0
-        ? cleanLand
-        : companions;
-  const subcaption =
-    weatherLabel.length > 0
-      ? baseSub.length > 0
-        ? `${baseSub} · ${weatherLabel}`
-        : weatherLabel
-      : baseSub;
+  const baseSub = cleanLand.length > 0 && companions.length > 0
+    ? `${cleanLand} · ${companions}` : cleanLand.length > 0 ? cleanLand : companions;
+  const subcaption = weatherLabel.length > 0
+    ? baseSub.length > 0 ? `${baseSub} · ${weatherLabel}` : weatherLabel : baseSub;
   return {
     filename: `cloverhollow-postcard-${slug}.png`,
     caption: `${cleanArea} · Wilds of Cloverhollow`,

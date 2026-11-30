@@ -2,19 +2,11 @@ import type { Texture } from "pixi.js";
 import type { CanvasFactory, TextureFactory } from "./keepsake-textures";
 
 export type ExpansionKeepsakeTextureKey =
-  | "keepsakeSketch"
-  | "keepsakeAurora"
-  | "keepsakeShell"
-  | "keepsakeRibbon";
+  | "keepsakeSketch" | "keepsakeAurora" | "keepsakeShell" | "keepsakeRibbon";
 
 function drawHalo(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  inner: number,
-  outer: number,
-  rgb: string,
-  peak: number,
+  ctx: CanvasRenderingContext2D, cx: number, cy: number,
+  inner: number, outer: number, rgb: string, peak: number,
 ): void {
   const halo = ctx.createRadialGradient(cx, cy, inner, cx, cy, outer);
   halo.addColorStop(0, `rgba(${rgb}, ${peak})`);

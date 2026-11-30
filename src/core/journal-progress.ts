@@ -42,16 +42,12 @@ export type CreditsSummaryOptions = { ribbonsEarned?: number; ribbonsTotal?: num
 
 const STAR_GEM_SPECS: Readonly<Record<StarGemId, Omit<StarGemEntry, "id" | "found">>> = {
   gem_park: {
-    name: "Amethyst Star Gem",
-    areaName: "Meadow Park",
-    color: "#b580e8",
+    name: "Amethyst Star Gem", areaName: "Meadow Park", color: "#b580e8",
     hint: "Shine the blacklight lantern over the north meadow clover.",
     foundNote: "Found glowing in the north meadow clover under blacklight.",
   },
   gem_bay: {
-    name: "Aqua Star Gem",
-    areaName: "Bubblegum Bay",
-    color: "#5fc9d8",
+    name: "Aqua Star Gem", areaName: "Bubblegum Bay", color: "#5fc9d8",
     hint: "Bring Pond Pup to fetch the glint out in the tide pool.",
     foundNote: "Fetched from the sparkling tide pool by Pond Pup.",
   },

@@ -3813,4 +3813,261 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Merit Ribbons per-ribbon ARIA progressbars + Skill Book & Encore card summaries & tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedShowcase = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: {
+            ...inkObj.variablesState,
+            gem_park: true,
+            gem_bay: true,
+            gem_pass: true,
+            h2h_fae_maddie_done: true,
+            h2h_fae_sue_done: true,
+            club_open: true,
+          },
+        });
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            ink: nextInk,
+            xp: 420,
+            party: cur.party.map((member) => ({ ...member, xp: 420 })),
+            stickers: Array.from(new Set([...cur.stickers, "fountain-frog", "custodian"])),
+            prizes: ["frog-plush", "cat-plush", "pup-plush", "bunny-plush", "owl-plush"],
+            caughtFish: { minnow: 2, koi: 1 },
+            puzzles: {
+              ...(cur.puzzles ?? {}),
+              "gym-supply-puzzle": true,
+              "bay-solar-cache": true,
+              "woods-vine-harmony": true,
+            },
+            decor: { ...(cur.decor ?? {}), unlockedSwatches: ["starlight-cozy"] },
+            encore: {
+              bosses: {
+                gull: {
+                  clears: 2,
+                  bestStars: 3,
+                  modifiersCleared: ["brisk-breeze", "windup-surge", "pure-heart"],
+                },
+                "arcade-keeper": {
+                  clears: 1,
+                  bestStars: 2,
+                  modifiersCleared: ["brisk-breeze", "windup-surge"],
+                },
+              },
+              trophies: ["gull-weathervane", "pip-star-token"],
+            },
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const verifyRibbonsToEarn = async (
+        target: Page,
+        viewportWidth: number,
+        capturePath: string,
+      ): Promise<void> => {
+        const card = target.locator(".journal-ribbons-card");
+        await expect(card).toBeVisible();
+        await expect(card.locator(".journal-ribbons-curators .portrait-medallion").first())
+          .toHaveAttribute("data-portrait-loaded", "true");
+
+        await card.locator('[data-ribbon-filter="unearned"]').click();
+        await expect(card.locator('[data-ribbon-filter="unearned"]')).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+
+        const tiles = card.locator(".journal-ribbon-tile");
+        const tileCount = await tiles.count();
+        expect(tileCount).toBeGreaterThan(5);
+        for (let i = 0; i < tileCount; i += 1) {
+          const tile = tiles.nth(i);
+          const aria = (await tile.getAttribute("aria-label")) ?? "";
+          expect(aria).toContain("— Locked (");
+          await expect(tile).toHaveAttribute("title", aria);
+        }
+
+        // Multi-step locked ribbons render per-ribbon ARIA 1.2 progressbars; 0/1 ribbons omit them.
+        const bars = card.locator('.journal-ribbon-bar[role="progressbar"]');
+        const barCount = await bars.count();
+        expect(barCount).toBeGreaterThanOrEqual(5);
+
+        const arcadeBar = card.locator(
+          '.journal-ribbon-tile[data-ribbon="arcade-champion"] ' +
+            '.journal-ribbon-bar[role="progressbar"]',
+        );
+        await expect(arcadeBar).toBeVisible();
+        await expect(arcadeBar).toHaveClass(/is-in-progress/);
+        await expect(arcadeBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(arcadeBar).toHaveAttribute("aria-valuemax", "13");
+        await expect(arcadeBar).toHaveAttribute("aria-valuenow", "5");
+        await expect(arcadeBar).toHaveAttribute("aria-valuetext", "5/13 (38%)");
+        await expect(arcadeBar).toHaveAttribute(
+          "aria-label",
+          "Arcade Star Champion progress: 5 of 13",
+        );
+        const arcadeFillStyle = await arcadeBar
+          .locator(".journal-ribbon-bar-fill")
+          .evaluate((el) => ({
+            width: el instanceof HTMLElement ? el.style.width : "",
+            bg: el instanceof HTMLElement ? el.style.backgroundColor : "",
+            hidden: el.getAttribute("aria-hidden"),
+          }));
+        expect(arcadeFillStyle.width).toBe("38%");
+        expect(arcadeFillStyle.bg.length).toBeGreaterThan(0);
+        expect(arcadeFillStyle.hidden).toBe("true");
+
+        const gemBar = card.locator(
+          '.journal-ribbon-tile[data-ribbon="gem-scholar"] .journal-ribbon-bar[role="progressbar"]',
+        );
+        await expect(gemBar).toHaveAttribute("aria-valuemax", "7");
+        await expect(gemBar).toHaveAttribute("aria-valuenow", "3");
+        await expect(gemBar).toHaveAttribute("aria-valuetext", "3/7 (43%)");
+
+        // Single-step locked ribbons (0/1) cleanly omit the mini progressbar.
+        await expect(
+          card.locator('.journal-ribbon-tile[data-ribbon="taco-fiesta"] .journal-ribbon-bar'),
+        ).toHaveCount(0);
+
+        const fit = await card.evaluate((node, vw) => {
+          const grid = node.querySelector(".journal-ribbons-grid");
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            cardOverflow: node.scrollWidth - node.clientWidth,
+            gridOverflow: grid === null ? -1 : grid.scrollWidth - grid.clientWidth,
+          };
+        }, viewportWidth);
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.gridOverflow).toBeLessThanOrEqual(1);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.screenshot({
+            path: capturePath,
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      };
+
+      // 1. Desktop 1280x720: Valley Merit Ribbons + Party Skill Book + Dream Encore Trophy Case.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "woods");
+      await seedShowcase(page);
+      await openMap(page);
+      await page.locator(".journal-treasures-btn").click();
+      await page.locator(".journal-ribbons-btn").click();
+      await verifyRibbonsToEarn(page, 1280, "art/review/m569-ribbons-mini-bars-1280.jpg");
+
+      // Close Merit Ribbons -> open Party Skill Book -> verify card summaries, XP & stat tooltips.
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".journal-ribbons-card")).toBeHidden();
+      await page.locator(".journal-skill-book-btn").click();
+
+      const skillCard = page.locator(".journal-skill-book-card");
+      await expect(skillCard).toBeVisible();
+      const skillItems = skillCard.locator(".journal-skill-card");
+      await expect(skillItems).toHaveCount(5);
+      for (let i = 0; i < 5; i += 1) {
+        const item = skillItems.nth(i);
+        const aria = (await item.getAttribute("aria-label")) ?? "";
+        const skillRe = /\((Spell|Attack), (\d+ MP|Free), .+\) — (Learned at Lv|Unlocks at Lv)/;
+        expect(aria).toMatch(skillRe);
+        await expect(item).toHaveAttribute("title", aria);
+      }
+
+      const xpTrack = skillCard.locator('.journal-skill-xp-track[role="progressbar"]');
+      await expect(xpTrack).toBeVisible();
+      const xpValuetext = (await xpTrack.getAttribute("aria-valuetext")) ?? "";
+      expect(xpValuetext.length).toBeGreaterThan(0);
+      await expect(xpTrack).toHaveAttribute("title", new RegExp(`^Fae Lv \\d+: `));
+
+      const statChips = skillCard.locator(".journal-skill-stat");
+      await expect(statChips).toHaveCount(5);
+      const expectedStatTips = [
+        /^Maximum Life leaves: \d+$/,
+        /^Maximum Energy bolts: \d+$/,
+        /^Maximum Magic stars: \d+$/,
+        /^Base Soothe power: \d+$/,
+        /^Calm defense guard: \d+$/,
+      ];
+      for (let i = 0; i < 5; i += 1) {
+        await expect(statChips.nth(i)).toHaveAttribute("title", expectedStatTips[i] ?? /.+/);
+      }
+
+      // Close Party Skill Book -> open Dream Encore Trophy Case -> verify all 16 cards.
+      await page.keyboard.press("Escape");
+      await expect(skillCard).toBeHidden();
+      await page.locator(".journal-encore-btn").click();
+
+      const encoreCard = page.locator(".journal-encore-card");
+      await expect(encoreCard).toBeVisible();
+      const encoreTiles = encoreCard.locator(".journal-encore-tile");
+      await expect(encoreTiles).toHaveCount(16);
+      for (let i = 0; i < 16; i += 1) {
+        const tile = encoreTiles.nth(i);
+        const aria = (await tile.getAttribute("aria-label")) ?? "";
+        const state = await tile.getAttribute("data-encore-state");
+        if (state === "won") {
+          expect(aria).toMatch(/— \d\/3 Stars · .+$/);
+        } else {
+          expect(aria).toMatch(/— Unchallenged · Visit Sanctuary Shrine$/);
+        }
+        expect(aria).not.toMatch(/milo/i);
+        await expect(tile).toHaveAttribute("title", aria);
+      }
+
+      // 2. Phone touch 874x402: Valley Merit Ribbons To Earn mini progressbars fit cleanly.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "woods");
+        await seedShowcase(phonePage);
+        await openMap(phonePage);
+        await phonePage.locator(".journal-treasures-btn").click();
+        await phonePage.locator(".journal-ribbons-btn").click();
+        await verifyRibbonsToEarn(phonePage, 874, "art/review/m569-ribbons-mini-bars-874.jpg");
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

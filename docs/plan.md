@@ -18473,6 +18473,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: folded strictly into domain unit suites (`tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/shell-lifecycle.test.ts`, `tests/unit/platform/render-camera.test.ts`, and `tests/unit/platform/input-accessibility.test.ts`) plus Chromium & WebKit e2e (`journal-map`, `overworld-traversal`, `onboarding-title`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `384/384` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 70/70 Chromium & WebKit (`journal-map`, `overworld-traversal`, `onboarding-title`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 570: Valley Merit Ribbons Per-Ribbon Numeric ARIA 1.2 Mini Progressbars & Hover Tooltips (`src/ui/journal-ribbons-art.ts`, `src/ui/journal-ribbons.{ts,css}`) + Party Skill Book Card Summaries, XP `aria-valuetext` & Battle Stat Tooltips (`src/ui/journal-skill-book-card.ts`, `src/ui/journal-skill-book-status.ts`) + Dream Encore Trophy Case Card Summaries & Tooltips (`src/ui/journal-encore.ts`) **Status:** ✅ Completed (2026-11-30)
+- Celebrates our **165th consecutive JRPG craft milestone** by turning
+  Cloverhollow's 20-Ribbon Tapestry into a visual achievement showcase and
+  closing accessible summaries & desktop hover tooltips across Party Skill Book
+  and Dream Encore Trophy Case:
+  - **Per-Ribbon Numeric Mini Progressbars (`src/ui/journal-ribbons-art.ts`
+    `186`, `src/ui/journal-ribbons.ts` `284`, `src/ui/journal-ribbons.css`
+    `637`):** exported pure `parseRibbonProgress` (returning `null` cleanly for
+    single-step `0/1` or non-numeric strings), mounted ribbon-color-tinted W3C
+    ARIA 1.2 `role="progressbar"` fill strips (`.journal-ribbon-bar`, `6 px`
+    desktop / `5 px` phone, dual Reduced Motion & forced-colors parity!) on
+    every multi-step locked ribbon (`3/7`, `2/6`, `5/13`, `1/2`, `12/75`, etc.),
+    and wired matching hover `title` + `aria-label` across all 20 ribbon tiles.
+  - **Party Skill Book Summaries & Stat Tooltips
+    (`src/ui/journal-skill-book-card.ts` `100`,
+    `src/ui/journal-skill-book-status.ts` `152`):** exported pure
+    `formatSkillCardSummary` wiring `aria-label` + `title` on all 20 skill
+    cards, added `aria-valuetext` + `title` on `.journal-skill-xp-track`, and
+    wired descriptive hover tooltips across all 5 battle stat chips (`Life`,
+    `En`, `MP`, `Pwr`, `Grd`).
+  - **Dream Encore Trophy Case Card Summaries (`src/ui/journal-encore.ts`
+    `267`):** wired strict `spec.md` §1.2-safe `aria-label` + matching `title`
+    tooltips across all 16 boss trophy cards.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m569-ribbons-mini-bars-1280.jpg` and
+  `m569-ribbons-mini-bars-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 385 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.68 kB`, max
+  non-vendor `429.73 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 42/42
+  Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
 
 
 

@@ -164,8 +164,13 @@ import {
 } from "../../../src/ui/journal-gems-card";
 import { isTier3SignatureSkill } from "../../../src/ui/journal-skill-book";
 import {
+  formatSkillCardSummary,
   isTier3SignatureSkill as isTier3SignatureSkillDirect,
 } from "../../../src/ui/journal-skill-book-card";
+import { parseRibbonProgress } from "../../../src/ui/journal-ribbons";
+import {
+  parseRibbonProgress as parseRibbonProgressDirect,
+} from "../../../src/ui/journal-ribbons-art";
 import { stepJournalPage as stepJournalPageDirect } from "../../../src/ui/journal-chrome";
 import {
   fieldNoteBlurb,
@@ -2224,5 +2229,140 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(stepGeodePipFocus(strip, null, "ArrowRight")).toBe(false);
     expect(stepGeodePipFocus(strip, outsider, "ArrowRight")).toBe(false);
     expect(focusLog).toHaveLength(countBeforeFallthrough);
+
+    // Milestone 570: Valley Merit Ribbons per-ribbon ARIA progressbars & tile tooltips +
+    // Party Skill Book card summaries, XP valuetext/tooltip & stat tooltips +
+    // Dream Encore Trophy Case card summaries & tooltips.
+    expect(parseRibbonProgress).toBe(parseRibbonProgressDirect);
+    expect(parseRibbonProgress("5/13")).toEqual({ current: 5, total: 13, percent: 38 });
+    expect(parseRibbonProgress("20/20")).toEqual({ current: 20, total: 20, percent: 100 });
+    expect(parseRibbonProgress(" 3 / 7 ")).toEqual({ current: 3, total: 7, percent: 43 });
+    expect(parseRibbonProgress("25/13")).toEqual({ current: 13, total: 13, percent: 100 });
+    expect(parseRibbonProgress("0/6")).toEqual({ current: 0, total: 6, percent: 0 });
+    expect(parseRibbonProgress("0/1")).toBeNull();
+    expect(parseRibbonProgress("0/0")).toBeNull();
+    expect(parseRibbonProgress("Ready")).toBeNull();
+    expect(parseRibbonProgress("★ Earned")).toBeNull();
+
+    expect(
+      formatSkillCardSummary(
+        {
+          id: "skill:prism-lullaby",
+          label: "Prism Lullaby",
+          kind: "spell",
+          role: "offense",
+          scope: "all",
+          mpCost: 3,
+          unlockLevel: 8,
+          learned: true,
+          summary: "Bathes every critter in starlight calm.",
+          checkKind: "ring",
+        },
+        true,
+      ),
+    ).toBe(
+      "Prism Lullaby (Spell, 3 MP, All Foes) — Learned at Lv 8: " +
+        "Bathes every critter in starlight calm.",
+    );
+    expect(
+      formatSkillCardSummary(
+        {
+          id: "skill:pebble-toss",
+          label: "Pebble Toss",
+          kind: "attack",
+          role: "offense",
+          scope: "single",
+          mpCost: 0,
+          unlockLevel: 4,
+          learned: false,
+          summary: "Skips a smooth brook pebble.",
+          checkKind: "charge",
+        },
+        true,
+      ),
+    ).toBe("Pebble Toss (Attack, Free, Single) — Unlocks at Lv 4: Skips a smooth brook pebble.");
+    expect(
+      formatSkillCardSummary(
+        {
+          id: "skill:bubble-chorus",
+          label: "Bubble Reef Chorus",
+          kind: "spell",
+          role: "support",
+          scope: "party",
+          mpCost: 3,
+          unlockLevel: 7,
+          learned: false,
+          summary: "Refreshes the whole party with seafoam.",
+          checkKind: null,
+        },
+        false,
+      ),
+    ).toBe(
+      "Bubble Reef Chorus (Spell, 3 MP, Party) — Join party to unlock: " +
+        "Refreshes the whole party with seafoam.",
+    );
+
+    const ribbonsArtTs = readFileSync("src/ui/journal-ribbons-art.ts", "utf8");
+    const ribbonsTs = readFileSync("src/ui/journal-ribbons.ts", "utf8");
+    const ribbonsCss = readFileSync("src/ui/journal-ribbons.css", "utf8");
+    const skillBookCardTs = readFileSync("src/ui/journal-skill-book-card.ts", "utf8");
+    const skillBookStatusTs = readFileSync("src/ui/journal-skill-book-status.ts", "utf8");
+    const encoreTs = readFileSync("src/ui/journal-encore.ts", "utf8");
+    const modalGroup = chunkGroups.find((group) => group.name === "ui-journal-modals");
+
+    expect(ribbonsArtTs.trimEnd().split("\n").length).toBeLessThan(192);
+    expect(ribbonsTs.trimEnd().split("\n").length).toBeLessThan(288);
+    expect(skillBookCardTs.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(skillBookStatusTs.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(encoreTs.trimEnd().split("\n").length).toBeLessThan(275);
+    expect(ribbonsArtTs).not.toMatch(/from\s+["']\.\/journal-ribbons["']/);
+    for (const file of [
+      "/src/ui/journal-ribbons-art.ts",
+      "/src/ui/journal-ribbons.ts",
+      "/src/ui/journal-skill-book-card.ts",
+      "/src/ui/journal-skill-book-status.ts",
+      "/src/ui/journal-encore.ts",
+    ]) {
+      expect(modalGroup?.test.test(file), `chunk routing ${file}`).toBe(true);
+    }
+
+    expect(ribbonsTs).toContain('setAttribute(tile, "aria-label", summary);');
+    expect(ribbonsTs).toContain('setAttribute(tile, "title", summary);');
+    expect(ribbonsTs).toContain('element("div", "journal-ribbon-bar", copy)');
+    expect(ribbonsTs).toContain('setAttribute(bar, "role", "progressbar");');
+    expect(ribbonsTs).toContain('setAttribute(bar, "aria-valuemin", "0");');
+    expect(ribbonsTs).toContain("aria-valuetext");
+    expect(ribbonsTs).toContain('element("span", "journal-ribbon-bar-fill", bar)');
+    expect(ribbonsTs).toContain('bar.classList.toggle("is-in-progress", progress.current > 0);');
+    expect(ribbonsCss).toContain(".journal-ribbon-bar");
+    expect(ribbonsCss).toContain(".journal-ribbon-bar-fill");
+    expect(ribbonsCss).toContain("@media (forced-colors: active)");
+    expect(ribbonsCss).toContain("prefers-reduced-motion: reduce");
+    expect(ribbonsCss).toContain('data-reduced-motion="on"');
+    expect(ribbonsCss).toContain("#6b9e56");
+    expect(ribbonsCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(ribbonsCss).toContain("-webkit-touch-callout: none");
+
+    expect(skillBookCardTs).toContain("formatSkillCardSummary(skill, actorJoined)");
+    expect(skillBookCardTs).toContain('setAttribute(card, "aria-label", summary);');
+    expect(skillBookCardTs).toContain('setAttribute(card, "title", summary);');
+    expect(skillBookStatusTs).toContain('setAttribute(xpTrack, "aria-valuetext", readout);');
+    expect(skillBookStatusTs).toContain(
+      'setAttribute(xpTrack, "title", `${actor.name} Lv ${actor.level}: ${readout}`);',
+    );
+    for (const statTip of [
+      "Maximum Life leaves: ${stats.lifeMax}",
+      "Maximum Energy bolts: ${stats.energyMax}",
+      "Maximum Magic stars: ${stats.magicMax}",
+      "Base Soothe power: ${stats.power}",
+      "Calm defense guard: ${stats.guard}",
+    ]) {
+      expect(skillBookStatusTs, `stat tooltip ${statTip}`).toContain(statTip);
+    }
+
+    expect(encoreTs).toContain('setAttribute(tile, "aria-label", summary);');
+    expect(encoreTs).toContain('setAttribute(tile, "title", summary);');
+    expect(encoreTs).toContain("Unchallenged · Visit Sanctuary Shrine");
+    expect(encoreTs).not.toMatch(/milo/i);
   });
 });

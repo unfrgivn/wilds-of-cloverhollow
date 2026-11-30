@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 569 (Track E19HC: Rainbow Geode Pip Horizontal Roving Keyboard Nav + Zero-Cycle lifecycle-boot-error, discovery-data & area-view-props Splits) + Milestone 568 + Milestone 567 + Milestone 566 + Milestone 565 + Milestone 563 + Milestone 562 + Landmark Milestone 560 + Grand Landmark Milestone 550 + Phase D + PR #80/#81/#82 Complete: Dream Memory Shrine Interactive 16-Boss Clubhouse Trophy Shelf Jump-Bar (`src/ui/encore-shrine-detail.ts`, `src/ui/encore-shrine.{ts,css}`) + Soundtrack Album Room Record Jump Chip Tooltip (`src/ui/journal-jukebox-visualizer.ts`) + Valley Games Ledger Card Accessible Summary & Hover Tooltips (`src/ui/journal-arcade.ts`), Valley Completion Passport ARIA `aria-valuetext` & Pillar/Explored Tooltips + Historic 100% Global `<= 295`-Line `src/` Architecture Gate Across All 672 Non-`types.ts` Modules, Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips + Heart-to-Hearts Campfire Keepsake Spotlight & Tile Tooltips + Cast Yearbook Live Voice Audition Progress Sweep, World Explorer Atlas Area Field Spotlight Polish & Docked Valley Map Pin/Bus/Beacon Hover Tooltips, Journal `NOTES` Party Member XP Bar ARIA Progressbars & Tooltips, Sanctuary & Clubhouse Craft Closure, Journal `STUFF` 4-Shelf Live Completion Counts & ARIA Progressbars + Zero-Cycle `journal-shelves-slots.ts` Split, Journal `OPTIONS` Complete Hover Tooltips + iOS Device Build, Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX, Permanent `108`-CSS Full-A11y Floor, Permanent 9-of-9 Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate, 100% (11-of-11) Battle Action-Checks ARIA 1.2 Closure + Check-Mechanic Badges, 58/58 Unique Non-Shrinking UI Entrances Closure, Journal Camp Visual & ARIA Cohesion, Cloverhollow Playground Activity Plaque Touch-Aware Hints & Live `0..3` Joy Momentum Progressbar + Battle Party Cards HP/MP ARIA Progressbars, Grand Landmark Milestone 550 — Full `191/191` Chromium+WebKit E2E, Battle Multi-Foe Target Badge (`▶`) & `(Tab)`/`LB`/`RB` Cycling + Cozy Rest Plaque Live Party Portrait Stack, Battle `TOGETHER!` Active-Party Medallion Stack + ARIA Sparkle Progressbar, Ranger Fern's Valley Sky Almanac Live Fish Boosts & `↺ Auto` Pill + Soundtrack Stingers Audition Sweep, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Landmark Milestone 570 + Milestone 569 + Milestone 568 + Milestone 567 + Milestone 566 + Milestone 565 + Landmark Milestone 560 + Grand Landmark Milestone 550 + Phase D + PR #80/#81/#82 Complete: Valley Merit Ribbons Per-Ribbon Numeric ARIA 1.2 Mini Progressbars & Hover Tooltips (`src/ui/journal-ribbons-art.ts`, `src/ui/journal-ribbons.{ts,css}`) + Party Skill Book Accessible Card Summaries, XP `aria-valuetext`/Tooltip & Battle Stat Tooltips (`src/ui/journal-skill-book-card.ts`, `src/ui/journal-skill-book-status.ts`) + Dream Encore Trophy Case Card Summaries & Tooltips (`src/ui/journal-encore.ts`), Rainbow Geode Pip Horizontal Roving Keyboard Nav + lifecycle-boot-error/discovery-data/area-view-props Splits, Dream Memory Shrine Interactive 16-Boss Clubhouse Trophy Shelf Jump-Bar + Soundtrack Room Record Jump Tooltip + Valley Games Card ARIA & Tooltips, Valley Completion Passport ARIA `aria-valuetext` & Pillar/Explored Tooltips + Historic 100% Global `<= 295`-Line `src/` Architecture Gate Across All 675 Non-`types.ts` Modules, Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips + Heart-to-Hearts Spotlight & Tile Tooltips + Cast Yearbook Live Voice Audition Progress Sweep, World Explorer Atlas Area Field Spotlight Polish & Docked Valley Map Pin/Bus/Beacon Tooltips, Journal `NOTES` Party Member XP Bar ARIA Progressbars & Tooltips, Sanctuary & Clubhouse Craft Closure, Journal `STUFF` 4-Shelf Live Completion Counts & ARIA Progressbars + Zero-Cycle `journal-shelves-slots.ts` Split, Journal `OPTIONS` Complete Hover Tooltips + iOS Device Build, Dream Memory Shrine 1★–3★ Battle Stage Starlight Encore Aura VFX + Bubble Block & Encore Ribbon Sparkle Stage Watercolor VFX, Permanent `108`-CSS Full-A11y Floor, Permanent 9-of-9 Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Gate, 100% (11-of-11) Battle Action-Checks ARIA 1.2 Closure + Check-Mechanic Badges, 58/58 Unique Non-Shrinking UI Entrances Closure, Journal Camp Visual & ARIA Cohesion, Cloverhollow Playground Activity Plaque Touch-Aware Hints & Live `0..3` Joy Momentum Progressbar + Battle Party Cards HP/MP ARIA Progressbars, Grand Landmark Milestone 550 — Full `191/191` Chromium+WebKit E2E, Battle Multi-Foe Target Badge (`▶`) & `(Tab)`/`LB`/`RB` Cycling + Cozy Rest Plaque Live Party Portrait Stack, Battle `TOGETHER!` Active-Party Medallion Stack + ARIA Sparkle Progressbar, Ranger Fern's Valley Sky Almanac Live Fish Boosts & `↺ Auto` Pill + Soundtrack Stingers Audition Sweep, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6686,7 +6686,10 @@ trunks keep its two exits.
     pips (`bestStars/3 Stars`) or `"Unchallenged"` pills, golden
     `★ 16/16 ENCORE MASTER!` header & footer celebration (`aria-live="polite"`
     + `aria-atomic="true"` on `.journal-encore-count` plus `role="list"` on
-    `.journal-encore-grid` and `role="listitem"` on `.journal-encore-tile`,
+    `.journal-encore-grid` and `role="listitem"` + accessible `aria-label` and
+    matching hover `title` (`"<Title> — <S>/<M> Stars · <Trophy>"` or
+    `"<Title> — Unchallenged · Visit Sanctuary Shrine"`, strict §1.2 safe,
+    Milestone 569) on `.journal-encore-tile`,
     Milestone 277 / Track E19AM), a single-row `.journal-encore-filters` bar
     (`role="group"`, `aria-label="Filter Encore trophies"`) with 3
     `aria-pressed` filter pills (`All · N`, `Earned · N`, `To Challenge · N`,
@@ -8935,7 +8938,15 @@ trunks keep its two exits.
   touch height under `:root[data-touch="on"]`, and a right-aligned shared
   emerald-to-gold W3C ARIA 1.2 `role="progressbar"` mastery meter from
   `src/ui/journal-meter-bar.{ts,css}` tracking `0..20` ribbons with radiant
-  gold `★ 100%` sheen at completion, Milestone 512), progress pills on locked ribbons
+  gold `★ 100%` sheen at completion, Milestone 512), progress pills and
+  ribbon-tinted per-ribbon W3C ARIA 1.2 `role="progressbar"` mini fill bars
+  (`.journal-ribbon-bar` / `.journal-ribbon-bar-fill`, backed by pure exported
+  `parseRibbonProgress` in `src/ui/journal-ribbons-art.ts`, mounted on locked
+  multi-step ribbons `total > 1` with `aria-valuemin`/`aria-valuemax`/`aria-valuenow`/
+  `aria-valuetext`/`aria-label`, `.is-in-progress` highlight, compact `5 px` phone
+  fit, and `@media (forced-colors: active)` parity while cleanly omitting `0/1`
+  single-step locks, plus matching `aria-label` & hover `title` summaries on every
+  `.journal-ribbon-tile`, Milestone 569),
   and golden `★ 20/20 VALLEY LEGEND!` celebration
   (`"★ All 20 Valley Merit Ribbons Stitched — True Cloverhollow Legend!"`) at
   `20/20` (`aria-live="polite"` + `aria-atomic="true"` on
@@ -9587,12 +9598,17 @@ trunks keep its two exits.
   compact live Character Status & XP strip (`<section class="journal-skill-status">`
   mounted between the actor tabs and skill grid: warm butter-sage gradient border
   shifting golden at max level or dashed parchment for unjoined companions, bold
-  `Lv N` pill, emerald-to-gold `role="progressbar"` `.journal-skill-xp-track` +
+  `Lv N` pill, emerald-to-gold `role="progressbar"` `.journal-skill-xp-track`
+  (with `aria-valuetext` and `"<Actor> Lv <N>: <readout>"` hover `title`,
+  Milestone 569) +
   polite atomic `formatXpProgressReadout` `"xpIntoLevel/xpSpan XP · N to Lv M"` /
   `"★ MAX LEVEL"`, and 5 pastel `role="list"`/`role="listitem"` battle stat chips
-  `♥ Life`, `⚡ En`, `✦ MP`, `★ Pwr`, `🛡 Grd`), a
+  `♥ Life`, `⚡ En`, `✦ MP`, `★ Pwr`, `🛡 Grd` with descriptive hover `title`
+  tooltips), a
   `2×2 + full-width ★ Tier-3 Signature` skill cards grid
-  (`role="list"`/`role="listitem"`) separating learned moves (warm cream/sky felt
+  (`role="list"`/`role="listitem"`, each card exposing accessible `aria-label` &
+  matching hover `title` via pure exported `formatSkillCardSummary` in
+  `src/ui/journal-skill-book-card.ts`, Milestone 569) separating learned moves (warm cream/sky felt
   with `#f2b35e` Attack / `#8cb8f5` Spell left stripe, `★`, `Lv N`,
   kind/MP/scope/check pills) from upcoming locks (dashed parchment with
   `Unlocks at Lv N` or `Join party to unlock`), where pure

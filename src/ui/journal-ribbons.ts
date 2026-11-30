@@ -7,16 +7,18 @@ import {
 import { createJournalMeterBar } from "./journal-meter-bar";
 import {
   createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
-  filterMeritRibbons, meritRibbonEmblemMarkup, RIBBON_TAPESTRY_FILTERS, ribbonGridColumnCount,
-  stepRibbonTapestryFilter, type RibbonTapestryFilter,
+  filterMeritRibbons, meritRibbonEmblemMarkup, parseRibbonProgress, RIBBON_TAPESTRY_FILTERS,
+  ribbonGridColumnCount, stepRibbonTapestryFilter, type RibbonNumericProgress,
+  type RibbonTapestryFilter,
 } from "./journal-ribbons-art";
 import { createPortraitMedallionStack, preloadPortraitMedallions } from "./portrait-medallion";
 import type { MeritRibbonEntry, MeritRibbonSummary } from "../core/ribbons";
 
 export {
   createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
-  filterMeritRibbons, meritRibbonEmblemMarkup, RIBBON_TAPESTRY_FILTERS, ribbonGridColumnCount,
-  stepRibbonTapestryFilter, type RibbonTapestryFilter,
+  filterMeritRibbons, meritRibbonEmblemMarkup, parseRibbonProgress, RIBBON_TAPESTRY_FILTERS,
+  ribbonGridColumnCount, stepRibbonTapestryFilter, type RibbonNumericProgress,
+  type RibbonTapestryFilter,
 };
 
 export type JournalRibbonsShowcase = {
@@ -42,10 +44,10 @@ function ribbonGridColumns(grid: HTMLElement): number {
 
 function buildRibbonTile(ribbon: MeritRibbonEntry): HTMLDivElement {
   const tile = element("div", `journal-ribbon-tile ${ribbon.earned ? "is-earned" : "is-locked"}`);
-  tile.tabIndex = 0;
-  setAttribute(tile, "role", "listitem");
+  tile.tabIndex = 0; setAttribute(tile, "role", "listitem");
   const status = ribbon.earned ? "Earned" : `Locked (${ribbon.progressText})`;
-  setAttribute(tile, "aria-label", `${ribbon.title} — ${status}: ${ribbon.description}`);
+  const summary = `${ribbon.title} — ${status}: ${ribbon.description}`;
+  setAttribute(tile, "aria-label", summary); setAttribute(tile, "title", summary);
   setAttribute(tile, "data-ribbon", ribbon.id);
   setAttribute(tile, "data-category", ribbon.category);
   setAttribute(tile, "data-earned", String(ribbon.earned));
@@ -56,12 +58,28 @@ function buildRibbonTile(ribbon: MeritRibbonEntry): HTMLDivElement {
   const copy = element("div", "journal-ribbon-copy", tile);
   const top = element("div", "journal-ribbon-top", copy);
   element("span", "journal-ribbon-name", top).textContent = ribbon.earned
-    ? `${ribbon.title} ★`
-    : ribbon.title;
+    ? `${ribbon.title} ★` : ribbon.title;
   if (!ribbon.earned) {
     element("span", "journal-ribbon-progress", top).textContent = ribbon.progressText;
   }
   element("p", "journal-ribbon-desc", copy).textContent = ribbon.description;
+  const progress = ribbon.earned ? null : parseRibbonProgress(ribbon.progressText);
+  if (progress !== null) {
+    const bar = element("div", "journal-ribbon-bar", copy);
+    bar.classList.toggle("is-in-progress", progress.current > 0);
+    setAttribute(bar, "role", "progressbar"); setAttribute(bar, "aria-valuemin", "0");
+    setAttribute(bar, "aria-valuemax", String(progress.total));
+    setAttribute(bar, "aria-valuenow", String(progress.current));
+    setAttribute(
+      bar, "aria-valuetext", `${progress.current}/${progress.total} (${progress.percent}%)`,
+    );
+    setAttribute(
+      bar, "aria-label", `${ribbon.title} progress: ${progress.current} of ${progress.total}`,
+    );
+    const fill = element("span", "journal-ribbon-bar-fill", bar);
+    setAttribute(fill, "aria-hidden", "true");
+    fill.style.width = `${progress.percent}%`; fill.style.backgroundColor = ribbon.color;
+  }
   return tile;
 }
 

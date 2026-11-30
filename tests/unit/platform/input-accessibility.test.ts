@@ -1045,6 +1045,18 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const moreContrastBlock = stickerCss.slice(moreContrastIdx, forcedIdx);
     expect(moreContrastBlock).toContain('[role="radio"]:focus-visible');
     expect(moreContrastBlock).toContain('[role="slider"]:focus-visible');
+
+    const journalNavSrc = readFileSync("src/ui/journal-nav.ts", "utf8");
+    const sliderGuardIdx = journalNavSrc.indexOf("host.sliderSteppers.has(event.target)");
+    const spreadNavIdx = journalNavSrc.indexOf('(page === "notes" || page === "options")');
+    expect(sliderGuardIdx).toBeGreaterThan(-1);
+    expect(spreadNavIdx).toBeGreaterThan(sliderGuardIdx);
+    const spreadBlock = journalNavSrc.slice(spreadNavIdx, spreadNavIdx + 2000);
+    expect(spreadBlock).toContain('event.key === "PageUp" || event.key === "PageDown"');
+    expect(spreadBlock).toContain("applyModalScrollKey(scrollContainers, event.key)");
+    expect(spreadBlock).toContain('event.key === "Home" || event.key === "End"');
+    expect(spreadBlock).toContain("inspectableSlots()");
+    expect(spreadBlock).toContain("optionsControls()");
     expect(violations).toEqual([]);
   });
 });

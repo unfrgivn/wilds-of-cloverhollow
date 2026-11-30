@@ -21,6 +21,8 @@ import {
 import { combineInputFrames } from "../../../src/platform/gamepad";
 import { TouchInput } from "../../../src/platform/touch";
 import { critterFrameFacesRight } from "../../../src/render/animation";
+import * as battleCheckChoreography from "../../../src/render/battle-check-choreography";
+import * as battleCheckSkills from "../../../src/render/battle-check-choreography-skills";
 import * as battleStageLayers from "../../../src/render/battle-stage-layers";
 import * as battleStageRender from "../../../src/render/battle-stage-render";
 import {
@@ -735,7 +737,7 @@ describe("battle enemy facing", () => {
     }
   });
 
-  it("re-exports battle-stage-layers helpers identically from battle-stage-render", () => {
+  it("re-exports battle-stage-layers & check-choreography-skills helpers identically", () => {
     expect(battleStageRender.createBattleUnderlayLayers).toBe(
       battleStageLayers.createBattleUnderlayLayers,
     );
@@ -749,5 +751,8 @@ describe("battle enemy facing", () => {
       battleStageLayers.syncBattleLightingLayers,
     );
     expect(battleStageRender.paintFluteCameoActors).toBe(battleStageLayers.paintFluteCameoActors);
+    expect(battleCheckChoreography.applyPartySkillChoreography).toBe(
+      battleCheckSkills.applyPartySkillChoreography,
+    );
   });
 });

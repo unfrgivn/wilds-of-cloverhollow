@@ -16404,5 +16404,17 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `journal-map` + `overworld-traversal`, and 5/5 Chromium
   `accessibility-ui` (`0` snapshot diffs).
 
+## Milestone 481: Journal `NOTES` & `OPTIONS` Spread `Home`/`End` First/Last Control Jump & `PageUp`/`PageDown` Smooth Scrolling (`src/ui/journal-nav.ts`) + Pure Zero-Cycle `src/platform/music-scheduler.ts` & `src/render/battle-check-choreography-skills.ts` Headroom Splits (Track E19FD) **Status:** ✅ Completed (2026-11-29)
+- **Journal `NOTES` & `OPTIONS` Spread `Home`/`End` & `PageUp`/`PageDown` Navigation (`src/ui/journal-nav.ts` `312` lines):**
+  - Added smooth `PageUp`/`PageDown` scrolling via `applyModalScrollKey` across overflowing `NOTES` (`notesPage`/`stickersPage`) and `OPTIONS` (`soundPage`/`playPage`/`optionsPage`) panes while preserving `PageUp`/`PageDown` spread tab-flipping at boundaries / non-overflowing spreads, `MAP` `Home`/`End`, and ARIA 1.2 `sliderSteppers` volume slider ownership.
+  - Added unmodified, non-repeating `Home`/`End` first/last control jumping across visible `NOTES` (`inspectableSlots()`) and `OPTIONS` (`optionsControls()`) controls (scrolling panes to `0` on `Home` and calling `scrollIntoView?.({ block: "nearest" })` on `End`, with `applyModalScrollKey` fallback when empty).
+- **Two Pure Zero-Cycle Headroom Splits:**
+  - `src/platform/music-scheduler.ts` (`163 < 180` lines): extracted score compilation, voice-step scheduling, and track-dynamics/filter utilities (`CompiledScore`, `TrackChannel`, `StepScheduleInput`, `StepScheduleResult`, `DUCK_FILTER_OPEN_HZ`, `DUCK_FILTER_DUCKED_HZ`, `FRESH_START_TRACKS`, `duckFilterCutoff`, `resumeBarStep`, `isPlayableTrack`, `compileScore`, `scheduleScoreStep`, zero imports from `./music`), re-exported reference-identically (`===`) from `src/platform/music.ts` (`375 -> 233 < 245` lines).
+  - `src/render/battle-check-choreography-skills.ts` (`181 < 195` lines): extracted Pixi-free, DOM-free party skill choreography (`PartySkillChoreographyInput`, `actorForCommand`, `shiftPose`, `applyPartySkillChoreography`, auto-routed into `render-engine`, zero imports from `./battle-check-choreography`), re-exported reference-identically (`===`) from `src/render/battle-check-choreography.ts` (`374 -> 171 < 200` lines).
+- **Domain Tests:** folded assertions into `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/audio-soundtrack.test.ts`, and `tests/unit/battle/presentation.test.ts`.
+- **Zero Core/Visual/Save Regression:** `src/core` untouched, zero save-version bumps, zero resting visual diffs, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/audio-soundtrack.test.ts`, `tests/unit/battle/presentation.test.ts`, Chromium & WebKit domain e2e (`journal-map`, `audio-gamepad`, `battle-core`), and unsigned arm64 `just ios-device-build`.
+- Gates: full `just check` (`24/24` domain unit files / `320/320` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `96` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 26/26 Chromium & WebKit (`journal-map`, `audio-gamepad`, `battle-core`, `0` snapshot diffs).
+
 
 

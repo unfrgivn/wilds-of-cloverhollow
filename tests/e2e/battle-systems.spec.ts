@@ -831,4 +831,183 @@ test.describe("advanced battle systems", () => {
     expect(multiBattle?.foes?.map((foe) => foe.critterId)).toEqual(["raccoon", "squirrel"]);
     expect(multiInfo.foeFlips).toEqual([true, false]);
   });
+
+  test("@smoke New Party Skill Learned toast celebrates Tier-3 Ultimate on Plaza level-up", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    const winPlazaBattleToLevel9 = async (): Promise<void> => {
+      await resetPaused(page, "plaza", 2001);
+      await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+      const base = await readState(page);
+      const patched = serializeSave({
+        ...base,
+        xp: 1676,
+        stickers: base.stickers.includes("fountain-frog")
+          ? base.stickers
+          : [...base.stickers, "fountain-frog"],
+      });
+      const imported = await page.evaluate(async (saveJson) => {
+        const hook = window.__cloverhollow;
+        if (hook?.save.importBackup === undefined) return false;
+        return hook.save.importBackup(saveJson);
+      }, patched);
+      expect(imported).toBe(true);
+      await step(page, 2);
+
+      // Resume briefly so ribbonSync baselines at Lv 8 with zero false toast on load.
+      const startTick = await page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0);
+      await page.evaluate(() => window.__cloverhollow?.resume());
+      await expect
+        .poll(() => page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0))
+        .toBeGreaterThanOrEqual(startTick + 4);
+      await expect(page.locator(".skill-toast")).toBeHidden();
+
+      await page.evaluate(() => window.__cloverhollow?.pause());
+      await enterFrogBattle(page);
+
+      // Fight until frog is calmed into reward phase while paused, keeping last confirm live.
+      for (let guard = 0; guard < 120; guard += 1) {
+        const battle = await readBattle(page);
+        if (battle === null) break;
+        if (battle.phase === "reward") break;
+        if (battle.phase === "check") {
+          await playBattleCheck(page);
+          continue;
+        }
+        await tapKey(page, "Enter", 2);
+      }
+      await expect.poll(async () => (await readBattle(page))?.phase).toBe("reward");
+
+      // Resume live loop during reward -> skill toast stays hidden during battle, then shines!
+      await page.evaluate(() => window.__cloverhollow?.resume());
+      await expect(page.locator(".skill-toast")).toBeHidden();
+      for (let i = 0; i < 16; i += 1) {
+        if ((await readBattle(page)) === null) break;
+        await page.keyboard.down("Enter");
+        await page.waitForTimeout(45);
+        await page.keyboard.up("Enter");
+        await page.waitForTimeout(55);
+      }
+      await expect(page.locator("html")).not.toHaveAttribute("data-battle", "open");
+      if ((await page.locator("html").getAttribute("data-discovery")) === "open") {
+        await page.keyboard.press("Enter");
+        await expect(page.locator("html")).not.toHaveAttribute("data-discovery", "open");
+      }
+    };
+
+    const toast = page.locator(".skill-toast");
+
+    // 1. Desktop 1280x720: Starlight Chorus queues first, Enter advances to Tier-3 Prism Lullaby!
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await winPlazaBattleToLevel9();
+
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveAttribute("data-skill-id", "skill:starlight-chorus");
+    await expect(toast).not.toHaveClass(/is-tier3/);
+    await expect(toast.locator(".skill-toast-eyebrow")).toHaveText("✦ NEW SKILL LEARNED!");
+    await expect(toast.locator(".skill-toast-title")).toHaveText("Starlight Chorus");
+    await toast.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveClass(/is-tier3/);
+    await expect(toast).toHaveAttribute("data-skill-id", "skill:prism-lullaby");
+    await expect(toast).toHaveAttribute("data-actor", "fae");
+    const medallion = toast.locator(".skill-toast-medallion");
+    await expect(medallion).toHaveAttribute("data-cast", "fae");
+    await expect(medallion).toHaveAttribute("data-expression", "determined");
+    await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+    await expect(toast.locator(".skill-toast-eyebrow")).toHaveText("★ TIER-3 ULTIMATE!");
+    await expect(toast.locator(".skill-toast-count")).toHaveText("5/20");
+    await expect(toast.locator(".skill-toast-title")).toHaveText("Prism Lullaby ★");
+    await expect(toast.locator(".skill-toast-owner")).toHaveText("Fae · Lv 9");
+    await expect(toast.locator(".skill-toast-chip.is-mp")).toHaveText("3 MP");
+    await expect(toast.locator(".skill-toast-chip.is-scope")).toHaveText("All Foes");
+    await expect(toast.locator(".skill-toast-summary")).toContainText(
+      "prism hum calms all critters",
+    );
+
+    if (process.env.CAPTURE_M475_REVIEW === "1") {
+      await page.waitForFunction(() => {
+        const el = document.querySelector(".skill-toast");
+        return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+      });
+      await page.screenshot({
+        path: "art/review/m475-skill-toast-tier3-1280.jpg",
+        type: "jpeg",
+        quality: 90,
+      });
+    }
+
+    await toast.focus();
+    await page.keyboard.press("Enter");
+    await expect(toast).toBeHidden();
+
+    // 2. Phone touch 874x402: verify clean clearance against .touch-menu & .sticker-dialogue.
+    await page.setViewportSize({ width: 874, height: 402 });
+    await page.goto("./?touch=1");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await winPlazaBattleToLevel9();
+
+    await expect(toast).toBeVisible();
+    await toast.focus();
+    await page.keyboard.press("Enter");
+    await expect(toast).toHaveClass(/is-tier3/);
+    await expect(toast).toHaveAttribute("data-skill-id", "skill:prism-lullaby");
+    await expect(toast.locator(".skill-toast-medallion")).toHaveAttribute(
+      "data-portrait-loaded",
+      "true",
+    );
+
+    const phoneBox = await toast.boundingBox();
+    if (phoneBox === null) {
+      throw new Error("Expected .skill-toast bounding box at 874x402");
+    }
+    expect(phoneBox.x).toBeGreaterThanOrEqual(0);
+    expect(phoneBox.x + phoneBox.width).toBeLessThanOrEqual(874);
+    const dialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+    if (dialogueBox !== null) {
+      expect(
+        phoneBox.y + phoneBox.height <= dialogueBox.y,
+        ".skill-toast overlaps .sticker-dialogue at 874x402",
+      ).toBe(true);
+    }
+
+    // Dismiss the overworld level-up dialogue to verify clearance against .touch-menu too.
+    if (dialogueBox !== null) {
+      await page.locator(".sticker-dialogue").click();
+      await expect(page.locator(".touch-menu")).toBeVisible();
+    }
+    const touchMenuBox = await page.locator(".touch-menu").boundingBox();
+    if (touchMenuBox === null) {
+      throw new Error("Expected .touch-menu bounding box at 874x402");
+    }
+    const overlapsMenu =
+      phoneBox.x < touchMenuBox.x + touchMenuBox.width &&
+      phoneBox.x + phoneBox.width > touchMenuBox.x &&
+      phoneBox.y < touchMenuBox.y + touchMenuBox.height &&
+      phoneBox.y + phoneBox.height > touchMenuBox.y;
+    expect(overlapsMenu, ".skill-toast overlaps .touch-menu at 874x402").toBe(false);
+
+    if (process.env.CAPTURE_M475_REVIEW === "1") {
+      await page.waitForFunction(() => {
+        const el = document.querySelector(".skill-toast");
+        return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+      });
+      await page.screenshot({
+        path: "art/review/m475-skill-toast-tier3-874.jpg",
+        type: "jpeg",
+        quality: 90,
+      });
+    }
+
+    await toast.focus();
+    await page.keyboard.press("Enter");
+    await expect(toast).toBeHidden();
+    expect(errors).toEqual([]);
+  });
 });

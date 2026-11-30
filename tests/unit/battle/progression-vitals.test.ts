@@ -1,4 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { chunkGroups } from "../../../vite.config";
 import {
   loadContent,
   parseBadges,
@@ -50,6 +53,7 @@ import {
   encoreSummary,
   encoreWindUpSpec,
   equipBadge,
+  evaluatePartySkillBook,
   filterBestiaryEntries,
   findFirstStrikeTarget,
   findRestSpot,
@@ -131,6 +135,14 @@ import {
 } from "../../../src/ui/battle";
 import { pinEmblemMarkup } from "../../../src/ui/journal-badges";
 import { BESTIARY_FILTERS, stepBestiaryFilter } from "../../../src/ui/journal-bestiary";
+import { isTier3SignatureSkill } from "../../../src/ui/journal-skill-book";
+import {
+  SKILL_TOAST_DURATION_MS,
+  createSkillToast,
+  formatSkillToastProgress,
+  formatSkillToastScope,
+  newlyLearnedSkillToasts,
+} from "../../../src/ui/skill-toast";
 
 const content = loadContent();
 const world = content.world;
@@ -728,5 +740,165 @@ describe("Boss Encore Shrine, 30 world formations, and Strategy Bestiary", () =>
     expect(buildBestiaryEntry(world, partial, "pond-pup")?.oldFriend).toBe(true);
     expect(BESTIARY_FILTERS).toEqual(["all", "calmed", "uncalmed", "bosses"]);
     expect(stepBestiaryFilter("all", -1)).toBe("bosses");
+  });
+});
+
+describe("New Party Skill Learned celebration toast", () => {
+  it("formats progress/scopes, diffs skill unlocks safely, and flags Tier-3 Ultimates", () => {
+    expect(SKILL_TOAST_DURATION_MS).toBe(4200);
+    expect(formatSkillToastProgress(3, 20)).toBe("3/20");
+    expect(formatSkillToastProgress(20, 20)).toBe("★ 20/20!");
+    expect(formatSkillToastProgress(21, 20)).toBe("★ 21/20!");
+    expect(formatSkillToastProgress(0, 0)).toBe("0/0");
+
+    expect(formatSkillToastScope("party")).toBe("Party");
+    expect(formatSkillToastScope("all")).toBe("All Foes");
+    expect(formatSkillToastScope("splash")).toBe("Splash");
+    expect(formatSkillToastScope("ricochet")).toBe("Ricochet");
+    expect(formatSkillToastScope("single")).toBe("1 Foe");
+
+    const base = createState(world, {
+      area: "plaza",
+      spawn: "fountain",
+      seed: 1,
+      party: ["maddie", "sue", "jordan"],
+    });
+    const bookAt = (faeLevel: number, partyLevels: Partial<Record<string, number>> = {}) =>
+      evaluatePartySkillBook(world, {
+        ...base,
+        xp: xpForLevel(faeLevel),
+        party: base.party.map((m) => ({
+          ...m,
+          xp: xpForLevel(partyLevels[m.id] ?? 1),
+        })),
+      });
+
+    const lv2 = bookAt(2);
+    const lv3 = bookAt(3);
+    expect(newlyLearnedSkillToasts(null, lv3)).toEqual([]);
+    expect(newlyLearnedSkillToasts(lv3, lv3)).toEqual([]);
+    expect(newlyLearnedSkillToasts(lv2, lv3)).toEqual([
+      expect.objectContaining({
+        id: "skill:lullaby-glow",
+        actorId: "fae",
+        actorName: "Fae",
+        label: "Lullaby Glow",
+        unlockLevel: 3,
+        magicCost: 2,
+        scope: "single",
+        isTier3: false,
+      }),
+    ]);
+
+    // Fae Lv 8 -> Lv 9 unlocks Starlight Chorus (Tier-2) and Prism Lullaby (Tier-3 Ultimate)
+    const lv8 = bookAt(8);
+    const lv9 = bookAt(9);
+    const faeLv9 = newlyLearnedSkillToasts(lv8, lv9);
+    expect(faeLv9.map((e) => [e.id, e.isTier3])).toEqual([
+      ["skill:starlight-chorus", false],
+      ["skill:prism-lullaby", true],
+    ]);
+
+    // Every actor's 5th skill matches isTier3SignatureSkill 1-to-1
+    const allZero = bookAt(1);
+    const allTwelve = bookAt(12, { maddie: 12, sue: 12, jordan: 12 });
+    const allUnlocked = newlyLearnedSkillToasts(allZero, allTwelve);
+    expect(allUnlocked).toHaveLength(20);
+    expect(allUnlocked.filter((e) => e.isTier3).map((e) => e.id)).toEqual([
+      "skill:prism-lullaby",
+      "skill:sunbeam-nap",
+      "skill:bubble-reef-chorus",
+      "skill:trailblazer-campfire",
+    ]);
+    for (const actor of allTwelve.actors) {
+      actor.skills.forEach((skill, idx) => {
+        const toast = allUnlocked.find((e) => e.id === skill.id);
+        expect(toast?.isTier3).toBe(isTier3SignatureSkill(idx, actor.skills.length));
+      });
+    }
+
+    // Sue Lv 10 -> Lv 11 unlocks Bubble Reef Chorus Tier-3 Ultimate cleanly
+    const sueLv10 = bookAt(1, { sue: 10 });
+    const sueLv11 = bookAt(1, { sue: 11 });
+    expect(newlyLearnedSkillToasts(sueLv10, sueLv11)).toEqual([
+      expect.objectContaining({
+        id: "skill:bubble-reef-chorus",
+        actorId: "sue",
+        unlockLevel: 11,
+        isTier3: true,
+      }),
+    ]);
+
+    expect(typeof createSkillToast).toBe("function");
+  });
+
+  it("routes skill-toast into ui-overlays, satisfies CSS/ARIA a11y, and holds <=385 gate", () => {
+    const countLines = (path: string): number =>
+      readFileSync(path, "utf8").trimEnd().split("\n").length;
+    const walkSrcTs = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = join(dir, entry.name);
+        return entry.isDirectory() ? walkSrcTs(full) : full.endsWith(".ts") ? [full] : [];
+      });
+    const routeChunk = (path: string): string | null =>
+      [...chunkGroups]
+        .filter((group) => group.test.test(path))
+        .sort((a, b) => b.priority - a.priority)[0]?.name ?? null;
+
+    expect(routeChunk("/repo/src/ui/skill-toast.ts")).toBe("ui-overlays");
+
+    const ts = readFileSync("src/ui/skill-toast.ts", "utf8");
+    expect(ts).not.toMatch(/journal-/);
+    expect(countLines("src/ui/skill-toast.ts")).toBeLessThan(160);
+    expect(ts).toContain('role", "status"');
+    expect(ts).toContain('aria-live", "polite"');
+    expect(ts).toContain('aria-atomic", "true"');
+    expect(ts).toContain('tabindex", "0"');
+    expect(ts).toContain("event.repeat");
+    expect(ts).toContain("event.ctrlKey");
+    expect(ts).toContain("event.metaKey");
+    expect(ts).toContain("event.altKey");
+    expect(ts).toContain('d.battle === "open"');
+    expect(countLines("src/shell/overworld-feedback.ts")).toBeLessThanOrEqual(365);
+
+    const css = readFileSync("src/ui/skill-toast.css", "utf8");
+    expect(countLines("src/ui/skill-toast.css")).toBeLessThan(130);
+    expect(css).toContain(":focus-visible");
+    expect(css).toContain("#6b9e56");
+    expect(css).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toContain(':root[data-reduced-motion="on"]');
+    expect(css).toContain("-webkit-touch-callout: none");
+    const keyframeBlocks = css.match(/@keyframes\s+[^{]+\{[\s\S]*?\n\}/g) ?? [];
+    expect(keyframeBlocks.length).toBeGreaterThanOrEqual(2);
+    for (const block of keyframeBlocks) {
+      expect(block).not.toMatch(/scale\s*\(/i);
+      expect(block).toMatch(/translate(?:Y|\()/i);
+      expect(block).toMatch(/opacity\s*:/i);
+    }
+    for (const overlay of [
+      'data-photo="on"',
+      'data-title="open"',
+      'data-defeat="open"',
+      'data-cutscene="open"',
+      'data-credits="open"',
+      'data-shrine="open"',
+      'data-decor="open"',
+      'data-workbench="open"',
+      'data-flute-wheel="open"',
+      'data-travel-vignette="open"',
+      'data-journal="open"',
+      'data-vista="open"',
+      'data-discovery="open"',
+      'data-battle="open"',
+    ]) {
+      expect(css).toContain(overlay);
+    }
+
+    for (const file of walkSrcTs("src")) {
+      if (file.endsWith("types.ts")) continue;
+      const lines = countLines(file);
+      expect(lines, `${file} exceeds 385-line gate (${lines})`).toBeLessThanOrEqual(385);
+    }
   });
 });

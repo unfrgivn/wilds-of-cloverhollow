@@ -16295,5 +16295,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, plus Chromium & WebKit domain e2e (`overworld-traversal`, `accessibility-ui`, `save-slots`, `battle-core`).
 - Gates: full `just check` (`24/24` domain unit files / `315/315` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.14 kB`, max app chunk `render-engine` `422.95 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `95` CSS files guarded), and 34/34 Chromium & WebKit (`overworld-traversal`, `accessibility-ui`, `save-slots`, `battle-core`, `0` snapshot diffs).
 
+## Milestone 477: New Party Skill Learned Celebration Toast (`src/ui/skill-toast.{ts,css}`, `src/shell/overworld-feedback.ts`) **Status:** ✅ Completed (2026-11-29)
+- Celebrates every skill unlock across all **20 Party Skills** (`Fae`, `Maddie`,
+  `Sue`, `Jordan`, including PR `#69`'s 4 Lv 9–12 **Tier-3 Signature Ultimates**:
+  `Prism Lullaby`, `Sunbeam Nap`, `Bubble Reef Chorus`, `Trailblazer Campfire`)
+  with a die-cut **New Skill Learned** toast gliding in cleanly right as Fae
+  lands back in the free overworld after leveling up — showing the character's
+  circular watercolor medallion (`determined` for Tier-3 Ultimates, `happy`
+  otherwise), `✦ NEW SKILL LEARNED!` (or radiant butter-gold `.is-tier3`
+  `★ TIER-3 ULTIMATE!`) eyebrow + live `N/20` (or golden `★ 20/20!`) pill, bold
+  skill title + `<Actor> · Lv <N>` badge, `MP` & `Scope` chips, and concise
+  gameplay summary — with baseline-safe seeding (zero false toasts on load/QA
+  warp), active battle/cutscene/discovery deferral, instant click dismiss, and
+  WCAG 2.1.1 OS-modifier/repeat-safe `Enter`/`Space`/`Escape` keyboard dismiss —
+  zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/battle*`, `src/ui/journal*`, or `content/` edits, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Skill Learned Toast (`src/ui/skill-toast.ts` `158 < 160`,
+  `src/ui/skill-toast.css` `123 < 130`, `src/shell/overworld-feedback.ts` `349
+  <= 385`):
+  - Exported `SKILL_TOAST_DURATION_MS`, `formatSkillToastProgress`,
+    `formatSkillToastScope`, `newlyLearnedSkillToasts` (matching
+    `isTier3SignatureSkill` 1-to-1), and `createSkillToast` (routed cleanly into
+    `ui-overlays`, zero cycles, non-shrinking `translate` entrances, ARIA 1.2
+    `role="status"` / `aria-live="polite"` / `aria-atomic="true"`, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)`, dual Reduced
+    Motion, `-webkit-touch-callout: none`, and 6-toast `:has(...)` stacking
+    clearance).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/progression-vitals.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`), plus review captures
+  `art/review/m475-skill-toast-tier3-1280.jpg` and
+  `m475-skill-toast-tier3-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**24/24 domain unit suites / 317 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `177.51 kB`, max
+  non-vendor `422.95 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `96` CSS files guarded), 9/9
+  Chromium & WebKit `battle-systems`, and 10/10 Chromium `overworld-traversal`
+  + `accessibility-ui` (`0` snapshot diffs).
+
 
 

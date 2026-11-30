@@ -16122,5 +16122,49 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-469.test.ts` plus Chromium & WebKit e2e (`milestone-467`, `milestone-441`, `map-fullscreen`, `e20-cutscene-direction`).
 - Gates: `ink:check`, `typecheck`, `550/550` unit files / `3,243/3,243` tests, all 77 recorded + 11 headless sims (zero hash shifts), 24 QA packs, purity, lint, `just build` (`index` `175.12 kB`, max app chunk `render-engine` `420.33 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `92` CSS files guarded), 10/10 Chromium & WebKit (`milestone-467`, `441`), and 5/5 Chromium (`map-fullscreen`, `e20-cutscene-direction`, `0` snapshot diffs).
 
+## Milestone 470: Heart-to-Heart Memory Shared Celebration Toast (`src/ui/heart-toast.{ts,css}`) & Overworld `"heart-shared"` Rose-Gold Watercolor Burst VFX **Status:** ✅ Completed (2026-11-29)
+- Celebrates every completed **Heart-to-Heart** memory (`fae-maddie`,
+  `fae-sue`, `fae-jordan`, `sue-jordan`, `clubhouse-trio`, `sanctuary-encore`)
+  with a warm blush-rose-and-gold die-cut **Heart-to-Heart Shared Toast**
+  displaying the participating friends' overlapping smiling circular watercolor
+  medallions (strictly respecting `spec.md` §1.2 Milo secrecy!),
+  `♥ HEART-TO-HEART` eyebrow + live `N/6` (or golden `★ 6/6!`) pill, bold
+  memory title, keepsake pin badge, cutscene deferral (so Heart-to-Heart
+  cutscenes never swallow the toast), baseline-safe seeding (zero false toasts
+  on load/QA warp), and instant tap-to-dismiss — PLUS blooms a pooled 9-sprite
+  rose-apricot & gold **`"heart-shared"`** watercolor heart fountain around Fae
+  (reusing our pre-allocated 32-sprite `overworld:heal-burst` pool with zero
+  extra Pixi containers or idle draw calls!) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/ui/battle*`, `src/ui/journal*`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and 99/99 `ui-gallery` green.
+- Heart-to-Heart Shared Toast (`src/ui/heart-toast.ts` `130 < 135`,
+  `src/ui/heart-toast.css` `115 < 125`, `src/shell/overworld-feedback.ts` `278
+  <= 395`):
+  - Exported `HEART_TOAST_DURATION_MS`, `heartToastCastIds`,
+    `formatHeartToastProgress`, `newlyCompletedHearts`, `createHeartToast`, and
+    `hasNewlySharedHeart` (routed cleanly into `ui-overlays`, zero cycles,
+    non-shrinking `translateY` entrance, ARIA 1.2 `role="status"` /
+    `aria-live="polite"` / `aria-atomic="true"`, `#6b9e56` `:focus-visible`,
+    `@media (hover: hover) and (pointer: fine)`, dual Reduced Motion,
+    `-webkit-touch-callout: none`, and `:has(.ribbon-toast, .blessing-toast)`
+    stacking clearance).
+- Overworld Heart-Shared Burst (`src/render/overworld-tool-vfx.ts` `103 < 105`,
+  `src/shell/tick-effects.ts` `209 < 210`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "heart-shared"` (9 rose-gold
+    heart/sparkle sprites in the 32-sprite pool, strict `rotation: 0` static
+    Reduced-Motion parity).
+- Evidence: `tests/unit/milestone-470.test.ts`,
+  `tests/e2e/milestone-470.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m468-heart-toast-1280.jpg` and
+  `m468-heart-toast-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**549/549 unit files / 3,244 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `175.64 kB`, max
+  non-vendor `420.87 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 10/10 Chromium & WebKit
+  Heart/Blessing e2e, and 101/101 Chromium `e11-heart-to-hearts` + `ui-gallery`
+  tests.
+
 
 

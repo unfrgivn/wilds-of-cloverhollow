@@ -96,6 +96,13 @@ export type Tunables = {
 export type Box = { width: number; height: number };
 export type Spawn = Point & { facing: Direction };
 export type Crossing = { id: string; polygon: Polygon; opens: string };
+export type AreaTrigger = {
+  id: string;
+  polygon: Polygon;
+  target: { area: string; spawn: string };
+  requires?: { variable: string; knot: string };
+  requiresAfterBoss?: { critter: string; variable: string; knot: string };
+};
 export type Area = {
   id: string;
   name: string;
@@ -115,17 +122,12 @@ export type Area = {
     prompt?: "Look";
     flip?: boolean;
   }[];
-  triggers: {
-    id: string;
-    polygon: Polygon;
-    target: { area: string; spawn: string };
-    requires?: { variable: string; knot: string };
-  }[];
+  triggers: AreaTrigger[];
   interactables: {
     id: string;
     knot: string;
     point: Point;
-    prompt: "Look" | "Play" | "Talk";
+    prompt: "Look" | "Play" | "Talk" | "Open";
   }[];
   // Story set pieces (spec 8): one critter kind each, at its point, calm or
   // chaos for the whole game (`state.critters`).
@@ -1246,6 +1248,11 @@ export type FriendCommand = {
   good: number;
   rest: number;
 };
+export type CritterBodyFrame =
+  | "chaos_idle_01"
+  | "chaos_burst_01"
+  | "soothed_01"
+  | "calm_idle_01";
 // A critter kind (spec 8). Kinds of one species (the fountain frog and the
 // bay's frogs) share its sticker.
 export type Critter = {
@@ -1255,6 +1262,9 @@ export type Critter = {
   name: string;
   calmName: string;
   atlas: string;
+  // Body frames in this critter's atlas drawn facing right (mirrored in battle
+  // so foes always face left toward the party).
+  facesRight?: "all" | readonly CritterBodyFrame[];
   auraCentre: Point;
   bodyCentre: Point;
   figureHeight: number;

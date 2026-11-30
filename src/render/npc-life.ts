@@ -57,19 +57,12 @@ export class NpcLifeController {
   private prevLanternOn = false;
   private prevToolEventId: string | null = null;
   private readonly attentionState = new Map<
-    string,
-    { attention: NpcAttention; sinceTick: number }
+    string, { attention: NpcAttention; sinceTick: number }
   >();
-  private readonly facingState = new Map<
-    string,
-    { facing: Direction; sinceTick: number }
-  >();
+  private readonly facingState = new Map<string, { facing: Direction; sinceTick: number }>();
   private latestSnapshot: NpcLifeSnapshot | null = null;
 
-  constructor(
-    private readonly world: World,
-    private readonly vfx: VfxTextures,
-  ) {
+  constructor(private readonly world: World, private readonly vfx: VfxTextures) {
     this.reactionLayer.label = "npc:reactions";
     for (let i = 0; i < NPC_REACTION_POOL_SIZE; i += 1) {
       const puff = new Sprite(this.vfx.sparkle);
@@ -81,13 +74,8 @@ export class NpcLifeController {
     }
   }
 
-  get latest(): NpcLifeSnapshot | null {
-    return this.latestSnapshot;
-  }
-
-  areaTicks(tick: number): number {
-    return Math.max(0, tick - this.areaStartTick);
-  }
+  get latest(): NpcLifeSnapshot | null { return this.latestSnapshot; }
+  areaTicks(tick: number): number { return Math.max(0, tick - this.areaStartTick); }
 
   clearReactions(): void {
     this.reactionPuffs.length = 0;
@@ -95,23 +83,13 @@ export class NpcLifeController {
   }
 
   clear(): void {
-    this.areaId = "";
-    this.areaStartTick = 0;
-    this.lastTick = undefined;
-    this.lastCalmedTick = null;
-    this.lastCalmedCount = 0;
-    this.lastTalkNpcId = null;
-    this.lastTalkTick = null;
-    this.activeTalkNpcId = null;
-    this.lastFluteTick = null;
-    this.fluteDialogueActive = false;
-    this.lanternOnTick = null;
-    this.prevLanternOn = false;
-    this.prevToolEventId = null;
-    this.attentionState.clear();
-    this.facingState.clear();
-    this.clearReactions();
-    this.latestSnapshot = null;
+    this.areaId = ""; this.areaStartTick = 0; this.lastTick = undefined;
+    this.lastCalmedTick = null; this.lastCalmedCount = 0;
+    this.lastTalkNpcId = null; this.lastTalkTick = null; this.activeTalkNpcId = null;
+    this.lastFluteTick = null; this.fluteDialogueActive = false;
+    this.lanternOnTick = null; this.prevLanternOn = false; this.prevToolEventId = null;
+    this.attentionState.clear(); this.facingState.clear();
+    this.clearReactions(); this.latestSnapshot = null;
   }
 
   private totalCalms(state: State): number {

@@ -2,18 +2,14 @@ import type { Area, PartyMember, Point, Polygon, State, World } from "./types";
 import {
   distance, distanceToPolygon, pointInPolygon, resolveCollision, validResolved,
 } from "./geometry";
+import { restingParty } from "./party-slots";
 import { fluteTierBonuses, lanternTierBonuses } from "./workbench";
 import {
-  DEFAULT_LANTERN_RANGE,
-  DEFAULT_PUSHABLE_RADIUS,
-  directionVector,
-  pushablePosition,
-  type PressurePlateDef,
-  type PuzzleActionTarget,
-  type ResonanceBellDef,
+  DEFAULT_LANTERN_RANGE, DEFAULT_PUSHABLE_RADIUS, directionVector, pushablePosition,
+  type AreaPuzzleState, type PressurePlateDef, type PuzzleActionTarget, type ResonanceBellDef,
   type SteppingStoneGroupDef,
 } from "./puzzles-prism";
-import { isPuzzleSolved } from "./puzzles-goals";
+import { evaluatePuzzleGoals, isPuzzleSolved, pruneAreaState } from "./puzzles-goals";
 
 export * from "./puzzles-prism";
 export * from "./puzzles-goals";
@@ -23,6 +19,8 @@ const DEFAULT_BELL_RADIUS = 130;
 const MIRROR_CONFIRM_RANGE = 72;
 const PLATE_CONFIRM_RANGE = 76;
 const BELL_CONFIRM_RANGE = 72;
+export const PUSHABLE_CONFIRM_RANGE = 72;
+export const PUSHABLE_RESET_EPSILON = 4;
 
 function isMistAct3Ready(
   world: Pick<World, "storyVariable">,
@@ -56,14 +54,10 @@ export function isSteppingStoneGroupLit(
 export function pushableFootprint(center: Point, radius: number): Polygon {
   const cut = radius * 0.414;
   return [
-    [center.x - cut, center.y - radius],
-    [center.x + cut, center.y - radius],
-    [center.x + radius, center.y - cut],
-    [center.x + radius, center.y + cut],
-    [center.x + cut, center.y + radius],
-    [center.x - cut, center.y + radius],
-    [center.x - radius, center.y + cut],
-    [center.x - radius, center.y - cut],
+    [center.x - cut, center.y - radius], [center.x + cut, center.y - radius],
+    [center.x + radius, center.y - cut], [center.x + radius, center.y + cut],
+    [center.x + cut, center.y + radius], [center.x - cut, center.y + radius],
+    [center.x - radius, center.y + cut], [center.x - radius, center.y - cut],
   ];
 }
 
@@ -134,22 +128,12 @@ export function availableHoldCompanion(
   return state.party.find((member) => !heldIds.has(member.id));
 }
 
-export function targetPuzzleAction(
-  world: World,
-  state: State,
-): PuzzleActionTarget | undefined {
+export function targetPuzzleAction(world: World, state: State): PuzzleActionTarget | undefined {
   if (
-    state.transition !== null ||
-    state.dialogue !== null ||
-    state.battle !== null ||
-    state.arcade !== null ||
-    state.journalOpen ||
-    state.finale !== null ||
-    state.puzzleArea?.fluteWheel !== undefined ||
-    state.puzzleArea?.lasso?.kind === "swing"
-  ) {
-    return undefined;
-  }
+    state.transition !== null || state.dialogue !== null || state.battle !== null ||
+    state.arcade !== null || state.journalOpen || state.finale !== null ||
+    state.puzzleArea?.fluteWheel !== undefined || state.puzzleArea?.lasso?.kind === "swing"
+  ) return undefined;
   const area = world.areas[state.area];
   const puzzles = area?.puzzles;
   if (area === undefined || puzzles === undefined) return undefined;
@@ -167,9 +151,7 @@ export function targetPuzzleAction(
       candidates.push({
         dist,
         target: {
-          kind: "rotate-mirror",
-          id: mirror.id,
-          point: { x: mirror.x, y: mirror.y },
+          kind: "rotate-mirror", id: mirror.id, point: { x: mirror.x, y: mirror.y },
           prompt: "Rotate",
         },
       });
@@ -188,9 +170,7 @@ export function targetPuzzleAction(
         candidates.push({
           dist,
           target: {
-            kind: "release-plate",
-            id: plate.id,
-            point: { x: plate.x, y: plate.y },
+            kind: "release-plate", id: plate.id, point: { x: plate.x, y: plate.y },
             prompt: "Call Back",
           },
         });
@@ -198,10 +178,7 @@ export function targetPuzzleAction(
         candidates.push({
           dist,
           target: {
-            kind: "hold-plate",
-            id: plate.id,
-            point: { x: plate.x, y: plate.y },
-            prompt: "Hold",
+            kind: "hold-plate", id: plate.id, point: { x: plate.x, y: plate.y }, prompt: "Hold",
           },
         });
       }
@@ -216,12 +193,35 @@ export function targetPuzzleAction(
       candidates.push({
         dist,
         target: {
-          kind: "play-bell",
-          id: bell.id,
-          point: { x: bell.x, y: bell.y },
-          prompt: "Play",
+          kind: "play-bell", id: bell.id, point: { x: bell.x, y: bell.y }, prompt: "Play",
         },
       });
+    }
+  }
+
+  if (candidates.length === 0) {
+    const goals = puzzles.goals ?? [];
+    const unsolved = goals.length === 0 || goals.some((g) => !isPuzzleSolved(world, state, g.id));
+    if (unsolved) {
+      for (const def of puzzles.pushables ?? []) {
+        const live = state.puzzleArea?.pushables?.[def.id];
+        if (live === undefined || live.sliding !== undefined) continue;
+        if (distance(live, def) <= PUSHABLE_RESET_EPSILON) continue;
+        const dx = live.x - state.player.x;
+        const dy = live.y - state.player.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > PUSHABLE_CONFIRM_RANGE) continue;
+        const dot = dist === 0 ? 1 : (dx * facing.x + dy * facing.y) / dist;
+        const near = (def.radius ?? DEFAULT_PUSHABLE_RADIUS) + world.tunables.playerRadius + 12;
+        if (dist <= near || dot >= 0.2) {
+          candidates.push({
+            dist,
+            target: {
+              kind: "reset-pushable", id: def.id, point: { x: live.x, y: live.y }, prompt: "Reset",
+            },
+          });
+        }
+      }
     }
   }
 
@@ -229,10 +229,52 @@ export function targetPuzzleAction(
   return candidates[0]?.target;
 }
 
+export function resetPushable(
+  world: World, area: Area, state: State, input: State["previousInput"], pushableId: string,
+): State {
+  const pushables = area.puzzles?.pushables ?? [];
+  const def = pushables.find((item) => item.id === pushableId);
+  if (def === undefined) return state;
+  const nextPushables = { ...(state.puzzleArea?.pushables ?? {}) };
+  delete nextPushables[def.id];
+  const resetDefs = [def];
+  for (let i = 0; i < resetDefs.length; i += 1) {
+    const cur = resetDefs[i];
+    if (cur === undefined) continue;
+    const curR = cur.radius ?? DEFAULT_PUSHABLE_RADIUS;
+    for (const other of pushables) {
+      const otherPos = nextPushables[other.id];
+      if (other.id === cur.id || otherPos === undefined) continue;
+      if (distance(otherPos, cur) < curR + (other.radius ?? DEFAULT_PUSHABLE_RADIUS)) {
+        delete nextPushables[other.id];
+        resetDefs.push(other);
+      }
+    }
+  }
+  const rawArea: AreaPuzzleState = { ...(state.puzzleArea ?? {}) };
+  if (Object.keys(nextPushables).length === 0) delete rawArea.pushables;
+  else rawArea.pushables = nextPushables;
+  let nextState: State = {
+    ...state, tick: state.tick + 1, previousInput: { ...input },
+    motion: { ...state.motion, moving: false }, party: restingParty(state.party),
+    puzzleArea: pruneAreaState(rawArea),
+  };
+  const pr = world.tunables.playerRadius;
+  const hitHome = resetDefs.some(
+    (d) => distance(state.player, d) < pr + (d.radius ?? DEFAULT_PUSHABLE_RADIUS),
+  );
+  if (hitHome) {
+    const solid: Area = {
+      ...area, blockers: [...area.blockers, ...puzzleSolidPolygons(world, nextState, area)],
+    };
+    const nudged = resolveCollision(state.player, solid, pr);
+    if (validResolved(nudged, solid, pr)) nextState = { ...nextState, player: nudged };
+  }
+  return evaluatePuzzleGoals(world, area, nextState);
+}
+
 export function nearbyResonanceBell(
-  area: Area,
-  point: Point,
-  radiusScale = 1,
+  area: Area, point: Point, radiusScale = 1,
 ): ResonanceBellDef | undefined {
   const bells = area.puzzles?.bells;
   if (bells === undefined || bells.length === 0) return undefined;
@@ -255,12 +297,7 @@ export function areaWithoutOverriddenCrossings(world: World, state: State, area:
   };
 }
 
-export function nudgeOutOfUnlitGaps(
-  world: World,
-  area: Area,
-  solid: Area,
-  state: State,
-): State {
+export function nudgeOutOfUnlitGaps(world: World, area: Area, solid: Area, state: State): State {
   const groups = area.puzzles?.steppingStones;
   if (groups === undefined || groups.length === 0) return state;
   const radius = world.tunables.playerRadius;

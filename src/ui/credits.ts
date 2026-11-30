@@ -149,7 +149,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     if (screen.hidden) return;
     if (
       event.target instanceof HTMLElement &&
-      (screen.contains(event.target) || event.target.closest("input, textarea") !== null)
+      (screen.contains(event.target) || event.target.closest("input, textarea, select") !== null)
     ) {
       return;
     }
@@ -169,6 +169,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
     event.stopPropagation(); triggerSavePostcard();
   });
   postcardFigure.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (screen.hidden || event.repeat) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault(); event.stopPropagation(); triggerSavePostcard();

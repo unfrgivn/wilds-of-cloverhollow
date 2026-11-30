@@ -11,9 +11,10 @@ import { createTitleScreen } from "../ui/title";
 import { createCredits } from "../ui/credits";
 import {
   battleCheckOverlay, bindBattleCheckTouch, buildBattleHudView, buildDialogueView,
-  buildRewardStickerView, type createShellAssets,
+  buildEncoreVictoryView, buildRewardStickerView, type createShellAssets,
 } from "./assets";
 import { createAreaBanner } from "../ui/area-banner";
+import { createEncoreVictoryCard } from "../ui/encore-victory";
 import { createTravelOverlay } from "../ui/travel-overlay";
 import { createHudHints, type HudInputMode } from "../ui/hud-hints";
 import { createSaveToast } from "../ui/save-toast";
@@ -40,14 +41,15 @@ export function mountGameChrome(
   fluteWheel.onNote((i) => touch.tapChoice(i)); fluteWheel.onClose(() => touch.tapButton("cancel"));
   const battleHud = createBattleHud(uiRoot); const commandMenu = createCommandMenu(uiRoot);
   const battleCheck = createBattleCheck(uiRoot); const rewardSticker = createRewardSticker(uiRoot);
+  const encoreVictory = createEncoreVictoryCard(uiRoot);
+  encoreVictory.onConfirm(() => touch.tapButton("confirm"));
   const handleConfirmHold = bindBattleCheckTouch(battleCheck, touch);
   const feelingBubble = createFeelingBubble(uiRoot);
   const windUpBubbles = createWindUpBubbles(uiRoot);
   const hudHints = createHudHints(uiRoot); const saveToast = createSaveToast(uiRoot);
   const areaBanner = createAreaBanner(uiRoot); const travelOverlay = createTravelOverlay(uiRoot);
   const journal = createJournal(uiRoot); const title = createTitleScreen(uiRoot);
-  const credits = createCredits(uiRoot);
-  battleHud.onSelectTarget((index) => touch.tapTarget(index));
+  const credits = createCredits(uiRoot); battleHud.onSelectTarget((i) => touch.tapTarget(i));
   const stepBattleTarget = (delta: -1 | 1): boolean => {
     const battle = getState().battle;
     const next = stepMultiFoeTargetIndex(battle?.foes, battle?.targetIndex ?? 0, delta);
@@ -83,6 +85,7 @@ export function mountGameChrome(
     rewardSticker.render(buildRewardStickerView(
       i.world, i.state, i.battle !== null, i.arcadeState, i.assets,
     ));
+    encoreVictory.render(buildEncoreVictoryView(i.world, i.state, i.battle !== null));
     const dv = buildDialogueView({
       world: i.world, state: i.state, battle: i.battle, arcadeState: i.arcadeState,
       levelUpNotice: i.levelUpNotice, speakerPortrait: i.assets.speakerPortrait,
@@ -99,8 +102,8 @@ export function mountGameChrome(
   };
   return {
     dialogueBox, prompt, noticeMarks, fluteWheel, battleHud, commandMenu, battleCheck,
-    rewardSticker, hudHints, saveToast, areaBanner, travelOverlay, journal, title, credits,
-    rideExitButton, handleConfirmHold, stepBattleTarget, syncToolButtons,
+    rewardSticker, encoreVictory, hudHints, saveToast, areaBanner, travelOverlay, journal, title,
+    credits, rideExitButton, handleConfirmHold, stepBattleTarget, syncToolButtons,
     renderOverworldPrompts, renderBattleAndDialogue,
   };
 }

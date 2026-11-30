@@ -1,5 +1,6 @@
 import { Assets, type Sprite, type Spritesheet } from "pixi.js";
 import type { Battle, BattleFoeView, Point, World } from "../core";
+import { critterFrameFacesRight } from "./animation";
 import { formationFoeLayouts } from "./battle-layout";
 import type { BattleStageRenderer } from "./battle-stage-render";
 import type { MotionPose } from "./motion";
@@ -35,6 +36,7 @@ export type MultiFoeRenderParams = {
     scale: number,
     auraCentre: Point,
     bodyCentre: Point,
+    flipX?: boolean,
   ) => void;
 };
 
@@ -43,6 +45,7 @@ export type MultiFoeRenderResult = {
   critterY: number;
   critterHeight: number;
   targetHead: Point | undefined;
+  foeFlips: boolean[];
 };
 
 /**
@@ -61,6 +64,7 @@ export function renderMultiFoeFormation(params: MultiFoeRenderParams): MultiFoeR
   let focusY = height * 0.42;
   let focusHeight = 145;
   let targetHead: Point | undefined;
+  const foeFlips: boolean[] = [];
 
   for (let idx = 0; idx < pairs.length; idx += 1) {
     const pair = pairs[idx];
@@ -105,7 +109,9 @@ export function renderMultiFoeFormation(params: MultiFoeRenderParams): MultiFoeR
     const foeScale = (entry.battleHeight / entry.figureHeight) * swell;
     const fx = (slot.x - stageX) / scale + slideOffset;
     const fy = (slot.baseline - stageY) / scale;
-    pair.body.scale.set(foeScale * poseScaleX, foeScale * poseScaleY);
+    const flipX = critterFrameFacesRight(entry, frameName);
+    foeFlips.push(flipX);
+    pair.body.scale.set((flipX ? -foeScale : foeScale) * poseScaleX, foeScale * poseScaleY);
     pair.body.position.set(fx + poseOffsetX, fy + poseOffsetY);
     pair.body.rotation = poseRot;
 
@@ -125,6 +131,7 @@ export function renderMultiFoeFormation(params: MultiFoeRenderParams): MultiFoeR
       foeScale * (targeted ? auraScaleBoost : 1),
       entry.auraCentre,
       entry.bodyCentre,
+      flipX,
     );
     pair.aura.alpha = foe.soothed || battle.phase === "reward"
       ? 0
@@ -146,5 +153,6 @@ export function renderMultiFoeFormation(params: MultiFoeRenderParams): MultiFoeR
     critterY: focusY,
     critterHeight: focusHeight,
     targetHead,
+    foeFlips,
   };
 }

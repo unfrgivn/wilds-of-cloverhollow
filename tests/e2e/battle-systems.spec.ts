@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import type { State } from "../../src/core";
+import { serializeSave, type State } from "../../src/core";
 import {
   bunFindReplayTick,
   longFlowTimeout,
@@ -739,5 +739,96 @@ test.describe("advanced battle systems", () => {
 
     expect(sawPhase2Burst).toBe(true);
     expect(errors).toEqual([]);
+  });
+
+  test("battle foe facing mirrors right-drawn foes and preserves left-drawn foes", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+
+    // 1. Single right-drawn boss: Dreamweaver Stag in Starlight Nexus.
+    await resetPaused(page, "mist");
+    const base = await readState(page);
+    const startPoint = { x: 750, y: 635 };
+    const patched = serializeSave({
+      ...base,
+      area: "starlight-nexus",
+      player: startPoint,
+      facing: "up",
+      party: base.party.map((member, index) => ({
+        ...member,
+        x: startPoint.x - (index + 1) * 14,
+        y: startPoint.y,
+        trail: [startPoint],
+      })),
+      wild: [],
+      puzzleArea: undefined,
+      transition: null,
+      dialogue: null,
+      battle: null,
+    });
+    const imported = await page.evaluate(async (saveJson) => {
+      const hook = window.__cloverhollow;
+      if (hook?.save.importBackup === undefined) return false;
+      return hook.save.importBackup(saveJson);
+    }, patched);
+    expect(imported).toBe(true);
+    await step(page, 4);
+
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const state = await readState(page);
+      if (state.battle !== null) break;
+      const dx = 750 - state.player.x;
+      const dy = 495 - state.player.y;
+      const key =
+        Math.abs(dx) >= Math.abs(dy)
+          ? dx >= 0
+            ? "ArrowRight"
+            : "ArrowLeft"
+          : dy >= 0
+            ? "ArrowDown"
+            : "ArrowUp";
+      const dist = Math.max(Math.abs(dx), Math.abs(dy));
+      await hold(page, key, Math.max(2, Math.min(18, Math.ceil(dist / 4))));
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    const stagInfo = (await renderInfo(page)).battle;
+    expect(stagInfo.critter).toEqual({ id: "dream-stag", frame: "chaos_idle_01" });
+    expect(stagInfo.foeFlips).toEqual([true]);
+
+    // 2. Single left-drawn critter: Fizzy Frog in Bubblegum Bay.
+    await resetPaused(page, "bay", 1);
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const state = await readState(page);
+      if (state.battle !== null) break;
+      const frog = state.wild.find((item) => item.kind === "frog");
+      if (frog === undefined) throw new Error("expected recurring frog in bay seed 1");
+      const dx = frog.x - state.player.x;
+      const dy = frog.y - state.player.y;
+      const key =
+        Math.abs(dx) >= Math.abs(dy)
+          ? dx >= 0
+            ? "ArrowRight"
+            : "ArrowLeft"
+          : dy >= 0
+            ? "ArrowDown"
+            : "ArrowUp";
+      await hold(page, key, 10);
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    const frogInfo = (await renderInfo(page)).battle;
+    expect(frogInfo.critter).toEqual({ id: "frog", frame: "chaos_idle_01" });
+    expect(frogInfo.foeFlips).toEqual([false]);
+
+    // 3. Multi-foe formation: woods-duo (raccoon=right-drawn, squirrel=left-drawn).
+    await resetPaused(page, "woods-duo", 26);
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    const multiInfo = (await renderInfo(page)).battle;
+    const multiBattle = await readBattle(page);
+    expect(multiBattle?.foes?.map((foe) => foe.critterId)).toEqual(["raccoon", "squirrel"]);
+    expect(multiInfo.foeFlips).toEqual([true, false]);
   });
 });

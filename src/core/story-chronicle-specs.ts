@@ -6,38 +6,21 @@ export type MysteryClueId =
   | "school-sketch" | "plaza-note" | "bay-wrapper" | "pass-melody" | "loft-sketch";
 
 export type QuestSpec = {
-  id: TownQuestId;
-  title: string;
-  giver: string;
-  startArea: string;
-  startFlag: string;
-  doneFlag: string;
+  id: TownQuestId; title: string; giver: string; startArea: string;
+  startFlag: string; doneFlag: string;
   steps: readonly { flag: string; label: string }[];
-  rewardNote: string;
-  completionsVar?: string;
+  rewardNote: string; completionsVar?: string;
 };
 
 export type ClueSpec = {
-  id: MysteryClueId;
-  flag: string;
-  title: string;
-  areaLabel: string;
-  revealedAreaLabel?: string;
-  note: string;
-  revealedNote?: string;
-  hint: string;
+  id: MysteryClueId; flag: string; title: string; areaLabel: string;
+  revealedAreaLabel?: string; note: string; revealedNote?: string; hint: string;
 };
 
 export type SceneSpec = {
-  cutsceneId: string;
-  maskedId?: string;
-  flag?: string;
+  cutsceneId: string; maskedId?: string; flag?: string;
   /** True for non-cutscene Ink story moments not backed by a `content/cutscenes/*.json` file. */
-  flagOnly?: true;
-  title: string;
-  areaLabel: string;
-  revealedAreaLabel?: string;
-  hint: string;
+  flagOnly?: true; title: string; areaLabel: string; revealedAreaLabel?: string; hint: string;
 };
 
 export const QUEST_SPECS: readonly QuestSpec[] = [

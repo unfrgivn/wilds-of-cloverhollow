@@ -4,6 +4,7 @@
   "name": "Fizzy Ms. Rowan",
   "calmName": "Ms. Rowan",
   "atlas": "assets/critters/art-teacher/art-teacher.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 258.7,
     "y": 260.7

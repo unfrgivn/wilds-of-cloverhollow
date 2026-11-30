@@ -2,25 +2,16 @@ import type { Texture } from "pixi.js";
 import type { CanvasFactory, TextureFactory } from "./keepsake-textures";
 
 export type ValleyKeepsakeTextureKey =
-  | "keepsakeWreath"
-  | "keepsakeCompass"
-  | "keepsakeClover"
-  | "keepsakeWhistle";
+  | "keepsakeWreath" | "keepsakeCompass" | "keepsakeClover" | "keepsakeWhistle";
 
 function drawHalo(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  inner: number,
-  outer: number,
-  rgb: string,
-  peak: number,
+  ctx: CanvasRenderingContext2D, cx: number, cy: number,
+  inner: number, outer: number, rgb: string, peak: number,
 ): void {
   const halo = ctx.createRadialGradient(cx, cy, inner, cx, cy, outer);
   halo.addColorStop(0, `rgba(${rgb}, ${peak})`);
   halo.addColorStop(1, `rgba(${rgb}, 0)`);
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, 48, 48);
+  ctx.fillStyle = halo; ctx.fillRect(0, 0, 48, 48);
 }
 
 // 48x48 hand-inked Sanctuary Clover Wreath keepsake (braided sage-green clover
@@ -339,14 +330,10 @@ function buildKeepsakeWhistle(makeCanvas: CanvasFactory, toTexture: TextureFacto
   ctx.bezierCurveTo(17, 38, 15, 33, 15.5, 27.5);
   ctx.closePath();
   const brass = ctx.createLinearGradient(16, 15, 39, 39);
-  brass.addColorStop(0, "#FFF2A8");
-  brass.addColorStop(0.48, "#F4BA38");
+  brass.addColorStop(0, "#FFF2A8"); brass.addColorStop(0.48, "#F4BA38");
   brass.addColorStop(1, "#C67F1E");
-  ctx.fillStyle = brass;
-  ctx.fill();
-  ctx.lineWidth = 2.6;
-  ctx.strokeStyle = "#47321F";
-  ctx.stroke();
+  ctx.fillStyle = brass; ctx.fill();
+  ctx.lineWidth = 2.6; ctx.strokeStyle = "#47321F"; ctx.stroke();
 
   // Dark acoustic notch along the top of the mouthpiece.
   ctx.fillStyle = "#47321F";

@@ -165,6 +165,10 @@ if (play.state().critters["glass-sculptor"] !== "calm")
   throw new Error("Sculptor Marina not calmed");
 play.approach("critter:glass-sculptor");
 play.talk("critter:glass-sculptor");
+play.approach("sea-glass-chorus-pearl");
+play.talk("sea-glass-chorus-pearl");
+if (world.storyVariable(play.state().ink, "sea_glass_pearl") !== true)
+  throw new Error("sea_glass_pearl not collected");
 
 // Return through grotto -> Starlight Island -> row back to Bubblegum Bay.
 door("grotto-heart", "grotto-vault", "grotto-vault");

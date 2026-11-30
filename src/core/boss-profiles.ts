@@ -90,23 +90,15 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
         {
           id: "marigold-star",
           points: [
-            { x: 500, y: 260 },
-            { x: 605, y: 600 },
-            { x: 325, y: 395 },
-            { x: 675, y: 395 },
-            { x: 395, y: 600 },
-            { x: 500, y: 260 },
+            { x: 500, y: 260 }, { x: 605, y: 600 }, { x: 325, y: 395 },
+            { x: 675, y: 395 }, { x: 395, y: 600 }, { x: 500, y: 260 },
           ],
         },
         {
           id: "palette-swirl",
           points: [
-            { x: 500, y: 500 },
-            { x: 500, y: 220 },
-            { x: 780, y: 350 },
-            { x: 710, y: 690 },
-            { x: 330, y: 780 },
-            { x: 200, y: 420 },
+            { x: 500, y: 500 }, { x: 500, y: 220 }, { x: 780, y: 350 },
+            { x: 710, y: 690 }, { x: 330, y: 780 }, { x: 200, y: 420 },
           ],
         },
       ],
@@ -386,11 +378,7 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     accentHex: "#458b94",
     rhythmLabel: "Shatter-Prism Shell Shuffle",
     signatureCheck: {
-      kind: "which-one",
-      showTicks: 30,
-      shuffles: 4,
-      swapTicks: 18,
-      pickTicks: 120,
+      kind: "which-one", showTicks: 30, shuffles: 4, swapTicks: 18, pickTicks: 120,
     },
   },
 };

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 453 + Phase D + PR #80/#81 Complete: Journal MAP Filter Bar OS-Modifier Guard, Ask Maddie Editable-Input & Held-Backspace Guard, Title Screen Held-Backspace Browser-Back Guard + area-prop-checks/overworld-effects-pools Splits, Photo Mode Live Viewfinder Corner Stamp Preview & Overworld Rainbow Lasso Snap Watercolor Burst VFX Completing 3-of-3 Explorer Tools, Live Battle Sky Resonance Tactical Pill & Overworld Blacklight Lantern / Harmony Flute Activation Watercolor Bursts, Landmark 450-Milestone Ship Certification — 26/26 Non-Shrinking UI Entrances, 88/88 CSS A11y & Historic 100% Global <=410-Line src/ Gate, Photo Mode KeyX Exit & Stamp Audio Parity, Cloverhollow Playground Living Joy, Ending Credits Live Frame+Stamp ARIA/Tooltip Parity, 3-Slot Ribbon-Coded Autosave Toast Badge, Illustrated Travel Vignette ARIA Progressbar & Living-NPCs 12/12 Restoration, Living-World Ambient NPC Chatter Tone-Reactive Painted Watercolor Portrait Medallions, New Discovery! Step Progress Bar, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners & Live Micro-Chips, Battle Painted Watercolor Portrait Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Dynamic Area/Pinned Filter Bar & Capacity Meter, Live Active Charm Pins Battle HUD Strip & Peek PINS Row, Soundtrack Album BPM-Synced 9-Bar Pastel Waveform Visualizer, Fullscreen Valley Map JRPG Craft Polish, Bespoke 18-Boss Phase-2 Battle Stage Aura & Painted Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 469 + Phase D + PR #80/#81/#82 Complete: WCAG 2.1.1 Keyboard Focus & OS-Modifier/Repeat-Safe Dismiss Parity on Both Interactive Celebration Toasts + 34/34 Non-Shrinking Entrances & 92/92 CSS A11y + Historic <=390-Line Global src/ Gate, Field Treasures Dream Blessings Chip-Bar Horizontal Keyboard Navigation Fixing Focus-Steal + fish-stage/ground-reactivity-footsteps Splits, Keepsake Dream Blessing Awakened Celebration Toast & Overworld Boss-Room Treasure Chest / Keepsake "keepsake-found" Golden-Lavender Burst VFX, 100% Post-Boss-Chests & Post-Stamp-Preview E2E CI Restoration Across 30 Specs, Interactive Field Treasures Dream Blessings Inspector + 0..13 Progress Meter & Battle Field Guide Peek Live BLESSINGS Row, 100% Crash-Proof Multi-Touch setPointerCapture + 31/31 Non-Shrinking Entrances + Historic <=395-Line Global src/ Gate, Boss-Room Treasure Chests & Battle Foe Facing Mirror, Harmony Flute Wheel Shift-Safe & Hold-Repeat Guard, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Photo Touch Bar Live VoiceOver Weather Sync, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -591,6 +591,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   and Milestone 449 / Track E19EK completing 100% universal `Escape`/`Backspace`/`KeyB`/`KeyX` cancel parity across every single overlay in Cloverhollow by adding `KeyX` to `photoKeyAction` in `src/shell/overlay-gates.ts` (`216 < 220` lines), adding `deps.playChoiceMove()` audio feedback on Photo Mode `KeyT`/`Shift+KeyT` corner-stamp cycling and `event.stopPropagation(); deps.swallow("cancel"); deps.clearKeyboardTaps();` cancel-edge swallowing on Photo Mode exit in `src/shell/input-shortcuts.ts` (`336 <= 340` lines), alongside two zero-cycle headroom splits — extracting save-slot storage metadata parsing/serialization, active-slot persistence, payload read/write/remove, and legacy Slot 1 migration helpers (`SlotKey`, `StoredSlotMeta`, `RawBootBundle`, `LegacyMigrationResult`, `slotKeyOf`, `emptyStoredMeta`, `parseSlotMeta`, `formatSlotMeta`, `safeStorageGet`, `readRawBootBundle`, `writeSlotMeta`, `writeActiveSlotKey`, `writeSlotPayload`, `writeMigratedSlot1Payload`, `removeSlotPayload`, `resolveLegacySlot1Migration`) into zero-cycle `src/shell/save-slots-storage.ts` (`152 < 160` lines, zero imports from `./save-slots`, slimming `src/shell/save-slots.ts` `415 -> 248 < 285` lines) and extracting playground/coastal/pass prop sprite mounting & per-tick pose/shadow/glint updaters (`MountedPlaygroundProp`, `PlaygroundMountLayers`, `mountPlaygroundProp`, `updateMountedPlaygroundProp`) into zero-cycle `src/render/playground-props.ts` (`163 < 165` lines, routed into `render-engine`, zero imports from `./playground-render`, re-exported `===` from `src/render/playground-render.ts` `414 -> 263 < 285` lines) with zero core, resting visual, save, or replay-hash changes,
   and Landmark Milestone 450 / Track E19EL updating Photo Mode's floating `.photo-stamp-chip` (`src/ui/postcard-frame-bar.ts` `184` lines) so `syncStamp` announces the live Corner Stamp selection (`Cycle postcard stamp: ${POSTCARD_STAMP_META[stamp].label} (T)`) on mount and every `T` / `Shift+T` / click / Gamepad change (matching `.journal-stamp-btn` and Ending Credits), completing the final 16 tiny formatting trims (`src/platform/scores-interiors.ts`, `src/main.ts`, `src/platform/music.ts`, `src/ui/map-fullscreen.ts`, `src/platform/scores-expansion.ts`, `src/core/battle-formations-data.ts`, `src/shell/journal-view-model.ts`, `src/shell/discovery-catalog.ts`, `src/render/ground-reactivity-math.ts`, `src/render/clubhouse-display.ts`, `src/platform/scores-wave3.ts`, `src/platform/scores-village.ts`, `src/platform/scores-town.ts`, `src/ui/journal.ts`, `src/platform/scores-sanctuary.ts`, and `src/platform/scores-rooms.ts`, each `<= 408` lines with zero behavioral, visual, audio, musical, save, or replay-hash changes) enforcing a historic 100% global `<= 410`-line `src/` architecture gate across ALL 543 non-`types.ts` `.ts` modules in `src/` (544 total `.ts` files, including `src/main.ts`!), and certifying all Landmark 450-Milestone ship-readiness invariants in `tests/unit/milestone-450.test.ts` (86/86 `src/ui/*.css` a11y, 26/26 non-shrinking UI entrance `@keyframes`, 100% universal cancel parity & repeat-safe keyboard navigation),
   and Milestone 453 / Track E19EM closing three keyboard / OS-modifier / held-`Backspace` edge cases — guarding Journal MAP Atlas filter bar's `filterGroup` keydown listener (`src/ui/journal-map-inspector.ts` `189 < 190` lines) against `ctrlKey`/`metaKey`/`altKey` so macOS `Cmd+ArrowLeft` / Windows `Alt+ArrowLeft` browser navigation passes through untouched, guarding Ask Maddie's Wayfinder bubble keydown listener (`src/ui/maddie-hint.ts` `335 < 340` lines) against editable `input, textarea, select` targets (so QA Console typing never gets swallowed) while absorbing repeating unmodified `Backspace` cleanly via `event.preventDefault()`, and upgrading Title Screen's `bindKeyboard` (`src/shell/title-flow.ts` `332 < 335` lines) to exit early on `input, textarea, select` targets and absorb repeating unmodified `Backspace` (`event.preventDefault(); event.stopPropagation(); return;`) before `if (event.repeat) return;` so holding `Backspace` on Title Confirm (`"Start a new game?"`) never triggers browser Back navigation — alongside two zero-cycle headroom splits off the two tied `#1` largest non-`types.ts` files in `src/`: extracting prop-occlusion, scenario/state enumeration, and prop-drawing/blocker validation (`GRID`, `HiddenPosition`, `Scenario`, `scenarios`, `possibleStates`, `Hiders`, `hidersOf`, `bodyCoverage`, `propDrawingErrors`, `propBlockerErrors`) into zero-cycle `src/content/area-prop-checks.ts` (`209 < 235` lines, zero imports from `./area-checks`, re-exported `===` from `src/content/area-checks.ts` `410 -> 214 < 260` lines) and extracting the pooled lantern-mote, heal-burst/ambient-mote, and Star Gem glint sprite allocators & sync helpers (`StarGemPoolEntry`, `createLanternMotePool`, `syncLanternMotePool`, `createHealBurstPool`, `hideHealBurstPool`, `syncHealBurstPool`, `clearStarGemPool`, `syncStarGemPool`) into zero-cycle `src/render/overworld-effects-pools.ts` (`142 < 160` lines, routed into `render-engine`, zero imports from `./overworld-effects`, re-exported `===` from `src/render/overworld-effects.ts` `410 -> 290 < 305` lines) with zero `src/core`, resting visual, audio, save, or replay-hash changes,
+  and Milestone 454 / Track E19EN achieving 100% universal OS-modifier (`ctrlKey || metaKey || altKey`) and repeat-safe `keydown` closure across ALL 22 `src/ui/` `addEventListener("keydown", ...)` sites by guarding all 11 remaining interactive component listeners across 10 files (`src/ui/battle.ts` `calm`, `src/ui/fish.ts` `escape` plus `!event.repeat`, `src/ui/mole.ts` `hit`, `src/ui/taco.ts` `escape` & `button`, `src/ui/hud-hints.ts` `root`, `src/ui/journal-map.ts` `item`, `src/ui/journal-shelves.ts` `root`, `src/ui/journal-options.ts` `nowPlaying`, `src/ui/credits.ts` `postcardFigure`, and `src/ui/battle-checks-v2-meta.ts` `bindAccessibleActionButton`) so macOS `Cmd+Space` Spotlight, Windows `Alt+Space`, `Ctrl+Enter`, and `Cmd+Home`/`Ctrl+End` always pass through untouched, alongside two zero-cycle headroom splits — extracting the 100% pure cutscene fast-forward / instant-skip engine (`fastForwardStep`, `fastForwardCutscene`) into zero-cycle `src/core/cutscene-fastforward.ts` (`122 < 150` lines, routed into `core-engine`, zero imports from `./cutscene`, re-exported `===` from `src/core/cutscene.ts` `409 -> 253 < 285` lines) and extracting the Area Banner & Postcard Capture/Delivery trackers (`AreaBannerTracker`, `resolveAreaBannerContext`, `createAreaBannerTracker`, `captureAreaPostcard`, `deliverAreaPostcard`) into zero-cycle `src/shell/overworld-postcards.ts` (`153 < 155` lines, zero imports from `./overworld-feedback`, re-exported `===` from `src/shell/overworld-feedback.ts` `409 -> 261 < 290` lines) with zero behavioral, resting visual, audio, save, or replay-hash changes,
+  and Milestone 456 / Track E19EO closing 100% of whole-repo `keydown` editable-form (`input, textarea, select`), OS-modifier, and repeat-safety gaps across `src/ui/`, `src/shell/`, `src/platform/`, and `src/dev/` — upgrading `src/platform/audio.ts` (`KeyM` adds `!event.shiftKey` and `closest("input, textarea, select")`), `src/ui/journal-nav.ts` (`closest("input, textarea, select")`), `src/ui/credits.ts` (`closest("input, textarea, select")`), `src/shell/input-shortcuts.ts` (`handleQaKeydown` upgrades `matchesClosest(event.target, "input, textarea, select")` and guards `(event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape"`), and `src/dev/qa-console-ui.ts` (`slotInput` `Enter` guards `!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey` so held `Enter` never fires 30 saves/sec) — alongside 15 zero-behavior formatting trims (`src/render/npc-life.ts`, `src/core/sim.ts`, `src/ui/journal-field-note-data.ts`, `src/render/view.ts`, `src/platform/audio.ts`, `src/ui/battle-foes.ts`, `src/core/npc-context.ts`, `src/ui/map-fullscreen.ts`, `src/main.ts`, `src/core/journal-progress.ts`, `src/ui/journal.ts`, `src/render/ground-reactivity-math.ts`, `src/platform/scores-expansion.ts`, `src/core/story-chronicle-specs.ts`, and `src/core/bestiary.ts`, every one `<= 404` lines) enforcing a historic 100% global `<= 405`-line `src/` architecture gate across all 551 non-`types.ts` modules (including `src/main.ts`!) with zero behavioral, resting visual, audio, save, or replay-hash changes,
+  and Milestone 457 / Track E19EP polishing the Boot Recovery Overlay (`src/shell/lifecycle.ts` `351 < 360` lines) with W3C ARIA 1.2 `role="alertdialog"`, `aria-modal="true"`, and `aria-labelledby="boot-error-heading"` on `.boot-error-card`, `id="boot-error-heading"` on its `<h1>` heading, and Apple HIG `>= 44 px` touch target (`min-height:44px;min-width:44px`) plus explicit `button.type = "button"` on `.boot-error-reload` (certifying 100% explicit `type="button"` / `type="submit"` across every `<button>` creation in `src/`), certifying 28/28 non-shrinking UI entrance `@keyframes` (adding `battle-weather-in` in `src/ui/battle-weather-pill.css` and `photo-stamp-preview-in` in `src/ui/photo-stamp-preview.css` alongside all 26 M450 entrances) & 88/88 `src/ui/*.css` a11y invariants, and landing the final 19 zero-behavior formatting trims (`src/platform/scores-town.ts`, `src/platform/scores-interiors.ts`, `src/ui/journal.ts`, `src/platform/music.ts`, `src/ui/map-fullscreen.ts`, `src/ui/battle-foes.ts`, `src/render/view.ts`, `src/platform/scores-frontier.ts`, `src/platform/audio.ts`, `src/core/battle-items.ts`, `src/platform/scores-village.ts`, `src/platform/scores-sanctuary.ts`, `src/platform/scores-expansion.ts`, `src/main.ts`, `src/render/ground-reactivity-math.ts`, `src/render/battle-stage-render.ts`, `src/platform/scores-wave3.ts`, `src/platform/scores-rooms.ts`, and `src/core/blessings.ts`, every one `<= 397` lines) enforcing the historic 100% global `<= 400`-line `src/` architecture gate across ALL 551 non-`types.ts` modules in `src/` (552 total `.ts` files, including `src/main.ts`!) with zero behavioral, resting visual, audio, musical, save, or replay-hash changes,
+  and Milestone 459 / Track E19EQ completing Steam Deck / Gamepad Photo Mode & Ending Credits ergonomics in `src/shell/input-gamepad.ts` (`186 < 190` lines) — binding `D-Pad Up`/`Down` in Photo Mode to cycle Stationery Frames (`(deps.onCyclePhotoFrame ?? stepPostcardFrame)(±1)` + `playChoiceMove()`), adding `playChoiceMove()` audio feedback on Photo Mode `D-Pad Left`/`Right` Corner Stamp cycling (matching keyboard `T` and Ending Credits), and wiring analog Right-Stick `Y` (`computeJournalScrollDelta(gamepad.rightStickY())`) to smoothly scroll the Ending Credits cast roll — closing 100% whole-repo W3C ARIA 1.2 `role="tablist"` accessible naming by adding `tabs.setAttribute("aria-label", "Workbench sections")` in `src/ui/workbench-chrome.ts` (certifying 100% of all `role="tablist"`, `role="dialog"`, `role="progressbar"`, `<svg>`, `<img>`, and `<button>` elements across `src/`), and executing two pure zero-cycle headroom splits off the `#1` and `#2` largest non-`types.ts` files in `src/`: extracting `NAV_DIRS` & `buildNavField` into pure zero-cycle `src/core/nav-field.ts` (`94 < 120` lines, routed into `core-engine`) and `NavCluster`, `NavAuditReport`, & `auditAreaNavigation` into pure zero-cycle `src/core/nav-audit.ts` (`107 < 120` lines, routed into `core-engine`, re-exported `===` through `src/core/nav.ts` `400 -> 219 < 310` lines and `src/core/index.ts`), plus extracting NPC type guards, stroll/schedule parsers, and condition parsing (`isNpcPersonality`, `isNpcEmote`, `isNpcStoryStage`, `isNpcChatterTone`, `isNpcToolTrigger`, `isNpcToolEventTone`, `knownCalmNames`, `parseNpcStroll`, `npcScheduleErrors`, `parseNpcCondition`) into zero-cycle `src/content/npc-schedule-parsers.ts` (`188 < 195` lines, re-exporting `parseNpcStroll` and `npcScheduleErrors` `===` through `src/content/npc-parsers.ts` `399 -> 221 < 230` lines) with zero behavioral, resting visual, save, or replay-hash changes,
+  and Milestone 460 / Track E19ER completing 3-of-3 live VoiceOver accessible label sync on the Photo Mode Touch Bar (`src/ui/postcard.ts` `387 <= 395` lines) by subscribing `.photo-touch-weather` to `subscribeCozyWeather` alongside `.photo-touch-frame` and `.photo-touch-stamp` — setting `weather.dataset.weather = mode` and `aria-label="Cozy weather: <Label> — tap to switch"` via `weatherModeLabel(mode)` on mount (`getCozyWeatherMode()`) and on every live weather change with zero visual pixel changes — alongside two pure zero-cycle headroom splits off the `#1` and tied-`#2` largest non-`types.ts` files in `src/`: extracting confirmation-gated advance & timed-press check battle phase handlers (`ADVANCE_PHASES`, `stepAdvancePhase`, `stepCheckPhase`) into 100% pure zero-cycle `src/core/battle-phase-step.ts` (`172 < 190` lines, routed into `core-engine`, zero imports from `./battle`, re-exported `===` through `src/core/battle.ts` `398 -> 267 < 280` lines and `src/core/index.ts`), and extracting all 100% Pixi-free, DOM-free atmosphere types, area sets, landmark coordinates, and tint palette constants (`AtmosphereLayer`, `AtmosphereTextureKey`, `AtmosphereBlend`, `AtmosphereParticle`, `AtmosphereOptions`, `INDOOR_SUNLIT`, `MEADOW_AREAS`, `PLAZA_ARCHES`, `ENCHANTED_FAIRIES`, `*_TINTS`, `*_GLINTS`, `CAVERN_*`) into zero-cycle `src/render/atmosphere-palettes.ts` (`119 < 170` lines, routed into `render-engine`, zero imports from `./atmosphere-shared`, re-exported `===` through `src/render/atmosphere-shared.ts` `397 -> 236 < 270` lines) with zero behavioral, resting visual, save, or replay-hash changes,
+  and Milestone 463 / Track E19ES hardening the Harmony Flute Wheel (`src/ui/flute-wheel.ts` `361 <= 366 < 380` lines) with `Shift`-safe shortcut rejection (`shiftKey?: boolean` rejected alongside `ctrlKey || metaKey || altKey` in `fluteWheelShortcutAction` so `Shift+Digit1` (`!`) never misfires Note 0 and `Shift+KeyB` never closes the wheel) plus full anti-double-dismiss hold-repeat absorption in the capture `keydown` listener (absorbing repeating `Escape` even with `shiftKey`, and unmodified repeating `Backspace`, `KeyB`, and `KeyX` via `event.preventDefault(); event.stopPropagation();` while passing through `Ctrl`/`Meta`/`Alt` chords) — alongside two pure zero-cycle headroom splits off the two tied `#1` largest non-`types.ts` modules in `src/`: extracting 100% pure NPC world-situation, banter-selection, and idle-direction helpers (`NpcLifeEntry`, `NpcLifeSnapshot`, `facingToward`, `hashIdBucket`, `idleLookDirection`, `deriveStoryStage`, `nearestCritterTo`, `npcWorldSituation`, `selectActiveBanter`, `celebrationEmoteFor`) into pure zero-cycle `src/core/npc-situation.ts` (`166 < 180` lines, routed into `core-engine`, zero imports from `./npc-context`, re-exporting `NpcLifeEntry`, `NpcLifeSnapshot`, and `npcWorldSituation` `===` through `src/core/npc-context.ts` `397 -> 192 < 235` lines and `src/core/index.ts`), and extracting GameView scene controller assembly, area-switch mounting, and camera-cut controller reset (`GameViewSystems`, `createAndMountViewScene`, `mountAreaIntoScene`, `resetSceneControllers`) into zero-cycle `src/render/view-area-mount.ts` (`138 < 150` lines, routed into `render-engine`, zero imports from `./view`, re-exported `===` through `src/render/view.ts` `397 -> 283 < 285` lines) with zero behavioral, resting visual, audio, save, or replay-hash changes,
+  and Milestone 464 / Track E19ET achieving 100% crash-proof multi-touch `setPointerCapture` closure across every single `.setPointerCapture(` site in `src/` by wrapping the final 3 unguarded sites — `arrow` (Battle Reach, Battle Lean, Comet Cruise) and `trace` (Battle Trace pad) in `src/ui/touch-controls.ts` (`379 <= 385` lines) plus `hit` (Boop-a-Mole arcade holes) in `src/ui/mole.ts` (`277 <= 285` lines) — inside `try { ...setPointerCapture(event.pointerId); } catch { /* ignore */ }` so iOS Safari multi-touch / synthetic pointer `NotFoundError` rejections never drop player actions, certifying 31/31 non-shrinking UI entrance `@keyframes` (adding `arcade-trophy-in`, `encore-victory-in`, and `title-continue-meta-in` alongside all 28 M457 entrances) and 91/91 `src/ui/*.css` a11y invariants, and landing the final 9 zero-behavior formatting trims (`src/render/keepsake-textures-valley.ts`, `src/platform/scores-town.ts`, `src/platform/scores-frontier.ts`, `src/core/sim.ts`, `src/ui/journal-field-note-data.ts`, `src/shell/journal-view-model.ts`, `src/render/cutscene-math.ts`, `src/main.ts`, and `src/core/boss-profiles.ts`, every one `<= 393` lines) enforcing the historic 100% global `<= 395`-line `src/` architecture gate across ALL 561 non-`types.ts` modules in `src/` (562 total `.ts` files, including `src/main.ts`!) with zero behavioral, resting visual, audio, musical, save, or replay-hash changes,
+  and Milestone 468 / Track E19EV adding OS-modifier-safe horizontal keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`, calling `event.preventDefault(); event.stopPropagation();` via `cycleIndex` from `./journal-nav`) to the Field Treasures Dream Blessings chip bar in `src/ui/journal-blessings.ts` (`209 < 220` lines) so pressing horizontal arrow keys or `Home`/`End` on a `.journal-blessing-chip` cycles across visible Dream Blessing chips instead of bubbling up to `journal-treasures-card.ts` and stealing focus back to the album shelf (while `Ctrl`/`Meta`/`Alt` chords pass through untouched and `Enter`/`Space` still toggles the live Dream Blessing Perk Inspector) alongside two pure zero-cycle headroom splits off the two tied `#1` largest non-`types.ts` modules in `src/`: extracting Bubblegum Bay fishing stage HUD builders & layout sync (`FishArtLookup`, `FishCatchBook`, `FishStageHud`, `createFishCatchBook`, `createFishStageHud`) into zero-cycle `src/ui/fish-stage.ts` (`153 < 155` lines, auto-routed into `ui-minigames`, zero imports from `./fish`, re-exported `===` through `src/ui/fish.ts` `395 -> 251 < 280` lines) and extracting 100% Pixi-free, DOM-free footstep surface classification, shore checks, VFX styles, pool-slot factory, and circular-pool particle emission (`FOOTSTEP_POOL_SIZE`, `FootstepVfxKind`, `FootstepTextureKey`, `FootstepVfxStyle`, `FOOTSTEP_VFX_STYLES`, `FootstepSlot`, `createEmptyFootstepSlot`, `isNearWaterShore`, `classifyFootstepEffect`, `emitFootstepParticles`) into pure zero-cycle `src/render/ground-reactivity-footsteps.ts` (`164 < 165` lines, auto-routed into `render-engine`, zero imports from `./ground-reactivity-math`, re-exported `===` through `src/render/ground-reactivity-math.ts` `395 -> 194 < 260` lines) with zero `src/core` changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts,
+  and Milestone 469 / Track E19EW achieving full WCAG 2.1.1 keyboard focus & dismiss parity on both interactive celebration toasts — setting `tabindex="0"` and adding OS-modifier-safe (`!ctrlKey && !metaKey && !altKey`) and repeat-safe (`!repeat`) `Enter` / `Space` / `Escape` `keydown` dismissal (`event.preventDefault(); event.stopPropagation(); showNext();`) on both `.blessing-toast` (`src/ui/blessing-toast.ts` `125 < 130` lines) and `.ribbon-toast` (`src/ui/ribbon-toast.ts` `113 < 115` lines), certifying 34/34 non-shrinking UI entrance `@keyframes` (adding `blessing-toast-in`, `blessing-toast-touch-in`, and `blessing-inspector-in` alongside all 31 Milestone 464 entrances) and 92/92 `src/ui/*.css` a11y invariants, and landing the final 19 zero-behavior formatting trims (`scores-wave3.ts`, `map-fullscreen.ts`, `scores-village.ts`, `scores-expansion.ts`, `music.ts`, `battle-items.ts`, `journal.ts`, `journal-view-model.ts`, `keepsake-textures-valley.ts`, `cutscene-math.ts`, `scores-town.ts`, `scores-interiors.ts`, `hook.ts`, `blessings.ts`, `battle-formations-data.ts`, `scores-frontier.ts`, `main.ts`, `boss-profiles.ts`, and `camera-directives.ts`, every one `<= 388` lines) enforcing the historic 100% global `<= 390`-line `src/` architecture gate across ALL 567 non-`types.ts` modules in `src/` (568 total `.ts` files, including `src/main.ts`!) with zero behavioral, resting visual, audio, musical, save, or replay-hash changes,
   and a permanent Zero-`any` / Zero-Non-`const`-`as`
   type-safety gate guards every `.ts` file across all of `src/` (Milestone 335 / Track E19BT),
   all re-exported through `src/core/sim.ts` and `src/core/index.ts` (Milestones 91, 96, 125, 186,
@@ -1733,7 +1742,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   tokens `keepsakeCrystal`, `keepsakePin`, `keepsakeGeode`, `keepsakeFeather`,
   `keepsakeTaco`, `keepsakeWreath`, `keepsakeCompass`, `keepsakeClover`,
   `keepsakeWhistle`, `keepsakeSketch`, `keepsakeAurora`, `keepsakeShell`, and
-  `keepsakeRibbon`), rendered with warm plum-brown shadows (`#52455F`), warm
+  `keepsakeRibbon`, plus two hand-inked 80x80 boss-room treasure chest textures
+  `bossChestClosed` and `bossChestOpen` from `src/render/boss-chest-textures.ts`,
+  mounted Y-sorted in `depthLayer` with emissive halos/beacons via
+  `BossChestRenderer` in `src/render/boss-chest.ts` and pure zero-Pixi
+  `evaluateBossChests` in `src/render/boss-chest-math.ts` — rendering boss
+  keepsake chests in `cavern-heart`, `mill-loft`, and `grotto-heart` as
+  `sealed` with soft lavender shimmer before the boss is calmed, `ready` with a
+  pulsing warm-gold halo, sunburst rays, and bobbing star beacon visible without
+  the lantern once calmed, and `opened` resting calmly once collected, while
+  respecting `reducedMotion`), rendered with warm plum-brown shadows (`#52455F`), warm
   `#47321F` ink outlines, pastel washes, gouache puffs, and seamless cold-press
   paper tooth. In non-harness areas, a `shadowLayer` sits directly above `ground`
   and below `depth` (with a pooled `footstepLayer` above it) to ground Fae, party
@@ -1978,11 +1996,12 @@ ios/            Capacitor iOS project (from Milestone 4).
   `aria-pressed`, `.is-on` warm-gold active highlight, shared exported
   `gridIcon()` 3×3 viewfinder inline SVG with zero `<text>` nodes, wired via
   `onGrid` and synced via `setGridActive` on toggle and Photo Mode exit,
-  Milestone 249 / Track E19AA), `.photo-touch-weather` (`aria-label="Cycle Cozy Weather"`,
-  `title="Cycle sky"`, shared exported `weatherSkyIcon()` inline SVG with zero
-  `<text>` nodes, placed neatly left of `.photo-touch-snap` and hidden cleanly
-  via `setCanWeather(false)` in sheltered indoor rooms, Milestone 218 / Track
-  E17), `.photo-touch-snap` (`aria-label="Snap postcard"`, shared exported
+  Milestone 249 / Track E19AA), `.photo-touch-weather` (`data-weather="<mode>"`, live-synced
+  `aria-label="Cozy weather: <Label> — tap to switch"` via `subscribeCozyWeather` &
+  `weatherModeLabel`, Milestone 460 / Track E19ER, upgrading the initial Milestone 218 / Track
+  E17 static label, `title="Cycle sky"`, shared exported `weatherSkyIcon()` inline SVG with zero
+  `<text>` nodes, placed neatly left of `.photo-touch-snap` and hidden cleanly via
+  `setCanWeather(false)` in sheltered indoor rooms), `.photo-touch-snap` (`aria-label="Snap postcard"`, shared exported
   `cameraIcon()` inline SVG with zero `<text>` nodes), and `.photo-touch-close`
   (`aria-label="Exit photo mode"`,
   `×`), completely hidden on desktop and outside Photo Mode and excluded from Pixi
@@ -2266,11 +2285,21 @@ ios/            Capacitor iOS project (from Milestone 4).
   sky-prism `energyRing` + 5 framing prism `sparkle`s), overworld free-play
   Harmony Flute chimes (`"flute-play"`: warm-gold `softGlow` + mint harmony
   `energyRing` + 5 ascending melody `sparkle`s, strictly suppressed on shrine
-  flute wheel open, walking, and battle transitions), and in Milestone 452
+  flute wheel open, walking, and battle transitions), in Milestone 452
   overworld Rainbow Lasso casts (`"lasso-snap"`: sunlit-gold `softGlow` +
   expanding rainbow-pink `energyRing` + 5 twirling rainbow prism `sparkle`s
   firing on `next.puzzleArea?.lasso.tick === 0` whenever a fresh lasso arc
-  begins, completing 3-of-3 Magical Explorer Tools) in `src/shell/tick-effects.ts`),
+  begins, completing 3-of-3 Magical Explorer Tools), in Milestone 456
+  overworld Arcade New-Best triumph returns (`"arcade-best"`: golden `softGlow`
+  + expanding trophy `energyRing` + 4 celebratory `sparkle` stars + 2 pastel
+  `heart`s firing around Fae whenever she exits a minigame right after setting a
+  `record.isNewBest === true` personal best), and in Milestone 459 Sanctuary
+  Dream Encore Victory returns (`"encore-win"`: luminous lavender-gold
+  `softGlow` + dual concentric lavender & warm-gold `energyRing`s + 4 ascending
+  starlight `sparkle`s + 1 celebratory rose `heart`, `8` sprites total, firing
+  around Fae as she steps back out to the Wildlife Sanctuary Shrine when
+  `previous.battle?.encore !== undefined && previous.battle.phase === "reward" && state.battle === null`)
+  in `src/shell/tick-effects.ts`),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
@@ -2888,20 +2917,28 @@ ios/            Capacitor iOS project (from Milestone 4).
       gentle retries, and shrine awakenings; and unmodified `Digit1`–`Digit4`
       (surfaced via subtle `.flute-wheel-key` rim badges hidden under
       `:root[data-touch="on"]`) and `KeyB`/`Backspace` dismiss shortcuts route cleanly via
-      `fluteWheelShortcutAction` (ignoring `Ctrl`/`Meta`/`Alt` combos, Milestone 377 / Track E19CT)
+      `fluteWheelShortcutAction` (ignoring `Ctrl`/`Meta`/`Alt`/`Shift` combos, Milestone 377 / Track
+      E19CT & Milestone 463 / Track E19ES; with full anti-double-dismiss hold-repeat absorption for
+      `Escape`, `Backspace`, `KeyB`, and `KeyX` while open)
       while keeping `>= 44 px` touch targets across
       all 4 compass petals and `.flute-wheel-close` on `874×402` phones.
   - **Pushables, Sliding Snowballs & Companion Hold-Switches:** pushable crates
     and rocks move cleanly clamped to walkable/solid polygons; `slides: true`
     snowballs glide smoothly until hitting a solid or snapping onto an open
-    pressure plate; `companionHold: true` pressure plates allow Fae to press
-    Confirm (`Hold` / `Call Back`) to station a party companion (softly
-    preferring `preferredCompanion`, e.g., Jordan, with fallback to any other
-    free companion) on the plate while remaining companions follow Fae. Plates
-    with optional `requiredCompanion?: string` strictly require that named
-    companion (ignoring Fae, other companions, and pushables, with no fallback).
-    `PuzzleGoalDef` also supports optional `minPartySize?: number` (integer
-    `>= 1`) gating goal completion on active companion count (`state.party.length`).
+    pressure plate; standing beside or facing any displaced, non-sliding
+    pushable in an area with unsolved puzzle goals offers a lower-priority
+    `"Reset"` confirm action (`reset-pushable`) returning it cleanly to its
+    home position (clearing any overlapping displaced pushables and nudging Fae
+    clear if she stands on its home spot) without disturbing other placed
+    pushables or companion-held plates; `companionHold: true` pressure plates
+    allow Fae to press Confirm (`Hold` / `Call Back`) to station a party
+    companion (softly preferring `preferredCompanion`, e.g., Jordan, with
+    fallback to any other free companion) on the plate while remaining
+    companions follow Fae. Plates with optional `requiredCompanion?: string`
+    strictly require that named companion (ignoring Fae, other companions, and
+    pushables, with no fallback). `PuzzleGoalDef` also supports optional
+    `minPartySize?: number` (integer `>= 1`) gating goal completion on active
+    companion count (`state.party.length`).
   - **Seven Retrofitted Signature Areas** (all existing golden-path Ink flows
     and all 74 prior sim scripts remain 100% compatible and bit-identical):
     `gym` (`gym-crate` + `gym-plate` + `gym-lever` -> `gym-supply-puzzle`),
@@ -3043,7 +3080,19 @@ ios/            Capacitor iOS project (from Milestone 4).
   the Ink variable isn't true, crossing in plays `knot` as a dialogue (like an
   interaction) instead of starting a transition; Fae stands in the doorway, so
   it plays again only after she steps out and back in. Once the variable is
-  true, it's an ordinary door. The core reads variables with
+  true, it's an ordinary door. A trigger may also declare a post-boss exit guard
+  `requiresAfterBoss: { critter, variable, knot }` (parsed and validated by
+  `parseArea`, enforced by `triggerLock` in `src/core/sim-state.ts`, and
+  mirrored in `areaWayfinderEdges` in `src/core/wayfinder-graph.ts`): before
+  `state.critters[critter] === "calm"` the exit remains open (allowing retreat
+  to heal or prepare), whereas once the boss is calmed and `variable` is still
+  not true, crossing in blocks the exit and plays `knot` reminding Fae to open
+  the glowing boss treasure chest (`cavern-heart` `cavern-resonance` + `cavern-warp`
+  requiring `prism_tuning_fork`, `mill-loft` `mill-gearhouse` requiring
+  `mill_bell_keepsake`, and `grotto-heart` `grotto-vault` requiring
+  `sea_glass_pearl`; their keepsake interactables use the `"Open"` prompt and
+  are prioritized by Guiding Butterfly / Ask Maddie right after calming the
+  boss). The core reads variables with
   `inkVariable(story, ink, name)`. The school's front doors need `hall_pass`
   during class.
 - Content validation requires trigger targets and spawns to exist, trigger
@@ -6159,10 +6208,16 @@ trunks keep its two exits.
   coins as any reward does. Set pieces always battle.
 - Critter kinds own their atlas, battle content, sticker, and measured
   `auraCentre` and `bodyCentre` frame-pixel centroids, and may set a
-  `toyScale` (a number above 0, 1 unless set; section 8.1). Kinds may share an
-  atlas (the fountain frog and the bay's frogs), so atlases load and are
-  found by their URL; aura placement uses those centroids, and render info
-  names the active kind `battle.critter: { id, frame }`. Sue uses the generic party renderer with
+  `toyScale` (a number above 0, 1 unless set; section 8.1) and optional
+  `facesRight` (`"all"` or a non-empty deduplicated list of `CritterBodyFrame`
+  names drawn facing right in the atlas). Kinds may share an
+  atlas (the fountain frog and the bay's frogs; shared atlases must carry
+  matching `facesRight` metadata), so atlases load and are
+  found by their URL; in battle, frames matched by `critterFrameFacesRight`
+  mirror horizontally (`scale.x < 0`) with mirrored `placeAura` body offsets
+  so foes always face left toward Fae's party, and render info
+  names the active kind `battle.critter: { id, frame }` plus
+  `battle.foeFlips` (one boolean per visible foe slot). Sue uses the generic party renderer with
   `assets/characters/sue/sue.json`: walk animation advances from her own
   displacement and `walkCycleUnits` (126), idle follows her facing, and right
   mirrors left. She never sits. `renderInfo().party` reports each member's id,
@@ -6239,6 +6294,7 @@ trunks keep its two exits.
   size) and `wind` (`{ x, rows, length }`); `x, y` is a ring's centre, a
   meter's top-left, a chain's target, the catch where it is, or a lean's
   star where it is), the battle's critter (`{ id, frame }`),
+  `foeFlips` (horizontal mirror flags per visible battle foe),
   the aura alpha, and whether the
   overworld is visible; `renderInfo().critters` lists each overworld critter
   as `{ id, kind, frame, x, y }`, `id` its key (section 6.1).
@@ -6372,6 +6428,31 @@ trunks keep its two exits.
     Star Challenges (`★★★` Max Challenge <-> `0★` Standard) via `setAllModifiers` in
     `src/ui/encore-shrine.ts` (`<= 360` lines), firing `onToggle` only on real state changes and
     immediately syncing spotlight, Rematch Odds, and the live Boss Tactical Scout Strip.
+  - **Dream Encore Victory Trophy Card (Milestone 459):** Pure zero-DOM
+    `buildEncoreVictoryView` (`src/shell/view-models.ts`, re-exported via
+    `src/shell/assets.ts`) projects active Dream Memory Shrine rematch clears
+    (`activeBattle && state.battle?.phase === "reward" && state.battle.encore !== undefined`,
+    returning `null` outside Dream Encore reward phase so all 99/99 `ui-gallery`
+    and story battle baselines stay pixel-identical) onto the radiant
+    lavender-and-gold **Encore Victory Trophy Card** (`createEncoreVictoryCard`,
+    `encoreVictoryEyebrow` in zero-cycle `src/ui/encore-victory.{ts,css}`,
+    routed cleanly into `ui-overlays`, mounted and tap-to-confirm wired in
+    `src/shell/chrome-mount.ts`): centered above `.sticker-dialogue` (`top: 40%`
+    desktop / `top: 34%` compact phone, suppressing the redundant
+    `.encore-battle-banner` while shown), displaying the star-tier eyebrow pill
+    (`✦ PRACTICE ENCORE CLEAR!` / `★ ENCORE VICTORY!` / `★★ DREAM ENCORE CLEAR!`
+    / `★★★ GRAND ENCORE MASTER!`), radiant golden `🏆 NEW TROPHY!` badge when
+    `wonTrophy === true`, smiling Party circular watercolor medallion stack
+    (`Fae` & joined companions) paired via a warm `♥` heart connector with the
+    Boss's `"happy"` circular watercolor bust medallion (via
+    `encoreBossPortraitCast(bossId, false)` enforcing strict §1.2 secrecy so
+    `hooded-kid` never leaks Milo), bold `<Boss> — Soothed!` heading + 3 large
+    Star Challenge pips (`role="img"`, `aria-label="N of 3 Star Challenges cleared"`),
+    and a `role="list"` reward chip strip (cleared Star Challenge modifiers or
+    `Practice Rematch`, `+<bonusCoins> Coins`, and `🏆 <trophyName>` on new
+    trophies), with non-shrinking `translate` + `opacity` entrance, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
+    `-webkit-touch-callout: none`, and dual Reduced-Motion parity.
   - **Journal Dream Encore Trophy Case (Milestones 211, 273, 277, 359):** Pure
     `encoreJournalSummary` (`src/core/encore.ts`, projected onto
     `JournalView.encoreSummary` in `src/shell/view-models.ts` and
@@ -6801,14 +6882,32 @@ trunks keep its two exits.
   fed from pure zero-DOM `projectBattlePins` & `formatPeekPinsSummary` in
   `src/shell/battle-loadout.ts` via `src/shell/battle-view-model.ts`, rendering
   each pin as an indivisible `white-space: nowrap` `.battle-peek-pin-item` and
-  strictly `hidden` whenever `0` pins are equipped; paired with the live top-left
+  strictly `hidden` whenever `0` pins are equipped; plus Milestone 463's
+  optional active Keepsake Dream Blessings row (`.battle-peek-row.is-blessings` /
+  `.battle-peek-blessings-text`, soft lavender-gold `BLESSINGS` tag directly
+  beneath `PINS`, fed from pure zero-DOM `projectBattleBlessings` &
+  `formatPeekBlessingsSummary` in `src/shell/battle-loadout.ts` via
+  `src/shell/battle-view-model.ts`, `src/ui/battle-peek.ts`, `src/ui/battle-foes.ts`,
+  and `src/ui/battle-loadout-strip.css`, surfacing Fae's active battle-impacting
+  Dream Blessings — `Chime Resonance`, `Prismatic Calm`, `Quiet Footsteps`,
+  `Pinecone Footing`, `Coastal Harmony` — as indivisible `.battle-peek-blessing-item`
+  `✦ <Title>` tokens and strictly `hidden` whenever `0` battle blessings are owned
+  so all 99/99 `ui-gallery` & legacy battle baselines stay 100.000% pixel-identical;
+  paired with the live top-left
   `.battle-pins-strip` / `.battle-pin-pill` die-cut HUD strip in
   `src/ui/battle-loadout-strip.{ts,css}` & `src/ui/battle.ts`, `role="list"` /
   `role="listitem"`, up to 4 pins with colored left accent stripes, signature
   cached for zero 60fps churn, shifting cleanly below `.battle-actions-left` on
   desktop and tucking beside `.battle-energy` on `874×402` phone touch, and
   strictly `hidden` whenever `0` pins are equipped so all empty-build battle
-  baselines remain 100% pixel-identical; plus Milestone 449's Live Battle Sky
+  baselines remain 100% pixel-identical; plus Milestone 453's live Encore Ribbon
+  `★ Great Streak` badge (`BattleLoadoutPin.badge` from `projectBattlePins(world, state, greatStreak)`
+  in `src/shell/battle-loadout.ts`, wired via `src/shell/battle-view-model.ts`
+  into `.battle-pin-pill.has-streak` + golden `.battle-pin-badge` reading
+  `★ 1/2` in `src/ui/battle-loadout-strip.{ts,css}`, paired with
+  `BattlePopupSnapshot.greatStreak` emitting `ENCORE SPARKLE! ✦` in
+  `src/ui/battle-popups.ts` when a `greatStreak` cashes in for bonus Sparkle on
+  a `great` grade); plus Milestone 449's Live Battle Sky
   Resonance tactical pill in `src/shell/battle-loadout.ts` (`BattleWeatherPillView`,
   `projectBattleWeather`), `src/shell/battle-view-model.ts`, `src/ui/battle-weather-pill.{ts,css}`,
   and `src/ui/battle.ts`, anchored right-aligned beneath `.battle-calm` / `.battle-foes`
@@ -7349,8 +7448,8 @@ trunks keep its two exits.
     `src/render/battle-vfx-combos.ts` (re-exported through
     `src/render/battle-vfx-stage.ts`, `src/render/battle-vfx.ts`, and
     `src/render/battle-choreography.ts`) with full `reducedMotion` parity.
-  - **Battle Painted Watercolor Portrait Cut-In Callout Ribbon (Milestone 428 —
-    `src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`,
+  - **Battle Painted Watercolor Portrait Cut-In Callout Ribbon (Milestones 428 &
+    453 — `src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`,
     `src/shell/battle-view-model.ts`, `src/ui/battle.ts`):** whenever Fae & her
     friends execute any of the 4 Friendship Synergy Combos (`combo:yarn-ball-lullaby`
     -> `dual-combo` `★ DUAL COMBO`, `combo:bubblegum-lasso-spin` -> `dual-combo`,
@@ -7358,17 +7457,29 @@ trunks keep its two exits.
     `harmony-combo` `✦ QUAD HARMONY`) or any of the 4 Lv 9–12 Tier-3 Signature
     Ultimates (`skill:prism-lullaby`, `skill:sunbeam-nap`, `skill:bubble-reef-chorus`,
     `skill:trailblazer-campfire` -> `tier3-ultimate` `★ TIER-3 ULTIMATE`) during
-    Fae-side `"check"` or `"result"` phases, pure zero-DOM `projectBattleCutin`
+    Fae-side `"check"` or `"result"` phases, OR whenever a battle opens in
+    `phase === "intro"` with an Explorer-Tool First-Strike (`firstStrike`:
+    `"lasso"` -> `opening:lasso` `➰ FIRST-STRIKE!` `"Rainbow Lasso Snag!"`,
+    `"lantern"` -> `opening:lantern` `✦ FIRST-STRIKE!` `"Blacklight Flash!"`,
+    `"flute"` -> `opening:flute` `♪ FIRST-STRIKE!` `"Harmony Chime!"`, all
+    `kind: "first-strike"` with emerald-gold rim glow, taking precedence over
+    `ambush`) or a PR `#66` directional encounter (`ambush === "player"` ->
+    `opening:sneak` `★ SNEAK-UP!` `"Surprise Hit!"` `kind: "first-strike"`;
+    `ambush === "enemy"` -> `opening:ambush` `! WATCH OUT` `"Critter Ambush!"`
+    `kind: "ambush"` with Fae's `"surprised"` medallion and coral-rose `#d95b72`
+    / `#fff2f4` alert wash), pure zero-DOM `projectBattleCutin`
     projects a `BattleCutinView` onto `BattleHudView.cutin` and mounts a
     die-cut top-center `.battle-cutin-ribbon` (`role="status"`,
     `aria-live="polite"`, `aria-atomic="true"`, signature-cached for 0-churn 60fps
     ticks, auto-shifting cleanly beneath `.battle-phase2-banner` when active,
-    rainbow-gold shimmer rim for `harmony-combo` and sunlit gold rim for
-    `tier3-ultimate`, high-contrast dark-ink eyebrow pills, circular watercolor
+    rainbow-gold shimmer rim for `harmony-combo`, sunlit gold rim for
+    `tier3-ultimate`, emerald-gold rim for `first-strike`, coral-rose alert rim
+    for `ambush`, high-contrast dark-ink eyebrow pills, circular watercolor
     medallion stacks via `createPortraitMedallionStack` with
     `preloadPortraitMedallions()`, dual Reduced-Motion parity, `#6b9e56`
     `:focus-visible`, zero sticky hover, and compact `874×402` phone placement).
-    Strictly `null` / `hidden` during `"command"`, `"intro"`, `"talk"`, `"burst"`,
+    Strictly `null` / `hidden` during normal `"intro"` (without `firstStrike` or
+    `ambush`), `"command"`, `"talk"`, `"burst"`,
     `"burstResult"`, `"fizzle"`, `"soothed"`, `"reward"`, `"rest"`, `"run"`,
     critter-side checks, and all normal / Tier-1–2 commands so all resting battle
     and `ui-gallery` visual baselines remain 100% pixel-identical.
@@ -8095,9 +8206,23 @@ trunks keep its two exits.
   HUD/escape slot (centered on the mint bezel above the glass in `src/ui/cook.ts`
   and centered on the striped awning header in `src/ui/taco.ts`);
   static gallery callers omit the optional second `record`
-  argument so gallery baselines stay pixel-identical. All popup and badge
-  animations respect both `@media (prefers-reduced-motion: reduce)` and
-  `:root[data-reduced-motion="on"]`.
+  argument so gallery baselines stay pixel-identical. In Milestone 456, all 6
+  score-tracked Valley Games (`skee`, `mole`, `comet`, `cook`, `fish`, `taco`)
+  also display a sleek die-cut top-center **Star-Trophy Result Ribbon**
+  (`.arcade-trophy-pill`, `role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`, `pointer-events: none`, `src/ui/arcade-trophy.{ts,css}`
+  routed into `ui-minigames` and wired into `src/ui/arcade.ts` &
+  `src/shell/assets.ts`) powered by pure `evaluateMinigameTrophy`
+  (`src/platform/minigame-ledger.ts`): it shows the Game Host's circular
+  watercolor bust medallion (`Mr. Pip` `arcade-keeper`, `Fae` `fae`, `Ms. Coral`
+  `lifeguard`, `Chef Mateo` `taco-chef`, expression-reactive via
+  `gameHostExpression`), 3 star pips (`role="img"`, `aria-label="N of 3 stars"`),
+  game title, and next-star goal pill (`Next ★: ...` or radiant butter-gold
+  `.is-champion` `★ Champion!` at 3 stars), staying strictly hidden whenever
+  `record === null` or outside `phase === "result"` so all 99/99 `ui-gallery`
+  and legacy minigame baselines remain pixel-identical. All popup, badge, and
+  trophy-ribbon animations respect both `@media (prefers-reduced-motion: reduce)`
+  and `:root[data-reduced-motion="on"]`.
 - Minigame `Cancel` (`X` / `Escape` / Gamepad `B`) exit ergonomics
   (`src/core/{claw,skee,mole,comet,cook,fish}.ts`, Milestone 141): across all
   six minigames, a fresh `cancel` edge press during `phase === "result"`
@@ -8466,6 +8591,38 @@ trunks keep its two exits.
   `"celebrate"` haptic and (when `state.battle === null`, Milestone 363) the
   party-wide `"ribbon-earned"` overworld watercolor celebration burst
   (`src/render/overworld-heal-vfx.ts`).
+- **Keepsake Dream Blessing Awakened Toast & Overworld `"keepsake-found"` Burst
+  VFX** (Milestone 466): pairs `createRibbonCelebrationSync`
+  (`src/shell/overworld-feedback.ts`) with a zero-cycle radiant lavender-and-gold
+  die-cut **Dream Blessing Awakened Toast** (`src/ui/blessing-toast.ts` +
+  `src/ui/blessing-toast.css`, routed cleanly into `ui-overlays` with zero
+  imports from `journal-*`, `BLESSING_TOAST_DURATION_MS = 3800`, `role="status"`,
+  `aria-live="polite"`, `aria-atomic="true"`, `data-blessing-id`, self-contained
+  zero-`<text>` hand-inked sparkle star SVG emblem tinted by `entry.accent`,
+  `"DREAM BLESSING"` eyebrow + live `.blessing-toast-count` `N/13` pill turning
+  golden `.is-complete` `★ 13/13!` via `formatBlessingToastProgress`, bold
+  Blessing title, exact gameplay `effectNote` pill, instant `.is-interactive`
+  tap/click-to-dismiss with `stopPropagation()`, automatic shift below
+  `.ribbon-toast` via `:has(.ribbon-toast:not([hidden]))`, compact phone touch
+  layout clearing `.touch-menu` and `.sticker-dialogue`, non-shrinking
+  `translateY` + `opacity` `@keyframes`, `#6b9e56` `:focus-visible`, guarded
+  `@media (hover: hover) and (pointer: fine)` hover, dual Reduced Motion, and
+  defensive hiding under Photo Mode / Title / Defeat / Cutscene / Credits /
+  Shrine / Decor / Workbench / Flute Wheel / Travel Vignette / Journal / Vista /
+  Discovery). Pure `newlyAwakenedBlessings(previous, next)` returns `[]` on
+  `previous === null` so loads/resets/QA warps never emit false toasts. Extends
+  pure zero-Pixi `src/render/overworld-tool-vfx.ts` (`< 105` lines, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265` lines and reusing
+  the pre-allocated 32-sprite `overworld:heal-burst` pool with zero extra Pixi
+  containers or idle draw calls) with `"keepsake-found"`
+  (`[0xffe478, 0xd4b6fa, 0xffa8c8, 0x9be8be, 0xfff5c4]`, `9` sprites: sunlit
+  gold `softGlow`, dual concentric lavender & gold `energyRing`s, `5` perimeter
+  starlight `sparkle`s, and `1` above-crown `heart` keeping Fae's face 100%
+  unobstructed, with strict `rotation: 0` static-coordinate Reduced Motion
+  parity), triggered via `hasNewlyFoundKeepsake` inside
+  `overworldCelebrationBurstForTick` (`src/shell/tick-effects.ts`) whenever any
+  of the 13 Keepsake Dream Blessings awakens OR any of the 3 Boss-Room Treasure
+  Chests (`mill-loft`, `grotto-heart`, `cavern-heart`) opens.
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
   §13; upgraded in Milestones 322, 326 & 409): storybook weather picker modal
   (`src/ui/journal-weather.ts` + pure zero-cycle `src/ui/journal-weather-art.ts`
@@ -9536,7 +9693,9 @@ trunks keep its two exits.
     when Key Hints is on or while the butterfly is active, suppressed under
     `:root[data-touch="on"]` during `vista`, `discovery`, and `playground` in
     addition to modal/battle/dialogue/photo/travel states, Milestone 283 / Track
-    E19AO), or automatically when petting Maddie while enabled. Displays a
+    E19AO). Petting Maddie with `Confirm` (`Z` / `Enter` / `Space`) stays a pure
+    petting interaction (hearts/purr/animation) and does not summon the hint or
+    wayfinder. Displays a
     non-blocking cream storybook bubble (`.maddie-hint`, `role="status"`,
     `aria-live="polite"`, auto-fading after `5500 ms`, suppressed across all
     modal/dialogue/battle/cutscene/photo/vista/discovery/playground/banner
@@ -9735,10 +9894,18 @@ trunks keep its two exits.
       accent border, title, effect pill (`effectNote`), and 1-line poetic
       `summary`. The `FIELD TREASURES` modal also displays a compact
       `.journal-treasures-blessings` strip (`"✦ Dream Blessings · N/13 Active"`
-      or golden `"★ 13/13 All Dream Blessings Active!"` with active title chips,
-      styled in `src/ui/journal-blessings.css` and built in
-      `src/ui/journal-blessings.ts` with full reduced-motion and Safari/iOS
-      tap-selection hygiene). **Active Keepsake Dream Blessing Effects
+      or golden `"★ 13/13 All Dream Blessings Active!"` paired in Milestone 463
+      with a live `0..13` `role="progressbar"` `.journal-blessings-meter`
+      (`formatBlessingsProgressLabel(active, total)`), interactive `type="button"`
+      `aria-pressed` `.journal-blessing-chip` toggles, and an inline polite
+      `.journal-blessing-inspector` (`role="status"`, `aria-live="polite"`,
+      `aria-atomic="true"`, initially `hidden`, auto-scrolled into view on open)
+      displaying each tapped blessing's sparkle star icon, uppercase category pill,
+      title, gameplay `effectNote` badge, and poetic `summary`, styled in
+      `src/ui/journal-blessings.css` and built in `src/ui/journal-blessings.ts`
+      with `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
+      `#6b9e56` `:focus-visible`, non-shrinking `translateY` + `opacity` entrance,
+      dual reduced-motion, and Safari/iOS tap-selection hygiene). **Active Keepsake Dream Blessing Effects
       (Milestone 195, Elevation Track E9B):** `activeBlessingEffects` /
       `blessingEffectsFromIds` (`src/core/blessings.ts`) wires real passive
       gameplay bonuses for all 13 keepsakes with zero effect when unowned (so

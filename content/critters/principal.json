@@ -4,6 +4,9 @@
   "name": "Fizzy Mr. Bell",
   "calmName": "Mr. Bell",
   "atlas": "assets/critters/principal/principal.json",
+  "facesRight": [
+    "chaos_idle_01"
+  ],
   "auraCentre": {
     "x": 258.76,
     "y": 260.55

@@ -4,26 +4,35 @@ import {
   optionalString, pointField, positive, record, string, strings,
 } from "./parsers";
 import type {
-  Area, BattleContent, Critter, Den, FeelingId, FriendCommand, Grade,
+  Area, BattleContent, Critter, CritterBodyFrame, Den, FeelingId, FriendCommand, Grade,
   PartyContent, Recurring, StickerCatalogue, WindUp,
 } from "../core";
 
 const feelingIds: FeelingId[] = ["zoomy", "curious", "bored", "grumpy", "hungry"];
-
+const bodyFrames: CritterBodyFrame[] = [
+  "chaos_idle_01", "chaos_burst_01", "soothed_01", "calm_idle_01",
+];
 export function isFeelingId(value: unknown): value is FeelingId {
   return feelingIds.some((id) => id === value);
 }
-
-// A critter kind's feelings (spec 8): one or more, none twice.
+function isBodyFrame(value: unknown): value is CritterBodyFrame {
+  return bodyFrames.some((frame) => frame === value);
+}
 function critterFeelings(value: unknown, file: string): FeelingId[] {
   field(Array.isArray(value) && value.length > 0 && value.every(isFeelingId) &&
     new Set(value).size === value.length, file, "feelings");
   return [...value];
 }
-
-// A mini-boss's wind-up (spec 8, Milestone 50), or null without one: never on
-// the first turn, at least one plain turn between two, and no more bubbles
-// than the kind has feelings.
+function critterFacesRight(value: unknown, file: string): Critter["facesRight"] {
+  if (value === undefined) return undefined;
+  if (value === "all") return "all";
+  field(Array.isArray(value) && value.length > 0 && value.every(isBodyFrame) &&
+    new Set(value).size === value.length, file, "facesRight");
+  return [...value];
+}
+function facesRightKey(value: Critter["facesRight"]): string {
+  return value === undefined ? "none" : value === "all" ? "all" : [...value].sort().join(",");
+}
 function critterWindUp(value: unknown, file: string, feelings: number): WindUp | null {
   if (value === undefined || value === null) return null;
   field(record(value), file, "windUp");
@@ -41,9 +50,6 @@ function critterWindUp(value: unknown, file: string, feelings: number): WindUp |
   };
 }
 
-// An area's recurring critters (spec 6): `after` / `until` (calmed() facts)
-// and the dens, each `{ point, radius, kinds, chance?, after? }` with `chance`
-// in (0, 1] and `after` a calmed() fact that keeps that one den quiet.
 export function parseRecurring(value: unknown, file: string): Recurring | undefined {
   if (value === undefined) return undefined;
   field(record(value), file, "recurring");
@@ -52,8 +58,7 @@ export function parseRecurring(value: unknown, file: string): Recurring | undefi
   const dens = value.dens;
   field(array(dens) && dens.length > 0, file, "recurring.dens");
   return {
-    ...(after === undefined ? {} : { after }),
-    ...(until === undefined ? {} : { until }),
+    ...(after === undefined ? {} : { after }), ...(until === undefined ? {} : { until }),
     dens: dens.map((den: unknown, index): Den => {
       const name = `recurring.dens.${index}`;
       field(record(den), file, name);
@@ -171,14 +176,15 @@ export function parseCritter(value: unknown, file: string): Critter {
   const friendLines: Record<string, Record<Grade, string>> = {};
   for (const [friendId, raw] of Object.entries(friendLinesRaw))
     friendLines[friendId] = gradeMap(raw, file, `lines.friends.${friendId}`);
+  const facesRight = critterFacesRight(value.facesRight, file);
   return {
     id: text(value, "id"), level, species: text(value, "species"), name: text(value, "name"),
     calmName: text(value, "calmName"), atlas: text(value, "atlas"),
+    ...(facesRight === undefined ? {} : { facesRight }),
     auraCentre: pointField(value, "auraCentre", file),
     bodyCentre: pointField(value, "bodyCentre", file),
     figureHeight: nonNeg(value, "figureHeight"), toyScale,
-    overworldHeight: nonNeg(value, "overworldHeight"),
-    battleHeight: nonNeg(value, "battleHeight"),
+    overworldHeight: nonNeg(value, "overworldHeight"), battleHeight: nonNeg(value, "battleHeight"),
     touchRadius: nonNeg(value, "touchRadius"), calmMax: nonNeg(value, "calmMax"),
     energyMax: nonNeg(value, "energyMax"), coins: nonNeg(value, "coins"),
     sticker: {
@@ -190,38 +196,30 @@ export function parseCritter(value: unknown, file: string): Critter {
         calm: nonNeg(sootheRaw, "calm"), great: nonNeg(sootheRaw, "great"),
         good: nonNeg(sootheRaw, "good"),
       },
-      snack: { calm: nonNeg(snackRaw, "calm"), energy: nonNeg(snackRaw, "energy") },
-      friends,
+      snack: { calm: nonNeg(snackRaw, "calm"), energy: nonNeg(snackRaw, "energy") }, friends,
     },
     burst: burstValue, windUp: critterWindUp(value.windUp, file, feelings.length), talk, canRun,
     lines: {
-      intro: line("intro"), command: line("command"),
+      intro: line("intro"), command: line("command"), snack: line("snack"), burst: line("burst"),
       soothe: gradeMap(lines.soothe, file, "lines.soothe"), friends: friendLines,
-      snack: line("snack"), burst: line("burst"),
       burstResult: gradeMap(lines.burstResult, file, "lines.burstResult"),
       soothed: line("soothed"), rest: line("rest"), run: line("run"),
     },
   };
 }
 
-// Every feeling's answer is Soothe, Snack, or a friend's command (spec 8). Run answers nothing.
 export function feelingErrors(
   battle: BattleContent, party: Record<string, PartyContent>,
 ): string[] {
   const friends = Object.values(party)
     .flatMap((member) => member.command === null ? [] : [member.command.id]);
   const commands = ["soothe", "snack", ...friends];
-  return Object.entries(battle.feelings).flatMap(([id, feeling]) =>
-    commands.includes(feeling.answer)
-      ? []
-      : [`content/battle.json: feelings.${id}.answer ${feeling.answer} isn't Soothe, ` +
-        "Snack, or a friend's command"]);
+  return Object.entries(battle.feelings).flatMap(([id, f]) => commands.includes(f.answer)
+    ? [] : [`content/battle.json: feelings.${id}.answer ${f.answer} isn't Soothe, ` +
+      "Snack, or a friend's command"]);
 }
 
-// Critter kinds and where they're out (spec 8): every set piece is a kind
-// placed once, dens list only the other kinds, a species has one sticker and
-// it's in the album, and `after` / `until` name a calmed() fact (a set piece
-// or a species).
+// Critter kinds and where they're out (spec 8).
 export function critterErrors(
   areas: Record<string, Area>, critters: Record<string, Critter>, stickers: StickerCatalogue,
 ): string[] {
@@ -236,6 +234,7 @@ export function critterErrors(
       placed.set(piece.id, area.id);
     }
   const species = new Map<string, string>();
+  const atlasFacing = new Map<string, { id: string; key: string }>();
   for (const kind of Object.values(critters)) {
     const sticker = species.get(kind.species);
     if (sticker !== undefined && sticker !== kind.sticker.id)
@@ -244,6 +243,12 @@ export function critterErrors(
     species.set(kind.species, kind.sticker.id);
     if (!stickers.catalogue.some((entry) => entry.id === kind.sticker.id))
       errors.push(`critter ${kind.id}: sticker ${kind.sticker.id} isn't in the album`);
+    const facingKey = facesRightKey(kind.facesRight);
+    const prev = atlasFacing.get(kind.atlas);
+    if (prev !== undefined && prev.key !== facingKey)
+      errors.push(`critter ${kind.id}: atlas ${kind.atlas} facesRight (${facingKey}) ` +
+        `differs from ${prev.id} (${prev.key})`);
+    atlasFacing.set(kind.atlas, { id: kind.id, key: facingKey });
   }
   for (const entry of stickers.catalogue)
     if (critters[entry.critter]?.sticker.id !== entry.id)
@@ -251,25 +256,23 @@ export function critterErrors(
   if (stickers.catalogue.length > stickers.slots)
     errors.push(`stickers: ${stickers.catalogue.length} stickers for ${stickers.slots} slots`);
   for (const area of Object.values(areas)) {
-    const after = area.recurring?.after;
+    const { after, until, dens } = area.recurring ?? {};
     if (after !== undefined && !placed.has(after) && !species.has(after))
       errors.push(`${area.id}: recurring.after ${after} is neither a set piece nor a species`);
-    const until = area.recurring?.until;
     if (until !== undefined && !placed.has(until) && !species.has(until))
       errors.push(`${area.id}: recurring.until ${until} is neither a set piece nor a species`);
-    area.recurring?.dens.forEach((den, index) => {
+    dens?.forEach((den, index) => {
       for (const kind of den.kinds)
         if (critters[kind] === undefined || placed.has(kind))
           errors.push(`${area.id}: den ${index} lists ${kind}, which isn't a recurring kind`);
       if (den.after !== undefined && !placed.has(den.after) && !species.has(den.after))
         errors.push(`${area.id}: den ${index} after ${den.after} is neither a set piece ` +
-          `nor a species`);
+          "nor a species");
     });
-    for (const npc of area.npcs) {
+    for (const npc of area.npcs)
       if (npc.visibleWhenCalmed !== undefined && critters[npc.visibleWhenCalmed] === undefined)
         errors.push(`${area.id}: npc ${npc.id} visibleWhenCalmed ${npc.visibleWhenCalmed} ` +
-          `isn't a critter kind`);
-    }
+          "isn't a critter kind");
   }
   return errors;
 }

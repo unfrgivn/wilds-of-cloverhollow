@@ -311,17 +311,11 @@ export function createAudio(
   window.addEventListener("keydown", (event) => {
     unlockFromGesture();
     if (
-      !event.repeat &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.altKey &&
-      event.code === "KeyM" &&
-      !(
-        event.target instanceof HTMLElement &&
-        event.target.closest("input, textarea") !== null
-      )
-    )
-      toggle();
+      !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      event.code === "KeyM" && !event.shiftKey &&
+      !(event.target instanceof HTMLElement &&
+        event.target.closest("input, textarea, select") !== null)
+    ) toggle();
   });
   document.addEventListener("visibilitychange", handleVisible);
   window.addEventListener("pageshow", handleVisible);
@@ -378,32 +372,19 @@ export function createAudio(
     setMusicLevel, musicLevel: () => musicLevel,
     toggleAmbience, ambienceMuted: () => ambienceMuted,
     music: () => ({
-      track: soundtrack.track,
-      ambience: soundtrack.ambience,
-      weather: currentWeather,
-      duck: soundtrack.duck,
-      title: soundtrack.title,
+      track: soundtrack.track, ambience: soundtrack.ambience, weather: currentWeather,
+      duck: soundtrack.duck, title: soundtrack.title,
       playing:
-        stateOf(context) === "running" &&
-        pageVisible() &&
-        !muted &&
-        !musicMuted &&
+        stateOf(context) === "running" && pageVisible() && !muted && !musicMuted &&
         soundtrack.track !== "silent",
-      muted: musicMuted,
-      level: musicLevel,
-      ambienceMuted,
+      muted: musicMuted, level: musicLevel, ambienceMuted,
       adaptive: {
-        journalWarm: adaptiveState.journalWarm,
-        lanternLayer: adaptiveState.lanternLayer,
-        tensionLayer: adaptiveState.tensionLayer,
-        filterCutoffHz: adaptiveState.filterCutoffHz,
+        journalWarm: adaptiveState.journalWarm, lanternLayer: adaptiveState.lanternLayer,
+        tensionLayer: adaptiveState.tensionLayer, filterCutoffHz: adaptiveState.filterCutoffHz,
       },
     }),
     log: () => entries.slice(),
     state: () => stateOf(context),
-    dispose: () => {
-      registerStingerAudition(null);
-      registerVoiceAudition(null);
-    },
+    dispose: () => { registerStingerAudition(null); registerVoiceAudition(null); },
   };
 }

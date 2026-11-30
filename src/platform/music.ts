@@ -30,14 +30,9 @@ type TrackChannel = {
   panners: StereoPannerNode[];
 };
 
-const INTERVAL_MS = 50;
-const LOOKAHEAD_SEC = 0.12;
-const CROSSFADE_SEC = 0.55;
-const DUCK_RAMP_SEC = 0.3;
-const DUCK_GAIN = 0.55;
-const DUCK_FILTER_Q = 0.55;
-export const DUCK_FILTER_OPEN_HZ = 18000;
-export const DUCK_FILTER_DUCKED_HZ = 2600;
+const INTERVAL_MS = 50; const LOOKAHEAD_SEC = 0.12; const CROSSFADE_SEC = 0.55;
+const DUCK_RAMP_SEC = 0.3; const DUCK_GAIN = 0.55; const DUCK_FILTER_Q = 0.55;
+export const DUCK_FILTER_OPEN_HZ = 18000; export const DUCK_FILTER_DUCKED_HZ = 2600;
 export const FRESH_START_TRACKS: ReadonlySet<PlayableTrack> = new Set([
   "title", "taco", "battle", "boss", "encore", "talk", "hearts", "mystery", "morning",
 ]);
@@ -48,15 +43,10 @@ export function duckFilterCutoff(duck: boolean): number {
 }
 
 export function resumeBarStep(
-  track: PlayableTrack,
-  savedStep: number | undefined,
-  totalSteps: number,
-  stepsPerBar: number,
+  track: PlayableTrack, savedStep: number | undefined, totalSteps: number, stepsPerBar: number,
 ): number {
   if (
-    FRESH_START_TRACKS.has(track) ||
-    savedStep === undefined ||
-    !Number.isFinite(savedStep) ||
+    FRESH_START_TRACKS.has(track) || savedStep === undefined || !Number.isFinite(savedStep) ||
     !Number.isFinite(totalSteps) || totalSteps <= 0 ||
     !Number.isFinite(stepsPerBar) || stepsPerBar <= 0
   ) return 0;
@@ -64,9 +54,7 @@ export function resumeBarStep(
   return Math.floor(wrapped / stepsPerBar) * stepsPerBar;
 }
 
-function isPlayableTrack(track: MusicTrack): track is PlayableTrack {
-  return track !== "silent";
-}
+function isPlayableTrack(track: MusicTrack): track is PlayableTrack { return track !== "silent"; }
 
 function compileScore(score: Score): CompiledScore {
   const totalSteps = score.stepsPerBar * score.bars;
@@ -82,10 +70,7 @@ function compileScore(score: Score): CompiledScore {
   return { score, totalSteps, stepSeconds: 60 / score.bpm / 4, byStep };
 }
 
-export function createMusicPlayer(
-  context: AudioContext,
-  destination: AudioNode,
-): MusicPlayer {
+export function createMusicPlayer(context: AudioContext, destination: AudioNode): MusicPlayer {
   const compiled = new Map<PlayableTrack, CompiledScore>();
   const getCompiled = (track: PlayableTrack): CompiledScore => {
     const existing = compiled.get(track);
@@ -101,26 +86,18 @@ export function createMusicPlayer(
     const length = Math.max(1, Math.floor(context.sampleRate * 0.25));
     noiseBuffer = context.createBuffer(1, length, context.sampleRate);
     const channel = noiseBuffer.getChannelData(0);
-    for (let index = 0; index < length; index += 1) {
-      channel[index] = Math.random() * 2 - 1;
-    }
+    for (let index = 0; index < length; index += 1) channel[index] = Math.random() * 2 - 1;
     return noiseBuffer;
   };
 
-  const masterGain = context.createGain();
-  masterGain.gain.value = 0;
-  const duckGain = context.createGain();
-  duckGain.gain.value = 1;
+  const masterGain = context.createGain(); masterGain.gain.value = 0;
+  const duckGain = context.createGain(); duckGain.gain.value = 1;
   let duckFilter: BiquadFilterNode | null = null;
   if (typeof context.createBiquadFilter === "function") {
-    duckFilter = context.createBiquadFilter();
-    duckFilter.type = "lowpass";
-    duckFilter.Q.value = DUCK_FILTER_Q;
-    duckFilter.frequency.value = DUCK_FILTER_OPEN_HZ;
+    duckFilter = context.createBiquadFilter(); duckFilter.type = "lowpass";
+    duckFilter.Q.value = DUCK_FILTER_Q; duckFilter.frequency.value = DUCK_FILTER_OPEN_HZ;
     duckGain.connect(duckFilter).connect(masterGain);
-  } else {
-    duckGain.connect(masterGain);
-  }
+  } else duckGain.connect(masterGain);
   masterGain.connect(destination);
 
   const savedSteps = new Map<PlayableTrack, number>();

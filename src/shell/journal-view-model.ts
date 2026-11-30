@@ -1,34 +1,10 @@
 import {
-  buildBestiarySummary,
-  carriedTreats,
-  creditEntries,
-  creditsSummary,
-  critterFieldNote,
-  currentMemberVitals,
-  heartToHeartSummary,
-  journalBadges,
-  journalFish,
-  journalKeepsakes,
-  journalProgress,
-  journalStarGems,
-  landAtlasSummaries,
-  landFieldGuide,
-  landStickerProgress,
-  levelForXp,
-  mapBusRoutes,
-  mapLandName,
-  maxMemberVitals,
-  memberSkillsInfo,
-  starGemsFound,
-  statsForCommand,
-  storySoFar,
-  treasuresSummary,
-  valleyCompletion,
-  type HeartToHeartSummary,
-  type Point,
-  type State,
-  type TextSpeed,
-  type World,
+  buildBestiarySummary, carriedTreats, creditEntries, creditsSummary, critterFieldNote,
+  currentMemberVitals, heartToHeartSummary, journalBadges, journalFish, journalKeepsakes,
+  journalProgress, journalStarGems, landAtlasSummaries, landFieldGuide, landStickerProgress,
+  levelForXp, mapBusRoutes, mapLandName, maxMemberVitals, memberSkillsInfo, starGemsFound,
+  statsForCommand, storySoFar, treasuresSummary, valleyCompletion, type HeartToHeartSummary,
+  type Point, type State, type TextSpeed, type World,
 } from "../core";
 import { evaluateCastDirectory, type CastDirectorySummary } from "../core/cast-directory";
 import { encoreJournalSummary, type JournalEncoreSummary } from "../core/encore";
@@ -370,10 +346,7 @@ export function resolveCreditPortrait(
 
 /** Projects the credits finale state and cropped character frames onto CreditsView. */
 export function buildCreditsView(
-  world: World,
-  state: State,
-  art: AtlasFrameResolver,
-  records?: MinigameRecords,
+  world: World, state: State, art: AtlasFrameResolver, records?: MinigameRecords,
 ): CreditsView {
   const visible = state.finale === "credits";
   const ribbons = visible ? evaluateMeritRibbons(world, state, records) : null;

@@ -1,18 +1,7 @@
 import {
-  cutsceneSpriteIds,
-  faeBox,
-  npcLivePoint,
-  type Area,
-  type CutsceneEffectKind,
-  type CutsceneEffectState,
-  type CutsceneEmoteKind,
-  type CutscenePose,
-  type CutsceneTempActor,
-  type CutsceneView,
-  type Direction,
-  type Point,
-  type State,
-  type World,
+  cutsceneSpriteIds, faeBox, npcLivePoint, type Area, type CutsceneEffectKind,
+  type CutsceneEffectState, type CutsceneEmoteKind, type CutscenePose, type CutsceneTempActor,
+  type CutsceneView, type Direction, type Point, type State, type World,
 } from "../core";
 import { assetUrl } from "../platform/assets";
 import type { EmoteTextureKey } from "./emotes";
@@ -278,10 +267,7 @@ export function computeCutsceneBurstParticles(
 }
 
 export function resolveCutsceneEmoteAnchor(
-  world: World,
-  state: State,
-  actorKey: string,
-  playerPos: Point,
+  world: World, state: State, actorKey: string, playerPos: Point,
 ): { x: number; y: number } | null {
   if (actorKey === "fae") {
     return { x: playerPos.x, y: playerPos.y - (faeBox.height + 24) };

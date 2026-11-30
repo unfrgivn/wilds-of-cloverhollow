@@ -4,6 +4,7 @@
   "name": "Grumpy Gull",
   "calmName": "Lookout Gull",
   "atlas": "assets/critters/gull/gull.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 259,
     "y": 257

@@ -4,6 +4,7 @@
   "name": "Fizzy Sculptor Marina",
   "calmName": "Sculptor Marina",
   "atlas": "assets/critters/glass-sculptor/glass-sculptor.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

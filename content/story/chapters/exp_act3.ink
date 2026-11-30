@@ -74,8 +74,18 @@ The Quartz Guardian Stag nods serenely beneath the glowing geode dome, antlers c
 -> DONE
 
 === cavern_warp_locked ===
+{cavern_deep_cleared:
+    Wait! Don't head through the crystal warp without opening the glowing treasure chest on the northern pedestal! # speaker: Fae # expr: surprised
+    The Prism Tuning Fork is waiting right inside for us! # speaker: Fae # expr: happy
+    -> DONE
+}
 A tall stone archway rises in the northeast wall, its crystal glyphs sleeping while purple fizz swirls through the chamber. # speaker: Fae # expr: worried
 Let's help the Quartz Guardian Stag calm down first so the crystal warp wakes up! # speaker: Fae # expr: determined
+-> DONE
+
+=== cavern_heart_grab_keepsake ===
+Hold on! Look at the glowing treasure chest sparkling on the northern quartz pedestal! # speaker: Fae # expr: surprised
+Let's open it and grab the Prism Tuning Fork keepsake before we leave the Geode Heart Chamber! # speaker: Fae # expr: happy
 -> DONE
 
 === cavern_tuning_fork ===

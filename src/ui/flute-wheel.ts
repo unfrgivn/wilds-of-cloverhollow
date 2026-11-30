@@ -84,15 +84,12 @@ export function fluteWheelStatusText(
   return `Played ${lastName} (${view.entered.length}/${total})`;
 }
 
-/** Maps unmodified Digit1–4, KeyB, & Backspace shortcuts while the Harmony Flute Wheel is open. */
+/** Maps unmodified Digit1–4, KeyB, & Backspace shortcuts while the Flute Wheel is open. */
 export function fluteWheelShortcutAction(event: {
-  key: string;
-  code: string;
-  ctrlKey?: boolean;
-  metaKey?: boolean;
-  altKey?: boolean;
+  key: string; code: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean;
+  shiftKey?: boolean;
 }): FluteWheelShortcutAction | null {
-  if (event.ctrlKey || event.metaKey || event.altKey) return null;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
   if (event.code === "Digit1" || event.key === "1") return { kind: "note", index: 0 };
   if (event.code === "Digit2" || event.key === "2") return { kind: "note", index: 1 };
   if (event.code === "Digit3" || event.key === "3") return { kind: "note", index: 2 };
@@ -107,14 +104,8 @@ export function fluteWheelShortcutAction(event: {
 }
 
 const HIDDEN_VIEW: FluteWheelView = {
-  visible: false,
-  bellId: "",
-  hintLabel: "",
-  sequence: [],
-  entered: [],
-  status: "listening",
-  lastNote: null,
-  noteSeq: 0,
+  visible: false, bellId: "", hintLabel: "", sequence: [], entered: [],
+  status: "listening", lastNote: null, noteSeq: 0,
 };
 
 /** Pure projection from world + state into the Harmony Flute Wheel overlay model. */
@@ -237,10 +228,15 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
         event.target.closest("input, textarea, select") !== null
       ) return;
       if (event.repeat) {
-        if (
-          !event.ctrlKey && !event.metaKey && !event.altKey &&
-          (event.code === "Backspace" || event.key === "Backspace")
-        ) { event.preventDefault(); event.stopPropagation(); }
+        const noOsMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+        const isEsc = event.code === "Escape" || event.key === "Escape";
+        const isDismiss =
+          event.code === "Backspace" || event.key === "Backspace" ||
+          event.code === "KeyB" || event.key === "b" || event.key === "B" ||
+          event.code === "KeyX" || event.key === "x" || event.key === "X";
+        if (noOsMod && (isEsc || (!event.shiftKey && isDismiss))) {
+          event.preventDefault(); event.stopPropagation();
+        }
         return;
       }
       const action = fluteWheelShortcutAction(event);

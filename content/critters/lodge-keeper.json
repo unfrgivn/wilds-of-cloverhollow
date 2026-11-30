@@ -4,6 +4,7 @@
   "name": "Fizzy Mrs. Flurry",
   "calmName": "Mrs. Flurry",
   "atlas": "assets/critters/lodge-keeper/lodge-keeper.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

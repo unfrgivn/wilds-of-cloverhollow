@@ -4,6 +4,9 @@
   "name": "Glimmer Mole",
   "calmName": "Gem Mole",
   "atlas": "assets/critters/crystal-mole/crystal-mole.json",
+  "facesRight": [
+    "soothed_01"
+  ],
   "auraCentre": {
     "x": 258.7,
     "y": 260.72

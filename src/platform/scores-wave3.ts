@@ -10,10 +10,7 @@ function stepBass(
     const base = bar * stepsPerBar;
     if (bar === bars.length - 1 && second === first) {
       out.push([base, first, stepsPerBar - 2, vel1 + 0.02]);
-    } else {
-      out.push([base, first, dur1, vel1]);
-      out.push([base + secondOffset, second, dur2, vel2]);
-    }
+    } else out.push([base, first, dur1, vel1], [base + secondOffset, second, dur2, vel2]);
   });
   return out;
 }
@@ -22,9 +19,7 @@ function walkBass(bars: readonly (readonly [number, number, number, number])[]):
   const out: NoteEvent[] = [];
   bars.forEach((notes, bar) => {
     const base = bar * 16;
-    notes.forEach((midi, beat) => {
-      out.push([base + beat * 4, midi, 3.2, beat === 0 ? 0.64 : 0.52]);
-    });
+    notes.forEach((midi, beat) => out.push([base + beat * 4, midi, 3.2, beat === 0 ? 0.64 : 0.52]));
   });
   return out;
 }
@@ -33,8 +28,7 @@ function halfChords(bars: readonly (readonly number[])[], vel = 0.42): NoteEvent
   const out: NoteEvent[] = [];
   bars.forEach((triad, bar) => {
     const base = bar * 16;
-    out.push(...chord(base, triad, 6.5, vel));
-    out.push(...chord(base + 8, triad, 6.5, vel * 0.86));
+    out.push(...chord(base, triad, 6.5, vel), ...chord(base + 8, triad, 6.5, vel * 0.86));
   });
   return out;
 }
@@ -43,31 +37,23 @@ function halfChords(bars: readonly (readonly number[])[], vel = 0.42): NoteEvent
 const morningHomeScore: Score = {
   bpm: 92, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "harp", gain: 0.44,
-      notes: (
-        [
-          [55, 59, 62, 66, 67, 66, 62, 59], [52, 59, 62, 64, 67, 64, 62, 59],
-          [48, 55, 59, 60, 64, 60, 59, 55], [50, 57, 59, 62, 66, 62, 59, 57],
-          [55, 59, 62, 66, 71, 67, 62, 59], [47, 54, 59, 62, 66, 62, 59, 54],
-          [45, 52, 57, 60, 64, 60, 57, 52], [50, 57, 60, 62, 67, 66, 62, 57],
-          [48, 55, 59, 64, 67, 64, 59, 55], [50, 57, 59, 62, 66, 64, 62, 57],
-          [47, 54, 59, 62, 66, 64, 59, 54], [52, 59, 62, 64, 67, 69, 67, 64],
-          [45, 52, 57, 60, 64, 67, 64, 60], [48, 55, 59, 64, 67, 64, 60, 55],
-          [50, 57, 60, 64, 66, 64, 62, 57], [55, 59, 62, 66, 69, 71, 67, 62],
-        ] as const
-      ).flatMap((bar, i) => arp(i * 16, bar, 2, 2.6, 0.46)),
+    { voice: "harp", gain: 0.44, notes: ([
+        [55, 59, 62, 66, 67, 66, 62, 59], [52, 59, 62, 64, 67, 64, 62, 59],
+        [48, 55, 59, 60, 64, 60, 59, 55], [50, 57, 59, 62, 66, 62, 59, 57],
+        [55, 59, 62, 66, 71, 67, 62, 59], [47, 54, 59, 62, 66, 62, 59, 54],
+        [45, 52, 57, 60, 64, 60, 57, 52], [50, 57, 60, 62, 67, 66, 62, 57],
+        [48, 55, 59, 64, 67, 64, 59, 55], [50, 57, 59, 62, 66, 64, 62, 57],
+        [47, 54, 59, 62, 66, 64, 59, 54], [52, 59, 62, 64, 67, 69, 67, 64],
+        [45, 52, 57, 60, 64, 67, 64, 60], [48, 55, 59, 64, 67, 64, 60, 55],
+        [50, 57, 60, 64, 66, 64, 62, 57], [55, 59, 62, 66, 69, 71, 67, 62],
+      ] as const).flatMap((bar, i) => arp(i * 16, bar, 2, 2.6, 0.46)),
     },
-    {
-      voice: "celesta", gain: 0.36,
-      notes: (
-        [
-          [79, 83, 86], [79, 83, 88], [76, 79, 84], [78, 81, 86],
-          [83, 86, 90], [83, 86, 83], [81, 84, 88], [79, 81, 86],
-          [84, 83, 79], [86, 83, 81], [86, 83, 78], [88, 86, 83],
-          [84, 81, 79], [83, 79, 76], [86, 81, 78], [79, 83, 91],
-        ] as const
-      ).flatMap((notes, i) => arp(i * 16 + 10, notes, 2, 2.4, 0.4)),
+    { voice: "celesta", gain: 0.36, notes: ([
+        [79, 83, 86], [79, 83, 88], [76, 79, 84], [78, 81, 86],
+        [83, 86, 90], [83, 86, 83], [81, 84, 88], [79, 81, 86],
+        [84, 83, 79], [86, 83, 81], [86, 83, 78], [88, 86, 83],
+        [84, 81, 79], [83, 79, 76], [86, 81, 78], [79, 83, 91],
+      ] as const).flatMap((notes, i) => arp(i * 16 + 10, notes, 2, 2.4, 0.4)),
     },
     {
       voice: "flute", gain: 0.58,

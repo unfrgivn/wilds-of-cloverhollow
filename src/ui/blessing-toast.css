@@ -1,0 +1,113 @@
+.blessing-toast[hidden], .blessing-toast-count[hidden],
+:root[data-photo="on"] .blessing-toast, :root[data-title="open"] .blessing-toast,
+:root[data-defeat="open"] .blessing-toast, :root[data-cutscene="open"] .blessing-toast,
+:root[data-credits="open"] .blessing-toast, :root[data-shrine="open"] .blessing-toast,
+:root[data-decor="open"] .blessing-toast, :root[data-workbench="open"] .blessing-toast,
+:root[data-flute-wheel="open"] .blessing-toast,
+:root[data-travel-vignette="open"] .blessing-toast,
+:root[data-journal="open"] .blessing-toast, :root[data-vista="open"] .blessing-toast,
+:root[data-discovery="open"] .blessing-toast { display: none; }
+
+.blessing-toast {
+  position: fixed;
+  top: calc(18px + var(--safe-top));
+  right: calc(20px + var(--safe-right));
+  z-index: calc(var(--z-reward) + 2);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: min(350px, calc(100vw - 40px - var(--safe-left) - var(--safe-right)));
+  padding: 7px 15px 7px 10px;
+  border: 4px solid var(--sticker-rim);
+  border-radius: 22px;
+  outline: 2px solid var(--sticker-ink);
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ecff 54%, #fceec9 100%);
+  box-shadow: 0 4px 0 #47321f28, 0 8px 18px #47321f26,
+    inset 0 0 0 2px var(--blessing-accent, #c894ee);
+  color: var(--sticker-ink);
+  font-family: var(--sticker-font);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: blessing-toast-in 210ms cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.blessing-toast::after {
+  content: ""; position: absolute; inset: 4px;
+  border: 1.5px dashed #5d3e7e3d; border-radius: 17px; pointer-events: none;
+}
+:root:has(.ribbon-toast:not([hidden])) .blessing-toast { top: calc(82px + var(--safe-top)); }
+
+.blessing-toast.is-interactive {
+  pointer-events: auto; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; transition: filter 110ms ease-out;
+}
+.blessing-toast.is-interactive:focus-visible { outline: 3px solid #6b9e56; outline-offset: 3px; }
+
+.blessing-toast-emblem {
+  display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px;
+  border: 1.5px solid var(--blessing-accent, #c894ee); border-radius: 11px;
+  background: linear-gradient(180deg, #fffef9 0%, #faf0ff 100%);
+  box-shadow: inset 0 0 0 1px #fffdf8;
+}
+.blessing-toast-star { display: block; width: 22px; height: 22px; }
+
+.blessing-toast-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.blessing-toast-head { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.blessing-toast-eyebrow {
+  color: #653f8f; font-size: 9.5px; font-weight: 900; letter-spacing: 0.13em;
+  line-height: 1.15; text-transform: uppercase; white-space: nowrap;
+}
+.blessing-toast-count {
+  flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 6px;
+  border: 1.5px solid #8a64b0; border-radius: 999px; background: #f9f3ff; color: #4f2f73;
+  font-size: 9.5px; font-weight: 900; line-height: 1.15;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.blessing-toast-count.is-complete {
+  border-color: #b77e16;
+  background: linear-gradient(180deg, #fff5b8 0%, #f6cf59 100%);
+  box-shadow: inset 0 0 0 1px #fffdf4; color: #472909;
+}
+.blessing-toast-title {
+  color: var(--sticker-ink); font-size: 13.5px; font-weight: 900; line-height: 1.18;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.blessing-toast-effect {
+  align-self: flex-start; max-width: 100%; padding: 1px 8px;
+  border: 1.5px solid var(--blessing-accent, #c894ee); border-radius: 999px;
+  background: #fffaf2; color: var(--sticker-ink); font-size: 10.5px; font-weight: 800;
+  line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root[data-touch="on"] .blessing-toast {
+  top: calc(12px + var(--safe-top)); left: 50%; right: auto;
+  max-width: min(330px, calc(100vw - 160px - var(--safe-left) - var(--safe-right)));
+  padding: 5px 13px 5px 8px; transform: translateX(-50%);
+  animation-name: blessing-toast-touch-in;
+}
+:root[data-touch="on"]:has(.ribbon-toast:not([hidden])) .blessing-toast {
+  top: calc(74px + var(--safe-top));
+}
+@media (max-height: 500px) {
+  .blessing-toast { gap: 8px; padding: 5px 12px 5px 8px; border-radius: 18px; }
+  .blessing-toast-emblem { flex-basis: 28px; width: 28px; height: 28px; border-radius: 9px; }
+  .blessing-toast-star { width: 18px; height: 18px; }
+  .blessing-toast-title { font-size: 12.5px; }
+  .blessing-toast-effect { font-size: 9.5px; padding: 1px 7px; }
+}
+@keyframes blessing-toast-in {
+  from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); }
+}
+@keyframes blessing-toast-touch-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .blessing-toast.is-interactive:hover { filter: brightness(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blessing-toast { animation: none; } .blessing-toast.is-interactive { transition: none; }
+}
+:root[data-reduced-motion="on"] .blessing-toast { animation: none; }
+:root[data-reduced-motion="on"] .blessing-toast.is-interactive { transition: none; }

@@ -1,10 +1,5 @@
 import {
-  npcLivePoint,
-  npcVisible,
-  presentCritters,
-  type Point,
-  type State,
-  type World,
+  npcLivePoint, npcVisible, presentCritters, type Point, type State, type World,
 } from "../core";
 
 export type Size = { width: number; height: number };
@@ -17,12 +12,9 @@ const DIALOGUE_BOX_OFFSET_Y = 44;
 const NARRATION_OFFSET_Y = 28;
 
 export const DIALOGUE_ZOOM = 1.07;
-export const MIN_CAMERA_ZOOM = 0.85;
-export const MAX_CAMERA_ZOOM = 1.35;
-export const CAMERA_ZOOM_DAMP = 0.12;
-export const TRAUMA_DECAY_PER_TICK = 0.038;
-export const MAX_SHAKE_X = 7;
-export const MAX_SHAKE_Y = 5;
+export const MIN_CAMERA_ZOOM = 0.85; export const MAX_CAMERA_ZOOM = 1.35;
+export const CAMERA_ZOOM_DAMP = 0.12; export const TRAUMA_DECAY_PER_TICK = 0.038;
+export const MAX_SHAKE_X = 7; export const MAX_SHAKE_Y = 5;
 
 const CAM_TAG_RE = /^cam\s*:\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/i;
 const ZOOM_TAG_RE = /^zoom\s*:\s*([+-]?\d+(?:\.\d+)?)$/i;

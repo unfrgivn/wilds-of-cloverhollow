@@ -93,6 +93,17 @@ import {
   sampleGuidingButterfly,
   type GuidingButterflyFlight,
 } from "../../../src/render/guiding-butterfly";
+import {
+  HEAL_BURST_TINTS,
+  computeOverworldHealBurst,
+  type HealBurstParticle,
+} from "../../../src/render/overworld-heal-vfx";
+import {
+  TOOL_BURST_TICKS,
+  TOOL_BURST_TINTS,
+  emitToolBurst,
+  isToolBurstKind,
+} from "../../../src/render/overworld-tool-vfx";
 import { storyTimeOfDay } from "../../../src/render/time-of-day";
 import { RAINBOW_ARC_TINTS, evaluateWeatherParticles } from "../../../src/render/weather-particles";
 import {
@@ -116,6 +127,14 @@ import {
   stepWorldAtlasFilter,
   worldAtlasFilterOrder,
 } from "../../../src/ui/journal-world-atlas";
+import {
+  formatMaddieRouteStopsBadge as formatMaddieRouteStopsBadgeDirect,
+  maddieHintPortraitExpression as maddieHintPortraitExpressionDirect,
+} from "../../../src/ui/maddie-hint-icons";
+import {
+  formatMaddieRouteStopsBadge,
+  maddieHintPortraitExpression,
+} from "../../../src/ui/maddie-hint";
 import { formatLandmarkPinAriaLabel } from "../../../src/ui/map-fullscreen-layers";
 import {
   createInspectorExploreStatus,
@@ -430,6 +449,91 @@ describe("wayfinder routing, objective progression, and guiding butterfly", () =
     expect(chord.lasso).toBeUndefined();
     expect(hudHintKeys("keyboard").askMaddie).toBe("H");
     expect(hudHintKeys("gamepad").askMaddie).toBe("R3");
+  });
+
+  it(
+    "evaluates Ask Maddie wayfinder-ping VFX, expression, route stops, and hover pause",
+    () => {
+    // Reference-identical re-exports from maddie-hint-icons -> maddie-hint
+    expect(maddieHintPortraitExpression).toBe(maddieHintPortraitExpressionDirect);
+    expect(formatMaddieRouteStopsBadge).toBe(formatMaddieRouteStopsBadgeDirect);
+
+    // Expression-reactive Maddie medallion: determined on 2+ stops, happy nearby or complete
+    expect(maddieHintPortraitExpression(undefined)).toBe("happy");
+    expect(maddieHintPortraitExpression([])).toBe("happy");
+    expect(maddieHintPortraitExpression(["Cloverhollow Plaza"])).toBe("happy");
+    expect(maddieHintPortraitExpression(["Cloverhollow Plaza", "   "])).toBe("happy");
+    expect(maddieHintPortraitExpression(["Bedroom", "Kitchen"])).toBe("determined");
+    expect(maddieHintPortraitExpression(["Plaza", "Lane", "Crossing", "Bay"])).toBe("determined");
+    expect(maddieHintPortraitExpression(["Bedroom", "Kitchen"], true)).toBe("happy");
+
+    // Route distance badge formatting
+    expect(formatMaddieRouteStopsBadge(undefined)).toBe("★ Right Here");
+    expect(formatMaddieRouteStopsBadge(["Cloverhollow Plaza"])).toBe("★ Right Here");
+    expect(formatMaddieRouteStopsBadge(["Bedroom", "Kitchen"])).toBe("1 Stop");
+    expect(formatMaddieRouteStopsBadge(["Plaza", "Lane", "Crossing", "Bay"])).toBe("3 Stops");
+    expect(formatMaddieRouteStopsBadge(["Bedroom", "Kitchen"], true)).toBe("★ All Done!");
+    expect(formatMaddieRouteStopsBadge(undefined, true)).toBe("★ All Done!");
+
+    // Golden butterfly-dust "wayfinder-ping" pooled watercolor burst VFX
+    expect(isToolBurstKind("wayfinder-ping")).toBe(true);
+    expect(TOOL_BURST_TINTS["wayfinder-ping"]).toEqual([
+      0xffe478, 0xffd084, 0x9fd8ff, 0x9be8be, 0xfff5c4,
+    ]);
+    expect(HEAL_BURST_TINTS["wayfinder-ping"]).toEqual(TOOL_BURST_TINTS["wayfinder-ping"]);
+
+    const anchor = { x: 520, y: 380 };
+    const direct: HealBurstParticle[] = [];
+    emitToolBurst(direct, anchor, 8, "wayfinder-ping", false);
+    const viaHeal = computeOverworldHealBurst([anchor], 8, "wayfinder-ping", false);
+    expect(viaHeal).toEqual(direct);
+    expect(viaHeal).toHaveLength(8);
+    expect(viaHeal.filter((p) => p.sprite === "softGlow")).toHaveLength(1);
+    expect(viaHeal.filter((p) => p.sprite === "energyRing")).toHaveLength(1);
+    expect(viaHeal.filter((p) => p.sprite === "sparkle")).toHaveLength(5);
+    expect(viaHeal.filter((p) => p.sprite === "heart")).toHaveLength(1);
+
+    // Out-of-range ticks emit 0 particles; Reduced Motion stays static & rotation === 0
+    expect(computeOverworldHealBurst([anchor], -1, "wayfinder-ping", false)).toEqual([]);
+    expect(computeOverworldHealBurst([anchor], TOOL_BURST_TICKS, "wayfinder-ping", false)).toEqual(
+      [],
+    );
+    const rmEarly = computeOverworldHealBurst([anchor], 4, "wayfinder-ping", true);
+    const rmMid = computeOverworldHealBurst([anchor], 16, "wayfinder-ping", true);
+    expect(rmEarly).toHaveLength(8);
+    expect(rmEarly.every((p) => p.rotation === 0)).toBe(true);
+    expect(rmEarly.map((p) => [p.sprite, p.x, p.y, p.scale])).toEqual(
+      rmMid.map((p) => [p.sprite, p.x, p.y, p.scale]),
+    );
+
+    // Purity, line-count budgets, controller wiring, and CSS WCAG 2.2.1 / forced-colors gates
+    const toolVfxSrc = readFileSync("src/render/overworld-tool-vfx.ts", "utf8");
+    const healVfxSrc = readFileSync("src/render/overworld-heal-vfx.ts", "utf8");
+    const iconsSrc = readFileSync("src/ui/maddie-hint-icons.ts", "utf8");
+    const hintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
+    const ctrlSrc = readFileSync("src/ui/maddie-hint-controller.ts", "utf8");
+    const hintCss = readFileSync("src/ui/maddie-hint.css", "utf8");
+    expect(toolVfxSrc).not.toContain("pixi.js");
+    expect(toolVfxSrc).not.toContain("document");
+    expect(toolVfxSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(healVfxSrc.trimEnd().split("\n").length).toBeLessThan(265);
+    expect(iconsSrc.trimEnd().split("\n").length).toBeLessThan(195);
+    expect(hintSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(325);
+    expect(ctrlSrc).toContain('deps.view.triggerHealBurst?.("wayfinder-ping", burstAnchor)');
+    expect(ctrlSrc).toContain("complete: result.complete");
+    expect(hintSrc).toContain('bubble.addEventListener("mouseenter"');
+    expect(hintSrc).toContain('bubble.addEventListener("mouseleave"');
+    expect(hintSrc).toContain('bubble.addEventListener("focusin"');
+    expect(hintSrc).toContain('bubble.addEventListener("focusout"');
+    expect(hintCss).toContain(".maddie-hint-stops");
+    expect(hintCss).toContain(".maddie-hint-stops.is-here");
+    expect(hintCss).toContain(".maddie-hint.is-paused .maddie-hint-timer-fill");
+    expect(hintCss).toContain("animation-play-state: paused");
+    expect(hintCss).toContain("@media (forced-colors: active)");
+    expect(hintCss).toContain("#6b9e56");
+    expect(hintCss).toContain("-webkit-touch-callout: none");
+    expect(hintCss).toContain("prefers-reduced-motion: reduce");
+    expect(hintCss).toContain('data-reduced-motion="on"');
   });
 });
 

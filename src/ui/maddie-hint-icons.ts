@@ -27,6 +27,37 @@ export function formatMaddieRouteBreadcrumbs(routeNames: readonly string[]): str
   return [first, second, "…", last];
 }
 
+/** Picks Maddie's medallion expression: determined on multi-stop routes, happy nearby/complete. */
+export function maddieHintPortraitExpression(
+  routeNames: readonly string[] | undefined,
+  complete = false,
+): "happy" | "determined" {
+  if (complete || routeNames === undefined) return "happy";
+  let stops = 0;
+  for (const raw of routeNames) {
+    if (raw.trim().length > 0) stops += 1;
+    if (stops >= 2) return "determined";
+  }
+  return "happy";
+}
+
+/** Formats Maddie's header route distance badge (`★ All Done!`, `★ Right Here`, or `N Stop(s)`). */
+export function formatMaddieRouteStopsBadge(
+  routeNames: readonly string[] | undefined,
+  complete = false,
+): string {
+  if (complete) return "★ All Done!";
+  let cleaned = 0;
+  if (routeNames !== undefined) {
+    for (const raw of routeNames) {
+      if (raw.trim().length > 0) cleaned += 1;
+    }
+  }
+  if (cleaned < 2) return "★ Right Here";
+  const hops = cleaned - 1;
+  return `${hops} ${hops === 1 ? "Stop" : "Stops"}`;
+}
+
 /** True when a keydown event is an unmodified, non-repeating Escape or Backspace press. */
 export function isMaddieHintDismissKey(event: MaddieHintDismissKeyEvent): boolean {
   return (

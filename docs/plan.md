@@ -17734,5 +17734,43 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/economy/minigames.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/platform/render-camera.test.ts`, `tests/unit/tooling/purity.test.ts`, and Chromium + WebKit domain e2e (`minigames`, `battle-systems`, `overworld-traversal`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `367/367` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.2 kB < 360 kB`, max app chunk `render-engine` `417.0 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `104` CSS files guarded), and 54/54 Chromium & WebKit (`minigames`, `battle-systems`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 539: Ask Maddie Living Companion Polish — Golden Butterfly-Dust Summon Burst VFX (`"wayfinder-ping"`), Expression-Reactive Medallion, Route Stops Badge & WCAG 2.2.1 Hover/Focus Pause (`src/render/overworld-tool-vfx.ts`, `src/ui/maddie-hint-icons.ts`, `src/ui/maddie-hint.{ts,css}`, `src/ui/maddie-hint-controller.ts`) **Status:** ✅ Completed (2026-11-30)
+- Celebrates our **150th consecutive JRPG craft milestone** by elevating
+  Cloverhollow's signature `Ask Maddie (H)` companion feature across VFX,
+  portrait reactivity, route clarity, and WCAG 2.2.1 accessibility:
+  - **Golden Butterfly-Dust Summon Burst (`src/render/overworld-tool-vfx.ts`
+    `128 < 140`, leaving `src/render/overworld-heal-vfx.ts` untouched at `264 <
+    265`):** extends `OverworldToolBurstKind` with `| "wayfinder-ping"` (the
+    12th pooled burst kind in our pre-allocated 32-sprite pool — zero extra Pixi
+    containers, zero idle draw calls, zero `src/main.ts` edits!), blooming 8
+    sunlit-gold/sky-mint butterfly-dust sprites around Maddie/Fae with strict
+    `rotation: 0` static Reduced-Motion parity.
+  - **Expression-Reactive Medallion, Route Stops Badge & WCAG 2.2.1 Hover/Focus
+    Pause (`src/ui/maddie-hint-icons.ts` `184`, `src/ui/maddie-hint.ts` `315 <=
+    325`, `src/ui/maddie-hint.css` `550`):** exported pure
+    `maddieHintPortraitExpression` (`"determined"` on multi-stop expeditions,
+    beaming `"happy"` nearby/complete) and `formatMaddieRouteStopsBadge`
+    (`★ Right Here`, `1 Stop`, `2 Stops`, `★ All Done!`), mounted crisp
+    `.maddie-hint-stops` beside `.maddie-hint-chapter`, and wired
+    `mouseenter`/`mouseleave`/`focusin`/`focusout` auto-dismiss pause
+    (`.is-paused` pausing both timers and `.maddie-hint-timer-fill` via
+    `animation-play-state: paused`) so players can read multi-step routes at
+    their own pace.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/shell/`,
+  or `content/` edits, zero save-version bumps, and zero replay hash drift
+  across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m537-ask-maddie-wayfinder-1280.jpg` and
+  `m537-ask-maddie-wayfinder-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 367 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.10 kB`, max
+  non-vendor `427.35 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `104` CSS files guarded), 10/10
+  Chromium & WebKit `overworld-traversal`, 5/5 `accessibility-ui`, and 2/2
+  Maddie `puzzles-playground` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

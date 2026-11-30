@@ -687,4 +687,150 @@ test.describe("overworld traversal and area effects", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Ask Maddie fires wayfinder-ping VFX, updates expression & stops badge, and pauses on hover",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      // 1. Desktop 1280x720 Bedroom: multi-stop route -> determined medallion, 1 Stop, pause.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "new-game");
+
+      const hint = page.locator(".maddie-hint");
+      await expect(hint).toBeHidden();
+
+      await page.keyboard.press("KeyH");
+      await step(page, 6);
+
+      const bedroomBurst = (await renderInfo(page)).healBurst;
+      expect(bedroomBurst.active).toBe(true);
+      expect(bedroomBurst.kind).toBe("wayfinder-ping");
+      expect(bedroomBurst.particles).toBeGreaterThan(0);
+
+      await expect(hint).toBeVisible();
+      const medallion = hint.locator(".maddie-hint-portrait");
+      await expect(medallion).toHaveAttribute("data-cast", "maddie");
+      await expect(medallion).toHaveAttribute("data-expression", "determined");
+      await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(hint.locator(".maddie-hint-stops")).toHaveText("1 Stop");
+      await expect(hint.locator(".maddie-hint-stops")).not.toHaveClass(/is-here/);
+
+      // WCAG 2.2.1 hover pause + clean resume
+      await hint.hover();
+      await expect(hint).toHaveClass(/is-paused/);
+      await page.mouse.move(8, 8);
+      await expect(hint).not.toHaveClass(/is-paused/);
+
+      // WCAG 2.2.1 keyboard focus pause + clean resume
+      await hint.locator(".maddie-hint-close").focus();
+      await expect(hint).toHaveClass(/is-paused/);
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+      await expect(hint).not.toHaveClass(/is-paused/);
+
+      // 2. Desktop 1280x720 Plaza: same-area goal -> happy medallion, ★ Right Here, ping burst.
+      await resetPaused(page, "plaza");
+      await expect(hint).toBeHidden();
+      await walk(page, "y", 900);
+      await walk(page, "x", 960);
+      await page.keyboard.press("KeyH");
+      await step(page, 6);
+
+      const plazaBurst = (await renderInfo(page)).healBurst;
+      expect(plazaBurst.active).toBe(true);
+      expect(plazaBurst.kind).toBe("wayfinder-ping");
+      expect(plazaBurst.particles).toBeGreaterThan(0);
+
+      await expect(hint).toBeVisible();
+      await expect(medallion).toHaveAttribute("data-cast", "maddie");
+      await expect(medallion).toHaveAttribute("data-expression", "happy");
+      await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(hint.locator(".maddie-hint-stops")).toHaveText("★ Right Here");
+      await expect(hint.locator(".maddie-hint-stops")).toHaveClass(/is-here/);
+
+      if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".maddie-hint");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m537-ask-maddie-wayfinder-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // 3. Phone touch 874x402 Bedroom: multi-stop bubble clears .touch-menu & HUD (0 overflow).
+      await page.setViewportSize({ width: 874, height: 402 });
+      await page.goto("./?touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await resetPaused(page, "new-game");
+      await hold(page, "ArrowDown", 10);
+      await hold(page, "ArrowLeft", 16);
+      await page.keyboard.press("KeyH");
+      await step(page, 6);
+
+      const phoneBurst = (await renderInfo(page)).healBurst;
+      expect(phoneBurst.active).toBe(true);
+      expect(phoneBurst.kind).toBe("wayfinder-ping");
+      expect(phoneBurst.particles).toBeGreaterThan(0);
+
+      await expect(hint).toBeVisible();
+      await expect(medallion).toHaveAttribute("data-cast", "maddie");
+      await expect(medallion).toHaveAttribute("data-expression", "determined");
+      await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(hint.locator(".maddie-hint-stops")).toHaveText("1 Stop");
+
+      const hintBox = await hint.boundingBox();
+      const touchMenuBox = await page.locator(".touch-menu").boundingBox();
+      const vitalsBox = await page.locator(".overworld-vitals").boundingBox();
+      if (hintBox === null || touchMenuBox === null || vitalsBox === null) {
+        throw new Error(
+          "Expected .maddie-hint, .touch-menu, and .overworld-vitals boxes at 874x402",
+        );
+      }
+      expect(hintBox.x).toBeGreaterThanOrEqual(0);
+      expect(hintBox.x + hintBox.width).toBeLessThanOrEqual(874);
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+      expect(overlaps(hintBox, touchMenuBox), ".maddie-hint overlaps .touch-menu at 874x402").toBe(
+        false,
+      );
+      expect(
+        overlaps(hintBox, vitalsBox),
+        ".maddie-hint overlaps .overworld-vitals at 874x402",
+      ).toBe(false);
+      const overflowX = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflowX).toBe(false);
+
+      if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".maddie-hint");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m537-ask-maddie-wayfinder-874.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      await page.keyboard.press("Escape");
+      await expect(hint).toBeHidden();
+      expect(errors).toEqual([]);
+    },
+  );
 });

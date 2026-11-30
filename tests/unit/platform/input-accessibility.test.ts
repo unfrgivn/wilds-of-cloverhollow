@@ -37,6 +37,15 @@ import {
   type StandardGamepad,
 } from "../../../src/platform/gamepad";
 import {
+  combineInputFrames as combineInputFramesDirect,
+  gamepadBumpers as gamepadBumpersDirect,
+  gamepadFrame as gamepadFrameDirect,
+  GamepadLatch as GamepadLatchDirect,
+  gamepadNavDirection as gamepadNavDirectionDirect,
+  gamepadPhotoButtons as gamepadPhotoButtonsDirect,
+  gamepadRightStickY as gamepadRightStickYDirect,
+} from "../../../src/platform/gamepad-poll";
+import {
   readGamePreferences,
   writeGamePreferences,
 } from "../../../src/platform/game-settings";
@@ -1338,6 +1347,21 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(hudHintsSrc).toContain("syncPillKeyAndTitle(interactPill, keys.interact, interactText)");
     expect(hudHintsSrc).toContain("syncPillKeyAndTitle(lanternPill, keys.lantern, lanternLabel)");
     expect(hudHintsSrc).toContain("syncPillKeyAndTitle(mutePill, keys.mute, muteText)");
+
+    expect(gamepadFrame).toBe(gamepadFrameDirect);
+    expect(combineInputFrames).toBe(combineInputFramesDirect);
+    expect(GamepadLatch).toBe(GamepadLatchDirect);
+    expect(gamepadBumpers).toBe(gamepadBumpersDirect);
+    expect(gamepadPhotoButtons).toBe(gamepadPhotoButtonsDirect);
+    expect(gamepadRightStickY).toBe(gamepadRightStickYDirect);
+    expect(gamepadNavDirection).toBe(gamepadNavDirectionDirect);
+    const gamepadSrc = readFileSync("src/platform/gamepad.ts", "utf8");
+    const gamepadPollSrc = readFileSync("src/platform/gamepad-poll.ts", "utf8");
+    expect(gamepadSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(gamepadPollSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(gamepadPollSrc).not.toContain('./gamepad"');
+    expect(gamepadPollSrc).not.toContain("./gamepad'");
+    expect(gamepadPollSrc).not.toMatch(/\b(?:navigator|window)\b/);
 
     expect(violations).toEqual([]);
   });

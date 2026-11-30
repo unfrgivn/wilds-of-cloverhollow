@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../../../src/content/load";
 import {
@@ -19,7 +20,18 @@ import type { CompanionAudioEffect } from "../../../src/platform/audio";
 import { createAreaLoader } from "../../../src/shell/area-loader";
 import { createDiscoveryController } from "../../../src/shell/discoveries";
 import { formatDocumentTitle } from "../../../src/shell/document-title";
-import { createRibbonCelebrationSync } from "../../../src/shell/overworld-feedback";
+import {
+  createRibbonCelebrationSync as createRibbonCelebrationSyncDirect,
+  hasNewlyFoundKeepsake as hasNewlyFoundKeepsakeDirect,
+  hasNewlyJoinedPartyMember as hasNewlyJoinedPartyMemberDirect,
+  hasNewlySharedHeart as hasNewlySharedHeartDirect,
+} from "../../../src/shell/overworld-celebrations";
+import {
+  createRibbonCelebrationSync,
+  hasNewlyFoundKeepsake,
+  hasNewlyJoinedPartyMember,
+  hasNewlySharedHeart,
+} from "../../../src/shell/overworld-feedback";
 import {
   bindWebGlRecovery,
   renderBootError,
@@ -422,5 +434,16 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     }
     expect(typeof createGemToast).toBe("function");
     expect(typeof createRibbonCelebrationSync).toBe("function");
+
+    expect(hasNewlyFoundKeepsake).toBe(hasNewlyFoundKeepsakeDirect);
+    expect(hasNewlySharedHeart).toBe(hasNewlySharedHeartDirect);
+    expect(hasNewlyJoinedPartyMember).toBe(hasNewlyJoinedPartyMemberDirect);
+    expect(createRibbonCelebrationSync).toBe(createRibbonCelebrationSyncDirect);
+    const feedbackSrc = readFileSync("src/shell/overworld-feedback.ts", "utf8");
+    const celebrationsSrc = readFileSync("src/shell/overworld-celebrations.ts", "utf8");
+    expect(feedbackSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(celebrationsSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(celebrationsSrc).not.toContain('./overworld-feedback"');
+    expect(celebrationsSrc).not.toContain("./overworld-feedback'");
   });
 });

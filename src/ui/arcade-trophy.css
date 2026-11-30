@@ -3,10 +3,11 @@
 :root[data-photo="on"] .arcade-trophy-pill { display: none; }
 
 .arcade-trophy-pill {
+  --trophy-tx: -50%;
   position: fixed;
   top: calc(4px + var(--safe-top));
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(var(--trophy-tx));
   z-index: calc(var(--z-hud) + 2);
   display: inline-flex;
   align-items: center;
@@ -40,8 +41,14 @@
 .arcade-trophy-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 
 @keyframes arcade-trophy-in {
-  from { opacity: 0; transform: translate(-50%, -3px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: 0; transform: translate(var(--trophy-tx, -50%), -3px); }
+  to { opacity: 1; transform: translate(var(--trophy-tx, -50%), 0); }
+}
+
+.arcade-trophy-pill[data-game="claw"] {
+  --trophy-tx: 0px;
+  left: auto;
+  right: max(calc(14px + var(--safe-right)), var(--touch-reserve-right));
 }
 
 .arcade-trophy-host-slot { display: inline-flex; align-items: center; flex: 0 0 auto; }

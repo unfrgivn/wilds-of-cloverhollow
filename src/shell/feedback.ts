@@ -83,8 +83,8 @@ export function buildSoundContext(
  */
 export function resolveArcadeOutcome(
   world: Pick<World, "arcade">,
-  previous: Pick<State, "area" | "arcade">,
-  next: Pick<State, "area" | "arcade">,
+  previous: Pick<State, "area" | "arcade"> & Partial<Pick<State, "prizes">>,
+  next: Pick<State, "area" | "arcade"> & Partial<Pick<State, "prizes">>,
   gentleTiming: boolean,
   records: ArcadeRecordsStore,
   fishStreak: number,
@@ -160,6 +160,15 @@ export function resolveArcadeOutcome(
     const best = records.bestOf("taco");
     return {
       record: best > 0 ? { best, isNewBest: false } : null,
+      fishStreak: nextStreak,
+      goldenCooked: false,
+    };
+  }
+  if (nextArcade.game === "claw") {
+    const owned = next.prizes?.length ?? 0;
+    const prevOwned = previous.prizes?.length ?? 0;
+    return {
+      record: owned > 0 ? { best: owned, isNewBest: owned > prevOwned } : null,
       fishStreak: nextStreak,
       goldenCooked: false,
     };

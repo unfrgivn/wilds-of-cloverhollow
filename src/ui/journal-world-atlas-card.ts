@@ -11,13 +11,14 @@ import type { WorldAtlasEntry, WorldAtlasLandGroup, WorldAtlasSummary } from "..
 export type WorldAtlasFilter = "all" | string;
 export type WorldAtlasShell = {
   overlay: HTMLDivElement; card: HTMLElement; countPill: HTMLSpanElement;
-  exploredPill: HTMLSpanElement; closeBtn: HTMLButtonElement; filterBar: HTMLDivElement;
-  grid: HTMLDivElement; spotSlot: HTMLDivElement; footer: HTMLParagraphElement;
-  treasuresBtn: HTMLButtonElement;
+  exploredPill: HTMLSpanElement; unvisitedBtn: HTMLButtonElement; closeBtn: HTMLButtonElement;
+  filterBar: HTMLDivElement; grid: HTMLDivElement; emptyNote: HTMLParagraphElement;
+  spotSlot: HTMLDivElement; footer: HTMLParagraphElement; treasuresBtn: HTMLButtonElement;
 };
 export type WorldAtlasRenderContext = {
   shell: WorldAtlasShell; summary: WorldAtlasSummary; visible: readonly WorldAtlasEntry[];
   revealed: readonly WorldAtlasEntry[]; activeFilter: WorldAtlasFilter;
+  unvisitedOnly: boolean; unvisitedInLandCount: number;
   spot: WorldAtlasEntry | undefined; playingTrack: JukeboxTrack | null;
   visitedCount: number; visitedSet: ReadonlySet<string>;
   filterBtns: Map<WorldAtlasFilter, HTMLButtonElement>; spotlightHandlers: AtlasSpotlightHandlers;
@@ -37,11 +38,18 @@ export function stepWorldAtlasFilter(
   const idx = order.indexOf(current);
   return order[cycleIndex(idx === -1 ? 0 : idx, order.length, delta)] ?? "all";
 }
-/** Filters World Explorer Atlas entries by `"all"` or a specific `landId`. */
+/** Filters Atlas entries by `"all"` or a `landId`, optionally narrowed to revealed unvisited. */
 export const filterWorldAtlasEntries = (
-  entries: readonly WorldAtlasEntry[], filter: WorldAtlasFilter,
-): readonly WorldAtlasEntry[] =>
-  filter === "all" ? entries : entries.filter((entry) => entry.landId === filter);
+  entries: readonly WorldAtlasEntry[],
+  filter: WorldAtlasFilter,
+  unvisitedOnly = false,
+  visitedIds?: ReadonlySet<string>,
+): readonly WorldAtlasEntry[] => {
+  const base = filter === "all" ? entries : entries.filter((entry) => entry.landId === filter);
+  if (!unvisitedOnly) return base;
+  const visited = visitedIds ?? new Set<string>();
+  return base.filter((entry) => entry.revealed && !isAtlasVisited(entry, visited));
+};
 /** Formats the live visited-areas passport badge for Fae & Jordan's World Explorer Atlas. */
 export function formatExploredAtlasCount(explored: number, total: number): string {
   const safeExplored = Math.max(0, Math.floor(explored));
@@ -101,8 +109,15 @@ export function buildWorldAtlasShell(): WorldAtlasShell {
   const title = element("h3", "journal-world-atlas-title"); title.textContent = "WORLD ATLAS";
   const countPill = element("span", "journal-world-atlas-count"); setLive(countPill);
   const exploredPill = element("span", "journal-world-atlas-explored"); setLive(exploredPill);
+  const unvisitedBtn = makeAtlasButton(
+    "journal-world-atlas-unvisited-btn", "Toggle unvisited areas only", "Unvisited · 0",
+  );
+  setAttribute(unvisitedBtn, "data-atlas-unvisited", "true");
+  setAttribute(unvisitedBtn, "aria-pressed", "false");
+  unvisitedBtn.title = "Toggle unvisited areas only (V)";
   titleWrap.append(
     curator, makeAtlasCompassSvg("journal-world-atlas-emblem"), title, countPill, exploredPill,
+    unvisitedBtn,
   );
   const closeBtn = makeAtlasButton("journal-world-atlas-close", "Close World Explorer Atlas", "×");
   head.append(closeBtn);
@@ -110,31 +125,46 @@ export function buildWorldAtlasShell(): WorldAtlasShell {
   setRegion(filterBar, "group", "Filter World Atlas by land");
   const grid = element("div", "journal-world-atlas-grid", card);
   setRegion(grid, "list", "Playable areas");
+  const emptyNote = element("p", "journal-world-atlas-empty", card);
+  setAttribute(emptyNote, "role", "status"); setLive(emptyNote); emptyNote.hidden = true;
   const spotSlot = element("div", "journal-world-atlas-spot-slot", card); spotSlot.hidden = true;
   const footer = element("p", "journal-world-atlas-footer", card); setLive(footer);
   const treasuresBtn = makeAtlasButton("journal-world-atlas-btn", "Open World Atlas", "🧭 Atlas");
   treasuresBtn.hidden = true;
-  return { overlay, card, countPill, exploredPill, closeBtn, filterBar, grid, spotSlot,
-    footer, treasuresBtn };
+  return { overlay, card, countPill, exploredPill, unvisitedBtn, closeBtn, filterBar, grid,
+    emptyNote, spotSlot, footer, treasuresBtn };
 }
 /** Updates header pills and renders either the Spotlight panel or the Land-Filter Area Grid. */
 export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
-  const { shell, summary, visible, activeFilter, spot, visitedCount, visitedSet, filterBtns } = ctx;
+  const {
+    shell, summary, visible, activeFilter, unvisitedOnly, unvisitedInLandCount,
+    spot, visitedCount, visitedSet, filterBtns,
+  } = ctx;
   const n = summary.totalCount; const complete = n > 0 && summary.revealedCount >= n;
   shell.countPill.classList.toggle("is-complete", complete);
   setText(shell.countPill, complete ? `★ ${n}/${n} EXPLORED!`
     : `${summary.revealedCount}/${n} Areas`);
   shell.exploredPill.classList.toggle("is-complete", n > 0 && visitedCount >= n);
   setText(shell.exploredPill, formatExploredAtlasCount(visitedCount, n));
+  const allUnvisitedDone = unvisitedInLandCount === 0;
+  shell.unvisitedBtn.classList.toggle("is-active", unvisitedOnly);
+  shell.unvisitedBtn.classList.toggle("is-done", allUnvisitedDone);
+  setAttribute(shell.unvisitedBtn, "aria-pressed", String(unvisitedOnly));
+  setText(shell.unvisitedBtn, allUnvisitedDone
+    ? "✓ All Explored!" : `Unvisited · ${unvisitedInLandCount}`);
+  setAttribute(shell.unvisitedBtn, "aria-label", allUnvisitedDone
+    ? "All revealed areas in this region are explored"
+    : `Toggle unvisited areas only, ${unvisitedInLandCount} remaining`);
   if (spot !== undefined) {
-    shell.filterBar.hidden = true; shell.grid.hidden = true; shell.spotSlot.hidden = false;
+    shell.unvisitedBtn.hidden = true; shell.filterBar.hidden = true; shell.grid.hidden = true;
+    shell.emptyNote.hidden = true; shell.spotSlot.hidden = false;
     shell.spotSlot.replaceChildren(
       buildAtlasAreaSpotlight(spot, ctx.revealed, ctx.spotlightHandlers, ctx.playingTrack),
     );
     shell.footer.classList.toggle("is-complete", false); setText(shell.footer, SPOT_FOOTER);
     return;
   }
-  shell.filterBar.hidden = false; shell.grid.hidden = false;
+  shell.unvisitedBtn.hidden = false; shell.filterBar.hidden = false;
   shell.spotSlot.hidden = true; shell.spotSlot.replaceChildren(); filterBtns.clear();
   const makeFilter = (id: WorldAtlasFilter, label: string, aria: string, fog: boolean) => {
     const sel = activeFilter === id;
@@ -149,17 +179,26 @@ export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
     ...summary.lands.map((l) => makeFilter(l.landId, `${l.landName} · ${l.areaCount}`,
       l.revealed ? `Show ${l.landName}` : "Show uncharted land", !l.revealed)),
   );
-  shell.grid.replaceChildren(
-    ...visible.map((e) => buildAtlasAreaCard(e, ctx.onOpenSpotlight,
-      isAtlasVisited(e, visitedSet))),
-  );
+  const showEmpty = unvisitedOnly && visible.length === 0;
+  shell.grid.hidden = showEmpty; shell.emptyNote.hidden = !showEmpty;
+  if (showEmpty) {
+    shell.grid.replaceChildren();
+    setText(shell.emptyNote, "★ Every revealed area in this region has been explored!");
+  } else {
+    shell.grid.replaceChildren(
+      ...visible.map((e) => buildAtlasAreaCard(e, ctx.onOpenSpotlight,
+        isAtlasVisited(e, visitedSet))),
+    );
+  }
   const activeLand = summary.lands.find((land) => land.landId === activeFilter);
-  shell.footer.classList.toggle("is-complete", complete && activeFilter === "all");
+  const allComplete = complete && activeFilter === "all" && !unvisitedOnly;
+  shell.footer.classList.toggle("is-complete", allComplete);
   const scopeLabel = activeLand === undefined ? `${visible.length} of ${n} areas`
     : `${activeLand.landName} · ${visible.length} area${visible.length === 1 ? "" : "s"}`;
-  setText(shell.footer, complete && activeFilter === "all"
-    ? `★ All ${n} Cloverhollow areas charted! · Enter Inspect · Esc Close`
-    : `${scopeLabel} · Click/Enter Inspect · 1–8 / [/] Filter · Esc Close`);
+  const modeTag = unvisitedOnly ? "Unvisited · " : "";
+  setText(shell.footer, allComplete
+    ? `★ All ${n} Cloverhollow areas charted! · Enter Inspect · V Unvisited · Esc Close`
+    : `${modeTag}${scopeLabel} · Click/Enter Inspect · 1–8 / [/] Filter · V Unvisited · Esc Close`);
 }
 /** Syncs the Field Treasures Atlas entry button text, completion style, and aria-label. */
 export function syncWorldAtlasTrigger(btn: HTMLButtonElement, summary: WorldAtlasSummary): void {

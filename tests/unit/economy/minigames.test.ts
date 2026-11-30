@@ -94,9 +94,11 @@ import { moleGalleryStates, moleGalleryView } from "../../../src/dev/mole-galler
 import { skeeGalleryStates, skeeGalleryView } from "../../../src/dev/skee-gallery";
 import {
   evaluateMinigameLedger,
+  evaluateMinigameTrophy,
   gameHostExpression,
   type ValleyGameId,
 } from "../../../src/platform/minigame-ledger";
+import { resolveArcadeOutcome } from "../../../src/shell/feedback";
 import {
   defaultMinigameRecords,
   readMinigameRecords,
@@ -1329,5 +1331,70 @@ describe("minigame records, popups, and trophy ledger", () => {
         expect(frames[`${entry.hostCast}_${expr}`]).toBeDefined();
       }
     }
+
+    // 7-of-7 Valley Games Star-Trophy Result Ribbon closure for Claw Machine (Milestone 508)
+    expect(evaluateMinigameTrophy("claw", 0)).toBeNull();
+    expect(evaluateMinigameTrophy("claw", -3)).toBeNull();
+    expect(evaluateMinigameTrophy("claw", 1, 13)).toMatchObject({
+      id: "claw",
+      title: "Claw Machine",
+      hostCast: "arcade-keeper",
+      stars: 1,
+      bestLabel: "1/13 Prizes",
+      nextGoalLabel: "Next ★: 6 prizes",
+    });
+    expect(evaluateMinigameTrophy("claw", 6, 13)).toMatchObject({
+      id: "claw",
+      stars: 2,
+      bestLabel: "6/13 Prizes",
+      nextGoalLabel: "Next ★: 13 prizes",
+    });
+    expect(evaluateMinigameTrophy("claw", 13, 13)).toMatchObject({
+      id: "claw",
+      stars: 3,
+      bestLabel: "13/13 Prizes",
+      nextGoalLabel: "★ Champion!",
+    });
+    const allSeven: readonly (readonly [ValleyGameId, number])[] = [
+      ["claw", 1],
+      ["skee", 60],
+      ["mole", 6],
+      ["comet", 6],
+      ["cook", 1],
+      ["fish", 1],
+      ["taco", 120],
+    ];
+    for (const [game, score] of allSeven) {
+      const trophy = evaluateMinigameTrophy(game, score);
+      expect(trophy?.id, game).toBe(game);
+      expect(trophy?.stars, game).toBeGreaterThanOrEqual(1);
+    }
+
+    const clawBase = createState(world, arcadeFixture);
+    const clawRound = newClaw(world.arcade.claw);
+    const clawPrev: State = {
+      ...clawBase,
+      prizes: [],
+      arcade: { ...clawRound, phase: "releasing" },
+    };
+    const clawWin: State = {
+      ...clawBase,
+      prizes: ["pup-plush"],
+      arcade: { ...clawRound, phase: "result" },
+    };
+    const clawMiss: State = {
+      ...clawBase,
+      prizes: [],
+      arcade: { ...clawRound, phase: "result" },
+    };
+    const stubStore = {
+      submit: () => ({ best: 0, isNewBest: false }),
+      bestOf: () => 0,
+    };
+    expect(resolveArcadeOutcome(world, clawPrev, clawWin, false, stubStore, 0).record).toEqual({
+      best: 1,
+      isNewBest: true,
+    });
+    expect(resolveArcadeOutcome(world, clawPrev, clawMiss, false, stubStore, 0).record).toBeNull();
   });
 });

@@ -433,4 +433,97 @@ test.describe("Arcade and Valley Minigames", () => {
     await expect(page.locator(".taco-stage")).toBeHidden();
     expect(errors).toEqual([]);
   });
+
+  test(
+    "Claw Machine result displays 7-of-7 Star-Trophy Result Ribbon with Mr. Pip medallion",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto("./?qa=arcade-open");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await page.evaluate(() => window.__cloverhollow?.pause());
+      await step(page, 2);
+
+      await walk(page, "y", 540);
+      await walk(page, "x", 885);
+      await walk(page, "y", 505);
+      await openMinigameDialogue(page, "claw");
+      await expect(page.locator(".arcade-machine")).toBeVisible();
+      await expect(page.locator(".arcade-trophy-pill")).toBeHidden();
+
+      const clawState = (await readState(page)).arcade;
+      if (clawState?.game !== "claw") throw new Error("Expected claw game");
+      const pup = clawPupSpec();
+      await page.keyboard.down("z");
+      await step(page, 1 + Math.ceil((pup.x - clawState.x) / pup.speed));
+      await page.keyboard.up("z");
+      await step(page, 1);
+      await page.keyboard.down("z");
+      await step(page, 1 + Math.ceil((pup.z - clawState.z) / pup.speed));
+      await page.keyboard.up("z");
+      for (let i = 0; i < 60; i += 1) {
+        if ((await readState(page)).arcade?.phase === "result") break;
+        await step(page, 10);
+      }
+      await step(page, 30);
+      expect((await readState(page)).prizes).toContain("pup-plush");
+
+      const pill = page.locator('.arcade-trophy-pill[data-game="claw"]');
+      await expect(pill).toBeVisible();
+      await expect(pill).toHaveAttribute("data-stars", "1");
+      await expect(pill.locator(".arcade-trophy-host")).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      await expect(pill.locator(".arcade-trophy-stars")).toHaveText("★☆☆");
+      await expect(pill.locator(".arcade-trophy-stars")).toHaveAttribute(
+        "aria-label",
+        "1 of 3 stars",
+      );
+      await expect(pill.locator(".arcade-trophy-title")).toHaveText("Claw Machine");
+      await expect(pill.locator(".arcade-trophy-goal")).toHaveText("Next ★: 6 prizes");
+
+      const layout = await page.evaluate(() => {
+        const rect = (sel: string): DOMRect | null => {
+          const el = document.querySelector<HTMLElement>(sel);
+          if (el === null || el.hidden) return null;
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && box.height > 0 ? box : null;
+        };
+        const hit = (a: DOMRect, b: DOMRect | null): boolean =>
+          b !== null &&
+          a.left < b.right &&
+          a.right > b.left &&
+          a.top < b.bottom &&
+          a.bottom > b.top;
+        const p = rect('.arcade-trophy-pill[data-game="claw"]');
+        if (p === null) return null;
+        return {
+          inViewport: p.left >= 0 && p.top >= 0 && p.right <= 1280 && p.bottom <= 720,
+          hitsReward: hit(p, rect(".battle-reward")),
+          hitsDialogue: hit(p, rect(".sticker-dialogue")),
+        };
+      });
+      expect(layout).toEqual({ inViewport: true, hitsReward: false, hitsDialogue: false });
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m508-claw-trophy-ribbon-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      await dismissArcadeResult(page);
+      await expect(page.locator(".arcade-trophy-pill")).toBeHidden();
+      expect(errors).toEqual([]);
+    },
+  );
 });

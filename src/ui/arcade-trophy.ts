@@ -20,12 +20,18 @@ export function arcadeTrophyHostCast(hostCast: ValleyGameHostCast): ExpressionCa
 
 /**
  * Die-cut top-center Valley Games Star-Trophy result ribbon displaying the Game Host's
- * expression-reactive watercolor medallion, 3 star pips, game title, and next-star goal.
- * Strictly hidden whenever `record === null` or outside `phase === "result"`.
+ * expression-reactive watercolor medallion, 3 star pips, game title, and next-star goal
+ * across all 7 Valley Games (including Claw Machine prize progress).
+ * Strictly hidden whenever best <= 0 or outside `phase === "result"`.
  */
 export function createArcadeTrophyPill(container: HTMLElement): {
   root: HTMLDivElement;
-  render: (view: ArcadeView | null, record: ArcadeRecordBadge | null) => void;
+  render: (
+    view: ArcadeView | null,
+    record: ArcadeRecordBadge | null,
+    prizesOwned?: number,
+    prizesTotal?: number,
+  ) => void;
 } {
   const root = element("div", "arcade-trophy-pill", container);
   setAttribute(root, "role", "status");
@@ -55,12 +61,11 @@ export function createArcadeTrophyPill(container: HTMLElement): {
 
   return {
     root,
-    render: (view, record) => {
-      if (view === null || view.phase !== "result" || view.game === "claw" ||
-        record === null || record.best <= 0) {
-        hide(); return;
-      }
-      const entry = evaluateMinigameTrophy(view.game, record.best);
+    render: (view, record, prizesOwned, prizesTotal) => {
+      if (view === null || view.phase !== "result") { hide(); return; }
+      const best = view.game === "claw" ? (prizesOwned ?? record?.best ?? 0) : (record?.best ?? 0);
+      if (best <= 0) { hide(); return; }
+      const entry = evaluateMinigameTrophy(view.game, best, prizesTotal);
       if (entry === null) { hide(); return; }
       root.hidden = false;
       const key = `${entry.id}|${entry.stars}|${entry.nextGoalLabel}`;

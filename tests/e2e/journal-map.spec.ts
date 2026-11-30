@@ -1231,4 +1231,187 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "World Explorer Atlas Unvisited Only toggle (V) composes with Land filters and phone touch",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const waitArea = async (target: string): Promise<void> => {
+        for (let i = 0; i < 60; i += 1) {
+          const state = await readState(page);
+          if (state.area === target && state.transition === null) break;
+          await step(page, 2);
+        }
+        expect((await readState(page)).area).toBe(target);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-visited-areas");
+      });
+      await step(page, 2);
+
+      try {
+        // Visit Town Plaza -> Meadow Park so plaza & park are marked visited.
+        await walk(page, "x", 1470);
+        await walk(page, "y", 1040);
+        await waitArea("park");
+        await step(page, 8);
+
+        await runQaCommands(page, ["keepsakes on"]);
+        await openMap(page);
+        await page.locator(".journal-treasures-btn").click();
+        await page.locator(".journal-world-atlas-btn").click();
+
+        const atlas = page.locator(".journal-world-atlas-overlay");
+        await expect(atlas).toBeVisible();
+        await expect(atlas.locator(".journal-world-atlas-curator")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        const toggleBtn = atlas.locator('[data-atlas-unvisited="true"]');
+        await expect(toggleBtn).toBeVisible();
+        await expect(toggleBtn).toHaveAttribute("type", "button");
+        await expect(toggleBtn).toHaveAttribute("aria-pressed", "false");
+        await expect(toggleBtn).toContainText(/^Unvisited · \d+$/);
+
+        const totalBefore = await atlas.locator(".journal-world-atlas-item").count();
+        await expect(atlas.locator('.journal-world-atlas-item[data-area="plaza"]')).toBeVisible();
+        await expect(atlas.locator('.journal-world-atlas-item[data-area="park"]')).toBeVisible();
+
+        // Press unmodified V -> filters strictly to revealed unvisited areas.
+        await page.keyboard.press("KeyV");
+        await expect(toggleBtn).toHaveAttribute("aria-pressed", "true");
+        await expect(atlas.locator('.journal-world-atlas-item[data-area="plaza"]')).toHaveCount(0);
+        await expect(atlas.locator('.journal-world-atlas-item[data-area="park"]')).toHaveCount(0);
+        const unvisitedCount = await atlas.locator(".journal-world-atlas-item").count();
+        expect(unvisitedCount).toBeGreaterThan(0);
+        expect(unvisitedCount).toBeLessThan(totalBefore);
+        await expect(atlas.locator('.journal-world-atlas-item[data-visited="true"]')).toHaveCount(
+          0,
+        );
+        await expect(atlas.locator('.journal-world-atlas-item[data-revealed="true"]')).toHaveCount(
+          unvisitedCount,
+        );
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m508-atlas-unvisited-filter-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Modifiers (Shift+V / Control+v) must be ignored.
+        await page.keyboard.press("Shift+KeyV");
+        await expect(toggleBtn).toHaveAttribute("aria-pressed", "true");
+        await page.keyboard.press("Control+KeyV");
+        await expect(toggleBtn).toHaveAttribute("aria-pressed", "true");
+
+        // Composes cleanly with a specific Land filter pill (Bubblegum Bay).
+        await atlas.locator('[data-atlas-filter="bay"]').click();
+        await expect(toggleBtn).toHaveAttribute("aria-pressed", "true");
+        const bayCount = await atlas.locator(".journal-world-atlas-item").count();
+        expect(bayCount).toBeGreaterThan(0);
+        await expect(atlas.locator('.journal-world-atlas-item[data-land="bay"]')).toHaveCount(
+          bayCount,
+        );
+        await expect(toggleBtn).toHaveText(`Unvisited · ${bayCount}`);
+        await atlas.locator('[data-atlas-filter="all"]').click();
+
+        // Pressing V again restores the full unfiltered list.
+        await page.keyboard.press("KeyV");
+        await expect(toggleBtn).toHaveAttribute("aria-pressed", "false");
+        await expect(atlas.locator(".journal-world-atlas-item")).toHaveCount(totalBefore);
+        await expect(atlas.locator('.journal-world-atlas-item[data-area="plaza"]')).toBeVisible();
+        await expect(atlas.locator('.journal-world-atlas-item[data-area="park"]')).toBeVisible();
+
+        // Phone touch (874x402): toggle button >= 44px height and zero horizontal overflow.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await phonePage.evaluate(() => {
+            localStorage.setItem(
+              "cloverhollow-visited-areas",
+              JSON.stringify(["plaza", "park"]),
+            );
+          });
+          await resetPaused(phonePage, "park");
+          await step(phonePage, 2);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+          await openMap(phonePage);
+          await phonePage.locator(".journal-treasures-btn").click();
+          await phonePage.locator(".journal-world-atlas-btn").click();
+
+          const phoneAtlas = phonePage.locator(".journal-world-atlas-overlay");
+          await expect(phoneAtlas).toBeVisible();
+          const phoneToggle = phoneAtlas.locator('[data-atlas-unvisited="true"]');
+          await expect(phoneToggle).toBeVisible();
+          const btnBox = await phoneToggle.boundingBox();
+          if (btnBox === null) throw new Error("Missing phone unvisited toggle button");
+          expect(btnBox.height).toBeGreaterThanOrEqual(44);
+
+          await phonePage.touchscreen.tap(
+            btnBox.x + btnBox.width / 2,
+            btnBox.y + btnBox.height / 2,
+          );
+          await expect(phoneToggle).toHaveAttribute("aria-pressed", "true");
+          await expect(
+            phoneAtlas.locator('.journal-world-atlas-item[data-area="plaza"]'),
+          ).toHaveCount(0);
+          await expect(
+            phoneAtlas.locator('.journal-world-atlas-item[data-area="park"]'),
+          ).toHaveCount(0);
+
+          const phoneOverflow = await phoneAtlas.evaluate((node) => {
+            const card = node.querySelector(".journal-world-atlas-card");
+            const grid = node.querySelector(".journal-world-atlas-grid");
+            return {
+              cardOverflow: card === null ? -1 : card.scrollWidth - card.clientWidth,
+              gridOverflow: grid === null ? -1 : grid.scrollWidth - grid.clientWidth,
+            };
+          });
+          expect(phoneOverflow.cardOverflow).toBeLessThanOrEqual(1);
+          expect(phoneOverflow.gridOverflow).toBeLessThanOrEqual(1);
+
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await phonePage.screenshot({
+              path: "art/review/m508-atlas-unvisited-filter-874.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-visited-areas");
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

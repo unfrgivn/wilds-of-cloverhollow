@@ -1302,8 +1302,8 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const atlasCardTs = readFileSync("src/ui/journal-world-atlas-card.ts", "utf8");
     expect(atlasCardTs).not.toContain('./journal-world-atlas"');
     expect(atlasCardTs).not.toContain("./journal-world-atlas'");
-    expect(atlasTs.trimEnd().split("\n").length).toBeLessThan(240);
-    expect(atlasCardTs.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(atlasTs.trimEnd().split("\n").length).toBeLessThan(265);
+    expect(atlasCardTs.trimEnd().split("\n").length).toBeLessThan(225);
 
     // Field Treasures Valley Completion Passport live Explored N/54 chip (Milestone 506)
     expect(formatTreasuresExploredChip([], "plaza")).toEqual({

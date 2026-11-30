@@ -1,4 +1,4 @@
-import type { MinigameKey, MinigameRecords } from "./minigame-records";
+import type { MinigameRecords } from "./minigame-records";
 
 export type ValleyGameId = "claw" | "skee" | "mole" | "comet" | "cook" | "fish" | "taco";
 export type ValleyGameHostCast = "arcade-keeper" | "fae" | "lifeguard" | "taco-chef";
@@ -112,12 +112,18 @@ function buildGameEntry(spec: GameSpec, best: number, prizesTotal: number): Vall
   };
 }
 
-/** Evaluates a single score-tracked Valley Game's live Star Trophy entry, or null if best <= 0. */
-export function evaluateMinigameTrophy(game: MinigameKey, best: number): ValleyGameEntry | null {
+/** Evaluates a single Valley Game's live Star Trophy entry, or null if best <= 0. */
+export function evaluateMinigameTrophy(
+  game: ValleyGameId,
+  best: number,
+  prizesTotal?: number,
+): ValleyGameEntry | null {
   const cleanBest = sanitizeCount(best);
   if (cleanBest <= 0) return null;
   const spec = VALLEY_GAME_SPECS.find((item) => item.id === game);
-  return spec === undefined ? null : buildGameEntry(spec, cleanBest, DEFAULT_PRIZES_TOTAL);
+  const rawTotal = sanitizeCount(prizesTotal);
+  const total = rawTotal > 0 ? rawTotal : DEFAULT_PRIZES_TOTAL;
+  return spec === undefined ? null : buildGameEntry(spec, cleanBest, total);
 }
 
 /** Projects persisted MinigameRecords & collected arcade prizes into the 7-game Trophy Ledger. */

@@ -1,5 +1,7 @@
 .journal-world-atlas-overlay[hidden],
-.journal-world-atlas-btn[hidden] { display: none; }
+.journal-world-atlas-btn[hidden],
+.journal-world-atlas-unvisited-btn[hidden],
+.journal-world-atlas-empty[hidden] { display: none; }
 
 .journal-world-atlas-btn {
   display: inline-flex; align-items: center; gap: 5px;
@@ -77,6 +79,40 @@
   border-color: var(--sticker-ink);
   background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
   box-shadow: inset 0 0 0 1.5px #c98f22;
+}
+.journal-world-atlas-unvisited-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 24px; padding: 2px 9px; box-sizing: border-box;
+  border: 2px solid var(--sticker-ink); border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
+  color: var(--sticker-ink); font: 900 10.5px/1.2 var(--sticker-font);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform 100ms ease-out, background-color 100ms ease-out;
+}
+.journal-world-atlas-unvisited-btn.is-done {
+  border-color: #59854c;
+  background: linear-gradient(180deg, #f3fbf0 0%, #dcf0d4 100%);
+  color: #2f5226;
+}
+.journal-world-atlas-unvisited-btn[aria-pressed="true"] {
+  border-color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fff4b8 0%, #f6cf4f 100%);
+  box-shadow: inset 0 0 0 1.5px #fffaf0, 0 1.5px 0 #47321f33;
+  color: var(--sticker-ink);
+}
+.journal-world-atlas-unvisited-btn[aria-pressed="true"].is-done {
+  box-shadow: inset 0 0 0 1.5px #c98f22, 0 1.5px 0 #47321f33;
+}
+.journal-world-atlas-empty {
+  margin: 6px 0; padding: 18px 14px; flex: 1 1 auto;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 2px solid var(--sticker-ink); border-radius: 16px;
+  background: linear-gradient(180deg, #fff8d6 0%, #f7e4a0 100%);
+  box-shadow: inset 0 0 0 1.5px #fffdf6, 0 2px 0 #47321f22;
+  color: var(--sticker-ink); font-size: 13px; font-weight: 900; line-height: 1.35;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .journal-world-atlas-close {
   flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
@@ -207,6 +243,7 @@
 }
 
 .journal-world-atlas-btn:focus-visible,
+.journal-world-atlas-unvisited-btn:focus-visible,
 .journal-world-atlas-close:focus-visible,
 .journal-world-atlas-filter:focus-visible,
 .journal-world-atlas-item:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
@@ -218,6 +255,9 @@
   .journal-world-atlas-btn.is-complete:hover {
     background: linear-gradient(180deg, #fff6c6 0%, #f8d45c 100%);
   }
+  .journal-world-atlas-unvisited-btn:hover:not([aria-pressed="true"]) {
+    background: #fff3cb; transform: translateY(-1px);
+  }
   .journal-world-atlas-close:hover { background: #fff9e6; transform: scale(1.05); }
   .journal-world-atlas-filter:hover:not(.is-active) {
     background: #fff3cb; transform: translateY(-1px);
@@ -228,17 +268,20 @@
 
 @media (prefers-reduced-motion: reduce) {
   .journal-world-atlas-card { animation: none; }
-  .journal-world-atlas-btn, .journal-world-atlas-close,
+  .journal-world-atlas-btn, .journal-world-atlas-unvisited-btn, .journal-world-atlas-close,
   .journal-world-atlas-filter, .journal-world-atlas-item { transition: none; }
-  .journal-world-atlas-btn:hover, .journal-world-atlas-close:hover,
-  .journal-world-atlas-filter:hover, .journal-world-atlas-item:hover { transform: none; }
+  .journal-world-atlas-btn:hover, .journal-world-atlas-unvisited-btn:hover,
+  .journal-world-atlas-close:hover, .journal-world-atlas-filter:hover,
+  .journal-world-atlas-item:hover { transform: none; }
 }
 :root[data-reduced-motion="on"] .journal-world-atlas-card { animation: none; }
 :root[data-reduced-motion="on"] .journal-world-atlas-btn,
+:root[data-reduced-motion="on"] .journal-world-atlas-unvisited-btn,
 :root[data-reduced-motion="on"] .journal-world-atlas-close,
 :root[data-reduced-motion="on"] .journal-world-atlas-filter,
 :root[data-reduced-motion="on"] .journal-world-atlas-item { transition: none; }
 :root[data-reduced-motion="on"] .journal-world-atlas-btn:hover,
+:root[data-reduced-motion="on"] .journal-world-atlas-unvisited-btn:hover,
 :root[data-reduced-motion="on"] .journal-world-atlas-close:hover,
 :root[data-reduced-motion="on"] .journal-world-atlas-filter:hover,
 :root[data-reduced-motion="on"] .journal-world-atlas-item:hover { transform: none; }
@@ -254,6 +297,8 @@
   .journal-world-atlas-title { font-size: 13px; }
   .journal-world-atlas-count { padding: 1px 8px; font-size: 9.6px; }
   .journal-world-atlas-explored { padding: 1px 7px; font-size: 9.2px; }
+  .journal-world-atlas-unvisited-btn { min-height: 22px; padding: 1px 7px; font-size: 9.4px; }
+  .journal-world-atlas-empty { padding: 12px 10px; font-size: 11px; }
   .journal-world-atlas-filters {
     flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding-bottom: 1px;
     scrollbar-width: none;
@@ -272,6 +317,9 @@
 
 :root[data-touch="on"] .journal-world-atlas-btn,
 :root[data-touch="on"] .journal-world-atlas-close { min-height: 44px; min-width: 44px; }
+:root[data-touch="on"] .journal-world-atlas-unvisited-btn {
+  min-height: 44px; padding: 6px 11px; font-size: 10.6px;
+}
 :root[data-touch="on"] .journal-world-atlas-filters { margin-top: 2px; }
 :root[data-touch="on"] .journal-world-atlas-filter {
   min-height: 44px; padding: 6px 11px; font-size: 10.8px;

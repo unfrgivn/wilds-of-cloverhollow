@@ -887,7 +887,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(106);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(107);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];

@@ -2114,4 +2114,103 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Multi-foe formation target badge, live fizz percent & Tab target switching",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "bay-duo", 25);
+      await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+
+      const plates = page.locator(".battle-foe-plate");
+      await expect(plates).toHaveCount(2);
+      const first = plates.nth(0);
+      const second = plates.nth(1);
+
+      // Targeted 1st foe displays ▶ badge, 100% fizz, and Tab-switch tooltip.
+      await expect(first).toHaveClass(/is-targeted/);
+      await expect(first.locator(".battle-foe-target-badge")).toBeVisible();
+      await expect(first.locator(".battle-foe-target-badge")).toHaveText("▶");
+      await expect(first.locator(".battle-foe-pct")).toBeVisible();
+      await expect(first.locator(".battle-foe-pct")).toHaveText("100%");
+      await expect(first).toHaveAttribute(
+        "title",
+        /^Targeted: .+ \(100% fizz · Tab to switch\)$/,
+      );
+
+      // Untargeted 2nd foe hides ▶ badge, displays 100% fizz, and Click/Tab tooltip.
+      await expect(second).not.toHaveClass(/is-targeted/);
+      await expect(second.locator(".battle-foe-target-badge")).toBeHidden();
+      await expect(second.locator(".battle-foe-pct")).toBeVisible();
+      await expect(second.locator(".battle-foe-pct")).toHaveText("100%");
+      await expect(second).toHaveAttribute(
+        "title",
+        /^Target .+ \(100% fizz · Click or Tab\)$/,
+      );
+
+      // Real Tab press shifts ▶ golden badge & targeted state cleanly to 2nd foe.
+      await page.keyboard.press("Tab");
+      await step(page, 2);
+      expect((await readBattle(page))?.targetIndex).toBe(1);
+      await expect(second).toHaveClass(/is-targeted/);
+      await expect(second.locator(".battle-foe-target-badge")).toBeVisible();
+      await expect(second.locator(".battle-foe-target-badge")).toHaveText("▶");
+      await expect(second).toHaveAttribute(
+        "title",
+        /^Targeted: .+ \(100% fizz · Tab to switch\)$/,
+      );
+      await expect(first).not.toHaveClass(/is-targeted/);
+      await expect(first.locator(".battle-foe-target-badge")).toBeHidden();
+
+      // Shift+Tab cycles cleanly back to 1st foe.
+      await page.keyboard.press("Shift+Tab");
+      await step(page, 2);
+      expect((await readBattle(page))?.targetIndex).toBe(0);
+      await expect(first).toHaveClass(/is-targeted/);
+      await expect(first.locator(".battle-foe-target-badge")).toBeVisible();
+
+      // Land a Soothe hit on 1st foe and verify live fizz % drops below 100%.
+      await tapKey(page, "Enter");
+      await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+      const droppedText = (await first.locator(".battle-foe-pct").textContent()) ?? "";
+      const droppedPct = Number.parseInt(droppedText, 10);
+      expect(droppedPct).toBeGreaterThanOrEqual(0);
+      expect(droppedPct).toBeLessThan(100);
+      await expect(first.locator(".battle-foe-pct")).toHaveText(`${droppedPct}%`);
+      await expect(first).toHaveAttribute(
+        "title",
+        new RegExp(`^Targeted: .+ \\(${droppedPct}% fizz · Tab to switch\\)$`),
+      );
+
+      // Verify plates, ▶ badges, and % chips fit cleanly inside bounds.
+      for (const idx of [0, 1] as const) {
+        const plateBox = await plates.nth(idx).boundingBox();
+        const pctBox = await plates.nth(idx).locator(".battle-foe-pct").boundingBox();
+        if (plateBox === null || pctBox === null) {
+          throw new Error(`Expected bounding boxes for foe plate ${idx}`);
+        }
+        expect(plateBox.x).toBeGreaterThanOrEqual(0);
+        expect(plateBox.x + plateBox.width).toBeLessThanOrEqual(1280);
+        expect(pctBox.x + pctBox.width).toBeLessThanOrEqual(plateBox.x + plateBox.width + 1);
+      }
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await step(page, 8);
+        await page.screenshot({
+          path: "art/review/m547-battle-multi-foe-target-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      expect(errors).toEqual([]);
+    },
+  );
 });

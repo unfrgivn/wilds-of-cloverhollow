@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 547 + Milestone 546 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Soundtrack Album `Area Theme` (`resetBtn`) & Charm Pins `Unpin All` (`clearBtn`) Keyboard Focus-Recovery Bugfixes + Three Pure Zero-Cycle Headroom Splits (`battle-energy-meter.ts`, `battle-vfx-whack.ts`, `journal-field-note-prizes.ts`), Battle `TOGETHER!` Live Active-Party Watercolor Medallion Stack & Combo Preview (`src/ui/battle-together-polish.{ts,css}`, `106` guarded CSS files) + W3C ARIA 1.2 `role="progressbar"` Sparkle Charge Meter & Descriptive Battle Tool Assist Tooltips, Valley Sky Almanac `↺ Auto` Focus-Recovery Bugfix & Close Tooltip + Historic 100% Global `<= 315`-Line `src/` Architecture Gate Across All 653 Non-`types.ts` Modules, 51/51 Non-Shrinking UI Card/Banner/Medallion Entrances Closure + battle-commands-assists/puzzles-defs Splits, Ranger Fern's Valley Sky Almanac Live Bubblegum Bay Signature Fish Catch Boosts & One-Tap `↺ Auto` Reset Pill (`R`) + Soundtrack Album Cutscene Stingers Live Audition Progress Sweep & Hover Tooltips, 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Pause Gate + Hairline Countdown Strip + Harmony Flute Shrine Wheel ARIA Progressbar & `♪ N/M` Pill, Docked Journal `MAP` Full Map `(F)` & Dream Blessings Chip Tooltips + iOS Device Build, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Clubhouse Microwave Fae Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Medallion, Chef Mateo's Taco Truck Expression-Reactive Customer Medallions & Catch Book ARIA Progressbar, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, 15-of-15 Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Filter Bars & Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Row, Live Dream Encore Battle HUD Pill, 100% 10-of-10 Field Treasures Completion Album ARIA Progressbars, Fullscreen Valley Map Landmark Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 548 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Battle Multi-Foe Formation Target Badge (`▶`), Live Fizz `%` Readout & `(Tab)` Target Switching (`src/ui/battle-foes.ts`, `src/ui/battle-foes-polish.css`, `src/shell/input-shortcuts.ts`, `107` guarded CSS files) + Cozy Rest Plaque Live Party Companion Watercolor Portrait Stack (`src/ui/rest-plaque.{ts,css}`, `src/shell/vitals-flow.ts`), Soundtrack Album & Charm Pins Keyboard Focus-Recovery Bugfixes + battle-energy-meter/battle-vfx-whack/journal-field-note-prizes Splits, Battle `TOGETHER!` Live Active-Party Watercolor Medallion Stack & Combo Preview + ARIA Sparkle Charge Meter & Tool Assist Tooltips, Valley Sky Almanac `↺ Auto` Focus-Recovery Bugfix & Close Tooltip + Historic 100% Global `<= 315`-Line `src/` Architecture Gate Across All 653 Non-`types.ts` Modules, 51/51 Non-Shrinking UI Card/Banner/Medallion Entrances Closure, Ranger Fern's Valley Sky Almanac Live Signature Fish Boosts & `↺ Auto` Pill + Soundtrack Stingers Audition Sweep, 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Pause + Hairline Countdown Strip + Harmony Flute Wheel ARIA Progressbar & `♪ N/M` Pill, Docked Journal `MAP` Full Map `(F)` & Dream Blessings Tooltips + iOS Device Build, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Clubhouse Microwave Fae Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Medallion, Chef Mateo's Taco Truck Expression-Reactive Customer Medallions & Catch Book ARIA Progressbar, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, 15-of-15 Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Filter Bars & Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Row, Live Dream Encore Battle HUD Pill, 100% 10-of-10 Field Treasures Completion Album ARIA Progressbars, Fullscreen Valley Map Landmark Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2397,8 +2397,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   `aria-live="polite"`, `aria-atomic="true"`, wired via
   `VitalsController.setRestSpot` in `src/shell/vitals-flow.ts` and
   `src/shell/tick-effects.ts`) displaying Fae's lazily preloaded `"happy"`
-  circular watercolor medallion (`30 px` desktop / `24 px` phone), warm
-  human-friendly spot title (`RESTING · <Spot Name>`), biome pastel tint
+  circular watercolor medallion (`30 px` desktop / `24 px` phone) when solo or
+  an overlapping smiling circular watercolor stack (`26 px` desktop / `20 px`
+  phone via `restPartyCastIds` & `createPortraitMedallionStack`, strictly
+  spoiler-safe per §1.2) of Fae and all joined companions (`Maddie`, `Sue`,
+  `Jordan`) when traveling together (Milestone 547), warm human-friendly spot
+  title (`RESTING · <Spot Name>`), live party subtitle (`formatRestPartySubtitle`,
+  e.g. `Resting together · Fae, Maddie, Sue & Jordan`), biome pastel tint
   (`data-biome`), `♥ Rested & Refreshed` chip, and responsive stand-up hint
   (`Move or Z to stand` / `Tap to stand` on `:root[data-touch="on"]`), hiding
   immediately on movement, Photo Mode, area transitions, or any overlay. While
@@ -7617,10 +7622,15 @@ trunks keep its two exits.
     each species once, or via configured `Fixture.battleFormation`
     (`bay-duo`, `woods-duo`, `arcade-encore`) / `startFormationBattle`.
     `areaEntityAtlases` preloads formation partner atlases for those biomes.
-    During `command` phase with `>= 2` active foes, Left/Right edges or clicking
-    a `.battle-foe-plate` (`ActionFrame.target` via `TouchInput.tapTarget`)
-    switches `targetIndex`, moving the coral-gold `battle:target-indicator`
-    chevron over the targeted foe. Skills differentiate cleanly by
+    During `command` phase with `>= 2` active foes, Left/Right edges, `Tab` /
+    `Shift+Tab` (`src/shell/input-shortcuts.ts`), or clicking a `.battle-foe-plate`
+    (`ActionFrame.target` via `TouchInput.tapTarget`) switches `targetIndex`,
+    moving both the coral-gold `battle:target-indicator` chevron over the
+    targeted foe and the golden `▶` `.battle-foe-target-badge` pill on the
+    active `.battle-foe-plate` alongside a live tabular-nums `.battle-foe-pct`
+    remaining fizz `%` readout and zero-churn `formatFoePlateTooltip` hover
+    tooltips (`src/ui/battle-foes.ts`, `src/ui/battle-foes-polish.css`,
+    Milestone 547). Skills differentiate cleanly by
     `commandTargetScope`: `soothe` and `play` are single-target; Sue's `cast`
     splashes adjacent active foes (`|i - target| === 1`, 50% calm); Jordan's
     `juggle` ricochets across additional active foes (`65%` / `40%` on `great`,

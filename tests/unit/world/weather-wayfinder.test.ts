@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chunkGroups } from "../../../vite.config";
+import {
+  formatRestPartySubtitle,
+  restPartyCastIds,
+} from "../../../src/ui/rest-plaque";
 import { loadContent } from "../../../src/content/load";
 import {
   STAR_GEM_VARIABLES,
@@ -1280,5 +1284,47 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(atlasStyleCss).toContain(':root[data-touch="on"] .journal-world-atlas-unvisited-btn');
     expect(atlasStyleCss.indexOf(':root[data-touch="on"] .journal-world-atlas-unvisited-btn'))
       .toBeGreaterThan(atlasStyleCss.indexOf("@media (max-height: 500px)"));
+
+    // Cozy Rest Plaque live party companion portrait stack & §1.2 secrecy (Milestone 547)
+    expect(restPartyCastIds()).toEqual(["fae"]);
+    expect(restPartyCastIds([])).toEqual(["fae"]);
+    expect(restPartyCastIds(["jordan", "maddie", "fae", "maddie"])).toEqual([
+      "fae", "maddie", "jordan",
+    ]);
+    expect(restPartyCastIds(["jordan", "sue", "maddie", "milo", "hooded-kid"])).toEqual([
+      "fae", "maddie", "sue", "jordan",
+    ]);
+    expect(formatRestPartySubtitle(["fae"], "Cloverhollow Plaza")).toBe(
+      "Cloverhollow Plaza · Resting peacefully",
+    );
+    expect(formatRestPartySubtitle(["fae"], "  ")).toBe("Resting peacefully");
+    expect(formatRestPartySubtitle(["fae"])).toBe("Resting peacefully");
+    expect(formatRestPartySubtitle(["fae", "maddie"])).toBe("Resting together · Fae & Maddie");
+    expect(formatRestPartySubtitle(["fae", "maddie", "sue"])).toBe(
+      "Resting together · Fae, Maddie & Sue",
+    );
+    expect(formatRestPartySubtitle(["fae", "maddie", "sue", "jordan"], "Cloverhollow Plaza")).toBe(
+      "Resting together · Fae, Maddie, Sue & Jordan",
+    );
+
+    const restTs = readFileSync("src/ui/rest-plaque.ts", "utf8");
+    const restCss = readFileSync("src/ui/rest-plaque.css", "utf8");
+    const vitalsSrc = readFileSync("src/shell/vitals-flow.ts", "utf8");
+    expect(restTs.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(restTs.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
+    expect(restCss.trimEnd().split("\n").length).toBeLessThan(115);
+    expect(vitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(314);
+    expect(restTs).toContain("createPortraitMedallionStack(castIds");
+    expect(restTs).toContain("lastCastKey");
+    expect(restTs).toContain('"data-party-count"');
+    expect(vitalsSrc).toContain("partyIds: showRest ? state.party.map((m) => m.id) : undefined");
+    expect(restCss).toContain(".rest-plaque-stack");
+    expect(restCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(restCss).toContain(":focus-visible");
+    expect(restCss).toContain("#6b9e56");
+    expect(restCss).toContain("@media (forced-colors: active)");
+    expect(restCss).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(restCss).toContain(':root[data-reduced-motion="on"]');
+    expect(restCss).toContain("-webkit-touch-callout: none");
   });
 });

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 495 + Phase D + PR #80/#81/#82 Complete: Dream Memory Shrine 16-Boss Quick Filter Bar (`All`, `To Master`, `★★★` + `F`/`Shift+F` Cycling) & Live `0..48 ★` Star Mastery Progress Meter, Valley Sky Almanac 14-of-14 Journal Modal Keyboard Ergonomics Closure + decor-picker-chrome/battle-hud-icons Splits, 100% 73-of-73 Critterpedia Field Note Plaque Closure (`is-critter` Wild Critter Field Scout & Bond Plaque) + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts, Critterpedia Field Note Modal Repeat-Safe [/]/Home/End/Backspace & Vertical Scroll Ergonomics, 3-of-3 Battle Sub-Tray ARIA aria-describedby Linking & Historic <=365-Line Global src/ Gate + iOS Device Build, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 496 + Phase D + PR #80/#81/#82 Complete: Room Decor Cozy Style Mastery Progress Bar (`0..7` Milestones) & Clubhouse Visiting Friends Painted Watercolor Medallions + One-Tap Friend Invite Chips, Dream Memory Shrine 16-Boss Quick Filter Bar (`All`, `To Master`, `★★★` + `F`/`Shift+F` Cycling) & Live `0..48 ★` Star Mastery Progress Meter, Valley Sky Almanac 14-of-14 Journal Modal Keyboard Ergonomics Closure + decor-picker-chrome/battle-hud-icons Splits, 100% 73-of-73 Critterpedia Field Note Plaque Closure (`is-critter` Wild Critter Field Scout & Bond Plaque) + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts, Critterpedia Field Note Modal Repeat-Safe [/]/Home/End/Backspace & Vertical Scroll Ergonomics, 3-of-3 Battle Sub-Tray ARIA aria-describedby Linking & Historic <=365-Line Global src/ Gate + iOS Device Build, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -4137,6 +4137,31 @@ ios/            Capacitor iOS project (from Milestone 4).
       completes universal OS-modifier safety (`Ctrl`/`Meta`/`Alt` guard on non-`Escape` keys)
       and unmodified `Backspace` dismiss parity across `decor-picker.ts`, `encore-shrine.ts`,
       `discoveries.ts` (including `Digit1`–`Digit3`), `flute-wheel.ts`, and `travel-overlay.ts`.
+      **Cozy Room Style Mastery Progress Bar (`0..7`) & Visiting Friends Watercolor Medallions
+      (Milestone 496):** zero-cycle `src/ui/decor-picker-visitors.{ts,css}` (`183 < 185` lines TS,
+      `138 < 140` lines CSS, routed cleanly into `ui-overlays` with zero edits to
+      `src/ui/decor-picker.css`) extracts `buildVisitorsSection` (re-exported identically `===`
+      from slimmed `src/ui/decor-picker-sections.ts`, `353 -> 290 <= 365` lines) and exports pure
+      `DecorStyleProgress`, `evaluateDecorStyleProgress` (scoring the 4 purchasable Clubhouse
+      swatches beyond always-unlocked `classic` + Velvet Plush Pedestals + Wall Postcard Pinned +
+      Home Vinyl Record Set = `0..7` milestones), `visitorPortraitCast` (mapping all 6
+      `ClubhouseVisitorId`s to smiling watercolor bust portraits while enforcing strict §1.2
+      `milo_revealed` secrecy), `selectClubhouseVisitorState` (stepping cleanly via
+      `cycleClubhouseVisitor` with zero `src/core/` edits), and `buildDecorStyleBanner`. Prepended
+      inside `.decor-picker-body` in `src/ui/decor-picker.ts` (`250 < 260 <= 365` lines, which
+      also preserves `body.scrollTop` across in-place re-renders), `<div class="decor-style-banner">`
+      (explicitly non-`.decor-section` with `focusDecorSection` filtering `.decor-section` in
+      `src/ui/decor-picker-chrome.ts` `141 < 150` lines so `Digit1`–`Digit5` section jumps stay
+      100% intact, and sticky with a top parchment veil on `@media (min-height: 600px)`) displays
+      `COZY ROOM STYLE`, an emerald-to-gold `role="progressbar"` `.decor-style-meter` (`0..7`,
+      radiant gold `★ 7/7 Dream Home Styled!` at 100%), and 4 milestone chips (`Swatches N/4`,
+      `Velvet Pedestals`, `Wall Postcard`, `Home Vinyl`). `buildVisitorsSection` adds a guest count
+      pill (`N Friend(s)`), the active visitor's `38 px` (`30 px` phone) circular smiling
+      watercolor medallion (`.decor-visitor-medallion`), and (when `>= 2` friends are eligible) a
+      `role="group"` strip of one-tap `type="button"` `.decor-visitor-chip` pills (`aria-pressed`,
+      `20 px` / `18 px`-phone circular medallions, `>= 44 px` touch height under
+      `:root[data-touch="on"]` declared after `@media (max-height: 500px)`, keyboard focus identity
+      preserved via `[data-invite-visitor]` in `decorButtonIdentity`).
     - **Coin, Ticket & Fish Economy Rebalance (`content/arcade.json`,
       `content/treats.json`, `content/tunables.json`, `content/story/town/shops.ink`,
       `content/story/chapters/act2_bay.ink`, `content/story/systems/arcade.ink`):**

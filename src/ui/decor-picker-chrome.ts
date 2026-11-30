@@ -103,6 +103,7 @@ export function decorButtonIdentity(button: HTMLButtonElement): string | null {
   if (d.shelfReset !== undefined) return "[data-shelf-reset]";
   if (d.shelfPrize !== undefined) return `[data-shelf-prize="${d.shelfPrize}"]`;
   if (d.cycleVisitor !== undefined) return "[data-cycle-visitor]";
+  if (d.inviteVisitor !== undefined) return `[data-invite-visitor="${d.inviteVisitor}"]`;
   if (d.decorAmbiance !== undefined) return `[data-decor-ambiance="${d.decorAmbiance}"]`;
   return null;
 }
@@ -128,7 +129,8 @@ export function restoreDecorFocus(
 export function focusDecorSection(bodyEl: HTMLElement | null, index: number): boolean {
   if (bodyEl === null) return false;
   const sections = [...bodyEl.children].filter(
-    (child): child is HTMLElement => child instanceof HTMLElement && !child.hidden,
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement && child.classList.contains("decor-section") && !child.hidden,
   );
   const sec = sections[index];
   if (sec === undefined) return false;

@@ -190,7 +190,8 @@ export function createJournalWorldAtlas(
       if (!event.repeat && noMod && (key === "h" || key === "H") && latestSummary !== undefined) {
         const here = latestSummary.entries.find((e) => e.isCurrent && e.revealed);
         if (here !== undefined) {
-          stop(); if (activeFilter !== "all") activeFilter = here.landId;
+          stop(); if (unvisitedOnly) unvisitedOnly = false;
+          if (activeFilter !== "all") activeFilter = here.landId;
           openSpotlight(here); return true;
         }
       }

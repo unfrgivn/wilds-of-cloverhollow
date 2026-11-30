@@ -114,12 +114,13 @@ export function buildWorldAtlasShell(): WorldAtlasShell {
   );
   setAttribute(unvisitedBtn, "data-atlas-unvisited", "true");
   setAttribute(unvisitedBtn, "aria-pressed", "false");
-  unvisitedBtn.title = "Toggle unvisited areas only (V)";
+  unvisitedBtn.title = "Show only unvisited areas (V)";
   titleWrap.append(
     curator, makeAtlasCompassSvg("journal-world-atlas-emblem"), title, countPill, exploredPill,
     unvisitedBtn,
   );
   const closeBtn = makeAtlasButton("journal-world-atlas-close", "Close World Explorer Atlas", "×");
+  closeBtn.title = "Close World Explorer Atlas (Esc)";
   head.append(closeBtn);
   const filterBar = element("div", "journal-world-atlas-filters", card);
   setRegion(filterBar, "group", "Filter World Atlas by land");

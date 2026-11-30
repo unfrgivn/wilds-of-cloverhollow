@@ -1114,8 +1114,17 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       );
     }
     expect(atlasCardSrc).toContain('data-atlas-unvisited');
+    expect(atlasCardSrc).toContain('unvisitedBtn.title = "Show only unvisited areas (V)";');
+    expect(atlasCardSrc).toContain('closeBtn.title = "Close World Explorer Atlas (Esc)";');
     expect(atlasCardSrc).toContain("★ Every revealed area in this region has been explored!");
     expect(atlasModalSrc).toContain('code === "KeyV"');
+    const spotHIdx = atlasModalSrc.indexOf("e.isCurrent && e.revealed");
+    expect(spotHIdx).toBeGreaterThan(-1);
+    const spotHBlock = atlasModalSrc.slice(spotHIdx, spotHIdx + 220);
+    expect(spotHBlock).toContain("if (unvisitedOnly) unvisitedOnly = false;");
+    expect(spotHBlock.indexOf("if (unvisitedOnly) unvisitedOnly = false;")).toBeLessThan(
+      spotHBlock.indexOf("openSpotlight(here)"),
+    );
     expect(atlasStyleCss).toContain(".journal-world-atlas-unvisited-btn");
     expect(atlasStyleCss).toContain(".journal-world-atlas-unvisited-btn:focus-visible");
     expect(atlasStyleCss).toContain(".journal-world-atlas-empty");

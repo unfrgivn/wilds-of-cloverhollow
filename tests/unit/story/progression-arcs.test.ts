@@ -40,6 +40,8 @@ import {
   type InkFacts,
   type State,
 } from "../../../src/core";
+import * as blessings from "../../../src/core/blessings";
+import * as blessingsCatalog from "../../../src/core/blessings-catalog";
 import {
   CAST_MEMBER_IDS,
   evaluateCastDirectory,
@@ -745,5 +747,18 @@ describe("Story Chronicle and Cast Directory with Milo secrecy", () => {
     expect(postDir.metCount).toBe(22);
     expect(postDir.complete).toBe(true);
     expect(postDir.entries.find((e) => e.id === "milo")?.displayName).toBe("Milo");
+  });
+
+  it("re-exports blessings-catalog exports reference-identically with zero cycles", () => {
+    expect(blessings.KEEPSAKE_BLESSING_IDS).toBe(blessingsCatalog.KEEPSAKE_BLESSING_IDS);
+    expect(blessings.KEEPSAKE_BLESSINGS).toBe(blessingsCatalog.KEEPSAKE_BLESSINGS);
+    expect(blessings.isKeepsakeId).toBe(blessingsCatalog.isKeepsakeId);
+    expect(blessings.keepsakeBlessingFor).toBe(blessingsCatalog.keepsakeBlessingFor);
+
+    const blessingsSrc = readFileSync("src/core/blessings.ts", "utf8");
+    const catalogSrc = readFileSync("src/core/blessings-catalog.ts", "utf8");
+    expect(blessingsSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(catalogSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(catalogSrc).not.toMatch(/from\s+["']\.\/blessings["']/);
   });
 });

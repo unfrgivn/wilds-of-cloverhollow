@@ -306,21 +306,24 @@ export function createSaveBookmarks(
       }
     },
     handleKeydown: (event) => {
-      if (!openFlag || event.ctrlKey || event.metaKey || event.altKey || event.code === "Tab") {
-        return false;
-      }
+      if (
+        !openFlag || event.code === "Tab" ||
+        ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape")
+      ) return false;
       const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
-      if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB"].includes(event.code)) {
-        return stop();
-      }
-      if (event.repeat && ["Enter", "Space", "KeyZ", "BracketLeft", "BracketRight",
-        "Digit1", "Digit2", "Digit3", "Home", "End", "KeyC"].includes(event.code)) return stop();
+      if (event.repeat && (["Escape", "Backspace", "KeyX", "KeyB", "Enter", "Space", "KeyZ"]
+        .includes(event.code) || (!event.shiftKey && ["BracketLeft", "BracketRight", "Digit1",
+        "Digit2", "Digit3", "Home", "End", "KeyC"].includes(event.code)))) return stop();
       const navMap: Record<string, NavAction> = {
         Escape: "cancel", KeyX: "cancel", KeyB: "cancel", Backspace: "cancel", ArrowUp: "up",
-        ArrowDown: "down", BracketLeft: "up", BracketRight: "down", ArrowLeft: "left",
-        ArrowRight: "right", Enter: "confirm", Space: "confirm", KeyZ: "confirm",
+        ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm",
+        Space: "confirm", KeyZ: "confirm",
       };
-      const nav = navMap[event.code];
+      const unshiftedNav: Record<string, NavAction> = {
+        KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right",
+        BracketLeft: "up", BracketRight: "down",
+      };
+      const nav = navMap[event.code] ?? (!event.shiftKey ? unshiftedNav[event.code] : undefined);
       if (nav !== undefined) { performNav(nav); return stop(); }
       const slotMap: Record<string, SlotIndex> = {
         Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3,

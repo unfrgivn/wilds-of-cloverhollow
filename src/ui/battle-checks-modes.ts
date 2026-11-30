@@ -41,6 +41,11 @@ export function createClassicBattleChecks(): {
   ring.append(rim, ink, target);
 
   const meter = element("div", "battle-charge-meter");
+  meter.setAttribute("role", "progressbar");
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", "100");
+  meter.setAttribute("aria-valuenow", "0");
+  meter.setAttribute("aria-label", "Charge meter");
   const fill = element("div", "battle-charge-fill");
   const goodBand = element("div", "battle-charge-good");
   const greatBand = element("div", "battle-charge-great");
@@ -50,10 +55,17 @@ export function createClassicBattleChecks(): {
   const chain = element("div", "battle-chain");
   const chainTarget = element("div", "battle-chain-target");
   const beats = element("div", "battle-chain-beats");
+  beats.setAttribute("role", "progressbar");
+  beats.setAttribute("aria-valuemin", "0");
+  beats.setAttribute("aria-valuemax", "1");
+  beats.setAttribute("aria-valuenow", "0");
+  beats.setAttribute("aria-label", "Beat chain progress: 0 of 1");
   chain.append(chainTarget, beats);
 
   // A catch: three lane dots, the catch circle, and the toys in flight.
   const catchLayer = element("div", "battle-catch");
+  catchLayer.setAttribute("role", "region");
+  catchLayer.setAttribute("aria-label", "Toy catch lane");
   const laneDots = [0, 1, 2].map(() => element("span", "battle-catch-lane"));
   const catcher = element("div", "battle-catch-ring");
   const toys = element("div", "battle-catch-toys");
@@ -66,6 +78,11 @@ export function createClassicBattleChecks(): {
   const track = element("div", "battle-lean-track");
   const star = starIcon();
   const puffDots = element("div", "battle-lean-puffs");
+  puffDots.setAttribute("role", "progressbar");
+  puffDots.setAttribute("aria-valuemin", "0");
+  puffDots.setAttribute("aria-valuemax", "1");
+  puffDots.setAttribute("aria-valuenow", "0");
+  puffDots.setAttribute("aria-label", "Wind balance progress: 0 of 1");
   leanLayer.append(...swooshes, track, star, puffDots);
 
   const layers: readonly (HTMLElement | SVGSVGElement)[] = [
@@ -110,7 +127,9 @@ export function createClassicBattleChecks(): {
         meter.style.top = `${view.y}px`;
         meter.style.width = `${view.width}px`;
         meter.style.height = `${view.height}px`;
-        fill.style.height = `${clamp01(view.fill) * 100}%`;
+        const fillRatio = clamp01(view.fill);
+        fill.style.height = `${fillRatio * 100}%`;
+        setAttribute(meter, "aria-valuenow", String(Math.round(fillRatio * 100)));
         goodBand.style.bottom = `${view.good[0] * 100}%`;
         goodBand.style.height = `${(view.good[1] - view.good[0]) * 100}%`;
         greatBand.style.bottom = `${view.great[0] * 100}%`;
@@ -164,19 +183,26 @@ export function createClassicBattleChecks(): {
         star.style.top = `${y}px`;
         while (dotNodes.length < view.puffs.length) {
           const dot = element("span", "battle-lean-puff");
+          dot.setAttribute("aria-hidden", "true");
           puffDots.append(dot);
           dotNodes.push(dot);
         }
+        let held = 0;
         dotNodes.forEach((dot, index) => {
           const puff = view.puffs[index];
           dot.hidden = puff === undefined;
           if (puff === undefined) return;
+          if (puff.result === "hit") held += 1;
           dot.classList.toggle("is-blowing", puff.blowing);
           dot.classList.toggle("is-hit", puff.result === "hit");
           dot.classList.toggle("is-miss", puff.result === "miss");
           dot.style.left = `${x + (index - (view.puffs.length - 1) / 2) * PUFF_SPACING}px`;
           dot.style.top = `${y - height / 2 - PUFF_GAP}px`;
         });
+        const puffTotal = view.puffs.length;
+        setAttribute(puffDots, "aria-valuemax", String(Math.max(1, puffTotal)));
+        setAttribute(puffDots, "aria-valuenow", String(held));
+        setAttribute(puffDots, "aria-label", `Wind balance progress: ${held} of ${puffTotal}`);
         // The puff blowing now: three swooshes, four when it pushes harder,
         // each drifting its length in toward Fae and fading as it goes.
         const blowing = view.puffs.find((puff) => puff.blowing);
@@ -209,20 +235,27 @@ export function createClassicBattleChecks(): {
         }
         while (icons.length < view.beats.length) {
           const icon = element("span", "battle-chain-beat");
+          icon.setAttribute("aria-hidden", "true");
           icon.append(chainIcon(view.look));
           beats.append(icon);
           icons.push(icon);
         }
+        let hits = 0;
         icons.forEach((icon, index) => {
           const beat = view.beats[index];
           icon.hidden = beat === undefined || !beat.appeared;
           if (beat === undefined) return;
+          if (beat.result === "hit") hits += 1;
           icon.classList.toggle("is-hit", beat.result === "hit");
           icon.classList.toggle("is-miss", beat.result === "miss");
           const p = clamp01(beat.progress);
           icon.style.left = `${view.from.x + (view.to.x - view.from.x) * p}px`;
           icon.style.top = `${view.from.y + (view.to.y - view.from.y) * p}px`;
         });
+        const beatTotal = view.beats.length;
+        setAttribute(beats, "aria-valuemax", String(Math.max(1, beatTotal)));
+        setAttribute(beats, "aria-valuenow", String(hits));
+        setAttribute(beats, "aria-label", `Beat chain progress: ${hits} of ${beatTotal}`);
         onGrade(view.grade, view.to.x, view.to.y - view.radius - GRADE_GAP);
       }
     },

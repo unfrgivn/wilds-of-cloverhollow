@@ -83,6 +83,17 @@ import {
 } from "../../../src/render/battle-vfx-harmony";
 import { TouchInput } from "../../../src/platform/touch";
 import {
+  battleCheckKindTag,
+  createMidBattleChecks,
+  isMidCheckView,
+  type BattleCheckView,
+} from "../../../src/ui/battle-checks";
+import {
+  battleCheckKindTag as battleCheckKindTagDirect,
+  createMidBattleChecks as createMidBattleChecksDirect,
+  isMidCheckView as isMidCheckViewDirect,
+} from "../../../src/ui/battle-checks-mid";
+import {
   chainIcon,
   peekabooEyesIcon,
   peekabooStarIcon,
@@ -714,5 +725,87 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/render/battle-vfx-harmony.ts"));
     expect(matchedHarmonyVfx?.name).toBe("render-engine");
+
+    // Milestone 556: 11-of-11 Battle Action-Checks ARIA 1.2 progressbars, badges & mid split
+    expect(battleCheckKindTag).toBe(battleCheckKindTagDirect);
+    expect(createMidBattleChecks).toBe(createMidBattleChecksDirect);
+    expect(isMidCheckView).toBe(isMidCheckViewDirect);
+    const expectedTags: Record<BattleCheckView["kind"], string> = {
+      ring: "✦ RING",
+      charge: "⚡ CHARGE",
+      chain: "★ CHAIN",
+      catch: "🧤 CATCH",
+      lean: "🍃 BALANCE",
+      trace: "🎨 TRACE",
+      peekaboo: "👀 PEEKABOO",
+      echo: "♪ ECHO",
+      "which-one": "🎪 WHICH CUP",
+      whack: "🔨 WHACK",
+      "spin-snag": "➰ SPIN-SNAG",
+    };
+    const allKinds: readonly BattleCheckView["kind"][] = [
+      "ring", "charge", "chain", "catch", "lean", "trace", "peekaboo", "echo",
+      "which-one", "whack", "spin-snag",
+    ];
+    for (const kind of allKinds) {
+      expect(battleCheckKindTag(kind)).toBe(expectedTags[kind]);
+    }
+    const stubMid = {
+      grade: null,
+      hint: null,
+      hintAt: { x: 0, y: 0 },
+    };
+    expect(isMidCheckView({
+      ...stubMid, kind: "trace", rect: { x: 0, y: 0, width: 100, height: 100 },
+      brush: { x: 0, y: 0 }, points: [], checkpoint: 0, dry: 0, results: [],
+    })).toBe(true);
+    expect(isMidCheckView({
+      ...stubMid, kind: "peekaboo", track: { x: 0, y: 0, width: 100, height: 20 },
+      progress: 0, status: "safe", peeks: [],
+    })).toBe(true);
+    expect(isMidCheckView({
+      ...stubMid, kind: "echo", x: 0, y: 0, phase: "demo", sequence: [], results: [],
+      litNote: null, demoIndex: 0, entered: 0, time: 1,
+    })).toBe(true);
+    expect(isMidCheckView({
+      ...stubMid, kind: "ring", x: 0, y: 0, radius: 50, progress: 0, target: 0.5,
+    })).toBe(false);
+    expect(isMidCheckView({
+      ...stubMid, kind: "charge", x: 0, y: 0, width: 20, height: 80, fill: 0,
+      great: [0.6, 0.8], good: [0.4, 0.9],
+    })).toBe(false);
+
+    const checksSrc = readFileSync("src/ui/battle-checks.ts", "utf8");
+    const checksMidSrc = readFileSync("src/ui/battle-checks-mid.ts", "utf8");
+    const checksMidCss = readFileSync("src/ui/battle-checks-mid.css", "utf8");
+    const checksModesSrc = readFileSync("src/ui/battle-checks-modes.ts", "utf8");
+    expect(checksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(165);
+    expect(checksMidSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(200);
+    expect(checksMidCss.trimEnd().split("\n").length).toBeLessThan(75);
+    expect(checksModesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(checksMidSrc).not.toMatch(/from\s+["']\.\/battle-checks["']/);
+    expect(checksModesSrc).not.toMatch(/from\s+["']\.\/battle-checks["']/);
+    expect(checksSrc).toContain('from "./battle-checks-mid"');
+    expect(checksSrc).toContain('element("span", "battle-check-kind-tag")');
+    expect(checksSrc).toContain('element("span", "battle-check-hint-text")');
+    expect(checksSrc).toContain('setAttribute(hint, "data-check-kind", view.kind)');
+    expect(checksModesSrc).toContain('meter.setAttribute("role", "progressbar")');
+    expect(checksModesSrc).toContain('meter.setAttribute("aria-label", "Charge meter")');
+    expect(checksModesSrc).toContain('beats.setAttribute("role", "progressbar")');
+    expect(checksModesSrc).toContain("Beat chain progress:");
+    expect(checksModesSrc).toContain('puffDots.setAttribute("role", "progressbar")');
+    expect(checksModesSrc).toContain("Wind balance progress:");
+    expect(checksModesSrc).toContain('catchLayer.setAttribute("role", "region")');
+    expect(checksModesSrc).toContain('catchLayer.setAttribute("aria-label", "Toy catch lane")');
+    expect(checksMidSrc).toContain('node.setAttribute("role", "progressbar")');
+    expect(checksMidSrc).toContain("Paint trace progress");
+    expect(checksMidSrc).toContain("Peekaboo sneak progress");
+    expect(checksMidSrc).toContain("Echo melody progress");
+    expect(checksMidSrc).toContain("Echo chime time remaining");
+    expect(checksMidSrc).toContain("button.title = `${meta.label} chime (${meta.dir})`;");
+    const matchedChecksMid = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-checks-mid.ts"));
+    expect(matchedChecksMid?.name).toBe("ui-overlays");
   });
 });

@@ -2451,4 +2451,203 @@ test.describe("advanced battle systems", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "@smoke 11-of-11 battle checks ARIA 1.2 progressbars, echo tooltips & hint mechanic badges",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const measureBadgeContrast = async (): Promise<number> =>
+        page.evaluate(() => {
+          const el = document.querySelector(".battle-check-kind-tag");
+          if (!(el instanceof HTMLElement)) return 0;
+          const style = getComputedStyle(el);
+          const parse = (c: string): number[] => c.match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+          const ch = (v: number): number => {
+            const p = v / 255;
+            return p <= 0.03928 ? p / 12.92 : ((p + 0.055) / 1.055) ** 2.4;
+          };
+          const lum = (c: string): number => {
+            const [r = 0, g = 0, b = 0] = parse(c);
+            return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+          };
+          const fg = lum(style.color);
+          const bg = lum(style.backgroundColor);
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+        });
+
+      // 1. Classic Ring, Charge, Chain, Catch & Lean + Mid Trace & Peekaboo ARIA progressbars.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      const checkHint = page.locator(".battle-check-hint");
+      await page.goto("/cloverhollow/ui-gallery.html?state=battle-timing&touch=0");
+      await page.waitForFunction(
+        () => document.querySelector("#gallery[data-ready='true']") !== null,
+      );
+      await page.evaluate(() => {
+        window.__stickerGallery.renderCheck({
+          kind: "ring",
+          x: 640,
+          y: 260,
+          radius: 68,
+          progress: 0.45,
+          target: 0.72,
+          grade: null,
+          hint: "Press when the ring meets the green!",
+          hintAt: { x: 640, y: 360 },
+        });
+      });
+      await expect(checkHint).toBeVisible();
+      await expect(checkHint).toHaveAttribute("data-check-kind", "ring");
+      await expect(checkHint.locator(".battle-check-kind-tag")).toHaveText("✦ RING");
+      expect(await measureBadgeContrast()).toBeGreaterThanOrEqual(4.5);
+
+      await page.goto("/cloverhollow/ui-gallery.html?state=battle-charge&touch=0");
+      await page.waitForFunction(
+        () => document.querySelector("#gallery[data-ready='true']") !== null,
+      );
+      await expect(checkHint).toBeVisible();
+      await expect(checkHint).toHaveAttribute("data-check-kind", "charge");
+      await expect(checkHint.locator(".battle-check-kind-tag")).toHaveText("⚡ CHARGE");
+      const chargeMeter = page.locator('.battle-charge-meter[role="progressbar"]');
+      await expect(chargeMeter).toBeVisible();
+      await expect(chargeMeter).toHaveAttribute("aria-valuemin", "0");
+      await expect(chargeMeter).toHaveAttribute("aria-valuemax", "100");
+      await expect(chargeMeter).toHaveAttribute("aria-valuenow", "55");
+      await expect(chargeMeter).toHaveAttribute("aria-label", "Charge meter");
+      expect(await measureBadgeContrast()).toBeGreaterThanOrEqual(4.5);
+
+      await page.goto("/cloverhollow/ui-gallery.html?state=battle-chain&touch=0");
+      await page.waitForFunction(
+        () => document.querySelector("#gallery[data-ready='true']") !== null,
+      );
+      await expect(checkHint).toHaveAttribute("data-check-kind", "chain");
+      await expect(checkHint.locator(".battle-check-kind-tag")).toHaveText("★ CHAIN");
+      const chainBeats = page.locator('.battle-chain-beats[role="progressbar"]');
+      await expect(chainBeats).toHaveAttribute("aria-valuemax", "2");
+      await expect(chainBeats).toHaveAttribute("aria-valuenow", "1");
+      await expect(chainBeats).toHaveAttribute("aria-label", "Beat chain progress: 1 of 2");
+
+      await page.goto("/cloverhollow/ui-gallery.html?state=battle-catch&touch=0");
+      await page.waitForFunction(
+        () => document.querySelector("#gallery[data-ready='true']") !== null,
+      );
+      await expect(checkHint).toHaveAttribute("data-check-kind", "catch");
+      await expect(checkHint.locator(".battle-check-kind-tag")).toHaveText("🧤 CATCH");
+      await expect(page.locator('.battle-catch[role="region"]')).toHaveAttribute(
+        "aria-label",
+        "Toy catch lane",
+      );
+
+      await page.goto("/cloverhollow/ui-gallery.html?state=battle-lean&touch=0");
+      await page.waitForFunction(
+        () => document.querySelector("#gallery[data-ready='true']") !== null,
+      );
+      const leanPuffs = page.locator('.battle-lean-puffs[role="progressbar"]');
+      await expect(leanPuffs).toHaveAttribute("aria-valuemax", "2");
+      await expect(leanPuffs).toHaveAttribute("aria-valuenow", "1");
+      await expect(leanPuffs).toHaveAttribute("aria-label", "Wind balance progress: 1 of 2");
+
+      await page.goto("/cloverhollow/ui-gallery.html?state=battle-trace&touch=0");
+      await page.waitForFunction(
+        () => document.querySelector("#gallery[data-ready='true']") !== null,
+      );
+      await expect(checkHint).toHaveAttribute("data-check-kind", "trace");
+      await expect(checkHint.locator(".battle-check-kind-tag")).toHaveText("🎨 TRACE");
+      const traceDots = page.locator('.battle-trace-dots[role="progressbar"]');
+      await expect(traceDots).toHaveAttribute("aria-valuemin", "0");
+      await expect(traceDots).toHaveAttribute("aria-label", /^Paint trace progress: 0 of \d+$/);
+
+      await page.goto("/cloverhollow/ui-gallery.html?state=battle-peekaboo&touch=0");
+      await page.waitForFunction(
+        () => document.querySelector("#gallery[data-ready='true']") !== null,
+      );
+      const peekTrack = page.locator('.battle-peekaboo-track[role="progressbar"]');
+      await expect(peekTrack).toHaveAttribute("aria-valuemin", "0");
+      await expect(peekTrack).toHaveAttribute("aria-valuemax", "100");
+      await expect(peekTrack).toHaveAttribute("aria-valuenow", "58");
+      await expect(peekTrack).toHaveAttribute("aria-label", "Peekaboo sneak progress");
+
+      // 3. Echo check on desktop 1280x720 and phone touch 874x402.
+      const verifyEcho = async (
+        width: number,
+        height: number,
+        touch: 0 | 1,
+        capturePath: string,
+      ): Promise<void> => {
+        await page.setViewportSize({ width, height });
+        await page.goto(`/cloverhollow/ui-gallery.html?state=battle-echo&touch=${touch}`);
+        await page.waitForFunction(
+          () => document.querySelector("#gallery[data-ready='true']") !== null,
+        );
+        const hint = page.locator(".battle-check-hint");
+        const tag = hint.locator(".battle-check-kind-tag");
+        await expect(hint).toBeVisible();
+        await expect(hint).toHaveAttribute("data-check-kind", "echo");
+        await expect(tag).toHaveText("♪ ECHO");
+        await expect(hint.locator(".battle-check-hint-text")).toHaveText(
+          "Listen, then echo the chimes!",
+        );
+        expect(await measureBadgeContrast()).toBeGreaterThanOrEqual(4.5);
+
+        const echoDots = page.locator('.battle-echo-dots[role="progressbar"]');
+        await expect(echoDots).toHaveAttribute("aria-valuemin", "0");
+        await expect(echoDots).toHaveAttribute("aria-valuemax", "4");
+        await expect(echoDots).toHaveAttribute("aria-valuenow", "1");
+        await expect(echoDots).toHaveAttribute("aria-label", "Echo melody progress: 1 of 4");
+
+        const echoTimer = page.locator('.battle-echo-timer[role="progressbar"]');
+        await expect(echoTimer).toHaveAttribute("aria-valuemin", "0");
+        await expect(echoTimer).toHaveAttribute("aria-valuemax", "100");
+        await expect(echoTimer).toHaveAttribute("aria-valuenow", "68");
+        await expect(echoTimer).toHaveAttribute("aria-label", "Echo chime time remaining");
+
+        const chimeTitles: readonly [string, string][] = [
+          ["red", "Red chime (Up)"],
+          ["yellow", "Yellow chime (Right)"],
+          ["green", "Green chime (Down)"],
+          ["blue", "Blue chime (Left)"],
+        ];
+        for (const [key, title] of chimeTitles) {
+          await expect(page.locator(`.battle-echo-chime-${key}`)).toHaveAttribute("title", title);
+        }
+
+        const hintBox = await hint.boundingBox();
+        const tagBox = await tag.boundingBox();
+        const echoBox = await page.locator(".battle-echo").boundingBox();
+        if (hintBox === null || tagBox === null || echoBox === null) {
+          throw new Error(`Expected bounding boxes for echo check at ${width}x${height}`);
+        }
+        expect(hintBox.x).toBeGreaterThanOrEqual(0);
+        expect(hintBox.y).toBeGreaterThanOrEqual(0);
+        expect(hintBox.x + hintBox.width).toBeLessThanOrEqual(width);
+        expect(hintBox.y + hintBox.height).toBeLessThanOrEqual(height);
+        expect(tagBox.x).toBeGreaterThanOrEqual(hintBox.x);
+        expect(tagBox.x + tagBox.width).toBeLessThanOrEqual(hintBox.x + hintBox.width + 1);
+        const overlapsEcho =
+          hintBox.x < echoBox.x + echoBox.width &&
+          hintBox.x + hintBox.width > echoBox.x &&
+          hintBox.y < echoBox.y + echoBox.height &&
+          hintBox.y + hintBox.height > echoBox.y;
+        expect(overlapsEcho, `hint overlaps .battle-echo at ${width}x${height}`).toBe(false);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(120);
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+
+        const redChime = page.locator(".battle-echo-chime-red");
+        await redChime.focus();
+        await expect(redChime).toBeFocused();
+        await page.keyboard.press("Enter");
+      };
+
+      await verifyEcho(1280, 720, 0, "art/review/m556-battle-check-badge-1280.jpg");
+      await verifyEcho(874, 402, 1, "art/review/m556-battle-check-badge-874.jpg");
+      expect(errors).toEqual([]);
+    },
+  );
 });

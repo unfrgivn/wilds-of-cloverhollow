@@ -69,6 +69,30 @@ import {
   type State,
   type World,
 } from "../../../src/core";
+import {
+  addEffect as addEffectActor,
+  applyDespawnTemp as applyDespawnTempActor,
+  applyFlagStep as applyFlagStepActor,
+  applySpawnTemp as applySpawnTempActor,
+  cutsceneSpriteIds as cutsceneSpriteIdsActor,
+  dominantDirection as dominantDirectionActor,
+  finishCutscene as finishCutsceneActor,
+  markCutsceneSeen as markCutsceneSeenActor,
+  prepareTickCutscene as prepareTickCutsceneActor,
+  withCutscene as withCutsceneActor,
+} from "../../../src/core/cutscene-actors";
+import {
+  addEffect as addEffectDirect,
+  applyDespawnTemp as applyDespawnTempDirect,
+  applyFlagStep as applyFlagStepDirect,
+  applySpawnTemp as applySpawnTempDirect,
+  cutsceneSpriteIds as cutsceneSpriteIdsDirect,
+  dominantDirection as dominantDirectionDirect,
+  finishCutscene as finishCutsceneDirect,
+  markCutsceneSeen as markCutsceneSeenDirect,
+  prepareTickCutscene as prepareTickCutsceneDirect,
+  withCutscene as withCutsceneDirect,
+} from "../../../src/core/cutscene-steps";
 import { cutsceneCameraPoint } from "../../../src/render/camera";
 import {
   CUTSCENE_LETTERBOX_MAX_PX,
@@ -836,5 +860,28 @@ describe("Heart-to-Hearts, multi-step quests, and playground story moments", () 
       const info = buildNpcLifeRenderInfo(reduced);
       expect(info.npcs).toHaveLength(reduced.npcs.length);
       expect(info.stage).toBe(reduced.situation.storyStage);
+
+      // Pure zero-cycle cutscene-steps headroom split routed into core-engine
+      const coreGroup = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((group) => group.test.test("/src/core/cutscene-steps.ts"));
+      expect(coreGroup?.name).toBe("core-engine");
+      expect(markCutsceneSeenActor).toBe(markCutsceneSeenDirect);
+      expect(finishCutsceneActor).toBe(finishCutsceneDirect);
+      expect(dominantDirectionActor).toBe(dominantDirectionDirect);
+      expect(withCutsceneActor).toBe(withCutsceneDirect);
+      expect(addEffectActor).toBe(addEffectDirect);
+      expect(applyFlagStepActor).toBe(applyFlagStepDirect);
+      expect(applySpawnTempActor).toBe(applySpawnTempDirect);
+      expect(applyDespawnTempActor).toBe(applyDespawnTempDirect);
+      expect(prepareTickCutsceneActor).toBe(prepareTickCutsceneDirect);
+      expect(cutsceneSpriteIdsActor).toBe(cutsceneSpriteIdsDirect);
+      expect(cutsceneSpriteIds).toBe(cutsceneSpriteIdsDirect);
+      const cutsceneActorsTs = readFileSync("src/core/cutscene-actors.ts", "utf8");
+      const cutsceneStepsTs = readFileSync("src/core/cutscene-steps.ts", "utf8");
+      expect(cutsceneActorsTs.trimEnd().split("\n").length).toBeLessThan(240);
+      expect(cutsceneStepsTs.trimEnd().split("\n").length).toBeLessThan(185);
+      expect(cutsceneStepsTs).not.toContain('./cutscene-actors"');
+      expect(cutsceneStepsTs).not.toContain("./cutscene-actors'");
     });
 });

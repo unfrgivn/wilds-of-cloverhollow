@@ -21,6 +21,18 @@ import {
   type State,
 } from "../../../src/core";
 import { createInkState, runInk } from "../../../src/core/ink";
+import {
+  STAR_GEM_VARIABLES as STAR_GEM_VARIABLES_DIRECT,
+  journalKeepsakes as journalKeepsakesDirect,
+  journalStarGems as journalStarGemsDirect,
+  starGemsFound as starGemsFoundDirect,
+} from "../../../src/core/journal-keepsakes";
+import {
+  STAR_GEM_VARIABLES,
+  journalKeepsakes,
+  journalStarGems,
+  starGemsFound,
+} from "../../../src/core/journal-progress";
 import { jukeboxTracks, type JukeboxTrack } from "../../../src/core/music";
 import type { CompanionAudioEffect } from "../../../src/platform/audio";
 import {
@@ -1562,5 +1574,21 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(bestiaryCardTs).toContain('prevBtn.title = "Previous critter (←)";');
     expect(bestiaryCardTs).toContain('nextBtn.title = "Next critter (→)";');
     expect(bestiaryCardTs).toContain("btn.title = `Filter ${label} (${idx + 1})`;");
+
+    // Pure zero-cycle journal-keepsakes headroom split routed into core-engine
+    const coreGroup = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/core/journal-keepsakes.ts"));
+    expect(coreGroup?.name).toBe("core-engine");
+    expect(STAR_GEM_VARIABLES).toBe(STAR_GEM_VARIABLES_DIRECT);
+    expect(starGemsFound).toBe(starGemsFoundDirect);
+    expect(journalStarGems).toBe(journalStarGemsDirect);
+    expect(journalKeepsakes).toBe(journalKeepsakesDirect);
+    const journalProgressTs = readFileSync("src/core/journal-progress.ts", "utf8");
+    const journalKeepsakesTs = readFileSync("src/core/journal-keepsakes.ts", "utf8");
+    expect(journalProgressTs.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(journalKeepsakesTs.trimEnd().split("\n").length).toBeLessThan(240);
+    expect(journalKeepsakesTs).not.toContain('./journal-progress"');
+    expect(journalKeepsakesTs).not.toContain("./journal-progress'");
   });
 });

@@ -17267,5 +17267,22 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0`
   snapshot diffs, `0` dirtied review shots).
 
+## Milestone 518: Journal Shell Chrome (`Esc`/`J`/`M`/`1`–`3`), Ask Maddie Bubble (`Esc`), & Save Bookmarks (`Esc`/`B`) Desktop Shortcut Tooltips (`journal-chrome.ts`, `maddie-hint.ts`, `save-bookmarks.ts`) + Pure Zero-Cycle `src/core/journal-keepsakes.ts` & `src/core/cutscene-steps.ts` Headroom Splits (Track E19GA) **Status:** ✅ Completed (2026-11-30)
+- **Top-Level Shell & Chrome Desktop Shortcut Tooltips:**
+  - `src/ui/journal-chrome.ts` (`141 -> 146 < 150` lines): `close.title = "Close Journal (Esc / J)"`, `audio.title = "Toggle sound (M)"`, `notesTab.title = "Notes & Stickers (1)"`, `mapTab.title = "Valley Map (2)"`, and `optionsTab.title = "Options & Music Box (3)"`.
+  - `src/ui/maddie-hint.ts` (`333 -> 334 <= 345` lines): `closeBtn.title = "Dismiss Maddie hint (Esc)"`.
+  - `src/ui/save-bookmarks.ts` (`344 <= 345` lines): `closeBtn.title = "Close Save Bookmarks (Esc / B)"`.
+- **Pure Zero-Cycle `src/core/journal-keepsakes.ts` Headroom Split (`src/core/journal-progress.ts` `345 -> 144 < 165` lines):**
+  - Extracted 100% pure `KeepsakeId`, `JournalKeepsake`, `STAR_GEM_VARIABLES`, `StarGemId`, `StarGemEntry`, `starGemsFound`, `journalStarGems`, and `journalKeepsakes` (plus private `STAR_GEM_SPECS`, zero DOM/Pixi/timers/`Date`/`Math.random`/I/O, zero imports from `./journal-progress`, auto-routed cleanly into `core-engine`) into zero-cycle `src/core/journal-keepsakes.ts` (`207 < 235` lines), re-exporting every extracted public type, constant, and function reference-identically (`===`) from `src/core/journal-progress.ts`.
+- **Pure Zero-Cycle `src/core/cutscene-steps.ts` Headroom Split (`src/core/cutscene-actors.ts` `345 -> 223 < 235` lines):**
+  - Extracted 100% pure cutscene lifecycle, step-mutation, tick-prep, and sprite-collection helpers (`markCutsceneSeen`, `finishCutscene`, `dominantDirection`, `withCutscene`, `addEffect`, `applyFlagStep`, `applySpawnTemp`, `applyDespawnTemp`, `prepareTickCutscene`, and `cutsceneSpriteIds`, zero DOM/Pixi/timers/`Date`/`Math.random`/I/O, zero imports from `./cutscene-actors`, auto-routed cleanly into `core-engine`) into zero-cycle `src/core/cutscene-steps.ts` (`132 < 180` lines), re-exporting every extracted function reference-identically (`===`) from `src/core/cutscene-actors.ts`.
+- **Domain Tests:**
+  - `tests/unit/platform/input-accessibility.test.ts`: verifies shortcut tooltips in `journal-chrome.ts` (`< 150` lines), `maddie-hint.ts`, and `save-bookmarks.ts` (`<= 345` lines).
+  - `tests/unit/persistence/journal-albums.test.ts`: verifies `journal-progress.ts` (`< 170` lines) re-exports `STAR_GEM_VARIABLES`, `starGemsFound`, `journalStarGems`, and `journalKeepsakes` reference-identically (`===`) from zero-cycle `journal-keepsakes.ts` (`< 240` lines, `core-engine` routing).
+  - `tests/unit/story/npcs-cutscenes.test.ts`: verifies `cutscene-actors.ts` (`< 240` lines) re-exports all 10 extracted pure cutscene helpers reference-identically (`===`) from zero-cycle `cutscene-steps.ts` (`< 185` lines, `core-engine` routing).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/story/npcs-cutscenes.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `save-slots`, `dialogue-cutscenes`, `puzzles-playground`).
+- Gates: full `just check` (`25/25` domain unit files / `358/358` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.3 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `101` CSS files guarded), and 42/42 Chromium & WebKit (`journal-map`, `save-slots`, `dialogue-cutscenes`, `puzzles-playground`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

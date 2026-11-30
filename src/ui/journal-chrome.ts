@@ -63,6 +63,7 @@ export function createJournalHeaderChrome(): JournalHeaderChrome {
   book.setAttribute("aria-label", "Journal"); book.hidden = true;
   const label = element("div", "journal-label"); label.textContent = "JOURNAL";
   const close = makeJournalButton("journal-close", "Close journal", "×");
+  close.title = "Close Journal (Esc / J)";
   const notesPage = element("section", "journal-page journal-notes-page");
   notesPage.setAttribute("tabindex", "0"); notesPage.setAttribute("aria-label", "Journal notes");
   const notesHead = element("div", "journal-notes-head");
@@ -71,6 +72,7 @@ export function createJournalHeaderChrome(): JournalHeaderChrome {
   const coins = createSupplyPill("coins", "Coins"), snacks = createSupplyPill("snacks", "Snacks");
   const gems = createSupplyPill("gems", "Gems");
   const audio = makeJournalButton("journal-audio", "Toggle sound");
+  audio.title = "Toggle sound (M)";
   const volumeLabel = element("label", "journal-volume");
   volumeLabel.setAttribute("aria-label", "Sound volume");
   const volume = makeSliderButton("journal-volume-slider", "Sound volume");
@@ -82,8 +84,11 @@ export function createJournalHeaderChrome(): JournalHeaderChrome {
   const tabs = element("div", "journal-tabs");
   const notesTab = makeJournalButton(
     "journal-tab journal-notes-tab", "Notes and stickers", "NOTES");
+  notesTab.title = "Notes & Stickers (1)";
   const mapTab = makeJournalButton("journal-tab journal-map-tab", "Map", "MAP");
+  mapTab.title = "Valley Map (2)";
   const optionsTab = makeJournalButton("journal-tab journal-options-tab", "Options", "OPTIONS");
+  optionsTab.title = "Options & Music Box (3)";
   tabs.append(notesTab, mapTab, optionsTab);
   return {
     book, label, close, notesPage, notesHead, coins, snacks, gems, audio, volume,

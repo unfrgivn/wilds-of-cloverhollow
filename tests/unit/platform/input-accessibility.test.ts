@@ -1287,6 +1287,19 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       readFileSync("src/ui/journal-treasures-card.ts", "utf8").trimEnd().split("\n").length,
     ).toBeLessThan(270);
 
+    const journalChromeSrc = readFileSync("src/ui/journal-chrome.ts", "utf8");
+    expect(journalChromeSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(journalChromeSrc).toContain('close.title = "Close Journal (Esc / J)";');
+    expect(journalChromeSrc).toContain('audio.title = "Toggle sound (M)";');
+    expect(journalChromeSrc).toContain('notesTab.title = "Notes & Stickers (1)";');
+    expect(journalChromeSrc).toContain('mapTab.title = "Valley Map (2)";');
+    expect(journalChromeSrc).toContain('optionsTab.title = "Options & Music Box (3)";');
+    const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
+    expect(maddieHintSrc).toContain('closeBtn.title = "Dismiss Maddie hint (Esc)";');
+    const saveBookmarksSrc = readFileSync("src/ui/save-bookmarks.ts", "utf8");
+    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
+    expect(saveBookmarksSrc).toContain('closeBtn.title = "Close Save Bookmarks (Esc / B)";');
+
     const defeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
     expect(defeatUiSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
     const defeatBsIdx = defeatUiSrc.indexOf('event.code === "Backspace"');

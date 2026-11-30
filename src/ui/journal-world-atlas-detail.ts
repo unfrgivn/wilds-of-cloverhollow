@@ -44,6 +44,7 @@ export type AtlasSpotlightHandlers = {
 export function atlasRenderSignature(
   summary: WorldAtlasSummary, filter: string,
   spotlightId: string | null, playingTrack: JukeboxTrack | null,
+  visitedKey = "",
 ): string {
   const lands = summary.lands
     .map((l) => `${l.landId}:${l.revealed ? 1 : 0}:${l.areaCount}`).join(",");
@@ -53,25 +54,33 @@ export function atlasRenderSignature(
       return `${e.id}:${e.revealed ? 1 : 0}:${e.isCurrent ? 1 : 0}:` +
         `${e.puzzlesSolved}/${e.puzzlesTotal}:${calmed}/${e.critters.length}:${e.trackTitle}`;
     }).join("|");
-  return `${filter}::${spotlightId ?? ""}::${playingTrack ?? ""}::` +
+  return `${filter}::${spotlightId ?? ""}::${playingTrack ?? ""}::${visitedKey}::` +
     `${summary.revealedCount}/${summary.totalCount}::${lands}::${rows}`;
 }
 
 export function buildAtlasAreaCard(
   entry: WorldAtlasEntry, onInspect: (entry: WorldAtlasEntry) => void,
+  visited = false,
 ): HTMLElement {
+  const isVisited = entry.revealed && (visited || entry.isCurrent);
   const cls = !entry.revealed ? "is-unrevealed" : entry.isCurrent ? "is-current" : "is-revealed";
-  const card = element("article", `journal-world-atlas-item ${cls}`);
+  const card = element(
+    "article",
+    `journal-world-atlas-item ${cls}${isVisited ? " is-visited" : ""}`,
+  );
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-area", entry.id); setAttribute(card, "data-land", entry.landId);
   setAttribute(card, "data-current", String(entry.isCurrent));
   setAttribute(card, "data-revealed", String(entry.revealed));
+  if (isVisited) setAttribute(card, "data-visited", "true");
   if (entry.revealed) card.style.borderLeftColor = entry.accent;
   const top = element("div", "journal-world-atlas-row-top", card);
   const nameWrap = element("div", "journal-world-atlas-name-wrap", top);
   element("span", "journal-world-atlas-name", nameWrap).textContent = entry.name;
   if (entry.revealed && entry.isCurrent) {
     element("span", "journal-world-atlas-here", nameWrap).textContent = "★ Here";
+  } else if (isVisited) {
+    element("span", "journal-world-atlas-visited", nameWrap).textContent = "✓ Visited";
   }
   const landCls = entry.revealed ? "journal-world-atlas-land" : "journal-world-atlas-land is-fog";
   element("span", landCls, top).textContent = entry.revealed ? entry.landName : "Uncharted";
@@ -80,8 +89,10 @@ export function buildAtlasAreaCard(
       "Explore further along Cloverhollow's trails to chart this area!";
     return card;
   }
+  const visitedAria = isVisited ? ", visited" : "";
   setAttribute(
-    card, "aria-label", `${entry.name}, ${entry.landName}. Press Enter to inspect area field card.`,
+    card, "aria-label",
+    `${entry.name}, ${entry.landName}${visitedAria}. Press Enter to inspect area field card.`,
   );
   card.addEventListener("click", () => onInspect(entry));
   const tags = element("div", "journal-world-atlas-tags", card);

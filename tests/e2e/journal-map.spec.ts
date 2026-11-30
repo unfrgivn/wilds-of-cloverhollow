@@ -7,6 +7,7 @@ import {
   readState,
   resetPaused,
   step,
+  walk,
 } from "./helpers";
 
 test.describe.configure({ timeout: longFlowTimeout });
@@ -376,4 +377,154 @@ test.describe("Journal, Collections, and Valley Map", () => {
       await phoneCtx.close();
     }
   });
+
+  test(
+    "Explorer Stamp Book flashes FIRST VISIT banner once and tracks Explored N/54 in World Atlas",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const waitArea = async (target: string): Promise<void> => {
+        for (let i = 0; i < 60; i += 1) {
+          const state = await readState(page);
+          if (state.area === target && state.transition === null) break;
+          await step(page, 2);
+        }
+        expect((await readState(page)).area).toBe(target);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-visited-areas");
+      });
+      await step(page, 2);
+
+      try {
+        // First visit crossing: Town Plaza -> Meadow Park flashes golden ★ FIRST VISIT · 2/54.
+        await walk(page, "x", 1470);
+        await walk(page, "y", 1040);
+        await waitArea("park");
+        await step(page, 24);
+
+        const banner = page.locator(".area-banner");
+        const discovery = banner.locator(".area-banner-discovery");
+        await expect(banner).toBeVisible();
+        await expect(banner).toHaveClass(/is-first-visit/);
+        await expect(banner.locator(".area-banner-title")).toHaveText("Meadow Park");
+        await expect(discovery).toBeVisible();
+        await expect(discovery).toHaveText("★ FIRST VISIT · 2/54");
+        if (testInfo.project.name === "chromium") {
+          await page.screenshot({
+            path: "art/review/m478-first-visit-banner-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        // Walk back to Town Plaza and re-enter Meadow Park: discovery stamp stays hidden.
+        await walk(page, "x", 260);
+        await walk(page, "y", 990);
+        await waitArea("plaza");
+        await step(page, 24);
+        await expect(banner).toBeVisible();
+        await expect(discovery).toBeHidden();
+
+        await walk(page, "y", 1040);
+        await waitArea("park");
+        await step(page, 24);
+        await expect(banner).toBeVisible();
+        await expect(banner.locator(".area-banner-title")).toHaveText("Meadow Park");
+        await expect(banner).not.toHaveClass(/is-first-visit/);
+        await expect(discovery).toBeHidden();
+
+        // Open Field Treasures -> World Atlas and verify Explored · 2/54 + ✓ Visited stamp.
+        await runQaCommands(page, ["keepsakes on"]);
+        await openMap(page);
+        await page.locator(".journal-treasures-btn").click();
+        await expect(page.locator(".journal-treasures-card")).toBeVisible();
+        await page.locator(".journal-world-atlas-btn").click();
+
+        const atlas = page.locator(".journal-world-atlas-overlay");
+        await expect(atlas).toBeVisible();
+        await expect(atlas.locator(".journal-world-atlas-explored")).toHaveText("Explored · 2/54");
+
+        const plazaCard = atlas.locator('.journal-world-atlas-item[data-area="plaza"]');
+        await expect(plazaCard).toHaveClass(/is-visited/);
+        await expect(plazaCard).toHaveAttribute("data-visited", "true");
+        await expect(plazaCard.locator(".journal-world-atlas-visited")).toHaveText("✓ Visited");
+
+        const parkCard = atlas.locator('.journal-world-atlas-item[data-area="park"]');
+        await expect(parkCard).toHaveClass(/is-current/);
+        await expect(parkCard).toHaveAttribute("data-visited", "true");
+        await expect(parkCard.locator(".journal-world-atlas-here")).toHaveText("★ Here");
+        await expect(parkCard.locator(".journal-world-atlas-visited")).toHaveCount(0);
+
+        if (testInfo.project.name === "chromium") {
+          await page.screenshot({
+            path: "art/review/m478-world-atlas-explored-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        // Verify 874×402 phone touch World Explorer Atlas layout with zero horizontal overflow.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await phonePage.evaluate(() => {
+            localStorage.setItem(
+              "cloverhollow-visited-areas",
+              JSON.stringify(["park", "plaza"]),
+            );
+          });
+          await resetPaused(phonePage, "park");
+          await step(phonePage, 2);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+          await openMap(phonePage);
+          await phonePage.locator(".journal-treasures-btn").click();
+          await phonePage.locator(".journal-world-atlas-btn").click();
+          const phoneAtlas = phonePage.locator(".journal-world-atlas-overlay");
+          await expect(phoneAtlas).toBeVisible();
+          await expect(phoneAtlas.locator(".journal-world-atlas-explored")).toHaveText(
+            "Explored · 2/54",
+          );
+          const overflow = await phoneAtlas.evaluate((node) => {
+            const card = node.querySelector(".journal-world-atlas-card");
+            const grid = node.querySelector(".journal-world-atlas-grid");
+            return {
+              cardOverflow: card === null ? -1 : card.scrollWidth - card.clientWidth,
+              gridOverflow: grid === null ? -1 : grid.scrollWidth - grid.clientWidth,
+            };
+          });
+          expect(overflow.cardOverflow).toBeLessThanOrEqual(1);
+          expect(overflow.gridOverflow).toBeLessThanOrEqual(1);
+          if (testInfo.project.name === "chromium") {
+            await phonePage.screenshot({
+              path: "art/review/m478-world-atlas-explored-874.jpg",
+              type: "jpeg",
+              quality: 90,
+            });
+          }
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-visited-areas");
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

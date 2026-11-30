@@ -65,6 +65,19 @@
   background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
   box-shadow: inset 0 0 0 1.5px #c98f22;
 }
+.journal-world-atlas-explored {
+  display: inline-flex; align-items: center; padding: 2px 9px;
+  border: 2px solid #9d6d14; border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf0 0%, #f5ebc4 100%);
+  color: var(--sticker-ink); font-size: 10.5px; font-weight: 900;
+  font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.journal-world-atlas-explored.is-complete {
+  border-color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
+  box-shadow: inset 0 0 0 1.5px #c98f22;
+}
 .journal-world-atlas-close {
   flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
   border: 4px solid var(--sticker-rim); outline: 2px solid var(--sticker-ink); border-radius: 50%;
@@ -110,6 +123,9 @@
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   transition: transform 100ms ease-out, box-shadow 100ms ease-out;
 }
+.journal-world-atlas-item.is-visited:not(.is-current) {
+  background: linear-gradient(180deg, #fffef9 0%, #f3f7e8 100%);
+}
 .journal-world-atlas-item.is-current {
   border-width: 2px; border-left-width: 6px;
   background: linear-gradient(180deg, #fffef2 0%, #fbe7a8 100%);
@@ -136,6 +152,13 @@
   background: linear-gradient(180deg, #fff4b8 0%, #f6cf4f 100%);
   box-shadow: inset 0 0 0 1px #c98f22; color: var(--sticker-ink);
   font-size: 9px; font-weight: 900; line-height: 1.2; white-space: nowrap;
+}
+.journal-world-atlas-visited {
+  flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 6px;
+  border: 1.5px solid #59854c; border-radius: 999px;
+  background: linear-gradient(180deg, #f3fbf0 0%, #dcf0d4 100%);
+  color: #2f5226; font-size: 8.8px; font-weight: 900; line-height: 1.2; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .journal-world-atlas-land {
   flex: 0 0 auto; padding: 1px 6.5px; border: 1px solid #47321f45; border-radius: 999px;
@@ -230,6 +253,7 @@
   .journal-world-atlas-emblem { width: 22px; height: 22px; }
   .journal-world-atlas-title { font-size: 13px; }
   .journal-world-atlas-count { padding: 1px 8px; font-size: 9.6px; }
+  .journal-world-atlas-explored { padding: 1px 7px; font-size: 9.2px; }
   .journal-world-atlas-filters {
     flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding-bottom: 1px;
     scrollbar-width: none;
@@ -239,6 +263,7 @@
   .journal-world-atlas-item { gap: 3px; padding: 4.5px 7px; border-radius: 11px; }
   .journal-world-atlas-name { font-size: 10.6px; }
   .journal-world-atlas-here { padding: 0.5px 5px; font-size: 8.2px; }
+  .journal-world-atlas-visited { padding: 0.5px 5px; font-size: 8px; }
   .journal-world-atlas-land { padding: 0.5px 5px; font-size: 8px; }
   .journal-world-atlas-tag { padding: 0.5px 5px; font-size: 8.4px; }
   .journal-world-atlas-fog { font-size: 8.8px; }

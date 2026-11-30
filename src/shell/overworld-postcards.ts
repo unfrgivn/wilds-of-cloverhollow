@@ -3,7 +3,13 @@ import { weatherForArea, type CozyWeatherKind, type CozyWeatherMode } from "../c
 import {
   createPostcardId, getPostcardFrame, savePostcardToAlbum, type PostcardFrameId,
 } from "../platform/postcard-album";
-import { areaBannerInfo, type AreaBannerContext, type AreaBannerView } from "../ui/area-banner";
+import { markAreaVisited } from "../platform/visited-areas";
+import {
+  areaBannerInfo,
+  type AreaBannerContext,
+  type AreaBannerFirstVisit,
+  type AreaBannerView,
+} from "../ui/area-banner";
 import { areaBannerTheme } from "../ui/area-banner-theme";
 import {
   composePostcardFrame, createPostcardAlbumCopy, deliverPostcard, postcardMetadata,
@@ -39,17 +45,24 @@ export function createAreaBannerTracker(duration = 150): AreaBannerTracker {
   let area: string | null = null;
   let startTick = -1;
   let pendingFade = false;
+  let firstVisit: AreaBannerFirstVisit | null = null;
 
-  const clear = (): void => { area = null; startTick = -1; pendingFade = false; };
+  const clear = (): void => {
+    area = null; startTick = -1; pendingFade = false; firstVisit = null;
+  };
 
   return {
     clear,
     update: (world, previous, next) => {
+      if (previous.area !== "harness") markAreaVisited(previous.area);
       if (previous.area !== next.area) {
         if (areaBannerInfo(world, next.area) !== null) {
           area = next.area;
           startTick = next.tick;
           pendingFade = next.transition !== null;
+          const res = markAreaVisited(next.area);
+          const total = Object.keys(world.areas).filter((id) => id !== "harness").length;
+          firstVisit = res.isNew ? { count: res.count, total } : null;
         } else {
           clear();
         }
@@ -81,6 +94,7 @@ export function createAreaBannerTracker(duration = 150): AreaBannerTracker {
         progress: visible ? (elapsed + 1) / (duration + 1) : 0,
         qaOffset,
         ...(theme !== null ? { biome: theme.biome, tags: theme.tags } : {}),
+        firstVisit: visible ? firstVisit : null,
       };
     },
   };

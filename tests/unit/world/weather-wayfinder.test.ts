@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { chunkGroups } from "../../../vite.config";
 import { loadContent } from "../../../src/content/load";
 import {
   STAR_GEM_VARIABLES,
@@ -93,12 +95,24 @@ import {
 } from "../../../src/render/guiding-butterfly";
 import { storyTimeOfDay } from "../../../src/render/time-of-day";
 import { RAINBOW_ARC_TINTS, evaluateWeatherParticles } from "../../../src/render/weather-particles";
+import {
+  VISITED_AREAS_STORAGE_KEY,
+  createVisitedAreasController,
+  readVisitedAreas,
+  recordVisitedArea,
+  resetVisitedAreas,
+  writeVisitedAreas,
+  type VisitedAreasStorage,
+} from "../../../src/platform/visited-areas";
+import { createAreaBannerTracker } from "../../../src/shell/overworld-postcards";
+import { formatAreaFirstVisitLabel } from "../../../src/ui/area-banner";
 import { hudHintKeys } from "../../../src/ui/hud-hints";
 import { fieldNoteBlurb } from "../../../src/ui/journal-field-note-data";
 import { weatherEmblemMarkup } from "../../../src/ui/journal-weather";
 import {
   WORLD_ATLAS_COMPASS_MARKUP,
   filterWorldAtlasEntries,
+  formatExploredAtlasCount,
   stepWorldAtlasFilter,
   worldAtlasFilterOrder,
 } from "../../../src/ui/journal-world-atlas";
@@ -753,5 +767,110 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(stepWorldAtlasFilter("all", postSummary.lands, -1)).toBe("hills");
     expect(filterWorldAtlasEntries(postSummary.entries, "all")).toHaveLength(54);
     expect(WORLD_ATLAS_COMPASS_MARKUP).not.toMatch(/<text\b/i);
+  });
+
+  it("persists explorer stamps, gates first-visit banners, and formats Atlas counts", () => {
+    expect(VISITED_AREAS_STORAGE_KEY).toBe("cloverhollow-visited-areas");
+    expect(readVisitedAreas(null)).toEqual([]);
+    expect(readVisitedAreas("not-json")).toEqual([]);
+    expect(readVisitedAreas('{"bad":true}')).toEqual([]);
+    expect(
+      readVisitedAreas(JSON.stringify(["park", "harness", "  plaza ", "park", "", 42])),
+    ).toEqual(["park", "plaza"]);
+    expect(writeVisitedAreas(["plaza", "harness", "park", "plaza", ""])).toBe('["park","plaza"]');
+
+    const ignoredHarness = recordVisitedArea(["plaza"], "harness");
+    expect(ignoredHarness).toEqual({ areas: ["plaza"], isNew: false });
+    expect(recordVisitedArea(["plaza"], "   ")).toEqual({ areas: ["plaza"], isNew: false });
+    const firstPark = recordVisitedArea(["plaza"], "park");
+    expect(firstPark).toEqual({ areas: ["park", "plaza"], isNew: true });
+    const repeatPark = recordVisitedArea(firstPark.areas, "park");
+    expect(repeatPark).toEqual({ areas: ["park", "plaza"], isNew: false });
+
+    // Controller persistence, subscriber notification, and external storage clear sync
+    const backing = new Map<string, string>();
+    const storage: VisitedAreasStorage = {
+      getItem: (k) => backing.get(k) ?? null,
+      setItem: (k, v) => { backing.set(k, v); },
+      removeItem: (k) => { backing.delete(k); },
+    };
+    const ctrl = createVisitedAreasController(storage);
+    let notifications = 0;
+    const unsub = ctrl.subscribe(() => { notifications += 1; });
+    expect(ctrl.mark("harness")).toEqual({ isNew: false, count: 0 });
+    expect(ctrl.mark("plaza")).toEqual({ isNew: true, count: 1 });
+    expect(ctrl.mark("park")).toEqual({ isNew: true, count: 2 });
+    expect(ctrl.mark("park")).toEqual({ isNew: false, count: 2 });
+    expect(ctrl.has("park")).toBe(true);
+    expect(ctrl.has("harness")).toBe(false);
+    expect(ctrl.list()).toEqual(["park", "plaza"]);
+    expect(notifications).toBe(2);
+    expect(backing.get(VISITED_AREAS_STORAGE_KEY)).toBe('["park","plaza"]');
+    backing.delete(VISITED_AREAS_STORAGE_KEY);
+    expect(ctrl.list()).toEqual([]);
+    expect(ctrl.mark("park")).toEqual({ isNew: true, count: 1 });
+    ctrl.reset();
+    expect(ctrl.list()).toEqual([]);
+    expect(backing.has(VISITED_AREAS_STORAGE_KEY)).toBe(false);
+    unsub();
+
+    // Formatting helpers
+    expect(formatAreaFirstVisitLabel(2, 54)).toBe("★ FIRST VISIT · 2/54");
+    expect(formatAreaFirstVisitLabel(54, 54)).toBe("★ ALL 54 AREAS EXPLORED!");
+    expect(formatExploredAtlasCount(5, 54)).toBe("Explored · 5/54");
+    expect(formatExploredAtlasCount(54, 54)).toBe("★ 54/54 Explored!");
+
+    // Area banner tracker emits firstVisit strictly on first visit and null on revisit
+    resetVisitedAreas();
+    try {
+      const tracker = createAreaBannerTracker(150);
+      const plaza0 = { ...makeState({ area: "plaza" }), tick: 10, transition: null };
+      const park1 = { ...makeState({ area: "park" }), tick: 11, transition: null };
+      tracker.update(world, plaza0, park1);
+      const firstView = tracker.view(world, { ...park1, tick: 20 }, true, false);
+      expect(firstView.visible).toBe(true);
+      expect(firstView.title).toBe("Meadow Park");
+      expect(firstView.firstVisit).toEqual({ count: 2, total: 54 });
+
+      const plaza2 = { ...makeState({ area: "plaza" }), tick: 30, transition: null };
+      tracker.update(world, { ...park1, tick: 29 }, plaza2);
+      const backView = tracker.view(world, { ...plaza2, tick: 36 }, true, false);
+      expect(backView.visible).toBe(true);
+      expect(backView.firstVisit).toBeNull();
+
+      const park3 = { ...makeState({ area: "park" }), tick: 50, transition: null };
+      tracker.update(world, { ...plaza2, tick: 49 }, park3);
+      const revisitView = tracker.view(world, { ...park3, tick: 56 }, true, false);
+      expect(revisitView.visible).toBe(true);
+      expect(revisitView.title).toBe("Meadow Park");
+      expect(revisitView.firstVisit).toBeNull();
+    } finally {
+      resetVisitedAreas();
+    }
+
+    // Chunk routing, CSS a11y, and line-count budgets
+    const audioChunk = chunkGroups.find((g) => g.name === "audio-scores");
+    expect(audioChunk?.test.test("/src/platform/visited-areas.ts")).toBe(true);
+    const bannerCss = readFileSync("src/ui/area-banner-theme.css", "utf8");
+    const atlasCss = readFileSync("src/ui/journal-world-atlas.css", "utf8");
+    for (const css of [bannerCss, atlasCss]) {
+      expect(css).toContain("-webkit-touch-callout: none");
+      expect(css).toContain(":focus-visible");
+      expect(css).toContain("prefers-reduced-motion: reduce");
+      expect(css).toContain('data-reduced-motion="on"');
+    }
+    expect(bannerCss).toContain(".area-banner-discovery");
+    expect(atlasCss).toContain(".journal-world-atlas-explored");
+    expect(atlasCss).toContain(".journal-world-atlas-visited");
+    for (const file of [
+      "src/platform/visited-areas.ts",
+      "src/ui/area-banner.ts",
+      "src/shell/overworld-postcards.ts",
+      "src/ui/journal-world-atlas.ts",
+      "src/ui/journal-world-atlas-detail.ts",
+    ]) {
+      const lines = readFileSync(file, "utf8").trimEnd().split("\n").length;
+      expect(lines, file).toBeLessThanOrEqual(380);
+    }
   });
 });

@@ -1,168 +1,19 @@
-import type { ActionFrame, Event, Point, State, World } from "./types";
-import { isArcadeGameId, openArcade, type ArcadeGameId } from "./arcade";
+import type { ActionFrame, Event, State, World } from "./types";
+import { openArcade } from "./arcade";
 import { revealCharacters, type TextSpeed } from "./battle";
 import { applyItemTags } from "./battle-assists";
-import { effectiveAreaNpcs } from "./decor";
 import { runInk, storyHasKnot } from "./ink";
-import { npcLivePoint } from "./npc-stroll";
-import { haltedParty, npcVisible, restingParty, spawnParty } from "./party";
-import { clearPlaygroundState } from "./playground";
-import { clearPuzzleArea } from "./puzzles";
-import { inkFacts, rollWild } from "./roam";
-import { blankInput } from "./sim-state";
-import { restoreFullVitals } from "./vitals";
+import { restingParty, spawnParty } from "./party";
+import { inkFacts } from "./roam";
+import {
+  FLUTE_KNOT, afterArrival, dialogueState, openTalk, openTalkForCutscene, respawnAtSafeSpot,
+  runSilentKnot, startDialogue,
+} from "./sim-dialogue-open";
 
-export const FLUTE_KNOT = "flute";
-
-// A line tagged `travel: <area>.<spawn>` sends Fae there when the
-// conversation closes; the target carries forward through the lines after it.
-export function dialogueState(
-  knot: string,
-  result: ReturnType<typeof runInk>,
-  carried?: { area: string; spawn: string },
-  carriedPlay?: { game: ArcadeGameId; price: number },
-  carriedPartnerPoint?: Point,
-  carriedShrine?: "encore",
-  carriedOpenDecor?: "clubhouse" | "bedroom",
-  carriedOpenWorkbench?: "garden" | "workbench",
-): State["dialogue"] {
-  const tag = result.line?.tags.find((item) => item.startsWith("travel:"));
-  const play = result.line?.tags.map((item) =>
-    /^play:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(item.trim())).find((item) => item !== null);
-  let playValue = carriedPlay;
-  const shrine: "encore" | undefined = result.line?.tags.some((item) =>
-    /^shrine:\s*encore$/.test(item.trim()))
-    ? "encore"
-    : carriedShrine;
-  const ending = result.line?.tags.includes("ending") || false;
-  const credits = result.line?.tags.includes("credits") || false;
-  const decorMatch = result.line?.tags
-    .map((item) => /^open-decor:\s*(clubhouse|bedroom)$/.exec(item.trim()))
-    .find((item) => item !== null);
-  const decorRoom = decorMatch?.[1];
-  const openDecor: "clubhouse" | "bedroom" | undefined =
-    decorRoom === "clubhouse" || decorRoom === "bedroom"
-      ? decorRoom
-      : carriedOpenDecor;
-  const wbMatch = result.line?.tags
-    .map((item) => /^open-workbench(?::\s*(garden|workbench))?$/.exec(item.trim()))
-    .find((item) => item !== null);
-  const wbTab = wbMatch === undefined ? undefined : (wbMatch[1] ?? "workbench");
-  const openWorkbench: "garden" | "workbench" | undefined =
-    wbTab === "garden" || wbTab === "workbench" ? wbTab : carriedOpenWorkbench;
-  const game = play?.[1];
-  if (game !== undefined && isArcadeGameId(game))
-    playValue = { game, price: Number(play?.[2]) };
-  const [area, spawn, ...rest] = tag?.slice("travel:".length).trim().split(".") ?? [];
-  const travel = area !== undefined && spawn !== undefined && rest.length === 0
-    ? { area, spawn }
-    : carried;
-  return {
-    knot,
-    speaker: result.line?.speaker ?? null,
-    text: result.line?.text ?? "",
-    revealed: 0,
-    choices: result.choices,
-    selected: 0,
-    ended: result.ended,
-    ...(result.line?.sound === undefined ? {} : { sound: result.line.sound }),
-    ...(travel === undefined ? {} : { travel }),
-    ...(playValue === undefined ? {} : { play: playValue }),
-    ...(shrine === undefined ? {} : { shrine }),
-    ...(ending ? { ending: true } : {}),
-    ...(credits ? { credits: true } : {}),
-    ...(openDecor === undefined ? {} : { openDecor }),
-    ...(openWorkbench === undefined ? {} : { openWorkbench }),
-    ...(carriedPartnerPoint === undefined ? {} : { partnerPoint: carriedPartnerPoint }),
-  };
-}
-
-export function runSilentKnot(world: World, state: State, knot: string): State {
-  if (!storyHasKnot(world.story, knot)) return state;
-  const result = runInk(world.story, state.ink, { type: "start", knot }, inkFacts(world, state));
-  return result.line === null && result.choices.length === 0 && result.ended
-    ? { ...state, ink: result.ink }
-    : state;
-}
-
-export function afterArrival(world: World, state: State): State {
-  const area = world.areas[state.area];
-  let next = state;
-  if (area?.land === "hills") next = runSilentKnot(world, next, "arrive_hills");
-  if (state.area === "bay") next = runSilentKnot(world, next, "arrive_bay");
-  if (state.area === "pass") next = runSilentKnot(world, next, "arrive_pass");
-  return next;
-}
-
-/** Places Fae and her party back at `state.safeSpot`, preserving progress and party XP. */
-export function respawnAtSafeSpot(world: World, state: State): State {
-  const targetArea = world.areas[state.safeSpot.area];
-  if (targetArea === undefined) {
-    throw new Error(`Unknown safeSpot area: ${state.safeSpot.area}`);
-  }
-  const spawn = targetArea.spawns[state.safeSpot.spawn];
-  if (spawn === undefined) {
-    throw new Error(`Unknown safeSpot spawn: ${state.safeSpot.spawn}`);
-  }
-  const xpById = new Map(state.party.map((member) => [member.id, member.xp]));
-  const party = spawnParty(
-    world, state.ink, targetArea, spawn, state.party.map((member) => member.id),
-  ).map((member) => ({ ...member, xp: xpById.get(member.id) ?? 0 }));
-  const { cutscene: _cutscene, backLink: _backLink, ...rest } = state;
-  const arrived: State = restoreFullVitals(clearPlaygroundState(clearPuzzleArea({
-    ...rest,
-    area: targetArea.id, player: { x: spawn.x, y: spawn.y }, facing: spawn.facing,
-    previousInput: blankInput(), motion: { distance: 0, moving: false },
-    transition: null, party, dialogue: null, battle: null, arcade: null, journalOpen: false,
-  })));
-  const revealed = afterArrival(world, arrived);
-  return { ...revealed, ...rollWild(world, revealed, targetArea) };
-}
-
-// Opens a conversation at `knot`: a look point's, a person's, or the flute's.
-// Its opening line's item tags act at once (spec 7).
-export function openTalk(world: World, state: State, input: ActionFrame, knot: string): State {
-  const result = runInk(world.story, state.ink, { type: "start", knot }, inkFacts(world, state));
-  const area = world.areas[state.area];
-  const partnerNpc = area === undefined
-    ? undefined
-    : effectiveAreaNpcs(world, state, area).find(
-        (npc) => npc.knot === knot && npc.stroll !== undefined && npcVisible(world, state, npc),
-      );
-  const partnerPoint = partnerNpc === undefined
-    ? undefined
-    : (() => {
-        const live = npcLivePoint(state, partnerNpc);
-        return { x: live.x, y: live.y };
-      })();
-  return applyItemTags(world, {
-    ...state,
-    tick: state.tick + 1,
-    ink: result.ink,
-    previousInput: { ...input },
-    dialogue: dialogueState(knot, result, undefined, undefined, partnerPoint),
-    motion: { ...state.motion, moving: false },
-    party: haltedParty(state.party),
-  }, result.line?.tags ?? []);
-}
-
-export function startDialogue(world: World, state: State, knot: string): State {
-  return openTalk(world, state, blankInput(), knot);
-}
-
-export function openTalkForCutscene(world: World, state: State, knot: string): State {
-  const result = runInk(world.story, state.ink, { type: "start", knot }, inkFacts(world, state));
-  if (result.line === null && result.choices.length === 0 && result.ended) {
-    return { ...state, ink: result.ink, dialogue: null };
-  }
-  return applyItemTags(world, {
-    ...state,
-    ink: result.ink,
-    dialogue: dialogueState(knot, result),
-    motion: { ...state.motion, moving: false },
-    party: haltedParty(state.party),
-  }, result.line?.tags ?? []);
-}
+export {
+  FLUTE_KNOT, afterArrival, dialogueState, openTalk, openTalkForCutscene, respawnAtSafeSpot,
+  runSilentKnot, startDialogue,
+};
 
 export function closeDialogue(
   world: World,

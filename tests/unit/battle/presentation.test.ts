@@ -100,6 +100,12 @@ import {
   createBattleEnergyMeter as createBattleEnergyMeterDirect,
 } from "../../../src/ui/battle-energy-meter";
 import {
+  classifyBattlePopup as classifyBattlePopupReexport,
+} from "../../../src/ui/battle-popups";
+import {
+  classifyBattlePopup as classifyBattlePopupDirect,
+} from "../../../src/ui/battle-popups-classify";
+import {
   formatTogetherComboTooltip,
   resolveTogetherPartyCast,
 } from "../../../src/ui/battle-together-polish";
@@ -1359,6 +1365,22 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-energy-meter.ts"));
     expect(matchedEnergyMeter?.name).toBe("ui-overlays");
+
+    expect(classifyBattlePopupReexport).toBe(classifyBattlePopupDirect);
+    expect(classifyBattlePopup).toBe(classifyBattlePopupDirect);
+    const popupsSrc = readFileSync("src/ui/battle-popups.ts", "utf8");
+    const popupsClassifySrc = readFileSync("src/ui/battle-popups-classify.ts", "utf8");
+    expect(popupsSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(popupsClassifySrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(popupsClassifySrc).not.toMatch(/from\s+["']\.\/battle-popups["']/);
+    expect(popupsClassifySrc).not.toMatch(/from\s+["']\.\/dom["']/);
+    expect(popupsClassifySrc).not.toContain("document.");
+    expect(popupsClassifySrc).not.toContain("window.");
+    expect(popupsSrc).toContain('from "./battle-popups-classify"');
+    const matchedPopupsClassify = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-popups-classify.ts"));
+    expect(matchedPopupsClassify?.name).toBe("ui-overlays");
   });
 });
 

@@ -1629,6 +1629,18 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(src, `${toastFile} pausable timer`).toContain("createPausableToastTimer(");
     }
 
+    const wbActionsSrc = readFileSync("src/ui/workbench-actions.ts", "utf8");
+    expect(wbActionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(230);
+    expect(wbActionsSrc).toContain('btn.setAttribute("aria-label", ariaLabel);');
+    expect(wbActionsSrc).toContain("btn.title = ariaLabel;");
+    expect(wbActionsSrc).toContain("`Plant ${plantable} empty ${noun} with seeds from pouch`");
+    expect(wbActionsSrc).toContain(
+      "`Water ${r.waterable} thirsty ${wNoun} in the Magical Garden`",
+    );
+    expect(wbActionsSrc).toContain(
+      "`Harvest ${r.harvestable} blooming ${hNoun} in the Magical Garden`",
+    );
+
     expect(violations).toEqual([]);
   });
 });

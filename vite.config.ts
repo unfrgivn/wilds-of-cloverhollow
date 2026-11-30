@@ -19,7 +19,7 @@ export const chunkGroups: ChunkGroup[] = [
         "scores(-[a-z0-9]+)?|score-liner-notes|stingers|footstep-foley|" +
         "audio-(recipes|cue-recipes|effects|playback|settings)|" +
         "voice(s|-catalog|-audition)|music-(synth|mix)|(weather-)?ambience(-accents)?|" +
-        "home-record-prefs|jukebox-favorites|postcard-album|minigame-ledger" +
+        "home-record-prefs|jukebox-favorites|postcard-album|minigame-ledger|visited-areas" +
         ")\\.ts",
     ),
     priority: 18,

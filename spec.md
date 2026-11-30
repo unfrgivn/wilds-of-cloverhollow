@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 479 + Phase D + PR #80/#81/#82 Complete: Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances + 96/96 CSS Certification + Battle Skill Tray Medallion aria-hidden + Historic <=375-Line Global src/ Gate Across All 577 Non-types.ts Modules, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer + exit-markers-catalog/overworld-render-npc Splits, New Party Skill Learned Celebration Toast Across All 20 Party Skills & 4 Tier-3 Signature Ultimates, Steam Deck Right-Stick Scroll for Decor Picker & Workbench, Classic JRPG Party Member Joined Toast & Overworld "party-join" Burst VFX, Rainbow Star Gem Found Toast, Field Treasures Repeat-Safe [/] Stepping, Heart-to-Heart Memory Shared Toast & Burst VFX, Domain-Compressed Test Suite & Sealed Map-Edge Exits, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 480 + Phase D + PR #80/#81/#82 Complete: Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances + Historic <=375-Line Global src/ Gate, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -3064,7 +3064,18 @@ ios/            Capacitor iOS project (from Milestone 4).
   (`role="list"`, `aria-label="Area features"`, hidden when empty) surfacing up
   to 3 live micro-chips (`☕ Rest`, `🚌 Bus`, `🧩 N/M` / golden-mint
   `✓ N/N Puzzles`) that stay ultra-compact under `@media (max-height: 500px)`
-  to preserve phone HUD clearance. When an optional
+  to preserve phone HUD clearance. **Milestone 478** pairs the banner with a
+  persistent 54-Area Explorer Stamp Book (`src/platform/visited-areas.ts`,
+  `localStorage["cloverhollow-visited-areas"]`, routed cleanly into
+  `audio-scores` in `vite.config.ts` with zero circular chunk warnings,
+  ignoring `"harness"` and deduplicating/sorting all visited playable area
+  IDs): `createAreaBannerTracker` (`src/shell/overworld-postcards.ts`) marks
+  departing playable areas silently and records arrivals via `markAreaVisited`,
+  attaching `firstVisit: { count, total }` strictly on first visits and `null`
+  on revisits so `.area-banner.is-first-visit` gleams with a subtle golden rim
+  and `.area-banner-discovery` (`formatAreaFirstVisitLabel`, `★ FIRST VISIT ·
+  N/54` or `★ ALL 54 AREAS EXPLORED!`, hidden strictly on revisits) cleanly
+  above `.area-banner-region`. When an optional
   `AreaBannerContext` (`{ weather?, homeRecord? }`) is supplied by the shell
   (`src/shell/overworld-feedback.ts`, `src/main.ts`), the eyebrow weaves in a
   non-default suffix separated by ` · ` (or standing alone when the land matches
@@ -9738,7 +9749,16 @@ trunks keep its two exits.
     scroll fallback on uncharted fog Land filters in Milestone 404 / Track E19DJ), and a 2-column `SPATIAL PUZZLES` &
     `WILD CRITTERS` field intel grid, with first `Escape`/dismiss closing only
     Spotlight and restoring focus cleanly to the originating `.journal-world-atlas-item`
-    card and `>= 44 px` touch buttons under `:root[data-touch="on"]`.
+    card and `>= 44 px` touch buttons under `:root[data-touch="on"]`. **Milestone 478**
+    wires the persistent 54-Area Explorer Stamp Book (`src/platform/visited-areas.ts`,
+    `getVisitedAreas` & `subscribeVisitedAreas`) directly into World Explorer Atlas
+    (`src/ui/journal-world-atlas.{ts,css}`, `src/ui/journal-world-atlas-detail.ts`),
+    mounting a polite atomic `.journal-world-atlas-explored` passport pill
+    (`formatExploredAtlasCount`: `Explored · N/54`, turning radiant gold `.is-complete`
+    `★ 54/54 Explored!` at 100%) beside the area count badge and stamping visited
+    non-current revealed area cards with `.is-visited`, `data-visited="true"`, and
+    a crisp mint-sage `.journal-world-atlas-visited` (`✓ Visited`) chip (preserving
+    `★ Here` cleanly on the current card and fog-of-war secrecy on uncharted cards).
   `ArrowLeft`/`ArrowRight`/unmodified `[`/`]` (guarded with `!ctrlKey && !metaKey && !altKey` so
   OS/browser back/forward chords never hijack the shelf, Milestone 391 / Track E19DB)/`Home`/`End`
   and Steam Deck / Gamepad `LB`/`RB`

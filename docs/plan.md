@@ -16361,5 +16361,48 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, plus Chromium & WebKit domain e2e (`battle-systems`, `journal-map`, `accessibility-ui`).
 - Gates: full `just check` (`24/24` domain unit files / `317/317` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.58 kB`, max app chunk `render-engine` `422.96 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `96` CSS files guarded), and 27/27 Chromium & WebKit (`battle-systems`, `journal-map`, `accessibility-ui`, `0` snapshot diffs).
 
+## Milestone 480: Persistent 54-Area Explorer Stamp Book (`src/platform/visited-areas.ts`) — Golden `★ FIRST VISIT · N/54` Area Arrival Banner Discovery Stamp & Live `Explored · N/54` + `✓ Visited` Stamps in World Explorer Atlas **Status:** ✅ Completed (2026-11-29)
+- Adds true *Breath of the Wild* / *Xenoblade* exploration discovery across all
+  **54 playable areas** of Cloverhollow without touching `src/core/`, Save
+  `v11`, or any replay hashes: the very first time Fae steps into any area, its
+  Biome-Themed Area Arrival Banner gleams with a warm-gold **`★ FIRST VISIT ·
+  N/54`** pill (strictly hidden on revisits!), while Fae & Jordan's **54-Area
+  World Explorer Atlas** displays a live **`Explored · N/54`** passport pill
+  (radiant gold **`★ 54/54 Explored!`** at 100%) and crisp mint-sage
+  **`✓ Visited`** stamps on every explored revealed area card — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/render/`, `src/ui/area-banner.css`,
+  `src/ui/journal.css`, or `content/` edits, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Persistent Explorer Stamp Store (`src/platform/visited-areas.ts` `104 < 105`,
+  routed cleanly into `audio-scores` in `vite.config.ts:22`, zero cycles):
+  - Exported `VISITED_AREAS_STORAGE_KEY`, pure `readVisitedAreas`,
+    `writeVisitedAreas`, `recordVisitedArea` (excluding `"harness"`),
+    crash-proof `createVisitedAreasController`, and live store API
+    (`getVisitedAreas`, `hasVisitedArea`, `markAreaVisited`,
+    `resetVisitedAreas`, `subscribeVisitedAreas`).
+- First-Visit Banner Stamp & Atlas Visited Stamps (`src/ui/area-banner.ts`
+  `230`, `src/ui/area-banner-theme.css` `122`, `src/shell/overworld-postcards.ts`
+  `167`, `src/ui/journal-world-atlas.ts` `346`,
+  `src/ui/journal-world-atlas-detail.ts` `239`,
+  `src/ui/journal-world-atlas.css` `279`):
+  - Exported pure `formatAreaFirstVisitLabel` & `formatExploredAtlasCount`,
+    keeping `areaBannerInfo` `{ title, region }` unchanged, preserving `>= 8.5:1`
+    banner contrast, `.touch-menu` clearance on `874×402`, ARIA 1.2
+    (`aria-live="polite"`, `aria-atomic="true"`), `#6b9e56` `:focus-visible`,
+    `@media (hover: hover) and (pointer: fine)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts`), plus review captures
+  `art/review/m478-first-visit-banner-1280.jpg`,
+  `m478-world-atlas-explored-1280.jpg`, and `m478-world-atlas-explored-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**24/24 domain unit suites / 318 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `177.79 kB`, max
+  non-vendor `422.95 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `96` CSS files guarded), 18/18
+  Chromium & WebKit `journal-map` + `overworld-traversal`, and 5/5 Chromium
+  `accessibility-ui` (`0` snapshot diffs).
+
 
 

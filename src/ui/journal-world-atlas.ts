@@ -11,6 +11,7 @@ import {
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { JukeboxTrack } from "../core/music";
 import type { WorldAtlasEntry, WorldAtlasLandGroup, WorldAtlasSummary } from "../core/world-atlas";
+import { getVisitedAreas, subscribeVisitedAreas } from "../platform/visited-areas";
 
 export { WORLD_ATLAS_COMPASS_MARKUP };
 
@@ -47,10 +48,20 @@ export function filterWorldAtlasEntries(
 ): readonly WorldAtlasEntry[] {
   return filter === "all" ? entries : entries.filter((entry) => entry.landId === filter);
 }
+/** Formats the live visited-areas passport badge for Fae & Jordan's World Explorer Atlas. */
+export function formatExploredAtlasCount(explored: number, total: number): string {
+  const safeExplored = Math.max(0, Math.floor(explored));
+  const safeTotal = Math.max(0, Math.floor(total));
+  return safeTotal > 0 && safeExplored >= safeTotal
+    ? `★ ${safeExplored}/${safeTotal} Explored!`
+    : `Explored · ${safeExplored}/${safeTotal}`;
+}
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-function makeAreaItem(entry: WorldAtlasEntry, onOpen: (e: WorldAtlasEntry) => void): HTMLElement {
-  const card = buildAtlasAreaCard(entry, onOpen);
+function makeAreaItem(
+  entry: WorldAtlasEntry, onOpen: (e: WorldAtlasEntry) => void, visited: boolean,
+): HTMLElement {
+  const card = buildAtlasAreaCard(entry, onOpen, visited);
   setAttribute(card, "role", "listitem"); return card;
 }
 /** Creates Fae & Jordan's illustrated 54-Area World Explorer Atlas modal in Fae's Journal. */
@@ -68,7 +79,12 @@ export function createJournalWorldAtlas(
   const title = element("h3", "journal-world-atlas-title"); title.textContent = "WORLD ATLAS";
   const countPill = element("span", "journal-world-atlas-count");
   setAttribute(countPill, "aria-live", "polite"); setAttribute(countPill, "aria-atomic", "true");
-  titleWrap.append(curator, makeAtlasCompassSvg("journal-world-atlas-emblem"), title, countPill);
+  const exploredPill = element("span", "journal-world-atlas-explored");
+  setAttribute(exploredPill, "aria-live", "polite");
+  setAttribute(exploredPill, "aria-atomic", "true");
+  titleWrap.append(
+    curator, makeAtlasCompassSvg("journal-world-atlas-emblem"), title, countPill, exploredPill,
+  );
   const closeBtn = makeAtlasButton("journal-world-atlas-close", "Close World Explorer Atlas", "×");
   head.append(closeBtn);
   const filterBar = element("div", "journal-world-atlas-filters", card);
@@ -146,7 +162,16 @@ export function createJournalWorldAtlas(
     const revealed = visible.filter((e) => e.revealed);
     const spot = spotlightId === null ? undefined : revealed.find((e) => e.id === spotlightId);
     if (spotlightId !== null && spot === undefined) spotlightId = null;
-    const nextSig = atlasRenderSignature(summary, activeFilter, spotlightId, playingTrack);
+    const visitedList = getVisitedAreas();
+    const visitedSet = new Set(visitedList);
+    const isEntryVisited = (entry: WorldAtlasEntry): boolean =>
+      entry.isCurrent || visitedSet.has(entry.id) ||
+      (entry.id === "quiet-house" && visitedSet.has("milo-house"));
+    const visitedCount = summary.entries.filter(isEntryVisited).length;
+    const visitedKey = `${visitedCount}:${visitedList.join(",")}`;
+    const nextSig = atlasRenderSignature(
+      summary, activeFilter, spotlightId, playingTrack, visitedKey,
+    );
     if (nextSig === lastSig) return;
     lastSig = nextSig;
 
@@ -155,6 +180,9 @@ export function createJournalWorldAtlas(
     setText(countPill, complete
       ? `★ ${summary.totalCount}/${summary.totalCount} EXPLORED!`
       : `${summary.revealedCount}/${summary.totalCount} Areas`);
+    const allVisited = summary.totalCount > 0 && visitedCount >= summary.totalCount;
+    exploredPill.classList.toggle("is-complete", allVisited);
+    setText(exploredPill, formatExploredAtlasCount(visitedCount, summary.totalCount));
 
     if (spot !== undefined) {
       filterBar.hidden = true; grid.hidden = true; spotSlot.hidden = false;
@@ -186,7 +214,9 @@ export function createJournalWorldAtlas(
       ...summary.lands.map((l) => makeFilter(l.landId, `${l.landName} · ${l.areaCount}`,
         l.revealed ? `Show ${l.landName}` : "Show uncharted land", !l.revealed)),
     );
-    grid.replaceChildren(...visible.map((entry) => makeAreaItem(entry, openSpotlight)));
+    grid.replaceChildren(
+      ...visible.map((entry) => makeAreaItem(entry, openSpotlight, isEntryVisited(entry))),
+    );
     const activeLand = summary.lands.find((land) => land.landId === activeFilter);
     footer.classList.toggle("is-complete", complete && activeFilter === "all");
     const scopeLabel = activeLand === undefined
@@ -229,6 +259,9 @@ export function createJournalWorldAtlas(
   };
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+  subscribeVisitedAreas(() => {
+    if (openState && latestSummary !== undefined) renderModal(latestSummary);
+  });
 
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;

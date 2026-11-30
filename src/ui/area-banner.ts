@@ -20,6 +20,11 @@ export type AreaBannerInfo = {
   region: string | null;
 };
 
+export type AreaBannerFirstVisit = {
+  count: number;
+  total: number;
+};
+
 export type AreaBannerView = {
   visible: boolean;
   title: string;
@@ -28,7 +33,17 @@ export type AreaBannerView = {
   qaOffset?: boolean;
   biome?: WeatherBiome;
   tags?: readonly AreaBannerTag[];
+  firstVisit?: AreaBannerFirstVisit | null;
 };
+
+/** Formats the golden first-visit discovery stamp label for an area arrival banner. */
+export function formatAreaFirstVisitLabel(count: number, total: number): string {
+  const safeCount = Math.max(0, Math.floor(count));
+  const safeTotal = Math.max(0, Math.floor(total));
+  return safeTotal > 0 && safeCount >= safeTotal
+    ? `★ ALL ${safeTotal} AREAS EXPLORED!`
+    : `★ FIRST VISIT · ${safeCount}/${safeTotal}`;
+}
 
 export type AreaBannerEnvelope = {
   opacity: number;
@@ -120,6 +135,9 @@ export function createAreaBanner(root: HTMLElement): {
   banner.setAttribute("aria-atomic", "true");
   banner.hidden = true;
 
+  const discovery = element("div", "area-banner-discovery", banner);
+  discovery.hidden = true;
+
   const eyebrow = element("div", "area-banner-eyebrow", banner);
   const leftEyebrowSprig = makeSprig("left");
   const regionNode = element("span", "area-banner-region");
@@ -147,8 +165,12 @@ export function createAreaBanner(root: HTMLElement): {
       const quantized = Math.round(Math.max(0, Math.min(1, view.progress)) * 1000);
       const shown = view.visible && view.title !== "" && quantized > 0 && quantized < 1000;
       const themeKey = areaBannerThemeKey(view.biome, view.tags);
+      const firstVisitKey = view.firstVisit != null
+        ? `${view.firstVisit.count}/${view.firstVisit.total}`
+        : "";
       const key = shown
-        ? `1|${view.title}|${view.region ?? ""}|${themeKey}|${quantized}|${qaOffset ? 1 : 0}`
+        ? `1|${view.title}|${view.region ?? ""}|${themeKey}|${firstVisitKey}|${quantized}|` +
+          `${qaOffset ? 1 : 0}`
         : "0";
       if (key === lastKey) return;
       lastKey = key;
@@ -160,8 +182,17 @@ export function createAreaBanner(root: HTMLElement): {
         else delete document.documentElement.dataset.banner;
       }
       if (!shown) {
+        banner.classList.remove("is-first-visit");
+        discovery.hidden = true;
         delete document.documentElement.dataset.banner;
         return;
+      }
+
+      const isFirst = view.firstVisit != null;
+      banner.classList.toggle("is-first-visit", isFirst);
+      discovery.hidden = !isFirst;
+      if (view.firstVisit != null) {
+        setText(discovery, formatAreaFirstVisitLabel(view.firstVisit.count, view.firstVisit.total));
       }
 
       const hasRegion = view.region !== null && view.region !== "";

@@ -1,5 +1,6 @@
 import "./minigame-weather.css";
-import { weatherForArea, type CozyWeatherKind } from "../core/weather";
+import { weatherForArea, type CozyWeatherKind, type CozyWeatherMode } from "../core/weather";
+import { fishWeatherBonus } from "../core/weather-effects";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
 import { element, setAttribute, setText, svgElement } from "./dom";
 
@@ -75,6 +76,13 @@ const EMBLEM_SHAPES: Readonly<Record<ActiveWeatherKind, readonly SvgSpec[]>> = {
   ],
 };
 
+const SIGNATURE_FISH_NAMES: Readonly<Record<string, string>> = {
+  koi: "Koi",
+  starfish: "Starfish",
+  jelly: "Jelly",
+  shell: "Shell",
+};
+
 /** Pure flavor subtitle for outdoor minigame weather pills, or `""` on clear skies. */
 export function minigameWeatherFlavor(
   variant: MinigameWeatherVariant,
@@ -82,6 +90,25 @@ export function minigameWeatherFlavor(
 ): string {
   if (kind === "clear") return "";
   return variant === "fish" ? FISH_FLAVORS[kind] : TACO_FLAVORS[kind];
+}
+
+/** Pure signature rare-fish catch boost callout for active outdoor Fishing skies, or `""`. */
+export function minigameFishBoostTag(
+  areaId: string,
+  tick: number,
+  mode: CozyWeatherMode,
+): string {
+  const bonus = fishWeatherBonus(areaId, tick, mode);
+  if (
+    bonus.kind === "clear" ||
+    bonus.signatureFishIds.length === 0 ||
+    bonus.signatureWeightMultiplier <= 1
+  ) {
+    return "";
+  }
+  const pct = Math.round((bonus.signatureWeightMultiplier - 1) * 100);
+  const names = bonus.signatureFishIds.map((id) => SIGNATURE_FISH_NAMES[id] ?? id).join(" · ");
+  return `★ +${pct}% ${names}`;
 }
 
 /** Hand-inked inline SVG emblem for active outdoor minigame weather (zero `<text>` nodes). */
@@ -117,7 +144,9 @@ export function createMinigameWeatherLayer(
   const copy = element("span", "minigame-weather-copy", pill);
   const label = element("span", "minigame-weather-label", copy);
   const flavor = element("span", "minigame-weather-flavor", copy);
-  let renderedKind: ActiveWeatherKind | null = null;
+  const boost = element("span", "minigame-weather-boost", copy);
+  boost.hidden = true;
+  let renderedKey = "";
 
   return {
     fx,
@@ -128,7 +157,8 @@ export function createMinigameWeatherLayer(
         pill.hidden = true;
         return;
       }
-      const info = weatherForArea(areaId, tick, getCozyWeatherMode());
+      const mode = getCozyWeatherMode();
+      const info = weatherForArea(areaId, tick, mode);
       if (info.kind === "clear") {
         fx.hidden = true;
         pill.hidden = true;
@@ -136,8 +166,10 @@ export function createMinigameWeatherLayer(
       }
       fx.hidden = false;
       pill.hidden = false;
-      if (renderedKind !== info.kind) {
-        renderedKind = info.kind;
+      const boostTag = variant === "fish" ? minigameFishBoostTag(areaId, tick, mode) : "";
+      const nextKey = `${info.kind}|${boostTag}`;
+      if (renderedKey !== nextKey) {
+        renderedKey = nextKey;
         setAttribute(fx, "data-weather", info.kind);
         setAttribute(pill, "data-weather", info.kind);
         iconSlot.replaceChildren(minigameWeatherIcon(info.kind));
@@ -145,6 +177,13 @@ export function createMinigameWeatherLayer(
         const tag = minigameWeatherFlavor(variant, info.kind);
         setText(flavor, tag);
         flavor.hidden = tag.length === 0;
+        setText(boost, boostTag);
+        boost.hidden = boostTag.length === 0;
+        setAttribute(
+          pill,
+          "title",
+          `${info.label} — ${tag}${boostTag !== "" ? ` · ${boostTag}` : ""}`,
+        );
       }
     },
   };

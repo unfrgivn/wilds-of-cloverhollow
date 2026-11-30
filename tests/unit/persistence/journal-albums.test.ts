@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { loadContent } from "../../../src/content/load";
 import {
   autosaveNeeded,
@@ -131,6 +131,7 @@ import {
   EMPTY_ALBUM_MARKUP,
   HEADER_POSTCARD_ALBUM_MARKUP,
 } from "../../../src/ui/journal-postcards";
+import { formatJournalMeterPercent } from "../../../src/ui/journal-meter-bar";
 import {
   drawCloverStamp,
   drawWeatherStamp,
@@ -1467,5 +1468,41 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       Reflect.apply(drawWeatherStamp, undefined, [stampCtx, 90, 40, 15, mode, "#c89b6d"]);
     }
     expect(stampOps).toBeGreaterThan(40);
+
+    // Shared W3C ARIA 1.2 Mastery Progressbars for Valley Merit Ribbons & Heart-to-Hearts (M512)
+    expect(formatJournalMeterPercent(0, 20)).toBe(0);
+    expect(formatJournalMeterPercent(10, 20)).toBe(50);
+    expect(formatJournalMeterPercent(20, 20)).toBe(100);
+    expect(formatJournalMeterPercent(3, 6)).toBe(50);
+    expect(formatJournalMeterPercent(6, 6)).toBe(100);
+    expect(formatJournalMeterPercent(-4, 20)).toBe(0);
+    expect(formatJournalMeterPercent(25, 20)).toBe(100);
+    expect(formatJournalMeterPercent(4, 0)).toBe(0);
+    expect(formatJournalMeterPercent(0, -2)).toBe(0);
+
+    expect(modalGroup?.test.test("/src/ui/journal-meter-bar.ts")).toBe(true);
+    const meterTs = readFileSync("src/ui/journal-meter-bar.ts", "utf8");
+    const meterCss = readFileSync("src/ui/journal-meter-bar.css", "utf8");
+    const ribbonsTs = readFileSync("src/ui/journal-ribbons.ts", "utf8");
+    const heartsTs = readFileSync("src/ui/journal-hearts.ts", "utf8");
+    expect(meterTs).not.toContain("./journal-ribbons");
+    expect(meterTs).not.toContain("./journal-hearts");
+    expect(meterTs).not.toContain('./journal"');
+    expect(meterTs).toContain('setAttribute(track, "role", "progressbar")');
+    expect(meterTs.trimEnd().split("\n").length).toBeLessThan(75);
+    expect(meterCss.trimEnd().split("\n").length).toBeLessThan(80);
+    expect(ribbonsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(heartsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(ribbonsTs).toContain('createJournalMeterBar(filterBar, "emerald"');
+    expect(heartsTs).toContain('createJournalMeterBar(filterBar, "rose"');
+    expect(meterCss).toContain(":focus-visible");
+    expect(meterCss).toContain("#6b9e56");
+    expect(meterCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(meterCss).toContain("@media (forced-colors: active)");
+    expect(meterCss).toContain("prefers-reduced-motion: reduce");
+    expect(meterCss).toContain('data-reduced-motion="on"');
+    expect(meterCss).toContain("-webkit-touch-callout: none");
+    const guardedCssCount = readdirSync("src/ui").filter((f) => f.endsWith(".css")).length;
+    expect(guardedCssCount).toBeGreaterThanOrEqual(101);
   });
 });

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 513 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: World Explorer Atlas Spotlight `KeyH` + `Unvisited` Filter Bugfix & Hover Tooltips (`journal-world-atlas.ts`, `journal-world-atlas-card.ts`) + Pure Zero-Cycle `gamepad-poll.ts` & `overworld-celebrations.ts` Headroom Splits, Harmony Flute Wheel (`1`–`4`/`Esc`), Journal `OPTIONS` Music Box (`[`/`]`/`R`), & Docked Journal `MAP` Filter Bar (`1`–`4`) Desktop Shortcut Tooltips + Pure Zero-Cycle `flute-wheel-model.ts` & `keepsake-textures-alpine.ts` Headroom Splits, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`) & Empty-State Banner, Cast Yearbook / Valley Sky Almanac / Workbench Tab Desktop Shortcut Tooltips + Historic 100% Global `<= 350`-Line `src/` Architecture Gate Across All 615 Non-`types.ts` Modules + iOS Device Build, Charm Pins / Postcard Scrapbook / Dream Memory Shrine Shortcut Tooltips, Soundtrack Album `KeyR` Return-to-Area-Theme & Shortcut Tooltips, Fullscreen Valley Map Landmark Pin Visited Checkmarks (`✓`) & Accessible Visit Labels + Field Treasures Valley Completion Passport Live `Explored N/54` Stamp Chip, Fullscreen Interactive Valley Map Inspector Landmarks Explored Progress Bar & Landmark Visit-Status Badge + Truthful Live `${ribbonTotal}/${ribbonTotal} Valley Legend` Save Bookmarks Crown Banner, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E & Historic 100-CSS Permanent Full-A11y Floor, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 514 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout + Shared W3C ARIA 1.2 Mastery Progressbars for Valley Merit Ribbons (`0..20`) & Heart-to-Hearts (`0..6 ♥`), World Explorer Atlas Spotlight `KeyH` + `Unvisited` Filter Bugfix & Hover Tooltips + gamepad-poll/overworld-celebrations Splits, Harmony Flute Wheel / Journal OPTIONS / Map Filter Shortcut Tooltips, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Cast Yearbook / Valley Sky Almanac / Workbench Tab Desktop Shortcut Tooltips + Historic 100% Global `<= 350`-Line `src/` Architecture Gate Across All 616 Non-`types.ts` Modules + iOS Device Build, Historic 101-CSS Permanent Full-A11y Floor, Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8235,7 +8235,11 @@ trunks keep its two exits.
   Motion) plus a non-overlapping cream die-cut `.minigame-weather-pill`
   (`data-weather="<kind>"`, `aria-live="polite"`, hand-inked zero-`<text>` SVG
   emblem + sky label + variant flavor tag such as `"+15% bite charm"` or
-  `"Cozy awning"`). Its gallery states
+  `"Cozy awning"`, and on active Fishing skies a compact coastal-gold
+  `.minigame-weather-boost` callout from pure `minigameFishBoostTag` via
+  `fishWeatherBonus` such as `"★ +50% Koi · Starfish"` in Rainbow Sunshower or
+  `"★ +55% Jelly · Starfish"` in Twilight Fireflies, strictly hidden on Taco
+  Truck and `"clear"` skies, Milestone 512). Its gallery states
   (`src/dev/fish-gallery.ts`) are `arcade-fish-aim`, `arcade-fish-reeling`, and
   `arcade-fish-catch`.
 - Chef Mateo's Taco Truck Kitchen (`taco_chef_calm.mateo_shop` in
@@ -8756,8 +8760,11 @@ trunks keep its two exits.
   `filterMeritRibbons`, and `emptyRibbonFilterMessage`, resetting cleanly to
   `"all"` on `open()` & `clear()`, warm dashed `.journal-ribbons-empty` empty
   state, unmodified `Digit1`–`3` via `modalDigitIndex`, unmodified `[`/`]`
-  cycling with `onStep`, `stepTab` Gamepad `LB`/`RB` parity, and `>= 44 px`
-  touch height under `:root[data-touch="on"]`), progress pills on locked ribbons
+  cycling with `onStep`, `stepTab` Gamepad `LB`/`RB` parity, `>= 44 px`
+  touch height under `:root[data-touch="on"]`, and a right-aligned shared
+  emerald-to-gold W3C ARIA 1.2 `role="progressbar"` mastery meter from
+  `src/ui/journal-meter-bar.{ts,css}` tracking `0..20` ribbons with radiant
+  gold `★ 100%` sheen at completion, Milestone 512), progress pills on locked ribbons
   and golden `★ 20/20 VALLEY LEGEND!` celebration
   (`"★ All 20 Valley Merit Ribbons Stitched — True Cloverhollow Legend!"`) at
   `20/20` (`aria-live="polite"` + `aria-atomic="true"` on
@@ -9039,14 +9046,17 @@ trunks keep its two exits.
   Spotlight Reader & Key Hygiene (Milestone 370):** pure zero-cycle
   `src/ui/journal-hearts-art.ts` (`< 215` lines, routed into
   `ui-journal-modals`, re-exported reference-identically from
-  `src/ui/journal-hearts.ts` `< 260` lines) provides `HeartAlbumFilter`,
+  `src/ui/journal-hearts.ts` `< 272` lines) provides `HeartAlbumFilter`,
   `HEART_ALBUM_FILTERS`, `stepHeartAlbumFilter`, `filterHeartEntries`,
   `emptyHeartFilterMessage`, `heartMemoryKeepsake` (strict §1.2 secrecy with
   zero `/milo/i` when `revealed === false`), `buildHeartTile`, and
   `buildHeartSpotlight`. Mounts `.journal-hearts-filters` (`role="group"`,
   `aria-label="Filter Heart-to-Hearts"`, `aria-pressed` pills `All · 6`,
   `Shared · N`, `Ready · M`, `>= 44 px` touch height under
-  `:root[data-touch="on"]`) supporting unmodified `Digit1`–`Digit3`, `[`/`]`,
+  `:root[data-touch="on"]`, paired with the right-aligned blush-rose-to-gold
+  shared W3C ARIA 1.2 `role="progressbar"` mastery meter from
+  `src/ui/journal-meter-bar.{ts,css}` tracking `0..6` shared memories and
+  hiding cleanly with `filterBar` in Spotlight view, Milestone 512) supporting unmodified `Digit1`–`Digit3`, `[`/`]`,
   and `stepTab` Gamepad `LB`/`RB` cycling while ignoring modified shortcuts
   (`Ctrl`/`Meta`/`Alt`) and resetting to `"all"` on `open()` & `clear()`.
   Clicking or pressing `Enter`/`Space` on any shared (`.is-done`) tile opens

@@ -121,6 +121,7 @@ import { cookFront, foodCell, layoutCook } from "../../../src/ui/cook-layout";
 import type { Box } from "../../../src/ui/dom";
 import { fishCell, layoutFish } from "../../../src/ui/fish-layout";
 import { HEADER_ARCADE_MARKUP } from "../../../src/ui/journal-arcade";
+import { minigameFishBoostTag } from "../../../src/ui/minigame-weather";
 import { layoutMole, moleFrame, moleLook } from "../../../src/ui/mole-layout";
 import {
   EXPRESSION_CAST_IDS,
@@ -1396,5 +1397,29 @@ describe("minigame records, popups, and trophy ledger", () => {
       isNewBest: true,
     });
     expect(resolveArcadeOutcome(world, clawPrev, clawMiss, false, stubStore, 0).record).toBeNull();
+  });
+
+  it("projects Bubblegum Bay Fishing Weather Pill live signature rare-fish boost tags", () => {
+    expect(minigameFishBoostTag("bay", 0, "clear")).toBe("");
+    expect(minigameFishBoostTag("bay", 0, "sunshower")).toBe("★ +50% Koi · Starfish");
+    expect(minigameFishBoostTag("bay", 0, "twilight-fireflies")).toBe("★ +55% Jelly · Starfish");
+    expect(minigameFishBoostTag("bay", 0, "breeze-petals")).toBe("★ +30% Koi · Shell");
+    expect(minigameFishBoostTag("bay", 0, "snow-flurry")).toBe("★ +25% Shell · Jelly");
+    expect(minigameFishBoostTag("arcade", 0, "sunshower")).toBe("");
+
+    const weatherTs = readFileSync("src/ui/minigame-weather.ts", "utf8");
+    const weatherCss = readFileSync("src/ui/minigame-weather.css", "utf8");
+    expect(weatherTs.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(weatherTs.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(weatherCss.trimEnd().split("\n").length).toBeLessThan(250);
+    expect(weatherTs).toContain("minigame-weather-boost");
+    expect(weatherCss).toContain(".minigame-weather-boost");
+    expect(weatherCss).toContain(":focus-visible");
+    expect(weatherCss).toContain("#6b9e56");
+    expect(weatherCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(weatherCss).toContain("@media (forced-colors: active)");
+    expect(weatherCss).toContain("prefers-reduced-motion: reduce");
+    expect(weatherCss).toContain('data-reduced-motion="on"');
+    expect(weatherCss).toContain("-webkit-touch-callout: none");
   });
 });

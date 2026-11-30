@@ -3,7 +3,8 @@
    and Taco Truck stages; strictly hidden on "clear" skies for zero drift. */
 .minigame-weather-fx[hidden],
 .minigame-weather-pill[hidden],
-.minigame-weather-flavor[hidden] {
+.minigame-weather-flavor[hidden],
+.minigame-weather-boost[hidden] {
   display: none;
 }
 
@@ -126,9 +127,14 @@
 /* Fishing dock: centered in the clear sky gap between Catch Book (<= 50.5%) & Escape (>= 78.5%) */
 .minigame-weather-pill.is-fish {
   left: 64.5%;
-  top: 5.5%;
-  transform: translate(-50%, -50%);
+  top: 2%;
+  transform: translateX(-50%);
   max-width: 26%;
+  border-radius: 18px;
+}
+.minigame-weather-pill:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 2px;
 }
 /* Taco truck: top-left of the striped awning, above ticket/HUD & left of centered best badge */
 .minigame-weather-pill.is-taco {
@@ -179,13 +185,33 @@
 .minigame-weather-pill[data-weather="breeze-petals"] .minigame-weather-flavor {
   color: #8c3c5a;
 }
+.minigame-weather-boost {
+  display: inline-flex; align-items: center; max-width: 100%; margin-top: 1px;
+  padding: 1px 6px; border: 1.5px solid #c98f22; border-radius: 999px;
+  background: linear-gradient(180deg, #fff6c8 0%, #fae08a 100%);
+  box-shadow: inset 0 0 0 1px #fffdf5; color: #47321f;
+  font-size: 9.5px; font-weight: 900; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .minigame-weather-pill:hover { background: #fffaf0f8; }
+}
 
 @media (max-height: 500px) {
   .minigame-weather-pill { gap: 4px; padding: 2px 7px 2px 5px; border-width: 2px; }
+  .minigame-weather-pill.is-fish { top: 1.8%; max-width: 27%; border-radius: 13px; }
   .minigame-weather-pill.is-taco { left: 8px; top: 6px; max-width: 36%; }
   .minigame-weather-icon { width: 14px; height: 14px; }
-  .minigame-weather-label { font-size: 9px; }
-  .minigame-weather-flavor { font-size: 8px; }
+  .minigame-weather-label { font-size: 8.8px; }
+  .minigame-weather-flavor { font-size: 7.8px; }
+  .minigame-weather-boost { padding: 0.5px 4.5px; border-width: 1px; font-size: 7.4px; }
+}
+
+@media (forced-colors: active) {
+  .minigame-weather-pill, .minigame-weather-boost {
+    border-color: CanvasText; background: Canvas; color: CanvasText;
+  }
 }
 
 @keyframes minigame-rain-drift {

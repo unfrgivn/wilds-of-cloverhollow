@@ -4,6 +4,7 @@ import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import {
   createHeaderRibbonEmblem, createMeritRibbonEmblem, emptyRibbonFilterMessage,
   filterMeritRibbons, meritRibbonEmblemMarkup, RIBBON_TAPESTRY_FILTERS, ribbonGridColumnCount,
@@ -109,6 +110,7 @@ export function createJournalRibbonsShowcase(options?: {
     setAttribute(filterBtns[key], "aria-pressed", key === "all" ? "true" : "false");
     filterBar.append(filterBtns[key]);
   }
+  const meter = createJournalMeterBar(filterBar, "emerald", "Valley Merit Ribbons earned");
   const grid = element("div", "journal-ribbons-grid", card); setAttribute(grid, "role", "list");
   const emptyNote = element("p", "journal-ribbons-empty", card); emptyNote.hidden = true;
   const footer = element("p", "journal-ribbons-footer", card);
@@ -152,6 +154,7 @@ export function createJournalRibbonsShowcase(options?: {
       .map((item) => `${item.id}:${item.earned}:${item.progressText}`).join("|")}`;
     if (nextSig === signature) return;
     signature = nextSig;
+    meter.update(summary.earned, summary.total, `${summary.earned}/${summary.total}`);
     count.classList.toggle("is-complete", summary.complete);
     setText(count, summary.complete
       ? `★ ${summary.earned}/${summary.total} VALLEY LEGEND!`

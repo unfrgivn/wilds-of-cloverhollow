@@ -131,6 +131,8 @@ import {
   resolveTogetherPartyCast,
 } from "../../../src/ui/battle-together-polish";
 import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
+import * as battleCommandIconsMod from "../../../src/ui/battle-command-icons";
+import * as battleSkillsMod from "../../../src/ui/battle-skills";
 import {
   encoreBossJumpIndex,
   stepEncoreShelfPipFocus,
@@ -2498,5 +2500,82 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/encore-types.ts"));
     expect(matched?.name).toBe("core-engine");
+  });
+
+  it(
+    "formats Skill Tray MP pill, projects active MP, and keeps battle-command-icons zero-cycle",
+    () => {
+    expect(battleSkillsMod.formatSkillTrayMpPill(6, 8)).toBe("✦ 6/8 MP");
+    expect(battleSkillsMod.formatSkillTrayMpPill(0, 8)).toBe("✦ 0/8 MP");
+    expect(battleSkillsMod.formatSkillTrayMpPill(-3, 8)).toBe("✦ 0/8 MP");
+    expect(battleSkillsMod.formatSkillTrayMpPill(14, 8)).toBe("✦ 8/8 MP");
+    expect(battleSkillsMod.formatSkillTrayMpPill(5.9, 8.7)).toBe("✦ 5/8 MP");
+    expect(battleSkillsMod.formatSkillTrayMpPill(undefined, 8)).toBeNull();
+    expect(battleSkillsMod.formatSkillTrayMpPill(4, undefined)).toBeNull();
+    expect(battleSkillsMod.formatSkillTrayMpPill(4, 0)).toBeNull();
+    expect(battleSkillsMod.formatSkillTrayMpPill(4, -2)).toBeNull();
+    expect(battleSkillsMod.formatSkillTrayMpPill(Number.NaN, 8)).toBeNull();
+
+    // Reference-identical re-exports from zero-cycle battle-command-icons.ts
+    expect(battleSkillsMod.commandIcon).toBe(battleCommandIconsMod.commandIcon);
+    expect(battleSkillsMod.commandIconMarkup).toBe(battleCommandIconsMod.commandIconMarkup);
+    expect(battleSkillsMod.skillsCommandIconMarkup).toBe(
+      battleCommandIconsMod.skillsCommandIconMarkup,
+    );
+
+    const frogBattle = baseBattle({ critterId: "fountain-frog" });
+    const activeSue: BattleMemberVitalsView = {
+      id: "sue", name: "Sue", level: 4, life: 5, lifeMax: 5,
+      energy: 4, energyMax: 4, magic: 6, magicMax: 8, active: true, resting: false,
+    };
+    const menuView = buildCommandMenuView(
+      { battle: frogBattle },
+      baseBattleView(frogBattle, {
+        activeActor: { id: "sue", name: "Sue" },
+        partyVitals: [activeSue],
+        skillTray: { items: [], selected: 0 },
+      }),
+      () => null,
+    );
+    expect(menuView.skillTray?.actorMp).toBe(6);
+    expect(menuView.skillTray?.actorMpMax).toBe(8);
+
+    // Zero-cycle, line-cap, chunk routing & ARIA/CSS parity guards
+    const iconsSrc = readFileSync("src/ui/battle-command-icons.ts", "utf8");
+    const skillsSrc = readFileSync("src/ui/battle-skills.ts", "utf8");
+    const cmdMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
+    const vmSrc = readFileSync("src/shell/battle-view-model.ts", "utf8");
+    const viewModelsSrc = readFileSync("src/shell/view-models.ts", "utf8");
+    const polishCss = readFileSync("src/ui/battle-skill-polish.css", "utf8");
+
+    expect(iconsSrc).not.toMatch(/from\s+["']\.\/battle-skills["']/);
+    expect(iconsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(skillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(220);
+    expect(cmdMenuSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(vmSrc.trimEnd().split("\n").length).toBeLessThan(270);
+    expect(viewModelsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+
+    const iconsChunk = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-command-icons.ts"));
+    expect(iconsChunk?.name).toBe("ui-overlays");
+
+    expect(skillsSrc).toContain('element("span", "battle-skill-mp-pill")');
+    expect(skillsSrc).toContain('setAttribute(mpPill, "role", "meter")');
+    expect(skillsSrc).toContain('setAttribute(mpPill, "aria-valuemin", "0")');
+    expect(skillsSrc).toContain(
+      'setAttribute(mpPill, "aria-valuetext", `${safeMp}/${safeMax} MP`)',
+    );
+    expect(skillsSrc).toContain('mpPill.classList.toggle("is-low", safeMp === 0)');
+
+    expect(polishCss).toContain(".battle-skill-mp-pill[hidden]");
+    expect(polishCss).toContain(".battle-skill-mp-pill {");
+    expect(polishCss).toContain(".battle-skill-mp-pill.is-low");
+    expect(polishCss).toContain("@media (forced-colors: active)");
+    expect(polishCss).toContain(":focus-visible");
+    expect(polishCss).toContain("#6b9e56");
+    expect(polishCss).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(polishCss).toContain(':root[data-reduced-motion="on"]');
+    expect(polishCss).toContain("-webkit-touch-callout: none");
   });
 });

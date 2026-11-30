@@ -39,6 +39,11 @@ export function buildCommandMenuView(
   battle: BattleView | null,
   checkV2Art: (frameName: string) => AtlasImage | null,
 ): CommandMenuView {
+  const activeVitals = battle?.partyVitals?.find((entry) => entry.active) ??
+    battle?.partyVitals?.find((entry) => entry.id === battle.activeActor?.id) ??
+    battle?.partyVitals?.[0];
+  const actorMp = activeVitals?.magic ?? battle?.magic;
+  const actorMpMax = activeVitals?.magicMax ?? battle?.magicMax;
   return {
     visible: battle !== null && state.battle?.phase === "command" && battle.talk === null,
     commands: (battle?.commands ?? []).map((cmd) => ({
@@ -50,7 +55,9 @@ export function buildCommandMenuView(
     selected: battle?.selected ?? 0,
     activeActor: battle?.activeActor,
     treatTray: battle?.treatTray ?? null,
-    skillTray: battle?.skillTray ?? null,
+    skillTray: battle?.skillTray === undefined || battle.skillTray === null
+      ? null
+      : { ...battle.skillTray, actorMp, actorMpMax },
     allyTargetTray: battle?.allyTargetTray ?? null,
   };
 }

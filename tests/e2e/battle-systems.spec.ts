@@ -3106,4 +3106,130 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Battle Skill Tray shows live actor MP meter pill (1280x720 + 874x402)",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const verifySkillMpPill = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        checkTouch: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "bay-duo");
+        await runQaCommands(page, ["level fae 11", "level maddie 11"]);
+        await advanceUntil(
+          page,
+          (b) => b?.phase === "command" && b.revealed >= b.message.length,
+        );
+        await selectCommandSlot(page, 4);
+        await tapKey(page, "Enter");
+
+        const tray = page.locator(".battle-skill-tray");
+        const title = tray.locator(".battle-skill-title");
+        const titleText = title.locator(".battle-skill-title-text");
+        const medallion = title.locator(".battle-skill-actor-medallion");
+        const mpPill = title.locator('.battle-skill-mp-pill[role="meter"]');
+
+        await expect(tray).toBeVisible();
+        await expect(title).toBeVisible();
+        await expect(medallion).toHaveAttribute("data-cast", "fae");
+        await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+        await expect(titleText).toHaveText("FAE'S SKILLS");
+        await expect(mpPill).toBeVisible();
+        await expect(mpPill).toHaveText("✦ 9/9 MP");
+        await expect(mpPill).toHaveAttribute("aria-valuemin", "0");
+        await expect(mpPill).toHaveAttribute("aria-valuemax", "9");
+        await expect(mpPill).toHaveAttribute("aria-valuenow", "9");
+        await expect(mpPill).toHaveAttribute("aria-valuetext", "9/9 MP");
+        await expect(mpPill).toHaveAttribute("aria-label", "Fae Magic: 9 of 9 MP");
+        await expect(mpPill).toHaveAttribute("title", "Fae Magic: 9 of 9 MP");
+        await expect(mpPill).not.toHaveClass(/is-low/);
+
+        const titleBox = await title.boundingBox();
+        const textBox = await titleText.boundingBox();
+        const medBox = await medallion.boundingBox();
+        const pillBox = await mpPill.boundingBox();
+        if (titleBox === null || textBox === null || medBox === null || pillBox === null) {
+          throw new Error(`Missing Skill Tray header bounding boxes at ${width}x${height}`);
+        }
+        expect(titleBox.x).toBeGreaterThanOrEqual(0);
+        expect(titleBox.y).toBeGreaterThanOrEqual(0);
+        expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(width);
+        expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(height);
+        expect(pillBox.x).toBeGreaterThanOrEqual(textBox.x + textBox.width - 0.5);
+        expect(pillBox.x + pillBox.width).toBeLessThanOrEqual(titleBox.x + titleBox.width + 1);
+        expect(overlaps(medBox, textBox)).toBe(false);
+        expect(overlaps(textBox, pillBox)).toBe(false);
+
+        const obstacles = [
+          ".battle-calm",
+          ".battle-foes",
+          ".battle-energy",
+          ".battle-portraits",
+          ".sticker-dialogue",
+        ];
+        for (const selector of obstacles) {
+          const el = page.locator(selector);
+          if (!(await el.isVisible())) continue;
+          const box = await el.boundingBox();
+          if (box !== null) {
+            expect(
+              overlaps(titleBox, box),
+              `.battle-skill-title overlaps ${selector} at ${width}x${height}`,
+            ).toBe(false);
+          }
+        }
+        const firstRowBox = await tray.locator(".battle-skill-item").first().boundingBox();
+        if (firstRowBox !== null) {
+          expect(
+            overlaps(titleBox, firstRowBox),
+            `.battle-skill-title overlaps first skill row at ${width}x${height}`,
+          ).toBe(false);
+        }
+
+        if (checkTouch) {
+          const docOverflow = await page.evaluate(
+            (w) => document.documentElement.scrollWidth > w,
+            width,
+          );
+          expect(docOverflow).toBe(false);
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(150);
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+      };
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await verifySkillMpPill(1280, 720, "art/review/m584-battle-skill-mp-1280.jpg", false);
+
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await verifySkillMpPill(874, 402, "art/review/m584-battle-skill-mp-874.jpg", true);
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

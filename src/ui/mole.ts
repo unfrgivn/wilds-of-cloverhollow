@@ -68,6 +68,9 @@ export function createMole(
   plate.setAttribute("aria-atomic", "true");
   const plateText = element("span", "mole-plate-text", plate);
   const hud = element("div", "mole-hud", machine);
+  setAttribute(hud, "role", "status");
+  setAttribute(hud, "aria-live", "polite");
+  setAttribute(hud, "aria-atomic", "true");
   const bestBadge = element("div", "arcade-best-badge is-left-anchored", machine);
   bestBadge.hidden = true;
   const score = element("span", "mole-score", hud);
@@ -167,6 +170,7 @@ export function createMole(
     updateArcadeBestBadge(bestBadge, view.phase === "result", record);
     setText(score, `BOOPS ${view.booped}`);
     setText(left, `MOLES ${view.molesLeft}`);
+    setAttribute(hud, "aria-label", `Booped ${view.booped}, ${view.molesLeft} left`);
     for (const nodes of holes) {
       const at = layout.holes.find((item) => item.hole === nodes.hole);
       if (at === undefined) continue;

@@ -72,10 +72,11 @@ export function createClaw(
   );
   const popups = createArcadePopupLayer(overlay);
   const tries = element("div", "arcade-tries", overlay);
-  tries.setAttribute("role", "status");
+  tries.setAttribute("role", "progressbar");
+  tries.setAttribute("aria-valuemin", "0");
   tries.setAttribute("aria-live", "polite");
   tries.setAttribute("aria-atomic", "true");
-  tries.setAttribute("aria-label", "tries left");
+  tries.setAttribute("aria-label", "Claw tries remaining");
   const triesLabel = element("span", "arcade-tries-label", tries);
   triesLabel.setAttribute("aria-hidden", "true");
   setText(triesLabel, "TRIES");
@@ -140,10 +141,12 @@ export function createClaw(
     machine.dataset.scale = String(layout.scale);
     tries.hidden = view.phase === "result" && view.prize !== null;
     const triesLeft = Math.max(0, Math.min(view.tries, view.triesLeft));
-    const triesText = `${triesLeft} of ${view.tries} tries left`;
+    const triesValueText = `${triesLeft} of ${view.tries} tries`;
     setText(triesDots, "●".repeat(triesLeft) + "○".repeat(Math.max(0, view.tries - triesLeft)));
-    setAttribute(tries, "aria-label", triesText);
-    setAttribute(triesDots, "aria-label", triesText);
+    setAttribute(tries, "aria-valuemax", String(Math.max(1, view.tries)));
+    setAttribute(tries, "aria-valuenow", String(triesLeft));
+    setAttribute(tries, "aria-valuetext", triesValueText);
+    setAttribute(triesDots, "aria-label", `${triesValueText} left`);
     const g = layout.glass;
     setStyle(scene, "clip-path", `inset(${g.y}px ${layout.width - g.x - g.width}px ` +
       `${layout.height - g.y - g.height}px ${g.x}px round ${g.radius}px)`);

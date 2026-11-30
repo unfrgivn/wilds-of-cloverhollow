@@ -18879,5 +18879,46 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 585: Battle Skill Tray Live Actor MP Meter Pill (`✦ N/M MP`) & Zero-Cycle `src/ui/battle-command-icons.ts` Split + Complete 7-of-7 Valley Minigames W3C ARIA 1.2 Closure **Status:** ✅ Completed (2026-11-30)
+- Gives players instant MP visibility (`✦ 9/9 MP`, soft coral `.is-low` at `0
+  MP`) right inside the **Battle Skill Tray** header beside the acting friend's
+  watercolor medallion while shrinking `src/ui/battle-skills.ts` (`283 -> 213 <=
+  220` lines), AND closes W3C ARIA 1.2 `role="progressbar"` / `role="status"` /
+  `aria-valuetext` / tooltip coverage across **ALL 7-of-7 Valley Minigames**:
+  - **Battle Skill Tray Live MP Pill & Zero-Cycle Split
+    (`src/ui/battle-command-icons.ts` `241`, `src/ui/battle-skills.ts` `213 <=
+    220`, `src/ui/battle-skill-polish.css` `202`, `src/ui/battle-command-menu.ts`
+    `198`, `src/shell/view-models.ts` `223`, `battle-view-model.ts` untouched at
+    `268 < 270`):** exported pure `formatSkillTrayMpPill`, mounted right-aligned
+    periwinkle-blue `.battle-skill-mp-pill[role="meter"]` inside
+    `.battle-skill-title`, tightened `874×402` phone list max-height so
+    multi-foe plates never collide with the tray header, and removed the
+    previous type-only import from `./battle-skills` inside
+    `battle-command-icons.ts` (zero circular imports, `===` re-exports).
+  - **7-of-7 Valley Minigames ARIA Closure (`src/ui/taco-stage.ts` `243`,
+    `src/ui/claw.ts` `275`, `src/ui/mole.ts` `278`, `src/ui/comet.ts` `283`,
+    `src/ui/cook.ts` `254`, `src/ui/skee.ts` `282`, `src/ui/fish-stage.ts`
+    `212`):** added `role="progressbar"` + `aria-valuetext` on Taco Truck
+    topping steps & Claw tries, `role="status"` + live `aria-label` on Taco /
+    Boop-a-Mole / Comet Cruise HUDs, `aria-valuetext` on Skee-Ball roll meter,
+    and desktop hover `title` on Clubhouse Microwave heat button.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/battle.css`, or `content/` edits, zero new CSS files, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/economy/minigames.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts` + `tests/e2e/minigames.spec.ts`, review
+  captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review
+  captures `art/review/m584-battle-skill-mp-1280.jpg` and
+  `m584-battle-skill-mp-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 400 tests!**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.80 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 52/52
+  Chromium & WebKit `battle-systems` + `minigames`, and 10/10 Chromium
+  `battle-core` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

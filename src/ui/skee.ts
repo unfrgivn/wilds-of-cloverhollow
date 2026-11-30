@@ -68,7 +68,7 @@ export function createSkee(
   const meter = element("div", "skee-meter", machine);
   meter.setAttribute("role", "progressbar"); meter.setAttribute("aria-label", "Roll power");
   meter.setAttribute("aria-valuemin", "0"); meter.setAttribute("aria-valuemax", "100");
-  meter.setAttribute("aria-valuenow", "0");
+  meter.setAttribute("aria-valuenow", "0"); meter.setAttribute("aria-valuetext", "0%");
   const meterLabel = element("span", "skee-meter-label", meter);
   setText(meterLabel, "PWR");
   const meterTrack = element("div", "skee-meter-track", meter);
@@ -156,14 +156,13 @@ export function createSkee(
       const padY = Math.max(4, Math.round(layout.meter.width * 0.12));
       place(meter, layout.meter);
       setStyle(meter, "padding", `${padY}px ${padX}px ${padY + 1}px`);
-      setStyle(
-        meterLabel,
-        "font-size",
-        `${Math.max(7, Math.min(13, Math.round(layout.meter.width * 0.22)))}px`,
-      );
+      setStyle(meterLabel, "font-size",
+        `${Math.max(7, Math.min(13, Math.round(layout.meter.width * 0.22)))}px`);
       setStyle(meterFill, "height", `${(clampedFill * 100).toFixed(2)}%`);
       setStyle(meterTop, "bottom", `${(clampedTop * 100).toFixed(2)}%`);
-      setAttribute(meter, "aria-valuenow", String(Math.round(clampedFill * 100)));
+      const pct = Math.round(clampedFill * 100);
+      setAttribute(meter, "aria-valuenow", String(pct));
+      setAttribute(meter, "aria-valuetext", `${pct}%`);
       meter.classList.toggle("is-active", layout.meter.active);
       meter.classList.toggle("is-over", layout.meter.over);
     }

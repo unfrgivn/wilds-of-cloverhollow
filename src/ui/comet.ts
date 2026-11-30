@@ -4,7 +4,7 @@ import {
 } from "./arcade-popups";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import { element, measure, pixels, place, setStyle, setText, type Box } from "./dom";
+import { element, measure, pixels, place, setAttribute, setStyle, setText, type Box } from "./dom";
 import { cometFrame, layoutComet, type CometLayout, type Rect } from "./comet-layout";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold, resolveCometLaneStep } from "./pointer-hold";
@@ -57,6 +57,8 @@ export function createComet(
   marquee.setAttribute("aria-atomic", "true");
   const marqueeText = element("span", "comet-marquee-text", marquee);
   const hud = element("div", "comet-hud", machine);
+  hud.setAttribute("role", "status"); hud.setAttribute("aria-live", "polite");
+  hud.setAttribute("aria-atomic", "true");
   const bestBadge = element("div", "arcade-best-badge is-left-anchored", machine);
   bestBadge.hidden = true;
   const score = element("span", "comet-score", hud);
@@ -187,8 +189,8 @@ export function createComet(
       `${Math.max(12, Math.round(layout.marquee.height * 0.22))}px`,
     );
     updateArcadeBestBadge(bestBadge, view.phase === "result", record);
-    setText(score, `STARS ${view.caught}`);
-    setText(left, `LEFT ${view.left}`);
+    setText(score, `STARS ${view.caught}`); setText(left, `LEFT ${view.left}`);
+    setAttribute(hud, "aria-label", `Stars ${view.caught}, ${view.left} left`);
     place(field, layout.field);
     lines.setAttribute("viewBox", `0 0 ${layout.field.width} ${layout.field.height}`);
     strokes.forEach((stroke, index) => {

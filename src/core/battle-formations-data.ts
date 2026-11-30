@@ -127,18 +127,11 @@ export function battleFoes(world: World, battle: Battle): BattleFoe[] {
   if (battle.foes !== undefined && battle.foes.length > 0) return battle.foes;
   const critter = world.critters[battle.critterId];
   const calmMax = critter?.calmMax ?? 100;
-  return [
-    {
-      critterId: battle.critterId,
-      calm: battle.calm,
-      calmMax,
-      soothed: battle.calm >= calmMax,
-      feelings: battle.feelings,
-      windUp: battle.windUp,
-    },
-  ];
+  return [{
+    critterId: battle.critterId, calm: battle.calm, calmMax,
+    soothed: battle.calm >= calmMax, feelings: battle.feelings, windUp: battle.windUp,
+  }];
 }
-
 export function activeFoeIndices(foes: readonly BattleFoe[]): number[] {
   const indices: number[] = [];
   for (let index = 0; index < foes.length; index += 1) {
@@ -146,19 +139,11 @@ export function activeFoeIndices(foes: readonly BattleFoe[]): number[] {
   }
   return indices;
 }
-
 export function activeTargetIndex(battle: Battle, foes: readonly BattleFoe[]): number {
   const chosen = battle.targetIndex;
-  if (
-    chosen !== undefined &&
-    chosen >= 0 &&
-    chosen < foes.length &&
-    foes[chosen]?.soothed === false
-  ) {
-    return chosen;
-  }
-  const active = activeFoeIndices(foes);
-  return active[0] ?? 0;
+  if (chosen !== undefined && chosen >= 0 && chosen < foes.length &&
+    foes[chosen]?.soothed === false) return chosen;
+  return activeFoeIndices(foes)[0] ?? 0;
 }
 
 export function cycleTargetIndex(

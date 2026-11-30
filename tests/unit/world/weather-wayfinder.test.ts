@@ -862,6 +862,11 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(bannerCss).toContain(".area-banner-discovery");
     expect(atlasCss).toContain(".journal-world-atlas-explored");
     expect(atlasCss).toContain(".journal-world-atlas-visited");
+    const atlasSrc = readFileSync("src/ui/journal-world-atlas.ts", "utf8");
+    expect(atlasSrc).toContain('!event.repeat && noMod && (key === "h" || key === "H")');
+    expect(atlasSrc).toContain('cur?.focus({ preventScroll: true })');
+    expect(atlasSrc).toContain('!event.repeat && noMod && (key === "u" || key === "U")');
+    expect(atlasSrc).toContain('selectFilter("all", false)');
     for (const file of [
       "src/platform/visited-areas.ts",
       "src/ui/area-banner.ts",
@@ -870,7 +875,7 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       "src/ui/journal-world-atlas-detail.ts",
     ]) {
       const lines = readFileSync(file, "utf8").trimEnd().split("\n").length;
-      expect(lines, file).toBeLessThanOrEqual(380);
+      expect(lines, file).toBeLessThanOrEqual(370);
     }
   });
 });

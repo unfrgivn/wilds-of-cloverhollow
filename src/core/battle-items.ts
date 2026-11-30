@@ -50,13 +50,11 @@ export function purchaseTreat(state: State, id: string, price: number): State {
   return price < 0 || state.coins < price
     ? state : addTreat({ ...state, coins: state.coins - price }, id, 1);
 }
-
 // One snack for `price` coins, if Fae can pay (spec 7, a `buy:` line).
 export function purchaseSnack(state: State, price: number): State {
   return price < 0 || state.coins < price
     ? state : { ...state, coins: state.coins - price, snacks: state.snacks + 1 };
 }
-
 // A line's item tags act as it's shown (spec 7): `buy: snack <price>`, `buy-treat:`,
 // `buy-badge:`, `buy-basket:`, `trade-fish:`, `buy-tickets:`, `gift:`, `feed: snack`, `trade:`.
 export function applyItemTags(world: World, state: State, tags: string[]): State {
@@ -104,17 +102,14 @@ export function applyItemTags(world: World, state: State, tags: string[]): State
 export function battleMessage(battle: Battle, text: string, phase: Battle["phase"]): Battle {
   return { ...battle, phase, message: text, revealed: 0, phaseTicks: 0 };
 }
-
 export function moveOn(battle: Battle, text: string, phase: Battle["phase"]): Battle {
   return { ...battleMessage(battle, text, phase), check: null, lastGrade: null };
 }
-
 export function restTurn(rest: Battle["rest"]): Battle["rest"] {
   return Object.fromEntries(
     Object.entries(rest).flatMap(([id, turns]) => (turns > 1 ? [[id, turns - 1]] : [])),
   );
 }
-
 function closeTreatMenu(battle: Battle): Battle {
   const { treatMenu: _menu, treatSelected: _selected, ...rest } = battle; return rest;
 }

@@ -27,19 +27,14 @@ export type JournalCampHandlers = {
 };
 
 export type JournalCampSection = JournalCampHandlers & {
-  campBar: HTMLElement;
-  treatsStrip: HTMLDivElement;
-  clearStatus: () => void;
+  campBar: HTMLElement; treatsStrip: HTMLDivElement; clearStatus: () => void;
   render: (
-    vitals: JournalVitalsView | undefined,
-    snacks: number,
-    treats: readonly CarriedTreat[],
+    vitals: JournalVitalsView | undefined, snacks: number, treats: readonly CarriedTreat[],
   ) => void;
 };
 
 function makeVitalPill(className: string, svgMarkup: string): {
-  node: HTMLSpanElement;
-  text: HTMLSpanElement;
+  node: HTMLSpanElement; text: HTMLSpanElement;
 } {
   const node = element("span", `journal-camp-pill ${className}`);
   const text = element("span", "journal-camp-text");
@@ -48,15 +43,11 @@ function makeVitalPill(className: string, svgMarkup: string): {
 }
 
 function makeCampButton(kind: "recover" | "snack", initialLabel: string): {
-  button: HTMLButtonElement;
-  label: HTMLSpanElement;
-  detail: HTMLSpanElement;
+  button: HTMLButtonElement; label: HTMLSpanElement; detail: HTMLSpanElement;
 } {
   const button = element("button", "journal-camp-btn");
-  button.type = "button";
-  setAttribute(button, "data-camp", kind);
-  const label = element("span", "journal-camp-btn-label");
-  label.textContent = initialLabel;
+  button.type = "button"; setAttribute(button, "data-camp", kind);
+  const label = element("span", "journal-camp-btn-label"); label.textContent = initialLabel;
   const detail = element("span", "journal-camp-btn-detail");
   button.append(label, detail);
   return { button, label, detail };

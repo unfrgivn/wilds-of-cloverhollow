@@ -107,10 +107,8 @@ export const soundCueRecipes: Record<SoundCue, AudioRecipe> = {
   ],
   "battle-great": [
     { wave: "triangle", frequency: 587.33, offset: 0, duration: 0.09, gain: 0.08, attack: 0.004 },
-    {
-      wave: "triangle", frequency: 783.99, offset: 0.06, duration: 0.1, gain: 0.085,
-      attack: 0.004,
-    },
+    { wave: "triangle", frequency: 783.99, offset: 0.06, duration: 0.1, gain: 0.085,
+      attack: 0.004 },
     { wave: "sine", frequency: 1174.66, offset: 0.12, duration: 0.18, gain: 0.09, attack: 0.004 },
   ],
   "battle-miss": [
@@ -120,16 +118,12 @@ export const soundCueRecipes: Record<SoundCue, AudioRecipe> = {
   ],
   "battle-recover": [
     { wave: "sine", frequency: 523.25, offset: 0, duration: 0.14, gain: 0.068, attack: 0.01 },
-    {
-      wave: "triangle", frequency: 659.25, offset: 0.06, duration: 0.14, gain: 0.062,
-      attack: 0.008,
-    },
+    { wave: "triangle", frequency: 659.25, offset: 0.06, duration: 0.14, gain: 0.062,
+      attack: 0.008 },
     { wave: "sine", frequency: 783.99, offset: 0.12, duration: 0.16, gain: 0.072, attack: 0.008 },
     { wave: "sine", frequency: 1046.5, offset: 0.18, duration: 0.18, gain: 0.064, attack: 0.01 },
-    {
-      wave: "triangle", frequency: 1567.98, offset: 0.2, duration: 0.14, gain: 0.026,
-      attack: 0.012,
-    },
+    { wave: "triangle", frequency: 1567.98, offset: 0.2, duration: 0.14, gain: 0.026,
+      attack: 0.012 },
   ],
   "battle-beat": [
     { wave: "sine", frequency: 880, offset: 0, duration: 0.075, gain: 0.055 },

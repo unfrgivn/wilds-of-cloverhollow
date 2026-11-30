@@ -13,26 +13,16 @@ import {
 import { buildAmbianceSection, decorAmbianceSignature } from "./decor-picker-ambiance";
 
 export type DecorPickerRoom = "clubhouse" | "bedroom";
-
 export type DecorPickerFeedback = "open" | "close" | "equip" | "buy" | "toggle" | "visitor";
-
 export type DecorPickerDeps = {
-  world: World;
-  getState: () => State;
-  applyState: (next: State) => void;
-  onFeedback?: (cue: DecorPickerFeedback) => void;
-  onClose?: () => void;
+  world: World; getState: () => State; applyState: (next: State) => void;
+  onFeedback?: (cue: DecorPickerFeedback) => void; onClose?: () => void;
 };
-
 export type DecorPickerController = {
-  open: (room: DecorPickerRoom) => void;
-  openForArea: (area: string) => boolean;
-  close: (silent?: boolean) => void;
-  isOpen: () => boolean;
-  render: (canStayOpen?: boolean) => void;
-  stepFocus: (delta: -1 | 1) => void;
-  stepRecord: (delta: -1 | 1) => boolean;
-  activateFocused: () => void;
+  open: (room: DecorPickerRoom) => void; openForArea: (area: string) => boolean;
+  close: (silent?: boolean) => void; isOpen: () => boolean;
+  render: (canStayOpen?: boolean) => void; stepFocus: (delta: -1 | 1) => void;
+  stepRecord: (delta: -1 | 1) => boolean; activateFocused: () => void;
   scrollBy: (deltaY: number) => boolean;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };

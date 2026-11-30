@@ -1,18 +1,14 @@
 import { element, setAttribute, setText } from "./dom";
-import {
-  ATLAS_FILTER_SPECS, STORY_OBJECTIVE_PREFIX, atlasFilterIcon, type JournalMapView,
-} from "./journal-map-helpers";
-import {
-  compassIcon, pinToggleIcon, resolveFullscreenInspectorContent, type FullscreenSelection,
-} from "./map-fullscreen-icons";
-import {
-  createInspectorExploreStatus, formatFullscreenExploredChip, formatLandmarkPosition,
-} from "./map-fullscreen-polish";
+import { ATLAS_FILTER_SPECS, STORY_OBJECTIVE_PREFIX, atlasFilterIcon,
+  type JournalMapView } from "./journal-map-helpers";
+import { compassIcon, pinToggleIcon, resolveFullscreenInspectorContent,
+  type FullscreenSelection } from "./map-fullscreen-icons";
+import { createInspectorExploreStatus, formatFullscreenExploredChip,
+  formatLandmarkPosition } from "./map-fullscreen-polish";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
 import { getVisitedAreas } from "../platform/visited-areas";
-
 export { landmarkKindIcon, type FullscreenSelection } from "./map-fullscreen-icons";
 
 function readExploredContext(view: object): { currentArea?: string; totalAreas: number } {

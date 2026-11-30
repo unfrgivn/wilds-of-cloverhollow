@@ -48,15 +48,10 @@ export function createSkee(
   info: () => SkeeInfo | null;
 } {
   const overlay = element("section", "skee-overlay", root);
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Skee-ball");
-  overlay.hidden = true;
-  const pointerHold = bindPointerHold(
-    overlay,
-    (held) => onConfirmHold(held),
-    () => !overlay.hidden,
-  );
+  overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Skee-ball"); overlay.hidden = true;
+  const pointerHold = bindPointerHold(overlay, (held) => onConfirmHold(held),
+    () => !overlay.hidden);
   const popups = createArcadePopupLayer(overlay);
   // The close-up shows part of the painting (`skeeFrame`): a frame that clips
   // it, holding the whole painting moved so that part shows.
@@ -67,21 +62,16 @@ export function createSkee(
   target.setAttribute("aria-hidden", "true");
   const board = element("div", "skee-board", machine);
   const plate = element("div", "skee-plate", machine);
-  plate.setAttribute("aria-live", "polite");
-  plate.setAttribute("aria-atomic", "true");
+  plate.setAttribute("aria-live", "polite"); plate.setAttribute("aria-atomic", "true");
   const plateText = element("span", "skee-plate-text", plate);
   const hud = element("div", "skee-hud", machine);
-  const bestBadge = element("div", "arcade-best-badge", machine);
-  bestBadge.hidden = true;
+  const bestBadge = element("div", "arcade-best-badge", machine); bestBadge.hidden = true;
   const score = element("span", "skee-score", hud);
   const balls = element("span", "skee-balls", hud);
-  balls.setAttribute("role", "img");
-  balls.setAttribute("aria-label", "balls left");
+  balls.setAttribute("role", "img"); balls.setAttribute("aria-label", "balls left");
   const meter = element("div", "skee-meter", machine);
-  meter.setAttribute("role", "progressbar");
-  meter.setAttribute("aria-label", "Roll power");
-  meter.setAttribute("aria-valuemin", "0");
-  meter.setAttribute("aria-valuemax", "100");
+  meter.setAttribute("role", "progressbar"); meter.setAttribute("aria-label", "Roll power");
+  meter.setAttribute("aria-valuemin", "0"); meter.setAttribute("aria-valuemax", "100");
   meter.setAttribute("aria-valuenow", "0");
   const meterLabel = element("span", "skee-meter-label", meter);
   setText(meterLabel, "PWR");

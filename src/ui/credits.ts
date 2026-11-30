@@ -1,34 +1,27 @@
 import "./credits.css";
-import {
-  getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFrame, stepPostcardFrame,
-  subscribePostcardFrame, type PostcardFrameId,
-} from "../platform/postcard-frames";
+import { getPostcardFrame, POSTCARD_FRAME_IDS, postcardFrameSpec, setPostcardFrame,
+  stepPostcardFrame, subscribePostcardFrame,
+  type PostcardFrameId } from "../platform/postcard-frames";
 import { getPostcardStamp, POSTCARD_STAMP_META, stepPostcardStamp,
   subscribePostcardStamp, type PostcardStampId } from "../platform/postcard-stamps";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, svgElement } from "./dom";
 import { applyModalScrollKey, modalBracketDelta, modalDigitIndex } from "./journal-nav";
-
 export type CreditsEntryView = {
   section: "friends" | "met"; name: string; image: AtlasImage | null;
 };
 export type CreditsPostcardView = { src: string; alt: string; caption: string };
-
 export const DEFAULT_ENDING_POSTCARD: CreditsPostcardView = {
   src: "assets/ending/morning-postcard.webp",
-  alt:
-    "Fae, Maddie, Milo, Sue, and Jordan walking together along " +
+  alt: "Fae, Maddie, Milo, Sue, and Jordan walking together along " +
     "Cloverhollow's sunlit lane beneath drifting petals.",
   caption: "Morning walk to school · Cloverhollow",
 };
-
 export type CreditsSavePostcardPayload = { image: HTMLImageElement; summary: readonly string[] };
-
 export type CreditsView = {
   visible: boolean; entries: CreditsEntryView[];
   summary?: readonly string[]; postcard?: CreditsPostcardView | null;
 };
-
 const CREDIT_PORTRAIT_SRC_RE = /(?:^|\/)portraits(?:-cast)?\.webp(?:[?#]|$)/;
 const isCreditPortraitImage = (image: AtlasImage | null): boolean =>
   image !== null && CREDIT_PORTRAIT_SRC_RE.test(image.src);

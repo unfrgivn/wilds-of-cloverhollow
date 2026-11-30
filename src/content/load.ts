@@ -64,37 +64,27 @@ import { RAW_AREAS, RAW_FIXTURES } from "./raw-bundle";
 import { createInkState, createStoryReader } from "../core/ink";
 import { parsePropCatalogue, propRuleErrors } from "./props";
 import { field } from "./parsers";
-import {
-  completeSurfaceMaps, parseArea, parseCharacters, parseFixture, parseLands, parseTunables,
-} from "./area-parsers";
+import { completeSurfaceMaps, parseArea, parseCharacters, parseFixture, parseLands,
+  parseTunables } from "./area-parsers";
 import { parseArcade } from "./arcade-parsers";
-import {
-  critterErrors, feelingErrors, parseBadges, parseBattleContent, parseCritter, parseEncoreContent,
-  parseLevels, parsePartyMember, parseStickers, parseTreatBaskets, parseTreats, partyErrors,
-  partyJoinErrors, talkErrors,
-} from "./battle-parsers";
+import { critterErrors, feelingErrors, parseBadges, parseBattleContent, parseCritter,
+  parseEncoreContent, parseLevels, parsePartyMember, parseStickers, parseTreatBaskets, parseTreats,
+  partyErrors, partyJoinErrors, talkErrors } from "./battle-parsers";
 import { npcScheduleErrors, parseNpcProfiles } from "./npc-parsers";
 import { parseCutscene } from "./cutscene-parsers";
 import { parseGardenContent } from "./garden-parsers";
 import { parseSkills } from "./skill-parsers";
 import { endingContentErrors, parseStoryJson, storyTagErrors, storyTags } from "./story-checks";
-import type {
-  Area, Critter, CutsceneScript, Fixture, NpcProfile, PartyContent, World,
-} from "../core";
-
-export {
-  parseArcade, parseClawCalibration, parseCometCalibration, parseCookCalibration,
-  parseFishCalibration, parseMoleCalibration, parseSkeeCalibration, parseTacoCalibration,
-} from "./arcade-parsers";
-export {
-  completeSurfaceMaps, parseArea, parseCharacters, parseFixture, parseGroundManifest,
-  parseLands, parseMapCentres, parseTunables,
-} from "./area-parsers";
-export {
-  critterErrors, feelingErrors, parseBadges, parseBattleContent, parseCritter, parseEncoreContent,
-  parseLevels, parsePartyMember, parseStickers, parseTreatBaskets, parseTreats, partyErrors,
-  partyJoinErrors, talkErrors,
-} from "./battle-parsers";
+import type { Area, Critter, CutsceneScript, Fixture, NpcProfile, PartyContent,
+  World } from "../core";
+export { parseArcade, parseClawCalibration, parseCometCalibration, parseCookCalibration,
+  parseFishCalibration, parseMoleCalibration, parseSkeeCalibration,
+  parseTacoCalibration } from "./arcade-parsers";
+export { completeSurfaceMaps, parseArea, parseCharacters, parseFixture, parseGroundManifest,
+  parseLands, parseMapCentres, parseTunables } from "./area-parsers";
+export { critterErrors, feelingErrors, parseBadges, parseBattleContent, parseCritter,
+  parseEncoreContent, parseLevels, parsePartyMember, parseStickers, parseTreatBaskets, parseTreats,
+  partyErrors, partyJoinErrors, talkErrors } from "./battle-parsers";
 export { npcScheduleErrors, parseNpcProfiles, parseNpcStroll } from "./npc-parsers";
 export { parseCutscene, type CutsceneValidationContext } from "./cutscene-parsers";
 export { parseGardenContent } from "./garden-parsers";

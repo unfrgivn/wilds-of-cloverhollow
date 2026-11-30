@@ -288,14 +288,10 @@ export class AreaView {
       if (frame !== undefined) scenery.addChild(anchored(frame, view.prop));
     }
     this.ground.addChild(scenery);
-    try {
-      return draw(this.ground);
-    } finally {
-      scenery.removeFromParent();
-      scenery.destroy({ children: true });
+    try { return draw(this.ground); } finally {
+      scenery.removeFromParent(); scenery.destroy({ children: true });
     }
   }
-
   // The view's sprites and cut strips go; its textures stay in the Assets
   // cache, so the door back reloads from memory. The View unloads the area
   // two crossings back when a new one arrives.
@@ -303,8 +299,7 @@ export class AreaView {
     const slices = this.props.flatMap((view) => [...view.states.values()]
       .flatMap((state) => state.strips.map(({ sprite }) => sprite.texture)));
     for (const sprite of this.sprites) {
-      sprite.removeFromParent();
-      sprite.destroy({ texture: false });
+      sprite.removeFromParent(); sprite.destroy({ texture: false });
     }
     // The strips' sub-textures, not the atlas pages they slice.
     for (const texture of slices) texture.destroy();

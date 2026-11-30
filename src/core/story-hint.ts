@@ -1,17 +1,11 @@
 import { journalStarGems } from "./journal-progress";
-import {
-  areaDisplayName, formatWhereNext,
-  type StoryHint, type StoryHintState, type StoryHintWorld,
-} from "./story-hint-format";
-import {
-  resolveAct2ExpansionGuidance, resolveAct3CavernDeepGuidance, resolveAct4CanopyGuidance,
-  resolveLateAct1Guidance, type StoryGuidance,
-} from "./story-hint-guidance";
+import { areaDisplayName, formatWhereNext, type StoryHint, type StoryHintState,
+  type StoryHintWorld } from "./story-hint-format";
+import { resolveAct2ExpansionGuidance, resolveAct3CavernDeepGuidance, resolveAct4CanopyGuidance,
+  resolveLateAct1Guidance, type StoryGuidance } from "./story-hint-guidance";
 import { findAreaRoute, resolveWayfinder, type WayfinderResult } from "./wayfinder";
-
-export { formatWhereNext, type StoryHint, type StoryHintState, type StoryHintWorld }
-  from "./story-hint-format";
-
+export { formatWhereNext, type StoryHint, type StoryHintState,
+  type StoryHintWorld } from "./story-hint-format";
 const guide = (chapter: string, whatToDo: string): StoryGuidance => ({ chapter, whatToDo });
 
 /**

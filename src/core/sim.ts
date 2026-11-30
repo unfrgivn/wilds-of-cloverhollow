@@ -8,22 +8,17 @@ import { runInk, storyHasKnot } from "./ink";
 import { findLullabyFluteSpot } from "./heart-to-hearts";
 import { closestPointOnPolygon, distanceToPolygon, pointInPolygon, resolveCollision,
   resolveMove } from "./geometry";
-import {
-  BOSS_SET_PIECES, battleParty, bossesCalmedCount, calmedFact, faeBox, haltedParty,
+import { BOSS_SET_PIECES, battleParty, bossesCalmedCount, calmedFact, faeBox, haltedParty,
   hiddenFraction, npcVisible, orderPartyContent, orderPartyIds, orderPartyMembers, partyCommand,
-  partyLeader, partySlots, restingParty, spawnParty, stepParty, syncParty, visibleFollowerSlot,
-} from "./party";
-import {
-  battleFoe, inkFacts, presentCritters, rollWild, sendHome, stepWild, targetInteractable,
-  touchingCritter,
-} from "./roam";
+  partyLeader, partySlots, restingParty, spawnParty, stepParty, syncParty,
+  visibleFollowerSlot } from "./party";
+import { battleFoe, inkFacts, presentCritters, rollWild, sendHome, stepWild, targetInteractable,
+  touchingCritter } from "./roam";
 import { findRestSpot } from "./rest";
 import { partyRestHealTotals, restoreFullVitals, restoreMemberFullVitals } from "./vitals";
-import {
-  CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
+import { CALM_HOOK, activeBattleActor, addTreat, battleCommands, battleTurnRoster, battleView,
   consumeTreat, purchaseTreat, revealCharacters, startBattle, startFormationBattle, stepBattle,
-  tryToolFirstStrike, totalTreatCount, type TextSpeed,
-} from "./battle";
+  tryToolFirstStrike, totalTreatCount, type TextSpeed } from "./battle";
 import { stepArcade } from "./arcade";
 import { findTriggeredCutscene, resumeCutsceneAfterDialogue, startCutscene,
   stepCutscene } from "./cutscene";

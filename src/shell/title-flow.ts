@@ -57,11 +57,8 @@ function partyMemberName(world: World, memberId: string): string {
 export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleSlotController {
   let mode: TitleMode | null = deps.initialMode;
   let selected: TitleChoiceId = deps.initialMode === "continue" ? "continue" : "new-game";
-  let lastInputMode: "keyboard" | "gamepad" = "keyboard";
-  let lastTouchActive = false;
-  let prevPadFrame: ActionFrame = blankInput();
-  let padSeeded = false;
-  let busy = false;
+  let lastInputMode: "keyboard" | "gamepad" = "keyboard", lastTouchActive = false;
+  let prevPadFrame: ActionFrame = blankInput(), padSeeded = false, busy = false;
 
   const buildBookmarksView = (open: boolean): SaveBookmarksView => {
     const activeSlot = deps.slotManager.activeSlot();
@@ -211,25 +208,17 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       if (nextMode === null) closeBookmarksSilent();
       else if (nextMode === "continue") selected = "continue";
       else if (nextMode === "fresh") selected = "new-game";
-      else {
-        selected = "confirm-no";
-        closeBookmarksSilent();
-      }
+      else { selected = "confirm-no"; closeBookmarksSilent(); }
     },
     isBookmarksOpen: () => bookmarks.isOpen(),
     closeBookmarksSilent,
     openFromOverlay: (nextMode, _frame) => {
-      mode = nextMode;
-      selected = nextMode === "continue" ? "continue" : "new-game";
+      mode = nextMode; selected = nextMode === "continue" ? "continue" : "new-game";
       closeBookmarksSilent();
     },
     stepTick: (frame, previousFrame) => {
-      if (mode === null) return;
-      if (bookmarks.isOpen()) return;
-      if (frame.menu && !previousFrame.menu && mode !== "confirm") {
-        openBookmarks();
-        return;
-      }
+      if (mode === null || bookmarks.isOpen()) return;
+      if (frame.menu && !previousFrame.menu && mode !== "confirm") { openBookmarks(); return; }
       applyTitle(titleInputFromFrames(frame, previousFrame));
     },
     pollGamepad: (padFrame, bumperStep = 0) => {

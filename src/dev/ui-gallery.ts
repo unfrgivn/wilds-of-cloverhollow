@@ -133,33 +133,24 @@ if (arcadeState) document.documentElement.dataset.arcade = "open";
 if (gameView !== null) document.documentElement.dataset.arcadeGame = gameView.game;
 if (titleState) document.documentElement.dataset.title = "open";
 
-const battleHud = createBattleHud(stage);
-const commands = createCommandMenu(stage);
-const check = createBattleCheck(stage);
-const feelingBubble = createFeelingBubble(stage);
-const windUpBubbles = createWindUpBubbles(stage);
-const reward = createRewardSticker(stage);
+const battleHud = createBattleHud(stage), commands = createCommandMenu(stage);
+const check = createBattleCheck(stage), feelingBubble = createFeelingBubble(stage);
+const windUpBubbles = createWindUpBubbles(stage), reward = createRewardSticker(stage);
 const journal = createJournal(stage);
-
 function atlasLookup(
   atlasPath: string,
   atlas: AtlasJson & { meta: { image: string; size: { w: number; h: number } } },
 ): { src: string; art: (frame: string) => AtlasImage | null } {
   const src = atlasImagePath(atlasPath, atlas);
-  const frames = new Map(
-    Object.entries(atlas.frames).map(([name, entry]) => [name, entry.frame]),
-  );
+  const frames = new Map(Object.entries(atlas.frames).map(([name, entry]) => [name, entry.frame]));
   return {
     src,
     art: (frame) => {
       const rect = frames.get(frame);
-      return rect === undefined
-        ? null
-        : {
-            src,
-            frame: { x: rect.x, y: rect.y, w: rect.w, h: rect.h },
-            atlas: { w: atlas.meta.size.w, h: atlas.meta.size.h },
-          };
+      return rect === undefined ? null : {
+        src, frame: { x: rect.x, y: rect.y, w: rect.w, h: rect.h },
+        atlas: { w: atlas.meta.size.w, h: atlas.meta.size.h },
+      };
     },
   };
 }

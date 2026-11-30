@@ -2,34 +2,27 @@ import { Assets, Container, Sprite, Spritesheet, type Renderer } from "pixi.js";
 import { battleParty, battleView, faeBox, type Point, type State, type World } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
 import { getCozyWeatherMode } from "../platform/weather-prefs";
-import {
-  buildBattleCheckInfo, computeBattleFeelingAnchor, critterFrameForBattle, placeAura,
-  resolveBattleActorFrame, type BattleCheckInfo, type BattleRenderContext, type BattleRenderInfo,
-} from "./battle-aura";
+import { buildBattleCheckInfo, computeBattleFeelingAnchor, critterFrameForBattle, placeAura,
+  resolveBattleActorFrame, type BattleCheckInfo, type BattleRenderContext,
+  type BattleRenderInfo } from "./battle-aura";
 import { computeBattleChoreography } from "./battle-choreography";
 import { BattleDefeatRenderer, type BattleDefeatRenderInfo } from "./battle-defeat-render";
 import { renderMultiFoeFormation, type FoeSpritePair } from "./battle-formation-render";
-import {
-  battleLayout, computeBattleCheckGeometry, type BattleCheckGeometry, type BattleLayout,
-} from "./battle-layout";
+import { battleLayout, computeBattleCheckGeometry, type BattleCheckGeometry,
+  type BattleLayout } from "./battle-layout";
 import { BattleStageRenderer, makeShadowSprite } from "./battle-stage-render";
-import {
-  buildBattleRenderInfo, FAE_BATTLE_LAYOUT_HEIGHT, FAE_BATTLE_SCALE,
-  renderBattlePartyMembers, renderSingleBattleFoe,
-  type BattlePartyRenderParams, type BuildBattleRenderInfoParams, type SingleFoeRenderParams,
-} from "./battle-view-helpers";
+import { buildBattleRenderInfo, FAE_BATTLE_LAYOUT_HEIGHT, FAE_BATTLE_SCALE,
+  renderBattlePartyMembers, renderSingleBattleFoe, type BattlePartyRenderParams,
+  type BuildBattleRenderInfoParams, type SingleFoeRenderParams } from "./battle-view-helpers";
 import { BattlePartyVitalsBars } from "./battle-vitals-bars";
 import { evaluateBattleWeather } from "./battle-weather";
 import { liftShadowScale, warmFlashTint } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
-
-export {
-  buildBattleRenderInfo, FAE_BATTLE_LAYOUT_HEIGHT, FAE_BATTLE_SCALE,
-  makeShadowSprite, placeAura, renderBattlePartyMembers, renderSingleBattleFoe,
-  type BattleCheckGeometry, type BattleCheckInfo, type BattleDefeatRenderInfo,
-  type BattlePartyRenderParams, type BattleRenderContext, type BattleRenderInfo,
-  type BuildBattleRenderInfoParams, type SingleFoeRenderParams,
-};
+export { buildBattleRenderInfo, FAE_BATTLE_LAYOUT_HEIGHT, FAE_BATTLE_SCALE, makeShadowSprite,
+  placeAura, renderBattlePartyMembers, renderSingleBattleFoe, type BattleCheckGeometry,
+  type BattleCheckInfo, type BattleDefeatRenderInfo, type BattlePartyRenderParams,
+  type BattleRenderContext, type BattleRenderInfo, type BuildBattleRenderInfoParams,
+  type SingleFoeRenderParams };
 
 export class BattleViewController {
   readonly root = new Container();

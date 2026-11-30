@@ -132,40 +132,21 @@ export function bindOverworldPointerSteer(
 
   const emitSteer = (): void => {
     const player = options.playerScreen();
-    if (player === null) {
-      options.onMove({ x: 0, y: 0 });
-      return;
-    }
+    if (player === null) { options.onMove({ x: 0, y: 0 }); return; }
     options.onMove(
-      computeOverworldSteer(
-        lastPointer,
-        player,
-        options.deadRadius,
-        options.rampRadius,
-      ),
+      computeOverworldSteer(lastPointer, player, options.deadRadius, options.rampRadius),
     );
   };
-
-  const clearPhotoPointer = (): void => {
-    photoPointerId = null;
-  };
-
+  const clearPhotoPointer = (): void => { photoPointerId = null; };
   const release = (): void => {
     if (options.isPhotoMode?.() !== true) photoPointerId = null;
     if (activePointerId === null) return;
-    activePointerId = null;
-    downPlayer = null;
-    downWorld = null;
-    lastMoveEvent = null;
+    activePointerId = null; downPlayer = null; downWorld = null; lastMoveEvent = null;
     options.onMove({ x: 0, y: 0 });
   };
-
   const sync = (): void => {
     if (activePointerId === null) return;
-    if (!options.canSteer()) {
-      release();
-      return;
-    }
+    if (!options.canSteer()) { release(); return; }
     emitSteer();
   };
 

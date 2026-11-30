@@ -60,14 +60,14 @@ export function createJournalPostcardsAlbum(
     "Press P (or tap the camera in Options) to frame and snap a Cloverhollow memory.";
   const grid = element("div", "journal-postcards-grid", card); setAttribute(grid, "role", "list");
   const lightbox = element("div", "journal-postcards-lightbox", card); lightbox.hidden = true;
-  const lbBar = element("div", "journal-lightbox-bar", lightbox);
-  const lbBack = makePostcardButton(
-    "journal-lightbox-back", "Back to Postcard Album", "← Back to Album");
-  const lbNav = element("div", "journal-lightbox-nav");
-  const lbPrev = makePostcardButton("journal-lightbox-prev", "Previous postcard", "‹");
-  const lbPos = element("span", "journal-lightbox-pos");
+  const lbBar = element("div", "journal-lightbox-bar", lightbox),
+    lbBack = makePostcardButton("journal-lightbox-back", "Back to Postcard Album",
+      "← Back to Album"),
+    lbNav = element("div", "journal-lightbox-nav"),
+    lbPrev = makePostcardButton("journal-lightbox-prev", "Previous postcard", "‹"),
+    lbPos = element("span", "journal-lightbox-pos"),
+    lbNext = makePostcardButton("journal-lightbox-next", "Next postcard", "›");
   setAttribute(lbPos, "aria-live", "polite"); setAttribute(lbPos, "aria-atomic", "true");
-  const lbNext = makePostcardButton("journal-lightbox-next", "Next postcard", "›");
   lbNav.append(lbPrev, lbPos, lbNext); lbBar.append(lbBack, lbNav);
   const lbContent = element("div", "journal-lightbox-content", lightbox);
   const lbImg = document.createElement("img");
@@ -80,18 +80,16 @@ export function createJournalPostcardsAlbum(
   const lbStatus = element("span", "journal-lightbox-status", lbText);
   setAttribute(lbStatus, "role", "status"); setAttribute(lbStatus, "aria-live", "polite");
   setAttribute(lbStatus, "aria-atomic", "true"); lbStatus.hidden = true;
-  const lbActions = element("div", "journal-lightbox-actions", lbMeta);
-  const lbPin = makePostcardButton(
-    "journal-postcard-pin-btn", "Pin to room walls", "☆ Pin to Room");
+  const lbActions = element("div", "journal-lightbox-actions", lbMeta),
+    lbPin = makePostcardButton("journal-postcard-pin-btn", "Pin to room walls", "☆ Pin to Room"),
+    lbSave = makePostcardButton("journal-lightbox-save", "Save postcard as PNG", "Save PNG"),
+    lbRemove = makePostcardButton("journal-lightbox-remove", "Remove postcard from album",
+      "Remove");
   lbPin.title = "Pin or unpin postcard to room walls (P)";
-  setAttribute(lbPin, "aria-pressed", "false");
-  const lbSave = makePostcardButton("journal-lightbox-save", "Save postcard as PNG", "Save PNG");
-  lbSave.title = "Save postcard as PNG (S)";
-  const lbRemove = makePostcardButton(
-    "journal-lightbox-remove", "Remove postcard from album", "Remove");
+  setAttribute(lbPin, "aria-pressed", "false"); lbSave.title = "Save postcard as PNG (S)";
   lbRemove.title = "Remove postcard from album"; lbActions.append(lbPin, lbSave, lbRemove);
-  const treasuresBtn = makePostcardButton(
-    "journal-postcards-btn", "Open Postcard Album", "📷 Photos");
+  const treasuresBtn = makePostcardButton("journal-postcards-btn", "Open Postcard Album",
+    "📷 Photos");
   let openState = false, entries: SavedPostcard[] = [], selectedId: string | null = null;
   let lastGridSig = "", tileButtons: HTMLButtonElement[] = [];
   let returnFocusEl: HTMLElement | null = null, statusTimer = 0;
@@ -169,12 +167,13 @@ export function createJournalPostcardsAlbum(
     lastGridSig = sig; tileButtons = visibleEntries.map((item, idx) => thumb(item, idx, pinnedId));
     grid.replaceChildren(...tileButtons);
   };
-  const sync = (): void => { entries = getPostcardAlbum(); renderState(); };
-  const backToGrid = (restoreId?: string | null): void => {
-    const id = restoreId ?? selectedId; selectedId = null; clearStatus(); renderState();
-    options?.onAction?.();
-    (tileButtons.find((b) => b.dataset.postcardId === id) ?? card).focus({ preventScroll: true });
-  };
+  const sync = (): void => { entries = getPostcardAlbum(); renderState(); },
+    backToGrid = (restoreId?: string | null): void => {
+      const id = restoreId ?? selectedId; selectedId = null; clearStatus(); renderState();
+      options?.onAction?.();
+      (tileButtons.find((b) => b.dataset.postcardId === id) ?? card)
+        .focus({ preventScroll: true });
+    };
   const jumpLightbox = (target: SavedPostcard | undefined): void => {
     if (target === undefined || selectedId === target.id) return;
     selectedId = target.id; clearStatus(); renderState(); options?.onStep?.();
@@ -250,9 +249,8 @@ export function createJournalPostcardsAlbum(
     const digitFrame = digitIdx === -1 ? undefined : POSTCARD_FRAME_IDS[digitIdx];
     if (digitFrame !== undefined) { stop(); focusFrame(setPostcardFrame(digitFrame)); return true; }
     if (noMod && (key === "t" || key === "T")) {
-      stop();
-      if (!event.repeat) { stepPostcardStamp(event.shiftKey ? -1 : 1); options?.onAction?.(); }
-      return true;
+      stop(); if (!event.repeat) { stepPostcardStamp(event.shiftKey ? -1 : 1);
+        options?.onAction?.(); } return true;
     }
     const activeEl = document.activeElement;
     if (isModalActivateKey(event) && activeEl instanceof HTMLButtonElement &&
@@ -302,12 +300,10 @@ export function createJournalPostcardsAlbum(
     const idx = tileButtons.findIndex((btn) => btn === activeEl);
     const cols = window.innerWidth <= 900 || window.innerHeight <= 500 ? 2 : 3;
     const next = stepGridCardIndex(idx, len, key, cols);
-    if (next !== null) {
-      stop(); const target = tileButtons[next];
-      target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });
-    }
+    if (next !== null) { stop(); const target = tileButtons[next];
+      target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" }); }
     return true;
   };
-  const isOpen = (): boolean => openState;
-  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, stepTab, handleKeydown };
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
+    handleKeydown };
 }

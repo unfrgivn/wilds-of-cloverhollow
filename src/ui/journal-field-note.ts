@@ -12,8 +12,8 @@ import { createJournalHeartsAlbum } from "./journal-hearts";
 import { createJournalJukeboxAlbum } from "./journal-jukebox";
 import { createJournalPostcardsAlbum } from "./journal-postcards";
 import { applyModalScrollKey, modalBracketDelta, type JournalNavDirection } from "./journal-nav";
-import { activateOverlayButton, scrollOverlayContainer, stepOverlayFocus }
-  from "./journal-overlay-nav";
+import { activateOverlayButton, scrollOverlayContainer,
+  stepOverlayFocus } from "./journal-overlay-nav";
 import { createJournalRibbonsShowcase } from "./journal-ribbons";
 import { createJournalSkillBook } from "./journal-skill-book";
 import { createJournalTreasuresCard, isTreasuresDismissKey } from "./journal-treasures-card";
@@ -22,7 +22,6 @@ import { createJournalWorldAtlas } from "./journal-world-atlas";
 import type { JukeboxTrack } from "../core/music";
 import { evaluateMeritRibbonsFromJournal } from "../core/ribbons";
 import type { CozyWeatherMode } from "../core/weather";
-
 export {
   fieldNoteBlurb, fishFieldNote, focusRestoreSelector, inspectableShelfIds, jumpInspectedItem,
   keepsakeFieldNote, prizeFieldNote, prizeFieldNoteData, resolveFieldNote, stepInspectedItem,
@@ -30,7 +29,6 @@ export {
   type JournalFieldNoteFish, type JournalFieldNotePrize, type JournalFieldNoteSource,
   type JournalFieldNoteSticker, type PrizeFieldNoteMeta,
 } from "./journal-field-note-data";
-
 export type JournalFieldOverlays = {
   fieldBackdrop: HTMLDivElement; treasuresBackdrop: HTMLDivElement;
   gemsOverlay: HTMLDivElement; ribbonsOverlay: HTMLDivElement; ribbonsBanner: HTMLButtonElement;
@@ -286,12 +284,9 @@ export function createJournalFieldOverlays(options?: {
       if (inspectedItem === null) return false;
       const unmod = !event.ctrlKey && !event.metaKey && !event.altKey;
       const { key, code } = event;
-      if (
-        event.repeat && unmod &&
-        (key === "Backspace" || code === "Backspace" ||
-          key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight" ||
-          key === "Home" || key === "End")
-      ) {
+      if (event.repeat && unmod && (key === "Backspace" || code === "Backspace" ||
+        key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight" ||
+        key === "Home" || key === "End")) {
         event.preventDefault(); event.stopPropagation(); return true;
       }
       const bracket = modalBracketDelta(event);

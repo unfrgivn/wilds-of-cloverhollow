@@ -1,13 +1,11 @@
 import "./map-fullscreen.css";
 import { element, setAttribute } from "./dom";
-import {
-  ATLAS_FILTER_SPECS, SVG_NAMESPACE, createMapStoryBeacon, resolveAtlasPins,
+import { ATLAS_FILTER_SPECS, SVG_NAMESPACE, createMapStoryBeacon, resolveAtlasPins,
   resolveMapStoryObjectiveLand, type JournalMapLand, type JournalMapView,
 } from "./journal-map-helpers";
 import { cycleIndex, isModalDismissKey, modalDigitIndex } from "./journal-nav";
 import { createFullscreenHud, type FullscreenSelection } from "./map-fullscreen-hud";
-import {
-  bindMapFullscreenGestures, mapLandStepDeltaForKey, mapPanDirectionForKey,
+import { bindMapFullscreenGestures, mapLandStepDeltaForKey, mapPanDirectionForKey,
   mapPanVectorForDirection, mapZoomDeltaForKey, nextRevealedLandId, type MapPanDirection,
 } from "./map-fullscreen-input";
 import { renderFullscreenBadges, renderFullscreenLandmarks, renderFullscreenLands,
@@ -15,11 +13,9 @@ import { renderFullscreenBadges, renderFullscreenLandmarks, renderFullscreenLand
 import { stepFullscreenLandmark } from "./map-fullscreen-polish";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
-import {
-  MAP_KEY_PAN_STEP, MAP_MAX_ZOOM, MAP_WORLD_HEIGHT, MAP_WORLD_WIDTH, MAP_ZOOM_STEP,
+import { MAP_KEY_PAN_STEP, MAP_MAX_ZOOM, MAP_WORLD_HEIGHT, MAP_WORLD_WIDTH, MAP_ZOOM_STEP,
   centerMapViewportOn, clampMapViewport, fitMapViewport, minMapZoom, panMapViewport,
-  zoomMapViewportAt, type MapViewport,
-} from "../core/map-viewport";
+  zoomMapViewportAt, type MapViewport } from "../core/map-viewport";
 export type FullscreenMapOptions = {
   onVisibilityChange?: (open: boolean) => void; onSelectLand?: (landId: string | null) => void;
   onFilterChange?: (filter: AtlasFilter) => void; onStep?: () => void;
@@ -41,20 +37,18 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const routesSvg = document.createElementNS(SVG_NAMESPACE, "svg");
   routesSvg.setAttribute("class", "map-fs-routes"); routesSvg.setAttribute("aria-hidden", "true");
   routesSvg.setAttribute("viewBox", `0 0 ${MAP_WORLD_WIDTH} ${MAP_WORLD_HEIGHT}`);
-  const landsLayer = element("div", "map-fs-lands");
-  const badgesLayer = element("div", "map-fs-badges");
+  const landsLayer = element("div", "map-fs-lands"), badgesLayer = element("div", "map-fs-badges");
   const landmarksLayer = element("div", "map-fs-landmarks");
   const star = element("div", "map-fs-star"); star.textContent = "★";
   star.setAttribute("role", "img"); star.setAttribute("aria-label", "You are here");
   const storyBeacon = createMapStoryBeacon(); storyBeacon.root.className = "map-fs-beacon";
   world.append(routesSvg, landsLayer, badgesLayer, landmarksLayer, star, storyBeacon.root);
   viewport.append(world);
-  let latestView: JournalMapView | null = null; let latestLandmarks: readonly MapLandmark[] = [];
-  let latestPins = new Map<string, AtlasPinSummary>();
-  let activeFilter: AtlasFilter = "all"; let selection: FullscreenSelection = null;
-  let landmarksOverride: boolean | null = null; let returnFocus: HTMLElement | null = null;
-  let vp: MapViewport = { x: 0, y: 0, zoom: 0.5 };
-  let landsSig = ""; let routesSig = ""; let badgesSig = ""; let landmarksSig = "";
+  let latestView: JournalMapView | null = null, latestLandmarks: readonly MapLandmark[] = [];
+  let latestPins = new Map<string, AtlasPinSummary>(), activeFilter: AtlasFilter = "all";
+  let selection: FullscreenSelection = null, landmarksOverride: boolean | null = null;
+  let returnFocus: HTMLElement | null = null, vp: MapViewport = { x: 0, y: 0, zoom: 0.5 };
+  let landsSig = "", routesSig = "", badgesSig = "", landmarksSig = "";
   const viewSize = (): { w: number; h: number } => {
     const r = viewport.getBoundingClientRect();
     return { w: r.width > 0 ? r.width : window.innerWidth || 1280,

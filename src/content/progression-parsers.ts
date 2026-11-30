@@ -1,13 +1,9 @@
 import { isEncoreModifierId, ENCORE_MODIFIER_IDS } from "../core/encore";
-import {
-  array, boolean, faeSideCheck, field, integerIn, isInteger, isPositive,
-  nonEmptyString, optionalString, positive, record, strings,
-} from "./parsers";
-import type {
-  Critter, EncoreBossSpec, EncoreContent, EncoreModifierSpec, LevelContent,
-  MemberVitalCurve, PartyContent, SharedCommandId, StickerCatalogue, TreatBasket, TreatItem,
-} from "../core";
-
+import { array, boolean, faeSideCheck, field, integerIn, isInteger, isPositive, nonEmptyString,
+  optionalString, positive, record, strings } from "./parsers";
+import type { Critter, EncoreBossSpec, EncoreContent, EncoreModifierSpec, LevelContent,
+  MemberVitalCurve, PartyContent, SharedCommandId, StickerCatalogue, TreatBasket,
+  TreatItem } from "../core";
 export function parsePartyMember(value: unknown, file: string): PartyContent {
   field(record(value), file, "object");
   const text = (object: Record<string, unknown>, name: string): string =>
@@ -168,15 +164,13 @@ export function parseLevels(value: unknown, file: string): LevelContent {
   return {
     thresholds: [...rawThresholds],
     stats: {
-      lifeBase: stat("lifeBase"),
-      lifeEvery: stat("lifeEvery"),
+      lifeBase: stat("lifeBase"), lifeEvery: stat("lifeEvery"),
       ...(energyBase === undefined ? {} : { energyBase }),
       ...(energyEvery === undefined ? {} : { energyEvery }),
       mpBase: integerIn(rawStats, "mpBase", 1, file, "stats.mpBase"),
       mpEvery: integerIn(rawStats, "mpEvery", 1, file, "stats.mpEvery"),
       guardEvery: stat("guardEvery"),
-      ...(members === undefined ? {} : { members }),
-      commands,
+      ...(members === undefined ? {} : { members }), commands,
     },
     critters,
   };

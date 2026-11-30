@@ -123,3 +123,11 @@ export function projectBattleEncorePill(
   if (trophyAtStake) parts.push("Clubhouse Trophy at stake");
   return { stars, starPips, modifiers, bonusCoins, trophyAtStake, ariaLabel: parts.join(" · ") };
 }
+/** Formats active Dream Encore Star Challenges into a single Field Guide Peek line, or null. */
+export function formatPeekEncoreSummary(pill: BattleEncorePillView | null): string | null {
+  if (pill === null) return null;
+  const parts: string[] = [pill.starPips, ...pill.modifiers.map((m) => m.label)];
+  if (pill.bonusCoins > 0) parts.push(`+${pill.bonusCoins} Coins`);
+  if (pill.trophyAtStake) parts.push("🏆 New Trophy");
+  return parts.join(" · ");
+}

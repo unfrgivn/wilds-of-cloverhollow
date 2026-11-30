@@ -3,6 +3,7 @@
 .battle-encore-mods[hidden],
 .battle-encore-coins[hidden],
 .battle-encore-trophy[hidden],
+.battle-peek-row.is-encore[hidden],
 :root:has(.battle-peek-card:not([hidden])) .battle-encore-pill,
 .battle-hud:has(.battle-cutin-ribbon:not([hidden])) .battle-encore-pill,
 .battle-hud:has(.battle-phase2-banner:not([hidden])) .battle-encore-pill,
@@ -90,8 +91,25 @@
 }
 @media (forced-colors: active) {
   .battle-encore-pill, .battle-encore-tag, .battle-encore-mod,
-  .battle-encore-coins, .battle-encore-trophy {
+  .battle-encore-coins, .battle-encore-trophy, .battle-peek-encore-text {
     border-color: CanvasText; outline-color: CanvasText;
+  }
+}
+.battle-peek-row.is-encore .battle-peek-label { color: #5a3b8c; }
+.battle-peek-encore-text {
+  padding: 3px 8px; border: 1.5px solid #6b4b8c; border-radius: 10px;
+  background: linear-gradient(180deg, #fcf8ff 0%, #efe2fc 54%, #fbe9b9 100%);
+  box-shadow: inset 0 0 0 1px #fffdf8;
+  color: var(--sticker-ink, #47321f); font-size: 12px; font-weight: 800; line-height: 1.34;
+}
+.battle-peek-encore-item { white-space: nowrap; }
+@media (max-width: 999px), (max-height: 500px) {
+  .battle-peek-encore-text { padding: 1.5px 6px; font-size: 9.5px; line-height: 1.2; }
+  .battle-peek-card:has(.battle-peek-row.is-encore:not([hidden])) {
+    top: max(96px, calc(var(--safe-top) + 96px)); gap: 2px; padding: 4px 8px;
+  }
+  .battle-peek-card:has(.battle-peek-row.is-encore:not([hidden])) .battle-peek-tip {
+    padding: 3px 7px; font-size: 10px; line-height: 1.15;
   }
 }
 @media (prefers-reduced-motion: reduce) {

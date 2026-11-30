@@ -2184,4 +2184,162 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Valley Chronicle Spatial Puzzles renders shared emerald ARIA progressbar (1280x720 + 874x402)",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seededPuzzles: Record<string, boolean> = {
+        "gym-supply-puzzle": true,
+        "bay-solar-cache": true,
+        "pass-snowball-coop": true,
+        "pass-frost-prism-cache": true,
+        "trail-crossing": true,
+        "woods-vine-harmony": true,
+        "woods-sunbeam-cache": true,
+        "mist-lantern-ritual": true,
+        "mist-lasso-ritual": true,
+        "mist-flute-ritual": true,
+        "mist-forest-seal": true,
+        "hills-meadow-prism": true,
+        "cavern-prism": true,
+        "island-seashell-harmony": true,
+      };
+
+      const seedPuzzles = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const payload = JSON.stringify({
+          version: 11,
+          state: { ...cur, puzzles: { ...(cur.puzzles ?? {}), ...seededPuzzles } },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const verifyChroniclePuzzles = async (
+        target: Page,
+        viewportWidth: number,
+        capturePath: string,
+      ): Promise<number> => {
+        await seedPuzzles(target);
+        await press(target, "j");
+        await expect(target.locator(".journal-book")).toBeVisible();
+        await target.locator(".journal-map-tab").click();
+        await target.locator(".journal-treasures-btn").click();
+        await target.locator(".journal-chronicle-btn").click();
+
+        const card = target.locator(".journal-chronicle-card");
+        await expect(card).toBeVisible();
+        await card.locator('[data-chronicle-tab="puzzles"]').click();
+
+        const filters = card.locator(".journal-puzzle-filters");
+        await expect(filters).toBeVisible();
+        await expect(filters.locator('[data-puzzle-filter="all"]')).toHaveAttribute(
+          "title",
+          "Filter All spatial puzzles",
+        );
+        await expect(filters.locator('[data-puzzle-filter="flute"]')).toHaveAttribute(
+          "title",
+          "Filter Flute spatial puzzles",
+        );
+
+        const meter = filters.locator('[data-meter-tone="emerald"]');
+        const bar = meter.locator('[role="progressbar"]');
+        await expect(meter).toBeVisible();
+        await expect(bar).toHaveAttribute("aria-valuemin", "0");
+        await expect(bar).toHaveAttribute("aria-valuemax", "37");
+        const solvedNow = Number(await bar.getAttribute("aria-valuenow"));
+        expect(solvedNow).toBeGreaterThan(0);
+        expect(solvedNow).toBeLessThanOrEqual(37);
+        const pct = Math.round((solvedNow / 37) * 100);
+        await expect(bar).toHaveAttribute("aria-valuetext", `${solvedNow}/37 (${pct}%)`);
+        await expect(meter.locator(".journal-meter-pct")).toHaveText(
+          solvedNow === 37 ? "★ 100%" : `${pct}%`,
+        );
+
+        const layout = await card.evaluate((node, maxWidth) => {
+          const row = node.querySelector(".journal-puzzle-filters");
+          const meterEl = row?.querySelector(".journal-meter-bar");
+          const btns = Array.from(row?.querySelectorAll(".journal-puzzle-filter") ?? []);
+          const mRect = meterEl?.getBoundingClientRect();
+          const overlap = (a: DOMRect, b: DOMRect): boolean =>
+            a.left < b.right - 1 &&
+            a.right > b.left + 1 &&
+            a.top < b.bottom - 1 &&
+            a.bottom > b.top + 1;
+          return {
+            docOverflow: document.documentElement.scrollWidth > maxWidth,
+            cardOverflow: node.scrollWidth - node.clientWidth,
+            rowOverflow: row === null ? -1 : row.scrollWidth - row.clientWidth,
+            meterInsideRow:
+              mRect !== undefined &&
+              row !== null &&
+              mRect.left >= row.getBoundingClientRect().left - 1 &&
+              mRect.right <= row.getBoundingClientRect().right + 1,
+            anyOverlap:
+              mRect === undefined ||
+              btns.some((btn) => overlap(btn.getBoundingClientRect(), mRect)),
+          };
+        }, viewportWidth);
+
+        expect(layout.docOverflow).toBe(false);
+        expect(layout.cardOverflow).toBeLessThanOrEqual(1);
+        expect(layout.rowOverflow).toBeLessThanOrEqual(1);
+        expect(layout.meterInsideRow).toBe(true);
+        expect(layout.anyOverlap).toBe(false);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.screenshot({
+            path: capturePath,
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+        return solvedNow;
+      };
+
+      // 1. Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "festival");
+      const desktopSolved = await verifyChroniclePuzzles(
+        page,
+        1280,
+        "art/review/m523-chronicle-puzzles-meter-1280.jpg",
+      );
+
+      // 2. Phone touch 874x402
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "festival");
+        const phoneSolved = await verifyChroniclePuzzles(
+          phonePage,
+          874,
+          "art/review/m523-chronicle-puzzles-meter-874.jpg",
+        );
+        expect(phoneSolved).toBe(desktopSolved);
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

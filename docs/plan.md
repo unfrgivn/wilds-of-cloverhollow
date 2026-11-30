@@ -17418,6 +17418,46 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/economy/garden-workbench.test.ts`, `tests/unit/tooling/purity.test.ts`, and Chromium + WebKit domain e2e (`battle-systems`, `battle-core`, `economy-clubhouse`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `360/360` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `176.5 KiB < 360 kB`, max app chunk `render-engine` `417.1 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `102` CSS files guarded), and 51/51 Chromium & WebKit (`battle-systems`, `battle-core`, `economy-clubhouse`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 525: Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row (`src/shell/battle-loadout.ts`, `src/shell/battle-view-model.ts`, `src/ui/battle-peek.ts`, `src/ui/battle-peek-card.ts`, `src/ui/battle-encore-pill.css`) & Valley Chronicle Spatial Puzzles (`0..37`) Shared W3C ARIA 1.2 Mastery Progressbar (`src/ui/journal-chronicle-puzzles.ts`) **Status:** ✅ Completed (2026-11-30)
+- Gives players complete mid-battle tactical lookup of active Dream Encore Star
+  Challenges directly inside **Battle Field Guide Peek (`I`)** via a soft
+  lavender-gold **`ENCORE`** row (`★★★ · Brisk Breeze · Wind-Up Surge · Pure
+  Heart · +45 Coins · 🏆 New Trophy`, strictly hidden on all normal battles &
+  `ui-gallery` so all baselines stay 100.000% pixel-identical!), AND upgrades
+  **Valley Chronicle -> Spatial Puzzles (`0..37`)** with the shared emerald-gold
+  W3C ARIA 1.2 `role="progressbar"` meter (`createJournalMeterBar`) + hover
+  tooltips on all 6 puzzle filter pills sitting cleanly on one single row across
+  `1280×720` and `874×402` phone touch — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/render/`, `src/ui/battle.css`,
+  `src/ui/battle-foes.ts`, `src/ui/journal-chronicle.ts`, or `content/` edits,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Battle Peek Live `ENCORE` Row (`src/shell/battle-loadout.ts` `133`,
+  `src/shell/battle-view-model.ts` `269 < 270`, `src/ui/battle-peek.ts` `284`,
+  `src/ui/battle-peek-card.ts` `214`, `src/ui/battle-encore-pill.css` `118`):
+  - Exported pure `formatPeekEncoreSummary`, wired `encoreNote` through
+    `battlePeekData` into `createBattlePeekCard` (`fillDotList` nowrap tokens),
+    and styled `.battle-peek-row.is-encore` with forced-colors & phone parity.
+- Valley Chronicle Spatial Puzzles Progressbar
+  (`src/ui/journal-chronicle-puzzles.ts` `119`):
+  - Mounted shared `createJournalMeterBar(root, "emerald", "Cloverhollow spatial
+    puzzles solved")` right on `.journal-puzzle-filters` and added desktop hover
+    tooltips across all 6 puzzle filter buttons (`ui-journal-modals`, zero
+    cycles).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/battle-systems.spec.ts` + `tests/e2e/journal-map.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m523-battle-peek-encore-1280.jpg`,
+  `m523-chronicle-puzzles-meter-1280.jpg`, and
+  `m523-chronicle-puzzles-meter-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 360 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `180.95 kB`, max
+  non-vendor `426.93 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `102` CSS files guarded), 47/47
+  Chromium & WebKit `battle-systems` + `journal-map`, and 10/10 Chromium
+  `battle-core` + `accessibility-ui` + `ui-gallery` (`0` snapshot diffs, `0`
+  dirtied review shots).
 
 
 

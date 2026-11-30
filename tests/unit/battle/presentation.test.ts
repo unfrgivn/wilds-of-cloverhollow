@@ -51,7 +51,10 @@ import {
 } from "../../../src/render/battle-vfx-defense";
 import { areaEntityAtlases } from "../../../src/render/overworld-render";
 import { projectBattleCutin } from "../../../src/shell/battle-cutin";
-import { projectBattleEncorePill } from "../../../src/shell/battle-loadout";
+import {
+  formatPeekEncoreSummary,
+  projectBattleEncorePill,
+} from "../../../src/shell/battle-loadout";
 import {
   BATTLE_CHECKS_V2_ATLAS,
   battleCheckOverlay,
@@ -1554,6 +1557,44 @@ describe("Live Dream Encore Star-Challenge Battle HUD Pill", () => {
       speakerPortrait: () => null,
     });
     expect(hudOwned.encoreChallenge?.trophyAtStake).toBe(false);
+
+    // Battle Field Guide Peek (I) live ENCORE Star-Challenges row projection
+    expect(formatPeekEncoreSummary(null)).toBeNull();
+    expect(formatPeekEncoreSummary(practice)).toBe("✦ Practice · +15 Coins");
+    expect(formatPeekEncoreSummary(twoStarOwned)).toBe(
+      "★★☆ · Wind-Up Surge · Pure Heart · +35 Coins",
+    );
+    expect(formatPeekEncoreSummary(threeStar)).toBe(
+      "★★★ · Brisk Breeze · Wind-Up Surge · Pure Heart · +45 Coins · 🏆 New Trophy",
+    );
+
+    const hudPeekEncore = buildBattleHudView({
+      world,
+      state: { ...state, battle: activeBattle, encore: { bosses: {}, trophies: [] } },
+      battle: baseBattleView(activeBattle),
+      partyCommands: { ...partyCommands },
+      paused: false,
+      canPeek: true,
+      peekOpen: true,
+      speakerPortrait: () => null,
+    });
+    expect(hudPeekEncore.peek?.encoreNote).toBe(
+      "★★★ · Brisk Breeze · Wind-Up Surge · Pure Heart · +45 Coins · 🏆 New Trophy",
+    );
+
+    const normalBattle = baseBattle({ critterId: "fountain-frog" });
+    const hudPeekNormal = buildBattleHudView({
+      world,
+      state: { ...state, battle: normalBattle },
+      battle: baseBattleView(normalBattle),
+      partyCommands: { ...partyCommands },
+      paused: false,
+      canPeek: true,
+      peekOpen: true,
+      speakerPortrait: () => null,
+    });
+    expect(hudPeekNormal.encoreChallenge).toBeNull();
+    expect(hudPeekNormal.peek?.encoreNote).toBeNull();
   });
 
   it("routes battle-encore-pill into ui-overlays with zero cycles, 102 CSS floor & line gates",
@@ -1571,18 +1612,26 @@ describe("Live Dream Encore Star-Challenge Battle HUD Pill", () => {
       const loadoutTs = readFileSync("src/shell/battle-loadout.ts", "utf8");
       const vmTs = readFileSync("src/shell/battle-view-model.ts", "utf8");
       const battleTs = readFileSync("src/ui/battle.ts", "utf8");
+      const peekTs = readFileSync("src/ui/battle-peek.ts", "utf8");
+      const peekCardTs = readFileSync("src/ui/battle-peek-card.ts", "utf8");
 
       expect(pillTs.trimEnd().split("\n").length).toBeLessThan(95);
-      expect(pillCss.trimEnd().split("\n").length).toBeLessThan(105);
-      expect(loadoutTs.trimEnd().split("\n").length).toBeLessThan(130);
+      expect(pillCss.trimEnd().split("\n").length).toBeLessThan(140);
+      expect(loadoutTs.trimEnd().split("\n").length).toBeLessThan(145);
       expect(vmTs.trimEnd().split("\n").length).toBeLessThan(270);
       expect(battleTs.trimEnd().split("\n").length).toBeLessThan(275);
+      expect(peekTs.trimEnd().split("\n").length).toBeLessThan(295);
+      expect(peekCardTs.trimEnd().split("\n").length).toBeLessThan(220);
       expect(pillTs).not.toMatch(/from\s+["']\.\/battle["']/);
 
       expect(pillTs).toContain('"role", "status"');
       expect(pillTs).toContain('"aria-live", "polite"');
       expect(pillTs).toContain('"aria-atomic", "true"');
       expect(pillTs).toContain('"data-encore-mod"');
+
+      expect(peekCardTs).toContain('"battle-peek-row is-encore", "ENCORE"');
+      expect(peekCardTs).toContain('"battle-peek-encore-text"');
+      expect(peekCardTs).toContain('"battle-peek-encore-item"');
 
       expect(pillCss).toContain(":focus-visible");
       expect(pillCss).toContain("#6b9e56");
@@ -1593,6 +1642,10 @@ describe("Live Dream Encore Star-Challenge Battle HUD Pill", () => {
       expect(pillCss).toContain(".battle-peek-card:not([hidden])");
       expect(pillCss).toContain(".battle-cutin-ribbon:not([hidden])");
       expect(pillCss).toContain(".battle-phase2-banner:not([hidden])");
+      expect(pillCss).toContain(".battle-peek-row.is-encore[hidden]");
+      expect(pillCss).toContain(".battle-peek-encore-text");
+      expect(pillCss).toContain(".battle-peek-encore-item");
+      expect(pillCss).toContain("#5a3b8c");
       expect(pillCss).toContain("@keyframes battle-encore-in");
       expect(pillCss).not.toMatch(/\bscale\s*\(/i);
     });

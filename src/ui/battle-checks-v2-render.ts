@@ -41,9 +41,22 @@ export function createSpinSnagOverlay(
   layer.style.display = "none";
   const spinHead = element("div", "battle-spin-snag-head");
   const spinBeads = element("div", "battle-spin-snag-beads");
+  spinBeads.setAttribute("role", "progressbar");
+  spinBeads.setAttribute("aria-valuemin", "0");
+  spinBeads.setAttribute("aria-valuemax", "1");
+  spinBeads.setAttribute("aria-valuenow", "0");
+  spinBeads.setAttribute("aria-label", "Lasso spin progress: 0 of 1");
   const spinBeadNodes: HTMLElement[] = [];
   const spinPhase = element("span", "battle-spin-snag-phase");
+  spinPhase.setAttribute("role", "status");
+  spinPhase.setAttribute("aria-live", "polite");
+  spinPhase.setAttribute("aria-atomic", "true");
   const spinTimer = element("div", "battle-spin-snag-timer");
+  spinTimer.setAttribute("role", "progressbar");
+  spinTimer.setAttribute("aria-valuemin", "0");
+  spinTimer.setAttribute("aria-valuemax", "100");
+  spinTimer.setAttribute("aria-valuenow", "100");
+  spinTimer.setAttribute("aria-label", "Spin time remaining");
   const spinTimeFill = element("div", "battle-spin-snag-time-fill");
   spinTimer.append(spinTimeFill);
   spinHead.append(spinBeads, spinPhase, spinTimer);
@@ -69,6 +82,7 @@ export function createSpinSnagOverlay(
     button.dataset.sector = String(petal.sector);
     button.textContent = petal.arrow;
     button.setAttribute("aria-label", petal.label);
+    button.title = `${petal.label} (${petal.arrow})`;
     bindAccessibleActionButton(
       button, () => callbacks.onSpinArrow(petal.dir), { stopPropagation: true },
     );
@@ -78,6 +92,7 @@ export function createSpinSnagOverlay(
   snagBtn.type = "button";
   snagBtn.textContent = "SNAG!";
   snagBtn.setAttribute("aria-label", "Snag lasso now");
+  snagBtn.title = "Snag lasso now (Space / Enter / Z)";
   snagBtn.hidden = true;
   bindAccessibleActionButton(snagBtn, () => callbacks.onSnagConfirm(), { stopPropagation: true });
 
@@ -115,14 +130,25 @@ export function createSpinSnagOverlay(
       layer.style.width = `${rect.width}px`; layer.style.height = `${rect.height}px`;
       setAttribute(layer, "data-phase", view.phase);
       setText(spinPhase, view.phase === "spin" ? "SPIN!" : "SNAG!");
+      const spinRatio = view.phase === "spin" ? clamp01(view.spinTime) : 1;
       spinTimer.classList.toggle("is-active", view.phase === "spin");
-      spinTimeFill.style.width = `${(view.phase === "spin" ? clamp01(view.spinTime) : 1) * 100}%`;
+      spinTimeFill.style.width = `${spinRatio * 100}%`;
+      setAttribute(spinTimer, "aria-valuenow", String(Math.round(spinRatio * 100)));
       while (spinBeadNodes.length < view.spinsNeeded) {
         const bead = element("span", "battle-spin-snag-bead");
+        bead.setAttribute("aria-hidden", "true");
         spinBeads.append(bead); spinBeadNodes.push(bead);
       }
       while (spinBeadNodes.length > view.spinsNeeded) spinBeadNodes.pop()?.remove();
       spinBeadNodes.forEach((bead, idx) => bead.classList.toggle("is-filled", idx < view.turns));
+      const spinProgress = Math.min(view.turns, view.spinsNeeded);
+      setAttribute(spinBeads, "aria-valuemax", String(Math.max(1, view.spinsNeeded)));
+      setAttribute(spinBeads, "aria-valuenow", String(spinProgress));
+      setAttribute(
+        spinBeads,
+        "aria-label",
+        `Lasso spin progress: ${spinProgress} of ${view.spinsNeeded}`,
+      );
       spinCoilKey = syncAtlasArt(spinCoil, spinCoilKey, view.coil);
       spinCoil.style.transform = reduced
         ? "translate(-50%, -50%)"
@@ -135,6 +161,11 @@ export function createSpinSnagOverlay(
       });
       spinSvg.style.display = inSnag ? "" : "none";
       setText(snagBtn, spinSnagButtonLabel(inSnag, inputMode));
+      setAttribute(
+        snagBtn,
+        "title",
+        inputMode === "gamepad" ? "Snag lasso now (A)" : "Snag lasso now (Space / Enter / Z)",
+      );
       snagBtn.hidden = !inSnag;
       if (inSnag) {
         const maxR = 86;

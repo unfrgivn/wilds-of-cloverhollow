@@ -374,4 +374,74 @@ test.describe("save slots and persistence", () => {
       await clearAllSaves(page);
     }
   });
+
+  test(
+    "@smoke Saved Slot 1 autosave toast pauses on hover/focus with hairline bar & Enter dismiss",
+    async ({ page }, testInfo) => {
+      const errors = collectErrors(page);
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await clearAllSaves(page);
+
+      try {
+        await resetPaused(page, "plaza");
+        await step(page, 2);
+
+        const startTick = await page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0);
+        await page.evaluate(() => window.__cloverhollow?.resume());
+        await expect
+          .poll(() => page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0))
+          .toBeGreaterThanOrEqual(startTick + 3);
+
+        const toast = page.locator(".save-toast");
+        await expect(toast).toBeHidden();
+
+        // Open and close Journal in live overworld so Slot 1 autosave fires live with .save-toast.
+        await page.keyboard.down("j");
+        await expect(page.locator(".journal-book")).toBeVisible();
+        await page.keyboard.up("j");
+
+        await page.locator(".journal-close").click();
+        await expect(page.locator(".journal-book")).toBeHidden();
+
+        await expect(toast).toBeVisible();
+        // Hover immediately to engage WCAG 2.2.1 pause before 1800ms auto-dismiss elapses.
+        await toast.hover();
+        await expect(toast).toHaveClass(/is-paused/);
+        await expect(toast).toHaveAttribute("data-slot", "1");
+        await expect(toast).toHaveAttribute("tabindex", "0");
+        await expect(toast).toHaveAttribute("title", "Click or press Enter to dismiss");
+        await expect(toast.locator(".save-toast-label")).toHaveText("Saved");
+        await expect(toast.locator(".save-toast-slot")).toHaveText("Slot 1");
+        await expect(toast.locator(".toast-pause-bar")).toBeVisible();
+        await expect(toast.locator(".toast-pause-fill")).toHaveCount(1);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForFunction(() => {
+            const el = document.querySelector(".save-toast");
+            return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+          });
+          await page.screenshot({
+            path: "art/review/m554-save-toast-pause-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+        await page.mouse.move(8, 8);
+        await expect(toast).not.toHaveClass(/is-paused/);
+
+        // WCAG 2.2.1 focus pause + WCAG 2.1.1 Enter dismiss
+        await toast.focus();
+        await expect(toast).toHaveClass(/is-paused/);
+        await page.keyboard.press("Enter");
+        await expect(toast).toBeHidden();
+        expect(errors).toEqual([]);
+      } finally {
+        await clearAllSaves(page);
+      }
+    },
+  );
 });

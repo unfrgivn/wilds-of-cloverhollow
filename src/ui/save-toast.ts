@@ -1,5 +1,6 @@
 import "./save-toast.css";
-import { element, svgElement } from "./dom";
+import { element, setAttribute, svgElement } from "./dom";
+import { createPausableToastTimer } from "./toast-pause";
 
 export const SAVE_TOAST_DURATION_MS = 1800;
 
@@ -33,9 +34,12 @@ function makeQuillIcon(): SVGSVGElement {
 
 export function createSaveToast(root: HTMLElement): SaveToast {
   const toast = element("div", "sticker-ui save-toast", root);
+  toast.classList.add("is-interactive");
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true");
+  setAttribute(toast, "tabindex", "0");
+  setAttribute(toast, "title", "Click or press Enter to dismiss");
   toast.hidden = true;
 
   const icon = makeQuillIcon();
@@ -45,22 +49,31 @@ export function createSaveToast(root: HTMLElement): SaveToast {
   slotBadge.hidden = true;
   toast.append(icon, label, slotBadge);
 
-  let timer: number | null = null;
-
-  const clearTimer = (): void => {
-    if (timer !== null) {
-      window.clearTimeout(timer);
-      timer = null;
-    }
-  };
+  const toastTimer = createPausableToastTimer(toast, () => {
+    toast.hidden = true;
+  });
 
   const hide = (): void => {
-    clearTimer();
     toast.hidden = true;
+    toastTimer.clear();
   };
 
+  toast.addEventListener("click", (event) => {
+    if (toast.hidden) return;
+    event.stopPropagation();
+    hide();
+  });
+  toast.addEventListener("keydown", (event) => {
+    if (toast.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      hide();
+    }
+  });
+
   const show = (slot?: SaveToastSlot): void => {
-    clearTimer();
+    toastTimer.clear();
     if (slot !== undefined) {
       toast.dataset.slot = String(slot);
       slotBadge.hidden = false;
@@ -71,10 +84,7 @@ export function createSaveToast(root: HTMLElement): SaveToast {
       slotBadge.textContent = "";
     }
     toast.hidden = false;
-    timer = window.setTimeout(() => {
-      timer = null;
-      toast.hidden = true;
-    }, SAVE_TOAST_DURATION_MS);
+    toastTimer.start(SAVE_TOAST_DURATION_MS);
   };
 
   return {

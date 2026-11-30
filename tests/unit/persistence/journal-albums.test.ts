@@ -1927,5 +1927,26 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/ui/journal-map-controls.ts"));
     expect(matchedMapControls?.name).toBe("ui-journal-modals");
+
+    // Postcard Scrapbook filter chip tooltips & OS-modifier-safe horizontal roving focus (M554)
+    const postcardFiltersSrc = readFileSync("src/ui/journal-postcards-filters.ts", "utf8");
+    expect(postcardFiltersSrc.trimEnd().split("\n").length).toBeLessThan(232);
+    expect(postcardFiltersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(310);
+    expect(postcardFiltersSrc).toContain(
+      "btn.title = `Filter postcards: ${chip.label} (${chip.count})`;",
+    );
+    expect(postcardFiltersSrc).toContain('filtersEl.addEventListener("keydown", (event) => {');
+    expect(postcardFiltersSrc).toContain(
+      "if (event.ctrlKey || event.metaKey || event.altKey) return;",
+    );
+    for (const key of ['"ArrowRight"', '"ArrowLeft"', '"Home"', '"End"']) {
+      expect(postcardFiltersSrc, `roving key ${key}`).toContain(key);
+    }
+    expect(postcardFiltersSrc).toContain("event.stopPropagation();");
+    expect(postcardFiltersSrc).toContain("built[next]?.focus({ preventScroll: true });");
+    const matchedPostcardFilters = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/journal-postcards-filters.ts"));
+    expect(matchedPostcardFilters?.name).toBe("ui-journal-modals");
   });
 });

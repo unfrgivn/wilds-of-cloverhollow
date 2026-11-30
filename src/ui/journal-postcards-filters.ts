@@ -160,7 +160,23 @@ export function createPostcardsFilterToolbar(
   setText(meterLabel, `0/${POSTCARD_ALBUM_LIMIT}`);
 
   let lastChipsSig = "";
+  let built: HTMLButtonElement[] = [];
   const chipButtons = new Map<PostcardFilterId, HTMLButtonElement>();
+
+  filtersEl.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const idx = built.findIndex((btn) => btn === event.target);
+    if (idx === -1 || built.length === 0) return;
+    let next = -1;
+    if (event.key === "ArrowRight") next = (idx + 1) % built.length;
+    else if (event.key === "ArrowLeft") next = (idx - 1 + built.length) % built.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = built.length - 1;
+    if (next === -1) return;
+    event.preventDefault();
+    event.stopPropagation();
+    built[next]?.focus({ preventScroll: true });
+  });
 
   const sync = (
     entries: readonly SavedPostcard[],
@@ -185,19 +201,21 @@ export function createPostcardsFilterToolbar(
     if (chipsSig !== lastChipsSig) {
       lastChipsSig = chipsSig;
       chipButtons.clear();
-      const built: HTMLButtonElement[] = [];
+      const nextBuilt: HTMLButtonElement[] = [];
       for (const chip of chips) {
         const btn = makePostcardButton(
           "journal-postcards-filter",
           `Filter postcards: ${chip.label} (${chip.count})`,
           `${chip.label} · ${chip.count}`,
         );
+        btn.title = `Filter postcards: ${chip.label} (${chip.count})`;
         setAttribute(btn, "data-postcard-filter", chip.id);
         btn.classList.toggle("is-pinned-chip", chip.id === "pinned");
         btn.addEventListener("click", () => onChange(chip.id));
         chipButtons.set(chip.id, btn);
-        built.push(btn);
+        nextBuilt.push(btn);
       }
+      built = nextBuilt;
       filtersEl.replaceChildren(...built);
     }
     for (const [id, btn] of chipButtons) {

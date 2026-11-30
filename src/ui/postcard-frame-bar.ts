@@ -47,6 +47,7 @@ function makeFrameButton(
   const spec = postcardFrameSpec(id);
   const btn = element("button", className, parent);
   btn.type = "button";
+  btn.title = `Select ${spec.label} postcard frame`;
   setAttribute(btn, "data-frame-id", id);
   setAttribute(btn, "aria-pressed", "false");
   setAttribute(btn, "aria-label", `${spec.label} postcard frame`);

@@ -1,0 +1,91 @@
+/* Photo Mode Live Viewfinder Stationery Frame Matte & Caption Strip (Milestone 529). */
+.photo-frame-preview[hidden],
+:root[data-photo="off"] .photo-frame-preview,
+:root:not([data-photo="on"]) .photo-frame-preview {
+  display: none !important;
+}
+
+.photo-frame-preview {
+  position: fixed; inset: 0; z-index: 79;
+  pointer-events: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none;
+}
+
+.photo-frame-preview:focus-visible,
+.photo-frame-preview-tag:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.photo-frame-preview-matte {
+  position: fixed; inset: 0; z-index: 79; box-sizing: border-box; pointer-events: none;
+  border: 8px solid color-mix(in srgb, var(--photo-frame-swatch, #f6ecd2) 86%, transparent);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--photo-frame-ink, #47321f) 38%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--photo-frame-swatch, #f6ecd2) 24%, transparent);
+}
+
+.photo-frame-preview-matte::after {
+  content: ""; position: absolute; inset: 4px; border-radius: 10px; pointer-events: none;
+  border: 2px dashed color-mix(in srgb, var(--photo-frame-accent, #d6c3a1) 90%, transparent);
+}
+
+.photo-frame-preview-tag {
+  position: fixed;
+  left: calc(20px + var(--safe-left));
+  bottom: calc(74px + var(--safe-bottom));
+  z-index: 81;
+  display: inline-flex; align-items: center; gap: 7px;
+  max-width: min(320px, calc(100vw - 180px - var(--safe-left) - var(--safe-right)));
+  padding: 6px 12px 6px 9px; box-sizing: border-box;
+  border: 2.5px solid #47321f; border-radius: 999px;
+  background: color-mix(in srgb, var(--photo-frame-paper, #fbf6e8) 94%, transparent);
+  box-shadow:
+    inset 0 0 0 2px var(--photo-frame-accent, #d6c3a1),
+    0 4px 0 #47321f26,
+    0 8px 18px #47321f28;
+  color: var(--photo-frame-ink, #47321f);
+  pointer-events: none;
+  animation: photo-frame-preview-in 170ms ease-out both;
+}
+
+.photo-frame-preview-swatch {
+  width: 14px; height: 14px; flex: 0 0 14px; border-radius: 50%; box-sizing: border-box;
+  border: 1.75px solid var(--photo-frame-ink, #47321f);
+  background: var(--photo-frame-swatch, #f6ecd2);
+  box-shadow: inset 0 0 0 2px var(--photo-frame-accent, #d6c3a1);
+}
+
+.photo-frame-preview-caption {
+  font: 900 11.5px/1.15 var(--sticker-font);
+  letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+@keyframes photo-frame-preview-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-height: 500px) {
+  .photo-frame-preview-matte { border-width: 6px; }
+  .photo-frame-preview-matte::after { inset: 3px; border-radius: 8px; }
+  .photo-frame-preview-tag {
+    left: calc(14px + var(--safe-left));
+    bottom: calc(74px + var(--safe-bottom));
+    gap: 5px; padding: 4px 9px 4px 7px;
+  }
+  .photo-frame-preview-swatch { width: 12px; height: 12px; flex-basis: 12px; }
+  .photo-frame-preview-caption { font-size: 10px; }
+}
+
+@media (forced-colors: active) {
+  .photo-frame-preview-matte { border-color: CanvasText; box-shadow: none; }
+  .photo-frame-preview-matte::after { border-color: Highlight; }
+  .photo-frame-preview-tag {
+    background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none;
+  }
+  .photo-frame-preview-swatch { border-color: CanvasText; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-frame-preview, .photo-frame-preview-tag { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .photo-frame-preview,
+:root[data-reduced-motion="on"] .photo-frame-preview-tag { animation: none; transition: none; }

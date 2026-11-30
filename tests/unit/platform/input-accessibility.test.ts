@@ -1128,6 +1128,28 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         `setAttribute(${trayVar}, "aria-describedby", "${detailId}")`,
       );
     }
+
+    const allJournalModals = [
+      "src/ui/journal-arcade.ts", "src/ui/journal-badges.ts", "src/ui/journal-bestiary.ts",
+      "src/ui/journal-cast.ts", "src/ui/journal-chronicle.ts", "src/ui/journal-encore.ts",
+      "src/ui/journal-gems-ledger.ts", "src/ui/journal-hearts.ts", "src/ui/journal-jukebox.ts",
+      "src/ui/journal-postcards.ts", "src/ui/journal-ribbons.ts", "src/ui/journal-skill-book.ts",
+      "src/ui/journal-weather.ts", "src/ui/journal-world-atlas.ts",
+    ];
+    expect(allJournalModals).toHaveLength(14);
+    for (const file of allJournalModals) {
+      const src = readFileSync(file, "utf8");
+      expect(src, `${file} applyModalScrollKey`).toContain("applyModalScrollKey(");
+      expect(src, `${file} Home key`).toContain('"Home"');
+      expect(src, `${file} End key`).toContain('"End"');
+    }
+    const weatherSrc = readFileSync("src/ui/journal-weather.ts", "utf8");
+    expect(weatherSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(weatherSrc).toContain("modalBracketDelta(event)");
+    expect(weatherSrc).toContain("isModalActivateKey(event)");
+    expect(weatherSrc).toContain("applyModalScrollKey([card], key)");
+    expect(weatherSrc).toContain('!event.repeat && !event.shiftKey && noMod && code === "KeyR"');
+    expect(weatherSrc).toContain('selectMode("auto")');
     expect(violations).toEqual([]);
   });
 });

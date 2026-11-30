@@ -15881,5 +15881,18 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Arcade e2e, and 110/110 Chromium `skee`/`mole`/`comet`/
   `kitchen`/`fish`/`taco`/`ui-gallery` tests.
 
+## Milestone 459: Steam Deck / Gamepad Photo Mode `D-Pad Up/Down` Stationery Frame Cycling + `D-Pad Left/Right` Stamp `playChoiceMove()` Audio Feedback & Ending Credits Right-Stick Scroll (`src/shell/input-gamepad.ts`), 100% Whole-Repo W3C ARIA 1.2 `role="tablist"` Accessible-Name Closure (`src/ui/workbench-chrome.ts`), & Pure Zero-Cycle `src/core/nav-field.ts` + `src/core/nav-audit.ts` & `src/content/npc-schedule-parsers.ts` Headroom Splits (Track E19EQ) **Status:** ✅ Completed (2026-11-29)
+- **Steam Deck / Gamepad Photo Mode Frame Cycling + Stamp Audio & Ending Credits Right-Stick Scroll (`src/shell/input-gamepad.ts` `186 < 190` lines):**
+  - Photo Mode now binds `D-Pad Up`/`Down` to Stationery Frame cycling (`(deps.onCyclePhotoFrame ?? stepPostcardFrame)(±1)` + `playChoiceMove()`), adds `playChoiceMove()` audio feedback on `D-Pad Left`/`Right` Corner Stamp cycling, and retains `LB`/`RB` Sky Mood cycling so Steam Deck players control all 3 Photo Mode dials seamlessly.
+  - Ending Credits now also reads analog Right-Stick `Y` (`computeJournalScrollDelta(gamepad.rightStickY())`) to smoothly scroll the cast roll alongside existing `D-Pad Up`/`Down`, `LB`/`RB` frames, and `D-Pad Left`/`Right` stamps.
+- **100% Whole-Repo W3C ARIA 1.2 `role="tablist"` & WCAG 1.1.1 `<svg>`/`<img>` Closure (`src/ui/workbench-chrome.ts` `136` lines):**
+  - Adds `tabs.setAttribute("aria-label", "Workbench sections");` beside `tabs.setAttribute("role", "tablist");`, certifying 100% of all `role="tablist"` (`3/3`), `<svg>` (`75/75`), and `<img>` (`6/6`) elements across `src/`.
+- **Pure Zero-Cycle `src/core/nav-field.ts` & `src/core/nav-audit.ts` Headroom Split (`src/core/nav.ts` `400 -> 219 < 310` lines):**
+  - Extracts `NAV_DIRS` and `buildNavField` into 100% pure zero-cycle `src/core/nav-field.ts` (`94 < 120` lines, routed into `core-engine`) and `NavCluster`, `NavAuditReport`, and `auditAreaNavigation` into 100% pure zero-cycle `src/core/nav-audit.ts` (`107 < 120` lines, routed into `core-engine`), re-exporting all public symbols `===` identically from `src/core/nav.ts` and `src/core/index.ts`.
+- **Zero-Cycle `src/content/npc-schedule-parsers.ts` Headroom Split (`src/content/npc-parsers.ts` `399 -> 221 < 230` lines):**
+  - Extracts NPC type guards, stroll/schedule parsers, and condition parsing (`isNpcPersonality`, `isNpcEmote`, `isNpcStoryStage`, `isNpcChatterTone`, `isNpcToolTrigger`, `isNpcToolEventTone`, `knownCalmNames`, `parseNpcStroll`, `npcScheduleErrors`, `parseNpcCondition`) into zero-cycle `src/content/npc-schedule-parsers.ts` (`188 < 195` lines), re-exporting `parseNpcStroll` and `npcScheduleErrors` `===` identically from `src/content/npc-parsers.ts`.
+- Evidence: `tests/unit/milestone-459.test.ts` and `tests/e2e/milestone-459.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-459`, `458`, `457`, `456`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `89` CSS files guarded), and Chromium & WebKit e2e (`milestone-459`, `458`, `380`, `382`, `452`, `397`).
+
 
 

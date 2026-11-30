@@ -120,6 +120,7 @@ export function buildWorkbenchToolbar(
   const bar = el("div", "workbench-toolbar");
   const tabs = el("div", "workbench-tabs");
   tabs.setAttribute("role", "tablist");
+  tabs.setAttribute("aria-label", "Workbench sections");
   const readiness = workbenchTabReadiness(world, state, getCozyWeatherMode());
   for (const spec of WORKBENCH_TAB_SPECS) {
     const btn = mkBtn("workbench-tab", spec.label, () => onSelectTab(spec.id));

@@ -17201,5 +17201,20 @@ Sound follow-ups from Milestone 37:
   29/29 Chromium & WebKit `minigames` + `journal-map`, and 5/5 Chromium
   `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 515: Critterpedia Field Note Dialog (`←`/`[`, `→`/`]`, `Esc`) & Strategy Bestiary (`←`, `→`, `Esc`, `1`–`4`) Desktop Shortcut Tooltips (`journal-field-note-dialog.ts`, `journal-bestiary-card.ts`) + Pure Zero-Cycle `src/ui/journal-bestiary-card.ts` & `src/core/heart-to-hearts-catalog.ts` Headroom Splits (Track E19FY) **Status:** ✅ Completed (2026-11-30)
+- **Critterpedia Field Note Dialog Shortcut Tooltips (`src/ui/journal-field-note-dialog.ts` `167 -> 170 < 175` lines):**
+  - Added desktop hover shortcut tooltips on modal controls: `closeBtn.title = "Close field note (Esc)"`, `prevBtn.title = "Previous entry (← / [)"`, and `nextBtn.title = "Next entry (→ / ])"`.
+- **Strategy Bestiary Shortcut Tooltips & Zero-Cycle `src/ui/journal-bestiary-card.ts` Headroom Split (`src/ui/journal-bestiary.ts` `349 -> 222 < 225` lines):**
+  - Extracted `JournalBestiaryEntry`, `JournalBestiaryRenderView`, `BESTIARY_FILTERS`, `stepBestiaryFilter`, `filterBestiaryEntries`, `buildTacticalDetail`, `bestiaryViewSignature`, and `buildBestiaryShell` (explicit `.type = "button"`, `<svg aria-hidden="true">`, zero imports from `./journal-bestiary`, auto-routed cleanly into `ui-journal-modals`) into zero-cycle `src/ui/journal-bestiary-card.ts` (`163 < 165` lines), adding desktop hover shortcut tooltips (`closeBtn.title = "Close Strategy Bestiary (Esc)"`, `prevBtn.title = "Previous critter (←)"`, `nextBtn.title = "Next critter (→)"`, and ``btn.title = `Filter ${label} (${idx + 1})` `` on all 4 filter pills).
+  - Re-exported `JournalBestiaryEntry`, `JournalBestiaryRenderView`, `BESTIARY_FILTERS`, and `stepBestiaryFilter` reference-identically (`===`) from `src/ui/journal-bestiary.ts` while preserving all 14-of-14 Journal modal primitives.
+- **Pure Zero-Cycle `src/core/heart-to-hearts-catalog.ts` Headroom Split (`src/core/heart-to-hearts.ts` `348 -> 173 < 185` lines):**
+  - Extracted 100% pure `HeartToHeartId`, `HeartToHeartSpec`, `ActiveHeartSpot`, `HeartToHeartEntry`, `HeartToHeartSummary`, `HeartToHeartMeta`, `LullabyFluteSpot`, `HEART_TO_HEARTS`, and `LULLABY_FLUTE_SPOTS` (zero DOM/Pixi/timers/`Date`/`Math.random`/I/O, zero imports from `./heart-to-hearts`, auto-routed into `core-engine`) into zero-cycle `src/core/heart-to-hearts-catalog.ts` (`187 < 195` lines), re-exporting every extracted public type & constant reference-identically (`===`) from `src/core/heart-to-hearts.ts`.
+- **Domain Tests:**
+  - `tests/unit/persistence/journal-albums.test.ts`: verifies `journal-field-note-dialog.ts` (`< 175` lines) & `journal-bestiary-card.ts` (`< 170` lines, `ui-journal-modals` routing) shortcut tooltips and `journal-bestiary.ts` (`< 230` lines) `===` re-exports (`BESTIARY_FILTERS`, `stepBestiaryFilter`).
+  - `tests/unit/story/progression-arcs.test.ts`: verifies `heart-to-hearts.ts` (`< 190` lines) re-exports `HEART_TO_HEARTS` and `LULLABY_FLUTE_SPOTS` reference-identically (`===`) from zero-cycle `heart-to-hearts-catalog.ts` (`< 200` lines, `core-engine` routing).
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/story/progression-arcs.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `dialogue-cutscenes`, `battle-systems`).
+- Gates: full `just check` (`25/25` domain unit files / `357/357` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `101` CSS files guarded), and 45/45 Chromium & WebKit (`journal-map`, `dialogue-cutscenes`, `battle-systems`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

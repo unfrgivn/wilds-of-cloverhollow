@@ -1,30 +1,26 @@
 import "./journal-bestiary.css";
 import { getGentleTiming } from "../platform/game-settings";
-import { applyAtlasCrop, type AtlasImage } from "./atlas";
-import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
+import { setAttribute, setText, syncAttachedAfter } from "./dom";
 import {
-  BESTIARY_EMBLEM_MARKUP, buildSilhouetteDetail, buildTacticalHeaderCopy, buildTacticalSections,
-  createSilhouetteSvg, formatBestiaryEncoreBadge, makeBestiarySvg, previewBestiaryMatchupOdds,
+  BESTIARY_FILTER_META, BESTIARY_FILTERS, bestiaryViewSignature, buildBestiaryShell,
+  buildTacticalDetail, filterBestiaryEntries, makeButton, setAttrs, stepBestiaryFilter, textEl,
+  type JournalBestiaryEntry, type JournalBestiaryRenderView,
+} from "./journal-bestiary-card";
+import {
+  buildSilhouetteDetail, formatBestiaryEncoreBadge, previewBestiaryMatchupOdds,
   type BestiaryEncoreRecord, type BestiaryMatchupOdds,
 } from "./journal-bestiary-detail";
 import {
   applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
   modalDigitIndex,
 } from "./journal-nav";
-import {
-  createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
-} from "./portrait-medallion";
-import type { BestiaryEntry, BestiaryFilter, BestiarySummary } from "../core";
+import { preloadPortraitMedallions } from "./portrait-medallion";
+import type { BestiaryFilter } from "../core";
 
 export {
-  formatBestiaryEncoreBadge, previewBestiaryMatchupOdds,
-  type BestiaryEncoreRecord, type BestiaryMatchupOdds,
-};
-
-export type JournalBestiaryEntry = BestiaryEntry & { image: AtlasImage | null };
-export type JournalBestiaryRenderView = Omit<BestiarySummary, "entries"> & {
-  entries: JournalBestiaryEntry[]; equippedBadgeIds?: readonly string[];
-  encoreUnlocked?: boolean; encoreByCritter?: Readonly<Record<string, BestiaryEncoreRecord>>;
+  BESTIARY_FILTERS, formatBestiaryEncoreBadge, previewBestiaryMatchupOdds, stepBestiaryFilter,
+  type BestiaryEncoreRecord, type BestiaryMatchupOdds, type JournalBestiaryEntry,
+  type JournalBestiaryRenderView,
 };
 export type JournalBestiaryOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
@@ -38,140 +34,17 @@ export type JournalBestiaryControl = {
   close: () => void; clear: () => void; isOpen: () => boolean;
   stepEntry: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
-export const BESTIARY_FILTERS: readonly BestiaryFilter[] = ["all", "calmed", "uncalmed", "bosses"];
-const FILTER_META: readonly { id: BestiaryFilter; label: string; aria: string }[] = [
-  { id: "all", label: "All", aria: "Show all critters" },
-  { id: "calmed", label: "Calmed", aria: "Show calmed critters" },
-  { id: "uncalmed", label: "Mystery", aria: "Show mystery critters" },
-  { id: "bosses", label: "Mini-Bosses", aria: "Show mini-bosses" },
-];
-
-/** Steps across Strategy Bestiary filter tabs with wrap-around. */
-export function stepBestiaryFilter(current: BestiaryFilter, delta: -1 | 1): BestiaryFilter {
-  const idx = BESTIARY_FILTERS.indexOf(current);
-  const next = cycleIndex(idx === -1 ? 0 : idx, BESTIARY_FILTERS.length, delta);
-  return BESTIARY_FILTERS[next] ?? "all";
-}
-
-function filterEntries(entries: readonly JournalBestiaryEntry[], filter: BestiaryFilter) {
-  if (filter === "all") return [...entries];
-  if (filter === "calmed") return entries.filter((e) => e.calmed);
-  if (filter === "uncalmed") return entries.filter((e) => !e.calmed);
-  return entries.filter((e) => e.category === "boss");
-}
-
-function setAttrs(node: Element, pairs: Record<string, string>): void {
-  for (const [k, v] of Object.entries(pairs)) setAttribute(node, k, v);
-}
-function makeButton(className: string, ariaLabel: string, text = ""): HTMLButtonElement {
-  const btn = element("button", className); btn.type = "button";
-  btn.setAttribute("aria-label", ariaLabel); if (text !== "") btn.textContent = text;
-  return btn;
-}
-function textEl<K extends keyof HTMLElementTagNameMap>(
-  tag: K, className: string, text: string, parent?: Element,
-): HTMLElementTagNameMap[K] {
-  const node = element(tag, className, parent); node.textContent = text; return node;
-}
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
 
-function buildTacticalDetail(
-  entry: JournalBestiaryEntry, view: JournalBestiaryRenderView, gentleTiming: boolean,
-): DocumentFragment {
-  const frag = document.createDocumentFragment();
-  const head = element("div", "journal-bestiary-detail-head");
-  const castId = entry.calmed ? encoreBossPortraitCast(entry.critterId, entry.calmed) : null;
-  const medCls = castId !== null
-    ? "journal-bestiary-medallion is-portrait" : "journal-bestiary-medallion";
-  const medallion = element("div", medCls, head);
-  if (castId !== null) {
-    const bust = createPortraitMedallion(castId, "happy", {
-      size: 60, className: "journal-bestiary-bust",
-    });
-    bust.removeAttribute("aria-hidden"); medallion.append(bust);
-    setAttrs(bust, { role: "img", "aria-label": entry.displayName });
-  } else if (entry.image !== null) {
-    const portrait = element("div", "journal-bestiary-portrait die-cut", medallion);
-    setAttrs(portrait, { role: "img", "aria-label": entry.displayName });
-    applyAtlasCrop(portrait, entry.image);
-  } else medallion.append(createSilhouetteSvg(entry.category));
-  const encoreBadge = formatBestiaryEncoreBadge(
-    view.encoreByCritter?.[entry.critterId], view.encoreUnlocked === true);
-  head.append(buildTacticalHeaderCopy(entry, encoreBadge));
-  const odds = previewBestiaryMatchupOdds(
-    entry.level ?? 1, view.equippedBadgeIds ?? [], gentleTiming);
-  frag.append(head, buildTacticalSections(entry, odds));
-  return frag;
-}
-
-function viewSignature(
-  view: JournalBestiaryRenderView, filter: BestiaryFilter, activeId: string | null, g: boolean,
-): string {
-  const rows = view.entries.map((e) => {
-    const enc = view.encoreByCritter?.[e.critterId];
-    const encKey = enc === undefined ? "" : `:${enc.won ? 1 : 0}/${enc.bestStars}`;
-    return `${e.stickerId}:${e.calmed ? 1 : 0}:${e.calms}:${e.image ? 1 : 0}${encKey}`;
-  }).join(",");
-  const pins = (view.equippedBadgeIds ?? []).join(",");
-  const flags = `${g ? 1 : 0}:${view.encoreUnlocked ? 1 : 0}`;
-  const head = `${filter}|${activeId ?? ""}|${view.calmedCount}/${view.totalCount}`;
-  return `${head}|${pins}|${flags}|${rows}`;
-}
-
 /** Creates Fae's Tactical Strategy Bestiary modal and Stickers-page banner trigger. */
 export function createJournalBestiary(options?: JournalBestiaryOptions): JournalBestiaryControl {
-  const overlay = element("div", "journal-bestiary-overlay"); overlay.hidden = true;
-  const card = element("article", "journal-bestiary-card", overlay); card.tabIndex = -1;
-  setAttrs(card, { role: "dialog", "aria-modal": "true", "aria-label": "Strategy Bestiary" });
-
-  const head = element("div", "journal-bestiary-head", card);
-  const titleWrap = element("div", "journal-bestiary-title-wrap", head);
-  titleWrap.append(makeBestiarySvg("journal-bestiary-emblem", "0 0 28 28", BESTIARY_EMBLEM_MARKUP));
-  textEl("h3", "journal-bestiary-title", "STRATEGY BESTIARY", titleWrap);
-  const countPill = element("span", "journal-bestiary-count", titleWrap);
-  setAttrs(countPill, { "aria-live": "polite", "aria-atomic": "true" });
-  const closeBtn = makeButton("journal-bestiary-close", "Close Strategy Bestiary", "×");
-  head.append(closeBtn);
-  const filterBar = element("div", "journal-bestiary-filters", card);
-  setAttrs(filterBar, { role: "group", "aria-label": "Bestiary filters" });
-  const filterButtons = new Map<BestiaryFilter, HTMLButtonElement>();
-  for (const item of FILTER_META) {
-    const btn = makeButton("journal-bestiary-filter", item.aria, item.label);
-    setAttribute(btn, "data-bestiary-filter", item.id);
-    filterBar.append(btn); filterButtons.set(item.id, btn);
-  }
-  const body = element("div", "journal-bestiary-body", card);
-  const roster = element("div", "journal-bestiary-roster", body);
-  setAttrs(roster, { role: "list", "aria-label": "Bestiary roster" });
-  const detail = element("section", "journal-bestiary-detail", body);
-  setAttrs(detail, { "aria-live": "polite", "aria-atomic": "true" });
-  const footer = element("div", "journal-bestiary-footer", card);
-  const pager = element("div", "journal-bestiary-pager", footer);
-  const prevBtn = makeButton("journal-bestiary-nav journal-bestiary-prev",
-    "Previous bestiary entry", "‹");
-  const counter = element("span", "journal-bestiary-counter");
-  setAttrs(counter, { "aria-live": "polite", "aria-atomic": "true" });
-  const nextBtn = makeButton("journal-bestiary-nav journal-bestiary-next",
-    "Next bestiary entry", "›");
-  pager.append(prevBtn, counter, nextBtn);
-  textEl("span", "journal-bestiary-keys", "←/→ Entry · [/] Filter · Esc Close", footer);
-  const banner = makeButton("journal-bestiary-banner", "Open Strategy Bestiary");
-  banner.hidden = true;
-  const bannerMain = element("span", "journal-bestiary-banner-main", banner);
-  bannerMain.append(makeBestiarySvg(
-    "journal-bestiary-banner-emblem", "0 0 28 28", BESTIARY_EMBLEM_MARKUP));
-  textEl("span", "journal-bestiary-banner-label", "Strategy Bestiary", bannerMain);
-  const bannerRight = element("span", "journal-bestiary-banner-right", banner);
-  const bannerCount = element("span", "journal-bestiary-banner-count", bannerRight);
-  textEl("span", "journal-bestiary-banner-cta", "Guide ›", bannerRight);
-
+  const { overlay, card, countPill, closeBtn, filterButtons, roster, detail, prevBtn, counter,
+    nextBtn, banner, bannerCount } = buildBestiaryShell();
   let openState = false; let activeFilter: BestiaryFilter = "all";
   let activeId: string | null = null; let signature = "";
   let latestView: JournalBestiaryRenderView | undefined;
   let returnFocusEl: HTMLElement | null = null; let openedFromSlot = false;
-
   const clear = (): void => {
     returnFocusEl = null; openedFromSlot = false;
     if (!openState && overlay.hidden) return;
@@ -190,11 +63,11 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   };
   const renderModal = (view: JournalBestiaryRenderView, scrollActive = false): void => {
     overlay.hidden = false;
-    const filtered = filterEntries(view.entries, activeFilter);
+    const filtered = filterBestiaryEntries(view.entries, activeFilter);
     const current = filtered.find((item) => item.stickerId === activeId) ?? filtered[0] ?? null;
     activeId = current?.stickerId ?? null;
     const gentleTiming = getGentleTiming();
-    const nextSig = viewSignature(view, activeFilter, activeId, gentleTiming);
+    const nextSig = bestiaryViewSignature(view, activeFilter, activeId, gentleTiming);
     if (nextSig === signature) return;
     signature = nextSig; const savedRosterScroll = roster.scrollTop;
     const tally = `${view.calmedCount}/${view.totalCount} Calmed`;
@@ -203,7 +76,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       all: view.totalCount, calmed: view.calmedCount,
       uncalmed: Math.max(0, view.totalCount - view.calmedCount), bosses: view.bossesTotal,
     };
-    for (const item of FILTER_META) {
+    for (const item of BESTIARY_FILTER_META) {
       const btn = filterButtons.get(item.id); if (btn === undefined) continue;
       setText(btn, `${item.label} (${counts[item.id]})`);
       const on = activeFilter === item.id;
@@ -249,7 +122,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   };
   const stepEntry = (delta: -1 | 1): boolean => {
     if (!openState || latestView === undefined) return false;
-    const filtered = filterEntries(latestView.entries, activeFilter);
+    const filtered = filterBestiaryEntries(latestView.entries, activeFilter);
     if (filtered.length < 2) return false;
     const idx = filtered.findIndex((item) => item.stickerId === activeId);
     const next = filtered[cycleIndex(idx, filtered.length, delta)];
@@ -258,7 +131,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     options?.onStep?.(); return true;
   };
   const jumpEntry = (edge: "first" | "last"): boolean => {
-    const vis = latestView ? filterEntries(latestView.entries, activeFilter) : [];
+    const vis = latestView ? filterBestiaryEntries(latestView.entries, activeFilter) : [];
     if (!openState || latestView === undefined || vis.length < 2) return false;
     const target = edge === "first" ? vis[0] : vis[vis.length - 1];
     if (target === undefined || target.stickerId === activeId) return false;

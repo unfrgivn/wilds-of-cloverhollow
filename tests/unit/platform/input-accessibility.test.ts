@@ -864,7 +864,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(96);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(97);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -1106,6 +1106,12 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(stepStripIndex("Home", 2, 3)).toBe(0);
     expect(stepStripIndex("End", 0, 3)).toBe(2);
     expect(stepStripIndex("ArrowDown", 0, 3)).toBe(-1);
+
+    const mapFullscreenSrc = readFileSync("src/ui/map-fullscreen.ts", "utf8");
+    expect(mapFullscreenSrc).toContain(
+      'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
+    );
+    expect(mapFullscreenSrc.split("\n").length).toBeLessThanOrEqual(370);
     expect(violations).toEqual([]);
   });
 });

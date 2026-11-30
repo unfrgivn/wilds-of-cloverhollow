@@ -324,6 +324,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const zoomDir = mapZoomDeltaForKey(code, key);
     if (zoomDir !== 0) { zoomStep(zoomDir); return stop(); }
     if (code === "Digit0" || code === "Numpad0" || key === "0") { fitAll(); return stop(); }
+    if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }
     if (!event.repeat) {
       if (code === "KeyC" || code === "Home") { centerOnFae(); return stop(); }
       if (code === "KeyH" || code === "End") { centerOnGoal(); return stop(); }

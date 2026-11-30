@@ -1,56 +1,46 @@
-import type { ActionFrame, Battle, Grade, State, World } from "./types";
+import type { ActionFrame, Battle, State, World } from "./types";
 import {
-  addTreat, applyPlainSnack, battleMessage, consumeTreat, moveOn, purchaseTreat, restTurn,
-  stepAllyTarget, stepFluteAssist, stepLassoAssist, stepRecoverCommand, stepTalkPhase,
-  stepTreatMenu,
+  applyPlainSnack, battleMessage, restTurn, stepAllyTarget, stepFluteAssist,
+  stepLassoAssist, stepRecoverCommand, stepTalkPhase, stepTreatMenu,
 } from "./battle-assists";
 import {
-  activeFoeIndices, activeTargetIndex, allFoesSoothed, cycleTargetIndex,
-  syncBattleTarget, updateTargetFoe,
+  activeFoeIndices, activeTargetIndex, cycleTargetIndex, syncBattleTarget,
 } from "./battle-formations";
-import {
-  afterCalm, CALM_HOOK, resolveBurstCheckDefense, resolveRestPhase, resolveRewardPhase,
-  resolveRunPhase, resolveSoothedPhase, startBattle, startFirstStrike, startFormationBattle,
-  tryToolFirstStrike,
-} from "./battle-resolve";
-import {
-  attackGradeOdds, burstDefenseOdds, rollAttackGrade, rollBurstDefenseGrade, rollGradeFromDraw,
-  type GradeOdds,
-} from "./battle-rng";
-import {
-  drawFeelings, drawWindUp, enterOpeningTurn, firstEnabledCommand, nextTurn, revealBattleInstant,
-} from "./battle-setup";
+import { ADVANCE_PHASES, stepAdvancePhase, stepCheckPhase } from "./battle-phase-step";
+import { rollAttackGrade } from "./battle-rng";
+import { nextTurn, revealBattleInstant } from "./battle-setup";
 import { firstEnabledSkillIndex, skillTrayItems, stepSkillMenu } from "./battle-skills";
 import {
-  activeBattleActor, answerFeeling, battleCommands, battleTurnRoster, battleView,
-  defaultAllyTargetIndex, inTalkMode, nextCommand, resolveCritterCheck,
-  revealCharacters, talkContent, talkLine, totalTreatCount, type TextSpeed,
+  answerFeeling, battleCommands, defaultAllyTargetIndex, inTalkMode, nextCommand,
+  resolveCritterCheck, revealCharacters, talkContent, talkLine, totalTreatCount,
+  type TextSpeed,
 } from "./battle-view";
-import { allBattlePartyResting } from "./battle-vitals";
-import { echoNoteFromEdge, laneFromStick, leanFromStick, stepCheck } from "./checks";
 import { dualComboById, isDualComboCommand } from "./combos";
 import { hasEncoreModifier, withEncoreTalkInk } from "./encore";
 import { runInk } from "./ink";
 import { battleParty, restingParty } from "./party";
-import { nextRandom } from "./random";
 import { inkFacts } from "./roam";
-import { hasBattleStatus, statusTurns } from "./statuses";
 import { battleRosterIds } from "./vitals";
 import type { CozyWeatherMode } from "./weather";
 
+export { addTreat, consumeTreat, purchaseTreat } from "./battle-assists";
+export { ADVANCE_PHASES, stepAdvancePhase, stepCheckPhase } from "./battle-phase-step";
 export {
-  activeBattleActor, addTreat, afterCalm, attackGradeOdds, battleCommands, battleTurnRoster,
-  battleView, burstDefenseOdds, CALM_HOOK, consumeTreat, drawFeelings, drawWindUp,
-  enterOpeningTurn, firstEnabledCommand, nextTurn, purchaseTreat, resolveBurstCheckDefense,
-  resolveRestPhase, resolveRewardPhase, resolveRunPhase, resolveSoothedPhase, revealBattleInstant,
-  revealCharacters, rollAttackGrade, rollBurstDefenseGrade, rollGradeFromDraw, startBattle,
-  startFirstStrike, startFormationBattle, totalTreatCount, tryToolFirstStrike,
-  type GradeOdds, type TextSpeed,
-};
-
-const ADVANCE_PHASES = new Set<Battle["phase"]>([
-  "intro", "result", "burst", "burstResult", "fizzle", "run", "soothed", "reward", "rest",
-]);
+  afterCalm, CALM_HOOK, resolveBurstCheckDefense, resolveRestPhase, resolveRewardPhase,
+  resolveRunPhase, resolveSoothedPhase, startBattle, startFirstStrike, startFormationBattle,
+  tryToolFirstStrike,
+} from "./battle-resolve";
+export {
+  attackGradeOdds, burstDefenseOdds, rollAttackGrade, rollBurstDefenseGrade, rollGradeFromDraw,
+  type GradeOdds,
+} from "./battle-rng";
+export {
+  drawFeelings, drawWindUp, enterOpeningTurn, firstEnabledCommand, nextTurn, revealBattleInstant,
+} from "./battle-setup";
+export {
+  activeBattleActor, battleCommands, battleTurnRoster, battleView, revealCharacters,
+  totalTreatCount, type TextSpeed,
+} from "./battle-view";
 
 export function stepBattle(
   world: World, state: State, input: ActionFrame, gentleTiming = false,
@@ -89,110 +79,9 @@ function stepBattleInner(
     return { ...nextBase, battle: { ...next, revealed } };
   }
   if (ADVANCE_PHASES.has(next.phase)) {
-    if (!confirm) return { ...nextBase, battle: next };
-    if (next.phase === "intro") {
-      return enterOpeningTurn(world, state, nextBase, next, critter);
-    } else if (next.phase === "result") {
-      // Calm enough, it's soothed, any wind-up over with it. In a wind-up it
-      // puffs on with no burst until its last turn; then, every bubble
-      // popped, it fizzles, else it lets go (spec 8).
-      if (next.foes !== undefined) {
-        if (allFoesSoothed(next.foes)) {
-          next = { ...moveOn(next, critter.lines.soothed, "soothed"), windUp: null };
-        } else {
-          const active = syncBattleTarget(next, next.foes, activeTargetIndex(next, next.foes));
-          const activeCritter = world.critters[active.critterId] ?? critter;
-          const going = active.windUp;
-          if (going !== null && going.left > 1) {
-            return nextTurn(world, nextBase, active, activeCritter);
-          }
-          if (going !== null && going.popped.every((popped) => popped)) {
-            const fizzled = updateTargetFoe(active, { windUp: null });
-            next = {
-              ...moveOn(
-                fizzled,
-                activeCritter.windUp?.lines.fizzle ?? activeCritter.lines.burst,
-                "fizzle",
-              ),
-              windUp: null,
-            };
-          } else if (going === null && statusTurns(active.statuses, "tangled") >= 2) {
-            next = moveOn(
-              active,
-              `The ${activeCritter.name} is tangled in rainbow loops and giggles instead of ` +
-                "bursting!",
-              "fizzle",
-            );
-          } else next = moveOn(active, activeCritter.lines.burst, "burst");
-        }
-      } else {
-        const going = next.windUp;
-        if (next.calm >= critter.calmMax)
-          next = { ...moveOn(next, critter.lines.soothed, "soothed"), windUp: null };
-        else if (going !== null && going.left > 1) return nextTurn(world, nextBase, next, critter);
-        else if (going !== null && going.popped.every((popped) => popped))
-          next = {
-            ...moveOn(next, critter.windUp?.lines.fizzle ?? critter.lines.burst, "fizzle"),
-            windUp: null,
-          };
-        else if (going === null && statusTurns(next.statuses, "tangled") >= 2)
-          next = moveOn(
-            next,
-            `The ${critter.name} is tangled in rainbow loops and giggles instead of bursting!`,
-            "fizzle",
-          );
-        else next = moveOn(next, critter.lines.burst, "burst");
-      }
-    } else if (next.phase === "burst") {
-      const letGo = next.windUp;
-      const enemyAmbushHit = next.turn === 0 && next.ambush === "enemy";
-      const [roll, afterRoll]: [number, State] =
-        letGo === null && !enemyAmbushHit ? nextRandom(nextBase) : [1, nextBase];
-      const rolledBig = enemyAmbushHit
-        ? true
-        : letGo === null
-          ? roll < critter.burst.bigChance
-          : letGo.popped.every((popped) => !popped);
-      const steady = next.lassoSteady === true;
-      const big = steady || hasBattleStatus(next.statuses, "tangled") ? false : rolledBig;
-      const { lassoSteady: _lassoSteady, ...withoutSteady } = next;
-      const cleared = steady ? withoutSteady : next;
-      const withClearedWindUp = cleared.foes === undefined
-        ? cleared
-        : updateTargetFoe(cleared, { windUp: null });
-      const [grade, rolled]: [Grade, State] = enemyAmbushHit
-        ? ["miss", afterRoll]
-        : rollBurstDefenseGrade(
-            world, afterRoll, withClearedWindUp, critter, gentleTiming,
-          );
-      return resolveBurstCheckDefense(
-        world,
-        state,
-        rolled,
-        withClearedWindUp,
-        { ...withClearedWindUp, check: null, windUp: null },
-        critter,
-        big,
-        grade,
-      );
-    } else if (next.phase === "burstResult" && allBattlePartyResting(world, state, next))
-      next = moveOn(next, critter.lines.rest, "rest");
-    else if (
-      next.phase === "burstResult" &&
-      (next.foes !== undefined ? allFoesSoothed(next.foes) : next.calm >= critter.calmMax)
-    )
-      next = { ...moveOn(next, critter.lines.soothed, "soothed"), windUp: null };
-    else if (next.phase === "burstResult" || next.phase === "fizzle")
-      return nextTurn(world, nextBase, next, critter);
-    else if (next.phase === "soothed")
-      next = resolveSoothedPhase(world, state, next, critter);
-    else if (next.phase === "reward")
-      return resolveRewardPhase(world, state, nextBase, next, critter, weatherMode);
-    else if (next.phase === "run")
-      return resolveRunPhase(world, state, nextBase, next);
-    else if (next.phase === "rest" && state.transition === null)
-      return resolveRestPhase(state, nextBase, next);
-    return { ...nextBase, battle: next };
+    return stepAdvancePhase(
+      world, state, nextBase, next, critter, confirm, gentleTiming, weatherMode,
+    );
   }
   if (next.phase === "command") {
     if (next.allyTarget !== undefined) {
@@ -372,27 +261,7 @@ function stepBattleInner(
     );
   }
   if (next.phase === "check" && next.check !== null) {
-    const check = next.check;
-    const stepped = stepCheck(check, {
-      confirmEdge: confirm,
-      confirmHeld: input.confirm,
-      lane: laneFromStick(input.move.y),
-      lean: leanFromStick(input.move.x),
-      move: input.move,
-      previousMove: state.previousInput.move,
-      choose: input.choose,
-      pointer: input.pointer,
-      echoNote: echoNoteFromEdge(state.previousInput.move, input.move),
-    });
-    const result = stepped.grade;
-    const ended = { ...next, check: stepped.check };
-    if (result === null) return { ...nextBase, battle: ended };
-    if (check.side === "critter") {
-      return resolveCritterCheck(world, state, nextBase, next, ended, critter, result, weatherMode);
-    }
-    return resolveBurstCheckDefense(
-      world, state, nextBase, next, ended, critter, check.big, result,
-    );
+    return stepCheckPhase(world, state, nextBase, next, critter, input, confirm, weatherMode);
   }
   return { ...nextBase, battle: next };
 }

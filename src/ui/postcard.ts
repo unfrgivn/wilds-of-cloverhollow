@@ -1,4 +1,4 @@
-import type { CozyWeatherKind } from "../core/weather";
+import { weatherModeLabel, type CozyWeatherKind, type CozyWeatherMode } from "../core/weather";
 import {
   getPostcardFrame,
   postcardFrameSpec,
@@ -13,6 +13,7 @@ import {
   subscribePostcardStamp,
   type PostcardStampId,
 } from "../platform/postcard-stamps";
+import { getCozyWeatherMode, subscribeCozyWeather } from "../platform/weather-prefs";
 import { element, svgElement } from "./dom";
 import { photoFrameIcon, photoStampIcon } from "./photo-icons";
 import type { PostcardDeliveryResult } from "./postcard-delivery";
@@ -351,7 +352,13 @@ export function createPhotoTouchBar(
   let cycleWeatherHandler: () => void = handlers.onCycleWeather ?? (() => undefined);
   const weather = element("button", "photo-touch-btn photo-touch-weather", bar);
   weather.type = "button"; weather.title = "Cycle sky";
-  weather.setAttribute("aria-label", "Cycle Cozy Weather");
+  const syncWeather = (mode: CozyWeatherMode): void => {
+    weather.dataset.weather = mode;
+    const label = weatherModeLabel(mode);
+    weather.setAttribute("aria-label", `Cozy weather: ${label} — tap to switch`);
+  };
+  syncWeather(getCozyWeatherMode());
+  subscribeCozyWeather(syncWeather);
   weather.append(weatherSkyIcon());
   weather.addEventListener("click", () => cycleWeatherHandler());
 

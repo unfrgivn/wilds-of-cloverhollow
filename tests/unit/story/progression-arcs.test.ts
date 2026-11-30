@@ -49,6 +49,8 @@ import {
   STORY_SCENE_CUTSCENE_IDS,
   evaluateStoryChronicle,
 } from "../../../src/core/story-chronicle";
+import { SCENE_SPECS } from "../../../src/core/story-chronicle-specs";
+import { SCENE_SPECS as SCENE_SPECS_DIRECT } from "../../../src/core/story-chronicle-scenes";
 import { findAreaRoute, type WayfinderEdge } from "../../../src/core/wayfinder";
 import { evaluateAtmosphere } from "../../../src/render/atmosphere";
 import { parseCameraTags } from "../../../src/render/camera";
@@ -685,6 +687,13 @@ describe("Story Chronicle and Cast Directory with Milo secrecy", () => {
       .map((f) => f.replace(/\.json$/, ""))
       .sort();
     expect([...STORY_SCENE_CUTSCENE_IDS].sort()).toEqual(diskCutscenes);
+
+    expect(SCENE_SPECS).toBe(SCENE_SPECS_DIRECT);
+    const specsSrc = readFileSync("src/core/story-chronicle-specs.ts", "utf8");
+    const scenesSrc = readFileSync("src/core/story-chronicle-scenes.ts", "utf8");
+    expect(scenesSrc).not.toContain("./story-chronicle-specs");
+    expect(specsSrc.split("\n").length).toBeLessThan(210);
+    expect(scenesSrc.split("\n").length).toBeLessThan(190);
   });
 
   it("evaluates Cast Directory 22 members and masks Milo pre-reveal at 21/22", () => {

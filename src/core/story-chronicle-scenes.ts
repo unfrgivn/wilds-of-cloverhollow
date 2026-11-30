@@ -1,0 +1,177 @@
+export type SceneSpec = {
+  cutsceneId: string; maskedId?: string; flag?: string;
+  /** True for non-cutscene Ink story moments not backed by a `content/cutscenes/*.json` file. */
+  flagOnly?: true; title: string; areaLabel: string; revealedAreaLabel?: string; hint: string;
+};
+
+export const SCENE_SPECS: readonly SceneSpec[] = [
+  {
+    cutsceneId: "dawn-wakeup", title: "Sunny Morning Wakeup", areaLabel: "Fae's Bedroom",
+    hint: "Begin Fae's cozy adventure in her bedroom.",
+  },
+  {
+    cutsceneId: "plaza-hood-sighting", title: "A Flash of Purple", areaLabel: "Cloverhollow Plaza",
+    hint: "Read the Town Plaza notice board.",
+  },
+  {
+    cutsceneId: "milo-school-sketch", maskedId: "clue-school-sketch", flag: "milo_beat_school",
+    title: "Rocket Margin Sketch", areaLabel: "School Classroom",
+    hint: "Inspect the classroom art wall between bells.",
+  },
+  {
+    cutsceneId: "milo-plaza-raccoon", maskedId: "clue-plaza-raccoon", flag: "milo_beat_plaza",
+    title: "Apple for a Stray", areaLabel: "Cloverhollow Plaza",
+    hint: "Check near the grocery crates in Town Plaza.",
+  },
+  {
+    cutsceneId: "sue-bay-intro",
+    title: "Meeting Sue at the Bay",
+    areaLabel: "Bubblegum Bay",
+    hint: "Walk onto the pink sand of Bubblegum Bay.",
+  },
+  {
+    cutsceneId: "milo-bay-wrapper",
+    maskedId: "clue-bay-wrapper",
+    flag: "milo_beat_bay",
+    title: "Crumpled Fizz Wrapper",
+    areaLabel: "Bubblegum Bay",
+    hint: "Check the tide shells on Bubblegum Bay.",
+  },
+  {
+    cutsceneId: "jordan-pass-intro",
+    title: "Meeting Jordan on the Pass",
+    areaLabel: "Pinecone Pass",
+    hint: "Step onto the snowy trail at Pinecone Pass.",
+  },
+  {
+    cutsceneId: "milo-pass-melody",
+    maskedId: "clue-pass-melody",
+    flag: "milo_beat_pass",
+    title: "Snowy Four-Note Hum",
+    areaLabel: "Pinecone Pass",
+    hint: "Listen by the snowman in Pinecone Pass.",
+  },
+  {
+    cutsceneId: "milo-loft-sketch",
+    maskedId: "clue-loft-sketch",
+    flag: "milo_beat_loft",
+    title: "Torn Cape Sketch",
+    areaLabel: "Neighborhood Sketch Loft",
+    revealedAreaLabel: "Milo's Sketch Loft",
+    hint: "Peek beneath the rocket comics by Meadow Park.",
+  },
+  {
+    cutsceneId: "miniboss-ms-rowan",
+    flag: "vignette_rowan_seen",
+    title: "Ms. Rowan's Art Swirl",
+    areaLabel: "School East Hall",
+    hint: "Check the Art Room door in the East Hall.",
+  },
+  {
+    cutsceneId: "miniboss-mr-bell",
+    flag: "vignette_bell_seen",
+    title: "Mr. Bell's Megaphone",
+    areaLabel: "School Hallway",
+    hint: "Inspect the buzzing megaphone at school.",
+  },
+  {
+    cutsceneId: "miniboss-ms-coral",
+    flag: "vignette_coral_seen",
+    title: "Ms. Coral's Tide Whistle",
+    areaLabel: "Bubblegum Bay",
+    hint: "Approach the picnic spot at Bubblegum Bay.",
+  },
+  {
+    cutsceneId: "miniboss-mr-pip",
+    flag: "vignette_pip_seen",
+    title: "Mr. Pip's High-Score Jam",
+    areaLabel: "Mr. Pip's Arcade",
+    hint: "Step inside Mr. Pip's Arcade.",
+  },
+  {
+    cutsceneId: "miniboss-chef-mateo",
+    flag: "vignette_mateo_seen",
+    title: "Chef Mateo's Flyer Gust",
+    areaLabel: "Clover Hills",
+    hint: "Check the drifting taco flyer in Clover Hills.",
+  },
+  {
+    cutsceneId: "miniboss-mrs-flurry",
+    flag: "vignette_flurry_seen",
+    title: "Mrs. Flurry's Snow Porch",
+    areaLabel: "Pinecone Pass",
+    hint: "Approach the lodge porch in Pinecone Pass.",
+  },
+  {
+    cutsceneId: "forest-seal-ritual",
+    flag: "seal_open",
+    title: "The Three-Tool Forest Seal",
+    areaLabel: "Misty Path",
+    hint: "Unite Lantern, Lasso, and Flute to unseal the Misty Path.",
+  },
+  {
+    cutsceneId: "milo-hood-drop",
+    maskedId: "finale-hood-drop",
+    flag: "milo_revealed",
+    title: "Under the Ancient Tree",
+    areaLabel: "Enchanted Forest",
+    hint: "Reach the Ancient Tree and calm the purple hood's fizz.",
+  },
+  {
+    cutsceneId: "hth-maddie",
+    flag: "h2h_fae_maddie_done",
+    title: "Heart-to-Heart: Journal & Kitten",
+    areaLabel: "Fae's Bedroom",
+    hint: "Sit on Fae's bedroom rug with Maddie for a quiet heart-to-heart.",
+  },
+  {
+    cutsceneId: "hth-sue",
+    flag: "h2h_fae_sue_done",
+    title: "Heart-to-Heart: Sea-Glass Courage",
+    areaLabel: "Bubblegum Bay",
+    hint: "Rest beside Sue on Bubblegum Bay's pier once the tide calms.",
+  },
+  {
+    cutsceneId: "hth-jordan",
+    flag: "h2h_fae_jordan_done",
+    title: "Heart-to-Heart: Mountain Breather",
+    areaLabel: "Pinecone Pass",
+    hint: "Pause at the snowy overlook in Pinecone Pass with Jordan.",
+  },
+  {
+    cutsceneId: "hth-sue-jordan",
+    flag: "h2h_sue_jordan_done",
+    title: "Heart-to-Heart: Cocoa vs. Taffy",
+    areaLabel: "Bon Appetit Cafe",
+    hint: "Gather Sue and Jordan at a sunny table inside Bon Appetit Cafe.",
+  },
+  {
+    cutsceneId: "hth-trio",
+    flag: "h2h_clubhouse_trio_done",
+    title: "Heart-to-Heart: Clubhouse Snack Night",
+    areaLabel: "Whispering Clubhouse",
+    hint: "Share snacks on the rug in your Whispering Woods Clubhouse.",
+  },
+  {
+    cutsceneId: "hth-sanctuary",
+    flag: "h2h_sanctuary_encore_done",
+    title: "Heart-to-Heart: Sanctuary Clover",
+    areaLabel: "Wildlife Sanctuary",
+    hint: "Gather your friends in the sunny Wildlife Sanctuary after restoring the forest.",
+  },
+  {
+    cutsceneId: "playground-swing-memory", flag: "playground_swing_memory_seen", flagOnly: true,
+    title: "High on the Playground Swings", areaLabel: "Cloverhollow Playground",
+    hint: "Pump high on the Cloverhollow Playground swings to remember a warm afternoon.",
+  },
+  {
+    cutsceneId: "echo-sprout-song", flag: "echo_sprout_song_seen", flagOnly: true,
+    title: "Four-Note Fountain Echo", areaLabel: "Town Plaza",
+    hint: "Ask Flora about the gentle four-note hum by the plaza marigolds.",
+  },
+  {
+    cutsceneId: "echo-park-ribbon", flag: "echo_park_ribbon_seen", flagOnly: true,
+    title: "Sunny Relay Ribbon", areaLabel: "Meadow Park",
+    hint: "Ask Grandma Hazel about the sunny ribbon tucked by the meadow border.",
+  },
+];

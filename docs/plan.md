@@ -16513,5 +16513,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `battle-systems`, and 15/15 Chromium `battle-ko-revive` +
   `economy-clubhouse` + `battle-core` + `accessibility-ui` (`0` snapshot diffs).
 
+## Milestone 486: Journal `NOTES` Header `button.journal-audio` Horizontal Arrow Ownership (`src/ui/journal-nav.ts`) + Pure Zero-Cycle `src/core/story-chronicle-scenes.ts` & `src/ui/journal-chrome.ts` Headroom Splits (Track E19FG) **Status:** ✅ Completed (2026-11-29)
+- **Journal `NOTES` Header `button.journal-audio` Horizontal Arrow Ownership (`src/ui/journal-nav.ts` `314 <= 370` lines):**
+  - Added `button.journal-audio` to `JOURNAL_NOTES_HORIZONTAL_SELECTOR` and included `button.journal-audio:not([hidden])` and `button.journal-volume-slider:not([hidden])` in `inspectableSlots()` so pressing `ArrowRight` from `Toggle sound` advances focus onto the adjacent `Sound volume` slider instead of flipping the Journal page to `MAP`.
+- **Two Pure Zero-Cycle Headroom Splits off Tied `#1` Largest Non-`types.ts` Modules:**
+  - `src/core/story-chronicle-scenes.ts` (`177 < 185` lines): extracted pure `SceneSpec` and `SCENE_SPECS` (zero DOM/Pixi/timers/`Date`/`Math.random`/I/O, zero imports from `./story-chronicle-specs`, auto-routed into `core-engine`), re-exported `===` through `src/core/story-chronicle-specs.ts` (`370 -> 194 < 205` lines).
+  - `src/ui/journal-chrome.ts` (`141 < 145` lines): extracted Journal shell/header/supplies/tab-bar/notes/party-member-row DOM builders & `stepJournalPage` (`JournalPage`, `JournalSupplyPill`, `JournalMemberEntry`, `JournalHeaderChrome`, `stepJournalPage`, `createSupplyPill`, `createJournalHeaderChrome`, `syncJournalNotes`, `syncJournalMembers` — explicit `.type = "button"`, `<svg aria-hidden="true">`, zero imports from `./journal`, auto-routed into `ui-journal-modals`), re-exported `===` through `src/ui/journal.ts` (`370 -> 267 < 270` lines).
+- **Domain Tests:** folded assertions into `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, and `tests/unit/story/progression-arcs.test.ts`.
+- **Zero Core/Visual/Save Regression:** 100% pure `src/core`, zero save-version bumps, zero resting visual diffs, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/story/progression-arcs.test.ts`, plus Chromium & WebKit domain e2e (`journal-map`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `334/334` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `97` CSS files guarded), and 20/20 Chromium & WebKit (`journal-map`, `accessibility-ui`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

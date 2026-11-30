@@ -211,41 +211,45 @@ export function createBattlePeekCard(root: HTMLElement): {
   peekPhase2.hidden = true;
   peekMeta.append(peekLand, peekCheck, peekPhase2);
 
-  const peekIntentRow = element("div", "battle-peek-row battle-peek-intent");
-  peekIntentRow.hidden = true;
-  const peekIntentLabel = element("span", "battle-peek-label");
-  peekIntentLabel.textContent = "NEXT MOVE";
-  const peekIntentBody = element("div", "battle-peek-body");
-  const peekIntentText = element("span", "battle-peek-intent-text");
-  peekIntentBody.append(peekIntentText);
-  peekIntentRow.append(peekIntentLabel, peekIntentBody);
+  const makePeekRow = (
+    rowClass: string, labelText: string, textClass: string,
+  ): { row: HTMLDivElement; text: HTMLSpanElement } => {
+    const row = element("div", rowClass);
+    row.hidden = true;
+    const tag = element("span", "battle-peek-label");
+    tag.textContent = labelText;
+    const body = element("div", "battle-peek-body");
+    const text = element("span", textClass);
+    body.append(text);
+    row.append(tag, body);
+    return { row, text };
+  };
+  const fillDotList = (target: HTMLElement, text: string, itemClass: string): void => {
+    const nodes: HTMLSpanElement[] = [];
+    text.split(" · ").forEach((part, index) => {
+      if (index > 0) {
+        const sep = element("span", "battle-peek-pin-sep");
+        sep.textContent = " · ";
+        nodes.push(sep);
+      }
+      const item = element("span", itemClass);
+      item.textContent = part;
+      nodes.push(item);
+    });
+    target.replaceChildren(...nodes);
+  };
 
-  const peekStatusRow = element("div", "battle-peek-row battle-peek-status");
-  peekStatusRow.hidden = true;
-  const peekStatusLabel = element("span", "battle-peek-label");
-  peekStatusLabel.textContent = "STATUS";
-  const peekStatusBody = element("div", "battle-peek-body");
-  const peekStatusText = element("span", "battle-peek-status-text");
-  peekStatusBody.append(peekStatusText);
-  peekStatusRow.append(peekStatusLabel, peekStatusBody);
-
-  const peekOddsRow = element("div", "battle-peek-row is-odds");
-  peekOddsRow.hidden = true;
-  const peekOddsLabel = element("span", "battle-peek-label");
-  peekOddsLabel.textContent = "ODDS";
-  const peekOddsBody = element("div", "battle-peek-body");
-  const peekOddsText = element("span", "battle-peek-odds-text");
-  peekOddsBody.append(peekOddsText);
-  peekOddsRow.append(peekOddsLabel, peekOddsBody);
-
-  const peekPinsRow = element("div", "battle-peek-row is-pins");
-  peekPinsRow.hidden = true;
-  const peekPinsLabel = element("span", "battle-peek-label");
-  peekPinsLabel.textContent = "PINS";
-  const peekPinsBody = element("div", "battle-peek-body");
-  const peekPinsText = element("span", "battle-peek-pins-text");
-  peekPinsBody.append(peekPinsText);
-  peekPinsRow.append(peekPinsLabel, peekPinsBody);
+  const peekIntent = makePeekRow(
+    "battle-peek-row battle-peek-intent", "NEXT MOVE", "battle-peek-intent-text",
+  );
+  const { row: peekStatusRow, text: peekStatusText } = makePeekRow(
+    "battle-peek-row battle-peek-status", "STATUS", "battle-peek-status-text",
+  );
+  const peekOdds = makePeekRow("battle-peek-row is-odds", "ODDS", "battle-peek-odds-text");
+  const peekPins = makePeekRow("battle-peek-row is-pins", "PINS", "battle-peek-pins-text");
+  const peekBlessings = makePeekRow(
+    "battle-peek-row is-blessings", "BLESSINGS", "battle-peek-blessings-text",
+  );
 
   const peekFeelingsRow = element("div", "battle-peek-row");
   const peekFeelingsLabel = element("span", "battle-peek-label");
@@ -261,8 +265,8 @@ export function createBattlePeekCard(root: HTMLElement): {
 
   const peekTip = element("div", "battle-peek-tip");
   peekCard.append(
-    peekHead, peekMeta, peekIntentRow, peekStatusRow, peekOddsRow,
-    peekPinsRow, peekFeelingsRow, peekTreatsRow, peekTip,
+    peekHead, peekMeta, peekIntent.row, peekStatusRow, peekOdds.row,
+    peekPins.row, peekBlessings.row, peekFeelingsRow, peekTreatsRow, peekTip,
   );
   root.append(peekCard);
 
@@ -304,14 +308,15 @@ export function createBattlePeekCard(root: HTMLElement): {
       const statusNote = peek.statusNote ?? null;
       const oddsNote = peek.oddsNote ?? null;
       const pinsNote = peek.pinsNote ?? null;
+      const blessingsNote = peek.blessingsNote ?? null;
       const phase2Note = peek.phase2Note ?? null;
       const pager = peek.formationPager ?? null;
       const sig = [
         peek.critterId, castId ?? "", peek.name, peek.level, peek.landName, peek.familiarity,
         peek.familiarityLabel, peek.checkLabel, peek.favouriteTreats.join(","),
         peek.knownFeelings === null ? "hidden" : peek.knownFeelings.join(","), peek.tip,
-        intentNote ?? "", statusNote ?? "", oddsNote ?? "", pinsNote ?? "", phase2Note ?? "",
-        pager === null ? "" : `${pager.index}/${pager.total}`,
+        intentNote ?? "", statusNote ?? "", oddsNote ?? "", pinsNote ?? "", blessingsNote ?? "",
+        phase2Note ?? "", pager === null ? "" : `${pager.index}/${pager.total}`,
       ].join("|");
       if (sig === lastPeekSig) return;
       lastPeekSig = sig;
@@ -339,27 +344,17 @@ export function createBattlePeekCard(root: HTMLElement): {
       setText(peekCheck, peek.checkLabel);
       peekPhase2.hidden = phase2Note === null;
       if (phase2Note !== null) setText(peekPhase2, phase2Note);
-      peekIntentRow.hidden = intentNote === null;
-      if (intentNote !== null) setText(peekIntentText, intentNote);
+      peekIntent.row.hidden = intentNote === null;
+      if (intentNote !== null) setText(peekIntent.text, intentNote);
       peekStatusRow.hidden = statusNote === null;
       if (statusNote !== null) setText(peekStatusText, statusNote);
-      peekOddsRow.hidden = oddsNote === null;
-      if (oddsNote !== null) setText(peekOddsText, oddsNote);
-      peekPinsRow.hidden = pinsNote === null;
-      if (pinsNote !== null) {
-        const parts = pinsNote.split(" · ");
-        const nodes: HTMLSpanElement[] = [];
-        parts.forEach((part, index) => {
-          if (index > 0) {
-            const sep = element("span", "battle-peek-pin-sep");
-            sep.textContent = " · ";
-            nodes.push(sep);
-          }
-          const item = element("span", "battle-peek-pin-item");
-          item.textContent = part;
-          nodes.push(item);
-        });
-        peekPinsText.replaceChildren(...nodes);
+      peekOdds.row.hidden = oddsNote === null;
+      if (oddsNote !== null) setText(peekOdds.text, oddsNote);
+      peekPins.row.hidden = pinsNote === null;
+      if (pinsNote !== null) fillDotList(peekPins.text, pinsNote, "battle-peek-pin-item");
+      peekBlessings.row.hidden = blessingsNote === null;
+      if (blessingsNote !== null) {
+        fillDotList(peekBlessings.text, blessingsNote, "battle-peek-blessing-item");
       }
       if (peek.knownFeelings !== null && peek.knownFeelings.length > 0) {
         const pills = peek.knownFeelings.map((feelingLabel) => {

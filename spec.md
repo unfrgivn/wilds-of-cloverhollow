@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 464 + Phase D + PR #80/#81/#82 Complete: 100% Crash-Proof Multi-Touch setPointerCapture Closure Across All src/ Sites + 31/31 Non-Shrinking UI Entrances & 91/91 CSS A11y + Historic 100% Global <=395-Line src/ Gate Across All 561 Non-types.ts Modules, Harmony Flute Wheel Shift-Safe Shortcut Guard & Full Anti-Double-Dismiss Hold-Repeat Absorption + npc-situation/view-area-mount Splits, Title Screen Live Continue Party Watercolor Medallions & Valley Mastery Ribbon + Overworld Pushable-Reset Rewind Sparkle Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Encore-Victory Celebration Burst VFX, Photo Touch Bar 3-of-3 Live VoiceOver Weather Label Sync, Pushable Reset Softlock Recovery, Steam Deck Photo Mode Frame/Stamp & Ending Credits Right-Stick Scroll + 100% ARIA Tablist Closure, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, Historic 100% Global <=400-Line src/ Gate Across All 563+ Modules, Battle Opening Cut-In Ribbons & Encore Streak Badge, Photo Mode Live Viewfinder Corner Stamp Preview & Rainbow Lasso Burst VFX, Live Battle Sky Resonance Pill & Lantern/Flute Bursts, Cloverhollow Playground Living Joy, 3-Slot Ribbon-Coded Autosave Toast Badge, Living-World Ambient NPC Chatter Portraits, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners, Battle Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Filters & Capacity Meter, Live Active Charm Pins Battle HUD Strip, Soundtrack Album BPM Waveform Visualizer, Fullscreen Valley Map Polish, Bespoke 18-Boss Phase-2 Aura & Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 465 + Phase D + PR #80/#81/#82 Complete: Interactive Field Treasures Dream Blessings Inspector + 0..13 Progress Meter & Battle Field Guide Peek Live BLESSINGS Row, 100% Crash-Proof Multi-Touch setPointerCapture + 31/31 Non-Shrinking Entrances + Historic <=395-Line Global src/ Gate, Boss-Room Treasure Chests & Battle Foe Facing Mirror, Harmony Flute Wheel Shift-Safe & Hold-Repeat Guard, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Photo Touch Bar Live VoiceOver Weather Sync, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, Battle Opening Cut-In Ribbons & Encore Streak Badge, Photo Mode Live Viewfinder Corner Stamp Preview & Rainbow Lasso Burst VFX, Live Battle Sky Resonance Pill & Lantern/Flute Bursts, Cloverhollow Playground Living Joy, 3-Slot Ribbon-Coded Autosave Toast Badge, Living-World Ambient NPC Chatter Portraits, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners, Battle Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Filters & Capacity Meter, Live Active Charm Pins Battle HUD Strip, Soundtrack Album BPM Waveform Visualizer, Fullscreen Valley Map Polish, Bespoke 18-Boss Phase-2 Aura & Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6880,7 +6880,18 @@ trunks keep its two exits.
   fed from pure zero-DOM `projectBattlePins` & `formatPeekPinsSummary` in
   `src/shell/battle-loadout.ts` via `src/shell/battle-view-model.ts`, rendering
   each pin as an indivisible `white-space: nowrap` `.battle-peek-pin-item` and
-  strictly `hidden` whenever `0` pins are equipped; paired with the live top-left
+  strictly `hidden` whenever `0` pins are equipped; plus Milestone 463's
+  optional active Keepsake Dream Blessings row (`.battle-peek-row.is-blessings` /
+  `.battle-peek-blessings-text`, soft lavender-gold `BLESSINGS` tag directly
+  beneath `PINS`, fed from pure zero-DOM `projectBattleBlessings` &
+  `formatPeekBlessingsSummary` in `src/shell/battle-loadout.ts` via
+  `src/shell/battle-view-model.ts`, `src/ui/battle-peek.ts`, `src/ui/battle-foes.ts`,
+  and `src/ui/battle-loadout-strip.css`, surfacing Fae's active battle-impacting
+  Dream Blessings — `Chime Resonance`, `Prismatic Calm`, `Quiet Footsteps`,
+  `Pinecone Footing`, `Coastal Harmony` — as indivisible `.battle-peek-blessing-item`
+  `✦ <Title>` tokens and strictly `hidden` whenever `0` battle blessings are owned
+  so all 99/99 `ui-gallery` & legacy battle baselines stay 100.000% pixel-identical;
+  paired with the live top-left
   `.battle-pins-strip` / `.battle-pin-pill` die-cut HUD strip in
   `src/ui/battle-loadout-strip.{ts,css}` & `src/ui/battle.ts`, `role="list"` /
   `role="listitem"`, up to 4 pins with colored left accent stripes, signature
@@ -9849,10 +9860,18 @@ trunks keep its two exits.
       accent border, title, effect pill (`effectNote`), and 1-line poetic
       `summary`. The `FIELD TREASURES` modal also displays a compact
       `.journal-treasures-blessings` strip (`"✦ Dream Blessings · N/13 Active"`
-      or golden `"★ 13/13 All Dream Blessings Active!"` with active title chips,
-      styled in `src/ui/journal-blessings.css` and built in
-      `src/ui/journal-blessings.ts` with full reduced-motion and Safari/iOS
-      tap-selection hygiene). **Active Keepsake Dream Blessing Effects
+      or golden `"★ 13/13 All Dream Blessings Active!"` paired in Milestone 463
+      with a live `0..13` `role="progressbar"` `.journal-blessings-meter`
+      (`formatBlessingsProgressLabel(active, total)`), interactive `type="button"`
+      `aria-pressed` `.journal-blessing-chip` toggles, and an inline polite
+      `.journal-blessing-inspector` (`role="status"`, `aria-live="polite"`,
+      `aria-atomic="true"`, initially `hidden`, auto-scrolled into view on open)
+      displaying each tapped blessing's sparkle star icon, uppercase category pill,
+      title, gameplay `effectNote` badge, and poetic `summary`, styled in
+      `src/ui/journal-blessings.css` and built in `src/ui/journal-blessings.ts`
+      with `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
+      `#6b9e56` `:focus-visible`, non-shrinking `translateY` + `opacity` entrance,
+      dual reduced-motion, and Safari/iOS tap-selection hygiene). **Active Keepsake Dream Blessing Effects
       (Milestone 195, Elevation Track E9B):** `activeBlessingEffects` /
       `blessingEffectsFromIds` (`src/core/blessings.ts`) wires real passive
       gameplay bonuses for all 13 keepsakes with zero effect when unowned (so

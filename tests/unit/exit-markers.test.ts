@@ -13,21 +13,37 @@ import {
 } from "../../src/render/exit-markers";
 
 const EXPECTED_PATHWAYS: Readonly<Record<string, readonly string[]>> = {
-  park: ["plaza-path", "hills", "milo-house", "rosie-cottage"],
+  park: ["plaza-path", "hills", "milo-house", "rosie-cottage", "greenhouse"],
   plaza: ["park-path", "school-path", "bay-road", "playground-path"],
   hills: ["park", "woods", "sanctuary"],
-  woods: ["pass", "hills"],
-  bay: ["plaza-road", "trail"],
+  woods: ["pass", "hills", "ancient-hollow"],
+  bay: ["plaza-road", "trail", "tidal-market", "kelp-cove", "sue-cottage"],
   boardwalk: ["crossing", "bay"],
   crossing: ["lane", "boardwalk"],
   lane: ["plaza", "crossing"],
   trail: ["bay", "pass"],
-  pass: ["trail", "woods"],
-  field: ["mist"],
-  mist: ["field", "forest"],
+  pass: ["trail", "woods", "hot-springs", "jordan-cabin"],
+  field: ["mist", "mill-yard"],
+  mist: ["field", "forest", "root-arch"],
   enchanted: ["mist-door"],
   playground: ["plaza-path"],
   sanctuary: ["hills"],
+  island: ["grotto-entry"],
+  cavern: ["pass", "deep-cavern"],
+  "ancient-hollow": ["woods"],
+  "canopy-bridges": ["root-exit", "nexus-arch"],
+  "cavern-mirrors": ["cavern", "cavern-resonance"],
+  "cavern-resonance": ["cavern-mirrors", "cavern-heart"],
+  "cavern-heart": ["cavern-resonance", "cavern-warp"],
+  "hot-springs": ["pass"],
+  "kelp-cove": ["bay"],
+  "mill-yard": ["field"],
+  "root-entry": ["mist-exit", "canopy-arch"],
+  "starlight-nexus": ["canopy-exit", "enchanted-arch", "mist-shortcut"],
+  "tidal-market": ["bay"],
+  "grotto-entry": ["island", "grotto-vault"],
+  "grotto-vault": ["grotto-entry", "grotto-heart"],
+  "grotto-heart": ["grotto-vault"],
 };
 
 describe("diegetic outdoor pathway trails & signposts", () => {
@@ -90,23 +106,22 @@ describe("diegetic outdoor pathway trails & signposts", () => {
       }
     }
 
-    expect(pathwayAreas).toBe(15);
-    expect(pathwayCount).toBe(31);
-    expect(doorCount).toBe(76);
+    expect(pathwayAreas).toBe(31);
+    expect(pathwayCount).toBe(66);
+    expect(doorCount).toBe(41);
     expect(pathwayCount + doorCount).toBe(107);
 
-    // Explicit exclusion spot-checks for buildings, cottages, cabins, ladders, and indoors.
+    // Explicit exclusion spot-checks for buildings, ladders, and indoors.
     expect(isPathwayExit("woods", "clubhouse")).toBe(false);
-    expect(isPathwayExit("bay", "sue-cottage")).toBe(false);
     expect(isPathwayExit("pass", "lodge")).toBe(false);
     expect(isPathwayExit("pass", "cavern")).toBe(false);
-    expect(isPathwayExit("pass", "jordan-cabin")).toBe(false);
     expect(isPathwayExit("field", "gym")).toBe(false);
+    expect(isPathwayExit("mill-yard", "mill-gearhouse")).toBe(false);
     expect(isPathwayExit("bedroom", "hall-door")).toBe(false);
     expect(isPathwayExit("milo-house", "door")).toBe(false);
   });
 
-  it("produces 4 clear Meadow Park pathways with stones and non-colliding signposts", () => {
+  it("produces 5 clear Meadow Park pathways with stones and non-colliding signposts", () => {
     const park = world.areas["park"];
     const parkFixture = content.fixtures["park"];
     if (park === undefined || parkFixture === undefined) throw new Error("Missing park content");
@@ -115,7 +130,13 @@ describe("diegetic outdoor pathway trails & signposts", () => {
     const visuals = computePathwayVisuals(park, world, state);
     const byId = new Map(visuals.map((v) => [v.id, v]));
 
-    expect([...byId.keys()].sort()).toEqual(["hills", "milo-house", "plaza-path", "rosie-cottage"]);
+    expect([...byId.keys()].sort()).toEqual([
+      "greenhouse",
+      "hills",
+      "milo-house",
+      "plaza-path",
+      "rosie-cottage",
+    ]);
 
     const plazaPath = byId.get("plaza-path");
     expect(plazaPath?.label).toBe("Town Plaza");

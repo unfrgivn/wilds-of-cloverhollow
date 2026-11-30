@@ -184,5 +184,100 @@
   },
   "critters": [],
   "npcs": [],
-  "props": []
+  "props": [
+    {
+      "id": "edge-crate-east-1",
+      "prop": "crate",
+      "x": 1575,
+      "y": 835
+    },
+    {
+      "id": "edge-barrel-east",
+      "prop": "berry-barrel",
+      "x": 1585,
+      "y": 915
+    },
+    {
+      "id": "edge-crate-east-2",
+      "prop": "crate",
+      "x": 1575,
+      "y": 1005,
+      "flip": true
+    },
+    {
+      "id": "edge-crate-sw",
+      "prop": "crate",
+      "x": 455,
+      "y": 1052
+    },
+    {
+      "id": "edge-barrel-sw",
+      "prop": "berry-barrel",
+      "x": 555,
+      "y": 1055
+    },
+    {
+      "id": "edge-crate-s-0",
+      "prop": "crate",
+      "x": 648,
+      "y": 1048,
+      "flip": true
+    },
+    {
+      "id": "edge-crate-s-1",
+      "prop": "crate",
+      "x": 755,
+      "y": 1050
+    },
+    {
+      "id": "edge-barrel-s",
+      "prop": "berry-barrel",
+      "x": 850,
+      "y": 1054
+    },
+    {
+      "id": "edge-crate-s-2",
+      "prop": "crate",
+      "x": 945,
+      "y": 1048,
+      "flip": true
+    },
+    {
+      "id": "edge-barrel-se-1",
+      "prop": "berry-barrel",
+      "x": 1045,
+      "y": 1055
+    },
+    {
+      "id": "edge-crate-se-1",
+      "prop": "crate",
+      "x": 1145,
+      "y": 1050
+    },
+    {
+      "id": "edge-barrel-se-2",
+      "prop": "berry-barrel",
+      "x": 1245,
+      "y": 1055
+    },
+    {
+      "id": "edge-crate-se-2",
+      "prop": "crate",
+      "x": 1345,
+      "y": 1048,
+      "flip": true
+    },
+    {
+      "id": "edge-barrel-se-3",
+      "prop": "berry-barrel",
+      "x": 1445,
+      "y": 1054
+    },
+    {
+      "id": "edge-crate-se-3",
+      "prop": "crate",
+      "x": 1545,
+      "y": 1048
+    }
+  ]
 }

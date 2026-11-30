@@ -149,19 +149,19 @@
       "id": "cavern-resonance",
       "polygon": [
         [
-          690,
+          660,
           865
         ],
         [
-          850,
+          880,
           865
         ],
         [
-          850,
+          880,
           915
         ],
         [
-          690,
+          660,
           915
         ]
       ],
@@ -247,5 +247,44 @@
       "visibleWhile": "cavern_resonance_solved"
     }
   ],
-  "npcs": []
+  "npcs": [],
+  "props": [
+    {
+      "id": "edge-crystal-w-1",
+      "prop": "crystal-mid-teal",
+      "x": 185,
+      "y": 655
+    },
+    {
+      "id": "edge-crystal-sw-1",
+      "prop": "crystal-west-purple",
+      "x": 535,
+      "y": 922
+    },
+    {
+      "id": "edge-crystal-sw-2",
+      "prop": "crystal-east-teal",
+      "x": 608,
+      "y": 940
+    },
+    {
+      "id": "edge-crystal-se-1",
+      "prop": "crystal-east-teal",
+      "x": 932,
+      "y": 940,
+      "flip": true
+    },
+    {
+      "id": "edge-crystal-se-2",
+      "prop": "crystal-mid-gold",
+      "x": 1018,
+      "y": 925
+    },
+    {
+      "id": "edge-crystal-se-3",
+      "prop": "crystal-east-gold",
+      "x": 1098,
+      "y": 936
+    }
+  ]
 }

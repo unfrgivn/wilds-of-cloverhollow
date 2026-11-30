@@ -572,6 +572,19 @@
           "while": "forest_fizzy"
         }
       ]
+    },
+    {
+      "id": "edge-rock-sw",
+      "prop": "rock-path",
+      "x": 955,
+      "y": 985
+    },
+    {
+      "id": "edge-rock-ferns-se",
+      "prop": "rock-ferns",
+      "x": 1095,
+      "y": 1015,
+      "flip": true
     }
   ],
   "atlases": [],

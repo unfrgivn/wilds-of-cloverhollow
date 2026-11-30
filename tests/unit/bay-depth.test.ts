@@ -151,7 +151,11 @@ describe("what Bubblegum Bay draws in front of Fae", () => {
           for (let dx = -1; dx <= 1; dx += 1) if (at(i + dx, j + dy) !== kind) return false;
         return true;
       });
-    for (const { id, state } of states) {
+    for (const prop of bay.props) {
+      if (!prop.painted) continue;
+      const state = prop.states.default;
+      if (state === undefined || state.hidden) continue;
+      const id = prop.id;
       const { left, step, columns } = state.silhouette;
       let cells = 0;
       let bare = 0;

@@ -116,7 +116,10 @@ describe("Alpine Summit Overlook & Rideable Pinecone Pass Ski Lift", () => {
       "summit-aurora-3",
       "summit-cairn-glow",
     ]);
-    expect(summit.props.map((prop) => prop.id)).toEqual(["stone-cairn", "bench-thermos"]);
+    expect(summit.props.filter((prop) => prop.painted).map((prop) => prop.id)).toEqual([
+      "stone-cairn",
+      "bench-thermos",
+    ]);
     expect(pass.spawns["ski-lift"]).toEqual({ x: 485, y: 490, facing: "down" });
 
     expect(

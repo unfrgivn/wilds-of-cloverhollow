@@ -630,6 +630,30 @@
       "prop": "reeds-bottom",
       "x": 1069,
       "y": 1068
+    },
+    {
+      "id": "edge-rock-sw",
+      "prop": "rock-path-edge",
+      "x": 725,
+      "y": 1095
+    },
+    {
+      "id": "edge-reeds-sw",
+      "prop": "reeds-bottom-edge",
+      "x": 885,
+      "y": 1098
+    },
+    {
+      "id": "edge-reeds-se",
+      "prop": "reeds-right-edge",
+      "x": 1595,
+      "y": 1055
+    },
+    {
+      "id": "edge-rock-se",
+      "prop": "rock-path-edge",
+      "x": 1705,
+      "y": 990
     }
   ],
   "puzzles": {

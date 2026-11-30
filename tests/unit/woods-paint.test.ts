@@ -17,7 +17,7 @@ describe("Whispering Woods area kit", () => {
     // The log-west pocket and the stream. The clubhouse's old north pocket
     // is now outside the traced clearing and needs no blocker.
     expect(area.blockers).toHaveLength(3);
-    expect(area.props).toHaveLength(10);
+    expect(area.props).toHaveLength(14);
   });
 
   it("blocks the log and stream while leaving the stepping-stone crossing open", () => {

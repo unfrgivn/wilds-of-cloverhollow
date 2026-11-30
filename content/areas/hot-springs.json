@@ -212,5 +212,102 @@
         "rewardSnacks": 1
       }
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "edge-pines-e-0",
+      "prop": "pines-hill",
+      "x": 1385,
+      "y": 882
+    },
+    {
+      "id": "edge-pines-e-1",
+      "prop": "pines-hill",
+      "x": 1470,
+      "y": 855,
+      "flip": true
+    },
+    {
+      "id": "edge-pines-e-2",
+      "prop": "pines-hill",
+      "x": 1560,
+      "y": 905
+    },
+    {
+      "id": "edge-boulders-se-1",
+      "prop": "boulders-left",
+      "x": 1365,
+      "y": 945
+    },
+    {
+      "id": "edge-boulders-se-e",
+      "prop": "boulders-left",
+      "x": 1500,
+      "y": 975,
+      "flip": true
+    },
+    {
+      "id": "edge-pines-se-mid",
+      "prop": "pines-hill",
+      "x": 1290,
+      "y": 992
+    },
+    {
+      "id": "edge-cairn-se",
+      "prop": "stone-cairn",
+      "x": 1175,
+      "y": 975
+    },
+    {
+      "id": "edge-boulders-se-corner",
+      "prop": "boulders-left",
+      "x": 1110,
+      "y": 1025,
+      "flip": true
+    },
+    {
+      "id": "edge-boulders-se-2",
+      "prop": "boulders-left",
+      "x": 995,
+      "y": 1045
+    },
+    {
+      "id": "edge-boulders-se-3",
+      "prop": "boulders-left",
+      "x": 1255,
+      "y": 1078
+    },
+    {
+      "id": "edge-boulders-se-4",
+      "prop": "boulders-left",
+      "x": 1395,
+      "y": 1085,
+      "flip": true
+    },
+    {
+      "id": "edge-pines-se-1",
+      "prop": "pines-hill",
+      "x": 1415,
+      "y": 1055,
+      "flip": true
+    },
+    {
+      "id": "edge-pines-se-2",
+      "prop": "pines-hill",
+      "x": 1545,
+      "y": 1075
+    },
+    {
+      "id": "edge-pines-sw",
+      "prop": "pines-hill",
+      "x": 115,
+      "y": 800
+    },
+    {
+      "id": "edge-boulders-sw",
+      "prop": "boulders-left",
+      "x": 65,
+      "y": 840
+    }
+  ]
 }

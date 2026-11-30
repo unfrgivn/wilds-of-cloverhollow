@@ -361,7 +361,20 @@
     }
   ],
   "npcs": [],
-  "props": [],
+  "props": [
+    {
+      "id": "edge-rock-ferns-nw",
+      "prop": "rock-ferns",
+      "x": 210,
+      "y": 330
+    },
+    {
+      "id": "edge-rock-nw",
+      "prop": "rock-path",
+      "x": 265,
+      "y": 345
+    }
+  ],
   "atlases": [],
   "spawns": {
     "canopy-gate": {

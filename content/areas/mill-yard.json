@@ -202,7 +202,57 @@
     ]
   },
   "npcs": [],
-  "props": [],
+  "props": [
+    {
+      "id": "edge-barrel-sw",
+      "prop": "berry-barrel",
+      "x": 200,
+      "y": 845
+    },
+    {
+      "id": "edge-fence-sw",
+      "prop": "fence-bottom",
+      "x": 240,
+      "y": 888
+    },
+    {
+      "id": "edge-crate-sw",
+      "prop": "crate",
+      "x": 295,
+      "y": 922
+    },
+    {
+      "id": "edge-rock-ferns-sw",
+      "prop": "rock-ferns",
+      "x": 205,
+      "y": 965
+    },
+    {
+      "id": "edge-fence-se",
+      "prop": "fence-bottom",
+      "x": 1545,
+      "y": 775
+    },
+    {
+      "id": "edge-barrel-se",
+      "prop": "berry-barrel",
+      "x": 1480,
+      "y": 835
+    },
+    {
+      "id": "edge-crate-se",
+      "prop": "crate",
+      "x": 1490,
+      "y": 905
+    },
+    {
+      "id": "edge-rock-ferns-se",
+      "prop": "rock-ferns",
+      "x": 1525,
+      "y": 965,
+      "flip": true
+    }
+  ],
   "puzzles": {
     "pushables": [
       {

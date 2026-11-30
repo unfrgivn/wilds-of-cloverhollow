@@ -145,7 +145,7 @@ export function castOverworldRecover(
   for (const id of targets) {
     const cur = currentMemberVitals(world, state, id);
     const caps = maxMemberVitals(world, state, id);
-    if (cur.life >= caps.lifeMax) continue;
+    if (cur.life <= 0 || cur.life >= caps.lifeMax) continue;
     const nextLife = Math.min(caps.lifeMax, cur.life + healEach);
     const gained = nextLife - cur.life;
     if (gained > 0) {
@@ -194,6 +194,7 @@ export function useOverworldSnack(
   const patches: Record<string, Partial<MemberVitals>> = {};
   for (const id of targets) {
     const cur = currentMemberVitals(world, state, id);
+    if (cur.life <= 0) continue;
     const caps = maxMemberVitals(world, state, id);
     const nextLife = Math.min(caps.lifeMax, cur.life + lifeGain);
     const nextEnergy = Math.min(caps.energyMax, cur.energy + energyGain);
@@ -251,9 +252,11 @@ export function useOverworldTreat(
   let restoredEnergy = 0;
   let restoredMagic = 0;
   let affectedCount = 0;
+  const allowRevive = treat.revives === true;
   const patches: Record<string, Partial<MemberVitals>> = {};
   for (const id of targets) {
     const cur = currentMemberVitals(world, state, id);
+    if (!allowRevive && cur.life <= 0) continue;
     const caps = maxMemberVitals(world, state, id);
     const nextLife = Math.min(caps.lifeMax, cur.life + lifeGain);
     const nextEnergy = Math.min(caps.energyMax, cur.energy + energyGain);

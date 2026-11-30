@@ -4,7 +4,8 @@ import { treatMagicValue, treatStaminaValue } from "./vitals";
 
 export type LandProgress = { owned: number; total: number };
 export type CarriedTreat = {
-  id: string; name: string; count: number; energy: number; stamina: number; magic: number;
+  id: string; name: string; count: number;
+  energy: number; stamina: number; magic: number; revives?: boolean;
 };
 export type KeepsakeId =
   | "star-crystal" | "star-pin" | "star-geode" | "moon-feather" | "taco-badge"
@@ -135,12 +136,9 @@ export function carriedTreats(
     const count = state.treats?.[treat.id] ?? 0;
     return count > 0
       ? [{
-          id: treat.id,
-          name: treat.name,
-          count,
-          energy: treat.energy,
-          stamina: treatStaminaValue(treat),
-          magic: treatMagicValue(treat),
+          id: treat.id, name: treat.name, count, energy: treat.energy,
+          stamina: treatStaminaValue(treat), magic: treatMagicValue(treat),
+          ...(treat.revives === true ? { revives: true } : {}),
         }]
       : [];
   });

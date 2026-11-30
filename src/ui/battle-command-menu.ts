@@ -288,7 +288,10 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
           if (entry === undefined) return;
           const isBack = item.id === "back";
           setText(entry.name, item.label);
-          setText(entry.count, isBack ? "" : `×${item.count}`);
+          setText(
+            entry.count,
+            isBack ? "" : item.revives === true ? `Revives · ×${item.count}` : `×${item.count}`,
+          );
           entry.count.hidden = isBack;
           entry.fav.hidden = !item.favourite;
           entry.button.classList.toggle("is-back", isBack);

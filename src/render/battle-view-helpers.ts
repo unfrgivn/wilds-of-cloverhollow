@@ -65,7 +65,8 @@ export function renderSingleBattleFoe(
 export type BattlePartyRenderParams = {
   world: World; stage: BattleStageRenderer; battle: Battle;
   fighting: readonly PartyMember[]; partySprites: ReadonlyMap<string, Sprite>;
-  restingIds: ReadonlySet<string>; partyPoses: Readonly<Record<string, MotionPose>>;
+  restingIds: ReadonlySet<string>; burstTargetId?: string | null;
+  partyPoses: Readonly<Record<string, MotionPose>>;
   layout: BattleLayout; stageX: number; stageY: number; scale: number; slideOffset: number;
   partyAnchors: Map<string, Point>; feetAnchors: Map<string, Point>; actorHeads: Map<string, Point>;
 };
@@ -74,7 +75,7 @@ export type BattlePartyRenderParams = {
 export function renderBattlePartyMembers(p: BattlePartyRenderParams): Record<string, string> {
   const inParty = new Set(p.fighting.map((member) => member.id));
   for (const [id, sprite] of p.partySprites) {
-    sprite.visible = inParty.has(id); sprite.alpha = p.restingIds.has(id) ? 0.65 : 1;
+    sprite.visible = inParty.has(id); sprite.alpha = 1;
   }
   p.stage.setPartyShadowsVisible(inParty);
   const nextPoses: Record<string, string> = {};
@@ -84,7 +85,11 @@ export function renderBattlePartyMembers(p: BattlePartyRenderParams): Record<str
     if (sprite === undefined || content === undefined || place === undefined) return;
     const sheet = Assets.get<Spritesheet>(`${member.id}-sheet`);
     const fallback = (sheet.animations.idle_left ?? sheet.animations.idle_down)?.[0];
-    const resolved = resolveBattleActorFrame(member.id, p.battle, fallback);
+    const isResting = p.battle.phase !== "rest" && p.restingIds.has(member.id);
+    const justFellTicks = isResting && p.burstTargetId === member.id ? p.battle.phaseTicks : null;
+    const resolved = resolveBattleActorFrame(
+      member.id, p.battle, fallback, isResting, justFellTicks,
+    );
     if (resolved.texture === undefined) return;
     nextPoses[member.id] = resolved.poseName; sprite.texture = resolved.texture;
     if (resolved.texture.defaultAnchor !== undefined)
@@ -114,7 +119,7 @@ export type BuildBattleRenderInfoParams = {
   backdrop: BattleBackdropBounds | null; faePose: string | null;
   partyPoses: Readonly<Record<string, string>>; overworldVisible: boolean;
   auraAlpha: number; weather: { kind: CozyWeatherKind; count: number };
-  defeat: BattleDefeatRenderInfo | null; foeFlips?: readonly boolean[];
+  defeat: BattleDefeatRenderInfo | null; foeFlips?: readonly boolean[]; critterSpecies?: string;
 };
 
 /** Builds the deterministic BattleRenderInfo diagnostic snapshot for the test hook. */
@@ -127,12 +132,12 @@ export function buildBattleRenderInfo(p: BuildBattleRenderInfoParams): BattleRen
       choices: b.talk.choices.slice(), selected: b.talk.selected,
     },
     check: p.check, layout: p.layout, backdrop: p.backdrop,
-    critter: b === null ? null : { id: b.critterId, frame: critterFrameForBattle(b) },
+    critter: b === null ? null
+      : { id: b.critterId, frame: critterFrameForBattle(b, p.critterSpecies) },
     foeFlips: b === null ? [] : (p.foeFlips ?? []).slice(),
     faePose: b === null ? null : p.faePose, partyPoses: b === null ? {} : { ...p.partyPoses },
     overworldVisible: p.overworldVisible, auraAlpha: b === null ? 0 : p.auraAlpha,
-    weather: b === null
-      ? { kind: "clear", count: 0 } : { kind: p.weather.kind, count: p.weather.count },
+    weather: b === null ? { kind: "clear", count: 0 } : { ...p.weather },
     defeat: b?.phase === "rest" ? p.defeat : null,
   };
 }

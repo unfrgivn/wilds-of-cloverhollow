@@ -87,6 +87,7 @@ play.navigate({ x: 965, y: 545 }, 6);
 play.press(); // Tide [sue]
 play.navigate({ x: 755, y: 675 }, 6);
 play.press(); // Pine [jordan]
+shooMoths();
 play.navigate({ x: 860, y: 610 }, 6);
 play.idle(35); // Starlight [fae]
 if (world.storyVariable(play.state().ink, "canopy_lock_solved") !== true)

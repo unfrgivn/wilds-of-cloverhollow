@@ -14,7 +14,7 @@ const FAVOURITE_HEART_TINTS: readonly number[] = [
 ];
 const FAVOURITE_TREAT_RE = /favou?rite|Golden Sunberry/i;
 const SPECIALTY_TREAT_RE =
-  /\b(?:treat|apple|fish crackers?|cone|sundae|taffy|brittle|sunberry)\b/i;
+  /\b(?:treat|apple|fish crackers?|cone|sundae|taffy|brittle|sunberry|tea)\b/i;
 
 export type SnackTheaterKind = "none" | "snack" | "treat" | "favourite";
 export type VfxSpec = {

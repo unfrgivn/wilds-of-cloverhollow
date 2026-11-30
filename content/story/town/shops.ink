@@ -20,6 +20,8 @@ Fresh orchard apples and crunchy fish crackers! Every critter has a favourite. #
     Crisp orchard slices, packed in paper! Meadow and forest critters love these. # speaker: Grocer # buy-treat: orchard-apple 8
 + {coins() >= 8} [Fish Cracker (8 coins)]
     Crunchy fish crackers, fresh from the jar! Pups, cats, and beach critters adore them. # speaker: Grocer # buy-treat: fish-cracker 8
++ {coins() >= 18} [Clover Wake-Up Tea (18 coins)]
+    Steaming clover-mint tea, sealed warm in a thermos! Revives any resting friend right back into the fight. # speaker: Grocer # buy-treat: wake-up-tea 18
 + {clubhouse_claimed} [Clubhouse Garden Seeds!]
     -> garden_seed_stall
 + [Not now]
@@ -370,6 +372,9 @@ Need any critter treats or trail snacks for your backpack today? # speaker: Groc
     -> DONE
 + {coins() >= 45} [Cloverhollow Market Basket — 45 coins (2 Apples, 2 Crackers, 2 Snacks)]
     One woven Cloverhollow Market Basket packed with crisp apples, crunchy crackers, and two trail snacks! # speaker: Grocer Pippin # buy-basket: market-basket 45 # sound: chime-green
+    -> DONE
++ {coins() >= 18} [Clover Wake-Up Tea (18 coins)]
+    Steaming clover-mint tea from the apothecary shelf! Revives any resting friend right back into the fight. # speaker: Grocer Pippin # buy-treat: wake-up-tea 18
     -> DONE
 + {clubhouse_claimed} [Clubhouse Garden Seeds!]
     -> garden_seed_stall

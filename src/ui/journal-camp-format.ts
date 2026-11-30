@@ -57,6 +57,7 @@ export function formatCampTargetLabel(member: {
 }): string {
   const safeLife = Math.max(0, member.life);
   const safeMax = Math.max(1, member.lifeMax);
+  if (safeLife <= 0) return `${member.name}, Resting (0 of ${safeMax} HP), needs revival or rest`;
   return safeLife < safeMax
     ? `${member.name}, ${safeLife} of ${safeMax} HP, needs healing`
     : `${member.name}, full health, ${safeLife} of ${safeMax} HP`;
@@ -66,12 +67,8 @@ export function shareHalf(amount: number): number {
   return amount <= 0 ? 0 : Math.max(1, Math.ceil(amount * 0.5));
 }
 
-export function memberNeedsVital(member: VitalsTriplet): boolean {
-  return (
-    member.life < member.lifeMax ||
-    member.energy < member.energyMax ||
-    member.magic < member.magicMax
-  );
+export function memberNeedsVital(m: VitalsTriplet): boolean {
+  return m.life < m.lifeMax || m.energy < m.energyMax || m.magic < m.magicMax;
 }
 
 /** Sums live and max HP/EN/MP across all party members for the "All Party" camp summary. */
@@ -87,73 +84,61 @@ export function sumPartyVitals(members: readonly JournalMemberVitalsView[]): Vit
 
 /** Computes pill totals, Recover/Snack button states, and labels for the active camp target. */
 export function computeCampSummary(
-  vitals: JournalVitalsView,
-  snacks: number,
-  selectedTarget: VitalTarget,
-  isAll: boolean,
+  vitals: JournalVitalsView, snacks: number, selectedTarget: VitalTarget, isAll: boolean,
 ): CampSummaryView {
   const noSnacks = snacks <= 0;
   if (isAll) {
-    const anyHurt = vitals.members.some((m) => m.life < m.lifeMax);
+    const anyHurt = vitals.members.some((m) => m.life > 0 && m.life < m.lifeMax);
+    const anyResting = vitals.members.some((m) => m.life <= 0);
     const lowMp = vitals.magic < vitals.recoverAllCost;
-    const targetNeedsVital = vitals.members.some(memberNeedsVital);
-    const shared =
-      `Shared · +${shareHalf(vitals.snackLife)}/` +
+    const targetNeedsVital = vitals.members.some((m) => m.life > 0 && memberNeedsVital(m));
+    const shared = `Shared · +${shareHalf(vitals.snackLife)}/` +
       `+${shareHalf(vitals.snackEnergy)}/+${shareHalf(vitals.snackMagic)}`;
+    const idleDetail = anyResting ? "Needs Revive" : "Full";
     return {
-      targetLabel: "everyone",
-      pills: sumPartyVitals(vitals.members),
-      targetNeedsVital,
-      recoverDisabled: !anyHurt || lowMp,
-      recoverLabel: "Recover All",
-      recoverDetail: !anyHurt
-        ? "Full"
-        : lowMp ? "Low MP" : `+${vitals.recoverAllHeal} each · ${vitals.recoverAllCost} MP`,
-      snackDisabled: noSnacks || !targetNeedsVital,
-      snackLabel: "Share Snack",
-      snackDetail: noSnacks ? "None" : !targetNeedsVital ? "Full" : shared,
+      targetLabel: "everyone", pills: sumPartyVitals(vitals.members), targetNeedsVital,
+      recoverDisabled: !anyHurt || lowMp, recoverLabel: "Recover All",
+      recoverDetail: !anyHurt ? idleDetail : lowMp ? "Low MP"
+        : `+${vitals.recoverAllHeal} each · ${vitals.recoverAllCost} MP`,
+      snackDisabled: noSnacks || !targetNeedsVital, snackLabel: "Share Snack",
+      snackDetail: noSnacks ? "None" : !targetNeedsVital ? idleDetail : shared,
     };
   }
-  const picked =
-    vitals.members.find((m) => m.id === selectedTarget) ?? vitals.members[0] ?? {
-      id: "fae", name: "Fae", level: 1,
-      life: vitals.life, lifeMax: vitals.lifeMax,
-      energy: vitals.energy, energyMax: vitals.energyMax,
-      magic: vitals.magic, magicMax: vitals.magicMax,
-    };
+  const picked = vitals.members.find((m) => m.id === selectedTarget) ?? vitals.members[0] ?? {
+    id: "fae", name: "Fae", level: 1, life: vitals.life, lifeMax: vitals.lifeMax,
+    energy: vitals.energy, energyMax: vitals.energyMax,
+    magic: vitals.magic, magicMax: vitals.magicMax,
+  };
+  const isResting = picked.life <= 0;
   const lifeFull = picked.life >= picked.lifeMax;
   const lowMp = vitals.magic < vitals.recoverCost;
-  const targetNeedsVital = memberNeedsVital(picked);
+  const targetNeedsVital = !isResting && memberNeedsVital(picked);
   const singleSnack =
     `+${vitals.snackLife} HP · +${vitals.snackEnergy} EN · +${vitals.snackMagic} MP`;
   return {
-    targetLabel: picked.name,
-    pills: picked,
-    targetNeedsVital,
-    recoverDisabled: lifeFull || lowMp,
-    recoverLabel: "Recover",
-    recoverDetail: lifeFull
-      ? "Full"
-      : lowMp ? "Low MP" : `+${vitals.recoverHeal} · ${vitals.recoverCost} MP`,
-    snackDisabled: noSnacks || !targetNeedsVital,
-    snackLabel: "Snack",
-    snackDetail: noSnacks ? "None" : !targetNeedsVital ? "Full" : singleSnack,
+    targetLabel: picked.name, pills: picked, targetNeedsVital,
+    recoverDisabled: isResting || lifeFull || lowMp, recoverLabel: "Recover",
+    recoverDetail: isResting ? "Needs Revive"
+      : lifeFull ? "Full" : lowMp ? "Low MP" : `+${vitals.recoverHeal} · ${vitals.recoverCost} MP`,
+    snackDisabled: isResting || noSnacks || !targetNeedsVital, snackLabel: "Snack",
+    snackDetail: isResting ? "Needs Revive"
+      : noSnacks ? "None" : !targetNeedsVital ? "Full" : singleSnack,
   };
 }
 
 /** Formats accessible label and compact stat detail for a carried Specialty Treat pill. */
 export function formatCampTreatPresentation(
-  item: CarriedTreat,
-  opts: { treatAll: boolean; targetLabel: string },
+  item: CarriedTreat, opts: { treatAll: boolean; targetLabel: string },
 ): { ariaLabel: string; detailText: string } {
   const lifeGain = opts.treatAll ? shareHalf(item.energy) : item.energy;
   const enGain = opts.treatAll ? shareHalf(item.stamina) : item.stamina;
   const mpGain = opts.treatAll ? shareHalf(item.magic) : item.magic;
   const leafWord = lifeGain === 1 ? "leaf" : "leaves";
+  const rev = item.revives === true ? "Revives, " : "";
+  const stats = `${rev}+${lifeGain} ${leafWord}, +${enGain} EN, +${mpGain} MP`;
   const ariaLabel = opts.treatAll
-    ? `Share ${item.name} with everyone ` +
-      `(+${lifeGain} ${leafWord}, +${enGain} EN, +${mpGain} MP each)`
-    : `Give ${item.name} to ${opts.targetLabel} ` +
-      `(+${lifeGain} ${leafWord}, +${enGain} EN, +${mpGain} MP)`;
-  return { ariaLabel, detailText: opts.treatAll ? "Shared" : `+${lifeGain}/+${enGain}/+${mpGain}` };
+    ? `Share ${item.name} with everyone (${stats} each)`
+    : `Give ${item.name} to ${opts.targetLabel} (${stats})`;
+  const baseDetail = opts.treatAll ? "Shared" : `+${lifeGain}/+${enGain}/+${mpGain}`;
+  return { ariaLabel, detailText: item.revives === true ? `Revives · ${baseDetail}` : baseDetail };
 }

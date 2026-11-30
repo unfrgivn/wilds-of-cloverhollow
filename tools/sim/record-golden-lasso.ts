@@ -47,11 +47,14 @@ const ride = (stop: string, choice: number, to: string): void => {
   if (play.state().area !== to) throw new Error(`the bus didn't go to ${to}`);
 };
 
-const shooAll = (): void => {
+const shooAll = (radius = 450): void => {
   for (let i = 0; i < 4; i += 1) {
     const p = play.state().player;
     const blocker = play.state().wild.find(
-      (c) => c.mood === "chaos" && c.cooldownTicks === 0 && Math.hypot(c.x - p.x, c.y - p.y) < 450,
+      (c) =>
+        c.mood === "chaos" &&
+        c.cooldownTicks === 0 &&
+        Math.hypot(c.x - p.x, c.y - p.y) < radius,
     );
     if (blocker === undefined) break;
     play.meet(blocker.kind);
@@ -100,9 +103,15 @@ if (story("treasure_found") !== true) {
 play.navigate({ x: 850, y: 800 });
 door("bay", "plaza-road", "boardwalk");
 shooAll();
+play.navigate({ x: 1880, y: 420 });
+shooAll();
+play.navigate({ x: 1550, y: 480 });
+shooAll();
 play.navigate({ x: 1240, y: 615 });
 shooAll();
 door("boardwalk", "crossing", "crossing");
+shooAll();
+play.navigate({ x: 1850, y: 560 });
 shooAll();
 play.navigate({ x: 1350, y: 560 });
 shooAll();

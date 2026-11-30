@@ -4,6 +4,7 @@
 // keyboard (tests/e2e/helpers.ts, `playWithKeys`); choices and commands are
 // picked by moving the selection, never by `choose`.
 import {
+  activeBattleActor,
   battleCommands,
   blankInput,
   distanceToPolygon,
@@ -457,11 +458,17 @@ export function createRecorder(world: World, initial: State): {
         const defaultCmd = available.find((item) =>
           item.id !== "run" && item.id !== "snack" && item.id !== "skills" && !item.disabled)?.id ??
           available.find((item) => !item.disabled)?.id;
+        const actorId = activeBattleActor(world, state).id;
+        const actorLife = current.partyVitals?.[actorId]?.life ?? current.energy;
+        const canRecover = available.some(
+          (item) => item.id === "recover" && item.label === "Recover" && !item.disabled,
+        );
+        const needHeal = actorLife <= 1 && canRecover ? "recover" : undefined;
         const wanted = plannedHere
           ? planned
           : current.talkMode
             ? "talk"
-            : popper ?? defaultCmd ?? "soothe";
+            : needHeal ?? popper ?? defaultCmd ?? "soothe";
         const index = available.findIndex((item) => item.id === wanted && !item.disabled);
         if (index < 0)
           throw new Error(

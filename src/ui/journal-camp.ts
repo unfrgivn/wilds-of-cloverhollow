@@ -140,6 +140,7 @@ export function createJournalCampSection(): JournalCampSection {
 
     campBar.hidden = vitals === undefined;
     let targetNeedsVital = false;
+    let targetHasResting = false;
     let targetLabel = "Fae";
 
     if (vitals !== undefined) {
@@ -248,6 +249,9 @@ export function createJournalCampSection(): JournalCampSection {
       const summary = computeCampSummary(vitals, snacks, selectedTarget, isAll);
       targetLabel = summary.targetLabel;
       targetNeedsVital = summary.targetNeedsVital;
+      targetHasResting = isAll
+        ? members.some((m) => m.life <= 0)
+        : summary.pills.life <= 0;
       const lowLife = isAll
         ? members.some((m) => isLowOverworldLife(m.life, m.lifeMax))
         : isLowOverworldLife(summary.pills.life, summary.pills.lifeMax);
@@ -263,9 +267,11 @@ export function createJournalCampSection(): JournalCampSection {
     const treatAll = vitals !== undefined && vitals.members.length > 1 && selectedTarget === "all";
     const nextTreatsSignature =
       `${vitals === undefined ? "0" : targetNeedsVital ? "open" : "full"}|` +
-      `${selectedTarget}|${targetLabel}|` +
+      `${targetHasResting ? "rest" : "up"}|${selectedTarget}|${targetLabel}|` +
       treats
-        .map((item) => `${item.id}:${item.count}:${item.energy}:${item.stamina}:${item.magic}`)
+        .map((i) =>
+          `${i.id}:${i.count}:${i.energy}:${i.stamina}:${i.magic}:${i.revives ? 1 : 0}`,
+        )
         .join("|");
     if (nextTreatsSignature !== treatsSignature) {
       treatsSignature = nextTreatsSignature;
@@ -286,7 +292,10 @@ export function createJournalCampSection(): JournalCampSection {
               targetLabel,
             });
             if (vitals !== undefined) {
-              pill.disabled = item.count <= 0 || !targetNeedsVital;
+              const canUse = item.revives === true
+                ? (targetHasResting || targetNeedsVital)
+                : targetNeedsVital;
+              pill.disabled = item.count <= 0 || !canUse;
               setAttribute(pill, "aria-label", ariaLabel);
             }
             const detailNode = element("span", "journal-treat-detail");

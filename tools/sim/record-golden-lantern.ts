@@ -96,6 +96,7 @@ rotateMirror(560, 595, 1); // west-1: ne -> se
 rotateMirror(560, 755, 2); // west-2: sw -> ne
 rotateMirror(1090, 595, 3); // east-1: nw -> sw
 rotateMirror(1090, 755, 3); // east-2: ne -> nw
+shooAll();
 play.navigate({ x: 825, y: 560 }, 6);
 play.lantern();
 play.idle(5);
@@ -130,7 +131,7 @@ play.face("down");
 play.playBell(["up", "right", "down", "left", "up"]);
 if (world.storyVariable(play.state().ink, "cavern_resonance_solved") !== true)
   throw new Error("cavern-resonance vault did not solve");
-play.navigate({ x: 1380, y: 900 }, 10);
+play.navigate({ x: 1380, y: 915 }, 8);
 play.through("cavern-heart");
 if (play.state().area !== "cavern-heart") throw new Error("didn't enter cavern-heart");
 

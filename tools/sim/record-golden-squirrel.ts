@@ -56,16 +56,19 @@ if (!fizzySquirrel()) throw new Error("no squirrel on the trail");
 // Calmed, his tale; then a chin scratch and a snack make a friend.
 play.meet("squirrel");
 play.battle([]);
-for (let i = 0; i < 4; i += 1) {
-  const p = play.state().player;
-  const blocker = play.state().wild.find(
-    (c) =>
-      c.mood === "chaos" && c.cooldownTicks === 0 && Math.hypot(c.x - p.x, c.y - p.y) < 350,
-  );
-  if (blocker === undefined) break;
-  play.meet(blocker.kind);
-  play.battle(["run"]);
-}
+const shooNear = (radius = 350): void => {
+  for (let i = 0; i < 4; i += 1) {
+    const p = play.state().player;
+    const blocker = play.state().wild.find(
+      (c) =>
+        c.mood === "chaos" && c.cooldownTicks === 0 && Math.hypot(c.x - p.x, c.y - p.y) < radius,
+    );
+    if (blocker === undefined) break;
+    play.meet(blocker.kind);
+    play.battle(["run"]);
+  }
+};
+shooNear(350);
 const calm = presentCritters(world, play.state())
   .findIndex((critter) => critter.kind.id === "squirrel" && critter.mood === "calm");
 if (calm < 0) throw new Error("no calm squirrel");
@@ -77,6 +80,7 @@ must("squirrel_friend", "the squirrel isn't a friend");
 
 // Step out of flute first-strike range of any roaming fizzy critters on the trail.
 play.navigate({ x: 1020, y: 540 }, 8);
+shooNear(300);
 
 // The flute calls him (the pup's call comes first in its list).
 play.flute([1]);

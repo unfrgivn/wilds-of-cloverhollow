@@ -30,6 +30,7 @@ export type BattleTreatItem = {
   count: number;
   favourite: boolean;
   description: string;
+  revives?: boolean;
 };
 
 export type BattleAllyTargetItem = AllyTargetItem;

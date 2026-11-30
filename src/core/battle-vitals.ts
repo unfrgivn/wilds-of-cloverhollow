@@ -101,7 +101,7 @@ export function persistBattleVitalsToState(
   const patches: Record<string, Partial<MemberVitals>> = {};
   for (const [id, entry] of Object.entries(vitals)) {
     patches[id] = {
-      life: Math.max(1, entry.life),
+      life: entry.life,
       energy: entry.energy,
       magic: entry.magic,
     };

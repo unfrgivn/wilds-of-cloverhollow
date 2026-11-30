@@ -16058,5 +16058,47 @@ Sound follow-ups from Milestone 37:
 - Evidence: `art/review/m466-post-boss-chests-audit.jpg` plus unflagged Chromium & WebKit verification (`milestone-398`, `403`, `living-npcs`, `ending`, `cafe`, `sanctuary`, `clubhouse-petting`, `release-playtest`, `boss-chests`, `battle-facing`, `milestone-465`).
 - Gates: `bun run lint`, targeted units (`milestone-465`, `464`, `457`, `456`, `ship-signoff`), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `91` CSS files guarded), and 100% Chromium + WebKit unflagged e2e pass (`0` snapshot diffs).
 
+## Milestone 467: Keepsake Dream Blessing Awakened Celebration Toast (`src/ui/blessing-toast.{ts,css}`) & Overworld Boss-Room Treasure Chest / Keepsake `"keepsake-found"` Golden-Lavender Burst VFX **Status:** ✅ Completed (2026-11-29)
+- Crowns `e684fcd6`'s 3 **Boss-Room Treasure Chests** (`mill-loft`,
+  `grotto-heart`, `cavern-heart`) and all **13 Keepsake Dream Blessings** with
+  a radiant lavender-and-gold die-cut **Dream Blessing Awakened Toast**
+  (self-contained zero-`<text>` sparkle star emblem, `DREAM BLESSING` eyebrow +
+  live `N/13` / golden `★ 13/13!` pill, bold Blessing title, exact gameplay
+  `effectNote` pill, instant tap-to-dismiss, baseline-safe seeding so loads &
+  QA warps never fire false toasts!) PLUS blooms a pooled 9-sprite
+  golden-lavender **`"keepsake-found"`** watercolor fountain burst around Fae
+  on any Boss-Room Chest open or Dream Blessing unlock (reusing the existing
+  32-sprite `overworld:heal-burst` pool with zero extra Pixi containers or idle
+  draw calls!) — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/ui/battle*`, `src/ui/journal*`, or `content/` edits, zero save-version
+  bumps, zero replay hash drift across all 78 sims, and 99/99 `ui-gallery`
+  green.
+- Dream Blessing Awakened Toast (`src/ui/blessing-toast.ts` `125 < 130`,
+  `src/ui/blessing-toast.css` `113 < 125`, `src/shell/overworld-feedback.ts`
+  `277 <= 395`):
+  - Exported `BLESSING_TOAST_DURATION_MS`, `formatBlessingToastProgress`,
+    `newlyAwakenedBlessings`, `createBlessingToast`, and `hasNewlyFoundKeepsake`
+    (routed cleanly into `ui-overlays`, zero cycles, non-shrinking `translateY`
+    entrance, ARIA 1.2 `role="status"` / `aria-live="polite"` / `aria-atomic="true"`,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    dual Reduced Motion, `-webkit-touch-callout: none`, and `:has(.ribbon-toast)`
+    stacking clearance).
+- Overworld Keepsake & Boss-Chest Burst (`src/render/overworld-tool-vfx.ts`
+  `104 < 105`, `src/shell/tick-effects.ts` `209 < 210`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "keepsake-found"` (9 gold/lavender
+    sprites in the 32-sprite pool, strict `rotation: 0` static Reduced-Motion
+    parity).
+- Evidence: `tests/unit/milestone-467.test.ts`,
+  `tests/e2e/milestone-467.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m466-blessing-toast-chest-1280.jpg` and
+  `m466-blessing-toast-chest-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**548/548 unit files / 3,238 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `175.12 kB`, max
+  non-vendor `420.56 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `92` CSS files guarded), 14/14
+  Chromium & WebKit Toast/Chest e2e, and 100/100 Chromium `boss-chests` +
+  `ui-gallery` tests.
+
 
 

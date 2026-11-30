@@ -1,8 +1,9 @@
 import type { Graphics } from "pixi.js";
 import type { Area, State, World } from "../core";
+import { polygonCentroid } from "../core/wayfinder-anchors";
 import {
   isExitUnlocked,
-  isPathwayExit,
+  isPathwayTrigger,
   type PathwayBiome,
   type PathwayVisual,
 } from "./exit-markers";
@@ -144,8 +145,12 @@ export function arrowBoardPoints(
 export function pathwaySignature(area: Area, world: World, state: State): string {
   let sig = area.id;
   for (const trigger of area.triggers) {
-    if (!isPathwayExit(area.id, trigger.id)) continue;
-    sig += `|${trigger.id}:${isExitUnlocked(trigger, world, state) ? "1" : "0"}`;
+    if (!isPathwayTrigger(trigger)) continue;
+    const { x, y } = polygonCentroid(trigger.polygon);
+    const open = isExitUnlocked(trigger, world, state) ? "1" : "0";
+    const pos = trigger.signPos === undefined ? "" : `${trigger.signPos.x},${trigger.signPos.y}`;
+    const center = `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
+    sig += `|${trigger.id}:${trigger.target.area}:${open}:${trigger.label ?? ""}:${pos}:${center}`;
   }
   return sig;
 }

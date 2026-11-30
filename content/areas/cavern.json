@@ -458,7 +458,8 @@
       "target": {
         "area": "pass",
         "spawn": "cavern"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "deep-cavern",
@@ -491,6 +492,11 @@
       "requires": {
         "variable": "cavern_bridge_lit",
         "knot": "cavern_deep_locked"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1310,
+        "y": 465
       }
     }
   ],

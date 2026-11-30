@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { areaEditorPlugin } from "./tools/vite-area-editor-plugin";
 
 export interface ChunkGroup {
   name: string;
@@ -65,6 +66,7 @@ export const chunkGroups: ChunkGroup[] = [
 
 export default defineConfig(({ mode }) => ({
   base: "./",
+  plugins: [areaEditorPlugin()],
   server: {
     port: 5173,
     strictPort: true,
@@ -80,7 +82,7 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 650,
     rolldownOptions: {
       input: mode === "development" || mode === "harness"
-        ? { game: "index.html", gallery: "ui-gallery.html" }
+        ? { game: "index.html", gallery: "ui-gallery.html", editor: "area-editor.html" }
         : undefined,
       output: {
         codeSplitting: { groups: chunkGroups },

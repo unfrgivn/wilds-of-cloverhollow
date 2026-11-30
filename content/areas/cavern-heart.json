@@ -173,7 +173,8 @@
         "critter": "quartz-guardian",
         "variable": "prism_tuning_fork",
         "knot": "cavern_heart_grab_keepsake"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "cavern-warp",
@@ -202,7 +203,13 @@
       "requires": {
         "variable": "prism_tuning_fork",
         "knot": "cavern_warp_locked"
-      }
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1020,
+        "y": 405
+      },
+      "oneWay": true
     }
   ],
   "spawns": {

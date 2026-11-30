@@ -210,7 +210,8 @@
       "target": {
         "area": "mist",
         "spawn": "root-return"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "canopy-arch",
@@ -235,6 +236,11 @@
       "target": {
         "area": "canopy-bridges",
         "spawn": "root-gate"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1185,
+        "y": 365
       }
     }
   ],

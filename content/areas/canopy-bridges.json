@@ -216,7 +216,8 @@
       "target": {
         "area": "root-entry",
         "spawn": "canopy-gate"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "nexus-arch",
@@ -241,6 +242,11 @@
       "target": {
         "area": "starlight-nexus",
         "spawn": "canopy-gate"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1205,
+        "y": 315
       }
     }
   ],

@@ -360,7 +360,8 @@
       "target": {
         "area": "mist",
         "spawn": "forest"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

@@ -119,6 +119,8 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
     text.includes("__cloverhollow") || text.includes("window.__cloverhollow");
   const containsStateLog = text.includes("[cloverhollow] state");
   const containsGallery = text.includes("Cloverhollow sticker gallery");
+  const containsEditor =
+    text.includes("Cloverhollow area editor") || text.includes("__areaEditor");
   const containsQa = text.includes("QA save library") && text.includes("golden-jordan");
   const containsConsole = text.includes("QA console");
   if (isHarness ? !containsHook : containsHook) {
@@ -133,6 +135,11 @@ function runCheckDist(argv: ReadonlyArray<string>): void {
   }
   if (isHarness ? !containsGallery : containsGallery) {
     throw new Error(isHarness ? "harness gallery missing" : "gallery leaked into production");
+  }
+  if (isHarness ? !containsEditor : containsEditor) {
+    throw new Error(
+      isHarness ? "harness area editor missing" : "area editor leaked into production",
+    );
   }
   if (isHarness ? !containsQa : containsQa) {
     throw new Error(

@@ -112,7 +112,8 @@
       "target": {
         "area": "field",
         "spawn": "mill-yard"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "mill-gearhouse",

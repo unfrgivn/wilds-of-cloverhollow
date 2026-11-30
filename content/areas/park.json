@@ -386,6 +386,11 @@
       "target": {
         "area": "plaza",
         "spawn": "park-path"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 295,
+        "y": 920
       }
     },
     {
@@ -411,6 +416,11 @@
       "target": {
         "area": "hills",
         "spawn": "park"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1288,
+        "y": 286
       }
     },
     {
@@ -436,6 +446,11 @@
       "target": {
         "area": "milo-house",
         "spawn": "door"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 196,
+        "y": 432
       }
     },
     {
@@ -461,6 +476,11 @@
       "target": {
         "area": "rosie-cottage",
         "spawn": "door"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 544,
+        "y": 304
       }
     },
     {
@@ -490,7 +510,8 @@
       "requires": {
         "variable": "club_open",
         "knot": "greenhouse_closed"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

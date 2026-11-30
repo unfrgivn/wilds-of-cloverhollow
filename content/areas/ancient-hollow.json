@@ -176,6 +176,11 @@
       "target": {
         "area": "woods",
         "spawn": "ancient-hollow"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1340,
+        "y": 472
       }
     }
   ],

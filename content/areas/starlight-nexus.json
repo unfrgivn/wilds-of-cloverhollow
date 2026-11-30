@@ -234,7 +234,8 @@
       "target": {
         "area": "canopy-bridges",
         "spawn": "nexus-gate"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "enchanted-arch",
@@ -263,7 +264,9 @@
       "requires": {
         "variable": "starlight_nexus_cleared",
         "knot": "starlight_arch_locked"
-      }
+      },
+      "kind": "pathway",
+      "oneWay": true
     },
     {
       "id": "mist-shortcut",
@@ -292,7 +295,9 @@
       "requires": {
         "variable": "starlight_nexus_cleared",
         "knot": "starlight_fairy_ring"
-      }
+      },
+      "kind": "pathway",
+      "oneWay": true
     }
   ],
   "interactables": [

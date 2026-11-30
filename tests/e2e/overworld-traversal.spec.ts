@@ -1270,9 +1270,6 @@ test.describe("overworld traversal and area effects", () => {
       await expect(banner.locator(".area-banner-title")).toHaveText("Bubblegum Bay");
       await expect(banner.locator('.area-banner-tag[data-tag-kind="rest"]')).toHaveText("☕ Rest");
       await expect(banner.locator('.area-banner-tag[data-tag-kind="bus"]')).toHaveText("🚌 Bus");
-      await expect(banner.locator('.area-banner-tag[data-tag-kind="puzzles"]')).toHaveText(
-        "🧩 0/1",
-      );
       const crittersChip = banner.locator('.area-banner-tag[data-tag-kind="critters"]');
       await expect(crittersChip).toHaveText("🐾 1/3 Critters");
       await expect(crittersChip).not.toHaveClass(/is-done/);
@@ -1306,7 +1303,7 @@ test.describe("overworld traversal and area effects", () => {
       await expect(crittersChip).toHaveText("✓ 3/3 Critters");
       await expect(crittersChip).toHaveClass(/is-done/);
 
-      // 3. Phone touch 874x402: all 5 chips wrap cleanly without clipping or HUD/touch overlap.
+      // 3. Phone touch 874x402: all 4 chips wrap cleanly without clipping or HUD/touch overlap.
       await page.setViewportSize({ width: 874, height: 402 });
       await page.goto("./?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
@@ -1703,7 +1700,6 @@ test.describe("overworld traversal and area effects", () => {
           st.facing = "left";
           st.dialogue = null;
           st.wild = [];
-          st.puzzles = { "bay-solar-cache": true };
           st.stickers = ["lifeguard", "bay-bluebird", "fountain-frog"];
           st.cutscenesSeen = ["sue-bay-intro"];
           delete st.cutscene;
@@ -1731,7 +1727,6 @@ test.describe("overworld traversal and area effects", () => {
         const expectedTooltips: readonly [string, string, string][] = [
           ["rest", "☕ Rest", "Cozy Rest Spot — press Z or Enter to sit & refresh"],
           ["bus", "🚌 Bus", "Star-Line Bus Stop — fast travel across Cloverhollow"],
-          ["puzzles", "✓ 1/1 Puzzles", "All spatial puzzles solved in this area!"],
           ["critters", "✓ 3/3 Critters", "All wild critters calmed in this area!"],
           [
             "mastered",
@@ -1763,7 +1758,7 @@ test.describe("overworld traversal and area effects", () => {
             return { x: r.x, y: r.y, width: r.width, height: r.height };
           }),
         );
-        expect(tagBoxes).toHaveLength(5);
+        expect(tagBoxes).toHaveLength(4);
         for (let i = 0; i < tagBoxes.length; i += 1) {
           const a = tagBoxes[i];
           if (a === undefined) continue;

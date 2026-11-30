@@ -166,7 +166,8 @@
       "target": {
         "area": "cavern-mirrors",
         "spawn": "resonance"
-      }
+      },
+      "kind": "pathway"
     },
     {
       "id": "cavern-heart",
@@ -195,6 +196,11 @@
       "requires": {
         "variable": "cavern_resonance_solved",
         "knot": "cavern_resonance_gate"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 1355,
+        "y": 855
       }
     }
   ],

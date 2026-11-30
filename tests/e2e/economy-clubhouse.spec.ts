@@ -1116,7 +1116,7 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       );
       await expect(gearBanner.locator(".workbench-gear-tier")).toHaveText("4/9 Tiers · 44%");
       await expect(gearBanner.locator(".workbench-gear-puzzles")).toHaveText(
-        /^🧩 \d+\/37 Puzzles$/,
+        /^🧩 \d+\/32 Puzzles$/,
       );
       const gearMeter = gearBanner.locator('.workbench-gear-meter[role="progressbar"]');
       await expect(gearMeter).toHaveAttribute("aria-valuemin", "0");

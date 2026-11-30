@@ -18,6 +18,7 @@ import { createAndMountViewScene, mountAreaIntoScene, resetSceneControllers,
   type GameViewSystems } from "./view-area-mount";
 import { buildGameViewRenderInfo, resolveNpcChatterScreen,
   syncDevRenderDiagnostics } from "./view-diagnostics";
+import { applySceneCamera, sceneCameraTransform, type SceneCameraOverride } from "./scene-camera";
 import { resolveWeatherAtmosphereOptions } from "./view-helpers";
 import { computeNoticeMarkViews, computePromptScreenView, resolveActivePetReaction,
   resolveActiveRestSpot, type GameViewRenderInfo, type NoticeMarkView,
@@ -26,7 +27,7 @@ export { areaEntityAtlases, createAndMountViewScene, mountAreaIntoScene, resetSc
   type BattleCheckGeometry, type BattleCheckInfo, type EntityAtlas, type GameViewRenderInfo,
   type GameViewSystems };
 export type RenderOptions = { paused?: boolean; alpha?: number; previousState?: State;
-  titleClock?: number };
+  titleClock?: number; cameraOverride?: SceneCameraOverride };
 export class GameView {
   readonly root = new Container(); readonly ready: Promise<void>;
   private readonly sys: GameViewSystems; private readonly cameraDirector = new CameraDirector();
@@ -120,10 +121,7 @@ export class GameView {
         viewHeight: this.viewHeight, camera: frame.camera, zoom: frame.zoom, zoomScale, zoomOffsetX,
         zoomOffsetY, stateTick: state.tick, paused, reducedMotion }),
       prev = canInterpolate ? previousState : undefined;
-    for (const layer of [s.scene, s.emissiveLayer]) {
-      layer.scale.set(zoomScale); layer.position.set(tl.offsetX, tl.offsetY);
-    }
-    s.lantern.syncTransform(tl.offsetX, tl.offsetY, zoomScale);
+    applySceneCamera(s, frame, options?.cameraOverride);
     s.atmosphere.over.position.set(frame.parallaxOver.x, frame.parallaxOver.y);
     s.ambientLayer.position.set(frame.parallaxAmbient.x, frame.parallaxAmbient.y);
     const shadowAlpha = indoor ? 0.24 : 0.3, livingMotion = area.id !== "harness" && !reducedMotion;
@@ -191,6 +189,9 @@ export class GameView {
     syncDevRenderDiagnostics(s.label, state, width, this.photoMode, devTelemetry);
     s.frame.applyFade(fadeAlpha(state.transition, this.world.tunables.doorFadeTicks));
   }
+  /** Current rendered scene transform in stage CSS pixels. */
+  sceneTransform(): SceneCameraOverride { return sceneCameraTransform(this.sys.scene); }
+  /** Fae's current feet anchor in CSS pixels, or null before the first render. */
   playerScreenPoint(state: State): Point | null {
     const cam = this.cameraDirector.camera;
     return cam === undefined ? null : worldToScreen(state.player, cam, this.viewWidth,

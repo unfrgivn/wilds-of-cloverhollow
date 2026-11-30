@@ -2372,9 +2372,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
 
       const seededPuzzles: Record<string, boolean> = {
         "gym-supply-puzzle": true,
-        "bay-solar-cache": true,
         "pass-snowball-coop": true,
-        "pass-frost-prism-cache": true,
         "trail-crossing": true,
         "woods-vine-harmony": true,
         "woods-sunbeam-cache": true,
@@ -2382,7 +2380,6 @@ test.describe("Journal, Collections, and Valley Map", () => {
         "mist-lasso-ritual": true,
         "mist-flute-ritual": true,
         "mist-forest-seal": true,
-        "hills-meadow-prism": true,
         "cavern-prism": true,
         "island-seashell-harmony": true,
       };
@@ -2432,14 +2429,14 @@ test.describe("Journal, Collections, and Valley Map", () => {
         const bar = meter.locator('[role="progressbar"]');
         await expect(meter).toBeVisible();
         await expect(bar).toHaveAttribute("aria-valuemin", "0");
-        await expect(bar).toHaveAttribute("aria-valuemax", "37");
+        await expect(bar).toHaveAttribute("aria-valuemax", "32");
         const solvedNow = Number(await bar.getAttribute("aria-valuenow"));
         expect(solvedNow).toBeGreaterThan(0);
-        expect(solvedNow).toBeLessThanOrEqual(37);
-        const pct = Math.round((solvedNow / 37) * 100);
-        await expect(bar).toHaveAttribute("aria-valuetext", `${solvedNow}/37 (${pct}%)`);
+        expect(solvedNow).toBeLessThanOrEqual(32);
+        const pct = Math.round((solvedNow / 32) * 100);
+        await expect(bar).toHaveAttribute("aria-valuetext", `${solvedNow}/32 (${pct}%)`);
         await expect(meter.locator(".journal-meter-pct")).toHaveText(
-          solvedNow === 37 ? "★ 100%" : `${pct}%`,
+          solvedNow === 32 ? "★ 100%" : `${pct}%`,
         );
 
         const layout = await card.evaluate((node, maxWidth) => {
@@ -3530,7 +3527,6 @@ test.describe("Journal, Collections, and Valley Map", () => {
             puzzles: {
               ...(cur.puzzles ?? {}),
               "woods-vine-harmony": true,
-              "bay-solar-cache": true,
               "pass-snowball-coop": true,
             },
           },
@@ -3687,7 +3683,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(woodsCrittersBar).toHaveAttribute("aria-valuetext", "2/3 (67%)");
         await checkSpotlightLayout(atlasCard, 1280);
 
-        // 1b. Visited area Spotlight (bay -> ✓ Visited + 1/1 ★ 100% puzzles + 1/3 critters).
+        // 1b. Visited area Spotlight (bay -> ✓ Visited + no puzzles + 1/3 critters).
         await page.keyboard.press("Escape");
         await expect(spot).toBeHidden();
         await atlasCard.locator('.journal-world-atlas-item[data-area="bay"]').click();
@@ -3696,10 +3692,8 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(spot.locator(".journal-atlas-spot-visit.is-visited")).toHaveText("✓ Visited");
         await verifySpotlightTooltips(spot);
         await expect(
-          spot.locator(
-            '.journal-atlas-spot-col.is-puzzles .is-complete [role="progressbar"]',
-          ),
-        ).toHaveAttribute("aria-valuetext", "1/1 (100%)");
+          spot.locator(".journal-atlas-spot-col.is-puzzles .journal-atlas-spot-empty"),
+        ).toHaveText("No spatial puzzles in this area.");
         await expect(
           spot.locator(
             '.journal-atlas-spot-col.is-critters .is-sky [role="progressbar"]',
@@ -3719,7 +3713,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
           });
         }
 
-        // 1c. Unvisited area Spotlight (pass -> ◇ Unvisited + 1/2 puzzles + 1/2 critters).
+        // 1c. Unvisited area Spotlight (pass -> ◇ Unvisited + 1/1 puzzles + 1/2 critters).
         await page.keyboard.press("Escape");
         await expect(spot).toBeHidden();
         await atlasCard.locator('.journal-world-atlas-item[data-area="pass"]').click();
@@ -3764,9 +3758,9 @@ test.describe("Journal, Collections, and Valley Map", () => {
           await verifySpotlightTooltips(phoneSpot);
           await expect(
             phoneSpot.locator(
-              '.journal-atlas-spot-col.is-puzzles .is-emerald [role="progressbar"]',
+              '.journal-atlas-spot-col.is-puzzles .is-complete [role="progressbar"]',
             ),
-          ).toHaveAttribute("aria-valuetext", "1/2 (50%)");
+          ).toHaveAttribute("aria-valuetext", "1/1 (100%)");
           await expect(
             phoneSpot.locator(
               '.journal-atlas-spot-col.is-critters .is-sky [role="progressbar"]',
@@ -6299,7 +6293,6 @@ test.describe("Journal, Collections, and Valley Map", () => {
             ...cur,
             ink: nextInk,
             stickers: ["pond-pup", "bay-bluebird", "fountain-frog", "lifeguard"],
-            puzzles: { ...(cur.puzzles ?? {}), "bay-solar-cache": true },
           },
         });
         const ok = await target.evaluate(async (raw) => {
@@ -6435,7 +6428,10 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(spotMastered).toHaveAttribute("title", masteredTitle);
 
         const solvedPuzzle = spot.locator(".journal-atlas-spot-puzzle.is-solved").first();
-        await expect(solvedPuzzle).toHaveAttribute("title", /^.+ — Solved · .+$/);
+        await expect(solvedPuzzle).toHaveCount(0);
+        await expect(
+          spot.locator(".journal-atlas-spot-col.is-puzzles .journal-atlas-spot-empty"),
+        ).toHaveText("No spatial puzzles in this area.");
         const calmedCritter = spot.locator(".journal-atlas-spot-chip.is-calmed").first();
         await expect(calmedCritter).toHaveAttribute("title", /^.+ — calmed!$/);
         await checkAtlasFit(atlasCard, viewportWidth, true);

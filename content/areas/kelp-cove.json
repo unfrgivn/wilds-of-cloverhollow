@@ -211,6 +211,11 @@
       "target": {
         "area": "bay",
         "spawn": "kelp-cove"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 616,
+        "y": 965
       }
     }
   ],

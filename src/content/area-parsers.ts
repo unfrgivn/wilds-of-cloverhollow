@@ -119,6 +119,11 @@ export function parseArea(value: unknown, file: string, catalogue?: PropCatalogu
     file,
     "interactables",
   );
+  const interactableIds = new Set<string>();
+  for (const item of value.interactables ?? []) {
+    field(!interactableIds.has(item.id), file, `interactables.${item.id} (duplicate id)`);
+    interactableIds.add(item.id);
+  }
   field(record(value.spawns), file, "spawns");
   let shelfAnchors: DisplayAnchor[] | undefined;
   if (value.shelfAnchors !== undefined) {

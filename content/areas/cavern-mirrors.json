@@ -228,6 +228,11 @@
       "target": {
         "area": "cavern",
         "spawn": "deep-cavern"
+      },
+      "kind": "pathway",
+      "signPos": {
+        "x": 495,
+        "y": 468
       }
     },
     {
@@ -257,7 +262,8 @@
       "requires": {
         "variable": "cavern_mirrors_solved",
         "knot": "cavern_mirrors_gate"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "spawns": {

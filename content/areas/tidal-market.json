@@ -134,7 +134,8 @@
       "target": {
         "area": "bay",
         "spawn": "tidal-market"
-      }
+      },
+      "kind": "pathway"
     }
   ],
   "interactables": [

@@ -1,14 +1,13 @@
 import { distance, type Area, type Point, type Polygon, type State, type World } from "../core";
 import {
-  EXIT_DOOR_CUE_RANGE, formatExitLabel, isPathwayExit, pathwayBiomeForArea, SIGN_POS_OVERRIDES,
+  EXIT_DOOR_CUE_RANGE, formatExitLabel, isDoorCueTrigger, isPathwayTrigger, pathwayBiomeForArea,
   type AreaTrigger, type DoorApproachCue, type PathwayVisual, type SteppingStone,
 } from "./exit-markers-catalog";
 
 export {
-  AREA_EXIT_LABELS, COAST_PATHWAY_AREAS, EXIT_DOOR_CUE_RANGE, formatExitLabel, isPathwayExit,
-  MOUNTAIN_PATHWAY_AREAS, OUTDOOR_PATHWAY_TRIGGERS, pathwayBiomeForArea, SIGN_POS_OVERRIDES,
-  type AreaTrigger, type DoorApproachCue, type PathwayBiome, type PathwayVisual,
-  type SteppingStone,
+  AREA_EXIT_LABELS, COAST_PATHWAY_AREAS, EXIT_DOOR_CUE_RANGE, formatExitLabel, isDoorCueTrigger,
+  isPathwayTrigger, MOUNTAIN_PATHWAY_AREAS, pathwayBiomeForArea, type AreaTrigger,
+  type DoorApproachCue, type PathwayBiome, type PathwayVisual, type SteppingStone,
 } from "./exit-markers-catalog";
 
 const EDGE_TOUCH_MARGIN = 65;
@@ -152,15 +151,14 @@ function buildSteppingStones(
   return stones;
 }
 
-function computeSignPosition(
-  area: Pick<Area, "id" | "width" | "height">,
-  triggerId: string,
+export function computeSignPosition(
+  area: Pick<Area, "width" | "height">,
+  trigger: Pick<AreaTrigger, "signPos">,
   centroid: Point,
   dir: Point,
 ): Point {
-  const override = SIGN_POS_OVERRIDES[`${area.id}:${triggerId}`];
   const raw =
-    override ??
+    trigger.signPos ??
     (() => {
       const mostlyHorizontal = Math.abs(dir.x) >= Math.abs(dir.y);
       if (mostlyHorizontal) {
@@ -190,16 +188,16 @@ export function computePathwayVisuals(
   const biome = pathwayBiomeForArea(area.id);
 
   for (const trigger of area.triggers) {
-    if (!isPathwayExit(area.id, trigger.id)) continue;
+    if (!isPathwayTrigger(trigger)) continue;
     const centroid = polygonCentroid(trigger.polygon);
     if (centroid === null) continue;
     const targetArea = trigger.target.area;
     const targetName = world.areas[targetArea]?.name ?? targetArea;
-    const label = formatExitLabel(targetArea, targetName);
+    const label = trigger.label ?? formatExitLabel(targetArea, targetName);
     const dir = computeExitOutwardDirection(area, trigger, centroid);
     const unlocked = isExitUnlocked(trigger, world, state);
     const stones = buildSteppingStones(area, trigger.id, centroid, dir);
-    const signPos = computeSignPosition(area, trigger.id, centroid, dir);
+    const signPos = computeSignPosition(area, trigger, centroid, dir);
     visuals.push({
       id: trigger.id,
       targetArea,
@@ -223,7 +221,7 @@ export function computeDoorApproachCues(
 ): DoorApproachCue[] {
   const cues: DoorApproachCue[] = [];
   for (const trigger of area.triggers) {
-    if (isPathwayExit(area.id, trigger.id)) continue;
+    if (!isDoorCueTrigger(trigger)) continue;
     const centroid = polygonCentroid(trigger.polygon);
     if (centroid === null) continue;
     const dist = distance(state.player, centroid);

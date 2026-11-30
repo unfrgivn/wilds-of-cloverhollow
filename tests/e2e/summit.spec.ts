@@ -15,11 +15,11 @@ test("real keys: Alpine Summit Overlook & Ski Lift match Bun hash at 1280 & 874"
     await resetPaused(page, "new-game");
 
     const checkBothViewports = async (): Promise<void> => {
-      const desktop = await page.locator("canvas").boundingBox();
+      const desktop = await page.locator("#app canvas").boundingBox();
       expect(desktop?.width).toBeGreaterThan(900);
       expect(desktop?.height).toBeGreaterThan(600);
       await page.setViewportSize({ width: 874, height: 402 });
-      const phone = await page.locator("canvas").boundingBox();
+      const phone = await page.locator("#app canvas").boundingBox();
       expect(phone?.width).toBeGreaterThan(600);
       expect(phone?.height).toBeGreaterThan(350);
       await page.setViewportSize({ width: 1280, height: 720 });
@@ -107,8 +107,8 @@ test("real keys: Alpine Summit Overlook & Ski Lift match Bun hash at 1280 & 874"
     const end = await readState(page);
     expect(end.area).toBe("pass");
     expect(end.player).toEqual({ x: 485, y: 490 });
-    expect(end.coins).toBe(561);
-    expect(end.snacks).toBe(12);
+    expect(end.coins).toBe(606);
+    expect(end.snacks).toBe(15);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

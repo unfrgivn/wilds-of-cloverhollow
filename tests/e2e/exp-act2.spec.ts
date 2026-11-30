@@ -90,7 +90,7 @@ test(
 
   const entryInfo = await renderInfo(page);
   expect(entryInfo.area).toBe("grotto-entry");
-  const canvasBox = await page.locator("canvas").boundingBox();
+  const canvasBox = await page.locator("#app canvas").boundingBox();
   expect(canvasBox?.width).toBeGreaterThan(900);
   expect(canvasBox?.height).toBeGreaterThan(600);
   await snapReview(page, "exp-act2-grotto-entry");

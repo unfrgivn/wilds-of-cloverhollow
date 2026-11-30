@@ -118,8 +118,8 @@ test("real keys: Chef Mateo's Taco Truck ready, serving, order-clear, and spotle
     const end = await readState(page);
     expect(end.area).toBe("hills");
     expect(end.arcade).toBeNull();
-    expect(end.coins).toBe(790);
-    expect(end.snacks).toBe(18);
+    expect(end.coins).toBe(835);
+    expect(end.snacks).toBe(21);
     expect(await readHash(page)).toBe(await expectedHash);
   });
 

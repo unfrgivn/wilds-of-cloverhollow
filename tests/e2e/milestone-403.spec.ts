@@ -28,6 +28,7 @@ async function seedRouteAndPuzzles(page: Page): Promise<void> {
     vars.spice_returned = true;
     vars.club_open = true;
     vars.art_open = true;
+    vars.mill_bell_keepsake = true;
     vars.has_lasso = true;
     vars.has_flute = true;
     vars.milo_revealed = false;

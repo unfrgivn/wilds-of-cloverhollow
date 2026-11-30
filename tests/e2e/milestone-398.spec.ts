@@ -127,7 +127,7 @@ test.describe("Milestone 396: Ask Maddie Interactive Wayfinder Route Breadcrumbs
       // 2. 3-hop Act 1 route: Town plaza -> Meadow Park -> Clover Hills.
       await patchState(
         page,
-        { ate_breakfast: true, art_open: true },
+        { ate_breakfast: true, art_open: true, mill_bell_keepsake: true },
         ["custodian", "mill-keeper"],
       );
       await page.keyboard.press("KeyH");

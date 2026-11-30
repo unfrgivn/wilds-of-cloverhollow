@@ -15,11 +15,11 @@ test("real keys: Bon Appetit Café full town-life loop matches Bun hash at 1280x
     await resetPaused(page, "new-game");
 
     const checkBothViewports = async (): Promise<void> => {
-      const desktop = await page.locator("canvas").boundingBox();
+      const desktop = await page.locator("#app canvas").boundingBox();
       expect(desktop?.width).toBeGreaterThan(900);
       expect(desktop?.height).toBeGreaterThan(600);
       await page.setViewportSize({ width: 874, height: 402 });
-      const phone = await page.locator("canvas").boundingBox();
+      const phone = await page.locator("#app canvas").boundingBox();
       expect(phone?.width).toBeGreaterThan(600);
       expect(phone?.height).toBeGreaterThan(350);
       await page.setViewportSize({ width: 1280, height: 720 });
@@ -104,8 +104,8 @@ test("real keys: Bon Appetit Café full town-life loop matches Bun hash at 1280x
 
     const end = await readState(page);
     expect(end.area).toBe("plaza");
-    expect(end.coins).toBe(513);
-    expect(end.snacks).toBe(16);
+    expect(end.coins).toBe(558);
+    expect(end.snacks).toBe(19);
     expect(await readHash(page)).toBe(await expectedHash);
   },
 );

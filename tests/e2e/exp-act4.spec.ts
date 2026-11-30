@@ -173,7 +173,7 @@ test("real keys: Act 4 dungeon renders & traverses root-entry, canopy-bridges, s
       });
     }
 
-    const canvas = await page.locator("canvas").boundingBox();
+    const canvas = await page.locator("#app canvas").boundingBox();
     expect(canvas?.width).toBeGreaterThan(900);
     expect(canvas?.height).toBeGreaterThan(600);
     expect(errors).toEqual([]);

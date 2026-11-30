@@ -75,6 +75,6 @@ test("real keys: the fridge, the garden, the calms, and the snacks", async ({ pa
     "fixed/growing",
   ]);
   const end = await readState(page);
-  expect({ area: end.area, snacks: end.snacks }).toEqual({ area: "clubhouse", snacks: 15 });
+  expect({ area: end.area, snacks: end.snacks }).toEqual({ area: "clubhouse", snacks: 18 });
   expect(await readHash(page)).toBe(await expectedHash);
 });

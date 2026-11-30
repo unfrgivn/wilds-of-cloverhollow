@@ -5,6 +5,7 @@ import {
   formatBestiaryEncoreBadge, makeBestiarySvg, previewBestiaryMatchupOdds,
   type BestiaryEncoreRecord,
 } from "./journal-bestiary-detail";
+import { createJournalMeterBar, type JournalMeterBar } from "./journal-meter-bar";
 import { cycleIndex } from "./journal-nav";
 import { createPortraitMedallion, encoreBossPortraitCast } from "./portrait-medallion";
 import type { BestiaryEntry, BestiaryFilter, BestiarySummary } from "../core";
@@ -17,7 +18,7 @@ export type JournalBestiaryRenderView = Omit<BestiarySummary, "entries"> & {
 export type BestiaryShell = {
   overlay: HTMLDivElement; card: HTMLElement; countPill: HTMLSpanElement;
   closeBtn: HTMLButtonElement; filterButtons: Map<BestiaryFilter, HTMLButtonElement>;
-  roster: HTMLDivElement; detail: HTMLElement; prevBtn: HTMLButtonElement;
+  meter: JournalMeterBar; roster: HTMLDivElement; detail: HTMLElement; prevBtn: HTMLButtonElement;
   counter: HTMLSpanElement; nextBtn: HTMLButtonElement; banner: HTMLButtonElement;
   bannerCount: HTMLSpanElement;
 };
@@ -131,6 +132,7 @@ export function buildBestiaryShell(): BestiaryShell {
     setAttribute(btn, "data-bestiary-filter", id);
     filterBar.append(btn); filterButtons.set(id, btn);
   });
+  const meter = createJournalMeterBar(filterBar, "emerald", "Cloverhollow critters calmed");
   const body = element("div", "journal-bestiary-body", card);
   const roster = element("div", "journal-bestiary-roster", body);
   setAttrs(roster, { role: "list", "aria-label": "Bestiary roster" });
@@ -157,7 +159,7 @@ export function buildBestiaryShell(): BestiaryShell {
   const bannerCount = element("span", "journal-bestiary-banner-count", bannerRight);
   textEl("span", "journal-bestiary-banner-cta", "Guide ›", bannerRight);
   return {
-    overlay, card, countPill, closeBtn, filterButtons, roster, detail, prevBtn, counter, nextBtn,
-    banner, bannerCount,
+    overlay, card, countPill, closeBtn, filterButtons, meter, roster, detail, prevBtn, counter,
+    nextBtn, banner, bannerCount,
   };
 }

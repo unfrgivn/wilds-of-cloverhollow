@@ -1875,4 +1875,313 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Strategy Bestiary, Backpack Charm Pins & World Atlas complete 10-of-10 ARIA progressbars",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seededStickers = [
+        "fountain-frog",
+        "cozy-cat",
+        "pond-pup",
+        "acorn-squirrel",
+        "arcade-keeper",
+        "art-teacher",
+        "lifeguard",
+        "lookout-gull",
+        "lodge-keeper",
+        "bay-bluebird",
+        "hiker-hamster",
+        "whispering-owl",
+      ];
+      const seededVisited = [
+        "bedroom",
+        "kitchen",
+        "plaza",
+        "park",
+        "school",
+        "gym",
+        "music",
+        "arcade",
+        "bay",
+        "trail",
+        "pass",
+        "woods",
+      ];
+
+      const seedProgress = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const mergedStickers = Array.from(new Set([...cur.stickers, ...seededStickers]));
+        const payload = JSON.stringify({
+          version: 11,
+          state: { ...cur, stickers: mergedStickers },
+        });
+        const ok = await target.evaluate(
+          async ({ raw, visited }) => {
+            localStorage.setItem("cloverhollow-visited-areas", JSON.stringify(visited));
+            const hook = window.__cloverhollow;
+            return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+          },
+          { raw: payload, visited: seededVisited },
+        );
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const checkMeterFit = async (
+        card: Locator,
+        rowSel: string,
+        leftSel: string,
+        rightSel?: string,
+      ): Promise<void> => {
+        const fit = await card.evaluate(
+          (node, sels) => {
+            const row = node.querySelector(sels.rowSel);
+            const meter = node.querySelector(".journal-meter-bar");
+            const leftNodes = Array.from(node.querySelectorAll(sels.leftSel));
+            const lastLeft = leftNodes[leftNodes.length - 1];
+            const rightNode =
+              sels.rightSel === undefined ? null : node.querySelector(sels.rightSel);
+            const mRect = meter?.getBoundingClientRect();
+            const lRect = lastLeft?.getBoundingClientRect();
+            const rRect = rightNode?.getBoundingClientRect();
+            const noOverlap = (a: DOMRect, b: DOMRect): boolean =>
+              a.right <= b.left + 1 ||
+              b.right <= a.left + 1 ||
+              a.bottom <= b.top + 1 ||
+              b.bottom <= a.top + 1;
+            return {
+              cardOverflow: node.scrollWidth - node.clientWidth,
+              rowOverflow: row === null ? -1 : row.scrollWidth - row.clientWidth,
+              clearsLeft: mRect !== undefined && lRect !== undefined && noOverlap(lRect, mRect),
+              clearsRight:
+                sels.rightSel === undefined ||
+                (mRect !== undefined && rRect !== undefined && mRect.right <= rRect.left - 2),
+            };
+          },
+          { rowSel, leftSel, rightSel },
+        );
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.rowOverflow).toBeLessThanOrEqual(1);
+        expect(fit.clearsLeft).toBe(true);
+        expect(fit.clearsRight).toBe(true);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "woods");
+
+      try {
+        await seedProgress(page);
+        await runQaCommands(page, ["keepsakes on"]);
+
+        // 1. Strategy Bestiary: emerald-gold 0..36 Calmed progressbar inside filterBar.
+        await press(page, "j");
+        await expect(page.locator(".journal-book")).toBeVisible();
+        await page.locator(".journal-bestiary-banner").click();
+
+        const bestiaryCard = page.locator(".journal-bestiary-card");
+        await expect(bestiaryCard).toBeVisible();
+        const bestiaryMeter = bestiaryCard.locator(
+          '.journal-bestiary-filters [data-meter-tone="emerald"]',
+        );
+        const bestiaryBar = bestiaryMeter.locator('[role="progressbar"]');
+        await expect(bestiaryMeter).toBeVisible();
+        await expect(bestiaryBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(bestiaryBar).toHaveAttribute("aria-valuemax", "36");
+        const calmedNow = Number(await bestiaryBar.getAttribute("aria-valuenow"));
+        const calmedPct = Math.round((calmedNow / 36) * 100);
+        expect(calmedNow).toBeGreaterThanOrEqual(seededStickers.length);
+        expect(calmedNow).toBeLessThanOrEqual(36);
+        await expect(bestiaryBar).toHaveAttribute(
+          "aria-valuetext",
+          `${calmedNow}/36 (${calmedPct}%)`,
+        );
+        await expect(bestiaryMeter.locator(".journal-meter-pct")).toHaveText(`${calmedPct}%`);
+        await checkMeterFit(bestiaryCard, ".journal-bestiary-filters", ".journal-bestiary-filter");
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m518-bestiary-meter-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // 2. Backpack Charm Pins: inline rose-gold 0..14 Owned progressbar inside metaWrap.
+        await page.keyboard.press("Escape");
+        await expect(bestiaryCard).toBeHidden();
+        await page.locator(".journal-pins-banner").click();
+
+        const pinsCard = page.locator(".journal-pins-card");
+        await expect(pinsCard).toBeVisible();
+        const pinsMeter = pinsCard.locator('.journal-pins-meta [data-meter-tone="rose"]');
+        const pinsBar = pinsMeter.locator('[role="progressbar"]');
+        await expect(pinsMeter).toBeVisible();
+        await expect(pinsMeter).toHaveClass(/is-inline/);
+        await expect(pinsBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(pinsBar).toHaveAttribute("aria-valuemax", "14");
+        const ownedPins = Number(await pinsBar.getAttribute("aria-valuenow"));
+        const ownedPct = Math.round((ownedPins / 14) * 100);
+        expect(ownedPins).toBeGreaterThan(0);
+        expect(ownedPins).toBeLessThanOrEqual(14);
+        await expect(pinsBar).toHaveAttribute("aria-valuetext", `${ownedPins}/14 (${ownedPct}%)`);
+        await expect(pinsMeter.locator(".journal-meter-pct")).toHaveText(`${ownedPct}%`);
+        await expect(pinsCard.locator(".journal-badges-curator")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+        await checkMeterFit(
+          pinsCard,
+          ".journal-pins-head",
+          ".journal-pins-count",
+          ".journal-pins-close",
+        );
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m518-badges-meter-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // 3. World Explorer Atlas: inline sky-gold 0..54 Explored progressbar in titleWrap.
+        await page.keyboard.press("Escape");
+        await expect(pinsCard).toBeHidden();
+        await page.locator(".journal-map-tab").click();
+        await page.locator(".journal-treasures-btn").click();
+        await page.locator(".journal-world-atlas-btn").click();
+
+        const atlasCard = page.locator(".journal-world-atlas-card");
+        await expect(atlasCard).toBeVisible();
+        const atlasMeter = atlasCard.locator(
+          '.journal-world-atlas-title-wrap [data-meter-tone="sky"]',
+        );
+        const atlasBar = atlasMeter.locator('[role="progressbar"]');
+        await expect(atlasMeter).toBeVisible();
+        await expect(atlasMeter).toHaveClass(/is-inline/);
+        await expect(atlasBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(atlasBar).toHaveAttribute("aria-valuemax", "54");
+        const exploredNow = Number(await atlasBar.getAttribute("aria-valuenow"));
+        const exploredPct = Math.round((exploredNow / 54) * 100);
+        expect(exploredNow).toBeGreaterThanOrEqual(seededVisited.length);
+        expect(exploredNow).toBeLessThanOrEqual(54);
+        await expect(atlasBar).toHaveAttribute(
+          "aria-valuetext",
+          `${exploredNow}/54 (${exploredPct}%)`,
+        );
+        await expect(atlasMeter.locator(".journal-meter-pct")).toHaveText(`${exploredPct}%`);
+        await checkMeterFit(
+          atlasCard,
+          ".journal-world-atlas-head",
+          ".journal-world-atlas-explored",
+          ".journal-world-atlas-close",
+        );
+
+        // 4. Phone touch (874x402): all 3 meters fit cleanly + unvisited toggle >= 44px on WebKit.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await resetPaused(phonePage, "woods");
+          await seedProgress(phonePage);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+
+          await press(phonePage, "j");
+          await expect(phonePage.locator(".journal-book")).toBeVisible();
+
+          // Phone Strategy Bestiary
+          await phonePage.locator(".journal-bestiary-banner").click();
+          const phoneBestiary = phonePage.locator(".journal-bestiary-card");
+          await expect(phoneBestiary).toBeVisible();
+          await expect(
+            phoneBestiary.locator('[data-meter-tone="emerald"] [role="progressbar"]'),
+          ).toHaveAttribute("aria-valuemax", "36");
+          await checkMeterFit(
+            phoneBestiary,
+            ".journal-bestiary-filters",
+            ".journal-bestiary-filter",
+          );
+          await phoneBestiary.locator(".journal-bestiary-close").click();
+          await expect(phoneBestiary).toBeHidden();
+
+          // Phone Backpack Charm Pins
+          await phonePage.locator(".journal-pins-banner").click();
+          const phonePins = phonePage.locator(".journal-pins-card");
+          await expect(phonePins).toBeVisible();
+          await expect(
+            phonePins.locator('[data-meter-tone="rose"] [role="progressbar"]'),
+          ).toHaveAttribute("aria-valuemax", "14");
+          await checkMeterFit(
+            phonePins,
+            ".journal-pins-head",
+            ".journal-pins-count",
+            ".journal-pins-close",
+          );
+          await phonePins.locator(".journal-pins-close").click();
+          await expect(phonePins).toBeHidden();
+
+          // Phone World Explorer Atlas
+          await phonePage.locator(".journal-map-tab").click();
+          await phonePage.locator(".journal-treasures-btn").click();
+          await phonePage.locator(".journal-world-atlas-btn").click();
+          const phoneAtlas = phonePage.locator(".journal-world-atlas-card");
+          await expect(phoneAtlas).toBeVisible();
+          const phoneAtlasBar = phoneAtlas.locator('[data-meter-tone="sky"] [role="progressbar"]');
+          await expect(phoneAtlasBar).toHaveAttribute("aria-valuemax", "54");
+          await expect(phoneAtlasBar).toHaveAttribute("aria-valuenow", String(exploredNow));
+          await expect(phoneAtlas.locator(".journal-world-atlas-curator")).toHaveAttribute(
+            "data-portrait-loaded",
+            "true",
+          );
+          const unvisitedBox = await phoneAtlas
+            .locator('[data-atlas-unvisited="true"]')
+            .boundingBox();
+          if (unvisitedBox === null) throw new Error("Missing phone unvisited toggle");
+          expect(unvisitedBox.height).toBeGreaterThanOrEqual(44);
+          await checkMeterFit(
+            phoneAtlas,
+            ".journal-world-atlas-head",
+            ".journal-world-atlas-explored",
+            ".journal-world-atlas-close",
+          );
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await phonePage.screenshot({
+              path: "art/review/m518-atlas-meter-874.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-visited-areas");
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

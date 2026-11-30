@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 519 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: 100% Whole-Game Modal Close & Primary-Action Desktop Shortcut Tooltip Closure (`workbench-chrome.ts`, `decor-picker-sections.ts`, `encore-shrine.ts`, `battle-defeat.ts`) + Historic 100% Global `<= 340`-Line `src/` Architecture Gate Across All 620 Non-`types.ts` Modules, Journal Shell Chrome (`Esc`/`J`/`M`/`1`–`3`), Ask Maddie Bubble (`Esc`), & Save Bookmarks (`Esc`/`B`) Desktop Shortcut Tooltips + Pure Zero-Cycle `journal-keepsakes.ts` & `cutscene-steps.ts` Headroom Splits, Unified W3C ARIA 1.2 Mastery Progressbars Across Dream Encore Trophy Case (`0..48 ★` Lavender-Gold), Cast Yearbook (`0..22 Neighbors` Sky-Gold) & Party Skill Book (`0..20 Skills` Emerald-Gold), 100% 14-of-14 + Field Treasures Hub Journal Modal Desktop Shortcut Tooltip Closure + Permanent 101-CSS Full-A11y Floor + Historic 100% Global `<= 345`-Line `src/` Architecture Gate Across All 620 Non-`types.ts` Modules, Critterpedia Field Note & Strategy Bestiary Shortcut Tooltips + journal-bestiary-card/heart-to-hearts-catalog Splits, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout + Shared W3C ARIA 1.2 Mastery Progressbars for Valley Merit Ribbons (`0..20`) & Heart-to-Hearts (`0..6 ♥`), World Explorer Atlas Spotlight `KeyH` + `Unvisited` Filter Bugfix & Hover Tooltips, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E & iOS Device Build, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure — Strategy Bestiary (`0..36` Calmed Emerald-Gold), Backpack Charm Pins (`0..14` Owned Rose-Gold) & World Explorer Atlas (`0..54` Explored Sky-Gold + `45px` WebKit Touch Subpixel Hardening), 100% Whole-Game Modal Close & Primary-Action Desktop Shortcut Tooltip Closure + Historic 100% Global `<= 340`-Line `src/` Architecture Gate Across All 620 Non-`types.ts` Modules, Journal Shell Chrome / Ask Maddie / Save Bookmarks Shortcut Tooltips + journal-keepsakes/cutscene-steps Splits, Unified W3C ARIA 1.2 Mastery Progressbars Across Dream Encore Trophies, Cast Yearbook & Party Skill Book, 100% 14-of-14 Journal Modal Shortcut Tooltips + Permanent 101-CSS Full-A11y Floor, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout + Valley Merit Ribbons & Heart-to-Hearts Progressbars, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E & iOS Device Build, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -9980,13 +9980,20 @@ trunks keep its two exits.
     **Milestone 508** adds a composable `Unvisited · N` toggle button
     (`.journal-world-atlas-unvisited-btn`, `type="button"`, `data-atlas-unvisited="true"`,
     `aria-pressed="true"|"false"`, turning mint-sage `.is-done` `✓ All Explored!` at `0`
-    remaining and `>= 44 px` height under `:root[data-touch="on"]`) toggled by click or
+    remaining and `min-height: 45px` under `:root[data-touch="on"]` in Milestone 518 to
+    prevent WebKit fractional DPR subpixel rounding below `44 px`) toggled by click or
     unmodified, non-repeating `KeyV` (absorbing `event.repeat` and ignoring `Ctrl`/`Meta`/
     `Alt`/`Shift` combos), extending `filterWorldAtlasEntries` cleanly with optional
     `unvisitedOnly` and `visitedIds` parameters so it composes with any of the 8 Land
     filters and displays a golden `.journal-world-atlas-empty` status banner
     (`"★ Every revealed area in this region has been explored!"`) when zero unvisited
-    revealed areas remain in that filter.
+    revealed areas remain in that filter. **Milestone 518** completes 100% (10-of-10)
+    Field Treasures completion-album mastery progressbar parity by mounting the shared
+    sky-to-gold inline W3C ARIA 1.2 `role="progressbar"` meter
+    (`.journal-meter-bar.is-sky.is-inline` from `src/ui/journal-meter-bar.{ts,css}`,
+    tracking `0..54` explored valley areas inside `.journal-world-atlas-title-wrap` right
+    after `.journal-world-atlas-explored` with tightened `@media (max-height: 500px)`
+    header spacing so all header elements stay on one crisp line at `874×402`).
   `ArrowLeft`/`ArrowRight`/unmodified `[`/`]` (guarded with `!ctrlKey && !metaKey && !altKey` so
   OS/browser back/forward chords never hijack the shelf, Milestone 391 / Track E19DB)/`Home`/`End`
   and Steam Deck / Gamepad `LB`/`RB`
@@ -10213,7 +10220,12 @@ trunks keep its two exits.
     (golden `.is-encore-won` `★ Encore · N/3 ★` when won, lavender-dashed
     `.is-encore-ready` `Encore Rematch Ready` once the Shrine is unlocked,
     omitted pre-finale and on non-Encore wild critters).
-  - Supports 4 filter pills (`All`, `Calmed`, `Mystery`, `Mini-Bosses`), full
+  - Supports 4 filter pills (`All`, `Calmed`, `Mystery`, `Mini-Bosses`, paired
+    with the right-aligned emerald-to-gold shared W3C ARIA 1.2 `role="progressbar"`
+    mastery meter from `src/ui/journal-meter-bar.{ts,css}` inside
+    `.journal-bestiary-filters` in `src/ui/journal-bestiary-card.ts` &
+    `src/ui/journal-bestiary.ts` tracking `0..36` Cloverhollow critters calmed,
+    Milestone 518), full
     keyboard (`Escape`, unmodified `X`/`B`, `ArrowLeft`/`ArrowRight`, `[`/`]`,
     unmodified `Digit1`–`Digit4` instant filter switching via `modalDigitIndex`
     in Milestone 355 / Track E19CE, scroll keys, Milestone 267 / Track E19AH)
@@ -10457,7 +10469,10 @@ trunks keep its two exits.
       icons, `Equip`/`Equipped ✓`
       toggles, and `Buy · Nc` shop purchases with full WCAG focus management,
       `aria-live="polite"` on `.journal-pins-pp` (`ppPill`) and
-      `.journal-pins-count` (`countPill`), full keyboard parity (`Escape`/`X`/`B`
+      `.journal-pins-count` (`countPill`, paired inline beside the compact
+      rose-to-gold shared W3C ARIA 1.2 `role="progressbar"` mastery meter
+      `.journal-meter-bar.is-rose.is-inline` from `src/ui/journal-meter-bar.{ts,css}`
+      tracking `0..14` Backpack Charm Pins collected, Milestone 518), full keyboard parity (`Escape`/`X`/`B`
       dismissal without `Ctrl`/`Meta`/`Alt`, `[`/`]` filter cycling moving focus
       to the active filter button, `PageUp`/`PageDown` scrolling across
       `[albumList, equippedCol, card]`, and `Arrow`/`Home`/`End` focus stepping

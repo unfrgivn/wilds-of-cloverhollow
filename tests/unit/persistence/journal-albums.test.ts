@@ -1590,5 +1590,84 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(journalKeepsakesTs.trimEnd().split("\n").length).toBeLessThan(240);
     expect(journalKeepsakesTs).not.toContain('./journal-progress"');
     expect(journalKeepsakesTs).not.toContain("./journal-progress'");
+
+    // 100% (10-of-10) Field Treasures completion albums W3C ARIA 1.2 mastery progressbar closure
+    const arcadeTs = readFileSync("src/ui/journal-arcade.ts", "utf8");
+    const gemsLedgerTs = readFileSync("src/ui/journal-gems-ledger.ts", "utf8");
+    const badgesTs = readFileSync("src/ui/journal-badges.ts", "utf8");
+    const atlasCss = readFileSync("src/ui/journal-world-atlas.css", "utf8");
+    const tenCompletionAlbums: readonly {
+      name: string;
+      src: string;
+      needle: string;
+    }[] = [
+      { name: "journal-arcade", src: arcadeTs, needle: '"role", "progressbar"' },
+      { name: "journal-gems-ledger", src: gemsLedgerTs, needle: '"role", "progressbar"' },
+      {
+        name: "journal-ribbons",
+        src: ribbonsTs,
+        needle: 'createJournalMeterBar(filterBar, "emerald"',
+      },
+      {
+        name: "journal-hearts",
+        src: heartsTs,
+        needle: 'createJournalMeterBar(filterBar, "rose"',
+      },
+      {
+        name: "journal-encore",
+        src: encoreTs,
+        needle: 'createJournalMeterBar(filterBar, "lavender"',
+      },
+      {
+        name: "journal-cast",
+        src: castTs,
+        needle: 'createJournalMeterBar(filterBar, "sky"',
+      },
+      {
+        name: "journal-skill-book",
+        src: skillBookTs,
+        needle: 'createJournalMeterBar(titleWrap, "emerald"',
+      },
+      {
+        name: "journal-bestiary-card",
+        src: bestiaryCardTs,
+        needle: 'createJournalMeterBar(filterBar, "emerald"',
+      },
+      {
+        name: "journal-badges",
+        src: badgesTs,
+        needle: 'createJournalMeterBar(metaWrap, "rose"',
+      },
+      {
+        name: "journal-world-atlas-card",
+        src: atlasCardTs,
+        needle: 'createJournalMeterBar(titleWrap, "sky"',
+      },
+    ];
+    expect(tenCompletionAlbums).toHaveLength(10);
+    for (const album of tenCompletionAlbums) {
+      expect(album.src, `${album.name} progressbar wiring`).toContain(album.needle);
+    }
+    expect(bestiaryTs).toContain("meter.update(view.calmedCount, view.totalCount");
+    expect(badgesTs).toContain('meter.root.classList.add("is-inline")');
+    expect(badgesTs).toContain("meter.update(view.ownedCount, view.totalCount");
+    expect(atlasCardTs).toContain('meter.root.classList.add("is-inline")');
+    expect(atlasCardTs).toContain("shell.meter.update(visitedCount, n");
+    for (const forbidden of [
+      "./journal-bestiary",
+      "./journal-badges",
+      "./journal-world-atlas",
+    ]) {
+      expect(meterTs, `no circular import ${forbidden}`).not.toContain(forbidden);
+    }
+    expect(badgesTs.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
+    expect(bestiaryCardTs.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
+    expect(atlasCardTs.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
+    expect(formatJournalMeterPercent(18, 36)).toBe(50);
+    expect(formatJournalMeterPercent(7, 14)).toBe(50);
+    expect(formatJournalMeterPercent(27, 54)).toBe(50);
+    expect(atlasCss).toMatch(
+      /:root\[data-touch="on"\]\s+\.journal-world-atlas-unvisited-btn\s*\{[^}]*min-height:\s*45px/,
+    );
   });
 });

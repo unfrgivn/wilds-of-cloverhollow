@@ -1,4 +1,5 @@
 import { element, setAttribute, setText } from "./dom";
+import { createJournalMeterBar, type JournalMeterBar } from "./journal-meter-bar";
 import { applyModalScrollKey, cycleIndex, stepGridCardIndex } from "./journal-nav";
 import {
   buildAtlasAreaCard, buildAtlasAreaSpotlight, makeAtlasButton, makeAtlasCompassSvg,
@@ -11,9 +12,10 @@ import type { WorldAtlasEntry, WorldAtlasLandGroup, WorldAtlasSummary } from "..
 export type WorldAtlasFilter = "all" | string;
 export type WorldAtlasShell = {
   overlay: HTMLDivElement; card: HTMLElement; countPill: HTMLSpanElement;
-  exploredPill: HTMLSpanElement; unvisitedBtn: HTMLButtonElement; closeBtn: HTMLButtonElement;
-  filterBar: HTMLDivElement; grid: HTMLDivElement; emptyNote: HTMLParagraphElement;
-  spotSlot: HTMLDivElement; footer: HTMLParagraphElement; treasuresBtn: HTMLButtonElement;
+  exploredPill: HTMLSpanElement; meter: JournalMeterBar; unvisitedBtn: HTMLButtonElement;
+  closeBtn: HTMLButtonElement; filterBar: HTMLDivElement; grid: HTMLDivElement;
+  emptyNote: HTMLParagraphElement; spotSlot: HTMLDivElement; footer: HTMLParagraphElement;
+  treasuresBtn: HTMLButtonElement;
 };
 export type WorldAtlasRenderContext = {
   shell: WorldAtlasShell; summary: WorldAtlasSummary; visible: readonly WorldAtlasEntry[];
@@ -117,8 +119,10 @@ export function buildWorldAtlasShell(): WorldAtlasShell {
   unvisitedBtn.title = "Show only unvisited areas (V)";
   titleWrap.append(
     curator, makeAtlasCompassSvg("journal-world-atlas-emblem"), title, countPill, exploredPill,
-    unvisitedBtn,
   );
+  const meter = createJournalMeterBar(titleWrap, "sky", "Valley areas explored");
+  meter.root.classList.add("is-inline");
+  titleWrap.append(unvisitedBtn);
   const closeBtn = makeAtlasButton("journal-world-atlas-close", "Close World Explorer Atlas", "×");
   closeBtn.title = "Close World Explorer Atlas (Esc)";
   head.append(closeBtn);
@@ -132,7 +136,7 @@ export function buildWorldAtlasShell(): WorldAtlasShell {
   const footer = element("p", "journal-world-atlas-footer", card); setLive(footer);
   const treasuresBtn = makeAtlasButton("journal-world-atlas-btn", "Open World Atlas", "🧭 Atlas");
   treasuresBtn.hidden = true;
-  return { overlay, card, countPill, exploredPill, unvisitedBtn, closeBtn, filterBar, grid,
+  return { overlay, card, countPill, exploredPill, meter, unvisitedBtn, closeBtn, filterBar, grid,
     emptyNote, spotSlot, footer, treasuresBtn };
 }
 /** Updates header pills and renders either the Spotlight panel or the Land-Filter Area Grid. */
@@ -147,6 +151,7 @@ export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
     : `${summary.revealedCount}/${n} Areas`);
   shell.exploredPill.classList.toggle("is-complete", n > 0 && visitedCount >= n);
   setText(shell.exploredPill, formatExploredAtlasCount(visitedCount, n));
+  shell.meter.update(visitedCount, n, `${visitedCount}/${n}`);
   const allUnvisitedDone = unvisitedInLandCount === 0;
   shell.unvisitedBtn.classList.toggle("is-active", unvisitedOnly);
   shell.unvisitedBtn.classList.toggle("is-done", allUnvisitedDone);

@@ -290,6 +290,9 @@
   .journal-world-atlas-overlay { inset: 4px; }
   .journal-world-atlas-btn { min-height: 26px; padding: 2px 8px; font-size: 10.5px; }
   .journal-world-atlas-card { gap: 3px; padding: 4px 8px; }
+  .journal-world-atlas-head { gap: 5px; }
+  .journal-world-atlas-title-wrap { gap: 4px; }
+  .journal-world-atlas-title-wrap .journal-meter-bar.is-inline { margin-left: 0; }
   .portrait-medallion.journal-world-atlas-curator {
     --medallion-size: 26px; width: 26px; height: 26px;
   }
@@ -318,7 +321,7 @@
 :root[data-touch="on"] .journal-world-atlas-btn,
 :root[data-touch="on"] .journal-world-atlas-close { min-height: 44px; min-width: 44px; }
 :root[data-touch="on"] .journal-world-atlas-unvisited-btn {
-  min-height: 44px; padding: 6px 11px; font-size: 10.6px;
+  min-height: 45px; padding: 6px 11px; font-size: 10.6px;
 }
 :root[data-touch="on"] .journal-world-atlas-filters { margin-top: 2px; }
 :root[data-touch="on"] .journal-world-atlas-filter {

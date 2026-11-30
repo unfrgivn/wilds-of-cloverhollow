@@ -4,7 +4,7 @@ import { buildCastDetail, CAST_EXPRESSION_ORDER, formatVoiceAuditionStatus, HEAD
   makeBtn, makeSvg, setAttrs, textEl } from "./journal-cast-voice";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import { applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey,
-  modalBracketDelta, modalDigitIndex } from "./journal-nav";
+  modalBracketDelta, modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
 import type { CastDirectorySummary, CastEntryId, CastGroup,
@@ -260,8 +260,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const { key, code } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const active = document.activeElement;
-    const bDelta = modalBracketDelta(event);
+    const active = document.activeElement; const bDelta = modalBracketDelta(event);
     const exprIdx = modalDigitIndex(event, CAST_EXPRESSION_ORDER.length);
     if (isModalDismissKey(event)) { stop(); close(); }
     else if (isModalActivateKey(event) &&
@@ -271,7 +270,8 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     } else if (exprIdx !== -1) {
       const expr = CAST_EXPRESSION_ORDER[exprIdx];
       if (expr !== undefined) { stop(); selectExpression(expr.id); }
-    } else if (noMod && (key === "ArrowLeft" || key === "ArrowRight")) {
+    } else if (stepToolbarButtonFocus([...filterButtons.values()], active, key)) { stop(); }
+    else if (noMod && (key === "ArrowLeft" || key === "ArrowRight")) {
       stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
     } else if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {
       stop();

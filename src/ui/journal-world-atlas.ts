@@ -1,7 +1,7 @@
 import "./journal-world-atlas.css";
 import {
   applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex,
+  modalDigitIndex, stepToolbarButtonFocus,
 } from "./journal-nav";
 import {
   buildWorldAtlasShell, filterWorldAtlasEntries, focusNextAtlasGridCard, formatExploredAtlasCount,
@@ -250,6 +250,9 @@ export function createJournalWorldAtlas(
       const order = worldAtlasFilterOrder(latestSummary.lands);
       const targetFilter = order[modalDigitIndex(event, order.length)];
       if (targetFilter !== undefined) { stop(); selectFilter(targetFilter, true); return true; }
+    }
+    if (stepToolbarButtonFocus([...filterBtns.values(), unvisitedBtn], active, key)) {
+      stop(); return true;
     }
     if (noMod && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(key) &&
       focusNextAtlasGridCard(grid, card, active, key)) { stop(); options?.onStep?.(); return true; }

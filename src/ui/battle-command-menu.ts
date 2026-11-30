@@ -93,10 +93,7 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
     button.addEventListener("click", () => { if (!button.disabled) choose(index); });
     menu.append(button);
     return {
-      button,
-      icon: { node: iconSlot, id: null },
-      label,
-      detail,
+      button, icon: { node: iconSlot, id: null }, label, detail,
       badge: { node: badge, feeling: null },
     };
   };
@@ -173,16 +170,11 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
           allyTray.removeAttribute("data-ally-target-tray");
         }
       }
-      skillTray.render(
-        showSkillTray
-          ? {
-              items: skillTrayView.items,
-              selected: skillTrayView.selected,
-              actorId: skillTrayView.actorId ?? view.activeActor?.id,
-              actorName: skillTrayView.actorName ?? view.activeActor?.name,
-            }
-          : null,
-      );
+      skillTray.render(showSkillTray ? {
+        items: skillTrayView.items, selected: skillTrayView.selected,
+        actorId: skillTrayView.actorId ?? view.activeActor?.id,
+        actorName: skillTrayView.actorName ?? view.activeActor?.name,
+      } : null);
       if (showSkillTray) return;
 
       const actor = view.activeActor;

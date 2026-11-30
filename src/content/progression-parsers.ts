@@ -115,11 +115,9 @@ export function parseLevels(value: unknown, file: string): LevelContent {
   field(record(value), file, "object");
   const rawThresholds = value.thresholds;
   field(
-    array(rawThresholds) &&
-      rawThresholds.length === 99 &&
+    array(rawThresholds) && rawThresholds.length === 99 &&
       rawThresholds.every((item): item is number => isInteger(item) && item >= 0),
-    file,
-    "thresholds",
+    file, "thresholds",
   );
   const rawStats = value.stats;
   field(record(rawStats), file, "stats");
@@ -222,15 +220,9 @@ export function parseTreats(
       favSeen.add(entry);
     }
     return {
-      id,
-      name: nonEmptyString(item, "name", file, `${label}.name`),
-      price,
-      energy,
-      ...(stamina === undefined ? {} : { stamina }),
-      ...(magic === undefined ? {} : { magic }),
-      calm,
-      favouriteCalm,
-      ...(revives === true ? { revives: true } : {}),
+      id, name: nonEmptyString(item, "name", file, `${label}.name`), price, energy,
+      ...(stamina === undefined ? {} : { stamina }), ...(magic === undefined ? {} : { magic }),
+      calm, favouriteCalm, ...(revives === true ? { revives: true } : {}),
       favourites: [...rawFavourites],
       description: nonEmptyString(item, "description", file, `${label}.description`),
       useLine: nonEmptyString(item, "useLine", file, `${label}.useLine`),

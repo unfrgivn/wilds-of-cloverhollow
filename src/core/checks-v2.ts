@@ -1,30 +1,12 @@
 import type {
-  BeatResult,
-  CheckSide,
-  Grade,
-  SpinSnagSpec,
-  SpinSnagState,
-  WhackSlot,
-  WhackSpec,
-  WhackState,
-  WhichOneSpec,
-  WhichOneState,
+  BeatResult, CheckSide, Grade, SpinSnagSpec, SpinSnagState,
+  WhackSlot, WhackSpec, WhackState, WhichOneSpec, WhichOneState,
 } from "./types";
 import {
-  checkHintV2,
-  viewCheckV2,
-  whichOneSlotsAfter,
-  whichOneTargetSlot,
-  type CheckV2State,
+  checkHintV2, viewCheckV2, whichOneSlotsAfter, whichOneTargetSlot, type CheckV2State,
 } from "./checks-v2-view";
 
-export {
-  checkHintV2,
-  viewCheckV2,
-  whichOneSlotsAfter,
-  whichOneTargetSlot,
-  type CheckV2State,
-};
+export { checkHintV2, viewCheckV2, whichOneSlotsAfter, whichOneTargetSlot, type CheckV2State };
 
 export type CheckV2Spec = WhichOneSpec | WhackSpec | SpinSnagSpec;
 

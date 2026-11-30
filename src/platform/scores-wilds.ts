@@ -61,8 +61,7 @@ const enchantedScore: Score = {
       ...arp(96, [76, 74, 72, 69], 4, 4, 0.52), ...arp(112, [72, 74, 79, 76], 4, 4, 0.5),
     ] },
     {
-      voice: "harp",
-      gain: 0.44,
+      voice: "harp", gain: 0.44,
       notes: [
         [2, 65, 5, 0.46], [10, 71, 5, 0.44],
         [18, 67, 5, 0.46], [26, 74, 5, 0.44],
@@ -75,8 +74,7 @@ const enchantedScore: Score = {
       ],
     },
     {
-      voice: "flute",
-      gain: 0.46,
+      voice: "flute", gain: 0.46,
       notes: [
         ...phrase(16, [[4, 83, 6, 0.58], [10, 79, 6, 0.54]]),
         ...phrase(48, [[4, 76, 6, 0.56], [10, 74, 6, 0.52]]),
@@ -150,9 +148,7 @@ const enchantedCalmScore: Score = {
 
 // 10. Battle: "Fizzy Calm-Down!" — 128 BPM, 4/4 C major playful bounce (8 bars)
 const battleScore: Score = {
-  bpm: 128,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 128, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "marimba",
@@ -238,9 +234,7 @@ const battleScore: Score = {
 
 // 11. Boss: "The Purple Hood" — 138 BPM, 4/4 D minor / F major mischievous syncopation (8 bars)
 const bossScore: Score = {
-  bpm: 138,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 138, stepsPerBar: 16, bars: 8,
   tracks: [
     {
       voice: "chip",

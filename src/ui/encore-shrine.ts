@@ -3,8 +3,7 @@ import type { AtlasImage } from "./atlas";
 import { element, setAttribute, setText } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import {
-  ENCORE_MODIFIER_IDS,
-  type EncoreBossView, type EncoreModifierId, type EncoreShrineView,
+  ENCORE_MODIFIER_IDS, type EncoreBossView, type EncoreModifierId, type EncoreShrineView,
 } from "../core";
 import type { ShortcutKeyEvent } from "../shell/input-shortcuts";
 import { preloadPortraitMedallions } from "./portrait-medallion";
@@ -69,11 +68,9 @@ export type EncoreShrineOverlay = {
 export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const root = element("div", "sticker-ui encore-shrine", parent);
   root.hidden = true;
-
   const card = element("section", "encore-card", root);
   card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-label", "Dream Memory Shrine"); card.tabIndex = -1;
-
   const head = element("header", "encore-head", card);
   const titleWrap = element("div", "encore-title-wrap", head);
   titleWrap.append(makeTrophyImg("encore-trophy-icon"));
@@ -160,7 +157,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     setAttribute(trophyPill, "data-encore-trophies", String(view.trophiesEarned));
     setText(starsPill, `★ ${view.starsEarned}/${view.starsTotal}`);
     setAttribute(starsPill, "data-encore-stars", String(view.starsEarned));
-
     rosterGrid.innerHTML = ""; rosterGrid.hidden = visible.length === 0;
     rosterEmpty.hidden = visible.length > 0;
     if (visible.length === 0) setText(rosterEmpty, encoreEmptyFilterMessage(activeFilter));
@@ -191,7 +187,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     });
     syncEncoreLaunchSummary(rewardCoins, rewardStars, launchBtn, view, mods, boss);
   };
-
   let modifierCursor = 0;
   const toggleModifier = (id: EncoreModifierId): void => {
     if (activeModifiers.has(id)) activeModifiers.delete(id);
@@ -211,7 +206,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     const modId = ENCORE_MODIFIER_IDS[modifierCursor];
     if (modId !== undefined) toggleModifier(modId);
   };
-
   const selectedIndex = (): number =>
     Math.max(0, visibleBosses().findIndex((item) => item.critterId === selectedId));
   const selectBossIndex = (nextIndex: number): void => {
@@ -268,7 +262,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const consume = (event: ShortcutKeyEvent, run: () => void): true => {
     event.preventDefault(); event.stopPropagation(); run(); return true;
   };
-
   const handleKeydown = (event: ShortcutKeyEvent): boolean => {
     if (!openState) return false;
     const { code } = event;

@@ -34,8 +34,7 @@ import { bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
   syncOpenFlag, syncOverlayDomFlags } from "./shell/shell-bindings";
 import { createTickEffects, type SwallowButton } from "./shell/tick-effects";
 import type { QaSession } from "./shell/qa-session";
-const app = new Application(); let state: State; let paused = false;
-async function boot(): Promise<void> {
+const app = new Application(); let state: State; let paused = false; async function boot() {
   // Sound starts before anything awaits (spec 3.3), so only a gesture after load can unlock it.
   const qaEnabled = import.meta.env.DEV || import.meta.env.MODE === "harness";
   const { sound, haptics } = createBootPlatform(qaEnabled);
@@ -193,17 +192,15 @@ async function boot(): Promise<void> {
         partyIds: state.party.map((m) => m.id) }) } });
   const skipTravel = (): void => { if (!areaLoader.skipTravelVignette()) return; clearAllTaps();
     swallowed.add("confirm"); swallowed.add("cancel"); sound.playEffect("card-close"); };
-  travelOverlay.onSkip(skipTravel);
-  const syncDocumentTitle = createDocumentTitleSync(document.title);
+  travelOverlay.onSkip(skipTravel); const syncTitle = createDocumentTitleSync(document.title);
   const tickEffects = createTickEffects({ world, qaEnabled, view, audioSync, gameSettings,
     minigameRecords, saveSession, navFollower, bannerTracker, swallowed, swallowFromFrame,
     areaLoader, vitals, ribbonSync, discoveries, titleCtrl, clubhouseHub, isQaRestricted,
     openEncoreShrine: () => encoreShrine?.open(), handleCancelEdge: inputShortcuts.handleCancelEdge,
     stepQaMenu: (f, p) => qa?.stepQaMenu(f, p) === true,
     isEncoreShrineOpen: () => encoreShrine?.isOpen() === true });
-  const render = (alpha = 1): void => {
-    const gate = overlayContext(); const { qaMenuOpen, titleMode } = gate;
-    if (!canOverworldSteer(gate)) releasePointer();
+  const render = (alpha = 1): void => { const gate = overlayContext();
+    const { qaMenuOpen, titleMode } = gate; if (!canOverworldSteer(gate)) releasePointer();
     const photoActive = photo.syncRender(gate, state.area); battlePeek.sync(canBattlePeek(gate));
     if (!state.journalOpen || titleMode !== null || qaMenuOpen) jukeboxTrack = null;
     const titleOrQaOpen = titleMode !== null || qaMenuOpen;
@@ -253,7 +250,7 @@ async function boot(): Promise<void> {
     syncOverlayDomFlags({ world, state, gate, battle, clubhouseHub, saveToast, touch,
       arcadeOpen: arcadeState !== null, photoActive, fluteWheelVisible: fluteView.visible,
       pointerActive: overworldPointer.isActive(), bookmarksOpen: titleCtrl.isBookmarksOpen(),
-      discoveryTitle: discoveries.activeTitle(), rideExitButton, syncDocumentTitle });
+      discoveryTitle: discoveries.activeTitle(), rideExitButton, syncDocumentTitle: syncTitle });
     syncOpenFlag("workbench", clubhouseHub.workbench.isOpen()); defeat.render();
     if (!canOverworldSteer(overlayContext()) || fluteView.visible ||
       state.playground?.active?.kind !== undefined || hasLevelUpNotice ||
@@ -266,13 +263,12 @@ async function boot(): Promise<void> {
       paused, canPeek: canBattlePeek(gate), peekOpen: battlePeek.isOpen(),
       levelUpNotice: tickEffects.currentLevelUpNotice(), inputMode, view, assets });
     journal.render(buildJournalView({ world, state, mapCentres, art: assets, muted: sound.muted(),
-      notes: state.journalOpen ? notesNow(state) : [], level: sound.level(), jukebox,
+      notes: state.journalOpen ? notesNow(state) : [], level: sound.level(), jukebox, inputMode,
       musicMuted: sound.musicMuted(), musicLevel: sound.musicLevel(), nowPlaying: soundtrack.title,
-      ambienceMuted: sound.ambienceMuted(), arcadeRecords: minigameRecords.records(), inputMode,
-      gentleTiming: gameSettings.gentleTiming(), keyHints: gameSettings.keyHints(), hasLantern,
-      textSpeed: gameSettings.textSpeed(), reducedMotion: gameSettings.reducedMotion(), hasFlute,
-      hasLasso, canPhoto: canPhotoFromJournal(gate), wayfinderEnabled: maddieWayfinder.isEnabled(),
-    })); };
+      ambienceMuted: sound.ambienceMuted(), arcadeRecords: minigameRecords.records(), hasLantern,
+      gentleTiming: gameSettings.gentleTiming(), keyHints: gameSettings.keyHints(), hasFlute,
+      textSpeed: gameSettings.textSpeed(), reducedMotion: gameSettings.reducedMotion(), hasLasso,
+      canPhoto: canPhotoFromJournal(gate), wayfinderEnabled: maddieWayfinder.isEnabled() })); };
   const tick = (frame: ActionFrame): void => {
     const input = tickEffects.filterFrame(frame, battlePeek.isOpen()); if (input === null) return;
     const baseStepOpts = { gentleTiming: gameSettings.gentleTiming(),
@@ -281,8 +277,7 @@ async function boot(): Promise<void> {
       state = step(world, state, blankInput(), baseStepOpts).state;
       previousState = state.area === previous.area ? previous : state;
       audioSync.emitCues(previous, state); devLog?.logBattle(state); devLog?.afterTick(state);
-    }); return; }
-    const confirmEdge = input.confirm && !state.previousInput.confirm;
+    }); return; } const confirmEdge = input.confirm && !state.previousInput.confirm;
     const dismissedLevelUp = tickEffects.consumeLevelUp(confirmEdge);
     const restoredCredits = tickEffects.stepCredits(state, confirmEdge);
     if (restoredCredits !== null) { applyState(restoredCredits); bannerTracker.clear();

@@ -115,10 +115,7 @@ const parlorScore: Score = {
         [46, 53, [58, 62, 65], [58, 62, 65]], // Bb
       ]),
     },
-    {
-      voice: "celesta",
-      gain: 0.56,
-      notes: [
+    { voice: "celesta", gain: 0.56, notes: [
         // Section A: pastel scoop-counter syncopation (bars 0-3)
         ...phrase(0, [
           [0, 74, 2, 0.74], [2, 77, 2, 0.76], [4, 82, 3, 0.8], [7, 79, 3, 0.76],
@@ -161,10 +158,7 @@ const parlorScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "flute",
-      gain: 0.44,
-      notes: [
+    { voice: "flute", gain: 0.44, notes: [
         // Cheerful parlor counter-lines entering in Section A' and singing through B/B'
         ...phrase(64, [
           [8, 70, 4, 0.62], [12, 74, 4, 0.66],

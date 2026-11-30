@@ -1,9 +1,6 @@
 import "./skee.css";
 import {
-  classifySkeePopup,
-  createArcadePopupLayer,
-  updateArcadeBestBadge,
-  type ArcadeRecordBadge,
+  classifySkeePopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
 } from "./arcade-popups";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
 import {
@@ -52,9 +49,7 @@ export function createSkee(
   onConfirmHold: (held: boolean) => void = () => undefined,
 ): {
   render: (
-    view: SkeeView | null,
-    record?: ArcadeRecordBadge | null,
-    inputMode?: HudInputMode,
+    view: SkeeView | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode,
   ) => void;
   info: () => SkeeInfo | null;
 } {

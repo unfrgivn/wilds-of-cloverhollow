@@ -2,24 +2,12 @@ import type { Texture } from "pixi.js";
 import type { CanvasFactory, TextureFactory } from "./keepsake-textures";
 
 export type EmoteTextureKey =
-  | "emoteQuestion"
-  | "emoteExclaim"
-  | "emoteNote"
-  | "emoteZzz"
-  | "emoteHeart"
-  | "emoteSparkle"
-  | "emoteWave"
-  | "emoteWorry";
+  | "emoteQuestion" | "emoteExclaim" | "emoteNote" | "emoteZzz"
+  | "emoteHeart" | "emoteSparkle" | "emoteWave" | "emoteWorry";
 
 export const EMOTE_TEXTURE_KEYS: readonly EmoteTextureKey[] = [
-  "emoteQuestion",
-  "emoteExclaim",
-  "emoteNote",
-  "emoteZzz",
-  "emoteHeart",
-  "emoteSparkle",
-  "emoteWave",
-  "emoteWorry",
+  "emoteQuestion", "emoteExclaim", "emoteNote", "emoteZzz",
+  "emoteHeart", "emoteSparkle", "emoteWave", "emoteWorry",
 ];
 
 // Shared hand-inked puffy comic bubble base on a 48x48 offscreen canvas.

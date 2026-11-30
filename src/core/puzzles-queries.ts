@@ -23,8 +23,7 @@ export const PUSHABLE_CONFIRM_RANGE = 72;
 export const PUSHABLE_RESET_EPSILON = 4;
 
 function isMistAct3Ready(
-  world: Pick<World, "storyVariable">,
-  state: Pick<State, "critters" | "ink">,
+  world: Pick<World, "storyVariable">, state: Pick<State, "critters" | "ink">,
 ): boolean {
   return world.storyVariable(state.ink, "clubhouse_claimed") === true &&
     state.critters["moon-owl"] === "calm" &&
@@ -34,9 +33,7 @@ function isMistAct3Ready(
 }
 
 export function isSteppingStoneGroupLit(
-  world: World,
-  state: State,
-  group: SteppingStoneGroupDef,
+  world: World, state: State, group: SteppingStoneGroupDef,
 ): boolean {
   if (
     group.permanentOnPuzzle !== undefined &&
@@ -74,10 +71,7 @@ export function overriddenCrossingIds(world: World, state: State, area: Area): S
 }
 
 export function puzzleSolidPolygons(
-  world: World,
-  state: State,
-  area: Area,
-  excludePushableId?: string,
+  world: World, state: State, area: Area, excludePushableId?: string,
 ): Polygon[] {
   const puzzles = area.puzzles;
   if (puzzles === undefined) return [];
@@ -108,8 +102,7 @@ export function puzzleSolidPolygons(
 }
 
 export function availableHoldCompanion(
-  state: State,
-  plate: PressurePlateDef,
+  state: State, plate: PressurePlateDef,
 ): PartyMember | undefined {
   const heldIds = new Set(Object.values(state.puzzleArea?.heldPlates ?? {}));
 

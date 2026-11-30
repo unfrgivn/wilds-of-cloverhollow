@@ -21,7 +21,6 @@ import { stepPostcardFrame } from "../platform/postcard-frames";
 import { stepPostcardStamp } from "../platform/postcard-stamps";
 
 export { EMPTY_ALBUM_MARKUP, HEADER_POSTCARD_ALBUM_MARKUP };
-
 export type JournalPostcardsOptions = {
   onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
   onClose?: () => void; onAction?: () => void; onStep?: () => void;
@@ -33,13 +32,10 @@ export type JournalPostcardsAlbum = {
   close: () => void; clear: () => void; isOpen: () => boolean;
   stepTab: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
-
-export function createJournalPostcardsAlbum(
-  options?: JournalPostcardsOptions,
-): JournalPostcardsAlbum {
+export function createJournalPostcardsAlbum(options?: JournalPostcardsOptions):
+  JournalPostcardsAlbum {
   const overlay = element("div", "journal-postcards-overlay"); overlay.hidden = true;
   const card = element("article", "journal-postcards-card", overlay); card.tabIndex = -1;
   setAttribute(card, "role", "dialog"); setAttribute(card, "aria-modal", "true");
@@ -62,8 +58,7 @@ export function createJournalPostcardsAlbum(
   const filterToolbar = createPostcardsFilterToolbar((nextFilter) => {
     if (activeFilter === nextFilter) return;
     activeFilter = nextFilter; lastGridSig = ""; renderState(true); options?.onStep?.();
-  });
-  card.append(filterToolbar.root);
+  }); card.append(filterToolbar.root);
   const emptyBox = element("div", "journal-postcards-empty", card);
   emptyBox.append(makePostcardSvg("journal-postcards-empty-icon", "0 0 48 48", EMPTY_ALBUM_MARKUP));
   setText(element("p", "journal-postcards-empty-title", emptyBox), "No postcards tucked in yet!");
@@ -100,8 +95,7 @@ export function createJournalPostcardsAlbum(
   lbSave.title = "Save postcard as PNG (S)";
   const lbRemove = makePostcardButton(
     "journal-lightbox-remove", "Remove postcard from album", "Remove");
-  lbRemove.title = "Remove postcard from album";
-  lbActions.append(lbPin, lbSave, lbRemove);
+  lbRemove.title = "Remove postcard from album"; lbActions.append(lbPin, lbSave, lbRemove);
   const treasuresBtn = makePostcardButton(
     "journal-postcards-btn", "Open Postcard Album", "📷 Photos");
   let openState = false; let entries: SavedPostcard[] = []; let selectedId: string | null = null;

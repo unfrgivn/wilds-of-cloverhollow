@@ -1125,10 +1125,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
-    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(335);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(330);
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
-    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(335);
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(330);
     expect(encoreShrineSrc).toContain('closeBtn.title = "Close Dream Memory Shrine (Esc)";');
     expect(encoreShrineSrc).toContain(
       'launchBtn.title = "Start Dream Encore rematch (Enter / Z)";',
@@ -1310,7 +1310,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
     expect(maddieHintSrc).toContain('closeBtn.title = "Dismiss Maddie hint (Esc)";');
     const saveBookmarksSrc = readFileSync("src/ui/save-bookmarks.ts", "utf8");
-    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(335);
+    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(330);
     expect(saveBookmarksSrc).toContain('closeBtn.title = "Close Save Bookmarks (Esc / B)";');
 
     const defeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
@@ -1431,7 +1431,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(dot, "title", `Step ${index + 1} (${index + 1})`);',
     );
     const travelOverlaySrc = readFileSync("src/ui/travel-overlay.ts", "utf8");
-    expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(335);
+    expect(travelOverlaySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(330);
     expect(travelOverlaySrc).toContain(
       'skipButton.title = "Skip travel vignette (Enter / Space / Esc)";',
     );
@@ -1449,7 +1449,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(lassoBtn, "title", `${lassoText} (${keys.lasso})`);',
     );
     const battleCmdMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
-    expect(battleCmdMenuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(335);
+    expect(battleCmdMenuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(330);
     expect(battleCmdMenuSrc).toContain(
       'setAttribute(item.button, "title",\n          index < 6 ? `${command.label} (${index + 1})`',
     );
@@ -1460,13 +1460,19 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(entry.button, "title", isBack ? "Back (Esc)"',
     );
     const battleSkillsSrc = readFileSync("src/ui/battle-skills.ts", "utf8");
-    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(335);
+    expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(330);
     expect(battleSkillsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
     );
     expect(battleSkillsSrc).toContain(
       ': index < 6 ? `${item.label} (${index + 1})` : item.label);',
     );
+    const stickerSrc = readFileSync("src/ui/sticker.ts", "utf8");
+    expect(stickerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(330);
+    expect(stickerSrc).toContain(
+      "const nextTitle = index < 6 ? `${choice.text} (${index + 1})` : choice.text;",
+    );
+    expect(stickerSrc).toContain("if (element.title !== nextTitle) element.title = nextTitle;");
 
     expect(violations).toEqual([]);
   });

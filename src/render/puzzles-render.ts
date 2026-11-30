@@ -20,8 +20,7 @@ export const PUZZLE_ATLAS_ALIAS = "puzzle-props-sheet";
 export const PUZZLE_ATLAS_URL = "assets/puzzles/puzzles.json";
 
 export type PuzzleRenderInfo = {
-  solved: string[]; activeBeams: number; fluteWheelOpen: boolean;
-  lassoActive: boolean;
+  solved: string[]; activeBeams: number; fluteWheelOpen: boolean; lassoActive: boolean;
 };
 
 export type PuzzleUpdateOptions = {
@@ -134,25 +133,17 @@ export class PuzzleRenderer {
       beams);
     this.fxLayer.visible = drawPuzzleFx(
       {
-        beamGraphics: this.beamGraphics,
-        lassoGraphics: this.lassoGraphics,
-        beamGlowPool: this.beamGlowPool,
-        solveSparklePool: this.solveSparklePool,
-        crystals: this.props.crystals,
-        mirrors: this.props.mirrors,
-        bells: this.props.bells,
-        grappleCount: this.props.grapples.length,
+        beamGraphics: this.beamGraphics, lassoGraphics: this.lassoGraphics,
+        beamGlowPool: this.beamGlowPool, solveSparklePool: this.solveSparklePool,
+        crystals: this.props.crystals, mirrors: this.props.mirrors,
+        bells: this.props.bells, grappleCount: this.props.grapples.length,
       },
       world, area, state, beams, pulse, paused, reducedMotion,
     );
   }
 
   private updateGround(
-    world: World,
-    area: Area,
-    state: State,
-    sheet: Spritesheet | undefined,
-    pulse: number,
+    world: World, area: Area, state: State, sheet: Spritesheet | undefined, pulse: number,
   ): void {
     const plateUp = sheet?.textures["pressure-plate-up"];
     const plateDown = sheet?.textures["pressure-plate-down"];

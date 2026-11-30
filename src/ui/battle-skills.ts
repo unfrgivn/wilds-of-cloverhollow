@@ -5,18 +5,9 @@ import { feelingMarkup, icon } from "./icons";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
 export type BattleSkillItem = {
-  id: string;
-  label: string;
-  kind: SkillKind | null;
-  role: SkillRole | null;
-  mpCost: number;
-  restTurns: number;
-  targetScope: SkillScope;
-  disabled: boolean;
-  disabledReason: string | null;
-  detail: string;
-  feeling: FeelingId | null;
-  description: string;
+  id: string; label: string; kind: SkillKind | null; role: SkillRole | null;
+  mpCost: number; restTurns: number; targetScope: SkillScope; disabled: boolean;
+  disabledReason: string | null; detail: string; feeling: FeelingId | null; description: string;
 };
 
 export type SkillTrayRenderView = {

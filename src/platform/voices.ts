@@ -33,20 +33,12 @@ export type ExpressionVoiceModifier = {
 const EXPRESSION_VOICE_MODIFIERS: Readonly<Record<VoiceExpression, ExpressionVoiceModifier>> = {
   neutral: { pitchScale: 1, gainScale: 1, glideScale: 1, durationScale: 1 },
   happy: {
-    pitchScale: 1.07,
-    gainScale: 1.05,
-    glideScale: 1.05,
-    durationScale: 0.94,
-    upbeatStep: true,
+    pitchScale: 1.07, gainScale: 1.05, glideScale: 1.05, durationScale: 0.94, upbeatStep: true,
   },
   worried: { pitchScale: 0.93, gainScale: 0.84, glideScale: 0.94, durationScale: 1.12 },
   surprised: { pitchScale: 1.12, gainScale: 1.08, glideScale: 1.13, durationScale: 0.85 },
   determined: {
-    pitchScale: 0.98,
-    gainScale: 1.08,
-    glideScale: 1,
-    durationScale: 1.04,
-    steadyGlide: true,
+    pitchScale: 0.98, gainScale: 1.08, glideScale: 1, durationScale: 1.04, steadyGlide: true,
   },
 };
 

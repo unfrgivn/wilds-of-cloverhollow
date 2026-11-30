@@ -15,17 +15,9 @@ export type ClawPhase =
 // down by another resting on it, or there was nothing in reach.
 export type ClawOutcome = "grabbed" | "stuck" | "empty";
 export type ClawGame = {
-  game: "claw";
-  phase: ClawPhase;
-  phaseTicks: number;
-  triesLeft: number;
-  x: number;
-  z: number;
+  game: "claw"; phase: ClawPhase; phaseTicks: number; triesLeft: number; x: number; z: number;
   // The topmost plush in reach when the claw closed, and what happened to it.
-  target: string | null;
-  outcome: ClawOutcome | null;
-  message: string;
-  revealed: number;
+  target: string | null; outcome: ClawOutcome | null; message: string; revealed: number;
 };
 // A new game, the claw at home over the chute.
 export function newClaw(claw: ClawContent): ClawGame {

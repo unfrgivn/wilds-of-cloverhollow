@@ -120,10 +120,9 @@ export function storyAssetUrl(baseUrl?: string): string {
   return `${prefix}${STORY_ASSET_PATH}`;
 }
 
-export async function fetchStoryJson(options?: {
-  baseUrl?: string;
-  fetcher?: StoryFetcher;
-}): Promise<Record<string, unknown>> {
+export async function fetchStoryJson(
+  options?: { baseUrl?: string; fetcher?: StoryFetcher },
+): Promise<Record<string, unknown>> {
   const url = storyAssetUrl(options?.baseUrl);
   const fetcher: StoryFetcher = options?.fetcher ?? fetch;
   const response = await fetcher(url);
@@ -159,24 +158,16 @@ export function loadStoryFromDisk(): Record<string, unknown> {
   return parseStoryJson(raw, storyPath);
 }
 
-export async function loadBrowserContent(options?: {
-  baseUrl?: string;
-  fetcher?: StoryFetcher;
-}): Promise<{
-  world: World;
-  fixtures: Record<string, Fixture>;
-}> {
+export async function loadBrowserContent(
+  options?: { baseUrl?: string; fetcher?: StoryFetcher },
+): Promise<{ world: World; fixtures: Record<string, Fixture> }> {
   const story = await fetchStoryJson(options);
   return loadContent({ story, storyFile: storyAssetUrl(options?.baseUrl) });
 }
 
-export function loadContent(options?: {
-  story?: unknown;
-  storyFile?: string;
-}): {
-  world: World;
-  fixtures: Record<string, Fixture>;
-} {
+export function loadContent(
+  options?: { story?: unknown; storyFile?: string },
+): { world: World; fixtures: Record<string, Fixture> } {
   const levels = parseLevels(levelsData, "content/levels.json");
   const areas: Record<string, Area> = {};
   const surfaceData: Record<string, unknown> = {};

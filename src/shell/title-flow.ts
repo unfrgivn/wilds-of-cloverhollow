@@ -46,9 +46,7 @@ export type TitleSlotController = {
   stepTick: (frame: ActionFrame, previousFrame: ActionFrame) => void;
   pollGamepad: (padFrame: ActionFrame, bumperStep?: -1 | 0 | 1) => void;
   render: (options: {
-    qaMenuOpen: boolean;
-    inputMode: "keyboard" | "gamepad";
-    touchActive: boolean;
+    qaMenuOpen: boolean; inputMode: "keyboard" | "gamepad"; touchActive: boolean;
   }) => void;
   bindKeyboard: () => void;
 };
@@ -147,9 +145,7 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     if (to === deps.slotManager.activeSlot()) {
       const copied = deps.slotManager.getState(to);
       if (copied !== null) {
-        deps.applyState(copied);
-        mode = "continue";
-        selected = "continue";
+        deps.applyState(copied); mode = "continue"; selected = "continue";
         deps.onPreviewAreaChanged();
       }
     }
@@ -158,13 +154,10 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
 
   const handleEraseSlot = (slot: SlotIndex): Promise<void> => runBusy(async () => {
     await deps.slotManager.eraseSlot(slot);
-    deps.playEffect(saveBookmarkFeedbackEffect("erase"));
-    deps.lightHaptic();
+    deps.playEffect(saveBookmarkFeedbackEffect("erase")); deps.lightHaptic();
     bookmarks.announce(`Cleared Bookmark ${slot}.`);
     if (slot === deps.slotManager.activeSlot()) {
-      deps.applyState(deps.createFreshState());
-      mode = "fresh";
-      selected = "new-game";
+      deps.applyState(deps.createFreshState()); mode = "fresh"; selected = "new-game";
       deps.onPreviewAreaChanged();
     }
     deps.invalidate();

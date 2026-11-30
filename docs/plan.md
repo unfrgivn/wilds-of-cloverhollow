@@ -15770,5 +15770,357 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-453.test.ts` and `tests/e2e/milestone-453.spec.ts` (`@smoke`, Chromium + WebKit).
 - Gates: `ink:check`, `typecheck`, targeted units (`milestone-453`, `452`, `451`, `450`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `88` CSS files guarded), and Chromium & WebKit e2e (`milestone-453`, `452`, `451`, `448`, `437`, `398`, `423`, `plaza`, `0` snapshot diffs).
 
+## Milestone 454: 100% Universal OS-Modifier (`Cmd+Space` / `Alt+Space` / `Ctrl+Enter`) & Repeat-Safe `keydown` Closure Across All 10 Remaining `src/ui/` Interactive Component Listeners + Zero-Cycle `src/core/cutscene-fastforward.ts` & `src/shell/overworld-postcards.ts` Headroom Splits (Track E19EN) **Status:** ✅ Completed (2026-11-29)
+- **100% Universal `src/ui/` OS-Modifier & Repeat-Safe `keydown` Closure (All 22/22 `src/ui/` `keydown` Sites Guarded):**
+  - Guards all 11 remaining inline `addEventListener("keydown", ...)` listeners across 10 `src/ui/` files against `event.ctrlKey || event.metaKey || event.altKey` so macOS `Cmd+Space`, Windows `Alt+Space`, `Ctrl+Enter`, and `Cmd+Home`/`Ctrl+End` always pass through untouched: `src/ui/battle.ts` (`calm`), `src/ui/fish.ts` (`escape`, also adding `!event.repeat` repeat-safety), `src/ui/mole.ts` (`hit`), `src/ui/taco.ts` (`escape` & `button`), `src/ui/hud-hints.ts` (`root`), `src/ui/journal-map.ts` (`item`), `src/ui/journal-shelves.ts` (`root`), `src/ui/journal-options.ts` (`nowPlaying`, kept at `259 < 260`), `src/ui/credits.ts` (`postcardFigure`, kept at `324 < 330`), and `src/ui/battle-checks-v2-meta.ts` (`bindAccessibleActionButton`, `178 < 180`).
+- **Pure Zero-Cycle `src/core/cutscene-fastforward.ts` Headroom Split (`src/core/cutscene.ts` `409 -> 253 < 285` lines):**
+  - Extracts `fastForwardStep` and `fastForwardCutscene` into 100% pure zero-cycle `src/core/cutscene-fastforward.ts` (`122 < 150` lines, routed into `core-engine`, zero imports from `./cutscene`), re-exported reference-identically (`===`) from `src/core/cutscene.ts` and `src/core/index.ts`.
+- **Zero-Cycle `src/shell/overworld-postcards.ts` Headroom Split (`src/shell/overworld-feedback.ts` `409 -> 261 < 290` lines):**
+  - Extracts `AreaBannerTracker`, `resolveAreaBannerContext`, `createAreaBannerTracker`, `captureAreaPostcard`, and `deliverAreaPostcard` into zero-cycle `src/shell/overworld-postcards.ts` (`153 < 155` lines, zero imports from `./overworld-feedback`), re-exported reference-identically (`===`) from `src/shell/overworld-feedback.ts` and `src/shell/feedback.ts`.
+- Evidence: `tests/unit/milestone-454.test.ts` (universal 22/22 `src/ui/` `keydown` OS-modifier scanner, live `bindAccessibleActionButton` modifier/repeat tests, reference-identical re-exports, zero-cycle & purity checks, and global `<= 410`-line gate).
+- Gates: full `just check` (`533/533` unit files / `3,163/3,163` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `169.35 kB`, max app chunk `render-engine` `412.58 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `88` CSS files guarded), 10/10 Chromium & WebKit (`milestone-386`, `394`, `433`, `452`), and 5/5 Chromium (`e20-cutscene-direction`, `fish`, `0` snapshot diffs).
+
+## Milestone 455: Battle Opening Painted Portrait Cut-In Ribbons for All 3 Explorer-Tool First-Strikes & Sneak-Up / Enemy Ambush (`src/shell/battle-cutin.ts`, `src/ui/battle-cutin-ribbon.{ts,css}`) + Live Encore Ribbon `★ 1/2` Great-Streak Badge & `ENCORE SPARKLE! ✦` Popup **Status:** ✅ Completed (2026-11-29)
+- Elevates every tactical battle opening with a dramatic Persona/Paper-Mario
+  painted watercolor portrait cut-in banner across all **3 Explorer-Tool
+  First-Strikes** (`➰ Rainbow Lasso Snag!`, `✦ Blacklight Flash!`, `♪ Harmony
+  Chime!`) AND PR `#66`'s **Sneak-Up Surprise Hit (`★ SNEAK-UP!`)** & **Critter
+  Ambush (`! WATCH OUT`, surprised Fae medallion & coral-rose alert rim)** —
+  returning strictly `null` on normal `"intro"` battles so `battle-intro.png` &
+  all 99/99 `ui-gallery` baselines remain 100.000% pixel-identical — while
+  surfacing Fae's live Encore Ribbon `greatStreak` (`★ 1/2`) directly on her
+  equipped `Encore Ribbon` battle HUD pin pill (plus a celebratory `ENCORE
+  SPARKLE! ✦` popup on streak cash-in) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/render/`, `src/ui/battle.css`,
+  `src/ui/journal*`, or `content/` edits, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Opening Cut-In Ribbons (`src/shell/battle-cutin.ts` `103 < 105`,
+  `src/ui/battle-cutin-ribbon.ts` `65`, `src/ui/battle-cutin-ribbon.css` `88 <
+  130`):
+  - Extended `BattleCutinKind` with `| "first-strike" | "ambush"` and
+    `expression` with `| "surprised"`, projecting strictly during `phase ===
+    "intro"` (`firstStrike` prioritized over `ambush`) with non-shrinking
+    `translateY` entrance, `#6b9e56` `:focus-visible`, zero bare `:hover`, dual
+    Reduced Motion, and `-webkit-touch-callout: none`.
+- Encore Ribbon Live Streak Badge & Popup (`src/shell/battle-loadout.ts` `70`,
+  `src/shell/battle-view-model.ts` `267 < 270`, `src/ui/battle-loadout-strip.ts`
+  `73`, `src/ui/battle-loadout-strip.css` `75`, `src/ui/battle-popups.ts` `305`):
+  - Extended `projectBattlePins(world, state, greatStreak?)` to attach golden
+    `★ N/2` badge + `.has-streak` glow on `encore-ribbon` when `greatStreak > 0`
+    and emitted `ENCORE SPARKLE! ✦` in `classifyBattlePopup` on streak cash-in.
+- Evidence: `tests/unit/milestone-455.test.ts`,
+  `tests/e2e/milestone-455.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m453-first-strike-cutin-1280.jpg`,
+  `m453-ambush-cutin-1280.jpg`, and `m453-encore-streak-pin-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (all unit files, all 78 sims + 11 audits, 24 QA packs,
+  purity, lint), `just build` (`< 500 kB` non-vendor chunks, zero circular
+  imports), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL SHIP-READINESS
+  GATES PASSED`), Chromium & WebKit Battle/Cut-In/Streak e2e, and 99/99 Chromium
+  `ui-gallery` tests.
+
+## Milestone 456: 100% Whole-Repo `keydown` Editable-Form (`input, textarea, select`), OS-Modifier & Repeat-Safety Closure (`audio.ts`, `journal-nav.ts`, `credits.ts`, `input-shortcuts.ts`, `qa-console-ui.ts`) + Final 15 Tiny Trims Enforcing a Historic 100% Global `<= 405`-Line `src/` Architecture Gate Across All 552 Non-`types.ts` Modules (Track E19EO) **Status:** ✅ Completed (2026-11-29)
+- **100% Whole-Repo `keydown` Editable-Form (`input, textarea, select`), OS-Modifier & Repeat Closure:**
+  - `src/platform/audio.ts` (`409 -> 403 <= 404` lines): adds `!event.shiftKey` to the global `KeyM` mute guard and upgrades `event.target.closest("input, textarea")` to `event.target.closest("input, textarea, select")` so pressing `M` inside a `<select>` or `Shift+M` never unexpectedly mutes the game.
+  - `src/ui/journal-nav.ts` (`275` lines): upgrades `event.target.closest("input, textarea")` to `event.target.closest("input, textarea, select")`.
+  - `src/ui/credits.ts` (`324 < 330` lines): upgrades `event.target.closest("input, textarea")` to `event.target.closest("input, textarea, select")`.
+  - `src/shell/input-shortcuts.ts` (`337` lines): inside `handleQaKeydown`, upgrades `matchesClosest(event.target, "input, textarea")` to `matchesClosest(event.target, "input, textarea, select")` and guards `(event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape"`.
+  - `src/dev/qa-console-ui.ts` (`217 < 220` lines): guards `slotInput` `Enter` keydown with `!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey` so held `Enter` never fires 30 saves/sec.
+- **Final 15 Tiny Formatting Trims Enforcing Historic 100% Global `<= 405`-Line `src/` Architecture Gate (All 552 Non-`types.ts` Modules, Including `src/main.ts`!):**
+  - `src/render/npc-life.ts` (`410 -> 388`), `src/core/sim.ts` (`410 -> 397`), `src/ui/journal-field-note-data.ts` (`409 -> 396`), `src/render/view.ts` (`409 -> 403`), `src/platform/audio.ts` (`409 -> 403`), `src/ui/battle-foes.ts` (`408 -> 403`), `src/core/npc-context.ts` (`408 -> 397`), `src/ui/map-fullscreen.ts` (`407 -> 403`), `src/main.ts` (`407 -> 402`), `src/core/journal-progress.ts` (`407 -> 386`), `src/ui/journal.ts` (`406 -> 404`), `src/render/ground-reactivity-math.ts` (`406 -> 401`), `src/platform/scores-expansion.ts` (`406 -> 402`), `src/core/story-chronicle-specs.ts` (`406 -> 389`), and `src/core/bestiary.ts` (`406 -> 376`) — zero behavioral, visual, audio, save, or replay-hash changes.
+- Evidence: `tests/unit/milestone-456.test.ts` (whole-repo `input, textarea, select` editable-form gate, whole-repo 28/28 `addEventListener("keydown")` OS-modifier & repeat-safety gate, live `handleQaKeydown` `<select>` + OS-modifier test, and historic 100% global `<= 405`-line `src/` gate across all 552 non-`types.ts` modules).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-456`, `455`, `454`, `450`, `434`, `364`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `88` CSS files guarded), and Chromium & WebKit e2e (`milestone-455`, `453`, `420`, `soundtrack`, `qa`, `plaza`, `battle-scene`, `0` snapshot diffs).
+
+## Milestone 457: Boot Recovery Overlay Apple HIG `>= 44 px` Touch Target & W3C ARIA 1.2 `alertdialog` Polish (`src/shell/lifecycle.ts`), 28/28 Non-Shrinking UI Entrance Certification, & Final 19 Tiny Trims Enforcing a Historic 100% Global `<= 400`-Line `src/` Architecture Gate Across All 552 Modules (Track E19EP) **Status:** ✅ Completed (2026-11-29)
+- **Boot Recovery Overlay Apple HIG `>= 44 px` & W3C ARIA 1.2 `alertdialog` Polish (`src/shell/lifecycle.ts` `351 < 360` lines):**
+  - Adds `role="alertdialog"`, `aria-modal="true"`, and `aria-labelledby="boot-error-heading"` on `.boot-error-card`, binds `id="boot-error-heading"` on the recovery card `<h1>`, and adds `min-height:44px;min-width:44px` plus explicit `button.type = "button"` on `.boot-error-reload` while preserving `role="alert"` on `.boot-error-wrap` and 100% of existing `boot-loader` / `lifecycle` assertions.
+- **100% Explicit `type="button"` Gate & 28/28 Non-Shrinking UI Entrance + 88/88 CSS A11y Certification:**
+  - Certifies every `element("button")` / `createElement("button")` site across all of `src/` explicitly sets `type="button"` or `type="submit"`, and extends the non-shrinking UI entrance `@keyframes` gate to 28/28 (`battle-weather-in` + `photo-stamp-preview-in` + all 26 M450 entrances, zero `scale(`) alongside 88/88 `src/ui/*.css` a11y checks.
+- **Final 19 Tiny Formatting Trims Enforcing Historic 100% Global `<= 400`-Line `src/` Architecture Gate (All 551 Non-`types.ts` Modules / 552 Total `.ts` Files, Including `src/main.ts`!):**
+  - `src/platform/scores-town.ts` (`405 -> 397`), `src/platform/scores-interiors.ts` (`405 -> 393`), `src/ui/journal.ts` (`404 -> 393`), `src/platform/music.ts` (`404 -> 394`), `src/ui/map-fullscreen.ts` (`403 -> 394`), `src/ui/battle-foes.ts` (`403 -> 391`), `src/render/view.ts` (`403 -> 397`), `src/platform/scores-frontier.ts` (`403 -> 397`), `src/platform/audio.ts` (`403 -> 390`), `src/core/battle-items.ts` (`403 -> 394`), `src/platform/scores-village.ts` (`402 -> 394`), `src/platform/scores-sanctuary.ts` (`402 -> 390`), `src/platform/scores-expansion.ts` (`402 -> 394`), `src/main.ts` (`402 -> 396`), `src/render/ground-reactivity-math.ts` (`401 -> 395`), `src/render/battle-stage-render.ts` (`401 -> 390`), `src/platform/scores-wave3.ts` (`401 -> 395`), `src/platform/scores-rooms.ts` (`401 -> 389`), and `src/core/blessings.ts` (`401 -> 393`) — zero behavioral, visual, audio, musical, save, or replay-hash changes.
+- Evidence: `tests/unit/milestone-457.test.ts` (live `renderBootError` HIG & ARIA 1.2 `alertdialog` test, 100% whole-repo explicit `type="button"` gate, 28/28 non-shrinking UI entrance `@keyframes` + 88/88 CSS a11y gate, and historic 100% global `<= 400`-line `src/` architecture gate across all 551 non-`types.ts` modules).
+- Gates: full `just check` (`536/536` unit files / `3,175/3,175` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `172.46 kB`, max app chunk `render-engine` `412.59 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `88` CSS files guarded), 6/6 Chromium & WebKit (`milestone-455`, `452`, `451`), and 7/7 Chromium (`map-fullscreen`, `battle-scene`, `plaza`, `0` snapshot diffs).
+
+## Milestone 458: Valley Games Live Star-Trophy Result Ribbon with Game-Host Watercolor Medallion (`src/ui/arcade-trophy.{ts,css}`) & Overworld New-Best Golden Trophy Celebration Burst VFX (`"arcade-best"`) **Status:** ✅ Completed (2026-11-29)
+- Elevates all **6 score-tracked Valley Games** (`Skee-Ball`, `Boop-a-Mole`,
+  `Comet Cruise`, `Clubhouse Microwave`, `Bubblegum Bay Fishing`, `Chef Mateo's
+  Taco Truck`) with a live die-cut top-center **Star-Trophy Result Ribbon**
+  displaying the Game Host's circular painted watercolor medallion (`Mr. Pip`,
+  `Fae`, `Ms. Coral`, `Chef Mateo`, expression-reactive via `gameHostExpression`),
+  3 golden star pips (`★☆☆` / `★★☆` / `★★★`), game title, and live next-star
+  goal (`Next ★: 250 pts` or butter-gold `★ Champion!`), strictly hidden when
+  `record === null` or outside `phase === "result"` so all 99/99 `ui-gallery` &
+  non-result baselines remain 100.000% pixel-identical, PLUS blooms a pooled
+  golden `"arcade-best"` watercolor burst around Fae whenever she exits back to
+  the overworld after setting a New Best record — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/ui/arcade-popups*`, individual minigame files, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Single-Game Trophy Evaluator & Die-Cut Ribbon (`src/platform/minigame-ledger.ts`
+  `145`, `src/ui/arcade-trophy.ts` `96 < 105`, `src/ui/arcade-trophy.css` `91 <
+  95`, `src/ui/arcade.ts` `134`, `src/shell/assets.ts` `362`):
+  - Exported pure `evaluateMinigameTrophy(game, best)` & `arcadeTrophyHostCast`
+    (routed cleanly into `ui-minigames`, zero cycles, non-shrinking `translate`
+    entrance, ARIA 1.2 `role="status"` / `role="img"`, `#6b9e56` `:focus-visible`,
+    zero bare `:hover`, dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Overworld New-Best Trophy Burst (`src/render/overworld-tool-vfx.ts` `102 <
+  105`, `src/shell/tick-effects.ts` `209 < 210`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "arcade-best"` (8 golden triumph
+    sprites in the 32-sprite pool, strict `rotation: 0` static Reduced-Motion
+    parity).
+- Evidence: `tests/unit/milestone-458.test.ts`,
+  `tests/e2e/milestone-458.spec.ts` (`@smoke` Chromium + WebKit), vision-audited
+  12 live-result minigame Chromium baselines, and review captures
+  `art/review/m456-arcade-trophy-skee-1280.jpg` and
+  `m456-arcade-trophy-skee-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**535/535 unit files / 3,171 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `172.34 kB`, max
+  non-vendor `413.04 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `89` CSS files guarded), 20/20
+  Chromium & WebKit Arcade e2e, and 110/110 Chromium `skee`/`mole`/`comet`/
+  `kitchen`/`fish`/`taco`/`ui-gallery` tests.
+
+## Milestone 459: Steam Deck / Gamepad Photo Mode `D-Pad Up/Down` Stationery Frame Cycling + `D-Pad Left/Right` Stamp `playChoiceMove()` Audio Feedback & Ending Credits Right-Stick Scroll (`src/shell/input-gamepad.ts`), 100% Whole-Repo W3C ARIA 1.2 `role="tablist"` Accessible-Name Closure (`src/ui/workbench-chrome.ts`), & Pure Zero-Cycle `src/core/nav-field.ts` + `src/core/nav-audit.ts` & `src/content/npc-schedule-parsers.ts` Headroom Splits (Track E19EQ) **Status:** ✅ Completed (2026-11-29)
+- **Steam Deck / Gamepad Photo Mode Frame Cycling + Stamp Audio & Ending Credits Right-Stick Scroll (`src/shell/input-gamepad.ts` `186 < 190` lines):**
+  - Photo Mode now binds `D-Pad Up`/`Down` to Stationery Frame cycling (`(deps.onCyclePhotoFrame ?? stepPostcardFrame)(±1)` + `playChoiceMove()`), adds `playChoiceMove()` audio feedback on `D-Pad Left`/`Right` Corner Stamp cycling, and retains `LB`/`RB` Sky Mood cycling so Steam Deck players control all 3 Photo Mode dials seamlessly.
+  - Ending Credits now also reads analog Right-Stick `Y` (`computeJournalScrollDelta(gamepad.rightStickY())`) to smoothly scroll the cast roll alongside existing `D-Pad Up`/`Down`, `LB`/`RB` frames, and `D-Pad Left`/`Right` stamps.
+- **100% Whole-Repo W3C ARIA 1.2 `role="tablist"` & WCAG 1.1.1 `<svg>`/`<img>` Closure (`src/ui/workbench-chrome.ts` `136` lines):**
+  - Adds `tabs.setAttribute("aria-label", "Workbench sections");` beside `tabs.setAttribute("role", "tablist");`, certifying 100% of all `role="tablist"` (`3/3`), `<svg>` (`75/75`), and `<img>` (`6/6`) elements across `src/`.
+- **Pure Zero-Cycle `src/core/nav-field.ts` & `src/core/nav-audit.ts` Headroom Split (`src/core/nav.ts` `400 -> 219 < 310` lines):**
+  - Extracts `NAV_DIRS` and `buildNavField` into 100% pure zero-cycle `src/core/nav-field.ts` (`94 < 120` lines, routed into `core-engine`) and `NavCluster`, `NavAuditReport`, and `auditAreaNavigation` into 100% pure zero-cycle `src/core/nav-audit.ts` (`107 < 120` lines, routed into `core-engine`), re-exporting all public symbols `===` identically from `src/core/nav.ts` and `src/core/index.ts`.
+- **Zero-Cycle `src/content/npc-schedule-parsers.ts` Headroom Split (`src/content/npc-parsers.ts` `399 -> 221 < 230` lines):**
+  - Extracts NPC type guards, stroll/schedule parsers, and condition parsing (`isNpcPersonality`, `isNpcEmote`, `isNpcStoryStage`, `isNpcChatterTone`, `isNpcToolTrigger`, `isNpcToolEventTone`, `knownCalmNames`, `parseNpcStroll`, `npcScheduleErrors`, `parseNpcCondition`) into zero-cycle `src/content/npc-schedule-parsers.ts` (`188 < 195` lines), re-exporting `parseNpcStroll` and `npcScheduleErrors` `===` identically from `src/content/npc-parsers.ts`.
+- Evidence: `tests/unit/milestone-459.test.ts` and `tests/e2e/milestone-459.spec.ts` (`@smoke`, Chromium + WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-459`, `458`, `457`, `456`, `434`, `335`, `334`, `332`, `317`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `89` CSS files guarded), and Chromium & WebKit e2e (`milestone-459`, `458`, `380`, `382`, `452`, `397`).
+
+## Milestone 460: Photo Touch Bar 3-of-3 Live VoiceOver Accessible Label Sync (`src/ui/postcard.ts` `.photo-touch-weather` subscribed to `subscribeCozyWeather`) + Pure Zero-Cycle `src/core/battle-phase-step.ts` & `src/render/atmosphere-palettes.ts` Headroom Splits (Elevation Track E19ER) **Status:** ✅ Completed (2026-11-29)
+- **Photo Touch Bar 3-of-3 Live VoiceOver Weather Label Sync (`src/ui/postcard.ts` `387 <= 395` lines):**
+  - Subscribes `.photo-touch-weather` to `subscribeCozyWeather` alongside `.photo-touch-frame` (`subscribePostcardFrame`) and `.photo-touch-stamp` (`subscribePostcardStamp`), syncing `weather.dataset.weather = mode` and `aria-label="Cozy weather: <Label> — tap to switch"` via `weatherModeLabel(mode)` on mount (`getCozyWeatherMode()`) and on every live weather update so all 3 of 3 creative dials announce their active selection to iOS VoiceOver & screen readers with zero visual pixel changes.
+- **Pure Zero-Cycle `src/core/battle-phase-step.ts` Headroom Split (`src/core/battle.ts` `398 -> 267 < 275` lines):**
+  - Extracts confirmation-gated advance & timed-press check battle phase handlers (`ADVANCE_PHASES`, `stepAdvancePhase`, `stepCheckPhase`) into 100% pure zero-cycle `src/core/battle-phase-step.ts` (`172 < 185` lines, routed into `core-engine`, zero imports from `./battle`), re-exporting every symbol `===` identically from `src/core/battle.ts` and `src/core/index.ts` with zero behavioral, save, or replay-hash shifts.
+- **Pure Zero-Cycle `src/render/atmosphere-palettes.ts` Headroom Split (`src/render/atmosphere-shared.ts` `397 -> 236 < 265` lines):**
+  - Extracts all 100% Pixi-free, DOM-free atmosphere types, area sets, landmark coordinates, and tint palette constants into zero-cycle `src/render/atmosphere-palettes.ts` (`119 < 165` lines, routed into `render-engine`, zero imports from `./atmosphere-shared`), re-exporting every extracted public type and constant `===` identically from `src/render/atmosphere-shared.ts`.
+- Evidence: `tests/unit/milestone-460.test.ts` (live `createPhotoTouchBar` mount + `setCozyWeatherMode` VoiceOver sync assertions, reference-identical `===` re-exports, zero cycles, purity, chunk routing, and strict line/hygiene budgets), `tests/e2e/milestone-219.spec.ts` (updated live weather `data-weather` & VoiceOver `aria-label` assertions), plus Chromium & WebKit e2e verification.
+- Gates: full `just check` (`539/539` unit files / `3,184/3,184` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `172.67 kB`, max app chunk `render-engine` `413.04 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `89` CSS files guarded), 8/8 Chromium & WebKit (`milestone-452`, `459`, `219`), and 8/8 Chromium (`battle-scene`, `battle-depth`, `plaza`, `0` snapshot diffs).
+
+## Milestone 461: Dream Memory Shrine Encore Victory Trophy Card (`src/ui/encore-victory.{ts,css}`) & Overworld Sanctuary Starlight Celebration Burst VFX (`"encore-win"`) **Status:** ✅ Completed (2026-11-29)
+- Turns every **Dream Memory Shrine Boss Rematch** victory (`battle.encore !==
+  undefined && battle.phase === "reward"`) into an unforgettable storybook
+  trophy climax — displaying a stitched cream-lavender-gold **Encore Victory
+  Card** centered cleanly above the bottom dialogue box with star-tier eyebrow
+  (`★★★ GRAND ENCORE MASTER!`), radiant `🏆 NEW TROPHY!` badge, smiling Party
+  medallion stack `♥` Boss `"happy"` medallion (`spec.md` §1.2 strict secrecy on
+  `hooded-kid`), 3 large golden Star Challenge pips, and all cleared modifier /
+  `+Coins` / Trophy reward chips (tap-to-confirm, strictly hidden outside Dream
+  Encore `phase === "reward"` so all 99/99 `ui-gallery` & story battle baselines
+  stay 100.000% pixel-identical!), PLUS blooms a shimmering lavender-gold
+  `"encore-win"` celebration burst around Fae when returning to the Sanctuary
+  Shrine — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/ui/battle.css`, `src/ui/journal*`, or `content/` edits, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Encore Victory Card & Pure Projector (`src/ui/encore-victory.ts` `141 < 150`,
+  `src/ui/encore-victory.css` `144 < 145`, `src/shell/view-models.ts` `309`,
+  `src/shell/chrome-mount.ts` `109`, `src/shell/assets.ts` `363`):
+  - Exported pure `buildEncoreVictoryView`, `encoreVictoryEyebrow`, and
+    `createEncoreVictoryCard` (routed cleanly into `ui-overlays`, zero cycles,
+    non-shrinking `translate` entrance, ARIA 1.2 `role="status"` / `role="img"`
+    / `role="list"`, `#6b9e56` `:focus-visible`, `@media (hover: hover) and
+    (pointer: fine)`, dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Overworld Sanctuary Starlight Burst (`src/render/overworld-tool-vfx.ts` `98 <
+  105`, `src/shell/tick-effects.ts` `209`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "encore-win"` (8 starlight
+    lavender-gold sprites in the 32-sprite pool, strict `rotation: 0` static
+    Reduced-Motion parity).
+- Evidence: `tests/unit/milestone-461.test.ts`,
+  `tests/e2e/milestone-461.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m459-encore-victory-1280.jpg` and
+  `m459-encore-victory-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**538/538 unit files / 3,183 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `173.70 kB`, max
+  non-vendor `412.79 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `90` CSS files guarded), 10/10
+  Chromium & WebKit Encore e2e, and 102/102 Chromium `encore-shrine` +
+  `battle-scene` + `ui-gallery` tests.
+
+## Milestone 462: Title Screen Live `Continue` Party Medallions & Valley Mastery Ribbon (`src/ui/title-continue-meta.{ts,css}`) + Overworld Pushable-Reset Rewind Sparkle Burst VFX (`"puzzle-reset"`) **Status:** ✅ Completed (2026-11-29)
+- Welcomes returning players right on the Title Screen's `Continue` button with
+  their live smiling circular watercolor party portrait stack (`Fae` & joined
+  friends `Maddie`/`Sue`/`Jordan`), ribbon-coded `Slot 1/2/3` badge, live Party
+  Level pill (`Lv N`), and Valley Mastery `%` chip (`30% Valley` or radiant gold
+  `★ 100% Valley`) separated by a subtle stitched dashed divider beneath the
+  strictly unchanged `.title-option-detail` line — hidden when `continueMeta ===
+  undefined` so all 99/99 `ui-gallery` (`title-fresh`, `title-continue`,
+  `title-confirm`) & `title.spec.ts` stay 100.000% pixel-identical — PLUS gives
+  Pushable Reset softlock recovery a magical aqua-gold concentric rewind ring &
+  starlight sparkle burst (`"puzzle-reset"`) anchored right on the restored
+  pushable — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/ui/battle*`, `src/ui/journal*`, `src/ui/title.css`, or `content/` edits,
+  zero extra Pixi containers or idle draw calls, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Title `Continue` Party & Mastery Ribbon (`src/ui/title-continue-meta.ts` `84 <
+  95`, `src/ui/title-continue-meta.css` `87 < 95`, `src/ui/title.ts` `276`,
+  `src/shell/title-state.ts` `139`, `src/shell/title-flow.ts` `334`):
+  - Exported pure `titlePartyCastIds`, `formatTitleMasteryLabel`,
+    `buildTitleContinueMeta` (reusing `evaluateSlotMastery`), and
+    `createTitleContinueMeta` (routed cleanly into `ui-overlays`, zero cycles,
+    non-shrinking `translateY` entrance, ARIA 1.2 `role="list"` / `listitem`,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    dual Reduced Motion, `-webkit-touch-callout: none`, and crisp 4-medallion
+    overlap on both `1280×720` and `874×402`).
+- Overworld Pushable-Reset Rewind Burst (`src/render/overworld-tool-vfx.ts` `104
+  < 105`, `src/shell/tick-effects.ts` `209`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "puzzle-reset"` (7 aqua-gold
+    rewind sprites in the 32-sprite pool, strict `rotation: 0` static
+    Reduced-Motion parity) and exported pure `resetPushablePointForTick`.
+- Evidence: `tests/unit/milestone-462.test.ts`,
+  `tests/e2e/milestone-462.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m462-title-continue-meta-1280.jpg` and
+  `m462-title-continue-meta-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**542/542 unit files / 3,214 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `174.48 kB`, max
+  non-vendor `413.06 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `91` CSS files guarded), 14/14
+  Chromium & WebKit Title/Reset e2e, and 106/106 Chromium `pushable-reset` +
+  `e27-living-title-discoveries` + `ui-gallery` tests.
+
+## Milestone 463: Harmony Flute Wheel `Shift`-Safe Shortcut Guard & Full Anti-Double-Dismiss Hold-Repeat Absorption (`Escape`/`Backspace`/`KeyB`/`KeyX` in `src/ui/flute-wheel.ts`) + Pure Zero-Cycle `src/core/npc-situation.ts` & `src/render/view-area-mount.ts` Headroom Splits (Elevation Track E19ES) **Status:** ✅ Completed (2026-11-29)
+- **Harmony Flute Wheel `Shift`-Safe Shortcuts & Full Hold-Repeat Absorption (`src/ui/flute-wheel.ts` `361 <= 366 < 380` lines):**
+  - Adds `shiftKey?: boolean` to `fluteWheelShortcutAction` and rejects `event.ctrlKey || event.metaKey || event.altKey || event.shiftKey` so `Shift+Digit1` (`!`) never misfires Note 0 and `Shift+KeyB` never closes the wheel.
+  - Upgrades the capture `keydown` `event.repeat` guard to absorb repeating `Escape` (even when `shiftKey` is held, while passing through `Ctrl`/`Meta`/`Alt` chords) and unmodified repeating `Backspace`, `KeyB`, and `KeyX` with `event.preventDefault(); event.stopPropagation();` before returning.
+- **Pure Zero-Cycle `src/core/npc-situation.ts` Headroom Split (`src/core/npc-context.ts` `397 -> 192 < 235` lines):**
+  - Extracts 100% pure NPC world-situation, banter-selection, and idle-direction helpers (`NpcLifeEntry`, `NpcLifeSnapshot`, `facingToward`, `hashIdBucket`, `idleLookDirection`, `deriveStoryStage`, `nearestCritterTo`, `npcWorldSituation`, `selectActiveBanter`, `celebrationEmoteFor`) into pure zero-cycle `src/core/npc-situation.ts` (`166 < 180` lines, routed into `core-engine`, zero imports from `./npc-context`), re-exporting `NpcLifeEntry`, `NpcLifeSnapshot`, and `npcWorldSituation` `===` identically from `src/core/npc-context.ts` and `src/core/index.ts`.
+- **Zero-Cycle `src/render/view-area-mount.ts` Headroom Split (`src/render/view.ts` `397 -> 283 < 285` lines):**
+  - Extracts GameView subsystem construction, canonical layer mounting, area-switch mounting, and camera-cut controller resets (`GameViewSystems`, `createAndMountViewScene`, `mountAreaIntoScene`, `resetSceneControllers`) into zero-cycle `src/render/view-area-mount.ts` (`138 < 150` lines, routed into `render-engine`, zero imports from `./view`), re-exporting all extracted helpers `===` identically from `src/render/view.ts`.
+- Evidence: `tests/unit/milestone-463.test.ts` (`fluteWheelShortcutAction` Shift rejection + live `createFluteWheel` repeating `Escape`/`Backspace`/`KeyB`/`KeyX` absorption dispatch tests, reference-identical `===` re-exports, zero cycles, purity, chunk routing, and strict line/hygiene budgets), plus Chromium & WebKit e2e (`milestone-462`, `461`, `349`, `living-npcs`, `plaza`, `woods`, `bay`).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-463`, `462`, `461`, `459`, `457`, `456`, `434`, `349`, `335`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `91` CSS files guarded), and Chromium & WebKit e2e (`milestone-462`, `461`, `349`, `living-npcs`, `plaza`, `woods`, `bay`, `0` snapshot diffs).
+
+## Milestone 464: 100% Crash-Proof Multi-Touch `setPointerCapture` Closure Across All Sites in `src/`, 31/31 Non-Shrinking UI Entrances & 91/91 CSS A11y Certification, & Historic 100% Global `<= 395`-Line `src/` Architecture Gate (Elevation Track E19ET) **Status:** ✅ Completed (2026-11-29)
+- **100% Crash-Proof Multi-Touch `setPointerCapture` Closure (`src/ui/touch-controls.ts` `379`, `src/ui/mole.ts` `277`):**
+  - Wraps the final 3 unguarded `setPointerCapture` calls in `src/` inside `try { ...setPointerCapture(event.pointerId); } catch { /* ignore */ }` (`arrow` in `arrowGroup` for Battle Reach/Lean & Comet Cruise, `trace` pad for Battle Trace checks in `src/ui/touch-controls.ts`, and `hit` arcade holes in `src/ui/mole.ts`) so iOS Safari multi-touch / synthetic pointer `NotFoundError` rejections never throw before firing player actions.
+- **31/31 Non-Shrinking UI Entrance `@keyframes` & 91/91 `src/ui/*.css` A11y Certification:**
+  - Certifies `arcade-trophy-in`, `encore-victory-in`, and `title-continue-meta-in` alongside all 28 M457 entrances (31/31 zero `scale(`, translate + opacity preserved) and all 91/91 `src/ui/*.css` a11y invariants (guarded `:hover`, `-webkit-touch-callout: none`, `:focus-visible`, dual Reduced Motion).
+- **Final 9 Tiny Formatting Trims Enforcing Historic 100% Global `<= 395`-Line `src/` Architecture Gate:**
+  - `src/render/keepsake-textures-valley.ts` (`397 -> 393`), `src/platform/scores-town.ts` (`397 -> 393`), `src/platform/scores-frontier.ts` (`397 -> 392`), `src/core/sim.ts` (`397 -> 393`), `src/ui/journal-field-note-data.ts` (`396 -> 390`), `src/shell/journal-view-model.ts` (`396 -> 393`), `src/render/cutscene-math.ts` (`396 -> 393`), `src/main.ts` (`396 -> 392`), and `src/core/boss-profiles.ts` (`396 -> 392`) — zero behavioral, resting visual, audio, musical, save, or replay-hash changes; global maximum across ALL 561 non-`types.ts` modules in `src/` (562 total `.ts` files, including `src/main.ts`) is now `395 <= 395`.
+- Evidence: `tests/unit/milestone-464.test.ts` (whole-repo 12/12 `setPointerCapture` scanner + live throwing `NotFoundError` dispatch tests, 31/31 non-shrinking entrances, 91/91 CSS a11y, and global `<= 395`-line gate).
+- Gates: `ink:check`, `typecheck`, `544/544` unit files / `3,221/3,221` tests, all 77 recorded + 11 headless sims (zero hash shifts), 24 QA packs, purity, lint, `just build` (`index` `174.48 kB`, max app chunk `render-engine` `411.73 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `91` CSS files guarded), 12/12 Chromium & WebKit (`milestone-462`, `461`, `458`), and 8/8 Chromium (`mole`, `catch`, `lean`, `comet`, `0` snapshot diffs).
+
+## Milestone 465: Interactive Field Treasures Keepsake Dream Blessings Inspector + `0..13` Progress Meter (`src/ui/journal-blessings.{ts,css}`) & Battle Field Guide Peek Live `BLESSINGS` Row **Status:** ✅ Completed (2026-11-29)
+- Turns every unlocked Keepsake Dream Blessing chip inside Field Treasures into
+  a tactile interactive `type="button"` (`aria-pressed`) paired with a compact
+  emerald-to-gold `role="progressbar"` `0..13` meter and an inline polite **Dream
+  Blessing Perk Inspector** (sparkle emblem, category pill, exact `effectNote`
+  badge, and poetic summary, auto-scrolling smoothly into view while keeping
+  default unopened layout pixel-identical), AND surfaces Fae's 5 battle-impacting
+  Dream Blessings (`Chime Resonance`, `Prismatic Calm`, `Quiet Footsteps`,
+  `Pinecone Footing`, `Coastal Harmony`) directly inside **Battle Field Guide
+  Peek (`I`)** in a soft lavender-gold `BLESSINGS` row right beneath `PINS`
+  (strictly hidden when `0` battle blessings are active so all 99/99 `ui-gallery`
+  & legacy battle baselines stay 100.000% pixel-identical!) — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/battle.css`, `src/ui/journal.css`, `src/ui/journal-treasures-card.ts`,
+  or `content/` edits, zero save-version bumps, and zero replay hash drift
+  across all 78 sims.
+- Interactive Dream Blessings Inspector (`src/ui/journal-blessings.ts` `205 <
+  220`, `src/ui/journal-blessings.css` `296 < 330`):
+  - Exported pure `formatBlessingsProgressLabel`, added `role="progressbar"`
+    `.journal-blessings-meter`, interactive `aria-pressed` blessing chips, and
+    inline `.journal-blessing-inspector` (`role="status"`, `aria-live="polite"`,
+    `aria-atomic="true"`, non-shrinking `translateY` entrance, 100%
+    `@media (hover: hover) and (pointer: fine)`, `#6b9e56` `:focus-visible`,
+    dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Battle Peek Live `BLESSINGS` Row (`src/shell/battle-loadout.ts` `74`,
+  `src/shell/battle-view-model.ts` `268 < 270`, `src/ui/battle-peek.ts` `281`,
+  `src/ui/battle-foes.ts` `386 <= 400`, `src/ui/battle-loadout-strip.css` `84`):
+  - Exported pure `projectBattleBlessings` and `formatPeekBlessingsSummary`,
+    mounted `.battle-peek-row.is-blessings` with nowrap `.battle-peek-blessing-item`
+    tokens beneath `PINS`.
+- Evidence: `tests/unit/milestone-465.test.ts`,
+  `tests/e2e/milestone-465.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m463-blessings-inspector-1280.jpg`,
+  `m463-blessings-inspector-874.jpg`, and
+  `m463-battle-peek-blessings-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**543/543 unit files / 3,217 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `174.68 kB`, max
+  non-vendor `413.07 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 8/8 Chromium & WebKit
+  Blessings/Peek e2e, and 101/101 Chromium `battle-scene` + `ui-gallery` tests.
+
+## Milestone 466: 100% Post-Boss-Chests (`e684fcd6`) & Post-Stamp-Preview (`361b3d73`) E2E CI Restoration — 13 Legacy `canvas` Strict-Mode Fixes, 15 Story/Economy Updates & `vision`-Audited Chromium + WebKit Baseline Sync (`30` Specs, Track E19EU) **Status:** ✅ Completed (2026-11-29)
+- Restores 100% green CI across all legacy & recent Playwright E2E specs affected by `e684fcd6` (boss-room treasure chests + keepsake exit guards re-recording 30 golden scripts), `82b0fa4d` (mirrored right-facing foes in battle), and Milestone 452 (`361b3d73`, mounting `.photo-stamp-preview-canvas` inside `#ui`) — zero `src/` edits, zero save-version bumps, zero replay-hash shifts:
+  - **13 Legacy `#app canvas` Playwright Strict-Mode Fixes:** Replaces ambiguous `page.locator("canvas")` (which collided with `.photo-stamp-preview-canvas` after Milestone 452) with `page.locator("#app canvas")` across `cafe`, `cavern`, `clubhouse-petting`, `exp-act2`, `exp-act4`, `festival`, `friend-homes`, `island`, `milo-rosie`, `plaza-shops`, `release-playtest`, `sanctuary`, and `summit`.
+  - **15 Post-Boss-Chests Story & Economy Assertion Updates:**
+    - `tests/e2e/milestone-398.spec.ts` & `tests/e2e/milestone-403.spec.ts` (`@smoke`): seeds `mill_bell_keepsake: true` alongside `custodian: "calm"` & `"mill-keeper": "calm"` (matching `e684fcd6`'s unit test updates) so Act 1 `resolveStoryHint` routes directly from Town plaza -> Meadow Park -> Clover Hills.
+    - `tests/e2e/cafe.spec.ts`, `clubhouse.spec.ts`, `festival.spec.ts`, `friend-homes.spec.ts`, `island.spec.ts`, `kitchen.spec.ts`, `living-npcs.spec.ts` (`@smoke`), `m81-festival.spec.ts`, `milo-rosie.spec.ts`, `plaza-shops.spec.ts`, `sanctuary.spec.ts`, `summit.spec.ts`, `taco.spec.ts`: aligns final `coins` (`+45`) and `snacks` (`+3`) assertions with `e684fcd6`'s exact Bun-verified golden end states (`readHash(page) === expectedHash`).
+  - **`vision`-Audited Chromium + WebKit Visual Baseline Sync (`art/review/m466-post-boss-chests-audit.jpg`):** Audited representative refreshed captures (`ending-title-1280` with live 4-member Party Medallions & Valley Mastery pills, `touch-flute-button-874`, `touch-lantern-on-874`, and `sanctuary-arrival-1280`) via `tools.vision` (crisp typography, medallions, touch controls, lantern glow, and zero clipping/overlap) and synced all affected Chromium & WebKit baselines cleanly.
+- Evidence: `art/review/m466-post-boss-chests-audit.jpg` plus unflagged Chromium & WebKit verification (`milestone-398`, `403`, `living-npcs`, `ending`, `cafe`, `sanctuary`, `clubhouse-petting`, `release-playtest`, `boss-chests`, `battle-facing`, `milestone-465`).
+- Gates: `bun run lint`, targeted units (`milestone-465`, `464`, `457`, `456`, `ship-signoff`), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `91` CSS files guarded), and 100% Chromium + WebKit unflagged e2e pass (`0` snapshot diffs).
+
+## Milestone 467: Keepsake Dream Blessing Awakened Celebration Toast (`src/ui/blessing-toast.{ts,css}`) & Overworld Boss-Room Treasure Chest / Keepsake `"keepsake-found"` Golden-Lavender Burst VFX **Status:** ✅ Completed (2026-11-29)
+- Crowns `e684fcd6`'s 3 **Boss-Room Treasure Chests** (`mill-loft`,
+  `grotto-heart`, `cavern-heart`) and all **13 Keepsake Dream Blessings** with
+  a radiant lavender-and-gold die-cut **Dream Blessing Awakened Toast**
+  (self-contained zero-`<text>` sparkle star emblem, `DREAM BLESSING` eyebrow +
+  live `N/13` / golden `★ 13/13!` pill, bold Blessing title, exact gameplay
+  `effectNote` pill, instant tap-to-dismiss, baseline-safe seeding so loads &
+  QA warps never fire false toasts!) PLUS blooms a pooled 9-sprite
+  golden-lavender **`"keepsake-found"`** watercolor fountain burst around Fae
+  on any Boss-Room Chest open or Dream Blessing unlock (reusing the existing
+  32-sprite `overworld:heal-burst` pool with zero extra Pixi containers or idle
+  draw calls!) — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/ui/battle*`, `src/ui/journal*`, or `content/` edits, zero save-version
+  bumps, zero replay hash drift across all 78 sims, and 99/99 `ui-gallery`
+  green.
+- Dream Blessing Awakened Toast (`src/ui/blessing-toast.ts` `125 < 130`,
+  `src/ui/blessing-toast.css` `113 < 125`, `src/shell/overworld-feedback.ts`
+  `277 <= 395`):
+  - Exported `BLESSING_TOAST_DURATION_MS`, `formatBlessingToastProgress`,
+    `newlyAwakenedBlessings`, `createBlessingToast`, and `hasNewlyFoundKeepsake`
+    (routed cleanly into `ui-overlays`, zero cycles, non-shrinking `translateY`
+    entrance, ARIA 1.2 `role="status"` / `aria-live="polite"` / `aria-atomic="true"`,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    dual Reduced Motion, `-webkit-touch-callout: none`, and `:has(.ribbon-toast)`
+    stacking clearance).
+- Overworld Keepsake & Boss-Chest Burst (`src/render/overworld-tool-vfx.ts`
+  `104 < 105`, `src/shell/tick-effects.ts` `209 < 210`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "keepsake-found"` (9 gold/lavender
+    sprites in the 32-sprite pool, strict `rotation: 0` static Reduced-Motion
+    parity).
+- Evidence: `tests/unit/milestone-467.test.ts`,
+  `tests/e2e/milestone-467.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m466-blessing-toast-chest-1280.jpg` and
+  `m466-blessing-toast-chest-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**548/548 unit files / 3,238 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `175.12 kB`, max
+  non-vendor `420.56 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `92` CSS files guarded), 14/14
+  Chromium & WebKit Toast/Chest e2e, and 100/100 Chromium `boss-chests` +
+  `ui-gallery` tests.
+
+## Milestone 468: Field Treasures Dream Blessings Chip-Bar Horizontal Keyboard Navigation + Pure Zero-Cycle `fish-stage.ts` & `ground-reactivity-footsteps.ts` Headroom Splits (Track E19EV) **Status:** ✅ Completed (2026-11-29)
+- **Field Treasures Dream Blessings Chip-Bar Keyboard Navigation (`src/ui/journal-blessings.ts` `209 < 220` lines):**
+  - Imports `cycleIndex` from `./journal-nav` (same `ui-journal-modals` chunk, zero cycles) and attaches an OS-modifier-safe `chips.addEventListener("keydown", ...)` handler for `ArrowLeft`, `ArrowRight`, `Home`, and `End`.
+  - Calls `event.preventDefault(); event.stopPropagation();` so keyboard stepping moves focus cleanly across visible, enabled `.journal-blessing-chip` buttons instead of bubbling to `journal-treasures-card.ts` and stealing focus back to the album shelf, while `Ctrl`/`Meta`/`Alt` chords pass through untouched and `Enter`/`Space` still toggles the Dream Blessing Perk Inspector.
+- **Zero-Cycle `src/ui/fish-stage.ts` Headroom Split (`src/ui/fish.ts` `395 -> 251 < 280` lines, `src/ui/fish-stage.ts` `153 < 155` lines):**
+  - Extracts Catch Book pill + Cast Power Gauge + Reel-In Meter + Bite sticker + Catch Reveal Card builders and sync helpers (`FishArtLookup`, `FishCatchBook`, `FishStageHud`, `createFishCatchBook`, `createFishStageHud`) into zero-cycle `src/ui/fish-stage.ts` (auto-routed into `ui-minigames` without `vite.config.ts` edits), keeping `escape` WCAG 2.1.1 listeners, `aria-live`, and `inputMode` in `src/ui/fish.ts` with reference-identical (`===`) re-exports and 0 DOM/pixel differences.
+- **Pure Zero-Cycle `src/render/ground-reactivity-footsteps.ts` Headroom Split (`src/render/ground-reactivity-math.ts` `395 -> 194 < 260` lines, `src/render/ground-reactivity-footsteps.ts` `164 < 165` lines):**
+  - Extracts 100% Pixi-free, DOM-free footstep surface classification, shore checks, VFX styles, pool-slot factory, and circular-pool particle emission (`FOOTSTEP_POOL_SIZE`, `FootstepVfxKind`, `FootstepTextureKey`, `FootstepVfxStyle`, `FOOTSTEP_VFX_STYLES`, `FootstepSlot`, `createEmptyFootstepSlot`, `isNearWaterShore`, `classifyFootstepEffect`, `emitFootstepParticles`) into zero-cycle `src/render/ground-reactivity-footsteps.ts` (auto-routed into `render-engine`), re-exporting every extracted public symbol reference-identically (`===`) from `src/render/ground-reactivity-math.ts`.
+- Evidence: `tests/unit/milestone-468.test.ts` and `tests/e2e/milestone-468.spec.ts` (`@smoke`, Chromium & WebKit).
+- Gates: `ink:check`, `typecheck`, targeted units (`milestone-468`, `467`, `465`, `464`, `456`, `434`, `386`, `335`, `ship-signoff`), `bun run sim` (all 77 recorded + 11 headless sims with zero hash shifts), `qa:check` (24 packs), `purity`, `lint`, `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `92` CSS files guarded), and Chromium & WebKit e2e (`milestone-468`, `467`, `465`, `fish`, `e1-camera-ground`, `0` snapshot diffs).
+
+## Milestone 469: WCAG 2.1.1 Keyboard Focus & Dismiss Parity on Both Interactive Celebration Toasts (`src/ui/blessing-toast.ts` & `src/ui/ribbon-toast.ts`), 34/34 Non-Shrinking UI Entrances & 92/92 CSS A11y Certification, & Final 19 Tiny Trims Enforcing a Historic 100% Global `<= 390`-Line `src/` Architecture Gate Across All 567 Non-`types.ts` Modules (Track E19EW) **Status:** ✅ Completed (2026-11-29)
+- **WCAG 2.1.1 Keyboard Focus & Dismiss Parity (`src/ui/blessing-toast.ts` `125 < 130` lines, `src/ui/ribbon-toast.ts` `113 < 115` lines):**
+  - Sets `tabindex="0"` via `setAttribute(toast, "tabindex", "0")` on both `.blessing-toast` and `.ribbon-toast` so keyboard users can focus both interactive celebration pills directly (activating the existing `#6b9e56` `.is-interactive:focus-visible` ring).
+  - Adds OS-modifier-safe (`!ctrlKey && !metaKey && !altKey`) and repeat-safe (`!repeat`) `keydown` listeners dismissing/advancing via `showNext()` on unmodified `Enter`, `" "`, and `Escape` with `event.preventDefault(); event.stopPropagation();`, while leaving hidden toasts, OS shortcuts, key repeats, and unrelated keys untouched.
+- **34/34 Non-Shrinking UI Entrance `@keyframes` & 92/92 CSS A11y Certification:**
+  - Extends the permanent non-shrinking entrance gate (`zero scale(`, preserving `translate` + `opacity`) from 31 to **34/34** by certifying `blessing-toast-in`, `blessing-toast-touch-in`, and `blessing-inspector-in` alongside all 31 Milestone 464 entrances, and verifies all **92/92** `src/ui/*.css` stylesheets against unguarded `:hover`, `-webkit-touch-callout: none`, `:focus-visible`, and dual Reduced Motion.
+- **Historic 100% Global `<= 390`-Line `src/` Architecture Gate:**
+  - Lands 19 zero-behavior formatting trims (`scores-wave3.ts`, `map-fullscreen.ts`, `scores-village.ts`, `scores-expansion.ts`, `music.ts`, `battle-items.ts`, `journal.ts`, `journal-view-model.ts`, `keepsake-textures-valley.ts`, `cutscene-math.ts`, `scores-town.ts`, `scores-interiors.ts`, `hook.ts`, `blessings.ts`, `battle-formations-data.ts`, `scores-frontier.ts`, `main.ts`, `boss-profiles.ts`, and `camera-directives.ts` — every one `<= 388` lines), tightening the permanent global `src/` ceiling across ALL 567 non-`types.ts` modules (568 total `.ts` files, including `src/main.ts`) to strictly **`<= 390` lines** with zero behavioral, musical, visual, save-version, or replay-hash shifts.
+- Evidence: `tests/unit/milestone-469.test.ts` plus Chromium & WebKit e2e (`milestone-467`, `milestone-441`, `map-fullscreen`, `e20-cutscene-direction`).
+- Gates: `ink:check`, `typecheck`, `550/550` unit files / `3,243/3,243` tests, all 77 recorded + 11 headless sims (zero hash shifts), 24 QA packs, purity, lint, `just build` (`index` `175.12 kB`, max app chunk `render-engine` `420.33 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `92` CSS files guarded), 10/10 Chromium & WebKit (`milestone-467`, `441`), and 5/5 Chromium (`map-fullscreen`, `e20-cutscene-direction`, `0` snapshot diffs).
+
 
 

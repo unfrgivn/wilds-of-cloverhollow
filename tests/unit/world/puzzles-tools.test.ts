@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   loadContent,
+  parseArea,
   parseAreaPuzzles,
   parsePartyMember,
   partyErrors,
@@ -8,7 +9,10 @@ import {
 } from "../../../src/content/load";
 import { parsePropCatalogue } from "../../../src/content/props";
 import {
+  DEFAULT_PUSHABLE_RADIUS,
   FLUTE_KNOT,
+  PUSHABLE_CONFIRM_RANGE,
+  PUSHABLE_RESET_EPSILON,
   SANDBOX_DIG_DURATION,
   SANDBOX_MAX_PAID_DIGS,
   SEESAW_HOP_TICKS,
@@ -43,7 +47,9 @@ import {
   propState,
   propStateName,
   pushablePosition,
+  puzzleSolidPolygons,
   reflectDirection,
+  resolveStoryHint,
   rotateOrientation,
   sandboxTreasureRoll,
   seesawPose,
@@ -60,6 +66,7 @@ import {
   targetPlaygroundProp,
   targetPuzzleAction,
   tracePrismBeams,
+  validResolved,
   type ActionFrame,
   type Area,
   type AreaPuzzles,
@@ -69,16 +76,23 @@ import {
   type Point,
   type PressurePlateDef,
   type PrismOrientation,
+  type PushableDef,
   type State,
   type Wild,
 } from "../../../src/core";
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
+import {
+  areaWayfinderEdges,
+  findAreaRoute,
+  resolveWayfinder,
+} from "../../../src/core/wayfinder";
 import {
   combineInputFrames,
   gamepadFrame,
   GamepadLatch,
   type StandardGamepad,
 } from "../../../src/platform/gamepad";
+import { BOSS_CHEST_SPECS, evaluateBossChests } from "../../../src/render/boss-chest-math";
 import {
   BEACH_BALL_HOME,
   BEACH_BALL_SANDBOX,
@@ -109,6 +123,10 @@ import {
   SOLAR_BEAM_COLOR,
   prismBeamColor,
 } from "../../../src/render/puzzles-render";
+import {
+  BOSS_CHEST_TEXTURE_KEYS,
+  type VfxTextureKey,
+} from "../../../src/render/vfx-textures";
 
 const { world, fixtures } = loadContent();
 const story = world.story;
@@ -1144,5 +1162,838 @@ describe("playground, east road micro-puzzles, errands, and micro-delights", () 
       "sanctuary-frog",
     );
     expect(findNearbySanctuaryCritter(world, calmedSanctuary)?.id).toBe("sanctuary-frog");
+  });
+});
+
+describe("Boss-room keepsake treasure chests & requiresAfterBoss exit guards", () => {
+  function walkUntilEvent(state: State, move: Point, maxTicks = 240): State {
+    let next = state;
+    for (
+      let tick = 0;
+      tick < maxTicks && next.dialogue === null && next.transition === null;
+      tick += 1
+    ) {
+      next = step(world, next, press({ move })).state;
+    }
+    for (let tick = 0; tick < 120 && next.transition !== null; tick += 1) {
+      next = step(world, next, none).state;
+    }
+    return next;
+  }
+
+  it("parses requiresAfterBoss and 'Open' prompt cleanly and rejects malformed guards", () => {
+    const heart = areaFor("cavern-heart");
+    const loft = areaFor("mill-loft");
+    const grotto = areaFor("grotto-heart");
+
+    expect(heart.triggers.find((t) => t.id === "cavern-warp")?.requires).toEqual({
+      variable: "prism_tuning_fork",
+      knot: "cavern_warp_locked",
+    });
+    expect(heart.triggers.find((t) => t.id === "cavern-resonance")?.requiresAfterBoss).toEqual({
+      critter: "quartz-guardian",
+      variable: "prism_tuning_fork",
+      knot: "cavern_heart_grab_keepsake",
+    });
+    expect(heart.interactables.find((i) => i.id === "prism-tuning-fork")?.prompt).toBe("Open");
+
+    expect(loft.triggers.find((t) => t.id === "mill-gearhouse")?.requiresAfterBoss).toEqual({
+      critter: "mill-keeper",
+      variable: "mill_bell_keepsake",
+      knot: "mill_loft_grab_keepsake",
+    });
+    expect(loft.interactables.find((i) => i.id === "mill-brass-bell")?.prompt).toBe("Open");
+
+    expect(grotto.triggers.find((t) => t.id === "grotto-vault")?.requiresAfterBoss).toEqual({
+      critter: "glass-sculptor",
+      variable: "sea_glass_pearl",
+      knot: "grotto_heart_grab_keepsake",
+    });
+    expect(grotto.interactables.find((i) => i.id === "sea-glass-chorus-pearl")?.prompt).toBe(
+      "Open",
+    );
+
+    const invalidArea = {
+      id: "bad-room",
+      name: "Bad Room",
+      width: 400,
+      height: 400,
+      walkable: [
+        [0, 0],
+        [400, 0],
+        [400, 400],
+        [0, 400],
+      ],
+      blockers: [],
+      spawns: { start: { x: 200, y: 200, facing: "down" } },
+      triggers: [
+        {
+          id: "exit",
+          polygon: [
+            [0, 0],
+            [40, 0],
+            [40, 40],
+            [0, 40],
+          ],
+          target: { area: "plaza", spawn: "fountain" },
+          requiresAfterBoss: { critter: "", variable: "x", knot: "k" },
+        },
+      ],
+    };
+    expect(() => parseArea(invalidArea, "bad-room.json")).toThrow(/requiresAfterBoss\.critter/);
+  });
+
+  it("enforces cavern-heart retreat before boss, blocks both exits post-boss, then unlocks", () => {
+    // 1. Before calming quartz-guardian: south entrance allows retreat, warp stays locked.
+    const beforeSouth = walkUntilEvent(
+      createState(world, {
+        area: "cavern-heart",
+        spawn: "entrance",
+        variables: { cavern_resonance_solved: true },
+        seed: 1,
+      }),
+      { x: 0, y: 1 },
+    );
+    expect(beforeSouth.area).toBe("cavern-resonance");
+
+    const beforeWarp = walkUntilEvent(
+      createState(world, {
+        area: "cavern-heart",
+        spawn: "warp",
+        variables: { cavern_resonance_solved: true },
+        seed: 1,
+      }),
+      { x: 0, y: -1 },
+    );
+    expect(beforeWarp.area).toBe("cavern-heart");
+    expect(beforeWarp.dialogue?.knot).toBe("cavern_warp_locked");
+    expect(beforeWarp.dialogue?.text).toContain("stone archway");
+
+    // 2. After calming quartz-guardian, BEFORE collecting prism_tuning_fork: BOTH exits blocked!
+    const calmedBase = createState(world, {
+      area: "cavern-heart",
+      spawn: "entrance",
+      variables: { cavern_resonance_solved: true, cavern_deep_cleared: true },
+      calms: { "quartz-guardian": 1 },
+      seed: 1,
+    });
+    const blockedSouth = walkUntilEvent(calmedBase, { x: 0, y: 1 });
+    expect(blockedSouth.area).toBe("cavern-heart");
+    expect(blockedSouth.dialogue?.knot).toBe("cavern_heart_grab_keepsake");
+
+    const blockedWarp = walkUntilEvent(
+      createState(world, {
+        area: "cavern-heart",
+        spawn: "warp",
+        variables: { cavern_resonance_solved: true, cavern_deep_cleared: true },
+        calms: { "quartz-guardian": 1 },
+        seed: 1,
+      }),
+      { x: 0, y: -1 },
+    );
+    expect(blockedWarp.area).toBe("cavern-heart");
+    expect(blockedWarp.dialogue?.knot).toBe("cavern_warp_locked");
+    expect(blockedWarp.dialogue?.text).toContain("treasure chest");
+
+    // 3. After collecting prism_tuning_fork: BOTH exits open cleanly!
+    const unlockedSouth = walkUntilEvent(
+      createState(world, {
+        area: "cavern-heart",
+        spawn: "entrance",
+        variables: {
+          cavern_resonance_solved: true,
+          cavern_deep_cleared: true,
+          prism_tuning_fork: true,
+        },
+        calms: { "quartz-guardian": 1 },
+        seed: 1,
+      }),
+      { x: 0, y: 1 },
+    );
+    expect(unlockedSouth.area).toBe("cavern-resonance");
+
+    const unlockedWarp = walkUntilEvent(
+      createState(world, {
+        area: "cavern-heart",
+        spawn: "warp",
+        variables: {
+          cavern_resonance_solved: true,
+          cavern_deep_cleared: true,
+          prism_tuning_fork: true,
+        },
+        calms: { "quartz-guardian": 1 },
+        seed: 1,
+      }),
+      { x: 0, y: -1 },
+    );
+    expect(unlockedWarp.area).toBe("cavern");
+  });
+
+  it("enforces requiresAfterBoss in mill-loft and grotto-heart cleanly", () => {
+    // mill-loft: open before boss, blocked after boss until mill_bell_keepsake, then open.
+    const millBefore = walkUntilEvent(
+      createState(world, { area: "mill-loft", spawn: "door", seed: 1 }),
+      { x: 0, y: -1 },
+    );
+    expect(millBefore.area).toBe("mill-gearhouse");
+
+    const millBlocked = walkUntilEvent(
+      createState(world, {
+        area: "mill-loft",
+        spawn: "door",
+        calms: { "mill-keeper": 1 },
+        seed: 1,
+      }),
+      { x: 0, y: -1 },
+    );
+    expect(millBlocked.area).toBe("mill-loft");
+    expect(millBlocked.dialogue?.knot).toBe("mill_loft_grab_keepsake");
+
+    const millUnlocked = walkUntilEvent(
+      createState(world, {
+        area: "mill-loft",
+        spawn: "door",
+        variables: { mill_bell_keepsake: true },
+        calms: { "mill-keeper": 1 },
+        seed: 1,
+      }),
+      { x: 0, y: -1 },
+    );
+    expect(millUnlocked.area).toBe("mill-gearhouse");
+
+    // grotto-heart: open before boss, blocked after boss until sea_glass_pearl, then open.
+    const grottoBefore = walkUntilEvent(
+      createState(world, { area: "grotto-heart", spawn: "grotto-vault", seed: 1 }),
+      { x: 0, y: -1 },
+    );
+    expect(grottoBefore.area).toBe("grotto-vault");
+
+    const grottoBlocked = walkUntilEvent(
+      createState(world, {
+        area: "grotto-heart",
+        spawn: "grotto-vault",
+        calms: { "glass-sculptor": 1 },
+        seed: 1,
+      }),
+      { x: 0, y: -1 },
+    );
+    expect(grottoBlocked.area).toBe("grotto-heart");
+    expect(grottoBlocked.dialogue?.knot).toBe("grotto_heart_grab_keepsake");
+
+    const grottoUnlocked = walkUntilEvent(
+      createState(world, {
+        area: "grotto-heart",
+        spawn: "grotto-vault",
+        variables: { sea_glass_pearl: true },
+        calms: { "glass-sculptor": 1 },
+        seed: 1,
+      }),
+      { x: 0, y: -1 },
+    );
+    expect(grottoUnlocked.area).toBe("grotto-vault");
+  });
+
+  it("blocks boss-room wayfinder edges and points Guiding Butterfly & Maddie at the chest", () => {
+    const postStag = createState(world, {
+      area: "cavern-heart",
+      spawn: "entrance",
+      variables: {
+        visited_pass: true,
+        has_lantern: true,
+        cavern_bridge_lit: true,
+        cavern_mirrors_solved: true,
+        cavern_resonance_solved: true,
+        cavern_deep_cleared: true,
+      },
+      calms: { "lodge-keeper": 1, "quartz-guardian": 1 },
+      seed: 1,
+    });
+
+    // Graph mirrors requiresAfterBoss: zero passable outgoing edges while keepsake uncollected.
+    expect(areaWayfinderEdges(world, postStag, "cavern-heart")).toEqual([]);
+    expect(findAreaRoute(world, postStag, "cavern-heart", "pass")).toBeNull();
+
+    // Wayfinder & Ask Maddie point straight at the glowing treasure chest inside cavern-heart.
+    const wf = resolveWayfinder(world, postStag);
+    expect(wf.targetArea).toBe("cavern-heart");
+    expect(wf.via).toBe("here");
+    expect(wf.nextPoint).toEqual({ x: 640, y: 405 });
+    expect(wf.maddieHint).toContain("Prism Tuning Fork");
+
+    const hint = resolveStoryHint(world, postStag);
+    expect(hint.targetArea).toBe("cavern-heart");
+    expect(hint.whatToDo).toContain("Prism Tuning Fork");
+
+    // Once prism_tuning_fork is collected, both exits reopen and route heads back to pass.
+    const collected = createState(world, {
+      area: "cavern-heart",
+      spawn: "entrance",
+      variables: {
+        visited_pass: true,
+        has_lantern: true,
+        cavern_bridge_lit: true,
+        cavern_mirrors_solved: true,
+        cavern_resonance_solved: true,
+        cavern_deep_cleared: true,
+        prism_tuning_fork: true,
+      },
+      calms: { "lodge-keeper": 1, "quartz-guardian": 1 },
+      seed: 1,
+    });
+    expect(areaWayfinderEdges(world, collected, "cavern-heart").map((e) => e.triggerId)).toEqual([
+      "cavern-resonance",
+      "cavern-warp",
+    ]);
+    expect(resolveWayfinder(world, collected).targetArea).toBe("pass");
+  });
+
+  it("evaluates boss treasure chest visual states (sealed -> ready -> opened) cleanly", () => {
+    // Compile-time check that chest textures belong to VfxTextureKey.
+    const keys: readonly VfxTextureKey[] = BOSS_CHEST_TEXTURE_KEYS;
+    expect(keys).toEqual(["bossChestClosed", "bossChestOpen"]);
+    expect(BOSS_CHEST_SPECS).toHaveLength(3);
+
+    // Non-boss area yields zero chests.
+    const plaza = createState(world, { area: "plaza", spawn: "fountain", seed: 1 });
+    expect(evaluateBossChests(world, plaza, false)).toEqual([]);
+
+    for (const spec of BOSS_CHEST_SPECS) {
+      const area = areaFor(spec.area);
+      const spawn = Object.keys(area.spawns)[0];
+      if (spawn === undefined) throw new Error(`Missing spawn in ${spec.area}`);
+
+      // Sealed before boss calmed: closed chest + soft lavender halo, no golden beacon.
+      const sealedState = createState(world, { area: spec.area, spawn, seed: 1 });
+      const sealed = evaluateBossChests(world, sealedState, false);
+      expect(sealed).toHaveLength(1);
+      expect(sealed[0]?.state).toBe("sealed");
+      expect(sealed[0]?.texture).toBe("bossChestClosed");
+      expect(sealed[0]?.haloVisible).toBe(true);
+      expect(sealed[0]?.haloTint).toBe(0xcab0f5);
+      expect(sealed[0]?.raysVisible).toBe(false);
+      expect(sealed[0]?.beaconVisible).toBe(false);
+
+      // Ready after boss calmed & before keepsake collected: golden halo + sunburst + beacon.
+      const readyState: State = {
+        ...createState(world, {
+          area: spec.area,
+          spawn,
+          calms: { [spec.critter]: 1 },
+          seed: 1,
+        }),
+        tick: 15,
+      };
+      const ready = evaluateBossChests(world, readyState, false);
+      expect(ready).toHaveLength(1);
+      expect(ready[0]?.state).toBe("ready");
+      expect(ready[0]?.texture).toBe("bossChestClosed");
+      expect(ready[0]?.haloVisible).toBe(true);
+      expect(ready[0]?.haloTint).toBe(0xffe06e);
+      expect(ready[0]?.raysVisible).toBe(true);
+      expect(ready[0]?.beaconVisible).toBe(true);
+
+      // Reduced motion holds ready beacon steady across ticks.
+      const rmA = evaluateBossChests(world, { ...readyState, tick: 10 }, true)[0];
+      const rmB = evaluateBossChests(world, { ...readyState, tick: 47 }, true)[0];
+      expect(rmA?.beaconY).toBe(rmB?.beaconY);
+      expect(rmA?.beaconRotation).toBe(0);
+      expect(rmA?.chestLift).toBe(0);
+
+      // Opened after keepsake collected: open chest, calm settle glow, no frantic beacon.
+      const openedState = createState(world, {
+        area: spec.area,
+        spawn,
+        variables: { [spec.variable]: true },
+        calms: { [spec.critter]: 1 },
+        seed: 1,
+      });
+      const opened = evaluateBossChests(world, openedState, false);
+      expect(opened).toHaveLength(1);
+      expect(opened[0]?.state).toBe("opened");
+      expect(opened[0]?.texture).toBe("bossChestOpen");
+      expect(opened[0]?.raysVisible).toBe(false);
+      expect(opened[0]?.beaconVisible).toBe(false);
+    }
+  });
+});
+
+describe("Pushable softlock recovery across all pushable puzzles", () => {
+  const CARDINALS: readonly { name: Direction; dx: number; dy: number }[] = [
+    { name: "right", dx: 1, dy: 0 },
+    { name: "left", dx: -1, dy: 0 },
+    { name: "down", dx: 0, dy: 1 },
+    { name: "up", dx: 0, dy: -1 },
+  ];
+
+  const CORNER_PAIRS: readonly [
+    { name: Direction; dx: number; dy: number },
+    { name: Direction; dx: number; dy: number },
+  ][] = [
+    [
+      { name: "down", dx: 0, dy: 1 },
+      { name: "right", dx: 1, dy: 0 },
+    ],
+    [
+      { name: "down", dx: 0, dy: 1 },
+      { name: "left", dx: -1, dy: 0 },
+    ],
+    [
+      { name: "up", dx: 0, dy: -1 },
+      { name: "right", dx: 1, dy: 0 },
+    ],
+    [
+      { name: "up", dx: 0, dy: -1 },
+      { name: "left", dx: -1, dy: 0 },
+    ],
+  ];
+
+  function solidAreaFor(area: Area, state: State, excludePushableId?: string): Area {
+    return {
+      ...area,
+      blockers: [...area.blockers, ...puzzleSolidPolygons(world, state, area, excludePushableId)],
+    };
+  }
+
+  function facingToward(from: Point, to: Point): Direction {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? "right" : "left";
+    return dy >= 0 ? "down" : "up";
+  }
+
+  function makePushableBaseState(
+    areaId: string,
+    options?: {
+      hasLasso?: boolean;
+      hasFlute?: boolean;
+      partyIds?: string[];
+    },
+  ): State {
+    const area = areaFor(areaId);
+    const spawnName = Object.keys(area.spawns)[0];
+    if (spawnName === undefined) throw new Error(`missing spawn in ${areaId}`);
+    const base = createState(world, { area: areaId, spawn: spawnName, seed: 1 });
+    const ink = setInkVariables(base.ink, {
+      has_lasso: options?.hasLasso ?? false,
+      has_flute: options?.hasFlute ?? false,
+      has_lantern: false,
+    });
+    const partyIds = options?.partyIds ?? [];
+    const party = partyIds.map((id, idx) => ({
+      id,
+      xp: 360,
+      x: base.player.x - (idx + 1) * 20,
+      y: base.player.y,
+      facing: base.facing,
+      motion: { distance: 0, moving: false },
+      stillTicks: 0,
+      trail: [],
+    }));
+    const critters = { ...base.critters };
+    for (const c of area.critters) critters[c.id] = "calm";
+    return { ...base, ink, wild: [], critters, party };
+  }
+
+  function pushInDirection(
+    area: Area,
+    start: State,
+    def: PushableDef,
+    dir: { name: Direction; dx: number; dy: number },
+  ): State {
+    const pr = world.tunables.playerRadius;
+    const radius = def.radius ?? DEFAULT_PUSHABLE_RADIUS;
+    const pos = pushablePosition(area, start, def);
+    const standDist = pr + radius + 2;
+    const standPoint: Point = {
+      x: pos.x - dir.dx * standDist,
+      y: pos.y - dir.dy * standDist,
+    };
+    const solidFae = solidAreaFor(area, start);
+    if (!validResolved(standPoint, solidFae, pr)) return start;
+
+    let cur: State = {
+      ...start,
+      player: standPoint,
+      facing: dir.name,
+      previousInput: none,
+    };
+
+    if (def.slides === true) {
+      // One push tick starts the slide, then let it glide to a full stop.
+      cur = step(world, cur, press({ move: { x: dir.dx, y: dir.dy } })).state;
+      for (let tick = 0; tick < 240; tick += 1) {
+        if (cur.puzzleArea?.pushables?.[def.id]?.sliding === undefined) break;
+        cur = step(world, cur, none).state;
+      }
+      return cur;
+    }
+
+    for (let tick = 0; tick < 45; tick += 1) {
+      cur = step(world, cur, press({ move: { x: dir.dx, y: dir.dy } })).state;
+    }
+    return cur;
+  }
+
+  function findLegalStandNear(
+    area: Area,
+    state: State,
+    target: Point,
+    targetRadius: number,
+    avoidHigherPriority = true,
+  ): { point: Point; facing: Direction } | null {
+    const pr = world.tunables.playerRadius;
+    const solid = solidAreaFor(area, state);
+    const radii = [
+      pr + targetRadius + 2,
+      pr + targetRadius + 10,
+      pr + targetRadius + 20,
+      56,
+      68,
+      70,
+    ];
+    const angles = 24;
+    for (const dist of radii) {
+      if (dist > PUSHABLE_CONFIRM_RANGE - 1) continue;
+      for (let i = 0; i < angles; i += 1) {
+        const theta = (Math.PI * 2 * i) / angles;
+        const candidate: Point = {
+          x: target.x + Math.cos(theta) * dist,
+          y: target.y + Math.sin(theta) * dist,
+        };
+        if (!validResolved(candidate, solid, pr)) continue;
+        const primary = facingToward(candidate, target);
+        if (!avoidHigherPriority) return { point: candidate, facing: primary };
+        const facings: Direction[] = [primary, "up", "down", "left", "right"];
+        for (const facing of facings) {
+          const probe: State = { ...state, player: candidate, facing };
+          if (targetInteractable(world, probe) !== undefined) continue;
+          const action = targetPuzzleAction(world, probe);
+          if (action?.kind === "reset-pushable") return { point: candidate, facing };
+        }
+      }
+    }
+    return null;
+  }
+
+  function areaHasUnsolvedGoals(area: Area, state: State): boolean {
+    const goals = area.puzzles?.goals ?? [];
+    return goals.length === 0 || goals.some((g) => state.puzzles?.[g.id] !== true);
+  }
+
+  const pushableAreas = Object.values(world.areas).filter(
+    (area) => (area.puzzles?.pushables?.length ?? 0) > 0,
+  );
+
+  it("discovers all 11 pushable areas in the world", () => {
+    expect(pushableAreas.length).toBe(11);
+  });
+
+  for (const area of pushableAreas) {
+    for (const def of area.puzzles?.pushables ?? []) {
+      it(
+        `${area.id}/${def.id}: recovers from 4 cardinal and 4 corner pushes without lasso`,
+        () => {
+          const radius = def.radius ?? DEFAULT_PUSHABLE_RADIUS;
+          const pr = world.tunables.playerRadius;
+          const sequences: readonly (readonly { name: Direction; dx: number; dy: number }[])[] = [
+            ...CARDINALS.map((d) => [d]),
+            ...CORNER_PAIRS,
+          ];
+
+          let displacedCases = 0;
+          for (const seq of sequences) {
+            const label = seq.map((s) => s.name).join("+");
+            let cur = makePushableBaseState(area.id, {
+              hasLasso: false,
+              hasFlute: false,
+              partyIds: [],
+            });
+            for (const dir of seq) {
+              cur = pushInDirection(area, cur, def, dir);
+            }
+            const pos = pushablePosition(area, cur, def);
+            const displaced = distance(pos, def) > PUSHABLE_RESET_EPSILON;
+            if (!displaced) continue;
+            displacedCases += 1;
+
+            // 1. Pushable stays legally inside walkable and clear of blockers.
+            const pushSolid = solidAreaFor(area, cur, def.id);
+            expect(
+              validResolved(pos, pushSolid, radius),
+              `${area.id}/${def.id} (${label}) landed illegally at (${pos.x},${pos.y})`,
+            ).toBe(true);
+
+            // If pushing solved every goal in the area, reset-pushable is cleanly hidden.
+            if (!areaHasUnsolvedGoals(area, cur)) {
+              const standAny = findLegalStandNear(area, cur, pos, radius, false);
+              expect(standAny).not.toBeNull();
+              if (standAny !== null) {
+                const probe: State = {
+                  ...cur,
+                  player: standAny.point,
+                  facing: standAny.facing,
+                };
+                expect(targetPuzzleAction(world, probe)).toBeUndefined();
+              }
+              continue;
+            }
+
+            // 2. Fae can legally stand in range and gets Reset even with has_lasso=false.
+            const stand = findLegalStandNear(area, cur, pos, radius, true);
+            expect(
+              stand,
+              `${area.id}/${def.id} (${label}) at (${pos.x},${pos.y}) has no legal Reset stand`,
+            ).not.toBeNull();
+            if (stand === null) continue;
+
+            const ready: State = {
+              ...cur,
+              player: stand.point,
+              facing: stand.facing,
+              previousInput: none,
+            };
+            const action = targetPuzzleAction(world, ready);
+            expect(action).toEqual({
+              kind: "reset-pushable",
+              id: def.id,
+              point: { x: pos.x, y: pos.y },
+              prompt: "Reset",
+            });
+
+            // 3. Confirming resets pushable to home, emits choice-select, keeps Fae legal.
+            const after = step(world, ready, press({ confirm: true })).state;
+            expect(pushablePosition(area, after, def)).toEqual({ x: def.x, y: def.y });
+            expect(after.puzzleArea?.pushables?.[def.id]).toBeUndefined();
+            expect(soundCues(ready, after, world)).toContain("choice-select");
+            expect(validResolved(after.player, solidAreaFor(area, after), pr)).toBe(true);
+          }
+
+          expect(
+            displacedCases,
+            `${area.id}/${def.id} should be displaceable in at least one direction`,
+          ).toBeGreaterThan(0);
+        },
+      );
+    }
+  }
+
+  it(
+    "cavern-resonance: resets trapped boulder-2 preserving boulder-1 & held plates, solves flow-2",
+    () => {
+      const area = areaFor("cavern-resonance");
+      const b1 = area.puzzles?.pushables?.find((p) => p.id === "resonance-boulder-1");
+      const b2 = area.puzzles?.pushables?.find((p) => p.id === "resonance-boulder-2");
+      expect(b1).toBeDefined();
+      expect(b2).toBeDefined();
+      if (b1 === undefined || b2 === undefined) return;
+
+      let state = makePushableBaseState("cavern-resonance", {
+        hasLasso: false,
+        hasFlute: true,
+        partyIds: ["jordan", "sue", "maddie"],
+      });
+
+      // Station all three companions on their required plates via real Confirm steps.
+      const companionPlates = [
+        { id: "resonance-plate-jordan", x: 350, y: 860, member: "jordan" },
+        { id: "resonance-plate-sue", x: 430, y: 940, member: "sue" },
+        { id: "resonance-plate-maddie", x: 510, y: 860, member: "maddie" },
+      ];
+      for (const plate of companionPlates) {
+        state = {
+          ...state,
+          player: { x: plate.x, y: plate.y },
+          previousInput: none,
+        };
+        expect(targetPuzzleAction(world, state)?.kind).toBe("hold-plate");
+        state = step(world, state, press({ confirm: true })).state;
+      }
+      expect(state.puzzleArea?.heldPlates).toEqual({
+        "resonance-plate-jordan": "jordan",
+        "resonance-plate-sue": "sue",
+        "resonance-plate-maddie": "maddie",
+      });
+
+      // Slide resonance-boulder-1 right onto resonance-flow-1 (920, 890).
+      state = pushInDirection(area, state, b1, { name: "right", dx: 1, dy: 0 });
+      expect(pushablePosition(area, state, b1)).toEqual({ x: 920, y: 890 });
+
+      // Kick resonance-boulder-2 down to the bottom edge, then right into the bottom-right corner
+      // flush against y = 1015 and resonance-waterfall-barrier (x = 1265).
+      state = pushInDirection(area, state, b2, { name: "down", dx: 0, dy: 1 });
+      state = pushInDirection(area, state, b2, { name: "right", dx: 1, dy: 0 });
+      const trapped = pushablePosition(area, state, b2);
+      expect(trapped.x).toBeGreaterThan(1235);
+      expect(trapped.y).toBeGreaterThan(990);
+
+      // Stand beside the trapped boulder (to its left), confirm Reset prompt appears.
+      const standLeft = { x: trapped.x - 36, y: trapped.y };
+      expect(
+        validResolved(standLeft, solidAreaFor(area, state), world.tunables.playerRadius),
+      ).toBe(true);
+      const readyReset: State = {
+        ...state,
+        player: standLeft,
+        facing: "right",
+        previousInput: none,
+      };
+      const action = targetPuzzleAction(world, readyReset);
+      expect(action).toEqual({
+        kind: "reset-pushable",
+        id: "resonance-boulder-2",
+        point: { x: trapped.x, y: trapped.y },
+        prompt: "Reset",
+      });
+
+      // Confirm Reset: returns only boulder-2 to (740, 965), preserves boulder-1 & heldPlates.
+      const afterReset = step(world, readyReset, press({ confirm: true })).state;
+      expect(pushablePosition(area, afterReset, b2)).toEqual({ x: 740, y: 965 });
+      expect(pushablePosition(area, afterReset, b1)).toEqual({ x: 920, y: 890 });
+      expect(afterReset.puzzleArea?.heldPlates).toEqual({
+        "resonance-plate-jordan": "jordan",
+        "resonance-plate-sue": "sue",
+        "resonance-plate-maddie": "maddie",
+      });
+      expect(soundCues(readyReset, afterReset, world)).toContain("choice-select");
+
+      // Push boulder-2 right from its home spot -> snaps onto resonance-flow-2 at (920, 965).
+      const solvedFlow2 = pushInDirection(area, afterReset, b2, { name: "right", dx: 1, dy: 0 });
+      expect(pushablePosition(area, solvedFlow2, b2)).toEqual({ x: 920, y: 965 });
+      expect(pushablePosition(area, solvedFlow2, b1)).toEqual({ x: 920, y: 890 });
+    },
+  );
+
+  it("nudges Fae clear if standing on the home spot and clears overlapping pushables", () => {
+    const area = areaFor("cavern-resonance");
+    const b1 = area.puzzles?.pushables?.find((p) => p.id === "resonance-boulder-1");
+    const b2 = area.puzzles?.pushables?.find((p) => p.id === "resonance-boulder-2");
+    expect(b1 && b2).toBeDefined();
+    if (b1 === undefined || b2 === undefined) return;
+
+    const base = makePushableBaseState("cavern-resonance");
+    const pr = world.tunables.playerRadius;
+    const r2 = b2.radius ?? DEFAULT_PUSHABLE_RADIUS;
+
+    // Stand Fae directly on b2's home spot while b2 is displaced 48px right.
+    const standingOnHome: State = {
+      ...base,
+      player: { x: b2.x, y: b2.y },
+      facing: "right",
+      previousInput: none,
+      puzzleArea: {
+        pushables: {
+          [b2.id]: { x: b2.x + 48, y: b2.y },
+        },
+      },
+    };
+    expect(targetPuzzleAction(world, standingOnHome)?.kind).toBe("reset-pushable");
+    const afterNudge = step(world, standingOnHome, press({ confirm: true })).state;
+    expect(pushablePosition(area, afterNudge, b2)).toEqual({ x: b2.x, y: b2.y });
+    expect(distance(afterNudge.player, b2)).toBeGreaterThanOrEqual(pr + r2 - 0.05);
+    expect(validResolved(afterNudge.player, solidAreaFor(area, afterNudge), pr)).toBe(true);
+
+    // Place b1 overlapping b2's home spot while b2 is displaced -> resetting b2 also resets b1
+    // so the two pushables never overlap.
+    const overlappingOther: State = {
+      ...base,
+      player: { x: 860, y: 965 },
+      facing: "right",
+      previousInput: none,
+      puzzleArea: {
+        pushables: {
+          [b1.id]: { x: b2.x + 5, y: b2.y },
+          [b2.id]: { x: 900, y: 965 },
+        },
+      },
+    };
+    expect(targetPuzzleAction(world, overlappingOther)?.id).toBe(b2.id);
+    const afterOverlap = step(world, overlappingOther, press({ confirm: true })).state;
+    expect(pushablePosition(area, afterOverlap, b2)).toEqual({ x: b2.x, y: b2.y });
+    expect(pushablePosition(area, afterOverlap, b1)).toEqual({ x: b1.x, y: b1.y });
+  });
+
+  it("gives priority to hold-plate, rotate-mirror, and play-bell over reset-pushable", () => {
+    // 1. hold-plate beats reset-pushable in pass.
+    const passBase = makePushableBaseState("pass", { partyIds: ["jordan"] });
+    const passNearPlate: State = {
+      ...passBase,
+      player: { x: 1175, y: 965 },
+      facing: "down",
+      puzzleArea: {
+        pushables: { "pass-snowball": { x: 1175, y: 995 } },
+      },
+    };
+    expect(targetPuzzleAction(world, passNearPlate)?.kind).toBe("hold-plate");
+
+    // 2. rotate-mirror beats reset-pushable in greenhouse.
+    const ghBase = makePushableBaseState("greenhouse");
+    const ghNearMirror: State = {
+      ...ghBase,
+      player: { x: 505, y: 635 },
+      facing: "right",
+      puzzleArea: {
+        pushables: { "greenhouse-beam-crate": { x: 485, y: 635 } },
+      },
+    };
+    expect(targetPuzzleAction(world, ghNearMirror)?.kind).toBe("rotate-mirror");
+
+    // 3. play-bell beats reset-pushable in cavern-resonance when has_flute=true.
+    const resBase = makePushableBaseState("cavern-resonance", { hasFlute: true });
+    const resNearBell: State = {
+      ...resBase,
+      player: { x: 1100, y: 915 },
+      facing: "right",
+      puzzleArea: {
+        pushables: { "resonance-boulder-1": { x: 1080, y: 915 } },
+      },
+    };
+    expect(targetPuzzleAction(world, resNearBell)?.kind).toBe("play-bell");
+  });
+
+  it("hides reset-pushable while sliding, within epsilon of home, or once goals are solved", () => {
+    const base = makePushableBaseState("cavern-resonance");
+
+    // Mid-slide: hidden.
+    const sliding: State = {
+      ...base,
+      player: { x: 800, y: 965 },
+      facing: "right",
+      puzzleArea: {
+        pushables: {
+          "resonance-boulder-2": { x: 830, y: 965, sliding: { dx: 1, dy: 0 } },
+        },
+      },
+    };
+    expect(targetPuzzleAction(world, sliding)).toBeUndefined();
+
+    // Within PUSHABLE_RESET_EPSILON of home: hidden.
+    const nearHome: State = {
+      ...base,
+      player: { x: 705, y: 965 },
+      facing: "right",
+      puzzleArea: {
+        pushables: {
+          "resonance-boulder-2": { x: 740 + PUSHABLE_RESET_EPSILON, y: 965 },
+        },
+      },
+    };
+    expect(targetPuzzleAction(world, nearHome)).toBeUndefined();
+
+    // All area goals solved: hidden.
+    const solved: State = {
+      ...base,
+      player: { x: 800, y: 965 },
+      facing: "right",
+      puzzles: {
+        "cavern-resonance-party": true,
+        "cavern-resonance-vault": true,
+      },
+      puzzleArea: {
+        pushables: {
+          "resonance-boulder-2": { x: 830, y: 965 },
+        },
+      },
+    };
+    expect(targetPuzzleAction(world, solved)).toBeUndefined();
   });
 });

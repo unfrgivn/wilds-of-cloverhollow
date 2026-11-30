@@ -221,6 +221,11 @@ You and Maddie are true town heroes, Fae! Go ring the gleaming Brass Mill Bell i
 A grand brass bell hangs in its oak frame, dusted in sparkling flour. Better help Millkeeper Bram calm down before ringing it! # speaker: Fae # expr: determined
 -> DONE
 
+=== mill_loft_grab_keepsake ===
+Wait a second! The golden treasure chest beside the center bell frame is glowing bright for us! # speaker: Fae # expr: surprised
+Let's open it and claim the Brass Mill Bell keepsake before climbing back down the loft ladder! # speaker: Fae # expr: happy
+-> DONE
+
 === mill_loft_window ===
 Through the tall sunlit loft window, all of Cloverhollow stretches out like a watercolor postcard: red school roofs, Meadow Park's green treetops, and the sparkling mill creek below! # speaker: Fae # expr: happy
 -> DONE

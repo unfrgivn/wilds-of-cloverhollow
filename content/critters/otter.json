@@ -4,6 +4,7 @@
   "name": "Fizzy Bubble Otter",
   "calmName": "Bubble Otter",
   "atlas": "assets/critters/otter/otter.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

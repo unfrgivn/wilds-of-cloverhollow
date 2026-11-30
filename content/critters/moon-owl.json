@@ -4,6 +4,7 @@
   "name": "Starey Owl",
   "calmName": "Starry Owl",
   "atlas": "assets/critters/moon-owl/moon-owl.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 258.7,
     "y": 260.72

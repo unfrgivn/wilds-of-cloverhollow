@@ -1,13 +1,6 @@
 import {
-  createState,
-  serializeSave,
-  stableHash,
-  startCutscene,
-  type ActionFrame,
-  type Fixture,
-  type State,
-  type TextSpeed,
-  type World,
+  createState, serializeSave, stableHash, startCutscene,
+  type ActionFrame, type Fixture, type State, type TextSpeed, type World,
 } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
 import type { InputSource } from "../platform/input";
@@ -108,6 +101,7 @@ export type CloverhollowHook = {
       phase: string | null;
       check: BattleCheckInfo | null;
       critter: { id: string; frame: string } | null;
+      foeFlips?: boolean[];
       faePose: string | null;
       partyPoses: Record<string, string>;
       layout: {

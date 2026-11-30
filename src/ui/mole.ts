@@ -89,7 +89,7 @@ export function createMole(
     hit.setAttribute("aria-label", `boop the ${hole} hole`);
     hit.addEventListener("pointerdown", (event) => {
       event.preventDefault();
-      hit.setPointerCapture(event.pointerId);
+      try { hit.setPointerCapture(event.pointerId); } catch { /* ignore */ }
       onHole(hole, true);
     });
     const release = (): void => onHole(hole, false);
@@ -105,6 +105,7 @@ export function createMole(
       if (event.detail === 0) tapHole();
     });
     hit.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       event.stopPropagation();

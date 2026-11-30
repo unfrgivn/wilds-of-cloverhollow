@@ -166,6 +166,11 @@ Sculptor Marina exhales a long, relieved breath as the purple shimmer fades from
 {sea_glass_pearl: "The Sea-Glass Chorus Pearl shines brightest in a kind traveler's hands!" # speaker: Sculptor Marina # expr: happy}
 -> DONE
 
+=== grotto_heart_grab_keepsake ===
+Wait! Don't leave the sanctuary yet — the glowing treasure chest by the central pedestal is shining for us! # speaker: Fae # expr: surprised
+Let's open it and take the Sea-Glass Chorus Pearl keepsake before heading back out! # speaker: Fae # expr: happy
+-> DONE
+
 === sea_glass_chorus_pearl ===
 {sea_glass_pearl: -> admired}
 {not calmed("glass-sculptor"):

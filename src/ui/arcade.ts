@@ -1,4 +1,5 @@
 import type { ArcadeRecordBadge } from "./arcade-popups";
+import { createArcadeTrophyPill } from "./arcade-trophy";
 import { createClaw, type ClawInfo } from "./claw";
 import { createCook, type CookInfo } from "./cook";
 import { createFish, type FishInfo } from "./fish";
@@ -87,8 +88,10 @@ export function createArcade(
         onConfirmHold,
         taco.onCancel,
       );
+  const trophyPill = createArcadeTrophyPill(root);
   return {
     render: (view, record = null, inputMode = "keyboard") => {
+      trophyPill.render(view, record);
       clawUp.render(
         view?.game === "claw" ? view : null,
         view?.game === "claw" ? record : null,

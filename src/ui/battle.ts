@@ -243,6 +243,7 @@ export function createBattleHud(root: HTMLElement): {
   calm.append(calmLabel, calmRow);
   calm.addEventListener("click", () => { if (peekable) peekToggleHandler(); });
   calm.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (!peekable || event.repeat) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault(); event.stopPropagation(); peekToggleHandler();

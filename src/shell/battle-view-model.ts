@@ -14,8 +14,8 @@ import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "..
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
 import { projectBattleCutin, type BattleCutinView } from "./battle-cutin";
 import {
-  formatPeekPinsSummary, projectBattlePins, projectBattleWeather,
-  type BattleLoadoutPin, type BattleWeatherPillView,
+  formatPeekBlessingsSummary, formatPeekPinsSummary, projectBattleBlessings, projectBattlePins,
+  projectBattleWeather, type BattleLoadoutPin, type BattleWeatherPillView,
 } from "./battle-loadout";
 export type { BattleCutinView, BattleLoadoutPin, BattleWeatherPillView };
 
@@ -222,6 +222,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     bossPhase2: bossPhase2 !== null, firstStrike: raw.firstStrike ?? null,
     statusIds: (battle.statuses ?? []).map((status) => status.id),
     phase: raw.phase, lastGrade: raw.lastGrade, ambush: raw.ambush ?? null,
+    greatStreak: raw.greatStreak ?? 0,
   } : null;
   const critter = world.critters[raw?.critterId ?? ""];
   const multiFoes: BattleFoePlateItem[] | undefined =
@@ -235,7 +236,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     multiFoes?.find((f) => !f.soothed) ?? multiFoes?.[0];
   const peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent;
   const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
-  const equippedPins = projectBattlePins(world, state);
+  const equippedPins = projectBattlePins(world, state, raw?.greatStreak ?? 0);
   return {
     visible: showBattleHud, energy: battle?.energy ?? 0, energyMax: battle?.energyMax ?? 0,
     magic: battle?.magic, magicMax: battle?.magicMax, level: levelForXp(world.levels, state.xp),
@@ -257,6 +258,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
       phase2Rhythm: bossPhase2?.rhythmLabel ?? null, critterStatuses,
       gentleTiming: params.gentleTiming ?? getGentleTiming(),
       pinsNote: formatPeekPinsSummary(equippedPins),
+      blessingsNote: formatPeekBlessingsSummary(projectBattleBlessings(world, state)),
     }) : null,
     ...(multiFoes === undefined ? {} : { foes: multiFoes }),
     bossPhase2: bossPhase2 === null ? null : {

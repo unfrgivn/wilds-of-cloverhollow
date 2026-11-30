@@ -4,6 +4,7 @@
   "name": "Fizzy Ms. Coral",
   "calmName": "Ms. Coral",
   "atlas": "assets/critters/lifeguard/lifeguard.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 258.76,
     "y": 260.55

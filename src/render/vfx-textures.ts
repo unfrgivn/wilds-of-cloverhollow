@@ -1,4 +1,7 @@
 import type { Texture } from "pixi.js";
+import {
+  BOSS_CHEST_TEXTURE_KEYS, createBossChestTextures, type BossChestTextureKey,
+} from "./boss-chest-textures";
 import { createEmoteTextures, EMOTE_TEXTURE_KEYS, type EmoteTextureKey } from "./emote-textures";
 import {
   createKeepsakeTextures, KEEPSAKE_TEXTURE_KEYS, type KeepsakeTextureKey,
@@ -9,16 +12,16 @@ import {
 } from "./vfx-textures-shapes";
 
 export {
-  EMOTE_TEXTURE_KEYS, KEEPSAKE_TEXTURE_KEYS, STAR_GEM_CHARM_SPEC,
-  buildContactShadow, buildMistWisp, buildPetal, buildSoftGlow,
-  buildSparkle, buildStarGemCharm, buildWaterGlint, makeCanvas, toTexture,
-  type EmoteTextureKey, type KeepsakeTextureKey,
+  BOSS_CHEST_TEXTURE_KEYS, EMOTE_TEXTURE_KEYS, KEEPSAKE_TEXTURE_KEYS, STAR_GEM_CHARM_SPEC,
+  buildContactShadow, buildMistWisp, buildPetal, buildSoftGlow, buildSparkle, buildStarGemCharm,
+  buildWaterGlint, makeCanvas, toTexture,
+  type BossChestTextureKey, type EmoteTextureKey, type KeepsakeTextureKey,
 };
 
 export type VfxTextureKey =
   | "contactShadow" | "softGlow" | "sparkle" | "starGemCharm" | "petal"
   | "waterGlint" | "mistWisp" | "sunbeam" | "sunburst" | "paperGrain"
-  | "puff" | "heart" | "energyRing" | EmoteTextureKey | KeepsakeTextureKey;
+  | "puff" | "heart" | "energyRing" | BossChestTextureKey | EmoteTextureKey | KeepsakeTextureKey;
 
 export type VfxTextures = Record<VfxTextureKey, Texture> & {
   destroy: () => void;
@@ -267,6 +270,7 @@ export function createVfxTextures(): VfxTextures {
     puff: buildPuff(),
     heart: buildHeart(),
     energyRing: buildEnergyRing(),
+    ...createBossChestTextures(makeCanvas, toTexture),
     ...createEmoteTextures(makeCanvas, toTexture),
     ...createKeepsakeTextures(makeCanvas, toTexture),
   };

@@ -19072,6 +19072,26 @@
         "done",
         null
       ],
+      "mill_loft_grab_keepsake": [
+        "^Wait a second! The golden treasure chest beside the center bell frame is glowing bright for us! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^Let's open it and claim the Brass Mill Bell keepsake before climbing back down the loft ladder! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
       "mill_loft_window": [
         "^Through the tall sunlit loft window, all of Cloverhollow stretches out like a watercolor postcard: red school roofs, Meadow Park's green treetops, and the sparkling mill creek below! ",
         "#",
@@ -22892,6 +22912,26 @@
           ],
           "#f": 1
         }
+      ],
+      "grotto_heart_grab_keepsake": [
+        "^Wait! Don't leave the sanctuary yet — the glowing treasure chest by the central pedestal is shining for us! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^Let's open it and take the Sea-Glass Chorus Pearl keepsake before heading back out! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
+        "/#",
+        "\n",
+        "done",
+        null
       ],
       "sea_glass_chorus_pearl": [
         "ev",
@@ -27145,6 +27185,45 @@
         }
       ],
       "cavern_warp_locked": [
+        "ev",
+        {
+          "VAR?": "cavern_deep_cleared"
+        },
+        "/ev",
+        [
+          {
+            "->": ".^.b",
+            "c": true
+          },
+          {
+            "b": [
+              "\n",
+              "^Wait! Don't head through the crystal warp without opening the glowing treasure chest on the northern pedestal! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: surprised",
+              "/#",
+              "\n",
+              "^The Prism Tuning Fork is waiting right inside for us! ",
+              "#",
+              "^speaker: Fae ",
+              "/#",
+              "#",
+              "^expr: happy",
+              "/#",
+              "\n",
+              "done",
+              {
+                "->": ".^.^.^.4"
+              },
+              null
+            ]
+          }
+        ],
+        "nop",
+        "\n",
         "^A tall stone archway rises in the northeast wall, its crystal glyphs sleeping while purple fizz swirls through the chamber. ",
         "#",
         "^speaker: Fae ",
@@ -27159,6 +27238,26 @@
         "/#",
         "#",
         "^expr: determined",
+        "/#",
+        "\n",
+        "done",
+        null
+      ],
+      "cavern_heart_grab_keepsake": [
+        "^Hold on! Look at the glowing treasure chest sparkling on the northern quartz pedestal! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: surprised",
+        "/#",
+        "\n",
+        "^Let's open it and grab the Prism Tuning Fork keepsake before we leave the Geode Heart Chamber! ",
+        "#",
+        "^speaker: Fae ",
+        "/#",
+        "#",
+        "^expr: happy",
         "/#",
         "\n",
         "done",

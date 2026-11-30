@@ -68,6 +68,14 @@ export function resolveLateAct1Objective(
       "Meow! Let's explore Old Cloverhollow Mill past the playing field and unlock the Bell Loft!",
     );
   }
+  if (!isSet("mill_bell_keepsake")) {
+    return goal(
+      "mill-loft",
+      [{ kind: "interactable", id: "mill-brass-bell" }],
+      "Mill Bell Treasure Chest",
+      "Meow! Let's open the glowing treasure chest in the Bell Loft for the Brass Mill Bell!",
+    );
+  }
   if (!calmed("taco-chef")) {
     const anchors: AnchorSpec[] = isSet("taco_chef_out")
       ? [{ kind: "critter", id: "taco-chef" }, { kind: "interactable", id: "taco-flyer" }]
@@ -135,6 +143,14 @@ export function resolveAct2ExpansionObjective(
       "Meow! Let's descend into Sunken Sea-Glass Grotto beneath Starlight Island!",
     );
   }
+  if (!isSet("sea_glass_pearl")) {
+    return goal(
+      "grotto-heart",
+      [{ kind: "interactable", id: "sea-glass-chorus-pearl" }],
+      "Sanctuary Treasure Chest",
+      "Meow! Open the glowing chest in Pearl Chorus Sanctuary for the Sea-Glass Chorus Pearl!",
+    );
+  }
   return null;
 }
 
@@ -143,7 +159,17 @@ export function resolveAct3CavernDeepObjective(
   calmed: (id: string) => boolean,
   goal: GoalBuilder,
 ): WayfinderObjective | null {
-  if (calmed("quartz-guardian")) return null;
+  if (calmed("quartz-guardian")) {
+    if (!isSet("prism_tuning_fork")) {
+      return goal(
+        "cavern-heart",
+        [{ kind: "interactable", id: "prism-tuning-fork" }],
+        "Geode Treasure Chest",
+        "Meow! Open the glowing chest on the northern pedestal for the Prism Tuning Fork!",
+      );
+    }
+    return null;
+  }
   if (isSet("cavern_resonance_solved")) {
     return goal(
       "cavern-heart",

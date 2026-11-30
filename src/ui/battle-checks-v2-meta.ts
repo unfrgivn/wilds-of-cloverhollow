@@ -134,6 +134,9 @@ export type AccessibleClickEvent = { readonly detail: number };
 export type AccessibleKeyEvent = {
   readonly key: string;
   readonly repeat?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  readonly altKey?: boolean;
   preventDefault: () => void;
   stopPropagation: () => void;
 };
@@ -165,6 +168,7 @@ export function bindAccessibleActionButton(
     if (event.detail === 0 && canFire()) onActivate();
   });
   button.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if ((event.key === "Enter" || event.key === " ") && event.repeat !== true && canFire()) {
       event.preventDefault();
       event.stopPropagation();

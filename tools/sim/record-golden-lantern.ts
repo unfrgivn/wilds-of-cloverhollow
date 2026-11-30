@@ -143,6 +143,10 @@ play.approach("critter:quartz-guardian");
 play.talk("critter:quartz-guardian");
 if (world.storyVariable(play.state().ink, "cavern_deep_cleared") !== true)
   throw new Error("cavern_deep_cleared not set");
+play.approach("prism-tuning-fork");
+play.talk("prism-tuning-fork");
+if (world.storyVariable(play.state().ink, "prism_tuning_fork") !== true)
+  throw new Error("prism_tuning_fork not collected");
 play.navigate({ x: 1095, y: 425 }, 10);
 play.through("cavern");
 if (play.state().area !== "cavern") throw new Error("cavern warp didn't return to cavern");

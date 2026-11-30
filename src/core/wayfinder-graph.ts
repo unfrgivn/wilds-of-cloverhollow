@@ -170,6 +170,13 @@ export function areaWayfinderEdges(
     const targetAreaId = trigger.target.area;
     if (world.areas[targetAreaId] === undefined) continue;
     if (trigger.requires !== undefined && !isSet(trigger.requires.variable)) continue;
+    if (
+      trigger.requiresAfterBoss !== undefined &&
+      state.critters[trigger.requiresAfterBoss.critter] === "calm" &&
+      !isSet(trigger.requiresAfterBoss.variable)
+    ) {
+      continue;
+    }
     edges.push({
       from: areaId,
       to: targetAreaId,

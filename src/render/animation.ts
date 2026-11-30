@@ -4,6 +4,7 @@ import {
   npcVisible,
   presentCritters,
   type Battle,
+  type Critter,
   type CutscenePose,
   type Direction,
   type PartyAttention,
@@ -338,4 +339,13 @@ export function selectNpcOverworldPose(params: {
     }
   }
   return cutscenePose !== undefined ? selectCutsceneSpritePose(npcId, cutscenePose, facing) : null;
+}
+
+export function critterFrameFacesRight(
+  critter: Pick<Critter, "facesRight">,
+  frame: string,
+): boolean {
+  if (critter.facesRight === undefined) return false;
+  if (critter.facesRight === "all") return true;
+  return critter.facesRight.some((entry) => entry === frame);
 }

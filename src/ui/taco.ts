@@ -104,6 +104,7 @@ export function createTaco(
     if (event.detail === 0 && lastView?.phase === "ready") onCancel();
   });
   escape.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     event.stopPropagation();
@@ -143,6 +144,7 @@ export function createTaco(
       if (event.detail === 0 && lastView?.phase === "serving") onPickTopping(topping);
     });
     button.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       event.stopPropagation();

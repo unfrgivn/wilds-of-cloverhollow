@@ -4,6 +4,7 @@
   "name": "Fizzy Millkeeper Bram",
   "calmName": "Millkeeper Bram",
   "atlas": "assets/critters/mill-keeper/mill-keeper.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 255.3,
     "y": 252.9

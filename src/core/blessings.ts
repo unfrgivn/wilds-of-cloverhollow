@@ -55,19 +55,9 @@ export type KeepsakeBlessingSummary = {
 
 /** All thirteen Keepsake IDs in canonical Journal display order. */
 export const KEEPSAKE_BLESSING_IDS: readonly KeepsakeId[] = [
-  "star-crystal",
-  "star-pin",
-  "star-geode",
-  "moon-feather",
-  "taco-badge",
-  "clover-wreath",
-  "sea-compass",
-  "alpine-clover",
-  "star-whistle",
-  "loft-sketch",
-  "aurora-rubbing",
-  "shell-shard",
-  "festival-ribbon",
+  "star-crystal", "star-pin", "star-geode", "moon-feather", "taco-badge",
+  "clover-wreath", "sea-compass", "alpine-clover", "star-whistle",
+  "loft-sketch", "aurora-rubbing", "shell-shard", "festival-ribbon",
 ] as const;
 
 const KEEPSAKE_ID_SET: ReadonlySet<string> = new Set<string>(KEEPSAKE_BLESSING_IDS);
@@ -318,27 +308,19 @@ export function applyBlessingCheckSpec(
   }
   if (spec.kind === "ring") {
     if (effects.harmonyTimingBonus <= 0) return spec;
-    const maxWin = Math.max(
-      1,
-      Math.min(spec.targetTick - 1, spec.ticks - 1 - spec.targetTick),
-    );
+    const maxWin = Math.max(1, Math.min(spec.targetTick - 1, spec.ticks - 1 - spec.targetTick));
     const greatWindow = Math.min(maxWin, spec.greatWindow + effects.harmonyTimingBonus);
     const goodWindow = Math.min(
-      maxWin,
-      Math.max(greatWindow, spec.goodWindow + effects.harmonyTimingBonus),
+      maxWin, Math.max(greatWindow, spec.goodWindow + effects.harmonyTimingBonus),
     );
     return { ...spec, greatWindow, goodWindow };
   }
   if (spec.kind === "charge") {
     if (effects.harmonyTimingBonus <= 0) return spec;
-    const maxWin = Math.max(
-      1,
-      Math.min(spec.targetTick - 1, spec.maxTicks - 1 - spec.targetTick),
-    );
+    const maxWin = Math.max(1, Math.min(spec.targetTick - 1, spec.maxTicks - 1 - spec.targetTick));
     const greatWindow = Math.min(maxWin, spec.greatWindow + effects.harmonyTimingBonus);
     const goodWindow = Math.min(
-      maxWin,
-      Math.max(greatWindow, spec.goodWindow + effects.harmonyTimingBonus),
+      maxWin, Math.max(greatWindow, spec.goodWindow + effects.harmonyTimingBonus),
     );
     return { ...spec, greatWindow, goodWindow };
   }

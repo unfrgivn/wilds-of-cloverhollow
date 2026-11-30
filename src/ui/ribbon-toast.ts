@@ -5,7 +5,6 @@ import { createMeritRibbonEmblem } from "./journal-ribbons";
 import type { MeritRibbonEntry, MeritRibbonId } from "../core/ribbons";
 
 export const RIBBON_TOAST_DURATION_MS = 3200;
-
 export type RibbonToastProgress = { earned: number; total: number };
 
 /** Formats live Valley Merit Ribbon tally for the toast pill (golden star when complete). */
@@ -19,9 +18,7 @@ export function formatRibbonToastProgress(
 
 export type RibbonToast = {
   enqueue: (ribbons: readonly MeritRibbonEntry[], progress?: RibbonToastProgress) => void;
-  clear: () => void;
-  visible: () => boolean;
-  currentId: () => MeritRibbonId | null;
+  clear: () => void; visible: () => boolean; currentId: () => MeritRibbonId | null;
 };
 
 type QueuedRibbon = { ribbon: MeritRibbonEntry; progress?: RibbonToastProgress };
@@ -35,6 +32,7 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true");
+  setAttribute(toast, "tabindex", "0");
   toast.hidden = true;
 
   const emblemWrap = element("span", "ribbon-toast-emblem", toast);
@@ -51,29 +49,20 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
   let timer: number | null = null;
 
   const clearTimer = (): void => {
-    if (timer !== null) {
-      window.clearTimeout(timer);
-      timer = null;
-    }
+    if (timer !== null) { window.clearTimeout(timer); timer = null; }
   };
 
   const hideNow = (): void => {
-    active = null;
-    toast.hidden = true;
+    active = null; toast.hidden = true;
     toast.removeAttribute("data-ribbon-id");
     toast.style.removeProperty("--ribbon-accent");
-    count.hidden = true;
-    count.classList.remove("is-complete");
-    setText(count, "");
+    count.hidden = true; count.classList.remove("is-complete"); setText(count, "");
   };
 
   const showNext = (): void => {
     clearTimer();
     const next = queue.shift();
-    if (next === undefined) {
-      hideNow();
-      return;
-    }
+    if (next === undefined) { hideNow(); return; }
     const { ribbon, progress } = next;
     const earnedRibbon: MeritRibbonEntry = ribbon.earned ? ribbon : { ...ribbon, earned: true };
     active = earnedRibbon;
@@ -83,51 +72,42 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
     if (progress !== undefined) {
       const badge = formatRibbonToastProgress(progress);
       setText(count, badge.text);
-      count.classList.toggle("is-complete", badge.complete);
-      count.hidden = false;
+      count.classList.toggle("is-complete", badge.complete); count.hidden = false;
     } else {
-      count.hidden = true;
-      count.classList.remove("is-complete");
-      setText(count, "");
+      count.hidden = true; count.classList.remove("is-complete"); setText(count, "");
     }
     setText(title, `${earnedRibbon.title} ★`);
     toast.hidden = false;
-    timer = window.setTimeout(() => {
-      timer = null;
-      showNext();
-    }, RIBBON_TOAST_DURATION_MS);
+    timer = window.setTimeout(() => { timer = null; showNext(); }, RIBBON_TOAST_DURATION_MS);
   };
 
   toast.addEventListener("click", (event) => {
     if (toast.hidden || active === null) return;
-    event.stopPropagation();
-    showNext();
+    event.stopPropagation(); showNext();
+  });
+  toast.addEventListener("keydown", (event) => {
+    if (
+      toast.hidden || active === null || event.repeat ||
+      event.ctrlKey || event.metaKey || event.altKey
+    ) return;
+    if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
+      event.preventDefault(); event.stopPropagation(); showNext();
+    }
   });
 
   const enqueue = (
-    ribbons: readonly MeritRibbonEntry[],
-    progress?: RibbonToastProgress,
+    ribbons: readonly MeritRibbonEntry[], progress?: RibbonToastProgress,
   ): void => {
     for (const ribbon of ribbons) {
-      const alreadyActive = active?.id === ribbon.id;
-      const alreadyQueued = queue.some((item) => item.ribbon.id === ribbon.id);
-      if (!alreadyActive && !alreadyQueued) {
+      if (active?.id !== ribbon.id && !queue.some((item) => item.ribbon.id === ribbon.id)) {
         queue.push(progress !== undefined ? { ribbon, progress } : { ribbon });
       }
     }
     if (active === null && queue.length > 0) showNext();
   };
 
-  const clear = (): void => {
-    clearTimer();
-    queue.length = 0;
-    hideNow();
-  };
-
   return {
-    enqueue,
-    clear,
-    visible: () => !toast.hidden && active !== null,
-    currentId: () => active?.id ?? null,
+    enqueue, clear: () => { clearTimer(); queue.length = 0; hideNow(); },
+    visible: () => !toast.hidden && active !== null, currentId: () => active?.id ?? null,
   };
 }

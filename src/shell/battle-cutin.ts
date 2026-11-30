@@ -1,18 +1,45 @@
-import type { Battle } from "../core";
+import type { Battle, BattleAmbush, FirstStrikeTool } from "../core";
 
-export type BattleCutinKind = "dual-combo" | "harmony-combo" | "tier3-ultimate";
+export type BattleCutinKind =
+  | "dual-combo" | "harmony-combo" | "tier3-ultimate" | "first-strike" | "ambush";
 
 export type BattleCutinCastId = "fae" | "maddie" | "sue" | "jordan";
 
 export type BattleCutinView = {
-  id: string;
-  kind: BattleCutinKind;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
+  id: string; kind: BattleCutinKind; eyebrow: string; title: string; subtitle: string;
   castIds: readonly BattleCutinCastId[];
-  expression: "happy" | "determined";
-  accentHex: string;
+  expression: "happy" | "determined" | "surprised"; accentHex: string;
+};
+
+const FIRST_STRIKE_CUTINS: Readonly<Record<FirstStrikeTool, BattleCutinView>> = {
+  lasso: {
+    id: "opening:lasso", kind: "first-strike", eyebrow: "➰ FIRST-STRIKE!",
+    title: "Rainbow Lasso Snag!", subtitle: "Bonus Calm + Tangled",
+    castIds: ["fae"], expression: "determined", accentHex: "#e06da8",
+  },
+  lantern: {
+    id: "opening:lantern", kind: "first-strike", eyebrow: "✦ FIRST-STRIKE!",
+    title: "Blacklight Flash!", subtitle: "Auto-Peek + Distracted",
+    castIds: ["fae"], expression: "determined", accentHex: "#c99626",
+  },
+  flute: {
+    id: "opening:flute", kind: "first-strike", eyebrow: "♪ FIRST-STRIKE!",
+    title: "Harmony Chime!", subtitle: "Bonus Calm + Sparkle",
+    castIds: ["fae"], expression: "happy", accentHex: "#7b63c9",
+  },
+};
+
+const AMBUSH_CUTINS: Readonly<Record<BattleAmbush, BattleCutinView>> = {
+  player: {
+    id: "opening:sneak", kind: "first-strike", eyebrow: "★ SNEAK-UP!",
+    title: "Surprise Hit!", subtitle: "Bonus Opening Calm!",
+    castIds: ["fae"], expression: "happy", accentHex: "#5c9148",
+  },
+  enemy: {
+    id: "opening:ambush", kind: "ambush", eyebrow: "! WATCH OUT",
+    title: "Critter Ambush!", subtitle: "Critter acts first!",
+    castIds: ["fae"], expression: "surprised", accentHex: "#d95b72",
+  },
 };
 
 const BATTLE_CUTINS: Readonly<Record<string, BattleCutinView>> = {
@@ -59,11 +86,17 @@ const BATTLE_CUTINS: Readonly<Record<string, BattleCutinView>> = {
 };
 
 /**
- * Pure zero-DOM projector mapping active Friendship Synergy Combos & Lv 9-12
- * Tier-3 Signature Ultimates to their painted watercolor cut-in callout ribbon.
+ * Pure zero-DOM projector mapping opening First-Strikes / Sneak-Up / Ambush
+ * intros, Friendship Synergy Combos & Lv 9-12 Tier-3 Ultimates to cut-ins.
  */
 export function projectBattleCutin(battle: Battle | null): BattleCutinView | null {
-  if (battle === null || battle.command === null) return null;
+  if (battle === null) return null;
+  if (battle.phase === "intro") {
+    if (battle.firstStrike !== undefined) return FIRST_STRIKE_CUTINS[battle.firstStrike];
+    if (battle.ambush !== undefined) return AMBUSH_CUTINS[battle.ambush];
+    return null;
+  }
+  if (battle.command === null) return null;
   if (battle.phase !== "check" && battle.phase !== "result") return null;
   if (battle.phase === "check" && battle.check?.side === "critter") return null;
   return BATTLE_CUTINS[battle.command] ?? null;

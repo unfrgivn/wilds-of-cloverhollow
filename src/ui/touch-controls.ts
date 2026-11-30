@@ -284,7 +284,7 @@ export function mountTouchControls(): TouchInput {
       arrow.setAttribute("aria-label", name);
       arrow.addEventListener("pointerdown", (event) => {
         event.preventDefault();
-        arrow.setPointerCapture(event.pointerId);
+        try { arrow.setPointerCapture(event.pointerId); } catch { /* ignore */ }
         input.holdArrow(direction);
         if (tap) input.tapArrow(direction);
       });
@@ -357,7 +357,7 @@ export function mountTouchControls(): TouchInput {
   });
   trace.addEventListener("pointerdown", (event) => {
     event.preventDefault();
-    trace.setPointerCapture(event.pointerId);
+    try { trace.setPointerCapture(event.pointerId); } catch { /* ignore */ }
     input.beginTrace(event);
   });
   trace.addEventListener("pointermove", (event) => input.moveTrace(event));

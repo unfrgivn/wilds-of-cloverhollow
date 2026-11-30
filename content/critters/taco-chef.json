@@ -4,6 +4,10 @@
   "name": "Fizzy Chef Mateo",
   "calmName": "Chef Mateo",
   "atlas": "assets/critters/taco-chef/taco-chef.json",
+  "facesRight": [
+    "chaos_idle_01",
+    "soothed_01"
+  ],
   "auraCentre": {
     "x": 258.7,
     "y": 260.72

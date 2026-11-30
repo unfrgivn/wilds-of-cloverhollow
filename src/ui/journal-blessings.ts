@@ -1,8 +1,9 @@
 import "./journal-blessings.css";
 import { element, setAttribute, setText } from "./dom";
+import { cycleIndex } from "./journal-nav";
 import {
-  evaluateKeepsakeBlessingsFromIds,
-  keepsakeBlessingFor,
+  evaluateKeepsakeBlessingsFromIds, KEEPSAKE_BLESSING_IDS, keepsakeBlessingFor,
+  type KeepsakeBlessingEntry,
 } from "../core/blessings";
 import type { KeepsakeId } from "../core/journal";
 
@@ -18,6 +19,11 @@ export type JournalTreasuresBlessingsStrip = {
   root: HTMLDivElement;
   update: (ownedIds: readonly KeepsakeId[]) => void;
 };
+
+/** Pure accessible progress label for the Field Treasures Dream Blessings meter. */
+export function formatBlessingsProgressLabel(active: number, total: number): string {
+  return `Dream Blessings progress: ${active} of ${total} active`;
+}
 
 /** Pure inner SVG markup for a hand-inked sparkle star badge (zero `<text>` nodes). */
 export function blessingStarMarkup(accent: string): string {
@@ -68,26 +74,89 @@ export function createBlessingPlaque(): JournalBlessingPlaque {
       setText(effect, blessing.effectNote);
       setText(summary, blessing.summary);
     },
-    hide: () => {
-      root.hidden = true;
-    },
+    hide: () => { root.hidden = true; },
   };
 }
 
 /** Creates the compact Dream Blessings summary strip for the Journal Field Treasures Card. */
 export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip {
+  const totalCount = KEEPSAKE_BLESSING_IDS.length;
   const root = element("div", "journal-treasures-blessings");
   const head = element("div", "journal-treasures-blessings-head");
   const label = element("span", "journal-treasures-blessings-label");
-  head.append(label);
+  const meter = element("div", "journal-blessings-meter");
+  meter.setAttribute("role", "progressbar");
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", String(totalCount));
+  meter.setAttribute("aria-valuenow", "0");
+  meter.setAttribute("aria-label", formatBlessingsProgressLabel(0, totalCount));
+  const meterFill = element("div", "journal-blessings-meter-fill");
+  meter.append(meterFill);
+  head.append(label, meter);
+
   const chips = element("div", "journal-treasures-blessings-chips");
   chips.hidden = true;
-  root.append(head, chips);
+
+  const inspector = element("div", "journal-blessing-inspector");
+  inspector.setAttribute("role", "status");
+  inspector.setAttribute("aria-live", "polite");
+  inspector.setAttribute("aria-atomic", "true");
+  inspector.hidden = true;
+  const inspectorHead = element("div", "journal-blessing-inspector-head");
+  const inspectorStar = element("span", "journal-blessing-inspector-star");
+  const inspectorCat = element("span", "journal-blessing-inspector-cat");
+  const inspectorTitle = element("span", "journal-blessing-inspector-title");
+  const inspectorEffect = element("span", "journal-blessing-inspector-effect");
+  inspectorHead.append(inspectorStar, inspectorCat, inspectorTitle, inspectorEffect);
+  const inspectorSummary = element("p", "journal-blessing-inspector-summary");
+  inspector.append(inspectorHead, inspectorSummary);
+  root.append(head, chips, inspector);
+
+  let selectedId: KeepsakeId | null = null;
+  let lastOwnedKey: string | null = null;
+  let activeEntries: readonly KeepsakeBlessingEntry[] = [];
+  const chipButtons = new Map<KeepsakeId, HTMLButtonElement>();
+
+  const syncInspector = (): void => {
+    for (const [id, btn] of chipButtons) {
+      setAttribute(btn, "aria-pressed", String(selectedId === id));
+    }
+    const chosen =
+      selectedId === null ? undefined : activeEntries.find((entry) => entry.id === selectedId);
+    if (chosen === undefined) { selectedId = null; inspector.hidden = true; return; }
+    inspector.hidden = false;
+    setAttribute(inspector, "data-blessing", chosen.id);
+    setAttribute(inspector, "data-category", chosen.category);
+    inspector.style.borderLeftColor = chosen.accent;
+    inspectorStar.replaceChildren(createBlessingStarIcon(chosen.accent));
+    setText(inspectorCat, chosen.category.toUpperCase());
+    setText(inspectorTitle, chosen.title);
+    setText(inspectorEffect, chosen.effectNote);
+    setText(inspectorSummary, chosen.summary);
+  };
+
+  chips.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const k = event.key;
+    if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home" && k !== "End") return;
+    const list = [...chipButtons.values()].filter((btn) => !btn.hidden && !btn.disabled);
+    if (list.length === 0) return;
+    const active = event.target instanceof HTMLElement
+      ? event.target.closest<HTMLButtonElement>(".journal-blessing-chip") : null;
+    const idx = active === null ? -1 : list.indexOf(active);
+    const target = k === "Home" ? list[0] : k === "End" ? list[list.length - 1]
+      : list[cycleIndex(idx, list.length, k === "ArrowRight" ? 1 : -1)];
+    if (target === undefined) return;
+    event.preventDefault(); event.stopPropagation();
+    target.focus({ preventScroll: true }); target.scrollIntoView?.({ block: "nearest" });
+  });
 
   return {
     root,
     update: (ownedIds) => {
       const summary = evaluateKeepsakeBlessingsFromIds(ownedIds);
+      const activeBlessings = summary.blessings.filter((entry) => entry.active);
+      const ownedKey = activeBlessings.map((entry) => entry.id).join(",");
       root.classList.toggle("is-complete", summary.complete);
       setAttribute(root, "data-complete", String(summary.complete));
       setAttribute(root, "data-active", String(summary.active));
@@ -97,19 +166,44 @@ export function createTreasuresBlessingsStrip(): JournalTreasuresBlessingsStrip 
           ? `★ ${summary.active}/${summary.total} All Dream Blessings Active!`
           : `✦ Dream Blessings · ${summary.active}/${summary.total} Active`,
       );
-      const activeBlessings = summary.blessings.filter((entry) => entry.active);
-      chips.hidden = activeBlessings.length === 0;
-      chips.replaceChildren(
-        ...activeBlessings.map((blessing) => {
-          const chip = element("span", "journal-blessing-chip");
-          setAttribute(chip, "data-blessing", blessing.id);
-          chip.style.setProperty("--blessing-accent", blessing.accent);
-          const dot = element("span", "journal-blessing-dot");
-          dot.setAttribute("aria-hidden", "true");
-          chip.append(dot, blessing.title);
-          return chip;
-        }),
-      );
+      const pct = summary.total > 0 ? Math.round((summary.active / summary.total) * 100) : 0;
+      meter.classList.toggle("is-complete", summary.complete);
+      setAttribute(meter, "aria-valuemax", String(summary.total));
+      setAttribute(meter, "aria-valuenow", String(summary.active));
+      const progressLabel = formatBlessingsProgressLabel(summary.active, summary.total);
+      setAttribute(meter, "aria-label", progressLabel);
+      meterFill.style.width = `${pct}%`;
+
+      activeEntries = activeBlessings;
+      if (selectedId !== null && !activeBlessings.some((e) => e.id === selectedId)) {
+        selectedId = null;
+      }
+      if (ownedKey !== lastOwnedKey) {
+        lastOwnedKey = ownedKey;
+        chips.hidden = activeBlessings.length === 0;
+        chipButtons.clear();
+        chips.replaceChildren(
+          ...activeBlessings.map((blessing) => {
+            const chip = element("button", "journal-blessing-chip");
+            chip.type = "button";
+            setAttribute(chip, "data-blessing", blessing.id);
+            setAttribute(chip, "aria-pressed", String(selectedId === blessing.id));
+            setAttribute(chip, "aria-label", `Inspect ${blessing.title}: ${blessing.effectNote}`);
+            chip.style.setProperty("--blessing-accent", blessing.accent);
+            const dot = element("span", "journal-blessing-dot");
+            dot.setAttribute("aria-hidden", "true");
+            chip.append(dot, blessing.title);
+            chip.addEventListener("click", () => {
+              selectedId = selectedId === blessing.id ? null : blessing.id;
+              syncInspector();
+              if (!inspector.hidden) inspector.scrollIntoView?.({ block: "nearest" });
+            });
+            chipButtons.set(blessing.id, chip);
+            return chip;
+          }),
+        );
+      }
+      syncInspector();
     },
   };
 }

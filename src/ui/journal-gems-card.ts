@@ -16,8 +16,7 @@ export function stepGemLedgerFilter(current: GemLedgerFilter, delta: -1 | 1): Ge
 
 /** Filters Star Gem entries by the active Star Gem Ledger filter pill. */
 export function filterStarGems<T extends { found: boolean }>(
-  gems: readonly T[],
-  filter: GemLedgerFilter,
+  gems: readonly T[], filter: GemLedgerFilter,
 ): T[] {
   if (filter === "found") return gems.filter((entry) => entry.found);
   if (filter === "hidden") return gems.filter((entry) => !entry.found);
@@ -26,21 +25,17 @@ export function filterStarGems<T extends { found: boolean }>(
 
 /** Friendly empty-state copy when a filtered Star Gem pool has zero matches. */
 export function emptyGemFilterMessage(filter: GemLedgerFilter): string {
-  if (filter === "found") {
+  if (filter === "found")
     return "No Star Gems found yet — follow Grandpa Barnaby's field hints across Cloverhollow!";
-  }
-  if (filter === "hidden") {
+  if (filter === "hidden")
     return "★ All 7 Valley Star Gems found — none left hidden anywhere in Cloverhollow!";
-  }
   return "No Star Gems recorded in this ledger yet.";
 }
 
 export function createHeaderEmblem(): SVGSVGElement {
   const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("class", "journal-gems-emblem");
-  svg.setAttribute("viewBox", "0 0 20 20");
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = gemMarkup;
+  svg.setAttribute("class", "journal-gems-emblem"); svg.setAttribute("viewBox", "0 0 20 20");
+  svg.setAttribute("aria-hidden", "true"); svg.innerHTML = gemMarkup;
   return svg;
 }
 
@@ -74,27 +69,22 @@ export function createStarGemIcon(color: string, found: boolean): SVGSVGElement 
 }
 
 export function makeGemButton(cls: string, ariaLabel: string, text: string): HTMLButtonElement {
-  const btn = element("button", cls);
-  btn.type = "button";
-  setAttribute(btn, "aria-label", ariaLabel);
-  btn.textContent = text;
+  const btn = element("button", cls); btn.type = "button";
+  setAttribute(btn, "aria-label", ariaLabel); btn.textContent = text;
   return btn;
 }
 
 export function gemGridColumns(grid: HTMLElement): number {
   if (typeof window === "undefined") return 2;
   const raw = window.getComputedStyle(grid).gridTemplateColumns.trim();
-  if (raw !== "" && raw !== "none" && !raw.includes("(")) {
+  if (raw !== "" && raw !== "none" && !raw.includes("("))
     return Math.max(1, raw.split(/\s+/).length);
-  }
   return window.innerWidth <= 560 ? 1 : 2;
 }
 
 export function buildGemTile(entry: StarGemEntry): HTMLDivElement {
   const cls = entry.found ? "journal-gem-tile is-found" : "journal-gem-tile is-missing";
-  const tile = element("div", cls);
-  tile.tabIndex = 0;
-  setAttribute(tile, "role", "listitem");
+  const tile = element("div", cls); tile.tabIndex = 0; setAttribute(tile, "role", "listitem");
   const ariaLabel = entry.found
     ? `${entry.name} (${entry.areaName}) — Found: ${entry.foundNote}`
     : `Undiscovered Star Gem (${entry.areaName}) — Not yet found: ${entry.hint}`;
@@ -102,8 +92,7 @@ export function buildGemTile(entry: StarGemEntry): HTMLDivElement {
   tile.title = entry.found
     ? `${entry.name} (${entry.areaName})`
     : `Undiscovered Star Gem · ${entry.areaName}`;
-  setAttribute(tile, "data-gem", entry.id);
-  setAttribute(tile, "data-found", String(entry.found));
+  setAttribute(tile, "data-gem", entry.id); setAttribute(tile, "data-found", String(entry.found));
   const iconWrap = element("div", "journal-gem-icon-wrap");
   if (entry.found) iconWrap.style.borderColor = entry.color;
   iconWrap.append(createStarGemIcon(entry.color, entry.found));
@@ -112,12 +101,10 @@ export function buildGemTile(entry: StarGemEntry): HTMLDivElement {
   const name = element("span", "journal-gem-name");
   if (entry.found) {
     name.textContent = `${entry.name} ★`;
-    const area = element("span", "journal-gem-area");
-    area.textContent = entry.areaName;
+    const area = element("span", "journal-gem-area"); area.textContent = entry.areaName;
     top.append(name, area);
   } else {
-    name.textContent = `Undiscovered · ${entry.areaName}`;
-    top.append(name);
+    name.textContent = `Undiscovered · ${entry.areaName}`; top.append(name);
   }
   const note = element("p", entry.found ? "journal-gem-note" : "journal-gem-note is-hint");
   note.textContent = entry.found ? entry.foundNote : entry.hint;
@@ -134,22 +121,48 @@ export function geodePipLabel(entry: Pick<StarGemEntry, "name" | "areaName" | "f
 }
 
 export function buildGeodePip(
-  entry: StarGemEntry,
-  onSelect?: (id: string) => void,
+  entry: StarGemEntry, onSelect?: (id: string) => void,
 ): HTMLButtonElement {
-  const cls = entry.found
-    ? "journal-gems-geode-pip is-found"
-    : "journal-gems-geode-pip is-missing";
+  const cls = entry.found ? "journal-gems-geode-pip is-found" : "journal-gems-geode-pip is-missing";
   const pip = element("button", cls);
   pip.type = "button";
   const label = geodePipLabel(entry);
   setAttribute(pip, "aria-label", label);
   pip.title = label;
-  setAttribute(pip, "data-gem", entry.id);
-  setAttribute(pip, "data-found", String(entry.found));
+  setAttribute(pip, "data-gem", entry.id); setAttribute(pip, "data-found", String(entry.found));
   const dot = element("span", "journal-gems-geode-dot", pip);
   setAttribute(dot, "aria-hidden", "true");
   if (entry.found) dot.style.backgroundColor = entry.color;
   pip.addEventListener("click", () => onSelect?.(entry.id));
   return pip;
+}
+
+export type GeodePipFocusable = { focus: (options?: FocusOptions) => void };
+export type GeodePipStrip = {
+  contains: (node: unknown) => boolean;
+  querySelectorAll: (selector: string) => Iterable<GeodePipFocusable>;
+};
+
+const isDomStrip = (geode: HTMLElement | GeodePipStrip): geode is HTMLElement =>
+  typeof HTMLElement !== "undefined" && geode instanceof HTMLElement;
+
+/** Steps horizontal roving keyboard focus across Rainbow Geode jump pips. */
+export function stepGeodePipFocus(
+  geode: HTMLElement | GeodePipStrip, active: Element | GeodePipFocusable | null, key: string,
+): boolean {
+  if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") return false;
+  let pips: GeodePipFocusable[];
+  if (isDomStrip(geode)) {
+    if (!(active instanceof HTMLButtonElement) || !geode.contains(active)) return false;
+    pips = [...geode.querySelectorAll<HTMLButtonElement>(".journal-gems-geode-pip")];
+  } else {
+    if (active === null || !geode.contains(active)) return false;
+    pips = [...geode.querySelectorAll(".journal-gems-geode-pip")];
+  }
+  const idx = pips.findIndex((pip) => pip === active);
+  if (idx < 0 || pips.length === 0) return false;
+  const next = key === "Home" ? 0 : key === "End" ? pips.length - 1
+    : cycleIndex(idx, pips.length, key === "ArrowRight" ? 1 : -1);
+  pips[next]?.focus({ preventScroll: true });
+  return true;
 }

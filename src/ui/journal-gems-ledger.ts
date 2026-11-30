@@ -3,7 +3,8 @@ import "./journal-gems-filters.css";
 import { element, setAttribute, setText } from "./dom";
 import {
   GEM_LEDGER_FILTERS, buildGemTile, buildGeodePip, createHeaderEmblem, emptyGemFilterMessage,
-  filterStarGems, gemGridColumns, makeGemButton, stepGemLedgerFilter, type GemLedgerFilter,
+  filterStarGems, gemGridColumns, makeGemButton, stepGemLedgerFilter, stepGeodePipFocus,
+  type GemLedgerFilter,
 } from "./journal-gems-card";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta,
@@ -14,7 +15,7 @@ import type { StarGemEntry } from "../core/journal";
 
 export {
   GEM_LEDGER_FILTERS, createStarGemIcon, emptyGemFilterMessage, filterStarGems, geodePipLabel,
-  stepGemLedgerFilter, type GemLedgerFilter,
+  stepGemLedgerFilter, stepGeodePipFocus, type GemLedgerFilter,
 } from "./journal-gems-card";
 
 export type JournalGemsLedger = {
@@ -190,11 +191,14 @@ export function createJournalGemsLedger(options?: {
       if (bDelta !== 0) {
         stop(); selectFilter(stepGemLedgerFilter(activeFilter, bDelta), true); return true;
       }
+      if (event.repeat && (key === "[" || key === "]" ||
+        event.code === "BracketLeft" || event.code === "BracketRight")) { stop(); return true; }
       const dFilter = GEM_LEDGER_FILTERS[modalDigitIndex(event, GEM_LEDGER_FILTERS.length)];
       if (dFilter !== undefined) { stop(); selectFilter(dFilter, true); return true; }
       if (key === "PageDown" || key === "PageUp") {
         stop(); applyModalScrollKey([grid, card], key); return true;
       }
+      if (stepGeodePipFocus(geode, active, key)) { stop(); return true; }
       const len = tiles.length;
       if (len === 0) return true;
       const cols = gemGridColumns(grid);

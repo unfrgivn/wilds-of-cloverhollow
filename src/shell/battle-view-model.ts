@@ -14,13 +14,12 @@ import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "..
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
 import { projectBattleCutin, type BattleCutinView } from "./battle-cutin";
 import {
-  formatPeekBlessingsSummary, formatPeekPinsSummary, projectBattleBlessings, projectBattlePins,
-  projectBattleWeather, type BattleLoadoutPin, type BattleWeatherPillView,
+  formatPeekBlessingsSummary, formatPeekPinsSummary, projectBattleBlessings,
+  projectBattleEncorePill, projectBattlePins, projectBattleWeather, type BattleEncorePillView,
+  type BattleLoadoutPin, type BattleWeatherPillView,
 } from "./battle-loadout";
-export type { BattleCutinView, BattleLoadoutPin, BattleWeatherPillView };
-
+export type { BattleCutinView, BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView };
 type PortraitFn = (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
-
 let lastInkTagsInput = "";
 let lastInkTagsOutput: readonly string[] = [];
 
@@ -250,6 +249,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
     ambush: battle?.ambush ?? null, portraits, equippedPins, cutin: projectBattleCutin(raw),
     weatherResonance: projectBattleWeather(state.area, state.tick, getCozyWeatherMode()),
+    encoreChallenge: projectBattleEncorePill(raw, state.encore?.trophies),
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
     popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
     peek: peekOpen ? battlePeekData(world, state, {

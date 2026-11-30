@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 521 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Minigame Escape (`fish.ts`, `taco.ts`) & Battle Field Guide Peek (`battle-peek-card.ts`) Desktop Shortcut Tooltips + Pure Zero-Cycle `battle-peek-card.ts` & `journal-camp-render.ts` Headroom Splits + iOS Device Build, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure — Strategy Bestiary (`0..36` Calmed Emerald-Gold), Backpack Charm Pins (`0..14` Owned Rose-Gold) & World Explorer Atlas (`0..54` Explored Sky-Gold + `45px` WebKit Touch Subpixel Hardening), 100% Whole-Game Modal Close & Primary-Action Desktop Shortcut Tooltip Closure + Historic 100% Global `<= 340`-Line `src/` Architecture Gate Across All 622 Non-`types.ts` Modules, Journal Shell Chrome / Ask Maddie / Save Bookmarks Shortcut Tooltips + journal-keepsakes/cutscene-steps Splits, Unified W3C ARIA 1.2 Mastery Progressbars Across Dream Encore Trophies, Cast Yearbook & Party Skill Book, 100% 14-of-14 Journal Modal Shortcut Tooltips + Permanent 101-CSS Full-A11y Floor, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout + Valley Merit Ribbons & Heart-to-Hearts Progressbars, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 522 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Live Dream Encore Star-Challenge Battle HUD Pill (`★★★` / `✦ Practice`, `ENCORE`, active Star Challenge chips, `+Coins`, unowned `🏆 Trophy` badge & defensive Peek/Cut-In/Phase-2 hiding, expanding the guarded CSS floor to `102` files), Minigame Escape & Battle Field Guide Peek Shortcut Tooltips + battle-peek-card/journal-camp-render Splits + iOS Device Build, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, 100% Whole-Game Modal Close & Primary-Action Shortcut Tooltips + Historic 100% Global `<= 340`-Line `src/` Architecture Gate Across All 623 Non-`types.ts` Modules, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7079,7 +7079,22 @@ trunks keep its two exits.
   `minigameWeatherIcon` SVG, sky label, and golden-mint `+2 <Feelings>` bonus pill
   for all 4 active outdoor skies (`sunshower`, `breeze-petals`, `snow-flurry`,
   `twilight-fireflies`), strictly `hidden` on `"clear"` skies and all indoor areas
-  so all 99/99 `ui-gallery` and legacy battle baselines remain 100% pixel-identical),
+  so all 99/99 `ui-gallery` and legacy battle baselines remain 100% pixel-identical;
+  plus Milestone 521's Live Dream Encore Star-Challenge Battle HUD Pill in
+  `src/shell/battle-loadout.ts` (`BattleEncoreChipView`, `BattleEncorePillView`,
+  `projectBattleEncorePill`), `src/shell/battle-view-model.ts`,
+  `src/ui/battle-encore-pill.{ts,css}`, and `src/ui/battle.ts`, showing the live
+  Star Challenge Rank (`★☆☆` / `★★☆` / `★★★`, or `✦ Practice` for 0 modifiers),
+  `ENCORE` eyebrow, active Star Challenge chips (`⚡ Brisk`, `✦ Surge`,
+  `♥ Pure Heart` with exact rule descriptions in `title` and `aria-label`), warm
+  gold `+Coins` reward chip, and radiant golden `🏆 Trophy` badge when `>= 1`
+  modifier is active and that boss's Clubhouse Trophy is still unowned, strictly
+  `null` / `hidden` outside active Encore fights and during `phase === "reward"`,
+  suppressing the legacy `.encore-battle-banner` cleanly while shown, yielding via
+  CSS `:has(...)` whenever `.battle-peek-card`, `.battle-cutin-ribbon`, or
+  `.battle-phase2-banner` opens, and docking cleanly clear of `.battle-portraits`,
+  `.battle-windup`, `.battle-calm`, `.battle-energy`, and stage sprites across
+  `1280x720` and `874x402` phone touch),
   known feelings
   (revealed after calming once or carrying the lantern, else a gentle hint),
   discovered favourite treats (revealed only after calming once so undiscovered

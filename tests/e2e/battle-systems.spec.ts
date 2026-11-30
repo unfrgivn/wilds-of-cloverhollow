@@ -1734,4 +1734,166 @@ test.describe("advanced battle systems", () => {
       }
     },
   );
+
+  test(
+    "@smoke Live Dream Encore Star-Challenge Battle HUD Pill (1280x720 + 874x402 phone touch)",
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const launchMrPipThreeStarEncore = async (): Promise<void> => {
+        await resetPaused(page, "festival");
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+        const base = await readState(page);
+        const patched = serializeSave({
+          ...base,
+          encore: { bosses: {}, trophies: [] },
+        });
+        const imported = await page.evaluate(async (saveJson) => {
+          const hook = window.__cloverhollow;
+          if (hook?.save.importBackup === undefined) return false;
+          return hook.save.importBackup(saveJson);
+        }, patched);
+        expect(imported).toBe(true);
+        await step(page, 2);
+
+        await walkToShrine(page);
+        await openShrineByDialogue(page);
+        const shrine = page.locator(".encore-shrine");
+        await expect(shrine).toBeVisible();
+
+        // Enable all 3 Star Challenges for a 3-Star rematch against Mr. Pip (trophy unowned).
+        await page.keyboard.press("Digit1");
+        await page.keyboard.press("Digit2");
+        await page.keyboard.press("Digit3");
+        await page.locator('[data-encore-boss="arcade-keeper"]').click();
+        await page.locator(".encore-launch").click();
+        await expect(shrine).toBeHidden();
+        await expect.poll(async () => (await readBattle(page)) !== null).toBe(true);
+
+        await advanceUntil(
+          page,
+          (b) => b?.phase === "command" && b.revealed >= b.message.length,
+        );
+        await step(page, 4);
+      };
+
+      const verifyEncorePill = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        checkTouchMenu: boolean,
+      ): Promise<void> => {
+        const pill = page.locator(".battle-encore-pill");
+        await expect(pill).toBeVisible();
+        await expect(pill).toHaveAttribute("role", "status");
+        await expect(pill).toHaveAttribute("aria-live", "polite");
+        await expect(pill).toHaveAttribute("aria-atomic", "true");
+        await expect(pill).toHaveAttribute("data-stars", "3");
+        await expect(pill.locator(".battle-encore-rank")).toHaveText("★★★");
+        await expect(pill.locator(".battle-encore-tag")).toHaveText("ENCORE");
+        await expect(pill.locator('[data-encore-mod="brisk-breeze"]')).toHaveText("⚡ Brisk");
+        await expect(pill.locator('[data-encore-mod="windup-surge"]')).toHaveText("✦ Surge");
+        await expect(pill.locator('[data-encore-mod="pure-heart"]')).toHaveText("♥ Pure Heart");
+        await expect(pill.locator('[data-encore-mod="brisk-breeze"]')).toHaveAttribute(
+          "title",
+          /Brisk Breeze:/,
+        );
+        await expect(pill.locator('[data-encore-mod="pure-heart"]')).toHaveAttribute(
+          "aria-label",
+          /Pure Heart:/,
+        );
+        await expect(pill.locator(".battle-encore-coins")).toHaveText("+45c");
+        await expect(pill.locator(".battle-encore-trophy")).toHaveText("🏆 Trophy");
+        await expect(page.locator(".encore-battle-banner")).toBeHidden();
+
+        const pillBox = await pill.boundingBox();
+        if (pillBox === null) {
+          throw new Error(`Expected .battle-encore-pill bounding box at ${width}x${height}`);
+        }
+        expect(pillBox.x).toBeGreaterThanOrEqual(0);
+        expect(pillBox.y).toBeGreaterThanOrEqual(0);
+        expect(pillBox.x + pillBox.width).toBeLessThanOrEqual(width);
+        expect(pillBox.y + pillBox.height).toBeLessThanOrEqual(height);
+
+        const hudSelectors = [
+          ".battle-portraits",
+          ".battle-energy",
+          ".battle-calm",
+          ".battle-commands",
+          ".battle-windup",
+          ".battle-feeling",
+          ...(checkTouchMenu ? [".touch-menu"] : []),
+        ];
+        for (const selector of hudSelectors) {
+          const el = page.locator(selector);
+          if (!(await el.isVisible())) continue;
+          const box = await el.boundingBox();
+          if (box !== null) {
+            expect(
+              overlaps(pillBox, box),
+              `.battle-encore-pill overlaps ${selector} at ${width}x${height}`,
+            ).toBe(false);
+          }
+        }
+
+        if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+          await page.waitForFunction(() => {
+            const el = document.querySelector(".battle-encore-pill");
+            return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+          });
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+      };
+
+      try {
+        // 1. Desktop 1280x720 + Field Guide Peek (I) defensive hiding & clean restore.
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await launchMrPipThreeStarEncore();
+        await verifyEncorePill(
+          1280,
+          720,
+          "art/review/m521-battle-encore-pill-1280.jpg",
+          false,
+        );
+
+        await page.keyboard.press("KeyI");
+        await expect(page.locator(".battle-peek-card")).toBeVisible();
+        await expect(page.locator(".battle-encore-pill")).toBeHidden();
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".battle-peek-card")).toBeHidden();
+        await expect(page.locator(".battle-encore-pill")).toBeVisible();
+
+        // 2. Phone touch 874x402: verify zero overlap and zero horizontal overflow.
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await launchMrPipThreeStarEncore();
+        await verifyEncorePill(
+          874,
+          402,
+          "art/review/m521-battle-encore-pill-874.jpg",
+          true,
+        );
+        const docOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > 874,
+        );
+        expect(docOverflow).toBe(false);
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

@@ -1197,7 +1197,7 @@ test.describe("advanced battle systems", () => {
 
   test(
     "@smoke Battle Treat Tray actor medallion, revive/fav styling, and live detail footer",
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
 
@@ -1244,10 +1244,23 @@ test.describe("advanced battle systems", () => {
       const tray = page.locator(".battle-treat-tray");
       await expect(tray).toBeVisible();
 
-      // Header displays Fae's loaded circular watercolor medallion + FAE'S TREATS.
+      // Header shows Fae's circular watercolor medallion + FAE'S TREATS + live stock pill.
       const title = tray.locator(".battle-treat-title");
+      const titleText = title.locator(".battle-treat-title-text");
+      const stockPill = title.locator('.battle-treat-stock-pill[role="status"]');
       await expect(title).toBeVisible();
-      await expect(title.locator(".battle-treat-title-text")).toHaveText("FAE'S TREATS");
+      await expect(titleText).toHaveText("FAE'S TREATS");
+      await expect(stockPill).toBeVisible();
+      await expect(stockPill).toHaveText("🍪 4 Treats");
+      await expect(stockPill).toHaveClass(/has-revive/);
+      await expect(stockPill).toHaveAttribute(
+        "aria-label",
+        "4 specialty treats in pack (includes revive tea)",
+      );
+      await expect(stockPill).toHaveAttribute(
+        "title",
+        "4 specialty treats in pack (includes revive tea)",
+      );
       const medallion = title.locator(".battle-treat-actor-medallion");
       await expect(medallion).toHaveAttribute("aria-hidden", "true");
       await expect(medallion).toHaveAttribute("data-cast", "fae");
@@ -1285,13 +1298,51 @@ test.describe("advanced battle systems", () => {
       await expect(detailTag).toHaveText("☕ Revives Fallen Friend");
       await expect(detailText).toHaveText("Revives · +4 leaves, +2 MP, +15 calm");
 
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const trayBox = await tray.boundingBox();
+      const titleBox = await title.boundingBox();
+      const textBox = await titleText.boundingBox();
+      const pillBox = await stockPill.boundingBox();
+      const detailBox = await detail.boundingBox();
+      if (
+        trayBox === null ||
+        titleBox === null ||
+        textBox === null ||
+        pillBox === null ||
+        detailBox === null
+      ) {
+        throw new Error("Expected treat tray/title/pill/detail bounding boxes");
+      }
+      expect(pillBox.x).toBeGreaterThanOrEqual(textBox.x + textBox.width - 0.5);
+      expect(pillBox.x + pillBox.width).toBeLessThanOrEqual(titleBox.x + titleBox.width + 1);
+      expect(overlaps(textBox, pillBox)).toBe(false);
+
+      const dialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+      if (dialogueBox !== null) {
+        expect(overlaps(trayBox, dialogueBox), "treat tray overlaps .sticker-dialogue").toBe(
+          false,
+        );
+      }
+      const foesBox = await page.locator(".battle-foes").boundingBox();
+      if (foesBox !== null) {
+        expect(overlaps(trayBox, foesBox), "treat tray overlaps .battle-foes").toBe(false);
+        expect(overlaps(titleBox, foesBox), "treat title overlaps .battle-foes").toBe(false);
+      }
+      const calmBox = await page.locator(".battle-calm").boundingBox();
+      if (calmBox !== null) {
+        expect(overlaps(trayBox, calmBox), "treat tray overlaps .battle-calm").toBe(false);
+        expect(overlaps(titleBox, calmBox), "treat title overlaps .battle-calm").toBe(false);
+      }
+
       if (phoneCheck) {
-        const trayBox = await tray.boundingBox();
-        const titleBox = await title.boundingBox();
-        const detailBox = await detail.boundingBox();
-        if (trayBox === null || titleBox === null || detailBox === null) {
-          throw new Error("Expected treat tray/title/detail bounding boxes at 874x402");
-        }
         expect(trayBox.x).toBeGreaterThanOrEqual(0);
         expect(trayBox.x + trayBox.width).toBeLessThanOrEqual(874);
         expect(trayBox.y + trayBox.height).toBeLessThanOrEqual(402);
@@ -1306,30 +1357,13 @@ test.describe("advanced battle systems", () => {
           };
         });
         expect(overflow).toEqual({ docOverflow: false, trayOverflow: false });
-
-        const overlaps = (
-          a: { x: number; y: number; width: number; height: number },
-          b: { x: number; y: number; width: number; height: number },
-        ): boolean =>
-          a.x < b.x + b.width &&
-          a.x + a.width > b.x &&
-          a.y < b.y + b.height &&
-          a.y + a.height > b.y;
-
-        const dialogueBox = await page.locator(".sticker-dialogue").boundingBox();
-        if (dialogueBox !== null) {
-          expect(overlaps(trayBox, dialogueBox), "treat tray overlaps .sticker-dialogue").toBe(
-            false,
-          );
-        }
-        const calmBox = await page.locator(".battle-calm").boundingBox();
-        if (calmBox !== null) {
-          expect(overlaps(trayBox, calmBox), "treat tray overlaps .battle-calm").toBe(false);
-          expect(overlaps(titleBox, calmBox), "treat title overlaps .battle-calm").toBe(false);
-        }
       }
 
-      if (capturePath !== null && process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+      if (
+        capturePath !== null &&
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
         await page.waitForTimeout(180);
         await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
       }
@@ -1344,13 +1378,13 @@ test.describe("advanced battle systems", () => {
       // 1. Desktop 1280x720
       await page.setViewportSize({ width: 1280, height: 720 });
       await openHarness(page);
-      await runTreatTrayFlow("art/review/m484-battle-treat-tray-1280.jpg", false);
+      await runTreatTrayFlow("art/review/m586-battle-treat-stock-1280.jpg", false);
 
       // 2. Phone touch 874x402
       await page.setViewportSize({ width: 874, height: 402 });
       await page.goto("./?touch=1");
       await page.waitForFunction(() => Boolean(window.__cloverhollow));
-      await runTreatTrayFlow("art/review/m484-battle-treat-tray-874.jpg", true);
+      await runTreatTrayFlow(null, true);
 
       expect(errors).toEqual([]);
     } finally {
@@ -1360,7 +1394,7 @@ test.describe("advanced battle systems", () => {
 
   test(
     "@smoke Battle Ally-Target Tray actor medallion, revive highlight, and live status footer",
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 
@@ -1441,15 +1475,55 @@ test.describe("advanced battle systems", () => {
         const allyTray = page.locator('[data-ally-target-tray="open"]');
         await expect(allyTray).toBeVisible();
 
-        // Acting friend circular watercolor medallion header: FAE · PICK ALLY.
+        // Acting friend circular watercolor medallion header + live party triage pill.
         const title = allyTray.locator(".battle-ally-target-title");
+        const titleText = title.locator(".battle-ally-title-text");
+        const triagePill = title.locator('.battle-ally-triage-pill[role="status"]');
         await expect(title).toBeVisible();
-        await expect(title.locator(".battle-ally-title-text")).toHaveText("FAE · PICK ALLY");
+        await expect(titleText).toHaveText("FAE · PICK ALLY");
+        await expect(triagePill).toBeVisible();
+        await expect(triagePill).toHaveText("☕ 1 Resting");
+        await expect(triagePill).toHaveClass(/is-revive/);
+        await expect(triagePill).toHaveAttribute(
+          "aria-label",
+          "1 resting friend need revival",
+        );
+        await expect(triagePill).toHaveAttribute("title", "1 resting friend need revival");
         const medallion = title.locator(".battle-ally-actor-medallion");
         await expect(medallion).toHaveAttribute("aria-hidden", "true");
         await expect(medallion).toHaveAttribute("data-cast", "fae");
         await expect(medallion).toHaveAttribute("data-expression", "happy");
         await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+
+        // Inline 4px ARIA 1.2 HP progressbars on party rows (hidden on All Party & Back).
+        const faeBar = allyTray.locator(
+          '[data-ally-target="fae"] .battle-ally-hp-bar[role="progressbar"]',
+        );
+        const maddieBar = allyTray.locator(
+          '[data-ally-target="maddie"] .battle-ally-hp-bar[role="progressbar"]',
+        );
+        const sueBar = allyTray.locator(
+          '[data-ally-target="sue"] .battle-ally-hp-bar[role="progressbar"]',
+        );
+        await expect(faeBar).toBeVisible();
+        await expect(faeBar).not.toHaveClass(/is-low/);
+        await expect(faeBar).toHaveAttribute("aria-valuetext", /^\d+\/\d+ HP$/);
+        await expect(maddieBar).toBeVisible();
+        await expect(maddieBar).toHaveClass(/is-low/);
+        await expect(maddieBar).not.toHaveClass(/is-resting/);
+        await expect(maddieBar).toHaveAttribute("aria-valuenow", "1");
+        await expect(maddieBar).toHaveAttribute("aria-valuetext", /^1\/\d+ HP$/);
+        await expect(sueBar).toBeVisible();
+        await expect(sueBar).toHaveClass(/is-low/);
+        await expect(sueBar).toHaveClass(/is-resting/);
+        await expect(sueBar).toHaveAttribute("aria-valuenow", "0");
+        await expect(sueBar).toHaveAttribute("aria-valuetext", "0/1 HP");
+        await expect(
+          allyTray.locator('[data-ally-target="all"] .battle-ally-hp-bar'),
+        ).toBeHidden();
+        await expect(
+          allyTray.locator('[data-ally-target="back"] .battle-ally-hp-bar'),
+        ).toBeHidden();
 
         // Fallen Sue is selected by default with emerald .is-revive-target and Ready to Revive!
         const sueBtn = allyTray.locator('[data-ally-target="sue"]');
@@ -1463,13 +1537,51 @@ test.describe("advanced battle systems", () => {
         await expect(detailTag).toHaveText("☕ Ready to Revive!");
         await expect(detailText).toHaveText("Brings Sue right back into the fight!");
 
+        const overlaps = (
+          a: { x: number; y: number; width: number; height: number },
+          b: { x: number; y: number; width: number; height: number },
+        ): boolean =>
+          a.x < b.x + b.width &&
+          a.x + a.width > b.x &&
+          a.y < b.y + b.height &&
+          a.y + a.height > b.y;
+
+        const trayBox = await allyTray.boundingBox();
+        const titleBox = await title.boundingBox();
+        const textBox = await titleText.boundingBox();
+        const pillBox = await triagePill.boundingBox();
+        const detailBox = await detail.boundingBox();
+        if (
+          trayBox === null ||
+          titleBox === null ||
+          textBox === null ||
+          pillBox === null ||
+          detailBox === null
+        ) {
+          throw new Error("Expected ally tray/title/pill/detail bounding boxes");
+        }
+        expect(pillBox.x).toBeGreaterThanOrEqual(textBox.x + textBox.width - 0.5);
+        expect(pillBox.x + pillBox.width).toBeLessThanOrEqual(titleBox.x + titleBox.width + 1);
+        expect(overlaps(textBox, pillBox)).toBe(false);
+
+        const dialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+        if (dialogueBox !== null) {
+          expect(overlaps(trayBox, dialogueBox), "ally tray overlaps .sticker-dialogue").toBe(
+            false,
+          );
+        }
+        const foesBox = await page.locator(".battle-foes").boundingBox();
+        if (foesBox !== null) {
+          expect(overlaps(trayBox, foesBox), "ally tray overlaps .battle-foes").toBe(false);
+          expect(overlaps(titleBox, foesBox), "ally title overlaps .battle-foes").toBe(false);
+        }
+        const calmBox = await page.locator(".battle-calm").boundingBox();
+        if (calmBox !== null) {
+          expect(overlaps(trayBox, calmBox), "ally tray overlaps .battle-calm").toBe(false);
+          expect(overlaps(titleBox, calmBox), "ally title overlaps .battle-calm").toBe(false);
+        }
+
         if (phoneCheck) {
-          const trayBox = await allyTray.boundingBox();
-          const titleBox = await title.boundingBox();
-          const detailBox = await detail.boundingBox();
-          if (trayBox === null || titleBox === null || detailBox === null) {
-            throw new Error("Expected ally tray/title/detail bounding boxes at 874x402");
-          }
           expect(trayBox.x).toBeGreaterThanOrEqual(0);
           expect(trayBox.x + trayBox.width).toBeLessThanOrEqual(874);
           expect(trayBox.y + trayBox.height).toBeLessThanOrEqual(402);
@@ -1486,30 +1598,13 @@ test.describe("advanced battle systems", () => {
             };
           });
           expect(overflow).toEqual({ docOverflow: false, trayOverflow: false });
-
-          const overlaps = (
-            a: { x: number; y: number; width: number; height: number },
-            b: { x: number; y: number; width: number; height: number },
-          ): boolean =>
-            a.x < b.x + b.width &&
-            a.x + a.width > b.x &&
-            a.y < b.y + b.height &&
-            a.y + a.height > b.y;
-
-          const dialogueBox = await page.locator(".sticker-dialogue").boundingBox();
-          if (dialogueBox !== null) {
-            expect(overlaps(trayBox, dialogueBox), "ally tray overlaps .sticker-dialogue").toBe(
-              false,
-            );
-          }
-          const calmBox = await page.locator(".battle-calm").boundingBox();
-          if (calmBox !== null) {
-            expect(overlaps(trayBox, calmBox), "ally tray overlaps .battle-calm").toBe(false);
-            expect(overlaps(titleBox, calmBox), "ally title overlaps .battle-calm").toBe(false);
-          }
         }
 
-        if (capturePath !== null && process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+        if (
+          capturePath !== null &&
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
           await page.waitForTimeout(180);
           await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
         }
@@ -1556,13 +1651,13 @@ test.describe("advanced battle systems", () => {
         // 1. Desktop 1280x720
         await page.setViewportSize({ width: 1280, height: 720 });
         await openHarness(page);
-        await runAllyTrayFlow("art/review/m486-battle-ally-tray-1280.jpg", false);
+        await runAllyTrayFlow("art/review/m586-battle-ally-triage-1280.jpg", false);
 
         // 2. Phone touch 874x402
         await page.setViewportSize({ width: 874, height: 402 });
         await page.goto("./?touch=1");
         await page.waitForFunction(() => Boolean(window.__cloverhollow));
-        await runAllyTrayFlow("art/review/m486-battle-ally-tray-874.jpg", true);
+        await runAllyTrayFlow("art/review/m586-battle-ally-triage-874.jpg", true);
 
         expect(errors).toEqual([]);
       } finally {

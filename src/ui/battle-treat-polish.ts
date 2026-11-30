@@ -4,15 +4,16 @@ import { element, setAttribute, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
 export type TreatDetailView = {
-  visible: boolean;
-  tag: string | null;
-  tagKind: "revive" | "fav" | null;
-  text: string;
+  visible: boolean; tag: string | null; tagKind: "revive" | "fav" | null; text: string;
 };
-
+export type TreatStockSummary = { total: number; label: string; hasRevive: boolean };
 export type TreatTrayActor = { id: string; name: string };
 export type BattleTreatTrayPolish = {
-  sync: (actor: TreatTrayActor | undefined, selected: BattleTreatItem | undefined) => void;
+  sync: (
+    actor: TreatTrayActor | undefined,
+    selected: BattleTreatItem | undefined,
+    items?: readonly BattleTreatItem[],
+  ) => void;
 };
 
 function resolveTreatActorCast(actor?: TreatTrayActor): "fae" | "maddie" | "sue" | "jordan" | null {
@@ -22,6 +23,21 @@ function resolveTreatActorCast(actor?: TreatTrayActor): "fae" | "maddie" | "sue"
     if (isPartyCastId(key)) return key;
   }
   return null;
+}
+
+/** Summarizes carried Battle Treat Tray stock (excluding `"back"`) for the live header pill. */
+export function summarizeTreatTrayStock(
+  items: readonly BattleTreatItem[] | undefined,
+): TreatStockSummary | null {
+  if (items === undefined) return null;
+  let total = 0; let hasRevive = false;
+  for (const item of items) {
+    if (item.id === "back") continue;
+    const count = Math.max(0, item.count);
+    total += count;
+    if (item.revives === true && count > 0) hasRevive = true;
+  }
+  return { total, label: `🍪 ${total} ${total === 1 ? "Treat" : "Treats"}`, hasRevive };
 }
 
 /** Projects the live Selected-Treat Detail Footer view for the highlighted Treat Tray row. */
@@ -48,7 +64,10 @@ export function createTreatTrayPolish(
   actorSlot.hidden = true;
   const titleText = element("span", "battle-treat-title-text");
   titleText.textContent = "TREATS";
-  trayTitle.replaceChildren(actorSlot, titleText);
+  const stockPill = element("span", "battle-treat-stock-pill");
+  setAttribute(stockPill, "role", "status");
+  stockPill.hidden = true;
+  trayTitle.replaceChildren(actorSlot, titleText, stockPill);
 
   const detail = element("div", "battle-treat-detail");
   setAttribute(detail, "id", "battle-treat-detail");
@@ -65,10 +84,11 @@ export function createTreatTrayPolish(
 
   let preloaded = false;
   let lastActorKey = "";
+  let lastStockKey = "-";
   let lastDetailKey = "";
 
   return {
-    sync: (actor, selected) => {
+    sync: (actor, selected, items) => {
       if (!preloaded) { preloaded = true; void preloadPortraitMedallions(); }
       const castId = resolveTreatActorCast(actor);
       const actorName = actor?.name.trim() ?? "";
@@ -84,6 +104,22 @@ export function createTreatTrayPolish(
         setText(titleText, actorName.length > 0 ? `${actorName.toUpperCase()}'S TREATS` : "TREATS");
         setAttribute(tray, "aria-label", actorName.length > 0
           ? `${actorName}'s treats` : "Treat tray");
+      }
+
+      const stock = summarizeTreatTrayStock(items);
+      const stockKey = stock === null ? "" : `${stock.total}|${stock.hasRevive ? 1 : 0}`;
+      if (stockKey !== lastStockKey) {
+        lastStockKey = stockKey;
+        if (stock !== null) {
+          const stockAria = `${stock.total} specialty treats in pack${
+            stock.hasRevive ? " (includes revive tea)" : ""
+          }`;
+          stockPill.hidden = false;
+          stockPill.classList.toggle("has-revive", stock.hasRevive);
+          setText(stockPill, stock.label);
+          setAttribute(stockPill, "aria-label", stockAria);
+          setAttribute(stockPill, "title", stockAria);
+        } else { stockPill.hidden = true; }
       }
 
       const view = describeSelectedTreat(selected);

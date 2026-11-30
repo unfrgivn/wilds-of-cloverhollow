@@ -18933,5 +18933,46 @@ Sound follow-ups from Milestone 37:
   `battle-core` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
+## Milestone 587: Complete 3-of-3 Battle Sub-Tray Live Header Summary Pills (`🍪 N Treats` & `☕/♥ Party Triage`) + Inline 4 px Ally Triage HP Progressbars (`src/ui/battle-treat-polish.{ts,css}`, `src/ui/battle-ally-polish.{ts,css}`, `src/ui/battle-command-rows.ts`, `src/ui/battle-command-menu.ts`) **Status:** ✅ Completed (2026-11-30)
+- Celebrates our **historic 175th consecutive JRPG craft milestone** by uniting
+  ALL THREE Battle Sub-Trays (`Skill Tray` `✦ N/M MP`, `Treat Tray` `🍪 N
+  Treats`, `Ally-Target Tray` `☕ N Resting` / `♥ N Hurt` / `✓ All Full`) with
+  matching right-aligned live header summary pills AND adding sleek `4 px`
+  inline W3C ARIA 1.2 HP progressbars inside every party-member row of the
+  Battle Ally-Target Tray:
+  - **Battle Treat Tray Live Stock Pill (`src/ui/battle-treat-polish.ts` `139`,
+    `src/ui/battle-treat-polish.css` `153`):** exported pure
+    `summarizeTreatTrayStock` (excluding `"back"`, toggling mint-emerald
+    `.has-revive` when Clover Wake-Up Tea is carried), mounted right-aligned
+    `.battle-treat-stock-pill[role="status"]` with zero-churn caching, matching
+    `aria-label`/`title`, and `@media (forced-colors: active)` parity.
+  - **Battle Ally-Target Tray Live Party Triage Pill & Inline 4 px HP Bars
+    (`src/ui/battle-ally-polish.ts` `154`, `src/ui/battle-ally-polish.css`
+    `214`, `src/ui/battle-command-rows.ts` `166`,
+    `src/ui/battle-command-menu.ts` `198`):** exported pure
+    `parseAllyHpProgress` and `summarizeAllyTriage`, mounted right-aligned
+    `.battle-ally-triage-pill[role="status"]` (`☕ N Resting` / `♥ N Hurt` /
+    `✓ All Full`) and `4 px` inline `.battle-ally-hp-bar[role="progressbar"]`
+    (emerald healthy, coral `.is-low`, muted `.is-resting`, cleanly omitted on
+    `All Party` & `Back`) across `1280×720` and `874×402` phone touch.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/battle.css`, or `content/` edits, zero new CSS files,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m586-battle-treat-stock-1280.jpg`,
+  `m586-battle-ally-triage-1280.jpg`, and `m586-battle-ally-triage-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 401 tests!**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.80 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 35/35
+  Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

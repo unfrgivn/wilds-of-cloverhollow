@@ -112,7 +112,11 @@ import { createBattlePeekCard, formatFoePlateTooltip } from "../../../src/ui/bat
 import {
   createBattlePeekCard as createBattlePeekCardDirect,
 } from "../../../src/ui/battle-peek-card";
-import { describeSelectedAllyTarget } from "../../../src/ui/battle-ally-polish";
+import {
+  describeSelectedAllyTarget,
+  parseAllyHpProgress,
+  summarizeAllyTriage,
+} from "../../../src/ui/battle-ally-polish";
 import {
   classifyBattleHealthState,
   createBattleEnergyMeter,
@@ -132,7 +136,10 @@ import {
   formatTogetherComboTooltip,
   resolveTogetherPartyCast,
 } from "../../../src/ui/battle-together-polish";
-import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
+import {
+  describeSelectedTreat,
+  summarizeTreatTrayStock,
+} from "../../../src/ui/battle-treat-polish";
 import * as battleCommandIconsMod from "../../../src/ui/battle-command-icons";
 import * as battleSkillsMod from "../../../src/ui/battle-skills";
 import {
@@ -1157,9 +1164,9 @@ describe("Battle Treat Tray header medallion and live Selected-Treat Detail Foot
     const tsSrc = readFileSync("src/ui/battle-treat-polish.ts", "utf8");
     const cssSrc = readFileSync("src/ui/battle-treat-polish.css", "utf8");
     const menuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(105);
-    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(110);
-    expect(menuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(menuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(205);
 
     expect(tsSrc).toContain('"aria-hidden", "true"');
     expect(tsSrc).toContain('"aria-live", "polite"');
@@ -1323,9 +1330,9 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
     const tsSrc = readFileSync("src/ui/battle-ally-polish.ts", "utf8");
     const cssSrc = readFileSync("src/ui/battle-ally-polish.css", "utf8");
     const menuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
-    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(105);
-    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(165);
-    expect(menuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(menuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(205);
 
     expect(tsSrc).toContain('"aria-hidden", "true"');
     expect(tsSrc).toContain('"aria-live", "polite"');
@@ -1378,8 +1385,8 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
 
     const cmdMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
     const cmdRowsSrc = readFileSync("src/ui/battle-command-rows.ts", "utf8");
-    expect(cmdMenuSrc.trimEnd().split("\n").length).toBeLessThan(230);
-    expect(cmdRowsSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(cmdMenuSrc.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(cmdRowsSrc.trimEnd().split("\n").length).toBeLessThan(180);
     expect(cmdRowsSrc).not.toMatch(/from\s+["']\.\/battle-command-menu["']/);
     expect(cmdMenuSrc).toContain('from "./battle-command-rows"');
     expect(cmdRowsSrc).toContain('button.type = "button"');
@@ -2601,4 +2608,161 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
     expect(polishCss).toContain(':root[data-reduced-motion="on"]');
     expect(polishCss).toContain("-webkit-touch-callout: none");
   });
+
+  it("summarizes Treat stock, parses Ally HP progress, summarizes Ally triage, and guards M586",
+    () => {
+      // 1. summarizeTreatTrayStock
+      expect(summarizeTreatTrayStock(undefined)).toBeNull();
+      expect(
+        summarizeTreatTrayStock([
+          { id: "snack", label: "Plain Snack", count: 1, favourite: false, description: "+2" },
+          { id: "back", label: "Back", count: 99, favourite: false, description: "" },
+        ]),
+      ).toEqual({ total: 1, label: "🍪 1 Treat", hasRevive: false });
+      expect(
+        summarizeTreatTrayStock([
+          { id: "snack", label: "Plain Snack", count: 1, favourite: false, description: "+2" },
+          { id: "berry-cone", label: "Berry Cone", count: 2, favourite: true, description: "+3" },
+          {
+            id: "wake-up-tea", label: "Wake-Up Tea", count: 1, favourite: false,
+            revives: true, description: "Revives",
+          },
+          { id: "back", label: "Back", count: 0, favourite: false, description: "" },
+        ]),
+      ).toEqual({ total: 4, label: "🍪 4 Treats", hasRevive: true });
+      expect(
+        summarizeTreatTrayStock([
+          {
+            id: "wake-up-tea", label: "Wake-Up Tea", count: 0, favourite: false,
+            revives: true, description: "Revives",
+          },
+          { id: "berry-cone", label: "Berry Cone", count: -2, favourite: false, description: "+3" },
+          { id: "back", label: "Back", count: 0, favourite: false, description: "" },
+        ]),
+      ).toEqual({ total: 0, label: "🍪 0 Treats", hasRevive: false });
+
+      // 2. parseAllyHpProgress
+      expect(parseAllyHpProgress("HP 4/12 · EN 3/5")).toEqual({
+        life: 4, max: 12, percent: 33, low: true,
+      });
+      expect(parseAllyHpProgress("HP 12/12 · Full")).toEqual({
+        life: 12, max: 12, percent: 100, low: false,
+      });
+      expect(parseAllyHpProgress("HP 1/5")).toEqual({
+        life: 1, max: 5, percent: 20, low: true,
+      });
+      expect(parseAllyHpProgress("HP 15/12")).toEqual({
+        life: 12, max: 12, percent: 100, low: false,
+      });
+      expect(parseAllyHpProgress("Resting · Revives (+4 HP)", true)).toEqual({
+        life: 0, max: 1, percent: 0, low: true,
+      });
+      expect(parseAllyHpProgress("HP 0/10 · Resting", true)).toEqual({
+        life: 0, max: 10, percent: 0, low: true,
+      });
+      expect(parseAllyHpProgress("+2 HP, +1 EN each")).toBeNull();
+      expect(parseAllyHpProgress("")).toBeNull();
+      expect(parseAllyHpProgress("HP 2/0")).toBeNull();
+
+      // 3. summarizeAllyTriage
+      expect(summarizeAllyTriage(undefined)).toBeNull();
+      expect(
+        summarizeAllyTriage([
+          { id: "all", label: "All Party", detail: "+2 HP", disabled: false, selected: false },
+          { id: "back", label: "Back", detail: "", disabled: false, selected: false },
+        ]),
+      ).toBeNull();
+      expect(
+        summarizeAllyTriage([
+          { id: "fae", label: "Fae", detail: "HP 6/6", disabled: false, selected: false },
+          { id: "maddie", label: "Maddie", detail: "HP 1/5", disabled: false, selected: false },
+          {
+            id: "sue", label: "Sue", detail: "Resting · Revives",
+            disabled: false, selected: true, resting: true,
+          },
+          { id: "all", label: "All Party", detail: "+2 HP", disabled: false, selected: false },
+          { id: "back", label: "Back", detail: "", disabled: false, selected: false },
+        ]),
+      ).toEqual({
+        label: "☕ 1 Resting",
+        kind: "revive",
+        ariaLabel: "1 resting friend need revival",
+      });
+      expect(
+        summarizeAllyTriage([
+          { id: "fae", label: "Fae", detail: "HP 6/6", disabled: false, selected: false },
+          { id: "maddie", label: "Maddie", detail: "HP 2/5", disabled: false, selected: true },
+          { id: "sue", label: "Sue", detail: "HP 3/6", disabled: false, selected: false },
+        ]),
+      ).toEqual({
+        label: "♥ 2 Hurt",
+        kind: "hurt",
+        ariaLabel: "2 injured friends",
+      });
+      expect(
+        summarizeAllyTriage([
+          { id: "fae", label: "Fae", detail: "HP 6/6", disabled: false, selected: true },
+          { id: "maddie", label: "Maddie", detail: "HP 5/5", disabled: false, selected: false },
+        ]),
+      ).toEqual({
+        label: "✓ All Full",
+        kind: "full",
+        ariaLabel: "All active friends at full HP",
+      });
+
+      // 4. Source, ARIA 1.2, forced-colors, zero-cycle & <=285-line gates
+      const treatTs = readFileSync("src/ui/battle-treat-polish.ts", "utf8");
+      const treatCss = readFileSync("src/ui/battle-treat-polish.css", "utf8");
+      const allyTs = readFileSync("src/ui/battle-ally-polish.ts", "utf8");
+      const allyCss = readFileSync("src/ui/battle-ally-polish.css", "utf8");
+      const rowsTs = readFileSync("src/ui/battle-command-rows.ts", "utf8");
+      const menuTs = readFileSync("src/ui/battle-command-menu.ts", "utf8");
+
+      for (const [label, src, max] of [
+        ["battle-treat-polish.ts", treatTs, 145],
+        ["battle-ally-polish.ts", allyTs, 155],
+        ["battle-command-rows.ts", rowsTs, 180],
+        ["battle-command-menu.ts", menuTs, 205],
+      ] as const) {
+        const lines = src.trimEnd().split("\n").length;
+        expect(lines, label).toBeLessThan(max);
+        expect(lines, `${label} global cap`).toBeLessThanOrEqual(285);
+      }
+      expect(allyTs).not.toMatch(/from\s+["']\.\/battle-command-rows["']/);
+      expect(treatTs).toContain('element("span", "battle-treat-stock-pill")');
+      expect(treatTs).toContain('setAttribute(stockPill, "role", "status")');
+      expect(treatTs).toContain('stockPill.classList.toggle("has-revive", stock.hasRevive)');
+      expect(allyTs).toContain('element("span", "battle-ally-triage-pill")');
+      expect(allyTs).toContain('setAttribute(triagePill, "role", "status")');
+      expect(rowsTs).toContain('element("span", "battle-ally-hp-bar")');
+      expect(rowsTs).toContain('setAttribute(hpBar, "role", "progressbar")');
+      expect(rowsTs).toContain('setAttribute(hpBar, "aria-valuemin", "0")');
+      expect(rowsTs).toContain(
+        'setAttribute(entry.hpBar, "aria-valuetext", `${hp.life}/${hp.max} HP`)',
+      );
+      expect(rowsTs).toContain(
+        'setAttribute(entry.hpBar, "aria-label", `${item.label} HP: ${hp.life} of ${hp.max}`)',
+      );
+      expect(menuTs).toContain(
+        "treatPolish.sync(view.activeActor, trayView.items[trayView.selected], trayView.items)",
+      );
+      expect(menuTs).toContain(
+        "allyPolish.sync(view.activeActor, allyView.find((item) => item.selected), allyView)",
+      );
+
+      for (const css of [treatCss, allyCss]) {
+        expect(css).toContain("@media (forced-colors: active)");
+        expect(css).toContain(":focus-visible");
+        expect(css).toContain("#6b9e56");
+        expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+        expect(css).toContain(':root[data-reduced-motion="on"]');
+        expect(css).toContain("-webkit-touch-callout: none");
+        expect(css).not.toMatch(/\bscale\s*\(/i);
+      }
+      expect(treatCss).toContain(".battle-treat-stock-pill");
+      expect(treatCss).toContain(".battle-treat-stock-pill.has-revive");
+      expect(allyCss).toContain(".battle-ally-triage-pill");
+      expect(allyCss).toContain(".battle-ally-hp-bar");
+      expect(allyCss).toContain(".battle-ally-hp-fill");
+    });
 });

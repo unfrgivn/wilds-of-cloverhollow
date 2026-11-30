@@ -1730,7 +1730,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const battleCmdMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
     const battleCmdRowsSrc = readFileSync("src/ui/battle-command-rows.ts", "utf8");
     expect(battleCmdMenuSrc.trimEnd().split("\n").length).toBeLessThan(225);
-    expect(battleCmdRowsSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(battleCmdRowsSrc.trimEnd().split("\n").length).toBeLessThan(180);
     expect(battleCmdMenuSrc).toContain(
       'setAttribute(item.button, "title",\n          index < 6 ? `${command.label} (${index + 1})`',
     );

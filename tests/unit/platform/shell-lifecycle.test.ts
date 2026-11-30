@@ -3,7 +3,9 @@ import { loadContent } from "../../../src/content/load";
 import {
   blankInput,
   createState,
+  journalStarGems,
   openArcade,
+  setInkVariables,
   step,
   type ActionFrame,
   type ArcadeGame,
@@ -17,6 +19,7 @@ import type { CompanionAudioEffect } from "../../../src/platform/audio";
 import { createAreaLoader } from "../../../src/shell/area-loader";
 import { createDiscoveryController } from "../../../src/shell/discoveries";
 import { formatDocumentTitle } from "../../../src/shell/document-title";
+import { createRibbonCelebrationSync } from "../../../src/shell/overworld-feedback";
 import {
   bindWebGlRecovery,
   renderBootError,
@@ -25,6 +28,12 @@ import {
   type SaveFlushContext,
 } from "../../../src/shell/lifecycle";
 import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
+import {
+  createGemToast,
+  formatGemToastProgress,
+  gemToastCrystalMarkup,
+  newlyFoundStarGems,
+} from "../../../src/ui/gem-toast";
 
 const { world, fixtures } = loadContent();
 const newGameFixture = fixtures["new-game"];
@@ -384,5 +393,34 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(effects).toEqual(["card-close"]);
     expect(haptics).toBe(2);
     expect(swallowed).toEqual(["confirm", "cancel"]);
+  });
+
+  it("projects Rainbow Star Gem toast progress, null-baseline diffs, and faceted SVGs", () => {
+    expect(formatGemToastProgress(1, 7)).toBe("1/7");
+    expect(formatGemToastProgress(7, 7)).toBe("★ 7/7!");
+
+    const base = createState(world, plazaFixture);
+    const noneFound = journalStarGems(world, base);
+    expect(noneFound).toHaveLength(7);
+    expect(newlyFoundStarGems(null, noneFound)).toEqual([]);
+
+    const oneGemState: State = {
+      ...base,
+      ink: setInkVariables(base.ink, { gem_park: true }),
+    };
+    const oneFound = journalStarGems(world, oneGemState);
+    expect(newlyFoundStarGems(null, oneFound)).toEqual([]);
+    const diff = newlyFoundStarGems(noneFound, oneFound);
+    expect(diff.map((g) => g.id)).toEqual(["gem_park"]);
+    expect(newlyFoundStarGems(oneFound, oneFound)).toEqual([]);
+
+    for (const gem of oneFound) {
+      const svg = gemToastCrystalMarkup(gem.color);
+      expect(svg).toContain(gem.color);
+      expect(svg).toContain("#47321f");
+      expect(svg).not.toMatch(/<text\b/i);
+    }
+    expect(typeof createGemToast).toBe("function");
+    expect(typeof createRibbonCelebrationSync).toBe("function");
   });
 });

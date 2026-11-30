@@ -1,0 +1,126 @@
+.gem-toast[hidden], .gem-toast-count[hidden], .gem-toast-pips[hidden],
+:root[data-photo="on"] .gem-toast, :root[data-title="open"] .gem-toast,
+:root[data-defeat="open"] .gem-toast, :root[data-cutscene="open"] .gem-toast,
+:root[data-credits="open"] .gem-toast, :root[data-shrine="open"] .gem-toast,
+:root[data-decor="open"] .gem-toast, :root[data-workbench="open"] .gem-toast,
+:root[data-flute-wheel="open"] .gem-toast, :root[data-travel-vignette="open"] .gem-toast,
+:root[data-journal="open"] .gem-toast, :root[data-vista="open"] .gem-toast,
+:root[data-discovery="open"] .gem-toast { display: none; }
+
+.gem-toast {
+  position: fixed; top: calc(18px + var(--safe-top)); right: calc(20px + var(--safe-right));
+  z-index: calc(var(--z-reward) + 2); display: inline-flex; align-items: center; gap: 10px;
+  box-sizing: border-box; padding: 7px 14px 7px 10px;
+  max-width: min(376px, calc(100vw - 40px - var(--safe-left) - var(--safe-right)));
+  border: 4px solid var(--sticker-rim); border-radius: 22px; outline: 2px solid var(--sticker-ink);
+  background: linear-gradient(180deg, #fffefb 0%, #f4f7ff 52%, #fef2d4 100%);
+  box-shadow: 0 4px 0 #47321f28, 0 8px 18px #47321f26, inset 0 0 0 2px var(--gem-accent, #b580e8);
+  color: var(--sticker-ink); font-family: var(--sticker-font); pointer-events: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  animation: gem-toast-in 210ms cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.gem-toast::after {
+  content: ""; position: absolute; inset: 4px; border-radius: 17px;
+  border: 1.5px dashed #4d3b7840; pointer-events: none;
+}
+:root:has(.ribbon-toast:not([hidden])) .gem-toast,
+:root:has(.blessing-toast:not([hidden])) .gem-toast,
+:root:has(.heart-toast:not([hidden])) .gem-toast { top: calc(92px + var(--safe-top)); }
+:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])) .gem-toast,
+:root:has(.ribbon-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast,
+:root:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast { top: calc(166px + var(--safe-top)); }
+:root:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast { top: calc(240px + var(--safe-top)); }
+.gem-toast.is-interactive {
+  pointer-events: auto; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; transition: filter 110ms ease-out;
+}
+.gem-toast.is-interactive:focus-visible { outline: 3px solid #6b9e56; outline-offset: 3px; }
+.gem-toast-emblem {
+  display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+  border: 1.5px solid var(--gem-accent, #b580e8); border-radius: 12px;
+  background: linear-gradient(180deg, #fffef9 0%, #f5f0ff 100%); box-shadow: inset 0 0 0 1px #fffdf8;
+}
+.gem-toast-crystal { display: block; width: 26px; height: 26px; }
+.gem-toast-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gem-toast-head { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.gem-toast-eyebrow {
+  color: #5b3b8c; font-size: 9.5px; font-weight: 900; letter-spacing: 0.12em;
+  line-height: 1.15; text-transform: uppercase; white-space: nowrap;
+}
+.gem-toast-count {
+  flex: 0 0 auto; display: inline-flex; align-items: center; padding: 1px 6px;
+  border: 1.5px solid #7d62ad; border-radius: 999px; background: #f6f1ff; color: #472d70;
+  font-size: 9.5px; font-weight: 900; line-height: 1.15;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.gem-toast-count.is-complete {
+  border-color: #b77e16; color: #472909; box-shadow: inset 0 0 0 1px #fffdf4;
+  background: linear-gradient(180deg, #fff5b8 0%, #f6cf59 100%);
+}
+.gem-toast-title {
+  color: var(--sticker-ink); font-size: 13.5px; font-weight: 900; line-height: 1.18;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gem-toast-foot { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.gem-toast-area {
+  flex: 0 1 auto; min-width: 0; padding: 1px 7px; border-radius: 999px;
+  border: 1.5px solid var(--gem-accent, #b580e8); background: #fffaf2; color: var(--sticker-ink);
+  font-size: 10px; font-weight: 800; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gem-toast-pips {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; padding: 3.5px 7px;
+  border: 1.5px solid #47321f48; border-radius: 999px; background: #fffaf2;
+  box-shadow: inset 0 0 0 1px #fffdf8;
+}
+.gem-toast-pips.is-complete {
+  border-color: #b77e16; background: linear-gradient(180deg, #fff6c2 0%, #f6d560 100%);
+}
+.gem-toast-pip {
+  width: 7px; height: 7px; box-sizing: border-box; border-radius: 1.5px;
+  transform: rotate(45deg); flex: 0 0 auto;
+}
+.gem-toast-pip.is-found {
+  border: 1.5px solid var(--sticker-ink); background: var(--pip-color, #b580e8);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.55);
+}
+.gem-toast-pip.is-current {
+  box-shadow: 0 0 0 1.5px #fffdf8, 0 0 0 2.75px var(--pip-color, #b580e8);
+}
+.gem-toast-pip.is-missing { border: 1.25px dashed #47321f5e; background: #efe5cf; }
+
+:root[data-touch="on"] .gem-toast {
+  top: calc(12px + var(--safe-top)); left: 50%; right: auto; padding: 5px 12px 5px 8px;
+  max-width: min(344px, calc(100vw - 160px - var(--safe-left) - var(--safe-right)));
+  transform: translateX(-50%); animation-name: gem-toast-touch-in;
+}
+:root[data-touch="on"]:has(.ribbon-toast:not([hidden])) .gem-toast,
+:root[data-touch="on"]:has(.blessing-toast:not([hidden])) .gem-toast,
+:root[data-touch="on"]:has(.heart-toast:not([hidden])) .gem-toast { top: calc(78px + var(--safe-top)); }
+:root[data-touch="on"]:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])) .gem-toast,
+:root[data-touch="on"]:has(.ribbon-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast,
+:root[data-touch="on"]:has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast { top: calc(144px + var(--safe-top)); }
+:root[data-touch="on"]:has(.ribbon-toast:not([hidden])):has(.blessing-toast:not([hidden])):has(.heart-toast:not([hidden])) .gem-toast { top: calc(210px + var(--safe-top)); }
+@media (max-height: 500px) {
+  .gem-toast { gap: 8px; padding: 5px 11px 5px 8px; border-radius: 18px; }
+  .gem-toast-emblem { flex-basis: 28px; width: 28px; height: 28px; border-radius: 9px; }
+  .gem-toast-crystal { width: 20px; height: 20px; }
+  .gem-toast-title { font-size: 12.5px; }
+  .gem-toast-area { font-size: 9.5px; padding: 1px 6px; }
+  .gem-toast-pips { gap: 4px; padding: 2.5px 6px; }
+  .gem-toast-pip { width: 6px; height: 6px; }
+}
+@keyframes gem-toast-in {
+  from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); }
+}
+@keyframes gem-toast-touch-in {
+  from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .gem-toast.is-interactive:hover { filter: brightness(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem-toast { animation: none; } .gem-toast.is-interactive { transition: none; }
+}
+:root[data-reduced-motion="on"] .gem-toast { animation: none; }
+:root[data-reduced-motion="on"] .gem-toast.is-interactive { transition: none; }

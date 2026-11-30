@@ -16178,5 +16178,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: folded directly into domain test suites (`tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/audio-soundtrack.test.ts`, `tests/unit/battle/presentation.test.ts`), Chromium & WebKit domain e2e (`journal-map`, `audio-gamepad`, `battle-core`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (all 24 domain unit suites, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED), `just ios-device-build` (`Release-iphoneos/App.app`), and Chromium & WebKit domain e2e (`0` snapshot diffs).
 
+## Milestone 472: Rainbow Star Gem Found Celebration Toast (`src/ui/gem-toast.{ts,css}`) — Completing Cloverhollow's 4-Pillar Overworld Celebration Toast Suite **Status:** ✅ Completed (2026-11-29)
+- Completes Cloverhollow's **4-Pillar Overworld Celebration Toast Suite**
+  (`Merit Ribbons N/20`, `Dream Blessings N/13`, `Heart-to-Hearts N/6`,
+  `Star Gems N/7`) by celebrating every one of Cloverhollow's **7 Rainbow Star
+  Gems** (`Amethyst`, `Aqua`, `Citrine`, `Frost`, `Prism`, `Amber`, `Clover`)
+  with a shimmering gem-accented die-cut toast showing a custom hand-inked
+  zero-`<text>` faceted crystal gem SVG tinted in that gem's exact color,
+  `✦ STAR GEM FOUND` eyebrow + live `N/7` (or golden `★ 7/7!`) pill, bold gem
+  title, region chip, and a live **7-pip Rainbow Geode Diamond Strip** lighting
+  each collected gem color with a current-find halo — with baseline-safe
+  seeding (zero false toasts on load/QA warp), cutscene deferral, instant click
+  dismiss, and full WCAG 2.1.1 OS-modifier/repeat-safe `Enter`/`Space`/`Escape`
+  keyboard dismiss — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/render/`, `src/ui/battle*`, `src/ui/journal*`, or
+  `content/` edits, zero save-version bumps, zero replay hash drift across all
+  78 sims, and 99/99 `ui-gallery` green.
+- Rainbow Star Gem Toast (`src/ui/gem-toast.ts` `144 < 145`,
+  `src/ui/gem-toast.css` `126 < 130`, `src/shell/overworld-feedback.ts` `286 <=
+  390`):
+  - Exported `GEM_TOAST_DURATION_MS`, `formatGemToastProgress`,
+    `newlyFoundStarGems`, `gemToastCrystalMarkup`, and `createGemToast` (routed
+    cleanly into `ui-overlays`, zero cycles, non-shrinking `translate`
+    entrances, ARIA 1.2 `role="status"` / `aria-live="polite"` / `aria-atomic="true"`,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    dual Reduced Motion, `-webkit-touch-callout: none`, and 4-pillar `:has(...)`
+    stacking clearance).
+- Evidence: `tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/e2e/overworld-traversal.spec.ts` (`@smoke` Chromium + WebKit), and
+  review captures `art/review/m471-gem-toast-1280.jpg` and
+  `m471-gem-toast-874.jpg` independently verified via `vision`.
+- Gates: `just check` (all 22 domain unit files, all sims + audits, 24 QA
+  packs, purity, lint), `just build` (`< 500 kB` non-vendor chunks, zero
+  circular imports), `bun tools/audit-elevation.ts --dist` (`ALL E29 FINAL
+  SHIP-READINESS GATES PASSED`, `94` CSS files guarded), and Chromium + WebKit
+  `overworld-traversal` + `accessibility-ui` e2e tests.
+
 
 

@@ -3,6 +3,7 @@ import {
 } from "../core";
 import { evaluateKeepsakeBlessings, type KeepsakeBlessingSummary } from "../core/blessings";
 import { heartToHeartSummary, type HeartToHeartSummary } from "../core/heart-to-hearts";
+import { journalStarGems, type StarGemEntry } from "../core/journal-progress";
 import { evaluateMeritRibbons, newlyEarnedRibbons, type MeritRibbonSummary } from "../core/ribbons";
 import type { CompanionAudioEffect } from "../platform/audio";
 import { findPettableCompanion, findRestSpot, type RestSpot } from "../render/companions";
@@ -11,6 +12,7 @@ import {
   findNearbySanctuaryCritter, findPebbleSkipSpot, type PebbleSkipSpot,
 } from "../render/micro-delights";
 import { createBlessingToast, newlyAwakenedBlessings } from "../ui/blessing-toast";
+import { createGemToast, newlyFoundStarGems, type GemToastProgress } from "../ui/gem-toast";
 import { createHeartToast, newlyCompletedHearts } from "../ui/heart-toast";
 import { createNpcChatter, type NpcChatterView } from "../ui/npc-chatter";
 import { createRibbonToast } from "../ui/ribbon-toast";
@@ -50,20 +52,13 @@ export function isOverworldConfirm(
 }
 
 /** True when tapping near Fae in the overworld has a live confirm action. */
-export function hasOverworldTapAction(
-  world: World,
-  state: State,
-  isResting: boolean,
-): boolean {
+export function hasOverworldTapAction(world: World, state: State, isResting: boolean): boolean {
   return (
-    isResting ||
-    state.playground?.active !== undefined ||
+    isResting || state.playground?.active !== undefined ||
     targetInteractable(world, state) !== undefined ||
     targetPuzzleAction(world, state) !== undefined ||
-    targetPlaygroundProp(world, state) !== undefined ||
-    findRestSpot(world, state) !== null ||
-    findPettableCompanion(world, state) !== null ||
-    findPebbleSkipSpot(world, state) !== null ||
+    targetPlaygroundProp(world, state) !== undefined || findRestSpot(world, state) !== null ||
+    findPettableCompanion(world, state) !== null || findPebbleSkipSpot(world, state) !== null ||
     findNearbySanctuaryCritter(world, state) !== null
   );
 }
@@ -98,12 +93,7 @@ export function createToolEventChimeSync(onChime: () => void): {
 export function createNpcChatterSync(
   world: World,
   uiRoot: HTMLElement,
-  project: (
-    state: State,
-    width: number,
-    height: number,
-    suppress: string | null,
-  ) => NpcChatterView | null,
+  project: (s: State, w: number, h: number, suppress: string | null) => NpcChatterView | null,
   playChatter: (speaker: string) => void,
 ): (state: State, overworldFree: boolean, photoMode: boolean, paused: boolean) => void {
   const npcChatter = createNpcChatter(uiRoot);
@@ -203,7 +193,7 @@ export function hasNewlySharedHeart(
   ).length > 0;
 }
 
-/** Watches live ticks for newly stitched Ribbons, awakened Blessings & shared Heart-to-Hearts. */
+/** Watches live ticks for newly earned Ribbons, Blessings, Heart-to-Hearts & Star Gems. */
 export function createRibbonCelebrationSync(
   world: Pick<World, "stickers" | "arcade" | "storyVariable">,
   uiRoot: HTMLElement,
@@ -212,9 +202,12 @@ export function createRibbonCelebrationSync(
   const toast = createRibbonToast(uiRoot);
   const blessingToast = createBlessingToast(uiRoot);
   const heartToast = createHeartToast(uiRoot);
+  const gemToast = createGemToast(uiRoot);
   let lastSummary: MeritRibbonSummary | null = null;
   let lastBlessings: KeepsakeBlessingSummary | null = null;
   let lastHearts: HeartToHeartSummary | null = null;
+  let lastGems: StarGemEntry[] | null = null;
+  let pendingGems: { entries: StarGemEntry[]; progress: GemToastProgress } | null = null;
   let lastSnapshot: {
     stickers: State["stickers"]; prizes: State["prizes"]; caughtFish: State["caughtFish"];
     ink: string; party: State["party"]; encore: State["encore"];
@@ -222,8 +215,9 @@ export function createRibbonCelebrationSync(
   } | null = null;
 
   const reset = (): void => {
-    lastSummary = null; lastBlessings = null; lastHearts = null; lastSnapshot = null;
-    toast.clear(); blessingToast.clear(); heartToast.clear();
+    lastSummary = null; lastBlessings = null; lastHearts = null;
+    lastGems = null; pendingGems = null; lastSnapshot = null;
+    toast.clear(); blessingToast.clear(); heartToast.clear(); gemToast.clear();
   };
 
   return {
@@ -240,11 +234,13 @@ export function createRibbonCelebrationSync(
         lastSnapshot.decor === state.decor && lastSnapshot.puzzles === state.puzzles &&
         lastSnapshot.taco === taco && lastSnapshot.cutscene === cutscene
       ) return;
+      let chimed = false;
+      const chime = (): void => { if (!chimed) { chimed = true; onEarned(); } };
       const nextSummary = evaluateMeritRibbons(world, state, records);
       const earned = newlyEarnedRibbons(lastSummary, nextSummary);
       if (earned.length > 0) {
         toast.enqueue(earned, { earned: nextSummary.earned, total: nextSummary.total });
-        onEarned();
+        chime();
       }
       const nextBlessings = evaluateKeepsakeBlessings(world, state);
       const awakened = newlyAwakenedBlessings(lastBlessings, nextBlessings);
@@ -252,7 +248,7 @@ export function createRibbonCelebrationSync(
         blessingToast.enqueue(awakened, {
           active: nextBlessings.active, total: nextBlessings.total,
         });
-        if (earned.length === 0) onEarned();
+        chime();
       }
       if (lastHearts === null || !cutscene) {
         const nextHearts = heartToHeartSummary(world, state);
@@ -262,12 +258,24 @@ export function createRibbonCelebrationSync(
           heartToast.enqueue(shared, {
             completed: nextHearts.completed, total: nextHearts.total,
           }, revealed);
-          if (earned.length === 0 && awakened.length === 0) onEarned();
+          chime();
         }
         lastHearts = nextHearts;
       }
-      lastSummary = nextSummary;
-      lastBlessings = nextBlessings;
+      const nextGems = journalStarGems(world, state);
+      const foundGems = newlyFoundStarGems(lastGems, nextGems);
+      if (foundGems.length > 0) {
+        const progress: GemToastProgress = {
+          found: nextGems.filter((g) => g.found).length, total: nextGems.length, gems: nextGems,
+        };
+        if (cutscene) {
+          pendingGems = { entries: [...(pendingGems?.entries ?? []), ...foundGems], progress };
+        } else { gemToast.enqueue(foundGems, progress); chime(); }
+      }
+      if (!cutscene && pendingGems !== null) {
+        gemToast.enqueue(pendingGems.entries, pendingGems.progress); pendingGems = null; chime();
+      }
+      lastSummary = nextSummary; lastBlessings = nextBlessings; lastGems = nextGems;
       lastSnapshot = {
         stickers: state.stickers, prizes: state.prizes, caughtFish: state.caughtFish,
         ink: state.ink, party: state.party, encore: state.encore,

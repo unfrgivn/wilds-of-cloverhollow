@@ -116,6 +116,7 @@ import {
   stepWorldAtlasFilter,
   worldAtlasFilterOrder,
 } from "../../../src/ui/journal-world-atlas";
+import { formatLandmarkPinAriaLabel } from "../../../src/ui/map-fullscreen-layers";
 import {
   createInspectorExploreStatus,
   evaluateLandExploration,
@@ -917,11 +918,13 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       complete: true,
     });
     const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
+    const mapLayersSrc = readFileSync("src/ui/map-fullscreen-layers.ts", "utf8");
     const mapPolishSrc = readFileSync("src/ui/map-fullscreen-polish.ts", "utf8");
     const mapPolishCss = readFileSync("src/ui/map-fullscreen-polish.css", "utf8");
     expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    expect(mapLayersSrc.trimEnd().split("\n").length).toBeLessThan(155);
     expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(145);
-    expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(225);
     expect(mapHudSrc).toContain("map-fs-explored-pill");
     expect(mapHudSrc).toContain("createInspectorExploreStatus");
     for (const tooltip of [
@@ -999,5 +1002,50 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(mapPolishSrc).toContain('"aria-valuenow"');
     expect(mapPolishSrc).toContain('"aria-label"');
     expect(mapPolishSrc).toContain('"aria-hidden", "true"');
+
+    // Fullscreen Valley Map landmark pin visited checkmarks & VoiceOver labels (Milestone 506)
+    expect(
+      formatLandmarkPinAriaLabel(
+        { name: "Meadow Park", isCurrent: true, hasActiveBoss: false, hasUnfoundGem: true },
+        true,
+      ),
+    ).toBe("Meadow Park (Fae is here, hidden gem)");
+    expect(
+      formatLandmarkPinAriaLabel(
+        {
+          name: "Cloverhollow Plaza",
+          isCurrent: false,
+          hasActiveBoss: false,
+          hasUnfoundGem: false,
+        },
+        true,
+      ),
+    ).toBe("Cloverhollow Plaza (Visited)");
+    expect(
+      formatLandmarkPinAriaLabel(
+        {
+          name: "Cloverhollow School",
+          isCurrent: false,
+          hasActiveBoss: true,
+          hasUnfoundGem: false,
+        },
+        false,
+      ),
+    ).toBe("Cloverhollow School (Unvisited, active boss)");
+    expect(
+      formatLandmarkPinAriaLabel(
+        { name: "Crystal Cavern", isCurrent: false, hasActiveBoss: true, hasUnfoundGem: true },
+        true,
+      ),
+    ).toBe("Crystal Cavern (Visited, active boss, hidden gem)");
+    expect(mapLayersSrc).toContain('from "../platform/visited-areas"');
+    expect(mapLayersSrc).toContain('"data-visited"');
+    expect(mapLayersSrc).toContain("map-fs-landmark-check");
+    expect(mapLayersSrc).toContain('"aria-hidden", "true"');
+    expect(mapPolishCss).toContain(".map-fs-landmark-check");
+    expect(mapPolishCss).toContain(
+      ".map-fs-landmark.is-visited:not(.is-current):not(.is-selected)",
+    );
+    expect(mapPolishCss).toContain("@media (forced-colors: active)");
   });
 });

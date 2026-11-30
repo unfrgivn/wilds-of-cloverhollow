@@ -6,6 +6,18 @@ import {
 import { landmarkKindIcon } from "./map-fullscreen-hud";
 import type { AtlasPinSummary } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
+import { getVisitedAreas } from "../platform/visited-areas";
+
+/** Builds a descriptive VoiceOver aria-label for a Fullscreen Valley Map landmark pin. */
+export function formatLandmarkPinAriaLabel(
+  lm: Pick<MapLandmark, "name" | "isCurrent" | "hasActiveBoss" | "hasUnfoundGem">,
+  visited: boolean,
+): string {
+  const status = lm.isCurrent ? "Fae is here" : visited ? "Visited" : "Unvisited";
+  const boss = lm.hasActiveBoss ? ", active boss" : "";
+  const gem = lm.hasUnfoundGem ? ", hidden gem" : "";
+  return `${lm.name} (${status}${boss}${gem})`;
+}
 
 export function renderFullscreenLands(
   layer: HTMLElement,
@@ -101,8 +113,10 @@ export function renderFullscreenLandmarks(
   shouldSuppressClick: () => boolean,
   onSelect: (lm: MapLandmark) => void,
 ): void {
+  const visitedSet = new Set(getVisitedAreas());
   layer.replaceChildren(
     ...revealedLandmarks.map((lm) => {
+      const visited = lm.isCurrent || visitedSet.has(lm.areaId);
       const btn = element("button", `map-fs-landmark is-${lm.kind}`);
       btn.type = "button";
       btn.style.left = `${lm.x}px`;
@@ -110,12 +124,21 @@ export function renderFullscreenLandmarks(
       setAttribute(btn, "data-landmark", lm.id);
       setAttribute(btn, "data-land", lm.landId);
       setAttribute(btn, "data-kind", lm.kind);
+      setAttribute(btn, "data-visited", String(visited));
+      setAttribute(btn, "aria-label", formatLandmarkPinAriaLabel(lm, visited));
       btn.classList.toggle("is-current", lm.isCurrent);
+      btn.classList.toggle("is-visited", visited);
       btn.classList.toggle("has-boss", lm.hasActiveBoss);
       btn.classList.toggle("has-gem", lm.hasUnfoundGem);
       const lbl = element("span", "map-fs-landmark-label");
       lbl.textContent = lm.name;
       btn.append(landmarkKindIcon(lm.kind), lbl);
+      if (visited && !lm.isCurrent) {
+        const check = element("span", "map-fs-landmark-check");
+        check.textContent = "✓";
+        setAttribute(check, "aria-hidden", "true");
+        btn.append(check);
+      }
       btn.addEventListener("click", (event) => {
         if (shouldSuppressClick()) { event.preventDefault(); return; }
         onSelect(lm);

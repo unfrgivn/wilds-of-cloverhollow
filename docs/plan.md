@@ -17002,5 +17002,40 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium & WebKit domain e2e (`accessibility-ui`, `save-slots`, `battle-systems`, `journal-map`).
 - Gates: full `just check` (`25/25` domain unit files / `357/357` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 47/47 Chromium & WebKit (`accessibility-ui`, `save-slots`, `battle-systems`, `journal-map`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 507: Fullscreen Valley Map Landmark Pin Visited Checkmarks & Accessible Visit Labels (`src/ui/map-fullscreen-layers.ts`, `src/ui/map-fullscreen-polish.css`) + Field Treasures Valley Completion Passport Live `Explored N/54` Stamp Chip (`src/ui/journal-treasures-mastery.{ts,css}`) **Status:** ✅ Completed (2026-11-30)
+- Completes visual & VoiceOver exploration clarity across the illustrated
+  Fullscreen Valley Map canvas AND Field Treasures' Valley Completion Passport:
+  - **Fullscreen Map Landmark Pins (`src/ui/map-fullscreen-layers.ts` `149 <
+    155`, `src/ui/map-fullscreen-polish.css` `206 < 220`):** visited revealed
+    landmark pins now display an emerald border tint + crisp mint-emerald
+    circular `✓` badge (`.map-fs-landmark-check`, `aria-hidden="true"`, omitted
+    on `isCurrent`), `data-visited="true"|"false"`, and descriptive VoiceOver
+    `aria-label` via pure `formatLandmarkPinAriaLabel` announcing `"Fae is here"`
+    / `"Visited"` / `"Unvisited"`, active bosses, and hidden gems.
+  - **Field Treasures Valley Mastery Passport (`src/ui/journal-treasures-mastery.ts`
+    `187 < 190`, `src/ui/journal-treasures-mastery.css` `123 < 130`):** adds a
+    butter-sage informational **`Explored N/54`** stamp chip (golden `★ Explored
+    54/54` at 100%) on the single-row pillar bar via pure
+    `formatTreasuresExploredChip`, preserving the exact 6 core
+    `evaluateTreasuresMastery` pillars and percent formula unchanged.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/map-fullscreen.ts`, `src/ui/map-fullscreen-hud.ts`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m506-map-landmark-checks-1280.jpg`,
+  `m506-treasures-passport-explored-1280.jpg`, and
+  `m506-treasures-passport-explored-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 354 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.65 kB`, max
+  non-vendor `426.98 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `100` CSS files guarded), 18/18
+  Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
+
 
 

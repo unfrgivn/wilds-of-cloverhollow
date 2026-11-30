@@ -299,22 +299,10 @@ export type PinnedPostcardRenderInfo = {
  */
 export const ROOM_POSTCARD_PERCHES: Readonly<Record<RoomPostcardArea, RoomPostcardPerch>> = {
   bedroom: {
-    area: "bedroom",
-    x: 348,
-    y: 150,
-    width: 96,
-    height: 60,
-    zIndex: 180,
-    rotation: -0.025,
+    area: "bedroom", x: 348, y: 150, width: 96, height: 60, zIndex: 180, rotation: -0.025,
   },
   clubhouse: {
-    area: "clubhouse",
-    x: 336,
-    y: 220,
-    width: 52,
-    height: 33,
-    zIndex: 315,
-    rotation: -0.34,
+    area: "clubhouse", x: 336, y: 220, width: 52, height: 33, zIndex: 315, rotation: -0.34,
   },
 };
 

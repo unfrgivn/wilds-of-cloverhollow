@@ -135,17 +135,9 @@ function pctWidth(current: number, max: number): string {
 }
 
 export type BattlePartyCardView = {
-  name: string;
-  healthState: BattleHealthState | null;
-  resting: boolean;
-  showAlert: boolean;
-  hpText: string;
-  mpText: string;
-  enText: string;
-  hpWidth: string;
-  mpWidth: string;
-  mpEmpty: boolean;
-  ariaLabel: string;
+  name: string; healthState: BattleHealthState | null; resting: boolean; showAlert: boolean;
+  hpText: string; mpText: string; enText: string; hpWidth: string; mpWidth: string;
+  mpEmpty: boolean; ariaLabel: string;
 };
 
 /** Pure view-model projection for a single RPG Party Status Card in the top HUD. */

@@ -150,10 +150,8 @@ function stepTick(
       return { state: openTalk(world, state, input, FLUTE_KNOT), events: [] };
   }
   if (menuEdge && state.transition === null) return {
-    state: {
-      ...state, tick: state.tick + 1, journalOpen: true, previousInput: { ...input },
-      motion: { ...state.motion, moving: false }, party: restingParty(state.party),
-    },
+    state: { ...state, tick: state.tick + 1, journalOpen: true, previousInput: { ...input },
+      motion: { ...state.motion, moving: false }, party: restingParty(state.party) },
     events: [],
   };
   if (state.transition !== null) {
@@ -298,8 +296,7 @@ function stepTick(
       : afterPuzzles;
   return {
     state: knock === undefined
-      ? resolvedState
-      : applyItemTags(world, resolvedState, knock.result.line?.tags ?? []),
+      ? resolvedState : applyItemTags(world, resolvedState, knock.result.line?.tags ?? []),
     events,
   };
 }
@@ -321,11 +318,9 @@ export function step(
         const triggered = findTriggeredCutscene(world, state, joined);
         if (triggered === undefined) return joined;
         const base = triggered.trigger?.kind === "before-knot"
-          ? { ...joined, dialogue: null, ink: state.ink }
-          : joined;
+          ? { ...joined, dialogue: null, ink: state.ink } : joined;
         return startCutscene(world, base, triggered.id);
-      })()
-    : joined;
+      })() : joined;
   const calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state);
   const afterCalmGarden = calmsDelta > 0 && staged.garden !== undefined
     ? advanceGardenOnCalm(
@@ -335,8 +330,9 @@ export function step(
     ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden;
   const levelUps = levelUpEvents(world, state, afterGarden);
   let postLevelState = afterGarden;
-  for (const event of levelUps)
+  for (const event of levelUps) {
     if (event.type === "level-up")
       postLevelState = restoreMemberFullVitals(postLevelState, event.member);
+  }
   return { state: postLevelState, events: [...result.events, ...levelUps] };
 }

@@ -303,17 +303,10 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
   };
 
   return {
-    ensureArea,
-    prefetch,
-    clearPrefetch,
-    syncTransition,
-    isLoading: () => areaLoad !== undefined,
-    reset,
-    renderTravelVignette,
-    skipTravelVignette,
-    cancelTravelVignette,
-    isTravelVignetteActive: () => activeVignette !== null,
-    pollTravelGamepadSkip,
+    ensureArea, prefetch, clearPrefetch, syncTransition,
+    isLoading: () => areaLoad !== undefined, reset, renderTravelVignette,
+    skipTravelVignette, cancelTravelVignette,
+    isTravelVignetteActive: () => activeVignette !== null, pollTravelGamepadSkip,
   };
 }
 

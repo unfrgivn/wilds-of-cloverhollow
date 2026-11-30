@@ -82,7 +82,6 @@ export function createSaveBookmarks(
     makePromptBtn("is-primary", "copy-target", ""), makePromptBtn("is-primary", "copy-target", ""),
   ];
   const cancelCopyBtn = makePromptBtn("", "cancel", "Cancel");
-
   const focusNode = (node: HTMLElement | null): void => {
     if (node !== null && !node.hidden && node.isConnected) node.focus({ preventScroll: true });
   };
@@ -102,7 +101,6 @@ export function createSaveBookmarks(
   const syncSelected = (): void => {
     for (const item of cards) item.root.classList.toggle("is-selected", item.slot === selectedSlot);
   };
-
   const renderPrompt = (): void => {
     if (prompt === null || lastView === null) { promptOverlay.hidden = true; return; }
     promptOverlay.hidden = false;
@@ -134,7 +132,6 @@ export function createSaveBookmarks(
     });
     cancelCopyBtn.hidden = false;
   };
-
   const openPrompt = (next: Exclude<PromptState, null>, btn: HTMLButtonElement | null): void => {
     prompt = next; promptTriggerEl = btn; lastSignature = null;
     renderPrompt();
@@ -150,7 +147,6 @@ export function createSaveBookmarks(
       focusNode(restoreTarget);
     } else focusNode(cardPrimaryButton(selectedSlot));
   };
-
   const onCardAction = (slot: SlotIndex, action: CardAction, btn: HTMLButtonElement): void => {
     selectedSlot = slot; syncSelected();
     if (action === "play") callbacks.onPlay(slot);
@@ -168,7 +164,6 @@ export function createSaveBookmarks(
     buildCardNodes(2, list, onCardSelect, onCardAction),
     buildCardNodes(3, list, onCardSelect, onCardAction),
   ];
-
   closeBtn.addEventListener("click", () => callbacks.onClose());
   overlay.addEventListener("click", (e) => {
     if (e.target !== overlay) return;
@@ -191,7 +186,6 @@ export function createSaveBookmarks(
     const to: SlotIndex = raw === 2 ? 2 : raw === 3 ? 3 : 1;
     dismissPrompt(false); callbacks.onCopy(from, to); focusNode(cardPrimaryButton(from));
   });
-
   const cycleButtons = (btns: readonly HTMLButtonElement[], delta: -1 | 1): void => {
     if (btns.length === 0) return;
     const idx = btns.findIndex((b) => b === document.activeElement);

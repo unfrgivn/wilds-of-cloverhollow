@@ -107,6 +107,7 @@ export function buildWorkbenchHeader(state: State, onClose: () => void): HTMLEle
   );
   const closeBtn = mkBtn("workbench-close-btn", "× Close", onClose);
   closeBtn.dataset.wbAction = "close";
+  closeBtn.title = "Close Inventor Workbench (Esc)";
   closeBtn.setAttribute("aria-label", "Close Inventor Workbench");
   right.append(closeBtn);
   header.append(brand, right);

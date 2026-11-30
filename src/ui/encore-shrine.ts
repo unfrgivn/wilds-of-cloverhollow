@@ -85,8 +85,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   starsPill.setAttribute("data-encore-stars", "0");
   const closeBtn = element("button", "encore-close", head);
   closeBtn.type = "button"; closeBtn.textContent = "×";
+  closeBtn.title = "Close Dream Memory Shrine (Esc)";
   closeBtn.setAttribute("aria-label", "Close Dream Memory Shrine");
-
   const body = element("div", "encore-body", card);
   const rosterPane = element("div", "encore-roster-pane", body);
   let activeFilter: EncoreRosterFilter = "all";
@@ -116,6 +116,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const rewardStars = element("span", "encore-reward-stars", rewardPreview);
   const launchBtn = element("button", "encore-launch", launchBox);
   launchBtn.type = "button"; launchBtn.textContent = "Replay Calm-Down!";
+  launchBtn.title = "Start Dream Encore rematch (Enter / Z)";
   const footHint = element("p", "encore-foot-hint", card);
   footHint.textContent = encoreFooterHint();
   const battleBanner = element("div", "sticker-ui encore-battle-banner", parent);
@@ -213,7 +214,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
 
   const selectedIndex = (): number =>
     Math.max(0, visibleBosses().findIndex((item) => item.critterId === selectedId));
-
   const selectBossIndex = (nextIndex: number): void => {
     const bosses = visibleBosses();
     if (bosses.length === 0) return;
@@ -228,25 +228,21 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     if (clamped === 0) rosterPane.scrollTop = 0;
     btn?.scrollIntoView?.({ block: "nearest" });
   };
-
   const stepNav = (dx: number, dy: number): void => {
     const len = visibleBosses().length;
     if (len === 0) return;
     selectBossIndex((((selectedIndex() + dx + dy * 3) % len) + len) % len);
   };
-
   const activateLaunch = (): void => {
     const boss = currentBoss();
     if (boss === undefined || !boss.unlocked) return;
     launchHandler?.(boss.critterId, orderedModifiers());
   };
-
   const close = (): void => {
     if (!openState) return;
     openState = false; activeFilter = "all"; lastRenderKey = ""; root.hidden = true;
     delete document.documentElement.dataset.encoreShrine; closeHandler?.();
   };
-
   const syncFooterHint = (params: EncoreShrineRenderParams): void => setText(
     footHint, encoreFooterHint(params.inputMode ?? "keyboard", params.touchActive ?? false));
   const open = (params: EncoreShrineRenderParams): void => {
@@ -255,12 +251,10 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     void preloadPortraitMedallions(); syncFooterHint(params); renderAll();
     card.focus({ preventScroll: true });
   };
-
   const sync = (params: EncoreShrineRenderParams): void => {
     currentParams = params;
     if (openState) { syncFooterHint(params); renderAll(); }
   };
-
   const renderBattleBanner = (banner: EncoreBattleBannerView): void => {
     battleBanner.hidden = !banner.visible;
     if (!banner.visible) return;
@@ -268,11 +262,9 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     const text = labels.length > 0 ? `★ ENCORE · ${labels.join(" · ")}` : "★ DREAM ENCORE";
     setText(battleBanner, text);
   };
-
   closeBtn.addEventListener("click", close);
   launchBtn.addEventListener("click", activateLaunch);
   root.addEventListener("click", (event) => { if (event.target === root) close(); });
-
   const consume = (event: ShortcutKeyEvent, run: () => void): true => {
     event.preventDefault(); event.stopPropagation(); run(); return true;
   };

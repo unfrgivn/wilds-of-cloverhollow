@@ -101,30 +101,19 @@ export function postcardToastMessage(
 
 /** Gentle non-blocking confirmation pill shown after snapping a Photo Mode postcard. */
 export function createPhotoToast(root: HTMLElement): {
-  show: (text: string) => void;
-  hide: () => void;
+  show: (text: string) => void; hide: () => void;
 } {
   const node = element("div", "photo-toast", root);
-  node.setAttribute("role", "status");
-  node.setAttribute("aria-live", "polite");
-  node.setAttribute("aria-atomic", "true");
-  node.hidden = true;
+  node.setAttribute("role", "status"); node.setAttribute("aria-live", "polite");
+  node.setAttribute("aria-atomic", "true"); node.hidden = true;
   let timer = 0;
-
   const hide = (): void => {
-    window.clearTimeout(timer);
-    timer = 0;
-    node.classList.remove("is-visible");
-    node.hidden = true;
+    window.clearTimeout(timer); timer = 0;
+    node.classList.remove("is-visible"); node.hidden = true;
   };
-
   const show = (text: string): void => {
-    window.clearTimeout(timer);
-    node.textContent = text;
-    node.hidden = false;
-    node.classList.remove("is-visible");
-    void node.offsetWidth;
-    node.classList.add("is-visible");
+    window.clearTimeout(timer); node.textContent = text; node.hidden = false;
+    node.classList.remove("is-visible"); void node.offsetWidth; node.classList.add("is-visible");
     timer = window.setTimeout(hide, PHOTO_TOAST_DURATION_MS);
   };
 

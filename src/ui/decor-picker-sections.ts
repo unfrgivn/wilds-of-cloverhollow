@@ -71,6 +71,7 @@ export function buildDecorHeader(
   const closeBtn = el("button", "decor-close-btn", "Done");
   closeBtn.type = "button";
   closeBtn.dataset.decorClose = "true";
+  closeBtn.title = "Close Room Decor (Esc)";
   closeBtn.setAttribute("aria-label", "Close decorating menu");
   closeBtn.addEventListener("click", onClose);
   right.append(coins, tickets, closeBtn);

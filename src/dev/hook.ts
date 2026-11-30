@@ -213,36 +213,19 @@ export function installHook(deps: {
 
 /** Wires shell subsystems and portable backup import/export into `installHook`. */
 export function installShellHook(deps: {
-  world: World;
-  fixtures: Record<string, Fixture>;
-  fresh: State;
-  speciesXp: Record<string, number>;
-  input: InputSource;
-  get: () => State;
-  tick: (frame: ActionFrame) => void;
-  ensureArea: (fresh?: boolean) => Promise<void>;
-  render: () => void;
-  invalidate: () => void;
-  paused: () => boolean;
-  setPaused: (paused: boolean) => void;
-  setStepping: (stepping: boolean) => void;
-  applyResetState: (next: State) => Promise<void>;
-  renderInfo: CloverhollowHook["renderInfo"];
-  boot: CloverhollowHook["boot"];
-  qa: CloverhollowHook["qa"];
-  isQaRestricted: () => boolean;
-  saveStore: SaveStore;
-  clearSaveDirty: () => void;
-  applyImportedSave: (imported: State) => Promise<void>;
-  sound: AudioController;
-  gameSettings: GameSettingsController;
-  photoMode: () => boolean;
-  setPhotoMode: (on: boolean) => void;
+  world: World; fixtures: Record<string, Fixture>; fresh: State; speciesXp: Record<string, number>;
+  input: InputSource; get: () => State; tick: (frame: ActionFrame) => void;
+  ensureArea: (fresh?: boolean) => Promise<void>; render: () => void; invalidate: () => void;
+  paused: () => boolean; setPaused: (paused: boolean) => void;
+  setStepping: (stepping: boolean) => void; applyResetState: (next: State) => Promise<void>;
+  renderInfo: CloverhollowHook["renderInfo"]; boot: CloverhollowHook["boot"];
+  qa: CloverhollowHook["qa"]; isQaRestricted: () => boolean; saveStore: SaveStore;
+  clearSaveDirty: () => void; applyImportedSave: (imported: State) => Promise<void>;
+  sound: AudioController; gameSettings: GameSettingsController;
+  photoMode: () => boolean; setPhotoMode: (on: boolean) => void;
   snapPostcard: (options?: { download?: boolean }) => Promise<PostcardCapture | null>;
-  minigameRecords: () => MinigameRecords;
-  navOverlay?: (visible?: boolean) => boolean;
-  previewDialogueTags?: (tags: string[] | null) => void;
-  setCutsceneState?: (next: State) => void;
+  minigameRecords: () => MinigameRecords; navOverlay?: (visible?: boolean) => boolean;
+  previewDialogueTags?: (tags: string[] | null) => void; setCutsceneState?: (next: State) => void;
 }): void {
   const invalidateAfter = <Args extends unknown[]>(
     fn: (...args: Args) => void,

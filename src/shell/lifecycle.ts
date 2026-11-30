@@ -5,14 +5,9 @@ import type { AudioSyncDeps } from "./audio-sync";
 import { mountBootInputs } from "./shell-boot";
 
 export {
-  createBattlePeekController,
-  createBootPlatform,
-  createShellResetController,
-  mountBootInputs,
-  mountOverworldInput,
-  type BattlePeekController,
-  type OverworldInputDeps,
-  type ShellResetDeps,
+  createBattlePeekController, createBootPlatform, createShellResetController,
+  mountBootInputs, mountOverworldInput,
+  type BattlePeekController, type OverworldInputDeps, type ShellResetDeps,
 } from "./shell-boot";
 
 export type ButtonSwallowName = "confirm" | "cancel" | "menu";
@@ -64,13 +59,8 @@ export function shouldFreezeLiveLoop(ctx: LifecycleContext): boolean {
 }
 
 export type SaveFlushContext = {
-  qaActive: boolean;
-  titleOpen: boolean;
-  area: string;
-  inFinale: boolean;
-  inBattle: boolean;
-  inArcade: boolean;
-  autosaveNeeded: boolean;
+  qaActive: boolean; titleOpen: boolean; area: string; inFinale: boolean;
+  inBattle: boolean; inArcade: boolean; autosaveNeeded: boolean;
 };
 
 /**
@@ -79,15 +69,8 @@ export type SaveFlushContext = {
  * mid-battle or mid-arcade states.
  */
 export function shouldFlushSaveOnHide(ctx: SaveFlushContext): boolean {
-  return (
-    !ctx.qaActive &&
-    !ctx.titleOpen &&
-    ctx.area !== "harness" &&
-    !ctx.inFinale &&
-    !ctx.inBattle &&
-    !ctx.inArcade &&
-    ctx.autosaveNeeded
-  );
+  return !ctx.qaActive && !ctx.titleOpen && ctx.area !== "harness" &&
+    !ctx.inFinale && !ctx.inBattle && !ctx.inArcade && ctx.autosaveNeeded;
 }
 
 export type WebGlRecoveryTarget = Pick<

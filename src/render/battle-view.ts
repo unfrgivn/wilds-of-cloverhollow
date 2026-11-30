@@ -171,10 +171,8 @@ export class BattleViewController {
     const critterFrame = critterFrameForBattle(battle, critter.species);
     const critterPose = choreo.critter;
     const foes = viewModel?.foes ?? [];
-    let critterX: number;
-    let critterY: number;
-    let critterFocusHeight = critter.battleHeight;
-    let targetHead: Point | undefined;
+    let critterX: number; let critterY: number;
+    let critterFocusHeight = critter.battleHeight; let targetHead: Point | undefined;
     if (foes.length > 1) {
       const placed = renderMultiFoeFormation({
         world: this.world, stage: this.stage,
@@ -184,11 +182,9 @@ export class BattleViewController {
         auraScaleBoost: choreo.auraScaleBoost, tick: state.tick,
         width, height, stageX: x, stageY: y, scale, slideOffset, reducedMotion, placeAura,
       });
-      critterX = placed.critterX;
-      critterY = placed.critterY;
-      critterFocusHeight = placed.critterHeight;
+      critterX = placed.critterX; critterY = placed.critterY;
+      critterFocusHeight = placed.critterHeight; this.lastFoeFlips = placed.foeFlips;
       targetHead = battle.phase === "command" ? placed.targetHead : undefined;
-      this.lastFoeFlips = placed.foeFlips;
     } else {
       const placed = renderSingleBattleFoe({
         stage: this.stage, body: this.battleCritter, aura: this.battleCritterAura,
@@ -197,9 +193,7 @@ export class BattleViewController {
         layout, stageX: x, stageY: y, scale, slideOffset,
       });
       if (placed === null) return false;
-      critterX = placed.critterX;
-      critterY = placed.critterY;
-      this.lastFoeFlips = [placed.flipX];
+      critterX = placed.critterX; critterY = placed.critterY; this.lastFoeFlips = [placed.flipX];
     }
     this.stage.updateTargetIndicator(targetHead, state.tick, reducedMotion);
 

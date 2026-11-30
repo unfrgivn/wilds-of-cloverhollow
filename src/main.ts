@@ -88,35 +88,32 @@ async function boot(): Promise<void> {
   // A real boot opens on the title (spec 7.3), with the game frozen behind it.
   const initialTitleMode: TitleMode | null = qaBlocked || qaUrlPack !== null
     ? null : restored === null ? "fresh" : "continue";
-  const titleCtrl = createTitleSlotController({ world, uiRoot, title, slotManager,
-    initialMode: initialTitleMode, getState, onPlaySlot: () => { resetTransient(true); },
-    createFreshState: () => createState(world, initialFixture), applyState,
+  const titleCtrl = createTitleSlotController({ world, uiRoot, title, slotManager, getState,
+    initialMode: initialTitleMode, onPlaySlot: () => { resetTransient(true); }, applyState,
+    createFreshState: () => createState(world, initialFixture), minigameRecords: getRecords,
     onStartNewGame: (clearActive = true) => { if (clearActive) saveSession.clear();
       resetTransient(view.loadedAreaId() !== state.area); },
-    onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); }, minigameRecords: getRecords,
-    speakerPortrait: (speaker, expr) => assets.speakerPortrait(speaker, expr),
+    onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); }, isQaOpen, isQaRestricted,
+    speakerPortrait: (speaker, expr) => assets.speakerPortrait(speaker, expr), playEffect,
     warmPortraits: () => void Promise.all(PORTRAIT_ATLASES.map(assets.decodeAtlasImage))
-      .then(invalidate), isQaOpen, isQaRestricted, playEffect, lightHaptic,
-    clearKeyboardTaps: () => keyboard.clearTaps(), swallow: swallowButton, invalidate });
-  titleCtrl.bindKeyboard(); const saveSession = createSaveSession({ store: saveStore,
-    world, fresh, getState, isTitleOpen, isDocumentHidden: () => document.hidden,
-    isPaused: () => paused, isHarnessStepping: () => harnessStepping, isPhotoMode: photo.isActive,
-    isQaRestricted, isQaOverlayOpen: isQaOpen,
-    showSaveToast: () => saveToast.show(slotManager.activeSlot()) });
+      .then(invalidate), lightHaptic, clearKeyboardTaps: () => keyboard.clearTaps(),
+    swallow: swallowButton, invalidate });
+  titleCtrl.bindKeyboard(); const saveSession = createSaveSession({ store: saveStore, world, fresh,
+    getState, isTitleOpen, isDocumentHidden: () => document.hidden, isPaused: () => paused,
+    isHarnessStepping: () => harnessStepping, isPhotoMode: photo.isActive, isQaRestricted,
+    isQaOverlayOpen: isQaOpen, showSaveToast: () => saveToast.show(slotManager.activeSlot()) });
   const resetTransient = (r = true, k = false): void => shellReset.resetTransient(r, k);
-  const defeat = createDefeatController({ world, uiRoot, getState, applyState,
-    isTitleOpen, isQaRestricted, createFreshState: () => createState(world, initialFixture),
-    lastSaved: saveSession.lastSaved, minigameRecords: getRecords,
-    isQaOverlayOpen: isQaOpen, resetQa: () => qa?.reset(),
+  const defeat = createDefeatController({ world, uiRoot, getState, applyState, isTitleOpen,
+    isQaRestricted, createFreshState: () => createState(world, initialFixture), playEffect,
+    lastSaved: saveSession.lastSaved, minigameRecords: getRecords, isQaOverlayOpen: isQaOpen,
+    resetQa: () => qa?.reset(), lightHaptic, swallowFromFrame, invalidate,
     onResume: (areaChanged) => { view.triggerDarkReveal(); resetTransient(areaChanged, true); },
     openTitle: (mode, frame) => { titleCtrl.openFromOverlay(mode, frame);
-      tickEffects.syncOverlayFrame(frame); resetTransient(true); },
-    playEffect, lightHaptic, swallowFromFrame, invalidate });
-  const vitals = createVitalsController({ world, uiRoot, journal, getState,
-    applyState, lightHaptic, celebrateHaptic,
+      tickEffects.syncOverlayFrame(frame); resetTransient(true); } });
+  const vitals = createVitalsController({ world, uiRoot, journal, getState, applyState, lightHaptic,
+    celebrateHaptic, openJournal: () => touch.tapButton("menu"), markDirty: saveSession.markDirty,
     isOverworldFree: () => isOverworldFree(overlayContext(), tickEffects.hasLevelUpNotice()),
-    openJournal: () => touch.tapButton("menu"), markDirty: saveSession.markDirty, playEffect,
-    onHealBurst: (kind) => view.triggerHealBurst(kind), invalidate });
+    playEffect, onHealBurst: (kind) => view.triggerHealBurst(kind), invalidate });
   qa = qaModule === null || qaBoot === null ? null : qaModule.createQaSession(qaBoot, {
     uiRoot, world, initialReturnMode: restored === null ? "fresh" : "continue",
     getState, setState: applyState, parseSave: saveSession.parse,
@@ -152,9 +149,8 @@ async function boot(): Promise<void> {
     discoveryOpen: discoveries.isOpen(), qaMenuOpen: qa?.isMenuOpen() ?? false,
     qaConsoleOpen: qa?.isConsoleOpen() ?? false, qaBlocked: qa?.isBlocked() ?? false,
     loading: areaLoader.isLoading() }); journal.onEnterPhotoMode(photo.enterFromJournal);
-  const battlePeek = createBattlePeekController({ inBattle: () => state.battle !== null,
-    canPeek: () => canBattlePeek(overlayContext()), playEffect: sound.playEffect, lightHaptic,
-    invalidate });
+  const battlePeek = createBattlePeekController({ inBattle: () => state.battle !== null, invalidate,
+    canPeek: () => canBattlePeek(overlayContext()), playEffect: sound.playEffect, lightHaptic });
   bindShellUiControls({ world, sound, gameSettings, getState,
     ui: { journal, touch, battleCheck, dialogueBox, prompt, commandMenu, rewardSticker,
       battleHud, credits, hudHints, photoToast: photo.toast },
@@ -275,15 +271,14 @@ async function boot(): Promise<void> {
     renderBattleAndDialogue({ world, state, battle, arcadeState, partyCommands,
       paused, canPeek: canBattlePeek(gate), peekOpen: battlePeek.isOpen(),
       levelUpNotice: tickEffects.currentLevelUpNotice(), inputMode, view, assets });
-    journal.render(buildJournalView({ world, state,
-      notes: state.journalOpen ? notesNow(state) : [], mapCentres, art: assets,
-      muted: sound.muted(), level: sound.level(), musicMuted: sound.musicMuted(),
-      musicLevel: sound.musicLevel(), ambienceMuted: sound.ambienceMuted(),
-      nowPlaying: soundtrack.title, jukebox, arcadeRecords: minigameRecords.records(),
-      gentleTiming: gameSettings.gentleTiming(), keyHints: gameSettings.keyHints(),
-      textSpeed: gameSettings.textSpeed(), reducedMotion: gameSettings.reducedMotion(),
-      hasLantern, hasFlute, hasLasso, inputMode, canPhoto: canPhotoFromJournal(gate),
-      wayfinderEnabled: maddieWayfinder.isEnabled() })); };
+    journal.render(buildJournalView({ world, state, mapCentres, art: assets, muted: sound.muted(),
+      notes: state.journalOpen ? notesNow(state) : [], level: sound.level(), jukebox,
+      musicMuted: sound.musicMuted(), musicLevel: sound.musicLevel(), nowPlaying: soundtrack.title,
+      ambienceMuted: sound.ambienceMuted(), arcadeRecords: minigameRecords.records(), inputMode,
+      gentleTiming: gameSettings.gentleTiming(), keyHints: gameSettings.keyHints(), hasLantern,
+      textSpeed: gameSettings.textSpeed(), reducedMotion: gameSettings.reducedMotion(), hasFlute,
+      hasLasso, canPhoto: canPhotoFromJournal(gate), wayfinderEnabled: maddieWayfinder.isEnabled(),
+    })); };
   const tick = (frame: ActionFrame): void => {
     const input = tickEffects.filterFrame(frame, battlePeek.isOpen()); if (input === null) return;
     const baseStepOpts = { gentleTiming: gameSettings.gentleTiming(),

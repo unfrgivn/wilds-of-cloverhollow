@@ -4,30 +4,19 @@ import type { PortraitExpression } from "./portraits";
 import "./flute-wheel.css";
 
 export type FluteWheelView = {
-  visible: boolean;
-  bellId: string;
-  hintLabel: string;
-  sequence: readonly Direction[];
-  entered: readonly Direction[];
-  status: "listening" | "matched" | "wrong";
-  lastNote: Direction | null;
-  noteSeq: number;
+  visible: boolean; bellId: string; hintLabel: string;
+  sequence: readonly Direction[]; entered: readonly Direction[];
+  status: "listening" | "matched" | "wrong"; lastNote: Direction | null; noteSeq: number;
 };
 
 export type FluteWheelShortcutAction = { kind: "note"; index: number } | { kind: "close" };
 
 const NOTE_GLYPHS: Readonly<Record<Direction, string>> = {
-  up: "▲",
-  right: "▶\uFE0E",
-  down: "▼",
-  left: "◀\uFE0E",
+  up: "▲", right: "▶\uFE0E", down: "▼", left: "◀\uFE0E",
 };
 
 const NOTE_NAMES: Readonly<Record<Direction, string>> = {
-  up: "Red",
-  right: "Yellow",
-  down: "Green",
-  left: "Blue",
+  up: "Red", right: "Yellow", down: "Green", left: "Blue",
 };
 
 const COMPASS_BUTTONS: readonly {

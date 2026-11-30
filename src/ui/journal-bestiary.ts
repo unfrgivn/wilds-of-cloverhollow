@@ -32,14 +32,11 @@ export type JournalBestiaryOptions = {
 };
 export type JournalBestiaryControl = {
   overlay: HTMLDivElement; banner: HTMLButtonElement;
-  open: (
-    view: JournalBestiaryRenderView | undefined, initialStickerId?: string,
-    returnTarget?: HTMLElement | null,
-  ) => void;
+  open: (view: JournalBestiaryRenderView | undefined, initialStickerId?: string,
+    returnTarget?: HTMLElement | null) => void;
   sync: (view: JournalBestiaryRenderView | undefined, anchor?: Element) => void;
   close: () => void; clear: () => void; isOpen: () => boolean;
-  stepEntry: (delta: -1 | 1) => boolean;
-  handleKeydown: (event: KeyboardEvent) => boolean;
+  stepEntry: (delta: -1 | 1) => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
 
 export const BESTIARY_FILTERS: readonly BestiaryFilter[] = ["all", "calmed", "uncalmed", "bosses"];

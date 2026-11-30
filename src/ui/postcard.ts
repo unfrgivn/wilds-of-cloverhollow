@@ -27,11 +27,7 @@ export type PostcardCapture = {
 export const PHOTO_TOAST_DURATION_MS = 1800;
 
 function slugAreaId(areaId: string): string {
-  const cleaned = areaId
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const cleaned = areaId.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   return cleaned.length > 0 ? cleaned : "cloverhollow";
 }
 

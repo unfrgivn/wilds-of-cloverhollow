@@ -171,20 +171,17 @@ export function createBattlePeekCard(root: HTMLElement): {
   peekPager.setAttribute("aria-label", "Switch critter target");
   peekPager.hidden = true;
   const prevBtn = element("button", "battle-peek-step");
-  prevBtn.type = "button";
-  prevBtn.textContent = "‹";
+  prevBtn.type = "button"; prevBtn.textContent = "‹";
   prevBtn.setAttribute("aria-label", "Previous foe");
   prevBtn.addEventListener("click", () => stepTargetHandler(-1));
   const countSpan = element("span", "battle-peek-count");
   const nextBtn = element("button", "battle-peek-step");
-  nextBtn.type = "button";
-  nextBtn.textContent = "›";
+  nextBtn.type = "button"; nextBtn.textContent = "›";
   nextBtn.setAttribute("aria-label", "Next foe");
   nextBtn.addEventListener("click", () => stepTargetHandler(1));
   peekPager.append(prevBtn, countSpan, nextBtn);
   const peekClose = element("button", "battle-peek-close");
-  peekClose.type = "button";
-  peekClose.textContent = "×";
+  peekClose.type = "button"; peekClose.textContent = "×";
   peekClose.setAttribute("aria-label", "Close critter field guide");
   peekClose.addEventListener("click", () => closeHandler());
   peekHead.append(peekAvatar, peekTitleRow, peekPager, peekClose);
@@ -303,14 +300,10 @@ export function createBattlePeekCard(root: HTMLElement): {
         peekAvatar.hidden = false;
         peekAvatar.replaceChildren(
           createPortraitMedallion(castId, "determined", {
-            size: 38,
-            className: "battle-peek-portrait",
+            size: 38, className: "battle-peek-portrait",
           }),
         );
-      } else {
-        peekAvatar.hidden = true;
-        peekAvatar.replaceChildren();
-      }
+      } else { peekAvatar.hidden = true; peekAvatar.replaceChildren(); }
       setText(peekName, peek.name);
       setText(peekLevel, `Lv ${peek.level}`);
       setText(peekFam, peek.familiarityLabel);

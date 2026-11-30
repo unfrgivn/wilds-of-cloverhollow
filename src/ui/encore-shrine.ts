@@ -244,8 +244,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const stepNav = (dx: number, dy: number): void => {
     const len = visibleBosses().length;
     if (len === 0) return;
-    const delta = dx + dy * 3;
-    selectBossIndex((((selectedIndex() + delta) % len) + len) % len);
+    selectBossIndex((((selectedIndex() + dx + dy * 3) % len) + len) % len);
   };
 
   const activateLaunch = (): void => {
@@ -298,16 +297,16 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     const { code } = event;
     const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (!noMod && code !== "Escape") return false;
-    if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB", "KeyF"].includes(code)) {
+    if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB"].includes(code)) {
       return consume(event, () => {});
     }
     if (code === "Escape" || code === "KeyX" || code === "KeyB" || code === "Backspace") {
       return consume(event, close);
     }
     if (code === "KeyF") {
-      return consume(event, () =>
-        setFilter(stepEncoreRosterFilter(activeFilter, event.shiftKey ? -1 : 1)),
-      );
+      return consume(event, () => {
+        if (!event.repeat) setFilter(stepEncoreRosterFilter(activeFilter, event.shiftKey ? -1 : 1));
+      });
     }
     const digitIdx = modalDigitIndex(event, ENCORE_MODIFIER_IDS.length);
     if (digitIdx !== -1) {
@@ -316,12 +315,13 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
         if (modId !== undefined) toggleModifier(modId);
       });
     }
-    if (!event.repeat && (code === "Digit0" || code === "Numpad0")) {
-      return consume(event, () => setAllModifiers(false));
+    if (!event.shiftKey && (code === "Digit0" || code === "Numpad0")) {
+      return consume(event, () => { if (!event.repeat) setAllModifiers(false); });
     }
-    if (!event.repeat && code === "KeyC") {
-      const allActive = activeModifiers.size >= ENCORE_MODIFIER_IDS.length;
-      return consume(event, () => setAllModifiers(!allActive));
+    if (!event.shiftKey && code === "KeyC") {
+      return consume(event, () => {
+        if (!event.repeat) setAllModifiers(activeModifiers.size < ENCORE_MODIFIER_IDS.length);
+      });
     }
     if (code === "BracketLeft" || code === "BracketRight") {
       return consume(event, () => {

@@ -63,20 +63,15 @@ export function stepStripIndex(key: string, currentIdx: number, count: number): 
 /** Builds the interactive Journal Vitals & Camp bar and carried Specialty Treats strip. */
 export function createJournalCampSection(): JournalCampSection {
   const campBar = element("section", "journal-camp");
-  campBar.setAttribute("aria-label", "Vitals and camp recovery");
-  campBar.hidden = true;
-
+  campBar.setAttribute("aria-label", "Vitals and camp recovery"); campBar.hidden = true;
   const targetRow = element("div", "journal-camp-targets");
   targetRow.setAttribute("role", "radiogroup");
-  targetRow.setAttribute("aria-label", "Party camp target");
-  targetRow.hidden = true;
+  targetRow.setAttribute("aria-label", "Party camp target"); targetRow.hidden = true;
 
   const campRow = element("div", "journal-camp-row");
   const campSummary = element("div", "journal-camp-summary");
-
   const campScope = element("span", "journal-camp-scope");
-  campScope.textContent = "All Party";
-  campScope.hidden = true;
+  campScope.textContent = "All Party"; campScope.hidden = true;
 
   const lifePill = makeVitalPill("journal-camp-life", campLeafMarkup);
   const energyPill = makeVitalPill("journal-camp-energy", campEnergyMarkup);
@@ -90,16 +85,13 @@ export function createJournalCampSection(): JournalCampSection {
   campRow.append(campSummary, campActions);
 
   const campStatus = element("div", "journal-camp-status");
-  campStatus.setAttribute("role", "status");
-  campStatus.setAttribute("aria-live", "polite");
-  campStatus.setAttribute("aria-atomic", "true");
-  campStatus.hidden = true;
+  campStatus.setAttribute("role", "status"); campStatus.setAttribute("aria-live", "polite");
+  campStatus.setAttribute("aria-atomic", "true"); campStatus.hidden = true;
   campBar.append(targetRow, campRow, campStatus);
 
   const treatsStrip = element("div", "journal-treats-strip");
   treatsStrip.setAttribute("role", "group");
-  treatsStrip.setAttribute("aria-label", "Specialty treats");
-  treatsStrip.hidden = true;
+  treatsStrip.setAttribute("aria-label", "Specialty treats"); treatsStrip.hidden = true;
 
   let onCastRecover: (target: VitalTarget) => string | null = () => null;
   let onUseSnack: (target: VitalTarget) => string | null = () => null;

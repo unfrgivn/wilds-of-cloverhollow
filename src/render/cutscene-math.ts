@@ -144,13 +144,8 @@ export function cutsceneEmoteTextureKey(kind: CutsceneEmoteKind): EmoteTextureKe
 }
 
 type BurstSpec = {
-  count: number;
-  tints: readonly number[];
-  puffEvery: number;
-  spread: number;
-  lift: number;
-  swirl: number;
-  baseScale: number;
+  count: number; tints: readonly number[]; puffEvery: number;
+  spread: number; lift: number; swirl: number; baseScale: number;
 };
 
 const BURST_SPECS: Record<CutsceneEffectKind, BurstSpec> = {

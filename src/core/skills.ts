@@ -15,22 +15,8 @@ export type SkillAnswersCommand = "soothe" | "play" | "cast" | "juggle";
 export type SkillCheckSpec = RingSpec | ChargeSpec | ChainSpec | SpinSnagSpec;
 
 export const SKILL_VFX_STYLES = [
-  "lullaby",
-  "brush",
-  "shield",
-  "starlight",
-  "pounce",
-  "purr",
-  "yarn",
-  "moonbeam",
-  "bubble",
-  "skip",
-  "wave",
-  "net",
-  "lob",
-  "breeze",
-  "campfire",
-  "comet",
+  "lullaby", "brush", "shield", "starlight", "pounce", "purr", "yarn", "moonbeam",
+  "bubble", "skip", "wave", "net", "lob", "breeze", "campfire", "comet",
 ] as const;
 
 export type SkillVfxStyle = (typeof SKILL_VFX_STYLES)[number];

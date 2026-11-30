@@ -39,11 +39,8 @@ export type OverworldPointerSteerOptions = {
 };
 
 export type PhotoModePointerActionOptions = {
-  photoMode: boolean;
-  touchUiActive: boolean;
-  pointerType: string;
-  button: number;
-  eventType: "pointerup" | "contextmenu";
+  photoMode: boolean; touchUiActive: boolean; pointerType: string;
+  button: number; eventType: "pointerup" | "contextmenu";
 };
 
 export type PhotoModePointerAction = "snap" | "exit" | null;
@@ -56,18 +53,14 @@ export type PhotoModePointerAction = "snap" | "exit" | null;
 export function photoModePointerAction(
   options: PhotoModePointerActionOptions,
 ): PhotoModePointerAction {
-  if (!options.photoMode || options.touchUiActive || options.pointerType === "touch") {
-    return null;
-  }
+  if (!options.photoMode || options.touchUiActive || options.pointerType === "touch") return null;
   if (options.eventType === "pointerup" && options.button === 0) return "snap";
   if (options.eventType === "contextmenu") return "exit";
   return null;
 }
 
 export type OverworldPointerSteer = {
-  sync: () => void;
-  release: () => void;
-  isActive: () => boolean;
+  sync: () => void; release: () => void; isActive: () => boolean;
 };
 
 /**

@@ -140,8 +140,7 @@ async function boot(): Promise<void> {
       gameSettings, sound, bindToggle, playToggleFeedback, invalidate, photoMode: photo.isActive,
       canPhotoMode: () => canPhotoMode({ ...overlayContext(), qaConsoleOpen: false }),
       setPhotoMode: photo.setMode, isNavOverlayVisible: () => view.isNavHeatmapVisible(),
-      setNavOverlayVisible: (on) => view.setNavHeatmap(on) }), });
-  if (qa !== null) title.onQa(qa.openMenu);
+      setNavOverlayVisible: (on) => view.setNavHeatmap(on) }), }); if (qa) title.onQa(qa.openMenu);
   const assets = createShellAssets({
     world: content.world, uiRoot, invalidate, onHole: createMoleHoleHandler(touch),
     onConfirmHold: handleConfirmHold, onLaneStep: (delta) => touch.tapArrow({ x: delta, y: 0 }),
@@ -233,8 +232,8 @@ async function boot(): Promise<void> {
     assets.renderOverlays(arcadeState, tickEffects.activeArcadeRecord(), inputMode);
     assets.warmJournalOnRender(state, wasJournalOpen, () => state.journalOpen);
     wasJournalOpen = state.journalOpen;
-    view.setNavOverlayData(
-      view.isNavHeatmapVisible() ? navFollower.getField(state) : null, navFollower.snapshot());
+    const navField = view.isNavHeatmapVisible() ? navFollower.getField(state) : null;
+    view.setNavOverlayData(navField, navFollower.snapshot());
     view.render(state, window.innerWidth, window.innerHeight, app.renderer.resolution, { paused,
       alpha: paused ? 1 : alpha, previousState,
       titleClock: titleClock.effective(titleMode !== null, paused, isReducedMotionActive()) });
@@ -317,16 +316,13 @@ async function boot(): Promise<void> {
     state = stepped.state; previousState = state.area === previous.area ? previous : state;
     tickEffects.afterStep({ previous, state, input, events: stepped.events, confirmEdge,
       dismissedLevelUp, paused, harnessStepping });
-    devLog?.logBattle(state); devLog?.afterTick(state);
-  };
+    devLog?.logBattle(state); devLog?.afterTick(state); };
   startLiveLoop({ app, isPaused: () => paused, isAreaLoading: () => areaLoader.isLoading(),
     isDrawPending: () => drawPending, clearDrawPending: () => { drawPending = false; }, invalidate,
-    onPollFrame: () => { inputShortcuts.pollGamepad();
-      if (titleCtrl.isBookmarksOpen())
-        titleCtrl.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
-      if (discoveries.isOpen())
-        discoveries.pollGamepad(gamepad.frame(), gamepad.consumeBumperStep());
-      const pad = areaLoader.isTravelVignetteActive() ? gamepad.frame() : null;
+    onPollFrame: () => { inputShortcuts.pollGamepad(); const g = gamepad;
+      if (titleCtrl.isBookmarksOpen()) titleCtrl.pollGamepad(g.frame(), g.consumeBumperStep());
+      if (discoveries.isOpen()) discoveries.pollGamepad(g.frame(), g.consumeBumperStep());
+      const pad = areaLoader.isTravelVignetteActive() ? g.frame() : null;
       areaLoader.pollTravelGamepadSkip(pad !== null && (pad.confirm || pad.cancel), skipTravel); },
     onStepTitleClock: (dt, hidden) => titleClock.step(dt, { titleOpen: isTitleOpen(),
       paused, reducedMotion: isReducedMotionActive(), hidden }),

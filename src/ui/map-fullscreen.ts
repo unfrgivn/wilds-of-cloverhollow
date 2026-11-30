@@ -134,17 +134,14 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const gestures = bindMapFullscreenGestures({
     viewport, isOpen: () => !overlay.hidden, getViewport: () => vp, viewSize, applyViewport,
   });
-
   const setFilter = (next: AtlasFilter): void => {
     activeFilter = next !== "all" && activeFilter === next ? "all" : next;
     syncSelectionClasses(); syncHudState(); options?.onFilterChange?.(activeFilter);
   };
-
   const focusPoint = (x: number, y: number, zoom?: number): void => {
     const { w, h } = viewSize();
     applyViewport(centerMapViewportOn(vp, x, y, w, h, zoom), true);
   };
-
   const selectLand = (land: JournalMapLand): void => {
     selection = { kind: "land", id: land.id };
     syncSelectionClasses(); focusPoint(land.x, land.y); options?.onSelectLand?.(land.id);
@@ -339,15 +336,15 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     return false;
   };
 
+  const sync = (view: JournalMapView | null): void => {
+    if (view === null) return;
+    latestView = view;
+    if (!overlay.hidden) renderWorld(view);
+  };
   return {
-    root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown,
+    root: overlay, isOpen: () => !overlay.hidden, close, handleKeydown, sync,
     panDirection, zoomStep, stepFilter, stepLand,
     centerOnGoal: () => { if (overlay.hidden) return false; centerOnGoal(); return true; },
-    sync: (view) => {
-      if (view === null) return;
-      latestView = view;
-      if (!overlay.hidden) renderWorld(view);
-    },
     open: (view, trigger) => {
       if (view === null) return;
       const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;

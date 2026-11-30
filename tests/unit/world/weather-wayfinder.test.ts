@@ -121,6 +121,11 @@ import {
 } from "../../../src/platform/visited-areas";
 import { createAreaBannerTracker } from "../../../src/shell/overworld-postcards";
 import { formatAreaFirstVisitLabel } from "../../../src/ui/area-banner";
+import {
+  AREA_STAR_GEM_VARS,
+  areaBannerTheme,
+  areaCritterMastery,
+} from "../../../src/ui/area-banner-theme";
 import { hudHintKeys } from "../../../src/ui/hud-hints";
 import { fieldNoteBlurb } from "../../../src/ui/journal-field-note-data";
 import {
@@ -1352,5 +1357,111 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(restCss).toContain("@media (prefers-reduced-motion: reduce)");
     expect(restCss).toContain(':root[data-reduced-motion="on"]');
     expect(restCss).toContain("-webkit-touch-callout: none");
+  });
+
+  it(
+    "resolves Area Arrival Banner Star Gem & Wild Critters discovery chips with Milo secrecy",
+    () => {
+    expect(Object.keys(AREA_STAR_GEM_VARS).sort()).toEqual([
+      "bay", "cavern", "hills", "park", "pass", "trail", "woods",
+    ]);
+    expect(new Set(Object.values(AREA_STAR_GEM_VARS))).toEqual(new Set(STAR_GEM_VARIABLES));
+
+    // Bubblegum Bay: unfound Star Gem + 1/3 calmed critters -> all 5 live chips
+    const bayUnfound: State = {
+      ...makeState({ area: "bay", variables: { gem_bay: false } }),
+      stickers: ["bay-bluebird"],
+    };
+    expect(areaCritterMastery(world, bayUnfound, "bay")).toEqual({ calmed: 1, total: 3 });
+    const bayTheme = areaBannerTheme(world, bayUnfound, "bay");
+    expect(bayTheme?.biome).toBe("coast");
+    expect(bayTheme?.tags).toEqual([
+      { kind: "rest", label: "☕ Rest" },
+      { kind: "bus", label: "🚌 Bus" },
+      { kind: "puzzles", label: "🧩 0/1", done: false },
+      { kind: "critters", label: "🐾 1/3 Critters", done: false },
+      { kind: "gem", label: "💎 Star Gem" },
+    ]);
+
+    // Bubblegum Bay after collecting Star Gem & calming all 3 species: gem vanishes, critters done
+    const bayMastered: State = {
+      ...makeState({ area: "bay", variables: { gem_bay: true } }),
+      stickers: ["lifeguard", "bay-bluebird", "fountain-frog"],
+    };
+    expect(areaCritterMastery(world, bayMastered, "bay")).toEqual({ calmed: 3, total: 3 });
+    const bayDoneTheme = areaBannerTheme(world, bayMastered, "bay");
+    expect(bayDoneTheme?.tags.find((t) => t.kind === "gem")).toBeUndefined();
+    expect(bayDoneTheme?.tags.find((t) => t.kind === "critters")).toEqual({
+      kind: "critters",
+      label: "✓ 3/3 Critters",
+      done: true,
+    });
+
+    // Peaceful zero-critter areas emit NO critters or gem chips; harness & unknown return null
+    for (const peaceful of ["bedroom", "kitchen", "clubhouse", "cafe"]) {
+      const st = makeState({ area: peaceful });
+      expect(areaCritterMastery(world, st, peaceful), peaceful).toBeNull();
+      const t = areaBannerTheme(world, st, peaceful);
+      expect(t?.tags.some((tag) => tag.kind === "critters"), peaceful).toBe(false);
+      expect(t?.tags.some((tag) => tag.kind === "gem"), peaceful).toBe(false);
+    }
+    expect(areaCritterMastery(world, makeState({ area: "plaza" }), "harness")).toBeNull();
+    expect(areaCritterMastery(world, makeState({ area: "plaza" }), "no-such-area")).toBeNull();
+
+    // Town Plaza has 2 local critters and no Star Gem
+    const plazaTheme = areaBannerTheme(world, makeState({ area: "plaza" }), "plaza");
+    expect(plazaTheme?.tags.find((t) => t.kind === "critters")).toEqual({
+      kind: "critters",
+      label: "🐾 0/2 Critters",
+      done: false,
+    });
+    expect(plazaTheme?.tags.find((t) => t.kind === "gem")).toBeUndefined();
+
+    // Strict spec.md §1.2 Milo secrecy in Enchanted Forest pre-reveal & post-reveal
+    const preMilo: State = {
+      ...makeState({ area: "enchanted", variables: { milo_revealed: false } }),
+      stickers: ["hooded-kid"],
+    };
+    expect(areaCritterMastery(world, preMilo, "enchanted")).toEqual({ calmed: 0, total: 1 });
+    const preTheme = areaBannerTheme(world, preMilo, "enchanted");
+    expect(JSON.stringify(preTheme)).not.toMatch(/milo/i);
+    expect(preTheme?.tags.find((t) => t.kind === "critters")).toEqual({
+      kind: "critters",
+      label: "🐾 0/1 Critters",
+      done: false,
+    });
+    const postMilo: State = {
+      ...makeState({ area: "enchanted", variables: { milo_revealed: true } }),
+      stickers: ["hooded-kid"],
+    };
+    expect(areaCritterMastery(world, postMilo, "enchanted")).toEqual({ calmed: 1, total: 1 });
+    const postTheme = areaBannerTheme(world, postMilo, "enchanted");
+    expect(JSON.stringify(postTheme)).not.toMatch(/milo/i);
+    expect(postTheme?.tags.find((t) => t.kind === "critters")).toEqual({
+      kind: "critters",
+      label: "✓ 1/1 Critters",
+      done: true,
+    });
+
+    // Backwards compatibility with minimal Pick<World, "areas"> callers
+    const minimalPark = areaBannerTheme({ areas: world.areas }, {}, "park");
+    expect(minimalPark?.tags.find((t) => t.kind === "critters")?.label).toBe("🐾 0/3 Critters");
+    expect(minimalPark?.tags.find((t) => t.kind === "gem")).toBeUndefined();
+
+    // Line-count & CSS accessibility/wrap gates
+    const themeTs = readFileSync("src/ui/area-banner-theme.ts", "utf8");
+    const themeCss = readFileSync("src/ui/area-banner-theme.css", "utf8");
+    expect(themeTs.trimEnd().split("\n").length).toBeLessThanOrEqual(165);
+    expect(themeCss).toContain("flex-wrap: wrap");
+    expect(themeCss).toContain('.area-banner-tag[data-tag-kind="critters"]');
+    expect(themeCss).toContain('.area-banner-tag[data-tag-kind="gem"]');
+    expect(themeCss).toContain("@media (forced-colors: active)");
+    expect(themeCss).toContain("#6b9e56");
+    expect(themeCss).toContain("prefers-reduced-motion: reduce");
+    expect(themeCss).toContain('data-reduced-motion="on"');
+    expect(themeCss).toContain("-webkit-touch-callout: none");
+    expect(themeCss.indexOf(".area-banner-tag.is-done")).toBeGreaterThan(
+      themeCss.indexOf('.area-banner-tag[data-tag-kind="gem"]'),
+    );
   });
 });

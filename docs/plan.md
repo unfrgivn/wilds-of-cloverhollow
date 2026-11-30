@@ -18576,6 +18576,40 @@ Sound follow-ups from Milestone 37:
 - Evidence: folded strictly into domain unit suites (`tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/economy/minigames.test.ts`, `tests/unit/world/puzzles-tools.test.ts`, and `tests/unit/battle/presentation.test.ts`) plus Chromium & WebKit e2e (`journal-map`, `puzzles-playground`, `audio-gamepad`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `385/385` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 72/72 Chromium & WebKit (`journal-map`, `puzzles-playground`, `audio-gamepad`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 574: Overworld Area Arrival Banner Live Discovery Micro-Chips — Hidden `💎 Star Gem` Shimmer Chip & Local Wild Critters Mastery Chip (`🐾 N/M` / `✓ N/N Critters`) (`src/ui/area-banner-theme.{ts,css}`) **Status:** ✅ Completed (2026-11-30)
+- Turns every area crossing across Cloverhollow's 54 playable zones into an
+  instant explorer's field-briefing without touching `src/core`, `src/shell/`,
+  `src/main.ts`, or `area-banner.ts`:
+  - **`💎 Star Gem` Shimmer Chip (`src/ui/area-banner-theme.ts` `153 < 155`,
+    `src/ui/area-banner-theme.css` `149`):** exported `AREA_STAR_GEM_VARS`
+    mapping all 7 Star Gem areas (`park`, `bay`, `trail`, `pass`, `cavern`,
+    `woods`, `hills`) to their canonical Ink variables, showing a pastel-amethyst
+    & gold-rimmed `💎 Star Gem` pill whenever an unfound gem awaits in that area
+    and cleanly omitting it once collected.
+  - **`🐾 N/M Critters` / `✓ N/N Critters` Mastery Chip:** exported pure
+    zero-DOM `areaCritterMastery(world, state, areaId)` (deduplicating species
+    across `area.critters` & `area.recurring.dens`, omitting zero-critter safe
+    areas, and enforcing strict `spec.md` §1.2 Milo secrecy prior to
+    `milo_revealed === true`), rendering a warm apricot pill that turns
+    sage-emerald `.is-done` once all local critters are calmed — all 5 chips
+    fitting cleanly on one centered row across `1280×720` and `874×402` phone
+    touch with `flex-wrap: wrap` safety and `@media (forced-colors: active)`
+    parity.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m573-area-banner-chips-1280.jpg` and
+  `m573-area-banner-chips-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 386 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.66 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 14/14
+  Chromium & WebKit `overworld-traversal`, and 5/5 Chromium `accessibility-ui`
+  (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
 
 

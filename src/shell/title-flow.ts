@@ -5,19 +5,19 @@ import type { AtlasImage } from "../ui/atlas";
 import { modalDigitIndex } from "../ui/journal-nav";
 import type { PortraitExpression } from "../ui/portraits";
 import {
-  createSaveBookmarks, saveBookmarkFeedbackEffect, type SaveBookmarkCardView,
-  type SaveBookmarksView,
+  createSaveBookmarks, saveBookmarkFeedbackEffect,
+  type SaveBookmarkCardView, type SaveBookmarksView,
 } from "../ui/save-bookmarks";
 import type { createTitleScreen, TitleChoiceId } from "../ui/title";
 import type { SaveSlotManager, SlotIndex } from "./save-slots";
 import {
-  continueDetail, titleEffectForTransition, titleFlow, titleInputFromFrames,
-  type TitleAction, type TitleInput, type TitleMode, type TitleResult,
+  buildTitleContinueMeta, continueDetail, titleEffectForTransition, titleFlow,
+  titleInputFromFrames, type TitleAction, type TitleInput, type TitleMode, type TitleResult,
 } from "./title-state";
 
 export {
-  continueDetail, titleEffectForTransition, titleFlow, titleInputFromFrames,
-  type TitleAction, type TitleInput, type TitleMode, type TitleResult,
+  buildTitleContinueMeta, continueDetail, titleEffectForTransition, titleFlow,
+  titleInputFromFrames, type TitleAction, type TitleInput, type TitleMode, type TitleResult,
 };
 
 export type TitleSlotControllerDeps = {
@@ -217,9 +217,8 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     if (effect !== null || result.action !== null) deps.invalidate();
   };
 
-  const chooseTitle = (choose: TitleChoiceId): void => applyTitle({
-    up: false, down: false, left: false, right: false, confirm: false, cancel: false, choose,
-  });
+  const chooseTitle = (choose: TitleChoiceId): void => applyTitle({ up: false, down: false,
+    left: false, right: false, confirm: false, cancel: false, choose });
 
   deps.title.onChoose(chooseTitle);
   deps.title.onOpenBookmarks(openBookmarks);
@@ -270,9 +269,12 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
       lastInputMode = inputMode; lastTouchActive = touchActive;
       if (qaMenuOpen && bookmarks.isOpen()) closeBookmarksSilent();
       const activeSlot = deps.slotManager.activeSlot();
+      const saved = deps.slotManager.getState(activeSlot); const recs = deps.minigameRecords();
       deps.title.render({
         visible: mode !== null && !qaMenuOpen, mode: mode ?? "fresh", selected,
-        continueDetail: continueDetail(deps.world, deps.getState(), deps.minigameRecords()),
+        continueDetail: continueDetail(deps.world, deps.getState(), recs),
+        continueMeta: saved !== null
+          ? buildTitleContinueMeta(deps.world, saved, activeSlot, recs) : undefined,
         bookmarks: {
           activeSlot, occupiedSlots: deps.slotManager.occupiedFlags(), inputMode, touchActive,
         },

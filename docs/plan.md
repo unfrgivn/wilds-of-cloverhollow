@@ -15944,5 +15944,47 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit Encore e2e, and 102/102 Chromium `encore-shrine` +
   `battle-scene` + `ui-gallery` tests.
 
+## Milestone 462: Title Screen Live `Continue` Party Medallions & Valley Mastery Ribbon (`src/ui/title-continue-meta.{ts,css}`) + Overworld Pushable-Reset Rewind Sparkle Burst VFX (`"puzzle-reset"`) **Status:** ✅ Completed (2026-11-29)
+- Welcomes returning players right on the Title Screen's `Continue` button with
+  their live smiling circular watercolor party portrait stack (`Fae` & joined
+  friends `Maddie`/`Sue`/`Jordan`), ribbon-coded `Slot 1/2/3` badge, live Party
+  Level pill (`Lv N`), and Valley Mastery `%` chip (`30% Valley` or radiant gold
+  `★ 100% Valley`) separated by a subtle stitched dashed divider beneath the
+  strictly unchanged `.title-option-detail` line — hidden when `continueMeta ===
+  undefined` so all 99/99 `ui-gallery` (`title-fresh`, `title-continue`,
+  `title-confirm`) & `title.spec.ts` stay 100.000% pixel-identical — PLUS gives
+  Pushable Reset softlock recovery a magical aqua-gold concentric rewind ring &
+  starlight sparkle burst (`"puzzle-reset"`) anchored right on the restored
+  pushable — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/ui/battle*`, `src/ui/journal*`, `src/ui/title.css`, or `content/` edits,
+  zero extra Pixi containers or idle draw calls, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Title `Continue` Party & Mastery Ribbon (`src/ui/title-continue-meta.ts` `84 <
+  95`, `src/ui/title-continue-meta.css` `87 < 95`, `src/ui/title.ts` `276`,
+  `src/shell/title-state.ts` `139`, `src/shell/title-flow.ts` `334`):
+  - Exported pure `titlePartyCastIds`, `formatTitleMasteryLabel`,
+    `buildTitleContinueMeta` (reusing `evaluateSlotMastery`), and
+    `createTitleContinueMeta` (routed cleanly into `ui-overlays`, zero cycles,
+    non-shrinking `translateY` entrance, ARIA 1.2 `role="list"` / `listitem`,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    dual Reduced Motion, `-webkit-touch-callout: none`, and crisp 4-medallion
+    overlap on both `1280×720` and `874×402`).
+- Overworld Pushable-Reset Rewind Burst (`src/render/overworld-tool-vfx.ts` `104
+  < 105`, `src/shell/tick-effects.ts` `209`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "puzzle-reset"` (7 aqua-gold
+    rewind sprites in the 32-sprite pool, strict `rotation: 0` static
+    Reduced-Motion parity) and exported pure `resetPushablePointForTick`.
+- Evidence: `tests/unit/milestone-462.test.ts`,
+  `tests/e2e/milestone-462.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m462-title-continue-meta-1280.jpg` and
+  `m462-title-continue-meta-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**542/542 unit files / 3,214 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `174.48 kB`, max
+  non-vendor `413.06 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `91` CSS files guarded), 14/14
+  Chromium & WebKit Title/Reset e2e, and 106/106 Chromium `pushable-reset` +
+  `e27-living-title-discoveries` + `ui-gallery` tests.
+
 
 

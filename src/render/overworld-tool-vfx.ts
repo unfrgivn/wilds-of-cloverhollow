@@ -2,19 +2,19 @@ import type { Point } from "../core";
 import type { OverworldHealParticle } from "./overworld-affection-vfx";
 
 export type OverworldToolBurstKind =
-  | "lantern-on" | "flute-play" | "lasso-snap" | "arcade-best" | "encore-win";
-export const TOOL_BURST_TICKS = 32;
-const FADE_OUT_TICKS = 8; const BODY_CENTER_OFFSET_Y = 36;
+  | "lantern-on" | "flute-play" | "lasso-snap" | "arcade-best" | "encore-win" | "puzzle-reset";
+export const TOOL_BURST_TICKS = 32; const FADE_OUT_TICKS = 8; const BODY_CENTER_OFFSET_Y = 36;
 export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly number[]>> = {
   "lantern-on": [0xc9b4f7, 0xffe478, 0x9fd8ff, 0xefe0ff],
   "flute-play": [0x9be8be, 0xffe478, 0xffa8c8, 0xd4b6fa],
   "lasso-snap": [0xff9ec4, 0xffe478, 0x9be8be, 0x8be2f7, 0xd4b6fa],
   "arcade-best": [0xffe478, 0xffc668, 0xffa8c8, 0x9be8be, 0xfff5c4],
   "encore-win": [0xd4b6fa, 0xffe478, 0xffa8c8, 0x9fd8ff, 0xf2e4ff],
+  "puzzle-reset": [0x8be2f7, 0xffe478, 0xd4f7ff, 0x9be8be],
 };
 export function isToolBurstKind(kind: string): kind is OverworldToolBurstKind {
   return kind === "lantern-on" || kind === "flute-play" || kind === "lasso-snap" ||
-    kind === "arcade-best" || kind === "encore-win";
+    kind === "arcade-best" || kind === "encore-win" || kind === "puzzle-reset";
 }
 type Lane = readonly [number, number, number, number, number, number, ("sparkle" | "heart")?];
 type RingSpec = readonly [number, number, number, number, number, number, number, number];
@@ -48,6 +48,12 @@ const PROFILES: Readonly<Record<OverworldToolBurstKind, BurstProfile>> = {
     lanes: [[-54, -14, 30, -9, 0.72, 0], [54, -16, 32, 9, 0.72, 1], [-30, -72, 34, -6, 0.7, 3],
       [30, -74, 34, 6, 0.7, 4], [0, -86, 36, 0, 0.74, 2, "heart"]],
   },
+  "puzzle-reset": {
+    glow: [8, 0, 0.84, 0.7, 0.2, 0.2, 0.24], ring: [12, 0, 0.96, 0.5, 0.8, 0.56, 0.76, 0.44],
+    ring2: [8, 1, 0.62, 0.34, 0.46, 0.62, 0.82, 0.42],
+    lanes: [[-46, -14, 26, -8, 0.66, 0], [46, -16, 28, 8, 0.66, 1],
+      [-26, -66, 30, -5, 0.64, 2], [26, -68, 30, 5, 0.64, 3]],
+  },
 };
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const pushRing = (
@@ -71,9 +77,8 @@ export function emitToolBurst(
   const p = elapsed / TOOL_BURST_TICKS; const ease = 1 - (1 - p) * (1 - p);
   const cy = anchor.y - BODY_CENTER_OFFSET_Y;
   out.push({ sprite: "softGlow", x: anchor.x, y: cy + g[0], rotation: 0,
-    tint: tints[g[1]] ?? tints[0] ?? 0xc9b4f7,
-    scale: reducedMotion ? g[2] : g[3] + g[4] * Math.sin(p * Math.PI),
-    alpha: (reducedMotion ? g[5] : g[6]) * env });
+    tint: tints[g[1]] ?? tints[0] ?? 0xc9b4f7, alpha: (reducedMotion ? g[5] : g[6]) * env,
+    scale: reducedMotion ? g[2] : g[3] + g[4] * Math.sin(p * Math.PI) });
   pushRing(out, anchor.x, cy, pr.ring, tints, p, ease, env, reducedMotion);
   if (pr.ring2) pushRing(out, anchor.x, cy, pr.ring2, tints, p, ease, env, reducedMotion);
   for (let i = 0; i < pr.lanes.length; i += 1) {
@@ -91,8 +96,9 @@ export function emitToolBurst(
       ? Math.cos(ang) * spread : Math.sin(p * Math.PI * 2 + i * 1.3) * spread;
     const dy = (kind === "flute-play" ? -p : -ease) * rise +
       (kind === "lasso-snap" ? Math.sin(ang) * 6 : 0);
+    const rot = (i % 2 === 0 ? 1 : -1) * (kind === "lasso-snap" ? 0.22 : 0.16) *
+      Math.sin(elapsed * 0.24 + i);
     out.push({ sprite, x: anchor.x + dx + sway, y: cy + dy0 + dy, scale: scale * wave,
-      alpha: 0.96 * env, tint, rotation: (i % 2 === 0 ? 1 : -1) *
-        (kind === "lasso-snap" ? 0.22 : 0.16) * Math.sin(elapsed * 0.24 + i) });
+      alpha: 0.96 * env, tint, rotation: rot });
   }
 }

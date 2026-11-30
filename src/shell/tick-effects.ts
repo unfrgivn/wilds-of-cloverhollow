@@ -1,5 +1,6 @@
-import { autosaveNeeded, blankInput, STAR_GEM_VARIABLES } from "../core";
-import type { ActionFrame, Event, State, World } from "../core";
+import { autosaveNeeded, blankInput, STAR_GEM_VARIABLES,
+  type ActionFrame, type Event, type Point, type State, type World } from "../core";
+import { pushableReset } from "../core/sound-cues";
 import type { GameSettingsController } from "../platform/game-settings";
 import type { MinigameRecordsController } from "../platform/minigame-records";
 import { findSanctuaryCritterByKnot } from "../render/micro-delights";
@@ -10,10 +11,8 @@ import type { ClubhouseHubController } from "../ui/workbench";
 import type { AudioSyncController } from "./audio-sync";
 import { creditsConfirmAllowed } from "./credits-flow";
 import type { DiscoveryController } from "./discoveries";
-import {
-  collectLevelUpNotices, isOverworldConfirm, performOverworldConfirm, resolveArcadeOutcome,
-  shouldClearRest, type AreaBannerTracker, type RibbonCelebrationSync,
-} from "./feedback";
+import { collectLevelUpNotices, isOverworldConfirm, performOverworldConfirm, resolveArcadeOutcome,
+  shouldClearRest, type AreaBannerTracker, type RibbonCelebrationSync } from "./feedback";
 import type { InputShortcutsController } from "./input-shortcuts";
 import type { NavPathFollower } from "./nav-steer";
 import type { SaveSession } from "./save-storage";
@@ -63,36 +62,44 @@ export function overworldCelebrationBurstForTick(
   const isFlute = sound === "flute" || (sound !== undefined && sound.startsWith("flute-"));
   const fresh = previous.dialogue === null || previous.ink !== next.ink ||
     previous.dialogue?.sound !== sound;
-  if (previous.puzzleArea?.fluteWheel === undefined && next.puzzleArea?.fluteWheel === undefined &&
-      isFlute && fresh) return "flute-play";
-  return null;
+  return previous.puzzleArea?.fluteWheel === undefined &&
+    next.puzzleArea?.fluteWheel === undefined && isFlute && fresh ? "flute-play" : null;
+}
+/** Pure detector returning the restored pushable home point when a pushable resets on a tick. */
+export function resetPushablePointForTick(
+  world: Pick<World, "areas">, previous: Pick<State, "area" | "battle" | "puzzleArea">,
+  next: Pick<State, "area" | "battle" | "puzzleArea" | "player">,
+): Point | null {
+  if (previous.area !== next.area || previous.battle !== null || next.battle !== null) return null;
+  const prevMap = previous.puzzleArea?.pushables; const nextMap = next.puzzleArea?.pushables;
+  if (!pushableReset(prevMap, nextMap) || prevMap === undefined) return null;
+  const resetId = Object.keys(prevMap).find((id) => nextMap?.[id] === undefined);
+  const def = resetId === undefined ? undefined
+    : world.areas[next.area]?.puzzles?.pushables?.find((p) => p.id === resetId);
+  return def !== undefined ? { x: def.x, y: def.y } : { x: next.player.x, y: next.player.y };
 }
 /** Coordinates shell tick gating, credits return, level-up notices, and post-step side effects. */
 export function createTickEffects(deps: TickEffectsDeps) {
-  const {
-    world, qaEnabled, view, audioSync, gameSettings, minigameRecords, saveSession, navFollower,
-    bannerTracker, swallowed, swallowFromFrame, areaLoader, vitals, ribbonSync, discoveries,
-    titleCtrl, clubhouseHub, maddieWayfinder,
-  } = deps;
+  const { world, qaEnabled, view, audioSync, gameSettings, minigameRecords, saveSession,
+    navFollower, bannerTracker, swallowed, swallowFromFrame, areaLoader, vitals, ribbonSync,
+    discoveries, titleCtrl, clubhouseHub, maddieWayfinder, handleCancelEdge } = deps;
   const { playEffect, lightHaptic } = audioSync;
-  let activeArcadeRecord: ArcadeRecordBadge | null = null; let fishStreak = 0;
+  let arcadeRec: ArcadeRecordBadge | null = null; let fishStreak = 0;
   let pendingArcadeBest = false; let endingSnapshot: State | null = null;
   let lastFinale: State["finale"] = null; let creditsTicks = 0;
   let titlePrevious: ActionFrame = blankInput(); let cancelDown = false;
   const levelUpNotices: string[] = [];
   return {
-    activeArcadeRecord: (): ArcadeRecordBadge | null => activeArcadeRecord,
+    activeArcadeRecord: (): ArcadeRecordBadge | null => arcadeRec,
     hasLevelUpNotice: (): boolean => levelUpNotices.length > 0,
     currentLevelUpNotice: (): string | null => levelUpNotices[0] ?? null,
-    consumeLevelUp: (confirmEdge: boolean): boolean => {
-      const dismissed = levelUpNotices.length > 0 && confirmEdge;
-      if (dismissed) levelUpNotices.shift(); return dismissed;
+    consumeLevelUp: (edge: boolean): boolean => {
+      const ok = levelUpNotices.length > 0 && edge; if (ok) levelUpNotices.shift(); return ok;
     },
     syncOverlayFrame: (f: ActionFrame): void => { titlePrevious = f; cancelDown = f.cancel; },
     resetCancelDown: (): void => { cancelDown = false; },
     resetTransient: (): void => {
-      activeArcadeRecord = null; pendingArcadeBest = false; fishStreak = 0;
-      levelUpNotices.length = 0;
+      arcadeRec = null; pendingArcadeBest = false; fishStreak = 0; levelUpNotices.length = 0;
     },
     resetFinale: (): void => {
       endingSnapshot = null; creditsTicks = 0; lastFinale = null; cancelDown = false;
@@ -108,22 +115,17 @@ export function createTickEffects(deps: TickEffectsDeps) {
       if (discoveries.stepTick(frame)) return null;
       for (const button of swallowed) if (!frame[button]) swallowed.delete(button);
       const cancelEdge = frame.cancel && !cancelDown; cancelDown = frame.cancel;
-      if (cancelEdge && deps.handleCancelEdge(swallowed.has("cancel")) === "consume-tick")
-        return null;
+      if (cancelEdge && handleCancelEdge(swallowed.has("cancel")) === "consume-tick") return null;
       if (deps.isEncoreShrineOpen() || clubhouseHub.isAnyOpen()) return null;
-      return {
-        ...frame, confirm: frame.confirm && !swallowed.has("confirm"),
+      return { ...frame, confirm: frame.confirm && !swallowed.has("confirm"),
         cancel: frame.cancel && !swallowed.has("cancel"),
         menu: frame.menu && !swallowed.has("menu"),
-        ...(battlePeekOpen ? { flute: false, lasso: false } : {}),
-      };
+        ...(battlePeekOpen ? { flute: false, lasso: false } : {}) };
     },
     stepCredits: (state: State, confirmEdge: boolean): State | null => {
       if (state.finale !== "credits") return null;
-      creditsTicks += 1;
-      if (!creditsConfirmAllowed(creditsTicks, confirmEdge)) return null;
-      if (endingSnapshot === null)
-        throw new Error("the credits closed with no dream to go back to");
+      if (!creditsConfirmAllowed(++creditsTicks, confirmEdge)) return null;
+      if (endingSnapshot === null) throw new Error("credits closed with no dream to go back to");
       return endingSnapshot;
     },
     afterStep: (a: PostStepInput): void => {
@@ -133,28 +135,29 @@ export function createTickEffects(deps: TickEffectsDeps) {
         playEffect("beach-ball-boop"); lightHaptic();
       }
       if (!paused && !a.harnessStepping && state.tick !== previous.tick) saveSession.markDirty();
-      if (state.area !== previous.area) {
+      const sameArea = state.area === previous.area;
+      if (!sameArea) {
         navFollower.clear();
         audioSync.playAreaEntryBell(previous.area, state.area, !paused && !a.harnessStepping);
       }
       const sanctuaryPt = (id: string) =>
         world.areas[state.area]?.npcs.find((n) => n.id === id)?.point ?? state.player;
-      if (previous.dialogue !== null && state.dialogue === null && state.area === previous.area) {
+      const hopSanctuary = (id: string, tick: number): void => {
+        view.triggerSanctuaryHop(id, tick); view.triggerHealBurst("sanctuary-pet", sanctuaryPt(id));
+      };
+      if (previous.dialogue !== null && state.dialogue === null && sameArea) {
         const critter = findSanctuaryCritterByKnot(world, state, previous.dialogue.knot);
         if (critter !== null) {
-          view.triggerSanctuaryHop(critter.id, state.tick);
-          view.triggerHealBurst("sanctuary-pet", sanctuaryPt(critter.id));
-          playEffect("sanctuary-hop"); lightHaptic();
+          hopSanctuary(critter.id, state.tick); playEffect("sanctuary-hop"); lightHaptic();
         }
       }
       const arcade = resolveArcadeOutcome(world, previous, state, gameSettings.gentleTiming(),
-        minigameRecords, fishStreak, activeArcadeRecord);
-      activeArcadeRecord = arcade.record; fishStreak = arcade.fishStreak;
+        minigameRecords, fishStreak, arcadeRec);
+      arcadeRec = arcade.record; fishStreak = arcade.fishStreak;
       if (arcade.record?.isNewBest) pendingArcadeBest = true;
       if (previous.arcade !== null && state.arcade === null && pendingArcadeBest) {
         pendingArcadeBest = false;
-        if (state.battle === null && state.area === previous.area)
-          view.triggerHealBurst("arcade-best");
+        if (state.battle === null && sameArea) view.triggerHealBurst("arcade-best");
       }
       if (shouldClearRest(input, previous, state)) {
         if (view.isResting()) view.setResting(null, state.tick); vitals.setRestSpot(null);
@@ -164,8 +167,7 @@ export function createTickEffects(deps: TickEffectsDeps) {
           isResting: () => view.isResting(),
           setResting: (spot, t) => { view.setResting(spot, t); vitals.setRestSpot(spot); },
           triggerPet: (id, t) => {
-            view.triggerPet(id, t);
-            if (id !== "maddie") return;
+            view.triggerPet(id, t); if (id !== "maddie") return;
             maddieWayfinder.summon({ fromPet: true });
             const pt = state.party.find((m) => m.id === "maddie") ?? state.player;
             view.triggerHealBurst("maddie-pet", { x: pt.x, y: pt.y });
@@ -173,11 +175,7 @@ export function createTickEffects(deps: TickEffectsDeps) {
           triggerPebbleSkip: (spot, t) => {
             view.triggerPebbleSkip(spot, t); view.triggerHealBurst("pebble-skip", spot.launch);
           },
-          triggerSanctuaryHop: (id, t) => {
-            view.triggerSanctuaryHop(id, t);
-            view.triggerHealBurst("sanctuary-pet", sanctuaryPt(id));
-          },
-          playEffect, lightHaptic,
+          triggerSanctuaryHop: hopSanctuary, playEffect, lightHaptic,
         });
       }
       bannerTracker.update(world, previous, state);
@@ -199,9 +197,11 @@ export function createTickEffects(deps: TickEffectsDeps) {
       ribbonSync.observe(state, previous.tick, minigameRecords.records(), liveTick);
       const burst = liveTick
         ? overworldCelebrationBurstForTick(world, previous, state, events) : null;
+      const resetPt = burst === null ? resetPushablePointForTick(world, previous, state) : null;
       if (burst !== null) view.triggerHealBurst(burst);
       else if (previous.battle?.encore !== undefined && previous.battle.phase === "reward" &&
         state.battle === null) view.triggerHealBurst("encore-win");
+      else if (resetPt !== null) view.triggerHealBurst("puzzle-reset", resetPt);
       discoveries.observe(state, liveTick);
       if (!deps.isQaRestricted() && autosaveNeeded(previous, state)) void saveSession.save();
     },

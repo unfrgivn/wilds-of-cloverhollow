@@ -124,6 +124,7 @@ import { atlasImagePath, parseAtlasJson } from "../../../src/ui/atlas";
 import { clawLook, floorPoint, layoutClaw } from "../../../src/ui/claw-layout";
 import { cometFrame, cometLook, layoutComet } from "../../../src/ui/comet-layout";
 import { cookFaeExpression } from "../../../src/ui/cook";
+import { encoreVictoryAriaLabel } from "../../../src/ui/encore-victory";
 import { cookFront, foodCell, layoutCook } from "../../../src/ui/cook-layout";
 import type { Box } from "../../../src/ui/dom";
 import { fishCell, layoutFish } from "../../../src/ui/fish-layout";
@@ -1859,5 +1860,58 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(arcadeCardSrc).toContain("const summary = formatValleyGameCardSummary(entry);");
     expect(arcadeCardSrc).toContain('setAttribute(card, "aria-label", summary);');
     expect(arcadeCardSrc).toContain('setAttribute(card, "title", summary);');
+  });
+
+  it("exposes accessible aria-label summaries on arcade-trophy & encore-victory", () => {
+    expect(
+      encoreVictoryAriaLabel({
+        bossId: "arcade-keeper",
+        bossName: "Mr. Pip",
+        stars: 3,
+        modifierLabels: ["Brisk Pace", "Chaos Surge", "Pure Heart"],
+        bonusCoins: 45,
+        wonTrophy: true,
+        trophyName: "Golden Ticket Cup",
+        partyCastIds: ["fae", "maddie", "sue", "jordan"],
+      }),
+    ).toBe("Mr. Pip soothed · 3 of 3 stars · +45 coins · New trophy: Golden Ticket Cup");
+    expect(
+      encoreVictoryAriaLabel({
+        bossId: "hooded-kid",
+        bossName: "Kid in the Purple Hood",
+        stars: 0,
+        modifierLabels: [],
+        bonusCoins: 0,
+        wonTrophy: false,
+        trophyName: null,
+        partyCastIds: ["fae", "maddie"],
+      }),
+    ).toBe("Kid in the Purple Hood soothed · 0 of 3 stars");
+    expect(
+      encoreVictoryAriaLabel({
+        bossId: "gull",
+        bossName: "Lookout Gull",
+        stars: 1,
+        modifierLabels: ["Brisk Pace"],
+        bonusCoins: 15,
+        wonTrophy: true,
+        trophyName: null,
+        partyCastIds: ["fae", "maddie", "sue"],
+      }),
+    ).toBe("Lookout Gull soothed · 1 of 3 stars · +15 coins · New trophy");
+
+    const trophySrc = readFileSync("src/ui/arcade-trophy.ts", "utf8");
+    const victorySrc = readFileSync("src/ui/encore-victory.ts", "utf8");
+    expect(trophySrc.trimEnd().split("\n").length).toBeLessThan(112);
+    expect(trophySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(trophySrc).toContain(
+      '`${entry.title}: ${entry.stars} of 3 stars · ${entry.nextGoalLabel}`',
+    );
+    expect(trophySrc).toContain('root.removeAttribute("aria-label");');
+
+    expect(victorySrc.trimEnd().split("\n").length).toBeLessThan(152);
+    expect(victorySrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+    expect(victorySrc).toContain('setAttribute(card, "aria-label", encoreVictoryAriaLabel(view));');
+    expect(victorySrc).toContain('card.removeAttribute("aria-label");');
   });
 });

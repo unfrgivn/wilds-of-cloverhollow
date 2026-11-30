@@ -474,6 +474,10 @@ test.describe("Arcade and Valley Minigames", () => {
       const pill = page.locator('.arcade-trophy-pill[data-game="claw"]');
       await expect(pill).toBeVisible();
       await expect(pill).toHaveAttribute("data-stars", "1");
+      await expect(pill).toHaveAttribute(
+        "aria-label",
+        "Claw Machine: 1 of 3 stars · Next ★: 6 prizes",
+      );
       await expect(pill.locator(".arcade-trophy-host")).toHaveAttribute(
         "data-portrait-loaded",
         "true",
@@ -523,6 +527,7 @@ test.describe("Arcade and Valley Minigames", () => {
 
       await dismissArcadeResult(page);
       await expect(page.locator(".arcade-trophy-pill")).toBeHidden();
+      await expect(page.locator(".arcade-trophy-pill")).not.toHaveAttribute("aria-label");
       expect(errors).toEqual([]);
     },
   );
@@ -1314,8 +1319,11 @@ test.describe("Arcade and Valley Minigames", () => {
       for (let b = 0; b < 4; b += 1) await rollOneSkeeBall(page, 14);
       expect((await readState(page)).arcade?.phase).toBe("result");
       await expect(page.locator(".arcade-challenger-pill")).toBeHidden();
-      await expect(page.locator('.arcade-trophy-pill[data-game="skee"]')).toBeVisible();
+      const skeeTrophy = page.locator('.arcade-trophy-pill[data-game="skee"]');
+      await expect(skeeTrophy).toBeVisible();
+      await expect(skeeTrophy).toHaveAttribute("aria-label", /^Skee-Ball: [1-3] of 3 stars · /);
       await dismissArcadeResult(page);
+      await expect(page.locator(".arcade-trophy-pill")).not.toHaveAttribute("aria-label");
       await expect(page.locator(".skee-overlay")).toBeHidden();
 
       // 2. Desktop 1280x720: Claw Machine clears .arcade-tries & .arcade-machine.

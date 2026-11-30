@@ -4397,4 +4397,206 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Field Note Enrichment Plaques render live ARIA 1.2 progressbars on progressive plaques",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedProgressSave = async (target: typeof page): Promise<void> => {
+        const patched = await target.evaluate(() => {
+          const isObj = (value: unknown): value is Record<string, unknown> =>
+            typeof value === "object" && value !== null && !Array.isArray(value);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (raw === undefined) return null;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return null;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return null;
+          payload.state.calms = { frog: 2, pup: 3 };
+          payload.state.encore = {
+            bosses: {
+              "arcade-keeper": {
+                clears: 2,
+                bestStars: 2,
+                modifiersCleared: ["brisk-breeze", "windup-surge"],
+              },
+            },
+            trophies: ["pip-star-token"],
+          };
+          return JSON.stringify(payload);
+        });
+        expect(patched).not.toBeNull();
+        const ok = await target.evaluate(async (saveJson) => {
+          const hook = window.__cloverhollow;
+          if (hook?.save.importBackup === undefined || saveJson === null) return false;
+          return hook.save.importBackup(saveJson);
+        }, patched);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const checkCardMeterFit = async (target: typeof page): Promise<void> => {
+        const fit = await target.locator(".journal-field-note").evaluate((card) => {
+          const meter = card.querySelector<HTMLElement>(".journal-field-extra-meter");
+          const fill = card.querySelector<HTMLElement>(".journal-field-extra-fill");
+          const cRect = card.getBoundingClientRect();
+          const mRect = meter?.getBoundingClientRect();
+          const fRect = fill?.getBoundingClientRect();
+          return {
+            hOverflow: card.scrollWidth - card.clientWidth,
+            vOverflow: card.scrollHeight - card.clientHeight,
+            insideRight: mRect !== undefined && mRect.right <= cRect.right + 1,
+            insideBottom: mRect !== undefined && mRect.bottom <= cRect.bottom + 1,
+            fillWidth: fRect?.width ?? 0,
+            meterWidth: mRect?.width ?? 0,
+          };
+        });
+        expect(fit.hOverflow).toBeLessThanOrEqual(1);
+        expect(fit.vOverflow).toBeLessThanOrEqual(1);
+        expect(fit.insideRight).toBe(true);
+        expect(fit.insideBottom).toBe(true);
+        expect(fit.meterWidth).toBeGreaterThan(20);
+        expect(fit.fillWidth).toBeGreaterThan(0);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await step(page, 1);
+      await seedProgressSave(page);
+      await runQaCommands(page, ["fish all", "stickers all", "prizes all"]);
+
+      await press(page, "j");
+      await expect(page.locator(".journal-book")).toBeVisible();
+
+      const fieldNote = page.locator(".journal-field-note");
+      const extraPlaque = fieldNote.locator(".journal-field-extra-plaque");
+      const meter = extraPlaque.locator('.journal-field-extra-meter[role="progressbar"]');
+      const fill = meter.locator(".journal-field-extra-fill");
+
+      // 1. Wild Critter (Fountain Frog, 2/3 calms -> 67% sage progressbar).
+      const frog = page.locator('.journal-stickers .journal-slot[data-sticker="fountain-frog"]');
+      await frog.scrollIntoViewIfNeeded();
+      await frog.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(extraPlaque).toHaveClass(/is-critter/);
+      await expect(meter).toBeVisible();
+      await expect(meter).toHaveAttribute("aria-valuemin", "0");
+      await expect(meter).toHaveAttribute("aria-valuemax", "3");
+      await expect(meter).toHaveAttribute("aria-valuenow", "2");
+      await expect(meter).toHaveAttribute("aria-valuetext", "2/3 (67%)");
+      await expect(meter).toHaveAttribute("aria-label", "Old Friend bond progress: 2 of 3 (67%)");
+      await expect(meter).toHaveAttribute("title", "Old Friend bond progress: 2/3 (67%)");
+      await expect(fill).toHaveAttribute("aria-hidden", "true");
+      await checkCardMeterFit(page);
+
+      // 2. Boss Sticker (Mr. Pip, 2/3 ★ Dream Encore -> 67% lavender progressbar).
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      const mrPip = page.locator('.journal-stickers .journal-slot[data-sticker="arcade-keeper"]');
+      await mrPip.scrollIntoViewIfNeeded();
+      await mrPip.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(extraPlaque).toHaveClass(/is-encore/);
+      await expect(meter).toBeVisible();
+      await expect(meter).toHaveAttribute("aria-valuemax", "3");
+      await expect(meter).toHaveAttribute("aria-valuenow", "2");
+      await expect(meter).toHaveAttribute("aria-valuetext", "2/3 (67%)");
+      await expect(meter).toHaveAttribute("aria-label", "Dream Encore star mastery: 2 of 3 (67%)");
+      await expect(meter).toHaveAttribute("title", "Dream Encore star mastery: 2/3 (67%)");
+      await checkCardMeterFit(page);
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m583-field-note-progress-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // 3. Arcade Prize (Frog Plush, 13/13 complete -> golden 100% progressbar).
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      const frogPlush = page.locator('.journal-prizes .journal-slot[data-prize="frog-plush"]');
+      await frogPlush.scrollIntoViewIfNeeded();
+      await frogPlush.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(extraPlaque).toHaveClass(/is-prize/);
+      await expect(extraPlaque).toHaveClass(/is-complete/);
+      await expect(meter).toBeVisible();
+      await expect(meter).toHaveAttribute("aria-valuemax", "13");
+      await expect(meter).toHaveAttribute("aria-valuenow", "13");
+      await expect(meter).toHaveAttribute("aria-valuetext", "13/13 (100%)");
+      await expect(meter).toHaveAttribute("aria-label", "Arcade plush collection: 13 of 13 (100%)");
+      await expect(meter).toHaveAttribute("title", "Arcade plush collection: 13/13 (100%)");
+      await checkCardMeterFit(page);
+
+      // 4. Fish Sky Forecast cleanly hides the progressbar.
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      const starfish = page.locator(
+        '.journal-fish .journal-slot[aria-label="Inspect Golden Starfish Crown"]',
+      );
+      await starfish.scrollIntoViewIfNeeded();
+      await starfish.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(extraPlaque).toHaveClass(/is-fish/);
+      await expect(meter).toBeHidden();
+
+      // 5. Phone touch 874x402: Wild Critter plaque + progressbar fit with zero overflow.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "plaza");
+        await step(phonePage, 1);
+        await seedProgressSave(phonePage);
+        await runQaCommands(phonePage, ["stickers all"]);
+        const menuBounds = await phonePage.locator(".touch-menu").boundingBox();
+        if (menuBounds === null) throw new Error(".touch-menu is not visible");
+        await phonePage.touchscreen.tap(
+          menuBounds.x + menuBounds.width / 2,
+          menuBounds.y + menuBounds.height / 2,
+        );
+        await step(phonePage, 2);
+        await expect(phonePage.locator(".journal-book")).toBeVisible();
+        const phoneFrog = phonePage.locator(
+          '.journal-stickers .journal-slot[data-sticker="fountain-frog"]',
+        );
+        await phoneFrog.scrollIntoViewIfNeeded();
+        await phoneFrog.click();
+        const phoneMeter = phonePage.locator(
+          '.journal-field-note .journal-field-extra-meter[role="progressbar"]',
+        );
+        await expect(phoneMeter).toBeVisible();
+        await expect(phoneMeter).toHaveAttribute("aria-valuetext", "2/3 (67%)");
+        await checkCardMeterFit(phonePage);
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m583-field-note-progress-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

@@ -18831,5 +18831,40 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `economy-clubhouse`, and 5/5 Chromium `accessibility-ui`
   (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 583: Critterpedia Field Note Enrichment Plaques Live W3C ARIA 1.2 Progressbars (`src/ui/journal-field-note-extra.{ts,css}`) + Valley Games Star-Trophy Ribbon & Dream Encore Victory Card Accessible Summaries (`src/ui/arcade-trophy.ts`, `src/ui/encore-victory.ts`) **Status:** ✅ Completed (2026-11-30)
+- Adds sleek accent-tinted W3C ARIA 1.2 `role="progressbar"` fill strips across
+  ALL THREE progressive **Critterpedia Field Note Enrichment Plaques** while
+  closing zero-churn accessible summaries on `.arcade-trophy-pill` and
+  `.encore-victory-card`:
+  - **Field Note Plaque Progressbars (`src/ui/journal-field-note-extra.ts`
+    `199 < 210`, `src/ui/journal-field-note-extra.css` `158`):** exported
+    `FieldNoteExtraProgress` and populated live progress for Wild Critter Bond
+    (`0..3` Old Friend), Dream Encore Boss Stars (`0..3 ★`), and Arcade Plush
+    Set (`0..13`, turning radiant gold `.is-complete` at mastery while cleanly
+    omitted on Fish Sky Forecast!), with `aria-valuetext`, `aria-label`,
+    matching `title`, dual Reduced Motion, `@media (hover: hover) and (pointer:
+    fine)`, and `@media (forced-colors: active)` parity.
+  - **Trophy & Victory Card ARIA Summaries (`src/ui/arcade-trophy.ts` `107`,
+    `src/ui/encore-victory.ts` `149`):** exported pure `encoreVictoryAriaLabel`
+    and wired zero-churn `aria-label` (with clean removal on `hide()`) across
+    both `.arcade-trophy-pill` and `.encore-victory-card`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/economy/minigames.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts` + `tests/e2e/minigames.spec.ts`, review
+  captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review
+  captures `art/review/m583-field-note-progress-1280.jpg` and
+  `m583-field-note-progress-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 398 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.57 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 41/41
+  Chromium & WebKit `journal-map` + `minigames`, and 5/5 Chromium
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

@@ -1,18 +1,7 @@
 import {
-  cutsceneSpriteIds,
-  faeBox,
-  npcLivePoint,
-  type Area,
-  type CutsceneEffectKind,
-  type CutsceneEffectState,
-  type CutsceneEmoteKind,
-  type CutscenePose,
-  type CutsceneTempActor,
-  type CutsceneView,
-  type Direction,
-  type Point,
-  type State,
-  type World,
+  cutsceneSpriteIds, faeBox, npcLivePoint, type Area, type CutsceneEffectKind,
+  type CutsceneEffectState, type CutsceneEmoteKind, type CutscenePose, type CutsceneTempActor,
+  type CutsceneView, type Direction, type Point, type State, type World,
 } from "../core";
 import { assetUrl } from "../platform/assets";
 import type { EmoteTextureKey } from "./emotes";

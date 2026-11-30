@@ -1,13 +1,6 @@
 import {
-  createState,
-  serializeSave,
-  stableHash,
-  startCutscene,
-  type ActionFrame,
-  type Fixture,
-  type State,
-  type TextSpeed,
-  type World,
+  createState, serializeSave, stableHash, startCutscene,
+  type ActionFrame, type Fixture, type State, type TextSpeed, type World,
 } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
 import type { InputSource } from "../platform/input";

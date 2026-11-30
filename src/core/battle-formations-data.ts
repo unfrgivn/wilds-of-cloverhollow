@@ -17,9 +17,7 @@ export type BiomeFormation = {
 export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
   { id: "bay-pair", area: "bay", title: "Bay Splash Duo", critterIds: ["pup", "crab"] },
   {
-    id: "woods-pair",
-    area: "woods",
-    title: "Woodland Mischief Duo",
+    id: "woods-pair", area: "woods", title: "Woodland Mischief Duo",
     critterIds: ["raccoon", "squirrel"],
     signatureBurst: {
       kind: "which-one", showTicks: 32, shuffles: 4, swapTicks: 20, pickTicks: 120,
@@ -34,9 +32,7 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
   { id: "bay-trio", area: "bay", title: "Bubblegum Beach Jam",
     critterIds: ["pup", "crab", "bluebird"] },
   {
-    id: "woods-trio",
-    area: "woods",
-    title: "Whispering Woods Ruckus",
+    id: "woods-trio", area: "woods", title: "Whispering Woods Ruckus",
     critterIds: ["raccoon", "squirrel", "bunny"],
     signatureBurst: {
       kind: "which-one", showTicks: 30, shuffles: 4, swapTicks: 19, pickTicks: 120,
@@ -114,17 +110,11 @@ export function formationPartnersForArea(areaId: string): BiomeFormation[] {
  * single-foe story encounters and recorded golden sims remain 100% unchanged.
  */
 export function resolveBiomeFormation(
-  world: World,
-  state: State,
-  leadCritter: Critter,
-  wildTouch: Wild | undefined,
+  world: World, state: State, leadCritter: Critter, wildTouch: Wild | undefined,
 ): BiomeFormation | null {
-  if (wildTouch === undefined) return null;
-  if (oldFriend(world, state, leadCritter)) return null;
-  const partyCount = battleParty(world, state.party).length;
-  if (partyCount < 2) return null;
-  const calms = state.calms[leadCritter.species] ?? 0;
-  if (calms < 1) return null;
+  if (wildTouch === undefined || oldFriend(world, state, leadCritter)) return null;
+  const partyCount = battleParty(world, state.party).length; if (partyCount < 2) return null;
+  const calms = state.calms[leadCritter.species] ?? 0; if (calms < 1) return null;
   const inArea = BIOME_FORMATIONS.filter(
     (item) =>
       item.area === state.area &&

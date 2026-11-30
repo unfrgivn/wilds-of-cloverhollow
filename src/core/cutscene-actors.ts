@@ -256,22 +256,14 @@ export function resolveCameraTarget(
 }
 
 export function applyFlagStep(
-  world: World,
-  state: State,
-  flag: string,
-  value: boolean,
-  scope?: "ink" | "cutscene",
+  world: World, state: State, flag: string, value: boolean, scope?: "ink" | "cutscene",
 ): State {
   const cs = state.cutscene;
   if (cs === undefined) return state;
   const writeInk =
     scope === "ink" || (scope === undefined && world.storyVariable(state.ink, flag) !== undefined);
   const ink = writeInk ? setInkVariables(state.ink, { [flag]: value }) : state.ink;
-  return {
-    ...state,
-    ink,
-    cutscene: { ...cs, flags: { ...cs.flags, [flag]: value } },
-  };
+  return { ...state, ink, cutscene: { ...cs, flags: { ...cs.flags, [flag]: value } } };
 }
 
 export function applySpawnTemp(

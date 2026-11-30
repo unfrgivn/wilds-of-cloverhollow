@@ -40,8 +40,7 @@ export type EncoreShrineRenderParams = {
   stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
   oddsFor?: (bossId: string, modifiers: readonly EncoreModifierId[]) =>
     EncoreRematchOddsSummary | null;
-  inputMode?: HudInputMode;
-  touchActive?: boolean;
+  inputMode?: HudInputMode; touchActive?: boolean;
 };
 
 const NAV_DIRS: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
@@ -126,14 +125,12 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   battleBanner.hidden = true;
   setAttribute(battleBanner, "aria-live", "polite");
   setAttribute(battleBanner, "aria-atomic", "true");
-
   let openState = false; let currentParams: EncoreShrineRenderParams | null = null;
   let selectedId = ""; let lastRenderKey = "";
   const activeModifiers = new Set<EncoreModifierId>();
   let launchHandler: ((bossId: string, modifiers: EncoreModifierId[]) => void) | null = null;
   let closeHandler: (() => void) | null = null; let selectHandler: (() => void) | null = null;
   let toggleHandler: ((active: boolean) => void) | null = null;
-
   const orderedModifiers = (): EncoreModifierId[] =>
     ENCORE_MODIFIER_IDS.filter((id) => activeModifiers.has(id));
   const visibleBosses = (): EncoreBossView[] =>
@@ -147,7 +144,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     if (pool.some((item) => item.critterId === selectedId)) return selectedId;
     return pool.find((item) => item.unlocked)?.critterId ?? pool[0]?.critterId ?? "";
   };
-
   const renderAll = (): void => {
     if (currentParams === null) return;
     const { view, stickerArt } = currentParams;
@@ -254,11 +250,8 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     delete document.documentElement.dataset.encoreShrine; closeHandler?.();
   };
 
-  const syncFooterHint = (params: EncoreShrineRenderParams): void => {
-    const mode = params.inputMode ?? "keyboard";
-    setText(footHint, encoreFooterHint(mode, params.touchActive ?? false));
-  };
-
+  const syncFooterHint = (params: EncoreShrineRenderParams): void => setText(
+    footHint, encoreFooterHint(params.inputMode ?? "keyboard", params.touchActive ?? false));
   const open = (params: EncoreShrineRenderParams): void => {
     currentParams = params; openState = true; activeFilter = "all"; lastRenderKey = "";
     root.hidden = false; document.documentElement.dataset.encoreShrine = "open";

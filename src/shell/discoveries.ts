@@ -320,33 +320,20 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
 
   const bindKeyboard = (): void => {
     if (typeof window === "undefined") return;
-    window.addEventListener(
-      "keydown",
-      (event: KeyboardEvent) => {
-        if (activeId === null) return;
-        if (handleKeydown(event)) event.stopImmediatePropagation();
-      },
-      true,
-    );
+    window.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (activeId !== null && handleKeydown(event)) event.stopImmediatePropagation();
+    }, true);
   };
   if (deps.autoBindKeyboard !== false) bindKeyboard();
 
   return {
-    isOpen: () => activeId !== null,
-    activeId: () => activeId,
+    isOpen: () => activeId !== null, activeId: () => activeId,
     activeTitle: () => (activeId === null ? null : DISCOVERY_CATALOG[activeId].title),
     activeStepIndex: () => (activeId === null ? 0 : stepIndex),
     activeStepCount: () => stepCountFor(activeId),
-    nextStep: () => nextStep("ui"),
-    prevStep: () => prevStep("ui"),
-    selectStep,
-    observe,
-    syncBaseline,
-    syncPresentation,
-    stepTick,
-    pollGamepad,
-    bindKeyboard,
-    dismiss,
+    nextStep: () => nextStep("ui"), prevStep: () => prevStep("ui"),
+    selectStep, observe, syncBaseline, syncPresentation, stepTick, pollGamepad,
+    bindKeyboard, dismiss,
     shortcuts: () => ({ isOpen: () => activeId !== null, handleKeydown, dismiss }),
   };
 }

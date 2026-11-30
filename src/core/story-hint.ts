@@ -336,16 +336,9 @@ export function resolveStoryHint(world: StoryHintWorld, state: StoryHintState): 
   const guidance = resolveStoryGuidance(world, state, wayfinder);
 
   return {
-    chapter: guidance.chapter,
-    objective: wayfinder.label,
-    whereNext,
-    whatToDo: guidance.whatToDo,
-    maddieLine: wayfinder.maddieHint,
-    route: wayfinder.path,
-    routeNames,
-    targetArea: wayfinder.targetArea,
-    via: wayfinder.via,
-    reachable: wayfinder.reachable,
-    complete: wayfinder.complete,
+    chapter: guidance.chapter, objective: wayfinder.label, whereNext,
+    whatToDo: guidance.whatToDo, maddieLine: wayfinder.maddieHint,
+    route: wayfinder.path, routeNames, targetArea: wayfinder.targetArea,
+    via: wayfinder.via, reachable: wayfinder.reachable, complete: wayfinder.complete,
   };
 }

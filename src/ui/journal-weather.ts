@@ -69,15 +69,15 @@ export function createJournalWeatherAlmanac(options?: {
   const modeButtons = COZY_WEATHER_MODES.map((mode, idx): [CozyWeatherMode, HTMLButtonElement] => {
     const btn = makeButton("journal-weather-option");
     setAttribute(btn, "data-weather-mode", mode); setAttribute(btn, "aria-pressed", "false");
+    btn.title = mode === "auto"
+      ? "Auto Biome Cycle (1 / R)" : `${weatherModeLabel(mode)} (${idx + 1})`;
     const copy = element("span", "journal-weather-option-copy");
     element("span", "journal-weather-option-label", copy).textContent = weatherModeLabel(mode);
     element("span", "journal-weather-option-sub", copy).textContent = MODE_META[mode].sub;
     const keycap = element("span", "journal-weather-key");
     setAttribute(keycap, "aria-hidden", "true"); keycap.textContent = String(idx + 1);
     btn.append(createWeatherEmblem(mode, "journal-weather-option-svg"), copy, keycap);
-    btn.addEventListener("click", () => selectMode(mode));
-    grid.append(btn);
-    return [mode, btn];
+    btn.addEventListener("click", () => selectMode(mode)); grid.append(btn); return [mode, btn];
   });
   const effectsCard = element("section", "journal-weather-effects", card);
   setAttribute(effectsCard, "aria-live", "polite");

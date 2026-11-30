@@ -160,9 +160,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   const banner = makeButton("journal-bestiary-banner", "Open Strategy Bestiary");
   banner.hidden = true;
   const bannerMain = element("span", "journal-bestiary-banner-main", banner);
-  const bannerIcon = makeBestiarySvg("journal-bestiary-banner-emblem", "0 0 28 28",
-    BESTIARY_EMBLEM_MARKUP);
-  bannerMain.append(bannerIcon);
+  bannerMain.append(makeBestiarySvg(
+    "journal-bestiary-banner-emblem", "0 0 28 28", BESTIARY_EMBLEM_MARKUP));
   textEl("span", "journal-bestiary-banner-label", "Strategy Bestiary", bannerMain);
   const bannerRight = element("span", "journal-bestiary-banner-right", banner);
   const bannerCount = element("span", "journal-bestiary-banner-count", bannerRight);
@@ -298,19 +297,17 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     if (!wasOpen) options?.onVisibilityChange?.(true);
   };
   const sync: JournalBestiaryControl["sync"] = (view, anchor) => {
-    latestView = view;
-    const showBanner = view !== undefined && view.calmedCount > 0;
+    latestView = view; const showBanner = view !== undefined && view.calmedCount > 0;
     banner.hidden = !showBanner;
     if (anchor !== undefined) syncAttachedAfter(anchor, banner, showBanner);
     if (showBanner && view !== undefined) {
       setText(bannerCount, `${view.calmedCount}/${view.totalCount}`);
-      const aria = `Open Strategy Bestiary, ${view.calmedCount} of ${view.totalCount} calmed`;
-      setAttribute(banner, "aria-label", aria);
+      setAttribute(banner, "aria-label",
+        `Open Strategy Bestiary, ${view.calmedCount} of ${view.totalCount} calmed`);
     }
     if (!openState || view === undefined) { if (!overlay.hidden) clear(); return; }
     renderModal(view);
   };
-
   for (const [id, btn] of filterButtons) btn.addEventListener("click", () => setFilter(id));
   prevBtn.addEventListener("click", () => stepEntry(-1));
   nextBtn.addEventListener("click", () => stepEntry(1)); closeBtn.addEventListener("click", close);
@@ -324,11 +321,10 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const { key, code } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
       const digitIdx = modalDigitIndex(event, BESTIARY_FILTERS.length);
-      if (digitIdx !== -1) {
-        const f = BESTIARY_FILTERS[digitIdx];
-        if (f !== undefined) {
-          stop(); setFilter(f); filterButtons.get(f)?.focus({ preventScroll: true }); return true;
-        }
+      const pickedFilter = digitIdx === -1 ? undefined : BESTIARY_FILTERS[digitIdx];
+      if (pickedFilter !== undefined) {
+        stop(); setFilter(pickedFilter);
+        filterButtons.get(pickedFilter)?.focus({ preventScroll: true }); return true;
       }
       const active = document.activeElement; const bDelta = modalBracketDelta(event);
       if (isModalDismissKey(event)) { stop(); close(); }
@@ -338,9 +334,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
         stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
       } else if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {
         stop();
-        if (!jumpEntry(key === "Home" ? "first" : "last")) {
+        if (!jumpEntry(key === "Home" ? "first" : "last"))
           applyModalScrollKey([detail, roster], key);
-        }
       } else if (bDelta !== 0) {
         stop(); setFilter(stepBestiaryFilter(activeFilter, bDelta));
       } else if (event.repeat && noMod && (key === "[" || key === "]" ||

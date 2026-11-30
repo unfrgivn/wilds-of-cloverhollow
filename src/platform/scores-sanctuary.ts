@@ -30,9 +30,7 @@ function fiestaBass(
 const summitScore: Score = {
   bpm: 90, stepsPerBar: 12, bars: 16,
   tracks: [
-    {
-      voice: "harp", gain: 0.52,
-      notes: waltzAccomp([
+    { voice: "harp", gain: 0.52, notes: waltzAccomp([
         [55, [59, 62, 66]], [54, [57, 62, 66]], // Gmaj7, D/F#
         [52, [59, 62, 67]], [48, [55, 59, 64]], // Em7, Cmaj7
         [47, [55, 62, 67]], [57, [60, 64, 67]], // G/B, Am7
@@ -41,11 +39,8 @@ const summitScore: Score = {
         [47, [54, 59, 66]], [52, [59, 62, 67]], // Bm7, Em7
         [57, [60, 64, 67]], [48, [55, 59, 64]], // Am7, Cmaj7
         [50, [57, 60, 64]], [55, [59, 62, 67]], // D9sus4, G
-      ], 0.52),
-    },
-    {
-      voice: "flute", gain: 0.64,
-      notes: [
+      ], 0.52) },
+    { voice: "flute", gain: 0.64, notes: [
         // Section A: cresting the ski lift into crisp mountain sky (bars 0-3)
         ...phrase(0, [
           [0, 74, 4, 0.7], [4, 79, 4, 0.76], [8, 83, 4, 0.8],

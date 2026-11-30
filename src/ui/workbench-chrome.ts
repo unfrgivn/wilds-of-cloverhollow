@@ -122,13 +122,14 @@ export function buildWorkbenchToolbar(
   tabs.setAttribute("role", "tablist");
   tabs.setAttribute("aria-label", "Workbench sections");
   const readiness = workbenchTabReadiness(world, state, getCozyWeatherMode());
-  for (const spec of WORKBENCH_TAB_SPECS) {
-    const btn = mkBtn("workbench-tab", spec.label, () => onSelectTab(spec.id));
-    applyWorkbenchTabBadge(btn, spec.label, spec.id, readiness);
+  for (const [idx, tab] of WORKBENCH_TAB_SPECS.entries()) {
+    const btn = mkBtn("workbench-tab", tab.label, () => onSelectTab(tab.id));
+    btn.title = `${tab.label} (${idx + 1})`;
+    applyWorkbenchTabBadge(btn, tab.label, tab.id, readiness);
     btn.setAttribute("role", "tab");
-    btn.setAttribute("aria-selected", String(currentTab === spec.id));
-    btn.dataset.wbTab = spec.id;
-    btn.classList.toggle("is-active", currentTab === spec.id);
+    btn.setAttribute("aria-selected", String(currentTab === tab.id));
+    btn.dataset.wbTab = tab.id;
+    btn.classList.toggle("is-active", currentTab === tab.id);
     tabs.append(btn);
   }
   bar.append(tabs, buildBloomBar(state));

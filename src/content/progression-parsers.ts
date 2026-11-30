@@ -204,9 +204,7 @@ export function parseLevels(value: unknown, file: string): LevelContent {
 }
 
 export function parseTreats(
-  value: unknown,
-  file: string,
-  critters: Record<string, Critter>,
+  value: unknown, file: string, critters: Record<string, Critter>,
 ): TreatItem[] {
   field(record(value) && array(value.treats) && value.treats.length > 0, file, "treats");
   const species = new Set(Object.values(critters).map((critter) => critter.species));
@@ -257,9 +255,7 @@ export function parseTreats(
 }
 
 export function parseEncoreContent(
-  value: unknown,
-  file: string,
-  critters: Record<string, Critter>,
+  value: unknown, file: string, critters: Record<string, Critter>,
 ): EncoreContent {
   field(record(value), file, "object");
   const baseCoins = integerIn(value, "baseCoins", 0, file, "baseCoins");
@@ -319,9 +315,7 @@ export function parseEncoreContent(
 }
 
 export function parseTreatBaskets(
-  value: unknown,
-  file: string,
-  treats: readonly TreatItem[],
+  value: unknown, file: string, treats: readonly TreatItem[],
 ): TreatBasket[] {
   field(record(value), file, "object");
   if (value.baskets === undefined) return [];

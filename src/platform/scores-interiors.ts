@@ -94,14 +94,9 @@ const marketScore: Score = {
 
 // 22. Parlor: "Sweet Scoop Rag" — 112 BPM, 4/4 Bb major sparkling parlor ragtime (16 bars)
 const parlorScore: Score = {
-  bpm: 112,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 112, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "piano",
-      gain: 0.54,
-      notes: ragStride([
+    { voice: "piano", gain: 0.54, notes: ragStride([
         [46, 53, [58, 62, 65], [58, 62, 65]], // Bb
         [45, 53, [57, 60, 65], [57, 60, 63]], // F7/A
         [43, 50, [55, 58, 62], [55, 58, 62]], // Gm
@@ -344,10 +339,6 @@ const cottageScore: Score = {
 };
 
 export const interiorScores = {
-  market: marketScore,
-  parlor: parlorScore,
-  cottage: cottageScore,
-  cabin: roomScores.cabin,
-  hearts: roomScores.hearts,
-  encore: roomScores.encore,
+  market: marketScore, parlor: parlorScore, cottage: cottageScore,
+  cabin: roomScores.cabin, hearts: roomScores.hearts, encore: roomScores.encore,
 };

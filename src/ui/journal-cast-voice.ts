@@ -108,6 +108,7 @@ function buildVoiceAuditionRow(
     "journal-cast-voice-btn",
     `Hear ${entry.displayName}'s ${activeExpr} voice (V)`,
   );
+  voiceBtn.title = `Hear ${entry.displayName}'s voice (V)`;
   setAttribute(voiceBtn, "data-cast-voice", entry.id);
   voiceBtn.classList.toggle("is-speaking", handlers.playingVoice);
 
@@ -160,6 +161,7 @@ export function buildCastDetail(
         `journal-cast-expr-btn${sel ? " is-active" : ""}`,
         `${item.label} expression (key ${item.key})`,
       );
+      btn.title = `${item.label} expression (${item.key})`;
       setAttrs(btn, { role: "radio", "aria-checked": String(sel), "data-cast-expr": item.id });
       textEl("span", "journal-cast-expr-key", item.key, btn, true);
       textEl("span", "journal-cast-expr-label", item.label, btn);

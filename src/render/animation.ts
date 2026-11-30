@@ -269,16 +269,12 @@ export function selectPartyOverworldPose(params: {
 }
 
 export function selectBattleActorPose(
-  actorId: string,
-  battle: Battle,
+  actorId: string, battle: Battle,
 ): { animation: CharacterPoseName; mirror: boolean } | null {
   if (battle.phase !== "soothed" && battle.phase !== "reward") return null;
-  if (actorId === "fae" || actorId === "sue" || actorId === "jordan") {
+  if (actorId === "fae" || actorId === "sue" || actorId === "jordan")
     return { animation: "pose_cheer", mirror: false };
-  }
-  if (actorId === "maddie") {
-    return { animation: "pose_cheer", mirror: true };
-  }
+  if (actorId === "maddie") return { animation: "pose_cheer", mirror: true };
   return null;
 }
 

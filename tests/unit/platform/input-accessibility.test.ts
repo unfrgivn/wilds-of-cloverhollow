@@ -1114,10 +1114,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
-    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
-    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
     const keyFIdx = encoreShrineSrc.indexOf('if (code === "KeyF")');
     expect(keyFIdx).toBeGreaterThan(-1);
     expect(encoreShrineSrc.slice(keyFIdx, keyFIdx + 180)).toContain("if (!event.repeat)");
@@ -1225,6 +1225,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(castSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(325);
     expect(castSrc).toContain("modalDigitIndex(event, CAST_EXPRESSION_ORDER.length)");
     expect(castSrc).toContain("isModalActivateKey(event)");
+    const castVoiceSrc = readFileSync("src/ui/journal-cast-voice.ts", "utf8");
+    expect(castVoiceSrc).toContain("voiceBtn.title = `Hear ${entry.displayName}'s voice (V)`;");
+    expect(castVoiceSrc).toContain("btn.title = `${item.label} expression (${item.key})`;");
     const weatherSrc = readFileSync("src/ui/journal-weather.ts", "utf8");
     expect(weatherSrc.trimEnd().split("\n").length).toBeLessThan(200);
     expect(weatherSrc).toContain("modalBracketDelta(event)");
@@ -1232,6 +1235,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(weatherSrc).toContain("applyModalScrollKey([card], key)");
     expect(weatherSrc).toContain('!event.repeat && !event.shiftKey && noMod && code === "KeyR"');
     expect(weatherSrc).toContain('selectMode("auto")');
+    expect(weatherSrc).toContain('"Auto Biome Cycle (1 / R)"');
+    expect(weatherSrc).toContain("`${weatherModeLabel(mode)} (${idx + 1})`");
+    const workbenchChromeSrc = readFileSync("src/ui/workbench-chrome.ts", "utf8");
+    expect(workbenchChromeSrc).toContain("btn.title = `${tab.label} (${idx + 1})`;");
 
     const defeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
     expect(defeatUiSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);

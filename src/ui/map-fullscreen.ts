@@ -68,11 +68,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   let landsSig = ""; let routesSig = ""; let badgesSig = ""; let landmarksSig = "";
 
   const viewSize = (): { w: number; h: number } => {
-    const rect = viewport.getBoundingClientRect();
-    return {
-      w: rect.width > 0 ? rect.width : window.innerWidth || 1280,
-      h: rect.height > 0 ? rect.height : window.innerHeight || 720,
-    };
+    const r = viewport.getBoundingClientRect();
+    return { w: r.width > 0 ? r.width : window.innerWidth || 1280,
+      h: r.height > 0 ? r.height : window.innerHeight || 720 };
   };
   const areLandmarksVisible = (): boolean => landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM);
   const syncSelectionClasses = (): void => {
@@ -304,7 +302,6 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       close(); return stop();
     }
     if (!noMod) return false;
-
     const { code, key } = event;
     const panDir = mapPanDirectionForKey(code);
     if (panDir !== null) { panDirection(panDir); return stop(); }
@@ -324,14 +321,11 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       const landDelta = mapLandStepDeltaForKey(code, key, event.shiftKey === true);
       if (landDelta !== 0) { stepLand(landDelta); return stop(); }
       const digitIdx = modalDigitIndex(event, ATLAS_FILTER_SPECS.length);
-      if (digitIdx !== -1) {
-        const spec = ATLAS_FILTER_SPECS[digitIdx];
-        if (spec !== undefined) { setFilter(spec.id); return stop(); }
-      }
+      const spec = digitIdx === -1 ? undefined : ATLAS_FILTER_SPECS[digitIdx];
+      if (spec !== undefined) { setFilter(spec.id); return stop(); }
     }
     return false;
   };
-
   const sync = (view: JournalMapView | null): void => {
     if (view === null) return;
     latestView = view; if (!overlay.hidden) renderWorld(view);

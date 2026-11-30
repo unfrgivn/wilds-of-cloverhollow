@@ -109,11 +109,9 @@ const CLAW_ORIGIN = "Claw Machine · Mr. Pip's Arcade";
 const COUNTER_ORIGIN = "Ticket Counter · Mr. Pip's Arcade";
 const PRIZE_HOME = "Clubhouse Shelf";
 
-const prizeNote = (origin: string, blurb: string): PrizeFieldNoteMeta => ({
-  origin,
-  displayNote: PRIZE_HOME,
-  blurb,
-});
+const prizeNote = (origin: string, blurb: string): PrizeFieldNoteMeta => (
+  { origin, displayNote: PRIZE_HOME, blurb }
+);
 
 const PRIZE_FIELD_NOTES: Readonly<Record<string, PrizeFieldNoteMeta>> = {
   "frog-plush": prizeNote(
@@ -290,29 +288,13 @@ export function keepsakeFieldNote(keepsake: JournalKeepsake): FieldNoteData {
   return {
     kind: "keepsake",
     signature: [
-      "keepsake",
-      keepsake.id,
-      keepsake.source,
-      keepsake.displaySpot,
-      keepsake.memory,
+      "keepsake", keepsake.id, keepsake.source, keepsake.displaySpot, keepsake.memory,
     ].join("|"),
-    ariaLabel: "Keepsake memory note",
-    rare: false,
-    portraitHidden: true,
-    portraitImage: null,
-    portraitAriaLabel: null,
-    charmId: keepsake.id,
-    name: keepsake.name,
-    subtitle: "Clubhouse Keepsake",
-    oldFriend: false,
-    foundKey: "Found in",
-    foundValue: keepsake.source,
-    detailKey: "Displayed",
-    detailValue: keepsake.displaySpot,
-    feelings: null,
-    favouriteTreats: null,
-    blurb: keepsake.memory,
-    blessingId: keepsake.id,
+    ariaLabel: "Keepsake memory note", rare: false, portraitHidden: true,
+    portraitImage: null, portraitAriaLabel: null, charmId: keepsake.id, name: keepsake.name,
+    subtitle: "Clubhouse Keepsake", oldFriend: false, foundKey: "Found in",
+    foundValue: keepsake.source, detailKey: "Displayed", detailValue: keepsake.displaySpot,
+    feelings: null, favouriteTreats: null, blurb: keepsake.memory, blessingId: keepsake.id,
   };
 }
 

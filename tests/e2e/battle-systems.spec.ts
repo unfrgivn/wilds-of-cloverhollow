@@ -1353,4 +1353,217 @@ test.describe("advanced battle systems", () => {
       await page.evaluate(() => window.__cloverhollow?.save.clear());
     }
   });
+
+  test(
+    "@smoke Battle Ally-Target Tray actor medallion, revive highlight, and live status footer",
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedAllyTargetParty = async (): Promise<void> => {
+        const backup = await page.evaluate(() => {
+          const isObj = (value: unknown): value is Record<string, unknown> =>
+            typeof value === "object" && value !== null && !Array.isArray(value);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (raw === undefined) return null;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return null;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return null;
+          const st = payload.state;
+          st.xp = 0;
+          delete st.life;
+          delete st.energy;
+          delete st.magic;
+          st.snacks = 1;
+          st.treats = { "wake-up-tea": 1 };
+          const existingParty = Array.isArray(st.party) ? st.party : [];
+          const template = existingParty.find(isObj) ?? {
+            id: "maddie",
+            xp: 0,
+            x: 420,
+            y: 420,
+            facing: "down",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          };
+          const makeFriend = (id: string, life?: number): Record<string, unknown> => {
+            const next: Record<string, unknown> = { ...template, id, xp: 0 };
+            if (life === undefined) delete next.life;
+            else next.life = life;
+            delete next.energy;
+            delete next.magic;
+            return next;
+          };
+          st.party = [makeFriend("maddie", 1), makeFriend("sue", 0)];
+          return JSON.stringify(payload);
+        });
+        expect(backup).not.toBeNull();
+        const imported = await page.evaluate(async (saveJson) => {
+          const hook = window.__cloverhollow;
+          if (hook?.save.importBackup === undefined || saveJson === null) return false;
+          return hook.save.importBackup(saveJson);
+        }, backup);
+        expect(imported).toBe(true);
+        await step(page, 2);
+      };
+
+      const runAllyTrayFlow = async (
+        capturePath: string | null,
+        phoneCheck: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "plaza");
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+        await seedAllyTargetParty();
+        await enterFrogBattle(page);
+        await advanceUntil(
+          page,
+          (b) =>
+            b?.phase === "command" &&
+            b.revealed >= b.message.length &&
+            b.allyTarget === undefined &&
+            b.treatMenu !== true,
+        );
+        await step(page, 6);
+
+        // Open Snack -> select Clover Wake-Up Tea -> opens Choose Party Target Tray on fallen Sue!
+        await selectCommandSlot(page, 2);
+        await tapKey(page, "Enter", 2);
+        await expect(page.locator(".battle-treat-tray")).toBeVisible();
+        await tapKey(page, "ArrowDown", 2);
+        await tapKey(page, "Enter", 2);
+
+        const allyTray = page.locator('[data-ally-target-tray="open"]');
+        await expect(allyTray).toBeVisible();
+
+        // Acting friend circular watercolor medallion header: FAE · PICK ALLY.
+        const title = allyTray.locator(".battle-ally-target-title");
+        await expect(title).toBeVisible();
+        await expect(title.locator(".battle-ally-title-text")).toHaveText("FAE · PICK ALLY");
+        const medallion = title.locator(".battle-ally-actor-medallion");
+        await expect(medallion).toHaveAttribute("aria-hidden", "true");
+        await expect(medallion).toHaveAttribute("data-cast", "fae");
+        await expect(medallion).toHaveAttribute("data-expression", "happy");
+        await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+
+        // Fallen Sue is selected by default with emerald .is-revive-target and Ready to Revive!
+        const sueBtn = allyTray.locator('[data-ally-target="sue"]');
+        await expect(sueBtn).toHaveAttribute("aria-selected", "true");
+        await expect(sueBtn).toHaveClass(/is-revive-target/);
+        const detail = allyTray.locator(".battle-ally-detail");
+        const detailTag = detail.locator(".battle-ally-detail-tag");
+        const detailText = detail.locator(".battle-ally-detail-text");
+        await expect(detail).toBeVisible();
+        await expect(detailTag).toHaveClass(/is-revive/);
+        await expect(detailTag).toHaveText("☕ Ready to Revive!");
+        await expect(detailText).toHaveText("Brings Sue right back into the fight!");
+
+        if (phoneCheck) {
+          const trayBox = await allyTray.boundingBox();
+          const titleBox = await title.boundingBox();
+          const detailBox = await detail.boundingBox();
+          if (trayBox === null || titleBox === null || detailBox === null) {
+            throw new Error("Expected ally tray/title/detail bounding boxes at 874x402");
+          }
+          expect(trayBox.x).toBeGreaterThanOrEqual(0);
+          expect(trayBox.x + trayBox.width).toBeLessThanOrEqual(874);
+          expect(trayBox.y + trayBox.height).toBeLessThanOrEqual(402);
+          expect(titleBox.y).toBeGreaterThanOrEqual(0);
+          expect(detailBox.y + detailBox.height).toBeLessThanOrEqual(
+            trayBox.y + trayBox.height,
+          );
+
+          const overflow = await page.evaluate(() => {
+            const el = document.querySelector(".battle-ally-target-tray");
+            return {
+              docOverflow: document.documentElement.scrollWidth > 874,
+              trayOverflow: el instanceof HTMLElement ? el.scrollWidth > el.clientWidth + 1 : true,
+            };
+          });
+          expect(overflow).toEqual({ docOverflow: false, trayOverflow: false });
+
+          const overlaps = (
+            a: { x: number; y: number; width: number; height: number },
+            b: { x: number; y: number; width: number; height: number },
+          ): boolean =>
+            a.x < b.x + b.width &&
+            a.x + a.width > b.x &&
+            a.y < b.y + b.height &&
+            a.y + a.height > b.y;
+
+          const dialogueBox = await page.locator(".sticker-dialogue").boundingBox();
+          if (dialogueBox !== null) {
+            expect(overlaps(trayBox, dialogueBox), "ally tray overlaps .sticker-dialogue").toBe(
+              false,
+            );
+          }
+          const calmBox = await page.locator(".battle-calm").boundingBox();
+          if (calmBox !== null) {
+            expect(overlaps(trayBox, calmBox), "ally tray overlaps .battle-calm").toBe(false);
+            expect(overlaps(titleBox, calmBox), "ally title overlaps .battle-calm").toBe(false);
+          }
+        }
+
+        if (capturePath !== null && process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+          await page.waitForTimeout(180);
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+
+        // Step up onto healthy Fae -> ♥ Ready, then down across Sue onto low-HP Maddie -> ! Low HP!
+        await tapKey(page, "ArrowUp", 2);
+        await expect(allyTray.locator('[data-ally-target="fae"]')).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await expect(detailTag).toHaveClass(/is-ready/);
+        await expect(detailTag).toHaveText("♥ Ready");
+        await expect(detailText).toContainText("Helps Fae");
+
+        await tapKey(page, "ArrowDown", 2);
+        await tapKey(page, "ArrowDown", 2);
+        await expect(allyTray.locator('[data-ally-target="maddie"]')).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await expect(detailTag).toHaveClass(/is-low/);
+        await expect(detailTag).toHaveText("! Low HP");
+        await expect(detailText).toContainText("Maddie needs a boost");
+
+        // Step down onto All Party -> ♥ Full Party, then Back -> hidden!
+        await tapKey(page, "ArrowDown", 2);
+        await expect(allyTray.locator('[data-ally-target="all"]')).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await expect(detailTag).toHaveClass(/is-all/);
+        await expect(detailTag).toHaveText("♥ Full Party");
+        await expect(detailText).toContainText("Shares care with all active friends");
+
+        await tapKey(page, "ArrowDown", 2);
+        await expect(allyTray.locator('[data-ally-target="back"]')).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await expect(detail).toBeHidden();
+      };
+
+      try {
+        // 1. Desktop 1280x720
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await runAllyTrayFlow("art/review/m486-battle-ally-tray-1280.jpg", false);
+
+        // 2. Phone touch 874x402
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await runAllyTrayFlow("art/review/m486-battle-ally-tray-874.jpg", true);
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

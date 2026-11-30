@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 487 + Phase D + PR #80/#81/#82 Complete: Fullscreen Interactive Valley Map KeyR Reset-to-Fit Shortcut Parity, 97-CSS Permanent A11y Floor Certification, & Pure Zero-Cycle credits-view-model/atmosphere-biomes-wilds Splits, Journal NOTES Header button.journal-audio Horizontal Arrow Ownership + story-chronicle-scenes/journal-chrome Splits, Battle Treat Tray Visual Cohesion — Acting Friend Circular Watercolor Medallion Header, Live Selected-Treat Detail Footer & Emerald Revive / Blush-Gold Favorite Row Styling, Journal Camp Specialty Treats Strip Keyboard Navigation & CLOVERHOLLOW_REVIEW_SHOTS E2E Hygiene Guard, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump & Historic <=370-Line Global src/ Gate, Journal NOTES/OPTIONS Home/End & PageUp/PageDown Navigation + iOS Device Build, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 488 + Phase D + PR #80/#81/#82 Complete: Complete 3-of-3 Battle Sub-Tray Visual Cohesion — Battle Ally-Target Tray Acting Friend Circular Watercolor Medallion Header, Live Target Readiness/Revive Status Footer & Emerald Revive Highlight, Fullscreen Valley Map KeyR Reset-to-Fit Parity & 97-CSS Permanent A11y Floor, Journal NOTES button.journal-audio Horizontal Arrow Ownership, Battle Treat Tray Visual Cohesion, Journal Camp Specialty Treats Strip Keyboard Navigation & CLOVERHOLLOW_REVIEW_SHOTS E2E Hygiene Guard, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump & Historic <=370-Line Global src/ Gate, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5789,7 +5789,22 @@ trunks keep its two exits.
   (`aria-live="polite"`, `aria-atomic="true"`), every row carries a non-redundant
   VoiceOver `aria-label` (`formatAllyTargetLabel`), and `src/ui/battle-ally-polish.css`
   adds desktop hover lift, `:focus-visible` ring, Safari touch-callout hygiene,
-  and full Reduced Motion parity (Milestone 299). `canBattlePeek`
+  and full Reduced Motion parity (Milestone 299). Completing 3-of-3 battle
+  sub-tray visual cohesion (`Skills`, `Treats`, and `Choose Party Target`),
+  Milestone 486 adds zero-cycle `src/ui/battle-ally-polish.ts` (routed cleanly
+  into `ui-overlays`) and extends `src/ui/battle-ally-polish.css`:
+  `.battle-ally-target-title` mounts the acting friend's smiling circular
+  watercolor medallion (`fae`, `maddie`, `sue`, `jordan`, `aria-hidden="true"`,
+  `22 px` desktop / `18 px` phone via `createPortraitMedallion` + lazy
+  `preloadPortraitMedallions()`) beside `<ACTOR> · PICK ALLY` (or `TARGET`),
+  updates `allyTray` `aria-label` cleanly, highlights revivable resting allies
+  with subtle emerald `.is-revive-target`, and mounts a live polite atomic
+  `.battle-ally-detail` footer (`role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`, driven by pure `describeSelectedAllyTarget`) displaying
+  target readiness pills (`☕ Ready to Revive!` in emerald, `♥ Full Party` in
+  warm gold, `! Low HP` in blush-rose, `♥ Ready` in sage, hiding cleanly on
+  `"back"` / `undefined`) while keeping `874×402` phone clearance against
+  `.battle-calm` and `.sticker-dialogue`. `canBattlePeek`
   (`src/shell/overlay-gates.ts`, Milestone 300 / Track E19AX) guards
   `state.battle.allyTarget === undefined` so Battle Field Guide Peek closes and
   cannot overlap the Ally Target Tray, while Milestone 300 also raises Peekaboo's

@@ -16537,6 +16537,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/render-camera.test.ts`, `art/review/m487-ending-credits-audit.jpg`, plus Chromium & WebKit domain e2e (`journal-map`, `qa-ending`, `overworld-traversal`).
 - Gates: full `just check` (`25/25` domain unit files / `334/334` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `178.60 kB`, max app chunk `render-engine` `426.36 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `97` CSS files guarded), and 30/30 Chromium & WebKit (`journal-map`, `qa-ending`, `overworld-traversal`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 488: Complete 3-of-3 Battle Sub-Tray Visual Cohesion — Battle Ally-Target Tray Acting Friend Watercolor Medallion Header & Live Target/Revive Status Footer (`src/ui/battle-ally-polish.{ts,css}`, `src/ui/battle-command-menu.ts`) **Status:** ✅ Completed (2026-11-29)
+- Completes 3-of-3 Battle Sub-Tray visual & tactical cohesion (`Skills`,
+  `Treats`, and `Choose Party Target`) by mounting the acting friend's circular
+  painted watercolor medallion (`aria-hidden="true"`) inside
+  `.battle-ally-target-title` (`FAE · PICK ALLY`, `MADDIE · PICK ALLY`,
+  `SUE · PICK ALLY`, `JORDAN · PICK ALLY`), highlighting revivable fallen
+  friends with a crisp emerald `.is-revive-target` accent stripe, and adding a
+  polite atomic `.battle-ally-detail` footer showing live target readiness
+  (`☕ Ready to Revive!` in emerald for fallen friends under Clover Wake-Up Tea,
+  `♥ Full Party` in warm gold for `All Party`, `! Low HP` in blush-rose for
+  hurt allies, `♥ Ready` in sage for healthy friends, hidden cleanly on `Back`)
+  — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/render/`, `src/shell/`, `src/ui/battle.css`, `src/ui/journal*`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Battle Ally-Target Polish (`src/ui/battle-ally-polish.ts` `104 < 105`,
+  `src/ui/battle-ally-polish.css` `141 < 165`, `src/ui/battle-command-menu.ts`
+  `347 <= 370`):
+  - Exported pure `describeSelectedAllyTarget` and signature-cached
+    `createAllyTrayPolish` (routed cleanly into `ui-overlays`, zero cycles,
+    ARIA 1.2 `role="status"` / `aria-live="polite"` / `aria-atomic="true"`,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    dual Reduced Motion, `-webkit-touch-callout: none`, and `874×402` phone
+    clearance from `.battle-calm` & `.sticker-dialogue`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m486-battle-ally-tray-1280.jpg` and
+  `m486-battle-ally-tray-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 336 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `178.57 kB`, max
+  non-vendor `426.28 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 15/15 Chromium & WebKit
+  `battle-systems`, and 11/11 Chromium `battle-ko-revive` + `battle-core` +
+  `accessibility-ui` (`0` snapshot diffs).
 
 
 

@@ -1,5 +1,5 @@
-import "./battle-ally-polish.css";
 import { applyAtlasCrop } from "./atlas";
+import { createAllyTrayPolish } from "./battle-ally-polish";
 import {
   allyTargetPortraitExpression, battleCommandPreview, drawFeeling, formatAllyTargetLabel,
   isPartyCastId, type BattleAllyTargetItem, type BattleCommand, type BattleTreatItem,
@@ -82,6 +82,7 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
   allyTitle.textContent = "TARGET";
   const allyList = element("div", "battle-treat-list");
   allyTray.append(allyTitle, allyList);
+  const allyPolish = createAllyTrayPolish(allyTitle, allyTray);
 
   root.append(menu, tray, allyTray);
 
@@ -272,11 +273,14 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
           entry.button.classList.toggle("is-back", isBack);
           entry.button.classList.toggle("is-all", item.id === "all");
           entry.button.classList.toggle("is-resting", item.resting === true);
+          const canRevive = item.resting === true && !item.disabled;
+          entry.button.classList.toggle("is-revive-target", canRevive);
           setAttribute(entry.button, "data-ally-target", item.id);
           setAttribute(entry.button, "aria-selected", String(item.selected));
           setAttribute(entry.button, "aria-disabled", String(item.disabled));
           setAttribute(entry.button, "aria-label", formatAllyTargetLabel(item));
         });
+        allyPolish.sync(view.activeActor, allyView.find((item) => item.selected));
         return;
       }
 

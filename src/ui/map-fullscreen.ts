@@ -3,7 +3,8 @@ import { element, setAttribute } from "./dom";
 import { ATLAS_FILTER_SPECS, SVG_NAMESPACE, createMapStoryBeacon, resolveAtlasPins,
   resolveMapStoryObjectiveLand, type JournalMapLand,
   type JournalMapView } from "./journal-map-helpers";
-import { cycleIndex, isModalDismissKey, modalBracketDelta, modalDigitIndex } from "./journal-nav";
+import { cycleIndex, isModalDismissKey, modalBracketDelta, modalDigitIndex,
+  stepToolbarButtonFocus } from "./journal-nav";
 import { createFullscreenHud, type FullscreenSelection } from "./map-fullscreen-hud";
 import { bindMapFullscreenGestures, mapLandStepDeltaForKey, mapPanDirectionForKey,
   mapPanVectorForDirection, mapZoomDeltaForKey, nextRevealedLandId,
@@ -170,10 +171,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const nextLandsSig = view.lands
       .map((l) => `${l.id}:${l.name}:${l.busStop}:${l.x}:${l.y}:${latestPins.get(l.id)?.busStop}`)
       .join("|");
-    if (nextLandsSig !== landsSig) {
-      landsSig = nextLandsSig; renderFullscreenLands(landsLayer, view.lands, latestPins,
-        gestures.shouldSuppressClick, selectLand);
-    }
+    if (nextLandsSig !== landsSig) { landsSig = nextLandsSig; renderFullscreenLands(
+      landsLayer, view.lands, latestPins, gestures.shouldSuppressClick, selectLand); }
     const nextRoutesSig = view.busRoutes.map((r) => `${r.from}-${r.to}:${r.open}`).join("|");
     if (nextRoutesSig !== routesSig)
       { routesSig = nextRoutesSig; renderFullscreenRoutes(routesSvg, view); }
@@ -194,10 +193,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const nextLandmarksSig = revealedLandmarks.map((lm) =>
       `${lm.id}:${lm.isCurrent}:${lm.puzzlesSolved}/${lm.puzzlesTotal}:` +
       `${lm.hasActiveBoss}:${lm.hasUnfoundGem}`).join("|");
-    if (nextLandmarksSig !== landmarksSig) {
-      landmarksSig = nextLandmarksSig; renderFullscreenLandmarks(landmarksLayer, revealedLandmarks,
-        gestures.shouldSuppressClick, selectLandmark);
-    }
+    if (nextLandmarksSig !== landmarksSig) { landmarksSig = nextLandmarksSig;
+      renderFullscreenLandmarks(landmarksLayer, revealedLandmarks, gestures.shouldSuppressClick,
+        selectLandmark); }
     const hereLandmark = revealedLandmarks.find((lm) => lm.isCurrent),
       hereLand = view.lands.find((land) => land.id === view.currentLand),
       starAnchor = hereLandmark !== undefined
@@ -243,6 +241,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     if (!noMod) return false;
     if (event.repeat && (code === "Backspace" || key === "Backspace" ||
       code === "BracketLeft" || code === "BracketRight")) return stop();
+    if (!event.shiftKey && stepToolbarButtonFocus(hud.filterButtons, document.activeElement, key))
+      return stop();
     const panDir = mapPanDirectionForKey(code), zoomDir = mapZoomDeltaForKey(code, key);
     if (panDir !== null) { panDirection(panDir); return stop(); }
     if (zoomDir !== 0) { zoomStep(zoomDir); return stop(); }
@@ -259,8 +259,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       if (filterDelta !== 0) { stepFilter(filterDelta); return stop(); }
       const landDelta = mapLandStepDeltaForKey(code, key, event.shiftKey === true);
       if (landDelta !== 0) { stepLand(landDelta); return stop(); }
-      const digitIdx = modalDigitIndex(event, ATLAS_FILTER_SPECS.length);
-      const spec = digitIdx === -1 ? undefined : ATLAS_FILTER_SPECS[digitIdx];
+      const spec = ATLAS_FILTER_SPECS[modalDigitIndex(event, ATLAS_FILTER_SPECS.length)];
       if (spec !== undefined) { setFilter(spec.id); return stop(); }
     }
     return false;

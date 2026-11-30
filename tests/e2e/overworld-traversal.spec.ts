@@ -537,4 +537,148 @@ test.describe("overworld traversal and area effects", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "recruiting Sue fires party-join burst, pops Party Toast, and supports Enter dismiss",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const recruitSueOnDock = async (): Promise<void> => {
+        await resetPaused(page, "bay");
+        const seeded = await page.evaluate(async () => {
+          const isObj = (v: unknown): v is Record<string, unknown> =>
+            typeof v === "object" && v !== null && !Array.isArray(v);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (raw === undefined) return false;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return false;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return false;
+          const st = payload.state;
+          if (typeof st.ink !== "string") return false;
+          const inkObj: unknown = JSON.parse(st.ink);
+          if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+          inkObj.variablesState.sue_joined = false;
+          st.ink = JSON.stringify(inkObj);
+          st.area = "bay";
+          st.player = { x: 1352, y: 242 };
+          st.facing = "right";
+          st.dialogue = null;
+          delete st.cutscene;
+          st.cutscenesSeen = ["sue-bay-intro"];
+          if (Array.isArray(st.party)) {
+            st.party = st.party
+              .filter((m): m is Record<string, unknown> => isObj(m) && m.id === "maddie")
+              .map((m) => ({ ...m, x: 1300, y: 278, trail: [] }));
+          }
+          const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+          return res === true;
+        });
+        expect(seeded).toBe(true);
+        await step(page, 4);
+
+        const startTick = await page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0);
+        await page.evaluate(() => window.__cloverhollow?.resume());
+        await expect
+          .poll(() => page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0))
+          .toBeGreaterThanOrEqual(startTick + 5);
+
+        await expect(page.locator(".party-toast")).toBeHidden();
+
+        let sawBurst = false;
+        for (let i = 0; i < 40; i += 1) {
+          const info = await renderInfo(page);
+          if (info.healBurst.active && info.healBurst.kind === "party-join") {
+            sawBurst = true;
+            expect(info.healBurst.particles).toBeGreaterThan(0);
+            break;
+          }
+          await page.keyboard.down("Enter");
+          await page.waitForTimeout(45);
+          await page.keyboard.up("Enter");
+          await page.waitForTimeout(55);
+        }
+        expect(sawBurst).toBe(true);
+
+        if ((await page.locator("html").getAttribute("data-discovery")) === "open") {
+          await page.keyboard.press("Enter");
+          await expect(page.locator("html")).not.toHaveAttribute("data-discovery", "open");
+        }
+      };
+
+      const toast = page.locator(".party-toast");
+
+      // Desktop 1280x720: recruit Sue, verify toast content + medallion, Enter dismiss.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await recruitSueOnDock();
+
+      await expect(toast).toBeVisible();
+      await expect(toast).toHaveAttribute("data-party-id", "sue");
+      const medallion = toast.locator(".party-toast-medallion");
+      await expect(medallion).toHaveAttribute("data-cast", "sue");
+      await expect(medallion).toHaveAttribute("data-expression", "happy");
+      await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(toast.locator(".party-toast-eyebrow")).toHaveText("★ FRIEND JOINED!");
+      await expect(toast.locator(".party-toast-count")).toHaveText("3/4 Party");
+      await expect(toast.locator(".party-toast-title")).toHaveText("Sue Joined the Party!");
+      await expect(toast.locator(".party-toast-role")).toHaveText("Cast · Bubblegum Bay Swimmer");
+
+      if (process.env.CAPTURE_M473_REVIEW === "1") {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".party-toast");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m473-party-join-toast-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      await toast.focus();
+      await page.keyboard.press("Enter");
+      await expect(toast).toBeHidden();
+
+      // Phone touch 874x402: verify clean clearance against .touch-menu & zero horizontal overflow.
+      await page.setViewportSize({ width: 874, height: 402 });
+      await page.goto("./?touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await recruitSueOnDock();
+
+      await expect(toast).toBeVisible();
+      const phoneBox = await toast.boundingBox();
+      const touchMenuBox = await page.locator(".touch-menu").boundingBox();
+      if (phoneBox === null || touchMenuBox === null) {
+        throw new Error("Expected both .party-toast and .touch-menu boxes at 874x402");
+      }
+      expect(phoneBox.x).toBeGreaterThanOrEqual(0);
+      expect(phoneBox.x + phoneBox.width).toBeLessThanOrEqual(874);
+      const overlapsMenu =
+        phoneBox.x < touchMenuBox.x + touchMenuBox.width &&
+        phoneBox.x + phoneBox.width > touchMenuBox.x &&
+        phoneBox.y < touchMenuBox.y + touchMenuBox.height &&
+        phoneBox.y + phoneBox.height > touchMenuBox.y;
+      expect(overlapsMenu, ".party-toast overlaps .touch-menu at 874x402").toBe(false);
+
+      if (process.env.CAPTURE_M473_REVIEW === "1") {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".party-toast");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m473-party-join-toast-874.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      await toast.focus();
+      await page.keyboard.press("Enter");
+      await expect(toast).toBeHidden();
+      expect(errors).toEqual([]);
+    },
+  );
 });

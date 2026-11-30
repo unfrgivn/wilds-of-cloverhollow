@@ -15,6 +15,9 @@ import { createBlessingToast, newlyAwakenedBlessings } from "../ui/blessing-toas
 import { createGemToast, newlyFoundStarGems, type GemToastProgress } from "../ui/gem-toast";
 import { createHeartToast, newlyCompletedHearts } from "../ui/heart-toast";
 import { createNpcChatter, type NpcChatterView } from "../ui/npc-chatter";
+import {
+  createPartyToast, newlyJoinedPartyMembers, type PartyToastMemberSpec,
+} from "../ui/party-toast";
 import { createRibbonToast } from "../ui/ribbon-toast";
 
 export {
@@ -193,7 +196,18 @@ export function hasNewlySharedHeart(
   ).length > 0;
 }
 
-/** Watches live ticks for newly earned Ribbons, Blessings, Heart-to-Hearts & Star Gems. */
+/** True when a recognized party companion (Maddie, Sue, Jordan) newly joined between ticks. */
+export function hasNewlyJoinedPartyMember(
+  previous: Pick<State, "party">,
+  next: Pick<State, "party">,
+): boolean {
+  if (previous.party === next.party) return false;
+  return newlyJoinedPartyMembers(
+    previous.party.map((m) => m.id), next.party.map((m) => m.id),
+  ).length > 0;
+}
+
+/** Watches live ticks for newly earned Ribbons, Blessings, Heart-to-Hearts, Gems & Friends. */
 export function createRibbonCelebrationSync(
   world: Pick<World, "stickers" | "arcade" | "storyVariable">,
   uiRoot: HTMLElement,
@@ -203,11 +217,14 @@ export function createRibbonCelebrationSync(
   const blessingToast = createBlessingToast(uiRoot);
   const heartToast = createHeartToast(uiRoot);
   const gemToast = createGemToast(uiRoot);
+  const partyToast = createPartyToast(uiRoot);
   let lastSummary: MeritRibbonSummary | null = null;
   let lastBlessings: KeepsakeBlessingSummary | null = null;
   let lastHearts: HeartToHeartSummary | null = null;
   let lastGems: StarGemEntry[] | null = null;
+  let lastPartyIds: string[] | null = null;
   let pendingGems: { entries: StarGemEntry[]; progress: GemToastProgress } | null = null;
+  let pendingParty: { members: PartyToastMemberSpec[]; partySize: number } | null = null;
   let lastSnapshot: {
     stickers: State["stickers"]; prizes: State["prizes"]; caughtFish: State["caughtFish"];
     ink: string; party: State["party"]; encore: State["encore"];
@@ -216,8 +233,9 @@ export function createRibbonCelebrationSync(
 
   const reset = (): void => {
     lastSummary = null; lastBlessings = null; lastHearts = null;
-    lastGems = null; pendingGems = null; lastSnapshot = null;
-    toast.clear(); blessingToast.clear(); heartToast.clear(); gemToast.clear();
+    lastGems = null; lastPartyIds = null; pendingGems = null; pendingParty = null;
+    lastSnapshot = null;
+    toast.clear(); blessingToast.clear(); heartToast.clear(); gemToast.clear(); partyToast.clear();
   };
 
   return {
@@ -275,7 +293,20 @@ export function createRibbonCelebrationSync(
       if (!cutscene && pendingGems !== null) {
         gemToast.enqueue(pendingGems.entries, pendingGems.progress); pendingGems = null; chime();
       }
-      lastSummary = nextSummary; lastBlessings = nextBlessings; lastGems = nextGems;
+      const nextPartyIds = state.party.map((m) => m.id);
+      const joined = newlyJoinedPartyMembers(lastPartyIds, nextPartyIds);
+      if (joined.length > 0) {
+        const partySize = 1 + state.party.length;
+        if (cutscene) {
+          pendingParty = { members: [...(pendingParty?.members ?? []), ...joined], partySize };
+        } else { partyToast.enqueue(joined, partySize); chime(); }
+      }
+      if (!cutscene && pendingParty !== null) {
+        partyToast.enqueue(pendingParty.members, pendingParty.partySize);
+        pendingParty = null; chime();
+      }
+      lastSummary = nextSummary; lastBlessings = nextBlessings;
+      lastGems = nextGems; lastPartyIds = nextPartyIds;
       lastSnapshot = {
         stickers: state.stickers, prizes: state.prizes, caughtFish: state.caughtFish,
         ink: state.ink, party: state.party, encore: state.encore,

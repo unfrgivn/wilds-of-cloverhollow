@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 473 + Phase D + PR #80/#81/#82 Complete: Permanent Domain-Folded Whole-Repo Architecture & Accessibility Invariants + Historic <=385-Line Global src/ Gate Across All 571 Non-types.ts Modules + 36/36 Non-Shrinking Entrances + 94/94 CSS A11y + Vision-Audited Battle Plaza Baseline Sync, Rainbow Star Gem Found Celebration Toast Completing 4-Pillar Toast Suite, Field Treasures Hub Repeat-Safe [/] Stepping & Dream Blessings ArrowUp Return + battle-stage-layers/audio-sfx-router Splits + iOS Device Build, Heart-to-Heart Memory Shared Celebration Toast & Overworld "heart-shared" Burst VFX, Domain-Compressed Test Suite & Sealed Map-Edge Exits, WCAG 2.1.1 Blessing/Ribbon Toast Dismiss, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 474 + Phase D + PR #80/#81/#82 Complete: Classic JRPG Party Member Joined Celebration Toast & Overworld "party-join" Welcome Watercolor Burst VFX, Permanent Domain-Folded Whole-Repo Architecture & Accessibility Invariants + Historic <=385-Line Global src/ Gate + 36/36 Non-Shrinking Entrances + 95/95 CSS A11y, Rainbow Star Gem Found Celebration Toast Completing 4-Pillar Toast Suite, Field Treasures Hub Repeat-Safe [/] Stepping & Dream Blessings ArrowUp Return, Heart-to-Heart Memory Shared Celebration Toast & Overworld "heart-shared" Burst VFX, Domain-Compressed Test Suite & Sealed Map-Edge Exits, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8685,6 +8685,45 @@ trunks keep its two exits.
   defensive hiding across all full-screen overlays). Pure
   `newlyFoundStarGems(previous, next)` returns `[]` on `previous === null` so loads,
   resets, and QA warps never fire false toasts.
+- **Classic JRPG Party Member Joined Celebration Toast & Overworld `"party-join"`
+  Welcome Watercolor Burst VFX** (Milestone 473): extends
+  `createRibbonCelebrationSync` (`src/shell/overworld-feedback.ts`,
+  `<= 325 <= 390` lines) with a zero-cycle companion-accented cream-and-gold
+  die-cut **Friend Joined the Party!** celebration toast (`src/ui/party-toast.ts` +
+  `src/ui/party-toast.css`, `< 145` lines TS, `< 125` lines CSS, routed cleanly into
+  `ui-overlays` with zero imports from `journal-*`, `PARTY_TOAST_DURATION_MS = 4000`,
+  `PartyToastMemberId = "maddie" | "sue" | "jordan"`, `PARTY_TOAST_SPECS`,
+  `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, `tabindex="0"`,
+  `data-party-id`, `--party-accent`, lazily preloaded smiling `34 px` / `26 px`-phone
+  circular watercolor bust medallion via `createPortraitMedallion(spec.id, "happy")`,
+  `"★ FRIEND JOINED!"` eyebrow + live `.party-toast-count` `N/4 Party` pill turning
+  radiant gold `.is-complete` `"★ FULL PARTY!"` via `formatPartyToastCount`, bold
+  `<Name> Joined the Party!` headline, companion accent-tinted signature battle
+  command & role chip `.party-toast-role`, instant `.is-interactive` click/tap
+  dismiss with `stopPropagation()`, WCAG 2.1.1 OS-modifier & repeat-safe
+  `Enter`/`Space`/`Escape` keyboard dismiss, automatic stacking below
+  `.ribbon-toast` / `.blessing-toast` / `.heart-toast` / `.gem-toast` via
+  `:has(...)`, cutscene deferral via `pendingParty` plus overlay-block dismiss
+  guard while `data-discovery="open"` or `data-cutscene="open"` is active so
+  cutscenes and Discovery Cards never swallow the recruitment celebration, compact
+  phone touch layout clearing `.touch-menu` and `.sticker-dialogue`, non-shrinking
+  `translateY`/`translate` + `opacity` `@keyframes`, `#6b9e56` `:focus-visible`,
+  guarded `@media (hover: hover) and (pointer: fine)` hover, dual Reduced Motion,
+  `-webkit-touch-callout: none`, and defensive hiding across all 13 full-screen
+  overlays). Pure `newlyJoinedPartyMembers(previousIds, nextIds)` returns `[]` on
+  `previousIds === null` so loads, resets, and QA warps never fire false toasts.
+  Extends pure zero-Pixi `src/render/overworld-tool-vfx.ts` (`< 125 <= 390` lines,
+  leaving `src/render/overworld-heal-vfx.ts` untouched at `264 < 265` lines and
+  reusing the pre-allocated 32-sprite `overworld:heal-burst` pool with zero extra
+  Pixi containers or idle draw calls) with `"party-join"`
+  (`[0x9be8be, 0xffe478, 0xffa8c8, 0x8be2f7, 0xd4b6fa]`, `9` sprites: sunlit-gold
+  `softGlow`, dual concentric emerald & gold `energyRing`s, `4` rising
+  pastel-rainbow `sparkle`s, and `2` joyful above-crown `heart`s keeping Fae's face
+  unobstructed, with strict `rotation: 0` static-coordinate Reduced Motion parity),
+  triggered via `hasNewlyJoinedPartyMember` inside
+  `overworldCelebrationBurstForTick` (`src/shell/tick-effects.ts`, `<= 218 <= 390`
+  lines, prioritized directly below `"level-up"` and above `"gem-found"`) whenever
+  Maddie, Sue, or Jordan joins on a live overworld tick.
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
   §13; upgraded in Milestones 322, 326 & 409): storybook weather picker modal
   (`src/ui/journal-weather.ts` + pure zero-cycle `src/ui/journal-weather-art.ts`

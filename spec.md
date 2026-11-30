@@ -10275,20 +10275,22 @@ trunks keep its two exits.
   available simulator by name, uses a line-buffered `--console-pty` stream,
   and verifies a native conversation, a door, and a real rightward drag that
   changes x by at least 50 units.
-- Evidence ladder: core unit tests (Vitest, no mocks), then headless sim
-  scripts (`tests/sim`, Bun, thousands of ticks in milliseconds), then
-  Playwright e2e with real keyboard input and screenshot comparison. Every
-  gameplay feature has at least one e2e test that uses real key presses.
-- Playwright projects: Chromium runs every e2e spec. WebKit (the iOS engine)
-  runs the layout, UI, and input-device specs (title, title gallery, UI
-  gallery, journal and save, dialogue, battle scene, sound, harness, gamepad,
-  and QA)
-  plus the gameplay flows tagged `@smoke`; each gameplay flow already checks
-  its state hash against Bun (JavaScriptCore) for cross-engine determinism.
-- Visual baselines live beside the e2e specs. Update them only after viewing
-  the new image. Chromium's are drawn on a Mac's GPU through Metal; one drawn
-  by the software renderer differs at a few edge pixels and is redrawn (and
-  viewed) like any other change.
+- Evidence ladder: domain-organized core/content/platform unit tests
+  (`tests/unit/<domain>/*.test.ts`, Vitest, no mocks), headless sim scripts
+  (`tests/sim/scripts`, Bun), and critical-path domain Playwright e2e specs
+  (`tests/e2e/*.spec.ts`) using real keyboard/touch/gamepad input and lean
+  Chromium visual baselines. Tests live under functional domains (`world`,
+  `story`, `battle`, `economy`, `persistence`, `platform`, `tooling`) rather
+  than per-milestone or per-epic files.
+- Playwright projects: Chromium runs every e2e spec and owns all visual
+  baselines (drawn on macOS Metal). WebKit (the iOS engine) runs the layout,
+  UI, and input-device domain specs (`onboarding-title`, `save-slots`,
+  `harness-input`, `dialogue-cutscenes`, `battle-core`, `journal-map`,
+  `accessibility-ui`, `audio-gamepad`, `qa-ending`) plus any `@smoke`-tagged
+  journeys, with `ignoreSnapshots: true` so WebKit carries no OS-specific PNG
+  baselines.
+- Visual baselines live beside the e2e specs (Chromium-only, drawn on a Mac's
+  GPU through Metal). Update them only after viewing the new image.
 - Review screenshots (`CLOVERHOLLOW_REVIEW_SHOTS=1`, or a spec's own capture
   switch) are written to `captures/e2e-review/`, which the `captures/` rule in
   `.gitignore` covers; a run never writes into the curated, tracked
@@ -10318,25 +10320,14 @@ trunks keep its two exits.
 - CI (`.github/workflows/ci.yml`) skips pushes of only docs, art sources, and
   Markdown, and checks out only what runs. A newer push to the same branch
   cancels the run it overtakes (owner, 2026-10-18), and the newer run tests
-  both. One Linux job runs `check` and `build`. Chromium runs on five macOS
-  runners, which have a GPU (Apple's paravirtual Metal device) and match the
-  Chromium baselines, so CI compares its screenshots (each runner checks out
-  only its own specs' baselines, in the background while its browser
-  restores). Chromium's jobs install only its headless shell, the browser
-  headless runs launch. The spec files listed in `tools/ci/shard.ts` (the UI
-  gallery's checks, `ui-gallery-checks.spec.ts`) compare no screenshot and
-  draw little, so Chromium runs them on two Linux runners instead (macOS
-  allows five jobs at a time); a gameplay spec stays on the Macs, as Linux's
-  software renderer draws its every step. WebKit runs on eight Linux runners,
-  with the downloads of its system libraries cached per runner image, and
-  leaves its screenshots to local runs: WebKit draws text and images with the
-  operating system's libraries, so its baselines hold for the macOS they were
-  drawn on. Each shard runs one worker. `tools/ci/shard.ts` splits each
-  project by the recorded seconds per test in `tests/e2e/timings.json`,
-  keeping a file's tests together and in order (only a file longer than half
-  a shard is cut, into runs of about equal time in order); `just timings`
-  refreshes the record from the last three green runs on main, each test's
-  mean over them (runners differ by half again in speed).
+  both. One Linux job runs `check` and `build`. Chromium runs across two macOS
+  runners (Apple's paravirtual Metal GPU, matching the lean Chromium baselines)
+  and installs only its headless shell. WebKit runs across two Linux runners
+  with cached system libraries and `ignoreSnapshots: true`. Each shard runs one
+  worker. `tools/ci/shard.ts` splits each project by the recorded seconds per
+  test in `tests/e2e/timings.json`, keeping a file's tests together and in
+  order (only a file longer than half a shard is cut); `just timings` refreshes
+  the record from recent green runs on main.
 - MCP (project `opencode.json`): Chrome DevTools MCP on an isolated Chrome at
   1280x720, MobileBuildMCP for the iOS Simulator, and Xcode MCP
   (`xcrun mcpbridge`) when Xcode has the iOS project open.

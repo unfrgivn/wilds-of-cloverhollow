@@ -1,0 +1,743 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import type { State } from "../../src/core";
+import {
+  bunFindReplayTick,
+  longFlowTimeout,
+  openHarness,
+  playBattleCheck,
+  queueScript,
+  readBattle,
+  readState,
+  recording,
+  renderInfo,
+  resetPaused,
+  step,
+  walk,
+} from "./helpers";
+
+type LiveBattle = NonNullable<State["battle"]>;
+
+const VALID_GRADES: readonly string[] = ["great", "good", "miss"];
+const APPROACH_FROG: readonly [string, number][] = [
+  ["ArrowDown", 25],
+  ["ArrowLeft", 15],
+  ["ArrowDown", 50],
+  ["ArrowLeft", 35],
+];
+const WOODS_SCRIPT = "tests/sim/scripts/new-game/golden-woods.json";
+
+function stickerCatalogueTotal(): number {
+  const parsed: unknown = JSON.parse(readFileSync("content/stickers.json", "utf8"));
+  if (typeof parsed !== "object" || parsed === null || !("catalogue" in parsed)) return 0;
+  return Array.isArray(parsed.catalogue) ? parsed.catalogue.length : 0;
+}
+
+const TOTAL_STICKERS = stickerCatalogueTotal();
+
+async function hold(page: Page, key: string, ticks: number): Promise<void> {
+  await page.keyboard.down(key);
+  await step(page, ticks);
+  await page.keyboard.up(key);
+}
+
+async function tapKey(page: Page, key = "Enter", afterTicks = 1): Promise<void> {
+  await page.keyboard.down(key);
+  await step(page, 1);
+  await page.keyboard.up(key);
+  await step(page, afterTicks);
+}
+
+async function shown(page: Page): Promise<boolean> {
+  const battle = await readBattle(page);
+  return battle !== null && battle.revealed >= battle.message.length;
+}
+
+async function enterFrogBattle(page: Page): Promise<void> {
+  for (const [key, ticks] of APPROACH_FROG) await hold(page, key, ticks);
+  await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
+}
+
+async function advanceUntil(
+  page: Page,
+  predicate: (battle: LiveBattle | null) => boolean,
+  maxSteps = 120,
+): Promise<void> {
+  for (let count = 0; count < maxSteps; count += 1) {
+    const battle = await readBattle(page);
+    if (predicate(battle)) return;
+    await tapKey(page, "Enter");
+  }
+  throw new Error("timed out advancing battle phase");
+}
+
+async function selectCommandSlot(page: Page, targetIndex: number): Promise<void> {
+  for (let tries = 0; tries < 10; tries += 1) {
+    if ((await readBattle(page))?.selected === targetIndex) return;
+    await hold(page, "ArrowDown", 1);
+    await step(page, 1);
+  }
+  expect((await readBattle(page))?.selected).toBe(targetIndex);
+}
+
+async function selectSkillSlot(page: Page, targetIndex: number): Promise<void> {
+  for (let tries = 0; tries < 10; tries += 1) {
+    if ((await readBattle(page))?.skillSelected === targetIndex) return;
+    await hold(page, "ArrowDown", 1);
+    await step(page, 1);
+  }
+  expect((await readBattle(page))?.skillSelected).toBe(targetIndex);
+}
+
+async function pickAllyTarget(page: Page, targetId: string): Promise<void> {
+  const tray = page.locator('[data-ally-target-tray="open"]');
+  await expect(tray).toBeVisible();
+  const target = tray.locator(`[data-ally-target="${targetId}"]`);
+  await expect(target).toBeVisible();
+  for (let tries = 0; tries < 8; tries += 1) {
+    if ((await target.getAttribute("aria-selected")) === "true") break;
+    await hold(page, "ArrowDown", 1);
+    await step(page, 1);
+  }
+  await expect(target).toHaveAttribute("aria-selected", "true");
+  await tapKey(page, "Enter");
+}
+
+async function runQaCommands(page: Page, commands: readonly string[]): Promise<void> {
+  await page.keyboard.press("`");
+  await expect(page.locator(".qa-console")).toBeVisible();
+  for (const command of commands) {
+    await page.keyboard.type(command);
+    await page.keyboard.press("Enter");
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".qa-console")).toBeHidden();
+  await step(page, 2);
+}
+
+async function seedPartyVitals(
+  page: Page,
+  seed: {
+    fae?: { life?: number; energy?: number; magic?: number };
+    maddie?: { life?: number; energy?: number; magic?: number };
+  },
+): Promise<void> {
+  const backup = await page.evaluate((patch) => {
+    const isObj = (value: unknown): value is Record<string, unknown> =>
+      typeof value === "object" && value !== null && !Array.isArray(value);
+    const raw = window.__cloverhollow?.save.exportBackup?.();
+    if (raw === undefined) return null;
+    const env: unknown = JSON.parse(raw);
+    if (!isObj(env) || typeof env.save !== "string") return null;
+    const payload: unknown = JSON.parse(env.save);
+    if (!isObj(payload) || !isObj(payload.state)) return null;
+    const st = payload.state;
+    if (patch.fae !== undefined) {
+      if (patch.fae.life !== undefined) st.life = patch.fae.life;
+      if (patch.fae.energy !== undefined) st.energy = patch.fae.energy;
+      if (patch.fae.magic !== undefined) st.magic = patch.fae.magic;
+    }
+    if (patch.maddie !== undefined && Array.isArray(st.party)) {
+      for (const entry of st.party) {
+        if (isObj(entry) && entry.id === "maddie") {
+          if (patch.maddie.life !== undefined) entry.life = patch.maddie.life;
+          if (patch.maddie.energy !== undefined) entry.energy = patch.maddie.energy;
+          if (patch.maddie.magic !== undefined) entry.magic = patch.maddie.magic;
+        }
+      }
+    }
+    return JSON.stringify(payload);
+  }, seed);
+  expect(backup).not.toBeNull();
+  const imported = await page.evaluate(async (saveJson) => {
+    const hook = window.__cloverhollow;
+    if (hook?.save.importBackup === undefined || saveJson === null) return false;
+    return hook.save.importBackup(saveJson);
+  }, backup);
+  expect(imported).toBe(true);
+  await step(page, 2);
+}
+
+async function stepUntilBattle(page: Page, heldKey?: string): Promise<void> {
+  if (heldKey !== undefined) await page.keyboard.down(heldKey);
+  try {
+    for (let i = 0; i < 180; i += 1) {
+      if ((await readBattle(page)) !== null) return;
+      await step(page, 1);
+    }
+    throw new Error("battle did not start");
+  } finally {
+    if (heldKey !== undefined) await page.keyboard.up(heldKey);
+  }
+}
+
+async function walkToShrine(page: Page): Promise<void> {
+  await hold(page, "ArrowUp", 60);
+  await hold(page, "ArrowRight", 30);
+  for (let guard = 0; guard < 18; guard += 1) {
+    if ((await readState(page)).player.x >= 764) break;
+    await hold(page, "ArrowRight", 10);
+  }
+  for (let guard = 0; guard < 24; guard += 1) {
+    const st = await readState(page);
+    const info = await renderInfo(page);
+    if (st.player.y <= 442 && info.prompt.visible) break;
+    await hold(page, "ArrowUp", 10);
+  }
+  await hold(page, "ArrowUp", 2);
+  await step(page, 2);
+}
+
+async function openShrineByDialogue(page: Page): Promise<void> {
+  await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+  for (let guard = 0; guard < 12; guard += 1) {
+    if (await page.locator(".encore-shrine").isVisible()) return;
+    await tapKey(page, "KeyZ", 2);
+  }
+}
+
+test.describe("advanced battle systems", () => {
+  test.setTimeout(longFlowTimeout);
+
+  test("feelings counter, Lantern peek, Together! 3-star finisher, and seeded RNG", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+
+    // 1. Seeded battle RNG resolves command -> result directly with matching die-cut popups.
+    await resetPaused(page, "plaza", 2001);
+    await enterFrogBattle(page);
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    await tapKey(page, "Enter");
+    const greatResult = await readBattle(page);
+    expect(greatResult?.phase).toBe("result");
+    expect(greatResult?.check).toBeNull();
+    expect(greatResult?.lastGrade).toBe("great");
+    expect(greatResult?.calm).toBeGreaterThan(0);
+    await expect(page.locator(".battle-popup")).toContainText(["GREAT! ★"]);
+
+    await resetPaused(page, "plaza", 101);
+    await enterFrogBattle(page);
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    await tapKey(page, "z");
+    const goodResult = await readBattle(page);
+    expect(goodResult?.lastGrade).toBe("good");
+    expect(goodResult?.calm).toBeGreaterThan(0);
+
+    // 2. Feelings counter: frog is Curious, Sue's Cast wears badge and adds +15 bonus (51 total).
+    await resetPaused(page, "plaza-party");
+    await enterFrogBattle(page);
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    expect((await readBattle(page))?.feelings).toEqual(["curious", "curious", "zoomy"]);
+    await expect(page.locator(".battle-feeling-label")).toHaveText("Curious");
+    await hold(page, "ArrowDown", 1);
+    await step(page, 1);
+    await tapKey(page, "Enter");
+    await advanceUntil(
+      page,
+      (b) => b?.phase === "command" && b.actorIndex === 1 && b.revealed >= b.message.length,
+    );
+    const badged = page.locator(".battle-command:has(.battle-command-badge:not([hidden]))");
+    await expect(badged).toHaveCount(1);
+    await expect(badged.locator(".battle-command-label")).toHaveText("Cast");
+    await tapKey(page, "Enter");
+    const castResult = await readBattle(page);
+    expect(castResult?.command).toBe("cast");
+    expect(castResult?.answered).toBe(true);
+    expect(castResult?.calm).toBe(51);
+    await expect(page.locator(".battle-feeling-heart")).toBeVisible();
+
+    // 3. Together! charges 3 sparkle stars (seed 14) and unleashes finisher with party XP sharing.
+    await resetPaused(page, "plaza-party", 14);
+    const startState = await readState(page);
+    const startSueXp = startState.party.find((m) => m.id === "sue")?.xp ?? 0;
+    await enterFrogBattle(page);
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    await advanceUntil(
+      page,
+      (b) => b?.sparkle === 3 && b.phase === "command" && b.revealed >= b.message.length,
+    );
+    await expect(page.locator(".battle-together-btn")).toBeVisible();
+    await page.keyboard.down("x");
+    await step(page, 1);
+    await page.keyboard.up("x");
+    const togetherResult = await readBattle(page);
+    expect(togetherResult?.phase).toBe("result");
+    expect(togetherResult?.command).toBe("together");
+    expect(togetherResult?.calm).toBe(100);
+    await advanceUntil(page, (b) => b === null);
+    expect(
+      (await readState(page)).party.find((m) => m.id === "sue")?.xp ?? 0,
+    ).toBeGreaterThan(startSueXp);
+
+    // 4. Lantern L peeks at the owl's turn-after feeling without advancing PRNG.
+    const owlMenuTick = bunFindReplayTick(WOODS_SCRIPT, "new-game", "owl-peek");
+    await resetPaused(page, "new-game");
+    const upTo: ReturnType<typeof recording> = [];
+    let ticks = 0;
+    for (const segment of recording(WOODS_SCRIPT)) {
+      if (ticks >= owlMenuTick) break;
+      const take = Math.min(segment.ticks, owlMenuTick - ticks);
+      upTo.push({ frame: segment.frame, ticks: take });
+      ticks += take;
+    }
+    await queueScript(page, upTo);
+    await step(page, owlMenuTick);
+    const beforePeek = await readState(page);
+    expect(beforePeek.battle?.critterId).toBe("owl");
+    expect(beforePeek.battle?.lanternPeek).toBe(false);
+    await tapKey(page, "l");
+    const afterPeek = await readState(page);
+    expect(afterPeek.battle?.lanternPeek).toBe(true);
+    expect(afterPeek.rng).toBe(beforePeek.rng);
+    await expect(page.locator(".battle-feeling-later")).toHaveClass(/is-peeked/);
+  });
+
+  test("Lv 3+ Skill tray, Charm Pins PP cap, and Lasso First-Strike statuses", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+
+    // 1. Lv 1-2 omit Skills; reaching Lv 3 unlocks Lullaby Glow for Fae first.
+    await resetPaused(page, "plaza");
+    await runQaCommands(page, ["xp fae 60", "xp maddie 60"]);
+    await enterFrogBattle(page);
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    await expect(page.locator(".battle-command-label")).toHaveText([
+      "Soothe",
+      "Recover",
+      "Snack",
+      "Run",
+    ]);
+    for (let action = 0; action < 180; action += 1) {
+      const battle = await readBattle(page);
+      if (battle === null) break;
+      if (battle.phase === "check" && battle.check !== null) await playBattleCheck(page);
+      else await tapKey(page, "Enter");
+    }
+    await expect(page.locator(".sticker-text-revealed")).toHaveText(
+      "Fae reached level 3! Power +2. Learned Lullaby Glow!",
+    );
+    await tapKey(page, "Enter");
+    if (await page.locator(".sticker-dialogue").isVisible()) await tapKey(page, "Enter");
+
+    // 2. Lv 11 Skill Tray casts Lullaby Glow (Sleepy status, -2 MP) and guards Low-MP spells.
+    await resetPaused(page, "bay-duo");
+    await runQaCommands(page, [
+      "level fae 11",
+      "level maddie 11",
+      "level sue 11",
+      "level jordan 11",
+    ]);
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    await expect(page.locator(".battle-command-label")).toHaveText([
+      "Soothe",
+      "Recover",
+      "Snack",
+      "Run",
+      "Skills",
+    ]);
+    await selectCommandSlot(page, 4);
+    await tapKey(page, "Enter");
+    const tray = page.locator(".battle-skill-tray");
+    await expect(tray).toBeVisible();
+    await selectSkillSlot(page, 0);
+    await expect(page.locator(".battle-magic-row")).toHaveAttribute("data-magic", "9/9");
+    await tapKey(page, "Enter");
+    await expect(page.locator(".battle-magic-row")).toHaveAttribute("data-magic", "7/9");
+    await expect(page.locator('.battle-status-pill[data-status="sleepy"]')).toBeVisible();
+
+    // Verify Charm Pins shop buy, equip, PP budget cap, and Lasso First-Strike statuses.
+    await page.goto("./?qa=flute");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await page.evaluate(() => window.__cloverhollow?.pause());
+    await step(page, 2);
+
+    await tapKey(page, "j");
+    await expect(page.locator(".journal-book")).toBeVisible();
+    await page.keyboard.press("b");
+    const pinsCard = page.locator(".journal-pins-card");
+    await expect(pinsCard).toBeVisible();
+
+    await page.locator('[data-pins-filter="shop"]').click();
+    const bubbleCard = page.locator('.journal-pin-card[data-badge="bubble-charm"]');
+    const coinsBefore = (await readState(page)).coins;
+    await bubbleCard.locator('[data-pin-action="buy"]').click();
+    await step(page, 1);
+    expect((await readState(page)).coins).toBe(coinsBefore - 18);
+
+    await page.locator('[data-pins-filter="owned"]').click();
+    for (const badgeId of ["steady-star", "lucky-clover", "bubble-charm"]) {
+      await page
+        .locator(`.journal-pin-card[data-badge="${badgeId}"] [data-pin-action="equip"]`)
+        .click();
+    }
+    await step(page, 1);
+    expect((await readState(page)).equippedBadges).toEqual([
+      "steady-star",
+      "lucky-clover",
+      "bubble-charm",
+    ]);
+    const ppPill = page.locator(".journal-pins-pp");
+    await expect(ppPill).toContainText("PP 5/");
+    const maxPpMatch = /PP \d+\/(\d+)/.exec((await ppPill.textContent()) ?? "");
+    const maxPp = maxPpMatch === null ? 6 : Number(maxPpMatch[1]);
+    if (maxPp >= 6) {
+      await page
+        .locator('.journal-pin-card[data-badge="sparkle-magnet"] [data-pin-action="equip"]')
+        .click();
+      await step(page, 1);
+    }
+    if (maxPp >= 7) {
+      const feelingsEquip = page.locator(
+        '.journal-pin-card[data-badge="feelings-glasses"] [data-pin-action="equip"]',
+      );
+      if ((await feelingsEquip.count()) > 0) {
+        await feelingsEquip.click();
+        await step(page, 1);
+      }
+    }
+    const overBudgetBtn = page.locator(
+      '.journal-pin-card[data-badge="lullaby-bell"] [data-pin-action="over-pp"]',
+    );
+    await expect(overBudgetBtn).toBeDisabled();
+    await expect(overBudgetBtn).toContainText("Need 2 PP");
+    await page.keyboard.press("b");
+    await tapKey(page, "j");
+
+    // Step north to Clover Hills and land a Rainbow Lasso First-Strike (tangled + bubbled).
+    await walk(page, "x", 1300);
+    await walk(page, "y", 390);
+    await page.keyboard.down("ArrowUp");
+    for (let i = 0; i < 40; i += 1) {
+      const st = await readState(page);
+      if (st.area === "hills" && st.transition === null) break;
+      await step(page, 2);
+    }
+    await page.keyboard.up("ArrowUp");
+    expect((await readState(page)).area).toBe("hills");
+
+    for (let attempt = 0; attempt < 90; attempt += 1) {
+      const st = await readState(page);
+      if (st.battle !== null) break;
+      const target = st.wild.find((w) => w.mood === "chaos" && w.cooldownTicks <= 0);
+      if (target === undefined) throw new Error("no active roaming critter in hills");
+      const dx = target.x - st.player.x;
+      const dy = target.y - st.player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= 165 && dist >= 85) break;
+      const key =
+        Math.abs(dx) >= Math.abs(dy)
+          ? dx > 0
+            ? "ArrowRight"
+            : "ArrowLeft"
+          : dy > 0
+            ? "ArrowDown"
+            : "ArrowUp";
+      await hold(page, key, dist > 260 ? 18 : 6);
+    }
+    await tapKey(page, "r");
+    const firstStrikeBattle = await readBattle(page);
+    expect(firstStrikeBattle?.firstStrike).toBe("lasso");
+    expect(firstStrikeBattle?.statuses?.tangled).toBeGreaterThanOrEqual(2);
+    expect(firstStrikeBattle?.statuses?.bubbled).toBe(2);
+    await expect(page.locator(".battle-popup")).toContainText("LASSO FIRST-STRIKE!");
+    await expect(page.locator('.battle-status-pill[data-status="tangled"]')).toBeVisible();
+    await expect(page.locator('.battle-status-pill[data-status="bubbled"]')).toBeVisible();
+  });
+
+  test("overworld vitals persist from battle through Journal camp heal and bench rest", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await resetPaused(page, "plaza");
+
+    const vitalsPill = page.locator(".overworld-vitals");
+    await expect(vitalsPill).toHaveAttribute("data-life", "5/5");
+    await expect(vitalsPill).toHaveAttribute("data-magic", "4/4");
+
+    await seedPartyVitals(page, {
+      fae: { life: 1, energy: 5, magic: 4 },
+      maddie: { life: 2, energy: 6, magic: 2 },
+    });
+    await enterFrogBattle(page);
+    const magicRow = page.locator(".battle-magic-row");
+
+    // Turn 1 (Fae): Recover Fae (+3 leaves, -2 MP -> 2/4).
+    await advanceUntil(
+      page,
+      (b) => b?.phase === "command" && (b.actorIndex ?? 0) === 0 && b.revealed >= b.message.length,
+    );
+    await selectCommandSlot(page, 1);
+    await tapKey(page, "Enter");
+    await pickAllyTarget(page, "fae");
+    await expect(magicRow).toHaveAttribute("data-magic", "2/4");
+
+    // Next Fae turn: Recover Maddie (-2 MP -> 0/4).
+    await advanceUntil(
+      page,
+      (b) => b?.phase === "command" && (b.actorIndex ?? 0) === 0 && b.revealed >= b.message.length,
+    );
+    await selectCommandSlot(page, 1);
+    await tapKey(page, "Enter");
+    await pickAllyTarget(page, "maddie");
+    await expect(magicRow).toHaveAttribute("data-magic", "0/4");
+
+    // Next Fae turn at 0 MP: slot 1 switches to Breathe (+1 MP).
+    await advanceUntil(
+      page,
+      (b) => b?.phase === "command" && (b.actorIndex ?? 0) === 0 && b.revealed >= b.message.length,
+    );
+    await selectCommandSlot(page, 1);
+    await expect(
+      page.locator('.battle-command[aria-selected="true"] .battle-command-label'),
+    ).toHaveText("Breathe");
+    await tapKey(page, "Enter");
+    await expect(magicRow).toHaveAttribute("data-magic", "1/4");
+
+    // Run away when Fae has <= 2 HP and 1 MP; verify overworld vitals persist.
+    await advanceUntil(
+      page,
+      (b) =>
+        b?.phase === "command" &&
+        (b.actorIndex ?? 0) === 0 &&
+        b.energy <= 2 &&
+        b.revealed >= b.message.length,
+    );
+    const lifeBeforeRun = (await readBattle(page))?.energy ?? 0;
+    await selectCommandSlot(page, 3);
+    await tapKey(page, "Enter");
+    for (let i = 0; i < 6 && (await readBattle(page)) !== null; i += 1) {
+      await tapKey(page, "Enter");
+    }
+    await expect(vitalsPill).toHaveAttribute("data-life", `${lifeBeforeRun}/5`);
+    await expect(vitalsPill).toHaveAttribute("data-magic", "1/4");
+
+    // Journal camp: Snack restores MP to 2/4, enabling Recover to 5/5 HP and 0/4 MP.
+    await tapKey(page, "j");
+    const campRecover = page.locator('.journal-camp-btn[data-camp="recover"]');
+    const campSnack = page.locator('.journal-camp-btn[data-camp="snack"]');
+    await expect(campRecover).toBeDisabled();
+    await campSnack.click();
+    await step(page, 1);
+    await expect(campRecover).toBeEnabled();
+    await campRecover.click();
+    await step(page, 1);
+    await expect(page.locator(".journal-camp-life")).toHaveAttribute("data-life", "5/5");
+    await expect(page.locator(".journal-camp-magic")).toHaveAttribute("data-magic", "0/4");
+    await tapKey(page, "j");
+
+    // Rest at Plaza bench to restore full Life, Energy, and Magic.
+    await walk(page, "y", 920);
+    await walk(page, "x", 690);
+    await walk(page, "y", 640);
+    await tapKey(page, "Enter");
+    await expect(vitalsPill).toHaveAttribute("data-life", "5/5");
+    await expect(vitalsPill).toHaveAttribute("data-magic", "4/4");
+    await expect(page.locator(".overworld-heal-toast")).toHaveText("Rested! Life & Magic full");
+  });
+
+  test("directional sneak-from-behind first strike vs enemy ambush Turn 0 hit", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+
+    // 1. Player sneak-from-behind lands +45 calm surprise hit before Turn 1.
+    await resetPaused(page, "park", 6);
+    await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+    await hold(page, "ArrowUp", 35);
+    await stepUntilBattle(page, "ArrowRight");
+
+    const sneakBattle = await readBattle(page);
+    expect(sneakBattle).toMatchObject({
+      critterId: "pup",
+      phase: "intro",
+      turn: 1,
+      calm: 45,
+      ambush: "player",
+    });
+    await expect(page.locator(".battle-popup")).toContainText(["SURPRISE HIT! ★", "+45 ★"]);
+    await tapKey(page, "KeyZ");
+    expect(await readBattle(page)).toMatchObject({ phase: "command", turn: 1, calm: 45 });
+
+    // 2. Turning Fae's back lets the critter ambush with a Turn 0 bigBurst hit (-2 life).
+    await resetPaused(page, "park", 6);
+    await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+    await hold(page, "ArrowUp", 35);
+    await hold(page, "ArrowRight", 30);
+    await hold(page, "ArrowLeft", 1);
+    await stepUntilBattle(page);
+
+    const ambushBattle = await readBattle(page);
+    expect(ambushBattle).toMatchObject({
+      critterId: "pup",
+      phase: "intro",
+      turn: 0,
+      calm: 0,
+      ambush: "enemy",
+    });
+    const lifeBefore = ambushBattle?.partyVitals?.fae?.life ?? ambushBattle?.energy ?? 0;
+    await expect(page.locator(".battle-popup")).toContainText(["AMBUSHED! !"]);
+
+    await tapKey(page, "KeyZ");
+    expect((await readBattle(page))?.phase).toBe("burst");
+    await tapKey(page, "KeyZ");
+    const afterBurst = await readBattle(page);
+    expect(afterBurst?.phase).toBe("burstResult");
+    expect(afterBurst?.lastGrade).toBe("miss");
+    const lifeAfter = afterBurst?.partyVitals?.fae?.life ?? afterBurst?.energy ?? lifeBefore;
+    expect(lifeBefore - lifeAfter).toBe(2);
+
+    await tapKey(page, "KeyZ");
+    expect(await readBattle(page)).toMatchObject({ phase: "command", turn: 1 });
+  });
+
+  test("multi-foe bay-duo formation targeting, Dual Combo execution, and Flute Chorus", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await resetPaused(page, "bay-duo", 25);
+
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+    await expect(page.locator(".battle-foe-plate")).toHaveCount(2);
+    await expect(page.locator(".battle-foe-plate .battle-intent-sticker")).toHaveCount(2);
+
+    // Cycle target with real ArrowRight / ArrowLeft keys.
+    expect((await readBattle(page))?.targetIndex).toBe(0);
+    await tapKey(page, "ArrowRight");
+    expect((await readBattle(page))?.critterId).toBe("crab");
+    await tapKey(page, "ArrowLeft");
+    expect((await readBattle(page))?.critterId).toBe("pup");
+
+    // Turn 1 Soothe + Burst charge 2 sparkle stars -> Turn 2 unlocks Bubblegum Lasso Spin combo.
+    await tapKey(page, "Enter");
+    expect((await readBattle(page))?.sparkle).toBe(1);
+    await advanceUntil(page, (b) => b?.phase === "burstResult");
+    expect((await readBattle(page))?.sparkle).toBe(2);
+    await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+
+    const comboBtn = page.locator(".battle-commands .battle-command.is-combo", {
+      hasText: "Bubblegum Lasso Spin",
+    });
+    await expect(comboBtn).toBeVisible();
+    for (let presses = 0; presses < 8; presses += 1) {
+      if ((await comboBtn.getAttribute("aria-selected")) === "true") break;
+      await tapKey(page, "ArrowDown");
+    }
+    await expect(comboBtn).toHaveAttribute("aria-selected", "true");
+
+    const beforeCombo = await readState(page);
+    const pupBefore = beforeCombo.battle?.foes?.[0]?.calm ?? 0;
+    const crabBefore = beforeCombo.battle?.foes?.[1]?.calm ?? 0;
+    await tapKey(page, "Enter");
+
+    const afterCombo = await readState(page);
+    expect(afterCombo.battle?.phase).toBe("result");
+    expect(afterCombo.battle?.command).toBe("combo:bubblegum-lasso-spin");
+    expect(afterCombo.battle?.lastGrade).toBe("great");
+    expect(afterCombo.coins - beforeCombo.coins).toBe(4);
+    expect(afterCombo.battle?.foes?.[0]?.calm ?? 0).toBeGreaterThan(pupBefore);
+    expect(afterCombo.battle?.foes?.[1]?.calm ?? 0).toBeGreaterThan(crabBefore);
+
+    await advanceUntil(
+      page,
+      (b) => b === null || (b.phase === "command" && b.revealed >= b.message.length),
+    );
+    if ((await readBattle(page))?.phase === "command") {
+      await tapKey(page, "f");
+      expect((await readBattle(page))?.fluteUsed).toBe(true);
+    }
+
+    await advanceUntil(page, (b) => b === null, 180);
+    const done = await readState(page);
+    expect(done.battle).toBeNull();
+    expect(done.calms.pup).toBeGreaterThanOrEqual(1);
+    expect(done.calms.crab).toBeGreaterThanOrEqual(1);
+  });
+
+  test("Dream Memory Shrine Encore rematch, Strategy Bestiary, and Phase-2 boss flow", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    // 1. Strategy Bestiary mystery silhouettes & tactical boss cards.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("./?qa=fountain-frog");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await page.evaluate(() => window.__cloverhollow?.pause());
+    await step(page, 2);
+
+    await tapKey(page, "j", 2);
+    const crabSlot = page.locator(
+      '.journal-stickers:not(.journal-prizes) .journal-slot[data-sticker="sandy-crab"]',
+    );
+    await crabSlot.click();
+    const overlay = page.locator(".journal-bestiary-overlay");
+    const detail = page.locator(".journal-bestiary-detail");
+    await expect(overlay).toBeVisible();
+    await expect(detail).toHaveAttribute("data-bestiary-mode", "silhouette");
+    await expect(detail.locator(".journal-bestiary-name")).toHaveText("???");
+    await page.keyboard.press("Escape");
+    await tapKey(page, "j", 2);
+
+    await runQaCommands(page, ["stickers all"]);
+    await tapKey(page, "j", 2);
+    const bestiaryBanner = page.locator(".journal-bestiary-banner");
+    await expect(bestiaryBanner).toContainText(`${TOTAL_STICKERS}/${TOTAL_STICKERS}`);
+    await bestiaryBanner.click();
+    await expect(detail).toHaveAttribute("data-bestiary-mode", "tactical");
+    await page.keyboard.press("[");
+    await page.locator('[data-bestiary-id="taco-chef"]').click();
+    await expect(detail.locator(".journal-bestiary-name")).toHaveText("Chef Mateo");
+    await expect(detail.locator(".journal-bestiary-phase2")).toContainText("Sizzling Fiesta!");
+    await page.keyboard.press("Escape");
+    await tapKey(page, "j", 2);
+
+    // 2. Sanctuary Dream Memory Shrine launches Chef Mateo Encore and triggers Phase-2 burst.
+    await resetPaused(page, "festival");
+    await step(page, 2);
+    await walkToShrine(page);
+    await openShrineByDialogue(page);
+    const shrine = page.locator(".encore-shrine");
+    await expect(shrine).toBeVisible();
+    await expect(page.locator("[data-encore-boss]")).toHaveCount(16);
+
+    await page.keyboard.press("Digit1");
+    await expect(page.locator('[data-encore-modifier="brisk-breeze"]')).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await page.locator('[data-encore-boss="taco-chef"]').click();
+    await page.locator(".encore-launch").click();
+    await expect(shrine).toBeHidden();
+    await expect.poll(async () => (await readBattle(page)) !== null).toBe(true);
+    await expect(page.locator(".encore-battle-banner")).toContainText("Brisk Breeze");
+
+    let sawPhase2Burst = false;
+    for (let guard = 0; guard < 180; guard += 1) {
+      const battle = await readBattle(page);
+      if (battle === null) break;
+      expect(battle.phase).not.toBe("check");
+      if (battle.calm >= 80 && battle.phase === "burst") {
+        await expect(page.locator(".battle-phase2-banner")).toBeVisible();
+        await expect(page.locator(".battle-phase2-banner")).toContainText("Sizzling Fiesta!");
+        if (await shown(page)) {
+          await tapKey(page, "KeyZ", 2);
+          const resolved = await readBattle(page);
+          expect(resolved?.phase).toBe("burstResult");
+          expect(VALID_GRADES).toContain(resolved?.lastGrade);
+          sawPhase2Burst = true;
+          break;
+        }
+      }
+      await tapKey(page, "KeyZ", 2);
+    }
+
+    expect(sawPhase2Burst).toBe(true);
+    expect(errors).toEqual([]);
+  });
+});

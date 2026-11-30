@@ -1,0 +1,379 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  longFlowTimeout,
+  openHarness,
+  openMap,
+  readState,
+  resetPaused,
+  step,
+} from "./helpers";
+
+test.describe.configure({ timeout: longFlowTimeout });
+
+function albumSlots(): number {
+  const parsed: unknown = JSON.parse(readFileSync("content/stickers.json", "utf8"));
+  if (
+    typeof parsed !== "object" ||
+    parsed === null ||
+    !("slots" in parsed) ||
+    typeof parsed.slots !== "number"
+  ) {
+    throw new Error("content/stickers.json has no slots");
+  }
+  return parsed.slots;
+}
+
+async function hold(page: Page, key: string, ticks: number): Promise<void> {
+  await page.keyboard.down(key);
+  await step(page, ticks);
+  await page.keyboard.up(key);
+}
+
+async function press(page: Page, key = "z"): Promise<void> {
+  await page.keyboard.press(key);
+  await step(page, 2);
+}
+
+async function runQaCommands(page: Page, commands: readonly string[]): Promise<void> {
+  await page.keyboard.press("`");
+  await expect(page.locator(".qa-console")).toBeVisible();
+  for (const command of commands) {
+    await page.keyboard.type(command);
+    await page.keyboard.press("Enter");
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".qa-console")).toBeHidden();
+  await step(page, 2);
+}
+
+async function readViewportAttrs(overlay: Locator): Promise<{
+  zoom: number;
+  panX: number;
+  panY: number;
+  landmarks: string | null;
+}> {
+  const zoom = Number(await overlay.getAttribute("data-zoom"));
+  const panX = Number(await overlay.getAttribute("data-pan-x"));
+  const panY = Number(await overlay.getAttribute("data-pan-y"));
+  const landmarks = await overlay.getAttribute("data-landmarks");
+  return { zoom, panX, panY, landmarks };
+}
+
+test.describe("Journal, Collections, and Valley Map", () => {
+  test(
+    "J, X, and touch toggle Journal over a frozen world and wrap tabs cleanly",
+    { tag: "@smoke" },
+    async ({ page, browser }) => {
+      await openHarness(page);
+      await resetPaused(page, "new-game");
+
+      // Talk to the bedroom window and pick "School first" to populate a journal note.
+      await hold(page, "ArrowRight", 28);
+      await hold(page, "ArrowUp", 18);
+      for (let i = 0; i < 4; i += 1) await press(page);
+      await hold(page, "ArrowDown", 1);
+      for (let i = 0; i < 3; i += 1) await press(page);
+      expect((await readState(page)).dialogue).toBeNull();
+
+      const before = (await readState(page)).player;
+      await press(page, "j");
+      const book = page.locator(".journal-book");
+      await expect(book).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.dataset.journal)).toBe("open");
+      await expect(page.locator(".journal-note")).toHaveText([
+        "Check the fizzing fountain after school.",
+      ]);
+      const unowned = page.locator(
+        '.journal-stickers:not(.journal-prizes) .journal-slot[data-owned="false"]',
+      );
+      await expect(unowned).toHaveCount(albumSlots());
+
+      // Wrap forward and backward across tabs with ], PageDown, [, PageUp.
+      await expect(book).toHaveAttribute("data-journal-page", "notes");
+      await page.keyboard.press("BracketRight");
+      await expect(book).toHaveAttribute("data-journal-page", "map");
+      await page.keyboard.press("PageDown");
+      await expect(book).toHaveAttribute("data-journal-page", "options");
+      await page.keyboard.press("BracketRight");
+      await expect(book).toHaveAttribute("data-journal-page", "notes");
+      await page.keyboard.press("BracketLeft");
+      await expect(book).toHaveAttribute("data-journal-page", "options");
+      await page.keyboard.press("PageUp");
+      await expect(book).toHaveAttribute("data-journal-page", "map");
+      await page.keyboard.press("BracketLeft");
+      await expect(book).toHaveAttribute("data-journal-page", "notes");
+
+      // Overworld remains frozen while the Journal is open.
+      await hold(page, "ArrowRight", 12);
+      expect((await readState(page)).player).toEqual(before);
+
+      // Close with X and J, then confirm movement resumes.
+      await press(page, "x");
+      await expect(book).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.dataset.journal)).toBeUndefined();
+      await press(page, "j");
+      await expect(book).toBeVisible();
+      await press(page, "j");
+      await expect(book).toBeHidden();
+      await hold(page, "ArrowRight", 12);
+      expect((await readState(page)).player.x).toBeGreaterThan(before.x);
+
+      // Touch layout opens Journal via .touch-menu and closes via .journal-close.
+      const touchCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const touchPage = await touchCtx.newPage();
+      try {
+        await touchPage.goto("./?touch=1");
+        await touchPage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(touchPage, "new-game");
+        const tap = async (selector: string): Promise<void> => {
+          const bounds = await touchPage.locator(selector).boundingBox();
+          if (bounds === null) throw new Error(`${selector} is not visible`);
+          await touchPage.touchscreen.tap(
+            bounds.x + bounds.width / 2,
+            bounds.y + bounds.height / 2,
+          );
+          await step(touchPage, 2);
+        };
+        await tap(".touch-menu");
+        await expect(touchPage.locator(".journal-book")).toBeVisible();
+        await expect(touchPage.locator(".journal-empty")).toHaveText("Nothing yet. Look around!");
+        await expect(touchPage.locator(".touch-controls")).toBeHidden();
+        await tap(".journal-close");
+        await expect(touchPage.locator(".journal-book")).toBeHidden();
+        await expect(touchPage.locator(".touch-menu")).toBeVisible();
+      } finally {
+        await touchCtx.close();
+      }
+    },
+  );
+
+  test(
+    "Journal collections display stickers, fish, keepsakes, field notes, and Master Crest",
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      // Fresh save hides empty Fish & Keepsakes shelves.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await press(page, "j");
+      await expect(page.locator(".journal-fish-heading")).toHaveCount(0);
+      await expect(page.locator(".journal-keepsakes-heading")).toHaveCount(0);
+      await expect(page.locator(".journal-complete-ribbon")).toHaveCount(0);
+
+      // Full collection unlock shows all ribbons, fish atlas, keepsake SVGs, and Field Notes.
+      await page.goto("./?qa=fountain-frog");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await page.evaluate(() => window.__cloverhollow?.pause());
+      await step(page, 1);
+
+      await runQaCommands(page, [
+        "fish all",
+        "keepsakes on",
+        "stickers all",
+        "prizes all",
+        "gems all",
+      ]);
+
+      await press(page, "j");
+      await expect(page.locator(".journal-book")).toBeVisible();
+      await expect(page.locator(".journal-stickers-page .journal-complete-ribbon")).toHaveCount(4);
+      await expect(page.locator(".journal-fish-heading")).toContainText("6/6");
+      await expect(page.locator(".journal-keepsakes-heading")).toContainText("13/13");
+      await expect(page.locator('.journal-fish .journal-slot[data-owned="true"]')).toHaveCount(6);
+      await expect(
+        page.locator('.journal-keepsakes .journal-slot[data-owned="true"]'),
+      ).toHaveCount(13);
+
+      // Inspect Fish Field Note Card and close only the card with Escape.
+      const starfish = page.locator(
+        '.journal-fish .journal-slot[aria-label="Inspect Golden Starfish Crown"]',
+      );
+      await starfish.scrollIntoViewIfNeeded();
+      await starfish.click();
+      const fieldNote = page.locator(".journal-field-note");
+      await expect(fieldNote).toBeVisible();
+      await expect(fieldNote).toHaveAttribute("data-field-kind", "fish");
+      await expect(fieldNote.locator(".journal-field-name")).toHaveText("Golden Starfish Crown");
+      await page.keyboard.press("Escape");
+      await step(page, 1);
+      await expect(fieldNote).toBeHidden();
+      await expect(page.locator(".journal-book")).toBeVisible();
+
+      // Inspect Keepsake Field Note Card and close card with X while Journal stays open.
+      const compass = page.locator(
+        '.journal-keepsakes .journal-slot[aria-label="Inspect Sea-Glass Compass"]',
+      );
+      await compass.scrollIntoViewIfNeeded();
+      await compass.click();
+      await expect(fieldNote).toBeVisible();
+      await expect(fieldNote).toHaveAttribute("data-field-kind", "keepsake");
+      await expect(fieldNote.locator(".journal-field-charm svg.journal-keepsake-icon")).toHaveCount(
+        1,
+      );
+      await press(page, "x");
+      await expect(fieldNote).toBeHidden();
+      await expect(page.locator(".journal-book")).toBeVisible();
+
+      // MAP tab displays 100% Valley Explorer Master Crest and collection pills.
+      await page.locator(".journal-map-tab").click();
+      await expect(page.locator(".journal-book")).toHaveAttribute("data-journal-page", "map");
+      await expect(page.locator(".journal-master-crest")).toHaveText("★ 100% Valley Explorer!");
+      await expect(page.locator('.journal-map-pill[data-stat="fish"]')).toHaveText("Fish 6/6");
+      await expect(page.locator('.journal-map-pill[data-stat="keepsakes"]')).toHaveText(
+        "Keepsakes 13/13",
+      );
+      expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "Journal Map shows valley routes, land details, and progress footer",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto("./?qa=woods");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await page.evaluate(() => window.__cloverhollow?.pause());
+      await step(page, 1);
+      await openMap(page);
+
+      await expect(page.locator(".journal-book")).toHaveAttribute("data-journal-page", "map");
+      const routes = page.locator(".journal-map-route");
+      await expect(routes).toHaveCount(3);
+      await expect(page.locator('.journal-map-route[data-open="true"]')).toHaveCount(3);
+
+      const footer = page.locator(".journal-map-footer");
+      await expect(footer).toBeVisible();
+      await expect(page.locator('.journal-map-pill[data-stat="stickers"]')).toContainText(
+        "Stickers",
+      );
+      await expect(page.locator('.journal-map-pill[data-stat="prizes"]')).toContainText("Prizes");
+
+      await page.locator('.journal-map-land[data-land="bay"]').click();
+      await expect(page.locator(".journal-map-detail")).toContainText("Bubblegum Bay");
+      await expect(page.locator(".journal-map-detail")).toContainText(/\/\d+ stickers/);
+      if (testInfo.project.name === "chromium") {
+        await expect(page.locator(".journal-book")).toHaveScreenshot("journal-map-routes-1280.png");
+      }
+
+      await page.locator('.journal-map-land[data-land="pass"]').click();
+      await expect(page.locator(".journal-map-detail")).toContainText("Pinecone Pass");
+      await expect(page.locator(".journal-map-detail")).toContainText(/\/\d+ stickers/);
+    },
+  );
+
+  test("fullscreen pannable map zooms, pans by drag, wheel, and keys, and closes cleanly", async ({
+    page,
+    browser,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await resetPaused(page, "plaza");
+    await openMap(page);
+
+    const journal = page.locator(".journal-book");
+    const expandBtn = page.locator(".journal-map-expand-btn");
+    const overlay = page.locator(".map-fs-overlay");
+
+    await expect(journal).toHaveAttribute("data-journal-page", "map");
+    await expandBtn.click();
+    await expect(overlay).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-map-fullscreen", "open");
+
+    const fit = await readViewportAttrs(overlay);
+    expect(fit.zoom).toBeCloseTo(720 / 1610, 2);
+    expect(fit.landmarks).toBe("off");
+
+    // Zoom in so landmarks auto-appear.
+    await page.locator(".map-fs-zoom-in").click();
+    await page.keyboard.press("=");
+    await page.keyboard.press("=");
+    const zoomed = await readViewportAttrs(overlay);
+    expect(zoomed.zoom).toBeGreaterThanOrEqual(1.15);
+    expect(zoomed.landmarks).toBe("on");
+
+    // Drag pans within bounds.
+    const beforeDrag = await readViewportAttrs(overlay);
+    await page.mouse.move(640, 360);
+    await page.mouse.down();
+    await page.mouse.move(780, 440, { steps: 8 });
+    await page.mouse.up();
+    const afterDrag = await readViewportAttrs(overlay);
+    expect(afterDrag.panX).not.toBe(beforeDrag.panX);
+    expect(afterDrag.panY).not.toBe(beforeDrag.panY);
+    expect(afterDrag.panX).toBeLessThanOrEqual(0);
+    expect(afterDrag.panY).toBeLessThanOrEqual(0);
+
+    // Wheel and keyboard pan smoothly.
+    const beforeWheel = await readViewportAttrs(overlay);
+    await page.mouse.move(640, 360);
+    await page.mouse.wheel(120, 90);
+    const afterWheel = await readViewportAttrs(overlay);
+    expect(afterWheel.panX).not.toBe(beforeWheel.panX);
+    expect(afterWheel.panY).not.toBe(beforeWheel.panY);
+
+    const beforeKeys = await readViewportAttrs(overlay);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("KeyS");
+    const afterKeys = await readViewportAttrs(overlay);
+    expect(afterKeys.panX !== beforeKeys.panX || afterKeys.panY !== beforeKeys.panY).toBe(true);
+
+    // Inspect landmark pin and toggle landmarks.
+    await page.locator(".map-fs-landmarks-btn").click();
+    await expect(overlay).toHaveAttribute("data-landmarks", "off");
+    await page.keyboard.press("KeyL");
+    await expect(overlay).toHaveAttribute("data-landmarks", "on");
+    const parkPin = page.locator('.map-fs-landmark[data-landmark="park"]');
+    await parkPin.click();
+    await expect(page.locator(".map-fs-inspector-title")).toHaveText("Meadow Park");
+
+    // Escape closes fullscreen map first, keeping Journal open on MAP tab; KeyF toggles it.
+    await page.keyboard.press("Escape");
+    await step(page, 2);
+    await expect(overlay).toBeHidden();
+    await expect(journal).toBeVisible();
+    await expect(journal).toHaveAttribute("data-journal-page", "map");
+
+    await page.keyboard.press("KeyF");
+    await expect(overlay).toBeVisible();
+    await page.keyboard.press("KeyF");
+    await expect(overlay).toBeHidden();
+
+    // Phone layout verifies >=44px fullscreen controls.
+    const phoneCtx = await browser.newContext({
+      viewport: { width: 874, height: 402 },
+      hasTouch: true,
+    });
+    const phonePage = await phoneCtx.newPage();
+    try {
+      await phonePage.goto("./?touch=1");
+      await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+      await resetPaused(phonePage, "plaza");
+      await openMap(phonePage);
+      await phonePage.locator(".journal-map-expand-btn").click();
+      await expect(phonePage.locator(".map-fs-overlay")).toBeVisible();
+      for (const selector of [
+        ".map-fs-close-btn",
+        ".map-fs-landmarks-btn",
+        ".map-fs-zoom-in",
+        ".map-fs-zoom-out",
+        ".map-fs-center-me",
+      ]) {
+        const box = await phonePage.locator(selector).boundingBox();
+        expect(box, `${selector} should have bounds`).not.toBeNull();
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+        expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+      }
+      await phonePage.locator(".map-fs-close-btn").click();
+      await expect(phonePage.locator(".map-fs-overlay")).toBeHidden();
+    } finally {
+      await phoneCtx.close();
+    }
+  });
+});

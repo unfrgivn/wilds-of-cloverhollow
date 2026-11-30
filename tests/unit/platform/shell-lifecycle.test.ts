@@ -1,0 +1,388 @@
+import { describe, expect, it } from "vitest";
+import { loadContent } from "../../../src/content/load";
+import {
+  blankInput,
+  createState,
+  openArcade,
+  step,
+  type ActionFrame,
+  type ArcadeGame,
+  type ArcadeGameId,
+  type Area,
+  type Battle,
+  type SoundCue,
+  type State,
+} from "../../../src/core";
+import type { CompanionAudioEffect } from "../../../src/platform/audio";
+import { createAreaLoader } from "../../../src/shell/area-loader";
+import { createDiscoveryController } from "../../../src/shell/discoveries";
+import { formatDocumentTitle } from "../../../src/shell/document-title";
+import {
+  bindWebGlRecovery,
+  renderBootError,
+  shouldFlushSaveOnHide,
+  shouldFreezeLiveLoop,
+  type SaveFlushContext,
+} from "../../../src/shell/lifecycle";
+import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
+
+const { world, fixtures } = loadContent();
+const newGameFixture = fixtures["new-game"];
+const plazaFixture = fixtures.plaza;
+if (newGameFixture === undefined || plazaFixture === undefined) {
+  throw new Error("Missing new-game or plaza fixture");
+}
+
+function makeBattle(critterId: string): Battle {
+  return {
+    critterId,
+    den: null,
+    entry: { x: 800, y: 600 },
+    phase: "command",
+    message: "",
+    revealed: 0,
+    selected: 0,
+    command: null,
+    energy: 5,
+    calm: 0,
+    rest: {},
+    check: null,
+    lastGrade: null,
+    feelings: [],
+    answered: false,
+    lanternPeek: false,
+    turn: 0,
+    windUp: null,
+    talkMode: false,
+    talk: null,
+    talkTurns: 0,
+    rewardSticker: null,
+    phaseTicks: 0,
+  };
+}
+
+describe("background lifecycle freeze, autosave flush, WebGL recovery, and minigame cancel", () => {
+  it("freezes live loop on hidden tab, area loading, or WebGL context loss", () => {
+    expect(shouldFreezeLiveLoop({ documentHidden: false, paused: false, areaLoading: false }))
+      .toBe(false);
+    expect(shouldFreezeLiveLoop({ documentHidden: true, paused: false, areaLoading: false }))
+      .toBe(true);
+    expect(shouldFreezeLiveLoop({ documentHidden: true, paused: true, areaLoading: false }))
+      .toBe(false);
+    expect(shouldFreezeLiveLoop({ documentHidden: false, paused: false, areaLoading: true }))
+      .toBe(true);
+    expect(shouldFreezeLiveLoop({ documentHidden: false, paused: true, areaLoading: true }))
+      .toBe(true);
+    expect(
+      shouldFreezeLiveLoop({
+        documentHidden: false,
+        paused: false,
+        areaLoading: false,
+        contextLost: true,
+      }),
+    ).toBe(true);
+    expect(
+      shouldFreezeLiveLoop({
+        documentHidden: false,
+        paused: true,
+        areaLoading: false,
+        contextLost: true,
+      }),
+    ).toBe(true);
+    expect(
+      shouldFreezeLiveLoop({
+        documentHidden: false,
+        paused: false,
+        areaLoading: false,
+        contextLost: false,
+      }),
+    ).toBe(false);
+  });
+
+  it("flushes quiet autosave on hide/pagehide only in eligible live overworld states", () => {
+    const eligible: SaveFlushContext = {
+      qaActive: false,
+      titleOpen: false,
+      area: "plaza",
+      inFinale: false,
+      inBattle: false,
+      inArcade: false,
+      autosaveNeeded: true,
+    };
+    expect(shouldFlushSaveOnHide(eligible)).toBe(true);
+    expect(shouldFlushSaveOnHide({ ...eligible, area: "trail" })).toBe(true);
+    expect(shouldFlushSaveOnHide({ ...eligible, qaActive: true })).toBe(false);
+    expect(shouldFlushSaveOnHide({ ...eligible, titleOpen: true })).toBe(false);
+    expect(shouldFlushSaveOnHide({ ...eligible, area: "harness" })).toBe(false);
+    expect(shouldFlushSaveOnHide({ ...eligible, inFinale: true })).toBe(false);
+    expect(shouldFlushSaveOnHide({ ...eligible, inBattle: true })).toBe(false);
+    expect(shouldFlushSaveOnHide({ ...eligible, inArcade: true })).toBe(false);
+    expect(shouldFlushSaveOnHide({ ...eligible, autosaveNeeded: false })).toBe(false);
+  });
+
+  it("prevents default on webglcontextlost, fires recovery callbacks, and disposes cleanly", () => {
+    const target = new EventTarget();
+    let lostCount = 0;
+    let restoredCount = 0;
+    const binding = bindWebGlRecovery(target, {
+      onLost: () => { lostCount += 1; },
+      onRestored: () => { restoredCount += 1; },
+    });
+
+    const lostEvent = new Event("webglcontextlost", { cancelable: true });
+    target.dispatchEvent(lostEvent);
+    expect(lostEvent.defaultPrevented).toBe(true);
+    expect(lostCount).toBe(1);
+    expect(restoredCount).toBe(0);
+
+    target.dispatchEvent(new Event("webglcontextrestored"));
+    expect(restoredCount).toBe(1);
+
+    binding.dispose();
+    const afterDispose = new Event("webglcontextlost", { cancelable: true });
+    target.dispatchEvent(afterDispose);
+    target.dispatchEvent(new Event("webglcontextrestored"));
+    expect(afterDispose.defaultPrevented).toBe(false);
+    expect(lostCount).toBe(1);
+    expect(restoredCount).toBe(1);
+    expect(() => renderBootError(null, new Error("WebGL init failed"))).not.toThrow();
+  });
+
+  it("dismisses minigame results on cancel edge and lets free microwave exit ready", () => {
+    const baseState: State = { ...createState(world, plazaFixture), coins: 50 };
+    const cancelPress: ActionFrame = { ...blankInput(), cancel: true };
+    const intoResult = (game: ArcadeGame, revealed: number): ArcadeGame =>
+      game.game === "claw"
+        ? { ...game, phase: "result", phaseTicks: 0, triesLeft: 0, message: "All done!", revealed }
+        : { ...game, phase: "result", phaseTicks: 0, message: "All done!", revealed };
+
+    const allGames: readonly ArcadeGameId[] = [
+      "claw",
+      "skee",
+      "mole",
+      "comet",
+      "cook-nuggets",
+      "fish",
+    ];
+    for (const gameId of allGames) {
+      const opened = openArcade(world, baseState, gameId, 0);
+      if (opened.arcade === null) throw new Error(`Expected ${gameId} to open`);
+      const revealing: State = {
+        ...opened,
+        previousInput: blankInput(),
+        arcade: intoResult(opened.arcade, 2),
+      };
+      const revealed = step(world, revealing, cancelPress).state;
+      expect(revealed.arcade?.revealed).toBe(revealed.arcade?.message.length);
+      expect(step(world, revealed, cancelPress).state.arcade).not.toBeNull();
+      const released = step(world, revealed, blankInput()).state;
+      expect(step(world, released, cancelPress).state.arcade).toBeNull();
+    }
+
+    for (const dish of ["cook-nuggets", "cook-mac"] as const) {
+      const opened = openArcade(world, baseState, dish, 0);
+      expect(step(world, { ...opened, previousInput: blankInput() }, cancelPress).state.arcade)
+        .toBeNull();
+    }
+    for (const paid of ["claw", "skee", "mole", "comet"] as const) {
+      const opened = openArcade(world, baseState, paid, 1);
+      expect(step(world, { ...opened, previousInput: blankInput() }, cancelPress).state.arcade)
+        .not.toBeNull();
+    }
+  });
+});
+
+describe("dynamic document title, serialized area loader, and discovery card lifecycle", () => {
+  it("formats document titles across Title, Credits, overlays, areas, battles, and minigames",
+    () => {
+      const base = createState(world, plazaFixture);
+      const live = { titleOpen: false, creditsOpen: false };
+
+      expect(formatDocumentTitle(world, base, { titleOpen: true, creditsOpen: false }))
+        .toBe("Wilds of Cloverhollow");
+      expect(formatDocumentTitle(world, { ...base, area: "harness" }, live))
+        .toBe("Wilds of Cloverhollow");
+      expect(formatDocumentTitle(world, base, { titleOpen: false, creditsOpen: true }))
+        .toBe("Thank You for Playing · Wilds of Cloverhollow");
+      expect(formatDocumentTitle(world, { ...base, area: "bay" }, live))
+        .toBe("Bubblegum Bay · Wilds of Cloverhollow");
+      expect(formatDocumentTitle(world, { ...base, area: "missing-area" }, live))
+        .toBe("Wilds of Cloverhollow");
+
+      expect(formatDocumentTitle(world, { ...base, battle: makeBattle("fountain-frog") }, live))
+        .toBe("Calming Fizzy Frog · Wilds of Cloverhollow");
+      expect(formatDocumentTitle(world, { ...base, battle: makeBattle("unknown") }, live))
+        .toBe("Wilds of Cloverhollow");
+
+      const minigameCases: readonly [ArcadeGameId, string][] = [
+        ["claw", "Claw Machine · Wilds of Cloverhollow"],
+        ["skee", "Skee-Ball · Wilds of Cloverhollow"],
+        ["mole", "Boop-a-Mole · Wilds of Cloverhollow"],
+        ["comet", "Comet Cruise · Wilds of Cloverhollow"],
+        ["cook-nuggets", "Clubhouse Microwave · Wilds of Cloverhollow"],
+        ["fish", "Bubblegum Bay Fishing · Wilds of Cloverhollow"],
+      ];
+      for (const [gameId, expected] of minigameCases) {
+        const opened = openArcade(world, { ...base, coins: 20 }, gameId, 0);
+        expect(formatDocumentTitle(world, opened, live)).toBe(expected);
+      }
+
+      expect(formatDocumentTitle(world, base, { ...live, discoveryTitle: "Blacklight Lantern" }))
+        .toBe("New Discovery: Blacklight Lantern · Wilds of Cloverhollow");
+      expect(formatDocumentTitle(world, base, { ...live, discoveryTitle: "" }))
+        .toBe(`${world.areas.plaza?.name} · Wilds of Cloverhollow`);
+      expect(
+        formatDocumentTitle(world, base, {
+          ...live,
+          bookmarksOpen: true,
+          discoveryTitle: "Blacklight Lantern",
+        }),
+      ).toBe("Storybook Saves · Wilds of Cloverhollow");
+      expect(
+        formatDocumentTitle(world, base, {
+          ...live,
+          defeatOpen: true,
+          discoveryTitle: "Blacklight Lantern",
+        }),
+      ).toBe("Catching a Breath · Wilds of Cloverhollow");
+    },
+  );
+
+  it("serializes concurrent area loads and deduplicates transition prefetches", async () => {
+    const bedroom = world.areas.bedroom;
+    const plaza = world.areas.plaza;
+    if (bedroom === undefined || plaza === undefined) throw new Error("Missing bedroom or plaza");
+
+    let loadedId: string | null = bedroom.id;
+    let currentState: Pick<State, "area" | "battle"> = { area: plaza.id, battle: null };
+    const setAreaCalls: string[] = [];
+    const prefetched: string[] = [];
+    const pendingLoads: (() => void)[] = [];
+
+    const loader = createAreaLoader({
+      getArea: (id): Area | undefined => world.areas[id],
+      getState: () => currentState,
+      loadedAreaId: () => loadedId,
+      setArea: (area) => {
+        setAreaCalls.push(area.id);
+        return new Promise<void>((resolve) => {
+          pendingLoads.push(() => {
+            loadedId = area.id;
+            resolve();
+          });
+        });
+      },
+      prefetchArea: (area) => { prefetched.push(area.id); },
+      warmAreaOverlays: async () => undefined,
+      cacheAreaNpcPortraits: () => undefined,
+      warmAreaMedia: async () => undefined,
+      warmBattlePortraits: async () => undefined,
+      onLoaded: () => undefined,
+      invalidate: () => undefined,
+    });
+
+    const first = loader.ensureArea();
+    const second = loader.ensureArea();
+    expect(loader.isLoading()).toBe(true);
+    expect(setAreaCalls).toEqual([plaza.id]);
+    pendingLoads.shift()?.();
+    await Promise.all([first, second]);
+    expect(loader.isLoading()).toBe(false);
+    await loader.ensureArea();
+    expect(setAreaCalls).toEqual([plaza.id]);
+
+    currentState = { area: bedroom.id, battle: null };
+    const third = loader.ensureArea();
+    pendingLoads.shift()?.();
+    await third;
+    expect(setAreaCalls).toEqual([plaza.id, bedroom.id]);
+
+    loader.prefetch("plaza");
+    loader.prefetch("plaza");
+    expect(prefetched).toEqual(["plaza"]);
+    loader.clearPrefetch();
+    loader.prefetch("plaza");
+    expect(prefetched).toEqual(["plaza", "plaza"]);
+
+    loader.reset();
+    const transition: State["transition"] = {
+      phase: "out",
+      elapsed: 3,
+      target: { area: "bay", spawn: "from-plaza" },
+    };
+    loader.syncTransition(transition, true);
+    expect(prefetched).toEqual(["plaza", "plaza"]);
+    loader.syncTransition(transition, false);
+    loader.syncTransition(transition, false);
+    expect(prefetched).toEqual(["plaza", "plaza", "bay"]);
+  });
+
+  it("exposes discovery activeTitle and fires card-close foley and haptics on dismiss", () => {
+    const initial = createState(world, newGameFixture);
+    const unlocked = createState(world, { ...newGameFixture, variables: { has_lantern: true } });
+    const cues: SoundCue[] = [];
+    const effects: CompanionAudioEffect[] = [];
+    const swallowed: string[] = [];
+    let haptics = 0;
+    let open = false;
+    let closes = 0;
+    const openedViews: DiscoveryCardView[] = [];
+    const card: DiscoveryCardOverlay = {
+      isOpen: () => open,
+      open: (view) => {
+        open = true;
+        openedViews.push(view);
+      },
+      render: (view) => {
+        if (view === null || !view.open) open = false;
+      },
+      close: () => {
+        if (!open) return;
+        open = false;
+        closes += 1;
+      },
+      onDismiss: () => undefined,
+    };
+    const store = new Map<string, string>();
+    const controller = createDiscoveryController({
+      world,
+      card,
+      initialState: initial,
+      playCue: (cue) => cues.push(cue),
+      playEffect: (effect) => effects.push(effect),
+      lightHaptic: () => { haptics += 1; },
+      swallow: (button) => swallowed.push(button),
+      clearTaps: () => undefined,
+      invalidate: () => undefined,
+      preferenceAdapter: {
+        get: async (key) => store.get(key) ?? null,
+        set: async (key, value) => { store.set(key, value); },
+      },
+      autoBindKeyboard: false,
+    });
+
+    expect(controller.activeTitle()).toBeNull();
+    expect(controller.dismiss()).toBe(false);
+
+    controller.observe(unlocked, true);
+    controller.syncPresentation({
+      canShow: true,
+      inputMode: "keyboard",
+      touchActive: false,
+      tick: 42,
+    });
+    expect(controller.isOpen()).toBe(true);
+    expect(controller.activeTitle()).toBe("Blacklight Lantern");
+    expect(openedViews).toHaveLength(1);
+    expect(cues).toEqual(["item"]);
+    expect(haptics).toBe(1);
+
+    expect(controller.dismiss()).toBe(true);
+    expect(controller.isOpen()).toBe(false);
+    expect(controller.activeTitle()).toBeNull();
+    expect(closes).toBe(1);
+    expect(effects).toEqual(["card-close"]);
+    expect(haptics).toBe(2);
+    expect(swallowed).toEqual(["confirm", "cancel"]);
+  });
+});

@@ -1,0 +1,497 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  longFlowTimeout,
+  openHarness,
+  playBattleCheck,
+  readBattle,
+  readHash,
+  readState,
+  renderInfo,
+  resetPaused,
+  step,
+  walk,
+} from "./helpers";
+import type { State } from "../../src/core";
+
+test.describe.configure({ timeout: longFlowTimeout });
+
+async function tapKey(page: Page, key: string, waitAfter = 2): Promise<void> {
+  await page.keyboard.down(key);
+  await step(page, 1);
+  await page.keyboard.up(key);
+  if (waitAfter > 0) await step(page, waitAfter);
+}
+
+async function holdKey(page: Page, key: string, ticks: number): Promise<void> {
+  await page.keyboard.down(key);
+  await step(page, ticks);
+  await page.keyboard.up(key);
+  await step(page, 2);
+}
+
+async function runQaCommands(page: Page, commands: readonly string[]): Promise<void> {
+  await page.keyboard.press("`");
+  await expect(page.locator(".qa-console")).toBeVisible();
+  for (const command of commands) {
+    await page.keyboard.type(command);
+    await page.keyboard.press("Enter");
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".qa-console")).toBeHidden();
+  await step(page, 2);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+async function patchState(
+  page: Page,
+  mutate: (state: State) => State,
+  inkVars?: Record<string, boolean | number>,
+): Promise<State> {
+  const current = await readState(page);
+  let nextState = mutate(current);
+  if (inkVars !== undefined) {
+    const inkObj: unknown = JSON.parse(nextState.ink);
+    if (isRecord(inkObj) && isRecord(inkObj.variablesState)) {
+      const vars: Record<string, unknown> = { ...inkObj.variablesState };
+      for (const [key, value] of Object.entries(inkVars)) vars[key] = value;
+      nextState = {
+        ...nextState,
+        ink: JSON.stringify({ ...inkObj, variablesState: vars }),
+      };
+    }
+  }
+  const payload = JSON.stringify({ version: 11, state: nextState });
+  const imported = await page.evaluate(async (raw) => {
+    const hook = window.__cloverhollow;
+    if (hook?.save.importBackup === undefined) return false;
+    return hook.save.importBackup(raw);
+  }, payload);
+  expect(imported, "importBackup should accept patched state").toBe(true);
+  await step(page, 3);
+  return readState(page);
+}
+
+async function finishDialogue(page: Page, choiceIndex: number): Promise<void> {
+  for (let count = 0; count < 40; count += 1) {
+    const dialogue = (await readState(page)).dialogue;
+    if (dialogue === null) return;
+    if (dialogue.revealed < dialogue.text.length) {
+      await tapKey(page, "z", 1);
+      continue;
+    }
+    if (dialogue.choices.length > 0) {
+      for (let stepDown = 0; stepDown < choiceIndex; stepDown += 1) {
+        await tapKey(page, "ArrowDown", 1);
+      }
+      await tapKey(page, "z", 1);
+      continue;
+    }
+    await tapKey(page, "z", 1);
+  }
+  expect((await readState(page)).dialogue).toBeNull();
+}
+
+async function walkSafe(page: Page, axis: "x" | "y", target: number): Promise<void> {
+  for (let tries = 0; tries < 5; tries += 1) {
+    await walk(page, axis, target);
+    if ((await readBattle(page)) === null) return;
+    for (let stepIdx = 0; stepIdx < 40; stepIdx += 1) {
+      const battle = await readBattle(page);
+      if (battle === null) break;
+      if (battle.phase === "check" && battle.check !== null) await playBattleCheck(page);
+      else if (battle.phase === "command" && battle.revealed >= battle.message.length) {
+        await tapKey(page, "ArrowUp", 1);
+        await tapKey(page, "z", 1);
+      } else await tapKey(page, "z", 1);
+    }
+  }
+}
+
+test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
+  test("Plaza bakery and specialty treat purchases work in battle", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("./?qa=arcade");
+    await page.waitForFunction(() => Boolean(window.__cloverhollow));
+    await page.evaluate(() => window.__cloverhollow?.pause());
+    await step(page, 2);
+
+    // Exit arcade door into Cloverhollow Plaza.
+    await page.keyboard.down("ArrowLeft");
+    await page.keyboard.down("ArrowUp");
+    for (let tries = 0; tries < 20; tries += 1) {
+      await step(page, 4);
+      if ((await readState(page)).transition !== null) break;
+    }
+    await page.keyboard.up("ArrowLeft");
+    await page.keyboard.up("ArrowUp");
+    for (let wait = 0; wait < 20; wait += 1) {
+      if ((await readState(page)).transition === null) break;
+      await step(page, 4);
+    }
+    expect((await readState(page)).area).toBe("plaza");
+    const start = await readState(page);
+    expect(start.coins).toBeGreaterThanOrEqual(23);
+
+    // Buy Fish Cracker at Grocery (8 coins).
+    await walkSafe(page, "y", 860);
+    await walkSafe(page, "x", 560);
+    await walkSafe(page, "y", 380);
+    await walkSafe(page, "x", 655);
+    await tapKey(page, "ArrowUp", 1);
+    await expect(page.locator(".sticker-prompt")).toContainText("TALK");
+    await tapKey(page, "z", 1);
+    await finishDialogue(page, 1);
+    expect((await readState(page)).coins).toBe(start.coins - 8);
+    expect((await readState(page)).treats).toEqual({ "fish-cracker": 1 });
+
+    // Buy a Bakery snack (5 coins) at (1180, 420).
+    await walkSafe(page, "x", 560);
+    await walkSafe(page, "y", 860);
+    await walkSafe(page, "x", 1180);
+    await walkSafe(page, "y", 435);
+    await tapKey(page, "ArrowUp", 1);
+    await expect(page.locator(".sticker-prompt")).toContainText("TALK");
+    await tapKey(page, "z", 1);
+    await finishDialogue(page, 0);
+    expect((await readState(page)).coins).toBe(start.coins - 13);
+    expect((await readState(page)).snacks).toBe(start.snacks + 1);
+
+    // Buy Berry Swirl Cone at Ice Cream (10 coins).
+    await walkSafe(page, "x", 920);
+    await walkSafe(page, "y", 375);
+    await walkSafe(page, "x", 895);
+    await tapKey(page, "ArrowUp", 1);
+    await tapKey(page, "z", 1);
+    await finishDialogue(page, 0);
+    expect((await readState(page)).coins).toBe(start.coins - 23);
+    expect((await readState(page)).treats).toEqual({
+      "fish-cracker": 1,
+      "berry-cone": 1,
+    });
+
+    // Walk back into the Arcade and feed Mr. Pip his favourite Berry Swirl Cone.
+    await walkSafe(page, "x", 920);
+    await walkSafe(page, "y", 420);
+    await walkSafe(page, "x", 560);
+    await walkSafe(page, "y", 860);
+    await walkSafe(page, "x", 1280);
+    await walkSafe(page, "y", 560);
+    await walkSafe(page, "x", 1412);
+    await page.keyboard.down("ArrowUp");
+    for (let tries = 0; tries < 50; tries += 1) {
+      await step(page, 4);
+      const cur = await readState(page);
+      if (cur.area === "arcade" && cur.transition === null) break;
+    }
+    await page.keyboard.up("ArrowUp");
+    expect((await readState(page)).area).toBe("arcade");
+
+    await walk(page, "x", 630);
+    await walk(page, "y", 392);
+    await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
+    for (let action = 0; action < 40; action += 1) {
+      const battle = await readBattle(page);
+      if (battle === null) throw new Error("battle ended unexpectedly");
+      if (battle.phase === "command" && battle.revealed >= battle.message.length) break;
+      if (battle.phase === "check" && battle.check !== null) await playBattleCheck(page);
+      else await tapKey(page, "z", 1);
+    }
+
+    const snackBtn = page.locator(".battle-command", { hasText: "Snack" });
+    await snackBtn.click();
+    await step(page, 2);
+
+    const tray = page.locator(".battle-treat-tray");
+    await expect(tray).toBeVisible();
+    const coneItem = tray.locator('.battle-treat-item[data-treat="berry-cone"]');
+    await expect(coneItem.locator(".battle-treat-fav")).toHaveText("Fav!");
+
+    const calmBefore = (await readBattle(page))?.calm ?? 0;
+    await coneItem.click();
+    await step(page, 2);
+    const allyTargetFae = page.locator('[data-ally-target-tray="open"] [data-ally-target="fae"]');
+    if (await allyTargetFae.isVisible()) {
+      await allyTargetFae.click();
+      await step(page, 2);
+    }
+    const afterTreat = await readBattle(page);
+    expect(afterTreat?.phase).toBe("result");
+    expect((afterTreat?.calm ?? 0) - calmBefore).toBeGreaterThanOrEqual(50);
+    expect(afterTreat?.message).toContain("Berry Swirl Cone! Their favourite scoop!");
+    expect((await readState(page)).treats).toEqual({ "fish-cracker": 1 });
+  });
+
+  test("Sunberry Garden planting, watering, harvesting, and Workbench crafting", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await resetPaused(page, "clubhouse");
+
+    await patchState(
+      page,
+      (state) => ({
+        ...state,
+        coins: 160,
+        calms: { frog: 4, pup: 4 },
+        garden: {
+          beds: [
+            { seedId: "sunberry", growth: 2, watered: false },
+            { seedId: "bubblegum-mint", growth: 2, watered: false },
+            { seedId: "snowdrop-clover", growth: 3, watered: false },
+            { seedId: "starlight-berry", growth: 3, watered: false },
+          ],
+          blooms: { sunberry: 1, "mint-leaf": 1 },
+        },
+      }),
+      {
+        clubhouse_claimed: true,
+        fridge_fixed: true,
+        has_lantern: true,
+        has_lasso: true,
+        has_flute: true,
+        has_chest: true,
+      },
+    );
+
+    const info = await renderInfo(page);
+    expect(info.drawOrder.filter((d) => d.label.startsWith("clubhouse:garden-bed:"))).toHaveLength(
+      4,
+    );
+    expect(info.drawOrder.some((d) => d.label === "prop:inventor-workbench")).toBe(true);
+
+    // Walk to the front-left garden rail & open Magical Garden via Z.
+    await walk(page, "x", 425);
+    await walk(page, "y", 542);
+    await tapKey(page, "ArrowDown");
+    await expect(page.locator(".sticker-prompt")).toContainText("LOOK");
+
+    await tapKey(page, "KeyZ");
+    for (let tries = 0; tries < 25; tries += 1) {
+      if ((await readState(page)).dialogue === null) break;
+      await tapKey(page, "KeyZ");
+    }
+
+    const wb = page.locator('.workbench-backdrop[data-workbench="open"]');
+    await expect(wb).toBeVisible();
+
+    // Harvest 4 blooming beds, claim starter seeds, plant & water Bed 0.
+    for (const bedIdx of [0, 1, 2, 3]) {
+      await page.locator(`[data-wb-harvest="${bedIdx}"]`).click();
+    }
+    const afterHarvest = await readState(page);
+    expect(afterHarvest.garden?.blooms?.sunberry).toBe(3);
+    expect(afterHarvest.garden?.blooms?.["mint-leaf"]).toBe(3);
+
+    await page.locator('[data-wb-action="claim-starter"]').click();
+    await page.locator('[data-wb-plant="0:sunberry"]').click();
+    await page.locator('[data-wb-water="0"]').click();
+    await expect(page.locator('[data-wb-water="0"]')).toBeDisabled();
+
+    // Craft specialty snacks & upgrade tools on Workbench tabs.
+    await page.locator('[data-wb-tab="snacks"]').click();
+    await page.locator('[data-wb-craft="starberry-mac"]').click();
+    await page.locator('[data-wb-craft="fizzy-mint-cocoa"]').click();
+    const afterCraft = await readState(page);
+    expect(afterCraft.treats?.["starberry-mac"]).toBe(1);
+    expect(afterCraft.treats?.["fizzy-mint-cocoa"]).toBe(1);
+
+    await page.locator('[data-wb-tab="upgrades"]').click();
+    await page.locator('[data-wb-upgrade="lantern"]').click();
+    await page.locator('[data-wb-upgrade="lasso"]').click();
+    const afterUpgrade = await readState(page);
+    expect(afterUpgrade.toolTiers?.lantern).toBe(2);
+    expect(afterUpgrade.toolTiers?.lasso).toBe(2);
+
+    // Dismiss Workbench, ignite Tier 2 Lantern, and verify backup persistence.
+    await page.keyboard.press("Escape");
+    await expect(wb).toBeHidden();
+    await tapKey(page, "KeyL");
+    expect((await readState(page)).lantern).toBe(true);
+
+    const backup = await page.evaluate(() => window.__cloverhollow?.save.exportBackup?.() ?? "");
+    const reimported = await page.evaluate(
+      (raw) => window.__cloverhollow?.save.importBackup?.(raw) ?? false,
+      backup,
+    );
+    expect(reimported).toBe(true);
+    const reloaded = await readState(page);
+    expect(reloaded.toolTiers?.lantern).toBe(2);
+    expect(reloaded.treats?.["starberry-mac"]).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("Clubhouse decor swatches, pedestals, companion petting, and save round-trip", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await resetPaused(page, "clubhouse");
+
+    await patchState(
+      page,
+      (state) => ({
+        ...state,
+        coins: 220,
+        tickets: 95,
+        prizes: ["frog-plush", "cat-plush", "pup-plush", "bunny-plush", "toy-rocket"],
+        stickers: ["starry-owl", "taco-chef"],
+      }),
+      {
+        clubhouse_claimed: true,
+        fridge_fixed: true,
+        garden_planted: true,
+        milo_revealed: true,
+        rosie_cottage_visited: true,
+        barnaby_gift: true,
+        sanctuary_visited: true,
+      },
+    );
+
+    const beforeInfo = await renderInfo(page);
+    expect(beforeInfo.npcs.length).toBe(1);
+
+    // Open Decor Picker with KeyB, buy swatch + pedestals + ticket swatch, cycle visitor.
+    await page.keyboard.press("KeyB");
+    const picker = page.locator('[data-decor-picker="open"]');
+    await expect(picker).toBeVisible();
+    await picker.locator('[data-swatch-buy-coins="starlight-cozy"]').click();
+    await expect(picker.locator('[data-decor-coins="165"]')).toBeVisible();
+    await picker.locator("[data-pedestal-buy-coins]").click();
+    await expect(picker.locator('[data-pedestal-state="unlocked"]')).toBeVisible();
+    await picker.locator('[data-swatch-buy-tickets="bubblegum-beach"]').click();
+    await expect(picker.locator('[data-decor-tickets="45"]')).toBeVisible();
+
+    const visitorBefore = await picker
+      .locator("[data-active-visitor]")
+      .getAttribute("data-active-visitor");
+    await picker.locator("[data-cycle-visitor]").click();
+    const visitorAfter = await picker
+      .locator("[data-active-visitor]")
+      .getAttribute("data-active-visitor");
+    expect(visitorAfter).not.toBe(visitorBefore);
+
+    await page.keyboard.press("Escape");
+    await expect(picker).toBeHidden();
+    await step(page, 4);
+    expect((await renderInfo(page)).npcs[0]?.id).toBe(visitorAfter);
+
+    // Export and re-import save backup to confirm decor state round-trip.
+    const exported = await page.evaluate(
+      () => window.__cloverhollow?.save.exportBackup?.() ?? null,
+    );
+    expect(exported).not.toBeNull();
+    await resetPaused(page, "new-game");
+    const reloaded = await page.evaluate(async (payload) => {
+      const hook = window.__cloverhollow;
+      if (hook?.save.importBackup === undefined || payload === null) return false;
+      return hook.save.importBackup(payload);
+    }, exported);
+    expect(reloaded).toBe(true);
+    await step(page, 2);
+    const restored = await readState(page);
+    expect(restored.decor?.swatch).toBe("bubblegum-beach");
+    expect(restored.decor?.pedestals).toBe(true);
+
+    // Companion petting (zero hash drift) and beanbag resting in Clubhouse.
+    await resetPaused(page, "clubhouse");
+    await holdKey(page, "ArrowLeft", 2);
+    await tapKey(page, "z", 6);
+    const petInfo = await renderInfo(page);
+    expect(petInfo.petting).toBe("maddie");
+    expect(petInfo.dialogue.open).toBe(false);
+    const hashAfterPet = await readHash(page);
+
+    await resetPaused(page, "clubhouse");
+    await holdKey(page, "ArrowLeft", 2);
+    await step(page, 7);
+    expect(await readHash(page)).toBe(hashAfterPet);
+
+    await walk(page, "y", 470);
+    await walk(page, "x", 790);
+    await tapKey(page, "z", 8);
+    expect((await renderInfo(page)).resting).toBe("clubhouse-beanbag");
+    await holdKey(page, "ArrowLeft", 2);
+    expect((await renderInfo(page)).resting).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test("Sunshower weather garden dew blooms bed in one watering and lights Atlas pin", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openHarness(page);
+    await resetPaused(page, "clubhouse");
+
+    await patchState(
+      page,
+      (state) => ({
+        ...state,
+        garden: {
+          starterClaimed: true,
+          beds: [
+            { seedId: "sunberry", growth: 0, watered: false },
+            { seedId: null, growth: 0, watered: false },
+            { seedId: null, growth: 0, watered: false },
+            { seedId: null, growth: 0, watered: false },
+          ],
+          blooms: {},
+        },
+      }),
+      { clubhouse_claimed: true, fridge_fixed: true, visited_woods: true },
+    );
+
+    await runQaCommands(page, ["weather sunshower"]);
+    await expect(page.locator("html")).toHaveAttribute("data-weather", "sunshower");
+
+    await walk(page, "x", 425);
+    await walk(page, "y", 542);
+    await tapKey(page, "ArrowDown");
+    await tapKey(page, "KeyZ");
+    for (let tries = 0; tries < 25; tries += 1) {
+      if ((await readState(page)).dialogue === null) break;
+      await tapKey(page, "KeyZ");
+    }
+
+    const wb = page.locator('.workbench-backdrop[data-workbench="open"]');
+    await expect(wb).toBeVisible();
+    const waterBtn = page.locator('[data-wb-water="0"]');
+    await expect(waterBtn).toHaveText("Water Bed (+2 Dew)");
+    await waterBtn.click();
+
+    await expect(page.locator('[data-wb-bed="0"]')).toHaveAttribute("data-wb-stage", "blooming");
+    expect((await readState(page)).garden?.beds[0]?.growth).toBe(2);
+
+    await page.keyboard.press("Escape");
+    await expect(wb).toBeHidden();
+    await tapKey(page, "KeyJ");
+    await page.locator(".journal-map-tab").click();
+    await expect(page.locator(".journal-book")).toHaveAttribute("data-journal-page", "map");
+
+    const gardenPin = page.locator(
+      '.journal-atlas-badge.is-garden[data-badge="garden"][data-land="forest"]',
+    );
+    await expect(gardenPin).toBeVisible();
+    await page.locator('.journal-map-land[data-land="forest"]').click();
+    await expect(page.locator('.journal-atlas-inspector [data-kind="garden"]')).toHaveText(
+      "Garden ready · 1 bloom!",
+    );
+
+    await tapKey(page, "KeyJ");
+    await runQaCommands(page, ["weather clear"]);
+    await expect(page.locator("html")).toHaveAttribute("data-weather", "clear");
+    expect(errors).toEqual([]);
+  });
+});

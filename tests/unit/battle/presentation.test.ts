@@ -1,0 +1,617 @@
+import { describe, expect, it } from "vitest";
+import { loadContent } from "../../../src/content/load";
+import {
+  DUAL_COMBOS,
+  battleView,
+  blankInput,
+  createCheck,
+  createState,
+  soundCues,
+  startBattle,
+  startFormationBattle,
+  viewCheck,
+  type Battle,
+  type BattleMemberVitalsView,
+  type BattleView,
+  type CheckSpec,
+  type State,
+} from "../../../src/core";
+import { combineInputFrames } from "../../../src/platform/gamepad";
+import { TouchInput } from "../../../src/platform/touch";
+import {
+  battleStageMood,
+  classifySnackTheater,
+  computeBattleChoreography,
+  isDualComboActive,
+} from "../../../src/render/battle-choreography";
+import {
+  battleLayout,
+  computeBattleCheckGeometry,
+  computeBattleCheckGeometryV2,
+  formationFoeLayouts,
+  partyFormationSlots,
+} from "../../../src/render/battle-layout";
+import { areaEntityAtlases } from "../../../src/render/overworld-render";
+import {
+  BATTLE_CHECKS_V2_ATLAS,
+  battleCheckOverlay,
+  buildBattleHudView,
+  buildCommandMenuView,
+  keepsBattleArrows,
+} from "../../../src/shell/assets";
+import { hapticForTick } from "../../../src/shell/feedback";
+import type { AtlasImage } from "../../../src/ui/atlas";
+import {
+  battleCommandPreview,
+  classifyBattlePopup,
+  type BattleCommand,
+  type BattlePopupSnapshot,
+} from "../../../src/ui/battle";
+import { classifyBattleHealthState, describeBattlePartyCard } from "../../../src/ui/battle-meters";
+
+const { world, fixtures } = loadContent();
+const plazaFixture = fixtures["plaza-party"] ?? fixtures.plaza ?? fixtures["new-game"];
+if (plazaFixture === undefined) throw new Error("Missing plaza fixture");
+
+const partyIds = ["maddie", "sue", "jordan"] as const;
+const partyCommands: Readonly<Record<string, string | null>> = {
+  maddie: "play",
+  sue: "cast",
+  jordan: "juggle",
+};
+
+const dummyAtlas = (name: string): AtlasImage => ({
+  src: `assets/battle/battle-checks-v2.webp#${name}`,
+  frame: { x: 0, y: 0, w: 160, h: 160 },
+  atlas: { w: 640, h: 640 },
+});
+
+function baseBattle(overrides: Partial<Battle> = {}): Battle {
+  return {
+    critterId: "frog",
+    den: null,
+    entry: { x: 500, y: 500 },
+    phase: "command",
+    message: "",
+    revealed: 0,
+    selected: 0,
+    command: null,
+    energy: 5,
+    calm: 0,
+    rest: {},
+    check: null,
+    lastGrade: null,
+    feelings: [],
+    answered: false,
+    lanternPeek: false,
+    turn: 1,
+    windUp: null,
+    rewardSticker: null,
+    phaseTicks: 0,
+    ...overrides,
+  };
+}
+
+function baseBattleView(battle: Battle, overrides: Partial<BattleView> = {}): BattleView {
+  return {
+    critterId: battle.critterId,
+    critterName: "Chaos Frog",
+    battleHeight: 145,
+    auraCentre: { x: 256, y: 256 },
+    bodyCentre: { x: 256, y: 256 },
+    phase: battle.phase,
+    activeActor: { id: "fae", name: "Fae" },
+    message: battle.message,
+    revealed: battle.revealed,
+    commands: [],
+    selected: battle.selected,
+    energy: battle.energy,
+    energyMax: 5,
+    magic: 4,
+    magicMax: 4,
+    calm: battle.calm,
+    calmMax: 100,
+    check: null,
+    hint: null,
+    feelings: null,
+    windUp: null,
+    puff: 0,
+    lastGrade: battle.lastGrade,
+    rewardSticker: battle.rewardSticker,
+    talk: null,
+    sparkle: null,
+    fluteAssist: null,
+    burstSoften: 0,
+    lassoAssist: null,
+    lassoSteady: false,
+    treatTray: null,
+    partyVitals: [],
+    allyTargetTray: null,
+    firstStrike: null,
+    statuses: [],
+    activeBadges: [],
+    ...overrides,
+  };
+}
+
+describe("battle layout geometry, multi-foe placement, and party status cards", () => {
+  it("spreads 1..6 party members and 1..3 foes cleanly across desktop and phone viewports", () => {
+    for (const [width, height, viewWidth] of [
+      [1280, 720, 1280],
+      [874, 402, 1565.37],
+    ] as const) {
+      const scale = Math.min(width / viewWidth, height / 720);
+      expect(partyFormationSlots(width, height, scale, 1)).toEqual([
+        { x: width * 0.27, y: height * 0.59 },
+      ]);
+
+      for (const total of [2, 3, 4]) {
+        const layout = battleLayout(width, height, viewWidth, 720, 145, 156, total - 1);
+        const slots = [{ x: layout.fae.x, y: layout.fae.baseline }, ...layout.party];
+        expect(slots).toHaveLength(total);
+        for (let i = 1; i < slots.length; i += 1) {
+          expect(slots[i]!.y).toBeGreaterThan(slots[i - 1]!.y + 20 * scale);
+          expect(slots[i]!.x).toBeLessThan(slots[i - 1]!.x);
+        }
+      }
+
+      // 5..6 splits into 2 columns with pairwise separation
+      for (const total of [5, 6]) {
+        const layout = battleLayout(width, height, viewWidth, 720, 145, 156, total - 1);
+        const slots = [{ x: layout.fae.x, y: layout.fae.baseline }, ...layout.party];
+        expect(slots).toHaveLength(total);
+        for (let i = 0; i < slots.length; i += 1) {
+          for (let j = i + 1; j < slots.length; j += 1) {
+            const d = Math.hypot(slots[i]!.x - slots[j]!.x, slots[i]!.y - slots[j]!.y);
+            expect(d).toBeGreaterThan(45 * scale);
+          }
+        }
+      }
+    }
+
+    // Multi-foe formation slots & partner atlas loading
+    const single = battleLayout(1280, 720, 1280, 720, 145, 156, 3);
+    expect(formationFoeLayouts(1280, 720, single.scale, [{ battleHeight: 145 }])).toEqual([
+      single.critter,
+    ]);
+    const f2 = formationFoeLayouts(1280, 720, 1, [{ battleHeight: 140 }, { battleHeight: 130 }]);
+    expect(f2[0]?.x).toBeCloseTo(1280 * 0.48, 2);
+    expect(f2[1]?.x).toBeCloseTo(1280 * 0.64, 2);
+    const f3 = formationFoeLayouts(874, 402, 0.56, [
+      { battleHeight: 140 },
+      { battleHeight: 130 },
+      { battleHeight: 120 },
+    ]);
+    expect(f3.map((slot) => Math.round(slot.x))).toEqual([
+      Math.round(874 * 0.42),
+      Math.round(874 * 0.53),
+      Math.round(874 * 0.64),
+    ]);
+
+    const bayAliases = areaEntityAtlases(world, world.areas.bay!).map((a) => a.alias);
+    expect(bayAliases).toContain(world.critters.crab?.atlas);
+  });
+
+  it("keeps all 11 battle check kinds on-screen and projects multi-foe HUD and cards", () => {
+    const frog = world.critters["fountain-frog"]!;
+    const base = createState(world, plazaFixture, 1);
+    const battleBase = startBattle(world, base, frog);
+
+    const specs: readonly { spec: CheckSpec; side: "fae" | "critter" }[] = [
+      {
+        spec: { kind: "ring", ticks: 60, targetTick: 40, greatWindow: 6, goodWindow: 12 },
+        side: "critter",
+      },
+      {
+        spec: {
+          kind: "charge",
+          waitTicks: 10,
+          maxTicks: 70,
+          targetTick: 40,
+          greatWindow: 6,
+          goodWindow: 12,
+        },
+        side: "critter",
+      },
+      {
+        spec: {
+          kind: "chain",
+          travelTicks: 24,
+          hitWindow: 8,
+          arrivals: [20, 40, 60],
+          look: "star",
+        },
+        side: "critter",
+      },
+      {
+        spec: { kind: "catch", travelTicks: 30, arrivals: [40, 70], toys: ["pinecone"] },
+        side: "fae",
+      },
+      {
+        spec: {
+          kind: "lean",
+          puffTicks: 24,
+          starts: [15, 50],
+          forces: [2, 3],
+          steer: 3,
+          spring: 1,
+        },
+        side: "fae",
+      },
+      {
+        spec: {
+          kind: "trace",
+          dryTicks: 90,
+          brushSpeed: 10,
+          reachRadius: 90,
+          paths: [
+            {
+              id: "a",
+              points: [
+                { x: 100, y: 100 },
+                { x: 500, y: 500 },
+                { x: 900, y: 100 },
+              ],
+            },
+          ],
+        },
+        side: "fae",
+      },
+      {
+        spec: {
+          kind: "peekaboo",
+          ticks: 90,
+          goal: 40,
+          warningTicks: 10,
+          graceTicks: 4,
+          peeks: [{ start: 25, end: 40 }],
+        },
+        side: "fae",
+      },
+      { spec: { kind: "echo", notes: 3, demoTicks: 12, gapTicks: 6, inputTicks: 60 }, side: "fae" },
+      {
+        spec: { kind: "which-one", showTicks: 24, shuffles: 3, swapTicks: 16, pickTicks: 90 },
+        side: "fae",
+      },
+      { spec: { kind: "whack", pops: 4, stayTicks: 24, gapTicks: 8 }, side: "fae" },
+      {
+        spec: {
+          kind: "spin-snag",
+          spinsNeeded: 6,
+          spinTicks: 120,
+          snagTicks: 56,
+          targetTick: 28,
+          greatWindow: 5,
+          goodWindow: 11,
+        },
+        side: "critter",
+      },
+    ];
+    for (const [width, height, viewWidth] of [
+      [1280, 720, 1280],
+      [874, 402, 1565.37],
+    ] as const) {
+      const layout = battleLayout(width, height, viewWidth, 720, frog.battleHeight, 156, 3);
+      for (const { spec, side } of specs) {
+        const st: State = {
+          ...base,
+          battle: {
+            ...battleBase,
+            phase: "check",
+            check: createCheck(spec, side, false, [0, 1, 2, 1]),
+          },
+        };
+        const view = battleView(world, st);
+        const geo = computeBattleCheckGeometry(world, st, view, layout, width, height);
+        expect(geo, `${spec.kind} ${width}x${height}`).not.toBeNull();
+        if (geo) {
+          expect(geo.hintAt.x).toBeGreaterThan(0);
+          expect(geo.hintAt.x).toBeLessThan(width);
+          expect(geo.hintAt.y).toBeGreaterThan(0);
+          expect(geo.hintAt.y).toBeLessThan(height);
+          if (geo.kind === "peekaboo") expect(geo.track.y).toBeGreaterThanOrEqual(158);
+        }
+      }
+    }
+
+    // Ring centers on targeted foe in multi-foe battle + v2 overlay & HUD views
+    const layout = battleLayout(1280, 720, 1280, 720, 145, 156, 3);
+    const formation = startFormationBattle(world, base, ["pup", "crab"], "instant");
+    const ringSpec: CheckSpec = {
+      kind: "ring",
+      ticks: 60,
+      targetTick: 40,
+      greatWindow: 6,
+      goodWindow: 12,
+    };
+    const ringState: State = {
+      ...base,
+      battle: {
+        ...formation,
+        phase: "check",
+        targetIndex: 1,
+        check: createCheck(ringSpec, "critter"),
+      },
+    };
+    const ringView = battleView(world, ringState);
+    const ringGeo = computeBattleCheckGeometry(world, ringState, ringView, layout, 1280, 720);
+    if (ringGeo?.kind === "ring") expect(ringGeo.x).toBeCloseTo(1280 * 0.64, 1);
+
+    const whackSpec: CheckSpec = { kind: "whack", pops: 4, stayTicks: 24, gapTicks: 8 };
+    const whackCheck = createCheck(whackSpec, "fae", false, [0, 1, 2, 3]);
+    const whackView = viewCheck(whackCheck, null);
+    expect(computeBattleCheckGeometryV2(whackView, layout, 874, 402)?.kind).toBe("whack");
+
+    const multiState: State = { ...base, battle: { ...formation, phase: "command", sparkle: 3 } };
+    const multiView = battleView(world, multiState);
+    const hud = buildBattleHudView({
+      world,
+      state: multiState,
+      battle: multiView,
+      partyCommands,
+      paused: false,
+      canPeek: true,
+      peekOpen: false,
+      speakerPortrait: () => null,
+      checkV2Art: dummyAtlas,
+    });
+    expect(hud.foes).toHaveLength(2);
+    expect(hud.foes?.[0]?.targeted).toBe(true);
+    const menu = buildCommandMenuView(multiState, multiView, dummyAtlas);
+    expect(menu.commands.some((c) => c.combo)).toBe(true);
+
+    const whackState: State = {
+      ...base,
+      battle: { ...formation, phase: "check", check: whackCheck },
+    };
+    const wView = battleView(world, whackState);
+    const wGeo = computeBattleCheckGeometry(world, whackState, wView, layout, 1280, 720);
+    expect(battleCheckOverlay(wView, wGeo, dummyAtlas, dummyAtlas)?.kind).toBe("whack");
+    expect(BATTLE_CHECKS_V2_ATLAS).toBe("assets/battle/battle-checks-v2.json");
+    expect(keepsBattleArrows("which-one")).toBe(true);
+    expect(keepsBattleArrows("ring")).toBe(false);
+
+    // Health state & party card formatting
+    expect(classifyBattleHealthState(5, 5)).toBe("ok");
+    expect(classifyBattleHealthState(2, 4)).toBe("caution");
+    expect(classifyBattleHealthState(1, 5)).toBe("danger");
+    expect(classifyBattleHealthState(0, 5)).toBe("resting");
+    const dangerMember: BattleMemberVitalsView = {
+      id: "sue",
+      name: "Sue",
+      level: 2,
+      life: 1,
+      lifeMax: 5,
+      energy: 4,
+      energyMax: 4,
+      magic: 0,
+      magicMax: 4,
+      active: true,
+      resting: false,
+    };
+    const card = describeBattlePartyCard({ name: "Sue", mood: "flustered" }, dangerMember);
+    expect(card).toMatchObject({
+      healthState: "danger",
+      showAlert: true,
+      mpEmpty: true,
+    });
+
+    // Touch tapTarget + Phase-2 popup edge
+    const touch = new TouchInput();
+    touch.tapTarget(2);
+    expect(combineInputFrames(blankInput(), touch.sample(), blankInput()).target).toBe(2);
+    const snapA: BattlePopupSnapshot = {
+      battleKey: "gull",
+      calm: 40,
+      energy: 5,
+      poppedCount: 0,
+      message: "Go!",
+      tick: 100,
+      bossPhase2: false,
+    };
+    expect(classifyBattlePopup(snapA, { ...snapA, bossPhase2: true, tick: 101 })).toEqual([
+      { kind: "peek", text: "PHASE 2! ⚡", side: "critter" },
+    ]);
+  });
+});
+
+describe("battle stage mood, choreography, snack theater, and Recover hit-stop guard", () => {
+  it("classifies stage moods, choreographs Together!/Combos/hit-stop, and previews", () => {
+    expect(battleStageMood(baseBattle(), baseBattleView(baseBattle()))).toBe("calm-normal");
+    const windup = baseBattle({ windUp: { feelings: ["grumpy"], popped: [false], left: 1 } });
+    expect(battleStageMood(windup, baseBattleView(windup, { puff: 2 }))).toBe("windup");
+    const ready = baseBattle({ sparkle: 3 });
+    expect(
+      battleStageMood(ready, baseBattleView(ready, { sparkle: { count: 3, max: 3, ready: true } })),
+    ).toBe("together-ready");
+    expect(battleStageMood(baseBattle({ phase: "check", command: "together" }), null)).toBe(
+      "together-active",
+    );
+    expect(battleStageMood(baseBattle({ phase: "soothed" }), null)).toBe("soothed");
+
+    // Together! active hops & VFX; Dual Combos VFX with reducedMotion parity
+    const active = computeBattleChoreography(
+      baseBattle({ phase: "check", command: "together", phaseTicks: 10 }),
+      null,
+      10,
+      partyIds,
+      partyCommands,
+    );
+    expect(active.fae.offsetY).toBeLessThan(-4);
+    expect(active.vfx.some((p) => p.texture === "energyRing")).toBe(true);
+
+    for (const combo of DUAL_COMBOS) {
+      const b = baseBattle({ phase: "check", command: combo.id, phaseTicks: 10 });
+      expect(isDualComboActive(b)).toBe(true);
+      const rm = computeBattleChoreography(b, null, 24, partyIds, partyCommands, true);
+      expect(rm.vfx.length).toBeGreaterThanOrEqual(8);
+      expect(rm.vfx.every((p) => p.rotation === 0)).toBe(true);
+    }
+
+    // 3-tick hit-stop squash & shake on GREAT, none on miss or after tick 3
+    const great = computeBattleChoreography(
+      baseBattle({ phase: "result", command: "soothe", lastGrade: "great", phaseTicks: 2 }),
+      null,
+      20,
+      partyIds,
+      partyCommands,
+    );
+    expect(great.hitStop).toBe(true);
+    expect(great.critter.scaleX).toBeCloseTo(1.12, 3);
+    expect(
+      computeBattleChoreography(
+        baseBattle({ phase: "result", command: "soothe", lastGrade: "miss", phaseTicks: 1 }),
+        null,
+        20,
+        partyIds,
+        partyCommands,
+      ).hitStop,
+    ).toBe(false);
+
+    // Relief Bloom petals on soothed/reward
+    const soothed = computeBattleChoreography(
+      baseBattle({ phase: "soothed", phaseTicks: 8 }),
+      null,
+      20,
+      partyIds,
+      partyCommands,
+    );
+    expect(soothed.vfx.filter((p) => p.texture === "petal")).toHaveLength(13);
+
+    // Command previews
+    const cmd: BattleCommand = {
+      id: "cast",
+      label: "Cast",
+      detail: null,
+      disabled: false,
+      feeling: null,
+    };
+    expect(battleCommandPreview(cmd, "Pup", null, true)).toContain("Splashes adjacent foes!");
+    expect(
+      battleCommandPreview({ ...cmd, id: "snack", disabled: true, detail: "×0" }, "Frog", null),
+    ).toBe("No snacks or treats left right now.");
+  });
+
+  it("choreographs snack, specialty treat, and favourite treat sharing theater", () => {
+    for (const critter of Object.values(world.critters)) {
+      const b = baseBattle({ phase: "result", command: "snack", message: critter.lines.snack });
+      expect(classifySnackTheater(b)).toBe("snack");
+    }
+    for (const treat of world.treats) {
+      const b = baseBattle({ phase: "result", command: "snack", message: treat.favouriteLine });
+      expect(classifySnackTheater(b)).toBe("favourite");
+    }
+
+    const idle = computeBattleChoreography(
+      baseBattle({ phase: "command" }),
+      null,
+      20,
+      partyIds,
+      partyCommands,
+    );
+    const snack = computeBattleChoreography(
+      baseBattle({
+        phase: "result",
+        command: "snack",
+        phaseTicks: 10,
+        message: "Fae shares a crunchy cracker.",
+      }),
+      null,
+      20,
+      partyIds,
+      partyCommands,
+    );
+    const treat = computeBattleChoreography(
+      baseBattle({
+        phase: "result",
+        command: "snack",
+        phaseTicks: 10,
+        message: "Fae shares a chilly Berry Swirl Cone.",
+      }),
+      null,
+      20,
+      partyIds,
+      partyCommands,
+    );
+    const fav = computeBattleChoreography(
+      baseBattle({
+        phase: "result",
+        command: "snack",
+        phaseTicks: 10,
+        message: "Crunchy Fish Crackers! Their favourite!",
+      }),
+      null,
+      20,
+      partyIds,
+      partyCommands,
+    );
+    expect(snack.fae.offsetY).toBeLessThan(idle.fae.offsetY - 5);
+    expect(treat.vfx.filter((p) => p.anchor === "between")).toHaveLength(4);
+    expect(fav.vfx.filter((p) => p.anchor === "between")).toHaveLength(7);
+
+    // Reduced motion keeps steady glow without bounce jitter
+    const rmFav = computeBattleChoreography(
+      baseBattle({
+        phase: "result",
+        command: "snack",
+        phaseTicks: 10,
+        message: "Their favourite!",
+      }),
+      null,
+      20,
+      partyIds,
+      partyCommands,
+      true,
+    );
+    expect(rmFav.fae.offsetY).toBeCloseTo(idle.fae.offsetY, 5);
+    expect(rmFav.vfx.every((p) => p.rotation === 0)).toBe(true);
+  });
+
+  it("guards Recover against stale hit-stop, emits battle-recover, and fires haptic", () => {
+    const staleRecover = baseBattle({
+      phase: "result",
+      command: "recover",
+      lastGrade: "great",
+      answered: true,
+      phaseTicks: 1,
+    });
+    const baseline = computeBattleChoreography(
+      baseBattle({ phase: "command" }),
+      null,
+      42,
+      partyIds,
+      partyCommands,
+    );
+    const recoverChoreo = computeBattleChoreography(
+      staleRecover,
+      baseBattleView(staleRecover, { activeActor: { id: "sue", name: "Sue" } }),
+      42,
+      partyIds,
+      partyCommands,
+    );
+    expect(recoverChoreo.hitStop).toBe(false);
+    expect(recoverChoreo.stageShake).toEqual({ x: 0, y: 0 });
+    expect(recoverChoreo.critter).toEqual(baseline.critter);
+    expect(recoverChoreo.vfx.some((p) => p.anchor === "critter")).toBe(false);
+
+    const plaza = createState(world, plazaFixture, 1);
+    const started = startBattle(world, plaza, world.critters["fountain-frog"]!);
+    const cmdState: State = {
+      ...plaza,
+      battle: { ...started, phase: "command", command: "soothe", lastGrade: "great" },
+    };
+    const recState: State = {
+      ...plaza,
+      battle: { ...started, phase: "result", command: "recover", lastGrade: "great" },
+    };
+    const cues = soundCues(cmdState, recState, world);
+    expect(cues).toContain("battle-recover");
+    expect(cues).not.toContain("battle-hit");
+    const haptic = hapticForTick(
+      { battle: cmdState.battle },
+      { battle: recState.battle },
+      ["battle-recover"],
+    );
+    expect(haptic).toBe("light");
+  });
+});

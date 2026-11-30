@@ -10,7 +10,7 @@ import { levelForXp, statsForCommand } from "../../src/core/levels";
 import { loadContent } from "../../src/content/load";
 import { parseScript } from "../../src/content/script";
 import { auditBattleEnvelopes } from "../audit-elevation";
-import { runE7FormationSim } from "./e7-formations";
+import { runE7FormationSim } from "./formations";
 
 // Replay the careful-player routes used by the story, then compare the Fae
 // level with the local encounter. The golden-path runs (Milestone 68) make

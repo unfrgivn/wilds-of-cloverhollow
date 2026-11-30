@@ -78,6 +78,7 @@ import {
   computeJournalScrollDelta,
   cycleIndex,
   isModalDismissKey,
+  JOURNAL_NOTES_HORIZONTAL_SELECTOR,
   stepGridCardIndex,
   type JournalNavDirection,
 } from "../../../src/ui/journal-nav";
@@ -1070,6 +1071,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(spreadBlock).toContain('event.key === "Home" || event.key === "End"');
     expect(spreadBlock).toContain("inspectableSlots()");
     expect(spreadBlock).toContain("optionsControls()");
+    expect(JOURNAL_NOTES_HORIZONTAL_SELECTOR).toContain("button.journal-audio");
+    expect(journalNavSrc).toContain("button.journal-audio:not([hidden])");
+    expect(journalNavSrc).toContain("button.journal-volume-slider:not([hidden])");
 
     expect(lanternIcon).toBe(lanternIconDirect);
     expect(fluteIcon).toBe(fluteIconDirect);

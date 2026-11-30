@@ -102,6 +102,7 @@ import {
 } from "../../../src/shell/overlay-gates";
 import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
 import { stepJournalPage } from "../../../src/ui/journal";
+import { stepJournalPage as stepJournalPageDirect } from "../../../src/ui/journal-chrome";
 import {
   HEADER_MUSIC_BOX_MARKUP,
   MUSIC_NOTE_MARKUP,
@@ -984,5 +985,13 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(cardSrc).toContain("event.repeat && noMod");
     expect(blessingsSrc).toContain('k === "ArrowUp"');
     expect(blessingsSrc).toContain(".journal-treasures-shelf button");
+
+    expect(stepJournalPage).toBe(stepJournalPageDirect);
+    const journalSrc = readFileSync("src/ui/journal.ts", "utf8");
+    const journalChromeSrc = readFileSync("src/ui/journal-chrome.ts", "utf8");
+    expect(journalChromeSrc).not.toContain("./journal\"");
+    expect(journalChromeSrc).not.toContain("./journal'");
+    expect(journalSrc.split("\n").length).toBeLessThan(275);
+    expect(journalChromeSrc.split("\n").length).toBeLessThan(150);
   });
 });

@@ -100,6 +100,7 @@ function buildVoiceAuditionRow(
   const meta = element("div", "journal-cast-voice-meta", row);
   const badge = textEl("span", "journal-cast-timbre", `♪ ${timbre.badge}`, meta);
   setAttribute(badge, "data-cast-timbre", timbre.badge);
+  badge.title = `Voice timbre: ${timbre.badge}`;
 
   const status = textEl("span", "journal-cast-voice-status", handlers.voiceStatus ?? "", meta);
   setAttrs(status, { role: "status", "aria-live": "polite", "aria-atomic": "true" });
@@ -116,6 +117,9 @@ function buildVoiceAuditionRow(
   setAttribute(wave, "aria-hidden", "true");
   for (let i = 0; i < 3; i += 1) element("span", "journal-cast-wave-bar", wave);
   textEl("span", "journal-cast-voice-label", "Say Hello!", voiceBtn);
+  const progress = element("span", "journal-cast-voice-progress", voiceBtn);
+  setAttribute(progress, "aria-hidden", "true");
+  element("span", "journal-cast-voice-progress-fill", progress);
   voiceBtn.addEventListener("click", () => handlers.onAuditionVoice());
   row.append(voiceBtn);
   return row;

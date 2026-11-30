@@ -147,6 +147,7 @@ import {
   createStarGemIcon,
   emptyGemFilterMessage,
   filterStarGems,
+  geodePipLabel,
   stepGemLedgerFilter,
 } from "../../../src/ui/journal-gems-ledger";
 import {
@@ -154,6 +155,7 @@ import {
   createStarGemIcon as createStarGemIconDirect,
   emptyGemFilterMessage as emptyGemFilterMessageDirect,
   filterStarGems as filterStarGemsDirect,
+  geodePipLabel as geodePipLabelDirect,
   stepGemLedgerFilter as stepGemLedgerFilterDirect,
 } from "../../../src/ui/journal-gems-card";
 import { isTier3SignatureSkill } from "../../../src/ui/journal-skill-book";
@@ -1973,10 +1975,11 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(filterStarGems).toBe(filterStarGemsDirect);
     expect(emptyGemFilterMessage).toBe(emptyGemFilterMessageDirect);
     expect(createStarGemIcon).toBe(createStarGemIconDirect);
+    expect(geodePipLabel).toBe(geodePipLabelDirect);
     const gemsLedgerSrc = readFileSync("src/ui/journal-gems-ledger.ts", "utf8");
     const gemsCardSrc = readFileSync("src/ui/journal-gems-card.ts", "utf8");
-    expect(gemsLedgerSrc.trimEnd().split("\n").length).toBeLessThan(195);
-    expect(gemsCardSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(gemsLedgerSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(gemsCardSrc.trimEnd().split("\n").length).toBeLessThan(170);
     expect(gemsCardSrc).not.toMatch(/from\s+["']\.\/journal-gems-ledger["']/);
     expect(gemsLedgerSrc).toContain('from "./journal-gems-card"');
     const matchedGemsCard = [...chunkGroups]
@@ -2114,5 +2117,74 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(mapControlsTs).toContain('setAttribute(stop, "title", label);');
     expect(mapObjectiveTs).toContain('root.removeAttribute("title");');
     expect(mapObjectiveTs).toContain('setAttribute(root, "title", label);');
+
+    // Milestone 566: Rainbow Geode interactive jump pips + Heart-to-Hearts Spotlight & tile
+    // tooltips (strict §1.2 Milo-nameless) + Cast Yearbook live voice audition progress sweep.
+    expect(
+      geodePipLabel({ name: "Sunbeam Star Gem", areaName: "Meadow Park", found: true }),
+    ).toBe("Sunbeam Star Gem (Meadow Park) — Jump to Star Gem");
+    expect(
+      geodePipLabel({ name: "Tidepool Star Gem", areaName: "Bubblegum Bay", found: false }),
+    ).toBe("Undiscovered Star Gem (Bubblegum Bay) — Jump to hint");
+
+    const gemsFiltersCss = readFileSync("src/ui/journal-gems-filters.css", "utf8");
+    const heartsArtTs = readFileSync("src/ui/journal-hearts-art.ts", "utf8");
+    const castVoiceTs = readFileSync("src/ui/journal-cast-voice.ts", "utf8");
+    const castVoiceCss = readFileSync("src/ui/journal-cast-voice.css", "utf8");
+
+    expect(gemsCardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(300);
+    expect(gemsLedgerSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(300);
+    expect(heartsArtTs.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(castVoiceTs.trimEnd().split("\n").length).toBeLessThan(198);
+
+    expect(gemsCardSrc).toContain('const pip = element("button", cls);');
+    expect(gemsCardSrc).toContain('pip.type = "button";');
+    expect(gemsCardSrc).toContain('setAttribute(pip, "aria-label", label);');
+    expect(gemsCardSrc).toContain("pip.title = label;");
+    expect(gemsCardSrc).toContain('pip.addEventListener("click", () => onSelect?.(entry.id));');
+    expect(gemsCardSrc).toContain("`Undiscovered Star Gem · ${entry.areaName}`");
+    expect(gemsLedgerSrc).toContain("const focusGem = (gemId: string): void => {");
+    expect(gemsLedgerSrc).toContain('activeFilter = "all";');
+    expect(gemsLedgerSrc).toContain('target.classList.add("is-jump-highlight");');
+    expect(gemsLedgerSrc).toContain("buildGeodePip(entry, focusGem)");
+    expect(gemsLedgerSrc).toContain("(filterGroup.contains(active) || geode.contains(active))");
+
+    expect(gemsFiltersCss).toContain("button.journal-gems-geode-pip");
+    expect(gemsFiltersCss).toContain("button.journal-gems-geode-pip:focus-visible");
+    expect(gemsFiltersCss).toContain(".journal-gem-tile.is-jump-highlight");
+    expect(gemsFiltersCss).toContain("@media (forced-colors: active)");
+    expect(gemsFiltersCss).toContain("#6b9e56");
+    expect(gemsFiltersCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(gemsFiltersCss).toContain("prefers-reduced-motion: reduce");
+    expect(gemsFiltersCss).toContain('data-reduced-motion="on"');
+    expect(gemsFiltersCss).toContain("-webkit-touch-callout: none");
+    const gemKf = /@keyframes\s+gem-jump-highlight\s*\{[\s\S]*?\n\}/.exec(gemsFiltersCss);
+    expect(gemKf).not.toBeNull();
+    expect(gemKf?.[0] ?? "").not.toMatch(/\bscale\s*\(/i);
+
+    expect(heartsArtTs).toContain('tile.title = `Read "${titleText}" keepsake memory (Enter)`;');
+    expect(heartsArtTs).toContain("tile.title = `Ready to share at ${meta.locationLabel}`;");
+    expect(heartsArtTs).toContain("tile.title = `Locked — ${meta.unlockHint}`;");
+    expect(heartsArtTs).toContain('backBtn.title = "Back to Heart-to-Hearts album (Esc)";');
+    expect(heartsArtTs).toContain('"Previous memory (← / [)"');
+    expect(heartsArtTs).toContain('"Next memory (→ / ])"');
+    expect(heartsArtTs).not.toContain("Locked — Milo");
+
+    expect(castVoiceTs).toContain("badge.title = `Voice timbre: ${timbre.badge}`;");
+    expect(castVoiceTs).toContain('element("span", "journal-cast-voice-progress", voiceBtn)');
+    expect(castVoiceTs).toContain('element("span", "journal-cast-voice-progress-fill", progress)');
+    expect(castVoiceCss).toContain(".journal-cast-voice-progress");
+    expect(castVoiceCss).toContain(".journal-cast-voice-progress-fill");
+    expect(castVoiceCss).toContain("@media (forced-colors: active)");
+    expect(castVoiceCss).toContain("#6b9e56");
+    expect(castVoiceCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(castVoiceCss).toContain("prefers-reduced-motion: reduce");
+    expect(castVoiceCss).toContain('data-reduced-motion="on"');
+    expect(castVoiceCss).toContain("-webkit-touch-callout: none");
+    const voiceKf = /@keyframes\s+journal-cast-voice-sweep\s*\{[\s\S]*?\n\}/.exec(castVoiceCss);
+    expect(voiceKf).not.toBeNull();
+    expect(voiceKf?.[0] ?? "").not.toMatch(/\bscale\s*\(/i);
+    expect(voiceKf?.[0] ?? "").toContain("width: 0%");
+    expect(voiceKf?.[0] ?? "").toContain("width: 100%");
   });
 });

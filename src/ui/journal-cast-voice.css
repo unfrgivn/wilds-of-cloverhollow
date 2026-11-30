@@ -28,8 +28,9 @@
 .journal-cast-voice-status:empty { display: none; }
 
 .journal-cast-voice-btn {
+  position: relative; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 0 0 auto;
-  min-height: 26px; padding: 2px 10px; box-sizing: border-box;
+  min-height: 26px; padding: 2px 10px 4px; box-sizing: border-box;
   border: 2px solid var(--sticker-ink); border-radius: 999px;
   background: linear-gradient(180deg, #eff8dc 0%, #d4ebb0 100%);
   box-shadow: inset 0 0 0 1.5px #fffef7, 0 1.5px 0 #47321f33;
@@ -45,6 +46,26 @@
 }
 
 .journal-cast-voice-btn:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+.journal-cast-voice-progress {
+  position: absolute; left: 8px; right: 8px; bottom: 1.5px; height: 3px;
+  border-radius: 999px; background: rgb(71 50 31 / 0.22);
+  pointer-events: none; overflow: hidden; opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+.journal-cast-voice-btn.is-speaking .journal-cast-voice-progress { opacity: 1; }
+.journal-cast-voice-progress-fill {
+  display: block; width: 0%; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, #6b9e56 0%, #4d8a5e 55%, #b86814 100%);
+}
+.journal-cast-voice-btn.is-speaking .journal-cast-voice-progress-fill {
+  animation: journal-cast-voice-sweep 460ms linear forwards;
+}
+
+@keyframes journal-cast-voice-sweep {
+  from { width: 0%; }
+  to { width: 100%; }
+}
 
 .journal-cast-wave {
   display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; flex: 0 0 auto;
@@ -74,14 +95,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journal-cast-voice-btn { transition: none; }
+  .journal-cast-voice-btn, .journal-cast-voice-progress { transition: none; }
   .journal-cast-voice-btn:hover { transform: none; }
   .journal-cast-voice-btn.is-speaking .journal-cast-wave-bar { animation: none; transform: none; }
+  .journal-cast-voice-btn.is-speaking .journal-cast-voice-progress-fill {
+    animation: none; width: 100%;
+  }
 }
-:root[data-reduced-motion="on"] .journal-cast-voice-btn { transition: none; }
+:root[data-reduced-motion="on"] .journal-cast-voice-btn,
+:root[data-reduced-motion="on"] .journal-cast-voice-progress { transition: none; }
 :root[data-reduced-motion="on"] .journal-cast-voice-btn:hover { transform: none; }
 :root[data-reduced-motion="on"] .journal-cast-voice-btn.is-speaking .journal-cast-wave-bar {
   animation: none; transform: none;
+}
+:root[data-reduced-motion="on"]
+  .journal-cast-voice-btn.is-speaking
+  .journal-cast-voice-progress-fill {
+  animation: none; width: 100%;
 }
 
 @media (max-height: 500px) and (min-width: 681px) {
@@ -103,5 +133,11 @@
 }
 
 :root[data-touch="on"] .journal-cast-voice-btn {
-  min-height: 44px; padding: 4px 12px; font-size: 11px;
+  min-height: 44px; padding: 4px 12px 6px; font-size: 11px;
+}
+
+@media (forced-colors: active) {
+  .journal-cast-voice-btn:focus-visible { outline: 3px solid Highlight; }
+  .journal-cast-voice-progress { background: Canvas; border: 1px solid CanvasText; }
+  .journal-cast-voice-progress-fill { background: Highlight; forced-color-adjust: none; }
 }

@@ -153,10 +153,15 @@ export function buildHeartTile(
     const hint = element("span", "journal-heart-read", metaRow);
     setAttribute(hint, "aria-hidden", "true"); hint.textContent = "Read ›";
     setAttribute(tile, "aria-label", `${titleText}. Press Enter to read keepsake memory.`);
+    tile.title = `Read "${titleText}" keepsake memory (Enter)`;
     tile.addEventListener("click", () => onInspect?.(entry));
   } else if (state === "ready") {
     element("span", "journal-heart-visit", metaRow).textContent = `Visit: ${meta.locationLabel}`;
-  } else element("span", "journal-heart-who", metaRow).textContent = meta.participantsLabel;
+    tile.title = `Ready to share at ${meta.locationLabel}`;
+  } else {
+    element("span", "journal-heart-who", metaRow).textContent = meta.participantsLabel;
+    tile.title = `Locked — ${meta.unlockHint}`;
+  }
   return tile;
 }
 
@@ -176,12 +181,16 @@ export function buildHeartSpotlight(
   const backBtn = makeHeartButton(
     "journal-hearts-spot-back", "Back to Heart-to-Hearts album", "← Back to Album",
   );
+  backBtn.title = "Back to Heart-to-Hearts album (Esc)";
   backBtn.addEventListener("click", handlers.onBack); bar.append(backBtn);
   if (shared.length > 1) {
     const pager = element("div", "journal-hearts-spot-pager", bar);
     setAttribute(pager, "role", "group"); setAttribute(pager, "aria-label", "Browse memories");
-    const stepBtn = (cls: string, aria: string, glyph: string, nav: string, d: -1 | 1) => {
+    const stepBtn = (
+      cls: string, aria: string, title: string, glyph: string, nav: string, d: -1 | 1,
+    ) => {
       const btn = makeHeartButton(`journal-hearts-spot-nav ${cls}`, aria, glyph);
+      btn.title = title;
       setAttribute(btn, "data-spot-nav", nav);
       btn.addEventListener("click", () => handlers.onStep(d)); return btn;
     };
@@ -189,8 +198,10 @@ export function buildHeartSpotlight(
     const indexEl = element("span", "journal-hearts-spot-index");
     setAttribute(indexEl, "aria-live", "polite"); setAttribute(indexEl, "aria-atomic", "true");
     indexEl.textContent = `${idx + 1} / ${shared.length}`;
-    pager.append(stepBtn("is-prev", "Previous memory", "‹", "prev", -1), indexEl,
-      stepBtn("is-next", "Next memory", "›", "next", 1));
+    pager.append(
+      stepBtn("is-prev", "Previous memory", "Previous memory (← / [)", "‹", "prev", -1), indexEl,
+      stepBtn("is-next", "Next memory", "Next memory (→ / ])", "›", "next", 1),
+    );
   }
   const hero = element("div", "journal-hearts-spot-hero", root);
   hero.style.borderLeftColor = meta.accent;

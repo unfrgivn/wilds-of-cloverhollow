@@ -78,34 +78,28 @@ function stepTick(
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
   if (state.battle !== null) {
-    return {
-      state: stepBattle(
-        world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
-      ),
-      events: [],
-    };
+    return { state: stepBattle(
+      world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
+    ), events: [] };
   }
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
-    const stepped = stepArcade(world, state, input, gentleTiming, weatherMode);
-    return { state: { ...nextBase, arcade: stepped.arcade, prizes: stepped.prizes,
-      tickets: stepped.tickets, snacks: stepped.snacks,
-      ...(stepped.coins === undefined ? {} : { coins: stepped.coins }),
-      ...(stepped.rng === undefined ? {} : { rng: stepped.rng }),
-      ...(stepped.caughtFish === undefined ? {} : { caughtFish: stepped.caughtFish }),
+    const s = stepArcade(world, state, input, gentleTiming, weatherMode);
+    return { state: { ...nextBase, arcade: s.arcade, prizes: s.prizes,
+      tickets: s.tickets, snacks: s.snacks,
+      ...(s.coins === undefined ? {} : { coins: s.coins }),
+      ...(s.rng === undefined ? {} : { rng: s.rng }),
+      ...(s.caughtFish === undefined ? {} : { caughtFish: s.caughtFish }),
     }, events: [] };
   }
   if (state.dialogue !== null) {
     const res = dialogueStep(world, state, input, textSpeed, gentleTiming);
-    if (res.state.dialogue === null && res.state.cutscene?.dialogueWaiting === true) {
-      return { state: resumeCutsceneAfterDialogue(world, res.state), events: res.events };
-    }
-    return res;
+    return res.state.dialogue === null && res.state.cutscene?.dialogueWaiting === true
+      ? { state: resumeCutsceneAfterDialogue(world, res.state), events: res.events } : res;
   }
-  if (state.cutscene !== undefined) {
+  if (state.cutscene !== undefined)
     return stepCutscene(world, state, input, (w, s, knot) => openTalkForCutscene(w, s, knot));
-  }
   const menuEdge = input.menu && !state.previousInput.menu;
   const cancelEdge = input.cancel && !state.previousInput.cancel;
   const lanternEdge = input.lantern === true && state.previousInput.lantern !== true;
@@ -114,8 +108,7 @@ function stepTick(
   if (state.journalOpen) return {
     state: { ...state, tick: state.tick + 1, journalOpen: !(cancelEdge || menuEdge),
       previousInput: { ...input }, party: restingParty(state.party),
-      motion: { ...state.motion, moving: false } },
-    events: [],
+      motion: { ...state.motion, moving: false } }, events: [],
   };
   if (state.playground?.active !== undefined && state.transition === null) {
     const solid = solidArea(world, state, area);

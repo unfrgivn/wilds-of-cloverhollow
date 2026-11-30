@@ -77,37 +77,29 @@ export function extractInkCurrentTags(inkJson: string): string[] {
 
 /** Parses Ink presentation camera tags (`cam: x,y`, `zoom: z`, `shake: s`). */
 export function parseCameraTags(tags: readonly string[]): CameraDirective {
-  let focus: Point | undefined;
-  let zoom: number | undefined;
-  let shake: number | undefined;
+  let focus: Point | undefined; let zoom: number | undefined; let shake: number | undefined;
   for (const raw of tags) {
     const trimmed = raw.trim().replace(/^#\s*/, "");
     const camMatch = CAM_TAG_RE.exec(trimmed);
     if (camMatch !== null) {
-      const x = Number(camMatch[1]);
-      const y = Number(camMatch[2]);
+      const x = Number(camMatch[1]); const y = Number(camMatch[2]);
       if (Number.isFinite(x) && Number.isFinite(y)) focus = { x, y };
       continue;
     }
     const zoomMatch = ZOOM_TAG_RE.exec(trimmed);
     if (zoomMatch !== null) {
-      const value = Number(zoomMatch[1]);
-      if (Number.isFinite(value) && value > 0) {
-        zoom = clamp(value, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM);
-      }
+      const v = Number(zoomMatch[1]);
+      if (Number.isFinite(v) && v > 0) zoom = clamp(v, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM);
       continue;
     }
     const shakeMatch = SHAKE_TAG_RE.exec(trimmed);
     if (shakeMatch !== null) {
       const value = Number(shakeMatch[1]);
-      if (Number.isFinite(value) && value >= 0) {
-        shake = clamp(value, 0, 1);
-      }
+      if (Number.isFinite(value) && value >= 0) shake = clamp(value, 0, 1);
     }
   }
   return {
-    ...(focus !== undefined ? { focus } : {}),
-    ...(zoom !== undefined ? { zoom } : {}),
+    ...(focus !== undefined ? { focus } : {}), ...(zoom !== undefined ? { zoom } : {}),
     ...(shake !== undefined ? { shake } : {}),
   };
 }

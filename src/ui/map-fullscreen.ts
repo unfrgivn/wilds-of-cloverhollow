@@ -71,12 +71,12 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
 
   const viewSize = (): { w: number; h: number } => {
     const rect = viewport.getBoundingClientRect();
-    const w = rect.width > 0 ? rect.width : window.innerWidth || 1280;
-    const h = rect.height > 0 ? rect.height : window.innerHeight || 720;
-    return { w, h };
+    return {
+      w: rect.width > 0 ? rect.width : window.innerWidth || 1280,
+      h: rect.height > 0 ? rect.height : window.innerHeight || 720,
+    };
   };
   const areLandmarksVisible = (): boolean => landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM);
-
   const syncSelectionClasses = (): void => {
     const filtering = activeFilter !== "all";
     setAttribute(world, "data-atlas-filter", activeFilter);
@@ -102,27 +102,21 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       const pin = landId === null ? undefined : latestPins.get(landId);
       const matches = pin !== undefined && matchesAtlasFilter(pin, activeFilter);
       node.classList.toggle("is-filter-dim", filtering && !matches);
-      const picked = selection?.kind === "landmark" && selection.id === lmId;
-      node.classList.toggle("is-selected", picked);
+      node.classList.toggle("is-selected", selection?.kind === "landmark" && selection.id === lmId);
     }
   };
-
   const syncHudState = (): void => {
-    const showLandmarks = areLandmarksVisible();
-    landmarksLayer.hidden = !showLandmarks;
+    const showLandmarks = areLandmarksVisible(); landmarksLayer.hidden = !showLandmarks;
     setAttribute(overlay, "data-landmarks", showLandmarks ? "on" : "off");
     const { w, h } = viewSize();
     const goalTarget = latestView === null ? null : resolveMapStoryObjectiveLand(latestView);
     hud.syncZoom(vp.zoom, minMapZoom(w, h), MAP_MAX_ZOOM, goalTarget !== null);
     if (latestView === null) return;
-    hud.syncTop({
-      view: latestView, pins: [...latestPins.values()], activeFilter,
+    hud.syncTop({ view: latestView, pins: [...latestPins.values()], activeFilter,
       landmarksVisible: showLandmarks,
-      revealedLandmarks: latestLandmarks.filter((lm) => lm.revealed).length,
-    });
-    hud.syncInspector({
-      view: latestView, pins: latestPins, landmarks: latestLandmarks, activeFilter, selection,
-    });
+      revealedLandmarks: latestLandmarks.filter((lm) => lm.revealed).length });
+    hud.syncInspector({ view: latestView, pins: latestPins, landmarks: latestLandmarks,
+      activeFilter, selection });
   };
 
   const applyViewport = (next: MapViewport, smooth: boolean): void => {

@@ -25,18 +25,10 @@ import { cometGalleryView } from "./comet-gallery";
 import { skeeGalleryView } from "./skee-gallery";
 import { tacoGalleryView } from "./taco-gallery";
 import {
-  GALLERY_DEFAULT_DIALOGUE,
-  GALLERY_DIALOGUE_VIEWS,
-  buildGalleryBattleCheck,
-  buildGalleryBattleHudView,
-  buildGalleryCommandMenuView,
-  buildGalleryCreditsEntries,
-  buildGalleryFeelingBubble,
-  buildGalleryJournalView,
-  buildGalleryTitleView,
-  buildGalleryWindUpBubbles,
-  galleryBattleDialogue,
-  galleryBattleTalk,
+  GALLERY_DEFAULT_DIALOGUE, GALLERY_DIALOGUE_VIEWS, buildGalleryBattleCheck,
+  buildGalleryBattleHudView, buildGalleryCommandMenuView, buildGalleryCreditsEntries,
+  buildGalleryFeelingBubble, buildGalleryJournalView, buildGalleryTitleView,
+  buildGalleryWindUpBubbles, galleryBattleDialogue, galleryBattleTalk,
 } from "./ui-gallery-fixtures";
 import calibrationData from "../../public/assets/arcade/claw-machine.json";
 import skeeCalibrationData from "../../public/assets/arcade/skee-lane.json";

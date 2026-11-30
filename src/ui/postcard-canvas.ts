@@ -2,23 +2,14 @@ import type { CozyWeatherKind } from "../core/weather";
 import { getPostcardFrame, type PostcardFrameId } from "../platform/postcard-album";
 import { getPostcardStamp, type PostcardStampId } from "../platform/postcard-stamps";
 import {
-  drawFourPointStar,
-  paintStationeryBackground,
-  paintStationeryPhotoAccent,
-  stationeryPalette,
+  drawFourPointStar, paintStationeryBackground, paintStationeryPhotoAccent, stationeryPalette,
   type StationeryPalette,
 } from "./postcard-frame-paint";
 import { drawPostcardCornerStamp, postcardStampReserve } from "./postcard-stamp-paint";
 
 export type { PostcardFrameId } from "../platform/postcard-album";
 export type { PostcardStampId } from "../platform/postcard-stamps";
-
-export type ComposedPostcard = {
-  dataUrl: string;
-  width: number;
-  height: number;
-};
-
+export type ComposedPostcard = { dataUrl: string; width: number; height: number };
 export type PostcardImageSource = HTMLCanvasElement | HTMLImageElement;
 
 function isImageElement(source: PostcardImageSource): source is HTMLImageElement {

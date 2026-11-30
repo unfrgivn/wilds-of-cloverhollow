@@ -8,24 +8,15 @@ export const DEFAULT_OVERWORLD_TAP_RADIUS = 96;
 export const DEFAULT_OVERWORLD_TAP_PLAYER_TRAVEL = 20;
 
 export type OverworldPointerEvent = {
-  pointerId: number;
-  pointerType: string;
-  button: number;
-  clientX: number;
-  clientY: number;
-  preventDefault: () => void;
+  pointerId: number; pointerType: string; button: number;
+  clientX: number; clientY: number; preventDefault: () => void;
 };
-
+export type OverworldPointerEventType =
+  | "pointerdown" | "pointermove" | "pointerup" | "pointercancel"
+  | "lostpointercapture" | "contextmenu";
 export type OverworldPointerTarget = {
   addEventListener: (
-    type:
-      | "pointerdown"
-      | "pointermove"
-      | "pointerup"
-      | "pointercancel"
-      | "lostpointercapture"
-      | "contextmenu",
-    listener: (event: OverworldPointerEvent) => void,
+    type: OverworldPointerEventType, listener: (event: OverworldPointerEvent) => void,
   ) => void;
   setPointerCapture?: (pointerId: number) => void;
 };

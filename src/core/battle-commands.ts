@@ -1,33 +1,17 @@
 import type {
-  Battle,
-  BattleView,
-  Critter,
-  FeelingId,
-  FluteAssistKind,
-  Grade,
-  State,
-  TreatTrayItem,
-  World,
+  Battle, BattleView, Critter, FeelingId, FluteAssistKind, Grade, State, TreatTrayItem, World,
 } from "./types";
 import { commandTargetScope } from "./battle-formations";
 import { skillsCommandSlot } from "./battle-skills";
 import {
-  activeBattleActor,
-  battleMemberVitals,
-  battleTurnRoster,
-  breatheMessage,
-  inTalkMode,
+  activeBattleActor, battleMemberVitals, battleTurnRoster, breatheMessage, inTalkMode,
   recoverMessage,
 } from "./battle-vitals";
 import { availableDualCombos } from "./combos";
 import { hasEncoreModifier } from "./encore";
 import { answers } from "./feelings";
 import type { runInk } from "./ink";
-import {
-  recoverHealAmountForMember,
-  recoverMagicCost,
-  treatMagicValue,
-} from "./vitals";
+import { recoverHealAmountForMember, recoverMagicCost, treatMagicValue } from "./vitals";
 
 export { activeBattleActor, battleTurnRoster, breatheMessage, inTalkMode, recoverMessage };
 

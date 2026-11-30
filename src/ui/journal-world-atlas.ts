@@ -58,6 +58,9 @@ export function formatExploredAtlasCount(explored: number, total: number): strin
 }
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
+const isAtlasVisited = (entry: WorldAtlasEntry, visited: ReadonlySet<string>): boolean =>
+  entry.isCurrent || visited.has(entry.id) ||
+  (entry.id === "quiet-house" && visited.has("milo-house"));
 function makeAreaItem(
   entry: WorldAtlasEntry, onOpen: (e: WorldAtlasEntry) => void, visited: boolean,
 ): HTMLElement {
@@ -164,10 +167,7 @@ export function createJournalWorldAtlas(
     if (spotlightId !== null && spot === undefined) spotlightId = null;
     const visitedList = getVisitedAreas();
     const visitedSet = new Set(visitedList);
-    const isEntryVisited = (entry: WorldAtlasEntry): boolean =>
-      entry.isCurrent || visitedSet.has(entry.id) ||
-      (entry.id === "quiet-house" && visitedSet.has("milo-house"));
-    const visitedCount = summary.entries.filter(isEntryVisited).length;
+    const visitedCount = summary.entries.filter((e) => isAtlasVisited(e, visitedSet)).length;
     const visitedKey = `${visitedCount}:${visitedList.join(",")}`;
     const nextSig = atlasRenderSignature(
       summary, activeFilter, spotlightId, playingTrack, visitedKey,
@@ -215,7 +215,7 @@ export function createJournalWorldAtlas(
         l.revealed ? `Show ${l.landName}` : "Show uncharted land", !l.revealed)),
     );
     grid.replaceChildren(
-      ...visible.map((entry) => makeAreaItem(entry, openSpotlight, isEntryVisited(entry))),
+      ...visible.map((e) => makeAreaItem(e, openSpotlight, isAtlasVisited(e, visitedSet))),
     );
     const activeLand = summary.lands.find((land) => land.landId === activeFilter);
     footer.classList.toggle("is-complete", complete && activeFilter === "all");
@@ -284,7 +284,7 @@ export function createJournalWorldAtlas(
       if (noMod && (key === "Home" || key === "End")) {
         stop(); jumpSpotlight(key === "Home" ? "first" : "last"); return true;
       }
-      if (noMod && (key === "h" || key === "H") && latestSummary !== undefined) {
+      if (!event.repeat && noMod && (key === "h" || key === "H") && latestSummary !== undefined) {
         const here = latestSummary.entries.find((e) => e.isCurrent && e.revealed);
         if (here !== undefined) {
           stop(); if (activeFilter !== "all") activeFilter = here.landId;
@@ -308,12 +308,31 @@ export function createJournalWorldAtlas(
       stop(); selectFilter(stepWorldAtlasFilter(activeFilter, latestSummary.lands, bDelta), true);
       return true;
     }
-    if (noMod && (key === "h" || key === "H") && latestSummary !== undefined) {
+    if (!event.repeat && noMod && (key === "h" || key === "H") && latestSummary !== undefined) {
       const here = latestSummary.entries.find((e) => e.isCurrent);
       if (here !== undefined) {
         stop(); selectFilter(here.landId, true);
         const cur = grid.querySelector<HTMLElement>(".journal-world-atlas-item.is-current");
-        cur?.scrollIntoView?.({ block: "nearest" }); return true;
+        cur?.focus({ preventScroll: true }); cur?.scrollIntoView?.({ block: "nearest" });
+        return true;
+      }
+    }
+    if (!event.repeat && noMod && (key === "u" || key === "U") && latestSummary !== undefined) {
+      const seen = new Set(getVisitedAreas());
+      const unvisited = latestSummary.entries.filter((e) => e.revealed && !isAtlasVisited(e, seen));
+      if (unvisited.length > 0) {
+        const curArea = active instanceof HTMLElement ? active.getAttribute("data-area") : null;
+        const curIdx = curArea === null ? -1 : unvisited.findIndex((e) => e.id === curArea);
+        const step = event.shiftKey ? -1 : 1;
+        const idx = curIdx === -1 ? 0 : (curIdx + step + unvisited.length) % unvisited.length;
+        const target = unvisited[idx];
+        if (target !== undefined) {
+          stop();
+          if (activeFilter !== "all" && activeFilter !== target.landId) selectFilter("all", false);
+          const el = grid.querySelector<HTMLElement>(`[data-area="${target.id}"]`);
+          el?.focus({ preventScroll: true }); el?.scrollIntoView?.({ block: "nearest" });
+          options?.onStep?.(); return true;
+        }
       }
     }
     if (latestSummary !== undefined) {

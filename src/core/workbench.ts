@@ -1,16 +1,8 @@
 import { addTreat } from "./battle-view";
 import {
-  availableStarScraps,
-  bloomCount,
-  emptyGardenBeds,
-  isBloomId,
-  withGarden,
-  type CraftedSnackSpec,
-  type GardenContent,
-  type ToolId,
-  type ToolTier,
-  type ToolTiers,
-  type ToolUpgradeSpec,
+  availableStarScraps, bloomCount, emptyGardenBeds, isBloomId, withGarden,
+  type CraftedSnackSpec, type GardenContent, type ToolId, type ToolTier,
+  type ToolTiers, type ToolUpgradeSpec,
 } from "./garden";
 import type { State, TreatItem, World } from "./types";
 

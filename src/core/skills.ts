@@ -1,20 +1,9 @@
 import type {
-  ChainSpec,
-  ChargeSpec,
-  CommandTargetScope,
-  FeelingId,
-  Grade,
-  RingSpec,
-  SpinSnagSpec,
-  State,
-  World,
+  ChainSpec, ChargeSpec, CommandTargetScope, FeelingId, Grade, RingSpec, SpinSnagSpec,
+  State, World,
 } from "./types";
 import {
-  levelForXp,
-  statsForCommand,
-  vitalCapsForMember,
-  xpProgressForXp,
-  type XpLevelProgress,
+  levelForXp, statsForCommand, vitalCapsForMember, xpProgressForXp, type XpLevelProgress,
 } from "./levels";
 import type { BattleStatusId } from "./statuses";
 

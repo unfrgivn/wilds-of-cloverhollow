@@ -2902,14 +2902,20 @@ ios/            Capacitor iOS project (from Milestone 4).
   - **Pushables, Sliding Snowballs & Companion Hold-Switches:** pushable crates
     and rocks move cleanly clamped to walkable/solid polygons; `slides: true`
     snowballs glide smoothly until hitting a solid or snapping onto an open
-    pressure plate; `companionHold: true` pressure plates allow Fae to press
-    Confirm (`Hold` / `Call Back`) to station a party companion (softly
-    preferring `preferredCompanion`, e.g., Jordan, with fallback to any other
-    free companion) on the plate while remaining companions follow Fae. Plates
-    with optional `requiredCompanion?: string` strictly require that named
-    companion (ignoring Fae, other companions, and pushables, with no fallback).
-    `PuzzleGoalDef` also supports optional `minPartySize?: number` (integer
-    `>= 1`) gating goal completion on active companion count (`state.party.length`).
+    pressure plate; standing beside or facing any displaced, non-sliding
+    pushable in an area with unsolved puzzle goals offers a lower-priority
+    `"Reset"` confirm action (`reset-pushable`) returning it cleanly to its
+    home position (clearing any overlapping displaced pushables and nudging Fae
+    clear if she stands on its home spot) without disturbing other placed
+    pushables or companion-held plates; `companionHold: true` pressure plates
+    allow Fae to press Confirm (`Hold` / `Call Back`) to station a party
+    companion (softly preferring `preferredCompanion`, e.g., Jordan, with
+    fallback to any other free companion) on the plate while remaining
+    companions follow Fae. Plates with optional `requiredCompanion?: string`
+    strictly require that named companion (ignoring Fae, other companions, and
+    pushables, with no fallback). `PuzzleGoalDef` also supports optional
+    `minPartySize?: number` (integer `>= 1`) gating goal completion on active
+    companion count (`state.party.length`).
   - **Seven Retrofitted Signature Areas** (all existing golden-path Ink flows
     and all 74 prior sim scripts remain 100% compatible and bit-identical):
     `gym` (`gym-crate` + `gym-plate` + `gym-lever` -> `gym-supply-puzzle`),
@@ -9577,7 +9583,9 @@ trunks keep its two exits.
     when Key Hints is on or while the butterfly is active, suppressed under
     `:root[data-touch="on"]` during `vista`, `discovery`, and `playground` in
     addition to modal/battle/dialogue/photo/travel states, Milestone 283 / Track
-    E19AO), or automatically when petting Maddie while enabled. Displays a
+    E19AO). Petting Maddie with `Confirm` (`Z` / `Enter` / `Space`) stays a pure
+    petting interaction (hearts/purr/animation) and does not summon the hint or
+    wayfinder. Displays a
     non-blocking cream storybook bubble (`.maddie-hint`, `role="status"`,
     `aria-live="polite"`, auto-fading after `5500 ms`, suppressed across all
     modal/dialogue/battle/cutscene/photo/vista/discovery/playground/banner

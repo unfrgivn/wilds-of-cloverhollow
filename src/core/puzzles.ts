@@ -6,8 +6,9 @@ import { stepLassoSwing, triggerLasso } from "./puzzles-lasso";
 import {
   DEFAULT_PLATE_RADIUS, DEFAULT_PUSHABLE_RADIUS, availableHoldCompanion, evaluatePuzzleGoals,
   facingBetween, isPuzzleSolved, isSteppingStoneGroupLit, mirrorOrientation, nearbyResonanceBell,
-  nudgeOutOfUnlitGaps, pruneAreaState, pushablePosition, rotateOrientation, targetPuzzleAction,
-  type AreaPuzzleState, type PressurePlateDef, type PushableLiveState, type PuzzleActionTarget,
+  nudgeOutOfUnlitGaps, pruneAreaState, pushablePosition, resetPushable, rotateOrientation,
+  targetPuzzleAction, type AreaPuzzleState, type PressurePlateDef, type PushableLiveState,
+  type PuzzleActionTarget,
 } from "./puzzles-queries";
 
 export * from "./puzzles-queries";
@@ -24,6 +25,10 @@ export function applyPuzzleConfirm(
   input: State["previousInput"],
   action: PuzzleActionTarget,
 ): State {
+  if (action.kind === "reset-pushable") {
+    return resetPushable(world, area, state, input, action.id);
+  }
+
   if (action.kind === "play-bell") {
     const bell = area.puzzles?.bells?.find((item) => item.id === action.id);
     return bell === undefined ? state : openFluteWheel(state, input, bell);

@@ -608,5 +608,27 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(discoveryDataSrc.trimEnd().split("\n").length).toBeLessThan(210);
     expect(discoveryDataSrc).not.toMatch(/from\s+["']\.\/discovery-catalog["']/);
     expect(discoveryCatalogSrc).toContain('from "./discovery-data"');
+
+    // Milestone 578: Title Screen & Ending Credits zero-churn desktop hover tooltips.
+    const titleSrc = readFileSync("src/ui/title.ts", "utf8");
+    const creditsSrc = readFileSync("src/ui/credits.ts", "utf8");
+    expect(titleSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(290);
+    expect(creditsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(290);
+    expect(titleSrc).toContain(
+      'continueOption.button.title = "Continue saved adventure (Enter)";',
+    );
+    expect(titleSrc).toContain(
+      'newGameOption.button.title = "Start a new adventure in Cloverhollow";',
+    );
+    expect(titleSrc).toContain('yes.button.title = "Replace current save and start over";');
+    expect(titleSrc).toContain('no.button.title = "Keep current save and go back (Esc)";');
+    expect(titleSrc).toContain(
+      '`Open Storybook Save Bookmarks (${mode === "gamepad" ? "Y" : "B"})`',
+    );
+    expect(creditsSrc).toContain('screen.title = "Return to Title Screen (Enter / Space)";');
+    expect(creditsSrc).toContain('thanks.title = "Return to Title Screen (Enter / Space)";');
+    expect(creditsSrc).toContain(
+      'postcardFigure.title = "Click or press P/S to save · 1–4 / [/] Frame · T Stamp";',
+    );
   });
 });

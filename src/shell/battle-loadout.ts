@@ -80,6 +80,10 @@ export function projectBattleWeather(
     kind: res.kind, label: res.label, bonus, feelingsLabel, summary: `+${bonus} ${feelingsLabel}`,
   };
 }
+/** Formats active outdoor battle sky resonance into a concise Field Guide Peek line, or null. */
+export function formatPeekWeatherSummary(weather: BattleWeatherPillView | null): string | null {
+  return weather === null ? null : `${weather.label} · ${weather.summary} Calm resonance`;
+}
 const ENCORE_MODIFIER_CHIPS: Readonly<Record<EncoreModifierId, BattleEncoreChipView>> = {
   "brisk-breeze": {
     id: "brisk-breeze", icon: "⚡", label: "Brisk Breeze", shortLabel: "Brisk",

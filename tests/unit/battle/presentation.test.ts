@@ -25,6 +25,7 @@ import * as bossProfiles from "../../../src/core/boss-profiles";
 import * as bossProfilesExpansion from "../../../src/core/boss-profiles-expansion";
 import { combineInputFrames } from "../../../src/platform/gamepad";
 import { TouchInput } from "../../../src/platform/touch";
+import { setCozyWeatherMode } from "../../../src/platform/weather-prefs";
 import { critterFrameFacesRight } from "../../../src/render/animation";
 import * as battleCheckChoreography from "../../../src/render/battle-check-choreography";
 import * as battleCheckSkills from "../../../src/render/battle-check-choreography-skills";
@@ -62,7 +63,9 @@ import { areaEntityAtlases } from "../../../src/render/overworld-render";
 import { projectBattleCutin } from "../../../src/shell/battle-cutin";
 import {
   formatPeekEncoreSummary,
+  formatPeekWeatherSummary,
   projectBattleEncorePill,
+  projectBattleWeather,
 } from "../../../src/shell/battle-loadout";
 import {
   BATTLE_CHECKS_V2_ATLAS,
@@ -2380,4 +2383,99 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         'setAttribute(root, "aria-label", `${cutin.eyebrow} ${cutin.title}: ${cutin.subtitle}`);',
       );
     });
+
+  it("projects Battle Field Guide Peek (I) live SKY weather resonance row (M578)", () => {
+    expect(formatPeekWeatherSummary(null)).toBeNull();
+    expect(formatPeekWeatherSummary(projectBattleWeather("plaza", 0, "clear"))).toBeNull();
+    expect(formatPeekWeatherSummary(projectBattleWeather("bedroom", 0, "sunshower"))).toBeNull();
+    expect(formatPeekWeatherSummary(projectBattleWeather("plaza", 0, "sunshower"))).toBe(
+      "Rainbow Sunshower · +2 Curious/Hungry Calm resonance",
+    );
+    expect(formatPeekWeatherSummary(projectBattleWeather("woods", 0, "twilight-fireflies"))).toBe(
+      "Twilight Fireflies · +2 Curious/Grumpy Calm resonance",
+    );
+    expect(formatPeekWeatherSummary(projectBattleWeather("bay", 0, "breeze-petals"))).toBe(
+      "Blossom Breeze · +2 Zoomy/Bored Calm resonance",
+    );
+    expect(formatPeekWeatherSummary(projectBattleWeather("pass", 0, "snow-flurry"))).toBe(
+      "Snow Flurry · +2 Grumpy/Hungry Calm resonance",
+    );
+
+    const state = createState(world, plazaFixture);
+    const frogBattle = baseBattle({ critterId: "fountain-frog" });
+    try {
+      setCozyWeatherMode("sunshower");
+      const outdoorHud = buildBattleHudView({
+        world,
+        state: { ...state, area: "plaza", battle: frogBattle },
+        battle: baseBattleView(frogBattle),
+        partyCommands: { ...partyCommands },
+        paused: false,
+        canPeek: true,
+        peekOpen: true,
+        speakerPortrait: () => null,
+      });
+      expect(outdoorHud.weatherResonance?.kind).toBe("sunshower");
+      expect(outdoorHud.peek?.weatherNote).toBe(
+        "Rainbow Sunshower · +2 Curious/Hungry Calm resonance",
+      );
+
+      const indoorHud = buildBattleHudView({
+        world,
+        state: { ...state, area: "arcade", battle: frogBattle },
+        battle: baseBattleView(frogBattle),
+        partyCommands: { ...partyCommands },
+        paused: false,
+        canPeek: true,
+        peekOpen: true,
+        speakerPortrait: () => null,
+      });
+      expect(indoorHud.weatherResonance).toBeNull();
+      expect(indoorHud.peek?.weatherNote).toBeNull();
+
+      setCozyWeatherMode("clear");
+      const clearHud = buildBattleHudView({
+        world,
+        state: { ...state, area: "plaza", battle: frogBattle },
+        battle: baseBattleView(frogBattle),
+        partyCommands: { ...partyCommands },
+        paused: false,
+        canPeek: true,
+        peekOpen: true,
+        speakerPortrait: () => null,
+      });
+      expect(clearHud.weatherResonance).toBeNull();
+      expect(clearHud.peek?.weatherNote).toBeNull();
+    } finally {
+      setCozyWeatherMode("clear");
+    }
+
+    const loadoutTs = readFileSync("src/shell/battle-loadout.ts", "utf8");
+    const vmTs = readFileSync("src/shell/battle-view-model.ts", "utf8");
+    const peekTs = readFileSync("src/ui/battle-peek.ts", "utf8");
+    const peekCardTs = readFileSync("src/ui/battle-peek-card.ts", "utf8");
+    const weatherCss = readFileSync("src/ui/battle-weather-pill.css", "utf8");
+
+    expect(loadoutTs.trimEnd().split("\n").length).toBeLessThanOrEqual(290);
+    expect(vmTs.trimEnd().split("\n").length).toBeLessThan(270);
+    expect(peekTs.trimEnd().split("\n").length).toBeLessThanOrEqual(290);
+    expect(peekCardTs.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(weatherCss.trimEnd().split("\n").length).toBeLessThan(105);
+
+    expect(peekCardTs).toContain(
+      'const skyRow = makePeekRow("battle-peek-row is-sky", "SKY", "battle-peek-sky-text");',
+    );
+    expect(peekCardTs).toContain("peekOdds.row, skyRow.row,");
+    expect(weatherCss).toContain(".battle-peek-row.is-sky[hidden]");
+    expect(weatherCss).toContain(":root:has(.battle-peek-card:not([hidden])) .battle-weather-pill");
+    expect(weatherCss).toContain(".battle-peek-row.is-sky .battle-peek-label { color: #2c6b8e; }");
+    expect(weatherCss).toContain(".battle-peek-sky-text");
+    expect(weatherCss).toContain("@media (forced-colors: active)");
+    expect(weatherCss).toContain(":focus-visible");
+    expect(weatherCss).toContain("#6b9e56");
+    expect(weatherCss).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(weatherCss).toContain(':root[data-reduced-motion="on"]');
+    expect(weatherCss).toContain("-webkit-touch-callout: none");
+    expect(weatherCss).not.toMatch(/\bscale\s*\(/i);
+  });
 });

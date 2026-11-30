@@ -15,14 +15,14 @@ import type { DialogueView, SpeakerSide } from "../ui/sticker";
 import { projectBattleCutin, type BattleCutinView } from "./battle-cutin";
 import {
   formatPeekBlessingsSummary, formatPeekEncoreSummary, formatPeekPinsSummary,
-  projectBattleBlessings, projectBattleEncorePill, projectBattlePins, projectBattleWeather,
+  formatPeekWeatherSummary, projectBattleBlessings, projectBattleEncorePill,
+  projectBattlePins, projectBattleWeather,
   type BattleEncorePillView, type BattleLoadoutPin, type BattleWeatherPillView,
 } from "./battle-loadout";
 export type { BattleCutinView, BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView };
 type PortraitFn = (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
 let lastInkTagsInput = "";
 let lastInkTagsOutput: readonly string[] = [];
-
 /** Memoized pure extraction of active Ink `# ...` tags from serialized `state.ink` JSON. */
 export function extractInkCurrentTags(inkJson: string | undefined): readonly string[] {
   if (inkJson === undefined || inkJson.length === 0) return [];
@@ -31,12 +31,10 @@ export function extractInkCurrentTags(inkJson: string | undefined): readonly str
   lastInkTagsOutput = extractRawInkTags(inkJson);
   return lastInkTagsOutput;
 }
-
 /** Extracts the active line's `# expr:` portrait expression from serialized Ink state. */
 export function extractInkExpression(inkJson: string | undefined): PortraitExpression {
   return resolveExpressionTag(extractInkCurrentTags(inkJson));
 }
-
 const PARTY_SPEAKER_IDS: Readonly<Record<string, string>> = {
   maddie: "maddie", sue: "sue", jordan: "jordan",
   "pond pup": "pond-pup", "acorn squirrel": "acorn-squirrel", "ribbon bunny": "ribbon-bunny",
@@ -83,7 +81,6 @@ export function resolveDialogueSpeakerSide(
   }
   return player !== undefined && partnerPoint !== null ? side(partnerPoint.x - player.x) : "center";
 }
-
 export type DialogueViewParams = {
   world: Pick<World, "battle"> & Partial<Pick<World, "areas" | "party">>;
   state: Pick<State, "battle" | "dialogue"> &
@@ -237,6 +234,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
   const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
   const equippedPins = projectBattlePins(world, state, raw?.greatStreak ?? 0);
   const encoreChallenge = projectBattleEncorePill(raw, state.encore?.trophies);
+  const weatherResonance = projectBattleWeather(state.area, state.tick, getCozyWeatherMode());
   return {
     visible: showBattleHud, energy: battle?.energy ?? 0, energyMax: battle?.energyMax ?? 0,
     magic: battle?.magic, magicMax: battle?.magicMax, level: levelForXp(world.levels, state.xp),
@@ -248,8 +246,8 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     lassoAssist: hideActions ? null : (battle?.lassoAssist ?? null),
     lassoSteady: hideActions ? false : (battle?.lassoSteady ?? false),
     statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
-    ambush: battle?.ambush ?? null, portraits, equippedPins, cutin: projectBattleCutin(raw),
-    weatherResonance: projectBattleWeather(state.area, state.tick, getCozyWeatherMode()),
+    ambush: battle?.ambush ?? null, portraits, equippedPins, weatherResonance,
+    cutin: projectBattleCutin(raw),
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
     popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode, encoreChallenge,
     peek: peekOpen ? battlePeekData(world, state, {
@@ -257,6 +255,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
       intentDetail: peekIntent?.detail ?? null, phase2Title: bossPhase2?.phaseTitle ?? null,
       phase2Rhythm: bossPhase2?.rhythmLabel ?? null, critterStatuses,
       gentleTiming: params.gentleTiming ?? getGentleTiming(),
+      weatherNote: formatPeekWeatherSummary(weatherResonance),
       pinsNote: formatPeekPinsSummary(equippedPins),
       blessingsNote: formatPeekBlessingsSummary(projectBattleBlessings(world, state)),
       encoreNote: formatPeekEncoreSummary(encoreChallenge),

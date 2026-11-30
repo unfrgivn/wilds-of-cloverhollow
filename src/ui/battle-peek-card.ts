@@ -85,6 +85,7 @@ export function createBattlePeekCard(root: HTMLElement): {
     "battle-peek-row battle-peek-status", "STATUS", "battle-peek-status-text",
   );
   const peekOdds = makePeekRow("battle-peek-row is-odds", "ODDS", "battle-peek-odds-text");
+  const skyRow = makePeekRow("battle-peek-row is-sky", "SKY", "battle-peek-sky-text");
   const peekPins = makePeekRow("battle-peek-row is-pins", "PINS", "battle-peek-pins-text");
   const peekBlessings = makePeekRow(
     "battle-peek-row is-blessings", "BLESSINGS", "battle-peek-blessings-text",
@@ -100,7 +101,7 @@ export function createBattlePeekCard(root: HTMLElement): {
 
   const peekTip = element("div", "battle-peek-tip");
   peekCard.append(
-    peekHead, peekMeta, peekIntent.row, peekStatusRow, peekOdds.row,
+    peekHead, peekMeta, peekIntent.row, peekStatusRow, peekOdds.row, skyRow.row,
     peekPins.row, peekBlessings.row, encoreRow.row, peekFeelingsRow, peekTreatsRow, peekTip,
   );
   root.append(peekCard);
@@ -134,6 +135,7 @@ export function createBattlePeekCard(root: HTMLElement): {
       const intentNote = peek.intentNote ?? null;
       const statusNote = peek.statusNote ?? null;
       const oddsNote = peek.oddsNote ?? null;
+      const weatherNote = peek.weatherNote ?? null;
       const pinsNote = peek.pinsNote ?? null;
       const blessingsNote = peek.blessingsNote ?? null;
       const encoreNote = peek.encoreNote ?? null;
@@ -143,8 +145,9 @@ export function createBattlePeekCard(root: HTMLElement): {
         peek.critterId, castId ?? "", peek.name, peek.level, peek.landName, peek.familiarity,
         peek.familiarityLabel, peek.checkLabel, peek.favouriteTreats.join(","),
         peek.knownFeelings === null ? "hidden" : peek.knownFeelings.join(","), peek.tip,
-        intentNote ?? "", statusNote ?? "", oddsNote ?? "", pinsNote ?? "", blessingsNote ?? "",
-        encoreNote ?? "", phase2Note ?? "", pager === null ? "" : `${pager.index}/${pager.total}`,
+        intentNote ?? "", statusNote ?? "", oddsNote ?? "", weatherNote ?? "", pinsNote ?? "",
+        blessingsNote ?? "", encoreNote ?? "", phase2Note ?? "",
+        pager === null ? "" : `${pager.index}/${pager.total}`,
       ].join("|");
       if (sig === lastPeekSig) return;
       lastPeekSig = sig;
@@ -174,6 +177,8 @@ export function createBattlePeekCard(root: HTMLElement): {
       if (statusNote !== null) setText(peekStatusText, statusNote);
       peekOdds.row.hidden = oddsNote === null;
       if (oddsNote !== null) setText(peekOdds.text, oddsNote);
+      skyRow.row.hidden = weatherNote === null || weatherNote === "";
+      if (weatherNote !== null && weatherNote !== "") setText(skyRow.text, weatherNote);
       peekPins.row.hidden = pinsNote === null;
       if (pinsNote !== null) fillDotList(peekPins.text, pinsNote, "battle-peek-pin-item");
       peekBlessings.row.hidden = blessingsNote === null;

@@ -56,6 +56,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   const screen = element("section", "credits-screen");
   screen.setAttribute("role", "dialog"); screen.setAttribute("aria-modal", "true");
   screen.setAttribute("aria-label", "Credits"); screen.tabIndex = -1; screen.hidden = true;
+  screen.title = "Return to Title Screen (Enter / Space)";
   const triggerSavePostcard = (): void => {
     if (screen.hidden || postcardFigure.hidden) return;
     savePostcardHandler({ image: postcardImg, summary: latestSummary });
@@ -184,6 +185,7 @@ export function createCredits(root: HTMLElement): CreditsOverlay {
   const summaryList = element("ul", "credits-summary");
   summaryList.setAttribute("aria-label", "Journey summary"); summaryList.hidden = true;
   const thanks = element("p", "credits-thanks"); thanks.textContent = "Thank you for playing!";
+  thanks.title = "Return to Title Screen (Enter / Space)";
   footer.append(summaryList, thanks); screen.append(hero, cast, footer, frameLive);
   root.append(screen);
   // The list is rebuilt only when what it shows changes: the shell renders

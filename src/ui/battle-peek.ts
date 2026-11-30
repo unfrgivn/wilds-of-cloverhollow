@@ -27,6 +27,7 @@ export type BattlePeekData = {
   intentNote?: string | null;
   statusNote?: string | null;
   oddsNote?: string | null;
+  weatherNote?: string | null;
   pinsNote?: string | null;
   blessingsNote?: string | null;
   encoreNote?: string | null;
@@ -93,6 +94,7 @@ export type BattlePeekOptions = {
   phase2Rhythm?: string | null;
   critterStatuses?: readonly BattlePeekStatus[];
   gentleTiming?: boolean;
+  weatherNote?: string | null;
   pinsNote?: string | null;
   blessingsNote?: string | null;
   encoreNote?: string | null;
@@ -261,24 +263,12 @@ export function battlePeekData(
   const oddsNote = formatPeekOddsNote(atk, def);
 
   return {
-    critterId: critter.id,
-    name: critter.name,
-    level: critter.level,
-    landName,
-    familiarity,
-    familiarityLabel,
-    calmedCount,
-    checkLabel: checkMechanicLabel(critter.burst.check.kind),
-    favouriteTreats,
-    knownFeelings,
+    critterId: critter.id, name: critter.name, level: critter.level, landName, familiarity,
+    familiarityLabel, calmedCount, checkLabel: checkMechanicLabel(critter.burst.check.kind),
+    favouriteTreats, knownFeelings,
     tip: adaptHintForInputMode(peekTip(critter), options?.inputMode ?? "keyboard"),
-    intentNote,
-    statusNote,
-    oddsNote,
-    pinsNote: options?.pinsNote ?? null,
-    blessingsNote: options?.blessingsNote ?? null,
-    encoreNote: options?.encoreNote ?? null,
-    phase2Note,
-    formationPager,
+    intentNote, statusNote, oddsNote, weatherNote: options?.weatherNote ?? null,
+    pinsNote: options?.pinsNote ?? null, blessingsNote: options?.blessingsNote ?? null,
+    encoreNote: options?.encoreNote ?? null, phase2Note, formationPager,
   };
 }

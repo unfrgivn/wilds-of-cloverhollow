@@ -1126,6 +1126,10 @@ test.describe("advanced battle systems", () => {
       await expect(cutin.locator(".battle-cutin-eyebrow")).toHaveText("☕ WAKE-UP REVIVAL!");
       await expect(cutin.locator(".battle-cutin-title")).toHaveText("Clover Wake-Up Tea!");
       await expect(cutin.locator(".battle-cutin-sub")).toHaveText("Back in the fight!");
+      await expect(cutin).toHaveAttribute(
+        "aria-label",
+        "☕ WAKE-UP REVIVAL! Clover Wake-Up Tea!: Back in the fight!",
+      );
 
       if (capturePath !== null && process.env.CAPTURE_M481_REVIEW === "1") {
         await page.waitForFunction(() => {
@@ -2815,6 +2819,167 @@ test.describe("advanced battle systems", () => {
       await verifyEcho(1280, 720, 0, "art/review/m556-battle-check-badge-1280.jpg");
       await verifyEcho(874, 402, 1, "art/review/m556-battle-check-badge-874.jpg");
       expect(errors).toEqual([]);
+    },
+  );
+
+  test(
+    "@smoke Boss Phase-2 Callout Banner shows live signature rhythm badge (1280x720 + 874x402)",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const verifyMrPipPhase2 = async (
+        width: number,
+        height: number,
+        capturePath: string,
+        checkTouch: boolean,
+      ): Promise<void> => {
+        await resetPaused(page, "arcade", 1);
+        await page.evaluate(() => window.__cloverhollow?.settings.setTextSpeed("instant"));
+
+        // Walk Fae to Fizzy Mr. Pip in Cloverhollow Arcade until battle begins.
+        for (let attempt = 0; attempt < 40; attempt += 1) {
+          const state = await readState(page);
+          if (state.battle !== null) break;
+          const dx = 630 - state.player.x;
+          const dy = 392 - state.player.y;
+          const key =
+            Math.abs(dx) >= Math.abs(dy)
+              ? dx >= 0
+                ? "ArrowRight"
+                : "ArrowLeft"
+              : dy >= 0
+                ? "ArrowDown"
+                : "ArrowUp";
+          await hold(page, key, 10);
+        }
+        await expect(page.locator("html")).toHaveAttribute("data-battle", "open");
+        await advanceUntil(page, (b) => b?.phase === "command" && b.revealed >= b.message.length);
+
+        // Turn 1 (calm < 80): Phase-2 banner is strictly hidden so baselines stay pixel-identical.
+        const banner = page.locator(".battle-phase2-banner");
+        await expect(banner).toBeHidden();
+
+        // Advance with real confirm presses until Mr. Pip enters Phase 2 (calm >= 80) in command.
+        let enteredPhase2 = false;
+        for (let guard = 0; guard < 180; guard += 1) {
+          const battle = await readBattle(page);
+          if (battle === null) break;
+          if (
+            battle.calm >= 80 &&
+            battle.calm < 160 &&
+            battle.phase === "command" &&
+            battle.revealed >= battle.message.length
+          ) {
+            enteredPhase2 = true;
+            break;
+          }
+          await tapKey(page, "Enter", 2);
+        }
+        expect(enteredPhase2, `Mr. Pip entered Phase 2 at ${width}x${height}`).toBe(true);
+        await step(page, 50);
+
+        await expect(banner).toBeVisible();
+        await expect(banner).toHaveAttribute("data-boss", "arcade-keeper");
+        await expect(banner).toHaveAttribute("role", "status");
+        await expect(banner).toHaveAttribute("aria-live", "polite");
+        await expect(banner).toHaveAttribute("aria-atomic", "true");
+        await expect(banner).toHaveAttribute(
+          "aria-label",
+          "Phase 2, Jackpot Fever!: Whack-a-Ticket Rush. " +
+            "Bonus round! Mr. Pip's ticket slots light up in neon gold!",
+        );
+        const medallion = banner.locator(".battle-phase2-medallion");
+        await expect(medallion).toHaveAttribute("data-cast", "arcade-keeper");
+        await expect(medallion).toHaveAttribute("data-expression", "determined");
+        await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+        await expect(banner.locator(".battle-phase2-crest")).toHaveText(
+          "PHASE 2 · Jackpot Fever!",
+        );
+        const rhythm = banner.locator(".battle-phase2-rhythm");
+        await expect(rhythm).toBeVisible();
+        await expect(rhythm).toHaveText("✦ Whack-a-Ticket Rush");
+
+        const bannerBox = await banner.boundingBox();
+        const rhythmBox = await rhythm.boundingBox();
+        if (bannerBox === null || rhythmBox === null) {
+          throw new Error(`Expected Phase-2 banner/rhythm bounding boxes at ${width}x${height}`);
+        }
+        expect(bannerBox.x).toBeGreaterThanOrEqual(0);
+        expect(bannerBox.y).toBeGreaterThanOrEqual(0);
+        expect(bannerBox.x + bannerBox.width).toBeLessThanOrEqual(width);
+        expect(bannerBox.y + bannerBox.height).toBeLessThanOrEqual(height);
+        expect(rhythmBox.x).toBeGreaterThanOrEqual(bannerBox.x - 1);
+        expect(rhythmBox.x + rhythmBox.width).toBeLessThanOrEqual(
+          bannerBox.x + bannerBox.width + 1,
+        );
+        expect(rhythmBox.y + rhythmBox.height).toBeLessThanOrEqual(
+          bannerBox.y + bannerBox.height + 1,
+        );
+
+        const hudSelectors = [
+          ".battle-portraits",
+          ".battle-energy",
+          ".battle-calm",
+          ".battle-commands",
+          ".sticker-dialogue",
+          ...(checkTouch ? [".touch-menu"] : []),
+        ];
+        for (const selector of hudSelectors) {
+          const el = page.locator(selector);
+          if (!(await el.isVisible())) continue;
+          const box = await el.boundingBox();
+          if (box !== null) {
+            expect(
+              overlaps(bannerBox, box),
+              `.battle-phase2-banner overlaps ${selector} at ${width}x${height}`,
+            ).toBe(false);
+          }
+        }
+
+        if (checkTouch) {
+          const docOverflow = await page.evaluate(
+            (w) => document.documentElement.scrollWidth > w,
+            width,
+          );
+          expect(docOverflow).toBe(false);
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForFunction(() => {
+            const el = document.querySelector(".battle-phase2-banner");
+            return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+          });
+          await page.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+      };
+
+      try {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await verifyMrPipPhase2(1280, 720, "art/review/m577-boss-phase2-rhythm-1280.jpg", false);
+
+        await page.setViewportSize({ width: 874, height: 402 });
+        await page.goto("./?touch=1");
+        await page.waitForFunction(() => Boolean(window.__cloverhollow));
+        await verifyMrPipPhase2(874, 402, "art/review/m577-boss-phase2-rhythm-874.jpg", true);
+
+        expect(errors).toEqual([]);
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
     },
   );
 });

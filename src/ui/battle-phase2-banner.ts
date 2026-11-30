@@ -16,6 +16,12 @@ export type BossPhase2BannerView = {
   rhythmLabel: string;
 } | null;
 
+/** Formats a boss's Phase-2 signature rhythm mechanic as a crisp tactical badge. */
+export function formatPhase2RhythmBadge(rhythmLabel: string): string {
+  const trimmed = rhythmLabel.trim();
+  return trimmed === "" ? "" : `✦ ${trimmed}`;
+}
+
 /**
  * Die-cut top-center Boss Phase-2 callout ribbon. Hidden unless `bossPhase2 !== null`
  * so Turn 1 baselines stay pixel-identical; mounts a painted `"determined"` watercolor
@@ -35,19 +41,40 @@ export function createPhase2Banner(hud: HTMLElement): {
   const copy = element("div", "battle-phase2-copy");
   const crest = element("div", "battle-phase2-crest");
   const line = element("div", "battle-phase2-line");
-  copy.append(crest, line);
+  const rhythm = element("div", "battle-phase2-rhythm");
+  rhythm.hidden = true;
+  copy.append(crest, line, rhythm);
   banner.append(portrait, copy);
   hud.append(banner);
   let mountedCast: ExpressionCastId | null = null;
   let preloaded = false;
+  let lastKey = "";
   return {
     render: (view) => {
-      banner.hidden = view === null;
-      if (view === null) return;
+      if (view === null) {
+        banner.hidden = true;
+        if (lastKey !== "") {
+          lastKey = "";
+          banner.removeAttribute("aria-label");
+        }
+        return;
+      }
+      banner.hidden = false;
+      const key = `${view.bossId}|${view.phaseTitle}|${view.signatureLine}|` +
+        `${view.rhythmLabel}|${view.accentHex}`;
+      if (key === lastKey) return;
+      lastKey = key;
       setAttribute(banner, "data-boss", view.bossId);
       banner.style.setProperty("--phase2-accent", view.accentHex);
       setText(crest, `PHASE 2 · ${view.phaseTitle}`);
       setText(line, view.signatureLine);
+      const rhythmText = formatPhase2RhythmBadge(view.rhythmLabel);
+      rhythm.hidden = rhythmText === "";
+      setText(rhythm, rhythmText);
+      const trimmedRhythm = view.rhythmLabel.trim();
+      setAttribute(banner, "aria-label", rhythmText !== ""
+        ? `Phase 2, ${view.phaseTitle}: ${trimmedRhythm}. ${view.signatureLine}`
+        : `Phase 2, ${view.phaseTitle}. ${view.signatureLine}`);
       const castId = encoreBossPortraitCast(view.bossId, false);
       banner.classList.toggle("has-portrait", castId !== null);
       portrait.hidden = castId === null;

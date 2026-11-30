@@ -120,6 +120,7 @@ import {
 import {
   classifyBattlePopup as classifyBattlePopupDirect,
 } from "../../../src/ui/battle-popups-classify";
+import { formatPhase2RhythmBadge } from "../../../src/ui/battle-phase2-banner";
 import {
   formatTogetherComboTooltip,
   resolveTogetherPartyCast,
@@ -2327,5 +2328,56 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
         .sort((a, b) => b.priority - a.priority)
         .find((group) => group.test.test("/src/core/bestiary-catalog.ts"));
       expect(matchedBestiaryCatalog?.name).toBe("core-engine");
+    });
+
+  it(
+    "formats Boss Phase-2 signature rhythm badges and enforces Banner & Cut-In a11y/caching (M577)",
+    () => {
+      expect(formatPhase2RhythmBadge("Whack-a-Ticket Rush")).toBe("✦ Whack-a-Ticket Rush");
+      expect(formatPhase2RhythmBadge("  High-Tide Surf Volley  ")).toBe("✦ High-Tide Surf Volley");
+      expect(formatPhase2RhythmBadge("Starlight Chime Echo")).toBe("✦ Starlight Chime Echo");
+      expect(formatPhase2RhythmBadge("")).toBe("");
+      expect(formatPhase2RhythmBadge("   ")).toBe("");
+
+      const allProfiles = Object.values(bossProfiles.BOSS_PHASE2_PROFILES);
+      expect(allProfiles).toHaveLength(18);
+      for (const profile of allProfiles) {
+        expect(formatPhase2RhythmBadge(profile.rhythmLabel), profile.id).toBe(
+          `✦ ${profile.rhythmLabel}`,
+        );
+      }
+
+      const bannerTs = readFileSync("src/ui/battle-phase2-banner.ts", "utf8");
+      const bannerCss = readFileSync("src/ui/battle-phase2-banner.css", "utf8");
+      const cutinTs = readFileSync("src/ui/battle-cutin-ribbon.ts", "utf8");
+
+      expect(bannerTs.trimEnd().split("\n").length).toBeLessThan(105);
+      expect(bannerCss.trimEnd().split("\n").length).toBeLessThan(95);
+      expect(cutinTs.trimEnd().split("\n").length).toBeLessThan(75);
+
+      expect(bannerTs).toContain("let lastKey = \"\";");
+      expect(bannerTs).toContain("if (key === lastKey) return;");
+      expect(bannerTs).toContain('element("div", "battle-phase2-rhythm")');
+      expect(bannerTs).toContain("copy.append(crest, line, rhythm);");
+      expect(bannerTs).toContain("formatPhase2RhythmBadge(view.rhythmLabel)");
+      expect(bannerTs).toContain('banner.removeAttribute("aria-label")');
+      expect(bannerTs).toContain('setAttribute(banner, "aria-label"');
+      expect(bannerTs).toContain("encoreBossPortraitCast(view.bossId, false)");
+
+      expect(bannerCss).toContain(".battle-phase2-rhythm[hidden]");
+      expect(bannerCss).toContain(".battle-phase2-rhythm {");
+      expect(bannerCss).toContain("@media (max-height: 500px)");
+      expect(bannerCss).toContain("@media (forced-colors: active)");
+      expect(bannerCss).toContain(".battle-phase2-banner:focus-visible");
+      expect(bannerCss).toContain("#6b9e56");
+      expect(bannerCss).toContain("@media (prefers-reduced-motion: reduce)");
+      expect(bannerCss).toContain(':root[data-reduced-motion="on"]');
+      expect(bannerCss).toContain("-webkit-touch-callout: none");
+      expect(bannerCss).not.toMatch(/\bscale\s*\(/i);
+
+      expect(cutinTs).toContain('root.removeAttribute("aria-label")');
+      expect(cutinTs).toContain(
+        'setAttribute(root, "aria-label", `${cutin.eyebrow} ${cutin.title}: ${cutin.subtitle}`);',
+      );
     });
 });

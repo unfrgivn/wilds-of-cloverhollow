@@ -2,6 +2,7 @@ import "./ribbon-toast.css";
 import "./ribbon-toast-polish.css";
 import { element, setAttribute, setText } from "./dom";
 import { createMeritRibbonEmblem } from "./journal-ribbons";
+import { createPausableToastTimer } from "./toast-pause";
 import type { MeritRibbonEntry, MeritRibbonId } from "../core/ribbons";
 
 export const RIBBON_TOAST_DURATION_MS = 3200;
@@ -47,11 +48,6 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
 
   const queue: QueuedRibbon[] = [];
   let active: MeritRibbonEntry | null = null;
-  let timer: number | null = null;
-
-  const clearTimer = (): void => {
-    if (timer !== null) { window.clearTimeout(timer); timer = null; }
-  };
 
   const hideNow = (): void => {
     active = null; toast.hidden = true;
@@ -60,10 +56,12 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
     count.hidden = true; count.classList.remove("is-complete"); setText(count, "");
   };
 
+  const timer = createPausableToastTimer(toast, () => showNext());
+
   const showNext = (): void => {
-    clearTimer();
     const next = queue.shift();
-    if (next === undefined) { hideNow(); return; }
+    if (next === undefined) { hideNow(); timer.clear(); return; }
+    timer.clear();
     const { ribbon, progress } = next;
     const earnedRibbon: MeritRibbonEntry = ribbon.earned ? ribbon : { ...ribbon, earned: true };
     active = earnedRibbon;
@@ -79,7 +77,7 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
     }
     setText(title, `${earnedRibbon.title} ★`);
     toast.hidden = false;
-    timer = window.setTimeout(() => { timer = null; showNext(); }, RIBBON_TOAST_DURATION_MS);
+    timer.start(RIBBON_TOAST_DURATION_MS);
   };
 
   toast.addEventListener("click", (event) => {
@@ -108,7 +106,7 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
   };
 
   return {
-    enqueue, clear: () => { clearTimer(); queue.length = 0; hideNow(); },
+    enqueue, clear: () => { queue.length = 0; hideNow(); timer.clear(); },
     visible: () => !toast.hidden && active !== null, currentId: () => active?.id ?? null,
   };
 }

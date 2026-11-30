@@ -1,6 +1,7 @@
 import "./party-toast.css";
 import { element, setAttribute, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
+import { createPausableToastTimer } from "./toast-pause";
 
 export const PARTY_TOAST_DURATION_MS = 4000;
 export type PartyToastMemberId = "maddie" | "sue" | "jordan";
@@ -72,24 +73,11 @@ export function createPartyToast(root: HTMLElement): PartyToast {
 
   const queue: QueuedPartyMember[] = [];
   let active: PartyToastMemberSpec | null = null;
-  let timer: number | null = null;
   let preloaded = false;
 
-  const clearTimer = (): void => {
-    if (timer !== null) { window.clearTimeout(timer); timer = null; }
-  };
   const isBlocked = (): boolean => {
     const d = toast.ownerDocument.documentElement.dataset;
     return d.discovery === "open" || d.cutscene === "open";
-  };
-  const scheduleDismiss = (): void => {
-    clearTimer();
-    if (isBlocked()) {
-      timer = window.setTimeout(() => { timer = null; scheduleDismiss(); }, 250); return;
-    }
-    timer = window.setTimeout(() => {
-      timer = null; if (isBlocked()) scheduleDismiss(); else showNext();
-    }, PARTY_TOAST_DURATION_MS);
   };
   const hideNow = (): void => {
     active = null; toast.hidden = true; toast.removeAttribute("data-party-id");
@@ -97,10 +85,11 @@ export function createPartyToast(root: HTMLElement): PartyToast {
     count.hidden = true; count.classList.remove("is-complete");
     setText(count, ""); setText(title, ""); setText(role, "");
   };
+  const timer = createPausableToastTimer(toast, () => showNext(), isBlocked);
   const showNext = (): void => {
-    clearTimer();
     const next = queue.shift();
-    if (next === undefined) { hideNow(); return; }
+    if (next === undefined) { hideNow(); timer.clear(); return; }
+    timer.clear();
     const { spec, partySize } = next;
     if (!preloaded) { preloaded = true; void preloadPortraitMedallions(); }
     active = spec; setAttribute(toast, "data-party-id", spec.id);
@@ -111,7 +100,7 @@ export function createPartyToast(root: HTMLElement): PartyToast {
     setText(count, formatPartyToastCount(partySize));
     count.classList.toggle("is-complete", partySize >= 4); count.hidden = false;
     setText(title, `${spec.name} Joined the Party!`); setText(role, spec.roleChip);
-    toast.hidden = false; scheduleDismiss();
+    toast.hidden = false; timer.start(PARTY_TOAST_DURATION_MS);
   };
   toast.addEventListener("click", (event) => {
     if (!toast.hidden && active !== null) { event.stopPropagation(); showNext(); }
@@ -132,7 +121,7 @@ export function createPartyToast(root: HTMLElement): PartyToast {
     if (active === null && queue.length > 0) showNext();
   };
   return {
-    enqueue, clear: () => { clearTimer(); queue.length = 0; hideNow(); },
+    enqueue, clear: () => { queue.length = 0; hideNow(); timer.clear(); },
     visible: () => !toast.hidden && active !== null, currentId: () => active?.id ?? null,
   };
 }

@@ -2,6 +2,7 @@ import "./skill-toast.css";
 import type { PartySkillBookSummary, SkillBookActorId, SkillScope } from "../core/skills";
 import { element, setAttribute, setText } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
+import { createPausableToastTimer } from "./toast-pause";
 
 export const SKILL_TOAST_DURATION_MS = 4200;
 export type SkillToastEntry = {
@@ -79,24 +80,11 @@ export function createSkillToast(root: HTMLElement): SkillToast {
 
   const queue: QueuedSkill[] = [];
   let active: SkillToastEntry | null = null;
-  let timer: number | null = null;
   let preloaded = false;
 
-  const clearTimer = (): void => {
-    if (timer !== null) { window.clearTimeout(timer); timer = null; }
-  };
   const isBlocked = (): boolean => {
     const d = toast.ownerDocument.documentElement.dataset;
     return d.discovery === "open" || d.cutscene === "open" || d.battle === "open";
-  };
-  const scheduleDismiss = (): void => {
-    clearTimer();
-    if (isBlocked()) {
-      timer = window.setTimeout(() => { timer = null; scheduleDismiss(); }, 250); return;
-    }
-    timer = window.setTimeout(() => {
-      timer = null; if (isBlocked()) scheduleDismiss(); else showNext();
-    }, SKILL_TOAST_DURATION_MS);
   };
   const hideNow = (): void => {
     active = null; toast.hidden = true; toast.classList.remove("is-tier3");
@@ -105,10 +93,11 @@ export function createSkillToast(root: HTMLElement): SkillToast {
     setText(eyebrow, ""); setText(count, ""); setText(title, ""); setText(owner, "");
     setText(mpChip, ""); setText(scopeChip, ""); setText(summary, "");
   };
+  const timer = createPausableToastTimer(toast, () => showNext(), isBlocked);
   const showNext = (): void => {
-    clearTimer();
     const next = queue.shift();
-    if (next === undefined) { hideNow(); return; }
+    if (next === undefined) { hideNow(); timer.clear(); return; }
+    timer.clear();
     const { entry, progress } = next;
     if (!preloaded) { preloaded = true; void preloadPortraitMedallions(); }
     active = entry;
@@ -131,7 +120,7 @@ export function createSkillToast(root: HTMLElement): SkillToast {
     setText(mpChip, entry.magicCost > 0 ? `${entry.magicCost} MP` : "Free");
     mpChip.classList.toggle("is-free", entry.magicCost <= 0);
     setText(scopeChip, formatSkillToastScope(entry.scope)); setText(summary, entry.summary);
-    toast.hidden = false; scheduleDismiss();
+    toast.hidden = false; timer.start(SKILL_TOAST_DURATION_MS);
   };
   toast.addEventListener("click", (event) => {
     if (!toast.hidden && active !== null) { event.stopPropagation(); showNext(); }
@@ -152,7 +141,7 @@ export function createSkillToast(root: HTMLElement): SkillToast {
     if (active === null && queue.length > 0) showNext();
   };
   return {
-    enqueue, clear: () => { clearTimer(); queue.length = 0; hideNow(); },
+    enqueue, clear: () => { queue.length = 0; hideNow(); timer.clear(); },
     visible: () => !toast.hidden && active !== null, currentId: () => active?.id ?? null,
   };
 }

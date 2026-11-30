@@ -1,6 +1,7 @@
 import "./gem-toast.css";
 import type { StarGemEntry, StarGemId } from "../core/journal-progress";
 import { element, setAttribute, setText } from "./dom";
+import { createPausableToastTimer } from "./toast-pause";
 
 export const GEM_TOAST_DURATION_MS = 3800;
 export type GemToastProgress = {
@@ -85,10 +86,7 @@ export function createGemToast(root: HTMLElement): GemToast {
   pips.setAttribute("aria-hidden", "true"); pips.hidden = true;
 
   const queue: QueuedGem[] = [];
-  let active: StarGemEntry | null = null; let timer: number | null = null;
-  const clearTimer = (): void => {
-    if (timer !== null) { window.clearTimeout(timer); timer = null; }
-  };
+  let active: StarGemEntry | null = null;
   const hideNow = (): void => {
     active = null; toast.hidden = true;
     toast.removeAttribute("data-gem-id"); toast.style.removeProperty("--gem-accent");
@@ -97,10 +95,11 @@ export function createGemToast(root: HTMLElement): GemToast {
     pips.hidden = true; pips.classList.remove("is-complete");
     setText(count, ""); setText(title, ""); setText(area, "");
   };
+  const timer = createPausableToastTimer(toast, () => showNext());
   const showNext = (): void => {
-    clearTimer();
     const next = queue.shift();
-    if (next === undefined) { hideNow(); return; }
+    if (next === undefined) { hideNow(); timer.clear(); return; }
+    timer.clear();
     const { entry, progress } = next;
     active = entry;
     setAttribute(toast, "data-gem-id", entry.id);
@@ -118,7 +117,7 @@ export function createGemToast(root: HTMLElement): GemToast {
       pips.hidden = true; pips.classList.remove("is-complete"); pips.replaceChildren();
     }
     setText(title, entry.name); setText(area, entry.areaName); toast.hidden = false;
-    timer = window.setTimeout(() => { timer = null; showNext(); }, GEM_TOAST_DURATION_MS);
+    timer.start(GEM_TOAST_DURATION_MS);
   };
   toast.addEventListener("click", (event) => {
     if (!toast.hidden && active !== null) { event.stopPropagation(); showNext(); }
@@ -139,7 +138,7 @@ export function createGemToast(root: HTMLElement): GemToast {
     if (active === null && queue.length > 0) showNext();
   };
   return {
-    enqueue, clear: () => { clearTimer(); queue.length = 0; hideNow(); },
+    enqueue, clear: () => { queue.length = 0; hideNow(); timer.clear(); },
     visible: () => !toast.hidden && active !== null, currentId: () => active?.id ?? null,
   };
 }

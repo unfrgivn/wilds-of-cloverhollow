@@ -631,4 +631,98 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
     expect(snapped.x).toBe(920);
     expect(snapped.y).toBe(965);
   });
+
+  test(
+    "Harmony Flute Shrine Wheel exposes ARIA 1.2 role=progressbar & live melody progress pill",
+    { tag: "@smoke" },
+    async ({ page, browser }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      // Desktop 1280x720: Starlight Island Seashell Shrine (Up -> Right -> Left)
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "island");
+      await walkTo(page, 470, 560);
+      await tapKey(page, "f", 2);
+
+      const wheel = page.locator(".flute-wheel");
+      const orbs = wheel.locator(".flute-wheel-orbs");
+      const pill = wheel.locator(".flute-wheel-progress-pill");
+      await expect(wheel).toBeVisible();
+      await expect(orbs).toHaveAttribute("role", "progressbar");
+      await expect(orbs).toHaveAttribute("aria-valuemin", "0");
+      await expect(orbs).toHaveAttribute("aria-valuemax", "3");
+      await expect(orbs).toHaveAttribute("aria-valuenow", "0");
+      await expect(pill).toHaveText("♪ 0/3");
+
+      // Play first matching note (Up / Red) -> live 1/3 update
+      await tapKey(page, "ArrowUp", 2);
+      await expect(orbs).toHaveAttribute("aria-valuenow", "1");
+      await expect(orbs).toHaveAttribute("aria-valuetext", "♪ 1/3");
+      await expect(pill).toHaveText("♪ 1/3");
+      await expectInsideViewport(page, wheel, "desktop flute wheel");
+
+      if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".flute-wheel");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m540-flute-progress-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // Complete melody -> golden Matched! pill & 3/3 progressbar
+      await tapKey(page, "ArrowRight", 2);
+      await tapKey(page, "ArrowLeft", 2);
+      await expect(orbs).toHaveAttribute("aria-valuenow", "3");
+      await expect(pill).toHaveText("♪ Matched!");
+      await expect(pill).toHaveClass(/is-matched/);
+      expect(errors).toEqual([]);
+
+      // Phone touch 874x402: verify compact pill & clean clearance
+      const context = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phone = await context.newPage();
+      const phoneErrors: string[] = [];
+      phone.on("pageerror", (error) => phoneErrors.push(error.message));
+      try {
+        await phone.goto("./?touch=1");
+        await phone.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phone, "island");
+        await walkTo(phone, 470, 560);
+        await tapKey(phone, "f", 2);
+        const phoneWheel = phone.locator(".flute-wheel");
+        await expect(phoneWheel).toBeVisible();
+        await tapKey(phone, "ArrowUp", 2);
+        await expect(phoneWheel.locator(".flute-wheel-orbs")).toHaveAttribute("aria-valuenow", "1");
+        await expect(phoneWheel.locator(".flute-wheel-progress-pill")).toHaveText("♪ 1/3");
+        await expectInsideViewport(phone, phoneWheel, "phone flute wheel");
+        const overflowX = await phone.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(overflowX).toBe(false);
+
+        if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
+          await phone.waitForFunction(() => {
+            const el = document.querySelector(".flute-wheel");
+            return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+          });
+          await phone.screenshot({
+            path: "art/review/m540-flute-progress-874.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+        expect(phoneErrors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    },
+  );
 });

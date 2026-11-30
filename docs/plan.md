@@ -17783,5 +17783,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, Chromium + WebKit domain e2e (`journal-map`, `battle-core`, `save-slots`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `367/367` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.2 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `104` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 56/56 Chromium & WebKit (`journal-map`, `battle-core`, `save-slots`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 541: 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Auto-Dismiss Pause & Hairline Countdown Strip (`src/ui/toast-pause.{ts,css}`) + Harmony Flute Shrine Wheel W3C ARIA 1.2 `role="progressbar"` & Live `♪ N/M` Progress Pill (`src/ui/flute-wheel.{ts,css}`) **Status:** ✅ Completed (2026-11-30)
+- Brings **WCAG 2.2.1 Timing Adjustable** hover/focus pause & a sleek 3 px
+  golden hairline countdown strip to **ALL 6-of-6 Overworld Celebration Toasts**
+  (`Merit Ribbons`, `Dream Blessings`, `Heart-to-Hearts`, `Rainbow Star Gems`,
+  `Friend Joined`, `New Party Skill`) via one shared zero-cycle helper
+  `src/ui/toast-pause.{ts,css}` — deduplicating timer boilerplate so every toast
+  module shrinks (`ribbon-toast.ts` `112 < 140`, `party-toast.ts` `127`,
+  `skill-toast.ts` `147`, `ribbon-toast.css` untouched at `119 < 120`!) — AND
+  upgrades the **Harmony Flute Shrine Wheel** with W3C ARIA 1.2
+  `role="progressbar"` on `.flute-wheel-orbs` plus a crisp lavender-to-gold
+  `♪ N/M` / `♪ Matched!` progress pill beside `HARMONY FLUTE` — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Pausable Toast Timer & Flute Wheel Progress (`src/ui/toast-pause.ts` `84 <
+  85`, `src/ui/toast-pause.css` `50 < 55`, `src/ui/flute-wheel.ts` `238 < 240`,
+  `src/ui/flute-wheel.css` `529`):
+  - Exported `TOAST_RESUME_GRACE_MS` (`600`), `createPausableToastTimer`
+    (non-scaling `width: 100% -> 0%` `@keyframes toast-pause-countdown`,
+    `animation-play-state: paused` on `.is-paused`, `250ms` `isBlocked()`
+    deferral, `#6b9e56` `:focus-visible`, `@media (forced-colors: active)`, dual
+    Reduced Motion, `-webkit-touch-callout: none`, expanding the guarded CSS
+    floor to **`105`** files) and pure `formatFluteProgressPill`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/unit/world/puzzles-tools.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/overworld-traversal.spec.ts` + `tests/e2e/puzzles-playground.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m540-toast-pause-bar-1280.jpg`,
+  `m540-flute-progress-1280.jpg`, and `m540-flute-progress-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 370 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.46 kB`, max
+  non-vendor `427.30 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`105` CSS files guarded!**),
+  18/18 Chromium & WebKit `overworld-traversal` + `puzzles-playground`, and
+  18/18 Chromium `battle-systems` + `accessibility-ui` (`0` snapshot diffs, `0`
+  dirtied review shots).
+
 
 

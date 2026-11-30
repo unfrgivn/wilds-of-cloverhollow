@@ -119,6 +119,8 @@ import {
   resolveFieldNoteExtra,
 } from "../../../src/ui/journal-field-note-extra";
 import { bestiaryRegionHint } from "../../../src/core/bestiary";
+import { evaluatePuzzleLedger } from "../../../src/core/puzzle-ledger";
+import { evaluateStoryChronicle } from "../../../src/core/story-chronicle";
 import { fishWeatherBonus } from "../../../src/core/weather-effects";
 import { chunkGroups } from "../../../vite.config";
 import {
@@ -129,6 +131,10 @@ import {
   EMPTY_ALBUM_MARKUP,
   HEADER_POSTCARD_ALBUM_MARKUP,
 } from "../../../src/ui/journal-postcards";
+import {
+  evaluateTreasuresMastery,
+  formatTreasuresExploredChip,
+} from "../../../src/ui/journal-treasures-mastery";
 import {
   filterWorldAtlasEntries,
   formatExploredAtlasCount,
@@ -1294,5 +1300,99 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(atlasCardTs).not.toContain("./journal-world-atlas'");
     expect(atlasTs.trimEnd().split("\n").length).toBeLessThan(240);
     expect(atlasCardTs.trimEnd().split("\n").length).toBeLessThan(180);
+
+    // Field Treasures Valley Completion Passport live Explored N/54 chip (Milestone 506)
+    expect(formatTreasuresExploredChip([], "plaza")).toEqual({
+      count: 1,
+      total: 54,
+      complete: false,
+      text: "Explored 1/54",
+    });
+    expect(formatTreasuresExploredChip(["plaza", "park", "plaza"], "park")).toEqual({
+      count: 2,
+      total: 54,
+      complete: false,
+      text: "Explored 2/54",
+    });
+    expect(formatTreasuresExploredChip(["harness", "  ", "plaza"], "harness")).toEqual({
+      count: 1,
+      total: 54,
+      complete: false,
+      text: "Explored 1/54",
+    });
+    expect(formatTreasuresExploredChip(["milo-house"], "quiet-house")).toEqual({
+      count: 1,
+      total: 54,
+      complete: false,
+      text: "Explored 1/54",
+    });
+    expect(formatTreasuresExploredChip(["quiet-house"], "milo-house")).toEqual({
+      count: 1,
+      total: 54,
+      complete: false,
+      text: "Explored 1/54",
+    });
+    expect(formatTreasuresExploredChip(["quiet-house", "milo-house"], "plaza")).toEqual({
+      count: 2,
+      total: 54,
+      complete: false,
+      text: "Explored 2/54",
+    });
+    const allPlayableIds = Object.keys(world.areas).filter((id) => id !== "harness");
+    expect(formatTreasuresExploredChip(allPlayableIds, "plaza", 54)).toEqual({
+      count: 54,
+      total: 54,
+      complete: true,
+      text: "★ Explored 54/54",
+    });
+
+    // Core 6 evaluateTreasuresMastery pillars & percent formula remain 100% unchanged
+    const plazaState = createState(world, plazaFixture);
+    const masteryCheck = evaluateTreasuresMastery({
+      stickers: [],
+      stickersOwned: 10,
+      stickersTotal: 20,
+      gems: { found: 3, total: 7 },
+      skillBook: {
+        learnedTotal: 4,
+        totalSkills: 20,
+        actors: [],
+      },
+      chronicle: {
+        ...evaluateStoryChronicle(world, plazaState),
+        puzzles: evaluatePuzzleLedger(world, plazaState),
+      },
+      encoreSummary: { unlocked: true, earned: 2, total: 16, entries: [] },
+    });
+    expect(masteryCheck?.pillars.map((p) => p.id)).toEqual([
+      "stickers",
+      "gems",
+      "ribbons",
+      "skills",
+      "puzzles",
+      "encore",
+    ]);
+    expect(masteryCheck?.owned).toBe(
+      masteryCheck?.pillars.reduce((acc, p) => acc + p.owned, 0),
+    );
+    expect(masteryCheck?.total).toBe(
+      masteryCheck?.pillars.reduce((acc, p) => acc + p.total, 0),
+    );
+    expect(masteryCheck?.percent).toBe(
+      masteryCheck === null ? 0 : Math.round((masteryCheck.owned / masteryCheck.total) * 100),
+    );
+
+    const masteryTs = readFileSync("src/ui/journal-treasures-mastery.ts", "utf8");
+    const masteryCss = readFileSync("src/ui/journal-treasures-mastery.css", "utf8");
+    expect(masteryTs.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(masteryCss.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(masteryTs).toContain('from "../platform/visited-areas"');
+    expect(masteryTs).toContain("journal-mastery-explored");
+    expect(masteryCss).toContain(".journal-mastery-explored");
+    expect(masteryCss).toContain(".journal-mastery-explored:focus-visible");
+    expect(masteryCss).toContain("#6b9e56");
+    expect(masteryCss).toContain("-webkit-touch-callout: none");
+    expect(masteryCss).toContain("prefers-reduced-motion: reduce");
+    expect(masteryCss).toContain('data-reduced-motion="on"');
   });
 });

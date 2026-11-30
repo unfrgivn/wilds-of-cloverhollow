@@ -1040,4 +1040,195 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Fullscreen Map landmark pins show visited checkmarks & Passport shows Explored N/54",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const waitArea = async (target: string): Promise<void> => {
+        for (let i = 0; i < 60; i += 1) {
+          const state = await readState(page);
+          if (state.area === target && state.transition === null) break;
+          await step(page, 2);
+        }
+        expect((await readState(page)).area).toBe(target);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-visited-areas");
+      });
+      await step(page, 2);
+
+      try {
+        // Visit Town Plaza -> Meadow Park so visited-areas stamp book has plaza + park (2/54).
+        await walk(page, "x", 1470);
+        await walk(page, "y", 1040);
+        await waitArea("park");
+        await step(page, 8);
+
+        await runQaCommands(page, ["keepsakes on"]);
+        await openMap(page);
+        await page.keyboard.press("KeyF");
+        const overlay = page.locator(".map-fs-overlay");
+        await expect(overlay).toBeVisible();
+
+        // Turn Landmarks ON with KeyL and frame Plaza, Meadow Park, and School clear of HUD.
+        await page.keyboard.press("KeyL");
+        await expect(overlay).toHaveAttribute("data-landmarks", "on");
+        await page.keyboard.press("KeyC");
+        await page.keyboard.press("Minus");
+        await step(page, 2);
+
+        const plazaPin = overlay.locator('.map-fs-landmark[data-landmark="plaza"]');
+        await expect(plazaPin).toBeVisible();
+        await expect(plazaPin).toHaveClass(/is-visited/);
+        await expect(plazaPin).toHaveAttribute("data-visited", "true");
+        await expect(plazaPin.locator(".map-fs-landmark-check")).toBeVisible();
+        await expect(plazaPin.locator(".map-fs-landmark-check")).toHaveText("✓");
+        await expect(plazaPin).toHaveAttribute("aria-label", /Cloverhollow Plaza \(Visited/);
+
+        const schoolPin = overlay.locator('.map-fs-landmark[data-landmark="school"]');
+        await expect(schoolPin).toBeVisible();
+        await expect(schoolPin).toHaveAttribute("data-visited", "false");
+        await expect(schoolPin.locator(".map-fs-landmark-check")).toHaveCount(0);
+        await expect(schoolPin).toHaveAttribute("aria-label", /Cloverhollow School \(Unvisited/);
+
+        const parkPin = overlay.locator('.map-fs-landmark[data-landmark="park"]');
+        await expect(parkPin).toBeVisible();
+        await expect(parkPin).toHaveClass(/is-current/);
+        await expect(parkPin).toHaveAttribute("data-visited", "true");
+        await expect(parkPin.locator(".map-fs-landmark-check")).toHaveCount(0);
+        await expect(parkPin).toHaveAttribute("aria-label", /Meadow Park \(Fae is here/);
+
+        await expect(overlay.locator(".map-fs-story-maddie")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m506-map-landmark-checks-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Close Fullscreen Map back to Journal MAP and open Field Treasures modal.
+        await page.keyboard.press("Escape");
+        await step(page, 2);
+        await expect(overlay).toBeHidden();
+        await page.locator(".journal-treasures-btn").click();
+
+        const treasures = page.locator(".journal-treasures-card");
+        await expect(treasures).toBeVisible();
+        const exploredChip = treasures.locator(
+          ".journal-mastery-pillars .journal-mastery-explored",
+        );
+        await expect(exploredChip).toBeVisible();
+        await expect(exploredChip).toHaveAttribute("role", "listitem");
+        await expect(exploredChip).toHaveAttribute("data-pillar", "explored");
+        await expect(exploredChip).toHaveAttribute("data-explored", "2");
+        await expect(exploredChip).toHaveAttribute("data-complete", "false");
+        await expect(exploredChip).toHaveText("Explored 2/54");
+        await expect(treasures.locator(".journal-mastery-fae")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        const desktopOverflow = await treasures.evaluate((card) => ({
+          cardOverflow: card.scrollWidth - card.clientWidth,
+          rowOverflow: (() => {
+            const row = card.querySelector(".journal-mastery-pillars");
+            return row === null ? -1 : row.scrollWidth - row.clientWidth;
+          })(),
+        }));
+        expect(desktopOverflow.cardOverflow).toBeLessThanOrEqual(1);
+        expect(desktopOverflow.rowOverflow).toBeLessThanOrEqual(1);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m506-treasures-passport-explored-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Phone touch (874x402): Field Treasures Passport Explored 2/54 fits with zero overflow.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await phonePage.evaluate(() => {
+            localStorage.setItem("cloverhollow-visited-areas", JSON.stringify(["plaza", "park"]));
+          });
+          await resetPaused(phonePage, "park");
+          await step(phonePage, 2);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+          await openMap(phonePage);
+          await phonePage.locator(".journal-treasures-btn").click();
+          const phoneTreasures = phonePage.locator(".journal-treasures-card");
+          await expect(phoneTreasures).toBeVisible();
+          const phoneExplored = phoneTreasures.locator(
+            ".journal-mastery-pillars .journal-mastery-explored",
+          );
+          await expect(phoneExplored).toBeVisible();
+          await expect(phoneExplored).toHaveText("Explored 2/54");
+          await expect(phoneTreasures.locator(".journal-mastery-fae")).toHaveAttribute(
+            "data-portrait-loaded",
+            "true",
+          );
+
+          const phoneOverflow = await phoneTreasures.evaluate((card) => ({
+            cardOverflow: card.scrollWidth - card.clientWidth,
+            rowOverflow: (() => {
+              const row = card.querySelector(".journal-mastery-pillars");
+              return row === null ? -1 : row.scrollWidth - row.clientWidth;
+            })(),
+          }));
+          expect(phoneOverflow.cardOverflow).toBeLessThanOrEqual(1);
+          expect(phoneOverflow.rowOverflow).toBeLessThanOrEqual(1);
+
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await phonePage.screenshot({
+              path: "art/review/m506-treasures-passport-explored-874.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-visited-areas");
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

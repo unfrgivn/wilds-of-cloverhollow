@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 506 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: HUD Key-Hint Pills Decorative `<kbd>` `aria-hidden` & Zero-Churn Shortcut Tooltip Polish + Historic <=355-Line Global `src/` Architecture Gate Across All 607 Non-`types.ts` Modules, Fullscreen Interactive Valley Map Inspector Landmarks Explored Progress Bar (`role="progressbar"`) & Landmark `★ Here`/`✓ Visited`/`◇ Unvisited` Visit-Status Badge + Truthful Live `${ribbonTotal}/${ribbonTotal} Valley Legend` Save Bookmarks Crown Banner, Fullscreen Map Shortcut Tooltips & Keycap `aria-hidden` + battle-commands Deduplication & party-follower Split, Battle Defeat Backspace Browser-Back Guard & Discovery Step Nav, Complete 3-of-3 Clubhouse Workbench Tab Banners & Fullscreen Valley Map Explored Chip, Save Bookmarks WASD Navigation & Modifier-Safe Escape, Grand Landmark Milestone 500 — 100% Repeat-Safe Activate & Held-Backspace Closure, Full 141/141 E2E & iOS Device Build, Historic 100-CSS Permanent Full-A11y Floor, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 507 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Fullscreen Valley Map Landmark Pin Visited Checkmarks (`✓`) & Accessible Visit Labels + Field Treasures Valley Completion Passport Live `Explored N/54` Stamp Chip, HUD Key-Hint Pills Decorative `<kbd>` `aria-hidden` & Zero-Churn Shortcut Tooltips + Historic <=355-Line Global `src/` Architecture Gate Across All 607 Non-`types.ts` Modules, Fullscreen Interactive Valley Map Inspector Landmarks Explored Progress Bar & Landmark Visit-Status Badge + Truthful Live `${ribbonTotal}/${ribbonTotal} Valley Legend` Save Bookmarks Crown Banner, Fullscreen Map Shortcut Tooltips & Keycap `aria-hidden` + battle-commands Deduplication & party-follower Split, Battle Defeat Backspace Browser-Back Guard & Discovery Step Nav, Complete 3-of-3 Clubhouse Workbench Tab Banners & Fullscreen Valley Map Explored Chip, Save Bookmarks WASD Navigation & Modifier-Safe Escape, Grand Landmark Milestone 500 — 100% Repeat-Safe Activate & Held-Backspace Closure, Full 141/141 E2E & iOS Device Build, Historic 100-CSS Permanent Full-A11y Floor, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -9637,7 +9637,14 @@ trunks keep its two exits.
   in Landmark mode, `.map-fs-land-progress` hides and a compact header `.map-fs-visit-badge`
   (`resolveLandmarkVisitStatus`: gold `★ Here`, mint-sage `✓ Visited`, or cream `◇ Unvisited` with
   `data-visit="here|visited|unvisited"`) shows visit status while suppressing duplicate `"★ Here"`
-  in `.map-fs-inspector-stat`. Stepping through landmarks lets players tour
+  in `.map-fs-inspector-stat`. On the map canvas itself (`src/ui/map-fullscreen-layers.ts` &
+  `src/ui/map-fullscreen-polish.css`, Milestone 506), every revealed landmark pin reads live
+  `getVisitedAreas()` (`visited = lm.isCurrent || visitedSet.has(lm.areaId)`), sets `.is-visited`,
+  `data-visited="true"|"false"`, and a descriptive VoiceOver `aria-label` via pure
+  `formatLandmarkPinAriaLabel` (`"<Name> (Fae is here|Visited|Unvisited[, active boss][, hidden gem])"`),
+  and renders a crisp mint-emerald `.map-fs-landmark-check` (`✓`, `aria-hidden="true"`) + subtle
+  emerald border tint on visited non-current pins (with `@media (forced-colors: active)` and dual
+  Reduced Motion parity). Stepping through landmarks lets players tour
   circularly through every revealed landmark while smoothly panning/zooming to `>= 1.5x` with a
   double golden-emerald selected-landmark halo (static under Reduced Motion). Players explore with
   pointer drag (6 px threshold + pointer capture), two-finger pinch-to-zoom and pan, wheel/trackpad
@@ -9850,11 +9857,16 @@ trunks keep its two exits.
   warm-gold `★ 100% VALLEY LEGEND!` when every active pillar is complete), and a
   live `role="list"` breakdown row of `.journal-mastery-chip` (`role="listitem"`)
   chips across `Stickers`, `Star Gems`, `Ribbons`, `Skills`, `Puzzles`, and
-  (post-finale when `encoreSummary.unlocked === true` only) `Encore` (cleanly hidden
+  (post-finale when `encoreSummary.unlocked === true` only) `Encore`, followed by an
+  informational butter-sage Exploration Stamp Book chip (`.journal-mastery-explored`,
+  `data-pillar="explored"`, `data-explored`, `data-complete`, backed by pure
+  `formatTreasuresExploredChip` & `getVisitedAreas()` rendering `Explored N/54` or
+  radiant gold `.is-complete` `★ Explored 54/54` while keeping `evaluateTreasuresMastery`'s
+  6 core pillars & percent formula 100% unchanged; Milestone 506) (cleanly hidden
   on empty minimal fixtures, 0-churn signature cached, with 100%
   `@media (hover: hover) and (pointer: fine)` zero-sticky-hover, `#6b9e56`
-  `:focus-visible`, dual Reduced Motion, compact `@media (max-height: 500px)` phone
-  fit, and `-webkit-touch-callout: none` parity); directly below sits a dedicated
+  `:focus-visible`, `@media (forced-colors: active)`, dual Reduced Motion, compact
+  `@media (max-height: 500px)` phone fit, and `-webkit-touch-callout: none` parity); directly below sits a dedicated
   warm cream-dotted **Collections Hub
   Shelf** (`<nav class="journal-treasures-shelf" role="toolbar" aria-label="Valley
   collections and guides">`, Milestone 317; symmetrical `6 + 6` 12-album shelf

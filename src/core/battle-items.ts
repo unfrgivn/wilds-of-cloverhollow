@@ -29,41 +29,36 @@ import { findSpecialtyTreat } from "./workbench";
 
 export function addTreat(state: State, id: string, delta = 1): State {
   if (delta <= 0) return state;
-  const current = state.treats?.[id] ?? 0;
-  const nextCount = Math.min(99, current + delta);
+  const nextCount = Math.min(99, (state.treats?.[id] ?? 0) + delta);
   return { ...state, treats: { ...(state.treats ?? {}), [id]: nextCount } };
 }
 
 export function consumeTreat(state: State, id: string): State {
-  const current = state.treats?.[id] ?? 0;
-  if (current <= 0) return state;
+  if ((state.treats?.[id] ?? 0) <= 0) return state;
   const remaining: Record<string, number> = {};
   for (const [key, count] of Object.entries(state.treats ?? {})) {
     const updated = key === id ? count - 1 : count;
     if (updated > 0) remaining[key] = updated;
   }
   if (Object.keys(remaining).length === 0) {
-    const { treats: _removed, ...rest } = state;
-    return rest;
+    const { treats: _removed, ...rest } = state; return rest;
   }
   return { ...state, treats: remaining };
 }
 
 export function purchaseTreat(state: State, id: string, price: number): State {
-  if (price < 0 || state.coins < price) return state;
-  return addTreat({ ...state, coins: state.coins - price }, id, 1);
+  return price < 0 || state.coins < price
+    ? state : addTreat({ ...state, coins: state.coins - price }, id, 1);
 }
 
 // One snack for `price` coins, if Fae can pay (spec 7, a `buy:` line).
 export function purchaseSnack(state: State, price: number): State {
   return price < 0 || state.coins < price
-    ? state
-    : { ...state, coins: state.coins - price, snacks: state.snacks + 1 };
+    ? state : { ...state, coins: state.coins - price, snacks: state.snacks + 1 };
 }
 
-// A line's item tags act as it's shown (spec 7): `buy: snack <price>`,
-// `buy-treat:`, `buy-badge:`, `buy-basket:`, `trade-fish:`, `buy-tickets:`,
-// `gift:` (snack, coins, treat, badge), `feed: snack`, and `trade: <prize>`.
+// A line's item tags act as it's shown (spec 7): `buy: snack <price>`, `buy-treat:`,
+// `buy-badge:`, `buy-basket:`, `trade-fish:`, `buy-tickets:`, `gift:`, `feed: snack`, `trade:`.
 export function applyItemTags(world: World, state: State, tags: string[]): State {
   let next = state;
   for (const raw of tags) {
@@ -78,12 +73,10 @@ export function applyItemTags(world: World, state: State, tags: string[]): State
       next = purchaseSeed(world.garden, next, seedBuy[1], Number(seedBuy[2]));
     const buyBadge = /^buy-badge:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
     if (buyBadge?.[1] !== undefined && buyBadge[2] !== undefined) {
-      const id = buyBadge[1];
-      const cost = Number(buyBadge[2]);
+      const id = buyBadge[1]; const cost = Number(buyBadge[2]);
       const spec = world.badges.badges.find((item) => item.id === id);
-      if (spec?.unlock.kind === "shop" && spec.unlock.price === cost) {
+      if (spec?.unlock.kind === "shop" && spec.unlock.price === cost)
         next = purchaseBadge(world, next, id);
-      }
     }
     next = applyEconomyItemTag(world, next, tag);
     const gift = /^gift:\s*(snack|coins)\s+(\d+)$/.exec(tag);
@@ -101,8 +94,7 @@ export function applyItemTags(world: World, state: State, tags: string[]): State
     if (fed !== undefined) next = { ...next, snacks: Math.max(0, next.snacks - Number(fed)) };
     if (/^heal:\s*full$/.test(tag)) next = restoreFullVitals(next);
     const trade = /^trade:\s*([a-z][a-z0-9-]*)\s+(\d+)$/.exec(tag);
-    const prize = trade?.[1];
-    const tickets = Number(trade?.[2]);
+    const prize = trade?.[1]; const tickets = Number(trade?.[2]);
     if (prize !== undefined && next.tickets >= tickets && !next.prizes.includes(prize))
       next = { ...next, tickets: next.tickets - tickets, prizes: [...next.prizes, prize] };
   }

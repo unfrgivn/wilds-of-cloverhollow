@@ -141,8 +141,7 @@ async function boot(): Promise<void> {
       gameSettings, sound, bindToggle, playToggleFeedback, invalidate, photoMode: photo.isActive,
       canPhotoMode: () => canPhotoMode({ ...overlayContext(), qaConsoleOpen: false }),
       setPhotoMode: photo.setMode, isNavOverlayVisible: () => view.isNavHeatmapVisible(),
-      setNavOverlayVisible: (on) => view.setNavHeatmap(on),
-    }), });
+      setNavOverlayVisible: (on) => view.setNavHeatmap(on) }), });
   if (qa !== null) title.onQa(qa.openMenu);
   const assets = createShellAssets({
     world: content.world, uiRoot, invalidate, onHole: createMoleHoleHandler(touch),
@@ -217,12 +216,10 @@ async function boot(): Promise<void> {
         touchActive: document.documentElement.dataset.touch === "on",
         weather: weatherForArea(state.area, state.tick, getCozyWeatherMode()).kind,
         partyIds: state.party.map((m) => m.id) }),
-    },
-  });
+    }, });
   const skipTravel = (): void => {
-    if (!areaLoader.skipTravelVignette()) return;
-    clearAllTaps(); swallowed.add("confirm"); swallowed.add("cancel");
-    sound.playEffect("card-close");
+    if (!areaLoader.skipTravelVignette()) return; clearAllTaps();
+    swallowed.add("confirm"); swallowed.add("cancel"); sound.playEffect("card-close");
   }; travelOverlay.onSkip(skipTravel);
   const syncDocumentTitle = createDocumentTitleSync(document.title);
   const tickEffects = createTickEffects({ world: content.world, qaEnabled, view, audioSync,
@@ -260,7 +257,7 @@ async function boot(): Promise<void> {
     renderOverworldPrompts(view, state, touchActive, state.battle === null &&
       state.arcade === null && state.finale !== "credits" && state.cutscene === undefined &&
       titleMode === null && !clubhouseHub.isAnyOpen() && !gate.discoveryOpen);
-    const battle = battleView(content.world, state); const activeBattle = battle !== null;
+    const battle = battleView(content.world, state), activeBattle = battle !== null;
     const has = (flag: string): boolean => content.world.storyVariable(state.ink, flag) === true;
     const hasLantern = has("has_lantern"), hasFlute = has("has_flute"), hasLasso = has("has_lasso");
     syncToolButtons(hasLantern, hasFlute, hasLasso, state.lantern);
@@ -280,13 +277,12 @@ async function boot(): Promise<void> {
     areaBanner.render(bannerTracker.view(content.world, state,
       isBannerEligible(gate, hasLevelUpNotice), qa?.isActive() ?? false,
       resolveAreaBannerContext(state, getCozyWeatherMode(), audioSync.homeRecordTrack())));
-    areaLoader.renderTravelVignette(performance.now()); qa?.render();
+    areaLoader.renderTravelVignette(performance.now()); qa?.render(); devLog?.logTitle(titleMode);
     titleCtrl.render({ qaMenuOpen, inputMode, touchActive });
     encoreShrine?.render(state, inputMode, touchActive);
     clubhouseHub.renderAll(!titleOrQaOpen && !gate.qaConsoleOpen && !gate.qaBlocked &&
       state.cutscene === undefined && !gate.shrineOpen);
     credits.render(buildCreditsView(content.world, state, assets, getRecords()));
-    devLog?.logTitle(titleMode);
     syncOverlayDomFlags({ world: content.world, state, gate, battle, clubhouseHub, saveToast, touch,
       arcadeOpen: arcadeState !== null, photoActive, fluteWheelVisible: fluteWheelView.visible,
       pointerActive: overworldPointer.isActive(), bookmarksOpen: titleCtrl.isBookmarksOpen(),

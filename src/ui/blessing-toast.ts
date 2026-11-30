@@ -20,8 +20,7 @@ export function formatBlessingToastProgress(progress: BlessingToastProgress): st
 
 /** Returns every Dream Blessing newly awakened between two summaries (never on null baseline). */
 export function newlyAwakenedBlessings(
-  previous: KeepsakeBlessingSummary | null,
-  next: KeepsakeBlessingSummary,
+  previous: KeepsakeBlessingSummary | null, next: KeepsakeBlessingSummary,
 ): KeepsakeBlessingEntry[] {
   if (previous === null) return [];
   const before = new Set<KeepsakeId>(
@@ -32,8 +31,7 @@ export function newlyAwakenedBlessings(
 
 function blessingToastStarSvg(accent: string): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "blessing-toast-star");
-  svg.setAttribute("viewBox", "0 0 18 18");
+  svg.setAttribute("class", "blessing-toast-star"); svg.setAttribute("viewBox", "0 0 18 18");
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML =
     `<path d="M 8.2 1.8 C 8.8 5.4 10.6 7.2 14.2 7.8 C 10.6 8.4 8.8 10.2 8.2 13.8 ` +
@@ -43,24 +41,20 @@ function blessingToastStarSvg(accent: string): SVGSVGElement {
   return svg;
 }
 
-/**
- * Radiant lavender-and-gold die-cut celebration toast announcing newly awakened
- * Keepsake Dream Blessings during live play, queueing simultaneous unlocks cleanly.
- */
+/** Radiant lavender-and-gold die-cut celebration toast for newly awakened Dream Blessings. */
 export function createBlessingToast(root: HTMLElement): BlessingToast {
   const toast = element("div", "sticker-ui blessing-toast is-interactive", root);
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true");
-  toast.hidden = true;
+  setAttribute(toast, "tabindex", "0"); toast.hidden = true;
 
   const emblemWrap = element("span", "blessing-toast-emblem", toast);
   const copy = element("span", "blessing-toast-copy", toast);
   const head = element("span", "blessing-toast-head", copy);
   const eyebrow = element("span", "blessing-toast-eyebrow", head);
   eyebrow.textContent = "DREAM BLESSING";
-  const count = element("span", "blessing-toast-count", head);
-  count.hidden = true;
+  const count = element("span", "blessing-toast-count", head); count.hidden = true;
   const title = element("span", "blessing-toast-title", copy);
   const effect = element("span", "blessing-toast-effect", copy);
 
@@ -92,8 +86,7 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
     if (progress !== undefined) {
       const complete = progress.total > 0 && progress.active >= progress.total;
       setText(count, formatBlessingToastProgress(progress));
-      count.classList.toggle("is-complete", complete);
-      count.hidden = false;
+      count.classList.toggle("is-complete", complete); count.hidden = false;
     } else {
       count.hidden = true; count.classList.remove("is-complete"); setText(count, "");
     }
@@ -105,6 +98,13 @@ export function createBlessingToast(root: HTMLElement): BlessingToast {
   toast.addEventListener("click", (event) => {
     if (toast.hidden || active === null) return;
     event.stopPropagation(); showNext();
+  });
+  toast.addEventListener("keydown", (event) => {
+    if (toast.hidden || active === null || event.repeat ||
+      event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
+      event.preventDefault(); event.stopPropagation(); showNext();
+    }
   });
 
   const enqueue = (

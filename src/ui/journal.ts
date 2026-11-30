@@ -95,19 +95,16 @@ export type JournalControl = JournalOptionsHandlers &
     dismissOverlay: () => boolean; stepOverlay: (delta: -1 | 1) => boolean;
     navigateOverlay: (direction: JournalNavDirection) => boolean;
     activateOverlay: () => boolean; scrollOverlay: (deltaY: number) => boolean;
-    openPins: () => void;
-    onPageChange: (callback: (page: JournalPage) => void) => void;
+    openPins: () => void; onPageChange: (callback: (page: JournalPage) => void) => void;
     onMapSelect: (callback: (selected: boolean) => void) => void;
     onMapFilter: (callback: (filter: AtlasFilter) => void) => void;
     onOverlayChange: (callback: (open: boolean) => void) => void;
     onOverlayStep: (callback: () => void) => void;
     onWeatherSelect: (callback: (mode: CozyWeatherMode) => void) => void;
-    onJukeboxFilter: (callback: () => void) => void;
-    onBadgesFilter: (callback: () => void) => void;
+    onJukeboxFilter: (callback: () => void) => void; onBadgesFilter: (callback: () => void) => void;
     onToggleBadge: (callback: (id: string) => void) => void;
-  onBuyBadge: (callback: (id: string) => void) => void;
-  onClose: (callback: () => void) => void;
-};
+    onBuyBadge: (callback: (id: string) => void) => void; onClose: (callback: () => void) => void;
+  };
 
 export function createJournal(root: HTMLElement): JournalControl {
   const book = element("section", "journal-book");
@@ -119,17 +116,14 @@ export function createJournal(root: HTMLElement): JournalControl {
   const notesHead = element("div", "journal-notes-head");
   const notesHeading = element("h2", "journal-heading"); notesHeading.textContent = "NOTES";
   const supplies = element("div", "journal-supplies");
-  const coins = supply("coins", "Coins"); const snacks = supply("snacks", "Snacks");
-  const gems = supply("gems", "Gems");
-  const audio = makeJournalButton("journal-audio", "Toggle sound");
+  const coins = supply("coins", "Coins"), snacks = supply("snacks", "Snacks");
+  const gems = supply("gems", "Gems"), audio = makeJournalButton("journal-audio", "Toggle sound");
   const volumeLabel = element("label", "journal-volume");
   volumeLabel.setAttribute("aria-label", "Sound volume");
   const volume = makeSliderButton("journal-volume-slider", "Sound volume");
-  volumeLabel.append(volume.button);
-  supplies.append(coins.root, snacks.root, audio, volumeLabel);
+  volumeLabel.append(volume.button); supplies.append(coins.root, snacks.root, audio, volumeLabel);
   notesHead.append(notesHeading, supplies);
-  const camp = createJournalCampSection();
-  const notes = element("ul", "journal-notes");
+  const camp = createJournalCampSection(), notes = element("ul", "journal-notes");
   const empty = element("p", "journal-empty"); empty.textContent = "Nothing yet. Look around!";
   const members = element("div", "journal-members");
   notesPage.append(notesHead, camp.campBar, camp.treatsStrip, members, notes, empty);

@@ -55,19 +55,9 @@ export type KeepsakeBlessingSummary = {
 
 /** All thirteen Keepsake IDs in canonical Journal display order. */
 export const KEEPSAKE_BLESSING_IDS: readonly KeepsakeId[] = [
-  "star-crystal",
-  "star-pin",
-  "star-geode",
-  "moon-feather",
-  "taco-badge",
-  "clover-wreath",
-  "sea-compass",
-  "alpine-clover",
-  "star-whistle",
-  "loft-sketch",
-  "aurora-rubbing",
-  "shell-shard",
-  "festival-ribbon",
+  "star-crystal", "star-pin", "star-geode", "moon-feather", "taco-badge",
+  "clover-wreath", "sea-compass", "alpine-clover", "star-whistle",
+  "loft-sketch", "aurora-rubbing", "shell-shard", "festival-ribbon",
 ] as const;
 
 const KEEPSAKE_ID_SET: ReadonlySet<string> = new Set<string>(KEEPSAKE_BLESSING_IDS);

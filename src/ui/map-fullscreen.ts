@@ -48,8 +48,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
 
   const viewport = element("div", "map-fs-viewport");
   const world = element("div", "map-fs-world");
-  world.style.width = `${MAP_WORLD_WIDTH}px`;
-  world.style.height = `${MAP_WORLD_HEIGHT}px`;
+  world.style.width = `${MAP_WORLD_WIDTH}px`; world.style.height = `${MAP_WORLD_HEIGHT}px`;
 
   const routesSvg = document.createElementNS(SVG_NAMESPACE, "svg");
   routesSvg.setAttribute("class", "map-fs-routes");
@@ -59,12 +58,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const landsLayer = element("div", "map-fs-lands");
   const badgesLayer = element("div", "map-fs-badges");
   const landmarksLayer = element("div", "map-fs-landmarks");
-  const star = element("div", "map-fs-star");
-  star.textContent = "★";
-  star.setAttribute("role", "img");
-  star.setAttribute("aria-label", "You are here");
-  const storyBeacon = createMapStoryBeacon();
-  storyBeacon.root.className = "map-fs-beacon";
+  const star = element("div", "map-fs-star"); star.textContent = "★";
+  star.setAttribute("role", "img"); star.setAttribute("aria-label", "You are here");
+  const storyBeacon = createMapStoryBeacon(); storyBeacon.root.className = "map-fs-beacon";
 
   world.append(routesSvg, landsLayer, badgesLayer, landmarksLayer, star, storyBeacon.root);
   viewport.append(world);
@@ -72,10 +68,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   let latestView: JournalMapView | null = null;
   let latestPins = new Map<string, AtlasPinSummary>();
   let latestLandmarks: readonly MapLandmark[] = [];
-  let activeFilter: AtlasFilter = "all";
-  let selection: FullscreenSelection = null;
-  let landmarksOverride: boolean | null = null;
-  let returnFocus: HTMLElement | null = null;
+  let activeFilter: AtlasFilter = "all"; let selection: FullscreenSelection = null;
+  let landmarksOverride: boolean | null = null; let returnFocus: HTMLElement | null = null;
   let vp: MapViewport = { x: 0, y: 0, zoom: 0.5 };
   let landsSig = ""; let routesSig = ""; let badgesSig = ""; let landmarksSig = "";
 

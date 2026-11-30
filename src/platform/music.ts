@@ -30,14 +30,9 @@ type TrackChannel = {
   panners: StereoPannerNode[];
 };
 
-const INTERVAL_MS = 50;
-const LOOKAHEAD_SEC = 0.12;
-const CROSSFADE_SEC = 0.55;
-const DUCK_RAMP_SEC = 0.3;
-const DUCK_GAIN = 0.55;
-const DUCK_FILTER_Q = 0.55;
-export const DUCK_FILTER_OPEN_HZ = 18000;
-export const DUCK_FILTER_DUCKED_HZ = 2600;
+const INTERVAL_MS = 50; const LOOKAHEAD_SEC = 0.12; const CROSSFADE_SEC = 0.55;
+const DUCK_RAMP_SEC = 0.3; const DUCK_GAIN = 0.55; const DUCK_FILTER_Q = 0.55;
+export const DUCK_FILTER_OPEN_HZ = 18000; export const DUCK_FILTER_DUCKED_HZ = 2600;
 export const FRESH_START_TRACKS: ReadonlySet<PlayableTrack> = new Set([
   "title", "taco", "battle", "boss", "encore", "talk", "hearts", "mystery", "morning",
 ]);
@@ -91,26 +86,18 @@ export function createMusicPlayer(context: AudioContext, destination: AudioNode)
     const length = Math.max(1, Math.floor(context.sampleRate * 0.25));
     noiseBuffer = context.createBuffer(1, length, context.sampleRate);
     const channel = noiseBuffer.getChannelData(0);
-    for (let index = 0; index < length; index += 1) {
-      channel[index] = Math.random() * 2 - 1;
-    }
+    for (let index = 0; index < length; index += 1) channel[index] = Math.random() * 2 - 1;
     return noiseBuffer;
   };
 
-  const masterGain = context.createGain();
-  masterGain.gain.value = 0;
-  const duckGain = context.createGain();
-  duckGain.gain.value = 1;
+  const masterGain = context.createGain(); masterGain.gain.value = 0;
+  const duckGain = context.createGain(); duckGain.gain.value = 1;
   let duckFilter: BiquadFilterNode | null = null;
   if (typeof context.createBiquadFilter === "function") {
-    duckFilter = context.createBiquadFilter();
-    duckFilter.type = "lowpass";
-    duckFilter.Q.value = DUCK_FILTER_Q;
-    duckFilter.frequency.value = DUCK_FILTER_OPEN_HZ;
+    duckFilter = context.createBiquadFilter(); duckFilter.type = "lowpass";
+    duckFilter.Q.value = DUCK_FILTER_Q; duckFilter.frequency.value = DUCK_FILTER_OPEN_HZ;
     duckGain.connect(duckFilter).connect(masterGain);
-  } else {
-    duckGain.connect(masterGain);
-  }
+  } else duckGain.connect(masterGain);
   masterGain.connect(destination);
 
   const savedSteps = new Map<PlayableTrack, number>();

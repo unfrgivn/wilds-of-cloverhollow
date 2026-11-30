@@ -2,25 +2,16 @@ import type { Texture } from "pixi.js";
 import type { CanvasFactory, TextureFactory } from "./keepsake-textures";
 
 export type ValleyKeepsakeTextureKey =
-  | "keepsakeWreath"
-  | "keepsakeCompass"
-  | "keepsakeClover"
-  | "keepsakeWhistle";
+  | "keepsakeWreath" | "keepsakeCompass" | "keepsakeClover" | "keepsakeWhistle";
 
 function drawHalo(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  inner: number,
-  outer: number,
-  rgb: string,
-  peak: number,
+  ctx: CanvasRenderingContext2D, cx: number, cy: number,
+  inner: number, outer: number, rgb: string, peak: number,
 ): void {
   const halo = ctx.createRadialGradient(cx, cy, inner, cx, cy, outer);
   halo.addColorStop(0, `rgba(${rgb}, ${peak})`);
   halo.addColorStop(1, `rgba(${rgb}, 0)`);
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, 48, 48);
+  ctx.fillStyle = halo; ctx.fillRect(0, 0, 48, 48);
 }
 
 // 48x48 hand-inked Sanctuary Clover Wreath keepsake (braided sage-green clover

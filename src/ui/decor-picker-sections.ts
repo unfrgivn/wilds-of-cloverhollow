@@ -70,6 +70,7 @@ export function buildDecorHeader(
 function makeBuySwatchButton(
   ctx: DecorSectionContext,
   id: ClubhouseSwatchId,
+  name: string,
   currency: "coins" | "tickets",
   cost: number,
   disabled: boolean,
@@ -82,6 +83,11 @@ function makeBuySwatchButton(
   );
   btn.type = "button";
   btn.disabled = disabled;
+  const buyTip = disabled
+    ? `Need ${cost} ${currency} to buy ${name}`
+    : `Buy ${name} for ${cost} ${currency}`;
+  btn.setAttribute("aria-label", buyTip);
+  btn.title = buyTip;
   if (currency === "coins") btn.dataset.swatchBuyCoins = id;
   else btn.dataset.swatchBuyTickets = id;
   btn.addEventListener("click", () => {
@@ -90,9 +96,7 @@ function makeBuySwatchButton(
     if (unlocked === current) return;
     const equipped = equipClubhouseSwatch(unlocked, id);
     ctx.applyAndRefresh(
-      equipped,
-      "buy",
-      `${CLUBHOUSE_SWATCHES[id].name} unlocked and equipped.`,
+      equipped, "buy", `${CLUBHOUSE_SWATCHES[id].name} unlocked and equipped.`,
     );
   });
   return btn;
@@ -137,6 +141,9 @@ export function buildSwatchesSection(ctx: DecorSectionContext, state: State): HT
       const equipBtn = el("button", "decor-btn is-equip", "Equip");
       equipBtn.type = "button";
       equipBtn.dataset.swatchEquip = id;
+      const equipLabel = `Equip ${spec.name} room style`;
+      equipBtn.setAttribute("aria-label", equipLabel);
+      equipBtn.title = equipLabel;
       equipBtn.addEventListener("click", () => {
         const current = ctx.getState();
         const next = equipClubhouseSwatch(current, id);
@@ -145,18 +152,10 @@ export function buildSwatchesSection(ctx: DecorSectionContext, state: State): HT
       actions.append(equipBtn);
     } else {
       const buyCoins = makeBuySwatchButton(
-        ctx,
-        id,
-        "coins",
-        price.coins,
-        state.coins < price.coins,
+        ctx, id, spec.name, "coins", price.coins, state.coins < price.coins,
       );
       const buyTickets = makeBuySwatchButton(
-        ctx,
-        id,
-        "tickets",
-        price.tickets,
-        state.tickets < price.tickets,
+        ctx, id, spec.name, "tickets", price.tickets, state.tickets < price.tickets,
       );
       actions.append(buyCoins, buyTickets);
     }
@@ -191,6 +190,8 @@ export function buildPedestalsSection(ctx: DecorSectionContext, state: State): H
     buyCoins.type = "button";
     buyCoins.dataset.pedestalBuyCoins = "true";
     buyCoins.disabled = state.coins < price.coins;
+    const coinsLabel = `Buy Velvet Plush Pedestals for ${price.coins} Coins`;
+    buyCoins.setAttribute("aria-label", coinsLabel); buyCoins.title = coinsLabel;
     buyCoins.addEventListener("click", () => {
       const current = ctx.getState();
       const next = unlockPlushPedestals(ctx.world, current, "coins");
@@ -200,6 +201,8 @@ export function buildPedestalsSection(ctx: DecorSectionContext, state: State): H
     buyTickets.type = "button";
     buyTickets.dataset.pedestalBuyTickets = "true";
     buyTickets.disabled = state.tickets < price.tickets;
+    const ticketsLabel = `Buy Velvet Plush Pedestals for ${price.tickets} Tickets`;
+    buyTickets.setAttribute("aria-label", ticketsLabel); buyTickets.title = ticketsLabel;
     buyTickets.addEventListener("click", () => {
       const current = ctx.getState();
       const next = unlockPlushPedestals(ctx.world, current, "tickets");

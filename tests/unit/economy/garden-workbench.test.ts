@@ -1320,7 +1320,75 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
 
       expect(actionsCss.trimEnd().split("\n").length).toBeLessThan(95);
       expect(actionsCss).toContain(".workbench-card.is-craftable");
+      expect(actionsCss).toContain(".workbench-seed-card.is-affordable");
       expect(actionsCss).toContain("@media (forced-colors: active)");
       expect(actionsCss).toContain("#6b9e56");
+
+      // Milestone 581: 100% Clubhouse Garden, Workbench & Room Decor ARIA valuetext, tooltips &
+      // affordable Seed Jar highlights, keeping every modified module strictly <= 285 lines.
+      const gardenSrc = readFileSync("src/ui/workbench-garden.ts", "utf8");
+      const bannersSrc = readFileSync("src/ui/workbench-banners.ts", "utf8");
+      const intelSrc = readFileSync("src/ui/workbench-intel.ts", "utf8");
+      const decorSectionsSrc = readFileSync("src/ui/decor-picker-sections.ts", "utf8");
+
+      expect(gardenSrc.trimEnd().split("\n").length).toBeLessThan(230);
+      expect(bannersSrc.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(intelSrc.trimEnd().split("\n").length).toBeLessThan(192);
+      expect(decorSectionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(284);
+      for (const src of [gardenSrc, bannersSrc, intelSrc, decorSectionsSrc]) {
+        expect(src.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
+      }
+
+      expect(gardenSrc).toContain(
+        'pips.setAttribute("aria-valuetext", `${clampedGrowth}/${spec.calmsToBloom} calms`);',
+      );
+      expect(gardenSrc).toContain("pips.title = `Bed ${i + 1} ${spec.bloomName}: ${statusText}`;");
+      expect(gardenSrc).toContain(
+        "btn.title = `Plant ${seed.name} in Bed ${i + 1} (${seed.calmsToBloom} calms to bloom)`;",
+      );
+      expect(gardenSrc).toContain(
+        "btn.title = `Harvest Bed ${i + 1}: +${harvestYield} ${bloomName} & bonus treat!`;",
+      );
+      expect(gardenSrc).toContain("`Bed ${i + 1} already watered this cycle`");
+      expect(gardenSrc).toContain("`Water Bed ${i + 1} (+${1 + dewBonus} growth)`");
+      expect(gardenSrc).toContain(
+        'claimBtn.title = "Claim 2 free Sunberry Seeds from Jordan\'s seed jar";',
+      );
+      expect(gardenSrc).toContain('sc.classList.toggle("is-affordable", canAfford);');
+      expect(gardenSrc).toContain("sc.dataset.wbAffordable = String(canAfford);");
+      expect(gardenSrc).toContain(
+        "`Buy ${seed.name} for ${seed.price} coins " +
+          "(${seed.calmsToBloom} calms → ${seed.bloomName})`",
+      );
+      expect(gardenSrc).toContain(
+        "`Need ${seed.price - state.coins} more coins to buy ${seed.name}`",
+      );
+      expect(gardenSrc).toContain('buyBtn.setAttribute("aria-label", buyTitle);');
+
+      expect(bannersSrc).toContain('meter.setAttribute("aria-valuetext", gearSummary);');
+      expect(bannersSrc).toContain("meter.title = `Explorer Gear Mastery: ${gearSummary}`;");
+      expect(bannersSrc).toContain(
+        'meter.setAttribute("aria-valuetext", `${pantryRatio} (${kitchen.percent}%)`);',
+      );
+      expect(bannersSrc).toContain(
+        "meter.title = `Bloom Pantry: ${pantryRatio} stocked (${kitchen.percent}%)`;",
+      );
+
+      expect(intelSrc).toContain("row.title = scout.summary;");
+      expect(intelSrc).toContain('bar.setAttribute("aria-valuetext", solvedSummary);');
+      expect(intelSrc).toContain("bar.title = `${mastery.mechanicLabel}: ${solvedSummary}`;");
+
+      expect(decorSectionsSrc).toContain("const equipLabel = `Equip ${spec.name} room style`;");
+      expect(decorSectionsSrc).toContain('equipBtn.setAttribute("aria-label", equipLabel);');
+      expect(decorSectionsSrc).toContain("equipBtn.title = equipLabel;");
+      expect(decorSectionsSrc).toContain("`Need ${cost} ${currency} to buy ${name}`");
+      expect(decorSectionsSrc).toContain("`Buy ${name} for ${cost} ${currency}`");
+      expect(decorSectionsSrc).toContain('btn.setAttribute("aria-label", buyTip);');
+      expect(decorSectionsSrc).toContain(
+        "const coinsLabel = `Buy Velvet Plush Pedestals for ${price.coins} Coins`;",
+      );
+      expect(decorSectionsSrc).toContain(
+        "const ticketsLabel = `Buy Velvet Plush Pedestals for ${price.tickets} Tickets`;",
+      );
     });
 });

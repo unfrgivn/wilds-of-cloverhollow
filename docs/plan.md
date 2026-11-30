@@ -18794,7 +18794,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: folded strictly into domain unit suites (`tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/progression-vitals.test.ts`, `tests/unit/battle/presentation.test.ts`, and `tests/unit/persistence/journal-albums.test.ts`), Chromium & WebKit e2e (`journal-map`, `battle-systems`, `overworld-traversal`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `396/396` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.2 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 101/101 Chromium & WebKit (`journal-map`, `battle-systems`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
-
+## Milestone 582: 100% Clubhouse Magical Garden, Workbench & Room Decor W3C ARIA 1.2 `aria-valuetext`, Accessible Button Labels, Hover Tooltips & Affordable Seed Jar Highlights (`src/ui/workbench-garden.ts`, `src/ui/workbench-banners.ts`, `src/ui/workbench-intel.ts`, `src/ui/workbench-actions.css`, `src/ui/decor-picker-sections.ts`) **Status:** ✅ Completed (2026-11-30)
+- Closes every remaining unlabeled/untooltipped control and progressbar across
+  Clubhouse **Magical Garden**, **Inventor's Workbench**, and **Room Decor**
+  while bringing sage-emerald readiness borders to affordable Seed Jar cards:
+  - **Magical Garden Planters & Seed Jar (`src/ui/workbench-garden.ts` `212`,
+    `src/ui/workbench-actions.css` `82`):** added `aria-valuetext` + `title` on
+    planter bed growth `role="progressbar"`, wired descriptive `title` tooltips
+    on every Plant, Harvest, Water, Claim Starter Seeds, and Seed Jar Buy button
+    (showing exact missing coins when disabled!), and styled
+    `.workbench-seed-card.is-affordable` with a subtle sage-emerald readiness
+    border + `@media (forced-colors: active)` parity matching Craft Snacks &
+    Tool Upgrades.
+  - **Workbench Banners & Tool Puzzle Bars (`src/ui/workbench-banners.ts` `162`,
+    `src/ui/workbench-intel.ts` `181`):** added `aria-valuetext` + matching
+    `title` on Explorer Gear Mastery, Magical Snack Kitchen, and all 3 Tool
+    Puzzle Mastery progressbars plus `title` on `.workbench-lovers-row`.
+  - **Room Decor Swatches & Velvet Plush Pedestals
+    (`src/ui/decor-picker-sections.ts` `282 <= 285`):** wired descriptive
+    `aria-label` + matching `title` across every Swatch `Equip` button, Swatch
+    Coin/Ticket `Buy` button, and Velvet Plush Pedestals Coin/Ticket `Buy`
+    button.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/garden-workbench.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/economy-clubhouse.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m581-garden-affordable-1280.jpg` and
+  `m581-garden-affordable-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 394 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.58 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 12/12
+  Chromium & WebKit `economy-clubhouse`, and 5/5 Chromium `accessibility-ui`
+  (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
 
 

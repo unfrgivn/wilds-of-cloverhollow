@@ -4,6 +4,7 @@
   "name": "Sneaky Raccoon",
   "calmName": "Ringtail Raccoon",
   "atlas": "assets/critters/raccoon/raccoon.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

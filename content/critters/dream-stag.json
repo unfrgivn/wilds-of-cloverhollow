@@ -4,6 +4,7 @@
   "name": "Tangled Dream Stag",
   "calmName": "Dreamweaver Stag",
   "atlas": "assets/critters/dream-stag/dream-stag.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 258.7,
     "y": 260.72

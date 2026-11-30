@@ -6184,10 +6184,16 @@ trunks keep its two exits.
   coins as any reward does. Set pieces always battle.
 - Critter kinds own their atlas, battle content, sticker, and measured
   `auraCentre` and `bodyCentre` frame-pixel centroids, and may set a
-  `toyScale` (a number above 0, 1 unless set; section 8.1). Kinds may share an
-  atlas (the fountain frog and the bay's frogs), so atlases load and are
-  found by their URL; aura placement uses those centroids, and render info
-  names the active kind `battle.critter: { id, frame }`. Sue uses the generic party renderer with
+  `toyScale` (a number above 0, 1 unless set; section 8.1) and optional
+  `facesRight` (`"all"` or a non-empty deduplicated list of `CritterBodyFrame`
+  names drawn facing right in the atlas). Kinds may share an
+  atlas (the fountain frog and the bay's frogs; shared atlases must carry
+  matching `facesRight` metadata), so atlases load and are
+  found by their URL; in battle, frames matched by `critterFrameFacesRight`
+  mirror horizontally (`scale.x < 0`) with mirrored `placeAura` body offsets
+  so foes always face left toward Fae's party, and render info
+  names the active kind `battle.critter: { id, frame }` plus
+  `battle.foeFlips` (one boolean per visible foe slot). Sue uses the generic party renderer with
   `assets/characters/sue/sue.json`: walk animation advances from her own
   displacement and `walkCycleUnits` (126), idle follows her facing, and right
   mirrors left. She never sits. `renderInfo().party` reports each member's id,
@@ -6264,6 +6270,7 @@ trunks keep its two exits.
   size) and `wind` (`{ x, rows, length }`); `x, y` is a ring's centre, a
   meter's top-left, a chain's target, the catch where it is, or a lean's
   star where it is), the battle's critter (`{ id, frame }`),
+  `foeFlips` (horizontal mirror flags per visible battle foe),
   the aura alpha, and whether the
   overworld is visible; `renderInfo().critters` lists each overworld critter
   as `{ id, kind, frame, x, y }`, `id` its key (section 6.1).

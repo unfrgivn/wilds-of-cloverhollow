@@ -1246,6 +1246,11 @@ export type FriendCommand = {
   good: number;
   rest: number;
 };
+export type CritterBodyFrame =
+  | "chaos_idle_01"
+  | "chaos_burst_01"
+  | "soothed_01"
+  | "calm_idle_01";
 // A critter kind (spec 8). Kinds of one species (the fountain frog and the
 // bay's frogs) share its sticker.
 export type Critter = {
@@ -1255,6 +1260,9 @@ export type Critter = {
   name: string;
   calmName: string;
   atlas: string;
+  // Body frames in this critter's atlas drawn facing right (mirrored in battle
+  // so foes always face left toward the party).
+  facesRight?: "all" | readonly CritterBodyFrame[];
   auraCentre: Point;
   bodyCentre: Point;
   figureHeight: number;

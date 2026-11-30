@@ -4,6 +4,7 @@
   "name": "Fizzy Captain Holt",
   "calmName": "Captain Holt",
   "atlas": "assets/critters/ski-captain/ski-captain.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

@@ -4,6 +4,7 @@
   "name": "Fizzy Quartz Stag",
   "calmName": "Quartz Guardian Stag",
   "atlas": "assets/critters/quartz-guardian/quartz-guardian.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

@@ -1414,4 +1414,210 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Valley Merit Ribbons and Heart-to-Hearts show shared W3C ARIA 1.2 mastery progressbars",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const patchInkFlags = async (
+        target: Page,
+        flags: Record<string, boolean>,
+      ): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: { ...inkObj.variablesState, ...flags },
+        });
+        const payload = JSON.stringify({ version: 11, state: { ...cur, ink: nextInk } });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const heartFlags = {
+        ate_breakfast: true,
+        sue_joined: true,
+        jordan_joined: true,
+        has_lantern: true,
+        bluebird_calmed: true,
+        clubhouse_claimed: true,
+        h2h_fae_maddie_done: true,
+        h2h_fae_sue_done: true,
+        h2h_fae_jordan_done: true,
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "woods");
+      await patchInkFlags(page, heartFlags);
+      await runQaCommands(page, ["keepsakes on", "fish all", "gems all"]);
+
+      await openMap(page);
+      await page.locator(".journal-treasures-btn").click();
+      await page.locator(".journal-ribbons-btn").click();
+
+      const ribbonsCard = page.locator(".journal-ribbons-card");
+      await expect(ribbonsCard).toBeVisible();
+      const ribbonsMeter = ribbonsCard.locator(
+        ".journal-ribbons-filters .journal-meter-bar.is-emerald",
+      );
+      const ribbonsBar = ribbonsMeter.locator('.journal-meter-track[role="progressbar"]');
+      await expect(ribbonsMeter).toBeVisible();
+      await expect(ribbonsBar).toHaveAttribute("aria-valuemin", "0");
+      await expect(ribbonsBar).toHaveAttribute("aria-valuemax", "20");
+      const earnedNow = Number(await ribbonsBar.getAttribute("aria-valuenow"));
+      expect(earnedNow).toBeGreaterThan(0);
+      expect(earnedNow).toBeLessThanOrEqual(20);
+      await expect(ribbonsBar).toHaveAttribute(
+        "aria-label",
+        new RegExp(`^Valley Merit Ribbons earned: ${earnedNow} of 20 \\(\\d+%\\)$`),
+      );
+      await expect(ribbonsCard.locator(".journal-ribbons-curators .portrait-medallion").first())
+        .toHaveAttribute("data-portrait-loaded", "true");
+
+      const ribbonsFit = await ribbonsCard.evaluate((card) => {
+        const bar = card.querySelector(".journal-ribbons-filters");
+        return {
+          cardOverflow: card.scrollWidth - card.clientWidth,
+          barOverflow: bar === null ? -1 : bar.scrollWidth - bar.clientWidth,
+        };
+      });
+      expect(ribbonsFit.cardOverflow).toBeLessThanOrEqual(1);
+      expect(ribbonsFit.barOverflow).toBeLessThanOrEqual(1);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m512-ribbons-meter-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Close Ribbons modal and open Heart-to-Hearts album on desktop.
+      await page.keyboard.press("Escape");
+      await expect(ribbonsCard).toBeHidden();
+      await page.locator(".journal-hearts-btn").click();
+
+      const heartsCard = page.locator(".journal-hearts-card");
+      await expect(heartsCard).toBeVisible();
+      const heartsMeter = heartsCard.locator(".journal-hearts-filters .journal-meter-bar.is-rose");
+      const heartsBar = heartsMeter.locator('.journal-meter-track[role="progressbar"]');
+      await expect(heartsMeter).toBeVisible();
+      await expect(heartsBar).toHaveAttribute("aria-valuemin", "0");
+      await expect(heartsBar).toHaveAttribute("aria-valuemax", "6");
+      await expect(heartsBar).toHaveAttribute("aria-valuenow", "3");
+      await expect(heartsBar).toHaveAttribute(
+        "aria-label",
+        "Heart-to-Heart memories shared: 3 of 6 (50%)",
+      );
+      await expect(heartsMeter.locator(".journal-meter-pct")).toHaveText("50%");
+
+      // Spotlight mode hides filter toolbar (and meter) cleanly, restoring on Escape.
+      await heartsCard.locator('.journal-heart-tile[data-heart="fae-maddie"]').click();
+      await expect(heartsMeter).toBeHidden();
+      await page.keyboard.press("Escape");
+      await expect(heartsMeter).toBeVisible();
+
+      const heartsFit = await heartsCard.evaluate((card) => {
+        const bar = card.querySelector(".journal-hearts-filters");
+        return {
+          cardOverflow: card.scrollWidth - card.clientWidth,
+          barOverflow: bar === null ? -1 : bar.scrollWidth - bar.clientWidth,
+        };
+      });
+      expect(heartsFit.cardOverflow).toBeLessThanOrEqual(1);
+      expect(heartsFit.barOverflow).toBeLessThanOrEqual(1);
+
+      // Phone touch (874x402): verify both meters fit cleanly with zero horizontal overflow.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "woods");
+        await patchInkFlags(phonePage, heartFlags);
+        await runQaCommands(phonePage, ["keepsakes on", "fish all", "gems all"]);
+        await openMap(phonePage);
+        await phonePage.locator(".journal-treasures-btn").click();
+
+        await phonePage.locator(".journal-ribbons-btn").click();
+        const phoneRibbons = phonePage.locator(".journal-ribbons-card");
+        await expect(phoneRibbons).toBeVisible();
+        await expect(
+          phoneRibbons.locator('.journal-meter-bar.is-emerald [role="progressbar"]'),
+        ).toHaveAttribute("aria-valuemax", "20");
+        const phoneRibbonOverflow = await phoneRibbons.evaluate((card) => {
+          const bar = card.querySelector(".journal-ribbons-filters");
+          return {
+            cardOverflow: card.scrollWidth - card.clientWidth,
+            barOverflow: bar === null ? -1 : bar.scrollWidth - bar.clientWidth,
+          };
+        });
+        expect(phoneRibbonOverflow.cardOverflow).toBeLessThanOrEqual(1);
+        expect(phoneRibbonOverflow.barOverflow).toBeLessThanOrEqual(1);
+
+        await phoneRibbons.locator(".journal-ribbons-close").click();
+        await expect(phoneRibbons).toBeHidden();
+
+        await phonePage.locator(".journal-hearts-btn").click();
+        const phoneHearts = phonePage.locator(".journal-hearts-card");
+        await expect(phoneHearts).toBeVisible();
+        const phoneHeartsBar = phoneHearts.locator(
+          '.journal-meter-bar.is-rose [role="progressbar"]',
+        );
+        await expect(phoneHeartsBar).toHaveAttribute("aria-valuemax", "6");
+        await expect(phoneHeartsBar).toHaveAttribute("aria-valuenow", "3");
+        await expect(phoneHearts.locator(".journal-meter-bar.is-rose .journal-meter-pct"))
+          .toHaveText("50%");
+
+        const phoneHeartsOverflow = await phoneHearts.evaluate((card) => {
+          const bar = card.querySelector(".journal-hearts-filters");
+          return {
+            cardOverflow: card.scrollWidth - card.clientWidth,
+            barOverflow: bar === null ? -1 : bar.scrollWidth - bar.clientWidth,
+          };
+        });
+        expect(phoneHeartsOverflow.cardOverflow).toBeLessThanOrEqual(1);
+        expect(phoneHeartsOverflow.barOverflow).toBeLessThanOrEqual(1);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m512-hearts-meter-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

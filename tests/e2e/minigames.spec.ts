@@ -526,4 +526,115 @@ test.describe("Arcade and Valley Minigames", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Bubblegum Bay Fishing Weather Pill displays live signature rare-fish boost in active sky",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const setWeather = async (mode: "sunshower" | "clear"): Promise<void> => {
+        await page.keyboard.press("`");
+        await expect(page.locator(".qa-console")).toBeVisible();
+        await page.keyboard.type(`weather ${mode}`);
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".qa-console")).toBeHidden();
+        await expect(page.locator("html")).toHaveAttribute("data-weather", mode);
+        await step(page, 2);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "bay");
+      await patchState(
+        page,
+        (state) => ({
+          ...state,
+          player: { x: 1520, y: 280 },
+          facing: "down",
+          wild: [],
+        }),
+        { visited_bay: true, sue_joined: true, has_map: true },
+      );
+
+      try {
+        await setWeather("sunshower");
+        await openMinigameDialogue(page, "fish");
+        await expect(page.locator(".fish-overlay")).toBeVisible();
+        await step(page, 2);
+
+        const pill = page.locator(".minigame-weather-pill.is-fish");
+        await expect(pill).toBeVisible();
+        await expect(pill).toHaveAttribute("data-weather", "sunshower");
+        await expect(pill).toHaveAttribute(
+          "title",
+          "Rainbow Sunshower — +15% bite charm · ★ +50% Koi · Starfish",
+        );
+        await expect(pill.locator(".minigame-weather-label")).toHaveText("Rainbow Sunshower");
+        await expect(pill.locator(".minigame-weather-flavor")).toHaveText("+15% bite charm");
+        await expect(pill.locator(".minigame-weather-boost")).toBeVisible();
+        await expect(pill.locator(".minigame-weather-boost")).toHaveText("★ +50% Koi · Starfish");
+
+        const fit = await page.evaluate(() => {
+          const box = (sel: string): DOMRect | null => {
+            const el = document.querySelector<HTMLElement>(sel);
+            if (el === null || el.hidden) return null;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 ? r : null;
+          };
+          const hits = (a: DOMRect, b: DOMRect | null): boolean =>
+            b !== null &&
+            a.left < b.right &&
+            a.right > b.left &&
+            a.top < b.bottom &&
+            a.bottom > b.top;
+          const stage = box(".fish-stage");
+          const p = box(".minigame-weather-pill.is-fish");
+          if (stage === null || p === null) return null;
+          return {
+            insideStage:
+              p.left >= stage.left &&
+              p.top >= stage.top &&
+              p.right <= stage.right &&
+              p.bottom <= stage.bottom,
+            hitsBook: hits(p, box(".fish-book")),
+            hitsEscape: hits(p, box(".fish-escape")),
+            hitsDockBar: hits(p, box(".fish-front")),
+            hitsDialogue: hits(p, box(".sticker-dialogue")),
+          };
+        });
+        expect(fit).toEqual({
+          insideStage: true,
+          hitsBook: false,
+          hitsEscape: false,
+          hitsDockBar: false,
+          hitsDialogue: false,
+        });
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m512-fish-weather-boost-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        await tapKey(page, "Escape", 4);
+        await expect(page.locator(".fish-overlay")).toBeHidden();
+      } finally {
+        await setWeather("clear");
+        await page.evaluate(() => {
+          localStorage.removeItem("CapacitorStorage.cloverhollow-weather");
+          localStorage.removeItem("cloverhollow-weather-mode");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

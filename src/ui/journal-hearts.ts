@@ -10,6 +10,7 @@ import {
   applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
   modalDigitIndex, stepGridCardIndex,
 } from "./journal-nav";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import { preloadPortraitMedallions } from "./portrait-medallion";
 import type {
   HeartToHeartEntry, HeartToHeartId, HeartToHeartSummary,
@@ -62,6 +63,7 @@ export function createJournalHeartsAlbum(options?: {
     setAttribute(filterBtns[key], "aria-pressed", key === "all" ? "true" : "false");
     filterBar.append(filterBtns[key]);
   }
+  const meter = createJournalMeterBar(filterBar, "rose", "Heart-to-Heart memories shared");
   const grid = element("div", "journal-hearts-grid", card); setAttribute(grid, "role", "list");
   const emptyNote = element("p", "journal-hearts-empty", card); emptyNote.hidden = true;
   const spotSlot = element("div", "journal-hearts-spot-slot", card); spotSlot.hidden = true;
@@ -144,6 +146,7 @@ export function createJournalHeartsAlbum(options?: {
       .map((e) => `${e.id}:${e.unlocked ? 1 : 0}:${e.completed ? 1 : 0}`).join("|")}`;
     if (nextSig === lastSig) return;
     lastSig = nextSig;
+    meter.update(summary.completed, summary.total, `${summary.completed}/${summary.total}`);
     count.classList.toggle("is-complete", complete);
     setText(count, complete ? `♥ ${summary.completed}/${summary.total} ALL HEARTS SHARED!`
       : `${summary.completed}/${summary.total}`);
@@ -223,7 +226,9 @@ export function createJournalHeartsAlbum(options?: {
     }
     if (isModalDismissKey(event)) { stop(); close(); return true; }
     if (isModalActivateKey(event) && active instanceof HTMLElement) {
-      if (filterBar.contains(active)) { stop(); active.click(); return true; }
+      if (active instanceof HTMLButtonElement && filterBar.contains(active)) {
+        stop(); active.click(); return true;
+      }
       const entry = latestSummary?.entries.find((e) =>
         e.id === active.getAttribute("data-heart") && e.completed);
       if (entry !== undefined) { stop(); openSpotlight(entry); return true; }

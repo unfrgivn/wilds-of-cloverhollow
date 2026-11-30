@@ -17159,5 +17159,47 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/world/weather-wayfinder.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/shell-lifecycle.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `audio-gamepad`, `overworld-traversal`).
 - Gates: full `just check` (`25/25` domain unit files / `356/356` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.5 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 36/36 Chromium & WebKit (`journal-map`, `audio-gamepad`, `overworld-traversal`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 514: Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout (`src/ui/minigame-weather.{ts,css}`) & Shared W3C ARIA 1.2 Mastery Progressbars for Valley Merit Ribbons (`0..20`) & Heart-to-Hearts (`0..6 ♥`) (`src/ui/journal-meter-bar.{ts,css}`, `src/ui/journal-ribbons.ts`, `src/ui/journal-hearts.ts`) **Status:** ✅ Completed (2026-11-30)
+- Connects Ranger Fern's Sky Almanac & Critterpedia Fish Forecast directly to
+  live **Bubblegum Bay Fishing** via a coastal-gold **`★ +50% Koi · Starfish`**
+  / **`★ +55% Jelly · Starfish`** / **`★ +30% Koi · Shell`** / **`★ +25% Shell
+  · Jelly`** signature catch micro-pill computed live from `fishWeatherBonus`
+  (strictly hidden under `"clear"` sky and Taco Truck so all clear-sky &
+  `ui-gallery` baselines stay 100.000% pixel-identical!), AND unites **Valley
+  Merit Ribbons (`0..20`)** and **Heart-to-Hearts (`0..6 ♥`)** with reusable
+  W3C ARIA 1.2 `role="progressbar"` mastery meters aligned cleanly on their
+  filter toolbars (`emerald` for Ribbons, `rose` for Heart-to-Hearts, radiant
+  gold `★ 100%` at mastery) — zero `src/core`, `src/content`, `src/main.ts`,
+  `src/platform/`, `src/render/`, `src/shell/`, or `content/` edits, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Fishing Weather Signature Catch Boost (`src/ui/minigame-weather.ts` `190 <
+  205`, `src/ui/minigame-weather.css` `239 < 250`):
+  - Exported pure `minigameFishBoostTag(areaId, tick, mode)` driven directly by
+    `fishWeatherBonus`, added `.minigame-weather-boost`, descriptive `pill.title`,
+    and flush `top: 2%` alignment between `Catch Book` and `Esc · Pack up`.
+- Shared Journal Mastery Progressbar (`src/ui/journal-meter-bar.ts` `61 < 75`,
+  `src/ui/journal-meter-bar.css` `59 < 80`, `src/ui/journal-ribbons.ts` `262`,
+  `src/ui/journal-hearts.ts` `261`):
+  - Exported pure `formatJournalMeterPercent` and `createJournalMeterBar`
+    (auto-routed cleanly into `ui-journal-modals`, zero cycles, ARIA 1.2
+    `role="progressbar"` / `aria-valuetext` / `aria-label`, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/minigames.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/minigames.spec.ts` + `tests/e2e/journal-map.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m512-fish-weather-boost-1280.jpg`,
+  `m512-ribbons-meter-1280.jpg`, and `m512-hearts-meter-874.jpg` independently
+  verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 356 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.79 kB`, max
+  non-vendor `426.93 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`101` CSS files guarded!**),
+  29/29 Chromium & WebKit `minigames` + `journal-map`, and 5/5 Chromium
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

@@ -415,8 +415,8 @@
   flex: 1;
 }
 @keyframes fish-card-pop {
-  0% { transform: scale(0.84) translateY(8px); opacity: 0.4; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 .fish-catch-new {
   background: #f5bf47;

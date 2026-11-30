@@ -301,9 +301,8 @@
   white-space: nowrap;
 }
 @keyframes taco-banner-pop {
-  0% { transform: scale(0.76) translateY(8px); opacity: 0.3; }
-  65% { transform: scale(1.06) translateY(-2px); opacity: 1; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 /* Center live taco shell + stacked toppings on woven placemat */

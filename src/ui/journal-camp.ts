@@ -362,12 +362,8 @@ export function createJournalCampSection(): JournalCampSection {
   });
 
   return {
-    campBar,
-    treatsStrip,
-    clearStatus: () => {
-      selectedTarget = "fae";
-      setCampStatus("");
-    },
+    campBar, treatsStrip,
+    clearStatus: () => { selectedTarget = "fae"; setCampStatus(""); },
     onCastRecover: (cb) => { onCastRecover = cb; },
     onUseSnack: (cb) => { onUseSnack = cb; },
     onUseTreat: (cb) => { onUseTreat = cb; },

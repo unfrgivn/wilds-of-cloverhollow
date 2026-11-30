@@ -67,6 +67,20 @@ import {
 } from "../../../src/core";
 import { TouchInput } from "../../../src/platform/touch";
 import {
+  chainIcon,
+  peekabooEyesIcon,
+  peekabooStarIcon,
+  starIcon,
+  swooshIcon,
+} from "../../../src/ui/battle-checks-helpers";
+import {
+  chainIcon as chainIconDirect,
+  peekabooEyesIcon as peekabooEyesIconDirect,
+  peekabooStarIcon as peekabooStarIconDirect,
+  starIcon as starIconDirect,
+  swooshIcon as swooshIconDirect,
+} from "../../../src/ui/battle-checks-icons";
+import {
   isConfirmCheckKind,
   isDirectionalCheckKind,
   resolveCatchDirection,
@@ -592,5 +606,23 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-checks-v2-render.ts"));
     expect(matchedChecksV2?.name).toBe("ui-overlays");
+
+    expect(chainIcon).toBe(chainIconDirect);
+    expect(starIcon).toBe(starIconDirect);
+    expect(swooshIcon).toBe(swooshIconDirect);
+    expect(peekabooEyesIcon).toBe(peekabooEyesIconDirect);
+    expect(peekabooStarIcon).toBe(peekabooStarIconDirect);
+    const checksHelpersSrc = readFileSync("src/ui/battle-checks-helpers.ts", "utf8");
+    const checksIconsSrc = readFileSync("src/ui/battle-checks-icons.ts", "utf8");
+    expect(checksHelpersSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(checksIconsSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(checksIconsSrc).not.toMatch(/from\s+["']\.\/battle-checks-helpers["']/);
+    expect(checksIconsSrc).toContain('setAttribute("aria-hidden", "true")');
+    expect(checksIconsSrc).not.toContain("<text");
+    expect(checksIconsSrc).not.toMatch(/svgElement\(\s*["']text["']/);
+    const matchedChecksIcons = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-checks-icons.ts"));
+    expect(matchedChecksIcons?.name).toBe("ui-overlays");
   });
 });

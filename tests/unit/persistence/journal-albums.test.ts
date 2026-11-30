@@ -1887,5 +1887,17 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
 
     const guardedCssCount = readdirSync("src/ui").filter((f) => f.endsWith(".css")).length;
     expect(guardedCssCount).toBeGreaterThanOrEqual(103);
+
+    const journalMapSrc = readFileSync("src/ui/journal-map.ts", "utf8");
+    const journalMapControlsSrc = readFileSync("src/ui/journal-map-controls.ts", "utf8");
+    expect(journalMapSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(journalMapControlsSrc.trimEnd().split("\n").length).toBeLessThan(130);
+    expect(journalMapControlsSrc).not.toMatch(/from\s+["']\.\/journal-map["']/);
+    expect(journalMapSrc).toContain('from "./journal-map-controls"');
+    expect(journalMapSrc).toContain('expandBtn.title = "Open fullscreen valley map (F)";');
+    const matchedMapControls = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/journal-map-controls.ts"));
+    expect(matchedMapControls?.name).toBe("ui-journal-modals");
   });
 });

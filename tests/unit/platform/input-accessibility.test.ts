@@ -939,6 +939,60 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       expect(decorScrolls[1]).toBeCloseTo(computeJournalScrollDelta(-0.75), 5);
       expect(decorScrolls[2]).toBeCloseTo(computeJournalScrollDelta(0.9), 5);
       expect(decorInvalidations).toBe(2);
+
+      // Steam Deck / Gamepad LB/RB multi-foe battle target cycling parity (M551)
+      const plaza = fixtures.plaza;
+      const frog = world.critters["fountain-frog"];
+      if (plaza === undefined || frog === undefined) throw new Error("Missing plaza or frog");
+      const baseBattleState = createState(world, plaza);
+      const battle: Battle = { ...startBattle(world, baseBattleState, frog), phase: "command" };
+      let peekOpen = false;
+      let canStepTarget = true;
+      const battleTargetSteps: (-1 | 1)[] = [];
+      let battleInvalidations = 0;
+      const battlePad = new GamepadInput(() => pads);
+      const battlePoller = createGamepadShortcutsPoller({
+        deps: {
+          getContext: () => makeOverlayContext({ state: { ...baseBattleState, battle } }),
+          getBattlePeekOpen: () => peekOpen,
+          setBattlePeek: (open) => { peekOpen = open; },
+          stepBattleTarget: (delta) => { battleTargetSteps.push(delta); return canStepTarget; },
+          setPhotoMode: () => undefined,
+          snapPostcard: () => undefined,
+          journal: stubJournal(),
+          gamepad: battlePad,
+          swallow: () => undefined,
+          playChoiceMove: () => undefined,
+          invalidate: () => { battleInvalidations += 1; },
+        },
+        canAskMaddie: () => false,
+        onGamepadActivity: () => undefined,
+      });
+      const tapBattle = (button: number) => {
+        pads = [makePad({ pressedIndices: [button] })];
+        battlePoller();
+        pads = [makePad()];
+        battlePoller();
+      };
+      // With Field Guide Peek closed, LB/RB cycles targets while D-pad Left/Right does not steal
+      tapBattle(4);
+      tapBattle(5);
+      tapBattle(14);
+      tapBattle(15);
+      expect(battleTargetSteps).toEqual([-1, 1]);
+      expect(battleInvalidations).toBe(2);
+      // Single-foe battle (stepBattleTarget returns false) does not invalidate
+      canStepTarget = false;
+      tapBattle(5);
+      expect(battleTargetSteps).toEqual([-1, 1, 1]);
+      expect(battleInvalidations).toBe(2);
+      // With Field Guide Peek open, D-pad Left/Right also cycles foes
+      canStepTarget = true;
+      peekOpen = true;
+      tapBattle(14);
+      tapBattle(15);
+      expect(battleTargetSteps).toEqual([-1, 1, 1, -1, 1]);
+      expect(battleInvalidations).toBe(4);
     } finally {
       Object.defineProperty(globalThis, "window", { configurable: true, value: prevWindow });
     }
@@ -1712,6 +1766,12 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
     expect(inputShortcutsSrc).toContain('(!event.shiftKey && event.code === "BracketLeft")');
     expect(inputShortcutsSrc).toContain('(!event.shiftKey && event.code === "BracketRight")');
+
+    const inputGamepadSrc = readFileSync("src/shell/input-gamepad.ts", "utf8");
+    expect(inputGamepadSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(inputGamepadSrc).toContain(
+      "if (peekDelta !== 0 && deps.stepBattleTarget?.(peekDelta) === true)",
+    );
 
     expect(violations).toEqual([]);
   });

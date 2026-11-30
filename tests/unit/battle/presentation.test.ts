@@ -64,6 +64,14 @@ import {
   buildCommandMenuView,
   keepsBattleArrows,
 } from "../../../src/shell/assets";
+import {
+  buildEncoreVictoryView,
+  buildRewardStickerView,
+} from "../../../src/shell/view-models";
+import {
+  buildEncoreVictoryView as buildEncoreVictoryViewDirect,
+  buildRewardStickerView as buildRewardStickerViewDirect,
+} from "../../../src/shell/view-models-rewards";
 import { hapticForTick } from "../../../src/shell/feedback";
 import type { AtlasImage } from "../../../src/ui/atlas";
 import {
@@ -1888,6 +1896,15 @@ describe("Battle TOGETHER! active-party medallion stack, Sparkle ARIA progressba
         expect(polishCss).toContain("-webkit-touch-callout: none");
         expect(polishCss).toContain("@media (max-height: 500px)");
         expect(polishCss).not.toMatch(/\bscale\s*\(/i);
+
+        expect(buildRewardStickerView).toBe(buildRewardStickerViewDirect);
+        expect(buildEncoreVictoryView).toBe(buildEncoreVictoryViewDirect);
+        const viewModelsSrc = readFileSync("src/shell/view-models.ts", "utf8");
+        const viewModelsRewardsSrc = readFileSync("src/shell/view-models-rewards.ts", "utf8");
+        expect(viewModelsSrc.trimEnd().split("\n").length).toBeLessThan(230);
+        expect(viewModelsRewardsSrc.trimEnd().split("\n").length).toBeLessThan(120);
+        expect(viewModelsRewardsSrc).not.toMatch(/from\s+["']\.\/view-models["']/);
+        expect(viewModelsSrc).toContain('from "./view-models-rewards"');
       });
 
     it("exposes ARIA 1.2 role=progressbar on party HP/MP bars & live vitals card tooltips", () => {

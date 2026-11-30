@@ -130,12 +130,14 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
   const navRow = element("div", "discovery-nav-row", actions);
   const backBtn = element("button", "discovery-back-btn", navRow);
   backBtn.type = "button"; backBtn.textContent = "← Back"; backBtn.hidden = true;
+  backBtn.title = "Previous walkthrough step (← / [)";
   const stepDots = element("div", "discovery-step-dots", navRow);
   stepDots.setAttribute("role", "tablist");
   stepDots.setAttribute("aria-label", "Walkthrough steps");
   stepDots.hidden = true;
   const dismissBtn = element("button", "discovery-dismiss-btn", navRow);
   dismissBtn.type = "button"; dismissBtn.textContent = "Got it!";
+  dismissBtn.title = "Next step or close (Enter / Space)";
   const dismissHint = element("span", "discovery-dismiss-hint", actions);
 
   let openState = false;
@@ -247,6 +249,7 @@ export function createDiscoveryCard(root: HTMLElement): DiscoveryCardOverlay {
         setAttribute(dot, "aria-selected", index === step.index ? "true" : "false");
         const stepLabel = step.headings[index] ?? `Step ${index + 1}`;
         setAttribute(dot, "aria-label", `Step ${index + 1} of ${step.total}: ${stepLabel}`);
+        setAttribute(dot, "title", `Step ${index + 1} (${index + 1})`);
       }
     } else {
       desc.hidden = false; control.hidden = false;

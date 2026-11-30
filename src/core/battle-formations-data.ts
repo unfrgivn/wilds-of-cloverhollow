@@ -105,14 +105,12 @@ export function resolveBiomeFormation(
   if (wildTouch === undefined || oldFriend(world, state, leadCritter)) return null;
   const partyCount = battleParty(world, state.party).length; if (partyCount < 2) return null;
   const calms = state.calms[leadCritter.species] ?? 0; if (calms < 1) return null;
-  const inArea = BIOME_FORMATIONS.filter(
-    (item) =>
-      item.area === state.area &&
-      item.critterIds[0] === leadCritter.id &&
-      item.critterIds.every((id) => {
-        const entry = world.critters[id];
-        return entry !== undefined && (state.calms[entry.species] ?? 0) >= 1;
-      }),
+  const inArea = BIOME_FORMATIONS.filter((item) =>
+    item.area === state.area && item.critterIds[0] === leadCritter.id &&
+    item.critterIds.every((id) => {
+      const entry = world.critters[id];
+      return entry !== undefined && (state.calms[entry.species] ?? 0) >= 1;
+    }),
   );
   if (inArea.length === 0) return null;
   if (calms === 2 && partyCount >= 3) {
@@ -187,9 +185,8 @@ export function applySkillToFoes(
   commandId: string, primaryCalm: number, grade: Grade,
 ): { foes: BattleFoe[]; deltas: number[] } {
   const deltas = foes.map(() => 0);
-  if (primaryCalm <= 0 || foes.length === 0) {
+  if (primaryCalm <= 0 || foes.length === 0)
     return { foes: foes.map((foe) => ({ ...foe })), deltas };
-  }
   const scope = commandTargetScope(commandId, world);
   const safeTarget =
     targetIndex >= 0 && targetIndex < foes.length && foes[targetIndex]?.soothed === false
@@ -309,13 +306,9 @@ export function buildFormationBattle(
     };
   });
   const names = critters.map((item) => item.name).join(" & ");
-  const message = options.introMessage ?? (
-    options.title !== undefined
-      ? `${options.title}! ${names} bounce into view!`
-      : critters.length === 1
-        ? lead.lines.intro
-        : `${names} bounce into view together!`
-  );
+  const message = options.introMessage ?? (options.title !== undefined
+    ? `${options.title}! ${names} bounce into view!`
+    : critters.length === 1 ? lead.lines.intro : `${names} bounce into view together!`);
   const partyVitals = initBattlePartyVitals(world, state);
   const energy = partyVitals.fae?.life ?? Math.max(1, currentLife(world, state));
   const actorIndex = nextStandingActorIndex(world, state, { energy, partyVitals }, 0);

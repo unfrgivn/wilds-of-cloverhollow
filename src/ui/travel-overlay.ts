@@ -139,17 +139,14 @@ function syncModeIcons(icons: ModeIconSet, active: TravelMode): void {
 
 export function createTravelOverlay(root: HTMLElement): TravelOverlayController {
   const overlay = element("section", "sticker-ui travel-overlay", root);
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "false");
-  overlay.setAttribute("aria-live", "polite");
-  overlay.setAttribute("aria-atomic", "true");
+  overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "false");
+  overlay.setAttribute("aria-live", "polite"); overlay.setAttribute("aria-atomic", "true");
   overlay.hidden = true;
 
   const card = element("div", "travel-card", overlay);
   const artWrap = element("div", "travel-art-wrap", card);
   const art = element("img", "travel-art", artWrap);
-  art.alt = "";
-  art.decoding = "async";
+  art.alt = ""; art.decoding = "async";
 
   const weatherFx = element("div", "travel-weather-fx", artWrap);
   weatherFx.setAttribute("aria-hidden", "true");
@@ -172,11 +169,11 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   const footer = element("div", "travel-footer", card);
   const headerRow = element("div", "travel-header-row", footer);
   const caption = element("p", "travel-caption", headerRow);
-  caption.setAttribute("aria-live", "polite");
-  caption.setAttribute("aria-atomic", "true");
+  caption.setAttribute("aria-live", "polite"); caption.setAttribute("aria-atomic", "true");
   const skipButton = element("button", "travel-skip-btn", headerRow);
   skipButton.type = "button";
   skipButton.setAttribute("aria-label", "Skip travel vignette");
+  skipButton.title = "Skip travel vignette (Enter / Space / Esc)";
 
   const route = element("div", "travel-route", footer);
   const originEnd = element("div", "travel-endpoint is-origin", route);
@@ -185,10 +182,8 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
 
   const track = element("div", "travel-track", route);
   track.setAttribute("role", "progressbar");
-  track.setAttribute("aria-valuemin", "0");
-  track.setAttribute("aria-valuemax", "100");
-  track.setAttribute("aria-valuenow", "0");
-  track.setAttribute("aria-label", "Travel progress");
+  track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
+  track.setAttribute("aria-valuenow", "0"); track.setAttribute("aria-label", "Travel progress");
   const trackLine = element("div", "travel-track-line", track);
   trackLine.setAttribute("aria-hidden", "true");
   const trackFill = element("div", "travel-track-fill", track);

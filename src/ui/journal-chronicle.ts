@@ -100,10 +100,9 @@ function buildQuestCard(quest: TownQuestEntry): HTMLElement {
     : quest.status === "active" ? "In Progress" : "Ready to Start";
   element("div", "journal-quest-sub", heading).textContent = `${quest.giver} · ${quest.startArea}`;
   const stepsRow = element("div", "journal-quest-steps", card);
-  for (const step of quest.steps) {
+  for (const step of quest.steps)
     element("span", step.done ? "journal-step-badge is-done" : "journal-step-badge is-todo",
       stepsRow).textContent = `${step.done ? "✓" : "○"} ${step.label}`;
-  }
   element("p", "journal-quest-reward", card).textContent = `✦ Reward: ${quest.rewardNote}`;
   return card;
 }
@@ -196,8 +195,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   treasuresBtn.hidden = true;
   const clear = (): void => {
     returnFocusEl = null; puzzleFilter = "all";
-    if (!openState && overlay.hidden) return;
-    openState = false; overlay.hidden = true;
+    if (openState || !overlay.hidden) { openState = false; overlay.hidden = true; }
   };
   const close = (): void => {
     if (!openState && overlay.hidden) return;
@@ -265,10 +263,8 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     returnTarget?: HTMLElement | null): void => {
     if (summary === undefined) return;
     const wasOpen = openState; options?.onBeforeOpen?.();
-    if (!openState) {
-      returnFocusEl = returnTarget ??
-        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    }
+    if (!openState) returnFocusEl = returnTarget ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     openState = true; activeTab = "quests"; puzzleFilter = "all"; lastSig = "";
     void preloadPortraitMedallions(); sync(summary);
     if (!overlay.hidden) card.focus({ preventScroll: true });
@@ -301,8 +297,8 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     const pLen = pBtns.length;
     if (pLen > 0) {
       const pIdx = pBtns.findIndex((b) => b.getAttribute("aria-pressed") === "true");
-      if ((key === "f" || key === "F") && !event.repeat &&
-        !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if ((key === "f" || key === "F") && !event.repeat && !event.ctrlKey && !event.metaKey &&
+        !event.altKey) {
         stop(); pBtns[(Math.max(0, pIdx) + (event.shiftKey ? -1 : 1) + pLen) % pLen]?.click();
         return true;
       }

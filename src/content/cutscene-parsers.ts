@@ -1,27 +1,10 @@
 import {
-  isSoundCue,
-  storyHasKnot,
-  type Area,
-  type CharacterContent,
-  type CutsceneCameraTarget,
-  type CutsceneEffectKind,
-  type CutsceneEmoteKind,
-  type CutscenePose,
-  type CutsceneScript,
-  type CutsceneStep,
-  type CutsceneTrigger,
-  type PartyContent,
+  isSoundCue, storyHasKnot, type Area, type CharacterContent, type CutsceneCameraTarget,
+  type CutsceneEffectKind, type CutsceneEmoteKind, type CutscenePose, type CutsceneScript,
+  type CutsceneStep, type CutsceneTrigger, type PartyContent,
 } from "../core";
 import {
-  boolean,
-  direction,
-  field,
-  integerIn,
-  isPositive,
-  nonEmptyString,
-  point,
-  pointField,
-  positive,
+  boolean, direction, field, integerIn, isPositive, nonEmptyString, point, pointField, positive,
   record,
 } from "./parsers";
 

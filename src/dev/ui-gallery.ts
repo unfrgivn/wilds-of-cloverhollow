@@ -249,11 +249,7 @@ const tennisBall = (index: 0 | 1): AtlasImage => atlasImage(
 function renderGalleryState(): void {
   title.render(buildGalleryTitleView(state, titleState));
   journal.render(buildGalleryJournalView({
-    state,
-    journalState,
-    world: content.world,
-    creditsBase,
-    frogAtlasSrc,
+    state, journalState, world: content.world, creditsBase, frogAtlasSrc,
     galleryPrizeArt: prizes.art,
   }));
   if (state === "journal-options") journal.setPage("options");
@@ -267,9 +263,7 @@ function renderGalleryState(): void {
   feelingBubble.render(buildGalleryFeelingBubble(state, cloudAt));
   windUpBubbles.render(buildGalleryWindUpBubbles(state, cloudAt));
   check.render(buildGalleryBattleCheck(
-    state,
-    { width: innerWidth, height: innerHeight },
-    tennisBall,
+    state, { width: innerWidth, height: innerHeight }, tennisBall,
   ));
   const prize = clawView?.prize ?? null;
   reward.render(prize !== null ? {
@@ -292,10 +286,7 @@ function renderGalleryState(): void {
   else delete document.documentElement.dataset.credits;
   arcade.render(gameView);
   prompt.render({
-    label: "TALK",
-    x: window.innerWidth / 2,
-    y: window.innerHeight / 2,
-    visible: state === "prompt",
+    label: "TALK", x: window.innerWidth / 2, y: window.innerHeight / 2, visible: state === "prompt",
   });
   if (!dialogueShown) dialogue.hide();
   else if (battleState) dialogue.render(galleryBattleDialogue(state, galleryTalk));

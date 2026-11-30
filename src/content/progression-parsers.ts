@@ -30,8 +30,7 @@ export function parsePartyMember(value: unknown, file: string): PartyContent {
   field(!flute || typeof befriended === "string", file, "flute/befriended");
   field(
     (start && value.joins === null) || (!start && typeof value.joins === "string"),
-    file,
-    "start/joins",
+    file, "start/joins",
   );
   const scale = value.scale;
   field(scale === undefined || isPositive(scale), file, "scale");
@@ -97,11 +96,8 @@ export function partyErrors(
 
 export function parseStickers(value: unknown, file: string): StickerCatalogue {
   field(
-    record(value) &&
-      typeof value.slots === "number" &&
-      Array.isArray(value.catalogue),
-    file,
-    "stickers",
+    record(value) && typeof value.slots === "number" && Array.isArray(value.catalogue),
+    file, "stickers",
   );
   field(value.slots >= 0, file, "slots");
   const catalogue = value.catalogue.map((item, index) => {
@@ -169,12 +165,9 @@ export function parseLevels(value: unknown, file: string): LevelContent {
       const posInt = (name: string): number =>
         integerIn(raw, name, 1, file, `stats.members.${id}.${name}`);
       members[id] = {
-        lifeBase: posInt("lifeBase"),
-        lifeEvery: posInt("lifeEvery"),
-        energyBase: posInt("energyBase"),
-        energyEvery: posInt("energyEvery"),
-        mpBase: posInt("mpBase"),
-        mpEvery: posInt("mpEvery"),
+        lifeBase: posInt("lifeBase"), lifeEvery: posInt("lifeEvery"),
+        energyBase: posInt("energyBase"), energyEvery: posInt("energyEvery"),
+        mpBase: posInt("mpBase"), mpEvery: posInt("mpEvery"),
       };
     }
   }

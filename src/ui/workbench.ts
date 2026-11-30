@@ -18,9 +18,7 @@ import {
 } from "./workbench-panels";
 
 export { applyWorkbenchTabBadge } from "./workbench-actions";
-export {
-  stepWorkbenchTab, WORKBENCH_TABS, workbenchFeedbackEffect, workbenchHapticKind,
-};
+export { stepWorkbenchTab, WORKBENCH_TABS, workbenchFeedbackEffect, workbenchHapticKind };
 export type { WorkbenchFeedback, WorkbenchTab };
 export type WorkbenchOpenTab = "garden" | "workbench";
 
@@ -57,10 +55,7 @@ function focusKeyOf(btn: HTMLButtonElement): string | null {
  * Tactile die-cut sketchbook overlay for Fae's Clubhouse Magical Garden Beds
  * and Inventor Workbench (Crafted Magical Snacks + Tier 2/3 Tool Upgrades).
  */
-export function createWorkbench(
-  root: HTMLElement,
-  deps: WorkbenchDeps,
-): WorkbenchController {
+export function createWorkbench(root: HTMLElement, deps: WorkbenchDeps): WorkbenchController {
   const { backdrop, modal, statusEl } = buildWorkbenchShell(root);
 
   let openFlag = false;
@@ -192,19 +187,14 @@ export function createWorkbench(
       syncFlag(true);
       deps.onFeedback?.("open");
     }
-    toastMessage = "";
-    lastKey = "";
-    restoreFocus = true;
+    toastMessage = ""; lastKey = ""; restoreFocus = true;
     void preloadPortraitMedallions();
     draw();
   };
 
   const render = (canStayOpen = true): void => {
     if (!openFlag) return;
-    if (!canStayOpen) {
-      close(true);
-      return;
-    }
+    if (!canStayOpen) { close(true); return; }
     draw();
   };
 

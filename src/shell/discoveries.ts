@@ -82,14 +82,10 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
   let activeId: DiscoveryId | null = null;
   let stepIndex = 0;
   let lastPresentation: DiscoveryInputContext & { tick: number } = {
-    inputMode: "keyboard",
-    touchActive: false,
-    tick: deps.initialState.tick,
+    inputMode: "keyboard", touchActive: false, tick: deps.initialState.tick,
   };
-  let tickSeeded = false;
-  let prevTickFrame: ActionFrame = blankInput();
-  let padSeeded = false;
-  let prevPadFrame: ActionFrame = blankInput();
+  let tickSeeded = false; let prevTickFrame: ActionFrame = blankInput();
+  let padSeeded = false; let prevPadFrame: ActionFrame = blankInput();
 
   void store.load((raw) => {
     for (const id of parseSeenDiscoveries(raw)) seenIds.add(id);
@@ -120,15 +116,12 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
 
   const dismiss = (): boolean => {
     if (activeId === null) return false;
-    activeId = null;
-    stepIndex = 0;
-    resetFrameSeeds("all");
+    activeId = null; stepIndex = 0; resetFrameSeeds("all");
     card.close({ restoreFocus: true });
     setDomFlag(false);
     deps.playEffect?.("card-close");
     deps.lightHaptic();
-    deps.swallow("confirm");
-    deps.swallow("cancel");
+    deps.swallow("confirm"); deps.swallow("cancel");
     deps.clearTaps();
     deps.invalidate();
     return true;
@@ -184,10 +177,7 @@ export function createDiscoveryController(deps: DiscoveryControllerDeps): Discov
     if (snapshotMatches(lastSnap, state)) return;
     lastSnap = captureSnapshot(state);
     const nextUnlocked = detectUnlockedDiscoveries(deps.world, state);
-    if (!live) {
-      lastUnlocked = new Set(nextUnlocked);
-      return;
-    }
+    if (!live) { lastUnlocked = new Set(nextUnlocked); return; }
     const newlyUnlocked = diffNewDiscoveries(lastUnlocked, nextUnlocked, seenIds, { live: true });
     lastUnlocked = new Set(nextUnlocked);
     for (const id of newlyUnlocked) {

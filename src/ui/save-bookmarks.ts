@@ -37,8 +37,7 @@ const cardForSlot = (view: SaveBookmarksView, slot: SlotIndex): SaveBookmarkCard
   view.slots[slot - 1] ?? view.slots[0];
 
 export function createSaveBookmarks(
-  root: HTMLElement, callbacks: SaveBookmarksCallbacks,
-): SaveBookmarksOverlay {
+  root: HTMLElement, callbacks: SaveBookmarksCallbacks): SaveBookmarksOverlay {
   let openFlag = false; let needsInitialFocus = false; let selectedSlot: SlotIndex = 1;
   let prompt: PromptState = null; let triggerEl: HTMLElement | null = null;
   let promptTriggerEl: HTMLElement | null = null; let lastView: SaveBookmarksView | null = null;
@@ -64,9 +63,8 @@ export function createSaveBookmarks(
   attrs(statusEl, { role: "status", "aria-live": "polite", "aria-atomic": "true" });
   const hintEl = element("p", "save-bookmarks-hint", foot);
   const promptOverlay = hiddenEl("div", "save-bookmarks-prompt", card);
-  attrs(promptOverlay, {
-    role: "alertdialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-prompt-title",
-  });
+  attrs(promptOverlay, { role: "alertdialog", "aria-modal": "true",
+    "aria-labelledby": "save-bookmarks-prompt-title" });
   const promptCard = element("div", "save-bookmarks-prompt-card", promptOverlay);
   const promptTitle = element("h3", "save-bookmarks-prompt-title", promptCard);
   promptTitle.id = "save-bookmarks-prompt-title";
@@ -79,8 +77,7 @@ export function createSaveBookmarks(
   const keepBtn = makePromptBtn("is-primary", "cancel", "Keep bookmark");
   const confirmEraseBtn = makePromptBtn("is-danger", "confirm-erase", "Yes, clear it");
   const copyTargetBtns: readonly [HTMLButtonElement, HTMLButtonElement] = [
-    makePromptBtn("is-primary", "copy-target", ""), makePromptBtn("is-primary", "copy-target", ""),
-  ];
+    makePromptBtn("is-primary", "copy-target", ""), makePromptBtn("is-primary", "copy-target", "")];
   const cancelCopyBtn = makePromptBtn("", "cancel", "Cancel");
   const focusNode = (node: HTMLElement | null): void => {
     if (node !== null && !node.hidden && node.isConnected) node.focus({ preventScroll: true });
@@ -143,9 +140,8 @@ export function createSaveBookmarks(
     prompt = null; promptTriggerEl = null; promptOverlay.hidden = true; lastSignature = null;
     if (!restore) return;
     callbacks.onFeedback?.("prompt-close");
-    if (restoreTarget !== null && !restoreTarget.hidden && restoreTarget.isConnected) {
-      focusNode(restoreTarget);
-    } else focusNode(cardPrimaryButton(selectedSlot));
+    if (restoreTarget !== null && !restoreTarget.hidden && restoreTarget.isConnected)
+      focusNode(restoreTarget); else focusNode(cardPrimaryButton(selectedSlot));
   };
   const onCardAction = (slot: SlotIndex, action: CardAction, btn: HTMLButtonElement): void => {
     selectedSlot = slot; syncSelected();
@@ -246,9 +242,8 @@ export function createSaveBookmarks(
       prompt = null; promptTriggerEl = null; promptOverlay.hidden = true;
       openFlag = false; needsInitialFocus = false; overlay.hidden = true; lastSignature = null;
       const target = triggerEl; triggerEl = null;
-      if (restore && target !== null && target.isConnected) {
-        target.focus({ preventScroll: true });
-      } else if (document.activeElement instanceof HTMLElement &&
+      if (restore && target !== null && target.isConnected) target.focus({ preventScroll: true });
+      else if (document.activeElement instanceof HTMLElement &&
         overlay.contains(document.activeElement)) document.activeElement.blur();
     },
     announce: (message) => {
@@ -286,10 +281,8 @@ export function createSaveBookmarks(
       }
     },
     handleKeydown: (event) => {
-      if (
-        !openFlag || event.code === "Tab" ||
-        ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape")
-      ) return false;
+      if (!openFlag || event.code === "Tab" ||
+        ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape")) return false;
       const stop = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
       if (event.repeat && (["Escape", "Backspace", "KeyX", "KeyB", "Enter", "Space", "KeyZ"]
         .includes(event.code) || (!event.shiftKey && ["BracketLeft", "BracketRight", "Digit1",

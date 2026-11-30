@@ -105,8 +105,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   };
 
   const painting = async <T extends { image: string }>(
-    file: string,
-    parse: (value: unknown, file: string) => T,
+    file: string, parse: (value: unknown, file: string) => T,
   ): Promise<{ calibration: T; image: string }> => {
     const response = await fetch(assetUrl(file));
     if (!response.ok) throw new Error(`Failed to load ${file}`);
@@ -126,9 +125,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       ensure: () => {
         if (instance !== null) return Promise.resolve();
         if (pending !== undefined) return pending;
-        pending = load().then((created) => {
-          instance = created;
-        });
+        pending = load().then((created) => { instance = created; });
         return pending;
       },
     };
@@ -215,9 +212,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
       warmAreaOverlays(area.id),
       ...PORTRAIT_ATLASES.map((atlas) => decodeAtlasImage(atlas)),
     ];
-    for (const atlas of areaMediaAtlases(world, area)) {
-      loads.push(decodeAtlasImage(atlas));
-    }
+    for (const atlas of areaMediaAtlases(world, area)) loads.push(decodeAtlasImage(atlas));
     await Promise.all(loads);
   };
 
@@ -229,9 +224,7 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
   };
 
   const warmJournalOnRender = (
-    snapshot: State,
-    wasJournalOpen: boolean,
-    isStillOpen: () => boolean,
+    snapshot: State, wasJournalOpen: boolean, isStillOpen: () => boolean,
   ): void => {
     if (snapshot.journalOpen && !wasJournalOpen) {
       void warmJournalAssets(snapshot).then(() => {
@@ -261,10 +254,8 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
 
   const trophyPill = createArcadeTrophyPill(uiRoot);
   const renderOverlays = (
-    arcadeState: ArcadeView | null,
-    record: ArcadeRecordBadge | null = null,
-    inputMode: HudInputMode = "keyboard",
-    prizesOwned?: number,
+    arcadeState: ArcadeView | null, record: ArcadeRecordBadge | null = null,
+    inputMode: HudInputMode = "keyboard", prizesOwned?: number,
   ): void => {
     trophyPill.render(arcadeState, record, prizesOwned, world.arcade.prizes.length);
     if (arcadeState !== null) {

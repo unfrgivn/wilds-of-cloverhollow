@@ -156,10 +156,7 @@ export const echoChimeMeta: readonly {
  * Fishing, Taco Truck) and Battle Check hint copy for Steam Deck / Gamepad
  * while keeping keyboard copy 100% unchanged.
  */
-export function adaptHintForInputMode(
-  hint: string,
-  inputMode: HudInputMode = "keyboard",
-): string {
+export function adaptHintForInputMode(hint: string, inputMode: HudInputMode = "keyboard"): string {
   if (inputMode !== "gamepad") return hint;
   return hint
     .replace(
@@ -208,10 +205,7 @@ export function resolveCheckPointerDirection(
 }
 
 export function renderGrade(
-  node: HTMLElement,
-  value: TimingGrade | null,
-  x: number,
-  y: number,
+  node: HTMLElement, value: TimingGrade | null, x: number, y: number,
 ): void {
   node.hidden = value === null;
   if (value === null) return;
@@ -237,11 +231,7 @@ export function chainIcon(look: ChainLook): SVGSVGElement {
   if (look === "bubble") {
     part("circle", "battle-icon-fill", { cx: "16", cy: "16", r: "13" });
     part("ellipse", "battle-icon-shine", {
-      cx: "11.5",
-      cy: "10.5",
-      rx: "4",
-      ry: "2.6",
-      transform: "rotate(-35 11.5 10.5)",
+      cx: "11.5", cy: "10.5", rx: "4", ry: "2.6", transform: "rotate(-35 11.5 10.5)",
     });
     part("circle", "battle-icon-shine", { cx: "20.5", cy: "8.5", r: "1.4" });
   } else if (look === "pinecone") {

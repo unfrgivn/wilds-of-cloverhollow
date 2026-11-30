@@ -18,10 +18,7 @@ export {
 };
 
 /** Mounts the 3 Track E7 v2 battle check DOM overlays (`which-one`, `whack`, `spin-snag`). */
-export function createBattleChecksV2(
-  root: HTMLElement,
-  callbacks: BattleCheckV2Callbacks,
-): {
+export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2Callbacks): {
   render: (
     view: BattleCheckV2View | null,
     renderGrade: (grade: TimingGrade | null, x: number, y: number) => void,
@@ -34,8 +31,7 @@ export function createBattleChecksV2(
   const whichHead = element("div", "battle-which-one-head");
   const whichPhase = element("span", "battle-which-one-phase");
   whichPhase.setAttribute("role", "status");
-  whichPhase.setAttribute("aria-live", "polite");
-  whichPhase.setAttribute("aria-atomic", "true");
+  whichPhase.setAttribute("aria-live", "polite"); whichPhase.setAttribute("aria-atomic", "true");
   const whichTimer = element("div", "battle-which-one-timer");
   const whichTimeFill = element("div", "battle-which-one-time-fill");
   whichTimer.append(whichTimeFill);
@@ -118,9 +114,7 @@ export function createBattleChecksV2(
     button.textContent = petal.arrow;
     button.setAttribute("aria-label", petal.label);
     bindAccessibleActionButton(
-      button,
-      () => callbacks.onSpinArrow(petal.dir),
-      { stopPropagation: true },
+      button, () => callbacks.onSpinArrow(petal.dir), { stopPropagation: true },
     );
     return button;
   });

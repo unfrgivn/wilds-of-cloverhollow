@@ -29,9 +29,7 @@ const bayScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "bass", gain: 0.5,
-      notes: [
+    { voice: "bass", gain: 0.5, notes: [
         [0, 50, 5, 0.66], [6, 45, 4, 0.58], [12, 50, 3, 0.56],
         [16, 47, 5, 0.64], [22, 42, 4, 0.56], [28, 47, 3, 0.54],
         [32, 43, 5, 0.64], [38, 50, 4, 0.56], [44, 43, 3, 0.54],
@@ -42,9 +40,7 @@ const bayScore: Score = {
         [112, 45, 5, 0.66], [118, 45, 4, 0.58], [124, 45, 3, 0.56],
       ],
     },
-    {
-      voice: "shaker", gain: 0.24,
-      notes: pulseBars(8, 16, [
+    { voice: "shaker", gain: 0.24, notes: pulseBars(8, 16, [
         [0, 80, 1, 0.42], [4, 76, 1, 0.28], [6, 80, 1, 0.36],
         [8, 80, 1, 0.42], [12, 76, 1, 0.3], [14, 80, 1, 0.34],
       ]),
@@ -56,9 +52,7 @@ const bayScore: Score = {
 const passScore: Score = {
   bpm: 86, stepsPerBar: 12, bars: 8,
   tracks: [
-    {
-      voice: "celesta", gain: 0.62,
-      notes: [
+    { voice: "celesta", gain: 0.62, notes: [
         ...phrase(0, [
           [0, 75, 4, 0.72], [4, 79, 4, 0.76], [8, 82, 4, 0.8],
           [12, 80, 6, 0.76], [18, 79, 2, 0.68], [20, 75, 4, 0.7],
@@ -98,9 +92,7 @@ const passScore: Score = {
 const cavernScore: Score = {
   bpm: 88, stepsPerBar: 16, bars: 8,
   tracks: [
-    {
-      voice: "pad", gain: 0.38,
-      notes: padBars([
+    { voice: "pad", gain: 0.38, notes: padBars([
         [50, 57, 60, 64], // Dm9
         [43, 55, 59, 64], // G13
         [46, 53, 57, 62], // Bbmaj7
@@ -111,9 +103,7 @@ const cavernScore: Score = {
         [45, 52, 55, 60], // Am7
       ], 16, 0.42),
     },
-    {
-      voice: "harp", gain: 0.48,
-      notes: [
+    { voice: "harp", gain: 0.48, notes: [
         ...arp(0, [50, 57, 60, 64, 65, 64, 60, 57], 2, 2.8, 0.5),
         ...arp(16, [55, 59, 62, 64, 67, 64, 62, 59], 2, 2.8, 0.48),
         ...arp(32, [58, 62, 65, 69, 74, 69, 65, 62], 2, 2.8, 0.5),

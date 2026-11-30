@@ -145,40 +145,20 @@ type BurstSpec = {
 
 const BURST_SPECS: Record<CutsceneEffectKind, BurstSpec> = {
   "purple-fizz": {
-    count: 9,
-    tints: [0xb580ff, 0xd9a8ff, 0xff94dc],
-    puffEvery: 3,
-    spread: 44,
-    lift: 28,
-    swirl: 2.1,
-    baseScale: 0.72,
+    count: 9, tints: [0xb580ff, 0xd9a8ff, 0xff94dc], puffEvery: 3,
+    spread: 44, lift: 28, swirl: 2.1, baseScale: 0.72,
   },
   "purple-puff": {
-    count: 10,
-    tints: [0x9c65e8, 0xc495ff, 0xebd6ff],
-    puffEvery: 2,
-    spread: 58,
-    lift: 22,
-    swirl: 0.9,
-    baseScale: 0.96,
+    count: 10, tints: [0x9c65e8, 0xc495ff, 0xebd6ff], puffEvery: 2,
+    spread: 58, lift: 22, swirl: 0.9, baseScale: 0.96,
   },
   "sparkle-burst": {
-    count: 8,
-    tints: [0xffe58c, 0xfff6d4, 0xffc7e0],
-    puffEvery: 0,
-    spread: 46,
-    lift: 26,
-    swirl: 0.65,
-    baseScale: 0.68,
+    count: 8, tints: [0xffe58c, 0xfff6d4, 0xffc7e0], puffEvery: 0,
+    spread: 46, lift: 26, swirl: 0.65, baseScale: 0.68,
   },
   "pinecone-burst": {
-    count: 8,
-    tints: [0xdff2ff, 0xfff6cf, 0xf7c985],
-    puffEvery: 0,
-    spread: 54,
-    lift: 30,
-    swirl: 0.75,
-    baseScale: 0.52,
+    count: 8, tints: [0xdff2ff, 0xfff6cf, 0xf7c985], puffEvery: 0,
+    spread: 54, lift: 30, swirl: 0.75, baseScale: 0.52,
   },
 };
 

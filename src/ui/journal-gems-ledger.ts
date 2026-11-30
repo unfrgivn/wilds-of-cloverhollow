@@ -154,6 +154,7 @@ export function createJournalGemsLedger(options?: {
   });
   titleWrap.append(curator, createHeaderEmblem(), title, count);
   const closeBtn = makeGemButton("journal-gems-close", "Close Star Gem Ledger", "×");
+  closeBtn.title = "Close Rainbow Star Gems Ledger (Esc)";
   head.append(closeBtn);
   const toolbar = element("div", "journal-gems-toolbar", card);
   const filterGroup = element("div", "journal-gems-filters", toolbar);
@@ -164,11 +165,13 @@ export function createJournalGemsLedger(options?: {
     found: makeGemButton("journal-gems-filter", "Show found Star Gems", "Found · 0"),
     hidden: makeGemButton("journal-gems-filter", "Show hidden Star Gems", "Hidden · 7"),
   };
-  for (const key of GEM_LEDGER_FILTERS) {
-    setAttribute(filterBtns[key], "data-gem-filter", key);
-    setAttribute(filterBtns[key], "aria-pressed", key === "all" ? "true" : "false");
-    filterGroup.append(filterBtns[key]);
-  }
+  GEM_LEDGER_FILTERS.forEach((key, idx) => {
+    const btn = filterBtns[key];
+    setAttribute(btn, "data-gem-filter", key);
+    setAttribute(btn, "aria-pressed", key === "all" ? "true" : "false");
+    btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`;
+    filterGroup.append(btn);
+  });
   const geode = element("div", "journal-gems-geode", toolbar);
   setAttribute(geode, "role", "progressbar"); setAttribute(geode, "aria-valuemin", "0");
   setAttribute(geode, "aria-valuemax", "7"); setAttribute(geode, "aria-valuenow", "0");

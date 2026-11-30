@@ -36,21 +36,13 @@ export function parsePartyMember(value: unknown, file: string): PartyContent {
   const scale = value.scale;
   field(scale === undefined || isPositive(scale), file, "scale");
   return {
-    id: text(value, "id"),
-    name: text(value, "name"),
-    atlas: text(value, "atlas"),
+    id: text(value, "id"), name: text(value, "name"), atlas: text(value, "atlas"),
     box: { width: size(memberBox, "width"), height: size(memberBox, "height") },
-    walkCycleUnits: size(value, "walkCycleUnits"),
-    sits,
-    start,
-    joins: value.joins,
-    ...(befriended === undefined ? {} : { befriended }),
-    flute,
-    critter,
+    walkCycleUnits: size(value, "walkCycleUnits"), sits, start, joins: value.joins,
+    ...(befriended === undefined ? {} : { befriended }), flute, critter,
     command: record(command)
       ? {
-          id: text(command, "id"),
-          label: text(command, "label"),
+          id: text(command, "id"), label: text(command, "label"),
           resting: text(command, "resting"),
           check: faeSideCheck(command.check, file, "command.check"),
         }

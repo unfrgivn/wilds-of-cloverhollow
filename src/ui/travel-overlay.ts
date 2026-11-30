@@ -32,17 +32,9 @@ export function formatTravelPartyLabel(castIds: readonly TravelPartyCastId[]): s
 }
 
 export type TravelOverlayView = {
-  visible: boolean;
-  spec: TravelVignetteSpec | null;
-  opacity: number;
-  scale: number;
-  progressPct: number;
-  bobY: number;
-  tiltDeg: number;
-  touchActive?: boolean;
-  inputMode?: HudInputMode;
-  weather?: CozyWeatherKind;
-  partyIds?: readonly string[];
+  visible: boolean; spec: TravelVignetteSpec | null; opacity: number; scale: number;
+  progressPct: number; bobY: number; tiltDeg: number; touchActive?: boolean;
+  inputMode?: HudInputMode; weather?: CozyWeatherKind; partyIds?: readonly string[];
 };
 
 /** Adapts the Travel Vignette skip button label for touch, gamepad, and keyboard input. */
@@ -54,10 +46,8 @@ export function travelSkipButtonLabel(
 }
 
 export type TravelOverlayController = {
-  preload: (assetUrl: string) => void;
-  render: (view: TravelOverlayView) => void;
-  hide: () => void;
-  isVisible: () => boolean;
+  preload: (assetUrl: string) => void; render: (view: TravelOverlayView) => void;
+  hide: () => void; isVisible: () => boolean;
   onSkip: (handler: (source: "pointer" | "key") => void) => void;
 };
 

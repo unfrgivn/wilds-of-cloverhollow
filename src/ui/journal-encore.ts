@@ -100,6 +100,7 @@ export function createJournalEncoreCase(options?: {
   setAttribute(count, "aria-live", "polite"); setAttribute(count, "aria-atomic", "true");
   titleWrap.append(makeSvg("journal-encore-emblem", HEADER_TROPHY_MARKUP), title, count);
   const closeBtn = makeButton("journal-encore-close", "Close Dream Encore Trophies", "×");
+  closeBtn.title = "Close Dream Encore Trophy Case (Esc)";
   head.append(closeBtn);
   const filterBar = element("div", "journal-encore-filters", card);
   setAttribute(filterBar, "role", "group");
@@ -111,11 +112,13 @@ export function createJournalEncoreCase(options?: {
       "journal-encore-filter", "Show Encore bosses to challenge", "To Challenge · 16",
     ),
   };
-  for (const key of ENCORE_CASE_FILTERS) {
-    setAttribute(filterBtns[key], "data-encore-filter", key);
-    setAttribute(filterBtns[key], "aria-pressed", key === "all" ? "true" : "false");
-    filterBar.append(filterBtns[key]);
-  }
+  ENCORE_CASE_FILTERS.forEach((key, idx) => {
+    const btn = filterBtns[key];
+    setAttribute(btn, "data-encore-filter", key);
+    setAttribute(btn, "aria-pressed", key === "all" ? "true" : "false");
+    btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`;
+    filterBar.append(btn);
+  });
   const grid = element("div", "journal-encore-grid", card); setAttribute(grid, "role", "list");
   const emptyNote = element("p", "journal-encore-empty", card); emptyNote.hidden = true;
   const footer = element("p", "journal-encore-footer", card);

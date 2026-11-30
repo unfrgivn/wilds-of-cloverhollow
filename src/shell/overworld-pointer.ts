@@ -61,10 +61,8 @@ export type OverworldPointerSteer = {
  * linearly ramped along the unit direction up to full stride at `rampRadius`.
  */
 export function computeOverworldSteer(
-  pointer: Point,
-  player: Point,
-  deadRadius = DEFAULT_OVERWORLD_DEAD_RADIUS,
-  rampRadius = DEFAULT_OVERWORLD_RAMP_RADIUS,
+  pointer: Point, player: Point,
+  deadRadius = DEFAULT_OVERWORLD_DEAD_RADIUS, rampRadius = DEFAULT_OVERWORLD_RAMP_RADIUS,
 ): Point {
   const dx = pointer.x - player.x;
   const dy = pointer.y - player.y;
@@ -74,10 +72,7 @@ export function computeOverworldSteer(
   }
   const span = Math.max(1, rampRadius - deadRadius);
   const magnitude = Math.min(1, (distance - deadRadius) / span);
-  return {
-    x: (dx / distance) * magnitude,
-    y: (dy / distance) * magnitude,
-  };
+  return { x: (dx / distance) * magnitude, y: (dy / distance) * magnitude };
 }
 
 /**

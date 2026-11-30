@@ -83,7 +83,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   trophyPill.setAttribute("data-encore-trophies", "0");
   const starsPill = element("span", "encore-stat-pill is-stars", stats);
   starsPill.setAttribute("data-encore-stars", "0");
-
   const closeBtn = element("button", "encore-close", head);
   closeBtn.type = "button"; closeBtn.textContent = "×";
   closeBtn.setAttribute("aria-label", "Close Dream Memory Shrine");
@@ -103,7 +102,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const shelfBar = element("div", "encore-shelf-bar", rosterPane);
   const shelfLabel = element("span", "encore-shelf-label", shelfBar);
   const shelfPips = element("div", "encore-shelf-pips", shelfBar);
-
   const detailPane = element("aside", "encore-detail-pane", body);
   const spotlightPanel = createEncoreSpotlightPanel(detailPane, makeTrophyImg);
   const modBox = element("div", "encore-modifiers", detailPane);
@@ -118,7 +116,6 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const rewardStars = element("span", "encore-reward-stars", rewardPreview);
   const launchBtn = element("button", "encore-launch", launchBox);
   launchBtn.type = "button"; launchBtn.textContent = "Replay Calm-Down!";
-
   const footHint = element("p", "encore-foot-hint", card);
   footHint.textContent = encoreFooterHint();
   const battleBanner = element("div", "sticker-ui encore-battle-banner", parent);

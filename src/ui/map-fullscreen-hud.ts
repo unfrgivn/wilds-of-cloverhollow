@@ -32,45 +32,25 @@ function readExploredContext(view: object): { currentArea?: string; totalAreas: 
 }
 
 export type FullscreenHudHandlers = {
-  onSelectFilter: (filter: AtlasFilter) => void;
-  onToggleLandmarks: () => void;
-  onStepLandmark: (delta: -1 | 1) => void;
-  onClose: () => void;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onFit: () => void;
-  onCenterMe: () => void;
-  onCenterGoal: () => void;
+  onSelectFilter: (filter: AtlasFilter) => void; onToggleLandmarks: () => void;
+  onStepLandmark: (delta: -1 | 1) => void; onClose: () => void; onZoomIn: () => void;
+  onZoomOut: () => void; onFit: () => void; onCenterMe: () => void; onCenterGoal: () => void;
 };
 
 export type FullscreenHud = {
-  topLeft: HTMLDivElement;
-  topRight: HTMLDivElement;
-  inspectorWrap: HTMLDivElement;
-  controls: HTMLDivElement;
-  closeBtn: HTMLButtonElement;
-  landmarksBtn: HTMLButtonElement;
-  zoomPctBtn: HTMLButtonElement;
-  zoomInBtn: HTMLButtonElement;
-  zoomOutBtn: HTMLButtonElement;
-  centerMeBtn: HTMLButtonElement;
-  centerGoalBtn: HTMLButtonElement;
-  inspectorToggleBtn: HTMLButtonElement;
-  setCollapsed: (collapsed: boolean) => void;
+  topLeft: HTMLDivElement; topRight: HTMLDivElement; inspectorWrap: HTMLDivElement;
+  controls: HTMLDivElement; closeBtn: HTMLButtonElement; landmarksBtn: HTMLButtonElement;
+  zoomPctBtn: HTMLButtonElement; zoomInBtn: HTMLButtonElement; zoomOutBtn: HTMLButtonElement;
+  centerMeBtn: HTMLButtonElement; centerGoalBtn: HTMLButtonElement;
+  inspectorToggleBtn: HTMLButtonElement; setCollapsed: (collapsed: boolean) => void;
   syncTop: (params: {
-    view: JournalMapView;
-    pins: readonly AtlasPinSummary[];
-    activeFilter: AtlasFilter;
-    landmarksVisible: boolean;
-    revealedLandmarks: number;
+    view: JournalMapView; pins: readonly AtlasPinSummary[]; activeFilter: AtlasFilter;
+    landmarksVisible: boolean; revealedLandmarks: number;
   }) => void;
   syncZoom: (zoom: number, minZoom: number, maxZoom: number, hasGoal: boolean) => void;
   syncInspector: (params: {
-    view: JournalMapView;
-    pins: ReadonlyMap<string, AtlasPinSummary>;
-    landmarks: readonly MapLandmark[];
-    activeFilter: AtlasFilter;
-    selection: FullscreenSelection;
+    view: JournalMapView; pins: ReadonlyMap<string, AtlasPinSummary>;
+    landmarks: readonly MapLandmark[]; activeFilter: AtlasFilter; selection: FullscreenSelection;
   }) => void;
 };
 

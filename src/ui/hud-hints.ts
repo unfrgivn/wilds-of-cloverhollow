@@ -5,26 +5,12 @@ import { pawCompassIcon } from "./maddie-hint";
 export type HudInputMode = "keyboard" | "gamepad";
 
 export type HudHintAction =
-  | "interact"
-  | "journal"
-  | "lantern"
-  | "flute"
-  | "lasso"
-  | "ask-maddie"
-  | "photo"
-  | "mute"
-  | "battle-guide";
+  | "interact" | "journal" | "lantern" | "flute" | "lasso"
+  | "ask-maddie" | "photo" | "mute" | "battle-guide";
 
 export type HudHintKeys = {
-  interact: string;
-  journal: string;
-  lantern: string;
-  flute: string;
-  lasso: string;
-  askMaddie: string;
-  mute: string;
-  photo: string;
-  guide: string;
+  interact: string; journal: string; lantern: string; flute: string; lasso: string;
+  askMaddie: string; mute: string; photo: string; guide: string;
 };
 
 export function hudHintKeys(mode: HudInputMode): HudHintKeys {

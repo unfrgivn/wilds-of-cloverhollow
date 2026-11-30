@@ -137,6 +137,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     makeSkillBookSvg("journal-skill-book-emblem", HEADER_SKILL_BOOK_MARKUP), title, countPill,
   );
   const closeBtn = makeSkillBookButton("journal-skill-book-close", "Close Party Skill Book", "×");
+  closeBtn.title = "Close Party Skill Book (Esc)";
   head.append(closeBtn);
 
   const tabBar = element("div", "journal-skill-book-tabs", card);
@@ -145,8 +146,9 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     id: SkillBookActorId; btn: HTMLButtonElement; portraitSlot: HTMLSpanElement;
     nameNode: HTMLSpanElement; metaNode: HTMLSpanElement; joinedExpr: boolean | null;
   };
-  const tabs: ActorTab[] = ACTOR_ORDER.map((id) => {
+  const tabs: ActorTab[] = ACTOR_ORDER.map((id, idx) => {
     const btn = makeSkillBookButton("journal-skill-book-tab", `Show ${ACTOR_LABELS[id]}'s skills`);
+    btn.title = `Show ${ACTOR_LABELS[id]}'s skills (${idx + 1})`;
     setAttribute(btn, "data-actor", id); setAttribute(btn, "aria-pressed", String(id === "fae"));
     const portraitSlot = element("span", "journal-skill-tab-portrait", btn);
     const copy = element("span", "journal-skill-tab-copy", btn);

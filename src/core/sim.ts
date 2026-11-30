@@ -227,8 +227,7 @@ function stepTick(
   const player = resolveOverworldMove(
     state.player, input.move, walkPerTick, solid, world.tunables.playerRadius,
   );
-  const displacementX = player.x - state.player.x;
-  const displacementY = player.y - state.player.y;
+  const displacementX = player.x - state.player.x, displacementY = player.y - state.player.y;
   const displacement = Math.sqrt(displacementX * displacementX + displacementY * displacementY);
   const moved = stepWild(world, state, area, player, true);
   let facing = state.facing;
@@ -237,8 +236,7 @@ function stepTick(
   else if (input.move.y !== 0) facing = input.move.y < 0 ? "up" : "down";
   const events: Event[] = [];
   for (const button of ["confirm", "cancel", "menu"] as const) {
-    if (input[button] && !state.previousInput[button])
-      events.push({ type: "button", button });
+    if (input[button] && !state.previousInput[button]) events.push({ type: "button", button });
   }
   if (restHealEvent !== null) events.push(restHealEvent);
   // The back-link rule (spec 6): after Fae arrives through a door, the way
@@ -246,12 +244,9 @@ function stepTick(
   // the direction she arrived holding; letting go or turning opens it again.
   const backLink = state.backLink?.direction === moveDirection(input.move)
     ? state.backLink : undefined;
-  const trigger = area.triggers.find(
-    (item) =>
-      !pointInPolygon(state.player, item.polygon) &&
-      pointInPolygon(player, item.polygon) &&
-      item.target.area !== backLink?.area,
-  );
+  const trigger = area.triggers.find((item) =>
+    !pointInPolygon(state.player, item.polygon) &&
+    pointInPolygon(player, item.polygon) && item.target.area !== backLink?.area);
   // A door guarded by `requires` or post-boss `requiresAfterBoss` (spec 6):
   // crossing in plays its knot instead of leaving until the variable is true.
   const locked = triggerLock(world, state, trigger);

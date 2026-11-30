@@ -71,28 +71,20 @@ export function createFoeFormationHud(hud: HTMLElement): {
 
   const plates: FoePlateNode[] = [];
   const addPlate = (): FoePlateNode => {
-    const button = element("button", "battle-foe-plate");
-    button.type = "button";
+    const button = element("button", "battle-foe-plate"); button.type = "button";
     const head = element("div", "battle-foe-head");
     const name = element("span", "battle-foe-name");
     const soothedBadge = element("span", "battle-foe-soothed");
-    soothedBadge.textContent = "CALM ✓";
-    soothedBadge.hidden = true;
+    soothedBadge.textContent = "CALM ✓"; soothedBadge.hidden = true;
     head.append(name, soothedBadge);
     const track = element("div", "battle-foe-track");
     track.setAttribute("role", "progressbar");
     track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
     track.setAttribute("aria-valuenow", "100"); track.setAttribute("aria-label", "Critter fizz");
-    const fill = element("div", "battle-foe-fill");
-    track.append(fill);
-    const intent = makeIntentSticker();
-    button.append(head, track, intent.root);
-    const node: FoePlateNode = {
-      button, name, soothedBadge, track, fill, intent, foeIndex: 0,
-    };
-    button.addEventListener("click", () => {
-      if (!button.disabled) selectHandler(node.foeIndex);
-    });
+    const fill = element("div", "battle-foe-fill"); track.append(fill);
+    const intent = makeIntentSticker(); button.append(head, track, intent.root);
+    const node: FoePlateNode = { button, name, soothedBadge, track, fill, intent, foeIndex: 0 };
+    button.addEventListener("click", () => { if (!button.disabled) selectHandler(node.foeIndex); });
     container.append(button);
     return node;
   };

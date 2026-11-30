@@ -1,39 +1,17 @@
 import {
-  effectiveAreaNpcs,
-  npcLivePoint,
-  npcVisible,
-  presentCritters,
-  type Battle,
-  type Critter,
-  type CutscenePose,
-  type Direction,
-  type PartyAttention,
-  type PartyMember,
-  type Point,
-  type State,
-  type World,
+  effectiveAreaNpcs, npcLivePoint, npcVisible, presentCritters, type Battle, type Critter,
+  type CutscenePose, type Direction, type PartyAttention, type PartyMember, type Point,
+  type State, type World,
 } from "../core";
-import {
-  extractDialogueTags,
-  parsePoseTags,
-  type DialoguePoseKind,
-} from "./animation-tags";
+import { extractDialogueTags, parsePoseTags, type DialoguePoseKind } from "./animation-tags";
 import { maddieIdlePhase } from "./companions";
 
 export {
-  extractDialogueTags,
-  extractInkOutputTags,
-  extractStoryKnotLineTags,
-  parsePoseTags,
-  type DialoguePoseDirective,
-  type DialoguePoseKind,
+  extractDialogueTags, extractInkOutputTags, extractStoryKnotLineTags, parsePoseTags,
+  type DialoguePoseDirective, type DialoguePoseKind,
 } from "./animation-tags";
 
-export type AnimationSelection = {
-  animation: string;
-  frame: number;
-  mirror: boolean;
-};
+export type AnimationSelection = { animation: string; frame: number; mirror: boolean };
 
 export const CHARACTER_POSE_ATLASES: Readonly<Record<string, string>> = {
   fae: "assets/characters/fae/fae-poses.json",

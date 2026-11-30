@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 460 + Phase D + PR #80/#81/#82 Complete: Photo Touch Bar 3-of-3 Live VoiceOver Weather Accessible Label Sync + Pure Zero-Cycle battle-phase-step.ts & atmosphere-palettes.ts Headroom Splits, Steam Deck / Gamepad Photo Mode D-Pad Up/Down Stationery Frame Cycling + D-Pad Left/Right Stamp Audio Feedback & Ending Credits Right-Stick Scroll + 100% Whole-Repo W3C ARIA 1.2 role="tablist" & WCAG 1.1.1 <svg>/<img> Certification + nav-field/nav-audit/npc-schedule-parsers Splits, Valley Games Live Star-Trophy Result Ribbon with Game-Host Watercolor Medallion & Overworld New-Best Golden Trophy Burst VFX, Boot Recovery HIG/ARIA Polish + 100% Explicit type="button" + 28/28 Non-Shrinking Entrances + Historic 100% Global <=400-Line src/ Gate Across All 557 Non-types.ts Modules, 100% Whole-Repo keydown Editable-Form/OS-Modifier/Repeat Closure, Battle Opening Painted Portrait Cut-In Ribbons & Encore Ribbon Streak Badge, Post-Sprint Reconciliation, Photo Mode Live Viewfinder Corner Stamp Preview & Rainbow Lasso Burst VFX, Live Battle Sky Resonance Pill & Lantern/Flute Bursts, Cloverhollow Playground Living Joy, 3-Slot Ribbon-Coded Autosave Toast Badge, Living-World Ambient NPC Chatter Portraits, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners, Battle Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Filters & Capacity Meter, Live Active Charm Pins Battle HUD Strip, Soundtrack Album BPM Waveform Visualizer, Fullscreen Valley Map Polish, Bespoke 18-Boss Phase-2 Aura & Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 461 + Phase D + PR #80/#81/#82 Complete: Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Encore-Victory Celebration Burst VFX, Photo Touch Bar 3-of-3 Live VoiceOver Weather Label Sync, Pushable Reset Softlock Recovery, Steam Deck Photo Mode Frame/Stamp & Ending Credits Right-Stick Scroll + 100% ARIA Tablist Closure, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, Historic 100% Global <=400-Line src/ Gate Across All 557+ Modules, Battle Opening Cut-In Ribbons & Encore Streak Badge, Photo Mode Live Viewfinder Corner Stamp Preview & Rainbow Lasso Burst VFX, Live Battle Sky Resonance Pill & Lantern/Flute Bursts, Cloverhollow Playground Living Joy, 3-Slot Ribbon-Coded Autosave Toast Badge, Living-World Ambient NPC Chatter Portraits, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners, Battle Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Filters & Capacity Meter, Live Active Charm Pins Battle HUD Strip, Soundtrack Album BPM Waveform Visualizer, Fullscreen Valley Map Polish, Bespoke 18-Boss Phase-2 Aura & Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2276,11 +2276,17 @@ ios/            Capacitor iOS project (from Milestone 4).
   overworld Rainbow Lasso casts (`"lasso-snap"`: sunlit-gold `softGlow` +
   expanding rainbow-pink `energyRing` + 5 twirling rainbow prism `sparkle`s
   firing on `next.puzzleArea?.lasso.tick === 0` whenever a fresh lasso arc
-  begins, completing 3-of-3 Magical Explorer Tools), and in Milestone 456
+  begins, completing 3-of-3 Magical Explorer Tools), in Milestone 456
   overworld Arcade New-Best triumph returns (`"arcade-best"`: golden `softGlow`
   + expanding trophy `energyRing` + 4 celebratory `sparkle` stars + 2 pastel
   `heart`s firing around Fae whenever she exits a minigame right after setting a
-  `record.isNewBest === true` personal best) in `src/shell/tick-effects.ts`),
+  `record.isNewBest === true` personal best), and in Milestone 459 Sanctuary
+  Dream Encore Victory returns (`"encore-win"`: luminous lavender-gold
+  `softGlow` + dual concentric lavender & warm-gold `energyRing`s + 4 ascending
+  starlight `sparkle`s + 1 celebratory rose `heart`, `8` sprites total, firing
+  around Fae as she steps back out to the Wildlife Sanctuary Shrine when
+  `previous.battle?.encore !== undefined && previous.battle.phase === "reward" && state.battle === null`)
+  in `src/shell/tick-effects.ts`),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
@@ -6388,6 +6394,31 @@ trunks keep its two exits.
     Star Challenges (`★★★` Max Challenge <-> `0★` Standard) via `setAllModifiers` in
     `src/ui/encore-shrine.ts` (`<= 360` lines), firing `onToggle` only on real state changes and
     immediately syncing spotlight, Rematch Odds, and the live Boss Tactical Scout Strip.
+  - **Dream Encore Victory Trophy Card (Milestone 459):** Pure zero-DOM
+    `buildEncoreVictoryView` (`src/shell/view-models.ts`, re-exported via
+    `src/shell/assets.ts`) projects active Dream Memory Shrine rematch clears
+    (`activeBattle && state.battle?.phase === "reward" && state.battle.encore !== undefined`,
+    returning `null` outside Dream Encore reward phase so all 99/99 `ui-gallery`
+    and story battle baselines stay pixel-identical) onto the radiant
+    lavender-and-gold **Encore Victory Trophy Card** (`createEncoreVictoryCard`,
+    `encoreVictoryEyebrow` in zero-cycle `src/ui/encore-victory.{ts,css}`,
+    routed cleanly into `ui-overlays`, mounted and tap-to-confirm wired in
+    `src/shell/chrome-mount.ts`): centered above `.sticker-dialogue` (`top: 40%`
+    desktop / `top: 34%` compact phone, suppressing the redundant
+    `.encore-battle-banner` while shown), displaying the star-tier eyebrow pill
+    (`✦ PRACTICE ENCORE CLEAR!` / `★ ENCORE VICTORY!` / `★★ DREAM ENCORE CLEAR!`
+    / `★★★ GRAND ENCORE MASTER!`), radiant golden `🏆 NEW TROPHY!` badge when
+    `wonTrophy === true`, smiling Party circular watercolor medallion stack
+    (`Fae` & joined companions) paired via a warm `♥` heart connector with the
+    Boss's `"happy"` circular watercolor bust medallion (via
+    `encoreBossPortraitCast(bossId, false)` enforcing strict §1.2 secrecy so
+    `hooded-kid` never leaks Milo), bold `<Boss> — Soothed!` heading + 3 large
+    Star Challenge pips (`role="img"`, `aria-label="N of 3 Star Challenges cleared"`),
+    and a `role="list"` reward chip strip (cleared Star Challenge modifiers or
+    `Practice Rematch`, `+<bonusCoins> Coins`, and `🏆 <trophyName>` on new
+    trophies), with non-shrinking `translate` + `opacity` entrance, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)` zero-sticky-hover,
+    `-webkit-touch-callout: none`, and dual Reduced-Motion parity.
   - **Journal Dream Encore Trophy Case (Milestones 211, 273, 277, 359):** Pure
     `encoreJournalSummary` (`src/core/encore.ts`, projected onto
     `JournalView.encoreSummary` in `src/shell/view-models.ts` and

@@ -15904,5 +15904,45 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-460.test.ts` (live `createPhotoTouchBar` mount + `setCozyWeatherMode` VoiceOver sync assertions, reference-identical `===` re-exports, zero cycles, purity, chunk routing, and strict line/hygiene budgets), `tests/e2e/milestone-219.spec.ts` (updated live weather `data-weather` & VoiceOver `aria-label` assertions), plus Chromium & WebKit e2e verification.
 - Gates: full `just check` (`539/539` unit files / `3,184/3,184` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `172.67 kB`, max app chunk `render-engine` `413.04 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `89` CSS files guarded), 8/8 Chromium & WebKit (`milestone-452`, `459`, `219`), and 8/8 Chromium (`battle-scene`, `battle-depth`, `plaza`, `0` snapshot diffs).
 
+## Milestone 461: Dream Memory Shrine Encore Victory Trophy Card (`src/ui/encore-victory.{ts,css}`) & Overworld Sanctuary Starlight Celebration Burst VFX (`"encore-win"`) **Status:** ✅ Completed (2026-11-29)
+- Turns every **Dream Memory Shrine Boss Rematch** victory (`battle.encore !==
+  undefined && battle.phase === "reward"`) into an unforgettable storybook
+  trophy climax — displaying a stitched cream-lavender-gold **Encore Victory
+  Card** centered cleanly above the bottom dialogue box with star-tier eyebrow
+  (`★★★ GRAND ENCORE MASTER!`), radiant `🏆 NEW TROPHY!` badge, smiling Party
+  medallion stack `♥` Boss `"happy"` medallion (`spec.md` §1.2 strict secrecy on
+  `hooded-kid`), 3 large golden Star Challenge pips, and all cleared modifier /
+  `+Coins` / Trophy reward chips (tap-to-confirm, strictly hidden outside Dream
+  Encore `phase === "reward"` so all 99/99 `ui-gallery` & story battle baselines
+  stay 100.000% pixel-identical!), PLUS blooms a shimmering lavender-gold
+  `"encore-win"` celebration burst around Fae when returning to the Sanctuary
+  Shrine — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/ui/battle.css`, `src/ui/journal*`, or `content/` edits, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Encore Victory Card & Pure Projector (`src/ui/encore-victory.ts` `141 < 150`,
+  `src/ui/encore-victory.css` `144 < 145`, `src/shell/view-models.ts` `309`,
+  `src/shell/chrome-mount.ts` `109`, `src/shell/assets.ts` `363`):
+  - Exported pure `buildEncoreVictoryView`, `encoreVictoryEyebrow`, and
+    `createEncoreVictoryCard` (routed cleanly into `ui-overlays`, zero cycles,
+    non-shrinking `translate` entrance, ARIA 1.2 `role="status"` / `role="img"`
+    / `role="list"`, `#6b9e56` `:focus-visible`, `@media (hover: hover) and
+    (pointer: fine)`, dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Overworld Sanctuary Starlight Burst (`src/render/overworld-tool-vfx.ts` `98 <
+  105`, `src/shell/tick-effects.ts` `209`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "encore-win"` (8 starlight
+    lavender-gold sprites in the 32-sprite pool, strict `rotation: 0` static
+    Reduced-Motion parity).
+- Evidence: `tests/unit/milestone-461.test.ts`,
+  `tests/e2e/milestone-461.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m459-encore-victory-1280.jpg` and
+  `m459-encore-victory-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**538/538 unit files / 3,183 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `173.70 kB`, max
+  non-vendor `412.79 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `90` CSS files guarded), 10/10
+  Chromium & WebKit Encore e2e, and 102/102 Chromium `encore-shrine` +
+  `battle-scene` + `ui-gallery` tests.
+
 
 

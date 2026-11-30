@@ -1,7 +1,5 @@
-import {
-  autosaveNeeded, blankInput, STAR_GEM_VARIABLES, type ActionFrame, type Event, type State,
-  type World,
-} from "../core";
+import { autosaveNeeded, blankInput, STAR_GEM_VARIABLES } from "../core";
+import type { ActionFrame, Event, State, World } from "../core";
 import type { GameSettingsController } from "../platform/game-settings";
 import type { MinigameRecordsController } from "../platform/minigame-records";
 import { findSanctuaryCritterByKnot } from "../render/micro-delights";
@@ -202,6 +200,8 @@ export function createTickEffects(deps: TickEffectsDeps) {
       const burst = liveTick
         ? overworldCelebrationBurstForTick(world, previous, state, events) : null;
       if (burst !== null) view.triggerHealBurst(burst);
+      else if (previous.battle?.encore !== undefined && previous.battle.phase === "reward" &&
+        state.battle === null) view.triggerHealBurst("encore-win");
       discoveries.observe(state, liveTick);
       if (!deps.isQaRestricted() && autosaveNeeded(previous, state)) void saveSession.save();
     },

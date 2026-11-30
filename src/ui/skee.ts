@@ -111,10 +111,7 @@ export function createSkee(
   };
 
   const draw = (
-    view: SkeeView,
-    layout: SkeeLayout,
-    record: ArcadeRecordBadge | null,
-    inputMode: HudInputMode,
+    view: SkeeView, layout: SkeeLayout, record: ArcadeRecordBadge | null, inputMode: HudInputMode,
   ): void => {
     setStyle(frame, "width", `${layout.frame.width}px`);
     setStyle(frame, "height", `${layout.frame.height}px`);

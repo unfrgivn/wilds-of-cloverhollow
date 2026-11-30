@@ -19,23 +19,13 @@ const GENTLE_ZONE_BONUS = 0.08;
 
 function missFish(game: FishGame, message: string): FishGame {
   return {
-    ...game,
-    phase: "result",
-    phaseTicks: 0,
-    caught: null,
-    isNew: false,
-    message,
-    revealed: 0,
+    ...game, phase: "result", phaseTicks: 0, caught: null, isNew: false, message, revealed: 0,
   };
 }
 
 export function stepFish(
-  world: World,
-  state: State,
-  game: FishGame,
-  input: ActionFrame,
-  gentleTiming = false,
-  weatherMode: CozyWeatherMode = "clear",
+  world: World, state: State, game: FishGame, input: ActionFrame,
+  gentleTiming = false, weatherMode: CozyWeatherMode = "clear",
 ): ArcadeStep {
   const fish = world.arcade.fish;
   const weatherBonus = fishWeatherBonus(state.area, state.tick, weatherMode);

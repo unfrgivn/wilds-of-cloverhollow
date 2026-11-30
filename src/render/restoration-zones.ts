@@ -126,10 +126,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
     ],
   },
   pass: {
-    id: "pass",
-    anchor: { x: 1010, y: 650 },
-    ringColor: 0xd492eb,
-    ringAccent: 0x86d8ff,
+    id: "pass", anchor: { x: 1010, y: 650 }, ringColor: 0xd492eb, ringAccent: 0x86d8ff,
     decals: [
       decal("pass-center-snow", 830, 650, "chaos_scribble_loop", "bloom_sunbeam_dew", {
         scale: 0.31, chaosAlpha: 0.5, chaosRotation: 0.1, bloomTint: 0xfff5d4,
@@ -155,10 +152,7 @@ export const RESTORATION_ZONES: Readonly<Record<RestorationZoneId, RestorationZo
     ],
   },
   woods: {
-    id: "woods",
-    anchor: { x: 1070, y: 710 },
-    ringColor: 0xdc8ee6,
-    ringAccent: 0x76d89e,
+    id: "woods", anchor: { x: 1070, y: 710 }, ringColor: 0xdc8ee6, ringAccent: 0x76d89e,
     decals: [
       decal("woods-owl-glade", 1070, 710, "chaos_scribble_loop", "bloom_wildflowers", {
         scale: 0.34, chaosAlpha: 0.56, chaosRotation: -0.12, bloomRotation: 0.04,

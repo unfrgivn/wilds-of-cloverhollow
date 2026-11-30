@@ -170,38 +170,30 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   const controls = element("div", "map-fs-hud map-fs-controls");
   controls.setAttribute("role", "group");
   controls.setAttribute("aria-label", "Map zoom and center controls");
-
   const zoomOutBtn = element("button", "map-fs-ctrl-btn map-fs-zoom-out");
   zoomOutBtn.type = "button"; zoomOutBtn.title = "Zoom out (- / [)"; zoomOutBtn.textContent = "−";
   setAttribute(zoomOutBtn, "aria-label", "Zoom out");
   zoomOutBtn.addEventListener("click", handlers.onZoomOut);
-
   const zoomPctBtn = element("button", "map-fs-ctrl-btn map-fs-zoom-fit");
   zoomPctBtn.type = "button"; zoomPctBtn.title = "Fit entire valley map (0 / R)";
-  zoomPctBtn.textContent = "Fit";
-  setAttribute(zoomPctBtn, "aria-label", "Fit entire valley map");
+  zoomPctBtn.textContent = "Fit"; setAttribute(zoomPctBtn, "aria-label", "Fit entire valley map");
   zoomPctBtn.addEventListener("click", handlers.onFit);
-
   const zoomInBtn = element("button", "map-fs-ctrl-btn map-fs-zoom-in");
   zoomInBtn.type = "button"; zoomInBtn.title = "Zoom in (+ / ])"; zoomInBtn.textContent = "+";
   setAttribute(zoomInBtn, "aria-label", "Zoom in");
   zoomInBtn.addEventListener("click", handlers.onZoomIn);
-
   const centerMeBtn = element("button", "map-fs-ctrl-btn map-fs-center-me");
   centerMeBtn.type = "button"; centerMeBtn.title = "Center map on Fae (C / Home)";
   setAttribute(centerMeBtn, "aria-label", "Center map on Fae");
   const meFae = createPortraitMedallion("fae", "happy", { size: 20, className: "map-fs-me-fae" });
   const meLbl = element("span", "map-fs-pill-label"); meLbl.textContent = "Me";
-  centerMeBtn.append(meFae, meLbl);
-  centerMeBtn.addEventListener("click", handlers.onCenterMe);
-
+  centerMeBtn.append(meFae, meLbl); centerMeBtn.addEventListener("click", handlers.onCenterMe);
   const centerGoalBtn = element("button", "map-fs-ctrl-btn map-fs-center-goal");
   centerGoalBtn.type = "button"; centerGoalBtn.title = "Center map on story objective (H / End)";
   setAttribute(centerGoalBtn, "aria-label", "Center map on story objective");
   const goalLbl = element("span", "map-fs-pill-label"); goalLbl.textContent = "Goal";
   centerGoalBtn.append(compassIcon(), goalLbl);
   centerGoalBtn.addEventListener("click", handlers.onCenterGoal);
-
   controls.append(zoomOutBtn, zoomPctBtn, zoomInBtn, centerMeBtn, centerGoalBtn);
 
   let listSig = "", portraitsPreloaded = false;

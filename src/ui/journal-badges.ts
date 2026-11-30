@@ -120,17 +120,13 @@ export function createJournalBadgesShowcase(options?: {
     if (nextSignature === signature) return;
     signature = nextSignature;
 
-    const savedAlbumScroll = albumList.scrollTop;
-    const savedEquippedScroll = equippedCol.scrollTop;
+    const savedAlbumScroll = albumList.scrollTop, savedEquippedScroll = equippedCol.scrollTop;
     const activeEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const activeAlbumId =
-      activeEl !== null && albumList.contains(activeEl)
-        ? (activeEl.closest<HTMLElement>("[data-badge]")?.dataset.badge ?? null)
-        : null;
-    const activeEquippedId =
-      activeEl !== null && equippedList.contains(activeEl)
-        ? (activeEl.closest<HTMLElement>("[data-equipped-badge]")?.dataset.equippedBadge ?? null)
-        : null;
+    const activeAlbumId = activeEl !== null && albumList.contains(activeEl)
+      ? (activeEl.closest<HTMLElement>("[data-badge]")?.dataset.badge ?? null) : null;
+    const activeEquippedId = activeEl !== null && equippedList.contains(activeEl)
+      ? (activeEl.closest<HTMLElement>("[data-equipped-badge]")?.dataset.equippedBadge ?? null)
+      : null;
 
     setText(ppText, `PP ${view.usedPp}/${view.maxPp} · Lv ${view.level}`);
     ppDots.replaceChildren(

@@ -159,10 +159,7 @@ export function createComet(
   };
 
   const draw = (
-    view: CometView,
-    layout: CometLayout,
-    record: ArcadeRecordBadge | null,
-    inputMode: HudInputMode,
+    view: CometView, layout: CometLayout, record: ArcadeRecordBadge | null, inputMode: HudInputMode,
   ): void => {
     setStyle(machine, "width", `${layout.width}px`);
     setStyle(machine, "height", `${layout.height}px`);

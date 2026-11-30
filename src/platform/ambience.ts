@@ -148,32 +148,21 @@ export function createAmbiencePlayer(
     const nodes: AudioNode[] = [];
 
     const addPink = (): AudioBufferSourceNode => {
-      const src = context.createBufferSource();
-      src.buffer = getPink();
-      src.loop = true;
-      sources.push(src);
-      return src;
+      const src = context.createBufferSource(); src.buffer = getPink(); src.loop = true;
+      sources.push(src); return src;
     };
     const makeFilter = (type: BiquadFilterType, freq: number, q?: number): BiquadFilterNode => {
-      const filter = context.createBiquadFilter();
-      filter.type = type;
+      const filter = context.createBiquadFilter(); filter.type = type;
       filter.frequency.setValueAtTime(freq, now);
       if (q !== undefined) filter.Q.setValueAtTime(q, now);
-      nodes.push(filter);
-      return filter;
+      nodes.push(filter); return filter;
     };
     const makeGain = (value: number): GainNode => {
-      const g = context.createGain();
-      g.gain.setValueAtTime(value, now);
-      nodes.push(g);
-      return g;
+      const g = context.createGain(); g.gain.setValueAtTime(value, now); nodes.push(g); return g;
     };
     const makeLfo = (freq: number, depth: number): [OscillatorNode, GainNode] => {
-      const lfo = context.createOscillator();
-      lfo.type = "sine";
-      lfo.frequency.setValueAtTime(freq, now);
-      sources.push(lfo);
-      return [lfo, makeGain(depth)];
+      const lfo = context.createOscillator(); lfo.type = "sine";
+      lfo.frequency.setValueAtTime(freq, now); sources.push(lfo); return [lfo, makeGain(depth)];
     };
 
     const bed: ActiveBed = {

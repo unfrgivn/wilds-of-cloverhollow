@@ -208,43 +208,22 @@ export class OverworldEffectsController {
     this.restingMoteActiveCount = !isBurst && restingAnchor !== null ? visibleCount : 0;
   }
 
-  hideClubhouseDisplay(): void {
-    this.clubhouseDisplay.hide();
-  }
+  hideClubhouseDisplay(): void { this.clubhouseDisplay.hide(); }
+  invalidateTimeOfDay(): void { this.timeOfDayCachedKey = ""; }
 
-  invalidateTimeOfDay(): void {
-    this.timeOfDayCachedKey = "";
-  }
-
-  updateFootsteps(
-    state: State,
-    areaId: string,
-    playerPos: Point,
-    reducedMotion: boolean,
-  ): void {
+  updateFootsteps(state: State, areaId: string, playerPos: Point, reducedMotion: boolean): void {
     this.ground.updateFootsteps(state, areaId, playerPos, reducedMotion);
   }
-
   updateGrassTufts(
-    state: State,
-    area: Area,
-    playerPos: Point,
-    reducedMotion: boolean,
-    paused: boolean,
+    state: State, area: Area, playerPos: Point, reducedMotion: boolean, paused: boolean,
   ): void {
     this.ground.updateGrassTufts(state, area, playerPos, reducedMotion, paused);
   }
-
   updateLanternMotes(
-    centerX: number,
-    centerY: number,
-    tick: number,
-    blend: number,
-    reducedMotion = false,
+    centerX: number, centerY: number, tick: number, blend: number, reducedMotion = false,
   ): void {
     syncLanternMotePool(this.lanternMotes, centerX, centerY, tick, blend, reducedMotion);
   }
-
   updateStarGemGlints(state: State, reducedMotion: boolean): void {
     const glints = evaluateStarGemGlints(this.world, state, reducedMotion);
     this.activeStarGemGlints = syncStarGemPool(
@@ -252,21 +231,14 @@ export class OverworldEffectsController {
     );
     this.bossChests.update(state, reducedMotion);
   }
-
   renderClubhouseDisplay(state: State, area: Area, reducedMotion: boolean): void {
     this.clubhouseDisplay.render(state, area, reducedMotion);
   }
-
   renderEmotes(
-    state: State,
-    area: Area,
-    playerPos: Point,
-    previousState: State | undefined,
-    alpha: number,
+    state: State, area: Area, playerPos: Point, previousState: State | undefined, alpha: number,
     activePet: { id: string; elapsed: number } | null,
     activeRest: { spot: RestSpot; elapsed: number } | null,
-    npcLife: NpcLifeSnapshot,
-    reducedMotion = false,
+    npcLife: NpcLifeSnapshot, reducedMotion = false,
   ): void {
     this.emotes.render(
       state, area, playerPos, previousState, alpha, activePet, activeRest, npcLife, reducedMotion,

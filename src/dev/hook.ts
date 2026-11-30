@@ -204,17 +204,9 @@ export function installShellHook(deps: {
     deps.invalidate();
   };
   installHook({
-    input: deps.input,
-    get: deps.get,
-    tick: deps.tick,
-    ensureArea: deps.ensureArea,
-    render: () => {
-      deps.render();
-      deps.invalidate();
-    },
-    paused: deps.paused,
-    setPaused: deps.setPaused,
-    setStepping: deps.setStepping,
+    input: deps.input, get: deps.get, tick: deps.tick, ensureArea: deps.ensureArea,
+    render: () => { deps.render(); deps.invalidate(); },
+    paused: deps.paused, setPaused: deps.setPaused, setStepping: deps.setStepping,
     reset: async (options) => {
       const name = options.fixture ?? "new-game";
       const fixture = deps.fixtures[name];
@@ -224,9 +216,7 @@ export function installShellHook(deps: {
       }
       await deps.applyResetState(createState(deps.world, fixture, options.seed));
     },
-    renderInfo: deps.renderInfo,
-    boot: deps.boot,
-    qa: deps.qa,
+    renderInfo: deps.renderInfo, boot: deps.boot, qa: deps.qa,
     ...(deps.navOverlay !== undefined ? { navOverlay: deps.navOverlay } : {}),
     ...(deps.previewDialogueTags !== undefined
       ? { previewDialogueTags: deps.previewDialogueTags }

@@ -190,30 +190,19 @@ const arcade = createArcade(stage, prizes.art, {
 const title = createTitleScreen(stage);
 title.onChoose((id) => { root.dataset.titleChosen = id; });
 journal.onClose(() => { root.dataset.journalClosed = "true"; });
-journal.onSetAudioLevel(() => undefined);
-journal.onToggleMusic(() => undefined);
-journal.onSetMusicLevel(() => undefined);
-journal.onToggleAmbience(() => undefined);
-journal.onToggleGentleTiming(() => undefined);
-journal.onToggleKeyHints(() => undefined);
+const noop = () => undefined;
+journal.onSetAudioLevel(noop); journal.onToggleMusic(noop); journal.onSetMusicLevel(noop);
+journal.onToggleAmbience(noop); journal.onToggleGentleTiming(noop); journal.onToggleKeyHints(noop);
 commands.onChoose((index) => { root.dataset.battleChosen = String(index); });
 battleHud.onTogether(() => { root.dataset.battleTogether = "true"; });
 battleHud.onFlute(() => { root.dataset.battleFlute = "true"; });
-check.onEchoNote((note) => {
-  root.dataset.echoNote = String(note);
-  root.dataset.echoCount = String(Number(root.dataset.echoCount ?? "0") + 1);
-});
-check.onCheckChoice((index) => {
-  root.dataset.checkChoice = String(index);
-  root.dataset.checkChoiceCount = String(Number(root.dataset.checkChoiceCount ?? "0") + 1);
-});
-check.onSpinArrow((dir) => {
-  root.dataset.spinArrow = `${dir.x},${dir.y}`;
-  root.dataset.spinArrowCount = String(Number(root.dataset.spinArrowCount ?? "0") + 1);
-});
-check.onSnagConfirm(() => {
-  root.dataset.snagCount = String(Number(root.dataset.snagCount ?? "0") + 1);
-});
+const bump = (key: "echoCount" | "checkChoiceCount" | "spinArrowCount" | "snagCount") => {
+  root.dataset[key] = String(Number(root.dataset[key] ?? "0") + 1);
+};
+check.onEchoNote((note) => { root.dataset.echoNote = String(note); bump("echoCount"); });
+check.onCheckChoice((i) => { root.dataset.checkChoice = String(i); bump("checkChoiceCount"); });
+check.onSpinArrow((d) => { root.dataset.spinArrow = `${d.x},${d.y}`; bump("spinArrowCount"); });
+check.onSnagConfirm(() => bump("snagCount"));
 dialogue.onChoose((index) => { root.dataset.chosen = String(index); });
 
 const galleryTalk = galleryBattleTalk(state);

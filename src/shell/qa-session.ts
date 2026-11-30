@@ -247,48 +247,31 @@ export function createQaSession(boot: QaBoot, deps: QaSessionDeps): QaSession {
   };
 
   return {
-    isMenuOpen: () => menuOpen,
-    isConsoleOpen: () => consoleOpen,
-    isActive: () => activePack !== null,
-    isBlocked: () => blocked,
+    isMenuOpen: () => menuOpen, isConsoleOpen: () => consoleOpen,
+    isActive: () => activePack !== null, isBlocked: () => blocked,
     isRestricted: () => activePack !== null || blocked,
-    activePack: () => activePack?.pack ?? null,
-    packs: () => boot.packs.map((item) => item.pack),
-    openMenu,
-    openConsole,
+    activePack: () => activePack?.pack ?? null, packs: () => boot.packs.map((item) => item.pack),
+    openMenu, openConsole,
     shortcuts: () => ({
-      openMenu,
-      isConsoleOpen: () => consoleOpen,
-      setConsoleOpen: (open) => {
-        consoleOpen = open;
-      },
+      openMenu, isConsoleOpen: () => consoleOpen,
+      setConsoleOpen: (open) => { consoleOpen = open; },
       openConsole: (options) => openConsole({
-        source: "keyboard",
-        allowFromMenu: options?.allowFromMenu === true,
+        source: "keyboard", allowFromMenu: options?.allowFromMenu === true,
       }),
     }),
     render: () => {
       menu.render(menuOpen, selected);
       badge.render(activePack?.pack ?? null);
-      touchTrigger.render(
-        shouldShowQaTouchTrigger({
-          blocked,
-          hasActivePack: activePack !== null,
-          menuOpen,
-          consoleOpen,
-          titleOpen: deps.getTitleMode() !== null,
-          photoMode: deps.settings.photoMode(),
-        }),
-      );
+      touchTrigger.render(shouldShowQaTouchTrigger({
+        blocked, hasActivePack: activePack !== null, menuOpen, consoleOpen,
+        titleOpen: deps.getTitleMode() !== null, photoMode: deps.settings.photoMode(),
+      }));
       consolePanel.render(snapshot());
     },
     stepQaMenu,
     reset: () => {
-      menuOpen = false;
-      activePack = null;
-      justPicked = false;
-      consoleOpen = false;
-      consoleFocusInput = false;
+      menuOpen = false; activePack = null; justPicked = false;
+      consoleOpen = false; consoleFocusInput = false;
     },
   };
 }

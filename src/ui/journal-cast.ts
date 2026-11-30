@@ -275,9 +275,7 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
       stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
     } else if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {
       stop();
-      if (!jumpEntry(key === "Home" ? "first" : "last")) {
-        applyModalScrollKey([detail, roster], key);
-      }
+      if (!jumpEntry(key === "Home" ? "first" : "last")) applyModalScrollKey([detail, roster], key);
     } else if (bDelta !== 0) { stop(); stepTab(bDelta);
     } else if (event.repeat && noMod && (key === "[" || key === "]" ||
       code === "BracketLeft" || code === "BracketRight")) { stop(); return true;
@@ -286,6 +284,6 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     }
     return true;
   };
-  const isOpen = (): boolean => openState;
-  return { overlay, treasuresBtn, open, sync, close, clear, isOpen, stepTab, handleKeydown };
+  return { overlay, treasuresBtn, open, sync, close, clear, isOpen: () => openState, stepTab,
+    handleKeydown };
 }

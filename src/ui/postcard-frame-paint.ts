@@ -31,11 +31,7 @@ export function stationeryPalette(frame: PostcardFrameId): StationeryPalette {
 
 /** Traces a rounded rectangle path on a 2D canvas context. */
 export function drawRoundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
+  ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number,
   radius: number,
 ): void {
   const r = Math.min(radius, width / 2, height / 2);
@@ -54,11 +50,7 @@ export function drawRoundedRect(
 
 /** Traces a crisp 4-point storybook sparkle star path on a 2D canvas context. */
 export function drawFourPointStar(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  outer: number,
-  inner: number,
+  ctx: CanvasRenderingContext2D, cx: number, cy: number, outer: number, inner: number,
 ): void {
   ctx.beginPath();
   for (let index = 0; index < 8; index += 1) {

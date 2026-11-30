@@ -43,17 +43,9 @@ export function spriteFigures(sprites: readonly Sprite[]): Rect[] {
 }
 
 export type CalmedCritterNpcParams = {
-  world: World;
-  state: State;
-  npc: Area["npcs"][number];
-  npcIndex: number;
-  sprite: Sprite;
-  shadow: Sprite | null;
-  livePos: Point;
-  shadowAlpha: number;
-  livingMotion: boolean;
-  reducedMotion: boolean;
-  overrideFacing?: Direction;
+  world: World; state: State; npc: Area["npcs"][number]; npcIndex: number;
+  sprite: Sprite; shadow: Sprite | null; livePos: Point; shadowAlpha: number;
+  livingMotion: boolean; reducedMotion: boolean; overrideFacing?: Direction;
   sanctuaryHop: { npcId: string; elapsed: number } | null;
 };
 

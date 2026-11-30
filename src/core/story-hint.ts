@@ -73,36 +73,17 @@ function resolveStoryGuidance(
 
   // 7. Act 3: Starey Owl, Clubhouse Fix-Up & Ancient Hollow -> Misty Path
   if (isSet("clubhouse_claimed")) {
-    if (!calmed("moon-owl")) {
-      return guide(
-        "Act 3",
-        isSet("moon_owl_out")
-          ? "Approach and calm Starey Owl in the southeast Whispering Woods clearing."
-          : "Inspect the mossy moon perch in southeast Whispering Woods and calm Starey Owl.",
-      );
-    }
-    if (!isSet("fridge_fixed")) {
-      return guide(
-        "Act 3",
-        "Climb up into the Whispering Woods clubhouse so Sue can fix the old fridge.",
-      );
-    }
-    if (!isSet("garden_planted")) {
-      return guide(
-        "Act 3",
-        "Inspect the planter boxes on the clubhouse deck so Jordan can plant strawberries.",
-      );
-    }
-    if (!isSet("hollow_crest_awakened")) {
-      return guide(
-        "Act 3",
-        "Enter The Ancient Hollow west of Whispering Woods and awaken the Heartwood Crest.",
-      );
-    }
-    return guide(
-      "Finale",
-      "Bring your lantern, lasso, and flute to the Misty Path behind the school playing field.",
-    );
+    if (!calmed("moon-owl")) return guide("Act 3", isSet("moon_owl_out")
+      ? "Approach and calm Starey Owl in the southeast Whispering Woods clearing."
+      : "Inspect the mossy moon perch in southeast Whispering Woods and calm Starey Owl.");
+    if (!isSet("fridge_fixed")) return guide("Act 3",
+      "Climb up into the Whispering Woods clubhouse so Sue can fix the old fridge.");
+    if (!isSet("garden_planted")) return guide("Act 3",
+      "Inspect the planter boxes on the clubhouse deck so Jordan can plant strawberries.");
+    if (!isSet("hollow_crest_awakened")) return guide("Act 3",
+      "Enter The Ancient Hollow west of Whispering Woods and awaken the Heartwood Crest.");
+    return guide("Finale",
+      "Bring your lantern, lasso, and flute to the Misty Path behind the school playing field.");
   }
 
   // 8. Act 3: Whispering Woods / Clubhouse

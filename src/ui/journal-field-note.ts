@@ -62,10 +62,10 @@ export function createJournalFieldOverlays(options?: {
   const fieldDialog = createFieldNoteDialog({ onPrev: () => { stepFieldNote(-1); },
     onNext: () => { stepFieldNote(1); }, onClose: () => { closeFieldNote(); } });
   const fieldBackdrop = fieldDialog.backdrop;
-  let inspectedItem: InspectedJournalItem | null = null;
-  let latestView: JournalFieldNoteSource | null = null;
-  let fieldReturnFocusEl: HTMLElement | null = null; let lastNotifiedOpen = false;
-  const onVisibilityChange = options?.onVisibilityChange; const onStep = options?.onStep;
+  let inspectedItem: InspectedJournalItem | null = null,
+    latestView: JournalFieldNoteSource | null = null,
+    fieldReturnFocusEl: HTMLElement | null = null, lastNotifiedOpen = false;
+  const onVisibilityChange = options?.onVisibilityChange, onStep = options?.onStep;
   const clearFieldNote = (): void => {
     fieldReturnFocusEl = null; if (inspectedItem === null && fieldBackdrop.hidden) return;
     inspectedItem = null; fieldDialog.hide();
@@ -97,9 +97,9 @@ export function createJournalFieldOverlays(options?: {
   });
   const weatherAlmanac = createJournalWeatherAlmanac(
     { ...peerHooks("weather"), onSelectMode: options?.onWeatherSelect });
-  const ribbonsShowcase = createJournalRibbonsShowcase(peerHooks("ribbons"));
-  const heartsAlbum = createJournalHeartsAlbum(peerHooks("hearts"));
-  const encoreCase = createJournalEncoreCase(peerHooks("encore"));
+  const ribbonsShowcase = createJournalRibbonsShowcase(peerHooks("ribbons")),
+    heartsAlbum = createJournalHeartsAlbum(peerHooks("hearts")),
+    encoreCase = createJournalEncoreCase(peerHooks("encore"));
   const jukeboxAlbum = createJournalJukeboxAlbum({ ...peerHooks("jukebox"),
     onSelectTrack: options?.onSelectTrack, onResetTrack: options?.onResetTrack,
     onFilterChange: options?.onJukeboxFilter });
@@ -110,9 +110,9 @@ export function createJournalFieldOverlays(options?: {
     onToggleBadge: (id) => options?.onToggleBadge?.(id),
     onBuyBadge: (id) => options?.onBuyBadge?.(id), onFilterChange: options?.onBadgesFilter });
   const chronicle = createJournalChronicle(
-    { ...peerHooks("chronicle"), onTabChange: options?.onJukeboxFilter });
-  const skillBook = createJournalSkillBook({ ...peerHooks("skills"), onStep: options?.onStep });
-  const arcade = createJournalArcadeLedger({ ...peerHooks("arcade"), onStep: options?.onStep });
+    { ...peerHooks("chronicle"), onTabChange: options?.onJukeboxFilter }),
+    skillBook = createJournalSkillBook({ ...peerHooks("skills"), onStep: options?.onStep }),
+    arcade = createJournalArcadeLedger({ ...peerHooks("arcade"), onStep: options?.onStep });
   const cast = createJournalCastYearbook(
     { ...peerHooks("cast"), onStep: options?.onStep, onFilterChange: options?.onJukeboxFilter });
   const worldAtlas = createJournalWorldAtlas({ ...peerHooks("atlas"), onStep: options?.onStep,
@@ -274,16 +274,15 @@ export function createJournalFieldOverlays(options?: {
       if (event.repeat && unmod && (key === "Backspace" || code === "Backspace" ||
         key === "[" || key === "]" || code === "BracketLeft" || code === "BracketRight" ||
         key === "Home" || key === "End")) return swallow();
-      const bracket = modalBracketDelta(event);
-      const delta: -1 | 1 | 0 =
+      const bracket = modalBracketDelta(event), delta: -1 | 1 | 0 =
         bracket !== 0 ? bracket : key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
-      if (isTreasuresDismissKey(event) || (key === "Backspace" && unmod)) {
-        closeFieldNote(); return swallow();
-      } else if (!fieldBackdrop.hidden && delta !== 0) { stepFieldNote(delta); return swallow(); }
-      else if (!fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
-        (key === "Home" || key === "End")) {
-        jumpFieldNote(key === "Home" ? "first" : "last"); return swallow();
-      } else if (!fieldBackdrop.hidden && unmod && applyModalScrollKey([fieldDialog.card], key))
+      if (isTreasuresDismissKey(event) || (key === "Backspace" && unmod))
+        { closeFieldNote(); return swallow(); }
+      if (!fieldBackdrop.hidden && delta !== 0) { stepFieldNote(delta); return swallow(); }
+      if (!fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
+        (key === "Home" || key === "End"))
+        { jumpFieldNote(key === "Home" ? "first" : "last"); return swallow(); }
+      if (!fieldBackdrop.hidden && unmod && applyModalScrollKey([fieldDialog.card], key))
         return swallow();
       return true;
     },

@@ -37,9 +37,7 @@ export type DiscoveryCardOverlay = {
 
 /** Maps unmodified walkthrough step shortcuts (1-9, [/], Home/End, tablist arrows) to index. */
 export function discoveryCardStepJump(
-  event: DiscoveryStepKeyEvent,
-  step: { index: number; total: number } | null,
-  inTablist: boolean,
+  event: DiscoveryStepKeyEvent, step: { index: number; total: number } | null, inTablist: boolean,
 ): number | null {
   if (
     step === null || step.total <= 1 || event.repeat === true || event.ctrlKey === true ||
@@ -52,12 +50,10 @@ export function discoveryCardStepJump(
   if (event.key === "Home" || event.code === "Home") return 0;
   if (event.key === "End" || event.code === "End") return step.total - 1;
   if (inTablist) {
-    if (event.key === "ArrowLeft" || event.code === "ArrowLeft") {
+    if (event.key === "ArrowLeft" || event.code === "ArrowLeft")
       return (step.index - 1 + step.total) % step.total;
-    }
-    if (event.key === "ArrowRight" || event.code === "ArrowRight") {
+    if (event.key === "ArrowRight" || event.code === "ArrowRight")
       return (step.index + 1) % step.total;
-    }
   }
   return null;
 }

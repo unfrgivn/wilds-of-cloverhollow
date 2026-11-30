@@ -1534,4 +1534,18 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       expect(tickEffectsSrc).toContain('id === "maddie" ? "maddie-pet" : "sanctuary-pet"');
       expect(tickEffectsSrc).toContain("view.triggerHealBurst(kind, { x: pt.x, y: pt.y });");
     });
+
+  it("exposes Travel Vignette aria-valuetext and party/weather pill tooltips within <=290 lines",
+    () => {
+      const travelSrc = readFileSync("src/ui/travel-overlay.ts", "utf8");
+      const lines = travelSrc.trimEnd().split("\n").length;
+      expect(lines).toBeLessThanOrEqual(290);
+      expect(travelSrc).toContain('track.setAttribute("aria-valuetext", "0%")');
+      expect(travelSrc).toContain('setAttribute(track, "aria-valuetext", `${pctRound}%`)');
+      expect(travelSrc).toContain('setAttribute(partyStrip, "title", partyLabel)');
+      expect(travelSrc).toContain(
+        'setAttribute(weatherPill, "title", `${wLabel} weather along route`)',
+      );
+      expect(travelSrc).toContain('weatherPill.removeAttribute("title")');
+    });
 });

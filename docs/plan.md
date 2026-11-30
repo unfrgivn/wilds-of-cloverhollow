@@ -18683,5 +18683,44 @@ Sound follow-ups from Milestone 37:
   + `journal-map` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
+## Milestone 577: Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge (`src/ui/battle-phase2-banner.{ts,css}`) + Battle Cut-In Ribbon Accessible Summary (`src/ui/battle-cutin-ribbon.ts`) + Travel Vignette `aria-valuetext` & Pill Tooltips (`src/ui/travel-overlay.ts`) **Status:** ✅ Completed (2026-11-30)
+- Celebrates our **historic 170th consecutive JRPG craft milestone** by
+  surfacing every boss's handcrafted `view.rhythmLabel` across all 18 Boss
+  Phase-2 profiles (`✦ Whack-a-Ticket Rush`, `✦ High-Tide Surf Volley`,
+  `✦ Starlight Chime Echo`, `✦ Prismatic Antler Trace`, etc.) directly inside
+  the live **Boss Phase-2 Callout Banner** while closing accessible summaries &
+  progress semantics across Cut-In Ribbons and Travel Vignettes:
+  - **Boss Phase-2 Signature Rhythm Badge (`src/ui/battle-phase2-banner.ts`
+    `100 < 105`, `src/ui/battle-phase2-banner.css` `81 < 95`):** exported pure
+    `formatPhase2RhythmBadge`, mounted accent-tinted `.battle-phase2-rhythm`
+    micro-pill below the signature line (widened desktop `max-width: 420px` so
+    the signature line fits on one crisp line cleanly clear of Party HUD, Boss
+    Calm bar, and Mr. Pip's hat across `1280×720` and `874×402` phone touch!),
+    added zero-churn `lastKey` caching, descriptive `aria-label`, strict
+    `spec.md` §1.2 Milo secrecy, and `@media (forced-colors: active)` parity.
+  - **Battle Cut-In Ribbon (`src/ui/battle-cutin-ribbon.ts` `67`):** wired
+    zero-churn descriptive `aria-label` (`${eyebrow} ${title}: ${subtitle}`)
+    when active and removed cleanly on hide.
+  - **Travel Vignette (`src/ui/travel-overlay.ts` `288 <= 290`):** added
+    zero-churn `aria-valuetext` (`${pctRound}%`) on `.travel-track` plus
+    matching `title` tooltips on `.travel-party-strip` and `.travel-weather-pill`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/battle.css`, or `content/` edits, zero new CSS files,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/world/weather-wayfinder.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m577-boss-phase2-rhythm-1280.jpg` and
+  `m577-boss-phase2-rhythm-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 391 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.66 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 31/31
+  Chromium & WebKit `battle-systems`, and 10/10 Chromium `battle-core` +
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

@@ -38,25 +38,21 @@ export function travelSkipButtonLabel(
   if (options.touchActive === true) return "Skip";
   return options.inputMode === "gamepad" ? "Skip · A" : "Skip · Z";
 }
-
 export type TravelOverlayController = {
   preload: (assetUrl: string) => void; render: (view: TravelOverlayView) => void;
   hide: () => void; isVisible: () => boolean;
   onSkip: (handler: (source: "pointer" | "key") => void) => void;
 };
-
 export function isTravelSkipKey(code: string): boolean {
   return code === "KeyZ" || code === "Space" || code === "Enter" ||
     code === "KeyX" || code === "KeyB" || code === "Backspace" || code === "Escape";
 }
-
 export function isTravelRepeatAbsorbKey(event: {
   code: string; repeat?: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean;
 }): boolean {
   return event.repeat === true && !event.ctrlKey && !event.metaKey && !event.altKey &&
     event.code === "Backspace";
 }
-
 function addSvgShape(
   tag: "rect" | "circle" | "path", className: string, parent: SVGElement,
   attrs: Readonly<Record<string, string>>,
@@ -158,7 +154,8 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   const track = element("div", "travel-track", route);
   track.setAttribute("role", "progressbar");
   track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
-  track.setAttribute("aria-valuenow", "0"); track.setAttribute("aria-label", "Travel progress");
+  track.setAttribute("aria-valuenow", "0"); track.setAttribute("aria-valuetext", "0%");
+  track.setAttribute("aria-label", "Travel progress");
   const trackLine = element("div", "travel-track-line", track);
   trackLine.setAttribute("aria-hidden", "true");
   const trackFill = element("div", "travel-track-fill", track);
@@ -166,7 +163,6 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   const marker = element("div", "travel-marker", track);
   marker.setAttribute("aria-hidden", "true");
   const markerIcons = mountModeIcons(marker);
-
   const destEnd = element("div", "travel-endpoint is-destination", route);
   const destLabel = element("span", "travel-stop-label", destEnd);
   const destDot = element("span", "travel-dot is-destination", destEnd);
@@ -187,16 +183,15 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
     img.src = assetUrl;
     if (typeof img.decode === "function") void img.decode().catch(() => undefined);
   };
-
   const hide = (): void => {
     if (!visible && overlay.hidden) return;
     visible = false; overlay.hidden = true;
     overlay.removeAttribute("data-vignette-id"); overlay.removeAttribute("data-travel-mode");
     weatherFx.hidden = true; weatherPill.hidden = true; partyStrip.hidden = true;
     weatherFx.removeAttribute("data-weather"); weatherPill.removeAttribute("data-weather");
+    weatherPill.removeAttribute("title");
     lastWeather = null; delete document.documentElement.dataset.travelVignette;
   };
-
   const render = (view: TravelOverlayView): void => {
     if (!view.visible || view.spec === null) { hide(); return; }
     const spec = view.spec; visible = true; overlay.hidden = false;
@@ -221,35 +216,39 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
     if (lastPartyKey !== partyKey) {
       lastPartyKey = partyKey;
       void preloadPortraitMedallions();
-      setAttribute(partyStrip, "aria-label", formatTravelPartyLabel(castIds));
+      const partyLabel = formatTravelPartyLabel(castIds);
+      setAttribute(partyStrip, "aria-label", partyLabel);
+      setAttribute(partyStrip, "title", partyLabel);
       setAttribute(partyStrip, "data-party-count", String(castIds.length));
       partyStrip.replaceChildren(
         createPortraitMedallionStack(castIds, "happy",
           { size: 30, className: "travel-party-stack" }),
       );
     }
-
     const weather = view.weather;
     if (weather === undefined || weather === "clear") {
       weatherFx.hidden = true; weatherPill.hidden = true;
       if (lastWeather !== null) {
         weatherFx.removeAttribute("data-weather"); weatherPill.removeAttribute("data-weather");
-        lastWeather = null;
+        weatherPill.removeAttribute("title"); lastWeather = null;
       }
     } else {
       weatherFx.hidden = false; weatherPill.hidden = false;
       if (lastWeather !== weather) {
         lastWeather = weather;
+        const wLabel = weatherLabel(weather);
         setAttribute(weatherFx, "data-weather", weather);
         setAttribute(weatherPill, "data-weather", weather);
+        setAttribute(weatherPill, "title", `${wLabel} weather along route`);
         weatherIconSlot.replaceChildren(minigameWeatherIcon(weather));
-        setText(weatherLabelEl, weatherLabel(weather));
+        setText(weatherLabelEl, wLabel);
       }
     }
-
     const pct = Math.min(100, Math.max(0, view.progressPct));
     const pctValue = `${pct.toFixed(2)}%`;
-    setAttribute(track, "aria-valuenow", String(Math.round(pct)));
+    const pctRound = Math.round(pct);
+    setAttribute(track, "aria-valuenow", String(pctRound));
+    setAttribute(track, "aria-valuetext", `${pctRound}%`);
     setAttribute(
       track, "aria-label", `Travel progress from ${spec.originLabel} to ${spec.destinationLabel}`,
     );

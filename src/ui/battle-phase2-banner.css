@@ -1,7 +1,22 @@
-/* Boss Phase-2 callout ribbon watercolor medallion layout (Milestone 414). */
-.battle-phase2-portrait[hidden] { display: none; }
+/* Boss Phase-2 callout ribbon watercolor medallion & signature rhythm badge (M414 & M577). */
+.battle-phase2-portrait[hidden],
+.battle-phase2-rhythm[hidden] { display: none; }
 .battle-phase2-copy {
   display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0;
+}
+.battle-phase2-rhythm {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--phase2-accent, #6f44a8) 55%, #47321f);
+  background: color-mix(in srgb, var(--phase2-accent, #6f44a8) 14%, #fffdf7);
+  color: #3d281c;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 .battle-phase2-banner.has-portrait {
   flex-direction: row;
@@ -31,23 +46,36 @@
   .battle-phase2-banner.has-portrait,
   :root:has(.battle-portraits:not([hidden])) .battle-phase2-banner {
     top: calc(98px + var(--safe-top));
-    left: 58%;
+    left: 56%;
     padding: 3px 11px 4px 8px;
-    max-width: min(320px, calc(100vw - 620px));
+    max-width: min(420px, calc(100vw - 540px));
   }
 }
 @media (max-height: 500px) {
   .battle-phase2-banner.has-portrait {
-    top: calc(18px + var(--safe-top));
-    left: 44.5%;
-    gap: 7px;
-    padding: 3px 9px 4px 7px;
-    max-width: min(260px, calc(100vw - 608px));
+    top: calc(12px + var(--safe-top));
+    left: 43%;
+    gap: 6px;
+    padding: 3px 8px 4px 6px;
+    box-sizing: border-box;
+    max-width: min(260px, calc(100vw - 614px));
   }
   .battle-phase2-medallion { width: 26px; height: 26px; }
+  .battle-phase2-rhythm { margin-top: 1px; padding: 0.5px 6px; font-size: 8.5px; }
+}
+@media (forced-colors: active) {
+  .battle-phase2-banner,
+  .battle-phase2-rhythm,
+  .battle-phase2-medallion {
+    border-color: CanvasText;
+    outline-color: CanvasText;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .battle-phase2-banner.has-portrait, .battle-phase2-medallion { animation: none; transition: none; }
+  .battle-phase2-banner.has-portrait,
+  .battle-phase2-rhythm,
+  .battle-phase2-medallion { animation: none; transition: none; }
 }
 :root[data-reduced-motion="on"] .battle-phase2-banner.has-portrait,
+:root[data-reduced-motion="on"] .battle-phase2-rhythm,
 :root[data-reduced-motion="on"] .battle-phase2-medallion { animation: none; transition: none; }

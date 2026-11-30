@@ -41,6 +41,7 @@ export function createBattleCutinRibbon(hud: HTMLElement): {
           lastId = "";
           root.removeAttribute("data-cutin");
           root.removeAttribute("data-cutin-kind");
+          root.removeAttribute("aria-label");
           root.replaceChildren();
         }
         return;
@@ -51,6 +52,7 @@ export function createBattleCutinRibbon(hud: HTMLElement): {
       void preloadPortraitMedallions();
       setAttribute(root, "data-cutin", cutin.id);
       setAttribute(root, "data-cutin-kind", cutin.kind);
+      setAttribute(root, "aria-label", `${cutin.eyebrow} ${cutin.title}: ${cutin.subtitle}`);
       root.style.setProperty("--cutin-accent", cutin.accentHex);
       setText(eyebrow, cutin.eyebrow);
       setText(title, cutin.title);

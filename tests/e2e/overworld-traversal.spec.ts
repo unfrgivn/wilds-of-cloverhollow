@@ -940,4 +940,199 @@ test.describe("overworld traversal and area effects", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Area Arrival Banner shows live Wild Critters & Star Gem chips and hides Gem once found",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const overlaps = (
+        a: { x: number; y: number; width: number; height: number },
+        b: { x: number; y: number; width: number; height: number },
+      ): boolean =>
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+
+      const enterBayFromCottage = async (opts: {
+        gemFound: boolean;
+        stickers: readonly string[];
+      }): Promise<void> => {
+        await resetPaused(page, "bay");
+        const seeded = await page.evaluate(
+          async ({ gemFound, stickers }) => {
+            const isObj = (v: unknown): v is Record<string, unknown> =>
+              typeof v === "object" && v !== null && !Array.isArray(v);
+            const raw = window.__cloverhollow?.save.exportBackup?.();
+            if (raw === undefined) return false;
+            const env: unknown = JSON.parse(raw);
+            if (!isObj(env) || typeof env.save !== "string") return false;
+            const payload: unknown = JSON.parse(env.save);
+            if (!isObj(payload) || !isObj(payload.state)) return false;
+            const st = payload.state;
+            if (typeof st.ink !== "string") return false;
+            const inkObj: unknown = JSON.parse(st.ink);
+            if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+            inkObj.variablesState.gem_bay = gemFound;
+            inkObj.variablesState.sue_joined = true;
+            st.ink = JSON.stringify(inkObj);
+            st.area = "sue-cottage";
+            st.player = { x: 255, y: 510 };
+            st.facing = "left";
+            st.dialogue = null;
+            st.wild = [];
+            st.stickers = [...stickers];
+            st.cutscenesSeen = ["sue-bay-intro"];
+            delete st.cutscene;
+            const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+            return res === true;
+          },
+          { gemFound: opts.gemFound, stickers: opts.stickers },
+        );
+        expect(seeded).toBe(true);
+        await step(page, 2);
+        await hold(page, "ArrowLeft", 30);
+        for (let i = 0; i < 60; i += 1) {
+          const st = await readState(page);
+          if (st.area === "bay" && st.transition === null) break;
+          await step(page, 1);
+        }
+        expect((await readState(page)).area).toBe("bay");
+        await step(page, 24);
+      };
+
+      const checkBannerBounds = async (viewportWidth: number): Promise<void> => {
+        const banner = page.locator(".area-banner");
+        const bannerBox = await banner.boundingBox();
+        if (bannerBox === null) throw new Error("Expected .area-banner bounding box");
+        expect(bannerBox.x).toBeGreaterThanOrEqual(0);
+        expect(bannerBox.x + bannerBox.width).toBeLessThanOrEqual(viewportWidth);
+        const overflowX = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(overflowX).toBe(false);
+
+        const tagBoxes = await banner.locator(".area-banner-tag").evaluateAll((nodes) =>
+          nodes.map((n) => {
+            const r = n.getBoundingClientRect();
+            return { x: r.x, right: r.right, width: r.width };
+          }),
+        );
+        for (const tagBox of tagBoxes) {
+          expect(tagBox.x).toBeGreaterThanOrEqual(bannerBox.x - 1);
+          expect(tagBox.right).toBeLessThanOrEqual(bannerBox.x + bannerBox.width + 1);
+        }
+
+        const vitals = page.locator(".overworld-vitals");
+        if (await vitals.isVisible()) {
+          const vBox = await vitals.boundingBox();
+          if (vBox !== null) {
+            expect(overlaps(bannerBox, vBox), `banner overlaps vitals at ${viewportWidth}`).toBe(
+              false,
+            );
+          }
+        }
+        const qaBadge = page.locator(".qa-badge");
+        if (await qaBadge.isVisible()) {
+          const qBox = await qaBadge.boundingBox();
+          if (qBox !== null) {
+            expect(overlaps(bannerBox, qBox), `banner overlaps .qa-badge at ${viewportWidth}`).toBe(
+              false,
+            );
+          }
+        }
+        const touchMenu = page.locator(".touch-menu");
+        if (await touchMenu.isVisible()) {
+          const mBox = await touchMenu.boundingBox();
+          if (mBox !== null) {
+            expect(
+              overlaps(bannerBox, mBox),
+              `banner overlaps .touch-menu at ${viewportWidth}`,
+            ).toBe(false);
+          }
+        }
+      };
+
+      const banner = page.locator(".area-banner");
+
+      // 1. Desktop 1280x720: unfound Star Gem + 1/3 calmed critters -> all 5 chips visible.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await enterBayFromCottage({ gemFound: false, stickers: ["bay-bluebird"] });
+
+      await expect(banner).toBeVisible();
+      await expect(banner).toHaveAttribute("data-biome", "coast");
+      await expect(banner.locator(".area-banner-title")).toHaveText("Bubblegum Bay");
+      await expect(banner.locator('.area-banner-tag[data-tag-kind="rest"]')).toHaveText("☕ Rest");
+      await expect(banner.locator('.area-banner-tag[data-tag-kind="bus"]')).toHaveText("🚌 Bus");
+      await expect(banner.locator('.area-banner-tag[data-tag-kind="puzzles"]')).toHaveText(
+        "🧩 0/1",
+      );
+      const crittersChip = banner.locator('.area-banner-tag[data-tag-kind="critters"]');
+      await expect(crittersChip).toHaveText("🐾 1/3 Critters");
+      await expect(crittersChip).not.toHaveClass(/is-done/);
+      await expect(banner.locator('.area-banner-tag[data-tag-kind="gem"]')).toHaveText(
+        "💎 Star Gem",
+      );
+      await checkBannerBounds(1280);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".area-banner");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m573-area-banner-chips-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // 2. Desktop 1280x720 after Star Gem collected & all 3 Bay critters calmed: Gem vanishes!
+      await enterBayFromCottage({
+        gemFound: true,
+        stickers: ["lifeguard", "bay-bluebird", "fountain-frog"],
+      });
+      await expect(banner).toBeVisible();
+      await expect(banner.locator('.area-banner-tag[data-tag-kind="gem"]')).toHaveCount(0);
+      await expect(crittersChip).toHaveText("✓ 3/3 Critters");
+      await expect(crittersChip).toHaveClass(/is-done/);
+
+      // 3. Phone touch 874x402: all 5 chips wrap cleanly without clipping or HUD/touch overlap.
+      await page.setViewportSize({ width: 874, height: 402 });
+      await page.goto("./?touch=1");
+      await page.waitForFunction(() => Boolean(window.__cloverhollow));
+      await enterBayFromCottage({ gemFound: false, stickers: ["bay-bluebird"] });
+
+      await expect(banner).toBeVisible();
+      await expect(crittersChip).toHaveText("🐾 1/3 Critters");
+      await expect(banner.locator('.area-banner-tag[data-tag-kind="gem"]')).toHaveText(
+        "💎 Star Gem",
+      );
+      await checkBannerBounds(874);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".area-banner");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m573-area-banner-chips-874.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      expect(errors).toEqual([]);
+    },
+  );
 });

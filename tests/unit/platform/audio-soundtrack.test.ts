@@ -921,5 +921,31 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       }
     }
     expect(Object.keys(soundCueRecipes).length).toBeGreaterThanOrEqual(75);
+
+    // Soundtrack Album Cutscene Stingers live audition progress sweep & tooltips (Milestone 542)
+    const stingerUiSrc = readFileSync("src/ui/journal-jukebox-stingers.ts", "utf8");
+    const stingerCss = readFileSync("src/ui/journal-jukebox-stingers.css", "utf8");
+    expect(stingerUiSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(320);
+    expect(stingerUiSrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(stingerUiSrc).toContain(
+      "btn.title = `Play stinger ${numLabel}: ${meta.title} (${durationLabel})`;",
+    );
+    expect(stingerUiSrc).toContain('"journal-stinger-progress"');
+    expect(stingerUiSrc).toContain('"journal-stinger-progress-fill"');
+    expect(stingerUiSrc).toContain('setStyle(btn, "--stinger-duration", `${durationMs}ms`)');
+    expect(stingerUiSrc).toContain('"is-sweeping"');
+    expect(stingerCss).toContain(".journal-stinger-progress");
+    expect(stingerCss).toContain(".journal-stinger-progress-fill");
+    expect(stingerCss).toContain("#6b9e56");
+    expect(stingerCss).toContain("-webkit-touch-callout: none");
+    expect(stingerCss).toContain("@media (forced-colors: active)");
+    expect(stingerCss).toContain("prefers-reduced-motion: reduce");
+    expect(stingerCss).toContain('data-reduced-motion="on"');
+    const sweepIdx = stingerCss.indexOf("@keyframes journal-stinger-sweep");
+    expect(sweepIdx).toBeGreaterThan(-1);
+    const sweepBlock = stingerCss.slice(sweepIdx, sweepIdx + 120);
+    expect(sweepBlock).toContain("width: 0%");
+    expect(sweepBlock).toContain("width: 100%");
+    expect(sweepBlock).not.toMatch(/\bscale\s*\(/i);
   });
 });

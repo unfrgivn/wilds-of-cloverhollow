@@ -1,5 +1,5 @@
-import type { CozyWeatherMode } from "../core/weather";
-import { battleWeatherResonance } from "../core/weather-effects";
+import { weatherEffects, type CozyWeatherMode } from "../core/weather";
+import { battleWeatherResonance, fishWeatherBonus } from "../core/weather-effects";
 
 const svgNamespace = "http://www.w3.org/2000/svg";
 
@@ -75,7 +75,34 @@ const COMPANION_PLAY_NOTES: Readonly<Record<CozyWeatherMode, string>> = {
   "twilight-fireflies": "Maddie & friends pounce after golden fireflies with starlight glints!",
 };
 
+const SIGNATURE_FISH_LABELS: Readonly<Record<string, string>> = {
+  koi: "Koi",
+  starfish: "Starfish",
+  jelly: "Jelly",
+  shell: "Shell",
+};
+
 const cap = (word: string): string => word.slice(0, 1).toUpperCase() + word.slice(1);
+
+/** Live Bubblegum Bay signature fish catch-boost forecast derived from `fishWeatherBonus`. */
+export function weatherFishForecastNote(mode: CozyWeatherMode): string {
+  if (mode === "auto") {
+    return (
+      "Rotates every 60s across Town, Woods, Coast, Alpine & Enchanted " +
+      "(active skies boost rare Bay fish!)."
+    );
+  }
+  const fx = weatherEffects(mode);
+  const bonus = fishWeatherBonus("bay", 0, mode);
+  if (bonus.signatureFishIds.length === 0 || bonus.signatureWeightMultiplier <= 1) {
+    return fx.fishFlavor;
+  }
+  const pct = Math.round((bonus.signatureWeightMultiplier - 1) * 100);
+  const names = bonus.signatureFishIds
+    .map((id) => SIGNATURE_FISH_LABELS[id] ?? cap(id))
+    .join(" & ");
+  return `${fx.fishFlavor} ★ +${pct}% ${names} in Bubblegum Bay!`;
+}
 
 /** Live Track E22 Battle Mood Resonance forecast derived from `battleWeatherResonance`. */
 export function weatherBattleForecastNote(mode: CozyWeatherMode): string {

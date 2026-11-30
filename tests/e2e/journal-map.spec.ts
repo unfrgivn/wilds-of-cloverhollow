@@ -2622,4 +2622,201 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Valley Sky Almanac shows Bay fish boosts & ↺ Auto chip; Stingers show sweep & tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-weather-mode");
+      });
+      await step(page, 2);
+
+      try {
+        await runQaCommands(page, ["keepsakes on"]);
+        await openMap(page);
+        await page.locator(".journal-treasures-btn").click();
+        await expect(page.locator(".journal-treasures-card")).toBeVisible();
+
+        // 1. Valley Sky Almanac: select Rainbow Sunshower -> fish boost & visible ↺ Auto chip.
+        await page.locator(".journal-weather-btn").click();
+        const weatherCard = page.locator(".journal-weather-card");
+        await expect(weatherCard).toBeVisible();
+        await expect(weatherCard.locator(".journal-weather-curator")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        await weatherCard.locator('.journal-weather-option[data-weather-mode="sunshower"]').click();
+        await expect(weatherCard).toHaveAttribute("data-weather-mode", "sunshower");
+        await expect(weatherCard.locator(".journal-weather-effects")).toContainText(
+          "★ +50% Koi & Starfish in Bubblegum Bay!",
+        );
+        const resetBtn = weatherCard.locator(".journal-weather-reset");
+        await expect(resetBtn).toBeVisible();
+        await expect(resetBtn).toHaveAttribute("type", "button");
+        await expect(resetBtn).toHaveAttribute("title", "Return to Auto Biome Cycle (R)");
+        await expect(resetBtn).toHaveText("↺ Auto");
+
+        const weatherDesktopFit = await weatherCard.evaluate((card) => ({
+          cardOverflow: card.scrollWidth - card.clientWidth,
+        }));
+        expect(weatherDesktopFit.cardOverflow).toBeLessThanOrEqual(1);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m542-weather-almanac-fish-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Click ↺ Auto -> resets cleanly to "auto" and hides the reset chip.
+        await resetBtn.click();
+        await expect(weatherCard).toHaveAttribute("data-weather-mode", "auto");
+        await expect(resetBtn).toBeHidden();
+        await expect(weatherCard.locator(".journal-weather-effects")).toContainText(
+          "active skies boost rare Bay fish!",
+        );
+
+        await page.keyboard.press("Escape");
+        await expect(weatherCard).toBeHidden();
+
+        // 2. Soundtrack Album -> Stingers: click Stinger 01 -> sweep, playing pill & tooltip.
+        await page.locator(".journal-album-btn").click();
+        const albumCard = page.locator(".journal-jukebox-card");
+        await expect(albumCard).toBeVisible();
+        await albumCard.locator('[data-album-category="stingers"]').click();
+
+        const stinger01 = albumCard.locator(".journal-stinger-card").first();
+        await expect(stinger01).toBeVisible();
+        await expect(stinger01).toHaveAttribute("type", "button");
+        await expect(stinger01).toHaveAttribute(
+          "title",
+          /^Play stinger 01: .+ \(\d+\.\ds\)$/,
+        );
+        await expect(albumCard.locator(".portrait-medallion").first()).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        // Wait for modal entrance animation before auditioning so live sweep is visible.
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".journal-jukebox-card");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await stinger01.click();
+        await expect(stinger01).toHaveClass(/is-auditioning/);
+        await expect(stinger01).toHaveAttribute("aria-pressed", "true");
+        await expect(stinger01.locator(".journal-stinger-playing")).toBeVisible();
+        const sweepFill = stinger01.locator(".journal-stinger-progress-fill");
+        await expect(sweepFill).toHaveClass(/is-sweeping/);
+        const durationProp = await stinger01.evaluate((el) =>
+          el.style.getPropertyValue("--stinger-duration"),
+        );
+        expect(durationProp).toMatch(/^\d+ms$/);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(450);
+          await page.screenshot({
+            path: "art/review/m542-stinger-sweep-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        // 3. Phone touch (874x402): Almanac fish boost & ↺ Auto chip >= 44px height, zero overflow.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        phonePage.on("pageerror", (error) => errors.push(error.message));
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-weather-mode");
+          });
+          await resetPaused(phonePage, "plaza");
+          await step(phonePage, 2);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+          await openMap(phonePage);
+          await phonePage.locator(".journal-treasures-btn").click();
+          await phonePage.locator(".journal-weather-btn").click();
+
+          const phoneWeather = phonePage.locator(".journal-weather-card");
+          await expect(phoneWeather).toBeVisible();
+          await expect(phoneWeather.locator(".journal-weather-curator")).toHaveAttribute(
+            "data-portrait-loaded",
+            "true",
+          );
+          await phoneWeather
+            .locator('.journal-weather-option[data-weather-mode="sunshower"]')
+            .click();
+          await expect(phoneWeather.locator(".journal-weather-effects")).toContainText(
+            "★ +50% Koi & Starfish in Bubblegum Bay!",
+          );
+
+          const phoneReset = phoneWeather.locator(".journal-weather-reset");
+          await expect(phoneReset).toBeVisible();
+          const resetBox = await phoneReset.boundingBox();
+          if (resetBox === null) throw new Error("Missing phone weather reset button");
+          expect(resetBox.height).toBeGreaterThanOrEqual(44);
+
+          const phoneFit = await phoneWeather.evaluate((card) => ({
+            cardOverflow: card.scrollWidth - card.clientWidth,
+            headOverflow: (() => {
+              const head = card.querySelector(".journal-weather-head");
+              return head === null ? -1 : head.scrollWidth - head.clientWidth;
+            })(),
+          }));
+          expect(phoneFit.cardOverflow).toBeLessThanOrEqual(1);
+          expect(phoneFit.headOverflow).toBeLessThanOrEqual(1);
+
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await phonePage.screenshot({
+              path: "art/review/m542-weather-almanac-fish-874.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+
+          await phonePage.touchscreen.tap(
+            resetBox.x + resetBox.width / 2,
+            resetBox.y + resetBox.height / 2,
+          );
+          await expect(phoneWeather).toHaveAttribute("data-weather-mode", "auto");
+          await expect(phoneReset).toBeHidden();
+        } finally {
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-weather-mode");
+          });
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-weather-mode");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

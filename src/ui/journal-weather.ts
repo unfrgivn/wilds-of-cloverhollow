@@ -6,8 +6,8 @@ import {
   stepGridCardIndex,
 } from "./journal-nav";
 import {
-  createWeatherEmblem, MODE_META, weatherBattleForecastNote,
-  weatherCompanionPlayNote, weatherEmblemMarkup,
+  createWeatherEmblem, MODE_META, weatherBattleForecastNote, weatherCompanionPlayNote,
+  weatherEmblemMarkup, weatherFishForecastNote,
 } from "./journal-weather-art";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import {
@@ -19,6 +19,7 @@ import {
 
 export {
   createWeatherEmblem, weatherBattleForecastNote, weatherCompanionPlayNote, weatherEmblemMarkup,
+  weatherFishForecastNote,
 };
 
 export type JournalWeatherAlmanac = {
@@ -41,8 +42,7 @@ function makeEffectRow(parent: Element, keyLabel: string): HTMLSpanElement {
 function makeButton(className: string, ariaLabel?: string, text = ""): HTMLButtonElement {
   const btn = element("button", className); btn.type = "button";
   if (ariaLabel !== undefined) btn.setAttribute("aria-label", ariaLabel);
-  if (text !== "") btn.textContent = text;
-  return btn;
+  if (text !== "") btn.textContent = text; return btn;
 }
 
 /** Creates the storybook Valley Sky Almanac modal for Fae's Journal. */
@@ -58,10 +58,11 @@ export function createJournalWeatherAlmanac(options?: {
   const titleWrap = element("div", "journal-weather-title-wrap", head);
   const title = element("h3", "journal-weather-title"); title.textContent = "VALLEY SKY ALMANAC";
   const activePill = element("span", "journal-weather-pill");
-  const curator = createPortraitMedallion("fern", "happy", {
-    size: 34, className: "journal-weather-curator",
-  });
-  titleWrap.append(curator, createWeatherEmblem("auto"), title, activePill);
+  const resetBtn = makeButton("journal-weather-reset", "Return to Auto Biome Cycle", "↺ Auto");
+  resetBtn.title = "Return to Auto Biome Cycle (R)"; resetBtn.hidden = true;
+  const curator = createPortraitMedallion("fern", "happy",
+    { size: 34, className: "journal-weather-curator" });
+  titleWrap.append(curator, createWeatherEmblem("auto"), title, activePill, resetBtn);
   head.append(makeButton("journal-weather-close", "Close Valley Sky Almanac", "×"));
   const closeBtn = head.lastElementChild;
   const grid = element("div", "journal-weather-grid", card);
@@ -91,9 +92,8 @@ export function createJournalWeatherAlmanac(options?: {
   const moodVal = makeEffectRow(effectsCard, "Valley Mood");
   const battleVal = makeEffectRow(effectsCard, "Battle Calm");
   const playVal = makeEffectRow(effectsCard, "Party Play");
-  const treasuresBtn = makeButton(
-    "journal-weather-btn", "Open Valley Sky Almanac", "☀ Sky Almanac",
-  );
+  const treasuresBtn = makeButton("journal-weather-btn",
+    "Open Valley Sky Almanac", "☀ Sky Almanac");
   let openState = false; let returnFocusEl: HTMLElement | null = null;
   const selectMode = (mode: CozyWeatherMode): void => {
     if (getCozyWeatherMode() !== mode) { setCozyWeatherMode(mode); options?.onSelectMode?.(mode); }
@@ -108,22 +108,20 @@ export function createJournalWeatherAlmanac(options?: {
     selectMode(nextMode); return true;
   };
   const sync = (): void => {
-    const active = getCozyWeatherMode();
+    const active = getCozyWeatherMode(); resetBtn.hidden = active === "auto";
     setText(activePill, weatherModeLabel(active)); setAttribute(card, "data-weather-mode", active);
     for (const [m, b] of modeButtons) setAttribute(b, "aria-pressed", String(m === active));
     effectsCard.style.borderLeftColor = MODE_META[active].accent;
+    setText(fishVal, weatherFishForecastNote(active));
     setText(battleVal, weatherBattleForecastNote(active));
     setText(playVal, weatherCompanionPlayNote(active));
     if (active === "auto") {
       setText(effectsEyebrow, "SKY FORECAST · AUTO BIOME CYCLE");
-      setText(fishVal, "Rotates every 60s across Town, Woods, Coast, Alpine & Enchanted.");
       setText(gardenVal, "+1 Garden Dew whenever a Rainbow Sunshower rolls through.");
-      setText(moodVal, "Alpine peaks catch snow flurries while Woods glow with fireflies.");
-      return;
+      setText(moodVal, "Alpine peaks catch snow flurries while Woods glow with fireflies."); return;
     }
     const fx = weatherEffects(active);
     setText(effectsEyebrow, `SKY FORECAST · ${weatherModeLabel(active).toUpperCase()}`);
-    setText(fishVal, fx.fishFlavor);
     setText(gardenVal, fx.gardenDewBonus > 0
       ? `+${fx.gardenDewBonus} Clubhouse Garden Dew bonus during sunshowers!`
       : "Steady cozy growth (sunshowers bring +1 extra garden dew).");
@@ -139,6 +137,7 @@ export function createJournalWeatherAlmanac(options?: {
     options?.onClose?.(); options?.onVisibilityChange?.(false);
     if (isFocusable(target)) target.focus({ preventScroll: true });
   };
+  resetBtn.addEventListener("click", () => selectMode("auto"));
   closeBtn?.addEventListener("click", close);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
   subscribeCozyWeather(sync); sync();

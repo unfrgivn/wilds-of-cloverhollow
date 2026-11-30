@@ -1,6 +1,7 @@
 import "./overworld-vitals.css";
 import { element, setAttribute, setText, svgElement } from "./dom";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
+import { createPausableToastTimer } from "./toast-pause";
 
 export const OVERWORLD_HEAL_TOAST_DURATION_MS = 2200;
 
@@ -127,29 +128,41 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
     if (!button.hidden) clickHandler();
   });
 
-  const toast = element("div", "sticker-ui overworld-heal-toast", root);
+  const toast = element("div", "sticker-ui overworld-heal-toast is-interactive", root);
   toast.setAttribute("role", "status");
   toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true");
+  setAttribute(toast, "tabindex", "0");
+  setAttribute(toast, "title", "Click or press Enter to dismiss");
   toast.hidden = true;
   const toastText = element("span", "overworld-heal-toast-text", toast);
   let toastMedallionMounted = false;
 
-  let toastTimer: number | null = null;
-  const clearToastTimer = (): void => {
-    if (toastTimer !== null) {
-      window.clearTimeout(toastTimer);
-      toastTimer = null;
-    }
-  };
+  const toastTimer = createPausableToastTimer(toast, () => {
+    toast.hidden = true;
+  });
 
   const hideHealToast = (): void => {
-    clearToastTimer();
     toast.hidden = true;
+    toastTimer.clear();
   };
 
+  toast.addEventListener("click", (event) => {
+    if (toast.hidden) return;
+    event.stopPropagation();
+    hideHealToast();
+  });
+  toast.addEventListener("keydown", (event) => {
+    if (toast.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Enter" || event.key === " " || event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      hideHealToast();
+    }
+  });
+
   const showHealToast = (message: string): void => {
-    clearToastTimer();
+    toastTimer.clear();
     if (!toastMedallionMounted) {
       toastMedallionMounted = true;
       void preloadPortraitMedallions();
@@ -162,10 +175,7 @@ export function createOverworldVitals(root: HTMLElement): OverworldVitalsControl
     }
     setText(toastText, message);
     toast.hidden = false;
-    toastTimer = window.setTimeout(() => {
-      toastTimer = null;
-      toast.hidden = true;
-    }, OVERWORLD_HEAL_TOAST_DURATION_MS);
+    toastTimer.start(OVERWORLD_HEAL_TOAST_DURATION_MS);
   };
 
   return {

@@ -1713,14 +1713,42 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       /:root\[data-touch="on"\]\s+\.journal-world-atlas-unvisited-btn\s*\{[^}]*min-height:\s*45px/,
     );
 
-    // Pure zero-cycle journal-camp-render headroom split routed into ui-journal-modals
+    // Pure zero-cycle journal-camp-render headroom split & M552 Visual/ARIA Cohesion
     expect(modalGroup?.test.test("/src/ui/journal-camp-render.ts")).toBe(true);
     const journalCampTs = readFileSync("src/ui/journal-camp.ts", "utf8");
     const journalCampRenderTs = readFileSync("src/ui/journal-camp-render.ts", "utf8");
+    const journalCampPolishCss = readFileSync("src/ui/journal-camp-polish.css", "utf8");
     expect(journalCampTs.trimEnd().split("\n").length).toBeLessThan(205);
-    expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThan(195);
+    expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThanOrEqual(310);
     expect(journalCampRenderTs).not.toContain('./journal-camp"');
     expect(journalCampRenderTs).not.toContain("./journal-camp'");
+    expect(journalCampRenderTs).toContain('setAttribute(node, "role", "meter")');
+    expect(journalCampRenderTs).toContain('setAttribute(node, "aria-valuemin", "0")');
+    expect(journalCampRenderTs).toContain('setAttribute(node, "aria-valuemax", String(max))');
+    expect(journalCampRenderTs).toContain('setAttribute(node, "aria-valuenow", String(current))');
+    expect(journalCampRenderTs).toContain('syncMeter(pills.life.node, "Life", v.life, v.lifeMax)');
+    expect(journalCampRenderTs).toContain(
+      'syncMeter(pills.energy.node, "Energy", v.energy, v.energyMax)',
+    );
+    expect(journalCampRenderTs).toContain(
+      'syncMeter(pills.magic.node, "Magic", v.magic, v.magicMax)',
+    );
+    expect(journalCampRenderTs).toContain("createPortraitMedallionStack(allCastIds, \"happy\"");
+    expect(journalCampRenderTs).toContain('className: "journal-camp-all-stack"');
+    expect(journalCampRenderTs).toContain("btn.title = opts.ariaLabel;");
+    expect(journalCampRenderTs).toContain(
+      'pill.classList.toggle("is-revive", item.revives === true);',
+    );
+    expect(journalCampRenderTs).toContain("pill.title = ariaLabel;");
+    expect(journalCampPolishCss).toContain(".journal-camp-all-stack");
+    expect(journalCampPolishCss).toContain(".journal-treat-pill.is-revive");
+    expect(journalCampPolishCss).toContain("@media (forced-colors: active)");
+    expect(journalCampPolishCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(journalCampPolishCss).toContain("#6b9e56");
+    expect(journalCampPolishCss).toContain("prefers-reduced-motion: reduce");
+    expect(journalCampPolishCss).toContain('data-reduced-motion="on"');
+    expect(journalCampPolishCss).toContain("-webkit-touch-callout: none");
 
     // Pure zero-cycle journal-field-note-prizes headroom split routed into ui-journal-modals
     expect(modalGroup?.test.test("/src/ui/journal-field-note-prizes.ts")).toBe(true);

@@ -9,9 +9,29 @@
   padding-left: 4px;
 }
 
+.journal-camp-target.is-all {
+  padding-left: 5px;
+}
+
 .journal-camp-target-portrait {
   flex: 0 0 auto;
   border-width: 1.5px;
+}
+
+.journal-camp-all-stack {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.journal-camp-all-stack .portrait-medallion {
+  width: 16px;
+  height: 16px;
+  border-width: 1.5px;
+}
+
+.journal-camp-all-stack .portrait-medallion + .portrait-medallion {
+  margin-left: -5px;
 }
 
 .journal-camp-target-portrait[data-expression="worried"] {
@@ -36,7 +56,26 @@
   pointer-events: none;
 }
 
-.journal-camp-target:focus-visible {
+.journal-treat-pill.is-revive {
+  padding-left: 9px;
+  border-color: #3f8c56;
+  background: #eef9f1;
+  box-shadow: inset 4px 0 0 #4f9e66, 0 2px 0 #b8d8c2;
+  -webkit-touch-callout: none;
+}
+
+.journal-treat-pill.is-revive .journal-treat-detail {
+  color: #215733;
+}
+
+.journal-treat-pill.is-revive:disabled {
+  border-color: #4f9e6699;
+  background: #e6efe8;
+  box-shadow: inset 4px 0 0 #4f9e6688;
+}
+
+.journal-camp-target:focus-visible,
+.journal-treat-pill:focus-visible {
   outline: 2.5px solid #6b9e56;
   outline-offset: 2px;
 }
@@ -44,6 +83,10 @@
 @media (hover: hover) and (pointer: fine) {
   .journal-camp-target:not(:disabled):hover {
     filter: brightness(1.03);
+    transform: translateY(-1.5px);
+  }
+  .journal-treat-pill.is-revive:not(:disabled):hover {
+    background: #e1f5e8;
     transform: translateY(-1.5px);
   }
 }
@@ -55,9 +98,22 @@
   .journal-camp-target:not(.is-all) {
     padding-left: 3px;
   }
+  .journal-camp-target.is-all {
+    padding-left: 4px;
+  }
   .journal-camp-target-portrait {
     width: 16px;
     height: 16px;
+  }
+  .journal-camp-all-stack .portrait-medallion {
+    width: 14px;
+    height: 14px;
+  }
+  .journal-camp-all-stack .portrait-medallion + .portrait-medallion {
+    margin-left: -4px;
+  }
+  .journal-treat-pill.is-revive {
+    padding-left: 8px;
   }
 }
 
@@ -66,18 +122,40 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journal-camp-target {
+  .journal-camp-target,
+  .journal-treat-pill.is-revive {
     transition: none;
   }
-  .journal-camp-target:not(:disabled):hover {
+  .journal-camp-target:not(:disabled):hover,
+  .journal-treat-pill.is-revive:not(:disabled):hover {
     transform: none;
   }
 }
 
-:root[data-reduced-motion="on"] .journal-camp-target {
+:root[data-reduced-motion="on"] .journal-camp-target,
+:root[data-reduced-motion="on"] .journal-treat-pill.is-revive {
   transition: none;
 }
 
-:root[data-reduced-motion="on"] .journal-camp-target:not(:disabled):hover {
+:root[data-reduced-motion="on"] .journal-camp-target:not(:disabled):hover,
+:root[data-reduced-motion="on"] .journal-treat-pill.is-revive:not(:disabled):hover {
   transform: none;
+}
+
+@media (forced-colors: active) {
+  .journal-camp-target,
+  .journal-treat-pill.is-revive {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+  .journal-camp-target:focus-visible,
+  .journal-treat-pill:focus-visible {
+    outline: 2px solid Highlight;
+  }
+  .journal-camp-target-hurt {
+    background: Highlight;
+    box-shadow: none;
+  }
 }

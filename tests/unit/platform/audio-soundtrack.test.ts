@@ -44,6 +44,8 @@ import {
   type State,
 } from "../../../src/core";
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
+import { trackForArea } from "../../../src/core/music";
+import { trackForArea as trackForAreaDirect } from "../../../src/core/music-areas";
 import { weatherBiomeForArea, type CozyWeatherKind } from "../../../src/core/weather";
 import { ambiencePan } from "../../../src/platform/ambience";
 import {
@@ -947,5 +949,20 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
     expect(sweepBlock).toContain("width: 0%");
     expect(sweepBlock).toContain("width: 100%");
     expect(sweepBlock).not.toMatch(/\bscale\s*\(/i);
+
+    expect(trackForArea).toBe(trackForAreaDirect);
+    expect(trackForArea("harness")).toBe("silent");
+    expect(trackForArea("enchanted", undefined, { enchantedCalm: true })).toBe("enchanted-calm");
+    expect(trackForArea("sanctuary", undefined, { festival: true })).toBe("festival");
+    const musicCoreSrc = readFileSync("src/core/music.ts", "utf8");
+    const musicAreasSrc = readFileSync("src/core/music-areas.ts", "utf8");
+    expect(musicCoreSrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(musicAreasSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(musicAreasSrc).not.toMatch(/from\s+["']\.\/music["']/);
+    expect(musicCoreSrc).toContain('from "./music-areas"');
+    const matchedMusicAreas = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/core/music-areas.ts"));
+    expect(matchedMusicAreas?.name).toBe("core-engine");
   });
 });

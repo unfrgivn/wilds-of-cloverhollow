@@ -706,6 +706,36 @@
           "while": "has_lasso"
         }
       ]
+    },
+    {
+      "id": "edge-driftwood-nw",
+      "prop": "driftwood-left-edge",
+      "x": -45,
+      "y": 290
+    },
+    {
+      "id": "edge-driftwood-w-1",
+      "prop": "driftwood-left-edge",
+      "x": -55,
+      "y": 745
+    },
+    {
+      "id": "edge-driftwood-w-2",
+      "prop": "driftwood-right-edge",
+      "x": -55,
+      "y": 920
+    },
+    {
+      "id": "edge-reeds-sw",
+      "prop": "reeds-bottom-edge",
+      "x": 180,
+      "y": 1098
+    },
+    {
+      "id": "edge-reeds-se",
+      "prop": "reeds-bottom-edge",
+      "x": 1565,
+      "y": 1098
     }
   ],
   "glows": [

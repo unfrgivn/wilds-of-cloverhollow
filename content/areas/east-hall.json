@@ -345,6 +345,12 @@
           "while": "art_open"
         }
       ]
+    },
+    {
+      "id": "edge-bench-east",
+      "prop": "hall-bench-edge",
+      "x": 1395,
+      "y": 625
     }
   ]
 }

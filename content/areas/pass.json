@@ -962,6 +962,37 @@
           "while": "lodge_open"
         }
       ]
+    },
+    {
+      "id": "edge-pines-nw-1",
+      "prop": "pine-middle",
+      "x": 330,
+      "y": 395
+    },
+    {
+      "id": "edge-pines-nw-2",
+      "prop": "pine-west",
+      "x": 560,
+      "y": 290,
+      "flip": true
+    },
+    {
+      "id": "edge-cairn-sw",
+      "prop": "stone-cairn",
+      "x": 700,
+      "y": 1110
+    },
+    {
+      "id": "edge-cairn-s",
+      "prop": "stone-cairn",
+      "x": 1075,
+      "y": 1098
+    },
+    {
+      "id": "edge-cairn-se",
+      "prop": "stone-cairn",
+      "x": 1340,
+      "y": 1105
     }
   ],
   "puzzles": {

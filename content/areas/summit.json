@@ -243,6 +243,37 @@
       "prop": "bench-thermos",
       "x": 1305,
       "y": 816
+    },
+    {
+      "id": "edge-pines-w",
+      "prop": "pines-hill",
+      "x": 225,
+      "y": 795
+    },
+    {
+      "id": "edge-cairn-sw",
+      "prop": "stone-cairn-edge",
+      "x": 250,
+      "y": 965
+    },
+    {
+      "id": "edge-pines-s-1",
+      "prop": "pines-hill",
+      "x": 835,
+      "y": 1155
+    },
+    {
+      "id": "edge-cairn-s",
+      "prop": "stone-cairn-edge",
+      "x": 1060,
+      "y": 1075
+    },
+    {
+      "id": "edge-pines-s-2",
+      "prop": "pines-hill",
+      "x": 1255,
+      "y": 1150,
+      "flip": true
     }
   ]
 }

@@ -283,7 +283,27 @@
     ]
   },
   "npcs": [],
-  "props": [],
+  "props": [
+    {
+      "id": "edge-rock-ferns-se-1",
+      "prop": "rock-ferns",
+      "x": 1425,
+      "y": 1045
+    },
+    {
+      "id": "edge-boulders-se",
+      "prop": "boulders-left",
+      "x": 1550,
+      "y": 1068
+    },
+    {
+      "id": "edge-rock-ferns-se-2",
+      "prop": "rock-ferns",
+      "x": 1605,
+      "y": 960,
+      "flip": true
+    }
+  ],
   "atlases": [],
   "spawns": {
     "root-gate": {

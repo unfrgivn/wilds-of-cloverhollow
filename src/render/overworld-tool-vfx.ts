@@ -3,7 +3,7 @@ import type { OverworldHealParticle } from "./overworld-affection-vfx";
 
 export type OverworldToolBurstKind =
   | "lantern-on" | "flute-play" | "lasso-snap" | "arcade-best" | "encore-win"
-  | "puzzle-reset" | "keepsake-found";
+  | "puzzle-reset" | "keepsake-found" | "heart-shared";
 export const TOOL_BURST_TICKS = 32; const FADE_OUT_TICKS = 8; const BODY_CENTER_OFFSET_Y = 36;
 export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly number[]>> = {
   "lantern-on": [0xc9b4f7, 0xffe478, 0x9fd8ff, 0xefe0ff],
@@ -13,6 +13,7 @@ export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly 
   "encore-win": [0xd4b6fa, 0xffe478, 0xffa8c8, 0x9fd8ff, 0xf2e4ff],
   "puzzle-reset": [0x8be2f7, 0xffe478, 0xd4f7ff, 0x9be8be],
   "keepsake-found": [0xffe478, 0xd4b6fa, 0xffa8c8, 0x9be8be, 0xfff5c4],
+  "heart-shared": [0xff9ec4, 0xffd084, 0xffb8cf, 0xffe97a, 0xffd8e8],
 };
 export function isToolBurstKind(kind: string): kind is OverworldToolBurstKind {
   return Object.prototype.hasOwnProperty.call(TOOL_BURST_TINTS, kind);
@@ -54,28 +55,30 @@ const PROFILES: Readonly<Record<OverworldToolBurstKind, BurstProfile>> = {
     ring2: [8, 0, 0.72, 0.42, 0.56, 0.66, 0.88, 0.36],
     lanes: [[-56, -16, 30, -9, 0.74, 0], [56, -18, 32, 9, 0.74, 1], [-44, -66, 34, -6, 0.72, 1],
       [44, -68, 34, 6, 0.72, 4], [-22, -84, 34, -4, 0.72, 3], [0, -90, 36, 0, 0.76, 2, "heart"]] },
+  "heart-shared": {
+    glow: [6, 1, 0.92, 0.78, 0.22, 0.24, 0.28], ring: [12, 0, 1.04, 0.56, 0.86, 0.58, 0.78, 0.4],
+    lanes: [[-48, -44, 34, -7, 0.74, 0, "heart"], [48, -46, 34, 7, 0.74, 2, "heart"],
+      [-24, -78, 36, -5, 0.7, 4, "heart"], [24, -80, 36, 5, 0.7, 0, "heart"],
+      [-58, -14, 28, -9, 0.68, 1], [58, -16, 30, 9, 0.68, 3], [0, -92, 34, 0, 0.74, 3]] },
 };
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const pushRing = (
   out: OverworldHealParticle[], x: number, cy: number, r: RingSpec, tints: readonly number[],
   p: number, ease: number, env: number, rm: boolean,
-): void => {
-  out.push({ sprite: "energyRing", x, y: cy + r[0], rotation: 0,
-    tint: tints[r[1]] ?? tints[0] ?? 0x9fd8ff, scale: rm ? r[2] : r[3] + ease * r[4],
-    alpha: (rm ? r[5] : r[6] * (1 - p * r[7])) * env });
-};
-/** Pure zero-Pixi evaluator for overworld tool, arcade, encore, rewind & keepsake bursts. */
+): void => { out.push({ sprite: "energyRing", x, y: cy + r[0], rotation: 0,
+  tint: tints[r[1]] ?? tints[0] ?? 0x9fd8ff, scale: rm ? r[2] : r[3] + ease * r[4],
+  alpha: (rm ? r[5] : r[6] * (1 - p * r[7])) * env }); };
+/** Pure zero-Pixi evaluator for overworld tool, arcade, encore, rewind, keepsake & heart bursts. */
 export function emitToolBurst(
-  out: OverworldHealParticle[], anchor: Point, elapsed: number,
-  kind: OverworldToolBurstKind, reducedMotion: boolean,
+  out: OverworldHealParticle[], anchor: Point, elapsed: number, kind: OverworldToolBurstKind,
+  reducedMotion: boolean,
 ): void {
   if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= TOOL_BURST_TICKS) return;
-  const rem = TOOL_BURST_TICKS - elapsed;
-  const fadeOut = rem >= FADE_OUT_TICKS ? 1 : clamp01(rem / FADE_OUT_TICKS);
-  const env = reducedMotion ? fadeOut : clamp01((elapsed + 1) / 4) * fadeOut;
+  const rem = TOOL_BURST_TICKS - elapsed; const cy = anchor.y - BODY_CENTER_OFFSET_Y;
+  const fade = rem >= FADE_OUT_TICKS ? 1 : clamp01(rem / FADE_OUT_TICKS);
+  const env = reducedMotion ? fade : clamp01((elapsed + 1) / 4) * fade;
   const tints = TOOL_BURST_TINTS[kind]; const pr = PROFILES[kind]; const g = pr.glow;
   const p = elapsed / TOOL_BURST_TICKS; const ease = 1 - (1 - p) * (1 - p);
-  const cy = anchor.y - BODY_CENTER_OFFSET_Y;
   out.push({ sprite: "softGlow", x: anchor.x, y: cy + g[0], rotation: 0,
     tint: tints[g[1]] ?? tints[0] ?? 0xc9b4f7, alpha: (reducedMotion ? g[5] : g[6]) * env,
     scale: reducedMotion ? g[2] : g[3] + g[4] * Math.sin(p * Math.PI) });
@@ -86,18 +89,14 @@ export function emitToolBurst(
     const [dx, dy0, rise, spread, scale, tintIdx, kindSprite] = l;
     const sprite = kindSprite ?? "sparkle";
     const tint = tints[tintIdx % tints.length] ?? tints[0] ?? 0xc9b4f7;
-    if (reducedMotion) {
-      out.push({ sprite, x: anchor.x + dx, y: cy + dy0 - rise * 0.35, scale, alpha: 0.92 * env,
-        tint, rotation: 0 }); continue;
-    }
+    if (reducedMotion) { out.push({ sprite, x: anchor.x + dx, y: cy + dy0 - rise * 0.35, scale,
+      alpha: 0.92 * env, tint, rotation: 0 }); continue; }
     const wave = 0.88 + 0.14 * Math.sin(elapsed * 0.34 + i * 1.9);
-    const ang = p * Math.PI * 2.4 + i * 1.25;
-    const sway = kind === "lantern-on" ? spread * ease : kind === "lasso-snap"
+    const ang = p * Math.PI * 2.4 + i * 1.25; const isLasso = kind === "lasso-snap";
+    const sway = kind === "lantern-on" ? spread * ease : isLasso
       ? Math.cos(ang) * spread : Math.sin(p * Math.PI * 2 + i * 1.3) * spread;
-    const dy = (kind === "flute-play" ? -p : -ease) * rise +
-      (kind === "lasso-snap" ? Math.sin(ang) * 6 : 0);
-    const rot = (i % 2 === 0 ? 1 : -1) * (kind === "lasso-snap" ? 0.22 : 0.16) *
-      Math.sin(elapsed * 0.24 + i);
+    const dy = (kind === "flute-play" ? -p : -ease) * rise + (isLasso ? Math.sin(ang) * 6 : 0);
+    const rot = (i % 2 === 0 ? 1 : -1) * (isLasso ? 0.22 : 0.16) * Math.sin(elapsed * 0.24 + i);
     out.push({ sprite, x: anchor.x + dx + sway, y: cy + dy0 + dy, scale: scale * wave,
       alpha: 0.96 * env, tint, rotation: rot });
   }

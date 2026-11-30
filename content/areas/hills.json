@@ -537,6 +537,43 @@
       "prop": "hairpin-boulders",
       "x": 1040,
       "y": 850
+    },
+    {
+      "id": "edge-rock-ferns-s-1",
+      "prop": "rock-ferns",
+      "x": 760,
+      "y": 1015
+    },
+    {
+      "id": "edge-bush-s-2",
+      "prop": "bush-left",
+      "x": 980,
+      "y": 1015
+    },
+    {
+      "id": "edge-boulder-s",
+      "prop": "meadow-boulders-edge",
+      "x": 1165,
+      "y": 995
+    },
+    {
+      "id": "edge-bush-ne",
+      "prop": "bush-left",
+      "x": 1310,
+      "y": 265,
+      "flip": true
+    },
+    {
+      "id": "edge-boulder-ne",
+      "prop": "meadow-boulders-edge",
+      "x": 1475,
+      "y": 275
+    },
+    {
+      "id": "edge-bush-nw",
+      "prop": "bush-left",
+      "x": 400,
+      "y": 285
     }
   ],
   "puzzles": {

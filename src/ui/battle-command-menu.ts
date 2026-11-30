@@ -2,17 +2,15 @@ import { applyAtlasCrop } from "./atlas";
 import { createAllyTrayPolish } from "./battle-ally-polish";
 import {
   allyTargetPortraitExpression, battleCommandPreview, drawFeeling, formatAllyTargetLabel,
-  isPartyCastId, type BattleAllyTargetItem, type BattleCommand, type BattleTreatItem,
-  type CommandMenuView,
+  type BattleAllyTargetItem, type BattleCommand, type BattleTreatItem, type CommandMenuView,
 } from "./battle-command-icons";
+import {
+  syncAllyTargetRows, syncTreatTrayRows, type AllyTargetButton, type TreatButton,
+} from "./battle-command-rows";
 import { commandIcon, createSkillTray } from "./battle-skills";
 import { createTreatTrayPolish } from "./battle-treat-polish";
 import { element, setAttribute, setText } from "./dom";
-import { heartMarkup, icon } from "./icons";
-import {
-  createPortraitMedallion, createPortraitMedallionStack, preloadPortraitMedallions,
-} from "./portrait-medallion";
-import type { ExpressionCastId } from "./portraits";
+import { preloadPortraitMedallions } from "./portrait-medallion";
 import type { FeelingId } from "../core";
 
 export {
@@ -24,13 +22,6 @@ type CommandButton = {
   button: HTMLButtonElement; icon: { node: HTMLSpanElement; id: string | null };
   label: HTMLSpanElement; detail: HTMLElement;
   badge: { node: HTMLSpanElement; feeling: FeelingId | null };
-};
-type TreatButton = {
-  button: HTMLButtonElement; name: HTMLSpanElement; count: HTMLSpanElement; fav: HTMLSpanElement;
-};
-type AllyTargetButton = {
-  button: HTMLButtonElement; avatar: HTMLSpanElement; avatarKey: string;
-  name: HTMLSpanElement; detail: HTMLElement;
 };
 export type BattleCommandMenu = {
   render: (view: CommandMenuView) => void;
@@ -71,8 +62,9 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
   root.append(menu, tray, allyTray);
 
   let choose: (index: number) => void = () => undefined;
+  const emitChoose = (index: number): void => choose(index);
   let wasAllyOpen = false;
-  const skillTray = createSkillTray(root, (index) => choose(index));
+  const skillTray = createSkillTray(root, emitChoose);
   const buttons: CommandButton[] = [];
   const treatButtons: TreatButton[] = [];
   const allyButtons: AllyTargetButton[] = [];
@@ -96,41 +88,6 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
       button, icon: { node: iconSlot, id: null }, label, detail,
       badge: { node: badge, feeling: null },
     };
-  };
-
-  const addTreatButton = (index: number): TreatButton => {
-    const button = element("button", "battle-treat-item");
-    button.type = "button";
-    button.setAttribute("role", "option");
-    const name = element("span", "battle-treat-name");
-    const fav = element("span", "battle-treat-fav");
-    const favHeart = icon(heartMarkup, "battle-treat-heart");
-    const favText = element("span", "battle-treat-fav-text");
-    favText.textContent = "Fav!";
-    fav.append(favHeart, favText);
-    fav.hidden = true;
-    const count = element("span", "battle-treat-count");
-    button.append(name, fav, count);
-    button.addEventListener("click", () => choose(index));
-    trayList.append(button);
-    return { button, name, count, fav };
-  };
-
-  const addAllyButton = (index: number): AllyTargetButton => {
-    const button = element("button", "battle-treat-item battle-ally-target-item");
-    button.type = "button";
-    button.setAttribute("role", "option");
-    const avatar = element("span", "battle-ally-avatar");
-    avatar.setAttribute("aria-hidden", "true");
-    avatar.hidden = true;
-    const copy = element("span", "battle-ally-target-copy");
-    const name = element("span", "battle-treat-name");
-    const detail = element("small", "battle-ally-target-detail");
-    copy.append(name, detail);
-    button.append(avatar, copy);
-    button.addEventListener("click", () => { if (!button.disabled) choose(index); });
-    allyList.append(button);
-    return { button, avatar, avatarKey: "", name, detail };
   };
 
   const pickFrom = (list: readonly { button: HTMLButtonElement }[], index: number): boolean => {
@@ -189,99 +146,13 @@ export function createCommandMenu(root: HTMLElement): BattleCommandMenu {
       }
 
       if (showAlly && allyView !== null) {
-        while (allyButtons.length < allyView.length) {
-          allyButtons.push(addAllyButton(allyButtons.length));
-        }
-        while (allyButtons.length > allyView.length) {
-          allyButtons.pop()?.button.remove();
-        }
-        const stackIds: ExpressionCastId[] = [];
-        for (const candidate of allyView) {
-          if (isPartyCastId(candidate.id) && stackIds.length < 2) {
-            stackIds.push(candidate.id);
-          }
-        }
-        allyView.forEach((item, index) => {
-          const entry = allyButtons[index];
-          if (entry === undefined) return;
-          const isBack = item.id === "back";
-          if (isPartyCastId(item.id)) {
-            const expr = allyTargetPortraitExpression(item);
-            const nextKey = `single:${item.id}:${expr}`;
-            if (entry.avatarKey !== nextKey) {
-              entry.avatar.replaceChildren(
-                createPortraitMedallion(item.id, expr, {
-                  size: 26,
-                  className: "battle-ally-portrait",
-                }),
-              );
-              entry.avatarKey = nextKey;
-            }
-            entry.avatar.hidden = false;
-          } else if (item.id === "all" && stackIds.length > 0) {
-            const nextKey = `stack:${stackIds.join(",")}`;
-            if (entry.avatarKey !== nextKey) {
-              entry.avatar.replaceChildren(
-                createPortraitMedallionStack(stackIds, "happy", {
-                  size: 20,
-                  className: "battle-ally-portrait-stack",
-                }),
-              );
-              entry.avatarKey = nextKey;
-            }
-            entry.avatar.hidden = false;
-          } else {
-            if (entry.avatarKey !== "") {
-              entry.avatar.replaceChildren();
-              entry.avatarKey = "";
-            }
-            entry.avatar.hidden = true;
-          }
-          setText(entry.name, item.label);
-          setText(entry.detail, item.detail);
-          entry.detail.hidden = item.detail === "";
-          entry.button.disabled = item.disabled;
-          entry.button.classList.toggle("is-selected", item.selected);
-          entry.button.classList.toggle("is-back", isBack);
-          entry.button.classList.toggle("is-all", item.id === "all");
-          entry.button.classList.toggle("is-resting", item.resting === true);
-          const canRevive = item.resting === true && !item.disabled;
-          entry.button.classList.toggle("is-revive-target", canRevive);
-          setAttribute(entry.button, "data-ally-target", item.id);
-          setAttribute(entry.button, "aria-selected", String(item.selected));
-          setAttribute(entry.button, "aria-disabled", String(item.disabled));
-          setAttribute(entry.button, "aria-label", formatAllyTargetLabel(item));
-          setAttribute(entry.button, "title", isBack ? "Back (Esc)"
-            : index < 6 ? `${item.label} (${index + 1})` : item.label);
-        });
+        syncAllyTargetRows(allyList, allyButtons, emitChoose, allyView);
         allyPolish.sync(view.activeActor, allyView.find((item) => item.selected));
         return;
       }
 
       if (showTray) {
-        while (treatButtons.length < trayView.items.length)
-          treatButtons.push(addTreatButton(treatButtons.length));
-        while (treatButtons.length > trayView.items.length)
-          treatButtons.pop()?.button.remove();
-        trayView.items.forEach((item, index) => {
-          const entry = treatButtons[index];
-          if (entry === undefined) return;
-          const isBack = item.id === "back";
-          setText(entry.name, item.label);
-          setText(
-            entry.count,
-            isBack ? "" : item.revives === true ? `Revives · ×${item.count}` : `×${item.count}`,
-          );
-          entry.count.hidden = isBack;
-          entry.fav.hidden = !item.favourite;
-          entry.button.classList.toggle("is-back", isBack);
-          entry.button.classList.toggle("is-revive", item.revives === true);
-          entry.button.classList.toggle("is-favourite", item.favourite);
-          setAttribute(entry.button, "data-treat", item.id);
-          setAttribute(entry.button, "aria-selected", String(index === trayView.selected));
-          setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"
-            : index < 6 ? `${item.label} (${index + 1})` : item.label);
-        });
+        syncTreatTrayRows(trayList, treatButtons, emitChoose, trayView);
         treatPolish.sync(view.activeActor, trayView.items[trayView.selected]);
         return;
       }

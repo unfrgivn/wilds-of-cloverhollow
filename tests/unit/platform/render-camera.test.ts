@@ -32,6 +32,17 @@ import {
   selectFaeAnimation as selectFaeAnimationDirect,
 } from "../../../src/render/animation-poses";
 import {
+  RESTORATION_ATLAS_ALIAS,
+  RESTORATION_ATLAS_URL,
+} from "../../../src/render/restoration";
+import {
+  buildRestorationRingBands,
+  isDecalLayerVisible,
+  RESTORATION_ATLAS_ALIAS as RESTORATION_ATLAS_ALIAS_DIRECT,
+  RESTORATION_ATLAS_URL as RESTORATION_ATLAS_URL_DIRECT,
+  scallopedRingPoints,
+} from "../../../src/render/restoration-geometry";
+import {
   evaluateWildsBiomeAtmosphere,
   WILDS_BIOME_AREAS,
 } from "../../../src/render/atmosphere-biomes";
@@ -883,6 +894,32 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/animation-poses.ts"));
       expect(matchedAnimPoses?.name).toBe("render-engine");
+
+      expect(RESTORATION_ATLAS_ALIAS).toBe(RESTORATION_ATLAS_ALIAS_DIRECT);
+      expect(RESTORATION_ATLAS_URL).toBe(RESTORATION_ATLAS_URL_DIRECT);
+      expect(scallopedRingPoints(100, 80, 60, 0.5, 8)).toHaveLength(128);
+      expect(
+        buildRestorationRingBands(
+          {
+            visible: true, x: 100, y: 80, radius: 60, thickness: 24, alpha: 0.8,
+            outerColor: 0xd2a4ef, innerColor: 0x8be2b0, glowRadius: 90, glowAlpha: 0.5,
+          },
+          0.4,
+        ),
+      ).toHaveLength(3);
+      expect(isDecalLayerVisible(0.01, 0.5)).toBe(true);
+      expect(isDecalLayerVisible(0.001, 0.5)).toBe(false);
+      const restorationSrc = readFileSync("src/render/restoration.ts", "utf8");
+      const restorationGeomSrc = readFileSync("src/render/restoration-geometry.ts", "utf8");
+      expect(restorationSrc.trimEnd().split("\n").length).toBeLessThan(265);
+      expect(restorationGeomSrc.trimEnd().split("\n").length).toBeLessThan(120);
+      expect(restorationGeomSrc).not.toMatch(/from\s+["']\.\/restoration["']/);
+      expect(restorationGeomSrc).not.toContain("pixi.js");
+      expect(restorationGeomSrc).not.toMatch(/\b(?:document|window)\b/);
+      const matchedRestGeom = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/restoration-geometry.ts"));
+      expect(matchedRestGeom?.name).toBe("render-engine");
     },
   );
 });

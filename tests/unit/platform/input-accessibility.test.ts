@@ -887,7 +887,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(103);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(104);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -965,8 +965,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ["battle-encore-pill.css", "battle-encore-in"],
       ["battle-encore-pill.css", "battle-encore-side-in"],
       ["photo-frame-preview.css", "photo-frame-preview-in"],
+      ["arcade-challenger.css", "arcade-challenger-in"],
     ];
-    expect(entrances).toHaveLength(45);
+    expect(entrances).toHaveLength(46);
     for (const [file, name] of entrances) {
       const css = readFileSync(join("src/ui", file), "utf8");
       const m = new RegExp(`@keyframes\\s+${name}\\s*\\{`).exec(css);
@@ -1468,16 +1469,21 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       'setAttribute(lassoBtn, "title", `${lassoText} (${keys.lasso})`);',
     );
     const battleCmdMenuSrc = readFileSync("src/ui/battle-command-menu.ts", "utf8");
-    expect(battleCmdMenuSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(325);
+    const battleCmdRowsSrc = readFileSync("src/ui/battle-command-rows.ts", "utf8");
+    expect(battleCmdMenuSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(battleCmdRowsSrc.trimEnd().split("\n").length).toBeLessThan(145);
     expect(battleCmdMenuSrc).toContain(
       'setAttribute(item.button, "title",\n          index < 6 ? `${command.label} (${index + 1})`',
     );
-    expect(battleCmdMenuSrc).toContain(
+    expect(battleCmdRowsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back to battle commands (Esc)"',
     );
-    expect(battleCmdMenuSrc).toContain(
+    expect(battleCmdRowsSrc).toContain(
       'setAttribute(entry.button, "title", isBack ? "Back (Esc)"',
     );
+    const overworldVitalsSrc = readFileSync("src/ui/overworld-vitals.ts", "utf8");
+    expect(overworldVitalsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(325);
+    expect(overworldVitalsSrc).toContain('button.title = "Open Fae\'s Journal & Camp (J)";');
     const battleSkillsSrc = readFileSync("src/ui/battle-skills.ts", "utf8");
     expect(battleSkillsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(325);
     expect(battleSkillsSrc).toContain(

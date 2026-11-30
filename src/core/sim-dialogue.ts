@@ -280,56 +280,27 @@ export function dialogueStep(
   if (count === 0) {
     if (!confirm) return { state: next, events: [] };
     if (dialogue.ended) return closeDialogue(world, next, gentleTiming);
-    const result = runInk(
-      world.story,
-      state.ink,
-      { type: "next" },
-      inkFacts(world, state),
+    const result = runInk(world.story, state.ink, { type: "next" }, inkFacts(world, state));
+    const following = result.line === null && result.choices.length === 0 ? null : dialogueState(
+      dialogue.knot, result, dialogue.travel, dialogue.play, dialogue.partnerPoint,
+      dialogue.shrine, dialogue.openDecor, dialogue.openWorkbench,
     );
-    const following = result.line === null && result.choices.length === 0
-      ? null
-      : dialogueState(
-          dialogue.knot,
-          result,
-          dialogue.travel,
-          dialogue.play,
-          dialogue.partnerPoint,
-          dialogue.shrine,
-          dialogue.openDecor,
-          dialogue.openWorkbench,
-        );
     const advanced = applyItemTags(world, { ...next, ink: result.ink }, result.line?.tags ?? []);
     return following === null
       ? closeDialogue(world, advanced, gentleTiming)
       : { state: { ...advanced, dialogue: following }, events: [] };
   }
-  const tapped =
-    input.choose !== undefined && input.choose >= 0 && input.choose < count
-      ? input.choose
-      : undefined;
+  const tapped = input.choose !== undefined && input.choose >= 0 && input.choose < count
+    ? input.choose : undefined;
   const chosen = tapped ?? (confirm ? dialogue.selected : undefined);
   if (chosen !== undefined) {
     const result = runInk(
-      world.story,
-      state.ink,
-      {
-        type: "choose",
-        index: chosen,
-      },
-      inkFacts(world, state),
+      world.story, state.ink, { type: "choose", index: chosen }, inkFacts(world, state),
     );
-    const following = result.line === null && result.choices.length === 0
-      ? null
-      : dialogueState(
-          dialogue.knot,
-          result,
-          dialogue.travel,
-          dialogue.play,
-          dialogue.partnerPoint,
-          dialogue.shrine,
-          dialogue.openDecor,
-          dialogue.openWorkbench,
-        );
+    const following = result.line === null && result.choices.length === 0 ? null : dialogueState(
+      dialogue.knot, result, dialogue.travel, dialogue.play, dialogue.partnerPoint,
+      dialogue.shrine, dialogue.openDecor, dialogue.openWorkbench,
+    );
     const advanced = applyItemTags(world, { ...next, ink: result.ink }, result.line?.tags ?? []);
     return following === null
       ? closeDialogue(world, advanced, gentleTiming)

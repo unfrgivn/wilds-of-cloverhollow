@@ -314,21 +314,13 @@ const bossScore: Score = {
         ...chord(112, [45, 52, 57, 61], 3, 0.64), ...chord(120, [45, 52, 57, 61], 3, 0.64),
       ],
     },
-    {
-      voice: "woodblock",
-      gain: 0.34,
-      notes: pulseBars(8, 16, [
+    { voice: "woodblock", gain: 0.34, notes: pulseBars(8, 16, [
         [2, 74, 1, 0.45], [4, 79, 1, 0.56], [10, 81, 1, 0.48], [12, 79, 1, 0.58],
-      ]),
-    },
-    {
-      voice: "shaker",
-      gain: 0.28,
-      notes: pulseBars(8, 16, [
+      ]) },
+    { voice: "shaker", gain: 0.28, notes: pulseBars(8, 16, [
         [0, 80, 1, 0.46], [4, 78, 1, 0.36], [6, 80, 1, 0.4],
         [8, 80, 1, 0.46], [12, 78, 1, 0.38], [14, 80, 1, 0.42],
-      ]),
-    },
+      ]) },
   ],
 };
 

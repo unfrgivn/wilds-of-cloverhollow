@@ -43,11 +43,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Fullscreen Valley Map");
   overlay.setAttribute("tabindex", "-1"); overlay.hidden = true;
-
   const viewport = element("div", "map-fs-viewport");
   const world = element("div", "map-fs-world");
   world.style.width = `${MAP_WORLD_WIDTH}px`; world.style.height = `${MAP_WORLD_HEIGHT}px`;
-
   const routesSvg = document.createElementNS(SVG_NAMESPACE, "svg");
   routesSvg.setAttribute("class", "map-fs-routes"); routesSvg.setAttribute("aria-hidden", "true");
   routesSvg.setAttribute("viewBox", `0 0 ${MAP_WORLD_WIDTH} ${MAP_WORLD_HEIGHT}`);
@@ -59,14 +57,12 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   const storyBeacon = createMapStoryBeacon(); storyBeacon.root.className = "map-fs-beacon";
   world.append(routesSvg, landsLayer, badgesLayer, landmarksLayer, star, storyBeacon.root);
   viewport.append(world);
-
   let latestView: JournalMapView | null = null; let latestLandmarks: readonly MapLandmark[] = [];
   let latestPins = new Map<string, AtlasPinSummary>();
   let activeFilter: AtlasFilter = "all"; let selection: FullscreenSelection = null;
   let landmarksOverride: boolean | null = null; let returnFocus: HTMLElement | null = null;
   let vp: MapViewport = { x: 0, y: 0, zoom: 0.5 };
   let landsSig = ""; let routesSig = ""; let badgesSig = ""; let landmarksSig = "";
-
   const viewSize = (): { w: number; h: number } => {
     const r = viewport.getBoundingClientRect();
     return { w: r.width > 0 ? r.width : window.innerWidth || 1280,

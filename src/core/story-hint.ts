@@ -45,7 +45,6 @@ function resolveStoryGuidance(
         "Every main goal and Star Gem is done — roam, fish, garden, or visit friends!",
       );
     }
-
     const uncollectedGems = journalStarGems(world, state).filter((gem) => !gem.found);
     if (uncollectedGems.length > 0) {
       const matched =
@@ -55,17 +54,14 @@ function resolveStoryGuidance(
         matched !== undefined ? matched.hint : "Search the valley for the next hidden Star Gem.",
       );
     }
-
     return guide(
       "Post-Finale",
       "Talk to Grandpa Barnaby inside Bon Appetit Café to show him all seven Star Gems.",
     );
   }
-
   // 3. Celebration / Sanctuary Jubilee
   if (
-    isSet("milo_revealed") ||
-    calmed("hooded-kid") ||
+    isSet("milo_revealed") || calmed("hooded-kid") ||
     world.storyVariable(state.ink, "forest_fizzy") === false
   ) {
     return guide(
@@ -73,7 +69,6 @@ function resolveStoryGuidance(
       "Talk to Ranger Fern and celebrate with everyone at the Wildlife Sanctuary Jubilee.",
     );
   }
-
   // 4. Finale: Calm Hooded Kid
   if (isSet("heard_wish")) {
     return guide(
@@ -81,14 +76,12 @@ function resolveStoryGuidance(
       "Approach and calm the kid in the purple hood beneath the Ancient Tree.",
     );
   }
-
   // 5. Act 4: Root Labyrinth & Enchanted Canopy -> Enter Enchanted Forest
   if (isSet("seal_open")) {
     const canopy = resolveAct4CanopyGuidance(isSet, calmed);
     if (canopy !== null) return canopy;
     return guide("Finale", "Walk past the parted seal and inspect the glowing Ancient Tree.");
   }
-
   // 6. Act 4 / Finale: Cross Misty Path & Unseal Gate
   if (isSet("found_mist_way")) {
     return guide(

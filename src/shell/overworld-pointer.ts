@@ -81,24 +81,15 @@ export function computeOverworldSteer(
  * overworld companion petting or bench resting without accidental steering.
  */
 export function isOverworldTap(
-  downPoint: Point,
-  upPoint: Point,
-  elapsedMs: number,
-  playerScreen: Point | null,
-  maxDragPx = DEFAULT_OVERWORLD_TAP_DRAG,
-  maxDurationMs = DEFAULT_OVERWORLD_TAP_DURATION_MS,
+  downPoint: Point, upPoint: Point, elapsedMs: number, playerScreen: Point | null,
+  maxDragPx = DEFAULT_OVERWORLD_TAP_DRAG, maxDurationMs = DEFAULT_OVERWORLD_TAP_DURATION_MS,
   nearPlayerRadius = DEFAULT_OVERWORLD_TAP_RADIUS,
 ): boolean {
   if (playerScreen === null) return false;
-  if (!Number.isFinite(elapsedMs) || elapsedMs < 0 || elapsedMs > maxDurationMs) {
-    return false;
-  }
+  if (!Number.isFinite(elapsedMs) || elapsedMs < 0 || elapsedMs > maxDurationMs) return false;
   const drag = Math.hypot(upPoint.x - downPoint.x, upPoint.y - downPoint.y);
   if (!Number.isFinite(drag) || drag > maxDragPx) return false;
-  const distanceFromPlayer = Math.hypot(
-    upPoint.x - playerScreen.x,
-    upPoint.y - playerScreen.y,
-  );
+  const distanceFromPlayer = Math.hypot(upPoint.x - playerScreen.x, upPoint.y - playerScreen.y);
   return Number.isFinite(distanceFromPlayer) && distanceFromPlayer <= nearPlayerRadius;
 }
 

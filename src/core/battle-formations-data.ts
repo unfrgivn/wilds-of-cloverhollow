@@ -183,12 +183,8 @@ export function foeCalmLimit(world: World, foe: BattleFoe): number {
 }
 
 export function applySkillToFoes(
-  world: World,
-  foes: readonly BattleFoe[],
-  targetIndex: number,
-  commandId: string,
-  primaryCalm: number,
-  grade: Grade,
+  world: World, foes: readonly BattleFoe[], targetIndex: number,
+  commandId: string, primaryCalm: number, grade: Grade,
 ): { foes: BattleFoe[]; deltas: number[] } {
   const deltas = foes.map(() => 0);
   if (primaryCalm <= 0 || foes.length === 0) {
@@ -241,9 +237,7 @@ export function applySkillToFoes(
 }
 
 export function applyFluteChorusToFoes(
-  world: World,
-  foes: readonly BattleFoe[],
-  calmGain: number,
+  world: World, foes: readonly BattleFoe[], calmGain: number,
 ): BattleFoe[] {
   if (calmGain <= 0) return foes.map((foe) => ({ ...foe }));
   return foes.map((foe): BattleFoe => {

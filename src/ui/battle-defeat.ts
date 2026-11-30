@@ -71,8 +71,10 @@ export function createBattleDefeat(root: HTMLElement): BattleDefeatOverlay {
   options.setAttribute("aria-label", "Options");
 
   const resume = createOption("resume", "Resume from last save", "", chooseLater);
+  resume.button.title = "Resume from last save (1)";
   resume.button.setAttribute("aria-label", "Resume from last save");
   const title = createOption("title", "Main menu", "Return to title screen", chooseLater);
+  title.button.title = "Return to title screen (2)";
   title.button.setAttribute("aria-label", "Main menu: Return to title screen");
   attachDefeatKeycap(resume.button, "1");
   attachDefeatKeycap(title.button, "2");

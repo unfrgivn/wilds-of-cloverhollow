@@ -103,29 +103,20 @@ export function createJournalBadgesShowcase(options?: {
   overlay.append(card);
 
   const { treasuresBtn, banner, bannerLabel, bannerPp } = buildPinTriggers();
-
-  let openState = false;
-  let activeFilter: JournalBadgesFilter = "all";
-  let signature = "";
-  let latestView: JournalBadgesRenderView | undefined;
+  let openState = false; let activeFilter: JournalBadgesFilter = "all";
+  let signature = ""; let latestView: JournalBadgesRenderView | undefined;
   let returnFocusEl: HTMLElement | null = null;
-
   const clear = (): void => {
     returnFocusEl = null;
     if (!openState && overlay.hidden) return;
-    openState = false;
-    overlay.hidden = true;
+    openState = false; overlay.hidden = true;
   };
-
   const close = (): void => {
     if (!openState && overlay.hidden) return;
-    const target = returnFocusEl;
-    clear();
-    options?.onClose?.();
-    options?.onVisibilityChange?.(false);
+    const target = returnFocusEl; clear();
+    options?.onClose?.(); options?.onVisibilityChange?.(false);
     if (isFocusableTarget(target)) target.focus({ preventScroll: true });
   };
-
   const syncFilterButtons = (view: JournalBadgesRenderView): void => {
     const shopCount = view.entries.filter((item) => item.unlock.kind === "shop").length;
     setText(filterAll, `All (${view.totalCount})`);

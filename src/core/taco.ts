@@ -25,26 +25,11 @@ export type TacoGame = {
 };
 
 export type TacoView = {
-  game: "taco";
-  phase: TacoPhase;
-  phaseTicks: number;
-  timeLeft: number;
-  timeMax: number;
-  orders: TacoOrder[];
-  orderIndex: number;
-  currentOrder: TacoOrder | null;
-  stepIndex: number;
-  served: number;
-  totalOrders: number;
-  mistakes: number;
-  oopsTicks: number;
-  lastTopping: TacoTopping | null;
-  score: number;
-  toppings: Record<TacoTopping, string>;
-  hint: string;
-  canCancel: boolean;
-  message: string;
-  revealed: number;
+  game: "taco"; phase: TacoPhase; phaseTicks: number; timeLeft: number; timeMax: number;
+  orders: TacoOrder[]; orderIndex: number; currentOrder: TacoOrder | null; stepIndex: number;
+  served: number; totalOrders: number; mistakes: number; oopsTicks: number;
+  lastTopping: TacoTopping | null; score: number; toppings: Record<TacoTopping, string>;
+  hint: string; canCancel: boolean; message: string; revealed: number;
 };
 
 export const GENTLE_TACO_TIME_SCALE = 1.5;

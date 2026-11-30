@@ -194,17 +194,13 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     ),
   );
 
-  const ensureClawOverlay = clawOverlay.ensure;
-  const ensureSkeeOverlay = skeeOverlay.ensure;
-  const ensureMoleOverlay = moleOverlay.ensure;
-  const ensureCometOverlay = cometOverlay.ensure;
-  const ensureCookOverlay = cookOverlay.ensure;
-  const ensureFishOverlay = fishOverlay.ensure;
+  const ensureClawOverlay = clawOverlay.ensure, ensureSkeeOverlay = skeeOverlay.ensure;
+  const ensureMoleOverlay = moleOverlay.ensure, ensureCometOverlay = cometOverlay.ensure;
+  const ensureCookOverlay = cookOverlay.ensure, ensureFishOverlay = fishOverlay.ensure;
   const ensureTacoOverlay = tacoOverlay.ensure;
-  const ensureArcadeOverlay = (): Promise<void> =>
-    Promise.all([
-      ensureClawOverlay(), ensureSkeeOverlay(), ensureMoleOverlay(), ensureCometOverlay(),
-    ]).then(() => undefined);
+  const ensureArcadeOverlay = (): Promise<void> => Promise.all([
+    ensureClawOverlay(), ensureSkeeOverlay(), ensureMoleOverlay(), ensureCometOverlay(),
+  ]).then(() => undefined);
 
   const warmAreaOverlays = (areaId: string): Promise<void> => {
     if (areaId === "arcade") return ensureArcadeOverlay();

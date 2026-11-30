@@ -1123,10 +1123,14 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
-    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(340);
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
-    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(340);
+    expect(encoreShrineSrc).toContain('closeBtn.title = "Close Dream Memory Shrine (Esc)";');
+    expect(encoreShrineSrc).toContain(
+      'launchBtn.title = "Start Dream Encore rematch (Enter / Z)";',
+    );
     const keyFIdx = encoreShrineSrc.indexOf('if (code === "KeyF")');
     expect(keyFIdx).toBeGreaterThan(-1);
     expect(encoreShrineSrc.slice(keyFIdx, keyFIdx + 180)).toContain("if (!event.repeat)");
@@ -1247,7 +1251,14 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(weatherSrc).toContain('"Auto Biome Cycle (1 / R)"');
     expect(weatherSrc).toContain("`${weatherModeLabel(mode)} (${idx + 1})`");
     const workbenchChromeSrc = readFileSync("src/ui/workbench-chrome.ts", "utf8");
+    expect(workbenchChromeSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(workbenchChromeSrc).toContain('closeBtn.title = "Close Inventor Workbench (Esc)";');
     expect(workbenchChromeSrc).toContain("btn.title = `${tab.label} (${idx + 1})`;");
+    const decorSectionsSrc = readFileSync("src/ui/decor-picker-sections.ts", "utf8");
+    expect(decorSectionsSrc).toContain('closeBtn.title = "Close Room Decor (Esc)";');
+    expect(
+      readFileSync("src/ui/decor-picker-chrome.ts", "utf8").trimEnd().split("\n").length,
+    ).toBeLessThan(150);
     const fluteWheelSrc = readFileSync("src/ui/flute-wheel.ts", "utf8");
     expect(fluteWheelSrc).toContain('closeBtn.title = "Close Harmony Flute (Esc / B)";');
     expect(fluteWheelSrc).toContain("btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / Arrow)`;");
@@ -1297,11 +1308,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const maddieHintSrc = readFileSync("src/ui/maddie-hint.ts", "utf8");
     expect(maddieHintSrc).toContain('closeBtn.title = "Dismiss Maddie hint (Esc)";');
     const saveBookmarksSrc = readFileSync("src/ui/save-bookmarks.ts", "utf8");
-    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
+    expect(saveBookmarksSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(340);
     expect(saveBookmarksSrc).toContain('closeBtn.title = "Close Save Bookmarks (Esc / B)";');
 
     const defeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
     expect(defeatUiSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    expect(defeatUiSrc).toContain('resume.button.title = "Resume from last save (1)";');
+    expect(defeatUiSrc).toContain('title.button.title = "Return to title screen (2)";');
     const defeatBsIdx = defeatUiSrc.indexOf('event.code === "Backspace"');
     expect(defeatBsIdx).toBeGreaterThan(-1);
     const defeatBsWindow = defeatUiSrc.slice(Math.max(0, defeatBsIdx - 120), defeatBsIdx + 90);

@@ -89,6 +89,17 @@ import islandPropsData from "../../content/props/island.json";
 import lanePropsData from "../../content/props/lane.json";
 import crossingPropsData from "../../content/props/crossing.json";
 import boardwalkPropsData from "../../content/props/boardwalk.json";
+import rootEntryPropsData from "../../content/props/root-entry.json";
+import canopyBridgesPropsData from "../../content/props/canopy-bridges.json";
+import starlightNexusPropsData from "../../content/props/starlight-nexus.json";
+import millYardPropsData from "../../content/props/mill-yard.json";
+import cavernMirrorsPropsData from "../../content/props/cavern-mirrors.json";
+import cavernResonancePropsData from "../../content/props/cavern-resonance.json";
+import cavernHeartPropsData from "../../content/props/cavern-heart.json";
+import hotSpringsPropsData from "../../content/props/hot-springs.json";
+import ancientHollowPropsData from "../../content/props/ancient-hollow.json";
+import tidalMarketPropsData from "../../content/props/tidal-market.json";
+import kelpCovePropsData from "../../content/props/kelp-cove.json";
 import harnessSurfaceData from "../../content/surfaces/harness.json";
 import bedroomSurfaceData from "../../content/surfaces/bedroom.json";
 import plazaSurfaceData from "../../content/surfaces/plaza.json";
@@ -190,21 +201,26 @@ export const RAW_AREAS: readonly RawAreaBundleEntry[] = (
     ["lane", laneData, lanePropsData, laneSurfaceData],
     ["crossing", crossingData, crossingPropsData, crossingSurfaceData],
     ["boardwalk", boardwalkData, boardwalkPropsData, boardwalkSurfaceData],
-    ["root-entry", rootEntryData, undefined, rootEntrySurfaceData],
-    ["canopy-bridges", canopyBridgesData, undefined, canopyBridgesSurfaceData],
-    ["starlight-nexus", starlightNexusData, undefined, starlightNexusSurfaceData],
+    ["root-entry", rootEntryData, rootEntryPropsData, rootEntrySurfaceData],
+    ["canopy-bridges", canopyBridgesData, canopyBridgesPropsData, canopyBridgesSurfaceData],
+    ["starlight-nexus", starlightNexusData, starlightNexusPropsData, starlightNexusSurfaceData],
     ["school-basement", schoolBasementData, undefined, schoolBasementSurfaceData],
     ["greenhouse", greenhouseData, undefined, greenhouseSurfaceData],
-    ["mill-yard", millYardData, undefined, millYardSurfaceData],
+    ["mill-yard", millYardData, millYardPropsData, millYardSurfaceData],
     ["mill-gearhouse", millGearhouseData, undefined, millGearhouseSurfaceData],
     ["mill-loft", millLoftData, undefined, millLoftSurfaceData],
-    ["cavern-mirrors", cavernMirrorsData, undefined, cavernMirrorsSurfaceData],
-    ["cavern-resonance", cavernResonanceData, undefined, cavernResonanceSurfaceData],
-    ["cavern-heart", cavernHeartData, undefined, cavernHeartSurfaceData],
-    ["hot-springs", hotSpringsData, undefined, hotSpringsSurfaceData],
-    ["ancient-hollow", ancientHollowData, undefined, ancientHollowSurfaceData],
-    ["tidal-market", tidalMarketData, undefined, tidalMarketSurfaceData],
-    ["kelp-cove", kelpCoveData, undefined, kelpCoveSurfaceData],
+    ["cavern-mirrors", cavernMirrorsData, cavernMirrorsPropsData, cavernMirrorsSurfaceData],
+    [
+      "cavern-resonance",
+      cavernResonanceData,
+      cavernResonancePropsData,
+      cavernResonanceSurfaceData,
+    ],
+    ["cavern-heart", cavernHeartData, cavernHeartPropsData, cavernHeartSurfaceData],
+    ["hot-springs", hotSpringsData, hotSpringsPropsData, hotSpringsSurfaceData],
+    ["ancient-hollow", ancientHollowData, ancientHollowPropsData, ancientHollowSurfaceData],
+    ["tidal-market", tidalMarketData, tidalMarketPropsData, tidalMarketSurfaceData],
+    ["kelp-cove", kelpCoveData, kelpCovePropsData, kelpCoveSurfaceData],
     ["grotto-entry", grottoEntryData, undefined, grottoEntrySurfaceData],
     ["grotto-vault", grottoVaultData, undefined, grottoVaultSurfaceData],
     ["grotto-heart", grottoHeartData, undefined, grottoHeartSurfaceData],

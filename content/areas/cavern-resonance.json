@@ -173,11 +173,11 @@
       "polygon": [
         [
           1445,
-          835
+          865
         ],
         [
           1505,
-          835
+          865
         ],
         [
           1505,
@@ -363,5 +363,82 @@
         "rewardScraps": 2
       }
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "edge-crystal-w-0",
+      "prop": "crystal-west-purple",
+      "x": 150,
+      "y": 795
+    },
+    {
+      "id": "edge-crystal-w-1",
+      "prop": "crystal-mid-teal",
+      "x": 175,
+      "y": 905
+    },
+    {
+      "id": "edge-crystal-w-2",
+      "prop": "crystal-east-gold",
+      "x": 235,
+      "y": 990
+    },
+    {
+      "id": "edge-crystal-s-1",
+      "prop": "crystal-east-teal",
+      "x": 325,
+      "y": 1095
+    },
+    {
+      "id": "edge-crystal-s-2",
+      "prop": "crystal-east-gold",
+      "x": 435,
+      "y": 1110
+    },
+    {
+      "id": "edge-crystal-s-3",
+      "prop": "crystal-east-gold",
+      "x": 565,
+      "y": 1105,
+      "flip": true
+    },
+    {
+      "id": "edge-lantern-s-1",
+      "prop": "lantern-west",
+      "x": 675,
+      "y": 1085
+    },
+    {
+      "id": "edge-crystal-s-4",
+      "prop": "crystal-mid-teal",
+      "x": 805,
+      "y": 1115
+    },
+    {
+      "id": "edge-crystal-s-5",
+      "prop": "crystal-east-gold",
+      "x": 925,
+      "y": 1112
+    },
+    {
+      "id": "edge-crystal-s-6",
+      "prop": "crystal-east-teal",
+      "x": 1035,
+      "y": 1100,
+      "flip": true
+    },
+    {
+      "id": "edge-crystal-s-7",
+      "prop": "crystal-east-gold",
+      "x": 1145,
+      "y": 1115
+    },
+    {
+      "id": "edge-crystal-s-8",
+      "prop": "crystal-west-purple",
+      "x": 1235,
+      "y": 1082,
+      "flip": true
+    }
+  ]
 }

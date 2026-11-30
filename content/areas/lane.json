@@ -331,7 +331,58 @@
       "facing": "left"
     }
   },
-  "props": [],
+  "props": [
+    {
+      "id": "edge-bush-ne-1",
+      "prop": "bush-left",
+      "x": 1860,
+      "y": 355
+    },
+    {
+      "id": "edge-fence-ne",
+      "prop": "fence-bottom",
+      "x": 2100,
+      "y": 355
+    },
+    {
+      "id": "edge-bush-ne-2",
+      "prop": "bush-left",
+      "x": 2320,
+      "y": 395,
+      "flip": true
+    },
+    {
+      "id": "edge-rock-ferns-s-1",
+      "prop": "rock-ferns",
+      "x": 420,
+      "y": 990
+    },
+    {
+      "id": "edge-fence-s-1",
+      "prop": "fence-bottom",
+      "x": 700,
+      "y": 995
+    },
+    {
+      "id": "edge-bush-s-2",
+      "prop": "bush-left",
+      "x": 980,
+      "y": 990
+    },
+    {
+      "id": "edge-fence-s-2",
+      "prop": "fence-bottom",
+      "x": 1280,
+      "y": 995
+    },
+    {
+      "id": "edge-rock-ferns-s-3",
+      "prop": "rock-ferns",
+      "x": 1540,
+      "y": 990,
+      "flip": true
+    }
+  ],
   "puzzles": {
     "pushables": [
       {

@@ -619,6 +619,32 @@
       "prop": "fern-east",
       "x": 1573,
       "y": 937
+    },
+    {
+      "id": "edge-cairn-e-1",
+      "prop": "stone-cairn",
+      "x": 1615,
+      "y": 735,
+      "flip": true
+    },
+    {
+      "id": "edge-cairn-e-2",
+      "prop": "stone-cairn",
+      "x": 1610,
+      "y": 790
+    },
+    {
+      "id": "edge-cairn-s-1",
+      "prop": "stone-cairn",
+      "x": 1065,
+      "y": 1090
+    },
+    {
+      "id": "edge-cairn-s-2",
+      "prop": "stone-cairn",
+      "x": 1355,
+      "y": 1090,
+      "flip": true
     }
   ],
   "blockers": [

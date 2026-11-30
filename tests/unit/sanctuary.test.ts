@@ -112,7 +112,8 @@ describe("The Wildlife Sanctuary", () => {
     expect(sanctuary.land).toBe("hills");
     expect(sanctuary.width).toBe(1650);
     expect(sanctuary.height).toBe(1100);
-    expect(sanctuary.props).toHaveLength(8);
+    expect(sanctuary.props.filter((prop) => prop.painted)).toHaveLength(7);
+    expect(sanctuary.props).toHaveLength(11);
     expect(sanctuary.npcs).toHaveLength(27);
     expect(sanctuary.interactables.map((item) => item.id)).toEqual([
       "sanctuary-board",

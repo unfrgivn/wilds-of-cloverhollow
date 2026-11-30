@@ -328,5 +328,58 @@
         "rewardScraps": 3
       }
     ]
-  }
+  },
+  "props": [
+    {
+      "id": "edge-rock-ferns-north",
+      "prop": "rock-ferns",
+      "x": 825,
+      "y": 290
+    },
+    {
+      "id": "edge-rock-ferns-nw",
+      "prop": "rock-ferns",
+      "x": 685,
+      "y": 295
+    },
+    {
+      "id": "edge-rock-ferns-ne",
+      "prop": "rock-ferns",
+      "x": 965,
+      "y": 295,
+      "flip": true
+    },
+    {
+      "id": "edge-boulders-south",
+      "prop": "boulders-left",
+      "x": 825,
+      "y": 1025
+    },
+    {
+      "id": "edge-rock-ferns-sw",
+      "prop": "rock-ferns",
+      "x": 675,
+      "y": 998
+    },
+    {
+      "id": "edge-rock-ferns-se",
+      "prop": "rock-ferns",
+      "x": 985,
+      "y": 998,
+      "flip": true
+    },
+    {
+      "id": "edge-boulders-sw",
+      "prop": "boulders-left",
+      "x": 525,
+      "y": 975
+    },
+    {
+      "id": "edge-boulders-se",
+      "prop": "boulders-left",
+      "x": 1125,
+      "y": 975,
+      "flip": true
+    }
+  ]
 }

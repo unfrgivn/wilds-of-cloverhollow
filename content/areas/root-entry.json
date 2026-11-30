@@ -260,7 +260,27 @@
   ],
   "critters": [],
   "npcs": [],
-  "props": [],
+  "props": [
+    {
+      "id": "edge-boulders-south",
+      "prop": "boulders-left",
+      "x": 660,
+      "y": 1035
+    },
+    {
+      "id": "edge-rock-ferns-sw",
+      "prop": "rock-ferns",
+      "x": 545,
+      "y": 1065
+    },
+    {
+      "id": "edge-rock-ferns-se",
+      "prop": "rock-ferns",
+      "x": 790,
+      "y": 995,
+      "flip": true
+    }
+  ],
   "atlases": [],
   "spawns": {
     "mist-gate": {

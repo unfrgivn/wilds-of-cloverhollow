@@ -910,6 +910,25 @@
       "prop": "bush-southeast",
       "x": 1265,
       "y": 1050
+    },
+    {
+      "id": "edge-bush-south-1",
+      "prop": "bush-left",
+      "x": 845,
+      "y": 1074
+    },
+    {
+      "id": "edge-bush-south-2",
+      "prop": "bush-left",
+      "x": 915,
+      "y": 1074,
+      "flip": true
+    },
+    {
+      "id": "edge-bush-east",
+      "prop": "bush-left",
+      "x": 1690,
+      "y": 720
     }
   ],
   "glows": [

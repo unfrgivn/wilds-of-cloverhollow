@@ -310,7 +310,83 @@
       "facing": "left"
     }
   },
-  "props": [],
+  "props": [
+    {
+      "id": "edge-bush-nw",
+      "prop": "bush-left",
+      "x": 220,
+      "y": 295
+    },
+    {
+      "id": "edge-fence-w",
+      "prop": "fence-bottom",
+      "x": -45,
+      "y": 600
+    },
+    {
+      "id": "edge-bush-w",
+      "prop": "bush-left",
+      "x": -40,
+      "y": 790
+    },
+    {
+      "id": "edge-rock-ferns-sw-corner",
+      "prop": "rock-ferns",
+      "x": 15,
+      "y": 965
+    },
+    {
+      "id": "edge-fence-sw",
+      "prop": "fence-bottom",
+      "x": 250,
+      "y": 965
+    },
+    {
+      "id": "edge-bush-sw",
+      "prop": "bush-left",
+      "x": 490,
+      "y": 965
+    },
+    {
+      "id": "edge-bush-se-1",
+      "prop": "bush-left",
+      "x": 1820,
+      "y": 965
+    },
+    {
+      "id": "edge-fence-se",
+      "prop": "fence-bottom",
+      "x": 2100,
+      "y": 965
+    },
+    {
+      "id": "edge-rock-ferns-se",
+      "prop": "rock-ferns",
+      "x": 2350,
+      "y": 965,
+      "flip": true
+    },
+    {
+      "id": "edge-bush-e",
+      "prop": "bush-left",
+      "x": 2545,
+      "y": 775
+    },
+    {
+      "id": "edge-bush-e-2",
+      "prop": "bush-left",
+      "x": 2545,
+      "y": 905,
+      "flip": true
+    },
+    {
+      "id": "edge-bush-ne",
+      "prop": "bush-left",
+      "x": 2490,
+      "y": 365,
+      "flip": true
+    }
+  ],
   "puzzles": {
     "grapples": [
       {

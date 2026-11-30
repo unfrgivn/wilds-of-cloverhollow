@@ -2003,6 +2003,38 @@
           "while": "bridge_down"
         }
       ]
+    },
+    {
+      "id": "edge-bush-w",
+      "prop": "bush-left",
+      "x": 35,
+      "y": 515
+    },
+    {
+      "id": "edge-boulder-w",
+      "prop": "hairpin-boulders",
+      "x": 25,
+      "y": 675
+    },
+    {
+      "id": "edge-boulder-sw",
+      "prop": "meadow-boulders",
+      "x": 645,
+      "y": 1075
+    },
+    {
+      "id": "edge-bush-ne",
+      "prop": "bush-left",
+      "x": 1475,
+      "y": 185,
+      "flip": true
+    },
+    {
+      "id": "edge-bush-se",
+      "prop": "bush-left",
+      "x": 1495,
+      "y": 1078,
+      "flip": true
     }
   ]
 }

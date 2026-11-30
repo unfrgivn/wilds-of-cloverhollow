@@ -611,6 +611,18 @@
           "while": "seal_open"
         }
       ]
+    },
+    {
+      "id": "edge-pine-ne",
+      "prop": "pine-west-edge",
+      "x": 1445,
+      "y": 455
+    },
+    {
+      "id": "edge-rock-ferns-ne",
+      "prop": "rock-ferns",
+      "x": 1365,
+      "y": 465
     }
   ],
   "atlases": [],

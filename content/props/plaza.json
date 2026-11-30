@@ -1,7 +1,8 @@
 {
   "atlases": [
     "assets/areas/plaza/props-0.json",
-    "assets/areas/plaza/props-1.json"
+    "assets/areas/plaza/props-1.json",
+    "assets/areas/park/props-0.json"
   ],
   "props": {
     "bench-north": {
@@ -2179,6 +2180,83 @@
               "-5 50",
               "-1 50",
               "12 50"
+            ]
+          }
+        }
+      }
+    },
+    "bush-left": {
+      "canopy": true,
+      "painted": false,
+      "home": [
+        0,
+        0
+      ],
+      "states": {
+        "default": {
+          "frame": "bush-left",
+          "shadow": null,
+          "footprint": [
+            [
+              [
+                -43,
+                -24
+              ],
+              [
+                -28,
+                -34
+              ],
+              [
+                -3,
+                -36
+              ],
+              [
+                22,
+                -28
+              ],
+              [
+                42,
+                -14
+              ],
+              [
+                37,
+                -4
+              ],
+              [
+                7,
+                0
+              ],
+              [
+                -23,
+                -2
+              ]
+            ]
+          ],
+          "silhouette": {
+            "left": -38.5,
+            "step": 5,
+            "columns": [
+              "-33 -16",
+              "-56 -12",
+              "-62 -11",
+              "-65 -10",
+              "-68 -8",
+              "-69 -8",
+              "-73 -8",
+              "-77 -8",
+              "-79 -10",
+              "-79 -10",
+              "-90 -9",
+              "-99 -9",
+              "-103 -8",
+              "-107 -8",
+              "-110 -11",
+              "-112 -15",
+              "-113 -19",
+              "-114 -22",
+              "-115 -24",
+              "-114 -28",
+              "-114 -34"
             ]
           }
         }

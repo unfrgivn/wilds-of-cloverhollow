@@ -265,7 +265,57 @@
       "facing": "left"
     }
   },
-  "props": [],
+  "props": [
+    {
+      "id": "edge-reeds-nw",
+      "prop": "reeds-bottom",
+      "x": 260,
+      "y": 115
+    },
+    {
+      "id": "edge-boulders-sw",
+      "prop": "boulders-left",
+      "x": 40,
+      "y": 415
+    },
+    {
+      "id": "edge-reeds-ne",
+      "prop": "reeds-bottom",
+      "x": 2490,
+      "y": 140
+    },
+    {
+      "id": "edge-driftwood-sc-1",
+      "prop": "driftwood-left",
+      "x": 1120,
+      "y": 810
+    },
+    {
+      "id": "edge-reeds-sc",
+      "prop": "reeds-bottom",
+      "x": 1420,
+      "y": 735
+    },
+    {
+      "id": "edge-driftwood-sc-2",
+      "prop": "driftwood-right",
+      "x": 1740,
+      "y": 665
+    },
+    {
+      "id": "edge-rock-ferns-se",
+      "prop": "rock-ferns",
+      "x": 2120,
+      "y": 650
+    },
+    {
+      "id": "edge-driftwood-se",
+      "prop": "driftwood-left",
+      "x": 2320,
+      "y": 710,
+      "flip": true
+    }
+  ],
   "puzzles": {
     "steppingStones": [
       {

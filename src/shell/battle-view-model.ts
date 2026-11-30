@@ -14,8 +14,8 @@ import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "..
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
 import { projectBattleCutin, type BattleCutinView } from "./battle-cutin";
 import {
-  formatPeekPinsSummary, projectBattlePins, projectBattleWeather,
-  type BattleLoadoutPin, type BattleWeatherPillView,
+  formatPeekBlessingsSummary, formatPeekPinsSummary, projectBattleBlessings, projectBattlePins,
+  projectBattleWeather, type BattleLoadoutPin, type BattleWeatherPillView,
 } from "./battle-loadout";
 export type { BattleCutinView, BattleLoadoutPin, BattleWeatherPillView };
 
@@ -258,6 +258,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
       phase2Rhythm: bossPhase2?.rhythmLabel ?? null, critterStatuses,
       gentleTiming: params.gentleTiming ?? getGentleTiming(),
       pinsNote: formatPeekPinsSummary(equippedPins),
+      blessingsNote: formatPeekBlessingsSummary(projectBattleBlessings(world, state)),
     }) : null,
     ...(multiFoes === undefined ? {} : { foes: multiFoes }),
     bossPhase2: bossPhase2 === null ? null : {

@@ -28,6 +28,7 @@ export type BattlePeekData = {
   statusNote?: string | null;
   oddsNote?: string | null;
   pinsNote?: string | null;
+  blessingsNote?: string | null;
   phase2Note?: string | null;
   formationPager?: { index: number; total: number } | null;
 };
@@ -92,6 +93,7 @@ export type BattlePeekOptions = {
   critterStatuses?: readonly BattlePeekStatus[];
   gentleTiming?: boolean;
   pinsNote?: string | null;
+  blessingsNote?: string | null;
 };
 
 /** Exhaustive human-readable mechanic label for every battle check kind. */
@@ -272,6 +274,7 @@ export function battlePeekData(
     statusNote,
     oddsNote,
     pinsNote: options?.pinsNote ?? null,
+    blessingsNote: options?.blessingsNote ?? null,
     phase2Note,
     formationPager,
   };

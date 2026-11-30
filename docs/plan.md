@@ -16007,5 +16007,46 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-464.test.ts` (whole-repo 12/12 `setPointerCapture` scanner + live throwing `NotFoundError` dispatch tests, 31/31 non-shrinking entrances, 91/91 CSS a11y, and global `<= 395`-line gate).
 - Gates: `ink:check`, `typecheck`, `544/544` unit files / `3,221/3,221` tests, all 77 recorded + 11 headless sims (zero hash shifts), 24 QA packs, purity, lint, `just build` (`index` `174.48 kB`, max app chunk `render-engine` `411.73 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `91` CSS files guarded), 12/12 Chromium & WebKit (`milestone-462`, `461`, `458`), and 8/8 Chromium (`mole`, `catch`, `lean`, `comet`, `0` snapshot diffs).
 
+## Milestone 465: Interactive Field Treasures Keepsake Dream Blessings Inspector + `0..13` Progress Meter (`src/ui/journal-blessings.{ts,css}`) & Battle Field Guide Peek Live `BLESSINGS` Row **Status:** ✅ Completed (2026-11-29)
+- Turns every unlocked Keepsake Dream Blessing chip inside Field Treasures into
+  a tactile interactive `type="button"` (`aria-pressed`) paired with a compact
+  emerald-to-gold `role="progressbar"` `0..13` meter and an inline polite **Dream
+  Blessing Perk Inspector** (sparkle emblem, category pill, exact `effectNote`
+  badge, and poetic summary, auto-scrolling smoothly into view while keeping
+  default unopened layout pixel-identical), AND surfaces Fae's 5 battle-impacting
+  Dream Blessings (`Chime Resonance`, `Prismatic Calm`, `Quiet Footsteps`,
+  `Pinecone Footing`, `Coastal Harmony`) directly inside **Battle Field Guide
+  Peek (`I`)** in a soft lavender-gold `BLESSINGS` row right beneath `PINS`
+  (strictly hidden when `0` battle blessings are active so all 99/99 `ui-gallery`
+  & legacy battle baselines stay 100.000% pixel-identical!) — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/battle.css`, `src/ui/journal.css`, `src/ui/journal-treasures-card.ts`,
+  or `content/` edits, zero save-version bumps, and zero replay hash drift
+  across all 78 sims.
+- Interactive Dream Blessings Inspector (`src/ui/journal-blessings.ts` `205 <
+  220`, `src/ui/journal-blessings.css` `296 < 330`):
+  - Exported pure `formatBlessingsProgressLabel`, added `role="progressbar"`
+    `.journal-blessings-meter`, interactive `aria-pressed` blessing chips, and
+    inline `.journal-blessing-inspector` (`role="status"`, `aria-live="polite"`,
+    `aria-atomic="true"`, non-shrinking `translateY` entrance, 100%
+    `@media (hover: hover) and (pointer: fine)`, `#6b9e56` `:focus-visible`,
+    dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Battle Peek Live `BLESSINGS` Row (`src/shell/battle-loadout.ts` `74`,
+  `src/shell/battle-view-model.ts` `268 < 270`, `src/ui/battle-peek.ts` `281`,
+  `src/ui/battle-foes.ts` `386 <= 400`, `src/ui/battle-loadout-strip.css` `84`):
+  - Exported pure `projectBattleBlessings` and `formatPeekBlessingsSummary`,
+    mounted `.battle-peek-row.is-blessings` with nowrap `.battle-peek-blessing-item`
+    tokens beneath `PINS`.
+- Evidence: `tests/unit/milestone-465.test.ts`,
+  `tests/e2e/milestone-465.spec.ts` (`@smoke` Chromium + WebKit), and review
+  captures `art/review/m463-blessings-inspector-1280.jpg`,
+  `m463-blessings-inspector-874.jpg`, and
+  `m463-battle-peek-blessings-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**543/543 unit files / 3,217 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `174.68 kB`, max
+  non-vendor `413.07 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 8/8 Chromium & WebKit
+  Blessings/Peek e2e, and 101/101 Chromium `battle-scene` + `ui-gallery` tests.
+
 
 

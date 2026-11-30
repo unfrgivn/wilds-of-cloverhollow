@@ -1,6 +1,7 @@
-/* Active Charm Pins Battle HUD strip & Battle Peek PINS row (Milestone 423). */
+/* Active Charm Pins Battle HUD strip & Battle Peek PINS/BLESSINGS rows (M423/M463). */
 .battle-pins-strip[hidden],
-.battle-peek-row.is-pins[hidden] { display: none; }
+.battle-peek-row.is-pins[hidden],
+.battle-peek-row.is-blessings[hidden] { display: none; }
 .battle-pins-strip {
   position: absolute; top: calc(108px + var(--safe-top)); left: calc(20px + var(--safe-left));
   display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; max-width: 248px;
@@ -30,23 +31,29 @@
 .battle-pin-icon, .battle-pin-name { line-height: 1; }
 .battle-pin-icon { font-size: 10.5px; filter: drop-shadow(0 0 0.7px #47321f88); }
 .battle-peek-row.is-pins .battle-peek-label { color: #7c5616; }
-.battle-peek-pins-text {
-  padding: 3px 8px;
-  border: 1.5px solid var(--sticker-ink);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #fff6cf 0%, #fde8a6 100%);
-  color: var(--sticker-ink);
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.34;
+.battle-peek-pins-text,
+.battle-peek-blessings-text {
+  padding: 3px 8px; border: 1.5px solid var(--sticker-ink); border-radius: 10px;
+  color: var(--sticker-ink); font-size: 12px; font-weight: 800; line-height: 1.34;
 }
-.battle-peek-pin-item { white-space: nowrap; }
+.battle-peek-pins-text { background: linear-gradient(180deg, #fff6cf 0%, #fde8a6 100%); }
+.battle-peek-row.is-blessings .battle-peek-label { color: #64418a; }
+.battle-peek-blessings-text { background: linear-gradient(180deg, #faf2ff 0%, #f5e6c4 100%); }
+.battle-peek-pin-item, .battle-peek-blessing-item { white-space: nowrap; }
 @media (max-width: 999px), (max-height: 500px) {
-  .battle-peek-pins-text { padding: 1.5px 6px; font-size: 9.5px; line-height: 1.2; }
-  .battle-peek-card:has(.battle-peek-row.is-pins:not([hidden])) {
+  .battle-peek-pins-text, .battle-peek-blessings-text {
+    padding: 1.5px 6px; font-size: 9.5px; line-height: 1.2;
+  }
+  .battle-peek-card:has(
+    .battle-peek-row.is-pins:not([hidden]),
+    .battle-peek-row.is-blessings:not([hidden])
+  ) {
     top: max(96px, calc(var(--safe-top) + 96px)); gap: 2px; padding: 4px 8px;
   }
-  .battle-peek-card:has(.battle-peek-row.is-pins:not([hidden])) .battle-peek-tip {
+  .battle-peek-card:has(
+    .battle-peek-row.is-pins:not([hidden]),
+    .battle-peek-row.is-blessings:not([hidden])
+  ) .battle-peek-tip {
     padding: 3px 7px; font-size: 10px; line-height: 1.15;
   }
 }
@@ -67,7 +74,9 @@
   }
   .battle-pin-pill { height: 19px; padding: 0 5px 0 4px; font-size: 9.5px; }
 }
-@media (hover: hover) and (pointer: fine) { .battle-pin-pill:hover { transform: translateY(-1px); } }
+@media (hover: hover) and (pointer: fine) {
+  .battle-pin-pill:hover { transform: translateY(-1px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .battle-pin-pill { transition: none; } .battle-pin-pill:hover { transform: none; }
 }

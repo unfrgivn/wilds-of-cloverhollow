@@ -163,9 +163,17 @@ import {
   PAPER_GRAIN_PAUSED_ALPHA,
   PAPER_GRAIN_SIZE,
 } from "../../../src/render/paper-grain";
+import {
+  generateColdPressPaperGrainPixels as generateColdPressPaperGrainPixelsDirect,
+  generateCssPaperGrainPixels as generateCssPaperGrainPixelsDirect,
+  PAPER_GRAIN_LIVE_ALPHA as PAPER_GRAIN_LIVE_ALPHA_DIRECT,
+  PAPER_GRAIN_PAUSED_ALPHA as PAPER_GRAIN_PAUSED_ALPHA_DIRECT,
+  PAPER_GRAIN_SIZE as PAPER_GRAIN_SIZE_DIRECT,
+} from "../../../src/render/paper-grain-pixels";
 import { computeOverworldCameraFrame } from "../../../src/render/view-projections";
 import { areaBannerEnvelope, areaBannerInfo } from "../../../src/ui/area-banner";
 import { clampPromptPosition } from "../../../src/ui/sticker";
+import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 
@@ -813,6 +821,21 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       expect(cameraTagsSrc).not.toContain("pixi.js");
       expect(cameraTagsSrc.trimEnd().split("\n").length).toBeLessThan(175);
       expect(cameraDirSrc.trimEnd().split("\n").length).toBeLessThan(220);
+
+      expect(PAPER_GRAIN_SIZE).toBe(PAPER_GRAIN_SIZE_DIRECT);
+      expect(PAPER_GRAIN_LIVE_ALPHA).toBe(PAPER_GRAIN_LIVE_ALPHA_DIRECT);
+      expect(PAPER_GRAIN_PAUSED_ALPHA).toBe(PAPER_GRAIN_PAUSED_ALPHA_DIRECT);
+      expect(generateColdPressPaperGrainPixels).toBe(generateColdPressPaperGrainPixelsDirect);
+      expect(generateCssPaperGrainPixels).toBe(generateCssPaperGrainPixelsDirect);
+      const renderGroup = chunkGroups.find((group) => group.name === "render-engine");
+      expect(renderGroup?.test.test("/src/render/paper-grain-pixels.ts")).toBe(true);
+      const paperGrainSrc = readFileSync("src/render/paper-grain.ts", "utf8");
+      const paperGrainPixelsSrc = readFileSync("src/render/paper-grain-pixels.ts", "utf8");
+      expect(paperGrainSrc.trimEnd().split("\n").length).toBeLessThan(205);
+      expect(paperGrainPixelsSrc.trimEnd().split("\n").length).toBeLessThan(180);
+      expect(paperGrainPixelsSrc).not.toContain('./paper-grain"');
+      expect(paperGrainPixelsSrc).not.toContain("./paper-grain'");
+      expect(paperGrainPixelsSrc).not.toContain("pixi.js");
     },
   );
 });

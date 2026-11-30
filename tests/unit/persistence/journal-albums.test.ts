@@ -1394,5 +1394,32 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(masteryCss).toContain("-webkit-touch-callout: none");
     expect(masteryCss).toContain("prefers-reduced-motion: reduce");
     expect(masteryCss).toContain('data-reduced-motion="on"');
+
+    expect(modalGroup?.test.test("/src/ui/journal-jukebox-shell.ts")).toBe(true);
+    const jukeboxTs = readFileSync("src/ui/journal-jukebox.ts", "utf8");
+    const jukeboxShellTs = readFileSync("src/ui/journal-jukebox-shell.ts", "utf8");
+    expect(jukeboxTs.trimEnd().split("\n").length).toBeLessThan(240);
+    expect(jukeboxShellTs.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(jukeboxShellTs).not.toContain('./journal-jukebox"');
+    expect(jukeboxShellTs).not.toContain("./journal-jukebox'");
+    const keyRIdx = jukeboxTs.indexOf(
+      'if (!event.repeat && !event.shiftKey && noMod && event.code === "KeyR")',
+    );
+    expect(keyRIdx).toBeGreaterThan(-1);
+    expect(jukeboxTs.slice(keyRIdx, keyRIdx + 170)).toContain(
+      "if (!resetBtn.hidden) { stop(); resetBtn.click(); return true; }",
+    );
+    for (const tip of [
+      "Return to Area Theme (R)",
+      "Close Soundtrack Album (Esc)",
+      "Shuffle track in category (S)",
+      "Toggle Favorite (F)",
+      "Pin or unpin Home Record (P)",
+      "Previous track (,)",
+      "Next track (.)",
+      "Filter ${def.label} (${idx + 1})",
+    ]) {
+      expect(jukeboxShellTs, `tooltip ${tip}`).toContain(tip);
+    }
   });
 });

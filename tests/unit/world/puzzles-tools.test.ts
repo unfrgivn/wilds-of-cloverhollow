@@ -83,6 +83,8 @@ import {
   type Wild,
 } from "../../../src/core";
 import { createInkState, inkVariable, runInk, type InkFacts } from "../../../src/core/ink";
+import * as puzzlesDefsMod from "../../../src/core/puzzles-defs";
+import * as puzzlesPrismMod from "../../../src/core/puzzles-prism";
 import {
   areaWayfinderEdges,
   findAreaRoute,
@@ -2058,5 +2060,26 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
     expect(wheelCss).toContain(".flute-wheel-progress-pill.is-matched");
     expect(wheelCss).toContain(".flute-wheel-progress-pill.is-wrong");
     expect(wheelCss).toContain("@media (forced-colors: active)");
+  });
+
+  it("re-exports puzzles-defs constants & helpers reference-identically with zero cycles", () => {
+    expect(puzzlesPrismMod.DEFAULT_PUSHABLE_RADIUS).toBe(puzzlesDefsMod.DEFAULT_PUSHABLE_RADIUS);
+    expect(puzzlesPrismMod.DEFAULT_LANTERN_RANGE).toBe(puzzlesDefsMod.DEFAULT_LANTERN_RANGE);
+    expect(puzzlesPrismMod.directionVector).toBe(puzzlesDefsMod.directionVector);
+    expect(puzzlesPrismMod.facingBetween).toBe(puzzlesDefsMod.facingBetween);
+    expect(puzzlesPrismMod.rotateOrientation).toBe(puzzlesDefsMod.rotateOrientation);
+    expect(puzzlesPrismMod.pushablePosition).toBe(puzzlesDefsMod.pushablePosition);
+    expect(puzzlesPrismMod.mirrorOrientation).toBe(puzzlesDefsMod.mirrorOrientation);
+
+    const prismSrc = readFileSync("src/core/puzzles-prism.ts", "utf8");
+    const defsSrc = readFileSync("src/core/puzzles-defs.ts", "utf8");
+    expect(prismSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(defsSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(defsSrc).not.toMatch(/from\s+["']\.\/puzzles-prism["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/puzzles-defs.ts"));
+    expect(matched?.name).toBe("core-engine");
   });
 });

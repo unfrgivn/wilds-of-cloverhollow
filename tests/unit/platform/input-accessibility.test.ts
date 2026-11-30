@@ -966,8 +966,13 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ["battle-encore-pill.css", "battle-encore-side-in"],
       ["photo-frame-preview.css", "photo-frame-preview-in"],
       ["arcade-challenger.css", "arcade-challenger-in"],
+      ["battle.css", "battle-pop"],
+      ["battle.css", "battle-status-pop"],
+      ["fish.css", "fish-card-pop"],
+      ["taco.css", "taco-banner-pop"],
+      ["sticker.css", "sticker-medallion-pop"],
     ];
-    expect(entrances).toHaveLength(46);
+    expect(entrances).toHaveLength(51);
     for (const [file, name] of entrances) {
       const css = readFileSync(join("src/ui", file), "utf8");
       const m = new RegExp(`@keyframes\\s+${name}\\s*\\{`).exec(css);

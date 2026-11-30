@@ -56,6 +56,7 @@ import {
   type Wild,
   type World,
 } from "../../../src/core";
+import * as battleCommandsAssistsMod from "../../../src/core/battle-commands-assists";
 import * as battleCommandsMod from "../../../src/core/battle-commands";
 import * as battleFormationsData from "../../../src/core/battle-formations-data";
 import * as battleFormationsOps from "../../../src/core/battle-formations-ops";
@@ -847,6 +848,29 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     const matched = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/battle-formations-ops.ts"));
+    expect(matched?.name).toBe("core-engine");
+  });
+
+  it("re-exports battle-commands-assists helpers reference-identically with zero cycles", () => {
+    expect(battleCommandsMod.totalTreatCount).toBe(battleCommandsAssistsMod.totalTreatCount);
+    expect(battleCommandsMod.talkContent).toBe(battleCommandsAssistsMod.talkContent);
+    expect(battleCommandsMod.calmLimit).toBe(battleCommandsAssistsMod.calmLimit);
+    expect(battleCommandsMod.critterSideCommand).toBe(battleCommandsAssistsMod.critterSideCommand);
+    expect(battleCommandsMod.fluteAssistKind).toBe(battleCommandsAssistsMod.fluteAssistKind);
+    expect(battleCommandsMod.fluteAssistFriends).toBe(battleCommandsAssistsMod.fluteAssistFriends);
+    expect(battleCommandsMod.fluteAssistView).toBe(battleCommandsAssistsMod.fluteAssistView);
+    expect(battleCommandsMod.lassoAssistView).toBe(battleCommandsAssistsMod.lassoAssistView);
+    expect(battleCommandsMod.treatTrayItems).toBe(battleCommandsAssistsMod.treatTrayItems);
+
+    const commandsSrc = readFileSync("src/core/battle-commands.ts", "utf8");
+    const assistsSrc = readFileSync("src/core/battle-commands-assists.ts", "utf8");
+    expect(commandsSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(assistsSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(assistsSrc).not.toMatch(/from\s+["']\.\/battle-commands["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/battle-commands-assists.ts"));
     expect(matched?.name).toBe("core-engine");
   });
 });

@@ -1,5 +1,5 @@
 import "./journal-meter-bar.css";
-import { element, setAttribute, setText } from "./dom";
+import { element, setAttribute, setStyle, setText } from "./dom";
 
 export type JournalMeterTone = "emerald" | "rose" | "lavender" | "sky";
 
@@ -39,10 +39,14 @@ export function createJournalMeterBar(
   const pctEl = element("span", "journal-meter-pct", root);
   setAttribute(pctEl, "aria-hidden", "true");
   setText(pctEl, "0%");
+  let lastSig = "";
 
   return {
     root,
     update: (current, total, label) => {
+      const sig = `${current}|${total}|${label}`;
+      if (sig === lastSig) return;
+      lastSig = sig;
       const safeTotal = Math.max(1, total);
       const safeCurrent = Math.max(0, Math.min(safeTotal, current));
       const pct = formatJournalMeterPercent(current, total);
@@ -54,7 +58,7 @@ export function createJournalMeterBar(
       setAttribute(track, "aria-valuenow", String(safeCurrent));
       setAttribute(track, "aria-valuetext", `${label} (${pct}%)`);
       setAttribute(track, "aria-label", `${ariaSubject}: ${safeCurrent} of ${safeTotal} (${pct}%)`);
-      fill.style.width = `${pct}%`;
+      setStyle(fill, "width", `${pct}%`);
       setText(pctEl, complete ? "★ 100%" : `${pct}%`);
     },
   };

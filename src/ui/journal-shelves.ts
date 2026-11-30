@@ -1,9 +1,12 @@
-import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
-import { keepsakeIcon } from "./icons";
 import type { JournalFieldNoteFish, JournalFieldNoteSticker } from "./journal-field-note";
+import { createJournalMeterBar } from "./journal-meter-bar";
+import {
+  createSlotShell, makeCompleteRibbon, makeCountedSection, syncChild, syncCountedHeader,
+  syncImageShelf, syncKeepsakeSlot, syncSlotPool, type KeepsakeSlot, type Slot,
+} from "./journal-shelves-slots";
 import { formatArcadeRecordPills, type MinigameRecords } from "../platform/minigame-records";
-import type { JournalKeepsake, KeepsakeId } from "../core/journal";
+import type { JournalKeepsake } from "../core/journal";
 
 export type JournalShelfSticker = JournalFieldNoteSticker & { bestiaryClue?: boolean };
 export type JournalShelvesView = {
@@ -24,161 +27,23 @@ export type JournalShelvesControl = {
   root: HTMLElement; render: (view: JournalShelvesView) => JournalShelvesResult;
 };
 
-type SlotShell = {
-  root: HTMLDivElement; media: HTMLDivElement; unknown: HTMLDivElement; name: HTMLDivElement;
-};
-type Slot = SlotShell & { imageKey: string };
-type KeepsakeSlot = SlotShell & { iconId: KeepsakeId | null };
-type CountedSection = {
-  heading: HTMLHeadingElement; count: HTMLSpanElement;
-  complete: HTMLSpanElement; grid: HTMLDivElement;
-};
-type ImageShelfItem = { id: string; name: string; owned: boolean; image: AtlasImage | null };
-
-function createSlotShell(
-  grid: HTMLElement, rootClass: string, mediaClass: string, unknownLabel: string,
-  onInspect: () => void,
-): SlotShell {
-  const root = element("div", rootClass);
-  const media = element("div", mediaClass);
-  media.setAttribute("role", "img");
-  const unknown = element("div", "journal-unknown");
-  unknown.textContent = "?";
-  unknown.setAttribute("role", "img");
-  unknown.setAttribute("aria-label", unknownLabel);
-  const name = element("div", "journal-name");
-  root.append(media, unknown, name);
-  root.addEventListener("click", () => onInspect());
-  root.addEventListener("keydown", (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault(); event.stopPropagation(); onInspect();
-    }
-  });
-  grid.append(root);
-  return { root, media, unknown, name };
-}
-
-function syncSlotPool<T extends { root: HTMLElement }>(
-  pool: T[], count: number, create: (index: number) => T,
-): void {
-  while (pool.length < count) pool.push(create(pool.length));
-  while (pool.length > count) pool.pop()?.root.remove();
-}
-
-function syncInspectableSlot(root: HTMLElement, inspectable: boolean, ariaLabel: string): void {
-  root.classList.toggle("is-inspectable", inspectable);
-  if (inspectable) {
-    setAttribute(root, "tabindex", "0");
-    setAttribute(root, "role", "button");
-    setAttribute(root, "aria-label", ariaLabel);
-    return;
-  }
-  for (const attr of ["tabindex", "role", "aria-label"]) {
-    if (root.hasAttribute(attr)) root.removeAttribute(attr);
-  }
-}
-
-function makeCompleteRibbon(): HTMLSpanElement {
-  return Object.assign(element("span", "journal-complete-ribbon"), { textContent: "★ Complete!" });
-}
-
-function makeCountedSection(
-  headingClass: string, gridClass: string, title: string,
-): CountedSection {
-  const heading = element("h3", headingClass);
-  const count = element("span", "journal-section-count");
-  heading.append(title, count);
-  return { heading, count, complete: makeCompleteRibbon(), grid: element("div", gridClass) };
-}
-
-function syncSlotBase(slot: SlotShell, owned: boolean, name: string): void {
-  slot.media.hidden = !owned;
-  slot.unknown.hidden = owned;
-  slot.name.hidden = !owned;
-  setText(slot.name, owned ? name : "");
-  setAttribute(slot.root, "data-owned", String(owned));
-}
-
-function syncSlotVisual(slot: Slot, owned: boolean, name: string, image: AtlasImage | null): void {
-  syncSlotBase(slot, owned, name);
-  if (image === null) { slot.imageKey = ""; return; }
-  setAttribute(slot.media, "aria-label", name);
-  const key = `${image.src}#${image.frame.x},${image.frame.y},${image.frame.w},${image.frame.h}`;
-  if (slot.imageKey !== key) { applyAtlasCrop(slot.media, image); slot.imageKey = key; }
-}
-
-function syncChild(parent: Element, node: Element, show: boolean): void {
-  if (show) { if (!node.isConnected) parent.append(node); }
-  else if (node.isConnected) node.remove();
-}
-
-function syncCountedHeader(
-  anchor: HTMLElement, section: CountedSection, owned: number, total: number,
-): boolean {
-  const show = owned > 0;
-  syncAttachedAfter(anchor, section.heading, show);
-  syncAttachedAfter(section.heading, section.grid, show);
-  if (show) {
-    setText(section.count, `${owned}/${total}`);
-    syncChild(section.heading, section.complete, total > 0 && owned >= total);
-  }
-  return show;
-}
-
-function syncImageShelf<T extends ImageShelfItem>(
-  grid: HTMLElement, pool: Slot[], items: readonly T[],
-  config: {
-    dataAttr: string; unknownLabel: string; onInspect: (index: number) => void;
-    isOwnedVisual: (item: T, image: AtlasImage | null) => boolean;
-    isInspectable: (item: T, image: AtlasImage | null) => boolean;
-    ariaLabel: (item: T) => string; afterSync?: (slot: Slot, item: T) => void;
-  },
-): void {
-  syncSlotPool(pool, items.length, (index) => ({
-    ...createSlotShell(
-      grid, "journal-slot", "journal-sticker-image die-cut", config.unknownLabel,
-      () => config.onInspect(index),
-    ),
-    imageKey: "",
-  }));
-  items.forEach((item, index) => {
-    const slot = pool[index];
-    if (slot === undefined) return;
-    const image = item.owned ? item.image : null;
-    setAttribute(slot.root, config.dataAttr, item.id);
-    syncSlotVisual(slot, config.isOwnedVisual(item, image), item.name, image);
-    syncInspectableSlot(slot.root, config.isInspectable(item, image), config.ariaLabel(item));
-    config.afterSync?.(slot, item);
-  });
-}
-
-function syncKeepsakeSlot(slot: KeepsakeSlot, item: JournalKeepsake): void {
-  syncSlotBase(slot, item.owned, item.name);
-  setAttribute(slot.root, "data-keepsake", item.id);
-  syncInspectableSlot(slot.root, item.owned, `Inspect ${item.name}`);
-  if (item.owned) {
-    setAttribute(slot.root, "title", item.source);
-    setAttribute(slot.media, "aria-label", item.name);
-    if (slot.iconId !== item.id) {
-      slot.media.replaceChildren(keepsakeIcon(item.id));
-      slot.iconId = item.id;
-    }
-    return;
-  }
-  if (slot.root.hasAttribute("title")) slot.root.removeAttribute("title");
-  if (slot.iconId !== null) { slot.media.replaceChildren(); slot.iconId = null; }
-}
-
 /** Builds and syncs Journal collection shelves (Stickers, Prizes, Fish, Keepsakes). */
 export function createJournalShelves(callbacks: JournalShelvesCallbacks): JournalShelvesControl {
   const root = element("section", "journal-page journal-stickers-page");
   const stickersHeading = element("h2", "journal-heading");
-  stickersHeading.textContent = "STICKERS";
+  const stickersCount = element("span", "journal-section-count");
+  stickersHeading.append("STICKERS", stickersCount);
+  const stickersMeter = createJournalMeterBar(
+    stickersHeading, "emerald", "Cloverhollow stickers collected",
+  );
+  stickersMeter.root.classList.add("is-inline", "is-shelf");
   const stickersComplete = makeCompleteRibbon();
   const grid = element("div", "journal-stickers");
   const prizesHeading = element("h3", "journal-prizes-heading");
-  prizesHeading.append("PRIZES", callbacks.ticketsPill.root);
+  const prizesCount = element("span", "journal-section-count");
+  prizesHeading.append("PRIZES", callbacks.ticketsPill.root, prizesCount);
+  const prizesMeter = createJournalMeterBar(prizesHeading, "rose", "Arcade prizes won");
+  prizesMeter.root.classList.add("is-inline", "is-shelf");
   const prizesComplete = makeCompleteRibbon();
   const prizesGrid = element("div", "journal-stickers journal-prizes");
   const recordsStrip = element("div", "journal-records-strip");
@@ -186,10 +51,11 @@ export function createJournalShelves(callbacks: JournalShelvesCallbacks): Journa
   recordsStrip.setAttribute("aria-label", "Arcade and fishing records");
   const fishSection = makeCountedSection(
     "journal-prizes-heading journal-fish-heading", "journal-stickers journal-fish", "FISH",
+    "sky", "Bubblegum Bay fish caught",
   );
   const keepsakesSection = makeCountedSection(
-    "journal-prizes-heading journal-keepsakes-heading",
-    "journal-stickers journal-keepsakes", "KEEPSAKES",
+    "journal-prizes-heading journal-keepsakes-heading", "journal-stickers journal-keepsakes",
+    "KEEPSAKES", "lavender", "Cloverhollow keepsakes found",
   );
   root.append(stickersHeading, grid, prizesHeading, prizesGrid);
 
@@ -218,7 +84,11 @@ export function createJournalShelves(callbacks: JournalShelvesCallbacks): Journa
         ariaLabel: (item) =>
           item.owned ? `Inspect ${item.name}` : "Inspect mystery critter hint",
       });
-      const allStickers = view.stickers.length > 0 && view.stickers.every((s) => s.owned);
+      const stickersOwned = view.stickers.filter((s) => s.owned).length;
+      const stickersLabel = `${stickersOwned}/${view.stickers.length}`;
+      setText(stickersCount, stickersLabel);
+      stickersMeter.update(stickersOwned, view.stickers.length, stickersLabel);
+      const allStickers = view.stickers.length > 0 && stickersOwned >= view.stickers.length;
       stickersHeading.classList.toggle("is-complete", allStickers);
       syncChild(stickersHeading, stickersComplete, allStickers);
       syncImageShelf(prizesGrid, prizeSlots, view.prizes, {
@@ -231,9 +101,12 @@ export function createJournalShelves(callbacks: JournalShelvesCallbacks): Journa
         isInspectable: (_item, image) => image !== null,
         ariaLabel: (item) => `Inspect ${item.name} prize note`,
       });
-      syncChild(
-        prizesHeading, prizesComplete, view.prizes.length > 0 && view.prizes.every((p) => p.owned),
-      );
+      const prizesOwned = view.prizes.filter((p) => p.owned).length;
+      const prizesLabel = `${prizesOwned}/${view.prizes.length}`;
+      setText(prizesCount, prizesLabel);
+      prizesMeter.update(prizesOwned, view.prizes.length, prizesLabel);
+      const allPrizes = view.prizes.length > 0 && prizesOwned >= view.prizes.length;
+      syncChild(prizesHeading, prizesComplete, allPrizes);
       const pills = view.arcadeRecords ? formatArcadeRecordPills(view.arcadeRecords) : [];
       const showRecords = pills.length > 0;
       syncAttachedAfter(prizesGrid, recordsStrip, showRecords);

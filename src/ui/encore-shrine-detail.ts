@@ -72,17 +72,35 @@ export function createEncoreSpotlightPanel(
   return { sync };
 }
 
+/** Formats a spoiler-safe tooltip for one Clubhouse Trophy Shelf pip. */
+export function encoreShelfPipTooltip(
+  boss: Pick<EncoreBossView, "title" | "unlocked" | "trophyEarned" | "trophyName" | "stars">,
+): string {
+  if (boss.trophyEarned) return `${boss.title} — ${boss.trophyName} (${boss.stars}/3 ★)`;
+  if (boss.unlocked) return `${boss.title} — Win with 1+ ★ to earn ${boss.trophyName}`;
+  return "Locked Clubhouse Trophy — calm this boss in story to unlock";
+}
+
 /** Renders the Clubhouse Shelf progress label and earned trophy pips beneath the boss grid. */
 export function renderEncoreShelfPips(
   shelfLabel: HTMLElement, shelfPips: HTMLElement,
   view: EncoreShrineView, makeTrophyImg: (className: string) => HTMLImageElement,
 ): void {
   setText(shelfLabel, `Clubhouse Shelf · ${view.trophiesEarned}/${view.trophiesTotal} Trophies`);
+  shelfPips.setAttribute("role", "progressbar");
+  shelfPips.setAttribute("aria-valuemin", "0");
+  shelfPips.setAttribute("aria-valuemax", String(Math.max(1, view.trophiesTotal)));
+  shelfPips.setAttribute("aria-valuenow", String(view.trophiesEarned));
+  shelfPips.setAttribute(
+    "aria-label", `Clubhouse trophies earned: ${view.trophiesEarned} of ${view.trophiesTotal}`,
+  );
+  shelfPips.title = `Clubhouse Shelf: ${view.trophiesEarned}/${view.trophiesTotal} trophies earned`;
   shelfPips.innerHTML = "";
   for (const boss of view.bosses) {
     const pip = element(
       "span", `encore-shelf-pip${boss.trophyEarned ? " is-earned" : ""}`, shelfPips,
     );
+    pip.title = encoreShelfPipTooltip(boss);
     if (boss.trophyEarned) pip.append(makeTrophyImg("encore-shelf-pip-img"));
   }
 }
@@ -104,6 +122,9 @@ export function createEncoreBossCardShell(
   btn.setAttribute("data-encore-boss", boss.critterId);
   btn.setAttribute("data-unlocked", String(boss.unlocked));
   btn.setAttribute("data-stars", String(boss.stars));
+  btn.title = boss.unlocked
+    ? `${boss.title} (${boss.region}) · ${boss.stars}/3 ★`
+    : "Locked — calm this boss in story to unlock";
 
   const medallionWrap = element("div", "encore-boss-medallion-wrap", btn);
   const castId = encoreBossPortraitCast(boss.critterId, true);
@@ -134,6 +155,10 @@ export function createEncoreModifierPill(
   pill.type = "button"; pill.setAttribute("role", "switch");
   pill.setAttribute("aria-checked", String(active));
   pill.setAttribute("data-encore-modifier", mod.id);
+  const keyText = modKey.textContent?.trim() ?? "";
+  pill.title = keyText
+    ? `${mod.name} (${keyText}): ${mod.description}`
+    : `${mod.name}: ${mod.description}`;
   element("span", "encore-mod-check", pill).append(starSvg(active));
   const copy = element("div", "encore-mod-copy", pill);
   const top = element("div", "encore-mod-head", copy);
@@ -153,7 +178,12 @@ export function syncEncoreLaunchSummary(
   const coins = computeEncoreCoins(view, mods);
   setText(rewardCoins, `Reward: +${coins} coins`);
   setText(rewardStars, mods.length > 0 ? `★ ${mods.length}-Star Challenge` : "Cozy Rematch");
-  const canLaunch = boss !== undefined && boss.unlocked;
+  const launchBoss = boss !== undefined && boss.unlocked ? boss : null;
+  const canLaunch = launchBoss !== null;
   launchBtn.disabled = !canLaunch;
   setText(launchBtn, canLaunch ? "Replay Calm-Down!" : "Calm in Story to Unlock");
+  const modeTag = mods.length > 0 ? `${mods.length}★` : "Cozy";
+  launchBtn.title = launchBoss !== null
+    ? `Start ${launchBoss.title} rematch (+${coins} coins · ${modeTag}) (Enter)`
+    : "Calm this boss in the main story to unlock";
 }

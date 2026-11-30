@@ -54,6 +54,32 @@ function tierStars(tier: number): string {
   return `${"★".repeat(tier)}${"☆".repeat(Math.max(0, 3 - tier))}`;
 }
 
+/** Lists missing blooms, Star Scraps, and Coins needed for a Workbench craft or upgrade. */
+export function formatMissingWorkbenchCost(
+  state: State,
+  coins: number,
+  scraps: number,
+  blooms: Record<string, number>,
+): string {
+  const missing: string[] = [];
+  for (const [id, need] of Object.entries(blooms)) {
+    const have = state.garden?.blooms?.[id] ?? 0;
+    if (have < need) missing.push(`${need - have} ${bloomLabel(id)}`);
+  }
+  if (scraps > 0) {
+    const have = availableStarScraps(state);
+    if (have < scraps) {
+      const diff = scraps - have;
+      missing.push(`${diff} ${diff === 1 ? "Star Scrap" : "Star Scraps"}`);
+    }
+  }
+  if (coins > 0 && state.coins < coins) {
+    const diff = coins - state.coins;
+    missing.push(`${diff} ${diff === 1 ? "Coin" : "Coins"}`);
+  }
+  return missing.length > 0 ? `Need ${missing.join(", ")}` : "All ingredients ready!";
+}
+
 function renderCostChips(
   state: State,
   coins: number,
@@ -103,6 +129,8 @@ export function buildSnacksPanel(
     const craftable = canCraftSnack(garden, state, snack.id);
     const card = el("article", "workbench-card");
     card.dataset.wbSnack = snack.id;
+    card.classList.toggle("is-craftable", craftable);
+    card.dataset.wbReady = String(craftable);
     const titleRow = el("div", "workbench-card-title-row");
     titleRow.append(
       el("h3", "workbench-card-title", snack.name),
@@ -125,6 +153,11 @@ export function buildSnacksPanel(
       !craftable,
     );
     btn.dataset.wbCraft = snack.id;
+    const missing = formatMissingWorkbenchCost(state, snack.coins, snack.scraps, snack.blooms);
+    btn.title = craftable
+      ? `Craft ${snack.name} (+${snack.calm}/${snack.favouriteCalm} Calm, ` +
+        `+${snack.sparkleBonus} Sparkle)`
+      : `Cannot craft ${snack.name} yet — ${missing}`;
     card.append(
       titleRow,
       stats,
@@ -176,9 +209,14 @@ export function buildUpgradesPanel(
     );
 
     if (nextSpec === null) {
-      card.append(mkBtn("workbench-btn", "★★★ Tier 3 Mastered!", () => undefined, true));
+      const masteredBtn = mkBtn("workbench-btn", "★★★ Tier 3 Mastered!", () => undefined, true);
+      const label = currentSpec?.name ?? TOOL_BASE_NAMES[tool];
+      masteredBtn.title = `${label} is fully mastered at Tier 3!`;
+      card.append(masteredBtn);
     } else {
       const ok = canUpgradeTool(garden, state, tool);
+      card.classList.toggle("is-craftable", ok);
+      card.dataset.wbReady = String(ok);
       card.append(
         el("strong", "workbench-card-desc", `Next: ${nextSpec.name} (Tier ${nextSpec.tier})`),
         el("p", "workbench-card-desc", nextSpec.summary),
@@ -195,6 +233,12 @@ export function buildUpgradesPanel(
         !ok,
       );
       upBtn.dataset.wbUpgrade = tool;
+      const missing = formatMissingWorkbenchCost(
+        state, nextSpec.coins, nextSpec.scraps, nextSpec.blooms,
+      );
+      upBtn.title = ok
+        ? `Upgrade to ${nextSpec.name} (Tier ${nextSpec.tier})`
+        : `Cannot upgrade yet — ${missing}`;
       card.append(upBtn);
     }
     grid.append(card);
@@ -206,10 +250,12 @@ export function buildUpgradesPanel(
 export function buildBloomBar(state: State): HTMLElement {
   const blooms = el("div", "workbench-bloom-bar");
   for (const item of BLOOM_META) {
+    const count = bloomCount(state, item.id);
     const chip = el("span", "workbench-bloom-chip");
+    chip.title = `${item.name}: ${count} in pantry — harvest blooms in the Magical Garden`;
     const dot = el("span", "workbench-bloom-dot");
     dot.style.backgroundColor = item.color;
-    chip.append(dot, document.createTextNode(`${item.name}: ${bloomCount(state, item.id)}`));
+    chip.append(dot, document.createTextNode(`${item.name}: ${count}`));
     blooms.append(chip);
   }
   return blooms;

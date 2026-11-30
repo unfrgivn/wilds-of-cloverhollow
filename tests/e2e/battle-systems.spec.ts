@@ -1643,6 +1643,40 @@ test.describe("advanced battle systems", () => {
         await expect(meter.locator(".encore-mastery-label")).toHaveText("6/48 ★ · 13%");
         await expect(shrine.locator("[data-encore-boss]")).toHaveCount(16);
 
+        // Milestone 563: Clubhouse Shelf ARIA 1.2 progressbar & Boss/Mod/Pip/Launch tooltips.
+        const shelfPips = shrine.locator('.encore-shelf-pips[role="progressbar"]');
+        await expect(shelfPips).toHaveAttribute("aria-valuemin", "0");
+        await expect(shelfPips).toHaveAttribute("aria-valuemax", "16");
+        await expect(shelfPips).toHaveAttribute("aria-valuenow", "3");
+        await expect(shelfPips).toHaveAttribute(
+          "aria-label",
+          "Clubhouse trophies earned: 3 of 16",
+        );
+        await expect(shelfPips).toHaveAttribute(
+          "title",
+          "Clubhouse Shelf: 3/16 trophies earned",
+        );
+        await expect(shrine.locator(".encore-shelf-pip[title]")).toHaveCount(16);
+        await expect(shrine.locator(".encore-shelf-pip.is-earned")).toHaveCount(3);
+        await expect(shrine.locator(".encore-shelf-pip.is-earned").first()).toHaveAttribute(
+          "title",
+          /— .+ \([1-3]\/3 ★\)$/,
+        );
+        await expect(shrine.locator(".encore-boss-card[title]")).toHaveCount(16);
+        await expect(shrine.locator('[data-encore-boss="arcade-keeper"]')).toHaveAttribute(
+          "title",
+          /Mr\. Pip.*3\/3 ★/,
+        );
+        await expect(shrine.locator(".encore-mod-pill[title]")).toHaveCount(3);
+        await expect(shrine.locator('[data-encore-modifier="brisk-breeze"]')).toHaveAttribute(
+          "title",
+          /^Brisk Breeze \(1\):/,
+        );
+        await expect(shrine.locator(".encore-launch[title]")).toHaveAttribute(
+          "title",
+          /^Start .* rematch \(\+\d+ coins · Cozy\) \(Enter\)$/,
+        );
+
         if (process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1") {
           await page.waitForTimeout(180);
           await page.screenshot({

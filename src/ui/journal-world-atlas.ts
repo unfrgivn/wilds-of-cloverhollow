@@ -36,15 +36,19 @@ export function createJournalWorldAtlas(
   options?: JournalWorldAtlasOptions,
 ): JournalWorldAtlasModal {
   const shell = buildWorldAtlasShell();
-  const { overlay, card, closeBtn, grid, spotSlot, treasuresBtn } = shell;
-  let openState = false; let activeFilter: WorldAtlasFilter = "all"; let lastSig = "";
-  let spotlightId: string | null = null; let playingTrack: JukeboxTrack | null = null;
+  const { overlay, card, unvisitedBtn, closeBtn, grid, spotSlot, treasuresBtn } = shell;
+  let openState = false; let activeFilter: WorldAtlasFilter = "all"; let unvisitedOnly = false;
+  let lastSig = ""; let spotlightId: string | null = null;
+  let playingTrack: JukeboxTrack | null = null;
   let latestSummary: WorldAtlasSummary | undefined; let returnFocusEl: HTMLElement | null = null;
   const filterBtns = new Map<WorldAtlasFilter, HTMLButtonElement>();
   const revealedVisible = (): readonly WorldAtlasEntry[] => latestSummary === undefined
-    ? [] : filterWorldAtlasEntries(latestSummary.entries, activeFilter).filter((e) => e.revealed);
+    ? [] : filterWorldAtlasEntries(
+      latestSummary.entries, activeFilter, unvisitedOnly, new Set(getVisitedAreas()),
+    ).filter((e) => e.revealed);
   const clear = (): void => {
-    returnFocusEl = null; activeFilter = "all"; spotlightId = null; playingTrack = null;
+    returnFocusEl = null; activeFilter = "all"; unvisitedOnly = false;
+    spotlightId = null; playingTrack = null;
     lastSig = ""; if (!openState && overlay.hidden) return;
     openState = false; overlay.hidden = true; spotSlot.hidden = true; spotSlot.replaceChildren();
   };
@@ -94,25 +98,35 @@ export function createJournalWorldAtlas(
     renderModal(latestSummary);
     if (focusPill) filterBtns.get(resolved)?.focus({ preventScroll: true });
   };
+  const toggleUnvisited = (): void => {
+    if (latestSummary === undefined || spotlightId !== null) return;
+    unvisitedOnly = !unvisitedOnly; grid.scrollTop = 0; options?.onFilterChange?.();
+    renderModal(latestSummary);
+  };
   const renderModal = (summary: WorldAtlasSummary): void => {
     overlay.hidden = false;
     if (!worldAtlasFilterOrder(summary.lands).includes(activeFilter)) activeFilter = "all";
-    const visible = filterWorldAtlasEntries(summary.entries, activeFilter);
+    const visitedList = getVisitedAreas(); const visitedSet = new Set(visitedList);
+    const visible = filterWorldAtlasEntries(summary.entries, activeFilter, unvisitedOnly,
+      visitedSet);
+    const unvisitedInLandCount = filterWorldAtlasEntries(
+      summary.entries, activeFilter, true, visitedSet,
+    ).length;
     const revealed = visible.filter((e) => e.revealed);
     const spot = spotlightId === null ? undefined : revealed.find((e) => e.id === spotlightId);
     if (spotlightId !== null && spot === undefined) spotlightId = null;
-    const visitedList = getVisitedAreas(); const visitedSet = new Set(visitedList);
     const visitedCount = summary.entries.filter((e) => isAtlasVisited(e, visitedSet)).length;
     const nextSig = atlasRenderSignature(
-      summary, activeFilter, spotlightId, playingTrack, `${visitedCount}:${visitedList.join(",")}`,
+      summary, activeFilter, spotlightId, playingTrack,
+      `${unvisitedOnly ? "1" : "0"}:${visitedCount}:${visitedList.join(",")}`,
     );
     if (nextSig === lastSig) return;
     lastSig = nextSig;
     const onPlayTrack = options?.onSelectTrack === undefined ? undefined
       : (t: JukeboxTrack): void => { playingTrack = t; options.onSelectTrack?.(t); };
     renderWorldAtlasBody({
-      shell, summary, visible, revealed, activeFilter, spot, playingTrack,
-      visitedCount, visitedSet, filterBtns, onSelectFilter: selectFilter,
+      shell, summary, visible, revealed, activeFilter, unvisitedOnly, unvisitedInLandCount,
+      spot, playingTrack, visitedCount, visitedSet, filterBtns, onSelectFilter: selectFilter,
       onOpenSpotlight: openSpotlight,
       spotlightHandlers: { onBack: closeSpotlight, onStep: stepSpotlight, onPlayTrack },
     });
@@ -131,7 +145,8 @@ export function createJournalWorldAtlas(
     const wasOpen = openState; options?.onBeforeOpen?.();
     if (!openState) returnFocusEl = ret ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    latestSummary = summary; activeFilter = "all"; spotlightId = null; playingTrack = null;
+    latestSummary = summary; activeFilter = "all"; unvisitedOnly = false;
+    spotlightId = null; playingTrack = null;
     openState = true; lastSig = ""; grid.scrollTop = 0;
     void preloadPortraitMedallions(); renderModal(summary);
     if (!overlay.hidden) card.focus({ preventScroll: true });
@@ -142,6 +157,7 @@ export function createJournalWorldAtlas(
     if (spotlightId !== null) return stepSpotlight(delta);
     selectFilter(stepWorldAtlasFilter(activeFilter, latestSummary.lands, delta), true); return true;
   };
+  unvisitedBtn.addEventListener("click", toggleUnvisited);
   closeBtn.addEventListener("click", close);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
   subscribeVisitedAreas(() => {
@@ -198,11 +214,16 @@ export function createJournalWorldAtlas(
     if (!event.repeat && noMod && (key === "h" || key === "H") && latestSummary !== undefined) {
       const here = latestSummary.entries.find((e) => e.isCurrent);
       if (here !== undefined) {
-        stop(); selectFilter(here.landId, true);
+        stop(); if (unvisitedOnly) unvisitedOnly = false;
+        selectFilter(here.landId, true);
         const cur = grid.querySelector<HTMLElement>(".journal-world-atlas-item.is-current");
         cur?.focus({ preventScroll: true }); cur?.scrollIntoView?.({ block: "nearest" });
         return true;
       }
+    }
+    if (noMod && !event.shiftKey && (code === "KeyV" || key === "v" || key === "V") &&
+      latestSummary !== undefined) {
+      stop(); if (!event.repeat) toggleUnvisited(); return true;
     }
     if (!event.repeat && noMod && (key === "u" || key === "U") && latestSummary !== undefined) {
       const curArea = active instanceof HTMLElement ? active.getAttribute("data-area") : null;

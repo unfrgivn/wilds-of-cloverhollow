@@ -61,6 +61,8 @@ export function createArcade(
     view: ArcadeView | null,
     record?: ArcadeRecordBadge | null,
     inputMode?: HudInputMode,
+    prizesOwned?: number,
+    prizesTotal?: number,
   ) => void;
   info: () => ArcadeInfo | null;
 } {
@@ -90,8 +92,8 @@ export function createArcade(
       );
   const trophyPill = createArcadeTrophyPill(root);
   return {
-    render: (view, record = null, inputMode = "keyboard") => {
-      trophyPill.render(view, record);
+    render: (view, record = null, inputMode = "keyboard", prizesOwned, prizesTotal) => {
+      trophyPill.render(view, record, prizesOwned, prizesTotal);
       clawUp.render(
         view?.game === "claw" ? view : null,
         view?.game === "claw" ? record : null,

@@ -17080,6 +17080,51 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, Chromium & WebKit domain e2e (`journal-map`, `economy-clubhouse`, `battle-core`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `355/355` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.4 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 50/50 Chromium & WebKit (`journal-map`, `economy-clubhouse`, `battle-core`, `accessibility-ui`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 511: 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine (`src/platform/minigame-ledger.ts`, `src/ui/arcade-trophy.{ts,css}`, `src/shell/feedback.ts`) + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`) (`src/ui/journal-world-atlas-card.ts`, `src/ui/journal-world-atlas.{ts,css}`) **Status:** ✅ Completed (2026-11-30)
+- Completes **7-of-7 Valley Games Star-Trophy Result Ribbon Closure** by
+  bringing the live die-cut Star-Trophy Result Ribbon (`Mr. Pip` circular
+  watercolor medallion, golden stars `★☆☆`/`★★☆`/`★★★`, `Claw Machine`, and
+  `Next ★: 6 prizes` / `Next ★: 13 prizes` / `★ Champion!`) to Claw Machine
+  results anchored cleanly in the upper-right safe band clear of `.battle-reward`
+  & `.sticker-dialogue` (strictly hidden when `0` prizes or in static
+  `ui-gallery`), AND upgrades Fae & Jordan's **54-Area World Explorer Atlas**
+  with a composable **`Unvisited · N`** toggle button (`aria-pressed`, toggled
+  via click or unmodified non-repeating `KeyV`, composing cleanly with any of
+  the 8 Land filters while preserving `worldAtlasFilterOrder` &
+  `stepWorldAtlasFilter` 100% unchanged!) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/render/`, `src/ui/claw*`, or `content/` edits, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Claw Machine 7-of-7 Trophy Closure (`src/platform/minigame-ledger.ts` `151`,
+  `src/shell/feedback.ts` `280`, `src/ui/arcade-trophy.ts` `101`,
+  `src/ui/arcade-trophy.css` `98`, `src/ui/arcade.ts` `136`,
+  `src/shell/assets.ts` `350 <= 355`):
+  - Widened `evaluateMinigameTrophy` to all 7 `ValleyGameId`s with optional
+    `prizesTotal`, extended `resolveArcadeOutcome` cleanly for Claw Machine, and
+    positioned `.arcade-trophy-pill[data-game="claw"]` cleanly in upper-right.
+- World Explorer Atlas Composable Unvisited Filter
+  (`src/ui/journal-world-atlas-card.ts` `211`, `src/ui/journal-world-atlas.ts`
+  `255`, `src/ui/journal-world-atlas.css` `327`):
+  - Extended `filterWorldAtlasEntries` backwards-compatibly with
+    `unvisitedOnly` & `visitedIds`, mounted explicit `type="button"`
+    `Unvisited · N` (`✓ All Explored!` at `0`) + polite `.journal-world-atlas-empty`
+    banner, wired `KeyV` (repeat/modifier-safe), and enforced `>= 44 px` touch
+    sizing on `874×402`, `@media (hover: hover) and (pointer: fine)`, `#6b9e56`
+    `:focus-visible`, dual Reduced Motion, and `-webkit-touch-callout: none`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/minigames.test.ts`,
+  `tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/minigames.spec.ts` + `tests/e2e/journal-map.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m508-claw-trophy-ribbon-1280.jpg`,
+  `m508-atlas-unvisited-filter-1280.jpg`, and
+  `m508-atlas-unvisited-filter-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 354 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.82 kB`, max
+  non-vendor `426.98 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `100` CSS files guarded), 25/25
+  Chromium & WebKit `minigames` + `journal-map`, and 5/5 Chromium
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
 
 
 

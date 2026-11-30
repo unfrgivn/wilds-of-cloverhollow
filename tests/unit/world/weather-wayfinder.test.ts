@@ -1047,5 +1047,80 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       ".map-fs-landmark.is-visited:not(.is-current):not(.is-selected)",
     );
     expect(mapPolishCss).toContain("@media (forced-colors: active)");
+
+    // World Explorer Atlas composable Unvisited Only toggle (V) & CSS a11y (Milestone 508)
+    const atlasState = makeState({
+      area: "park",
+      variables: {
+        dreaming: true,
+        hall_pass: true,
+        club_open: true,
+        bay_road_open: true,
+        visited_bay: true,
+        visited_pass: true,
+      },
+    });
+    const atlasSummary = evaluateWorldAtlas(world, atlasState);
+    const fullOrder = worldAtlasFilterOrder(atlasSummary.lands);
+    expect(fullOrder[0]).toBe("all");
+    expect(stepWorldAtlasFilter("all", atlasSummary.lands, 1)).toBe(fullOrder[1]);
+    expect(stepWorldAtlasFilter("all", atlasSummary.lands, -1)).toBe(
+      fullOrder[fullOrder.length - 1],
+    );
+
+    const visitedSample = new Set<string>(["plaza", "milo-house"]);
+    const allUnvisited = filterWorldAtlasEntries(
+      atlasSummary.entries,
+      "all",
+      true,
+      visitedSample,
+    );
+    expect(allUnvisited.length).toBeGreaterThan(0);
+    expect(allUnvisited.every((entry) => entry.revealed)).toBe(true);
+    expect(allUnvisited.some((entry) => entry.id === "plaza")).toBe(false);
+    expect(allUnvisited.some((entry) => entry.id === "park")).toBe(false);
+    expect(allUnvisited.some((entry) => entry.id === "quiet-house")).toBe(false);
+
+    const bayRevealed = filterWorldAtlasEntries(atlasSummary.entries, "bay").filter(
+      (entry) => entry.revealed,
+    );
+    expect(bayRevealed.length).toBeGreaterThan(0);
+    const bayUnvisited = filterWorldAtlasEntries(
+      atlasSummary.entries,
+      "bay",
+      true,
+      visitedSample,
+    );
+    expect(bayUnvisited.map((entry) => entry.id)).toEqual(bayRevealed.map((entry) => entry.id));
+    const bayAllVisited = new Set<string>([
+      ...visitedSample,
+      ...bayRevealed.map((entry) => entry.id),
+    ]);
+    expect(filterWorldAtlasEntries(atlasSummary.entries, "bay", true, bayAllVisited)).toEqual([]);
+
+    const atlasCardSrc = readFileSync("src/ui/journal-world-atlas-card.ts", "utf8");
+    const atlasModalSrc = readFileSync("src/ui/journal-world-atlas.ts", "utf8");
+    const atlasStyleCss = readFileSync("src/ui/journal-world-atlas.css", "utf8");
+    for (const file of [
+      "src/platform/minigame-ledger.ts",
+      "src/ui/arcade-trophy.ts",
+      "src/ui/arcade.ts",
+      "src/shell/assets.ts",
+      "src/ui/journal-world-atlas-card.ts",
+      "src/ui/journal-world-atlas.ts",
+    ]) {
+      expect(readFileSync(file, "utf8").trimEnd().split("\n").length, file).toBeLessThanOrEqual(
+        355,
+      );
+    }
+    expect(atlasCardSrc).toContain('data-atlas-unvisited');
+    expect(atlasCardSrc).toContain("★ Every revealed area in this region has been explored!");
+    expect(atlasModalSrc).toContain('code === "KeyV"');
+    expect(atlasStyleCss).toContain(".journal-world-atlas-unvisited-btn");
+    expect(atlasStyleCss).toContain(".journal-world-atlas-unvisited-btn:focus-visible");
+    expect(atlasStyleCss).toContain(".journal-world-atlas-empty");
+    expect(atlasStyleCss).toContain(':root[data-touch="on"] .journal-world-atlas-unvisited-btn');
+    expect(atlasStyleCss.indexOf(':root[data-touch="on"] .journal-world-atlas-unvisited-btn'))
+      .toBeGreaterThan(atlasStyleCss.indexOf("@media (max-height: 500px)"));
   });
 });

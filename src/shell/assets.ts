@@ -84,6 +84,7 @@ export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
     arcadeState: ArcadeView | null,
     record?: ArcadeRecordBadge | null,
     inputMode?: HudInputMode,
+    prizesOwned?: number,
   ) => void;
   overlayInfo: () => ArcadeInfo | null;
 };
@@ -275,8 +276,9 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     arcadeState: ArcadeView | null,
     record: ArcadeRecordBadge | null = null,
     inputMode: HudInputMode = "keyboard",
+    prizesOwned?: number,
   ): void => {
-    trophyPill.render(arcadeState, record);
+    trophyPill.render(arcadeState, record, prizesOwned, world.arcade.prizes.length);
     if (arcadeState !== null) {
       if (arcadeState.game === "claw" && clawOverlay.get() === null)
         void ensureClawOverlay().then(invalidate);

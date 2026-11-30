@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Cast Yearbook (`V` / `1`–`5`), Valley Sky Almanac (`1`–`5` / `R`), & Inventor Workbench Tab (`1`–`3`) Desktop Shortcut Tooltips + Historic 100% Global `<= 350`-Line `src/` Architecture Gate Across All 611 Non-`types.ts` Modules, Charm Pins (`L`/`S`/`C`/`U`), Postcard Scrapbook (`P`/`S`), & Dream Memory Shrine Filter (`F`/`Shift+F`) Desktop Shortcut Tooltip Polish + Zero-Cycle `postcard-canvas-stamps.ts` & `npc-life-draw.ts` Headroom Splits, Soundtrack Album `KeyR` Return-to-Area-Theme Shortcut & Complete Hover Shortcut Tooltips + Zero-Cycle `journal-jukebox-shell.ts` & `paper-grain-pixels.ts` Headroom Splits, Fullscreen Valley Map Landmark Pin Visited Checkmarks (`✓`) & Accessible Visit Labels + Field Treasures Valley Completion Passport Live `Explored N/54` Stamp Chip, HUD Key-Hint Pills Decorative `<kbd>` `aria-hidden` & Zero-Churn Shortcut Tooltips + Historic <=355-Line Global `src/` Architecture Gate Across All 611 Non-`types.ts` Modules, Fullscreen Interactive Valley Map Inspector Landmarks Explored Progress Bar & Landmark Visit-Status Badge + Truthful Live `${ribbonTotal}/${ribbonTotal} Valley Legend` Save Bookmarks Crown Banner, Fullscreen Map Shortcut Tooltips & Keycap `aria-hidden` + battle-commands Deduplication & party-follower Split, Battle Defeat Backspace Browser-Back Guard & Discovery Step Nav, Complete 3-of-3 Clubhouse Workbench Tab Banners & Fullscreen Valley Map Explored Chip, Save Bookmarks WASD Navigation & Modifier-Safe Escape, Grand Landmark Milestone 500 — 100% Repeat-Safe Activate & Held-Backspace Closure, Full 141/141 E2E & iOS Device Build, Historic 100-CSS Permanent Full-A11y Floor, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 511 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`) & Empty-State Banner, Cast Yearbook / Valley Sky Almanac / Workbench Tab Desktop Shortcut Tooltips + Historic 100% Global `<= 350`-Line `src/` Architecture Gate Across All 611 Non-`types.ts` Modules + iOS Device Build, Charm Pins / Postcard Scrapbook / Dream Memory Shrine Shortcut Tooltips, Soundtrack Album `KeyR` Return-to-Area-Theme & Shortcut Tooltips, Fullscreen Valley Map Landmark Pin Visited Checkmarks (`✓`) & Accessible Visit Labels + Field Treasures Valley Completion Passport Live `Explored N/54` Stamp Chip, Fullscreen Interactive Valley Map Inspector Landmarks Explored Progress Bar & Landmark Visit-Status Badge + Truthful Live `${ribbonTotal}/${ribbonTotal} Valley Legend` Save Bookmarks Crown Banner, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E & Historic 100-CSS Permanent Full-A11y Floor, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8384,9 +8384,19 @@ trunks keep its two exits.
   game title, and next-star goal pill (`Next ★: ...` or radiant butter-gold
   `.is-champion` `★ Champion!` at 3 stars), staying strictly hidden whenever
   `record === null` or outside `phase === "result"` so all 99/99 `ui-gallery`
-  and legacy minigame baselines remain pixel-identical. All popup, badge, and
-  trophy-ribbon animations respect both `@media (prefers-reduced-motion: reduce)`
-  and `:root[data-reduced-motion="on"]`.
+  and legacy minigame baselines remain pixel-identical. In **Milestone 508**,
+  `evaluateMinigameTrophy` widens cleanly to all 7-of-7 `ValleyGameId`s
+  (adding `"claw"` with optional `prizesTotal`), `resolveArcadeOutcome`
+  (`src/shell/feedback.ts`) emits `{ best: owned, isNewBest: owned > prevOwned }`
+  when Claw Machine enters `phase === "result"` with `owned > 0` prizes, and
+  `createArcadeTrophyPill` / `createArcade` / `renderOverlays` forward optional
+  `prizesOwned` and `world.arcade.prizes.length` so Claw Machine completes
+  7-of-7 Valley Games with Mr. Pip's circular watercolor medallion, golden star
+  pips (`1..5 -> 1★ / Next ★: 6 prizes`, `6..12 -> 2★ / Next ★: 13 prizes`,
+  `13+ -> 3★ / ★ Champion!`), and zero diff on unowned or static gallery views.
+  All popup, badge, and trophy-ribbon animations respect both
+  `@media (prefers-reduced-motion: reduce)` and
+  `:root[data-reduced-motion="on"]`.
 - Minigame `Cancel` (`X` / `Escape` / Gamepad `B`) exit ergonomics
   (`src/core/{claw,skee,mole,comet,cook,fish}.ts`, Milestone 141): across all
   six minigames, a fresh `cancel` edge press during `phase === "result"`
@@ -9941,6 +9951,16 @@ trunks keep its two exits.
     non-current revealed area cards with `.is-visited`, `data-visited="true"`, and
     a crisp mint-sage `.journal-world-atlas-visited` (`✓ Visited`) chip (preserving
     `★ Here` cleanly on the current card and fog-of-war secrecy on uncharted cards).
+    **Milestone 508** adds a composable `Unvisited · N` toggle button
+    (`.journal-world-atlas-unvisited-btn`, `type="button"`, `data-atlas-unvisited="true"`,
+    `aria-pressed="true"|"false"`, turning mint-sage `.is-done` `✓ All Explored!` at `0`
+    remaining and `>= 44 px` height under `:root[data-touch="on"]`) toggled by click or
+    unmodified, non-repeating `KeyV` (absorbing `event.repeat` and ignoring `Ctrl`/`Meta`/
+    `Alt`/`Shift` combos), extending `filterWorldAtlasEntries` cleanly with optional
+    `unvisitedOnly` and `visitedIds` parameters so it composes with any of the 8 Land
+    filters and displays a golden `.journal-world-atlas-empty` status banner
+    (`"★ Every revealed area in this region has been explored!"`) when zero unvisited
+    revealed areas remain in that filter.
   `ArrowLeft`/`ArrowRight`/unmodified `[`/`]` (guarded with `!ctrlKey && !metaKey && !altKey` so
   OS/browser back/forward chords never hijack the shelf, Milestone 391 / Track E19DB)/`Home`/`End`
   and Steam Deck / Gamepad `LB`/`RB`

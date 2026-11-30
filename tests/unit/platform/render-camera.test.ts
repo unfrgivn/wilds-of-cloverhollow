@@ -18,6 +18,11 @@ import {
 } from "../../../src/core";
 import { flyerAt } from "../../../src/render/ambient";
 import { selectFaeAnimation } from "../../../src/render/animation";
+import {
+  evaluateWildsBiomeAtmosphere,
+  WILDS_BIOME_AREAS,
+} from "../../../src/render/atmosphere-biomes";
+import { evaluateAlpineBiomeAtmosphere } from "../../../src/render/atmosphere-biomes-wilds";
 import { computeBattleChoreography } from "../../../src/render/battle-choreography";
 import {
   addCameraTrauma,
@@ -737,6 +742,23 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       for (const key of KEEPSAKE_TEXTURE_KEYS) {
         expect(combinedKeepsakeSrc).toContain(`${key}:`);
       }
+
+      const biomesSrc = readFileSync("src/render/atmosphere-biomes.ts", "utf8");
+      const biomesWildsSrc = readFileSync("src/render/atmosphere-biomes-wilds.ts", "utf8");
+      expect(biomesWildsSrc).not.toContain("./atmosphere-biomes\"");
+      expect(biomesWildsSrc).not.toContain("./atmosphere-biomes'");
+      expect(biomesWildsSrc).not.toContain("pixi.js");
+      expect(biomesSrc.trimEnd().split("\n").length).toBeLessThan(215);
+      expect(biomesWildsSrc.trimEnd().split("\n").length).toBeLessThan(200);
+      for (const id of ["pass", "summit", "mist", "enchanted", "cavern", "ancient-hollow"]) {
+        expect(WILDS_BIOME_AREAS.has(id)).toBe(true);
+        const particles = evaluateWildsBiomeAtmosphere(id, 1600, 1000, 42);
+        expect(particles?.length ?? 0, id).toBeGreaterThan(0);
+      }
+      expect(evaluateWildsBiomeAtmosphere("plaza", 1600, 1000, 42)).toBeNull();
+      expect(evaluateAlpineBiomeAtmosphere("pass", 1600, 1000, 42, 7, [])?.length ?? 0)
+        .toBeGreaterThan(0);
+      expect(evaluateAlpineBiomeAtmosphere("cavern", 1600, 1000, 42, 7, [])).toBeNull();
     },
   );
 });

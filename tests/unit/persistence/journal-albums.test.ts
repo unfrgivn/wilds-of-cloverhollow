@@ -88,6 +88,16 @@ import {
   serializeSeenDiscoveries,
   type DiscoveryId,
 } from "../../../src/shell/discoveries";
+import {
+  buildCreditsView as buildCreditsViewDirect,
+  cropCreditFrame as cropCreditFrameDirect,
+  resolveCreditPortrait as resolveCreditPortraitDirect,
+} from "../../../src/shell/credits-view-model";
+import {
+  buildCreditsView,
+  cropCreditFrame,
+  resolveCreditPortrait,
+} from "../../../src/shell/journal-view-model";
 import { createInputShortcuts, photoKeyAction } from "../../../src/shell/input-shortcuts";
 import {
   canBattlePeek,
@@ -993,5 +1003,14 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(journalChromeSrc).not.toContain("./journal'");
     expect(journalSrc.split("\n").length).toBeLessThan(275);
     expect(journalChromeSrc.split("\n").length).toBeLessThan(150);
+
+    expect(cropCreditFrame).toBe(cropCreditFrameDirect);
+    expect(resolveCreditPortrait).toBe(resolveCreditPortraitDirect);
+    expect(buildCreditsView).toBe(buildCreditsViewDirect);
+    const journalVmSrc = readFileSync("src/shell/journal-view-model.ts", "utf8");
+    const creditsVmSrc = readFileSync("src/shell/credits-view-model.ts", "utf8");
+    expect(creditsVmSrc).not.toContain("./journal-view-model");
+    expect(journalVmSrc.trimEnd().split("\n").length).toBeLessThan(240);
+    expect(creditsVmSrc.trimEnd().split("\n").length).toBeLessThan(190);
   });
 });

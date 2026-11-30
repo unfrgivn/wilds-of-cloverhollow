@@ -137,6 +137,9 @@ import {
   skeeLook,
 } from "../../../src/ui/skee-layout";
 import { layoutTaco } from "../../../src/ui/taco-layout";
+import { fishBookSlotTooltip } from "../../../src/ui/fish-stage";
+import { tacoCustomerCastId, tacoCustomerExpression } from "../../../src/ui/taco-stage";
+import { chunkGroups } from "../../../vite.config";
 import arcadeJson from "../../../content/arcade.json";
 import prizesJson from "../../../content/prizes.json";
 import cometCalJson from "../../../public/assets/arcade/comet-cabinet.json";
@@ -1421,5 +1424,126 @@ describe("minigame records, popups, and trophy ledger", () => {
     expect(weatherCss).toContain("prefers-reduced-motion: reduce");
     expect(weatherCss).toContain('data-reduced-motion="on"');
     expect(weatherCss).toContain("-webkit-touch-callout: none");
+  });
+
+  it("maps Taco Truck expression-reactive customer medallions and Catch Book ARIA tooltips", () => {
+    const mappedCustomers: readonly (readonly [string, string | null])[] = [
+      ["Sue", "sue"],
+      ["  jordan  ", "jordan"],
+      ["Buster", "buster"],
+      ["Ranger Fern", "fern"],
+      ["Fern", "fern"],
+      ["Dad", "dad"],
+      ["Rosie", "rosie"],
+      ["Chef Mateo", "taco-chef"],
+      ["Fountain Frog", null],
+      ["Chef Bea", null],
+      ["Milo", null],
+      ["Hooded Kid", null],
+      ["", null],
+    ];
+    for (const [name, expected] of mappedCustomers) {
+      expect(tacoCustomerCastId(name), name).toBe(expected);
+    }
+    expect(tacoCustomerCastId(undefined)).toBeNull();
+
+    // Every mapped customer cast has all 5 expression frames in the portrait atlases.
+    const castSet = new Set<string>(EXPRESSION_CAST_IDS);
+    const allExprs: readonly PortraitExpression[] = [
+      "neutral",
+      "happy",
+      "worried",
+      "determined",
+      "surprised",
+    ];
+    for (const name of [...world.arcade.taco.customers, "Chef Mateo"]) {
+      const castId = tacoCustomerCastId(name);
+      if (castId === null) continue;
+      expect(castSet.has(castId), name).toBe(true);
+      const atlasPath = expressionAtlasForCast(castId);
+      const frames = asObject(asObject(readJson(join("public", atlasPath))).frames);
+      for (const expr of allExprs) {
+        expect(frames[`${castId}_${expr}`], `${castId}_${expr}`).toBeDefined();
+      }
+    }
+
+    const recipe: TacoTopping[] = ["beans", "cheese", "salsa"];
+    const order = { customer: "Sue", recipe };
+    expect(
+      tacoCustomerExpression({
+        phase: "ready", oopsTicks: 0, timeLeft: 1080, stepIndex: 0, currentOrder: order,
+      }),
+    ).toBe("happy");
+    expect(
+      tacoCustomerExpression({
+        phase: "result", oopsTicks: 0, timeLeft: 0, stepIndex: 3, currentOrder: order,
+      }),
+    ).toBe("happy");
+    expect(
+      tacoCustomerExpression({
+        phase: "serving", oopsTicks: 0, timeLeft: 900, stepIndex: 0, currentOrder: order,
+      }),
+    ).toBe("neutral");
+    expect(
+      tacoCustomerExpression({
+        phase: "serving", oopsTicks: 0, timeLeft: 900, stepIndex: 2, currentOrder: order,
+      }),
+    ).toBe("determined");
+    expect(
+      tacoCustomerExpression({
+        phase: "serving", oopsTicks: 0, timeLeft: 360, stepIndex: 0, currentOrder: order,
+      }),
+    ).toBe("worried");
+    expect(
+      tacoCustomerExpression({
+        phase: "serving", oopsTicks: 0, timeLeft: 6, stepIndex: 2, currentOrder: order,
+      }),
+    ).toBe("worried");
+    expect(
+      tacoCustomerExpression({
+        phase: "serving", oopsTicks: 12, timeLeft: 240, stepIndex: 2, currentOrder: order,
+      }),
+    ).toBe("surprised");
+    expect(
+      tacoCustomerExpression({
+        phase: "order-clear", oopsTicks: 12, timeLeft: 6, stepIndex: 3, currentOrder: order,
+      }),
+    ).toBe("happy");
+
+    expect(
+      fishBookSlotTooltip({ name: "Bubblegum Minnow", rarity: "common", caught: false }),
+    ).toBe("Undiscovered Bubblegum Bay fish");
+    expect(
+      fishBookSlotTooltip({ name: "Bubblegum Minnow", rarity: "common", caught: true }),
+    ).toBe("Bubblegum Minnow (Caught)");
+    expect(
+      fishBookSlotTooltip({ name: "Rainbow Koi", rarity: "uncommon", caught: true }),
+    ).toBe("Rainbow Koi (Caught)");
+    expect(
+      fishBookSlotTooltip({ name: "Golden Starfish Crown", rarity: "rare", caught: true }),
+    ).toBe("Golden Starfish Crown (Rare catch)");
+
+    const tacoStageSrc = readFileSync("src/ui/taco-stage.ts", "utf8");
+    const tacoCss = readFileSync("src/ui/taco.css", "utf8");
+    const fishStageSrc = readFileSync("src/ui/fish-stage.ts", "utf8");
+    expect(tacoStageSrc.trimEnd().split("\n").length).toBeLessThan(245);
+    expect(fishStageSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(tacoStageSrc).toContain("taco-ticket-avatar");
+    expect(tacoStageSrc).toContain("taco-banner-avatar");
+    expect(tacoCss).toContain(".taco-ticket-avatar");
+    expect(tacoCss).toContain(".taco-banner-avatar");
+    expect(tacoCss).toContain("@media (forced-colors: active)");
+    expect(tacoCss).toContain("#6b9e56");
+    expect(fishStageSrc).toContain('"progressbar"');
+    expect(fishStageSrc).toContain('"aria-valuemin"');
+    expect(fishStageSrc).toContain('"aria-valuemax"');
+    expect(fishStageSrc).toContain('"aria-valuenow"');
+    expect(fishStageSrc).toContain('"aria-valuetext"');
+    expect(fishStageSrc).toContain('"aria-label"');
+    expect(fishStageSrc).toContain('"title"');
+
+    const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
+    expect(minigameChunk?.test.test("/src/ui/taco-stage.ts")).toBe(true);
+    expect(minigameChunk?.test.test("/src/ui/fish-stage.ts")).toBe(true);
   });
 });

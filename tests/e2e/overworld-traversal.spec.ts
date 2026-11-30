@@ -854,4 +854,90 @@ test.describe("overworld traversal and area effects", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Overworld Heal Toast shows hairline countdown strip, pauses on hover/focus, and dismisses",
+    { tag: "@smoke" },
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+
+      const seeded = await page.evaluate(async () => {
+        const isObj = (v: unknown): v is Record<string, unknown> =>
+          typeof v === "object" && v !== null && !Array.isArray(v);
+        const raw = window.__cloverhollow?.save.exportBackup?.();
+        if (raw === undefined) return false;
+        const env: unknown = JSON.parse(raw);
+        if (!isObj(env) || typeof env.save !== "string") return false;
+        const payload: unknown = JSON.parse(env.save);
+        if (!isObj(payload) || !isObj(payload.state)) return false;
+        const st = payload.state;
+        st.area = "plaza";
+        st.player = { x: 690, y: 640 };
+        st.facing = "down";
+        st.life = 3;
+        st.magic = 1;
+        st.dialogue = null;
+        const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+        return res === true;
+      });
+      expect(seeded).toBe(true);
+      await step(page, 2);
+
+      const startTick = await page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0);
+      await resume(page);
+      await expect
+        .poll(() => page.evaluate(() => window.__cloverhollow?.getState().tick ?? 0))
+        .toBeGreaterThanOrEqual(startTick + 3);
+
+      const toast = page.locator(".overworld-heal-toast");
+      await expect(toast).toBeHidden();
+
+      await page.keyboard.down("Enter");
+      await page.waitForTimeout(45);
+      await page.keyboard.up("Enter");
+
+      await expect(toast).toBeVisible();
+      await expect(toast).toHaveText("Rested! Life & Magic full");
+      await expect(toast).toHaveAttribute("tabindex", "0");
+      await expect(toast).toHaveAttribute("title", "Click or press Enter to dismiss");
+      await expect(toast.locator(".overworld-heal-toast-fae")).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      await expect(toast.locator(".toast-pause-bar")).toBeVisible();
+      await expect(toast.locator(".toast-pause-fill")).toHaveCount(1);
+
+      // WCAG 2.2.1 hover pause + clean resume on overworld heal toast
+      await toast.hover();
+      await expect(toast).toHaveClass(/is-paused/);
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.waitForFunction(() => {
+          const el = document.querySelector(".overworld-heal-toast");
+          return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+        });
+        await page.screenshot({
+          path: "art/review/m552-heal-toast-pause-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+      await page.mouse.move(8, 8);
+      await expect(toast).not.toHaveClass(/is-paused/);
+
+      // WCAG 2.2.1 focus pause + WCAG 2.1.1 Enter dismiss
+      await toast.focus();
+      await expect(toast).toHaveClass(/is-paused/);
+      await page.keyboard.press("Enter");
+      await expect(toast).toBeHidden();
+      expect(errors).toEqual([]);
+    },
+  );
 });

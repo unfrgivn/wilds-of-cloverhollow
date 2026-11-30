@@ -4,7 +4,7 @@ import {
   campTargetPortraitExpression, formatCampTargetLabel, formatCampTreatPresentation,
   isPartyCastId, type JournalMemberVitalsView, type PartyCastId, type VitalsTriplet,
 } from "./journal-camp-format";
-import { createPortraitMedallion } from "./portrait-medallion";
+import { createPortraitMedallion, createPortraitMedallionStack } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
 import type { CarriedTreat } from "../core/journal";
 import type { VitalTarget } from "../core/types";
@@ -17,8 +17,12 @@ export type CampActionButton = {
   button: HTMLButtonElement; label: HTMLSpanElement; detail: HTMLSpanElement;
 };
 
+const CANONICAL_CAMP_CAST: readonly PartyCastId[] = ["fae", "maddie", "sue", "jordan"];
+
 export function makeVitalPill(className: string, svgMarkup: string): CampVitalPill {
   const node = element("span", `journal-camp-pill ${className}`);
+  setAttribute(node, "role", "meter");
+  setAttribute(node, "aria-valuemin", "0");
   const text = element("span", "journal-camp-text");
   node.append(icon(svgMarkup, "journal-camp-icon"), text);
   return { node, text };
@@ -32,14 +36,23 @@ export function makeCampButton(kind: "recover" | "snack", initialLabel: string):
   button.append(label, detail); return { button, label, detail };
 }
 
+function syncMeter(node: HTMLSpanElement, label: string, current: number, max: number): void {
+  setAttribute(node, "aria-valuemax", String(max));
+  setAttribute(node, "aria-valuenow", String(current));
+  setAttribute(node, "aria-label", `${label} ${current} of ${max}`);
+}
+
 export function syncVitalPills(pills: CampVitalPills, v: VitalsTriplet, lowLife: boolean): void {
   setText(pills.life.text, `Life ${v.life}/${v.lifeMax}`);
   setAttribute(pills.life.node, "data-life", `${v.life}/${v.lifeMax}`);
   setAttribute(pills.life.node, "data-low-life", lowLife ? "on" : "off");
+  syncMeter(pills.life.node, "Life", v.life, v.lifeMax);
   setText(pills.energy.text, `Energy ${v.energy}/${v.energyMax}`);
   setAttribute(pills.energy.node, "data-energy", `${v.energy}/${v.energyMax}`);
+  syncMeter(pills.energy.node, "Energy", v.energy, v.energyMax);
   setText(pills.magic.text, `Magic ${v.magic}/${v.magicMax}`);
   setAttribute(pills.magic.node, "data-magic", `${v.magic}/${v.magicMax}`);
+  syncMeter(pills.magic.node, "Magic", v.magic, v.magicMax);
 }
 
 export function syncCampTargetPills(options: {
@@ -56,6 +69,8 @@ export function syncCampTargetPills(options: {
     targetRow.contains(document.activeElement);
   targetRow.hidden = !showTargets;
   if (!showTargets) { targetRow.replaceChildren(); return; }
+  const joinedIds = new Set(members.map((member) => member.id));
+  const allCastIds = CANONICAL_CAMP_CAST.filter((id) => joinedIds.has(id));
   const makeTargetPill = (opts: {
     id: VitalTarget; label: string; ariaLabel: string; hurt: boolean;
     portrait?: { castId: PartyCastId; expr: PortraitExpression };
@@ -68,9 +83,16 @@ export function syncCampTargetPills(options: {
     btn.tabIndex = selected ? 0 : -1;
     setAttribute(btn, "aria-checked", String(selected));
     setAttribute(btn, "aria-label", opts.ariaLabel);
+    btn.title = opts.ariaLabel;
     setAttribute(btn, "data-hurt", opts.hurt ? "on" : "off");
     btn.classList.toggle("is-selected", selected);
-    if (opts.portrait !== undefined) {
+    if (opts.id === "all" && allCastIds.length > 0) {
+      btn.append(
+        createPortraitMedallionStack(allCastIds, "happy", {
+          size: 16, className: "journal-camp-all-stack",
+        }),
+      );
+    } else if (opts.portrait !== undefined) {
       btn.append(createPortraitMedallion(opts.portrait.castId, opts.portrait.expr, {
         size: 18, className: "journal-camp-target-portrait",
       }));
@@ -135,9 +157,11 @@ export function syncSpecialtyTreatPills(options: {
     ...treats.map((item) => {
       const pill = element("button", "journal-treat-pill");
       pill.type = "button"; setAttribute(pill, "data-treat", item.id);
+      pill.classList.toggle("is-revive", item.revives === true);
       const { ariaLabel, detailText } = formatCampTreatPresentation(item, {
         treatAll, targetLabel,
       });
+      pill.title = ariaLabel;
       if (vitalsPresent) {
         const canUse = item.revives === true
           ? (targetHasResting || targetNeedsVital)

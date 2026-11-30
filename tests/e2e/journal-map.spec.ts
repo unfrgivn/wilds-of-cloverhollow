@@ -2819,4 +2819,189 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Journal Camp shows All-party medallion stack, ARIA vital meters, revive treat & tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedCampParty = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const party = cur.party.map((member) =>
+          member.id === "maddie" ? { ...member, life: 3 } : member,
+        );
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            life: 3,
+            energy: 3,
+            magic: 2,
+            snacks: 3,
+            treats: { "wake-up-tea": 2, "berry-cone": 2 },
+            party,
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const verifyCamp = async (target: Page, checkTouchHeight: boolean): Promise<void> => {
+        const book = target.locator(".journal-book");
+        await expect(book).toBeVisible();
+        await expect(book).toHaveAttribute("data-journal-page", "notes");
+
+        const allBtn = book.locator('[data-camp-target="all"]');
+        await expect(allBtn).toBeVisible();
+        const stackIcons = allBtn.locator(".journal-camp-all-stack .portrait-medallion");
+        await expect(stackIcons).toHaveCount(4);
+        const casts: string[] = [];
+        for (let i = 0; i < 4; i += 1) {
+          const icon = stackIcons.nth(i);
+          await expect(icon).toHaveAttribute("data-expression", "happy");
+          await expect(icon).toHaveAttribute("data-portrait-loaded", "true");
+          casts.push((await icon.getAttribute("data-cast")) ?? "");
+        }
+        expect(casts).toEqual(["fae", "maddie", "sue", "jordan"]);
+
+        const targets = book.locator(".journal-camp-target");
+        await expect(targets).toHaveCount(5);
+        for (let i = 0; i < 5; i += 1) {
+          const btn = targets.nth(i);
+          const aria = (await btn.getAttribute("aria-label")) ?? "";
+          expect(aria.length).toBeGreaterThan(0);
+          await expect(btn).toHaveAttribute("title", aria);
+          if (checkTouchHeight) {
+            const box = await btn.boundingBox();
+            expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+          }
+        }
+
+        const lifeMeter = book.locator('.journal-camp-life[role="meter"]');
+        const energyMeter = book.locator('.journal-camp-energy[role="meter"]');
+        const magicMeter = book.locator('.journal-camp-magic[role="meter"]');
+        for (const [meter, prefix, now] of [
+          [lifeMeter, "Life", "3"],
+          [energyMeter, "Energy", "3"],
+          [magicMeter, "Magic", "2"],
+        ] as const) {
+          await expect(meter).toBeVisible();
+          await expect(meter).toHaveAttribute("aria-valuemin", "0");
+          await expect(meter).toHaveAttribute("aria-valuenow", now);
+          const maxVal = Number(await meter.getAttribute("aria-valuemax"));
+          expect(maxVal).toBeGreaterThanOrEqual(Number(now));
+          await expect(meter).toHaveAttribute("aria-label", `${prefix} ${now} of ${maxVal}`);
+        }
+
+        const teaPill = book.locator('.journal-treat-pill[data-treat="wake-up-tea"]');
+        const conePill = book.locator('.journal-treat-pill[data-treat="berry-cone"]');
+        await expect(teaPill).toBeVisible();
+        await expect(teaPill).toHaveClass(/is-revive/);
+        await expect(teaPill).toBeEnabled();
+        const teaAria = (await teaPill.getAttribute("aria-label")) ?? "";
+        expect(teaAria).toContain("Clover Wake-Up Tea");
+        expect(teaAria).toContain("Revives");
+        await expect(teaPill).toHaveAttribute("title", teaAria);
+
+        await expect(conePill).toBeVisible();
+        await expect(conePill).not.toHaveClass(/is-revive/);
+        await expect(conePill).toBeEnabled();
+        const coneAria = (await conePill.getAttribute("aria-label")) ?? "";
+        expect(coneAria).toContain("Berry Swirl Cone");
+        await expect(conePill).toHaveAttribute("title", coneAria);
+
+        await allBtn.click();
+        await step(target, 1);
+        await expect(allBtn).toHaveAttribute("aria-checked", "true");
+        const allLifeMax = Number(await lifeMeter.getAttribute("aria-valuemax"));
+        expect(allLifeMax).toBeGreaterThan(10);
+        await expect(teaPill).toHaveAttribute("title", /Share Clover Wake-Up Tea with everyone/);
+
+        const overflow = await book.evaluate((node) => {
+          const notes = node.querySelector(".journal-notes-page");
+          const camp = node.querySelector(".journal-camp");
+          const targetsRow = node.querySelector(".journal-camp-targets");
+          const strip = node.querySelector(".journal-treats-strip");
+          return {
+            notesOverflow: notes === null ? -1 : notes.scrollWidth - notes.clientWidth,
+            campOverflow: camp === null ? -1 : camp.scrollWidth - camp.clientWidth,
+            targetsOverflow:
+              targetsRow === null ? -1 : targetsRow.scrollWidth - targetsRow.clientWidth,
+            stripOverflow: strip === null ? -1 : strip.scrollWidth - strip.clientWidth,
+          };
+        });
+        expect(overflow.notesOverflow).toBeLessThanOrEqual(1);
+        expect(overflow.campOverflow).toBeLessThanOrEqual(1);
+        expect(overflow.targetsOverflow).toBeLessThanOrEqual(1);
+        expect(overflow.stripOverflow).toBeLessThanOrEqual(1);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "clubhouse");
+      await seedCampParty(page);
+      await press(page, "j");
+      await verifyCamp(page, false);
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m552-journal-camp-cohesion-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "clubhouse");
+        await seedCampParty(phonePage);
+        const menuBox = await phonePage.locator(".touch-menu").boundingBox();
+        if (menuBox === null) throw new Error(".touch-menu is not visible");
+        await phonePage.touchscreen.tap(
+          menuBox.x + menuBox.width / 2,
+          menuBox.y + menuBox.height / 2,
+        );
+        await step(phonePage, 2);
+        await verifyCamp(phonePage, true);
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.evaluate(() => {
+            const notes = document.querySelector(".journal-notes-page");
+            const allPill = document.querySelector('[data-camp-target="all"]');
+            if (notes instanceof HTMLElement && allPill instanceof HTMLElement) {
+              const nRect = notes.getBoundingClientRect();
+              const aRect = allPill.getBoundingClientRect();
+              notes.scrollTop += Math.max(0, aRect.top - nRect.top - 8);
+            }
+          });
+          await phonePage.screenshot({
+            path: "art/review/m552-journal-camp-cohesion-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

@@ -452,7 +452,7 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(celebrationsSrc).not.toContain("./overworld-feedback'");
   });
 
-  it("wires WCAG 2.2.1 hover/focus pause & hairline bar across all 6 celebration toasts", () => {
+  it("wires WCAG 2.2.1 hover/focus pause & hairline bar across all 7 overworld toasts", () => {
     expect(TOAST_RESUME_GRACE_MS).toBe(600);
     expect(typeof createPausableToastTimer).toBe("function");
 
@@ -462,6 +462,7 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     const pauseTs = readFileSync("src/ui/toast-pause.ts", "utf8");
     expect(countLines("src/ui/toast-pause.ts")).toBeLessThan(85);
     expect(pauseTs).not.toMatch(/from\s+["']\.\/(?:ribbon|blessing|heart|gem|party|skill)-toast/);
+    expect(pauseTs).not.toContain("overworld-vitals");
     expect(pauseTs).not.toMatch(/journal-/);
     for (const ev of ['"mouseenter"', '"mouseleave"', '"focusin"', '"focusout"']) {
       expect(pauseTs, `toast-pause binds ${ev}`).toContain(ev);
@@ -473,7 +474,9 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     const toasts = [
       "src/ui/ribbon-toast.ts", "src/ui/blessing-toast.ts", "src/ui/heart-toast.ts",
       "src/ui/gem-toast.ts", "src/ui/party-toast.ts", "src/ui/skill-toast.ts",
+      "src/ui/overworld-vitals.ts",
     ];
+    expect(toasts).toHaveLength(7);
     for (const file of toasts) {
       const src = readFileSync(file, "utf8");
       expect(src, `${file} imports createPausableToastTimer`).toContain(
@@ -484,11 +487,29 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(countLines("src/ui/ribbon-toast.ts")).toBeLessThan(140);
     expect(countLines("src/ui/ribbon-toast.css")).toBeLessThan(120);
 
+    const vitalsSrc = readFileSync("src/ui/overworld-vitals.ts", "utf8");
+    expect(countLines("src/ui/overworld-vitals.ts")).toBeLessThan(220);
+    expect(countLines("src/ui/overworld-vitals.ts")).toBeLessThanOrEqual(310);
+    expect(vitalsSrc).toContain("overworld-heal-toast is-interactive");
+    expect(vitalsSrc).toContain('setAttribute(toast, "tabindex", "0")');
+    expect(vitalsSrc).toContain('setAttribute(toast, "title", "Click or press Enter to dismiss")');
+    expect(vitalsSrc).toContain(
+      "if (toast.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;",
+    );
+    expect(vitalsSrc).toContain(
+      'if (event.key === "Enter" || event.key === " " || event.key === "Escape")',
+    );
+    expect(vitalsSrc).not.toContain("window.setTimeout");
+    expect(vitalsSrc).not.toContain("window.clearTimeout");
+
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));
     expect(cssFiles.length).toBeGreaterThanOrEqual(105);
 
     const pauseCss = readFileSync("src/ui/toast-pause.css", "utf8");
-    expect(countLines("src/ui/toast-pause.css")).toBeLessThan(55);
+    expect(countLines("src/ui/toast-pause.css")).toBeLessThan(65);
+    expect(pauseCss).toContain(".overworld-heal-toast");
+    expect(pauseCss).toContain(".overworld-heal-toast.is-interactive");
+    expect(pauseCss).toContain(".overworld-heal-toast.is-interactive:focus-visible");
     expect(pauseCss).toContain("animation-play-state: paused");
     expect(pauseCss).toContain(":focus-visible");
     expect(pauseCss).toContain("#6b9e56");

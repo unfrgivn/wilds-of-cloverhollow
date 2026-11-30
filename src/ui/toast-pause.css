@@ -1,4 +1,5 @@
-.ribbon-toast, .blessing-toast, .heart-toast, .gem-toast, .party-toast, .skill-toast {
+.ribbon-toast, .blessing-toast, .heart-toast, .gem-toast,
+.party-toast, .skill-toast, .overworld-heal-toast {
   overflow: hidden;
   -webkit-touch-callout: none;
 }
@@ -16,6 +17,13 @@
 }
 
 .ribbon-toast > .toast-pause-bar { left: 18px; right: 18px; }
+.overworld-heal-toast > .toast-pause-bar { left: 14px; right: 14px; bottom: 1px; height: 2.5px; }
+
+.overworld-heal-toast.is-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
 
 .toast-pause-fill {
   display: block;
@@ -36,7 +44,11 @@
   to { width: 0%; }
 }
 
-.toast-pause-host.is-interactive:focus-visible { outline: 3px solid #6b9e56; outline-offset: 3px; }
+.toast-pause-host.is-interactive:focus-visible,
+.overworld-heal-toast.is-interactive:focus-visible {
+  outline: 3px solid #6b9e56;
+  outline-offset: 3px;
+}
 @media (hover: hover) and (pointer: fine) {
   .toast-pause-host.is-interactive:hover .toast-pause-fill { filter: brightness(1.08); }
 }

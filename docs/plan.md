@@ -18055,5 +18055,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/render-camera.test.ts`, `tests/unit/battle/presentation.test.ts`, and Chromium + WebKit domain e2e (`audio-gamepad`, `battle-systems`, `journal-map`, `overworld-traversal`).
 - Gates: full `just check` (`25/25` domain unit files / `377/377` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.5 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `107` CSS files guarded), and 73/73 Chromium & WebKit (`audio-gamepad`, `battle-systems`, `journal-map`, `overworld-traversal`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 553: Journal Camp Visual & ARIA Cohesion (`src/ui/journal-camp-render.ts`, `src/ui/journal-camp-polish.css`) + Overworld Heal Toast 7-of-7 WCAG 2.2.1 Hover/Focus Pause, Hairline Countdown Strip & Keyboard Dismiss (`src/ui/overworld-vitals.ts`, `src/ui/toast-pause.css`) **Status:** ✅ Completed (2026-11-30)
+- Unifies Fae's out-of-battle **Journal Camp** with Battle's visual & tactical
+  craft: mounts a compact 4-friend overlapping circular smiling watercolor
+  portrait stack (`.journal-camp-all-stack`, strict `spec.md` §1.2 secrecy) on
+  the `All` Camp Target button, adds emerald left-stripe `.is-revive` styling on
+  `Clover Wake-Up Tea` inside the `TREATS` strip, upgrades Life / Energy /
+  Magic pills to W3C ARIA 1.2 `role="meter"`, and wires descriptive hover
+  `title` tooltips across every Camp Target & Specialty Treat button — AND
+  completes **7-of-7 (100%) Overworld Toast WCAG 2.2.1 Hover/Focus Pause &
+  WCAG 2.1.1 Keyboard Dismiss** by wiring `.overworld-heal-toast` into our
+  shared `createPausableToastTimer` with bottom golden hairline countdown strip
+  & OS-modifier/repeat-safe `Enter`/`Space`/`Escape` dismiss — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Journal Camp & 7-of-7 Toast Pause (`src/ui/journal-camp-render.ts` `181`,
+  `src/ui/journal-camp-polish.css` `161`, `src/ui/overworld-vitals.ts` `218`,
+  `src/ui/toast-pause.css` `62 < 65`):
+  - Reused `createPausableToastTimer` cleanly across all 7 Overworld toasts
+    (`ui-overlays`, zero cycles, `#6b9e56` `:focus-visible`, `@media (hover:
+    hover) and (pointer: fine)`, `@media (forced-colors: active)`, dual Reduced
+    Motion, `-webkit-touch-callout: none`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts` + `tests/e2e/overworld-traversal.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m552-journal-camp-cohesion-1280.jpg`,
+  `m552-journal-camp-cohesion-874.jpg`, and `m552-heal-toast-pause-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 377 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.75 kB`, max
+  non-vendor `427.36 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `107` CSS files guarded), 46/46
+  Chromium & WebKit `journal-map` + `overworld-traversal`, and 5/5 Chromium
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

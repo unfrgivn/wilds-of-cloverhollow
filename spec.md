@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 552 + Milestone 551 + Grand Landmark Milestone 550 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Steam Deck / Gamepad `LB`/`RB` Multi-Foe Battle Target Cycling Parity (`src/shell/input-gamepad.ts`) + Three Pure Zero-Cycle Headroom Splits (`journal-map-controls.ts`, `restoration-math-pulse.ts`, `view-models-rewards.ts`), Cloverhollow Playground Activity Plaque Touch-Aware Hints & Live `0..3` Joy Momentum Progressbar (`src/ui/playground-plaque.{ts,css}`) + Battle Party Status Cards W3C ARIA 1.2 HP/MP `role="progressbar"` & Live Vitals Hover Tooltips (`src/ui/battle-meters.ts`), Grand Landmark Milestone 550 — Multi-Foe Held-`Tab` Focus-Escape Guard, Permanent `107`-CSS Full-A11y Floor, Historic 100% Global `<= 310`-Line `src/` Architecture Gate Across All 659 Non-`types.ts` Modules, Full `191/191` Chromium+WebKit E2E & iOS Device Build, Clubhouse Quick Garden Care 3-of-3 Emoji-Free VoiceOver Labels & Tooltips, Battle Multi-Foe Formation Target Badge (`▶`), Live Fizz `%` & `(Tab)` Target Switching + Cozy Rest Plaque Live Party Companion Portrait Stack, Soundtrack Album & Charm Pins Keyboard Focus-Recovery Bugfixes, Battle `TOGETHER!` Live Active-Party Medallion Stack & Combo Preview + ARIA Sparkle Progressbar, Valley Sky Almanac `↺ Auto` Focus-Recovery, 51/51 Non-Shrinking UI Entrances Closure, Ranger Fern's Valley Sky Almanac Live Signature Fish Boosts & `↺ Auto` Pill + Soundtrack Stingers Audition Sweep, 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Pause + Hairline Countdown Strip + Harmony Flute Wheel ARIA Progressbar & `♪ N/M` Pill, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Clubhouse Microwave Fae Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Medallion, Chef Mateo's Taco Truck Expression-Reactive Customer Medallions & Catch Book ARIA Progressbar, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, 15-of-15 Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Filter Bars & Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Row, Live Dream Encore Battle HUD Pill, 100% 10-of-10 Field Treasures Completion Album ARIA Progressbars, Fullscreen Valley Map Landmark Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 553 + Grand Landmark Milestone 550 + Landmark Milestone 540 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Journal Camp Visual & ARIA Cohesion (`src/ui/journal-camp-render.ts`, `src/ui/journal-camp-polish.css`: All-Party Overlapping Smiling Medallion Stack, W3C ARIA 1.2 `role="meter"` Vital Pills, Emerald `.is-revive` Specialty Treat Styling & Descriptive Target/Treat Hover Tooltips) + 7-of-7 Overworld Heal Toast WCAG 2.2.1 Hover/Focus Auto-Dismiss Pause, Hairline Countdown Strip & Keyboard Dismiss (`src/ui/overworld-vitals.ts`, `src/ui/toast-pause.css`), Steam Deck / Gamepad `LB`/`RB` Multi-Foe Battle Target Cycling Parity + journal-map-controls/restoration-math-pulse/view-models-rewards Splits, Cloverhollow Playground Activity Plaque Touch-Aware Hints & Live `0..3` Joy Momentum Progressbar + Battle Party Status Cards W3C ARIA 1.2 HP/MP `role="progressbar"` & Vitals Tooltips, Grand Landmark Milestone 550 — Multi-Foe Held-`Tab` Focus-Escape Guard, Permanent `107`-CSS Full-A11y Floor, Historic 100% Global `<= 310`-Line `src/` Architecture Gate Across All 659 Non-`types.ts` Modules, Full `191/191` Chromium+WebKit E2E & iOS Device Build, Battle Multi-Foe Formation Target Badge (`▶`), Live Fizz `%` & `(Tab)` Target Switching + Cozy Rest Plaque Live Party Companion Portrait Stack, Battle `TOGETHER!` Live Active-Party Medallion Stack & Combo Preview + ARIA Sparkle Progressbar, 51/51 Non-Shrinking UI Entrances Closure, Ranger Fern's Valley Sky Almanac Live Signature Fish Boosts & `↺ Auto` Pill + Soundtrack Stingers Audition Sweep, 6-of-6 Celebration Toast WCAG 2.2.1 Hover/Focus Pause + Harmony Flute Wheel ARIA Progressbar & `♪ N/M` Pill, Ask Maddie Living Companion Polish (`"wayfinder-ping"`, Medallion, Route Stops & Hover Pause), Live Arcade Challenger Pace Pill Completing 7-of-7 Valley Minigames Craft, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Caption Strip, Complete 5-of-5 Valley Chronicle Tabs & 10-of-10 Field Treasures Completion Albums, Persistent 54-Area Explorer Stamp Book, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2379,7 +2379,13 @@ ios/            Capacitor iOS project (from Milestone 4).
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
   Reduced-Motion parity), and shows a transient 2200 ms
   `.overworld-heal-toast` (`role="status"`, `aria-live="polite"`,
-  `aria-atomic="true"`, Milestone 251 / Track E19AC) directly below
+  `aria-atomic="true"`, Milestone 251 / Track E19AC; upgraded in Milestone 552
+  via shared `createPausableToastTimer` in `src/ui/overworld-vitals.ts` &
+  `src/ui/toast-pause.css` with `.is-interactive`, `tabindex="0"`,
+  `title="Click or press Enter to dismiss"`, hairline bottom countdown strip,
+  WCAG 2.2.1 hover/focus auto-dismiss pause, and OS-modifier/repeat-safe
+  click/`Enter`/`Space`/`Escape` dismiss — completing 7-of-7 overworld toasts)
+  directly below
   `.overworld-vitals` (defensively suppressed in `src/ui/overworld-vitals.css`
   alongside `.overworld-vitals` under `photo="on"` and all 12 `data-*="open"`
   modal/overlay flags: `title`, `credits`, `battle`, `defeat`, `cutscene`,
@@ -9670,22 +9676,31 @@ trunks keep its two exits.
   `campTargetPortraitExpression`: `"worried"` when `life < lifeMax`, `"happy"`
   at full health), a warm coral-rose `6 px` hurt pip (`.journal-camp-target-hurt`,
   `data-hurt="on"|"off"`) on hurt members and on `All` whenever any member is
-  hurt, VoiceOver `aria-label` (`formatCampTargetLabel` / `"All party members"`),
-  roving `ArrowLeft`/`ArrowRight`/`Home`/`End` radio-group focus & selection
-  with `tabindex` management, desktop hover lift, `:focus-visible` ring, and
-  Reduced Motion parity (`src/ui/journal-camp-polish.css`, Milestone 298);
+  hurt, VoiceOver `aria-label` & matching `title` hover tooltips
+  (`formatCampTargetLabel` / `"All party members"`), a `16 px` (`14 px` on
+  compact phone) overlapping smiling circular watercolor portrait stack
+  (`.journal-camp-all-stack` via `createPortraitMedallionStack`, canonical
+  `fae`/`maddie`/`sue`/`jordan` order with strict §1.2 secrecy) on `"all"`
+  (Milestone 552), roving `ArrowLeft`/`ArrowRight`/`Home`/`End` radio-group
+  focus & selection with `tabindex` management, desktop hover lift,
+  `:focus-visible` ring, `@media (forced-colors: active)`, and Reduced Motion
+  parity (`src/ui/journal-camp-polish.css`, Milestones 298 & 552);
   compact `Life X/Y`
-  (`.journal-camp-life`, `data-life`, and `data-low-life="on"|"off"` via
-  `isLowOverworldLife` for a static coral-rose `#b84a4a` border / `#fde6e2`
-  tint caution cue, Milestone 259 / Track E19AF), `Energy A/B`
-  (`.journal-camp-energy`, `data-energy`), and `Magic C/D` (`.journal-camp-magic`,
-  `data-magic`) pills sit beside `Recover`/`Recover All` (`data-camp="recover"`,
+  (`.journal-camp-life`, `role="meter"`, `aria-valuemin="0"`, live
+  `aria-valuemax`/`aria-valuenow`/`aria-label`, `data-life`, and
+  `data-low-life="on"|"off"` via `isLowOverworldLife` for a static coral-rose
+  `#b84a4a` border / `#fde6e2` tint caution cue, Milestones 259 & 552),
+  `Energy A/B` (`.journal-camp-energy`, `role="meter"`, `data-energy`), and
+  `Magic C/D` (`.journal-camp-magic`, `role="meter"`, `data-magic`) pills sit
+  beside `Recover`/`Recover All` (`data-camp="recover"`,
   `castOverworldRecover`) and `Snack`/`Share Snack` (`data-camp="snack"`,
   `useOverworldSnack`) sticker buttons plus an inline `.journal-camp-status`
   live region (cleared on Journal close). Each carried specialty treat pill in
   `.journal-treats-strip` is also an interactive `<button class="journal-treat-pill">`
   (`useOverworldTreat`, disabled when the selected target has full Health,
-  Energy, and Magic), with `:root[data-touch="on"]` enforcing
+  Energy, and Magic, carrying descriptive `title` hover tooltips and emerald
+  `.is-revive` accent styling on revive treats such as `Clover Wake-Up Tea`
+  matching Battle's Treat Tray, Milestone 552), with `:root[data-touch="on"]` enforcing
   `min-height: 44px; padding: 6px 12px` on `.journal-camp-target`,
   `.journal-camp-btn`, and `.journal-treat-pill` after `@media (max-height:
   500px)` for iOS touch parity while leaving desktop layouts unchanged

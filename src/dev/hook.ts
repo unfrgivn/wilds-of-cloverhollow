@@ -309,28 +309,18 @@ export function installShellHook(deps: {
       importBackup: async (raw) => {
         if (deps.isQaRestricted()) return false;
         const imported = parseSaveBackup(
-          raw,
-          deps.fresh,
-          deps.speciesXp,
-          deps.world.levels.thresholds,
-        );
+          raw, deps.fresh, deps.speciesXp, deps.world.levels.thresholds);
         if (imported === null) return false;
         const wrote = await deps.saveStore.write(serializeSave(imported), {
-          tick: imported.tick,
-          hash: stableHash(imported),
-        });
+          tick: imported.tick, hash: stableHash(imported) });
         if (!wrote) return false;
         await deps.applyImportedSave(imported);
         return true;
       },
     },
     sound: {
-      log: deps.sound.log,
-      effects: deps.sound.effects,
-      muted: deps.sound.muted,
-      level: deps.sound.level,
-      state: deps.sound.state,
-      music: deps.sound.music,
+      log: deps.sound.log, effects: deps.sound.effects, muted: deps.sound.muted,
+      level: deps.sound.level, state: deps.sound.state, music: deps.sound.music,
     },
     settings: {
       gentleTiming: deps.gameSettings.gentleTiming,

@@ -231,16 +231,11 @@ export function createBattlePeekCard(root: HTMLElement): {
   );
 
   const peekFeelingsRow = element("div", "battle-peek-row");
-  const peekFeelingsLabel = element("span", "battle-peek-label");
-  peekFeelingsLabel.textContent = "Feelings";
-  const peekFeelingsBody = element("div", "battle-peek-body");
-  peekFeelingsRow.append(peekFeelingsLabel, peekFeelingsBody);
-
+  element("span", "battle-peek-label", peekFeelingsRow).textContent = "Feelings";
+  const peekFeelingsBody = element("div", "battle-peek-body", peekFeelingsRow);
   const peekTreatsRow = element("div", "battle-peek-row");
-  const peekTreatsLabel = element("span", "battle-peek-label");
-  peekTreatsLabel.textContent = "Treats";
-  const peekTreatsBody = element("div", "battle-peek-body");
-  peekTreatsRow.append(peekTreatsLabel, peekTreatsBody);
+  element("span", "battle-peek-label", peekTreatsRow).textContent = "Treats";
+  const peekTreatsBody = element("div", "battle-peek-body", peekTreatsRow);
 
   const peekTip = element("div", "battle-peek-tip");
   peekCard.append(

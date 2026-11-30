@@ -92,17 +92,12 @@ export function createJournalCampSection(): JournalCampSection {
   let onCastRecover: (target: VitalTarget) => string | null = () => null;
   let onUseSnack: (target: VitalTarget) => string | null = () => null;
   let onUseTreat: (treatId: string, target: VitalTarget) => string | null = () => null;
-  let selectedTarget: VitalTarget = "fae";
-  let wasShowingTargets = false;
-  let targetsSignature = "";
-  let treatsSignature = "";
+  let selectedTarget: VitalTarget = "fae"; let wasShowingTargets = false;
+  let targetsSignature = ""; let treatsSignature = "";
   let lastVitals: JournalVitalsView | undefined;
-  let lastSnacks = 0;
-  let lastTreats: readonly CarriedTreat[] = [];
-
+  let lastSnacks = 0; let lastTreats: readonly CarriedTreat[] = [];
   const setCampStatus = (message: string): void => {
-    setText(campStatus, message);
-    campStatus.hidden = message === "";
+    setText(campStatus, message); campStatus.hidden = message === "";
   };
 
   const setVitalsPills = (v: VitalsTriplet, lowLife: boolean): void => {

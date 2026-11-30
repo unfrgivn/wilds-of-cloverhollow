@@ -296,10 +296,7 @@ export type FormationBattleOptions = {
 };
 
 export function buildFormationBattle(
-  world: World,
-  state: State,
-  critterIds: readonly string[],
-  options: FormationBattleOptions = {},
+  world: World, state: State, critterIds: readonly string[], options: FormationBattleOptions = {},
 ): Battle {
   if (critterIds.length === 0) throw new Error("Formation battle requires at least one critter");
   const critters: Critter[] = critterIds.map((id) => {
@@ -311,15 +308,10 @@ export function buildFormationBattle(
   if (lead === undefined) throw new Error("Formation battle missing lead critter");
   const foes: BattleFoe[] = critters.map((critter, index) => {
     const calm = index === 0 && options.surpriseCalm !== undefined
-      ? Math.min(critter.calmMax - 1, Math.max(0, options.surpriseCalm))
-      : 0;
+      ? Math.min(critter.calmMax - 1, Math.max(0, options.surpriseCalm)) : 0;
     return {
-      critterId: critter.id,
-      calm,
-      calmMax: critter.calmMax,
-      soothed: false,
-      feelings: [],
-      windUp: null,
+      critterId: critter.id, calm, calmMax: critter.calmMax,
+      soothed: false, feelings: [], windUp: null,
     };
   });
   const names = critters.map((item) => item.name).join(" & ");

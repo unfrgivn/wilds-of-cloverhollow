@@ -80,12 +80,7 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
       let stamina: { current: number; max: number } | null = null;
       if (showStamina) {
         stamina = syncScaledIcons(
-          staminaBolts,
-          staminaCount,
-          params.stamina ?? staminaMax,
-          staminaMax,
-          energyBoltIcon,
-        );
+          staminaBolts, staminaCount, params.stamina ?? staminaMax, staminaMax, energyBoltIcon);
         setAttribute(staminaRow, "aria-valuemax", String(stamina.max));
         setAttribute(staminaRow, "aria-valuenow", String(stamina.current));
         setAttribute(staminaRow, "aria-label", `Energy ${stamina.current} of ${stamina.max}`);
@@ -99,12 +94,7 @@ export function createBattleEnergyMeter(): BattleEnergyMeter {
       let magic: { current: number; max: number } | null = null;
       if (showMagic) {
         magic = syncScaledIcons(
-          magicStars,
-          magicCount,
-          params.magic ?? magicMax,
-          magicMax,
-          magicStarIcon,
-        );
+          magicStars, magicCount, params.magic ?? magicMax, magicMax, magicStarIcon);
         setAttribute(magicRow, "aria-valuemax", String(magic.max));
         setAttribute(magicRow, "aria-valuenow", String(magic.current));
         setAttribute(magicRow, "aria-label", `Magic ${magic.current} of ${magic.max}`);

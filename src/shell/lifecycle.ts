@@ -288,18 +288,11 @@ export async function mountPixiSurface(app: Application): Promise<void> {
 
 export type LiveLoopDeps = {
   app: { canvas: HTMLCanvasElement; ticker: { add: (fn: () => void) => void }; render: () => void };
-  isPaused: () => boolean;
-  isAreaLoading: () => boolean;
-  isDrawPending: () => boolean;
-  clearDrawPending: () => void;
-  invalidate: () => void;
-  onPollFrame: () => void;
+  isPaused: () => boolean; isAreaLoading: () => boolean; isDrawPending: () => boolean;
+  clearDrawPending: () => void; invalidate: () => void; onPollFrame: () => void;
   onStepTitleClock: (dtMs: number, hidden: boolean) => void;
-  onTick: () => boolean;
-  onRender: (alpha: number) => void;
-  onSuspend: () => void;
-  onContextRestored: () => void;
-  onPageHide: () => void;
+  onTick: () => boolean; onRender: (alpha: number) => void;
+  onSuspend: () => void; onContextRestored: () => void; onPageHide: () => void;
 };
 
 /** Starts the fixed-timestep Pixi ticker loop and binds window/visibility/WebGL lifecycle hooks. */

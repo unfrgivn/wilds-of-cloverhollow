@@ -68,20 +68,15 @@ function stepTick(
   world: World, state: State, input: ActionFrame, gentleTiming: boolean,
   textSpeed: TextSpeed | undefined, weatherMode: CozyWeatherMode, bossSignatureChecks: boolean,
 ): { state: State; events: Event[] } {
-  if (state.finale === "credits") {
-    return {
-      state: { ...state, tick: state.tick + 1, previousInput: { ...input },
-        motion: { ...state.motion, moving: false }, party: restingParty(state.party) },
-      events: [],
-    };
-  }
+  if (state.finale === "credits") return {
+    state: { ...state, tick: state.tick + 1, previousInput: { ...input },
+      motion: { ...state.motion, moving: false }, party: restingParty(state.party) }, events: [],
+  };
   const area = world.areas[state.area];
   if (area === undefined) throw new Error(`Unknown state area: ${state.area}`);
-  if (state.battle !== null) {
-    return { state: stepBattle(
-      world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
-    ), events: [] };
-  }
+  if (state.battle !== null) return { state: stepBattle(
+    world, state, input, gentleTiming, textSpeed, weatherMode, bossSignatureChecks,
+  ), events: [] };
   if (state.arcade !== null) {
     const nextBase = { ...state, tick: state.tick + 1, previousInput: { ...input },
       motion: { ...state.motion, moving: false }, party: restingParty(state.party) };
@@ -339,16 +334,14 @@ export function step(
   const calmsDelta = totalCalmsCount(staged) - totalCalmsCount(state);
   const afterCalmGarden = calmsDelta > 0 && staged.garden !== undefined
     ? advanceGardenOnCalm(
-        world.garden, staged, calmsDelta, gardenDewBonusForWeather(staged.tick, weatherMode),
-      )
+        world.garden, staged, calmsDelta, gardenDewBonusForWeather(staged.tick, weatherMode))
     : staged;
   const afterGarden = afterCalmGarden.garden !== undefined
     ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden;
   const levelUps = levelUpEvents(world, state, afterGarden);
   let postLevelState = afterGarden;
-  for (const event of levelUps) {
+  for (const event of levelUps)
     if (event.type === "level-up")
       postLevelState = restoreMemberFullVitals(postLevelState, event.member);
-  }
   return { state: postLevelState, events: [...result.events, ...levelUps] };
 }

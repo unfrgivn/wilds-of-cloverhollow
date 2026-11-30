@@ -311,38 +311,21 @@ export function createAmbiencePlayer(
 
   return {
     setBed: (bed) => {
-      if (bed === desiredBed) {
-        sync();
-        return;
-      }
-      desiredBed = bed;
+      if (bed !== desiredBed) desiredBed = bed;
       sync();
     },
     setWeather: (weather) => {
-      if (weather === desiredWeather) {
-        weatherLayer.sync(mixActive);
-        return;
-      }
-      desiredWeather = weather;
-      weatherLayer.setWeather(weather);
-      sync();
+      if (weather === desiredWeather) { weatherLayer.sync(mixActive); return; }
+      desiredWeather = weather; weatherLayer.setWeather(weather); sync();
     },
-    setMix: (next) => {
-      mixActive = next.active;
-      mixGain = next.gain;
-      sync();
-    },
+    setMix: (next) => { mixActive = next.active; mixGain = next.gain; sync(); },
     setWarmFilter: (warm) => {
       if (warm === warmActive) return;
       warmActive = warm;
       const now = context.currentTime;
       if (warmFilter !== null) {
-        rampParam(
-          warmFilter.frequency,
-          warmActive ? AMBIENCE_JOURNAL_FILTER_HZ : AMBIENCE_OPEN_FILTER_HZ,
-          now,
-          0.3,
-        );
+        rampParam(warmFilter.frequency,
+          warmActive ? AMBIENCE_JOURNAL_FILTER_HZ : AMBIENCE_OPEN_FILTER_HZ, now, 0.3);
       }
       rampParam(warmGain.gain, warmActive ? AMBIENCE_JOURNAL_GAIN_SCALE : 1, now, 0.3);
     },

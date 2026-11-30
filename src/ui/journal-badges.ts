@@ -41,30 +41,22 @@ export function createJournalBadgesShowcase(options?: {
   const onToggle = (id: string): void => options?.onToggleBadge?.(id);
   const onBuy = (id: string): void => options?.onBuyBadge?.(id);
 
-  const overlay = element("div", "journal-pins-overlay");
-  overlay.hidden = true;
-  const card = element("article", "journal-pins-card");
-  card.tabIndex = -1;
-  card.setAttribute("role", "dialog");
-  card.setAttribute("aria-modal", "true");
+  const overlay = element("div", "journal-pins-overlay"); overlay.hidden = true;
+  const card = element("article", "journal-pins-card"); card.tabIndex = -1;
+  card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-label", "Backpack Charm Pins");
-
   const head = element("div", "journal-pins-head");
   const titleWrap = element("div", "journal-pins-title-wrap");
-  const title = element("h3", "journal-pins-title");
-  title.textContent = "BACKPACK CHARM PINS";
+  const title = element("h3", "journal-pins-title"); title.textContent = "BACKPACK CHARM PINS";
   const metaWrap = element("div", "journal-pins-meta");
   const ppPill = element("div", "journal-pins-pp");
-  ppPill.setAttribute("aria-live", "polite");
-  ppPill.setAttribute("aria-atomic", "true");
+  ppPill.setAttribute("aria-live", "polite"); ppPill.setAttribute("aria-atomic", "true");
   const ppText = element("span", "journal-pins-pp-text");
   const ppDots = element("span", "journal-pins-pp-dots");
-  ppDots.setAttribute("aria-hidden", "true");
-  ppPill.append(ppText, ppDots);
+  ppDots.setAttribute("aria-hidden", "true"); ppPill.append(ppText, ppDots);
   const coinsPill = element("span", "journal-pins-coins");
   const countPill = element("span", "journal-pins-count");
-  countPill.setAttribute("aria-live", "polite");
-  countPill.setAttribute("aria-atomic", "true");
+  countPill.setAttribute("aria-live", "polite"); countPill.setAttribute("aria-atomic", "true");
   metaWrap.append(ppPill, coinsPill, countPill);
   const curator = createPortraitMedallion("fae", "happy", {
     size: 34, className: "journal-badges-curator",

@@ -317,24 +317,17 @@ export function creditsSummary(
 ): string[] {
   const progress = journalProgress(world, state);
   const pills: string[] = [];
-  if (valleyCompletion(progress).complete) {
-    pills.push("★ 100% Valley Explorer!");
-  }
-  if (progress.stickers.owned > 0) {
+  if (valleyCompletion(progress).complete) pills.push("★ 100% Valley Explorer!");
+  if (progress.stickers.owned > 0)
     pills.push(`${progress.stickers.owned}/${progress.stickers.total} Stickers`);
-  }
-  if (progress.gems.owned > 0) {
+  if (progress.gems.owned > 0)
     pills.push(`${progress.gems.owned}/${progress.gems.total} Star Gems`);
-  }
-  if (progress.fish.owned > 0) {
+  if (progress.fish.owned > 0)
     pills.push(`${progress.fish.owned}/${progress.fish.total} Fish`);
-  }
-  if (progress.keepsakes.owned > 0) {
+  if (progress.keepsakes.owned > 0)
     pills.push(`${progress.keepsakes.owned}/${progress.keepsakes.total} Keepsakes`);
-  }
-  if (progress.prizes.owned > 0) {
+  if (progress.prizes.owned > 0)
     pills.push(`${progress.prizes.owned}/${progress.prizes.total} Prizes`);
-  }
   const h2h = heartToHeartSummary(world, { ink: state.ink, stickers: state.stickers,
     party: state.party ?? [], finale: state.finale ?? null });
   if (h2h.completed > 0) pills.push(`${h2h.completed}/${h2h.total} Hearts`);

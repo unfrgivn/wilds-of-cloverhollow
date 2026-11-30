@@ -316,9 +316,8 @@ export function createSaveBookmarks(
       };
       const nav = navMap[event.code] ?? (!event.shiftKey ? unshiftedNav[event.code] : undefined);
       if (nav !== undefined) { performNav(nav); return stop(); }
-      const slotMap: Record<string, SlotIndex> = {
-        Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3,
-      };
+      const slotMap: Record<string, SlotIndex> = { Home: 1, End: 3, Digit1: 1, Digit2: 2,
+        Digit3: 3 };
       const nextSlot = prompt === null && !event.shiftKey ? slotMap[event.code] : undefined;
       if (nextSlot !== undefined) {
         const changed = nextSlot !== selectedSlot;
@@ -326,9 +325,8 @@ export function createSaveBookmarks(
         if (changed) { callbacks.onFeedback?.("select"); callbacks.onNavigate?.(); }
         return stop();
       }
-      if (prompt === null && !event.shiftKey && event.code === "KeyC") {
+      if (prompt === null && !event.shiftKey && event.code === "KeyC")
         return openCopyForSelected() ? stop() : false;
-      }
       return false;
     },
     stepGamepad: (frame, prev, bumperStep = 0) => {

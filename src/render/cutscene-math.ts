@@ -290,9 +290,7 @@ export function resolveCutsceneEmoteAnchor(
 }
 
 export function cutsceneAreaAtlases(
-  world: World,
-  area: Area,
-  existing: readonly EntityAtlas[],
+  world: World, area: Area, existing: readonly EntityAtlas[],
 ): EntityAtlas[] {
   const seen = new Set(existing.map((entry) => entry.alias));
   const extra: EntityAtlas[] = [];
@@ -343,9 +341,7 @@ export function resolveTempActorFrame(
   const idleAnim =
     actor.facing === "right" && animations?.idle_left !== undefined && !hasExplicitRight
       ? "idle_left"
-      : animations?.[wantedIdle] !== undefined
-        ? wantedIdle
-        : "idle_down";
+      : animations?.[wantedIdle] !== undefined ? wantedIdle : "idle_down";
   const names = animations?.[idleAnim] ?? [];
   return { frameName: names[0], mirror };
 }

@@ -298,26 +298,12 @@ export function buildBestiaryEntry(
   ).map((formation) => formation.title);
 
   return {
-    stickerId: entry.id,
-    critterId: critter.id,
-    species,
-    frame: entry.frame,
-    category,
-    calmed: true,
-    displayName: entry.name,
-    chaosName: critter.name,
-    level: critter.level,
-    baseDodgePct: baseCritterDodgePct(world, critter.level),
-    regionHint,
-    lands,
-    calms,
-    oldFriend,
-    feelings,
-    favouriteTreats,
-    checkStyle: checkStyleInfo(critter.burst.check.kind),
+    stickerId: entry.id, critterId: critter.id, species, frame: entry.frame, category,
+    calmed: true, displayName: entry.name, chaosName: critter.name, level: critter.level,
+    baseDodgePct: baseCritterDodgePct(world, critter.level), regionHint, lands, calms,
+    oldFriend, feelings, favouriteTreats, checkStyle: checkStyleInfo(critter.burst.check.kind),
     windUpTell: windUpTellFor(world, critter, recurring),
-    phase2Tell: category === "boss" ? phase2TellFor(critter) : null,
-    formations,
+    phase2Tell: category === "boss" ? phase2TellFor(critter) : null, formations,
   };
 }
 

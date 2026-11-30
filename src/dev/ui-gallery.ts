@@ -64,12 +64,9 @@ if (insetValues?.length === 4 && insetValues.every(Number.isFinite)) {
   document.documentElement.style.setProperty("--safe-bottom", `${bottom}px`);
   document.documentElement.style.setProperty("--safe-left", `${left}px`);
 }
-if (params.get("touch") === "1") {
-  mountTouchControls();
-}
+if (params.get("touch") === "1") mountTouchControls();
 const stage = document.createElement("div");
-stage.className = "gallery-stage";
-root.append(stage);
+stage.className = "gallery-stage"; root.append(stage);
 const dialogue = createDialogueBox(stage);
 const credits = createCredits(root);
 const prompt = createPrompt(stage);
@@ -242,15 +239,11 @@ check.onSpinArrow((dir) => {
 check.onSnagConfirm(() => {
   root.dataset.snagCount = String(Number(root.dataset.snagCount ?? "0") + 1);
 });
-dialogue.onChoose((index) => {
-  root.dataset.chosen = String(index);
-});
+dialogue.onChoose((index) => { root.dataset.chosen = String(index); });
 
 const galleryTalk = galleryBattleTalk(state);
 const tennisBall = (index: 0 | 1): AtlasImage => atlasImage(
-  toysJson,
-  toysAtlasSrc,
-  index === 0 ? "tennis-ball-01" : "tennis-ball-02",
+  toysJson, toysAtlasSrc, index === 0 ? "tennis-ball-01" : "tennis-ball-02",
 );
 
 function renderGalleryState(): void {
@@ -337,19 +330,9 @@ const backgrounds = [...document.body.querySelectorAll<HTMLElement>("*")]
   .filter((element) => element.checkVisibility())
   .map((element) => getComputedStyle(element).backgroundImage);
 const decoded = (src: string): Promise<void> => {
-  const image = new Image();
-  image.src = src;
-  return image.decode();
+  const image = new Image(); image.src = src; return image.decode();
 };
 void Promise.all([document.fonts.ready, ...arcadeArt
   .filter((src) => backgrounds.some((image) => image.includes(src))).map(decoded)])
-  .then(
-    () =>
-      new Promise<void>((resolve) => {
-        window.requestAnimationFrame(() => resolve());
-      }),
-  )
-  .then(() => {
-    renderGalleryState();
-    root.dataset.ready = "true";
-  });
+  .then(() => new Promise<void>((resolve) => { window.requestAnimationFrame(() => resolve()); }))
+  .then(() => { renderGalleryState(); root.dataset.ready = "true"; });

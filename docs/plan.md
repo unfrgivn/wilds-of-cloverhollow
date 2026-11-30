@@ -18378,5 +18378,41 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0` DOM
   churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 566: Rainbow Star Gem Geode Bar Interactive Jump-to-Gem Pips (`src/ui/journal-gems-card.ts`, `src/ui/journal-gems-ledger.ts`, `src/ui/journal-gems-filters.css`) + Heart-to-Hearts Spotlight & Tile Tooltips (`src/ui/journal-hearts-art.ts`) + Cast Yearbook Live Voice Audition Progress Sweep (`src/ui/journal-cast-voice.{ts,css}`) **Status:** ✅ Completed (2026-11-30)
+- Elevates three beloved Field Treasures encyclopedias with zero new CSS files
+  and zero circular imports inside `ui-journal-modals`:
+  - **Rainbow Star Gem Geode Jump-Bar (`src/ui/journal-gems-card.ts` `155`,
+    `src/ui/journal-gems-ledger.ts` `215`, `src/ui/journal-gems-filters.css`
+    `167`):** exported pure `geodePipLabel`, upgraded all 7 Geode pips into
+    explicit `<button type="button">` faceted crystal jump buttons (`>= 45×45
+    px` touch targets fitting on one clean row at `874×402`!) that auto-reset
+    any hiding filter to `All`, focus & scroll to the matching Star Gem card,
+    and pulse a non-scaling golden `.is-jump-highlight` border glow.
+  - **Heart-to-Hearts Campfire Keepsake Spotlight & Tiles
+    (`src/ui/journal-hearts-art.ts` `223`):** wired exact live keyboard shortcut
+    `title` tooltips on Back (`(Esc)`), Prev (`(← / [)`), and Next (`(→ / ])`)
+    plus shared / ready / locked (strict `spec.md` §1.2 Milo-nameless!) tile
+    tooltips.
+  - **Cast Yearbook Live Voice Audition Sweep (`src/ui/journal-cast-voice.ts`
+    `184`, `src/ui/journal-cast-voice.css` `143`):** mounted a non-scaling
+    green-to-gold `width: 0% -> 100%` bottom progress sweep inside `Say Hello!`
+    while `.is-speaking` (dual Reduced Motion & forced-colors parity!) plus
+    descriptive `Voice timbre:` tooltip on `.journal-cast-timbre`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero save-version bumps, and zero replay
+  hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m566-geode-jump-1280.jpg`, `m566-geode-jump-874.jpg`, and
+  `m566-cast-voice-sweep-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 384 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.73 kB`, max
+  non-vendor `429.73 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 40/40
+  Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

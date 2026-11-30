@@ -99,6 +99,9 @@ export function buildGemTile(entry: StarGemEntry): HTMLDivElement {
     ? `${entry.name} (${entry.areaName}) — Found: ${entry.foundNote}`
     : `Undiscovered Star Gem (${entry.areaName}) — Not yet found: ${entry.hint}`;
   setAttribute(tile, "aria-label", ariaLabel);
+  tile.title = entry.found
+    ? `${entry.name} (${entry.areaName})`
+    : `Undiscovered Star Gem · ${entry.areaName}`;
   setAttribute(tile, "data-gem", entry.id);
   setAttribute(tile, "data-found", String(entry.found));
   const iconWrap = element("div", "journal-gem-icon-wrap");
@@ -123,14 +126,30 @@ export function buildGemTile(entry: StarGemEntry): HTMLDivElement {
   return tile;
 }
 
-export function buildGeodePip(entry: StarGemEntry): HTMLSpanElement {
+/** Accessible label and hover tooltip for an interactive Rainbow Geode jump pip. */
+export function geodePipLabel(entry: Pick<StarGemEntry, "name" | "areaName" | "found">): string {
+  return entry.found
+    ? `${entry.name} (${entry.areaName}) — Jump to Star Gem`
+    : `Undiscovered Star Gem (${entry.areaName}) — Jump to hint`;
+}
+
+export function buildGeodePip(
+  entry: StarGemEntry,
+  onSelect?: (id: string) => void,
+): HTMLButtonElement {
   const cls = entry.found
     ? "journal-gems-geode-pip is-found"
     : "journal-gems-geode-pip is-missing";
-  const pip = element("span", cls);
-  setAttribute(pip, "aria-hidden", "true");
+  const pip = element("button", cls);
+  pip.type = "button";
+  const label = geodePipLabel(entry);
+  setAttribute(pip, "aria-label", label);
+  pip.title = label;
   setAttribute(pip, "data-gem", entry.id);
   setAttribute(pip, "data-found", String(entry.found));
-  if (entry.found) pip.style.backgroundColor = entry.color;
+  const dot = element("span", "journal-gems-geode-dot", pip);
+  setAttribute(dot, "aria-hidden", "true");
+  if (entry.found) dot.style.backgroundColor = entry.color;
+  pip.addEventListener("click", () => onSelect?.(entry.id));
   return pip;
 }

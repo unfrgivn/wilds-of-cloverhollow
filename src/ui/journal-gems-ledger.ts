@@ -13,7 +13,7 @@ import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-m
 import type { StarGemEntry } from "../core/journal";
 
 export {
-  GEM_LEDGER_FILTERS, createStarGemIcon, emptyGemFilterMessage, filterStarGems,
+  GEM_LEDGER_FILTERS, createStarGemIcon, emptyGemFilterMessage, filterStarGems, geodePipLabel,
   stepGemLedgerFilter, type GemLedgerFilter,
 } from "./journal-gems-card";
 
@@ -75,7 +75,15 @@ export function createJournalGemsLedger(options?: {
   let openState = false; let signature = ""; let activeFilter: GemLedgerFilter = "all";
   let latestGems: readonly StarGemEntry[] | undefined; let tiles: HTMLDivElement[] = [];
   let returnFocusEl: HTMLElement | null = null;
+  let highlightTimer: ReturnType<typeof setTimeout> | null = null;
+  let highlightedTile: HTMLDivElement | null = null;
+  const clearJumpHighlight = (): void => {
+    if (highlightTimer !== null) { clearTimeout(highlightTimer); highlightTimer = null; }
+    highlightedTile?.classList.remove("is-jump-highlight");
+    highlightedTile = null;
+  };
   const clear = (): void => {
+    clearJumpHighlight();
     returnFocusEl = null; activeFilter = "all"; signature = "";
     if (!openState && overlay.hidden) return;
     openState = false; overlay.hidden = true;
@@ -84,6 +92,21 @@ export function createJournalGemsLedger(options?: {
     if (!openState && overlay.hidden) return;
     const target = returnFocusEl; clear(); options?.onVisibilityChange?.(false);
     if (isFocusableTarget(target)) target.focus({ preventScroll: true });
+  };
+  const focusGem = (gemId: string): void => {
+    if (!openState || latestGems === undefined) return;
+    if (!tiles.some((tile) => tile.getAttribute("data-gem") === gemId)) {
+      activeFilter = "all";
+      sync(latestGems);
+    }
+    const target = tiles.find((tile) => tile.getAttribute("data-gem") === gemId);
+    if (target === undefined) return;
+    clearJumpHighlight();
+    target.focus({ preventScroll: true });
+    target.scrollIntoView?.({ block: "nearest" });
+    target.classList.add("is-jump-highlight");
+    highlightedTile = target;
+    highlightTimer = setTimeout(clearJumpHighlight, 1400);
   };
   const sync = (gems: readonly StarGemEntry[] | undefined): void => {
     latestGems = gems;
@@ -112,7 +135,7 @@ export function createJournalGemsLedger(options?: {
     setAttribute(geode, "aria-valuenow", String(foundCount));
     setAttribute(geode, "aria-label",
       `Rainbow Geode charge: ${foundCount} of ${total} Star Gems found`);
-    geode.replaceChildren(geodeLabel, ...gems.map(buildGeodePip));
+    geode.replaceChildren(geodeLabel, ...gems.map((entry) => buildGeodePip(entry, focusGem)));
     tiles = filterStarGems(gems, activeFilter).map(buildGemTile);
     grid.replaceChildren(...tiles); grid.hidden = tiles.length === 0;
     emptyNote.hidden = tiles.length > 0;
@@ -124,6 +147,7 @@ export function createJournalGemsLedger(options?: {
   };
 
   const selectFilter = (next: GemLedgerFilter, focusPill: boolean): void => {
+    clearJumpHighlight();
     if (activeFilter !== next) card.scrollTop = 0;
     activeFilter = next; sync(latestGems);
     if (focusPill) filterBtns[next].focus({ preventScroll: true });
@@ -159,7 +183,9 @@ export function createJournalGemsLedger(options?: {
       const active = document.activeElement;
       if (isModalActivateKey(event) && active === closeBtn) { stop(); close(); return true; }
       if (isModalActivateKey(event) && active instanceof HTMLButtonElement &&
-        filterGroup.contains(active)) { stop(); active.click(); return true; }
+        (filterGroup.contains(active) || geode.contains(active))) {
+        stop(); active.click(); return true;
+      }
       const bDelta = modalBracketDelta(event);
       if (bDelta !== 0) {
         stop(); selectFilter(stepGemLedgerFilter(activeFilter, bDelta), true); return true;

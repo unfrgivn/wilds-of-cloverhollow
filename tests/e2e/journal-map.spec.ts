@@ -3519,4 +3519,263 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Rainbow Geode jump pips, Heart Spotlight tooltips & Cast Yearbook voice sweep",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedCraftState = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: {
+            ...inkObj.variablesState,
+            gem_park: true,
+            gem_bay: true,
+            ate_breakfast: true,
+            sue_joined: true,
+            jordan_joined: true,
+            has_lantern: true,
+            bluebird_calmed: true,
+            clubhouse_claimed: true,
+            h2h_fae_maddie_done: true,
+            h2h_fae_sue_done: true,
+          },
+        });
+        const payload = JSON.stringify({ version: 11, state: { ...cur, ink: nextInk } });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const verifyGeodeJump = async (
+        target: Page,
+        viewportWidth: number,
+        touch: boolean,
+      ): Promise<void> => {
+        const card = target.locator(".journal-gems-card");
+        await expect(card).toBeVisible();
+        await expect(card.locator(".journal-gems-curator")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        const pips = card.locator("button.journal-gems-geode-pip");
+        await expect(pips).toHaveCount(7);
+        for (let i = 0; i < 7; i += 1) {
+          const pip = pips.nth(i);
+          await expect(pip).toHaveAttribute("type", "button");
+          const aria = (await pip.getAttribute("aria-label")) ?? "";
+          expect(aria).toMatch(/— Jump to (Star Gem|hint)$/);
+          await expect(pip).toHaveAttribute("title", aria);
+          if (touch) {
+            const box = await pip.boundingBox();
+            if (box === null) throw new Error(`Missing bounding box on touch geode pip ${i}`);
+            expect(box.width).toBeGreaterThanOrEqual(44);
+            expect(box.height).toBeGreaterThanOrEqual(44);
+          }
+        }
+
+        // Verify gem tile hover tooltips (found + hidden).
+        await expect(card.locator('.journal-gem-tile[data-found="true"]').first()).toHaveAttribute(
+          "title",
+          /^.+ \(.+\)$/,
+        );
+        await expect(card.locator('.journal-gem-tile[data-found="false"]').first()).toHaveAttribute(
+          "title",
+          /^Undiscovered Star Gem · .+$/,
+        );
+
+        // Filter to Found -> click a hidden Geode pip -> filter resets to All + target focused.
+        await card.locator('[data-gem-filter="found"]').click();
+        await expect(card.locator(".journal-gem-tile")).toHaveCount(2);
+
+        const hiddenPip = card.locator('button.journal-gems-geode-pip[data-found="false"]').first();
+        const targetGemId = (await hiddenPip.getAttribute("data-gem")) ?? "";
+        expect(targetGemId.length).toBeGreaterThan(0);
+        await hiddenPip.click();
+
+        await expect(card.locator('[data-gem-filter="all"]')).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+        await expect(card.locator(".journal-gem-tile")).toHaveCount(7);
+        const jumpedTile = card.locator(`.journal-gem-tile[data-gem="${targetGemId}"]`);
+        await expect(jumpedTile).toBeFocused();
+        await expect(jumpedTile).toHaveClass(/is-jump-highlight/);
+
+        const fit = await card.evaluate((node, vw) => {
+          const bar = node.querySelector(".journal-gems-toolbar");
+          const geode = node.querySelector(".journal-gems-geode");
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            cardOverflow: node.scrollWidth - node.clientWidth,
+            barOverflow: bar === null ? -1 : bar.scrollWidth - bar.clientWidth,
+            geodeOverflow: geode === null ? -1 : geode.scrollWidth - geode.clientWidth,
+          };
+        }, viewportWidth);
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.barOverflow).toBeLessThanOrEqual(1);
+        expect(fit.geodeOverflow).toBeLessThanOrEqual(1);
+      };
+
+      // 1. Desktop 1280x720: Star Gem Geode Jump + Heart Spotlight tooltips + Cast Voice Sweep.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "woods");
+      await seedCraftState(page);
+      await runQaCommands(page, ["keepsakes on"]);
+
+      await press(page, "j");
+      await expect(page.locator(".journal-book")).toBeVisible();
+      await page.locator(".journal-gems").click();
+      await verifyGeodeJump(page, 1280, false);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m566-geode-jump-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Close Star Gem Ledger -> Field Treasures -> Heart-to-Hearts Spotlight tooltips.
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".journal-gems-card")).toBeHidden();
+      await page.locator(".journal-map-tab").click();
+      await page.locator(".journal-treasures-btn").click();
+      await page.locator(".journal-hearts-btn").click();
+
+      const heartsCard = page.locator(".journal-hearts-card");
+      await expect(heartsCard).toBeVisible();
+      await expect(
+        heartsCard.locator('.journal-heart-tile[data-heart="fae-maddie"]'),
+      ).toHaveAttribute("title", /^Read ".+" keepsake memory \(Enter\)$/);
+      await expect(
+        heartsCard.locator('.journal-heart-tile[data-heart-state="ready"]').first(),
+      ).toHaveAttribute("title", /^Ready to share at .+$/);
+      const lockedTitle =
+        (await heartsCard
+          .locator('.journal-heart-tile[data-heart="sanctuary-encore"]')
+          .getAttribute("title")) ?? "";
+      expect(lockedTitle).toMatch(/^Locked — /);
+      expect(lockedTitle).not.toMatch(/milo/i);
+
+      await heartsCard.locator('.journal-heart-tile[data-heart="fae-maddie"]').click();
+      const spot = heartsCard.locator(".journal-hearts-spotlight");
+      await expect(spot).toBeVisible();
+      await expect(spot.locator(".journal-hearts-spot-back")).toHaveAttribute(
+        "title",
+        "Back to Heart-to-Hearts album (Esc)",
+      );
+      await expect(spot.locator('[data-spot-nav="prev"]')).toHaveAttribute(
+        "title",
+        "Previous memory (← / [)",
+      );
+      await expect(spot.locator('[data-spot-nav="next"]')).toHaveAttribute(
+        "title",
+        "Next memory (→ / ])",
+      );
+
+      // Close Heart-to-Hearts -> open Cast Yearbook -> verify timbre tooltip & live voice sweep.
+      await page.keyboard.press("Escape");
+      await expect(spot).toBeHidden();
+      await page.keyboard.press("Escape");
+      await expect(heartsCard).toBeHidden();
+      await page.locator(".journal-cast-btn").click();
+
+      const castCard = page.locator(".journal-cast-card");
+      await expect(castCard).toBeVisible();
+      await expect(castCard.locator(".portrait-medallion").first()).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      await expect(castCard.locator(".journal-cast-timbre")).toHaveAttribute(
+        "title",
+        /^Voice timbre: .+$/,
+      );
+
+      await page.waitForFunction(() => {
+        const el = document.querySelector(".journal-cast-card");
+        return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+      });
+      const voiceBtn = castCard.locator(".journal-cast-voice-btn");
+      await voiceBtn.click();
+      await expect(voiceBtn).toHaveClass(/is-speaking/);
+      const voiceFill = voiceBtn.locator(".journal-cast-voice-progress-fill");
+      await expect(voiceFill).toBeVisible();
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.waitForTimeout(160);
+        await page.screenshot({
+          path: "art/review/m566-cast-voice-sweep-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      // 2. Phone touch 874x402: all 7 Geode pips >= 44px with zero horizontal overflow.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "woods");
+        await seedCraftState(phonePage);
+        const menuBox = await phonePage.locator(".touch-menu").boundingBox();
+        if (menuBox === null) throw new Error(".touch-menu is not visible");
+        await phonePage.touchscreen.tap(
+          menuBox.x + menuBox.width / 2,
+          menuBox.y + menuBox.height / 2,
+        );
+        await step(phonePage, 2);
+        await expect(phonePage.locator(".journal-book")).toBeVisible();
+        await phonePage.locator(".journal-gems").click();
+        await verifyGeodeJump(phonePage, 874, true);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m566-geode-jump-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

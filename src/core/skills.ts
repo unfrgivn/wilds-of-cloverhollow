@@ -25,32 +25,13 @@ export function isSkillVfxStyle(value: unknown): value is SkillVfxStyle {
   return typeof value === "string" && SKILL_VFX_STYLES.some((style) => style === value);
 }
 
-export type SkillStatusRider = {
-  id: BattleStatusId;
-  turns: number;
-  on: "great" | "hit";
-};
-
-export type SkillGoodStatusRider = {
-  id: BattleStatusId;
-  turns: number;
-};
-
-export type PartySupportStatus = {
-  id: "bubbled" | "giddy";
-  turns: number;
-};
+export type SkillStatusRider = { id: BattleStatusId; turns: number; on: "great" | "hit" };
+export type SkillGoodStatusRider = { id: BattleStatusId; turns: number };
+export type PartySupportStatus = { id: "bubbled" | "giddy"; turns: number };
 
 type SkillBase = {
-  id: SkillId;
-  actorId: string;
-  label: string;
-  kind: SkillKind;
-  unlockLevel: number;
-  mpCost: number;
-  rest: number;
-  vfxStyle: SkillVfxStyle;
-  summary: string;
+  id: SkillId; actorId: string; label: string; kind: SkillKind; unlockLevel: number;
+  mpCost: number; rest: number; vfxStyle: SkillVfxStyle; summary: string;
 };
 
 export type OffensiveCharacterSkill = SkillBase & {

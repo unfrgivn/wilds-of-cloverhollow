@@ -92,6 +92,7 @@ export function createJournalRibbonsShowcase(options?: {
   });
   titleWrap.append(curators, createHeaderRibbonEmblem("journal-ribbons-emblem"), title, count);
   const closeBtn = makeRibbonButton("journal-ribbons-close", "Close Valley Merit Ribbons", "×");
+  closeBtn.title = "Close Valley Merit Ribbons (Esc)";
   head.append(closeBtn);
   const filterBar = element("div", "journal-ribbons-filters", card);
   setAttribute(filterBar, "role", "group");
@@ -105,11 +106,13 @@ export function createJournalRibbonsShowcase(options?: {
       "journal-ribbons-filter", "Show ribbons still to earn", "To Earn · 20",
     ),
   };
-  for (const key of RIBBON_TAPESTRY_FILTERS) {
-    setAttribute(filterBtns[key], "data-ribbon-filter", key);
-    setAttribute(filterBtns[key], "aria-pressed", key === "all" ? "true" : "false");
-    filterBar.append(filterBtns[key]);
-  }
+  RIBBON_TAPESTRY_FILTERS.forEach((key, idx) => {
+    const btn = filterBtns[key];
+    setAttribute(btn, "data-ribbon-filter", key);
+    setAttribute(btn, "aria-pressed", key === "all" ? "true" : "false");
+    btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`;
+    filterBar.append(btn);
+  });
   const meter = createJournalMeterBar(filterBar, "emerald", "Valley Merit Ribbons earned");
   const grid = element("div", "journal-ribbons-grid", card); setAttribute(grid, "role", "list");
   const emptyNote = element("p", "journal-ribbons-empty", card); emptyNote.hidden = true;

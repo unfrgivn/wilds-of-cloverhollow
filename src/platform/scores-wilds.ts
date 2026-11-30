@@ -335,14 +335,8 @@ const bossScore: Score = {
 export { frontierScores };
 
 export const wildsScores = {
-  hills: frontierScores.hills,
-  sanctuary: frontierScores.sanctuary,
-  bay: frontierScores.bay,
-  pass: frontierScores.pass,
-  cavern: frontierScores.cavern,
-  woods: woodsScore,
-  enchanted: enchantedScore,
-  "enchanted-calm": enchantedCalmScore,
-  battle: battleScore,
-  boss: bossScore,
+  hills: frontierScores.hills, sanctuary: frontierScores.sanctuary, bay: frontierScores.bay,
+  pass: frontierScores.pass, cavern: frontierScores.cavern, woods: woodsScore,
+  enchanted: enchantedScore, "enchanted-calm": enchantedCalmScore,
+  battle: battleScore, boss: bossScore,
 };

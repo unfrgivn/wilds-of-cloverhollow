@@ -111,18 +111,11 @@ export function createJournalCampSection(): JournalCampSection {
   };
 
   const renderSection = (
-    vitals: JournalVitalsView | undefined,
-    snacks: number,
-    treats: readonly CarriedTreat[],
+    vitals: JournalVitalsView | undefined, snacks: number, treats: readonly CarriedTreat[],
   ): void => {
-    lastVitals = vitals;
-    lastSnacks = snacks;
-    lastTreats = treats;
-
+    lastVitals = vitals; lastSnacks = snacks; lastTreats = treats;
     campBar.hidden = vitals === undefined;
-    let targetNeedsVital = false;
-    let targetHasResting = false;
-    let targetLabel = "Fae";
+    let targetNeedsVital = false; let targetHasResting = false; let targetLabel = "Fae";
 
     if (vitals !== undefined) {
       const members = vitals.members;

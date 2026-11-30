@@ -876,7 +876,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(100);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(101);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -1123,10 +1123,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
-    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
-    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
     const keyFIdx = encoreShrineSrc.indexOf('if (code === "KeyF")');
     expect(keyFIdx).toBeGreaterThan(-1);
     expect(encoreShrineSrc.slice(keyFIdx, keyFIdx + 180)).toContain("if (!event.repeat)");
@@ -1261,6 +1261,32 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     const mapInspectorSrc = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
     expect(mapInspectorSrc).toContain("button.title = `Filter ${spec.label} (${idx + 1})`;");
 
+    const modalTooltipExpectations: readonly (readonly [string, string, string | null])[] = [
+      ["src/ui/journal-chronicle.ts", 'closeBtn.title = "Close Valley Chronicle (Esc)";',
+        "btn.title = `Show ${def.label} (${idx + 1})`;"],
+      ["src/ui/journal-skill-book.ts", 'closeBtn.title = "Close Party Skill Book (Esc)";',
+        "btn.title = `Show ${ACTOR_LABELS[id]}'s skills (${idx + 1})`;"],
+      ["src/ui/journal-arcade.ts", 'closeBtn.title = "Close Arcade Record Book (Esc)";',
+        "(${idx + 1})"],
+      ["src/ui/journal-encore.ts", 'closeBtn.title = "Close Dream Encore Trophy Case (Esc)";',
+        "(${idx + 1})"],
+      ["src/ui/journal-hearts.ts", 'closeBtn.title = "Close Heart-to-Heart Album (Esc)";',
+        "(${idx + 1})"],
+      ["src/ui/journal-ribbons.ts", 'closeBtn.title = "Close Valley Merit Ribbons (Esc)";',
+        "(${idx + 1})"],
+      ["src/ui/journal-gems-ledger.ts", 'closeBtn.title = "Close Rainbow Star Gems Ledger (Esc)";',
+        "(${idx + 1})"],
+      ["src/ui/journal-treasures-card.ts", 'closeBtn.title = "Close Field Treasures (Esc)";', null],
+    ];
+    for (const [file, closeTitle, tabTitle] of modalTooltipExpectations) {
+      const src = readFileSync(file, "utf8");
+      expect(src, `${file} closeBtn title`).toContain(closeTitle);
+      if (tabTitle !== null) expect(src, `${file} tab/filter title`).toContain(tabTitle);
+    }
+    expect(
+      readFileSync("src/ui/journal-treasures-card.ts", "utf8").trimEnd().split("\n").length,
+    ).toBeLessThan(270);
+
     const defeatUiSrc = readFileSync("src/ui/battle-defeat.ts", "utf8");
     expect(defeatUiSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
     const defeatBsIdx = defeatUiSrc.indexOf('event.code === "Backspace"');
@@ -1334,7 +1360,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(disc.activeStepIndex()).toBe(0);
 
     const hudHintsSrc = readFileSync("src/ui/hud-hints.ts", "utf8");
-    expect(hudHintsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(hudHintsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(345);
     expect(hudHintsSrc).toContain('key.setAttribute("aria-hidden", "true")');
     expect(hudHintsSrc).toContain("root.title = `${labelText} (${keyText})`");
     expect(hudHintsSrc).toContain(

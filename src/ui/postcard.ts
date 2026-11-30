@@ -55,10 +55,8 @@ export function formatPostcardCompanions(names: readonly string[]): string {
 }
 
 const POSTCARD_WEATHER_LABELS: Readonly<Record<Exclude<CozyWeatherKind, "clear">, string>> = {
-  sunshower: "Rainbow Sunshower",
-  "breeze-petals": "Petal Breeze",
-  "snow-flurry": "Snow Flurry",
-  "twilight-fireflies": "Twilight Fireflies",
+  sunshower: "Rainbow Sunshower", "breeze-petals": "Petal Breeze",
+  "snow-flurry": "Snow Flurry", "twilight-fireflies": "Twilight Fireflies",
 };
 
 /** Returns the cozy weather stamp for Photo Mode postcards, or `""` for clear/sheltered skies. */
@@ -82,16 +80,14 @@ export function postcardMetadata(
   const subcaption = weatherLabel.length > 0
     ? baseSub.length > 0 ? `${baseSub} · ${weatherLabel}` : weatherLabel : baseSub;
   return {
-    filename: `cloverhollow-postcard-${slug}.png`,
-    caption: `${cleanArea} · Wilds of Cloverhollow`,
+    filename: `cloverhollow-postcard-${slug}.png`, caption: `${cleanArea} · Wilds of Cloverhollow`,
     subcaption,
   };
 }
 
 /** Formats the short Photo Mode confirmation pill label after saving or sharing a postcard. */
 export function postcardToastMessage(
-  delivery: Exclude<PostcardDeliveryResult, "cancelled">,
-  caption: string,
+  delivery: Exclude<PostcardDeliveryResult, "cancelled">, caption: string,
   weather?: CozyWeatherKind,
 ): string {
   const shortCaption = caption.replace(/\s*·\s*Wilds of Cloverhollow$/i, "").trim();

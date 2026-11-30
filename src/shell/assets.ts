@@ -62,29 +62,21 @@ export type ShellAssetsOptions = {
 
 export type ShellAssets = Omit<AtlasPortraitStore, "decodeOnce"> & {
   loadMapCentres: () => Promise<Record<string, Point>>;
-  ensureClawOverlay: () => Promise<void>;
-  ensureSkeeOverlay: () => Promise<void>;
-  ensureMoleOverlay: () => Promise<void>;
-  ensureCometOverlay: () => Promise<void>;
-  ensureArcadeOverlay: () => Promise<void>;
-  ensureCookOverlay: () => Promise<void>;
-  ensureFishOverlay: () => Promise<void>;
-  ensureTacoOverlay: () => Promise<void>;
+  ensureClawOverlay: () => Promise<void>; ensureSkeeOverlay: () => Promise<void>;
+  ensureMoleOverlay: () => Promise<void>; ensureCometOverlay: () => Promise<void>;
+  ensureArcadeOverlay: () => Promise<void>; ensureCookOverlay: () => Promise<void>;
+  ensureFishOverlay: () => Promise<void>; ensureTacoOverlay: () => Promise<void>;
   warmAreaOverlays: (areaId: string) => Promise<void>;
   warmAreaMedia: (area: Area) => Promise<void>;
   warmJournalAssets: (snapshot: State) => Promise<void>;
   warmJournalOnRender: (
-    snapshot: State,
-    wasJournalOpen: boolean,
-    isStillOpen: () => boolean,
+    snapshot: State, wasJournalOpen: boolean, isStillOpen: () => boolean,
   ) => void;
   warmBattlePortraits: (snapshot: State) => Promise<void>;
   warmEncoreArt: (bossIds: readonly string[]) => Promise<void>;
   renderOverlays: (
-    arcadeState: ArcadeView | null,
-    record?: ArcadeRecordBadge | null,
-    inputMode?: HudInputMode,
-    prizesOwned?: number,
+    arcadeState: ArcadeView | null, record?: ArcadeRecordBadge | null,
+    inputMode?: HudInputMode, prizesOwned?: number,
   ) => void;
   overlayInfo: () => ArcadeInfo | null;
 };

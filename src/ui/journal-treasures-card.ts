@@ -92,6 +92,7 @@ export function createJournalTreasuresCard(
   const closeBtn = element("button", "journal-treasures-close");
   closeBtn.type = "button"; closeBtn.textContent = "×";
   closeBtn.setAttribute("aria-label", "Close field treasures");
+  closeBtn.title = "Close Field Treasures (Esc)";
 
   const head = element("div", "journal-treasures-head");
   const titleWrap = element("div", "journal-treasures-title-wrap");

@@ -242,12 +242,9 @@ export class BattleViewController {
 
     const partyAnchors = new Map<string, Point>();
     const feetAnchors = new Map<string, Point>([["fae", { x: faeX + faePose.offsetX, y: faeY }]]);
-    const actorHeads = new Map<string, Point>([
-      [
-        "fae",
-        { x: faeX + faePose.offsetX, y: faeY - faeBox.height * (FAE_BATTLE_SCALE / 0.5) - 10 },
-      ],
-    ]);
+    const actorHeads = new Map<string, Point>([[
+      "fae", { x: faeX + faePose.offsetX, y: faeY - faeBox.height * (FAE_BATTLE_SCALE / 0.5) - 10 },
+    ]]);
     this.lastPartyPoses = renderBattlePartyMembers({
       world: this.world, stage: this.stage, battle, fighting,
       partySprites: this.battlePartySprites, restingIds, burstTargetId,

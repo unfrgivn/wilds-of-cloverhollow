@@ -21,28 +21,17 @@ export {
 };
 
 type CommandButton = {
-  button: HTMLButtonElement;
-  icon: { node: HTMLSpanElement; id: string | null };
-  label: HTMLSpanElement;
-  detail: HTMLElement;
+  button: HTMLButtonElement; icon: { node: HTMLSpanElement; id: string | null };
+  label: HTMLSpanElement; detail: HTMLElement;
   badge: { node: HTMLSpanElement; feeling: FeelingId | null };
 };
-
 type TreatButton = {
-  button: HTMLButtonElement;
-  name: HTMLSpanElement;
-  count: HTMLSpanElement;
-  fav: HTMLSpanElement;
+  button: HTMLButtonElement; name: HTMLSpanElement; count: HTMLSpanElement; fav: HTMLSpanElement;
 };
-
 type AllyTargetButton = {
-  button: HTMLButtonElement;
-  avatar: HTMLSpanElement;
-  avatarKey: string;
-  name: HTMLSpanElement;
-  detail: HTMLElement;
+  button: HTMLButtonElement; avatar: HTMLSpanElement; avatarKey: string;
+  name: HTMLSpanElement; detail: HTMLElement;
 };
-
 export type BattleCommandMenu = {
   render: (view: CommandMenuView) => void;
   onChoose: (callback: (index: number) => void) => void;

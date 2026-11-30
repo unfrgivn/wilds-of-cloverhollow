@@ -115,6 +115,7 @@ export function createJournalArcadeLedger(
   setAttribute(countPill, "aria-live", "polite"); setAttribute(countPill, "aria-atomic", "true");
   titleWrap.append(makeSvg("journal-arcade-emblem", HEADER_ARCADE_MARKUP), title, countPill);
   const closeBtn = makeButton("journal-arcade-close", "Close Valley Games", "×");
+  closeBtn.title = "Close Arcade Record Book (Esc)";
   head.append(closeBtn);
 
   const toolbar = element("div", "journal-arcade-toolbar", card);
@@ -126,11 +127,13 @@ export function createJournalArcadeLedger(
     champion: makeButton("journal-arcade-filter", "Show 3-star Champion games", "Champion ★★★ · 0"),
     progress: makeButton("journal-arcade-filter", "Show Valley Games to master", "To Master · 7"),
   };
-  for (const key of ARCADE_LEDGER_FILTERS) {
-    setAttribute(filterBtns[key], "data-arcade-filter", key);
-    setAttribute(filterBtns[key], "aria-pressed", key === "all" ? "true" : "false");
-    filterGroup.append(filterBtns[key]);
-  }
+  ARCADE_LEDGER_FILTERS.forEach((key, idx) => {
+    const btn = filterBtns[key];
+    setAttribute(btn, "data-arcade-filter", key);
+    setAttribute(btn, "aria-pressed", key === "all" ? "true" : "false");
+    btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`;
+    filterGroup.append(btn);
+  });
   const meter = element("div", "journal-arcade-meter", toolbar);
   setAttribute(meter, "role", "progressbar");
   setAttribute(meter, "aria-valuemin", "0"); setAttribute(meter, "aria-valuemax", "21");

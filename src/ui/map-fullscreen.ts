@@ -202,7 +202,6 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
 
   const renderWorld = (view: JournalMapView): void => {
     latestView = view; latestPins = resolveAtlasPins(view); latestLandmarks = view.landmarks ?? [];
-
     const nextLandsSig = view.lands
       .map((l) => `${l.id}:${l.name}:${l.busStop}:${l.x}:${l.y}:${latestPins.get(l.id)?.busStop}`)
       .join("|");
@@ -211,13 +210,10 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       renderFullscreenLands(landsLayer, view.lands, latestPins,
         gestures.shouldSuppressClick, selectLand);
     }
-
     const nextRoutesSig = view.busRoutes.map((r) => `${r.from}-${r.to}:${r.open}`).join("|");
     if (nextRoutesSig !== routesSig) {
-      routesSig = nextRoutesSig;
-      renderFullscreenRoutes(routesSvg, view);
+      routesSig = nextRoutesSig; renderFullscreenRoutes(routesSvg, view);
     }
-
     const badged = view.lands.flatMap((land) => {
       const pin = latestPins.get(land.id);
       if (pin === undefined || !pin.revealed) return [];
@@ -231,10 +227,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       `${land.id}:${flags.hasGem ? pin.gemsRemaining : 0}:${flags.hasBoss ? 1 : 0}:` +
       `${flags.hasGarden ? 1 : 0}:${flags.hasComplete ? 1 : 0}`).join("|");
     if (nextBadgesSig !== badgesSig) {
-      badgesSig = nextBadgesSig;
-      renderFullscreenBadges(badgesLayer, badged);
+      badgesSig = nextBadgesSig; renderFullscreenBadges(badgesLayer, badged);
     }
-
     const revealedLandmarks = latestLandmarks.filter((lm) => lm.revealed);
     const nextLandmarksSig = revealedLandmarks.map((lm) =>
       `${lm.id}:${lm.isCurrent}:${lm.puzzlesSolved}/${lm.puzzlesTotal}:` +

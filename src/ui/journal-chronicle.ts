@@ -161,6 +161,7 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
   countPill.setAttribute("aria-live", "polite"); countPill.setAttribute("aria-atomic", "true");
   titleWrap.append(makeSvg("journal-chronicle-emblem", HEADER_CHRONICLE_MARKUP), title, countPill);
   const closeBtn = makeButton("journal-chronicle-close", "Close Valley Chronicle", "×");
+  closeBtn.title = "Close Valley Chronicle (Esc)";
   head.append(closeBtn);
   const storyBanner = createChronicleStoryBanner(); card.append(storyBanner.root);
   const tabBar = element("div", "journal-chronicle-tabs", card);
@@ -170,8 +171,9 @@ export function createJournalChronicle(options?: JournalChronicleOptions): Journ
     { id: "scenes", label: "Story Scenes" }, { id: "campaign", label: "4-Act Story" },
     { id: "puzzles", label: "Puzzles" },
   ];
-  const tabBtns = tabDefs.map((def) => {
+  const tabBtns = tabDefs.map((def, idx) => {
     const btn = makeButton("journal-chronicle-tab", `Show ${def.label}`, def.label);
+    btn.title = `Show ${def.label} (${idx + 1})`;
     setAttribute(btn, "data-chronicle-tab", def.id);
     setAttribute(btn, "aria-pressed", String(def.id === "quests"));
     tabBar.append(btn); return { id: def.id, btn };

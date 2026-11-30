@@ -17216,5 +17216,25 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/story/progression-arcs.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `dialogue-cutscenes`, `battle-systems`).
 - Gates: full `just check` (`25/25` domain unit files / `357/357` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `101` CSS files guarded), and 45/45 Chromium & WebKit (`journal-map`, `dialogue-cutscenes`, `battle-systems`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 516: 100% (14-of-14 + Field Treasures Hub) Journal Modal Desktop Shortcut Tooltip Closure, 101-CSS Permanent Full-A11y Floor Certification, & Historic 100% Global `<= 345`-Line `src/` Architecture Gate Across All 618 Non-`types.ts` Modules (Track E19FZ) **Status:** ✅ Completed (2026-11-30)
+- **100% (14-of-14 + Field Treasures Hub) Journal Modal Desktop Shortcut Tooltip Closure:**
+  - Added concise desktop hover shortcut tooltips (`title`) on `closeBtn` (`(Esc)`) and tab/filter pills (`(1..N)`) across the final 8 Journal modal modules with zero resting pixel diffs:
+    1. `src/ui/journal-chronicle.ts` (`335 -> 337`): `closeBtn.title = "Close Valley Chronicle (Esc)"` + tab pills `Show <label> (1..5)`.
+    2. `src/ui/journal-skill-book.ts` (`317 -> 319`): `closeBtn.title = "Close Party Skill Book (Esc)"` + actor tab pills `Show <Actor>'s skills (1..4)`.
+    3. `src/ui/journal-arcade.ts` (`280 -> 283`): `closeBtn.title = "Close Arcade Record Book (Esc)"` + filter pills `<aria-label> (1..3)`.
+    4. `src/ui/journal-encore.ts` (`253 -> 256`): `closeBtn.title = "Close Dream Encore Trophy Case (Esc)"` + filter pills `<aria-label> (1..3)`.
+    5. `src/ui/journal-hearts.ts` (`261 -> 264`): `closeBtn.title = "Close Heart-to-Heart Album (Esc)"` + filter pills `<aria-label> (1..3)`.
+    6. `src/ui/journal-ribbons.ts` (`262 -> 265`): `closeBtn.title = "Close Valley Merit Ribbons (Esc)"` + filter pills `<aria-label> (1..3)`.
+    7. `src/ui/journal-gems-ledger.ts` (`299 -> 302`): `closeBtn.title = "Close Rainbow Star Gems Ledger (Esc)"` + filter pills `<aria-label> (1..3)`.
+    8. `src/ui/journal-treasures-card.ts` (`268 -> 269 < 270`): `closeBtn.title = "Close Field Treasures (Esc)"`.
+- **Final 25 Zero-Behavior Formatting Trims (`<= 344` Lines Each) Enforcing a Historic 100% Global `<= 345`-Line `src/` Architecture Gate:**
+  - Trimmed all 25 remaining `> 345`-line files across `src/` cleanly with zero behavioral, audio, musical, visual, parser, loader, save, or replay-hash shifts (`assets.ts` `342`, `voices.ts` `333`, `save-bookmarks.ts` `344`, `map-fullscreen-hud.ts` `329`, `scores-expansion.ts` `336`, `main.ts` `344`, `battle-foes.ts` `340`, `overworld-pointer.ts` `343`, `scores-wilds.ts` `342`, `scores-village.ts` `340`, `travel-overlay.ts` `337`, `postcard.ts` `343`, `map-fullscreen.ts` `341`, `journal-camp.ts` `340`, `battle-command-menu.ts` `336`, `cutscene-math.ts` `327`, `animation.ts` `325`, `scores-sanctuary.ts` `336`, `scores-frontier.ts` `339`, `skills.ts` `328`, `sim.ts` `342`, `progression-parsers.ts` `339`, `hud-hints.ts` `332`, `encore-shrine.ts` `343`, and `battle-view.ts` `343`), bringing the global maximum across ALL 618 non-`types.ts` `.ts` files in `src/` (619 total `.ts` files including `src/main.ts`) to `345`.
+- **Permanent Domain Gates Tightened:**
+  - `tests/unit/tooling/purity.test.ts`: tightened permanent global `src/` ceiling `<= 350 -> <= 345` lines across all non-`types.ts` modules (including `src/main.ts`, file floor `>= 615`).
+  - `tests/unit/platform/input-accessibility.test.ts`: raised permanent `src/ui/*.css` full-a11y floor `>= 100 -> >= 101` (certifying `src/ui/journal-meter-bar.css`), permanently asserted desktop shortcut `title` tooltips across all 8 newly updated Journal modal files + `journal-treasures-card.ts < 270`, and tightened `map-fullscreen.ts`, `encore-shrine.ts`, and `hud-hints.ts` checks to `<= 345` lines.
+- Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `accessibility-ui`, `battle-core`, `save-slots`).
+- Gates: full `just check` (`25/25` domain unit files / `358/358` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.3 KiB < 360 kB`, max app chunk `render-engine` `416.9 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `101` CSS files guarded), and 48/48 Chromium & WebKit (`journal-map`, `accessibility-ui`, `battle-core`, `save-slots`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

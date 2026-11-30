@@ -49,6 +49,7 @@ export function createJournalHeartsAlbum(options?: {
   setAttribute(count, "aria-live", "polite"); setAttribute(count, "aria-atomic", "true");
   titleWrap.append(makeHeartSvg("journal-hearts-emblem", HEADER_HEART_MARKUP), title, count);
   const closeBtn = makeHeartButton("journal-hearts-close", "Close Heart-to-Hearts", "×");
+  closeBtn.title = "Close Heart-to-Heart Album (Esc)";
   head.append(closeBtn);
   const filterBar = element("div", "journal-hearts-filters", card);
   setAttribute(filterBar, "role", "group");
@@ -58,11 +59,13 @@ export function createJournalHeartsAlbum(options?: {
     done: makeHeartButton("journal-hearts-filter", "Show shared Heart-to-Hearts", "Shared · 0"),
     ready: makeHeartButton("journal-hearts-filter", "Show ready Heart-to-Hearts", "Ready · 0"),
   };
-  for (const key of HEART_ALBUM_FILTERS) {
-    setAttribute(filterBtns[key], "data-heart-filter", key);
-    setAttribute(filterBtns[key], "aria-pressed", key === "all" ? "true" : "false");
-    filterBar.append(filterBtns[key]);
-  }
+  HEART_ALBUM_FILTERS.forEach((key, idx) => {
+    const btn = filterBtns[key];
+    setAttribute(btn, "data-heart-filter", key);
+    setAttribute(btn, "aria-pressed", key === "all" ? "true" : "false");
+    btn.title = `${btn.getAttribute("aria-label") ?? key} (${idx + 1})`;
+    filterBar.append(btn);
+  });
   const meter = createJournalMeterBar(filterBar, "rose", "Heart-to-Heart memories shared");
   const grid = element("div", "journal-hearts-grid", card); setAttribute(grid, "role", "list");
   const emptyNote = element("p", "journal-hearts-empty", card); emptyNote.hidden = true;

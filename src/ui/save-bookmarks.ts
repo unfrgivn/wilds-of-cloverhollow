@@ -79,8 +79,7 @@ export function createSaveBookmarks(
   const keepBtn = makePromptBtn("is-primary", "cancel", "Keep bookmark");
   const confirmEraseBtn = makePromptBtn("is-danger", "confirm-erase", "Yes, clear it");
   const copyTargetBtns: readonly [HTMLButtonElement, HTMLButtonElement] = [
-    makePromptBtn("is-primary", "copy-target", ""),
-    makePromptBtn("is-primary", "copy-target", ""),
+    makePromptBtn("is-primary", "copy-target", ""), makePromptBtn("is-primary", "copy-target", ""),
   ];
   const cancelCopyBtn = makePromptBtn("", "cancel", "Cancel");
 
@@ -120,10 +119,8 @@ export function createSaveBookmarks(
     }
     const fromSlot = prompt.from;
     setText(promptTitle, `Copy Bookmark ${fromSlot}`);
-    setText(
-      promptBody,
-      `Choose a bookmark page to copy ${cardForSlot(lastView, fromSlot).summary.areaLabel} onto:`,
-    );
+    const fromLabel = cardForSlot(lastView, fromSlot).summary.areaLabel;
+    setText(promptBody, `Choose a bookmark page to copy ${fromLabel} onto:`);
     promptActions.classList.remove("is-row");
     keepBtn.hidden = true; confirmEraseBtn.hidden = true;
     BOOKMARK_SLOTS.filter((s) => s !== fromSlot).forEach((targetSlot, idx) => {
@@ -188,14 +185,12 @@ export function createSaveBookmarks(
     const slot = prompt.slot; dismissPrompt(false);
     callbacks.onErase(slot); focusNode(cardPrimaryButton(slot));
   });
-  for (const targetBtn of copyTargetBtns) {
-    targetBtn.addEventListener("click", () => {
-      if (prompt?.kind !== "copy") return;
-      const from = prompt.from; const raw = Number(targetBtn.dataset.target);
-      const to: SlotIndex = raw === 2 ? 2 : raw === 3 ? 3 : 1;
-      dismissPrompt(false); callbacks.onCopy(from, to); focusNode(cardPrimaryButton(from));
-    });
-  }
+  for (const targetBtn of copyTargetBtns) targetBtn.addEventListener("click", () => {
+    if (prompt?.kind !== "copy") return;
+    const from = prompt.from; const raw = Number(targetBtn.dataset.target);
+    const to: SlotIndex = raw === 2 ? 2 : raw === 3 ? 3 : 1;
+    dismissPrompt(false); callbacks.onCopy(from, to); focusNode(cardPrimaryButton(from));
+  });
 
   const cycleButtons = (btns: readonly HTMLButtonElement[], delta: -1 | 1): void => {
     if (btns.length === 0) return;

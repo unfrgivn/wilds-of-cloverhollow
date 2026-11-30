@@ -1,31 +1,17 @@
-import { Container, Sprite } from "pixi.js";
+import type { Container } from "pixi.js";
 import {
   effectiveAreaNpcs, evaluateNpcLife, npcFacing, npcVisible,
-  type Direction, type Npc, type NpcAttention, type NpcEmoteKind,
-  type NpcLifeEntry, type NpcLifeSnapshot, type NpcStoryStage,
-  type PartyAttention, type State, type World,
+  type Direction, type Npc, type NpcAttention,
+  type NpcLifeEntry, type NpcLifeSnapshot, type State, type World,
 } from "../core";
+import {
+  applyReducedMotionNpcSnapshot, buildNpcLifeRenderInfo, NpcReactionPool,
+  type NpcLifeRenderInfo,
+} from "./npc-life-draw";
 import { ADULT_NPCS } from "./overworld-render";
 import type { VfxTextures } from "./vfx-textures";
 
-type NpcReactionPuff = {
-  x: number; y: number; vx: number; vy: number;
-  bornTick: number; tint: number; kind: "sparkle" | "heart";
-};
-
-export type NpcLifeRenderInfo = {
-  stage: NpcStoryStage;
-  activeToolEventId: string | null;
-  npcs: {
-    id: string; x: number; y: number; moving: boolean; attention: NpcAttention;
-    facing: Direction; emote: NpcEmoteKind | null;
-  }[];
-  party: { id: string; attention: PartyAttention; emote: NpcEmoteKind | null }[];
-  chatter: { npcId: string; speakerName: string; text: string; tone: string } | null;
-};
-
-const NPC_REACTION_POOL_SIZE = 18;
-const NPC_REACTION_DURATION = 24;
+export type { NpcLifeRenderInfo } from "./npc-life-draw";
 
 export function isAdultNpc(world: World, npcId: string): boolean {
   if (npcId === "oliver" || npcId === "bus-stop" || npcId.startsWith("fairy-")) return false;
@@ -39,10 +25,9 @@ export function isAdultNpc(world: World, npcId: string): boolean {
  * sparkle/heart reaction bursts without bloating GameView or OverworldEntityLayer.
  */
 export class NpcLifeController {
-  readonly reactionLayer = new Container();
+  readonly reactionLayer: Container;
 
-  private readonly reactionSprites: Sprite[] = [];
-  private readonly reactionPuffs: NpcReactionPuff[] = [];
+  private readonly reactions: NpcReactionPool;
   private areaId = "";
   private areaStartTick = 0;
   private lastTick: number | undefined;
@@ -62,22 +47,15 @@ export class NpcLifeController {
   private readonly facingState = new Map<string, { facing: Direction; sinceTick: number }>();
   private latestSnapshot: NpcLifeSnapshot | null = null;
 
-  constructor(private readonly world: World, private readonly vfx: VfxTextures) {
-    this.reactionLayer.label = "npc:reactions";
-    for (let i = 0; i < NPC_REACTION_POOL_SIZE; i += 1) {
-      const puff = new Sprite(this.vfx.sparkle);
-      puff.label = `npc:reaction:${i}`; puff.anchor.set(0.5); puff.visible = false;
-      this.reactionSprites.push(puff); this.reactionLayer.addChild(puff);
-    }
+  constructor(private readonly world: World, vfx: VfxTextures) {
+    this.reactions = new NpcReactionPool(vfx);
+    this.reactionLayer = this.reactions.layer;
   }
 
   get latest(): NpcLifeSnapshot | null { return this.latestSnapshot; }
   areaTicks(tick: number): number { return Math.max(0, tick - this.areaStartTick); }
 
-  clearReactions(): void {
-    this.reactionPuffs.length = 0;
-    for (const sprite of this.reactionSprites) sprite.visible = false;
-  }
+  clearReactions(): void { this.reactions.clear(); }
 
   clear(): void {
     this.areaId = ""; this.areaStartTick = 0; this.lastTick = undefined;
@@ -163,43 +141,15 @@ export class NpcLifeController {
       lastFluteTick: this.lastFluteTick,
       lanternOnTick: this.lanternOnTick,
     });
-    const area = this.world.areas[state.area];
-    const life: NpcLifeSnapshot = !reducedMotion || area === undefined
-      ? rawLife
-      : (() => {
-          const strollingHome = new Map<string, Npc>();
-          for (const npc of area.npcs) {
-            if (npc.stroll !== undefined) strollingHome.set(npc.id, npc);
-          }
-          if (strollingHome.size === 0) return rawLife;
-          const npcs = rawLife.npcs.map((entry) => {
-            const home = strollingHome.get(entry.id);
-            if (home === undefined) return entry;
-            return {
-              ...entry,
-              x: home.point.x,
-              y: home.point.y,
-              moving: false,
-              facing: entry.attention === "idle" ? home.facing : entry.facing,
-            };
-          });
-          const chatterHome = rawLife.chatter === null
-            ? undefined
-            : strollingHome.get(rawLife.chatter.npcId);
-          const chatter = rawLife.chatter === null || chatterHome === undefined
-            ? rawLife.chatter
-            : { ...rawLife.chatter, x: chatterHome.point.x, y: chatterHome.point.y };
-          return { ...rawLife, npcs, chatter };
-        })();
+    const life = applyReducedMotionNpcSnapshot(
+      rawLife, this.world.areas[state.area], reducedMotion,
+    );
     if (life.activeToolEventId !== null && life.activeToolEventId !== this.prevToolEventId) {
       if (state.area !== "harness" && livingMotion && life.chatter !== null) {
         const burstAttention =
-          life.chatter.tone === "lantern"
-            ? "lantern-awe"
-            : life.chatter.tone === "music"
-              ? "music-delight"
-              : "celebrate";
-        this.spawnReactionBurst(
+          life.chatter.tone === "lantern" ? "lantern-awe"
+            : life.chatter.tone === "music" ? "music-delight" : "celebrate";
+        this.reactions.spawnBurst(
           life.chatter.x,
           life.chatter.y - (life.chatter.adult ? 104 : 96),
           burstAttention,
@@ -237,7 +187,7 @@ export class NpcLifeController {
           attention === "companion-greet" ||
           attention === "chaos-worry")
       ) {
-        this.spawnReactionBurst(
+        this.reactions.spawnBurst(
           entry?.x ?? npc.point.x,
           (entry?.y ?? npc.point.y) - (entry?.adult ? 104 : 96),
           attention,
@@ -258,98 +208,11 @@ export class NpcLifeController {
     return { facing, attentionAge, turnAge, areaTicks };
   }
 
-  private spawnReactionBurst(
-    x: number, y: number,
-    attention: "lantern-awe" | "celebrate" | "music-delight" | "companion-greet" | "chaos-worry",
-    tick: number,
-  ): void {
-    const tints: readonly [number, number, number] =
-      attention === "lantern-awe"
-        ? [0xd8b8ff, 0xfff0a8, 0xc9a8ff]
-        : attention === "celebrate"
-          ? [0xffd479, 0xf59ab4, 0xfff0a8]
-          : attention === "music-delight"
-            ? [0x8be2b5, 0xfff1a8, 0xb8f0d0]
-            : attention === "chaos-worry"
-              ? [0x8ab3e2, 0xcfe4fa, 0xa8c6ec]
-              : [0xf59ab4, 0xffd0de, 0xf7b2c6];
-    const offsets: readonly [number, number, number, number][] = [
-      [-16, -4, -0.35, -0.65],
-      [0, -12, 0, -0.85],
-      [16, -2, 0.35, -0.6],
-    ];
-    for (let i = 0; i < offsets.length; i += 1) {
-      const [ox, oy, vx, vy] = offsets[i] ?? [0, 0, 0, -0.7];
-      const tint = tints[i] ?? 0xfff0a8;
-      const kind: "sparkle" | "heart" =
-        attention === "companion-greet" || (attention === "celebrate" && i === 1)
-          ? "heart"
-          : "sparkle";
-      if (this.reactionPuffs.length >= NPC_REACTION_POOL_SIZE) {
-        this.reactionPuffs.shift();
-      }
-      this.reactionPuffs.push({ x: x + ox, y: y + oy, vx, vy, bornTick: tick, tint, kind });
-    }
-  }
-
   renderReactions(state: State, livingMotion: boolean): void {
-    if (
-      state.area === "harness" ||
-      state.battle !== null ||
-      state.arcade !== null ||
-      !livingMotion
-    ) {
-      for (const sprite of this.reactionSprites) sprite.visible = false;
-      return;
-    }
-    let write = 0;
-    for (let i = 0; i < this.reactionPuffs.length; i += 1) {
-      const puff = this.reactionPuffs[i];
-      if (puff === undefined) continue;
-      const age = state.tick - puff.bornTick;
-      if (age < 0 || age >= NPC_REACTION_DURATION) continue;
-      this.reactionPuffs[write] = puff;
-      write += 1;
-    }
-    this.reactionPuffs.length = write;
-
-    for (let i = 0; i < this.reactionSprites.length; i += 1) {
-      const sprite = this.reactionSprites[i];
-      if (sprite === undefined) continue;
-      const puff = this.reactionPuffs[i];
-      if (puff === undefined) {
-        sprite.visible = false;
-        continue;
-      }
-      const age = state.tick - puff.bornTick;
-      const progress = age / NPC_REACTION_DURATION;
-      const env = Math.sin(progress * Math.PI);
-      sprite.visible = true;
-      sprite.texture = puff.kind === "heart" ? this.vfx.heart : this.vfx.sparkle;
-      sprite.tint = puff.tint;
-      sprite.position.set(puff.x + puff.vx * age, puff.y + puff.vy * age);
-      sprite.scale.set(0.24 + env * 0.14);
-      sprite.alpha = env * 0.85;
-      sprite.rotation = puff.vx * age * 0.04;
-    }
+    this.reactions.render(state, livingMotion);
   }
 
   renderInfo(): NpcLifeRenderInfo {
-    const snap = this.latestSnapshot;
-    return {
-      stage: snap?.situation.storyStage ?? "morning",
-      activeToolEventId: snap?.activeToolEventId ?? null,
-      npcs: (snap?.npcs ?? []).map((e) => ({
-        id: e.id, x: e.x, y: e.y, moving: e.moving,
-        attention: e.attention, facing: e.facing, emote: e.emote,
-      })),
-      party: (snap?.party ?? []).map((e) => ({
-        id: e.id, attention: e.attention, emote: e.emote,
-      })),
-      chatter: snap?.chatter === null || snap?.chatter === undefined ? null : {
-        npcId: snap.chatter.npcId, speakerName: snap.chatter.speakerName,
-        text: snap.chatter.text, tone: snap.chatter.tone,
-      },
-    };
+    return buildNpcLifeRenderInfo(this.latestSnapshot);
   }
 }

@@ -79,6 +79,7 @@ export function createEncoreRosterToolbar(
     btn.type = "button";
     setAttribute(btn, "data-encore-filter", spec.id);
     setAttribute(btn, "aria-pressed", String(spec.id === "all"));
+    setAttribute(btn, "title", `Filter boss memories: ${spec.label} (F / Shift+F)`);
     btn.addEventListener("click", () => onSelect(spec.id));
     return { spec, btn };
   });

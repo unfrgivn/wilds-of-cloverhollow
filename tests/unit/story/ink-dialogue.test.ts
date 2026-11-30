@@ -31,6 +31,8 @@ import {
   type CutscenePose,
   type State,
 } from "../../../src/core";
+import * as simDialogue from "../../../src/core/sim-dialogue";
+import * as simDialogueOpen from "../../../src/core/sim-dialogue-open";
 import { readGamePreferences, writeGamePreferences } from "../../../src/platform/game-settings";
 import {
   NEUTRAL_PROSODY,
@@ -629,5 +631,24 @@ describe("rich text, expressive portraits, voice prosody, and Milo poses", () =>
     for (const pose of unsupported) {
       expect(selectCutsceneSpritePose("milo", pose, "left")).toBeNull();
     }
+
+    expect(simDialogue.FLUTE_KNOT).toBe(simDialogueOpen.FLUTE_KNOT);
+    expect(simDialogue.dialogueState).toBe(simDialogueOpen.dialogueState);
+    expect(simDialogue.runSilentKnot).toBe(simDialogueOpen.runSilentKnot);
+    expect(simDialogue.afterArrival).toBe(simDialogueOpen.afterArrival);
+    expect(simDialogue.respawnAtSafeSpot).toBe(simDialogueOpen.respawnAtSafeSpot);
+    expect(simDialogue.openTalk).toBe(simDialogueOpen.openTalk);
+    expect(simDialogue.startDialogue).toBe(simDialogueOpen.startDialogue);
+    expect(simDialogue.openTalkForCutscene).toBe(simDialogueOpen.openTalkForCutscene);
+    const simDlgSrc = readFileSync("src/core/sim-dialogue.ts", "utf8");
+    const simDlgOpenSrc = readFileSync("src/core/sim-dialogue-open.ts", "utf8");
+    expect(simDlgSrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(simDlgOpenSrc.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(simDlgOpenSrc).not.toMatch(/from\s+["']\.\/sim-dialogue["']/);
+    expect(simDlgSrc).toContain('from "./sim-dialogue-open"');
+    const matchedSimDlgOpen = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/sim-dialogue-open.ts"));
+    expect(matchedSimDlgOpen?.name).toBe("core-engine");
   });
 });

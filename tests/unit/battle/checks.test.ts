@@ -73,6 +73,14 @@ import {
   WHACK_VFX_COLORS as WHACK_VFX_COLORS_DIRECT,
   emitWhackVfx as emitWhackVfxDirect,
 } from "../../../src/render/battle-vfx-whack";
+import {
+  DUAL_COMBO_PALETTES,
+  isDualComboActive,
+} from "../../../src/render/battle-vfx-combos";
+import {
+  DUAL_COMBO_PALETTES as DUAL_COMBO_PALETTES_DIRECT,
+  isDualComboActive as isDualComboActiveDirect,
+} from "../../../src/render/battle-vfx-harmony";
 import { TouchInput } from "../../../src/platform/touch";
 import {
   chainIcon,
@@ -646,5 +654,20 @@ describe("pointer-hold check classification and lane resolution", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/render/battle-vfx-whack.ts"));
     expect(matchedWhackVfx?.name).toBe("render-engine");
+
+    expect(DUAL_COMBO_PALETTES).toBe(DUAL_COMBO_PALETTES_DIRECT);
+    expect(isDualComboActive).toBe(isDualComboActiveDirect);
+    const vfxCombosSrc = readFileSync("src/render/battle-vfx-combos.ts", "utf8");
+    const vfxHarmonySrc = readFileSync("src/render/battle-vfx-harmony.ts", "utf8");
+    expect(vfxCombosSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(vfxHarmonySrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(vfxHarmonySrc).not.toMatch(/from\s+["']\.\/battle-vfx-combos["']/);
+    expect(vfxHarmonySrc).not.toMatch(/from\s+["']pixi\.js["']/);
+    expect(vfxHarmonySrc).not.toContain("document.");
+    expect(vfxCombosSrc).toContain('from "./battle-vfx-harmony"');
+    const matchedHarmonyVfx = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/render/battle-vfx-harmony.ts"));
+    expect(matchedHarmonyVfx?.name).toBe("render-engine");
   });
 });

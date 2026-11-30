@@ -133,14 +133,15 @@ function quickBtn(
   text: string,
   quickId: "plant-all" | "water-all" | "harvest-all",
   onClick: () => void,
-  ariaLabel?: string,
+  ariaLabel: string,
 ): HTMLButtonElement {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = className;
   btn.textContent = text;
   btn.dataset.wbQuick = quickId;
-  if (ariaLabel !== undefined) btn.setAttribute("aria-label", ariaLabel);
+  btn.setAttribute("aria-label", ariaLabel);
+  btn.title = ariaLabel;
   btn.addEventListener("click", onClick);
   return btn;
 }
@@ -178,6 +179,7 @@ export function buildGardenQuickBar(
     ));
   }
   if (r.waterable > 0) {
+    const wNoun = r.waterable === 1 ? "bed" : "beds";
     actions.append(quickBtn(
       "workbench-quick-btn is-water", `💧 Water All (${r.waterable})`, "water-all", () => {
         const res = waterAllBeds(world, getState(), weatherMode);
@@ -188,9 +190,11 @@ export function buildGardenQuickBar(
           : `Watered ${res.watered} ${noun}! Sprouts perk right up!`;
         commit(res.state, "water", msg);
       },
+      `Water ${r.waterable} thirsty ${wNoun} in the Magical Garden`,
     ));
   }
   if (r.harvestable > 0) {
+    const hNoun = r.harvestable === 1 ? "bed" : "beds";
     actions.append(quickBtn(
       "workbench-quick-btn is-harvest", `🌸 Harvest All (${r.harvestable})`, "harvest-all", () => {
         const res = harvestAllBeds(world, getState());
@@ -200,6 +204,7 @@ export function buildGardenQuickBar(
         commit(res.state, "harvest",
           `Harvested ${res.harvested} ${noun} (+${res.bloomsGained} blooms & ${treat})!`);
       },
+      `Harvest ${r.harvestable} blooming ${hNoun} in the Magical Garden`,
     ));
   }
   bar.append(label, actions);

@@ -5,7 +5,8 @@ import {
   makeBtn, makeSvg, setAttrs, textEl,
 } from "./journal-cast-voice";
 import {
-  applyModalScrollKey, cycleIndex, isModalDismissKey, modalBracketDelta,
+  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex,
 } from "./journal-nav";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
@@ -289,23 +290,26 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     const { key, code } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     const active = document.activeElement;
     const bDelta = modalBracketDelta(event);
+    const exprIdx = modalDigitIndex(event, CAST_EXPRESSION_ORDER.length);
     if (isModalDismissKey(event)) { stop(); close(); }
-    else if (!event.repeat && (key === "Enter" || key === " ") &&
+    else if (isModalActivateKey(event) &&
       active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
     else if (noMod && !event.repeat && (code === "KeyV" || key === "v" || key === "V")) {
       stop(); auditionCurrentVoice();
-    } else if (noMod && CAST_EXPRESSION_ORDER.some((i) => i.key === key)) {
-      const expr = CAST_EXPRESSION_ORDER.find((i) => i.key === key);
+    } else if (exprIdx !== -1) {
+      const expr = CAST_EXPRESSION_ORDER[exprIdx];
       if (expr !== undefined) { stop(); selectExpression(expr.id); }
-    } else if (key === "ArrowLeft" || key === "ArrowRight") {
+    } else if (noMod && (key === "ArrowLeft" || key === "ArrowRight")) {
       stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
-    } else if (noMod && (key === "Home" || key === "End")) {
+    } else if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {
       stop();
       if (!jumpEntry(key === "Home" ? "first" : "last")) {
         applyModalScrollKey([detail, roster], key);
       }
     } else if (bDelta !== 0) { stop(); stepTab(bDelta);
-    } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
+    } else if (event.repeat && noMod && (key === "[" || key === "]" ||
+      code === "BracketLeft" || code === "BracketRight")) { stop(); return true;
+    } else if (noMod && ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
       stop(); applyModalScrollKey([detail, roster], key);
     }
     return true;

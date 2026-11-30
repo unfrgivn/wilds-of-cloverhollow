@@ -1139,10 +1139,21 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(allJournalModals).toHaveLength(14);
     for (const file of allJournalModals) {
       const src = readFileSync(file, "utf8");
+      expect(src, `${file} isModalDismissKey`).toContain("isModalDismissKey(");
+      expect(src, `${file} isModalActivateKey`).toContain("isModalActivateKey(");
+      expect(src, `${file} modalDigitIndex`).toContain("modalDigitIndex(");
       expect(src, `${file} applyModalScrollKey`).toContain("applyModalScrollKey(");
       expect(src, `${file} Home key`).toContain('"Home"');
       expect(src, `${file} End key`).toContain('"End"');
     }
+    const badgesSrc = readFileSync("src/ui/journal-badges.ts", "utf8");
+    expect(badgesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(365);
+    expect(badgesSrc).toContain("modalBracketDelta(event)");
+    expect(badgesSrc).not.toMatch(/if\s*\(\s*event\.code\s*===\s*"BracketLeft"/);
+    const castSrc = readFileSync("src/ui/journal-cast.ts", "utf8");
+    expect(castSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(325);
+    expect(castSrc).toContain("modalDigitIndex(event, CAST_EXPRESSION_ORDER.length)");
+    expect(castSrc).toContain("isModalActivateKey(event)");
     const weatherSrc = readFileSync("src/ui/journal-weather.ts", "utf8");
     expect(weatherSrc.trimEnd().split("\n").length).toBeLessThan(200);
     expect(weatherSrc).toContain("modalBracketDelta(event)");

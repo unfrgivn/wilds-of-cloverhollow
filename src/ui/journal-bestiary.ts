@@ -7,8 +7,10 @@ import {
   createSilhouetteSvg, formatBestiaryEncoreBadge, makeBestiarySvg, previewBestiaryMatchupOdds,
   type BestiaryEncoreRecord, type BestiaryMatchupOdds,
 } from "./journal-bestiary-detail";
-import { applyModalScrollKey, cycleIndex, modalDigitIndex } from "./journal-nav";
-import { modalBracketDelta } from "./journal-nav-keys";
+import {
+  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex,
+} from "./journal-nav";
 import {
   createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
 } from "./portrait-medallion";
@@ -327,8 +329,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     handleKeydown: (event) => {
       if (!openState) return false;
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-      const { key } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
-      const closeKey = key === "b" || key === "B" || ["Backspace", "x", "X"].includes(key);
+      const { key, code } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
       const digitIdx = modalDigitIndex(event, BESTIARY_FILTERS.length);
       if (digitIdx !== -1) {
         const f = BESTIARY_FILTERS[digitIdx];
@@ -337,19 +338,21 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
         }
       }
       const active = document.activeElement; const bDelta = modalBracketDelta(event);
-      if (key === "Escape" || (noMod && closeKey)) { stop(); close(); }
-      else if (!event.repeat && (key === "Enter" || key === " ") &&
+      if (isModalDismissKey(event)) { stop(); close(); }
+      else if (isModalActivateKey(event) &&
         active instanceof HTMLButtonElement && card.contains(active)) { stop(); active.click(); }
-      else if (key === "ArrowLeft" || key === "ArrowRight") {
+      else if (noMod && (key === "ArrowLeft" || key === "ArrowRight")) {
         stop(); stepEntry(key === "ArrowRight" ? 1 : -1);
-      } else if (noMod && (key === "Home" || key === "End")) {
+      } else if (noMod && !event.repeat && !event.shiftKey && (key === "Home" || key === "End")) {
         stop();
         if (!jumpEntry(key === "Home" ? "first" : "last")) {
           applyModalScrollKey([detail, roster], key);
         }
       } else if (bDelta !== 0) {
         stop(); setFilter(stepBestiaryFilter(activeFilter, bDelta));
-      } else if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
+      } else if (event.repeat && noMod && (key === "[" || key === "]" ||
+        code === "BracketLeft" || code === "BracketRight")) { stop(); return true;
+      } else if (noMod && ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(key)) {
         stop(); applyModalScrollKey([detail, roster], key);
       }
       return true;

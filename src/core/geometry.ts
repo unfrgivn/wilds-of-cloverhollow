@@ -150,17 +150,9 @@ export function validResolved(point: Point, area: Area, radius: number): boolean
 
 const NUDGE_OFFSETS = [10, 18, 26] as const;
 
-function tryNudgeSide(
-  previous: Point,
-  ux: number,
-  uy: number,
-  px: number,
-  py: number,
-  desiredLen: number,
-  sign: -1 | 1,
-  area: Area,
-  radius: number,
-): { offset: number; point: Point } | null {
+function tryNudgeSide(previous: Point, ux: number, uy: number, px: number, py: number,
+  desiredLen: number, sign: -1 | 1, area: Area, radius: number):
+  { offset: number; point: Point } | null {
   const lateralTarget = {
     x: previous.x + px * sign * (desiredLen * 0.85) + ux * (desiredLen * 0.25),
     y: previous.y + py * sign * (desiredLen * 0.85) + uy * (desiredLen * 0.25),

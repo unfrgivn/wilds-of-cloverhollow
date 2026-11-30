@@ -64,9 +64,9 @@ export function createAllyTrayPolish(
   allyTitle.replaceChildren(actorSlot, titleText);
 
   const detail = element("div", "battle-ally-detail");
-  setAttribute(detail, "role", "status");
-  setAttribute(detail, "aria-live", "polite");
-  setAttribute(detail, "aria-atomic", "true"); detail.hidden = true;
+  setAttribute(detail, "id", "battle-ally-detail"); setAttribute(detail, "role", "status");
+  setAttribute(detail, "aria-live", "polite"); setAttribute(detail, "aria-atomic", "true");
+  detail.hidden = true; setAttribute(allyTray, "aria-describedby", "battle-ally-detail");
   const detailTag = element("span", "battle-ally-detail-tag"); detailTag.hidden = true;
   const detailText = element("span", "battle-ally-detail-text");
   detail.append(detailTag, detailText); allyTray.append(detail);

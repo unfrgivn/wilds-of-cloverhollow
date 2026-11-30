@@ -216,14 +216,9 @@ const heartsScore: Score = {
 
 // 33. Boss Encore: "Starlight Encore!" — 132 BPM, 4/4 E minor / G major chamber remix (16 bars)
 const encoreScore: Score = {
-  bpm: 132,
-  stepsPerBar: 16,
-  bars: 16,
+  bpm: 132, stepsPerBar: 16, bars: 16,
   tracks: [
-    {
-      voice: "harp",
-      gain: 0.48,
-      notes: [
+    { voice: "harp", gain: 0.48, notes: [
         // Sparkling chamber-boss arpeggios across all 16 bars in E minor / G major
         ...arp(0, [52, 59, 64, 67, 71, 67, 64, 59], 2, 2.2, 0.52),
         ...arp(16, [48, 55, 60, 64, 67, 64, 60, 55], 2, 2.2, 0.52),
@@ -243,10 +238,7 @@ const encoreScore: Score = {
         ...arp(240, [47, 54, 59, 63, 66, 69, 71, 66], 2, 2.4, 0.56),
       ],
     },
-    {
-      voice: "marimba",
-      gain: 0.5,
-      notes: [
+    { voice: "marimba", gain: 0.5, notes: [
         // Heroic syncopated wooden pulse driving the Star Challenge rhythm
         ...arp(0, [64, 67, 71, 67, 64, 71, 67, 64], 2, 1.5, 0.58),
         ...arp(16, [60, 64, 67, 64, 60, 67, 64, 60], 2, 1.5, 0.58),

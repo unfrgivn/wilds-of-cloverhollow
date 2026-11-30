@@ -172,19 +172,11 @@ function stepTick(
       const spawn = targetArea.spawns[transition.target.spawn];
       if (spawn === undefined) throw new Error("Unknown transition spawn");
       const arrived: State = clearPlaygroundState(clearPuzzleArea({
-        ...state,
-        tick: state.tick + 1,
-        area: targetArea.id,
-        player: { x: spawn.x, y: spawn.y },
-        facing: spawn.facing,
-        previousInput: { ...input },
-        motion: { ...state.motion, moving: false },
-        transition: {
-          target: transition.target,
-          phase: "in",
-          elapsed: 0,
-          ...(transition.tone === undefined ? {} : { tone: transition.tone }),
-        },
+        ...state, tick: state.tick + 1, area: targetArea.id,
+        player: { x: spawn.x, y: spawn.y }, facing: spawn.facing,
+        previousInput: { ...input }, motion: { ...state.motion, moving: false },
+        transition: { target: transition.target, phase: "in", elapsed: 0,
+          ...(transition.tone === undefined ? {} : { tone: transition.tone }) },
         party: spawnParty(
           world, state.ink, targetArea, spawn, state.party.map((m) => m.id), state.party,
         ),

@@ -4,22 +4,12 @@ import { createPreferenceStore, type PreferenceAdapter } from "../platform/prefe
 import { createDiscoveryCard, type DiscoveryCardOverlay } from "../ui/discovery-card";
 import { modalDigitIndex } from "../ui/journal-nav";
 import {
-  captureSnapshot,
-  detectUnlockedDiscoveries,
-  diffNewDiscoveries,
-  snapshotMatches,
-  type DiscoveryWorld,
-  type ObserveSnapshot,
+  captureSnapshot, detectUnlockedDiscoveries, diffNewDiscoveries, snapshotMatches,
+  type DiscoveryWorld, type ObserveSnapshot,
 } from "./discoveries-detect";
 import {
-  buildDiscoveryCardView,
-  DISCOVERY_CATALOG,
-  DISCOVERY_PREFS_KEY,
-  parseSeenDiscoveries,
-  resolveDiscoverySteps,
-  serializeSeenDiscoveries,
-  type DiscoveryId,
-  type DiscoveryInputContext,
+  buildDiscoveryCardView, DISCOVERY_CATALOG, DISCOVERY_PREFS_KEY, parseSeenDiscoveries,
+  resolveDiscoverySteps, serializeSeenDiscoveries, type DiscoveryId, type DiscoveryInputContext,
 } from "./discovery-catalog";
 import type { ShortcutKeyEvent } from "./overlay-gates";
 

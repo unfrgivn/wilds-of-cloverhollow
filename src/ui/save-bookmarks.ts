@@ -265,12 +265,8 @@ export function createSaveBookmarks(
       const target = triggerEl; triggerEl = null;
       if (restore && target !== null && target.isConnected) {
         target.focus({ preventScroll: true });
-      } else if (
-        document.activeElement instanceof HTMLElement &&
-        overlay.contains(document.activeElement)
-      ) {
-        document.activeElement.blur();
-      }
+      } else if (document.activeElement instanceof HTMLElement &&
+        overlay.contains(document.activeElement)) document.activeElement.blur();
     },
     announce: (message) => {
       statusText = message; setText(statusEl, message); lastSignature = null;
@@ -317,15 +313,8 @@ export function createSaveBookmarks(
       if (event.repeat && ["Escape", "Backspace", "KeyX", "KeyB"].includes(event.code)) {
         return stop();
       }
-      if (
-        event.repeat &&
-        [
-          "Enter", "Space", "KeyZ", "BracketLeft", "BracketRight",
-          "Digit1", "Digit2", "Digit3", "Home", "End", "KeyC",
-        ].includes(event.code)
-      ) {
-        return stop();
-      }
+      if (event.repeat && ["Enter", "Space", "KeyZ", "BracketLeft", "BracketRight",
+        "Digit1", "Digit2", "Digit3", "Home", "End", "KeyC"].includes(event.code)) return stop();
       const navMap: Record<string, NavAction> = {
         Escape: "cancel", KeyX: "cancel", KeyB: "cancel", Backspace: "cancel", ArrowUp: "up",
         ArrowDown: "down", BracketLeft: "up", BracketRight: "down", ArrowLeft: "left",

@@ -51,10 +51,12 @@ export function createTreatTrayPolish(
   trayTitle.replaceChildren(actorSlot, titleText);
 
   const detail = element("div", "battle-treat-detail");
+  setAttribute(detail, "id", "battle-treat-detail");
   setAttribute(detail, "role", "status");
   setAttribute(detail, "aria-live", "polite");
   setAttribute(detail, "aria-atomic", "true");
   detail.hidden = true;
+  setAttribute(tray, "aria-describedby", "battle-treat-detail");
   const detailTag = element("span", "battle-treat-detail-tag");
   detailTag.hidden = true;
   const detailText = element("span", "battle-treat-detail-text");

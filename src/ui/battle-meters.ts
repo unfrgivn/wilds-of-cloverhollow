@@ -17,14 +17,8 @@ export {
 export type BattleEnergyMeter = {
   root: HTMLElement;
   render: (params: {
-    actorName?: string;
-    energy: number;
-    energyMax: number;
-    stamina?: number;
-    staminaMax?: number;
-    level: number;
-    magic?: number;
-    magicMax?: number;
+    actorName?: string; energy: number; energyMax: number;
+    stamina?: number; staminaMax?: number; level: number; magic?: number; magicMax?: number;
   }) => void;
 };
 

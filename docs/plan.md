@@ -16628,5 +16628,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0`
   snapshot diffs, `0` dirtied review shots).
 
+## Milestone 491: 3-of-3 Battle Sub-Tray W3C ARIA 1.2 `aria-describedby` Live-Footer Linking & Historic 100% Global `<= 365`-Line `src/` Architecture Gate Across All 593 Non-`types.ts` Modules (Track E19FJ) **Status:** ✅ Completed (2026-11-29)
+- **3-of-3 Battle Sub-Tray W3C ARIA 1.2 `aria-describedby` Live-Footer Linking:**
+  - Wired `setAttribute(detail, "id", ...)` and `setAttribute(tray/allyTray, "aria-describedby", ...)` across all three Battle Sub-Trays (`src/ui/battle-skills.ts` `330` lines -> `battle-skill-detail`, `src/ui/battle-treat-polish.ts` `103 < 105` lines -> `battle-treat-detail`, and `src/ui/battle-ally-polish.ts` `104 < 105` lines -> `battle-ally-detail`), preserving `role="status"`, `aria-live="polite"`, and `aria-atomic="true"` on every live footer with zero resting visual diffs.
+- **Final 23 Zero-Behavior Formatting Trims & Historic `<= 365`-Line Global `src/` Architecture Gate:**
+  - Trimmed all 23 remaining `> 365`-line modules (`src/main.ts` `362`, `src/ui/battle-foes.ts` `363`, `src/platform/scores-wave3.ts` `359`, `src/platform/scores-village.ts` `360`, `src/ui/save-bookmarks.ts` `357`, `src/ui/journal-field-note-data.ts` `355`, `src/render/npc-life.ts` `362`, `src/platform/scores-town.ts` `362`, `src/platform/scores-frontier.ts` `359`, `src/core/sim.ts` `360`, `src/core/journal-progress.ts` `356`, `src/core/cutscene-actors.ts` `361`, `src/core/boss-profiles.ts` `360`, `src/ui/map-fullscreen.ts` `361`, `src/ui/battle-meters.ts` `361`, `src/shell/discoveries.ts` `357`, `src/platform/scores-sanctuary.ts` `352`, `src/platform/scores-rooms.ts` `359`, `src/core/geometry.ts` `359`, `src/core/bestiary.ts` `351`, `src/core/battle-items.ts` `361`, `src/ui/postcard.ts` `362`, and `src/core/workbench.ts` `358`), bringing ALL 593 non-`types.ts` `.ts` modules across `src/` (including `src/main.ts`) to strictly `<= 365` lines (global max `365`) with zero behavioral, audio, musical, save, or replay-hash shifts.
+- **Domain Gates Tightened:**
+  - Tightened `tests/unit/tooling/purity.test.ts` permanent global `src/` ceiling from `370` to `365` lines (and file floor `>= 590`).
+  - Added 3-of-3 Battle Sub-Tray `aria-describedby` + live-footer `id`/`role`/`aria-live`/`aria-atomic` assertions to `tests/unit/platform/input-accessibility.test.ts`.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, Chromium & WebKit domain e2e (`battle-systems`, `battle-core`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
+- Gates: full `just check` (`25/25` domain unit files / `339/339` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `98` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 35/35 Chromium & WebKit (`battle-systems`, `battle-core`, `accessibility-ui`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

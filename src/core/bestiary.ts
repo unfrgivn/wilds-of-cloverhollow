@@ -253,26 +253,10 @@ export function buildBestiaryEntry(
 
   if (!calmed) {
     return {
-      stickerId: entry.id,
-      critterId: critter.id,
-      species,
-      frame: entry.frame,
-      category,
-      calmed: false,
-      displayName: "???",
-      chaosName: null,
-      level: null,
-      baseDodgePct: null,
-      regionHint,
-      lands: [],
-      calms: 0,
-      oldFriend: false,
-      feelings: [],
-      favouriteTreats: [],
-      checkStyle: null,
-      windUpTell: null,
-      phase2Tell: null,
-      formations: [],
+      stickerId: entry.id, critterId: critter.id, species, frame: entry.frame, category,
+      calmed: false, displayName: "???", chaosName: null, level: null, baseDodgePct: null,
+      regionHint, lands: [], calms: 0, oldFriend: false, feelings: [], favouriteTreats: [],
+      checkStyle: null, windUpTell: null, phase2Tell: null, formations: [],
     };
   }
 

@@ -1,9 +1,8 @@
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import type { BattlePeekData } from "./battle-peek";
 import { element, setAttribute, setText } from "./dom";
-import {
-  createPortraitMedallion, encoreBossPortraitCast, preloadPortraitMedallions,
-} from "./portrait-medallion";
+import { createPortraitMedallion, encoreBossPortraitCast,
+  preloadPortraitMedallions } from "./portrait-medallion";
 import type { EnemyIntentKind } from "../core";
 export { createPhase2Banner, type BossPhase2BannerView } from "./battle-phase2-banner";
 
@@ -120,13 +119,8 @@ export function createFoeFormationHud(hud: HTMLElement): {
         plate.button.classList.toggle("is-soothed", foe.soothed);
         setAttribute(plate.button, "data-critter", foe.critterId);
         setAttribute(plate.button, "aria-pressed", String(foe.targeted && !foe.soothed));
-        setAttribute(
-          plate.button,
-          "aria-label",
-          foe.soothed
-            ? `${foe.name} is calm`
-            : `${foe.name}${foe.targeted ? " (targeted)" : ""}`,
-        );
+        setAttribute(plate.button, "aria-label", foe.soothed ? `${foe.name} is calm` :
+          `${foe.name}${foe.targeted ? " (targeted)" : ""}`);
         const remaining = 1 - clamp01(foe.calm / Math.max(1, foe.calmMax));
         setAttribute(plate.track, "aria-label", `${foe.name} fizz`);
         setAttribute(plate.track, "aria-valuenow", String(Math.round(remaining * 100)));

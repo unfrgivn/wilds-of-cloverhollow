@@ -266,14 +266,8 @@ export class NpcLifeController {
   }
 
   private spawnReactionBurst(
-    x: number,
-    y: number,
-    attention:
-      | "lantern-awe"
-      | "celebrate"
-      | "music-delight"
-      | "companion-greet"
-      | "chaos-worry",
+    x: number, y: number,
+    attention: "lantern-awe" | "celebrate" | "music-delight" | "companion-greet" | "chaos-worry",
     tick: number,
   ): void {
     const tints: readonly [number, number, number] =

@@ -22,7 +22,7 @@ export type WorldAtlasRenderContext = {
   revealed: readonly WorldAtlasEntry[]; activeFilter: WorldAtlasFilter;
   unvisitedOnly: boolean; unvisitedInLandCount: number;
   spot: WorldAtlasEntry | undefined; playingTrack: JukeboxTrack | null;
-  visitedCount: number; visitedSet: ReadonlySet<string>;
+  visitedCount: number; visitedSet: ReadonlySet<string>; foundGemIds?: ReadonlySet<string>;
   filterBtns: Map<WorldAtlasFilter, HTMLButtonElement>; spotlightHandlers: AtlasSpotlightHandlers;
   onSelectFilter: (id: WorldAtlasFilter, focusPill: boolean) => void;
   onOpenSpotlight: (entry: WorldAtlasEntry) => void;
@@ -143,7 +143,7 @@ export function buildWorldAtlasShell(): WorldAtlasShell {
 export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
   const {
     shell, summary, visible, activeFilter, unvisitedOnly, unvisitedInLandCount,
-    spot, visitedCount, visitedSet, filterBtns,
+    spot, visitedCount, visitedSet, foundGemIds, filterBtns,
   } = ctx;
   const n = summary.totalCount; const complete = n > 0 && summary.revealedCount >= n;
   shell.countPill.classList.toggle("is-complete", complete);
@@ -167,7 +167,7 @@ export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
     shell.spotSlot.replaceChildren(
       buildAtlasAreaSpotlight(
         spot, ctx.revealed, ctx.spotlightHandlers, ctx.playingTrack,
-        isAtlasVisited(spot, visitedSet),
+        isAtlasVisited(spot, visitedSet), foundGemIds,
       ),
     );
     shell.footer.classList.toggle("is-complete", false); setText(shell.footer, SPOT_FOOTER);
@@ -196,7 +196,7 @@ export function renderWorldAtlasBody(ctx: WorldAtlasRenderContext): void {
   } else {
     shell.grid.replaceChildren(
       ...visible.map((e) => buildAtlasAreaCard(e, ctx.onOpenSpotlight,
-        isAtlasVisited(e, visitedSet))),
+        isAtlasVisited(e, visitedSet), foundGemIds)),
     );
   }
   const activeLand = summary.lands.find((land) => land.landId === activeFilter);

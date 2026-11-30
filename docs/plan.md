@@ -18611,5 +18611,38 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `overworld-traversal`, and 5/5 Chromium `accessibility-ui`
   (`0` DOM churn, `0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 575: World Explorer Atlas Live Wild Critter Mastery Chips (`🐾 N/M` / `✓ N/N`) & Star Gem Status Chips (`💎 Star Gem` / `✓ Star Gem`) Across All 54 Area Cards & Area Field Spotlights (`src/ui/journal-world-atlas-detail.{ts,css}`, `src/ui/journal-world-atlas-card.ts`, `src/ui/journal-world-atlas.{ts,css}`, `src/ui/journal-field-note.ts`) **Status:** ✅ Completed (2026-11-30)
+- Completes **100% 3-way visual symmetry** across **Overworld Area Arrival
+  Banner** <-> **World Explorer Atlas Grid** <-> **World Explorer Atlas Area
+  Field Spotlight** with zero `src/core` edits, zero new CSS files, and zero
+  cross-chunk circular imports:
+  - **Atlas Grid & Spotlight Chips (`src/ui/journal-world-atlas-detail.ts` `280`,
+    `src/ui/journal-world-atlas-card.ts` `220`, `src/ui/journal-world-atlas.ts`
+    `263`, `src/ui/journal-field-note.ts` `290 <= 290`,
+    `src/ui/journal-world-atlas.css` `355`,
+    `src/ui/journal-world-atlas-detail.css` `211`):** exported canonical
+    `ATLAS_STAR_GEM_BY_AREA` (all 7 Star Gem areas) and pure `atlasAreaGemStatus`
+    (`"hidden" | "found" | null`), wired warm apricot `🐾 N/M` -> sage-emerald
+    `✓ N/N` wild critter mastery chips (omitted cleanly on safe areas, strict
+    `spec.md` §1.2 Milo-nameless) and pastel-amethyst gold-rimmed `💎 Star Gem`
+    -> golden-emerald `✓ Star Gem` chips on Grid cards + `💎 Star Gem Hidden` /
+    `✓ Star Gem Found` hero pills on Area Field Spotlights, with live `gemsKey`
+    signature invalidation and `@media (forced-colors: active)` parity.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero save-version bumps, and zero replay
+  hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m575-atlas-gem-critter-chips-1280.jpg` and
+  `m575-atlas-gem-critter-chips-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 387 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.65 kB`, max
+  non-vendor `429.72 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 22/22
+  Chromium + WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0` DOM
+  churn, `0` snapshot diffs, `0` dirtied review shots).
+
 
 

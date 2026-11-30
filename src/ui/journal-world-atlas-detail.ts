@@ -1,6 +1,7 @@
 import "./journal-world-atlas-detail.css";
 import { element, setAttribute } from "./dom";
 import { createJournalMeterBar } from "./journal-meter-bar";
+import type { StarGemId } from "../core/journal-keepsakes";
 import type { JukeboxTrack } from "../core/music";
 import type { WeatherBiome } from "../core/weather";
 import type { WorldAtlasEntry, WorldAtlasSummary } from "../core/world-atlas";
@@ -10,6 +11,22 @@ const BIOME_SKY_LABELS: Readonly<Record<WeatherBiome, string>> = {
   indoor: "Cozy Interior", town: "Meadow Sky", woods: "Woodland Sky",
   coast: "Coastal Sky", alpine: "Alpine Sky", enchanted: "Enchanted Sky",
 };
+
+/** Maps the 7 Star Gem areas to their canonical StarGemId (`spec.md` §1.2, zero cross-chunk). */
+export const ATLAS_STAR_GEM_BY_AREA: Readonly<Record<string, StarGemId>> = {
+  park: "gem_park", bay: "gem_bay", trail: "gem_trail", pass: "gem_pass",
+  cavern: "gem_cavern", woods: "gem_woods", hills: "gem_hills",
+};
+export type AtlasAreaGemStatus = "hidden" | "found" | null;
+
+/** Pure zero-DOM Star Gem status resolver for any Cloverhollow World Explorer Atlas area. */
+export function atlasAreaGemStatus(
+  areaId: string, foundGemIds?: ReadonlySet<string>,
+): AtlasAreaGemStatus {
+  const gemId = Object.hasOwn(ATLAS_STAR_GEM_BY_AREA, areaId)
+    ? ATLAS_STAR_GEM_BY_AREA[areaId] : undefined;
+  return gemId === undefined ? null : foundGemIds?.has(gemId) === true ? "found" : "hidden";
+}
 
 /** Hand-inked #47321f inline SVG storybook compass-rose emblem (zero <text>). */
 export const WORLD_ATLAS_COMPASS_MARKUP =
@@ -43,9 +60,8 @@ export type AtlasSpotlightHandlers = {
 };
 
 export function atlasRenderSignature(
-  summary: WorldAtlasSummary, filter: string,
-  spotlightId: string | null, playingTrack: JukeboxTrack | null,
-  visitedKey = "",
+  summary: WorldAtlasSummary, filter: string, spotlightId: string | null,
+  playingTrack: JukeboxTrack | null, visitedKey = "", gemsKey = "",
 ): string {
   const lands = summary.lands
     .map((l) => `${l.landId}:${l.revealed ? 1 : 0}:${l.areaCount}`).join(",");
@@ -55,20 +71,18 @@ export function atlasRenderSignature(
       return `${e.id}:${e.revealed ? 1 : 0}:${e.isCurrent ? 1 : 0}:` +
         `${e.puzzlesSolved}/${e.puzzlesTotal}:${calmed}/${e.critters.length}:${e.trackTitle}`;
     }).join("|");
-  return `${filter}::${spotlightId ?? ""}::${playingTrack ?? ""}::${visitedKey}::` +
+  return `${filter}::${spotlightId ?? ""}::${playingTrack ?? ""}::${visitedKey}::${gemsKey}::` +
     `${summary.revealedCount}/${summary.totalCount}::${lands}::${rows}`;
 }
 
 export function buildAtlasAreaCard(
   entry: WorldAtlasEntry, onInspect: (entry: WorldAtlasEntry) => void,
-  visited = false,
+  visited = false, foundGemIds?: ReadonlySet<string>,
 ): HTMLElement {
   const isVisited = entry.revealed && (visited || entry.isCurrent);
   const cls = !entry.revealed ? "is-unrevealed" : entry.isCurrent ? "is-current" : "is-revealed";
-  const card = element(
-    "article",
-    `journal-world-atlas-item ${cls}${isVisited ? " is-visited" : ""}`,
-  );
+  const card = element("article",
+    `journal-world-atlas-item ${cls}${isVisited ? " is-visited" : ""}`);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-area", entry.id); setAttribute(card, "data-land", entry.landId);
   setAttribute(card, "data-current", String(entry.isCurrent));
@@ -91,10 +105,8 @@ export function buildAtlasAreaCard(
     return card;
   }
   const visitedAria = isVisited ? ", visited" : "";
-  setAttribute(
-    card, "aria-label",
-    `${entry.name}, ${entry.landName}${visitedAria}. Press Enter to inspect area field card.`,
-  );
+  setAttribute(card, "aria-label",
+    `${entry.name}, ${entry.landName}${visitedAria}. Press Enter to inspect area field card.`);
   card.title = `Inspect ${entry.name} (${entry.landName})${isVisited ? " · Visited" : ""}`;
   card.addEventListener("click", () => onInspect(entry));
   const tags = element("div", "journal-world-atlas-tags", card);
@@ -107,6 +119,15 @@ export function buildAtlasAreaCard(
     const pCls = entry.puzzlesSolved >= entry.puzzlesTotal ? "is-puzzle is-done" : "is-puzzle";
     addTag(pCls, `🧩 ${entry.puzzlesSolved}/${entry.puzzlesTotal}`);
   }
+  if (entry.critters.length > 0) {
+    const calmed = entry.critters.filter((c) => c.calmed).length;
+    const done = calmed >= entry.critters.length;
+    addTag(done ? "is-critters is-done" : "is-critters",
+      `${done ? "✓" : "🐾"} ${calmed}/${entry.critters.length}`);
+  }
+  const gem = atlasAreaGemStatus(entry.id, foundGemIds);
+  if (gem !== null) addTag(gem === "found" ? "is-gem is-done" : "is-gem",
+    gem === "found" ? "✓ Star Gem" : "💎 Star Gem");
   addTag("is-music", `♪ ${entry.trackTitle}`);
   const cue = element("span", "journal-world-atlas-inspect", tags);
   setAttribute(cue, "aria-hidden", "true"); cue.textContent = "Inspect ›";
@@ -118,13 +139,11 @@ function buildPuzzlesColumn(entry: WorldAtlasEntry): HTMLElement {
   const head = element("div", "journal-atlas-spot-col-head", col);
   element("h5", "journal-atlas-spot-col-title", head).textContent = "SPATIAL PUZZLES";
   if (entry.puzzles.length > 0) {
-    element("span", "journal-atlas-spot-col-count", head).textContent =
-      `${entry.puzzlesSolved}/${entry.puzzlesTotal}`;
+    const countText = `${entry.puzzlesSolved}/${entry.puzzlesTotal}`;
+    element("span", "journal-atlas-spot-col-count", head).textContent = countText;
     const meter = createJournalMeterBar(head, "emerald", `${entry.name} spatial puzzles solved`);
     meter.root.classList.add("is-inline", "is-shelf");
-    meter.update(
-      entry.puzzlesSolved, entry.puzzlesTotal, `${entry.puzzlesSolved}/${entry.puzzlesTotal}`,
-    );
+    meter.update(entry.puzzlesSolved, entry.puzzlesTotal, countText);
   }
   if (entry.puzzles.length === 0) {
     element("p", "journal-atlas-spot-empty", col).textContent = "No spatial puzzles in this area.";
@@ -141,9 +160,8 @@ function buildPuzzlesColumn(entry: WorldAtlasEntry): HTMLElement {
       `${puzzle.solved ? "✓" : "○"} ${puzzle.title}`;
     element("span", "journal-atlas-spot-puzzle-reward", top).textContent = puzzle.rewardLabel;
     const chips = element("div", "journal-atlas-spot-chips", row);
-    for (const mech of puzzle.mechanics) {
+    for (const mech of puzzle.mechanics)
       element("span", "journal-atlas-spot-chip is-mech", chips).textContent = mech;
-    }
   }
   return col;
 }
@@ -178,11 +196,9 @@ function buildCrittersColumn(entry: WorldAtlasEntry): HTMLElement {
 
 /** Builds the interactive Area Field Spotlight Card for any revealed World Atlas area. */
 export function buildAtlasAreaSpotlight(
-  entry: WorldAtlasEntry,
-  revealedEntries: readonly WorldAtlasEntry[],
-  handlers: AtlasSpotlightHandlers,
-  playingTrack?: JukeboxTrack | null,
-  visited = false,
+  entry: WorldAtlasEntry, revealedEntries: readonly WorldAtlasEntry[],
+  handlers: AtlasSpotlightHandlers, playingTrack?: JukeboxTrack | null,
+  visited = false, foundGemIds?: ReadonlySet<string>,
 ): HTMLElement {
   const root = element("section", "journal-world-atlas-spotlight");
   setAttribute(root, "role", "region");
@@ -190,9 +206,8 @@ export function buildAtlasAreaSpotlight(
   setAttribute(root, "data-spotlight-area", entry.id);
 
   const bar = element("div", "journal-atlas-spot-bar", root);
-  const backBtn = makeAtlasButton(
-    "journal-atlas-spot-back", "Back to World Explorer Atlas", "← Back to Atlas",
-  );
+  const backBtn = makeAtlasButton("journal-atlas-spot-back",
+    "Back to World Explorer Atlas", "← Back to Atlas");
   backBtn.title = "Back to World Explorer Atlas (Esc)";
   backBtn.addEventListener("click", handlers.onBack); bar.append(backBtn);
   if (revealedEntries.length > 1) {
@@ -203,8 +218,7 @@ export function buildAtlasAreaSpotlight(
       cls: string, aria: string, title: string, glyph: string, nav: string, delta: -1 | 1,
     ) => {
       const btn = makeAtlasButton(`journal-atlas-spot-nav ${cls}`, aria, glyph);
-      btn.title = title;
-      setAttribute(btn, "data-atlas-spot-nav", nav);
+      btn.title = title; setAttribute(btn, "data-atlas-spot-nav", nav);
       btn.addEventListener("click", () => handlers.onStep(delta)); return btn;
     };
     const idx = Math.max(0, revealedEntries.findIndex((item) => item.id === entry.id));
@@ -212,9 +226,8 @@ export function buildAtlasAreaSpotlight(
     setAttribute(indexEl, "aria-live", "polite"); setAttribute(indexEl, "aria-atomic", "true");
     indexEl.textContent = `${idx + 1} / ${revealedEntries.length}`;
     pager.append(
-      stepBtn(
-        "is-prev", "Previous revealed area", "Previous revealed area (← / [)", "‹", "prev", -1,
-      ),
+      stepBtn("is-prev", "Previous revealed area",
+        "Previous revealed area (← / [)", "‹", "prev", -1),
       indexEl,
       stepBtn("is-next", "Next revealed area", "Next revealed area (→ / ])", "›", "next", 1),
     );
@@ -240,15 +253,18 @@ export function buildAtlasAreaSpotlight(
   addPill("is-land", entry.landName); addPill("is-sky", biomeSkyLabel(entry.biome));
   if (entry.hasRestSpot) addPill("is-rest", "☕ Rest Spot");
   if (entry.hasBusStop) addPill("is-bus", "🚌 Star-Line Bus");
+  const gem = atlasAreaGemStatus(entry.id, foundGemIds);
+  if (gem !== null) {
+    addPill(gem === "found" ? "is-gem is-done" : "is-gem",
+      gem === "found" ? "✓ Star Gem Found" : "💎 Star Gem Hidden");
+  }
   const music = element("div", "journal-atlas-spot-music", root);
   element("span", "journal-atlas-spot-track", music).textContent = `♪ Theme: ${entry.trackTitle}`;
   if (entry.trackId !== null && handlers.onPlayTrack !== undefined) {
     const track = entry.trackId;
     const active = playingTrack === track;
-    const playBtn = makeAtlasButton(
-      `journal-atlas-spot-play${active ? " is-playing" : ""}`,
-      `Preview ${entry.trackTitle}`, active ? "♪ Playing!" : "▶ Listen",
-    );
+    const playBtn = makeAtlasButton(`journal-atlas-spot-play${active ? " is-playing" : ""}`,
+      `Preview ${entry.trackTitle}`, active ? "♪ Playing!" : "▶ Listen");
     playBtn.title = `Preview ${entry.trackTitle} (L)`;
     setAttribute(playBtn, "data-atlas-play", track);
     setAttribute(playBtn, "aria-pressed", String(active));
@@ -258,8 +274,7 @@ export function buildAtlasAreaSpotlight(
     });
     music.append(playBtn);
   }
-  element("div", "journal-atlas-spot-cols", root).append(
-    buildPuzzlesColumn(entry), buildCrittersColumn(entry),
-  );
+  element("div", "journal-atlas-spot-cols", root)
+    .append(buildPuzzlesColumn(entry), buildCrittersColumn(entry));
   return root;
 }

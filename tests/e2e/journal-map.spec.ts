@@ -4127,4 +4127,241 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "World Explorer Atlas displays live wild critter mastery & Star Gem chips on Grid & Spotlight",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedAtlasChips = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: {
+            ...inkObj.variablesState,
+            gem_bay: true,
+            gem_park: false,
+            bay_road_open: true,
+            sue_joined: true,
+            club_open: true,
+          },
+        });
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            ink: nextInk,
+            stickers: ["pond-pup", "bay-bluebird", "fountain-frog", "lifeguard"],
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          localStorage.setItem(
+            "cloverhollow-visited-areas",
+            JSON.stringify(["plaza", "park", "bay"]),
+          );
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const checkAtlasOverflow = async (
+        atlasCard: Locator,
+        viewportWidth: number,
+        inSpotlight: boolean,
+      ): Promise<void> => {
+        const fit = await atlasCard.evaluate(
+          (card, cfg) => {
+            const inner = card.querySelector(
+              cfg.inSpotlight ? ".journal-world-atlas-spot-slot" : ".journal-world-atlas-grid",
+            );
+            return {
+              docOverflow: document.documentElement.scrollWidth > cfg.viewportWidth,
+              cardOverflow: card.scrollWidth - card.clientWidth,
+              innerOverflow: inner === null ? -1 : inner.scrollWidth - inner.clientWidth,
+            };
+          },
+          { viewportWidth, inSpotlight },
+        );
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.innerOverflow).toBeLessThanOrEqual(1);
+      };
+
+      // 1. Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "park");
+      try {
+        await seedAtlasChips(page);
+        await runQaCommands(page, ["keepsakes on"]);
+        await openMap(page);
+        await page.locator(".journal-treasures-btn").click();
+        await page.locator(".journal-world-atlas-btn").click();
+
+        const atlasCard = page.locator(".journal-world-atlas-card");
+        await expect(atlasCard).toBeVisible();
+        await expect(atlasCard.locator(".journal-world-atlas-curator")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        // Meadow Park card: partial critters (apricot) + hidden Star Gem (amethyst).
+        const parkCard = atlasCard.locator('.journal-world-atlas-item[data-area="park"]');
+        await expect(parkCard).toBeVisible();
+        const parkCritters = parkCard.locator(".journal-world-atlas-tag.is-critters");
+        await expect(parkCritters).toHaveText("🐾 1/3");
+        await expect(parkCritters).not.toHaveClass(/is-done/);
+        const parkGem = parkCard.locator(".journal-world-atlas-tag.is-gem");
+        await expect(parkGem).toHaveText("💎 Star Gem");
+        await expect(parkGem).not.toHaveClass(/is-done/);
+
+        // Peaceful safe area (Bedroom): zero critters & zero Star Gem chips.
+        const bedroomCard = atlasCard.locator('.journal-world-atlas-item[data-area="bedroom"]');
+        await expect(bedroomCard).toBeVisible();
+        await expect(bedroomCard.locator(".journal-world-atlas-tag.is-critters")).toHaveCount(0);
+        await expect(bedroomCard.locator(".journal-world-atlas-tag.is-gem")).toHaveCount(0);
+
+        // Bubblegum Bay card: mastered critters (sage) + collected Star Gem (golden-emerald).
+        const bayCard = atlasCard.locator('.journal-world-atlas-item[data-area="bay"]');
+        await bayCard.scrollIntoViewIfNeeded();
+        await expect(bayCard).toBeVisible();
+        await expect(bayCard.locator(".journal-world-atlas-tag.is-critters.is-done")).toHaveText(
+          "✓ 3/3",
+        );
+        await expect(bayCard.locator(".journal-world-atlas-tag.is-gem.is-done")).toHaveText(
+          "✓ Star Gem",
+        );
+        await checkAtlasOverflow(atlasCard, 1280, false);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.evaluate(() => {
+            const grid = document.querySelector(".journal-world-atlas-grid");
+            const park = grid?.querySelector('.journal-world-atlas-item[data-area="park"]');
+            if (grid instanceof HTMLElement && park instanceof HTMLElement) {
+              const gRect = grid.getBoundingClientRect();
+              const pRect = park.getBoundingClientRect();
+              grid.scrollTop += pRect.top - gRect.top - 6;
+            }
+          });
+          await page.screenshot({
+            path: "art/review/m575-atlas-gem-critter-chips-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Meadow Park Spotlight: hero Star Gem Hidden pill.
+        await parkCard.scrollIntoViewIfNeeded();
+        await parkCard.click();
+        const spot = atlasCard.locator(".journal-world-atlas-spotlight");
+        await expect(spot).toBeVisible();
+        const parkSpotGem = spot.locator(".journal-atlas-spot-pill.is-gem");
+        await expect(parkSpotGem).toHaveText("💎 Star Gem Hidden");
+        await expect(parkSpotGem).not.toHaveClass(/is-done/);
+        await checkAtlasOverflow(atlasCard, 1280, true);
+
+        // Bubblegum Bay Spotlight: hero Star Gem Found pill.
+        await page.keyboard.press("Escape");
+        await expect(spot).toBeHidden();
+        await bayCard.scrollIntoViewIfNeeded();
+        await bayCard.click();
+        await expect(spot).toBeVisible();
+        await expect(spot.locator(".journal-atlas-spot-pill.is-gem.is-done")).toHaveText(
+          "✓ Star Gem Found",
+        );
+        await checkAtlasOverflow(atlasCard, 1280, true);
+
+        // 2. Phone touch 874x402: Atlas Grid chips + Meadow Park Spotlight pill with 0 overflow.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        phonePage.on("pageerror", (error) => errors.push(error.message));
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await resetPaused(phonePage, "park");
+          await seedAtlasChips(phonePage);
+          await runQaCommands(phonePage, ["keepsakes on"]);
+          await openMap(phonePage);
+          await phonePage.locator(".journal-treasures-btn").click();
+          await phonePage.locator(".journal-world-atlas-btn").click();
+
+          const phoneAtlas = phonePage.locator(".journal-world-atlas-card");
+          await expect(phoneAtlas).toBeVisible();
+          await expect(phoneAtlas.locator(".journal-world-atlas-curator")).toHaveAttribute(
+            "data-portrait-loaded",
+            "true",
+          );
+          const phonePark = phoneAtlas.locator('.journal-world-atlas-item[data-area="park"]');
+          await phonePark.scrollIntoViewIfNeeded();
+          await expect(phonePark.locator(".journal-world-atlas-tag.is-critters")).toHaveText(
+            "🐾 1/3",
+          );
+          await expect(phonePark.locator(".journal-world-atlas-tag.is-gem")).toHaveText(
+            "💎 Star Gem",
+          );
+          const phoneBay = phoneAtlas.locator('.journal-world-atlas-item[data-area="bay"]');
+          await phoneBay.scrollIntoViewIfNeeded();
+          await expect(phoneBay.locator(".journal-world-atlas-tag.is-critters.is-done")).toHaveText(
+            "✓ 3/3",
+          );
+          await expect(phoneBay.locator(".journal-world-atlas-tag.is-gem.is-done")).toHaveText(
+            "✓ Star Gem",
+          );
+          await checkAtlasOverflow(phoneAtlas, 874, false);
+
+          await phonePark.scrollIntoViewIfNeeded();
+          await phonePark.click();
+          const phoneSpot = phoneAtlas.locator(".journal-world-atlas-spotlight");
+          await expect(phoneSpot).toBeVisible();
+          await expect(phoneSpot.locator(".journal-atlas-spot-pill.is-gem")).toHaveText(
+            "💎 Star Gem Hidden",
+          );
+          await checkAtlasOverflow(phoneAtlas, 874, true);
+
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await phonePage.screenshot({
+              path: "art/review/m575-atlas-gem-critter-chips-874.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+          await phonePage.evaluate(() => {
+            localStorage.removeItem("cloverhollow-visited-areas");
+          });
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

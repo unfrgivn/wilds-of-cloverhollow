@@ -196,18 +196,18 @@ export function createJournalFieldOverlays(options?: {
     p.treasuresBtn.addEventListener("click", () => open(latestView, p.treasuresBtn));
     p.banner.addEventListener("click", () => open(latestView, p.banner));
   }
-  const peerLaunchers = [
-    ["weather", (b: HTMLButtonElement) => weatherAlmanac.open(b)],
-    ["hearts", (b: HTMLButtonElement) => heartsAlbum.open(latestView?.heartToHearts, b)],
-    ["encore", (b: HTMLButtonElement) => encoreCase.open(latestView?.encoreSummary, b)],
-    ["jukebox", (b: HTMLButtonElement) => jukeboxAlbum.open(latestView, b)],
-    ["postcards", (b: HTMLButtonElement) => postcardsAlbum.open(b)],
-    ["chronicle", (b: HTMLButtonElement) => chronicle.open(latestView?.chronicle, b)],
-    ["skills", (b: HTMLButtonElement) => skillBook.open(latestView?.skillBook, b)],
-    ["arcade", (b: HTMLButtonElement) => arcade.open(latestView, b)],
-    ["cast", (b: HTMLButtonElement) => cast.open(latestView?.castDirectory, b)],
-    ["atlas", (b: HTMLButtonElement) => worldAtlas.open(latestView?.worldAtlas, b)],
-  ] as const;
+  const peerLaunchers: readonly (readonly [TreasuresPeer, (b: HTMLButtonElement) => void])[] = [
+    ["weather", (b) => weatherAlmanac.open(b)],
+    ["hearts", (b) => heartsAlbum.open(latestView?.heartToHearts, b)],
+    ["encore", (b) => encoreCase.open(latestView?.encoreSummary, b)],
+    ["jukebox", (b) => jukeboxAlbum.open(latestView, b)],
+    ["postcards", (b) => postcardsAlbum.open(b)],
+    ["chronicle", (b) => chronicle.open(latestView?.chronicle, b)],
+    ["skills", (b) => skillBook.open(latestView?.skillBook, b)],
+    ["arcade", (b) => arcade.open(latestView, b)],
+    ["cast", (b) => cast.open(latestView?.castDirectory, b)],
+    ["atlas", (b) => worldAtlas.open(latestView?.worldAtlas, b, latestView?.starGems)],
+  ];
   for (const [key, launch] of peerLaunchers) {
     const peer = peerModals[key];
     peer.treasuresBtn.addEventListener("click", () => {
@@ -250,7 +250,7 @@ export function createJournalFieldOverlays(options?: {
       syncRibbons(view, ribbonsAnchor); heartsAlbum.sync(view.heartToHearts);
       encoreCase.sync(view.encoreSummary); jukeboxAlbum.sync(view); postcardsAlbum.sync();
       chronicle.sync(view.chronicle); skillBook.sync(view.skillBook); arcade.sync(view);
-      cast.sync(view.castDirectory); worldAtlas.sync(view.worldAtlas);
+      cast.sync(view.castDirectory); worldAtlas.sync(view.worldAtlas, view.starGems);
       syncPins(view, ribbonsShowcase.banner.isConnected ? ribbonsShowcase.banner : ribbonsAnchor);
       syncTreasures(view);
     },

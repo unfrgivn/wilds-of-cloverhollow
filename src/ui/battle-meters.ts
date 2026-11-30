@@ -2,104 +2,17 @@ import "./battle-party-hud.css";
 import type { BattleMemberVitalsView } from "../core";
 import { applyAtlasCrop } from "./atlas";
 import {
-  battleLassoIcon, battlePartyHealthAlert, classifyBattleHealthState, energyBoltIcon,
-  isLowBattleLife, leafIcon, magicStarIcon, portraitBadgeIcon, syncScaledIcons,
-  type BattleHealthState,
+  battleLassoIcon, battlePartyHealthAlert, classifyBattleHealthState,
+  isLowBattleLife, portraitBadgeIcon, type BattleHealthState,
 } from "./battle-meter-icons";
 import type { BattlePortraitItem } from "./battle-portraits";
 import { element, setAttribute, setText } from "./dom";
 
+export { createBattleEnergyMeter, type BattleEnergyMeter } from "./battle-energy-meter";
 export {
   battleLassoIcon, battlePartyHealthAlert, classifyBattleHealthState, isLowBattleLife,
   type BattleHealthState,
 };
-
-export type BattleEnergyMeter = {
-  root: HTMLElement;
-  render: (params: {
-    actorName?: string; energy: number; energyMax: number;
-    stamina?: number; staminaMax?: number; level: number; magic?: number; magicMax?: number;
-  }) => void;
-};
-
-/** Builds the top-left battle actor Health + Energy (EN) + Magic (MP) sticker meter. */
-export function createBattleEnergyMeter(): BattleEnergyMeter {
-  const energy = element("section", "battle-meter battle-energy");
-  const energyLabel = element("span", "battle-meter-label"); energyLabel.textContent = "ENERGY";
-  const energyRow = element("div", "battle-energy-row");
-  energyRow.setAttribute("role", "meter"); energyRow.setAttribute("aria-valuemin", "0");
-  const leaves = element("div", "battle-leaves");
-  const count = element("span", "battle-leaf-count"); count.hidden = true;
-  energyRow.append(leaves, count);
-  const staminaRow = element("div", "battle-stamina-row");
-  staminaRow.setAttribute("role", "meter"); staminaRow.setAttribute("aria-valuemin", "0");
-  staminaRow.hidden = true;
-  const staminaLabel = element("span", "battle-stamina-label"); staminaLabel.textContent = "EN";
-  const staminaBolts = element("div", "battle-stamina-bolts");
-  const staminaCount = element("span", "battle-stamina-count"); staminaCount.hidden = true;
-  staminaRow.append(staminaLabel, staminaBolts, staminaCount);
-  const magicRow = element("div", "battle-magic-row");
-  magicRow.setAttribute("role", "meter"); magicRow.setAttribute("aria-valuemin", "0");
-  magicRow.hidden = true;
-  const magicLabel = element("span", "battle-magic-label"); magicLabel.textContent = "MP";
-  const magicStars = element("div", "battle-magic-stars");
-  const magicCount = element("span", "battle-magic-count"); magicCount.hidden = true;
-  magicRow.append(magicLabel, magicStars, magicCount);
-  energy.append(energyLabel, energyRow, staminaRow, magicRow);
-
-  return {
-    root: energy,
-    render: (params) => {
-      const life = syncScaledIcons(leaves, count, params.energy, params.energyMax, leafIcon);
-      const low = isLowBattleLife(life.current, life.max);
-      setAttribute(energy, "data-low-life", low ? "on" : "off");
-      setAttribute(energyRow, "aria-valuemax", String(life.max));
-      setAttribute(energyRow, "aria-valuenow", String(life.current));
-      const lowSuffix = low ? ", low life — use Recover or Snack" : "";
-      setAttribute(energyRow, "aria-label", `Life ${life.current} of ${life.max}${lowSuffix}`);
-      const actor = params.actorName?.trim() ?? "";
-      const title = actor !== "" ? actor.toUpperCase() : "ENERGY";
-      setText(energyLabel, `${title}  Lv ${params.level}`);
-
-      const staminaMax =
-        params.staminaMax === undefined ? 0 : Math.max(0, Math.floor(params.staminaMax));
-      const showStamina = params.staminaMax !== undefined && staminaMax > 0;
-      staminaRow.hidden = !showStamina;
-      let stamina: { current: number; max: number } | null = null;
-      if (showStamina) {
-        stamina = syncScaledIcons(
-          staminaBolts, staminaCount, params.stamina ?? staminaMax, staminaMax, energyBoltIcon);
-        setAttribute(staminaRow, "aria-valuemax", String(stamina.max));
-        setAttribute(staminaRow, "aria-valuenow", String(stamina.current));
-        setAttribute(staminaRow, "aria-label", `Energy ${stamina.current} of ${stamina.max}`);
-        setAttribute(staminaRow, "data-energy", `${stamina.current}/${stamina.max}`);
-      }
-
-      const magicMax =
-        params.magicMax === undefined ? 0 : Math.max(0, Math.floor(params.magicMax));
-      const showMagic = params.magicMax !== undefined && magicMax > 0;
-      magicRow.hidden = !showMagic;
-      let magic: { current: number; max: number } | null = null;
-      if (showMagic) {
-        magic = syncScaledIcons(
-          magicStars, magicCount, params.magic ?? magicMax, magicMax, magicStarIcon);
-        setAttribute(magicRow, "aria-valuemax", String(magic.max));
-        setAttribute(magicRow, "aria-valuenow", String(magic.current));
-        setAttribute(magicRow, "aria-label", `Magic ${magic.current} of ${magic.max}`);
-        setAttribute(magicRow, "data-magic", `${magic.current}/${magic.max}`);
-      }
-
-      if (actor !== "") {
-        const parts = [`Health ${life.current} of ${life.max}`];
-        if (stamina !== null) parts.push(`Energy ${stamina.current} of ${stamina.max}`);
-        if (magic !== null) parts.push(`Magic ${magic.current} of ${magic.max}`);
-        setAttribute(energy, "aria-label", `${actor} Lv ${params.level}: ${parts.join(", ")}`);
-      } else {
-        setAttribute(energy, "aria-label", `Energy ${params.energy} of ${life.max}`);
-      }
-    },
-  };
-}
 
 type PortraitSlot = {
   card: HTMLDivElement; img: HTMLSpanElement; nameNode: HTMLSpanElement;
@@ -115,11 +28,11 @@ export type BattlePortraitStrip = {
   ) => void;
 };
 
-function pctWidth(current: number, max: number): string {
-  if (max <= 0) return "0%";
-  const ratio = Math.max(0, Math.min(1, current / max));
-  return `${Math.round(ratio * 100)}%`;
-}
+const pctWidth = (current: number, max: number): string =>
+  max <= 0 ? "0%" : `${Math.round(Math.max(0, Math.min(1, current / max)) * 100)}%`;
+const syncWidth = (el: HTMLElement, width: string): void => {
+  if (el.style.width !== width) el.style.width = width;
+};
 
 export type BattlePartyCardView = {
   name: string; healthState: BattleHealthState | null; resting: boolean; showAlert: boolean;
@@ -196,8 +109,7 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
     const enBadge = element("span", "battle-portrait-stat is-en");
     enBadge.hidden = true;
     const alertBadge = element("span", "battle-portrait-alert");
-    alertBadge.textContent = "LOW!";
-    alertBadge.hidden = true;
+    alertBadge.textContent = "LOW!"; alertBadge.hidden = true;
     sub.append(restingBadge, enBadge, alertBadge);
     meta.append(title, sub);
     head.append(ring, meta);
@@ -273,12 +185,7 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
           setText(slot.enBadge, cardView.enText);
           setText(slot.mpBadge, cardView.mpText);
           slot.enBadge.hidden = cardView.resting;
-          if (slot.hpFill.style.width !== cardView.hpWidth) {
-            slot.hpFill.style.width = cardView.hpWidth;
-          }
-          if (slot.mpFill.style.width !== cardView.mpWidth) {
-            slot.mpFill.style.width = cardView.mpWidth;
-          }
+          syncWidth(slot.hpFill, cardView.hpWidth); syncWidth(slot.mpFill, cardView.mpWidth);
           slot.mpBar.classList.toggle("is-empty", cardView.mpEmpty);
           slot.vitalsRow.hidden = false;
         } else {
@@ -290,11 +197,10 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
         }
         setAttribute(slot.card, "aria-label", cardView.ariaLabel);
 
-        const key =
-          item.image === null
-            ? ""
-            : `${item.image.src}|${item.image.frame.x},${item.image.frame.y},` +
-              `${item.image.frame.w},${item.image.frame.h}`;
+        const key = item.image === null
+          ? ""
+          : `${item.image.src}|${item.image.frame.x},${item.image.frame.y},` +
+            `${item.image.frame.w},${item.image.frame.h}`;
         if (slot.imageKey !== key) {
           slot.imageKey = key;
           if (item.image !== null) applyAtlasCrop(slot.img, item.image);

@@ -86,7 +86,11 @@ export function createJournalJukeboxAlbum(options?: JournalJukeboxOptions): Jour
   };
   const resync = (): void => { if (openState) sync(latestSnapshot); };
   for (const item of filterBtns) item.btn.addEventListener("click", () => applyFilter(item.id));
-  resetBtn.addEventListener("click", () => { options?.onResetTrack?.(); });
+  resetBtn.addEventListener("click", () => {
+    const hadFocus = document.activeElement === resetBtn;
+    options?.onResetTrack?.();
+    if (hadFocus) (filterBtns[0]?.btn ?? closeBtn).focus({ preventScroll: true });
+  });
   favBtn.addEventListener("click", () => {
     if (activeTrack === null) return;
     toggleFavoriteTrack(activeTrack); options?.onFilterChange?.(); resync();

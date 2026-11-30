@@ -142,7 +142,21 @@ import {
   isTier3SignatureSkill as isTier3SignatureSkillDirect,
 } from "../../../src/ui/journal-skill-book-card";
 import { stepJournalPage as stepJournalPageDirect } from "../../../src/ui/journal-chrome";
-import type { JournalFieldNoteSource } from "../../../src/ui/journal-field-note-data";
+import {
+  fieldNoteBlurb,
+  fishFieldNote,
+  keepsakeFieldNote,
+  prizeFieldNote,
+  prizeFieldNoteData,
+  type JournalFieldNoteSource,
+} from "../../../src/ui/journal-field-note-data";
+import {
+  fieldNoteBlurb as fieldNoteBlurbDirect,
+  fishFieldNote as fishFieldNoteDirect,
+  keepsakeFieldNote as keepsakeFieldNoteDirect,
+  prizeFieldNote as prizeFieldNoteDirect,
+  prizeFieldNoteData as prizeFieldNoteDataDirect,
+} from "../../../src/ui/journal-field-note-prizes";
 import {
   fishWeatherFieldExtra,
   resolveFieldNoteExtra,
@@ -1707,6 +1721,19 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(journalCampRenderTs.trimEnd().split("\n").length).toBeLessThan(170);
     expect(journalCampRenderTs).not.toContain('./journal-camp"');
     expect(journalCampRenderTs).not.toContain("./journal-camp'");
+
+    // Pure zero-cycle journal-field-note-prizes headroom split routed into ui-journal-modals
+    expect(modalGroup?.test.test("/src/ui/journal-field-note-prizes.ts")).toBe(true);
+    expect(prizeFieldNote).toBe(prizeFieldNoteDirect);
+    expect(fieldNoteBlurb).toBe(fieldNoteBlurbDirect);
+    expect(prizeFieldNoteData).toBe(prizeFieldNoteDataDirect);
+    expect(fishFieldNote).toBe(fishFieldNoteDirect);
+    expect(keepsakeFieldNote).toBe(keepsakeFieldNoteDirect);
+    const fieldNoteDataTs = readFileSync("src/ui/journal-field-note-data.ts", "utf8");
+    const fieldNotePrizesTs = readFileSync("src/ui/journal-field-note-prizes.ts", "utf8");
+    expect(fieldNoteDataTs.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(fieldNotePrizesTs.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(fieldNotePrizesTs).not.toMatch(/from\s+["']\.\/journal-field-note-data["']/);
 
     // Pure zero-cycle journal-story-summary headroom split routed into core-engine
     const storySummaryGroup = [...chunkGroups]

@@ -1275,6 +1275,16 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(weatherSrc).toContain(
       'if (hadFocus) modeButtons.get("auto")?.focus({ preventScroll: true });',
     );
+    const jukeboxSrc = readFileSync("src/ui/journal-jukebox.ts", "utf8");
+    expect(jukeboxSrc.trimEnd().split("\n").length).toBeLessThan(240);
+    expect(jukeboxSrc).toContain("const hadFocus = document.activeElement === resetBtn;");
+    expect(jukeboxSrc).toContain(
+      "if (hadFocus) (filterBtns[0]?.btn ?? closeBtn).focus({ preventScroll: true });",
+    );
+    const badgesLoadoutSrc = readFileSync("src/ui/journal-badges-loadout.ts", "utf8");
+    expect(badgesLoadoutSrc).toContain("const hadFocus = document.activeElement === clearBtn;");
+    expect(badgesLoadoutSrc).toContain("presetButtons[0]?.btn");
+    expect(badgesLoadoutSrc).toContain("focus({ preventScroll: true })");
     const workbenchChromeSrc = readFileSync("src/ui/workbench-chrome.ts", "utf8");
     expect(workbenchChromeSrc.trimEnd().split("\n").length).toBeLessThan(150);
     expect(workbenchChromeSrc).toContain('closeBtn.title = "Close Inventor Workbench (Esc)";');

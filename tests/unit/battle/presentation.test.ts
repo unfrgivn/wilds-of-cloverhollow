@@ -91,7 +91,14 @@ import {
   createBattlePeekCard as createBattlePeekCardDirect,
 } from "../../../src/ui/battle-peek-card";
 import { describeSelectedAllyTarget } from "../../../src/ui/battle-ally-polish";
-import { classifyBattleHealthState, describeBattlePartyCard } from "../../../src/ui/battle-meters";
+import {
+  classifyBattleHealthState,
+  createBattleEnergyMeter,
+  describeBattlePartyCard,
+} from "../../../src/ui/battle-meters";
+import {
+  createBattleEnergyMeter as createBattleEnergyMeterDirect,
+} from "../../../src/ui/battle-energy-meter";
 import {
   formatTogetherComboTooltip,
   resolveTogetherPartyCast,
@@ -1340,6 +1347,18 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-command-rows.ts"));
     expect(matchedRows?.name).toBe("ui-overlays");
+
+    expect(createBattleEnergyMeter).toBe(createBattleEnergyMeterDirect);
+    const metersSrc = readFileSync("src/ui/battle-meters.ts", "utf8");
+    const energyMeterSrc = readFileSync("src/ui/battle-energy-meter.ts", "utf8");
+    expect(metersSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(energyMeterSrc.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(energyMeterSrc).not.toMatch(/from\s+["']\.\/battle-meters["']/);
+    expect(metersSrc).toContain('from "./battle-energy-meter"');
+    const matchedEnergyMeter = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-energy-meter.ts"));
+    expect(matchedEnergyMeter?.name).toBe("ui-overlays");
   });
 });
 

@@ -16465,5 +16465,18 @@ Sound follow-ups from Milestone 37:
   `battle-systems`, and 11/11 Chromium `battle-ko-revive` + `battle-core` +
   `accessibility-ui` (`0` snapshot diffs).
 
+## Milestone 484: Journal Camp Specialty Treats Strip Keyboard Navigation (`src/ui/journal-camp.ts`), `CLOVERHOLLOW_REVIEW_SHOTS` E2E Working-Tree Hygiene Guard, & Pure Zero-Cycle `src/ui/touch-icons.ts` + `src/render/keepsake-textures-core.ts` Headroom Splits (Track E19FF) **Status:** ✅ Completed (2026-11-29)
+- **Journal Camp Specialty Treats Strip Keyboard Navigation (`src/ui/journal-camp.ts` `364 <= 370` lines):**
+  - Shared `stepStripIndex` across `targetRow` and `treatsStrip`, adding OS-modifier-safe `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation over enabled visible `.journal-treat-pill` buttons (`event.preventDefault(); event.stopPropagation(); target.focus({ preventScroll: true });`) so browsing Specialty Treats and Clover Wake-Up Tea never bubbles to `journal-nav.ts` and flips the Journal page from `NOTES` to `MAP`.
+- **`CLOVERHOLLOW_REVIEW_SHOTS` E2E Working-Tree Hygiene Guard:**
+  - Restored the 3 untouched `art/review/m478-*.jpg` review JPEGs from `ddf48fe7` and guarded all 7 `art/review/m47*.jpg` screenshot writes in `tests/e2e/journal-map.spec.ts`, `tests/e2e/overworld-traversal.spec.ts`, and `tests/e2e/battle-systems.spec.ts` behind `process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1"`.
+- **Two Pure Zero-Cycle Headroom Splits off Tied `#1` Largest Non-`types.ts` Modules:**
+  - `src/ui/touch-icons.ts` (`145 < 165` lines): extracted `lanternIcon`, `fluteIcon`, `lassoIcon`, `journalIcon`, and private `svgNode` (every `<svg>` carrying `aria-hidden="true"` and zero `<text>`, zero imports from `./touch-controls`), re-exported `===` through `src/ui/touch-controls.ts` (`370 -> 227 < 230` lines).
+  - `src/render/keepsake-textures-core.ts` (`212 < 220` lines): extracted `CanvasContext`, `CanvasFactory`, `TextureFactory`, `buildKeepsakeCrystal`, `buildKeepsakePin`, and `buildKeepsakeGeode` (zero imports from `./keepsake-textures`, auto-routed into `render-engine`), re-exported `===` through `src/render/keepsake-textures.ts` (`370 -> 178 < 205` lines) with 100% bit-identical canvas textures.
+- **Domain Tests:** folded assertions into `tests/unit/platform/input-accessibility.test.ts` and `tests/unit/platform/render-camera.test.ts`.
+- **Zero Core/Visual/Save Regression:** `src/core` untouched, zero save-version bumps, zero resting visual diffs, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/platform/render-camera.test.ts`, plus Chromium & WebKit domain e2e (`journal-map`, `battle-systems`, `overworld-traversal`, `harness-input`).
+- Gates: full `just check` (`25/25` domain unit files / `332/332` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `96` CSS files guarded), and 49/49 Chromium & WebKit (`journal-map`, `battle-systems`, `overworld-traversal`, `harness-input`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

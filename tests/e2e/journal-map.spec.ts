@@ -416,7 +416,10 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(banner.locator(".area-banner-title")).toHaveText("Meadow Park");
         await expect(discovery).toBeVisible();
         await expect(discovery).toHaveText("★ FIRST VISIT · 2/54");
-        if (testInfo.project.name === "chromium") {
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
           await page.screenshot({
             path: "art/review/m478-first-visit-banner-1280.jpg",
             type: "jpeg",
@@ -462,7 +465,10 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(parkCard.locator(".journal-world-atlas-here")).toHaveText("★ Here");
         await expect(parkCard.locator(".journal-world-atlas-visited")).toHaveCount(0);
 
-        if (testInfo.project.name === "chromium") {
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
           await page.screenshot({
             path: "art/review/m478-world-atlas-explored-1280.jpg",
             type: "jpeg",
@@ -506,7 +512,10 @@ test.describe("Journal, Collections, and Valley Map", () => {
           });
           expect(overflow.cardOverflow).toBeLessThanOrEqual(1);
           expect(overflow.gridOverflow).toBeLessThanOrEqual(1);
-          if (testInfo.project.name === "chromium") {
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
             await phonePage.screenshot({
               path: "art/review/m478-world-atlas-explored-874.jpg",
               type: "jpeg",

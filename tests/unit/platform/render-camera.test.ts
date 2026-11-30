@@ -76,6 +76,18 @@ import {
 } from "../../../src/render/exit-markers-catalog";
 import { fadeAlpha, transitionZoom } from "../../../src/render/fade";
 import {
+  buildKeepsakeCrystal,
+  buildKeepsakeGeode,
+  buildKeepsakePin,
+  createKeepsakeTextures,
+  KEEPSAKE_TEXTURE_KEYS,
+} from "../../../src/render/keepsake-textures";
+import {
+  buildKeepsakeCrystal as buildKeepsakeCrystalDirect,
+  buildKeepsakeGeode as buildKeepsakeGeodeDirect,
+  buildKeepsakePin as buildKeepsakePinDirect,
+} from "../../../src/render/keepsake-textures-core";
+import {
   companionIdlePose,
   fairyHover,
   idleBreathing,
@@ -708,6 +720,23 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       expect(computeNpcShadow).toBe(computeNpcShadowDirect);
       expect(computeRoamerBobAndFacing).toBe(computeRoamerBobAndFacingDirect);
       expect(computeCritterShadow).toBe(computeCritterShadowDirect);
+
+      expect(buildKeepsakeCrystal).toBe(buildKeepsakeCrystalDirect);
+      expect(buildKeepsakePin).toBe(buildKeepsakePinDirect);
+      expect(buildKeepsakeGeode).toBe(buildKeepsakeGeodeDirect);
+      const keepsakeSrc = readFileSync("src/render/keepsake-textures.ts", "utf8");
+      const keepsakeCoreSrc = readFileSync("src/render/keepsake-textures-core.ts", "utf8");
+      const keepsakeValleySrc = readFileSync("src/render/keepsake-textures-valley.ts", "utf8");
+      const keepsakeExpSrc = readFileSync("src/render/keepsake-textures-expansion.ts", "utf8");
+      expect(keepsakeCoreSrc).not.toContain("./keepsake-textures");
+      expect(keepsakeSrc.split("\n").length).toBeLessThan(205);
+      expect(keepsakeCoreSrc.split("\n").length).toBeLessThan(220);
+      expect(typeof createKeepsakeTextures).toBe("function");
+      expect(KEEPSAKE_TEXTURE_KEYS).toHaveLength(13);
+      const combinedKeepsakeSrc = `${keepsakeSrc}\n${keepsakeValleySrc}\n${keepsakeExpSrc}`;
+      for (const key of KEEPSAKE_TEXTURE_KEYS) {
+        expect(combinedKeepsakeSrc).toContain(`${key}:`);
+      }
     },
   );
 });

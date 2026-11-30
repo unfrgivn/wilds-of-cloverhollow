@@ -73,6 +73,7 @@ import {
 import { battleDefeatDigitChoice } from "../../../src/ui/battle-defeat";
 import { buildFluteWheelView } from "../../../src/ui/flute-wheel";
 import { hudHintKeys } from "../../../src/ui/hud-hints";
+import { stepStripIndex } from "../../../src/ui/journal-camp";
 import {
   computeJournalScrollDelta,
   cycleIndex,
@@ -86,6 +87,18 @@ import {
   mapPanVectorForDirection,
   mapZoomDeltaForKey,
 } from "../../../src/ui/map-fullscreen-input";
+import {
+  fluteIcon,
+  journalIcon,
+  lanternIcon,
+  lassoIcon,
+} from "../../../src/ui/touch-controls";
+import {
+  fluteIcon as fluteIconDirect,
+  journalIcon as journalIconDirect,
+  lanternIcon as lanternIconDirect,
+  lassoIcon as lassoIconDirect,
+} from "../../../src/ui/touch-icons";
 
 const { world, fixtures } = loadContent();
 const none = blankInput();
@@ -1057,6 +1070,38 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(spreadBlock).toContain('event.key === "Home" || event.key === "End"');
     expect(spreadBlock).toContain("inspectableSlots()");
     expect(spreadBlock).toContain("optionsControls()");
+
+    expect(lanternIcon).toBe(lanternIconDirect);
+    expect(fluteIcon).toBe(fluteIconDirect);
+    expect(lassoIcon).toBe(lassoIconDirect);
+    expect(journalIcon).toBe(journalIconDirect);
+    const touchIconsSrc = readFileSync("src/ui/touch-icons.ts", "utf8");
+    const touchControlsSrc = readFileSync("src/ui/touch-controls.ts", "utf8");
+    expect(touchIconsSrc).not.toContain("./touch-controls");
+    expect(touchIconsSrc.split("\n").length).toBeLessThan(165);
+    expect(touchControlsSrc.split("\n").length).toBeLessThan(230);
+
+    const journalCampSrc = readFileSync("src/ui/journal-camp.ts", "utf8");
+    const treatsKeyIdx = journalCampSrc.indexOf('treatsStrip.addEventListener("keydown"');
+    expect(treatsKeyIdx).toBeGreaterThan(-1);
+    const treatsBlock = journalCampSrc.slice(treatsKeyIdx, treatsKeyIdx + 800);
+    expect(treatsBlock).toContain("event.ctrlKey || event.metaKey || event.altKey");
+    expect(treatsBlock).toContain(".journal-treat-pill");
+    expect(treatsBlock).toContain("event.preventDefault()");
+    expect(treatsBlock).toContain("event.stopPropagation()");
+    expect(treatsBlock).toContain("focus({ preventScroll: true })");
+    expect(journalCampSrc).toContain('key === "ArrowRight"');
+    expect(journalCampSrc).toContain('key === "ArrowLeft"');
+    expect(journalCampSrc).toContain('key === "Home"');
+    expect(journalCampSrc).toContain('key === "End"');
+    expect(journalCampSrc.split("\n").length).toBeLessThanOrEqual(370);
+    expect(stepStripIndex("ArrowRight", 0, 3)).toBe(1);
+    expect(stepStripIndex("ArrowRight", 2, 3)).toBe(0);
+    expect(stepStripIndex("ArrowLeft", 0, 3)).toBe(2);
+    expect(stepStripIndex("ArrowLeft", 0, 1)).toBe(0);
+    expect(stepStripIndex("Home", 2, 3)).toBe(0);
+    expect(stepStripIndex("End", 0, 3)).toBe(2);
+    expect(stepStripIndex("ArrowDown", 0, 3)).toBe(-1);
     expect(violations).toEqual([]);
   });
 });

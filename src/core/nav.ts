@@ -1,131 +1,37 @@
 import { distance } from "./geometry";
 import {
+  auditAreaNavigation,
+  type NavAuditReport,
+  type NavCluster,
+} from "./nav-audit";
+import { NAV_DIRS, buildNavField } from "./nav-field";
+import {
   NAV_CELL_SIZE,
-  boundPolygon,
   clamp,
   clearanceAt,
-  findSpawnSeed,
   gradientAt,
   nearestWalkablePoint,
   segmentWalkable,
-  signedClearance,
   stringPull,
-  type BoundedPolygon,
   type NavField,
 } from "./nav-geom";
-import type { Area, Point } from "./types";
+import type { Point } from "./types";
 
 export {
   NAV_CELL_SIZE,
+  auditAreaNavigation,
+  buildNavField,
   clearanceAt,
   gradientAt,
   nearestWalkablePoint,
   segmentWalkable,
+  type NavAuditReport,
+  type NavCluster,
   type NavField,
 };
 
 const SQRT2 = 1.41421356;
 const OCTILE_DIAG = SQRT2 - 2;
-
-const DIRS: readonly (readonly [number, number, number])[] = [
-  [1, 0, 1],
-  [-1, 0, 1],
-  [0, 1, 1],
-  [0, -1, 1],
-  [1, 1, SQRT2],
-  [-1, 1, SQRT2],
-  [1, -1, SQRT2],
-  [-1, -1, SQRT2],
-];
-
-export type NavCluster = {
-  count: number;
-  cx: number;
-  cy: number;
-};
-
-export type NavAuditReport = {
-  areaId: string;
-  freeCells: number;
-  reachableCells: number;
-  unreachableCells: number;
-  tightCells: number;
-  falseGapCells: number;
-  minSpawnClearance: number;
-  unreachableClusters: NavCluster[];
-};
-
-export function buildNavField(
-  area: Area,
-  radius: number,
-  cellSize = NAV_CELL_SIZE,
-): NavField {
-  const cols = Math.ceil(area.width / cellSize) + 1;
-  const rows = Math.ceil(area.height / cellSize) + 1;
-  const total = cols * rows;
-  const clearance = new Float32Array(total);
-  const reachable = new Uint8Array(total);
-  const blockers: BoundedPolygon[] = [];
-  for (const poly of area.blockers)
-    if (poly.length > 0) blockers.push(boundPolygon(poly));
-
-  for (let gy = 0; gy < rows; gy += 1) {
-    const y = gy * cellSize;
-    const rowOffset = gy * cols;
-    for (let gx = 0; gx < cols; gx += 1) {
-      clearance[rowOffset + gx] = signedClearance(
-        { x: gx * cellSize, y },
-        area.walkable,
-        blockers,
-      );
-    }
-  }
-
-  const queue = new Int32Array(total);
-  let head = 0;
-  let tail = 0;
-  for (const spawn of Object.values(area.spawns)) {
-    const seed = findSpawnSeed(spawn, clearance, cols, rows, cellSize, radius);
-    if (seed >= 0 && reachable[seed] === 0) {
-      reachable[seed] = 1;
-      queue[tail] = seed;
-      tail += 1;
-    }
-  }
-
-  while (head < tail) {
-    const current = queue[head] ?? 0;
-    head += 1;
-    const gx = current % cols;
-    const gy = (current - gx) / cols;
-    for (const [dx, dy] of DIRS) {
-      const nx = gx + dx;
-      const ny = gy + dy;
-      if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
-      const nIdx = ny * cols + nx;
-      if (reachable[nIdx] === 1) continue;
-      if ((clearance[nIdx] ?? -Infinity) < radius) continue;
-      if (dx !== 0 && dy !== 0) {
-        if ((clearance[gy * cols + nx] ?? -Infinity) < radius) continue;
-        if ((clearance[ny * cols + gx] ?? -Infinity) < radius) continue;
-      }
-      reachable[nIdx] = 1;
-      queue[tail] = nIdx;
-      tail += 1;
-    }
-  }
-
-  return {
-    width: area.width,
-    height: area.height,
-    cellSize,
-    cols,
-    rows,
-    radius,
-    clearance,
-    reachable,
-  };
-}
 
 function heapPush(
   nodes: number[],
@@ -252,7 +158,7 @@ export function findPath(
     const gy = (current - gx) / cols;
     const baseG = gScore[current] ?? Infinity;
 
-    for (const [dx, dy, stepDist] of DIRS) {
+    for (const [dx, dy, stepDist] of NAV_DIRS) {
       const nx = gx + dx;
       const ny = gy + dy;
       if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
@@ -310,91 +216,4 @@ export function findPath(
 
   if (raw.length <= 1) return [snappedGoal];
   return stringPull(field, raw);
-}
-
-export function auditAreaNavigation(area: Area, radius: number): NavAuditReport {
-  const field = buildNavField(area, radius);
-  const { cols, rows, cellSize, clearance, reachable } = field;
-  const total = cols * rows;
-
-  let freeCells = 0;
-  let reachableCells = 0;
-  let tightCells = 0;
-  let falseGapCells = 0;
-
-  for (let i = 0; i < total; i += 1) {
-    const c = clearance[i] ?? -Infinity;
-    if (c >= radius) {
-      freeCells += 1;
-      if (reachable[i] === 1) reachableCells += 1;
-      if (c < radius + 12) tightCells += 1;
-    } else if (c > 8) {
-      falseGapCells += 1;
-    }
-  }
-
-  const spawns = Object.values(area.spawns);
-  let minSpawnClearance = spawns.length === 0 ? 0 : Infinity;
-  for (const spawn of spawns) {
-    const c = clearanceAt(field, spawn);
-    if (c < minSpawnClearance) minSpawnClearance = c;
-  }
-
-  const visited = new Uint8Array(total);
-  const queue = new Int32Array(total);
-  const unreachableClusters: NavCluster[] = [];
-
-  for (let i = 0; i < total; i += 1) {
-    if (visited[i] === 1) continue;
-    if ((clearance[i] ?? -Infinity) < radius || reachable[i] === 1) continue;
-    let head = 0;
-    let tail = 0;
-    visited[i] = 1;
-    queue[tail] = i;
-    tail += 1;
-    let count = 0;
-    let sumX = 0;
-    let sumY = 0;
-    while (head < tail) {
-      const cur = queue[head] ?? 0;
-      head += 1;
-      const gx = cur % cols;
-      const gy = (cur - gx) / cols;
-      count += 1;
-      sumX += gx * cellSize;
-      sumY += gy * cellSize;
-      for (const [dx, dy] of DIRS) {
-        const nx = gx + dx;
-        const ny = gy + dy;
-        if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
-        const nIdx = ny * cols + nx;
-        if (visited[nIdx] === 1) continue;
-        if ((clearance[nIdx] ?? -Infinity) < radius || reachable[nIdx] === 1)
-          continue;
-        visited[nIdx] = 1;
-        queue[tail] = nIdx;
-        tail += 1;
-      }
-    }
-    if (count >= 4) {
-      unreachableClusters.push({
-        count,
-        cx: sumX / count,
-        cy: sumY / count,
-      });
-    }
-  }
-
-  unreachableClusters.sort((a, b) => b.count - a.count);
-
-  return {
-    areaId: area.id,
-    freeCells,
-    reachableCells,
-    unreachableCells: freeCells - reachableCells,
-    tightCells,
-    falseGapCells,
-    minSpawnClearance,
-    unreachableClusters,
-  };
 }

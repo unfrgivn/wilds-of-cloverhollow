@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 489 + Phase D + PR #80/#81/#82 Complete: Ending Credits Expanded & Standard Sticker Card Long-Name Containment & Balance Polish at Full 18 px + badges-catalog/battle-defeat-math Splits, Complete 3-of-3 Battle Sub-Tray Visual Cohesion — Battle Ally-Target Tray Acting Friend Circular Watercolor Medallion Header, Live Target Readiness/Revive Status Footer & Emerald Revive Highlight, Fullscreen Valley Map KeyR Reset-to-Fit Parity & 97-CSS Permanent A11y Floor, Journal NOTES button.journal-audio Horizontal Arrow Ownership, Battle Treat Tray Visual Cohesion, Journal Camp Specialty Treats Strip Keyboard Navigation & CLOVERHOLLOW_REVIEW_SHOTS E2E Hygiene Guard, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump & Historic <=370-Line Global src/ Gate, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Progressbar/Slider/Radio/Status Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 490 + Phase D + PR #80/#81/#82 Complete: Critterpedia Field Note Enrichment Plaques — Bubblegum Bay Fish Live Sky Forecast Plaque, Boss Sticker Live Dream Encore Mastery & Phase-2 Plaque with §1.2 Secrecy, Arcade Prize Plush Shelf Progress Plaque & Untouched Keepsake Dream Blessing Plaque, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump & Historic <=370-Line Global src/ Gate, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -10197,6 +10197,35 @@ trunks keep its two exits.
       onto `[data-prize="pup-plush"]`), falling back to the saved trigger
       element if still connected and visible. `.journal-treasures-card`
       similarly saves and restores focus to its trigger button on dismissal.
+    - **Critterpedia Field Note Enrichment Plaques** (Milestone 489, zero-cycle
+      `src/ui/journal-field-note-extra.{ts,css}` routed into `ui-journal-modals`,
+      wired into `src/ui/journal-field-note-dialog.ts`): brings storybook
+      enrichment plaques (`.journal-field-extra-plaque`, signature-cached for
+      live sync without DOM churn) matching `.journal-blessing-plaque` to the
+      other three Field Note categories while strictly hiding on Keepsakes
+      (`blessingId !== null`) so the Keepsake Dream Blessing Plaque remains
+      100% untouched:
+      - **Bubblegum Bay Fish** (`.is-fish`, aqua-gold, pure `fishWeatherFieldExtra`
+        computing dynamically from `fishWeatherBonus("bay", 0, mode)` across
+        `"sunshower"`, `"twilight-fireflies"`, `"breeze-petals"`, and
+        `"snow-flurry"`): displays `SKY FORECAST · BUBBLEGUM BAY`, matched
+        signature skies sorted by multiplier with exact `+N% Catch Boost` badge
+        (`starfish` `Twilight Fireflies · Rainbow Sunshower` `+55%`, `koi`
+        `Rainbow Sunshower · Blossom Breeze` `+50%`, `jelly`
+        `Twilight Fireflies · Snow Flurry` `+55%`, `shell`
+        `Blossom Breeze · Snow Flurry` `+30%`) or `All Bay Skies` /
+        `+15% Active Sky Bite` for common catches (`minnow`, `perch`).
+      - **Boss Critter Stickers** (`.is-encore`, lavender-gold, turning radiant
+        gold `.is-complete` at `3/3 ★`, mapping `lookout-gull` -> `gull` and
+        `starry-owl` -> `moon-owl` onto `view.encoreSummary?.entries`): displays
+        `DREAM ENCORE · SHRINE BOSS`, live `Phase 2: <phaseTitle>` from
+        `bossPhase2Profile` (strictly masked to `Dream Memory Rematch` on
+        `hooded-kid` per §1.2 Milo secrecy), live star pips (`★★☆ · 2/3 ★`),
+        and Shrine rematch/mastery status; returns `null` for non-boss critters.
+      - **Arcade Prizes** (`.is-prize`, blush rose-gold, turning radiant gold
+        `.is-complete` at full set): displays `PLUSH COLLECTION · BEDROOM SHELF`,
+        live `N/13 Plushes` or `★ 13/13 Complete!` badge, and Bedroom Shelf Room
+        Decor display note.
   - **Backpack Charm Pins & Pin Point (PP) Budget** (`content/badges.json`,
     `src/core/badges.ts`, `src/content/badge-parsers.ts`,
     `src/ui/journal-badges.{ts,css}`, `src/ui/journal-badges-card.ts` (modular

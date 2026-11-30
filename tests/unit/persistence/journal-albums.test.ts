@@ -113,6 +113,13 @@ import {
 import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
 import { stepJournalPage } from "../../../src/ui/journal";
 import { stepJournalPage as stepJournalPageDirect } from "../../../src/ui/journal-chrome";
+import type { JournalFieldNoteSource } from "../../../src/ui/journal-field-note-data";
+import {
+  fishWeatherFieldExtra,
+  resolveFieldNoteExtra,
+} from "../../../src/ui/journal-field-note-extra";
+import { fishWeatherBonus } from "../../../src/core/weather-effects";
+import { chunkGroups } from "../../../vite.config";
 import {
   HEADER_MUSIC_BOX_MARKUP,
   MUSIC_NOTE_MARKUP,
@@ -1012,5 +1019,170 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(creditsVmSrc).not.toContain("./journal-view-model");
     expect(journalVmSrc.trimEnd().split("\n").length).toBeLessThan(240);
     expect(creditsVmSrc.trimEnd().split("\n").length).toBeLessThan(190);
+  });
+
+  it("projects Field Note Enrichment Plaques for Fish, Boss Encore, Prizes, and Keepsakes", () => {
+    const activeModes = [
+      "sunshower", "twilight-fireflies", "breeze-petals", "snow-flurry",
+    ] as const;
+    for (const fishId of ["koi", "starfish", "jelly", "shell", "minnow", "perch"]) {
+      const spec = fishWeatherFieldExtra(fishId);
+      const matched = activeModes
+        .map((mode) => fishWeatherBonus("bay", 0, mode))
+        .filter((bonus) => bonus.signatureFishIds.includes(fishId))
+        .sort((a, b) => b.signatureWeightMultiplier - a.signatureWeightMultiplier);
+      expect(spec.kind).toBe("fish");
+      expect(spec.eyebrow).toBe("SKY FORECAST · BUBBLEGUM BAY");
+      const best = matched[0];
+      if (best !== undefined) {
+        const pct = Math.round((best.signatureWeightMultiplier - 1) * 100);
+        expect(spec.title).toBe(matched.map((item) => item.label).join(" · "));
+        expect(spec.badge).toBe(`+${pct}% Catch Boost`);
+      } else {
+        expect(spec.title).toBe("All Bay Skies");
+        expect(spec.badge).toBe("+15% Active Sky Bite");
+      }
+    }
+    expect(fishWeatherFieldExtra("starfish")).toMatchObject({
+      title: "Twilight Fireflies · Rainbow Sunshower",
+      badge: "+55% Catch Boost",
+    });
+    expect(fishWeatherFieldExtra("koi")).toMatchObject({
+      title: "Rainbow Sunshower · Blossom Breeze",
+      badge: "+50% Catch Boost",
+    });
+    expect(fishWeatherFieldExtra("jelly")).toMatchObject({
+      title: "Twilight Fireflies · Snow Flurry",
+      badge: "+55% Catch Boost",
+    });
+    expect(fishWeatherFieldExtra("shell")).toMatchObject({
+      title: "Blossom Breeze · Snow Flurry",
+      badge: "+30% Catch Boost",
+    });
+
+    const baseView: JournalFieldNoteSource = {
+      stickers: [],
+      prizesOwned: 5,
+      prizesTotal: 13,
+      encoreSummary: {
+        unlocked: true,
+        earned: 2,
+        total: 16,
+        entries: [
+          {
+            id: "arcade-keeper",
+            name: "Mr. Pip",
+            title: "Mr. Pip",
+            region: "Cloverhollow Arcade",
+            trophyName: "Golden Star Token Trophy",
+            won: false,
+            stars: 0,
+            maxStars: 3,
+          },
+          {
+            id: "gull",
+            name: "Lookout Gull",
+            title: "Grumpy Gull",
+            region: "Cliffside Trail",
+            trophyName: "Lookout Weathervane Trophy",
+            won: true,
+            stars: 3,
+            maxStars: 3,
+          },
+          {
+            id: "moon-owl",
+            name: "Starry Owl",
+            title: "Starey Owl",
+            region: "Clover Hills",
+            trophyName: "Starry Crescent Trophy",
+            won: true,
+            stars: 2,
+            maxStars: 3,
+          },
+          {
+            id: "hooded-kid",
+            name: "Ancient Tree Finale",
+            title: "Ancient Tree Finale",
+            region: "Enchanted Forest",
+            trophyName: "Ancient Tree Dream Prism",
+            won: false,
+            stars: 0,
+            maxStars: 3,
+          },
+        ],
+      },
+    };
+
+    expect(resolveFieldNoteExtra(null, baseView)).toBeNull();
+    expect(resolveFieldNoteExtra({ kind: "fish", id: "koi" }, null)).toBeNull();
+    expect(resolveFieldNoteExtra({ kind: "keepsake", id: "sea-compass" }, baseView)).toBeNull();
+    expect(resolveFieldNoteExtra({ kind: "sticker", id: "fountain-frog" }, baseView)).toBeNull();
+
+    expect(
+      resolveFieldNoteExtra({ kind: "sticker", id: "arcade-keeper" }, baseView),
+    ).toMatchObject({
+      kind: "encore",
+      eyebrow: "DREAM ENCORE · SHRINE BOSS",
+      title: "Phase 2: Jackpot Fever!",
+      badge: "☆☆☆ · 0/3 ★",
+      complete: false,
+    });
+    expect(
+      resolveFieldNoteExtra({ kind: "sticker", id: "lookout-gull" }, baseView),
+    ).toMatchObject({
+      kind: "encore",
+      title: "Phase 2: Gale-Force Encore!",
+      badge: "★★★ · 3/3 ★",
+      complete: true,
+    });
+    expect(resolveFieldNoteExtra({ kind: "sticker", id: "starry-owl" }, baseView)).toMatchObject({
+      kind: "encore",
+      title: "Phase 2: Midnight Spotlight!",
+      badge: "★★☆ · 2/3 ★",
+      complete: false,
+    });
+
+    const hooded = resolveFieldNoteExtra({ kind: "sticker", id: "hooded-kid" }, baseView);
+    expect(hooded).toMatchObject({
+      kind: "encore",
+      title: "Dream Memory Rematch",
+      badge: "☆☆☆ · 0/3 ★",
+      complete: false,
+    });
+    expect(JSON.stringify(hooded)).not.toMatch(/milo/i);
+
+    expect(resolveFieldNoteExtra({ kind: "prize", id: "frog-plush" }, baseView)).toMatchObject({
+      kind: "prize",
+      eyebrow: "PLUSH COLLECTION · BEDROOM SHELF",
+      title: "Bedroom Shelf Display Ready",
+      badge: "5/13 Plushes",
+      complete: false,
+    });
+    expect(
+      resolveFieldNoteExtra(
+        { kind: "prize", id: "frog-plush" },
+        { ...baseView, prizesOwned: 13, prizesTotal: 13 },
+      ),
+    ).toMatchObject({
+      kind: "prize",
+      title: "Complete Arcade Plush Set!",
+      badge: "★ 13/13 Complete!",
+      complete: true,
+    });
+
+    const modalGroup = chunkGroups.find((group) => group.name === "ui-journal-modals");
+    expect(modalGroup?.test.test("/src/ui/journal-field-note-extra.ts")).toBe(true);
+    const extraTs = readFileSync("src/ui/journal-field-note-extra.ts", "utf8");
+    const extraCss = readFileSync("src/ui/journal-field-note-extra.css", "utf8");
+    const dialogTs = readFileSync("src/ui/journal-field-note-dialog.ts", "utf8");
+    expect(extraTs).not.toContain("./journal-field-note-dialog");
+    expect(extraTs).not.toContain('./journal"');
+    expect(extraTs.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(extraCss.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(extraCss).toContain("-webkit-touch-callout: none");
+    expect(extraCss).toContain("prefers-reduced-motion: reduce");
+    expect(extraCss).toContain('data-reduced-motion="on"');
+    expect(extraCss).toContain(":focus-visible");
   });
 });

@@ -3004,4 +3004,223 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Journal STUFF 4-shelf mastery meters & slot tooltips + NOTES vitals/next-skill tooltips",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedCollection = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: {
+            ...inkObj.variablesState,
+            sue_joined: true,
+            club_open: true,
+            has_lasso: true,
+            has_flute: true,
+            cavern_chime_rung: true,
+            spice_returned: true,
+            gem_reward_all: true,
+            sanctuary_reward_14: true,
+            sue_compass: true,
+            jordan_clover: true,
+          },
+        });
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            ink: nextInk,
+            tickets: 42,
+            stickers: ["fountain-frog", "cozy-cat", "pond-pup", "ribbon-bunny", "acorn-squirrel"],
+            prizes: ["frog-plush", "cat-plush", "pup-plush", "bunny-plush"],
+            caughtFish: { minnow: 2, perch: 1, koi: 1, shell: 1, jelly: 1, starfish: 1 },
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const verifyShelvesAndNotes = async (target: Page, viewportWidth: number): Promise<void> => {
+        const book = target.locator(".journal-book");
+        await expect(book).toBeVisible();
+        const shelvesPage = book.locator(".journal-stickers-page");
+
+        // 1. Stickers shelf (emerald meter + N/M pill + owned/clue slot tooltips)
+        const stickersHead = shelvesPage.locator("> .journal-heading");
+        const stickersBar = stickersHead.locator(
+          '.journal-meter-bar.is-emerald.is-shelf [role="progressbar"]',
+        );
+        await expect(stickersHead.locator(".journal-section-count")).toHaveText(
+          `5/${albumSlots()}`,
+        );
+        await expect(stickersBar).toBeVisible();
+        await expect(stickersBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(stickersBar).toHaveAttribute("aria-valuenow", "5");
+        await expect(stickersBar).toHaveAttribute("aria-valuemax", String(albumSlots()));
+        const frogSlot = shelvesPage.locator(
+          '.journal-stickers .journal-slot[data-sticker="fountain-frog"]',
+        );
+        await expect(frogSlot).toHaveAttribute("title", "Inspect Fountain Frog");
+        const clueSlot = shelvesPage
+          .locator('.journal-stickers .journal-slot[data-owned="false"].is-inspectable')
+          .first();
+        if ((await clueSlot.count()) > 0) {
+          await expect(clueSlot).toHaveAttribute("title", "Inspect mystery critter hint");
+        }
+
+        // 2. Prizes shelf (rose meter + N/M pill + prize slot tooltip)
+        const prizesHead = shelvesPage.locator("> .journal-prizes-heading").first();
+        const prizesBar = prizesHead.locator(
+          '.journal-meter-bar.is-rose.is-shelf [role="progressbar"]',
+        );
+        await expect(prizesHead.locator(".journal-section-count")).toHaveText(/^4\/\d+$/);
+        await expect(prizesBar).toBeVisible();
+        await expect(prizesBar).toHaveAttribute("aria-valuenow", "4");
+        await expect(
+          shelvesPage.locator('.journal-prizes .journal-slot[data-prize="frog-plush"]'),
+        ).toHaveAttribute("title", "Inspect Frog Plush prize note");
+
+        // 3. Fish shelf (sky meter at 6/6 ★ 100% + complete ribbon + fish slot tooltip)
+        const fishHead = shelvesPage.locator(".journal-fish-heading");
+        const fishBar = fishHead.locator('.journal-meter-bar.is-sky.is-shelf [role="progressbar"]');
+        await expect(fishHead.locator(".journal-section-count")).toHaveText("6/6");
+        await expect(fishBar).toHaveAttribute("aria-valuenow", "6");
+        await expect(fishBar).toHaveAttribute("aria-valuemax", "6");
+        await expect(fishHead.locator(".journal-meter-bar.is-complete")).toHaveCount(1);
+        await expect(fishHead.locator(".journal-complete-ribbon")).toHaveText("★ Complete!");
+        await expect(
+          shelvesPage.locator('.journal-fish .journal-slot[data-fish="koi"]'),
+        ).toHaveAttribute("title", /^Inspect .+Koi$/);
+
+        // 4. Keepsakes shelf (lavender meter + N/13 pill + keepsake source tooltip preserved)
+        const keepsakesHead = shelvesPage.locator(".journal-keepsakes-heading");
+        const keepsakesBar = keepsakesHead.locator(
+          '.journal-meter-bar.is-lavender.is-shelf [role="progressbar"]',
+        );
+        await expect(keepsakesHead.locator(".journal-section-count")).toHaveText(/^\d+\/13$/);
+        await expect(keepsakesBar).toHaveAttribute("aria-valuemax", "13");
+        const compassSlot = shelvesPage.locator(
+          '.journal-keepsakes .journal-slot[data-keepsake="sea-compass"]',
+        );
+        await expect(compassSlot).toHaveAttribute("aria-label", "Inspect Sea-Glass Compass");
+        const compassTitle = await compassSlot.getAttribute("title");
+        expect(compassTitle ?? "").not.toBe("");
+
+        // 5. NOTES party member vitals ARIA status & tooltips + Next-Skill tooltip
+        const notesPage = book.locator(".journal-notes-page");
+        const vitals = notesPage.locator('.journal-member-vitals[role="status"]').first();
+        await expect(vitals).toBeVisible();
+        const vitalsRe = /^HP \d+ of \d+ · Energy \d+ of \d+ · Magic \d+ of \d+$/;
+        await expect(vitals).toHaveAttribute("aria-label", vitalsRe);
+        await expect(vitals).toHaveAttribute("title", vitalsRe);
+        const nextChip = notesPage.locator(".journal-skill-next").first();
+        await expect(nextChip).toBeVisible();
+        const nextRe = /^Next .+ unlocks at Level \d+: .+$/;
+        await expect(nextChip).toHaveAttribute("title", nextRe);
+        await expect(nextChip).toHaveAttribute("aria-label", nextRe);
+
+        // 6. Zero horizontal overflow on STUFF page & all 4 shelf headings
+        const fit = await shelvesPage.evaluate((pageEl, vw) => {
+          const headings = Array.from(
+            pageEl.querySelectorAll(":scope > .journal-heading, :scope > .journal-prizes-heading"),
+          );
+          return {
+            docOverflow: document.documentElement.scrollWidth > vw,
+            pageOverflow: pageEl.scrollWidth - pageEl.clientWidth,
+            maxHeadingOverflow: headings.reduce(
+              (max, el) => Math.max(max, el.scrollWidth - el.clientWidth),
+              0,
+            ),
+            headingCount: headings.length,
+          };
+        }, viewportWidth);
+        expect(fit.docOverflow).toBe(false);
+        expect(fit.pageOverflow).toBeLessThanOrEqual(1);
+        expect(fit.maxHeadingOverflow).toBeLessThanOrEqual(1);
+        expect(fit.headingCount).toBe(4);
+      };
+
+      // Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await seedCollection(page);
+      await press(page, "j");
+      await verifyShelvesAndNotes(page, 1280);
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m561-journal-shelves-meters-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Phone touch 874x402
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "plaza");
+        await seedCollection(phonePage);
+        const menuBox = await phonePage.locator(".touch-menu").boundingBox();
+        if (menuBox === null) throw new Error(".touch-menu is not visible");
+        await phonePage.touchscreen.tap(
+          menuBox.x + menuBox.width / 2,
+          menuBox.y + menuBox.height / 2,
+        );
+        await step(phonePage, 2);
+        await verifyShelvesAndNotes(phonePage, 874);
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.evaluate(() => {
+            const shelves = document.querySelector(".journal-stickers-page");
+            const fishHead = shelves?.querySelector(".journal-fish-heading");
+            if (shelves instanceof HTMLElement && fishHead instanceof HTMLElement) {
+              const sRect = shelves.getBoundingClientRect();
+              const fRect = fishHead.getBoundingClientRect();
+              shelves.scrollTop += Math.max(0, fRect.top - sRect.top - 8);
+            }
+          });
+          await phonePage.screenshot({
+            path: "art/review/m561-journal-shelves-meters-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

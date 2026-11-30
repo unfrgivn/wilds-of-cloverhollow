@@ -7,6 +7,14 @@
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .journal-meter-bar.is-inline { margin-left: 4px; }
+.journal-meter-bar.is-shelf {
+  margin-left: 6px; padding: 2px 7px; gap: 5px; font-weight: 800; letter-spacing: 0;
+}
+.journal-meter-bar.is-shelf .journal-meter-track { width: 48px; }
+.journal-stickers-page > .journal-heading,
+.journal-stickers-page > .journal-prizes-heading {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
 .journal-meter-bar.is-complete {
   border-color: var(--sticker-ink);
   background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
@@ -55,9 +63,12 @@
   .journal-meter-bar { gap: 4px; padding: 2px 7px; }
   .journal-meter-track { width: 64px; height: 7px; }
   .journal-meter-pct { font-size: 9px; }
+  .journal-meter-bar.is-shelf { margin-left: 2px; padding: 1.5px 6px; gap: 4px; }
+  .journal-meter-bar.is-shelf .journal-meter-track { width: 36px; }
 }
 @media (max-width: 520px) {
   .journal-meter-bar { margin-left: 0; width: 100%; justify-content: space-between; }
+  .journal-meter-bar.is-shelf { width: auto; }
   .journal-meter-track { flex: 1 1 auto; width: auto; }
 }
 @media (forced-colors: active) {

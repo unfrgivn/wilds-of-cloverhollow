@@ -1997,5 +1997,55 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/ui/icons-keepsakes.ts"));
     expect(matchedIconsKeepsakes?.name).toBe("ui-overlays");
+
+    // Milestone 561: Journal STUFF 4-shelf mastery meters, slot hover tooltips,
+    // zero-cycle journal-shelves-slots split, zero-churn meter cache, and NOTES tooltips.
+    const matchedShelves = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/journal-shelves.ts"));
+    const matchedShelvesSlots = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/journal-shelves-slots.ts"));
+    expect(matchedShelves?.name).toBe("ui-journal-modals");
+    expect(matchedShelvesSlots?.name).toBe("ui-journal-modals");
+
+    const shelvesSrc = readFileSync("src/ui/journal-shelves.ts", "utf8");
+    const shelvesSlotsSrc = readFileSync("src/ui/journal-shelves-slots.ts", "utf8");
+    const skillsSrc = readFileSync("src/ui/journal-skills.ts", "utf8");
+    const shelfMeterTs = readFileSync("src/ui/journal-meter-bar.ts", "utf8");
+    const shelfMeterCss = readFileSync("src/ui/journal-meter-bar.css", "utf8");
+    expect(shelvesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(195);
+    expect(shelvesSlotsSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(skillsSrc.trimEnd().split("\n").length).toBeLessThan(95);
+    expect(shelvesSlotsSrc).not.toMatch(/from\s+["']\.\/journal-shelves["']/);
+    expect(shelfMeterTs).not.toContain("./journal-shelves");
+    expect(shelfMeterTs).toContain('let lastSig = "";');
+    expect(shelfMeterTs).toContain("if (sig === lastSig) return;");
+    expect(shelfMeterTs).toContain('setStyle(fill, "width", `${pct}%`)');
+    expect(shelfMeterCss).toContain(".journal-meter-bar.is-shelf");
+    expect(shelfMeterCss).toContain(
+      ".journal-meter-bar.is-shelf .journal-meter-track { width: 48px; }",
+    );
+    expect(shelfMeterCss).toContain(
+      ".journal-meter-bar.is-shelf .journal-meter-track { width: 36px; }",
+    );
+    expect(shelvesSrc).toContain(
+      'createJournalMeterBar(\n    stickersHeading, "emerald", "Cloverhollow stickers collected",',
+    );
+    expect(shelvesSrc).toContain(
+      'createJournalMeterBar(prizesHeading, "rose", "Arcade prizes won")',
+    );
+    expect(shelvesSrc).toContain('"sky", "Bubblegum Bay fish caught"');
+    expect(shelvesSrc).toContain('"lavender", "Cloverhollow keepsakes found"');
+    expect(shelvesSlotsSrc).toContain('meter.root.classList.add("is-inline", "is-shelf");');
+    expect(shelvesSlotsSrc).toContain('setAttribute(root, "title", tooltip);');
+    expect(shelvesSlotsSrc).toContain('["tabindex", "role", "aria-label", "title"]');
+    expect(shelvesSlotsSrc).toContain("syncInspectableSlot(slot.root, item.owned,");
+    expect(shelvesSlotsSrc).toContain("item.source");
+    expect(skillsSrc).toContain('setAttribute(vitalsNode, "role", "status");');
+    expect(skillsSrc).toContain('setAttribute(vitalsNode, "aria-label", detail);');
+    expect(skillsSrc).toContain('setAttribute(vitalsNode, "title", detail);');
+    expect(skillsSrc).toContain('setAttribute(nextChip, "title", nextDesc);');
+    expect(skillsSrc).toContain('setAttribute(nextChip, "aria-label", nextDesc);');
   });
 });

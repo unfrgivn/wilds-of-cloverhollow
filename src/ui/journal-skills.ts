@@ -20,6 +20,13 @@ export function renderJournalMemberVitals(
     return;
   }
   vitalsNode.hidden = false;
+  const detail =
+    `HP ${vitals.life} of ${vitals.lifeMax} · ` +
+    `Energy ${vitals.energy} of ${vitals.energyMax} · ` +
+    `Magic ${vitals.magic} of ${vitals.magicMax}`;
+  setAttribute(vitalsNode, "role", "status");
+  setAttribute(vitalsNode, "aria-label", detail);
+  setAttribute(vitalsNode, "title", detail);
   setAttribute(vitalsNode, "data-life", `${vitals.life}/${vitals.lifeMax}`);
   setAttribute(vitalsNode, "data-energy", `${vitals.energy}/${vitals.energyMax}`);
   setAttribute(vitalsNode, "data-magic", `${vitals.magic}/${vitals.magicMax}`);
@@ -64,11 +71,9 @@ export function renderJournalMemberSkills(
     setAttribute(nextChip, "role", "listitem");
     setText(nextChip, `Next Lv ${next.unlockLevel}: ${next.label}`);
     setAttribute(nextChip, "data-skill-kind", next.kind);
-    setAttribute(
-      nextChip,
-      "aria-label",
-      `Next ${next.kind} unlocks at Level ${next.unlockLevel}: ${next.label}`,
-    );
+    const nextDesc = `Next ${next.kind} unlocks at Level ${next.unlockLevel}: ${next.label}`;
+    setAttribute(nextChip, "title", nextDesc);
+    setAttribute(nextChip, "aria-label", nextDesc);
     chips.push(nextChip);
   }
   skillsNode.replaceChildren(...chips);

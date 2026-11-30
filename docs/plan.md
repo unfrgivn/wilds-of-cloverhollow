@@ -18260,5 +18260,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/progression-vitals.test.ts`, `tests/unit/economy/minigames.test.ts`, `tests/unit/platform/render-camera.test.ts`, Chromium + WebKit domain e2e (`journal-map`, `minigames`, `overworld-traversal`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `382/382` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.5 kB < 360 kB`, max app chunk `render-engine` `419.6 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 73/73 Chromium & WebKit (`journal-map`, `minigames`, `overworld-traversal`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 562: Journal `STUFF` 4-Shelf Live Completion Counts, Shared W3C ARIA 1.2 Mastery Progressbars & Slot Hover Tooltips + Zero-Cycle `src/ui/journal-shelves-slots.ts` Split + Journal `NOTES` Vitals/Next-Skill Tooltips **Status:** ✅ Completed (2026-11-30)
+- Celebrates our **160th consecutive JRPG craft milestone** by elevating Fae's
+  flagship **Journal `STUFF` Collection Shelves** (`STICKERS`, `PRIZES`, `FISH`,
+  `KEEPSAKES`) and **Journal `NOTES` Party Cards**:
+  - **4-of-4 Shelves Mastery Meters & Slot Tooltips
+    (`src/ui/journal-shelves-slots.ts` `153 < 155`, `src/ui/journal-shelves.ts`
+    shrunk `298 -> 171 <= 195`, `src/ui/journal-meter-bar.{ts,css}` `65` / `77`):**
+    added live `N/M` `.journal-section-count` pills to `STICKERS` & `PRIZES`,
+    mounted zero-churn 4-tone W3C ARIA 1.2 `role="progressbar"` meters
+    (`emerald` Stickers, `rose` Prizes, `sky` Fish, `lavender` Keepsakes,
+    radiant golden `★ 100%` at completion while preserving all 4
+    `.journal-complete-ribbon` badges!), added zero-churn `lastSig` caching to
+    `createJournalMeterBar`, and wired descriptive hover `title` tooltips onto
+    every inspectable Sticker, Mystery Clue, Prize, Fish, and Keepsake slot —
+    zero new CSS files and zero circular imports inside `ui-journal-modals`.
+  - **Journal `NOTES` Party Member Cards (`src/ui/journal-skills.ts` `80`):**
+    added `role="status"` + zero-churn `aria-label` & `title` on inline vitals
+    (`HP N of M · Energy N of M · Magic N of M`) and matching `title` tooltip on
+    `.journal-skill-next`.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/journal.ts`, `src/ui/journal.css`, or `content/` edits,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m561-journal-shelves-meters-1280.jpg` and
+  `m561-journal-shelves-meters-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 380 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.74 kB`, max
+  non-vendor `429.42 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 36/36
+  Chromium & WebKit `journal-map`, and 13/13 Chromium `economy-clubhouse` +
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

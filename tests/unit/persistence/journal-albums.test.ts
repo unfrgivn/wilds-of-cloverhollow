@@ -137,6 +137,10 @@ import {
   BESTIARY_FILTERS as BESTIARY_FILTERS_DIRECT,
   stepBestiaryFilter as stepBestiaryFilterDirect,
 } from "../../../src/ui/journal-bestiary-card";
+import { isTier3SignatureSkill } from "../../../src/ui/journal-skill-book";
+import {
+  isTier3SignatureSkill as isTier3SignatureSkillDirect,
+} from "../../../src/ui/journal-skill-book-card";
 import { stepJournalPage as stepJournalPageDirect } from "../../../src/ui/journal-chrome";
 import type { JournalFieldNoteSource } from "../../../src/ui/journal-field-note-data";
 import {
@@ -1591,6 +1595,14 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(bestiaryCardTs).toContain('prevBtn.title = "Previous critter (←)";');
     expect(bestiaryCardTs).toContain('nextBtn.title = "Next critter (→)";');
     expect(bestiaryCardTs).toContain("btn.title = `Filter ${label} (${idx + 1})`;");
+
+    // Pure zero-cycle journal-skill-book-card headroom split routed into ui-journal-modals
+    expect(modalGroup?.test.test("/src/ui/journal-skill-book-card.ts")).toBe(true);
+    expect(isTier3SignatureSkill).toBe(isTier3SignatureSkillDirect);
+    const skillBookCardTs = readFileSync("src/ui/journal-skill-book-card.ts", "utf8");
+    expect(skillBookTs.trimEnd().split("\n").length).toBeLessThan(240);
+    expect(skillBookCardTs.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(skillBookCardTs).not.toMatch(/from\s+["']\.\/journal-skill-book["']/);
 
     // Pure zero-cycle journal-keepsakes headroom split routed into core-engine
     const coreGroup = [...chunkGroups]

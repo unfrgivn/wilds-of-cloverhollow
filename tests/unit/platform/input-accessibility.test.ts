@@ -887,7 +887,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(104);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(105);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -1579,6 +1579,35 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         '\\(event\\.key === "Enter" \\|\\|\\s*event\\.key === " "',
     );
     expect(creditsCloseWindow).toMatch(creditsDismissRe);
+
+    // 6-of-6 Celebration Toast WCAG 2.2.1 hover/focus pause gate (toast-pause.ts)
+    const toastPauseSrc = readFileSync("src/ui/toast-pause.ts", "utf8");
+    expect(toastPauseSrc.trimEnd().split("\n").length).toBeLessThan(90);
+    expect(toastPauseSrc).not.toMatch(/from\s+["']\.\/[a-z-]+-toast["']/);
+    for (const token of [
+      '"mouseenter"',
+      '"mouseleave"',
+      '"focusin"',
+      '"focusout"',
+      '"is-paused"',
+    ]) {
+      expect(toastPauseSrc, token).toContain(token);
+    }
+    const matchedToastPause = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/toast-pause.ts"));
+    expect(matchedToastPause?.name).toBe("ui-overlays");
+    for (const toastFile of [
+      "src/ui/ribbon-toast.ts",
+      "src/ui/blessing-toast.ts",
+      "src/ui/heart-toast.ts",
+      "src/ui/gem-toast.ts",
+      "src/ui/party-toast.ts",
+      "src/ui/skill-toast.ts",
+    ]) {
+      const src = readFileSync(toastFile, "utf8");
+      expect(src, `${toastFile} pausable timer`).toContain("createPausableToastTimer(");
+    }
 
     expect(violations).toEqual([]);
   });

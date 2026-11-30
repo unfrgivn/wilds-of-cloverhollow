@@ -107,6 +107,10 @@ import {
   collectNpcEmoteEntries as collectNpcEmoteEntriesDirect,
   resolveDialoguePartner as resolveDialoguePartnerDirect,
 } from "../../../src/render/emotes-dialogue";
+import { EMOTE_TEXTURE_KEYS } from "../../../src/render/emote-textures";
+import {
+  EMOTE_TEXTURE_KEYS as EMOTE_TEXTURE_KEYS_DIRECT,
+} from "../../../src/render/emote-textures-bubble";
 import {
   AREA_EXIT_LABELS,
   COAST_PATHWAY_AREAS,
@@ -920,6 +924,17 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/restoration-geometry.ts"));
       expect(matchedRestGeom?.name).toBe("render-engine");
+
+      expect(EMOTE_TEXTURE_KEYS).toBe(EMOTE_TEXTURE_KEYS_DIRECT);
+      const emoteTexturesSrc = readFileSync("src/render/emote-textures.ts", "utf8");
+      const emoteBubbleSrc = readFileSync("src/render/emote-textures-bubble.ts", "utf8");
+      expect(emoteTexturesSrc.trimEnd().split("\n").length).toBeLessThan(180);
+      expect(emoteBubbleSrc.trimEnd().split("\n").length).toBeLessThan(185);
+      expect(emoteBubbleSrc).not.toMatch(/from\s+["']\.\/emote-textures["']/);
+      const matchedEmoteBubble = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/emote-textures-bubble.ts"));
+      expect(matchedEmoteBubble?.name).toBe("render-engine");
     },
   );
 });

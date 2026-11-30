@@ -6,13 +6,15 @@ import {
   stepGridCardIndex,
 } from "./journal-nav";
 import {
+  actorFooterText, buildSkillCard, isTier3SignatureSkill, skillBookSignature,
+} from "./journal-skill-book-card";
+import {
   createSkillBookStatusStrip, HEADER_SKILL_BOOK_MARKUP, makeSkillBookButton, makeSkillBookSvg,
 } from "./journal-skill-book-status";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
-import type {
-  PartySkillBookSummary, SkillBookActor, SkillBookActorId, SkillBookEntry, SkillScope,
-} from "../core/skills";
+import type { PartySkillBookSummary, SkillBookActorId } from "../core/skills";
 
+export { isTier3SignatureSkill };
 export { HEADER_SKILL_BOOK_MARKUP } from "./journal-skill-book-status";
 
 const ACTOR_ORDER: readonly SkillBookActorId[] = ["fae", "maddie", "sue", "jordan"];
@@ -36,84 +38,6 @@ export type JournalSkillBookModal = {
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
 
-const SCOPE_LABELS: Readonly<Record<SkillScope, string>> = {
-  all: "All Foes", party: "Party", splash: "Splash", ricochet: "Ricochet", single: "Single",
-};
-
-const CHECK_LABELS: Readonly<Record<NonNullable<SkillBookEntry["checkKind"]>, string>> = {
-  ring: "Ring", charge: "Charge", chain: "Chain", "spin-snag": "Spin & Snag",
-};
-
-function skillBookSignature(actorId: SkillBookActorId, summary: PartySkillBookSummary): string {
-  const actors = summary.actors
-    .map((a) => `${a.id}:${a.joined ? 1 : 0}:${a.level}:${a.xpProgress?.xp ?? -1}:` +
-      `${a.learnedCount}`)
-    .join(",");
-  return `${actorId}|${summary.learnedTotal}/${summary.totalSkills}|${actors}`;
-}
-
-/** Identifies a fighter's 5th Tier-3 Signature skill for full-width showcase styling. */
-export function isTier3SignatureSkill(index: number, total: number): boolean {
-  return total >= 5 && index === total - 1;
-}
-
-function buildSkillCard(
-  skill: SkillBookEntry,
-  actorJoined: boolean,
-  signature: boolean,
-): HTMLElement {
-  const stateCls = skill.learned ? "is-learned" : "is-locked";
-  const cls = `journal-skill-card ${stateCls}${signature ? " is-signature" : ""}`;
-  const card = element("article", cls);
-  card.tabIndex = 0; setAttribute(card, "role", "listitem");
-  setAttribute(card, "data-skill", skill.id); setAttribute(card, "data-kind", skill.kind);
-  setAttribute(card, "data-learned", String(skill.learned));
-  if (signature) setAttribute(card, "data-tier", "3");
-
-  const head = element("div", "journal-skill-card-head", card);
-  element("span", "journal-skill-card-title", head).textContent = skill.learned
-    ? `${skill.label} ★` : skill.label;
-  const lvlCls = `journal-skill-level ${stateCls}`;
-  element("span", lvlCls, head).textContent = skill.learned
-    ? `Lv ${skill.unlockLevel}`
-    : actorJoined ? `Unlocks at Lv ${skill.unlockLevel}` : "Join party to unlock";
-
-  const pills = element("div", "journal-skill-pills", card);
-  if (signature) {
-    element("span", "journal-skill-pill journal-skill-tier-pill", pills).textContent = "★ Tier-3";
-  }
-  const kindPill = element("span", "journal-skill-pill is-kind", pills);
-  setAttribute(kindPill, "data-kind", skill.kind);
-  kindPill.textContent = skill.kind === "spell" ? "Spell" : "Attack";
-  element("span", `journal-skill-pill ${skill.mpCost > 0 ? "is-mp" : "is-free"}`, pills)
-    .textContent = skill.mpCost > 0 ? `${skill.mpCost} MP` : "Free";
-  element("span", "journal-skill-pill is-scope", pills).textContent = SCOPE_LABELS[skill.scope];
-  if (skill.checkKind !== undefined) {
-    const checkText = skill.checkKind === null ? "Instant" : CHECK_LABELS[skill.checkKind];
-    element("span", "journal-skill-pill is-check", pills).textContent = checkText;
-  }
-  element("p", "journal-skill-summary", card).textContent = skill.summary;
-  return card;
-}
-
-function actorFooterText(actor: SkillBookActor, summary: PartySkillBookSummary): string {
-  if (summary.learnedTotal >= summary.totalSkills && summary.totalSkills > 0) {
-    return `★ All ${summary.totalSkills} Party Skills Mastered!` +
-      " Fae, Maddie, Sue & Jordan are ready for anything!";
-  }
-  if (!actor.joined) {
-    const spot = actor.id === "sue" ? "Bubblegum Bay" : "Pinecone Pass";
-    return `${actor.name} hasn't joined yet — meet them in ${spot}` +
-      ` to unlock all ${actor.totalCount} skills!`;
-  }
-  const next = actor.skills.find((entry) => !entry.learned);
-  if (next === undefined) {
-    return `★ ${actor.name} (Lv ${actor.level}) has mastered all ${actor.totalCount} moves!`;
-  }
-  return `${actor.name} · Lv ${actor.level} · ${actor.learnedCount}/${actor.totalCount} learned` +
-    ` — next unlock at Lv ${next.unlockLevel}: ${next.label}.`;
-}
-
 /** Creates the hand-inked Party Skill Book modal inside Fae's Journal. */
 export function createJournalSkillBook(options?: JournalSkillBookOptions): JournalSkillBookModal {
   const overlay = element("div", "journal-skill-book-overlay"); overlay.hidden = true;
@@ -126,8 +50,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
   const titleWrap = element("div", "journal-skill-book-title-wrap", head);
   const title = element("h3", "journal-skill-book-title"); title.textContent = "PARTY SKILL BOOK";
   const countPill = element("span", "journal-skill-book-count");
-  countPill.setAttribute("aria-live", "polite");
-  countPill.setAttribute("aria-atomic", "true");
+  countPill.setAttribute("aria-live", "polite"); countPill.setAttribute("aria-atomic", "true");
   titleWrap.append(
     makeSkillBookSvg("journal-skill-book-emblem", HEADER_SKILL_BOOK_MARKUP), title, countPill,
   );
@@ -155,13 +78,10 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     return { id, btn, portraitSlot, nameNode, metaNode, joinedExpr: null };
   });
 
-  const statusStrip = createSkillBookStatusStrip();
-  card.append(statusStrip.root);
-  const grid = element("div", "journal-skill-book-grid", card);
-  setAttribute(grid, "role", "list");
+  const statusStrip = createSkillBookStatusStrip(); card.append(statusStrip.root);
+  const grid = element("div", "journal-skill-book-grid", card); setAttribute(grid, "role", "list");
   const footer = element("p", "journal-skill-book-footer", card);
-  footer.setAttribute("aria-live", "polite");
-  footer.setAttribute("aria-atomic", "true");
+  footer.setAttribute("aria-live", "polite"); footer.setAttribute("aria-atomic", "true");
   const treasuresBtn = makeSkillBookButton(
     "journal-skill-book-btn", "Open Party Skill Book", "✨ Skills",
   );
@@ -172,8 +92,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
   let cards: HTMLElement[] = []; let returnFocusEl: HTMLElement | null = null;
 
   const clear = (): void => {
-    returnFocusEl = null;
-    if (!openState && overlay.hidden) return;
+    returnFocusEl = null; if (!openState && overlay.hidden) return;
     openState = false; overlay.hidden = true;
   };
   const close = (): void => {
@@ -214,10 +133,8 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
       }
     }
     statusStrip.sync(actor);
-    const skillCount = actor.skills.length;
-    cards = actor.skills.map((skill, idx) =>
-      buildSkillCard(skill, actor.joined, isTier3SignatureSkill(idx, skillCount)),
-    );
+    const n = actor.skills.length; const joined = actor.joined;
+    cards = actor.skills.map((s, i) => buildSkillCard(s, joined, isTier3SignatureSkill(i, n)));
     grid.replaceChildren(...cards); footer.classList.toggle("is-complete", mastered);
     setText(footer, actorFooterText(actor, summary));
   };
@@ -234,8 +151,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     if (!openState) { if (!overlay.hidden) clear(); return; }
     overlay.hidden = false;
     const nextSig = skillBookSignature(activeActor, summary);
-    if (nextSig === lastSig) return;
-    lastSig = nextSig; renderContent(summary);
+    if (nextSig !== lastSig) { lastSig = nextSig; renderContent(summary); }
   };
 
   const selectActor = (next: SkillBookActorId, notify = true): void => {
@@ -292,8 +208,7 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     }
     const tabIdx = tabs.findIndex((item) => item.btn === document.activeElement);
     if (tabIdx !== -1 && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) {
-      stop();
-      const len = tabs.length;
+      stop(); const len = tabs.length;
       const nextIdx = key === "Home" ? 0 : key === "End" ? len - 1
         : (tabIdx + (key === "ArrowRight" ? 1 : -1) + len) % len;
       const target = tabs[nextIdx];
@@ -302,13 +217,11 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
       }
       return true;
     }
-    const len = cards.length;
-    if (len === 0) return true;
+    const len = cards.length; if (len === 0) return true;
     const idx = cards.findIndex((node) => node === document.activeElement);
     const next = stepGridCardIndex(idx, len, key, 2);
     if (next !== null) {
-      stop();
-      const target = cards[next];
+      stop(); const target = cards[next];
       target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });
       if (key === "Home" || key === "End") applyModalScrollKey([grid, card], key);
     }

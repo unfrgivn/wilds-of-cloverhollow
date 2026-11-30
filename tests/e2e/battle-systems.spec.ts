@@ -1569,7 +1569,7 @@ test.describe("advanced battle systems", () => {
 
   test(
     "@smoke Dream Memory Shrine quick filter bar (F/Shift+F) and live 0..48 star mastery meter",
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 
@@ -1698,6 +1698,59 @@ test.describe("advanced battle systems", () => {
         await expect(shrine.locator("[data-encore-boss]")).toHaveCount(1);
         await expect(shrine.locator('[data-encore-boss="arcade-keeper"]')).toBeVisible();
 
+        // Milestone 567: Interactive 16-Boss Clubhouse Shelf Jump-Bar (Desktop 1280x720).
+        const shelfButtons = shrine.locator(
+          'button.encore-shelf-pip[type="button"][data-shelf-boss]',
+        );
+        await expect(shelfButtons).toHaveCount(16);
+        const pipPip = shrine.locator('button.encore-shelf-pip[data-shelf-boss="arcade-keeper"]');
+        const stagPip = shrine.locator('button.encore-shelf-pip[data-shelf-boss="dream-stag"]');
+        await expect(pipPip).toHaveClass(/is-selected/);
+        await expect(pipPip).toHaveAttribute("aria-pressed", "true");
+        await stagPip.click();
+        await expect(allPill).toHaveAttribute("aria-pressed", "true");
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(16);
+        await expect(shrine.locator('[data-encore-boss="dream-stag"]')).toHaveClass(/is-selected/);
+        await expect(shrine.locator('[data-encore-boss="dream-stag"]')).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await expect(stagPip).toHaveClass(/is-selected/);
+        await expect(stagPip).toHaveAttribute("aria-pressed", "true");
+        await expect(pipPip).toHaveAttribute("aria-pressed", "false");
+        await expect(shrine.locator(".encore-spotlight-title")).toHaveText("Dreamweaver Stag");
+        await expect(shrine.locator(".encore-launch[title]")).toHaveAttribute(
+          "title",
+          /^Start Dreamweaver Stag rematch/,
+        );
+        const desktopShelfOverflow = await page.evaluate(() => {
+          const pane = document.querySelector(".encore-roster-pane");
+          const shelf = document.querySelector(".encore-shelf-bar");
+          return {
+            paneOverflow:
+              pane instanceof HTMLElement ? pane.scrollWidth > pane.clientWidth + 1 : true,
+            shelfOverflow:
+              shelf instanceof HTMLElement ? shelf.scrollWidth > shelf.clientWidth + 1 : true,
+          };
+        });
+        expect(desktopShelfOverflow).toEqual({ paneOverflow: false, shelfOverflow: false });
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.waitForTimeout(180);
+          await page.screenshot({
+            path: "art/review/m567-encore-shelf-jump-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
+
+        // Restore ★★★ Mastered before continuing Shift+F / Ctrl+F checks.
+        await masteredPill.click();
+        await expect(masteredPill).toHaveAttribute("aria-pressed", "true");
+
         // Press Shift+F -> steps back to To Master; Ctrl+F is ignored!
         await page.keyboard.press("Shift+KeyF");
         await expect(toMasterPill).toHaveAttribute("aria-pressed", "true");
@@ -1761,6 +1814,52 @@ test.describe("advanced battle systems", () => {
         await toolbar.locator('[data-encore-filter="mastered"]').click();
         await expect(shrine.locator("[data-encore-boss]")).toHaveCount(1);
         await expect(shrine.locator('[data-encore-boss="arcade-keeper"]')).toBeVisible();
+
+        // Milestone 567: Phone touch 874x402 Clubhouse Shelf jump resets filter, zero overflow.
+        const phoneStagPip = shrine.locator(
+          'button.encore-shelf-pip[data-shelf-boss="dream-stag"]',
+        );
+        await phoneStagPip.click();
+        await expect(allPill).toHaveAttribute("aria-pressed", "true");
+        await expect(shrine.locator("[data-encore-boss]")).toHaveCount(16);
+        await expect(shrine.locator('[data-encore-boss="dream-stag"]')).toHaveClass(/is-selected/);
+        await expect(phoneStagPip).toHaveClass(/is-selected/);
+        await expect(phoneStagPip).toHaveAttribute("aria-pressed", "true");
+        await expect(shrine.locator(".encore-spotlight-title")).toHaveText("Dreamweaver Stag");
+
+        const phoneShelfOverflow = await page.evaluate(() => {
+          const pane = document.querySelector(".encore-roster-pane");
+          const shelf = document.querySelector(".encore-shelf-bar");
+          const pips = document.querySelector(".encore-shelf-pips");
+          return {
+            docOverflow: document.documentElement.scrollWidth > 874,
+            paneOverflow:
+              pane instanceof HTMLElement ? pane.scrollWidth > pane.clientWidth + 1 : true,
+            shelfOverflow:
+              shelf instanceof HTMLElement ? shelf.scrollWidth > shelf.clientWidth + 1 : true,
+            pipsOverflow:
+              pips instanceof HTMLElement ? pips.scrollWidth > pips.clientWidth + 1 : true,
+          };
+        });
+        expect(phoneShelfOverflow).toEqual({
+          docOverflow: false,
+          paneOverflow: false,
+          shelfOverflow: false,
+          pipsOverflow: false,
+        });
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await shrine.locator(".encore-shelf-bar").scrollIntoViewIfNeeded();
+          await page.waitForTimeout(180);
+          await page.screenshot({
+            path: "art/review/m567-encore-shelf-jump-874.jpg",
+            type: "jpeg",
+            quality: 90,
+          });
+        }
 
         expect(errors).toEqual([]);
       } finally {

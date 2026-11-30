@@ -64,21 +64,27 @@ function ledgerSignature(summary: MinigameLedgerSummary, filter: ArcadeLedgerFil
   return `${filter}::${rows}`;
 }
 
+/** Formats an accessible summary & desktop hover tooltip for a Valley Games ledger card. */
+export const formatValleyGameCardSummary = (
+  e: Pick<ValleyGameEntry, "title" | "location" | "stars" | "bestLabel" | "nextGoalLabel">,
+): string =>
+  `${e.title} (${e.location}) — ${e.stars} of 3 stars · ${e.bestLabel} · ${e.nextGoalLabel}`;
+
 function buildGameCard(entry: ValleyGameEntry): HTMLElement {
   const cls = entry.stars === 3 ? "is-champion" : entry.played ? "is-played" : "is-unplayed";
   const card = element("article", `journal-arcade-item ${cls}`);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
   setAttribute(card, "data-game", entry.id); setAttribute(card, "data-stars", String(entry.stars));
+  const summary = formatValleyGameCardSummary(entry);
+  setAttribute(card, "aria-label", summary); setAttribute(card, "title", summary);
   if (entry.played) card.style.borderLeftColor = entry.accent;
-
   const portraitWrap = element("div", "journal-arcade-portrait-wrap", card);
   portraitWrap.append(createPortraitMedallion(
     entry.hostCast, gameHostExpression(entry.stars),
     { size: 38, className: "journal-arcade-host", accent: entry.accent },
   ));
-  if (entry.stars === 3) {
+  if (entry.stars === 3)
     portraitWrap.append(makeSvg("journal-arcade-corner-badge", CHAMPION_BADGE_MARKUP));
-  }
 
   const body = element("div", "journal-arcade-body", card);
   const top = element("div", "journal-arcade-row-top", body);

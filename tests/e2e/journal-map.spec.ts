@@ -2738,6 +2738,41 @@ test.describe("Journal, Collections, and Valley Map", () => {
           });
         }
 
+        // Milestone 567: Room Record jump chip tooltip & Valley Games card tooltips.
+        await albumCard.locator('[data-album-category="all"]').click();
+        const homeBtn = albumCard.locator(".journal-album-home-btn");
+        await homeBtn.click();
+        const roomJump = albumCard.locator(".journal-jukebox-room-jump[title]");
+        await expect(roomJump).toBeVisible();
+        await expect(roomJump).toHaveAttribute("title", /^Play pinned room record: .+ \(R\)$/);
+        await expect(roomJump).toHaveAttribute(
+          "aria-label",
+          /^Play pinned room record: .+ \(R\)$/,
+        );
+        await homeBtn.click();
+        await expect(roomJump).toBeHidden();
+        await page.keyboard.press("Escape");
+        await expect(albumCard).toBeHidden();
+
+        await page.locator(".journal-arcade-btn").click();
+        const arcadeCard = page.locator(".journal-arcade-card");
+        await expect(arcadeCard).toBeVisible();
+        const gameCards = arcadeCard.locator(".journal-arcade-item");
+        await expect(gameCards).toHaveCount(7);
+        for (let i = 0; i < 7; i += 1) {
+          const item = gameCards.nth(i);
+          await expect(item).toHaveAttribute(
+            "aria-label",
+            /^.+ \(.+\) — [0-3] of 3 stars · .+ · .+$/,
+          );
+          await expect(item).toHaveAttribute(
+            "title",
+            /^.+ \(.+\) — [0-3] of 3 stars · .+ · .+$/,
+          );
+        }
+        await page.keyboard.press("Escape");
+        await expect(arcadeCard).toBeHidden();
+
         // 3. Phone touch (874x402): Almanac fish boost & ↺ Auto chip >= 44px height, zero overflow.
         const phoneCtx = await browser.newContext({
           viewport: { width: 874, height: 402 },

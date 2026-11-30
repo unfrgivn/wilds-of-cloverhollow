@@ -127,7 +127,10 @@ import { cookFaeExpression } from "../../../src/ui/cook";
 import { cookFront, foodCell, layoutCook } from "../../../src/ui/cook-layout";
 import type { Box } from "../../../src/ui/dom";
 import { fishCell, layoutFish } from "../../../src/ui/fish-layout";
-import { HEADER_ARCADE_MARKUP } from "../../../src/ui/journal-arcade";
+import {
+  formatValleyGameCardSummary,
+  HEADER_ARCADE_MARKUP,
+} from "../../../src/ui/journal-arcade";
 import { minigameFishBoostTag } from "../../../src/ui/minigame-weather";
 import { layoutMole, moleFrame, moleLook } from "../../../src/ui/mole-layout";
 import {
@@ -1825,5 +1828,35 @@ describe("minigame records, popups, and trophy ledger", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/taco-view.ts"));
     expect(matched?.name).toBe("core-engine");
+  });
+
+  it("formats Valley Games Ledger card accessible summaries & hover tooltips", () => {
+    const ledger = evaluateMinigameLedger({
+      records: { skee: 300, mole: 8 },
+      prizesOwned: 0,
+      prizesTotal: 13,
+    });
+    expect(ledger.games).toHaveLength(7);
+    const skee = ledger.games.find((g) => g.id === "skee");
+    const mole = ledger.games.find((g) => g.id === "mole");
+    const claw = ledger.games.find((g) => g.id === "claw");
+    if (skee === undefined || mole === undefined || claw === undefined) {
+      throw new Error("Expected skee, mole, and claw entries in Valley Games ledger");
+    }
+    expect(formatValleyGameCardSummary(skee)).toBe(
+      `${skee.title} (${skee.location}) — 3 of 3 stars · ${skee.bestLabel} · ${skee.nextGoalLabel}`,
+    );
+    expect(formatValleyGameCardSummary(mole)).toBe(
+      `${mole.title} (${mole.location}) — 1 of 3 stars · ${mole.bestLabel} · ${mole.nextGoalLabel}`,
+    );
+    expect(formatValleyGameCardSummary(claw)).toBe(
+      `${claw.title} (${claw.location}) — 0 of 3 stars · ${claw.bestLabel} · ${claw.nextGoalLabel}`,
+    );
+
+    const arcadeLedgerSrc = readFileSync("src/ui/journal-arcade.ts", "utf8");
+    expect(arcadeLedgerSrc.trimEnd().split("\n").length).toBeLessThan(294);
+    expect(arcadeLedgerSrc).toContain("const summary = formatValleyGameCardSummary(entry);");
+    expect(arcadeLedgerSrc).toContain('setAttribute(card, "aria-label", summary);');
+    expect(arcadeLedgerSrc).toContain('setAttribute(card, "title", summary);');
   });
 });

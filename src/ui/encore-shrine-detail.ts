@@ -81,10 +81,11 @@ export function encoreShelfPipTooltip(
   return "Locked Clubhouse Trophy — calm this boss in story to unlock";
 }
 
-/** Renders the Clubhouse Shelf progress label and earned trophy pips beneath the boss grid. */
+/** Renders the Clubhouse Shelf progress label and interactive boss-jump trophy pips. */
 export function renderEncoreShelfPips(
   shelfLabel: HTMLElement, shelfPips: HTMLElement,
   view: EncoreShrineView, makeTrophyImg: (className: string) => HTMLImageElement,
+  selectedId?: string, onSelectBoss?: (critterId: string) => void,
 ): void {
   setText(shelfLabel, `Clubhouse Shelf · ${view.trophiesEarned}/${view.trophiesTotal} Trophies`);
   shelfPips.setAttribute("role", "progressbar");
@@ -97,11 +98,19 @@ export function renderEncoreShelfPips(
   shelfPips.title = `Clubhouse Shelf: ${view.trophiesEarned}/${view.trophiesTotal} trophies earned`;
   shelfPips.innerHTML = "";
   for (const boss of view.bosses) {
-    const pip = element(
-      "span", `encore-shelf-pip${boss.trophyEarned ? " is-earned" : ""}`, shelfPips,
-    );
+    const selected = boss.critterId === selectedId;
+    const classes = [
+      "encore-shelf-pip", boss.trophyEarned ? "is-earned" : "",
+      boss.unlocked ? "is-unlocked" : "", selected ? "is-selected" : "",
+    ].filter(Boolean).join(" ");
+    const pip = element("button", classes, shelfPips);
+    pip.type = "button";
+    pip.setAttribute("data-shelf-boss", boss.critterId);
+    pip.setAttribute("aria-pressed", String(selected));
     pip.title = encoreShelfPipTooltip(boss);
+    pip.setAttribute("aria-label", pip.title);
     if (boss.trophyEarned) pip.append(makeTrophyImg("encore-shelf-pip-img"));
+    pip.addEventListener("click", () => onSelectBoss?.(boss.critterId));
   }
 }
 

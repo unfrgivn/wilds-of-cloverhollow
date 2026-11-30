@@ -2210,5 +2210,38 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
       expect(detailSrc).toContain("btn.title = boss.unlocked");
       expect(detailSrc).toContain("pill.title = keyText");
       expect(detailSrc).toContain("launchBtn.title = launchBoss !== null");
+
+      // Milestone 567: Interactive 16-Boss Clubhouse Trophy Shelf Jump-Bar
+      expect(detailSrc).toContain('const pip = element("button", classes, shelfPips);');
+      expect(detailSrc).toContain('pip.type = "button";');
+      expect(detailSrc).toContain('pip.setAttribute("data-shelf-boss", boss.critterId);');
+      expect(detailSrc).toContain('pip.setAttribute("aria-pressed", String(selected));');
+      expect(detailSrc).toContain('pip.setAttribute("aria-label", pip.title);');
+      expect(detailSrc).toContain('boss.unlocked ? "is-unlocked" : ""');
+      expect(detailSrc).toContain('selected ? "is-selected" : ""');
+      expect(detailSrc).toContain(
+        'pip.addEventListener("click", () => onSelectBoss?.(boss.critterId));',
+      );
+
+      const shrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
+      const shrineCss = readFileSync("src/ui/encore-shrine.css", "utf8");
+      expect(shrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(298);
+      expect(shrineSrc).toContain(
+        "renderEncoreShelfPips(shelfLabel, shelfPips, view, makeTrophyImg, selectedId, jumpToBoss)",
+      );
+      expect(shrineSrc).toContain(
+        'if (!visibleBosses().some((item) => item.critterId === bossId)) activeFilter = "all";',
+      );
+      expect(shrineSrc).toContain('scrollIntoView?.({ block: "nearest" })');
+      expect(shrineCss).toContain("button.encore-shelf-pip");
+      expect(shrineCss).toContain(".encore-shelf-pip.is-selected");
+      expect(shrineCss).toContain("button.encore-shelf-pip:focus-visible");
+      expect(shrineCss).toContain("#6b9e56");
+      expect(shrineCss).toContain("@media (hover: hover) and (pointer: fine)");
+      expect(shrineCss).toContain(':root[data-touch="on"] button.encore-shelf-pip');
+      expect(shrineCss).toContain(':root[data-reduced-motion="on"] button.encore-shelf-pip');
+      expect(shrineCss).toContain("@media (prefers-reduced-motion: reduce)");
+      expect(shrineCss).toContain("@media (forced-colors: active)");
+      expect(shrineCss).toContain("-webkit-touch-callout: none");
     });
 });

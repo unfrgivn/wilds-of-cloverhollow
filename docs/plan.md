@@ -18424,5 +18424,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `minigames`, `save-slots`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `386/386` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 71/71 Chromium & WebKit (`journal-map`, `minigames`, `save-slots`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 568: Dream Memory Shrine Interactive 16-Boss Clubhouse Shelf Jump-Bar (`src/ui/encore-shrine-detail.ts`, `src/ui/encore-shrine.{ts,css}`) + Soundtrack Room Record Jump Chip Tooltip (`src/ui/journal-jukebox-visualizer.ts`) + Valley Games Card Accessible Summary & Tooltips (`src/ui/journal-arcade.ts`) **Status:** ✅ Completed (2026-11-30)
+- Mirrors Milestone 566's Rainbow Geode Jump-Bar inside **Dream Memory Shrine**
+  while closing tooltips on Soundtrack Album & Valley Games:
+  - **16-Boss Clubhouse Shelf Jump-Bar (`src/ui/encore-shrine-detail.ts` `198`,
+    `src/ui/encore-shrine.ts` `296 <= 298`, `src/ui/encore-shrine.css` `1045`):**
+    upgraded all 16 `.encore-shelf-pip` nodes into explicit `<button
+    type="button">` boss-jump controls (`data-shelf-boss`, `aria-pressed`,
+    spoiler-safe `encoreShelfPipTooltip`, glowing golden `.is-selected` ring),
+    auto-resetting any hiding boss filter back to `All`, jumping/scrolling to
+    the target boss card, and refreshing Spotlight & Launch Summary live —
+    anchored cleanly as a sticky 16-pip single row on desktop and a balanced
+    `8×2` touch grid on `874×402` phone with zero horizontal overflow.
+  - **Soundtrack Room Record Jump Chip (`src/ui/journal-jukebox-visualizer.ts`
+    `121`):** added matching desktop hover `title` tooltip alongside `aria-label`
+    on `.journal-jukebox-room-jump`.
+  - **Valley Games Ledger Cards (`src/ui/journal-arcade.ts` `290`):** exported
+    pure `formatValleyGameCardSummary(entry)` wiring descriptive `aria-label` +
+    hover `title` across all 7 Valley Game cards.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/platform/audio-soundtrack.test.ts`,
+  `tests/unit/economy/minigames.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts` + `tests/e2e/journal-map.spec.ts`, review
+  captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review
+  captures `art/review/m567-encore-shelf-jump-1280.jpg` and
+  `m567-encore-shelf-jump-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 385 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.73 kB`, max
+  non-vendor `429.73 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 69/69
+  Chromium & WebKit `battle-systems` + `journal-map`, and 5/5 Chromium
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

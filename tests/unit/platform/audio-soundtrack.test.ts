@@ -964,5 +964,12 @@ describe("adaptive music mix, weather ambience, and home record player", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/core/music-areas.ts"));
     expect(matchedMusicAreas?.name).toBe("core-engine");
+
+    // Milestone 567: Soundtrack Album Room Record jump chip desktop tooltip parity
+    const vizSrc = readFileSync("src/ui/journal-jukebox-visualizer.ts", "utf8");
+    expect(vizSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(vizSrc).toContain("const jumpLabel = `Play pinned room record: ${title} (R)`;");
+    expect(vizSrc).toContain('setAttribute(jumpBtn, "aria-label", jumpLabel);');
+    expect(vizSrc).toContain('setAttribute(jumpBtn, "title", jumpLabel);');
   });
 });

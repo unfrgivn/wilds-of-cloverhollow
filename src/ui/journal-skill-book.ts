@@ -1,5 +1,6 @@
 import "./journal-skill-book.css";
 import { element, setAttribute, setText } from "./dom";
+import { createJournalMeterBar } from "./journal-meter-bar";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalBracketDelta, modalDigitIndex,
   stepGridCardIndex,
@@ -136,6 +137,8 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
   titleWrap.append(
     makeSkillBookSvg("journal-skill-book-emblem", HEADER_SKILL_BOOK_MARKUP), title, countPill,
   );
+  const meter = createJournalMeterBar(titleWrap, "emerald", "Party skills learned");
+  meter.root.classList.add("is-inline");
   const closeBtn = makeSkillBookButton("journal-skill-book-close", "Close Party Skill Book", "×");
   closeBtn.title = "Close Party Skill Book (Esc)";
   head.append(closeBtn);
@@ -191,6 +194,9 @@ export function createJournalSkillBook(options?: JournalSkillBookOptions): Journ
     if (actor === undefined) return;
     activeActor = actor.id; setAttribute(card, "data-skill-actor", actor.id);
     const mastered = summary.totalSkills > 0 && summary.learnedTotal >= summary.totalSkills;
+    meter.update(
+      summary.learnedTotal, summary.totalSkills, `${summary.learnedTotal}/${summary.totalSkills}`,
+    );
     countPill.classList.toggle("is-complete", mastered);
     setText(countPill, mastered
       ? `★ ${summary.learnedTotal}/${summary.totalSkills} MASTERED!`

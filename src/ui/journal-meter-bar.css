@@ -1,4 +1,4 @@
-/* Shared W3C ARIA 1.2 mastery progressbar for Journal modal toolbars (Milestone 512). */
+/* Shared W3C ARIA 1.2 mastery progressbar for Journal modal toolbars & headers (M512/M515). */
 .journal-meter-bar {
   display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
   margin-left: auto; padding: 2.5px 9px; box-sizing: border-box;
@@ -6,6 +6,7 @@
   background: #fffaf2; box-shadow: inset 0 0 0 1px #fffdf8;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
+.journal-meter-bar.is-inline { margin-left: 4px; }
 .journal-meter-bar.is-complete {
   border-color: var(--sticker-ink);
   background: linear-gradient(180deg, #fff5be 0%, #f6d45c 100%);
@@ -29,6 +30,12 @@
 }
 .journal-meter-bar.is-rose .journal-meter-fill {
   background: linear-gradient(90deg, #e5799b 0%, #f0a486 58%, #f4c855 100%);
+}
+.journal-meter-bar.is-lavender .journal-meter-fill {
+  background: linear-gradient(90deg, #a78be8 0%, #f6cf4f 100%);
+}
+.journal-meter-bar.is-sky .journal-meter-fill {
+  background: linear-gradient(90deg, #62b6de 0%, #f6cf4f 100%);
 }
 .journal-meter-bar.is-complete .journal-meter-fill {
   background: linear-gradient(90deg, #f3bd3b 0%, #ffe378 52%, #e9a628 100%);

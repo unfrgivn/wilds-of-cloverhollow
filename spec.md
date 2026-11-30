@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 516 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: 100% 14-of-14 + Field Treasures Hub Journal Modal Desktop Shortcut Tooltip Closure (`journal-chronicle`, `journal-skill-book`, `journal-arcade`, `journal-encore`, `journal-hearts`, `journal-ribbons`, `journal-gems-ledger`, `journal-treasures-card`), Permanent 101-CSS Full-A11y Floor Certification, & Historic 100% Global `<= 345`-Line `src/` Architecture Gate Across All 618 Non-`types.ts` Modules (Track E19FZ), Critterpedia Field Note Dialog (`←`/`[`, `→`/`]`, `Esc`) & Strategy Bestiary (`←`, `→`, `Esc`, `1`–`4`) Desktop Shortcut Tooltips + Pure Zero-Cycle `journal-bestiary-card.ts` & `heart-to-hearts-catalog.ts` Headroom Splits, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout + Shared W3C ARIA 1.2 Mastery Progressbars for Valley Merit Ribbons (`0..20`) & Heart-to-Hearts (`0..6 ♥`), World Explorer Atlas Spotlight `KeyH` + `Unvisited` Filter Bugfix & Hover Tooltips + gamepad-poll/overworld-celebrations Splits, Harmony Flute Wheel / Journal OPTIONS / Map Filter Shortcut Tooltips, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Cast Yearbook / Valley Sky Almanac / Workbench Tab Desktop Shortcut Tooltips + iOS Device Build, Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 517 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Unified W3C ARIA 1.2 Mastery Progressbars Across Dream Encore Trophy Case (`0..48 ★` Lavender-Gold), Cast Yearbook (`0..22 Neighbors` Sky-Gold) & Party Skill Book (`0..20 Skills` Emerald-Gold), 100% 14-of-14 + Field Treasures Hub Journal Modal Desktop Shortcut Tooltip Closure + Permanent 101-CSS Full-A11y Floor + Historic 100% Global `<= 345`-Line `src/` Architecture Gate Across All 618 Non-`types.ts` Modules, Critterpedia Field Note & Strategy Bestiary Shortcut Tooltips + journal-bestiary-card/heart-to-hearts-catalog Splits, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout + Shared W3C ARIA 1.2 Mastery Progressbars for Valley Merit Ribbons (`0..20`) & Heart-to-Hearts (`0..6 ♥`), World Explorer Atlas Spotlight `KeyH` + `Unvisited` Filter Bugfix & Hover Tooltips, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E & iOS Device Build, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -6634,6 +6634,9 @@ trunks keep its two exits.
     Milestone 277 / Track E19AM), a single-row `.journal-encore-filters` bar
     (`role="group"`, `aria-label="Filter Encore trophies"`) with 3
     `aria-pressed` filter pills (`All · N`, `Earned · N`, `To Challenge · N`,
+    paired with the right-aligned lavender-to-gold shared W3C ARIA 1.2
+    `role="progressbar"` mastery meter from `src/ui/journal-meter-bar.{ts,css}`
+    tracking `0..48 ★` Dream Encore stars earned, Milestone 515,
     backed by pure exported `ENCORE_CASE_FILTERS`, `stepEncoreCaseFilter`, and
     `filterEncoreCaseBosses`, resetting cleanly to `"all"` on `open()` &
     `clear()`, displaying a warm dashed `.journal-encore-empty` card when a
@@ -9374,7 +9377,11 @@ trunks keep its two exits.
   `:root[data-touch="on"] min-height: 44px`) in the Field Treasures Collections
   Hub Shelf; features a hand-inked `#47321f` star-spellbook SVG header emblem
   (zero `<text>` nodes), `N/20 Learned` / golden `★ 20/20 MASTERED!` count pill
-  (`aria-live="polite"`, `aria-atomic="true"`), 4 character tabs with
+  (`aria-live="polite"`, `aria-atomic="true"`) paired inline beside the compact
+  emerald-to-gold shared W3C ARIA 1.2 `role="progressbar"` mastery meter
+  (`.journal-meter-bar.is-emerald.is-inline` from
+  `src/ui/journal-meter-bar.{ts,css}` tracking `0..20` learned party skills,
+  Milestone 515), 4 character tabs with
   capitalized initial `aria-label`s (`Show Fae's skills`, `Show Maddie's skills`,
   `Show Sue's skills`, `Show Jordan's skills`, Milestone 295 / Track E19AU) and
   `26 px` (`22 px` phone) circular painted watercolor portrait medallions
@@ -9471,7 +9478,10 @@ trunks keep its two exits.
   into `createAudio` (`src/platform/audio.ts`, gated on `!muted && gainForAudioLevel(level) > 0`,
   unregistered on `dispose()`). Inside `src/ui/journal-cast-voice.{ts,css}` (routed into
   `ui-journal-modals`, zero edits to `journal-cast.css`, reference-identical `===` re-exports in
-  `src/ui/journal-cast.ts`), met characters display a butter-cream `.journal-cast-voice-row`
+  `src/ui/journal-cast.ts`, which also mounts the right-aligned sky-to-gold
+  shared W3C ARIA 1.2 `role="progressbar"` mastery meter from
+  `src/ui/journal-meter-bar.{ts,css}` tracking `0..22` Cloverhollow neighbors
+  met inside `.journal-cast-filters`, Milestone 515), met characters display a butter-cream `.journal-cast-voice-row`
   (`role="group"`) between `.journal-cast-expr-section` and `.journal-cast-bio-box` (compactly
   paired beside `.journal-cast-detail-head` in a 2-col grid on `@media (max-height: 500px)` phones
   so `.journal-cast-bio-box` remains unclipped) featuring `♪ <badge>` (`.journal-cast-timbre`,

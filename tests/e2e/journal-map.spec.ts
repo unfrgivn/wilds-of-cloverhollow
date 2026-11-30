@@ -1620,4 +1620,259 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Dream Encore, Cast Yearbook & Party Skill Book show ARIA 1.2 mastery progressbars cleanly",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedEncore = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const allMods = ["brisk-breeze", "windup-surge", "pure-heart"];
+        const encore = {
+          bosses: {
+            gull: { clears: 2, bestStars: 3, modifiersCleared: allMods },
+            "arcade-keeper": { clears: 2, bestStars: 3, modifiersCleared: allMods },
+            lifeguard: { clears: 1, bestStars: 3, modifiersCleared: allMods },
+            "lodge-keeper": { clears: 1, bestStars: 3, modifiersCleared: allMods },
+            "art-teacher": { clears: 1, bestStars: 3, modifiersCleared: allMods },
+            principal: { clears: 1, bestStars: 3, modifiersCleared: allMods },
+          },
+          trophies: [
+            "gull-weathervane",
+            "pip-star-token",
+            "coral-shell-whistle",
+            "flurry-cocoa-cup",
+            "rowan-palette-star",
+            "bell-morning-chime",
+          ],
+        };
+        const payload = JSON.stringify({
+          version: 11,
+          state: {
+            ...cur,
+            xp: 600,
+            party: cur.party.map((member) => ({ ...member, xp: 600 })),
+            encore,
+          },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const checkRowFit = async (
+        card: Locator,
+        rowSel: string,
+        leftSel: string,
+        rightSel?: string,
+      ): Promise<void> => {
+        const fit = await card.evaluate(
+          (node, sels) => {
+            const row = node.querySelector(sels.rowSel);
+            const meter = node.querySelector(".journal-meter-bar");
+            const leftNodes = Array.from(node.querySelectorAll(sels.leftSel));
+            const lastLeft = leftNodes[leftNodes.length - 1];
+            const rightNode =
+              sels.rightSel === undefined ? null : node.querySelector(sels.rightSel);
+            const mRect = meter?.getBoundingClientRect();
+            const lRect = lastLeft?.getBoundingClientRect();
+            const rRect = rightNode?.getBoundingClientRect();
+            return {
+              cardOverflow: node.scrollWidth - node.clientWidth,
+              rowOverflow: row === null ? -1 : row.scrollWidth - row.clientWidth,
+              clearsLeft:
+                mRect !== undefined && lRect !== undefined && mRect.left >= lRect.right - 1,
+              clearsRight:
+                sels.rightSel === undefined ||
+                (mRect !== undefined && rRect !== undefined && mRect.right <= rRect.left - 2),
+            };
+          },
+          { rowSel, leftSel, rightSel },
+        );
+        expect(fit.cardOverflow).toBeLessThanOrEqual(1);
+        expect(fit.rowOverflow).toBeLessThanOrEqual(1);
+        expect(fit.clearsLeft).toBe(true);
+        expect(fit.clearsRight).toBe(true);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "woods");
+      await seedEncore(page);
+      await runQaCommands(page, ["keepsakes on"]);
+
+      await openMap(page);
+      await page.locator(".journal-treasures-btn").click();
+
+      // 1. Dream Encore Trophy Case: lavender-gold 18/48 ★ (38%) progressbar.
+      await page.locator(".journal-encore-btn").click();
+      const encoreCard = page.locator(".journal-encore-card");
+      await expect(encoreCard).toBeVisible();
+      const encoreMeter = encoreCard.locator(
+        '.journal-encore-filters [data-meter-tone="lavender"]',
+      );
+      const encoreBar = encoreMeter.locator('[role="progressbar"]');
+      await expect(encoreMeter).toBeVisible();
+      await expect(encoreBar).toHaveAttribute("aria-valuemin", "0");
+      await expect(encoreBar).toHaveAttribute("aria-valuemax", "48");
+      await expect(encoreBar).toHaveAttribute("aria-valuenow", "18");
+      await expect(encoreBar).toHaveAttribute("aria-valuetext", "18/48 ★ (38%)");
+      await expect(encoreMeter.locator(".journal-meter-pct")).toHaveText("38%");
+      await checkRowFit(encoreCard, ".journal-encore-filters", ".journal-encore-filter");
+      await expect(encoreCard.locator(".portrait-medallion").first()).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m515-encore-meter-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // 2. Cast Yearbook: sky-gold 0..22 Neighbors progressbar.
+      await page.keyboard.press("Escape");
+      await expect(encoreCard).toBeHidden();
+      await page.locator(".journal-cast-btn").click();
+      const castCard = page.locator(".journal-cast-card");
+      await expect(castCard).toBeVisible();
+      const castMeter = castCard.locator('.journal-cast-filters [data-meter-tone="sky"]');
+      const castBar = castMeter.locator('[role="progressbar"]');
+      await expect(castMeter).toBeVisible();
+      await expect(castBar).toHaveAttribute("aria-valuemin", "0");
+      await expect(castBar).toHaveAttribute("aria-valuemax", "22");
+      const metNow = Number(await castBar.getAttribute("aria-valuenow"));
+      const metPct = Math.round((metNow / 22) * 100);
+      expect(metNow).toBeGreaterThan(0);
+      expect(metNow).toBeLessThanOrEqual(22);
+      await expect(castBar).toHaveAttribute("aria-valuetext", `${metNow}/22 (${metPct}%)`);
+      await expect(castMeter.locator(".journal-meter-pct")).toHaveText(`${metPct}%`);
+      await checkRowFit(castCard, ".journal-cast-filters", ".journal-cast-filter");
+      await expect(castCard.locator(".portrait-medallion").first()).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m515-cast-meter-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // 3. Party Skill Book: compact inline emerald-gold 0..20 Skills progressbar.
+      await page.keyboard.press("Escape");
+      await expect(castCard).toBeHidden();
+      await page.locator(".journal-skill-book-btn").click();
+      const skillsCard = page.locator(".journal-skill-book-card");
+      await expect(skillsCard).toBeVisible();
+      const skillsMeter = skillsCard.locator(
+        '.journal-skill-book-title-wrap [data-meter-tone="emerald"]',
+      );
+      const skillsBar = skillsMeter.locator('[role="progressbar"]');
+      await expect(skillsMeter).toBeVisible();
+      await expect(skillsMeter).toHaveClass(/is-inline/);
+      await expect(skillsBar).toHaveAttribute("aria-valuemin", "0");
+      await expect(skillsBar).toHaveAttribute("aria-valuemax", "20");
+      const learnedNow = Number(await skillsBar.getAttribute("aria-valuenow"));
+      const learnedPct = Math.round((learnedNow / 20) * 100);
+      expect(learnedNow).toBeGreaterThan(0);
+      expect(learnedNow).toBeLessThanOrEqual(20);
+      await expect(skillsBar).toHaveAttribute(
+        "aria-valuetext",
+        `${learnedNow}/20 (${learnedPct}%)`,
+      );
+      await expect(skillsMeter.locator(".journal-meter-pct")).toHaveText(`${learnedPct}%`);
+      await checkRowFit(
+        skillsCard,
+        ".journal-skill-book-head",
+        ".journal-skill-book-count",
+        ".journal-skill-book-close",
+      );
+
+      // 4. Phone touch (874x402): verify all 3 albums clear filters / close button with 0 overflow.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "woods");
+        await seedEncore(phonePage);
+        await runQaCommands(phonePage, ["keepsakes on"]);
+        await openMap(phonePage);
+        await phonePage.locator(".journal-treasures-btn").click();
+
+        await phonePage.locator(".journal-encore-btn").click();
+        const phoneEncore = phonePage.locator(".journal-encore-card");
+        await expect(phoneEncore).toBeVisible();
+        await expect(
+          phoneEncore.locator('[data-meter-tone="lavender"] [role="progressbar"]'),
+        ).toHaveAttribute("aria-valuemax", "48");
+        await checkRowFit(phoneEncore, ".journal-encore-filters", ".journal-encore-filter");
+        await phoneEncore.locator(".journal-encore-close").click();
+        await expect(phoneEncore).toBeHidden();
+
+        await phonePage.locator(".journal-cast-btn").click();
+        const phoneCast = phonePage.locator(".journal-cast-card");
+        await expect(phoneCast).toBeVisible();
+        await expect(
+          phoneCast.locator('[data-meter-tone="sky"] [role="progressbar"]'),
+        ).toHaveAttribute("aria-valuemax", "22");
+        await checkRowFit(phoneCast, ".journal-cast-filters", ".journal-cast-filter");
+        await phoneCast.locator(".journal-cast-close").click();
+        await expect(phoneCast).toBeHidden();
+
+        await phonePage.locator(".journal-skill-book-btn").click();
+        const phoneSkills = phonePage.locator(".journal-skill-book-card");
+        await expect(phoneSkills).toBeVisible();
+        const phoneSkillsBar = phoneSkills.locator(
+          '[data-meter-tone="emerald"] [role="progressbar"]',
+        );
+        await expect(phoneSkillsBar).toHaveAttribute("aria-valuemax", "20");
+        await expect(phoneSkillsBar).toHaveAttribute("aria-valuenow", String(learnedNow));
+        await checkRowFit(
+          phoneSkills,
+          ".journal-skill-book-head",
+          ".journal-skill-book-count",
+          ".journal-skill-book-close",
+        );
+        await expect(phoneSkills.locator(".portrait-medallion").first()).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m515-skills-meter-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

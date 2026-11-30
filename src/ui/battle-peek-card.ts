@@ -89,6 +89,7 @@ export function createBattlePeekCard(root: HTMLElement): {
   const peekBlessings = makePeekRow(
     "battle-peek-row is-blessings", "BLESSINGS", "battle-peek-blessings-text",
   );
+  const encoreRow = makePeekRow("battle-peek-row is-encore", "ENCORE", "battle-peek-encore-text");
 
   const peekFeelingsRow = element("div", "battle-peek-row");
   element("span", "battle-peek-label", peekFeelingsRow).textContent = "Feelings";
@@ -100,7 +101,7 @@ export function createBattlePeekCard(root: HTMLElement): {
   const peekTip = element("div", "battle-peek-tip");
   peekCard.append(
     peekHead, peekMeta, peekIntent.row, peekStatusRow, peekOdds.row,
-    peekPins.row, peekBlessings.row, peekFeelingsRow, peekTreatsRow, peekTip,
+    peekPins.row, peekBlessings.row, encoreRow.row, peekFeelingsRow, peekTreatsRow, peekTip,
   );
   root.append(peekCard);
 
@@ -135,6 +136,7 @@ export function createBattlePeekCard(root: HTMLElement): {
       const oddsNote = peek.oddsNote ?? null;
       const pinsNote = peek.pinsNote ?? null;
       const blessingsNote = peek.blessingsNote ?? null;
+      const encoreNote = peek.encoreNote ?? null;
       const phase2Note = peek.phase2Note ?? null;
       const pager = peek.formationPager ?? null;
       const sig = [
@@ -142,7 +144,7 @@ export function createBattlePeekCard(root: HTMLElement): {
         peek.familiarityLabel, peek.checkLabel, peek.favouriteTreats.join(","),
         peek.knownFeelings === null ? "hidden" : peek.knownFeelings.join(","), peek.tip,
         intentNote ?? "", statusNote ?? "", oddsNote ?? "", pinsNote ?? "", blessingsNote ?? "",
-        phase2Note ?? "", pager === null ? "" : `${pager.index}/${pager.total}`,
+        encoreNote ?? "", phase2Note ?? "", pager === null ? "" : `${pager.index}/${pager.total}`,
       ].join("|");
       if (sig === lastPeekSig) return;
       lastPeekSig = sig;
@@ -177,6 +179,10 @@ export function createBattlePeekCard(root: HTMLElement): {
       peekBlessings.row.hidden = blessingsNote === null;
       if (blessingsNote !== null) {
         fillDotList(peekBlessings.text, blessingsNote, "battle-peek-blessing-item");
+      }
+      encoreRow.row.hidden = encoreNote === null || encoreNote === "";
+      if (encoreNote !== null && encoreNote !== "") {
+        fillDotList(encoreRow.text, encoreNote, "battle-peek-encore-item");
       }
       if (peek.knownFeelings !== null && peek.knownFeelings.length > 0) {
         const pills = peek.knownFeelings.map((feelingLabel) => {

@@ -1697,5 +1697,23 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(storySummaryTs.trimEnd().split("\n").length).toBeLessThan(150);
     expect(storySummaryTs).not.toContain('./journal"');
     expect(storySummaryTs).not.toContain("./journal'");
+
+    // Valley Chronicle Spatial Puzzles (0..37) shared W3C ARIA 1.2 mastery meter & filter tooltips
+    expect(modalGroup?.test.test("/src/ui/journal-chronicle-puzzles.ts")).toBe(true);
+    const chroniclePuzzlesTs = readFileSync("src/ui/journal-chronicle-puzzles.ts", "utf8");
+    expect(chroniclePuzzlesTs.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(chroniclePuzzlesTs).toContain(
+      'import { createJournalMeterBar } from "./journal-meter-bar"',
+    );
+    expect(chroniclePuzzlesTs).toContain(
+      'createJournalMeterBar(root, "emerald", "Cloverhollow spatial puzzles solved")',
+    );
+    expect(chroniclePuzzlesTs).toContain("btn.title = `Filter ${def.label} spatial puzzles`;");
+    expect(chroniclePuzzlesTs).toContain(
+      "meter.update(solved, entries.length, `${solved}/${entries.length}`);",
+    );
+    expect(meterTs).not.toContain("./journal-chronicle-puzzles");
+    expect(formatJournalMeterPercent(12, 37)).toBe(32);
+    expect(formatJournalMeterPercent(37, 37)).toBe(100);
   });
 });

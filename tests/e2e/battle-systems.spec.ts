@@ -1737,7 +1737,7 @@ test.describe("advanced battle systems", () => {
 
   test(
     "@smoke Live Dream Encore Star-Challenge Battle HUD Pill (1280x720 + 874x402 phone touch)",
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 
@@ -1868,10 +1868,47 @@ test.describe("advanced battle systems", () => {
         );
 
         await page.keyboard.press("KeyI");
-        await expect(page.locator(".battle-peek-card")).toBeVisible();
+        const peekCard = page.locator(".battle-peek-card");
+        await expect(peekCard).toBeVisible();
         await expect(page.locator(".battle-encore-pill")).toBeHidden();
+        const peekEncoreRow = peekCard.locator(".battle-peek-row.is-encore");
+        await expect(peekEncoreRow).toBeVisible();
+        await expect(peekEncoreRow.locator(".battle-peek-label")).toHaveText("ENCORE");
+        const peekEncoreText = peekEncoreRow.locator(".battle-peek-encore-text");
+        await expect(peekEncoreText).toContainText("★★★");
+        await expect(peekEncoreText).toContainText("Brisk Breeze");
+        await expect(peekEncoreText).toContainText("Wind-Up Surge");
+        await expect(peekEncoreText).toContainText("Pure Heart");
+        await expect(peekEncoreText).toContainText("+45 Coins");
+        await expect(peekEncoreText).toContainText("🏆 New Trophy");
+        const peekBox = await peekCard.boundingBox();
+        const dlgBox = await page.locator(".sticker-dialogue").boundingBox();
+        const encoreRowBox = await peekEncoreRow.boundingBox();
+        if (peekBox === null || dlgBox === null || encoreRowBox === null) {
+          throw new Error("Expected peek card, dialogue, and ENCORE row bounding boxes");
+        }
+        expect(encoreRowBox.x).toBeGreaterThanOrEqual(peekBox.x);
+        expect(encoreRowBox.y).toBeGreaterThanOrEqual(peekBox.y);
+        expect(encoreRowBox.x + encoreRowBox.width).toBeLessThanOrEqual(
+          peekBox.x + peekBox.width + 1,
+        );
+        expect(encoreRowBox.y + encoreRowBox.height).toBeLessThanOrEqual(
+          peekBox.y + peekBox.height + 1,
+        );
+        expect(overlaps(peekBox, dlgBox), "Peek card overlaps dialogue at 1280x720").toBe(false);
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m523-battle-peek-encore-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
         await page.keyboard.press("Escape");
-        await expect(page.locator(".battle-peek-card")).toBeHidden();
+        await expect(peekCard).toBeHidden();
         await expect(page.locator(".battle-encore-pill")).toBeVisible();
 
         // 2. Phone touch 874x402: verify zero overlap and zero horizontal overflow.

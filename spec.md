@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 524 + Milestone 523 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Battle 4-Tray Zero-Churn Digit Shortcut Tooltips (`battle-command-menu.ts`, `battle-skills.ts`), 44/44 Non-Shrinking UI Entrances & 102-CSS Permanent A11y Floor Certification, & Pure Zero-Cycle `journal-story-summary.ts` + `clubhouse-display-decor.ts` Headroom Splits (Track E19GE), Discovery Walkthrough (`discovery-card.ts`), Travel Vignette (`travel-overlay.ts`), & Battle Action-Button (`battle.ts`) Zero-Churn Desktop Shortcut Tooltips + Historic 100% Global `<= 335`-Line `src/` Architecture Gate Across All 625 Non-`types.ts` Modules, Live Dream Encore Star-Challenge Battle HUD Pill (`★★★` / `✦ Practice`, `ENCORE`, active Star Challenge chips, `+Coins`, unowned `🏆 Trophy` badge, `102` CSS files guarded), Minigame Escape & Battle Field Guide Peek Shortcut Tooltips + battle-peek-card/journal-camp-render Splits + iOS Device Build, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, 100% Whole-Game Modal Close & Primary-Action Shortcut Tooltips, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 525 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row & Valley Chronicle Spatial Puzzles (`0..37`) Shared W3C ARIA 1.2 Mastery Progressbar, Battle 4-Tray Zero-Churn Digit Tooltips + 44/44 Non-Shrinking Entrances + 102-CSS Permanent A11y Floor + journal-story-summary/clubhouse-display-decor Splits, Discovery Walkthrough / Travel Vignette / Battle Action-Button Tooltips + Historic 100% Global `<= 335`-Line `src/` Architecture Gate Across All 625 Non-`types.ts` Modules, Live Dream Encore Star-Challenge Battle HUD Pill, Minigame Escape & Battle Field Guide Peek Shortcut Tooltips + iOS Device Build, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, 100% Whole-Game Modal Close & Primary-Action Shortcut Tooltips, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -7096,7 +7096,14 @@ trunks keep its two exits.
   CSS `:has(...)` whenever `.battle-peek-card`, `.battle-cutin-ribbon`, or
   `.battle-phase2-banner` opens, and docking cleanly clear of `.battle-portraits`,
   `.battle-windup`, `.battle-calm`, `.battle-energy`, and stage sprites across
-  `1280x720` and `874x402` phone touch),
+  `1280x720` and `874x402` phone touch; and Milestone 523's Battle Field Guide
+  Peek (`I`) Live `ENCORE` Star-Challenges Row via `formatPeekEncoreSummary`
+  (`src/shell/battle-loadout.ts`), optional `encoreNote` on `BattlePeekData` /
+  `BattlePeekOptions` (`src/ui/battle-peek.ts`), `src/shell/battle-view-model.ts`,
+  `.battle-peek-row.is-encore` (`ENCORE` + dot-joined nowrap `.battle-peek-encore-item`
+  tokens for Star Rank / `✦ Practice`, active full modifier labels, `+N Coins`,
+  and `🏆 New Trophy` in `src/ui/battle-peek-card.ts` & `src/ui/battle-encore-pill.css`),
+  strictly hidden on all normal battles & `ui-gallery`),
   known feelings
   (revealed after calming once or carrying the lantern, else a gentle hint),
   discovered favourite treats (revealed only after calming once so undiscovered
@@ -9309,7 +9316,11 @@ trunks keep its two exits.
   `Prism / UV · 16`, `Lasso · 11`, `Flute · 12`, `>= 44 px` touch height under
   `:root[data-touch="on"]` declared after compact media queries, warm dashed
   `.journal-puzzle-empty` empty state, `ArrowLeft`/`ArrowRight`/`Home`/`End`
-  focus stepping, and clean reset to `"all"` on open/clear/tab switch):
+  focus stepping, and clean reset to `"all"` on open/clear/tab switch;
+  Milestone 523 mounts the shared emerald-to-gold W3C ARIA 1.2 `role="progressbar"`
+  mastery meter via `createJournalMeterBar(root, "emerald", "Cloverhollow spatial puzzles solved")`
+  (`0..37`, live `aria-valuenow`/`aria-valuetext`, desktop & `874x402` touch fit)
+  and `Filter <Label> spatial puzzles` hover tooltips on all 6 puzzle filter buttons):
   `.journal-puzzle-card.is-solved` warm cream-mint solid cards &
   `.journal-puzzle-card.is-unsolved` dashed parchment cards with biome left
   accent stripes, `✓ Solved` / `○ Unsolved` pills, area badges, derived tool &

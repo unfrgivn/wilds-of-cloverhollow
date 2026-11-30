@@ -1,6 +1,7 @@
 import "./journal-chronicle-puzzles.css";
 import type { PuzzleLedgerEntry, PuzzleLedgerSummary } from "../core/puzzle-ledger";
 import { element, setAttribute, setText } from "./dom";
+import { createJournalMeterBar } from "./journal-meter-bar";
 
 export type PuzzlesTabCopy = {
   tabLabel: string; countText: string; footerText: string; complete: boolean;
@@ -54,11 +55,13 @@ export function createPuzzleFilterBar(onChange: (filter: PuzzleFilterId) => void
   setAttribute(root, "role", "group"); setAttribute(root, "aria-label", "Filter spatial puzzles");
   const items = PUZZLE_FILTERS.map((def) => {
     const btn = element("button", "journal-puzzle-filter", root); btn.type = "button";
+    btn.title = `Filter ${def.label} spatial puzzles`;
     setAttribute(btn, "data-puzzle-filter", def.id);
     setAttribute(btn, "aria-pressed", String(def.id === "all"));
     btn.addEventListener("click", () => onChange(def.id));
     return { def, btn };
   });
+  const meter = createJournalMeterBar(root, "emerald", "Cloverhollow spatial puzzles solved");
   const sync = (entries: readonly PuzzleLedgerEntry[], active: PuzzleFilterId): void => {
     for (const { def, btn } of items) {
       const count = filterPuzzleEntries(entries, def.id).length;
@@ -66,6 +69,8 @@ export function createPuzzleFilterBar(onChange: (filter: PuzzleFilterId) => void
       setAttribute(btn, "aria-pressed", String(def.id === active));
       setAttribute(btn, "aria-label", `Filter puzzles: ${def.label}, ${count}`);
     }
+    const solved = entries.filter((e) => e.solved).length;
+    meter.update(solved, entries.length, `${solved}/${entries.length}`);
   };
   return { root, buttons: items.map((i) => i.btn), sync };
 }

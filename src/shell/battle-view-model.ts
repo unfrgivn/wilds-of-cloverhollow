@@ -14,9 +14,9 @@ import { resolveExpressionTag, speakerAccent, type PortraitExpression } from "..
 import type { DialogueView, SpeakerSide } from "../ui/sticker";
 import { projectBattleCutin, type BattleCutinView } from "./battle-cutin";
 import {
-  formatPeekBlessingsSummary, formatPeekPinsSummary, projectBattleBlessings,
-  projectBattleEncorePill, projectBattlePins, projectBattleWeather, type BattleEncorePillView,
-  type BattleLoadoutPin, type BattleWeatherPillView,
+  formatPeekBlessingsSummary, formatPeekEncoreSummary, formatPeekPinsSummary,
+  projectBattleBlessings, projectBattleEncorePill, projectBattlePins, projectBattleWeather,
+  type BattleEncorePillView, type BattleLoadoutPin, type BattleWeatherPillView,
 } from "./battle-loadout";
 export type { BattleCutinView, BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView };
 type PortraitFn = (speaker: string | null, expression?: PortraitExpression) => AtlasImage | null;
@@ -236,6 +236,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
   const peekIntent = targetedFoe !== undefined ? targetedFoe.intent : bossIntent;
   const critterStatuses = (battle?.statuses ?? []).filter((status) => status.target === "critter");
   const equippedPins = projectBattlePins(world, state, raw?.greatStreak ?? 0);
+  const encoreChallenge = projectBattleEncorePill(raw, state.encore?.trophies);
   return {
     visible: showBattleHud, energy: battle?.energy ?? 0, energyMax: battle?.energyMax ?? 0,
     magic: battle?.magic, magicMax: battle?.magicMax, level: levelForXp(world.levels, state.xp),
@@ -249,9 +250,8 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
     statuses: battle?.statuses ?? [], firstStrike: battle?.firstStrike ?? null,
     ambush: battle?.ambush ?? null, portraits, equippedPins, cutin: projectBattleCutin(raw),
     weatherResonance: projectBattleWeather(state.area, state.tick, getCozyWeatherMode()),
-    encoreChallenge: projectBattleEncorePill(raw, state.encore?.trophies),
     ...(battle?.partyVitals === undefined ? {} : { partyVitals: battle.partyVitals }),
-    popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode,
+    popupSnapshot, canPeek, peekOpen, inputMode: params.inputMode, encoreChallenge,
     peek: peekOpen ? battlePeekData(world, state, {
       inputMode: params.inputMode, intentLabel: peekIntent?.label ?? null,
       intentDetail: peekIntent?.detail ?? null, phase2Title: bossPhase2?.phaseTitle ?? null,
@@ -259,6 +259,7 @@ export function buildBattleHudView(params: BattleHudViewParams): BattleHudView {
       gentleTiming: params.gentleTiming ?? getGentleTiming(),
       pinsNote: formatPeekPinsSummary(equippedPins),
       blessingsNote: formatPeekBlessingsSummary(projectBattleBlessings(world, state)),
+      encoreNote: formatPeekEncoreSummary(encoreChallenge),
     }) : null,
     ...(multiFoes === undefined ? {} : { foes: multiFoes }),
     bossPhase2: bossPhase2 === null ? null : {

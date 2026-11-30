@@ -58,8 +58,7 @@ export type EncoreShrineOverlay = {
 };
 /** Creates the tactile Dream Memory Shrine overlay and Encore battle modifier banner. */
 export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
-  const root = element("div", "sticker-ui encore-shrine", parent);
-  root.hidden = true;
+  const root = element("div", "sticker-ui encore-shrine", parent); root.hidden = true;
   const card = element("section", "encore-card", root);
   card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-label", "Dream Memory Shrine"); card.tabIndex = -1;
@@ -109,8 +108,7 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const footHint = element("p", "encore-foot-hint", card);
   footHint.textContent = encoreFooterHint();
   const battleBanner = element("div", "sticker-ui encore-battle-banner", parent);
-  battleBanner.hidden = true;
-  setAttribute(battleBanner, "aria-live", "polite");
+  battleBanner.hidden = true; setAttribute(battleBanner, "aria-live", "polite");
   setAttribute(battleBanner, "aria-atomic", "true");
   let openState = false; let currentParams: EncoreShrineRenderParams | null = null;
   let selectedId = ""; let lastRenderKey = "";
@@ -136,15 +134,11 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
     const { view, stickerArt } = currentParams;
     const visible = filterEncoreBosses(view.bosses, activeFilter);
     selectedId = pickDefaultBoss(view, visible);
-    const mods = orderedModifiers();
-    const boss = currentBoss();
-    oddsStrip.sync(
-      boss !== undefined ? (currentParams.oddsFor?.(boss.critterId, mods) ?? null) : null,
-    );
+    const mods = orderedModifiers(); const boss = currentBoss();
+    oddsStrip.sync(boss ? (currentParams.oddsFor?.(boss.critterId, mods) ?? null) : null);
     const key = `${activeFilter}::${buildEncoreRenderKey(selectedId, mods, view, stickerArt)}`;
     if (key === lastRenderKey) return;
-    lastRenderKey = key;
-    rosterToolbar.sync(view, activeFilter);
+    lastRenderKey = key; rosterToolbar.sync(view, activeFilter);
     setText(trophyPill, `Trophies ${view.trophiesEarned}/${view.trophiesTotal}`);
     setAttribute(trophyPill, "data-encore-trophies", String(view.trophiesEarned));
     setText(starsPill, `★ ${view.starsEarned}/${view.starsTotal}`);

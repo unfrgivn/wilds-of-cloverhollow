@@ -52,9 +52,7 @@ export class BattleViewController {
   constructor(private readonly world: World, vfx: VfxTextures, renderer: Renderer) {
     this.stage = new BattleStageRenderer(world, vfx, renderer);
     this.defeat = new BattleDefeatRenderer(vfx);
-    this.partyLayer.label = "battle:party";
-    this.partyLayer.sortableChildren = true;
-
+    this.partyLayer.label = "battle:party"; this.partyLayer.sortableChildren = true;
     for (const id of Object.keys(world.party)) {
       const battleSprite = new Sprite();
       battleSprite.label = `battle:${id}`; battleSprite.visible = false;
@@ -65,11 +63,9 @@ export class BattleViewController {
     const mkExtra = (slot: number): FoeSpritePair => {
       const body = new Sprite(); const aura = new Sprite();
       body.label = `battle:foe-${slot}`; aura.label = `battle:foe-${slot}:aura`;
-      body.visible = false; aura.visible = false;
-      return { body, aura };
+      body.visible = false; aura.visible = false; return { body, aura };
     };
     this.extraFoes = [mkExtra(1), mkExtra(2)];
-
     this.partyLayer.addChild(
       ...this.battlePartySprites.values(), this.defeat.curtain, this.defeat.spotlight,
       this.defeat.shadow, this.battleFae,

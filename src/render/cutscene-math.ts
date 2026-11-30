@@ -61,24 +61,14 @@ export function computeCutscenePoseTransform(
   }
   if (pose === "hop") {
     const bounce = Math.abs(Math.sin(elapsed * 0.145));
-    return {
-      offsetX: 0,
-      offsetY: -bounce * 16,
+    return { offsetX: 0, offsetY: -bounce * 16, rotation: 0,
       scaleX: 1 + 0.06 * (1 - bounce) - 0.05 * bounce,
-      scaleY: 1 + 0.07 * bounce - 0.05 * (1 - bounce),
-      rotation: 0,
-    };
+      scaleY: 1 + 0.07 * bounce - 0.05 * (1 - bounce) };
   }
   if (pose === "cheer") {
-    const wave = Math.sin(elapsed * 0.145);
-    const bounce = Math.abs(wave);
-    return {
-      offsetX: 0,
-      offsetY: -bounce * 12,
-      scaleX: 1 - 0.03 * bounce,
-      scaleY: 1 + 0.045 * bounce,
-      rotation: wave * 0.06,
-    };
+    const wave = Math.sin(elapsed * 0.145); const bounce = Math.abs(wave);
+    return { offsetX: 0, offsetY: -bounce * 12,
+      scaleX: 1 - 0.03 * bounce, scaleY: 1 + 0.045 * bounce, rotation: wave * 0.06 };
   }
   if (pose === "shock") {
     const pop = Math.max(0, Math.sin(Math.min(1, elapsed / 10) * Math.PI));

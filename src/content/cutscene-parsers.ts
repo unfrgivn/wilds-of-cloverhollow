@@ -9,40 +9,19 @@ import {
 } from "./parsers";
 
 export type CutsceneValidationContext = {
-  areas: Record<string, Area>;
-  characters: Record<string, CharacterContent>;
-  party: Record<string, PartyContent>;
-  story: Record<string, unknown>;
+  areas: Record<string, Area>; characters: Record<string, CharacterContent>;
+  party: Record<string, PartyContent>; story: Record<string, unknown>;
   storyVariable: (name: string) => unknown;
 };
 
 const POSES: readonly CutscenePose[] = [
-  "idle",
-  "hop",
-  "cheer",
-  "shock",
-  "toss",
-  "taunt",
-  "wave",
-  "sit",
+  "idle", "hop", "cheer", "shock", "toss", "taunt", "wave", "sit",
 ];
-
 const EMOTES: readonly CutsceneEmoteKind[] = [
-  "exclaim",
-  "question",
-  "heart",
-  "sparkle",
-  "note",
-  "wave",
-  "worry",
-  "zzz",
+  "exclaim", "question", "heart", "sparkle", "note", "wave", "worry", "zzz",
 ];
-
 const EFFECTS: readonly CutsceneEffectKind[] = [
-  "purple-fizz",
-  "purple-puff",
-  "sparkle-burst",
-  "pinecone-burst",
+  "purple-fizz", "purple-puff", "sparkle-burst", "pinecone-burst",
 ];
 
 function isPose(value: unknown): value is CutscenePose {

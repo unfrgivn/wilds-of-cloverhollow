@@ -43,30 +43,25 @@ import cometAtlas from "../../public/assets/arcade/comet.json";
 import prizeAtlas from "../../public/assets/prizes/prizes.json";
 import toysJson from "../../public/assets/battle/toys/toys.json";
 
-// Load the runtime story asset before mounting any gallery DOM so tests that
-// wait on `.sticker-dialogue` or `.battle-meter` always observe rendered state.
+// Load runtime story before mounting gallery DOM so tests observe rendered state.
 const content = await loadBrowserContent();
 const root = document.querySelector<HTMLElement>("#gallery");
 if (root === null) throw new Error("Missing gallery root");
 document.body.className = "gallery-body";
-document.body.style.backgroundColor = "#b8d5c0";
+document.body.style.backgroundColor = "#b8d5c0"; document.body.style.backgroundSize = "cover";
 document.body.style.backgroundImage =
   "linear-gradient(#ffffff22, #ffffff22), url('assets/areas/plaza/ground_1_0.webp')";
-document.body.style.backgroundSize = "cover";
 const params = new URLSearchParams(window.location.search);
 const insetValues = params.get("insets")?.split(",").map(Number);
 if (insetValues?.length === 4 && insetValues.every(Number.isFinite)) {
   const [top, right, bottom, left] = insetValues;
-  document.documentElement.style.setProperty("--safe-top", `${top}px`);
-  document.documentElement.style.setProperty("--safe-right", `${right}px`);
-  document.documentElement.style.setProperty("--safe-bottom", `${bottom}px`);
-  document.documentElement.style.setProperty("--safe-left", `${left}px`);
+  const s = document.documentElement.style;
+  s.setProperty("--safe-top", `${top}px`); s.setProperty("--safe-right", `${right}px`);
+  s.setProperty("--safe-bottom", `${bottom}px`); s.setProperty("--safe-left", `${left}px`);
 }
 if (params.get("touch") === "1") mountTouchControls();
-const stage = document.createElement("div");
-stage.className = "gallery-stage"; root.append(stage);
-const dialogue = createDialogueBox(stage);
-const credits = createCredits(root);
+const stage = document.createElement("div"); stage.className = "gallery-stage"; root.append(stage);
+const dialogue = createDialogueBox(stage); const credits = createCredits(root);
 const prompt = createPrompt(stage);
 declare global {
   interface Window {

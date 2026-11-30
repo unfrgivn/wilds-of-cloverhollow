@@ -49,27 +49,20 @@ export class PuzzleRenderer {
 
     for (let i = 0; i < BEAM_GLOW_POOL_SIZE; i += 1) {
       const glow = createFxSprite(this.vfx.softGlow, `puzzle:beam-glow:${i}`);
-      this.beamGlowPool.push(glow);
-      this.fxLayer.addChild(glow);
+      this.beamGlowPool.push(glow); this.fxLayer.addChild(glow);
     }
     for (let i = 0; i < SOLVE_SPARKLE_COUNT; i += 1) {
       const sp = createFxSprite(this.vfx.sparkle, `puzzle:solve-sparkle:${i}`);
-      this.solveSparklePool.push(sp);
-      this.fxLayer.addChild(sp);
+      this.solveSparklePool.push(sp); this.fxLayer.addChild(sp);
     }
   }
 
-  private track(sprite: Sprite): Sprite {
-    this.ownedSprites.push(sprite);
-    return sprite;
-  }
+  private track(sprite: Sprite): Sprite { this.ownedSprites.push(sprite); return sprite; }
 
   clear(): void {
     for (const sprite of this.ownedSprites) sprite.destroy();
-    this.ownedSprites.length = 0;
-    this.props = createEmptyPuzzleProps();
-    this.hideFx();
-    this.groundLayer.visible = false;
+    this.ownedSprites.length = 0; this.props = createEmptyPuzzleProps();
+    this.hideFx(); this.groundLayer.visible = false;
   }
 
   mountArea(area: Area): void {

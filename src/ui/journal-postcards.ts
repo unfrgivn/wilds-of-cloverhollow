@@ -1,19 +1,16 @@
 import "./journal-postcards.css";
 import "./journal-curator-medallions.css";
 import { element, setAttribute, setText } from "./dom";
-import {
-  applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex,
+import { applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex,
   stepGridCardIndex } from "./journal-nav";
-import {
-  buildPostcardFilterChips, createPostcardsFilterToolbar, EMPTY_ALBUM_MARKUP,
+import { buildPostcardFilterChips, createPostcardsFilterToolbar, EMPTY_ALBUM_MARKUP,
   filterSavedPostcards, HEADER_POSTCARD_ALBUM_MARKUP, imageToPngDataUrl, makePostcardButton,
   makePostcardSvg, resolveActivePostcardFilter, shortTileCaption,
   type PostcardFilterId } from "./journal-postcards-filters";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import { deliverPostcard } from "./postcard";
 import { createPostcardFrameBar } from "./postcard-frame-bar";
-import {
-  getPinnedPostcardId, getPostcardAlbum, POSTCARD_ALBUM_LIMIT, POSTCARD_FRAME_IDS,
+import { getPinnedPostcardId, getPostcardAlbum, POSTCARD_ALBUM_LIMIT, POSTCARD_FRAME_IDS,
   removePostcardFromAlbum, setPinnedPostcardId, setPostcardFrame, subscribePostcardAlbum,
   type SavedPostcard } from "../platform/postcard-album";
 import { stepPostcardFrame } from "../platform/postcard-frames";
@@ -223,8 +220,7 @@ export function createJournalPostcardsAlbum(
   });
   closeBtn.addEventListener("click", closeModal);
   overlay.addEventListener("click", (event) => { if (event.target === overlay) closeModal(); });
-  subscribePostcardAlbum((next) => { entries = next; lastGridSig = ""; renderState(true); });
-  sync();
+  subscribePostcardAlbum((n) => { entries = n; lastGridSig = ""; renderState(true); }); sync();
   const open = (returnTarget?: HTMLElement | null): void => {
     const wasOpen = openState; options?.onBeforeOpen?.();
     const act = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -269,15 +265,14 @@ export function createJournalPostcardsAlbum(
       if (key === "ArrowLeft") { stop(); stepLightbox(-1); }
       else if (key === "ArrowRight") { stop(); stepLightbox(1); }
       else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
-        if (activeFilter !== "all" && noMod && (key === "Home" || key === "End")) {
-          const pool = lightboxPool();
+        if (noMod && (key === "Home" || key === "End")) {
+          const pool = activeFilter !== "all" ? lightboxPool() : entries;
           if (pool.length > 1) jumpLightbox(key === "Home" ? pool[0] : pool[pool.length - 1]);
-        } else if (noMod && entries.length > 1 && (key === "Home" || key === "End"))
-          jumpLightbox(key === "Home" ? entries[0] : entries[entries.length - 1]);
+        }
         const btns = [lbBack, lbPin, lbSave, lbRemove, closeBtn]
           .filter((b) => !b.disabled && !b.hidden);
         if (btns.length > 0) {
-          const i = btns.findIndex((b) => b === document.activeElement);
+          const i = btns.findIndex((b) => b === activeEl);
           const next = key === "Home" ? 0 : key === "End" ? btns.length - 1
             : key === "ArrowDown" ? (i + 1) % btns.length : (i <= 0 ? btns.length - 1 : i - 1);
           stop(); btns[next]?.focus({ preventScroll: true });
@@ -304,7 +299,7 @@ export function createJournalPostcardsAlbum(
       stop(); fBtns[target]?.focus({ preventScroll: true }); return true;
     }
     const len = tileButtons.length; if (len === 0) return true;
-    const idx = tileButtons.findIndex((btn) => btn === document.activeElement);
+    const idx = tileButtons.findIndex((btn) => btn === activeEl);
     const cols = window.innerWidth <= 900 || window.innerHeight <= 500 ? 2 : 3;
     const next = stepGridCardIndex(idx, len, key, cols);
     if (next !== null) {

@@ -78,13 +78,11 @@ export function createSaveBookmarks(
   };
   const cardNodesFor = (slot: SlotIndex): CardNodes => cards[slot - 1] ?? cards[0];
   const cardPrimaryButton = (slot: SlotIndex): HTMLButtonElement => {
-    const nodes = cardNodesFor(slot);
-    return nodes.occupiedActions.hidden ? nodes.freshBtn : nodes.playBtn;
+    const n = cardNodesFor(slot); return n.occupiedActions.hidden ? n.freshBtn : n.playBtn;
   };
   const cardVisibleButtons = (slot: SlotIndex): HTMLButtonElement[] => {
-    const nodes = cardNodesFor(slot);
-    return nodes.occupiedActions.hidden
-      ? [nodes.freshBtn] : [nodes.playBtn, nodes.copyBtn, nodes.eraseBtn];
+    const n = cardNodesFor(slot);
+    return n.occupiedActions.hidden ? [n.freshBtn] : [n.playBtn, n.copyBtn, n.eraseBtn];
   };
   const promptVisibleButtons = (): HTMLButtonElement[] =>
     [keepBtn, confirmEraseBtn, copyTargetBtns[0], copyTargetBtns[1], cancelCopyBtn]
@@ -101,17 +99,14 @@ export function createSaveBookmarks(
       setText(promptBody, `Your adventure in ${s.areaLabel} (${s.stickerCount} ` +
         `sticker${s.stickerCount === 1 ? "" : "s"}) will be cleared. ` +
         "Your other bookmarks stay safe!");
-      promptActions.classList.add("is-row");
-      keepBtn.hidden = false; confirmEraseBtn.hidden = false;
+      promptActions.classList.add("is-row"); keepBtn.hidden = false; confirmEraseBtn.hidden = false;
       copyTargetBtns[0].hidden = true; copyTargetBtns[1].hidden = true; cancelCopyBtn.hidden = true;
       return;
     }
-    const fromSlot = prompt.from;
-    setText(promptTitle, `Copy Bookmark ${fromSlot}`);
+    const fromSlot = prompt.from; setText(promptTitle, `Copy Bookmark ${fromSlot}`);
     const fromLabel = cardForSlot(lastView, fromSlot).summary.areaLabel;
     setText(promptBody, `Choose a bookmark page to copy ${fromLabel} onto:`);
-    promptActions.classList.remove("is-row");
-    keepBtn.hidden = true; confirmEraseBtn.hidden = true;
+    promptActions.classList.remove("is-row"); keepBtn.hidden = true; confirmEraseBtn.hidden = true;
     BOOKMARK_SLOTS.filter((s) => s !== fromSlot).forEach((targetSlot, idx) => {
       const btn = copyTargetBtns[idx];
       if (btn === undefined || lastView === null) return;
@@ -124,8 +119,7 @@ export function createSaveBookmarks(
     cancelCopyBtn.hidden = false;
   };
   const openPrompt = (next: Exclude<PromptState, null>, btn: HTMLButtonElement | null): void => {
-    prompt = next; promptTriggerEl = btn; lastSignature = null;
-    renderPrompt();
+    prompt = next; promptTriggerEl = btn; lastSignature = null; renderPrompt();
     focusNode(next.kind === "erase" ? keepBtn : copyTargetBtns[0]);
     callbacks.onFeedback?.("prompt-open");
   };

@@ -33,12 +33,10 @@ export type FullscreenMapOverlay = {
 };
 const LANDMARKS_AUTO_ZOOM = 1.15;
 export function createFullscreenMapOverlay(options?: FullscreenMapOptions): FullscreenMapOverlay {
-  const overlay = element("div", "map-fs-overlay");
+  const overlay = element("div", "map-fs-overlay"); overlay.hidden = true; overlay.tabIndex = -1;
   overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Fullscreen Valley Map");
-  overlay.setAttribute("tabindex", "-1"); overlay.hidden = true;
-  const viewport = element("div", "map-fs-viewport");
-  const world = element("div", "map-fs-world");
+  const viewport = element("div", "map-fs-viewport"); const world = element("div", "map-fs-world");
   world.style.width = `${MAP_WORLD_WIDTH}px`; world.style.height = `${MAP_WORLD_HEIGHT}px`;
   const routesSvg = document.createElementNS(SVG_NAMESPACE, "svg");
   routesSvg.setAttribute("class", "map-fs-routes"); routesSvg.setAttribute("aria-hidden", "true");
@@ -108,13 +106,11 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const { w, h } = viewSize(); vp = clampMapViewport(next, w, h);
     world.classList.toggle("is-animating", smooth);
     world.style.transform = `translate3d(${vp.x}px, ${vp.y}px, 0) scale(${vp.zoom})`;
-    const compactScale = h <= 460 ? 0.86 : 1;
-    const invScale = Math.max(0.42, Math.min(3.8, compactScale / vp.zoom));
+    const invScale = Math.max(0.42, Math.min(3.8, (h <= 460 ? 0.86 : 1) / vp.zoom));
     world.style.setProperty("--map-pin-scale", invScale.toFixed(4));
     setAttribute(overlay, "data-zoom", vp.zoom.toFixed(3));
     setAttribute(overlay, "data-pan-x", String(Math.round(vp.x)));
-    setAttribute(overlay, "data-pan-y", String(Math.round(vp.y)));
-    syncHudState();
+    setAttribute(overlay, "data-pan-y", String(Math.round(vp.y))); syncHudState();
   };
   const gestures = bindMapFullscreenGestures({ viewport, isOpen: () => !overlay.hidden,
     getViewport: () => vp, viewSize, applyViewport });
@@ -123,8 +119,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     syncSelectionClasses(); syncHudState(); options?.onFilterChange?.(activeFilter);
   };
   const focusPoint = (x: number, y: number, zoom?: number): void => {
-    const { w, h } = viewSize();
-    applyViewport(centerMapViewportOn(vp, x, y, w, h, zoom), true);
+    const { w, h } = viewSize(); applyViewport(centerMapViewportOn(vp, x, y, w, h, zoom), true);
   };
   const selectLand = (land: JournalMapLand): void => {
     selection = { kind: "land", id: land.id };

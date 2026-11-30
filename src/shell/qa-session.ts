@@ -12,28 +12,17 @@ import { qaFlow } from "./qa-flow";
 import type { TitleMode } from "./title-flow";
 
 export type QaBoot = {
-  packs: PackState[];
-  slots: PackState[];
-  urlPack: PackState | null;
-  error: string | null;
+  packs: PackState[]; slots: PackState[]; urlPack: PackState | null; error: string | null;
 };
 
 export type QaSessionSettingsDeps = {
-  gentleTiming: () => boolean;
-  toggleGentleTiming: () => void;
-  keyHints: () => boolean;
-  toggleKeyHints: () => void;
-  reducedMotion: () => boolean;
-  toggleReducedMotion: () => void;
-  muted: () => boolean;
-  toggleMute: () => void;
-  textSpeed: () => TextSpeed;
-  setTextSpeed: (speed: TextSpeed) => void;
-  photoMode: () => boolean;
-  canPhotoMode: () => boolean;
-  setPhotoMode: (on: boolean) => void;
-  navOverlay?: () => boolean;
-  toggleNavOverlay?: () => void;
+  gentleTiming: () => boolean; toggleGentleTiming: () => void;
+  keyHints: () => boolean; toggleKeyHints: () => void;
+  reducedMotion: () => boolean; toggleReducedMotion: () => void;
+  muted: () => boolean; toggleMute: () => void;
+  textSpeed: () => TextSpeed; setTextSpeed: (speed: TextSpeed) => void;
+  photoMode: () => boolean; canPhotoMode: () => boolean; setPhotoMode: (on: boolean) => void;
+  navOverlay?: () => boolean; toggleNavOverlay?: () => void;
 };
 
 export type QaSessionDeps = {

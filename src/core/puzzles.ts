@@ -19,16 +19,9 @@ const SNOWBALL_SLIDE_SPEED = 6.0;
 const SNOWBALL_PLATE_SNAP = 14;
 
 export function applyPuzzleConfirm(
-  world: World,
-  area: Area,
-  state: State,
-  input: State["previousInput"],
-  action: PuzzleActionTarget,
+  world: World, area: Area, state: State, input: State["previousInput"], action: PuzzleActionTarget,
 ): State {
-  if (action.kind === "reset-pushable") {
-    return resetPushable(world, area, state, input, action.id);
-  }
-
+  if (action.kind === "reset-pushable") return resetPushable(world, area, state, input, action.id);
   if (action.kind === "play-bell") {
     const bell = area.puzzles?.bells?.find((item) => item.id === action.id);
     return bell === undefined ? state : openFluteWheel(state, input, bell);

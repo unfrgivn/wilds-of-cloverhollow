@@ -51,24 +51,20 @@ export function parsePartyMember(value: unknown, file: string): PartyContent {
 }
 
 export function partyJoinErrors(
-  party: Record<string, PartyContent>,
-  storyVariable: (name: string) => unknown,
+  party: Record<string, PartyContent>, storyVariable: (name: string) => unknown,
 ): string[] {
-  return Object.values(party).flatMap((member) =>
-    [
-      ...(member.joins !== null && storyVariable(member.joins) === undefined
-        ? [`party ${member.id}: joins variable ${member.joins} is not declared`] : []),
-      ...(member.befriended !== undefined && storyVariable(member.befriended) === undefined
-        ? [`party ${member.id}: befriended variable ${member.befriended} is not declared`] : []),
-    ],
-  );
+  return Object.values(party).flatMap((member) => [
+    ...(member.joins !== null && storyVariable(member.joins) === undefined
+      ? [`party ${member.id}: joins variable ${member.joins} is not declared`] : []),
+    ...(member.befriended !== undefined && storyVariable(member.befriended) === undefined
+      ? [`party ${member.id}: befriended variable ${member.befriended} is not declared`] : []),
+  ]);
 }
 
 // Every critter must answer every party command (numbers and lines), and no
 // party command may shadow a shared one.
 export function partyErrors(
-  party: Record<string, PartyContent>,
-  critters: Record<string, Critter>,
+  party: Record<string, PartyContent>, critters: Record<string, Critter>,
 ): string[] {
   const shared: SharedCommandId[] = ["soothe", "recover", "snack", "run"];
   const errors: string[] = [];

@@ -26,23 +26,16 @@ export type AreaLoaderDeps<TState extends Pick<State, "area" | "battle">> = {
 };
 
 export type AreaLoader = {
-  ensureArea: (fresh?: boolean) => Promise<void>;
-  prefetch: (targetAreaId: string) => void;
-  clearPrefetch: () => void;
+  ensureArea: (fresh?: boolean) => Promise<void>; prefetch: (targetAreaId: string) => void;
+  clearPrefetch: () => void; isLoading: () => boolean; reset: () => void;
   syncTransition: (transition: State["transition"], harnessStepping: boolean) => void;
-  isLoading: () => boolean;
-  reset: () => void;
-  renderTravelVignette: (nowMs?: number) => void;
-  skipTravelVignette: () => boolean;
-  cancelTravelVignette: () => void;
-  isTravelVignetteActive: () => boolean;
+  renderTravelVignette: (nowMs?: number) => void; skipTravelVignette: () => boolean;
+  cancelTravelVignette: () => void; isTravelVignetteActive: () => boolean;
   pollTravelGamepadSkip: (pressed: boolean, onSkip: () => void) => void;
 };
 
 type ActiveVignette = {
-  spec: TravelVignetteSpec;
-  startedAtMs: number;
-  resolveHold: () => void;
+  spec: TravelVignetteSpec; startedAtMs: number; resolveHold: () => void;
   timerHandle: ReturnType<typeof globalThis.setTimeout> | null;
 };
 

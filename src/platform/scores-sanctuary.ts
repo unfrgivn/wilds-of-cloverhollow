@@ -5,10 +5,8 @@ function fiestaStrum(bars: readonly (readonly number[])[]): NoteEvent[] {
   const out: NoteEvent[] = [];
   bars.forEach((triad, bar) => {
     const base = bar * 16;
-    out.push(...chord(base + 2, triad, 1.8, 0.46));
-    out.push(...chord(base + 6, triad, 2.2, 0.52));
-    out.push(...chord(base + 10, triad, 1.8, 0.48));
-    out.push(...chord(base + 14, triad, 1.6, 0.5));
+    out.push(...chord(base + 2, triad, 1.8, 0.46), ...chord(base + 6, triad, 2.2, 0.52),
+      ...chord(base + 10, triad, 1.8, 0.48), ...chord(base + 14, triad, 1.6, 0.5));
   });
   return out;
 }
@@ -19,9 +17,7 @@ function fiestaBass(
   const out: NoteEvent[] = [];
   bars.forEach(([root, fifth, lead], bar) => {
     const base = bar * 16;
-    out.push([base, root, 3.5, 0.68]);
-    out.push([base + 6, fifth, 3.5, 0.58]);
-    out.push([base + 12, lead, 3, 0.62]);
+    out.push([base, root, 3.5, 0.68], [base + 6, fifth, 3.5, 0.58], [base + 12, lead, 3, 0.62]);
   });
   return out;
 }
@@ -83,14 +79,9 @@ const summitScore: Score = {
         [48, 55, 59, 64], [50, 57, 62, 66], [47, 54, 59, 66], [52, 59, 62, 67],
         [57, 60, 64, 67], [48, 55, 59, 64], [50, 57, 60, 66], [55, 59, 62, 67] ], 12, 0.36) },
     { voice: "bass", gain: 0.46, notes: stepBass([
-        [43, 50], [42, 50], [40, 47], [48, 43],
-        [47, 43], [45, 40], [38, 45], [38, 42],
-        [48, 43], [50, 45], [47, 42], [40, 47],
-        [45, 40], [48, 43], [38, 45], [43, 43],
-      ], 12, 8, 6, 3),
-    },
-  ],
-};
+        [43, 50], [42, 50], [40, 47], [48, 43], [47, 43], [45, 40], [38, 45], [38, 42],
+        [48, 43], [50, 45], [47, 42], [40, 47], [45, 40], [48, 43], [38, 45], [43, 43],
+      ], 12, 8, 6, 3) } ] };
 
 // 29. Taco: "Mateo's Fiesta Truck" — 120 BPM, 4/4 A major festive kitchen groove (16 bars)
 const tacoScore: Score = {
@@ -100,9 +91,7 @@ const tacoScore: Score = {
         [57, 61, 64], [62, 66, 69], [59, 64, 68], [57, 61, 64],
         [57, 61, 64], [54, 57, 61], [59, 62, 66], [59, 64, 68],
         [62, 66, 69], [59, 64, 68], [57, 61, 64], [54, 57, 61],
-        [59, 62, 66], [62, 66, 69], [59, 64, 68], [57, 61, 64],
-      ]),
-    },
+        [59, 62, 66], [62, 66, 69], [59, 64, 68], [57, 61, 64] ]) },
     { voice: "marimba", gain: 0.5, notes: [
         // Syncopated fiesta kitchen riff across all 16 bars
         ...arp(0, [69, 73, 76, 73, 76, 81], 2, 1.6, 0.56),

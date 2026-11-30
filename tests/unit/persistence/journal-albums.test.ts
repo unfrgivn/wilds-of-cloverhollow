@@ -149,6 +149,7 @@ import {
   filterStarGems,
   geodePipLabel,
   stepGemLedgerFilter,
+  stepGeodePipFocus,
 } from "../../../src/ui/journal-gems-ledger";
 import {
   GEM_LEDGER_FILTERS as GEM_LEDGER_FILTERS_DIRECT,
@@ -157,6 +158,9 @@ import {
   filterStarGems as filterStarGemsDirect,
   geodePipLabel as geodePipLabelDirect,
   stepGemLedgerFilter as stepGemLedgerFilterDirect,
+  stepGeodePipFocus as stepGeodePipFocusDirect,
+  type GeodePipFocusable,
+  type GeodePipStrip,
 } from "../../../src/ui/journal-gems-card";
 import { isTier3SignatureSkill } from "../../../src/ui/journal-skill-book";
 import {
@@ -2186,5 +2190,39 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(voiceKf?.[0] ?? "").not.toMatch(/\bscale\s*\(/i);
     expect(voiceKf?.[0] ?? "").toContain("width: 0%");
     expect(voiceKf?.[0] ?? "").toContain("width: 100%");
+
+    // Milestone 568: Rainbow Star Gems Geode pip horizontal roving keyboard navigation
+    // (ArrowLeft/ArrowRight/Home/End + ArrowDown fall-through + held-[/] absorption).
+    expect(stepGeodePipFocus).toBe(stepGeodePipFocusDirect);
+    expect(gemsCardSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(gemsLedgerSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(gemsLedgerSrc).toContain("if (stepGeodePipFocus(geode, active, key))");
+    expect(gemsLedgerSrc).toContain(
+      'event.code === "BracketLeft" || event.code === "BracketRight"',
+    );
+    const focusLog: { idx: number; opts?: FocusOptions }[] = [];
+    const pips: GeodePipFocusable[] = Array.from({ length: 7 }, (_, idx) => ({
+      focus: (opts?: FocusOptions) => { focusLog.push({ idx, opts }); },
+    }));
+    const outsider: GeodePipFocusable = { focus: () => { focusLog.push({ idx: -1 }); } };
+    const strip: GeodePipStrip = {
+      contains: (node) => pips.some((pip) => pip === node),
+      querySelectorAll: (selector) => (selector === ".journal-gems-geode-pip" ? pips : []),
+    };
+    expect(stepGeodePipFocus(strip, pips[0] ?? null, "ArrowRight")).toBe(true);
+    expect(focusLog.at(-1)).toEqual({ idx: 1, opts: { preventScroll: true } });
+    expect(stepGeodePipFocus(strip, pips[6] ?? null, "ArrowRight")).toBe(true);
+    expect(focusLog.at(-1)).toEqual({ idx: 0, opts: { preventScroll: true } });
+    expect(stepGeodePipFocus(strip, pips[0] ?? null, "ArrowLeft")).toBe(true);
+    expect(focusLog.at(-1)).toEqual({ idx: 6, opts: { preventScroll: true } });
+    expect(stepGeodePipFocus(strip, pips[2] ?? null, "End")).toBe(true);
+    expect(focusLog.at(-1)).toEqual({ idx: 6, opts: { preventScroll: true } });
+    expect(stepGeodePipFocus(strip, pips[5] ?? null, "Home")).toBe(true);
+    expect(focusLog.at(-1)).toEqual({ idx: 0, opts: { preventScroll: true } });
+    const countBeforeFallthrough = focusLog.length;
+    expect(stepGeodePipFocus(strip, pips[2] ?? null, "ArrowDown")).toBe(false);
+    expect(stepGeodePipFocus(strip, null, "ArrowRight")).toBe(false);
+    expect(stepGeodePipFocus(strip, outsider, "ArrowRight")).toBe(false);
+    expect(focusLog).toHaveLength(countBeforeFallthrough);
   });
 });

@@ -35,11 +35,30 @@ import {
 } from "../../../src/shell/overworld-feedback";
 import {
   bindWebGlRecovery,
+  dismissBootLoader,
   renderBootError,
+  reportBootFailure,
   shouldFlushSaveOnHide,
   shouldFreezeLiveLoop,
+  summarizeBootError,
   type SaveFlushContext,
 } from "../../../src/shell/lifecycle";
+import {
+  dismissBootLoader as dismissBootLoaderDirect,
+  renderBootError as renderBootErrorDirect,
+  reportBootFailure as reportBootFailureDirect,
+  summarizeBootError as summarizeBootErrorDirect,
+} from "../../../src/shell/lifecycle-boot-error";
+import {
+  DISCOVERY_CATALOG,
+  DISCOVERY_IDS,
+  DISCOVERY_PREFS_KEY,
+} from "../../../src/shell/discovery-catalog";
+import {
+  DISCOVERY_CATALOG as DISCOVERY_CATALOG_DIRECT,
+  DISCOVERY_IDS as DISCOVERY_IDS_DIRECT,
+  DISCOVERY_PREFS_KEY as DISCOVERY_PREFS_KEY_DIRECT,
+} from "../../../src/shell/discovery-data";
 import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
 import {
   createGemToast,
@@ -562,5 +581,32 @@ describe("dynamic document title, serialized area loader, and discovery card lif
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/ui/toast-pause.ts"));
     expect(matched?.name).toBe("ui-overlays");
+
+    // Milestone 568: zero-cycle lifecycle-boot-error.ts & discovery-data.ts headroom splits.
+    expect(dismissBootLoader).toBe(dismissBootLoaderDirect);
+    expect(renderBootError).toBe(renderBootErrorDirect);
+    expect(reportBootFailure).toBe(reportBootFailureDirect);
+    expect(summarizeBootError).toBe(summarizeBootErrorDirect);
+    const lifecycleSrc = readFileSync("src/shell/lifecycle.ts", "utf8");
+    const bootErrorSrc = readFileSync("src/shell/lifecycle-boot-error.ts", "utf8");
+    expect(lifecycleSrc.trimEnd().split("\n").length).toBeLessThan(150);
+    expect(bootErrorSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(bootErrorSrc).not.toMatch(/from\s+["']\.\/lifecycle["']/);
+    expect(lifecycleSrc).toContain('from "./lifecycle-boot-error"');
+    expect(bootErrorSrc).toContain('card.setAttribute("role", "alertdialog")');
+    expect(bootErrorSrc).toContain('card.setAttribute("aria-modal", "true")');
+    expect(bootErrorSrc).toContain('card.setAttribute("aria-labelledby", "boot-error-heading")');
+    expect(bootErrorSrc).toContain('"min-height:44px;min-width:44px"');
+    expect(bootErrorSrc).toContain('button.type = "button";');
+
+    expect(DISCOVERY_PREFS_KEY).toBe(DISCOVERY_PREFS_KEY_DIRECT);
+    expect(DISCOVERY_IDS).toBe(DISCOVERY_IDS_DIRECT);
+    expect(DISCOVERY_CATALOG).toBe(DISCOVERY_CATALOG_DIRECT);
+    const discoveryCatalogSrc = readFileSync("src/shell/discovery-catalog.ts", "utf8");
+    const discoveryDataSrc = readFileSync("src/shell/discovery-data.ts", "utf8");
+    expect(discoveryCatalogSrc.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(discoveryDataSrc.trimEnd().split("\n").length).toBeLessThan(210);
+    expect(discoveryDataSrc).not.toMatch(/from\s+["']\.\/discovery-catalog["']/);
+    expect(discoveryCatalogSrc).toContain('from "./discovery-data"');
   });
 });

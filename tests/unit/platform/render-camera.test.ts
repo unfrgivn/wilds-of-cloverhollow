@@ -971,6 +971,19 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/entity-layer-party.ts"));
       expect(matchedEntityParty?.name).toBe("render-engine");
+
+      // Milestone 568: zero-cycle area-view-props.ts headroom split into render-engine.
+      const areaViewSrc = readFileSync("src/render/area-view.ts", "utf8");
+      const areaViewPropsSrc = readFileSync("src/render/area-view-props.ts", "utf8");
+      expect(areaViewSrc.trimEnd().split("\n").length).toBeLessThan(210);
+      expect(areaViewPropsSrc.trimEnd().split("\n").length).toBeLessThan(115);
+      expect(areaViewPropsSrc).not.toMatch(/from\s+["']\.\/area-view["']/);
+      expect(areaViewSrc).toContain('from "./area-view-props"');
+      expect(areaViewSrc).toContain('export type { Rect } from "./area-view-props";');
+      const matchedAreaViewProps = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/area-view-props.ts"));
+      expect(matchedAreaViewProps?.name).toBe("render-engine");
     },
   );
 });

@@ -18461,5 +18461,18 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 569: Rainbow Star Gems Geode Pip Horizontal Roving Keyboard Navigation (`src/ui/journal-gems-card.ts`, `src/ui/journal-gems-ledger.ts`) + Three Pure Zero-Cycle Headroom Splits (`src/shell/lifecycle-boot-error.ts`, `src/shell/discovery-data.ts`, `src/render/area-view-props.ts`) (Elevation Track E19HC) **Status:** ✅ Completed (2026-11-30)
+- **Rainbow Star Gems Geode Pip Horizontal Roving Keyboard Navigation (`src/ui/journal-gems-card.ts` `168 < 170` lines, `src/ui/journal-gems-ledger.ts` `219 < 220` lines):**
+  - Exported `stepGeodePipFocus` (re-exported reference-identically `===` through `journal-gems-ledger.ts`) so keyboard players focused inside the 7 interactive Rainbow Geode jump pips can rove horizontally with `ArrowLeft`/`ArrowRight` (wrapping around), jump to first/last with `Home`/`End`, and still fall through on `ArrowDown` directly into the gem cards.
+  - Absorbs held repeating `[`/`]` cleanly inside `journal-gems-ledger.ts` `handleKeydown`.
+- **Three Pure Zero-Cycle Headroom Splits off Top `294–295`-Line `src/` Modules:**
+  - `src/shell/lifecycle-boot-error.ts` (`131 < 180` lines, zero imports from `./lifecycle`) extracted from `src/shell/lifecycle.ts` (`295 -> 143 < 145` lines), preserving W3C ARIA 1.2 `role="alertdialog"` + Apple HIG `>= 44 px` touch target + explicit `type="button"` and re-exporting all extracted public types & functions reference-identically (`===`).
+  - `src/shell/discovery-data.ts` (`200 < 205` lines, zero imports from `./discovery-catalog`) extracted from `src/shell/discovery-catalog.ts` (`294 -> 109 < 120` lines), re-exporting `DISCOVERY_PREFS_KEY`, `DISCOVERY_IDS`, `DISCOVERY_CATALOG`, and all public types reference-identically (`===`).
+  - `src/render/area-view-props.ts` (`95 < 110` lines, zero imports from `./area-view`, auto-routed cleanly into `render-engine`) extracted from `src/render/area-view.ts` (`295 -> 200 < 205` lines), re-exporting `type Rect`.
+- Zero `src/core` changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: folded strictly into domain unit suites (`tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/shell-lifecycle.test.ts`, `tests/unit/platform/render-camera.test.ts`, and `tests/unit/platform/input-accessibility.test.ts`) plus Chromium & WebKit e2e (`journal-map`, `overworld-traversal`, `onboarding-title`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `384/384` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 70/70 Chromium & WebKit (`journal-map`, `overworld-traversal`, `onboarding-title`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+
 
 

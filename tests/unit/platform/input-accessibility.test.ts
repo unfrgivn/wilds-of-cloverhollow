@@ -1859,6 +1859,25 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       '`Areas Explored: ${exp.count} of ${exp.total}${exp.complete ? " — All Explored!" : ""}`',
     );
 
+    // Milestone 568: Rainbow Geode pip horizontal roving keyboard nav + held-[/] absorption
+    // and zero-cycle Boot Recovery ARIA 1.2 / Apple HIG 44px invariants.
+    const gemsCardSrc = readFileSync("src/ui/journal-gems-card.ts", "utf8");
+    const gemsLedgerSrc = readFileSync("src/ui/journal-gems-ledger.ts", "utf8");
+    expect(gemsCardSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(gemsLedgerSrc.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(gemsCardSrc).toContain("export function stepGeodePipFocus(");
+    expect(gemsLedgerSrc).toContain("if (stepGeodePipFocus(geode, active, key))");
+    expect(gemsLedgerSrc).toContain(
+      'event.code === "BracketLeft" || event.code === "BracketRight"',
+    );
+    const bootErrorSrc = readFileSync("src/shell/lifecycle-boot-error.ts", "utf8");
+    expect(bootErrorSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(bootErrorSrc).toContain('card.setAttribute("role", "alertdialog")');
+    expect(bootErrorSrc).toContain('card.setAttribute("aria-modal", "true")');
+    expect(bootErrorSrc).toContain('card.setAttribute("aria-labelledby", "boot-error-heading")');
+    expect(bootErrorSrc).toContain('"min-height:44px;min-width:44px"');
+    expect(bootErrorSrc).toContain('button.type = "button";');
+
     expect(violations).toEqual([]);
   });
 });

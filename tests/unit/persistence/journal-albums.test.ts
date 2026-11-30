@@ -161,6 +161,17 @@ import {
   type JournalMeterTone,
 } from "../../../src/ui/journal-meter-bar";
 import {
+  CLUE_FILTERS,
+  emptyClueFilterMessage,
+  emptyQuestFilterMessage,
+  emptySceneFilterMessage,
+  filterClueEntries,
+  filterQuestEntries,
+  filterSceneEntries,
+  QUEST_FILTERS,
+  SCENE_FILTERS,
+} from "../../../src/ui/journal-chronicle-quests";
+import {
   drawCloverStamp,
   drawWeatherStamp,
 } from "../../../src/ui/postcard-canvas-stamps";
@@ -1717,5 +1728,76 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(meterTs).not.toContain("./journal-chronicle-puzzles");
     expect(formatJournalMeterPercent(12, 37)).toBe(32);
     expect(formatJournalMeterPercent(37, 37)).toBe(100);
+
+    // Complete 5-of-5 Valley Chronicle tabs: Quests (0..8 rose), Clues (0..5 lavender),
+    // Scenes (0..26 sky) filter bars + shared W3C ARIA 1.2 mastery progressbars (M526)
+    const seededChronicle = evaluateStoryChronicle(
+      world,
+      withStory(
+        plazaState,
+        {
+          star_chart_quest: true,
+          kite_chain_done: true,
+          milo_beat_school: true,
+          milo_beat_plaza: true,
+        },
+        { cutscenesSeen: ["dawn-wakeup", "plaza-hood-sighting"] },
+      ),
+    );
+    expect(QUEST_FILTERS.map((f) => f.id)).toEqual(["all", "active", "ready", "done"]);
+    expect(filterQuestEntries(seededChronicle.quests, "all")).toHaveLength(8);
+    expect(filterQuestEntries(seededChronicle.quests, "active").map((q) => q.id)).toEqual([
+      "star-chart",
+    ]);
+    expect(filterQuestEntries(seededChronicle.quests, "done").map((q) => q.id)).toEqual([
+      "kite-chain",
+    ]);
+    expect(filterQuestEntries(seededChronicle.quests, "ready")).toHaveLength(6);
+    expect(emptyQuestFilterMessage("active")).toContain("in progress");
+    expect(emptyQuestFilterMessage("ready")).toContain("★ Every available town quest");
+    expect(emptyQuestFilterMessage("done")).toContain("No town quests completed yet");
+    expect(emptyQuestFilterMessage("all")).toBe("No town quests recorded yet.");
+
+    expect(CLUE_FILTERS.map((f) => f.id)).toEqual(["all", "unfound", "found"]);
+    expect(filterClueEntries(seededChronicle.clues, "all")).toHaveLength(5);
+    expect(filterClueEntries(seededChronicle.clues, "found")).toHaveLength(2);
+    expect(filterClueEntries(seededChronicle.clues, "unfound")).toHaveLength(3);
+    expect(emptyClueFilterMessage("unfound")).toContain("★ Every quiet clue");
+    expect(emptyClueFilterMessage("found")).toContain("No mystery clues found yet");
+    expect(emptyClueFilterMessage("all")).toBe("No mystery clues recorded yet.");
+
+    expect(SCENE_FILTERS.map((f) => f.id)).toEqual(["all", "unseen", "seen"]);
+    expect(filterSceneEntries(seededChronicle.scenes, "all")).toHaveLength(26);
+    expect(filterSceneEntries(seededChronicle.scenes, "seen").length).toBeGreaterThanOrEqual(4);
+    expect(filterSceneEntries(seededChronicle.scenes, "unseen").length).toBe(
+      26 - filterSceneEntries(seededChronicle.scenes, "seen").length,
+    );
+    expect(emptySceneFilterMessage("unseen")).toContain("★ Every storybook scene");
+    expect(emptySceneFilterMessage("seen")).toContain("No story scenes witnessed yet");
+    expect(emptySceneFilterMessage("all")).toBe("No story scenes recorded yet.");
+
+    expect(modalGroup?.test.test("/src/ui/journal-chronicle-quests.ts")).toBe(true);
+    const chronicleQuestsTs = readFileSync("src/ui/journal-chronicle-quests.ts", "utf8");
+    const chronicleTs = readFileSync("src/ui/journal-chronicle.ts", "utf8");
+    const chronicleRibbonTs = readFileSync("src/ui/journal-chronicle-ribbon.ts", "utf8");
+    expect(chronicleQuestsTs.trimEnd().split("\n").length).toBeLessThanOrEqual(275);
+    expect(chronicleTs.trimEnd().split("\n").length).toBeLessThanOrEqual(305);
+    expect(chronicleQuestsTs).not.toContain('./journal-chronicle"');
+    expect(chronicleQuestsTs).not.toContain("./journal-chronicle'");
+    expect(chronicleQuestsTs).not.toMatch(/milo/i);
+    expect(meterTs).not.toContain("./journal-chronicle-quests");
+    expect(chronicleQuestsTs).toContain('tone: "rose"');
+    expect(chronicleQuestsTs).toContain('meterSubject: "Cloverhollow town quests completed"');
+    expect(chronicleQuestsTs).toContain('tone: "lavender"');
+    expect(chronicleQuestsTs).toContain('meterSubject: "Cloverhollow mystery clues found"');
+    expect(chronicleQuestsTs).toContain('tone: "sky"');
+    expect(chronicleQuestsTs).toContain('meterSubject: "Cloverhollow story scenes witnessed"');
+    expect(chronicleRibbonTs).toContain('setAttribute(track, "role", "progressbar")');
+    expect(chroniclePuzzlesTs).toContain(
+      'createJournalMeterBar(root, "emerald", "Cloverhollow spatial puzzles solved")',
+    );
+    expect(formatJournalMeterPercent(3, 8)).toBe(38);
+    expect(formatJournalMeterPercent(2, 5)).toBe(40);
+    expect(formatJournalMeterPercent(13, 26)).toBe(50);
   });
 });

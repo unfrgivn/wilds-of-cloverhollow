@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 527 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: 14-of-14 Journal Modal Self-Defending Top-of-`handleKeydown` OS-Modifier Guard + Spatial Puzzle `(F / Shift+F)` Tooltip + Pure Zero-Cycle `battle-start.ts` & `battle-skill-vfx-emit.ts` Splits, Overworld Dialogue & Battle Talk Choice Zero-Churn Digit Shortcut Tooltips (`sticker.ts`) + Historic 100% Global `<= 330`-Line `src/` Architecture Gate Across All 625 Non-`types.ts` Modules, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row & Valley Chronicle Spatial Puzzles (`0..37`) Shared W3C ARIA 1.2 Mastery Progressbar, Battle 4-Tray Zero-Churn Digit Tooltips + 44/44 Non-Shrinking Entrances + 102-CSS Permanent A11y Floor + journal-story-summary/clubhouse-display-decor Splits, Discovery Walkthrough / Travel Vignette / Battle Action-Button Tooltips, Live Dream Encore Star-Challenge Battle HUD Pill, Minigame Escape & Battle Field Guide Peek Shortcut Tooltips + iOS Device Build, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, 100% Whole-Game Modal Close & Primary-Action Shortcut Tooltips, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 528 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Shared W3C ARIA 1.2 Mastery Progressbars for Town Quests (`0..8` Rose-Gold), Mystery Clues (`0..5` Lavender-Gold) & Story Scenes (`0..26` Sky-Gold) (`src/ui/journal-chronicle-quests.ts`), 14-of-14 Journal Modal Self-Defending Top-of-`handleKeydown` OS-Modifier Guard + Spatial Puzzle `(F / Shift+F)` Tooltip + battle-start/battle-skill-vfx-emit Splits, Overworld Dialogue & Battle Talk Choice Zero-Churn Digit Tooltips + Historic 100% Global `<= 330`-Line `src/` Architecture Gate Across All 628 Non-`types.ts` Modules, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row & Valley Chronicle Spatial Puzzles (`0..37`) Shared W3C ARIA 1.2 Mastery Progressbar, Battle 4-Tray Zero-Churn Digit Tooltips + 44/44 Non-Shrinking Entrances + 102-CSS Permanent A11y Floor, Live Dream Encore Star-Challenge Battle HUD Pill, Minigame Escape & Battle Field Guide Peek Shortcut Tooltips + iOS Device Build, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, 100% Whole-Game Modal Close & Primary-Action Shortcut Tooltips, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -9276,7 +9276,8 @@ trunks keep its two exits.
   and real Coins / Star Scraps / Snacks or `"Story Milestone"` rewards with zero
   `"Milo"` mentions) via `evaluateStoryChronicleWithHint`.
   Rendered by the hand-inked storybook **Valley Chronicle** modal
-  (`src/ui/journal-chronicle.{ts,css}`, `src/ui/journal-chronicle-story.ts`,
+  (`src/ui/journal-chronicle.{ts,css}`, `src/ui/journal-chronicle-quests.ts`,
+  `src/ui/journal-chronicle-story.ts`,
   `src/ui/journal-chronicle-acts.{ts,css}`, `src/ui/journal-chronicle-ribbon.{ts,css}`,
   `src/ui/journal-chronicle-puzzles.{ts,css}`,
   composed into `src/ui/journal-field-note.ts`
@@ -9284,10 +9285,22 @@ trunks keep its two exits.
   (`"📖 Quests"` / `"📖 Quests · N/8"`, `:root[data-touch="on"] min-height: 44px`)
   in the Field Treasures header, with a hand-inked `#47321f` quill-and-notebook
   SVG header emblem (zero `<text>` nodes), 5 `aria-pressed` category tabs
-  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `Puzzles · N/28`,
+  (`Town Quests`, `Mystery Clues`, `Story Scenes`, `4-Act Story`, `Puzzles · N/37`,
   `>= 44 px` on touch, defaulting to `Town Quests`, `Digit1`–`Digit5`), a pinned
   **Current Chapter** guidance banner (Milestone 306) right above `.journal-chronicle-grid`,
-  guidance mirroring PR `#57`'s Ask Maddie bubble 1-to-1 at `>= 7:1` ink contrast, 2-column
+  guidance mirroring PR `#57`'s Ask Maddie bubble 1-to-1 at `>= 7:1` ink contrast,
+  interactive filter bars & shared W3C ARIA 1.2 `role="progressbar"` mastery meters across
+  ALL 5-of-5 Valley Chronicle tabs (Milestone 526 adds zero-cycle
+  `src/ui/journal-chronicle-quests.ts`, shrinking `src/ui/journal-chronicle.ts` to `<= 305` lines
+  with zero new CSS files by reusing `.journal-puzzle-filters`, `.journal-puzzle-filter`,
+  `.journal-puzzle-empty`, and `createJournalMeterBar`: **Town Quests `0..8`** Rose-Gold meter
+  + `All`/`In Progress`/`Ready`/`Completed` pills, **Mystery Clues `0..5`** Lavender-Gold meter
+  + `All`/`Undiscovered`/`Found` pills, and **Story Scenes `0..26`** Sky-Gold meter
+  + `All`/`Undiscovered`/`Witnessed` pills — alongside Tab 4's Grand Campaign Progress Ribbon
+  `0..16` and Tab 5's Emerald-Gold `0..37` Puzzles meter — mounting strictly one active filter
+  bar at a time with full `F`/`Shift+F` cycling, `ArrowDown`/`ArrowUp` tab-to-filter flow,
+  and OS-modifier-safe `ArrowLeft`/`ArrowRight`/`Home`/`End` roving, resetting cleanly on
+  `open()`/`clear()`/tab switches, and preserving 100% §1.2 pre-reveal secrecy), 2-column
   Town Quest cards with live step checklist badges (paired with `34 px` /
   `28 px`-phone watercolor quest-giver medallions via
   `chronicleQuestPortraitCast` in `src/ui/portrait-medallion.{ts,css}`: Grandpa

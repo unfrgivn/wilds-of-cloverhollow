@@ -2342,4 +2342,284 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Valley Chronicle completes 5-of-5 tabs with Town Quests, Mystery Clues & Story Scenes meters",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const seedChronicle = async (target: Page): Promise<void> => {
+        const cur = await readState(target);
+        const inkObj: unknown = JSON.parse(cur.ink);
+        if (
+          typeof inkObj !== "object" ||
+          inkObj === null ||
+          !("variablesState" in inkObj) ||
+          typeof inkObj.variablesState !== "object" ||
+          inkObj.variablesState === null
+        ) {
+          throw new Error("Invalid ink JSON");
+        }
+        const nextInk = JSON.stringify({
+          ...inkObj,
+          variablesState: {
+            ...inkObj.variablesState,
+            star_chart_quest: true,
+            star_chart_plaza: true,
+            kite_chain_done: true,
+            lullaby_done: true,
+            milo_beat_school: true,
+            milo_beat_plaza: true,
+          },
+        });
+        const seen = Array.from(
+          new Set([
+            ...(cur.cutscenesSeen ?? []),
+            "dawn-wakeup",
+            "plaza-hood-sighting",
+            "sue-bay-intro",
+            "jordan-pass-intro",
+          ]),
+        );
+        const payload = JSON.stringify({
+          version: 11,
+          state: { ...cur, ink: nextInk, cutscenesSeen: seen },
+        });
+        const ok = await target.evaluate(async (raw) => {
+          const hook = window.__cloverhollow;
+          return hook?.save.importBackup !== undefined ? hook.save.importBackup(raw) : false;
+        }, payload);
+        expect(ok).toBe(true);
+        await step(target, 2);
+      };
+
+      const checkFilterRowFit = async (
+        card: Locator,
+        viewportWidth: number,
+        touch = false,
+      ): Promise<void> => {
+        const layout = await card.evaluate(
+          (node, cfg) => {
+            const row = node.querySelector(".journal-puzzle-filters");
+            const meterEl = row?.querySelector(".journal-meter-bar");
+            const btns = Array.from(row?.querySelectorAll(".journal-puzzle-filter") ?? []);
+            const mRect = meterEl?.getBoundingClientRect();
+            const overlap = (a: DOMRect, b: DOMRect): boolean =>
+              a.left < b.right - 1 &&
+              a.right > b.left + 1 &&
+              a.top < b.bottom - 1 &&
+              a.bottom > b.top + 1;
+            const minBtnHeight = btns.reduce(
+              (min, btn) => Math.min(min, btn.getBoundingClientRect().height),
+              Infinity,
+            );
+            return {
+              docOverflow: document.documentElement.scrollWidth > cfg.viewportWidth,
+              cardOverflow: node.scrollWidth - node.clientWidth,
+              rowOverflow: row === null ? -1 : row.scrollWidth - row.clientWidth,
+              meterInsideRow:
+                mRect !== undefined &&
+                row !== null &&
+                mRect.left >= row.getBoundingClientRect().left - 1 &&
+                mRect.right <= row.getBoundingClientRect().right + 1,
+              anyOverlap:
+                mRect === undefined ||
+                btns.some((btn) => overlap(btn.getBoundingClientRect(), mRect)),
+              minBtnHeight,
+            };
+          },
+          { viewportWidth, touch },
+        );
+        expect(layout.docOverflow).toBe(false);
+        expect(layout.cardOverflow).toBeLessThanOrEqual(1);
+        expect(layout.rowOverflow).toBeLessThanOrEqual(1);
+        expect(layout.meterInsideRow).toBe(true);
+        expect(layout.anyOverlap).toBe(false);
+        if (touch) expect(layout.minBtnHeight).toBeGreaterThanOrEqual(43.5);
+      };
+
+      // 1. Desktop 1280x720
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await seedChronicle(page);
+      await runQaCommands(page, ["keepsakes on"]);
+
+      await press(page, "j");
+      await expect(page.locator(".journal-book")).toBeVisible();
+      await page.locator(".journal-map-tab").click();
+      await page.locator(".journal-treasures-btn").click();
+      await page.locator(".journal-chronicle-btn").click();
+
+      const card = page.locator(".journal-chronicle-card");
+      await expect(card).toBeVisible();
+      await expect(card).toHaveAttribute("data-chronicle-tab", "quests");
+
+      // Tab 1: Town Quests (0..8 Rose-Gold)
+      const filters = card.locator(".journal-puzzle-filters");
+      await expect(filters).toBeVisible();
+      const questBar = filters.locator('[data-meter-tone="rose"] [role="progressbar"]');
+      await expect(questBar).toHaveAttribute("aria-valuemin", "0");
+      await expect(questBar).toHaveAttribute("aria-valuemax", "8");
+      await expect(questBar).toHaveAttribute("aria-valuenow", "2");
+      await expect(questBar).toHaveAttribute("aria-valuetext", "2/8 (25%)");
+      await expect(filters.locator(".journal-puzzle-filter")).toHaveCount(4);
+      await expect(filters.locator('[data-quest-filter="done"]')).toHaveAttribute(
+        "title",
+        "Filter Completed town quests",
+      );
+      await checkFilterRowFit(card, 1280);
+      await expect(card.locator(".journal-quest-medallion").first()).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m526-chronicle-quests-meter-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Click Completed -> strictly 2 done cards; click Ready -> 5 unstarted cards; F cycles filter
+      await filters.locator('[data-quest-filter="done"]').click();
+      await expect(card.locator(".journal-quest-card")).toHaveCount(2);
+      await expect(card.locator('.journal-quest-card[data-quest-status="done"]')).toHaveCount(2);
+      await filters.locator('[data-quest-filter="ready"]').click();
+      await expect(card.locator(".journal-quest-card")).toHaveCount(5);
+      await expect(
+        card.locator('.journal-quest-card[data-quest-status="unstarted"]'),
+      ).toHaveCount(5);
+      await page.keyboard.press("KeyF");
+      await expect(filters.locator('[data-quest-filter="done"]')).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+
+      // Tab 2: Mystery Clues (0..5 Lavender-Gold)
+      await card.locator('[data-chronicle-tab="clues"]').click();
+      await expect(card).toHaveAttribute("data-chronicle-tab", "clues");
+      const clueBar = filters.locator('[data-meter-tone="lavender"] [role="progressbar"]');
+      await expect(clueBar).toHaveAttribute("aria-valuemin", "0");
+      await expect(clueBar).toHaveAttribute("aria-valuemax", "5");
+      await expect(clueBar).toHaveAttribute("aria-valuenow", "2");
+      await expect(clueBar).toHaveAttribute("aria-valuetext", "2/5 (40%)");
+      await expect(filters.locator(".journal-puzzle-filter")).toHaveCount(3);
+      await checkFilterRowFit(card, 1280);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m526-chronicle-clues-meter-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      await filters.locator('[data-clue-filter="found"]').click();
+      await expect(card.locator(".journal-clue-card")).toHaveCount(2);
+      await expect(card.locator('.journal-clue-card[data-clue-found="true"]')).toHaveCount(2);
+
+      // Tab 3: Story Scenes (0..26 Sky-Gold)
+      await card.locator('[data-chronicle-tab="scenes"]').click();
+      await expect(card).toHaveAttribute("data-chronicle-tab", "scenes");
+      const sceneBar = filters.locator('[data-meter-tone="sky"] [role="progressbar"]');
+      await expect(sceneBar).toHaveAttribute("aria-valuemin", "0");
+      await expect(sceneBar).toHaveAttribute("aria-valuemax", "26");
+      const seenNow = Number(await sceneBar.getAttribute("aria-valuenow"));
+      expect(seenNow).toBeGreaterThanOrEqual(6);
+      await expect(filters.locator(".journal-puzzle-filter")).toHaveCount(3);
+      await checkFilterRowFit(card, 1280);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m526-chronicle-scenes-meter-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      await filters.locator('[data-scene-filter="seen"]').click();
+      await expect(card.locator(".journal-scene-card")).toHaveCount(seenNow);
+      await expect(card.locator('.journal-scene-card[data-scene-seen="true"]')).toHaveCount(
+        seenNow,
+      );
+
+      // Tab 4: 4-Act Story hides filter bar cleanly while displaying Grand Campaign Ribbon
+      await card.locator('[data-chronicle-tab="campaign"]').click();
+      await expect(card.locator(".journal-puzzle-filters")).toHaveCount(0);
+      await expect(
+        card.locator('.journal-acts-ribbon [role="progressbar"]'),
+      ).toHaveAttribute("aria-valuemax", "16");
+
+      // 2. Phone touch 874x402
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      phonePage.on("pageerror", (error) => errors.push(error.message));
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "plaza");
+        await seedChronicle(phonePage);
+        await runQaCommands(phonePage, ["keepsakes on"]);
+
+        await press(phonePage, "j");
+        await expect(phonePage.locator(".journal-book")).toBeVisible();
+        await phonePage.locator(".journal-map-tab").click();
+        await phonePage.locator(".journal-treasures-btn").click();
+        await phonePage.locator(".journal-chronicle-btn").click();
+
+        const phoneCard = phonePage.locator(".journal-chronicle-card");
+        await expect(phoneCard).toBeVisible();
+        await expect(
+          phoneCard.locator('[data-meter-tone="rose"] [role="progressbar"]'),
+        ).toHaveAttribute("aria-valuemax", "8");
+        await checkFilterRowFit(phoneCard, 874, true);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m526-chronicle-quests-meter-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        await phoneCard.locator('[data-chronicle-tab="clues"]').click();
+        await expect(
+          phoneCard.locator('[data-meter-tone="lavender"] [role="progressbar"]'),
+        ).toHaveAttribute("aria-valuemax", "5");
+        await checkFilterRowFit(phoneCard, 874, true);
+
+        await phoneCard.locator('[data-chronicle-tab="scenes"]').click();
+        await expect(
+          phoneCard.locator('[data-meter-tone="sky"] [role="progressbar"]'),
+        ).toHaveAttribute("aria-valuemax", "26");
+        await checkFilterRowFit(phoneCard, 874, true);
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

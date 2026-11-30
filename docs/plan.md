@@ -17481,5 +17481,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/battle/core-loop.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/tooling/purity.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `battle-systems`, `battle-core`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `361/361` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `176.7 KiB < 360 kB`, max app chunk `render-engine` `417.1 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `102` CSS files guarded), and 67/67 Chromium & WebKit (`journal-map`, `battle-systems`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 528: Complete 5-of-5 Valley Chronicle Tabs — Interactive Filter Bars & Shared W3C ARIA 1.2 Mastery Progressbars for Town Quests (`0..8`), Mystery Clues (`0..5`), & Story Scenes (`0..26`) (`src/ui/journal-chronicle-quests.ts`, `src/ui/journal-chronicle.ts`) **Status:** ✅ Completed (2026-11-30)
+- Completes **5-of-5 Valley Chronicle Tabs** with interactive filtering, `F` /
+  `Shift+F` filter cycling, horizontal roving focus, desktop hover tooltips,
+  strict `spec.md` §1.2 Milo secrecy, and shared W3C ARIA 1.2
+  `role="progressbar"` mastery meters across ALL FIVE Chronicle views (`Town
+  Quests 0..8` rose-gold, `Mystery Clues 0..5` lavender-gold, `Story Scenes
+  0..26` sky-gold, `4-Act Story 0..16` ribbon, `Spatial Puzzles 0..37`
+  emerald-gold) with **ZERO new CSS files**, while cleanly extracting quest,
+  clue, and scene cards into zero-cycle `src/ui/journal-chronicle-quests.ts` so
+  `src/ui/journal-chronicle.ts` **shrinks from `333` down to `303` lines** —
+  zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, `src/ui/journal-chronicle.css`, or `content/` edits, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Chronicle Quest/Clue/Scene Filters & Meters
+  (`src/ui/journal-chronicle-quests.ts` `263 <= 335`,
+  `src/ui/journal-chronicle.ts` `303 <= 305`):
+  - Exported pure `filterQuestEntries` / `emptyQuestFilterMessage` /
+    `createQuestFilterBar`, `filterClueEntries` / `emptyClueFilterMessage` /
+    `createClueFilterBar`, `filterSceneEntries` / `emptySceneFilterMessage` /
+    `createSceneFilterBar`, plus extracted `buildQuestCard`, `buildClueCard`, and
+    `buildSceneCard` (auto-routed cleanly into `ui-journal-modals`, zero cycles,
+    100% §1.2 spoiler-safe).
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts` and `@smoke` Chromium +
+  WebKit `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m526-chronicle-quests-meter-1280.jpg`,
+  `m526-chronicle-clues-meter-1280.jpg`, `m526-chronicle-scenes-meter-1280.jpg`,
+  and `m526-chronicle-quests-meter-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 360 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `180.95 kB`, max
+  non-vendor `427.12 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `102` CSS files guarded), 30/30
+  Chromium & WebKit `journal-map`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
+
 
 

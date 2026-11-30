@@ -3,7 +3,7 @@ import type { OverworldHealParticle } from "./overworld-affection-vfx";
 
 export type OverworldToolBurstKind =
   | "lantern-on" | "flute-play" | "lasso-snap" | "arcade-best" | "encore-win"
-  | "puzzle-reset" | "keepsake-found" | "heart-shared";
+  | "puzzle-reset" | "keepsake-found" | "heart-shared" | "party-join";
 export const TOOL_BURST_TICKS = 32; const FADE_OUT_TICKS = 8; const BODY_CENTER_OFFSET_Y = 36;
 export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly number[]>> = {
   "lantern-on": [0xc9b4f7, 0xffe478, 0x9fd8ff, 0xefe0ff],
@@ -14,6 +14,7 @@ export const TOOL_BURST_TINTS: Readonly<Record<OverworldToolBurstKind, readonly 
   "puzzle-reset": [0x8be2f7, 0xffe478, 0xd4f7ff, 0x9be8be],
   "keepsake-found": [0xffe478, 0xd4b6fa, 0xffa8c8, 0x9be8be, 0xfff5c4],
   "heart-shared": [0xff9ec4, 0xffd084, 0xffb8cf, 0xffe97a, 0xffd8e8],
+  "party-join": [0x9be8be, 0xffe478, 0xffa8c8, 0x8be2f7, 0xd4b6fa],
 };
 export function isToolBurstKind(kind: string): kind is OverworldToolBurstKind {
   return Object.prototype.hasOwnProperty.call(TOOL_BURST_TINTS, kind);
@@ -60,6 +61,12 @@ const PROFILES: Readonly<Record<OverworldToolBurstKind, BurstProfile>> = {
     lanes: [[-48, -44, 34, -7, 0.74, 0, "heart"], [48, -46, 34, 7, 0.74, 2, "heart"],
       [-24, -78, 36, -5, 0.7, 4, "heart"], [24, -80, 36, 5, 0.7, 0, "heart"],
       [-58, -14, 28, -9, 0.68, 1], [58, -16, 30, 9, 0.68, 3], [0, -92, 34, 0, 0.74, 3]] },
+  "party-join": {
+    glow: [6, 1, 0.94, 0.8, 0.22, 0.24, 0.28], ring: [12, 0, 1.08, 0.58, 0.92, 0.62, 0.84, 0.38],
+    ring2: [8, 1, 0.72, 0.4, 0.56, 0.66, 0.88, 0.36],
+    lanes: [[-56, -16, 30, -9, 0.74, 0], [56, -18, 32, 9, 0.74, 3], [-42, -68, 34, -6, 0.72, 1],
+      [42, -70, 34, 6, 0.72, 4], [-24, -84, 36, -5, 0.74, 2, "heart"],
+      [24, -86, 36, 5, 0.74, 1, "heart"]] },
 };
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const pushRing = (

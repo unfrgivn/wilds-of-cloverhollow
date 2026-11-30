@@ -15,7 +15,9 @@ import { collectLevelUpNotices, isOverworldConfirm, performOverworldConfirm, res
   shouldClearRest, type AreaBannerTracker, type RibbonCelebrationSync } from "./feedback";
 import type { InputShortcutsController } from "./input-shortcuts";
 import type { NavPathFollower } from "./nav-steer";
-import { hasNewlyFoundKeepsake, hasNewlySharedHeart } from "./overworld-feedback";
+import {
+  hasNewlyFoundKeepsake, hasNewlyJoinedPartyMember, hasNewlySharedHeart,
+} from "./overworld-feedback";
 import type { SaveSession } from "./save-storage";
 import type { TitleSlotController } from "./title-flow";
 import type { VitalsController } from "./vitals-flow";
@@ -39,14 +41,18 @@ export type TickEffectsDeps = {
 };
 type BurstSlice = Pick<State, "area" | "battle" | "puzzles" | "ink"> &
   Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea" | "stickers" | "party" | "finale">>;
-/** Pure detector for overworld level-up, Star Gem, keepsake, heart, puzzle & tool bursts. */
+/** Pure detector for overworld level-up, party-join, Star Gem, keepsake, heart & tool bursts. */
 export function overworldCelebrationBurstForTick(
   world: Pick<World, "storyVariable">, previous: BurstSlice, next: BurstSlice,
   events?: readonly Event[],
-): "level-up" | "gem-found" | "keepsake-found" | "heart-shared" | "puzzle-solve"
+): "level-up" | "party-join" | "gem-found" | "keepsake-found" | "heart-shared" | "puzzle-solve"
   | "lantern-on" | "flute-play" | "lasso-snap" | null {
   if (next.battle === null && events?.some((e) => e.type === "level-up")) return "level-up";
   if (previous.area !== next.area || previous.battle !== null || next.battle !== null) return null;
+  if (
+    previous.party !== undefined && next.party !== undefined &&
+    hasNewlyJoinedPartyMember({ party: previous.party }, { party: next.party })
+  ) return "party-join";
   let prevGems = 0; let nextGems = 0;
   for (const v of STAR_GEM_VARIABLES) {
     if (Boolean(world.storyVariable(previous.ink, v))) prevGems += 1;

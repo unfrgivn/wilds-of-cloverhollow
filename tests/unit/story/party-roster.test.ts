@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -76,7 +76,27 @@ import {
   stepPaperFlip,
 } from "../../../src/render/motion";
 import { computePartyFollowerTransform } from "../../../src/render/overworld-render";
+import {
+  computeOverworldHealBurst,
+  HEAL_BURST_TINTS,
+} from "../../../src/render/overworld-heal-vfx";
+import {
+  emitToolBurst,
+  isToolBurstKind,
+  TOOL_BURST_TICKS,
+  TOOL_BURST_TINTS,
+} from "../../../src/render/overworld-tool-vfx";
+import { hasNewlyJoinedPartyMember } from "../../../src/shell/overworld-feedback";
+import { overworldCelebrationBurstForTick } from "../../../src/shell/tick-effects";
+import {
+  PARTY_TOAST_DURATION_MS,
+  PARTY_TOAST_SPECS,
+  createPartyToast,
+  formatPartyToastCount,
+  newlyJoinedPartyMembers,
+} from "../../../src/ui/party-toast";
 import { compileStorySource } from "../../../tools/ink/compile";
+import { chunkGroups } from "../../../vite.config";
 
 const content = loadContent();
 const world = content.world;
@@ -656,6 +676,176 @@ describe("companion idle phases, sprite poses, paper-flip, and pose atlases", ()
     for (const relPath of Object.values(CHARACTER_POSE_ATLASES)) {
       const parsed: unknown = JSON.parse(readFileSync(join("public", relPath), "utf8"));
       expect(isRecord(parsed) && isRecord(parsed.frames) && isRecord(parsed.animations)).toBe(true);
+    }
+  });
+});
+
+describe("party joined celebration toast, party-join VFX, CSS a11y, and src gate", () => {
+  const walkSrcTs = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) return walkSrcTs(full);
+      return entry.name.endsWith(".ts") ? [full] : [];
+    });
+
+  const routeChunk = (path: string): string | null => {
+    const matches = chunkGroups
+      .filter((g) => g.test.test(path))
+      .sort((a, b) => b.priority - a.priority);
+    return matches[0]?.name ?? null;
+  };
+
+  it("formats party toast specs, counts, baseline-safe diffs, and shell join detection", () => {
+    expect(PARTY_TOAST_DURATION_MS).toBe(4000);
+    expect(PARTY_TOAST_SPECS.maddie).toEqual({
+      id: "maddie",
+      name: "Maddie",
+      roleChip: "Play · Clever Tabby Co-Captain",
+      accent: "#d9934c",
+    });
+    expect(PARTY_TOAST_SPECS.sue).toEqual({
+      id: "sue",
+      name: "Sue",
+      roleChip: "Cast · Bubblegum Bay Swimmer",
+      accent: "#5ca8c9",
+    });
+    expect(PARTY_TOAST_SPECS.jordan).toEqual({
+      id: "jordan",
+      name: "Jordan",
+      roleChip: "Juggle · Pinecone Pass Hiker",
+      accent: "#6f9e62",
+    });
+    expect(formatPartyToastCount(2)).toBe("2/4 Party");
+    expect(formatPartyToastCount(3)).toBe("3/4 Party");
+    expect(formatPartyToastCount(4)).toBe("★ FULL PARTY!");
+    expect(formatPartyToastCount(5)).toBe("★ FULL PARTY!");
+
+    expect(newlyJoinedPartyMembers(null, ["maddie", "sue"])).toEqual([]);
+    expect(newlyJoinedPartyMembers(["maddie"], ["maddie"])).toEqual([]);
+    expect(newlyJoinedPartyMembers(["maddie"], ["sue", "maddie", "sue", "pond-pup"])).toEqual([
+      PARTY_TOAST_SPECS.sue,
+    ]);
+    expect(newlyJoinedPartyMembers(["maddie", "sue"], ["sue", "jordan", "maddie"])).toEqual([
+      PARTY_TOAST_SPECS.jordan,
+    ]);
+    expect(typeof createPartyToast).toBe("function");
+
+    const beforeBay = createState(world, { area: "bay", spawn: "plaza-road", seed: 1 });
+    const afterSue = createState(world, {
+      area: "bay",
+      spawn: "plaza-road",
+      seed: 1,
+      party: ["maddie", "sue"],
+    });
+    expect(hasNewlyJoinedPartyMember(beforeBay, beforeBay)).toBe(false);
+    expect(hasNewlyJoinedPartyMember(beforeBay, afterSue)).toBe(true);
+    expect(hasNewlyJoinedPartyMember(afterSue, afterSue)).toBe(false);
+    expect(overworldCelebrationBurstForTick(world, beforeBay, afterSue)).toBe("party-join");
+    expect(overworldCelebrationBurstForTick(world, afterSue, afterSue)).toBeNull();
+    expect(
+      overworldCelebrationBurstForTick(world, beforeBay, afterSue, [
+        {
+          type: "level-up",
+          member: "fae",
+          from: 1,
+          to: 2,
+          deltas: { power: 1, magic: 0, life: 1, guard: 0 },
+        },
+      ]),
+    ).toBe("level-up");
+    const otherArea = createState(world, {
+      area: "plaza",
+      spawn: "fountain",
+      seed: 1,
+      party: ["maddie", "sue"],
+    });
+    expect(overworldCelebrationBurstForTick(world, beforeBay, otherArea)).toBeNull();
+  });
+
+  it("emits 9-sprite party-join burst with bounds and strict Reduced-Motion parity", () => {
+    expect(isToolBurstKind("party-join")).toBe(true);
+    expect(TOOL_BURST_TINTS["party-join"]).toEqual([
+      0x9be8be, 0xffe478, 0xffa8c8, 0x8be2f7, 0xd4b6fa,
+    ]);
+    expect(HEAL_BURST_TINTS["party-join"]).toEqual(TOOL_BURST_TINTS["party-join"]);
+
+    const anchor = { x: 1400, y: 278 };
+    const normal = computeOverworldHealBurst([anchor], 6, "party-join", false);
+    expect(normal).toHaveLength(9);
+    expect(normal.filter((p) => p.sprite === "softGlow")).toHaveLength(1);
+    expect(normal.filter((p) => p.sprite === "energyRing")).toHaveLength(2);
+    expect(normal.filter((p) => p.sprite === "sparkle")).toHaveLength(4);
+    expect(normal.filter((p) => p.sprite === "heart")).toHaveLength(2);
+    for (const heart of normal.filter((p) => p.sprite === "heart")) {
+      expect(heart.y).toBeLessThan(anchor.y - 90);
+    }
+
+    const direct: typeof normal = [];
+    emitToolBurst(direct, anchor, 6, "party-join", false);
+    expect(direct).toEqual(normal);
+
+    expect(computeOverworldHealBurst([anchor], -1, "party-join", false)).toEqual([]);
+    expect(computeOverworldHealBurst([anchor], TOOL_BURST_TICKS, "party-join", false)).toEqual([]);
+
+    const rmEarly = computeOverworldHealBurst([anchor], 4, "party-join", true);
+    const rmMid = computeOverworldHealBurst([anchor], 14, "party-join", true);
+    expect(rmEarly).toHaveLength(9);
+    expect(rmMid).toHaveLength(9);
+    for (let i = 0; i < rmEarly.length; i += 1) {
+      expect(rmEarly[i]?.rotation).toBe(0);
+      expect(rmMid[i]?.rotation).toBe(0);
+      expect(rmEarly[i]?.x).toBe(rmMid[i]?.x);
+      expect(rmEarly[i]?.y).toBe(rmMid[i]?.y);
+    }
+  });
+
+  it("routes chunks cleanly, satisfies party-toast CSS a11y, and holds <=390-line src gate", () => {
+    const countLines = (path: string): number =>
+      readFileSync(path, "utf8").trimEnd().split("\n").length;
+    expect(routeChunk("/repo/src/ui/party-toast.ts")).toBe("ui-overlays");
+    expect(routeChunk("/repo/src/render/overworld-tool-vfx.ts")).toBe("render-engine");
+
+    const partyTs = readFileSync("src/ui/party-toast.ts", "utf8");
+    expect(partyTs).not.toMatch(/journal-/);
+    expect(countLines("src/ui/party-toast.ts")).toBeLessThan(145);
+
+    const css = readFileSync("src/ui/party-toast.css", "utf8");
+    expect(countLines("src/ui/party-toast.css")).toBeLessThan(125);
+    expect(css).toContain(":focus-visible");
+    expect(css).toContain("#6b9e56");
+    expect(css).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toContain(':root[data-reduced-motion="on"]');
+    expect(css).toContain("-webkit-touch-callout: none");
+    const keyframeBlocks = css.match(/@keyframes\s+[^{]+\{[\s\S]*?\n\}/g) ?? [];
+    expect(keyframeBlocks.length).toBeGreaterThanOrEqual(2);
+    for (const block of keyframeBlocks) {
+      expect(block).not.toMatch(/scale\s*\(/i);
+    }
+    for (const overlay of [
+      'data-photo="on"',
+      'data-title="open"',
+      'data-defeat="open"',
+      'data-cutscene="open"',
+      'data-credits="open"',
+      'data-shrine="open"',
+      'data-decor="open"',
+      'data-workbench="open"',
+      'data-flute-wheel="open"',
+      'data-travel-vignette="open"',
+      'data-journal="open"',
+      'data-vista="open"',
+      'data-discovery="open"',
+    ]) {
+      expect(css).toContain(overlay);
+    }
+
+    expect(countLines("src/render/overworld-heal-vfx.ts")).toBeLessThan(265);
+
+    for (const file of walkSrcTs("src")) {
+      if (file.endsWith("types.ts")) continue;
+      const lines = countLines(file);
+      expect(lines, `${file} exceeds 390-line gate (${lines})`).toBeLessThanOrEqual(390);
     }
   });
 });

@@ -16225,5 +16225,49 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, `art/review/m473-battle-intro-diff-audit.jpg`, `art/review/m473-battle-reward-diff-audit.jpg`, and 100% Chromium + WebKit domain e2e.
 - Gates: full `just check` (`24/24` domain unit files, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `94` CSS files guarded), and 32/32 Chromium & WebKit (`battle-core`, `accessibility-ui`, `journal-map`, `overworld-traversal`, `0` snapshot diffs).
 
+## Milestone 474: Classic JRPG Party Member Joined Celebration Toast (`src/ui/party-toast.{ts,css}`) & Overworld `"party-join"` Welcome Watercolor Burst VFX **Status:** ✅ Completed (2026-11-29)
+- Celebrates every iconic companion recruitment moment (**Maddie**, **Sue**,
+  **Jordan**) with a radiant companion-accented die-cut **Friend Joined the
+  Party!** toast showing the friend's smiling circular painted watercolor
+  medallion, `★ FRIEND JOINED!` eyebrow + live `N/4 Party` (or radiant gold
+  `★ FULL PARTY!`) pill, bold `<Name> Joined the Party!` headline, signature
+  battle command & role chip, baseline-safe seeding (zero false toasts on load/
+  QA warp), Discovery Card & Cutscene deferral (so the `Dual-Friend Combos`
+  discovery modal when Sue joins never expires her welcome banner off-screen!),
+  instant click dismiss, and WCAG 2.1.1 OS-modifier/repeat-safe
+  `Enter`/`Space`/`Escape` keyboard dismiss — PLUS blooms a pooled 9-sprite
+  emerald-gold & pastel-rainbow **`"party-join"`** welcome burst around Fae
+  (reusing our pre-allocated 32-sprite `overworld:heal-burst` pool with zero
+  extra Pixi containers or idle draw calls!) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/ui/battle*`, `src/ui/journal*`, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Party Member Joined Toast (`src/ui/party-toast.ts` `137 < 145`,
+  `src/ui/party-toast.css` `123 < 125`, `src/shell/overworld-feedback.ts` `317
+  <= 390`):
+  - Exported `PARTY_TOAST_DURATION_MS`, `PARTY_TOAST_SPECS`,
+    `formatPartyToastCount`, `newlyJoinedPartyMembers`, `createPartyToast`, and
+    `hasNewlyJoinedPartyMember` (routed cleanly into `ui-overlays`, zero cycles,
+    non-shrinking `translate` entrances, ARIA 1.2 `role="status"` /
+    `aria-live="polite"` / `aria-atomic="true"`, `#6b9e56` `:focus-visible`,
+    `@media (hover: hover) and (pointer: fine)`, dual Reduced Motion,
+    `-webkit-touch-callout: none`, and 5-toast `:has(...)` stacking clearance).
+- Overworld Party-Join Welcome Burst (`src/render/overworld-tool-vfx.ts` `110 <
+  125`, `src/shell/tick-effects.ts` `215 <= 390`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "party-join"` (9 emerald-gold &
+    pastel-rainbow sprites in the 32-sprite pool, strict `rotation: 0` static
+    Reduced-Motion parity).
+- Evidence: folded directly into domain suites (`tests/unit/story/party-roster.test.ts`
+  and `@smoke` Chromium + WebKit `tests/e2e/overworld-traversal.spec.ts`), plus
+  review captures `art/review/m473-party-join-toast-1280.jpg` and
+  `m473-party-join-toast-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**24/24 domain unit suites / 313 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `177.07 kB`, max
+  non-vendor `422.95 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `95` CSS files guarded), 8/8
+  Chromium & WebKit `overworld-traversal`, and 5/5 Chromium `accessibility-ui`
+  (`0` snapshot diffs).
+
 
 

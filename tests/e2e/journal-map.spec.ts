@@ -865,4 +865,179 @@ test.describe("Journal, Collections, and Valley Map", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Fullscreen Valley Map Inspector shows Landmarks Explored progressbar & Landmark visit status",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const waitArea = async (target: string): Promise<void> => {
+        for (let i = 0; i < 60; i += 1) {
+          const state = await readState(page);
+          if (state.area === target && state.transition === null) break;
+          await step(page, 2);
+        }
+        expect((await readState(page)).area).toBe(target);
+      };
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "plaza");
+      await page.evaluate(() => {
+        localStorage.removeItem("cloverhollow-visited-areas");
+      });
+      await step(page, 2);
+
+      try {
+        // Walk Town Plaza -> Meadow Park so visited areas include both plaza & park.
+        await walk(page, "x", 1470);
+        await walk(page, "y", 1040);
+        await waitArea("park");
+        await step(page, 8);
+
+        await openMap(page);
+        await page.keyboard.press("KeyF");
+        const overlay = page.locator(".map-fs-overlay");
+        await expect(overlay).toBeVisible();
+
+        const inspector = overlay.locator(".map-fs-inspector");
+        const progress = inspector.locator(".map-fs-land-progress");
+        const progressBar = progress.locator('.map-fs-land-progress-track[role="progressbar"]');
+        const visitBadge = inspector.locator(".map-fs-visit-badge");
+
+        // Land mode (Cloverhollow): progressbar visible, landmark visit badge hidden.
+        await expect(inspector.locator(".map-fs-inspector-title")).toHaveText("Cloverhollow");
+        await expect(progress).toBeVisible();
+        await expect(progress.locator(".map-fs-land-progress-text")).toHaveText(
+          "Explored 2/4 Landmarks",
+        );
+        await expect(progress.locator(".map-fs-land-progress-pct")).toHaveText("50%");
+        await expect(progressBar).toHaveAttribute("aria-valuemin", "0");
+        await expect(progressBar).toHaveAttribute("aria-valuemax", "4");
+        await expect(progressBar).toHaveAttribute("aria-valuenow", "2");
+        await expect(progressBar).toHaveAttribute(
+          "aria-label",
+          "Landmarks explored in this region: 2 of 4",
+        );
+        await expect(visitBadge).toBeHidden();
+        await expect(overlay.locator(".map-fs-story-maddie")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m503-map-land-progress-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Tour revealed landmarks (KeyP): Plaza (✓ Visited), School (◇ Unvisited), Park (★ Here).
+        await page.keyboard.press("KeyP");
+        await expect(progress).toBeHidden();
+        await expect(inspector.locator(".map-fs-inspector-title")).toHaveText("Cloverhollow Plaza");
+        await expect(visitBadge).toBeVisible();
+        await expect(visitBadge).toHaveAttribute("data-visit", "visited");
+        await expect(visitBadge).toHaveText("✓ Visited");
+
+        await page.keyboard.press("KeyP");
+        await expect(inspector.locator(".map-fs-inspector-title")).toHaveText(
+          "Cloverhollow School",
+        );
+        await expect(visitBadge).toHaveAttribute("data-visit", "unvisited");
+        await expect(visitBadge).toHaveText("◇ Unvisited");
+
+        await page.keyboard.press("KeyP");
+        await expect(inspector.locator(".map-fs-inspector-title")).toHaveText("Meadow Park");
+        await expect(visitBadge).toHaveAttribute("data-visit", "here");
+        await expect(visitBadge).toHaveText("★ Here");
+        await expect(progress).toBeHidden();
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await page.screenshot({
+            path: "art/review/m503-map-landmark-status-1280.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+
+        // Phone touch (874x402): verify landmark status badge & zero overlap against zoom controls.
+        const phoneCtx = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phonePage = await phoneCtx.newPage();
+        try {
+          await phonePage.goto("./?touch=1");
+          await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+          await phonePage.evaluate(() => {
+            localStorage.setItem("cloverhollow-visited-areas", JSON.stringify(["plaza", "park"]));
+          });
+          await resetPaused(phonePage, "park");
+          await openMap(phonePage);
+          await phonePage.locator(".journal-map-expand-btn").click();
+          const phoneOverlay = phonePage.locator(".map-fs-overlay");
+          await expect(phoneOverlay).toBeVisible();
+          await expect(phoneOverlay.locator(".map-fs-land-progress")).toBeVisible();
+
+          // Step forward 3 times via touch Next button to Meadow Park (★ Here).
+          const tourNext = phoneOverlay.locator(".map-fs-tour-next");
+          await tourNext.click();
+          await tourNext.click();
+          await tourNext.click();
+          const phoneBadge = phoneOverlay.locator(".map-fs-visit-badge");
+          await expect(phoneBadge).toBeVisible();
+          await expect(phoneBadge).toHaveText("★ Here");
+          await expect(phoneOverlay.locator(".map-fs-land-progress")).toBeHidden();
+
+          const phoneFit = await phoneOverlay.evaluate((root) => {
+            const insp = root.querySelector(".map-fs-inspector");
+            const ctrl = root.querySelector(".map-fs-controls");
+            const iRect = insp?.getBoundingClientRect();
+            const cRect = ctrl?.getBoundingClientRect();
+            return {
+              hOverflow: insp === null ? -1 : insp.scrollWidth - insp.clientWidth,
+              clearsControls: iRect !== undefined && cRect !== undefined &&
+                iRect.right <= cRect.left - 4,
+              withinViewport: iRect !== undefined && iRect.left >= 0 &&
+                iRect.bottom <= window.innerHeight,
+            };
+          });
+          expect(phoneFit.hOverflow).toBeLessThanOrEqual(1);
+          expect(phoneFit.clearsControls).toBe(true);
+          expect(phoneFit.withinViewport).toBe(true);
+
+          if (
+            process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+            testInfo.project.name === "chromium"
+          ) {
+            await phonePage.screenshot({
+              path: "art/review/m503-map-landmark-status-874.jpg",
+              type: "jpeg",
+              quality: 90,
+              animations: "disabled",
+            });
+          }
+        } finally {
+          await phoneCtx.close();
+        }
+      } finally {
+        await page.evaluate(() => {
+          localStorage.removeItem("cloverhollow-visited-areas");
+        });
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

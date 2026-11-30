@@ -116,7 +116,12 @@ import {
   stepWorldAtlasFilter,
   worldAtlasFilterOrder,
 } from "../../../src/ui/journal-world-atlas";
-import { formatFullscreenExploredChip } from "../../../src/ui/map-fullscreen-polish";
+import {
+  createInspectorExploreStatus,
+  evaluateLandExploration,
+  formatFullscreenExploredChip,
+  resolveLandmarkVisitStatus,
+} from "../../../src/ui/map-fullscreen-polish";
 
 const { world, fixtures } = loadContent();
 const rawNewGame = fixtures["new-game"];
@@ -914,10 +919,11 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
     const mapPolishSrc = readFileSync("src/ui/map-fullscreen-polish.ts", "utf8");
     const mapPolishCss = readFileSync("src/ui/map-fullscreen-polish.css", "utf8");
-    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
-    expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(75);
-    expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(145);
+    expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(190);
     expect(mapHudSrc).toContain("map-fs-explored-pill");
+    expect(mapHudSrc).toContain("createInspectorExploreStatus");
     for (const tooltip of [
       'zoomOutBtn.title = "Zoom out (- / [)"',
       'zoomPctBtn.title = "Fit entire valley map (0 / R)"',
@@ -934,7 +940,64 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
     expect(mapHudSrc).toContain('setAttribute(closeKey, "aria-hidden", "true")');
     expect(mapPolishCss).toContain(".map-fs-explored-pill");
     expect(mapPolishCss).toContain(".map-fs-explored-pill:focus-visible");
+    expect(mapPolishCss).toContain(".map-fs-visit-badge");
+    expect(mapPolishCss).toContain(".map-fs-land-progress");
+    expect(mapPolishCss).toContain(".map-fs-land-progress-track:focus-visible");
     expect(mapPolishCss).toContain("#6b9e56");
     expect(mapPolishCss).toContain("-webkit-touch-callout: none");
+    expect(mapPolishCss).toContain("prefers-reduced-motion: reduce");
+    expect(mapPolishCss).toContain('data-reduced-motion="on"');
+
+    // Landmark visit-status badge & per-Land revealed landmarks progress (Milestone 503)
+    expect(resolveLandmarkVisitStatus({ areaId: "park", isCurrent: true }, [])).toEqual({
+      kind: "here",
+      label: "★ Here",
+    });
+    expect(resolveLandmarkVisitStatus({ areaId: "plaza", isCurrent: false }, ["plaza"])).toEqual({
+      kind: "visited",
+      label: "✓ Visited",
+    });
+    expect(resolveLandmarkVisitStatus({ areaId: "school", isCurrent: false }, ["plaza"])).toEqual({
+      kind: "unvisited",
+      label: "◇ Unvisited",
+    });
+
+    const sampleLandmarks = [
+      { landId: "cloverhollow", areaId: "plaza", revealed: true, isCurrent: false },
+      { landId: "cloverhollow", areaId: "park", revealed: true, isCurrent: true },
+      { landId: "cloverhollow", areaId: "school", revealed: true, isCurrent: false },
+      { landId: "cloverhollow", areaId: "lane", revealed: true, isCurrent: false },
+      { landId: "cloverhollow", areaId: "arcade", revealed: true, isCurrent: false },
+      { landId: "cloverhollow", areaId: "mill-yard", revealed: false, isCurrent: false },
+      { landId: "bay", areaId: "bay", revealed: false, isCurrent: false },
+    ];
+    expect(evaluateLandExploration("bay", sampleLandmarks, ["bay"])).toBeNull();
+    expect(evaluateLandExploration("cloverhollow", sampleLandmarks, ["plaza"])).toEqual({
+      visited: 2,
+      total: 5,
+      percent: 40,
+      complete: false,
+      text: "Explored 2/5 Landmarks",
+    });
+    expect(
+      evaluateLandExploration(
+        "cloverhollow",
+        sampleLandmarks,
+        ["plaza", "park", "school", "lane", "arcade"],
+      ),
+    ).toEqual({
+      visited: 5,
+      total: 5,
+      percent: 100,
+      complete: true,
+      text: "★ 5/5 Landmarks Explored!",
+    });
+    expect(typeof createInspectorExploreStatus).toBe("function");
+    expect(mapPolishSrc).toContain('"role", "progressbar"');
+    expect(mapPolishSrc).toContain('"aria-valuemin", "0"');
+    expect(mapPolishSrc).toContain('"aria-valuemax"');
+    expect(mapPolishSrc).toContain('"aria-valuenow"');
+    expect(mapPolishSrc).toContain('"aria-label"');
+    expect(mapPolishSrc).toContain('"aria-hidden", "true"');
   });
 });

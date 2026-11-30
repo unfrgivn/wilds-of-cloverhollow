@@ -16953,5 +16953,42 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/world/weather-wayfinder.test.ts`, `tests/unit/battle/core-loop.test.ts`, `tests/unit/story/party-roster.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `battle-core`, `overworld-traversal`).
 - Gates: full `just check` (`25/25` domain unit files / `354/354` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.4 KiB < 360 kB`, max app chunk `render-engine` `417.0 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 32/32 Chromium & WebKit (`journal-map`, `battle-core`, `overworld-traversal`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 505: Fullscreen Interactive Valley Map Inspector Land Exploration Progress Bar & Landmark Visit-Status Pill (`src/ui/map-fullscreen-polish.{ts,css}`, `src/ui/map-fullscreen-hud.ts`) + Fix Final Stale `"16/16 Valley Legend"` Copy in Save Bookmarks (`src/ui/save-bookmarks-card.ts`) **Status:** ✅ Completed (2026-11-30)
+- Upgrades the Fullscreen Interactive Valley Map's bottom-left Inspector with
+  per-Land revealed landmark progress (**`Explored N/M Landmarks` + `P%`** with
+  an emerald-to-gold `role="progressbar"` bar turning radiant gold at 100% in
+  Land mode) AND a single crisp visit-status pill (**`★ Here`** gold /
+  **`✓ Visited`** mint-sage / **`◇ Unvisited`** cream, suppressing duplicate
+  `★ Here` text on `statNode`) right beside the title in Landmark mode, PLUS
+  fixes the final stale hardcoded `"16/16 Valley Legend"` banner in
+  `src/ui/save-bookmarks-card.ts:254` to live `${s.ribbonTotal}/${s.ribbonTotal}
+  Valley Legend` (`20/20 Valley Legend`) — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/map-fullscreen.css`, `src/ui/map-fullscreen.ts`, or `content/` edits,
+  zero save-version bumps, and zero replay hash drift across all 78 sims.
+- Map Inspector Exploration Progress & Visit Status
+  (`src/ui/map-fullscreen-polish.ts` `141 < 145`,
+  `src/ui/map-fullscreen-polish.css` `182 < 190`, `src/ui/map-fullscreen-hud.ts`
+  `348 <= 355 <= 360`, `src/ui/save-bookmarks-card.ts` `256`):
+  - Exported pure `resolveLandmarkVisitStatus`, `evaluateLandExploration`, and
+    0-churn `createInspectorExploreStatus` (routed cleanly into `ui-overlays`,
+    zero cycles, ARIA 1.2 `role="progressbar"`, `#6b9e56` `:focus-visible`,
+    `@media (forced-colors: active)`, dual Reduced Motion, `-webkit-touch-callout:
+    none`, and wide unobstructed `874×402` phone clearance before zoom controls).
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/persistence/save-slots.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/journal-map.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m503-map-land-progress-1280.jpg`,
+  `m503-map-landmark-status-1280.jpg`, and `m503-map-landmark-status-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 352 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.57 kB`, max
+  non-vendor `426.98 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `100` CSS files guarded), 22/22
+  Chromium & WebKit `journal-map` + `save-slots`, and 5/5 Chromium
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

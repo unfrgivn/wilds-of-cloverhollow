@@ -901,5 +901,10 @@ describe("resilient save queue, preference store, and portable save backup", () 
     expect(block).toContain('BracketLeft: "up"');
     expect(block).toContain('BracketRight: "down"');
     expect(block).toContain("!event.shiftKey ? unshiftedNav[event.code] : undefined");
+
+    const cardSrc = readFileSync("src/ui/save-bookmarks-card.ts", "utf8");
+    expect(cardSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(256);
+    expect(cardSrc).not.toContain("16/16 Valley Legend");
+    expect(cardSrc).toContain("`${s.ribbonTotal}/${s.ribbonTotal} Valley Legend`");
   });
 });

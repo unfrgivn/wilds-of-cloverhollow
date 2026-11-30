@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 504 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Fullscreen Interactive Valley Map Shortcut Tooltips & Decorative Keycap `aria-hidden` Polish + First-Principles `battle-commands.ts` Treat/Message Deduplication & Zero-Cycle `party-follower.ts` Split, Battle Defeat Overlay Unmodified Backspace Browser-Back Guard, Discovery Walkthrough Shift-Safe [/]/A/D & PageUp/PageDown Step Nav + battle-items-inventory/workbench-tiers Splits, Complete 3-of-3 Clubhouse Workbench Tab Banners — `MAGICAL SNACK KITCHEN` Banner with Sue Watercolor Medallion & Bloom Pantry Readiness Meter + Fullscreen Interactive Valley Map Live `Explored N/54` Explorer Stamp Chip, Save Bookmarks WASD Navigation & Modifier-Safe Escape + geometry-polygons/blessings-catalog Splits, Grand Landmark Milestone 500 — 100% Repeat-Safe Activate & Held-`Backspace` Closure Across All Clubhouse & Shrine Overlays, Room Decor `Digit6` Jump, Full 141/141 E2E & iOS Device Build, Historic 100-CSS Permanent Full-A11y Floor & Historic <=360-Line Global `src/` Architecture Gate Across All 607 Non-`types.ts` Modules, Magical Garden One-Tap `🌱 Plant All` + W3C ARIA 1.2 Planter Growth Progressbars & Workbench Tool Upgrades `EXPLORER GEAR MASTERY` Banner with Jordan Medallion, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions + One-Tap Invite Chips, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 505 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Fullscreen Interactive Valley Map Inspector Landmarks Explored Progress Bar (`role="progressbar"`) & Landmark `★ Here`/`✓ Visited`/`◇ Unvisited` Visit-Status Badge + Truthful Live `${ribbonTotal}/${ribbonTotal} Valley Legend` Save Bookmarks Crown Banner, Fullscreen Map Shortcut Tooltips & Keycap `aria-hidden` + battle-commands Deduplication & party-follower Split, Battle Defeat Backspace Browser-Back Guard & Discovery Step Nav, Complete 3-of-3 Clubhouse Workbench Tab Banners & Fullscreen Valley Map Explored Chip, Save Bookmarks WASD Navigation & Modifier-Safe Escape, Grand Landmark Milestone 500 — 100% Repeat-Safe Activate & Held-Backspace Closure, Full 141/141 E2E & iOS Device Build, Historic 100-CSS Permanent Full-A11y Floor & Historic <=360-Line Global `src/` Architecture Gate Across All 607+ Non-`types.ts` Modules, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -5134,7 +5134,7 @@ trunks keep its two exits.
   with `role="progressbar"`, `aria-valuemin="0"`, `aria-valuemax="100"`,
   `aria-valuenow`, shifting to radiant warm gold `.is-complete` + `★ 100%` at
   `100%`, hidden on empty bookmarks, Milestone 388), a golden crowned `100%
-  Valley Explorer` or `16/16 Valley Legend` banner when complete, and `>= 44x44 px` `Play`,
+  Valley Explorer` or live `${ribbonTotal}/${ribbonTotal} Valley Legend` banner (`20/20 Valley Legend`, Milestone 503) when complete, and `>= 44x44 px` `Play`,
   `Copy`, and `Erase` buttons (`Start Fresh Here` on empty cards). `Copy` and
   `Erase` open cozy inline two-step `alertdialog` sub-prompts (`"Copy Bookmark
   N"` target picker; `"Clear Bookmark N?"` with `"Keep bookmark"` focused by
@@ -5292,7 +5292,7 @@ trunks keep its two exits.
   `records?: MinigameRecords` parameter is passed (wired from `minigameRecords.records()` in
   `src/main.ts`, Milestone 232) and all 16 Valley Merit Ribbons are stitched
   (`evaluateMeritRibbons(world, state, records).complete`), it upgrades the crown to
-  `"<area> · ★ 16/16 Valley Legend"`.
+  `"<area> · ★ <ribbonTotal>/<ribbonTotal> Valley Legend"` (`20/20 Valley Legend`).
 - Dev builds log `[cloverhollow] title {mode, options}` (the visible buttons'
   rects, CSS px) when the mode changes; `just ios-smoke` taps New game from
   them on a fresh install and Continue after the relaunch.
@@ -9627,7 +9627,16 @@ trunks keep its two exits.
   `★ 54/54` cleanly beside `Landmarks N [L]` without colliding with `✕ Close` on `874×402` phone,
   unifying the 54-Area Explorer Stamp Book across all 3 world-navigation surfaces; Milestone 499),
   and an Inspector Landmark Tour Pager (`.map-fs-tour` `‹ N/M ›`, `>= 44×44 px`
-  on touch, backed by pure `stepFullscreenLandmark` & `formatLandmarkPosition`) lets players step
+  on touch, backed by pure `stepFullscreenLandmark` & `formatLandmarkPosition`) paired with live
+  Inspector exploration feedback (`createInspectorExploreStatus` in `src/ui/map-fullscreen-polish.{ts,css}`,
+  Milestone 503): in Land mode, a compact `.map-fs-land-progress` strip between summary and objectives
+  shows per-Land revealed landmark progress (`evaluateLandExploration`: `Explored N/M Landmarks` or
+  radiant gold `.is-complete` `★ M/M Landmarks Explored!`) with an emerald-to-gold W3C ARIA 1.2
+  `role="progressbar"` track (`aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`, `aria-label`);
+  in Landmark mode, `.map-fs-land-progress` hides and a compact header `.map-fs-visit-badge`
+  (`resolveLandmarkVisitStatus`: gold `★ Here`, mint-sage `✓ Visited`, or cream `◇ Unvisited` with
+  `data-visit="here|visited|unvisited"`) shows visit status while suppressing duplicate `"★ Here"`
+  in `.map-fs-inspector-stat`. Stepping through landmarks lets players tour
   circularly through every revealed landmark while smoothly panning/zooming to `>= 1.5x` with a
   double golden-emerald selected-landmark halo (static under Reduced Motion). Players explore with
   pointer drag (6 px threshold + pointer capture), two-finger pinch-to-zoom and pan, wheel/trackpad

@@ -16653,6 +16653,46 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, `tests/unit/platform/render-camera.test.ts`, `tests/unit/tooling/purity.test.ts`, and Chromium & WebKit domain e2e (`journal-map`, `economy-clubhouse`, `dialogue-cutscenes`).
 - Gates: full `just check` (`25/25` domain unit files / `339/339` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `178.59 kB`, max app chunk `render-engine` `426.39 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `98` CSS files guarded), and 24/24 Chromium & WebKit (`journal-map`, `economy-clubhouse`, `dialogue-cutscenes`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 493: 100% 73-of-73 Critterpedia Field Note Plaque Closure (`is-critter` Wild Critter Field Scout & Bond Plaque) + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts (`"workbench-craft"`, `"decor-style"`) **Status:** ✅ Completed (2026-11-29)
+- Completes bespoke storybook bottom plaques across **ALL 73-of-73 Field Note
+  Inspection Cards** (41 Critter Stickers + 6 Fish + 13 Arcade Prizes + 13
+  Keepsakes) by adding a sage-meadow-to-butter-gold **`FIELD SCOUT · CRITTER
+  BOND`** plaque for all owned non-boss Wild Critter Stickers (showing live
+  Old Friend bond progress / golden `★ Old Friend!` crown and `bestiaryRegionHint`,
+  strictly returning `null` for unowned stickers), AND blooms pooled 8-sprite
+  pastel watercolor bursts whenever Fae closes the Clubhouse Workbench after
+  crafting/upgrading/harvesting (`"workbench-craft"`) or closes Room Decor
+  after restyling her Bedroom/Clubhouse (`"decor-style"`) — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/ui/battle*`,
+  `src/ui/journal-field-note-data.ts`, or `content/` edits, zero extra Pixi
+  containers or idle draw calls, zero save-version bumps, and zero replay hash
+  drift across all 78 sims.
+- Wild Critter Bond Plaque (`src/ui/journal-field-note-extra.ts` `165 < 195`,
+  `src/ui/journal-field-note-extra.css` `121 < 125`):
+  - Extended `FieldNoteExtraKind` with `| "critter"` and added scoped compact
+    sticker-card spacing guaranteeing zero vertical/horizontal overflow across
+    both `1280×720` and `874×402`.
+- Overworld Clubhouse Craft & Decor Bursts (`src/render/overworld-tool-vfx.ts`
+  `123 < 140`, `src/shell/tick-effects.ts` `254 < 255`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "workbench-craft" | "decor-style"`
+    (8 framing sprites in the 32-sprite pool, strict `rotation: 0` static
+    Reduced-Motion parity) and exported pure `snapshotClubhouseActivity` &
+    `clubhouseCloseBurstKind`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/persistence/journal-albums.test.ts`,
+  `tests/unit/economy/garden-workbench.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/economy-clubhouse.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m491-decor-style-burst-1280.jpg`,
+  `m491-field-note-critter-1280.jpg`, and `m491-field-note-critter-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 340 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.55 kB`, max
+  non-vendor `426.92 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`), 18/18 Chromium & WebKit
+  `economy-clubhouse` + `journal-map`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
 
 
 

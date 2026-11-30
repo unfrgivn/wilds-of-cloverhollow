@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { areaConnectionErrors, hiddenPositions } from "../../../src/content/area-checks";
 import {
@@ -64,7 +65,22 @@ import {
   setInkVariables,
   type InkFacts,
 } from "../../../src/core/ink";
+import {
+  computeOverworldHealBurst,
+  HEAL_BURST_TINTS,
+  type HealBurstParticle,
+} from "../../../src/render/overworld-heal-vfx";
+import {
+  emitToolBurst,
+  isToolBurstKind,
+  TOOL_BURST_TICKS,
+  TOOL_BURST_TINTS,
+} from "../../../src/render/overworld-tool-vfx";
 import { computeLanternVisuals } from "../../../src/render/view-projections";
+import {
+  clubhouseCloseBurstKind,
+  snapshotClubhouseActivity,
+} from "../../../src/shell/tick-effects";
 
 const content = loadContent();
 const { world } = content;
@@ -736,4 +752,76 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
     ).toEqual([]);
     expect(hiddenPositions(club, world.tunables.playerRadius)).toEqual([]);
   }, 30_000);
+
+  it("classifies Clubhouse close bursts & evaluates workbench-craft and decor-style VFX", () => {
+    const base = createState(world, fixtureOf("clubhouse"));
+    const before = snapshotClubhouseActivity(base);
+    expect(clubhouseCloseBurstKind(before, snapshotClubhouseActivity(base))).toBeNull();
+
+    const upgraded = snapshotClubhouseActivity({ ...base, toolTiers: { lantern: 2 } });
+    expect(clubhouseCloseBurstKind(before, upgraded)).toBe("workbench-craft");
+
+    const crafted = snapshotClubhouseActivity({ ...base, treats: { "starberry-mac": 1 } });
+    expect(clubhouseCloseBurstKind(before, crafted)).toBe("workbench-craft");
+
+    const harvested = snapshotClubhouseActivity({
+      ...base,
+      garden: { beds: gardenBeds(base), blooms: { sunberry: 2 } },
+    });
+    expect(clubhouseCloseBurstKind(before, harvested)).toBe("workbench-craft");
+
+    const styled = snapshotClubhouseActivity({
+      ...base,
+      decor: { swatch: "starlight-cozy", unlockedSwatches: ["classic", "starlight-cozy"] },
+    });
+    expect(clubhouseCloseBurstKind(before, styled)).toBe("decor-style");
+    expect(
+      clubhouseCloseBurstKind(before, { ...styled, toolTiers: upgraded.toolTiers }),
+    ).toBe("workbench-craft");
+
+    expect(TOOL_BURST_TINTS["workbench-craft"]).toEqual([
+      0xffe478, 0x9be8be, 0xffc668, 0x8be2f7, 0xfff5c4,
+    ]);
+    expect(TOOL_BURST_TINTS["decor-style"]).toEqual([
+      0xffa8c8, 0xffe478, 0xd4b6fa, 0xfff5c4, 0x9be8be,
+    ]);
+
+    const anchor: Point = { x: 640, y: 420 };
+    for (const kind of ["workbench-craft", "decor-style"] as const) {
+      expect(isToolBurstKind(kind)).toBe(true);
+      expect(HEAL_BURST_TINTS[kind]).toEqual(TOOL_BURST_TINTS[kind]);
+
+      const direct: HealBurstParticle[] = [];
+      emitToolBurst(direct, anchor, 8, kind, false);
+      const viaHeal = computeOverworldHealBurst([anchor], 8, kind, false);
+      expect(viaHeal).toEqual(direct);
+      expect(viaHeal).toHaveLength(8);
+      expect(viaHeal.filter((p) => p.sprite === "softGlow")).toHaveLength(1);
+      expect(viaHeal.filter((p) => p.sprite === "energyRing")).toHaveLength(1);
+      expect(viaHeal.filter((p) => p.sprite === "sparkle")).toHaveLength(4);
+      expect(viaHeal.filter((p) => p.sprite === "heart")).toHaveLength(2);
+
+      const rmEarly = computeOverworldHealBurst([anchor], 4, kind, true);
+      const rmMid = computeOverworldHealBurst([anchor], 16, kind, true);
+      expect(rmEarly).toHaveLength(8);
+      expect(rmEarly.every((p) => p.rotation === 0)).toBe(true);
+      expect(
+        rmEarly.map((p) => [p.sprite, p.x, p.y, p.scale]),
+      ).toEqual(rmMid.map((p) => [p.sprite, p.x, p.y, p.scale]));
+      expect(computeOverworldHealBurst([anchor], TOOL_BURST_TICKS, kind, false)).toEqual([]);
+    }
+
+    const healVfxLines = readFileSync("src/render/overworld-heal-vfx.ts", "utf8")
+      .trimEnd()
+      .split("\n").length;
+    const toolVfxLines = readFileSync("src/render/overworld-tool-vfx.ts", "utf8")
+      .trimEnd()
+      .split("\n").length;
+    const tickLines = readFileSync("src/shell/tick-effects.ts", "utf8")
+      .trimEnd()
+      .split("\n").length;
+    expect(healVfxLines).toBeLessThan(265);
+    expect(toolVfxLines).toBeLessThan(140);
+    expect(tickLines).toBeLessThan(255);
+  });
 });

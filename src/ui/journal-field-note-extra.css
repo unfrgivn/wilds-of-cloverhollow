@@ -29,6 +29,31 @@
   background: linear-gradient(180deg, #fff6f9 0%, #fae3ec 100%);
 }
 
+.journal-field-extra-plaque.is-critter {
+  background: linear-gradient(180deg, #f4fbf3 0%, #dff2dd 100%);
+}
+.journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden])) {
+  padding: 10px 52px 10px 16px;
+}
+.journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden]))
+  .journal-field-name { font-size: 18px; line-height: 1.15; }
+.journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden]))
+  .journal-field-sub { margin-bottom: 4px; padding-bottom: 3px; font-size: 12px; }
+.journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden]))
+  .journal-field-meta { gap: 2px; }
+.journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden]))
+  .journal-field-feeling,
+.journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden]))
+  .journal-field-love-pill { font-size: 11px; padding: 1px 6px; }
+.journal-field-note[data-field-kind="sticker"]:has(.journal-field-extra-plaque:not([hidden]))
+  .journal-field-blurb { margin-top: 4px; padding-top: 4px; font-size: 11px; line-height: 1.2; }
+.journal-field-note[data-field-kind="sticker"] .journal-field-extra-plaque {
+  margin-top: 5px; padding: 4px 8px 5px;
+}
+.journal-field-note[data-field-kind="sticker"] .journal-field-extra-summary {
+  margin-top: 2px; font-size: 11px; line-height: 1.2;
+}
+
 .journal-field-extra-plaque.is-complete {
   background: linear-gradient(180deg, #fff9d8 0%, #fae28c 100%);
   box-shadow: inset 0 0 0 1px #d9a028, 0 1px 0 #47321f2e;

@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 492 + Phase D + PR #80/#81/#82 Complete: Critterpedia Field Note Inspection Modal Repeat-Safe [/]/Home/End/Backspace & Vertical Scroll Ergonomics + 98-CSS Permanent A11y Floor Certification + Pure Zero-Cycle clubhouse-decor-glow.ts & camera-tags.ts Headroom Splits, 3-of-3 Battle Sub-Tray W3C ARIA 1.2 aria-describedby Live-Footer Linking & Historic <=365-Line Global src/ Architecture Gate Across All 594 Non-types.ts Modules + iOS Device Build, Critterpedia Field Note Enrichment Plaques — Bubblegum Bay Fish Live Sky Forecast Plaque, Boss Sticker Live Dream Encore Mastery & Phase-2 Plaque with §1.2 Secrecy, Arcade Prize Plush Shelf Progress Plaque, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, New Party Skill Learned Celebration Toast, Classic JRPG Party Member Joined Toast & Burst VFX, Rainbow Star Gem Found Toast, Heart-to-Heart Memory Shared Toast & Burst VFX, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 493 + Phase D + PR #80/#81/#82 Complete: 100% 73-of-73 Critterpedia Field Note Plaque Closure (`is-critter` Wild Critter Field Scout & Bond Plaque) + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts (`workbench-craft`, `decor-style`), Critterpedia Field Note Modal Repeat-Safe [/]/Home/End/Backspace & Vertical Scroll Ergonomics + 98-CSS Floor, 3-of-3 Battle Sub-Tray ARIA aria-describedby Linking & Historic <=365-Line Global src/ Gate Across All 594 Modules + iOS Device Build, Critterpedia Field Note Enrichment Plaques, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book with Golden ★ FIRST VISIT · N/54 Area Arrival Banner Stamp & Live World Explorer Atlas Explored · N/54 Passport + ✓ Visited Card Stamps, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2312,8 +2312,16 @@ ios/            Capacitor iOS project (from Milestone 4).
   `softGlow` + dual concentric lavender & warm-gold `energyRing`s + 4 ascending
   starlight `sparkle`s + 1 celebratory rose `heart`, `8` sprites total, firing
   around Fae as she steps back out to the Wildlife Sanctuary Shrine when
-  `previous.battle?.encore !== undefined && previous.battle.phase === "reward" && state.battle === null`)
-  in `src/shell/tick-effects.ts`),
+  `previous.battle?.encore !== undefined && previous.battle.phase === "reward" && state.battle === null`),
+  and in Milestone 491 Clubhouse Inventor Workbench crafting/upgrades/garden harvests
+  (`"workbench-craft"`: `[0xffe478, 0x9be8be, 0xffc668, 0x8be2f7, 0xfff5c4]`, `8` sprites:
+  inventor-gold `softGlow`, expanding mint `energyRing`, `4` rising pastel `sparkle`s, and `2`
+  above-crown `heart`s) and Bedroom/Clubhouse Room Decor styling sessions (`"decor-style"`:
+  `[0xffa8c8, 0xffe478, 0xd4b6fa, 0xfff5c4, 0x9be8be]`, `8` sprites: cozy gold `softGlow`,
+  expanding rose `energyRing`, `4` rising pastel `sparkle`s, and `2` above-crown `heart`s),
+  classified purely by `snapshotClubhouseActivity` & `clubhouseCloseBurstKind` when
+  `clubhouseHub.isAnyOpen()` closes back into Fae's room with actual craft/decor changes (firing
+  nothing on no-change browse & close) in `src/shell/tick-effects.ts`),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
@@ -10223,7 +10231,19 @@ trunks keep its two exits.
         `DREAM ENCORE · SHRINE BOSS`, live `Phase 2: <phaseTitle>` from
         `bossPhase2Profile` (strictly masked to `Dream Memory Rematch` on
         `hooded-kid` per §1.2 Milo secrecy), live star pips (`★★☆ · 2/3 ★`),
-        and Shrine rematch/mastery status; returns `null` for non-boss critters.
+        and Shrine rematch/mastery status.
+      - **Wild Critter Stickers** (Milestone 491, `.is-critter`, soft sage-meadow
+        gradient `#f4fbf3 -> #dff2dd` turning radiant butter-gold `.is-complete`
+        when `oldFriend === true`, completing 100% 73-of-73 Field Note Inspection
+        Cards across 41 Critter Stickers + 6 Fish + 13 Arcade Prizes + 13 Keepsakes):
+        resolves only when `sticker.owned === true` and `sticker.fieldNote !== null`
+        (unowned/mystery stickers stay strictly spoiler-free and return `null`),
+        displaying `FIELD SCOUT · CRITTER BOND`, bond milestone heading
+        (`Old Friend Bond Reached!` / `Almost Old Friends!` / `Budding Valley Friendship`),
+        live `★ Old Friend!` or `N Calm(s)` pill badge, and spoiler-safe region
+        habitat hint via `bestiaryRegionHint(item.id)` (`accent: "#5c9e64"`), with
+        compact sticker-card vertical spacing so both `1280×720` desktop and
+        `874×402` phone touch fit with zero vertical overflow or clipping.
       - **Arcade Prizes** (`.is-prize`, blush rose-gold, turning radiant gold
         `.is-complete` at full set): displays `PLUSH COLLECTION · BEDROOM SHELF`,
         live `N/13 Plushes` or `★ 13/13 Complete!` badge, and Bedroom Shelf Room

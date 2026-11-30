@@ -1,10 +1,11 @@
 import "./journal-field-note-extra.css";
 import { element, setAttribute, setText } from "./dom";
 import type { InspectedJournalItem, JournalFieldNoteSource } from "./journal-field-note-data";
+import { bestiaryRegionHint } from "../core/bestiary";
 import { bossPhase2Profile } from "../core/boss-ai";
 import { fishWeatherBonus } from "../core/weather-effects";
 
-export type FieldNoteExtraKind = "fish" | "encore" | "prize";
+export type FieldNoteExtraKind = "fish" | "encore" | "prize" | "critter";
 
 export type FieldNoteExtraSpec = {
   kind: FieldNoteExtraKind; eyebrow: string; title: string; badge: string;
@@ -54,7 +55,7 @@ export function fishWeatherFieldExtra(fishId: string): FieldNoteExtraSpec {
   };
 }
 
-/** Projects live enrichment plaque data for Fish, Boss Stickers, and Arcade Prizes (null else). */
+/** Projects live enrichment plaque data for Fish, Critter/Boss Stickers & Prizes (null else). */
 export function resolveFieldNoteExtra(
   item: InspectedJournalItem | null,
   view: JournalFieldNoteSource | null,
@@ -65,7 +66,25 @@ export function resolveFieldNoteExtra(
   if (item.kind === "sticker") {
     const bossId = STICKER_TO_ENCORE_ID[item.id] ?? item.id;
     const boss = view.encoreSummary?.entries.find((entry) => entry.id === bossId);
-    if (boss === undefined) return null;
+    if (boss === undefined) {
+      const sticker = view.stickers.find((s) => s.id === item.id);
+      const note = sticker?.fieldNote ?? null;
+      if (sticker?.owned !== true || note === null) return null;
+      const oldFriend = note.oldFriend;
+      return {
+        kind: "critter",
+        eyebrow: "FIELD SCOUT · CRITTER BOND",
+        title: oldFriend
+          ? "Old Friend Bond Reached!"
+          : note.calms >= 2
+            ? "Almost Old Friends!"
+            : "Budding Valley Friendship",
+        badge: oldFriend ? "★ Old Friend!" : `${note.calms} ${note.calms === 1 ? "Calm" : "Calms"}`,
+        summary: bestiaryRegionHint(item.id),
+        accent: "#5c9e64",
+        complete: oldFriend,
+      };
+    }
     const maxStars = boss.maxStars > 0 ? boss.maxStars : 3;
     const stars = Math.max(0, Math.min(maxStars, boss.stars));
     const pips = "★".repeat(stars) + "☆".repeat(maxStars - stars);
@@ -131,6 +150,7 @@ export function createFieldNoteExtraPlaque(): FieldNoteExtraPlaque {
       root.classList.toggle("is-fish", spec.kind === "fish");
       root.classList.toggle("is-encore", spec.kind === "encore");
       root.classList.toggle("is-prize", spec.kind === "prize");
+      root.classList.toggle("is-critter", spec.kind === "critter");
       root.classList.toggle("is-complete", complete);
       setAttribute(root, "data-extra-kind", spec.kind);
       root.style.borderLeftColor = spec.accent;

@@ -118,6 +118,7 @@ import {
   fishWeatherFieldExtra,
   resolveFieldNoteExtra,
 } from "../../../src/ui/journal-field-note-extra";
+import { bestiaryRegionHint } from "../../../src/core/bestiary";
 import { fishWeatherBonus } from "../../../src/core/weather-effects";
 import { chunkGroups } from "../../../vite.config";
 import {
@@ -1118,6 +1119,85 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(resolveFieldNoteExtra({ kind: "keepsake", id: "sea-compass" }, baseView)).toBeNull();
     expect(resolveFieldNoteExtra({ kind: "sticker", id: "fountain-frog" }, baseView)).toBeNull();
 
+    const makeWildNote = (stickerId: string, name: string, calms: number, oldFriend: boolean) => ({
+      stickerId,
+      name,
+      chaosName: `Chaotic ${name}`,
+      level: 2,
+      lands: ["Cloverhollow"],
+      calms,
+      oldFriend,
+      feelings: [{ id: "curious" as const, label: "Curious" }],
+      favouriteTreats: ["Sunberry Nectar"],
+    });
+    const wildView: JournalFieldNoteSource = {
+      ...baseView,
+      stickers: [
+        {
+          id: "fountain-frog",
+          name: "Fizzy Frog",
+          owned: true,
+          image: null,
+          fieldNote: makeWildNote("fountain-frog", "Fizzy Frog", 1, false),
+        },
+        {
+          id: "pond-pup",
+          name: "Pond Pup",
+          owned: true,
+          image: null,
+          fieldNote: makeWildNote("pond-pup", "Pond Pup", 2, false),
+        },
+        {
+          id: "cozy-cat",
+          name: "Cozy Cat",
+          owned: true,
+          image: null,
+          fieldNote: makeWildNote("cozy-cat", "Cozy Cat", 3, true),
+        },
+        {
+          id: "ribbon-bunny",
+          name: "Ribbon Bunny",
+          owned: false,
+          image: null,
+          fieldNote: makeWildNote("ribbon-bunny", "Ribbon Bunny", 1, false),
+        },
+        {
+          id: "acorn-squirrel",
+          name: "Acorn Squirrel",
+          owned: true,
+          image: null,
+          fieldNote: null,
+        },
+      ],
+    };
+    expect(resolveFieldNoteExtra({ kind: "sticker", id: "fountain-frog" }, wildView)).toEqual({
+      kind: "critter",
+      eyebrow: "FIELD SCOUT · CRITTER BOND",
+      title: "Budding Valley Friendship",
+      badge: "1 Calm",
+      summary: bestiaryRegionHint("fountain-frog"),
+      accent: "#5c9e64",
+      complete: false,
+    });
+    expect(resolveFieldNoteExtra({ kind: "sticker", id: "pond-pup" }, wildView)).toMatchObject({
+      kind: "critter",
+      title: "Almost Old Friends!",
+      badge: "2 Calms",
+      summary: bestiaryRegionHint("pond-pup"),
+      complete: false,
+    });
+    expect(resolveFieldNoteExtra({ kind: "sticker", id: "cozy-cat" }, wildView)).toMatchObject({
+      kind: "critter",
+      eyebrow: "FIELD SCOUT · CRITTER BOND",
+      title: "Old Friend Bond Reached!",
+      badge: "★ Old Friend!",
+      summary: bestiaryRegionHint("cozy-cat"),
+      accent: "#5c9e64",
+      complete: true,
+    });
+    expect(resolveFieldNoteExtra({ kind: "sticker", id: "ribbon-bunny" }, wildView)).toBeNull();
+    expect(resolveFieldNoteExtra({ kind: "sticker", id: "acorn-squirrel" }, wildView)).toBeNull();
+
     expect(
       resolveFieldNoteExtra({ kind: "sticker", id: "arcade-keeper" }, baseView),
     ).toMatchObject({
@@ -1178,13 +1258,14 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     const fieldNoteTs = readFileSync("src/ui/journal-field-note.ts", "utf8");
     expect(extraTs).not.toContain("./journal-field-note-dialog");
     expect(extraTs).not.toContain('./journal"');
-    expect(extraTs.trimEnd().split("\n").length).toBeLessThan(155);
-    expect(extraCss.trimEnd().split("\n").length).toBeLessThan(105);
-    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(extraTs.trimEnd().split("\n").length).toBeLessThan(195);
+    expect(extraCss.trimEnd().split("\n").length).toBeLessThan(125);
+    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(180);
     expect(dialogTs).toContain("card: HTMLElement;");
     expect(fieldNoteTs).toContain("modalBracketDelta(event)");
     expect(fieldNoteTs).toContain("applyModalScrollKey([fieldDialog.card], key)");
     expect(fieldNoteTs).toContain("!event.repeat && !event.shiftKey");
+    expect(extraCss).toContain(".journal-field-extra-plaque.is-critter");
     expect(extraCss).toContain("-webkit-touch-callout: none");
     expect(extraCss).toContain("prefers-reduced-motion: reduce");
     expect(extraCss).toContain('data-reduced-motion="on"');

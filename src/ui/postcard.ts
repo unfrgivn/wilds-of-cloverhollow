@@ -4,7 +4,8 @@ import { getPostcardFrame, postcardFrameSpec, stepPostcardFrame, subscribePostca
 import { getPostcardStamp, POSTCARD_STAMP_META, stepPostcardStamp, subscribePostcardStamp,
   type PostcardStampId } from "../platform/postcard-stamps";
 import { getCozyWeatherMode, subscribeCozyWeather } from "../platform/weather-prefs";
-import { element } from "./dom";
+import { element, setText } from "./dom";
+import { createPausableToastTimer } from "./toast-pause";
 import type { PostcardDeliveryResult } from "./postcard-delivery";
 import { cameraIcon, gridIcon, photoFrameIcon, photoStampIcon, weatherSkyIcon } from
   "./postcard-icons";
@@ -94,15 +95,15 @@ export function createPhotoToast(root: HTMLElement): {
   const node = element("div", "photo-toast", root);
   node.setAttribute("role", "status"); node.setAttribute("aria-live", "polite");
   node.setAttribute("aria-atomic", "true"); node.hidden = true;
-  let timer = 0;
+  const textEl = element("span", "photo-toast-text", node);
   const hide = (): void => {
-    window.clearTimeout(timer); timer = 0;
-    node.classList.remove("is-visible"); node.hidden = true;
+    node.classList.remove("is-visible"); node.hidden = true; toastTimer.clear();
   };
+  const toastTimer = createPausableToastTimer(node, hide);
   const show = (text: string): void => {
-    window.clearTimeout(timer); node.textContent = text; node.hidden = false;
+    toastTimer.clear(); setText(textEl, text); node.hidden = false;
     node.classList.remove("is-visible"); void node.offsetWidth; node.classList.add("is-visible");
-    timer = window.setTimeout(hide, PHOTO_TOAST_DURATION_MS);
+    toastTimer.start(PHOTO_TOAST_DURATION_MS);
   };
   subscribePostcardFrame((frame) => {
     if (document.documentElement.dataset.photo === "on")

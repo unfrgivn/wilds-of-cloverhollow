@@ -611,13 +611,58 @@ describe("pointer-hold check classification and lane resolution", () => {
 
     const checksV2Src = readFileSync("src/ui/battle-checks-v2.ts", "utf8");
     const checksV2RenderSrc = readFileSync("src/ui/battle-checks-v2-render.ts", "utf8");
-    expect(checksV2RenderSrc.trimEnd().split("\n").length).toBeLessThan(160);
-    expect(checksV2Src.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(checksV2RenderSrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(checksV2RenderSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(310);
+    expect(checksV2Src.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(checksV2Src.trimEnd().split("\n").length).toBeLessThanOrEqual(310);
     expect(checksV2RenderSrc).not.toMatch(/from\s+["']\.\/battle-checks-v2["']/);
     expect(checksV2Src).toContain('from "./battle-checks-v2-render"');
     expect(checksV2RenderSrc).toContain("setPointerCapture");
     expect(checksV2RenderSrc).toContain('setAttribute("aria-hidden", "true")');
     expect(checksV2RenderSrc).toContain('button.type = "button"');
+    // Track E7 V2 Battle Action-Checks ARIA 1.2 role="progressbar" & input-mode tooltips (M554)
+    expect(checksV2Src).toContain('whichTimer.setAttribute("role", "progressbar")');
+    expect(checksV2Src).toContain(
+      'whichTimer.setAttribute("aria-label", "Cup pick time remaining")',
+    );
+    expect(checksV2Src).toContain(
+      'setAttribute(whichTimer, "aria-valuenow", String(Math.round(timeRatio * 100)))',
+    );
+    expect(checksV2Src).toContain(
+      "pickable ? `Pick cup ${slot + 1} (${slot + 1})` : `Cup ${slot + 1}`",
+    );
+    expect(checksV2Src).toContain('whackDots.setAttribute("role", "progressbar")');
+    expect(checksV2Src).toContain(
+      'setAttribute(whackDots, "aria-valuemax", String(Math.max(1, view.results.length)))',
+    );
+    expect(checksV2Src).toContain('setAttribute(whackDots, "aria-valuenow", String(hits))');
+    expect(checksV2Src).toContain(
+      'setAttribute(whackDots, "aria-label", `Whack hits: ${hits} of ${view.results.length}`)',
+    );
+    expect(checksV2Src).toContain(
+      "`${entry.meta.label} (${whackKeyCap(entry.meta.slot, inputMode)})`",
+    );
+    expect(checksV2RenderSrc).toContain('spinPhase.setAttribute("role", "status")');
+    expect(checksV2RenderSrc).toContain('spinPhase.setAttribute("aria-live", "polite")');
+    expect(checksV2RenderSrc).toContain('spinPhase.setAttribute("aria-atomic", "true")');
+    expect(checksV2RenderSrc).toContain('spinBeads.setAttribute("role", "progressbar")');
+    expect(checksV2RenderSrc).toContain(
+      'setAttribute(spinBeads, "aria-valuemax", String(Math.max(1, view.spinsNeeded)))',
+    );
+    expect(checksV2RenderSrc).toContain(
+      "`Lasso spin progress: ${spinProgress} of ${view.spinsNeeded}`",
+    );
+    expect(checksV2RenderSrc).toContain('spinTimer.setAttribute("role", "progressbar")');
+    expect(checksV2RenderSrc).toContain(
+      'spinTimer.setAttribute("aria-label", "Spin time remaining")',
+    );
+    expect(checksV2RenderSrc).toContain(
+      'setAttribute(spinTimer, "aria-valuenow", String(Math.round(spinRatio * 100)))',
+    );
+    expect(checksV2RenderSrc).toContain("button.title = `${petal.label} (${petal.arrow})`;");
+    expect(checksV2RenderSrc).toContain(
+      'inputMode === "gamepad" ? "Snag lasso now (A)" : "Snag lasso now (Space / Enter / Z)"',
+    );
     const matchedChecksV2 = [...chunkGroups]
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/battle-checks-v2-render.ts"));

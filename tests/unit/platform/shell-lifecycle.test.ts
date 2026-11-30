@@ -452,7 +452,7 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(celebrationsSrc).not.toContain("./overworld-feedback'");
   });
 
-  it("wires WCAG 2.2.1 hover/focus pause & hairline bar across all 7 overworld toasts", () => {
+  it("wires WCAG 2.2.1 hover/focus pause & hairline bar across all 9 transient toasts", () => {
     expect(TOAST_RESUME_GRACE_MS).toBe(600);
     expect(typeof createPausableToastTimer).toBe("function");
 
@@ -461,8 +461,11 @@ describe("dynamic document title, serialized area loader, and discovery card lif
 
     const pauseTs = readFileSync("src/ui/toast-pause.ts", "utf8");
     expect(countLines("src/ui/toast-pause.ts")).toBeLessThan(85);
-    expect(pauseTs).not.toMatch(/from\s+["']\.\/(?:ribbon|blessing|heart|gem|party|skill)-toast/);
+    expect(pauseTs).not.toMatch(
+      /from\s+["']\.\/(?:ribbon|blessing|heart|gem|party|skill|save)-toast/,
+    );
     expect(pauseTs).not.toContain("overworld-vitals");
+    expect(pauseTs).not.toContain("postcard");
     expect(pauseTs).not.toMatch(/journal-/);
     for (const ev of ['"mouseenter"', '"mouseleave"', '"focusin"', '"focusout"']) {
       expect(pauseTs, `toast-pause binds ${ev}`).toContain(ev);
@@ -474,9 +477,9 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     const toasts = [
       "src/ui/ribbon-toast.ts", "src/ui/blessing-toast.ts", "src/ui/heart-toast.ts",
       "src/ui/gem-toast.ts", "src/ui/party-toast.ts", "src/ui/skill-toast.ts",
-      "src/ui/overworld-vitals.ts",
+      "src/ui/overworld-vitals.ts", "src/ui/save-toast.ts", "src/ui/postcard.ts",
     ];
-    expect(toasts).toHaveLength(7);
+    expect(toasts).toHaveLength(9);
     for (const file of toasts) {
       const src = readFileSync(file, "utf8");
       expect(src, `${file} imports createPausableToastTimer`).toContain(
@@ -502,14 +505,45 @@ describe("dynamic document title, serialized area loader, and discovery card lif
     expect(vitalsSrc).not.toContain("window.setTimeout");
     expect(vitalsSrc).not.toContain("window.clearTimeout");
 
+    const saveToastSrc = readFileSync("src/ui/save-toast.ts", "utf8");
+    expect(countLines("src/ui/save-toast.ts")).toBeLessThan(115);
+    expect(countLines("src/ui/save-toast.ts")).toBeLessThanOrEqual(310);
+    expect(saveToastSrc).toContain('toast.classList.add("is-interactive")');
+    expect(saveToastSrc).toContain('setAttribute(toast, "tabindex", "0")');
+    expect(saveToastSrc).toContain(
+      'setAttribute(toast, "title", "Click or press Enter to dismiss")',
+    );
+    expect(saveToastSrc).toContain(
+      "if (toast.hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;",
+    );
+    expect(saveToastSrc).toContain(
+      'if (event.key === "Enter" || event.key === " " || event.key === "Escape")',
+    );
+    expect(saveToastSrc).not.toContain("window.setTimeout");
+    expect(saveToastSrc).not.toContain("window.clearTimeout");
+
+    const postcardSrc = readFileSync("src/ui/postcard.ts", "utf8");
+    expect(countLines("src/ui/postcard.ts")).toBeLessThan(238);
+    expect(countLines("src/ui/postcard.ts")).toBeLessThanOrEqual(310);
+    expect(postcardSrc).toContain('const textEl = element("span", "photo-toast-text", node);');
+    expect(postcardSrc).toContain("const toastTimer = createPausableToastTimer(node, hide);");
+    expect(postcardSrc).toContain("setText(textEl, text)");
+    expect(postcardSrc).not.toContain("node.textContent = text");
+
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));
     expect(cssFiles.length).toBeGreaterThanOrEqual(105);
 
     const pauseCss = readFileSync("src/ui/toast-pause.css", "utf8");
-    expect(countLines("src/ui/toast-pause.css")).toBeLessThan(65);
+    expect(countLines("src/ui/toast-pause.css")).toBeLessThan(80);
     expect(pauseCss).toContain(".overworld-heal-toast");
+    expect(pauseCss).toContain(".save-toast, .photo-toast");
+    expect(pauseCss).toContain(".save-toast > .toast-pause-bar");
+    expect(pauseCss).toContain(".photo-toast > .toast-pause-bar");
     expect(pauseCss).toContain(".overworld-heal-toast.is-interactive");
+    expect(pauseCss).toContain(".save-toast.is-interactive");
+    expect(pauseCss).toContain(':root[data-touch="on"] .save-toast { pointer-events: none; }');
     expect(pauseCss).toContain(".overworld-heal-toast.is-interactive:focus-visible");
+    expect(pauseCss).toContain(".save-toast.is-interactive:focus-visible");
     expect(pauseCss).toContain("animation-play-state: paused");
     expect(pauseCss).toContain(":focus-visible");
     expect(pauseCss).toContain("#6b9e56");

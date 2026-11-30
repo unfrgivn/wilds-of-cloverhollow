@@ -2262,4 +2262,193 @@ test.describe("advanced battle systems", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "@smoke Track E7 V2 battle action-checks expose ARIA 1.2 progressbars & input-mode tooltips",
+    async ({ page }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto("/cloverhollow/ui-gallery.html?state=battle-timing&touch=0");
+      await page.waitForFunction(
+        () => document.querySelector("#gallery[data-ready='true']") !== null,
+      );
+
+      const crop = (x: number, y: number) => ({
+        src: "assets/battle/battle-checks-v2.webp",
+        frame: { x, y, w: 160, h: 160 },
+        atlas: { w: 640, h: 640 },
+      });
+
+      // 1. Which-One cup shuffle: timer progressbar + pickable vs non-pickable cup tooltips.
+      await page.evaluate(
+        (art) => {
+          window.__stickerGallery.renderCheck({
+            kind: "which-one",
+            x: 640,
+            y: 330,
+            cupSize: 108,
+            cupSpacing: 146,
+            phase: "pick",
+            hidingCup: 1,
+            cupSlots: [0, 1, 2],
+            activeSwap: null,
+            cursor: 1,
+            picked: null,
+            targetSlot: 1,
+            time: 0.65,
+            revealProgress: 0,
+            cups: [art.mint, art.butter, art.sky],
+            star: art.star,
+            grade: null,
+            hint: "Watch the shuffling cups, then pick where it's hiding!",
+            hintAt: { x: 640, y: 470 },
+          });
+        },
+        {
+          mint: crop(0, 0),
+          butter: crop(160, 0),
+          sky: crop(320, 0),
+          star: crop(480, 0),
+        },
+      );
+      const whichTimer = page.locator('.battle-which-one-timer[role="progressbar"]');
+      await expect(whichTimer).toBeVisible();
+      await expect(whichTimer).toHaveAttribute("aria-valuemin", "0");
+      await expect(whichTimer).toHaveAttribute("aria-valuemax", "100");
+      await expect(whichTimer).toHaveAttribute("aria-valuenow", "65");
+      await expect(whichTimer).toHaveAttribute("aria-label", "Cup pick time remaining");
+      for (const idx of [0, 1, 2] as const) {
+        await expect(page.locator(`.battle-which-one-cup.is-cup-${idx}`)).toHaveAttribute(
+          "title",
+          `Pick cup ${idx + 1} (${idx + 1})`,
+        );
+      }
+
+      // 2. Whack-a-Ticket: dots progressbar + input-mode slot keycap tooltips.
+      await page.evaluate(
+        (art) => {
+          window.__stickerGallery.renderCheck({
+            kind: "whack",
+            x: 640,
+            y: 330,
+            slotSize: 78,
+            spread: 98,
+            activeSlot: "right",
+            activeIndex: 2,
+            activeProgress: 0.4,
+            results: ["hit", "hit", "pending", "pending", "pending"],
+            lastSwing: { slot: "up", hit: true },
+            art,
+            grade: null,
+            hint: "Press each popping ticket's direction (confirm for middle)!",
+            hintAt: { x: 640, y: 496 },
+          });
+        },
+        { slot: crop(0, 160), pop: crop(160, 160), hit: crop(320, 160) },
+      );
+      const whackDots = page.locator('.battle-whack-dots[role="progressbar"]');
+      await expect(whackDots).toBeVisible();
+      await expect(whackDots).toHaveAttribute("aria-valuemin", "0");
+      await expect(whackDots).toHaveAttribute("aria-valuemax", "5");
+      await expect(whackDots).toHaveAttribute("aria-valuenow", "2");
+      await expect(whackDots).toHaveAttribute("aria-label", "Whack hits: 2 of 5");
+      await expect(page.locator(".battle-whack-slot.is-up")).toHaveAttribute(
+        "title",
+        "Up ticket slot (↑)",
+      );
+      await expect(page.locator(".battle-whack-slot.is-middle")).toHaveAttribute(
+        "title",
+        "Center ticket slot (Z)",
+      );
+
+      // 3. Spin-Snag lasso: status phase, beads & timer progressbars, petal & snag tooltips.
+      await page.evaluate((coil) => {
+        window.__stickerGallery.renderCheck({
+          kind: "spin-snag",
+          rect: { x: 470, y: 170, width: 340, height: 340 },
+          phase: "spin",
+          turns: 2,
+          spinsNeeded: 4,
+          lastSector: 1,
+          spinTime: 0.72,
+          snagProgress: 0,
+          snagTarget: 0.6,
+          greatWindow: [0.54, 0.66],
+          goodWindow: [0.46, 0.74],
+          coil,
+          grade: null,
+          hint: "Circle directions to spin the lasso, then press confirm to snag!",
+          hintAt: { x: 640, y: 545 },
+        });
+      }, crop(480, 160));
+      const spinPhase = page.locator('.battle-spin-snag-phase[role="status"]');
+      await expect(spinPhase).toBeVisible();
+      await expect(spinPhase).toHaveAttribute("aria-live", "polite");
+      await expect(spinPhase).toHaveAttribute("aria-atomic", "true");
+      await expect(spinPhase).toHaveText("SPIN!");
+      const spinBeads = page.locator('.battle-spin-snag-beads[role="progressbar"]');
+      await expect(spinBeads).toHaveAttribute("aria-valuemin", "0");
+      await expect(spinBeads).toHaveAttribute("aria-valuemax", "4");
+      await expect(spinBeads).toHaveAttribute("aria-valuenow", "2");
+      await expect(spinBeads).toHaveAttribute("aria-label", "Lasso spin progress: 2 of 4");
+      const spinTimer = page.locator('.battle-spin-snag-timer[role="progressbar"]');
+      await expect(spinTimer).toHaveAttribute("aria-valuemin", "0");
+      await expect(spinTimer).toHaveAttribute("aria-valuemax", "100");
+      await expect(spinTimer).toHaveAttribute("aria-valuenow", "72");
+      await expect(spinTimer).toHaveAttribute("aria-label", "Spin time remaining");
+      await expect(page.locator(".battle-spin-snag-petal.is-up")).toHaveAttribute(
+        "title",
+        "Spin up (↑)",
+      );
+      await expect(page.locator(".battle-spin-snag-petal.is-right")).toHaveAttribute(
+        "title",
+        "Spin right (→)",
+      );
+
+      // Advance to SNAG phase & verify snag button tooltip + optional review capture.
+      await page.evaluate((coil) => {
+        window.__stickerGallery.renderCheck({
+          kind: "spin-snag",
+          rect: { x: 470, y: 170, width: 340, height: 340 },
+          phase: "snag",
+          turns: 4,
+          spinsNeeded: 4,
+          lastSector: 3,
+          spinTime: 0.45,
+          snagProgress: 0.48,
+          snagTarget: 0.62,
+          greatWindow: [0.56, 0.68],
+          goodWindow: [0.48, 0.76],
+          coil,
+          grade: null,
+          hint: "Circle directions to spin the lasso, then press confirm to snag!",
+          hintAt: { x: 640, y: 545 },
+        });
+      }, crop(480, 160));
+      await expect(spinPhase).toHaveText("SNAG!");
+      await expect(spinBeads).toHaveAttribute("aria-valuenow", "4");
+      await expect(spinBeads).toHaveAttribute("aria-label", "Lasso spin progress: 4 of 4");
+      await expect(page.locator(".battle-spin-snag-btn")).toBeVisible();
+      await expect(page.locator(".battle-spin-snag-btn")).toHaveAttribute(
+        "title",
+        "Snag lasso now (Space / Enter / Z)",
+      );
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.waitForTimeout(120);
+        await page.screenshot({
+          path: "art/review/m554-v2-check-aria-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+        });
+      }
+
+      expect(errors).toEqual([]);
+    },
+  );
 });

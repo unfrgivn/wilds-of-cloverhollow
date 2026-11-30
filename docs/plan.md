@@ -18103,5 +18103,41 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`save-slots`, `puzzles-playground`, `battle-core`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `377/377` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.5 KiB < 360 kB`, max app chunk `render-engine` `417.3 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `107` CSS files guarded), and 38/38 Chromium & WebKit (`save-slots`, `puzzles-playground`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 555: 100% (9-of-9) Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus Pause Closure (`src/ui/save-toast.ts`, `src/ui/postcard.ts`, `src/ui/toast-pause.css`) + Track E7 V2 Battle Action-Checks ARIA 1.2 `role="progressbar"` & Input-Mode Tooltips (`src/ui/battle-checks-v2.ts`, `src/ui/battle-checks-v2-render.ts`) + Postcard Scrapbook Filter Tooltips & Roving Nav (`src/ui/journal-postcards-filters.ts`) **Status:** ✅ Completed (2026-11-30)
+- Completes **9-of-9 (100%) Whole-Game Transient Toast WCAG 2.2.1 Hover/Focus
+  Pause & Hairline Countdown Closure** by wiring both `.save-toast` (`Saved ·
+  Slot N`, interactive on desktop & non-blocking `pointer-events: none` on touch)
+  and `.photo-toast` (with dedicated `.photo-toast-text` child preserving the
+  hairline bar) into shared `createPausableToastTimer`, upgrades ALL THREE Track
+  E7 V2 Battle Action-Checks (`which-one`, `whack`, `spin-snag`) with W3C ARIA
+  1.2 `role="progressbar"` & input-mode shortcut tooltips, AND adds desktop
+  hover tooltips + OS-modifier-safe `ArrowLeft`/`ArrowRight`/`Home`/`End` roving
+  keyboard focus inside Postcard Scrapbook's dynamic filter bar — zero
+  `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero save-version bumps, and zero replay
+  hash drift across all 78 sims.
+- 9-of-9 Toasts, V2 Checks & Postcard Filters (`src/ui/save-toast.ts` `95`,
+  `src/ui/postcard.ts` `223`, `src/ui/toast-pause.css` `68`,
+  `src/ui/battle-checks-v2.ts` `220`, `src/ui/battle-checks-v2-render.ts` `178`,
+  `src/ui/journal-postcards-filters.ts` `228`):
+  - Zero circular imports, zero `any`/non-`const` `as`, `#6b9e56` `:focus-visible`,
+    `@media (hover: hover) and (pointer: fine)`, `@media (forced-colors:
+    active)`, non-scaling countdown bar, dual Reduced Motion, and
+    `-webkit-touch-callout: none`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/checks.test.ts`,
+  `tests/unit/platform/shell-lifecycle.test.ts`,
+  `tests/unit/persistence/journal-albums.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/save-slots.spec.ts` + `tests/e2e/battle-systems.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m554-save-toast-pause-1280.jpg` and
+  `m554-v2-check-aria-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 377 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.75 kB`, max
+  non-vendor `427.36 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `107` CSS files guarded), 49/49
+  Chromium & WebKit `save-slots` + `battle-systems` + `qa-ending`, and 5/5
+  Chromium `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

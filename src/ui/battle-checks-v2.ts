@@ -32,6 +32,11 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
   whichPhase.setAttribute("role", "status");
   whichPhase.setAttribute("aria-live", "polite"); whichPhase.setAttribute("aria-atomic", "true");
   const whichTimer = element("div", "battle-which-one-timer");
+  whichTimer.setAttribute("role", "progressbar");
+  whichTimer.setAttribute("aria-valuemin", "0");
+  whichTimer.setAttribute("aria-valuemax", "100");
+  whichTimer.setAttribute("aria-valuenow", "100");
+  whichTimer.setAttribute("aria-label", "Cup pick time remaining");
   const whichTimeFill = element("div", "battle-which-one-time-fill");
   whichTimer.append(whichTimeFill);
   whichHead.append(whichPhase, whichTimer);
@@ -62,6 +67,11 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
   const whackLayer = element("div", "battle-whack");
   whackLayer.style.display = "none";
   const whackDots = element("div", "battle-whack-dots");
+  whackDots.setAttribute("role", "progressbar");
+  whackDots.setAttribute("aria-valuemin", "0");
+  whackDots.setAttribute("aria-valuemax", "1");
+  whackDots.setAttribute("aria-valuenow", "0");
+  whackDots.setAttribute("aria-label", "Whack hits: 0 of 1");
   const whackDotNodes: HTMLElement[] = [];
   const whackBoard = element("div", "battle-whack-board");
   const whackSlots = WHACK_SLOT_META.map((meta) => {
@@ -97,8 +107,10 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
         whichLayer.style.left = `${view.x}px`; whichLayer.style.top = `${view.y}px`;
         setAttribute(whichLayer, "data-phase", view.phase);
         setText(whichPhase, whichOnePhaseLabel(view.phase));
+        const timeRatio = view.phase === "pick" ? clamp01(view.time) : 1;
         whichTimer.classList.toggle("is-active", view.phase === "pick");
-        whichTimeFill.style.width = `${(view.phase === "pick" ? clamp01(view.time) : 1) * 100}%`;
+        whichTimeFill.style.width = `${timeRatio * 100}%`;
+        setAttribute(whichTimer, "aria-valuenow", String(Math.round(timeRatio * 100)));
         const stageW = view.cupSpacing * 2 + view.cupSize + 24;
         const stageH = view.cupSize + 52;
         whichStage.style.width = `${stageW}px`; whichStage.style.height = `${stageH}px`;
@@ -143,6 +155,11 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
           node.button.disabled = !pickable;
           node.button.classList.toggle("is-cursor", pickable && slot === view.cursor);
           setAttribute(node.button, "aria-label", `Pick cup ${slot + 1}`);
+          setAttribute(
+            node.button,
+            "title",
+            pickable ? `Pick cup ${slot + 1} (${slot + 1})` : `Cup ${slot + 1}`,
+          );
           node.badge.hidden = !pickable;
           setText(node.badge, String(slot + 1));
           node.artKey = syncAtlasArt(node.art, node.artKey, view.cups[cupIdx] ?? null);
@@ -155,15 +172,21 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
         whackLayer.style.left = `${view.x}px`; whackLayer.style.top = `${view.y}px`;
         while (whackDotNodes.length < view.results.length) {
           const dot = element("span", "battle-whack-dot");
+          dot.setAttribute("aria-hidden", "true");
           whackDots.append(dot); whackDotNodes.push(dot);
         }
         while (whackDotNodes.length > view.results.length) whackDotNodes.pop()?.remove();
+        let hits = 0;
         whackDotNodes.forEach((dot, idx) => {
           const res = view.results[idx] ?? "pending";
+          if (res === "hit") hits += 1;
           dot.classList.toggle("is-hit", res === "hit");
           dot.classList.toggle("is-miss", res === "miss");
           dot.classList.toggle("is-current", idx === view.activeIndex && res === "pending");
         });
+        setAttribute(whackDots, "aria-valuemax", String(Math.max(1, view.results.length)));
+        setAttribute(whackDots, "aria-valuenow", String(hits));
+        setAttribute(whackDots, "aria-label", `Whack hits: ${hits} of ${view.results.length}`);
         const slotPx = Math.max(48, view.slotSize);
         const boardPx = view.spread * 2 + slotPx + 18;
         whackBoard.style.width = `${boardPx}px`; whackBoard.style.height = `${boardPx}px`;
@@ -179,6 +202,11 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
           entry.button.classList.toggle("is-hit", isHit);
           entry.button.classList.toggle("is-miss", isMiss);
           setText(entry.key, whackKeyCap(entry.meta.slot, inputMode));
+          setAttribute(
+            entry.button,
+            "title",
+            `${entry.meta.label} (${whackKeyCap(entry.meta.slot, inputMode)})`,
+          );
           const art = isHit ? view.art.hit : isActive ? view.art.pop : view.art.slot;
           entry.artKey = syncAtlasArt(entry.art, entry.artKey, art);
         });

@@ -25,27 +25,19 @@ import type { PostcardCapture } from "../ui/postcard";
 import type { QaPack } from "./qa";
 
 export type CloverhollowHook = {
-  version: 1;
-  pause: () => void;
-  resume: () => void;
-  isPaused: () => boolean;
+  version: 1; pause: () => void; resume: () => void; isPaused: () => boolean;
   step: (ticks: number) => Promise<
     { tick: number; x: number; y: number; facing: State["facing"] }>;
   input: (frame: ActionFrame, ticks: number) => void;
-  getState: () => State;
-  hash: () => string;
+  getState: () => State; hash: () => string;
   reset: (options?: { seed?: number; fixture?: string }) => Promise<void>;
   renderInfo: () => {
-    area: string;
-    finale: State["finale"];
+    area: string; finale: State["finale"];
     credits: { entries: { section: "friends" | "met"; name: string }[] } | null;
     drawOrder: { label: string; zIndex: number }[];
-    animation: string;
-    frame: number;
-    paperFlipScaleX: number;
+    animation: string; frame: number; paperFlipScaleX: number;
     party: { id: string; hidden: number; animation: string; frame: number }[];
-    fade: number;
-    cachedAreaTextures: string[];
+    fade: number; cachedAreaTextures: string[];
     prompt: { visible: boolean; label: string; x: number; y: number };
     dialogue: {
       open: boolean; speaker: string | null; revealed: number;

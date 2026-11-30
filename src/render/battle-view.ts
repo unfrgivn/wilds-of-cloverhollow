@@ -295,23 +295,18 @@ export class BattleViewController {
   battleFeelingAnchor(
     state: State, width: number, height: number, viewWidth: number, viewHeight: number,
   ): Point | null {
-    if (state.battle === null) return null;
-    return computeBattleFeelingAnchor(
-      this.layoutFor(state, width, height, viewWidth, viewHeight),
-    );
+    return state.battle === null ? null
+      : computeBattleFeelingAnchor(this.layoutFor(state, width, height, viewWidth, viewHeight));
   }
-
   renderInfo(
     state: State, width: number, height: number, viewWidth: number, viewHeight: number,
     overworldVisible: boolean,
   ): BattleRenderInfo {
-    const layout = state.battle === null
-      ? null : this.layoutFor(state, width, height, viewWidth, viewHeight);
-    const check = buildBattleCheckInfo(
-      this.world, state, this.battleCheckGeometry(state, width, height, viewWidth, viewHeight),
-    );
-    const critterSpecies = state.battle === null
-      ? undefined
+    const layout = state.battle === null ? null
+      : this.layoutFor(state, width, height, viewWidth, viewHeight);
+    const check = buildBattleCheckInfo(this.world, state,
+      this.battleCheckGeometry(state, width, height, viewWidth, viewHeight));
+    const critterSpecies = state.battle === null ? undefined
       : this.world.critters[state.battle.critterId]?.species;
     return buildBattleRenderInfo({
       state, layout, check, backdrop: this.stage.bounds(),

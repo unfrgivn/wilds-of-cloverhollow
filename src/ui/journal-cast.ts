@@ -50,8 +50,7 @@ export function stepCastFilter(current: CastFilter, delta: -1 | 1): CastFilter {
 
 /** Filters Cast Yearbook entries by selected group tab (`"all"` returns a shallow copy). */
 export function filterCast(
-  entries: readonly CastYearbookEntry[],
-  filter: CastFilter,
+  entries: readonly CastYearbookEntry[], filter: CastFilter,
 ): CastYearbookEntry[] {
   return filter === "all" ? [...entries] : entries.filter((entry) => entry.group === filter);
 }
@@ -205,14 +204,10 @@ export function createJournalCastYearbook(options?: JournalCastOptions): Journal
     roster.replaceChildren(...filtered.map(buildRosterItem));
     if (current !== null) {
       setAttribute(detail, "data-cast-mode", current.met ? "met" : "unmet");
-      detail.replaceChildren(
-        buildCastDetail(current, activeExpr, {
-          onSelectExpr: (expr) => selectExpression(expr, true),
-          onAuditionVoice: () => { auditionCurrentVoice(); },
-          playingVoice,
-          voiceStatus,
-        }),
-      );
+      detail.replaceChildren(buildCastDetail(current, activeExpr, {
+        onSelectExpr: (expr) => selectExpression(expr, true),
+        onAuditionVoice: () => { auditionCurrentVoice(); }, playingVoice, voiceStatus,
+      }));
       setText(counter, `${filtered.indexOf(current) + 1} / ${filtered.length}`);
       prevBtn.disabled = filtered.length < 2; nextBtn.disabled = filtered.length < 2;
     }

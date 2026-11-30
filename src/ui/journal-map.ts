@@ -77,6 +77,7 @@ export function createJournalMapPage(
   expandBtn.type = "button";
   expandBtn.textContent = "⤢ Full Map";
   expandBtn.setAttribute("aria-label", "Open fullscreen valley map");
+  expandBtn.title = "Open fullscreen valley map (F)";
   expandBtn.addEventListener("click", () => options?.onOpenFullscreen?.(expandBtn));
   map.addEventListener("dblclick", (event) => {
     if (event.target instanceof HTMLElement && event.target.closest("button") !== null) return;

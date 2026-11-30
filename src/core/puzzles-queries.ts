@@ -183,15 +183,11 @@ export function targetPuzzleAction(world: World, state: State): PuzzleActionTarg
     for (const bell of puzzles.bells ?? []) {
       const dist = distance(state.player, bell);
       if (dist > bellConfirmRange) continue;
-      candidates.push({
-        dist,
-        target: {
-          kind: "play-bell", id: bell.id, point: { x: bell.x, y: bell.y }, prompt: "Play",
-        },
-      });
+      candidates.push({ dist, target: {
+        kind: "play-bell", id: bell.id, point: { x: bell.x, y: bell.y }, prompt: "Play",
+      } });
     }
   }
-
   if (candidates.length === 0) {
     const goals = puzzles.goals ?? [];
     const unsolved = goals.length === 0 || goals.some((g) => !isPuzzleSolved(world, state, g.id));
@@ -200,19 +196,15 @@ export function targetPuzzleAction(world: World, state: State): PuzzleActionTarg
         const live = state.puzzleArea?.pushables?.[def.id];
         if (live === undefined || live.sliding !== undefined) continue;
         if (distance(live, def) <= PUSHABLE_RESET_EPSILON) continue;
-        const dx = live.x - state.player.x;
-        const dy = live.y - state.player.y;
+        const dx = live.x - state.player.x, dy = live.y - state.player.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist > PUSHABLE_CONFIRM_RANGE) continue;
         const dot = dist === 0 ? 1 : (dx * facing.x + dy * facing.y) / dist;
         const near = (def.radius ?? DEFAULT_PUSHABLE_RADIUS) + world.tunables.playerRadius + 12;
         if (dist <= near || dot >= 0.2) {
-          candidates.push({
-            dist,
-            target: {
-              kind: "reset-pushable", id: def.id, point: { x: live.x, y: live.y }, prompt: "Reset",
-            },
-          });
+          candidates.push({ dist, target: {
+            kind: "reset-pushable", id: def.id, point: { x: live.x, y: live.y }, prompt: "Reset",
+          } });
         }
       }
     }

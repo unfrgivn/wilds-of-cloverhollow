@@ -73,17 +73,10 @@ export function applyExpressionProsody(
 }
 
 export const NEUTRAL_PROSODY: VoiceProsody = {
-  mood: "neutral",
-  pitchScale: 1,
-  gainScale: 1,
-  glideScale: 1,
+  mood: "neutral", pitchScale: 1, gainScale: 1, glideScale: 1,
 };
-
 const WHISPER_PROSODY: VoiceProsody = {
-  mood: "whisper",
-  pitchScale: 0.94,
-  gainScale: 0.74,
-  glideScale: 0.97,
+  mood: "whisper", pitchScale: 0.94, gainScale: 0.74, glideScale: 0.97,
 };
 
 const SILENT_CHAR = /^[\s.,!?;:\u2014\u2013-]$/;
@@ -301,12 +294,7 @@ export function blipFrequency(
     ? Number((frequency * baseGlide * effective.glideScale).toFixed(2))
     : undefined;
   return {
-    frequency,
-    endFrequency,
-    wave: voice.wave,
-    duration,
-    gain,
-    harmonic: voice.harmonic,
+    frequency, endFrequency, wave: voice.wave, duration, gain, harmonic: voice.harmonic,
   };
 }
 

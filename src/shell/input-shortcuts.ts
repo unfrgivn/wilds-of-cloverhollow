@@ -268,15 +268,13 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
   const handleQaBlur = (): void => { cancelQHold(); };
 
   const pollGamepad = createGamepadShortcutsPoller({
-    deps,
-    canAskMaddie,
+    deps, canAskMaddie,
     onGamepadActivity: () => {
       if (lastInputMode !== "gamepad") { lastInputMode = "gamepad"; deps.invalidate(); }
     },
     stepDecorTab: (bumperStep) => {
       if (deps.decorPicker?.stepTab === undefined) return false;
-      deps.decorPicker.stepTab(bumperStep);
-      return true;
+      deps.decorPicker.stepTab(bumperStep); return true;
     },
   });
 
@@ -292,10 +290,8 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     if (ctx.state.journalOpen && deps.journal.hasOpenOverlay()) {
       deps.journal.dismissOverlay(); deps.swallow("cancel"); deps.invalidate(); return "swallow";
     }
-    if (
-      deps.getBattlePeekOpen() && ctx.titleMode === null &&
-      !ctx.qaMenuOpen && !ctx.qaConsoleOpen
-    ) {
+    if (deps.getBattlePeekOpen() && ctx.titleMode === null &&
+      !ctx.qaMenuOpen && !ctx.qaConsoleOpen) {
       deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick";
     }
     return "none";

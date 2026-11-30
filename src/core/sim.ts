@@ -243,8 +243,7 @@ function stepTick(
   };
   const baseState = restHealEvent !== null ? restoreFullVitals(state) : state;
   const touched = touchingCritter(world, baseState, moved.wild, player);
-  const wildTouch = touched?.wildTouch;
-  const critter = touched?.critter;
+  const wildTouch = touched?.wildTouch, critter = touched?.critter;
   if (critter !== undefined) {
     const battle = startBattle(world, baseState, critter, wildTouch, player, textSpeed);
     // A recurring critter met Fae where it stood; a set piece keeps her on the tick before.
@@ -255,8 +254,7 @@ function stepTick(
         wild: moved.wild.map((item) =>
           item === wildTouch ? sendHome(world, area, item, false) : item),
         rng: moved.rng, battle, motion: { ...baseState.motion, moving: false },
-      },
-      events,
+      }, events,
     };
   }
   const party = trigger === undefined
@@ -273,18 +271,16 @@ function stepTick(
     dialogue: knock === undefined ? baseState.dialogue : dialogueState(knock.knot, knock.result),
     party, wild: moved.wild, rng: moved.rng, backLink,
   };
-  const afterPuzzles =
-    trigger === undefined && (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
-      ? stepPuzzles(world, area, (id) => solidArea(world, nextState, area, id), nextState, input)
-      : nextState;
-  const resolvedState =
-    trigger === undefined && knock === undefined && area.playground !== undefined
-      ? (trySeesawAutoBoard(world, area, solid, afterPuzzles, input) ?? afterPuzzles)
-      : afterPuzzles;
+  const afterPuzzles = trigger === undefined &&
+    (area.puzzles !== undefined || nextState.puzzleArea !== undefined)
+    ? stepPuzzles(world, area, (id) => solidArea(world, nextState, area, id), nextState, input)
+    : nextState;
+  const resolvedState = trigger === undefined && knock === undefined &&
+    area.playground !== undefined
+    ? (trySeesawAutoBoard(world, area, solid, afterPuzzles, input) ?? afterPuzzles) : afterPuzzles;
   return {
-    state: knock === undefined
-      ? resolvedState : applyItemTags(world, resolvedState, knock.result.line?.tags ?? []),
-    events,
+    state: knock === undefined ? resolvedState
+      : applyItemTags(world, resolvedState, knock.result.line?.tags ?? []), events,
   };
 }
 
@@ -317,8 +313,7 @@ export function step(
     ? advanceGardenOnChapter(world, afterCalmGarden) : afterCalmGarden;
   const levelUps = levelUpEvents(world, state, afterGarden);
   let postLevelState = afterGarden;
-  for (const ev of levelUps) {
+  for (const ev of levelUps)
     if (ev.type === "level-up") postLevelState = restoreMemberFullVitals(postLevelState, ev.member);
-  }
   return { state: postLevelState, events: [...result.events, ...levelUps] };
 }

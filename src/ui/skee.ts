@@ -291,18 +291,10 @@ export function createSkee(
       const litRing = layout.rings.find((item) => item.lit);
       const litCorner = layout.corners.findIndex((item) => item.lit);
       return {
-        game: "skee",
-        phase: lastView.phase,
-        machine: origin,
-        frame: measure(frame),
-        board: measure(board),
-        plate: measure(plate),
-        hud: measure(hud),
-        meter: layout.meter === null ? null : {
-          box: measure(meter),
-          fill: layout.meter.fill,
-          over: layout.meter.over,
-        },
+        game: "skee", phase: lastView.phase, machine: origin,
+        frame: measure(frame), board: measure(board), plate: measure(plate), hud: measure(hud),
+        meter: layout.meter === null ? null
+          : { box: measure(meter), fill: layout.meter.fill, over: layout.meter.over },
         arrow: layout.arrow === null ? null
           : { ...at(layout.arrow.x, layout.arrow.y), set: layout.arrow.set },
         ghost: layout.ghost === null ? null

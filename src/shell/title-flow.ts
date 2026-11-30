@@ -173,17 +173,11 @@ export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleS
     if (mode === null || mode === "confirm" || deps.isQaRestricted() || deps.isQaOpen()) return;
     if (bookmarks.isOpen()) return;
     const trigger = document.activeElement instanceof HTMLElement &&
-      document.activeElement !== document.body
-      ? document.activeElement
-      : null;
-    deps.warmPortraits();
-    deps.playEffect(saveBookmarkFeedbackEffect("open"));
-    deps.lightHaptic();
-    padSeeded = false;
-    bookmarks.open(trigger);
-    bookmarks.render(buildBookmarksView(true));
-    deps.clearKeyboardTaps();
-    deps.invalidate();
+      document.activeElement !== document.body ? document.activeElement : null;
+    deps.warmPortraits(); deps.playEffect(saveBookmarkFeedbackEffect("open"));
+    deps.lightHaptic(); padSeeded = false;
+    bookmarks.open(trigger); bookmarks.render(buildBookmarksView(true));
+    deps.clearKeyboardTaps(); deps.invalidate();
   };
 
   const applyTitle = (input: TitleInput): void => {

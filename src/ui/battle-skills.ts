@@ -11,10 +11,7 @@ export type BattleSkillItem = {
 };
 
 export type SkillTrayRenderView = {
-  items: readonly BattleSkillItem[];
-  selected: number;
-  actorId?: string;
-  actorName?: string;
+  items: readonly BattleSkillItem[]; selected: number; actorId?: string; actorName?: string;
 } | null;
 
 type SkillActorCast = "fae" | "maddie" | "sue" | "jordan";
@@ -103,12 +100,8 @@ export function commandIcon(commandId: string): SVGSVGElement {
 }
 
 function isTier3BattleSkill(id: string): boolean {
-  return (
-    id === "skill:prism-lullaby" ||
-    id === "skill:sunbeam-nap" ||
-    id === "skill:bubble-reef-chorus" ||
-    id === "skill:trailblazer-campfire"
-  );
+  return id === "skill:prism-lullaby" || id === "skill:sunbeam-nap" ||
+    id === "skill:bubble-reef-chorus" || id === "skill:trailblazer-campfire";
 }
 
 /** Screen-reader label for a Battle Skill Tray option button (`Attack` / `Spell` / `Back`). */
@@ -152,16 +145,11 @@ export function skillTrayPreview(item: BattleSkillItem, feelingLabel: string | n
 }
 
 type SkillButton = {
-  button: HTMLButtonElement;
-  kind: HTMLSpanElement;
-  name: HTMLSpanElement;
-  badge: { node: HTMLSpanElement; feeling: FeelingId | null };
-  cost: HTMLSpanElement;
+  button: HTMLButtonElement; kind: HTMLSpanElement; name: HTMLSpanElement;
+  badge: { node: HTMLSpanElement; feeling: FeelingId | null }; cost: HTMLSpanElement;
 };
-
 export type BattleSkillTray = {
-  render: (view: SkillTrayRenderView) => void;
-  pickByIndex: (index: number) => boolean;
+  render: (view: SkillTrayRenderView) => void; pickByIndex: (index: number) => boolean;
 };
 
 /** Mounts the Battle Skill Tray listbox (`Attack` / `Spell` pills, feeling badge, MP/rest cost). */

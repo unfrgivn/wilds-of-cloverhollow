@@ -33,8 +33,7 @@ export type JournalPostcardsAlbum = {
 const isFocusable = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && node.isConnected && node.closest("[hidden]") === null;
 export function createJournalPostcardsAlbum(
-  options?: JournalPostcardsOptions,
-): JournalPostcardsAlbum {
+  options?: JournalPostcardsOptions): JournalPostcardsAlbum {
   const overlay = element("div", "journal-postcards-overlay"); overlay.hidden = true;
   const card = element("article", "journal-postcards-card", overlay); card.tabIndex = -1;
   setAttribute(card, "role", "dialog"); setAttribute(card, "aria-modal", "true");
@@ -50,10 +49,9 @@ export function createJournalPostcardsAlbum(
     makePostcardSvg("journal-postcards-emblem", "0 0 32 32", HEADER_POSTCARD_ALBUM_MARKUP),
   );
   const closeBtn = makePostcardButton("journal-postcards-close", "Close Postcard Album", "×");
-  head.append(closeBtn);
   const frameBar = createPostcardFrameBar(() => options?.onAction?.());
-  card.append(frameBar.element);
-  let activeFilter: PostcardFilterId = "all"; let visibleEntries: readonly SavedPostcard[] = [];
+  head.append(closeBtn); card.append(frameBar.element);
+  let activeFilter: PostcardFilterId = "all", visibleEntries: readonly SavedPostcard[] = [];
   const filterToolbar = createPostcardsFilterToolbar((nextFilter) => {
     if (activeFilter === nextFilter) return;
     activeFilter = nextFilter; lastGridSig = ""; renderState(true); options?.onStep?.();
@@ -103,8 +101,8 @@ export function createJournalPostcardsAlbum(
   const lightboxPool = (): readonly SavedPostcard[] =>
     visibleEntries.length > 0 ? visibleEntries : entries;
   const clearStatus = (): void => {
-    window.clearTimeout(statusTimer); statusTimer = 0; lbStatus.textContent = "";
-    lbStatus.hidden = true;
+    window.clearTimeout(statusTimer); statusTimer = 0;
+    lbStatus.textContent = ""; lbStatus.hidden = true;
   };
   const showStatus = (message: string): void => {
     window.clearTimeout(statusTimer); lbStatus.textContent = message; lbStatus.hidden = false;
@@ -133,10 +131,9 @@ export function createJournalPostcardsAlbum(
     if (item.subcaption.length > 0)
       setText(element("span", "journal-postcard-tile-sub", copy), item.subcaption);
     btn.addEventListener("click", () => {
-      selectedId = item.id; clearStatus(); renderState();
-      options?.onAction?.(); lbBack.focus({ preventScroll: true });
-    });
-    return btn;
+      selectedId = item.id; clearStatus(); renderState(); options?.onAction?.();
+      lbBack.focus({ preventScroll: true });
+    }); return btn;
   };
   const renderState = (forceGrid = false): void => {
     const count = entries.length, pinnedId = getPinnedPostcardId();
@@ -216,10 +213,8 @@ export function createJournalPostcardsAlbum(
     const img = { dataUrl: imageToPngDataUrl(lbImg, cur.dataUrl), filename: cur.filename,
       caption: cur.caption };
     void deliverPostcard(img, { preferShare: document.documentElement.dataset.touch === "on" })
-      .then((d) => {
-        if (d === "shared" || d === "downloaded")
-          showStatus(d === "shared" ? "Postcard shared!" : "PNG saved!");
-      });
+      .then((d) => { if (d === "shared" || d === "downloaded")
+        showStatus(d === "shared" ? "Postcard shared!" : "PNG saved!"); });
   });
   lbRemove.addEventListener("click", () => {
     if (selectedId === null) return; const removedId = selectedId; selectedId = null; clearStatus();
@@ -235,14 +230,14 @@ export function createJournalPostcardsAlbum(
     const act = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!openState) returnFocusEl = returnTarget ?? act;
     openState = true; selectedId = null; activeFilter = "all"; clearStatus();
-    void preloadPortraitMedallions();
-    entries = getPostcardAlbum(); lastGridSig = ""; renderState(true);
-    card.focus({ preventScroll: true }); if (!wasOpen) options?.onVisibilityChange?.(true);
+    void preloadPortraitMedallions(); entries = getPostcardAlbum(); lastGridSig = "";
+    renderState(true); card.focus({ preventScroll: true });
+    if (!wasOpen) options?.onVisibilityChange?.(true);
   };
   const focusFrame = (frameId: string): void => {
     options?.onAction?.(); if (selectedId !== null) return;
-    const sel = `.journal-frame-btn[data-frame-id="${frameId}"]`;
-    frameBar.element.querySelector<HTMLButtonElement>(sel)?.focus({ preventScroll: true });
+    frameBar.element.querySelector<HTMLButtonElement>(
+      `.journal-frame-btn[data-frame-id="${frameId}"]`)?.focus({ preventScroll: true });
   };
   const stepTab = (d: -1 | 1): boolean =>
     openState ? (focusFrame(stepPostcardFrame(d)), true) : false;
@@ -250,7 +245,7 @@ export function createJournalPostcardsAlbum(
     if (!openState) return false;
     if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
-    const { key } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const { key } = event, noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
     if (key !== "Backspace" && isModalDismissKey(event)) { stop(); close(); return true; }
     const frameDelta = (key === "[" || event.code === "BracketLeft") && noMod ? -1
       : (key === "]" || event.code === "BracketRight") && noMod ? 1 : 0;
@@ -268,9 +263,8 @@ export function createJournalPostcardsAlbum(
       card.contains(activeEl)) { stop(); activeEl.click(); return true; }
     if (selectedId !== null) {
       if (noMod && key === "Backspace") { stop(); backToGrid(); return true; }
-      if (!event.repeat) {
-        if (noMod && (key === "p" || key === "P")) { stop(); lbPin.click(); return true; }
-        if (noMod && (key === "s" || key === "S")) { stop(); lbSave.click(); return true; }
+      if (!event.repeat && noMod && (key === "p" || key === "P" || key === "s" || key === "S")) {
+        stop(); (key === "p" || key === "P" ? lbPin : lbSave).click(); return true;
       }
       if (key === "ArrowLeft") { stop(); stepLightbox(-1); }
       else if (key === "ArrowRight") { stop(); stepLightbox(1); }

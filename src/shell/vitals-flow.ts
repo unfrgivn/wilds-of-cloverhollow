@@ -189,20 +189,8 @@ export type VitalsController = {
 /** Owns the overworld vitals HUD, rest-heal toast, and Journal camp actions. */
 export function createVitalsController(deps: VitalsControllerDeps): VitalsController {
   const {
-    world,
-    uiRoot,
-    journal,
-    getState,
-    applyState,
-    isOverworldFree,
-    openJournal,
-    markDirty,
-    playEffect,
-    playCampEffect,
-    onHealBurst,
-    lightHaptic,
-    celebrateHaptic,
-    invalidate,
+    world, uiRoot, journal, getState, applyState, isOverworldFree, openJournal, markDirty,
+    playEffect, playCampEffect, onHealBurst, lightHaptic, celebrateHaptic, invalidate,
   } = deps;
   const overworldVitals = createOverworldVitals(uiRoot);
   const restPlaque = createRestPlaque(uiRoot);

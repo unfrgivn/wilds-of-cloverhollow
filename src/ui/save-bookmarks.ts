@@ -8,12 +8,10 @@ import {
   type SaveBookmarkCardView, type SaveBookmarkFeedbackCue, type SaveBookmarkPortrait,
   type SaveBookmarksView,
 } from "./save-bookmarks-card";
-
 export {
   saveBookmarkFeedbackEffect, saveBookmarksFooterHint, type SaveBookmarkCardView,
   type SaveBookmarkFeedbackCue, type SaveBookmarkPortrait, type SaveBookmarksView,
 };
-
 const BOOKMARK_SLOTS: readonly SlotIndex[] = [1, 2, 3];
 export type SaveBookmarksCallbacks = {
   onPlay: (slot: SlotIndex) => void; onStartFresh: (slot: SlotIndex) => void;
@@ -162,8 +160,7 @@ export function createSaveBookmarks(
     if (prompt !== null) dismissPrompt(); else callbacks.onClose();
   });
   promptOverlay.addEventListener("click", (e) => {
-    if (e.target === promptOverlay) dismissPrompt();
-  });
+    if (e.target === promptOverlay) dismissPrompt(); });
   keepBtn.addEventListener("click", () => dismissPrompt());
   cancelCopyBtn.addEventListener("click", () => dismissPrompt());
   confirmEraseBtn.addEventListener("click", () => {
@@ -214,9 +211,9 @@ export function createSaveBookmarks(
       else cycleButtons(btns, delta);
     } else {
       const active = document.activeElement;
-      if (active instanceof HTMLButtonElement && card.contains(active) && !active.hidden) {
+      if (active instanceof HTMLButtonElement && card.contains(active) && !active.hidden)
         active.click();
-      } else cardPrimaryButton(selectedSlot).click();
+      else cardPrimaryButton(selectedSlot).click();
     }
   };
   return {
@@ -226,10 +223,9 @@ export function createSaveBookmarks(
         : document.activeElement instanceof HTMLElement ? document.activeElement : null;
       prompt = null; promptTriggerEl = null; promptOverlay.hidden = true;
       openFlag = true; needsInitialFocus = true; overlay.hidden = false; lastSignature = null;
-      if (lastView !== null) {
-        selectedSlot = lastView.activeSlot; syncSelected();
-        focusNode(cardPrimaryButton(selectedSlot));
-      }
+      if (lastView === null) return;
+      selectedSlot = lastView.activeSlot; syncSelected();
+      focusNode(cardPrimaryButton(selectedSlot));
     },
     close: (options) => {
       const restore = options?.restoreFocus ?? true;
@@ -246,11 +242,9 @@ export function createSaveBookmarks(
     render: (view) => {
       lastView = view;
       if (!view.open) {
-        if (openFlag || !overlay.hidden) {
-          openFlag = false; needsInitialFocus = false; prompt = null; promptTriggerEl = null;
-          promptOverlay.hidden = true; overlay.hidden = true; lastSignature = null;
-        }
-        return;
+        if (!openFlag && overlay.hidden) return;
+        openFlag = false; needsInitialFocus = false; prompt = null; promptTriggerEl = null;
+        promptOverlay.hidden = true; overlay.hidden = true; lastSignature = null; return;
       }
       if (!openFlag) { openFlag = true; needsInitialFocus = true; selectedSlot = view.activeSlot; }
       overlay.hidden = false;
@@ -292,8 +286,9 @@ export function createSaveBookmarks(
       };
       const nav = navMap[event.code] ?? (!event.shiftKey ? unshiftedNav[event.code] : undefined);
       if (nav !== undefined) { performNav(nav); return stop(); }
-      const slotMap: Record<string, SlotIndex> = { Home: 1, End: 3, Digit1: 1, Digit2: 2,
-        Digit3: 3 };
+      const slotMap: Record<string, SlotIndex> = {
+        Home: 1, End: 3, Digit1: 1, Digit2: 2, Digit3: 3,
+      };
       const nextSlot = prompt === null && !event.shiftKey ? slotMap[event.code] : undefined;
       if (nextSlot !== undefined) {
         const changed = nextSlot !== selectedSlot;
@@ -316,8 +311,7 @@ export function createSaveBookmarks(
       if (frame.move.x < -0.5 && prev.move.x >= -0.5) { performNav("left"); return true; }
       if (frame.confirm && !prev.confirm) { performNav("confirm"); return true; }
       if (prompt === null && frame.menu && !prev.menu) {
-        if (!openCopyForSelected()) callbacks.onClose();
-        return true;
+        if (!openCopyForSelected()) callbacks.onClose(); return true;
       }
       return false;
     },

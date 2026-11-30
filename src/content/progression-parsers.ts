@@ -241,11 +241,8 @@ export function parseEncoreContent(
     value, "pureHeartFeelingBonus", 1, file, "pureHeartFeelingBonus",
   );
   const rawModifiers = value.modifiers;
-  field(
-    array(rawModifiers) && rawModifiers.length === ENCORE_MODIFIER_IDS.length,
-    file,
-    "modifiers",
-  );
+  field(array(rawModifiers) && rawModifiers.length === ENCORE_MODIFIER_IDS.length,
+    file, "modifiers");
   const seenMod = new Set<string>();
   const modifiers: EncoreModifierSpec[] = rawModifiers.map((item, index) => {
     const label = `modifiers[${index}]`;
@@ -255,16 +252,14 @@ export function parseEncoreContent(
     field(!seenMod.has(id), file, `${label}.id (duplicate ${id})`);
     seenMod.add(id);
     return {
-      id,
-      name: nonEmptyString(item, "name", file, `${label}.name`),
+      id, name: nonEmptyString(item, "name", file, `${label}.name`),
       shortLabel: nonEmptyString(item, "shortLabel", file, `${label}.shortLabel`),
       description: nonEmptyString(item, "description", file, `${label}.description`),
     };
   });
   const rawBosses = value.bosses;
   field(array(rawBosses) && rawBosses.length > 0, file, "bosses");
-  const seenBoss = new Set<string>();
-  const seenTrophy = new Set<string>();
+  const seenBoss = new Set<string>(), seenTrophy = new Set<string>();
   const bosses: EncoreBossSpec[] = rawBosses.map((item, index) => {
     const label = `bosses[${index}]`;
     field(record(item), file, label);
@@ -277,13 +272,11 @@ export function parseEncoreContent(
     field(!seenTrophy.has(trophyId), file, `${label}.trophyId (duplicate ${trophyId})`);
     seenTrophy.add(trophyId);
     return {
-      critterId,
-      title: nonEmptyString(item, "title", file, `${label}.title`),
+      critterId, trophyId, title: nonEmptyString(item, "title", file, `${label}.title`),
       calmTitle: nonEmptyString(item, "calmTitle", file, `${label}.calmTitle`),
       region: nonEmptyString(item, "region", file, `${label}.region`),
       blurb: nonEmptyString(item, "blurb", file, `${label}.blurb`),
       encoreIntro: nonEmptyString(item, "encoreIntro", file, `${label}.encoreIntro`),
-      trophyId,
       trophyName: nonEmptyString(item, "trophyName", file, `${label}.trophyName`),
       isFinale: boolean(item, "isFinale", file, `${label}.isFinale`),
     };

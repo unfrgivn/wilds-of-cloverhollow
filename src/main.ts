@@ -68,24 +68,22 @@ const app = new Application(); let state: State; let paused = false; async funct
       !photo.isActive() && state.transition === null && !areaLoader.isTravelVignetteActive() });
   const initialFixture = fixtures["new-game"];
   if (initialFixture === undefined) throw new Error("Missing new-game fixture");
-  let qa: QaSession | null = null; let encoreShrine: EncoreShrineSession | null = null;
-  const qaUrlPack = qaBoot?.urlPack ?? null; const qaBlocked = qaBoot?.error != null;
-  const { fresh, slotManager, saveStore, restored } = await restoreBootSlot(
-    world, initialFixture, qaUrlPack?.save ?? null, qaBlocked);
-  state = restored ?? fresh; let previousState: State = state;
-  const getState = (): State => state; const isTitleOpen = (): boolean => titleCtrl.mode() !== null;
+  let qa: QaSession | null = null, encoreShrine: EncoreShrineSession | null = null;
+  const qaUrlPack = qaBoot?.urlPack ?? null, qaBlocked = qaBoot?.error != null;
+  const { fresh, slotManager, saveStore, restored } = await restoreBootSlot(world, initialFixture,
+    qaUrlPack?.save ?? null, qaBlocked); state = restored ?? fresh; let previousState = state;
+  const getState = (): State => state, isTitleOpen = (): boolean => titleCtrl.mode() !== null;
   const applyState = (next: State): void => { state = next; previousState = next; };
-  const photo = createPhotoModeController({ app, world, uiRoot, view, sound,
-    saveToast, getState, applyState, getOverlayContext: () => overlayContext(), isTitleOpen,
+  const photo = createPhotoModeController({ app, world, uiRoot, view, sound, saveToast, getState,
+    applyState, getOverlayContext: () => overlayContext(), isTitleOpen,
     releasePointer: () => releasePointer(), lightHaptic, playToggleFeedback,
     renderNow: () => render(1), invalidate });
   const isQaOpen = (): boolean => qa !== null && (qa.isMenuOpen() || qa.isConsoleOpen());
   const isQaRestricted = (): boolean => qa?.isRestricted() ?? false;
   const discoveries = createDiscoveryController({ world, uiRoot, initialState: state, playCue,
     playEffect, lightHaptic, swallow: swallowButton, clearTaps: clearAllTaps, invalidate });
-  // A real boot opens on the title (spec 7.3), with the game frozen behind it.
-  const initialTitleMode: TitleMode | null = qaBlocked || qaUrlPack !== null
-    ? null : restored === null ? "fresh" : "continue";
+  const initialTitleMode: TitleMode | null = qaBlocked || qaUrlPack !== null ? null
+    : restored === null ? "fresh" : "continue";
   const titleCtrl = createTitleSlotController({ world, uiRoot, title, slotManager, getState,
     initialMode: initialTitleMode, onPlaySlot: () => { resetTransient(true); }, applyState,
     createFreshState: () => createState(world, initialFixture), minigameRecords: getRecords,
@@ -130,9 +128,8 @@ const app = new Application(); let state: State; let paused = false; async funct
     onHole: createMoleHoleHandler(touch), onLaneStep: (d) => touch.tapArrow({ x: d, y: 0 }),
     onPickTopping: createTacoToppingHandler(touch), onCancel: () => touch.tapButton("cancel") });
   const { mapCentres, partyCommands } = await warmInitialArea(world, state, view, assets);
-  const devLog = qaEnabled
-    ? (await import("./dev/state-log")).createDevLoggers(world, uiRoot, state) : null;
-  let wasJournalOpen = false; let wasBattleOpen = false;
+  const devLog = qaEnabled ? (await import("./dev/state-log")).createDevLoggers(world, uiRoot,
+    state) : null; let wasJournalOpen = false; let wasBattleOpen = false;
   const clubhouseHub = mountClubhouseHub(uiRoot, { world, getState, playEffect,
     lightHaptic, celebrateHaptic, onClose: () => { swallowed.add("cancel"); invalidate(); },
     applyState: (next) => { applyState(next); saveSession.markDirty();
@@ -196,8 +193,8 @@ const app = new Application(); let state: State; let paused = false; async funct
     openEncoreShrine: () => encoreShrine?.open(), handleCancelEdge: inputShortcuts.handleCancelEdge,
     stepQaMenu: (f, p) => qa?.stepQaMenu(f, p) === true,
     isEncoreShrineOpen: () => encoreShrine?.isOpen() === true });
-  const render = (alpha = 1): void => { const gate = overlayContext();
-    const { qaMenuOpen, titleMode } = gate; if (!canOverworldSteer(gate)) releasePointer();
+  const render = (alpha = 1): void => { const gate = overlayContext(), { qaMenuOpen, titleMode } =
+    gate; if (!canOverworldSteer(gate)) releasePointer();
     const photoActive = photo.syncRender(gate, state.area); battlePeek.sync(canBattlePeek(gate));
     if (!state.journalOpen || titleMode !== null || qaMenuOpen) jukeboxTrack = null;
     const titleOrQaOpen = titleMode !== null || qaMenuOpen;
@@ -236,14 +233,13 @@ const app = new Application(); let state: State; let paused = false; async funct
       canBattlePeek: canBattlePeek(gate), inputMode, wayfinderEnabled: maddieWayfinder.isEnabled(),
       wayfinderActive: maddieWayfinder.isActive() }), hasLasso });
     areaBanner.render(bannerTracker.view(world, state, isBannerEligible(gate, hasLevelUpNotice),
-      qa?.isActive() ?? false,
-      resolveAreaBannerContext(state, getCozyWeatherMode(), audioSync.homeRecordTrack())));
-    areaLoader.renderTravelVignette(performance.now()); qa?.render(); devLog?.logTitle(titleMode);
-    titleCtrl.render({ qaMenuOpen, inputMode, touchActive });
-    encoreShrine?.render(state, inputMode, touchActive);
+      qa?.isActive() ?? false, resolveAreaBannerContext(state, getCozyWeatherMode(),
+        audioSync.homeRecordTrack()))); areaLoader.renderTravelVignette(performance.now());
+    qa?.render(); devLog?.logTitle(titleMode); titleCtrl.render({ qaMenuOpen, inputMode,
+      touchActive }); encoreShrine?.render(state, inputMode, touchActive);
     clubhouseHub.renderAll(!titleOrQaOpen && !gate.qaConsoleOpen && !gate.qaBlocked &&
-      state.cutscene === undefined && !gate.shrineOpen);
-    credits.render(buildCreditsView(world, state, assets, getRecords()));
+      state.cutscene === undefined && !gate.shrineOpen); credits.render(buildCreditsView(world,
+      state, assets, getRecords()));
     syncOverlayDomFlags({ world, state, gate, battle, clubhouseHub, saveToast, touch,
       arcadeOpen: arcadeState !== null, photoActive, fluteWheelVisible: fluteView.visible,
       pointerActive: overworldPointer.isActive(), bookmarksOpen: titleCtrl.isBookmarksOpen(),
@@ -279,9 +275,8 @@ const app = new Application(); let state: State; let paused = false; async funct
     const restoredCredits = tickEffects.stepCredits(state, confirmEdge);
     if (restoredCredits !== null) { applyState(restoredCredits); bannerTracker.clear();
       titleCtrl.openFromOverlay("continue", frame); return; }
-    const live = !paused && !harnessStepping;
-    const previous = state, stepped = step(world, state, input, {
-      ...baseStepOpts, bossSignatureChecks: live, cutscenes: live });
+    const live = !paused && !harnessStepping, previous = state, stepped = step(world, state, input,
+      { ...baseStepOpts, bossSignatureChecks: live, cutscenes: live });
     state = stepped.state; previousState = state.area === previous.area ? previous : state;
     tickEffects.afterStep({ previous, state, input, events: stepped.events, confirmEdge,
       dismissedLevelUp, paused, harnessStepping });
@@ -319,7 +314,6 @@ const app = new Application(); let state: State; let paused = false; async funct
     qa: { active: () => qa?.isActive() ?? false, packs: () => qa?.packs() ?? [] },
     clearSaveDirty: saveSession.clearDirty, photoMode: photo.isActive, snapPostcard: photo.snap,
     setPhotoMode: photo.setMode, minigameRecords: getRecords, setCutsceneState: applyState,
-    boot: { title: titleCtrl.mode },
-    navOverlay: (v) => { const on = view.setNavHeatmap(v); invalidate(); return on; },
-    previewDialogueTags: (t) => { view.setPreviewDialogueTags(t); render(); invalidate(); } }); }
-} boot().catch(reportBootFailure);
+    boot: { title: titleCtrl.mode }, navOverlay: (v) => { const on = view.setNavHeatmap(v);
+      invalidate(); return on; }, previewDialogueTags: (t) => { view.setPreviewDialogueTags(t);
+      render(); invalidate(); } }); } } boot().catch(reportBootFailure);

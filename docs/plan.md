@@ -17772,5 +17772,16 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `overworld-traversal`, 5/5 `accessibility-ui`, and 2/2
   Maddie `puzzles-playground` (`0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 540: Landmark Milestone 540 — Docked Journal `MAP` Full Map `(F)` & Field Treasures Dream Blessings Chip Hover Tooltips (`src/ui/journal-map.ts`, `src/ui/journal-blessings.ts`), Final 33 Tiny Trims Enforcing a Historic 100% Global `<= 320`-Line `src/` Architecture Gate Across All 644 Non-`types.ts` Modules, & Unsigned iOS Device Build (Elevation Track E19GN) **Status:** ✅ Completed (2026-11-30)
+- **Docked Journal `MAP` Full Map `(F)` & Dream Blessings Chip Hover Tooltips:**
+  - `src/ui/journal-map.ts` (`310 <= 320` lines): set `expandBtn.title = "Open fullscreen valley map (F)";` matching `src/ui/journal-nav.ts`'s `KeyF` shortcut.
+  - `src/ui/journal-blessings.ts` (`219 <= 320` lines): set ``chip.title = `${blessing.title} — ${blessing.effectNote}`;`` on every active Keepsake Dream Blessing chip so hovering any chip reveals its full active gameplay buff immediately.
+- **Final 33 Zero-Behavior Trims & Historic 100% Global `<= 320`-Line `src/` Architecture Gate:**
+  - Trimmed all 33 remaining `> 320`-line non-`types.ts` modules across `src/` (including `src/main.ts`) to `<= 319` lines with zero behavioral, audio, visual, save-version, or replay-hash shifts (`bun run lint` 100-column clean).
+  - Tightened `tests/unit/tooling/purity.test.ts` permanent global ceiling from `<= 325` to strictly **`<= 320` lines** across all **644** non-`types.ts` `.ts` modules in `src/` (including `src/main.ts`, file floor `>= 640`, global max `320`).
+  - Certified both new tooltips and tightened every `<= 325`-line cap (`map-fullscreen.ts`, `encore-shrine.ts`, `journal-cast.ts`, `save-bookmarks.ts`, `travel-overlay.ts`, `overworld-vitals.ts`, `battle-skills.ts`, `sticker.ts`, `credits.ts`, `taco.ts`, `mole.ts`, `journal-map.ts`, `journal-blessings.ts`, and all 15 `selfDefendingModals`) to **`<= 320` lines** in `tests/unit/platform/input-accessibility.test.ts`.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, Chromium + WebKit domain e2e (`journal-map`, `battle-core`, `save-slots`, `accessibility-ui`), and unsigned arm64 `just ios-device-build`.
+- Gates: full `just check` (`25/25` domain unit files / `367/367` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.2 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `104` CSS files guarded), `just ios-device-build` (`Release-iphoneos/App.app`), and 56/56 Chromium & WebKit (`journal-map`, `battle-core`, `save-slots`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

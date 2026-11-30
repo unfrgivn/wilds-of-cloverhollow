@@ -43,22 +43,19 @@ const NAV_DIRS: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
   ArrowDown: [0, 1], KeyS: [0, 1], ArrowUp: [0, -1], KeyW: [0, -1],
 };
 export type EncoreBattleBannerView = { visible: boolean; modifiers: readonly EncoreModifierId[] };
-
 export type EncoreShrineOverlay = {
   root: HTMLDivElement; battleBanner: HTMLDivElement; isOpen: () => boolean;
   open: (params: EncoreShrineRenderParams) => void;
-  sync: (params: EncoreShrineRenderParams) => void;
-  close: () => void; renderBattleBanner: (banner: EncoreBattleBannerView) => void;
+  sync: (params: EncoreShrineRenderParams) => void; close: () => void;
+  renderBattleBanner: (banner: EncoreBattleBannerView) => void;
   selectedBossId: () => string; selectedModifiers: () => EncoreModifierId[];
-  stepNav: (dx: number, dy: number) => void;
-  toggleModifier: (id: EncoreModifierId) => void;
+  stepNav: (dx: number, dy: number) => void; toggleModifier: (id: EncoreModifierId) => void;
   cycleModifier: (delta: -1 | 1) => void; activateLaunch: () => void;
   onLaunch: (handler: (bossId: string, modifiers: EncoreModifierId[]) => void) => void;
   onClose: (handler: () => void) => void; onSelect: (handler: () => void) => void;
   onToggle: (handler: (active: boolean) => void) => void;
   handleKeydown: (event: ShortcutKeyEvent) => boolean;
 };
-
 /** Creates the tactile Dream Memory Shrine overlay and Encore battle modifier banner. */
 export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   const root = element("div", "sticker-ui encore-shrine", parent);
@@ -313,11 +310,10 @@ export function createEncoreShrine(parent: HTMLElement): EncoreShrineOverlay {
   return {
     root, battleBanner, isOpen: () => openState, open, sync, close, renderBattleBanner,
     selectedBossId: () => selectedId, selectedModifiers: orderedModifiers,
-    stepNav, toggleModifier, cycleModifier, activateLaunch,
+    stepNav, toggleModifier, cycleModifier, activateLaunch, handleKeydown,
     onLaunch: (handler) => { launchHandler = handler; },
     onClose: (handler) => { closeHandler = handler; },
     onSelect: (handler) => { selectHandler = handler; },
     onToggle: (handler) => { toggleHandler = handler; },
-    handleKeydown,
   };
 }

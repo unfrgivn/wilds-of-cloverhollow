@@ -224,30 +224,20 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
 
   const render = (view: TravelOverlayView): void => {
     if (!view.visible || view.spec === null) { hide(); return; }
-    const spec = view.spec;
-    visible = true;
-    overlay.hidden = false;
+    const spec = view.spec; visible = true; overlay.hidden = false;
     document.documentElement.dataset.travelVignette = "open";
     setAttribute(overlay, "data-vignette-id", spec.id);
     setAttribute(overlay, "data-travel-mode", spec.mode);
     setStyle(card, "--travel-accent", spec.accentColor);
     setStyle(overlay, "--travel-opacity", view.opacity.toFixed(3));
     setStyle(card, "--travel-scale", view.scale.toFixed(4));
-
-    if (lastAssetUrl !== spec.assetUrl) {
-      lastAssetUrl = spec.assetUrl;
-      art.src = spec.assetUrl;
-    }
+    if (lastAssetUrl !== spec.assetUrl) { lastAssetUrl = spec.assetUrl; art.src = spec.assetUrl; }
     if (lastMode !== spec.mode) {
       lastMode = spec.mode;
-      syncModeIcons(badgeIcons, spec.mode);
-      syncModeIcons(markerIcons, spec.mode);
+      syncModeIcons(badgeIcons, spec.mode); syncModeIcons(markerIcons, spec.mode);
     }
-
-    setText(badgeLabel, spec.badgeLabel);
-    setText(caption, spec.caption);
-    setText(originLabel, spec.originLabel);
-    setText(destLabel, spec.destinationLabel);
+    setText(badgeLabel, spec.badgeLabel); setText(caption, spec.caption);
+    setText(originLabel, spec.originLabel); setText(destLabel, spec.destinationLabel);
     setText(skipButton, travelSkipButtonLabel(view));
 
     const castIds = travelPartyCastIds(view.partyIds);

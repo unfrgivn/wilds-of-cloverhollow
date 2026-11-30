@@ -1,56 +1,26 @@
 import type { PostcardFrameId } from "../platform/postcard-album";
 
 export type StationeryPalette = {
-  paper: string;
-  outerRule: string;
-  innerRule: string;
-  photoRule: string;
-  ink: string;
-  subInk: string;
-  stampRing: string;
-  cloverHalo: string | null;
+  paper: string; outerRule: string; innerRule: string; photoRule: string;
+  ink: string; subInk: string; stampRing: string; cloverHalo: string | null;
 };
 
 const PALETTES: Readonly<Record<PostcardFrameId, StationeryPalette>> = {
   classic: {
-    paper: "#fbf6e8",
-    outerRule: "#e6dac0",
-    innerRule: "#47321f",
-    photoRule: "#47321f",
-    ink: "#47321f",
-    subInk: "#6f5947",
-    stampRing: "#47321f",
-    cloverHalo: null,
+    paper: "#fbf6e8", outerRule: "#e6dac0", innerRule: "#47321f", photoRule: "#47321f",
+    ink: "#47321f", subInk: "#6f5947", stampRing: "#47321f", cloverHalo: null,
   },
   meadow: {
-    paper: "#edf6e3",
-    outerRule: "#7cb87a",
-    innerRule: "#354a34",
-    photoRule: "#354a34",
-    ink: "#354a34",
-    subInk: "#526d50",
-    stampRing: "#354a34",
-    cloverHalo: null,
+    paper: "#edf6e3", outerRule: "#7cb87a", innerRule: "#354a34", photoRule: "#354a34",
+    ink: "#354a34", subInk: "#526d50", stampRing: "#354a34", cloverHalo: null,
   },
   starlight: {
-    paper: "#2c2e54",
-    outerRule: "#6b6da0",
-    innerRule: "#f5d87e",
-    photoRule: "#f5d87e",
-    ink: "#fff8e4",
-    subInk: "#e6d39a",
-    stampRing: "#f5d87e",
-    cloverHalo: "#3b3e72",
+    paper: "#2c2e54", outerRule: "#6b6da0", innerRule: "#f5d87e", photoRule: "#f5d87e",
+    ink: "#fff8e4", subInk: "#e6d39a", stampRing: "#f5d87e", cloverHalo: "#3b3e72",
   },
   seaside: {
-    paper: "#e6f5fa",
-    outerRule: "#e89886",
-    innerRule: "#324c5c",
-    photoRule: "#324c5c",
-    ink: "#324c5c",
-    subInk: "#4d6d7e",
-    stampRing: "#324c5c",
-    cloverHalo: null,
+    paper: "#e6f5fa", outerRule: "#e89886", innerRule: "#324c5c", photoRule: "#324c5c",
+    ink: "#324c5c", subInk: "#4d6d7e", stampRing: "#324c5c", cloverHalo: null,
   },
 };
 

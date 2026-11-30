@@ -11,9 +11,7 @@ import { createJournalGemsLedger } from "./journal-gems-ledger";
 import { createJournalHeartsAlbum } from "./journal-hearts";
 import { createJournalJukeboxAlbum } from "./journal-jukebox";
 import { createJournalPostcardsAlbum } from "./journal-postcards";
-import {
-  applyModalScrollKey, modalBracketDelta, type JournalNavDirection,
-} from "./journal-nav";
+import { applyModalScrollKey, modalBracketDelta, type JournalNavDirection } from "./journal-nav";
 import { activateOverlayButton, scrollOverlayContainer, stepOverlayFocus }
   from "./journal-overlay-nav";
 import { createJournalRibbonsShowcase } from "./journal-ribbons";
@@ -56,7 +54,6 @@ export type JournalFieldOverlays = {
   closeRibbons: () => void; closePins: () => void; isPinsOpen: () => boolean; closeAll: () => void;
   hasOpen: () => boolean; dismiss: () => boolean; handleKeydown: (event: KeyboardEvent) => boolean;
 };
-
 export function createJournalFieldOverlays(options?: {
   focusRoot?: HTMLElement; onVisibilityChange?: (open: boolean) => void; onStep?: () => void;
   onWeatherSelect?: (mode: CozyWeatherMode) => void;
@@ -65,10 +62,8 @@ export function createJournalFieldOverlays(options?: {
   onPostcardPinChange?: (pinned: boolean) => void;
   onToggleBadge?: (id: string) => void; onBuyBadge?: (id: string) => void;
 }): JournalFieldOverlays {
-  const fieldDialog = createFieldNoteDialog({
-    onPrev: () => { stepFieldNote(-1); }, onNext: () => { stepFieldNote(1); },
-    onClose: () => { closeFieldNote(); },
-  });
+  const fieldDialog = createFieldNoteDialog({ onPrev: () => { stepFieldNote(-1); },
+    onNext: () => { stepFieldNote(1); }, onClose: () => { closeFieldNote(); } });
   const fieldBackdrop = fieldDialog.backdrop;
   let inspectedItem: InspectedJournalItem | null = null;
   let latestView: JournalFieldNoteSource | null = null;
@@ -302,16 +297,12 @@ export function createJournalFieldOverlays(options?: {
       const bracket = modalBracketDelta(event);
       const delta: -1 | 1 | 0 =
         bracket !== 0 ? bracket : key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
-      if (isTreasuresDismissKey(event)) {
-        event.preventDefault(); event.stopPropagation(); closeFieldNote();
-      } else if (key === "Backspace" && unmod) {
+      if (isTreasuresDismissKey(event) || (key === "Backspace" && unmod)) {
         event.preventDefault(); event.stopPropagation(); closeFieldNote();
       } else if (!fieldBackdrop.hidden && delta !== 0) {
         event.preventDefault(); event.stopPropagation(); stepFieldNote(delta);
-      } else if (
-        !fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
-        (key === "Home" || key === "End")
-      ) {
+      } else if (!fieldBackdrop.hidden && unmod && !event.repeat && !event.shiftKey &&
+        (key === "Home" || key === "End")) {
         event.preventDefault(); event.stopPropagation();
         jumpFieldNote(key === "Home" ? "first" : "last");
       } else if (!fieldBackdrop.hidden && unmod && applyModalScrollKey([fieldDialog.card], key)) {

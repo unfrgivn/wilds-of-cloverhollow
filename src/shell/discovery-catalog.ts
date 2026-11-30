@@ -1,23 +1,14 @@
 import type { SoundCue } from "../core";
 import type {
-  DiscoveryCardStepView,
-  DiscoveryCardView,
-  DiscoveryIconKind,
+  DiscoveryCardStepView, DiscoveryCardView, DiscoveryIconKind,
 } from "../ui/discovery-card";
 import {
-  resolveDiscoveryMode,
-  resolveDiscoverySteps,
-  resolveWalkthroughHint,
-  type DiscoveryInputContext,
-  type DiscoveryInputMode,
-  type DiscoveryStep,
+  resolveDiscoveryMode, resolveDiscoverySteps, resolveWalkthroughHint,
+  type DiscoveryInputContext, type DiscoveryInputMode, type DiscoveryStep,
 } from "./discovery-steps";
 
 export {
-  resolveDiscoverySteps,
-  type DiscoveryInputContext,
-  type DiscoveryInputMode,
-  type DiscoveryStep,
+  resolveDiscoverySteps, type DiscoveryInputContext, type DiscoveryInputMode, type DiscoveryStep,
 };
 
 export const DISCOVERY_PREFS_KEY = "cloverhollow-discoveries";

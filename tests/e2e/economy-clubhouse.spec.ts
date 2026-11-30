@@ -704,9 +704,71 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
         },
       );
 
+      // Seed one unpinned postcard so all 6 Room Ambiance buttons render (style stays 2/7).
+      await page.evaluate(() => {
+        const tinyPng =
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/" +
+          "x8AAwMCAO7Z0ioAAAAASUVORK5CYII=";
+        localStorage.setItem(
+          "cloverhollow-postcards",
+          JSON.stringify([
+            {
+              id: "clubhouse-test-1",
+              filename: "clubhouse-test-1.png",
+              caption: "Clubhouse Cozy Corner",
+              subcaption: "Meadow Park",
+              dataUrl: tinyPng,
+            },
+          ]),
+        );
+      });
+
       await page.keyboard.press("KeyB");
       const picker = page.locator('[data-decor-picker="open"]');
       await expect(picker).toBeVisible();
+
+      // Milestone 563: all 6 Room Ambiance transport buttons expose aria-label + matching title.
+      const ambianceBtns = picker.locator(".decor-ambiance-btn[data-decor-ambiance]");
+      await expect(ambianceBtns).toHaveCount(6);
+      const ambianceAttrs = await ambianceBtns.evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          action: node.getAttribute("data-decor-ambiance"),
+          aria: node.getAttribute("aria-label"),
+          title: node.getAttribute("title"),
+        })),
+      );
+      expect(ambianceAttrs).toEqual([
+        {
+          action: "photo-prev",
+          aria: "Pin previous photo postcard",
+          title: "Pin previous photo postcard",
+        },
+        {
+          action: "photo-next",
+          aria: "Pin next photo postcard",
+          title: "Pin next photo postcard",
+        },
+        {
+          action: "photo-clear",
+          aria: "Remove pinned postcard from Clubhouse wall",
+          title: "Remove pinned postcard from Clubhouse wall",
+        },
+        {
+          action: "record-prev",
+          aria: "Spin previous room record",
+          title: "Spin previous room record",
+        },
+        {
+          action: "record-next",
+          aria: "Spin next room record",
+          title: "Spin next room record",
+        },
+        {
+          action: "record-clear",
+          aria: "Reset Clubhouse room music to default",
+          title: "Reset Clubhouse room music to default",
+        },
+      ]);
 
       const banner = picker.locator(".decor-style-banner");
       await expect(banner).toBeVisible();
@@ -1112,12 +1174,30 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       await expect(meter).toHaveAttribute("aria-valuemax", "4");
       await expect(meter).toHaveAttribute("aria-valuenow", "2");
 
+      // Milestone 563: Craftable card highlights, action tooltips & pantry bloom chip tooltips.
+      await expect(wb.locator(".workbench-card.is-craftable")).toHaveCount(2);
+      await expect(wb.locator('.workbench-card[data-wb-ready="true"]')).toHaveCount(2);
+      await expect(wb.locator('.workbench-card[data-wb-ready="false"]')).toHaveCount(2);
+      await expect(wb.locator('[data-wb-craft="starberry-mac"]')).toHaveAttribute(
+        "title",
+        /^Craft .+ \(\+\d+\/\d+ Calm, \+\d+ Sparkle\)$/,
+      );
+      await expect(
+        wb.locator('.workbench-card[data-wb-ready="false"] [data-wb-craft]').first(),
+      ).toHaveAttribute("title", /^Cannot craft .+ yet — Need /);
+      const bloomChips = wb.locator(".workbench-bloom-chip[title]");
+      await expect(bloomChips).toHaveCount(4);
+      await expect(bloomChips.first()).toHaveAttribute(
+        "title",
+        /^Sunberry: 3 in pantry — harvest blooms in the Magical Garden$/,
+      );
+
       if (
         process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
         testInfo.project.name === "chromium"
       ) {
         await page.screenshot({
-          path: "art/review/m499-workbench-snack-kitchen-1280.jpg",
+          path: "art/review/m563-workbench-craftable-1280.jpg",
           type: "jpeg",
           quality: 90,
           animations: "disabled",
@@ -1192,6 +1272,7 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
         await expect(
           phoneBanner.locator('.workbench-snack-meter[role="progressbar"]'),
         ).toHaveAttribute("aria-valuenow", "4");
+        await expect(phoneWb.locator(".workbench-card.is-craftable")).toHaveCount(4);
 
         const phoneOverflow = await phoneWb.evaluate((root) => {
           const body = root.querySelector(".workbench-body");
@@ -1204,7 +1285,7 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
           testInfo.project.name === "chromium"
         ) {
           await phonePage.screenshot({
-            path: "art/review/m499-workbench-snack-kitchen-874.jpg",
+            path: "art/review/m563-workbench-craftable-874.jpg",
             type: "jpeg",
             quality: 90,
             animations: "disabled",

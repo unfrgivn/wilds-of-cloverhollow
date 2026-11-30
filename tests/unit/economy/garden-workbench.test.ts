@@ -13,6 +13,7 @@ import {
   visitorPortraitCast,
 } from "../../../src/ui/decor-picker-visitors";
 import { countPlantableBeds, plantAllEmptyBeds } from "../../../src/ui/workbench-actions";
+import { formatMissingWorkbenchCost } from "../../../src/ui/workbench-panels";
 import * as workbenchBanners from "../../../src/ui/workbench-banners";
 import * as workbenchIntel from "../../../src/ui/workbench-intel";
 import {
@@ -1251,4 +1252,61 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       .find((g) => g.test.test("/src/core/decor-swatches.ts"));
     expect(matchedSwatches?.name).toBe("core-engine");
   });
+
+  it("formats missing Workbench costs and enforces Clubhouse Ambiance & Workbench craft polish",
+    () => {
+      const base = createState(world, fixtureOf("clubhouse"));
+      const rich: State = {
+        ...base,
+        coins: 50,
+        calms: { frog: 4 },
+        garden: {
+          beds: gardenBeds(base),
+          blooms: { sunberry: 2, "mint-leaf": 2 },
+        },
+      };
+      expect(
+        formatMissingWorkbenchCost(rich, 20, 2, { sunberry: 2, "mint-leaf": 1 }),
+      ).toBe("All ingredients ready!");
+
+      const short: State = {
+        ...base,
+        coins: 5,
+        calms: {},
+        garden: {
+          beds: gardenBeds(base),
+          blooms: { sunberry: 1 },
+        },
+      };
+      expect(
+        formatMissingWorkbenchCost(short, 25, 2, { sunberry: 2, "mint-leaf": 1 }),
+      ).toBe("Need 1 Sunberry, 1 Mint Leaf, 2 Star Scraps, 20 Coins");
+      expect(formatMissingWorkbenchCost({ ...short, coins: 24 }, 25, 1, {})).toBe(
+        "Need 1 Star Scrap, 1 Coin",
+      );
+
+      const ambianceSrc = readFileSync("src/ui/decor-picker-ambiance.ts", "utf8");
+      const panelsSrc = readFileSync("src/ui/workbench-panels.ts", "utf8");
+      const actionsCss = readFileSync("src/ui/workbench-actions.css", "utf8");
+
+      expect(ambianceSrc.trimEnd().split("\n").length).toBeLessThan(230);
+      expect(ambianceSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(300);
+      expect(ambianceSrc).toContain("btn.title = ariaLabel ?? text;");
+      expect(ambianceSrc).toContain("Remove pinned postcard from Clubhouse wall");
+      expect(ambianceSrc).toContain("Reset Clubhouse room music to default");
+
+      expect(panelsSrc.trimEnd().split("\n").length).toBeLessThan(265);
+      expect(panelsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(300);
+      expect(panelsSrc).toContain('card.classList.toggle("is-craftable", craftable)');
+      expect(panelsSrc).toContain('card.classList.toggle("is-craftable", ok)');
+      expect(panelsSrc).toContain("card.dataset.wbReady = String(craftable)");
+      expect(panelsSrc).toContain("card.dataset.wbReady = String(ok)");
+      expect(panelsSrc).toContain("is fully mastered at Tier 3!");
+      expect(panelsSrc).toContain("in pantry — harvest blooms in the Magical Garden");
+
+      expect(actionsCss.trimEnd().split("\n").length).toBeLessThan(95);
+      expect(actionsCss).toContain(".workbench-card.is-craftable");
+      expect(actionsCss).toContain("@media (forced-colors: active)");
+      expect(actionsCss).toContain("#6b9e56");
+    });
 });

@@ -39,6 +39,12 @@
 .workbench-quick-btn:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
 .workbench-quick-btn:active { transform: translateY(1px); }
 
+.workbench-card.is-craftable {
+  border-color: #6b9e56;
+  background: linear-gradient(180deg, #fffef7 0%, #f5fae8 100%);
+  box-shadow: 0 3px 0 #47321f1c, inset 0 0 0 1.5px #e3f4d8;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .workbench-quick-btn:hover { transform: translateY(-1px); filter: brightness(1.03); }
 }
@@ -62,3 +68,8 @@
 :root[data-reduced-motion="on"] .workbench-quick-btn,
 :root[data-reduced-motion="on"] .workbench-quick-btn:hover,
 :root[data-reduced-motion="on"] .workbench-quick-btn:active { transition: none; transform: none; }
+
+@media (forced-colors: active) {
+  .workbench-card.is-craftable { border-color: Highlight; box-shadow: none; }
+  .workbench-quick-btn:focus-visible { outline: 3px solid Highlight; }
+}

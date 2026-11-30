@@ -18296,5 +18296,43 @@ Sound follow-ups from Milestone 37:
   `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
   shots).
 
+## Milestone 563: Sanctuary & Clubhouse Craft Closure — Dream Memory Shrine Shelf ARIA Progressbar & Boss/Mod/Pip/Launch Tooltips (`src/ui/encore-shrine-detail.ts`), Room Decor Ambiance 6-Button ARIA & Tooltips (`src/ui/decor-picker-ambiance.ts`), & Workbench Craftable Card Highlights & Missing-Cost Tooltips (`src/ui/workbench-panels.ts`, `src/ui/workbench-actions.css`) **Status:** ✅ Completed (2026-11-30)
+- Brings **Dream Memory Shrine**, **Clubhouse Room Ambiance**, and **Inventor's
+  Workbench** to complete tactile JRPG craft & WCAG tooltip parity:
+  - **Dream Memory Shrine (`src/ui/encore-shrine-detail.ts` `189 < 215`):**
+    exported pure `encoreShelfPipTooltip` (strict `spec.md` §1.2 Milo-nameless on
+    locked bosses!), upgraded `.encore-shelf-pips` to W3C ARIA 1.2
+    `role="progressbar"` (`0..16` trophies), and wired descriptive hover `title`
+    tooltips across all 16 trophy pips, all 16 boss cards, all 3 key-annotated
+    Star Challenge modifier switches, and the Launch button.
+  - **Clubhouse Room Decor Ambiance (`src/ui/decor-picker-ambiance.ts` `211`):**
+    wired matching `aria-label` + desktop `title` tooltips across all 6 Wall
+    Postcard & Room Record transport buttons (including explicit Remove Wall
+    Postcard & Reset Room Music labels).
+  - **Inventor's Workbench (`src/ui/workbench-panels.ts` `262`,
+    `src/ui/workbench-actions.css` `75`):** exported pure
+    `formatMissingWorkbenchCost`, added sage-emerald `.workbench-card.is-craftable`
+    ready borders distinguishing craftable vs uncraftable Snack & Tool Upgrade
+    cards cleanly across `1280×720` and `874×402`, and added descriptive
+    craft/upgrade/missing-ingredient/Bloom Pantry tooltips + forced-colors
+    parity.
+- Zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero new CSS files, zero save-version
+  bumps, and zero replay hash drift across all 78 sims.
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/economy/garden-workbench.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/battle-systems.spec.ts` + `tests/e2e/economy-clubhouse.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m563-workbench-craftable-1280.jpg` and
+  `m563-workbench-craftable-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 384 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.73 kB`, max
+  non-vendor `429.73 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `108` CSS files guarded), 41/41
+  Chromium & WebKit `battle-systems` + `economy-clubhouse`, and 5/5 Chromium
+  `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

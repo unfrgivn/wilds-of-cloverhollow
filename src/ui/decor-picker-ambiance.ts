@@ -58,6 +58,7 @@ function makeAmbianceBtn(
   btn.type = "button"; btn.className = className; btn.textContent = text;
   btn.dataset.decorAmbiance = action;
   if (ariaLabel !== undefined) btn.setAttribute("aria-label", ariaLabel);
+  btn.title = ariaLabel ?? text;
   btn.addEventListener("click", onClick);
   return btn;
 }
@@ -83,11 +84,11 @@ function makeAmbianceCard(
 
 function buildTransport(
   prefix: "photo" | "record", prevLabel: string, nextLabel: string,
-  clearText: string, clearDisabled: boolean,
+  clearText: string, clearLabel: string, clearDisabled: boolean,
   onStep: (delta: -1 | 1) => void, onClear: () => void,
 ): HTMLElement {
   const clearBtn = makeAmbianceBtn(
-    "decor-ambiance-btn is-clear", `${prefix}-clear`, clearText, onClear,
+    "decor-ambiance-btn is-clear", `${prefix}-clear`, clearText, onClear, clearLabel,
   );
   clearBtn.disabled = clearDisabled;
   const actions = el("div", "decor-ambiance-actions");
@@ -149,7 +150,7 @@ function buildPhotoCard(onChanged: (cue: DecorPickerFeedback, note: string) => v
     };
     card.append(buildTransport(
       "photo", "Pin previous photo postcard", "Pin next photo postcard",
-      "Unpin", pinned === null, stepPhoto,
+      "Unpin", "Remove pinned postcard from Clubhouse wall", pinned === null, stepPhoto,
       () => { setPinnedPostcardId(null); onChanged("toggle", "Unpinned room wall postcard."); },
     ));
   }
@@ -189,7 +190,8 @@ function buildRecordCard(onChanged: (cue: DecorPickerFeedback, note: string) => 
   };
   card.append(buildTransport(
     "record", "Spin previous room record", "Spin next room record",
-    "Default", activeRecord === null, stepRecord, clearRecord,
+    "Default", "Reset Clubhouse room music to default", activeRecord === null,
+    stepRecord, clearRecord,
   ));
   return card;
 }

@@ -124,6 +124,7 @@ import {
 } from "../../../src/ui/battle-together-polish";
 import { describeSelectedTreat } from "../../../src/ui/battle-treat-polish";
 import { encoreBossJumpIndex } from "../../../src/ui/encore-shrine";
+import { encoreShelfPipTooltip } from "../../../src/ui/encore-shrine-detail";
 import {
   ENCORE_ROSTER_FILTERS,
   encoreBossJumpIndex as encoreBossJumpIndexDirect,
@@ -2162,4 +2163,52 @@ describe("Dream Memory Shrine 1★–3★ Starlight Encore Aura & Bubble/Encore 
     expect(resolveChunk("/src/render/battle-vfx-boss-phase2.ts")).toBe("render-engine");
     expect(resolveChunk("/src/render/battle-vfx-defense.ts")).toBe("render-engine");
   });
+
+  it("formats spoiler-safe Clubhouse Shelf pip tooltips and enforces Shrine detail ARIA/tooltips",
+    () => {
+      expect(
+        encoreShelfPipTooltip({
+          title: "Mr. Pip",
+          unlocked: true,
+          trophyEarned: true,
+          trophyName: "Golden Star Token Trophy",
+          stars: 3,
+        }),
+      ).toBe("Mr. Pip — Golden Star Token Trophy (3/3 ★)");
+
+      expect(
+        encoreShelfPipTooltip({
+          title: "Chef Mateo",
+          unlocked: true,
+          trophyEarned: false,
+          trophyName: "Sizzling Spatula Trophy",
+          stars: 0,
+        }),
+      ).toBe("Chef Mateo — Win with 1+ ★ to earn Sizzling Spatula Trophy");
+
+      const lockedTooltip = encoreShelfPipTooltip({
+        title: "Milo's Memory",
+        unlocked: false,
+        trophyEarned: false,
+        trophyName: "Milo's Keepsake Trophy",
+        stars: 0,
+      });
+      expect(lockedTooltip).toBe(
+        "Locked Clubhouse Trophy — calm this boss in story to unlock",
+      );
+      expect(lockedTooltip).not.toMatch(/milo/i);
+
+      const detailSrc = readFileSync("src/ui/encore-shrine-detail.ts", "utf8");
+      expect(detailSrc.trimEnd().split("\n").length).toBeLessThan(215);
+      expect(detailSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(300);
+      expect(detailSrc).toContain('shelfPips.setAttribute("role", "progressbar")');
+      expect(detailSrc).toContain('shelfPips.setAttribute("aria-valuemin", "0")');
+      expect(detailSrc).toContain('shelfPips.setAttribute("aria-valuemax"');
+      expect(detailSrc).toContain('shelfPips.setAttribute("aria-valuenow"');
+      expect(detailSrc).toContain("Clubhouse trophies earned:");
+      expect(detailSrc).toContain("pip.title = encoreShelfPipTooltip(boss)");
+      expect(detailSrc).toContain("btn.title = boss.unlocked");
+      expect(detailSrc).toContain("pill.title = keyText");
+      expect(detailSrc).toContain("launchBtn.title = launchBoss !== null");
+    });
 });

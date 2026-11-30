@@ -112,6 +112,14 @@ import {
 } from "../../../src/shell/overlay-gates";
 import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
 import { stepJournalPage } from "../../../src/ui/journal";
+import {
+  BESTIARY_FILTERS,
+  stepBestiaryFilter,
+} from "../../../src/ui/journal-bestiary";
+import {
+  BESTIARY_FILTERS as BESTIARY_FILTERS_DIRECT,
+  stepBestiaryFilter as stepBestiaryFilterDirect,
+} from "../../../src/ui/journal-bestiary-card";
 import { stepJournalPage as stepJournalPageDirect } from "../../../src/ui/journal-chrome";
 import type { JournalFieldNoteSource } from "../../../src/ui/journal-field-note-data";
 import {
@@ -1504,5 +1512,25 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
     expect(meterCss).toContain("-webkit-touch-callout: none");
     const guardedCssCount = readdirSync("src/ui").filter((f) => f.endsWith(".css")).length;
     expect(guardedCssCount).toBeGreaterThanOrEqual(101);
+
+    // Critterpedia Field Note & Strategy Bestiary shortcut tooltips + pure zero-cycle card split
+    expect(dialogTs.trimEnd().split("\n").length).toBeLessThan(175);
+    expect(dialogTs).toContain('closeBtn.title = "Close field note (Esc)";');
+    expect(dialogTs).toContain('prevBtn.title = "Previous entry (← / [)";');
+    expect(dialogTs).toContain('nextBtn.title = "Next entry (→ / ])";');
+
+    expect(modalGroup?.test.test("/src/ui/journal-bestiary-card.ts")).toBe(true);
+    expect(BESTIARY_FILTERS).toBe(BESTIARY_FILTERS_DIRECT);
+    expect(stepBestiaryFilter).toBe(stepBestiaryFilterDirect);
+    const bestiaryTs = readFileSync("src/ui/journal-bestiary.ts", "utf8");
+    const bestiaryCardTs = readFileSync("src/ui/journal-bestiary-card.ts", "utf8");
+    expect(bestiaryTs.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(bestiaryCardTs.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(bestiaryCardTs).not.toContain('./journal-bestiary"');
+    expect(bestiaryCardTs).not.toContain("./journal-bestiary'");
+    expect(bestiaryCardTs).toContain('closeBtn.title = "Close Strategy Bestiary (Esc)";');
+    expect(bestiaryCardTs).toContain('prevBtn.title = "Previous critter (←)";');
+    expect(bestiaryCardTs).toContain('nextBtn.title = "Next critter (→)";');
+    expect(bestiaryCardTs).toContain("btn.title = `Filter ${label} (${idx + 1})`;");
   });
 });

@@ -42,6 +42,9 @@ import {
 } from "../../../src/core";
 import * as blessings from "../../../src/core/blessings";
 import * as blessingsCatalog from "../../../src/core/blessings-catalog";
+import * as heartToHearts from "../../../src/core/heart-to-hearts";
+import * as heartToHeartsCatalog from "../../../src/core/heart-to-hearts-catalog";
+import { chunkGroups } from "../../../vite.config";
 import {
   CAST_MEMBER_IDS,
   evaluateCastDirectory,
@@ -760,5 +763,21 @@ describe("Story Chronicle and Cast Directory with Milo secrecy", () => {
     expect(blessingsSrc.trimEnd().split("\n").length).toBeLessThan(225);
     expect(catalogSrc.trimEnd().split("\n").length).toBeLessThan(170);
     expect(catalogSrc).not.toMatch(/from\s+["']\.\/blessings["']/);
+  });
+
+  it("re-exports heart-to-hearts-catalog exports reference-identically with zero cycles", () => {
+    expect(heartToHearts.HEART_TO_HEARTS).toBe(heartToHeartsCatalog.HEART_TO_HEARTS);
+    expect(heartToHearts.LULLABY_FLUTE_SPOTS).toBe(heartToHeartsCatalog.LULLABY_FLUTE_SPOTS);
+
+    const matchedGroup = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/core/heart-to-hearts-catalog.ts"));
+    expect(matchedGroup?.name).toBe("core-engine");
+
+    const h2hSrc = readFileSync("src/core/heart-to-hearts.ts", "utf8");
+    const h2hCatalogSrc = readFileSync("src/core/heart-to-hearts-catalog.ts", "utf8");
+    expect(h2hSrc.trimEnd().split("\n").length).toBeLessThan(190);
+    expect(h2hCatalogSrc.trimEnd().split("\n").length).toBeLessThan(200);
+    expect(h2hCatalogSrc).not.toMatch(/from\s+["']\.\/heart-to-hearts["']/);
   });
 });

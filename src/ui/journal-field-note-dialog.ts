@@ -55,6 +55,7 @@ export function createFieldNoteDialog(callbacks: FieldNoteDialogCallbacks): Fiel
   card.setAttribute("aria-label", "Critter field note");
 
   const closeBtn = makeOverlayButton("journal-field-close", "Close field note", "×");
+  closeBtn.title = "Close field note (Esc)";
   const left = element("div", "journal-field-left");
   const specimen = element("div", "journal-field-specimen");
   const portrait = element("div", "journal-field-portrait die-cut");
@@ -67,9 +68,11 @@ export function createFieldNoteDialog(callbacks: FieldNoteDialogCallbacks): Fiel
 
   const pager = element("div", "journal-field-pager"); pager.hidden = true;
   const prevBtn = makeOverlayButton("journal-field-nav journal-field-prev", "Previous entry", "‹");
+  prevBtn.title = "Previous entry (← / [)";
   const counter = element("span", "journal-field-counter");
   counter.setAttribute("aria-live", "polite"); counter.setAttribute("aria-atomic", "true");
   const nextBtn = makeOverlayButton("journal-field-nav journal-field-next", "Next entry", "›");
+  nextBtn.title = "Next entry (→ / ])";
   pager.append(prevBtn, counter, nextBtn);
   left.append(specimen, oldFriend, pager);
 

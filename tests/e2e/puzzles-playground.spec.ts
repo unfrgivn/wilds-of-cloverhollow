@@ -864,4 +864,198 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
       }
     },
   );
+
+  test(
+    "Playground Activity Plaque renders touch-aware hints & live 0..3 soaring momentum progressbar",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const rideMeadowSwingsToSoaring = async (target: Page): Promise<void> => {
+        await resetPaused(target, "playground");
+        // Mark the one-shot swing memory beat seen so pumping 3x stays soaring on the swing.
+        const seeded = await target.evaluate(async () => {
+          const isObj = (v: unknown): v is Record<string, unknown> =>
+            typeof v === "object" && v !== null && !Array.isArray(v);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (typeof raw !== "string") return false;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return false;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return false;
+          const st = payload.state;
+          if (typeof st.ink !== "string") return false;
+          const inkObj: unknown = JSON.parse(st.ink);
+          if (!isObj(inkObj) || !isObj(inkObj.variablesState)) return false;
+          inkObj.variablesState.playground_swing_memory_seen = true;
+          st.ink = JSON.stringify(inkObj);
+          const imported = await window.__cloverhollow?.save.importBackup?.(
+            JSON.stringify(payload),
+          );
+          return imported === true;
+        });
+        expect(seeded).toBe(true);
+        await step(target, 4);
+
+        await walkTo(target, 620, 620);
+        await walkTo(target, 535, 472);
+        expect((await renderInfo(target)).prompt.label).toBe("SWING");
+
+        // Mount swing -> 0/3 progressbar, not soaring yet.
+        await tapKey(target, "z", 6);
+        const plaque = target.locator(".playground-plaque");
+        const meter = plaque.locator(".playground-plaque-meter");
+        await expect(plaque).toBeVisible();
+        await expect(plaque).not.toHaveClass(/is-soaring/);
+        await expect(meter).toBeVisible();
+        await expect(meter).toHaveAttribute("role", "progressbar");
+        await expect(meter).toHaveAttribute("aria-valuemin", "0");
+        await expect(meter).toHaveAttribute("aria-valuemax", "3");
+        await expect(meter).toHaveAttribute("aria-valuenow", "0");
+
+        // Pump 3 times -> soaring golden state at 3/3!
+        await tapKey(target, "z", 8);
+        await expect(meter).toHaveAttribute("aria-valuenow", "1");
+        await tapKey(target, "z", 8);
+        await expect(meter).toHaveAttribute("aria-valuenow", "2");
+        await tapKey(target, "z", 8);
+        await expect(meter).toHaveAttribute("aria-valuenow", "3");
+      };
+
+      const verifySwingPlaque = async (
+        target: Page,
+        capturePath: string,
+        isTouch: boolean,
+      ): Promise<void> => {
+        const plaque = target.locator(".playground-plaque");
+        const meter = plaque.locator(".playground-plaque-meter");
+        await expect(plaque).toBeVisible();
+        await expect(plaque).toHaveAttribute("data-kind", "swing");
+        await expect(plaque).toHaveClass(/is-soaring/);
+        await expect(plaque.locator(".playground-plaque-title")).toHaveText(
+          "PLAYING · Meadow Swings",
+        );
+        await expect(plaque.locator(".playground-plaque-chip")).toHaveText(
+          "★ Soaring High! (3 pumps)",
+        );
+        await expect(meter).toHaveAttribute("role", "progressbar");
+        await expect(meter).toHaveAttribute("aria-valuenow", "3");
+        await expect(meter).toHaveAttribute("aria-valuemax", "3");
+        await expect(meter).toHaveAttribute("aria-label", "Swing momentum: 3 of 3 pumps");
+
+        const kbdHint = plaque.locator(".playground-plaque-hint-kbd");
+        const touchHint = plaque.locator(".playground-plaque-hint-touch");
+        if (isTouch) {
+          await expect(kbdHint).toBeHidden();
+          await expect(touchHint).toBeVisible();
+          await expect(touchHint).toHaveText("Tap Pump · Tap Off");
+        } else {
+          await expect(touchHint).toBeHidden();
+          await expect(kbdHint).toBeVisible();
+          await expect(kbdHint).toHaveText("Z Pump · X Hop Off");
+        }
+
+        await expectInsideViewport(
+          target,
+          plaque,
+          isTouch ? "phone swing plaque" : "desktop swing plaque",
+        );
+        const textCheck = await target.evaluate(() => {
+          const selectors = [
+            ".playground-plaque-title",
+            ".playground-plaque-chip",
+            ".playground-plaque-hint",
+          ];
+          const truncated: string[] = [];
+          for (const sel of selectors) {
+            const el = document.querySelector(sel);
+            if (el instanceof HTMLElement && el.scrollWidth > el.clientWidth + 1) {
+              truncated.push(`${sel}:${el.scrollWidth}>${el.clientWidth}`);
+            }
+          }
+          return {
+            docOverflow:
+              document.documentElement.scrollWidth > document.documentElement.clientWidth,
+            truncated,
+          };
+        });
+        expect(textCheck).toEqual({ docOverflow: false, truncated: [] });
+
+        if (isTouch) {
+          for (const sel of [
+            ".touch-stick",
+            ".touch-ride-bar",
+            ".touch-menu",
+            ".overworld-vitals",
+          ]) {
+            const ctrl = target.locator(sel);
+            if (await ctrl.isVisible()) {
+              await expectNoOverlap(plaque, ctrl, `swing plaque vs ${sel}`);
+            }
+          }
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.waitForFunction(() => {
+            const el = document.querySelector(".playground-plaque");
+            const meter = document.querySelector(".playground-plaque-meter");
+            const fill = document.querySelector(".playground-plaque-meter-fill");
+            return (
+              el instanceof HTMLElement &&
+              parseFloat(getComputedStyle(el).opacity) >= 0.99 &&
+              meter instanceof HTMLElement &&
+              fill instanceof HTMLElement &&
+              fill.getBoundingClientRect().width >= meter.clientWidth - 1
+            );
+          });
+          await step(target, 6);
+          await target.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+
+        // Hop off -> plaque hides cleanly.
+        await tapKey(target, "x", 4);
+        await expect(plaque).toBeHidden();
+      };
+
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      try {
+        // 1. Desktop 1280x720
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await rideMeadowSwingsToSoaring(page);
+        await verifySwingPlaque(
+          page,
+          "art/review/m549-playground-swing-soaring-1280.jpg",
+          false,
+        );
+        expect(errors).toEqual([]);
+
+        // 2. Phone touch 874x402
+        const context = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phone = await context.newPage();
+        const phoneErrors: string[] = [];
+        phone.on("pageerror", (error) => phoneErrors.push(error.message));
+        try {
+          await phone.goto("./?touch=1");
+          await phone.waitForFunction(() => Boolean(window.__cloverhollow));
+          await rideMeadowSwingsToSoaring(phone);
+          await verifySwingPlaque(
+            phone,
+            "art/review/m549-playground-swing-soaring-874.jpg",
+            true,
+          );
+          expect(phoneErrors).toEqual([]);
+        } finally {
+          await context.close();
+        }
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

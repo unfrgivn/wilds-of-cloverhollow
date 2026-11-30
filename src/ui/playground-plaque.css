@@ -60,11 +60,37 @@
   background: #fffdf7; color: var(--sticker-ink); font-size: 10px; font-weight: 800;
   line-height: 1.2; white-space: nowrap;
 }
+.playground-plaque-meter[hidden] { display: none; }
+.playground-plaque-meter {
+  width: 100%; min-width: 104px; height: 6px; margin-top: 2px; box-sizing: border-box;
+  border: 1.5px solid var(--sticker-ink); border-radius: 999px;
+  background: #ebe1cb; overflow: hidden;
+}
+.playground-plaque-meter-fill {
+  display: block; height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #6bb55a 0%, #c8c448 58%, #f5c842 100%);
+  transition: width 180ms ease-out;
+}
+.playground-plaque.is-soaring {
+  box-shadow:
+    var(--sticker-shadow),
+    0 0 0 2px #f5c84299,
+    inset 0 0 0 2px #e6a825;
+}
+.playground-plaque.is-soaring .playground-plaque-chip {
+  border-color: #d49419; background: #fff3c2;
+}
+.playground-plaque.is-soaring .playground-plaque-meter-fill {
+  background: linear-gradient(90deg, #ebb023 0%, #ffe26a 55%, #f5b82e 100%);
+  box-shadow: 0 0 6px #f5c842aa;
+}
 .playground-plaque-hint {
   flex: 0 0 auto; padding-left: 9px; border-left: 1.5px dashed #47321f38;
   color: #5f4733; font-size: 10.5px; font-weight: 800; line-height: 1.15; white-space: nowrap;
 }
-:root[data-touch="on"] .playground-plaque-hint { display: none; }
+.playground-plaque-hint-touch { display: none; }
+:root[data-touch="on"] .playground-plaque-hint-kbd { display: none; }
+:root[data-touch="on"] .playground-plaque-hint-touch { display: inline; }
 
 .overworld-heal-toast { display: inline-flex; align-items: center; gap: 6px; padding-left: 6px; }
 .overworld-heal-toast-fae { --medallion-size: 22px; }
@@ -75,19 +101,33 @@
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .playground-plaque:hover { border-color: var(--sticker-rim); }
+}
+
 @media (max-height: 500px) {
   .playground-plaque {
-    bottom: calc(12px + var(--safe-bottom)); max-width: min(360px, calc(100vw - 240px));
+    bottom: calc(12px + var(--safe-bottom)); max-width: min(440px, calc(100vw - 240px));
     gap: 7px; padding: 4px 10px 4px 6px; border-width: 3px;
   }
   .playground-plaque-portraits .portrait-medallion { width: 24px; height: 24px; }
   .playground-plaque-title { font-size: 10.5px; }
   .playground-plaque-chip { font-size: 9px; padding: 0.5px 6px; }
+  .playground-plaque-meter { min-width: 84px; height: 5px; margin-top: 1px; }
   .playground-plaque-hint { font-size: 9.5px; padding-left: 7px; }
 }
 @media (max-width: 700px) and (max-height: 500px) {
   :root[data-touch="on"] .playground-plaque { top: calc(12px + var(--safe-top)); bottom: auto; }
 }
 
-@media (prefers-reduced-motion: reduce) { .playground-plaque { animation: none; transition: none; } }
-:root[data-reduced-motion="on"] .playground-plaque { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .playground-plaque, .playground-plaque-meter-fill { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .playground-plaque,
+:root[data-reduced-motion="on"] .playground-plaque-meter-fill { animation: none; transition: none; }
+@media (forced-colors: active) {
+  .playground-plaque { border-color: CanvasText; background-image: none; box-shadow: none; }
+  .playground-plaque-chip { border-color: CanvasText; background: Canvas; color: CanvasText; }
+  .playground-plaque-meter { border-color: CanvasText; background: Canvas; }
+  .playground-plaque-meter-fill { background: Highlight; box-shadow: none; }
+}

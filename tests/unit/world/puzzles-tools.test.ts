@@ -146,6 +146,11 @@ import {
   fluteWheelShortcutAction as fluteWheelShortcutActionDirect,
   fluteWheelStatusText as fluteWheelStatusTextDirect,
 } from "../../../src/ui/flute-wheel-model";
+import {
+  PLAYGROUND_MOMENTUM_TARGET,
+  describePlaygroundActivity,
+  formatPlaygroundTouchHint,
+} from "../../../src/ui/playground-plaque";
 
 const { world, fixtures } = loadContent();
 const story = world.story;
@@ -2081,5 +2086,104 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/core/puzzles-defs.ts"));
     expect(matched?.name).toBe("core-engine");
+  });
+
+  it("formats Playground touch-aware hints, 0..3 momentum progressbar & CSS a11y parity", () => {
+    expect(PLAYGROUND_MOMENTUM_TARGET).toBe(3);
+    expect(formatPlaygroundTouchHint("swing")).toBe("Tap Pump · Tap Off");
+    expect(formatPlaygroundTouchHint("seesaw")).toBe("Tap Bounce · Tap Off");
+    expect(formatPlaygroundTouchHint("binoculars")).toBe("Tap Step Back");
+    expect(formatPlaygroundTouchHint("slide")).toBe("Enjoy the ride!");
+    expect(formatPlaygroundTouchHint("sandbox")).toBe("Checking the sand…");
+
+    const origin = { x: 535, y: 472 };
+    const swingZero = describePlaygroundActivity({
+      kind: "swing", propId: "park-swing", tick: 0, amplitude: 0.34,
+      pumps: 0, lastPumpTick: -1, returnPoint: origin,
+    });
+    expect(swingZero.hint).toBe("Z Pump · X Hop Off");
+    expect(swingZero.touchHint).toBe("Tap Pump · Tap Off");
+    expect(swingZero.momentum).toEqual({
+      value: 0, max: 3, label: "Swing momentum: 0 of 3 pumps", soaring: false,
+    });
+
+    const swingSoaring = describePlaygroundActivity({
+      kind: "swing", propId: "park-swing", tick: 40, amplitude: 0.96,
+      pumps: 4, lastPumpTick: 32, returnPoint: origin,
+    });
+    expect(swingSoaring.badge).toBe("★ Soaring High! (4 pumps)");
+    expect(swingSoaring.momentum).toEqual({
+      value: 3, max: 3, label: "Swing momentum: 3 of 3 pumps", soaring: true,
+    });
+
+    const seesawMid = describePlaygroundActivity({
+      kind: "seesaw", propId: "park-seesaw", tick: 18, faeSide: "left",
+      partnerId: "maddie", partnerStart: origin, tilt: 0.5, amplitude: 0.8,
+      bounces: 2, lastBounceTick: 14, autoBoarded: false, returnPoint: origin,
+    });
+    expect(seesawMid.castIds).toEqual(["fae", "maddie"]);
+    expect(seesawMid.touchHint).toBe("Tap Bounce · Tap Off");
+    expect(seesawMid.momentum).toEqual({
+      value: 2, max: 3, label: "Seesaw rhythm: 2 of 3 bounces", soaring: false,
+    });
+
+    const seesawSoaring = describePlaygroundActivity({
+      kind: "seesaw", propId: "park-seesaw", tick: 36, faeSide: "left",
+      partnerId: "sue", partnerStart: origin, tilt: 0.9, amplitude: 1,
+      bounces: 3, lastBounceTick: 30, autoBoarded: true, returnPoint: origin,
+    });
+    expect(seesawSoaring.momentum).toEqual({
+      value: 3, max: 3, label: "Seesaw rhythm: 3 of 3 bounces", soaring: true,
+    });
+
+    expect(
+      describePlaygroundActivity({
+        kind: "slide", propId: "park-slide", tick: 10, duration: 60, returnPoint: origin,
+      }).momentum,
+    ).toBeNull();
+    expect(
+      describePlaygroundActivity({
+        kind: "sandbox", propId: "park-sandbox", tick: 12, duration: 36,
+        find: "clover-pebble", awarded: false, coinsAwarded: 0,
+      }).momentum,
+    ).toBeNull();
+    expect(
+      describePlaygroundActivity({
+        kind: "binoculars", propId: "pass-lookout", tick: 8, sweepTicks: 180,
+        vistaTarget: origin, vistaLabel: "Pinecone Lookout",
+      }),
+    ).toMatchObject({
+      hint: "X Step Back",
+      touchHint: "Tap Step Back",
+      momentum: null,
+    });
+
+    const tsSrc = readFileSync("src/ui/playground-plaque.ts", "utf8");
+    const cssSrc = readFileSync("src/ui/playground-plaque.css", "utf8");
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(180);
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
+    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(140);
+
+    expect(tsSrc).toContain('"role", "progressbar"');
+    expect(tsSrc).toContain('"aria-valuemin", "0"');
+    expect(tsSrc).toContain('"aria-valuemax"');
+    expect(tsSrc).toContain('"aria-valuenow"');
+    expect(tsSrc).toContain('"aria-label"');
+    expect(tsSrc).toContain("playground-plaque-hint-kbd");
+    expect(tsSrc).toContain("playground-plaque-hint-touch");
+    expect(tsSrc).toContain('"is-soaring"');
+
+    expect(cssSrc).toContain(':root[data-touch="on"] .playground-plaque-hint-kbd');
+    expect(cssSrc).toContain(':root[data-touch="on"] .playground-plaque-hint-touch');
+    expect(cssSrc).toContain(".playground-plaque-meter");
+    expect(cssSrc).toContain(".playground-plaque.is-soaring");
+    expect(cssSrc).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(cssSrc).toContain(":focus-visible");
+    expect(cssSrc).toContain("#6b9e56");
+    expect(cssSrc).toContain("@media (forced-colors: active)");
+    expect(cssSrc).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(cssSrc).toContain(':root[data-reduced-motion="on"]');
+    expect(cssSrc).toContain("-webkit-touch-callout: none");
+    expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
   });
 });

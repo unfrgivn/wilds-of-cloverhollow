@@ -17,8 +17,9 @@ export {
 type PortraitSlot = {
   card: HTMLDivElement; img: HTMLSpanElement; nameNode: HTMLSpanElement;
   alertBadge: HTMLSpanElement; restingBadge: HTMLSpanElement; vitalsRow: HTMLDivElement;
-  hpBadge: HTMLSpanElement; hpFill: HTMLSpanElement; enBadge: HTMLSpanElement;
-  mpBadge: HTMLSpanElement; mpBar: HTMLSpanElement; mpFill: HTMLSpanElement; imageKey: string;
+  hpBadge: HTMLSpanElement; hpBar: HTMLSpanElement; hpFill: HTMLSpanElement;
+  enBadge: HTMLSpanElement; mpBadge: HTMLSpanElement; mpBar: HTMLSpanElement;
+  mpFill: HTMLSpanElement; imageKey: string;
 };
 
 export type BattlePortraitStrip = {
@@ -120,7 +121,8 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
     const hpRow = element("div", "battle-party-bar-row is-hp");
     const hpBadge = element("span", "battle-portrait-stat is-hp");
     const hpBar = element("span", "battle-party-bar is-hp");
-    hpBar.setAttribute("aria-hidden", "true");
+    setAttribute(hpBar, "role", "progressbar");
+    setAttribute(hpBar, "aria-valuemin", "0");
     const hpFill = element("span", "battle-party-bar-fill");
     hpBar.append(hpFill);
     hpRow.append(hpBadge, hpBar);
@@ -128,7 +130,8 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
     const mpRow = element("div", "battle-party-bar-row is-mp");
     const mpBadge = element("span", "battle-portrait-stat is-mp");
     const mpBar = element("span", "battle-party-bar is-mp");
-    mpBar.setAttribute("aria-hidden", "true");
+    setAttribute(mpBar, "role", "progressbar");
+    setAttribute(mpBar, "aria-valuemin", "0");
     const mpFill = element("span", "battle-party-bar-fill");
     mpBar.append(mpFill);
     mpRow.append(mpBadge, mpBar);
@@ -138,7 +141,7 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
     portraits.append(card);
     return {
       card, img, nameNode, alertBadge, restingBadge, vitalsRow,
-      hpBadge, hpFill, enBadge, mpBadge, mpBar, mpFill, imageKey: "",
+      hpBadge, hpBar, hpFill, enBadge, mpBadge, mpBar, mpFill, imageKey: "",
     };
   };
 
@@ -186,6 +189,20 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
           setText(slot.mpBadge, cardView.mpText);
           slot.enBadge.hidden = cardView.resting;
           syncWidth(slot.hpFill, cardView.hpWidth); syncWidth(slot.mpFill, cardView.mpWidth);
+          const hpNow = member.resting ? 0 : Math.max(0, member.life);
+          setAttribute(slot.hpBar, "aria-valuemax", String(Math.max(1, member.lifeMax)));
+          setAttribute(slot.hpBar, "aria-valuenow", String(hpNow));
+          setAttribute(
+            slot.hpBar, "aria-label",
+            `${item.name} HP: ${member.resting ? 0 : member.life} of ${member.lifeMax}`,
+          );
+          setAttribute(slot.hpBar, "aria-valuetext", member.resting ? "Resting" : lifeAttr);
+          setAttribute(slot.mpBar, "aria-valuemax", String(Math.max(1, member.magicMax)));
+          setAttribute(slot.mpBar, "aria-valuenow", String(Math.max(0, member.magic)));
+          setAttribute(
+            slot.mpBar, "aria-label", `${item.name} MP: ${member.magic} of ${member.magicMax}`,
+          );
+          setAttribute(slot.mpBar, "aria-valuetext", magicAttr);
           slot.mpBar.classList.toggle("is-empty", cardView.mpEmpty);
           slot.vitalsRow.hidden = false;
         } else {
@@ -196,6 +213,7 @@ export function createBattlePortraitStrip(): BattlePortraitStrip {
           }
         }
         setAttribute(slot.card, "aria-label", cardView.ariaLabel);
+        setAttribute(slot.card, "title", cardView.ariaLabel);
 
         const key = item.image === null
           ? ""

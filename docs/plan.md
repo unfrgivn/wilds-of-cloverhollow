@@ -18005,5 +18005,43 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, full 14-of-14 Chromium + WebKit Playwright E2E suite, and unsigned arm64 `just ios-device-build`.
 - Gates: full `just check` (`25/25` domain unit files / `375/375` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.5 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `107` CSS files guarded), **FULL `191/191` Chromium + WebKit Playwright E2E** (2 skipped, `0` failed, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`), and **`just ios-device-build`** (`Release-iphoneos/App.app`).
 
+## Milestone 551: Cloverhollow Playground Activity Plaque Touch-Aware Hints & Live `0..3` Joy Momentum Progressbar (`src/ui/playground-plaque.{ts,css}`) + Battle Party Status Cards W3C ARIA 1.2 HP/MP `role="progressbar"` & Live Vitals Hover Tooltips (`src/ui/battle-meters.ts`) **Status:** ✅ Completed (2026-11-30)
+- Makes Cloverhollow Playground's Activity Plaque 100% input-mode honest across
+  desktop (`Z Pump · X Hop Off`, `Z Bounce · X Hop Off`, `X Step Back`) and
+  iPhone/phone touch (`Tap Pump · Tap Off`, `Tap Bounce · Tap Off`, `Tap Step
+  Back` via zero-churn `:root[data-touch="on"]` switching) while adding a live
+  emerald-to-gold `0..3` **Joy Momentum Progressbar** (`role="progressbar"`,
+  glowing radiant butter-gold `.is-soaring` at `3/3`!) during Swings & Seesaw
+  rides, AND upgrades every top-left Battle Party Status Card's HP & MP bars
+  with W3C ARIA 1.2 `role="progressbar"` (`aria-valuemin`, `aria-valuemax`,
+  `aria-valuenow`, `aria-valuetext`, `aria-label`) + zero-churn live vitals
+  hover tooltips (`title={cardView.ariaLabel}`) — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/battle.css`, or `content/` edits, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Playground Plaque & Party Meter ARIA (`src/ui/playground-plaque.ts` `175 <
+  180`, `src/ui/playground-plaque.css` `133 < 140`, `src/ui/battle-meters.ts`
+  `239 < 250`):
+  - Exported `PLAYGROUND_MOMENTUM_TARGET` (`3`) and pure
+    `formatPlaygroundTouchHint`, extended `describePlaygroundActivity`
+    backwards-compatibly with `touchHint` & `momentum`, and enforced `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    `@media (forced-colors: active)`, non-shrinking `@keyframes`, dual Reduced
+    Motion, and `-webkit-touch-callout: none`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/world/puzzles-tools.test.ts`,
+  `tests/unit/battle/presentation.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/puzzles-playground.spec.ts` + `tests/e2e/battle-systems.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m549-playground-swing-soaring-1280.jpg` and
+  `m549-playground-swing-soaring-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 377 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.60 kB`, max
+  non-vendor `427.36 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `107` CSS files guarded), 37/37
+  Chromium & WebKit `puzzles-playground` + `battle-systems`, and 10/10 Chromium
+  `battle-core` + `accessibility-ui` (`0` snapshot diffs, `0` dirtied review
+  shots).
+
 
 

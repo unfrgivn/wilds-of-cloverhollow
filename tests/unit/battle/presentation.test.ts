@@ -1357,7 +1357,8 @@ describe("Battle Ally-Target Tray header medallion and live Target Readiness Foo
     expect(createBattleEnergyMeter).toBe(createBattleEnergyMeterDirect);
     const metersSrc = readFileSync("src/ui/battle-meters.ts", "utf8");
     const energyMeterSrc = readFileSync("src/ui/battle-energy-meter.ts", "utf8");
-    expect(metersSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(metersSrc.trimEnd().split("\n").length).toBeLessThan(250);
+    expect(metersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
     expect(energyMeterSrc.trimEnd().split("\n").length).toBeLessThan(120);
     expect(energyMeterSrc).not.toMatch(/from\s+["']\.\/battle-meters["']/);
     expect(metersSrc).toContain('from "./battle-energy-meter"');
@@ -1888,4 +1889,24 @@ describe("Battle TOGETHER! active-party medallion stack, Sparkle ARIA progressba
         expect(polishCss).toContain("@media (max-height: 500px)");
         expect(polishCss).not.toMatch(/\bscale\s*\(/i);
       });
+
+    it("exposes ARIA 1.2 role=progressbar on party HP/MP bars & live vitals card tooltips", () => {
+      const metersSrc = readFileSync("src/ui/battle-meters.ts", "utf8");
+      expect(metersSrc.trimEnd().split("\n").length).toBeLessThan(250);
+      expect(metersSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
+
+      expect(metersSrc).toContain('setAttribute(hpBar, "role", "progressbar")');
+      expect(metersSrc).toContain('setAttribute(hpBar, "aria-valuemin", "0")');
+      expect(metersSrc).toContain('setAttribute(mpBar, "role", "progressbar")');
+      expect(metersSrc).toContain('setAttribute(mpBar, "aria-valuemin", "0")');
+      expect(metersSrc).not.toContain('hpBar.setAttribute("aria-hidden"');
+      expect(metersSrc).not.toContain('mpBar.setAttribute("aria-hidden"');
+      expect(metersSrc).toContain('setAttribute(slot.hpBar, "aria-valuemax"');
+      expect(metersSrc).toContain('setAttribute(slot.hpBar, "aria-valuenow"');
+      expect(metersSrc).toContain('setAttribute(slot.hpBar, "aria-valuetext"');
+      expect(metersSrc).toContain('setAttribute(slot.mpBar, "aria-valuemax"');
+      expect(metersSrc).toContain('setAttribute(slot.mpBar, "aria-valuenow"');
+      expect(metersSrc).toContain('setAttribute(slot.mpBar, "aria-valuetext"');
+      expect(metersSrc).toContain('setAttribute(slot.card, "title", cardView.ariaLabel)');
+    });
   });

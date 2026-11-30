@@ -4,6 +4,9 @@
   "name": "Prickly Hedgehog",
   "calmName": "Meadow Hedgehog",
   "atlas": "assets/critters/hedgehog/hedgehog.json",
+  "facesRight": [
+    "chaos_burst_01"
+  ],
   "auraCentre": {
     "x": 257.5,
     "y": 250.6

@@ -108,6 +108,7 @@ export type CloverhollowHook = {
       phase: string | null;
       check: BattleCheckInfo | null;
       critter: { id: string; frame: string } | null;
+      foeFlips?: boolean[];
       faePose: string | null;
       partyPoses: Record<string, string>;
       layout: {

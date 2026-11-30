@@ -4,6 +4,7 @@
   "name": "Fizzy Captain Anchor",
   "calmName": "Captain Anchor",
   "atlas": "assets/critters/harbor-master/harbor-master.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

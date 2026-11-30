@@ -1,6 +1,7 @@
 import { Assets, type Sprite, type Spritesheet } from "pixi.js";
 import type { Battle, Critter, PartyMember, Point, State, World } from "../core";
 import type { CozyWeatherKind } from "../core/weather";
+import { critterFrameFacesRight } from "./animation";
 import {
   critterFrameForBattle, placeAura, resolveBattleActorFrame,
   type BattleCheckInfo, type BattleRenderInfo,
@@ -26,7 +27,7 @@ export type SingleFoeRenderParams = {
 /** Places a single battle foe, its chaos aura, and its contact shadow on the stage. */
 export function renderSingleBattleFoe(
   p: SingleFoeRenderParams,
-): { critterX: number; critterY: number } | null {
+): { critterX: number; critterY: number; flipX: boolean } | null {
   for (const extra of p.extras) { extra.body.visible = false; extra.aura.visible = false; }
   p.stage.updateExtraFoeShadow(1, false, 0, 0, 145, 1, 1);
   p.stage.updateExtraFoeShadow(2, false, 0, 0, 145, 1, 1);
@@ -39,7 +40,8 @@ export function renderSingleBattleFoe(
   const swell = p.puff === 0 ? 1 : 1 + 0.06 * p.puff + 0.012 * Math.sin(p.tick / 7);
   const cScale = (p.critter.battleHeight / p.critter.figureHeight) * swell;
   const pose = p.critterPose;
-  p.body.scale.set(cScale * pose.scaleX, cScale * pose.scaleY);
+  const flipX = critterFrameFacesRight(p.critter, p.critterFrame);
+  p.body.scale.set((flipX ? -cScale : cScale) * pose.scaleX, cScale * pose.scaleY);
   const critterX = (p.layout.critter.x - p.stageX) / p.scale + p.slideOffset;
   const critterY = (p.layout.critter.baseline - p.stageY) / p.scale;
   p.body.position.set(critterX + pose.offsetX, critterY + pose.offsetY);
@@ -50,13 +52,14 @@ export function renderSingleBattleFoe(
   );
   p.aura.texture = aura;
   placeAura(
-    p.aura, p.body.position, cScale * p.auraScaleBoost, p.critter.auraCentre, p.critter.bodyCentre,
+    p.aura, p.body.position, cScale * p.auraScaleBoost,
+    p.critter.auraCentre, p.critter.bodyCentre, flipX,
   );
   p.aura.alpha = p.battle.phase === "reward" ? 0
     : p.battle.phase === "soothed" ? Math.max(0, 1 - p.battle.phaseTicks / 30)
       : 0.65 + Math.sin(p.tick / 18) * 0.2;
   p.aura.rotation = p.tick / 180;
-  return { critterX, critterY };
+  return { critterX, critterY, flipX };
 }
 
 export type BattlePartyRenderParams = {
@@ -111,7 +114,7 @@ export type BuildBattleRenderInfoParams = {
   backdrop: BattleBackdropBounds | null; faePose: string | null;
   partyPoses: Readonly<Record<string, string>>; overworldVisible: boolean;
   auraAlpha: number; weather: { kind: CozyWeatherKind; count: number };
-  defeat: BattleDefeatRenderInfo | null;
+  defeat: BattleDefeatRenderInfo | null; foeFlips?: readonly boolean[];
 };
 
 /** Builds the deterministic BattleRenderInfo diagnostic snapshot for the test hook. */
@@ -125,6 +128,7 @@ export function buildBattleRenderInfo(p: BuildBattleRenderInfoParams): BattleRen
     },
     check: p.check, layout: p.layout, backdrop: p.backdrop,
     critter: b === null ? null : { id: b.critterId, frame: critterFrameForBattle(b) },
+    foeFlips: b === null ? [] : (p.foeFlips ?? []).slice(),
     faePose: b === null ? null : p.faePose, partyPoses: b === null ? {} : { ...p.partyPoses },
     overworldVisible: p.overworldVisible, auraAlpha: b === null ? 0 : p.auraAlpha,
     weather: b === null

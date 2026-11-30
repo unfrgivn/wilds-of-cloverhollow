@@ -4,6 +4,11 @@
   "name": "Slippy Penguin",
   "calmName": "Waddle Penguin",
   "atlas": "assets/critters/penguin/penguin.json",
+  "facesRight": [
+    "chaos_idle_01",
+    "soothed_01",
+    "calm_idle_01"
+  ],
   "auraCentre": {
     "x": 258.76,
     "y": 260.55

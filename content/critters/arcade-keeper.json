@@ -4,6 +4,7 @@
   "name": "Fizzy Mr. Pip",
   "calmName": "Mr. Pip",
   "atlas": "assets/critters/arcade-keeper/arcade-keeper.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

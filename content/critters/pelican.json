@@ -4,6 +4,7 @@
   "name": "Flustered Tide Pelican",
   "calmName": "Tide Pelican",
   "atlas": "assets/critters/pelican/pelican.json",
+  "facesRight": "all",
   "auraCentre": {
     "x": 256,
     "y": 256

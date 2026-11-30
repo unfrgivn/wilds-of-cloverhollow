@@ -46,6 +46,7 @@ export class BattleViewController {
   private hasRenderedBattle = false;
   private lastFaePose: string | null = null;
   private lastPartyPoses: Record<string, string> = {};
+  private lastFoeFlips: boolean[] = [];
   private lastWeather: { kind: CozyWeatherKind; count: number } = { kind: "clear", count: 0 };
 
   constructor(private readonly world: World, vfx: VfxTextures, renderer: Renderer) {
@@ -102,7 +103,7 @@ export class BattleViewController {
         this.hasRenderedBattle
       ) return false;
       this.hasRenderedBattle = false;
-      this.lastFaePose = null; this.lastPartyPoses = {};
+      this.lastFaePose = null; this.lastPartyPoses = {}; this.lastFoeFlips = [];
       this.lastWeather = { kind: "clear", count: 0 };
       this.battleLayer.visible = false;
       this.defeat.hide(); this.vitalsBars.hide(); this.stage.hide();
@@ -121,7 +122,7 @@ export class BattleViewController {
     // The claw machine's close-up is DOM over the blurred room: no battle
     // figures, and a lighter wash.
     if (arcade !== null) {
-      this.lastFaePose = null; this.lastPartyPoses = {};
+      this.lastFaePose = null; this.lastPartyPoses = {}; this.lastFoeFlips = [];
       this.lastWeather = { kind: "clear", count: 0 };
       this.defeat.hide(); this.vitalsBars.hide();
       this.stage.renderWeather([]); this.stage.drawWash(width, height, 0.28);
@@ -187,6 +188,7 @@ export class BattleViewController {
       critterY = placed.critterY;
       critterFocusHeight = placed.critterHeight;
       targetHead = battle.phase === "command" ? placed.targetHead : undefined;
+      this.lastFoeFlips = placed.foeFlips;
     } else {
       const placed = renderSingleBattleFoe({
         stage: this.stage, body: this.battleCritter, aura: this.battleCritterAura,
@@ -197,6 +199,7 @@ export class BattleViewController {
       if (placed === null) return false;
       critterX = placed.critterX;
       critterY = placed.critterY;
+      this.lastFoeFlips = [placed.flipX];
     }
     this.stage.updateTargetIndicator(targetHead, state.tick, reducedMotion);
 
@@ -329,7 +332,7 @@ export class BattleViewController {
       state, layout, check, backdrop: this.stage.bounds(),
       faePose: this.lastFaePose, partyPoses: this.lastPartyPoses, overworldVisible,
       auraAlpha: this.battleCritterAura.alpha, weather: this.lastWeather,
-      defeat: this.defeat.info(),
+      defeat: this.defeat.info(), foeFlips: this.lastFoeFlips,
     });
   }
 }

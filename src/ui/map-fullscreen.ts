@@ -51,23 +51,19 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
   world.style.width = `${MAP_WORLD_WIDTH}px`; world.style.height = `${MAP_WORLD_HEIGHT}px`;
 
   const routesSvg = document.createElementNS(SVG_NAMESPACE, "svg");
-  routesSvg.setAttribute("class", "map-fs-routes");
+  routesSvg.setAttribute("class", "map-fs-routes"); routesSvg.setAttribute("aria-hidden", "true");
   routesSvg.setAttribute("viewBox", `0 0 ${MAP_WORLD_WIDTH} ${MAP_WORLD_HEIGHT}`);
-  routesSvg.setAttribute("aria-hidden", "true");
-
   const landsLayer = element("div", "map-fs-lands");
   const badgesLayer = element("div", "map-fs-badges");
   const landmarksLayer = element("div", "map-fs-landmarks");
   const star = element("div", "map-fs-star"); star.textContent = "★";
   star.setAttribute("role", "img"); star.setAttribute("aria-label", "You are here");
   const storyBeacon = createMapStoryBeacon(); storyBeacon.root.className = "map-fs-beacon";
-
   world.append(routesSvg, landsLayer, badgesLayer, landmarksLayer, star, storyBeacon.root);
   viewport.append(world);
 
-  let latestView: JournalMapView | null = null;
+  let latestView: JournalMapView | null = null; let latestLandmarks: readonly MapLandmark[] = [];
   let latestPins = new Map<string, AtlasPinSummary>();
-  let latestLandmarks: readonly MapLandmark[] = [];
   let activeFilter: AtlasFilter = "all"; let selection: FullscreenSelection = null;
   let landmarksOverride: boolean | null = null; let returnFocus: HTMLElement | null = null;
   let vp: MapViewport = { x: 0, y: 0, zoom: 0.5 };
@@ -79,9 +75,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const h = rect.height > 0 ? rect.height : window.innerHeight || 720;
     return { w, h };
   };
-
-  const areLandmarksVisible = (): boolean =>
-    landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM);
+  const areLandmarksVisible = (): boolean => landmarksOverride ?? (vp.zoom >= LANDMARKS_AUTO_ZOOM);
 
   const syncSelectionClasses = (): void => {
     const filtering = activeFilter !== "all";

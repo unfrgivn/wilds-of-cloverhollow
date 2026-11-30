@@ -33,6 +33,7 @@ export function createRibbonToast(root: HTMLElement): RibbonToast {
   toast.setAttribute("aria-live", "polite");
   toast.setAttribute("aria-atomic", "true");
   setAttribute(toast, "tabindex", "0");
+  setAttribute(toast, "title", "Click or press Enter to dismiss");
   toast.hidden = true;
 
   const emblemWrap = element("span", "ribbon-toast-emblem", toast);

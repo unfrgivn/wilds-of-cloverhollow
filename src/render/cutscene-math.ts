@@ -13,49 +13,28 @@ import type { ViewportRect } from "./view-projections";
 export const CUTSCENE_LETTERBOX_MAX_PX = 24;
 
 export type CutsceneRenderInfo = {
-  id: string;
-  tick: number;
-  stepIndex: number;
-  letterboxPx: number;
+  id: string; tick: number; stepIndex: number; letterboxPx: number;
   camera: { x: number; y: number; zoom: number } | null;
   tempActors: { id: string; sprite: string; x: number; y: number; facing: Direction }[];
   emotes: { actor: string; kind: CutsceneEmoteKind }[];
-  effects: { kind: CutsceneEffectKind; x: number; y: number }[];
-  skipProgress: number;
+  effects: { kind: CutsceneEffectKind; x: number; y: number }[]; skipProgress: number;
 };
 
 export type CutsceneBurstParticle = {
-  x: number;
-  y: number;
-  scale: number;
-  alpha: number;
-  rotation: number;
-  tint: number;
-  shape: "puff" | "sparkle";
-  additive: boolean;
+  x: number; y: number; scale: number; alpha: number; rotation: number;
+  tint: number; shape: "puff" | "sparkle"; additive: boolean;
 };
 
 export type CutsceneUpdateParams = {
-  state: State;
-  previousState: State | undefined;
-  alpha: number;
-  playerPos: Point;
-  shadowAlpha: number;
-  livingMotion: boolean;
-  reducedMotion: boolean;
-  viewportRect: ViewportRect;
-  overworldVisible: boolean;
+  state: State; previousState: State | undefined; alpha: number; playerPos: Point;
+  shadowAlpha: number; livingMotion: boolean; reducedMotion: boolean;
+  viewportRect: ViewportRect; overworldVisible: boolean;
 };
 
 const CUTSCENE_EMOTE_TEXTURES: Record<CutsceneEmoteKind, EmoteTextureKey> = {
-  exclaim: "emoteExclaim",
-  question: "emoteQuestion",
-  heart: "emoteHeart",
-  sparkle: "emoteSparkle",
-  note: "emoteNote",
-  wave: "emoteWave",
-  worry: "emoteWorry",
-  zzz: "emoteZzz",
+  exclaim: "emoteExclaim", question: "emoteQuestion", heart: "emoteHeart",
+  sparkle: "emoteSparkle", note: "emoteNote", wave: "emoteWave",
+  worry: "emoteWorry", zzz: "emoteZzz",
 };
 
 export function computeLetterboxHeight(

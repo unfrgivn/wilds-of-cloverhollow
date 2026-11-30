@@ -116,13 +116,10 @@ const passScore: Score = {
 
 // 14. Cavern: "Crystal Echoes" — 88 BPM, 4/4 D Dorian / F major glowing cave wonder (8 bars)
 const cavernScore: Score = {
-  bpm: 88,
-  stepsPerBar: 16,
-  bars: 8,
+  bpm: 88, stepsPerBar: 16, bars: 8,
   tracks: [
     {
-      voice: "pad",
-      gain: 0.38,
+      voice: "pad", gain: 0.38,
       notes: padBars([
         [50, 57, 60, 64], // Dm9
         [43, 55, 59, 64], // G13
@@ -135,8 +132,7 @@ const cavernScore: Score = {
       ], 16, 0.42),
     },
     {
-      voice: "harp",
-      gain: 0.48,
+      voice: "harp", gain: 0.48,
       notes: [
         ...arp(0, [50, 57, 60, 64, 65, 64, 60, 57], 2, 2.8, 0.5),
         ...arp(16, [55, 59, 62, 64, 67, 64, 62, 59], 2, 2.8, 0.48),
@@ -149,8 +145,7 @@ const cavernScore: Score = {
       ],
     },
     {
-      voice: "celesta",
-      gain: 0.56,
+      voice: "celesta", gain: 0.56,
       notes: [
         // Section A: crystalline echoing intervals (bars 0-3)
         ...phrase(0, [
@@ -171,8 +166,7 @@ const cavernScore: Score = {
       ],
     },
     {
-      voice: "marimba",
-      gain: 0.36,
+      voice: "marimba", gain: 0.36,
       notes: [
         [6, 65, 2, 0.48], [10, 69, 2, 0.44], [14, 65, 2, 0.34],
         [22, 67, 2, 0.46], [26, 71, 2, 0.44], [30, 67, 2, 0.34],
@@ -185,8 +179,7 @@ const cavernScore: Score = {
       ],
     },
     {
-      voice: "flute",
-      gain: 0.54,
+      voice: "flute", gain: 0.54,
       notes: phrase(64, [
         [0, 74, 4, 0.68], [4, 77, 4, 0.74], [8, 81, 6, 0.78], [14, 79, 2, 0.68],
         [16, 76, 6, 0.76], [22, 79, 2, 0.68], [24, 76, 6, 0.7],

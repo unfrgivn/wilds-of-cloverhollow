@@ -4,53 +4,29 @@ import type { CheckSpec, State, Tunables, World } from "./types";
 export type KeepsakeBlessingCategory = "battle" | "explore" | "arcade" | "craft";
 
 export type KeepsakeBlessingSpec = {
-  id: KeepsakeId;
-  title: string;
-  category: KeepsakeBlessingCategory;
-  accent: string;
-  summary: string;
-  effectNote: string;
+  id: KeepsakeId; title: string; category: KeepsakeBlessingCategory;
+  accent: string; summary: string; effectNote: string;
 };
 
-export type KeepsakeBlessingEntry = KeepsakeBlessingSpec & {
-  active: boolean;
-};
+export type KeepsakeBlessingEntry = KeepsakeBlessingSpec & { active: boolean };
 
 export type DreamBlessingBonuses = {
-  calmSparkleBonus: number;
-  fishBiteGrace: number;
-  peekabooStealthGrace: number;
-  tacoTipCoins: number;
-  arcadeTicketBonus: number;
-  gardenGrowthBoost: number;
+  calmSparkleBonus: number; fishBiteGrace: number; peekabooStealthGrace: number;
+  tacoTipCoins: number; arcadeTicketBonus: number; gardenGrowthBoost: number;
 };
 
 export type ActiveBlessingEffects = {
-  echoDemoBonusTicks: number;
-  echoInputBonusTicks: number;
-  arcadeTicketBonus: number;
-  calmSparkleBonus: number;
-  peekabooStealthGrace: number;
-  tacoTipCoins: number;
-  snackHealBonus: number;
-  fishBiteGrace: number;
-  leanStabilityBonus: number;
-  overworldSpeedBonus: number;
-  traceReachBonus: number;
-  glowVisibilityBonus: number;
-  roamNoticeGrace: number;
-  harmonyTimingBonus: number;
-  fluteAssistCalmBonus: number;
-  gardenGrowthBoost: number;
-  jubileeCoinBonus: number;
+  echoDemoBonusTicks: number; echoInputBonusTicks: number; arcadeTicketBonus: number;
+  calmSparkleBonus: number; peekabooStealthGrace: number; tacoTipCoins: number;
+  snackHealBonus: number; fishBiteGrace: number; leanStabilityBonus: number;
+  overworldSpeedBonus: number; traceReachBonus: number; glowVisibilityBonus: number;
+  roamNoticeGrace: number; harmonyTimingBonus: number; fluteAssistCalmBonus: number;
+  gardenGrowthBoost: number; jubileeCoinBonus: number;
 };
 
 export type KeepsakeBlessingSummary = {
-  active: number;
-  total: number;
-  complete: boolean;
-  blessings: KeepsakeBlessingEntry[];
-  bonuses: DreamBlessingBonuses;
+  active: number; total: number; complete: boolean;
+  blessings: KeepsakeBlessingEntry[]; bonuses: DreamBlessingBonuses;
 };
 
 /** All thirteen Keepsake IDs in canonical Journal display order. */

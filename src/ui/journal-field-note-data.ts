@@ -29,34 +29,18 @@ export type JournalFieldNoteFish = {
 };
 
 export type JournalFieldNoteSource = {
-  stickers: readonly JournalFieldNoteSticker[];
-  prizes?: readonly JournalFieldNotePrize[];
-  fish?: readonly JournalFieldNoteFish[];
-  keepsakes?: readonly JournalKeepsake[];
-  starGems?: readonly StarGemEntry[];
-  treasures?: TreasuresSummary;
-  castDirectory?: CastDirectorySummary;
-  worldAtlas?: WorldAtlasSummary;
-  chronicle?: StoryChronicleSummary;
-  skillBook?: PartySkillBookSummary;
-  heartToHearts?: HeartToHeartSummary;
-  heartToHeartsCompleted?: number;
-  encoreSummary?: JournalEncoreSummary;
-  encoreTrophies?: number;
-  decorCount?: number;
-  puzzlesSolved?: number;
-  expansionMastery?: ExpansionMasteryFacts;
-  stickersOwned?: number;
-  stickersTotal?: number;
-  prizesOwned?: number;
-  prizesTotal?: number;
-  gems?: { found: number; total: number };
-  valleyComplete?: boolean;
-  members?: readonly { id: string }[];
-  arcadeRecords?: Partial<MinigameRecords>;
-  nowPlaying?: string;
-  jukebox?: JukeboxMeta;
-  badges?: JournalBadgesRenderView;
+  stickers: readonly JournalFieldNoteSticker[]; prizes?: readonly JournalFieldNotePrize[];
+  fish?: readonly JournalFieldNoteFish[]; keepsakes?: readonly JournalKeepsake[];
+  starGems?: readonly StarGemEntry[]; treasures?: TreasuresSummary;
+  castDirectory?: CastDirectorySummary; worldAtlas?: WorldAtlasSummary;
+  chronicle?: StoryChronicleSummary; skillBook?: PartySkillBookSummary;
+  heartToHearts?: HeartToHeartSummary; heartToHeartsCompleted?: number;
+  encoreSummary?: JournalEncoreSummary; encoreTrophies?: number;
+  decorCount?: number; puzzlesSolved?: number; expansionMastery?: ExpansionMasteryFacts;
+  stickersOwned?: number; stickersTotal?: number; prizesOwned?: number; prizesTotal?: number;
+  gems?: { found: number; total: number }; valleyComplete?: boolean;
+  members?: readonly { id: string }[]; arcadeRecords?: Partial<MinigameRecords>;
+  nowPlaying?: string; jukebox?: JukeboxMeta; badges?: JournalBadgesRenderView;
 };
 
 export type FieldNoteData = {

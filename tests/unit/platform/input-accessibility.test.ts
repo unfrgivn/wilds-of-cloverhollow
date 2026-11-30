@@ -850,7 +850,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
         return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
       });
     const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
-    expect(cssFiles.length).toBeGreaterThanOrEqual(93);
+    expect(cssFiles.length).toBeGreaterThanOrEqual(95);
     const bareHover: string[] = [];
     const noTouch: string[] = [];
     const noFocus: string[] = [];
@@ -923,8 +923,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       ["arcade-trophy.css", "arcade-trophy-in"], ["encore-victory.css", "encore-victory-in"],
       ["title-continue-meta.css", "title-continue-meta-in"],
       ["gem-toast.css", "gem-toast-in"], ["gem-toast.css", "gem-toast-touch-in"],
+      ["party-toast.css", "party-toast-in"], ["party-toast.css", "party-toast-touch-in"],
     ];
-    expect(entrances).toHaveLength(38);
+    expect(entrances).toHaveLength(40);
     for (const [file, name] of entrances) {
       const css = readFileSync(join("src/ui", file), "utf8");
       const m = new RegExp(`@keyframes\\s+${name}\\s*\\{`).exec(css);
@@ -1014,6 +1015,15 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     for (const file of keydownFormGuards) {
       expect(readFileSync(file, "utf8"), `${file} editable-form guard`).toContain(
         "input, textarea, select",
+      );
+    }
+    const celebrationToasts = [
+      "src/ui/ribbon-toast.ts", "src/ui/blessing-toast.ts", "src/ui/heart-toast.ts",
+      "src/ui/gem-toast.ts", "src/ui/party-toast.ts",
+    ];
+    for (const file of celebrationToasts) {
+      expect(readFileSync(file, "utf8"), `${file} dismiss tooltip`).toContain(
+        'setAttribute(toast, "title", "Click or press Enter to dismiss")',
       );
     }
     expect(violations).toEqual([]);

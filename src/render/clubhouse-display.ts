@@ -1,38 +1,18 @@
 import type { State, World } from "../core";
 import {
-  ENCORE_TROPHY_PERCH,
-  evaluateBedroomDisplay,
-  evaluateClubhouseDecor,
-  evaluateEncoreTrophySparkles,
-  evaluateSunberryMotes,
-  hasSunberryBloom,
-  type ClubhouseDecorVisuals,
-  type ClubhouseEncoreTrophyGlow,
-  type ClubhouseEncoreTrophySparkle,
-  type ClubhouseFairyBulbSpec,
-  type ClubhousePennantSpec,
-  type ClubhouseRugMotif,
-  type ClubhouseRugSpec,
-  type ClubhouseSunberryMote,
-  type RoomDisplayPlacement,
+  ENCORE_TROPHY_PERCH, evaluateBedroomDisplay, evaluateClubhouseDecor,
+  evaluateEncoreTrophySparkles, evaluateSunberryMotes, hasSunberryBloom,
+  type ClubhouseDecorVisuals, type ClubhouseEncoreTrophyGlow, type ClubhouseEncoreTrophySparkle,
+  type ClubhouseFairyBulbSpec, type ClubhousePennantSpec, type ClubhouseRugMotif,
+  type ClubhouseRugSpec, type ClubhouseSunberryMote, type RoomDisplayPlacement,
 } from "./clubhouse-decor-math";
 
 export {
-  ENCORE_TROPHY_PERCH,
-  evaluateBedroomDisplay,
-  evaluateClubhouseDecor,
-  evaluateEncoreTrophySparkles,
-  evaluateSunberryMotes,
-  hasSunberryBloom,
-  type ClubhouseDecorVisuals,
-  type ClubhouseEncoreTrophyGlow,
-  type ClubhouseEncoreTrophySparkle,
-  type ClubhouseFairyBulbSpec,
-  type ClubhousePennantSpec,
-  type ClubhouseRugMotif,
-  type ClubhouseRugSpec,
-  type ClubhouseSunberryMote,
-  type RoomDisplayPlacement,
+  ENCORE_TROPHY_PERCH, evaluateBedroomDisplay, evaluateClubhouseDecor,
+  evaluateEncoreTrophySparkles, evaluateSunberryMotes, hasSunberryBloom,
+  type ClubhouseDecorVisuals, type ClubhouseEncoreTrophyGlow, type ClubhouseEncoreTrophySparkle,
+  type ClubhouseFairyBulbSpec, type ClubhousePennantSpec, type ClubhouseRugMotif,
+  type ClubhouseRugSpec, type ClubhouseSunberryMote, type RoomDisplayPlacement,
 };
 
 export type ClubhousePrizePlacement = {

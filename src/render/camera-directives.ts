@@ -7,9 +7,7 @@ export type CameraDirective = { focus?: Point; zoom?: number; shake?: number };
 export type CameraFraming = "follow" | "dialogue" | "directive";
 export type CameraTraumaState = { trauma: number; seed: number; lastTick: number };
 
-const DIALOGUE_MAX_PULL = 220;
-const DIALOGUE_BOX_OFFSET_Y = 44;
-const NARRATION_OFFSET_Y = 28;
+const DIALOGUE_MAX_PULL = 220; const DIALOGUE_BOX_OFFSET_Y = 44; const NARRATION_OFFSET_Y = 28;
 
 export const DIALOGUE_ZOOM = 1.07;
 export const MIN_CAMERA_ZOOM = 0.85; export const MAX_CAMERA_ZOOM = 1.35;
@@ -37,22 +35,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function extractInkCurrentTags(inkJson: string): string[] {
   if (inkJson.trim().length === 0) return [];
   let parsed: unknown;
-  try {
-    parsed = JSON.parse(inkJson);
-  } catch {
-    return [];
-  }
+  try { parsed = JSON.parse(inkJson); } catch { return []; }
   if (!isRecord(parsed)) return [];
   let stream: unknown[] | undefined;
   if (isRecord(parsed.flows)) {
-    const flowName =
-      typeof parsed.currentFlowName === "string"
-        ? parsed.currentFlowName
-        : "DEFAULT_FLOW";
+    const flowName = typeof parsed.currentFlowName === "string"
+      ? parsed.currentFlowName : "DEFAULT_FLOW";
     const flow = parsed.flows[flowName] ?? parsed.flows.DEFAULT_FLOW;
-    if (isRecord(flow) && Array.isArray(flow.outputStream)) {
-      stream = flow.outputStream;
-    }
+    if (isRecord(flow) && Array.isArray(flow.outputStream)) stream = flow.outputStream;
   } else if (Array.isArray(parsed.outputStream)) {
     stream = parsed.outputStream;
   }

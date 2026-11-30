@@ -19,12 +19,10 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
   {
     id: "woods-pair", area: "woods", title: "Woodland Mischief Duo",
     critterIds: ["raccoon", "squirrel"],
-    signatureBurst: {
-      kind: "which-one", showTicks: 32, shuffles: 4, swapTicks: 20, pickTicks: 120,
-    },
-    bigSignatureBurst: {
-      kind: "which-one", showTicks: 28, shuffles: 5, swapTicks: 18, pickTicks: 110,
-    },
+    signatureBurst: { kind: "which-one", showTicks: 32, shuffles: 4,
+      swapTicks: 20, pickTicks: 120 },
+    bigSignatureBurst: { kind: "which-one", showTicks: 28, shuffles: 5,
+      swapTicks: 18, pickTicks: 110 },
   },
   { id: "pass-pair", area: "pass", title: "Snowdrift Duo", critterIds: ["penguin", "hamster"] },
   { id: "cavern-pair", area: "cavern", title: "Crystal Echo Duo",
@@ -34,19 +32,15 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
   {
     id: "woods-trio", area: "woods", title: "Whispering Woods Ruckus",
     critterIds: ["raccoon", "squirrel", "bunny"],
-    signatureBurst: {
-      kind: "which-one", showTicks: 30, shuffles: 4, swapTicks: 19, pickTicks: 120,
-    },
-    bigSignatureBurst: {
-      kind: "which-one", showTicks: 26, shuffles: 5, swapTicks: 17, pickTicks: 110,
-    },
+    signatureBurst: { kind: "which-one", showTicks: 30, shuffles: 4,
+      swapTicks: 19, pickTicks: 120 },
+    bigSignatureBurst: { kind: "which-one", showTicks: 26, shuffles: 5,
+      swapTicks: 17, pickTicks: 110 },
   },
   { id: "pass-trio", area: "pass", title: "Pinecone Avalanche Trio",
     critterIds: ["penguin", "hamster", "bluebird"] },
   {
-    id: "arcade-encore",
-    area: "arcade",
-    title: "Mr. Pip's Jackpot Encore",
+    id: "arcade-encore", area: "arcade", title: "Mr. Pip's Jackpot Encore",
     critterIds: ["arcade-keeper", "pup"],
     signatureBurst: { kind: "whack", pops: 5, stayTicks: 28, gapTicks: 8 },
     bigSignatureBurst: { kind: "whack", pops: 6, stayTicks: 24, gapTicks: 7 },
@@ -96,11 +90,7 @@ export const BIOME_FORMATIONS: readonly BiomeFormation[] = [
 export function formationById(id: string): BiomeFormation | null {
   return BIOME_FORMATIONS.find((item) => item.id === id) ?? null;
 }
-
-export function allFormations(): readonly BiomeFormation[] {
-  return BIOME_FORMATIONS;
-}
-
+export function allFormations(): readonly BiomeFormation[] { return BIOME_FORMATIONS; }
 export function formationPartnersForArea(areaId: string): BiomeFormation[] {
   return BIOME_FORMATIONS.filter((item) => item.area === areaId);
 }

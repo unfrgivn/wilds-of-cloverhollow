@@ -86,7 +86,7 @@ import {
   fluteNoteIcon as fluteNoteIconDirect,
   talkChoicesShown as talkChoicesShownDirect,
 } from "../../../src/ui/battle-hud-icons";
-import { createBattlePeekCard } from "../../../src/ui/battle-foes";
+import { createBattlePeekCard, formatFoePlateTooltip } from "../../../src/ui/battle-foes";
 import {
   createBattlePeekCard as createBattlePeekCardDirect,
 } from "../../../src/ui/battle-peek-card";
@@ -1820,5 +1820,50 @@ describe("Battle TOGETHER! active-party medallion stack, Sparkle ARIA progressba
         expect(cssSrc).toContain("-webkit-touch-callout: none");
         expect(cssSrc).toContain("@media (max-height: 500px)");
         expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
+      });
+
+    it("formats multi-foe formation tooltips and guards battle-foes target/fizz polish & 107 CSS",
+      () => {
+        expect(formatFoePlateTooltip({ name: "Zoomie Pup", soothed: false, targeted: true }, 100))
+          .toBe("Targeted: Zoomie Pup (100% fizz · Tab to switch)");
+        expect(formatFoePlateTooltip({ name: "Snappy Crab", soothed: false, targeted: false }, 65))
+          .toBe("Target Snappy Crab (65% fizz · Click or Tab)");
+        expect(formatFoePlateTooltip({ name: "Zoomie Pup", soothed: true, targeted: false }, 0))
+          .toBe("Zoomie Pup — Soothed!");
+        expect(formatFoePlateTooltip({ name: "Zoomie Pup", soothed: true, targeted: true }, 0))
+          .toBe("Zoomie Pup — Soothed!");
+
+        const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));
+        expect(cssFiles.length).toBeGreaterThanOrEqual(107);
+
+        const foesSrc = readFileSync("src/ui/battle-foes.ts", "utf8");
+        const polishCss = readFileSync("src/ui/battle-foes-polish.css", "utf8");
+        const shortcutsSrc = readFileSync("src/shell/input-shortcuts.ts", "utf8");
+
+        expect(foesSrc.trimEnd().split("\n").length).toBeLessThan(160);
+        expect(foesSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
+        expect(polishCss.trimEnd().split("\n").length).toBeLessThan(65);
+        expect(shortcutsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(315);
+
+        expect(foesSrc).toContain('import "./battle-foes-polish.css";');
+        expect(foesSrc).toContain("battle-foe-target-badge");
+        expect(foesSrc).toContain("battle-foe-pct");
+        expect(foesSrc).toContain('targetBadge.setAttribute("aria-hidden", "true")');
+        expect(foesSrc).toContain('pctBadge.setAttribute("aria-hidden", "true")');
+        expect(foesSrc).toContain('setAttribute(plate.button, "title", formatFoePlateTooltip(');
+        expect(shortcutsSrc).toContain('event.code === "Tab" && canBattlePeek(ctx)');
+
+        expect(polishCss).toContain(".battle-foe-target-badge");
+        expect(polishCss).toContain(".battle-foe-pct");
+        expect(polishCss).toContain("font-variant-numeric: tabular-nums");
+        expect(polishCss).toContain("@media (hover: hover) and (pointer: fine)");
+        expect(polishCss).toContain(":focus-visible");
+        expect(polishCss).toContain("#6b9e56");
+        expect(polishCss).toContain("@media (forced-colors: active)");
+        expect(polishCss).toContain("@media (prefers-reduced-motion: reduce)");
+        expect(polishCss).toContain(':root[data-reduced-motion="on"]');
+        expect(polishCss).toContain("-webkit-touch-callout: none");
+        expect(polishCss).toContain("@media (max-height: 500px)");
+        expect(polishCss).not.toMatch(/\bscale\s*\(/i);
       });
   });

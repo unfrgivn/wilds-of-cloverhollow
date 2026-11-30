@@ -1,3 +1,4 @@
+import "./battle-foes-polish.css";
 import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, setAttribute, setText } from "./dom";
 import type { EnemyIntentKind } from "../core";
@@ -12,6 +13,16 @@ export type BattleFoePlateItem = {
   index: number; critterId: string; name: string; calm: number; calmMax: number;
   soothed: boolean; targeted: boolean; intent: BattleIntentItem | null;
 };
+
+/** Formats a desktop hover tooltip for a multi-foe formation plate. */
+export function formatFoePlateTooltip(
+  foe: Pick<BattleFoePlateItem, "name" | "soothed" | "targeted">,
+  fizzPct: number,
+): string {
+  if (foe.soothed) return `${foe.name} — Soothed!`;
+  if (foe.targeted) return `Targeted: ${foe.name} (${fizzPct}% fizz · Tab to switch)`;
+  return `Target ${foe.name} (${fizzPct}% fizz · Click or Tab)`;
+}
 
 function clamp01(value: number): number { return Math.min(1, Math.max(0, value)); }
 
@@ -48,7 +59,8 @@ function syncIntentSticker(slot: IntentBadgeSlot, intent: BattleIntentItem | nul
 }
 
 type FoePlateNode = {
-  button: HTMLButtonElement; name: HTMLSpanElement; soothedBadge: HTMLSpanElement;
+  button: HTMLButtonElement; targetBadge: HTMLSpanElement; name: HTMLSpanElement;
+  pctBadge: HTMLSpanElement; soothedBadge: HTMLSpanElement;
   track: HTMLDivElement; fill: HTMLDivElement; intent: IntentBadgeSlot; foeIndex: number;
 };
 
@@ -71,17 +83,24 @@ export function createFoeFormationHud(hud: HTMLElement): {
   const addPlate = (): FoePlateNode => {
     const button = element("button", "battle-foe-plate"); button.type = "button";
     const head = element("div", "battle-foe-head");
+    const targetBadge = element("span", "battle-foe-target-badge");
+    targetBadge.setAttribute("aria-hidden", "true");
+    targetBadge.textContent = "▶"; targetBadge.hidden = true;
     const name = element("span", "battle-foe-name");
+    const pctBadge = element("span", "battle-foe-pct");
+    pctBadge.setAttribute("aria-hidden", "true");
     const soothedBadge = element("span", "battle-foe-soothed");
     soothedBadge.textContent = "CALM ✓"; soothedBadge.hidden = true;
-    head.append(name, soothedBadge);
+    head.append(targetBadge, name, pctBadge, soothedBadge);
     const track = element("div", "battle-foe-track");
     track.setAttribute("role", "progressbar");
     track.setAttribute("aria-valuemin", "0"); track.setAttribute("aria-valuemax", "100");
     track.setAttribute("aria-valuenow", "100"); track.setAttribute("aria-label", "Critter fizz");
     const fill = element("div", "battle-foe-fill"); track.append(fill);
     const intent = makeIntentSticker(); button.append(head, track, intent.root);
-    const node: FoePlateNode = { button, name, soothedBadge, track, fill, intent, foeIndex: 0 };
+    const node: FoePlateNode = {
+      button, targetBadge, name, pctBadge, soothedBadge, track, fill, intent, foeIndex: 0,
+    };
     button.addEventListener("click", () => { if (!button.disabled) selectHandler(node.foeIndex); });
     container.append(button);
     return node;
@@ -99,18 +118,23 @@ export function createFoeFormationHud(hud: HTMLElement): {
         const plate = plates[idx];
         if (plate === undefined) return;
         plate.foeIndex = foe.index;
+        const remaining = 1 - clamp01(foe.calm / Math.max(1, foe.calmMax));
+        const fizzPct = Math.round(remaining * 100);
         setText(plate.name, foe.name);
+        plate.targetBadge.hidden = !foe.targeted || foe.soothed;
+        plate.pctBadge.hidden = foe.soothed;
+        setText(plate.pctBadge, `${fizzPct}%`);
         plate.soothedBadge.hidden = !foe.soothed;
         plate.button.disabled = foe.soothed;
         plate.button.classList.toggle("is-targeted", foe.targeted && !foe.soothed);
         plate.button.classList.toggle("is-soothed", foe.soothed);
         setAttribute(plate.button, "data-critter", foe.critterId);
         setAttribute(plate.button, "aria-pressed", String(foe.targeted && !foe.soothed));
+        setAttribute(plate.button, "title", formatFoePlateTooltip(foe, fizzPct));
         setAttribute(plate.button, "aria-label", foe.soothed ? `${foe.name} is calm` :
-          `${foe.name}${foe.targeted ? " (targeted)" : ""}`);
-        const remaining = 1 - clamp01(foe.calm / Math.max(1, foe.calmMax));
+          `${foe.name}${foe.targeted ? " (targeted)" : ""}, ${fizzPct}% fizz`);
         setAttribute(plate.track, "aria-label", `${foe.name} fizz`);
-        setAttribute(plate.track, "aria-valuenow", String(Math.round(remaining * 100)));
+        setAttribute(plate.track, "aria-valuenow", String(fizzPct));
         plate.fill.style.width = `${remaining * 100}%`;
         syncIntentSticker(plate.intent, foe.soothed ? null : foe.intent);
       });

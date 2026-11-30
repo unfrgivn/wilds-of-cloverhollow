@@ -17941,5 +17941,45 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/presentation.test.ts`, `tests/unit/battle/checks.test.ts`, `tests/unit/persistence/journal-albums.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `battle-core`, `audio-gamepad`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `374/374` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.1 kB < 360 kB`, max app chunk `render-engine` `417.3 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `106` CSS files guarded), and 60/60 Chromium & WebKit (`journal-map`, `battle-core`, `audio-gamepad`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 548: Battle Multi-Foe Formation Target Badge, Live Fizz `%` & `Tab` Target Switching (`src/ui/battle-foes.ts`, `src/ui/battle-foes-polish.css`, `src/shell/input-shortcuts.ts`) + Cozy Rest Plaque Live Party Companion Portrait Stack (`src/ui/rest-plaque.{ts,css}`, `src/shell/vitals-flow.ts`) **Status:** ✅ Completed (2026-11-30)
+- Elevates every 2–3 critter multi-foe battle formation with a circular golden
+  **`▶`** active target arrow badge, tabular-nums live remaining fizz **`%`**
+  readout (`100%` -> `79%` -> `CALM ✓`), zero-churn hover tooltips advertising
+  `(Tab)` switching, AND real live `Tab`/`Shift+Tab` target cycling strictly
+  when `canBattlePeek(ctx)` is active with `>= 2` active foes, PLUS warms every
+  Cozy Rest Spot across Cloverhollow by displaying Fae & all joined friends
+  (`Maddie`, `Sue`, `Jordan`, strict `spec.md` §1.2 secrecy) in an overlapping
+  smiling circular watercolor portrait stack + `Resting together · Fae, Maddie,
+  Sue & Jordan` subtitle right on the Storybook Rest Plaque — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/ui/battle.css`, or `content/` edits, zero save-version bumps, and zero
+  replay hash drift across all 78 sims.
+- Multi-Foe Formation & Rest Plaque Craft (`src/ui/battle-foes.ts` `152`,
+  `src/ui/battle-foes-polish.css` `32 < 65`, `src/shell/input-shortcuts.ts`
+  `312 <= 315`, `src/ui/rest-plaque.ts` `145`, `src/ui/rest-plaque.css` `109`,
+  `src/shell/vitals-flow.ts` `312 <= 315`):
+  - Exported pure `formatFoePlateTooltip`, `restPartyCastIds`, and
+    `formatRestPartySubtitle` (routed cleanly into `ui-overlays`, zero cycles,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`, expanding the guarded CSS floor to **`107`**
+    files).
+- Evidence: folded directly into domain suites
+  (`tests/unit/battle/presentation.test.ts`,
+  `tests/unit/world/weather-wayfinder.test.ts`,
+  `tests/unit/platform/input-accessibility.test.ts`, and `@smoke` Chromium +
+  WebKit `tests/e2e/battle-systems.spec.ts` + `tests/e2e/puzzles-playground.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m547-battle-multi-foe-target-1280.jpg`,
+  `m547-rest-plaque-party-1280.jpg`, and `m547-rest-plaque-party-874.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 375 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.60 kB`, max
+  non-vendor `427.30 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`107` CSS files guarded!**),
+  33/33 Chromium & WebKit `battle-systems` + `puzzles-playground`, and 10/10
+  Chromium `battle-core` + `accessibility-ui` (`0` snapshot diffs, `0` dirtied
+  review shots).
+
 
 

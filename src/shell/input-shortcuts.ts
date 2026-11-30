@@ -134,14 +134,17 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     ) {
       event.preventDefault(); deps.clearKeyboardTaps(); deps.invalidate(); return;
     }
+    if (event.code === "Tab" && canBattlePeek(ctx) &&
+        deps.stepBattleTarget?.(event.shiftKey === true ? -1 : 1) === true) {
+      event.preventDefault(); event.stopPropagation(); deps.clearKeyboardTaps();
+      deps.invalidate(); return;
+    }
     if (event.code === "KeyI" && canBattlePeek(ctx)) {
       event.preventDefault(); deps.setBattlePeek(!deps.getBattlePeekOpen()); return;
     }
-    if (
-      deps.getBattlePeekOpen() &&
-      (event.code === "Escape" ||
-        (noMod && (event.code === "Backspace" || event.code === "KeyB" || event.code === "KeyX")))
-    ) {
+    const peekCancel = event.code === "Escape" ||
+      (noMod && (event.code === "Backspace" || event.code === "KeyB" || event.code === "KeyX"));
+    if (deps.getBattlePeekOpen() && peekCancel) {
       event.preventDefault(); event.stopPropagation();
       deps.setBattlePeek(false); deps.swallow("cancel"); deps.clearKeyboardTaps(); return;
     }

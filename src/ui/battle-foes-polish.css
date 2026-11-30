@@ -1,0 +1,32 @@
+.battle-foe-head { gap: 4px; }
+.battle-foe-name { min-width: 0; flex: 1 1 auto; }
+.battle-foe-target-badge[hidden],
+.battle-foe-pct[hidden] { display: none; }
+.battle-foe-target-badge {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  padding: 1px 4px; border: 1.5px solid var(--sticker-ink); border-radius: 6px;
+  background: #ffe27a; color: var(--sticker-ink); font-size: 9px; font-weight: 900; line-height: 1;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.battle-foe-pct {
+  flex: 0 0 auto; padding: 1px 5px; border: 1.5px solid #47321f40; border-radius: 999px;
+  background: #fffaf0; color: var(--sticker-ink); font-size: 10px; font-weight: 900;
+  line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: background-color 110ms ease-out, border-color 110ms ease-out;
+}
+.battle-foe-plate.is-targeted .battle-foe-pct { border-color: var(--sticker-ink); background: #fff1b8; }
+.battle-foe-plate:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .battle-foe-plate:not(:disabled):not(.is-targeted):hover .battle-foe-pct { background: #fff4c8; }
+}
+@media (max-height: 500px) {
+  .battle-foe-target-badge { font-size: 8px; padding: 0.5px 3px; }
+  .battle-foe-pct { font-size: 9px; padding: 0.5px 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .battle-foe-pct { transition: none; } }
+:root[data-reduced-motion="on"] .battle-foe-pct { transition: none; }
+@media (forced-colors: active) {
+  .battle-foe-target-badge { border-color: ButtonText; background: Highlight; color: HighlightText; }
+  .battle-foe-pct { border-color: ButtonText; background: Canvas; color: CanvasText; }
+}

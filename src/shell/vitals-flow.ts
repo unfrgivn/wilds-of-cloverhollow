@@ -283,6 +283,7 @@ export function createVitalsController(deps: VitalsControllerDeps): VitalsContro
       restPlaque.render({
         visible: showRest, spot: showRest ? activeRestSpot : null,
         areaName: showRest ? world.areas[state.area]?.name : undefined,
+        partyIds: showRest ? state.party.map((m) => m.id) : undefined,
       });
       const canShowPlayground =
         overworldFree && !photoMode && state.area !== "harness" && state.transition === null;

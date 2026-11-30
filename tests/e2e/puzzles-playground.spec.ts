@@ -725,4 +725,143 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
       }
     },
   );
+
+  test(
+    "Cozy Rest Plaque renders live 4-friend watercolor portrait stack on desktop and phone touch",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const seedPlazaFullPartyAtBench = async (target: Page): Promise<void> => {
+        await resetPaused(target, "clubhouse");
+        const ok = await target.evaluate(async () => {
+          const isObj = (v: unknown): v is Record<string, unknown> =>
+            typeof v === "object" && v !== null && !Array.isArray(v);
+          const raw = window.__cloverhollow?.save.exportBackup?.();
+          if (typeof raw !== "string") return false;
+          const env: unknown = JSON.parse(raw);
+          if (!isObj(env) || typeof env.save !== "string") return false;
+          const payload: unknown = JSON.parse(env.save);
+          if (!isObj(payload) || !isObj(payload.state)) return false;
+          const st = payload.state;
+          st.area = "plaza";
+          st.player = { x: 690, y: 650 };
+          st.facing = "up";
+          st.wild = [];
+          const makeFriend = (id: string, dx: number, dy: number): Record<string, unknown> => ({
+            id,
+            xp: 360,
+            x: 690 + dx,
+            y: 650 + dy,
+            facing: "up",
+            motion: { distance: 0, moving: false },
+            stillTicks: 0,
+            trail: [],
+          });
+          st.party = [
+            makeFriend("maddie", -34, 18),
+            makeFriend("sue", 36, 16),
+            makeFriend("jordan", 72, 24),
+          ];
+          const res = await window.__cloverhollow?.save.importBackup?.(JSON.stringify(payload));
+          return res === true;
+        });
+        expect(ok).toBe(true);
+        await step(target, 6);
+        // Press real Enter to sit on Fountain Bench (plaza-sw-bench).
+        await tapKey(target, "Enter", 4);
+      };
+
+      const verifyPlaque = async (
+        target: Page,
+        capturePath: string,
+        checkTouch: boolean,
+      ): Promise<void> => {
+        const plaque = target.locator(".rest-plaque");
+        await expect(plaque).toBeVisible();
+        await expect(plaque).toHaveAttribute("data-spot", "plaza-sw-bench");
+        await expect(plaque).toHaveAttribute("data-biome", "town");
+        await expect(plaque).toHaveAttribute("data-party-count", "4");
+        await expect(plaque.locator(".rest-plaque-title")).toHaveText("RESTING · Fountain Bench");
+        await expect(plaque.locator(".rest-plaque-sub")).toHaveText(
+          "Resting together · Fae, Maddie, Sue & Jordan",
+        );
+
+        const medallions = plaque.locator(".rest-plaque-stack .portrait-medallion");
+        await expect(medallions).toHaveCount(4);
+        const expectedCast = ["fae", "maddie", "sue", "jordan"] as const;
+        for (let i = 0; i < expectedCast.length; i += 1) {
+          const item = medallions.nth(i);
+          await expect(item).toHaveAttribute("data-cast", expectedCast[i]!);
+          await expect(item).toHaveAttribute("data-expression", "happy");
+          await expect(item).toHaveAttribute("data-portrait-loaded", "true");
+        }
+
+        await expectInsideViewport(
+          target,
+          plaque,
+          checkTouch ? "phone rest plaque" : "rest plaque",
+        );
+        if (checkTouch) {
+          for (const sel of [".touch-pad", ".touch-actions", ".touch-menu", ".overworld-vitals"]) {
+            const ctrl = target.locator(sel);
+            if (await ctrl.isVisible()) {
+              await expectNoOverlap(plaque, ctrl, `rest plaque vs ${sel}`);
+            }
+          }
+          const overflowX = await target.evaluate(
+            () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          );
+          expect(overflowX).toBe(false);
+        }
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await target.waitForFunction(() => {
+            const el = document.querySelector(".rest-plaque");
+            return el instanceof HTMLElement && parseFloat(getComputedStyle(el).opacity) >= 0.99;
+          });
+          await step(target, 16);
+          await target.screenshot({ path: capturePath, type: "jpeg", quality: 90 });
+        }
+
+        // Real movement stands up cleanly and hides the rest plaque.
+        await target.keyboard.down("ArrowDown");
+        await step(target, 6);
+        await target.keyboard.up("ArrowDown");
+        await expect(plaque).toBeHidden();
+      };
+
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      try {
+        // 1. Desktop 1280x720
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await openHarness(page);
+        await seedPlazaFullPartyAtBench(page);
+        await verifyPlaque(page, "art/review/m547-rest-plaque-party-1280.jpg", false);
+        expect(errors).toEqual([]);
+
+        // 2. Phone touch 874x402
+        const context = await browser.newContext({
+          viewport: { width: 874, height: 402 },
+          hasTouch: true,
+        });
+        const phone = await context.newPage();
+        const phoneErrors: string[] = [];
+        phone.on("pageerror", (error) => phoneErrors.push(error.message));
+        try {
+          await phone.goto("./?touch=1");
+          await phone.waitForFunction(() => Boolean(window.__cloverhollow));
+          await seedPlazaFullPartyAtBench(phone);
+          await verifyPlaque(phone, "art/review/m547-rest-plaque-party-874.jpg", true);
+          expect(phoneErrors).toEqual([]);
+        } finally {
+          await context.close();
+        }
+      } finally {
+        await page.evaluate(() => window.__cloverhollow?.save.clear());
+      }
+    },
+  );
 });

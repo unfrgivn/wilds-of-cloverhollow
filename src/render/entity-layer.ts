@@ -1,34 +1,26 @@
 import { Assets, Sprite, Spritesheet } from "pixi.js";
 import {
-  cutsceneView, hiddenFraction, partyLeader,
-  type Area, type Direction, type NpcLifeSnapshot, type PartyLifeEntry, type Point,
-  type presentCritters, type State, type World,
+  cutsceneView,
+  type Area, type Direction, type Point, type presentCritters, type State, type World,
 } from "../core";
-import type { CozyWeatherKind } from "../core/weather";
-import { dialogueFacing, dialoguePartner, selectFaeOverworldPose } from "./animation";
+import { dialogueFacing, selectFaeOverworldPose } from "./animation";
 import type { Rect } from "./area-view";
 import { makeShadowSprite } from "./battle-view";
-import { interpolatePoint } from "./camera";
 import type { RestSpot } from "./companions";
 import { computeCutscenePoseTransform } from "./cutscene-render";
 import {
   OverworldCritterAmbientLayer, spriteFigures,
   type AmbientFrameInfo, type CritterFrameInfo, type EntityLayerContainers,
 } from "./entity-critters";
-import {
-  EntityNpcLayer, hasCharacterPoseAnimation, resolveCharacterTexture,
-  type NpcFrameInfo,
-} from "./entity-npcs";
+import { EntityPartyLayer, type PartyFrameInfo } from "./entity-layer-party";
+import { EntityNpcLayer, resolveCharacterTexture, type NpcFrameInfo } from "./entity-npcs";
 import {
   applyPartyMemberRender, createPartyRenderPools,
   type PartyMemberRenderParams, type PartyMemberRenderResult, type PartyRenderPools,
 } from "./entity-party-render";
 import { composePose, paperFlipPose, stepPaperFlip, type PaperFlipState } from "./motion";
-import type { NpcLifeController } from "./npc-life";
-import {
-  computeFaePose, computePartyFollowerFacing, computePartyFollowerTransform, liftShadowScale,
-} from "./overworld-render";
-import type { PlaygroundActorOverride, PlaygroundEntityOverrides } from "./playground-render";
+import { computeFaePose, liftShadowScale } from "./overworld-render";
+import type { PlaygroundActorOverride } from "./playground-render";
 import { computeTitleEntityPose } from "./title-life";
 import type { VfxTextures } from "./vfx-textures";
 
@@ -36,9 +28,9 @@ export {
   applyPartyMemberRender, createPartyRenderPools,
   type PartyMemberRenderParams, type PartyMemberRenderResult, type PartyRenderPools,
 };
-export type { AmbientFrameInfo, CritterFrameInfo, EntityLayerContainers, NpcFrameInfo };
-
-export type PartyFrameInfo = { id: string; hidden: number; animation: string; frame: number };
+export type {
+  AmbientFrameInfo, CritterFrameInfo, EntityLayerContainers, NpcFrameInfo, PartyFrameInfo,
+};
 
 /**
  * Owns overworld entity sprite pools and per-frame updates: Fae, party
@@ -48,16 +40,11 @@ export type PartyFrameInfo = { id: string; hidden: number; animation: string; fr
 export class OverworldEntityLayer {
   private readonly player = new Sprite();
   private readonly playerShadow: Sprite;
-  private readonly partySprites: Map<string, Sprite>;
-  private readonly partyShadows: Map<string, Sprite>;
   private playerFlip: PaperFlipState | undefined;
-  private readonly partyFlips = new Map<string, PaperFlipState>();
   private currentPaperFlipScaleX = 1;
   private currentAnimation = "idle_down";
   private currentFrame = 0;
-  private partyFrames: { id: string; animation: string; frame: number }[] = [];
-  private readonly skyPlayGlints: Sprite[];
-  private skyPlayCount = 0;
+  private readonly partyLayer: EntityPartyLayer;
   private readonly npcsLayer: EntityNpcLayer;
   private readonly crittersLayer: OverworldCritterAmbientLayer;
 
@@ -73,20 +60,21 @@ export class OverworldEntityLayer {
     this.player.label = "fae";
     this.player.scale.set(0.5);
     this.layers.depth.addChild(this.player);
-    const partyPools = createPartyRenderPools(world, vfx, layers);
-    this.partySprites = partyPools.sprites;
-    this.partyShadows = partyPools.shadows;
-    this.skyPlayGlints = partyPools.skyPlayGlints;
+    this.partyLayer = new EntityPartyLayer(world, vfx, layers);
   }
 
   clearPaperFlips(): void {
-    this.playerFlip = undefined; this.partyFlips.clear(); this.currentPaperFlipScaleX = 1;
+    this.playerFlip = undefined;
+    this.partyLayer.clearPaperFlips();
+    this.currentPaperFlipScaleX = 1;
   }
 
   clearArea(): void {
-    this.clearPaperFlips();
-    for (const glint of this.skyPlayGlints) glint.visible = false;
-    this.skyPlayCount = 0; this.crittersLayer.clearArea(); this.npcsLayer.clear();
+    this.playerFlip = undefined;
+    this.currentPaperFlipScaleX = 1;
+    this.partyLayer.clearArea();
+    this.crittersLayer.clearArea();
+    this.npcsLayer.clear();
   }
 
   mountAmbient(area: Area): void { this.crittersLayer.mountAmbient(area); }
@@ -95,7 +83,7 @@ export class OverworldEntityLayer {
   /** Bounding boxes for every visible figure in the depth layer, in world units. */
   figures(): Rect[] {
     return [
-      ...spriteFigures([this.player, ...this.partySprites.values()]),
+      ...spriteFigures([this.player]), ...this.partyLayer.figures(),
       ...this.npcsLayer.figures(), ...this.crittersLayer.figures(),
     ];
   }
@@ -185,114 +173,32 @@ export class OverworldEntityLayer {
     this.playerShadow.alpha = shadowAlpha * faeShadowScale;
   }
 
-  renderParty(
-    state: State, shadowAlpha: number, previousState: State | undefined, alpha: number,
-    livingMotion: boolean, activePet: { id: string; elapsed: number } | null, activeRest = false,
-    partyLife: readonly PartyLifeEntry[] = [], paperFlipEnabled = false, interpAlpha = 1,
-    dialogueTags?: readonly string[], playgroundParty?: PlaygroundEntityOverrides["party"] | null,
-    titleClock = 0, weather: CozyWeatherKind = "clear",
-  ): void {
-    let activeSkyPlays = 0;
-    for (const glint of this.skyPlayGlints) glint.visible = false;
-    const inParty = new Set(state.party.map((member) => member.id));
-    for (const [id, sprite] of this.partySprites) {
-      const present = inParty.has(id); sprite.visible = present;
-      const shadow = this.partyShadows.get(id); if (shadow !== undefined) shadow.visible = present;
-    }
-    for (const id of this.partyFlips.keys()) { if (!inParty.has(id)) this.partyFlips.delete(id); }
-    const partner = dialoguePartner(this.world, state);
-    const partyAttentionById = new Map(partyLife.map((entry) => [entry.id, entry.attention]));
-    const csOverrides = cutsceneView(state)?.actorOverrides;
-    this.partyFrames = state.party.flatMap((member, index) => {
-      const sprite = this.partySprites.get(member.id);
-      const content = this.world.party[member.id];
-      if (sprite === undefined || content === undefined) return [];
-      const prevMember = previousState?.party.find((item) => item.id === member.id);
-      const pos = prevMember !== undefined && alpha < 1
-        ? interpolatePoint(prevMember, member, alpha) : member;
-      const sheet = Assets.get<Spritesheet>(`${member.id}-sheet`);
-      const memberFacing = computePartyFollowerFacing(
-        member, content, state, partner, this.world.tunables.follow, activePet,
-      );
-      const nextFlip = stepPaperFlip(this.partyFlips.get(member.id), memberFacing, state.tick);
-      this.partyFlips.set(member.id, nextFlip);
-      const flipElapsed = nextFlip.startTick === null
-        ? -1 : state.tick - nextFlip.startTick + (paperFlipEnabled ? interpAlpha : 0);
-      const transform = computePartyFollowerTransform(
-        member, content, state, index, pos, partner, shadowAlpha, livingMotion,
-        this.world.tunables.follow, activePet,
-        (animation) => {
-          const frames = sheet.animations[animation];
-          if (frames === undefined || frames.length === 0)
-            throw new Error(`Missing ${member.id} animation ${animation}`);
-          return frames.length;
-        },
-        {
-          activeRest, partyAttention: partyAttentionById.get(member.id) ?? null,
-          ...(dialogueTags !== undefined ? { dialogueTags } : {}),
-          paperFlipPose: paperFlipPose(flipElapsed, paperFlipEnabled),
-          worldStory: this.world.story,
-          hasAnimation: (animation) => hasCharacterPoseAnimation(member.id, animation),
-        },
-      );
-      const rendered = applyPartyMemberRender({
-        member, content, index, state, sprite, shadow: this.partyShadows.get(member.id),
-        transform, csMember: csOverrides?.[`party:${member.id}`],
-        pgMember: playgroundParty?.get(member.id), livingMotion, activePet, activeRest,
-        titleClock, weather, skyPlayGlint: this.skyPlayGlints[activeSkyPlays],
-      });
-      if (rendered.skyPlayActive) activeSkyPlays += 1;
-      return [rendered.frame];
-    });
-    this.skyPlayCount = activeSkyPlays;
+  renderParty(...args: Parameters<EntityPartyLayer["renderParty"]>): void {
+    this.partyLayer.renderParty(...args);
   }
 
   syncCritters(present: ReturnType<typeof presentCritters>): void {
     this.crittersLayer.syncCritters(present);
   }
 
-  renderCritters(
-    state: State, hasArea: boolean, shadowAlpha: number, previousState: State | undefined,
-    alpha: number, livingMotion: boolean, reducedMotion = false,
-  ): void {
-    this.crittersLayer.renderCritters(
-      state, hasArea, shadowAlpha, previousState, alpha, livingMotion, reducedMotion,
-    );
+  renderCritters(...args: Parameters<OverworldCritterAmbientLayer["renderCritters"]>): void {
+    this.crittersLayer.renderCritters(...args);
   }
 
-  renderNpcs(
-    state: State, shadowAlpha: number, livingMotion: boolean, npcLife: NpcLifeSnapshot,
-    lifeController: NpcLifeController, previousState?: State, alpha = 1,
-    reducedMotion = false, sanctuaryHop: { npcId: string; elapsed: number } | null = null,
-    dialogueTags?: readonly string[],
-  ): void {
-    this.npcsLayer.renderNpcs(
-      state, shadowAlpha, livingMotion, npcLife, lifeController,
-      previousState, alpha, reducedMotion, sanctuaryHop, dialogueTags,
-    );
+  renderNpcs(...args: Parameters<EntityNpcLayer["renderNpcs"]>): void {
+    this.npcsLayer.renderNpcs(...args);
   }
 
-  renderAmbient(state: State, area: Area, reducedMotion: boolean, tickOverride?: number): void {
-    this.crittersLayer.renderAmbient(state, area, reducedMotion, tickOverride);
+  renderAmbient(...args: Parameters<OverworldCritterAmbientLayer["renderAmbient"]>): void {
+    this.crittersLayer.renderAmbient(...args);
   }
 
   get animation(): string { return this.currentAnimation; }
   get frame(): number { return this.currentFrame; }
   get paperFlipScaleX(): number { return this.currentPaperFlipScaleX; }
-  get activeCompanionSkyPlays(): number { return this.skyPlayCount; }
+  get activeCompanionSkyPlays(): number { return this.partyLayer.activeCompanionSkyPlays; }
 
-  partyInfo(state: State): PartyFrameInfo[] {
-    return this.partyFrames.map((frames, index) => {
-      const member = state.party[index];
-      const content = this.world.party[frames.id];
-      const leader = partyLeader(this.world, state, index);
-      return {
-        ...frames,
-        hidden: member === undefined || content === undefined
-          ? 0 : hiddenFraction(member, content.box, leader.point, leader.box),
-      };
-    });
-  }
+  partyInfo(state: State): PartyFrameInfo[] { return this.partyLayer.partyInfo(state); }
 
   get critters(): CritterFrameInfo[] { return this.crittersLayer.critters; }
   get npcs(): NpcFrameInfo[] { return this.npcsLayer.frameInfo; }

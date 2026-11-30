@@ -112,6 +112,8 @@ import {
 } from "../../../src/core";
 import * as badges from "../../../src/core/badges";
 import * as badgesCatalog from "../../../src/core/badges-catalog";
+import * as skillsCore from "../../../src/core/skills";
+import * as skillsTypesCore from "../../../src/core/skills-types";
 import {
   computeBattleChoreography,
   emitBattleStatusVfx,
@@ -916,5 +918,21 @@ describe("New Party Skill Learned celebration toast", () => {
     expect(badgesSrc.trimEnd().split("\n").length).toBeLessThan(210);
     expect(catalogSrc.trimEnd().split("\n").length).toBeLessThan(220);
     expect(catalogSrc).not.toMatch(/from\s+["']\.\/badges["']/);
+  });
+
+  it("re-exports skills-types identically from zero-cycle skills-types.ts with headroom", () => {
+    expect(skillsCore.SKILL_VFX_STYLES).toBe(skillsTypesCore.SKILL_VFX_STYLES);
+    expect(skillsCore.isSkillVfxStyle).toBe(skillsTypesCore.isSkillVfxStyle);
+
+    const skillsSrc = readFileSync("src/core/skills.ts", "utf8");
+    const skillsTypesSrc = readFileSync("src/core/skills-types.ts", "utf8");
+    expect(skillsSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(skillsTypesSrc.trimEnd().split("\n").length).toBeLessThan(120);
+    expect(skillsTypesSrc).not.toMatch(/from\s+["']\.\/skills["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/skills-types.ts"));
+    expect(matched?.name).toBe("core-engine");
   });
 });

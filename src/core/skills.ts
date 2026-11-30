@@ -1,85 +1,25 @@
-import type {
-  ChainSpec, ChargeSpec, CommandTargetScope, FeelingId, Grade, RingSpec, SpinSnagSpec,
-  State, World,
-} from "./types";
+import type { State, World } from "./types";
 import {
   levelForXp, statsForCommand, vitalCapsForMember, xpProgressForXp, type XpLevelProgress,
 } from "./levels";
-import type { BattleStatusId } from "./statuses";
+import {
+  SKILL_VFX_STYLES, isSkillVfxStyle,
+  type ActiveSkillView, type CharacterSkill, type MemberSkillSummary,
+  type OffensiveCharacterSkill, type PartySupportStatus, type SkillAnswersCommand,
+  type SkillBase, type SkillCheckSpec, type SkillGoodStatusRider, type SkillId,
+  type SkillKind, type SkillRole, type SkillScope, type SkillStatusRider,
+  type SkillTrayItem, type SkillTrayView, type SkillVfxStyle, type SkillsCatalogue,
+  type SupportCharacterSkill,
+} from "./skills-types";
 
-export type SkillId = `skill:${string}`;
-export type SkillKind = "attack" | "spell";
-export type SkillRole = "offense" | "support";
-export type SkillScope = CommandTargetScope | "party";
-export type SkillAnswersCommand = "soothe" | "play" | "cast" | "juggle";
-export type SkillCheckSpec = RingSpec | ChargeSpec | ChainSpec | SpinSnagSpec;
-
-export const SKILL_VFX_STYLES = [
-  "lullaby", "brush", "shield", "starlight", "pounce", "purr", "yarn", "moonbeam",
-  "bubble", "skip", "wave", "net", "lob", "breeze", "campfire", "comet",
-] as const;
-
-export type SkillVfxStyle = (typeof SKILL_VFX_STYLES)[number];
-
-export function isSkillVfxStyle(value: unknown): value is SkillVfxStyle {
-  return typeof value === "string" && SKILL_VFX_STYLES.some((style) => style === value);
-}
-
-export type SkillStatusRider = { id: BattleStatusId; turns: number; on: "great" | "hit" };
-export type SkillGoodStatusRider = { id: BattleStatusId; turns: number };
-export type PartySupportStatus = { id: "bubbled" | "giddy"; turns: number };
-
-type SkillBase = {
-  id: SkillId; actorId: string; label: string; kind: SkillKind; unlockLevel: number;
-  mpCost: number; rest: number; vfxStyle: SkillVfxStyle; summary: string;
-};
-
-export type OffensiveCharacterSkill = SkillBase & {
-  role: "offense"; targetScope: CommandTargetScope; answersCommand?: SkillAnswersCommand;
-  check: SkillCheckSpec; hint: string; powerScale: number; magicScale: number;
-  popBubbles?: number; popBubblesOnGreatOnly?: boolean; burstSoften?: number;
-  sparkleOnGreat?: number; status?: SkillStatusRider; goodStatus?: SkillGoodStatusRider;
-  lines: Record<Grade, string>;
-};
-
-export type SupportCharacterSkill = SkillBase & {
-  role: "support"; targetScope: "party"; check: null; healEnergy?: number; calmBase?: number;
-  calmMagicScale?: number; partyStatus?: PartySupportStatus; burstSoften?: number;
-  sparkleGain?: number; clearOwnRest?: boolean; lines: { cast: string };
-};
-
-export type CharacterSkill = OffensiveCharacterSkill | SupportCharacterSkill;
-export type SkillsCatalogue = { skills: CharacterSkill[] };
-
-export type SkillTrayItem = {
-  id: string; label: string; kind: SkillKind | null; role: SkillRole | null; mpCost: number;
-  restTurns: number; targetScope: SkillScope; disabled: boolean; disabledReason: string | null;
-  detail: string; feeling: FeelingId | null; description: string;
-};
-
-export type SkillTrayView = {
-  items: SkillTrayItem[];
-  selected: number;
-};
-
-export type ActiveSkillView = {
-  id: SkillId;
-  actorId: string;
-  kind: SkillKind;
-  role: SkillRole;
-  vfxStyle: SkillVfxStyle;
-};
-
-export type MemberSkillSummary = {
-  id: SkillId;
-  label: string;
-  kind: SkillKind;
-  role: SkillRole;
-  unlockLevel: number;
-  mpCost: number;
-  rest: number;
-  targetScope: SkillScope;
-  summary: string;
+export {
+  SKILL_VFX_STYLES, isSkillVfxStyle,
+  type ActiveSkillView, type CharacterSkill, type MemberSkillSummary,
+  type OffensiveCharacterSkill, type PartySupportStatus, type SkillAnswersCommand,
+  type SkillBase, type SkillCheckSpec, type SkillGoodStatusRider, type SkillId,
+  type SkillKind, type SkillRole, type SkillScope, type SkillStatusRider,
+  type SkillTrayItem, type SkillTrayView, type SkillVfxStyle, type SkillsCatalogue,
+  type SupportCharacterSkill,
 };
 
 export type MemberSkillsInfo = {
@@ -182,15 +122,9 @@ export function memberSkillsInfo(
 ): MemberSkillsInfo {
   const learned: MemberSkillSummary[] = learnedSkillsForActor(world, actorId, level).map(
     (skill) => ({
-      id: skill.id,
-      label: skill.label,
-      kind: skill.kind,
-      role: skill.role,
-      unlockLevel: skill.unlockLevel,
-      mpCost: skill.mpCost,
-      rest: skill.rest,
-      targetScope: skill.targetScope,
-      summary: skill.summary,
+      id: skill.id, label: skill.label, kind: skill.kind, role: skill.role,
+      unlockLevel: skill.unlockLevel, mpCost: skill.mpCost, rest: skill.rest,
+      targetScope: skill.targetScope, summary: skill.summary,
     }),
   );
   const upcoming = nextSkillForActor(world, actorId, level);
@@ -203,17 +137,9 @@ export function memberSkillsInfo(
 export type SkillBookActorId = "fae" | "maddie" | "sue" | "jordan";
 
 export type SkillBookEntry = {
-  id: SkillId;
-  label: string;
-  kind: SkillKind;
-  role: SkillRole;
-  unlockLevel: number;
-  mpCost: number;
-  scope: SkillScope;
-  summary: string;
-  learned: boolean;
-  checkKind?: SkillCheckSpec["kind"] | null;
-  rest?: number;
+  id: SkillId; label: string; kind: SkillKind; role: SkillRole; unlockLevel: number;
+  mpCost: number; scope: SkillScope; summary: string; learned: boolean;
+  checkKind?: SkillCheckSpec["kind"] | null; rest?: number;
 };
 
 export type SkillBookActorStats = {
@@ -222,21 +148,13 @@ export type SkillBookActorStats = {
 };
 
 export type SkillBookActor = {
-  id: SkillBookActorId;
-  name: string;
-  joined: boolean;
-  level: number;
-  learnedCount: number;
-  totalCount: number;
-  skills: readonly SkillBookEntry[];
-  xpProgress?: XpLevelProgress;
-  stats?: SkillBookActorStats;
+  id: SkillBookActorId; name: string; joined: boolean; level: number;
+  learnedCount: number; totalCount: number; skills: readonly SkillBookEntry[];
+  xpProgress?: XpLevelProgress; stats?: SkillBookActorStats;
 };
 
 export type PartySkillBookSummary = {
-  learnedTotal: number;
-  totalSkills: number;
-  actors: readonly SkillBookActor[];
+  learnedTotal: number; totalSkills: number; actors: readonly SkillBookActor[];
 };
 
 const SKILL_BOOK_ACTORS: readonly {

@@ -960,6 +960,17 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
         .sort((a, b) => b.priority - a.priority)
         .find((g) => g.test.test("/src/render/restoration-math-pulse.ts"));
       expect(matchedRestPulse?.name).toBe("render-engine");
+
+      const entityLayerSrc = readFileSync("src/render/entity-layer.ts", "utf8");
+      const entityPartySrc = readFileSync("src/render/entity-layer-party.ts", "utf8");
+      expect(entityLayerSrc.trimEnd().split("\n").length).toBeLessThan(220);
+      expect(entityPartySrc.trimEnd().split("\n").length).toBeLessThan(145);
+      expect(entityPartySrc).not.toMatch(/from\s+["']\.\/entity-layer["']/);
+      expect(entityLayerSrc).toContain('from "./entity-layer-party"');
+      const matchedEntityParty = [...chunkGroups]
+        .sort((a, b) => b.priority - a.priority)
+        .find((g) => g.test.test("/src/render/entity-layer-party.ts"));
+      expect(matchedEntityParty?.name).toBe("render-engine");
     },
   );
 });

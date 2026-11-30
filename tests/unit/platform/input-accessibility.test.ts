@@ -1424,6 +1424,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(fluteWheelSrc).toContain('closeBtn.title = "Close Harmony Flute (Esc / B)";');
     expect(fluteWheelSrc).toContain("btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / Arrow)`;");
     const journalOptionsSrc = readFileSync("src/ui/journal-options.ts", "utf8");
+    expect(journalOptionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(285);
     expect(journalOptionsSrc).toContain('prevTrack.title = "Previous track ([ / ←)";');
     expect(journalOptionsSrc).toContain('nextTrack.title = "Next track (] / →)";');
     expect(journalOptionsSrc).toContain('nowPlaying.title = "Return to area music (Enter / R)";');
@@ -1433,6 +1434,19 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(journalOptionsSrc).toContain(
       "button.title = `${ariaLabel} (← / → · Home / End)`;",
     );
+    for (const tooltip of [
+      'optSfx.title = "Toggle sound effects (M)";',
+      'optMusic.title = "Toggle music";',
+      'optAmbience.title = "Toggle world ambience";',
+      'optGentle.title = "Toggle Gentle Timing (luckier battle checks)";',
+      'optHints.title = "Toggle overworld Key Hints";',
+      'optWayfinder.title = "Toggle Guiding Butterfly & Maddie hints (H)";',
+      'optTextSpeed.title = "Cycle text speed (Cozy / Brisk / Instant)";',
+      'optReducedMotion.title = "Toggle Reduced Motion";',
+      'photoBtn.title = "Enter Photo Mode (P)";',
+    ]) {
+      expect(journalOptionsSrc, tooltip).toContain(tooltip);
+    }
     const mapInspectorSrc = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
     expect(mapInspectorSrc).toContain("button.title = `Filter ${spec.label} (${idx + 1})`;");
     const journalMapSrc = readFileSync("src/ui/journal-map.ts", "utf8");

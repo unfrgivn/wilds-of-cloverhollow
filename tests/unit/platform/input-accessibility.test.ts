@@ -1130,6 +1130,56 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(encoreShrineSrc.slice(keyCIdx, keyCIdx + 180)).toContain(
       "if (!event.repeat) setAllModifiers(activeModifiers.size < ENCORE_MODIFIER_IDS.length)",
     );
+    const shrineDismissIdx = encoreShrineSrc.indexOf(
+      'if (code === "Escape" || code === "KeyX" || code === "KeyB" || code === "Backspace")',
+    );
+    expect(shrineDismissIdx).toBeGreaterThan(-1);
+    expect(encoreShrineSrc.slice(shrineDismissIdx, shrineDismissIdx + 160)).toContain(
+      "return consume(event, () => { if (!event.repeat) close(); });",
+    );
+    expect(encoreShrineSrc).toContain(
+      'if (code === "KeyZ") return consume(event, () => { if (!event.repeat) activateLaunch(); });',
+    );
+    const shrineEnterIdx = encoreShrineSrc.indexOf('if (code === "Enter" || code === "Space")');
+    expect(shrineEnterIdx).toBeGreaterThan(-1);
+    const shrineEnterBlock = encoreShrineSrc.slice(shrineEnterIdx, shrineEnterIdx + 520);
+    expect(shrineEnterBlock).toContain(
+      "return consume(event, () => { if (!event.repeat) activateLaunch(); });",
+    );
+    expect(shrineEnterBlock).toContain("return event.repeat ? consume(event, () => {}) : false;");
+
+    const workbenchSrc = readFileSync("src/ui/workbench.ts", "utf8");
+    expect(workbenchSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    const wbDismissIdx = workbenchSrc.indexOf(
+      'if (code === "Escape" || code === "Backspace" || code === "KeyX" || code === "KeyB")',
+    );
+    expect(wbDismissIdx).toBeGreaterThan(-1);
+    expect(workbenchSrc.slice(wbDismissIdx, wbDismissIdx + 150)).toContain(
+      "if (event.repeat !== true) close(false);",
+    );
+    const wbActivateIdx = workbenchSrc.indexOf(
+      'if (code === "Enter" || code === "Space" || code === "KeyZ")',
+    );
+    expect(wbActivateIdx).toBeGreaterThan(-1);
+    expect(workbenchSrc.slice(wbActivateIdx, wbActivateIdx + 140)).toContain(
+      "if (event.repeat !== true) activateFocused();",
+    );
+
+    const decorPickerSrc = readFileSync("src/ui/decor-picker.ts", "utf8");
+    expect(decorPickerSrc.trimEnd().split("\n").length).toBeLessThan(260);
+    const dpDismissIdx = decorPickerSrc.indexOf('code === "Escape" ||');
+    expect(dpDismissIdx).toBeGreaterThan(-1);
+    expect(decorPickerSrc.slice(dpDismissIdx, dpDismissIdx + 180)).toContain(
+      "if (!event.repeat) close();",
+    );
+    expect(decorPickerSrc).toContain("modalDigitIndex(event, 6)");
+    const dpActivateIdx = decorPickerSrc.indexOf(
+      'if (code === "Enter" || code === "Space" || code === "KeyZ")',
+    );
+    expect(dpActivateIdx).toBeGreaterThan(-1);
+    expect(decorPickerSrc.slice(dpActivateIdx, dpActivateIdx + 140)).toContain(
+      "if (!event.repeat) activateFocused();",
+    );
 
     const battleSubTrayLinks: readonly (readonly [string, string, string])[] = [
       ["src/ui/battle-skills.ts", "tray", "battle-skill-detail"],

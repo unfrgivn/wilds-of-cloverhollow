@@ -244,7 +244,8 @@ export function createWorkbench(
       stepFocus(-1); return stop();
     }
     if (code === "Enter" || code === "Space" || code === "KeyZ") {
-      activateFocused(); return stop();
+      if (event.repeat !== true) activateFocused();
+      return stop();
     }
     return true;
   };

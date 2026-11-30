@@ -210,10 +210,11 @@ export function createDecorPicker(
     if (!noMod && code !== "Escape") return false;
     const consume = (): true => { event.preventDefault(); event.stopPropagation(); return true; };
     if (
-      !event.repeat &&
-      (code === "Escape" || (noMod && (code === "Backspace" || code === "KeyX" || code === "KeyB")))
+      code === "Escape" ||
+      (noMod && (code === "Backspace" || code === "KeyX" || code === "KeyB"))
     ) {
-      close(); return consume();
+      if (!event.repeat) close();
+      return consume();
     }
     const isPrev = code === "BracketLeft" || code === "Comma" ||
       key === "[" || key === "," || key === "MediaTrackPrevious";
@@ -234,11 +235,11 @@ export function createDecorPicker(
       applyModalScrollKey([bodyEl, modal], key === "PageUp" || key === "PageDown" ? key : code);
       return consume();
     }
-    const digitIdx = !event.repeat ? modalDigitIndex(event, 5) : -1;
+    const digitIdx = !event.repeat ? modalDigitIndex(event, 6) : -1;
     if (digitIdx !== -1 && focusDecorSection(bodyEl, digitIdx)) return consume();
-    if (!event.repeat && (code === "Enter" || code === "Space" || code === "KeyZ")) {
-      const activeButton = findFocusedDecorButton(modal);
-      if (activeButton !== null) { clickFocusedButton(activeButton); return consume(); }
+    if (code === "Enter" || code === "Space" || code === "KeyZ") {
+      if (!event.repeat) activateFocused();
+      return consume();
     }
     return false;
   };

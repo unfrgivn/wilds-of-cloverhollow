@@ -26,10 +26,10 @@ function replay(path: string): State {
 describe("the Wildlife Sanctuary recording", () => {
   it("visits Ranger Fern, pets calmed visitors, shares a picnic, and returns to hills", () => {
     const state = replay("tests/sim/scripts/new-game/sanctuary.json");
-    expect(state.tick).toBe(36701);
+    expect(state.tick).toBe(36865);
     expect(state.area).toBe("hills");
-    expect(state.coins).toBe(795);
-    expect(state.snacks).toBe(19);
+    expect(state.coins).toBe(840);
+    expect(state.snacks).toBe(22);
     expect(world.storyVariable(state.ink, "sanctuary_visited")).toBe(true);
     expect(world.storyVariable(state.ink, "sanctuary_reward_3")).toBe(true);
     expect(world.storyVariable(state.ink, "sanctuary_reward_8")).toBe(true);

@@ -96,6 +96,13 @@ export type Tunables = {
 export type Box = { width: number; height: number };
 export type Spawn = Point & { facing: Direction };
 export type Crossing = { id: string; polygon: Polygon; opens: string };
+export type AreaTrigger = {
+  id: string;
+  polygon: Polygon;
+  target: { area: string; spawn: string };
+  requires?: { variable: string; knot: string };
+  requiresAfterBoss?: { critter: string; variable: string; knot: string };
+};
 export type Area = {
   id: string;
   name: string;
@@ -115,17 +122,12 @@ export type Area = {
     prompt?: "Look";
     flip?: boolean;
   }[];
-  triggers: {
-    id: string;
-    polygon: Polygon;
-    target: { area: string; spawn: string };
-    requires?: { variable: string; knot: string };
-  }[];
+  triggers: AreaTrigger[];
   interactables: {
     id: string;
     knot: string;
     point: Point;
-    prompt: "Look" | "Play" | "Talk";
+    prompt: "Look" | "Play" | "Talk" | "Open";
   }[];
   // Story set pieces (spec 8): one critter kind each, at its point, calm or
   // chaos for the whole game (`state.critters`).

@@ -168,6 +168,11 @@
       "target": {
         "area": "cavern-resonance",
         "spawn": "heart"
+      },
+      "requiresAfterBoss": {
+        "critter": "quartz-guardian",
+        "variable": "prism_tuning_fork",
+        "knot": "cavern_heart_grab_keepsake"
       }
     },
     {
@@ -195,7 +200,7 @@
         "spawn": "entrance"
       },
       "requires": {
-        "variable": "cavern_deep_cleared",
+        "variable": "prism_tuning_fork",
         "knot": "cavern_warp_locked"
       }
     }
@@ -220,7 +225,7 @@
         "y": 405
       },
       "knot": "cavern_tuning_fork",
-      "prompt": "Look"
+      "prompt": "Open"
     },
     {
       "id": "geode-heart-crystal",

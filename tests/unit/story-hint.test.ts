@@ -289,10 +289,27 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
         preReveal: true,
       },
       {
+        name: "13d-0. mill loft treasure chest after Millkeeper Bram calmed",
+        state: makeState({
+          area: "mill-loft",
+          variables: { recess: true, stash_found: true, art_open: true, mill_gears_solved: true },
+          critters: { "art-teacher": "calm", custodian: "calm", "mill-keeper": "calm" },
+        }),
+        chapter: "Act 1",
+        targetArea: "mill-loft",
+        whatIncludes: "Brass Mill Bell",
+        preReveal: true,
+      },
+      {
         name: "13d. clover hills Chef Mateo after Ms. Rowan, Bramble & Bram calmed",
         state: makeState({
           area: "east-hall",
-          variables: { recess: true, stash_found: true, art_open: true },
+          variables: {
+            recess: true,
+            stash_found: true,
+            art_open: true,
+            mill_bell_keepsake: true,
+          },
           critters: { "art-teacher": "calm", custodian: "calm", "mill-keeper": "calm" },
         }),
         chapter: "Act 1",
@@ -477,10 +494,33 @@ describe("story-hint — main story progression, Milo secrecy, and pure resoluti
         preReveal: true,
       },
       {
+        name: "18c-2. Geode Heart Chamber treasure chest after Quartz Guardian calmed",
+        state: makeState({
+          area: "cavern-heart",
+          variables: {
+            visited_pass: true,
+            has_lantern: true,
+            cavern_bridge_lit: true,
+            cavern_mirrors_solved: true,
+            cavern_resonance_solved: true,
+          },
+          critters: { "lodge-keeper": "calm", "quartz-guardian": "calm" },
+        }),
+        chapter: "Act 3",
+        targetArea: "cavern-heart",
+        whatIncludes: "Prism Tuning Fork",
+        preReveal: true,
+      },
+      {
         name: "18d. lantern clues at pinecone pass after Quartz Guardian calmed",
         state: makeState({
           area: "pass",
-          variables: { visited_pass: true, has_lantern: true, cavern_bridge_lit: true },
+          variables: {
+            visited_pass: true,
+            has_lantern: true,
+            cavern_bridge_lit: true,
+            prism_tuning_fork: true,
+          },
           critters: { "lodge-keeper": "calm", "quartz-guardian": "calm" },
         }),
         chapter: "Act 3",

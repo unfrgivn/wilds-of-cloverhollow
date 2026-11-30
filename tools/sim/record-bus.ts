@@ -115,6 +115,8 @@ play.meet("glass-sculptor");
 play.battle(["cast", "soothe"]);
 play.approach("critter:glass-sculptor");
 play.talk("critter:glass-sculptor");
+play.approach("sea-glass-chorus-pearl");
+play.talk("sea-glass-chorus-pearl");
 door("grotto-heart", "grotto-vault", "grotto-vault");
 door("grotto-vault", "grotto-entry", "grotto-entry");
 door("grotto-entry", "island", "island");

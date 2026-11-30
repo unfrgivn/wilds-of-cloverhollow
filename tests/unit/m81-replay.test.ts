@@ -44,7 +44,7 @@ describe("the Milestone 81 Peekaboo & Taco Truck recording", () => {
         }
       }
     }
-    expect(state.tick).toBe(35739);
+    expect(state.tick).toBe(35903);
     expect(state.area).toBe("hills");
     expect(sawMoonOwlBurst).toBe(true);
     expect(sawMateoTalk).toBe(true);
@@ -55,8 +55,8 @@ describe("the Milestone 81 Peekaboo & Taco Truck recording", () => {
     expect(world.storyVariable(state.ink, "moon_owl_out")).toBe(true);
     expect(world.storyVariable(state.ink, "taco_chef_out")).toBe(true);
     expect(world.storyVariable(state.ink, "mateo_snacks_given")).toBe(true);
-    expect(state.coins).toBe(770);
-    expect(state.snacks).toBe(16);
+    expect(state.coins).toBe(815);
+    expect(state.snacks).toBe(19);
     const notes = journalNotes(world, state);
     expect(notes.some((line) => line.includes("Starry Owl"))).toBe(true);
     expect(notes.some((line) => line.includes("Chef Mateo"))).toBe(true);

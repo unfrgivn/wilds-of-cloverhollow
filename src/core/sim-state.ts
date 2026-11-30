@@ -72,6 +72,28 @@ export function createState(
     : { ...initial, battle: startFormationBattle(world, initial, fixture.battleFormation) };
 }
 
+export function triggerLock(
+  world: World,
+  state: State,
+  trigger: Area["triggers"][number] | undefined,
+): { variable: string; knot: string } | undefined {
+  if (trigger === undefined) return undefined;
+  if (
+    trigger.requires !== undefined &&
+    world.storyVariable(state.ink, trigger.requires.variable) !== true
+  ) {
+    return trigger.requires;
+  }
+  if (
+    trigger.requiresAfterBoss !== undefined &&
+    state.critters[trigger.requiresAfterBoss.critter] === "calm" &&
+    world.storyVariable(state.ink, trigger.requiresAfterBoss.variable) !== true
+  ) {
+    return trigger.requiresAfterBoss;
+  }
+  return undefined;
+}
+
 export function moveDirection(move: Point): Direction | undefined {
   if (move.x === 0 && move.y === 0) return undefined;
   if (Math.abs(move.x) >= Math.abs(move.y)) return move.x < 0 ? "left" : "right";

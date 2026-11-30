@@ -69,6 +69,7 @@ const EXP_ACT1_KNOTS = [
   "vignette_mill_keeper",
   "mill_keeper_calm",
   "mill_brass_bell",
+  "mill_loft_grab_keepsake",
   "mill_loft_window",
 ] as const;
 

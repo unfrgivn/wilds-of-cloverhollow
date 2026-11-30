@@ -75,11 +75,11 @@ describe("the Living NPCs tour recording", () => {
     expect(run.salSueInterjection).toBe(true);
     expect(run.floraSueInterjection).toBe(true);
 
-    expect(state.coins).toBe(512);
-    expect(state.snacks).toBe(18);
+    expect(state.coins).toBe(557);
+    expect(state.snacks).toBe(21);
     expect(state.coins - baseline.coins).toBe(34);
     expect(state.snacks - baseline.snacks).toBe(6);
-    expect(state.tick).toBe(28222);
-    expect(stableHash(state)).toBe("fcd497d3");
+    expect(state.tick).toBe(28219);
+    expect(stableHash(state)).toBe("ce3ca6ad");
   });
 });

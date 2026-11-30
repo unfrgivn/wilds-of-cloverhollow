@@ -175,6 +175,7 @@ function makeHintPill(
   root.setAttribute("role", "button");
   root.tabIndex = 0;
   root.setAttribute("aria-label", labelText);
+  root.title = `${labelText} (${keyText})`;
   root.addEventListener("click", (event) => {
     event.stopPropagation();
     if (!root.hidden) onActivate(action);
@@ -188,6 +189,7 @@ function makeHintPill(
   });
   const key = document.createElement("kbd");
   key.className = "hud-hint-key";
+  key.setAttribute("aria-hidden", "true");
   key.textContent = keyText;
   const label = document.createElement("span");
   label.className = "hud-hint-label";
@@ -198,6 +200,12 @@ function makeHintPill(
 
 function setText(node: Node, text: string): void {
   if (node.textContent !== text) node.textContent = text;
+}
+
+function syncPillKeyAndTitle(pill: HintPill, keyText: string, titleLabel: string): void {
+  setText(pill.key, keyText);
+  const nextTitle = `${titleLabel} (${keyText})`;
+  if (pill.root.title !== nextTitle) pill.root.title = nextTitle;
 }
 
 export function createHudHints(root: HTMLElement): {
@@ -224,6 +232,7 @@ export function createHudHints(root: HTMLElement): {
   const lassoPill = makeHintPill("lasso", "R", "Lasso", fire);
   lassoPill.root.hidden = true;
   lassoPill.root.setAttribute("aria-label", "Throw Rainbow Lasso");
+  lassoPill.root.title = "Throw Rainbow Lasso (R)";
   const askMaddiePill = makeHintPill("ask-maddie", "H", "Ask Maddie", fire);
   askMaddiePill.root.classList.add("hud-hint-wayfinder");
   askMaddiePill.root.prepend(pawCompassIcon());
@@ -295,29 +304,29 @@ export function createHudHints(root: HTMLElement): {
       touchWayfinderBtn.hidden = !showTouchWayfinder;
       touchWayfinderBtn.classList.toggle("is-active", wayfinderActive);
       if (resolved.showBattleGuide) {
-        setText(battleGuidePill.key, keys.guide);
+        syncPillKeyAndTitle(battleGuidePill, keys.guide, "Field Guide");
       }
       if (!resolved.showRibbon) return;
 
-      setText(journalPill.key, keys.journal);
-      setText(interactPill.key, keys.interact);
-      setText(lanternPill.key, keys.lantern);
-      setText(flutePill.key, keys.flute);
-      setText(lassoPill.key, keys.lasso);
-      setText(askMaddiePill.key, keys.askMaddie);
-      setText(mutePill.key, keys.mute);
-      setText(photoPill.key, keys.photo);
+      syncPillKeyAndTitle(journalPill, keys.journal, "Journal");
+      syncPillKeyAndTitle(flutePill, keys.flute, "Flute");
+      syncPillKeyAndTitle(lassoPill, keys.lasso, "Throw Rainbow Lasso");
+      syncPillKeyAndTitle(askMaddiePill, keys.askMaddie, "Ask Maddie");
+      syncPillKeyAndTitle(photoPill, keys.photo, "Photo");
 
       const interactText = view.canInteract ? view.interactLabel : "Talk";
       interactPill.root.classList.toggle("is-active", view.canInteract);
       setText(interactPill.label, interactText);
       interactPill.root.setAttribute("aria-label", interactText);
+      syncPillKeyAndTitle(interactPill, keys.interact, interactText);
 
       const lanternOn = view.hasLantern && view.lanternOn;
+      const lanternLabel = lanternOn ? "Lantern on" : "Lantern";
       lanternPill.root.hidden = !view.hasLantern;
       lanternPill.root.classList.toggle("is-on", lanternOn);
       lanternPill.root.setAttribute("aria-pressed", String(view.lanternOn));
-      lanternPill.root.setAttribute("aria-label", lanternOn ? "Lantern on" : "Lantern");
+      lanternPill.root.setAttribute("aria-label", lanternLabel);
+      syncPillKeyAndTitle(lanternPill, keys.lantern, lanternLabel);
 
       flutePill.root.hidden = !view.hasFlute;
       lassoPill.root.hidden = !showLasso;
@@ -329,6 +338,7 @@ export function createHudHints(root: HTMLElement): {
       mutePill.root.setAttribute("aria-pressed", String(view.muted));
       setText(mutePill.label, muteText);
       mutePill.root.setAttribute("aria-label", muteText);
+      syncPillKeyAndTitle(mutePill, keys.mute, muteText);
 
       photoPill.root.hidden = !resolved.showPhoto;
     },

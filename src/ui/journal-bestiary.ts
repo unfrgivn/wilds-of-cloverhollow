@@ -98,12 +98,10 @@ function buildTacticalDetail(
     applyAtlasCrop(portrait, entry.image);
   } else medallion.append(createSilhouetteSvg(entry.category));
   const encoreBadge = formatBestiaryEncoreBadge(
-    view.encoreByCritter?.[entry.critterId], view.encoreUnlocked === true,
-  );
+    view.encoreByCritter?.[entry.critterId], view.encoreUnlocked === true);
   head.append(buildTacticalHeaderCopy(entry, encoreBadge));
   const odds = previewBestiaryMatchupOdds(
-    entry.level ?? 1, view.equippedBadgeIds ?? [], gentleTiming,
-  );
+    entry.level ?? 1, view.equippedBadgeIds ?? [], gentleTiming);
   frag.append(head, buildTacticalSections(entry, odds));
   return frag;
 }
@@ -162,9 +160,9 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
   const banner = makeButton("journal-bestiary-banner", "Open Strategy Bestiary");
   banner.hidden = true;
   const bannerMain = element("span", "journal-bestiary-banner-main", banner);
-  bannerMain.append(
-    makeBestiarySvg("journal-bestiary-banner-emblem", "0 0 28 28", BESTIARY_EMBLEM_MARKUP),
-  );
+  const bannerIcon = makeBestiarySvg("journal-bestiary-banner-emblem", "0 0 28 28",
+    BESTIARY_EMBLEM_MARKUP);
+  bannerMain.append(bannerIcon);
   textEl("span", "journal-bestiary-banner-label", "Strategy Bestiary", bannerMain);
   const bannerRight = element("span", "journal-bestiary-banner-right", banner);
   const bannerCount = element("span", "journal-bestiary-banner-count", bannerRight);
@@ -199,8 +197,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     const gentleTiming = getGentleTiming();
     const nextSig = viewSignature(view, activeFilter, activeId, gentleTiming);
     if (nextSig === signature) return;
-    signature = nextSig;
-    const savedRosterScroll = roster.scrollTop;
+    signature = nextSig; const savedRosterScroll = roster.scrollTop;
     const tally = `${view.calmedCount}/${view.totalCount} Calmed`;
     setText(countPill, `${tally} · ${view.bossesCalmed}/${view.bossesTotal} Bosses`);
     const counts: Record<BestiaryFilter, number> = {
@@ -210,9 +207,8 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     for (const item of FILTER_META) {
       const btn = filterButtons.get(item.id); if (btn === undefined) continue;
       setText(btn, `${item.label} (${counts[item.id]})`);
-      const selected = activeFilter === item.id;
-      setAttribute(btn, "aria-pressed", String(selected));
-      btn.classList.toggle("is-active", selected);
+      const on = activeFilter === item.id;
+      setAttribute(btn, "aria-pressed", String(on)); btn.classList.toggle("is-active", on);
     }
     roster.replaceChildren(...filtered.map((entry) => {
       const selected = entry.stickerId === activeId;

@@ -44,7 +44,6 @@ async function boot(): Promise<void> {
       qaModule, qaBoot: await qaModule.loadQaBoot(window.location.search),
     })) : Promise.resolve(null), mountPixiSurface(app)]);
   const qaModule = qaLoaded?.qaModule ?? null; const qaBoot = qaLoaded?.qaBoot ?? null;
-  // While paused by the harness, redraw only after something changes; live draws every frame.
   let drawPending = true; const invalidate = (): void => { drawPending = true; };
   let jukeboxTrack: JukeboxTrack | null = null; let harnessStepping = false;
   const { touch, keyboard, gamepad, gameSettings, minigameRecords, getRecords, bannerTracker,
@@ -99,12 +98,11 @@ async function boot(): Promise<void> {
       resetTransient(view.loadedAreaId() !== state.area); },
     onPreviewAreaChanged: () => { void areaLoader.ensureArea(true); }, minigameRecords: getRecords,
     speakerPortrait: (speaker, expr) => assets.speakerPortrait(speaker, expr),
-    warmPortraits: () =>
-      void Promise.all(PORTRAIT_ATLASES.map((a) => assets.decodeAtlasImage(a))).then(invalidate),
+    warmPortraits: () => void Promise.all(
+      PORTRAIT_ATLASES.map((a) => assets.decodeAtlasImage(a))).then(invalidate),
     isQaOpen, isQaRestricted, playEffect, lightHaptic,
     clearKeyboardTaps: () => keyboard.clearTaps(), swallow: swallowButton, invalidate });
-  titleCtrl.bindKeyboard();
-  const saveSession = createSaveSession({
+  titleCtrl.bindKeyboard(); const saveSession = createSaveSession({
     store: saveStore, world: content.world, fresh, getState, isTitleOpen,
     isDocumentHidden: () => document.hidden, isPaused: () => paused,
     isHarnessStepping: () => harnessStepping, isPhotoMode: photo.isActive, isQaRestricted,
@@ -161,8 +159,7 @@ async function boot(): Promise<void> {
     loading: areaLoader.isLoading() }); journal.onEnterPhotoMode(photo.enterFromJournal);
   const battlePeek = createBattlePeekController({ inBattle: () => state.battle !== null,
     canPeek: () => canBattlePeek(overlayContext()), playEffect: sound.playEffect,
-    lightHaptic, invalidate });
-  bindShellUiControls({
+    lightHaptic, invalidate }); bindShellUiControls({
     world: content.world, sound, gameSettings, getState,
     ui: { journal, touch, battleCheck, dialogueBox, prompt, commandMenu, rewardSticker,
       battleHud, credits, hudHints, photoToast: photo.toast },
@@ -281,8 +278,8 @@ async function boot(): Promise<void> {
         areaLoader.isTravelVignetteActive()) touch.resetStick();
     if (activeBattle && !wasBattleOpen) void assets.warmBattlePortraits(state).then(invalidate);
     wasBattleOpen = activeBattle;
-    const commandMenuView = buildCommandMenuView(state, battle, assets.checkV2Art);
-    commandMenu.render(commandMenuView); syncOpenFlag("battleCommands", commandMenuView.visible);
+    const cmdView = buildCommandMenuView(state, battle, assets.checkV2Art);
+    commandMenu.render(cmdView); syncOpenFlag("battleCommands", cmdView.visible);
     devLog?.logBattleButtons(activeBattle, state);
     renderBattleAndDialogue({ world: content.world, state, battle, arcadeState, partyCommands,
       paused, canPeek: canBattlePeek(gate), peekOpen: battlePeek.isOpen(),
@@ -354,5 +351,4 @@ async function boot(): Promise<void> {
       minigameRecords: getRecords, setCutsceneState: applyState, boot: { title: titleCtrl.mode },
       navOverlay: (visible) => { const on = view.setNavHeatmap(visible); invalidate(); return on; },
       previewDialogueTags: (tags) => { view.setPreviewDialogueTags(tags); render(); invalidate(); },
-    }); } }
-boot().catch(reportBootFailure);
+    }); } } boot().catch(reportBootFailure);

@@ -37,8 +37,7 @@ const cardForSlot = (view: SaveBookmarksView, slot: SlotIndex): SaveBookmarkCard
   view.slots[slot - 1] ?? view.slots[0];
 
 export function createSaveBookmarks(
-  root: HTMLElement,
-  callbacks: SaveBookmarksCallbacks,
+  root: HTMLElement, callbacks: SaveBookmarksCallbacks,
 ): SaveBookmarksOverlay {
   let openFlag = false; let needsInitialFocus = false; let selectedSlot: SlotIndex = 1;
   let prompt: PromptState = null; let triggerEl: HTMLElement | null = null;
@@ -49,8 +48,7 @@ export function createSaveBookmarks(
   attrs(overlay, {
     role: "dialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-title",
   });
-  const card = element("div", "save-bookmarks-card", overlay);
-  card.tabIndex = -1;
+  const card = element("div", "save-bookmarks-card", overlay); card.tabIndex = -1;
   const head = element("div", "save-bookmarks-head", card);
   const titleWrap = element("div", "save-bookmarks-title-wrap", head);
   titleWrap.append(iconSvg("ribbon"));
@@ -60,14 +58,11 @@ export function createSaveBookmarks(
   const closeBtn = element("button", "save-bookmarks-close", head);
   closeBtn.type = "button"; closeBtn.setAttribute("aria-label", "Close save bookmarks");
   closeBtn.textContent = "×";
-
-  const list = element("div", "save-bookmarks-list", card);
-  list.setAttribute("role", "list");
+  const list = element("div", "save-bookmarks-list", card); list.setAttribute("role", "list");
   const foot = element("div", "save-bookmarks-foot", card);
   const statusEl = element("p", "save-bookmarks-status", foot);
   attrs(statusEl, { role: "status", "aria-live": "polite", "aria-atomic": "true" });
   const hintEl = element("p", "save-bookmarks-hint", foot);
-
   const promptOverlay = hiddenEl("div", "save-bookmarks-prompt", card);
   attrs(promptOverlay, {
     role: "alertdialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-prompt-title",
@@ -79,8 +74,7 @@ export function createSaveBookmarks(
   const promptActions = element("div", "save-bookmarks-prompt-actions", promptCard);
   const makePromptBtn = (cls: string, action: string, label: string): HTMLButtonElement => {
     const btn = hiddenEl("button", `save-bookmarks-prompt-btn ${cls}`, promptActions, label);
-    btn.type = "button"; btn.dataset.promptAction = action;
-    return btn;
+    btn.type = "button"; btn.dataset.promptAction = action; return btn;
   };
   const keepBtn = makePromptBtn("is-primary", "cancel", "Keep bookmark");
   const confirmEraseBtn = makePromptBtn("is-danger", "confirm-erase", "Yes, clear it");
@@ -290,11 +284,8 @@ export function createSaveBookmarks(
       updateCardDom(cards[1], view.slots[1], selectedSlot);
       updateCardDom(cards[2], view.slots[2], selectedSlot);
       renderPrompt();
-      setText(statusEl, statusText);
-      setText(
-        hintEl,
-        saveBookmarksFooterHint(view.inputMode ?? "keyboard", view.touchActive ?? false),
-      );
+      const hint = saveBookmarksFooterHint(view.inputMode ?? "keyboard", view.touchActive ?? false);
+      setText(statusEl, statusText); setText(hintEl, hint);
       if (needsInitialFocus) {
         needsInitialFocus = false; selectedSlot = view.activeSlot; syncSelected();
         focusNode(cardPrimaryButton(selectedSlot));

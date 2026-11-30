@@ -1114,10 +1114,10 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
-    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    expect(mapFullscreenSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
 
     const encoreShrineSrc = readFileSync("src/ui/encore-shrine.ts", "utf8");
-    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    expect(encoreShrineSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(355);
     const keyFIdx = encoreShrineSrc.indexOf('if (code === "KeyF")');
     expect(keyFIdx).toBeGreaterThan(-1);
     expect(encoreShrineSrc.slice(keyFIdx, keyFIdx + 180)).toContain("if (!event.repeat)");
@@ -1304,6 +1304,21 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(disc.activeStepIndex()).toBe(1);
     discShortcuts.handleKeydown(makeKeyEvent("BracketLeft").event);
     expect(disc.activeStepIndex()).toBe(0);
+
+    const hudHintsSrc = readFileSync("src/ui/hud-hints.ts", "utf8");
+    expect(hudHintsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(350);
+    expect(hudHintsSrc).toContain('key.setAttribute("aria-hidden", "true")');
+    expect(hudHintsSrc).toContain("root.title = `${labelText} (${keyText})`");
+    expect(hudHintsSrc).toContain(
+      "if (pill.root.title !== nextTitle) pill.root.title = nextTitle;",
+    );
+    expect(hudHintsSrc).toContain('lassoPill.root.title = "Throw Rainbow Lasso (R)"');
+    expect(hudHintsSrc).toContain(
+      'syncPillKeyAndTitle(battleGuidePill, keys.guide, "Field Guide")',
+    );
+    expect(hudHintsSrc).toContain("syncPillKeyAndTitle(interactPill, keys.interact, interactText)");
+    expect(hudHintsSrc).toContain("syncPillKeyAndTitle(lanternPill, keys.lantern, lanternLabel)");
+    expect(hudHintsSrc).toContain("syncPillKeyAndTitle(mutePill, keys.mute, muteText)");
 
     expect(violations).toEqual([]);
   });

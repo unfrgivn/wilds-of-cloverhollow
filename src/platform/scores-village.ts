@@ -4,9 +4,7 @@ import { arp, chord, padBars, phrase, pulseBars, waltzAccomp, type Score } from 
 const lodgeScore: Score = {
   bpm: 100, stepsPerBar: 12, bars: 16,
   tracks: [
-    {
-      voice: "piano", gain: 0.48,
-      notes: waltzAccomp([
+    { voice: "piano", gain: 0.48, notes: waltzAccomp([
         [53, [60, 65, 69]], [52, [60, 64, 67]], // Fmaj, C/E
         [50, [57, 62, 65]], [46, [58, 62, 65]], // Dm, Bb
         [55, [58, 62, 67]], [48, [55, 58, 64]], // Gm, C7
@@ -15,11 +13,8 @@ const lodgeScore: Score = {
         [57, [60, 64, 67]], [50, [57, 60, 65]], // Am7, Dm7
         [55, [58, 62, 65]], [46, [55, 58, 62]], // Gm7, Bb6
         [48, [55, 58, 62, 64]], [53, [60, 65, 69]], // C9, Fmaj
-      ], 0.5),
-    },
-    {
-      voice: "celesta", gain: 0.58,
-      notes: [
+      ], 0.5) },
+    { voice: "celesta", gain: 0.58, notes: [
         // Section A: snow on the chalet windowpane (bars 0-3)
         ...phrase(0, [
           [0, 72, 4, 0.72], [4, 69, 4, 0.68], [8, 74, 4, 0.74],
@@ -48,8 +43,7 @@ const lodgeScore: Score = {
           [24, 69, 4, 0.72], [28, 72, 4, 0.74], [32, 70, 4, 0.72],
           [36, 69, 6, 0.74], [42, 65, 6, 0.7],
         ]),
-      ],
-    },
+      ] },
     { voice: "bass", gain: 0.48, notes: [
       [0, 41, 6, 0.64], [8, 45, 3, 0.5], [12, 40, 6, 0.62], [20, 43, 3, 0.5],
       [24, 38, 6, 0.62], [32, 45, 3, 0.5], [36, 46, 6, 0.64], [44, 41, 3, 0.5],

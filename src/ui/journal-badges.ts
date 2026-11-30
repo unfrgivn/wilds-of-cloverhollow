@@ -34,12 +34,9 @@ export type JournalBadgesShowcase = {
 
 /** Creates the Backpack Charm Pins showcase modal and entry triggers for Fae's Journal. */
 export function createJournalBadgesShowcase(options?: {
-  onBeforeOpen?: () => void;
-  onVisibilityChange?: (open: boolean) => void;
-  onClose?: () => void;
-  onToggleBadge?: (id: string) => void;
-  onBuyBadge?: (id: string) => void;
-  onFilterChange?: () => void;
+  onBeforeOpen?: () => void; onVisibilityChange?: (open: boolean) => void;
+  onClose?: () => void; onToggleBadge?: (id: string) => void;
+  onBuyBadge?: (id: string) => void; onFilterChange?: () => void;
 }): JournalBadgesShowcase {
   const onToggle = (id: string): void => options?.onToggleBadge?.(id);
   const onBuy = (id: string): void => options?.onBuyBadge?.(id);

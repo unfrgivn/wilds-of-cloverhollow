@@ -147,9 +147,7 @@ export function activeTargetIndex(battle: Battle, foes: readonly BattleFoe[]): n
 }
 
 export function cycleTargetIndex(
-  foes: readonly BattleFoe[],
-  current: number,
-  delta: number,
+  foes: readonly BattleFoe[], current: number, delta: number,
 ): number {
   const active = activeFoeIndices(foes);
   if (active.length <= 1) return active[0] ?? current;
@@ -163,8 +161,7 @@ export function allFoesSoothed(foes: readonly BattleFoe[]): boolean {
 }
 
 export function commandTargetScope(
-  commandId: string,
-  world?: Partial<Pick<World, "skills">>,
+  commandId: string, world?: Partial<Pick<World, "skills">>,
 ): CommandTargetScope {
   if (isSkillCommand(commandId)) {
     const skill = skillById(world ?? {}, commandId);
@@ -174,13 +171,9 @@ export function commandTargetScope(
   if (commandId === "cast") return "splash";
   if (commandId === "juggle") return "ricochet";
   if (
-    commandId === "together" ||
-    commandId === "combo:bubblegum-lasso-spin" ||
-    commandId === "combo:rainbow-splash-juggle" ||
-    commandId === "combo:cloverhollow-harmony"
-  ) {
-    return "all";
-  }
+    commandId === "together" || commandId === "combo:bubblegum-lasso-spin" ||
+    commandId === "combo:rainbow-splash-juggle" || commandId === "combo:cloverhollow-harmony"
+  ) return "all";
   return "single";
 }
 

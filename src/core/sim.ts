@@ -272,27 +272,21 @@ function stepTick(
   const critter = touched?.critter;
   if (critter !== undefined) {
     const battle = startBattle(world, baseState, critter, wildTouch, player, textSpeed);
-    // A recurring critter met Fae where it stood; a set piece keeps her
-    // on the tick before she reached it.
+    // A recurring critter met Fae where it stood; a set piece keeps her on the tick before.
     return {
       state: {
-        ...baseState,
-        tick: baseState.tick + 1,
-        previousInput: { ...input },
+        ...baseState, tick: baseState.tick + 1, previousInput: { ...input },
         ...(wildTouch === undefined ? {} : { player }),
         wild: moved.wild.map((item) =>
           item === wildTouch ? sendHome(world, area, item, false) : item),
-        rng: moved.rng,
-        battle,
-        motion: { ...baseState.motion, moving: false },
+        rng: moved.rng, battle, motion: { ...baseState.motion, moving: false },
       },
       events,
     };
   }
-  const party =
-    trigger === undefined
-      ? stepParty(world, solid, baseState, player, displacement > 0.0001)
-      : haltedParty(baseState.party);
+  const party = trigger === undefined
+    ? stepParty(world, solid, baseState, player, displacement > 0.0001)
+    : haltedParty(baseState.party);
   const nextState: State = {
     ...baseState, tick: baseState.tick + 1, player, facing, previousInput: { ...input },
     motion: {

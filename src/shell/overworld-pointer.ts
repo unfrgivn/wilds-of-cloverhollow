@@ -22,20 +22,12 @@ export type OverworldPointerTarget = {
 };
 
 export type OverworldPointerSteerOptions = {
-  canvas: OverworldPointerTarget;
-  canSteer: () => boolean;
-  playerScreen: () => Point | null;
-  playerWorld?: () => Point | null;
-  onMove: (dir: Point) => void;
-  onTapNearPlayer?: () => void;
-  onTapGround?: (screenPoint: Point) => void;
-  isPhotoMode?: () => boolean;
-  isTouchUi?: () => boolean;
-  onPhotoSnap?: () => void;
-  onPhotoExit?: () => void;
-  now?: () => number;
-  deadRadius?: number;
-  rampRadius?: number;
+  canvas: OverworldPointerTarget; canSteer: () => boolean;
+  playerScreen: () => Point | null; playerWorld?: () => Point | null;
+  onMove: (dir: Point) => void; onTapNearPlayer?: () => void;
+  onTapGround?: (screenPoint: Point) => void; isPhotoMode?: () => boolean;
+  isTouchUi?: () => boolean; onPhotoSnap?: () => void; onPhotoExit?: () => void;
+  now?: () => number; deadRadius?: number; rampRadius?: number;
 };
 
 export type PhotoModePointerActionOptions = {

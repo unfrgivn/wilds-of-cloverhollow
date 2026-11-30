@@ -28,9 +28,7 @@ export type JournalCampHandlers = {
 
 export type JournalCampSection = JournalCampHandlers & {
   campBar: HTMLElement; treatsStrip: HTMLDivElement; clearStatus: () => void;
-  render: (
-    vitals: JournalVitalsView | undefined, snacks: number, treats: readonly CarriedTreat[],
-  ) => void;
+  render: (v: JournalVitalsView | undefined, s: number, t: readonly CarriedTreat[]) => void;
 };
 
 function makeVitalPill(className: string, svgMarkup: string): {
@@ -38,8 +36,7 @@ function makeVitalPill(className: string, svgMarkup: string): {
 } {
   const node = element("span", `journal-camp-pill ${className}`);
   const text = element("span", "journal-camp-text");
-  node.append(icon(svgMarkup, "journal-camp-icon"), text);
-  return { node, text };
+  node.append(icon(svgMarkup, "journal-camp-icon"), text); return { node, text };
 }
 
 function makeCampButton(kind: "recover" | "snack", initialLabel: string): {
@@ -49,8 +46,7 @@ function makeCampButton(kind: "recover" | "snack", initialLabel: string): {
   button.type = "button"; setAttribute(button, "data-camp", kind);
   const label = element("span", "journal-camp-btn-label"); label.textContent = initialLabel;
   const detail = element("span", "journal-camp-btn-detail");
-  button.append(label, detail);
-  return { button, label, detail };
+  button.append(label, detail); return { button, label, detail };
 }
 
 export function stepStripIndex(key: string, currentIdx: number, count: number): number {

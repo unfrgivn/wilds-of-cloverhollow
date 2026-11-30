@@ -280,30 +280,14 @@ export function evaluateClubhouseDisplay(world: World, state: State): ClubhouseD
 }
 
 export type RoomPostcardArea = "bedroom" | "clubhouse";
-
 export type RoomPostcardPerch = {
-  area: RoomPostcardArea;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  zIndex: number;
-  rotation: number;
+  area: RoomPostcardArea; x: number; y: number; width: number; height: number;
+  zIndex: number; rotation: number;
 };
-
-export type PinnedPostcardSource = {
-  id: string;
-  caption: string;
-  dataUrl: string;
-};
-
+export type PinnedPostcardSource = { id: string; caption: string; dataUrl: string };
 export type EvaluatedRoomPostcard = RoomPostcardPerch & PinnedPostcardSource;
-
 export type PinnedPostcardRenderInfo = {
-  id: string;
-  caption: string;
-  area: string;
-  ready: boolean;
+  id: string; caption: string; area: string; ready: boolean;
 };
 
 /**

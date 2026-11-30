@@ -15,26 +15,13 @@ export const tacoToppings = ["beans", "cheese", "salsa", "avocado"] as const;
 export type TacoTopping = (typeof tacoToppings)[number];
 export type TacoPhase = "ready" | "serving" | "order-clear" | "result";
 
-export type TacoOrder = {
-  customer: string;
-  recipe: TacoTopping[];
-};
+export type TacoOrder = { customer: string; recipe: TacoTopping[] };
 
 export type TacoGame = {
-  game: "taco";
-  phase: TacoPhase;
-  phaseTicks: number;
-  timeLeft: number;
-  orders: TacoOrder[];
-  orderIndex: number;
-  stepIndex: number;
-  served: number;
-  mistakes: number;
-  oopsTicks: number;
-  lastTopping: TacoTopping | null;
-  score: number;
-  message: string;
-  revealed: number;
+  game: "taco"; phase: TacoPhase; phaseTicks: number; timeLeft: number;
+  orders: TacoOrder[]; orderIndex: number; stepIndex: number; served: number;
+  mistakes: number; oopsTicks: number; lastTopping: TacoTopping | null;
+  score: number; message: string; revealed: number;
 };
 
 export type TacoView = {

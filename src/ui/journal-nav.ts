@@ -4,8 +4,8 @@ import { applyModalScrollKey, cycleIndex, isElementVisible, isModalActivateKey, 
 export { applyModalScrollKey, computeJournalScrollDelta, cycleIndex, isElementVisible,
   isModalActivateKey, isModalDismissKey, mapLandStepDelta, modalBracketDelta, modalDigitIndex,
   modalScrollDelta, optionsTrackStep, pickNotesScrollTarget, stepGridCardIndex,
-  type JournalNavDirection, type JournalNavPage, type ModalDigitKeyEvent,
-  type ModalScrollAction } from "./journal-nav-keys";
+  stepToolbarButtonFocus, type JournalNavDirection, type JournalNavPage, type ModalDigitKeyEvent,
+  type ModalScrollAction, type ToolbarFocusable } from "./journal-nav-keys";
 export type JournalNavHost = {
   book: HTMLElement; notesPage: HTMLElement; stickersPage: HTMLElement; optionsPage: HTMLElement;
   soundPage: HTMLElement; playPage: HTMLElement; jukebox: HTMLElement; mapRoot: HTMLElement;

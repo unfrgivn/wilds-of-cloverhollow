@@ -1854,9 +1854,10 @@ describe("minigame records, popups, and trophy ledger", () => {
     );
 
     const arcadeLedgerSrc = readFileSync("src/ui/journal-arcade.ts", "utf8");
-    expect(arcadeLedgerSrc.trimEnd().split("\n").length).toBeLessThan(294);
-    expect(arcadeLedgerSrc).toContain("const summary = formatValleyGameCardSummary(entry);");
-    expect(arcadeLedgerSrc).toContain('setAttribute(card, "aria-label", summary);');
-    expect(arcadeLedgerSrc).toContain('setAttribute(card, "title", summary);');
+    const arcadeCardSrc = readFileSync("src/ui/journal-arcade-card.ts", "utf8");
+    expect(arcadeLedgerSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(arcadeCardSrc).toContain("const summary = formatValleyGameCardSummary(entry);");
+    expect(arcadeCardSrc).toContain('setAttribute(card, "aria-label", summary);');
+    expect(arcadeCardSrc).toContain('setAttribute(card, "title", summary);');
   });
 });

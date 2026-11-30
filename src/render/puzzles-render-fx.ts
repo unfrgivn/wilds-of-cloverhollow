@@ -1,33 +1,20 @@
 import { Sprite, type Graphics, type Texture } from "pixi.js";
 import {
-  isPuzzleSolved, lanternTierBonuses, mirrorOrientation, type Area, type Direction, type Point,
-  type Polygon, type PrismEmitterDef, type PrismMirrorDef, type PrismOrientation,
-  type PrismReceiverDef, type PushableDef, type ResonanceBellDef, type State, type World,
+  isPuzzleSolved, lanternTierBonuses, mirrorOrientation, type Area, type Point,
+  type PrismEmitterDef, type PrismMirrorDef, type PrismReceiverDef, type ResonanceBellDef,
+  type State, type World,
 } from "../core";
+import {
+  BEAM_GLOW_POOL_SIZE, goalAnchor, LANTERN_BEAM_COLOR, LASSO_RAINBOW, mirrorArms, NOTE_COLORS,
+  polygonCenter, prismBeamColor, pushableFrame, SOLAR_BEAM_COLOR, SOLVE_BURST_TICKS,
+  SOLVE_SPARKLE_COUNT, SPARKLE_TINTS, type PrismBeamsSnapshot,
+} from "./puzzles-render-geom";
 
-export const BEAM_GLOW_POOL_SIZE = 20, SOLVE_SPARKLE_COUNT = 14, SOLVE_BURST_TICKS = 36;
-export const LASSO_RAINBOW: readonly number[] = [
-  0xf48fb1, 0xffcc80, 0xfff59d, 0xa5d6a7, 0x90caf9,
-];
-export const SPARKLE_TINTS: readonly number[] = [
-  0xffe885, 0xf7b2d9, 0xa8e6cf, 0xb8d8ff, 0xfff6cc,
-];
-export const NOTE_COLORS: Readonly<Record<Direction, number>> = {
-  up: 0xf27474, right: 0xf5cb5c, down: 0x6bc78b, left: 0x6cb5f5,
+export {
+  BEAM_GLOW_POOL_SIZE, goalAnchor, LANTERN_BEAM_COLOR, LASSO_RAINBOW, mirrorArms, NOTE_COLORS,
+  polygonCenter, prismBeamColor, pushableFrame, SOLAR_BEAM_COLOR, SOLVE_BURST_TICKS,
+  SOLVE_SPARKLE_COUNT, SPARKLE_TINTS, type PrismBeamsSnapshot,
 };
-export type PrismBeamsSnapshot = {
-  segments: { from: Point; to: Point; requiresLantern?: boolean }[];
-  activeEmitters: string[]; energizedReceivers: string[];
-};
-export const SOLAR_BEAM_COLOR = 0xffd98a, LANTERN_BEAM_COLOR = 0xb98eff;
-
-/** Picks golden-amber solar tint vs. Blacklight Lantern tint for a prism beam. */
-export function prismBeamColor(
-  segment: { requiresLantern?: boolean },
-  lanternSpotlightTint = LANTERN_BEAM_COLOR,
-): number {
-  return segment.requiresLantern === true ? lanternSpotlightTint : SOLAR_BEAM_COLOR;
-}
 
 export type PuzzleFxDrawContext = {
   beamGraphics: Graphics; lassoGraphics: Graphics;
@@ -37,56 +24,16 @@ export type PuzzleFxDrawContext = {
   grappleCount: number;
 };
 
-export function polygonCenter(polygon: Polygon): Point {
-  if (polygon.length === 0) return { x: 0, y: 0 };
-  let sx = 0;
-  let sy = 0;
-  for (const pt of polygon) { sx += pt[0]; sy += pt[1]; }
-  return { x: sx / polygon.length, y: sy / polygon.length };
-}
-
-export function pushableFrame(kind: PushableDef["kind"]): string {
-  return kind === "rock" ? "push-rock" : kind === "snowball" ? "push-snowball" : "push-crate";
-}
-
-export function mirrorArms(orientation: PrismOrientation): [Point, Point] {
-  if (orientation === "ne") return [{ x: 0, y: -1 }, { x: 1, y: 0 }];
-  if (orientation === "se") return [{ x: 0, y: 1 }, { x: 1, y: 0 }];
-  if (orientation === "sw") return [{ x: 0, y: 1 }, { x: -1, y: 0 }];
-  return [{ x: 0, y: -1 }, { x: -1, y: 0 }];
-}
-
-export function goalAnchor(area: Area, state: State, goalId: string): Point {
-  const puzzles = area.puzzles;
-  const goal = puzzles?.goals?.find((item) => item.id === goalId);
-  if (puzzles === undefined || goal === undefined) return state.player;
-  const bell = puzzles.bells?.find((item) => item.id === goal.requireBells?.[0]);
-  if (bell !== undefined) return { x: bell.x, y: bell.y - 34 };
-  const recv = puzzles.receivers?.find((item) => item.id === goal.requireReceivers?.[0]);
-  if (recv !== undefined) return { x: recv.x, y: recv.y - 24 };
-  const post = puzzles.grapples?.find((item) => item.id === goal.requireLevers?.[0]);
-  if (post !== undefined) return { x: post.x, y: post.y - 26 };
-  const plate = puzzles.plates?.find((item) => item.id === goal.requirePlates?.[0]);
-  if (plate !== undefined) return { x: plate.x, y: plate.y - 12 };
-  return { x: state.player.x, y: state.player.y - 28 };
-}
-
 export function placeShadow(
   shadow: Sprite, x: number, y: number, width: number, height: number, alpha: number,
 ): void {
-  shadow.position.set(x, y + 1);
-  shadow.width = width;
-  shadow.height = height;
-  shadow.alpha = alpha;
+  shadow.position.set(x, y + 1); shadow.width = width; shadow.height = height; shadow.alpha = alpha;
 }
 
 export function createFxSprite(texture: Texture, label: string, tint = 0xffffff): Sprite {
   const sprite = new Sprite(texture);
-  sprite.label = label;
-  sprite.anchor.set(0.5);
-  sprite.blendMode = "add";
-  sprite.tint = tint;
-  sprite.visible = false;
+  sprite.label = label; sprite.anchor.set(0.5); sprite.blendMode = "add";
+  sprite.tint = tint; sprite.visible = false;
   return sprite;
 }
 
@@ -99,24 +46,16 @@ export function drawPrismBeams(
   const placeGlow = (x: number, y: number, scale: number, tint: number, alphaVal: number) => {
     const sprite = beamGlowPool[glowUsed];
     if (sprite === undefined) return;
-    glowUsed += 1;
-    sprite.visible = true;
-    sprite.position.set(x, y);
-    sprite.scale.set(scale);
-    sprite.tint = tint;
-    sprite.alpha = alphaVal;
+    glowUsed += 1; sprite.visible = true; sprite.position.set(x, y);
+    sprite.scale.set(scale); sprite.tint = tint; sprite.alpha = alphaVal;
   };
-
   const lanternBonus = lanternTierBonuses(state);
   const beamWidth = Math.round(12 * lanternBonus.beamWidthScale);
   const beamAlpha = 0.55 + lanternBonus.shimmerPulse * 0.12;
   const glowScaleBase = 0.56 + lanternBonus.shimmerPulse * 0.16;
 
   for (const seg of beams.segments) {
-    const x1 = seg.from.x;
-    const y1 = seg.from.y - 24;
-    const x2 = seg.to.x;
-    const y2 = seg.to.y - 24;
+    const x1 = seg.from.x, y1 = seg.from.y - 24, x2 = seg.to.x, y2 = seg.to.y - 24;
     const beamColor = prismBeamColor(seg, lanternBonus.spotlightTint);
     const coreColor = seg.requiresLantern === true ? 0xeefcff : 0xfff8dc;
     const glowTint = seg.requiresLantern === true ? 0xd4b6ff : SOLAR_BEAM_COLOR;
@@ -127,12 +66,9 @@ export function drawPrismBeams(
       .stroke({ width: 4, color: coreColor, alpha: 0.92, cap: "round" });
     placeGlow(x2, y2, glowScaleBase + 0.1 * pulse, glowTint, 0.55 + 0.15 * pulse);
   }
-
   for (const { kind, def } of crystals) {
-    const lit =
-      kind === "emitter"
-        ? beams.activeEmitters.includes(def.id)
-        : beams.energizedReceivers.includes(def.id);
+    const lit = kind === "emitter"
+      ? beams.activeEmitters.includes(def.id) : beams.energizedReceivers.includes(def.id);
     if (lit) {
       const emitterTint =
         "requiresLantern" in def && def.requiresLantern === true ? 0xd8a8ff : SOLAR_BEAM_COLOR;
@@ -142,12 +78,9 @@ export function drawPrismBeams(
       );
     }
   }
-
   for (const { def } of mirrors) {
     const [a, b] = mirrorArms(mirrorOrientation(area, state, def));
-    const cx = def.x;
-    const cy = def.y - 26;
-    const len = 18;
+    const cx = def.x, cy = def.y - 26, len = 18;
     beamGraphics
       .moveTo(cx + a.x * len, cy + a.y * len).lineTo(cx, cy)
       .lineTo(cx + b.x * len, cy + b.y * len)
@@ -158,10 +91,8 @@ export function drawPrismBeams(
       .circle(cx + a.x * len, cy + a.y * len, 3.2).fill({ color: 0xeefcff, alpha: 0.95 })
       .circle(cx + b.x * len, cy + b.y * len, 3.2).fill({ color: 0xeefcff, alpha: 0.95 });
   }
-
   for (let i = glowUsed; i < beamGlowPool.length; i += 1) {
-    const sprite = beamGlowPool[i];
-    if (sprite !== undefined) sprite.visible = false;
+    const sprite = beamGlowPool[i]; if (sprite !== undefined) sprite.visible = false;
   }
   return glowUsed;
 }
@@ -225,47 +156,30 @@ export function drawSolveBurst(
 }
 
 export function drawLassoArc(
-  lassoGraphics: Graphics,
-  lasso: NonNullable<NonNullable<State["puzzleArea"]>["lasso"]>,
-  player: Point,
-  tick: number,
-  reducedMotion: boolean,
+  lassoGraphics: Graphics, lasso: NonNullable<NonNullable<State["puzzleArea"]>["lasso"]>,
+  player: Point, tick: number, reducedMotion: boolean,
 ): void {
   const progress = Math.min(1, (lasso.tick + 1) / Math.max(1, lasso.duration));
-  const reach =
-    lasso.kind === "swing"
-      ? 1
-      : progress < 0.38
-        ? 0.48 + (progress / 0.38) * 0.52
-        : 1 - ((progress - 0.38) / 0.62) * 0.18;
+  const reach = lasso.kind === "swing" ? 1
+    : progress < 0.38 ? 0.48 + (progress / 0.38) * 0.52 : 1 - ((progress - 0.38) / 0.62) * 0.18;
   const fromX = lasso.kind === "swing" ? player.x : lasso.from.x;
   const fromY = (lasso.kind === "swing" ? player.y : lasso.from.y) - 24;
   const tipX = fromX + (lasso.to.x - fromX) * reach;
   const tipY = fromY + (lasso.to.y - 22 - fromY) * reach;
   const ctrlX = (fromX + tipX) * 0.5;
   const ctrlY = (fromY + tipY) * 0.5 - 32 * Math.sin(Math.min(1, progress * 1.15) * Math.PI);
-
-  lassoGraphics
-    .moveTo(fromX, fromY)
-    .quadraticCurveTo(ctrlX, ctrlY, tipX, tipY)
+  lassoGraphics.moveTo(fromX, fromY).quadraticCurveTo(ctrlX, ctrlY, tipX, tipY)
     .stroke({ width: 15, color: 0x47321f, alpha: 0.38, cap: "round" });
-
   for (let b = 0; b < LASSO_RAINBOW.length; b += 1) {
     const offset = (b - 2) * 2.2;
-    lassoGraphics
-      .moveTo(fromX, fromY + offset)
+    lassoGraphics.moveTo(fromX, fromY + offset)
       .quadraticCurveTo(ctrlX, ctrlY + offset, tipX, tipY + offset)
       .stroke({ width: 3.2, color: LASSO_RAINBOW[b] ?? 0xfff59d, alpha: 0.96, cap: "round" });
   }
-
   const spin = reducedMotion ? 0 : tick * 0.45;
-  const rx = 12 + Math.cos(spin) * 2.5;
-  const ry = 7 + Math.sin(spin) * 1.6;
-  lassoGraphics
-    .ellipse(tipX, tipY, rx, ry)
-    .stroke({ width: 3.4, color: 0xf5cb5c, alpha: 0.95 })
-    .ellipse(tipX, tipY, rx * 0.84, ry * 0.84)
-    .stroke({ width: 1.6, color: 0xfff8dc, alpha: 0.95 });
+  const rx = 12 + Math.cos(spin) * 2.5, ry = 7 + Math.sin(spin) * 1.6;
+  lassoGraphics.ellipse(tipX, tipY, rx, ry).stroke({ width: 3.4, color: 0xf5cb5c, alpha: 0.95 })
+    .ellipse(tipX, tipY, rx * 0.84, ry * 0.84).stroke({ width: 1.6, color: 0xfff8dc, alpha: 0.95 });
 }
 
 export function drawPuzzleFx(

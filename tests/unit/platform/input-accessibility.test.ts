@@ -92,8 +92,13 @@ import {
   isModalDismissKey,
   JOURNAL_NOTES_HORIZONTAL_SELECTOR,
   stepGridCardIndex,
+  stepToolbarButtonFocus,
   type JournalNavDirection,
+  type ToolbarFocusable,
 } from "../../../src/ui/journal-nav";
+import {
+  stepToolbarButtonFocus as stepToolbarButtonFocusDirect,
+} from "../../../src/ui/journal-nav-keys";
 import { isTreasuresDismissKey } from "../../../src/ui/journal-treasures-card";
 import {
   mapPanDirectionForKey,
@@ -1883,6 +1888,51 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(bootErrorSrc).toContain('card.setAttribute("aria-labelledby", "boot-error-heading")');
     expect(bootErrorSrc).toContain('"min-height:44px;min-width:44px"');
     expect(bootErrorSrc).toContain('button.type = "button";');
+
+    // Milestone 572: 100% Journal modal filter-bar horizontal roving keyboard nav
+    // via shared stepToolbarButtonFocus across all 5 remaining filter-bar modals.
+    expect(stepToolbarButtonFocus).toBe(stepToolbarButtonFocusDirect);
+    const tbLog: { id: string; opts?: { preventScroll?: boolean } }[] = [];
+    const mkBtn = (
+      id: string,
+      extra?: { hidden?: boolean; disabled?: boolean },
+    ): ToolbarFocusable => ({
+      ...extra,
+      focus: (opts) => { tbLog.push({ id, opts }); },
+    });
+    const b0 = mkBtn("all");
+    const b1 = mkBtn("hidden", { hidden: true });
+    const b2 = mkBtn("disabled", { disabled: true });
+    const b3 = mkBtn("earned");
+    const b4 = mkBtn("todo");
+    const tbList = [b0, b1, b2, b3, b4];
+    expect(stepToolbarButtonFocus(tbList, b0, "ArrowRight")).toBe(true);
+    expect(tbLog.at(-1)).toEqual({ id: "earned", opts: { preventScroll: true } });
+    expect(stepToolbarButtonFocus(tbList, b4, "ArrowRight")).toBe(true);
+    expect(tbLog.at(-1)).toEqual({ id: "all", opts: { preventScroll: true } });
+    expect(stepToolbarButtonFocus(tbList, b0, "ArrowLeft")).toBe(true);
+    expect(tbLog.at(-1)).toEqual({ id: "todo", opts: { preventScroll: true } });
+    expect(stepToolbarButtonFocus(tbList, b3, "Home")).toBe(true);
+    expect(tbLog.at(-1)).toEqual({ id: "all", opts: { preventScroll: true } });
+    expect(stepToolbarButtonFocus(tbList, b0, "End")).toBe(true);
+    expect(tbLog.at(-1)).toEqual({ id: "todo", opts: { preventScroll: true } });
+    const tbBefore = tbLog.length;
+    expect(stepToolbarButtonFocus(tbList, b0, "ArrowDown")).toBe(false);
+    expect(stepToolbarButtonFocus(tbList, b0, "ArrowUp")).toBe(false);
+    expect(stepToolbarButtonFocus(tbList, b1, "ArrowRight")).toBe(false);
+    expect(stepToolbarButtonFocus(tbList, b2, "ArrowRight")).toBe(false);
+    expect(stepToolbarButtonFocus(tbList, null, "ArrowRight")).toBe(false);
+    expect(tbLog).toHaveLength(tbBefore);
+    for (const modalFile of [
+      "src/ui/journal-encore.ts",
+      "src/ui/journal-ribbons.ts",
+      "src/ui/journal-badges.ts",
+      "src/ui/journal-bestiary.ts",
+      "src/ui/journal-jukebox.ts",
+    ]) {
+      const src = readFileSync(modalFile, "utf8");
+      expect(src, `${modalFile} wires stepToolbarButtonFocus`).toContain("stepToolbarButtonFocus(");
+    }
 
     expect(violations).toEqual([]);
   });

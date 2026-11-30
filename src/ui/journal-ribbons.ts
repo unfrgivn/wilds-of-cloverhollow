@@ -3,6 +3,7 @@ import "./journal-curator-medallions.css";
 import { element, setAttribute, setText, syncAttachedAfter } from "./dom";
 import {
   applyModalScrollKey, isModalActivateKey, isModalDismissKey, modalDigitIndex, stepGridCardIndex,
+  stepToolbarButtonFocus,
 } from "./journal-nav";
 import { createJournalMeterBar } from "./journal-meter-bar";
 import {
@@ -85,8 +86,7 @@ function buildRibbonTile(ribbon: MeritRibbonEntry): HTMLDivElement {
 
 function makeRibbonButton(className: string, ariaLabel: string, text = ""): HTMLButtonElement {
   const button = element("button", className);
-  button.type = "button";
-  button.setAttribute("aria-label", ariaLabel);
+  button.type = "button"; button.setAttribute("aria-label", ariaLabel);
   if (text !== "") button.textContent = text;
   return button;
 }
@@ -261,17 +261,16 @@ export function createJournalRibbonsShowcase(options?: {
       if (key === "PageDown" || key === "PageUp") {
         stop(); applyModalScrollKey([grid, card], key); return true;
       }
-      const len = tiles.length;
-      if (len === 0) return true;
-      const cols = ribbonGridColumns(grid);
-      const idx = tiles.findIndex((tile) => tile === document.activeElement);
+      const active = document.activeElement;
+      if (stepToolbarButtonFocus(RIBBON_TAPESTRY_FILTERS.map((k) => filterBtns[k]), active, key)) {
+        stop(); return true;
+      }
+      const len = tiles.length; if (len === 0) return true;
+      const cols = ribbonGridColumns(grid), idx = tiles.findIndex((tile) => tile === active);
       const next = stepGridCardIndex(idx, len, key, cols);
       if (next !== null) {
-        stop();
-        const beforeTop = card.scrollTop;
-        const target = tiles[next];
-        target?.focus({ preventScroll: true });
-        target?.scrollIntoView?.({ block: "nearest" });
+        stop(); const beforeTop = card.scrollTop, target = tiles[next];
+        target?.focus({ preventScroll: true }); target?.scrollIntoView?.({ block: "nearest" });
         const scrollFallback =
           (key === "ArrowDown" || key === "ArrowUp") && idx === -1 && card.scrollTop === beforeTop;
         if (key === "Home" || key === "End" || scrollFallback) {

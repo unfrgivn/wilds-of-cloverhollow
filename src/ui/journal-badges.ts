@@ -6,7 +6,7 @@ import { buildEquippedChip, buildPinCard, buildPinTriggers, createPinEmblem, isF
   makeButton, pinEmblemMarkup, viewSignature, type JournalBadgeRenderEntry,
   type JournalBadgesFilter, type JournalBadgesRenderView } from "./journal-badges-card";
 import { applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey,
-  modalBracketDelta, modalDigitIndex } from "./journal-nav";
+  modalBracketDelta, modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
 import { createBadgesLoadoutPanel, createEquippedEffectsBox,
   syncEquippedEffects } from "./journal-badges-loadout";
 import { createJournalMeterBar } from "./journal-meter-bar";
@@ -265,12 +265,14 @@ export function createJournalBadgesShowcase(options?: {
       if (noMod && (key === "PageDown" || key === "PageUp")) {
         stop(); applyModalScrollKey([albumList, equippedCol, card], key); return true;
       }
+      if (stepToolbarButtonFocus([filterAll, filterOwned, filterShop], active, key)) {
+        stop(); return true;
+      }
       if (noMod &&
         ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(key)) {
         const buttons = focusableOverlayButtons(overlay);
         if (buttons.length > 0) {
-          const btnEl = active instanceof HTMLButtonElement ? active : null;
-          const idx = btnEl === null ? -1 : buttons.indexOf(btnEl);
+          const idx = active instanceof HTMLButtonElement ? buttons.indexOf(active) : -1;
           const delta: -1 | 1 = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
           const nextIdx = key === "Home" ? 0 : key === "End" ? buttons.length - 1
             : cycleIndex(idx, buttons.length, delta);

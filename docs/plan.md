@@ -16880,6 +16880,48 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/persistence/save-slots.test.ts`, `tests/unit/world/movement-navigation.test.ts`, `tests/unit/story/progression-arcs.test.ts`, and Chromium & WebKit domain e2e (`save-slots`, `harness-input`, `journal-map`).
 - Gates: full `just check` (`25/25` domain unit files / `351/351` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `175.4 KiB < 360 kB`, max app chunk `render-engine` `417.0 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 40/40 Chromium & WebKit (`save-slots`, `harness-input`, `journal-map`, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 502: Complete 3-of-3 Clubhouse Workbench Tab Banners (`MAGICAL SNACK KITCHEN` with Sue Medallion & Bloom Pantry Meter) + Fullscreen Interactive Valley Map Live `Explored N/54` Explorer Stamp Chip **Status:** ✅ Completed (2026-11-30)
+- Completes **3-of-3 Clubhouse Workbench Tab Banners** (`Garden Quick-Care` +
+  `Magical Snack Kitchen` + `Explorer Gear Mastery`) by adding a warm
+  blush-to-gold **`MAGICAL SNACK KITCHEN`** banner to Tab 2 (`Craft Snacks`)
+  with Sue's circular smiling watercolor medallion, live `N/4 Ready to Craft`
+  (radiant gold `★ All 4 Recipes Ready!` when all 4 are craftable), `🍪 N in
+  Pack` chip, and rose-to-gold `role="progressbar"` Bloom Pantry Readiness meter,
+  AND unifies Cloverhollow's Persistent 54-Area Explorer Stamp Book across **ALL
+  3 world-navigation surfaces** (`Area Arrival Banner`, `World Explorer Atlas`,
+  AND `Fullscreen Interactive Valley Map`) via a butter-sage `Explored N/54`
+  (golden `★ 54/54`) pill beside `Landmarks N [L]` — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/workbench.css`, `src/ui/map-fullscreen.css`, or `content/` edits, zero
+  save-version bumps, and zero replay hash drift across all 78 sims.
+- Workbench Snack Kitchen Banner (`src/ui/workbench-intel.ts` `330 <= 365`,
+  `src/ui/workbench-intel.css` `191`, `src/ui/workbench-panels.ts` `216`):
+  - Exported `SnackKitchenSummary`, pure `evaluateSnackKitchen`, and
+    `buildSnackKitchenBanner` (routed cleanly into `ui-overlays`, zero cycles,
+    ARIA 1.2 `role="progressbar"`, `#6b9e56` `:focus-visible`, `@media (hover:
+    hover) and (pointer: fine)`, dual Reduced Motion, `-webkit-touch-callout:
+    none`).
+- Fullscreen Valley Map Explored Chip (`src/ui/map-fullscreen-polish.ts` `71`,
+  `src/ui/map-fullscreen-polish.css` `129`, `src/ui/map-fullscreen-hud.ts`
+  `335 <= 365`):
+  - Exported pure `formatFullscreenExploredChip` (excluding `"harness"` and
+    deduplicating masked `"quiet-house"`/`"milo-house"` cleanly) and mounted
+    polite atomic `.map-fs-explored-pill` clear of `✕ Close` on `1280×720` and
+    `874×402`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/garden-workbench.test.ts`,
+  `tests/unit/world/weather-wayfinder.test.ts`, and `@smoke` Chromium + WebKit
+  `tests/e2e/economy-clubhouse.spec.ts` + `tests/e2e/journal-map.spec.ts`,
+  review captures strictly gated on `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus
+  review captures `art/review/m499-workbench-snack-kitchen-1280.jpg`,
+  `m499-workbench-snack-kitchen-874.jpg`, and
+  `m499-map-fullscreen-explored-1280.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 347 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.55 kB`, max
+  non-vendor `426.97 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `100` CSS files guarded), 26/26
+  Chromium & WebKit `economy-clubhouse` + `journal-map`, and 5/5 Chromium
+  `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
 
 
 

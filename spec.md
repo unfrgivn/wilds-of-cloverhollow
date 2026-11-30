@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 501 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Save Bookmarks WASD One-Handed Navigation, Modifier-Safe `Escape` Dismiss & `Shift`-Safe `[`/`]` Guard (`src/ui/save-bookmarks.ts`) + Pure Zero-Cycle `src/core/geometry-polygons.ts` & `src/core/blessings-catalog.ts` Headroom Splits (Track E19FP), 100% Repeat-Safe Activate (`Enter`/`Space`/`KeyZ`) & Held-`Backspace` Browser-Back Closure Across All Clubhouse & Shrine Overlays (`workbench.ts`, `decor-picker.ts`, `encore-shrine.ts`), Room Decor `Digit6` Visiting-Friends Section Jump, Pure Zero-Cycle `src/core/battle-outcomes-defense.ts` & `src/core/boss-profiles-expansion.ts` Headroom Splits & Full-Repo 500-Milestone Ship Certification, Dream Memory Shrine Repeat-Safe `KeyF` Filter & `Shift`-Safe `Digit0`/`KeyC` Guard + Historic 100-CSS Permanent Full-A11y Floor Certification + Historic <=360-Line Global `src/` Architecture Gate Across All 602 Non-`types.ts` Modules, Magical Garden One-Tap `🌱 Plant All` + W3C ARIA 1.2 Planter Growth Progressbars & Workbench Tool Upgrades `EXPLORER GEAR MASTERY` Banner with Jordan Medallion, 14-of-14 Journal Modal Shared Keyboard Primitives Closure + journal-world-atlas-card/audio-cue-recipes-world Splits, Room Decor Cozy Style Mastery Progress Bar (`0..7` Milestones) & Clubhouse Visiting Friends Painted Watercolor Medallions + One-Tap Friend Invite Chips, Dream Memory Shrine 16-Boss Quick Filter Bar (`All`, `To Master`, `★★★` + `F`/`Shift+F` Cycling) & Live `0..48 ★` Star Mastery Progress Meter, Valley Sky Almanac 14-of-14 Journal Modal Keyboard Ergonomics Closure, 100% 73-of-73 Critterpedia Field Note Plaque Closure + Overworld Clubhouse Crafting & Room Styling Celebration Watercolor Bursts, 3-of-3 Battle Sub-Tray ARIA aria-describedby Linking & iOS Device Build, Ending Credits Long-Name Sticker Card Containment Polish, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Fullscreen Valley Map KeyR Reset-to-Fit Parity, Battle Treat Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage Watercolor VFX, Painted Revival Cut-In Ribbon & Die-Cut REVIVED! ★ / TUCKERED OUT! Battle Popups, World Explorer Atlas KeyU/Shift+U Next-Unvisited Jump, Persistent 54-Area Explorer Stamp Book, Battle KO Fall-Down Poses & Clover Wake-Up Tea Revival Rules, Complete 6-Pillar Celebration Toast & 42/42 Non-Shrinking UI Entrances, Full Windows High-Contrast Forced-Colors Layer, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 502 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Complete 3-of-3 Clubhouse Workbench Tab Banners — `MAGICAL SNACK KITCHEN` Banner with Sue Watercolor Medallion & Bloom Pantry Readiness Meter + Fullscreen Interactive Valley Map Live `Explored N/54` Explorer Stamp Chip, Save Bookmarks WASD Navigation & Modifier-Safe Escape + geometry-polygons/blessings-catalog Splits, Grand Landmark Milestone 500 — 100% Repeat-Safe Activate & Held-`Backspace` Closure Across All Clubhouse & Shrine Overlays, Room Decor `Digit6` Jump, Full 141/141 E2E & iOS Device Build, Historic 100-CSS Permanent Full-A11y Floor & Historic <=360-Line Global `src/` Architecture Gate Across All 604+ Non-`types.ts` Modules, Magical Garden One-Tap `🌱 Plant All` + W3C ARIA 1.2 Planter Growth Progressbars & Workbench Tool Upgrades `EXPLORER GEAR MASTERY` Banner with Jordan Medallion, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions + One-Tap Invite Chips, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8550,6 +8550,17 @@ trunks keep its two exits.
     `24 px` phone), `EXPLORER GEAR MASTERY` eyebrow, live `N/9 Tiers · P%` (or
     `★ 9/9 All Tier-3 Mastered!`) pill, live `🧩 N/37 Puzzles` chip, and sleek emerald-to-gold
     `role="progressbar"` meter (`.workbench-gear-meter`).
+  - Craft Snacks `MAGICAL SNACK KITCHEN` banner completing 3-of-3 Clubhouse Workbench tab
+    banners (Milestone 499): `src/ui/workbench-intel.ts` & `src/ui/workbench-intel.css` export
+    `SnackKitchenSummary`, pure `evaluateSnackKitchen(world, state)` (`craftableCount/recipesTotal`,
+    `carriedTotal`, `bloomKindsStocked/bloomKindsTotal`, `percent`, `allReady`), and
+    `buildSnackKitchenBanner(world, state)` prepended above `.workbench-snack-grid` in
+    `src/ui/workbench-panels.ts`: a warm blush-cream `.workbench-snack-banner` (shifting to
+    radiant gold `.is-complete` when all recipes are craftable) pairing Sue's circular smiling
+    painted watercolor medallion (`createPortraitMedallion("sue", "happy", { size: 32, className: "workbench-gear-jordan" })`,
+    `24 px` phone), `MAGICAL SNACK KITCHEN` eyebrow, live `N/4 Ready to Craft` (or
+    `★ All 4 Recipes Ready!`) pill, live `🍪 N in Pack` chip, and sleek rose-to-gold
+    `role="progressbar"` Bloom Pantry Readiness meter (`.workbench-snack-meter`).
 
 ## 9. Journal and stickers
 - Experience is saved as XP for Fae and each party member. A member's level is
@@ -9607,7 +9618,13 @@ trunks keep its two exits.
   and the `Me` recenter control (Fae `20 px` / `18 px` phone `.map-fs-me-fae`), a crisp vertical
   divider (`.map-fs-divider`) and revealed count badge (`.map-fs-landmarks-count`) separate
   `Landmarks N [L]` from the 4 mutually-exclusive filter tabs with beveled `.map-fs-kbd` keycaps
-  (hidden on touch), and an Inspector Landmark Tour Pager (`.map-fs-tour` `‹ N/M ›`, `>= 44×44 px`
+  (hidden on touch), a non-interactive butter-sage Explorer Stamp status pill
+  (`.map-fs-explored-pill`, `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, backed by
+  pure `formatFullscreenExploredChip` in `src/ui/map-fullscreen-polish.ts` and `getVisitedAreas()`
+  from `src/platform/visited-areas.ts`, rendering `Explored N/54` or radiant gold `.is-complete`
+  `★ 54/54` cleanly beside `Landmarks N [L]` without colliding with `✕ Close` on `874×402` phone,
+  unifying the 54-Area Explorer Stamp Book across all 3 world-navigation surfaces; Milestone 499),
+  and an Inspector Landmark Tour Pager (`.map-fs-tour` `‹ N/M ›`, `>= 44×44 px`
   on touch, backed by pure `stepFullscreenLandmark` & `formatLandmarkPosition`) lets players step
   circularly through every revealed landmark while smoothly panning/zooming to `>= 1.5x` with a
   double golden-emerald selected-landmark halo (static under Reduced Motion). Players explore with

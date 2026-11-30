@@ -18,7 +18,7 @@ import {
   type WorkbenchCommit, type WorkbenchFeedback, type WorkbenchTab,
 } from "./workbench-garden";
 import {
-  buildExplorerGearBanner, buildSnackLoversStrip, buildToolPuzzleBar,
+  buildExplorerGearBanner, buildSnackKitchenBanner, buildSnackLoversStrip, buildToolPuzzleBar,
   snackFavouriteScout, toolPuzzleMastery,
 } from "./workbench-intel";
 
@@ -94,6 +94,7 @@ export function buildSnacksPanel(
   commit: WorkbenchCommit,
 ): HTMLElement {
   const wrap = el("div", "workbench-body");
+  wrap.append(buildSnackKitchenBanner(world, state));
   const grid = el("div", "workbench-snack-grid");
   const garden = world.garden;
 

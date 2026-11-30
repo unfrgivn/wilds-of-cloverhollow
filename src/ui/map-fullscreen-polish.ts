@@ -46,3 +46,26 @@ export function formatLandmarkPosition(
   const idx = revealed.findIndex((lm) => lm.id === currentId);
   return idx === -1 ? `—/${total}` : `${idx + 1}/${total}`;
 }
+
+/** Counts unique playable visited areas (ignoring `"harness"`) for the fullscreen map pill. */
+export function formatFullscreenExploredChip(
+  visitedIds: readonly string[],
+  currentAreaId?: string,
+  totalAreas = 54,
+): { count: number; total: number; text: string; complete: boolean } {
+  const total = Math.max(0, Math.floor(totalAreas));
+  const seen = new Set<string>();
+  for (const raw of visitedIds) {
+    const clean = raw.trim();
+    if (clean.length > 0 && clean !== "harness") seen.add(clean);
+  }
+  if (currentAreaId !== undefined) {
+    const cur = currentAreaId.trim();
+    const maskedMilo = cur === "quiet-house" && seen.has("milo-house");
+    if (cur.length > 0 && cur !== "harness" && !maskedMilo) seen.add(cur);
+  }
+  const count = Math.min(total, seen.size);
+  const complete = total > 0 && count >= total;
+  const text = complete ? `★ ${count}/${total}` : `Explored ${count}/${total}`;
+  return { count, total, text, complete };
+}

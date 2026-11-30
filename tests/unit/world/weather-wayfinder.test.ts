@@ -116,6 +116,7 @@ import {
   stepWorldAtlasFilter,
   worldAtlasFilterOrder,
 } from "../../../src/ui/journal-world-atlas";
+import { formatFullscreenExploredChip } from "../../../src/ui/map-fullscreen-polish";
 
 const { world, fixtures } = loadContent();
 const rawNewGame = fixtures["new-game"];
@@ -877,5 +878,49 @@ describe("fullscreen map pan/zoom math, landmarks, and world atlas", () => {
       const lines = readFileSync(file, "utf8").trimEnd().split("\n").length;
       expect(lines, file).toBeLessThanOrEqual(370);
     }
+
+    // Fullscreen Valley Map Explored Stamp Chip formatting & architecture gates
+    expect(formatFullscreenExploredChip([], "plaza")).toEqual({
+      count: 1,
+      total: 54,
+      text: "Explored 1/54",
+      complete: false,
+    });
+    expect(formatFullscreenExploredChip(["plaza", "park", "plaza"], "park")).toEqual({
+      count: 2,
+      total: 54,
+      text: "Explored 2/54",
+      complete: false,
+    });
+    expect(formatFullscreenExploredChip(["harness", "  ", "plaza"], "harness")).toEqual({
+      count: 1,
+      total: 54,
+      text: "Explored 1/54",
+      complete: false,
+    });
+    expect(formatFullscreenExploredChip(["milo-house"], "quiet-house")).toEqual({
+      count: 1,
+      total: 54,
+      text: "Explored 1/54",
+      complete: false,
+    });
+    const allPlayable = Object.keys(world.areas).filter((id) => id !== "harness");
+    expect(formatFullscreenExploredChip(allPlayable, "plaza", 54)).toEqual({
+      count: 54,
+      total: 54,
+      text: "★ 54/54",
+      complete: true,
+    });
+    const mapHudSrc = readFileSync("src/ui/map-fullscreen-hud.ts", "utf8");
+    const mapPolishSrc = readFileSync("src/ui/map-fullscreen-polish.ts", "utf8");
+    const mapPolishCss = readFileSync("src/ui/map-fullscreen-polish.css", "utf8");
+    expect(mapHudSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(340);
+    expect(mapPolishSrc.trimEnd().split("\n").length).toBeLessThan(75);
+    expect(mapPolishCss.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(mapHudSrc).toContain("map-fs-explored-pill");
+    expect(mapPolishCss).toContain(".map-fs-explored-pill");
+    expect(mapPolishCss).toContain(".map-fs-explored-pill:focus-visible");
+    expect(mapPolishCss).toContain("#6b9e56");
+    expect(mapPolishCss).toContain("-webkit-touch-callout: none");
   });
 });

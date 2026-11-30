@@ -137,6 +137,20 @@ import {
   BESTIARY_FILTERS as BESTIARY_FILTERS_DIRECT,
   stepBestiaryFilter as stepBestiaryFilterDirect,
 } from "../../../src/ui/journal-bestiary-card";
+import {
+  GEM_LEDGER_FILTERS,
+  createStarGemIcon,
+  emptyGemFilterMessage,
+  filterStarGems,
+  stepGemLedgerFilter,
+} from "../../../src/ui/journal-gems-ledger";
+import {
+  GEM_LEDGER_FILTERS as GEM_LEDGER_FILTERS_DIRECT,
+  createStarGemIcon as createStarGemIconDirect,
+  emptyGemFilterMessage as emptyGemFilterMessageDirect,
+  filterStarGems as filterStarGemsDirect,
+  stepGemLedgerFilter as stepGemLedgerFilterDirect,
+} from "../../../src/ui/journal-gems-card";
 import { isTier3SignatureSkill } from "../../../src/ui/journal-skill-book";
 import {
   isTier3SignatureSkill as isTier3SignatureSkillDirect,
@@ -1948,5 +1962,21 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/ui/journal-postcards-filters.ts"));
     expect(matchedPostcardFilters?.name).toBe("ui-journal-modals");
+
+    expect(GEM_LEDGER_FILTERS).toBe(GEM_LEDGER_FILTERS_DIRECT);
+    expect(stepGemLedgerFilter).toBe(stepGemLedgerFilterDirect);
+    expect(filterStarGems).toBe(filterStarGemsDirect);
+    expect(emptyGemFilterMessage).toBe(emptyGemFilterMessageDirect);
+    expect(createStarGemIcon).toBe(createStarGemIconDirect);
+    const gemsLedgerSrc = readFileSync("src/ui/journal-gems-ledger.ts", "utf8");
+    const gemsCardSrc = readFileSync("src/ui/journal-gems-card.ts", "utf8");
+    expect(gemsLedgerSrc.trimEnd().split("\n").length).toBeLessThan(195);
+    expect(gemsCardSrc.trimEnd().split("\n").length).toBeLessThan(155);
+    expect(gemsCardSrc).not.toMatch(/from\s+["']\.\/journal-gems-ledger["']/);
+    expect(gemsLedgerSrc).toContain('from "./journal-gems-card"');
+    const matchedGemsCard = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/journal-gems-card.ts"));
+    expect(matchedGemsCard?.name).toBe("ui-journal-modals");
   });
 });

@@ -1738,7 +1738,7 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     );
     expect(creditsCloseWindow).toMatch(creditsDismissRe);
 
-    // 6-of-6 Celebration Toast WCAG 2.2.1 hover/focus pause gate (toast-pause.ts)
+    // 7-of-7 Interactive Overworld Toast WCAG 2.2.1 hover/focus pause & keyboard-dismiss gate
     const toastPauseSrc = readFileSync("src/ui/toast-pause.ts", "utf8");
     expect(toastPauseSrc.trimEnd().split("\n").length).toBeLessThan(90);
     expect(toastPauseSrc).not.toMatch(/from\s+["']\.\/[a-z-]+-toast["']/);
@@ -1755,16 +1755,30 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/toast-pause.ts"));
     expect(matchedToastPause?.name).toBe("ui-overlays");
-    for (const toastFile of [
+    const interactiveOverworldToasts = [
       "src/ui/ribbon-toast.ts",
       "src/ui/blessing-toast.ts",
       "src/ui/heart-toast.ts",
       "src/ui/gem-toast.ts",
       "src/ui/party-toast.ts",
       "src/ui/skill-toast.ts",
-    ]) {
+      "src/ui/overworld-vitals.ts",
+    ];
+    expect(interactiveOverworldToasts).toHaveLength(7);
+    for (const toastFile of interactiveOverworldToasts) {
       const src = readFileSync(toastFile, "utf8");
       expect(src, `${toastFile} pausable timer`).toContain("createPausableToastTimer(");
+      expect(src, `${toastFile} dismiss tooltip`).toContain(
+        'setAttribute(toast, "title", "Click or press Enter to dismiss")',
+      );
+      expect(src, `${toastFile} keydown listener`).toContain('toast.addEventListener("keydown"');
+      expect(src, `${toastFile} repeat guard`).toContain("event.repeat");
+      expect(src, `${toastFile} OS-modifier guard`).toContain(
+        "event.ctrlKey || event.metaKey || event.altKey",
+      );
+      expect(src, `${toastFile} Enter/Space/Escape dismiss`).toContain(
+        'event.key === "Enter" || event.key === " " || event.key === "Escape"',
+      );
     }
 
     const wbActionsSrc = readFileSync("src/ui/workbench-actions.ts", "utf8");

@@ -56,6 +56,8 @@ import {
   type World,
 } from "../../../src/core";
 import { createInkState, runInk } from "../../../src/core/ink";
+import * as geometry from "../../../src/core/geometry";
+import * as geometryPolygons from "../../../src/core/geometry-polygons";
 import {
   auditAreaNavigation,
   buildNavField,
@@ -1161,5 +1163,20 @@ describe("roaming critters, sneak attacks, and enemy ambushes", () => {
     emitAmbushVfx(reduced, { phase: "intro", phaseTicks: 4, ambush: "player" }, 10, true);
     expect(reduced).toHaveLength(5);
     expect(reduced.every((p) => p.rotation === 0)).toBe(true);
+  });
+
+  it("re-exports geometry-polygons helpers reference-identically with zero cycles", () => {
+    expect(geometry.distance).toBe(geometryPolygons.distance);
+    expect(geometry.pointInPolygon).toBe(geometryPolygons.pointInPolygon);
+    expect(geometry.closestPointOnPolygon).toBe(geometryPolygons.closestPointOnPolygon);
+    expect(geometry.distanceToPolygon).toBe(geometryPolygons.distanceToPolygon);
+    expect(geometry.resolveCollision).toBe(geometryPolygons.resolveCollision);
+    expect(geometry.validResolved).toBe(geometryPolygons.validResolved);
+
+    const geomSrc = readFileSync("src/core/geometry.ts", "utf8");
+    const polySrc = readFileSync("src/core/geometry-polygons.ts", "utf8");
+    expect(geomSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(polySrc.trimEnd().split("\n").length).toBeLessThan(165);
+    expect(polySrc).not.toMatch(/from\s+["']\.\/geometry["']/);
   });
 });

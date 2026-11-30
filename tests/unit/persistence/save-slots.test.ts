@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../../../src/content/load";
 import {
@@ -880,5 +881,25 @@ describe("resilient save queue, preference store, and portable save backup", () 
     ]) {
       expect(parseSaveBackup(bad, fresh, speciesXp, world.levels.thresholds)).toBeNull();
     }
+  });
+
+  it("guards save-bookmarks WASD navigation, modifier-safe Escape, and Shift-safe brackets", () => {
+    const src = readFileSync("src/ui/save-bookmarks.ts", "utf8");
+    expect(src.trimEnd().split("\n").length).toBeLessThanOrEqual(360);
+    const keyStart = src.indexOf("handleKeydown: (event) =>");
+    const keyEnd = src.indexOf("stepGamepad:", keyStart);
+    expect(keyStart).toBeGreaterThan(-1);
+    expect(keyEnd).toBeGreaterThan(keyStart);
+    const block = src.slice(keyStart, keyEnd);
+    expect(block).toContain(
+      '((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape")',
+    );
+    expect(block).toContain('KeyW: "up"');
+    expect(block).toContain('KeyS: "down"');
+    expect(block).toContain('KeyA: "left"');
+    expect(block).toContain('KeyD: "right"');
+    expect(block).toContain('BracketLeft: "up"');
+    expect(block).toContain('BracketRight: "down"');
+    expect(block).toContain("!event.shiftKey ? unshiftedNav[event.code] : undefined");
   });
 });

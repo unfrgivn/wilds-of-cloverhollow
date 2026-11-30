@@ -1,128 +1,23 @@
-import type { Direction, State, World } from "../core";
+import type { Direction } from "../core";
+import { element } from "./dom";
+import {
+  buildFluteWheelView, fluteNoteGlyph, fluteWheelPortraitExpression, fluteWheelShortcutAction,
+  fluteWheelStatusText, NOTE_GLYPHS, NOTE_NAMES, NOTE_ORDER,
+  type FluteWheelShortcutAction, type FluteWheelView,
+} from "./flute-wheel-model";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { PortraitExpression } from "./portraits";
 import "./flute-wheel.css";
 
-export type FluteWheelView = {
-  visible: boolean; bellId: string; hintLabel: string;
-  sequence: readonly Direction[]; entered: readonly Direction[];
-  status: "listening" | "matched" | "wrong"; lastNote: Direction | null; noteSeq: number;
+export {
+  buildFluteWheelView, fluteNoteGlyph, fluteWheelPortraitExpression, fluteWheelShortcutAction,
+  fluteWheelStatusText, NOTE_GLYPHS, NOTE_NAMES, NOTE_ORDER,
+  type FluteWheelShortcutAction, type FluteWheelView,
 };
 
-export type FluteWheelShortcutAction = { kind: "note"; index: number } | { kind: "close" };
-
-const NOTE_GLYPHS: Readonly<Record<Direction, string>> = {
-  up: "▲", right: "▶\uFE0E", down: "▼", left: "◀\uFE0E",
+const NOTE_DIR_LABELS: Readonly<Record<Direction, string>> = {
+  up: "Up", right: "Right", down: "Down", left: "Left",
 };
-
-const NOTE_NAMES: Readonly<Record<Direction, string>> = {
-  up: "Red", right: "Yellow", down: "Green", left: "Blue",
-};
-
-const COMPASS_BUTTONS: readonly {
-  index: number;
-  note: Direction;
-  glyph: string;
-  name: string;
-  aria: string;
-}[] = [
-  { index: 0, note: "up", glyph: NOTE_GLYPHS.up, name: "Red", aria: "Play Red note (Up)" },
-  {
-    index: 1,
-    note: "right",
-    glyph: NOTE_GLYPHS.right,
-    name: "Yellow",
-    aria: "Play Yellow note (Right)",
-  },
-  {
-    index: 2,
-    note: "down",
-    glyph: NOTE_GLYPHS.down,
-    name: "Green",
-    aria: "Play Green note (Down)",
-  },
-  { index: 3, note: "left", glyph: NOTE_GLYPHS.left, name: "Blue", aria: "Play Blue note (Left)" },
-];
-
-/** Maps live Harmony Flute Wheel status to Fae's reactive watercolor portrait expression. */
-export function fluteWheelPortraitExpression(
-  status: FluteWheelView["status"],
-): PortraitExpression {
-  if (status === "matched") return "happy";
-  if (status === "wrong") return "worried";
-  return "determined";
-}
-
-/** Returns the WCAG 1.4.1 non-color-only directional glyph for a Harmony Flute note. */
-export function fluteNoteGlyph(note: Direction): string {
-  return NOTE_GLYPHS[note];
-}
-
-/** Formats the polite live VoiceOver & visible status line for the Harmony Flute Wheel. */
-export function fluteWheelStatusText(
-  view: Pick<FluteWheelView, "sequence" | "entered" | "status" | "lastNote">,
-): string {
-  if (view.status === "matched") return "♪ Harmony matched! The shrine awakens!";
-  if (view.status === "wrong") return "Oops — try that melody again!";
-  if (view.entered.length === 0) {
-    return `Play the ${Math.max(1, view.sequence.length)}-note melody`;
-  }
-  const lastNote = view.lastNote ?? view.entered[view.entered.length - 1] ?? "up";
-  const lastName = NOTE_NAMES[lastNote];
-  const total = Math.max(view.entered.length, view.sequence.length);
-  return `Played ${lastName} (${view.entered.length}/${total})`;
-}
-
-/** Maps unmodified Digit1–4, KeyB, & Backspace shortcuts while the Flute Wheel is open. */
-export function fluteWheelShortcutAction(event: {
-  key: string; code: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean;
-  shiftKey?: boolean;
-}): FluteWheelShortcutAction | null {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
-  if (event.code === "Digit1" || event.key === "1") return { kind: "note", index: 0 };
-  if (event.code === "Digit2" || event.key === "2") return { kind: "note", index: 1 };
-  if (event.code === "Digit3" || event.key === "3") return { kind: "note", index: 2 };
-  if (event.code === "Digit4" || event.key === "4") return { kind: "note", index: 3 };
-  if (
-    event.code === "KeyB" || event.key === "b" || event.key === "B" ||
-    event.code === "Backspace" || event.key === "Backspace"
-  ) {
-    return { kind: "close" };
-  }
-  return null;
-}
-
-const HIDDEN_VIEW: FluteWheelView = {
-  visible: false, bellId: "", hintLabel: "", sequence: [], entered: [],
-  status: "listening", lastNote: null, noteSeq: 0,
-};
-
-/** Pure projection from world + state into the Harmony Flute Wheel overlay model. */
-export function buildFluteWheelView(world: World, state: State): FluteWheelView {
-  const wheel = state.puzzleArea?.fluteWheel;
-  const overworldVisible =
-    state.battle === null &&
-    state.arcade === null &&
-    state.dialogue === null &&
-    state.cutscene === undefined &&
-    !state.journalOpen &&
-    state.finale === null;
-  if (wheel === undefined || !overworldVisible) return HIDDEN_VIEW;
-  const bell = world.areas[state.area]?.puzzles?.bells?.find((item) => item.id === wheel.bellId);
-  const sequence = bell?.sequence ?? [];
-  const hintLabel =
-    bell?.hintLabel ?? sequence.map((note) => NOTE_NAMES[note]).join(" · ");
-  return {
-    visible: true,
-    bellId: wheel.bellId,
-    hintLabel,
-    sequence,
-    entered: wheel.entered,
-    status: wheel.status,
-    lastNote: wheel.lastNote ?? null,
-    noteSeq: wheel.noteSeq,
-  };
-}
 
 export type FluteWheelOverlay = {
   render: (view: FluteWheelView) => void;
@@ -133,75 +28,61 @@ export type FluteWheelOverlay = {
 
 /** Mounts the die-cut Harmony Flute Wheel dialog into `root`. */
 export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
-  const panel = document.createElement("section");
-  panel.className = "sticker-ui flute-wheel";
+  const panel = element("section", "sticker-ui flute-wheel");
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", "Harmony Flute");
   panel.tabIndex = -1;
   panel.hidden = true;
 
-  const head = document.createElement("div");
-  head.className = "flute-wheel-head";
-  const titleWrap = document.createElement("div");
-  titleWrap.className = "flute-wheel-title-wrap";
-  const title = document.createElement("h2");
-  title.className = "flute-wheel-title";
+  const head = element("div", "flute-wheel-head");
+  const titleWrap = element("div", "flute-wheel-title-wrap");
+  const title = element("h2", "flute-wheel-title", titleWrap);
   title.textContent = "Harmony Flute";
-  titleWrap.append(title);
-  const closeBtn = document.createElement("button");
-  closeBtn.className = "flute-wheel-close";
+  const closeBtn = element("button", "flute-wheel-close");
   closeBtn.type = "button";
   closeBtn.textContent = "×";
   closeBtn.setAttribute("aria-label", "Close Harmony Flute");
+  closeBtn.title = "Close Harmony Flute (Esc / B)";
   head.append(titleWrap, closeBtn);
 
-  const clue = document.createElement("div");
-  clue.className = "flute-wheel-clue";
+  const clue = element("div", "flute-wheel-clue");
   clue.setAttribute("role", "img");
-  const orbs = document.createElement("div");
-  orbs.className = "flute-wheel-orbs";
+  const orbs = element("div", "flute-wheel-orbs");
   orbs.setAttribute("aria-live", "polite");
   orbs.setAttribute("aria-atomic", "true");
 
-  const statusEl = document.createElement("p");
-  statusEl.className = "flute-wheel-status";
+  const statusEl = element("p", "flute-wheel-status");
   statusEl.setAttribute("role", "status");
   statusEl.setAttribute("aria-live", "polite");
   statusEl.setAttribute("aria-atomic", "true");
 
-  const compass = document.createElement("div");
-  compass.className = "flute-wheel-compass";
-  const center = document.createElement("span");
-  center.className = "flute-wheel-center";
+  const compass = element("div", "flute-wheel-compass");
+  const center = element("span", "flute-wheel-center", compass);
   center.setAttribute("aria-hidden", "true");
   center.textContent = "♪";
-  compass.append(center);
 
   let noteHandler: (index: number) => void = () => undefined;
   let closeHandler: () => void = () => undefined;
 
-  const buttons = COMPASS_BUTTONS.map((spec) => {
-    const btn = document.createElement("button");
-    btn.className = "flute-wheel-btn";
+  const buttons = NOTE_ORDER.map((note, idx) => {
+    const btn = element("button", "flute-wheel-btn");
     btn.type = "button";
-    btn.dataset.note = spec.note;
-    btn.setAttribute("aria-label", spec.aria);
-    const keyBadge = document.createElement("span");
-    keyBadge.className = "flute-wheel-key";
+    btn.dataset.note = note;
+    btn.setAttribute("aria-label", `Play ${NOTE_NAMES[note]} note (${NOTE_DIR_LABELS[note]})`);
+    btn.title = `Play ${NOTE_NAMES[note]} (${idx + 1} / Arrow)`;
+    const keyBadge = element("span", "flute-wheel-key");
     keyBadge.setAttribute("aria-hidden", "true");
-    keyBadge.textContent = String(spec.index + 1);
-    const glyph = document.createElement("span");
-    glyph.className = "flute-wheel-glyph";
+    keyBadge.textContent = String(idx + 1);
+    const glyph = element("span", "flute-wheel-glyph");
     glyph.setAttribute("aria-hidden", "true");
-    glyph.textContent = spec.glyph;
-    const name = document.createElement("span");
-    name.className = "flute-wheel-name";
-    name.textContent = spec.name;
+    glyph.textContent = NOTE_GLYPHS[note];
+    const name = element("span", "flute-wheel-name");
+    name.textContent = NOTE_NAMES[note];
     btn.append(keyBadge, glyph, name);
-    btn.addEventListener("click", () => noteHandler(spec.index));
+    btn.addEventListener("click", () => noteHandler(idx));
     compass.append(btn);
-    return { note: spec.note, el: btn };
+    return { note, el: btn };
   });
 
   closeBtn.addEventListener("click", () => closeHandler());
@@ -259,10 +140,8 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
 
   const hide = (): void => {
     const restoreFocus =
-      returnFocusEl !== null &&
-      returnFocusEl.isConnected &&
-      document.activeElement !== null &&
-      panel.contains(document.activeElement)
+      returnFocusEl !== null && returnFocusEl.isConnected &&
+      document.activeElement !== null && panel.contains(document.activeElement)
         ? returnFocusEl
         : null;
     returnFocusEl = null;
@@ -275,9 +154,7 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
 
   const render = (view: FluteWheelView): void => {
     if (!view.visible) {
-      if (!panel.hidden || document.documentElement.dataset.fluteWheel !== undefined) {
-        hide();
-      }
+      if (!panel.hidden || document.documentElement.dataset.fluteWheel !== undefined) hide();
       return;
     }
     const wasHidden = panel.hidden;
@@ -302,8 +179,7 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
     clue.setAttribute("aria-label", view.hintLabel || "Melody clue");
     clue.replaceChildren(
       ...view.sequence.map((note, index) => {
-        const dot = document.createElement("span");
-        dot.className = "flute-wheel-clue-dot";
+        const dot = element("span", "flute-wheel-clue-dot");
         dot.dataset.note = note;
         dot.setAttribute("aria-hidden", "true");
         dot.textContent = fluteNoteGlyph(note);
@@ -319,8 +195,7 @@ export function createFluteWheel(root: HTMLElement): FluteWheelOverlay {
     const orbCount = Math.max(3, view.sequence.length);
     const orbNodes: HTMLSpanElement[] = [];
     for (let i = 0; i < orbCount; i += 1) {
-      const orb = document.createElement("span");
-      orb.className = "flute-wheel-orb";
+      const orb = element("span", "flute-wheel-orb");
       orb.setAttribute("aria-hidden", "true");
       const note = view.entered[i];
       if (note !== undefined) {

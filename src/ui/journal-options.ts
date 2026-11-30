@@ -68,8 +68,10 @@ export function createJournalOptionsPage(options: {
     "Previous track",
     "‹",
   );
+  prevTrack.title = "Previous track ([ / ←)";
   const nowPlaying = element("button", "journal-now-playing");
   nowPlaying.type = "button";
+  nowPlaying.title = "Return to area music (Enter / R)";
   nowPlaying.setAttribute("aria-live", "polite");
   nowPlaying.setAttribute("aria-atomic", "true");
   const nextTrack = makeJournalButton(
@@ -77,6 +79,7 @@ export function createJournalOptionsPage(options: {
     "Next track",
     "›",
   );
+  nextTrack.title = "Next track (] / →)";
   jukebox.append(prevTrack, nowPlaying, nextTrack);
   optionsHead.append(optionsHeading, jukebox);
 
@@ -229,7 +232,11 @@ export function createJournalOptionsPage(options: {
       nowPlaying.classList.toggle("is-browsing", jukeboxBrowsing);
       setAttribute(nowPlaying, "data-browsing", String(jukeboxBrowsing));
       setAttribute(nowPlaying, "aria-label", jukeboxLabel);
-      setAttribute(nowPlaying, "title", jukeboxLabel);
+      setAttribute(
+        nowPlaying,
+        "title",
+        jukeboxBrowsing ? "Return to area music (Enter / R)" : jukeboxLabel,
+      );
       syncOptionToggle(optSfx, !view.muted);
       syncSlider(optSfxSlider.button, optSfxSlider.value, view.level);
       syncOptionToggle(optMusic, !view.musicMuted);

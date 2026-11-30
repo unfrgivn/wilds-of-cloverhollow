@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { chunkGroups } from "../../../vite.config";
 import {
   loadContent,
   parseArea,
@@ -127,6 +129,20 @@ import {
   BOSS_CHEST_TEXTURE_KEYS,
   type VfxTextureKey,
 } from "../../../src/render/vfx-textures";
+import {
+  buildFluteWheelView,
+  fluteNoteGlyph,
+  fluteWheelPortraitExpression,
+  fluteWheelShortcutAction,
+  fluteWheelStatusText,
+} from "../../../src/ui/flute-wheel";
+import {
+  buildFluteWheelView as buildFluteWheelViewDirect,
+  fluteNoteGlyph as fluteNoteGlyphDirect,
+  fluteWheelPortraitExpression as fluteWheelPortraitExpressionDirect,
+  fluteWheelShortcutAction as fluteWheelShortcutActionDirect,
+  fluteWheelStatusText as fluteWheelStatusTextDirect,
+} from "../../../src/ui/flute-wheel-model";
 
 const { world, fixtures } = loadContent();
 const story = world.story;
@@ -1995,5 +2011,24 @@ describe("Pushable softlock recovery across all pushable puzzles", () => {
       },
     };
     expect(targetPuzzleAction(world, solved)).toBeUndefined();
+  });
+
+  it("re-exports Harmony Flute Wheel pure helpers from zero-cycle DOM-free model", () => {
+    expect(fluteWheelPortraitExpression).toBe(fluteWheelPortraitExpressionDirect);
+    expect(fluteNoteGlyph).toBe(fluteNoteGlyphDirect);
+    expect(fluteWheelStatusText).toBe(fluteWheelStatusTextDirect);
+    expect(fluteWheelShortcutAction).toBe(fluteWheelShortcutActionDirect);
+    expect(buildFluteWheelView).toBe(buildFluteWheelViewDirect);
+
+    const wheelSrc = readFileSync("src/ui/flute-wheel.ts", "utf8");
+    const modelSrc = readFileSync("src/ui/flute-wheel-model.ts", "utf8");
+    expect(wheelSrc.trimEnd().split("\n").length).toBeLessThan(240);
+    expect(modelSrc.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(modelSrc).not.toContain('./flute-wheel"');
+    expect(modelSrc).not.toContain("./flute-wheel'");
+    expect(modelSrc).not.toMatch(/\b(?:document|window|HTMLElement|SVGElement)\b/);
+
+    const overlaysGroup = chunkGroups.find((group) => group.name === "ui-overlays");
+    expect(overlaysGroup?.test.test("/src/ui/flute-wheel-model.ts")).toBe(true);
   });
 });

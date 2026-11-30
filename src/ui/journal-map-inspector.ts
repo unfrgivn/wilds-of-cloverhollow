@@ -23,9 +23,10 @@ export function createAtlasFilterBar(onSelect: (id: AtlasFilter) => void): Atlas
   filterGroup.setAttribute("role", "group");
   filterGroup.setAttribute("aria-label", "Atlas pin filters");
   const buttons = new Map<AtlasFilter, AtlasFilterEntry>();
-  for (const spec of ATLAS_FILTER_SPECS) {
+  ATLAS_FILTER_SPECS.forEach((spec, idx) => {
     const button = element("button", "journal-atlas-filter");
     button.type = "button";
+    button.title = `Filter ${spec.label} (${idx + 1})`;
     setAttribute(button, "data-filter", spec.id);
     setAttribute(button, "aria-pressed", String(spec.id === "all"));
     const label = element("span", "journal-atlas-filter-label");
@@ -41,7 +42,7 @@ export function createAtlasFilterBar(onSelect: (id: AtlasFilter) => void): Atlas
     button.addEventListener("click", () => onSelect(spec.id));
     filterGroup.append(button);
     buttons.set(spec.id, { button, count, spec });
-  }
+  });
   filterGroup.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const k = event.key;

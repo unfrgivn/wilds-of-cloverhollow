@@ -17126,5 +17126,22 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `minigames` + `journal-map`, and 5/5 Chromium
   `accessibility-ui` (`0` snapshot diffs, `0` dirtied review shots).
 
+## Milestone 512: Harmony Flute Wheel (`1`–`4`/`Esc`), Journal `OPTIONS` Music Box (`[`/`]`/`R`), & Docked Journal `MAP` Filter Bar (`1`–`4`) Desktop Shortcut Tooltips (`flute-wheel.ts`, `journal-options.ts`, `journal-map-inspector.ts`) + Pure Zero-Cycle `src/ui/flute-wheel-model.ts` & `src/render/keepsake-textures-alpine.ts` Headroom Splits (Track E19FW) **Status:** ✅ Completed (2026-11-30)
+- **Desktop Shortcut Tooltips (`src/ui/flute-wheel.ts`, `src/ui/journal-options.ts`, `src/ui/journal-map-inspector.ts`):**
+  - `src/ui/flute-wheel.ts` (`350 -> 225 < 235` lines): set `closeBtn.title = "Close Harmony Flute (Esc / B)"` and `btn.title = \`Play ${NOTE_NAMES[note]} (${idx + 1} / Arrow)\`` on all 4 compass note buttons.
+  - `src/ui/journal-options.ts` (`266` lines): set `prevTrack.title = "Previous track ([ / ←)"`, `nextTrack.title = "Next track (] / →)"`, and zero-churn `nowPlaying.title = "Return to area music (Enter / R)"` (at creation and via `setAttribute` when `jukeboxBrowsing` is active).
+  - `src/ui/journal-map-inspector.ts` (`190` lines): set `button.title = \`Filter ${spec.label} (${idx + 1})\`` on each Atlas filter button in `ATLAS_FILTER_SPECS`.
+- **Pure Zero-Cycle `src/ui/flute-wheel-model.ts` Headroom Split (`src/ui/flute-wheel.ts` `350 -> 225 < 235` lines):**
+  - Extracted 100% DOM-free Flute Wheel model/view/shortcut helpers (`FluteWheelView`, `FluteWheelShortcutAction`, `NOTE_ORDER`, `NOTE_GLYPHS`, `NOTE_NAMES`, `fluteWheelPortraitExpression`, `fluteNoteGlyph`, `fluteWheelStatusText`, `fluteWheelShortcutAction`, `buildFluteWheelView`, zero DOM imports, zero imports from `./flute-wheel`, auto-routed cleanly into `ui-overlays`) into zero-cycle `src/ui/flute-wheel-model.ts` (`121 < 135` lines), re-exporting every extracted public type & function reference-identically (`===`) from `src/ui/flute-wheel.ts`.
+- **Zero-Cycle `src/render/keepsake-textures-alpine.ts` Headroom Split (`src/render/keepsake-textures-expansion.ts` `350 -> 142 < 165` lines):**
+  - Extracted `drawHalo`, `tracePoly`, `traceStar`, `buildKeepsakeSketch`, and `buildKeepsakeAurora` (zero imports from `./keepsake-textures-expansion`, auto-routed cleanly into `render-engine`) into zero-cycle `src/render/keepsake-textures-alpine.ts` (`218 < 230` lines), slimming `src/render/keepsake-textures-expansion.ts` from `350 -> 142` lines while preserving 100% bit-identical canvas textures for all 4 expansion keepsakes.
+- **Domain Tests:**
+  - `tests/unit/platform/input-accessibility.test.ts`: verifies shortcut tooltips in `flute-wheel.ts`, `journal-options.ts`, and `journal-map-inspector.ts`.
+  - `tests/unit/world/puzzles-tools.test.ts`: verifies `flute-wheel.ts` (`< 240` lines) re-exports `fluteWheelPortraitExpression`, `fluteNoteGlyph`, `fluteWheelStatusText`, `fluteWheelShortcutAction`, and `buildFluteWheelView` reference-identically (`===`) from zero-cycle, DOM-free `flute-wheel-model.ts` (`< 140` lines, `ui-overlays` routing).
+  - `tests/unit/platform/render-camera.test.ts`: verifies zero-cycle `keepsake-textures-alpine.ts` (`< 235` lines, `render-engine` routing) and `keepsake-textures-expansion.ts` (`< 170` lines) split.
+- Zero `src/core` changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/world/puzzles-tools.test.ts`, `tests/unit/platform/render-camera.test.ts`, and Chromium & WebKit domain e2e (`puzzles-playground`, `journal-map`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `357/357` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `< 360 kB`, max app chunk `render-engine` `< 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `100` CSS files guarded), and 34/34 Chromium & WebKit (`puzzles-playground`, `journal-map`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
 
 

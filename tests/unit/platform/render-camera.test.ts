@@ -767,9 +767,15 @@ describe("area banners, overworld emotes, companion idle poses, and reduced-moti
       const keepsakeCoreSrc = readFileSync("src/render/keepsake-textures-core.ts", "utf8");
       const keepsakeValleySrc = readFileSync("src/render/keepsake-textures-valley.ts", "utf8");
       const keepsakeExpSrc = readFileSync("src/render/keepsake-textures-expansion.ts", "utf8");
+      const keepsakeAlpineSrc = readFileSync("src/render/keepsake-textures-alpine.ts", "utf8");
       expect(keepsakeCoreSrc).not.toContain("./keepsake-textures");
+      expect(keepsakeAlpineSrc).not.toContain("./keepsake-textures-expansion");
       expect(keepsakeSrc.split("\n").length).toBeLessThan(205);
       expect(keepsakeCoreSrc.split("\n").length).toBeLessThan(220);
+      expect(keepsakeExpSrc.trimEnd().split("\n").length).toBeLessThan(170);
+      expect(keepsakeAlpineSrc.trimEnd().split("\n").length).toBeLessThan(235);
+      const renderEngineGroup = chunkGroups.find((group) => group.name === "render-engine");
+      expect(renderEngineGroup?.test.test("/src/render/keepsake-textures-alpine.ts")).toBe(true);
       expect(typeof createKeepsakeTextures).toBe("function");
       expect(KEEPSAKE_TEXTURE_KEYS).toHaveLength(13);
       const combinedKeepsakeSrc = `${keepsakeSrc}\n${keepsakeValleySrc}\n${keepsakeExpSrc}`;

@@ -152,6 +152,11 @@
   outline: 3px solid #6b9e56;
   outline-offset: 2px;
 }
+@media (hover: hover) and (pointer: fine) {
+  .fish-escape:hover {
+    background: #fffdf5;
+  }
+}
 :root[data-touch="on"] .fish-escape {
   min-height: 44px;
   padding: 6px 14px;
@@ -373,6 +378,33 @@
   box-shadow: 0 12px 26px rgb(46 28 20 / 32%), 0 0 0 4px rgb(247 201 92 / 55%);
   animation: fish-card-pop 260ms ease-out;
 }
+.fish-catch-fae {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fish-fae-size, 32px);
+  height: var(--fish-fae-size, 32px);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.fish-catch-fae .fish-catch-fae-medallion {
+  width: 100%;
+  height: 100%;
+  border: 2px solid #5c3d2e;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 2px 5px rgb(58 36 26 / 24%);
+}
+.fish-catch-fae.is-rare .fish-catch-fae-medallion {
+  border-color: #c9851e;
+  box-shadow:
+    inset 0 0 0 1.5px #fffaf0,
+    0 0 0 3px rgb(247 201 92 / 65%),
+    0 3px 8px rgb(180 112 20 / 38%);
+}
 .fish-catch-info {
   display: flex;
   flex-direction: column;
@@ -509,4 +541,27 @@
 :root[data-reduced-motion="on"] .fish-bite-badge,
 :root[data-reduced-motion="on"] .fish-catch-card {
   animation: none;
+}
+@media (max-height: 500px) {
+  .fish-catch-fae {
+    top: 6px;
+    right: 8px;
+  }
+  .fish-catch-fae .fish-catch-fae-medallion {
+    border-width: 1.5px;
+  }
+}
+@media (forced-colors: active) {
+  .fish-book,
+  .fish-power,
+  .fish-power-track,
+  .fish-reel,
+  .fish-reel-progress-track,
+  .fish-catch-card,
+  .fish-catch-fae .fish-catch-fae-medallion {
+    border-color: CanvasText;
+  }
+  .fish-escape:focus-visible {
+    outline-color: Highlight;
+  }
 }

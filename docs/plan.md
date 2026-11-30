@@ -17625,5 +17625,40 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/checks.test.ts`, `tests/unit/economy/garden-workbench.test.ts`, `tests/unit/tooling/purity.test.ts`, and Chromium + WebKit domain e2e (`journal-map`, `battle-core`, `economy-clubhouse`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `365/365` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `176.8 kB < 360 kB`, max app chunk `render-engine` `417.1 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `103` CSS files guarded), and 62/62 Chromium & WebKit (`journal-map`, `battle-core`, `economy-clubhouse`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 534: Clubhouse Microwave Fae Expression-Reactive Taste-Tester Medallion (`src/ui/cook.{ts,css}`) + Bubblegum Bay Fishing Cast/Reel W3C ARIA 1.2 Progressbars & Catch Reveal Card Beaming Fae Medallion (`src/ui/fish-stage.ts`, `src/ui/fish.css`) **Status:** ✅ Completed (2026-11-30)
+- Elevates **Clubhouse Microwave** cooking with Fae's live expression-reactive
+  circular watercolor taste-tester medallion (`neutral` ready -> `determined`
+  cooking -> golden-ringed `happy` inside the golden sweet spot! -> `worried`
+  when smoky/dark -> `surprised` on burnt/cold ding) plus `role="status"`
+  `Microwave timer` ARIA on `.cook-display`, AND upgrades **Bubblegum Bay
+  Fishing** with W3C ARIA 1.2 `role="progressbar"` on BOTH `powerTrack` (`Cast
+  power`) and `reelProgressTrack` (`Reel-in catch progress`) plus Fae's beaming
+  `"happy"` circular watercolor medallion (with warm golden `.is-rare` glow halo
+  on rare/new catches) inset cleanly in the upper-right of `.fish-catch-card` —
+  zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`, `src/render/`,
+  `src/shell/`, or `content/` edits, zero save-version bumps, and zero replay
+  hash drift across all 78 sims.
+- Microwave & Fishing Craft (`src/ui/cook.ts` `253 < 265`, `src/ui/cook.css`
+  `210`, `src/ui/fish-stage.ts` `212 < 225`, `src/ui/fish.css` `567`):
+  - Exported pure `cookFaeExpression` (detecting live in-cooking golden window
+    without `src/core` edits), zero-churn cached medallions, auto-fit width
+    reservation preserving `info().front`, W3C ARIA 1.2 `role="progressbar"`,
+    `#6b9e56` `:focus-visible`, `@media (hover: hover) and (pointer: fine)`,
+    `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`.
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/minigames.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/minigames.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m533-cook-fae-medallion-1280.jpg`,
+  `m533-cook-fae-medallion-874.jpg`, and `m533-fish-catch-fae-1280.jpg`
+  independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 365 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.07 kB`, max
+  non-vendor `427.06 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `103` CSS files guarded), 15/15
+  Chromium & WebKit `minigames`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
+
 
 

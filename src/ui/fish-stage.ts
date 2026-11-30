@@ -2,6 +2,7 @@ import { applyAtlasCrop, type AtlasImage } from "./atlas";
 import { element, place, setAttribute, setStyle, setText } from "./dom";
 import { createReelFishIcon } from "./fish-art";
 import type { FishLayout } from "./fish-layout";
+import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type { FishCatalogSlot, FishView } from "../core";
 
 export type FishArtLookup = (frame: string) => AtlasImage | null;
@@ -87,6 +88,11 @@ export function createFishStageHud(stage: HTMLElement): FishStageHud {
   const powerRare = element("span", "fish-power-label is-rare", powerGauge);
   setText(powerRare, "RARE");
   const powerTrack = element("div", "fish-power-track", powerGauge);
+  setAttribute(powerTrack, "role", "progressbar");
+  setAttribute(powerTrack, "aria-valuemin", "0");
+  setAttribute(powerTrack, "aria-valuemax", "100");
+  setAttribute(powerTrack, "aria-valuenow", "0");
+  setAttribute(powerTrack, "aria-label", "Cast power");
   element("div", "fish-power-rare-line", powerTrack);
   const powerPointer = element("div", "fish-power-pointer", powerTrack);
   const powerFoot = element("span", "fish-power-label", powerGauge); setText(powerFoot, "CAST");
@@ -102,10 +108,17 @@ export function createFishStageHud(stage: HTMLElement): FishStageHud {
   const reelProgressCol = element("div", "fish-reel-progress-col", reelBody);
   setText(element("span", "fish-reel-star", reelProgressCol), "★");
   const reelProgressTrack = element("div", "fish-reel-progress-track", reelProgressCol);
+  setAttribute(reelProgressTrack, "role", "progressbar");
+  setAttribute(reelProgressTrack, "aria-valuemin", "0");
+  setAttribute(reelProgressTrack, "aria-valuemax", "100");
+  setAttribute(reelProgressTrack, "aria-valuenow", "0");
+  setAttribute(reelProgressTrack, "aria-label", "Reel-in catch progress");
   const reelProgressFill = element("div", "fish-reel-progress-fill", reelProgressTrack);
   const biteBadge = element("div", "fish-bite-badge", stage);
   const biteText = element("span", "fish-bite-text", biteBadge); setText(biteText, "! BITE !");
   const catchCard = element("div", "fish-catch-card", stage);
+  const catchFae = element("span", "fish-catch-fae", catchCard);
+  setAttribute(catchFae, "aria-hidden", "true");
   const catchMedallion = element("div", "fish-catch-medallion", catchCard);
   const catchSprite = element("div", "fish-catch-sprite", catchMedallion);
   const catchInfo = element("div", "fish-catch-info", catchCard);
@@ -116,6 +129,7 @@ export function createFishStageHud(stage: HTMLElement): FishStageHud {
   const catchCoins = element("span", "fish-pill is-reward", catchPills);
   const catchSnacks = element("span", "fish-pill is-reward", catchPills);
   let lastCatchFrame = "";
+  let catchFaeMounted = false;
 
   return {
     catchCard,
@@ -127,6 +141,7 @@ export function createFishStageHud(stage: HTMLElement): FishStageHud {
         setStyle(powerRare, "font-size", gaugeFont); setStyle(powerFoot, "font-size", gaugeFont);
         setStyle(powerPointer, "bottom", `${(view.power * 100).toFixed(2)}%`);
         setStyle(powerPointer, "height", `${Math.max(7, Math.round(layout.scale * 20))}px`);
+        setAttribute(powerTrack, "aria-valuenow", String(Math.round(view.power * 100)));
       }
       reelMeter.hidden = view.phase !== "reeling";
       if (!reelMeter.hidden) {
@@ -140,6 +155,9 @@ export function createFishStageHud(stage: HTMLElement): FishStageHud {
         reelZone.classList.toggle("is-hot", view.inZone);
         setStyle(reelFish, "bottom", `${(view.fishPos * 100).toFixed(2)}%`);
         setStyle(reelProgressFill, "height", `${(view.reelProgress * 100).toFixed(2)}%`);
+        setAttribute(
+          reelProgressTrack, "aria-valuenow", String(Math.round(view.reelProgress * 100)),
+        );
       }
       biteBadge.hidden = view.phase !== "bite";
       if (!biteBadge.hidden) {
@@ -152,6 +170,19 @@ export function createFishStageHud(stage: HTMLElement): FishStageHud {
       if (caught === null) return;
       place(catchCard, layout.catchCard);
       const cardH = layout.catchCard.height, pad = Math.max(6, Math.round(layout.scale * 22));
+      if (!catchFaeMounted) {
+        catchFaeMounted = true;
+        void preloadPortraitMedallions();
+        const faeMed = createPortraitMedallion("fae", "happy", {
+          size: 32,
+          className: "fish-catch-fae-medallion",
+        });
+        setAttribute(faeMed, "aria-hidden", "true");
+        catchFae.replaceChildren(faeMed);
+      }
+      const faePx = Math.max(24, Math.min(38, Math.round(cardH * 0.17)));
+      setStyle(catchFae, "--fish-fae-size", `${faePx}px`);
+      catchFae.classList.toggle("is-rare", caught.rarity === "rare" || caught.isNew);
       setStyle(catchCard, "padding", `${pad}px ${Math.round(pad * 1.2)}px`);
       setStyle(catchCard, "gap", `${Math.max(8, Math.round(layout.scale * 24))}px`);
       setStyle(catchInfo, "gap", `${Math.max(3, Math.round(layout.scale * 12))}px`);

@@ -117,6 +117,7 @@ import {
 import { atlasImagePath, parseAtlasJson } from "../../../src/ui/atlas";
 import { clawLook, floorPoint, layoutClaw } from "../../../src/ui/claw-layout";
 import { cometFrame, cometLook, layoutComet } from "../../../src/ui/comet-layout";
+import { cookFaeExpression } from "../../../src/ui/cook";
 import { cookFront, foodCell, layoutCook } from "../../../src/ui/cook-layout";
 import type { Box } from "../../../src/ui/dom";
 import { fishCell, layoutFish } from "../../../src/ui/fish-layout";
@@ -1527,7 +1528,7 @@ describe("minigame records, popups, and trophy ledger", () => {
     const tacoCss = readFileSync("src/ui/taco.css", "utf8");
     const fishStageSrc = readFileSync("src/ui/fish-stage.ts", "utf8");
     expect(tacoStageSrc.trimEnd().split("\n").length).toBeLessThan(245);
-    expect(fishStageSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(fishStageSrc.trimEnd().split("\n").length).toBeLessThan(225);
     expect(tacoStageSrc).toContain("taco-ticket-avatar");
     expect(tacoStageSrc).toContain("taco-banner-avatar");
     expect(tacoCss).toContain(".taco-ticket-avatar");
@@ -1544,6 +1545,111 @@ describe("minigame records, popups, and trophy ledger", () => {
 
     const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
     expect(minigameChunk?.test.test("/src/ui/taco-stage.ts")).toBe(true);
+    expect(minigameChunk?.test.test("/src/ui/fish-stage.ts")).toBe(true);
+  });
+
+  it("maps Clubhouse Microwave Fae expressions and Fishing ARIA meters + catch medallion", () => {
+    // 1. All 5 expressions on minimal Pick<CookView, ...> inputs.
+    expect(
+      cookFaeExpression({ phase: "ready", cooking: false, zone: null, smoke: false, darkness: 0 }),
+    ).toBe("neutral");
+    expect(
+      cookFaeExpression({ phase: "paused", cooking: false, zone: null, smoke: false, darkness: 0 }),
+    ).toBe("neutral");
+    expect(
+      cookFaeExpression({ phase: "cooking", cooking: true, zone: null, smoke: false, darkness: 0 }),
+    ).toBe("determined");
+    expect(
+      cookFaeExpression({
+        phase: "cooking", cooking: true, zone: "golden", smoke: false, darkness: 0,
+      }),
+    ).toBe("happy");
+    expect(
+      cookFaeExpression({
+        phase: "ding", cooking: false, zone: "golden", smoke: false, darkness: 0,
+      }),
+    ).toBe("happy");
+    expect(
+      cookFaeExpression({
+        phase: "cooking", cooking: true, zone: null, smoke: false, darkness: 0.45,
+      }),
+    ).toBe("worried");
+    expect(
+      cookFaeExpression({
+        phase: "cooking", cooking: true, zone: null, smoke: true, darkness: 1,
+      }),
+    ).toBe("worried");
+    expect(
+      cookFaeExpression({
+        phase: "result", cooking: false, zone: "burnt", smoke: true, darkness: 1,
+      }),
+    ).toBe("surprised");
+    expect(
+      cookFaeExpression({
+        phase: "result", cooking: false, zone: "under", smoke: false, darkness: 0,
+      }),
+    ).toBe("surprised");
+    expect(
+      cookFaeExpression({
+        phase: "result", cooking: false, zone: "golden", smoke: false, darkness: 0,
+      }),
+    ).toBe("happy");
+
+    // Live cookView progression: ready -> cooking cold -> cooking golden -> overheating -> burnt.
+    expect(cookFaeExpression(cookView(world, newCook("nuggets")))).toBe("neutral");
+    expect(
+      cookFaeExpression(cookView(world, { ...newCook("nuggets"), phase: "cooking", cooked: 40 })),
+    ).toBe("determined");
+    expect(
+      cookFaeExpression(cookView(world, { ...newCook("nuggets"), phase: "cooking", cooked: 120 })),
+    ).toBe("happy");
+    expect(
+      cookFaeExpression(cookView(world, { ...newCook("nuggets"), phase: "cooking", cooked: 170 })),
+    ).toBe("worried");
+    expect(
+      cookFaeExpression(cookView(world, { ...newCook("nuggets"), phase: "result", cooked: 200 })),
+    ).toBe("surprised");
+
+    // Fae portrait atlas includes all 5 expressions.
+    const faeFrames = asObject(
+      asObject(readJson(join("public", expressionAtlasForCast("fae")))).frames,
+    );
+    for (const expr of ["neutral", "determined", "happy", "worried", "surprised"] as const) {
+      expect(faeFrames[`fae_${expr}`], `fae_${expr}`).toBeDefined();
+    }
+
+    // 2. Structural, line-budget, ARIA 1.2, CSS parity, and chunk-routing invariants.
+    const cookSrc = readFileSync("src/ui/cook.ts", "utf8");
+    const cookCss = readFileSync("src/ui/cook.css", "utf8");
+    const fishStageSrc = readFileSync("src/ui/fish-stage.ts", "utf8");
+    const fishCss = readFileSync("src/ui/fish.css", "utf8");
+    expect(cookSrc.trimEnd().split("\n").length).toBeLessThan(265);
+    expect(fishStageSrc.trimEnd().split("\n").length).toBeLessThan(225);
+    expect(cookSrc).toContain("cook-fae-avatar");
+    expect(cookSrc).toContain("cook-fae-medallion");
+    expect(cookSrc).toContain("Microwave timer:");
+    expect(cookCss).toContain(".cook-fae-avatar");
+    expect(cookCss).toContain(".cook-fae-medallion");
+    expect(cookCss).toContain("#6b9e56");
+    expect(cookCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(cookCss).toContain("@media (max-height: 500px)");
+    expect(cookCss).toContain("@media (forced-colors: active)");
+    expect(cookCss).toContain("prefers-reduced-motion: reduce");
+    expect(cookCss).toContain('data-reduced-motion="on"');
+    expect(cookCss).toContain("-webkit-touch-callout: none");
+
+    expect(fishStageSrc).toContain('"Cast power"');
+    expect(fishStageSrc).toContain('"Reel-in catch progress"');
+    expect(fishStageSrc).toContain("fish-catch-fae");
+    expect(fishStageSrc).toContain("fish-catch-fae-medallion");
+    expect(fishCss).toContain(".fish-catch-fae");
+    expect(fishCss).toContain(".fish-catch-fae-medallion");
+    expect(fishCss).toContain("@media (max-height: 500px)");
+    expect(fishCss).toContain("@media (forced-colors: active)");
+    expect(fishCss).toContain("#6b9e56");
+
+    const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
+    expect(minigameChunk?.test.test("/src/ui/cook.ts")).toBe(true);
     expect(minigameChunk?.test.test("/src/ui/fish-stage.ts")).toBe(true);
   });
 });

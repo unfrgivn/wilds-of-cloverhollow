@@ -386,11 +386,7 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
     accentHex: "#458b94",
     rhythmLabel: "Shatter-Prism Shell Shuffle",
     signatureCheck: {
-      kind: "which-one",
-      showTicks: 30,
-      shuffles: 4,
-      swapTicks: 18,
-      pickTicks: 120,
+      kind: "which-one", showTicks: 30, shuffles: 4, swapTicks: 18, pickTicks: 120,
     },
   },
 };

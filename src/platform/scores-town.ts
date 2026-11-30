@@ -211,8 +211,7 @@ const arcadeScore: Score = {
       ],
     },
     {
-      voice: "bass",
-      gain: 0.56,
+      voice: "bass", gain: 0.56,
       notes: [
         [0, 46, 2, 0.72], [4, 53, 2, 0.66], [8, 46, 2, 0.7], [12, 50, 2, 0.66],
         [16, 41, 2, 0.72], [20, 48, 2, 0.66], [24, 41, 2, 0.7], [28, 45, 2, 0.66],
@@ -225,8 +224,7 @@ const arcadeScore: Score = {
       ],
     },
     {
-      voice: "celesta",
-      gain: 0.36,
+      voice: "celesta", gain: 0.36,
       notes: [
         ...arp(0, [70, 74, 77, 82], 2, 1.5, 0.45), ...arp(8, [70, 74, 77, 82], 2, 1.5, 0.42),
         ...arp(16, [69, 72, 77, 81], 2, 1.5, 0.45), ...arp(24, [69, 72, 77, 81], 2, 1.5, 0.42),
@@ -239,13 +237,11 @@ const arcadeScore: Score = {
       ],
     },
     {
-      voice: "woodblock",
-      gain: 0.3,
+      voice: "woodblock", gain: 0.3,
       notes: pulseBars(8, 16, [[4, 79, 1, 0.5], [12, 79, 1, 0.52], [14, 84, 1, 0.36]]),
     },
     {
-      voice: "shaker",
-      gain: 0.24,
+      voice: "shaker", gain: 0.24,
       notes: pulseBars(8, 16, [
         [0, 80, 1, 0.4], [2, 76, 1, 0.26], [6, 78, 1, 0.32],
         [8, 80, 1, 0.4], [10, 76, 1, 0.28],

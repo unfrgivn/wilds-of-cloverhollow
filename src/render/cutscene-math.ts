@@ -278,10 +278,7 @@ export function computeCutsceneBurstParticles(
 }
 
 export function resolveCutsceneEmoteAnchor(
-  world: World,
-  state: State,
-  actorKey: string,
-  playerPos: Point,
+  world: World, state: State, actorKey: string, playerPos: Point,
 ): { x: number; y: number } | null {
   if (actorKey === "fae") {
     return { x: playerPos.x, y: playerPos.y - (faeBox.height + 24) };

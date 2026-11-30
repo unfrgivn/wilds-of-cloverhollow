@@ -339,14 +339,10 @@ function buildKeepsakeWhistle(makeCanvas: CanvasFactory, toTexture: TextureFacto
   ctx.bezierCurveTo(17, 38, 15, 33, 15.5, 27.5);
   ctx.closePath();
   const brass = ctx.createLinearGradient(16, 15, 39, 39);
-  brass.addColorStop(0, "#FFF2A8");
-  brass.addColorStop(0.48, "#F4BA38");
+  brass.addColorStop(0, "#FFF2A8"); brass.addColorStop(0.48, "#F4BA38");
   brass.addColorStop(1, "#C67F1E");
-  ctx.fillStyle = brass;
-  ctx.fill();
-  ctx.lineWidth = 2.6;
-  ctx.strokeStyle = "#47321F";
-  ctx.stroke();
+  ctx.fillStyle = brass; ctx.fill();
+  ctx.lineWidth = 2.6; ctx.strokeStyle = "#47321F"; ctx.stroke();
 
   // Dark acoustic notch along the top of the mouthpiece.
   ctx.fillStyle = "#47321F";

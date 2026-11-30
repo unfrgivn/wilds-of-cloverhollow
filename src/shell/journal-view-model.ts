@@ -370,10 +370,7 @@ export function resolveCreditPortrait(
 
 /** Projects the credits finale state and cropped character frames onto CreditsView. */
 export function buildCreditsView(
-  world: World,
-  state: State,
-  art: AtlasFrameResolver,
-  records?: MinigameRecords,
+  world: World, state: State, art: AtlasFrameResolver, records?: MinigameRecords,
 ): CreditsView {
   const visible = state.finale === "credits";
   const ribbons = visible ? evaluateMeritRibbons(world, state, records) : null;

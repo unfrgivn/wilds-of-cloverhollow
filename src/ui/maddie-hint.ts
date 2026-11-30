@@ -62,7 +62,7 @@ export type AskMaddieControllerDeps = {
 };
 
 export type AskMaddieController = {
-  summon: (options?: { fromPet?: boolean }) => boolean;
+  summon: () => boolean;
   sync: (overworldFree: boolean, photoMode: boolean, area: string) => void;
   clear: () => void;
   isActive: () => boolean;
@@ -269,7 +269,7 @@ export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMad
 
   const isActive = (): boolean => deps.view.isGuidingButterflyActive() || hint.isVisible();
 
-  const summon = (options?: { fromPet?: boolean }): boolean => {
+  const summon = (): boolean => {
     if (!enabledCheck() || !deps.canSummon()) return false;
     const state = deps.getState();
     if (state.area === "harness" || state.playground?.active !== undefined) return false;
@@ -298,10 +298,8 @@ export function createAskMaddieController(deps: AskMaddieControllerDeps): AskMad
     });
     summonedArea = state.area;
 
-    if (options?.fromPet !== true) {
-      deps.playEffect("pet-cat");
-      deps.lightHaptic();
-    }
+    deps.playEffect("pet-cat");
+    deps.lightHaptic();
     deps.playEffect("tool-sparkle");
     deps.invalidate();
     return true;

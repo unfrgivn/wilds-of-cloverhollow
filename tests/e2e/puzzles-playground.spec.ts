@@ -433,6 +433,24 @@ test.describe("Overworld Tools, Puzzles, Playground, and Wayfinder", () => {
       window.__cloverhollow?.settings.setReducedMotion(false);
       window.__cloverhollow?.settings.setKeyHints(false);
     });
+
+    // Petting Maddie with Z/Enter stays a pure pet and never summons the hint/wayfinder.
+    await resetPaused(page, "clubhouse");
+    await page.keyboard.down("ArrowLeft");
+    await step(page, 2);
+    await page.keyboard.up("ArrowLeft");
+    await step(page, 1);
+    for (const key of ["z", "Enter"] as const) {
+      await page.keyboard.down(key);
+      await step(page, 1);
+      await page.keyboard.up(key);
+      await step(page, 4);
+      const petInfo = await renderInfo(page);
+      expect(petInfo.petting).toBe("maddie");
+      expect(petInfo.wayfinder).toBeNull();
+      await expect(hint).toBeHidden();
+    }
+
     expect(pageErrors).toEqual([]);
   });
 

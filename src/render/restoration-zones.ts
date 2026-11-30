@@ -14,20 +14,12 @@ export type BloomDecalFrame =
   | "bloom_wildflowers" | "bloom_clover_tuft" | "bloom_meadow_sprig" | "bloom_sunbeam_dew";
 
 export type RestorationDecalSpec = {
-  readonly id: string;
-  readonly x: number;
-  readonly y: number;
-  readonly chaosFrame: ChaosDecalFrame;
-  readonly bloomFrame: BloomDecalFrame;
-  readonly scale: number;
-  readonly chaosAlpha: number;
-  readonly bloomAlpha: number;
-  readonly chaosRotation: number;
-  readonly bloomRotation: number;
-  readonly chaosBlend: "normal" | "multiply";
-  readonly chaosTint: number;
-  readonly bloomBlend: "normal" | "add";
-  readonly bloomTint: number;
+  readonly id: string; readonly x: number; readonly y: number;
+  readonly chaosFrame: ChaosDecalFrame; readonly bloomFrame: BloomDecalFrame;
+  readonly scale: number; readonly chaosAlpha: number; readonly bloomAlpha: number;
+  readonly chaosRotation: number; readonly bloomRotation: number;
+  readonly chaosBlend: "normal" | "multiply"; readonly chaosTint: number;
+  readonly bloomBlend: "normal" | "add"; readonly bloomTint: number;
 };
 
 export type RestorationZoneSpec = {
@@ -37,37 +29,20 @@ export type RestorationZoneSpec = {
 };
 
 function decal(
-  id: string,
-  x: number,
-  y: number,
-  chaosFrame: ChaosDecalFrame,
-  bloomFrame: BloomDecalFrame,
+  id: string, x: number, y: number, chaosFrame: ChaosDecalFrame, bloomFrame: BloomDecalFrame,
   options?: {
-    scale?: number;
-    chaosAlpha?: number;
-    bloomAlpha?: number;
-    chaosRotation?: number;
-    bloomRotation?: number;
-    chaosTint?: number;
-    bloomTint?: number;
+    scale?: number; chaosAlpha?: number; bloomAlpha?: number;
+    chaosRotation?: number; bloomRotation?: number; chaosTint?: number; bloomTint?: number;
   },
 ): RestorationDecalSpec {
   const isDew = bloomFrame === "bloom_sunbeam_dew";
   return {
-    id,
-    x,
-    y,
-    chaosFrame,
-    bloomFrame,
-    scale: options?.scale ?? 0.32,
+    id, x, y, chaosFrame, bloomFrame, scale: options?.scale ?? 0.32,
     chaosAlpha: options?.chaosAlpha ?? 0.5,
     bloomAlpha: options?.bloomAlpha ?? (isDew ? 0.58 : 0.88),
-    chaosRotation: options?.chaosRotation ?? 0,
-    bloomRotation: options?.bloomRotation ?? 0,
-    chaosBlend: "multiply",
-    chaosTint: options?.chaosTint ?? 0xe8d0ff,
-    bloomBlend: isDew ? "add" : "normal",
-    bloomTint: options?.bloomTint ?? 0xffffff,
+    chaosRotation: options?.chaosRotation ?? 0, bloomRotation: options?.bloomRotation ?? 0,
+    chaosBlend: "multiply", chaosTint: options?.chaosTint ?? 0xe8d0ff,
+    bloomBlend: isDew ? "add" : "normal", bloomTint: options?.bloomTint ?? 0xffffff,
   };
 }
 

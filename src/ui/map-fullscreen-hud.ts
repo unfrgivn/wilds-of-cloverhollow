@@ -21,12 +21,10 @@ function readExploredContext(view: object): { currentArea?: string; totalAreas: 
   let totalAreas = 54;
   if ("worldAtlas" in view && typeof view.worldAtlas === "object" && view.worldAtlas !== null) {
     const atlas = view.worldAtlas;
-    if (currentArea === undefined && "currentAreaId" in atlas) {
-      if (typeof atlas.currentAreaId === "string") currentArea = atlas.currentAreaId;
-    }
-    if ("totalCount" in atlas && typeof atlas.totalCount === "number" && atlas.totalCount > 0) {
+    if (currentArea === undefined && "currentAreaId" in atlas &&
+      typeof atlas.currentAreaId === "string") currentArea = atlas.currentAreaId;
+    if ("totalCount" in atlas && typeof atlas.totalCount === "number" && atlas.totalCount > 0)
       totalAreas = atlas.totalCount;
-    }
   }
   return { currentArea, totalAreas };
 }
@@ -60,9 +58,9 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   storyPill.setAttribute("role", "region");
   storyPill.setAttribute("aria-label", "Story objective");
   storyPill.hidden = true;
-  const storyMaddie = createPortraitMedallion("maddie", "happy", {
-    size: 26, className: "map-fs-story-maddie",
-  });
+  const storyMaddie = createPortraitMedallion(
+    "maddie", "happy", { size: 26, className: "map-fs-story-maddie" },
+  );
   const storyChapter = element("span", "map-fs-story-chapter");
   const storyGoal = element("span", "map-fs-story-goal");
   storyPill.append(storyMaddie, storyChapter, storyGoal);
@@ -72,8 +70,7 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
   filterGroup.setAttribute("role", "group");
   filterGroup.setAttribute("aria-label", "Atlas filters");
   const filterButtons = new Map<
-    AtlasFilter,
-    { btn: HTMLButtonElement; count: HTMLSpanElement | null; title: string }
+    AtlasFilter, { btn: HTMLButtonElement; count: HTMLSpanElement | null; title: string }
   >();
   ATLAS_FILTER_SPECS.forEach((spec, idx) => {
     const btn = element("button", "map-fs-pill-btn map-fs-filter-btn");
@@ -100,18 +97,15 @@ export function createFullscreenHud(handlers: FullscreenHudHandlers): Fullscreen
 
   const toolbarDivider = element("span", "map-fs-divider");
   setAttribute(toolbarDivider, "aria-hidden", "true");
-
   const landmarksBtn = element("button", "map-fs-pill-btn map-fs-landmarks-btn");
   landmarksBtn.type = "button";
   landmarksBtn.title = "Toggle landmark labels (L)";
   setAttribute(landmarksBtn, "aria-pressed", "false");
-  const landmarksLbl = element("span", "map-fs-pill-label");
-  landmarksLbl.textContent = "Landmarks";
+  const landmarksLbl = element("span", "map-fs-pill-label"); landmarksLbl.textContent = "Landmarks";
   const landmarksCount = element("span", "map-fs-pill-count map-fs-landmarks-count");
   landmarksCount.textContent = "0";
   const landmarksKey = element("span", "map-fs-kbd");
-  setAttribute(landmarksKey, "aria-hidden", "true");
-  landmarksKey.textContent = "L";
+  setAttribute(landmarksKey, "aria-hidden", "true"); landmarksKey.textContent = "L";
   landmarksBtn.append(pinToggleIcon(), landmarksLbl, landmarksCount, landmarksKey);
   landmarksBtn.addEventListener("click", handlers.onToggleLandmarks);
 

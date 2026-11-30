@@ -6,10 +6,7 @@ import {
   stepGridCardIndex,
 } from "./journal-nav";
 import {
-  createSkillBookStatusStrip,
-  HEADER_SKILL_BOOK_MARKUP,
-  makeSkillBookButton,
-  makeSkillBookSvg,
+  createSkillBookStatusStrip, HEADER_SKILL_BOOK_MARKUP, makeSkillBookButton, makeSkillBookSvg,
 } from "./journal-skill-book-status";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 import type {
@@ -20,10 +17,7 @@ export { HEADER_SKILL_BOOK_MARKUP } from "./journal-skill-book-status";
 
 const ACTOR_ORDER: readonly SkillBookActorId[] = ["fae", "maddie", "sue", "jordan"];
 const ACTOR_LABELS: Readonly<Record<SkillBookActorId, string>> = {
-  fae: "Fae",
-  maddie: "Maddie",
-  sue: "Sue",
-  jordan: "Jordan",
+  fae: "Fae", maddie: "Maddie", sue: "Sue", jordan: "Jordan",
 };
 
 export type JournalSkillBookOptions = {

@@ -39,11 +39,7 @@ export function tacoShiftTicks(taco: TacoContent, gentleTiming = false): number 
   return gentleTiming ? Math.round(taco.shiftTicks * GENTLE_TACO_TIME_SCALE) : taco.shiftTicks;
 }
 
-export function tacoOrderSize(
-  taco: TacoContent,
-  index: number,
-  gentleTiming = false,
-): number {
+export function tacoOrderSize(taco: TacoContent, index: number, gentleTiming = false): number {
   const base = taco.orderSizes[index] ?? taco.orderSizes.at(-1) ?? 3;
   return gentleTiming ? Math.min(GENTLE_TACO_MAX_SIZE, base) : base;
 }
@@ -51,8 +47,7 @@ export function tacoOrderSize(
 // A fresh directional edge maps directly to its painted topping bowl, matching
 // Boop-a-Mole's edge rule so holding a key never double-fires.
 export function tacoDirectionTopping(
-  input: ActionFrame,
-  previous: ActionFrame,
+  input: ActionFrame, previous: ActionFrame,
 ): TacoTopping | null {
   if (input.move.y < 0 && !(previous.move.y < 0)) return "beans";
   if (input.move.x > 0 && !(previous.move.x > 0)) return "cheese";
@@ -61,13 +56,8 @@ export function tacoDirectionTopping(
   return null;
 }
 
-// Draws 3 distinct customers and deterministic recipes (never 3 identical
-// toppings in a row) from the game's pure PRNG.
-export function newTaco(
-  taco: TacoContent,
-  state: State,
-  gentleTiming = false,
-): [TacoGame, State] {
+// Draws 3 distinct customers and deterministic recipes (never 3 identical toppings in a row).
+export function newTaco(taco: TacoContent, state: State, gentleTiming = false): [TacoGame, State] {
   let current = state;
   const remaining = [...taco.customers];
   const orders: TacoOrder[] = [];

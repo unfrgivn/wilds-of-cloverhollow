@@ -73,8 +73,7 @@ function addSvgShape(
 
 function makeIconSvg(className: string, viewBox: string): SVGSVGElement {
   const svg = svgElement("svg", className);
-  svg.setAttribute("viewBox", viewBox);
-  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", viewBox); svg.setAttribute("aria-hidden", "true");
   return svg;
 }
 
@@ -85,12 +84,9 @@ const ICON_STROKE = "travel-icon-stroke";
 function makeBusIcon(): SVGSVGElement {
   const svg = makeIconSvg("travel-mode-icon", "0 0 24 18");
   addSvgShape("rect", ICON_FILL, svg, { x: "2", y: "3", width: "20", height: "10", rx: "3" });
-  const windows: readonly (readonly [string, string])[] = [
-    ["4.5", "4.5"], ["10.5", "4.5"], ["16.5", "3.2"],
-  ];
-  for (const [x, width] of windows) {
+  const windows = [["4.5", "4.5"], ["10.5", "4.5"], ["16.5", "3.2"]] as const;
+  for (const [x, width] of windows)
     addSvgShape("rect", ICON_ACCENT, svg, { x, y: "5.2", width, height: "3.6", rx: "0.8" });
-  }
   addSvgShape("circle", ICON_FILL, svg, { cx: "7", cy: "14", r: "2.1" });
   addSvgShape("circle", ICON_FILL, svg, { cx: "17", cy: "14", r: "2.1" });
   return svg;

@@ -47,27 +47,16 @@ export function computeLetterboxHeight(
 }
 
 export function computeCutscenePoseTransform(
-  pose: CutscenePose,
-  elapsed: number,
-  reducedMotion: boolean,
+  pose: CutscenePose, elapsed: number, reducedMotion: boolean,
 ): MotionPose {
   if (pose === "idle") return { ...NEUTRAL_POSE };
   if (reducedMotion) {
-    if (pose === "hop" || pose === "cheer") {
+    if (pose === "hop" || pose === "cheer")
       return { offsetX: 0, offsetY: -2, scaleX: 1, scaleY: 1, rotation: 0 };
-    }
-    if (pose === "taunt") {
-      return { offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0.06 };
-    }
-    if (pose === "toss") {
-      return { offsetX: 2, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0.07 };
-    }
-    if (pose === "wave") {
-      return { offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0.04 };
-    }
-    if (pose === "sit") {
-      return { offsetX: 0, offsetY: 3, scaleX: 1.04, scaleY: 0.94, rotation: 0 };
-    }
+    if (pose === "taunt") return { offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0.06 };
+    if (pose === "toss") return { offsetX: 2, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0.07 };
+    if (pose === "wave") return { offsetX: 0, offsetY: 0, scaleX: 1, scaleY: 1, rotation: 0.04 };
+    if (pose === "sit") return { offsetX: 0, offsetY: 3, scaleX: 1.04, scaleY: 0.94, rotation: 0 };
     return { ...NEUTRAL_POSE };
   }
   if (pose === "hop") {

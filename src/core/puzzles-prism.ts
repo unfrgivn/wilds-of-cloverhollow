@@ -69,23 +69,14 @@ export type AreaPuzzles = {
 export type PushableLiveState = { x: number; y: number; sliding?: { dx: number; dy: number } };
 
 export type LassoArcState = {
-  from: Point;
-  to: Point;
-  tick: number;
-  duration: number;
+  from: Point; to: Point; tick: number; duration: number;
   kind: "swing" | "pull" | "rotate" | "yank" | "miss";
-  targetId?: string;
-  landFrom?: Point;
-  landTo?: Point;
+  targetId?: string; landFrom?: Point; landTo?: Point;
 };
 
 export type FluteWheelState = {
-  bellId: string;
-  entered: Direction[];
-  status: "listening" | "matched" | "wrong";
-  statusTicks: number;
-  lastNote?: Direction;
-  noteSeq: number;
+  bellId: string; entered: Direction[]; status: "listening" | "matched" | "wrong";
+  statusTicks: number; lastNote?: Direction; noteSeq: number;
 };
 
 export type AreaPuzzleState = {

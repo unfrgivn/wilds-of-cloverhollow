@@ -38,10 +38,8 @@ export type TitleSlotControllerDeps = {
 };
 
 export type TitleSlotController = {
-  mode: () => TitleMode | null;
-  setMode: (mode: TitleMode | null) => void;
-  isBookmarksOpen: () => boolean;
-  closeBookmarksSilent: () => void;
+  mode: () => TitleMode | null; setMode: (mode: TitleMode | null) => void;
+  isBookmarksOpen: () => boolean; closeBookmarksSilent: () => void;
   openFromOverlay: (mode: Exclude<TitleMode, "confirm">, frame: ActionFrame) => void;
   stepTick: (frame: ActionFrame, previousFrame: ActionFrame) => void;
   pollGamepad: (padFrame: ActionFrame, bumperStep?: -1 | 0 | 1) => void;
@@ -52,14 +50,10 @@ export type TitleSlotController = {
 };
 
 function partyMemberName(world: World, memberId: string): string {
-  if (memberId === "fae") return "Fae";
-  return world.party[memberId]?.name ?? memberId;
+  return memberId === "fae" ? "Fae" : (world.party[memberId]?.name ?? memberId);
 }
 
-/**
- * Coordinates Title Screen mode/selection with the 3-slot Save Bookmarks modal,
- * keyboard/gamepad shortcuts, and Play / Start Fresh / Copy / Erase workflows.
- */
+/** Coordinates Title Screen mode/selection with the 3-slot Save Bookmarks modal and workflows. */
 export function createTitleSlotController(deps: TitleSlotControllerDeps): TitleSlotController {
   let mode: TitleMode | null = deps.initialMode;
   let selected: TitleChoiceId = deps.initialMode === "continue" ? "continue" : "new-game";

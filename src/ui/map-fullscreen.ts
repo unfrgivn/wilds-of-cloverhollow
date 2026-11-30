@@ -20,19 +20,16 @@ import {
   centerMapViewportOn, clampMapViewport, fitMapViewport, minMapZoom, panMapViewport,
   zoomMapViewportAt, type MapViewport,
 } from "../core/map-viewport";
-
 export type FullscreenMapOptions = {
   onVisibilityChange?: (open: boolean) => void; onSelectLand?: (landId: string | null) => void;
   onFilterChange?: (filter: AtlasFilter) => void; onStep?: () => void;
 };
 export type FullscreenMapOverlay = {
-  root: HTMLDivElement;
-  open: (view: JournalMapView | null, trigger?: HTMLElement | null) => void;
+  root: HTMLDivElement; open: (view: JournalMapView | null, trigger?: HTMLElement | null) => void;
   close: () => void; isOpen: () => boolean; sync: (view: JournalMapView | null) => void;
-  handleKeydown: (event: KeyboardEvent) => boolean;
-  panDirection: (dir: MapPanDirection) => boolean; zoomStep: (delta: -1 | 1) => boolean;
-  stepFilter: (delta: -1 | 1) => boolean; stepLand: (delta: -1 | 1) => boolean;
-  centerOnGoal: () => boolean;
+  handleKeydown: (event: KeyboardEvent) => boolean; panDirection: (dir: MapPanDirection) => boolean;
+  zoomStep: (delta: -1 | 1) => boolean; stepFilter: (delta: -1 | 1) => boolean;
+  stepLand: (delta: -1 | 1) => boolean; centerOnGoal: () => boolean;
 };
 const LANDMARKS_AUTO_ZOOM = 1.15;
 export function createFullscreenMapOverlay(options?: FullscreenMapOptions): FullscreenMapOverlay {

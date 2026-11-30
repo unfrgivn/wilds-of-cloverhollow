@@ -29,24 +29,19 @@ export {
   createEncoreRosterToolbar, createEncoreSpotlightPanel, ENCORE_ROSTER_FILTERS,
   encoreBossJumpIndex, encoreEmptyFilterMessage, encoreFooterHint, filterEncoreBosses,
   mountEncoreShrineSession, renderEncoreShelfPips, stepEncoreRosterFilter,
-  syncEncoreLaunchSummary,
-  type EncoreDetailIcons, type EncoreRosterFilter, type EncoreRosterToolbar,
-  type EncoreShrineSession, type EncoreSpotlightPanel, type EncoreStickerArt,
-};
-
+  syncEncoreLaunchSummary, type EncoreDetailIcons, type EncoreRosterFilter,
+  type EncoreRosterToolbar, type EncoreShrineSession, type EncoreSpotlightPanel,
+  type EncoreStickerArt };
 export type EncoreShrineRenderParams = {
-  view: EncoreShrineView;
-  stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
+  view: EncoreShrineView; stickerArt: (critterId: string, frameName: string) => AtlasImage | null;
   oddsFor?: (bossId: string, modifiers: readonly EncoreModifierId[]) =>
     EncoreRematchOddsSummary | null;
   inputMode?: HudInputMode; touchActive?: boolean;
 };
-
 const NAV_DIRS: Readonly<Record<string, readonly [-1 | 0 | 1, -1 | 0 | 1]>> = {
   ArrowRight: [1, 0], KeyD: [1, 0], ArrowLeft: [-1, 0], KeyA: [-1, 0],
   ArrowDown: [0, 1], KeyS: [0, 1], ArrowUp: [0, -1], KeyW: [0, -1],
 };
-
 export type EncoreBattleBannerView = { visible: boolean; modifiers: readonly EncoreModifierId[] };
 
 export type EncoreShrineOverlay = {

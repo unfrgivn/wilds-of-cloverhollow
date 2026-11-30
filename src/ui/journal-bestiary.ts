@@ -192,6 +192,7 @@ export function createJournalBestiary(options?: JournalBestiaryOptions): Journal
     overlay, banner, open, sync, close, clear, isOpen: () => openState, stepEntry,
     handleKeydown: (event) => {
       if (!openState) return false;
+      if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const { key, code } = event; const noMod = !event.ctrlKey && !event.metaKey && !event.altKey;
       const digitIdx = modalDigitIndex(event, BESTIARY_FILTERS.length);

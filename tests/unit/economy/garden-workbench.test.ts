@@ -12,6 +12,8 @@ import {
   visitorPortraitCast,
 } from "../../../src/ui/decor-picker-visitors";
 import { countPlantableBeds, plantAllEmptyBeds } from "../../../src/ui/workbench-actions";
+import * as workbenchBanners from "../../../src/ui/workbench-banners";
+import * as workbenchIntel from "../../../src/ui/workbench-intel";
 import {
   evaluateExplorerGearMastery,
   evaluateSnackKitchen,
@@ -1135,11 +1137,28 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
     });
 
     const intelSrc = readFileSync("src/ui/workbench-intel.ts", "utf8");
+    const bannersSrc = readFileSync("src/ui/workbench-banners.ts", "utf8");
     const intelCss = readFileSync("src/ui/workbench-intel.css", "utf8");
     const panelsSrc = readFileSync("src/ui/workbench-panels.ts", "utf8");
-    expect(intelSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(340);
+    expect(intelSrc.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(bannersSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(bannersSrc).not.toMatch(/from\s+["']\.\/workbench-intel["']/);
+    expect(bannersSrc).not.toContain('./workbench"');
+    expect(bannersSrc).not.toContain('./workbench-panels"');
+    expect(bannersSrc).toContain('role", "progressbar"');
+    expect(bannersSrc).toContain("EXPLORER GEAR MASTERY");
+    expect(bannersSrc).toContain("MAGICAL SNACK KITCHEN");
+    expect(workbenchIntel.evaluateExplorerGearMastery).toBe(
+      workbenchBanners.evaluateExplorerGearMastery,
+    );
+    expect(workbenchIntel.buildExplorerGearBanner).toBe(workbenchBanners.buildExplorerGearBanner);
+    expect(workbenchIntel.evaluateSnackKitchen).toBe(workbenchBanners.evaluateSnackKitchen);
+    expect(workbenchIntel.buildSnackKitchenBanner).toBe(workbenchBanners.buildSnackKitchenBanner);
+    const matchedBanners = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/workbench-banners.ts"));
+    expect(matchedBanners?.name).toBe("ui-overlays");
     expect(intelCss.trimEnd().split("\n").length).toBeLessThan(205);
-    expect(intelSrc).toContain("MAGICAL SNACK KITCHEN");
     expect(panelsSrc).toContain("buildSnackKitchenBanner(world, state)");
     expect(intelCss).toContain(".workbench-snack-banner");
     expect(intelCss).toContain(".workbench-snack-meter");

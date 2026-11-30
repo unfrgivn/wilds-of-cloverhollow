@@ -187,23 +187,15 @@ export const BOSS_PHASE2_PROFILES: Readonly<Record<string, BossPhase2Profile>> =
         {
           id: "sketchstorm-star",
           points: [
-            { x: 500, y: 240 },
-            { x: 615, y: 610 },
-            { x: 315, y: 385 },
-            { x: 685, y: 385 },
-            { x: 385, y: 610 },
-            { x: 500, y: 240 },
+            { x: 500, y: 240 }, { x: 615, y: 610 }, { x: 315, y: 385 },
+            { x: 685, y: 385 }, { x: 385, y: 610 }, { x: 500, y: 240 },
           ],
         },
         {
           id: "sketchstorm-spiral",
           points: [
-            { x: 500, y: 180 },
-            { x: 790, y: 480 },
-            { x: 500, y: 780 },
-            { x: 240, y: 500 },
-            { x: 500, y: 310 },
-            { x: 670, y: 490 },
+            { x: 500, y: 180 }, { x: 790, y: 480 }, { x: 500, y: 780 },
+            { x: 240, y: 500 }, { x: 500, y: 310 }, { x: 670, y: 490 },
           ],
         },
       ],

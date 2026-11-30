@@ -230,9 +230,7 @@ const arcadeScore: Score = {
 const talkScore: Score = {
   bpm: 76, stepsPerBar: 12, bars: 8,
   tracks: [
-    {
-      voice: "piano", gain: 0.66,
-      notes: [
+    { voice: "piano", gain: 0.66, notes: [
         // Warm left-hand accompaniment + right-hand tender melody
         [0, 53, 10, 0.48], [4, 60, 7, 0.42], [0, 65, 4, 0.62], [4, 69, 4, 0.66],
         [8, 72, 4, 0.68],
@@ -249,9 +247,7 @@ const talkScore: Score = {
         [84, 53, 11, 0.5], [88, 60, 7, 0.42], [84, 65, 11, 0.64],
       ],
     },
-    {
-      voice: "pad", gain: 0.28,
-      notes: padBars([
+    { voice: "pad", gain: 0.28, notes: padBars([
         [53, 60, 69], [50, 57, 65], [46, 53, 62], [48, 55, 64],
         [57, 60, 64], [50, 57, 62], [55, 58, 62], [53, 60, 65],
       ], 12, 0.36),
@@ -263,9 +259,7 @@ const talkScore: Score = {
 const morningScore: Score = {
   bpm: 84, stepsPerBar: 12, bars: 8,
   tracks: [
-    {
-      voice: "piano", gain: 0.64,
-      notes: [
+    { voice: "piano", gain: 0.64, notes: [
         ...waltzAccomp([
           [53, [60, 65, 69]], [50, [57, 62, 65]],
           [46, [58, 62, 65]], [48, [55, 60, 64, 67]],

@@ -10,10 +10,8 @@ import {
   bindMapFullscreenGestures, mapLandStepDeltaForKey, mapPanDirectionForKey,
   mapPanVectorForDirection, mapZoomDeltaForKey, nextRevealedLandId, type MapPanDirection,
 } from "./map-fullscreen-input";
-import {
-  renderFullscreenBadges, renderFullscreenLandmarks, renderFullscreenLands,
-  renderFullscreenRoutes,
-} from "./map-fullscreen-layers";
+import { renderFullscreenBadges, renderFullscreenLandmarks, renderFullscreenLands,
+  renderFullscreenRoutes } from "./map-fullscreen-layers";
 import { stepFullscreenLandmark } from "./map-fullscreen-polish";
 import { matchesAtlasFilter, type AtlasFilter, type AtlasPinSummary } from "../core/journal";
 import type { MapLandmark } from "../core/map-landmarks";
@@ -232,11 +230,9 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     const badged = view.lands.flatMap((land) => {
       const pin = latestPins.get(land.id);
       if (pin === undefined || !pin.revealed) return [];
-      const flags = {
-        hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
+      const flags = { hasGem: pin.gemsRemaining > 0, hasBoss: pin.hasUncalmedBoss,
         hasGarden: pin.gardenReady === true,
-        hasComplete: pin.stickersComplete || pin.landComplete,
-      };
+        hasComplete: pin.stickersComplete || pin.landComplete };
       return flags.hasGem || flags.hasBoss || flags.hasGarden || flags.hasComplete
         ? [{ land, pin, flags }] : [];
     });
@@ -270,10 +266,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     }
     const goalTarget = resolveMapStoryObjectiveLand(view);
     storyBeacon.sync(goalTarget, view.currentLand);
-    if (goalTarget !== null) {
-      storyBeacon.root.style.left = `${goalTarget.land.x}px`;
-      storyBeacon.root.style.top = `${goalTarget.land.y}px`;
-    }
+    if (goalTarget !== null) { storyBeacon.root.style.left = `${goalTarget.land.x}px`;
+      storyBeacon.root.style.top = `${goalTarget.land.y}px`; }
     syncSelectionClasses(); syncHudState();
   };
   if (typeof window !== "undefined") {

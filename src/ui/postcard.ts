@@ -20,12 +20,8 @@ export {
 export type PostcardMetadata = { filename: string; caption: string; subcaption: string };
 
 export type PostcardCapture = {
-  filename: string;
-  caption: string;
-  subcaption: string;
-  width: number;
-  height: number;
-  dataUrl: string;
+  filename: string; caption: string; subcaption: string;
+  width: number; height: number; dataUrl: string;
 };
 
 export const PHOTO_TOAST_DURATION_MS = 1800;

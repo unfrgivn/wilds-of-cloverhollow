@@ -59,18 +59,13 @@ export function isToolTier(value: unknown): value is ToolTier {
   return value === 1 || value === 2 || value === 3;
 }
 
-export function toolTierOf(
-  state: Pick<State, "toolTiers">,
-  tool: ToolId,
-): ToolTier {
+export function toolTierOf(state: Pick<State, "toolTiers">, tool: ToolId): ToolTier {
   const tier = state.toolTiers?.[tool];
   return isToolTier(tier) ? tier : 1;
 }
 
 /** Strips default Tier-1 entries back to `undefined` for hash-safe v10 saves. */
-export function normalizeToolTiers(
-  tiers: ToolTiers | undefined,
-): ToolTiers | undefined {
+export function normalizeToolTiers(tiers: ToolTiers | undefined): ToolTiers | undefined {
   if (tiers === undefined) return undefined;
   const next: ToolTiers = {};
   if (tiers.lantern === 2 || tiers.lantern === 3) next.lantern = tiers.lantern;
@@ -79,10 +74,7 @@ export function normalizeToolTiers(
   return Object.keys(next).length === 0 ? undefined : next;
 }
 
-export function withToolTiers(
-  state: State,
-  tiers: ToolTiers | undefined,
-): State {
+export function withToolTiers(state: State, tiers: ToolTiers | undefined): State {
   const normalized = normalizeToolTiers(tiers);
   if (normalized === undefined) {
     if (state.toolTiers === undefined) return state;

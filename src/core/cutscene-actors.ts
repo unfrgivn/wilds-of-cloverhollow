@@ -184,15 +184,8 @@ export function setActorFacing(
   });
 }
 
-export function moveActorTo(
-  world: World,
-  state: State,
-  ref: string,
-  to: Point,
-  facing: Direction,
-  moved: number,
-  moving: boolean,
-): State {
+export function moveActorTo(world: World, state: State, ref: string, to: Point,
+  facing: Direction, moved: number, moving: boolean): State {
   const cs = state.cutscene;
   if (cs === undefined) return state;
   const actor = resolveActor(state, ref);

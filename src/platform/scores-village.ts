@@ -298,10 +298,7 @@ const fishingScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "flute",
-      gain: 0.52,
-      notes: [
+    { voice: "flute", gain: 0.52, notes: [
         // Breezy, unhurried seaside melody with spacious rests
         ...phrase(0, [
           [0, 71, 4, 0.66], [4, 74, 4, 0.7], [8, 78, 6, 0.74],
@@ -329,10 +326,7 @@ const fishingScore: Score = {
         ]),
       ],
     },
-    {
-      voice: "bass",
-      gain: 0.46,
-      notes: [
+    { voice: "bass", gain: 0.46, notes: [
         [0, 43, 8, 0.62], [10, 50, 5, 0.52],
         [16, 43, 8, 0.6], [26, 48, 5, 0.5],
         [32, 40, 8, 0.6], [42, 47, 5, 0.5],
@@ -351,10 +345,7 @@ const fishingScore: Score = {
         [240, 43, 14, 0.64],
       ],
     },
-    {
-      voice: "pad",
-      gain: 0.26,
-      notes: padBars([
+    { voice: "pad", gain: 0.26, notes: padBars([
         [55, 59, 62], [55, 60, 64], [52, 59, 62], [50, 57, 62],
         [55, 59, 62], [59, 62, 66], [60, 64, 67], [50, 57, 60],
         [60, 64, 67], [59, 62, 66], [57, 60, 64], [50, 57, 62],

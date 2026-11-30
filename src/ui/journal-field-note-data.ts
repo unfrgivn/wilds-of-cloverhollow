@@ -62,32 +62,23 @@ export function focusRestoreSelector(item: InspectedJournalItem | null): string 
 }
 
 /** Lists the inspectable owned entry IDs for a given Journal collection shelf in display order. */
-export function inspectableShelfIds(
-  view: JournalFieldNoteSource,
-  kind: InspectedJournalItem["kind"],
-): string[] {
+export function inspectableShelfIds(view: JournalFieldNoteSource,
+  kind: InspectedJournalItem["kind"]): string[] {
   if (kind === "sticker") {
     return view.stickers
       .filter((s) => s.owned && s.fieldNote !== null && s.fieldNote !== undefined)
       .map((s) => s.id);
   }
   if (kind === "prize") {
-    return (view.prizes ?? [])
-      .filter((p) => p.owned && p.image !== null)
-      .map((p) => p.id);
+    return (view.prizes ?? []).filter((p) => p.owned && p.image !== null).map((p) => p.id);
   }
-  if (kind === "fish") {
-    return (view.fish ?? []).filter((f) => f.owned).map((f) => f.id);
-  }
+  if (kind === "fish") return (view.fish ?? []).filter((f) => f.owned).map((f) => f.id);
   return (view.keepsakes ?? []).filter((k) => k.owned).map((k) => k.id);
 }
 
 /** Steps backward or forward with wrap-around across owned entries on the same Journal shelf. */
-export function stepInspectedItem(
-  view: JournalFieldNoteSource,
-  current: InspectedJournalItem,
-  delta: -1 | 1,
-): { next: InspectedJournalItem; index: number; total: number } | null {
+export function stepInspectedItem(view: JournalFieldNoteSource, current: InspectedJournalItem,
+  delta: -1 | 1): { next: InspectedJournalItem; index: number; total: number } | null {
   const ids = inspectableShelfIds(view, current.kind);
   if (ids.length < 2) return null;
   const idx = ids.indexOf(current.id);
@@ -95,11 +86,7 @@ export function stepInspectedItem(
   const nextIndex = (((idx + delta) % ids.length) + ids.length) % ids.length;
   const nextId = ids[nextIndex];
   if (nextId === undefined) return null;
-  return {
-    next: { kind: current.kind, id: nextId },
-    index: nextIndex,
-    total: ids.length,
-  };
+  return { next: { kind: current.kind, id: nextId }, index: nextIndex, total: ids.length };
 }
 
 /** Jumps directly to the first or last owned entry on the same Journal shelf. */

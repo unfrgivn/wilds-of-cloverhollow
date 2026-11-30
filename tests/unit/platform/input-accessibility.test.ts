@@ -1111,7 +1111,23 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(mapFullscreenSrc).toContain(
       'if (!event.repeat && !event.shiftKey && code === "KeyR") { fitAll(); return stop(); }',
     );
-    expect(mapFullscreenSrc.split("\n").length).toBeLessThanOrEqual(370);
+    expect(mapFullscreenSrc.split("\n").length).toBeLessThanOrEqual(365);
+
+    const battleSubTrayLinks: readonly (readonly [string, string, string])[] = [
+      ["src/ui/battle-skills.ts", "tray", "battle-skill-detail"],
+      ["src/ui/battle-treat-polish.ts", "tray", "battle-treat-detail"],
+      ["src/ui/battle-ally-polish.ts", "allyTray", "battle-ally-detail"],
+    ];
+    for (const [file, trayVar, detailId] of battleSubTrayLinks) {
+      const src = readFileSync(file, "utf8");
+      expect(src, `${file} detail id`).toContain(`setAttribute(detail, "id", "${detailId}")`);
+      expect(src, `${file} detail role`).toContain('setAttribute(detail, "role", "status")');
+      expect(src, `${file} detail live`).toContain('setAttribute(detail, "aria-live", "polite")');
+      expect(src, `${file} detail atomic`).toContain('setAttribute(detail, "aria-atomic", "true")');
+      expect(src, `${file} aria-describedby`).toContain(
+        `setAttribute(${trayVar}, "aria-describedby", "${detailId}")`,
+      );
+    }
     expect(violations).toEqual([]);
   });
 });

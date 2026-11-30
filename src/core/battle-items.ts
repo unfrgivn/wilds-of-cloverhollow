@@ -229,19 +229,15 @@ export function applyPlainSnack(
     battle.calm + critter.commands.snack.calm + mods.snackExtraCalm + feelingGain);
   const healBonus = activeBlessingEffects(world, state).snackHealBonus;
   const lifeGain = critter.commands.snack.energy + healBonus + mods.snackExtraEnergy;
-  const patches = buildVitalRestorePatches(
-    world, state, battle, target,
-    lifeGain, PLAIN_SNACK_STAMINA, world.battle.commands.snack.magic, false,
-  );
+  const patches = buildVitalRestorePatches(world, state, battle, target,
+    lifeGain, PLAIN_SNACK_STAMINA, world.battle.commands.snack.magic, false);
   const spent = { ...saver.state, snacks: saver.saved ? state.snacks : state.snacks - 1 };
   const applied = applyBattleVitals(world, spent, message, patches);
   const updated: Battle = {
     ...applied.battle, answered, windUp, rest: restTurn(battle.rest), calm,
   };
-  return {
-    ...applied.state,
-    battle: battle.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }),
-  };
+  return { ...applied.state,
+    battle: battle.foes === undefined ? updated : updateTargetFoe(updated, { calm, windUp }) };
 }
 
 export function applySpecialtyTreat(
@@ -266,11 +262,9 @@ export function applySpecialtyTreat(
     ? Math.min(world.battle.together.chargeMax, (battle.sparkle ?? 0) + sparkleGain)
     : battle.sparkle;
   const afterConsume = saver.saved ? saver.state : consumeTreat(saver.state, treat.id);
-  const patches = buildVitalRestorePatches(
-    world, state, battle, target,
+  const patches = buildVitalRestorePatches(world, state, battle, target,
     treat.energy + healBonus + mods.snackExtraEnergy,
-    treatStaminaValue(treat), treatMagicValue(treat), treat.revives === true,
-  );
+    treatStaminaValue(treat), treatMagicValue(treat), treat.revives === true);
   const applied = applyBattleVitals(world, afterConsume, message, patches);
   const updated: Battle = {
     ...applied.battle, answered, windUp, rest: restTurn(battle.rest), calm,

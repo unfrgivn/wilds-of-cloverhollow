@@ -193,10 +193,12 @@ export function createSkillTray(
   title.append(medallionSlot, titleText);
   const list = element("div", "battle-skill-list");
   const detail = element("div", "battle-skill-detail");
+  setAttribute(detail, "id", "battle-skill-detail");
   setAttribute(detail, "role", "status");
   setAttribute(detail, "aria-live", "polite");
   setAttribute(detail, "aria-atomic", "true");
   detail.hidden = true;
+  setAttribute(tray, "aria-describedby", "battle-skill-detail");
   tray.append(title, list, detail);
   root.append(tray);
 

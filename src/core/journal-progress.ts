@@ -339,29 +339,17 @@ export function creditsSummary(
   if (progress.prizes.owned > 0) {
     pills.push(`${progress.prizes.owned}/${progress.prizes.total} Prizes`);
   }
-  const h2h = heartToHeartSummary(world, {
-    ink: state.ink,
-    stickers: state.stickers,
-    party: state.party ?? [],
-    finale: state.finale ?? null,
-  });
-  if (h2h.completed > 0) {
-    pills.push(`${h2h.completed}/${h2h.total} Hearts`);
-  }
+  const h2h = heartToHeartSummary(world, { ink: state.ink, stickers: state.stickers,
+    party: state.party ?? [], finale: state.finale ?? null });
+  if (h2h.completed > 0) pills.push(`${h2h.completed}/${h2h.total} Hearts`);
   const encoreTrophies = new Set(state.encore?.trophies ?? []).size;
   if (encoreTrophies > 0) {
-    const encoreTotal =
-      world.encore !== undefined && world.encore.bosses.length > 0
-        ? world.encore.bosses.length
-        : 16;
+    const encoreTotal = world.encore !== undefined && world.encore.bosses.length > 0
+      ? world.encore.bosses.length : 16;
     pills.push(`${encoreTrophies}/${encoreTotal} Encore`);
   }
-  if (
-    options?.ribbonsEarned !== undefined &&
-    options.ribbonsTotal !== undefined &&
-    options.ribbonsTotal > 0 &&
-    options.ribbonsEarned >= options.ribbonsTotal
-  ) {
+  if (options?.ribbonsEarned !== undefined && options.ribbonsTotal !== undefined &&
+    options.ribbonsTotal > 0 && options.ribbonsEarned >= options.ribbonsTotal) {
     pills.push(`★ ${options.ribbonsEarned}/${options.ribbonsTotal} Ribbons!`);
   }
   return pills;

@@ -34,7 +34,6 @@ import { bindShellUiControls, createDocumentTitleSync, createQaSettingsBindings,
   syncOpenFlag, syncOverlayDomFlags } from "./shell/shell-bindings";
 import { createTickEffects, type SwallowButton } from "./shell/tick-effects";
 import type { QaSession } from "./shell/qa-session";
-
 const app = new Application(); let state: State; let paused = false;
 async function boot(): Promise<void> {
   // Sound starts before anything awaits (spec 3.3), so only a gesture after load can unlock it.
@@ -151,11 +150,10 @@ async function boot(): Promise<void> {
   const devLog = qaEnabled
     ? (await import("./dev/state-log")).createDevLoggers(content.world, uiRoot, state) : null;
   let wasJournalOpen = false; let wasBattleOpen = false;
-  const clubhouseHub = mountClubhouseHub(uiRoot, {
-    world: content.world, getState, playEffect, lightHaptic, celebrateHaptic,
+  const clubhouseHub = mountClubhouseHub(uiRoot, { world: content.world, getState, playEffect,
+    lightHaptic, celebrateHaptic, onClose: () => { swallowed.add("cancel"); invalidate(); },
     applyState: (next) => { applyState(next); saveSession.markDirty();
-      if (!(qa?.isRestricted() ?? false)) void saveSession.save(); invalidate(); },
-    onClose: () => { swallowed.add("cancel"); invalidate(); } });
+      if (!(qa?.isRestricted() ?? false)) void saveSession.save(); invalidate(); } });
   const overlayContext = (): OverlayGateContext => ({
     state, titleMode: titleCtrl.mode(), photoMode: photo.isActive(),
     shrineOpen: encoreShrine?.isOpen() ?? false, decorPickerOpen: clubhouseHub.isAnyOpen(),
@@ -181,9 +179,8 @@ async function boot(): Promise<void> {
     canvas: app.canvas, world: content.world, view, keyboard, touch, gamepad, navFollower,
     getState, canSteer: () => canOverworldSteer(overlayContext()), isPhotoMode: photo.isActive,
     onPhotoSnap: photo.snapDownload, onPhotoExit: () => photo.setMode(false), invalidate });
-  encoreShrine = mountEncoreShrineSession({
-    uiRoot, world: content.world, getState, setState: applyState,
-    stickerArt: assets.stickerArt, warmEncoreArt: assets.warmEncoreArt,
+  encoreShrine = mountEncoreShrineSession({ uiRoot, world: content.world, getState,
+    setState: applyState, stickerArt: assets.stickerArt, warmEncoreArt: assets.warmEncoreArt,
     warmBattlePortraits: assets.warmBattlePortraits, textSpeed: gameSettings.textSpeed,
     ensureCritterAtlas: (id) => view.ensureCritterAtlas(id), playEffect, playCue, lightHaptic,
     swallow: swallowButton, clearTaps: clearAllTaps, releasePointer, invalidate });
@@ -212,10 +209,9 @@ async function boot(): Promise<void> {
         touchActive: document.documentElement.dataset.touch === "on",
         weather: weatherForArea(state.area, state.tick, getCozyWeatherMode()).kind,
         partyIds: state.party.map((m) => m.id) }) } });
-  const skipTravel = (): void => {
-    if (!areaLoader.skipTravelVignette()) return; clearAllTaps();
-    swallowed.add("confirm"); swallowed.add("cancel"); sound.playEffect("card-close");
-  }; travelOverlay.onSkip(skipTravel);
+  const skipTravel = (): void => { if (!areaLoader.skipTravelVignette()) return; clearAllTaps();
+    swallowed.add("confirm"); swallowed.add("cancel"); sound.playEffect("card-close"); };
+  travelOverlay.onSkip(skipTravel);
   const syncDocumentTitle = createDocumentTitleSync(document.title);
   const tickEffects = createTickEffects({ world: content.world, qaEnabled, view, audioSync,
     gameSettings, minigameRecords, saveSession, navFollower, bannerTracker, swallowed,
@@ -339,20 +335,17 @@ async function boot(): Promise<void> {
     onRender: render, onPageHide: saveSession.flushOnHide,
     onSuspend: () => { keyboard.clearAll(); gamepad.clearTaps(); releasePointer();
       touch.releaseArrows(); touch.resetStick(); saveSession.flushOnHide(); },
-    onContextRestored: () => { view.invalidateBackdrop();
-      void areaLoader.ensureArea(true); invalidate(); },
-  });
-  const shellReset = createShellResetController({
-    getState, applyState, clearJukeboxTrack: () => { jukeboxTrack = null; },
-    closeBattlePeek: battlePeek.closeSilent, clearTitleMode: () => titleCtrl.setMode(null),
-    clearSwallowed: () => swallowed.clear(), clearTaps: clearAllTaps, touch, releasePointer,
-    saveSession, bannerTracker, saveToast, areaLoader, assets, view, tickEffects, audioSync, sound,
-    ribbonSync, discoveries, defeat, vitals, clubhouseHub, photo, maddieWayfinder, inputShortcuts,
-    closeEncoreShrine: () => encoreShrine?.closeSilent(), resetQa: () => qa?.reset(),
-    renderNow: () => render(), invalidate });
+    onContextRestored: () => { view.invalidateBackdrop(); void areaLoader.ensureArea(true);
+      invalidate(); } });
+  const shellReset = createShellResetController({ getState, applyState, touch, releasePointer,
+    clearJukeboxTrack: () => { jukeboxTrack = null; }, closeBattlePeek: battlePeek.closeSilent,
+    clearTitleMode: () => titleCtrl.setMode(null), clearSwallowed: () => swallowed.clear(),
+    clearTaps: clearAllTaps, saveSession, bannerTracker, saveToast, areaLoader, assets, view,
+    tickEffects, audioSync, sound, ribbonSync, discoveries, defeat, vitals, clubhouseHub, photo,
+    maddieWayfinder, inputShortcuts, closeEncoreShrine: () => encoreShrine?.closeSilent(),
+    resetQa: () => qa?.reset(), renderNow: () => render(), invalidate });
   render(); app.render(); uiRoot.hidden = false; dismissBootLoader(document); inputShortcuts.bind();
-  if (qaEnabled) { const { installShellHook } = await import("./dev/hook");
-    installShellHook({
+  if (qaEnabled) { const { installShellHook } = await import("./dev/hook"); installShellHook({
       world: content.world, fixtures: content.fixtures, fresh, speciesXp: saveSession.speciesXp,
       input, get: getState, tick, ensureArea: areaLoader.ensureArea, render: () => render(),
       invalidate, paused: () => paused, setStepping: (value) => { harnessStepping = value; },
@@ -365,6 +358,5 @@ async function boot(): Promise<void> {
       minigameRecords: getRecords, setCutsceneState: applyState, boot: { title: titleCtrl.mode },
       navOverlay: (visible) => { const on = view.setNavHeatmap(visible); invalidate(); return on; },
       previewDialogueTags: (tags) => { view.setPreviewDialogueTags(tags); render(); invalidate(); },
-    }); }
-}
+    }); } }
 boot().catch(reportBootFailure);

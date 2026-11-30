@@ -128,6 +128,11 @@ import {
   type ShortcutKeyEvent,
 } from "../../../src/shell/overlay-gates";
 import type { DiscoveryCardOverlay, DiscoveryCardView } from "../../../src/ui/discovery-card";
+import { keepsakeIcon, keepsakeMarkup } from "../../../src/ui/icons";
+import {
+  keepsakeIcon as keepsakeIconDirect,
+  keepsakeMarkup as keepsakeMarkupDirect,
+} from "../../../src/ui/icons-keepsakes";
 import { stepJournalPage } from "../../../src/ui/journal";
 import {
   BESTIARY_FILTERS,
@@ -1978,5 +1983,19 @@ describe("postcard album, stationery frames, corner stamps, and jukebox favorite
       .sort((a, b) => b.priority - a.priority)
       .find((group) => group.test.test("/src/ui/journal-gems-card.ts"));
     expect(matchedGemsCard?.name).toBe("ui-journal-modals");
+
+    expect(keepsakeMarkup).toBe(keepsakeMarkupDirect);
+    expect(keepsakeIcon).toBe(keepsakeIconDirect);
+    const iconsSrc = readFileSync("src/ui/icons.ts", "utf8");
+    const iconsKeepsakesSrc = readFileSync("src/ui/icons-keepsakes.ts", "utf8");
+    expect(iconsSrc.trimEnd().split("\n").length).toBeLessThan(100);
+    expect(iconsKeepsakesSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(iconsKeepsakesSrc).not.toMatch(/from\s+["']\.\/icons["']/);
+    expect(iconsKeepsakesSrc).toContain('setAttribute("aria-hidden", "true")');
+    expect(iconsSrc).toContain('from "./icons-keepsakes"');
+    const matchedIconsKeepsakes = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((group) => group.test.test("/src/ui/icons-keepsakes.ts"));
+    expect(matchedIconsKeepsakes?.name).toBe("ui-overlays");
   });
 });

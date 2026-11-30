@@ -18,6 +18,11 @@ import {
   propBlockerErrors,
   propDrawingErrors,
 } from "../../../src/content/area-checks";
+import {
+  isPlaygroundKind,
+  parseAreaPlayground,
+  parseAreaTriggers,
+} from "../../../src/content/area-parsers-triggers";
 import { loadContent, parseGroundManifest } from "../../../src/content/load";
 import { parsePropCatalogue } from "../../../src/content/props";
 import { endingContentErrors, miloArcIntegrityErrors } from "../../../src/content/story-checks";
@@ -106,6 +111,7 @@ import {
 } from "../../../tools/audit-elevation";
 import { MAX_APP_CHUNK_BYTES } from "../../../tools/check-dist";
 import { compileStorySource } from "../../../tools/ink/compile";
+import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 const none = blankInput();
@@ -1054,5 +1060,20 @@ describe("cross-area expansion wiring, sanctuary cohesion, and ribbons", () => {
     const byId = (id: MeritRibbonId) => coreRibbons.ribbons.find((r) => r.id === id);
     expect(byId("mill-restorer")).toMatchObject({ earned: false, progressText: "1/2" });
     expect(byId("canopy-dreamweaver")).toMatchObject({ earned: true, progressText: "★ Earned" });
+
+    expect(isPlaygroundKind("swing")).toBe(true);
+    expect(isPlaygroundKind("bench")).toBe(false);
+    expect(parseAreaPlayground(undefined, "test.json")).toBeUndefined();
+    expect(parseAreaTriggers(undefined, "test.json")).toEqual([]);
+    const areaParsersSrc = readFileSync("src/content/area-parsers.ts", "utf8");
+    const areaTriggersSrc = readFileSync("src/content/area-parsers-triggers.ts", "utf8");
+    expect(areaParsersSrc.trimEnd().split("\n").length).toBeLessThan(230);
+    expect(areaTriggersSrc.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(areaTriggersSrc).not.toMatch(/from\s+["']\.\/area-parsers["']/);
+    expect(areaParsersSrc).toContain('from "./area-parsers-triggers"');
+    const matchedAreaTriggers = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/content/area-parsers-triggers.ts"));
+    expect(matchedAreaTriggers?.name).toBe("world-content");
   });
 });

@@ -1430,6 +1430,9 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     expect(journalOptionsSrc).toContain(
       'jukeboxBrowsing ? "Return to area music (Enter / R)" : jukeboxLabel',
     );
+    expect(journalOptionsSrc).toContain(
+      "button.title = `${ariaLabel} (← / → · Home / End)`;",
+    );
     const mapInspectorSrc = readFileSync("src/ui/journal-map-inspector.ts", "utf8");
     expect(mapInspectorSrc).toContain("button.title = `Filter ${spec.label} (${idx + 1})`;");
     const journalMapSrc = readFileSync("src/ui/journal-map.ts", "utf8");

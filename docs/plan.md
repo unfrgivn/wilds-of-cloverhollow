@@ -15841,5 +15841,45 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/milestone-457.test.ts` (live `renderBootError` HIG & ARIA 1.2 `alertdialog` test, 100% whole-repo explicit `type="button"` gate, 28/28 non-shrinking UI entrance `@keyframes` + 88/88 CSS a11y gate, and historic 100% global `<= 400`-line `src/` architecture gate across all 551 non-`types.ts` modules).
 - Gates: full `just check` (`536/536` unit files / `3,175/3,175` tests, all 77 recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `172.46 kB`, max app chunk `render-engine` `412.59 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `88` CSS files guarded), 6/6 Chromium & WebKit (`milestone-455`, `452`, `451`), and 7/7 Chromium (`map-fullscreen`, `battle-scene`, `plaza`, `0` snapshot diffs).
 
+## Milestone 458: Valley Games Live Star-Trophy Result Ribbon with Game-Host Watercolor Medallion (`src/ui/arcade-trophy.{ts,css}`) & Overworld New-Best Golden Trophy Celebration Burst VFX (`"arcade-best"`) **Status:** ✅ Completed (2026-11-29)
+- Elevates all **6 score-tracked Valley Games** (`Skee-Ball`, `Boop-a-Mole`,
+  `Comet Cruise`, `Clubhouse Microwave`, `Bubblegum Bay Fishing`, `Chef Mateo's
+  Taco Truck`) with a live die-cut top-center **Star-Trophy Result Ribbon**
+  displaying the Game Host's circular painted watercolor medallion (`Mr. Pip`,
+  `Fae`, `Ms. Coral`, `Chef Mateo`, expression-reactive via `gameHostExpression`),
+  3 golden star pips (`★☆☆` / `★★☆` / `★★★`), game title, and live next-star
+  goal (`Next ★: 250 pts` or butter-gold `★ Champion!`), strictly hidden when
+  `record === null` or outside `phase === "result"` so all 99/99 `ui-gallery` &
+  non-result baselines remain 100.000% pixel-identical, PLUS blooms a pooled
+  golden `"arcade-best"` watercolor burst around Fae whenever she exits back to
+  the overworld after setting a New Best record — zero `src/core`, `src/content`,
+  `src/main.ts`, `src/ui/arcade-popups*`, individual minigame files, or
+  `content/` edits, zero save-version bumps, and zero replay hash drift across
+  all 78 sims.
+- Single-Game Trophy Evaluator & Die-Cut Ribbon (`src/platform/minigame-ledger.ts`
+  `145`, `src/ui/arcade-trophy.ts` `96 < 105`, `src/ui/arcade-trophy.css` `91 <
+  95`, `src/ui/arcade.ts` `134`, `src/shell/assets.ts` `362`):
+  - Exported pure `evaluateMinigameTrophy(game, best)` & `arcadeTrophyHostCast`
+    (routed cleanly into `ui-minigames`, zero cycles, non-shrinking `translate`
+    entrance, ARIA 1.2 `role="status"` / `role="img"`, `#6b9e56` `:focus-visible`,
+    zero bare `:hover`, dual Reduced Motion, and `-webkit-touch-callout: none`).
+- Overworld New-Best Trophy Burst (`src/render/overworld-tool-vfx.ts` `102 <
+  105`, `src/shell/tick-effects.ts` `209 < 210`, leaving
+  `src/render/overworld-heal-vfx.ts` untouched at `264 < 265`):
+  - Extended `OverworldToolBurstKind` with `| "arcade-best"` (8 golden triumph
+    sprites in the 32-sprite pool, strict `rotation: 0` static Reduced-Motion
+    parity).
+- Evidence: `tests/unit/milestone-458.test.ts`,
+  `tests/e2e/milestone-458.spec.ts` (`@smoke` Chromium + WebKit), vision-audited
+  12 live-result minigame Chromium baselines, and review captures
+  `art/review/m456-arcade-trophy-skee-1280.jpg` and
+  `m456-arcade-trophy-skee-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**535/535 unit files / 3,171 tests**, all 78 sims + 11
+  audits, 24 QA packs, purity, lint), `just build` (`index` `172.34 kB`, max
+  non-vendor `413.04 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, `89` CSS files guarded), 20/20
+  Chromium & WebKit Arcade e2e, and 110/110 Chromium `skee`/`mole`/`comet`/
+  `kitchen`/`fish`/`taco`/`ui-gallery` tests.
+
 
 

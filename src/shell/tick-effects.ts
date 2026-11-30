@@ -1,6 +1,6 @@
 import {
-  autosaveNeeded, blankInput, STAR_GEM_VARIABLES,
-  type ActionFrame, type Event, type State, type World,
+  autosaveNeeded, blankInput, STAR_GEM_VARIABLES, type ActionFrame, type Event, type State,
+  type World,
 } from "../core";
 import type { GameSettingsController } from "../platform/game-settings";
 import type { MinigameRecordsController } from "../platform/minigame-records";
@@ -21,7 +21,6 @@ import type { NavPathFollower } from "./nav-steer";
 import type { SaveSession } from "./save-storage";
 import type { TitleSlotController } from "./title-flow";
 import type { VitalsController } from "./vitals-flow";
-
 export type SwallowButton = "confirm" | "cancel" | "menu";
 export type PostStepInput = {
   previous: State; state: State; input: ActionFrame; events: readonly Event[];
@@ -40,7 +39,6 @@ export type TickEffectsDeps = {
   isEncoreShrineOpen: () => boolean; openEncoreShrine: () => void;
   handleCancelEdge: InputShortcutsController["handleCancelEdge"];
 };
-
 type BurstSlice = Pick<State, "area" | "battle" | "puzzles" | "ink"> &
   Partial<Pick<State, "lantern" | "dialogue" | "puzzleArea">>;
 /** Pure detector for overworld level-ups, Star Gems, puzzle solves & tool activation bursts. */
@@ -71,7 +69,6 @@ export function overworldCelebrationBurstForTick(
       isFlute && fresh) return "flute-play";
   return null;
 }
-
 /** Coordinates shell tick gating, credits return, level-up notices, and post-step side effects. */
 export function createTickEffects(deps: TickEffectsDeps) {
   const {
@@ -81,23 +78,23 @@ export function createTickEffects(deps: TickEffectsDeps) {
   } = deps;
   const { playEffect, lightHaptic } = audioSync;
   let activeArcadeRecord: ArcadeRecordBadge | null = null; let fishStreak = 0;
-  let endingSnapshot: State | null = null; let lastFinale: State["finale"] = null;
-  let creditsTicks = 0; let titlePrevious: ActionFrame = blankInput(); let cancelDown = false;
+  let pendingArcadeBest = false; let endingSnapshot: State | null = null;
+  let lastFinale: State["finale"] = null; let creditsTicks = 0;
+  let titlePrevious: ActionFrame = blankInput(); let cancelDown = false;
   const levelUpNotices: string[] = [];
-
   return {
     activeArcadeRecord: (): ArcadeRecordBadge | null => activeArcadeRecord,
     hasLevelUpNotice: (): boolean => levelUpNotices.length > 0,
     currentLevelUpNotice: (): string | null => levelUpNotices[0] ?? null,
     consumeLevelUp: (confirmEdge: boolean): boolean => {
       const dismissed = levelUpNotices.length > 0 && confirmEdge;
-      if (dismissed) levelUpNotices.shift();
-      return dismissed;
+      if (dismissed) levelUpNotices.shift(); return dismissed;
     },
     syncOverlayFrame: (f: ActionFrame): void => { titlePrevious = f; cancelDown = f.cancel; },
     resetCancelDown: (): void => { cancelDown = false; },
     resetTransient: (): void => {
-      activeArcadeRecord = null; fishStreak = 0; levelUpNotices.length = 0;
+      activeArcadeRecord = null; pendingArcadeBest = false; fishStreak = 0;
+      levelUpNotices.length = 0;
     },
     resetFinale: (): void => {
       endingSnapshot = null; creditsTicks = 0; lastFinale = null; cancelDown = false;
@@ -155,6 +152,12 @@ export function createTickEffects(deps: TickEffectsDeps) {
       const arcade = resolveArcadeOutcome(world, previous, state, gameSettings.gentleTiming(),
         minigameRecords, fishStreak, activeArcadeRecord);
       activeArcadeRecord = arcade.record; fishStreak = arcade.fishStreak;
+      if (arcade.record?.isNewBest) pendingArcadeBest = true;
+      if (previous.arcade !== null && state.arcade === null && pendingArcadeBest) {
+        pendingArcadeBest = false;
+        if (state.battle === null && state.area === previous.area)
+          view.triggerHealBurst("arcade-best");
+      }
       if (shouldClearRest(input, previous, state)) {
         if (view.isResting()) view.setResting(null, state.tick); vitals.setRestSpot(null);
       }
@@ -164,11 +167,10 @@ export function createTickEffects(deps: TickEffectsDeps) {
           setResting: (spot, t) => { view.setResting(spot, t); vitals.setRestSpot(spot); },
           triggerPet: (id, t) => {
             view.triggerPet(id, t);
-            if (id === "maddie") {
-              maddieWayfinder.summon({ fromPet: true });
-              const pt = state.party.find((m) => m.id === "maddie") ?? state.player;
-              view.triggerHealBurst("maddie-pet", { x: pt.x, y: pt.y });
-            }
+            if (id !== "maddie") return;
+            maddieWayfinder.summon({ fromPet: true });
+            const pt = state.party.find((m) => m.id === "maddie") ?? state.player;
+            view.triggerHealBurst("maddie-pet", { x: pt.x, y: pt.y });
           },
           triggerPebbleSkip: (spot, t) => {
             view.triggerPebbleSkip(spot, t); view.triggerHealBurst("pebble-skip", spot.launch);
@@ -187,13 +189,12 @@ export function createTickEffects(deps: TickEffectsDeps) {
         lastFinale = state.finale; if (state.finale === "credits") creditsTicks = 0;
       }
       levelUpNotices.push(...collectLevelUpNotices(world, events)); vitals.handleEvents(events);
-      for (const event of events) {
-        if (event.type === "ending-save") {
-          endingSnapshot = event.state;
-          if (!deps.isQaRestricted()) void saveSession.saveState(event.state);
-        } else if (event.type === "open-encore-shrine") deps.openEncoreShrine();
-        else if (event.type === "open-decor") clubhouseHub.decorPicker.open(event.room);
-        else if (event.type === "open-workbench") clubhouseHub.workbench.open(event.tab);
+      for (const e of events) {
+        if (e.type === "ending-save") {
+          endingSnapshot = e.state; if (!deps.isQaRestricted()) void saveSession.saveState(e.state);
+        } else if (e.type === "open-encore-shrine") deps.openEncoreShrine();
+        else if (e.type === "open-decor") clubhouseHub.decorPicker.open(e.room);
+        else if (e.type === "open-workbench") clubhouseHub.workbench.open(e.tab);
       }
       audioSync.emitTickFeedback(previous, state, arcade.goldenCooked);
       const liveTick = !paused && !a.harnessStepping && titleCtrl.mode() === null;

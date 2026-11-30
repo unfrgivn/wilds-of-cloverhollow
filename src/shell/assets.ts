@@ -9,6 +9,7 @@ import {
 import { assetUrl } from "../platform/assets";
 import type { ArcadeInfo } from "../ui/arcade";
 import type { ArcadeRecordBadge } from "../ui/arcade-popups";
+import { createArcadeTrophyPill } from "../ui/arcade-trophy";
 import { createClaw, type ClawInfo } from "../ui/claw";
 import { createComet, type CometInfo } from "../ui/comet";
 import { createCook, type CookInfo } from "../ui/cook";
@@ -279,11 +280,13 @@ export function createShellAssets(options: ShellAssetsOptions): ShellAssets {
     await Promise.all(encoreBossAtlases(world, bossIds).map((atlas) => decodeAtlasImage(atlas)));
   };
 
+  const trophyPill = createArcadeTrophyPill(uiRoot);
   const renderOverlays = (
     arcadeState: ArcadeView | null,
     record: ArcadeRecordBadge | null = null,
     inputMode: HudInputMode = "keyboard",
   ): void => {
+    trophyPill.render(arcadeState, record);
     if (arcadeState !== null) {
       if (arcadeState.game === "claw" && clawOverlay.get() === null)
         void ensureClawOverlay().then(invalidate);

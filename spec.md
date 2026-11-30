@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 457 + Phase D + PR #80/#81/#82 Complete: Boot Recovery Overlay Apple HIG >=44 px Touch Target & W3C ARIA 1.2 alertdialog Polish + 100% Explicit type="button" Across src/ + 28/28 Non-Shrinking UI Entrance & 88/88 CSS A11y Certification + Historic 100% Global <=400-Line src/ Architecture Gate Across All 552 Modules (551 Non-types.ts), 100% Whole-Repo keydown Editable-Form `input, textarea, select` + OS-Modifier & Repeat-Safety Closure Across ALL 28 src/ Listeners, Battle Opening Painted Portrait Cut-In Ribbons for All 3 Explorer-Tool First-Strikes & Sneak-Up / Enemy Ambush + Live Encore Ribbon ★ Great Streak Badge & ENCORE SPARKLE! ✦ Popup, 100% Universal OS-Modifier & Repeat-Safe keydown Closure Across All 22 src/ui/ Listeners, Post-Sprint Reconciliation, Photo Mode Live Viewfinder Corner Stamp Preview & Overworld Rainbow Lasso Snap Burst VFX, Live Battle Sky Resonance Tactical Pill & Lantern/Flute Activation Bursts, Landmark 450-Milestone Ship Certification, Cloverhollow Playground Living Joy, 3-Slot Ribbon-Coded Autosave Toast Badge, Living-World Ambient NPC Chatter Portraits, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners, Battle Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Filters & Capacity Meter, Live Active Charm Pins Battle HUD Strip, Soundtrack Album BPM Waveform Visualizer, Fullscreen Valley Map Polish, Bespoke 18-Boss Phase-2 Aura & Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 458 + Phase D + PR #80/#81/#82 Complete: Valley Games Live Star-Trophy Result Ribbon with Game-Host Watercolor Medallion & Overworld New-Best Golden Trophy Burst VFX, Boot Recovery HIG/ARIA Polish + 100% Explicit type="button" + 28/28 Non-Shrinking Entrances + Historic 100% Global <=400-Line src/ Gate Across All 552 Modules, 100% Whole-Repo keydown Editable-Form/OS-Modifier/Repeat Closure, Battle Opening Painted Portrait Cut-In Ribbons & Encore Ribbon Streak Badge, Post-Sprint Reconciliation, Photo Mode Live Viewfinder Corner Stamp Preview & Rainbow Lasso Burst VFX, Live Battle Sky Resonance Pill & Lantern/Flute Bursts, Cloverhollow Playground Living Joy, 3-Slot Ribbon-Coded Autosave Toast Badge, Living-World Ambient NPC Chatter Portraits, Cozy Rest-Spot Living Serenity, Battle Lucky Dodge/Counter-Bell/Treat-Saver Stage VFX & Popups, Biome-Themed Area Arrival Banners, Battle Cut-In Ribbon for Combos & Tier-3 Ultimates, Postcard Scrapbook Filters & Capacity Meter, Live Active Charm Pins Battle HUD Strip, Soundtrack Album BPM Waveform Visualizer, Fullscreen Valley Map Polish, Bespoke 18-Boss Phase-2 Aura & Medallion, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -2269,11 +2269,15 @@ ios/            Capacitor iOS project (from Milestone 4).
   sky-prism `energyRing` + 5 framing prism `sparkle`s), overworld free-play
   Harmony Flute chimes (`"flute-play"`: warm-gold `softGlow` + mint harmony
   `energyRing` + 5 ascending melody `sparkle`s, strictly suppressed on shrine
-  flute wheel open, walking, and battle transitions), and in Milestone 452
+  flute wheel open, walking, and battle transitions), in Milestone 452
   overworld Rainbow Lasso casts (`"lasso-snap"`: sunlit-gold `softGlow` +
   expanding rainbow-pink `energyRing` + 5 twirling rainbow prism `sparkle`s
   firing on `next.puzzleArea?.lasso.tick === 0` whenever a fresh lasso arc
-  begins, completing 3-of-3 Magical Explorer Tools) in `src/shell/tick-effects.ts`),
+  begins, completing 3-of-3 Magical Explorer Tools), and in Milestone 456
+  overworld Arcade New-Best triumph returns (`"arcade-best"`: golden `softGlow`
+  + expanding trophy `energyRing` + 4 celebratory `sparkle` stars + 2 pastel
+  `heart`s firing around Fae whenever she exits a minigame right after setting a
+  `record.isNewBest === true` personal best) in `src/shell/tick-effects.ts`),
   rendered in a pre-allocated 32-sprite `overworld:heal-burst` pool on
   `emissiveLayer` inside `OverworldEffectsController` with 0 draw calls at rest,
   auto-clear on area/battle change, and strict `rotation: 0` static-coordinate
@@ -8117,9 +8121,23 @@ trunks keep its two exits.
   HUD/escape slot (centered on the mint bezel above the glass in `src/ui/cook.ts`
   and centered on the striped awning header in `src/ui/taco.ts`);
   static gallery callers omit the optional second `record`
-  argument so gallery baselines stay pixel-identical. All popup and badge
-  animations respect both `@media (prefers-reduced-motion: reduce)` and
-  `:root[data-reduced-motion="on"]`.
+  argument so gallery baselines stay pixel-identical. In Milestone 456, all 6
+  score-tracked Valley Games (`skee`, `mole`, `comet`, `cook`, `fish`, `taco`)
+  also display a sleek die-cut top-center **Star-Trophy Result Ribbon**
+  (`.arcade-trophy-pill`, `role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`, `pointer-events: none`, `src/ui/arcade-trophy.{ts,css}`
+  routed into `ui-minigames` and wired into `src/ui/arcade.ts` &
+  `src/shell/assets.ts`) powered by pure `evaluateMinigameTrophy`
+  (`src/platform/minigame-ledger.ts`): it shows the Game Host's circular
+  watercolor bust medallion (`Mr. Pip` `arcade-keeper`, `Fae` `fae`, `Ms. Coral`
+  `lifeguard`, `Chef Mateo` `taco-chef`, expression-reactive via
+  `gameHostExpression`), 3 star pips (`role="img"`, `aria-label="N of 3 stars"`),
+  game title, and next-star goal pill (`Next ★: ...` or radiant butter-gold
+  `.is-champion` `★ Champion!` at 3 stars), staying strictly hidden whenever
+  `record === null` or outside `phase === "result"` so all 99/99 `ui-gallery`
+  and legacy minigame baselines remain pixel-identical. All popup, badge, and
+  trophy-ribbon animations respect both `@media (prefers-reduced-motion: reduce)`
+  and `:root[data-reduced-motion="on"]`.
 - Minigame `Cancel` (`X` / `Escape` / Gamepad `B`) exit ergonomics
   (`src/core/{claw,skee,mole,comet,cook,fish}.ts`, Milestone 141): across all
   six minigames, a fresh `cancel` edge press during `phase === "result"`

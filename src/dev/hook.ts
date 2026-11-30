@@ -52,20 +52,10 @@ export type CloverhollowHook = {
     cachedAreaTextures: string[];
     prompt: { visible: boolean; label: string; x: number; y: number };
     dialogue: {
-      open: boolean;
-      speaker: string | null;
-      revealed: number;
-      length: number;
-      choices: string[];
-      selected: number;
+      open: boolean; speaker: string | null; revealed: number;
+      length: number; choices: string[]; selected: number;
     };
-    critters: {
-      id: string;
-      kind: string;
-      frame: string;
-      x: number;
-      y: number;
-    }[];
+    critters: { id: string; kind: string; frame: string; x: number; y: number }[];
     npcs: { id: string; frame: string; facing: string }[];
     npcLife: NpcLifeRenderInfo;
     ambient: { id: string; x: number; y: number; frame: number }[];

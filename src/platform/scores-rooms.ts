@@ -114,13 +114,10 @@ const cabinScore: Score = {
 
 // 32. Heart-to-Heart: "Warm Hearth Hearts" — 84 BPM, 3/4 Eb major storybook waltz (16 bars)
 const heartsScore: Score = {
-  bpm: 84,
-  stepsPerBar: 12,
-  bars: 16,
+  bpm: 84, stepsPerBar: 12, bars: 16,
   tracks: [
     {
-      voice: "harp",
-      gain: 0.42,
+      voice: "harp", gain: 0.42,
       notes: [
         // Tender broken-chord waltz ripples across all 16 bars in Eb major
         ...arp(2, [58, 63, 67, 70], 2, 2.8, 0.42),
@@ -382,8 +379,4 @@ const encoreScore: Score = {
   ],
 };
 
-export const roomScores = {
-  cabin: cabinScore,
-  hearts: heartsScore,
-  encore: encoreScore,
-};
+export const roomScores = { cabin: cabinScore, hearts: heartsScore, encore: encoreScore };

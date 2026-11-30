@@ -176,8 +176,7 @@ export function createJournal(root: HTMLElement): JournalControl {
     return true;
   };
   const inspectField = (kind: "sticker" | "fish" | "keepsake", id: string): void => {
-    bestiary.clear();
-    fieldOverlays.inspect({ kind, id }, latestView);
+    bestiary.clear(); fieldOverlays.inspect({ kind, id }, latestView);
   };
   const shelves = createJournalShelves({
     ticketsPill: supply("tickets", "Tickets"),
@@ -205,12 +204,9 @@ export function createJournal(root: HTMLElement): JournalControl {
   const optionsTab = makeJournalButton("journal-tab journal-options-tab", "Options", "OPTIONS");
   tabs.append(notesTab, mapTab, optionsTab);
 
-  book.append(
-    label, close, notesPage, shelves.root, mapPage.root, optionsPage.root, tabs,
-    fieldOverlays.fieldBackdrop, fieldOverlays.treasuresBackdrop,
-    fieldOverlays.gemsOverlay, fieldOverlays.ribbonsOverlay, fieldOverlays.pinsOverlay,
-    bestiary.overlay,
-  );
+  book.append(label, close, notesPage, shelves.root, mapPage.root, optionsPage.root, tabs,
+    fieldOverlays.fieldBackdrop, fieldOverlays.treasuresBackdrop, fieldOverlays.gemsOverlay,
+    fieldOverlays.ribbonsOverlay, fieldOverlays.pinsOverlay, bestiary.overlay);
   root.append(book, fullscreenMap.root);
 
   let page: JournalPage = "notes"; let wasVisible = false;
@@ -324,10 +320,8 @@ export function createJournal(root: HTMLElement): JournalControl {
       if (showGems && view.gems !== undefined) {
         if (!gems.root.isConnected) snacks.root.after(gems.root);
         setText(gems.count, `${view.gems.found}/${view.gems.total}`);
-        setAttribute(
-          gems.root, "aria-label",
-          `Inspect Star Gem Ledger, ${view.gems.found} of ${view.gems.total} found`,
-        );
+        setAttribute(gems.root, "aria-label",
+          `Inspect Star Gem Ledger, ${view.gems.found} of ${view.gems.total} found`);
       } else if (gems.root.isConnected) gems.root.remove();
       notesHead.classList.toggle("has-gems", showGems);
       setText(audio, view.muted ? "♪ off" : "♪ on"); audio.classList.toggle("is-muted", view.muted);
@@ -374,9 +368,8 @@ export function createJournal(root: HTMLElement): JournalControl {
       });
       const shelvesResult = shelves.render(view);
       bestiary.sync(view.bestiary, shelvesResult.lastAnchor);
-      fieldOverlays.syncAll(
-        view, bestiary.banner.isConnected ? bestiary.banner : shelvesResult.lastAnchor,
-      );
+      fieldOverlays.syncAll(view,
+        bestiary.banner.isConnected ? bestiary.banner : shelvesResult.lastAnchor);
       mapPage.render(view, {
         fishOwned: shelvesResult.fishOwned, fishTotal: shelvesResult.fishTotal,
         keepsakesOwned: shelvesResult.keepsakesOwned, keepsakesTotal: shelvesResult.keepsakesTotal,

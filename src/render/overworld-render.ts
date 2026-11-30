@@ -1,14 +1,6 @@
 import type {
-  Critter,
-  Direction,
-  Npc,
-  PartyAttention,
-  PartyContent,
-  PartyMember,
-  Point,
-  PresentCritter,
-  State,
-  Tunables,
+  Critter, Direction, Npc, PartyAttention, PartyContent, PartyMember, Point, PresentCritter,
+  State, Tunables,
 } from "../core";
 import { facingToward, selectPartyOverworldPose } from "./animation";
 import type { RestSpot } from "./companions";

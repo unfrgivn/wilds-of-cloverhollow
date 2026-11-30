@@ -1,4 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { stripComments } from "../../../tools/purity";
 import { loadContent } from "../../../src/content/load";
 import {
   attackGradeOdds,
@@ -795,5 +798,180 @@ describe("journal nav, pointer steering, shortcuts, battle digits, mute, and map
     } finally {
       Object.defineProperty(globalThis, "window", { configurable: true, value: prevWindow });
     }
+  });
+
+  it("enforces whole-repo CSS, ARIA 1.2, WCAG 1.1.1, and keydown modifier/form invariants", () => {
+    const walkTs = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = join(dir, entry.name);
+        return entry.isDirectory() ? walkTs(full) : full.endsWith(".ts") ? [full] : [];
+      });
+    const cssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css")).sort();
+    expect(cssFiles.length).toBeGreaterThanOrEqual(93);
+    const bareHover: string[] = [];
+    const noTouch: string[] = [];
+    const noFocus: string[] = [];
+    const noDualMotion: string[] = [];
+    const battleCss = readFileSync("src/ui/battle.css", "utf8");
+    for (const file of cssFiles) {
+      const stripped = readFileSync(join("src/ui", file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      if (!stripped.includes("-webkit-touch-callout: none")) noTouch.push(file);
+      const isInteractive = new RegExp(
+        '(?:cursor:\\s*pointer|:hover\\b|:active\\b|\\bbutton\\b|\\binput\\b|' +
+          '\\btextarea\\b|\\[role="button"\\]|tabindex)',
+      ).test(stripped);
+      if (isInteractive && !stripped.includes(":focus-visible") &&
+          !(file === "battle-skill-polish.css" &&
+            battleCss.includes(".battle-skill-item:focus-visible"))) {
+        noFocus.push(file);
+      }
+      if (/@keyframes\b|\banimation\s*:|\btransition\s*:/.test(stripped) &&
+          (!stripped.includes("data-reduced-motion") ||
+            !stripped.includes("prefers-reduced-motion"))) {
+        noDualMotion.push(file);
+      }
+      const stack: string[] = [];
+      let buf = "";
+      for (const ch of stripped) {
+        if (ch === "{") {
+          const hdr = buf.trim();
+          if (!hdr.startsWith("@") && hdr.includes(":hover")) {
+            const guarded = stack.some((s) =>
+              s.startsWith("@media") && (s.includes("hover: hover") ||
+                s.includes("prefers-reduced-motion")));
+            for (const sel of hdr.split(",")) {
+              if (sel.includes(":hover") && !guarded && !sel.includes('data-reduced-motion="on"')) {
+                bareHover.push(`${file}:${sel.trim()}`);
+              }
+            }
+          }
+          stack.push(hdr); buf = "";
+        } else if (ch === "}") { stack.pop(); buf = ""; }
+        else if (ch === ";") { buf = ""; }
+        else buf += ch;
+      }
+    }
+    expect({ bareHover, noTouch, noFocus, noDualMotion }).toEqual({
+      bareHover: [], noTouch: [], noFocus: [], noDualMotion: [],
+    });
+
+    const entrances: readonly (readonly [string, string])[] = [
+      ["heart-toast.css", "heart-toast-in"], ["heart-toast.css", "heart-toast-touch-in"],
+      ["blessing-toast.css", "blessing-toast-in"],
+      ["blessing-toast.css", "blessing-toast-touch-in"],
+      ["journal-blessings.css", "blessing-inspector-in"],
+      ["journal-hearts.css", "hearts-album-pop"],
+      ["discovery-card.css", "discovery-card-pop"], ["decor-picker.css", "decor-picker-pop"],
+      ["flute-wheel.css", "flute-wheel-in"], ["journal-arcade.css", "arcade-ledger-pop"],
+      ["journal-badges.css", "pins-pop"], ["journal-bestiary.css", "bestiary-pop"],
+      ["journal-cast.css", "cast-yearbook-pop"], ["journal-chronicle.css", "chronicle-pop"],
+      ["journal-encore.css", "encore-case-pop"], ["journal-jukebox.css", "jukebox-album-pop"],
+      ["journal-postcards.css", "postcards-album-pop"], ["journal-ribbons.css", "ribbons-pop"],
+      ["journal-skill-book.css", "skill-book-pop"],
+      ["journal-weather.css", "weather-almanac-pop"],
+      ["journal-world-atlas.css", "world-atlas-pop"], ["journal.css", "field-note-pop"],
+      ["maddie-hint.css", "maddie-hint-pop"], ["save-bookmarks.css", "bookmarks-card-in"],
+      ["workbench.css", "workbench-pop"], ["ribbon-toast.css", "ribbon-toast-in"],
+      ["ribbon-toast.css", "ribbon-toast-touch-in"],
+      ["battle-cutin-ribbon.css", "battle-cutin-in"],
+      ["battle.css", "battle-phase2-in"], ["playground-plaque.css", "playground-plaque-in"],
+      ["rest-plaque.css", "rest-plaque-in"], ["battle-weather-pill.css", "battle-weather-in"],
+      ["photo-stamp-preview.css", "photo-stamp-preview-in"],
+      ["arcade-trophy.css", "arcade-trophy-in"], ["encore-victory.css", "encore-victory-in"],
+      ["title-continue-meta.css", "title-continue-meta-in"],
+    ];
+    expect(entrances).toHaveLength(36);
+    for (const [file, name] of entrances) {
+      const css = readFileSync(join("src/ui", file), "utf8");
+      const m = new RegExp(`@keyframes\\s+${name}\\s*\\{`).exec(css);
+      expect(m, `missing ${name} in ${file}`).not.toBeNull();
+      let d = 0; let end = m?.index ?? 0;
+      for (let i = end; i < css.length; i += 1) {
+        if (css[i] === "{") d += 1;
+        else if (css[i] === "}" && --d === 0) { end = i + 1; break; }
+      }
+      const block = css.slice(m?.index ?? 0, end);
+      expect(block, `${file}:${name}`).not.toMatch(/\bscale\s*\(/i);
+      expect(block, `${file}:${name}`).toMatch(/\btranslate(?:Y|X|\()/i);
+      expect(block, `${file}:${name}`).toMatch(/\bopacity\s*:/i);
+    }
+
+    const violations: string[] = [];
+    const missSelect = /(?:closest|matchesClosest)\([^)]*["']input,\s*textarea["']\s*\)/;
+    for (const file of walkTs("src").sort()) {
+      const code = stripComments(readFileSync(file, "utf8"));
+      if (missSelect.test(code)) violations.push(`${file}:missing-select-guard`);
+      for (const m of code.matchAll(/<button\b([^>]*)>/g)) {
+        if (!/\btype\s*=/.test(m[1] ?? "")) violations.push(`${file}:button-type`);
+      }
+      const btnRe = new RegExp(
+        '(?:const|let)\\s+(\\w+)\\s*=\\s*(?:element|document\\.createElement)' +
+          '\\(\\s*["\']button["\']',
+        "g",
+      );
+      for (const m of code.matchAll(btnRe)) {
+        const after = code.slice(m.index ?? 0, (m.index ?? 0) + 400);
+        const typeRe = new RegExp(
+          `\\b${m[1]}\\.type\\s*=\\s*["'](?:button|submit)["']|` +
+            `type:\\s*["'](?:button|submit)["']`,
+        );
+        if (!typeRe.test(after)) violations.push(`${file}:dom-button-type:${m[1]}`);
+      }
+      for (const m of code.matchAll(/<img\b([^>]*)>/g)) {
+        if (!/\balt\s*=|aria-hidden/.test(m[1] ?? "")) violations.push(`${file}:img-alt`);
+      }
+      for (const m of code.matchAll(/<svg\b([^>]*)>/g)) {
+        if (!/aria-hidden|role=["']img["']|aria-label/.test(m[1] ?? "")) {
+          violations.push(`${file}:svg-a11y`);
+        }
+      }
+      const domImgRe = new RegExp(
+        '(?:const|let)\\s+(\\w+)\\s*=\\s*(?:element|document\\.createElement)\\(\\s*["\']img["\']',
+        "g",
+      );
+      for (const m of code.matchAll(domImgRe)) {
+        const altRe = new RegExp(
+          `\\b${m[1]}\\.alt\\s*=|\\b${m[1]}\\.setAttribute\\(["'](?:alt|aria-hidden)["']`,
+        );
+        if (!altRe.test(code)) violations.push(`${file}:dom-img-alt:${m[1]}`);
+      }
+      const domSvgRe = new RegExp(
+        '(?:const|let)\\s+(\\w+)\\s*=\\s*' +
+          '(?:svgElement\\(\\s*["\']svg["\']|' +
+          'document\\.createElementNS\\([^,]+,\\s*["\']svg["\'])',
+        "g",
+      );
+      for (const m of code.matchAll(domSvgRe)) {
+        const after = code.slice(m.index ?? 0, (m.index ?? 0) + 500);
+        if (!/aria-hidden|aria-label|role["']\s*[,:]\s*["']img["']/.test(after)) {
+          violations.push(`${file}:dom-svg-a11y:${m[1]}`);
+        }
+      }
+      if (/role["']\s*[,=:]\s*["']tablist["']/.test(code) &&
+          (!/role["']\s*[,=:]\s*["']tab["']/.test(code) || !/aria-selected/.test(code))) {
+        violations.push(`${file}:aria-tablist`);
+      }
+      if (/role["']\s*[,=:]\s*["']dialog["']/.test(code) &&
+          (!/aria-modal/.test(code) || !/aria-label(?:ledby)?/.test(code))) {
+        violations.push(`${file}:aria-dialog`);
+      }
+      if (/role["']\s*[,=:]\s*["']progressbar["']/.test(code) &&
+          (!/aria-valuemin/.test(code) || !/aria-valuemax/.test(code) ||
+            !/aria-valuenow/.test(code) || !/aria-label/.test(code))) {
+        violations.push(`${file}:aria-progressbar`);
+      }
+    }
+    const keydownFormGuards = [
+      "src/platform/audio.ts", "src/platform/keyboard.ts", "src/shell/input-shortcuts.ts",
+      "src/shell/title-flow.ts", "src/ui/battle-defeat.ts", "src/ui/credits.ts",
+      "src/ui/flute-wheel.ts", "src/ui/journal-nav.ts", "src/ui/maddie-hint.ts",
+      "src/ui/travel-overlay.ts",
+    ];
+    for (const file of keydownFormGuards) {
+      expect(readFileSync(file, "utf8"), `${file} editable-form guard`).toContain(
+        "input, textarea, select",
+      );
+    }
+    expect(violations).toEqual([]);
   });
 });

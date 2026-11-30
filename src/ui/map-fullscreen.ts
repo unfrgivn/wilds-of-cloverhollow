@@ -151,9 +151,7 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
 
   const setFilter = (next: AtlasFilter): void => {
     activeFilter = next !== "all" && activeFilter === next ? "all" : next;
-    syncSelectionClasses();
-    syncHudState();
-    options?.onFilterChange?.(activeFilter);
+    syncSelectionClasses(); syncHudState(); options?.onFilterChange?.(activeFilter);
   };
 
   const focusPoint = (x: number, y: number, zoom?: number): void => {
@@ -235,9 +233,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       .join("|");
     if (nextLandsSig !== landsSig) {
       landsSig = nextLandsSig;
-      renderFullscreenLands(
-        landsLayer, view.lands, latestPins, gestures.shouldSuppressClick, selectLand,
-      );
+      renderFullscreenLands(landsLayer, view.lands, latestPins,
+        gestures.shouldSuppressClick, selectLand);
     }
 
     const nextRoutesSig = view.busRoutes.map((r) => `${r.from}-${r.to}:${r.open}`).join("|");
@@ -275,9 +272,8 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
       ).join("|");
     if (nextLandmarksSig !== landmarksSig) {
       landmarksSig = nextLandmarksSig;
-      renderFullscreenLandmarks(
-        landmarksLayer, revealedLandmarks, gestures.shouldSuppressClick, selectLandmark,
-      );
+      renderFullscreenLandmarks(landmarksLayer, revealedLandmarks,
+        gestures.shouldSuppressClick, selectLandmark);
     }
 
     const hereLandmark = revealedLandmarks.find((lm) => lm.isCurrent);

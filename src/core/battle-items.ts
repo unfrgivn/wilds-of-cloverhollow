@@ -116,8 +116,7 @@ export function restTurn(rest: Battle["rest"]): Battle["rest"] {
 }
 
 function closeTreatMenu(battle: Battle): Battle {
-  const { treatMenu: _menu, treatSelected: _selected, ...rest } = battle;
-  return rest;
+  const { treatMenu: _menu, treatSelected: _selected, ...rest } = battle; return rest;
 }
 
 function closeAllyTarget(battle: Battle, reopenTreatMenu: boolean): Battle {
@@ -243,10 +242,8 @@ export function applyPlainSnack(
   const feelingGain = snackFeelingGain(world, state, battle, answered, feelingId, weatherMode);
   const line = saver.saved ? `${critter.lines.snack} (Treat Saver kept it!)` : critter.lines.snack;
   const message = battleMessage(battle, line, "result");
-  const calm = Math.min(
-    calmLimit(critter),
-    battle.calm + critter.commands.snack.calm + mods.snackExtraCalm + feelingGain,
-  );
+  const calm = Math.min(calmLimit(critter),
+    battle.calm + critter.commands.snack.calm + mods.snackExtraCalm + feelingGain);
   const healBonus = activeBlessingEffects(world, state).snackHealBonus;
   const lifeGain = critter.commands.snack.energy + healBonus + mods.snackExtraEnergy;
   const patches = buildVitalRestorePatches(
@@ -351,9 +348,8 @@ export function stepTreatMenu(
   if (hasEncoreModifier(next, "pure-heart")) return { ...nextBase, battle: closeTreatMenu(next) };
   const items = treatTrayItems(world, state, critter);
   const currentSelected = Math.max(0, Math.min(items.length - 1, next.treatSelected ?? 0));
-  if (input.cancel && !state.previousInput.cancel) {
+  if (input.cancel && !state.previousInput.cancel)
     return { ...nextBase, battle: closeTreatMenu(next) };
-  }
   const up = input.move.y < -0.5 && state.previousInput.move.y >= -0.5;
   const down = input.move.y > 0.5 && state.previousInput.move.y <= 0.5;
   if (up || down) {
@@ -364,9 +360,8 @@ export function stepTreatMenu(
     input.choose < items.length ? input.choose : undefined;
   if (tapped === undefined && !confirm) return { ...nextBase, battle: next };
   const picked = items[tapped ?? currentSelected];
-  if (picked === undefined || picked.id === "back") {
+  if (picked === undefined || picked.id === "back")
     return { ...nextBase, battle: closeTreatMenu(next) };
-  }
   if (battleRosterIds(world, state).length >= 2) {
     const { treatMenu: _menu, ...withoutMenu } = next;
     const action = picked.id === "snack" ? "snack" : { treatId: picked.id };

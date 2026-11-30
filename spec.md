@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-29 (Milestone 476 + Phase D + PR #80/#81/#82 Complete: 5-Pillar Celebration Toast Dismiss-Tooltip Discoverability + 40/40 Non-Shrinking UI Entrances + Historic <=380-Line Global src/ Gate Across All 574 Non-types.ts Modules, Steam Deck / Gamepad Analog Right-Stick Smooth Scrolling for Room Decor Picker & Inventor Workbench + emotes-dialogue/keepsake-textures-meadow Splits, Classic JRPG Party Member Joined Celebration Toast & Overworld "party-join" Welcome Watercolor Burst VFX, Permanent Domain-Folded Whole-Repo Architecture & Accessibility Invariants + 95/95 CSS A11y, Rainbow Star Gem Found Celebration Toast Completing 4-Pillar Toast Suite, Field Treasures Hub Repeat-Safe [/] Stepping & Dream Blessings ArrowUp Return, Heart-to-Heart Memory Shared Celebration Toast & Overworld "heart-shared" Burst VFX, Domain-Compressed Test Suite & Sealed Map-Edge Exits, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-29 (Milestone 477 + Phase D + PR #80/#81/#82 Complete: New Party Skill Learned Celebration Toast Across All 20 Party Skills & 4 Tier-3 Signature Ultimates, 6-Pillar Celebration Toast Dismiss-Tooltip Discoverability + 40/40 Non-Shrinking Entrances + Historic <=380-Line Global src/ Gate Across All 574+ Modules, Steam Deck Right-Stick Scroll for Decor Picker & Workbench, Classic JRPG Party Member Joined Toast & Overworld "party-join" Burst VFX, Rainbow Star Gem Found Toast, Field Treasures Repeat-Safe [/] Stepping, Heart-to-Heart Memory Shared Toast & Burst VFX, Domain-Compressed Test Suite & Sealed Map-Edge Exits, Keepsake Dream Blessing Awakened Toast & Boss-Chest Burst VFX, Interactive Field Treasures Dream Blessings Inspector + Battle Peek BLESSINGS Row, Title Screen Live Continue Party Medallions & Pushable-Reset Rewind Burst VFX, Dream Memory Shrine Encore Victory Trophy Card & Sanctuary Starlight Burst VFX, Valley Games Live Star-Trophy Result Ribbon & Overworld New-Best Burst VFX, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8726,6 +8726,39 @@ trunks keep its two exits.
   `overworldCelebrationBurstForTick` (`src/shell/tick-effects.ts`, `<= 218 <= 390`
   lines, prioritized directly below `"level-up"` and above `"gem-found"`) whenever
   Maddie, Sue, or Jordan joins on a live overworld tick.
+- **New Party Skill Learned Celebration Toast** (Milestone 475): extends
+  `createRibbonCelebrationSync` (`src/shell/overworld-feedback.ts`,
+  `349 <= 365 <= 385` lines, widening `world` backwards-compatibly with
+  `Partial<Pick<World, "skills" | "levels" | "party">>`) with a zero-cycle
+  actor-accented die-cut **New Skill Learned** celebration toast
+  (`src/ui/skill-toast.ts` + `src/ui/skill-toast.css`, `158 < 160` lines TS,
+  `123 < 130` lines CSS, routed cleanly into `ui-overlays` with zero imports from
+  `journal-*`, `SKILL_TOAST_DURATION_MS = 4200`, `SkillToastEntry`,
+  `SkillToastProgress`, `formatSkillToastProgress` formatting `N/20` or golden
+  `★ 20/20!`, `formatSkillToastScope` mapping `party` -> `Party`, `all` ->
+  `All Foes`, `splash` -> `Splash`, `ricochet` -> `Ricochet`, `single` -> `1 Foe`,
+  and pure `newlyLearnedSkillToasts(previous, next)` returning `[]` on `null`
+  baseline so loads, resets, and QA warps never fire false toasts while flagging
+  every fighter's 5th Lv 9–12 Tier-3 Signature Ultimate `isTier3: true` matching
+  `isTier3SignatureSkill` 1-to-1 across `Prism Lullaby`, `Sunbeam Nap`,
+  `Bubble Reef Chorus`, and `Trailblazer Campfire`). Renders `<div class="sticker-ui skill-toast is-interactive" role="status" aria-live="polite" aria-atomic="true" tabindex="0">`
+  featuring the character's lazily preloaded `34 px` (`26 px` phone) circular
+  watercolor medallion (`"determined"` for Tier-3 Ultimates, `"happy"` otherwise),
+  `"✦ NEW SKILL LEARNED!"` (or butter-gold `.is-tier3` `"★ TIER-3 ULTIMATE!"`)
+  eyebrow + live `.skill-toast-count` pill, bold skill title (`<Label> ★` on
+  Tier-3) + `<Actor> · Lv <N>` pill, crisp `MP`/`Free` & `Scope` chips, and
+  concise gameplay summary; deferred via `pendingSkills` during active battles
+  (`inBattle`) & cutscenes so it fires right as Fae lands back in the free
+  overworld, with overlay-block dismiss deferral while `data-discovery="open"`,
+  `data-cutscene="open"`, or `data-battle="open"`, instant click/tap & WCAG 2.1.1
+  OS-modifier/repeat-safe `Enter`/`Space`/`Escape` keyboard dismiss, automatic
+  vertical stacking below `.ribbon-toast`/`.blessing-toast`/`.heart-toast`/
+  `.gem-toast`/`.party-toast` via `:has(...)`, compact top-center `874×402` phone
+  touch layout clearing `.touch-menu` and `.sticker-dialogue`, non-shrinking
+  `translateY`/`translate` + `opacity` `@keyframes`, `#6b9e56` `:focus-visible`,
+  guarded `@media (hover: hover) and (pointer: fine)` hover, dual Reduced Motion,
+  `-webkit-touch-callout: none`, and defensive hiding across all 13 full-screen
+  overlays plus `:root[data-battle="open"]`.
 - **Valley Sky Almanac** (Elevation Track E17, Milestone 183, Owner-Unlocked
   §13; upgraded in Milestones 322, 326 & 409): storybook weather picker modal
   (`src/ui/journal-weather.ts` + pure zero-cycle `src/ui/journal-weather-art.ts`

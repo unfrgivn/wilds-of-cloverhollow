@@ -5,6 +5,7 @@ import { evaluateKeepsakeBlessings, type KeepsakeBlessingSummary } from "../core
 import { heartToHeartSummary, type HeartToHeartSummary } from "../core/heart-to-hearts";
 import { journalStarGems, type StarGemEntry } from "../core/journal-progress";
 import { evaluateMeritRibbons, newlyEarnedRibbons, type MeritRibbonSummary } from "../core/ribbons";
+import { evaluatePartySkillBook, type PartySkillBookSummary } from "../core/skills";
 import type { CompanionAudioEffect } from "../platform/audio";
 import { findPettableCompanion, findRestSpot, type RestSpot } from "../render/companions";
 import { BOSS_CHEST_SPECS } from "../render/boss-chest-math";
@@ -19,6 +20,9 @@ import {
   createPartyToast, newlyJoinedPartyMembers, type PartyToastMemberSpec,
 } from "../ui/party-toast";
 import { createRibbonToast } from "../ui/ribbon-toast";
+import {
+  createSkillToast, newlyLearnedSkillToasts, type SkillToastEntry, type SkillToastProgress,
+} from "../ui/skill-toast";
 
 export {
   captureAreaPostcard, createAreaBannerTracker, deliverAreaPostcard, resolveAreaBannerContext,
@@ -207,9 +211,10 @@ export function hasNewlyJoinedPartyMember(
   ).length > 0;
 }
 
-/** Watches live ticks for newly earned Ribbons, Blessings, Heart-to-Hearts, Gems & Friends. */
+/** Watches live ticks for Ribbons, Blessings, Hearts, Gems, Party Joins & Learned Skills. */
 export function createRibbonCelebrationSync(
-  world: Pick<World, "stickers" | "arcade" | "storyVariable">,
+  world: Pick<World, "stickers" | "arcade" | "storyVariable"> &
+    Partial<Pick<World, "skills" | "levels" | "party">>,
   uiRoot: HTMLElement,
   onEarned: () => void,
 ): RibbonCelebrationSync {
@@ -218,24 +223,30 @@ export function createRibbonCelebrationSync(
   const heartToast = createHeartToast(uiRoot);
   const gemToast = createGemToast(uiRoot);
   const partyToast = createPartyToast(uiRoot);
+  const skillToast = createSkillToast(uiRoot);
   let lastSummary: MeritRibbonSummary | null = null;
   let lastBlessings: KeepsakeBlessingSummary | null = null;
   let lastHearts: HeartToHeartSummary | null = null;
   let lastGems: StarGemEntry[] | null = null;
   let lastPartyIds: string[] | null = null;
+  let lastSkillBook: PartySkillBookSummary | null = null;
   let pendingGems: { entries: StarGemEntry[]; progress: GemToastProgress } | null = null;
   let pendingParty: { members: PartyToastMemberSpec[]; partySize: number } | null = null;
+  let pendingSkills: { entries: SkillToastEntry[]; progress: SkillToastProgress } | null = null;
   let lastSnapshot: {
     stickers: State["stickers"]; prizes: State["prizes"]; caughtFish: State["caughtFish"];
     ink: string; party: State["party"]; encore: State["encore"];
     decor: State["decor"]; puzzles: State["puzzles"]; taco: number; cutscene: boolean;
+    xp: number; inBattle: boolean;
   } | null = null;
 
   const reset = (): void => {
     lastSummary = null; lastBlessings = null; lastHearts = null;
-    lastGems = null; lastPartyIds = null; pendingGems = null; pendingParty = null;
+    lastGems = null; lastPartyIds = null; lastSkillBook = null;
+    pendingGems = null; pendingParty = null; pendingSkills = null;
     lastSnapshot = null;
-    toast.clear(); blessingToast.clear(); heartToast.clear(); gemToast.clear(); partyToast.clear();
+    toast.clear(); blessingToast.clear(); heartToast.clear(); gemToast.clear();
+    partyToast.clear(); skillToast.clear();
   };
 
   return {
@@ -244,13 +255,15 @@ export function createRibbonCelebrationSync(
       if (!live || state.tick <= previousTick) return;
       const taco = records.taco ?? 0;
       const cutscene = state.cutscene !== undefined;
+      const inBattle = state.battle !== null;
       if (
         lastSnapshot !== null &&
         lastSnapshot.stickers === state.stickers && lastSnapshot.prizes === state.prizes &&
         lastSnapshot.caughtFish === state.caughtFish && lastSnapshot.ink === state.ink &&
         lastSnapshot.party === state.party && lastSnapshot.encore === state.encore &&
         lastSnapshot.decor === state.decor && lastSnapshot.puzzles === state.puzzles &&
-        lastSnapshot.taco === taco && lastSnapshot.cutscene === cutscene
+        lastSnapshot.taco === taco && lastSnapshot.cutscene === cutscene &&
+        lastSnapshot.xp === state.xp && lastSnapshot.inBattle === inBattle
       ) return;
       let chimed = false;
       const chime = (): void => { if (!chimed) { chimed = true; onEarned(); } };
@@ -305,12 +318,31 @@ export function createRibbonCelebrationSync(
         partyToast.enqueue(pendingParty.members, pendingParty.partySize);
         pendingParty = null; chime();
       }
+      if (world.skills !== undefined && world.levels !== undefined) {
+        const nextBook = evaluatePartySkillBook(
+          { skills: world.skills, levels: world.levels, party: world.party ?? {} }, state,
+        );
+        const learned = newlyLearnedSkillToasts(lastSkillBook, nextBook);
+        if (learned.length > 0) {
+          const progress: SkillToastProgress = {
+            learned: nextBook.learnedTotal, total: nextBook.totalSkills,
+          };
+          if (cutscene || inBattle) {
+            pendingSkills = { entries: [...(pendingSkills?.entries ?? []), ...learned], progress };
+          } else { skillToast.enqueue(learned, progress); chime(); }
+        }
+        if (!cutscene && !inBattle && pendingSkills !== null) {
+          skillToast.enqueue(pendingSkills.entries, pendingSkills.progress);
+          pendingSkills = null; chime();
+        }
+        lastSkillBook = nextBook;
+      }
       lastSummary = nextSummary; lastBlessings = nextBlessings;
       lastGems = nextGems; lastPartyIds = nextPartyIds;
       lastSnapshot = {
         stickers: state.stickers, prizes: state.prizes, caughtFish: state.caughtFish,
         ink: state.ink, party: state.party, encore: state.encore,
-        decor: state.decor, puzzles: state.puzzles, taco, cutscene,
+        decor: state.decor, puzzles: state.puzzles, taco, cutscene, xp: state.xp, inBattle,
       };
     },
   };

@@ -27,6 +27,19 @@ export function isTier3SignatureSkill(index: number, total: number): boolean {
   return total >= 5 && index === total - 1;
 }
 
+/** Formats an accessible, hover-ready summary for a Party Skill Book card. */
+export function formatSkillCardSummary(skill: SkillBookEntry, actorJoined: boolean): string {
+  const kind = skill.kind === "spell" ? "Spell" : "Attack";
+  const cost = skill.mpCost > 0 ? `${skill.mpCost} MP` : "Free";
+  const scope = SCOPE_LABELS[skill.scope];
+  const unlock = skill.learned
+    ? `Learned at Lv ${skill.unlockLevel}`
+    : actorJoined
+      ? `Unlocks at Lv ${skill.unlockLevel}`
+      : "Join party to unlock";
+  return `${skill.label} (${kind}, ${cost}, ${scope}) — ${unlock}: ${skill.summary}`;
+}
+
 export function buildSkillCard(
   skill: SkillBookEntry,
   actorJoined: boolean,
@@ -35,7 +48,9 @@ export function buildSkillCard(
   const stateCls = skill.learned ? "is-learned" : "is-locked";
   const cls = `journal-skill-card ${stateCls}${signature ? " is-signature" : ""}`;
   const card = element("article", cls);
+  const summary = formatSkillCardSummary(skill, actorJoined);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
+  setAttribute(card, "aria-label", summary); setAttribute(card, "title", summary);
   setAttribute(card, "data-skill", skill.id); setAttribute(card, "data-kind", skill.kind);
   setAttribute(card, "data-learned", String(skill.learned));
   if (signature) setAttribute(card, "data-tier", "3");

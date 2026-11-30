@@ -46,8 +46,13 @@ function makeButton(className: string, ariaLabel: string, text: string): HTMLBut
 function buildEncoreTile(entry: JournalEncoreEntry, revealed: boolean): HTMLElement {
   const accent = BOSS_ACCENTS[entry.id] ?? "#d9a441";
   const tile = element("article", `journal-encore-tile ${entry.won ? "is-won" : "is-open"}`);
+  const summary = entry.won
+    ? `${entry.title} — ${entry.stars}/${entry.maxStars} Stars · ${entry.trophyName}`
+    : `${entry.title} — Unchallenged · Visit Sanctuary Shrine`;
   tile.tabIndex = 0;
   setAttribute(tile, "role", "listitem");
+  setAttribute(tile, "aria-label", summary);
+  setAttribute(tile, "title", summary);
   setAttribute(tile, "data-encore-boss", entry.id);
   setAttribute(tile, "data-encore-state", entry.won ? "won" : "open");
   if (entry.won) tile.style.borderLeftColor = accent;

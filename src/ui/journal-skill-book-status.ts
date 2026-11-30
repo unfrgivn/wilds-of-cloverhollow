@@ -124,21 +124,28 @@ export function createSkillBookStatusStrip(): SkillBookStatusStrip {
     const readout = formatXpProgressReadout(xp);
     setText(lvlPill, `Lv ${actor.level}`);
     setAttribute(xpTrack, "aria-valuenow", String(xp.percent));
+    setAttribute(xpTrack, "aria-valuetext", readout);
     setAttribute(
       xpTrack,
       "aria-label",
       `${actor.name} Level ${actor.level} experience: ${readout}`,
     );
+    setAttribute(xpTrack, "title", `${actor.name} Lv ${actor.level}: ${readout}`);
     xpFill.style.width = `${xp.percent}%`;
     xpFill.classList.toggle("is-max", xp.isMaxLevel);
     setText(xpText, readout);
 
     setAttribute(statsList, "aria-label", `${actor.name} battle stats`);
     setText(lifeStat, `♥ ${stats.lifeMax} Life`);
+    setAttribute(lifeStat, "title", `Maximum Life leaves: ${stats.lifeMax}`);
     setText(energyStat, `⚡ ${stats.energyMax} En`);
+    setAttribute(energyStat, "title", `Maximum Energy bolts: ${stats.energyMax}`);
     setText(mpStat, `✦ ${stats.magicMax} MP`);
+    setAttribute(mpStat, "title", `Maximum Magic stars: ${stats.magicMax}`);
     setText(powerStat, `★ ${stats.power} Pwr`);
+    setAttribute(powerStat, "title", `Base Soothe power: ${stats.power}`);
     setText(guardStat, `🛡 ${stats.guard} Grd`);
+    setAttribute(guardStat, "title", `Calm defense guard: ${stats.guard}`);
   };
 
   return { root, sync };

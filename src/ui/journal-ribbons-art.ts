@@ -51,6 +51,22 @@ export function ribbonGridColumnCount(viewportWidth: number): number {
   return viewportWidth <= 720 ? 2 : 5;
 }
 
+export type RibbonNumericProgress = { current: number; total: number; percent: number };
+
+/**
+ * Parses multi-step ribbon progress text (e.g. `"5/13"`) into clamped numeric progress.
+ * Returns `null` for single-step (`total <= 1`) or non-numeric strings.
+ */
+export function parseRibbonProgress(progressText: string): RibbonNumericProgress | null {
+  const match = /^(\d+)\s*\/\s*(\d+)/.exec(progressText.trim());
+  if (match === null) return null;
+  const rawCurrent = Number(match[1]);
+  const total = Number(match[2]);
+  if (!Number.isFinite(rawCurrent) || !Number.isFinite(total) || total <= 1) return null;
+  const current = Math.max(0, Math.min(total, rawCurrent));
+  return { current, total, percent: Math.round((current / total) * 100) };
+}
+
 type RibbonMotif = "heart" | "star" | "gem" | "wave" | "crown";
 
 const ROSETTE_PATH =

@@ -9,19 +9,13 @@ import {
 import type { GuidingButterflySummonMeta } from "../render/guiding-butterfly";
 import { element, setStyle, setText } from "./dom";
 import {
-  butterflyBadgeIcon,
-  formatMaddieRouteBreadcrumbs,
-  isMaddieHintDismissKey,
-  pawCompassIcon,
+  butterflyBadgeIcon, formatMaddieRouteBreadcrumbs, isMaddieHintDismissKey, pawCompassIcon,
   type MaddieHintDismissKeyEvent,
 } from "./maddie-hint-icons";
 import { createPortraitMedallion, preloadPortraitMedallions } from "./portrait-medallion";
 
 export {
-  butterflyBadgeIcon,
-  formatMaddieRouteBreadcrumbs,
-  isMaddieHintDismissKey,
-  pawCompassIcon,
+  butterflyBadgeIcon, formatMaddieRouteBreadcrumbs, isMaddieHintDismissKey, pawCompassIcon,
   type MaddieHintDismissKeyEvent,
 };
 
@@ -29,11 +23,8 @@ export const MADDIE_HINT_DURATION_MS = 5500;
 const MADDIE_HINT_FADE_MS = 320;
 
 export type MaddieHintShowOptions = {
-  durationMs?: number;
-  chapter?: string;
-  whereNext?: string;
-  whatToDo?: string;
-  routeNames?: readonly string[];
+  durationMs?: number; chapter?: string; whereNext?: string;
+  whatToDo?: string; routeNames?: readonly string[];
 };
 
 export type MaddieHintControl = {

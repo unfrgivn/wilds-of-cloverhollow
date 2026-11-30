@@ -25,7 +25,6 @@ export type FullscreenMapOptions = {
   onVisibilityChange?: (open: boolean) => void; onSelectLand?: (landId: string | null) => void;
   onFilterChange?: (filter: AtlasFilter) => void; onStep?: () => void;
 };
-
 export type FullscreenMapOverlay = {
   root: HTMLDivElement;
   open: (view: JournalMapView | null, trigger?: HTMLElement | null) => void;
@@ -35,9 +34,7 @@ export type FullscreenMapOverlay = {
   stepFilter: (delta: -1 | 1) => boolean; stepLand: (delta: -1 | 1) => boolean;
   centerOnGoal: () => boolean;
 };
-
 const LANDMARKS_AUTO_ZOOM = 1.15;
-
 export function createFullscreenMapOverlay(options?: FullscreenMapOptions): FullscreenMapOverlay {
   const overlay = element("div", "map-fs-overlay");
   overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
@@ -110,7 +107,6 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     hud.syncInspector({ view: latestView, pins: latestPins, landmarks: latestLandmarks,
       activeFilter, selection });
   };
-
   const applyViewport = (next: MapViewport, smooth: boolean): void => {
     const { w, h } = viewSize(); vp = clampMapViewport(next, w, h);
     world.classList.toggle("is-animating", smooth);
@@ -194,7 +190,6 @@ export function createFullscreenMapOverlay(options?: FullscreenMapOptions): Full
     onFit: fitAll, onCenterMe: centerOnFae, onCenterGoal: centerOnGoal,
   });
   overlay.append(viewport, hud.topLeft, hud.topRight, hud.inspectorWrap, hud.controls);
-
   const renderWorld = (view: JournalMapView): void => {
     latestView = view; latestPins = resolveAtlasPins(view); latestLandmarks = view.landmarks ?? [];
     const nextLandsSig = view.lands

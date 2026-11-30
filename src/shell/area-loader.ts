@@ -2,9 +2,7 @@ import type { Area, State, World } from "../core";
 import type { GameView } from "../render/view";
 import { vignetteEnvelope } from "../render/fade";
 import {
-  classifyTravelVignette,
-  shouldShowTravelVignette,
-  travelMarkerMotion,
+  classifyTravelVignette, shouldShowTravelVignette, travelMarkerMotion,
   type TravelVignetteSpec,
 } from "../render/travel-vignette";
 import type { TravelOverlayView } from "../ui/travel-overlay";
@@ -138,13 +136,8 @@ export function createAreaLoader<TState extends Pick<State, "area" | "battle">>(
     const motion = travelMarkerMotion(activeVignette.spec.mode, env.progress);
     overlayShown = true;
     hooks.render({
-      visible: true,
-      spec: activeVignette.spec,
-      opacity: env.opacity,
-      scale: env.scale,
-      progressPct: motion.progressPct,
-      bobY: motion.bobY,
-      tiltDeg: motion.tiltDeg,
+      visible: true, spec: activeVignette.spec, opacity: env.opacity, scale: env.scale,
+      progressPct: motion.progressPct, bobY: motion.bobY, tiltDeg: motion.tiltDeg,
     });
   };
 

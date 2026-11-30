@@ -99,16 +99,9 @@ export function isOverworldTap(
  * and without hold-steering already walking Fae while the button was held.
  */
 export function isOverworldGroundTap(
-  downPoint: Point,
-  upPoint: Point,
-  elapsedMs: number,
-  downPlayer: Point | null,
-  upPlayer: Point | null,
-  options?: {
-    maxDurationMs?: number;
-    maxDrag?: number;
-    maxPlayerTravel?: number;
-  },
+  downPoint: Point, upPoint: Point, elapsedMs: number,
+  downPlayer: Point | null, upPlayer: Point | null,
+  options?: { maxDurationMs?: number; maxDrag?: number; maxPlayerTravel?: number },
 ): boolean {
   const maxDurationMs = options?.maxDurationMs ?? DEFAULT_OVERWORLD_TAP_DURATION_MS;
   const maxDrag = options?.maxDrag ?? DEFAULT_OVERWORLD_TAP_DRAG;

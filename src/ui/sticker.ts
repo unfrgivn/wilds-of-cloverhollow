@@ -246,6 +246,8 @@ export function createDialogueBox(root: HTMLElement): {
         choices.append(element);
       }
       if (element.textContent !== choice.text) element.textContent = choice.text;
+      const nextTitle = index < 6 ? `${choice.text} (${index + 1})` : choice.text;
+      if (element.title !== nextTitle) element.title = nextTitle;
       const selectedAttr = String(index === view.selected);
       if (element.getAttribute("aria-selected") !== selectedAttr) {
         element.setAttribute("aria-selected", selectedAttr);

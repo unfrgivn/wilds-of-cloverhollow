@@ -60,16 +60,10 @@ export type PuzzleGoalDef = {
 };
 
 export type AreaPuzzles = {
-  pushables?: PushableDef[];
-  plates?: PressurePlateDef[];
-  emitters?: PrismEmitterDef[];
-  mirrors?: PrismMirrorDef[];
-  receivers?: PrismReceiverDef[];
-  bells?: ResonanceBellDef[];
-  grapples?: GrapplePostDef[];
-  bridges?: VineBridgeDef[];
-  steppingStones?: SteppingStoneGroupDef[];
-  goals?: PuzzleGoalDef[];
+  pushables?: PushableDef[]; plates?: PressurePlateDef[]; emitters?: PrismEmitterDef[];
+  mirrors?: PrismMirrorDef[]; receivers?: PrismReceiverDef[]; bells?: ResonanceBellDef[];
+  grapples?: GrapplePostDef[]; bridges?: VineBridgeDef[];
+  steppingStones?: SteppingStoneGroupDef[]; goals?: PuzzleGoalDef[];
 };
 
 export type PushableLiveState = { x: number; y: number; sliding?: { dx: number; dy: number } };

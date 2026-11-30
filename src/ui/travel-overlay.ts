@@ -199,11 +199,8 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   destDot.append(makeStarPin());
 
   const preloaded = new Set<string>();
-  let visible = false;
-  let lastAssetUrl = "";
-  let lastMode: TravelMode | null = null;
-  let lastWeather: ActiveWeatherKind | null = null;
-  let lastPartyKey = "";
+  let visible = false, lastAssetUrl = "", lastPartyKey = "";
+  let lastMode: TravelMode | null = null, lastWeather: ActiveWeatherKind | null = null;
   let skipHandler: ((source: "pointer" | "key") => void) | null = null;
 
   const preload = (assetUrl: string): void => {
@@ -325,8 +322,7 @@ export function createTravelOverlay(root: HTMLElement): TravelOverlayController 
   }
 
   return {
-    preload, render, hide,
-    isVisible: () => visible,
+    preload, render, hide, isVisible: () => visible,
     onSkip: (handler) => { skipHandler = handler; },
   };
 }

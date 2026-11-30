@@ -16,27 +16,13 @@ export type HudHintKeys = {
 export function hudHintKeys(mode: HudInputMode): HudHintKeys {
   if (mode === "gamepad") {
     return {
-      interact: "A",
-      journal: "Y",
-      lantern: "X",
-      flute: "RB",
-      lasso: "LB",
-      askMaddie: "R3",
-      mute: "M",
-      photo: "View",
-      guide: "View",
+      interact: "A", journal: "Y", lantern: "X", flute: "RB", lasso: "LB",
+      askMaddie: "R3", mute: "M", photo: "View", guide: "View",
     };
   }
   return {
-    interact: "Z",
-    journal: "J",
-    lantern: "L",
-    flute: "F",
-    lasso: "R",
-    askMaddie: "H",
-    mute: "M",
-    photo: "P",
-    guide: "I",
+    interact: "Z", journal: "J", lantern: "L", flute: "F", lasso: "R",
+    askMaddie: "H", mute: "M", photo: "P", guide: "I",
   };
 }
 

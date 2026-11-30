@@ -15,7 +15,6 @@ export {
 };
 
 const BOOKMARK_SLOTS: readonly SlotIndex[] = [1, 2, 3];
-
 export type SaveBookmarksCallbacks = {
   onPlay: (slot: SlotIndex) => void; onStartFresh: (slot: SlotIndex) => void;
   onCopy: (from: SlotIndex, to: SlotIndex) => void; onErase: (slot: SlotIndex) => void;
@@ -30,19 +29,16 @@ export type SaveBookmarksOverlay = {
 };
 
 type NavAction = "up" | "down" | "left" | "right" | "confirm" | "cancel";
-
 const stepSlot = (slot: SlotIndex, delta: -1 | 1): SlotIndex =>
   BOOKMARK_SLOTS[(BOOKMARK_SLOTS.indexOf(slot) + delta + 3) % 3] ?? 1;
 const cardForSlot = (view: SaveBookmarksView, slot: SlotIndex): SaveBookmarkCardView =>
   view.slots[slot - 1] ?? view.slots[0];
-
 export function createSaveBookmarks(
   root: HTMLElement, callbacks: SaveBookmarksCallbacks): SaveBookmarksOverlay {
   let openFlag = false; let needsInitialFocus = false; let selectedSlot: SlotIndex = 1;
   let prompt: PromptState = null; let triggerEl: HTMLElement | null = null;
   let promptTriggerEl: HTMLElement | null = null; let lastView: SaveBookmarksView | null = null;
   let lastSignature: string | null = null; let statusText = "";
-
   const overlay = hiddenEl("section", "save-bookmarks-overlay", root);
   attrs(overlay, {
     role: "dialog", "aria-modal": "true", "aria-labelledby": "save-bookmarks-title",
@@ -163,8 +159,7 @@ export function createSaveBookmarks(
   closeBtn.addEventListener("click", () => callbacks.onClose());
   overlay.addEventListener("click", (e) => {
     if (e.target !== overlay) return;
-    if (prompt !== null) dismissPrompt();
-    else callbacks.onClose();
+    if (prompt !== null) dismissPrompt(); else callbacks.onClose();
   });
   promptOverlay.addEventListener("click", (e) => {
     if (e.target === promptOverlay) dismissPrompt();
@@ -224,7 +219,6 @@ export function createSaveBookmarks(
       } else cardPrimaryButton(selectedSlot).click();
     }
   };
-
   return {
     isOpen: () => openFlag,
     open: (trigger) => {

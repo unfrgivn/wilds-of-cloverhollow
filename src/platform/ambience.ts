@@ -1,9 +1,7 @@
 import type { AmbienceBed } from "../core";
 import { createAmbienceAccents } from "./ambience-accents";
 import {
-  AMBIENCE_JOURNAL_FILTER_HZ,
-  AMBIENCE_JOURNAL_GAIN_SCALE,
-  AMBIENCE_OPEN_FILTER_HZ,
+  AMBIENCE_JOURNAL_FILTER_HZ, AMBIENCE_JOURNAL_GAIN_SCALE, AMBIENCE_OPEN_FILTER_HZ,
 } from "./music-mix";
 import { createWeatherAmbienceLayer, type ActiveWeatherKind } from "./weather-ambience";
 
@@ -76,13 +74,7 @@ function createPinkNoiseBuffer(context: AudioContext): AudioBuffer {
   const fadeSamples = Math.min(2048, Math.floor(length / 8));
   for (let ch = 0; ch < 2; ch += 1) {
     const out = buffer.getChannelData(ch);
-    let b0 = 0;
-    let b1 = 0;
-    let b2 = 0;
-    let b3 = 0;
-    let b4 = 0;
-    let b5 = 0;
-    let b6 = 0;
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
     for (let i = 0; i < length; i += 1) {
       const white = Math.random() * 2 - 1;
       b0 = 0.99886 * b0 + white * 0.0555179;

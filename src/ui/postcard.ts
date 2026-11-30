@@ -133,9 +133,7 @@ export function createPhotoToast(root: HTMLElement): {
 
 /** Crisp warm-cream shutter flash overlay used when snapping a Photo Mode postcard. */
 export function createShutterFlash(root: HTMLElement): {
-  trigger: () => void;
-  hide: () => void;
-  count: () => number;
+  trigger: () => void; hide: () => void; count: () => number;
 } {
   const node = element("div", "photo-shutter-flash");
   node.setAttribute("aria-hidden", "true");
@@ -242,12 +240,9 @@ export function createPhotoTouchBar(
     onCycleFrame?: () => void; onCycleStamp?: () => void;
   },
 ): {
-  element: HTMLDivElement;
-  onCycleWeather: (handler: () => void) => void;
-  setCanWeather: (can: boolean) => void;
-  onGrid: (handler: () => void) => void;
-  setGridActive: (active: boolean) => void;
-  onCycleFrame: (handler: () => void) => void;
+  element: HTMLDivElement; onCycleWeather: (handler: () => void) => void;
+  setCanWeather: (can: boolean) => void; onGrid: (handler: () => void) => void;
+  setGridActive: (active: boolean) => void; onCycleFrame: (handler: () => void) => void;
   onCycleStamp: (handler: () => void) => void;
 } {
   const bar = element("div", "photo-touch-bar", root);

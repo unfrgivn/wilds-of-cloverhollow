@@ -229,13 +229,9 @@ export function createJournalBadgesShowcase(options?: {
     return true;
   };
 
-  const syncTriggers = (
-    view: JournalBadgesRenderView | undefined,
-    anchor?: Element,
-  ): void => {
+  const syncTriggers = (view: JournalBadgesRenderView | undefined, anchor?: Element): void => {
     const show = view !== undefined;
-    treasuresBtn.hidden = !show;
-    banner.hidden = !show;
+    treasuresBtn.hidden = !show; banner.hidden = !show;
     if (anchor !== undefined) syncAttachedAfter(anchor, banner, show);
     if (view !== undefined) {
       const aria =
@@ -249,14 +245,11 @@ export function createJournalBadgesShowcase(options?: {
     }
     sync(view);
   };
-
   filterAll.addEventListener("click", () => setFilter("all"));
   filterOwned.addEventListener("click", () => setFilter("owned"));
   filterShop.addEventListener("click", () => setFilter("shop"));
   closeBtn.addEventListener("click", close);
-  overlay.addEventListener("click", (event) => {
-    if (event.target === overlay) close();
-  });
+  overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
 
   return {
     overlay, banner, treasuresBtn,

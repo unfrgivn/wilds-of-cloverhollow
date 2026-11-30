@@ -48,7 +48,6 @@ export const HEADER_CHRONICLE_MARKUP =
   'stroke-width="1.2" stroke-linejoin="round"/>' +
   '<path d="M 6.2 3.2 L 6.9 4.9 L 8.6 5.6 L 6.9 6.3 L 6.2 8 L 5.5 6.3 L 3.8 5.6 ' +
   'L 5.5 4.9 Z" fill="#ffe175" stroke="#47321f" stroke-width="0.9" stroke-linejoin="round"/>';
-
 const CLUE_FOUND_MARKUP =
   '<circle cx="13.8" cy="13.8" r="6.8" fill="#e8dcfa" stroke="#47321f" stroke-width="1.7"/>' +
   '<circle cx="11.6" cy="11.6" r="1.8" fill="#fffdf8" opacity="0.9"/>' +
@@ -57,14 +56,12 @@ const CLUE_FOUND_MARKUP =
   '<path d="M 24.4 5.2 L 25.3 7.4 L 27.5 8.3 L 25.3 9.2 L 24.4 11.4 L 23.5 9.2 ' +
   'L 21.3 8.3 L 23.5 7.4 Z" fill="#ffe175" stroke="#47321f" stroke-width="1" ' +
   'stroke-linejoin="round"/>';
-
 const CLUE_HIDDEN_MARKUP =
   '<rect x="6" y="8.4" width="20" height="15.2" rx="2.6" fill="#f7f0e0" stroke="#47321f" ' +
   'stroke-opacity="0.72" stroke-width="1.5" stroke-dasharray="2.4 1.8"/>' +
   '<path d="M 7.2 10 L 16 16.8 L 24.8 10" fill="none" stroke="#5a4028" ' +
   'stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>' +
   '<circle cx="16" cy="16.8" r="2.2" fill="#e2d1f4" stroke="#5a4028" stroke-width="1.15"/>';
-
 function makeSvg(className: string, markup: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", className); svg.setAttribute("viewBox", "0 0 32 32");
@@ -106,7 +103,6 @@ function buildQuestCard(quest: TownQuestEntry): HTMLElement {
   element("p", "journal-quest-reward", card).textContent = `✦ Reward: ${quest.rewardNote}`;
   return card;
 }
-
 function buildClueCard(clue: MysteryClueEntry): HTMLElement {
   const card = element("article", `journal-clue-card ${clue.found ? "is-found" : "is-unfound"}`);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");
@@ -122,7 +118,6 @@ function buildClueCard(clue: MysteryClueEntry): HTMLElement {
   element("p", "journal-clue-note", copy).textContent = clue.found ? clue.note : clue.hint;
   return card;
 }
-
 function buildSceneCard(sc: StorySceneEntry): HTMLElement {
   const card = element("article", `journal-scene-card ${sc.seen ? "is-seen" : "is-unseen"}`);
   card.tabIndex = 0; setAttribute(card, "role", "listitem");

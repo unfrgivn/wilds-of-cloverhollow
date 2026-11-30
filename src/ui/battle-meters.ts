@@ -123,8 +123,7 @@ type PortraitSlot = {
 export type BattlePortraitStrip = {
   root: HTMLDivElement;
   render: (
-    items: readonly BattlePortraitItem[],
-    partyVitals?: readonly BattleMemberVitalsView[],
+    items: readonly BattlePortraitItem[], partyVitals?: readonly BattleMemberVitalsView[],
   ) => void;
 };
 
@@ -166,16 +165,10 @@ export function describeBattlePartyCard(
       ? `${moodLabel}, low HP`
       : moodLabel;
   return {
-    name: item.name,
-    healthState,
-    resting,
-    showAlert: healthState === "danger",
-    hpText: `HP ${lifeAttr}`,
-    mpText: `MP ${magicAttr}`,
-    enText: `EN ${energyAttr}`,
+    name: item.name, healthState, resting, showAlert: healthState === "danger",
+    hpText: `HP ${lifeAttr}`, mpText: `MP ${magicAttr}`, enText: `EN ${energyAttr}`,
     hpWidth: resting ? "0%" : pctWidth(member.life, member.lifeMax),
-    mpWidth: pctWidth(member.magic, member.magicMax),
-    mpEmpty: member.magic <= 0,
+    mpWidth: pctWidth(member.magic, member.magicMax), mpEmpty: member.magic <= 0,
     ariaLabel: `${item.name}: ${stateCue}, HP ${lifeAttr}, EN ${energyAttr}, MP ${magicAttr}`,
   };
 }

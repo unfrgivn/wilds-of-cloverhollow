@@ -5,33 +5,17 @@ import {
   type AtmosphereOptions, type AtmosphereParticle,
 } from "./atmosphere-shared";
 
-type SunbeamSpec = {
-  base: number;
-  amp: number;
-  freq: number;
-  phase: number;
-  tint: number;
-};
+type SunbeamSpec = { base: number; amp: number; freq: number; phase: number; tint: number };
 
 function addSunbeams(
-  out: AtmosphereParticle[],
-  beams: readonly [number, number, number][],
-  tick: number,
-  spec: SunbeamSpec,
+  out: AtmosphereParticle[], beams: readonly [number, number, number][],
+  tick: number, spec: SunbeamSpec,
 ): void {
   beams.forEach(([bx, by, scale], i) => {
     const alpha = spec.base + spec.amp * Math.sin(tick * spec.freq + i * spec.phase);
     out.push({
-      layer: "over",
-      texture: "sunbeam",
-      blend: "add",
-      x: bx,
-      y: by,
-      scaleX: scale,
-      scaleY: scale,
-      rotation: 0,
-      alpha: clamp01(alpha),
-      tint: spec.tint,
+      layer: "over", texture: "sunbeam", blend: "add", x: bx, y: by,
+      scaleX: scale, scaleY: scale, rotation: 0, alpha: clamp01(alpha), tint: spec.tint,
     });
   });
 }

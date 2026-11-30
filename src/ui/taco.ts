@@ -29,26 +29,18 @@ export type TacoInfo = {
 // on the woven placemat, four direct-click/tap painted topping bowls, and the
 // bottom counter caption bar.
 export function createTaco(
-  root: HTMLElement,
-  art: (frame: string) => AtlasImage | null,
-  calibration: TacoCalibration,
-  image: string,
-  onPickTopping: (topping: TacoTopping) => void = () => undefined,
-  onConfirmHold: (held: boolean) => void = () => undefined,
-  onCancel: () => void = () => undefined,
+  root: HTMLElement, art: (frame: string) => AtlasImage | null, calibration: TacoCalibration,
+  image: string, onPickTopping: (topping: TacoTopping) => void = () => undefined,
+  onConfirmHold: (held: boolean) => void = () => undefined, onCancel: () => void = () => undefined,
 ): {
   render: (
-    view: TacoView | null,
-    record?: ArcadeRecordBadge | null,
-    inputMode?: HudInputMode,
+    view: TacoView | null, record?: ArcadeRecordBadge | null, inputMode?: HudInputMode,
   ) => void;
   info: () => TacoInfo | null;
 } {
   const overlay = element("section", "taco-overlay", root);
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Chef Mateo's Taco Truck Kitchen");
-  overlay.hidden = true;
+  overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Chef Mateo's Taco Truck Kitchen"); overlay.hidden = true;
   const popups = createArcadePopupLayer(overlay);
 
   const stage = element("div", "taco-stage", overlay);

@@ -216,10 +216,10 @@ export function createDecorPicker(
       if (!event.repeat) close();
       return consume();
     }
-    const isPrev = code === "BracketLeft" || code === "Comma" ||
-      key === "[" || key === "," || key === "MediaTrackPrevious";
-    const isNext = code === "BracketRight" || code === "Period" ||
-      key === "]" || key === "." || key === "MediaTrackNext";
+    const isPrev = key === "MediaTrackPrevious" || (!event.shiftKey &&
+      (code === "BracketLeft" || code === "Comma" || key === "[" || key === ","));
+    const isNext = key === "MediaTrackNext" || (!event.shiftKey &&
+      (code === "BracketRight" || code === "Period" || key === "]" || key === "."));
     if (!event.repeat && noMod && (isPrev || isNext) && stepRecord(isPrev ? -1 : 1)) {
       return consume();
     }

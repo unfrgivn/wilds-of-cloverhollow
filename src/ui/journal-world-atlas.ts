@@ -1,8 +1,6 @@
 import "./journal-world-atlas.css";
-import {
-  applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
-  modalDigitIndex, stepToolbarButtonFocus,
-} from "./journal-nav";
+import { applyModalScrollKey, cycleIndex, isModalActivateKey, isModalDismissKey, modalBracketDelta,
+  modalDigitIndex, stepToolbarButtonFocus } from "./journal-nav";
 import {
   buildWorldAtlasShell, filterWorldAtlasEntries, focusNextAtlasGridCard, formatExploredAtlasCount,
   isAtlasFocusable, isAtlasVisited, pickUnvisitedAtlasTarget, renderWorldAtlasBody,

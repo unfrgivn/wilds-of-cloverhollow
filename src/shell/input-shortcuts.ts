@@ -60,6 +60,12 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
     deps.onAskMaddie !== undefined && isOverworldFree(ctx, false) &&
     !ctx.photoMode && ctx.state.transition === null && ctx.state.playground?.active === undefined;
 
+  const onFrameOrStamp = (kind: "frame" | "stamp", delta: -1 | 1): void => {
+    deps.clearKeyboardTaps();
+    if (kind === "frame") (deps.onCyclePhotoFrame ?? stepPostcardFrame)(delta);
+    else (deps.onCyclePhotoStamp ?? stepPostcardStamp)(delta);
+    deps.playChoiceMove(); deps.invalidate();
+  };
   const handleKeydown = (event: ShortcutKeyEvent): void => {
     if (matchesClosest(event.target, "input, textarea, select")) return;
     if (lastInputMode !== "keyboard") { lastInputMode = "keyboard"; deps.invalidate(); }
@@ -177,19 +183,8 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       if (photoAction === "grid") {
         event.preventDefault(); deps.clearKeyboardTaps(); deps.onTogglePhotoGrid?.(); return;
       }
-      if (photoAction === "frame") {
-        event.preventDefault(); deps.clearKeyboardTaps();
-        const delta: -1 | 1 = event.shiftKey === true ? -1 : 1;
-        if (deps.onCyclePhotoFrame !== undefined) deps.onCyclePhotoFrame(delta);
-        else stepPostcardFrame(delta);
-        deps.playChoiceMove(); deps.invalidate(); return;
-      }
-      if (photoAction === "stamp") {
-        event.preventDefault(); deps.clearKeyboardTaps();
-        const delta: -1 | 1 = event.shiftKey === true ? -1 : 1;
-        if (deps.onCyclePhotoStamp !== undefined) deps.onCyclePhotoStamp(delta);
-        else stepPostcardStamp(delta);
-        deps.playChoiceMove(); deps.invalidate(); return;
+      if (photoAction === "frame" || photoAction === "stamp") {
+        event.preventDefault(); onFrameOrStamp(photoAction, event.shiftKey ? -1 : 1); return;
       }
       const frameIdx = modalDigitIndex(event, POSTCARD_FRAME_IDS.length);
       const frameId = frameIdx === -1 ? undefined : POSTCARD_FRAME_IDS[frameIdx];
@@ -212,8 +207,8 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
   };
   const handleQaKeydown = (event: ShortcutKeyEvent): void => {
     const qa = deps.qa;
-    if (qa === undefined) return;
-    if ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape") return;
+    if (qa === undefined ||
+      ((event.ctrlKey || event.metaKey || event.altKey) && event.code !== "Escape")) return;
     if (event.code === "KeyQ") {
       if (matchesClosest(event.target, "input, textarea, select") || qa.isConsoleOpen()) return;
       event.preventDefault(); if (event.repeat) return;
@@ -267,9 +262,8 @@ export function createInputShortcuts(deps: InputShortcutsDeps): InputShortcutsCo
       deps.journal.dismissOverlay(); deps.swallow("cancel"); deps.invalidate(); return "swallow";
     }
     if (deps.getBattlePeekOpen() && ctx.titleMode === null &&
-      !ctx.qaMenuOpen && !ctx.qaConsoleOpen) {
-      deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick";
-    }
+      !ctx.qaMenuOpen && !ctx.qaConsoleOpen)
+      { deps.setBattlePeek(false); deps.swallow("cancel"); return "consume-tick"; }
     return "none";
   };
   const bind: InputShortcutsController["bind"] = (target) => {

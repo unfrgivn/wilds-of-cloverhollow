@@ -43,27 +43,21 @@ export function createJournalNavController(host: JournalNavHost): {
   handleKeydown: (event: KeyboardEvent) => void;
 } {
   const optionsControls = (): HTMLElement[] =>
-    [
-      ...host.optionsPage.querySelectorAll<HTMLElement>("button:not([hidden]):not(:disabled)"),
-    ].filter(isElementVisible);
-
-  const inspectableSlots = (): HTMLElement[] =>
-    [
-      ...host.notesPage.querySelectorAll<HTMLElement>(
-        "button.journal-gems:not([hidden]), " +
-          "button.journal-audio:not([hidden]), " +
-          "button.journal-volume-slider:not([hidden]), " +
-          ".journal-camp-target:not([hidden]):not(:disabled), " +
-          ".journal-camp-btn:not([hidden]):not(:disabled), " +
-          ".journal-treat-pill:not([hidden]):not(:disabled)",
-      ),
-      ...host.stickersPage.querySelectorAll<HTMLElement>(
-        ".journal-slot.is-inspectable, " +
-          "button.journal-bestiary-banner:not([hidden]), " +
-          "button.journal-ribbons-banner:not([hidden]), " +
-          "button.journal-pins-banner:not([hidden])",
-      ),
-    ].filter(isElementVisible);
+    [...host.optionsPage.querySelectorAll<HTMLElement>("button:not([hidden]):not(:disabled)")]
+      .filter(isElementVisible);
+  const inspectableSlots = (): HTMLElement[] => [
+    ...host.notesPage.querySelectorAll<HTMLElement>(
+      "button.journal-gems:not([hidden]), button.journal-audio:not([hidden]), " +
+        "button.journal-volume-slider:not([hidden]), " +
+        ".journal-camp-target:not([hidden]):not(:disabled), " +
+        ".journal-camp-btn:not([hidden]):not(:disabled), " +
+        ".journal-treat-pill:not([hidden]):not(:disabled)",
+    ),
+    ...host.stickersPage.querySelectorAll<HTMLElement>(
+      ".journal-slot.is-inspectable, button.journal-bestiary-banner:not([hidden]), " +
+        "button.journal-ribbons-banner:not([hidden]), button.journal-pins-banner:not([hidden])",
+    ),
+  ].filter(isElementVisible);
 
   const scrollActivePage = (deltaY: number): boolean => {
     if (host.book.hidden || host.hasOpenOverlay() || deltaY === 0) return false;

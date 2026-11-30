@@ -41,16 +41,11 @@ export function parseArcade(value: unknown, prizesValue: unknown): ArcadeContent
   field(record(value), file, "arcade");
   const claw = parseClaw(value.claw, file, prizes);
   return {
-    atlas: prizesValue.atlas,
-    claw,
-    skee: parseSkee(value.skee, file),
-    mole: parseMole(value.mole, file),
-    comet: parseComet(value.comet, file),
-    cook: parseCook(value.cook, file),
-    fish: parseFish(value.fish, file),
+    atlas: prizesValue.atlas, claw, skee: parseSkee(value.skee, file),
+    mole: parseMole(value.mole, file), comet: parseComet(value.comet, file),
+    cook: parseCook(value.cook, file), fish: parseFish(value.fish, file),
     taco: parseTaco(value.taco, file),
-    counter: parseCounter(value.counter, file, prizes, claw.heap),
-    prizes,
+    counter: parseCounter(value.counter, file, prizes, claw.heap), prizes,
   };
 }
 

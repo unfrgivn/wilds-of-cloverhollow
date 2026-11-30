@@ -38,40 +38,25 @@ export function thresholdForLevel(thresholds: readonly number[], level: number):
 
 /** Derives the live Cheats-tab values directly from State and ConsoleContext. */
 export function readQaCheatSnapshot(
-  context: ConsoleContext,
-  state: State,
-  partyNames: Readonly<Record<string, string>>,
+  context: ConsoleContext, state: State, partyNames: Readonly<Record<string, string>>,
 ): QaCheatSnapshot {
   const members: QaMemberSummary[] = [
-    {
-      id: "fae",
-      name: "Fae",
-      xp: state.xp,
-      level: levelForThresholds(context.thresholds, state.xp),
-    },
+    { id: "fae", name: "Fae", xp: state.xp,
+      level: levelForThresholds(context.thresholds, state.xp) },
     ...state.party.map((member) => ({
-      id: member.id,
-      name: partyNames[member.id] ?? member.id,
-      xp: member.xp,
+      id: member.id, name: partyNames[member.id] ?? member.id, xp: member.xp,
       level: levelForThresholds(context.thresholds, member.xp),
     })),
   ];
   const flag = (name: string): boolean => inkVariable(context.story, state.ink, name) === true;
   return {
-    coins: state.coins,
-    snacks: state.snacks,
-    tickets: state.tickets,
-    members,
+    coins: state.coins, snacks: state.snacks, tickets: state.tickets, members,
     tools: {
-      lantern: flag(TOOL_VARIABLES.lantern),
-      lasso: flag(TOOL_VARIABLES.lasso),
-      flute: flag(TOOL_VARIABLES.flute),
-      map: flag(TOOL_VARIABLES.map),
+      lantern: flag(TOOL_VARIABLES.lantern), lasso: flag(TOOL_VARIABLES.lasso),
+      flute: flag(TOOL_VARIABLES.flute), map: flag(TOOL_VARIABLES.map),
     },
-    keepsakesOn: KEEPSAKE_VARIABLES.every(flag),
-    gemsAll: STAR_GEM_VARIABLES.every(flag),
-    fishAll:
-      context.fishIds.length > 0 &&
+    keepsakesOn: KEEPSAKE_VARIABLES.every(flag), gemsAll: STAR_GEM_VARIABLES.every(flag),
+    fishAll: context.fishIds.length > 0 &&
       context.fishIds.every((id) => (state.caughtFish?.[id] ?? 0) > 0),
   };
 }

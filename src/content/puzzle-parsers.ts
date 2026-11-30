@@ -24,22 +24,14 @@ function parseBells(value: unknown, file: string): ResonanceBellDef[] | undefine
     const x = number(item, "x", file, `${label}.x`);
     const y = number(item, "y", file, `${label}.y`);
     const rawSeq = item.sequence;
-    field(
-      array(rawSeq) &&
-        rawSeq.length > 0 &&
-        rawSeq.every((note): note is Direction => direction(note)),
-      file,
-      `${label}.sequence`,
-    );
+    field(array(rawSeq) && rawSeq.length > 0 &&
+      rawSeq.every((note): note is Direction => direction(note)), file, `${label}.sequence`);
     const hintLabel = optionalNonEmptyString(item, "hintLabel", file, `${label}.hintLabel`);
     const radius = optionalPositive(item, "radius", file, `${label}.radius`);
     const rawStyle = item.style;
     field(rawStyle === undefined || isBellStyle(rawStyle), file, `${label}.style`);
     return {
-      id,
-      x,
-      y,
-      sequence: [...rawSeq],
+      id, x, y, sequence: [...rawSeq],
       ...(hintLabel === undefined ? {} : { hintLabel }),
       ...(radius === undefined ? {} : { radius }),
       ...(rawStyle === undefined ? {} : { style: rawStyle }),

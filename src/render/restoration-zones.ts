@@ -3,16 +3,11 @@ import type { Point } from "../core";
 export const RESTORATION_ZONE_IDS = [
   "plaza", "park", "bay", "pass", "woods", "school", "hills", "cavern", "enchanted",
 ] as const;
-
 export type RestorationZoneId = (typeof RESTORATION_ZONE_IDS)[number];
-
 export type ChaosDecalFrame =
-  | "chaos_scribble_loop" | "chaos_scribble_zigzag"
-  | "chaos_crumple_patch" | "chaos_fizzy_doodle";
-
+  | "chaos_scribble_loop" | "chaos_scribble_zigzag" | "chaos_crumple_patch" | "chaos_fizzy_doodle";
 export type BloomDecalFrame =
   | "bloom_wildflowers" | "bloom_clover_tuft" | "bloom_meadow_sprig" | "bloom_sunbeam_dew";
-
 export type RestorationDecalSpec = {
   readonly id: string; readonly x: number; readonly y: number;
   readonly chaosFrame: ChaosDecalFrame; readonly bloomFrame: BloomDecalFrame;
@@ -21,7 +16,6 @@ export type RestorationDecalSpec = {
   readonly chaosBlend: "normal" | "multiply"; readonly chaosTint: number;
   readonly bloomBlend: "normal" | "add"; readonly bloomTint: number;
 };
-
 export type RestorationZoneSpec = {
   readonly id: RestorationZoneId; readonly anchor: Point;
   readonly ringColor: number; readonly ringAccent: number;

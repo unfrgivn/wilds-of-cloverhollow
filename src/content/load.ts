@@ -251,18 +251,14 @@ export function loadContent(
   const endingProblems = endingContentErrors(story, areas);
   if (endingProblems.length > 0)
     throw new Error(`content/story/main.ink: ${endingProblems.join("; ")}`);
-  const scheduleProblems = npcScheduleErrors(
-    areas, critters, (name) => storyVariable(initialInk, name),
-  );
+  const scheduleProblems = npcScheduleErrors(areas, critters,
+    (name) => storyVariable(initialInk, name));
   if (scheduleProblems.length > 0)
     throw new Error(`content/areas: ${scheduleProblems.join("; ")}`);
-  const parsedProfiles = parseNpcProfiles(
-    npcProfilesData, characters, areas, critters, party,
-    (name) => storyVariable(initialInk, name),
-  );
+  const parsedProfiles = parseNpcProfiles(npcProfilesData, characters, areas, critters, party,
+    (name) => storyVariable(initialInk, name));
   const npcProfiles: Record<string, NpcProfile> = Object.fromEntries(
-    parsedProfiles.profiles.map((profile) => [profile.id, profile]),
-  );
+    parsedProfiles.profiles.map((profile) => [profile.id, profile]));
   const cutsceneCtx = {
     areas, characters, party, story,
     storyVariable: (name: string) => storyVariable(initialInk, name),

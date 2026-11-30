@@ -204,11 +204,11 @@ export function createWorkbench(root: HTMLElement, deps: WorkbenchDeps): Workben
       if (event.repeat !== true) close(false);
       return stop();
     }
-    if (code === "BracketLeft" || code === "PageUp") {
+    if ((!event.shiftKey && code === "BracketLeft") || code === "PageUp") {
       if (event.repeat !== true) stepTab(-1);
       return stop();
     }
-    if (code === "BracketRight" || code === "PageDown") {
+    if ((!event.shiftKey && code === "BracketRight") || code === "PageDown") {
       if (event.repeat !== true) stepTab(1);
       return stop();
     }

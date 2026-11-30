@@ -222,10 +222,8 @@ export function createJournalBadgesShowcase(options?: {
     open: (view, returnTarget) => {
       if (view === undefined) return;
       const wasOpen = openState; options?.onBeforeOpen?.(); void preloadPortraitMedallions();
-      if (!openState) {
-        returnFocusEl = returnTarget ??
-          (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-      }
+      if (!openState) returnFocusEl = returnTarget ??
+        (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       openState = true; sync(view);
       if (!overlay.hidden) card.focus({ preventScroll: true });
       if (!wasOpen) options?.onVisibilityChange?.(true);
@@ -239,9 +237,8 @@ export function createJournalBadgesShowcase(options?: {
       const active = document.activeElement;
       if (isModalDismissKey(event)) { stop(); close(); return true; }
       if (isModalActivateKey(event) &&
-        active instanceof HTMLButtonElement && card.contains(active)) {
-        stop(); active.click(); return true;
-      }
+        active instanceof HTMLButtonElement && card.contains(active))
+        { stop(); active.click(); return true; }
       const bDelta = modalBracketDelta(event);
       if (bDelta !== 0) { stop(); stepFilter(bDelta); return true; }
       if (event.repeat && noMod && (key === "[" || key === "]" ||
@@ -262,12 +259,10 @@ export function createJournalBadgesShowcase(options?: {
         const btn = overlay.querySelector<HTMLButtonElement>(`[data-pins-preset="${preset}"]`);
         if (btn !== null && !btn.disabled && !btn.hidden) { stop(); btn.click(); return true; }
       }
-      if (noMod && (key === "PageDown" || key === "PageUp")) {
-        stop(); applyModalScrollKey([albumList, equippedCol, card], key); return true;
-      }
-      if (stepToolbarButtonFocus([filterAll, filterOwned, filterShop], active, key)) {
-        stop(); return true;
-      }
+      if (noMod && (key === "PageDown" || key === "PageUp"))
+        { stop(); applyModalScrollKey([albumList, equippedCol, card], key); return true; }
+      if (stepToolbarButtonFocus([filterAll, filterOwned, filterShop], active, key))
+        { stop(); return true; }
       if (noMod &&
         ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(key)) {
         const buttons = focusableOverlayButtons(overlay);

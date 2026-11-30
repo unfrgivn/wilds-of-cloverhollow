@@ -14,25 +14,16 @@ export const LANTERN_RANGE = 235;
 export const FLUTE_RANGE = 340;
 export const BANTER_SPEAK_TICKS = 105;
 export const BANTER_SECOND_START = 135;
-
-const CHAOS_CHATTER_RANGE = 280;
-const JUST_CALMED_RANGE = 320;
-const PARTY_CHATTER_RANGE = 210;
-const AMBIENT_CHATTER_RANGE = 185;
-const AMBIENT_CYCLE_TICKS = 240;
-const AMBIENT_ON_TICKS = 120;
-const WORRY_ON_TICKS = 150;
-const PARTY_ON_TICKS = 140;
-
+const CHAOS_CHATTER_RANGE = 280, JUST_CALMED_RANGE = 320, PARTY_CHATTER_RANGE = 210,
+  AMBIENT_CHATTER_RANGE = 185, AMBIENT_CYCLE_TICKS = 240, AMBIENT_ON_TICKS = 120,
+  WORRY_ON_TICKS = 150, PARTY_ON_TICKS = 140;
 export type ActiveBanter = {
   pair: NpcBanterPair; first: Npc; second: Npc; phase: number; speakerIndex: 0 | 1 | null;
 };
-
 export type ChatterEvaluation = {
   chatter: NpcChatterBubble | null; activeToolEvent: NpcToolEvent | null;
   activePartyBanter: PartyBanterOutcome | null;
 };
-
 const EMPTY_CHATTER: ChatterEvaluation = {
   chatter: null, activeToolEvent: null, activePartyBanter: null,
 };

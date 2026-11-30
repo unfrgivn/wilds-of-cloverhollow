@@ -1,12 +1,10 @@
 import "./battle.css";
 import { element, setAttribute, setText } from "./dom";
-import type {
-  BattleAmbush, BattleMemberVitalsView, FirstStrikeTool, FluteAssistKind,
-} from "../core";
+import type { BattleAmbush, BattleMemberVitalsView, FirstStrikeTool, FluteAssistKind }
+  from "../core";
 import type { BattleCutinView } from "../shell/battle-cutin";
-import type {
-  BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView,
-} from "../shell/battle-loadout";
+import type { BattleEncorePillView, BattleLoadoutPin, BattleWeatherPillView }
+  from "../shell/battle-loadout";
 import { createBattleCutinRibbon } from "./battle-cutin-ribbon";
 import { createBattleEncorePill } from "./battle-encore-pill";
 import {
@@ -17,9 +15,8 @@ import {
 import { createBattlePinsStrip } from "./battle-loadout-strip";
 import { createTogetherButtonPolish, formatTogetherComboTooltip } from "./battle-together-polish";
 import { createBattleWeatherPill } from "./battle-weather-pill";
-import {
-  battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip,
-} from "./battle-meters";
+import { battleLassoIcon, createBattleEnergyMeter, createBattlePortraitStrip }
+  from "./battle-meters";
 import type { BattlePortraitItem } from "./battle-portraits";
 import {
   classifyBattlePopup, createBattlePopupsLayer, type BattlePopupKind, type BattlePopupSide,
@@ -55,15 +52,8 @@ export {
 } from "./battle-overlays";
 
 export type BattleHudView = {
-  visible: boolean;
-  energy: number;
-  energyMax: number;
-  magic?: number;
-  magicMax?: number;
-  level: number;
-  /** 0..1 */
-  calm: number;
-  critterName: string;
+  visible: boolean; energy: number; energyMax: number; magic?: number; magicMax?: number;
+  level: number; calm: number; critterName: string;
   sparkle: { count: number; max: number; ready: boolean } | null;
   fluteAssist: { available: boolean; label: string; kind: FluteAssistKind } | null;
   burstSoften: number;
@@ -75,9 +65,7 @@ export type BattleHudView = {
   portraits?: readonly BattlePortraitItem[];
   partyVitals?: readonly BattleMemberVitalsView[];
   popupSnapshot?: BattlePopupSnapshot | null;
-  canPeek?: boolean;
-  peekOpen?: boolean;
-  peek?: BattlePeekData | null;
+  canPeek?: boolean; peekOpen?: boolean; peek?: BattlePeekData | null;
   inputMode?: "keyboard" | "gamepad";
   foes?: readonly BattleFoePlateItem[];
   bossPhase2?: BossPhase2BannerView;

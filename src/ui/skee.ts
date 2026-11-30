@@ -1,11 +1,9 @@
 import "./skee.css";
-import {
-  classifySkeePopup, createArcadePopupLayer, updateArcadeBestBadge, type ArcadeRecordBadge,
-} from "./arcade-popups";
+import { classifySkeePopup, createArcadePopupLayer, updateArcadeBestBadge,
+  type ArcadeRecordBadge } from "./arcade-popups";
 import { adaptHintForInputMode } from "./battle-checks-helpers";
-import {
-  element, measure, pixels, place, setAttribute, setStyle, setText, svgElement, type Box,
-} from "./dom";
+import { element, measure, pixels, place, setAttribute, setStyle, setText, svgElement,
+  type Box } from "./dom";
 import type { HudInputMode } from "./hud-hints";
 import { bindPointerHold } from "./pointer-hold";
 import { layoutSkee, skeeFrame, type SkeeLayout, type Target } from "./skee-layout";
@@ -37,9 +35,7 @@ type TargetNodes = { collar: SVGEllipseElement; label: SVGTextElement };
 // `layoutSkee` from the painting's calibration. Like the claw machine, the DOM
 // changes only when the view or the room for the cabinet does.
 export function createSkee(
-  root: HTMLElement,
-  calibration: SkeeCalibration,
-  image: string,
+  root: HTMLElement, calibration: SkeeCalibration, image: string,
   onConfirmHold: (held: boolean) => void = () => undefined,
 ): {
   render: (
@@ -228,11 +224,9 @@ export function createSkee(
   // when it loads (spec 7.1): what's shown is drawn again then.
   document.fonts.addEventListener("loadingdone", () => {
     lastPlateKey = "";
-    if (lastView !== null && lastLayout !== null) {
+    if (lastView !== null && lastLayout !== null)
       draw(lastView, lastLayout, lastRecord, lastInputMode);
-    }
   });
-
   return {
     render: (view, record = null, inputMode = "keyboard") => {
       overlay.hidden = view === null;

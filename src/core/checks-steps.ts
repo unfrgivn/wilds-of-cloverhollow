@@ -7,29 +7,18 @@ import type { BeatResult, CheckState, EchoNote, Grade, PeekabooState } from "./t
  * reaction buffer at the start of each peek window).
  */
 export function stepPeekaboo(
-  check: PeekabooState,
-  tick: number,
-  confirmHeld: boolean,
+  check: PeekabooState, tick: number, confirmHeld: boolean,
 ): { check: PeekabooState; grade: Grade | null } {
-  const { spec } = check;
-  const spotted = [...check.spotted];
-  let progress = check.progress;
-  let peeksCleared = check.peeksCleared;
+  const { spec } = check, spotted = [...check.spotted];
+  let progress = check.progress, peeksCleared = check.peeksCleared;
   const watchingIndex = spec.peeks.findIndex((peek) => tick >= peek.start && tick < peek.end);
   if (watchingIndex >= 0) {
     const peek = spec.peeks[watchingIndex];
-    if (
-      peek !== undefined &&
-      confirmHeld &&
-      tick >= peek.start + spec.graceTicks &&
-      spotted[watchingIndex] === 0
-    ) {
-      spotted[watchingIndex] = 1;
-      progress = Math.max(0, progress - 8);
+    if (peek !== undefined && confirmHeld && tick >= peek.start + spec.graceTicks &&
+      spotted[watchingIndex] === 0) {
+      spotted[watchingIndex] = 1; progress = Math.max(0, progress - 8);
     }
-  } else if (confirmHeld) {
-    progress = Math.min(spec.goal, progress + 1);
-  }
+  } else if (confirmHeld) progress = Math.min(spec.goal, progress + 1);
   spec.peeks.forEach((peek, index) => {
     if (tick === peek.end && spotted[index] === 0) peeksCleared += 1;
   });

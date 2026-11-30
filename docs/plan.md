@@ -18683,7 +18683,7 @@ Sound follow-ups from Milestone 37:
   + `journal-map` + `accessibility-ui` (`0` DOM churn, `0` snapshot diffs, `0`
   dirtied review shots).
 
-## Milestone 577: Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge (`src/ui/battle-phase2-banner.{ts,css}`) + Battle Cut-In Ribbon Accessible Summary (`src/ui/battle-cutin-ribbon.ts`) + Travel Vignette `aria-valuetext` & Pill Tooltips (`src/ui/travel-overlay.ts`) **Status:** ✅ Completed (2026-11-30)
+## Milestone 579: Boss Phase-2 Callout Banner Live Signature Rhythm Mechanic Badge (`src/ui/battle-phase2-banner.{ts,css}`) + Battle Cut-In Ribbon Accessible Summary (`src/ui/battle-cutin-ribbon.ts`) + Travel Vignette `aria-valuetext` & Pill Tooltips (`src/ui/travel-overlay.ts`) **Status:** ✅ Completed (2026-11-30)
 - Celebrates our **historic 170th consecutive JRPG craft milestone** by
   surfacing every boss's handcrafted `view.rhythmLabel` across all 18 Boss
   Phase-2 profiles (`✦ Whack-a-Ticket Rush`, `✦ High-Tide Surf Volley`,
@@ -18732,6 +18732,18 @@ Sound follow-ups from Milestone 37:
 - Zero behavioral changes, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
 - Evidence: folded strictly into domain unit suites (`tests/unit/platform/input-accessibility.test.ts`, `tests/unit/battle/progression-vitals.test.ts`, `tests/unit/story/npcs-cutscenes.test.ts`, and `tests/unit/battle/core-loop.test.ts`) plus Chromium & WebKit e2e (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `387/387` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.4 kB < 360 kB`, max app chunk `render-engine` `419.7 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 89/89 Chromium & WebKit (`journal-map`, `battle-systems`, `dialogue-cutscenes`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
+
+## Milestone 577: Clubhouse Room Decor & Workbench `Shift`-Safe `[`/`]`/`,`/`.` Keyboard Guard Fixes (`src/ui/decor-picker.ts`, `src/ui/workbench.ts`) + Final 46 Tiny Trims Enforcing a Historic 100% Global `<= 285`-Line `src/` Architecture Gate Across All 681 Non-`types.ts` Modules (Elevation Track E19HG) **Status:** ✅ Completed (2026-11-30)
+- **Clubhouse Room Decor & Workbench `Shift`-Safe Keyboard Guard Fixes:**
+  - `src/ui/decor-picker.ts` (`251` lines): guarded `BracketLeft`/`Comma`/`[`/`,` and `BracketRight`/`Period`/`]`/`.` behind `!event.shiftKey` while keeping `MediaTrackPrevious` / `MediaTrackNext` active unmodified so `Shift+[` / `Shift+]` / `Shift+,` / `Shift+.` (`{`/`}`/`<`/`>`) never step Room Record tracks.
+  - `src/ui/workbench.ts` (`247` lines): guarded `BracketLeft` / `BracketRight` behind `!event.shiftKey` while keeping `PageUp` / `PageDown` active so `Shift+[` / `Shift+]` never accidentally switch Workbench tabs.
+- **Final 46 Tiny Zero-Behavior Formatting Trims & Historic `<= 285`-Line `src/` Architecture Gate:**
+  - Trimmed all 46 remaining non-`types.ts` `.ts` modules in `src/` above `285` lines down to `<= 284` lines (including `src/main.ts` `289 -> 284` with 100% tree-shakeable QA imports and injected `wayfinderPref` preserved, plus `src/core/npc-chatter.ts`, `src/core/roam.ts`, `src/core/sim.ts`, `src/core/checks-steps.ts`, and 41 platform/render/shell/ui/dev/content modules), bringing all **681** non-`types.ts` `.ts` modules across `src/` strictly `<= 285` lines (`0` files `> 285`, global maximum `285`).
+- **Permanent Domain Gate Tightening:**
+  - Tightened `tests/unit/tooling/purity.test.ts` global `src/` ceiling from `290` -> `285` lines (`>= 680` file floor) and `tests/unit/platform/input-accessibility.test.ts` module caps from `<= 290` -> `<= 285` lines plus permanent `Shift`-safe assertions for `decor-picker.ts` and `workbench.ts`.
+- Zero behavioral regressions, zero resting visual diffs, zero save-version bumps, and zero replay-hash shifts.
+- Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`economy-clubhouse`, `minigames`, `battle-core`, `accessibility-ui`).
+- Gates: full `just check` (`25/25` domain unit files / `389/389` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `177.2 KiB < 360 kB`, max app chunk `render-engine` `419.7 KiB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `108` CSS files guarded), and 49/49 Chromium & WebKit (`economy-clubhouse`, `minigames`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
 
 

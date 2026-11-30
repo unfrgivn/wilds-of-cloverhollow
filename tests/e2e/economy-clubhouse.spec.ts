@@ -668,4 +668,192 @@ test.describe("Economy, Shops, Garden, Workbench, and Clubhouse", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Room Decor Cozy Style 0..7 progress bar, visitor watercolor medallions, and one-tap invites",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openHarness(page);
+      await resetPaused(page, "clubhouse");
+
+      await patchState(
+        page,
+        (state) => ({
+          ...state,
+          coins: 180,
+          tickets: 80,
+          party: state.party.filter((m) => m.id === "maddie"),
+          prizes: ["frog-plush", "cat-plush"],
+          decor: {
+            swatch: "sunlit-meadow",
+            unlockedSwatches: ["sunlit-meadow", "starlight-cozy"],
+          },
+        }),
+        {
+          clubhouse_claimed: true,
+          fridge_fixed: true,
+          garden_planted: true,
+          milo_revealed: true,
+          rosie_cottage_visited: true,
+          barnaby_gift: true,
+          sanctuary_visited: true,
+        },
+      );
+
+      await page.keyboard.press("KeyB");
+      const picker = page.locator('[data-decor-picker="open"]');
+      await expect(picker).toBeVisible();
+
+      const banner = picker.locator(".decor-style-banner");
+      await expect(banner).toBeVisible();
+      await expect(banner.locator(".decor-style-label")).toHaveText("COZY ROOM STYLE");
+      const meter = banner.locator(".decor-style-meter");
+      await expect(meter).toHaveAttribute("role", "progressbar");
+      await expect(meter).toHaveAttribute("aria-valuemax", "7");
+      await expect(meter).toHaveAttribute("aria-valuenow", "2");
+      await expect(banner.locator(".decor-style-chip")).toHaveCount(4);
+      await expect(banner.locator('[data-style-chip="swatches"]')).toHaveText("Swatches 2/4");
+
+      // Verify Digit1-Digit5 section jumps still target all 5 .decor-section cards cleanly.
+      const expectedSections = [
+        "decorSwatches",
+        "decorPedestals",
+        "decorShelf",
+        "decorAmbianceSection",
+        "decorVisitors",
+      ];
+      for (let i = 0; i < expectedSections.length; i += 1) {
+        await page.keyboard.press(`Digit${i + 1}`);
+        const focusedSection = await page.evaluate(() => {
+          const active = document.activeElement;
+          const sec = active instanceof HTMLElement ? active.closest(".decor-section") : null;
+          if (!(sec instanceof HTMLElement)) return null;
+          return Object.keys(sec.dataset).find((k) => k.startsWith("decor")) ?? null;
+        });
+        expect(focusedSection).toBe(expectedSections[i]);
+      }
+
+      // Buy Velvet Pedestals & verify progress bar increments live from 2/7 -> 3/7.
+      await picker.locator("[data-pedestal-buy-coins]").click();
+      await expect(meter).toHaveAttribute("aria-valuenow", "3");
+      await expect(banner.locator('[data-style-chip="pedestals"]')).toHaveClass(/is-done/);
+
+      // Inspect Visiting Friends section: active watercolor medallion, count pill, one-tap chips.
+      const visitors = picker.locator('[data-decor-visitors="true"]');
+      await visitors.scrollIntoViewIfNeeded();
+      await expect(visitors.locator('[data-visitor-count="4"]')).toHaveText("4 Friends");
+      const medallion = visitors.locator(".decor-visitor-medallion");
+      await expect(medallion).toBeVisible();
+      await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(visitors.locator(".decor-visitor-chip")).toHaveCount(4);
+
+      // Invite Rosie first if Fern happened to start active, then one-tap invite Ranger Fern.
+      const initialVisitor = await visitors
+        .locator("[data-active-visitor]")
+        .getAttribute("data-active-visitor");
+      if (initialVisitor === "fern") {
+        await visitors.locator('[data-invite-visitor="rosie"]').click();
+        await expect(visitors.locator('[data-active-visitor="rosie"]')).toBeVisible();
+      }
+      const fernChip = visitors.locator('[data-invite-visitor="fern"]');
+      await fernChip.click();
+      await expect(visitors.locator('[data-active-visitor="fern"]')).toBeVisible();
+      await expect(visitors.locator(".decor-visitor-name")).toHaveText("Ranger Fern");
+      await expect(medallion).toHaveAttribute("data-cast", "fern");
+      await expect(medallion).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(fernChip).toHaveAttribute("aria-pressed", "true");
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m496-decor-style-visitors-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Phone touch (874x402): verify >= 44 px touch visitor chips & zero horizontal overflow.
+      const phoneCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const phonePage = await phoneCtx.newPage();
+      try {
+        await phonePage.goto("./?touch=1");
+        await phonePage.waitForFunction(() => Boolean(window.__cloverhollow));
+        await resetPaused(phonePage, "clubhouse");
+        await patchState(
+          phonePage,
+          (state) => ({
+            ...state,
+            decor: {
+              swatch: "starlight-cozy",
+              unlockedSwatches: ["sunlit-meadow", "starlight-cozy"],
+              pedestals: true,
+            },
+          }),
+          {
+            clubhouse_claimed: true,
+            fridge_fixed: true,
+            garden_planted: true,
+            milo_revealed: true,
+            rosie_cottage_visited: true,
+            barnaby_gift: true,
+            sanctuary_visited: true,
+          },
+        );
+        await phonePage.keyboard.press("KeyB");
+        const phonePicker = phonePage.locator('[data-decor-picker="open"]');
+        await expect(phonePicker).toBeVisible();
+        const phoneVisitors = phonePicker.locator('[data-decor-visitors="true"]');
+        await phoneVisitors.scrollIntoViewIfNeeded();
+        const phoneFern = phoneVisitors.locator('[data-invite-visitor="fern"]');
+        await phoneFern.click();
+        await expect(phoneVisitors.locator('[data-active-visitor="fern"]')).toBeVisible();
+        await expect(phoneVisitors.locator(".decor-visitor-medallion")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+
+        const phoneMetrics = await phonePicker.evaluate((root) => {
+          const body = root.querySelector(".decor-picker-body");
+          const chips = Array.from(root.querySelectorAll(".decor-visitor-chip"));
+          const minChipH = chips.reduce(
+            (min, el) => Math.min(min, el.getBoundingClientRect().height),
+            Infinity,
+          );
+          return {
+            hOverflow: body !== null ? body.scrollWidth - body.clientWidth : 999,
+            chipCount: chips.length,
+            minChipH,
+          };
+        });
+        expect(phoneMetrics.hOverflow).toBeLessThanOrEqual(1);
+        expect(phoneMetrics.chipCount).toBe(4);
+        expect(phoneMetrics.minChipH).toBeGreaterThanOrEqual(43.5);
+
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await phonePage.screenshot({
+            path: "art/review/m496-decor-style-visitors-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await phoneCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

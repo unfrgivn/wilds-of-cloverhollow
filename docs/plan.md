@@ -16745,5 +16745,45 @@ Sound follow-ups from Milestone 37:
   Chromium & WebKit `battle-systems`, and 5/5 Chromium `accessibility-ui` (`0`
   snapshot diffs, `0` dirtied review shots).
 
+## Milestone 496: Room Decor Cozy Style Mastery Progress Bar (`0..7` Milestones) & Clubhouse Visiting Friends Painted Watercolor Medallions + One-Tap Friend Invite Chips (`src/ui/decor-picker-visitors.{ts,css}`) **Status:** ✅ Completed (2026-11-30)
+- Elevates Fae's **Room Decor Picker** (`Clubhouse Decorating` & `Fae's Bedroom
+  Shelf`) into a cohesive Animal Crossing home studio: adds a sticky
+  **`COZY ROOM STYLE`** emerald-to-gold `role="progressbar"` banner (`0..7`
+  milestones: 4 unlockable Swatches + Velvet Plush Pedestals + Wall Postcard
+  Pinned + Home Vinyl Record Set, turning radiant gold `★ 7/7 Dream Home Styled!`
+  at 100%, with solid top parchment veil & non-`.decor-section` markup so
+  `Digit1`–`Digit5` jump indices stay 100% intact!), upgrades **Visiting
+  Friends** with the active guest's `38 px` circular painted watercolor medallion
+  (strict `spec.md` §1.2 `milo_revealed` guard), `N Friends` pill, and one-tap
+  circular-medallion friend invite chips (`aria-pressed`, preserving
+  `body.scrollTop` across in-place re-renders!) — zero `src/core`,
+  `src/content`, `src/main.ts`, `src/platform/`, `src/render/`, `src/shell/`,
+  `src/ui/decor-picker.css`, or `content/` edits, zero save-version bumps, and
+  zero replay hash drift across all 78 sims.
+- Cozy Style Progress & Visitor Studio (`src/ui/decor-picker-visitors.ts`
+  `183 < 185`, `src/ui/decor-picker-visitors.css` `138 < 140`,
+  `src/ui/decor-picker-sections.ts` `290 <= 365`, `src/ui/decor-picker.ts`
+  `250`, `src/ui/decor-picker-chrome.ts` `141`):
+  - Exported pure `evaluateDecorStyleProgress`, `visitorPortraitCast`,
+    `selectClubhouseVisitorState`, `buildDecorStyleBanner`, and
+    `buildVisitorsSection` (re-exported `===` identically from
+    `decor-picker-sections.ts`, routed cleanly into `ui-overlays`, zero cycles,
+    ARIA 1.2 `role="progressbar"` / `role="group"` / `aria-pressed`, `#6b9e56`
+    `:focus-visible`, `@media (hover: hover) and (pointer: fine)`, dual Reduced
+    Motion, `-webkit-touch-callout: none`, and `>= 44 px` touch chips on
+    `874×402`).
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/garden-workbench.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/economy-clubhouse.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m496-decor-style-visitors-1280.jpg` and
+  `m496-decor-style-visitors-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 345 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `179.55 kB`, max
+  non-vendor `426.97 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`100` CSS files guarded!**),
+  8/8 Chromium & WebKit `economy-clubhouse`, and 5/5 Chromium `accessibility-ui`
+  (`0` snapshot diffs, `0` dirtied review shots).
+
 
 

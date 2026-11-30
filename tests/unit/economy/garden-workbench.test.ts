@@ -4,6 +4,13 @@ import { decorFeedbackEffect } from "../../../src/ui/decor-picker";
 import {
   decorFeedbackEffect as decorFeedbackEffectDirect,
 } from "../../../src/ui/decor-picker-chrome";
+import { buildVisitorsSection } from "../../../src/ui/decor-picker-sections";
+import {
+  buildVisitorsSection as buildVisitorsSectionDirect,
+  evaluateDecorStyleProgress,
+  selectClubhouseVisitorState,
+  visitorPortraitCast,
+} from "../../../src/ui/decor-picker-visitors";
 import { chunkGroups } from "../../../vite.config";
 import { areaConnectionErrors, hiddenPositions } from "../../../src/content/area-checks";
 import {
@@ -13,6 +20,7 @@ import {
   storyTags,
 } from "../../../src/content/load";
 import {
+  activeClubhouseVisitor,
   addSeed,
   advanceGardenOnCalm,
   advanceGardenOnChapter,
@@ -847,5 +855,117 @@ describe("clubhouse fridge, deck strawberry garden, and room rules", () => {
       .sort((a, b) => b.priority - a.priority)
       .find((g) => g.test.test("/src/ui/decor-picker-chrome.ts"));
     expect(matched?.name).toBe("ui-overlays");
+  });
+
+  it("evaluates 0..7 Cozy Room Style mastery, §1.2 visitor portraits, and one-tap invites", () => {
+    const fresh = evaluateDecorStyleProgress({ decor: undefined }, null, null);
+    expect(fresh).toEqual({
+      completed: 0,
+      total: 7,
+      percent: 0,
+      complete: false,
+      swatchesUnlocked: 0,
+      swatchesTotal: 4,
+      hasPedestals: false,
+      hasPostcard: false,
+      hasRecord: false,
+    });
+
+    const partial = evaluateDecorStyleProgress(
+      {
+        decor: {
+          swatch: "starlight-cozy",
+          unlockedSwatches: ["sunlit-meadow", "starlight-cozy"],
+          pedestals: true,
+        },
+      },
+      null,
+      "clubhouse",
+    );
+    expect(partial.completed).toBe(4);
+    expect(partial.total).toBe(7);
+    expect(partial.percent).toBe(57);
+    expect(partial.complete).toBe(false);
+    expect(partial.swatchesUnlocked).toBe(2);
+    expect(partial.hasPedestals).toBe(true);
+    expect(partial.hasPostcard).toBe(false);
+    expect(partial.hasRecord).toBe(true);
+
+    const full = evaluateDecorStyleProgress(
+      {
+        decor: {
+          swatch: "pinecone-cabin",
+          unlockedSwatches: [
+            "sunlit-meadow",
+            "starlight-cozy",
+            "bubblegum-beach",
+            "pinecone-cabin",
+          ],
+          pedestals: true,
+        },
+      },
+      "pc-1",
+      "home",
+    );
+    expect(full).toEqual({
+      completed: 7,
+      total: 7,
+      percent: 100,
+      complete: true,
+      swatchesUnlocked: 4,
+      swatchesTotal: 4,
+      hasPedestals: true,
+      hasPostcard: true,
+      hasRecord: true,
+    });
+
+    expect(visitorPortraitCast("sue", false)).toBe("sue");
+    expect(visitorPortraitCast("jordan", false)).toBe("jordan");
+    expect(visitorPortraitCast("rosie", false)).toBe("rosie");
+    expect(visitorPortraitCast("barnaby", false)).toBe("barnaby");
+    expect(visitorPortraitCast("fern", false)).toBe("fern");
+    expect(visitorPortraitCast("milo", false)).toBeNull();
+    expect(visitorPortraitCast("milo", true)).toBe("milo");
+
+    const base = createState(world, fixtureOf("clubhouse"));
+    const flags = new Set([
+      "clubhouse_claimed",
+      "rosie_cottage_visited",
+      "barnaby_gift",
+      "sanctuary_visited",
+    ]);
+    const visitorWorld = {
+      storyVariable: (_ink: string, name: string): boolean => flags.has(name),
+    };
+    const pickedFern = selectClubhouseVisitorState(visitorWorld, base, "fern");
+    expect(activeClubhouseVisitor(visitorWorld, pickedFern)?.id).toBe("fern");
+    expect(selectClubhouseVisitorState(visitorWorld, pickedFern, "fern")).toBe(pickedFern);
+    const pickedBarnaby = selectClubhouseVisitorState(visitorWorld, pickedFern, "barnaby");
+    expect(activeClubhouseVisitor(visitorWorld, pickedBarnaby)?.id).toBe("barnaby");
+    expect(selectClubhouseVisitorState(visitorWorld, pickedBarnaby, "milo")).toBe(pickedBarnaby);
+
+    expect(buildVisitorsSection).toBe(buildVisitorsSectionDirect);
+    const visitorsSrc = readFileSync("src/ui/decor-picker-visitors.ts", "utf8");
+    const visitorsCss = readFileSync("src/ui/decor-picker-visitors.css", "utf8");
+    const sectionsSrc = readFileSync("src/ui/decor-picker-sections.ts", "utf8");
+    expect(visitorsSrc.trimEnd().split("\n").length).toBeLessThan(185);
+    expect(visitorsCss.trimEnd().split("\n").length).toBeLessThan(140);
+    expect(sectionsSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(365);
+    expect(visitorsSrc).not.toContain('./decor-picker"');
+    expect(visitorsSrc).not.toContain('./decor-picker-sections"');
+    expect(visitorsSrc).toContain('role", "progressbar"');
+    expect(visitorsSrc).toContain('type = "button"');
+    expect(visitorsCss).toContain("@media (hover: hover) and (pointer: fine)");
+    expect(visitorsCss).toContain(":focus-visible");
+    expect(visitorsCss).toContain("#6b9e56");
+    expect(visitorsCss).toContain("prefers-reduced-motion: reduce");
+    expect(visitorsCss).toContain(':root[data-reduced-motion="on"]');
+    expect(visitorsCss.indexOf(':root[data-touch="on"]')).toBeGreaterThan(
+      visitorsCss.indexOf("@media (max-height: 500px)"),
+    );
+    const matchedVisitors = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/decor-picker-visitors.ts"));
+    expect(matchedVisitors?.name).toBe("ui-overlays");
   });
 });

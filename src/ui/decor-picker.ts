@@ -13,6 +13,7 @@ import {
   buildDecorHeader, buildPedestalsSection, buildShelfSection, buildSwatchesSection,
   buildVisitorsSection, el, type DecorSectionContext,
 } from "./decor-picker-sections";
+import { buildDecorStyleBanner } from "./decor-picker-visitors";
 import { buildAmbianceSection, decorAmbianceSignature } from "./decor-picker-ambiance";
 
 export { decorFeedbackEffect, type DecorPickerFeedback, type DecorPickerRoom };
@@ -95,12 +96,14 @@ export function createDecorPicker(
     if (key === lastRenderedKey) return;
     lastRenderedKey = key;
 
+    const prevScrollTop = bodyEl !== null ? bodyEl.scrollTop : 0;
     const prevFocused = restoreButtonAfterRender ? findFocusedDecorButton(modal) : null;
     const prevIdentity = prevFocused !== null ? decorButtonIdentity(prevFocused) : null;
     const prevIndex = prevFocused !== null ? enabledDecorButtons(modal).indexOf(prevFocused) : -1;
 
     const header = buildDecorHeader(state, activeRoom, () => close());
     const body = el("div", "decor-picker-body");
+    const styleBanner = buildDecorStyleBanner(state);
     const swatches = buildSwatchesSection(sectionCtx, state);
     const pedestals = buildPedestalsSection(sectionCtx, state);
     const shelf = buildShelfSection(sectionCtx, state);
@@ -111,12 +114,13 @@ export function createDecorPicker(
       render(true);
     });
     const visitors = buildVisitorsSection(sectionCtx, state, activeRoom);
-    if (activeRoom === "bedroom") body.append(shelf, pedestals, swatches, ambiance);
-    else body.append(swatches, pedestals, shelf, ambiance);
+    if (activeRoom === "bedroom") body.append(styleBanner, shelf, pedestals, swatches, ambiance);
+    else body.append(styleBanner, swatches, pedestals, shelf, ambiance);
     if (visitors !== null) body.append(visitors);
 
     bodyEl = body;
     modal.replaceChildren(header, body);
+    if (prevScrollTop > 0) body.scrollTop = prevScrollTop;
 
     if (restoreButtonAfterRender) restoreDecorFocus(modal, prevIdentity, prevIndex);
   };

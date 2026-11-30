@@ -1,11 +1,8 @@
 import {
   activeClubhouseSwatch,
-  activeClubhouseVisitor,
   bedroomShelfCapacity,
   CLUBHOUSE_SWATCH_IDS,
   CLUBHOUSE_SWATCHES,
-  cycleClubhouseVisitor,
-  eligibleClubhouseVisitors,
   equipClubhouseSwatch,
   hasPlushPedestals,
   isSwatchUnlocked,
@@ -18,16 +15,12 @@ import {
   unlockPlushPedestals,
   type ClubhouseSwatchId,
   type State,
-  type World,
 } from "../core";
-import type { DecorPickerFeedback, DecorPickerRoom } from "./decor-picker";
+import type { DecorPickerRoom } from "./decor-picker-chrome";
+import { buildVisitorsSection, type DecorSectionContext } from "./decor-picker-visitors";
 import { createPortraitMedallionStack } from "./portrait-medallion";
 
-export type DecorSectionContext = {
-  world: World;
-  getState: () => State;
-  applyAndRefresh: (next: State, cue: DecorPickerFeedback, message?: string) => void;
-};
+export { buildVisitorsSection, type DecorSectionContext };
 
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -293,61 +286,5 @@ export function buildShelfSection(ctx: DecorSectionContext, state: State): HTMLE
     list.append(pill);
   }
   section.append(list);
-  return section;
-}
-
-export function buildVisitorsSection(
-  ctx: DecorSectionContext,
-  state: State,
-  room: DecorPickerRoom,
-): HTMLElement | null {
-  const eligible = eligibleClubhouseVisitors(ctx.world, state);
-  if (room !== "clubhouse" && eligible.length === 0) return null;
-
-  const section = el("section", "decor-section");
-  section.dataset.decorVisitors = "true";
-  const head = el("div", "decor-section-head");
-  head.append(el("h3", "decor-section-title", "Visiting Friends"));
-  section.append(head);
-
-  const activeVisitor = activeClubhouseVisitor(ctx.world, state);
-  if (activeVisitor === null) {
-    section.append(
-      el(
-        "p",
-        "decor-empty-hint",
-        "Claim the Clubhouse and befriend valley neighbors so friends drop by to hang out!",
-      ),
-    );
-    return section;
-  }
-
-  const row = el("div", "decor-visitor-row");
-  const info = el("div", "decor-visitor-active");
-  info.dataset.activeVisitor = activeVisitor.id;
-  info.append(
-    el("span", "decor-visitor-name", activeVisitor.name),
-    el("p", "decor-visitor-blurb", activeVisitor.blurb),
-  );
-  row.append(info);
-  if (eligible.length >= 2) {
-    const cycleBtn = el("button", "decor-btn is-equip", "Invite Next Friend");
-    cycleBtn.type = "button";
-    cycleBtn.dataset.cycleVisitor = "true";
-    cycleBtn.addEventListener("click", () => {
-      const current = ctx.getState();
-      const next = cycleClubhouseVisitor(ctx.world, current);
-      if (next !== current) {
-        const nextVisitor = activeClubhouseVisitor(ctx.world, next);
-        const msg =
-          nextVisitor !== null
-            ? `${nextVisitor.name} is now visiting the Clubhouse.`
-            : "Updated Clubhouse visitor.";
-        ctx.applyAndRefresh(next, "visitor", msg);
-      }
-    });
-    row.append(cycleBtn);
-  }
-  section.append(row);
   return section;
 }

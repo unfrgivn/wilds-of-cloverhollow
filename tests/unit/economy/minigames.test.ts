@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -69,6 +69,7 @@ import {
   stepArcade,
   tacoDirectionTopping,
   tacoShiftTicks,
+  tacoView,
   targetInteractable,
   topPlush,
   type ActionFrame,
@@ -106,6 +107,7 @@ import {
   writeMinigameRecords,
   type MinigameRecords,
 } from "../../../src/platform/minigame-records";
+import { projectArcadeChallenger } from "../../../src/ui/arcade-challenger";
 import {
   classifyCometPopup,
   classifyFishPopup,
@@ -1651,5 +1653,132 @@ describe("minigame records, popups, and trophy ledger", () => {
     const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
     expect(minigameChunk?.test.test("/src/ui/cook.ts")).toBe(true);
     expect(minigameChunk?.test.test("/src/ui/fish-stage.ts")).toBe(true);
+  });
+
+  it("projects Live Arcade Challenger Pace Pill across all 4 Arcade Cabinets cleanly", () => {
+    const baseState = createState(world, { area: "arcade", spawn: "door", seed: 1 });
+    // 1. Strictly null on null, phase === "result", and non-arcade minigames (fish/cook/taco).
+    expect(projectArcadeChallenger(null)).toBeNull();
+    expect(projectArcadeChallenger(cookView(world, newCook("nuggets")))).toBeNull();
+    expect(projectArcadeChallenger(fishView(world, baseState, newFish(world.arcade.fish))))
+      .toBeNull();
+    const [tacoGame] = newTaco(world.arcade.taco, baseState);
+    expect(projectArcadeChallenger(tacoView(world, tacoGame))).toBeNull();
+
+    // 2. Skee-Ball (thresholds 50 / 150 / 250 pts): 0★ -> worried last ball -> 1★ -> 2★ -> 3★.
+    const skee0 = skeeView(world, newSkee(world.arcade.skee));
+    expect(projectArcadeChallenger(skee0)).toEqual({
+      game: "skee", title: "Skee-Ball", score: 0, targetMax: 250, stars: 0, starPips: "☆☆☆",
+      goalText: "Next ★: 50 pts", percent: 0, expression: "determined", champion: false,
+      ariaLabel: "Skee-Ball star pace: 0 of 250 pts (0 of 3 stars)",
+    });
+    expect(projectArcadeChallenger({ ...skee0, ballsLeft: 1 })?.expression).toBe("worried");
+    const skee1 = projectArcadeChallenger({ ...skee0, score: 100, ballsLeft: 2 });
+    expect(skee1).toMatchObject({
+      stars: 1, starPips: "★☆☆", percent: 40, goalText: "Next ★★: 150 pts",
+      expression: "happy", champion: false,
+    });
+    expect(projectArcadeChallenger({ ...skee0, score: 100, phase: "powering" })?.expression)
+      .toBe("determined");
+    expect(projectArcadeChallenger({ ...skee0, score: 180, ballsLeft: 1 })).toMatchObject({
+      stars: 2, starPips: "★★☆", percent: 72, goalText: "Next ★★★: 250 pts",
+      expression: "happy", champion: false,
+    });
+    expect(projectArcadeChallenger({ ...skee0, score: 250, phase: "powering" })).toMatchObject({
+      stars: 3, starPips: "★★★", percent: 100, goalText: "★ 3-Star Pace!",
+      expression: "happy", champion: true,
+    });
+    expect(projectArcadeChallenger({ ...skee0, phase: "result" })).toBeNull();
+
+    // 3. Boop-a-Mole (thresholds 5 / 12 / 20 boops): ready -> playing -> worried -> 1..3★.
+    const [moleGame] = newMole(world.arcade.mole, baseState);
+    const moleReady = moleView(world, moleGame);
+    expect(projectArcadeChallenger(moleReady)).toMatchObject({
+      game: "mole", title: "Boop-a-Mole", score: 0, targetMax: 20, stars: 0, starPips: "☆☆☆",
+      goalText: "Next ★: 5 boops", percent: 0, expression: "neutral", champion: false,
+    });
+    expect(projectArcadeChallenger({ ...moleReady, phase: "playing", molesLeft: 6 })?.expression)
+      .toBe("determined");
+    expect(projectArcadeChallenger({ ...moleReady, phase: "playing", molesLeft: 2 })?.expression)
+      .toBe("worried");
+    expect(projectArcadeChallenger({ ...moleReady, phase: "playing", booped: 12 })).toMatchObject({
+      stars: 2, starPips: "★★☆", percent: 60, goalText: "Next ★★★: 20 boops", expression: "happy",
+    });
+    expect(projectArcadeChallenger({ ...moleReady, phase: "playing", booped: 20 })).toMatchObject({
+      stars: 3, starPips: "★★★", percent: 100, goalText: "★ 3-Star Pace!", champion: true,
+    });
+    expect(projectArcadeChallenger({ ...moleReady, phase: "result" })).toBeNull();
+
+    // 4. Comet Cruise (thresholds 5 / 15 / 25 stars): ready -> playing -> worried -> 3★.
+    const [cometGame] = newComet(world.arcade.comet, baseState);
+    const cometReady = cometView(world, cometGame);
+    expect(projectArcadeChallenger(cometReady)).toMatchObject({
+      game: "comet", title: "Comet Cruise", score: 0, targetMax: 25, stars: 0,
+      goalText: "Next ★: 5 stars", expression: "neutral",
+    });
+    expect(projectArcadeChallenger({ ...cometReady, phase: "playing", left: 2 })?.expression)
+      .toBe("worried");
+    expect(projectArcadeChallenger({ ...cometReady, phase: "playing", caught: 5 })).toMatchObject({
+      stars: 1, starPips: "★☆☆", percent: 20, goalText: "Next ★★: 15 stars", expression: "happy",
+    });
+    expect(projectArcadeChallenger({ ...cometReady, phase: "playing", caught: 25 })).toMatchObject({
+      stars: 3, starPips: "★★★", percent: 100, goalText: "★ 3-Star Pace!", champion: true,
+    });
+    expect(projectArcadeChallenger({ ...cometReady, phase: "result" })).toBeNull();
+
+    // 5. Claw Machine (thresholds 1 / 6 / 13 prizes): ready -> sliding -> last try -> held win.
+    const clawReady = clawView(world, baseState, newClaw(world.arcade.claw));
+    expect(projectArcadeChallenger(clawReady, 0, 13)).toMatchObject({
+      game: "claw", title: "Claw Machine", score: 0, targetMax: 13, stars: 0,
+      goalText: "Next ★: 1 prize", percent: 0, expression: "neutral", champion: false,
+    });
+    expect(projectArcadeChallenger({ ...clawReady, phase: "sliding", triesLeft: 1 }, 0, 13)
+      ?.expression).toBe("worried");
+    const clawHeld = {
+      ...clawReady,
+      phase: "lifting" as const,
+      plushes: clawReady.plushes.map((p, i) => (i === 0 ? { ...p, held: true } : p)),
+    };
+    expect(projectArcadeChallenger(clawHeld, 0, 13)?.expression).toBe("happy");
+    expect(projectArcadeChallenger({ ...clawReady, phase: "aiming" }, 6, 13)).toMatchObject({
+      stars: 2, starPips: "★★☆", percent: 46, goalText: "Next ★★★: 13 prizes",
+      expression: "happy", champion: false,
+    });
+    expect(projectArcadeChallenger({ ...clawReady, phase: "sliding" }, 13, 13)).toMatchObject({
+      stars: 3, starPips: "★★★", percent: 100, goalText: "★ 3-Star Pace!",
+      expression: "happy", champion: true,
+    });
+    expect(projectArcadeChallenger({ ...clawReady, phase: "result" }, 1, 13)).toBeNull();
+
+    // 6. Architecture, chunk routing, CSS a11y floor (104 CSS files), and non-shrinking keyframes.
+    const tsSrc = readFileSync("src/ui/arcade-challenger.ts", "utf8");
+    const cssSrc = readFileSync("src/ui/arcade-challenger.css", "utf8");
+    const arcadeSrc = readFileSync("src/ui/arcade.ts", "utf8");
+    expect(tsSrc.trimEnd().split("\n").length).toBeLessThan(135);
+    expect(cssSrc.trimEnd().split("\n").length).toBeLessThan(105);
+    expect(arcadeSrc.trimEnd().split("\n").length).toBeLessThanOrEqual(148);
+    expect(tsSrc).toContain('"role", "progressbar"');
+    expect(tsSrc).toContain('"aria-valuemin"');
+    expect(tsSrc).toContain('"aria-valuemax"');
+    expect(tsSrc).toContain('"aria-valuenow"');
+    expect(tsSrc).toContain('"aria-valuetext"');
+    expect(tsSrc).toContain('"aria-label"');
+    expect(tsSrc).not.toMatch(/from\s+["']\.\/(?:arcade|skee|mole|comet|claw|arcade-trophy)["']/);
+    expect(arcadeSrc).toContain("createArcadeChallengerPill");
+
+    const uiCssFiles = readdirSync("src/ui").filter((f) => f.endsWith(".css"));
+    expect(uiCssFiles.length).toBeGreaterThanOrEqual(104);
+    expect(cssSrc).toContain("@keyframes arcade-challenger-in");
+    expect(cssSrc).not.toMatch(/\bscale\s*\(/i);
+    expect(cssSrc).toContain("translateY");
+    expect(cssSrc).toContain("#6b9e56");
+    expect(cssSrc).toContain("@media (max-height: 500px)");
+    expect(cssSrc).toContain("@media (forced-colors: active)");
+    expect(cssSrc).toContain("prefers-reduced-motion: reduce");
+    expect(cssSrc).toContain('data-reduced-motion="on"');
+    expect(cssSrc).toContain("-webkit-touch-callout: none");
+
+    const minigameChunk = chunkGroups.find((g) => g.name === "ui-minigames");
+    expect(minigameChunk?.test.test("/src/ui/arcade-challenger.ts")).toBe(true);
   });
 });

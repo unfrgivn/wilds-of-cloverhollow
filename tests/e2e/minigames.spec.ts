@@ -1200,4 +1200,199 @@ test.describe("Arcade and Valley Minigames", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  test(
+    "Live Arcade Challenger Pace Pill tracks Skee-Ball & Claw Machine with Fae medallion",
+    { tag: "@smoke" },
+    async ({ page, browser }, testInfo) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+
+      const openArcadeQa = async (target: Page, url: string): Promise<void> => {
+        await target.goto(url);
+        await target.waitForFunction(() => Boolean(window.__cloverhollow));
+        await target.evaluate(() => window.__cloverhollow?.pause());
+        await step(target, 2);
+      };
+
+      const checkPillFit = (target: Page, vw: number, vh: number, obstacles: string[]) =>
+        target.evaluate(
+          ({ width, height, sels }) => {
+            const rect = (sel: string): DOMRect | null => {
+              const el = document.querySelector<HTMLElement>(sel);
+              if (el === null || el.hidden) return null;
+              const b = el.getBoundingClientRect();
+              return b.width > 0 && b.height > 0 ? b : null;
+            };
+            const hit = (a: DOMRect, b: DOMRect | null): boolean =>
+              b !== null &&
+              a.left < b.right &&
+              a.right > b.left &&
+              a.top < b.bottom &&
+              a.bottom > b.top;
+            const p = rect(".arcade-challenger-pill");
+            if (p === null) return null;
+            return {
+              inViewport: p.left >= 0 && p.top >= 0 && p.right <= width && p.bottom <= height,
+              upperRight: p.left > width * 0.5 && p.top < height * 0.35,
+              hitsAny: sels.some((sel) => hit(p, rect(sel))),
+            };
+          },
+          { width: vw, height: vh, sels: obstacles },
+        );
+
+      const rollOneSkeeBall = async (target: Page, holdTicks = 12): Promise<void> => {
+        for (let wait = 0; wait < 40; wait += 1) {
+          const cur = (await readState(target)).arcade;
+          if (cur?.phase === "aiming" || cur?.phase === "result") break;
+          await step(target, 5);
+        }
+        if ((await readState(target)).arcade?.phase === "result") return;
+        await tapKey(target, "z", 1);
+        await target.keyboard.down("z");
+        await step(target, holdTicks);
+        await target.keyboard.up("z");
+        for (let wait = 0; wait < 40; wait += 1) {
+          const cur = (await readState(target)).arcade;
+          if (cur?.phase === "aiming" || cur?.phase === "result") break;
+          await step(target, 5);
+        }
+      };
+
+      // 1. Desktop 1280x720: Skee-Ball live pace pill -> roll balls -> result handoff.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await openArcadeQa(page, "./?qa=arcade-open");
+      await walk(page, "y", 540);
+      await walk(page, "x", 820);
+      await walk(page, "y", 593);
+      await tapKey(page, "ArrowRight", 1);
+      await openMinigameDialogue(page, "skee");
+      await expect(page.locator(".skee-overlay")).toBeVisible();
+
+      const skeePill = page.locator('.arcade-challenger-pill[data-game="skee"]');
+      const skeeMed = skeePill.locator(".arcade-challenger-fae");
+      const skeeTrack = skeePill.locator('.arcade-challenger-track[role="progressbar"]');
+      await expect(skeePill).toBeVisible();
+      await expect(skeeMed).toHaveAttribute("data-cast", "fae");
+      await expect(skeeMed).toHaveAttribute("data-portrait-loaded", "true");
+      await expect(skeeMed).toHaveAttribute("aria-hidden", "true");
+      await expect(skeeTrack).toHaveAttribute("aria-valuemin", "0");
+      await expect(skeeTrack).toHaveAttribute("aria-valuemax", "250");
+      await expect(skeeTrack).toHaveAttribute("aria-valuenow", "0");
+      await expect(skeePill.locator(".arcade-challenger-goal")).toHaveText("Next ★: 50 pts");
+      expect(
+        await checkPillFit(page, 1280, 720, [".skee-frame", ".skee-plate", ".skee-board"]),
+      ).toEqual({
+        inViewport: true,
+        upperRight: true,
+        hitsAny: false,
+      });
+
+      // Roll 2 balls so live aria-valuenow & fill width advance in real time.
+      await rollOneSkeeBall(page, 14);
+      await rollOneSkeeBall(page, 14);
+      const liveNow = Number(await skeeTrack.getAttribute("aria-valuenow"));
+      expect(liveNow).toBeGreaterThan(0);
+      const fillPct = await skeePill
+        .locator(".arcade-challenger-fill")
+        .evaluate((el) => (el instanceof HTMLElement ? Number.parseFloat(el.style.width) : 0));
+      expect(fillPct).toBeGreaterThan(0);
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m535-arcade-challenger-skee-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // Finish remaining balls -> challenger pill hides cleanly as trophy pill takes over.
+      for (let b = 0; b < 4; b += 1) await rollOneSkeeBall(page, 14);
+      expect((await readState(page)).arcade?.phase).toBe("result");
+      await expect(page.locator(".arcade-challenger-pill")).toBeHidden();
+      await expect(page.locator('.arcade-trophy-pill[data-game="skee"]')).toBeVisible();
+      await dismissArcadeResult(page);
+      await expect(page.locator(".skee-overlay")).toBeHidden();
+
+      // 2. Desktop 1280x720: Claw Machine clears .arcade-tries & .arcade-machine.
+      await walk(page, "y", 540);
+      await walk(page, "x", 885);
+      await walk(page, "y", 505);
+      await openMinigameDialogue(page, "claw");
+      await expect(page.locator(".arcade-machine")).toBeVisible();
+      const clawPill = page.locator('.arcade-challenger-pill[data-game="claw"]');
+      await expect(clawPill).toBeVisible();
+      await expect(clawPill.locator(".arcade-challenger-fae")).toHaveAttribute("data-cast", "fae");
+      await expect(clawPill.locator(".arcade-challenger-fae")).toHaveAttribute(
+        "data-portrait-loaded",
+        "true",
+      );
+      await expect(clawPill.locator(".arcade-challenger-goal")).toHaveText("Next ★: 1 prize");
+      expect(await checkPillFit(page, 1280, 720, [".arcade-tries", ".arcade-machine"])).toEqual({
+        inViewport: true,
+        upperRight: true,
+        hitsAny: false,
+      });
+
+      if (
+        process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+        testInfo.project.name === "chromium"
+      ) {
+        await page.screenshot({
+          path: "art/review/m535-arcade-challenger-claw-1280.jpg",
+          type: "jpeg",
+          quality: 90,
+          animations: "disabled",
+        });
+      }
+
+      // 3. Phone touch 874x402: Skee-Ball challenger pill stays compact & clear of cabinet.
+      const touchCtx = await browser.newContext({
+        viewport: { width: 874, height: 402 },
+        hasTouch: true,
+      });
+      const touchPage = await touchCtx.newPage();
+      try {
+        await openArcadeQa(touchPage, "./?qa=arcade-open&touch=1");
+        await walk(touchPage, "y", 540);
+        await walk(touchPage, "x", 820);
+        await walk(touchPage, "y", 593);
+        await tapKey(touchPage, "ArrowRight", 1);
+        await openMinigameDialogue(touchPage, "skee");
+        await expect(touchPage.locator(".skee-overlay")).toBeVisible();
+        await rollOneSkeeBall(touchPage, 14);
+        const touchPill = touchPage.locator('.arcade-challenger-pill[data-game="skee"]');
+        await expect(touchPill).toBeVisible();
+        await expect(touchPill.locator(".arcade-challenger-fae")).toHaveAttribute(
+          "data-portrait-loaded",
+          "true",
+        );
+        expect(
+          await checkPillFit(touchPage, 874, 402, [".skee-frame", ".skee-plate", ".skee-board"]),
+        ).toEqual({
+          inViewport: true,
+          upperRight: true,
+          hitsAny: false,
+        });
+        if (
+          process.env.CLOVERHOLLOW_REVIEW_SHOTS === "1" &&
+          testInfo.project.name === "chromium"
+        ) {
+          await touchPage.screenshot({
+            path: "art/review/m535-arcade-challenger-skee-874.jpg",
+            type: "jpeg",
+            quality: 90,
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await touchCtx.close();
+      }
+      expect(errors).toEqual([]);
+    },
+  );
 });

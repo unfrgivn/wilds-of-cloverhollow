@@ -1,0 +1,104 @@
+/* Live Arcade Challenger Pace Pill across all 4 Cloverhollow Arcade cabinets (Milestone 535). */
+.arcade-challenger-pill[hidden],
+:root[data-photo="on"] .arcade-challenger-pill { display: none; }
+
+.arcade-challenger-pill {
+  position: fixed;
+  top: calc(4px + var(--safe-top));
+  right: calc(14px + var(--safe-right));
+  z-index: calc(var(--z-hud) + 2);
+  display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box;
+  width: max-content; max-width: min(344px, calc(100vw - 28px));
+  padding: 2px 10px 2px 4px;
+  border: 2px solid var(--sticker-rim); outline: 2px solid var(--sticker-ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf6 0%, #f6ead0 100%);
+  box-shadow: 0 2px 0 #47321f2c, 0 4px 9px #47321f20, inset 0 0 0 1.5px #e8d4a6;
+  color: var(--sticker-ink); font-family: var(--sticker-font);
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: arcade-challenger-in 180ms cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+
+.arcade-challenger-pill.is-champion {
+  border-color: #ffe896;
+  background: linear-gradient(180deg, #fffdf0 0%, #ffe690 100%);
+  box-shadow:
+    0 3px 0 #47321f32, 0 0 0 2px #fff8dd, 0 8px 16px #47321f28, inset 0 0 0 1.5px #d4961a;
+}
+
+.arcade-challenger-pill:focus-visible { outline: 3px solid #6b9e56; outline-offset: 2px; }
+
+@keyframes arcade-challenger-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.arcade-challenger-avatar { display: inline-flex; align-items: center; flex: 0 0 auto; }
+
+.arcade-challenger-body {
+  display: flex; flex-direction: column; gap: 2px; min-width: 140px; flex: 1 1 auto;
+}
+
+.arcade-challenger-top {
+  display: flex; align-items: center; gap: 5px; line-height: 1.05; white-space: nowrap;
+}
+
+.arcade-challenger-title { font-size: 11px; font-weight: 900; letter-spacing: 0.02em; }
+
+.arcade-challenger-stars {
+  display: inline-flex; align-items: center; gap: 1px; flex: 0 0 auto;
+  font-size: 11.5px; line-height: 1;
+}
+.arcade-challenger-stars .is-filled { color: #b86f08; text-shadow: 0 1px 0 #fffdf6; }
+.arcade-challenger-stars .is-empty { color: #7e6549; }
+
+.arcade-challenger-goal {
+  padding: 1px 6px; border: 1.5px solid #47321f58; border-radius: 999px; background: #fffaf0;
+  font-size: 9.5px; font-weight: 900; line-height: 1.1; color: var(--sticker-ink);
+}
+.arcade-challenger-goal.is-champion {
+  border-color: var(--sticker-ink);
+  background: linear-gradient(180deg, #fff6c2 0%, #f5cd4e 100%);
+  box-shadow: inset 0 0 0 1px #c98f22;
+}
+
+.arcade-challenger-track {
+  position: relative; height: 6px; width: 100%; box-sizing: border-box; overflow: hidden;
+  border-radius: 999px; border: 1.5px solid #47321f7a; background: #dfd0b0;
+}
+
+.arcade-challenger-fill {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #3f914b 0%, #68b85b 62%, #d89b1a 100%);
+  transition: width 160ms ease-out;
+}
+.arcade-challenger-pill.is-champion .arcade-challenger-fill {
+  background: linear-gradient(90deg, #e0a619 0%, #ffd854 55%, #d99410 100%);
+}
+
+@media (max-height: 500px) {
+  .arcade-challenger-pill {
+    top: calc(4px + var(--safe-top)); right: calc(10px + var(--safe-right));
+    gap: 5px; max-width: min(296px, calc(100vw - 20px)); padding: 2px 8px 2px 4px;
+  }
+  .arcade-challenger-fae { --medallion-size: 22px; }
+  .arcade-challenger-body { min-width: 120px; gap: 2px; }
+  .arcade-challenger-top { gap: 4px; }
+  .arcade-challenger-title { font-size: 9.5px; }
+  .arcade-challenger-stars { font-size: 10px; }
+  .arcade-challenger-goal { padding: 0.5px 5px; font-size: 8.5px; }
+  .arcade-challenger-track { height: 5px; }
+}
+
+@media (forced-colors: active) {
+  .arcade-challenger-pill, .arcade-challenger-goal,
+  .arcade-challenger-track { border-color: CanvasText; outline-color: CanvasText; }
+  .arcade-challenger-fill { background: Highlight; forced-color-adjust: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-challenger-pill, .arcade-challenger-fill { animation: none; transition: none; }
+}
+:root[data-reduced-motion="on"] .arcade-challenger-pill,
+:root[data-reduced-motion="on"] .arcade-challenger-fill { animation: none; transition: none; }

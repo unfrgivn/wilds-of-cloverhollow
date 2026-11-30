@@ -17670,5 +17670,44 @@ Sound follow-ups from Milestone 37:
 - Evidence: `tests/unit/tooling/purity.test.ts`, `tests/unit/platform/input-accessibility.test.ts`, and Chromium + WebKit domain e2e (`minigames`, `puzzles-playground`, `battle-core`, `accessibility-ui`).
 - Gates: full `just check` (`25/25` domain unit files / `365/365` tests, all recorded + 11 headless sims with zero hash shifts, 24 QA packs, purity, lint), `just build` (`index` `176.8 kB < 360 kB`, max app chunk `render-engine` `417.1 kB < 500 kB`, zero dev-hook leaks), `bun tools/audit-elevation.ts --dist` (ALL E29 FINAL SHIP-READINESS GATES PASSED, `103` CSS files guarded), and 37/37 Chromium & WebKit (`minigames`, `puzzles-playground`, `battle-core`, `accessibility-ui`, `0` DOM churn, `0` snapshot diffs, `0` dirtied `art/review/*.jpg`).
 
+## Milestone 536: Live Arcade Challenger Pace Pill Across All 4 Cloverhollow Arcade Cabinets (`src/ui/arcade-challenger.{ts,css}`, `src/ui/arcade.ts`, `src/shell/assets.ts`) — Completing 7-of-7 Valley Minigame Medallion & ARIA Progressbar Craft **Status:** ✅ Completed (2026-11-30)
+- Completes live expression-reactive painted watercolor medallion & W3C ARIA 1.2
+  `role="progressbar"` craft across **ALL 7-of-7 Valley Minigames** (`Taco
+  Truck`, `Clubhouse Microwave`, `Bubblegum Bay Fishing`, AND all 4 Cloverhollow
+  Arcade Cabinets: `Skee-Ball`, `Boop-a-Mole`, `Comet Cruise`, `Claw Machine`)
+  without adding a single line to `skee.ts`, `mole.ts`, `comet.ts`, or
+  `claw.ts`: mounts a die-cut upper-right **Arcade Challenger Pace Pill**
+  (`pointer-events: none`, strictly visible during active cabinet play and
+  handing off cleanly to `.arcade-trophy-pill` on `phase === "result"`) showing
+  Fae's expression-reactive circular medallion (`neutral` -> `determined` ->
+  `worried` -> `happy`), live star pips (`☆☆☆`..`★★★`), next-star goal (`Next ★:
+  50 pts` -> golden `★ 3-Star Pace!`), and emerald-to-gold `role="progressbar"`
+  pace meter — zero `src/core`, `src/content`, `src/main.ts`, `src/platform/`,
+  `src/render/`, or `content/` edits, zero save-version bumps, and zero replay
+  hash drift across all 78 sims.
+- Arcade Challenger Pace Pill (`src/ui/arcade-challenger.ts` `132 < 135`,
+  `src/ui/arcade-challenger.css` `104 < 105`, `src/ui/arcade.ts` `139`,
+  `src/shell/assets.ts` `330 <= 330`):
+  - Exported pure `projectArcadeChallenger` (backed by `evaluateMinigameTrophy`
+    for single-source thresholds) and 0-churn `createArcadeChallengerPill`
+    (routed cleanly into `ui-minigames`, zero cycles, non-shrinking `translateY`
+    entrance, ARIA 1.2 `role="status"` / `role="progressbar"`, `#6b9e56`
+    `:focus-visible`, `@media (forced-colors: active)`, dual Reduced Motion, and
+    `-webkit-touch-callout: none`, expanding the guarded CSS floor to **`104`**
+    files).
+- Evidence: folded directly into domain suites
+  (`tests/unit/economy/minigames.test.ts` and `@smoke` Chromium + WebKit
+  `tests/e2e/minigames.spec.ts`, review captures strictly gated on
+  `CLOVERHOLLOW_REVIEW_SHOTS === "1"`), plus review captures
+  `art/review/m535-arcade-challenger-skee-1280.jpg`,
+  `m535-arcade-challenger-claw-1280.jpg`, and
+  `m535-arcade-challenger-skee-874.jpg` independently verified via `vision`.
+- Gates: `just check` (**25/25 domain unit suites / 366 tests**, all 78 sims +
+  11 audits, 24 QA packs, purity, lint), `just build` (`index` `181.13 kB`, max
+  non-vendor `427.06 kB < 500 kB`), `bun tools/audit-elevation.ts --dist`
+  (`ALL E29 FINAL SHIP-READINESS GATES PASSED`, **`104` CSS files guarded!**),
+  17/17 Chromium & WebKit `minigames`, and 5/5 Chromium `accessibility-ui` (`0`
+  snapshot diffs, `0` dirtied review shots).
+
 
 

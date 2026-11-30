@@ -1,6 +1,6 @@
 # Wilds of Cloverhollow: spec
 
-Last updated: 2026-11-30 (Milestone 535 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Taco Truck Topping Bowls & Boop-a-Mole Hole Buttons Zero-Churn Shortcut Tooltips + Historic 100% Global `<= 325`-Line `src/` Architecture Gate Across All 637 Non-`types.ts` Modules, Clubhouse Microwave Fae Expression-Reactive Taste-Tester Medallion (`src/ui/cook.{ts,css}`) + Bubblegum Bay Fishing Cast Power & Reel-In W3C ARIA 1.2 `role="progressbar"` Meters & Catch Reveal Card Beaming Fae Medallion (`src/ui/fish-stage.ts`, `src/ui/fish.css`), Photo Mode 6-Control Keyboard Shortcut Tooltips + 45/45 Non-Shrinking Entrances & 103-CSS Permanent A11y Floor + postcard-icons/battle-checks-icons/clubhouse-display-perches Splits, Chef Mateo's Taco Truck Expression-Reactive Customer Watercolor Medallions & Bubblegum Bay Catch Book ARIA Progressbar, 4-of-4 Valley Chronicle Filter Bar `(F / Shift+F)` Tooltips + iOS Device Build, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip, 15-of-15 (100%) Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Mastery Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
+Last updated: 2026-11-30 (Milestone 536 + Landmark Milestone 530 + Landmark Milestone 520 + Landmark Milestone 510 + Grand Landmark Milestone 500 + Phase D + PR #80/#81/#82 Complete: Live Arcade Challenger Pace Pill (`src/ui/arcade-challenger.{ts,css}`, `104` CSS files guarded) Across All 4 Cloverhollow Arcade Cabinets Completing 7-of-7 Valley Minigames Live Expression-Reactive Watercolor Medallion & ARIA 1.2 Progressbar Craft, Taco Truck Topping Bowls & Boop-a-Mole Hole Buttons Zero-Churn Shortcut Tooltips + Historic 100% Global `<= 325`-Line `src/` Architecture Gate Across All 638 Non-`types.ts` Modules, Clubhouse Microwave Fae Expression-Reactive Taste-Tester Medallion & Fishing Cast/Reel ARIA Progressbars + Catch Reveal Fae Medallion, Photo Mode 6-Control Shortcut Tooltips + 45/45 Non-Shrinking Entrances, Chef Mateo's Taco Truck Expression-Reactive Customer Medallions & Bubblegum Bay Catch Book ARIA Progressbar, 4-of-4 Valley Chronicle Filter Bar `(F / Shift+F)` Tooltips + iOS Device Build, Photo Mode Live Viewfinder Stationery Frame Matte Preview & Lower-Left Postcard Caption Strip, 15-of-15 (100%) Journal Modal Self-Defending OS-Modifier Guard Closure, Complete 5-of-5 Valley Chronicle Tabs Interactive Filter Bars & Mastery Progressbars, Battle Field Guide Peek (`I`) Live `ENCORE` Star-Challenges Row, Live Dream Encore Star-Challenge Battle HUD Pill, 100% 10-of-10 Field Treasures RPG Completion Album W3C ARIA 1.2 Mastery Progressbar Closure, Bubblegum Bay Fishing Weather Pill Live Signature Fish Boost Callout, 7-of-7 Valley Games Star-Trophy Result Ribbon Closure for Claw Machine + World Explorer Atlas Composable `Unvisited · N` Toggle (`V`), Fullscreen Valley Map Landmark Pin Visited Checkmarks & Inspector Progress Bar, Complete 3-of-3 Clubhouse Workbench Tab Banners, Grand Landmark Milestone 500 — Full 141/141 E2E, Magical Garden One-Tap `🌱 Plant All` + Explorer Gear Mastery Banner, Room Decor Cozy Style Progress Bar & Visiting Friends Medallions, Dream Memory Shrine 16-Boss Quick Filter Bar & 48-Star Mastery Meter, 100% 73-of-73 Critterpedia Field Note Plaque Closure, Complete 3-of-3 Battle Sub-Tray Visual Cohesion, Clover Wake-Up Tea Battle Revival Stage VFX & Cut-In Ribbon, Persistent 54-Area Explorer Stamp Book, Complete 6-Pillar Celebration Toast Suite, 54 Playable Areas, 41 Critters, 16 Encore Bosses, 22 Sanctuary Species, 20 Merit Ribbons, 37 Spatial Puzzles)
 
 This file is the single source of truth. If code changes behavior, interfaces,
 file formats, or decisions, update this file in the same commit. The previous
@@ -8483,7 +8483,28 @@ trunks keep its two exits.
   7-of-7 Valley Games with Mr. Pip's circular watercolor medallion, golden star
   pips (`1..5 -> 1★ / Next ★: 6 prizes`, `6..12 -> 2★ / Next ★: 13 prizes`,
   `13+ -> 3★ / ★ Champion!`), and zero diff on unowned or static gallery views.
-  All popup, badge, and trophy-ribbon animations respect both
+  In **Milestone 535**, active Arcade play across all 4 Cloverhollow Arcade
+  cabinets (`skee`, `mole`, `comet`, `claw`) displays a compact upper-right
+  **Live Arcade Challenger Pace Pill** (`.arcade-challenger-pill`,
+  `role="status"`, `aria-live="polite"`, `aria-atomic="true"`,
+  `pointer-events: none`, `src/ui/arcade-challenger.{ts,css}` routed cleanly
+  into `ui-minigames` and wired into `src/ui/arcade.ts` and `src/shell/assets.ts`
+  without touching `skee.ts`, `mole.ts`, `comet.ts`, or `claw.ts`), completing
+  live expression-reactive watercolor medallion & W3C ARIA 1.2
+  `role="progressbar"` craft across all 7-of-7 Valley Minigames: powered by pure
+  `projectArcadeChallenger` reading canonical 3-Star thresholds via
+  `evaluateMinigameTrophy`, it shows Fae's live expression-reactive circular
+  watercolor medallion (`"neutral"` on `ready`, `"determined"` while actively
+  playing/charging, `"worried"` on final ball/try/moles/stars before 1 Star,
+  `"happy"` at 1–3 Star pace or Claw win anticipation), live star rank pips
+  (`☆☆☆`..`★★★`), next star target (`Next ★:`..`Next ★★★:` or golden
+  `★ 3-Star Pace!`), and an emerald-to-gold `role="progressbar"` pace meter
+  filling smoothly from `0` to the 3-Star threshold (`aria-valuemin="0"`,
+  `aria-valuemax`, `aria-valuenow`, `aria-valuetext`, `aria-label`, turning
+  radiant gold `.is-champion` at 3-Star pace), hiding cleanly on
+  `phase === "result"` when `.arcade-trophy-pill` takes over and strictly hidden
+  on `fish`, `cook`, `taco`, overworld, battle, and Photo Mode.
+  All popup, badge, challenger-pill, and trophy-ribbon animations respect both
   `@media (prefers-reduced-motion: reduce)` and
   `:root[data-reduced-motion="on"]`.
 - Minigame `Cancel` (`X` / `Escape` / Gamepad `B`) exit ergonomics

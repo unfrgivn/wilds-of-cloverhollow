@@ -2243,11 +2243,11 @@ test.describe("Journal, Collections, and Valley Map", () => {
         await expect(filters).toBeVisible();
         await expect(filters.locator('[data-puzzle-filter="all"]')).toHaveAttribute(
           "title",
-          "Filter All spatial puzzles",
+          "Filter All spatial puzzles (F / Shift+F)",
         );
         await expect(filters.locator('[data-puzzle-filter="flute"]')).toHaveAttribute(
           "title",
-          "Filter Flute spatial puzzles",
+          "Filter Flute spatial puzzles (F / Shift+F)",
         );
 
         const meter = filters.locator('[data-meter-tone="emerald"]');

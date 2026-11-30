@@ -61,6 +61,9 @@ import * as battleItems from "../../../src/core/battle-items";
 import * as battleItemsInventory from "../../../src/core/battle-items-inventory";
 import * as battleOutcomes from "../../../src/core/battle-outcomes";
 import * as battleOutcomesDefense from "../../../src/core/battle-outcomes-defense";
+import * as battleResolve from "../../../src/core/battle-resolve";
+import * as battleStart from "../../../src/core/battle-start";
+import { chunkGroups } from "../../../vite.config";
 import { feelingFromDraw, feelingsOn, windUpStarts } from "../../../src/core/feelings";
 import {
   DEFEAT_FALL_START,
@@ -795,5 +798,23 @@ describe("battle view, defeat flow, peek guards, bestiary dodge %, and coach tip
     expect(battleCommandsMod.purchaseTreat).toBe(battleItems.purchaseTreat);
     expect(battleCommandsMod.restTurn).toBe(battleItems.restTurn);
     expect(battleCommandsMod.battleMessage).toBe(battleItems.battleMessage);
+  });
+
+  it("re-exports battle-start helpers reference-identically with zero cycles", () => {
+    expect(battleResolve.CALM_HOOK).toBe(battleStart.CALM_HOOK);
+    expect(battleResolve.afterCalm).toBe(battleStart.afterCalm);
+    expect(battleResolve.startFormationBattle).toBe(battleStart.startFormationBattle);
+    expect(battleResolve.startBattle).toBe(battleStart.startBattle);
+
+    const resolveSrc = readFileSync("src/core/battle-resolve.ts", "utf8");
+    const startSrc = readFileSync("src/core/battle-start.ts", "utf8");
+    expect(resolveSrc.trimEnd().split("\n").length).toBeLessThan(205);
+    expect(startSrc.trimEnd().split("\n").length).toBeLessThan(170);
+    expect(startSrc).not.toMatch(/from\s+["']\.\/battle-resolve["']/);
+
+    const matched = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/core/battle-start.ts"));
+    expect(matched?.name).toBe("core-engine");
   });
 });

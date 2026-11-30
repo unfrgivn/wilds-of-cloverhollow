@@ -220,6 +220,7 @@ export function createJournalRibbonsShowcase(options?: {
     sync, syncTriggers, close, clear, isOpen: () => openState, stepTab,
     handleKeydown: (event) => {
       if (!openState) return false;
+      if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
       const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
       const key = event.key;
       const noMod = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;

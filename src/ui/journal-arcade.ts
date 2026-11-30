@@ -247,6 +247,7 @@ export function createJournalArcadeLedger(
 
   const handleKeydown = (event: KeyboardEvent): boolean => {
     if (!openState) return false;
+    if ((event.ctrlKey || event.metaKey || event.altKey) && event.key !== "Escape") return false;
     const stop = (): void => { event.preventDefault(); event.stopPropagation(); };
     const key = event.key;
     if (isModalDismissKey(event)) { stop(); close(); return true; }

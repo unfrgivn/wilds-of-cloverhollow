@@ -333,20 +333,16 @@ export class BattleStageRenderer {
       const frames = memberSheet.animations.walk_left ?? memberSheet.animations.idle_down;
       const frame = frames?.[Math.floor(state.tick / 6) % frames.length];
       if (frame === undefined) continue;
-      sprite.visible = true;
-      sprite.texture = frame;
+      sprite.visible = true; sprite.texture = frame;
       if (frame.defaultAnchor !== undefined) sprite.anchor.copyFrom(frame.defaultAnchor);
       sprite.scale.set(-actor.baseScale, actor.baseScale);
       sprite.position.set(actor.x, actor.y + actor.hopY);
-      sprite.zIndex = Math.round(actor.y);
-      sprite.rotation = actor.rotation;
+      sprite.zIndex = Math.round(actor.y); sprite.rotation = actor.rotation;
       sprite.alpha = actor.alpha;
       const shadow = this.partyShadows.get(actor.id);
       if (shadow !== undefined) {
-        shadow.visible = true;
-        shadow.position.set(actor.x, actor.y);
-        shadow.width = actor.shadowWidth;
-        shadow.height = actor.shadowHeight;
+        shadow.visible = true; shadow.position.set(actor.x, actor.y);
+        shadow.width = actor.shadowWidth; shadow.height = actor.shadowHeight;
         shadow.alpha = actor.shadowAlpha;
       }
     }
@@ -361,18 +357,15 @@ export class BattleStageRenderer {
       if (sprite === undefined) break;
       if (p.alpha <= 0.01) continue;
       slot += 1;
-      paintPooledSprite(
-        sprite, this.vfx[p.texture], p.blend, p.tint, p.alpha, p.scaleX, p.scaleY, p.rotation,
-        p.x, p.y,
-      );
+      paintPooledSprite(sprite, this.vfx[p.texture], p.blend, p.tint, p.alpha, p.scaleX, p.scaleY,
+        p.rotation, p.x, p.y);
     }
     hideTail(this.weatherSprites, slot);
   }
 
   /** Updates pooled battle VFX sprites from choreography particles and flute cameo sparkles. */
   renderVfx(
-    particles: readonly BattleVfxParticle[],
-    sparkles: readonly FluteCameoSparkle[],
+    particles: readonly BattleVfxParticle[], sparkles: readonly FluteCameoSparkle[],
     anchors: BattleVfxAnchors,
   ): void {
     let slot = 0;
@@ -382,19 +375,15 @@ export class BattleStageRenderer {
       if (p.alpha <= 0.01) continue;
       slot += 1;
       const pos = resolveBattleVfxPosition(p, anchors);
-      paintPooledSprite(
-        sprite, this.vfx[p.texture], p.blend, p.tint, p.alpha, p.scaleX, p.scaleY, p.rotation,
-        pos.x, pos.y,
-      );
+      paintPooledSprite(sprite, this.vfx[p.texture], p.blend, p.tint, p.alpha, p.scaleX, p.scaleY,
+        p.rotation, pos.x, pos.y);
     }
     for (const s of sparkles) {
       const sprite = this.vfxSprites[slot];
       if (sprite === undefined) break;
       slot += 1;
-      paintPooledSprite(
-        sprite, this.vfx.sparkle, "normal", s.tint, s.alpha, s.scale, s.scale, s.rotation,
-        s.x, s.y,
-      );
+      paintPooledSprite(sprite, this.vfx.sparkle, "normal", s.tint, s.alpha, s.scale, s.scale,
+        s.rotation, s.x, s.y);
     }
     hideTail(this.vfxSprites, slot);
   }

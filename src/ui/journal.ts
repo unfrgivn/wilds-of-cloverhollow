@@ -336,22 +336,18 @@ export function createJournal(root: HTMLElement): JournalControl {
         );
       } else if (gems.root.isConnected) gems.root.remove();
       notesHead.classList.toggle("has-gems", showGems);
-      setText(audio, view.muted ? "♪ off" : "♪ on");
-      audio.classList.toggle("is-muted", view.muted);
+      setText(audio, view.muted ? "♪ off" : "♪ on"); audio.classList.toggle("is-muted", view.muted);
       syncSlider(volume.button, volume.value, view.level);
       optionsPage.render(view); camp.render(view.vitals, view.snacks, view.treats ?? []);
-
       while (notes.children.length < view.notes.length) notes.append(element("li", "journal-note"));
       while (notes.children.length > view.notes.length) notes.lastElementChild?.remove();
       view.notes.forEach((note, index) => {
-        const item = notes.children.item(index);
-        if (item !== null) setText(item, note);
+        const item = notes.children.item(index); if (item !== null) setText(item, note);
       });
       empty.hidden = view.notes.length > 0;
       while (members.children.length < view.members.length) {
         const card = element("article", "journal-member");
-        const skillsRow = element("div", "journal-member-skills");
-        skillsRow.hidden = true;
+        const skillsRow = element("div", "journal-member-skills"); skillsRow.hidden = true;
         card.append(
           element("h3", "journal-member-name"), element("div", "journal-member-level"),
           element("div", "journal-xp"), element("div", "journal-member-vitals"),
@@ -368,8 +364,7 @@ export function createJournal(root: HTMLElement): JournalControl {
         if (!(name instanceof HTMLElement) || !(level instanceof HTMLElement) ||
             !(xp instanceof HTMLElement) || !(vitals instanceof HTMLElement) ||
             !(stats instanceof HTMLElement) || !(skillsNode instanceof HTMLElement)) return;
-        setText(name, member.name);
-        setText(level, `Lv ${member.level}`);
+        setText(name, member.name); setText(level, `Lv ${member.level}`);
         const span = Math.max(1, member.nextXp - member.startXp);
         const progress = member.nextXp <= member.xp
           ? 1 : Math.max(0, Math.min(1, (member.xp - member.startXp) / span));
@@ -378,21 +373,15 @@ export function createJournal(root: HTMLElement): JournalControl {
           `<span>${member.xp} XP</span>`;
         if (xp.innerHTML !== xpMarkup) xp.innerHTML = xpMarkup;
         renderJournalMemberVitals(vitals, member.vitals);
-        setText(
-          stats,
-          member.friend
-            ? `Power ${member.stats.power} · Magic ${member.stats.magic}`
-            : `Power ${member.stats.power} · Magic ${member.stats.magic} · ` +
-                `Life ${member.stats.life} · Guard ${member.stats.guard}`,
-        );
+        const baseStats = `Power ${member.stats.power} · Magic ${member.stats.magic}`;
+        setText(stats, member.friend
+          ? baseStats : `${baseStats} · Life ${member.stats.life} · Guard ${member.stats.guard}`);
         renderJournalMemberSkills(skillsNode, member.skills);
       });
-
       const shelvesResult = shelves.render(view);
       bestiary.sync(view.bestiary, shelvesResult.lastAnchor);
       fieldOverlays.syncAll(
-        view,
-        bestiary.banner.isConnected ? bestiary.banner : shelvesResult.lastAnchor,
+        view, bestiary.banner.isConnected ? bestiary.banner : shelvesResult.lastAnchor,
       );
       mapPage.render(view, {
         fishOwned: shelvesResult.fishOwned, fishTotal: shelvesResult.fishTotal,

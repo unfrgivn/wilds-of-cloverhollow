@@ -321,16 +321,10 @@ export function emitFootstepParticles(
   };
   const backX = facing === "left" ? 1 : facing === "right" ? -1 : 0;
   const backY = facing === "up" ? 1 : facing === "down" ? -1 : 0;
-  const perpX = -backY;
-  const perpY = backX;
-  const side = stride % 2 === 0 ? 1 : -1;
-  const k = isNpc ? 0.78 : 1;
-  const rotA = (stride * 0.7) % (Math.PI * 2);
-  const rotB = (stride * 1.3 + 1.1) % (Math.PI * 2);
-
+  const perpX = -backY, perpY = backX, side = stride % 2 === 0 ? 1 : -1, k = isNpc ? 0.78 : 1;
+  const rotA = (stride * 0.7) % (Math.PI * 2), rotB = (stride * 1.3 + 1.1) % (Math.PI * 2);
   if (kind === "water-ripple") {
-    const rx = x + backX * 16 + perpX * side * 5;
-    const ry = y + 2 + backY * 6;
+    const rx = x + backX * 16 + perpX * side * 5, ry = y + 2 + backY * 6;
     emit(rx, ry, 0, 0, 0, 28, 0x2a94a8, 0.9 * k, 0.38 * k, 1.12 * k, 0.48, 0, 0, "energyRing");
     if (!isNpc) {
       emit(rx, ry, 0, 0, 0, 26, 0x52c4d8, 0.85, 0.16, 0.68, 0.48, 0, 0, "energyRing");

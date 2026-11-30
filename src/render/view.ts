@@ -333,18 +333,14 @@ export class GameView {
   /** Fae's current feet anchor in CSS pixels, or null before the first render. */
   playerScreenPoint(state: State): Point | null {
     const cam = this.cameraDirector.camera;
-    return cam === undefined ? null : worldToScreen(
-      state.player, cam, this.viewWidth, this.viewHeight,
-      window.innerWidth, window.innerHeight, this.cameraDirector.zoom,
-    );
+    return cam === undefined ? null : worldToScreen(state.player, cam, this.viewWidth,
+      this.viewHeight, window.innerWidth, window.innerHeight, this.cameraDirector.zoom);
   }
   /** Converts a CSS-pixel viewport point to world coordinates, or null before first render. */
   screenToWorldPoint(client: Point): Point | null {
     const cam = this.cameraDirector.camera;
-    return cam === undefined ? null : screenToWorld(
-      client, cam, this.viewWidth, this.viewHeight,
-      window.innerWidth, window.innerHeight, this.cameraDirector.zoom,
-    );
+    return cam === undefined ? null : screenToWorld(client, cam, this.viewWidth,
+      this.viewHeight, window.innerWidth, window.innerHeight, this.cameraDirector.zoom);
   }
   setNavHeatmap(visible?: boolean): boolean {
     return this.navOverlay.setHeatmapVisible(visible ?? !this.navOverlay.isHeatmapVisible());
@@ -373,10 +369,8 @@ export class GameView {
     });
   }
   noticeMarks(state: State): NoticeMarkView[] {
-    return computeNoticeMarkViews(
-      this.world, state, this.cameraDirector.camera, this.viewWidth, this.viewHeight,
-      window.innerWidth, window.innerHeight,
-    );
+    return computeNoticeMarkViews(this.world, state, this.cameraDirector.camera, this.viewWidth,
+      this.viewHeight, window.innerWidth, window.innerHeight);
   }
   battleCheckGeometry(state: State, w: number, h: number): BattleCheckGeometry | null {
     return this.battleView.battleCheckGeometry(state, w, h, this.viewWidth, this.viewHeight);

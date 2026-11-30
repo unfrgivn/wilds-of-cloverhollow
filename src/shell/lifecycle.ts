@@ -138,9 +138,11 @@ export function dismissBootLoader(doc: BootLoaderDocument | null | undefined): v
 }
 
 type BootErrorNodeBase = {
+  id?: string;
   className: string;
   textContent: string | null;
   style: { cssText: string };
+  type?: string;
   setAttribute(name: string, value: string): void;
   addEventListener(type: string, listener: () => void): void;
 };
@@ -189,6 +191,9 @@ function mountBootErrorCard<N extends BootErrorNodeBase>(
 
   const card = doc.createElement("div");
   card.className = "boot-error-card";
+  card.setAttribute("role", "alertdialog");
+  card.setAttribute("aria-modal", "true");
+  card.setAttribute("aria-labelledby", "boot-error-heading");
   card.style.cssText = [
     "max-width:420px",
     "width:100%",
@@ -201,6 +206,8 @@ function mountBootErrorCard<N extends BootErrorNodeBase>(
   ].join(";");
 
   const heading = doc.createElement("h1");
+  heading.id = "boot-error-heading";
+  heading.setAttribute("id", "boot-error-heading");
   heading.textContent = "Cloverhollow hit a bump!";
   heading.style.cssText = "margin:0 0 10px;font-size:24px;line-height:1.2;color:#47321f;";
 
@@ -216,10 +223,12 @@ function mountBootErrorCard<N extends BootErrorNodeBase>(
   ].join(";");
 
   const button = doc.createElement("button");
+  button.type = "button";
   button.setAttribute("type", "button");
   button.className = "boot-error-reload";
   button.textContent = "Reload";
   button.style.cssText = [
+    "min-height:44px;min-width:44px",
     "padding:10px 24px",
     "font:inherit",
     "font-size:16px",

@@ -143,7 +143,7 @@ function createFilterBar<TEntry, TFilter extends string>(
   const items = cfg.defs.map((def) => {
     const btn = element("button", "journal-puzzle-filter", root);
     btn.type = "button";
-    btn.title = `Filter ${def.label} ${cfg.subjectPlural}`;
+    btn.title = `Filter ${def.label} ${cfg.subjectPlural} (F / Shift+F)`;
     setAttribute(btn, cfg.dataAttr, def.id);
     setAttribute(btn, "aria-pressed", String(def.id === cfg.defaultId));
     btn.addEventListener("click", () => cfg.onChange(def.id));

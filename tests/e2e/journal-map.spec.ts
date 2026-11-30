@@ -2468,7 +2468,7 @@ test.describe("Journal, Collections, and Valley Map", () => {
       await expect(filters.locator(".journal-puzzle-filter")).toHaveCount(4);
       await expect(filters.locator('[data-quest-filter="done"]')).toHaveAttribute(
         "title",
-        "Filter Completed town quests",
+        "Filter Completed town quests (F / Shift+F)",
       );
       await checkFilterRowFit(card, 1280);
       await expect(card.locator(".journal-quest-medallion").first()).toHaveAttribute(

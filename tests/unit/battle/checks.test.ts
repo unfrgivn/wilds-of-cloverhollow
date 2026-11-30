@@ -73,6 +73,7 @@ import {
   resolveCometLaneStep,
   resolveLeanDirection,
 } from "../../../src/ui/pointer-hold";
+import { chunkGroups } from "../../../vite.config";
 
 const { world, fixtures } = loadContent();
 const none = blankInput();
@@ -577,5 +578,19 @@ describe("pointer-hold check classification and lane resolution", () => {
     expect(touch.frame().move).toEqual({ x: -1, y: 0 });
     touch.releaseArrows();
     expect(touch.frame().move).toEqual({ x: 0, y: 0 });
+
+    const checksV2Src = readFileSync("src/ui/battle-checks-v2.ts", "utf8");
+    const checksV2RenderSrc = readFileSync("src/ui/battle-checks-v2-render.ts", "utf8");
+    expect(checksV2RenderSrc.trimEnd().split("\n").length).toBeLessThan(160);
+    expect(checksV2Src.trimEnd().split("\n").length).toBeLessThan(220);
+    expect(checksV2RenderSrc).not.toMatch(/from\s+["']\.\/battle-checks-v2["']/);
+    expect(checksV2Src).toContain('from "./battle-checks-v2-render"');
+    expect(checksV2RenderSrc).toContain("setPointerCapture");
+    expect(checksV2RenderSrc).toContain('setAttribute("aria-hidden", "true")');
+    expect(checksV2RenderSrc).toContain('button.type = "button"');
+    const matchedChecksV2 = [...chunkGroups]
+      .sort((a, b) => b.priority - a.priority)
+      .find((g) => g.test.test("/src/ui/battle-checks-v2-render.ts"));
+    expect(matchedChecksV2?.name).toBe("ui-overlays");
   });
 });

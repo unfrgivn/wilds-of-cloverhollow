@@ -1,14 +1,13 @@
-import { applyAtlasCrop } from "./atlas";
-import { element, setAttribute, setText, svgElement } from "./dom";
+import { element, setAttribute, setText } from "./dom";
 import type { TimingGrade } from "./battle-checks-helpers";
 import type { HudInputMode } from "./hud-hints";
 import {
-  bindAccessibleActionButton, clamp01, imageKey, reducedMotionOn, SPIN_PETALS,
-  spinSnagButtonLabel, WHACK_SLOT_META, whackKeyCap, whichOnePhaseLabel,
-  type AccessibleActionButtonTarget, type AccessibleClickEvent, type AccessibleKeyEvent,
-  type AccessiblePointerEvent, type BattleCheckV2Callbacks, type BattleCheckV2View,
-  type SpinPetalMeta, type WhackSlotMeta,
+  bindAccessibleActionButton, clamp01, reducedMotionOn, SPIN_PETALS, spinSnagButtonLabel,
+  WHACK_SLOT_META, whackKeyCap, whichOnePhaseLabel, type AccessibleActionButtonTarget,
+  type AccessibleClickEvent, type AccessibleKeyEvent, type AccessiblePointerEvent,
+  type BattleCheckV2Callbacks, type BattleCheckV2View, type SpinPetalMeta, type WhackSlotMeta,
 } from "./battle-checks-v2-meta";
+import { createSpinSnagOverlay, syncAtlasArt } from "./battle-checks-v2-render";
 
 export {
   bindAccessibleActionButton, SPIN_PETALS, spinSnagButtonLabel, WHACK_SLOT_META, whackKeyCap,
@@ -83,103 +82,29 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
   whackLayer.append(whackDots, whackBoard);
 
   // 3. Spin-Snag circular lasso pad.
-  const spinLayer = element("div", "battle-spin-snag");
-  spinLayer.style.display = "none";
-  const spinHead = element("div", "battle-spin-snag-head");
-  const spinBeads = element("div", "battle-spin-snag-beads");
-  const spinBeadNodes: HTMLElement[] = [];
-  const spinPhase = element("span", "battle-spin-snag-phase");
-  const spinTimer = element("div", "battle-spin-snag-timer");
-  const spinTimeFill = element("div", "battle-spin-snag-time-fill");
-  spinTimer.append(spinTimeFill);
-  spinHead.append(spinBeads, spinPhase, spinTimer);
-  const spinPad = element("div", "battle-spin-snag-pad");
-  const spinCoil = element("span", "battle-spin-snag-coil");
-  spinCoil.setAttribute("aria-hidden", "true");
-  let spinCoilKey = "";
-  const spinSvg = svgElement("svg", "battle-spin-snag-svg");
-  spinSvg.setAttribute("aria-hidden", "true");
-  spinSvg.setAttribute("viewBox", "0 0 200 200");
-  const snagTargetCircle = svgElement("circle", "battle-spin-snag-target");
-  const snagRingCircle = svgElement("circle", "battle-spin-snag-ring");
-  for (const node of [snagTargetCircle, snagRingCircle]) {
-    node.setAttribute("cx", "100");
-    node.setAttribute("cy", "100");
-  }
-  spinSvg.append(snagTargetCircle, snagRingCircle);
-  const spinPetalButtons = SPIN_PETALS.map((petal) => {
-    const button = element("button", `battle-spin-snag-petal is-${petal.key}`);
-    button.type = "button";
-    button.dataset.sector = String(petal.sector);
-    button.textContent = petal.arrow;
-    button.setAttribute("aria-label", petal.label);
-    bindAccessibleActionButton(
-      button, () => callbacks.onSpinArrow(petal.dir), { stopPropagation: true },
-    );
-    return button;
-  });
-  const snagBtn = element("button", "battle-spin-snag-btn");
-  snagBtn.type = "button";
-  snagBtn.textContent = "SNAG!";
-  snagBtn.setAttribute("aria-label", "Snag lasso now");
-  snagBtn.hidden = true;
-  bindAccessibleActionButton(snagBtn, () => callbacks.onSnagConfirm(), { stopPropagation: true });
-  let dragPointerId: number | null = null;
-  spinPad.addEventListener("pointerdown", (event) => {
-    if (event.target instanceof Element && event.target.closest("button") !== null) return;
-    event.preventDefault();
-    dragPointerId = event.pointerId;
-    try {
-      spinPad.setPointerCapture(event.pointerId);
-    } catch {
-      // Ignore synthetic pointer capture rejections.
-    }
-    callbacks.onSpinPointer("down", event);
-  });
-  spinPad.addEventListener("pointermove", (event) => {
-    if (dragPointerId !== event.pointerId) return;
-    callbacks.onSpinPointer("move", event);
-  });
-  const endDrag = (event: PointerEvent): void => {
-    if (dragPointerId !== event.pointerId) return;
-    dragPointerId = null;
-    callbacks.onSpinPointer("up", event);
-  };
-  spinPad.addEventListener("pointerup", endDrag);
-  spinPad.addEventListener("pointercancel", endDrag);
-  spinPad.append(spinCoil, spinSvg, ...spinPetalButtons, snagBtn);
-  spinLayer.append(spinHead, spinPad);
-
-  root.append(whichLayer, whackLayer, spinLayer);
+  const spin = createSpinSnagOverlay(callbacks);
+  root.append(whichLayer, whackLayer, spin.layer);
 
   return {
     render: (view, renderGrade, inputMode = "keyboard") => {
       whichLayer.style.display = view?.kind === "which-one" ? "" : "none";
       whackLayer.style.display = view?.kind === "whack" ? "" : "none";
-      spinLayer.style.display = view?.kind === "spin-snag" ? "" : "none";
+      spin.layer.style.display = view?.kind === "spin-snag" ? "" : "none";
       if (view === null) return;
       const reduced = reducedMotionOn();
 
       if (view.kind === "which-one") {
-        whichLayer.style.left = `${view.x}px`;
-        whichLayer.style.top = `${view.y}px`;
+        whichLayer.style.left = `${view.x}px`; whichLayer.style.top = `${view.y}px`;
         setAttribute(whichLayer, "data-phase", view.phase);
         setText(whichPhase, whichOnePhaseLabel(view.phase));
         whichTimer.classList.toggle("is-active", view.phase === "pick");
         whichTimeFill.style.width = `${(view.phase === "pick" ? clamp01(view.time) : 1) * 100}%`;
         const stageW = view.cupSpacing * 2 + view.cupSize + 24;
         const stageH = view.cupSize + 52;
-        whichStage.style.width = `${stageW}px`;
-        whichStage.style.height = `${stageH}px`;
+        whichStage.style.width = `${stageW}px`; whichStage.style.height = `${stageH}px`;
         const slotX = (slot: number): number => stageW / 2 + (slot - 1) * view.cupSpacing;
         const baseY = stageH / 2 + 12;
-
-        const starKey = imageKey(view.star);
-        if (whichStarKey !== starKey) {
-          whichStarKey = starKey;
-          if (view.star !== null) applyAtlasCrop(whichStar, view.star);
-          else whichStar.style.backgroundImage = "";
-        }
+        whichStarKey = syncAtlasArt(whichStar, whichStarKey, view.star);
         const showStar = view.phase === "show" || view.picked !== null;
         whichStar.hidden = !showStar;
         if (showStar) {
@@ -187,12 +112,9 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
             ? (view.cupSlots[view.hidingCup] ?? view.hidingCup)
             : view.targetSlot;
           const starSize = Math.round(view.cupSize * 0.54);
-          whichStar.style.width = `${starSize}px`;
-          whichStar.style.height = `${starSize}px`;
-          whichStar.style.left = `${slotX(starSlot)}px`;
-          whichStar.style.top = `${baseY + 8}px`;
+          whichStar.style.width = `${starSize}px`; whichStar.style.height = `${starSize}px`;
+          whichStar.style.left = `${slotX(starSlot)}px`; whichStar.style.top = `${baseY + 8}px`;
         }
-
         cupNodes.forEach((node, cupIdx) => {
           const slot = view.cupSlots[cupIdx] ?? cupIdx;
           cupCurrentSlot[cupIdx] = slot;
@@ -215,35 +137,25 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
             cy = baseY - 26;
           }
           const btnSize = Math.max(64, view.cupSize);
-          node.button.style.width = `${btnSize}px`;
-          node.button.style.height = `${btnSize}px`;
-          node.button.style.left = `${cx}px`;
-          node.button.style.top = `${cy}px`;
+          node.button.style.width = `${btnSize}px`; node.button.style.height = `${btnSize}px`;
+          node.button.style.left = `${cx}px`; node.button.style.top = `${cy}px`;
           const pickable = view.phase === "pick" && view.picked === null;
           node.button.disabled = !pickable;
           node.button.classList.toggle("is-cursor", pickable && slot === view.cursor);
           setAttribute(node.button, "aria-label", `Pick cup ${slot + 1}`);
           node.badge.hidden = !pickable;
           setText(node.badge, String(slot + 1));
-          const art = view.cups[cupIdx] ?? null;
-          const key = imageKey(art);
-          if (node.artKey !== key) {
-            node.artKey = key;
-            if (art !== null) applyAtlasCrop(node.art, art);
-            else node.art.style.backgroundImage = "";
-          }
+          node.artKey = syncAtlasArt(node.art, node.artKey, view.cups[cupIdx] ?? null);
         });
         renderGrade(view.grade, view.x, view.y - stageH / 2 - 36);
         return;
       }
 
       if (view.kind === "whack") {
-        whackLayer.style.left = `${view.x}px`;
-        whackLayer.style.top = `${view.y}px`;
+        whackLayer.style.left = `${view.x}px`; whackLayer.style.top = `${view.y}px`;
         while (whackDotNodes.length < view.results.length) {
           const dot = element("span", "battle-whack-dot");
-          whackDots.append(dot);
-          whackDotNodes.push(dot);
+          whackDots.append(dot); whackDotNodes.push(dot);
         }
         while (whackDotNodes.length > view.results.length) whackDotNodes.pop()?.remove();
         whackDotNodes.forEach((dot, idx) => {
@@ -254,15 +166,13 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
         });
         const slotPx = Math.max(48, view.slotSize);
         const boardPx = view.spread * 2 + slotPx + 18;
-        whackBoard.style.width = `${boardPx}px`;
-        whackBoard.style.height = `${boardPx}px`;
+        whackBoard.style.width = `${boardPx}px`; whackBoard.style.height = `${boardPx}px`;
         const center = boardPx / 2;
         whackSlots.forEach((entry) => {
           const isActive = view.activeSlot === entry.meta.slot;
           const isHit = view.lastSwing?.slot === entry.meta.slot && view.lastSwing.hit;
           const isMiss = view.lastSwing?.slot === entry.meta.slot && !view.lastSwing.hit;
-          entry.button.style.width = `${slotPx}px`;
-          entry.button.style.height = `${slotPx}px`;
+          entry.button.style.width = `${slotPx}px`; entry.button.style.height = `${slotPx}px`;
           entry.button.style.left = `${center + entry.meta.dx * view.spread}px`;
           entry.button.style.top = `${center + entry.meta.dy * view.spread}px`;
           entry.button.classList.toggle("is-active", isActive);
@@ -270,61 +180,13 @@ export function createBattleChecksV2(root: HTMLElement, callbacks: BattleCheckV2
           entry.button.classList.toggle("is-miss", isMiss);
           setText(entry.key, whackKeyCap(entry.meta.slot, inputMode));
           const art = isHit ? view.art.hit : isActive ? view.art.pop : view.art.slot;
-          const key = imageKey(art);
-          if (entry.artKey !== key) {
-            entry.artKey = key;
-            if (art !== null) applyAtlasCrop(entry.art, art);
-            else entry.art.style.backgroundImage = "";
-          }
+          entry.artKey = syncAtlasArt(entry.art, entry.artKey, art);
         });
         renderGrade(view.grade, view.x, view.y - boardPx / 2 - 26);
         return;
       }
 
-      // Spin-Snag lasso pad.
-      const { rect } = view;
-      spinLayer.style.left = `${rect.x}px`;
-      spinLayer.style.top = `${rect.y}px`;
-      spinLayer.style.width = `${rect.width}px`;
-      spinLayer.style.height = `${rect.height}px`;
-      setAttribute(spinLayer, "data-phase", view.phase);
-      setText(spinPhase, view.phase === "spin" ? "SPIN!" : "SNAG!");
-      spinTimer.classList.toggle("is-active", view.phase === "spin");
-      spinTimeFill.style.width = `${(view.phase === "spin" ? clamp01(view.spinTime) : 1) * 100}%`;
-      while (spinBeadNodes.length < view.spinsNeeded) {
-        const bead = element("span", "battle-spin-snag-bead");
-        spinBeads.append(bead);
-        spinBeadNodes.push(bead);
-      }
-      while (spinBeadNodes.length > view.spinsNeeded) spinBeadNodes.pop()?.remove();
-      spinBeadNodes.forEach((bead, idx) => {
-        bead.classList.toggle("is-filled", idx < view.turns);
-      });
-      const coilKey = imageKey(view.coil);
-      if (spinCoilKey !== coilKey) {
-        spinCoilKey = coilKey;
-        if (view.coil !== null) applyAtlasCrop(spinCoil, view.coil);
-        else spinCoil.style.backgroundImage = "";
-      }
-      spinCoil.style.transform = reduced
-        ? "translate(-50%, -50%)"
-        : `translate(-50%, -50%) rotate(${view.turns * 45}deg)`;
-      const inSnag = view.phase === "snag";
-      spinPetalButtons.forEach((btn, idx) => {
-        btn.hidden = false;
-        btn.disabled = inSnag;
-        btn.classList.toggle("is-snag", inSnag);
-        btn.classList.toggle("is-lit", !inSnag && view.lastSector === idx);
-      });
-      spinSvg.style.display = inSnag ? "" : "none";
-      setText(snagBtn, spinSnagButtonLabel(inSnag, inputMode));
-      snagBtn.hidden = !inSnag;
-      if (inSnag) {
-        const maxR = 86;
-        snagTargetCircle.setAttribute("r", String(maxR * (1 - clamp01(view.snagTarget))));
-        snagRingCircle.setAttribute("r", String(maxR * (1 - clamp01(view.snagProgress))));
-      }
-      renderGrade(view.grade, rect.x + rect.width / 2, rect.y - 24);
+      spin.render(view, renderGrade, reduced, inputMode);
     },
   };
 }
